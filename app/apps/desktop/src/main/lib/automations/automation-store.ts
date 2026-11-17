@@ -22,6 +22,7 @@ import {
 	inArray,
 	isNotNull,
 	isNull,
+	lte,
 	sql,
 } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
@@ -142,6 +143,35 @@ export interface RunRecord {
 	cursor: { createdAt: string; id: string };
 }
 
+export interface DueSchedule {
+	triggerId: string;
+	automationId: string;
+	config: AutomationScheduleConfig;
+	nextRunAt: number;
+}
+
+export interface RunStart {
+	automationId: string;
+	title: string;
+	triggerId: string | null;
+	scheduledFor: number | null;
+	hostId: string | null;
+	status: AutomationRunStatus;
+	error?: string | null;
+	errorCode?: AutomationRunErrorCode | null;
+}
+
+export interface RunSettlement {
+	status: AutomationRunStatus;
+	v2WorkspaceId?: string | null;
+	sessionKind?: AutomationSessionKind | null;
+	chatSessionId?: string | null;
+	terminalSessionId?: string | null;
+	error?: string | null;
+	errorCode?: AutomationRunErrorCode | null;
+	dispatchedAt?: number | null;
+}
+
 export interface RunQuery {
 	automationId?: string;
 	status?: "all" | "failed" | "missed";
@@ -256,14 +286,17 @@ export function createAutomationStore({
 	} = tables;
 	type Tx = Pick<AutomationDb, "select" | "insert" | "update" | "delete">;
 
-	const nextRunAtFor = (config: AutomationScheduleConfig): number | null => {
+	const nextRunAtFor = (
+		config: AutomationScheduleConfig,
+		after: number = now(),
+	): number | null => {
 		try {
 			return (
 				nextOccurrenceAfter({
 					rrule: config.rrule,
 					dtstart: new Date(config.dtstart),
 					timezone: config.timezone,
-					after: new Date(now()),
+					after: new Date(after),
 				})?.getTime() ?? null
 			);
 		} catch {
@@ -726,6 +759,105 @@ export function createAutomationStore({
 				};
 			});
 		},
+		/** Schedules due by `at`, of automations that are enabled and not archived. */
+		dueSchedules(at: number): DueSchedule[] {
+			return db
+				.select({
+					triggerId: automationTriggers.id,
+					automationId: automationTriggers.automationId,
+					config: automationTriggers.config,
+					nextRunAt: automationTriggers.nextRunAt,
+				})
+				.from(automationTriggers)
+				.innerJoin(
+					automations,
+					eq(automations.id, automationTriggers.automationId),
+				)
+				.where(
+					and(
+						isNotNull(automationTriggers.nextRunAt),
+						lte(automationTriggers.nextRunAt, at),
+						eq(automations.enabled, true),
+						isNull(automations.archivedAt),
+					),
+				)
+				.orderBy(automationTriggers.nextRunAt)
+				.all()
+				.flatMap((row) =>
+					row.nextRunAt === null ? [] : [{ ...row, nextRunAt: row.nextRunAt }],
+				);
+		},
+
+		/** The first occurrence of `config` after `after`, or null when the rule is spent. */
+		nextRunAfter(
+			config: AutomationScheduleConfig,
+			after: number,
+		): number | null {
+			return nextRunAtFor(config, after);
+		},
+
+		advanceSchedule(triggerId: string, nextRunAt: number | null): void {
+			db.update(automationTriggers)
+				.set({ nextRunAt, updatedAt: now() })
+				.where(eq(automationTriggers.id, triggerId))
+				.run();
+		},
+
+		/** Records a run; null when a run for that automation and time already exists. */
+		startRun(run: RunStart): { id: string } | null {
+			return (
+				db
+					.insert(automationRuns)
+					.values({
+						...run,
+						error: run.error ?? null,
+						errorCode: run.errorCode ?? null,
+						createdAt: now(),
+					})
+					.onConflictDoNothing()
+					.returning({ id: automationRuns.id })
+					.get() ?? null
+			);
+		},
+
+		finishRun(runId: string, settlement: RunSettlement): void {
+			db.update(automationRuns)
+				.set(settlement)
+				.where(eq(automationRuns.id, runId))
+				.run();
+		},
+
+		/** The agent session the last dispatched run left in `workspaceId`, to continue it. */
+		previousSession(
+			automationId: string,
+			workspaceId: string,
+		):
+			| { chatSessionId: string | null; terminalSessionId: string | null }
+			| undefined {
+			return db
+				.select({
+					chatSessionId: automationRuns.chatSessionId,
+					terminalSessionId: automationRuns.terminalSessionId,
+				})
+				.from(automationRuns)
+				.where(
+					and(
+						eq(automationRuns.automationId, automationId),
+						eq(automationRuns.v2WorkspaceId, workspaceId),
+						eq(automationRuns.status, "dispatched"),
+					),
+				)
+				.orderBy(desc(automationRuns.createdAt))
+				.get();
+		},
+
+		setPinnedWorkspace(automationId: string, workspaceId: string | null): void {
+			db.update(automations)
+				.set({ v2WorkspaceId: workspaceId, updatedAt: now() })
+				.where(eq(automations.id, automationId))
+				.run();
+		},
+
 		/** Runs newest first. Without an automation id, archived automations are left out. */
 		listRuns(query: RunQuery): RunRecord[] {
 			const { userId } = identity();

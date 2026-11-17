@@ -14,6 +14,8 @@ import { createLocalIdentity } from "../local-api/identity";
 import { startLocalApiServer } from "../local-api/server";
 import { createAutomationProcedures } from "./automation-procedures";
 import { createAutomationStore } from "./automation-store";
+import { createAutomationDispatcher } from "./dispatcher";
+import type { HostCaller } from "./host-caller";
 import { createTestLocalDb } from "./test-db";
 
 const identity = createLocalIdentity();
@@ -26,6 +28,14 @@ const DAILY_9_WIB = {
 };
 
 let clock = NOW;
+let hostOnline = true;
+const fakeHost: HostCaller = {
+	query: async () => ({ supported: false }) as never,
+	mutation: async <T>(procedure: string) =>
+		(procedure === "agents.run"
+			? { sessionId: "terminal-1" }
+			: { workspace: { id: "workspace-1" } }) as T,
+};
 let db: ReturnType<typeof createTestLocalDb>["db"];
 let server: Server | null = null;
 // biome-ignore lint/suspicious/noExplicitAny: the local router has no static type
@@ -34,6 +44,7 @@ let api: any;
 async function serve() {
 	server?.close();
 	clock = NOW;
+	hostOnline = true;
 	db = createTestLocalDb().db;
 	const store = createAutomationStore({
 		db,
@@ -56,6 +67,13 @@ async function serve() {
 		createAutomationProcedures(store, {
 			userName: () => identity.userName,
 			now: () => new Date(clock),
+			dispatcher: createAutomationDispatcher({
+				store,
+				host: async () => (hostOnline ? fakeHost : null),
+				machineId: () => "machine-1",
+				chatEnabled: () => false,
+				now: () => new Date(clock),
+			}),
 		}),
 	);
 	api = createTRPCClient({
@@ -324,5 +342,47 @@ describe("local automation API", () => {
 				api.automation.validateRrule.mutate({ rrule: "NOPE", timezone: "UTC" }),
 			),
 		).toBe("BAD_REQUEST");
+	});
+
+	test("runNow starts a run and refuses what the cloud refused", async () => {
+		const base = { agent: "claude", triggers: [] };
+		const ready = await api.automation.create.mutate({
+			...base,
+			name: "Ready",
+			prompt: "Do it",
+		});
+		const empty = await api.automation.create.mutate({
+			...base,
+			name: "Empty",
+			prompt: "",
+		});
+
+		const started = await api.automation.runNow.mutate({ id: ready.id });
+		expect(started).toEqual({
+			automationId: ready.id,
+			runId: expect.any(String),
+		});
+		const [run] = (await api.automation.listOrgRuns.query({})).runs;
+		expect(run).toMatchObject({
+			id: started.runId,
+			status: "dispatched",
+			v2WorkspaceId: "workspace-1",
+		});
+
+		expect(await codeOf(api.automation.runNow.mutate({ id: ready.id }))).toBe(
+			"CONFLICT",
+		);
+		expect(await codeOf(api.automation.runNow.mutate({ id: empty.id }))).toBe(
+			"PRECONDITION_FAILED",
+		);
+		hostOnline = false;
+		clock += 60_000;
+		expect(await codeOf(api.automation.runNow.mutate({ id: ready.id }))).toBe(
+			"PRECONDITION_FAILED",
+		);
+		await api.automation.archive.mutate({ id: ready.id });
+		expect(await codeOf(api.automation.runNow.mutate({ id: ready.id }))).toBe(
+			"PRECONDITION_FAILED",
+		);
 	});
 });

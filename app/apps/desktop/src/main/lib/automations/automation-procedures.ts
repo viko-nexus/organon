@@ -15,6 +15,7 @@ import {
 	AutomationStoreError,
 	type ScheduleDraft,
 } from "./automation-store";
+import type { AutomationDispatcher } from "./dispatcher";
 
 const id = z.string().min(1);
 const iana = z
@@ -184,21 +185,27 @@ function withPrompt(record: AutomationRecord) {
 
 /**
  * The `automation.*` procedures the Automations screens call, answered from
- * local.db. `runNow` comes with the dispatcher (phase 2 step 4); event-trigger
- * procedures stay unknown.
+ * local.db. `runNow` needs the dispatcher; event-trigger procedures stay
+ * unknown.
  */
 export function createAutomationProcedures(
 	store: AutomationStore,
 	{
 		userName,
+		dispatcher,
 		now = () => new Date(),
-	}: { userName: () => string; now?: () => Date },
+	}: {
+		userName: () => string;
+		dispatcher?: AutomationDispatcher;
+		now?: () => Date;
+	},
 ): Record<string, LocalProcedure> {
 	const query = (resolve: (input: unknown) => unknown): LocalProcedure => ({
 		type: "query",
 		resolve: (input) => {
 			try {
-				return resolve(input);
+				const result = resolve(input);
+				return result instanceof Promise ? result.catch(rethrow) : result;
 			} catch (error) {
 				rethrow(error);
 			}
@@ -314,6 +321,43 @@ export function createAutomationProcedures(
 		"automation.deleteArchived": mutation((input) => {
 			store.deleteArchived(parse(byId, input).id);
 			return ok;
+		}),
+		...(dispatcher && {
+			"automation.runNow": mutation(async (input) => {
+				const automation = store.get(parse(byId, input).id);
+				if (automation.archivedAt !== null) {
+					throw new TRPCError({
+						code: "PRECONDITION_FAILED",
+						message: "This automation is archived. Restore it first.",
+					});
+				}
+				if (automation.prompt.trim().length === 0) {
+					throw new TRPCError({
+						code: "PRECONDITION_FAILED",
+						message: "Automation has no instructions",
+					});
+				}
+				const outcome = await dispatcher.dispatch(automation, {
+					triggerId: null,
+					scheduledFor: now(),
+				});
+				if (outcome.status === "conflict") {
+					throw new TRPCError({
+						code: "CONFLICT",
+						message: "A run for this automation is already in progress.",
+					});
+				}
+				if (outcome.status !== "dispatched") {
+					throw new TRPCError({
+						code:
+							outcome.status === "skipped_offline"
+								? "PRECONDITION_FAILED"
+								: "INTERNAL_SERVER_ERROR",
+						message: outcome.error,
+					});
+				}
+				return { automationId: automation.id, runId: outcome.runId };
+			}),
 		}),
 		"automation.listRuns": query((input) => {
 			const data = parse(listRunsSchema, input);

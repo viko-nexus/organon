@@ -62,6 +62,7 @@ export async function startLocalApi({
 			automations.procedures,
 		);
 		console.log(`[local-api] serving ${url.origin}`);
+		automations.scheduler.start();
 		return server;
 	} catch (error) {
 		console.error(`[local-api] could not listen on ${url.origin}:`, error);
