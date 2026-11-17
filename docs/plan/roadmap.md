@@ -24,6 +24,9 @@ Group projects in the sidebar by the folder that holds their repository, so `~/P
 shows under `doa-sas` (decision D-16). Folders collapse, a project can be moved by hand, and the
 grouping is kept in local SQLite.
 
+Opening a folder that holds repositories, such as `~/Projects/doa-sas`, offers to import each one
+as a project instead of running `git init` on the folder (decision D-17, done 2026-11-18).
+
 ## Phase 2 · Local automations
 
 Scheduled agent runs without their cloud.

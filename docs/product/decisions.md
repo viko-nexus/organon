@@ -195,3 +195,23 @@ in SQLite).
   setup. Chosen by the owner on 2026-11-18 over folders made by hand.
 - Built 2026-11-18 on `feat/project-folders` (`3059827`): local-db migration `0061`, router
   `projectFolders`, folder header in the sidebar, "Move to folder" in the project menu.
+
+## D-17 · 2026-11-18 · A folder that holds repositories imports them, not `git init`
+
+When the owner opens a folder that is not a git repository, Organon looks for repositories up to
+two levels inside it. If it finds some, the dialog lists them with checkboxes and imports each
+chosen one as its own project. `git init` stays as the secondary action, and a folder with no
+repositories inside gets the old "Initialize git repository?" dialog.
+
+- Reason: the owner picked `~/Projects/doa-sas` to add its projects and was asked to run
+  `git init` on it. That folder holds 9 repositories directly and 7 more one level deeper
+  (`flowdealing`, `inventaset`, `mankop`, `siprodev`), counted on 2026-11-18. Turning the parent
+  into a repository would have made it one project that holds the others.
+- Scan limits: two levels, at most 200 repositories, and it skips hidden folders,
+  `node_modules` and the inside of a repository.
+- The imported projects fall into the sidebar folders of D-16 by their own parent folder, so
+  `doa-sas/siprodev/siprodev-app` shows under `siprodev`, not `doa-sas`. Nested folders are not
+  built.
+- Built 2026-11-18 on `feat/import-repo-folder` (`b1008c6`, not pushed): `findChildRepos` in the
+  host service, the `childRepoPaths` field on `project.findByPath`, the checklist in
+  `GitInitConfirmDialog`.
