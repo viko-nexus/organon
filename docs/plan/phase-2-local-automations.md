@@ -81,8 +81,11 @@ webhook section.
       `local-api/server.test.ts`. Done 2026-11-18 in `6012806a8`
       (`apps/desktop/src/main/lib/automations/automation-procedures.ts`, 6 tests over HTTP;
       checked against the dev app's real `local.db`). `runNow` moves to step 4.
-- [ ] 4. Scheduler and dispatcher, with a fake clock and a fake host-service client in tests
-      (due, late, missed, duplicate, host offline, pinned workspace gone).
+- [x] 4. Scheduler and dispatcher, with a fake clock and a fake host-service client in tests
+      (due, late, missed, duplicate, host offline, pinned workspace gone). Done 2026-11-18 in
+      `c4e519dc8`: `scheduler.ts`, `dispatcher.ts`, `host-caller.ts` and `automation.runNow`, 16 new
+      tests. The host-service protocol was checked read-only against the dev host service
+      (`sessions.capabilities`, and `agents.run` errors for a bad and a missing workspace).
 - [ ] 5. UI: sidebar entry back, cloud-only parts hidden, translations for new strings.
 - [ ] 6. End-to-end check in the dev app over CDP: create an automation, "Run now", a due schedule,
       a missed run. Each must show a workspace with the agent started and a run row.
