@@ -1,8 +1,8 @@
 # Organon Monorepo
 
-Organon is an agent-first development platform, with an Electron desktop IDE, Next.js web apps, and an Expo mobile app as the main customer-facing surfaces. It's a Turborepo monorepo, deployed apps are in apps/ and supporting packages are in packages/, and we use tRPC for the api.
+Organon is a desktop app that runs coding agents side by side, each in its own git worktree. This is its Turborepo monorepo: the Electron app is `apps/desktop`, shared code is in `packages/`, and tRPC connects them. `apps/api` and `apps/relay` remain only as a reference until phase 1 step 4 (see the root `AGENTS.md`).
 
-You're working inside a Organon workspace, an isolated checkout of this repo — a git worktree on a
+You're working inside an Organon workspace, an isolated checkout of this repo — a git worktree on a
 machine someone owns, a plain clone at `/workspace` in a cloud workspace. "Workspace" in a user
 message means that, not an editor workspace.
 

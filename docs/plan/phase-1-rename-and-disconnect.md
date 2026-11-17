@@ -74,18 +74,31 @@ Values are in [naming.md](../product/naming.md).
 | CLI command | `superset` | find the CLI entry during this step |
 | Icons, logo, window title, About, menus, help and docs links | Paradev and Superset | find during this step |
 
-- [ ] Change every row above.
+- [x] Change every row above. Done 2026-11-18 in `ef5fca5`: `Organon`, `com.vikonexus.organon`,
+      `organon://`, `~/.organon`, port 4889, CLI `organon`; package scope `@organon/*` and every
+      identifier as well (D-14).
 - [x] Decide per-project config: keep reading `.paradev` (shared with the official app) or move to
       `.organon`. Decided 2026-11-18: `.organon` only, no fallback (D-11 in
       [decisions.md](../product/decisions.md)). This repo's own `app/.paradev/` (upstream's dev setup
       scripts) stays as it is.
-- [ ] Move the clone dialog's default location from `~/.paradev/projects` to `~/.organon/projects`
-      (found in the baseline run).
-- [ ] Replace icons and logo with the lyre in [docs/brand/](../brand/README.md) (source SVGs and
+- [x] Move the clone dialog's default location from `~/.paradev/projects` to `~/.organon/projects`
+      (found in the baseline run). Checked 2026-11-18 in the dev app.
+- [x] Replace icons and logo with the lyre in [docs/brand/](../brand/README.md) (source SVGs and
       `organon.icns`, decision D-12).
-- [ ] Check how the app installs its Claude Code hooks into `~/.claude/settings.json`. Organon must
-      not overwrite or duplicate the official app's entries.
-- [ ] Keep `LICENSE.md` and its copyright line; add our notice next to it.
+- [x] Check how the app installs its Claude Code hooks into `~/.claude/settings.json`. Organon must
+      not overwrite or duplicate the official app's entries. Done 2026-11-18: Organon writes its own
+      entries guarded by `$ORGANON_HOME_DIR`; the official app's entries stayed byte-identical (D-14).
+- [x] Keep `LICENSE.md` and its copyright line; add our notice next to it. Done 2026-11-18.
+
+Checked 2026-11-18 with the dev app over CDP: sign-in page and home show the lyre and "Organon",
+window title `Organon`, dev bundle `com.vikonexus.organon.organon-dev` with scheme
+`organon-organon-dev`, no open file under `~/.paradev`. Typecheck 34 of 34 workspaces, biome check
+clean, sherif clean, i18n 0 missing in 18 locales. Notes for later runs:
+
+- Recreate `app/.env` after the rename (`.organon/setup.local.sh`); an old one still holds
+  `SUPERSET_*` names.
+- `wrangler dev` (the relay worker) connects to Cloudflare. Set `WRANGLER_SEND_METRICS=false` with
+  `TURBO_TELEMETRY_DISABLED=1`; the relay goes in step 3.
 
 ## Step 3 · Cut connections
 
@@ -128,7 +141,7 @@ Hostnames found in `apps/desktop/src`, `packages/host-service/src` and `packages
       the stub listens on a `localhost` port, inside the desktop main process, backed by the local
       SQLite database. No Docker, Postgres, Neon proxy or Redis: those only serve upstream's
       `apps/api`, which Organon does not run (D-07).
-- [ ] Keep the stopped `superset-organon-dev` Docker stack while writing the stub, to compare its
+- [ ] Keep the stopped `organon-organon-dev` Docker stack while writing the stub, to compare its
       answers with the real API. Remove it with `.paradev/teardown.local.sh` once step 4 is done.
 
 ## Step 5 · Done when
