@@ -31,7 +31,18 @@ Findings of 2026-11-18, before any install:
   `apps/docs` runs `fumadocs-mdx`, `packages/macos-process-metrics` runs `node-gyp rebuild`.
 - **`predev` touches the official app's folder.** `apps/desktop/scripts/clean-launch-services.ts`
   scans `~/.paradev/worktrees` and unregisters Launch Services entries under it. That breaks hard
-  rule 6. Point it at Organon's home directory, or skip it, before the first `bun run dev`.
+  rule 6. Fixed 2026-11-18 in `da04a2a`: it now scans `~/.organon/worktrees`.
+- **A dev run without a home override uses `~/.paradev`.** With no `SUPERSET_WORKSPACE_NAME` and no
+  `SUPERSET_HOME_DIR`, the app home is `~/.paradev`, the official app's data, and
+  `moveLegacyAppHome()` moves a real `~/.superset` folder into it
+  ([legacy-home-move.ts](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/agent-setup/src/legacy-home-move.ts)).
+  A custom `SUPERSET_HOME_DIR` (any path other than those two) skips the move. Every dev run until
+  step 2 is done: `SUPERSET_HOME_DIR=~/.organon-dev SUPERSET_WORKSPACE_NAME=organon-dev`.
+- **Claude Code hooks are shared, not duplicated.** The hook command written to
+  `~/.claude/settings.json` calls `$SUPERSET_HOME_DIR/hooks/notify.sh`, so one set of entries
+  serves whichever app started the terminal, and both apps recognise it as their own
+  ([agent-wrappers-common.ts L20](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/agent-setup/src/agent-wrappers-common.ts#L20)).
+  Keep the variable name in step 2 so Organon does not add a second set.
 - **Upstream already runs on a local stack in dev.** `DEVELOPMENT.md` and `.paradev/setup.local.sh`
   start Postgres, neon-proxy and Redis in Docker, copy `.env.local.example` to `.env` and seed a dev
   account (`admin@local.test`). In that file the API, web, relay and realtime URLs are `localhost`,
