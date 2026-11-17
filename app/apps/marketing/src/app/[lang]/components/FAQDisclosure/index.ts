@@ -1,1 +1,0 @@
-export { FAQDisclosure } from "./FAQDisclosure";

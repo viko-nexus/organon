@@ -1,1 +1,0 @@
-export { EdgeGlare } from "./EdgeGlare";

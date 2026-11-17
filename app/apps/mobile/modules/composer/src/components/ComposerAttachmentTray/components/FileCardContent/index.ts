@@ -1,1 +1,0 @@
-export { FileCardContent } from "./FileCardContent";

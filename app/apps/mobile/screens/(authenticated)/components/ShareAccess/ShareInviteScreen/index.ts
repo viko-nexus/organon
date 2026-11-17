@@ -1,1 +1,0 @@
-export { ShareInviteScreen } from "./ShareInviteScreen";

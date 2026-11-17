@@ -1,1 +1,0 @@
-export { FounderCard } from "./FounderCard";

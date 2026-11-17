@@ -1,1 +1,0 @@
-export { WorkspaceShareAccessSheet } from "./WorkspaceShareAccessSheet";

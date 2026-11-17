@@ -1,1 +1,0 @@
-export { MobileTestimonials } from "./MobileTestimonials";

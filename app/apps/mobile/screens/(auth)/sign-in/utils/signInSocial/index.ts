@@ -1,1 +1,0 @@
-export { signInSocial } from "./signInSocial";

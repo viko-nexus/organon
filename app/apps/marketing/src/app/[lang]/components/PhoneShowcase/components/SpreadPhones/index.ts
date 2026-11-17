@@ -1,1 +1,0 @@
-export { SpreadPhones } from "./SpreadPhones";

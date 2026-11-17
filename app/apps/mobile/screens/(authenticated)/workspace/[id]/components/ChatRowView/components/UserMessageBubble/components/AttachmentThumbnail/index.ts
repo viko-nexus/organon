@@ -1,1 +1,0 @@
-export { AttachmentThumbnail } from "./AttachmentThumbnail";

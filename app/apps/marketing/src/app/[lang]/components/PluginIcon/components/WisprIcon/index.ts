@@ -1,1 +1,0 @@
-export { WisprIcon } from "./WisprIcon";

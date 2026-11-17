@@ -1,1 +1,0 @@
-export { usePointerVars } from "./usePointerVars";

@@ -1,1 +1,0 @@
-export { MobileSection } from "./MobileSection";

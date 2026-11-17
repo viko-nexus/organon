@@ -1,1 +1,0 @@
-export { DockAppIcon } from "./DockAppIcon";

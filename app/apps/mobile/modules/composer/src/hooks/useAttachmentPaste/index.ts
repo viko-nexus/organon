@@ -1,1 +1,0 @@
-export { useAttachmentPaste } from "./useAttachmentPaste";

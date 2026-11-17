@@ -1,1 +1,0 @@
-export { AskerLabel } from "./AskerLabel";

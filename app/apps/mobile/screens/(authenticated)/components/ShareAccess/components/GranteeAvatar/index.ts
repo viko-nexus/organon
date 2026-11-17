@@ -1,1 +1,0 @@
-export { GranteeAvatar } from "./GranteeAvatar";

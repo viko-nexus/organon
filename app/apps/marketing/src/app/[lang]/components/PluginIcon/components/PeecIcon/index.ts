@@ -1,1 +1,0 @@
-export { PeecIcon } from "./PeecIcon";

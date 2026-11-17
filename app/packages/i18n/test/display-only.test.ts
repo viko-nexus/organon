@@ -11,14 +11,6 @@ const REPO_ROOT = resolve(import.meta.dir, "../../..");
 // directory, and apps/mobile has its own node_modules.
 const SCAN_DIRS = [
 	"apps/desktop/src",
-	"apps/web/src",
-	"apps/mobile/app",
-	"apps/mobile/components",
-	"apps/mobile/hooks",
-	"apps/mobile/lib",
-	"apps/mobile/modules",
-	"apps/mobile/screens",
-	"apps/mobile/scripts",
 	"packages/ui/src",
 ];
 

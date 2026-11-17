@@ -1,1 +1,0 @@
-export { VoiceTranscript } from "./VoiceTranscript";

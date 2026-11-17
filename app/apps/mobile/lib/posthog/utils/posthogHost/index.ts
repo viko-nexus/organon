@@ -1,1 +1,0 @@
-export { posthogHost } from "./posthogHost";

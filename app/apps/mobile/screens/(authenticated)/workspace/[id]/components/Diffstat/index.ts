@@ -1,1 +1,0 @@
-export { Diffstat } from "./Diffstat";

@@ -1,1 +1,0 @@
-export { SentenceChip } from "./SentenceChip";

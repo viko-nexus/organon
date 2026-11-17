@@ -1,1 +1,0 @@
-export { LeaderboardHeader } from "./LeaderboardHeader";

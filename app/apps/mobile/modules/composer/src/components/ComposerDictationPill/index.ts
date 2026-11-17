@@ -1,1 +1,0 @@
-export { ComposerDictationPill } from "./ComposerDictationPill";

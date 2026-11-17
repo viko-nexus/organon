@@ -1,1 +1,0 @@
-export { CloudGraphic } from "./CloudGraphic";

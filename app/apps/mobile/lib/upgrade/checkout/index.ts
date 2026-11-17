@@ -1,1 +1,0 @@
-export { proCheckoutUrl } from "./checkout";

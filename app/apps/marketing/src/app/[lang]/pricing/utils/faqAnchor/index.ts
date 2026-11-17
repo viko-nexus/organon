@@ -1,1 +1,0 @@
-export { faqAnchor } from "./faqAnchor";

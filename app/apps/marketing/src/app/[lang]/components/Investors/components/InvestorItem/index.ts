@@ -1,1 +1,0 @@
-export { InvestorItem } from "./InvestorItem";

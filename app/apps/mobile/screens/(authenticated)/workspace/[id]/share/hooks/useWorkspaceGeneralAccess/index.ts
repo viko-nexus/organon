@@ -1,1 +1,0 @@
-export { useWorkspaceGeneralAccess } from "./useWorkspaceGeneralAccess";

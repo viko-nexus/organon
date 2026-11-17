@@ -1,1 +1,0 @@
-export { AutomationsFAQ } from "./AutomationsFAQ";

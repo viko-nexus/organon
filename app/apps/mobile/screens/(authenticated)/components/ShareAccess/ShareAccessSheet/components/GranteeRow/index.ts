@@ -1,1 +1,0 @@
-export { GranteeRow } from "./GranteeRow";

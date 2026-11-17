@@ -1,1 +1,0 @@
-export { HiringProcess } from "./HiringProcess";

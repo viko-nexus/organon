@@ -1,1 +1,0 @@
-export { installInputModality } from "./installInputModality";

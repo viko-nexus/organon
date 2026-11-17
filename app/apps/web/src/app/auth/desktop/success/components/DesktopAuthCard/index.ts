@@ -1,1 +1,0 @@
-export { DesktopAuthCard } from "./DesktopAuthCard";

@@ -1,1 +1,0 @@
-export { OwnerRow } from "./OwnerRow";

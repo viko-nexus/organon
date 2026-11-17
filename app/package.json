@@ -23,14 +23,11 @@
 	"private": true,
 	"scripts": {
 		"predev": "bun scripts/check-dev-ports.ts",
-		"dev": "turbo run dev --filter=@superset/api --filter=@superset/web --filter=@superset/desktop --filter=@superset/relay --filter=//",
+		"dev": "turbo run dev --filter=@superset/api --filter=@superset/desktop --filter=@superset/relay --filter=//",
 		"dev:all": "turbo dev --concurrency=15",
 		"predev:desktop": "bun scripts/check-dev-ports.ts",
 		"dev:desktop": "turbo run dev --filter=@superset/api --filter=@superset/desktop --filter=@superset/relay --filter=//",
-		"dev:docs": "turbo dev --filter=@superset/docs",
-		"dev:marketing": "turbo dev --filter=@superset/marketing --filter=@superset/docs",
 		"dev:relay": "turbo dev --filter=@superset/relay",
-		"dev:realtime": "bash apps/realtime/scripts/dev-local.sh",
 		"cli:dev": "bun scripts/dev-cli.ts",
 		"dev:skills": "bun scripts/sync-dev-skills.ts",
 		"build": "turbo build --filter=@superset/desktop",
@@ -57,13 +54,10 @@
 		"db:migrate": "bun run --cwd packages/db migrate",
 		"db:seed-dev": "NODE_ENV=development bun run packages/auth/src/seed-dev.ts",
 		"db:seed-cloud-auth-token": "bun run packages/auth/src/seed-cloud-auth-token.ts",
-		"db:seed-cloud-mobile-token": "bun run packages/auth/src/seed-cloud-mobile-token.ts",
-		"db:seed-local-mobile-token": "bun run packages/auth/src/seed-local-mobile-token.ts",
 		"db:generate:desktop": "bun run --cwd packages/local-db generate",
 		"db:seed-shared-environments": "bun run --cwd packages/sandbox seed",
 		"sandbox:release": "bun run --cwd packages/sandbox release",
-		"sandbox:measure": "bun run --cwd packages/sandbox measure",
-		"check:durable-objects": "bun scripts/check-durable-objects.ts"
+		"sandbox:measure": "bun run --cwd packages/sandbox measure"
 	},
 	"type": "module",
 	"workspaces": [

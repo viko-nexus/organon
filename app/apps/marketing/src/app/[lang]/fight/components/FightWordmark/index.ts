@@ -1,1 +1,0 @@
-export { FightWordmark } from "./FightWordmark";

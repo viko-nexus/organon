@@ -1,1 +1,0 @@
-export { useHorizontalWheel } from "./useHorizontalWheel";

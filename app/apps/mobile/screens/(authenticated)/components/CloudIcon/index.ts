@@ -1,1 +1,0 @@
-export { CloudIcon } from "./CloudIcon";

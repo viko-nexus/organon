@@ -1,1 +1,0 @@
-export { ResendIcon } from "./ResendIcon";

@@ -1,1 +1,0 @@
-export { checkoutHref } from "./checkoutHref";
