@@ -1,4 +1,6 @@
+import type { scheduleTriggerConfigSchema } from "@organon/shared/automation-triggers";
 import type { InstalledPlugin } from "@organon/shared/plugins";
+import { sql } from "drizzle-orm";
 import {
 	index,
 	integer,
@@ -6,8 +8,10 @@ import {
 	real,
 	sqliteTable,
 	text,
+	uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import { v4 as uuidv4 } from "uuid";
+import type { z } from "zod";
 
 import type {
 	AgentCustomDefinition,
@@ -569,3 +573,184 @@ export type InsertProjectFolderAssignment =
 	typeof projectFolderAssignments.$inferInsert;
 export type SelectProjectFolderAssignment =
 	typeof projectFolderAssignments.$inferSelect;
+
+/*
+ * Local automations (phase 2). Modelled on the cloud tables in
+ * packages/db/src/schema/schema.ts, without the cloud-only columns. Foreign
+ * keys are off in this database, so the automation store deletes child rows
+ * itself.
+ */
+
+export const automationRunStatusValues = [
+	"dispatching",
+	"dispatched",
+	"skipped_offline",
+	"dispatch_failed",
+] as const;
+export type AutomationRunStatus = (typeof automationRunStatusValues)[number];
+
+export const automationRunErrorCodeValues = [
+	"no_instructions",
+	"host_offline",
+	"agent_not_found",
+	"workspace_not_found",
+] as const;
+export type AutomationRunErrorCode =
+	(typeof automationRunErrorCodeValues)[number];
+
+export type AutomationSessionKind = "chat" | "terminal";
+export type AutomationPromptSource = "human" | "agent" | "restore";
+export type AutomationScheduleConfig = z.infer<
+	typeof scheduleTriggerConfigSchema
+>;
+
+export const automations = sqliteTable(
+	"automations",
+	{
+		id: text("id")
+			.primaryKey()
+			.$defaultFn(() => uuidv4()),
+		organizationId: text("organization_id").notNull(),
+		ownerUserId: text("owner_user_id").notNull(),
+		name: text("name").notNull(),
+		prompt: text("prompt").notNull(),
+		agent: text("agent").notNull(),
+		targetHostId: text("target_host_id"),
+		v2ProjectId: text("v2_project_id"),
+		v2WorkspaceId: text("v2_workspace_id"),
+		tags: text("tags", { mode: "json" })
+			.$type<string[]>()
+			.notNull()
+			.$defaultFn(() => ["automation"]),
+		group: text("group_name"),
+		continueAgentSession: integer("continue_agent_session", {
+			mode: "boolean",
+		})
+			.notNull()
+			.default(false),
+		reuseWorkspace: integer("reuse_workspace", { mode: "boolean" })
+			.notNull()
+			.default(false),
+		enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
+		archivedAt: integer("archived_at"),
+		createdAt: integer("created_at")
+			.notNull()
+			.$defaultFn(() => Date.now()),
+		updatedAt: integer("updated_at")
+			.notNull()
+			.$defaultFn(() => Date.now()),
+	},
+	(table) => [index("automations_archived_at_idx").on(table.archivedAt)],
+);
+
+export type InsertAutomation = typeof automations.$inferInsert;
+export type SelectAutomation = typeof automations.$inferSelect;
+
+export const automationTriggers = sqliteTable(
+	"automation_triggers",
+	{
+		id: text("id")
+			.primaryKey()
+			.$defaultFn(() => uuidv4()),
+		automationId: text("automation_id")
+			.notNull()
+			.references(() => automations.id, { onDelete: "cascade" }),
+		kind: text("kind").$type<"schedule">().notNull(),
+		config: text("config", { mode: "json" })
+			.$type<AutomationScheduleConfig>()
+			.notNull(),
+		nextRunAt: integer("next_run_at"),
+		createdAt: integer("created_at")
+			.notNull()
+			.$defaultFn(() => Date.now()),
+		updatedAt: integer("updated_at")
+			.notNull()
+			.$defaultFn(() => Date.now()),
+	},
+	(table) => [
+		index("automation_triggers_automation_idx").on(table.automationId),
+		index("automation_triggers_next_run_at_idx").on(table.nextRunAt),
+	],
+);
+
+export type InsertAutomationTrigger = typeof automationTriggers.$inferInsert;
+export type SelectAutomationTrigger = typeof automationTriggers.$inferSelect;
+
+export const automationRuns = sqliteTable(
+	"automation_runs",
+	{
+		id: text("id")
+			.primaryKey()
+			.$defaultFn(() => uuidv4()),
+		automationId: text("automation_id")
+			.notNull()
+			.references(() => automations.id, { onDelete: "cascade" }),
+		title: text("title").notNull(),
+		triggerId: text("trigger_id"),
+		scheduledFor: integer("scheduled_for"),
+		hostId: text("host_id"),
+		v2WorkspaceId: text("v2_workspace_id"),
+		sessionKind: text("session_kind").$type<AutomationSessionKind>(),
+		chatSessionId: text("chat_session_id"),
+		terminalSessionId: text("terminal_session_id"),
+		status: text("status").$type<AutomationRunStatus>().notNull(),
+		error: text("error"),
+		errorCode: text("error_code").$type<AutomationRunErrorCode>(),
+		dispatchedAt: integer("dispatched_at"),
+		createdAt: integer("created_at")
+			.notNull()
+			.$defaultFn(() => Date.now()),
+	},
+	(table) => [
+		uniqueIndex("automation_runs_schedule_dedup_idx")
+			.on(table.automationId, table.scheduledFor)
+			.where(sql`scheduled_for IS NOT NULL`),
+		index("automation_runs_history_idx").on(
+			table.automationId,
+			table.createdAt,
+		),
+		index("automation_runs_created_at_idx").on(table.createdAt),
+		index("automation_runs_status_idx").on(table.status),
+	],
+);
+
+export type InsertAutomationRun = typeof automationRuns.$inferInsert;
+export type SelectAutomationRun = typeof automationRuns.$inferSelect;
+
+export const automationPromptVersions = sqliteTable(
+	"automation_prompt_versions",
+	{
+		id: text("id")
+			.primaryKey()
+			.$defaultFn(() => uuidv4()),
+		automationId: text("automation_id")
+			.notNull()
+			.references(() => automations.id, { onDelete: "cascade" }),
+		authorUserId: text("author_user_id").notNull(),
+		windowBucket: integer("window_bucket").notNull(),
+		content: text("content").notNull(),
+		contentHash: text("content_hash").notNull(),
+		source: text("source").$type<AutomationPromptSource>().notNull(),
+		restoredFromVersionId: text("restored_from_version_id"),
+		startedAt: integer("started_at")
+			.notNull()
+			.$defaultFn(() => Date.now()),
+		updatedAt: integer("updated_at")
+			.notNull()
+			.$defaultFn(() => Date.now()),
+	},
+	(table) => [
+		uniqueIndex("automation_prompt_versions_bucket_uniq")
+			.on(table.automationId, table.authorUserId, table.windowBucket)
+			.where(sql`source <> 'restore'`),
+		index("automation_prompt_versions_automation_idx").on(
+			table.automationId,
+			table.updatedAt,
+		),
+	],
+);
+
+export type InsertAutomationPromptVersion =
+	typeof automationPromptVersions.$inferInsert;
+export type SelectAutomationPromptVersion =
+	typeof automationPromptVersions.$inferSelect;

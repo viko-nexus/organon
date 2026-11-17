@@ -435,6 +435,13 @@
       "when": 1794941622257,
       "tag": "0061_add_project_folders",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "6",
+      "when": 1794945514211,
+      "tag": "0062_add_automations",
+      "breakpoints": true
     }
   ]
 }
