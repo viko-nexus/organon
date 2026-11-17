@@ -10,9 +10,9 @@
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false"
 	},
 	"dependencies": {
-		"@sentry/cloudflare": "10.68.0",
 		"@organon/shared": "workspace:*",
 		"@organon/trpc": "workspace:*",
+		"@sentry/cloudflare": "10.68.0",
 		"@trpc/client": "11.16.0",
 		"hono": "4.13.11",
 		"partyserver": "0.5.9",
