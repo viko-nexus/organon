@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# Local-development setup. Provisions a fully self-contained, PER-WORKSPACE
-# Organon stack backed by a local Postgres container + fake credentials — no
-# Neon account, no real third-party keys. Mirrors setup.sh, but replaces the
-# Neon branch with a docker-compose bundle (Postgres + neon-proxy + Redis/SRH)
-# on per-workspace allocated ports so multiple worktrees never collide.
+# Local-development setup: writes .env with fake credentials and per-workspace
+# ports, and installs dependencies. The desktop app serves its own API, so no
+# database, Docker or account is needed (decision D-15).
 set -uo pipefail
 
 ORGANON_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -16,10 +14,9 @@ source "$ORGANON_SCRIPT_DIR/lib/setup/steps.sh" # reuse allocate_port_base + hel
 
 cd "$ROOT_DIR" || exit 1
 
-# Must match SRH_TOKEN in docker-compose.yml.
 LOCAL_KV_TOKEN_VALUE="local_dev_token"
 
-# Set by local_allocate_ports; consumed by docker compose + .env writing.
+# Set by local_allocate_ports; consumed by .env writing.
 LOCAL_DB_PROJECT=""
 LOCAL_PG_PORT=""
 LOCAL_NEON_PROXY_PORT=""
@@ -49,7 +46,6 @@ local_check_dependencies() {
   echo "🔍 Checking dependencies..."
   local missing=()
   command -v bun &> /dev/null || missing+=("bun (https://bun.sh)")
-  command -v docker &> /dev/null || missing+=("docker (https://docker.com)")
   command -v jq &> /dev/null || missing+=("jq (brew install jq)")
   if [ ${#missing[@]} -gt 0 ]; then
     error "Missing dependencies:"
@@ -86,95 +82,8 @@ local_allocate_ports() {
   return 0
 }
 
-local_db_up() {
-  echo "🗄️  Starting per-workspace DB stack ($LOCAL_DB_PROJECT)..."
-  if ! docker compose -p "$LOCAL_DB_PROJECT" -f "$ROOT_DIR/docker-compose.yml" up -d; then
-    error "docker compose up failed"
-    return 1
-  fi
-  echo "  Waiting for Postgres to be healthy..."
-  local container_id
-  container_id="$(docker compose -p "$LOCAL_DB_PROJECT" -f "$ROOT_DIR/docker-compose.yml" ps -q postgres 2>/dev/null)"
-  if [ -z "$container_id" ]; then
-    error "Postgres container not found"
-    return 1
-  fi
-  local i pg_ready=0
-  for i in $(seq 1 30); do
-    if [ "$(docker inspect --format '{{.State.Health.Status}}' "$container_id" 2>/dev/null)" = "healthy" ]; then
-      pg_ready=1
-      break
-    fi
-    sleep 2
-  done
-  if [ "$pg_ready" -ne 1 ]; then
-    error "Postgres did not become healthy within 60s"
-    return 1
-  fi
 
-  # Postgres health != proxy ready. migrate uses direct pg, but seed (and the
-  # app) query through the neon-http proxy, which starts + bootstraps a beat
-  # later. Probe a real query so the seed never races a cold proxy.
-  echo "  Waiting for neon-proxy to serve queries on :$LOCAL_NEON_PROXY_PORT..."
-  local j proxy_ready=0
-  for j in $(seq 1 30); do
-    if curl -s --max-time 3 -X POST "http://localhost:$LOCAL_NEON_PROXY_PORT/sql" \
-        -H "Neon-Connection-String: postgres://postgres:postgres@db.localtest.me:$LOCAL_NEON_PROXY_PORT/main" \
-        -H "Content-Type: application/json" \
-        -d '{"query":"select 1","params":[]}' 2>/dev/null | grep -q '"command"'; then
-      proxy_ready=1
-      break
-    fi
-    sleep 1
-  done
-  if [ "$proxy_ready" -ne 1 ]; then
-    error "neon-proxy did not become ready within 30s"
-    return 1
-  fi
 
-  # Same story for SRH: redis being healthy doesn't mean the HTTP shim is
-  # serving yet. Probe a real command. The Content-Type header is required —
-  # SRH rejects the request without it.
-  echo "  Waiting for serverless-redis-http to serve commands on :$LOCAL_SRH_PORT..."
-  local k srh_ready=0
-  for k in $(seq 1 30); do
-    if curl -s --max-time 3 -X POST "http://localhost:$LOCAL_SRH_PORT/" \
-        -H "Content-Type: application/json" \
-        -H "Authorization: Bearer $LOCAL_KV_TOKEN_VALUE" \
-        -d '["PING"]' 2>/dev/null | grep -q 'PONG'; then
-      srh_ready=1
-      break
-    fi
-    sleep 1
-  done
-  if [ "$srh_ready" -ne 1 ]; then
-    error "serverless-redis-http did not become ready within 30s"
-    return 1
-  fi
-
-  success "DB stack ready (pg :$LOCAL_PG_PORT, proxy :$LOCAL_NEON_PROXY_PORT, redis :$LOCAL_REDIS_PORT, srh :$LOCAL_SRH_PORT)"
-  return 0
-}
-
-local_migrate() {
-  echo "📜 Applying database migrations..."
-  if ! bun run db:migrate; then
-    error "db:migrate failed"
-    return 1
-  fi
-  success "Migrations applied"
-  return 0
-}
-
-local_seed_dev_account() {
-  echo "🌱 Seeding dev account (onboarded + pro)..."
-  if ! bun run db:seed-dev; then
-    error "db:seed-dev failed"
-    return 1
-  fi
-  success "Dev account ready (sign in via the dev button)"
-  return 0
-}
 
 local_write_env() {
   echo "📝 Writing workspace .env (DB URLs + ports)..."
@@ -207,7 +116,7 @@ local_write_env() {
     write_env_var "ORGANON_HOME_DIR" "$PWD/$DEV_DATA_DIR"
     write_env_var "ORGANON_PORT_BASE" "$BASE"
     echo ""
-    echo "# Per-workspace local DB stack (docker compose project $LOCAL_DB_PROJECT)"
+    echo "# Per-workspace ports"
     write_env_var "LOCAL_PG_PORT" "$LOCAL_PG_PORT"
     write_env_var "LOCAL_NEON_PROXY_PORT" "$LOCAL_NEON_PROXY_PORT"
     write_env_var "LOCAL_REDIS_PORT" "$LOCAL_REDIS_PORT"
@@ -306,8 +215,7 @@ local_write_config_overlay() {
   echo "🔧 Writing .organon/config.local.json (untracked overlay)..."
   cat > "$ORGANON_SCRIPT_DIR/config.local.json" <<'CONFIGLOCAL'
 {
-  "setup": ["./.organon/setup.local.sh"],
-  "teardown": ["./.organon/teardown.local.sh"]
+  "setup": ["./.organon/setup.local.sh"]
 }
 CONFIGLOCAL
   success "config.local.json written — worktrees will use setup.local.sh"
