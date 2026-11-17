@@ -123,6 +123,12 @@ Hostnames found in `apps/desktop/src`, `packages/host-service/src` and `packages
 - [ ] **Local stub:** point the cloud tRPC client at an in-process router that implements only the
       procedures found in step 1. Every other procedure returns a clear "not available in Organon"
       error, and its UI entry point is hidden. This keeps most of the 242 calling files unchanged.
+      The host service is a separate process that calls the API over HTTP (`SUPERSET_API_URL`), so
+      the stub listens on a `localhost` port, inside the desktop main process, backed by the local
+      SQLite database. No Docker, Postgres, Neon proxy or Redis: those only serve upstream's
+      `apps/api`, which Organon does not run (D-07).
+- [ ] Keep the stopped `superset-organon-dev` Docker stack while writing the stub, to compare its
+      answers with the real API. Remove it with `.paradev/teardown.local.sh` once step 4 is done.
 
 ## Step 5 · Done when
 

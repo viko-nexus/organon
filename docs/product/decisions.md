@@ -119,3 +119,14 @@ no gradient, so it works as app icon, favicon and stamp. Files and rules:
 - Chosen by the owner on 2026-11-18 from five drafts: isometric cube, isometric layers, lyre,
   meander, Ionic column.
 - Known limit: at 16 px the strings merge; the shape still reads.
+
+## D-13 · 2026-11-18 · Keep upstream's agent launch commands for now
+
+Claude Code starts with `--dangerously-skip-permissions`, as upstream ships it
+([builtin-terminal-agents.ts L65](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/shared/src/builtin-terminal-agents.ts#L65)),
+so agents work without asking for each tool call.
+
+- Reason: the owner chose to follow upstream for now; changing it is a separate decision.
+- Risk: an agent can run any command in its worktree without a prompt. The worktree isolates files,
+  not the machine.
+- Revisit when role agents arrive (phase 4), where the deployer must stop for the owner's yes.
