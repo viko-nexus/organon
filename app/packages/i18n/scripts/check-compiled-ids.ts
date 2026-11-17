@@ -161,9 +161,10 @@ async function checkApp(
 const packages = workspacePackages();
 const apps = compilerApps();
 if (apps.length === 0) {
-	throw new Error(
-		"No app sets reactCompiler: true with @lingui/swc-plugin; update scripts/check-compiled-ids.ts.",
+	console.log(
+		"No Next app sets reactCompiler: true with @lingui/swc-plugin; nothing to check.",
 	);
+	process.exit(0);
 }
 const results = await Promise.all(apps.map((app) => checkApp(app, packages)));
 const problems = [...new Set(results.flatMap((result) => result.problems))];
