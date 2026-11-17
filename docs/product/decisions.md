@@ -89,6 +89,8 @@ Upstream push is disabled locally (`git remote set-url --push upstream DISABLED`
 
 ## D-10 · 2026-11-17 · Rename what users and the OS see, keep internal names
 
+**Superseded on 2026-11-18 by D-14.**
+
 Phase 1 renames the product name, icons, app id, URL protocol, home directory, CLI name and any
 visible text. Internal package names (`@superset/*`), import paths and internal identifiers stay.
 
@@ -130,3 +132,27 @@ so agents work without asking for each tool call.
 - Risk: an agent can run any command in its worktree without a prompt. The worktree isolates files,
   not the machine.
 - Revisit when role agents arrive (phase 4), where the deployer must stop for the owner's yes.
+
+## D-14 · 2026-11-18 · Hard fork: rename everything, stop merging upstream
+
+Organon no longer merges upstream Paradev. Everything is renamed, not only what users see: package
+scope `@superset/*` becomes `@organon/*`, `SUPERSET_*` environment variables become `ORGANON_*`,
+and identifiers, comments, file and folder names drop Paradev and Superset. Supersedes D-10 and the
+merge procedure of D-09.
+
+- Reason: the owner wants a clean codebase. A full rename and upstream merges cannot live together:
+  `app/` had 3,170 files naming Paradev or Superset, and upstream made 726 commits touching 8,857
+  files in the 30 days before our copy, so every merge would conflict.
+- Cost: upstream fixes and features no longer arrive by themselves. The `upstream` remote stays for
+  reading; a fix worth having is ported by hand.
+- Kept as is: the copyright line in `app/LICENSE.md` (hard rule 3), and every Paradev or Superset
+  hostname until step 3 of phase 1 removes them; renaming those blindly would point at domains we do
+  not own.
+- Removed with it: the apps Organon never runs and the desktop does not depend on (`marketing`,
+  `mobile`, `web`, `docs`, `agent-worker`, `gate`, `realtime`, `review-host`, `usercontent`), and
+  upstream's CI in `app/.github/`. `apps/api` and `apps/relay` stay until step 4 no longer needs them
+  as a reference.
+- Claude Code hooks: with `ORGANON_HOME_DIR`, Organon writes its own hook entries in
+  `~/.claude/settings.json` beside the official app's. Neither app treats the other's entries as its
+  own, and each set does nothing outside its own app's terminals.
+- Chosen by the owner on 2026-11-18.

@@ -58,8 +58,9 @@ Findings of 2026-11-18, before any install:
 
 ## Step 2 · Rename (identity)
 
-Rename what users and the OS see; keep internal package names (decision D-10). Suggested values are
-in [naming.md](../product/naming.md).
+Rename everything (decision D-14, hard fork): what users and the OS see, and also package names,
+identifiers, environment variables, comments, file and folder names. Hostnames stay until step 3.
+Values are in [naming.md](../product/naming.md).
 
 | Item | Upstream value | Where |
 |---|---|---|
