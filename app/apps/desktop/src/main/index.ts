@@ -34,6 +34,8 @@ import {
 } from "lib/trpc/routers/auth/utils/auth-functions";
 import { applyShellEnvToProcess } from "lib/trpc/routers/utils/shell-env";
 import { env as mainEnv } from "main/env.main";
+import { ORGANON_HOME_DIR } from "main/lib/app-environment";
+import { startLocalApi } from "main/lib/local-api";
 import {
 	APP_PARTITION,
 	BROWSER_PARTITION,
@@ -612,6 +614,11 @@ if (!gotTheLock) {
 		}
 		downloadManager.start();
 		allowRendererToReachDeviceHub(APP_PARTITION);
+
+		await startLocalApi({
+			homeDir: ORGANON_HOME_DIR,
+			apiUrl: mainEnv.NEXT_PUBLIC_API_URL,
+		});
 
 		const hostServiceCoordinator = getHostServiceCoordinator();
 		hostServiceCoordinator.setConfigProvider(async () => {

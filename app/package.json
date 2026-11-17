@@ -23,10 +23,10 @@
 	"private": true,
 	"scripts": {
 		"predev": "bun scripts/check-dev-ports.ts",
-		"dev": "turbo run dev --filter=@organon/api --filter=@organon/desktop --filter=//",
+		"dev": "turbo run dev --filter=@organon/desktop --filter=//",
 		"dev:all": "turbo dev --concurrency=15",
 		"predev:desktop": "bun scripts/check-dev-ports.ts",
-		"dev:desktop": "turbo run dev --filter=@organon/api --filter=@organon/desktop --filter=//",
+		"dev:desktop": "turbo run dev --filter=@organon/desktop --filter=//",
 		"cli:dev": "bun scripts/dev-cli.ts",
 		"dev:skills": "bun scripts/sync-dev-skills.ts",
 		"build": "turbo build --filter=@organon/desktop",

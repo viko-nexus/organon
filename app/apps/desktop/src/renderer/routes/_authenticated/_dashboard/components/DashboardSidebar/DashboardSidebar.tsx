@@ -25,7 +25,6 @@ import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { useHotkeyDisplay } from "renderer/hotkeys";
 import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
-import { OrganonAnywhereButton } from "renderer/routes/_authenticated/_dashboard/components/OrganonAnywhereButton";
 import { OrganizationDropdown } from "renderer/routes/_authenticated/_dashboard/components/TopBar/components/OrganizationDropdown";
 import { useIsChatSection } from "renderer/routes/_authenticated/_dashboard/hooks/useIsChatSection";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
@@ -47,7 +46,6 @@ import { DashboardSidebarSectionRenameProvider } from "./components/DashboardSid
 import { DashboardSidebarSessionsSection } from "./components/DashboardSidebarSessionsSection";
 import { DashboardSidebarShellHeader } from "./components/DashboardSidebarShellHeader";
 import { DashboardSidebarWorkspacesHeader } from "./components/DashboardSidebarWorkspacesHeader";
-import { useGettingStartedCard } from "./components/GettingStartedCard";
 import { useV2SetupScriptCard } from "./components/V2SetupScriptCard";
 import {
 	getBlockedDragProps,
@@ -410,7 +408,8 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		projectId: activeV2Project?.id ?? null,
 		projectName: activeV2Project?.name ?? null,
 	});
-	const gettingStartedCard = useGettingStartedCard();
+	// Its steps (remote access, mobile, automations) need the cloud service.
+	const gettingStartedCard = null;
 	const releaseNotesCard = useReleaseNotesCard();
 	const isPreviewingReleaseNotes = useReleaseNotesCardStore(
 		(s) => s.isPreviewing,
@@ -598,11 +597,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 											)}
 
 											<UpdatesPill isCollapsed={isCollapsed} />
-											<OrganonAnywhereButton
-												variant="footer"
-												side={isCollapsed ? "right" : "top"}
-												anchorRef={isCollapsed ? undefined : footerRef}
-											/>
 											<Tooltip delayDuration={300}>
 												<TooltipTrigger asChild>
 													<button

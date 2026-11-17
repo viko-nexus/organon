@@ -1,6 +1,4 @@
 {
-	"setup": ["./.organon/setup.sh"],
-	"teardown": ["./.organon/teardown.sh"],
-	"run": ["bun dev"],
-	"start": ["./.organon/setup.cloud.sh", "./.organon/dev-stack.cloud.sh"]
+	"setup": ["./.organon/setup.local.sh"],
+	"run": ["bun dev"]
 }

@@ -319,6 +319,7 @@ local_setup_main() {
   SKIPPED_STEPS=()
 
   echo "🚀 Setting up Organon for LOCAL development..."
+  echo "   The app serves its own API in the desktop process; no database or Docker stack."
   echo ""
 
   local_ensure_env || step_failed "Prepare .env"
@@ -327,10 +328,6 @@ local_setup_main() {
   local_allocate_ports || step_failed "Allocate ports"
   local_write_env || step_failed "Write workspace .env"
   step_seed_env_placeholders || step_failed "Seed .env placeholders"
-  step_validate_env || step_failed "Validate .env"
-  local_db_up || step_failed "Start local DB stack"
-  local_migrate || step_failed "Apply migrations"
-  local_seed_dev_account || step_failed "Seed dev account"
   local_write_config_overlay || step_failed "Write config overlay"
 
   print_summary "Local setup"
