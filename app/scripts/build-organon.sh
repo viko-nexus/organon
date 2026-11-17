@@ -30,7 +30,7 @@ export ORGANON_IGNORE_DOTENV=1 TURBO_TELEMETRY_DISABLED=1 CSC_IDENTITY_AUTO_DISC
 cd "$ROOT"
 bun install
 cd "$DESKTOP"
-rm -rf dist "$OUT_DIR"
+rm -rf "${DESKTOP:?}/dist" "${DESKTOP:?}/${OUT_DIR:?}"
 NODE_ENV=production bun run compile:app
 bunx electron-builder --config electron-builder.ts --dir --publish never \
   "-c.directories.output=$OUT_DIR"
@@ -42,5 +42,9 @@ echo "Built: $APP"
 if $INSTALL; then
   rm -rf /Applications/Organon.app
   ditto "$APP" /Applications/Organon.app
+  # Keep one copy: a second Organon.app in the build folder shows up in
+  # Spotlight and Launchpad next to the installed one.
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$APP" 2>/dev/null || true
+  rm -rf "${DESKTOP:?}/${OUT_DIR:?}"
   echo "Installed: /Applications/Organon.app"
 fi
