@@ -72,7 +72,8 @@ webhook section.
 
 ## Steps
 
-- [ ] 1. Local-db schema and migration for the four tables.
+- [x] 1. Local-db schema and migration for the four tables. Done 2026-11-18 in `29748ccc2`
+      (migration `0062_add_automations`, tests in `apps/desktop/src/main/lib/automations/`).
 - [ ] 2. Automation store in main: create, update, list, archive, delete, next-run calculation,
       prompt versions. Unit tests.
 - [ ] 3. Local API `automation.*` procedures on the store. Tests in the style of
