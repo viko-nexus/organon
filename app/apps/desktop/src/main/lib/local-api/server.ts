@@ -64,13 +64,17 @@ function buildRouter(procedures: Record<string, LocalProcedure>): AnyRouter {
 	return toRouter(tree);
 }
 
-export function createLocalApiHandler(identity: LocalIdentity, apiUrl: string) {
-	const router = buildRouter(createLocalProcedures(identity, apiUrl));
+export function createLocalApiHandler(
+	identity: LocalIdentity,
+	apiUrl: string,
+	persist: () => void = () => {},
+) {
+	const router = buildRouter(createLocalProcedures(identity, apiUrl, persist));
 	const createdAt = identity.createdAt;
 	const sessionExpiresAt = new Date(
 		Date.parse(createdAt) + SESSION_DAYS * 24 * 60 * 60 * 1000,
 	).toISOString();
-	const user = {
+	const user = () => ({
 		id: identity.userId,
 		name: identity.userName,
 		email: identity.userEmail,
@@ -78,9 +82,10 @@ export function createLocalApiHandler(identity: LocalIdentity, apiUrl: string) {
 		image: null,
 		createdAt,
 		updatedAt: createdAt,
-		onboardedAt: createdAt,
+		onboardedAt: identity.onboardedAt ?? null,
 		deletionRequestedAt: null,
-	};
+		locale: identity.locale ?? null,
+	});
 	const session = {
 		id: identity.sessionId,
 		token: identity.token,
@@ -110,7 +115,12 @@ export function createLocalApiHandler(identity: LocalIdentity, apiUrl: string) {
 				userId: identity.userId,
 				role: "owner",
 				createdAt,
-				user: { id: user.id, name: user.name, email: user.email, image: null },
+				user: {
+					id: identity.userId,
+					name: identity.userName,
+					email: identity.userEmail,
+					image: null,
+				},
 			},
 		],
 		invitations: [],
@@ -150,7 +160,7 @@ export function createLocalApiHandler(identity: LocalIdentity, apiUrl: string) {
 		if (path.startsWith("/api/auth/")) {
 			const route = path.slice("/api/auth".length);
 			if (route === "/get-session") {
-				return json(authorized ? { user, session } : null);
+				return json(authorized ? { user: user(), session } : null);
 			}
 			if (!authorized) return json({ message: "Unauthorized" }, 401);
 			if (route === "/token") {
@@ -207,9 +217,10 @@ async function toRequest(req: IncomingMessage, base: string): Promise<Request> {
 export function startLocalApiServer(
 	identity: LocalIdentity,
 	apiUrl: string,
+	persist: () => void = () => {},
 ): Promise<Server> {
 	const url = new URL(apiUrl);
-	const handle = createLocalApiHandler(identity, url.origin);
+	const handle = createLocalApiHandler(identity, url.origin, persist);
 	const server = createServer(async (req, res) => {
 		const origin = req.headers.origin;
 		const cors: Record<string, string> = origin

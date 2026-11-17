@@ -17,7 +17,10 @@ import {
 } from "./vite/helpers";
 
 // override: true ensures .env values take precedence over inherited env vars
-config({ path: resolve(__dirname, "../../.env"), override: true, quiet: true });
+// A local release build (scripts/build-organon.sh) must not take the dev .env values.
+if (!process.env.ORGANON_IGNORE_DOTENV) {
+	config({ path: resolve(__dirname, "../../.env"), override: true, quiet: true });
+}
 
 const DEV_SERVER_PORT = Number(process.env.DESKTOP_VITE_PORT);
 

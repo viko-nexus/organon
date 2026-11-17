@@ -4,7 +4,7 @@ import {
 	saveOrganizationIds,
 	saveToken,
 } from "lib/trpc/routers/auth/utils/auth-functions";
-import { loadOrCreateLocalIdentity } from "./identity";
+import { loadOrCreateLocalIdentity, saveLocalIdentity } from "./identity";
 import { startLocalApiServer } from "./server";
 
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
@@ -53,7 +53,9 @@ export async function startLocalApi({
 	}
 
 	try {
-		const server = await startLocalApiServer(identity, apiUrl);
+		const server = await startLocalApiServer(identity, apiUrl, () =>
+			saveLocalIdentity(homeDir, identity),
+		);
 		console.log(`[local-api] serving ${url.origin}`);
 		return server;
 	} catch (error) {

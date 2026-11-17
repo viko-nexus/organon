@@ -176,6 +176,9 @@ own token file, and the app opens with no sign-in screen.
   a JWT it signed (HS256, secret in the identity file).
 - Plan reported as `pro`, so no paywall hides a local feature. Cloud screens (automations, tasks,
   pages, the getting-started card, "Organon anywhere") are hidden.
+- Onboarding (2026-11-18): a new local user starts not onboarded, so the welcome screens
+  (terminal or chat, first project) show once; the choice, the language and the finish time are
+  kept in `local-identity.json`.
 - Removed with it: `apps/api`, the Neon and cloud setup scripts, and Postgres from the dev setup.
   Packages only the API ran (`auth`, `trpc`, `db`, `email`, `sandbox`) stay for their types until
   they are cut loose.

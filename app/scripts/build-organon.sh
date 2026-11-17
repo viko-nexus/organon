@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Builds Organon.app for this Mac from the current checkout, with the
+# production defaults (local API, no dev .env). Unsigned, for our own use.
+#
+# Usage (from app/):
+#   bun run build:organon             build into apps/desktop/release/
+#   bun run build:organon --install   also copy it to /Applications/Organon.app
+#
+# ORGANON_RELEASE_DIR=<dir> builds into apps/desktop/<dir> instead of release/.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+DESKTOP="$ROOT/apps/desktop"
+OUT_DIR="${ORGANON_RELEASE_DIR:-release}"
+INSTALL=false
+[ "${1:-}" = "--install" ] && INSTALL=true
+
+if pgrep -f "$DESKTOP/$OUT_DIR/.*Organon.app/Contents/MacOS/Organon" >/dev/null; then
+  echo "Organon is running from $DESKTOP/$OUT_DIR. Quit it first." >&2
+  exit 1
+fi
+if $INSTALL && pgrep -f "/Applications/Organon.app/Contents/MacOS/Organon" >/dev/null; then
+  echo "Organon is running from /Applications. Quit it first." >&2
+  exit 1
+fi
+
+unset ELECTRON_RUN_AS_NODE
+export ORGANON_IGNORE_DOTENV=1 TURBO_TELEMETRY_DISABLED=1 CSC_IDENTITY_AUTO_DISCOVERY=false
+
+cd "$ROOT"
+bun install
+cd "$DESKTOP"
+rm -rf dist "$OUT_DIR"
+NODE_ENV=production bun run compile:app
+bunx electron-builder --config electron-builder.ts --dir --publish never \
+  "-c.directories.output=$OUT_DIR"
+
+APP="$(find "$DESKTOP/$OUT_DIR" -maxdepth 2 -name Organon.app -type d | head -1)"
+[ -n "$APP" ] || { echo "Build finished but Organon.app was not found in $OUT_DIR" >&2; exit 1; }
+echo "Built: $APP"
+
+if $INSTALL; then
+  rm -rf /Applications/Organon.app
+  ditto "$APP" /Applications/Organon.app
+  echo "Installed: /Applications/Organon.app"
+fi
