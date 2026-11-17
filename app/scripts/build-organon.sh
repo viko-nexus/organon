@@ -19,9 +19,21 @@ if pgrep -f "$DESKTOP/$OUT_DIR/.*Organon.app/Contents/MacOS/Organon" >/dev/null;
   echo "Organon is running from $DESKTOP/$OUT_DIR. Quit it first." >&2
   exit 1
 fi
-if $INSTALL && pgrep -f "/Applications/Organon.app/Contents/MacOS/Organon" >/dev/null; then
-  echo "Organon is running from /Applications. Quit it first." >&2
-  exit 1
+if $INSTALL; then
+  # The terminal daemon outlives the app window. Stop it only when it holds no
+  # terminals, since replacing the bundle under it breaks it.
+  for pid in $(pgrep -f "/Applications/Organon.app/.*/pty-daemon.js" || true); do
+    if pgrep -P "$pid" >/dev/null; then
+      echo "Organon's terminal daemon ($pid) still holds open terminals. Close them first." >&2
+      exit 1
+    fi
+    kill "$pid"
+    for _ in $(seq 25); do kill -0 "$pid" 2>/dev/null || break; sleep 0.2; done
+  done
+  if pgrep -f "/Applications/Organon.app/Contents/MacOS/Organon" >/dev/null; then
+    echo "Organon is running from /Applications. Quit it first." >&2
+    exit 1
+  fi
 fi
 
 unset ELECTRON_RUN_AS_NODE
