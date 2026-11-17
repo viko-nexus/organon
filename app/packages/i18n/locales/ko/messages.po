@@ -828,6 +828,9 @@ msgstr "{fileCount, plural, one {파일 #개 편집} other {파일 #개 편집}}
 msgid "{focusShortcutText} to focus"
 msgstr "포커스하려면 {focusShortcutText}"
 
+msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
+msgstr "{folderLabel}은(는) git 저장소가 아니지만 저장소를 포함하고 있습니다. 선택한 각 저장소는 별도의 프로젝트가 됩니다."
+
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName}, 이제 {productName}입니다!"
 
@@ -1022,6 +1025,9 @@ msgstr "{restoredCount, plural, one {파일 #개의 변경을 취소했습니다
 
 msgid "{seconds}s"
 msgstr "{seconds}초"
+
+msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
+msgstr "{selectedCount, plural, one {프로젝트 #개 추가} other {프로젝트 #개 추가}}"
 
 msgid "{selectedCount} selected"
 msgstr "{selectedCount}개 선택됨"
@@ -1596,6 +1602,9 @@ msgstr "빠진 테스트 추가하기"
 
 msgid "Add the /automation prompt back to your message?"
 msgstr "/automation 프롬프트를 메시지에 다시 추가할까요?"
+
+msgid "Add the repositories in {folderName}?"
+msgstr "{folderName}의 저장소를 추가할까요?"
 
 msgid "Add them"
 msgstr "추가"
@@ -4328,6 +4337,9 @@ msgstr "에이전트에게 넘길 수 없습니다"
 
 msgid "Couldn't import"
 msgstr "가져오지 못했습니다"
+
+msgid "Couldn't import {failedCount} of {total} repositories. {details}"
+msgstr "저장소 {total}개 중 {failedCount}개를 가져오지 못했습니다. {details}"
 
 msgid "Couldn't load {filename}"
 msgstr "{filename}을(를) 불러올 수 없습니다"
@@ -7456,6 +7468,9 @@ msgstr "정보"
 
 msgid "Initial prompt"
 msgstr "초기 프롬프트"
+
+msgid "Initialize git here instead"
+msgstr "대신 여기에서 git 초기화"
 
 msgid "Inline code"
 msgstr "인라인 코드"

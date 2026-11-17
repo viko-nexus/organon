@@ -1,6 +1,7 @@
 import type { HostServiceClient } from "renderer/lib/host-service-client";
 import { getBaseName } from "renderer/lib/pathBasename";
 import type { ProjectSetupResult } from "renderer/react-query/projects";
+import type { GitInitDecision } from "renderer/stores/git-init-confirm";
 
 export interface MatchingProject {
 	id: string;
@@ -14,11 +15,19 @@ export type FolderImportClient = {
 	>;
 };
 
+export interface FailedRepoImport {
+	repoPath: string;
+	message: string;
+}
+
 export interface ImportFolderFirstDeps {
 	pickDirectory: () => Promise<{ canceled: boolean; path?: string | null }>;
 	waitForHostReady: () => Promise<string | null>;
 	getClient: (hostUrl: string) => FolderImportClient;
-	requestGitInit: (repoPath: string) => Promise<boolean>;
+	requestGitInit: (
+		repoPath: string,
+		childRepoPaths: string[],
+	) => Promise<GitInitDecision>;
 	finalizeSetup: (hostUrl: string, result: ProjectSetupResult) => void;
 	onError?: (message: string) => void;
 	onMultipleProjects?: (input: { candidates: MatchingProject[] }) => void;
@@ -26,19 +35,94 @@ export interface ImportFolderFirstDeps {
 		hostUnavailable: () => string;
 		cloudUnreachable: (first: { url: string; message: string }) => string;
 		multipleProjects: (candidates: MatchingProject[]) => string;
+		someReposFailed: (failed: FailedRepoImport[], total: number) => string;
 	};
 }
 
-export async function importFolderFirst({
-	pickDirectory,
-	waitForHostReady,
-	getClient,
-	requestGitInit,
-	finalizeSetup,
-	onError,
-	onMultipleProjects,
-	messages,
-}: ImportFolderFirstDeps): Promise<ProjectSetupResult | null> {
+type RegisterOutcome =
+	| { kind: "imported"; result: ProjectSetupResult }
+	| { kind: "multiple"; candidates: MatchingProject[] };
+
+async function registerRepo(
+	client: FolderImportClient,
+	repoPath: string,
+	candidates: MatchingProject[],
+): Promise<RegisterOutcome> {
+	const [only, ...rest] = candidates;
+	if (rest.length > 0) return { kind: "multiple", candidates };
+	if (only) {
+		const setupResult = await client.project.setup.mutate({
+			projectId: only.id,
+			mode: { kind: "import", repoPath },
+		});
+		return {
+			kind: "imported",
+			result: { projectId: only.id, repoPath: setupResult.repoPath },
+		};
+	}
+	const result = await client.project.create.mutate({
+		name: getBaseName(repoPath),
+		mode: { kind: "importLocal", repoPath },
+	});
+	return { kind: "imported", result };
+}
+
+function errorText(err: unknown): string {
+	return err instanceof Error ? err.message : String(err);
+}
+
+async function importRepos(
+	deps: ImportFolderFirstDeps,
+	hostUrl: string,
+	client: FolderImportClient,
+	repoPaths: string[],
+): Promise<ProjectSetupResult | null> {
+	const { finalizeSetup, onError, messages } = deps;
+	const failed: FailedRepoImport[] = [];
+	let first: ProjectSetupResult | null = null;
+	for (const repoPath of repoPaths) {
+		try {
+			const response = await client.project.findByPath.query({ repoPath });
+			if (response.candidates.length === 0 && response.cloudErrors[0]) {
+				failed.push({
+					repoPath,
+					message: messages.cloudUnreachable(response.cloudErrors[0]),
+				});
+				continue;
+			}
+			const outcome = await registerRepo(client, repoPath, response.candidates);
+			if (outcome.kind === "multiple") {
+				failed.push({
+					repoPath,
+					message: messages.multipleProjects(outcome.candidates),
+				});
+				continue;
+			}
+			finalizeSetup(hostUrl, outcome.result);
+			first ??= outcome.result;
+		} catch (err) {
+			failed.push({ repoPath, message: errorText(err) });
+		}
+	}
+	if (failed.length > 0) {
+		onError?.(messages.someReposFailed(failed, repoPaths.length));
+	}
+	return first;
+}
+
+export async function importFolderFirst(
+	deps: ImportFolderFirstDeps,
+): Promise<ProjectSetupResult | null> {
+	const {
+		pickDirectory,
+		waitForHostReady,
+		getClient,
+		requestGitInit,
+		finalizeSetup,
+		onError,
+		onMultipleProjects,
+		messages,
+	} = deps;
 	// Pick the folder first — the native dialog is a local Electron call and
 	// must not wait on the host service. Only the registration below needs it.
 	let repoPath: string;
@@ -47,7 +131,7 @@ export async function importFolderFirst({
 		if (picked.canceled || !picked.path) return null;
 		repoPath = picked.path;
 	} catch (err) {
-		onError?.(err instanceof Error ? err.message : String(err));
+		onError?.(errorText(err));
 		return null;
 	}
 
@@ -62,11 +146,21 @@ export async function importFolderFirst({
 	try {
 		const response = await client.project.findByPath.query({ repoPath });
 
-		// Folder isn't a git repo yet: offer to `git init` it, then import
-		// via the create path with init enabled.
+		// Folder isn't a git repo yet: offer to import the repositories inside
+		// it, or to `git init` it and import it via the create path.
 		if ("needsGitInit" in response && response.needsGitInit) {
-			const confirmed = await requestGitInit(repoPath);
-			if (!confirmed) return null;
+			const childRepoPaths =
+				"childRepoPaths" in response ? (response.childRepoPaths ?? []) : [];
+			const decision = await requestGitInit(repoPath, childRepoPaths);
+			if (decision.kind === "cancel") return null;
+			if (decision.kind === "importRepos") {
+				return await importRepos(
+					deps,
+					activeHostUrl,
+					client,
+					decision.repoPaths,
+				);
+			}
 			const result = await client.project.create.mutate({
 				name: getBaseName(repoPath),
 				mode: { kind: "importLocal", repoPath, initIfNeeded: true },
@@ -81,41 +175,24 @@ export async function importFolderFirst({
 			return null;
 		}
 	} catch (err) {
-		onError?.(err instanceof Error ? err.message : String(err));
-		return null;
-	}
-
-	const [only, ...rest] = candidates;
-	if (rest.length > 0) {
-		if (onMultipleProjects) {
-			onMultipleProjects({ candidates });
-		} else {
-			onError?.(messages.multipleProjects(candidates));
-		}
+		onError?.(errorText(err));
 		return null;
 	}
 
 	try {
-		let result: ProjectSetupResult;
-		if (only) {
-			const setupResult = await client.project.setup.mutate({
-				projectId: only.id,
-				mode: { kind: "import", repoPath },
-			});
-			result = {
-				projectId: only.id,
-				repoPath: setupResult.repoPath,
-			};
-		} else {
-			result = await client.project.create.mutate({
-				name: getBaseName(repoPath),
-				mode: { kind: "importLocal", repoPath },
-			});
+		const outcome = await registerRepo(client, repoPath, candidates);
+		if (outcome.kind === "multiple") {
+			if (onMultipleProjects) {
+				onMultipleProjects({ candidates });
+			} else {
+				onError?.(messages.multipleProjects(candidates));
+			}
+			return null;
 		}
-		finalizeSetup(activeHostUrl, result);
-		return result;
+		finalizeSetup(activeHostUrl, outcome.result);
+		return outcome.result;
 	} catch (err) {
-		onError?.(err instanceof Error ? err.message : String(err));
+		onError?.(errorText(err));
 		return null;
 	}
 }

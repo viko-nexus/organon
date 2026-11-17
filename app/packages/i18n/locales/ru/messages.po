@@ -828,6 +828,9 @@ msgstr "{fileCount, plural, one {Изменён # файл} few {Изменен�
 msgid "{focusShortcutText} to focus"
 msgstr "{focusShortcutText} — фокус"
 
+msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
+msgstr "{folderLabel} не является git-репозиторием, но содержит репозитории. Каждый выбранный станет отдельным проектом."
+
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} теперь называется {productName}!"
 
@@ -1022,6 +1025,9 @@ msgstr "{restoredCount, plural, one {Изменения в # файле отме
 
 msgid "{seconds}s"
 msgstr "{seconds} с"
+
+msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
+msgstr "{selectedCount, plural, one {Добавить # проект} few {Добавить # проекта} many {Добавить # проектов} other {Добавить # проекта}}"
 
 msgid "{selectedCount} selected"
 msgstr "Выбрано: {selectedCount}"
@@ -1596,6 +1602,9 @@ msgstr "Добавить тесты там, где их нет"
 
 msgid "Add the /automation prompt back to your message?"
 msgstr "Вернуть промпт /automation в ваше сообщение?"
+
+msgid "Add the repositories in {folderName}?"
+msgstr "Добавить репозитории из {folderName}?"
 
 msgid "Add them"
 msgstr "Добавить их"
@@ -4328,6 +4337,9 @@ msgstr "Не удалось передать агенту"
 
 msgid "Couldn't import"
 msgstr "Не удалось импортировать"
+
+msgid "Couldn't import {failedCount} of {total} repositories. {details}"
+msgstr "Не удалось импортировать {failedCount} из {total} репозиториев. {details}"
 
 msgid "Couldn't load {filename}"
 msgstr "Не удалось загрузить {filename}"
@@ -7456,6 +7468,9 @@ msgstr "Информация"
 
 msgid "Initial prompt"
 msgstr "Исходный запрос"
+
+msgid "Initialize git here instead"
+msgstr "Вместо этого инициализировать git здесь"
 
 msgid "Inline code"
 msgstr "Код в строке"

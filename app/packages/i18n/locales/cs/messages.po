@@ -828,6 +828,9 @@ msgstr "{fileCount, plural, one {Upraven # soubor} few {Upraveny # soubory} many
 msgid "{focusShortcutText} to focus"
 msgstr "{focusShortcutText} pro zaměření"
 
+msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
+msgstr "{folderLabel} není repozitář git, ale obsahuje repozitáře. Každý, který vyberete, se stane samostatným projektem."
+
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} je nyní {productName}!"
 
@@ -1022,6 +1025,9 @@ msgstr "{restoredCount, plural, one {Změny v # souboru byly vráceny.} few {Zm�
 
 msgid "{seconds}s"
 msgstr "{seconds} s"
+
+msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
+msgstr "{selectedCount, plural, one {Přidat # projekt} few {Přidat # projekty} many {Přidat # projektů} other {Přidat # projektu}}"
 
 msgid "{selectedCount} selected"
 msgstr "vybráno: {selectedCount}"
@@ -1596,6 +1602,9 @@ msgstr "Doplnit testy tam, kde chybí"
 
 msgid "Add the /automation prompt back to your message?"
 msgstr "Přidat prompt /automation zpět do vaší zprávy?"
+
+msgid "Add the repositories in {folderName}?"
+msgstr "Přidat repozitáře ve složce {folderName}?"
 
 msgid "Add them"
 msgstr "Přidat je"
@@ -4328,6 +4337,9 @@ msgstr "Nepodařilo se předat agentovi"
 
 msgid "Couldn't import"
 msgstr "Import se nezdařil"
+
+msgid "Couldn't import {failedCount} of {total} repositories. {details}"
+msgstr "Nepodařilo se importovat {failedCount} z {total} repozitářů. {details}"
 
 msgid "Couldn't load {filename}"
 msgstr "Soubor {filename} se nepodařilo načíst"
@@ -7456,6 +7468,9 @@ msgstr "Informace"
 
 msgid "Initial prompt"
 msgstr "Úvodní zadání"
+
+msgid "Initialize git here instead"
+msgstr "Raději zde inicializovat git"
 
 msgid "Inline code"
 msgstr "Kód v textu"

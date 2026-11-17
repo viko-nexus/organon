@@ -1,7 +1,7 @@
 import { Database } from "bun:sqlite";
 import { afterAll, describe, expect, it } from "bun:test";
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { eq } from "drizzle-orm";
@@ -141,6 +141,24 @@ describe("findByPath walkAllRemotes (v1 importer)", () => {
 
 		expect(result.candidates).toHaveLength(0);
 		expect(calls).toContain("v2Project.findByGitHubRemote");
+	});
+});
+
+describe("findByPath on a folder that is not a repository", () => {
+	it("offers git init and lists the repositories inside it", async () => {
+		const ctx = createTestContext(createTestDb(), createRecordingApiStub().api);
+		const parent = mkdtempSync(join(tmpdir(), "repo-parent-test-"));
+		tempRepoDirs.push(parent);
+		mkdirSync(join(parent, "app", ".git"), { recursive: true });
+		mkdirSync(join(parent, "notes"));
+
+		const caller = createCallerFactory(projectRouter)(ctx);
+		const result = await caller.findByPath({ repoPath: parent });
+
+		expect(result).toMatchObject({
+			needsGitInit: true,
+			childRepoPaths: [join(parent, "app")],
+		});
 	});
 });
 

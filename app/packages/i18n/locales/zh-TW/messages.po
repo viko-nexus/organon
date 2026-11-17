@@ -828,6 +828,9 @@ msgstr "{fileCount, plural, one {編輯了 # 個檔案} other {編輯了 # 個�
 msgid "{focusShortcutText} to focus"
 msgstr "{focusShortcutText}聚焦"
 
+msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
+msgstr "{folderLabel} 不是 git 儲存庫，但其中包含儲存庫。你選擇的每個儲存庫都會成為獨立的專案。"
+
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} 現已更名為 {productName}！"
 
@@ -1022,6 +1025,9 @@ msgstr "{restoredCount, plural, one {已撤銷 # 個檔案的更改。} other {�
 
 msgid "{seconds}s"
 msgstr "{seconds} 秒"
+
+msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
+msgstr "{selectedCount, plural, one {新增#個專案} other {新增#個專案}}"
 
 msgid "{selectedCount} selected"
 msgstr "已選擇{selectedCount}項"
@@ -1596,6 +1602,9 @@ msgstr "給缺測試的地方補測試"
 
 msgid "Add the /automation prompt back to your message?"
 msgstr "要把 /automation 提示詞加回你的訊息嗎？"
+
+msgid "Add the repositories in {folderName}?"
+msgstr "新增 {folderName} 中的儲存庫？"
 
 msgid "Add them"
 msgstr "加入"
@@ -4328,6 +4337,9 @@ msgstr "無法交給代理程式處理"
 
 msgid "Couldn't import"
 msgstr "無法匯入"
+
+msgid "Couldn't import {failedCount} of {total} repositories. {details}"
+msgstr "{total} 個儲存庫中有 {failedCount} 個無法匯入。{details}"
 
 msgid "Couldn't load {filename}"
 msgstr "無法載入 {filename}"
@@ -7456,6 +7468,9 @@ msgstr "資訊"
 
 msgid "Initial prompt"
 msgstr "初始提示"
+
+msgid "Initialize git here instead"
+msgstr "改為在此初始化 git"
 
 msgid "Inline code"
 msgstr "行內程式碼"

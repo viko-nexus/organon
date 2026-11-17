@@ -828,6 +828,9 @@ msgstr "{fileCount, plural, one {#件のファイルを編集} other {#件のフ
 msgid "{focusShortcutText} to focus"
 msgstr "{focusShortcutText}でフォーカス"
 
+msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
+msgstr "{folderLabel} は git リポジトリではありませんが、リポジトリを含んでいます。選択した各リポジトリがそれぞれ独立したプロジェクトになります。"
+
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} は {productName} になりました！"
 
@@ -1022,6 +1025,9 @@ msgstr "{restoredCount, plural, one {#件のファイルの変更を取り消し
 
 msgid "{seconds}s"
 msgstr "{seconds}秒"
+
+msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
+msgstr "{selectedCount, plural, one {#個のプロジェクトを追加} other {#個のプロジェクトを追加}}"
 
 msgid "{selectedCount} selected"
 msgstr "{selectedCount}件選択中"
@@ -1596,6 +1602,9 @@ msgstr "テストが不足している箇所に追加"
 
 msgid "Add the /automation prompt back to your message?"
 msgstr "/automation のプロンプトをメッセージに戻しますか？"
+
+msgid "Add the repositories in {folderName}?"
+msgstr "{folderName} 内のリポジトリを追加しますか？"
 
 msgid "Add them"
 msgstr "追加する"
@@ -4328,6 +4337,9 @@ msgstr "エージェントに引き渡せませんでした"
 
 msgid "Couldn't import"
 msgstr "インポートできませんでした"
+
+msgid "Couldn't import {failedCount} of {total} repositories. {details}"
+msgstr "{total}個中{failedCount}個のリポジトリをインポートできませんでした。{details}"
 
 msgid "Couldn't load {filename}"
 msgstr "{filename} を読み込めませんでした"
@@ -7456,6 +7468,9 @@ msgstr "情報"
 
 msgid "Initial prompt"
 msgstr "最初のプロンプト"
+
+msgid "Initialize git here instead"
+msgstr "代わりにここで git を初期化"
 
 msgid "Inline code"
 msgstr "インラインコード"

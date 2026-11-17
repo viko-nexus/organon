@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { getHostServiceUnavailableMessage } from "renderer/lib/host-service-unavailable";
+import { getBaseName } from "renderer/lib/pathBasename";
 import {
 	type ProjectSetupResult,
 	useFinalizeProjectSetup,
@@ -57,6 +58,15 @@ export function useFolderFirstImport(options?: {
 						t({
 							message: `Multiple projects use this repository (${candidates.length}). Open the project you want from settings to set it up on this device.`,
 						}),
+					someReposFailed: (failed, total) => {
+						const failedCount = failed.length;
+						const details = failed
+							.map((f) => `${getBaseName(f.repoPath)}: ${f.message}`)
+							.join("; ");
+						return t({
+							message: `Couldn't import ${failedCount} of ${total} repositories. ${details}`,
+						});
+					},
 				},
 			}),
 		[

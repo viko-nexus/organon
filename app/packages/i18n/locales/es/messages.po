@@ -828,6 +828,9 @@ msgstr "{fileCount, plural, one {Editó # archivo} other {Editó # archivos}}"
 msgid "{focusShortcutText} to focus"
 msgstr "{focusShortcutText} para enfocar"
 
+msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
+msgstr "{folderLabel} no es un repositorio git, pero contiene repositorios. Cada uno que elijas se convierte en su propio proyecto."
+
 msgid "{formerName} is now {productName}!"
 msgstr "¡{formerName} ahora es {productName}!"
 
@@ -1022,6 +1025,9 @@ msgstr "{restoredCount, plural, one {Se deshicieron los cambios en # archivo.} o
 
 msgid "{seconds}s"
 msgstr "{seconds} s"
+
+msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
+msgstr "{selectedCount, plural, one {Añadir # proyecto} other {Añadir # proyectos}}"
 
 msgid "{selectedCount} selected"
 msgstr "{selectedCount} seleccionadas"
@@ -1596,6 +1602,9 @@ msgstr "Añadir pruebas donde faltan"
 
 msgid "Add the /automation prompt back to your message?"
 msgstr "¿Volver a añadir el prompt de /automation a tu mensaje?"
+
+msgid "Add the repositories in {folderName}?"
+msgstr "¿Añadir los repositorios de {folderName}?"
 
 msgid "Add them"
 msgstr "Añadirlos"
@@ -4328,6 +4337,9 @@ msgstr "No se pudo entregar a un agente"
 
 msgid "Couldn't import"
 msgstr "No se pudo importar"
+
+msgid "Couldn't import {failedCount} of {total} repositories. {details}"
+msgstr "No se pudieron importar {failedCount} de {total} repositorios. {details}"
 
 msgid "Couldn't load {filename}"
 msgstr "No se pudo cargar {filename}"
@@ -7456,6 +7468,9 @@ msgstr "Información"
 
 msgid "Initial prompt"
 msgstr "Prompt inicial"
+
+msgid "Initialize git here instead"
+msgstr "Inicializar git aquí en su lugar"
 
 msgid "Inline code"
 msgstr "Código en línea"
