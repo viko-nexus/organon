@@ -122,8 +122,29 @@ Hostnames found in `apps/desktop/src`, `packages/host-service/src` and `packages
 `paradev.com` 31, `docs.paradev.com` 26, `api.superset.sh` 25, `api.paradev.com` 12,
 `app.paradev.com` 10, `relay.superset.sh` 5, `docs.superset.sh` 5, `m.paradev.com` 4.
 
-- [ ] Every row above handled.
-- [ ] Every hostname above removed from runtime code (tests and fixtures may keep `example.com`).
+- [x] Every row above handled. Done 2026-11-18 in `70107df`: API, web, streams, relay and realtime
+      default to `http://127.0.0.1:4890` (the step 4 server); links go to the repository; Sentry
+      and PostHog code and packages removed (all feature flags off); auto-update off and `publish`
+      dropped; `apps/relay` removed.
+- [x] Every hostname above removed from runtime code (tests and fixtures may keep `example.com`).
+      Done 2026-11-18 for the desktop app, host service, CLI and shared code. Server-only code that
+      `apps/api` runs (`packages/auth`, `trpc`, `db`, `email`, `sandbox`) keeps its hosts until
+      step 4 removes the API; 39 test files still name the old hosts as fixtures.
+
+Also found and fixed in step 3:
+
+- **`predev` downloaded pdev from `github.com/paradevai/pdev` releases** (`bundle:pdev`), which is
+  their GitHub release feed (hard rule 1). It ran during the baseline run of step 1, before the
+  connection watcher started, so the baseline report missed it. Removed.
+- **The GitHub star prompt ran `gh api -X PUT user/starred/<repo>`.** After the rename it named a
+  repository we do not own. It no longer calls GitHub.
+- **The rename pointed third-party handles at accounts we do not own** (X, LinkedIn, YouTube, YC,
+  a Homebrew tap, an npm scope, the plugin marketplace repo). All now point at this repository.
+
+Checked 2026-11-18 with the dev app over CDP, a watcher on every process of the dev run started
+before `predev`: sign in, add project, workspace with Claude, diff, all working. The only
+connection outside the laptop went to Anthropic (`2607:6bc0::10`, whois `Anthropic, PBC`), from
+the host service naming the workspace. The dev build output has no Paradev or Superset host.
 
 ## Step 4 · Local account and local server stub
 

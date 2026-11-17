@@ -55,7 +55,10 @@ will add calls when they are opened.
 | `turbo` | `64.239.109.65:443` | Turborepo's anonymous telemetry to Vercel (`telemetry.vercel.com` resolves there; `turbo.jsonc` has no remote cache). Turned on in this user's turbo settings, not by the repo. Set `TURBO_TELEMETRY_DISABLED=1` for Organon runs. |
 | Host service (Electron) | `2607:6bc0::10:443` | Anthropic (whois `ANTHROPIC-V6`): the agent naming the workspace from the prompt. Expected. |
 
-No connection went to a Paradev or Superset host from the renderer, the host service or the API.
+No connection went to a Paradev or Superset host from the renderer, the host service or the API
+while the watcher ran. **Correction (2026-11-18):** the watcher started after `predev`, and
+`predev` downloaded the pdev binary from `github.com/paradevai/pdev` releases, their GitHub release
+feed. Step 3 removed that download; see the phase 1 plan.
 The API's own seed step tried Resend (email) with a fake key and failed; it goes away with the stub.
 
 ## Side effects checked
