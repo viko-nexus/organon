@@ -74,8 +74,9 @@ webhook section.
 
 - [x] 1. Local-db schema and migration for the four tables. Done 2026-11-18 in `29748ccc2`
       (migration `0062_add_automations`, tests in `apps/desktop/src/main/lib/automations/`).
-- [ ] 2. Automation store in main: create, update, list, archive, delete, next-run calculation,
-      prompt versions. Unit tests.
+- [x] 2. Automation store in main: create, update, list, archive, delete, next-run calculation,
+      prompt versions. Unit tests. Done 2026-11-18 in `f791bfa2b`
+      (`apps/desktop/src/main/lib/automations/automation-store.ts`, 9 tests).
 - [ ] 3. Local API `automation.*` procedures on the store. Tests in the style of
       `local-api/server.test.ts`.
 - [ ] 4. Scheduler and dispatcher, with a fake clock and a fake host-service client in tests
