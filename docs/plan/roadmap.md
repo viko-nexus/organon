@@ -10,13 +10,19 @@ owner has used the earlier one and still wants the next.
 - [x] Upstream `main` copied with full history (head `0f39bae`), code moved into `app/`.
 - [x] `AGENTS.md`, `CLAUDE.md`, docs with the plan, decisions, naming and research.
 
-## Phase 1 · Rename and disconnect (current)
+## Phase 1 · Rename and disconnect (done 2026-11-18)
 
 Organon builds with its own name and identity, runs beside the official Paradev, and makes no
 request to any Paradev or Superset server. Core works: add a local project, create a workspace,
 run Claude Code in it, review the diff.
 
 Task list: [phase-1-rename-and-disconnect.md](phase-1-rename-and-disconnect.md).
+
+## Next · Project folders
+
+Group projects in the sidebar by the folder that holds their repository, so `~/Projects/doa-sas/*`
+shows under `doa-sas` (decision D-16). Folders collapse, a project can be moved by hand, and the
+grouping is kept in local SQLite.
 
 ## Phase 2 · Local automations
 

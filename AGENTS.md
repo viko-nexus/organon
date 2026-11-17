@@ -7,11 +7,11 @@ our own use only and is never sold or distributed.
 
 This file is the working procedure for every coding agent and for people. `CLAUDE.md` imports it.
 
-**Status (2026-11-17): phase 0 done.** Private repo
-[viko-nexus/organon](https://github.com/viko-nexus/organon) created from upstream `main` with full
-history; the upstream code now lives in `app/`.
+**Status (2026-11-18): phase 1 done.** Organon builds and runs under its own name beside the
+official Paradev, signs in locally and calls no Paradev or Superset server. It is a hard fork
+(D-14); the code lives in `app/`.
 
-**Current phase: 1, rename the product and cut every connection to Paradev servers.** The task list
+**Next: project folders in the sidebar** (D-16), then phase 2, local automations. Phase 1's record
 is [docs/plan/phase-1-rename-and-disconnect.md](docs/plan/phase-1-rename-and-disconnect.md). The
 roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md), decisions are logged in
 [docs/product/decisions.md](docs/product/decisions.md), and the research behind them is

@@ -1,6 +1,6 @@
 # Phase 1 · Rename and disconnect
 
-**Status:** in progress, step 1 (since 2026-11-18). **Upstream base:** `0f39bae`. Paths below are relative to `app/`; links go
+**Status:** done 2026-11-18 (branch `feat/phase-1-rename`, not pushed yet). **Upstream base:** `0f39bae`. Paths below are relative to `app/`; links go
 to the same file upstream.
 
 ## Goal
@@ -174,14 +174,27 @@ Claude, and diff all work; the only connection off the laptop was to Anthropic.
 
 ## Step 5 · Done when
 
-- [ ] Typecheck, lint and the specific tests of the touched packages pass.
-- [ ] The built app contains none of the hostnames from step 3 (grep the build output; licence text
-      may mention them).
-- [ ] A session of add project, create workspace, run Claude, view diff works while connections are
+- [x] Typecheck, lint and the specific tests of the touched packages pass. 2026-11-18: typecheck
+      32 of 32 workspaces, biome, sherif, plugin and i18n checks clean; local-api tests 7 of 7.
+- [x] The built app contains none of the hostnames from step 3 (grep the build output; licence text
+      may mention them). 2026-11-18: `electron-vite build` output, 5,376 files, no Paradev or
+      Superset host, PostHog analytics or Sentry. The one `posthog.com` string is PostHog's own MCP
+      server in the plugin catalog (`mcp.posthog.com/mcp`), a third-party integration.
+- [x] A session of add project, create workspace, run Claude, view diff works while connections are
       watched (for example `lsof -i -nP` on the Organon processes), and no connection goes to a
-      Paradev or Superset host.
-- [ ] Organon and the official Paradev run at the same time without clashing.
-- [ ] This file is ticked with dates and PR links; decisions are logged.
+      Paradev or Superset host. 2026-11-18: dev build driven over CDP, and the packaged
+      `Organon.app` used by the owner (project `chronicle-labs`). The production build drops the
+      remote-debugging switch (`setup.ts`), so the owner clicked through it. No connection went to
+      an address of a Paradev or Superset host. The packaged app's Chromium network service did
+      reach Google, Notion, Meta, Microsoft, GitHub, Cloudflare, Amazon and Fastly addresses,
+      which matches the owner's use of the in-app browser; the main process and host service
+      reached only Anthropic. Checked by IP and whois, not by hostname.
+- [x] Organon and the official Paradev run at the same time without clashing. 2026-11-18: both ran
+      together; ids `com.vikonexus.organon` and `com.superset.desktop`, schemes `organon` and
+      `superset`, homes `~/.organon` and `~/.paradev` (Organon held no file under `~/.paradev`),
+      separate ports; the official app's Claude Code hooks stayed byte-identical.
+- [x] This file is ticked with dates and PR links; decisions are logged. No PR yet: the branch is
+      pushed when the owner asks.
 
 ## Unknown until step 1
 

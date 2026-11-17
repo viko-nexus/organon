@@ -179,3 +179,14 @@ own token file, and the app opens with no sign-in screen.
 - Removed with it: `apps/api`, the Neon and cloud setup scripts, and Postgres from the dev setup.
   Packages only the API ran (`auth`, `trpc`, `db`, `email`, `sandbox`) stay for their types until
   they are cut loose.
+
+## D-16 · 2026-11-18 · Project folders come from the repository's parent folder
+
+The sidebar groups projects into folders named after the directory that holds each repository:
+`~/Projects/doa-sas/perizinan-bali` shows under `doa-sas`. Folders collapse, a project can be
+moved to another folder by hand, and a folder can get a display name. The grouping lives in the
+local SQLite database, not in localStorage (`app/apps/desktop/AGENTS.md`: entity-keyed data belongs
+in SQLite).
+
+- Reason: the owner's projects are already filed by organisation on disk, so the tree needs no
+  setup. Chosen by the owner on 2026-11-18 over folders made by hand.
