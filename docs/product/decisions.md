@@ -94,3 +94,28 @@ visible text. Internal package names (`@superset/*`), import paths and internal 
 
 - Reason: renaming thousands of imports would make every upstream sync conflict.
 - Revisit if we stop syncing with upstream.
+
+## D-11 · 2026-11-18 · Per-project config folder: `.organon`
+
+Organon reads and writes its per-project config only in `<project>/.organon/` (`config.toml`,
+`config.local.toml`, setup and teardown scripts). It does not fall back to `.paradev` or
+`.superset`.
+
+- Reason: the official app keeps its per-project config in `.paradev` in the same repositories
+  ([packages/shared/src/project-config/constants.ts L1–3](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/shared/src/project-config/constants.ts#L1-L3)),
+  and upstream's resolver picks whichever folder has files
+  ([dir.ts L28–34](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/shared/src/project-config/dir.ts#L28-L34)).
+  Sharing the folder would let either app change the other's setup (hard rule 6).
+- Cost: a project that already has `.paradev` needs a one-time copy to `.organon` before its setup
+  scripts run in Organon.
+- Chosen by the owner on 2026-11-18.
+
+## D-12 · 2026-11-18 · Logo: a lyre
+
+The mark is a lyre: *organon* means "instrument", and the lyre is the classic Greek one. One colour,
+no gradient, so it works as app icon, favicon and stamp. Files and rules:
+[brand/README.md](../brand/README.md).
+
+- Chosen by the owner on 2026-11-18 from five drafts: isometric cube, isometric layers, lyre,
+  meander, Ionic column.
+- Known limit: at 16 px the strings merge; the shape still reads.

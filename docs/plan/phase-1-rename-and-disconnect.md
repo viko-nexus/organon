@@ -1,6 +1,6 @@
 # Phase 1 · Rename and disconnect
 
-**Status:** not started. **Upstream base:** `0f39bae`. Paths below are relative to `app/`; links go
+**Status:** in progress, step 1 (since 2026-11-18). **Upstream base:** `0f39bae`. Paths below are relative to `app/`; links go
 to the same file upstream.
 
 ## Goal
@@ -17,10 +17,27 @@ that sign in through their servers).
 
 ## Step 1 · Baseline
 
-- [ ] Read `DEVELOPMENT.md` and `scripts/postinstall.sh` before installing (`package.json` runs it
-      as `postinstall`).
+- [x] Read `DEVELOPMENT.md` and `scripts/postinstall.sh` before installing (`package.json` runs it
+      as `postinstall`). Done 2026-11-18; findings below.
 - [ ] `bun install` with the Bun version in `.bun-version`, start the desktop app in dev mode, and
       note what breaks with no Paradev sign-in.
+
+Findings of 2026-11-18, before any install:
+
+- **Bun:** `.bun-version` asks for 1.4.3; this laptop has 1.3.14.
+- **Install scripts contact no Paradev host.** `scripts/postinstall.sh` runs `sherif` (workspace
+  lint), compiles the Lingui catalogs, downloads the Electron binary (`install-electron`) and rebuilds
+  native modules (`electron-builder install-app-deps`). Two packages add their own:
+  `apps/docs` runs `fumadocs-mdx`, `packages/macos-process-metrics` runs `node-gyp rebuild`.
+- **`predev` touches the official app's folder.** `apps/desktop/scripts/clean-launch-services.ts`
+  scans `~/.paradev/worktrees` and unregisters Launch Services entries under it. That breaks hard
+  rule 6. Point it at Organon's home directory, or skip it, before the first `bun run dev`.
+- **Upstream already runs on a local stack in dev.** `DEVELOPMENT.md` and `.paradev/setup.local.sh`
+  start Postgres, neon-proxy and Redis in Docker, copy `.env.local.example` to `.env` and seed a dev
+  account (`admin@local.test`). In that file the API, web, relay and realtime URLs are `localhost`,
+  but `NEXT_PUBLIC_POSTHOG_HOST` is still `https://us.i.posthog.com`; blank it for the baseline run.
+  Decide in step 4 whether this local API replaces the in-process stub: it needs Docker and a
+  Postgres database, which D-07 rules out today.
 - [ ] Log every cloud tRPC procedure the app calls during a short smoke run (open app, add project,
       create workspace, run Claude, view diff). This list decides the size of step 4.
 
@@ -42,8 +59,12 @@ in [naming.md](../product/naming.md).
 | Icons, logo, window title, About, menus, help and docs links | Paradev and Superset | find during this step |
 
 - [ ] Change every row above.
-- [ ] Decide per-project config: keep reading `.paradev` (shared with the official app) or move to
-      `.organon`. Record the choice in [decisions.md](../product/decisions.md).
+- [x] Decide per-project config: keep reading `.paradev` (shared with the official app) or move to
+      `.organon`. Decided 2026-11-18: `.organon` only, no fallback (D-11 in
+      [decisions.md](../product/decisions.md)). This repo's own `app/.paradev/` (upstream's dev setup
+      scripts) stays as it is.
+- [ ] Replace icons and logo with the lyre in [docs/brand/](../brand/README.md) (source SVGs and
+      `organon.icns`, decision D-12).
 - [ ] Check how the app installs its Claude Code hooks into `~/.claude/settings.json`. Organon must
       not overwrite or duplicate the official app's entries.
 - [ ] Keep `LICENSE.md` and its copyright line; add our notice next to it.

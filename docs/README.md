@@ -6,6 +6,7 @@
 | [plan/phase-1-rename-and-disconnect.md](plan/phase-1-rename-and-disconnect.md) | **Current phase.** Task list to rename the product and cut every connection to Paradev servers. |
 | [product/decisions.md](product/decisions.md) | Decision log with date, reason and evidence. |
 | [product/naming.md](product/naming.md) | Why "Organon", the names we checked, and the risk that comes with it. |
+| [brand/README.md](brand/README.md) | The lyre logo: SVG sources, macOS icon, stamp, colours and rules. |
 | [research/paradev-analysis.md](research/paradev-analysis.md) | What we learned about Paradev before forking: architecture, cloud ties, telemetry, terms. |
 | [tech/upstream-sync.md](tech/upstream-sync.md) | How to pull upstream Paradev changes into `app/`. |
 
