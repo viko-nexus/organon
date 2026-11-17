@@ -1,7 +1,9 @@
 import { chmodSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { moveLegacyAppHome } from "@superset/agent-setup/legacy-home-move";
-import { resolveUserHomeDir } from "@superset/agent-setup/paths";
+import {
+	resolveAppHomeDir,
+	resolveUserHomeDir,
+} from "@superset/agent-setup/paths";
 import { getWorkspaceName } from "shared/env.shared";
 
 const workspace = getWorkspaceName();
@@ -11,17 +13,9 @@ if (workspace && !process.env.SUPERSET_HOME_DIR?.trim()) {
 		`.paradev-${workspace}`,
 	);
 }
-const appHome = moveLegacyAppHome();
-if (appHome.move === "moved") {
-	console.log("[app-environment] Moved the app home to", appHome.homeDir);
-} else if (appHome.move === "failed") {
-	console.warn(
-		"[app-environment] Could not move the app home; using",
-		appHome.homeDir,
-	);
-}
+process.env.SUPERSET_HOME_DIR = resolveAppHomeDir();
 
-export const SUPERSET_HOME_DIR = appHome.homeDir;
+export const SUPERSET_HOME_DIR = process.env.SUPERSET_HOME_DIR;
 
 export const SUPERSET_HOME_DIR_MODE = 0o700;
 export const SUPERSET_SENSITIVE_FILE_MODE = 0o600;

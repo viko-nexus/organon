@@ -8,7 +8,6 @@
  */
 import {
 	fromV1Json,
-	LEGACY_PROJECT_CONFIG_DIR,
 	MAX_PREVIEW_PORTS,
 	PROJECT_CONFIG_DIR,
 	type ProjectConfig,
@@ -84,11 +83,9 @@ export function repoHooksFromJson(text: string): RepositoryHooks | null {
 export async function readRepoHooks(
 	args: RepoFileArgs,
 ): Promise<RepositoryHooks | null> {
-	for (const dir of [PROJECT_CONFIG_DIR, LEGACY_PROJECT_CONFIG_DIR]) {
-		const toml = await readRepoFile(args, `${dir}/config.toml`);
-		if (toml !== null) return repoHooksFromToml(toml);
-		const json = await readRepoFile(args, `${dir}/config.json`);
-		if (json !== null) return repoHooksFromJson(json);
-	}
+	const toml = await readRepoFile(args, `${PROJECT_CONFIG_DIR}/config.toml`);
+	if (toml !== null) return repoHooksFromToml(toml);
+	const json = await readRepoFile(args, `${PROJECT_CONFIG_DIR}/config.json`);
+	if (json !== null) return repoHooksFromJson(json);
 	return null;
 }
