@@ -19,8 +19,10 @@ that sign in through their servers).
 
 - [x] Read `DEVELOPMENT.md` and `scripts/postinstall.sh` before installing (`package.json` runs it
       as `postinstall`). Done 2026-11-18; findings below.
-- [ ] `bun install` with the Bun version in `.bun-version`, start the desktop app in dev mode, and
-      note what breaks with no Paradev sign-in.
+- [x] `bun install` with the Bun version in `.bun-version`, start the desktop app in dev mode, and
+      note what breaks with no Paradev sign-in. Done 2026-11-18: with no API the app stops at
+      `/sign-in`; the baseline ran against upstream's local Docker stack instead. Report:
+      [research/phase-1-baseline.md](../research/phase-1-baseline.md).
 
 Findings of 2026-11-18, before any install:
 
@@ -49,8 +51,10 @@ Findings of 2026-11-18, before any install:
   but `NEXT_PUBLIC_POSTHOG_HOST` is still `https://us.i.posthog.com`; blank it for the baseline run.
   Decide in step 4 whether this local API replaces the in-process stub: it needs Docker and a
   Postgres database, which D-07 rules out today.
-- [ ] Log every cloud tRPC procedure the app calls during a short smoke run (open app, add project,
-      create workspace, run Claude, view diff). This list decides the size of step 4.
+- [x] Log every cloud tRPC procedure the app calls during a short smoke run (open app, add project,
+      create workspace, run Claude, view diff). This list decides the size of step 4. Done
+      2026-11-18: 18 of 248 procedures plus the auth routes, listed in
+      [research/phase-1-baseline.md](../research/phase-1-baseline.md).
 
 ## Step 2 · Rename (identity)
 
@@ -74,6 +78,8 @@ in [naming.md](../product/naming.md).
       `.organon`. Decided 2026-11-18: `.organon` only, no fallback (D-11 in
       [decisions.md](../product/decisions.md)). This repo's own `app/.paradev/` (upstream's dev setup
       scripts) stays as it is.
+- [ ] Move the clone dialog's default location from `~/.paradev/projects` to `~/.organon/projects`
+      (found in the baseline run).
 - [ ] Replace icons and logo with the lyre in [docs/brand/](../brand/README.md) (source SVGs and
       `organon.icns`, decision D-12).
 - [ ] Check how the app installs its Claude Code hooks into `~/.claude/settings.json`. Organon must
@@ -132,5 +138,8 @@ Hostnames found in `apps/desktop/src`, `packages/host-service/src` and `packages
 ## Unknown until step 1
 
 - How many of the 248 cloud procedures the kept features really call. The size of step 4, and so the
-  effort of this phase, depends on it.
-- Whether terminals or diffs need the streams or realtime services in local mode.
+  effort of this phase, depends on it. **Answered 2026-11-18: 18**, plus the auth routes
+  ([baseline](../research/phase-1-baseline.md)).
+- Whether terminals or diffs need the streams or realtime services in local mode. **Answered
+  2026-11-18: not for this journey**; the renderer made no request to the streams, relay or
+  realtime servers. Whether the host service opened a socket to the local relay was not recorded.
