@@ -9,6 +9,7 @@
 | [brand/README.md](brand/README.md) | The lyre logo: SVG sources, macOS icon, stamp, colours and rules. |
 | [research/paradev-analysis.md](research/paradev-analysis.md) | What we learned about Paradev before forking: architecture, cloud ties, telemetry, terms. |
 | [research/phase-1-baseline.md](research/phase-1-baseline.md) | Which cloud calls the desktop app really makes in one smoke session (step 1 of phase 1). |
+| [tech/dev-run.md](tech/dev-run.md) | How to run Organon in development: no database, Docker or account. |
 | [tech/upstream-sync.md](tech/upstream-sync.md) | Retired (D-14 hard fork). How upstream was merged before. |
 
 Code references point at upstream commit

@@ -156,3 +156,26 @@ merge procedure of D-09.
   `~/.claude/settings.json` beside the official app's. Neither app treats the other's entries as its
   own, and each set does nothing outside its own app's terminals.
 - Chosen by the owner on 2026-11-18.
+
+## D-15 · 2026-11-18 · The API runs inside the app, on loopback, for one local user
+
+The desktop main process serves the API the app and the host service already call, at
+`NEXT_PUBLIC_API_URL` (default `http://127.0.0.1:4890`), from
+`app/apps/desktop/src/main/lib/local-api/`. On first launch it creates one user, one organization
+and a session token in `<app home>/local-identity.json` (mode 0600), writes the token to the app's
+own token file, and the app opens with no sign-in screen.
+
+- Reason: the host service is a separate process that calls the API over HTTP, so the stub cannot
+  be in-process only (finding of 2026-11-18); a real tRPC router with superjson keeps the wire
+  format the clients expect, batched and streamed.
+- What it answers: the 18 procedures of the baseline plus `user.me`,
+  `v2Project.findByGitHubRemote`, and the auth routes (`get-session`, `token`,
+  `get-full-organization`, `set-active`, `sign-out`) and `/api/desktop/version`. Every other
+  procedure fails with tRPC `NOT_FOUND`.
+- Security: it listens only on the loopback address and answers data only to the session token or
+  a JWT it signed (HS256, secret in the identity file).
+- Plan reported as `pro`, so no paywall hides a local feature. Cloud screens (automations, tasks,
+  pages, the getting-started card, "Organon anywhere") are hidden.
+- Removed with it: `apps/api`, the Neon and cloud setup scripts, and Postgres from the dev setup.
+  Packages only the API ran (`auth`, `trpc`, `db`, `email`, `sandbox`) stay for their types until
+  they are cut loose.

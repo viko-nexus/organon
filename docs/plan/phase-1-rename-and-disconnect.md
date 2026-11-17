@@ -148,14 +148,14 @@ the host service naming the workspace. The dev build output has no Paradev or Su
 
 ## Step 4 · Local account and local server stub
 
-- [ ] **Local account:** one local user and one local organization in the local SQLite database
+- [x] **Local account:** one local user and one local organization in the local SQLite database
       (the `users` and `organizations` tables already exist in `packages/local-db`). The app opens
       straight into the workspace view; the redirect to `/sign-in` in
       [_authenticated/layout.tsx L77–103](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/apps/desktop/src/renderer/routes/_authenticated/layout.tsx#L77-L103)
       no longer fires.
-- [ ] **Host service:** give it the local organization id, a local token and the local API address
+- [x] **Host service:** give it the local organization id, a local token and the local API address
       instead of theirs ([packages/host-service/src/env.ts L11–26](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/host-service/src/env.ts#L11-L26)).
-- [ ] **Local stub:** point the cloud tRPC client at an in-process router that implements only the
+- [x] **Local stub:** point the cloud tRPC client at an in-process router that implements only the
       procedures found in step 1. Every other procedure returns a clear "not available in Organon"
       error, and its UI entry point is hidden. This keeps most of the 242 calling files unchanged.
       The host service is a separate process that calls the API over HTTP (`SUPERSET_API_URL`), so
@@ -164,6 +164,13 @@ the host service naming the workspace. The dev build output has no Paradev or Su
       `apps/api`, which Organon does not run (D-07).
 - [ ] Keep the stopped `organon-organon-dev` Docker stack while writing the stub, to compare its
       answers with the real API. Remove it with `.paradev/teardown.local.sh` once step 4 is done.
+
+Done 2026-11-18 (D-15): the local account lives in `<app home>/local-identity.json` rather than
+`packages/local-db`, because the renderer and the host service read the user and organization
+from the API, not from that database. The answers were shaped on the reference API's real
+responses, recorded before it was removed. Checked with the dev app over CDP, with no API and no
+Docker running: the app opens signed in as the local user, and add project, workspace with
+Claude, and diff all work; the only connection off the laptop was to Anthropic.
 
 ## Step 5 · Done when
 
