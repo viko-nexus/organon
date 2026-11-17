@@ -2,15 +2,15 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	AUTOMATION_GROUP_MAX_LENGTH,
 	normalizeAutomationGroup,
-} from "@superset/shared/automation-group";
+} from "@organon/shared/automation-group";
 import {
 	ContextMenuItem,
 	ContextMenuSeparator,
-} from "@superset/ui/context-menu";
+} from "@organon/ui/context-menu";
 import {
 	DropdownMenuItem,
 	DropdownMenuSeparator,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import { type KeyboardEvent, type RefObject, useRef, useState } from "react";
 import { LuCheck, LuFolder, LuFolderMinus, LuPlus } from "react-icons/lu";
 import { forwardTyping } from "../../utils/forwardTyping";

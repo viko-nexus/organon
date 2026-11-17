@@ -69,18 +69,18 @@ describe("accountLabel", () => {
 });
 
 describe("accountArgName", () => {
-	test("is superset_account when nothing upstream claims it", () => {
-		expect(accountArgName([tool()])).toBe("superset_account");
+	test("is organon_account when nothing upstream claims it", () => {
+		expect(accountArgName([tool()])).toBe("organon_account");
 	});
 
 	test("falls back when a vendor tool already has that property", () => {
 		const colliding = tool({
 			inputSchema: {
 				type: "object",
-				properties: { superset_account: { type: "string" } },
+				properties: { organon_account: { type: "string" } },
 			},
 		});
-		expect(accountArgName([colliding])).toBe("superset_account_id");
+		expect(accountArgName([colliding])).toBe("organon_account_id");
 	});
 
 	test("picks a numbered name when a vendor owns both", () => {
@@ -89,12 +89,12 @@ describe("accountArgName", () => {
 			inputSchema: {
 				type: "object",
 				properties: {
-					superset_account: { type: "string" },
-					superset_account_id: { type: "string" },
+					organon_account: { type: "string" },
+					organon_account_id: { type: "string" },
 				},
 			},
 		};
-		expect(accountArgName([both])).toBe("superset_account_2");
+		expect(accountArgName([both])).toBe("organon_account_2");
 	});
 
 	test("is chosen once for the whole server, not per tool", () => {
@@ -102,10 +102,10 @@ describe("accountArgName", () => {
 			name: "other",
 			inputSchema: {
 				type: "object",
-				properties: { superset_account: { type: "string" } },
+				properties: { organon_account: { type: "string" } },
 			},
 		});
-		expect(accountArgName([tool(), colliding])).toBe("superset_account_id");
+		expect(accountArgName([tool(), colliding])).toBe("organon_account_id");
 	});
 });
 
@@ -114,30 +114,27 @@ describe("withAccountArgument", () => {
 		const [injected] = withAccountArgument(
 			[tool()],
 			everywhere([tool()]),
-			"superset_account",
+			"organon_account",
 		);
 		const properties = injected.inputSchema.properties as Record<
 			string,
 			Record<string, unknown>
 		>;
 
-		expect(properties.superset_account.enum).toEqual([
-			"id-work",
-			"id-personal",
-		]);
+		expect(properties.organon_account.enum).toEqual(["id-work", "id-personal"]);
 		expect(properties.body).toEqual({ type: "string" });
-		expect(injected.inputSchema.required).toEqual(["body", "superset_account"]);
+		expect(injected.inputSchema.required).toEqual(["body", "organon_account"]);
 	});
 
 	test("names each account in the description so its label can be matched", () => {
 		const [injected] = withAccountArgument(
 			[tool()],
 			everywhere([tool()]),
-			"superset_account",
+			"organon_account",
 		);
 		const description = (
 			injected.inputSchema.properties as Record<string, { description: string }>
-		).superset_account.description;
+		).organon_account.description;
 
 		expect(description).toContain("id-work (work)");
 		expect(description).toContain("id-personal (satya@gmail.com)");
@@ -148,11 +145,11 @@ describe("withAccountArgument", () => {
 		const [injected] = withAccountArgument(
 			[bare],
 			everywhere([bare]),
-			"superset_account",
+			"organon_account",
 		);
 
-		expect(injected.inputSchema.properties).toHaveProperty("superset_account");
-		expect(injected.inputSchema.required).toEqual(["superset_account"]);
+		expect(injected.inputSchema.properties).toHaveProperty("organon_account");
+		expect(injected.inputSchema.required).toEqual(["organon_account"]);
 	});
 
 	test("preserves additionalProperties: false", () => {
@@ -166,11 +163,11 @@ describe("withAccountArgument", () => {
 		const [injected] = withAccountArgument(
 			[strict],
 			everywhere([strict]),
-			"superset_account",
+			"organon_account",
 		);
 
 		expect(injected.inputSchema.additionalProperties).toBe(false);
-		expect(injected.inputSchema.properties).toHaveProperty("superset_account");
+		expect(injected.inputSchema.properties).toHaveProperty("organon_account");
 	});
 
 	test("offers a tool only to the accounts that have it", () => {
@@ -184,11 +181,11 @@ describe("withAccountArgument", () => {
 		const [first, second] = withAccountArgument(
 			[shared, exclusive],
 			byTool,
-			"superset_account",
+			"organon_account",
 		);
 		const enumOf = (t: Tool) =>
 			(t.inputSchema.properties as Record<string, { enum: string[] }>)
-				.superset_account.enum;
+				.organon_account.enum;
 
 		expect(enumOf(first)).toEqual(["id-work", "id-personal"]);
 		expect(enumOf(second)).toEqual(["id-personal"]);
@@ -200,11 +197,11 @@ describe("withAccountArgument", () => {
 		const [injected] = withAccountArgument(
 			[orphan],
 			new Map(),
-			"superset_account",
+			"organon_account",
 		);
 
 		expect(injected.inputSchema.properties).not.toHaveProperty(
-			"superset_account",
+			"organon_account",
 		);
 		expect(injected.inputSchema.required).toEqual(["body"]);
 	});
@@ -213,15 +210,15 @@ describe("withAccountArgument", () => {
 		const once = withAccountArgument(
 			[tool()],
 			everywhere([tool()]),
-			"superset_account",
+			"organon_account",
 		);
 		const twice = withAccountArgument(
 			once,
 			everywhere(once),
-			"superset_account",
+			"organon_account",
 		);
 
-		expect(twice[0].inputSchema.required).toEqual(["body", "superset_account"]);
+		expect(twice[0].inputSchema.required).toEqual(["body", "organon_account"]);
 	});
 });
 
@@ -230,7 +227,7 @@ describe("accountInstructions", () => {
 		const text = accountInstructions("google", accounts);
 
 		expect(text).toContain("google is connected to 2 accounts");
-		expect(text).not.toContain("superset_account");
+		expect(text).not.toContain("organon_account");
 		expect(text).toContain("work — id-work");
 	});
 });
@@ -241,10 +238,10 @@ describe("chooseAccount", () => {
 			"google",
 			accounts,
 			{
-				superset_account: "id-personal",
+				organon_account: "id-personal",
 				body: "hello",
 			},
-			"superset_account",
+			"organon_account",
 		);
 
 		expect(choice).toEqual({
@@ -259,9 +256,9 @@ describe("chooseAccount", () => {
 			"google",
 			accounts,
 			{
-				superset_account: "work",
+				organon_account: "work",
 			},
-			"superset_account",
+			"organon_account",
 		);
 
 		expect(choice).toMatchObject({ ok: true, connectionId: "id-work" });
@@ -272,9 +269,9 @@ describe("chooseAccount", () => {
 			"google",
 			accounts,
 			{
-				superset_account: "satya@gmail.com",
+				organon_account: "satya@gmail.com",
 			},
-			"superset_account",
+			"organon_account",
 		);
 
 		expect(choice).toMatchObject({ ok: true, connectionId: "id-personal" });
@@ -284,8 +281,8 @@ describe("chooseAccount", () => {
 		const choice = chooseAccount(
 			"google",
 			accounts,
-			{ superset_account_id: "id-work", to: "a@example.com" },
-			"superset_account_id",
+			{ organon_account_id: "id-work", to: "a@example.com" },
+			"organon_account_id",
 		);
 
 		expect(choice).toEqual({
@@ -300,14 +297,14 @@ describe("chooseAccount", () => {
 			"google",
 			accounts,
 			{ body: "hello" },
-			"superset_account",
+			"organon_account",
 		);
 
 		expect(choice.ok).toBe(false);
 		if (choice.ok) return;
 		expect(choice.message).toContain("2 connected accounts");
 		expect(choice.message).toContain("id-work (work)");
-		expect(choice.message).toContain("pass superset_account");
+		expect(choice.message).toContain("pass organon_account");
 	});
 
 	test("an unknown id lists the choices rather than guessing", () => {
@@ -315,9 +312,9 @@ describe("chooseAccount", () => {
 			"google",
 			accounts,
 			{
-				superset_account: "id-nope",
+				organon_account: "id-nope",
 			},
-			"superset_account",
+			"organon_account",
 		);
 
 		expect(choice.ok).toBe(false);
@@ -331,34 +328,34 @@ describe("chooseAccount", () => {
 			"google",
 			accounts,
 			{
-				superset_account: "",
+				organon_account: "",
 			},
-			"superset_account",
+			"organon_account",
 		);
 
 		expect(choice.ok).toBe(false);
 		if (choice.ok) return;
-		expect(choice.message).toContain("pass superset_account");
+		expect(choice.message).toContain("pass organon_account");
 	});
 });
 
-describe("chooseAccount with a vendor-owned superset_account", () => {
+describe("chooseAccount with a vendor-owned organon_account", () => {
 	test("only the advertised name is read and the vendor's argument is forwarded", () => {
 		const choice = chooseAccount(
 			"google",
 			accounts,
 			{
-				superset_account: "ACC-123",
-				superset_account_id: "id-work",
+				organon_account: "ACC-123",
+				organon_account_id: "id-work",
 				body: "hi",
 			},
-			"superset_account_id",
+			"organon_account_id",
 		);
 
 		expect(choice).toEqual({
 			ok: true,
 			connectionId: "id-work",
-			rest: { superset_account: "ACC-123", body: "hi" },
+			rest: { organon_account: "ACC-123", body: "hi" },
 		});
 	});
 });
@@ -374,9 +371,9 @@ describe("chooseAccount with two accounts sharing a label", () => {
 			"slack",
 			twins,
 			{
-				superset_account: "harshith",
+				organon_account: "harshith",
 			},
-			"superset_account",
+			"organon_account",
 		);
 
 		expect(choice.ok).toBe(false);
@@ -391,8 +388,8 @@ describe("chooseAccount with two accounts sharing a label", () => {
 			chooseAccount(
 				"slack",
 				twins,
-				{ superset_account: "id-b" },
-				"superset_account",
+				{ organon_account: "id-b" },
+				"organon_account",
 			),
 		).toEqual({ ok: true, connectionId: "id-b", rest: {} });
 	});
@@ -403,7 +400,7 @@ describe("withoutStaleAccountArgument", () => {
 		expect(
 			withoutStaleAccountArgument(
 				{
-					superset_account: "9fc31e2d-a7f0-4c0a-88e7-4af0dbf3f079",
+					organon_account: "9fc31e2d-a7f0-4c0a-88e7-4af0dbf3f079",
 					body: "hi",
 				},
 				["9fc31e2d-a7f0-4c0a-88e7-4af0dbf3f079"],
@@ -414,19 +411,19 @@ describe("withoutStaleAccountArgument", () => {
 
 	test("refuses an id that is no longer connected", () => {
 		const checked = withoutStaleAccountArgument(
-			{ superset_account: "11111111-2222-4333-8444-555555555555" },
+			{ organon_account: "11111111-2222-4333-8444-555555555555" },
 			["9fc31e2d-a7f0-4c0a-88e7-4af0dbf3f079"],
 			new Set(),
 		);
 
 		expect(checked.ok).toBe(false);
 		if (checked.ok) return;
-		expect(checked.message).toContain("retry without superset_account");
+		expect(checked.message).toContain("retry without organon_account");
 	});
 
 	test("refuses a stale label instead of running under the remaining account", () => {
 		const checked = withoutStaleAccountArgument(
-			{ superset_account: "work", body: "hi" },
+			{ organon_account: "work", body: "hi" },
 			["9fc31e2d-a7f0-4c0a-88e7-4af0dbf3f079"],
 			new Set(),
 		);
@@ -437,7 +434,7 @@ describe("withoutStaleAccountArgument", () => {
 	test("accepts the remaining account's own label", () => {
 		expect(
 			withoutStaleAccountArgument(
-				{ superset_account: "Work", body: "hi" },
+				{ organon_account: "Work", body: "hi" },
 				["9fc31e2d-a7f0-4c0a-88e7-4af0dbf3f079", "work"],
 				new Set(),
 			),
@@ -447,13 +444,13 @@ describe("withoutStaleAccountArgument", () => {
 	test("leaves a value alone when the called tool declares that property", () => {
 		expect(
 			withoutStaleAccountArgument(
-				{ superset_account: "ACC-123", body: "hi" },
+				{ organon_account: "ACC-123", body: "hi" },
 				["9fc31e2d-a7f0-4c0a-88e7-4af0dbf3f079"],
-				new Set(["superset_account"]),
+				new Set(["organon_account"]),
 			),
 		).toEqual({
 			ok: true,
-			args: { superset_account: "ACC-123", body: "hi" },
+			args: { organon_account: "ACC-123", body: "hi" },
 		});
 	});
 });

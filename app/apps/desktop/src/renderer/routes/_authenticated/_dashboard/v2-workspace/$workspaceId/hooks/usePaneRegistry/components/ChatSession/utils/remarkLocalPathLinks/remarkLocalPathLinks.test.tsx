@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { ChatMarkdown } from "@superset/chat-ui/ChatMarkdown";
+import { ChatMarkdown } from "@organon/chat-ui/ChatMarkdown";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
 	LOCAL_PATH_PREFIX,

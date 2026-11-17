@@ -40,10 +40,10 @@ const meta = {
 				color: "#f97316",
 			},
 			labels: [],
-			environmentName: "superset-dev",
+			environmentName: "organon-dev",
 			repositories: [
-				{ fullName: "superset-sh/superset", branch: "superset/lag-repro-01" },
-				{ fullName: "superset-sh/docs", branch: "superset/lag-repro-01" },
+				{ fullName: "organon-sh/organon", branch: "organon/lag-repro-01" },
+				{ fullName: "organon-sh/docs", branch: "organon/lag-repro-01" },
 			],
 			presence: [
 				{ ...kiet, lastSeenAt: ago(1).getTime(), active: true },

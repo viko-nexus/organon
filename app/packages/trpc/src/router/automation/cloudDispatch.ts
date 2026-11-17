@@ -1,15 +1,15 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	automationRuns,
 	cloudWorkspaces,
 	environments,
 	members,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	CLOUD_AGENT_PROMPT_MAX_LENGTH,
 	supportsCloudAgentChat,
-} from "@superset/shared/cloud-agent-launch";
-import { SUPERSET_USER_ID_HEADER } from "@superset/shared/host-routing";
+} from "@organon/shared/cloud-agent-launch";
+import { ORGANON_USER_ID_HEADER } from "@organon/shared/host-routing";
 import { and, eq } from "drizzle-orm";
 import { resolveMachineSize } from "../../lib/billing/plan";
 import { cloudAccess } from "../../lib/cloud-guards";
@@ -185,7 +185,7 @@ async function prepareLaunch({
 			: undefined;
 		const headers = {
 			authorization: `Bearer ${await sandboxHostSecretFor(pinned.row.id)}`,
-			[SUPERSET_USER_ID_HEADER]: automation.ownerUserId,
+			[ORGANON_USER_ID_HEADER]: automation.ownerUserId,
 		};
 		// Listing the agents adds the built-in ones. Without this, `agents.run` fails
 		// on a box that never ran an agent.

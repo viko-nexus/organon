@@ -1,10 +1,10 @@
-import { db, dbWs } from "@superset/db/client";
-import { subscriptions } from "@superset/db/schema";
-import * as authSchema from "@superset/db/schema/auth";
+import { db, dbWs } from "@organon/db/client";
+import { subscriptions } from "@organon/db/schema";
+import * as authSchema from "@organon/db/schema/auth";
 import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
 	planCatalogFromAutumn,
-} from "@superset/shared/billing";
+} from "@organon/shared/billing";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type Stripe from "stripe";
 import { env } from "../../../env";

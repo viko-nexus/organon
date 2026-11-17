@@ -1,6 +1,6 @@
 import type { EmitterWebhookEvent } from "@octokit/webhooks";
 import { Webhooks } from "@octokit/webhooks";
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	cloudWorkspacePullRequests,
 	cloudWorkspaceRepositories,
@@ -8,8 +8,8 @@ import {
 	githubInstallations,
 	githubPullRequests,
 	githubRepositories,
-} from "@superset/db/schema";
-import { nudge } from "@superset/trpc/realtime";
+} from "@organon/db/schema";
+import { nudge } from "@organon/trpc/realtime";
 import { and, eq } from "drizzle-orm";
 
 import { env } from "@/env";

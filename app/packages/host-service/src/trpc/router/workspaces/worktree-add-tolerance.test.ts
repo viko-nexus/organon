@@ -14,7 +14,7 @@ import { addBranchWorktree } from "../workspace-creation/shared/add-branch-workt
 
 const TEST_DIR = join(
 	realpathSync(tmpdir()),
-	`superset-hs-worktree-tolerance-${process.pid}`,
+	`organon-hs-worktree-tolerance-${process.pid}`,
 );
 
 function createTestRepo(name: string): string {

@@ -3,11 +3,11 @@ import {
 	isOrganizationMarketplace,
 	manifestHasTools,
 	organizationMarketplace,
-} from "@superset/shared/plugins";
+} from "@organon/shared/plugins";
 import {
 	pluginBundleHash,
 	unpackPluginBundle,
-} from "@superset/shared/plugins/bundle";
+} from "@organon/shared/plugins/bundle";
 import { writeInstalledPlugins } from "./installed-plugins";
 import { writePluginTree } from "./plugin-cache";
 import { PluginError } from "./plugin-error";

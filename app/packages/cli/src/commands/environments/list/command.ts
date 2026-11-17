@@ -1,5 +1,5 @@
-import { CLIError } from "@superset/cli-framework";
-import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
+import { CLIError } from "@organon/cli-framework";
+import { startableCloudEnvironments } from "@organon/shared/cloud-environments";
 import { command } from "../../../lib/command";
 
 export default command({
@@ -7,7 +7,7 @@ export default command({
 	run: async ({ ctx }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 
 		const environments = await ctx.api.environment.list.query({

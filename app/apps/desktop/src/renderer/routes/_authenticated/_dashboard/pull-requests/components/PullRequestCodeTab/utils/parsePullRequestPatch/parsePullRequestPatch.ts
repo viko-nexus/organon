@@ -1,5 +1,5 @@
+import type { PullRequestDiff } from "@organon/shared/pull-request-diff";
 import { parsePatchFiles } from "@pierre/diffs";
-import type { PullRequestDiff } from "@superset/shared/pull-request-diff";
 
 export function parsePullRequestPatch({ patch, files }: PullRequestDiff) {
 	const parsed = patch.trim()

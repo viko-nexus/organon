@@ -1,5 +1,5 @@
+import { COMPANY } from "@organon/shared/constants";
 import { Link, Section, Text } from "@react-email/components";
-import { COMPANY } from "@superset/shared/constants";
 import { format } from "date-fns";
 import { Button, EmailLayout } from "../../components";
 

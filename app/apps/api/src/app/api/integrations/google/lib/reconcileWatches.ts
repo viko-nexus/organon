@@ -1,4 +1,4 @@
-import type { SelectConnection } from "@superset/db/schema";
+import type { SelectConnection } from "@organon/db/schema";
 import {
 	canReadGmail,
 	findGoogleConnectionById,
@@ -6,7 +6,7 @@ import {
 	patchGmailState,
 	WATCH_RENEW_WINDOW_MS,
 	watchMailbox,
-} from "@superset/trpc/integrations/google";
+} from "@organon/trpc/integrations/google";
 import { type MailboxSyncResult, syncMailbox } from "./syncMailbox";
 
 export type GmailWatchOutcome =

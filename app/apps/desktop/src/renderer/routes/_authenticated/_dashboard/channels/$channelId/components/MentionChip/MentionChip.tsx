@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import type { ReactNode } from "react";
 import type { ChannelPerson } from "../ChannelMessageRow";
 import { PersonHoverCard } from "../PersonHoverCard";

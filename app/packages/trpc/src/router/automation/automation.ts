@@ -1,6 +1,6 @@
-import { billingUsesAutumn } from "@superset/auth/autumn";
-import { organizationPlanFromAutumn } from "@superset/auth/billing";
-import { db, dbWs } from "@superset/db/client";
+import { billingUsesAutumn } from "@organon/auth/autumn";
+import { organizationPlanFromAutumn } from "@organon/auth/billing";
+import { db, dbWs } from "@organon/db/client";
 import {
 	automationEvents,
 	automationRuns,
@@ -10,30 +10,30 @@ import {
 	v2Hosts,
 	v2UsersHosts,
 	v2Workspaces,
-} from "@superset/db/schema";
-import { escapeLikePattern } from "@superset/db/utils";
-import type { DraftTrigger } from "@superset/shared/automation-triggers";
+} from "@organon/db/schema";
+import { escapeLikePattern } from "@organon/db/utils";
+import type { DraftTrigger } from "@organon/shared/automation-triggers";
 import {
 	AUTOMATIONS_REQUIRED_PLAN,
 	planAllowsAutomations,
 	planTierFromSubscription,
-} from "@superset/shared/billing";
+} from "@organon/shared/billing";
 import {
 	CLOUD_AGENT_PROMPT_MAX_LENGTH,
 	isCloudAgentId,
-} from "@superset/shared/cloud-agent-launch";
+} from "@organon/shared/cloud-agent-launch";
 import {
 	FAILED_RUN_STATUSES,
 	MISSED_RUN_STATUSES,
 	UNSUCCESSFUL_RUN_STATUSES,
-} from "@superset/shared/constants";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+} from "@organon/shared/constants";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import {
 	describeSchedule,
 	nextOccurrenceAfter,
 	nextOccurrences,
 	parseRrule,
-} from "@superset/shared/rrule";
+} from "@organon/shared/rrule";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import {
 	and,

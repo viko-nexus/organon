@@ -4,7 +4,7 @@
 	"version": "1.0.3",
 	"description": "Recall what was said in your meetings: search, read, and query Granola notes and transcripts.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -12,7 +12,7 @@
 	"license": "MIT",
 	"keywords": ["granola", "meetings", "meeting-notes", "transcripts", "notes"],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Granola",
 				"category": "Productivity",

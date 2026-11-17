@@ -1,10 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { useFormat } from "@superset/i18n/react";
-import { alert } from "@superset/ui/atoms/Alert";
-import { Button } from "@superset/ui/button";
-import { Skeleton } from "@superset/ui/skeleton";
-import { toast } from "@superset/ui/sonner";
+import { errorMessage } from "@organon/i18n/errors";
+import { useFormat } from "@organon/i18n/react";
+import { alert } from "@organon/ui/atoms/Alert";
+import { Button } from "@organon/ui/button";
+import { Skeleton } from "@organon/ui/skeleton";
+import { toast } from "@organon/ui/sonner";
 import { useCallback, useEffect, useState } from "react";
 import { FaGithub } from "react-icons/fa";
 import { LuPlus, LuRefreshCw, LuTrash2 } from "react-icons/lu";
@@ -96,7 +96,7 @@ export function PluginSources() {
 					</h3>
 					<p className="text-sm text-muted-foreground mt-1">
 						<Trans>
-							GitHub repositories with a plugin marketplace file. Paradev syncs
+							GitHub repositories with a plugin marketplace file. Organon syncs
 							their plugins into your organization.
 						</Trans>
 					</p>

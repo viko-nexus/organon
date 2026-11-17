@@ -1,4 +1,4 @@
-import type { BackgroundTask } from "@superset/chat/protocol";
+import type { BackgroundTask } from "@organon/chat/protocol";
 
 export type AgentWork = {
 	key: string;

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import * as dbUtils from "@superset/db/utils";
+import * as dbUtils from "@organon/db/utils";
 import { stub } from "../../../test/stub";
 
 let members: Array<{ userId: string; organizationId: string }> = [];

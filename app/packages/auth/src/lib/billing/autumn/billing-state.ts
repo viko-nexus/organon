@@ -3,7 +3,7 @@ import {
 	type MachineSize,
 	PLAN_METADATA,
 	type PlanTier,
-} from "@superset/shared/billing";
+} from "@organon/shared/billing";
 import { type CloudUsage, cloudUsageFromBalances } from "./cloud-usage";
 import type { getAutumnCustomer } from "./customer";
 import {

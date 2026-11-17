@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { toast } from "@superset/ui/sonner";
+import { toast } from "@organon/ui/sonner";
 import { X } from "lucide-react";
 import { useEffect } from "react";
 import { AnimatedStarButton } from "renderer/components/AnimatedStarButton";
@@ -56,7 +56,7 @@ function StarNagToastContent({ toastId }: { toastId: string | number }) {
 			</div>
 			<p className="mt-1 text-xs text-muted-foreground">
 				<Trans>
-					If you're enjoying Paradev so far, a GitHub star helps other
+					If you're enjoying Organon so far, a GitHub star helps other
 					developers discover it.
 				</Trans>
 			</p>

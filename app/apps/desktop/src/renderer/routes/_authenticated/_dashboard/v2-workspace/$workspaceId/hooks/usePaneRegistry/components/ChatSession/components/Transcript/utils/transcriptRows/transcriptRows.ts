@@ -5,7 +5,7 @@ import {
 	toolRunKey,
 	transcriptItemKey,
 	type UserStop,
-} from "@superset/chat/core";
+} from "@organon/chat/core";
 import type {
 	AgentMessage,
 	ApprovalRequest,
@@ -15,7 +15,7 @@ import type {
 	Turn,
 	TurnError,
 	UserMessage,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import type {
 	PageLink,
 	PageLinkFinder,

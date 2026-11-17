@@ -1,5 +1,5 @@
 import type { APIPromise } from "../core/api-promise";
-import { SupersetError } from "../core/error";
+import { OrganonError } from "../core/error";
 import { APIResource } from "../core/resource";
 import type { RequestOptions } from "../internal/request-options";
 
@@ -16,19 +16,19 @@ type EnvironmentListWire = {
 };
 
 /**
- * Cloud workspaces are sandboxes Paradev runs for the organization, each
+ * Cloud workspaces are sandboxes Organon runs for the organization, each
  * started from an environment whose repositories are its checkouts. The API
  * owns their records; terminals and agents run inside them (see
  * `terminals` and `agents`).
  *
- * Mirrors the CLI's `superset workspaces …` commands.
+ * Mirrors the CLI's `organon workspaces …` commands.
  */
 export class Workspaces extends APIResource {
 	/**
 	 * List the organization's cloud workspaces, newest first. Provisioning and
 	 * failed workspaces are included; read `status`.
 	 *
-	 * Mirrors `superset workspaces list`.
+	 * Mirrors `organon workspaces list`.
 	 */
 	list(
 		params?: WorkspaceListParams | null,
@@ -77,7 +77,7 @@ export class Workspaces extends APIResource {
 	 * before creating terminals or agents in it. Pass `agent` and `prompt` to
 	 * launch an agent as soon as the sandbox boots.
 	 *
-	 * Mirrors `superset workspaces create`.
+	 * Mirrors `organon workspaces create`.
 	 */
 	async create(
 		params: WorkspaceCreateParams = {},
@@ -86,11 +86,11 @@ export class Workspaces extends APIResource {
 		const organizationId = this._requireOrgId();
 		for (const field of ["prompt", "model", "effort"] as const) {
 			if (params[field] !== undefined && !params.agent) {
-				throw new SupersetError(`\`${field}\` requires \`agent\``);
+				throw new OrganonError(`\`${field}\` requires \`agent\``);
 			}
 		}
 		if (params.agent && !params.prompt) {
-			throw new SupersetError("`agent` requires `prompt`");
+			throw new OrganonError("`agent` requires `prompt`");
 		}
 
 		const { result } = await this._client.get<EnvironmentListWire>(
@@ -125,7 +125,7 @@ export class Workspaces extends APIResource {
 	/**
 	 * Rename a cloud workspace.
 	 *
-	 * Mirrors `superset workspaces update`.
+	 * Mirrors `organon workspaces update`.
 	 */
 	update(
 		id: string,
@@ -143,7 +143,7 @@ export class Workspaces extends APIResource {
 	 * Archive a cloud workspace. Its sandbox stops within a minute and is
 	 * deleted after 7 days. `deleted` is false when no workspace has that id.
 	 *
-	 * Mirrors `superset workspaces archive`.
+	 * Mirrors `organon workspaces archive`.
 	 */
 	delete(
 		id: string,
@@ -158,8 +158,8 @@ export class Workspaces extends APIResource {
 
 	private _requireOrgId(): string {
 		if (!this._client.organizationId) {
-			throw new SupersetError(
-				"organizationId is required. Set SUPERSET_ORGANIZATION_ID, or pass `organizationId` to the Superset constructor.",
+			throw new OrganonError(
+				"organizationId is required. Set ORGANON_ORGANIZATION_ID, or pass `organizationId` to the Organon constructor.",
 			);
 		}
 		return this._client.organizationId;
@@ -173,7 +173,7 @@ function selectEnvironment<
 		(environment) => (environment.repositories ?? []).length > 0,
 	);
 	if (startable.length === 0) {
-		throw new SupersetError(
+		throw new OrganonError(
 			"No environment with repositories in this organization. Create one in Settings → Environments before creating a cloud workspace.",
 		);
 	}
@@ -188,7 +188,7 @@ function selectEnvironment<
 				);
 	if (!selected || !startable.includes(selected)) {
 		const names = startable.map((environment) => environment.name).join(", ");
-		throw new SupersetError(
+		throw new OrganonError(
 			selected
 				? `Environment "${selected.name}" has no repositories. Start from one with repositories: ${names}`
 				: `No environment "${requested}" in this organization. Start from one with repositories: ${names}`,

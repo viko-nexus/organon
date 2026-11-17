@@ -4,9 +4,9 @@ import {
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { toast } from "@superset/ui/sonner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+} from "@organon/ui/dropdown-menu";
+import { toast } from "@organon/ui/sonner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import {

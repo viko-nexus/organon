@@ -1,5 +1,5 @@
 {
-	"name": "@superset/relay",
+	"name": "@organon/relay",
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
@@ -11,8 +11,8 @@
 	},
 	"dependencies": {
 		"@sentry/cloudflare": "10.68.0",
-		"@superset/shared": "workspace:*",
-		"@superset/trpc": "workspace:*",
+		"@organon/shared": "workspace:*",
+		"@organon/trpc": "workspace:*",
 		"@trpc/client": "11.16.0",
 		"hono": "4.13.11",
 		"partyserver": "0.5.9",
@@ -20,7 +20,7 @@
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "5.20260801.1",
-		"@superset/typescript": "workspace:*",
+		"@organon/typescript": "workspace:*",
 		"typescript": "7.0.2",
 		"wrangler": "4.118.0"
 	}

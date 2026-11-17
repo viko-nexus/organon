@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { i18n } from "@organon/i18n";
 import type { ErrorInfo, ReactNode } from "react";
 import { Component } from "react";
 import { failureDiagnostic } from "../../lib/failure-diagnostic/failure-diagnostic";
@@ -58,7 +58,7 @@ export class RendererErrorBoundary extends Component<
 						{i18n._(
 							msg({
 								message:
-									"Paradev hit an unexpected error. Reload to try again.",
+									"Organon hit an unexpected error. Reload to try again.",
 							}),
 						)}
 					</p>

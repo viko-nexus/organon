@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage, rawErrorMessage } from "@superset/i18n/errors";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
-import { toast } from "@superset/ui/sonner";
+import { errorMessage, rawErrorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
+import { toast } from "@organon/ui/sonner";
 import { createFileRoute } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import {
@@ -91,7 +91,7 @@ function OnboardingProjectPage() {
 	const { waitForHostReady } = useLocalHostService();
 	const openNewWorkspace = useOpenNewWorkspaceForLocalProject();
 	const { data: homeDir } = electronTrpc.window.getHomeDir.useQuery();
-	const cloneTargetDir = homeDir ? `${homeDir}/.paradev/projects` : null;
+	const cloneTargetDir = homeDir ? `${homeDir}/.organon/projects` : null;
 	const [url, setUrl] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [cloneError, setCloneError] = useState<CloneError | null>(null);
@@ -123,7 +123,7 @@ function OnboardingProjectPage() {
 		gitToolsReportedAt !== null && gitCheckedAt <= gitToolsReportedAt;
 	const gitMissing = gitDetectedMissing || gitToolsReported;
 	const gitMissingTileHint = t`Install Git first. See the message above.`;
-	const gitMissingMessage = `${t`Paradev needs Git to add a project.`} ${t`On a Mac, Git comes with Apple's Command Line Tools.`}`;
+	const gitMissingMessage = `${t`Organon needs Git to add a project.`} ${t`On a Mac, Git comes with Apple's Command Line Tools.`}`;
 	const showGitToolsNotice = () => {
 		setEmptyProjectOpen(false);
 		setTemplateOpen(false);

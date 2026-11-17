@@ -1,4 +1,4 @@
-import type { AppRouter } from "@superset/host-service";
+import type { AppRouter } from "@organon/host-service";
 import type { QueryKey } from "@tanstack/react-query";
 import type { inferRouterInputs } from "@trpc/server";
 

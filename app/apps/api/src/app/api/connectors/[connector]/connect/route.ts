@@ -1,5 +1,5 @@
-import type { ConnectorMethod } from "@superset/shared/connectors";
-import { pluginConnectorSlug } from "@superset/shared/plugins";
+import type { ConnectorMethod } from "@organon/shared/connectors";
+import { pluginConnectorSlug } from "@organon/shared/plugins";
 import {
 	authorizeUrl,
 	connectorMethod,
@@ -9,8 +9,8 @@ import {
 	requireConnector,
 	resolveEndpoints,
 	UnknownConnectorError,
-} from "@superset/trpc/connectors";
-import { encryptSecret } from "@superset/trpc/integrations/plugins";
+} from "@organon/trpc/connectors";
+import { encryptSecret } from "@organon/trpc/integrations/plugins";
 
 import { env } from "@/env";
 import {

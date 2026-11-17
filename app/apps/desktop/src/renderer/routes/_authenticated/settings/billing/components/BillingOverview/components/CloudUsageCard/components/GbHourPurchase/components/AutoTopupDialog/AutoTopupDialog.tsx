@@ -1,12 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
+import { useFormat } from "@organon/i18n/react";
 import {
 	AUTO_TOPUP_MONTHLY_LIMIT,
 	type GbHourPack,
 	gbHourPurchase,
 	PLAN_PRICE_CURRENCY,
-} from "@superset/shared/billing";
-import { Button } from "@superset/ui/button";
+} from "@organon/shared/billing";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -14,15 +14,15 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Label } from "@superset/ui/label";
+} from "@organon/ui/dialog";
+import { Label } from "@organon/ui/label";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
+} from "@organon/ui/select";
 import { useEffect, useState } from "react";
 import {
 	PRESET_GB_HOURS,

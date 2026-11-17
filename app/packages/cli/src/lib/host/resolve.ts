@@ -1,4 +1,4 @@
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import type { ApiClient } from "../api-client";
 
 export interface ResolvedHost {
@@ -21,13 +21,13 @@ export async function resolveHost(
 	if (!host) {
 		throw new CLIError(
 			`Host not found: ${nameOrId}`,
-			"Run: superset hosts list",
+			"Run: organon hosts list",
 		);
 	}
 	if (rest.length > 0) {
 		throw new CLIError(
 			`Multiple hosts named "${nameOrId}"`,
-			"Use the host id instead (see: superset hosts list).",
+			"Use the host id instead (see: organon hosts list).",
 		);
 	}
 	return {

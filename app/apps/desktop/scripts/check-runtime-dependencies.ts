@@ -3,7 +3,7 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { ACP_HARNESSES } from "@superset/host-service/acp-catalogue";
+import { ACP_HARNESSES } from "@organon/host-service/acp-catalogue";
 import { dependencies } from "../package.json";
 
 const desktopDir = join(import.meta.dirname, "..");

@@ -2,8 +2,8 @@ import { useLingui } from "@lingui/react/macro";
 import type {
 	ComposerMentionEntry,
 	ComposerMentionProvider,
-} from "@superset/chat-ui/PromptInput";
-import { cn } from "@superset/ui/utils";
+} from "@organon/chat-ui/PromptInput";
+import { cn } from "@organon/ui/utils";
 import { useMemo } from "react";
 import { GoIssueClosed, GoIssueOpened } from "react-icons/go";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";

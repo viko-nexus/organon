@@ -1,5 +1,5 @@
-import { SENTRY_IGNORE_ERRORS } from "@superset/shared/sentry";
-import { createSentryEventThrottle } from "@superset/shared/sentry-throttle";
+import { SENTRY_IGNORE_ERRORS } from "@organon/shared/sentry";
+import { createSentryEventThrottle } from "@organon/shared/sentry-throttle";
 import { env } from "../env.renderer";
 
 let sentryInitialized = false;

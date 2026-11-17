@@ -1,10 +1,10 @@
-import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
+import { getBrowserApiUrl } from "@organon/shared/browser-api-url";
 import {
 	connectorMethod,
 	requireConnector,
 	upsertConnection,
-} from "@superset/trpc/connectors";
-import { NOTION_VERSION } from "@superset/trpc/integrations/notion";
+} from "@organon/trpc/connectors";
+import { NOTION_VERSION } from "@organon/trpc/integrations/notion";
 import { z } from "zod";
 
 import { env } from "@/env";

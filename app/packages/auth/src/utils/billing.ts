@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { members } from "@superset/db/schema";
-import * as authSchema from "@superset/db/schema/auth";
+import { db } from "@organon/db/client";
+import { members } from "@organon/db/schema";
+import * as authSchema from "@organon/db/schema/auth";
 import { and, count, eq, inArray, isNull } from "drizzle-orm";
 
 /**

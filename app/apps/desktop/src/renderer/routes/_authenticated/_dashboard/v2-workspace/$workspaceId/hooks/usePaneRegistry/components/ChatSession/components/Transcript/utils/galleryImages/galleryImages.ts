@@ -1,12 +1,12 @@
-import { transcriptItemKey, userMessageText } from "@superset/chat/core";
+import { transcriptItemKey, userMessageText } from "@organon/chat/core";
 import type {
 	AgentMessage,
 	Item,
 	ToolCall,
 	UserContent,
 	UserMessage,
-} from "@superset/chat/protocol";
-import { isImageAttachment } from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
+import { isImageAttachment } from "@organon/chat/protocol";
 import {
 	attachmentDisplayName,
 	parseAttachmentTags,

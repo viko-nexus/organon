@@ -1,10 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { formatCompactRelativeTime } from "@superset/i18n/format";
-import type { WorkspaceStore } from "@superset/panes";
-import {
-	DropdownMenuItem,
-	DropdownMenuLabel,
-} from "@superset/ui/dropdown-menu";
+import { formatCompactRelativeTime } from "@organon/i18n/format";
+import type { WorkspaceStore } from "@organon/panes";
+import { DropdownMenuItem, DropdownMenuLabel } from "@organon/ui/dropdown-menu";
 import { Check, LoaderCircle } from "lucide-react";
 import type {
 	ChatPaneData,

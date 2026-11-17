@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { SelectPage } from "@superset/db/schema";
+import type { SelectPage } from "@organon/db/schema";
 import {
 	AmbiguousPluginError,
 	PluginNotInstalledError,
@@ -376,7 +376,7 @@ describe("callPageTool", () => {
 	test("two marketplaces with the plugin is invalid", async () => {
 		const d = deps({
 			resolveTarget: async () => {
-				throw new AmbiguousPluginError("neon", ["superset", "acme"]);
+				throw new AmbiguousPluginError("neon", ["organon", "acme"]);
 			},
 		});
 		expect(await callPageTool(d, INPUT)).toMatchObject({

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pages: persistent storage via window.superset.storage</title>
+    <title>Pages: persistent storage via window.organon.storage</title>
     <style>
       main {
         max-width: var(--sp-measure);
@@ -115,7 +115,7 @@
         <code>localStorage</code>, but one reader's click is invisible to
         everyone else. This proposal adds a small persistent JSON store to
         every page, exposed to page script as
-        <code>window.superset.storage</code>, held in one durable object per
+        <code>window.organon.storage</code>, held in one durable object per
         page, quota-limited, and live for everyone reading it: pages become
         two-way surfaces the whole organization writes to through one link.
       </p>
@@ -291,7 +291,7 @@ page opens its own socket ──▶ PageHub (one per page)
           </p>
 
           <h3>The page-facing API</h3>
-          <pre><code>const store = window.superset?.storage;
+          <pre><code>const store = window.organon?.storage;
 if (await store?.ready) {
   store.viewer;    // { userId, name, image }
   store.author;    // true for the page's author
@@ -413,7 +413,7 @@ spent_nonces (nonce PRIMARY KEY, spent_at)</code></pre>
             independently: the page is sandboxed with no network of its own;
             a host-injected runtime bridges calls out
             (<code>claude.use()</code> there,
-            <code>window.superset.storage</code> here); and identity comes
+            <code>window.organon.storage</code> here); and identity comes
             from the signed-in shell, never from the page or its URL.
             Their realtime contract is also ours: delivery "rides a realtime
             stream when available and falls back to periodic refresh" —
@@ -474,7 +474,7 @@ spent_nonces (nonce PRIMARY KEY, spent_at)</code></pre>
             cases we don't have yet. Our flat per-viewer-record API is the
             ~10% that serves every launch use case, with their contract as
             the map for wherever we grow next. Competitively this also
-            frames the stakes: Superset's pitch for pages over artifacts is
+            frames the stakes: Organon's pitch for pages over artifacts is
             "the org's surface — listed, versioned, comments wired to
             agents." Interactivity is now a dimension where artifacts are
             ahead; this proposal closes it.

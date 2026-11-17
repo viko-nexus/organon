@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { LuFiles } from "react-icons/lu";
 
 interface DiffTreeToggleButtonProps {

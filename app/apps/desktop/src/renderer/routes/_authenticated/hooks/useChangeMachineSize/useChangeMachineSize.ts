@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { useFormat } from "@superset/i18n/react";
-import type { MachineSize } from "@superset/shared/billing";
-import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
-import { toast } from "@superset/ui/sonner";
+import { errorMessage } from "@organon/i18n/errors";
+import { useFormat } from "@organon/i18n/react";
+import type { MachineSize } from "@organon/shared/billing";
+import { isLiveCloudWorkspaceStatus } from "@organon/shared/cloud-workspace-status";
+import { toast } from "@organon/ui/sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";

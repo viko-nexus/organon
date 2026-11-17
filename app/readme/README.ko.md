@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="full" alt="병렬 Paradev 워크스페이스에서 실시간 차이를 보여주며 작업 중인 Claude와 OpenCode" src="../apps/marketing/public/images/readme-hero.gif" />
+<img width="full" alt="병렬 Organon 워크스페이스에서 실시간 차이를 보여주며 작업 중인 Claude와 OpenCode" src="../apps/marketing/public/images/readme-hero.gif" />
 
 ### 100개 이상의 코딩 에이전트를 병렬로 실행
 
@@ -14,10 +14,10 @@
 
 *이 문서는 영어 README의 번역본이며, 영어 원문이 우선합니다.*
 
-[![GitHub stars](https://img.shields.io/github/stars/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
-[![GitHub release](https://img.shields.io/github/v/release/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
+[![GitHub stars](https://img.shields.io/github/stars/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
+[![GitHub release](https://img.shields.io/github/v/release/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](../LICENSE.md)
-[![Twitter](https://img.shields.io/badge/@paradevai-555?logo=x)](https://x.com/paradevai)
+[![Twitter](https://img.shields.io/badge/@organonai-555?logo=x)](https://x.com/organonai)
 [![Discord](https://img.shields.io/badge/Discord-555?logo=discord)](https://discord.gg/cZeD9WYcV7)
 
 <br />
@@ -36,7 +36,7 @@ Claude Code, Codex를 비롯한 모든 CLI 에이전트를 각각 격리된 work
 
 ## 전환 비용 없이 10배 빠른 코딩
 
-Paradev는 CLI 기반 코딩 에이전트를 격리된 git worktree에서 병렬로 실행하며, 터미널, 리뷰, 에디터로 열기 워크플로를 기본 제공합니다.
+Organon는 CLI 기반 코딩 에이전트를 격리된 git worktree에서 병렬로 실행하며, 터미널, 리뷰, 에디터로 열기 워크플로를 기본 제공합니다.
 
 - **여러 에이전트를 동시에 실행** — 컨텍스트 전환 부담이 없습니다
 - **각 작업을 격리된 git worktree에 분리** — 에이전트끼리 서로 간섭하지 않습니다
@@ -151,15 +151,15 @@ Paradev는 CLI 기반 코딩 에이전트를 격리된 git worktree에서 병렬
 <tr>
 <td width="50%" valign="middle">
 
-### Paradev CLI
+### Organon CLI
 
-어떤 셸에서든 스크립트로 제어하세요: 단일 바이너리로 워크스페이스 생성, 에이전트 실행, 터미널 읽기, 자동화 관리까지. 명령을 실행할 수 있는 에이전트라면 Paradev를 조종할 수 있습니다.
+어떤 셸에서든 스크립트로 제어하세요: 단일 바이너리로 워크스페이스 생성, 에이전트 실행, 터미널 읽기, 자동화 관리까지. 명령을 실행할 수 있는 에이전트라면 Organon를 조종할 수 있습니다.
 
 [문서 →](https://docs.paradev.com/cli/getting-started)
 
 </td>
 <td width="50%">
-  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="Paradev CLI에서 워크스페이스를 만들고 에이전트를 실행하는 모습" width="100%" /></a>
+  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="Organon CLI에서 워크스페이스를 만들고 에이전트를 실행하는 모습" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -180,7 +180,7 @@ Paradev는 CLI 기반 코딩 에이전트를 격리된 git worktree에서 병렬
 
 **이 밖에도 기본 제공:**
 
-- **[내장 스킬](https://docs.paradev.com/skills)**: 에이전트에는 `superset:*` 스킬(병렬 에이전트 오케스트레이션, 자동화 예약, 피드백 제출, 문제 진단)이 실행 시 자동으로 프로비저닝됩니다
+- **[내장 스킬](https://docs.paradev.com/skills)**: 에이전트에는 `organon:*` 스킬(병렬 에이전트 오케스트레이션, 자동화 예약, 피드백 제출, 문제 진단)이 실행 시 자동으로 프로비저닝됩니다
 - **[모델 선택기와 커스텀 에이전트](https://docs.paradev.com/agent-integration)**: 실행 시 모델과 추론 강도를 선택하고, 어떤 터미널 에이전트든 전용 아이콘과 함께 추가할 수 있습니다
 - **[워크스페이스 설정 스크립트](https://docs.paradev.com/setup-teardown-scripts)**: 환경 설정, 의존성 설치, 개발 서버를 워크스페이스별로 자동화
 - **[터미널 프리셋](https://docs.paradev.com/terminal-presets)**: 에이전트와 셸 레이아웃을 저장하고 키 하나로 열기
@@ -193,7 +193,7 @@ Paradev는 CLI 기반 코딩 에이전트를 격리된 git worktree에서 병렬
 
 ## 지원 에이전트
 
-Paradev는 다음을 포함한 모든 CLI 기반 코딩 에이전트와 함께 작동합니다:
+Organon는 다음을 포함한 모든 CLI 기반 코딩 에이전트와 함께 작동합니다:
 
 | 에이전트 | 상태 |
 |:------|:-------|
@@ -220,7 +220,7 @@ Paradev는 다음을 포함한 모든 CLI 기반 코딩 에이전트와 함께 �
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | 완전 지원 |
 | 그 밖의 모든 CLI 에이전트 | 별도 설정 없이 작동 |
 
-터미널에서 돌아간다면, Paradev에서도 돌아갑니다
+터미널에서 돌아간다면, Organon에서도 돌아갑니다
 
 에이전트는 터미널 그 이상을 얻습니다:
 
@@ -237,8 +237,8 @@ Paradev는 다음을 포함한 모든 CLI 기반 코딩 에이전트와 함께 �
 | 사용 환경 | 제공 기능 |
 |:--------|:-------------|
 | [**데스크톱 앱**](https://github.com/paradevai/paradev/releases/latest) | 완전한 IDE: 터미널, 차이 뷰어, 앱 내 브라우저, 자동화 |
-| [**CLI**](https://docs.paradev.com/cli/getting-started) | 어떤 셸에서든 워크스페이스, 에이전트, 터미널, 호스트를 관리하는 단일 `superset` 바이너리 |
-| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | [`@superset_sh/sdk`](https://www.npmjs.com/package/@superset_sh/sdk)로 Node, Bun, Deno에서 Paradev를 프로그래밍 방식으로 제어 |
+| [**CLI**](https://docs.paradev.com/cli/getting-started) | 어떤 셸에서든 워크스페이스, 에이전트, 터미널, 호스트를 관리하는 단일 `organon` 바이너리 |
+| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | [`@organon_sh/sdk`](https://www.npmjs.com/package/@organon_sh/sdk)로 Node, Bun, Deno에서 Organon를 프로그래밍 방식으로 제어 |
 | [**MCP 서버**](https://docs.paradev.com/mcp) | Claude Code, Codex, Cursor 같은 에이전트가 직접 워크스페이스를 만들고 관리 |
 
 CLI는 데스크톱 앱에 번들로 포함되어 있으며, 단독으로 설치할 수도 있습니다:
@@ -246,7 +246,7 @@ CLI는 데스크톱 앱에 번들로 포함되어 있으며, 단독으로 설치
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install organonai/tap/organon
 ```
 
 iOS 앱도 곧 출시됩니다. 휴대폰에서 에이전트를 확인할 수 있게 됩니다.
@@ -255,16 +255,16 @@ iOS 앱도 곧 출시됩니다. 휴대폰에서 에이전트를 확인할 수 �
 
 데스크톱 앱 다운로드:
 
-- **macOS**: [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-x64.dmg)
-- **Linux**: [x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Superset-x86_64.AppImage) (실험적; macOS가 주 지원 대상입니다)
+- **macOS**: [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-x64.dmg)
+- **Linux**: [x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Organon-x86_64.AppImage) (실험적; macOS가 주 지원 대상입니다)
 - **Windows**: 아직 제공되지 않음
 - [모든 빌드](https://github.com/paradevai/paradev/releases/latest)
 
-필요한 것은 [Git](https://git-scm.com/)뿐입니다. [gh](https://cli.github.com/)는 선택 사항으로 PR 워크플로를 사용할 수 있게 해 주며, Paradev가 대신 설치해 주겠다고 제안합니다.
+필요한 것은 [Git](https://git-scm.com/)뿐입니다. [gh](https://cli.github.com/)는 선택 사항으로 PR 워크플로를 사용할 수 있게 해 주며, Organon가 대신 설치해 주겠다고 제안합니다.
 
 ## 개발
 
-Paradev를 직접 만져 보거나 PR을 기여하고 싶으신가요? 저장소를 클론하고, 설치된 Paradev 앱에 추가한 다음, 변경 작업용 워크스페이스를 만드세요:
+Organon를 직접 만져 보거나 PR을 기여하고 싶으신가요? 저장소를 클론하고, 설치된 Organon 앱에 추가한 다음, 변경 작업용 워크스페이스를 만드세요:
 
 ```bash
 git clone https://github.com/paradevai/paradev.git
@@ -273,13 +273,13 @@ git clone https://github.com/paradevai/paradev.git
 그런 다음 해당 워크스페이스 터미널에서 개발 설정을 실행하세요:
 
 ```bash
-./.paradev/setup.local.sh
+./.organon/setup.local.sh
 bun run dev
 ```
 
-`setup.local.sh`는 새 worktree마다 한 번씩 실행하세요. 워크스페이스별 앱 아이덴티티와 포트를 구성해서 개발용 데스크톱 앱이 설치된 Paradev 앱 및 다른 개발 worktree와 나란히 실행될 수 있게 합니다.
+`setup.local.sh`는 새 worktree마다 한 번씩 실행하세요. 워크스페이스별 앱 아이덴티티와 포트를 구성해서 개발용 데스크톱 앱이 설치된 Organon 앱 및 다른 개발 worktree와 나란히 실행될 수 있게 합니다.
 
-Neon 계정이나 서드파티 자격 증명은 필요 없습니다. `setup.local.sh`가 Docker로 로컬 Postgres + Electric 스택을 띄우고 개발 계정을 시드합니다. **"Sign in as dev"** 버튼(또는 `admin@local.test` / `supersetdev`)으로 로그인하세요.
+Neon 계정이나 서드파티 자격 증명은 필요 없습니다. `setup.local.sh`가 Docker로 로컬 Postgres + Electric 스택을 띄우고 개발 계정을 시드합니다. **"Sign in as dev"** 버튼(또는 `admin@local.test` / `organondev`)으로 로그인하세요.
 
 사전 요구 사항: [Bun](https://bun.sh/) v1.4.3+(`.bun-version`에 고정), `docker`, `jq`, `caddy`. `caddy`는 `bun dev`가 로컬 HTTPS 프록시로 실행합니다(`brew install jq caddy && caddy trust`).
 
@@ -287,13 +287,13 @@ Neon 계정이나 서드파티 자격 증명은 필요 없습니다. `setup.loca
 
 ## 구성
 
-워크스페이스의 설정, 정리, 실행 스크립트는 `.paradev/config.json`에서 구성합니다. [전체 문서](https://docs.paradev.com/setup-teardown-scripts)를 참고하세요.
+워크스페이스의 설정, 정리, 실행 스크립트는 `.organon/config.json`에서 구성합니다. [전체 문서](https://docs.paradev.com/setup-teardown-scripts)를 참고하세요.
 
 ```json
 {
-  "setup": ["./.paradev/setup.sh"],
-  "teardown": ["./.paradev/teardown.sh"],
-  "run": ["./.paradev/run.sh"]
+  "setup": ["./.organon/setup.sh"],
+  "teardown": ["./.organon/teardown.sh"],
+  "run": ["./.organon/run.sh"]
 }
 ```
 
@@ -323,15 +323,15 @@ Neon 계정이나 서드파티 자격 증명은 필요 없습니다. `setup.loca
 기여를 환영합니다! 환경을 준비하고 PR을 여는 방법은 [CONTRIBUTING.md](../CONTRIBUTING.md)를 참고하세요. 버그와 기능 요청은 [issues](https://github.com/paradevai/paradev/issues)에 남겨 주세요.
 
 <a href="https://github.com/paradevai/paradev/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=paradevai/paradev" />
+  <img src="https://contrib.rocks/image?repo=organonai/organon" />
 </a>
 
 ## 커뮤니티
 
-Paradev 커뮤니티에 참여해 도움을 받고, 피드백을 나누고, 다른 사용자와 교류하세요:
+Organon 커뮤니티에 참여해 도움을 받고, 피드백을 나누고, 다른 사용자와 교류하세요:
 
 - **[Discord](https://discord.gg/cZeD9WYcV7)**: 팀 및 커뮤니티와 대화
-- **[Twitter](https://x.com/paradevai)**: 업데이트와 소식 팔로우
+- **[Twitter](https://x.com/organonai)**: 업데이트와 소식 팔로우
 - **[GitHub Issues](https://github.com/paradevai/paradev/issues)**: 버그 신고와 기능 요청
 - **[GitHub Discussions](https://github.com/paradevai/paradev/discussions)**: 질문과 아이디어 공유
 

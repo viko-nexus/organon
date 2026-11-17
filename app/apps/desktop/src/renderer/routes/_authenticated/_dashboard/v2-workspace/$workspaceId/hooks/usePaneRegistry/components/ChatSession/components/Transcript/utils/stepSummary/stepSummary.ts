@@ -1,6 +1,6 @@
 import { plural } from "@lingui/core/macro";
-import type { ToolCall } from "@superset/chat/protocol";
-import { formatList } from "@superset/i18n/format";
+import type { ToolCall } from "@organon/chat/protocol";
+import { formatList } from "@organon/i18n/format";
 import { stepCounts } from "../stepCounts";
 
 /** One phrase of a step summary; `count` is the placeholder every plural shares. */

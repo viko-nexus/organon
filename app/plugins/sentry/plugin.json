@@ -4,7 +4,7 @@
 	"version": "1.0.3",
 	"description": "Debug with production error context: search issues, read stack traces, and manage alerts in Sentry.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -12,7 +12,7 @@
 	"license": "MIT",
 	"keywords": ["sentry", "errors", "monitoring", "debugging", "observability"],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Sentry",
 				"category": "Developer tools",

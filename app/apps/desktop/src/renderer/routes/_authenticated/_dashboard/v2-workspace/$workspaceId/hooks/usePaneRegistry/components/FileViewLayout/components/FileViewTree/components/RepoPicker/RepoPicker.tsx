@@ -3,8 +3,8 @@ import {
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/ui/dropdown-menu";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { LuCheck, LuChevronDown, LuFolderGit2 } from "react-icons/lu";
 
 interface RepoPickerProps {

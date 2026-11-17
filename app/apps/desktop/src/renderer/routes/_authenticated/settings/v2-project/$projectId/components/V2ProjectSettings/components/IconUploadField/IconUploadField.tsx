@@ -1,12 +1,12 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import { errorMessage } from "@superset/i18n/errors";
-import { Button } from "@superset/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
+import { i18n } from "@organon/i18n";
+import { errorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
 import { createElement, useCallback, useRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { IconType } from "react-icons";

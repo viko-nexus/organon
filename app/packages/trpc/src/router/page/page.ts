@@ -1,4 +1,4 @@
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import {
 	pageComments,
 	pageCommentThreads,
@@ -7,15 +7,15 @@ import {
 	type SelectPage,
 	users,
 	workspacePages,
-} from "@superset/db/schema";
-import { escapeLikePattern } from "@superset/db/utils";
-import { mintPageSlug } from "@superset/shared/page-slug";
+} from "@organon/db/schema";
+import { escapeLikePattern } from "@organon/db/utils";
+import { mintPageSlug } from "@organon/shared/page-slug";
 import {
 	pageManifestKey,
 	pageThumbnailKey,
 	pageThumbnailUrl,
 	pageViewUrl,
-} from "@superset/shared/usercontent";
+} from "@organon/shared/usercontent";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import {
 	and,

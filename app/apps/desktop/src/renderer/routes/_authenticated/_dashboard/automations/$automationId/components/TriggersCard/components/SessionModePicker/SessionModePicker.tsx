@@ -1,12 +1,12 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { i18n } from "@organon/i18n";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuRadioGroup,
 	DropdownMenuRadioItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import { ChipButton } from "../../../../../components/TriggerSentence/components/ChipButton";
 
 /**

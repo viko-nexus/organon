@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { Skeleton } from "@superset/ui/skeleton";
+import { useFormat } from "@organon/i18n/react";
+import { Skeleton } from "@organon/ui/skeleton";
 import {
 	type EvidencePage,
 	EvidencePageCard,

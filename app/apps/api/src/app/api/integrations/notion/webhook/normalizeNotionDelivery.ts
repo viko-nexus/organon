@@ -9,14 +9,14 @@ import {
 	type PartialDataSourceObjectResponse,
 	type PartialPageObjectResponse,
 } from "@notionhq/client";
-import type { NotionMatchableEvent } from "@superset/shared/automation-matching";
+import type { NotionMatchableEvent } from "@organon/shared/automation-matching";
 import {
 	isPermanentNotionError,
 	mentionedUserIds,
 	notionClient,
 	pageTitle,
 	plainText,
-} from "@superset/trpc/integrations/notion";
+} from "@organon/trpc/integrations/notion";
 import { z } from "zod";
 
 import type { NormalizedDelivery } from "@/lib/automations/ingestAutomationEvent";

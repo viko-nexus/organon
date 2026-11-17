@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import type { ApiClient } from "../api-client";
-import { getSupersetConfigPath } from "../config";
+import { getOrganonConfigPath } from "../config";
 import { hostServiceLogPath } from "./manifest";
 import {
 	describeHostExit,
@@ -12,13 +12,13 @@ import {
 } from "./spawn";
 
 const originalFetch = globalThis.fetch;
-const originalSupersetHomeDir = process.env.SUPERSET_HOME_DIR;
-const originalHostBin = process.env.SUPERSET_HOST_BIN;
-const tempHome = mkdtempSync(join(tmpdir(), "superset-cli-spawn-"));
-const hostBin = join(tempHome, "superset-host");
+const originalOrganonHomeDir = process.env.ORGANON_HOME_DIR;
+const originalHostBin = process.env.ORGANON_HOST_BIN;
+const tempHome = mkdtempSync(join(tmpdir(), "organon-cli-spawn-"));
+const hostBin = join(tempHome, "organon-host");
 
-process.env.SUPERSET_HOME_DIR = tempHome;
-process.env.SUPERSET_HOST_BIN = hostBin;
+process.env.ORGANON_HOME_DIR = tempHome;
+process.env.ORGANON_HOST_BIN = hostBin;
 writeFileSync(hostBin, "");
 
 type SpawnOptions = {
@@ -73,21 +73,21 @@ afterEach(() => {
 
 afterAll(() => {
 	rmSync(tempHome, { recursive: true, force: true });
-	if (originalSupersetHomeDir === undefined) {
-		delete process.env.SUPERSET_HOME_DIR;
+	if (originalOrganonHomeDir === undefined) {
+		delete process.env.ORGANON_HOME_DIR;
 	} else {
-		process.env.SUPERSET_HOME_DIR = originalSupersetHomeDir;
+		process.env.ORGANON_HOME_DIR = originalOrganonHomeDir;
 	}
 	if (originalHostBin === undefined) {
-		delete process.env.SUPERSET_HOST_BIN;
+		delete process.env.ORGANON_HOST_BIN;
 	} else {
-		process.env.SUPERSET_HOST_BIN = originalHostBin;
+		process.env.ORGANON_HOST_BIN = originalHostBin;
 	}
 });
 
 describe("spawnHostService", () => {
-	test("reports missing superset-host with an override hint", async () => {
-		process.env.SUPERSET_HOST_BIN = join(tempHome, "missing-host");
+	test("reports missing organon-host with an override hint", async () => {
+		process.env.ORGANON_HOST_BIN = join(tempHome, "missing-host");
 		try {
 			await expect(
 				spawnHost({
@@ -97,15 +97,15 @@ describe("spawnHostService", () => {
 					port: 54879,
 					daemon: true,
 				}),
-			).rejects.toThrow(/superset-host binary not found .* SUPERSET_HOST_BIN/);
+			).rejects.toThrow(/organon-host binary not found .* ORGANON_HOST_BIN/);
 		} finally {
-			process.env.SUPERSET_HOST_BIN = hostBin;
+			process.env.ORGANON_HOST_BIN = hostBin;
 		}
 	});
 
 	test("explains desktop-bundled CLI cannot run the host service", async () => {
-		process.env.SUPERSET_HOST_BIN = join(tempHome, "missing-host");
-		process.env.SUPERSET_CLI_CHANNEL = "desktop-bundled";
+		process.env.ORGANON_HOST_BIN = join(tempHome, "missing-host");
+		process.env.ORGANON_CLI_CHANNEL = "desktop-bundled";
 		try {
 			await expect(
 				spawnHost({
@@ -115,10 +115,10 @@ describe("spawnHostService", () => {
 					port: 54879,
 					daemon: true,
 				}),
-			).rejects.toThrow(/bundled with the Paradev desktop app/);
+			).rejects.toThrow(/bundled with the Organon desktop app/);
 		} finally {
-			process.env.SUPERSET_HOST_BIN = hostBin;
-			delete process.env.SUPERSET_CLI_CHANNEL;
+			process.env.ORGANON_HOST_BIN = hostBin;
+			delete process.env.ORGANON_CLI_CHANNEL;
 		}
 	});
 
@@ -147,7 +147,7 @@ describe("spawnHostService", () => {
 		expect(child.kill).toHaveBeenCalledWith("SIGTERM");
 	});
 
-	test("passes SUPERSET_AUTH_CONFIG_PATH when provided", async () => {
+	test("passes ORGANON_AUTH_CONFIG_PATH when provided", async () => {
 		globalThis.fetch = mock(
 			async () => new Response("ok", { status: 200 }),
 		) as unknown as typeof fetch;
@@ -155,16 +155,16 @@ describe("spawnHostService", () => {
 		await spawnHost({
 			organizationId: "00000000-0000-0000-0000-000000000001",
 			sessionToken: "session-token",
-			authConfigPath: getSupersetConfigPath(),
+			authConfigPath: getOrganonConfigPath(),
 			api: createApi(),
 			port: 54879,
 			daemon: true,
 		});
 
-		expect(spawnCalls[0]?.options.env?.SUPERSET_HOST_AUTO_UPDATE).toBe("false");
+		expect(spawnCalls[0]?.options.env?.ORGANON_HOST_AUTO_UPDATE).toBe("false");
 		expect(spawnMock).toHaveBeenCalledTimes(1);
-		expect(spawnCalls[0]?.options.env?.SUPERSET_AUTH_CONFIG_PATH).toBe(
-			getSupersetConfigPath(),
+		expect(spawnCalls[0]?.options.env?.ORGANON_AUTH_CONFIG_PATH).toBe(
+			getOrganonConfigPath(),
 		);
 		expect(spawnCalls[0]?.options.env?.AUTH_TOKEN).toBe("session-token");
 	});
@@ -209,5 +209,5 @@ test("passes the auto-update opt-in to the host", async () => {
 		daemon: true,
 		autoUpdate: true,
 	});
-	expect(spawnCalls[0]?.options.env?.SUPERSET_HOST_AUTO_UPDATE).toBe("true");
+	expect(spawnCalls[0]?.options.env?.ORGANON_HOST_AUTO_UPDATE).toBe("true");
 });

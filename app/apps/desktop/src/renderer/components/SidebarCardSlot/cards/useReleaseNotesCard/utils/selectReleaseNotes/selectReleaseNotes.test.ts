@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { ReleaseNote } from "@superset/shared/release-notes";
+import type { ReleaseNote } from "@organon/shared/release-notes";
 import {
 	getCardRelease,
 	getShippedReleases,

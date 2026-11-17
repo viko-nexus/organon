@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { toast } from "@superset/ui/sonner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+import { toast } from "@organon/ui/sonner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { LuCopy } from "react-icons/lu";
 import { CHIP, CHIP_EMPTY } from "../../chipStyles";
 

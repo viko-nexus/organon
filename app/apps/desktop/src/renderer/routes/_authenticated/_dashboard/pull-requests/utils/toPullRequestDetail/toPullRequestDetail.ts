@@ -2,16 +2,16 @@ import type {
 	PullRequestCheck,
 	PullRequestMergeability,
 	PullRequestReviewDecision,
-} from "@superset/shared/pull-request";
+} from "@organon/shared/pull-request";
 import {
 	checkRunStatus,
 	computeChecksStatus,
-} from "@superset/shared/pull-request-checks";
+} from "@organon/shared/pull-request-checks";
 import type {
 	PullRequestDetailCheck,
 	PullRequestDetailRead,
-} from "@superset/shared/pull-request-detail";
-import { mergeMethodChoices } from "@superset/shared/pull-request-merge-methods";
+} from "@organon/shared/pull-request-detail";
+import { mergeMethodChoices } from "@organon/shared/pull-request-merge-methods";
 import type { PullRequestDetail } from "../../hooks/usePullRequestDetail";
 
 /** One row per check name; a re-run replaces the run it supersedes. */

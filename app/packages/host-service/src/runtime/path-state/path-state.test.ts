@@ -19,7 +19,7 @@ import {
 let root: string;
 
 beforeEach(() => {
-	root = mkdtempSync(join(tmpdir(), "superset-path-state-"));
+	root = mkdtempSync(join(tmpdir(), "organon-path-state-"));
 });
 
 afterEach(() => {

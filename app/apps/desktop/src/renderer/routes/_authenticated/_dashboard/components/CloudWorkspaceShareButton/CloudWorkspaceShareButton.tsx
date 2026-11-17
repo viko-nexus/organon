@@ -1,12 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+import { Button } from "@organon/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import {
 	keepOpenForToasts,
 	keepOpenWhileInviting,
 	ShareAccess,
 	type ShareGranteeRef,
-} from "@superset/ui/share-access";
+} from "@organon/ui/share-access";
 import { useState } from "react";
 import { LuBuilding2, LuLock } from "react-icons/lu";
 import { env } from "renderer/env.renderer";

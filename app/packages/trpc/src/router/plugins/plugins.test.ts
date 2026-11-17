@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { db } from "@superset/db/client";
-import { connections, members, pluginInstalls } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { connections, members, pluginInstalls } from "@organon/db/schema";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
@@ -131,12 +131,12 @@ const caller = createCallerFactory(
 const install = (overrides: Partial<InstallRow> = {}): InstallRow => ({
 	id: "install-notion",
 	userId: USER_ID,
-	marketplace: "superset",
+	marketplace: "organon",
 	pluginName: "notion",
 	manifest: {
 		name: "notion",
 		version: "1.0.2",
-		extensions: { superset: { connector: { slug: "notion" } } },
+		extensions: { organon: { connector: { slug: "notion" } } },
 	},
 	...overrides,
 });
@@ -188,7 +188,7 @@ describe("plugins.uninstall", () => {
 				manifest: {
 					name: "notes",
 					version: "9.9.9",
-					extensions: { superset: { connector: { slug: "notion_mcp" } } },
+					extensions: { organon: { connector: { slug: "notion_mcp" } } },
 				},
 			}),
 		];
@@ -247,7 +247,7 @@ describe("plugins.list", () => {
 				manifest: {
 					name: "notes",
 					version: "9.9.9",
-					extensions: { superset: { connector: { slug: "notion_mcp" } } },
+					extensions: { organon: { connector: { slug: "notion_mcp" } } },
 				},
 			}),
 		];
@@ -271,7 +271,7 @@ describe("plugins.list", () => {
 				manifest: {
 					name: "gmail",
 					version: "1.0.0",
-					extensions: { superset: { connector: { slug: "google" } } },
+					extensions: { organon: { connector: { slug: "google" } } },
 				},
 			}),
 		];

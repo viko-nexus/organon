@@ -1,4 +1,4 @@
-import type { OpenPaneArgs, WorkspaceStore } from "@superset/panes";
+import type { OpenPaneArgs, WorkspaceStore } from "@organon/panes";
 
 export function placeInTabs<TData>(
 	store: WorkspaceStore<TData>,

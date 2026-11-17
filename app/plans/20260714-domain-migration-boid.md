@@ -36,9 +36,9 @@ Set these per app (Vercel project env / deploy env). Old default → new value:
 | `NEXT_PUBLIC_DESKTOP_URL` | (app) | boid.so equivalent | api, auth |
 | `NEXT_PUBLIC_ELECTRIC_URL` | electric host | boid.so equivalent | desktop |
 | `RELAY_URL` / `NEXT_PUBLIC_RELAY_URL` | `https://relay.superset.sh` | `https://relay.boid.so` | web, api, desktop, mobile, cli, host-service, trpc |
-| `SUPERSET_API_URL` | `https://api.superset.sh` | `https://api.boid.so` | cli, host-service |
-| `SUPERSET_WEB_URL` | app url | boid.so equivalent | cli |
-| `SUPERSET_HOST_AGENT_HOOK_URL` | api-derived | boid.so equivalent | host-service, agent hooks |
+| `ORGANON_API_URL` | `https://api.superset.sh` | `https://api.boid.so` | cli, host-service |
+| `ORGANON_WEB_URL` | app url | boid.so equivalent | cli |
+| `ORGANON_HOST_AGENT_HOOK_URL` | api-derived | boid.so equivalent | host-service, agent hooks |
 
 - [ ] Populate boid.so values in every Vercel project (app, api, marketing, docs, admin, relay)
 - [ ] Update CLI/host-service/desktop build env for boid.so
@@ -82,7 +82,7 @@ Set these per app (Vercel project env / deploy env). Old default → new value:
 | `admin.superset.sh` | `admin.boid.so` | `NEXT_PUBLIC_ADMIN_URL` |
 | `status.superset.sh` | `status.boid.so` | constants (done) + status provider |
 | `trust.superset.sh` | `trust.boid.so` | constants (done) + provider |
-| `open-in-superset.sh` (deep link) | boid.so equivalent | docs + Linear deep-link |
+| `open-in-organon.sh` (deep link) | boid.so equivalent | docs + Linear deep-link |
 
 ### Redirect strategy
 
@@ -100,7 +100,7 @@ Set these per app (Vercel project env / deploy env). Old default → new value:
 > - boid.so registered at **Namecheap** — NS `dns1/dns2.registrar-servers.com` (BasicDNS)
 > - Parked: `A boid.so → 192.64.119.208` (Namecheap parking)
 > - Namecheap email forwarding already live: MX `eforward{1-5}.registrar-servers.com`, TXT `v=spf1 include:spf.efwd.registrar-servers.com ~all`
-> - **Not** on Vercel yet (Superset Vercel team = `team_5CLWP9cJw0fMNffIbyM6EVwM`, projects: marketing/web/api/docs/admin)
+> - **Not** on Vercel yet (Organon Vercel team = `team_5CLWP9cJw0fMNffIbyM6EVwM`, projects: marketing/web/api/docs/admin)
 > - **GSC**: boid.so Domain property created (unverified). Verification TXT to add:
 >   `google-site-verification=iAtJxV3VlUCUbtiUWMM20AKlZf1O3RyhAuRA7nRZeLs`
 > - **DECISION MADE:** move boid.so DNS to **Vercel** (full nameserver move). boid.so added to Vercel `marketing` project (apex).
@@ -165,11 +165,11 @@ Update in: `packages/auth/src/server.ts`, `packages/shared/src/constants.ts` (do
 
 ## 6. Brand / content (lower priority, post-infra)
 
-- [ ] Social handles in `constants.ts` (X `superset_sh`, LinkedIn, YouTube) — external, update by hand once new handles exist
+- [ ] Social handles in `constants.ts` (X `organon_sh`, LinkedIn, YouTube) — external, update by hand once new handles exist
 - [ ] `README.md` (32 refs incl. `docs.superset.sh` badges), `CODE_OF_CONDUCT.md`
 - [ ] Marketing blog/legal MDX content mentions
 - [ ] Logos, wordmark, favicon, OG images across marketing/docs/app/desktop
-- [ ] Skill/plugin docs (`skills/superset/`, `plugins/superset/`)
+- [ ] Skill/plugin docs (`skills/organon/`, `plugins/organon/`)
 
 ---
 

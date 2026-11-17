@@ -1,4 +1,4 @@
-import { table } from "@superset/cli-framework";
+import { table } from "@organon/cli-framework";
 import { command } from "../../../../lib/command";
 import { listThemeChoices, readThemeState } from "../../../../lib/settings";
 

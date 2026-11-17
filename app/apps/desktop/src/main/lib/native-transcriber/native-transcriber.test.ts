@@ -16,7 +16,7 @@ describe("findTranscriberBinary", () => {
 				appPath: "/unused",
 				exists: () => true,
 			}),
-		).toBe("/App/Contents/Resources/resources/bin/superset-transcriber");
+		).toBe("/App/Contents/Resources/resources/bin/organon-transcriber");
 	});
 
 	test("is absent off macOS and when the build skipped it", () => {

@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
-import hostServicePackageJson from "@superset/host-service/package.json" with {
+import hostServicePackageJson from "@organon/host-service/package.json" with {
 	type: "json",
 };
-import { getHostId } from "@superset/shared/host-info";
+import { getHostId } from "@organon/shared/host-info";
 import {
 	isWorkspaceTagVisibleTo,
 	normalizeWorkspaceTags,
 	visibleWorkspaceTags,
 	type WorkspaceTagAssignment,
-} from "@superset/shared/workspace-tags";
+} from "@organon/shared/workspace-tags";
 import { and, eq, inArray } from "drizzle-orm";
 import type { HostDb } from "../db";
 import { workspaces, workspaceTags } from "../db/schema";

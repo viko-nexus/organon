@@ -1,8 +1,8 @@
-import type { MatchableEvent } from "@superset/shared/automation-matching";
+import type { MatchableEvent } from "@organon/shared/automation-matching";
 import type {
 	TriggerConfigInput,
 	TriggerScope as TriggerConfigScope,
-} from "@superset/shared/automation-triggers";
+} from "@organon/shared/automation-triggers";
 
 /**
  * Everything `dispatchMatchingTriggers` needs for one automation_events row:
@@ -56,7 +56,7 @@ export type MicrosoftTeamsConfig = {
  * A public Sentry integration is one app with one client secret (an env var),
  * so unlike Linear/Slack there is no per-connection secret here. What is per
  * connection is the installation uuid: it is how an inbound webhook, which
- * names no Superset org, finds the connection it belongs to. Never select
+ * names no Organon org, finds the connection it belongs to. Never select
  * `config` into a client-facing response.
  */
 export type SentryConfig = {

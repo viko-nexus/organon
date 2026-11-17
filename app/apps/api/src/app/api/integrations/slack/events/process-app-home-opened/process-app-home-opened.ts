@@ -1,7 +1,7 @@
 import {
 	accountConnection,
 	connectionBotToken,
-} from "@superset/trpc/connectors";
+} from "@organon/trpc/connectors";
 import { findSlackUserLink } from "../../lib/find-slack-user-link";
 import { generateConnectUrl } from "../utils/generate-connect-url";
 import { createSlackClient } from "../utils/slack-client";

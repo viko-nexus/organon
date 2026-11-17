@@ -1,7 +1,7 @@
 "use client";
 
 import { useLingui } from "@lingui/react/macro";
-import type { CommentImage } from "@superset/shared/page-comments";
+import type { CommentImage } from "@organon/shared/page-comments";
 import { useState } from "react";
 import { cn } from "../../../../../../lib/utils";
 import { Dialog, DialogContent, DialogTitle } from "../../../../../ui/dialog";

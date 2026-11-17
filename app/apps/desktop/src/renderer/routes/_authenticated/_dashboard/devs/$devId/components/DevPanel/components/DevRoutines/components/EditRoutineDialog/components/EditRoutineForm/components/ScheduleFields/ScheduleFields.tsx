@@ -1,14 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { getActiveLocale } from "@superset/i18n/format";
-import { Input } from "@superset/ui/input";
+import { getActiveLocale } from "@organon/i18n/format";
+import { Input } from "@organon/ui/input";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
-import { Switch } from "@superset/ui/switch";
+} from "@organon/ui/select";
+import { Switch } from "@organon/ui/switch";
 import {
 	type RepeatEvery,
 	type ScheduleForm,

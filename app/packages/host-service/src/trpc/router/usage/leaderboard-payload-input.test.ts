@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	daysSinceLaunch,
 	MAX_BACKFILL_DAYS,
-} from "@superset/trpc/leaderboard-periods";
+} from "@organon/trpc/leaderboard-periods";
 import { leaderboardPayloadInput } from "./usage";
 
 const accepts = (days: number) =>

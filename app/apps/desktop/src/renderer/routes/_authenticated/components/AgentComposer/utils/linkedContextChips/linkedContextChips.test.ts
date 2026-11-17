@@ -11,7 +11,7 @@ const linear = {
 	slug: "SUP-12",
 	title: "Mic on the wrong side",
 	source: "linear" as const,
-	url: "https://linear.app/superset/issue/SUP-12",
+	url: "https://linear.app/organon/issue/SUP-12",
 };
 const pr = {
 	prNumber: 7,
@@ -59,7 +59,7 @@ describe("linked context chips", () => {
 	test("a pasted link resolves to the item it points at", () => {
 		expect(
 			linkedRefFromText(
-				"https://linear.app/superset-sh/issue/SUPER-2788/chat-configuration-changes",
+				"https://linear.app/organon-sh/issue/SUPER-2788/chat-configuration-changes",
 			),
 		).toEqual({ kind: "linear", identifier: "SUPER-2788" });
 		expect(

@@ -9,9 +9,9 @@
  * client they signed into.
  */
 import { timingSafeEqual } from "node:crypto";
-import { db } from "@superset/db/client";
-import { cloudWorkspaces, members } from "@superset/db/schema";
-import { sandboxApiCredential } from "@superset/shared/sandbox/gate";
+import { db } from "@organon/db/client";
+import { cloudWorkspaces, members } from "@organon/db/schema";
+import { sandboxApiCredential } from "@organon/shared/sandbox/gate";
 import { and, eq, isNull } from "drizzle-orm";
 import { env } from "../../env";
 
@@ -21,7 +21,7 @@ export interface SandboxCaller {
 	userId: string;
 }
 
-/** Everything `superset` in a box legitimately does, and nothing else. */
+/** Everything `organon` in a box legitimately does, and nothing else. */
 export const SANDBOX_ALLOWED_PROCEDURES: ReadonlySet<string> = new Set([
 	"attachment.createUpload",
 	"attachment.resolve",

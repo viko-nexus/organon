@@ -4,7 +4,7 @@
 	"version": "1.0.0",
 	"description": "Work with your Supabase projects: inspect tables, run SQL, apply migrations, read logs and advisors, and deploy Edge Functions.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -19,7 +19,7 @@
 		"edge-functions"
 	],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Supabase",
 				"category": "Data & APIs",

@@ -59,13 +59,13 @@ cold. Repeat in a second region before relying on these as worst case.
 
 ## The workspace layout, tested end to end
 
-One box from the released image with a drive at `/mnt/superset-drive`
-(iad1, 4 vCPU, 2026-11-17), laid out by hand the way `superset-boot` would:
+One box from the released image with a drive at `/mnt/organon-drive`
+(iad1, 4 vCPU, 2026-11-17), laid out by hand the way `organon-boot` would:
 
 | Step | Result |
 | --- | --- |
 | Bind-mount `/workspace` and two home subtrees from the drive | 11 ms; 29 ms again after a wake |
-| Clone and `bun install` with the store at `/workspace/.superset/stores/bun` | 22 s, all 212,973 files hardlinked |
+| Clone and `bun install` with the store at `/workspace/.organon/stores/bun` | 22 s, all 212,973 files hardlinked |
 | Hardlink from `/workspace` to another bind mount of the same drive | Fails with `EXDEV`: the store must be inside `/workspace` |
 | `dockerd --data-root` on the drive | Pulled `node:22-slim` in 4 s and ran a container, again after a wake |
 | 6 GB of swapfiles on the drive, a process touching 11 GB on an 8 GB box | Finished: 25 s to write, 14 s to read back |

@@ -1,4 +1,4 @@
-import type { ApprovalRequest } from "@superset/chat/protocol";
+import type { ApprovalRequest } from "@organon/chat/protocol";
 
 export type ApprovalOption = NonNullable<ApprovalRequest["options"]>[number];
 

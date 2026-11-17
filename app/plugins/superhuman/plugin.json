@@ -4,7 +4,7 @@
 	"version": "1.0.3",
 	"description": "Work your inbox from Superhuman: find and read threads, triage what needs you, draft replies in your voice, and schedule from your calendar.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -12,7 +12,7 @@
 	"license": "MIT",
 	"keywords": ["superhuman", "email", "mail", "inbox", "calendar"],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Superhuman",
 				"category": "Communication",

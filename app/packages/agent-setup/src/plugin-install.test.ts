@@ -37,25 +37,25 @@ describe("ledgerWithPlugin", () => {
 describe("findAvailablePlugin", () => {
 	let home: string;
 	let clone: string;
-	const previousHome = process.env.SUPERSET_HOME_DIR;
+	const previousHome = process.env.ORGANON_HOME_DIR;
 
 	const writeManifest = (plugins: string[]) =>
 		fs.writeFileSync(
 			path.join(clone, MARKETPLACE_FILE),
 			JSON.stringify({
-				name: "superset",
+				name: "organon",
 				plugins: plugins.map((name) => ({ name, source: `./plugins/${name}` })),
 			}),
 		);
 
 	beforeEach(() => {
 		home = fs.mkdtempSync(path.join(os.tmpdir(), "find-available-"));
-		process.env.SUPERSET_HOME_DIR = home;
+		process.env.ORGANON_HOME_DIR = home;
 		clone = path.join(home, "clone");
 		fs.mkdirSync(clone);
 		writeManifest(["linear"]);
 		writeKnownMarketplaces({
-			superset: {
+			organon: {
 				source: { kind: "github", repo: "o/r", ref: "main" },
 				installLocation: clone,
 				lastUpdated: "then",
@@ -64,13 +64,13 @@ describe("findAvailablePlugin", () => {
 	});
 
 	afterEach(() => {
-		if (previousHome === undefined) delete process.env.SUPERSET_HOME_DIR;
-		else process.env.SUPERSET_HOME_DIR = previousHome;
+		if (previousHome === undefined) delete process.env.ORGANON_HOME_DIR;
+		else process.env.ORGANON_HOME_DIR = previousHome;
 		fs.rmSync(home, { recursive: true, force: true });
 	});
 
 	test("refreshes a clone made before the plugin was added", async () => {
-		const found = await findAvailablePlugin("autumn", "superset", async () => {
+		const found = await findAvailablePlugin("autumn", "organon", async () => {
 			writeManifest(["linear", "autumn"]);
 			return [];
 		});
@@ -88,25 +88,25 @@ describe("findAvailablePlugin", () => {
 
 	test("names the refresh failure when the plugin is still missing", async () => {
 		await expect(
-			findAvailablePlugin("autumn", "superset", async () => [
-				"superset: offline",
+			findAvailablePlugin("autumn", "organon", async () => [
+				"organon: offline",
 			]),
 		).rejects.toMatchObject({
-			suggestion: "Some marketplaces could not be updated: superset: offline",
+			suggestion: "Some marketplaces could not be updated: organon: offline",
 		});
 	});
 });
 
 describe("refreshMarketplaces", () => {
 	let home: string;
-	const previousHome = process.env.SUPERSET_HOME_DIR;
+	const previousHome = process.env.ORGANON_HOME_DIR;
 	const git = (cwd: string, ...args: string[]) =>
 		execFileSync("git", args, { cwd, stdio: "ignore" });
 	const manifest = (dir: string, plugins: string[]) =>
 		fs.writeFileSync(
 			path.join(dir, MARKETPLACE_FILE),
 			JSON.stringify({
-				name: "superset",
+				name: "organon",
 				plugins: plugins.map((name) => ({ name, source: `./plugins/${name}` })),
 			}),
 		);
@@ -126,12 +126,12 @@ describe("refreshMarketplaces", () => {
 
 	beforeEach(() => {
 		home = fs.mkdtempSync(path.join(os.tmpdir(), "refresh-"));
-		process.env.SUPERSET_HOME_DIR = home;
+		process.env.ORGANON_HOME_DIR = home;
 	});
 
 	afterEach(() => {
-		if (previousHome === undefined) delete process.env.SUPERSET_HOME_DIR;
-		else process.env.SUPERSET_HOME_DIR = previousHome;
+		if (previousHome === undefined) delete process.env.ORGANON_HOME_DIR;
+		else process.env.ORGANON_HOME_DIR = previousHome;
 		fs.rmSync(home, { recursive: true, force: true });
 	});
 
@@ -144,11 +144,11 @@ describe("refreshMarketplaces", () => {
 		commit(origin);
 
 		const broken = path.join(marketplacesDir(), "broken");
-		const superset = path.join(marketplacesDir(), "superset");
+		const organon = path.join(marketplacesDir(), "organon");
 		fs.mkdirSync(broken, { recursive: true });
 		git(broken, "init", "-q");
 		git(broken, "remote", "add", "origin", path.join(home, "missing"));
-		git(home, "clone", "-q", origin, superset);
+		git(home, "clone", "-q", origin, organon);
 
 		manifest(origin, ["linear", "autumn"]);
 		commit(origin);
@@ -156,7 +156,7 @@ describe("refreshMarketplaces", () => {
 		const source = { kind: "github" as const, repo: "o/r", ref: "main" };
 		writeKnownMarketplaces({
 			broken: { source, installLocation: broken, lastUpdated: "then" },
-			superset: { source, installLocation: superset, lastUpdated: "then" },
+			organon: { source, installLocation: organon, lastUpdated: "then" },
 		});
 
 		const failures = await refreshMarketplaces();

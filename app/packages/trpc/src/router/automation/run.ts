@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import type { AutomationRunErrorCode } from "@superset/db/enums";
-import { automationRuns, automations } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import type { AutomationRunErrorCode } from "@organon/db/enums";
+import { automationRuns, automations } from "@organon/db/schema";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { isI18nErrorCause } from "../../i18n-error";

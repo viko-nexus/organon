@@ -29,7 +29,7 @@ const GROUPS: CloudWorkspaceGroup[] = [
 						image: "https://github.com/github.png",
 					},
 				},
-				repos: ["superset-sh/superset", "superset-sh/docs"],
+				repos: ["organon-sh/organon", "organon-sh/docs"],
 				pullRequests: [
 					{
 						url: "https://github.com/superset-sh/superset/pull/7866",
@@ -68,7 +68,7 @@ const GROUPS: CloudWorkspaceGroup[] = [
 						image: "https://github.com/github.png",
 					},
 				},
-				repos: ["superset-sh/superset"],
+				repos: ["organon-sh/organon"],
 				pullRequests: [
 					{
 						url: "https://github.com/superset-sh/superset/pull/7858",
@@ -101,7 +101,7 @@ const GROUPS: CloudWorkspaceGroup[] = [
 					createdAt: new Date("2026-09-24T12:00:00Z"),
 					createdBy: { userId: "kiet", name: "Kiet Ho", image: null },
 				},
-				repos: ["superset-sh/superset"],
+				repos: ["organon-sh/organon"],
 				pullRequests: [],
 				isInSidebar: false,
 				isMine: false,
@@ -117,7 +117,7 @@ const GROUPS: CloudWorkspaceGroup[] = [
 					createdAt: new Date("2026-09-21T12:00:00Z"),
 					createdBy: { userId: "kiet", name: "Kiet Ho", image: null },
 				},
-				repos: ["superset-sh/superset"],
+				repos: ["organon-sh/organon"],
 				pullRequests: [
 					{
 						url: "https://github.com/superset-sh/superset/pull/7802",

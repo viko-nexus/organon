@@ -4,7 +4,7 @@
 	"version": "1.2.5",
 	"description": "Search, read, and post across your Slack workspace: channels, DMs, and threads.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -12,7 +12,7 @@
 	"license": "MIT",
 	"keywords": ["slack", "chat", "messages", "communication", "search"],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Slack",
 				"category": "Communication",

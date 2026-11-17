@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import type { TRPCError } from "@trpc/server";
 import { stub } from "../test/stub";
 import { posthog } from "./lib/analytics";
@@ -69,7 +69,7 @@ const callerFor = ({
 	tokenOrganizations?: string[];
 } = {}) => {
 	const headers = new Headers();
-	if (organization) headers.set("x-superset-organization-id", organization);
+	if (organization) headers.set("x-organon-organization-id", organization);
 	return createCallerFactory(router)(
 		createTRPCContext({
 			session: (tokenOrganizations
@@ -193,7 +193,7 @@ describe("a caller outside the organization it asks for", () => {
 			expect(error.code).toBe("FORBIDDEN");
 			expect(error.message).toContain("foreign-org");
 			expect(error.message).toContain("creator@example.com");
-			expect(error.message).toContain("superset auth login");
+			expect(error.message).toContain("organon auth login");
 		} finally {
 			membership = { id: "membership" };
 		}

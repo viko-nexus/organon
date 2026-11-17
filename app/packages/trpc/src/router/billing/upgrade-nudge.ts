@@ -1,4 +1,4 @@
-import { BRAND } from "@superset/shared/brand";
+import { BRAND } from "@organon/shared/brand";
 
 export const UPGRADE_NUDGE_INTERVAL_SECONDS = 7 * 24 * 60 * 60;
 

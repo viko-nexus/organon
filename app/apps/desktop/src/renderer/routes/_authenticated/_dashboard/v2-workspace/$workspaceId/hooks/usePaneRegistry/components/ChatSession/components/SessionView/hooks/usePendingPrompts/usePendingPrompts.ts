@@ -1,4 +1,4 @@
-import type { UserContent } from "@superset/chat/protocol";
+import type { UserContent } from "@organon/chat/protocol";
 import { useEffect, useRef } from "react";
 
 export function usePendingPrompts({

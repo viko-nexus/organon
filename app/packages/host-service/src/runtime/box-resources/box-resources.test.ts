@@ -86,7 +86,7 @@ describe("readBoxResources", () => {
 		const log = [
 			`${NOW - 60_000} memguard rank pid=7 node 0->500`,
 			`${NOW - 30_000} memguard reap pid=9 tsc rss=3100MB adj=500 available=500MB floor=650MB`,
-			"/usr/local/bin/superset-memguard: line 52: /proc/9/status: No such file or directory",
+			"/usr/local/bin/organon-memguard: line 52: /proc/9/status: No such file or directory",
 		].join("\n");
 		const resources = readBoxResources(
 			box({ cpu: pressure(3), memory: pressure(0), memguardLog: log }),

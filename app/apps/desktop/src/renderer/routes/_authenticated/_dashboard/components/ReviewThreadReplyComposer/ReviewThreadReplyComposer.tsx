@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { toast } from "@superset/ui/sonner";
-import { Textarea } from "@superset/ui/textarea";
-import { cn } from "@superset/ui/utils";
+import { Button } from "@organon/ui/button";
+import { toast } from "@organon/ui/sonner";
+import { Textarea } from "@organon/ui/textarea";
+import { cn } from "@organon/ui/utils";
 import type { ReactNode } from "react";
 import { LuLoaderCircle } from "react-icons/lu";
 

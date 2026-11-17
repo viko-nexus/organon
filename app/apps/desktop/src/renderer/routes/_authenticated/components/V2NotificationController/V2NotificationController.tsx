@@ -1,5 +1,5 @@
-import type { WorkspaceState } from "@superset/panes";
-import { buildHostRoutingKey } from "@superset/shared/host-routing";
+import type { WorkspaceState } from "@organon/panes";
+import { buildHostRoutingKey } from "@organon/shared/host-routing";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useMemo } from "react";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";

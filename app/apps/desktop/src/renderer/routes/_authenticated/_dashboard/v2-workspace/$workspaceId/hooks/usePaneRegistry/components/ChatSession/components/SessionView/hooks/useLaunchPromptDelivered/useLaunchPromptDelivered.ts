@@ -1,4 +1,4 @@
-import type { StoredItem } from "@superset/chat/core";
+import type { StoredItem } from "@organon/chat/core";
 import { useEffect, useMemo } from "react";
 import { hasUserMessage } from "../../../../utils/hasUserMessage";
 

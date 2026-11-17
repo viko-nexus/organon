@@ -11,13 +11,13 @@ describe("writeLocalizedDisplayName", () => {
 		mkdirSync(join(dir, "ja.lproj"));
 		writeFileSync(join(dir, "icon.icns"), "");
 
-		writeLocalizedDisplayName(dir, "Paradev");
+		writeLocalizedDisplayName(dir, "Organon");
 
 		for (const locale of ["en", "ja"]) {
 			expect(
 				readFileSync(join(dir, `${locale}.lproj`, "InfoPlist.strings"), "utf8"),
 			).toBe(
-				'"CFBundleName" = "Paradev";\n"CFBundleDisplayName" = "Paradev";\n',
+				'"CFBundleName" = "Organon";\n"CFBundleDisplayName" = "Organon";\n',
 			);
 		}
 	});

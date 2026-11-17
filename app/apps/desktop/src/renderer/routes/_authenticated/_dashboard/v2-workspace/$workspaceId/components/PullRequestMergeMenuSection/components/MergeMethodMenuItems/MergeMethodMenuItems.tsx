@@ -2,9 +2,9 @@ import { useLingui } from "@lingui/react/macro";
 import {
 	type MergeMethod,
 	mergeMethodChoices,
-} from "@superset/shared/pull-request-merge-methods";
-import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
-import { cn } from "@superset/ui/utils";
+} from "@organon/shared/pull-request-merge-methods";
+import { DropdownMenuItem } from "@organon/ui/dropdown-menu";
+import { cn } from "@organon/ui/utils";
 import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { VscGitMerge } from "react-icons/vsc";

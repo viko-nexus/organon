@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import "./mermaid-diagram.css";
 
 /** A drawn diagram at its natural size, fit to the width; a click hands it to the caller to show large. */

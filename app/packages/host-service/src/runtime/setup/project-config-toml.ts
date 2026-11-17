@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { BRAND } from "@superset/shared/brand";
+import { BRAND } from "@organon/shared/brand";
 import {
 	type ConfigEnvironment,
 	type ConfigError,
@@ -10,20 +10,20 @@ import {
 	parseProjectConfig,
 	type ResolvedProjectConfig,
 	resolveProjectConfig,
-} from "@superset/shared/project-config";
-import { resolveProjectConfigDir } from "@superset/shared/project-config/dir";
+} from "@organon/shared/project-config";
+import { resolveProjectConfigDir } from "@organon/shared/project-config/dir";
 
 export type TomlConfigLoad =
 	| { kind: "ok"; path: string; resolved: ResolvedProjectConfig }
 	| { kind: "invalid"; path: string; errors: ConfigError[] };
 
 /**
- * Only the sandbox's own host-service runs with SUPERSET_HOST_RUN_MODE.
+ * Only the sandbox's own host-service runs with ORGANON_HOST_RUN_MODE.
  * IS_SANDBOX is not checked: a local app launched from a sandbox terminal
  * inherits it.
  */
 export function configEnvironment(): ConfigEnvironment {
-	return process.env.SUPERSET_HOST_RUN_MODE === "sandbox" ? "cloud" : "local";
+	return process.env.ORGANON_HOST_RUN_MODE === "sandbox" ? "cloud" : "local";
 }
 
 export function getTomlConfigPath(root: string): string {

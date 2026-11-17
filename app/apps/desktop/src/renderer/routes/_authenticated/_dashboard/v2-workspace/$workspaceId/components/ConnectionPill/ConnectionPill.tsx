@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { WaveSpinner } from "@superset/ui/atoms/WaveSpinner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+import { WaveSpinner } from "@organon/ui/atoms/WaveSpinner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import type { ReactNode } from "react";
 
 /**

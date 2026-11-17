@@ -1,18 +1,18 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { formatRelativeTime } from "@superset/i18n/format";
-import { SANDBOX_REGIONS } from "@superset/shared/sandbox/regions";
-import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
+import { errorMessage } from "@organon/i18n/errors";
+import { formatRelativeTime } from "@organon/i18n/format";
+import { SANDBOX_REGIONS } from "@organon/shared/sandbox/regions";
+import { Badge } from "@organon/ui/badge";
+import { Button } from "@organon/ui/button";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
-import { Skeleton } from "@superset/ui/skeleton";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/select";
+import { Skeleton } from "@organon/ui/skeleton";
+import { toast } from "@organon/ui/sonner";
 import { useState } from "react";
 import { FaGithub } from "react-icons/fa";
 import { LuArchive, LuContainer } from "react-icons/lu";

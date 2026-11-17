@@ -11,9 +11,9 @@ import {
 import { dirname, join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { boolean, CLIError, string } from "@superset/cli-framework";
-import { CANONICAL_URLS } from "@superset/shared/constants";
-import { acquireInstallUpdateLock } from "@superset/shared/install-update-lock";
+import { boolean, CLIError, string } from "@organon/cli-framework";
+import { CANONICAL_URLS } from "@organon/shared/constants";
+import { acquireInstallUpdateLock } from "@organon/shared/install-update-lock";
 import { command } from "../../lib/command";
 import { env, isDesktopBundled } from "../../lib/env";
 import { atomicReplace, backupRootFor } from "./atomic-replace";
@@ -57,9 +57,9 @@ async function fetchLatestVersion(): Promise<string> {
 
 function tarballUrl(target: string, version?: string): string {
 	if (!version) {
-		return `${ROLLING_DOWNLOAD_BASE}/superset-${target}.tar.gz`;
+		return `${ROLLING_DOWNLOAD_BASE}/organon-${target}.tar.gz`;
 	}
-	return `https://github.com/paradevai/paradev/releases/download/cli-v${version}/superset-${target}.tar.gz`;
+	return `https://github.com/paradevai/paradev/releases/download/cli-v${version}/organon-${target}.tar.gz`;
 }
 
 const SEMVER_RE = /^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?$/;
@@ -102,8 +102,8 @@ function findExtractedRoot(extractDir: string): string {
 }
 
 function resolveInstallRoot(): string {
-	if (process.env.SUPERSET_INSTALL_ROOT) {
-		return process.env.SUPERSET_INSTALL_ROOT;
+	if (process.env.ORGANON_INSTALL_ROOT) {
+		return process.env.ORGANON_INSTALL_ROOT;
 	}
 	const cliBin = process.execPath;
 	return dirname(dirname(cliBin));
@@ -111,7 +111,7 @@ function resolveInstallRoot(): string {
 
 export default command({
 	sandbox: false,
-	description: "Update the Paradev CLI and host service to the latest release",
+	description: "Update the Organon CLI and host service to the latest release",
 	skipMiddleware: true,
 	options: {
 		check: boolean().desc("Only check for updates; don't install"),
@@ -126,7 +126,7 @@ export default command({
 	run: async ({ options }) => {
 		if (isDesktopBundled()) {
 			throw new CLIError(
-				"This CLI is bundled with the Paradev desktop app and updates together with the app.",
+				"This CLI is bundled with the Organon desktop app and updates together with the app.",
 				`For a standalone CLI that updates in place: curl -fsSL ${CANONICAL_URLS.MARKETING}/cli/install.sh | sh`,
 			);
 		}
@@ -135,7 +135,7 @@ export default command({
 		const currentVersion = getCurrentVersion();
 		if (currentVersion === "0.0.0-dev") {
 			throw new CLIError(
-				"`superset update` is only available in built binaries",
+				"`organon update` is only available in built binaries",
 				"You're running a dev build (`bun run dev`). Re-run with the released binary.",
 			);
 		}
@@ -190,14 +190,14 @@ export default command({
 			tempDir = mkdtempSync(`${installRoot}.update-`);
 			await downloadAndExtract(tarballUrl(target, pinnedVersion), tempDir);
 			const newRoot = findExtractedRoot(tempDir);
-			const newBin = join(newRoot, "bin", "superset");
+			const newBin = join(newRoot, "bin", "organon");
 			if (!existsSync(newBin)) {
 				throw new CLIError(
-					`Extracted archive missing bin/superset (expected at ${newBin})`,
+					`Extracted archive missing bin/organon (expected at ${newBin})`,
 				);
 			}
 			chmodSync(newBin, 0o755);
-			const newHostBin = join(newRoot, "bin", "superset-host");
+			const newHostBin = join(newRoot, "bin", "organon-host");
 			if (existsSync(newHostBin)) chmodSync(newHostBin, 0o755);
 
 			atomicReplace(installRoot, newRoot, {

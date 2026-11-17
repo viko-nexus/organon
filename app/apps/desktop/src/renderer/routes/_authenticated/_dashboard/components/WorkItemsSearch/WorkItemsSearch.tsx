@@ -1,5 +1,5 @@
-import { Input } from "@superset/ui/input";
-import { cn } from "@superset/ui/utils";
+import { Input } from "@organon/ui/input";
+import { cn } from "@organon/ui/utils";
 import { useRef } from "react";
 import { HiOutlineMagnifyingGlass } from "react-icons/hi2";
 import { useHotkey } from "renderer/hotkeys";

@@ -1,4 +1,4 @@
-import type { RouterOutputs } from "@superset/trpc";
+import type { RouterOutputs } from "@organon/trpc";
 
 export type ProjectRecord = RouterOutputs["taskProject"]["get"];
 

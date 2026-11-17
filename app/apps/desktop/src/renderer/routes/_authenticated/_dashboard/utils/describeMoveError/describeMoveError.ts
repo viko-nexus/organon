@@ -1,7 +1,7 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
-import { MOVE_STOPPED_ANSWERING } from "@superset/shared/move-book";
+import { i18n } from "@organon/i18n";
+import { isMissingProcedureError } from "@organon/shared/missing-procedure-error";
+import { MOVE_STOPPED_ANSWERING } from "@organon/shared/move-book";
 
 export interface MoveErrorDescription {
 	reason: string;

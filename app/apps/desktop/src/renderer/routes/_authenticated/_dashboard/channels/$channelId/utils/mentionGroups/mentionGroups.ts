@@ -1,4 +1,4 @@
-import type { ChannelBroadcast } from "@superset/shared/channels";
+import type { ChannelBroadcast } from "@organon/shared/channels";
 
 export interface MentionCandidate {
 	id: string;

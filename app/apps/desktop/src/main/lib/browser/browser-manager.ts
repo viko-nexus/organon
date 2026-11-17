@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { totalmem } from "node:os";
-import { PROTOCOL_SCHEMES } from "@superset/shared/constants";
+import { PROTOCOL_SCHEMES } from "@organon/shared/constants";
 import { app, BrowserWindow, Menu, webContents } from "electron";
 import { writeClipboardImage } from "main/lib/clipboard-image";
 import type {
@@ -118,8 +118,8 @@ function sanitizeUrl(url: string): string {
 // the pane.
 const ALLOWED_GUEST_SCHEMES = new Set(["http:", "https:", "about:"]);
 
-// A published page links back with the shipped `superset://` scheme; a dev
-// instance registers `superset-<workspace>` and must honour both.
+// A published page links back with the shipped `organon://` scheme; a dev
+// instance registers `organon-<workspace>` and must honour both.
 const DEEP_LINK_SCHEMES = new Set([
 	`${PROTOCOL_SCHEMES.PROD}:`,
 	`${PROTOCOL_SCHEME}:`,
@@ -135,10 +135,10 @@ const DEEP_LINK_SCHEMES = new Set([
  * document alive after navigation, so each guest reload would leak one.
  */
 const NEXT_MOUSEDOWN_SCRIPT = `(() => {
-	if (!window.__supersetMousedownHook) {
-		window.__supersetMousedownHook = { resolvers: [] };
+	if (!window.__organonMousedownHook) {
+		window.__organonMousedownHook = { resolvers: [] };
 		const settle = (pressed) => {
-			const hook = window.__supersetMousedownHook;
+			const hook = window.__organonMousedownHook;
 			const resolvers = hook.resolvers;
 			hook.resolvers = [];
 			for (const resolve of resolvers) resolve(pressed);
@@ -147,7 +147,7 @@ const NEXT_MOUSEDOWN_SCRIPT = `(() => {
 		window.addEventListener("pagehide", () => settle(false));
 	}
 	return new Promise((resolve) => {
-		window.__supersetMousedownHook.resolvers.push(resolve);
+		window.__organonMousedownHook.resolvers.push(resolve);
 	});
 })()`;
 

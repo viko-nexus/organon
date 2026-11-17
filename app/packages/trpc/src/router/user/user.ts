@@ -1,15 +1,15 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	members,
 	oauthAccessTokens,
 	oauthRefreshTokens,
 	sessions,
 	users,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	ACCOUNT_DELETION_GRACE_DAYS,
 	COMPANY,
-} from "@superset/shared/constants";
+} from "@organon/shared/constants";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";

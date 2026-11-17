@@ -1,5 +1,5 @@
-import { Button } from "@superset/ui/button";
-import { cn } from "@superset/ui/utils";
+import { Button } from "@organon/ui/button";
+import { cn } from "@organon/ui/utils";
 import { LoaderCircle } from "lucide-react";
 import { PR_STATE_INK_CLASS_NAME } from "../../../PullRequestStateGlyph";
 

@@ -1,4 +1,4 @@
-import type { ToolCall, ToolContent, ToolKind } from "@superset/chat/protocol";
+import type { ToolCall, ToolContent, ToolKind } from "@organon/chat/protocol";
 
 export type FileChangeKind = "added" | "deleted" | "modified";
 

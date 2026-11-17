@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { toast } from "@superset/ui/sonner";
-import { workspaceTrpc } from "@superset/workspace-client";
+import { toast } from "@organon/ui/sonner";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useMutation } from "@tanstack/react-query";
 import {
 	mergePullRequest,

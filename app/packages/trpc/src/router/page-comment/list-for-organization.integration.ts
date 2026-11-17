@@ -15,7 +15,7 @@ mock.module("../../lib/r2", () => ({
 	objectExists: async () => true,
 }));
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db, dbWs } = await import("@organon/db/client");
 const {
 	members,
 	organizations,
@@ -25,7 +25,7 @@ const {
 	pageVersions,
 	users,
 	workspacePages,
-} = await import("@superset/db/schema");
+} = await import("@organon/db/schema");
 const { eq } = await import("drizzle-orm");
 const { pageCommentRouter } = await import("./page-comment");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =

@@ -1,4 +1,4 @@
-import type { RouterOutputs } from "@superset/trpc";
+import type { RouterOutputs } from "@organon/trpc";
 import type { StatusType } from "../../components/TasksView/components/shared/StatusIcon";
 
 export type LinearIssue =

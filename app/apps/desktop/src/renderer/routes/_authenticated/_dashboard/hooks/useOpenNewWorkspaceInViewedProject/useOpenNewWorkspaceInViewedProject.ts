@@ -1,4 +1,4 @@
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";

@@ -1,4 +1,4 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import { sql } from "drizzle-orm";
 
 import { verifyQstashRequest } from "@/lib/verifyQstash";

@@ -2,7 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import {
 	ContextMenuItem,
 	ContextMenuSeparator,
-} from "@superset/ui/context-menu";
+} from "@organon/ui/context-menu";
 import { useNavigate } from "@tanstack/react-router";
 import { LuContainer } from "react-icons/lu";
 import { useWorkspaceEnvironment } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceEnvironment";

@@ -1,4 +1,4 @@
-import type { ToolCall, ToolContent, ToolKind } from "@superset/chat/protocol";
+import type { ToolCall, ToolContent, ToolKind } from "@organon/chat/protocol";
 import { type DiffStats, diffStats } from "../diffStats";
 import { type FileChangeKind, fileChangeKind } from "../fileChange";
 

@@ -28,9 +28,9 @@ import { join } from "node:path";
 import {
 	isPositiveInteger,
 	signalProcessTreeAndGroups,
-} from "@superset/pty-daemon/process-tree";
+} from "@organon/pty-daemon/process-tree";
 import { app } from "electron";
-import { SUPERSET_HOME_DIR } from "../app-environment";
+import { ORGANON_HOME_DIR } from "../app-environment";
 import { throwIfAborted } from "../terminal/abort";
 import {
 	TerminalAttachCanceledError,
@@ -73,13 +73,13 @@ enum ConnectionState {
 // Configuration
 // =============================================================================
 
-const DEBUG_CLIENT = process.env.SUPERSET_TERMINAL_DEBUG === "1";
+const DEBUG_CLIENT = process.env.ORGANON_TERMINAL_DEBUG === "1";
 
-const SOCKET_PATH = join(SUPERSET_HOME_DIR, "terminal-host.sock");
-const TOKEN_PATH = join(SUPERSET_HOME_DIR, "terminal-host.token");
-const PID_PATH = join(SUPERSET_HOME_DIR, "terminal-host.pid");
-const SPAWN_LOCK_PATH = join(SUPERSET_HOME_DIR, "terminal-host.spawn.lock");
-const SCRIPT_MTIME_PATH = join(SUPERSET_HOME_DIR, "terminal-host.mtime");
+const SOCKET_PATH = join(ORGANON_HOME_DIR, "terminal-host.sock");
+const TOKEN_PATH = join(ORGANON_HOME_DIR, "terminal-host.token");
+const PID_PATH = join(ORGANON_HOME_DIR, "terminal-host.pid");
+const SPAWN_LOCK_PATH = join(ORGANON_HOME_DIR, "terminal-host.spawn.lock");
+const SCRIPT_MTIME_PATH = join(ORGANON_HOME_DIR, "terminal-host.mtime");
 
 // Connection timeouts
 const CONNECT_TIMEOUT_MS = 5000;
@@ -199,7 +199,7 @@ export class TerminalHostClient extends EventEmitter {
 		super();
 		if (DEBUG_CLIENT) {
 			console.log("[TerminalHostClient] Initialized with paths:", {
-				SUPERSET_HOME_DIR,
+				ORGANON_HOME_DIR,
 				SOCKET_PATH,
 				NODE_ENV: process.env.NODE_ENV,
 			});
@@ -1133,12 +1133,12 @@ export class TerminalHostClient extends EventEmitter {
 	 */
 	private acquireSpawnLock(): boolean {
 		try {
-			// Ensure superset home directory exists before any file operations
-			if (!existsSync(SUPERSET_HOME_DIR)) {
-				mkdirSync(SUPERSET_HOME_DIR, { recursive: true, mode: 0o700 });
+			// Ensure organon home directory exists before any file operations
+			if (!existsSync(ORGANON_HOME_DIR)) {
+				mkdirSync(ORGANON_HOME_DIR, { recursive: true, mode: 0o700 });
 			}
 			try {
-				chmodSync(SUPERSET_HOME_DIR, 0o700);
+				chmodSync(ORGANON_HOME_DIR, 0o700);
 			} catch {
 				// Best-effort.
 			}
@@ -1255,7 +1255,7 @@ export class TerminalHostClient extends EventEmitter {
 			}
 
 			// Open log file for daemon output (helps debug daemon-side issues)
-			const logPath = join(SUPERSET_HOME_DIR, "daemon.log");
+			const logPath = join(ORGANON_HOME_DIR, "daemon.log");
 			let logFd: number;
 			try {
 				if (existsSync(logPath)) {

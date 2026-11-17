@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { Item } from "@superset/chat/protocol";
+import type { Item } from "@organon/chat/protocol";
 import type { TranscriptRow } from "../transcriptRows";
 import { replyFooters } from "./replyFooters";
 

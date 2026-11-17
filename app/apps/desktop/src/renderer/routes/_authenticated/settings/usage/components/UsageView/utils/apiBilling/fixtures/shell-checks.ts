@@ -16,7 +16,7 @@ afterEach(async () => {
 });
 for (const exitCode of [0, 1])
 	it(`preserves Codex exit ${exitCode} while clearing the key`, async () => {
-		const dir = await mkdtemp(join(tmpdir(), "superset-api-login-"));
+		const dir = await mkdtemp(join(tmpdir(), "organon-api-login-"));
 		dirs.push(dir);
 		await writeFile(
 			join(dir, "codex"),
@@ -35,7 +35,7 @@ for (const exitCode of [0, 1])
 		expect(result.status).toBe(exitCode);
 		expect(result.stdout.toString()).not.toContain("fake-test-key");
 		const marker = await readFile(
-			join(dir, ".superset-api-billing"),
+			join(dir, ".organon-api-billing"),
 			"utf8",
 		).catch(() => null);
 		expect(marker).toBe(exitCode === 0 ? "codex" : null);

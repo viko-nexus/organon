@@ -1,4 +1,4 @@
-import { findOrgMembership } from "@superset/db/utils";
+import { findOrgMembership } from "@organon/db/utils";
 
 import { verifySignedState } from "@/lib/oauth-state";
 import { exitOAuthFlow, readStateCookie, type StateCookie } from "./oauthFlow";

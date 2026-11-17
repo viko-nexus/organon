@@ -7,7 +7,7 @@ import { redactCrashTail } from "./host-service-utils";
  */
 const CRASH_TAIL = [
 	"[host-service:pull-request-runtime] Worktree missing on disk; pausing branch sync until it reappears {",
-	"  worktreePath: '/Users/ada/.superset/worktrees/de7ee5cf/rift-menu'",
+	"  worktreePath: '/Users/ada/.organon/worktrees/de7ee5cf/rift-menu'",
 	"}",
 	"[workspace-fs/watch] nested-repo scan hit cap { absolutePath: '/Users/ada/Desktop/flow', found: 3 }",
 	"",
@@ -15,8 +15,8 @@ const CRASH_TAIL = [
 	"",
 	"FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory",
 	"----- Native stack trace -----",
-	" 1: 0x1124c7d38 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/Applications/Superset.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework]",
-	"26: 0x1124d5240 node::fs::AfterScanDir(uv_fs_s*) [/Applications/Superset.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework]",
+	" 1: 0x1124c7d38 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/Applications/Organon.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework]",
+	"26: 0x1124d5240 node::fs::AfterScanDir(uv_fs_s*) [/Applications/Organon.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework]",
 	"36: 0x184983da4 start [/usr/lib/dyld]",
 ].join("\n");
 
@@ -30,7 +30,7 @@ describe("redactCrashTail", () => {
 			const redacted = redactCrashTail(CRASH_TAIL, { homeDir: "/Users/ada" });
 
 			expect(redacted).not.toContain("/Users/ada");
-			expect(redacted).toContain("~/.superset/worktrees/de7ee5cf/rift-menu");
+			expect(redacted).toContain("~/.organon/worktrees/de7ee5cf/rift-menu");
 			expect(redacted).toContain("~/Desktop/flow");
 		});
 
@@ -41,7 +41,7 @@ describe("redactCrashTail", () => {
 				"FATAL ERROR: Ineffective mark-compacts near heap limit",
 			);
 			expect(redacted).toContain("node::fs::AfterScanDir(uv_fs_s*)");
-			expect(redacted).toContain("/Applications/Superset.app/Contents");
+			expect(redacted).toContain("/Applications/Organon.app/Contents");
 			expect(redacted).toContain("[/usr/lib/dyld]");
 			expect(redacted).toContain(
 				"[workspace-fs/watch] nested-repo scan hit cap",

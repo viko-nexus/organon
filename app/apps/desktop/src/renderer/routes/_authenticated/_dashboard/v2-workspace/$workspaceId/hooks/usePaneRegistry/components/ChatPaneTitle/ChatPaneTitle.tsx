@@ -1,13 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { RendererContext, WorkspaceStore } from "@superset/panes";
+import type { RendererContext, WorkspaceStore } from "@organon/panes";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { cn } from "@organon/ui/utils";
 import { ArrowLeft, ChevronDown, Pencil, Plus, Search } from "lucide-react";
 import {
 	type MouseEvent,

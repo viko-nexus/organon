@@ -2,16 +2,16 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-export const APP_HOME_DIR_NAME = ".paradev";
+export const APP_HOME_DIR_NAME = ".organon";
 
 /**
  * The one home directory resolver for every process that provisions or
  * consumes the app's per-machine files (Electron main, host-service, CLI,
- * pty daemon). Resolved lazily because the desktop rewrites SUPERSET_HOME_DIR
+ * pty daemon). Resolved lazily because the desktop rewrites ORGANON_HOME_DIR
  * into process.env during boot, and headless hosts may not have it set at all.
  */
 export function resolveAppHomeDir(): string {
-	return process.env.SUPERSET_HOME_DIR?.trim() || defaultAppHomeDir();
+	return process.env.ORGANON_HOME_DIR?.trim() || defaultAppHomeDir();
 }
 
 export function defaultAppHomeDir(): string {
@@ -71,5 +71,5 @@ export function getOpenCodePluginDir(): string {
 
 /** OpenCode V2's TUI only discovers plugin directories under `plugins/`. */
 export function getOpenCodeTuiPluginDir(): string {
-	return path.join(getOpenCodeConfigDir(), "plugins", "superset-notify");
+	return path.join(getOpenCodeConfigDir(), "plugins", "organon-notify");
 }

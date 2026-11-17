@@ -1,4 +1,4 @@
-import type { ChatRouterOutputs } from "@superset/chat-runtime";
+import type { ChatRouterOutputs } from "@organon/chat-runtime";
 import type { Cursor } from "../../protocol/cursor";
 import { serializeCursor } from "../../protocol/cursor";
 import type { DurableEnvelope, SessionState } from "../../protocol/envelope";

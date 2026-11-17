@@ -1,13 +1,13 @@
 /**
  * The boot-twice test: the locally built image (`bun run image --local`)
  * must boot as a box would, and a second boot must install nothing, fetch
- * nothing and skip every step. Runs the real superset-boot in a container
+ * nothing and skip every step. Runs the real organon-boot in a container
  * with a stub identity the way the control plane does through the sandbox
  * API (the identity written as a file, then boot as the image user through
  * sudo with the secret preserved from the command's env), then reads the
  * boot log and the step markers.
  *
- *   bun run src/boot-twice.ts            expects superset-sandbox:local
+ *   bun run src/boot-twice.ts            expects organon-sandbox:local
  *   SANDBOX_IMAGE=... bun run src/boot-twice.ts
  *
  * Exits non-zero on any failed expectation, with the boot log printed.
@@ -19,12 +19,12 @@ import {
 	renderSandboxConf,
 	SANDBOX_PATHS,
 	SANDBOX_PORTS,
-} from "@superset/shared/sandbox/contract";
+} from "@organon/shared/sandbox/contract";
 import { BUNDLE_SRC, PACKAGE_ROOT } from "./build";
 import { discardingSteps, loadAssets, loadSteps } from "./manifest";
 
-const IMAGE = process.env.SANDBOX_IMAGE ?? "superset-sandbox:local";
-const NAME = `superset-boot-twice-${Date.now().toString(36)}`;
+const IMAGE = process.env.SANDBOX_IMAGE ?? "organon-sandbox:local";
+const NAME = `organon-boot-twice-${Date.now().toString(36)}`;
 const bundleSha = readFileSync(
 	join(PACKAGE_ROOT, "dist", "bundle.sha256"),
 	"utf8",
@@ -69,7 +69,7 @@ function bootAsUser(): string {
 			NAME,
 			"sudo",
 			"--preserve-env=HOST_SERVICE_SECRET",
-			"/usr/local/bin/superset-boot",
+			"/usr/local/bin/organon-boot",
 		],
 		{ stdout: "pipe", stderr: "pipe" },
 	);
@@ -88,23 +88,23 @@ function expect(label: string, ok: boolean, detail = ""): void {
 }
 
 const identity = renderSandboxConf({
-	SUPERSET_SANDBOX_CONTRACT: "1",
-	SUPERSET_BUNDLE_SHA: bundleSha,
-	SUPERSET_API_URL: "https://api.example.invalid",
-	SUPERSET_SANDBOX_WORKSPACE_ID: randomUUID(),
-	SUPERSET_SANDBOX_ORGANIZATION_ID: randomUUID(),
-	SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify([
+	ORGANON_SANDBOX_CONTRACT: "1",
+	ORGANON_BUNDLE_SHA: bundleSha,
+	ORGANON_API_URL: "https://api.example.invalid",
+	ORGANON_SANDBOX_WORKSPACE_ID: randomUUID(),
+	ORGANON_SANDBOX_ORGANIZATION_ID: randomUUID(),
+	ORGANON_SANDBOX_REPOSITORIES: JSON.stringify([
 		{
 			url: "https://github.com/paradevai/paradev.git",
 			branch: "main",
 			path: ".",
 		},
 	]),
-	SUPERSET_SANDBOX_IMAGE_TAG: IMAGE,
-	SUPERSET_SANDBOX_PROVIDER: "docker",
-	SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+	ORGANON_SANDBOX_IMAGE_TAG: IMAGE,
+	ORGANON_SANDBOX_PROVIDER: "docker",
+	ORGANON_SANDBOX_PLUGINS: JSON.stringify([
 		{
-			marketplace: "superset",
+			marketplace: "organon",
 			name: "linear",
 			version: "0.0.0",
 			enabled: true,
@@ -200,7 +200,7 @@ try {
 		),
 	);
 	expect(
-		"pid, ready flags and the pty socket live in /run/superset",
+		"pid, ready flags and the pty socket live in /run/organon",
 		/host-service\.pid[\s\S]*host-service\.ready/.test(
 			exec(`ls ${SANDBOX_PATHS.run} | sort | tr '\\n' ' '`),
 		),
@@ -242,10 +242,10 @@ try {
 	);
 	expect(
 		"plugins: the runner hands host-service the plugin list",
-		/SUPERSET_SANDBOX_PLUGINS=.*not-shipped/.test(hostEnv),
+		/ORGANON_SANDBOX_PLUGINS=.*not-shipped/.test(hostEnv),
 		hostEnv
 			.split("\n")
-			.find((line) => line.startsWith("SUPERSET_SANDBOX_PLUGINS=")) ?? "unset",
+			.find((line) => line.startsWith("ORGANON_SANDBOX_PLUGINS=")) ?? "unset",
 	);
 
 	// The control plane's push, so the runner's hook sequencing runs: this
@@ -278,7 +278,7 @@ try {
 		"no secret on disk",
 		!/boot-twice-secret/.test(
 			exec(
-				`grep -rl boot-twice-secret /etc /var/lib/superset /opt/superset /home 2>/dev/null || true`,
+				`grep -rl boot-twice-secret /etc /var/lib/organon /opt/organon /home 2>/dev/null || true`,
 			),
 		),
 	);
@@ -321,11 +321,11 @@ try {
 	expect("second boot: nothing fetched", !/fetched \//.test(log2));
 	expect("second boot: every step skipped", !/step \S+ running/.test(log2));
 	const binaries = exec(
-		"claude --version && superset --version && echo binaries-ok",
+		"claude --version && organon --version && echo binaries-ok",
 		{ user: "ubuntu", check: false },
 	);
 	expect(
-		"second boot: claude and superset still run from the media dir",
+		"second boot: claude and organon still run from the media dir",
 		/binaries-ok/.test(binaries),
 		binaries.trim().replace(/\n/g, " | "),
 	);

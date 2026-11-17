@@ -4,8 +4,8 @@ import {
 	PopoverAnchor,
 	PopoverContent,
 	PopoverTrigger,
-} from "@superset/ui/popover";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/popover";
+import { cn } from "@organon/ui/utils";
 import {
 	type ReactNode,
 	useDeferredValue,

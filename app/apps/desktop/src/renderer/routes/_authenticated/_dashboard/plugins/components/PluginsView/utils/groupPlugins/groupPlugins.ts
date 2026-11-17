@@ -2,7 +2,7 @@ import {
 	isOrganizationMarketplace,
 	PLUGIN_CATEGORIES,
 	type PluginCategory,
-} from "@superset/shared/plugins";
+} from "@organon/shared/plugins";
 
 interface Groupable {
 	marketplace: string;

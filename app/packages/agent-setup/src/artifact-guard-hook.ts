@@ -5,7 +5,7 @@ import { getHooksDir } from "./paths";
 import { writeFileIfChanged } from "./write-file-if-changed";
 
 export const ARTIFACT_GUARD_SCRIPT_NAME = "artifact-guard.sh";
-export const ARTIFACT_GUARD_SCRIPT_MARKER = "# Superset artifact guard hook v1";
+export const ARTIFACT_GUARD_SCRIPT_MARKER = "# Organon artifact guard hook v1";
 
 export function getArtifactGuardScriptPath(): string {
 	return path.join(getHooksDir(), ARTIFACT_GUARD_SCRIPT_NAME);

@@ -1,4 +1,4 @@
-import type { RendererContext } from "@superset/panes";
+import type { RendererContext } from "@organon/panes";
 import { useEffect } from "react";
 import type {
 	ChatPaneData,

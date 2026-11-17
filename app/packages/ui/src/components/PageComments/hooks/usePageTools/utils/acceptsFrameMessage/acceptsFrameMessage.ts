@@ -1,4 +1,4 @@
-import { TOOLS_FRAME_CHANNEL } from "@superset/shared/page-tools";
+import { TOOLS_FRAME_CHANNEL } from "@organon/shared/page-tools";
 
 export function acceptsFrameMessage(
 	event: MessageEvent,

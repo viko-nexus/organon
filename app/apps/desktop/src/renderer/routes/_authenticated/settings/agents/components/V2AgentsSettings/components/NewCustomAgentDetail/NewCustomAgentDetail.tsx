@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { PromptTransport } from "@superset/shared/agent-prompt-launch";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
+import type { PromptTransport } from "@organon/shared/agent-prompt-launch";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
 import { useState } from "react";
 import { parseAgentCommandText } from "renderer/lib/agent-launch-command";
 import { parseArgs } from "renderer/lib/argv";

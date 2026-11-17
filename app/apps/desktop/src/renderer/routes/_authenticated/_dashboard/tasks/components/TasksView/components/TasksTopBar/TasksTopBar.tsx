@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@superset/ui/tabs";
-import { cn } from "@superset/ui/utils";
+import { Button } from "@organon/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@organon/ui/tabs";
+import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import type { IconType } from "react-icons";

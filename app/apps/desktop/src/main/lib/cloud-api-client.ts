@@ -1,5 +1,5 @@
-import { ORGANIZATION_HEADER } from "@superset/shared/constants";
-import type { AppRouter } from "@superset/trpc";
+import { ORGANIZATION_HEADER } from "@organon/shared/constants";
+import type { AppRouter } from "@organon/trpc";
 import { createTRPCClient, httpBatchLink, type TRPCClient } from "@trpc/client";
 import { app } from "electron";
 import { env } from "main/env.main";
@@ -51,7 +51,7 @@ export function createCloudApiClient(
 				headers: () => ({
 					Authorization: `Bearer ${token}`,
 					...(organizationId ? { [ORGANIZATION_HEADER]: organizationId } : {}),
-					"x-superset-client": `desktop/${app.getVersion()}`,
+					"x-organon-client": `desktop/${app.getVersion()}`,
 				}),
 			}),
 		],

@@ -1,4 +1,4 @@
-import { positional } from "@superset/cli-framework";
+import { positional } from "@organon/cli-framework";
 import { command } from "../../../../lib/command";
 import { importThemes } from "../../../../lib/settings";
 import { THEME_EFFECT } from "../../notes";
@@ -19,7 +19,7 @@ export default command({
 			: THEME_EFFECT;
 		return {
 			data: { imported: ids, issues },
-			message: `Imported ${ids.length} theme${ids.length === 1 ? "" : "s"}: ${ids.join(", ")}.${issueSuffix} Activate with: superset settings theme set <id>. ${effect}`,
+			message: `Imported ${ids.length} theme${ids.length === 1 ? "" : "s"}: ${ids.join(", ")}.${issueSuffix} Activate with: organon settings theme set <id>. ${effect}`,
 		};
 	},
 });

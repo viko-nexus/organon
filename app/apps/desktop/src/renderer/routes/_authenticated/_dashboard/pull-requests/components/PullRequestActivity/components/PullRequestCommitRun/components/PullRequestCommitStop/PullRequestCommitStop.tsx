@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import type { PullRequestDetailCommit } from "../../../../../../hooks/usePullRequestDetail";
 import { TIMELINE_GAP_CLASS_NAME } from "../../../PullRequestTimelineStop";
 import { PullRequestCommitLink } from "../PullRequestCommitLink";

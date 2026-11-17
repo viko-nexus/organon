@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Spinner } from "@superset/ui/spinner";
-import { cn } from "@superset/ui/utils";
+import { Button } from "@organon/ui/button";
+import { Spinner } from "@organon/ui/spinner";
+import { cn } from "@organon/ui/utils";
 import { ArrowUpRight, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";

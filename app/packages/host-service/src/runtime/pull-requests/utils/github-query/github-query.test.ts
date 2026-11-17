@@ -40,13 +40,13 @@ describe("GitHub pull request REST queries", () => {
 						ref: "fix/sidebar",
 						sha: "abc123",
 						repo: {
-							name: "superset",
-							owner: { login: "superset-sh" },
+							name: "organon",
+							owner: { login: "organon-sh" },
 						},
 					},
 					base: {
 						repo: {
-							full_name: "superset-sh/superset",
+							full_name: "organon-sh/organon",
 						},
 					},
 				},
@@ -55,8 +55,8 @@ describe("GitHub pull request REST queries", () => {
 
 		const result = await fetchPullRequestByHeadFromGh(
 			execGh,
-			{ owner: "superset-sh", name: "superset" },
-			{ owner: "superset-sh", repo: "superset", branch: "fix/sidebar" },
+			{ owner: "organon-sh", name: "organon" },
+			{ owner: "organon-sh", repo: "organon", branch: "fix/sidebar" },
 		);
 
 		expect(result).toEqual({
@@ -68,8 +68,8 @@ describe("GitHub pull request REST queries", () => {
 			headRefName: "fix/sidebar",
 			headRefOid: "abc123",
 			isCrossRepository: false,
-			headRepositoryOwner: { login: "superset-sh" },
-			headRepository: { name: "superset" },
+			headRepositoryOwner: { login: "organon-sh" },
+			headRepository: { name: "organon" },
 			updatedAt: "2026-05-08T12:00:00Z",
 			mergedAt: null,
 		});
@@ -79,11 +79,11 @@ describe("GitHub pull request REST queries", () => {
 					"api",
 					"--method",
 					"GET",
-					"repos/superset-sh/superset/pulls",
+					"repos/organon-sh/organon/pulls",
 					"-f",
 					"state=all",
 					"-f",
-					"head=superset-sh:fix/sidebar",
+					"head=organon-sh:fix/sidebar",
 					"-f",
 					"sort=updated",
 					"-f",
@@ -112,19 +112,19 @@ describe("GitHub pull request REST queries", () => {
 						ref: "fix/sidebar",
 						sha: "abc123",
 						repo: {
-							name: "superset",
-							owner: { login: "superset-sh" },
+							name: "organon",
+							owner: { login: "organon-sh" },
 						},
 					},
-					base: { repo: { full_name: "superset-sh/superset" } },
+					base: { repo: { full_name: "organon-sh/organon" } },
 				},
 			],
 		]);
 
 		const result = await fetchPullRequestByHeadFromGh(
 			execGh,
-			{ owner: "superset-sh", name: "superset" },
-			{ owner: "superset-sh", repo: "superset", branch: "fix/sidebar" },
+			{ owner: "organon-sh", name: "organon" },
+			{ owner: "organon-sh", repo: "organon", branch: "fix/sidebar" },
 		);
 
 		expect(result?.state).toBe("MERGED");
@@ -148,19 +148,19 @@ describe("GitHub pull request REST queries", () => {
 						ref: "fix/sidebar",
 						sha: "abc123",
 						repo: {
-							name: "superset",
-							owner: { login: "superset-sh" },
+							name: "organon",
+							owner: { login: "organon-sh" },
 						},
 					},
-					base: { repo: { full_name: "superset-sh/superset" } },
+					base: { repo: { full_name: "organon-sh/organon" } },
 				},
 			],
 		]);
 
 		const result = await fetchPullRequestByHeadFromGh(
 			execGh,
-			{ owner: "superset-sh", name: "superset" },
-			{ owner: "superset-sh", repo: "superset", branch: "fix/sidebar" },
+			{ owner: "organon-sh", name: "organon" },
+			{ owner: "organon-sh", repo: "organon", branch: "fix/sidebar" },
 		);
 
 		expect(result?.state).toBe("MERGED");
@@ -188,7 +188,7 @@ describe("GitHub pull request REST queries", () => {
 					},
 					base: {
 						repo: {
-							full_name: "superset-sh/superset",
+							full_name: "organon-sh/organon",
 						},
 					},
 				},
@@ -210,7 +210,7 @@ describe("GitHub pull request REST queries", () => {
 					},
 					base: {
 						repo: {
-							full_name: "superset-sh/superset",
+							full_name: "organon-sh/organon",
 						},
 					},
 				},
@@ -219,7 +219,7 @@ describe("GitHub pull request REST queries", () => {
 
 		const result = await fetchPullRequestByHeadFromGh(
 			execGh,
-			{ owner: "superset-sh", name: "superset" },
+			{ owner: "organon-sh", name: "organon" },
 			{ owner: "fork-owner", repo: "fork-repo", branch: "fix/sidebar" },
 		);
 
@@ -240,9 +240,9 @@ describe("GitHub pull request REST queries", () => {
 			head: {
 				ref: "fix/sidebar",
 				sha: `sha-${number}`,
-				repo: { name: "superset", owner: { login: "superset-sh" } },
+				repo: { name: "organon", owner: { login: "organon-sh" } },
 			},
-			base: { repo: { full_name: "superset-sh/superset" } },
+			base: { repo: { full_name: "organon-sh/organon" } },
 		});
 		const { execGh } = createExecGh([
 			[pr(350, "closed", "2026-01-05T10:00:00Z"), pr(5700, "open", null)],
@@ -250,8 +250,8 @@ describe("GitHub pull request REST queries", () => {
 
 		const result = await fetchPullRequestByHeadFromGh(
 			execGh,
-			{ owner: "superset-sh", name: "superset" },
-			{ owner: "superset-sh", repo: "superset", branch: "fix/sidebar" },
+			{ owner: "organon-sh", name: "organon" },
+			{ owner: "organon-sh", repo: "organon", branch: "fix/sidebar" },
 		);
 
 		expect(result?.number).toBe(5700);
@@ -275,13 +275,13 @@ describe("GitHub pull request REST queries", () => {
 						ref: "Roshvan/fix-thing",
 						sha: "abc123",
 						repo: {
-							name: "superset",
-							owner: { login: "superset-sh" },
+							name: "organon",
+							owner: { login: "organon-sh" },
 						},
 					},
 					base: {
 						repo: {
-							full_name: "superset-sh/superset",
+							full_name: "organon-sh/organon",
 						},
 					},
 				},
@@ -290,8 +290,8 @@ describe("GitHub pull request REST queries", () => {
 
 		const result = await fetchPullRequestByHeadFromGh(
 			execGh,
-			{ owner: "superset-sh", name: "superset" },
-			{ owner: "superset-sh", repo: "superset", branch: "roshvan/fix-thing" },
+			{ owner: "organon-sh", name: "organon" },
+			{ owner: "organon-sh", repo: "organon", branch: "roshvan/fix-thing" },
 		);
 
 		expect(result).toBeNull();
@@ -312,13 +312,13 @@ describe("GitHub pull request REST queries", () => {
 						ref: "Roshvan/fix-thing",
 						sha: "def456",
 						repo: {
-							name: "superset",
-							owner: { login: "superset-sh" },
+							name: "organon",
+							owner: { login: "organon-sh" },
 						},
 					},
 					base: {
 						repo: {
-							full_name: "superset-sh/superset",
+							full_name: "organon-sh/organon",
 						},
 					},
 				},
@@ -327,8 +327,8 @@ describe("GitHub pull request REST queries", () => {
 		]);
 
 		const result = await fetchOpenPullRequestsFromGh(execGh, {
-			owner: "superset-sh",
-			name: "superset",
+			owner: "organon-sh",
+			name: "organon",
 		});
 
 		expect(result).toHaveLength(1);
@@ -339,7 +339,7 @@ describe("GitHub pull request REST queries", () => {
 					"api",
 					"--method",
 					"GET",
-					"repos/superset-sh/superset/pulls",
+					"repos/organon-sh/organon/pulls",
 					"-f",
 					"state=open",
 					"-f",
@@ -393,7 +393,7 @@ describe("GitHub pull request REST queries", () => {
 
 		const result = await fetchPullRequestReviewDecisionFromGh(
 			execGh,
-			{ owner: "superset-sh", name: "superset" },
+			{ owner: "organon-sh", name: "organon" },
 			42,
 			"OPEN",
 		);
@@ -405,7 +405,7 @@ describe("GitHub pull request REST queries", () => {
 					"api",
 					"--method",
 					"GET",
-					"repos/superset-sh/superset/pulls/42/reviews",
+					"repos/organon-sh/organon/pulls/42/reviews",
 					"-f",
 					"per_page=100",
 				],
@@ -418,7 +418,7 @@ describe("GitHub pull request REST queries", () => {
 
 		const result = await fetchPullRequestReviewDecisionFromGh(
 			execGh,
-			{ owner: "superset-sh", name: "superset" },
+			{ owner: "organon-sh", name: "organon" },
 			42,
 			"OPEN",
 		);
@@ -452,7 +452,7 @@ describe("GitHub pull request REST queries", () => {
 
 		const result = await fetchPullRequestChecksFromGh(
 			execGh,
-			{ owner: "superset-sh", name: "superset" },
+			{ owner: "organon-sh", name: "organon" },
 			"abc123",
 		);
 
@@ -481,7 +481,7 @@ describe("GitHub pull request REST queries", () => {
 					"api",
 					"--method",
 					"GET",
-					"repos/superset-sh/superset/commits/abc123/check-runs",
+					"repos/organon-sh/organon/commits/abc123/check-runs",
 					"-f",
 					"per_page=100",
 				],
@@ -491,7 +491,7 @@ describe("GitHub pull request REST queries", () => {
 					"api",
 					"--method",
 					"GET",
-					"repos/superset-sh/superset/commits/abc123/statuses",
+					"repos/organon-sh/organon/commits/abc123/statuses",
 					"-f",
 					"per_page=100",
 				],
@@ -510,7 +510,7 @@ describe("GitHub pull request REST queries", () => {
 
 		const result = await fetchPullRequestMergeQueueStateFromGh(
 			execGh,
-			{ owner: "superset-sh", name: "superset" },
+			{ owner: "organon-sh", name: "organon" },
 			42,
 		);
 
@@ -523,9 +523,9 @@ describe("GitHub pull request REST queries", () => {
 					"-f",
 					"query=query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){mergeQueueEntry{id}}}}",
 					"-f",
-					"owner=superset-sh",
+					"owner=organon-sh",
 					"-f",
-					"name=superset",
+					"name=organon",
 					"-F",
 					"number=42",
 				],
@@ -540,7 +540,7 @@ describe("GitHub pull request REST queries", () => {
 
 		const result = await fetchPullRequestMergeQueueStateFromGh(
 			execGh,
-			{ owner: "superset-sh", name: "superset" },
+			{ owner: "organon-sh", name: "organon" },
 			42,
 		);
 

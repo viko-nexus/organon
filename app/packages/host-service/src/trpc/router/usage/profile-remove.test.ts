@@ -60,26 +60,26 @@ describe("assertRemovableProfileDir with Codex account injection", () => {
 
 	beforeEach(() => {
 		previousCodexHome = process.env.CODEX_HOME;
-		previousInjectedHome = process.env.SUPERSET_DEFAULT_CODEX_HOME;
-		previousAmbientHome = process.env.SUPERSET_AMBIENT_CODEX_HOME;
+		previousInjectedHome = process.env.ORGANON_DEFAULT_CODEX_HOME;
+		previousAmbientHome = process.env.ORGANON_AMBIENT_CODEX_HOME;
 	});
 
 	afterEach(() => {
 		if (previousCodexHome === undefined) delete process.env.CODEX_HOME;
 		else process.env.CODEX_HOME = previousCodexHome;
 		if (previousInjectedHome === undefined)
-			delete process.env.SUPERSET_DEFAULT_CODEX_HOME;
-		else process.env.SUPERSET_DEFAULT_CODEX_HOME = previousInjectedHome;
+			delete process.env.ORGANON_DEFAULT_CODEX_HOME;
+		else process.env.ORGANON_DEFAULT_CODEX_HOME = previousInjectedHome;
 		if (previousAmbientHome === undefined)
-			delete process.env.SUPERSET_AMBIENT_CODEX_HOME;
-		else process.env.SUPERSET_AMBIENT_CODEX_HOME = previousAmbientHome;
+			delete process.env.ORGANON_AMBIENT_CODEX_HOME;
+		else process.env.ORGANON_AMBIENT_CODEX_HOME = previousAmbientHome;
 	});
 
-	it("allows removal of a profile Paradev injected into CODEX_HOME", () => {
+	it("allows removal of a profile Organon injected into CODEX_HOME", () => {
 		const profile = join(homedir(), ".codex-injected-profile");
 		process.env.CODEX_HOME = profile;
-		process.env.SUPERSET_DEFAULT_CODEX_HOME = profile;
-		delete process.env.SUPERSET_AMBIENT_CODEX_HOME;
+		process.env.ORGANON_DEFAULT_CODEX_HOME = profile;
+		delete process.env.ORGANON_AMBIENT_CODEX_HOME;
 		expect(assertRemovableProfileDir(profile)).toBe(profile);
 	});
 
@@ -87,8 +87,8 @@ describe("assertRemovableProfileDir with Codex account injection", () => {
 		const profile = join(homedir(), ".codex-injected-profile");
 		const customDefault = join(homedir(), ".codex-user-default");
 		process.env.CODEX_HOME = profile;
-		process.env.SUPERSET_DEFAULT_CODEX_HOME = profile;
-		process.env.SUPERSET_AMBIENT_CODEX_HOME = customDefault;
+		process.env.ORGANON_DEFAULT_CODEX_HOME = profile;
+		process.env.ORGANON_AMBIENT_CODEX_HOME = customDefault;
 
 		expect(() => assertRemovableProfileDir(customDefault)).toThrow(
 			/system-default/,
@@ -99,8 +99,8 @@ describe("assertRemovableProfileDir with Codex account injection", () => {
 	it("still protects a CODEX_HOME the user set themselves", () => {
 		const customDefault = join(homedir(), ".codex-user-default");
 		process.env.CODEX_HOME = customDefault;
-		delete process.env.SUPERSET_DEFAULT_CODEX_HOME;
-		delete process.env.SUPERSET_AMBIENT_CODEX_HOME;
+		delete process.env.ORGANON_DEFAULT_CODEX_HOME;
+		delete process.env.ORGANON_AMBIENT_CODEX_HOME;
 		expect(() => assertRemovableProfileDir(customDefault)).toThrow(
 			/system-default/,
 		);
@@ -126,7 +126,7 @@ describe("remove functions refuse protected dirs before touching the disk", () =
 // unlink those, never delete through them.
 describe("removeClaudeProfile with shared-config links", () => {
 	it("leaves the default account's linked dirs intact", async () => {
-		const root = mkdtempSync(join(tmpdir(), "superset-profile-remove-"));
+		const root = mkdtempSync(join(tmpdir(), "organon-profile-remove-"));
 		try {
 			const sharedSkills = join(root, "default-skills");
 			mkdirSync(join(sharedSkills, "redesign"), { recursive: true });

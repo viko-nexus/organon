@@ -1,6 +1,6 @@
-import type { TaskPriority } from "@superset/db/enums";
-import type { SelectTask, SelectTaskStatus } from "@superset/db/schema";
-import type { RouterOutputs } from "@superset/trpc";
+import type { TaskPriority } from "@organon/db/enums";
+import type { SelectTask, SelectTaskStatus } from "@organon/db/schema";
+import type { RouterOutputs } from "@organon/trpc";
 import type { RecordLabel } from "renderer/routes/_authenticated/_dashboard/components/RecordLabels";
 import type { TimelineActorValue } from "renderer/routes/_authenticated/_dashboard/components/TimelineActor";
 import type { TaskAssignee } from "../components/TasksView/hooks/useTasksData";

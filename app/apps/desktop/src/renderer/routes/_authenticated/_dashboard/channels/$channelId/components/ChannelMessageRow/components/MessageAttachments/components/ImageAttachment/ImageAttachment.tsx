@@ -1,5 +1,5 @@
-import type { ChannelAttachment } from "@superset/shared/channels";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import type { ChannelAttachment } from "@organon/shared/channels";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import type { Size } from "../../utils/galleryLayout";
 
 interface ImageAttachmentProps {

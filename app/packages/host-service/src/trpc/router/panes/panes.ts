@@ -1,10 +1,10 @@
-import { presetForAcpHarness } from "@superset/chat/core";
+import { presetForAcpHarness } from "@organon/chat/core";
 import {
 	allLayoutTabs,
 	PANE_AREAS,
 	PANE_SPLIT_DIRECTIONS,
 	SIDEBAR_TOOLS,
-} from "@superset/shared/pane-layout-ops";
+} from "@organon/shared/pane-layout-ops";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";

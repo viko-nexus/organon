@@ -1697,8 +1697,8 @@
           "notNull": false,
           "autoincrement": false
         },
-        "created_by_superset": {
-          "name": "created_by_superset",
+        "created_by_organon": {
+          "name": "created_by_organon",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,

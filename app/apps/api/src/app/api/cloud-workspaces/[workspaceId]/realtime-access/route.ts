@@ -1,7 +1,7 @@
 import {
 	isRealtimeSecret,
 	loadWorkspaceAccess,
-} from "@superset/trpc/lib/workspace-access";
+} from "@organon/trpc/lib/workspace-access";
 
 /** Read by a workspace's realtime hub the first time someone connects to it. */
 export async function GET(

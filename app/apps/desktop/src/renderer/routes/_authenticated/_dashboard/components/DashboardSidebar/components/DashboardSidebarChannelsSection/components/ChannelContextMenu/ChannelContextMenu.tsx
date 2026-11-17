@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import type { RouterOutputs } from "@superset/trpc";
+import { errorMessage } from "@organon/i18n/errors";
+import type { RouterOutputs } from "@organon/trpc";
 import {
 	ContextMenu,
 	ContextMenuContent,
@@ -10,8 +10,8 @@ import {
 	ContextMenuSubContent,
 	ContextMenuSubTrigger,
 	ContextMenuTrigger,
-} from "@superset/ui/context-menu";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/context-menu";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import {

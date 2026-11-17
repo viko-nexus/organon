@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
-import type { ChatRuntime } from "@superset/chat-runtime";
+import type { ChatRuntime } from "@organon/chat-runtime";
 import type { HostDb } from "../db";
 import { sendToAgent } from "./send-to-agent";
 import type { TerminalAgentBinding } from "./types";

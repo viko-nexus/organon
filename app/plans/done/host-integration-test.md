@@ -12,7 +12,7 @@ packaging, persistence, state, and mobile backlog is in
 Test the same boundary a product client uses:
 
 ```text
-@superset/host-client
+@organon/host-client
   -> authenticated host-service HTTP and WebSocket server
   -> acpSessions router and stream route
   -> AcpSessionManager
@@ -29,10 +29,10 @@ iOS product lane.
 
 ## Completed Prerequisites
 
-- [x] `@superset/host-client` is extracted from mobile and owns generic
+- [x] `@organon/host-client` is extracted from mobile and owns generic
   fetch/SuperJSON transport, one-time 401 refresh, relay URL construction, and
   stream URL construction.
-- [x] Mobile consumes `@superset/host-client` through
+- [x] Mobile consumes `@organon/host-client` through
   `apps/mobile/lib/host/client.ts`.
 - [x] The fake adapter is a real child process speaking ACP JSON-RPC over stdio
   through the official SDK.
@@ -43,7 +43,7 @@ iOS product lane.
 - [x] A host-local SQLite registry maps the public session id to the native ACP
   session id and harness for restart resurrection.
 - [x] The real `createApp` HTTP/tRPC host runs behind a relay-shaped prefix and
-  is driven through `@superset/host-client` plus the real WebSocket sync client.
+  is driven through `@organon/host-client` plus the real WebSocket sync client.
 - [x] The boundary suite closes and reopens an on-disk registry, resurrects via
   `session/load`, and verifies the client-visible error/reset after deleting the
   harness-owned native transcript.
@@ -60,7 +60,7 @@ It currently:
 2. Run host migrations through the normal test helper.
 3. Start the real `createApp` server on an ephemeral port with the ACP feature
    enabled, the fake adapter injected, and production auth middleware active.
-4. Construct the real `@superset/host-client` against that endpoint. The
+4. Construct the real `@organon/host-client` against that endpoint. The
    transport needs a direct-host URL mode or an in-process relay-shaped proxy;
    do not duplicate its serialization logic in the test.
 5. Drive named client methods only. Assertions may inspect the temporary
@@ -157,13 +157,13 @@ state.
 
 ## Contract Ownership
 
-The current `@superset/session-protocol` package mixes contracts, sync logic,
+The current `@organon/session-protocol` package mixes contracts, sync logic,
 and React hooks. The planned split is:
 
-- `@superset/host-service-sync`: schemas, types, fold, cursors, WebSocket sync,
+- `@organon/host-service-sync`: schemas, types, fold, cursors, WebSocket sync,
   framework-free store;
-- `@superset/host-service-react`: React bindings;
-- `@superset/host-client`: transport and named host clients.
+- `@organon/host-service-react`: React bindings;
+- `@organon/host-client`: transport and named host clients.
 
 The integration suite should consume named operations with output parsers from
 `host-service-sync`; it must not import the host's full `AppRouter` into mobile
@@ -172,7 +172,7 @@ or hand-maintain a second response facade.
 ## Acceptance
 
 - The complete canonical flow passes through a real server and real
-  `@superset/host-client`.
+  `@organon/host-client`.
 - Restart closes and reopens an on-disk DB in a new host process.
 - Bun and Node/`better-sqlite3` lanes pass.
 - The authenticated real-Claude suites pass on a Mac after every relevant

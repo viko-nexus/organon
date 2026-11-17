@@ -1,4 +1,4 @@
-import type { CreatePaneInput } from "@superset/panes";
+import type { CreatePaneInput } from "@organon/panes";
 import {
 	type FocusDirection,
 	getPaneParentDirection,
@@ -6,7 +6,7 @@ import {
 	type PaneRegistry,
 	type WorkspaceProps,
 	type WorkspaceStore,
-} from "@superset/panes";
+} from "@organon/panes";
 import { useCallback, useMemo, useRef } from "react";
 import { useHotkey } from "renderer/hotkeys";
 import type { V2TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";

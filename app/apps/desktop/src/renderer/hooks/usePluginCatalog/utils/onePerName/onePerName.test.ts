@@ -10,13 +10,11 @@ const row = (marketplace: string, installed: boolean) => ({
 describe("onePerName", () => {
 	test("an installed plugin replaces the available one with the same name", () => {
 		const installed = row("acme", true);
-		expect(onePerName([row("superset", false), installed])).toEqual([
-			installed,
-		]);
+		expect(onePerName([row("organon", false), installed])).toEqual([installed]);
 	});
 
 	test("between two installs of one name, the first-party install stays", () => {
-		const firstParty = row("superset", true);
+		const firstParty = row("organon", true);
 		expect(onePerName([row("acme", true), firstParty])).toEqual([firstParty]);
 	});
 });

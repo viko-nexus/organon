@@ -6,7 +6,7 @@ import { detachFromLaunchDirectory } from "./working-directory";
 
 describe("detachFromLaunchDirectory", () => {
 	test("leaves a launch directory that has been deleted", () => {
-		const launchDir = mkdtempSync(join(tmpdir(), "superset-launch-dir-"));
+		const launchDir = mkdtempSync(join(tmpdir(), "organon-launch-dir-"));
 		const original = process.cwd();
 		try {
 			process.chdir(launchDir);

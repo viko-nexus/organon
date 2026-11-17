@@ -1,12 +1,12 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { promisify } from "node:util";
-import { sessionSelections } from "@superset/chat/core";
-import type { DurableEvent } from "@superset/chat/protocol";
-import type { ChatRuntime } from "@superset/chat-runtime";
-import { MACHINE_SIZES } from "@superset/shared/billing";
-import { parseGitHubRemote } from "@superset/shared/github-remote";
-import { getHostId } from "@superset/shared/host-info";
+import { sessionSelections } from "@organon/chat/core";
+import type { DurableEvent } from "@organon/chat/protocol";
+import type { ChatRuntime } from "@organon/chat-runtime";
+import { MACHINE_SIZES } from "@organon/shared/billing";
+import { parseGitHubRemote } from "@organon/shared/github-remote";
+import { getHostId } from "@organon/shared/host-info";
 import { TRPCError } from "@trpc/server";
 import { eq, isNull } from "drizzle-orm";
 import { z } from "zod";
@@ -291,7 +291,7 @@ export const teleportRouter = router({
 			};
 			const skippedTerminals = stopState.skipped;
 			const movedTerminals: MovedTerminal[] = [];
-			const branch = `superset/teleport-${randomUUID().slice(0, 8)}`;
+			const branch = `organon/teleport-${randomUUID().slice(0, 8)}`;
 			const prepared: PreparedChat[] = [];
 			const followed: string[] = [];
 			let firstFailure: unknown = null;

@@ -4,7 +4,7 @@ import {
 	Collapsible,
 	CollapsibleContent,
 	CollapsibleTrigger,
-} from "@superset/ui/collapsible";
+} from "@organon/ui/collapsible";
 import { HiChevronRight } from "react-icons/hi2";
 import { LuAppWindow } from "react-icons/lu";
 

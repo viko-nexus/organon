@@ -136,7 +136,7 @@ async function run(variant: string, round: number) {
 			...process.env,
 			BENCH_ROOTS: JSON.stringify(roots),
 			BENCH_SCAN_LOG: scanLog,
-			SUPERSET_HOST_WORKER_SCRIPT_PATH: join(output, "host-worker.mjs"),
+			ORGANON_HOST_WORKER_SCRIPT_PATH: join(output, "host-worker.mjs"),
 		},
 	});
 	const timeout = setTimeout(() => child.kill("SIGKILL"), durationMs + 30_000);

@@ -1,4 +1,4 @@
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 
 const NAMED_KEYS: Record<string, string> = {
 	esc: "\x1b",

@@ -4,7 +4,7 @@ import { DEFAULT_LOCALE } from "../locales";
 // Locale-aware wrappers around Intl.*. Every user-facing number, currency,
 // and date goes through these instead of hardcoding a locale — the active
 // locale defaults to the shared instance. SSR callers can pass their request's
-// locale explicitly. React consumers use useFormat from @superset/i18n/react
+// locale explicitly. React consumers use useFormat from @organon/i18n/react
 // to subscribe to changes without remounting application state.
 //
 // Constructing an Intl formatter per call costs single-digit microseconds

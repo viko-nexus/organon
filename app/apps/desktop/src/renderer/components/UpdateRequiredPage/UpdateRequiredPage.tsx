@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { COMPANY } from "@superset/shared/constants";
-import { Button } from "@superset/ui/button";
+import { COMPANY } from "@organon/shared/constants";
+import { Button } from "@organon/ui/button";
 import { useState } from "react";
 import { HiArrowPath, HiExclamationTriangle } from "react-icons/hi2";
 import { electronTrpc } from "renderer/lib/electron-trpc";
@@ -70,7 +70,7 @@ export function UpdateRequiredPage({
 						<p className="max-w-md text-muted-foreground">
 							{message || (
 								<Trans>
-									A new version of Paradev is required to continue. Please
+									A new version of Organon is required to continue. Please
 									update to the latest version.
 								</Trans>
 							)}

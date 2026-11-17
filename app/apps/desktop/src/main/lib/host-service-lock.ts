@@ -7,13 +7,13 @@ import {
 	writeSync,
 } from "node:fs";
 import { join } from "node:path";
-import { getHostId } from "@superset/shared/host-info";
+import { getHostId } from "@organon/shared/host-info";
 import { isProcessAlive, manifestDir } from "./host-service-manifest";
 
 /**
  * Cross-instance spawn lock for a per-org host-service.
  *
- * Multiple Superset app instances share one `$SUPERSET_HOME_DIR`, so their
+ * Multiple Organon app instances share one `$ORGANON_HOME_DIR`, so their
  * in-process `pendingStarts` maps can't stop two instances from spawning the
  * same org's host-service at once. This atomic exclusive-create lockfile
  * single-flights the spawn+health-check critical section across processes.

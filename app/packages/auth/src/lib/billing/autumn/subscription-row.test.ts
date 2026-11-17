@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { PLAN_TIERS } from "@superset/shared/billing";
+import { PLAN_TIERS } from "@organon/shared/billing";
 import type Stripe from "stripe";
 import { planFromStripePrice } from "../legacy/plan-ids";
 import { paidPlanIdFromFlags, tierFromFlags } from "./entitlements";

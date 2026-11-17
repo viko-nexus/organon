@@ -2,7 +2,7 @@ import { afterEach, expect, mock, test } from "bun:test";
 import {
 	deriveChildrenByParent,
 	type SessionSnapshot,
-} from "@superset/chat/core";
+} from "@organon/chat/core";
 import type {
 	AgentMessage,
 	ApprovalRequest,
@@ -10,7 +10,7 @@ import type {
 	Item,
 	ToolCall,
 	UserMessage,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { NestedItemsProvider } from "../Transcript/providers/NestedItemsProvider";

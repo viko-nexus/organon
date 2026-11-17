@@ -56,7 +56,7 @@ const jwks = Bun.serve({
 			apiCalls++;
 			if (apiDown) return new Response("down", { status: 502 });
 			if (
-				request.headers.get("x-superset-sandbox-credential") !== BOX_CREDENTIAL
+				request.headers.get("x-organon-sandbox-credential") !== BOX_CREDENTIAL
 			) {
 				return Response.json(
 					[
@@ -226,7 +226,7 @@ function callAsBox(
 		method: "POST",
 		authorized: false,
 		headers: {
-			"x-superset-sandbox-credential": init.credential ?? BOX_CREDENTIAL,
+			"x-organon-sandbox-credential": init.credential ?? BOX_CREDENTIAL,
 			...init.headers,
 		},
 	});
@@ -241,8 +241,8 @@ test("a cloud workspace reaches a host that allowed it, and its credential stays
 	expect(proxied).toEqual([
 		{ method: "POST", pathWithQuery: "/trpc/workspace.list" },
 	]);
-	expect(proxiedHeaders[0]?.["x-superset-user-id"]).toBe("user-1");
-	expect(proxiedHeaders[0]?.["x-superset-sandbox-credential"]).toBeUndefined();
+	expect(proxiedHeaders[0]?.["x-organon-user-id"]).toBe("user-1");
+	expect(proxiedHeaders[0]?.["x-organon-sandbox-credential"]).toBeUndefined();
 });
 
 test("a cloud workspace is refused by a host that did not allow it, and told why", async () => {
@@ -270,7 +270,7 @@ test("a cloud workspace cannot open a stream, even to a host that allowed it", a
 	const response = await call("/terminal/t1", {
 		authorized: false,
 		headers: {
-			"x-superset-sandbox-credential": BOX_CREDENTIAL,
+			"x-organon-sandbox-credential": BOX_CREDENTIAL,
 			Upgrade: "websocket",
 		},
 	});

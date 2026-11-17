@@ -4,7 +4,7 @@
 	"version": "1.1.7",
 	"description": "Read, search, send, and organize mail in your Gmail account.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -12,7 +12,7 @@
 	"license": "MIT",
 	"keywords": ["gmail", "email", "mail", "google", "inbox"],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Gmail",
 				"category": "Communication",

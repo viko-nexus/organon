@@ -1,11 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { MachineSize } from "@superset/shared/billing";
+import type { MachineSize } from "@organon/shared/billing";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import { HiCheck } from "react-icons/hi2";
 import { LuCpu } from "react-icons/lu";
 import { PickerTrigger } from "renderer/components/PickerTrigger";

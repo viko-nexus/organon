@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { useEffect, useRef } from "react";
 import { HiMagnifyingGlass, HiXMark } from "react-icons/hi2";
 

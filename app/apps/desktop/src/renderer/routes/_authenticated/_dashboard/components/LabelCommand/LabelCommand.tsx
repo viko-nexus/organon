@@ -6,8 +6,8 @@ import {
 	labelParentName,
 	normalizeLabelName,
 	sortLabelsAsTree,
-} from "@superset/shared/labels";
-import { Checkbox } from "@superset/ui/checkbox";
+} from "@organon/shared/labels";
+import { Checkbox } from "@organon/ui/checkbox";
 import {
 	Command,
 	CommandEmpty,
@@ -16,7 +16,7 @@ import {
 	CommandItem,
 	CommandList,
 	CommandSeparator,
-} from "@superset/ui/command";
+} from "@organon/ui/command";
 import { type KeyboardEvent, useState } from "react";
 import { LuPlus } from "react-icons/lu";
 import { CloudWorkspaceLabelDot } from "renderer/routes/_authenticated/_dashboard/components/CloudWorkspaceLabelDot";

@@ -1,6 +1,6 @@
-import { auth, type Session } from "@superset/auth/server";
-import { ORGANIZATION_HEADER } from "@superset/shared/constants";
-import { createCaller as makeAppCaller } from "@superset/trpc";
+import { auth, type Session } from "@organon/auth/server";
+import { ORGANIZATION_HEADER } from "@organon/shared/constants";
+import { createCaller as makeAppCaller } from "@organon/trpc";
 import type { McpContext } from "./auth";
 
 export type McpCaller = ReturnType<typeof makeAppCaller>;
@@ -12,7 +12,7 @@ export type McpCaller = ReturnType<typeof makeAppCaller>;
  * requests, so `personProcedure` accepts it:
  * - `session` carries `user.id` + `session.activeOrganizationId`.
  * - `headers` carries the minted JWT in `Authorization` + the active org id in
- *   the `x-superset-organization-id` header, so org-scoped middleware reads the
+ *   the `x-organon-organization-id` header, so org-scoped middleware reads the
  *   right org.
  *
  * The minted JWT is reused across all calls in this request — the caller is

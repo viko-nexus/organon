@@ -1,4 +1,4 @@
-import { dbWs } from "@superset/db/client";
+import { dbWs } from "@organon/db/client";
 import { sql } from "drizzle-orm";
 import type { PgTransaction } from "drizzle-orm/pg-core";
 

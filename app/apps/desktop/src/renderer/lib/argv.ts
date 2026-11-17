@@ -1,4 +1,4 @@
-import { quoteShellToken } from "@superset/shared/agent-prompt-launch";
+import { quoteShellToken } from "@organon/shared/agent-prompt-launch";
 import { parse } from "shell-quote";
 
 export { quoteShellToken };

@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { webhookEvents } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { webhookEvents } from "@organon/db/schema";
 import { and, eq, lt } from "drizzle-orm";
 
 /**

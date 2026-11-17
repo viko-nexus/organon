@@ -1,4 +1,4 @@
-import { rawErrorMessage } from "@superset/i18n/errors";
+import { rawErrorMessage } from "@organon/i18n/errors";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
 import type { HostServiceClient } from "renderer/lib/host-service-client";
 

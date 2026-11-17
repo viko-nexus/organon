@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogClose,
@@ -8,7 +8,7 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
+} from "@organon/ui/dialog";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { LuTriangleAlert } from "react-icons/lu";
@@ -62,7 +62,7 @@ export function HostOfflineRunDialog({
 								<p>
 									<Trans>
 										The run was skipped because this device isn't connected to
-										the Paradev relay. Automations go through the relay even
+										the Organon relay. Automations go through the relay even
 										when they run on this device. Enable relay access, then run
 										it again.
 									</Trans>
@@ -77,7 +77,7 @@ export function HostOfflineRunDialog({
 													message: "the target host",
 												})}
 										</span>{" "}
-										isn't connected to the Paradev relay. Make sure relay access
+										isn't connected to the Organon relay. Make sure relay access
 										is on in Settings &gt; Remote Access on that device, then
 										run it again.
 									</Trans>

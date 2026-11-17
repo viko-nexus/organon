@@ -1,4 +1,4 @@
-import { formatDate } from "@superset/i18n/format";
+import { formatDate } from "@organon/i18n/format";
 
 export function formatReleaseDate(
 	date: string,

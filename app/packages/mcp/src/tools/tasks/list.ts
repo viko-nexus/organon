@@ -3,7 +3,7 @@ import {
 	findLinearTeam,
 	findLinearUserId,
 	linearStatusFilterValues,
-} from "@superset/trpc/linear-lookup";
+} from "@organon/trpc/linear-lookup";
 import { z } from "zod";
 import { createMcpCaller } from "../../caller";
 import { defineTool } from "../../define-tool";
@@ -29,7 +29,7 @@ export function register(server: McpServer): void {
 				.uuid()
 				.nullish()
 				.describe(
-					"Paradev only: filter by status ID. Call tasks_statuses_list if you don't have one.",
+					"Organon only: filter by status ID. Call tasks_statuses_list if you don't have one.",
 				),
 			linearStatus: z
 				.enum(linearStatusFilterValues)
@@ -43,13 +43,13 @@ export function register(server: McpServer): void {
 			priority: z
 				.enum(["urgent", "high", "medium", "low", "none"])
 				.nullish()
-				.describe("Paradev only: filter by priority."),
+				.describe("Organon only: filter by priority."),
 			assigneeId: z
 				.string()
 				.min(1)
 				.nullish()
 				.describe(
-					"Filter by assignee: a Paradev user ID, or for Linear a Linear user id or email.",
+					"Filter by assignee: a Organon user ID, or for Linear a Linear user id or email.",
 				),
 			assigneeMe: z
 				.boolean()
@@ -58,7 +58,7 @@ export function register(server: McpServer): void {
 			creatorMe: z
 				.boolean()
 				.nullish()
-				.describe("Paradev only: tasks created by the calling user."),
+				.describe("Organon only: tasks created by the calling user."),
 			search: z
 				.string()
 				.min(1)
@@ -69,7 +69,7 @@ export function register(server: McpServer): void {
 				.max(20)
 				.nullish()
 				.describe(
-					"Paradev only: label names. A task must have all of them (case-insensitive). A label also matches its sub-labels: acme matches acme/web.",
+					"Organon only: label names. A task must have all of them (case-insensitive). A label also matches its sub-labels: acme matches acme/web.",
 				),
 			limit: z
 				.number()
@@ -88,7 +88,7 @@ export function register(server: McpServer): void {
 		handler: async (input, ctx) => {
 			const caller = createMcpCaller(ctx);
 			const { tracker, linearStatus, team, ...filters } = input;
-			if ((await resolveTracker(caller, tracker)) === "superset") {
+			if ((await resolveTracker(caller, tracker)) === "organon") {
 				if (linearStatus) {
 					throw new Error("linearStatus only applies to Linear issues");
 				}

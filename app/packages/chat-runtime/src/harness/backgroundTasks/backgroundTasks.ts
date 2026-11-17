@@ -1,4 +1,4 @@
-import type { BackgroundTask } from "@superset/chat/protocol";
+import type { BackgroundTask } from "@organon/chat/protocol";
 
 const DETAIL_INTERVAL_MS = 1000;
 

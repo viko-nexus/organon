@@ -2,7 +2,7 @@ import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota
 
 export type QuotaAgent = UsageAccount["agent"];
 
-/** Agents whose logins Superset can add, switch, and remove. */
+/** Agents whose logins Organon can add, switch, and remove. */
 export type ManagedAgent = "claude" | "codex";
 
 const AGENT_ORDER: QuotaAgent[] = [

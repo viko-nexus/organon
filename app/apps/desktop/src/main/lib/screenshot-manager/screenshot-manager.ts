@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { screenshots } from "@superset/local-db";
+import { screenshots } from "@organon/local-db";
 import { desc, eq, isNull } from "drizzle-orm";
 import { app, shell } from "electron";
 import { localDb } from "../local-db";
@@ -12,7 +12,7 @@ const MAX_LISTED_DEVICE_SCREENSHOTS = 20;
 const THUMBNAIL_WIDTH = 200;
 
 function screenshotsDir(): string {
-	const dir = join(app.getPath("pictures"), "Superset Screenshots");
+	const dir = join(app.getPath("pictures"), "Organon Screenshots");
 	mkdirSync(dir, { recursive: true });
 	return dir;
 }

@@ -1,8 +1,8 @@
 import { EventEmitter } from "node:events";
 import { statfsSync } from "node:fs";
 import { msg } from "@lingui/core/macro";
+import { i18n } from "@organon/i18n";
 import * as Sentry from "@sentry/electron/main";
-import { i18n } from "@superset/i18n";
 import { app, dialog, autoUpdater as nativeUpdater } from "electron";
 import log from "electron-log/main";
 import { autoUpdater, type UpdateCheckResult } from "electron-updater";
@@ -547,7 +547,7 @@ export function setupAutoUpdater(): void {
 	// Squirrel.Mac install failures happen in ShipIt out-of-process and never
 	// reach the lib's `error` event, so route both the lib's internal logger
 	// and our own handler narration through electron-log. Both halves of the
-	// state machine end up interleaved in ~/Library/Logs/Superset/main.log —
+	// state machine end up interleaved in ~/Library/Logs/Organon/main.log —
 	// always use `log.{info,warn,error}` here, not `console.*`.
 	log.transports.file.level = "info";
 	autoUpdater.logger = log;

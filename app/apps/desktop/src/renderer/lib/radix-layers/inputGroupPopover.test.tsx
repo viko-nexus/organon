@@ -7,11 +7,9 @@ import { afterEach, describe, expect, test } from "bun:test";
 const { act, cleanup, fireEvent, render, waitFor, within } = await import(
 	"@testing-library/react"
 );
-const { InputGroup, InputGroupAddon } = await import(
-	"@superset/ui/input-group"
-);
+const { InputGroup, InputGroupAddon } = await import("@organon/ui/input-group");
 const { Popover, PopoverContent, PopoverTrigger } = await import(
-	"@superset/ui/popover"
+	"@organon/ui/popover"
 );
 
 afterEach(cleanup);

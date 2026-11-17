@@ -1,4 +1,4 @@
-import { string } from "@superset/cli-framework";
+import { string } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import { resolveBrowserTarget } from "../shared";
 
@@ -7,7 +7,7 @@ export default command({
 	options: {
 		workspace: string().required().desc("Workspace ID"),
 		host: string().desc("Host the workspace lives on (default: this machine)"),
-		pane: string().required().desc("Pane ID (from `superset browser list`)"),
+		pane: string().required().desc("Pane ID (from `organon browser list`)"),
 		code: string().required().desc("JavaScript expression to evaluate"),
 	},
 	run: async ({ ctx, options }) => {

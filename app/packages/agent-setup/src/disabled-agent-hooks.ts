@@ -14,7 +14,7 @@ export const AGENT_HOOKS_STATE_FILE = "agent-hooks.json";
  * until the desktop's next boot tore them down again.
  *
  * The desktop rewrites this file at boot and on every toggle; headless
- * provisioners read it (plus the SUPERSET_DISABLED_AGENT_HOOKS env override,
+ * provisioners read it (plus the ORGANON_DISABLED_AGENT_HOOKS env override,
  * for hosts whose machine never runs the desktop).
  */
 export function getAgentHooksStateFilePath(): string {
@@ -53,7 +53,7 @@ export function writeSharedDisabledAgentIds(ids: readonly string[]): void {
 }
 
 function envDisabledAgentIds(): string[] {
-	return (process.env.SUPERSET_DISABLED_AGENT_HOOKS ?? "")
+	return (process.env.ORGANON_DISABLED_AGENT_HOOKS ?? "")
 		.split(",")
 		.map((id) => id.trim())
 		.filter(Boolean);

@@ -3,8 +3,8 @@ export * from "./manifests.generated";
 import type { OrganizationRole } from "../auth/roles/roles";
 import { firstPartyManifest } from "./manifests.generated";
 
-export const DEFAULT_MARKETPLACE = "superset";
-export const DEFAULT_MARKETPLACE_REPO = "paradevai/paradev";
+export const DEFAULT_MARKETPLACE = "organon";
+export const DEFAULT_MARKETPLACE_REPO = "organonai/organon";
 export const DEFAULT_MARKETPLACE_REF = "main";
 
 const ORGANIZATION_MARKETPLACE_PREFIX = "organization-";
@@ -24,16 +24,16 @@ export function organizationIdOfMarketplace(
 
 /** Whether a plugin manifest names a connector or its own MCP server. */
 export function manifestHasTools(manifest: unknown): boolean {
-	const superset = (
+	const organon = (
 		manifest as {
 			extensions?: {
-				superset?: { connector?: { slug?: unknown }; mcp?: { url?: unknown } };
+				organon?: { connector?: { slug?: unknown }; mcp?: { url?: unknown } };
 			};
 		}
-	)?.extensions?.superset;
+	)?.extensions?.organon;
 	return (
-		typeof superset?.connector?.slug === "string" ||
-		typeof superset?.mcp?.url === "string"
+		typeof organon?.connector?.slug === "string" ||
+		typeof organon?.mcp?.url === "string"
 	);
 }
 
@@ -67,16 +67,16 @@ export function organizationPluginAccess(
 	return policy[role as OrganizationRole] ?? "unavailable";
 }
 
-export const SUPERSET_HOSTED_PLUGINS = [
+export const ORGANON_HOSTED_PLUGINS = [
 	"gmail",
 	"google-calendar",
 	"slack",
 	"ynab",
 ] as const;
-export type SupersetHostedPlugin = (typeof SUPERSET_HOSTED_PLUGINS)[number];
+export type OrganonHostedPlugin = (typeof ORGANON_HOSTED_PLUGINS)[number];
 
-export function isSupersetHosted(name: string): boolean {
-	return (SUPERSET_HOSTED_PLUGINS as readonly string[]).includes(name);
+export function isOrganonHosted(name: string): boolean {
+	return (ORGANON_HOSTED_PLUGINS as readonly string[]).includes(name);
 }
 /**
  * The curated plugin catalog the desktop Plugins page renders and installs
@@ -167,7 +167,7 @@ export interface PluginCatalogEntry {
 }
 
 /**
- * An MCP server found in the user's agent configs that Superset didn't write
+ * An MCP server found in the user's agent configs that Organon didn't write
  * — any scope (Claude user/project, Codex, Cursor). Carries enough of the
  * config to match against catalog entries by more than name: people name
  * servers freely ("linear-server"), so identity comes from where the server
@@ -206,7 +206,7 @@ function packageFromArgs(args: readonly string[] | undefined): string | null {
 }
 
 function isPluginProxyUrl(value: string): boolean {
-	return value.startsWith(`${SUPERSET_API_URL}/mcp/plugins/`);
+	return value.startsWith(`${ORGANON_API_URL}/mcp/plugins/`);
 }
 
 function sameEndpoint(a: string, b: string): boolean {
@@ -283,19 +283,19 @@ export function getPluginComponentKinds(
 }
 
 /**
- * The managed skills the `superset` plugin provisions into every agent CLI
+ * The managed skills the `organon` plugin provisions into every agent CLI
  * (see packages/agent-setup/src/managed-skills.ts). The Plugins page lists
  * these read-only on its Skills tab; they are not installable units in the
  * MVP.
  */
-export const SUPERSET_MANAGED_SKILLS = [
+export const ORGANON_MANAGED_SKILLS = [
 	{
 		name: "10x",
-		description: "Personalized audit of Paradev features you're not using yet",
+		description: "Personalized audit of Organon features you're not using yet",
 	},
 	{
 		name: "automate",
-		description: "Turn a recurring chore into a Paradev automation",
+		description: "Turn a recurring chore into a Organon automation",
 	},
 	{
 		name: "browser",
@@ -307,9 +307,9 @@ export const SUPERSET_MANAGED_SKILLS = [
 	},
 	{
 		name: "contribute",
-		description: "Set up an open-source contribution to Paradev",
+		description: "Set up an open-source contribution to Organon",
 	},
-	{ name: "doctor", description: "Diagnose and fix Paradev problems" },
+	{ name: "doctor", description: "Diagnose and fix Organon problems" },
 	{ name: "feedback", description: "Report bugs and request features" },
 	{
 		name: "orchestrate",
@@ -320,20 +320,20 @@ export const SUPERSET_MANAGED_SKILLS = [
 		description:
 			"Install plugins, connect their accounts, and call their MCP tools",
 	},
-	{ name: "setup", description: "Make a repository Paradev-ready" },
-	{ name: "standup", description: "Digest of what your Paradev agents did" },
+	{ name: "setup", description: "Make a repository Organon-ready" },
+	{ name: "standup", description: "Digest of what your Organon agents did" },
 ] as const;
 
 export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 	{
-		name: "superset",
+		name: "organon",
 		version: "1.0.0",
-		description: "Manage Paradev workspaces, tasks, and automations",
-		interface: { displayName: "Paradev", category: "Productivity" },
+		description: "Manage Organon workspaces, tasks, and automations",
+		interface: { displayName: "Organon", category: "Productivity" },
 		mcpServers: {
-			superset: { type: "http", url: "https://api.superset.sh/mcp" },
+			organon: { type: "http", url: "https://api.superset.sh/mcp" },
 		},
-		skills: SUPERSET_MANAGED_SKILLS.map((skill) => skill.name),
+		skills: ORGANON_MANAGED_SKILLS.map((skill) => skill.name),
 		featured: true,
 	},
 	{
@@ -627,11 +627,11 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 	},
 ];
 
-export const SUPERSET_API_URL = "https://api.superset.sh";
+export const ORGANON_API_URL = "https://api.superset.sh";
 
 /**
  * Where an agent reaches a plugin whose tools run on someone's credential.
- * Superset fronts every one of them, so the agent holds a Superset token and
+ * Organon fronts every one of them, so the agent holds a Superset token and
  * never the vendor's — and the endpoint is `/mcp/plugins/<marketplace>/<name>`,
  * which the manifest already determines. Writing it out per plugin would only
  * add somewhere for it to be wrong.
@@ -654,7 +654,7 @@ function proxyMcpServer(
 	return {
 		[key]: {
 			type: "http",
-			url: `${SUPERSET_API_URL}/mcp/plugins/${marketplace}/${name}`,
+			url: `${ORGANON_API_URL}/mcp/plugins/${marketplace}/${name}`,
 			...(options.headersHelper
 				? { headersHelper: options.headersHelper }
 				: {}),
@@ -696,7 +696,7 @@ export function desiredPluginMcpServers(
 		if (install.enabled === false) continue;
 		// This catalog is the first-party one, and the proxy URL names the
 		// marketplace it came from: another marketplace's same-named plugin
-		// would otherwise be served Superset's.
+		// would otherwise be served Organon's.
 		const marketplace = install.marketplace || DEFAULT_MARKETPLACE;
 		if (isOrganizationMarketplace(marketplace)) {
 			if (install.tools === false) continue;
@@ -720,7 +720,7 @@ export function desiredPluginMcpServers(
 }
 
 export function pluginConnectorSlug(name: string): string | undefined {
-	const extension = firstPartyManifest(name)?.extensions?.superset as
+	const extension = firstPartyManifest(name)?.extensions?.organon as
 		| { connector?: { slug: string } }
 		| undefined;
 	return extension?.connector?.slug;

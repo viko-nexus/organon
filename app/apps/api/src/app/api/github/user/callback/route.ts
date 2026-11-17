@@ -1,7 +1,7 @@
 import {
 	completeGithubUserConnection,
 	GithubUserConnectionError,
-} from "@superset/trpc/lib/github-user";
+} from "@organon/trpc/lib/github-user";
 
 /**
  * Where GitHub returns a person after they authorize the App for themselves.
@@ -22,7 +22,7 @@ export async function GET(request: Request): Promise<Response> {
 		const { login } = await completeGithubUserConnection({ code, state });
 		return page(
 			`Connected as @${login}`,
-			"Your cloud workspaces now commit, push and open pull requests as you. You can close this tab and return to Paradev.",
+			"Your cloud workspaces now commit, push and open pull requests as you. You can close this tab and return to Organon.",
 			200,
 		);
 	} catch (error) {
@@ -32,7 +32,7 @@ export async function GET(request: Request): Promise<Response> {
 		console.error("[github/user/callback]", error);
 		return page(
 			"GitHub was not connected",
-			"Something went wrong; try again from Paradev.",
+			"Something went wrong; try again from Organon.",
 			500,
 		);
 	}

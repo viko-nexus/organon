@@ -2,11 +2,11 @@ import {
 	type Item,
 	isHiddenText,
 	type UserMessage,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 
 const MAX_SEARCH_TEXT_CHARS = 32_000;
 const ATTACHMENT_TAG = /<attachment path="[^"]*"[^>]*\/>/g;
-const HIDDEN_BLOCK = /<superset-context>[\s\S]*?<\/superset-context>/g;
+const HIDDEN_BLOCK = /<organon-context>[\s\S]*?<\/organon-context>/g;
 const CAMEL_BOUNDARY = /([a-z0-9])([A-Z])/g;
 const CODE_PUNCTUATION = /[/._:()[\]{}<>`#=-]+/g;
 

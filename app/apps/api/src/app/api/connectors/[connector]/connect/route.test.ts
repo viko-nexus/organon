@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import * as connectors from "@superset/trpc/connectors";
+import * as connectors from "@organon/trpc/connectors";
 import * as orgMember from "@/lib/integrations/requireOrgMember";
 import { stub } from "../../../../../../test/stub";
 

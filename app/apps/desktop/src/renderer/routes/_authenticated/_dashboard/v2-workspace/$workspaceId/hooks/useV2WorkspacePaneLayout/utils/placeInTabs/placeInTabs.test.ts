@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { createWorkspaceStore } from "@superset/panes";
+import { createWorkspaceStore } from "@organon/panes";
 import { placeInTabs } from "./placeInTabs";
 
 type TestData = { label: string };

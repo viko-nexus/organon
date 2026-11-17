@@ -1,12 +1,12 @@
-import { db } from "@superset/db/client";
-import { connections } from "@superset/db/schema";
-import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
+import { db } from "@organon/db/client";
+import { connections } from "@organon/db/schema";
+import { getBrowserApiUrl } from "@organon/shared/browser-api-url";
 import {
 	connectorMethod,
 	requireConnector,
 	upsertConnection,
-} from "@superset/trpc/connectors";
-import { googleTokenResponseSchema } from "@superset/trpc/integrations/google";
+} from "@organon/trpc/connectors";
+import { googleTokenResponseSchema } from "@organon/trpc/integrations/google";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 

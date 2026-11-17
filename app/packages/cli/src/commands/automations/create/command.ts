@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { boolean, CLIError, string } from "@superset/cli-framework";
-import { MACHINE_SIZES } from "@superset/shared/billing";
+import { boolean, CLIError, string } from "@organon/cli-framework";
+import { MACHINE_SIZES } from "@organon/shared/billing";
 import { command } from "../../../lib/command";
 import { resolveHostFilter } from "../../../lib/host-target";
 import { formatAutomationDate } from "../format";
@@ -29,7 +29,7 @@ export default command({
 			"Trigger set as a JSON array, for event triggers (Slack, GitHub, Linear, ...). See --triggers-file",
 		),
 		triggersFile: string().desc(
-			"Path to a JSON file holding the trigger set. Run `superset automations trigger-options --group slack` to resolve the ids a scope filters on",
+			"Path to a JSON file holding the trigger set. Run `organon automations trigger-options --group slack` to resolve the ids a scope filters on",
 		),
 		timezone: string().desc(`IANA timezone (default: host TZ, else UTC)`),
 		dtstart: string().desc("ISO 8601 start anchor (default: now)"),
@@ -89,7 +89,7 @@ export default command({
 
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 		const hostFlag = splitCloudHost(options.host);
 		const cloud = Boolean(

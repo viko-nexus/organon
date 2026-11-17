@@ -1,4 +1,4 @@
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 
 export {
 	assertSafeSegment,
@@ -12,16 +12,16 @@ export {
 	pluginsRoot,
 	readInstalledPlugins,
 	readKnownMarketplaces,
-	resolveAppHomeDir as supersetHome,
+	resolveAppHomeDir as organonHome,
 	skillsRoot,
 	writeInstalledPlugins,
 	writeKnownMarketplaces,
-} from "@superset/agent-setup";
+} from "@organon/agent-setup";
 export {
 	DEFAULT_MARKETPLACE,
 	DEFAULT_MARKETPLACE_REF,
 	DEFAULT_MARKETPLACE_REPO,
-} from "@superset/shared/plugins";
+} from "@organon/shared/plugins";
 
 export function parsePluginRef(ref: string): {
 	name: string;

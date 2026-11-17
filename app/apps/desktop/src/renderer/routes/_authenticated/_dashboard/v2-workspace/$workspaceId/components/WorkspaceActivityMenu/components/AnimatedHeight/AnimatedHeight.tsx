@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { type ReactNode, useCallback, useState } from "react";
 
 export function AnimatedHeight({ children }: { children: ReactNode }) {

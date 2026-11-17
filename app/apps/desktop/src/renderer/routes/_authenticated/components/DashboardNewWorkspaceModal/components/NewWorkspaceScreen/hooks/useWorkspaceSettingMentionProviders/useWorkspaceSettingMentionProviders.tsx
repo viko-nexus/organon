@@ -2,9 +2,9 @@ import { useLingui } from "@lingui/react/macro";
 import type {
 	ComposerMentionEntry,
 	ComposerMentionProvider,
-} from "@superset/chat-ui/PromptInput";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+} from "@organon/chat-ui/PromptInput";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useMemo } from "react";
 import { HiOutlineComputerDesktop, HiOutlineServer } from "react-icons/hi2";

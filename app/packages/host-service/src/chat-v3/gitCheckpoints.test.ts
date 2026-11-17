@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
 import { mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { TurnChangedFile } from "@superset/chat-runtime";
+import type { TurnChangedFile } from "@organon/chat-runtime";
 import { type SimpleGit, simpleGit } from "simple-git";
 import { SHARED_TURN_TRAILER } from "../workers/tasks/checkpoints";
 import { createGitCheckpoints } from "./gitCheckpoints";
@@ -23,7 +23,7 @@ describe("createGitCheckpoints", () => {
 	}
 
 	beforeEach(async () => {
-		repo = mkdtempSync(join(tmpdir(), "superset-turn-checkpoints-"));
+		repo = mkdtempSync(join(tmpdir(), "organon-turn-checkpoints-"));
 		git = simpleGit(repo);
 		await git.init();
 		await git.raw(["config", "user.email", "test@example.com"]);
@@ -85,7 +85,7 @@ describe("createGitCheckpoints", () => {
 		expect(settled).toMatchObject({ live: false, shared: false });
 		expect(lateLive).toMatchObject({ live: false, after: settled?.after });
 		expect(
-			await git.raw(["for-each-ref", "refs/superset/chat-turns/s1/t1/live"]),
+			await git.raw(["for-each-ref", "refs/organon/chat-turns/s1/t1/live"]),
 		).toBe("");
 		expect(await git.revparse(["HEAD"])).toBe(head);
 		expect(await git.raw(["diff", "--cached", "--name-only"])).toBe(staged);
@@ -97,7 +97,7 @@ describe("createGitCheckpoints", () => {
 						await git.raw([
 							"rev-parse",
 							"--git-path",
-							"superset-checkpoint-index",
+							"organon-checkpoint-index",
 						])
 					).trim(),
 				),
@@ -251,7 +251,7 @@ describe("createGitCheckpoints", () => {
 				sessionId: "s1",
 				turnId: "t1",
 			});
-			const beforeRef = "refs/superset/chat-turns/s1/t1/before";
+			const beforeRef = "refs/organon/chat-turns/s1/t1/before";
 			const before = (await git.revparse([beforeRef])).trim();
 			const takenAfterFolder = `@${Math.ceil(statSync(join(repo, "logs")).birthtimeMs / 1000) + 1} +0000`;
 			const restamped = execFileSync(
@@ -262,7 +262,7 @@ describe("createGitCheckpoints", () => {
 					"-p",
 					(await git.revparse([`${before}^`])).trim(),
 					"-m",
-					"superset chat turn before",
+					"organon chat turn before",
 				],
 				{
 					cwd: repo,
@@ -376,7 +376,7 @@ describe("createGitCheckpoints", () => {
 		const snapshotIndex = join(
 			repo,
 			(
-				await git.raw(["rev-parse", "--git-path", "superset-checkpoint-index"])
+				await git.raw(["rev-parse", "--git-path", "organon-checkpoint-index"])
 			).trim(),
 		);
 		await writeFile(snapshotIndex, "not an index");
@@ -497,7 +497,7 @@ describe("createGitCheckpoints", () => {
 		);
 		const shared = (sessionId: string, turnId: string) =>
 			afterMessages
-				.get(`refs/superset/chat-turns/${sessionId}/${turnId}/after`)
+				.get(`refs/organon/chat-turns/${sessionId}/${turnId}/after`)
 				?.includes(SHARED_TURN_TRAILER) ?? false;
 		return { checkpoints, gates, shared, tasks };
 	}
@@ -600,7 +600,7 @@ describe("createGitCheckpoints", () => {
 	});
 
 	test("snapshots the chat's worktree when the host inherited another repository's GIT_DIR", async () => {
-		const other = mkdtempSync(join(tmpdir(), "superset-turn-other-repo-"));
+		const other = mkdtempSync(join(tmpdir(), "organon-turn-other-repo-"));
 		execFileSync("git", ["init", "-q", other]);
 		const inherited = process.env.GIT_DIR;
 		process.env.GIT_DIR = join(other, ".git");

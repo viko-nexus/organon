@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="full" alt="Claude 与 OpenCode 在并行的 Paradev 工作区中工作并实时显示差异" src="../apps/marketing/public/images/readme-hero.gif" />
+<img width="full" alt="Claude 与 OpenCode 在并行的 Organon 工作区中工作并实时显示差异" src="../apps/marketing/public/images/readme-hero.gif" />
 
 ### 并行运行 100+ 个编码智能体
 
@@ -14,10 +14,10 @@
 
 *本文档是英文版 README 的翻译,内容以英文版为准。*
 
-[![GitHub stars](https://img.shields.io/github/stars/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
-[![GitHub release](https://img.shields.io/github/v/release/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
+[![GitHub stars](https://img.shields.io/github/stars/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
+[![GitHub release](https://img.shields.io/github/v/release/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](../LICENSE.md)
-[![Twitter](https://img.shields.io/badge/@paradevai-555?logo=x)](https://x.com/paradevai)
+[![Twitter](https://img.shields.io/badge/@organonai-555?logo=x)](https://x.com/organonai)
 [![Discord](https://img.shields.io/badge/Discord-555?logo=discord)](https://discord.gg/cZeD9WYcV7)
 
 <br />
@@ -36,7 +36,7 @@ Claude Code、Codex 或任何 CLI 智能体,各自运行在独立的 worktree �
 
 ## 零切换成本,编码快 10 倍
 
-Paradev 在相互隔离的 git worktree 中并行运行基于 CLI 的编码智能体,并内置终端、审查和在编辑器中打开的工作流。
+Organon 在相互隔离的 git worktree 中并行运行基于 CLI 的编码智能体,并内置终端、审查和在编辑器中打开的工作流。
 
 - **同时运行多个智能体**,没有上下文切换的开销
 - **将每个任务隔离**在独立的 git worktree 中,智能体之间互不干扰
@@ -151,15 +151,15 @@ Paradev 在相互隔离的 git worktree 中并行运行基于 CLI 的编码智�
 <tr>
 <td width="50%" valign="middle">
 
-### Paradev CLI
+### Organon CLI
 
-在任何 shell 中编写脚本:用单个二进制文件创建工作区、启动智能体、读取它们的终端、管理自动化。只要智能体能运行命令,它就能驱动 Paradev。
+在任何 shell 中编写脚本:用单个二进制文件创建工作区、启动智能体、读取它们的终端、管理自动化。只要智能体能运行命令,它就能驱动 Organon。
 
 [文档 →](https://docs.paradev.com/cli/getting-started)
 
 </td>
 <td width="50%">
-  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="通过 Paradev CLI 创建工作区并启动智能体" width="100%" /></a>
+  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="通过 Organon CLI 创建工作区并启动智能体" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -180,7 +180,7 @@ Paradev 在相互隔离的 git worktree 中并行运行基于 CLI 的编码智�
 
 **开箱即用的还有:**
 
-- **[内置技能](https://docs.paradev.com/skills)**:智能体预装 `superset:*` 技能(编排并行智能体、安排自动化、提交反馈、诊断问题),启动时自动配置
+- **[内置技能](https://docs.paradev.com/skills)**:智能体预装 `organon:*` 技能(编排并行智能体、安排自动化、提交反馈、诊断问题),启动时自动配置
 - **[模型选择器与自定义智能体](https://docs.paradev.com/agent-integration)**:启动时选择模型和推理力度,并可为任何终端智能体添加专属图标
 - **[工作区设置脚本](https://docs.paradev.com/setup-teardown-scripts)**:按工作区自动化环境配置、依赖安装和开发服务器
 - **[终端预设](https://docs.paradev.com/terminal-presets)**:保存智能体和 shell 布局,一键打开
@@ -193,7 +193,7 @@ Paradev 在相互隔离的 git worktree 中并行运行基于 CLI 的编码智�
 
 ## 支持的智能体
 
-Paradev 适用于任何基于 CLI 的编码智能体,包括:
+Organon 适用于任何基于 CLI 的编码智能体,包括:
 
 | 智能体 | 状态 |
 |:------|:-------|
@@ -220,7 +220,7 @@ Paradev 适用于任何基于 CLI 的编码智能体,包括:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | 完全支持 |
 | 任何其他 CLI 智能体 | 无需配置即可使用 |
 
-只要能在终端里运行,就能在 Paradev 上运行
+只要能在终端里运行,就能在 Organon 上运行
 
 智能体得到的不只是一个终端:
 
@@ -237,8 +237,8 @@ Paradev 适用于任何基于 CLI 的编码智能体,包括:
 | 界面 | 你能得到什么 |
 |:--------|:-------------|
 | [**桌面应用**](https://github.com/paradevai/paradev/releases/latest) | 完整的 IDE:终端、差异查看器、应用内浏览器、自动化 |
-| [**CLI**](https://docs.paradev.com/cli/getting-started) | 单个 `superset` 二进制文件,在任何 shell 中管理工作区、智能体、终端和主机 |
-| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | 通过 [`@superset_sh/sdk`](https://www.npmjs.com/package/@superset_sh/sdk) 在 Node、Bun 或 Deno 中以编程方式驱动 Paradev |
+| [**CLI**](https://docs.paradev.com/cli/getting-started) | 单个 `organon` 二进制文件,在任何 shell 中管理工作区、智能体、终端和主机 |
+| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | 通过 [`@organon_sh/sdk`](https://www.npmjs.com/package/@organon_sh/sdk) 在 Node、Bun 或 Deno 中以编程方式驱动 Organon |
 | [**MCP 服务器**](https://docs.paradev.com/mcp) | 让 Claude Code、Codex、Cursor 等智能体自己创建和管理工作区 |
 
 CLI 随桌面应用一起提供,也可以独立安装:
@@ -246,7 +246,7 @@ CLI 随桌面应用一起提供,也可以独立安装:
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install organonai/tap/organon
 ```
 
 iOS 应用即将推出,让你可以在手机上查看你的智能体。
@@ -255,16 +255,16 @@ iOS 应用即将推出,让你可以在手机上查看你的智能体。
 
 下载桌面应用:
 
-- **macOS**:[Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-x64.dmg)
-- **Linux**:[x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Superset-x86_64.AppImage)(实验性;macOS 是主要目标平台)
+- **macOS**:[Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-x64.dmg)
+- **Linux**:[x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Organon-x86_64.AppImage)(实验性;macOS 是主要目标平台)
 - **Windows**:暂不可用
 - [所有构建版本](https://github.com/paradevai/paradev/releases/latest)
 
-你只需要安装 [Git](https://git-scm.com/)。[gh](https://cli.github.com/) 是可选的,用于解锁 PR 工作流;Paradev 会主动提议为你安装。
+你只需要安装 [Git](https://git-scm.com/)。[gh](https://cli.github.com/) 是可选的,用于解锁 PR 工作流;Organon 会主动提议为你安装。
 
 ## 开发
 
-想折腾 Paradev 或贡献一个 PR?克隆仓库,把它添加到已安装的 Paradev 应用中,然后为你的更改创建一个工作区:
+想折腾 Organon 或贡献一个 PR?克隆仓库,把它添加到已安装的 Organon 应用中,然后为你的更改创建一个工作区:
 
 ```bash
 git clone https://github.com/paradevai/paradev.git
@@ -273,13 +273,13 @@ git clone https://github.com/paradevai/paradev.git
 然后在该工作区的终端中运行开发环境设置:
 
 ```bash
-./.paradev/setup.local.sh
+./.organon/setup.local.sh
 bun run dev
 ```
 
-在每个新 worktree 中运行一次 `setup.local.sh`。它会配置工作区专属的应用标识和端口,让开发版桌面应用可以与已安装的 Paradev 应用及其他开发 worktree 并行运行。
+在每个新 worktree 中运行一次 `setup.local.sh`。它会配置工作区专属的应用标识和端口,让开发版桌面应用可以与已安装的 Organon 应用及其他开发 worktree 并行运行。
 
-无需 Neon 账号或第三方凭据。`setup.local.sh` 会通过 Docker 启动本地 Postgres + Electric 栈并植入一个开发账号。用 **"Sign in as dev"** 按钮(或 `admin@local.test` / `supersetdev`)登录即可。
+无需 Neon 账号或第三方凭据。`setup.local.sh` 会通过 Docker 启动本地 Postgres + Electric 栈并植入一个开发账号。用 **"Sign in as dev"** 按钮(或 `admin@local.test` / `organondev`)登录即可。
 
 前置条件:[Bun](https://bun.sh/) v1.4.3+(固定在 `.bun-version` 中)、`docker`、`jq` 和 `caddy`,`bun dev` 会将 `caddy` 作为本地 HTTPS 代理运行(`brew install jq caddy && caddy trust`)。
 
@@ -287,13 +287,13 @@ bun run dev
 
 ## 配置
 
-在 `.paradev/config.json` 中配置工作区的设置、清理和运行脚本。参见[完整文档](https://docs.paradev.com/setup-teardown-scripts)。
+在 `.organon/config.json` 中配置工作区的设置、清理和运行脚本。参见[完整文档](https://docs.paradev.com/setup-teardown-scripts)。
 
 ```json
 {
-  "setup": ["./.paradev/setup.sh"],
-  "teardown": ["./.paradev/teardown.sh"],
-  "run": ["./.paradev/run.sh"]
+  "setup": ["./.organon/setup.sh"],
+  "teardown": ["./.organon/teardown.sh"],
+  "run": ["./.organon/run.sh"]
 }
 ```
 
@@ -323,15 +323,15 @@ bun run dev
 我们欢迎贡献!参见 [CONTRIBUTING.md](../CONTRIBUTING.md) 了解如何搭建环境并提交 PR。Bug 和功能请求请提交到 [issues](https://github.com/paradevai/paradev/issues)。
 
 <a href="https://github.com/paradevai/paradev/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=paradevai/paradev" />
+  <img src="https://contrib.rocks/image?repo=organonai/organon" />
 </a>
 
 ## 社区
 
-加入 Paradev 社区,获取帮助、分享反馈,并与其他用户交流:
+加入 Organon 社区,获取帮助、分享反馈,并与其他用户交流:
 
 - **[Discord](https://discord.gg/cZeD9WYcV7)**:与团队和社区聊天
-- **[Twitter](https://x.com/paradevai)**:关注以获取更新和公告
+- **[Twitter](https://x.com/organonai)**:关注以获取更新和公告
 - **[GitHub Issues](https://github.com/paradevai/paradev/issues)**:报告 bug 和请求功能
 - **[GitHub Discussions](https://github.com/paradevai/paradev/discussions)**:提问和分享想法
 

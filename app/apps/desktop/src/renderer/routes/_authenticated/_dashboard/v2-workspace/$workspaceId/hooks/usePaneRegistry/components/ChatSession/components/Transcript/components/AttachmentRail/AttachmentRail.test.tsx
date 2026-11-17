@@ -5,7 +5,7 @@ const previousActEnvironment = reactActGlobal.IS_REACT_ACT_ENVIRONMENT;
 reactActGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 const { cleanup, render } = await import("@testing-library/react");
 const { QueryClient } = await import("@tanstack/react-query");
-const { workspaceTrpc } = await import("@superset/workspace-client");
+const { workspaceTrpc } = await import("@organon/workspace-client");
 const { electronTrpc } = await import("renderer/lib/electron-trpc");
 const { ChatPaneActionsProvider } = await import(
 	"../../../../providers/ChatPaneActionsProvider"
@@ -35,7 +35,7 @@ describe("AttachmentRail", () => {
 									owner: "c1",
 									image: {
 										type: "image",
-										path: ".superset/attachments/a-1.png",
+										path: ".organon/attachments/a-1.png",
 										mimeType: "image/png",
 									},
 								},
@@ -43,7 +43,7 @@ describe("AttachmentRail", () => {
 									owner: "c1",
 									image: {
 										type: "image",
-										path: ".superset/attachments/b-2.png",
+										path: ".organon/attachments/b-2.png",
 										mimeType: "image/png",
 									},
 								},
@@ -60,7 +60,7 @@ describe("AttachmentRail", () => {
 	test("shows one tile for an image that appears twice", () => {
 		const image = {
 			type: "image" as const,
-			path: ".superset/attachments/a-1.png",
+			path: ".organon/attachments/a-1.png",
 			mimeType: "image/png",
 		};
 		const view = render(

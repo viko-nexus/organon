@@ -1,5 +1,5 @@
 import * as p from "@clack/prompts";
-import { CLIError, string } from "@superset/cli-framework";
+import { CLIError, string } from "@organon/cli-framework";
 import { render } from "ink";
 import { createElement } from "react";
 import { type ApiClient, createApiClient } from "../../../lib/api-client";
@@ -96,7 +96,7 @@ async function runApiKeyLogin({
 	apiKey: string;
 	requestedOrganization: string | undefined;
 }): Promise<LoginOutput> {
-	p.intro("superset auth login");
+	p.intro("organon auth login");
 
 	const api = createApiClient({ bearer: apiKey });
 
@@ -144,14 +144,14 @@ async function runApiKeyLogin({
 
 export default command({
 	sandbox: false,
-	description: "Authenticate with Paradev. Re-run to switch organizations.",
+	description: "Authenticate with Organon. Re-run to switch organizations.",
 	skipMiddleware: true,
 	options: {
 		organization: string().desc(
 			"Organization id or slug — required for non-TTY logins when you belong to multiple orgs",
 		),
 		apiKey: string().desc(
-			"Store a Paradev API key (sk_live_…) at ~/.paradev/config.json instead of running the OAuth flow. Pass --api-key=- to read it from stdin",
+			"Store a Organon API key (sk_live_…) at ~/.organon/config.json instead of running the OAuth flow. Pass --api-key=- to read it from stdin",
 		),
 	},
 	run: async (opts) => {
@@ -203,7 +203,7 @@ export default command({
 		};
 
 		if (!inkInstance) {
-			p.intro("superset auth login");
+			p.intro("organon auth login");
 		}
 
 		let result: Awaited<ReturnType<typeof login>> | null = null;

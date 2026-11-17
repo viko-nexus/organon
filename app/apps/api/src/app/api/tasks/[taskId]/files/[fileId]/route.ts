@@ -1,5 +1,5 @@
-import { getRequestSession } from "@superset/auth/server";
-import { signedDocumentFileUrl } from "@superset/trpc/lib/document-files";
+import { getRequestSession } from "@organon/auth/server";
+import { signedDocumentFileUrl } from "@organon/trpc/lib/document-files";
 import { unauthenticatedResponse } from "@/lib/signInRedirect";
 
 export async function GET(

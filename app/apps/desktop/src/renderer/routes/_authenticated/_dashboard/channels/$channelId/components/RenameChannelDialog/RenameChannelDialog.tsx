@@ -1,13 +1,13 @@
 import { Trans } from "@lingui/react/macro";
-import { normalizeChannelName } from "@superset/shared/channels";
-import { Button } from "@superset/ui/button";
+import { normalizeChannelName } from "@organon/shared/channels";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Label } from "@superset/ui/label";
+} from "@organon/ui/dialog";
+import { Label } from "@organon/ui/label";
 import { useEffect, useState } from "react";
 import { ChannelNameInput } from "renderer/routes/_authenticated/_dashboard/components/ChannelNameInput";
 

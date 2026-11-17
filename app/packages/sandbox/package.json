@@ -1,5 +1,5 @@
 {
-	"name": "@superset/sandbox",
+	"name": "@organon/sandbox",
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
@@ -16,16 +16,16 @@
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false"
 	},
 	"dependencies": {
-		"@superset/db": "workspace:*",
-		"@superset/shared": "workspace:*",
-		"@superset/trpc": "workspace:*",
+		"@organon/db": "workspace:*",
+		"@organon/shared": "workspace:*",
+		"@organon/trpc": "workspace:*",
 		"@vercel/sandbox": "4.0.0",
 		"aws4fetch": "1.0.20",
 		"drizzle-orm": "0.45.2",
 		"zod": "4.6.6"
 	},
 	"devDependencies": {
-		"@superset/typescript": "workspace:*",
+		"@organon/typescript": "workspace:*",
 		"@types/bun": "1.4.3",
 		"typescript": "7.0.2"
 	}

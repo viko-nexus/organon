@@ -1,4 +1,4 @@
-import type { CheckItem } from "@superset/local-db";
+import type { CheckItem } from "@organon/local-db";
 import type { PaneStatus } from "shared/tabs-types";
 
 export type V2WorkspaceHostType = "local-device" | "remote-device" | "cloud";

@@ -9,7 +9,7 @@ import {
 	resolve,
 	sep,
 } from "node:path";
-import { resolveAppHomeDir } from "@superset/agent-setup/paths";
+import { resolveAppHomeDir } from "@organon/agent-setup/paths";
 import { TRPCError } from "@trpc/server";
 
 // Kept outside the primary checkout so editors, file watchers, and

@@ -27,7 +27,7 @@ describe("isManifestLive", () => {
 	test("live pid running the host binary is live", async () => {
 		const alive = await isManifestLive(manifestFor(42), {
 			isAlive: () => true,
-			inspectCommand: async () => "/opt/superset/bin/superset-host",
+			inspectCommand: async () => "/opt/organon/bin/organon-host",
 		});
 		expect(alive).toBe(true);
 	});

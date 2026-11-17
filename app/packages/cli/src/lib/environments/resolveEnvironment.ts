@@ -1,5 +1,5 @@
-import { CLIError } from "@superset/cli-framework";
-import { describeEnvironments } from "@superset/shared/cloud-environments";
+import { CLIError } from "@organon/cli-framework";
+import { describeEnvironments } from "@organon/shared/cloud-environments";
 import type { ApiClient } from "../api-client";
 
 export interface ResolvedEnvironment {
@@ -20,7 +20,7 @@ export async function resolveEnvironment(
 	if (environments.length === 0) {
 		throw new CLIError(
 			"No environments in this organization",
-			"Create one with: superset environments create",
+			"Create one with: organon environments create",
 		);
 	}
 	const [only] = environments;

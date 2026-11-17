@@ -1,4 +1,4 @@
-import { CANONICAL_URLS } from "@superset/shared/constants";
+import { CANONICAL_URLS } from "@organon/shared/constants";
 import { getOAuthProtectedResourceMetadataUrl } from "@/lib/oauth-metadata";
 
 function unauthorized(request: Request): Response {
@@ -8,13 +8,13 @@ function unauthorized(request: Request): Response {
 			error: {
 				code: "UNAUTHORIZED",
 				message: "Authentication required.",
-				hint: `Authenticate via OAuth 2.1 (see ${CANONICAL_URLS.MARKETING}/auth.md) or a Paradev API key, then use the MCP server at ${origin}/mcp. API surface: ${origin}/openapi.json`,
+				hint: `Authenticate via OAuth 2.1 (see ${CANONICAL_URLS.MARKETING}/auth.md) or a Organon API key, then use the MCP server at ${origin}/mcp. API surface: ${origin}/openapi.json`,
 			},
 		},
 		{
 			status: 401,
 			headers: {
-				"WWW-Authenticate": `Bearer realm="superset", resource_metadata="${origin}/.well-known/oauth-protected-resource"`,
+				"WWW-Authenticate": `Bearer realm="organon", resource_metadata="${origin}/.well-known/oauth-protected-resource"`,
 			},
 		},
 	);

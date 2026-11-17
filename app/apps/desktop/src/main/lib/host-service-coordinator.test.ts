@@ -14,7 +14,7 @@ import { EventEmitter } from "node:events";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import path from "node:path";
-import { HOST_CHAT_RESUME_MARKER_FILE } from "@superset/shared/host-version";
+import { HOST_CHAT_RESUME_MARKER_FILE } from "@organon/shared/host-version";
 import log from "electron-log/main";
 import { HostServiceCoordinator } from "./host-service-coordinator";
 import { HOST_SERVICE_RESPAWN_MAX_ATTEMPTS } from "./host-service-respawn";
@@ -644,7 +644,7 @@ describe("HostServiceCoordinator single-flight / adoption", () => {
 		identity: { elapsedMs: number; command: string } | null = {
 			elapsedMs: 30_000,
 			command:
-				"/Applications/Superset.app/Contents/MacOS/Superset /app/host-service.js",
+				"/Applications/Organon.app/Contents/MacOS/Organon /app/host-service.js",
 		},
 	): void {
 		(
@@ -720,7 +720,7 @@ describe("HostServiceCoordinator single-flight / adoption", () => {
 		stubHolderIdentity({
 			elapsedMs: 10_000,
 			command:
-				"/Applications/Superset.app/Contents/MacOS/Superset /app/host-service.js",
+				"/Applications/Organon.app/Contents/MacOS/Organon /app/host-service.js",
 		});
 
 		await coordinator.start("org-1", spawnConfig);

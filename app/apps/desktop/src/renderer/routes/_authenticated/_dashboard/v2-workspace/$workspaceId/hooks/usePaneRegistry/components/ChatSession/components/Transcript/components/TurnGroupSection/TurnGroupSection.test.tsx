@@ -3,13 +3,13 @@ import {
 	deriveChildrenByParent,
 	deriveTimeline,
 	type SessionSnapshot,
-} from "@superset/chat/core";
+} from "@organon/chat/core";
 import type {
 	ApprovalRequest,
 	Decision,
 	Item,
 	ToolCall,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { pageLinkFinder } from "../../../../../../utils/pageLinks";
 import { NestedItemsProvider } from "../../providers/NestedItemsProvider";

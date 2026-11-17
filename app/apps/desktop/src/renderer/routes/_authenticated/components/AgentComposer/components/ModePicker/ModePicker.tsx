@@ -4,8 +4,8 @@ import {
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { cn } from "@organon/ui/utils";
 import {
 	FastForward,
 	type LucideIcon,

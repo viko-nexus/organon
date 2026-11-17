@@ -5,15 +5,15 @@ import { join } from "node:path";
 import { linkBinAliases } from "./link-bin-aliases";
 
 describe("linkBinAliases", () => {
-	const binDir = mkdtempSync(join(tmpdir(), "superset-bin-"));
+	const binDir = mkdtempSync(join(tmpdir(), "organon-bin-"));
 	afterAll(() => rmSync(binDir, { recursive: true, force: true }));
 
-	it("points paradev at the superset binary, and relinks on a rebuild", () => {
-		writeFileSync(join(binDir, "superset"), "");
+	it("points organon at the organon binary, and relinks on a rebuild", () => {
+		writeFileSync(join(binDir, "organon"), "");
 		linkBinAliases(binDir);
 		linkBinAliases(binDir);
-		expect(realpathSync(join(binDir, "paradev"))).toBe(
-			realpathSync(join(binDir, "superset")),
+		expect(realpathSync(join(binDir, "organon"))).toBe(
+			realpathSync(join(binDir, "organon")),
 		);
 	});
 });

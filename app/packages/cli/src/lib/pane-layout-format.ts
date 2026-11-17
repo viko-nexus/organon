@@ -3,7 +3,7 @@ import type {
 	PaneLayoutSidebar,
 	PaneLayoutSnapshot,
 	PaneLayoutTab,
-} from "@superset/shared/pane-layout-ops";
+} from "@organon/shared/pane-layout-ops";
 
 export function formatAgent(
 	agent: { id: string; state: string } | null | undefined,

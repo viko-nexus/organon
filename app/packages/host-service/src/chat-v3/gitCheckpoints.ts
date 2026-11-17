@@ -1,4 +1,4 @@
-import type { ChatCheckpoints, TurnAnchors } from "@superset/chat-runtime";
+import type { ChatCheckpoints, TurnAnchors } from "@organon/chat-runtime";
 import type { WorkerTaskDefinition } from "../workers/define-worker-task";
 import { getHostWorkerPool } from "../workers/host-worker-pool";
 import {
@@ -135,7 +135,7 @@ export function createGitCheckpoints(
 				queued(cwd, () =>
 					run(checkpointCaptureTask, {
 						cwd,
-						message: "superset chat turn before",
+						message: "organon chat turn before",
 						timeoutMs: captureTimeoutMs,
 					}),
 				),
@@ -177,8 +177,8 @@ export function createGitCheckpoints(
 					ref: turnRef(sessionId, turnId, "after"),
 					dropRefs: [turnRef(sessionId, turnId, "live")],
 					message: wasShared
-						? `superset chat turn after\n\n${SHARED_TURN_TRAILER}`
-						: "superset chat turn after",
+						? `organon chat turn after\n\n${SHARED_TURN_TRAILER}`
+						: "organon chat turn after",
 				}),
 			).then(() =>
 				anchor

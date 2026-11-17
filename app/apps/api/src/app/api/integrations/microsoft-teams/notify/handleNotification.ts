@@ -1,10 +1,10 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	getChannel,
 	getChannelMessage,
 	getGraphAccessToken,
 	graphClient,
-} from "@superset/trpc/integrations/microsoft-teams";
+} from "@organon/trpc/integrations/microsoft-teams";
 
 import {
 	type IngestOutcome,

@@ -1,12 +1,12 @@
-import type { RouterInputs, RouterOutputs } from "@superset/trpc";
+import type { RouterInputs, RouterOutputs } from "@organon/trpc";
 import {
 	daysSinceLaunch,
 	MAX_BACKFILL_DAYS,
-} from "@superset/trpc/leaderboard-periods";
+} from "@organon/trpc/leaderboard-periods";
 import {
 	PUBLISH_MAX_DAYS,
 	PUBLISH_PAYLOAD_VERSION,
-} from "@superset/trpc/leaderboard-schema";
+} from "@organon/trpc/leaderboard-schema";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 

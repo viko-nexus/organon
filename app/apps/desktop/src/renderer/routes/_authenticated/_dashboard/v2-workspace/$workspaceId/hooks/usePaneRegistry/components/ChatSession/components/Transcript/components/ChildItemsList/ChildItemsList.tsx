@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { useNestedItems } from "../../providers/NestedItemsProvider";
 import { ChildItem } from "./components/ChildItem";
 

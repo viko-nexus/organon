@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import type { ReactNode } from "react";
 import { MentionList, type MentionListProps } from "../MentionList";
 

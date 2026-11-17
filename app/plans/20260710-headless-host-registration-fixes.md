@@ -12,11 +12,11 @@ host claims itself; see "Bug 4 was a misdiagnosis" below.
 
 ## The flow (for reference)
 
-`superset start` → `middleware.ts` `resolveAuth` → `spawnHostService` →
+`organon start` → `middleware.ts` `resolveAuth` → `spawnHostService` →
 host-service mints a JWT (`JwtAuthProvider`) → opens relay tunnel → relay
 `checkHostAccess` gates on `allowed && paidPlan`.
 
-## Bug 1 — `SUPERSET_API_KEY` env is documented but never read
+## Bug 1 — `ORGANON_API_KEY` env is documented but never read
 
 The help text and error hints claim the env var works, but no code reads it.
 
@@ -25,18 +25,18 @@ The help text and error hints claim the env var works, but no code reads it.
 - `packages/cli/src/lib/resolve-auth.ts:22-30` — resolves `apiKeyOption` →
   `config.apiKey` → OAuth session. Never touches `process.env`.
 - False promises: `resolve-auth.ts:60` and `commands/auth/whoami/command.ts:15`
-  both say "SUPERSET_API_KEY env".
+  both say "ORGANON_API_KEY env".
 
-Symptom: `SUPERSET_API_KEY=… superset start` silently ignores the key → mints with
+Symptom: `ORGANON_API_KEY=… organon start` silently ignores the key → mints with
 no token → `Failed to mint JWT: 401`. (Worked only when passed as `--api-key`.)
 
 **Fix:** fold the env read into `resolveAuth`'s override tier (`resolve-auth.ts`):
-`apiKeyOption?.trim() || process.env.SUPERSET_API_KEY?.trim()`. Precedence becomes
+`apiKeyOption?.trim() || process.env.ORGANON_API_KEY?.trim()`. Precedence becomes
 `--api-key` → env → `config.apiKey` → OAuth — exactly what the help text and
 `whoami` already claim, centralized where the ladder already lives and is tested.
 Now the docs are true.
 
-## Bug 2 — `superset start` has no org selection (uses active org)
+## Bug 2 — `organon start` has no org selection (uses active org)
 
 - `packages/cli/src/commands/start/command.ts:15` — org comes from
   `ctx.api.user.myOrganization.query()`, the *active* org. No `--org`.
@@ -97,10 +97,10 @@ note only.
 
 On a fresh headless box:
 ```
-SUPERSET_API_KEY=sk_live_… superset start --daemon --org <org>
+ORGANON_API_KEY=sk_live_… organon start --daemon --org <org>
 ```
 → host registers (self-owned), relay accepts (no Forbidden), and it shows
-**online + named** in `superset hosts list` and desktop — with **no desktop
+**online + named** in `organon hosts list` and desktop — with **no desktop
 interaction required**.
 
 ## Already fixed upstream

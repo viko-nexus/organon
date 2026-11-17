@@ -29,7 +29,7 @@ describe("build-bundled-pdev", () => {
 	let destDir: string;
 
 	beforeEach(() => {
-		tempDir = mkdtempSync(path.join(tmpdir(), "superset-pdev-bundle-"));
+		tempDir = mkdtempSync(path.join(tmpdir(), "organon-pdev-bundle-"));
 		sourceDir = path.join(tempDir, "src", "pdev");
 		destDir = path.join(tempDir, "dist", "resources", "bin", "pdev");
 		mkdirSync(path.join(sourceDir, "assets"), { recursive: true });

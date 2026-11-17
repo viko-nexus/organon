@@ -1,4 +1,4 @@
-import type { PageVisibility } from "@superset/shared/usercontent";
+import type { PageVisibility } from "@organon/shared/usercontent";
 import type {
 	InviteNewMode,
 	ShareAddRequest,
@@ -7,7 +7,7 @@ import type {
 	ShareGranteeRef,
 } from "../../../ShareAccess";
 
-export type { PageVisibility } from "@superset/shared/usercontent";
+export type { PageVisibility } from "@organon/shared/usercontent";
 
 export interface PageHeaderOwner {
 	id: string;

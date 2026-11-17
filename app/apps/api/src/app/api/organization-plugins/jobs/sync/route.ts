@@ -1,7 +1,7 @@
 import {
 	ORGANIZATION_PLUGIN_SYNC_PATH,
 	syncOrganizationPluginSource,
-} from "@superset/trpc/lib/organization-plugins";
+} from "@organon/trpc/lib/organization-plugins";
 import { z } from "zod";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 

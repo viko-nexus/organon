@@ -1,4 +1,4 @@
-import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
+import { getBrowserApiUrl } from "@organon/shared/browser-api-url";
 import { env } from "@/env";
 import { beginOAuthFlow, STATE_COOKIES } from "@/lib/integrations/oauthFlow";
 import { requireOrgMember } from "@/lib/integrations/requireOrgMember";

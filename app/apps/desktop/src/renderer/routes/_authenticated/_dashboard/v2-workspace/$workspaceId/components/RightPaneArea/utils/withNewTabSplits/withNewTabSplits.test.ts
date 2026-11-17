@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
-import type { RendererContext } from "@superset/panes";
+import type { RendererContext } from "@organon/panes";
 import type { PaneViewerData } from "../../../../types";
 import { NEW_TAB_PANE } from "../../../RightPaneNewTab";
 import { withNewTabSplitButton, withNewTabSplitMenu } from "./withNewTabSplits";

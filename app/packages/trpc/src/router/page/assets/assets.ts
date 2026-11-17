@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { attachments, files, pages, pageVersions } from "@superset/db/schema";
-import { fileOriginalKey } from "@superset/shared/usercontent";
+import { db } from "@organon/db/client";
+import { attachments, files, pages, pageVersions } from "@organon/db/schema";
+import { fileOriginalKey } from "@organon/shared/usercontent";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import { and, count, eq, sql } from "drizzle-orm";
 import { presignedPutUrl } from "../../../lib/r2";

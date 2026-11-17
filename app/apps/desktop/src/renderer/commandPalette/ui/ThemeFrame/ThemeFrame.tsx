@@ -7,7 +7,7 @@ import {
 	CommandList,
 	CommandSeparator,
 	useCommandState,
-} from "@superset/ui/command";
+} from "@organon/ui/command";
 import { useEffect, useState } from "react";
 import { ThemeSwatch } from "renderer/components/ThemeSwatch";
 import {

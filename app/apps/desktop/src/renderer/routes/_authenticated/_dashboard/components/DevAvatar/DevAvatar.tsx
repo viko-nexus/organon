@@ -2,7 +2,7 @@ import {
 	DEV_AVATAR_SHAPES,
 	type DevAvatarEyes,
 	type DevAvatar as DevAvatarLook,
-} from "@superset/shared/dev-avatar";
+} from "@organon/shared/dev-avatar";
 import { useEffect, useRef } from "react";
 import { type DevMood, trackGaze } from "./gaze";
 

@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 
 interface HeaderTabsProps<T extends string> {
 	tabs: { value: T; label: string }[];

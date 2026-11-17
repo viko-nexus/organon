@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
-import { CLIError } from "@superset/cli-framework";
-import { MAX_PAGE_BYTES } from "@superset/shared/page-content-types";
+import { CLIError } from "@organon/cli-framework";
+import { MAX_PAGE_BYTES } from "@organon/shared/page-content-types";
 import { lookup as lookupMimeType } from "mime-types";
 import type { ApiClient } from "../../../../../lib/api-client";
 import {

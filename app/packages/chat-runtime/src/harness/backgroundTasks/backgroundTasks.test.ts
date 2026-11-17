@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import type { BackgroundTask } from "@superset/chat/protocol";
+import type { BackgroundTask } from "@organon/chat/protocol";
 import { BackgroundTasks } from "./backgroundTasks";
 
 const INTERVAL_MS = 5;

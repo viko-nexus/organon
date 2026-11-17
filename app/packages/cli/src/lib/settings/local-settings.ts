@@ -1,11 +1,11 @@
 import { Database } from "bun:sqlite";
 import { existsSync } from "node:fs";
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import {
 	type InsertSettings,
 	type SelectSettings,
 	settings,
-} from "@superset/local-db/schema";
+} from "@organon/local-db/schema";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { getLocalDbPath } from "./paths";
 import type { SettingsColumn, SettingValue } from "./registry";
@@ -19,8 +19,8 @@ function openLocalDb() {
 	const path = getLocalDbPath();
 	if (!existsSync(path)) {
 		throw new CLIError(
-			`Paradev local database not found at ${path}`,
-			"Launch the Paradev desktop app once on this machine first.",
+			`Organon local database not found at ${path}`,
+			"Launch the Organon desktop app once on this machine first.",
 		);
 	}
 	let sqlite: Database;
@@ -107,8 +107,8 @@ export function updateSettingsAtomically<Result>(
 	} catch (error) {
 		if (isMissingTableError(error)) {
 			throw new CLIError(
-				"The Paradev local database has no settings table",
-				"Launch the Paradev desktop app once to run its migrations, then retry.",
+				"The Organon local database has no settings table",
+				"Launch the Organon desktop app once to run its migrations, then retry.",
 			);
 		}
 		throw error;

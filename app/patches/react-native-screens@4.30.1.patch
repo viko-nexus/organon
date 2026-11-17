@@ -6,7 +6,7 @@ index f993cc7..58e4cd9 100644
  @interface RNSPercentDrivenInteractiveTransition : UIPercentDrivenInteractiveTransition
  
  @property (nonatomic, nullable) RNSScreenStackAnimator *animationController;
-+// Superset patch: runs once the animator exists, so progress can be applied.
++// Organon patch: runs once the animator exists, so progress can be applied.
 +@property (nonatomic, copy, nullable) void (^onStart)(void);
  
  @end
@@ -35,7 +35,7 @@ index 9ae11c3..3902fec 100644
  - (void)updateScreenTransition:(double)progress;
  - (void)finishScreenTransition:(BOOL)canceled;
  
-+// Superset patch: the next push follows a gesture that the caller drives.
++// Organon patch: the next push follows a gesture that the caller drives.
 +- (void)armInteractivePush;
 +- (void)updateInteractivePush:(double)progress;
 +- (void)endInteractivePush:(BOOL)finish;
@@ -71,7 +71,7 @@ index 5da1196..ab078aa 100644
    return nil;
  }
  
-+#pragma mark - Superset interactive push
++#pragma mark - Organon interactive push
 +
 +- (void)armInteractivePush
 +{
@@ -160,7 +160,7 @@ index 90792c3..26e0117 100644
 -    UIViewPropertyAnimator *animator =
 -        [[UIViewPropertyAnimator alloc] initWithDuration:[self transitionDuration:transitionContext]
 -                                        timingParameters:[RNSScreenStackAnimator defaultSpringTimingParametersApprox]];
-+    // Superset patch: an interactive push follows the finger linearly and starts paused, like the swipe back.
++    // Organon patch: an interactive push follows the finger linearly and starts paused, like the swipe back.
 +    UIViewPropertyAnimator *animator = transitionContext.isInteractive
 +        ? [[UIViewPropertyAnimator alloc] initWithDuration:[self transitionDuration:transitionContext]
 +                                                    curve:UIViewAnimationCurveLinear

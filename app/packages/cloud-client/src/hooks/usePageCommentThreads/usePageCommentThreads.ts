@@ -1,4 +1,4 @@
-import type { CommentThread } from "@superset/shared/page-comments";
+import type { CommentThread } from "@organon/shared/page-comments";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { pageCommentKeys } from "../../lib/pageCommentKeys";

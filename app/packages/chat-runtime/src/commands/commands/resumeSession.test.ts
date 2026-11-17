@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import type { SessionState, UserContent } from "@superset/chat/protocol";
+import type { SessionState, UserContent } from "@organon/chat/protocol";
 import { FakeHarness } from "../../harness/fake";
 import type { HarnessFactoryOptions, HarnessRegistry } from "../../sessions";
 import { agentMessage, turn } from "../../testing/fixtures";

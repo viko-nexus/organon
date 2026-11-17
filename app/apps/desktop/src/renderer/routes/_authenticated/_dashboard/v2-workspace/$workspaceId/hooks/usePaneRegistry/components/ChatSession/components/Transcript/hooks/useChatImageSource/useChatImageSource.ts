@@ -1,8 +1,8 @@
 import {
 	MAX_CHAT_IMAGE_BYTES,
 	MAX_THUMBNAIL_BYTES,
-} from "@superset/shared/attachment-limits";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/shared/attachment-limits";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 
 const READ_OPTIONS = {

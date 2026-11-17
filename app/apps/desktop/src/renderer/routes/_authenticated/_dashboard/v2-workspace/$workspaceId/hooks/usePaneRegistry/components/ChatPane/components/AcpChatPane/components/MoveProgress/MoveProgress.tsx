@@ -1,8 +1,8 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { Button } from "@superset/ui/button";
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
+import { errorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
+import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { Check, Circle, Loader2 } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";

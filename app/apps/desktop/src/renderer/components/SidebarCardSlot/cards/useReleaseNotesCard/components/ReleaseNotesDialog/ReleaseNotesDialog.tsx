@@ -1,13 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { ReleaseNote } from "@superset/shared/release-notes";
-import { Button } from "@superset/ui/button";
+import type { ReleaseNote } from "@organon/shared/release-notes";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dialog";
+import { cn } from "@organon/ui/utils";
 import { LuArrowUpRight } from "react-icons/lu";
 import { env } from "renderer/env.renderer";
 import { electronTrpc } from "renderer/lib/electron-trpc";
@@ -46,7 +46,7 @@ export function ReleaseNotesDialog({
 			>
 				<div className="flex min-h-0 flex-col overflow-y-auto px-8 pt-9 pb-7">
 					<DialogDescription className="font-mono text-[11px] uppercase tracking-[0.12em]">
-						{t({ message: `Paradev ${version}` })}
+						{t({ message: `Organon ${version}` })}
 					</DialogDescription>
 					<DialogTitle className="mt-3.5 text-[26px] font-medium leading-[1.12] tracking-tight">
 						{release.title}

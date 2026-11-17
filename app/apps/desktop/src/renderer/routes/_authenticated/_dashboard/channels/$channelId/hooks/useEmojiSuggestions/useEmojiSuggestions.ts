@@ -1,4 +1,4 @@
-import type { MessageEmojiSuggestion } from "@superset/chat-ui/MessageComposer";
+import type { MessageEmojiSuggestion } from "@organon/chat-ui/MessageComposer";
 import { emojis } from "@tiptap/extension-emoji";
 import { useCallback } from "react";
 import { rankEmoji } from "../../utils/rankEmoji";

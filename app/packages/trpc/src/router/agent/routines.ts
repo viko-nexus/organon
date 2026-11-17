@@ -1,4 +1,4 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	type AutomationEventDispatchInput,
 	agentRoutines,
@@ -6,8 +6,8 @@ import {
 	channels,
 	githubRepositories,
 	type SelectAgentRoutine,
-} from "@superset/db/schema";
-import { findProviderIdentity } from "@superset/db/utils";
+} from "@organon/db/schema";
+import { findProviderIdentity } from "@organon/db/utils";
 import {
 	nextRoutineRun,
 	ROUTINE_TRIGGERS_MAX,
@@ -18,14 +18,14 @@ import {
 	routineFieldsSchema,
 	routineProblem,
 	routineTriggerConfigSchema,
-} from "@superset/shared/agent-routines";
+} from "@organon/shared/agent-routines";
 import {
 	accountAllows,
 	configHasMeScope,
 	type MatchableEvent,
 	resolveMeScopes,
 	triggerMatches,
-} from "@superset/shared/automation-matching";
+} from "@organon/shared/automation-matching";
 import { TRPCError } from "@trpc/server";
 import { and, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 import { z } from "zod";

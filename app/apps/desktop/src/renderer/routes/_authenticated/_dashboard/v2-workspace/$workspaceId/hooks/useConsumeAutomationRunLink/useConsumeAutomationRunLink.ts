@@ -1,5 +1,5 @@
-import type { WorkspaceStore } from "@superset/panes";
-import { useWorkspaceClient, workspaceTrpc } from "@superset/workspace-client";
+import type { WorkspaceStore } from "@organon/panes";
+import { useWorkspaceClient, workspaceTrpc } from "@organon/workspace-client";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import type { StoreApi } from "zustand/vanilla";

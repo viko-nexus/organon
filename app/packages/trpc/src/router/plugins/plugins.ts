@@ -1,17 +1,17 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	connections,
 	organizationPlugins,
 	pluginInstalls,
 	pluginMarketplaces,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	FIRST_PARTY_MANIFESTS,
 	firstPartyManifest,
 	isOrganizationMarketplace,
 	organizationMarketplace,
 	organizationPluginAccess,
-} from "@superset/shared/plugins";
+} from "@organon/shared/plugins";
 import type { TRPCError, TRPCRouterRecord } from "@trpc/server";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
@@ -35,17 +35,17 @@ import {
 } from "./connections";
 import {
 	installConnector,
+	organonExtension,
 	type PluginManifest,
 	pluginConnector,
 	pluginNeedsConnection,
-	supersetExtension,
 } from "./manifest";
 import { organizationPluginsRouter } from "./organization";
 import { forgetUpstreamTools, resolveTarget } from "./proxy";
 import { slack } from "./servers/slack/tools";
 import { createSlackLinkPreviewLoader } from "./slack-link-preview";
 
-const FIRST_PARTY = "superset";
+const FIRST_PARTY = "organon";
 
 function ambiguous(error: unknown): never {
 	if (error instanceof AmbiguousPluginError) {
@@ -90,7 +90,7 @@ function describe(
 	},
 	marketplace: string,
 ) {
-	const extension = supersetExtension(manifest);
+	const extension = organonExtension(manifest);
 	return {
 		name: manifest.name,
 		version: manifest.version,

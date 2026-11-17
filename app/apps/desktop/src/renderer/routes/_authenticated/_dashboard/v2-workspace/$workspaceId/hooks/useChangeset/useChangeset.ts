@@ -1,4 +1,4 @@
-import { workspaceTrpc } from "@superset/workspace-client";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useMemo } from "react";
 import type { FileStatus } from "renderer/routes/_authenticated/_dashboard/components/StatusIndicator";
 import { useWorkspaceGitStatus } from "../../providers/WorkspaceGitStatusProvider";

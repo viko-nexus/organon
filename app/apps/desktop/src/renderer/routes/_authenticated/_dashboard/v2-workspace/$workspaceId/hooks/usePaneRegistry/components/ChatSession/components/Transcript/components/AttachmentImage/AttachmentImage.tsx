@@ -1,4 +1,4 @@
-import { AttachmentFileCard } from "@superset/chat-ui/AttachmentFileCard";
+import { AttachmentFileCard } from "@organon/chat-ui/AttachmentFileCard";
 import type { ComponentProps } from "react";
 import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 import { HostAttachmentImage } from "./components/HostAttachmentImage";

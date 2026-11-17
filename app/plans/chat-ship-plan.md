@@ -7,7 +7,7 @@
 - The v1 window's chat pane is untouched — it dies with v1, out of scope here.
 - Dual harness at launch: Claude (Agent SDK) + Codex (app-server), harness picker in the pane from day one.
 - Mobile is a follow-on phase on the same spine (gated on the RN markdown spike); mastra/ACP stacks stay alive until mobile ports, then retire.
-- Package naming: the new package owns the canonical **`packages/chat`** (`@superset/chat`); the old mastra-era package was renamed **`packages/chat-legacy`** (`@superset/chat-legacy`) and is deleted when Stack A retires.
+- Package naming: the new package owns the canonical **`packages/chat`** (`@organon/chat`); the old mastra-era package was renamed **`packages/chat-legacy`** (`@organon/chat-legacy`) and is deleted when Stack A retires.
 
 ---
 
@@ -121,12 +121,12 @@ tRPC (mounted in `packages/host-service/src/trpc/router/router.ts` beside existi
 ```
 trpc/router/chat-v3/chat-v3.ts   # createSession, prompt, steer, cancelTurn, respondToApproval,
                                  # setMode/setModel/setConfigOption, listSessions, getSession, getItems
-                                 # all inputs = @superset/chat protocol/commands schemas; OUTPUT schemas too (parse both ways)
+                                 # all inputs = @organon/chat protocol/commands schemas; OUTPUT schemas too (parse both ways)
 ```
 
 Cloud metadata: `createSession` writes the `chat_sessions` row via the **tRPC path only** (`apiTrpcClient.chat.createSession`); the REST PUT path is not used by this stack.
 
-Import boundary (CI-enforced): `runtime/chat/**` imports only `@superset/chat/protocol`, vendor SDKs, `db/` glue, and itself — never host-service workspace/git/terminal modules. This keeps the future `packages/chat-runtime` extraction a `git mv`.
+Import boundary (CI-enforced): `runtime/chat/**` imports only `@organon/chat/protocol`, vendor SDKs, `db/` glue, and itself — never host-service workspace/git/terminal modules. This keeps the future `packages/chat-runtime` extraction a `git mv`.
 
 ## 3. Workstream C — desktop pane (`apps/desktop`)
 
@@ -165,7 +165,7 @@ New pane, co-located per AGENTS.md, registered as pane kind `"chat"`:
 
 **Codex desktop teardown adoptions (2026-08-04; from the shipped app — Electron 42 + React 19 + Tailwind v4, validating our stack):** (1) virtualize by **turn**, not message — layout stored as `distanceFromBottom` + per-turn heights so appends are no-ops; scroll compensation applies only to turns between viewport and bottom; (2) two-tier `content-visibility: auto` + `contain-intrinsic-size: auto 240px` (36px for diff rows) with `:has()` escape hatches for expanded widgets; (3) **re-pace** agent text: rAF queue, ~24 chars/frame, bounded force-drain — constant reveal regardless of network burstiness; exec output on a 50ms queue tail-truncated to last 20k chars; (4) at-bottom check: 24px tolerance normally, 0px while content is pending; (5) in-transcript find via CSS Custom Highlight API (no DOM mutation — survives streaming + virtualization); (6) sync IPC bootstrap + theme class set pre-React (no flash), and a tiny generic bridge redispatching IPC as DOM MessageEvents so renderer code stays web-portable; (7) persisted per-thread scroll restoration ({anchorKey, turnHeights}); (8) they gate durable-vs-ephemeral notifications with a static method→boolean map — our spine/delta split, confirmed shipped. Their code extracts live only in the session scratchpad — never commit any of it.
 
-**Component reuse policy:** the pane's *skin* comes from the existing vendored `@superset/ui/ai-elements` presentational components (`message`/`response` shells, `tool` collapsible, `reasoning`, `code-block`, `task`, `shimmer`) mapped onto our timeline entries — they're external copy-in components, not the deprecated internal chat logic, and they keep the pane visually consistent for free. Four things are **never** reused from that set, per research findings: the data shapes (`UIMessage` must not reappear as an interchange format), whole-message markdown rendering (`MessageResponse` has a broken memo comparator; our per-block `MarkdownView` is the perf recipe — streamdown is acceptable only as the per-block renderer if the M0 #473 check passes), `Conversation`/`use-stick-to-bottom` (bottom-chasing scroll — our anchor-user-turn `Transcript` stands), and `PromptInput` internals (no mention/slash support; visual shell only). Same skin-only rule applies to the RN ai-elements set in the mobile phase.
+**Component reuse policy:** the pane's *skin* comes from the existing vendored `@organon/ui/ai-elements` presentational components (`message`/`response` shells, `tool` collapsible, `reasoning`, `code-block`, `task`, `shimmer`) mapped onto our timeline entries — they're external copy-in components, not the deprecated internal chat logic, and they keep the pane visually consistent for free. Four things are **never** reused from that set, per research findings: the data shapes (`UIMessage` must not reappear as an interchange format), whole-message markdown rendering (`MessageResponse` has a broken memo comparator; our per-block `MarkdownView` is the perf recipe — streamdown is acceptable only as the per-block renderer if the M0 #473 check passes), `Conversation`/`use-stick-to-bottom` (bottom-chasing scroll — our anchor-user-turn `Transcript` stands), and `PromptInput` internals (no mention/slash support; visual shell only). Same skin-only rule applies to the RN ai-elements set in the mobile phase.
 
 **Registry swap & deletion:** `usePaneRegistry.tsx` pane kind `"chat"` points at `ChatV3Pane` behind `chat_v3` flag; at flag-flip the old subtree is deleted in the same PR: old `ChatPane/`, `useWorkspaceChatDisplay.ts` (4fps poller), `ToolCallBlock.tsx` + ~25 per-tool renderers, `prompt-input.tsx` (1569 lines), fake-stream `StreamingMessageText`, and the already-dead `MessageList/`, `MessagePartsRenderer/`, `PlanBlock/`, `SlashCommandInput/`. Grep gate in the PR: zero remaining imports of `chatService`/`chat.getSnapshot` from the v2 route tree.
 
@@ -176,7 +176,7 @@ New pane, co-located per AGENTS.md, registered as pane kind `"chat"`:
 | # | Deliverable | Exit criteria | Est. |
 |---|---|---|---|
 | M0 | Spikes (parallel with M1): record real Claude SDK fixture streams; codex app-server probe + min-version; relay WS soak (N subscribers, cellular reconnect, iOS background/resume); streamdown#473 check → pick desktop markdown renderer | Fixtures committed; go/no-go notes appended to this doc | 3–4d |
-| M1 | `@superset/chat` `protocol/` + `core/` + host `journal/` + `fake/` harness | Reducer property tests + journal tests green; fake-harness golden transcript folds identically via live vs replay | 4d |
+| M1 | `@organon/chat` `protocol/` + `core/` + host `journal/` + `fake/` harness | Reducer property tests + journal tests green; fake-harness golden transcript folds identically via live vs replay | 4d |
 | M2 | `stream/` + `sessions/` + tRPC router | Headless node client E2E: subscribe→prompt(fake)→reconnect mid-turn with since-cursor → identical final snapshot; epoch-reset path covered | 3d |
 | M3 | Claude adapter | All recorded fixtures map + fold green; live smoke: real prompt→approval→decline→continue on a dev host | 4–5d |
 | M4 | Codex adapter (parallel from M2) | Same bar as M3 + min-version gate error path | 4–5d |
@@ -201,4 +201,4 @@ Serial worst case ~4 weeks; with adapter parallelization (M3/M4 concurrent) ~3 w
 3. Relay backpressure/fan-out unknowns — M0 soak; delta-drop-first policy means worst case degrades to spine-only (still correct).
 4. Streaming markdown perf — frozen-history + per-block memoization + fence gating are all in from day one; virtualization is a deliberate later escalation (`@tanstack/react-virtual` `anchorTo:'end'`, pinned exact) with the seam already in `Transcript`.
 5. Old-pane deletion breaking hidden consumers — grep gate + the parity checklist; v1 window untouched.
-6. Scope creep toward mobile — explicitly out; the spine and `@superset/chat` are mobile-ready by construction (no DOM in core/client), which is the whole insurance.
+6. Scope creep toward mobile — explicitly out; the spine and `@organon/chat` are mobile-ready by construction (no DOM in core/client), which is the whole insurance.

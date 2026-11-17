@@ -2,8 +2,8 @@ import { useLingui } from "@lingui/react/macro";
 import type {
 	ComposerActionContext,
 	ComposerChip,
-} from "@superset/chat-ui/PromptInput";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/chat-ui/PromptInput";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useNavigate } from "@tanstack/react-router";
 import {
 	type ReactNode,

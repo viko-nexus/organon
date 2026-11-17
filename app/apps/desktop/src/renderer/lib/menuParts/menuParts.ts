@@ -5,7 +5,7 @@ import {
 	ContextMenuSub,
 	ContextMenuSubContent,
 	ContextMenuSubTrigger,
-} from "@superset/ui/context-menu";
+} from "@organon/ui/context-menu";
 import {
 	DropdownMenuItem,
 	DropdownMenuSeparator,
@@ -13,7 +13,7 @@ import {
 	DropdownMenuSub,
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import type { ComponentType, ReactNode } from "react";
 
 /** The pieces a menu body is made of, so one body renders in a context menu or a dropdown. */

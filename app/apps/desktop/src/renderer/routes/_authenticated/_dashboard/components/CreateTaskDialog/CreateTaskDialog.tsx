@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { TaskPriority } from "@superset/db/enums";
-import { errorMessage } from "@superset/i18n/errors";
-import { Button } from "@superset/ui/button";
+import type { TaskPriority } from "@organon/db/enums";
+import { errorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogClose,
@@ -10,8 +10,8 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/dialog";
+import { toast } from "@organon/ui/sonner";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HiChevronRight, HiOutlinePaperClip, HiXMark } from "react-icons/hi2";
 import { RichText, type RichTextHandle } from "renderer/components/RichText";

@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { formatDateTime, formatRelativeTime } from "@superset/i18n/format";
-import { Avatar, AvatarFallback, AvatarImage } from "@superset/ui/avatar";
-import { cn } from "@superset/ui/utils";
+import { formatDateTime, formatRelativeTime } from "@organon/i18n/format";
+import { Avatar, AvatarFallback, AvatarImage } from "@organon/ui/avatar";
+import { cn } from "@organon/ui/utils";
 import { ArrowRight } from "lucide-react";
 import { useNow } from "renderer/hooks/useNow";
 import type { PullRequestDetail } from "../../hooks/usePullRequestDetail";

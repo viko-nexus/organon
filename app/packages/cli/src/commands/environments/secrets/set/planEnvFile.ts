@@ -1,5 +1,5 @@
-import { isCloudWorkspaceIgnoredEnvName } from "@superset/shared/agent-credentials";
-import { reservedKeyReason } from "@superset/shared/environment-secrets";
+import { isCloudWorkspaceIgnoredEnvName } from "@organon/shared/agent-credentials";
+import { reservedKeyReason } from "@organon/shared/environment-secrets";
 
 export interface EnvFilePlan {
 	set: Array<{ key: string; value: string }>;
@@ -27,7 +27,7 @@ export function planEnvFile(
 		} else if (isCloudWorkspaceIgnoredEnvName(key)) {
 			plan.skipped.push({
 				key,
-				reason: "agents sign in with: superset connections agents set <agent>",
+				reason: "agents sign in with: organon connections agents set <agent>",
 			});
 		} else {
 			plan.set.push({ key, value });

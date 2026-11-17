@@ -26,12 +26,12 @@ describe("withOwnDomainTwins", () => {
 		expect(
 			withOwnDomainTwins([
 				"http://localhost:3000",
-				"https://notsuperset.sh",
+				"https://notorganon.sh",
 				undefined,
 				"",
 				false,
 			]),
-		).toEqual(["http://localhost:3000", "https://notsuperset.sh"]);
+		).toEqual(["http://localhost:3000", "https://notorganon.sh"]);
 	});
 });
 
@@ -39,7 +39,7 @@ describe("isOwnHost", () => {
 	it("matches both root domains and their subdomains only", () => {
 		expect(isOwnHost("superset.sh")).toBe(true);
 		expect(isOwnHost("app.paradev.com")).toBe(true);
-		expect(isOwnHost("evilparadev.com")).toBe(false);
+		expect(isOwnHost("evilorganon.com")).toBe(false);
 		expect(isOwnHost("paradev.com.evil.io")).toBe(false);
 	});
 });

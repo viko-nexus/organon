@@ -4,7 +4,7 @@ import {
 	CommandGroup,
 	CommandList,
 	CommandSeparator,
-} from "@superset/ui/command";
+} from "@organon/ui/command";
 import { useMemo } from "react";
 import { FileResultItem } from "renderer/components/FileResultItem";
 import { matchRecentFiles } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useRecentlyViewedFiles";

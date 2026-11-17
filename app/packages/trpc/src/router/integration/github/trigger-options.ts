@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { githubRepositories } from "@superset/db/schema";
-import { findProviderIdentity } from "@superset/db/utils";
+import { db } from "@organon/db/client";
+import { githubRepositories } from "@organon/db/schema";
+import { findProviderIdentity } from "@organon/db/utils";
 import { desc, eq } from "drizzle-orm";
 import { installationOctokit } from "../../../lib/sandbox/clone-token";
 import type { TriggerOptionSource } from "../trigger-options";

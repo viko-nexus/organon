@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { isGithubAttachmentUrl } from "@superset/shared/github-attachment";
+import { isGithubAttachmentUrl } from "@organon/shared/github-attachment";
 import { type CSSProperties, useState } from "react";
 import { LuImageOff } from "react-icons/lu";
 import { useMarkdownResources } from "renderer/components/MarkdownRenderer/providers/MarkdownResourceProvider";

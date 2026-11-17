@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { useEffect, useRef } from "react";
 import type { MessageEmojiSuggestion } from "../../../../types";
 

@@ -3,8 +3,8 @@ import {
 	reconcileOrganizationPlugins,
 	skillsRoot,
 	syncPlugins,
-} from "@superset/agent-setup";
-import { boolean, CLIError, table } from "@superset/cli-framework";
+} from "@organon/agent-setup";
+import { boolean, CLIError, table } from "@organon/cli-framework";
 import { createApiClient } from "../../../lib/api-client";
 import { command } from "../../../lib/command";
 import { withPluginHints } from "../../../lib/plugins/errors";

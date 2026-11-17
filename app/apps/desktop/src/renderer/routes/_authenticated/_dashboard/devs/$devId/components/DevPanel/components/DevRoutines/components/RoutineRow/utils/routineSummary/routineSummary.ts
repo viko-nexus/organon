@@ -1,5 +1,5 @@
-import { formatDateTime } from "@superset/i18n/format";
-import { describeSchedule } from "@superset/shared/rrule";
+import { formatDateTime } from "@organon/i18n/format";
+import { describeSchedule } from "@organon/shared/rrule";
 import type { Routine } from "../../../../types";
 import { cadenceOf } from "../../../../utils/scheduleForm";
 

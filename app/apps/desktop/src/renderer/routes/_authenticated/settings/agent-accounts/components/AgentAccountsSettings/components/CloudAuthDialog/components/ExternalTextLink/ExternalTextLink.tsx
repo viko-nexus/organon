@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { ArrowUpRight } from "lucide-react";
 import { FOCUS_RING } from "../../constants";
 

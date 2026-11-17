@@ -1,14 +1,14 @@
 import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import { Label } from "@superset/ui/label";
+import { i18n } from "@organon/i18n";
+import { Label } from "@organon/ui/label";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
+} from "@organon/ui/select";
 import { useCallback } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 

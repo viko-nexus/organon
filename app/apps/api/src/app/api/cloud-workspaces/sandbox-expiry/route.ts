@@ -1,4 +1,4 @@
-import { watchSandboxExpiry } from "@superset/trpc/cloud-workspace-sandbox-expiry";
+import { watchSandboxExpiry } from "@organon/trpc/cloud-workspace-sandbox-expiry";
 import { z } from "zod";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 

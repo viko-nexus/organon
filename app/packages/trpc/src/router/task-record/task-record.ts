@@ -1,4 +1,4 @@
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import {
 	attachments,
 	channelMembers,
@@ -15,7 +15,7 @@ import {
 	taskStatuses,
 	tasks,
 	users,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";

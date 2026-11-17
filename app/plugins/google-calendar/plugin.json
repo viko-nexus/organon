@@ -4,7 +4,7 @@
 	"version": "1.0.2",
 	"description": "Read and manage your Google Calendar: find events, check free time, and schedule meetings.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -12,7 +12,7 @@
 	"license": "MIT",
 	"keywords": ["google", "calendar", "events", "meetings", "scheduling"],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Google Calendar",
 				"category": "Productivity",

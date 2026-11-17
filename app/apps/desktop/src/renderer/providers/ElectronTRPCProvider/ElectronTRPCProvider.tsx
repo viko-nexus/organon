@@ -1,7 +1,7 @@
 import {
 	CLOUD_QUERY_KEY_ROOT,
 	CloudClientProvider,
-} from "@superset/cloud-client";
+} from "@organon/cloud-client";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import {
 	defaultShouldDehydrateQuery,
@@ -82,7 +82,7 @@ const persister = createAsyncStoragePersister({
 			await del(key);
 		},
 	},
-	key: "superset-rq-cache",
+	key: "organon-rq-cache",
 	// Every cache event re-serializes the whole persisted set on the main
 	// thread, including events from queries that are never persisted.
 	throttleTime: 10_000,

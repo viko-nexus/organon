@@ -10,7 +10,7 @@ import { rm } from "node:fs/promises";
 import { homedir, platform } from "node:os";
 import { join, resolve, sep } from "node:path";
 import { promisify } from "node:util";
-import { resolveAmbientCodexHome } from "@superset/agent-setup";
+import { resolveAmbientCodexHome } from "@organon/agent-setup";
 import { keychainServicesForConfigDir } from "./profiles";
 
 const execFileAsync = promisify(execFile);

@@ -1,24 +1,24 @@
-# Paradev TypeScript SDK
+# Organon TypeScript SDK
 
-Typed wrapper around the Paradev API for cloud workspaces: sandboxes Paradev runs for your organization, and the terminals and agents inside them. Follows the [`superset` CLI](https://docs.paradev.com/cli/getting-started) — same procedures, same shapes.
+Typed wrapper around the Organon API for cloud workspaces: sandboxes Organon runs for your organization, and the terminals and agents inside them. Follows the [`organon` CLI](https://docs.paradev.com/cli/getting-started) — same procedures, same shapes.
 
 Full docs: **<https://docs.paradev.com/sdk/getting-started>**
 
 ## Install
 
 ```bash
-npm install @superset_sh/sdk
-# or: bun add @superset_sh/sdk
+npm install @organon_sh/sdk
+# or: bun add @organon_sh/sdk
 ```
 
 ## Quickstart
 
 ```ts
-import Superset from '@superset_sh/sdk';
+import Organon from '@organon_sh/sdk';
 
-const client = new Superset({
-  apiKey: process.env.SUPERSET_API_KEY,             // sk_live_…
-  organizationId: process.env.SUPERSET_ORGANIZATION_ID, // required for most resources
+const client = new Organon({
+  apiKey: process.env.ORGANON_API_KEY,             // sk_live_…
+  organizationId: process.env.ORGANON_ORGANIZATION_ID, // required for most resources
 });
 
 // Start a cloud workspace from an environment, with an agent on first boot
@@ -51,14 +51,14 @@ await client.tasks.update({ id: task.id, statusId: '<uuid>' });
 await client.workspaces.delete(workspace.id);
 ```
 
-Both `apiKey` and `organizationId` are picked up automatically from `SUPERSET_API_KEY` / `SUPERSET_ORGANIZATION_ID` environment variables — you can omit them in the constructor.
+Both `apiKey` and `organizationId` are picked up automatically from `ORGANON_API_KEY` / `ORGANON_ORGANIZATION_ID` environment variables — you can omit them in the constructor.
 
-Find your `organizationId` via `superset organization list` in the CLI, or in the URL of any org dashboard.
+Find your `organizationId` via `organon organization list` in the CLI, or in the URL of any org dashboard.
 
 ## Configuration
 
 ```ts
-const client = new Superset({
+const client = new Organon({
   apiKey: 'sk_live_…',
   organizationId: '…',
   baseURL: 'https://api.superset.sh',     // override for staging / self-hosted
@@ -73,7 +73,7 @@ Keys starting with `sk_live_` or `sk_test_` are sent as `x-api-key`; anything el
 ## Errors
 
 ```ts
-import { APIError, NotFoundError, RateLimitError } from '@superset_sh/sdk';
+import { APIError, NotFoundError, RateLimitError } from '@organon_sh/sdk';
 
 try {
   await client.tasks.create({ title: '' });
@@ -85,7 +85,7 @@ try {
 
 ## Two transport paths
 
-Most methods hit `api.superset.sh` directly. `terminals.*` and `agents.create` run inside a workspace's sandbox: the SDK asks the API for a short-lived ticket for that workspace (waking its sandbox if it had stopped), caches it, and calls the sandbox through Paradev's gate with it. Your API key is only ever sent to the API.
+Most methods hit `api.superset.sh` directly. `terminals.*` and `agents.create` run inside a workspace's sandbox: the SDK asks the API for a short-lived ticket for that workspace (waking its sandbox if it had stopped), caches it, and calls the sandbox through Organon's gate with it. Your API key is only ever sent to the API.
 
 The workspace must be `awake` or `asleep`; otherwise the ticket request fails with a `412`.
 

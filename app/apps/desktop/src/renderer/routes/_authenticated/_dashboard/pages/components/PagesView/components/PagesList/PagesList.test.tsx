@@ -7,7 +7,7 @@ import {
 	mock,
 	test,
 } from "bun:test";
-import type { AppRouter } from "@superset/trpc";
+import type { AppRouter } from "@organon/trpc";
 import type { TRPCLink } from "@trpc/client";
 
 (

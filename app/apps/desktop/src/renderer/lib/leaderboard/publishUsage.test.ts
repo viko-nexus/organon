@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { MAX_BACKFILL_DAYS } from "@superset/trpc/leaderboard-periods";
+import { MAX_BACKFILL_DAYS } from "@organon/trpc/leaderboard-periods";
 import { chunkRows, launchBackfillDays } from "./publishUsage";
 
 const rows = (...days: string[]) => days.map((day) => ({ day }));

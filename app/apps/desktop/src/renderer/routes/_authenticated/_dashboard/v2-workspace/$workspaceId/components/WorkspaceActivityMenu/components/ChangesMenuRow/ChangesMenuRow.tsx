@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { GitCompareArrows } from "lucide-react";
 import type { ChangesPillStats } from "../../../../utils/changesPillStats";
 import { ChangesStats } from "../../../ChangesStats";

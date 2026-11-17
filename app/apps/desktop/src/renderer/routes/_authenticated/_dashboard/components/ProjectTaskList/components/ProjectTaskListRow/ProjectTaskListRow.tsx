@@ -1,5 +1,5 @@
-import type { RouterOutputs } from "@superset/trpc";
-import { AvatarStack } from "@superset/ui/atoms/AvatarStack";
+import type { RouterOutputs } from "@organon/trpc";
+import { AvatarStack } from "@organon/ui/atoms/AvatarStack";
 import { CloudTaskIcon } from "renderer/routes/_authenticated/_dashboard/components/CloudTaskIcon";
 
 type ProjectRecord = RouterOutputs["taskProject"]["get"];

@@ -90,7 +90,7 @@ const CODEX_SHARE: SessionShareSpec = {
 	providerHomes: [],
 };
 
-const MERGE_SUFFIX = ".superset-merge";
+const MERGE_SUFFIX = ".organon-merge";
 const HISTORY_OFFSET_SUFFIX = ".offset";
 
 /** Real path when the dir exists (a symlink alias of a protected dir must

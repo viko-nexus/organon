@@ -17,7 +17,7 @@ import baseConfig, {
 import pkg from "./package.json";
 import { localizeMacDisplayName } from "./scripts/localize-display-name";
 
-const productName = "Superset Canary";
+const productName = "Organon Canary";
 const displayName = `${baseDisplayName} Canary`;
 const canaryMacIconPath = join(pkg.resources, "build/icons/icon-canary.icns");
 const canaryLinuxIconPath = join(pkg.resources, "build/icons/icon-canary.png");
@@ -25,14 +25,14 @@ const canaryWinIconPath = join(pkg.resources, "build/icons/icon-canary.ico");
 
 const config: Configuration = {
 	...baseConfig,
-	appId: "com.superset.desktop.canary",
+	appId: "com.vikonexus.organon.canary",
 	productName,
 	afterPack: localizeMacDisplayName(displayName),
 
 	publish: {
 		provider: "github",
-		owner: "paradevai",
-		repo: "paradev",
+		owner: "organonai",
+		repo: "organon",
 		releaseType: "prerelease",
 	},
 
@@ -45,7 +45,7 @@ const config: Configuration = {
 	mac: {
 		...baseConfig.mac,
 		...(existsSync(canaryMacIconPath) ? { icon: canaryMacIconPath } : {}),
-		artifactName: `Superset-Canary-\${version}-\${arch}.\${ext}`,
+		artifactName: `Organon-Canary-\${version}-\${arch}.\${ext}`,
 		extendInfo: {
 			...baseConfig.mac?.extendInfo,
 			CFBundleName: productName,
@@ -61,13 +61,13 @@ const config: Configuration = {
 			...baseConfig.linux?.desktop,
 			entry: { ...baseConfig.linux?.desktop?.entry, Name: displayName },
 		},
-		artifactName: `superset-canary-\${version}-\${arch}.\${ext}`,
+		artifactName: `organon-canary-\${version}-\${arch}.\${ext}`,
 	},
 
 	win: {
 		...baseConfig.win,
 		...(existsSync(canaryWinIconPath) ? { icon: canaryWinIconPath } : {}),
-		artifactName: `Superset-Canary-\${version}-\${arch}.\${ext}`,
+		artifactName: `Organon-Canary-\${version}-\${arch}.\${ext}`,
 	},
 };
 

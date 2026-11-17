@@ -1,11 +1,11 @@
-import { CLIError } from "@superset/cli-framework";
-import type { AppRouter as HostServiceRouter } from "@superset/host-service/trpc";
-import { getHostId } from "@superset/shared/host-info";
+import { CLIError } from "@organon/cli-framework";
+import type { AppRouter as HostServiceRouter } from "@organon/host-service/trpc";
+import { getHostId } from "@organon/shared/host-info";
 import {
 	buildHostRoutingKey,
 	CLOUD_HOST_ID,
-	SUPERSET_USER_ID_HEADER,
-} from "@superset/shared/host-routing";
+	ORGANON_USER_ID_HEADER,
+} from "@organon/shared/host-routing";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import SuperJSON from "superjson";
 import type { ApiClient } from "../api-client";
@@ -61,13 +61,13 @@ export async function resolveHostTarget(
 		if (!manifest) {
 			throw new CLIError(
 				"Host service for this machine isn't running",
-				"Run: superset start",
+				"Run: organon start",
 			);
 		}
 		if (!isProcessAlive(manifest.pid)) {
 			throw new CLIError(
 				"Host service manifest is stale (recorded PID is dead)",
-				"Run: superset start",
+				"Run: organon start",
 			);
 		}
 		return {
@@ -80,10 +80,10 @@ export async function resolveHostTarget(
 						transformer: SuperJSON,
 						headers: {
 							Authorization: `Bearer ${manifest.authToken}`,
-							"x-superset-client-machine-id": localHostId,
+							"x-organon-client-machine-id": localHostId,
 							// Names the user to the local host so it can stamp
 							// createdByUserId; the relay does this for remote hosts.
-							...(userId ? { [SUPERSET_USER_ID_HEADER]: userId } : {}),
+							...(userId ? { [ORGANON_USER_ID_HEADER]: userId } : {}),
 						},
 					}),
 				],
@@ -98,7 +98,7 @@ export async function resolveHostTarget(
 	if (targetHostId.toLowerCase() === CLOUD_HOST_ID) {
 		throw new CLIError(
 			"`--host cloud` is not one host: each cloud workspace runs its own",
-			"Name the workspace: `superset snapshot --host cloud --workspace <id>`, or a workspace command such as `superset sessions list --workspace <id>`",
+			"Name the workspace: `organon snapshot --host cloud --workspace <id>`, or a workspace command such as `organon sessions list --workspace <id>`",
 		);
 	}
 
@@ -116,7 +116,7 @@ export async function resolveHostTarget(
 					// A cloud workspace has no bearer; its firewall adds its credential.
 					headers: {
 						...(userJwt ? { Authorization: `Bearer ${userJwt}` } : {}),
-						"x-superset-client-machine-id": localHostId,
+						"x-organon-client-machine-id": localHostId,
 					},
 				}),
 			],

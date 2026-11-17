@@ -1,5 +1,5 @@
 {
-	"extends": "@superset/typescript/next.json",
+	"extends": "@organon/typescript/next.json",
 	"compilerOptions": {
 		"paths": {
 			"@/*": ["./src/*"]

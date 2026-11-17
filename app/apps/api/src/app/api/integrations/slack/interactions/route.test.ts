@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from "bun:test";
-import { db } from "@superset/db/client";
-import * as connectors from "@superset/trpc/connectors";
+import { db } from "@organon/db/client";
+import * as connectors from "@organon/trpc/connectors";
 import { posthog } from "@/lib/analytics";
 import { stub } from "../../../../../../test/stub";
 import * as appHomeOpened from "../events/process-app-home-opened";

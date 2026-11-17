@@ -1,4 +1,4 @@
-import { CLOUD_QUERY_KEY_ROOT } from "@superset/cloud-client";
+import { CLOUD_QUERY_KEY_ROOT } from "@organon/cloud-client";
 import {
 	createContext,
 	type ReactNode,

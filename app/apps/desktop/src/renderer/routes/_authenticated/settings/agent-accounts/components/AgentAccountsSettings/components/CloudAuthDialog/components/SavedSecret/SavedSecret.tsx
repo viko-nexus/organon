@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { Input } from "@superset/ui/input";
-import { cn } from "@superset/ui/utils";
+import { Input } from "@organon/ui/input";
+import { cn } from "@organon/ui/utils";
 import { Pencil } from "lucide-react";
 import { FOCUS_RING } from "../../constants";
 

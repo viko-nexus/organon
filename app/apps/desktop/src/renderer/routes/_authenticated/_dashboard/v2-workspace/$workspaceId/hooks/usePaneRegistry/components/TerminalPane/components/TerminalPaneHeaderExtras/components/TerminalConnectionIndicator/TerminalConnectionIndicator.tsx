@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
+import { errorMessage } from "@organon/i18n/errors";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -9,12 +9,12 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/ui/alert-dialog";
+import { Button } from "@organon/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { Loader2, RotateCw, TriangleAlert } from "lucide-react";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import {

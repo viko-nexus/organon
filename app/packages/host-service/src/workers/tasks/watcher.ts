@@ -5,7 +5,7 @@ import {
 	type FindNestedRepoRootsOptions,
 	type FindNestedRepoRootsResult,
 	findNestedRepoRoots,
-} from "@superset/workspace-fs/watch-scan";
+} from "@organon/workspace-fs/watch-scan";
 import { listGitIgnoredDirs } from "../../runtime/git/ignored-dirs.ts";
 import { defineWorkerTask } from "../define-worker-task.ts";
 

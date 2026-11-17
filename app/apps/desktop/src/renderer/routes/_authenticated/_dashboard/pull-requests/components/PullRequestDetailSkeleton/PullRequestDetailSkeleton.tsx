@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import type { PullRequestPreview } from "../../hooks/usePullRequestListPreview";
 import { PullRequestSkeleton as Skeleton } from "../PullRequestSkeleton";
 import { PullRequestPreviewHeader } from "./components/PullRequestPreviewHeader";

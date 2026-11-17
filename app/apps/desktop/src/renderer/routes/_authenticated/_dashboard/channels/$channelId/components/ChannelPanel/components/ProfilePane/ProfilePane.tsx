@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { formatDate } from "@superset/i18n/format";
+import { formatDate } from "@organon/i18n/format";
 import { LuCalendar, LuMail } from "react-icons/lu";
 import { useUserPresence } from "renderer/stores/org-presence";
 import { useOrgMember } from "../../../../hooks/useOrgMember";

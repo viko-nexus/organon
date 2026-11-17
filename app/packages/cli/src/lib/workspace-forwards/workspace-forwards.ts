@@ -1,4 +1,4 @@
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import type { ApiClient } from "../api-client";
 
 export interface ForwardRow {
@@ -10,7 +10,7 @@ export interface ForwardRow {
 }
 
 export function forwardsWorkspaceId(option: string | null | undefined): string {
-	const id = option ?? process.env.SUPERSET_WORKSPACE_ID;
+	const id = option ?? process.env.ORGANON_WORKSPACE_ID;
 	if (!id) {
 		throw new CLIError(
 			"No workspace",

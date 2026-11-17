@@ -1,5 +1,5 @@
-import type { SessionSnapshot } from "@superset/chat/core";
-import type { Decision, Item } from "@superset/chat/protocol";
+import type { SessionSnapshot } from "@organon/chat/core";
+import type { Decision, Item } from "@organon/chat/protocol";
 import { createContext, useContext } from "react";
 
 export type NestedItemsContextValue = {

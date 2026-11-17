@@ -10,7 +10,7 @@ Reference: This plan follows conventions from `AGENTS.md` and the ExecPlan templ
 
 ## Purpose / Big Picture
 
-Today every AI chat session in Superset is executed by `mastracode` (the "mastra harness"), wrapped twice — once in the desktop Electron main process and once in the host-service — and every client learns about session progress by polling snapshots at 250ms. Message history lives inside mastra's private memory store, the host cannot report which model a session is running, and mobile talks to the host through a hand-written, lossy type facade that nothing enforces.
+Today every AI chat session in Organon is executed by `mastracode` (the "mastra harness"), wrapped twice — once in the desktop Electron main process and once in the host-service — and every client learns about session progress by polling snapshots at 250ms. Message history lives inside mastra's private memory store, the host cannot report which model a session is running, and mobile talks to the host through a hand-written, lossy type facade that nothing enforces.
 
 After this change:
 
@@ -30,7 +30,7 @@ Demonstrable outcome: run the desktop app, open a v2 workspace, start a chat tha
 
 ## Open Questions
 
-- **Q1 — Anthropic credentials for host-spawned sessions.** Options: (a) rely on the host machine's existing Claude Code login (`~/.claude` OAuth), (b) inject `ANTHROPIC_API_KEY` via `Options.env` from Superset-provisioned credentials (analogous to today's `runtimeResolver.prepareRuntimeEnv()`). Impacts Milestone 0 and 2. → Decision Log D9 placeholder. *(Resolved later, outside this draft: option a.)*
+- **Q1 — Anthropic credentials for host-spawned sessions.** Options: (a) rely on the host machine's existing Claude Code login (`~/.claude` OAuth), (b) inject `ANTHROPIC_API_KEY` via `Options.env` from Organon-provisioned credentials (analogous to today's `runtimeResolver.prepareRuntimeEnv()`). Impacts Milestone 0 and 2. → Decision Log D9 placeholder. *(Resolved later, outside this draft: option a.)*
 - **Q2 — Web app (`apps/web`) migration.** It talks to the host with hand-rolled fetch calls today. Out of scope here unless trivially cheap after Milestone 3; confirm. → Decision Log D10 placeholder. *(Resolved later: out of scope.)*
 - **Q3 — Idle process policy.** One Claude subprocess per active session; propose dispose after 30 minutes idle and resume on demand via `Options.resume` (cheap because transcripts persist as JSONL). Needs product sign-off on the resume latency tradeoff (~1–3s to respawn). → Decision Log D11 placeholder. *(Resolved later: no disposal — keep alive forever.)*
 - **Q4 — Retention/GC of JSONL transcripts** on the host disk. Not blocking; decide before GA. → Decision Log D12 placeholder. *(Resolved later: out of scope.)*
@@ -71,7 +71,7 @@ Demonstrable outcome: run the desktop app, open a v2 workspace, start a chat tha
 - Decision D5: Real-time transport is **SSE for direct connections and WebSocket through the relay**, both carrying identical sequence-numbered envelope frames. Delivery is at-least-once with client-side dedup by `seq`; gaps heal via snapshot re-sync (see "Stream protocol" below). No relay protocol changes.
   Rationale: neither SSE nor WS guarantees delivery by itself; the seq/cursor design makes the transport interchangeable and reconnects lossless within the journal window. The relay already proxies WS channels; extending it to stream HTTP is avoidable work.
   Date/Author: 2026-07-09 / Kirill (directional) + Claude (mechanism).
-- Decision D6: **Transcript truth is the Claude SDK's native JSONL persistence** on the host (`~/.claude/projects/...`), read through `getSessionMessages` (paginated). Host SQLite gains only a small `agent_sessions` registry table (superset-session-id ↔ claude-session-id ↔ workspace ↔ last state snapshot). The SDK's alpha `SessionStore` interface is not used.
+- Decision D6: **Transcript truth is the Claude SDK's native JSONL persistence** on the host (`~/.claude/projects/...`), read through `getSessionMessages` (paginated). Host SQLite gains only a small `agent_sessions` registry table (organon-session-id ↔ claude-session-id ↔ workspace ↔ last state snapshot). The SDK's alpha `SessionStore` interface is not used.
   Rationale: pagination, resume, and fork come for free and stay correct across SDK upgrades; the alpha store API is a stability risk with no payoff for v1.
   Date/Author: 2026-07-09 / Claude, open to challenge.
 - Decision D7: `packages/session-protocol` depends on `@anthropic-ai/claude-agent-sdk` as a regular dependency but only ever `import type`s it (plus the pure-types `/sdk-tools` subpath). Its shipped runtime code is zod schemas and the small stream-client helper — all React-Native-safe. Enforcement: a lint-greppable rule, `import { ... } from '@anthropic-ai/claude-agent-sdk'` (non-type) is forbidden in this package.
@@ -127,12 +127,12 @@ host-local ownership boundary:
 | Dimension | Selected ACP implementation | This direct-SDK fallback |
 |---|---|---|
 | Agent owner | Adapter child owns the SDK Query; host speaks ACP over stdio. | Host owns the SDK Query and input queue directly. |
-| Client delivery | ACP updates are wrapped in Superset seq envelopes. | SDK messages must be normalized into equivalent Superset envelopes. |
+| Client delivery | ACP updates are wrapped in Organon seq envelopes. | SDK messages must be normalized into equivalent Organon envelopes. |
 | Human interaction | Tool/plan approvals work today; structured questions require ACP form elicitation to be wired. | Tool approvals, plan approval, and `AskUserQuestion` all park in `canUseTool` callbacks directly. |
 | Settings/control | Adapter-reported config and mode operations. | Direct Query methods and host-authored state projection. |
 | Reconnect | Host journal + cursor replay/reset. | Same host journal + cursor replay/reset; no SDK resume is involved in a client reconnect. |
 | Process death/restart | Dead sessions disappear; host restart loses them. | Same final v1 behavior despite the SDK's optional persisted resume capabilities. |
-| Cost/risk | Extra process/translation layer and adapter/integration capability lag; less Superset-owned protocol code. | Fewer runtime layers and fastest SDK feature access; more custom lifecycle, normalization, and vendor coupling. |
+| Cost/risk | Extra process/translation layer and adapter/integration capability lag; less Organon-owned protocol code. | Fewer runtime layers and fastest SDK feature access; more custom lifecycle, normalization, and vendor coupling. |
 
 The direct path becomes preferable only if adapter or integration lag—especially leaving structured elicitation unwired—costs more than owning this additional runtime and protocol surface. Until then it remains a fallback, not parallel implementation work.
 
@@ -140,7 +140,7 @@ The direct path becomes preferable only if adapter or integration lag—especial
 
 ### The protocol package (`packages/session-protocol`)
 
-Create `packages/session-protocol` (`@superset/session-protocol`), following the repo's package conventions (see `packages/shared` for tsconfig/package.json shape). Dependencies: `@anthropic-ai/claude-agent-sdk` (types only — Decision D7), `zod`. Source layout:
+Create `packages/session-protocol` (`@organon/session-protocol`), following the repo's package conventions (see `packages/shared` for tsconfig/package.json shape). Dependencies: `@anthropic-ai/claude-agent-sdk` (types only — Decision D7), `zod`. Source layout:
 
 ```
 packages/session-protocol/
@@ -192,7 +192,7 @@ export interface PendingPermissionRequest {
 }
 
 export interface SessionScopedState {
-  sessionId: string;            // Superset session id (= cloud chat_sessions.id)
+  sessionId: string;            // Organon session id (= cloud chat_sessions.id)
   claudeSessionId: string | null; // from system:init; null until first init
   workspaceId: string;
   harness: HarnessKind;
@@ -240,11 +240,11 @@ New `SessionManager` class replacing `ChatRuntimeManager`:
 - `attach`-time reads never touch the process: `getState()` returns the in-memory state; `getMessages()` calls the SDK's `getSessionMessages(claudeSessionId, …)` against the JSONL transcript (works even when the process is disposed).
 - `sendMessage` pushes into the input queue (creating/resuming the process first if `status === 'exited'`, via `Options.resume: claudeSessionId`). Model/effort changes ride either the dedicated procedures (`setModel` → `query.setModel`) or per-message metadata for parity with today's UX; both end with a `state` broadcast so **every attached client sees the authoritative current model** (fixes the gap called out in PR #5536).
 - `respondToPermission({ requestId, response })` resolves the deferred exactly once; late duplicates from other clients get a typed `ALREADY_RESOLVED` error; resolution broadcasts `permission_resolved` + `state`.
-- Registry: new host SQLite table `agent_sessions { id (pk, superset session id), workspace_id, claude_session_id, harness, status_snapshot (json), created_at, last_active_at }`, written through the existing drizzle setup in `packages/host-service/src/db/schema.ts` + a migration in the host-service migrations folder (this is host-local SQLite — the Neon/cloud migration rules in `AGENTS.md` do not apply, but never hand-edit generated migration files). The registry is what makes `sessions.list` and resume-after-host-restart work.
+- Registry: new host SQLite table `agent_sessions { id (pk, organon session id), workspace_id, claude_session_id, harness, status_snapshot (json), created_at, last_active_at }`, written through the existing drizzle setup in `packages/host-service/src/db/schema.ts` + a migration in the host-service migrations folder (this is host-local SQLite — the Neon/cloud migration rules in `AGENTS.md` do not apply, but never hand-edit generated migration files). The registry is what makes `sessions.list` and resume-after-host-restart work.
 
 ### The API (`packages/host-service/src/trpc/router/sessions/`)
 
-New `sessions` router (replaces the `chat` router), every input/output validated by `@superset/session-protocol` zod schemas:
+New `sessions` router (replaces the `chat` router), every input/output validated by `@organon/session-protocol` zod schemas:
 
 ```
 sessions.list({ workspaceId?, cursor?, limit })      → { items: SessionScopedState[], nextCursor }
@@ -267,9 +267,9 @@ sessions.getCatalog({ sessionId })                   → { models, commands }   
 
 ### The clients
 
-- `@superset/session-protocol/client` ships `subscribeToSession({ transport: 'sse' | 'ws', url, since, onEnvelope, onReset, signal })` — a small dependency-free helper implementing reconnect + cursor + gap-detection + reset-resync callbacks. RN-safe (WS is native in RN; SSE path uses `fetch` streaming and is used only where available).
+- `@organon/session-protocol/client` ships `subscribeToSession({ transport: 'sse' | 'ws', url, since, onEnvelope, onReset, signal })` — a small dependency-free helper implementing reconnect + cursor + gap-detection + reset-resync callbacks. RN-safe (WS is native in RN; SSE path uses `fetch` streaming and is used only where available).
 - Desktop v2: replace `useWorkspaceChatDisplay` polling with a new hook (co-located per repo structure rules) that does `sessions.get` + first page of `sessions.getMessages` + `subscribeToSession`, folding envelopes into local state. A shared view-model adapter (`toUiMessages(items, liveEnvelopes)`) maps Anthropic content blocks (`text`, `thinking`, `tool_use`, `tool_result`) onto the existing chat UI part renderers; pending permissions render from `state.pendingPermissions` by `toolName` (`AskUserQuestion` → question card with typed `AskUserQuestionInput`; `ExitPlanMode` → plan approval card; everything else → tool approval card with `title`/`description` from the request).
-- Mobile: delete `apps/mobile/lib/trpc/host-chat-types.ts`; import `@superset/session-protocol`; replace `useChatThread`'s 250ms `getSnapshot` polling with the WS subscribe + snapshot flow. The model chip binds to `state.model` — cross-client switches finally reflect.
+- Mobile: delete `apps/mobile/lib/trpc/host-chat-types.ts`; import `@organon/session-protocol`; replace `useChatThread`'s 250ms `getSnapshot` polling with the WS subscribe + snapshot flow. The model chip binds to `state.model` — cross-client switches finally reflect.
 
 ### The excision
 

@@ -1,7 +1,7 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Kbd, KbdGroup } from "@superset/ui/kbd";
+import { Button } from "@organon/ui/button";
+import { Kbd, KbdGroup } from "@organon/ui/kbd";
 import { MessageSquareIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useHotkeyDisplay } from "renderer/hotkeys";

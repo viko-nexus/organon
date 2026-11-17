@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import type { MergeMethod } from "@superset/shared/pull-request-merge-methods";
+import type { MergeMethod } from "@organon/shared/pull-request-merge-methods";
 
 export function useMergeMethodLabels(): Record<MergeMethod, string> {
 	const { t } = useLingui();

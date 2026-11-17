@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import { errorMessage } from "@organon/i18n/errors";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { getBranchLoadFailure } from "../../utils/getBranchLoadFailure";
 
 const ACTION_CLASS =

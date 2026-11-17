@@ -1,4 +1,4 @@
-import { getRoleLevel, type OrganizationRole } from "@superset/shared/auth";
+import { getRoleLevel, type OrganizationRole } from "@organon/shared/auth";
 import { githubUserTokenFor } from "../github-user";
 import { memberRole } from "./access";
 

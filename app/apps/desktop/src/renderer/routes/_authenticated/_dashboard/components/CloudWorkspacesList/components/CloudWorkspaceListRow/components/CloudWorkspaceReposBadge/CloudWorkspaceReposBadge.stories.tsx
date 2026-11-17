@@ -12,7 +12,7 @@ const meta = {
 		),
 	],
 	args: {
-		repos: ["superset-sh/superset"],
+		repos: ["organon-sh/organon"],
 		onOpenRepo: fn(),
 	},
 } satisfies Meta<typeof CloudWorkspaceReposBadge>;
@@ -25,15 +25,15 @@ export const One: Story = {};
 export const Several: Story = {
 	args: {
 		repos: [
-			"superset-sh/superset",
-			"superset-sh/docs",
-			"superset-sh/marketing-site",
+			"organon-sh/organon",
+			"organon-sh/docs",
+			"organon-sh/marketing-site",
 		],
 	},
 };
 
 export const NoOwner: Story = {
-	args: { repos: ["superset"] },
+	args: { repos: ["organon"] },
 };
 
 export const Empty: Story = {

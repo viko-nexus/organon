@@ -3,8 +3,8 @@ import type {
 	PromptInputCommand,
 	PromptInputLocalFiles,
 	PromptInputProps,
-} from "@superset/chat-ui/PromptInput";
-import { PromptInput } from "@superset/chat-ui/PromptInput";
+} from "@organon/chat-ui/PromptInput";
+import { PromptInput } from "@organon/chat-ui/PromptInput";
 import { useCallback, useMemo } from "react";
 import { track } from "renderer/lib/analytics";
 import { electronTrpcClient } from "renderer/lib/trpc-client";

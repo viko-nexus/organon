@@ -9,8 +9,8 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	AlertDialogTrigger,
-} from "@superset/ui/alert-dialog";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/alert-dialog";
+import { cn } from "@organon/ui/utils";
 import { LuBookmark, LuPlus, LuX } from "react-icons/lu";
 import { WindowControlsInset } from "renderer/routes/_authenticated/_dashboard/components/WindowControlsInset";
 import {

@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { SiLinear } from "react-icons/si";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";

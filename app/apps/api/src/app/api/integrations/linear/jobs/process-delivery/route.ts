@@ -1,6 +1,6 @@
 import type { LinearWebhookPayload } from "@linear/sdk/webhooks";
-import { db } from "@superset/db/client";
-import { webhookEvents } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { webhookEvents } from "@organon/db/schema";
 import { eq, sql } from "drizzle-orm";
 
 import { verifyQstashRequest } from "@/lib/verifyQstash";

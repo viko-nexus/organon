@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { githubInstallations } from "@superset/db/schema";
-import { organizationSyncsNow } from "@superset/trpc/sync-policy";
+import { db } from "@organon/db/client";
+import { githubInstallations } from "@organon/db/schema";
+import { organizationSyncsNow } from "@organon/trpc/sync-policy";
 import { Client } from "@upstash/qstash";
 import { and, eq, ne } from "drizzle-orm";
 import { env } from "@/env";

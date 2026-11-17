@@ -13,7 +13,7 @@ import {
 import { organizations, users } from "./auth";
 
 /**
- * GitHub App installations linked to Superset organizations.
+ * GitHub App installations linked to Organon organizations.
  * One organization can connect several GitHub accounts, one row each.
  */
 export const githubInstallations = pgTable(
@@ -21,7 +21,7 @@ export const githubInstallations = pgTable(
 	{
 		id: uuid().primaryKey().defaultRandom(),
 
-		// Link to Superset organization
+		// Link to Organon organization
 		organizationId: uuid("organization_id")
 			.notNull()
 			.references(() => organizations.id, { onDelete: "cascade" }),

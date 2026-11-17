@@ -2,7 +2,7 @@ import type {
 	CreatePaneInput,
 	RendererContext,
 	WorkspaceStore,
-} from "@superset/panes";
+} from "@organon/panes";
 import type { StoreApi } from "zustand/vanilla";
 import type { PaneTarget, PaneViewerData } from "../../../../types";
 

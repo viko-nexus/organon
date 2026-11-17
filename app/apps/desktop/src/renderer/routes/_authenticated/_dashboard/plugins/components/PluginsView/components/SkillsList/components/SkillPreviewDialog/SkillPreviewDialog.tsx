@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
+import { errorMessage } from "@organon/i18n/errors";
+import { Badge } from "@organon/ui/badge";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogClose,
@@ -9,16 +9,16 @@ import {
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
+} from "@organon/ui/dialog";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { toast } from "@superset/ui/sonner";
-import { Switch } from "@superset/ui/switch";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+} from "@organon/ui/dropdown-menu";
+import { toast } from "@organon/ui/sonner";
+import { Switch } from "@organon/ui/switch";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { XIcon } from "lucide-react";
 import { useRef } from "react";
 import {

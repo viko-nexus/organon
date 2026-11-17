@@ -1,5 +1,5 @@
-import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
-import { GOOGLE_SCOPES } from "@superset/trpc/integrations/google";
+import { getBrowserApiUrl } from "@organon/shared/browser-api-url";
+import { GOOGLE_SCOPES } from "@organon/trpc/integrations/google";
 
 import { env } from "@/env";
 import { beginOAuthFlow, STATE_COOKIES } from "@/lib/integrations/oauthFlow";

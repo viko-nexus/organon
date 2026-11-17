@@ -6,8 +6,8 @@ import {
 	FakeHarness,
 	type HarnessFactoryOptions,
 	type HarnessStartOptions,
-} from "@superset/chat-runtime";
-import { createTestRuntime, waitFor } from "@superset/chat-runtime/testing";
+} from "@organon/chat-runtime";
+import { createTestRuntime, waitFor } from "@organon/chat-runtime/testing";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";

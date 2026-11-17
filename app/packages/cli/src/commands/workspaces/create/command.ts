@@ -1,5 +1,5 @@
-import { boolean, CLIError, number, string } from "@superset/cli-framework";
-import { MACHINE_SIZES } from "@superset/shared/billing";
+import { boolean, CLIError, number, string } from "@organon/cli-framework";
+import { MACHINE_SIZES } from "@organon/shared/billing";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
 import { resolveHostTarget } from "../../../lib/host-target";
@@ -14,7 +14,7 @@ export default command({
 		host: string().desc("Create on this host (machineId), or `cloud`"),
 		local: boolean().desc("Create on this machine"),
 		environment: string().desc(
-			"Environment ID a cloud workspace starts from (see: superset environments list); required when several have repositories",
+			"Environment ID a cloud workspace starts from (see: organon environments list); required when several have repositories",
 		),
 		machineSize: string()
 			.enum(...MACHINE_SIZES)
@@ -45,7 +45,7 @@ export default command({
 			"Use --branch exactly as given instead of namespacing it under the project branch prefix",
 		),
 		agent: string().desc(
-			"Agent to spawn after creation. Preset id (`claude`, `codex`, …), HostAgentConfig instance UUID, or `superset`",
+			"Agent to spawn after creation. Preset id (`claude`, `codex`, …), HostAgentConfig instance UUID, or `organon`",
 		),
 		prompt: string().desc(
 			"Initial prompt the agent starts with. Required when --agent is set",
@@ -73,7 +73,7 @@ export default command({
 	run: async ({ ctx, options }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 
 		const defaultHostId = await resolveWorkspaceHost(

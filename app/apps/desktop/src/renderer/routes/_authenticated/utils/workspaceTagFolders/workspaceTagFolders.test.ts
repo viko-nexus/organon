@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { SESSIONS_TAG_SCOPE } from "@superset/shared/workspace-tags";
+import { SESSIONS_TAG_SCOPE } from "@organon/shared/workspace-tags";
 import {
 	applyFolderTagChange,
 	buildSidebarFolderKey,

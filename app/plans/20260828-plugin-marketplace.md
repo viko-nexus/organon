@@ -19,8 +19,8 @@ What ships:
 | --- | --- |
 | Marketplace format | `.agent-marketplace.json`, published from any git repo |
 | Plugin manifest | one `plugin.json` + optional `skills/` per plugin |
-| SDK | `@superset/plugin-sdk`, published; resolution, auth, tools, skills |
-| Local orchestration | `superset plugins` CLI, on top of the SDK |
+| SDK | `@organon/plugin-sdk`, published; resolution, auth, tools, skills |
+| Local orchestration | `organon plugins` CLI, on top of the SDK |
 | Integration proxy | New MCP proxy route in `apps/api`, credentials server-side |
 
 The result is a real product on its own: browse a marketplace, install a plugin, connect your
@@ -32,7 +32,7 @@ top-of-funnel the public roadmap already commits to
 
 | Term | Definition |
 | --- | --- |
-| **Marketplace** | A published list of plugins. One git repo, one `.agent-marketplace.json`. Superset ships a first-party one; companies publish their own. |
+| **Marketplace** | A published list of plugins. One git repo, one `.agent-marketplace.json`. Organon ships a first-party one; companies publish their own. |
 | **Plugin** | The installable unit: a directory with `plugin.json` and optional `skills/`. |
 | **Skill** | A `SKILL.md` folder, per the Agent Skills spec. Materialized to disk by the CLI. |
 | **MCP server** | A remote HTTPS tool server (`streamable-http`), or — first-party marketplace only — a bundled module the host imports. No stdio, no binaries. |
@@ -49,9 +49,9 @@ provenance, or audit. Its own framing: by refusing to define a marketplace, disc
 That is the split this plan takes:
 
 - **Packaging — conform exactly.** Cost is near zero: 17 of the 19 entries in today's
-  `PLUGIN_CATALOG` are already just a name and a URL. Free side effect: Superset plugins load in
+  `PLUGIN_CATALOG` are already just a name and a URL. Free side effect: Organon plugins load in
   any conformant client. That is upside, not an obligation — nothing in this design requires a
-  plugin to work outside Superset.
+  plugin to work outside Organon.
 - **Marketplace, auth, and policy — define them ourselves.** This is the unowned layer. Names
   should be neutral so others can implement them.
 
@@ -61,9 +61,9 @@ Three rules from the spec shape the design more than anything else:
 
 1. **`plugin.json` has a closed field list** — `$schema`, `name`, `version`, `description`,
    `author`, `homepage`, `repository`, `license`, `keywords`, `extensions`. Nothing else.
-   Superset-specific data goes in `extensions`, which the spec designates for exactly this:
+   Organon-specific data goes in `extensions`, which the spec designates for exactly this:
    *"Agent Plugins assigns no semantics to namespace object contents."* We key ours as
-   `superset`. The spec's description says reverse-domain, but the schema places no
+   `organon`. The spec's description says reverse-domain, but the schema places no
    `propertyNames` constraint on the key, so a bare name validates.
 2. **`mcp.json` forbids credentials.** Remote servers take *"no credentials in headers, no
    placeholder expansion"*, and stdio servers expand only `PLUGIN_ROOT` and `PLUGIN_DATA` —
@@ -85,14 +85,14 @@ published into both ecosystems.
 // .agent-marketplace.json, at the root of a git repo
 {
   "$schema": "https://superset.sh/schemas/marketplace/1.0.0.json",
-  "name": "superset",
-  "description": "First-party Superset plugins",
-  "owner": { "name": "Superset", "url": "https://superset.sh" },
+  "name": "organon",
+  "description": "First-party Organon plugins",
+  "owner": { "name": "Organon", "url": "https://superset.sh" },
   "plugins": [
     {
       "name": "linear",
       "description": "Plan and build products",
-      "author": { "name": "Superset" },
+      "author": { "name": "Organon" },
       "category": "productivity",
       "source": "./plugins/linear"
     },
@@ -135,7 +135,7 @@ Every plugin, local or remote, resolves to a directory laid out per §5. A plugi
 custom MCP implementation ships it in that same directory and it is fetched along with everything
 else.
 
-Adding a marketplace is `superset plugins marketplace add <github-url>`; the first-party
+Adding a marketplace is `organon plugins marketplace add <github-url>`; the first-party
 marketplace is present by default.
 
 ### Resolution and cache layout
@@ -143,7 +143,7 @@ marketplace is present by default.
 Also mirrored, because this shape is load-bearing rather than incidental:
 
 ```
-~/.superset/plugins/
+~/.organon/plugins/
 ├── known_marketplaces.json   # name → { source: { source: "github", repo }, installLocation, lastUpdated }
 ├── installed_plugins.json    # "<plugin>@<marketplace>" → [{ scope, installPath, version, installedAt, gitCommitSha }]
 ├── marketplaces/<name>/      # git clone of the marketplace repo
@@ -166,7 +166,7 @@ a nicety once org-published marketplaces exist.
   "description": "Work with issues, pull requests, and CI",
   "license": "MIT",
   "extensions": {
-    "superset": {
+    "organon": {
       "interface": { "displayName": "GitHub", "category": "Developer tools" },
       "auth": {
         "type": "oauth2",
@@ -189,10 +189,10 @@ a nicety once org-published marketplaces exist.
 }
 ```
 
-Everything Superset-specific lives under `extensions.superset`, which keeps the manifest valid
+Everything Organon-specific lives under `extensions.organon`, which keeps the manifest valid
 against the closed top-level field list. There is no `mcp.json`: `mcp` is a **single object, not a
 map**, so the one-server rule is structural rather than validated. A plugin with a bundled server
-omits it. `superset plugins check` rejects a plugin that declares both.
+omits it. `organon plugins check` rejects a plugin that declares both.
 
 ### Auth
 
@@ -234,8 +234,8 @@ config, keyed by plugin name, alongside the existing `env.LINEAR_CLIENT_ID`.
   entire class of failure — version drift, multi-hundred-megabyte background downloads, registry
   lookups on every server spawn, and arbitrary npm code execution triggered by a manifest.
 - **Plugins needing a local binary ship as skills instead.** The skill documents how to drive the
-  tool; the user installs it. `plugins/superset/skills/browser/SKILL.md` already works exactly this
-  way, driving browsers through `superset browser` verbs rather than an MCP server.
+  tool; the user installs it. `plugins/organon/skills/browser/SKILL.md` already works exactly this
+  way, driving browsers through `organon browser` verbs rather than an MCP server.
 - Cost of both restrictions: **2 of 19** current catalog entries — `playwright` and
   `chrome-devtools`, both `npx`-based browser automation already covered by the `browser` skill.
 
@@ -251,12 +251,12 @@ still open. A manifest format that permits this inherits every one of those fail
 
 ## 6. The SDK
 
-One package, `@superset/plugin-sdk`, published for plugin authors and used by our own server and
+One package, `@organon/plugin-sdk`, published for plugin authors and used by our own server and
 CLI. Two entry points so authoring dependencies never reach the host and vice versa:
 
-- `@superset/plugin-sdk` — types and helpers a plugin author writes against.
-- `@superset/plugin-sdk/host` — resolution, credential handling, and execution. Used by `apps/api`
-  and by the `superset plugins` CLI, so both behave identically.
+- `@organon/plugin-sdk` — types and helpers a plugin author writes against.
+- `@organon/plugin-sdk/host` — resolution, credential handling, and execution. Used by `apps/api`
+  and by the `organon plugins` CLI, so both behave identically.
 
 ### 6.1 Marketplace resolution
 
@@ -344,16 +344,16 @@ directories, and never overwrite a user-owned file.
 
 ## 7. CLI orchestration
 
-The CLI is a thin consumer of `@superset/plugin-sdk/host`, so skills and MCP config are shared
+The CLI is a thin consumer of `@organon/plugin-sdk/host`, so skills and MCP config are shared
 across every agent on the machine rather than configured per agent.
 
 ```
-superset plugins list
-superset plugins install <plugin>
-superset plugins remove <plugin>
-superset plugins sync
-superset plugins connect <plugin>
-superset plugins marketplace add|remove|list <repo>
+organon plugins list
+organon plugins install <plugin>
+organon plugins remove <plugin>
+organon plugins sync
+organon plugins connect <plugin>
+organon plugins marketplace add|remove|list <repo>
 ```
 
 No `plugins` or `mcp` command exists today across the 19 command directories in
@@ -363,14 +363,14 @@ already exist and are generalized rather than written:
 - **Skills** — `packages/agent-setup/src/managed-skills.ts` already writes to
   `~/.claude/skills/<plugin>/`, `~/.agents/skills/<plugin>-<name>/SKILL.md`, and
   `~/.agents/commands/<plugin>/<name>.md`, with sentinel-guarded reapers and `isUserOwnedFile`
-  checks. Today it is hardcoded to the single bundled `plugins/superset` directory; phase 1 makes
+  checks. Today it is hardcoded to the single bundled `plugins/organon` directory; phase 1 makes
   its source any installed plugin.
 - **MCP config** — `packages/agent-setup/src/managed-mcp-servers.ts` already writes Claude's
   `~/.claude.json` `mcpServers` map and Codex's marker-delimited block in `~/.codex/config.toml`,
-  with ownership tracked in `~/.superset/plugins/mcp-ledger.json` and a read-then-recheck
+  with ownership tracked in `~/.organon/plugins/mcp-ledger.json` and a read-then-recheck
   concurrency guard. Phase 1 changes only *what URL* it writes.
 
-`superset plugins sync` is the single reconciler: read installed plugins, materialize skills, write
+`organon plugins sync` is the single reconciler: read installed plugins, materialize skills, write
 one `streamable-http` entry per server pointing at the proxy, and reap anything stale. The desktop
 app calls the same code path it calls today at `apps/desktop/src/main/index.ts:554`.
 
@@ -380,7 +380,7 @@ from.
 
 ## 8. The integration proxy
 
-Because a materialized MCP config cannot carry credentials, a URL Superset serves is the only way to
+Because a materialized MCP config cannot carry credentials, a URL Organon serves is the only way to
 authenticate a server. The proxy is therefore not an optimization; it is the mechanism.
 
 ```
@@ -400,10 +400,10 @@ Consequences worth stating plainly:
   token, where revocation depends on rewriting a file on a laptop that may be offline for a week.
 - **It is the natural enforcement point** for the policy work in phases 2 and 3, evaluated per
   call rather than per install.
-- **It is a new availability dependency.** Every proxied tool call now depends on Superset being
+- **It is a new availability dependency.** Every proxied tool call now depends on Organon being
   up. This is the main cost of the design and is called out again in §11.
 
-Transport is stateless Streamable HTTP, matching the existing Superset MCP server
+Transport is stateless Streamable HTTP, matching the existing Organon MCP server
 (`packages/mcp/docs/ROADMAP.md` records that SSE was considered and not adopted).
 
 ## 9. Auth and data model
@@ -411,11 +411,11 @@ Transport is stateless Streamable HTTP, matching the existing Superset MCP serve
 ### Flow
 
 1. User installs a plugin whose manifest declares `auth`.
-2. `superset plugins connect linear` (or the desktop button) opens the browser to a Superset route
+2. `organon plugins connect linear` (or the desktop button) opens the browser to a Superset route
    that builds the provider's authorize URL from `authorizationUrl` + `scopes` + the deployment's
    client id.
 3. The callback exchanges the code at `tokenUrl` and stores the result.
-4. `superset plugins sync` writes the proxy URL into every agent config.
+4. `organon plugins sync` writes the proxy URL into every agent config.
 
 Steps 2 and 3 are a generalization of code that already exists per provider. Compare
 `apps/api/src/app/api/integrations/linear/connect/route.ts` — `authorizationUrl`,
@@ -496,7 +496,7 @@ writes the first such resolver — it belongs beside `verifyOrgAdmin` in
 
 ## 11. Risks
 
-- **Proxy availability.** Every proxied tool call depends on Superset. Mitigation: the proxy is
+- **Proxy availability.** Every proxied tool call depends on Organon. Mitigation: the proxy is
   stateless and horizontally scalable, and plugins with no `bind` entry may be materialized as
   direct upstream URLs for personal-scope installs.
 - **Vendor OAuth compatibility.** A vendor MCP server that runs its own OAuth may reject a token we
@@ -508,21 +508,21 @@ writes the first such resolver — it belongs beside `verifyOrgAdmin` in
   provenance; a third-party marketplace can point a plugin at any URL. Acceptable while
   marketplaces are added by hand, not once they are org-pushed.
 - **Standard drift.** Agent Plugins is 1.0.0 and young. Conformance is cheap now and could get
-  expensive if the spec moves; the `superset` extension namespace is the insulation.
+  expensive if the spec moves; the `organon` extension namespace is the insulation.
 
 ## 12. Build order
 
-1. Schemas for `.agent-marketplace.json` and the `superset` extension; publish under
+1. Schemas for `.agent-marketplace.json` and the `organon` extension; publish under
    `superset.sh/schemas/`.
-2. `@superset/plugin-sdk` skeleton with both entry points and the shared types.
+2. `@organon/plugin-sdk` skeleton with both entry points and the shared types.
 3. **SDK §6.1** — marketplace resolution: clone, parse, `git-subdir` sparse checkout with `sha`
-   verification, cache under `~/.superset/plugins/`.
+   verification, cache under `~/.organon/plugins/`.
 4. Convert `PLUGIN_CATALOG`'s 19 entries into the first-party `.agent-marketplace.json`; generate
    the in-code catalog from it at build time so the desktop UI keeps working unchanged.
 5. **SDK §6.4** — skills: `listSkills` / `readSkill` returning whole folders, and
    `materializeSkills` generalizing `managed-skills.ts` from the bundled plugin to any installed
    one. Same generalization for `managed-mcp-servers.ts`.
-6. `superset plugins` CLI on top of the SDK.
+6. `organon plugins` CLI on top of the SDK.
 7. **SDK §6.2** — OAuth: `OAuth2Params`-shaped declarations, the `plugin_connections` table with
    encryption, and generic connect/callback/refresh routes.
 8. **SDK §6.3** — tool calling: the remote path plus the proxy route (§8), with `canUsePlugin`

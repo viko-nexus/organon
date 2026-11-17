@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuCheckboxItem,
@@ -7,9 +7,9 @@ import {
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { Eye, EyeOff, Settings } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -20,7 +20,7 @@ import {
 } from "renderer/assets/app-icons/preset-icons";
 import { HotkeyMenuShortcut } from "renderer/components/HotkeyMenuShortcut";
 import { useBuiltinPresets } from "renderer/hooks/useBuiltinPresets";
-import { useParadevShell } from "renderer/hooks/useParadevShell";
+import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import type { HotkeyId } from "renderer/hotkeys";
@@ -81,7 +81,7 @@ export function V2PresetsBar({
 }: V2PresetsBarProps) {
 	const navigate = useNavigate();
 	const isDark = useIsDarkTheme();
-	const isParadevShell = useParadevShell();
+	const isOrganonShell = useOrganonShell();
 	const collections = useCollections();
 	const { activeHostUrl } = useLocalHostService();
 	const { data: agents } = useV2AgentConfigs(activeHostUrl);
@@ -235,7 +235,7 @@ export function V2PresetsBar({
 		<div
 			className={cn(
 				"flex h-10 min-w-0 shrink-0 items-center gap-1.5 overflow-x-auto overflow-y-hidden px-2",
-				!isParadevShell && "bg-background",
+				!isOrganonShell && "bg-background",
 			)}
 			style={{ scrollbarWidth: "none" }}
 		>
@@ -296,7 +296,7 @@ export function V2PresetsBar({
 						);
 					})}
 					{builtinPresets.map(({ preset, isVisible }) => {
-						const builtinIcon = getPresetIcon("superset", isDark);
+						const builtinIcon = getPresetIcon("organon", isDark);
 						return (
 							<DropdownMenuItem
 								key={preset.id}

@@ -1,5 +1,5 @@
-import { claudeIcon } from "@superset/ui/icons/preset-icons";
-import { cn } from "@superset/ui/utils";
+import { claudeIcon } from "@organon/ui/icons/preset-icons";
+import { cn } from "@organon/ui/utils";
 import { LuArrowUp, LuPlus, LuSquareTerminal } from "react-icons/lu";
 import { RevealRow } from "../RevealRow";
 import { SketchBar } from "../SketchBar";

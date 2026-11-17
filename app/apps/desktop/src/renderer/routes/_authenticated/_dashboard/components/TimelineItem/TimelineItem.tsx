@@ -1,5 +1,5 @@
-import { useFormat } from "@superset/i18n/react";
-import { AvatarStack } from "@superset/ui/atoms/AvatarStack";
+import { useFormat } from "@organon/i18n/react";
+import { AvatarStack } from "@organon/ui/atoms/AvatarStack";
 import type { ReactNode } from "react";
 import type { IconType } from "react-icons";
 import type { TimelineActorValue } from "renderer/routes/_authenticated/_dashboard/components/TimelineActor";

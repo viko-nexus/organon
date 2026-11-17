@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import type { TurnGroup } from "@superset/chat/core";
+import type { TurnGroup } from "@organon/chat/core";
 import { timelineBefore } from "./messageEdit";
 
 function userItem(id: string, text: string, startedAtMs: number) {

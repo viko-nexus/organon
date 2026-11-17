@@ -1,5 +1,5 @@
-export const TOOLS_FRAME_CHANNEL = "superset-tools/frame";
-export const TOOLS_HOST_CHANNEL = "superset-tools/host";
+export const TOOLS_FRAME_CHANNEL = "organon-tools/frame";
+export const TOOLS_HOST_CHANNEL = "organon-tools/host";
 export const PAGE_TOOL_CALL_TIMEOUT_MS = 60_000;
 export const MAX_PAGE_TOOL_NAME_LENGTH = 128;
 

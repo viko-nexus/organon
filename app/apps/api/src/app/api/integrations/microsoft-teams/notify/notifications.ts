@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { accountConnection, connectionById } from "@superset/trpc/connectors";
+import { accountConnection, connectionById } from "@organon/trpc/connectors";
 import { z } from "zod";
 
 /**

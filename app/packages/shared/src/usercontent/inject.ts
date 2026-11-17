@@ -1,8 +1,8 @@
-export const RUNTIME_SCRIPT_PATH = "/_superset/runtime.js";
+export const RUNTIME_SCRIPT_PATH = "/_organon/runtime.js";
 
-export const STORAGE_SCRIPT_PATH = "/_superset/storage.js";
+export const STORAGE_SCRIPT_PATH = "/_organon/storage.js";
 
-export const TOOLS_SCRIPT_PATH = "/_superset/tools.js";
+export const TOOLS_SCRIPT_PATH = "/_organon/tools.js";
 
 export function contentRevision(input: string): string {
 	let hash = 0x811c9dc5;
@@ -14,18 +14,18 @@ export function contentRevision(input: string): string {
 }
 
 export function storageScriptPath(source: string): string {
-	return `/_superset/storage.${contentRevision(source)}.js`;
+	return `/_organon/storage.${contentRevision(source)}.js`;
 }
 
 export function toolsScriptPath(source: string): string {
-	return `/_superset/tools.${contentRevision(source)}.js`;
+	return `/_organon/tools.${contentRevision(source)}.js`;
 }
 
 export function isRuntimeScriptPath(
 	path: string,
 	script: "storage" | "tools",
 ): boolean {
-	return new RegExp(`^/_superset/${script}(?:\\.[0-9a-z]+)?\\.js$`).test(path);
+	return new RegExp(`^/_organon/${script}(?:\\.[0-9a-z]+)?\\.js$`).test(path);
 }
 
 export function documentEtag(

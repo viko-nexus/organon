@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { SelectIntegrationConnection } from "@superset/db/schema";
-import { getConnector } from "@superset/shared/connectors";
+import type { SelectIntegrationConnection } from "@organon/db/schema";
+import { getConnector } from "@organon/shared/connectors";
 import { type LegacyIdentity, legacyConnectionRow } from "./legacy";
 
 const seal = async (plaintext: string) => `sealed(${plaintext})`;
@@ -128,7 +128,7 @@ describe("legacyConnectionRow", () => {
 		expect(externalUserSource).toBe("identity");
 	});
 
-	test("falls back to the Paradev user when no identity was recorded", async () => {
+	test("falls back to the Organon user when no identity was recorded", async () => {
 		const { row, externalUserSource } = await legacyConnectionRow(
 			legacy({}),
 			[identity({ externalScopeId: "another-org" })],
@@ -136,7 +136,7 @@ describe("legacyConnectionRow", () => {
 		);
 		expect(row.externalUserId).toBe("33333333-3333-4333-8333-333333333333");
 		expect(row.externalUserLabel).toBeNull();
-		expect(externalUserSource).toBe("superset-user");
+		expect(externalUserSource).toBe("organon-user");
 	});
 
 	test("lowercases a Google address and takes the subject id from the identity", async () => {

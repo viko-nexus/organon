@@ -1,5 +1,5 @@
-import type { ChatTransport } from "@superset/chat/client";
-import type { UserContent } from "@superset/chat/protocol";
+import type { ChatTransport } from "@organon/chat/client";
+import type { UserContent } from "@organon/chat/protocol";
 
 type Transport = Pick<ChatTransport, "getQueue"> & {
 	respondToUsageLimit(

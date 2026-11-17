@@ -1,3 +1,3 @@
 export function agentSessionId(): string | undefined {
-	return process.env.SUPERSET_PANE_ID || process.env.SUPERSET_TERMINAL_ID;
+	return process.env.ORGANON_PANE_ID || process.env.ORGANON_TERMINAL_ID;
 }

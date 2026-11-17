@@ -6,14 +6,14 @@ import {
 	type OutboxEntry,
 	reduceMany,
 	type TurnGroup,
-} from "@superset/chat/core";
+} from "@organon/chat/core";
 import type {
 	ApprovalRequest,
 	DurableEnvelope,
 	Item,
 	ToolCall,
 	UserMessage,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import { pageLinkFinder } from "../../../../../../utils/pageLinks";
 import { transcriptRows } from "./transcriptRows";
 
@@ -50,7 +50,7 @@ function publish(id: string, startedAtMs: number): ToolCall {
 	return {
 		id,
 		kind: "tool_call",
-		title: "superset pages publish report.html",
+		title: "organon pages publish report.html",
 		toolKind: "execute",
 		toolName: "execute",
 		status: "completed",
@@ -114,7 +114,7 @@ describe("transcriptRows", () => {
 		});
 	});
 
-	test("a turn cut off when Paradev closed says why once, on its card", () => {
+	test("a turn cut off when Organon closed says why once, on its card", () => {
 		const error = {
 			message: "Commands the agent was running were stopped.",
 			kind: "host_stopped" as const,
@@ -235,7 +235,7 @@ describe("transcriptRows", () => {
 			id: "approval:tool-1",
 			kind: "approval_request",
 			targetItemId: "tool-1",
-			title: "superset pages publish report.html",
+			title: "organon pages publish report.html",
 			status: "answered",
 			startedAtMs: 6,
 		};

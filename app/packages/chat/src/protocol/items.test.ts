@@ -67,7 +67,7 @@ const releasedKnownItemSchema = z.discriminatedUnion("kind", [
 
 const image = {
 	type: "image" as const,
-	path: ".superset/attachments/shot-0123456789ab.png",
+	path: ".organon/attachments/shot-0123456789ab.png",
 	mimeType: "image/png",
 	width: 800,
 	height: 600,

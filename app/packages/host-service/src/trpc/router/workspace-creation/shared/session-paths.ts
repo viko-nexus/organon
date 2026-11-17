@@ -1,6 +1,6 @@
 import { realpathSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
-import { resolveAppHomeDir } from "@superset/agent-setup/paths";
+import { resolveAppHomeDir } from "@organon/agent-setup/paths";
 import { TRPCError } from "@trpc/server";
 
 /**

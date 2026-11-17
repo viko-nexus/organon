@@ -1,7 +1,7 @@
-import { db } from "@superset/db/client";
-import { connections } from "@superset/db/schema";
-import { refreshLinearToken } from "@superset/trpc/integrations/linear";
-import { organizationSyncs } from "@superset/trpc/sync-policy";
+import { db } from "@organon/db/client";
+import { connections } from "@organon/db/schema";
+import { refreshLinearToken } from "@organon/trpc/integrations/linear";
+import { organizationSyncs } from "@organon/trpc/sync-policy";
 import { and, eq, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 

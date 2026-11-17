@@ -1,4 +1,4 @@
-import type { ChannelAttachment } from "@superset/shared/channels";
+import type { ChannelAttachment } from "@organon/shared/channels";
 import { useState } from "react";
 import { useElementWidth } from "../../../../hooks/useElementWidth";
 import { FileAttachment } from "./components/FileAttachment";

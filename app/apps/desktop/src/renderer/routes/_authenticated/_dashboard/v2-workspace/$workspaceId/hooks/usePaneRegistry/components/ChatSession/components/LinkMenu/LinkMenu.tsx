@@ -4,8 +4,8 @@ import {
 	ContextMenuContent,
 	ContextMenuItem,
 	ContextMenuTrigger,
-} from "@superset/ui/context-menu";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/context-menu";
+import { toast } from "@organon/ui/sonner";
 import { Clipboard, ExternalLink } from "lucide-react";
 import type { ComponentProps } from "react";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";

@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
-import type { ComposerActionContext } from "@superset/chat-ui/PromptInput";
+import type { ComposerActionContext } from "@organon/chat-ui/PromptInput";
 import { APP_COMMANDS, type AppCommandContext } from "./appCommands";
 
 const NOOP = () => {};

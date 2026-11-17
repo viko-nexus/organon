@@ -1,4 +1,4 @@
-import { sortByLastAgentMessage } from "@superset/shared/cloud-workspace-groups";
+import { sortByLastAgentMessage } from "@organon/shared/cloud-workspace-groups";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
 import type {
 	CloudSidebarEntry,

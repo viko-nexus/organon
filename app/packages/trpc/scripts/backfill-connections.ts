@@ -1,9 +1,9 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	connections,
 	integrationConnections,
 	userIdentities,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { inArray } from "drizzle-orm";
 import {
 	type ExternalUserSource,
@@ -121,7 +121,7 @@ async function main() {
 
 		const source = sources.get(legacy.provider) ?? {
 			identity: 0,
-			"superset-user": 0,
+			"organon-user": 0,
 			"not-required": 0,
 		};
 		source[externalUserSource] += 1;
@@ -134,7 +134,7 @@ async function main() {
 		console.log(
 			`${provider}: ${tally.copy} to copy, ${tally["already-copied"]} already copied, ${tally.reconnected} reconnected since` +
 				(source
-					? ` | external user id from identity ${source.identity}, from Paradev user ${source["superset-user"]}, not required ${source["not-required"]}`
+					? ` | external user id from identity ${source.identity}, from Organon user ${source["organon-user"]}, not required ${source["not-required"]}`
 					: ""),
 		);
 	}

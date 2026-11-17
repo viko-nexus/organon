@@ -1,19 +1,19 @@
-import { billingUsesAutumn } from "@superset/auth/autumn";
-import { organizationPlanFromAutumn } from "@superset/auth/billing";
-import { db } from "@superset/db/client";
+import { billingUsesAutumn } from "@organon/auth/autumn";
+import { organizationPlanFromAutumn } from "@organon/auth/billing";
+import { db } from "@organon/db/client";
 import {
 	automations,
 	automationTriggers,
 	subscriptions,
 	type TriggerConfig,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
 	type PlanTier,
 	planAllowsTriggerKind,
 	planTierFromSubscription,
-} from "@superset/shared/billing";
-import { nextOccurrenceAfter } from "@superset/shared/rrule";
+} from "@organon/shared/billing";
+import { nextOccurrenceAfter } from "@organon/shared/rrule";
 import { Client } from "@upstash/qstash";
 import { and, desc, eq, inArray, lte } from "drizzle-orm";
 import { env } from "@/env";

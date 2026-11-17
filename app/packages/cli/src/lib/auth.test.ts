@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import { refreshAccessToken } from "./auth";
 
 const originalFetch = globalThis.fetch;
@@ -17,7 +17,7 @@ describe("refreshAccessToken", () => {
 						error: "invalid_grant",
 						access_token: "access-secret",
 						refresh_token: "refresh-secret",
-						redirect: "https://app.superset.test/callback?code=code-secret",
+						redirect: "https://app.organon.test/callback?code=code-secret",
 						cookie: "session=session-secret",
 					}),
 					{ status: 400 },
@@ -35,7 +35,7 @@ describe("refreshAccessToken", () => {
 		const error = thrown as CLIError;
 		const visibleText = `${error.message} ${error.suggestion ?? ""}`;
 		expect(visibleText).toContain("Token refresh failed: 400");
-		expect(visibleText).toContain("superset auth login");
+		expect(visibleText).toContain("organon auth login");
 		expect(visibleText).not.toContain("access-secret");
 		expect(visibleText).not.toContain("refresh-secret");
 		expect(visibleText).not.toContain("session-secret");
@@ -46,7 +46,7 @@ describe("refreshAccessToken", () => {
 
 describe("getPasteRedirectUri", () => {
 	test("defaults to app.superset.sh when the root domain moved and no web URL is set", () => {
-		const { SUPERSET_WEB_URL: _, ...env } = process.env;
+		const { ORGANON_WEB_URL: _, ...env } = process.env;
 		const result = Bun.spawnSync({
 			cmd: [
 				process.execPath,

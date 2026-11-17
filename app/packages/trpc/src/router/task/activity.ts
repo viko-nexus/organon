@@ -1,9 +1,9 @@
-import type { db, dbWs } from "@superset/db/client";
+import type { db, dbWs } from "@organon/db/client";
 import {
 	type InsertTaskActivity,
 	type SelectTask,
 	taskActivity,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 
 type Executor =
 	| typeof db

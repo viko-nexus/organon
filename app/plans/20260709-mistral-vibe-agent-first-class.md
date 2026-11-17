@@ -2,12 +2,12 @@
 
 ## Why
 
-Superset ships first-class support for Claude, Codex, Cursor, OpenCode, Gemini, Amp, Copilot, and others, but not **Mistral Vibe** (`vibe`), Mistral's Python CLI coding agent. "First-class" here means what every built-in agent gets: appears in every agent picker with its own icon, launches into a PTY pane with a seeded prompt, exposes a model picker, and drives the working-state indicator + completion chime.
+Organon ships first-class support for Claude, Codex, Cursor, OpenCode, Gemini, Amp, Copilot, and others, but not **Mistral Vibe** (`vibe`), Mistral's Python CLI coding agent. "First-class" here means what every built-in agent gets: appears in every agent picker with its own icon, launches into a PTY pane with a seeded prompt, exposes a model picker, and drives the working-state indicator + completion chime.
 
 Goal: register `vibe` as a built-in terminal agent with full launch, model-selection, and lifecycle-hook integration, matching the depth of the Claude/Codex integrations.
 
 Decisions (confirmed with the requester):
-- **Integration model:** terminal agent (PTY/TUI), like every other built-in. *Not* the `vibe-acp` ACP runtime (Superset has no ACP client today; large separate subsystem).
+- **Integration model:** terminal agent (PTY/TUI), like every other built-in. *Not* the `vibe-acp` ACP runtime (Organon has no ACP client today; large separate subsystem).
 - **Lifecycle:** full hooks (working indicator + completion chime).
 - **Model picker:** yes — env-based (Vibe has no `--model` flag; model rides `VIBE_ACTIVE_MODEL`).
 - **Approvals:** auto-approve in isolated worktrees (`vibe --trust --auto-approve`), mirroring Claude's `--dangerously-skip-permissions`.
@@ -16,7 +16,7 @@ Decisions (confirmed with the requester):
 
 ## Background: how the two systems fit
 
-**Superset** derives almost everything about an agent from one array: `BUILTIN_TERMINAL_AGENTS` in `packages/shared/src/builtin-terminal-agents.ts`. Adding a manifest entry auto-propagates the `AgentType` union, labels/descriptions/commands, `BUILTIN_AGENT_IDS`, `STARTABLE_AGENT_TYPES`, `HOST_AGENT_PRESETS` (DB seed + "Add agent" install picker), the host-service `z.enum` wire schemas, and every data-driven picker in desktop + web. A terminal agent is launched by spawning the user's login shell and "typing" the `command` string; a prompt is appended as a quoted positional (`promptTransport: "argv"`, the default) or delivered via stdin heredoc. There is no headless path for terminal agents — non-interactive == prompt injection. Agent ids are stored as free text (no DB enum), so **no migration is needed**.
+**Organon** derives almost everything about an agent from one array: `BUILTIN_TERMINAL_AGENTS` in `packages/shared/src/builtin-terminal-agents.ts`. Adding a manifest entry auto-propagates the `AgentType` union, labels/descriptions/commands, `BUILTIN_AGENT_IDS`, `STARTABLE_AGENT_TYPES`, `HOST_AGENT_PRESETS` (DB seed + "Add agent" install picker), the host-service `z.enum` wire schemas, and every data-driven picker in desktop + web. A terminal agent is launched by spawning the user's login shell and "typing" the `command` string; a prompt is appended as a quoted positional (`promptTransport: "argv"`, the default) or delivered via stdin heredoc. There is no headless path for terminal agents — non-interactive == prompt injection. Agent ids are stored as free text (no DB enum), so **no migration is needed**.
 
 The non-derived, hand-maintained lists a new agent must also touch: icon SVGs (`packages/ui/.../preset-icons`), the optional model/effort catalogs (`agent-models.ts`), the desktop lifecycle-hook pipeline (`agent-setup/*` + `map-event-type.ts`), and soft surfaces (settings search, default-preset ordering, marketing/docs).
 
@@ -24,8 +24,8 @@ The non-derived, hand-maintained lists a new agent must also touch: icon SVGs (`
 - Interactive launch: `vibe "<task>"` — the positional prompt **auto-submits** into the TUI (`vibe/cli/textual_ui/app.py: _process_initial_prompt → _handle_user_message`). `--trust` is required for Vibe to load the worktree's `AGENTS.md` + `.agents/skills/`; `--auto-approve` (`--yolo`) bypasses tool approvals (also honored in the TUI via `force_bypass_tool_permissions`).
 - Auth: `MISTRAL_API_KEY` env / `~/.vibe/.env` / OS keyring / `vibe --setup`. **No `--api-key` flag.**
 - Model: config `active_model`, overridable by `VIBE_ACTIVE_MODEL` (env prefix `VIBE_`). **No `--model` flag.** Built-in aliases: `mistral-medium-3.5` (default), `devstral-small`, `local` (llama.cpp).
-- Instructions: `AGENTS.md` only (no CLAUDE.md). Skills: `.agents/skills/`, `.vibe/skills/`, `~/.vibe/skills/`, `~/.agents/skills/`. Superset already ships root `AGENTS.md` + `.agents/skills/`, which Vibe reads natively once the folder is trusted — **no new committed symlinks needed**.
-- Hooks: TOML `[[hooks]]` (`vibe/core/hooks/`), gated by config `enable_experimental_hooks` (env `VIBE_ENABLE_EXPERIMENTAL_HOOKS=true`). Three types: `before_tool`, `after_tool`, `post_agent_turn`. `post_agent_turn` fires **once when the agent goes idle** (`agent_loop/_loop.py:1215`, only when `should_break_loop`), so it maps cleanly to a single "done"/chime; `before_tool` fires before each tool call → "working". Each hook `command` receives an invocation JSON on stdin and can just POST to Superset's notify endpoint.
+- Instructions: `AGENTS.md` only (no CLAUDE.md). Skills: `.agents/skills/`, `.vibe/skills/`, `~/.vibe/skills/`, `~/.agents/skills/`. Organon already ships root `AGENTS.md` + `.agents/skills/`, which Vibe reads natively once the folder is trusted — **no new committed symlinks needed**.
+- Hooks: TOML `[[hooks]]` (`vibe/core/hooks/`), gated by config `enable_experimental_hooks` (env `VIBE_ENABLE_EXPERIMENTAL_HOOKS=true`). Three types: `before_tool`, `after_tool`, `post_agent_turn`. `post_agent_turn` fires **once when the agent goes idle** (`agent_loop/_loop.py:1215`, only when `should_break_loop`), so it maps cleanly to a single "done"/chime; `before_tool` fires before each tool call → "working". Each hook `command` receives an invocation JSON on stdin and can just POST to Organon's notify endpoint.
 
 ## Agent identity
 
@@ -69,8 +69,8 @@ Vibe has no `--model` flag, so the existing argv path (`buildAgentModelArgs`) ca
 
 ### Phase 4 — Lifecycle hooks (working indicator + completion chime)
 - New `apps/desktop/src/main/lib/agent-setup/agent-wrappers-vibe.ts`:
-  - `createVibeWrapper()` — PATH-shadow wrapper (managed binary) that exports `SUPERSET_AGENT_ID=vibe` and `VIBE_ENABLE_EXPERIMENTAL_HOOKS=true`, then `exec`s the real `vibe`. Model it on `createOpenCodeWrapper` (plain `export … ; exec "$REAL_BIN" "$@"`, `agent-wrappers-claude-codex-opencode.ts:501`), **not** `createCodexWrapper` — the codex wrapper pulls in a session-log watcher template Vibe doesn't need.
-  - `createVibeHooksToml()` — merge-by-name, marker-guarded, into `~/.vibe/hooks.toml`: two `[[hooks]]` entries (`type = "before_tool"` and `type = "post_agent_turn"`) whose `command` invokes Superset's shared notify script. Merge (don't overwrite) to preserve any user hooks.
+  - `createVibeWrapper()` — PATH-shadow wrapper (managed binary) that exports `ORGANON_AGENT_ID=vibe` and `VIBE_ENABLE_EXPERIMENTAL_HOOKS=true`, then `exec`s the real `vibe`. Model it on `createOpenCodeWrapper` (plain `export … ; exec "$REAL_BIN" "$@"`, `agent-wrappers-claude-codex-opencode.ts:501`), **not** `createCodexWrapper` — the codex wrapper pulls in a session-log watcher template Vibe doesn't need.
+  - `createVibeHooksToml()` — merge-by-name, marker-guarded, into `~/.vibe/hooks.toml`: two `[[hooks]]` entries (`type = "before_tool"` and `type = "post_agent_turn"`) whose `command` invokes Organon's shared notify script. Merge (don't overwrite) to preserve any user hooks.
     - **New plumbing / dependency:** every existing hook-file creator uses `JSON.parse`/`JSON.stringify` (claude `settings.json`, codex/mastra `hooks.json`) and there is **no TOML library in the repo today**. A "merge, don't overwrite" writer for `~/.vibe/hooks.toml` needs either a small TOML parse+serialize dep (e.g. `smol-toml`) or a minimal hand-rolled `[[hooks]]` writer. This is the one non-trivial unaccounted cost — the implementation plan must pick one.
   - **No notify-template change needed:** the shared notify hook template already extracts `hook_event_name` from the stdin JSON, and Vibe's hook invocation JSON carries exactly `"hook_event_name": "before_tool" | "post_agent_turn"`. So the Vibe hook `command` just pipes to the existing notify script.
 - Register the new agent in the desktop setup pipeline:
@@ -79,7 +79,7 @@ Vibe has no `--model` flag, so the existing argv path (`buildAgentModelArgs`) ca
   - `agent-wrappers.ts`: barrel-export the new creators.
 - `packages/host-service/src/events/map-event-type.ts`: map Vibe's event names → canonical types: `before_tool → Start`, `post_agent_turn → Stop`. (Unmapped names are silently ignored, so this is required for the chime/indicator.)
 
-**Wrapper is load-bearing for hooks:** unlike claude/codex (whose global `settings.json`/`hooks.json` enable hooks even outside the wrapper), Vibe's hooks only fire when it's launched through the managed wrapper — that's what sets `VIBE_ENABLE_EXPERIMENTAL_HOOKS=true`. This is fine because `vibe` is a managed binary always shadowed on PATH in Superset terminals. (Alternative: also set `enable_experimental_hooks = true` in `~/.vibe/config.toml`, but that adds a second TOML-merge surface; prefer the env var in the wrapper.)
+**Wrapper is load-bearing for hooks:** unlike claude/codex (whose global `settings.json`/`hooks.json` enable hooks even outside the wrapper), Vibe's hooks only fire when it's launched through the managed wrapper — that's what sets `VIBE_ENABLE_EXPERIMENTAL_HOOKS=true`. This is fine because `vibe` is a managed binary always shadowed on PATH in Organon terminals. (Alternative: also set `enable_experimental_hooks = true` in `~/.vibe/config.toml`, but that adds a second TOML-merge surface; prefer the env var in the wrapper.)
 
 **Known coarseness (acceptable for v1):** no hook fires between prompt-submit and the first tool call, so the working indicator lights on first tool use, not immediately. With `--auto-approve` there are no permission prompts to surface.
 
@@ -93,23 +93,23 @@ Vibe has no `--model` flag, so the existing argv path (`buildAgentModelArgs`) ca
 
 ## Out of scope
 
-- **ACP runtime** (`vibe-acp`) — a structured, bidirectional integration; a large new subsystem (Superset's structured runtime is mastracode-only). Future.
-- **MCP wiring** — Vibe reads TOML `[[mcp_servers]]` from `.vibe/config.toml`, not `.mcp.json`; Superset's `.mcp.json` doesn't exist in-repo yet and its setup step is a no-op. Add a `.mcp.json → .vibe/config.toml` converter only if/when Superset ships `.mcp.json`.
-- **Auth management** — like all terminal agents, Vibe self-authenticates (`MISTRAL_API_KEY` / `vibe --setup`). No Superset auth code. (Prerequisite: the user must have `MISTRAL_API_KEY` set or have run `vibe` setup; document in `mcp.mdx`/onboarding notes.)
+- **ACP runtime** (`vibe-acp`) — a structured, bidirectional integration; a large new subsystem (Organon's structured runtime is mastracode-only). Future.
+- **MCP wiring** — Vibe reads TOML `[[mcp_servers]]` from `.vibe/config.toml`, not `.mcp.json`; Organon's `.mcp.json` doesn't exist in-repo yet and its setup step is a no-op. Add a `.mcp.json → .vibe/config.toml` converter only if/when Organon ships `.mcp.json`.
+- **Auth management** — like all terminal agents, Vibe self-authenticates (`MISTRAL_API_KEY` / `vibe --setup`). No Organon auth code. (Prerequisite: the user must have `MISTRAL_API_KEY` set or have run `vibe` setup; document in `mcp.mdx`/onboarding notes.)
 - **Reasoning-effort picker** — Vibe has no effort flag (reasoning is model-intrinsic); no `AGENT_EFFORT_SUPPORT` entry.
 - **Auto-seeding Vibe into already-provisioned hosts** — new preset appears in the "Add agent" picker (derived from `HOST_AGENT_PRESETS`); an optional migration to upsert it into existing `hostAgentConfigs` tables can be a follow-up.
 
 ## Upstream Vibe follow-ups (not in this work — describe only)
 
 1. A **turn-start / prompt-submitted hook** so the working indicator can light immediately on prompt submit instead of on first tool call.
-2. A **permission-requested hook/event** so Superset could surface approval notifications if an approvals-on mode is ever added (not needed while defaulting to `--auto-approve`).
+2. A **permission-requested hook/event** so Organon could surface approval notifications if an approvals-on mode is ever added (not needed while defaulting to `--auto-approve`).
 
 ## Tests
 
-Existing suites to extend (they use representative examples and derive from `SUPERSET_MANAGED_BINARIES`, so nothing breaks automatically — but new coverage is expected):
+Existing suites to extend (they use representative examples and derive from `ORGANON_MANAGED_BINARIES`, so nothing breaks automatically — but new coverage is expected):
 - `agent-models` — unit-test `buildAgentModelEnv` (valid model → `{ VIBE_ACTIVE_MODEL: <id> }`; unknown/absent model → `{}`; non-`vibe` preset → `{}`) and that `buildAgentModelArgs("vibe", …)` still returns `[]`.
 - `agents.ts` (`runTerminalAgent`) — assert the env overlay includes `VIBE_ACTIVE_MODEL` when a model is selected for `vibe`, and omits it otherwise.
-- `agent-wrappers.test.ts` — the new `createVibeWrapper` (exports `SUPERSET_AGENT_ID=vibe` + `VIBE_ENABLE_EXPERIMENTAL_HOOKS=true`, execs real binary) and `createVibeHooksToml` (produces valid TOML with the two `[[hooks]]`, merges rather than clobbers an existing file).
+- `agent-wrappers.test.ts` — the new `createVibeWrapper` (exports `ORGANON_AGENT_ID=vibe` + `VIBE_ENABLE_EXPERIMENTAL_HOOKS=true`, execs real binary) and `createVibeHooksToml` (produces valid TOML with the two `[[hooks]]`, merges rather than clobbers an existing file).
 - `map-event-type.test.ts` — `before_tool → Start`, `post_agent_turn → Stop`.
 
 ## Smoke test

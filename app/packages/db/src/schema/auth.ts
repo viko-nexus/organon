@@ -129,7 +129,7 @@ export const organizations = authSchema.table(
 		metadata: text("metadata"),
 		stripeCustomerId: text("stripe_customer_id"),
 		allowedDomains: text("allowed_domains").array().default([]).notNull(),
-		taskTracker: taskTracker("task_tracker").notNull().default("superset"),
+		taskTracker: taskTracker("task_tracker").notNull().default("organon"),
 	},
 	(table) => [
 		uniqueIndex("organizations_slug_idx").on(table.slug),

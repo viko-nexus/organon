@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { accessSync, constants, statSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
-import { getBinDir } from "@superset/agent-setup";
+import { getBinDir } from "@organon/agent-setup";
 import { coerce, gte } from "semver";
 import { UNGATED_VERSION } from "./acpCatalogue";
 
@@ -43,7 +43,7 @@ function findOnPath(binary: string, env: NodeJS.ProcessEnv): string | null {
 	return null;
 }
 
-function supersetWrapper(binary: string): string | null {
+function organonWrapper(binary: string): string | null {
 	if (process.platform === "win32") return null;
 	const wrapper = join(getBinDir(), binary);
 	return isExecutableFile(wrapper) ? wrapper : null;
@@ -53,7 +53,7 @@ export function agentCliCommand(
 	binary: string,
 	env: NodeJS.ProcessEnv,
 ): string {
-	return supersetWrapper(binary) ?? findOnPath(binary, env) ?? binary;
+	return organonWrapper(binary) ?? findOnPath(binary, env) ?? binary;
 }
 
 const cache = new Map<string, { at: number; version: string | null }>();

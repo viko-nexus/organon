@@ -24,7 +24,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { after, before, describe, mock, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { Server } from "@superset/pty-daemon";
+import { Server } from "@organon/pty-daemon";
 import { createDb, type HostDb } from "../db/index.ts";
 import { projects, workspaces } from "../db/schema.ts";
 import { buildWatchPrompt } from "../page-watch/buildPrompt.ts";
@@ -140,8 +140,8 @@ before(async () => {
 	});
 	await server.listen();
 
-	process.env.SUPERSET_PTY_DAEMON_SOCKET = SOCK;
-	process.env.SUPERSET_HOME_DIR = TEST_HOME;
+	process.env.ORGANON_PTY_DAEMON_SOCKET = SOCK;
+	process.env.ORGANON_HOME_DIR = TEST_HOME;
 	process.env.HOST_SERVICE_VERSION = "0.0.0-sendsnap-e2e";
 	process.env.NODE_ENV = "development";
 
@@ -1207,7 +1207,7 @@ describe("terminal.send / terminal.snapshot tRPC procedures", () => {
 		process.env.HOST_DB_PATH = path.join(TEST_HOME, "host.db");
 		process.env.HOST_MIGRATIONS_FOLDER = MIGRATIONS;
 		process.env.AUTH_TOKEN = "test-auth-token";
-		process.env.SUPERSET_API_URL = "https://cloud.example.com";
+		process.env.ORGANON_API_URL = "https://cloud.example.com";
 		const { appRouter } = await import("../trpc/router/router.ts");
 		return appRouter.createCaller({
 			isAuthenticated: true,

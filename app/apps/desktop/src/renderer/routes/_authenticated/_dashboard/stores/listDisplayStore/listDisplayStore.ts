@@ -1,4 +1,4 @@
-import type { CloudWorkspaceSort } from "@superset/shared/cloud-workspace-groups";
+import type { CloudWorkspaceSort } from "@organon/shared/cloud-workspace-groups";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 

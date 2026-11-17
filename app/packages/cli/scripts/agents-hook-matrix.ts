@@ -23,7 +23,7 @@ const [HOME, PORT, DB_PATH] = [
 	process.argv[4],
 ];
 if (!HOME || !PORT || !DB_PATH) throw new Error("usage: <home> <port> <db>");
-const SS_HOME = path.join(HOME, ".paradev");
+const SS_HOME = path.join(HOME, ".organon");
 const HOOK_URL = `http://127.0.0.1:${PORT}/trpc/notifications.hook`;
 const db = new Database(DB_PATH);
 const AGENTS = [
@@ -59,10 +59,10 @@ function baseEnv(
 	return {
 		...process.env,
 		HOME,
-		SUPERSET_HOME_DIR: SS_HOME,
-		SUPERSET_TERMINAL_ID: `term-${agent}`,
-		SUPERSET_HOST_AGENT_HOOK_URL: HOOK_URL,
-		SUPERSET_DEBUG_HOOKS: "1",
+		ORGANON_HOME_DIR: SS_HOME,
+		ORGANON_TERMINAL_ID: `term-${agent}`,
+		ORGANON_HOST_AGENT_HOOK_URL: HOOK_URL,
+		ORGANON_DEBUG_HOOKS: "1",
 		...extra,
 	};
 }
@@ -114,7 +114,7 @@ function runScript(
 	};
 }
 
-/** Pull the registered Superset command out of a nested-hooks JSON file. */
+/** Pull the registered Organon command out of a nested-hooks JSON file. */
 function commandFromJson(file: string, eventKey: string): string {
 	const root = JSON.parse(fs.readFileSync(file, "utf-8"));
 	const container = root.hooks ?? root;
@@ -245,7 +245,7 @@ const cmdKimi = commandFromToml(path.join(HOME, ".kimi-code/config.toml"));
 sh(cmdKimi, { agent: "kimi", stdin: claudeStyle("s-kimi") });
 assertBinding("kimi", "~/.kimi-code/config.toml command", "Stop", "s-kimi");
 
-const grokFile = path.join(HOME, ".grok/hooks/superset-notify.json");
+const grokFile = path.join(HOME, ".grok/hooks/organon-notify.json");
 const grokRoot = JSON.parse(fs.readFileSync(grokFile, "utf-8"));
 const grokEventKey = Object.keys(grokRoot.hooks ?? grokRoot)[0];
 if (!grokEventKey) throw new Error(`no events in ${grokFile}`);
@@ -256,7 +256,7 @@ sh(cmdGrok, {
 });
 assertBinding(
 	"grok",
-	"~/.grok/hooks/superset-notify.json (camelCase)",
+	"~/.grok/hooks/organon-notify.json (camelCase)",
 	"Stop",
 	"s-grok",
 );
@@ -288,7 +288,7 @@ const perm = runScript(cursorScript, {
 	agent: "cursor-agent",
 	argv: ["PermissionRequest"],
 	stdin: JSON.stringify({ session_id: "s-cursor" }),
-	env: { SUPERSET_AGENT_ID: "cursor-agent" },
+	env: { ORGANON_AGENT_ID: "cursor-agent" },
 });
 results.push({
 	agent: "cursor-agent",
@@ -300,7 +300,7 @@ runScript(cursorScript, {
 	agent: "cursor-agent",
 	argv: ["Stop"],
 	stdin: JSON.stringify({ session_id: "s-cursor" }),
-	env: { SUPERSET_AGENT_ID: "cursor-agent" },
+	env: { ORGANON_AGENT_ID: "cursor-agent" },
 });
 assertBinding("cursor-agent", "cursor-hook.sh argv=Stop", "Stop", "s-cursor");
 
@@ -310,7 +310,7 @@ runScript(path.join(SS_HOME, "hooks", "gemini-hook.sh"), {
 		hook_event_name: "AfterAgent",
 		session_id: "s-gemini",
 	}),
-	env: { SUPERSET_AGENT_ID: "gemini" },
+	env: { ORGANON_AGENT_ID: "gemini" },
 });
 assertBinding("gemini", "gemini-hook.sh AfterAgent → Stop", "Stop", "s-gemini");
 
@@ -318,7 +318,7 @@ runScript(path.join(SS_HOME, "hooks", "copilot-hook.sh"), {
 	agent: "copilot",
 	argv: ["userPromptSubmitted"],
 	stdin: JSON.stringify({ session_id: "s-copilot" }),
-	env: { SUPERSET_AGENT_ID: "copilot" },
+	env: { ORGANON_AGENT_ID: "copilot" },
 });
 assertBinding(
 	"copilot",
@@ -337,11 +337,11 @@ async function withAgentEnv(
 	const wanted = baseEnv(agent, extra);
 	const keys = new Set([
 		"HOME",
-		"SUPERSET_HOME_DIR",
-		"SUPERSET_TERMINAL_ID",
-		"SUPERSET_HOST_AGENT_HOOK_URL",
-		"SUPERSET_DEBUG_HOOKS",
-		"SUPERSET_AGENT_ID",
+		"ORGANON_HOME_DIR",
+		"ORGANON_TERMINAL_ID",
+		"ORGANON_HOST_AGENT_HOOK_URL",
+		"ORGANON_DEBUG_HOOKS",
+		"ORGANON_AGENT_ID",
 		...Object.keys(extra),
 	]);
 	for (const k of keys) {
@@ -361,10 +361,10 @@ async function withAgentEnv(
 // opencode: provisioned plugin returns an { event } handler; $ is a shell tag.
 await withAgentEnv(
 	"opencode",
-	{ SUPERSET_AGENT_ID: "opencode", SUPERSET_DEBUG: "1" },
+	{ ORGANON_AGENT_ID: "opencode", ORGANON_DEBUG: "1" },
 	async () => {
 		const mod = await import(
-			path.join(SS_HOME, "hooks", "opencode", "plugin", "superset-notify.js")
+			path.join(SS_HOME, "hooks", "opencode", "plugin", "organon-notify.js")
 		);
 		const $ = (_strings: TemplateStringsArray, ...vals: unknown[]) => {
 			Bun.spawnSync(["bash", String(vals[0]), String(vals[1])], {
@@ -379,7 +379,7 @@ await withAgentEnv(
 				list: async () => ({ data: [{ id: "s-oc", parentID: undefined }] }),
 			},
 		};
-		const hooks = await mod.SupersetNotifyPlugin({ $, client });
+		const hooks = await mod.OrganonNotifyPlugin({ $, client });
 		if (typeof hooks.event !== "function")
 			throw new Error(
 				`opencode plugin returned no event handler: ${Object.keys(hooks)}`,
@@ -408,7 +408,7 @@ await assertBindingEventually(
 // amp: default export registers amp.on handlers; notify spawns detached.
 await withAgentEnv("amp", {}, async () => {
 	const mod = await import(
-		path.join(HOME, ".config", "amp", "plugins", "superset-lifecycle.ts")
+		path.join(HOME, ".config", "amp", "plugins", "organon-lifecycle.ts")
 	);
 	const handlers = new Map<string, (e?: unknown) => unknown>();
 	mod.default({
@@ -430,7 +430,7 @@ await assertBindingEventually(
 // pi: default export registers pi.on handlers gated on ctx.hasUI.
 await withAgentEnv("pi", {}, async () => {
 	const mod = await import(
-		path.join(HOME, ".pi", "agent", "extensions", "superset-hooks.ts")
+		path.join(HOME, ".pi", "agent", "extensions", "organon-hooks.ts")
 	);
 	const handlers = new Map<string, (e: unknown, ctx: unknown) => unknown>();
 	mod.default({

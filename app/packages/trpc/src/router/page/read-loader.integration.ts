@@ -16,10 +16,10 @@ mock.module("../../lib/r2", () => ({
 	objectExists: async () => true,
 }));
 
-const { db } = await import("@superset/db/client");
-const schema = await import("@superset/db/schema");
+const { db } = await import("@organon/db/client");
+const schema = await import("@organon/db/schema");
 const { inArray } = await import("drizzle-orm");
-const { ORGANIZATION_HEADER } = await import("@superset/shared/constants");
+const { ORGANIZATION_HEADER } = await import("@organon/shared/constants");
 const { env } = await import("../../env");
 const { signTurnToken, TURN_TOKEN_HEADER } = await import(
 	"../../lib/agent-turn/turn-token"

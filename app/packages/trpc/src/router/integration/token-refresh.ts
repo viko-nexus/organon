@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { connections, type IntegrationConfig } from "@superset/db/schema";
-import { withConnectionLock } from "@superset/db/utils";
+import { db } from "@organon/db/client";
+import { connections, type IntegrationConfig } from "@organon/db/schema";
+import { withConnectionLock } from "@organon/db/utils";
 import { eq } from "drizzle-orm";
 import {
 	decryptOptional,

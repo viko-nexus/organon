@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import type { AppRouter } from "@superset/trpc";
+import type { AppRouter } from "@organon/trpc";
 import {
 	QueryClient,
 	QueryClientProvider,

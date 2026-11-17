@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Label } from "@superset/ui/label";
+import { Label } from "@organon/ui/label";
 import type { ReactNode } from "react";
 import {
 	PROJECT_ICON_NONE,
@@ -267,7 +267,7 @@ export function V2ProjectSettingsBody({
 							usesConfigToml
 								? t({
 										message:
-											"The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml.",
+											"The commands Organon runs to set up, run and archive this project's workspaces, from the repository's config.toml.",
 									})
 								: t({
 										message:

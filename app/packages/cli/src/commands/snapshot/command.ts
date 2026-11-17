@@ -1,4 +1,4 @@
-import { CLIError, string } from "@superset/cli-framework";
+import { CLIError, string } from "@organon/cli-framework";
 import { command } from "../../lib/command";
 import {
 	buildSnapshot,
@@ -32,7 +32,7 @@ export default command({
 		if (options.workspace && workspaces.length === 0) {
 			throw new CLIError(
 				`Workspace ${options.workspace} is not on this host`,
-				"List them with `superset workspaces list`, or pass --host",
+				"List them with `organon workspaces list`, or pass --host",
 			);
 		}
 		const layouts = new Map(

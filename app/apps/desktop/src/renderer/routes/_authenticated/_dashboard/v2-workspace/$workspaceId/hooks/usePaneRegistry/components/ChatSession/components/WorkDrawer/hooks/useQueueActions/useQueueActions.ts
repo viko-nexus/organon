@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
-import { userMessageText } from "@superset/chat/core";
-import type { UserMessage } from "@superset/chat/protocol";
-import { errorMessage, rawErrorMessage } from "@superset/i18n/errors";
-import { toast } from "@superset/ui/sonner";
+import { userMessageText } from "@organon/chat/core";
+import type { UserMessage } from "@organon/chat/protocol";
+import { errorMessage, rawErrorMessage } from "@organon/i18n/errors";
+import { toast } from "@organon/ui/sonner";
 import { useCallback } from "react";
 import {
 	formatAttachmentTag,

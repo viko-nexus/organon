@@ -5,10 +5,10 @@ import {
 	type PreviewZoom,
 	previewDocument,
 	ZoomMenu,
-} from "@superset/chat-ui/HtmlPreview";
-import { ViewToggle } from "@superset/chat-ui/ViewToggle";
-import { htmlPreviewUrl } from "@superset/shared/html-preview";
-import { cn } from "@superset/ui/utils";
+} from "@organon/chat-ui/HtmlPreview";
+import { ViewToggle } from "@organon/chat-ui/ViewToggle";
+import { htmlPreviewUrl } from "@organon/shared/html-preview";
+import { cn } from "@organon/ui/utils";
 import { Maximize2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useIsCodeFenceIncomplete } from "streamdown";

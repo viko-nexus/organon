@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { TurnGroup } from "@superset/chat/core";
+import type { TurnGroup } from "@organon/chat/core";
 import { unrunPrompt } from "./unrunPrompt";
 
 const user = {

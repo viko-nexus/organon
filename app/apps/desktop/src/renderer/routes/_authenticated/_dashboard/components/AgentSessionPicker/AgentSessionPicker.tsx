@@ -1,4 +1,4 @@
-import type { HostAgentConfig } from "@superset/host-service/settings";
+import type { HostAgentConfig } from "@organon/host-service/settings";
 import { useState } from "react";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { AgentSessionSelect } from "./components/AgentSessionSelect";

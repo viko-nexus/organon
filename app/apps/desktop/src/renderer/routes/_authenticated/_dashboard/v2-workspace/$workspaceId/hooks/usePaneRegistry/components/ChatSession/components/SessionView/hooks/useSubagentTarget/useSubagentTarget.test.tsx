@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
-import type { SteerSubagentResult } from "@superset/chat/client";
-import type { SessionSnapshot } from "@superset/chat/core";
+import type { SteerSubagentResult } from "@organon/chat/client";
+import type { SessionSnapshot } from "@organon/chat/core";
 import type {
 	Item,
 	ToolCall,
 	UserContent,
 	UserMessage,
-} from "@superset/chat/protocol";
-import type { ComposerDraft } from "@superset/chat-ui/PromptInput";
+} from "@organon/chat/protocol";
+import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { useComposerDraft } from "../../../Composer/hooks/useComposerDraft";
 import { useSubagentTarget } from "./useSubagentTarget";

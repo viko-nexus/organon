@@ -1,4 +1,4 @@
-import type { WorkspaceStore } from "@superset/panes";
+import type { WorkspaceStore } from "@organon/panes";
 import { useLayoutEffect } from "react";
 import type { StoreApi } from "zustand/vanilla";
 import { NEW_TAB_PANE } from "../../components/RightPaneNewTab";

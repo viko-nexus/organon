@@ -9,11 +9,11 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	AlertDialogTrigger,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/alert-dialog";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
+import { Label } from "@organon/ui/label";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useOptimisticActions } from "renderer/routes/_authenticated/hooks/useOptimisticActions";
@@ -105,7 +105,7 @@ export function DeleteHostSection({
 						id={localHostDescriptionId}
 						className="mt-0.5 text-xs text-muted-foreground"
 					>
-						<Trans>Stop Paradev here to delete from another device.</Trans>
+						<Trans>Stop Organon here to delete from another device.</Trans>
 					</p>
 				) : null}
 			</div>

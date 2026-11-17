@@ -1,4 +1,4 @@
-import { MAX_WORKSPACE_FORWARDS } from "@superset/shared/realtime";
+import { MAX_WORKSPACE_FORWARDS } from "@organon/shared/realtime";
 import type { PortForward } from "shared/types";
 import { WebSocket } from "ws";
 

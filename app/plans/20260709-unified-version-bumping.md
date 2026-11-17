@@ -27,7 +27,7 @@ export `runDesktop` / `runCli` for programmatic use.
 ## Rules — everything plain, CLI leads by a patch
 
 **No prerelease suffixes anywhere.** A suffix (`1.14.1-N`) sorts *below* the
-release, so `superset update` won't deliver it, **and** it fails the host-service
+release, so `organon update` won't deliver it, **and** it fails the host-service
 min-version floor (`semver.satisfies` excludes prereleases —
 `satisfies("1.14.1-1", ">=0.8.0") === false`). So:
 

@@ -1,4 +1,4 @@
-import type { HostConnectionState } from "@superset/workspace-client";
+import type { HostConnectionState } from "@organon/workspace-client";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { useDelayElapsed } from "renderer/hooks/useDelayElapsed";
 import { getHostEventBus } from "renderer/lib/host-event-bus";

@@ -5,7 +5,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import { LuCheck, LuPlug, LuSettings2 } from "react-icons/lu";
 import type { ProviderAccount } from "../../../providers/useProviderConnections";
 import { CHIP_INVALID } from "../../chipStyles";

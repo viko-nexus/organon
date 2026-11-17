@@ -1,4 +1,4 @@
-import { number, positional, table } from "@superset/cli-framework";
+import { number, positional, table } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import { formatAutomationDate } from "../format";
 

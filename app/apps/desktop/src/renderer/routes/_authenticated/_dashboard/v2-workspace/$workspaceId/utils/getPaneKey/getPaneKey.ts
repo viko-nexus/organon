@@ -1,4 +1,4 @@
-import type { GetPaneKey } from "@superset/panes";
+import type { GetPaneKey } from "@organon/panes";
 import {
 	type PagePaneData,
 	type PaneViewerData,

@@ -11,15 +11,15 @@ else
 fi
 
 # Agent hook configs are global, so this can fire in sessions launched
-# outside Superset terminals (including via stale entries from older
-# installs). Only Superset terminals set SUPERSET_* vars; the agent-supplied
+# outside Organon terminals (including via stale entries from older
+# installs). Only Organon terminals set ORGANON_* vars; the agent-supplied
 # payload alone must never dispatch.
-[ -n "$SUPERSET_TERMINAL_ID" ] || [ -n "$SUPERSET_TAB_ID" ] || exit 0
+[ -n "$ORGANON_TERMINAL_ID" ] || [ -n "$ORGANON_TAB_ID" ] || exit 0
 
 # Which agent this event belongs to. A Superset wrapper exports
-# SUPERSET_AGENT_ID for the process it launches (first-wins, so a CLI an
+# ORGANON_AGENT_ID for the process it launches (first-wins, so a CLI an
 # agent runs from a tool call keeps the terminal's identity), and every
-# hook config Superset writes inlines SUPERSET_HOOK_HARNESS, the harness
+# hook config Organon writes inlines ORGANON_HOOK_HARNESS, the harness
 # whose config fired. The two can disagree: cursor-agent replays
 # ~/.claude/settings.json, so Claude's config fires inside a Cursor session;
 # and Claude's Bash tool running `codex exec` fires Codex's config under a
@@ -29,15 +29,15 @@ fi
 # relabel the terminal (and hand its session id to the wrong agent's
 # resume). A config firing with no wrapper identity at all names the agent
 # itself: the binary was resolved from the system PATH.
-AGENT_ID="$SUPERSET_AGENT_ID"
+AGENT_ID="$ORGANON_AGENT_ID"
 if [ -z "$AGENT_ID" ]; then
   # cursor-agent stamps CURSOR_AGENT/CURSOR_CLI/CURSOR_VERSION into its env;
   # without a wrapper that is the only sign Claude's config is being replayed.
-  if [ "$SUPERSET_HOOK_HARNESS" = "claude" ] && { [ -n "$CURSOR_AGENT" ] || [ -n "$CURSOR_CLI" ] || [ -n "$CURSOR_VERSION" ]; }; then
+  if [ "$ORGANON_HOOK_HARNESS" = "claude" ] && { [ -n "$CURSOR_AGENT" ] || [ -n "$CURSOR_CLI" ] || [ -n "$CURSOR_VERSION" ]; }; then
     exit 0
   fi
-  AGENT_ID="$SUPERSET_HOOK_HARNESS"
-elif [ -n "$SUPERSET_HOOK_HARNESS" ] && [ "$SUPERSET_HOOK_HARNESS" != "$AGENT_ID" ]; then
+  AGENT_ID="$ORGANON_HOOK_HARNESS"
+elif [ -n "$ORGANON_HOOK_HARNESS" ] && [ "$ORGANON_HOOK_HARNESS" != "$AGENT_ID" ]; then
   exit 0
 fi
 
@@ -80,9 +80,9 @@ fi
 # Claude/Mastra/Droid/Kimi use "hook_event_name"; Grok uses camelCase
 # "hookEventName" (snake_case values, mapped server-side); Codex uses "type".
 # Antigravity's payload names no event, so its hook config sets
-# SUPERSET_HOOK_EVENT. It wins over the payload, which carries the user's
+# ORGANON_HOOK_EVENT. It wins over the payload, which carries the user's
 # prompt text verbatim.
-EVENT_TYPE="$SUPERSET_HOOK_EVENT"
+EVENT_TYPE="$ORGANON_HOOK_EVENT"
 [ -z "$EVENT_TYPE" ] && EVENT_TYPE=$(json_field hook_event_name hookEventName)
 if [ -z "$EVENT_TYPE" ]; then
   CODEX_TYPE=$(json_field type)
@@ -98,7 +98,7 @@ fi
 # Grok serializes its configured Notification event as lowercase
 # "notification". Only subtypes where the agent is blocked waiting on the
 # user count: permission_prompt (tool/plan approval) and elicitation_dialog
-# (ask_user_question — the common case, since Superset launches grok with
+# (ask_user_question — the common case, since Organon launches grok with
 # --always-approve so tool approvals rarely prompt). Keep the case pattern
 # in sync with GROK_BLOCKING_NOTIFICATION_TYPES in agent-wrappers-grok.ts.
 if [ "$EVENT_TYPE" = "notification" ]; then
@@ -118,32 +118,32 @@ fi
 [ -z "$EVENT_TYPE" ] && exit 0
 
 DEBUG_HOOKS_ENABLED="0"
-if [ -n "$SUPERSET_DEBUG_HOOKS" ]; then
-  case "$SUPERSET_DEBUG_HOOKS" in
+if [ -n "$ORGANON_DEBUG_HOOKS" ]; then
+  case "$ORGANON_DEBUG_HOOKS" in
     1|true|TRUE|True|yes|YES|on|ON) DEBUG_HOOKS_ENABLED="1" ;;
   esac
-elif [ "$SUPERSET_ENV" = "development" ] || [ "$NODE_ENV" = "development" ]; then
+elif [ "$ORGANON_ENV" = "development" ] || [ "$NODE_ENV" = "development" ]; then
   DEBUG_HOOKS_ENABLED="1"
 fi
 
 if [ "$DEBUG_HOOKS_ENABLED" = "1" ]; then
-  echo "[notify-hook] event=$EVENT_TYPE terminalId=$SUPERSET_TERMINAL_ID agentId=$AGENT_ID subagentId=$SUBAGENT_ID sessionId=$SESSION_ID hookSessionId=$HOOK_SESSION_ID resourceId=$RESOURCE_ID paneId=$SUPERSET_PANE_ID tabId=$SUPERSET_TAB_ID workspaceId=$SUPERSET_WORKSPACE_ID" >&2
+  echo "[notify-hook] event=$EVENT_TYPE terminalId=$ORGANON_TERMINAL_ID agentId=$AGENT_ID subagentId=$SUBAGENT_ID sessionId=$SESSION_ID hookSessionId=$HOOK_SESSION_ID resourceId=$RESOURCE_ID paneId=$ORGANON_PANE_ID tabId=$ORGANON_TAB_ID workspaceId=$ORGANON_WORKSPACE_ID" >&2
 fi
 
 debug_log() {
   [ "$DEBUG_HOOKS_ENABLED" = "1" ] || return 0
-  printf '%s [notify-hook] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || date)" "$*" >> "${SUPERSET_HOOK_DEBUG_LOG:-/tmp/superset-agent-hooks.log}" 2>/dev/null || true
+  printf '%s [notify-hook] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || date)" "$*" >> "${ORGANON_HOOK_DEBUG_LOG:-/tmp/organon-agent-hooks.log}" 2>/dev/null || true
 }
 
 json_escape() {
   printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
 }
 
-# Resolve the host-service endpoint at call time. SUPERSET_HOST_AGENT_HOOK_URL
+# Resolve the host-service endpoint at call time. ORGANON_HOST_AGENT_HOOK_URL
 # is frozen into the agent's env at terminal creation; after a host-service
 # restart on a new port it would point at a dead socket forever (a live
 # process's env can't change). Each org's manifest
-# (~/.paradev/host/<orgId>/manifest.json) is rewritten with the live endpoint
+# (~/.organon/host/<orgId>/manifest.json) is rewritten with the live endpoint
 # on every start, so it never goes stale. Try the env URL first (fast path),
 # then every org manifest's endpoint. Only the host that owns this terminal
 # answers "ignored":false; probing the other orgs' hosts is a harmless no-op.
@@ -154,8 +154,8 @@ dispatch_to_host() {
   DISPATCH_PAYLOAD="$1"
   HOOK_ACCEPTED="0"
   HOOK_DELIVERED_2XX="0"
-  HOOK_CANDIDATE_URLS="$SUPERSET_HOST_AGENT_HOOK_URL"
-  for MANIFEST_FILE in "${SUPERSET_HOME_DIR:-$HOME/{{APP_HOME_DIR_NAME}}}"/host/*/manifest.json; do
+  HOOK_CANDIDATE_URLS="$ORGANON_HOST_AGENT_HOOK_URL"
+  for MANIFEST_FILE in "${ORGANON_HOME_DIR:-$HOME/{{APP_HOME_DIR_NAME}}}"/host/*/manifest.json; do
     [ -f "$MANIFEST_FILE" ] || continue
     MANIFEST_ENDPOINT=$(grep -oE '"endpoint"[[:space:]]*:[[:space:]]*"[^"]*"' "$MANIFEST_FILE" | head -1 | grep -oE '"[^"]*"$' | tr -d '"')
     [ -n "$MANIFEST_ENDPOINT" ] || continue
@@ -196,13 +196,13 @@ dispatch_to_host() {
 # terminal's resumable session), and the raw event name so the host can tell
 # a start from a stop.
 if [ -n "$SUBAGENT_ID" ]; then
-  debug_log "subagent event=$EVENT_TYPE terminalId=$SUPERSET_TERMINAL_ID agentId=$AGENT_ID subagentId=$SUBAGENT_ID subagentType=$SUBAGENT_TYPE"
-  [ -n "$SUPERSET_TERMINAL_ID" ] || exit 0
-  dispatch_to_host "{\"json\":{\"terminalId\":\"$(json_escape "$SUPERSET_TERMINAL_ID")\",\"eventType\":\"$(json_escape "$EVENT_TYPE")\",\"subagent\":{\"id\":\"$(json_escape "$SUBAGENT_ID")\",\"type\":\"$(json_escape "$SUBAGENT_TYPE")\",\"sessionId\":\"$(json_escape "$HOOK_SESSION_ID")\",\"transcriptPath\":\"$(json_escape "$TRANSCRIPT_PATH")\",\"agentTranscriptPath\":\"$(json_escape "$AGENT_TRANSCRIPT_PATH")\"}}}"
+  debug_log "subagent event=$EVENT_TYPE terminalId=$ORGANON_TERMINAL_ID agentId=$AGENT_ID subagentId=$SUBAGENT_ID subagentType=$SUBAGENT_TYPE"
+  [ -n "$ORGANON_TERMINAL_ID" ] || exit 0
+  dispatch_to_host "{\"json\":{\"terminalId\":\"$(json_escape "$ORGANON_TERMINAL_ID")\",\"eventType\":\"$(json_escape "$EVENT_TYPE")\",\"subagent\":{\"id\":\"$(json_escape "$SUBAGENT_ID")\",\"type\":\"$(json_escape "$SUBAGENT_TYPE")\",\"sessionId\":\"$(json_escape "$HOOK_SESSION_ID")\",\"transcriptPath\":\"$(json_escape "$TRANSCRIPT_PATH")\",\"agentTranscriptPath\":\"$(json_escape "$AGENT_TRANSCRIPT_PATH")\"}}}"
   exit 0
 fi
 
-debug_log "event=$EVENT_TYPE terminalId=$SUPERSET_TERMINAL_ID agentId=$AGENT_ID sessionId=$SESSION_ID hookSessionId=$HOOK_SESSION_ID resourceId=$RESOURCE_ID tabId=$SUPERSET_TAB_ID"
+debug_log "event=$EVENT_TYPE terminalId=$ORGANON_TERMINAL_ID agentId=$AGENT_ID sessionId=$SESSION_ID hookSessionId=$HOOK_SESSION_ID resourceId=$RESOURCE_ID tabId=$ORGANON_TAB_ID"
 
 
 PREVIEW_FIELD=""
@@ -224,11 +224,11 @@ case "$EVENT_TYPE" in
 esac
 
 ATTRIBUTION_FIELD=""
-[ -n "$SUPERSET_ACCOUNT_ATTRIBUTION_TOKEN" ] && ATTRIBUTION_FIELD=",\"attributionToken\":\"$(json_escape "$SUPERSET_ACCOUNT_ATTRIBUTION_TOKEN")\""
+[ -n "$ORGANON_ACCOUNT_ATTRIBUTION_TOKEN" ] && ATTRIBUTION_FIELD=",\"attributionToken\":\"$(json_escape "$ORGANON_ACCOUNT_ATTRIBUTION_TOKEN")\""
 TRANSCRIPT_FIELD=""
 [ -n "$TRANSCRIPT_PATH" ] && TRANSCRIPT_FIELD=",\"transcriptPath\":\"$(json_escape "$TRANSCRIPT_PATH")\""
 LAUNCH_FIELD=""
-[ -n "$SUPERSET_AGENT_LAUNCH_ID" ] && LAUNCH_FIELD=",\"launchId\":\"$(json_escape "$SUPERSET_AGENT_LAUNCH_ID")\""
+[ -n "$ORGANON_AGENT_LAUNCH_ID" ] && LAUNCH_FIELD=",\"launchId\":\"$(json_escape "$ORGANON_AGENT_LAUNCH_ID")\""
 ACCOUNT_FIELD=""
 case "$EVENT_TYPE" in
   Attached|attached|SessionStart|sessionStart|session_start)
@@ -258,8 +258,8 @@ case "$EVENT_TYPE" in
     ;;
 esac
 
-if [ -n "$SUPERSET_TERMINAL_ID" ]; then
-  dispatch_to_host "{\"json\":{\"terminalId\":\"$(json_escape "$SUPERSET_TERMINAL_ID")\",\"eventType\":\"$(json_escape "$EVENT_TYPE")\",\"agent\":{\"agentId\":\"$(json_escape "$AGENT_ID")\",\"sessionId\":\"$(json_escape "$SESSION_ID")\"}$PREVIEW_FIELD$ACCOUNT_FIELD$TRANSCRIPT_FIELD$LAUNCH_FIELD$ATTRIBUTION_FIELD}}"
+if [ -n "$ORGANON_TERMINAL_ID" ]; then
+  dispatch_to_host "{\"json\":{\"terminalId\":\"$(json_escape "$ORGANON_TERMINAL_ID")\",\"eventType\":\"$(json_escape "$EVENT_TYPE")\",\"agent\":{\"agentId\":\"$(json_escape "$AGENT_ID")\",\"sessionId\":\"$(json_escape "$SESSION_ID")\"}$PREVIEW_FIELD$ACCOUNT_FIELD$TRANSCRIPT_FIELD$LAUNCH_FIELD$ATTRIBUTION_FIELD}}"
 fi
 
 exit 0

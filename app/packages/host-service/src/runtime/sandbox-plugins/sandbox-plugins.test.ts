@@ -17,18 +17,18 @@ import {
 	readEnabledPlugins,
 	readInstalledPluginSources,
 	setAgentSetupTemplatesDir,
-} from "@superset/agent-setup";
+} from "@organon/agent-setup";
 import {
 	packPluginBundle,
 	pluginBundleHash,
-} from "@superset/shared/plugins/bundle";
+} from "@organon/shared/plugins/bundle";
 import { seedSandboxPlugins } from "./sandbox-plugins";
 
 let home: string;
 let templates: string;
 let scratch: string[] = [];
-const originalHome = process.env.SUPERSET_HOME_DIR;
-const originalTemplatesEnv = process.env.SUPERSET_AGENT_TEMPLATES_DIR;
+const originalHome = process.env.ORGANON_HOME_DIR;
+const originalTemplatesEnv = process.env.ORGANON_AGENT_TEMPLATES_DIR;
 const originalTemplatesDir = getAgentSetupTemplatesDir();
 
 function scratchDir(prefix: string): string {
@@ -55,16 +55,16 @@ beforeEach(() => {
 	home = scratchDir("seed-home-");
 	templates = scratchDir("seed-templates-");
 	mkdirSync(join(templates, "plugins"), { recursive: true });
-	process.env.SUPERSET_HOME_DIR = home;
+	process.env.ORGANON_HOME_DIR = home;
 	setAgentSetupTemplatesDir(templates);
 });
 
 afterEach(() => {
-	if (originalHome === undefined) delete process.env.SUPERSET_HOME_DIR;
-	else process.env.SUPERSET_HOME_DIR = originalHome;
+	if (originalHome === undefined) delete process.env.ORGANON_HOME_DIR;
+	else process.env.ORGANON_HOME_DIR = originalHome;
 	if (originalTemplatesEnv === undefined)
-		delete process.env.SUPERSET_AGENT_TEMPLATES_DIR;
-	else process.env.SUPERSET_AGENT_TEMPLATES_DIR = originalTemplatesEnv;
+		delete process.env.ORGANON_AGENT_TEMPLATES_DIR;
+	else process.env.ORGANON_AGENT_TEMPLATES_DIR = originalTemplatesEnv;
 	// Sibling test files share this process and the templates dir is global.
 	setAgentSetupTemplatesDir(originalTemplatesDir);
 	for (const dir of scratch) rmSync(dir, { recursive: true, force: true });
@@ -75,9 +75,9 @@ describe("seedSandboxPlugins", () => {
 	it("caches the shipped tree and points the ledger at the cache", async () => {
 		shipPlugin("linear", "1.3.0");
 		await seedSandboxPlugins({
-			SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+			ORGANON_SANDBOX_PLUGINS: JSON.stringify([
 				{
-					marketplace: "superset",
+					marketplace: "organon",
 					name: "linear",
 					version: "1.2.0",
 					enabled: true,
@@ -85,10 +85,10 @@ describe("seedSandboxPlugins", () => {
 			]),
 		});
 
-		const cached = pluginCachePath("superset", "linear", "1.3.0");
+		const cached = pluginCachePath("organon", "linear", "1.3.0");
 		expect(ledger().plugins).toEqual([
 			expect.objectContaining({
-				marketplace: "superset",
+				marketplace: "organon",
 				name: "linear",
 				version: "1.3.0",
 				installPath: cached,
@@ -113,7 +113,7 @@ describe("seedSandboxPlugins", () => {
 		);
 		await seedSandboxPlugins(
 			{
-				SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+				ORGANON_SANDBOX_PLUGINS: JSON.stringify([
 					{ marketplace, name: "team-tools", version: "1.0.0", enabled: true },
 				]),
 			},
@@ -169,7 +169,7 @@ describe("seedSandboxPlugins", () => {
 
 		await seedSandboxPlugins(
 			{
-				SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+				ORGANON_SANDBOX_PLUGINS: JSON.stringify([
 					{ marketplace, name: "team-tools", version: "3.0.0", enabled: true },
 				]),
 			},
@@ -187,15 +187,15 @@ describe("seedSandboxPlugins", () => {
 
 	it("leaves no partial tree behind when the copy fails", async () => {
 		shipPlugin("linear", "1.3.0");
-		const cached = pluginCachePath("superset", "linear", "1.3.0");
+		const cached = pluginCachePath("organon", "linear", "1.3.0");
 		// A file where the parent directory has to go: the copy cannot land.
 		mkdirSync(join(cached, ".."), { recursive: true });
 		writeFileSync(cached, "in the way");
 
 		await seedSandboxPlugins({
-			SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+			ORGANON_SANDBOX_PLUGINS: JSON.stringify([
 				{
-					marketplace: "superset",
+					marketplace: "organon",
 					name: "linear",
 					version: "1.3.0",
 					enabled: true,
@@ -211,14 +211,14 @@ describe("seedSandboxPlugins", () => {
 
 	it("leaves an already cached tree alone", async () => {
 		shipPlugin("linear", "1.3.0");
-		const cached = pluginCachePath("superset", "linear", "1.3.0");
+		const cached = pluginCachePath("organon", "linear", "1.3.0");
 		mkdirSync(cached, { recursive: true });
 		writeFileSync(join(cached, "plugin.json"), '{"name":"linear"}');
 
 		await seedSandboxPlugins({
-			SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+			ORGANON_SANDBOX_PLUGINS: JSON.stringify([
 				{
-					marketplace: "superset",
+					marketplace: "organon",
 					name: "linear",
 					version: "1.3.0",
 					enabled: true,
@@ -233,9 +233,9 @@ describe("seedSandboxPlugins", () => {
 	it("keeps a disabled install as a record that materializes nothing", async () => {
 		shipPlugin("sentry", "1.0.0");
 		await seedSandboxPlugins({
-			SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+			ORGANON_SANDBOX_PLUGINS: JSON.stringify([
 				{
-					marketplace: "superset",
+					marketplace: "organon",
 					name: "sentry",
 					version: "1.0.0",
 					enabled: false,
@@ -252,7 +252,7 @@ describe("seedSandboxPlugins", () => {
 	it("keeps another marketplace's same-named plugin tools-only", async () => {
 		shipPlugin("linear", "1.3.0");
 		await seedSandboxPlugins({
-			SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+			ORGANON_SANDBOX_PLUGINS: JSON.stringify([
 				{
 					marketplace: "acme",
 					name: "linear",
@@ -271,9 +271,9 @@ describe("seedSandboxPlugins", () => {
 	it("keeps a plugin with no tree, but without an installPath", async () => {
 		shipPlugin("linear", "1.0.0");
 		await seedSandboxPlugins({
-			SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+			ORGANON_SANDBOX_PLUGINS: JSON.stringify([
 				{
-					marketplace: "superset",
+					marketplace: "organon",
 					name: "linear",
 					version: "1.0.0",
 					enabled: true,
@@ -304,9 +304,9 @@ describe("seedSandboxPlugins", () => {
 	it("empties the ledger when the claim states no plugins", async () => {
 		shipPlugin("linear", "1.0.0");
 		await seedSandboxPlugins({
-			SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+			ORGANON_SANDBOX_PLUGINS: JSON.stringify([
 				{
-					marketplace: "superset",
+					marketplace: "organon",
 					name: "linear",
 					version: "1.0.0",
 					enabled: true,
@@ -315,15 +315,15 @@ describe("seedSandboxPlugins", () => {
 		});
 		expect(ledger().plugins).toHaveLength(1);
 
-		await seedSandboxPlugins({ SUPERSET_SANDBOX_PLUGINS: "[]" });
+		await seedSandboxPlugins({ ORGANON_SANDBOX_PLUGINS: "[]" });
 		expect(ledger().plugins).toEqual([]);
 	});
 
 	it("keeps a plugin tools-only when no tree ships for it", async () => {
 		await seedSandboxPlugins({
-			SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+			ORGANON_SANDBOX_PLUGINS: JSON.stringify([
 				{
-					marketplace: "superset",
+					marketplace: "organon",
 					name: "linear",
 					version: "1.0.0",
 					enabled: true,
@@ -337,8 +337,8 @@ describe("seedSandboxPlugins", () => {
 	});
 
 	it("writes nothing when the conf value is unusable", async () => {
-		await seedSandboxPlugins({ SUPERSET_SANDBOX_PLUGINS: "not json" });
-		await seedSandboxPlugins({ SUPERSET_SANDBOX_PLUGINS: JSON.stringify({}) });
+		await seedSandboxPlugins({ ORGANON_SANDBOX_PLUGINS: "not json" });
+		await seedSandboxPlugins({ ORGANON_SANDBOX_PLUGINS: JSON.stringify({}) });
 		expect(() => ledger()).toThrow();
 	});
 });

@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { Skeleton } from "@superset/ui/skeleton";
+import { Skeleton } from "@organon/ui/skeleton";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 
 interface RunPayloadPanelProps {

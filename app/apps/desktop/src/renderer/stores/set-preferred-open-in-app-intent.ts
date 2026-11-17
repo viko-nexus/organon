@@ -1,4 +1,4 @@
-import type { ExternalApp } from "@superset/local-db";
+import type { ExternalApp } from "@organon/local-db";
 import { create } from "zustand";
 
 interface SetPreferredOpenInAppTarget {

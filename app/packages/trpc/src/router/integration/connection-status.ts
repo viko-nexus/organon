@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { connections, githubInstallations } from "@superset/db/schema";
-import { getConnector } from "@superset/shared/connectors";
+import { db } from "@organon/db/client";
+import { connections, githubInstallations } from "@organon/db/schema";
+import { getConnector } from "@organon/shared/connectors";
 import { and, eq, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 import { NEEDS_REAUTH } from "../../lib/connectors";

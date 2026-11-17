@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { CommandItem } from "@superset/ui/command";
+import { CommandItem } from "@organon/ui/command";
 import { ChevronRight } from "lucide-react";
 import { useHotkeyDisplay } from "renderer/hotkeys/hooks/useHotkeyDisplay";
 import type { Command } from "../../core/types";

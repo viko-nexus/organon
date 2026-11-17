@@ -1,6 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Skeleton } from "@superset/ui/skeleton";
+import { Skeleton } from "@organon/ui/skeleton";
 import { ArrowUpRight, LoaderCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { PullRequestDetail } from "../../hooks/usePullRequestDetail";

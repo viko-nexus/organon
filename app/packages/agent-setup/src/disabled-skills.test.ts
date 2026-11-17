@@ -9,25 +9,25 @@ import {
 	writeSharedDisabledSkillIds,
 } from "./disabled-skills";
 
-const ORIGINAL_HOME_DIR = process.env.SUPERSET_HOME_DIR;
-const ORIGINAL_DISABLED = process.env.SUPERSET_DISABLED_SKILLS;
+const ORIGINAL_HOME_DIR = process.env.ORGANON_HOME_DIR;
+const ORIGINAL_DISABLED = process.env.ORGANON_DISABLED_SKILLS;
 
 let testHome: string;
 
 beforeEach(() => {
 	// A fresh directory per test (rather than wiping/reusing one shared dir)
 	// so this file has no directory-reuse race with anything else in the suite.
-	testHome = fs.mkdtempSync(path.join(os.tmpdir(), "superset-skills-"));
-	process.env.SUPERSET_HOME_DIR = testHome;
-	delete process.env.SUPERSET_DISABLED_SKILLS;
+	testHome = fs.mkdtempSync(path.join(os.tmpdir(), "organon-skills-"));
+	process.env.ORGANON_HOME_DIR = testHome;
+	delete process.env.ORGANON_DISABLED_SKILLS;
 });
 
 afterEach(() => {
-	if (ORIGINAL_HOME_DIR === undefined) delete process.env.SUPERSET_HOME_DIR;
-	else process.env.SUPERSET_HOME_DIR = ORIGINAL_HOME_DIR;
+	if (ORIGINAL_HOME_DIR === undefined) delete process.env.ORGANON_HOME_DIR;
+	else process.env.ORGANON_HOME_DIR = ORIGINAL_HOME_DIR;
 	if (ORIGINAL_DISABLED === undefined)
-		delete process.env.SUPERSET_DISABLED_SKILLS;
-	else process.env.SUPERSET_DISABLED_SKILLS = ORIGINAL_DISABLED;
+		delete process.env.ORGANON_DISABLED_SKILLS;
+	else process.env.ORGANON_DISABLED_SKILLS = ORIGINAL_DISABLED;
 	fs.rmSync(testHome, { recursive: true, force: true });
 });
 
@@ -62,7 +62,7 @@ describe("shared disabled-skills state", () => {
 
 	it("lets an explicit list replace the file, with env on top", () => {
 		writeSharedDisabledSkillIds(["doctor"]);
-		process.env.SUPERSET_DISABLED_SKILLS = "orchestrate, feedback,,";
+		process.env.ORGANON_DISABLED_SKILLS = "orchestrate, feedback,,";
 
 		expect(resolveDisabledSkillIds(["10x"]).sort()).toEqual([
 			"10x",

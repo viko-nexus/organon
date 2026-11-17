@@ -1,8 +1,8 @@
 "use client";
 
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/use-format";
-import type { ComposedImage } from "@superset/shared/page-comments";
+import { useFormat } from "@organon/i18n/use-format";
+import type { ComposedImage } from "@organon/shared/page-comments";
 import { differenceInCalendarDays } from "date-fns";
 import { X } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";

@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { sandboxBundles } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { sandboxBundles } from "@organon/db/schema";
 import { desc } from "drizzle-orm";
 
 /** The bundle a new environment pins to: the newest the release published. */

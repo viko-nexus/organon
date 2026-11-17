@@ -1,4 +1,4 @@
-import { desiredPluginMcpServers } from "@superset/shared/plugins";
+import { desiredPluginMcpServers } from "@organon/shared/plugins";
 import type { CatalogPlugin } from "renderer/hooks/usePluginCatalog";
 
 export interface McpPickerPlugin {

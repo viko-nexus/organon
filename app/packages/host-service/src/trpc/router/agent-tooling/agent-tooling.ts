@@ -1,7 +1,7 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
-import type { McpServerEntry } from "@superset/shared/mcp-servers";
-import type { SlashCommand } from "@superset/shared/slash-commands";
+import type { McpServerEntry } from "@organon/shared/mcp-servers";
+import type { SlashCommand } from "@organon/shared/slash-commands";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
@@ -17,8 +17,8 @@ import { isMcpServerAgent, listMcpServers } from "./mcp-servers";
 // Declaration emit (docs/interim-router-types.md): the procedure's return
 // type must be nameable from dist-types, and shared is runtime-neutral so
 // mobile can resolve it.
-export type { McpServerEntry } from "@superset/shared/mcp-servers";
-export type { SlashCommand } from "@superset/shared/slash-commands";
+export type { McpServerEntry } from "@organon/shared/mcp-servers";
+export type { SlashCommand } from "@organon/shared/slash-commands";
 
 function findWorkspace(ctx: HostServiceContext, workspaceId: string) {
 	const workspace = ctx.db.query.workspaces

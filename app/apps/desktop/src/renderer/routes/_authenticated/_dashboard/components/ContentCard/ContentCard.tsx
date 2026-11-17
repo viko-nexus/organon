@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { type ReactNode, useState } from "react";
 import { RoundedClip } from "../RoundedClip";
 import { BareContentCardContext } from "./context";

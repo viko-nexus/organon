@@ -2,7 +2,7 @@ import {
 	fetchPullRequestFilesDiff,
 	isPullRequestDiffTooLarge,
 	type PullRequestDiff,
-} from "@superset/shared/pull-request-diff";
+} from "@organon/shared/pull-request-diff";
 import { execGh } from "../../workspace-creation/utils/exec-gh";
 import { fetchPullRequestGitDiff } from "./fetch-pull-request-git-diff";
 

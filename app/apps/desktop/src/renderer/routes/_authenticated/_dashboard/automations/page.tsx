@@ -11,11 +11,11 @@ import {
 } from "@dnd-kit/core";
 import { plural } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import { errorMessage } from "@superset/i18n/errors";
-import { COMPANY } from "@superset/shared/constants";
-import { describeSchedule } from "@superset/shared/rrule";
-import type { RouterOutputs } from "@superset/trpc";
+import { i18n } from "@organon/i18n";
+import { errorMessage } from "@organon/i18n/errors";
+import { COMPANY } from "@organon/shared/constants";
+import { describeSchedule } from "@organon/shared/rrule";
+import type { RouterOutputs } from "@organon/trpc";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -25,19 +25,19 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
-import { Checkbox } from "@superset/ui/checkbox";
+} from "@organon/ui/alert-dialog";
+import { Button } from "@organon/ui/button";
+import { Checkbox } from "@organon/ui/checkbox";
 import {
 	Empty,
 	EmptyDescription,
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
-} from "@superset/ui/empty";
-import { Input } from "@superset/ui/input";
-import { Skeleton } from "@superset/ui/skeleton";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/empty";
+import { Input } from "@organon/ui/input";
+import { Skeleton } from "@organon/ui/skeleton";
+import { toast } from "@organon/ui/sonner";
 import {
 	Table,
 	TableBody,
@@ -45,9 +45,9 @@ import {
 	TableHead,
 	TableHeader,
 	TableRow,
-} from "@superset/ui/table";
-import { Tabs, TabsList, TabsTrigger } from "@superset/ui/tabs";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@organon/ui/tabs";
+import { cn } from "@organon/ui/utils";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
@@ -124,10 +124,10 @@ const LAST_RUN_SORT_CYCLE: {
 const UNGROUPED_KEY = "\u0000ungrouped";
 
 // Seeds the "Create with AI" agent session. The skill is provisioned as
-// superset:automate; mentioning it by name loads it (it isn't in the chat
+// organon:automate; mentioning it by name loads it (it isn't in the chat
 // slash-command allowlist).
 const AUTOMATION_AGENT_PROMPT =
-	"Help me create a Paradev automation. Use the superset:automate skill if it's available, otherwise the `superset` CLI (start with `superset automations --help`). Ask me what the automation should do and what should fire it — a schedule, or an event like a Slack message, GitHub pull request, or Linear issue. Confirm that, the target project, and the agent, then create the automation and trigger a first run so we can review the result together.";
+	"Help me create a Organon automation. Use the organon:automate skill if it's available, otherwise the `organon` CLI (start with `organon automations --help`). Ask me what the automation should do and what should fire it — a schedule, or an event like a Slack message, GitHub pull request, or Linear issue. Confirm that, the target project, and the agent, then create the automation and trigger a first run so we can review the result together.";
 
 function AutomationsPage() {
 	const { t } = useLingui();
@@ -1122,7 +1122,7 @@ function AutomationsPage() {
 								<Trans>
 									Tell any agent to use the{" "}
 									<code className="select-text cursor-text rounded bg-accent/60 px-1 py-0.5 font-mono text-[11px] text-foreground">
-										superset
+										organon
 									</code>{" "}
 									CLI to spin up workspaces, run tasks, or manage automations.
 								</Trans>{" "}

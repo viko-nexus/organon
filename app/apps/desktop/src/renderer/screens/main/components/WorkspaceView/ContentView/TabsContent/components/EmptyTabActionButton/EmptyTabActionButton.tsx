@@ -1,6 +1,6 @@
-import { Button } from "@superset/ui/button";
-import { Kbd, KbdGroup } from "@superset/ui/kbd";
-import { cn } from "@superset/ui/utils";
+import { Button } from "@organon/ui/button";
+import { Kbd, KbdGroup } from "@organon/ui/kbd";
+import { cn } from "@organon/ui/utils";
 import type { IconType } from "react-icons";
 
 interface EmptyTabActionButtonProps {

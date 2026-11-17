@@ -1,5 +1,5 @@
-import { formatDate } from "@superset/i18n/format";
-import type { StarHistoryPoint } from "@superset/shared/github-stars";
+import { formatDate } from "@organon/i18n/format";
+import type { StarHistoryPoint } from "@organon/shared/github-stars";
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const WEEK_MS = 7 * DAY_MS;

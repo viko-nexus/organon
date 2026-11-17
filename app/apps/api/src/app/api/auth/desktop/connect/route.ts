@@ -1,4 +1,4 @@
-import { auth } from "@superset/auth/server";
+import { auth } from "@organon/auth/server";
 import { env } from "@/env";
 import { desktopConnect } from "./desktopConnect";
 

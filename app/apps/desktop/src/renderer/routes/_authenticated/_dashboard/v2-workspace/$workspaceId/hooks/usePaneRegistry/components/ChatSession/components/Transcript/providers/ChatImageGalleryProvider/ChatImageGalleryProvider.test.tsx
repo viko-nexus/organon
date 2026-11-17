@@ -1,5 +1,5 @@
 import { afterAll, afterEach, describe, expect, test } from "bun:test";
-import type { AppRouter } from "@superset/host-service/trpc";
+import type { AppRouter } from "@organon/host-service/trpc";
 import type { TRPCLink } from "@trpc/client";
 
 const reactActGlobal = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -10,7 +10,7 @@ const { cleanup, fireEvent, render, waitFor, within } = await import(
 );
 const { QueryClient } = await import("@tanstack/react-query");
 const { observable } = await import("@trpc/server/observable");
-const { workspaceTrpc } = await import("@superset/workspace-client");
+const { workspaceTrpc } = await import("@organon/workspace-client");
 const { electronTrpc } = await import("renderer/lib/electron-trpc");
 const { ChatPaneActionsProvider } = await import(
 	"../../../../providers/ChatPaneActionsProvider"
@@ -24,7 +24,7 @@ afterAll(() => {
 	reactActGlobal.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
 });
 
-const DIR = ".superset/attachments";
+const DIR = ".organon/attachments";
 const images = ["a", "b", "c"].map((name) => ({
 	id: galleryImageId(`m-${name}`, `${DIR}/${name}.png`),
 	path: `${DIR}/${name}.png`,

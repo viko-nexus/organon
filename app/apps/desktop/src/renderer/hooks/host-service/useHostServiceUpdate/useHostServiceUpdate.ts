@@ -1,6 +1,6 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { errorMessage } from "@superset/i18n/errors";
+import { i18n } from "@organon/i18n";
+import { errorMessage } from "@organon/i18n/errors";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";

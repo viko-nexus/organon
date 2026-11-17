@@ -13,11 +13,11 @@ describe("unfurlLink", () => {
 			"https://github.com/superset-sh/superset/pull/8298",
 			{
 				icon: { kind: "plugin", name: "github" },
-				label: "superset-sh/superset#8298",
+				label: "organon-sh/organon#8298",
 			},
 		],
 		[
-			"https://linear.app/superset-sh/issue/SUPER-2617/create-a-mechanism",
+			"https://linear.app/organon-sh/issue/SUPER-2617/create-a-mechanism",
 			{ icon: { kind: "plugin", name: "linear" }, label: "SUPER-2617" },
 		],
 		[
@@ -38,7 +38,7 @@ describe("unfurlLink", () => {
 		[
 			"https://app.superset.sh/page/plugin-page-xy56xt",
 			{
-				icon: { kind: "plugin", name: "superset" },
+				icon: { kind: "plugin", name: "organon" },
 				label: "plugin-page-xy56xt",
 			},
 		],

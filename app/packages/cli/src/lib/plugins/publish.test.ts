@@ -40,7 +40,7 @@ function plugin(
 		version,
 		description: `${name} plugin`,
 		extensions: {
-			superset: {
+			organon: {
 				interface: { displayName: name, category: "Productivity" },
 				mcp: { type: "streamable-http", url: `https://${name}.test/mcp` },
 			},
@@ -81,7 +81,7 @@ function commitAndTag(tag: string): void {
 
 beforeEach(() => {
 	root = fs.realpathSync(
-		fs.mkdtempSync(path.join(os.tmpdir(), "superset-publish-")),
+		fs.mkdtempSync(path.join(os.tmpdir(), "organon-publish-")),
 	);
 	execFileSync("git", ["-C", root, "init", "-q"], { stdio: "pipe" });
 });

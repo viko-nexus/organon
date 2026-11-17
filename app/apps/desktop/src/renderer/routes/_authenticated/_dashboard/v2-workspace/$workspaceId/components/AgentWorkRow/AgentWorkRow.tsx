@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { formatAge } from "@superset/i18n/format";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+import { formatAge } from "@organon/i18n/format";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { Bot, Square, SquareTerminal } from "lucide-react";
 import type { AgentWork } from "../../utils/collectAgentWork";
 

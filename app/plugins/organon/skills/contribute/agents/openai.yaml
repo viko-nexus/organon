@@ -1,0 +1,4 @@
+interface:
+  display_name: "Contribute to Organon"
+  short_description: "Fork, set up, and open a merge-ready PR against organonai/organon"
+  default_prompt: "Use $organon-contribute to set up a contribution to Organon and open a PR."

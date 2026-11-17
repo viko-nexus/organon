@@ -37,7 +37,7 @@ function load(markdown: string) {
 describe("RecordMentionNode", () => {
 	it("reads saved mentions back as mentions and writes them unchanged", () => {
 		const markdown =
-			"Ask [@Avi Peltz](superset://users/u1) about [SUPER-12 Fix the sidebar](superset://tasks/t1) and [#7888 feat: rows](https://github.com/superset-sh/superset/pull/7888)";
+			"Ask [@Avi Peltz](organon://users/u1) about [SUPER-12 Fix the sidebar](organon://tasks/t1) and [#7888 feat: rows](https://github.com/superset-sh/superset/pull/7888)";
 		const { mentions, saved } = load(markdown);
 		expect(mentions).toEqual([
 			{ kind: "person", id: "u1", label: "Avi Peltz" },
@@ -54,7 +54,7 @@ describe("RecordMentionNode", () => {
 	it("keeps markdown and HTML characters in a label through a round trip", () => {
 		const label = "SUPER-9 Fix `useFoo` *crash* <Suspense> & [x]";
 		const markdown =
-			"See [SUPER-9 Fix \\`useFoo\\` \\*crash\\* &lt;Suspense&gt; &amp; \\[x\\]](superset://tasks/t1)";
+			"See [SUPER-9 Fix \\`useFoo\\` \\*crash\\* &lt;Suspense&gt; &amp; \\[x\\]](organon://tasks/t1)";
 		const { mentions, saved } = load(markdown);
 		expect(mentions).toEqual([{ kind: "task", id: "t1", label }]);
 		expect(saved).toBe(markdown);

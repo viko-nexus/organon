@@ -1,4 +1,4 @@
-import { MessageScroller } from "@superset/chat-ui/MessageScroller";
+import { MessageScroller } from "@organon/chat-ui/MessageScroller";
 import { memo, useCallback } from "react";
 import {
 	TurnGroupSection,

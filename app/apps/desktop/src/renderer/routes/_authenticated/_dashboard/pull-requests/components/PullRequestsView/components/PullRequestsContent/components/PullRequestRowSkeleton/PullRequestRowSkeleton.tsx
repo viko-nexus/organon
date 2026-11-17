@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { PullRequestSkeleton as Skeleton } from "renderer/routes/_authenticated/_dashboard/pull-requests/components/PullRequestSkeleton";
 
 /** A PullRequestRow's shape while the first page loads. */

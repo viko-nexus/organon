@@ -64,7 +64,7 @@ describe("configRouter", () => {
 
 		it("returns raw content when config.json exists", async () => {
 			const caller = createCaller(sandbox.repoPath);
-			const dir = join(sandbox.repoPath, ".superset");
+			const dir = join(sandbox.repoPath, ".organon");
 			mkdirSync(dir, { recursive: true });
 			writeFileSync(
 				join(dir, "config.json"),
@@ -88,7 +88,7 @@ describe("configRouter", () => {
 	});
 
 	describe("getConfigFiles and writeConfigFile", () => {
-		const configDir = () => join(sandbox.repoPath, ".paradev");
+		const configDir = () => join(sandbox.repoPath, ".organon");
 
 		it("returns nothing but the paths when no file exists", async () => {
 			const caller = createCaller(sandbox.repoPath);
@@ -152,12 +152,12 @@ describe("configRouter", () => {
 					join(sandbox.repoPath, ".git", "info", "exclude"),
 					"utf-8",
 				),
-			).toBe("*.log\n/.paradev/config.local.toml\n");
+			).toBe("*.log\n/.organon/config.local.toml\n");
 		});
 
-		it("keeps editing a repo configured in .superset", async () => {
+		it("keeps editing a repo configured in .organon", async () => {
 			const caller = createCaller(sandbox.repoPath);
-			const legacyDir = join(sandbox.repoPath, ".superset");
+			const legacyDir = join(sandbox.repoPath, ".organon");
 			mkdirSync(legacyDir, { recursive: true });
 			writeFileSync(join(legacyDir, "config.json"), "{}");
 			await caller.writeConfigFile({
@@ -195,7 +195,7 @@ describe("configRouter", () => {
 	});
 
 	describe("updateConfig", () => {
-		it("creates .paradev/config.json on first save", async () => {
+		it("creates .organon/config.json on first save", async () => {
 			const caller = createCaller(sandbox.repoPath);
 			await caller.updateConfig({
 				projectId: PROJECT_ID,
@@ -203,7 +203,7 @@ describe("configRouter", () => {
 				teardown: [],
 			});
 
-			const configPath = join(sandbox.repoPath, ".paradev", "config.json");
+			const configPath = join(sandbox.repoPath, ".organon", "config.json");
 			expect(existsSync(configPath)).toBe(true);
 			const parsed = JSON.parse(readFileSync(configPath, "utf-8"));
 			expect(parsed).toEqual({ setup: ["bun install"], teardown: [] });
@@ -211,7 +211,7 @@ describe("configRouter", () => {
 
 		it("preserves the existing run array on subsequent saves", async () => {
 			const caller = createCaller(sandbox.repoPath);
-			const dir = join(sandbox.repoPath, ".superset");
+			const dir = join(sandbox.repoPath, ".organon");
 			mkdirSync(dir, { recursive: true });
 			writeFileSync(
 				join(dir, "config.json"),
@@ -241,7 +241,7 @@ describe("configRouter", () => {
 
 		it("updates run when provided and preserves setup/teardown when omitted", async () => {
 			const caller = createCaller(sandbox.repoPath);
-			const dir = join(sandbox.repoPath, ".superset");
+			const dir = join(sandbox.repoPath, ".organon");
 			mkdirSync(dir, { recursive: true });
 			writeFileSync(
 				join(dir, "config.json"),
@@ -270,7 +270,7 @@ describe("configRouter", () => {
 
 		it("preserves unrelated top-level keys (forward compatibility)", async () => {
 			const caller = createCaller(sandbox.repoPath);
-			const dir = join(sandbox.repoPath, ".superset");
+			const dir = join(sandbox.repoPath, ".organon");
 			mkdirSync(dir, { recursive: true });
 			writeFileSync(
 				join(dir, "config.json"),
@@ -299,7 +299,7 @@ describe("configRouter", () => {
 			// Documents the current behavior: a corrupt file is silently replaced.
 			// Surfaced in the smoke-test list as a known-but-accepted edge case.
 			const caller = createCaller(sandbox.repoPath);
-			const dir = join(sandbox.repoPath, ".superset");
+			const dir = join(sandbox.repoPath, ".organon");
 			mkdirSync(dir, { recursive: true });
 			writeFileSync(join(dir, "config.json"), "{not valid json,,,", "utf-8");
 
@@ -352,7 +352,7 @@ describe("configRouter", () => {
 			// Different from "all-empty arrays": here there's no setup key at all.
 			// Card should still hide because teardown counts as configured.
 			const caller = createCaller(sandbox.repoPath);
-			const dir = join(sandbox.repoPath, ".superset");
+			const dir = join(sandbox.repoPath, ".organon");
 			mkdirSync(dir, { recursive: true });
 			writeFileSync(
 				join(dir, "config.json"),
@@ -367,7 +367,7 @@ describe("configRouter", () => {
 
 		it("returns false when only the run key is set", async () => {
 			const caller = createCaller(sandbox.repoPath);
-			const dir = join(sandbox.repoPath, ".superset");
+			const dir = join(sandbox.repoPath, ".organon");
 			mkdirSync(dir, { recursive: true });
 			writeFileSync(
 				join(dir, "config.json"),
@@ -409,7 +409,7 @@ describe("configRouter", () => {
 
 		it("preserves cwd from resolved config", async () => {
 			const caller = createCaller(sandbox.repoPath);
-			const dir = join(sandbox.repoPath, ".superset");
+			const dir = join(sandbox.repoPath, ".organon");
 			mkdirSync(dir, { recursive: true });
 			writeFileSync(
 				join(dir, "config.json"),

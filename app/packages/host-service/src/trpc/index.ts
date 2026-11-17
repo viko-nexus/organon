@@ -1,5 +1,5 @@
+import { isI18nErrorCause } from "@organon/trpc/i18n-error";
 import * as Sentry from "@sentry/node";
-import { isI18nErrorCause } from "@superset/trpc/i18n-error";
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import {
@@ -176,7 +176,7 @@ export const protectedProcedure = baseProcedure.use(async ({ ctx, next }) => {
  */
 export const machineOnlyProcedure = protectedProcedure.use(
 	async ({ ctx, next, path }) => {
-		if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") {
+		if (process.env.ORGANON_HOST_RUN_MODE === "sandbox") {
 			throw new TRPCError({
 				code: "PRECONDITION_FAILED",
 				message: `${path} is not available in a cloud workspace: its sandbox holds exactly one project and one workspace.`,

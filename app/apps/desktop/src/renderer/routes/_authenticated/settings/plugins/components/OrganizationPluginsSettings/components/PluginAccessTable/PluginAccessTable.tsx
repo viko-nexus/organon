@@ -1,13 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import type { OrganizationRole } from "@superset/shared/auth";
+import { errorMessage } from "@organon/i18n/errors";
+import type { OrganizationRole } from "@organon/shared/auth";
 import {
 	type OrganizationPluginPolicy,
 	organizationPluginAccess,
-} from "@superset/shared/plugins";
-import { Badge } from "@superset/ui/badge";
-import { Skeleton } from "@superset/ui/skeleton";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/shared/plugins";
+import { Badge } from "@organon/ui/badge";
+import { Skeleton } from "@organon/ui/skeleton";
+import { toast } from "@organon/ui/sonner";
 import {
 	Table,
 	TableBody,
@@ -15,7 +15,7 @@ import {
 	TableHead,
 	TableHeader,
 	TableRow,
-} from "@superset/ui/table";
+} from "@organon/ui/table";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { withRoleAccess } from "../../utils/withRoleAccess";
 import { RoleAccessSelect } from "./components/RoleAccessSelect";

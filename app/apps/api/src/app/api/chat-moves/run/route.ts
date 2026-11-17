@@ -1,4 +1,4 @@
-import { runChatMove } from "@superset/trpc/chat-move-run";
+import { runChatMove } from "@organon/trpc/chat-move-run";
 import { z } from "zod";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 

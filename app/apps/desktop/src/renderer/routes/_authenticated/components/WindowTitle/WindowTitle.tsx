@@ -22,7 +22,7 @@ export function WindowTitle() {
 
 	useEffect(() => {
 		// Org name alone: the macOS Window menu lists these titles under the
-		// Superset menu bar, so a "— Superset" suffix on every entry is noise.
+		// Organon menu bar, so a "— Organon" suffix on every entry is noise.
 		document.title = activeOrganization?.name ?? env.DESKTOP_DISPLAY_NAME;
 	}, [activeOrganization?.name]);
 

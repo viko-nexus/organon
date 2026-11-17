@@ -1,11 +1,11 @@
-import type { CloudWorkspaceStatus } from "@superset/db/schema";
-import { isArchivedCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
+import type { CloudWorkspaceStatus } from "@organon/db/schema";
+import { isArchivedCloudWorkspaceStatus } from "@organon/shared/cloud-workspace-status";
 import type {
 	PullRequestCheck,
 	PullRequestChecksStatus,
 	PullRequestReviewDecision,
 	PullRequestState,
-} from "@superset/shared/pull-request";
+} from "@organon/shared/pull-request";
 import { buildCloudSidebarWorkspaces } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useDashboardSidebarData/buildCloudSidebarWorkspaces";
 import type { CloudSidebarEntry } from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
 import { isInCloudSidebar } from "renderer/routes/_authenticated/_dashboard/utils/buildCloudSidebar";

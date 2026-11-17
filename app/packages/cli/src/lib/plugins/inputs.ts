@@ -1,5 +1,5 @@
-import { CLIError } from "@superset/cli-framework";
-import type { RouterOutputs } from "@superset/trpc";
+import { CLIError } from "@organon/cli-framework";
+import type { RouterOutputs } from "@organon/trpc";
 
 export type AuthInputSpec =
 	RouterOutputs["connectors"]["get"]["methods"][number]["inputs"][number];
@@ -34,7 +34,7 @@ export function missingInputsError(
 			...missing.map(describe),
 			"",
 			"Then run:",
-			`  superset plugins ${command} ${pluginName} --inputs '${JSON.stringify(example)}'`,
+			`  organon plugins ${command} ${pluginName} --inputs '${JSON.stringify(example)}'`,
 			"",
 			"Values marked secret appear in shell history and process listings; prefer",
 			"--inputs - to read the JSON from stdin.",

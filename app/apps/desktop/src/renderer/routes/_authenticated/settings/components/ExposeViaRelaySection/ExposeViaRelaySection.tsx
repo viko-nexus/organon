@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { COMPANY } from "@superset/shared/constants";
-import { Label } from "@superset/ui/label";
+import { COMPANY } from "@organon/shared/constants";
+import { Label } from "@organon/ui/label";
 import { HiArrowTopRightOnSquare } from "react-icons/hi2";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";

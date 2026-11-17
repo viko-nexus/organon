@@ -1,4 +1,4 @@
-import { ORGANIZATION_HEADER } from "@superset/shared/constants";
+import { ORGANIZATION_HEADER } from "@organon/shared/constants";
 import { getAuthToken } from "../auth-client";
 
 /**
@@ -27,6 +27,6 @@ export function getCloudRequestHeaders(): Record<string, string> {
 		...(cloudOrganizationId
 			? { [ORGANIZATION_HEADER]: cloudOrganizationId }
 			: {}),
-		...(version ? { "x-superset-client": `desktop/${version}` } : {}),
+		...(version ? { "x-organon-client": `desktop/${version}` } : {}),
 	};
 }

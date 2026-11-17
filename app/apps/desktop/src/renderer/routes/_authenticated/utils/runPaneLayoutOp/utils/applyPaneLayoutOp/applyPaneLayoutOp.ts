@@ -8,13 +8,13 @@ import {
 	type Tab,
 	type WorkspaceState,
 	type WorkspaceStore,
-} from "@superset/panes";
+} from "@organon/panes";
 import type {
 	PaneArea,
 	PaneLayoutErrorCode,
 	PaneLayoutOp,
 	PaneSplitDirection,
-} from "@superset/shared/pane-layout-ops";
+} from "@organon/shared/pane-layout-ops";
 import { DEFAULT_BROWSER_URL } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/constants";
 import { preserveLocalPaneSelection } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useV2WorkspacePaneLayout/utils/preserveLocalPaneSelection";
 import type {

@@ -1,10 +1,10 @@
-import type { SelectConnection } from "@superset/db/schema";
-import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
+import type { SelectConnection } from "@organon/db/schema";
+import { getBrowserApiUrl } from "@organon/shared/browser-api-url";
 import {
 	type ConnectorMethod,
 	getConnector,
 	secretInputNames,
-} from "@superset/shared/connectors";
+} from "@organon/shared/connectors";
 import { env } from "../../../env";
 import {
 	connectionById,
@@ -23,10 +23,10 @@ import {
 import { isInternalUrl } from "../../../lib/organization-plugins/internal-host";
 import { installedPlugin } from "../connections";
 import {
+	organonExtension,
 	type PluginManifest,
 	resolveTemplateDeep,
 	resolveUrlTemplate,
-	supersetExtension,
 	type TemplateScope,
 	trustedManifest,
 } from "../manifest";
@@ -163,7 +163,7 @@ function remoteBinding(
 	headers: Record<string, string>;
 	publicOnly?: boolean;
 } | null {
-	const extension = supersetExtension(install.manifest);
+	const extension = organonExtension(install.manifest);
 	const mcp = extension?.mcp;
 
 	const connector = slug ? getConnector(slug) : undefined;

@@ -56,7 +56,7 @@ function fixture(): CommandNode {
 							}),
 							apiKey: option({
 								name: "api-key",
-								envVar: "SUPERSET_API_KEY",
+								envVar: "ORGANON_API_KEY",
 								conflictsWith: ["workspace"],
 							}),
 							secret: option({ name: "secret", isHidden: true }),
@@ -83,13 +83,13 @@ function fixture(): CommandNode {
 
 describe("generateSchema", () => {
 	const schema = generateSchema({
-		name: "superset",
+		name: "organon",
 		version: "1.2.3",
 		root: fixture(),
 	});
 
 	it("names the CLI, its version and the globals from the root node", () => {
-		expect(schema.name).toBe("superset");
+		expect(schema.name).toBe("organon");
 		expect(schema.version).toBe("1.2.3");
 		expect(schema.globalOptions.map((o) => o.name)).toEqual(["json", "quiet"]);
 	});
@@ -115,7 +115,7 @@ describe("generateSchema", () => {
 				aliases: [],
 				type: "string",
 				required: false,
-				env: "SUPERSET_API_KEY",
+				env: "ORGANON_API_KEY",
 				conflicts: ["workspace"],
 			},
 			{
@@ -163,7 +163,7 @@ describe("generateSchema", () => {
 			read.options = Object.fromEntries(Object.entries(read.options).reverse());
 		}
 		const again = generateSchema({
-			name: "superset",
+			name: "organon",
 			version: "1.2.3",
 			root: reordered,
 		});
@@ -172,7 +172,7 @@ describe("generateSchema", () => {
 
 	it("produces an empty command list for an empty tree", () => {
 		const empty = generateSchema({
-			name: "superset",
+			name: "organon",
 			version: "0.0.0",
 			root: node("", { hasCommand: false }),
 		});

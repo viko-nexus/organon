@@ -1,4 +1,4 @@
-import { WorkspaceClientProvider } from "@superset/workspace-client";
+import { WorkspaceClientProvider } from "@organon/workspace-client";
 import {
 	getHostServiceHeaders,
 	getHostServiceWsToken,

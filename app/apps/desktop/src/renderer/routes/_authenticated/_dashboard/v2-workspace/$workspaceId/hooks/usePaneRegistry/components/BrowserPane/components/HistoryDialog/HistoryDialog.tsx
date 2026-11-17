@@ -1,14 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { Button } from "@superset/ui/button";
+import { useFormat } from "@organon/i18n/react";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Input } from "@superset/ui/input";
-import { ScrollArea } from "@superset/ui/scroll-area";
+} from "@organon/ui/dialog";
+import { Input } from "@organon/ui/input";
+import { ScrollArea } from "@organon/ui/scroll-area";
 import { useEffect, useMemo, useState } from "react";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 

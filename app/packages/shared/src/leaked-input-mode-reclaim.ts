@@ -20,15 +20,15 @@
 const ESC = "\x1b";
 
 /**
- * Superset's app-private prompt marker (`OSC 777;superset-shell-ready`), emitted
+ * Organon's app-private prompt marker (`OSC 777;organon-shell-ready`), emitted
  * by the shell wrappers before every prompt. Its arrival means the shell owns the
  * foreground again. Reclaim keys on this — NOT the co-emitted FinalTerm `OSC
  * 133;A` — because 133;A is also emitted by third-party shell integrations and
- * forwarded by tmux for shells Superset did not wrap, so disarming on it would
- * clear a live tmux's own modes. Only Superset's wrappers emit 777.
+ * forwarded by tmux for shells Organon did not wrap, so disarming on it would
+ * clear a live tmux's own modes. Only Organon's wrappers emit 777.
  */
 export const SHELL_READY_OSC_ID = 777;
-export const SHELL_READY_MARKER_PAYLOAD = "superset-shell-ready";
+export const SHELL_READY_MARKER_PAYLOAD = "organon-shell-ready";
 
 /**
  * Kitty keyboard protocol disarm: a stack unwind (`CSI < 255 u` pops more than

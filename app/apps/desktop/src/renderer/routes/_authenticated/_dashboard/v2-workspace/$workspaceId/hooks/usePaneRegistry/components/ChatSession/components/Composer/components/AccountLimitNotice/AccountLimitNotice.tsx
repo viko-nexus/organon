@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { formatPercent } from "@superset/i18n/format";
-import { cn } from "@superset/ui/utils";
+import { formatPercent } from "@organon/i18n/format";
+import { cn } from "@organon/ui/utils";
 import { Gauge, X } from "lucide-react";
 import { useEffect } from "react";
 import { formatResetLabel } from "renderer/utils/usage/formatResetIn";

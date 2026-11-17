@@ -1,10 +1,10 @@
-import type { SelectV2Workspace } from "@superset/db/schema";
-import { buildHostRoutingKey } from "@superset/shared/host-routing";
-import { visibleWorkspaceTags } from "@superset/shared/workspace-tags";
+import type { SelectV2Workspace } from "@organon/db/schema";
+import { buildHostRoutingKey } from "@organon/shared/host-routing";
+import { visibleWorkspaceTags } from "@organon/shared/workspace-tags";
 import type {
 	HostConnectionState,
 	WorkspaceSnapshotPayload,
-} from "@superset/workspace-client";
+} from "@organon/workspace-client";
 import { get as idbGet, set as idbSet } from "idb-keyval";
 
 /**

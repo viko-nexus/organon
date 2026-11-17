@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { toast } from "@superset/ui/sonner";
+import { toast } from "@organon/ui/sonner";
 import type { BrowserExtension } from "main/lib/browser/extension-host/browser-extensions";
 import { useCallback } from "react";
 import { electronTrpcClient } from "renderer/lib/trpc-client";

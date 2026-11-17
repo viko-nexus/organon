@@ -1,5 +1,5 @@
 {
-	"name": "@superset/auth",
+	"name": "@organon/auth",
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
@@ -39,9 +39,9 @@
 		"@better-auth/expo": "1.6.22",
 		"@better-auth/oauth-provider": "1.6.22",
 		"@better-auth/stripe": "1.6.22",
-		"@superset/db": "workspace:*",
-		"@superset/email": "workspace:*",
-		"@superset/shared": "workspace:*",
+		"@organon/db": "workspace:*",
+		"@organon/email": "workspace:*",
+		"@organon/shared": "workspace:*",
 		"@t3-oss/env-core": "0.13.11",
 		"@t3-oss/env-nextjs": "0.13.11",
 		"@upstash/qstash": "2.10.1",
@@ -57,7 +57,7 @@
 		"zod": "4.6.6"
 	},
 	"devDependencies": {
-		"@superset/typescript": "workspace:*",
+		"@organon/typescript": "workspace:*",
 		"@types/node": "24.12.0",
 		"typescript": "7.0.2"
 	}

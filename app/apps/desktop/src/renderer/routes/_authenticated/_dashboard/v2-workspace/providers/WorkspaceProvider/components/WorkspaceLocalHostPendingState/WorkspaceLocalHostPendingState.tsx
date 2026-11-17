@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import { toast } from "@superset/ui/sonner";
+import { i18n } from "@organon/i18n";
+import { toast } from "@organon/ui/sonner";
 import { useDelayElapsed } from "renderer/hooks/useDelayElapsed";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
@@ -28,7 +28,7 @@ export function WorkspaceLocalHostPendingState({ hostId }: { hostId: string }) {
 				}),
 				{
 					description: t({
-						message: `${error.message.replace(/[.\s]+$/, "")}. Try the Paradev tray menu > Host Service > Restart.`,
+						message: `${error.message.replace(/[.\s]+$/, "")}. Try the Organon tray menu > Host Service > Restart.`,
 					}),
 				},
 			);

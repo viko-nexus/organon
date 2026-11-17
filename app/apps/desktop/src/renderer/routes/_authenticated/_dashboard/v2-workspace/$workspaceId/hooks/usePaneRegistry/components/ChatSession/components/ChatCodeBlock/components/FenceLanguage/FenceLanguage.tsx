@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { CodeXml } from "lucide-react";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { FENCE_LABEL_CLASSNAME } from "../../constants";

@@ -1,6 +1,6 @@
 import "@xterm/xterm/css/xterm.css";
-import { errorMessage } from "@superset/i18n/errors";
-import { toast } from "@superset/ui/sonner";
+import { errorMessage } from "@organon/i18n/errors";
+import { toast } from "@organon/ui/sonner";
 import { useEffect, useRef } from "react";
 import { useTerminalAppearance } from "renderer/hooks/useTerminalAppearance";
 import {

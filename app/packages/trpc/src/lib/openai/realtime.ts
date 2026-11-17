@@ -1,4 +1,4 @@
-import type { RealtimeFunctionTool } from "@superset/shared/voice";
+import type { RealtimeFunctionTool } from "@organon/shared/voice";
 
 const CLIENT_SECRETS_URL = "https://api.openai.com/v1/realtime/client_secrets";
 

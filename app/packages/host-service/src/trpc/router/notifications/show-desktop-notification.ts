@@ -1,4 +1,4 @@
-import type { DesktopNotification } from "@superset/shared/desktop-notification";
+import type { DesktopNotification } from "@organon/shared/desktop-notification";
 import { TRPCError } from "@trpc/server";
 import {
 	bridgeErrorDetail,

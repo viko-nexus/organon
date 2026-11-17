@@ -2,7 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import {
 	PASTED_TEXT_ACTION_CLASS,
 	PastedTextCard,
-} from "@superset/chat-ui/PastedTextCard";
+} from "@organon/chat-ui/PastedTextCard";
 import { useId, useState } from "react";
 
 export function PastedTextBlock({ text }: { text: string }) {

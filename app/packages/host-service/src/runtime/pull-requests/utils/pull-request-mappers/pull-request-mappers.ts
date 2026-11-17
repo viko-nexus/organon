@@ -2,8 +2,8 @@ import type {
 	PullRequestCheck,
 	PullRequestCheckStatus,
 	PullRequestChecksStatus,
-} from "@superset/shared/pull-request";
-import { checkRunStatus } from "@superset/shared/pull-request-checks";
+} from "@organon/shared/pull-request";
+import { checkRunStatus } from "@organon/shared/pull-request-checks";
 import type {
 	GitHubCheckContextNode,
 	GitHubPullRequestNode,

@@ -1,5 +1,5 @@
-import { chatMarkdownComponents } from "@superset/chat-ui/ChatMarkdown";
-import { cn } from "@superset/ui/utils";
+import { chatMarkdownComponents } from "@organon/chat-ui/ChatMarkdown";
+import { cn } from "@organon/ui/utils";
 import type { ComponentProps, KeyboardEvent } from "react";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { useIsInsideChatLink } from "../../providers/ChatLinkProvider";

@@ -1,5 +1,5 @@
 import { delimiter } from "node:path";
-import { getBinDir } from "@superset/agent-setup";
+import { getBinDir } from "@organon/agent-setup";
 import { eq } from "drizzle-orm";
 import type { HostDb } from "../db";
 import { workspaces } from "../db/schema";
@@ -29,7 +29,7 @@ function workspacePaths(
 	};
 }
 
-function withSupersetBinFirst(
+function withOrganonBinFirst(
 	env: Record<string, string>,
 ): Record<string, string> {
 	const binDir = getBinDir();
@@ -45,7 +45,7 @@ function withoutAmbientKeys(
 	env: Record<string, string>,
 ): Record<string, string> {
 	// In a sandbox these are the creator's sign-in, filled in by the firewall.
-	if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") return env;
+	if (process.env.ORGANON_HOST_RUN_MODE === "sandbox") return env;
 	const { ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ...rest } = env;
 	return rest;
 }
@@ -80,9 +80,9 @@ function withoutReplacedKeys(
 
 /**
  * A chat agent is launched with the env a terminal would launch it with, so
- * the same CLI resolves the same tools and auth either way. `~/.paradev/bin`
+ * the same CLI resolves the same tools and auth either way. `~/.organon/bin`
  * leads PATH because a terminal picks that up from the shell bootstrap, which
- * a directly spawned agent never runs, and it is what puts the superset CLI
+ * a directly spawned agent never runs, and it is what puts the organon CLI
  * and the agent wrappers in reach. A chat opened with an agent config gets
  * that config's env on top, as its terminal would, so a "Claude (work)" chat
  * runs on the work account; a key set there is the user's own and stays.
@@ -103,7 +103,7 @@ export async function buildChatAgentEnv(options: {
 		options.agentConfigId,
 		options.presetId,
 	);
-	return withSupersetBinFirst({
+	return withOrganonBinFirst({
 		...withoutReplacedKeys(
 			withoutAmbientKeys({
 				...buildHostLaunchEnv({

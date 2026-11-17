@@ -4,7 +4,7 @@
 	"version": "1.0.0",
 	"description": "Recall your meetings with Wispr Flow: search notes, transcripts, scratchpad notes, and calendar events.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -19,7 +19,7 @@
 		"calendar"
 	],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Wispr Flow",
 				"category": "Productivity",

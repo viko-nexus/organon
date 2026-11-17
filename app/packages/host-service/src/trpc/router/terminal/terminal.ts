@@ -1,6 +1,6 @@
-import { TERMINAL_HANDOFF_MAX_CHARS } from "@superset/shared/session-handoff";
-import { terminalColorsSchema } from "@superset/shared/terminal-colors";
-import { normalizeTerminalTitle } from "@superset/shared/terminal-title-scanner";
+import { TERMINAL_HANDOFF_MAX_CHARS } from "@organon/shared/session-handoff";
+import { terminalColorsSchema } from "@organon/shared/terminal-colors";
+import { normalizeTerminalTitle } from "@organon/shared/terminal-title-scanner";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";

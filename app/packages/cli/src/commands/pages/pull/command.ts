@@ -1,4 +1,4 @@
-import { CLIError, number, positional } from "@superset/cli-framework";
+import { CLIError, number, positional } from "@organon/cli-framework";
 import type { ApiClient } from "../../../lib/api-client";
 import { command } from "../../../lib/command";
 import { pageLinkVersion, pageRefFromArg } from "../pageRef";
@@ -15,7 +15,7 @@ function downloadFailed(version: number, cause: unknown): CLIError {
 	return new CLIError(`Could not download version ${version}`, detail);
 }
 
-const SIGN_IN = "Run: superset auth login";
+const SIGN_IN = "Run: organon auth login";
 
 async function servedToAnyone(
 	api: ApiClient,

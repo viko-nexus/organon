@@ -1,22 +1,22 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	automationEvents,
 	automations,
 	automationTriggers,
-} from "@superset/db/schema";
-import { findProviderIdentity } from "@superset/db/utils";
+} from "@organon/db/schema";
+import { findProviderIdentity } from "@organon/db/utils";
 import {
 	accountAllows,
 	configHasMeScope,
 	type MatchableEvent,
 	resolveMeScopes,
 	triggerMatches,
-} from "@superset/shared/automation-matching";
+} from "@organon/shared/automation-matching";
 import {
 	planAllowsTriggerKind,
 	requiredPlanForTriggerKind,
-} from "@superset/shared/billing";
-import { organizationPlan } from "@superset/trpc/billing";
+} from "@organon/shared/billing";
+import { organizationPlan } from "@organon/trpc/billing";
 import { Client } from "@upstash/qstash";
 import { and, eq, isNull, or } from "drizzle-orm";
 import { env } from "@/env";

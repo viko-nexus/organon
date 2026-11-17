@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { getRequestSession } from "@superset/auth/server";
-import { findOrgMembership } from "@superset/db/utils";
-import { accountConnection } from "@superset/trpc/connectors";
+import { getRequestSession } from "@organon/auth/server";
+import { findOrgMembership } from "@organon/db/utils";
+import { accountConnection } from "@organon/trpc/connectors";
 import { headers } from "next/headers";
 import { env } from "@/env";
 import { upsertIdentity } from "@/lib/integrations/upsertIdentity";
@@ -55,7 +55,7 @@ export async function GET(request: Request) {
 
 	if (!connection) {
 		return new Response(
-			"Slack workspace not connected to any Paradev organization.",
+			"Slack workspace not connected to any Organon organization.",
 			{ status: 404 },
 		);
 	}

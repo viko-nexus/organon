@@ -30,15 +30,15 @@ export interface FrameRect {
 
 export type { PageFindResult };
 
-export const HOST_CHANNEL = "superset-comments/host";
-export const FRAME_CHANNEL = "superset-comments/frame";
+export const HOST_CHANNEL = "organon-comments/host";
+export const FRAME_CHANNEL = "organon-comments/frame";
 
 /** Announced in the frame's `ready`; a runtime served before find omits it. */
 export const PAGE_FIND_FEATURE = "find";
 
 export const PAGE_FIND_REFRESH_MS = 200;
 
-export const PENDING_ANCHOR_ID = "superset-pending-anchor";
+export const PENDING_ANCHOR_ID = "organon-pending-anchor";
 
 export interface PageLinkClick {
 	url: string;

@@ -1,5 +1,5 @@
-import { syncPluginMcpServers } from "@superset/agent-setup";
-import { CLIError, positional, string, table } from "@superset/cli-framework";
+import { syncPluginMcpServers } from "@organon/agent-setup";
+import { CLIError, positional, string, table } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import {
 	authorizeUrl,
@@ -65,8 +65,8 @@ export default command({
 		if (!target) {
 			throw new CLIError(
 				marketplace
-					? `"${name}" is not installed from "${marketplace}". Run: superset plugins install ${name} --marketplace ${marketplace}`
-					: `"${name}" is not installed. Run: superset plugins install ${name}`,
+					? `"${name}" is not installed from "${marketplace}". Run: organon plugins install ${name} --marketplace ${marketplace}`
+					: `"${name}" is not installed. Run: organon plugins install ${name}`,
 			);
 		}
 
@@ -145,7 +145,7 @@ export default command({
 				`Open this URL to authorize ${name}:`,
 				`  ${url}`,
 				"",
-				`Then confirm with: superset plugins list`,
+				`Then confirm with: organon plugins list`,
 			].join("\n"),
 		};
 	},

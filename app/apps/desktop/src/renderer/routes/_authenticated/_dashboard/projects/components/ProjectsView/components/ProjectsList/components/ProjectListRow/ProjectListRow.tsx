@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { AvatarStack } from "@superset/ui/atoms/AvatarStack";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import { useFormat } from "@organon/i18n/react";
+import { AvatarStack } from "@organon/ui/atoms/AvatarStack";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import type { SyntheticEvent } from "react";
 import { LuCalendar, LuCircleUser } from "react-icons/lu";
 import {

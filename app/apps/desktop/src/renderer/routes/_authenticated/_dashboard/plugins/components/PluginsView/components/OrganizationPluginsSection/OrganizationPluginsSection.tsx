@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useIsOrganizationAdmin } from "renderer/hooks/useIsOrganizationAdmin";

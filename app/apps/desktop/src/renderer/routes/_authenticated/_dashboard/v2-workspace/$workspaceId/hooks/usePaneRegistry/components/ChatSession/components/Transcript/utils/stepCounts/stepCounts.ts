@@ -1,4 +1,4 @@
-import type { ToolCall } from "@superset/chat/protocol";
+import type { ToolCall } from "@organon/chat/protocol";
 import { changedPaths } from "../fileChange";
 import {
 	effectiveToolKind,

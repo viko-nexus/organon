@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import { stub } from "../../../test/stub";
 import * as attachments from "../../lib/attachments";
 import * as plan from "../../lib/billing/plan";
@@ -125,7 +125,7 @@ stub(sandbox, {
 	],
 	primaryRepository: (rows: unknown[]) => rows[0],
 	recordWorkspaceRepositories: async () => {},
-	workspaceBranchName: () => "paradev/ws-1",
+	workspaceBranchName: () => "organon/ws-1",
 });
 stub(wake, {
 	restartCloudWorkspace: async (row: { machineSize: string }) => {

@@ -37,10 +37,10 @@ test("validation errors happen before routing or OAuth", async () => {
 test("moves both providers and protocol variants before issuing old OAuth state, preserving raw query", async () => {
 	for (const provider of ["google", "github"]) {
 		for (const protocol of [
-			"superset",
-			"superset-dev",
-			"superset-my-worktree2",
-			"Superset",
+			"organon",
+			"organon-dev",
+			"organon-my-worktree2",
+			"Organon",
 		]) {
 			const query = `?provider=${provider}&state=a%2Fb+c&state=duplicate&protocol=${protocol}&local_callback=http%3A%2F%2F127.0.0.1%3A3456%2Fauth%2Fcallback`;
 			const dependencies = options();

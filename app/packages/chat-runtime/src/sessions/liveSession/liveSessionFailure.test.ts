@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import type { DurableEnvelope, Item, Turn } from "@superset/chat/protocol";
+import type { DurableEnvelope, Item, Turn } from "@organon/chat/protocol";
 import type { AdapterEvent, HarnessAdapter } from "../../harness";
 import { FakeHarness } from "../../harness/fake";
 import type { ChatRuntime } from "../../index";

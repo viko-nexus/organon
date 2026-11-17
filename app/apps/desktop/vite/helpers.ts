@@ -2,7 +2,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, normalize, resolve } from "node:path";
 import { transformAsync } from "@babel/core";
-import { withOwnDomainTwins } from "@superset/shared/own-domains";
+import { withOwnDomainTwins } from "@organon/shared/own-domains";
 import type { Plugin } from "vite";
 
 import { main, resources } from "../package.json";
@@ -59,7 +59,7 @@ const RESOURCES_TO_COPY = [
 	// this nests inside it. Bundles the repo's Claude Code plugin so
 	// agent-setup can provision its skills into user environments at boot.
 	{
-		src: resolve(__dirname, "../../../plugins/superset"),
+		src: resolve(__dirname, "../../../plugins/organon"),
 		dest: resolve(__dirname, "..", devPath, "main/templates/plugin"),
 	},
 ];

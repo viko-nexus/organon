@@ -1,5 +1,5 @@
 import { I18nProvider } from "@lingui/react";
-import { i18n, initI18n } from "@superset/i18n";
+import { i18n, initI18n } from "@organon/i18n";
 import type { ReactNode } from "react";
 import { RendererErrorBoundary } from "../RendererErrorBoundary";
 

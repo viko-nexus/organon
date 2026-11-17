@@ -1,4 +1,4 @@
 import { oauthProviderOpenIdConfigMetadata } from "@better-auth/oauth-provider";
-import { auth } from "@superset/auth/server";
+import { auth } from "@organon/auth/server";
 
 export const GET = oauthProviderOpenIdConfigMetadata(auth);

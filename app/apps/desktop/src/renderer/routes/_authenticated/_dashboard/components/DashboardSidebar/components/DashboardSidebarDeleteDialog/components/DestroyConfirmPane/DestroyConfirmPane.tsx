@@ -8,9 +8,9 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	EnterEnabledAlertDialogContent,
-} from "@superset/ui/alert-dialog";
-import { Checkbox } from "@superset/ui/checkbox";
-import { Label } from "@superset/ui/label";
+} from "@organon/ui/alert-dialog";
+import { Checkbox } from "@organon/ui/checkbox";
+import { Label } from "@organon/ui/label";
 import { useId } from "react";
 import { shouldConfirmDeleteDialogKey } from "../../utils/shouldConfirmDeleteDialogKey";
 

@@ -1,4 +1,4 @@
-import { CLIError, table } from "@superset/cli-framework";
+import { CLIError, table } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 
 export default command({
@@ -15,7 +15,7 @@ export default command({
 	run: async ({ ctx }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 		const repositories =
 			await ctx.api.integration.github.listRepositories.query({
@@ -24,7 +24,7 @@ export default command({
 		if (repositories.length === 0) {
 			throw new CLIError(
 				"No repositories connected to this organization",
-				"Run: superset integrations github connect",
+				"Run: organon integrations github connect",
 			);
 		}
 		return repositories

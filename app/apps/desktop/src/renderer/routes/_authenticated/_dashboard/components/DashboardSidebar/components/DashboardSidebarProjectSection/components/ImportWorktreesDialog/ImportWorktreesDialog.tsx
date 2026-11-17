@@ -1,6 +1,6 @@
 import { Plural, Trans } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Checkbox } from "@superset/ui/checkbox";
+import { Button } from "@organon/ui/button";
+import { Checkbox } from "@organon/ui/checkbox";
 import {
 	Dialog,
 	DialogContent,
@@ -8,8 +8,8 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Label } from "@superset/ui/label";
+} from "@organon/ui/dialog";
+import { Label } from "@organon/ui/label";
 import { useState } from "react";
 import { LuGitBranch } from "react-icons/lu";
 

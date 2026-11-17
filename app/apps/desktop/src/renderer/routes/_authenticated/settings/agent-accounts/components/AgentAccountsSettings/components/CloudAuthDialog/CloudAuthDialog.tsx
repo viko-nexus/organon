@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -7,12 +7,12 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Label } from "@superset/ui/label";
-import { RadioGroup, RadioGroupItem } from "@superset/ui/radio-group";
-import { toast } from "@superset/ui/sonner";
-import { ToggleGroup, ToggleGroupItem } from "@superset/ui/toggle-group";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dialog";
+import { Label } from "@organon/ui/label";
+import { RadioGroup, RadioGroupItem } from "@organon/ui/radio-group";
+import { toast } from "@organon/ui/sonner";
+import { ToggleGroup, ToggleGroupItem } from "@organon/ui/toggle-group";
+import { cn } from "@organon/ui/utils";
 import {
 	Check,
 	ChevronDown,

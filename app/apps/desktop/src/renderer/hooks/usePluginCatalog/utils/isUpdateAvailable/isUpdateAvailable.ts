@@ -1,4 +1,4 @@
-import { isOrganizationMarketplace } from "@superset/shared/plugins";
+import { isOrganizationMarketplace } from "@organon/shared/plugins";
 
 export const localVersionKey = (marketplace: string, name: string) =>
 	`${marketplace}/${name}`;

@@ -7,7 +7,7 @@ import {
 	setSystemTime,
 	test,
 } from "bun:test";
-import type { createRelaySocket } from "@superset/workspace-client/relay-socket";
+import type { createRelaySocket } from "@organon/workspace-client/relay-socket";
 import type { Terminal as XTerm } from "@xterm/xterm";
 import {
 	background,

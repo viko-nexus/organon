@@ -1,5 +1,5 @@
 import { afterEach, expect, mock, test } from "bun:test";
-import { DropdownMenu, DropdownMenuContent } from "@superset/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent } from "@organon/ui/dropdown-menu";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { PullRequestMergeFlow } from "renderer/routes/_authenticated/_dashboard/pull-requests/hooks/usePullRequestMergeFlow";

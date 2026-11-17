@@ -1,7 +1,7 @@
 import {
 	LABEL_PATH_SEPARATOR,
 	normalizeLabelName,
-} from "@superset/shared/labels";
+} from "@organon/shared/labels";
 import type { SQL } from "drizzle-orm";
 import {
 	and,

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	TOOLS_FRAME_CHANNEL,
 	TOOLS_HOST_CHANNEL,
-} from "@superset/shared/page-tools";
+} from "@organon/shared/page-tools";
 import { unavailableToolsListener } from "./unavailableToolsListener";
 
 const ORIGIN = "https://page.example";

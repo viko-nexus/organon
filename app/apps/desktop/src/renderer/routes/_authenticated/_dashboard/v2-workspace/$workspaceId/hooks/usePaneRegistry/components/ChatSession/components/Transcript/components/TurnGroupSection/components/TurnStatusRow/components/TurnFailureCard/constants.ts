@@ -1,6 +1,6 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import type { TurnFailureKind } from "@superset/chat/protocol";
+import type { TurnFailureKind } from "@organon/chat/protocol";
 import { CircleAlert, Gauge } from "lucide-react";
 
 export type FailureAction =
@@ -23,7 +23,7 @@ export const FAILURE_TITLES: Record<TurnFailureKind, MessageDescriptor> = {
 	refused: msg({ message: "The model declined to continue" }),
 	usage_limit: msg({ message: "Usage limit reached" }),
 	session_lost: msg({ message: "The agent lost this conversation" }),
-	host_stopped: msg({ message: "Paused when Paradev closed" }),
+	host_stopped: msg({ message: "Paused when Organon closed" }),
 	unknown: msg({ message: "Task interrupted" }),
 };
 

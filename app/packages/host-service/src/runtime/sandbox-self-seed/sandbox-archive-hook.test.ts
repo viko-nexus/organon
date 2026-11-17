@@ -25,14 +25,14 @@ function identity(): SandboxIdentity {
 }
 
 function writeConfig(content: string) {
-	mkdirSync(join(root, ".superset"), { recursive: true });
-	writeFileSync(join(root, ".superset", "config.toml"), content, "utf-8");
+	mkdirSync(join(root, ".organon"), { recursive: true });
+	writeFileSync(join(root, ".organon", "config.toml"), content, "utf-8");
 }
 
 beforeEach(() => {
 	root = mkdtempSync(join(tmpdir(), "archive-hook-test-"));
-	previousRunMode = process.env.SUPERSET_HOST_RUN_MODE;
-	process.env.SUPERSET_HOST_RUN_MODE = "sandbox";
+	previousRunMode = process.env.ORGANON_HOST_RUN_MODE;
+	process.env.ORGANON_HOST_RUN_MODE = "sandbox";
 	// The hook runs `bash -lc`; an empty HOME and no BASH_ENV keep the
 	// developer's shell startup files out of the run.
 	previousHome = process.env.HOME;
@@ -43,8 +43,8 @@ beforeEach(() => {
 
 afterEach(() => {
 	rmSync(root, { recursive: true, force: true });
-	if (previousRunMode === undefined) delete process.env.SUPERSET_HOST_RUN_MODE;
-	else process.env.SUPERSET_HOST_RUN_MODE = previousRunMode;
+	if (previousRunMode === undefined) delete process.env.ORGANON_HOST_RUN_MODE;
+	else process.env.ORGANON_HOST_RUN_MODE = previousRunMode;
 	if (previousHome === undefined) delete process.env.HOME;
 	else process.env.HOME = previousHome;
 	if (previousBashEnv !== undefined) process.env.BASH_ENV = previousBashEnv;
@@ -87,9 +87,9 @@ describe("runSandboxArchiveHook", () => {
 	});
 
 	it("never runs a v1 config.json teardown", async () => {
-		mkdirSync(join(root, ".superset"), { recursive: true });
+		mkdirSync(join(root, ".organon"), { recursive: true });
 		writeFileSync(
-			join(root, ".superset", "config.json"),
+			join(root, ".organon", "config.json"),
 			JSON.stringify({ teardown: ["echo local-only"] }),
 		);
 		expect(await runSandboxArchiveHook(identity())).toEqual({

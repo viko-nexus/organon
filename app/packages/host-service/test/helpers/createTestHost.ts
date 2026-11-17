@@ -83,14 +83,14 @@ export async function createTestHost(
 
 	// Isolate the daemon namespace for the lifetime of this host: any code
 	// path that resolves manifests or sockets (reaper, adoption, dispose)
-	// must land in this temp home, never `~/.superset` — a test host that
+	// must land in this temp home, never `~/.organon` — a test host that
 	// reads real manifests can reap or kill daemons belonging to running
 	// desktop instances. The manifest layer throws in test runs without
 	// this. Restored (not deleted) on dispose so nested harnesses keep
 	// their own isolation.
-	const priorHomeDir = process.env.SUPERSET_HOME_DIR;
+	const priorHomeDir = process.env.ORGANON_HOME_DIR;
 	if (!priorHomeDir) {
-		process.env.SUPERSET_HOME_DIR = dataDir;
+		process.env.ORGANON_HOME_DIR = dataDir;
 	}
 
 	const sqlite = new BunDatabase(dbPath, { create: true, readwrite: true });
@@ -171,8 +171,8 @@ export async function createTestHost(
 		try {
 			await result.dispose();
 		} finally {
-			if (!priorHomeDir && process.env.SUPERSET_HOME_DIR === dataDir) {
-				delete process.env.SUPERSET_HOME_DIR;
+			if (!priorHomeDir && process.env.ORGANON_HOME_DIR === dataDir) {
+				delete process.env.ORGANON_HOME_DIR;
 			}
 			try {
 				sqlite.close();

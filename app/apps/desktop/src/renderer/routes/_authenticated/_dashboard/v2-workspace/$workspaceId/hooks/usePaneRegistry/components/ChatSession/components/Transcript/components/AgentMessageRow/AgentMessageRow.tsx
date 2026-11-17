@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@superset/chat/protocol";
-import { isImageAttachment } from "@superset/chat/protocol";
+import type { AgentMessage } from "@organon/chat/protocol";
+import { isImageAttachment } from "@organon/chat/protocol";
 import type { ChatForkTarget } from "../../../../types";
 import { MarkdownView } from "../../../MarkdownView";
 import { AttachmentRail } from "../AttachmentRail";

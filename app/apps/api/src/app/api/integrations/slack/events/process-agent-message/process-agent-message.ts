@@ -1,11 +1,11 @@
-import { billingUsesAutumn } from "@superset/auth/autumn";
-import { organizationPlanFromAutumn } from "@superset/auth/billing";
-import { db } from "@superset/db/client";
-import { subscriptions } from "@superset/db/schema";
+import { billingUsesAutumn } from "@organon/auth/autumn";
+import { organizationPlanFromAutumn } from "@organon/auth/billing";
+import { db } from "@organon/db/client";
+import { subscriptions } from "@organon/db/schema";
 import {
 	accountConnection,
 	connectionBotToken,
-} from "@superset/trpc/connectors";
+} from "@organon/trpc/connectors";
 import { Client as QStash } from "@upstash/qstash";
 import { and, eq } from "drizzle-orm";
 import { env } from "@/env";
@@ -162,13 +162,13 @@ export async function processAgentMessage({
 		await slack.chat.postMessage({
 			channel: event.channel,
 			thread_ts: event.thread_ts ?? event.ts,
-			text: "The Paradev Slack integration requires a Pro plan.",
+			text: "The Organon Slack integration requires a Pro plan.",
 			blocks: [
 				{
 					type: "section",
 					text: {
 						type: "mrkdwn",
-						text: "The Paradev Slack integration requires a Pro plan.",
+						text: "The Organon Slack integration requires a Pro plan.",
 					},
 				},
 				{
@@ -205,13 +205,13 @@ export async function processAgentMessage({
 		await slack.chat.postMessage({
 			channel: event.channel,
 			thread_ts: event.thread_ts ?? event.ts,
-			text: "To use Paradev, you need to link your Slack account first.",
+			text: "To use Organon, you need to link your Slack account first.",
 			blocks: [
 				{
 					type: "section",
 					text: {
 						type: "mrkdwn",
-						text: "To use Paradev, you need to link your Slack account first.",
+						text: "To use Organon, you need to link your Slack account first.",
 					},
 				},
 				{
@@ -516,7 +516,7 @@ export async function processAgentMessage({
 		);
 		if (toConnect.length > 0) {
 			const names = toConnect.map((plugin) => plugin.displayName).join(" and ");
-			const text = `${names} ${toConnect.length === 1 ? "isn't" : "aren't"} connected to your Paradev account yet.`;
+			const text = `${names} ${toConnect.length === 1 ? "isn't" : "aren't"} connected to your Organon account yet.`;
 			try {
 				await reply.chat.postMessage({
 					channel: event.channel,

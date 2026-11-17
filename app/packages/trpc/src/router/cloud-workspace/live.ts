@@ -1,4 +1,4 @@
-import type { CloudWorkspaceStatus } from "@superset/db/schema";
+import type { CloudWorkspaceStatus } from "@organon/db/schema";
 
 /** Provisioned, and not failed or archived: awake or asleep, it can be used and opened. */
 export function isLiveStatus(status: CloudWorkspaceStatus): boolean {

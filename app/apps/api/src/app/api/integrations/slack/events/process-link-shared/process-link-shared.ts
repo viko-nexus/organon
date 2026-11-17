@@ -1,11 +1,11 @@
-import type { EntityMetadata, LinkSharedEvent } from "@slack/types";
-import { db } from "@superset/db/client";
-import { type SelectConnection, tasks } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { type SelectConnection, tasks } from "@organon/db/schema";
 import {
 	accountConnection,
 	connectionBotToken,
-} from "@superset/trpc/connectors";
-import { pagePreview } from "@superset/trpc/page-preview";
+} from "@organon/trpc/connectors";
+import { pagePreview } from "@organon/trpc/page-preview";
+import type { EntityMetadata, LinkSharedEvent } from "@slack/types";
 import { and, eq } from "drizzle-orm";
 import { findSlackUserLink } from "../../lib/find-slack-user-link";
 import { generateConnectUrl } from "../utils/generate-connect-url";
@@ -148,7 +148,7 @@ export async function unfurlLinks({
 				unfurls: {},
 				user_auth_required: true,
 				user_auth_message:
-					"Connect your Paradev account to preview the pages you share.",
+					"Connect your Organon account to preview the pages you share.",
 				user_auth_url: generateConnectUrl({
 					slackUserId,
 					teamId,

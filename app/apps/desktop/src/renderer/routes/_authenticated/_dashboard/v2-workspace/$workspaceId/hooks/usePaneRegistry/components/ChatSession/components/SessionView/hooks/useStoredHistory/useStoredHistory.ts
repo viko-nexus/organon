@@ -1,4 +1,4 @@
-import { emptySnapshot, type SessionSnapshot } from "@superset/chat/core";
+import { emptySnapshot, type SessionSnapshot } from "@organon/chat/core";
 import { useMemo } from "react";
 import { withStoredHistory } from "../../utils/withStoredHistory";
 

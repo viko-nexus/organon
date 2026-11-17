@@ -1,4 +1,4 @@
-import { positional, string } from "@superset/cli-framework";
+import { positional, string } from "@organon/cli-framework";
 import { command } from "../../../../lib/command";
 import { cloudWorkspaceId } from "../../cloudWorkspaceId";
 import { resolveGrantees } from "../resolveGrantees";

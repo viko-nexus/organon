@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { handleSchema } from "@superset/trpc/leaderboard-schema";
-import { Button } from "@superset/ui/button";
+import { handleSchema } from "@organon/trpc/leaderboard-schema";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -8,9 +8,9 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
+} from "@organon/ui/dialog";
+import { Input } from "@organon/ui/input";
+import { Label } from "@organon/ui/label";
 import { useEffect, useState } from "react";
 import { RankTeaser } from "./components/RankTeaser";
 import type { LeaderboardPreview } from "./types";

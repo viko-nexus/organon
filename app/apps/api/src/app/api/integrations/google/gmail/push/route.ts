@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { accountConnections } from "@superset/trpc/connectors";
+import { accountConnections } from "@organon/trpc/connectors";
 import { z } from "zod";
 import { env } from "@/env";
 import { syncMailbox } from "../../lib/syncMailbox";

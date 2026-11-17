@@ -1,4 +1,4 @@
-import { deriveWorkspaceTitleFromPrompt } from "@superset/shared/workspace-launch";
+import { deriveWorkspaceTitleFromPrompt } from "@organon/shared/workspace-launch";
 import { getProjectIncludingDeleted } from "../../../../projects/local-project-store";
 import { createGitEnvResolver } from "../../../../runtime/git/git";
 import type { HostServiceContext } from "../../../../types";

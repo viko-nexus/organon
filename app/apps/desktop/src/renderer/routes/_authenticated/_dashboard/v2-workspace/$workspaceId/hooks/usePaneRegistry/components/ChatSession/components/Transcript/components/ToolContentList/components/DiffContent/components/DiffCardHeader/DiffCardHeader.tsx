@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/components/DiffStatText";
 import { useChatPaneActions } from "../../../../../../../../providers/ChatPaneActionsProvider";
 import { CopyButton } from "../../../../../../../CopyButton";

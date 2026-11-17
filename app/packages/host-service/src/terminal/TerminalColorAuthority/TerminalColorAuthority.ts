@@ -1,4 +1,4 @@
-import type { TerminalColors } from "@superset/shared/terminal-colors";
+import type { TerminalColors } from "@organon/shared/terminal-colors";
 
 type ViewerColors = { colors: TerminalColors; resetOverrides: boolean };
 

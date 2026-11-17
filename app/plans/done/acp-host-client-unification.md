@@ -1,12 +1,12 @@
-# ACP client layer: unify on @superset/workspace-client
+# ACP client layer: unify on @organon/workspace-client
 
 Porting mobile chat to ACP surfaced that the day-old `packages/host-client` rebuilt a
 slice of infrastructure the repo already has. Proposal: delete it and make
-`@superset/workspace-client` the one client package for reaching hosts, on mobile too.
+`@organon/workspace-client` the one client package for reaching hosts, on mobile too.
 
 ## What exists
 
-**`@superset/workspace-client`** is the established, desktop-linked host client:
+**`@organon/workspace-client`** is the established, desktop-linked host client:
 
 - `workspaceTrpc = createTRPCReact<AppRouter>()` — full router-type inference.
 - `WorkspaceClientProvider({ cacheKey, hostUrl, headers, wsToken })` — caches a
@@ -34,7 +34,7 @@ pure only so bun tests (the ACP e2e suite) and future non-UI consumers can drive
 ## Proposal
 
 1. **Delete `packages/host-client`.** Mobile is its only consumer.
-2. **Mobile adopts `@superset/workspace-client`:**
+2. **Mobile adopts `@organon/workspace-client`:**
    - Thread screen wraps in `WorkspaceClientProvider` (`cacheKey` = workspaceId,
      `hostUrl` = `buildRelayHostUrl(orgId, machineId)`, headers/wsToken from the auth
      client) — ACP calls become `workspaceTrpc.acpSessions.*` hooks with router

@@ -27,7 +27,7 @@ describe("withLegacyHostRedirects", () => {
 	test("moves the legacy marketing hosts to the new root domain", () => {
 		const onLegacyHost = {
 			type: "host" as const,
-			value: "(?:superset\\.sh|www\\.superset\\.sh)",
+			value: "(?:organon\\.sh|www\\.organon\\.sh)",
 		};
 		expect(
 			withLegacyHostRedirects(redirects, {
@@ -69,7 +69,7 @@ describe("withLegacyHostRedirects", () => {
 		);
 		const onLegacyHost = {
 			type: "host" as const,
-			value: "(?:docs\\.superset\\.sh)",
+			value: "(?:docs\\.organon\\.sh)",
 		};
 		expect(rules[0]).toEqual({
 			source: "/docs/:path*",

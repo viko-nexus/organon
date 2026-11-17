@@ -1,4 +1,4 @@
-import type { ChannelReaction } from "@superset/shared/channels";
+import type { ChannelReaction } from "@organon/shared/channels";
 
 /** The reactions after one person adds or takes back an emoji, for showing it before the server answers. */
 export function toggleReaction(

@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { ButtonGroup } from "@superset/ui/button-group";
+import { Button } from "@organon/ui/button";
+import { ButtonGroup } from "@organon/ui/button-group";
 import { LuArchiveRestore, LuArrowRight, LuHash, LuLink } from "react-icons/lu";
 import { RecordIconButton } from "renderer/routes/_authenticated/_dashboard/components/RecordIconButton";
 import { CloudWorkspaceRecordMenu } from "./components/CloudWorkspaceRecordMenu";

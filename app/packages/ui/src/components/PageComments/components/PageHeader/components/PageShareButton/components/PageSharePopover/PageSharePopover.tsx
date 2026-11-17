@@ -1,7 +1,7 @@
 "use client";
 
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
+import { errorMessage } from "@organon/i18n/errors";
 import { Building2, Globe, Lock } from "lucide-react";
 import { type ReactNode, useCallback, useState } from "react";
 import {

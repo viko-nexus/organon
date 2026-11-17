@@ -1,5 +1,5 @@
 import { afterAll, afterEach, describe, expect, test } from "bun:test";
-import type { PromptInputAttachment } from "@superset/chat-ui/PromptInput";
+import type { PromptInputAttachment } from "@organon/chat-ui/PromptInput";
 
 const reactActGlobal = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
 const previousActEnvironment = reactActGlobal.IS_REACT_ACT_ENVIRONMENT;

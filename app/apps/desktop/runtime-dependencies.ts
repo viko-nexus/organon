@@ -78,10 +78,10 @@ const externalizedRuntimeModules: ExternalizedRuntimeModule[] = [
 		asarUnpackGlobs: ["**/node_modules/native-keymap/**/*"],
 	},
 	{
-		specifier: "@superset/macos-process-metrics",
-		materialize: ["@superset/macos-process-metrics"],
-		packagedCopies: [copyWholeModule("@superset/macos-process-metrics")],
-		asarUnpackGlobs: ["**/node_modules/@superset/macos-process-metrics/**/*"],
+		specifier: "@organon/macos-process-metrics",
+		materialize: ["@organon/macos-process-metrics"],
+		packagedCopies: [copyWholeModule("@organon/macos-process-metrics")],
+		asarUnpackGlobs: ["**/node_modules/@organon/macos-process-metrics/**/*"],
 	},
 	{
 		specifier: "@parcel/watcher",

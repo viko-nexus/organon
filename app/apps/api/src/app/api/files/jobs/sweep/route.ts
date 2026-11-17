@@ -2,8 +2,8 @@ import {
 	FILE_SWEEP_JOB_PATH,
 	sweepOrphanFiles,
 	sweepPendingFiles,
-} from "@superset/trpc/file-sweep";
-import { sweepOrganizationPluginBundles } from "@superset/trpc/lib/organization-plugins";
+} from "@organon/trpc/file-sweep";
+import { sweepOrganizationPluginBundles } from "@organon/trpc/lib/organization-plugins";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 
 export const maxDuration = 300;

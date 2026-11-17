@@ -1,9 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { resolveAppHomeDir } from "@superset/agent-setup/paths";
-import { CLIError } from "@superset/cli-framework";
-import type { AppRouter as HostServiceRouter } from "@superset/host-service/trpc";
-import type { BranchPrefixMode } from "@superset/local-db/schema/zod";
+import { resolveAppHomeDir } from "@organon/agent-setup/paths";
+import { CLIError } from "@organon/cli-framework";
+import type { AppRouter as HostServiceRouter } from "@organon/host-service/trpc";
+import type { BranchPrefixMode } from "@organon/local-db/schema/zod";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import SuperJSON from "superjson";
 
@@ -30,7 +30,7 @@ function isProcessAlive(pid: number): boolean {
 
 const NOT_RUNNING = new CLIError(
 	"The host service isn't running on this machine",
-	"Launch the Paradev desktop app or run: superset start",
+	"Launch the Organon desktop app or run: organon start",
 );
 
 /** Find a live host-service manifest, preferring the configured org. */
@@ -101,12 +101,12 @@ async function callHost<T>(run: () => Promise<T>): Promise<T> {
 		if (/UNAUTHORIZED|401/i.test(message)) {
 			throw new CLIError(
 				"The host service rejected the CLI's credentials",
-				"The service may have restarted with new credentials. Run: superset start",
+				"The service may have restarted with new credentials. Run: organon start",
 			);
 		}
 		throw new CLIError(
 			`Could not reach the host service (${message.slice(0, 80)})`,
-			"Launch the Paradev desktop app or run: superset start",
+			"Launch the Organon desktop app or run: organon start",
 		);
 	}
 }

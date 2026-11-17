@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { TOOLS_FRAME_CHANNEL } from "@superset/shared/page-tools";
+import { TOOLS_FRAME_CHANNEL } from "@organon/shared/page-tools";
 import { acceptsFrameMessage } from "./acceptsFrameMessage";
 
 const ORIGIN = "https://page.example";
@@ -25,7 +25,7 @@ describe("acceptsFrameMessage", () => {
 		expect(acceptsFrameMessage(event(), ORIGIN, null)).toBe(false);
 		expect(
 			acceptsFrameMessage(
-				event({ data: { channel: "superset-storage/frame" } }),
+				event({ data: { channel: "organon-storage/frame" } }),
 				ORIGIN,
 				frame,
 			),

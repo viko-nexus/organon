@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { isCloudUsageRefusal } from "@superset/shared/billing";
-import { Dialog, DialogContent } from "@superset/ui/dialog";
-import { toast } from "@superset/ui/sonner";
+import { errorMessage } from "@organon/i18n/errors";
+import { isCloudUsageRefusal } from "@organon/shared/billing";
+import { Dialog, DialogContent } from "@organon/ui/dialog";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { env } from "renderer/env.renderer";

@@ -1,6 +1,6 @@
 import type { Octokit } from "@octokit/rest";
-import type { ChatRuntime } from "@superset/chat-runtime";
-import type { AppRouter } from "@superset/trpc";
+import type { ChatRuntime } from "@organon/chat-runtime";
+import type { AppRouter } from "@organon/trpc";
 import type { TRPCClient } from "@trpc/client";
 import type { ChatSync } from "./chat-sync";
 import type { ClosedMidTurnChat } from "./chat-v3/closedMidTurn";
@@ -46,7 +46,7 @@ export interface HostServiceContext {
 	isAuthenticated: boolean;
 	clientMachineId?: string;
 	/**
-	 * The user behind this request (`x-superset-user-id`): set by the relay
+	 * The user behind this request (`x-organon-user-id`): set by the relay
 	 * from the verified JWT, or by a local caller holding the pre-shared
 	 * secret. Absent for callers that predate the header. Stamped as
 	 * `createdByUserId` on workspaces this request creates.

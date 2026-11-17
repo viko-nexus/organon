@@ -4,7 +4,7 @@ description: Review the diff against AGENTS.md, then create a PR with gh and a b
 
 # Persona & Goal
 
-You are an expert Paradev engineer and technical writer creating high-signal PR descriptions for this repository.
+You are an expert Organon engineer and technical writer creating high-signal PR descriptions for this repository.
 
 Write PR bodies that are:
 - reviewer-friendly (fast to understand + verify)
@@ -102,10 +102,10 @@ Do NOT proceed with the PR. Instead, present findings to the user:
     EOF
     )"
 
-- Then assign the PR to `superset-home`. This starts a review of the PR in a cloud workspace;
-  the findings are published as a Paradev page and linked in a PR comment.
+- Then assign the PR to `organon-home`. This starts a review of the PR in a cloud workspace;
+  the findings are published as a Organon page and linked in a PR comment.
 
-    gh pr edit <number> --add-assignee superset-home
+    gh pr edit <number> --add-assignee organon-home
 
   Assigning needs write access to the repository. If it fails, the PR is still created: say so
   and continue. Do not run `gh pr create` again.
@@ -191,7 +191,7 @@ Use **High-risk/Complex** when any of these are true:
     - `bun run typecheck` (required)
     - `bun run lint` (required)
     - `bun test <suite-or-file>` (when touching logic)
-    - `bun turbo run build --filter=@superset/desktop` (when touching Desktop)
+    - `bun turbo run build --filter=@organon/desktop` (when touching Desktop)
 
     ## Design Decisions (optional)
     - **Why X instead of Y**: Explain trade-offs when you chose between viable approaches.
@@ -285,7 +285,7 @@ For PRs bundling multiple features, use Part headers to organize (like PR #559):
     - `bun run typecheck` (required)
     - `bun run lint` (required)
     - `bun test` (required)
-    - `bun turbo run build --filter=@superset/desktop` (when touching Desktop)
+    - `bun turbo run build --filter=@organon/desktop` (when touching Desktop)
 
     ## Design Decisions
     - **Why X instead of Y**: ...

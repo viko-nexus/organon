@@ -1,5 +1,5 @@
+import { reconcileCloudWorkspaces } from "@organon/trpc/cloud-workspace-sandbox-expiry";
 import * as Sentry from "@sentry/nextjs";
-import { reconcileCloudWorkspaces } from "@superset/trpc/cloud-workspace-sandbox-expiry";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 
 export const dynamic = "force-dynamic";

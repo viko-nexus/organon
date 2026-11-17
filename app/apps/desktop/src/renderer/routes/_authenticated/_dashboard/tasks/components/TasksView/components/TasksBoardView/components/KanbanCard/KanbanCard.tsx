@@ -1,9 +1,9 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Trans } from "@lingui/react/macro";
-import { Avatar } from "@superset/ui/atoms/Avatar";
-import { Badge } from "@superset/ui/badge";
-import { cn } from "@superset/ui/utils";
+import { Avatar } from "@organon/ui/atoms/Avatar";
+import { Badge } from "@organon/ui/badge";
+import { cn } from "@organon/ui/utils";
 import { format } from "date-fns";
 import { PriorityIcon } from "../../../../components/shared/PriorityIcon";
 import type { TaskWithStatus } from "../../../../hooks/useTasksData";

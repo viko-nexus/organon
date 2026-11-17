@@ -6,7 +6,7 @@ import { afterEach, describe, expect, mock, test } from "bun:test";
 
 const { act, cleanup, render, within } = await import("@testing-library/react");
 const { DropdownMenu, DropdownMenuContent } = await import(
-	"@superset/ui/dropdown-menu"
+	"@organon/ui/dropdown-menu"
 );
 const { TriggerMenuItems } = await import("./TriggerMenuItems");
 const { TRIGGER_PROVIDERS } = await import("../../providers");

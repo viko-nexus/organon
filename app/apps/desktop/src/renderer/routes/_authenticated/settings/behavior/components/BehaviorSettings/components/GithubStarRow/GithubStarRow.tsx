@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Label } from "@superset/ui/label";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import { Button } from "@organon/ui/button";
+import { Label } from "@organon/ui/label";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { Star } from "lucide-react";
 import {
 	canActivateStarAction,
@@ -34,7 +34,7 @@ export function GithubStarRow({ searchQuery }: GithubStarRowProps) {
 				<Label className="text-sm font-medium">
 					<HighlightText
 						text={t({
-							message: "Star Paradev on GitHub",
+							message: "Star Organon on GitHub",
 						})}
 						query={searchQuery}
 					/>

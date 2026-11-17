@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Label } from "@superset/ui/label";
-import { Textarea } from "@superset/ui/textarea";
+import { Label } from "@organon/ui/label";
+import { Textarea } from "@organon/ui/textarea";
 import { useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HiCheckCircle } from "react-icons/hi2";

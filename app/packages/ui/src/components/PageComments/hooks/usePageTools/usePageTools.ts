@@ -4,7 +4,7 @@ import {
 	type PageToolOutcome,
 	type PageToolsFrameMessage,
 	TOOLS_HOST_CHANNEL,
-} from "@superset/shared/page-tools";
+} from "@organon/shared/page-tools";
 import {
 	type RefObject,
 	useCallback,

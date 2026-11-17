@@ -1,4 +1,4 @@
-import { CANONICAL_URLS } from "@superset/shared/constants";
+import { CANONICAL_URLS } from "@organon/shared/constants";
 import { getRequestOrigin } from "@/lib/oauth-metadata";
 
 export function GET(request: Request): Response {
@@ -8,9 +8,9 @@ export function GET(request: Request): Response {
 		{
 			servers: [
 				{
-					name: "superset",
+					name: "organon",
 					description:
-						"Paradev MCP server — orchestrate parallel coding agents, workspaces, automations, and tasks.",
+						"Organon MCP server — orchestrate parallel coding agents, workspaces, automations, and tasks.",
 					url: `${origin}/mcp`,
 					transport: "streamable-http",
 					serverCard: `${origin}/.well-known/mcp/server-card.json`,
@@ -21,9 +21,9 @@ export function GET(request: Request): Response {
 					documentation: `${CANONICAL_URLS.DOCS}/mcp-server`,
 				},
 				{
-					name: "superset-docs",
+					name: "organon-docs",
 					description:
-						"Paradev documentation over MCP — search and read docs pages.",
+						"Organon documentation over MCP — search and read docs pages.",
 					url: `${CANONICAL_URLS.DOCS}/mcp`,
 					transport: "streamable-http",
 					authentication: { type: "none" },

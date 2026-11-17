@@ -1,5 +1,5 @@
-import { CLIError } from "@superset/cli-framework";
-import { rawErrorMessage } from "@superset/i18n/errors";
+import { CLIError } from "@organon/cli-framework";
+import { rawErrorMessage } from "@organon/i18n/errors";
 import { TRPCClientError } from "@trpc/client";
 import type { HostServiceClient } from "../../../lib/host-target";
 
@@ -99,7 +99,7 @@ export function reportHostOutcomes(
 		throw new CLIError(
 			lines.join("\n"),
 			data.notFound.length > 0
-				? "Pass full workspace IDs (superset workspaces list), and --host <id> for a workspace on another machine"
+				? "Pass full workspace IDs (organon workspaces list), and --host <id> for a workspace on another machine"
 				: undefined,
 			data,
 		);

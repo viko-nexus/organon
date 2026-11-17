@@ -1,4 +1,4 @@
-import type { SessionSnapshot } from "@superset/chat/core";
+import type { SessionSnapshot } from "@organon/chat/core";
 import { useQuery } from "@tanstack/react-query";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { electronQueryClient } from "renderer/providers/ElectronTRPCProvider";

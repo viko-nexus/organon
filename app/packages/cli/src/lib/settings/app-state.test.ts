@@ -30,14 +30,14 @@ function writeAppState(state: Record<string, unknown>) {
 }
 
 beforeEach(() => {
-	previousHome = process.env.SUPERSET_HOME_DIR;
-	homeDir = mkdtempSync(join(tmpdir(), "superset-cli-appstate-"));
-	process.env.SUPERSET_HOME_DIR = homeDir;
+	previousHome = process.env.ORGANON_HOME_DIR;
+	homeDir = mkdtempSync(join(tmpdir(), "organon-cli-appstate-"));
+	process.env.ORGANON_HOME_DIR = homeDir;
 });
 
 afterEach(() => {
-	if (previousHome === undefined) delete process.env.SUPERSET_HOME_DIR;
-	else process.env.SUPERSET_HOME_DIR = previousHome;
+	if (previousHome === undefined) delete process.env.ORGANON_HOME_DIR;
+	else process.env.ORGANON_HOME_DIR = previousHome;
 	rmSync(homeDir, { recursive: true, force: true });
 });
 
@@ -211,8 +211,8 @@ describe("custom themes", () => {
 	});
 
 	test("writes through a symlinked app-state.json", async () => {
-		const dotfiles = mkdtempSync(join(tmpdir(), "superset-appstate-dotfiles-"));
-		const real = join(dotfiles, "superset-app-state.json");
+		const dotfiles = mkdtempSync(join(tmpdir(), "organon-appstate-dotfiles-"));
+		const real = join(dotfiles, "organon-app-state.json");
 		writeFileSync(real, JSON.stringify({ themeState: {} }));
 		const statePath = join(homeDir, "app-state.json");
 		rmSync(statePath, { force: true });

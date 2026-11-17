@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { AGENT_IDENTITY_LABELS } from "@superset/shared/agent-catalog";
-import type { AgentLifecyclePayload } from "@superset/workspace-client";
+import { AGENT_IDENTITY_LABELS } from "@organon/shared/agent-catalog";
+import type { AgentLifecyclePayload } from "@organon/workspace-client";
 import { getV2NativeNotificationContent } from "./notificationContent";
 
 function payload(
@@ -19,14 +19,14 @@ describe("getV2NativeNotificationContent", () => {
 		expect(
 			getV2NativeNotificationContent({
 				workspaceName: "Improve notifications",
-				projectName: "superset",
+				projectName: "organon",
 				payload: payload({
 					agent: { agentId: "codex", sessionId: "session-1" },
 					preview: "**Added previews.**\nAll 12 tests pass.",
 				}),
 			}),
 		).toEqual({
-			title: "superset › Improve notifications",
+			title: "organon › Improve notifications",
 			subtitle: "Codex · Finished",
 			body: "Added previews. All 12 tests pass.",
 		});
@@ -135,7 +135,7 @@ describe("agent and finish-type matrix", () => {
 			it(`${agentId} ${eventType} preserves context, status, and preview`, () => {
 				expect(
 					getV2NativeNotificationContent({
-						projectName: "Paradev",
+						projectName: "Organon",
 						workspaceName: "test",
 						payload: payload({
 							agent: { agentId },
@@ -144,7 +144,7 @@ describe("agent and finish-type matrix", () => {
 						}),
 					}),
 				).toEqual({
-					title: "Paradev › test",
+					title: "Organon › test",
 					subtitle: `${label} · ${status}`,
 					body: "Actual agent text.",
 				});

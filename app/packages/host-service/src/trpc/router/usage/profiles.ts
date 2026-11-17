@@ -7,13 +7,13 @@
  *   never temp dirs or project trees.
  * - A Claude candidate counts when its own `.claude.json` names an OAuth
  *   account ("identity-extraction-is-validation" — keeps forks and sandbox
- *   homes out), or when Superset's API-billing login command finished and
+ *   homes out), or when Organon's API-billing login command finished and
  *   left its marker file. Custom config dirs keep state INSIDE the dir; only
  *   the default `~/.claude` keeps it next door at `~/.claude.json`.
  * - API-billed profiles (Anthropic Console, `codex login --with-api-key`)
  *   are recognised by the marker alone. Their credential files are never
  *   opened: there is no quota to fetch, and the key should not pass through
- *   Superset.
+ *   Organon.
  * - Credentials come from the dir's `.credentials.json` or its per-profile
  *   Keychain item: Claude Code hashes the literal CLAUDE_CONFIG_DIR string,
  *   so the service is `Claude Code-credentials-<sha256(literal)[0..8)>` and
@@ -27,7 +27,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { homedir, platform, userInfo } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { resolveAmbientCodexHome } from "@superset/agent-setup";
+import { resolveAmbientCodexHome } from "@organon/agent-setup";
 
 const execFileAsync = promisify(execFile);
 
@@ -41,7 +41,7 @@ const MAX_STATE_FILE_BYTES = 50 * 1024 * 1024;
  * mistaken for a Claude profile by the broader Claude dot-dir scan. Its
  * mtime is the login fingerprint, since a re-login rewrites it.
  */
-export const API_BILLING_MARKER = ".superset-api-billing";
+export const API_BILLING_MARKER = ".organon-api-billing";
 const MAX_MARKER_BYTES = 64;
 
 export type ProfileCredentialKind = "subscription" | "api_key";
@@ -283,7 +283,7 @@ export async function readCodexProfileKind(
 
 /**
  * Codex homes: the ambient home (`~/.codex`, or a `CODEX_HOME` the user set
- * themselves — see resolveAmbientCodexHome for why Superset's own injected
+ * themselves — see resolveAmbientCodexHome for why Organon's own injected
  * value is ignored) plus any `~/.codex*` dot-dir carrying an `auth.json` with
  * a token or the API-billing marker. The common multi-account convention is
  * one CODEX_HOME dir per account.

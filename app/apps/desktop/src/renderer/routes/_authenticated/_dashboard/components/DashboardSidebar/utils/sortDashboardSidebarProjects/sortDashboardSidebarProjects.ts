@@ -1,7 +1,7 @@
 import {
 	getWorkspaceActivityTime,
 	toTime,
-} from "@superset/shared/workspace-activity";
+} from "@organon/shared/workspace-activity";
 import type { SidebarProjectSortMode } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
 import type {
 	DashboardSidebarProject,

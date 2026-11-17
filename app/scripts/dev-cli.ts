@@ -4,13 +4,13 @@
  *
  * The desktop app is local-first (v2): it registers its host under a local-db
  * organization (e.g. a1b2c3d4-…), which has nothing to do with the org your
- * `superset auth login` lands in. So a plain `bun run --cwd packages/cli dev`
+ * `organon auth login` lands in. So a plain `bun run --cwd packages/cli dev`
  * authenticates as the wrong org and can't find the dev host. This wrapper
- * reads the live host manifest under `<worktree>/paradev-dev-data/host/*` and
+ * reads the live host manifest under `<worktree>/organon-dev-data/host/*` and
  * points the CLI at it:
- *   - SUPERSET_HOME_DIR      → the dev data dir (so it reads the dev manifests)
- *   - SUPERSET_ORGANIZATION_ID → the live host's org (so the local host resolves)
- *   - SUPERSET_API_KEY       → a placeholder to satisfy the auth gate; local
+ *   - ORGANON_HOME_DIR      → the dev data dir (so it reads the dev manifests)
+ *   - ORGANON_ORGANIZATION_ID → the live host's org (so the local host resolves)
+ *   - ORGANON_API_KEY       → a placeholder to satisfy the auth gate; local
  *                              host commands use the manifest token, not this.
  *
  * Usage:  bun scripts/dev-cli.ts browser list --workspace <id> --json
@@ -70,13 +70,13 @@ function findLiveHost(homeDir: string): Manifest | null {
 }
 
 const root = repoRoot();
-const homeDir = join(root, "paradev-dev-data");
+const homeDir = join(root, "organon-dev-data");
 const host = findLiveHost(homeDir);
 if (!host) {
 	console.error(
 		`No live dev host found under ${homeDir}/host/*.\n` +
 			"Start the dev desktop app first (bun run dev:desktop) and open a workspace, then retry.\n" +
-			"A worktree set up before paradev-dev-data needs ./.paradev/setup.sh re-run and the dev app restarted.",
+			"A worktree set up before organon-dev-data needs ./.organon/setup.sh re-run and the dev app restarted.",
 	);
 	process.exit(1);
 }
@@ -87,11 +87,11 @@ console.error(
 
 const env: NodeJS.ProcessEnv = {
 	...process.env,
-	SUPERSET_HOME_DIR: homeDir,
-	SUPERSET_ORGANIZATION_ID: host.organizationId,
+	ORGANON_HOME_DIR: homeDir,
+	ORGANON_ORGANIZATION_ID: host.organizationId,
 	// Placeholder just satisfies the "logged in" gate and bypasses OAuth refresh;
 	// local host commands authenticate with the manifest token, not this.
-	SUPERSET_API_KEY: process.env.SUPERSET_API_KEY ?? "sk_dev_local_placeholder",
+	ORGANON_API_KEY: process.env.ORGANON_API_KEY ?? "sk_dev_local_placeholder",
 };
 
 try {

@@ -1,17 +1,17 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	githubUserConnections,
 	members,
 	organizationPluginSources,
 	organizationPlugins,
 	pluginInstalls,
-} from "@superset/db/schema";
-import { ROLE_HIERARCHY } from "@superset/shared/auth";
+} from "@organon/db/schema";
+import { ROLE_HIERARCHY } from "@organon/shared/auth";
 import {
 	ORGANIZATION_PLUGIN_ACCESS,
 	organizationMarketplace,
 	organizationPluginAccess,
-} from "@superset/shared/plugins";
+} from "@organon/shared/plugins";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { Client } from "@upstash/qstash";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";

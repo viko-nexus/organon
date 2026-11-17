@@ -1,8 +1,8 @@
-import type { BackgroundTask } from "@superset/chat/protocol";
+import type { BackgroundTask } from "@organon/chat/protocol";
 import type {
 	AgentDefinitionId,
 	AgentIdentityId,
-} from "@superset/shared/agent-catalog";
+} from "@organon/shared/agent-catalog";
 
 export type TerminalAgentId = AgentIdentityId;
 

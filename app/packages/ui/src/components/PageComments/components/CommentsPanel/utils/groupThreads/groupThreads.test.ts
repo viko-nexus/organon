@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import type { FrameRect } from "@superset/shared/page-comments-runtime";
+import type { FrameRect } from "@organon/shared/page-comments-runtime";
 import type { CommentThread } from "../../../../providers/CommentProvider";
 import { groupByDay, groupThreads, newestActivity } from "./groupThreads";
 

@@ -1,10 +1,10 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { i18n } from "@organon/i18n";
 import {
 	HTML_PREVIEW_CSP,
 	HTML_PREVIEW_SCHEME,
 	readHtmlPreviewUrl,
-} from "@superset/shared/html-preview";
+} from "@organon/shared/html-preview";
 
 const DOCUMENT_HEADERS = {
 	"Content-Type": "text/html; charset=utf-8",

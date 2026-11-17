@@ -1,9 +1,9 @@
-import { withOwnDomainTwins } from "@superset/shared/own-domains";
-import { parseSupersetPageUrl } from "renderer/lib/parseSupersetPageUrl";
+import { withOwnDomainTwins } from "@organon/shared/own-domains";
+import { parseOrganonPageUrl } from "renderer/lib/parseOrganonPageUrl";
 
 export type PageLink = { slug: string; url: string };
 
-/** Every Superset page a text links, once each, in the order it first names them. */
+/** Every Organon page a text links, once each, in the order it first names them. */
 export type PageLinkFinder = (text: string) => PageLink[];
 
 const URL_PATTERN = /https?:\/\/[^\s\p{Cc}<>"'`()[\]{}\\|^]+/gu;
@@ -31,7 +31,7 @@ export function pageLinkFinder(webUrl: string): PageLinkFinder {
 		for (const [candidate] of text.matchAll(URL_PATTERN)) {
 			if (!prefixes.some((prefix) => candidate.startsWith(prefix))) continue;
 			const url = candidate.replace(TRAILING_PUNCTUATION, "");
-			const slug = parseSupersetPageUrl(url, webUrl);
+			const slug = parseOrganonPageUrl(url, webUrl);
 			if (slug && !links.has(slug)) links.set(slug, { slug, url });
 		}
 		return [...links.values()];

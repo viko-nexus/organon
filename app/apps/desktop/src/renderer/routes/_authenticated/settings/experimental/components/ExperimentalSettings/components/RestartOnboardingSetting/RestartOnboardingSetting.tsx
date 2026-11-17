@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Label } from "@superset/ui/label";
+import { Button } from "@organon/ui/button";
+import { Label } from "@organon/ui/label";
 import { useNavigate } from "@tanstack/react-router";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 import { useOnboardingRestartStore } from "renderer/routes/_authenticated/stores/onboardingRestartStore";

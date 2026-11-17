@@ -1,7 +1,7 @@
-import { organizationBilling, seatItem } from "@superset/auth/billing";
-import { db } from "@superset/db/client";
-import { subscriptions } from "@superset/db/schema";
-import * as authSchema from "@superset/db/schema/auth";
+import { organizationBilling, seatItem } from "@organon/auth/billing";
+import { db } from "@organon/db/client";
+import { subscriptions } from "@organon/db/schema";
+import * as authSchema from "@organon/db/schema/auth";
 import { eq } from "drizzle-orm";
 import Stripe from "stripe";
 import { z } from "zod";

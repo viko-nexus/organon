@@ -1,14 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import type { DraftTrigger } from "@superset/shared/automation-triggers";
-import { isMachineSize } from "@superset/shared/billing";
-import { isCloudAgentId } from "@superset/shared/cloud-agent-launch";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
-import type { RouterOutputs } from "@superset/trpc";
-import { Button } from "@superset/ui/button";
-import { toast } from "@superset/ui/sonner";
-import { Switch } from "@superset/ui/switch";
-import { cn } from "@superset/ui/utils";
+import { errorMessage } from "@organon/i18n/errors";
+import type { DraftTrigger } from "@organon/shared/automation-triggers";
+import { isMachineSize } from "@organon/shared/billing";
+import { isCloudAgentId } from "@organon/shared/cloud-agent-launch";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
+import type { RouterOutputs } from "@organon/trpc";
+import { Button } from "@organon/ui/button";
+import { toast } from "@organon/ui/sonner";
+import { Switch } from "@organon/ui/switch";
+import { cn } from "@organon/ui/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { LuArchive, LuTriangleAlert } from "react-icons/lu";
@@ -172,7 +172,7 @@ export function AutomationBody({
 	const { agents: hostAgents, isFetched: hostAgentsFetched } =
 		useAutomationAgentChoices(hostId);
 	const cloudAgents = useCloudAgentChoices();
-	// Only warn once the host's terminal configs have loaded — the Superset
+	// Only warn once the host's terminal configs have loaded — the Organon
 	// chat entry is flag-gated, so list length alone can't tell "not loaded
 	// yet / host unreachable" apart from "agent missing".
 	const agentMissing =

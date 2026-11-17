@@ -1,6 +1,6 @@
-import { errorMessage } from "@superset/i18n/errors";
-import type { LeaderboardPeriod } from "@superset/trpc/leaderboard-periods";
-import { toast } from "@superset/ui/sonner";
+import { errorMessage } from "@organon/i18n/errors";
+import type { LeaderboardPeriod } from "@organon/trpc/leaderboard-periods";
+import { toast } from "@organon/ui/sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";

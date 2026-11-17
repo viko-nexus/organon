@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { automations } from "@superset/db/schema";
-import { dispatchAutomation } from "@superset/trpc/automation-dispatch";
+import { db } from "@organon/db/client";
+import { automations } from "@organon/db/schema";
+import { dispatchAutomation } from "@organon/trpc/automation-dispatch";
 import { eq } from "drizzle-orm";
 import { env } from "@/env";
 import { verifyQstashRequest } from "@/lib/verifyQstash";

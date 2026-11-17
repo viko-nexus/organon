@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import { displayStorage, readStorage, userJwt, writeStorage } from "./command";
 
 const UPDATED = "2026-10-01T12:00:00.000Z";

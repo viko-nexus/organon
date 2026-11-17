@@ -1,8 +1,8 @@
 import type {
 	AgentDefinitionId,
 	AgentIdentityId,
-} from "@superset/shared/agent-catalog";
-import type { BranchPrefixMode } from "@superset/shared/workspace-launch";
+} from "@organon/shared/agent-catalog";
+import type { BranchPrefixMode } from "@organon/shared/workspace-launch";
 import {
 	index,
 	integer,
@@ -233,7 +233,7 @@ export const workspaces = sqliteTable(
 	{
 		id: text().primaryKey(),
 		// Null = a project-less "session" workspace (managed folder under
-		// ~/.paradev/sessions, its own standalone git repo).
+		// ~/.organon/sessions, its own standalone git repo).
 		projectId: text("project_id").references(() => projects.id, {
 			onDelete: "cascade",
 		}),
@@ -340,7 +340,7 @@ export const tagFolderSettings = sqliteTable(
 /**
  * Plain-string tags on workspaces — no tag entity, no tag ids. `tag` is
  * stored already-normalized (trimmed + lowercased, see
- * `@superset/shared/workspace-tags`); sidebar folders derive from these
+ * `@organon/shared/workspace-tags`); sidebar folders derive from these
  * rows, so any actor that can tag a workspace can file it.
  *
  * A tag belongs to whoever applied it: on a shared host, every user files

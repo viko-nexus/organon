@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { db } from "@superset/db/client";
-import type { SelectConnection } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import type { SelectConnection } from "@organon/db/schema";
 import { stub } from "../../../../test/stub";
 import * as crypto from "../../plugins/crypto";
 import * as gmail from "./gmail";

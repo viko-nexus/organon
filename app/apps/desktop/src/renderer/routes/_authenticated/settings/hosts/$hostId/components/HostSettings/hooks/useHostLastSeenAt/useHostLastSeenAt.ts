@@ -1,4 +1,4 @@
-import { buildHostRoutingKey } from "@superset/shared/host-routing";
+import { buildHostRoutingKey } from "@organon/shared/host-routing";
 import { useQuery } from "@tanstack/react-query";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { getJwt } from "renderer/lib/auth-client";

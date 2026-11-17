@@ -1,5 +1,5 @@
-import { Skeleton } from "@superset/ui/skeleton";
-import { cn } from "@superset/ui/utils";
+import { Skeleton } from "@organon/ui/skeleton";
+import { cn } from "@organon/ui/utils";
 import type { ComponentProps } from "react";
 import "./pull-request-skeleton.css";
 

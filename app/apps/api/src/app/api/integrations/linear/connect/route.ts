@@ -1,5 +1,5 @@
-import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
-import { organizationSyncsNow } from "@superset/trpc/sync-policy";
+import { getBrowserApiUrl } from "@organon/shared/browser-api-url";
+import { organizationSyncsNow } from "@organon/trpc/sync-policy";
 import { env } from "@/env";
 import { beginOAuthFlow, STATE_COOKIES } from "@/lib/integrations/oauthFlow";
 import { requireOrgMember } from "@/lib/integrations/requireOrgMember";

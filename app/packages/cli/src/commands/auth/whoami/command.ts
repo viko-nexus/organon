@@ -1,4 +1,4 @@
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 
 export default command({
@@ -13,9 +13,9 @@ export default command({
 			authLine = "Session";
 		} else if (ctx.authSource === "host") {
 			authLine =
-				"Paradev app (the account that runs this terminal's workspace)";
+				"Organon app (the account that runs this terminal's workspace)";
 		} else if (ctx.authSource === "override") {
-			authLine = "API key (from --api-key flag or SUPERSET_API_KEY env)";
+			authLine = "API key (from --api-key flag or ORGANON_API_KEY env)";
 		} else {
 			authLine = "API key (stored via auth login --api-key)";
 		}

@@ -1,15 +1,15 @@
-import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
+import { isMissingProcedureError } from "@organon/shared/missing-procedure-error";
 import type {
 	AsyncMergeRequest,
 	PullRequestMergeProgress,
-} from "@superset/shared/pull-request-async-merge";
-import type { PullRequestDetailRead } from "@superset/shared/pull-request-detail";
-import type { PullRequestDiff } from "@superset/shared/pull-request-diff";
+} from "@organon/shared/pull-request-async-merge";
+import type { PullRequestDetailRead } from "@organon/shared/pull-request-detail";
+import type { PullRequestDiff } from "@organon/shared/pull-request-diff";
 import type {
 	PullRequestMergeMethod,
 	PullRequestThreads,
-} from "@superset/shared/pull-request-github";
-import type { PullRequestStack } from "@superset/shared/pull-request-stack";
+} from "@organon/shared/pull-request-github";
+import type { PullRequestStack } from "@organon/shared/pull-request-stack";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import type { PullRequestDetail } from "../../hooks/usePullRequestDetail";
@@ -27,7 +27,7 @@ export interface PullRequestTarget {
 export interface PullRequestGateways {
 	/** GitHub with the login on this machine, run in the main process. */
 	local: () => typeof electronTrpcClient.viewerGithub;
-	/** GitHub with the person's Superset connection, run by the API. */
+	/** GitHub with the person's Organon connection, run by the API. */
 	cloud: () => typeof cloudTrpcClient.integration.github;
 }
 
@@ -155,7 +155,7 @@ function bind<I>(github: GithubProcedures<I>, input: I) {
 
 /**
  * Who acts on GitHub, picked once: the login on this machine when there is
- * one, the person's Superset connection otherwise. Never the workspace's
+ * one, the person's Organon connection otherwise. Never the workspace's
  * host, and no second try under another identity after GitHub refuses.
  */
 async function githubFor(target: PullRequestTarget, deps: PullRequestGateways) {
@@ -336,7 +336,7 @@ export async function dequeuePullRequest(
 	await (await githubFor(target, deps)).dequeue();
 }
 
-/** The person has no GitHub login here and no Superset connection; connecting fixes it. */
+/** The person has no GitHub login here and no Organon connection; connecting fixes it. */
 export function needsGithubConnection(error: unknown): boolean {
 	const data = (error as { data?: { code?: unknown } } | null | undefined)
 		?.data;

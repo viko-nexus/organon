@@ -1,8 +1,8 @@
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
-import { db } from "@superset/db/client";
-import { dealRedemptions } from "@superset/db/schema";
-import { YcDealCodeEmail } from "@superset/email/emails/billing/yc-deal-code";
-import { NOREPLY_FROM } from "@superset/email/sender";
+import { db } from "@organon/db/client";
+import { dealRedemptions } from "@organon/db/schema";
+import { YcDealCodeEmail } from "@organon/email/emails/billing/yc-deal-code";
+import { NOREPLY_FROM } from "@organon/email/sender";
 import { and, eq } from "drizzle-orm";
 import { Resend } from "resend";
 import { z } from "zod";
@@ -67,7 +67,7 @@ async function sendCode(email: string, payload: Payload): Promise<Outcome> {
 		from: NOREPLY_FROM,
 		replyTo: "kiet@superset.sh",
 		to: email,
-		subject: "Your Paradev YC deal code",
+		subject: "Your Organon YC deal code",
 		react: YcDealCodeEmail({
 			firstName: payload.first_name,
 			code,

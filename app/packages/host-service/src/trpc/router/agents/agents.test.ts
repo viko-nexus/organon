@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { claudeProjectDirName } from "@superset/agent-setup/claude-project-links";
+import { claudeProjectDirName } from "@organon/agent-setup/claude-project-links";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
@@ -62,7 +62,7 @@ const stdinConfig = {
 };
 
 const RANDOM_ID = "test-1234";
-const DELIMITER = "SUPERSET_PROMPT_test1234";
+const DELIMITER = "ORGANON_PROMPT_test1234";
 
 describe("buildAgentCommandString", () => {
 	it("appends the prompt as a quoted positional (argv transport)", () => {
@@ -560,25 +560,24 @@ describe("buildTerminalAgentLaunch default account env", () => {
 	const existingDir = tmpdir();
 
 	// setDefaultAccountSelection also publishes the host-wide pointer files
-	// under SUPERSET_HOME_DIR, which agent launches read on every start. Give
+	// under ORGANON_HOME_DIR, which agent launches read on every start. Give
 	// each case its own home: without one these writes land in the real
-	// ~/.superset and repoint the developer's Codex and Claude accounts at
+	// ~/.organon and repoint the developer's Codex and Claude accounts at
 	// $TMPDIR. scripts/test-preload.ts keeps that off the real home even if
 	// this hook is lost; the per-test dir also keeps the cases independent.
-	let previousSupersetHome: string | undefined;
-	let supersetHome = "";
+	let previousOrganonHome: string | undefined;
+	let organonHome = "";
 
 	beforeEach(() => {
-		previousSupersetHome = process.env.SUPERSET_HOME_DIR;
-		supersetHome = mkdtempSync(join(tmpdir(), "agents-default-account-"));
-		process.env.SUPERSET_HOME_DIR = supersetHome;
+		previousOrganonHome = process.env.ORGANON_HOME_DIR;
+		organonHome = mkdtempSync(join(tmpdir(), "agents-default-account-"));
+		process.env.ORGANON_HOME_DIR = organonHome;
 	});
 
 	afterEach(() => {
-		if (previousSupersetHome === undefined)
-			delete process.env.SUPERSET_HOME_DIR;
-		else process.env.SUPERSET_HOME_DIR = previousSupersetHome;
-		rmSync(supersetHome, { recursive: true, force: true });
+		if (previousOrganonHome === undefined) delete process.env.ORGANON_HOME_DIR;
+		else process.env.ORGANON_HOME_DIR = previousOrganonHome;
+		rmSync(organonHome, { recursive: true, force: true });
 	});
 
 	function seedClaude(db: HostDb, env: Record<string, string> = {}) {
@@ -607,7 +606,7 @@ describe("buildTerminalAgentLaunch default account env", () => {
 			prompt: "hi",
 		});
 		expect(launch.fullCommand).toBe(
-			`CLAUDE_CONFIG_DIR='${existingDir}' SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR='${existingDir}' claude hi`,
+			`CLAUDE_CONFIG_DIR='${existingDir}' ORGANON_DEFAULT_CLAUDE_CONFIG_DIR='${existingDir}' claude hi`,
 		);
 	});
 
@@ -620,11 +619,11 @@ describe("buildTerminalAgentLaunch default account env", () => {
 			agent: "claude",
 			prompt: "hi",
 		});
-		// The per-agent value wins for CLAUDE_CONFIG_DIR; the SUPERSET_DEFAULT_*
+		// The per-agent value wins for CLAUDE_CONFIG_DIR; the ORGANON_DEFAULT_*
 		// twin still carries the host default so the wrapper can re-resolve a
 		// later account switch without overriding the user-pinned value.
 		expect(launch.fullCommand).toBe(
-			`CLAUDE_CONFIG_DIR='/pinned/profile' SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR='${existingDir}' claude hi`,
+			`CLAUDE_CONFIG_DIR='/pinned/profile' ORGANON_DEFAULT_CLAUDE_CONFIG_DIR='${existingDir}' claude hi`,
 		);
 	});
 
@@ -708,13 +707,13 @@ describe("validateAgentModelSelection", () => {
 
 	it("rejects overrides for agents without model support", () => {
 		try {
-			validateAgentModelSelection("superset", "Paradev", "claude-opus-5");
+			validateAgentModelSelection("organon", "Organon", "claude-opus-5");
 			throw new Error("Expected validation to fail");
 		} catch (error) {
 			expect(error).toBeInstanceOf(TRPCError);
 			expect((error as TRPCError).code).toBe("BAD_REQUEST");
 			expect((error as Error).message).toBe(
-				"Paradev does not support a model override. Omit model to use the agent default.",
+				"Organon does not support a model override. Omit model to use the agent default.",
 			);
 		}
 	});
@@ -762,13 +761,13 @@ describe("validateAgentEffortSelection", () => {
 
 	it("rejects overrides for agents without effort support", () => {
 		try {
-			validateAgentEffortSelection("superset", "Paradev", "high");
+			validateAgentEffortSelection("organon", "Organon", "high");
 			throw new Error("Expected validation to fail");
 		} catch (error) {
 			expect(error).toBeInstanceOf(TRPCError);
 			expect((error as TRPCError).code).toBe("BAD_REQUEST");
 			expect((error as Error).message).toBe(
-				"Paradev does not support a reasoning effort override. Omit effort to use the agent default.",
+				"Organon does not support a reasoning effort override. Omit effort to use the agent default.",
 			);
 		}
 	});
@@ -1302,7 +1301,7 @@ describe("attachments handed to an agent launch", () => {
 	let manifestDir: string;
 
 	beforeEach(() => {
-		manifestDir = mkdtempSync(join(tmpdir(), "superset-agent-attachments-"));
+		manifestDir = mkdtempSync(join(tmpdir(), "organon-agent-attachments-"));
 		process.env.HOST_MANIFEST_DIR = manifestDir;
 	});
 

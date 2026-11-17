@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Avatar, AvatarFallback, AvatarImage } from "@superset/ui/avatar";
-import { Button } from "@superset/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@organon/ui/avatar";
+import { Button } from "@organon/ui/button";
 import {
 	Command,
 	CommandEmpty,
@@ -8,9 +8,9 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from "@superset/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import { cn } from "@organon/ui/utils";
 import { Check, ChevronDown, CircleUserRound } from "lucide-react";
 import { useState } from "react";
 

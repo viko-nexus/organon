@@ -1,5 +1,5 @@
-import { PullRequestReadError } from "@superset/shared/pull-request-detail";
-import { githubErrorCode } from "@superset/shared/pull-request-github";
+import { PullRequestReadError } from "@organon/shared/pull-request-detail";
+import { githubErrorCode } from "@organon/shared/pull-request-github";
 import { TRPCError } from "@trpc/server";
 import { userError } from "../../../trpc";
 

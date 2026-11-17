@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { organizations } from "@superset/db/schema";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { db } from "@organon/db/client";
+import { organizations } from "@organon/db/schema";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
 import {
 	realtimeToolDefinitions,
 	VOICE_CONTEXT_TOKEN_LIMIT,
@@ -13,7 +13,7 @@ import {
 	VOICE_TRANSCRIPTION_MODEL,
 	voiceInstructions,
 	voiceSessionSettingsSchema,
-} from "@superset/shared/voice";
+} from "@organon/shared/voice";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";

@@ -1,6 +1,6 @@
 # CLI Distribution Scope
 
-This document defines the scope for shipping the first distributable Superset
+This document defines the scope for shipping the first distributable Organon
 CLI. The current-state reference in `packages/cli/CLI_SPEC_CURRENT.md` is the
 source-derived inventory of current behavior. The target v1 contract should live
 in `packages/cli/CLI_SPEC_TARGET.md`. This plan defines what we will change
@@ -26,33 +26,33 @@ The v1 CLI should be boring to operate:
 These commands should be implemented, tested, and documented for v1:
 
 ```text
-superset auth login
-superset auth logout
-superset auth status
+organon auth login
+organon auth logout
+organon auth status
 
-superset organization list
-superset organization switch <idOrSlug>
+organon organization list
+organon organization switch <idOrSlug>
 
-superset tasks list
-superset tasks get <idOrSlug>
-superset tasks create
-superset tasks update <idOrSlug>
-superset tasks delete <idOrSlug...>
+organon tasks list
+organon tasks get <idOrSlug>
+organon tasks create
+organon tasks update <idOrSlug>
+organon tasks delete <idOrSlug...>
 
 // Can we validate that it's ergonomic for an agent to read and update the markdown content for an automation? it'll be a common action probably
-superset automations list
-superset automations get <id>
-superset automations create
-superset automations update <id>
-superset automations delete <id>
-superset automations pause <id>
-superset automations resume <id>
-superset automations run <id>
-superset automations logs <id>
+organon automations list
+organon automations get <id>
+organon automations create
+organon automations update <id>
+organon automations delete <id>
+organon automations pause <id>
+organon automations resume <id>
+organon automations run <id>
+organon automations logs <id>
 
-superset host start
-superset host status
-superset host stop
+organon host start
+organon host status
+organon host stop
 ```
 
 ### Explicitly Out Of Scope For V1
@@ -62,14 +62,14 @@ public docs for v1:
 
 // Devices / workspaces / projects probably should be brought into scope, esp workspaces
 ```text
-superset devices ...
-superset workspaces ...
-superset projects ...
-superset agent ...
-superset ui ...
-superset chat ...
-superset notifications ...
-superset ports ...
+organon devices ...
+organon workspaces ...
+organon projects ...
+organon agent ...
+organon ui ...
+organon chat ...
+organon notifications ...
+organon ports ...
 ```
 
 `devices` and `workspaces` currently exist as stubs. For v1, either hide them
@@ -104,7 +104,7 @@ be hiding them until device command routing exists.
 
 ### Automations
 
-- Implement `superset automations logs <id>` using `automation.listRuns`, or
+- Implement `organon automations logs <id>` using `automation.listRuns`, or
   remove every reference to logs from docs and comments. Recommended: implement
   it, because the API already exists.
 - Fix `automations update` so omitting `--device` does not clear
@@ -119,7 +119,7 @@ be hiding them until device command routing exists.
 
 ### Host Service
 
-- Ensure distribution artifacts include a working `superset-host` sibling
+- Ensure distribution artifacts include a working `organon-host` sibling
   binary and host migrations folder.
 - Decide whether `host install` ships in v1. If not, hide or remove the stub.
 - Verify `host start --daemon`, `host status`, and `host stop` work from an
@@ -151,21 +151,21 @@ be hiding them until device command routing exists.
 V1 should produce at least:
 
 ```text
-superset-darwin-arm64
-superset-linux-x64
+organon-darwin-arm64
+organon-linux-x64
 ```
 
 Before calling the CLI distributable, verify whether we also need:
 
 ```text
-superset-darwin-x64
-superset-linux-arm64
+organon-darwin-x64
+organon-linux-arm64
 ```
 
 The distribution archive must include:
 
-- `superset` CLI binary
-- `superset-host` host-service binary
+- `organon` CLI binary
+- `organon-host` host-service binary
 - host-service migrations under the path expected by the CLI
 - install script or documented manual install steps
 - version metadata matching the release
@@ -185,13 +185,13 @@ The install flow should support:
 Document exactly where the CLI writes local state:
 
 ```text
-~/superset/config.json
-~/superset/device.json
-~/superset/host/<organizationId>/manifest.json
-~/superset/host/<organizationId>/host.db
+~/organon/config.json
+~/organon/device.json
+~/organon/host/<organizationId>/manifest.json
+~/organon/host/<organizationId>/host.db
 ```
 
-If we want `~/.superset` instead, change code before shipping. Do not document
+If we want `~/.organon` instead, change code before shipping. Do not document
 both as valid unless both are intentionally supported.
 
 ## Acceptance Checks
@@ -199,43 +199,43 @@ both as valid unless both are intentionally supported.
 Run these from a clean machine or clean local CLI home directory before release:
 
 ```bash
-superset --help
-superset auth login
-superset auth check
-superset organization list
-superset tasks list --limit 5
-superset tasks create --title "CLI smoke test" --priority low
-superset tasks get <created-slug-or-id>
-superset tasks update <created-slug-or-id> --priority medium
-superset tasks delete <created-slug-or-id>
-superset automations list
-superset automations create --name "CLI smoke automation" --rrule "FREQ=DAILY;BYHOUR=9;BYMINUTE=0" --project <projectId> --prompt "Say hello"
-superset automations get <automation-id>
-superset automations pause <automation-id>
-superset automations resume <automation-id>
-superset automations logs <automation-id>
-superset automations delete <automation-id>
-superset host start --daemon
-superset host status
-superset host stop
+organon --help
+organon auth login
+organon auth check
+organon organization list
+organon tasks list --limit 5
+organon tasks create --title "CLI smoke test" --priority low
+organon tasks get <created-slug-or-id>
+organon tasks update <created-slug-or-id> --priority medium
+organon tasks delete <created-slug-or-id>
+organon automations list
+organon automations create --name "CLI smoke automation" --rrule "FREQ=DAILY;BYHOUR=9;BYMINUTE=0" --project <projectId> --prompt "Say hello"
+organon automations get <automation-id>
+organon automations pause <automation-id>
+organon automations resume <automation-id>
+organon automations logs <automation-id>
+organon automations delete <automation-id>
+organon host start --daemon
+organon host status
+organon host stop
 ```
 
 Run JSON checks for scriptability:
 
 ```bash
-superset auth check --json
-superset organization list --json
-superset tasks list --json
-superset automations list --json
-superset host status --json
+organon auth check --json
+organon organization list --json
+organon tasks list --json
+organon automations list --json
+organon host status --json
 ```
 
 Run quiet checks where IDs are expected:
 
 ```bash
-superset organization list --quiet
-superset tasks list --quiet
-superset automations list --quiet
+organon organization list --quiet
+organon tasks list --quiet
+organon automations list --quiet
 ```
 
 ## Release Gate

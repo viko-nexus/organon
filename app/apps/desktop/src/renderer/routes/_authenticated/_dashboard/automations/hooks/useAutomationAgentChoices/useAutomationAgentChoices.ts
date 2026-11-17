@@ -1,4 +1,4 @@
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useCloudAgentChoices } from "renderer/hooks/useCloudAgentChoices";
 import { useV2AgentChoices } from "renderer/hooks/useV2AgentChoices";

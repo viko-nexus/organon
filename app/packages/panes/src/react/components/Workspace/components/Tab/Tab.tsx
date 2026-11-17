@@ -2,8 +2,8 @@ import {
 	ResizableHandle,
 	ResizablePanel,
 	ResizablePanelGroup,
-} from "@superset/ui/resizable";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/resizable";
+import { cn } from "@organon/ui/utils";
 import { useEffect, useRef } from "react";
 import type { StoreApi } from "zustand/vanilla";
 import type { WorkspaceStore } from "../../../../../core/store";

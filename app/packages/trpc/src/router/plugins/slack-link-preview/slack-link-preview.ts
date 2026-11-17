@@ -1,4 +1,4 @@
-import { parseSlackLink } from "@superset/shared/slack-links";
+import { parseSlackLink } from "@organon/shared/slack-links";
 import type { PluginTarget, TargetRequest } from "../proxy";
 import { FIRST_PARTY_SERVERS } from "../servers";
 import type { SlackMessage, SlackUser } from "../servers/slack/tools";
@@ -42,7 +42,7 @@ function messageText(message: SlackMessage): string {
 	return plainText([message.text, attachments].filter(Boolean).join(" "));
 }
 
-/** The token of the user's own connection to Superset's hosted Slack server. */
+/** The token of the user's own connection to Organon's hosted Slack server. */
 function slackToken(target: PluginTarget): string | null {
 	if (
 		target.kind !== "first-party" ||

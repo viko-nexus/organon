@@ -1,4 +1,4 @@
-import { configHasMeScope } from "@superset/shared/automation-matching";
+import { configHasMeScope } from "@organon/shared/automation-matching";
 import { FaGithub } from "react-icons/fa";
 import { Sentence } from "../components/Sentence";
 import type { TriggerProvider } from "../types";

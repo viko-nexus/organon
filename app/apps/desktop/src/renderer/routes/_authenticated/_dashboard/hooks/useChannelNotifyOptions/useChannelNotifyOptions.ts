@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import type { RouterOutputs } from "@superset/trpc";
+import type { RouterOutputs } from "@organon/trpc";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 
 type ChannelNotify = NonNullable<

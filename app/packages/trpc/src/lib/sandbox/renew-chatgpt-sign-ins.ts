@@ -5,10 +5,10 @@
  * boxes on the old token until their next keepalive.
  */
 
+import { db } from "@organon/db/client";
+import { agentCredentials, cloudWorkspaces } from "@organon/db/schema";
+import { CHATGPT_PROVIDER } from "@organon/shared/agent-credentials";
 import * as Sentry from "@sentry/core";
-import { db } from "@superset/db/client";
-import { agentCredentials, cloudWorkspaces } from "@superset/db/schema";
-import { CHATGPT_PROVIDER } from "@superset/shared/agent-credentials";
 import { and, eq, gt, inArray, isNull } from "drizzle-orm";
 import { renewChatgptSignIns } from "../../router/agent-credential";
 import { buildSandboxClaim } from "./claim";

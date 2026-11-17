@@ -2,7 +2,7 @@ import {
 	applyPageViewportZoom,
 	NEXT_PAGE_VIEWPORT_ZOOM_SCRIPT,
 	type PageViewportZoom,
-} from "@superset/shared/page-zoom";
+} from "@organon/shared/page-zoom";
 
 export function attachBrowserViewportZoom(webview: Electron.WebviewTag) {
 	let generation = 0;

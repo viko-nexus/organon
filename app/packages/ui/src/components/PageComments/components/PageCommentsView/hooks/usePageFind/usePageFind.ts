@@ -4,7 +4,7 @@ import {
 	FRAME_CHANNEL,
 	type FrameMessage,
 	type HostMessageBody,
-} from "@superset/shared/page-comments-runtime";
+} from "@organon/shared/page-comments-runtime";
 import {
 	type RefObject,
 	useCallback,

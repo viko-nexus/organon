@@ -31,11 +31,11 @@
 		"VERCEL_URL",
 		"npm_lifecycle_event",
 		"RENDERER_REMOTE_DEBUG_PORT",
-		"SUPERSET_WORKSPACE_ID",
-		"SUPERSET_PTY_DAEMON_ADOPT_IN_DEV",
-		"SUPERSET_HOST_WORKER_SCRIPT_PATH",
-		"SUPERSET_CHAT_V3_MIGRATIONS",
-		"SUPERSET_CHAT_V3_CLAUDE_BIN"
+		"ORGANON_WORKSPACE_ID",
+		"ORGANON_PTY_DAEMON_ADOPT_IN_DEV",
+		"ORGANON_HOST_WORKER_SCRIPT_PATH",
+		"ORGANON_CHAT_V3_MIGRATIONS",
+		"ORGANON_CHAT_V3_CLAUDE_BIN"
 	],
 	"tasks": {
 		"build": {
@@ -52,9 +52,9 @@
 		},
 		"dev": {
 			// Compiled Lingui catalogs are generated, not committed, so dev has to
-			// build them before anything imports @superset/i18n. Scoped to that one
+			// build them before anything imports @organon/i18n. Scoped to that one
 			// package so starting dev doesn't drag in every other build.
-			"dependsOn": ["@superset/i18n#build"],
+			"dependsOn": ["@organon/i18n#build"],
 			// launchd gives the GUI session its ssh-agent socket; without it, ssh
 			// in dev-app terminals cannot use agent keys.
 			"passThroughEnv": ["SSH_AUTH_SOCK"],
@@ -72,7 +72,7 @@
 		"build:types": {
 			// Emits declarations from source, so it needs the same upstream
 			// generated inputs a build does — the compiled Lingui catalogs in
-			// particular, which host-service reaches through @superset/i18n.
+			// particular, which host-service reaches through @organon/i18n.
 			"dependsOn": ["^build", "^build:types"],
 			"outputs": ["dist-types/**"]
 		},

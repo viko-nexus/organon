@@ -1,11 +1,11 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	chatSessions,
 	chatTranscripts,
 	chatTurns,
 	files,
 	type SelectChatSession,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, max } from "drizzle-orm";
 import { callMoves } from "../../../../lib/moves";

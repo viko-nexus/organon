@@ -5,10 +5,10 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
+} from "@organon/ui/alert-dialog";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
+import { Label } from "@organon/ui/label";
 import { useEffect, useState } from "react";
 
 const CONFIRM_PHRASE = "I understand";
@@ -52,11 +52,11 @@ export function ExposeViaRelayConfirmDialog({
 							{targetEnabled ? (
 								<p>
 									Devices and workspaces you grant access to will be able to
-									reach this device through Paradev Relay.
+									reach this device through Organon Relay.
 								</p>
 							) : (
 								<p>
-									Nothing else will be able to reach this device through Paradev
+									Nothing else will be able to reach this device through Organon
 									Relay.
 								</p>
 							)}

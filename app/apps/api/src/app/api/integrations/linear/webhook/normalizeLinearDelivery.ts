@@ -1,7 +1,7 @@
 import {
 	type LinearMatchableEvent,
 	linearEventNames,
-} from "@superset/shared/automation-matching";
+} from "@organon/shared/automation-matching";
 import type { NormalizedDelivery } from "@/lib/automations/ingestAutomationEvent";
 
 /**

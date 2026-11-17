@@ -2,7 +2,7 @@ import {
 	createLeakedInputModeReclaimer,
 	SHELL_READY_MARKER_PAYLOAD,
 	SHELL_READY_OSC_ID,
-} from "@superset/shared/leaked-input-mode-reclaim";
+} from "@organon/shared/leaked-input-mode-reclaim";
 
 import type { TerminalModeState, TerminalModesSnapshot } from "./types.ts";
 import { ControlSequenceScanner } from "./utils/ControlSequenceScanner/index.ts";

@@ -1,4 +1,4 @@
-import { type MachineSize, machineSpec } from "@superset/shared/billing";
+import { type MachineSize, machineSpec } from "@organon/shared/billing";
 
 export function nextMachineSize(
 	offered: readonly MachineSize[],

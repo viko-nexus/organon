@@ -1,5 +1,5 @@
-import { BRAND } from "@superset/shared/brand";
-import type { DesktopNotice } from "@superset/shared/desktop-notices";
+import { BRAND } from "@organon/shared/brand";
+import type { DesktopNotice } from "@organon/shared/desktop-notices";
 
 export const BRAND_RENAME_NOTICE_ID = `brand-rename-${BRAND.NAME}`;
 

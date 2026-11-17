@@ -1,4 +1,4 @@
-import { withLegacyIntegrationConnect } from "@superset/shared/legacy-integration-connect";
+import { withLegacyIntegrationConnect } from "@organon/shared/legacy-integration-connect";
 import { env } from "@/env";
 import { beginOAuthFlow, STATE_COOKIES } from "@/lib/integrations/oauthFlow";
 import { requireOrgMember } from "@/lib/integrations/requireOrgMember";
@@ -9,7 +9,7 @@ import { requireOrgMember } from "@/lib/integrations/requireOrgMember";
  * A public Sentry integration is installed from Sentry's side, and Sentry
  * redirects back to the app's one fixed Redirect URL with a grant code, an
  * install id and the Sentry org's slug — but no state of ours, and nothing
- * naming the Superset org. So the one place the Superset org is known is right
+ * naming the Organon org. So the one place the Organon org is known is right
  * here, and it is carried to the callback in the flow's signed, first-party
  * state cookie rather than through Sentry.
  */

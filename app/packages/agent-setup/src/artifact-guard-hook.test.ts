@@ -23,8 +23,8 @@ function runGuard(
 		cmd: ["bash", "-c", renderScript()],
 		env: {
 			...process.env,
-			SUPERSET_TERMINAL_ID: "terminal-test",
-			SUPERSET_ARTIFACT_GUARD_STATE_DIR: stateDir,
+			ORGANON_TERMINAL_ID: "terminal-test",
+			ORGANON_ARTIFACT_GUARD_STATE_DIR: stateDir,
 			...envOverrides,
 		},
 		stdin: Buffer.from(JSON.stringify(input)),
@@ -69,7 +69,7 @@ describe("artifact guard hook", () => {
 				hookSpecificOutput: { permissionDecisionReason: string };
 			}
 		).hookSpecificOutput.permissionDecisionReason;
-		expect(reason).toContain("superset:page");
+		expect(reason).toContain("organon:page");
 		expect(reason).toContain("call Artifact again");
 	});
 
@@ -127,20 +127,20 @@ describe("artifact guard hook", () => {
 		expect(stdout).toBe("");
 	});
 
-	it("stays silent outside a Paradev terminal", () => {
+	it("stays silent outside a Organon terminal", () => {
 		freshStateDir();
 		const { stdout } = runGuard(publishInput("session-a"), {
-			SUPERSET_TERMINAL_ID: "",
-			SUPERSET_TAB_ID: "",
+			ORGANON_TERMINAL_ID: "",
+			ORGANON_TAB_ID: "",
 		});
 		expect(stdout).toBe("");
 	});
 
-	it("honours the SUPERSET_PAGES_NUDGE opt-out", () => {
+	it("honours the ORGANON_PAGES_NUDGE opt-out", () => {
 		for (const value of ["0", "off", "false", "no"]) {
 			freshStateDir();
 			const { stdout } = runGuard(publishInput("session-a"), {
-				SUPERSET_PAGES_NUDGE: value,
+				ORGANON_PAGES_NUDGE: value,
 			});
 			expect(stdout).toBe("");
 		}

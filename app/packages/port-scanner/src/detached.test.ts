@@ -103,7 +103,7 @@ describe("DetachedProcessResolver", () => {
 
 	it("the nearest ancestor's id wins over a farther one", async () => {
 		// 501 was launched with a different terminal id than its parent 500 —
-		// e.g. a nested Superset's own shells. 502 inherits from 501.
+		// e.g. a nested Organon's own shells. 502 inherits from 501.
 		const { resolver } = harness(
 			new Map([
 				[500, TERMINAL],

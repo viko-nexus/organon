@@ -1,8 +1,8 @@
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import {
 	type AgentRunState,
 	agentRunState,
-} from "@superset/shared/agent-status";
+} from "@organon/shared/agent-status";
 
 export const AGENT_WAIT_TARGETS = [
 	"settled",

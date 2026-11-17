@@ -5,13 +5,13 @@ import { join } from "node:path";
 import {
 	MAX_ATTACHMENTS,
 	MAX_INLINE_ATTACHMENT_BYTES,
-} from "@superset/shared/attachment-limits";
+} from "@organon/shared/attachment-limits";
 import {
 	assignAttachmentFileName,
 	attachmentNameWithSuffix,
 	WORKSPACE_ATTACHMENTS_DIR,
-} from "@superset/shared/workspace-attachments";
-import { ensureWorkspaceAttachmentsDir } from "@superset/shared/workspace-attachments-dir";
+} from "@organon/shared/workspace-attachments";
+import { ensureWorkspaceAttachmentsDir } from "@organon/shared/workspace-attachments-dir";
 import { TRPCError } from "@trpc/server";
 import mimeTypes from "mime-types";
 import { z } from "zod";

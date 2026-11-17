@@ -3,7 +3,7 @@ import { chromeUserAgent, firefoxUserAgent } from "./chrome-user-agent";
 
 test("the pane names itself as Chrome, so sites and extensions do not take their Electron path", () => {
 	const electron =
-		"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Superset(SupersetbrowserlacksChromeextensionsupportforpasskeys)/2.0.0 Chrome/152.0.7977.167 Electron/44.9.3 Safari/537.36";
+		"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Organon(OrganonbrowserlacksChromeextensionsupportforpasskeys)/2.0.0 Chrome/152.0.7977.167 Electron/44.9.3 Safari/537.36";
 
 	expect(chromeUserAgent(electron)).toBe(
 		"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",

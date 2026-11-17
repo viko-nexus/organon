@@ -1,8 +1,8 @@
-import { acpHarnessForPreset } from "@superset/chat/core";
-import type { DiscoverSessionsResult } from "@superset/chat/protocol";
-import type { WorkspaceStore } from "@superset/panes";
-import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
-import { useWorkspaceClient } from "@superset/workspace-client";
+import { acpHarnessForPreset } from "@organon/chat/core";
+import type { DiscoverSessionsResult } from "@organon/chat/protocol";
+import type { WorkspaceStore } from "@organon/panes";
+import { isMissingProcedureError } from "@organon/shared/missing-procedure-error";
+import { useWorkspaceClient } from "@organon/workspace-client";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import type {

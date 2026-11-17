@@ -1,8 +1,8 @@
 "use client";
 
 import { Trans } from "@lingui/react/macro";
-import { Button, type buttonVariants } from "@superset/ui/button";
-import { Checkbox } from "@superset/ui/checkbox";
+import { Button, type buttonVariants } from "@organon/ui/button";
+import { Checkbox } from "@organon/ui/checkbox";
 import {
 	Dialog,
 	DialogContent,
@@ -10,8 +10,8 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Label } from "@superset/ui/label";
+} from "@organon/ui/dialog";
+import { Label } from "@organon/ui/label";
 import type { VariantProps } from "class-variance-authority";
 import { type ReactNode, useState } from "react";
 

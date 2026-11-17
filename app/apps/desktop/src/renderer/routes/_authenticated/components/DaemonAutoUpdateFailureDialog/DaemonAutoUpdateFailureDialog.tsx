@@ -1,4 +1,4 @@
-import { errorMessage } from "@superset/i18n/errors";
+import { errorMessage } from "@organon/i18n/errors";
 import {
 	AlertDialog,
 	AlertDialogContent,
@@ -6,13 +6,13 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/alert-dialog";
+import { Button } from "@organon/ui/button";
+import { toast } from "@organon/ui/sonner";
 import {
 	WorkspaceClientProvider,
 	workspaceTrpc,
-} from "@superset/workspace-client";
+} from "@organon/workspace-client";
 import { useEffect, useState } from "react";
 import {
 	getHostServiceHeaders,
@@ -22,7 +22,7 @@ import { useLocalHostService } from "renderer/routes/_authenticated/providers/Lo
 
 const STATUS_REFETCH_MS = 5_000;
 const DISMISSED_FAILURE_STORAGE_KEY_PREFIX =
-	"superset.daemon-auto-update-failure.dismissed.";
+	"organon.daemon-auto-update-failure.dismissed.";
 
 function getDismissedFailureId(storageKey: string): string | null {
 	try {
@@ -139,7 +139,7 @@ function DaemonAutoUpdateFailureDialogInner({
 					<AlertDialogDescription asChild>
 						<div className="space-y-1.5 text-muted-foreground">
 							<span className="block">
-								Paradev tried to update the terminal daemon without closing
+								Organon tried to update the terminal daemon without closing
 								sessions, but the handoff did not finish. Reason:
 							</span>
 							<span className="block cursor-text select-text rounded bg-muted/40 px-2 py-1.5 font-mono text-[11px] text-foreground">

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import { stub } from "../../../test/stub";
 import * as plan from "../../lib/billing/plan";
 import * as guards from "../../lib/cloud-guards";

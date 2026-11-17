@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { DurableEnvelope } from "@superset/chat/protocol";
+import type { DurableEnvelope } from "@organon/chat/protocol";
 import { gt } from "drizzle-orm";
 import { CHAT_DB_FILENAME, chatJournal } from "../../db";
 import { type ChatRuntime, createChatRuntime } from "../../index";

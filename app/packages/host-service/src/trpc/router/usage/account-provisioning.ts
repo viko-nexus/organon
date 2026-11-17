@@ -12,7 +12,7 @@ import {
 	provisionClaudeProfile,
 	provisionCodexProfile,
 	resolveAmbientCodexHome,
-} from "@superset/agent-setup";
+} from "@organon/agent-setup";
 import type { HostDb } from "../../../db/index.ts";
 import {
 	getDefaultAccountSelections,

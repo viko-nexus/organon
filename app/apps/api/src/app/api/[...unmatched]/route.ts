@@ -1,4 +1,4 @@
-import { CANONICAL_URLS } from "@superset/shared/constants";
+import { CANONICAL_URLS } from "@organon/shared/constants";
 import { getOAuthProtectedResourceMetadataUrl } from "@/lib/oauth-metadata";
 
 function notFound(request: Request): Response {

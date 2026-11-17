@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { DEFAULT_MARKETPLACE } from "@superset/shared/plugins";
+import { DEFAULT_MARKETPLACE } from "@organon/shared/plugins";
 import type { PluginSkillSource } from "./managed-skills";
 import { resolveAppHomeDir } from "./paths";
 import { writeFileIfChanged } from "./write-file-if-changed";
@@ -171,7 +171,7 @@ export function adoptInstalledPlugins(
 
 /**
  * `file` defaults to the one ledger every provisioner reads. Callers pass it
- * explicitly when they cannot rely on the ambient SUPERSET_HOME_DIR — a test
+ * explicitly when they cannot rely on the ambient ORGANON_HOME_DIR — a test
  * sharing a process with siblings that move the variable, most of all.
  */
 export function readInstalledPluginSources(

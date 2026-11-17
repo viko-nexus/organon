@@ -1,6 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
-import type { SlashCommand } from "@superset/shared/slash-commands";
+import type { SlashCommand } from "@organon/shared/slash-commands";
 import { CLAUDE_BUILTIN_SLASH_COMMANDS } from "../builtins";
 import type { SlashCommandScanContext } from "../registry";
 import {
@@ -72,7 +72,7 @@ export async function readInstalledClaudePlugins(
  * Everything Claude Code offers behind `/` in this workspace: project and
  * user commands, project and user skills, and plugin commands and skills —
  * both installed plugins and skills-directory plugins (a plugin manifest
- * living inside `skills/`, like the managed `superset` one, which Claude
+ * living inside `skills/`, like the managed `organon` one, which Claude
  * loads as a plugin named after its directory).
  */
 export async function scanClaudeSlashCommands(

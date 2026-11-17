@@ -1,5 +1,5 @@
 {
-	"extends": "@superset/typescript/base.json",
+	"extends": "@organon/typescript/base.json",
 	"compilerOptions": {
 		"outDir": "./dist",
 		"rootDir": "./src",

@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
-import type { ToolCall } from "@superset/chat/protocol";
+import type { ToolCall } from "@organon/chat/protocol";
 import { cleanup, render } from "@testing-library/react";
 import { toolTitle, toolTitleText } from "../../../../utils/toolTitle";
 import { collectHighlights } from "../../../../utils/transcriptHighlights";

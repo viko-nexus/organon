@@ -1,6 +1,6 @@
+import { db } from "@organon/db/client";
+import { connections } from "@organon/db/schema";
 import * as Sentry from "@sentry/nextjs";
-import { db } from "@superset/db/client";
-import { connections } from "@superset/db/schema";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { env } from "@/env";

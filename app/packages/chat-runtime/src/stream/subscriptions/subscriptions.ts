@@ -1,11 +1,11 @@
-import { type Coalescer, createCoalescer } from "@superset/chat/core";
+import { type Coalescer, createCoalescer } from "@organon/chat/core";
 import type {
 	Cursor,
 	DeltaChannel,
 	DeltaEnvelope,
 	Envelope,
-} from "@superset/chat/protocol";
-import { isDeltaEnvelope } from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
+import { isDeltaEnvelope } from "@organon/chat/protocol";
 import type { ChatDb } from "../../db";
 import type { ChatResetReason } from "../../replay";
 import { readPage, readSince } from "../../replay";

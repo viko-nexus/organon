@@ -1,4 +1,4 @@
-import { Avatar } from "@superset/ui/atoms/Avatar";
+import { Avatar } from "@organon/ui/atoms/Avatar";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/hooks/useAccessibleV2Workspaces";
 
 interface WorkspaceOwnerAvatarProps {

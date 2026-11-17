@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { toast } from "@superset/ui/sonner";
+import { toast } from "@organon/ui/sonner";
 import { useEffect } from "react";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";

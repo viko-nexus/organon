@@ -2,7 +2,7 @@ import {
 	agentCredentialToEnv,
 	CHATGPT_PROVIDER,
 	isManualSignIn,
-} from "@superset/shared/agent-credentials";
+} from "@organon/shared/agent-credentials";
 import { type ChatgptTokens, chatgptIdentity } from "../chatgpt";
 
 /**

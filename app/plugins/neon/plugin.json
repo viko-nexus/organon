@@ -4,7 +4,7 @@
 	"version": "1.0.2",
 	"description": "Work with your Neon Postgres: inspect projects and branches, read schemas, and run SQL.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -12,7 +12,7 @@
 	"license": "MIT",
 	"keywords": ["neon", "postgres", "database", "sql", "branches"],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Neon",
 				"category": "Data & APIs",

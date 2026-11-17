@@ -1,6 +1,6 @@
+import { db } from "@organon/db/client";
+import { accountConnections } from "@organon/trpc/connectors";
 import type { SlackEvent } from "@slack/types";
-import { db } from "@superset/db/client";
-import { accountConnections } from "@superset/trpc/connectors";
 
 import {
 	type IngestOutcome,

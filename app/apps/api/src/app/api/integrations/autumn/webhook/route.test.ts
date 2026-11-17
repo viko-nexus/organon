@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import * as billing from "@superset/auth/billing";
+import * as billing from "@organon/auth/billing";
 import { Webhook } from "svix";
 import { stub } from "../../../../../../test/stub";
 

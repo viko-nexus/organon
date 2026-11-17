@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import type { ToolContent } from "@superset/chat/protocol";
-import { cn } from "@superset/ui/utils";
+import type { ToolContent } from "@organon/chat/protocol";
+import { cn } from "@organon/ui/utils";
 import { DetailScroll } from "../DetailScroll";
 
 const MAX_OUTPUT_CHARS = 20_000;

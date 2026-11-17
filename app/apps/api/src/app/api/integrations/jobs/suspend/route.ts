@@ -1,10 +1,10 @@
-import { db } from "@superset/db/client";
-import { connections, githubInstallations } from "@superset/db/schema";
-import { revokeLinearConnection } from "@superset/trpc/integrations/linear";
+import { db } from "@organon/db/client";
+import { connections, githubInstallations } from "@organon/db/schema";
+import { revokeLinearConnection } from "@organon/trpc/integrations/linear";
 import {
 	organizationSyncs,
 	organizationSyncsNow,
-} from "@superset/trpc/sync-policy";
+} from "@organon/trpc/sync-policy";
 import { Client } from "@upstash/qstash";
 import { and, eq, isNull, not } from "drizzle-orm";
 import { env } from "@/env";

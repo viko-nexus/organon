@@ -1,6 +1,6 @@
-import type { SessionSnapshot } from "@superset/chat/core";
-import { deriveChildrenByParent } from "@superset/chat/core";
-import type { Item } from "@superset/chat/protocol";
+import type { SessionSnapshot } from "@organon/chat/core";
+import { deriveChildrenByParent } from "@organon/chat/core";
+import type { Item } from "@organon/chat/protocol";
 import { useMemo, useRef } from "react";
 
 export function useChildrenByParent(

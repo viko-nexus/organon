@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";
 import { FENCE_LABEL_CLASSNAME } from "../../constants";

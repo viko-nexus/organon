@@ -1,6 +1,6 @@
-# @superset/email
+# @organon/email
 
-Email templates for Paradev, built with [React Email](https://react.email).
+Email templates for Organon, built with [React Email](https://react.email).
 
 ## Images in Email
 
@@ -116,7 +116,7 @@ export default PasswordResetEmail;
 
 ```tsx
 // apps/api/src/routes/auth.ts
-import { WelcomeEmail } from "@superset/email/emails/welcome";
+import { WelcomeEmail } from "@organon/email/emails/welcome";
 import { render } from "@react-email/render";
 
 // Render to HTML
@@ -126,7 +126,7 @@ const html = render(<WelcomeEmail userName="Satya" />);
 await resend.emails.send({
   from: "noreply@superset.sh",
   to: user.email,
-  subject: "Welcome to Paradev!",
+  subject: "Welcome to Organon!",
   html,
 });
 ```
@@ -211,7 +211,7 @@ Common transactional emails to add:
 To preview email templates during development:
 
 ```bash
-bun --filter=@superset/email dev
+bun --filter=@organon/email dev
 ```
 
 Then:

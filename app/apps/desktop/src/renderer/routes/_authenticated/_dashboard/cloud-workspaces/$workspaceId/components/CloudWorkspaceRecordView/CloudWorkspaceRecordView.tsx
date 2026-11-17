@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
+import { isLiveCloudWorkspaceStatus } from "@organon/shared/cloud-workspace-status";
 import type { CloudTask } from "renderer/routes/_authenticated/_dashboard/components/CloudTaskRow";
 import type { RecordLabel } from "renderer/routes/_authenticated/_dashboard/components/RecordLabels";
 import { RecordLayout } from "renderer/routes/_authenticated/_dashboard/components/RecordLayout";

@@ -2,7 +2,7 @@
 // every file it imports is an input to the Expo runtime fingerprint.
 
 const IOS_TEAM_ID = "NV9657CS5A";
-const IOS_BUNDLE_ID = "sh.superset.mobile";
+const IOS_BUNDLE_ID = "sh.organon.mobile";
 
 export const IOS_APP = {
 	TEAM_ID: IOS_TEAM_ID,
@@ -11,7 +11,7 @@ export const IOS_APP = {
 } as const;
 
 export const ANDROID_APP = {
-	PACKAGE: "com.paradev.mobile",
+	PACKAGE: "com.organon.mobile",
 } as const;
 
 // Mobile bundles inline only EXPO_PUBLIC_*. The desktop renderer has no

@@ -1,5 +1,5 @@
+import type { ToolContent } from "@organon/chat/protocol";
 import { parseDiffFromFile } from "@pierre/diffs";
-import type { ToolContent } from "@superset/chat/protocol";
 
 export type DiffStats = { additions: number; deletions: number };
 

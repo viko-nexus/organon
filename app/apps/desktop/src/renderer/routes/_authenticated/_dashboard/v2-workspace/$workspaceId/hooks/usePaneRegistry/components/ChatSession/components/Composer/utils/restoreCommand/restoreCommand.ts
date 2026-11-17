@@ -1,4 +1,4 @@
-import type { PromptInputHandle } from "@superset/chat-ui/PromptInput";
+import type { PromptInputHandle } from "@organon/chat-ui/PromptInput";
 import type { RefObject } from "react";
 
 /**

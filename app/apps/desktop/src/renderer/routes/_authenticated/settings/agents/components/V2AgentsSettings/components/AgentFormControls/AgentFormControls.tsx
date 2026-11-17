@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FORK_SESSION_ID_TOKEN } from "@superset/shared/agent-definition";
-import type { PromptTransport } from "@superset/shared/agent-prompt-launch";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
-import { cn } from "@superset/ui/utils";
+import { FORK_SESSION_ID_TOKEN } from "@organon/shared/agent-definition";
+import type { PromptTransport } from "@organon/shared/agent-prompt-launch";
+import { Input } from "@organon/ui/input";
+import { Label } from "@organon/ui/label";
+import { cn } from "@organon/ui/utils";
 import { AgentIcon } from "renderer/components/AgentIcon";
 
 /**

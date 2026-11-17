@@ -1,4 +1,4 @@
-import type { UserContent } from "@superset/chat/protocol";
+import type { UserContent } from "@organon/chat/protocol";
 import type { ChatPaneData } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 
 export function pendingChatPrompts(

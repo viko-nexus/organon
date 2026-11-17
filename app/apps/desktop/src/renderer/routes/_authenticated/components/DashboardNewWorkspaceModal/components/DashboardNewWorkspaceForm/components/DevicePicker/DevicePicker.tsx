@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -10,15 +10,15 @@ import {
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { cn } from "@organon/ui/utils";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import {
 	HiCheck,
 	HiOutlineComputerDesktop,
 	HiOutlineServer,
 } from "react-icons/hi2";
-import { useParadevShell } from "renderer/hooks/useParadevShell";
+import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import {
 	FORM_PICKER_MENU_CLASS,
@@ -73,7 +73,7 @@ export function DevicePicker({
 	const { t } = useLingui();
 	const { machineId } = useLocalHostService();
 	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
-	const isParadevShell = useParadevShell();
+	const isOrganonShell = useOrganonShell();
 	const { currentDeviceName, localHostIsOnline, otherHosts } =
 		useWorkspaceHostOptions();
 	const isLocal = hostId === null || hostId === machineId;
@@ -115,7 +115,7 @@ export function DevicePicker({
 					{getSelectedIcon(
 						hostId,
 						machineId,
-						isParadevShell ? "size-3.5 shrink-0" : "size-4 shrink-0",
+						isOrganonShell ? "size-3.5 shrink-0" : "size-4 shrink-0",
 					)}
 					<span className="truncate">{selectedLabel}</span>
 					{selectedOnline !== null && <OnlineDot online={selectedOnline} />}

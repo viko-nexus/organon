@@ -1,26 +1,26 @@
 <div align="center">
 
-<img src="apps/desktop/src/resources/build/icons/icon.png" alt="Paradev app icon" width="96" height="96" />
+<img src="apps/desktop/src/resources/build/icons/icon.png" alt="Organon app icon" width="96" height="96" />
 
-### Paradev (formerly Superset)
+### Organon
 
 Run Claude Code, Codex, or another CLI agent with terminals, code review, and browser previews in one workspace.
 
 [**Download for macOS**](https://github.com/paradevai/paradev/releases/latest) &nbsp;&bull;&nbsp; [Documentation](https://docs.paradev.com) &nbsp;&bull;&nbsp; [Changelog](https://github.com/paradevai/paradev/releases) &nbsp;&bull;&nbsp; [Discord](https://discord.gg/cZeD9WYcV7)
 
 <p align="center">
-  <img width="800" alt="Claude and OpenCode working in parallel Paradev workspaces with live diffs" src="apps/marketing/public/images/readme-hero.gif" />
+  <img width="800" alt="Claude and OpenCode working in parallel Organon workspaces with live diffs" src="apps/marketing/public/images/readme-hero.gif" />
 </p>
 
 </div>
 
-## What is Paradev?
+## What is Organon?
 
-Paradev is an open-source desktop app for running CLI coding agents in parallel, released under the [MIT License](LICENSE.md). Each task gets its own Git worktree, branch, and terminals, so Claude Code, Codex, OpenCode, Gemini CLI, Cursor Agent, or any other CLI agent can work on several tasks in one repository at the same time.
+Organon is an open-source desktop app for running CLI coding agents in parallel, released under the [MIT License](LICENSE.md). Each task gets its own Git worktree, branch, and terminals, so Claude Code, Codex, OpenCode, Gemini CLI, Cursor Agent, or any other CLI agent can work on several tasks in one repository at the same time.
 
-Paradev is for developers who already use a coding agent in the terminal and want to run more than one task at once, without juggling terminal tabs and branches by hand.
+Organon is for developers who already use a coding agent in the terminal and want to run more than one task at once, without juggling terminal tabs and branches by hand.
 
-A single agent CLI runs one session in one terminal, and an editor is built around one checkout. Paradev adds the workspace around the agents:
+A single agent CLI runs one session in one terminal, and an editor is built around one checkout. Organon adds the workspace around the agents:
 
 - **One worktree per task**: agents work in separate copies of the repository, on separate branches
 - **Review in the app**: a Changes pane to review, commit, push, and open pull requests, and a pull request pane with checks, review threads, and merge
@@ -28,13 +28,13 @@ A single agent CLI runs one session in one terminal, and an editor is built arou
 - **Agent status**: the sidebar shows which agent is working, done, or waiting on you
 - **Beyond one machine**: remote hosts, an iPhone and iPad app, and automations that start agents on a schedule or from an event (Pro plan)
 
-Paradev is not a coding agent itself. You bring your own agent subscriptions and API keys, and Paradev does not proxy model calls.
+Organon is not a coding agent itself. You bring your own agent subscriptions and API keys, and Organon does not proxy model calls.
 
 **Platforms**: macOS (Apple Silicon and Intel). Linux as an experimental x64 AppImage. Windows is not yet available.
 
-**Formerly Superset**: Paradev was previously named Superset, and the CLI command is still `superset`. It is unrelated to Apache Superset, the business intelligence tool.
+**Formerly Organon**: Organon was previously named Organon, and the CLI command is still `organon`. It is unrelated to Apache Organon, the business intelligence tool.
 
-**Paradev vs. alternatives**: [Cursor](https://paradev.com/compare/cursor-alternative) · [Codex app](https://paradev.com/compare/codex-app-alternative) · [Conductor](https://paradev.com/compare/conductor-alternative)
+**Organon vs. alternatives**: [Cursor](https://paradev.com/compare/cursor-alternative) · [Codex app](https://paradev.com/compare/codex-app-alternative) · [Conductor](https://paradev.com/compare/conductor-alternative)
 
 ### Documentation for agents
 
@@ -44,16 +44,16 @@ The docs are available as [a Markdown index](https://docs.paradev.com/llms.txt) 
 
 Download the desktop app:
 
-- **macOS**: [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-x64.dmg)
-- **Linux**: [x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Superset-x86_64.AppImage) (experimental; macOS is the primary target)
+- **macOS**: [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-x64.dmg)
+- **Linux**: [x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Organon-x86_64.AppImage) (experimental; macOS is the primary target)
 - **Windows**: not yet available
 - [All builds](https://github.com/paradevai/paradev/releases/latest)
 
-All you need installed is [Git](https://git-scm.com/). [gh](https://cli.github.com/) is optional and enables the PR workflows; Paradev offers to install it for you.
+All you need installed is [Git](https://git-scm.com/). [gh](https://cli.github.com/) is optional and enables the PR workflows; Organon offers to install it for you.
 
 ## Start with one task
 
-1. [Install Paradev](#install) and add a repository from your computer or clone one.
+1. [Install Organon](#install) and add a repository from your computer or clone one.
 2. Create a workspace, choose your CLI agent, and describe a small change you want to make.
 3. Inspect its patch in **Changes**, run the relevant tests, and preview your app in the browser pane before committing.
 
@@ -133,20 +133,20 @@ Jump to any workspace, action, or setting from one search box.
 
 Connect another machine to reach its workspaces remotely, or schedule an agent to work on a recurring task. The CLI, SDK, and MCP server also let agents and scripts manage workspaces.
 
-Mobile supports **iPhone and iPad** and requires **Paradev Pro** and **iOS 26 or iPadOS 26 or later**. Use cloud workspaces without keeping your own computer connected. To reach workspaces on your own computer, enable **Remote Access** and keep that host awake and online.
+Mobile supports **iPhone and iPad** and requires **Organon Pro** and **iOS 26 or iPadOS 26 or later**. Use cloud workspaces without keeping your own computer connected. To reach workspaces on your own computer, enable **Remote Access** and keep that host awake and online.
 
 [Remote access](https://docs.paradev.com/remote-access) · [Automations](https://docs.paradev.com/automations) · [iPhone and iPad](https://paradev.com/mobile) · [CLI](https://docs.paradev.com/cli/getting-started)
 
 <details>
 <summary>See mobile, automations, remote access, and the CLI</summary>
 
-### Paradev for iPhone and iPad
+### Organon for iPhone and iPad
 
 Control Claude Code, Codex, and other terminal agents in cloud workspaces or on your connected computer. Pick up the same workspaces and terminal sessions, send follow-up prompts, review diffs, and merge PRs from your iPhone or iPad.
 
 [**Download on the App Store**](https://apps.apple.com/us/app/id6788926383) &nbsp;&bull;&nbsp; [Learn more →](https://paradev.com/mobile)
 
-<a href="https://paradev.com/mobile"><img src="apps/marketing/public/images/readme/mobile-desktop.png" alt="Paradev desktop with an iPhone terminal session overlaid on the right" width="100%" /></a>
+<a href="https://paradev.com/mobile"><img src="apps/marketing/public/images/readme/mobile-desktop.png" alt="Organon desktop with an iPhone terminal session overlaid on the right" width="100%" /></a>
 
 ### Automations
 
@@ -164,19 +164,19 @@ Connect another machine and reach its workspaces from anywhere: the desktop app,
 
 <a href="https://docs.paradev.com/remote-access"><img src="apps/docs/public/images/remote-workspaces-hosts-members.png" alt="Hosts and members in organization settings" width="100%" /></a>
 
-### Paradev CLI
+### Organon CLI
 
-Script it from any shell: create workspaces, launch agents, read their terminals, and manage automations with a single binary. If an agent can run a command, it can drive Paradev.
+Script it from any shell: create workspaces, launch agents, read their terminals, and manage automations with a single binary. If an agent can run a command, it can drive Organon.
 
 [Docs →](https://docs.paradev.com/cli/getting-started)
 
-<a href="https://docs.paradev.com/cli/getting-started"><img src="apps/marketing/public/images/readme/cli-demo.gif" alt="Creating a workspace and launching an agent from the Paradev CLI" width="100%" /></a>
+<a href="https://docs.paradev.com/cli/getting-started"><img src="apps/marketing/public/images/readme/cli-demo.gif" alt="Creating a workspace and launching an agent from the Organon CLI" width="100%" /></a>
 
 </details>
 
 ## Customize your workflow
 
-- **[Built-in skills](https://docs.paradev.com/skills)**: agents come pre-loaded with `superset:*` skills (orchestrate parallel agents, schedule automations, file feedback, diagnose issues), provisioned automatically at launch
+- **[Built-in skills](https://docs.paradev.com/skills)**: agents come pre-loaded with `organon:*` skills (orchestrate parallel agents, schedule automations, file feedback, diagnose issues), provisioned automatically at launch
 - **[Workspace setup scripts](https://docs.paradev.com/setup-teardown-scripts)**: automate env setup, dependency installs, and dev servers per workspace
 - **[Terminal presets](https://docs.paradev.com/terminal-presets)**: save agent and shell layouts and open them with one keystroke
 - **[Slack & Linear](https://docs.paradev.com/use-with-linear)**: spin up workspaces from Slack messages or Linear issues
@@ -237,8 +237,8 @@ Every surface talks to the same workspaces, so you can start a task in the app a
 | Surface | What you get |
 |:--------|:-------------|
 | [**Desktop App**](https://github.com/paradevai/paradev/releases/latest) | The full IDE: terminals, diff viewer, in-app browser, automations |
-| [**CLI**](https://docs.paradev.com/cli/getting-started) | A single `superset` binary to manage workspaces, agents, terminals, and hosts from any shell |
-| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | Drive Paradev programmatically with [`@superset_sh/sdk`](https://www.npmjs.com/package/@superset_sh/sdk) from Node, Bun, or Deno |
+| [**CLI**](https://docs.paradev.com/cli/getting-started) | A single `organon` binary to manage workspaces, agents, terminals, and hosts from any shell |
+| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | Drive Organon programmatically with [`@organon_sh/sdk`](https://www.npmjs.com/package/@organon_sh/sdk) from Node, Bun, or Deno |
 | [**MCP Server**](https://docs.paradev.com/mcp) | Let Claude Code, Codex, Cursor, and other agents create and manage workspaces themselves |
 
 The CLI comes bundled with the desktop app, or install it standalone:
@@ -246,13 +246,13 @@ The CLI comes bundled with the desktop app, or install it standalone:
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install organonai/tap/organon
 ```
 
 ## Development
 
-Want to hack on Paradev or contribute a PR? Clone the repository, add it to the
-installed Paradev app, and create a workspace for your change:
+Want to hack on Organon or contribute a PR? Clone the repository, add it to the
+installed Organon app, and create a workspace for your change:
 
 ```bash
 git clone https://github.com/paradevai/paradev.git
@@ -261,31 +261,31 @@ git clone https://github.com/paradevai/paradev.git
 Then run the development setup from that workspace terminal:
 
 ```bash
-./.paradev/setup.local.sh
+./.organon/setup.local.sh
 bun run dev
 ```
 
 Run `setup.local.sh` once in every new worktree. It configures workspace-specific
 app identity and ports so the development desktop app can run alongside the
-installed Paradev app and other development worktrees.
+installed Organon app and other development worktrees.
 
 No Neon account or third-party credentials are needed. `setup.local.sh` brings
 up a local Postgres + neon-proxy + Redis stack via Docker and seeds a dev account.
-Sign in with the **"Sign in as dev"** button (or `admin@local.test` / `supersetdev`).
+Sign in with the **"Sign in as dev"** button (or `admin@local.test` / `organondev`).
 
-Prereqs for building from source (to use Paradev, [install the app](#install) instead): [Bun](https://bun.sh/) v1.4.3+ (pinned in `.bun-version`), `docker`, `jq`, and [`gh`](https://cli.github.com/) (`brew install jq gh`).
+Prereqs for building from source (to use Organon, [install the app](#install) instead): [Bun](https://bun.sh/) v1.4.3+ (pinned in `.bun-version`), `docker`, `jq`, and [`gh`](https://cli.github.com/) (`brew install jq gh`).
 
 See [**DEVELOPMENT.md**](./DEVELOPMENT.md) for the full guide: what the setup script does, manual setup against real services, common commands, troubleshooting, and how to build the desktop app. Contribution process lives in [**CONTRIBUTING.md**](./CONTRIBUTING.md).
 
 ## Configuration
 
-Configure workspace setup, teardown, and run scripts in `.paradev/config.json`. See [full documentation](https://docs.paradev.com/setup-teardown-scripts).
+Configure workspace setup, teardown, and run scripts in `.organon/config.json`. See [full documentation](https://docs.paradev.com/setup-teardown-scripts).
 
 ```json
 {
-  "setup": ["./.paradev/setup.sh"],
-  "teardown": ["./.paradev/teardown.sh"],
-  "run": ["./.paradev/run.sh"]
+  "setup": ["./.organon/setup.sh"],
+  "teardown": ["./.organon/teardown.sh"],
+  "run": ["./.organon/run.sh"]
 }
 ```
 
@@ -318,13 +318,13 @@ Configure workspace setup, teardown, and run scripts in `.paradev/config.json`. 
 We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to get set up and open a PR. Bugs and feature requests go in [issues](https://github.com/paradevai/paradev/issues).
 
 <a href="https://github.com/paradevai/paradev/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=paradevai/paradev" />
+  <img src="https://contrib.rocks/image?repo=organonai/organon" />
 </a>
 
-[![GitHub stars](https://img.shields.io/github/stars/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
-[![GitHub release](https://img.shields.io/github/v/release/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
+[![GitHub stars](https://img.shields.io/github/stars/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
+[![GitHub release](https://img.shields.io/github/v/release/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](LICENSE.md)
-[![Twitter](https://img.shields.io/badge/@paradevai-555?logo=x)](https://x.com/paradevai)
+[![Twitter](https://img.shields.io/badge/@organonai-555?logo=x)](https://x.com/organonai)
 [![Discord](https://img.shields.io/badge/Discord-555?logo=discord)](https://discord.gg/cZeD9WYcV7)
 
 <details>
@@ -337,10 +337,10 @@ We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to get 
 
 ## Community
 
-Join the Paradev community to get help, share feedback, and connect with other users:
+Join the Organon community to get help, share feedback, and connect with other users:
 
 - **[Discord](https://discord.gg/cZeD9WYcV7)**: chat with the team and community
-- **[Twitter](https://x.com/paradevai)**: follow for updates and announcements
+- **[Twitter](https://x.com/organonai)**: follow for updates and announcements
 - **[GitHub Issues](https://github.com/paradevai/paradev/issues)**: report bugs and request features
 - **[GitHub Discussions](https://github.com/paradevai/paradev/discussions)**: ask questions and share ideas
 

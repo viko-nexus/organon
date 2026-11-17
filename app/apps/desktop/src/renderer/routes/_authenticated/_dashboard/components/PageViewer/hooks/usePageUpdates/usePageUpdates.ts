@@ -1,4 +1,4 @@
-import { usePageUpdateOffer } from "@superset/ui/page-comments";
+import { usePageUpdateOffer } from "@organon/ui/page-comments";
 import { useCallback } from "react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 

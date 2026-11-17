@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { boolean, CLIError, positional, table } from "@superset/cli-framework";
+import { boolean, CLIError, positional, table } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import {
 	findMarketplace,

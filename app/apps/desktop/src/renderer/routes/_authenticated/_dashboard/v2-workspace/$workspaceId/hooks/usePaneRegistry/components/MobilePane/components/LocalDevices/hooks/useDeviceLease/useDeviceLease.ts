@@ -1,4 +1,4 @@
-import { workspaceTrpc } from "@superset/workspace-client";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useEffect, useRef, useState } from "react";
 import type { LocalDevice } from "../../components/DevicePicker";
 import { deviceKey } from "../../utils/deviceKey";

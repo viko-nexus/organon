@@ -4,7 +4,7 @@ import type {
 	PaneLayoutErrorCode,
 	PaneLayoutOp,
 	PaneLayoutOpResult,
-} from "@superset/shared/pane-layout-ops";
+} from "@organon/shared/pane-layout-ops";
 import { webContents } from "electron";
 import { getFocusedOrLastWindow } from "../window-registry/window-registry";
 

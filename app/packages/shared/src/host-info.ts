@@ -5,7 +5,7 @@ import { homedir, hostname, platform } from "node:os";
 
 // Salt value preserved verbatim across the rename to keep existing host ids
 // stable for users already registered against the cloud.
-const APP_HOST_SALT = "superset-desktop-device-id-v1";
+const APP_HOST_SALT = "organon-desktop-device-id-v1";
 
 // Absolute so the id never depends on the caller's PATH: a login-shell PATH
 // can lack /usr/sbin, and one machine would then report two host ids.
@@ -52,7 +52,7 @@ function getRawMachineId(): string {
 		"[host-info] platform machine id unavailable, using hostname fallback:",
 		failure instanceof Error ? failure.message : "no id in command output",
 	);
-	return `${hostname()}-${homedir()}-superset-fallback`;
+	return `${hostname()}-${homedir()}-organon-fallback`;
 }
 
 let cachedMachineId: string | null = null;

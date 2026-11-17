@@ -1,9 +1,9 @@
 import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import { useFormat } from "@superset/i18n/react";
-import { formatTokens } from "@superset/shared/format-tokens";
-import { cn } from "@superset/ui/utils";
+import { i18n } from "@organon/i18n";
+import { useFormat } from "@organon/i18n/react";
+import { formatTokens } from "@organon/shared/format-tokens";
+import { cn } from "@organon/ui/utils";
 
 export interface NeighborRow {
 	rank: number;

@@ -1,13 +1,13 @@
 /** @see https://docs.slack.dev/messaging/work-objects/ */
 
+import type { PagePreview } from "@organon/trpc/page-preview";
 import type {
 	ContentItemEntityFields,
 	EntityMetadata,
 	EntityType,
 } from "@slack/types";
-import type { PagePreview } from "@superset/trpc/page-preview";
 
-const SUPERSET_PRODUCT_NAME = "Paradev";
+const ORGANON_PRODUCT_NAME = "Organon";
 
 export function parsePageSlugFromUrl(url: string): string | null {
 	try {
@@ -56,7 +56,7 @@ export function createPageWorkObject(page: PagePreview): EntityMetadata {
 			attributes: {
 				title: { text: page.title },
 				display_type: "Page",
-				product_name: SUPERSET_PRODUCT_NAME,
+				product_name: ORGANON_PRODUCT_NAME,
 				full_size_preview: { is_supported: false },
 				metadata_last_modified: updatedAt,
 			},

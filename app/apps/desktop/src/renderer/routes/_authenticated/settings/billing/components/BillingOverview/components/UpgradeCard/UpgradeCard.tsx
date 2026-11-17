@@ -1,12 +1,12 @@
 import { Trans } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
+import { useFormat } from "@organon/i18n/react";
 import {
 	offersYearlyDiscount,
 	PLAN_PRICE_CURRENCY,
 	type PlanFamily,
 	seatPricePerMonth,
-} from "@superset/shared/billing";
-import { Button } from "@superset/ui/button";
+} from "@organon/shared/billing";
+import { Button } from "@organon/ui/button";
 
 interface UpgradeCardProps {
 	family: PlanFamily;

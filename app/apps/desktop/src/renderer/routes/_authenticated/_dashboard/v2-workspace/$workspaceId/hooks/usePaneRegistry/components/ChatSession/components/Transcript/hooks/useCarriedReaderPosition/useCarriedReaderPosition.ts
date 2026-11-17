@@ -1,4 +1,4 @@
-import type { useMessageScroller } from "@superset/chat-ui/MessageScroller";
+import type { useMessageScroller } from "@organon/chat-ui/MessageScroller";
 import {
 	type RefObject,
 	useEffect,

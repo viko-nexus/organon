@@ -259,7 +259,7 @@ export function pageStorageRuntimeSource({
 					const records = await storage.getAll(key, options);
 					if (!stopped) onRecords(records);
 				} catch (error) {
-					console.warn("superset.storage: subscription to " + key + " failed", error);
+					console.warn("organon.storage: subscription to " + key + " failed", error);
 				}
 				inFlight = false;
 				if (again && !stopped) { again = false; read(); }
@@ -297,8 +297,8 @@ export function pageStorageRuntimeSource({
 		},
 	};
 
-	window.superset = window.superset || {};
-	window.superset.storage = storage;
+	window.organon = window.organon || {};
+	window.organon.storage = storage;
 })();`;
 }
 

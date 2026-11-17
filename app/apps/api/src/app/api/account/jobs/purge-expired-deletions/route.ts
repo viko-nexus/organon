@@ -1,10 +1,10 @@
-import { db } from "@superset/db/client";
-import { users } from "@superset/db/schema";
-import { ACCOUNT_DELETION_GRACE_DAYS } from "@superset/shared/constants";
+import { db } from "@organon/db/client";
+import { users } from "@organon/db/schema";
+import { ACCOUNT_DELETION_GRACE_DAYS } from "@organon/shared/constants";
 import {
 	findOrganizationSolelyOwnedBy,
 	purgeAccount,
-} from "@superset/trpc/account-purge";
+} from "@organon/trpc/account-purge";
 import { and, asc, eq, isNull, lt } from "drizzle-orm";
 
 import { singleFlight } from "@/lib/singleFlight";

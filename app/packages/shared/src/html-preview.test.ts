@@ -17,16 +17,16 @@ describe("html preview URLs", () => {
 	});
 
 	test("refuse other hosts, paths, payloads and oversize documents", () => {
-		expect(readHtmlPreviewUrl("superset-preview://other/?d=PGI-")).toEqual({
+		expect(readHtmlPreviewUrl("organon-preview://other/?d=PGI-")).toEqual({
 			status: "not-found",
 		});
-		expect(readHtmlPreviewUrl("superset-preview://document/x?d=PGI-")).toEqual({
+		expect(readHtmlPreviewUrl("organon-preview://document/x?d=PGI-")).toEqual({
 			status: "not-found",
 		});
-		expect(readHtmlPreviewUrl("superset-preview://document/?d=%%%")).toEqual({
+		expect(readHtmlPreviewUrl("organon-preview://document/?d=%%%")).toEqual({
 			status: "not-found",
 		});
-		expect(readHtmlPreviewUrl("superset-preview://document/?d=A")).toEqual({
+		expect(readHtmlPreviewUrl("organon-preview://document/?d=A")).toEqual({
 			status: "not-found",
 		});
 		expect(readHtmlPreviewUrl("not a url")).toEqual({ status: "not-found" });

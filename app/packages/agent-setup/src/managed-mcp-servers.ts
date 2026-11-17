@@ -6,7 +6,7 @@ import {
 	type ExternalMcpServer,
 	isServerSatisfiedExternally,
 	type PluginMcpServerConfig,
-} from "@superset/shared/plugins";
+} from "@organon/shared/plugins";
 import { writeFileIfChanged } from "./agent-wrappers-common";
 import {
 	ensureManagedTomlBlock,
@@ -16,15 +16,15 @@ import {
 import { resolveAppHomeDir } from "./paths";
 
 /**
- * Materializes the MCP servers of installed Superset plugins into agent
+ * Materializes the MCP servers of installed Organon plugins into agent
  * configs, and reaps them on uninstall. Targets: Claude Code (`~/.claude.json`),
- * Codex (`~/.codex/config.toml`), and pdev (`~/.paradev/agent/mcp.json`).
+ * Codex (`~/.codex/config.toml`), and pdev (`~/.organon/agent/mcp.json`).
  *
  * Ownership models differ per dialect because an MCP entry has no natural
  * fingerprint (unlike hooks, recognized by their notify-script path):
  *
  * - Claude's `mcpServers` is a name→object map inside a user-owned file, so a
- *   sidecar ledger (`~/.paradev/plugins/mcp-ledger.json`) records which keys
+ *   sidecar ledger (`~/.organon/plugins/mcp-ledger.json`) records which keys
  *   we wrote and a hash of each value. Reap removes only keys whose current
  *   value still matches what we wrote; a user-edited entry transfers to the
  *   user. A pre-existing key we never wrote is never touched.
@@ -40,8 +40,8 @@ import { resolveAppHomeDir } from "./paths";
 export interface SyncManagedMcpServersOptions {
 	/** Override for tests. */
 	homeDir?: string;
-	/** Override for tests; production resolves ~/.paradev. */
-	supersetHomeDir?: string;
+	/** Override for tests; production resolves ~/.organon. */
+	organonHomeDir?: string;
 	pdevAgentDir?: string;
 }
 
@@ -52,7 +52,7 @@ export function getPdevMcpConfigPath(
 	const override =
 		options.pdevAgentDir ||
 		(options.homeDir ? undefined : process.env.PDEV_CODING_AGENT_DIR);
-	const agentDir = override || path.join(homeDir, ".paradev", "agent");
+	const agentDir = override || path.join(homeDir, ".organon", "agent");
 	const expanded =
 		agentDir === "~"
 			? homeDir
@@ -69,12 +69,12 @@ interface McpLedger {
 	files: Record<string, Record<string, string>>;
 }
 
-function getLedgerPath(supersetHomeDir: string): string {
-	return path.join(supersetHomeDir, "plugins", "mcp-ledger.json");
+function getLedgerPath(organonHomeDir: string): string {
+	return path.join(organonHomeDir, "plugins", "mcp-ledger.json");
 }
 
-function readLedger(supersetHomeDir: string): McpLedger {
-	const ledgerPath = getLedgerPath(supersetHomeDir);
+function readLedger(organonHomeDir: string): McpLedger {
+	const ledgerPath = getLedgerPath(organonHomeDir);
 	if (!fs.existsSync(ledgerPath)) return { version: 1, files: {} };
 	try {
 		const parsed = JSON.parse(fs.readFileSync(ledgerPath, "utf-8"));
@@ -93,8 +93,8 @@ function readLedger(supersetHomeDir: string): McpLedger {
 	return { version: 1, files: {} };
 }
 
-function writeLedger(supersetHomeDir: string, ledger: McpLedger): void {
-	const ledgerPath = getLedgerPath(supersetHomeDir);
+function writeLedger(organonHomeDir: string, ledger: McpLedger): void {
+	const ledgerPath = getLedgerPath(organonHomeDir);
 	fs.mkdirSync(path.dirname(ledgerPath), { recursive: true });
 	writeFileIfChanged(ledgerPath, JSON.stringify(ledger, null, 2), 0o600);
 }
@@ -269,8 +269,8 @@ function syncJsonMcpServers(
 	}
 }
 
-export const CODEX_MARKER_START = "# >>> superset managed mcp servers >>>";
-export const CODEX_MARKER_END = "# <<< superset managed mcp servers <<<";
+export const CODEX_MARKER_START = "# >>> organon managed mcp servers >>>";
+export const CODEX_MARKER_END = "# <<< organon managed mcp servers <<<";
 
 function tomlString(value: string): string {
 	return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
@@ -334,8 +334,8 @@ function codexMcpSpec(
 			if (entries.length === 0) return "";
 			return [
 				CODEX_MARKER_START,
-				"# Managed by Paradev — do not edit inside this block. Entries",
-				"# converge on the plugins installed in the Paradev desktop app.",
+				"# Managed by Organon — do not edit inside this block. Entries",
+				"# converge on the plugins installed in the Organon desktop app.",
 				...entries.map(([name, config]) => codexServerTable(name, config)),
 				CODEX_MARKER_END,
 			].join("\n");
@@ -344,7 +344,7 @@ function codexMcpSpec(
 }
 
 /**
- * Server names the user configured in agent configs *outside* Superset:
+ * Server names the user configured in agent configs *outside* Organon:
  * `mcpServers` keys in ~/.claude.json the ledger doesn't track, plus
  * `[mcp_servers.<name>]` tables in Codex's config.toml outside our managed
  * block. Read-only — lets the catalog mark such plugins "already set up"
@@ -354,8 +354,8 @@ export function readExternallyConfiguredMcpServers(
 	options: SyncManagedMcpServersOptions = {},
 ): ExternalMcpServer[] {
 	const homeDir = options.homeDir ?? os.homedir();
-	const supersetHomeDir = options.supersetHomeDir ?? resolveAppHomeDir();
-	const ledger = readLedger(supersetHomeDir);
+	const organonHomeDir = options.organonHomeDir ?? resolveAppHomeDir();
+	const ledger = readLedger(organonHomeDir);
 	const bySourceAndName = new Map<string, ExternalMcpServer>();
 
 	const record = (name: string, config: unknown, source: string) => {
@@ -533,7 +533,7 @@ export function syncManagedMcpServers(
 	options: SyncManagedMcpServersOptions = {},
 ): void {
 	const homeDir = options.homeDir ?? os.homedir();
-	const supersetHomeDir = options.supersetHomeDir ?? resolveAppHomeDir();
+	const organonHomeDir = options.organonHomeDir ?? resolveAppHomeDir();
 	const scoped = getDesiredMcpServersByAgent(desired, options);
 	const errors: unknown[] = [];
 	const attempt = (sync: () => void) => {
@@ -550,7 +550,7 @@ export function syncManagedMcpServers(
 		}
 	}
 
-	const ledger = readLedger(supersetHomeDir);
+	const ledger = readLedger(organonHomeDir);
 	attempt(() =>
 		syncJsonMcpServers(
 			scoped.claude,
@@ -567,7 +567,7 @@ export function syncManagedMcpServers(
 			ledger,
 		),
 	);
-	attempt(() => writeLedger(supersetHomeDir, ledger));
+	attempt(() => writeLedger(organonHomeDir, ledger));
 	attempt(() => {
 		const spec = codexMcpSpec(scoped.codex, homeDir);
 		if (Object.keys(scoped.codex).length === 0) {

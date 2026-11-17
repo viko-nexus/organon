@@ -1,6 +1,6 @@
 # Cloud sandboxes: what to settle before this leaves the team
 
-**Tickets live in the Linear "Sandboxes" project** (https://linear.app/superset-sh/project/sandboxes-a52055bc936e). This file is the reasoning — what a sandbox is and why it differs from a machine someone owns — and stays the thing to read before changing this code. When you find something new, write it here and file the ticket there; when an item is fixed, say so here rather than deleting it, so the next person can see the shape of the trap.
+**Tickets live in the Linear "Sandboxes" project** (https://linear.app/organon-sh/project/sandboxes-a52055bc936e). This file is the reasoning — what a sandbox is and why it differs from a machine someone owns — and stays the thing to read before changing this code. When you find something new, write it here and file the ticket there; when an item is fixed, say so here rather than deleting it, so the next person can see the shape of the trap.
 
 Companion to `cloud-sandbox-mismatches.md`. That file is about where a sandbox
 doesn't behave like a machine someone owns; this one is about what we still owe
@@ -116,7 +116,7 @@ the visitor cannot. Before cloud workspaces leave the team this needs an
 answer: per-member identity inside a shared box, or a workspace falling back
 to the installation token while someone other than its creator holds a ticket.
 
-**A box reaches its creator's private workspaces. Open.** `superset` in a
+**A box reaches its creator's private workspaces. Open.** `organon` in a
 box calls the API as the creator, held to the box's organization. Inside it,
 `access` and `hostTicket` mint shell tickets for every workspace the creator
 can see, their private ones included, and `delete` and `rename` reach the
@@ -189,14 +189,14 @@ hub keeps only boxes under pressure and drops one that stops re-reporting.
 **The kill switch is done (2026-10-21):** measured on a 2 vCPU / 4 GB
 box, the kernel's killer was the last thing to act — with no swap it drops code
 pages first, and host-service's event loop stalled for 113 s while a 3 GB
-`tsc` refaulted everything. `superset-memguard` (bundle, started by boot as
+`tsc` refaulted everything. `organon-memguard` (bundle, started by boot as
 root) now ranks every process by what it is — host-service and pty-daemon
 −900, agent and desktop sessions −300, everything else the platform's 500 — because the
 kernel copies the score at fork and host-service's protection would otherwise
 reach every tool an agent runs; and it reaps the largest least-protected
 process when `MemAvailable` drops under 8% of the box, so the agent sees an
 exit 137 from its tool instead of the box dying. Boot also writes
-`SUPERSET_SANDBOX_MEMORY_MB` and `SUPERSET_SANDBOX_VCPUS` into every login
+`ORGANON_SANDBOX_MEMORY_MB` and `ORGANON_SANDBOX_VCPUS` into every login
 shell from the cgroup, so a hook or an agent can size its work. **Swap is on demand
 (2026-10-22):** memguard adds 2 GB swapfiles under `/var/swap` when free memory
 drops below twice its reap floor, up to 1.5x the box (at least 6 GB, at most
@@ -257,8 +257,8 @@ older than a few minutes and tears down any sandbox they name, plus the same
 teardown on the paths that can't currently reach it. One row from that incident
 had to be cleared by hand.
 
-**The Paradev CLI is offered but not installed. Open.** A cloud workspace's
-agent row includes "Paradev CLI" alongside Claude, Codex and Copilot, and
+**The Organon CLI is offered but not installed. Open.** A cloud workspace's
+agent row includes "Organon CLI" alongside Claude, Codex and Copilot, and
 picking it fails with command-not-found: the image installs the agent CLIs but
 not ours. It also matters beyond the picker — the CLI is how an agent spawns
 workspaces and other agents, so a sandbox without it can't orchestrate. Install

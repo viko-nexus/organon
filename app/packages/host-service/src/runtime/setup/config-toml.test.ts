@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { getDefaultTerminal } from "@superset/shared/project-config";
+import { getDefaultTerminal } from "@organon/shared/project-config";
 import {
 	chainPhases,
 	describeProjectConfigSources,
@@ -19,8 +19,8 @@ let appHomeDir: string;
 const projectId = "proj-1";
 
 function write(dir: string, name: string, content: string) {
-	mkdirSync(join(dir, ".superset"), { recursive: true });
-	writeFileSync(join(dir, ".superset", name), content, "utf-8");
+	mkdirSync(join(dir, ".organon"), { recursive: true });
+	writeFileSync(join(dir, ".organon", name), content, "utf-8");
 }
 
 beforeEach(() => {
@@ -31,13 +31,13 @@ beforeEach(() => {
 	for (const dir of [repoPath, worktreePath, appHomeDir]) {
 		mkdirSync(dir, { recursive: true });
 	}
-	delete process.env.SUPERSET_HOST_RUN_MODE;
+	delete process.env.ORGANON_HOST_RUN_MODE;
 	delete process.env.IS_SANDBOX;
 });
 
 afterEach(() => {
 	rmSync(root, { recursive: true, force: true });
-	delete process.env.SUPERSET_HOST_RUN_MODE;
+	delete process.env.ORGANON_HOST_RUN_MODE;
 	delete process.env.IS_SANDBOX;
 });
 
@@ -113,7 +113,7 @@ describe("loadProjectConfig with config.toml", () => {
 	});
 
 	it("the cloud reads the cloud tables, without the personal file", () => {
-		process.env.SUPERSET_HOST_RUN_MODE = "sandbox";
+		process.env.ORGANON_HOST_RUN_MODE = "sandbox";
 		write(
 			repoPath,
 			"config.toml",
@@ -150,7 +150,7 @@ describe("loadProjectConfig with config.toml", () => {
 
 describe("loadProjectConfig with v1 in the cloud", () => {
 	it("keeps v1's cloud behavior: only start runs, and no teardown", () => {
-		process.env.SUPERSET_HOST_RUN_MODE = "sandbox";
+		process.env.ORGANON_HOST_RUN_MODE = "sandbox";
 		write(
 			repoPath,
 			"config.json",
@@ -213,24 +213,20 @@ describe("config folder", () => {
 		writeFileSync(join(repoPath, folder, name), content, "utf-8");
 	}
 
-	it("reads config from .paradev", () => {
-		writeIn(".paradev", "config.toml", '[setup]\nrun = "echo from-paradev"\n');
+	it("reads config from .organon", () => {
+		writeIn(".organon", "config.toml", '[setup]\nrun = "echo from-organon"\n');
 
 		expect(setupCommand({ repoPath, projectId })).toEqual({
-			command: "echo from-paradev",
+			command: "echo from-organon",
 		});
 	});
 
-	it("keeps reading .superset when .paradev holds only pdev's files", () => {
-		writeIn(".paradev", "settings.json", "{}");
-		writeIn(
-			".superset",
-			"config.toml",
-			'[setup]\nrun = "echo from-superset"\n',
-		);
+	it("keeps reading .organon when .organon holds only pdev's files", () => {
+		writeIn(".organon", "settings.json", "{}");
+		writeIn(".organon", "config.toml", '[setup]\nrun = "echo from-organon"\n');
 
 		expect(setupCommand({ repoPath, projectId })).toEqual({
-			command: "echo from-superset",
+			command: "echo from-organon",
 		});
 	});
 });

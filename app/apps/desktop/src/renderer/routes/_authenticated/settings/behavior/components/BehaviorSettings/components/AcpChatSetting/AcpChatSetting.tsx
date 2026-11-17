@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { Label } from "@superset/ui/label";
-import { toast } from "@superset/ui/sonner";
-import { Switch } from "@superset/ui/switch";
+import { Label } from "@organon/ui/label";
+import { toast } from "@organon/ui/sonner";
+import { Switch } from "@organon/ui/switch";
 import { useAcpChatEnabled } from "renderer/hooks/useAcpChatEnabled";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";

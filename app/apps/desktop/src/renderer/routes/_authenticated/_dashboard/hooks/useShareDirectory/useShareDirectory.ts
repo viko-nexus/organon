@@ -1,6 +1,6 @@
-import { getInvitableRoles } from "@superset/shared/auth";
-import { isPaidPlanTier } from "@superset/shared/billing";
-import { type InviteNewMode, shareDirectory } from "@superset/ui/share-access";
+import { getInvitableRoles } from "@organon/shared/auth";
+import { isPaidPlanTier } from "@organon/shared/billing";
+import { type InviteNewMode, shareDirectory } from "@organon/ui/share-access";
 import { useCallback, useMemo } from "react";
 import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";

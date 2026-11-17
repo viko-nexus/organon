@@ -1,11 +1,11 @@
-import type { DesktopNotification } from "@superset/shared/desktop-notification";
+import type { DesktopNotification } from "@organon/shared/desktop-notification";
 import { Notification } from "electron";
 import { NOTIFICATION_EVENTS } from "shared/constants";
 import { playNotificationSound } from "../notification-sound";
 import { getFocusedOrLastWindow } from "../window-registry/window-registry";
 import { notificationsEmitter } from "./server";
 
-/** Shows a notification sent with `superset notifications show`. */
+/** Shows a notification sent with `organon notifications show`. */
 export function showCliNotification(input: DesktopNotification): boolean {
 	if (!Notification.isSupported()) return false;
 	const notification = new Notification({

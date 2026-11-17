@@ -1,6 +1,6 @@
 import { I18nProvider } from "@lingui/react";
+import { i18n, initI18n } from "@organon/i18n";
 import type { Preview } from "@storybook/react-vite";
-import { i18n, initI18n } from "@superset/i18n";
 import "./storybook.css";
 
 initI18n("en");

@@ -1,12 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
-import type { ToolCall } from "@superset/chat/protocol";
-import { ShimmerLabel } from "@superset/ui/ai-elements/shimmer-label";
+import type { ToolCall } from "@organon/chat/protocol";
+import { ShimmerLabel } from "@organon/ui/ai-elements/shimmer-label";
 import {
 	Collapsible,
 	CollapsibleContent,
 	CollapsibleTrigger,
-} from "@superset/ui/collapsible";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/collapsible";
+import { cn } from "@organon/ui/utils";
 import { ChevronRight, CircleDashed } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";

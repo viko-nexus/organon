@@ -24,7 +24,7 @@ describe("formatError", () => {
 				"NOT_FOUND",
 				"Host abc123 is not registered in this organization",
 			),
-			"superset",
+			"organon",
 		);
 		expect(result.message).toBe(
 			"Host abc123 is not registered in this organization",
@@ -32,14 +32,14 @@ describe("formatError", () => {
 	});
 
 	it("falls back to generic text when NOT_FOUND has no message", () => {
-		const result = formatError(trpcError("NOT_FOUND", ""), "superset");
+		const result = formatError(trpcError("NOT_FOUND", ""), "organon");
 		expect(result.message).toBe("Not found");
 	});
 
 	it("maps UNAUTHORIZED to a login hint", () => {
-		const result = formatError(trpcError("UNAUTHORIZED", "nope"), "superset");
+		const result = formatError(trpcError("UNAUTHORIZED", "nope"), "organon");
 		expect(result.message).toBe("Session expired");
-		expect(result.hint).toBe("Run: superset auth login");
+		expect(result.hint).toBe("Run: organon auth login");
 	});
 
 	it("adds an upgrade hint when the server names a required plan", () => {
@@ -47,7 +47,7 @@ describe("formatError", () => {
 			trpcError("FORBIDDEN", "Automations require the Pro plan.", {
 				requiredPlan: "pro",
 			}),
-			"superset",
+			"organon",
 		);
 		expect(result.message).toBe("Automations require the Pro plan.");
 		expect(result.hint).toContain("Needs the Pro plan");
@@ -59,7 +59,7 @@ describe("formatError", () => {
 			trpcError("FORBIDDEN", "SSO requires the Enterprise plan.", {
 				requiredPlan: "enterprise",
 			}),
-			"superset",
+			"organon",
 		);
 		expect(result.hint).toContain("Needs the Enterprise plan");
 	});
@@ -67,7 +67,7 @@ describe("formatError", () => {
 	it("leaves other FORBIDDEN errors without a hint", () => {
 		const result = formatError(
 			trpcError("FORBIDDEN", "Not a member of this organization"),
-			"superset",
+			"organon",
 		);
 		expect(result.message).toBe("Not a member of this organization");
 		expect(result.hint).toBeUndefined();
@@ -75,11 +75,11 @@ describe("formatError", () => {
 
 	it("passes CLIError message and suggestion through", () => {
 		const result = formatError(
-			new CLIError("This machine isn't registered", "Run: superset start"),
-			"superset",
+			new CLIError("This machine isn't registered", "Run: organon start"),
+			"organon",
 		);
 		expect(result.message).toBe("This machine isn't registered");
-		expect(result.hint).toBe("Run: superset start");
+		expect(result.hint).toBe("Run: organon start");
 	});
 });
 

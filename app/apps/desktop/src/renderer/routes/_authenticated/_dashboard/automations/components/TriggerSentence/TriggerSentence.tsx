@@ -3,8 +3,8 @@ import { useLingui as useTranslation } from "@lingui/react";
 import type {
 	DraftTrigger,
 	TriggerProblem,
-} from "@superset/shared/automation-triggers";
-import { Button } from "@superset/ui/button";
+} from "@organon/shared/automation-triggers";
+import { Button } from "@organon/ui/button";
 import type { ReactNode } from "react";
 import { LuTrash2 } from "react-icons/lu";
 import { connectorFor, type ProviderOptions, providerFor } from "../providers";

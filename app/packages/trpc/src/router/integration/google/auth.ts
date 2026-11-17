@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { connections } from "@superset/db/schema";
-import { withConnectionLock } from "@superset/db/utils";
+import { db } from "@organon/db/client";
+import { connections } from "@organon/db/schema";
+import { withConnectionLock } from "@organon/db/utils";
 import { eq } from "drizzle-orm";
 import { GaxiosError, type GaxiosResponse } from "gaxios";
 import { type Credentials, OAuth2Client } from "google-auth-library";

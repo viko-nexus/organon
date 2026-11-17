@@ -1,22 +1,22 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
+import { errorMessage } from "@organon/i18n/errors";
 import {
 	DEV_AVATAR_COLORS,
 	DEV_AVATAR_EYES,
 	DEV_AVATAR_SHAPE_NAMES,
 	type DevAvatar as DevAvatarLook,
 	randomDevAvatar,
-} from "@superset/shared/dev-avatar";
-import { Button } from "@superset/ui/button";
+} from "@organon/shared/dev-avatar";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Label } from "@superset/ui/label";
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dialog";
+import { Label } from "@organon/ui/label";
+import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { LuDices } from "react-icons/lu";

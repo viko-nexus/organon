@@ -1,4 +1,4 @@
-import { isManualSignIn } from "@superset/shared/agent-credentials";
+import { isManualSignIn } from "@organon/shared/agent-credentials";
 import { useState } from "react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 

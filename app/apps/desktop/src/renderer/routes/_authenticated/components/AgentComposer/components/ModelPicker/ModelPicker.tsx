@@ -1,4 +1,4 @@
-import type { SessionConfigOption } from "@superset/chat/protocol";
+import type { SessionConfigOption } from "@organon/chat/protocol";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -8,8 +8,8 @@ import {
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { cn } from "@organon/ui/utils";
 import { Settings2 } from "lucide-react";
 import { type KeyboardEvent, useMemo, useRef } from "react";
 import { LuCheck, LuChevronDown } from "react-icons/lu";

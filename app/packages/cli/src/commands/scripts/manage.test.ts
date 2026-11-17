@@ -11,7 +11,7 @@ import { readSettingsRow } from "../../lib/settings";
 import { writeSettings } from "../../lib/settings/local-settings";
 import {
 	createLocalSettingsDb,
-	withTempSupersetHome,
+	withTempOrganonHome,
 } from "../../lib/settings/test-helpers";
 import addCommand from "./add/command";
 import deleteCommand from "./delete/command";
@@ -26,7 +26,7 @@ const desktop = Bun.serve({
 });
 afterAll(() => desktop.stop(true));
 
-const home = withTempSupersetHome("superset-cli-scripts-manage-");
+const home = withTempOrganonHome("organon-cli-scripts-manage-");
 let previousOrgOverride: string | undefined;
 
 type Result = { data: Record<string, unknown>; message?: string };
@@ -60,8 +60,8 @@ function seedImported() {
 }
 
 beforeEach(() => {
-	previousOrgOverride = process.env.SUPERSET_ORGANIZATION_ID;
-	delete process.env.SUPERSET_ORGANIZATION_ID;
+	previousOrgOverride = process.env.ORGANON_ORGANIZATION_ID;
+	delete process.env.ORGANON_ORGANIZATION_ID;
 	desktopRefreshed = false;
 	process.env.DESKTOP_NOTIFICATIONS_PORT = String(desktop.port);
 	createLocalSettingsDb(home.dir);
@@ -71,8 +71,8 @@ beforeEach(() => {
 afterEach(() => {
 	delete process.env.DESKTOP_NOTIFICATIONS_PORT;
 	if (previousOrgOverride === undefined)
-		delete process.env.SUPERSET_ORGANIZATION_ID;
-	else process.env.SUPERSET_ORGANIZATION_ID = previousOrgOverride;
+		delete process.env.ORGANON_ORGANIZATION_ID;
+	else process.env.ORGANON_ORGANIZATION_ID = previousOrgOverride;
 });
 
 describe("scripts list", () => {

@@ -2,7 +2,7 @@ import {
 	HoverCard,
 	HoverCardContent,
 	HoverCardTrigger,
-} from "@superset/ui/hover-card";
+} from "@organon/ui/hover-card";
 import type { ReactNode } from "react";
 import { useOpenProfile } from "../../hooks/useOpenProfile";
 import { PersonCard } from "../PersonCard";

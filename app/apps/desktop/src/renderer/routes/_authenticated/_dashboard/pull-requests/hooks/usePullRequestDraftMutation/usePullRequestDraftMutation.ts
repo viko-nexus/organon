@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { toast } from "@superset/ui/sonner";
+import { errorMessage } from "@organon/i18n/errors";
+import { toast } from "@organon/ui/sonner";
 import { useMutation } from "@tanstack/react-query";
 import {
 	type PullRequestTarget,

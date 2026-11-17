@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Server, type ServerOptions } from "@superset/pty-daemon";
+import { Server, type ServerOptions } from "@organon/pty-daemon";
 import { eq } from "drizzle-orm";
 import { workspaces } from "../../src/db/schema";
 import { disposeDaemonClient } from "../../src/terminal/daemon-client-singleton";
@@ -36,11 +36,11 @@ describe("workspaceCleanup.destroy integration", () => {
 	let teardownServer: Server | null = null;
 	let teardownTmp: string | null = null;
 	let previousPtyDaemonSocket: string | undefined;
-	let previousSupersetHomeDir: string | undefined;
+	let previousOrganonHomeDir: string | undefined;
 
 	beforeEach(async () => {
-		previousPtyDaemonSocket = process.env.SUPERSET_PTY_DAEMON_SOCKET;
-		previousSupersetHomeDir = process.env.SUPERSET_HOME_DIR;
+		previousPtyDaemonSocket = process.env.ORGANON_PTY_DAEMON_SOCKET;
+		previousOrganonHomeDir = process.env.ORGANON_HOME_DIR;
 		scenario = await createFeatureWorktreeScenario({
 			hostOptions: { apiOverrides: cloudFlows.workspaceDeleteOk() },
 		});
@@ -51,8 +51,8 @@ describe("workspaceCleanup.destroy integration", () => {
 		await disposeDaemonClient();
 		resetTerminalBaseEnvForTests();
 		__setAccountShellForTesting(undefined);
-		restoreEnv("SUPERSET_PTY_DAEMON_SOCKET", previousPtyDaemonSocket);
-		restoreEnv("SUPERSET_HOME_DIR", previousSupersetHomeDir);
+		restoreEnv("ORGANON_PTY_DAEMON_SOCKET", previousPtyDaemonSocket);
+		restoreEnv("ORGANON_HOME_DIR", previousOrganonHomeDir);
 		if (teardownServer) {
 			await teardownServer.close().catch(() => {});
 			teardownServer = null;
@@ -188,8 +188,8 @@ describe("workspaceCleanup.destroy integration", () => {
 		});
 		await teardownServer.listen();
 
-		process.env.SUPERSET_PTY_DAEMON_SOCKET = socketPath;
-		process.env.SUPERSET_HOME_DIR = teardownTmp;
+		process.env.ORGANON_PTY_DAEMON_SOCKET = socketPath;
+		process.env.ORGANON_HOME_DIR = teardownTmp;
 		__setAccountShellForTesting("/bin/bash");
 		initTerminalBaseEnv({
 			HOME: process.env.HOME ?? teardownTmp,
@@ -198,7 +198,7 @@ describe("workspaceCleanup.destroy integration", () => {
 			SHELL: "/bin/bash",
 		});
 
-		const scriptDir = join(scenario.worktreePath, ".superset");
+		const scriptDir = join(scenario.worktreePath, ".organon");
 		mkdirSync(scriptDir, { recursive: true });
 		writeFileSync(
 			join(scriptDir, "teardown.sh"),
@@ -209,7 +209,7 @@ describe("workspaceCleanup.destroy integration", () => {
 			"-C",
 			scenario.worktreePath,
 			"add",
-			".superset/teardown.sh",
+			".organon/teardown.sh",
 		]);
 		await scenario.repo.git.raw([
 			"-C",
@@ -390,7 +390,7 @@ describe("workspaceCleanup.destroy integration", () => {
 	});
 
 	test("missing project repo: worktree inside the managed root is deleted directly", async () => {
-		// The project repo was moved or deleted outside Superset. There is no
+		// The project repo was moved or deleted outside Organon. There is no
 		// repository to run `git worktree remove` in, so the saga must delete
 		// the (dangling) worktree folder itself and still complete — every
 		// retry used to 500 on "Failed to open project repo" (HOST-SERVICE-3A).

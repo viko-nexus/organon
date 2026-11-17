@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { connections, type LinearConfig } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { connections, type LinearConfig } from "@organon/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -11,7 +11,7 @@ import { personProcedure } from "../../../trpc";
 import { verifyOrgAdmin, verifyOrgMembership } from "../utils";
 import { linearLiveRouter } from "./live";
 import { callLinear, callLinearForConnection } from "./refresh";
-import { trackTasksInSupersetWithoutLinear } from "./tracker";
+import { trackTasksInOrganonWithoutLinear } from "./tracker";
 
 export const linearRouter = {
 	...linearLiveRouter,
@@ -58,7 +58,7 @@ export const linearRouter = {
 				} catch {}
 			}
 			await db.delete(connections).where(eq(connections.id, connection.id));
-			await trackTasksInSupersetWithoutLinear(input.organizationId);
+			await trackTasksInOrganonWithoutLinear(input.organizationId);
 			return { success: true };
 		}),
 

@@ -3,7 +3,7 @@ import {
 	type Connector,
 	type ConnectorMethod,
 	getConnector,
-} from "@superset/shared/connectors";
+} from "@organon/shared/connectors";
 import { generateCodeChallenge } from "better-auth/oauth2";
 import { credentialFetch, readPath } from "../../router/plugins/manifest";
 import {
@@ -508,7 +508,7 @@ async function mcpIdentity(
 		const init = await request("initialize", {
 			protocolVersion: "2025-06-18",
 			capabilities: {},
-			clientInfo: { name: "superset-connectors", version: "1.0.0" },
+			clientInfo: { name: "organon-connectors", version: "1.0.0" },
 		});
 		if (typeof init.protocolVersion === "string")
 			protocolVersion = init.protocolVersion;

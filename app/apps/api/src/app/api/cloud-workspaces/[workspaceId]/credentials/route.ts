@@ -1,4 +1,4 @@
-import { refreshSandboxCredentials } from "@superset/trpc/lib/sandbox";
+import { refreshSandboxCredentials } from "@organon/trpc/lib/sandbox";
 
 /**
  * A running sandbox asking for its credential rules to be re-applied before

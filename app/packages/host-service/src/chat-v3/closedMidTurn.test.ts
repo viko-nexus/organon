@@ -3,7 +3,7 @@ import type {
 	ChatRuntime,
 	LiveSession,
 	ResumeSessionInput,
-} from "@superset/chat-runtime";
+} from "@organon/chat-runtime";
 import { createClosedMidTurn } from "./closedMidTurn";
 
 const CHAT = {

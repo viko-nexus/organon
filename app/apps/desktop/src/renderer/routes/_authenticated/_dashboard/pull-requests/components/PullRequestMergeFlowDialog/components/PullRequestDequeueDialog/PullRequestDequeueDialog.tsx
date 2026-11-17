@@ -7,8 +7,8 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	EnterEnabledAlertDialogContent,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
+} from "@organon/ui/alert-dialog";
+import { Button } from "@organon/ui/button";
 import type { PullRequestMergeFlow } from "../../../../hooks/usePullRequestMergeFlow";
 
 export function PullRequestDequeueDialog({

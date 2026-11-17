@@ -1,4 +1,4 @@
-import type { WorkspaceStore } from "@superset/panes";
+import type { WorkspaceStore } from "@organon/panes";
 import {
 	isSamePullRequest,
 	type PullRequestRef,

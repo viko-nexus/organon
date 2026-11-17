@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { db } from "@superset/db/client";
-import { sessions, users } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { sessions, users } from "@organon/db/schema";
 import { eq } from "drizzle-orm";
 import type { auth } from "./server";
 
@@ -41,7 +41,7 @@ export async function mintSessionForUser(
 		token,
 		userId,
 		expiresAt,
-		userAgent: "Superset Dev Sign-In",
+		userAgent: "Organon Dev Sign-In",
 		activeOrganizationId,
 		updatedAt: new Date(),
 	});

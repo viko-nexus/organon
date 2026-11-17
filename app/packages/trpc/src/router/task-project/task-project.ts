@@ -1,4 +1,4 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	cloudWorkspaces,
 	members,
@@ -8,8 +8,8 @@ import {
 	taskStatuses,
 	tasks,
 	users,
-} from "@superset/db/schema";
-import { pickEntityColor } from "@superset/shared/entity-colors";
+} from "@organon/db/schema";
+import { pickEntityColor } from "@organon/shared/entity-colors";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { TRPCError } from "@trpc/server";
 import { and, asc, count, desc, eq, isNull } from "drizzle-orm";

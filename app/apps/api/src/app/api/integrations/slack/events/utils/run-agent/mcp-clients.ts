@@ -1,6 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { createInMemoryMcpClient } from "@superset/mcp/in-memory";
+import { createInMemoryMcpClient } from "@organon/mcp/in-memory";
 import { env } from "@/env";
 import { posthog } from "@/lib/analytics";
 
@@ -13,7 +13,7 @@ interface McpTool {
 const SLACK_CLIENT_LABEL = "slack-agent";
 
 // Uses InMemoryTransport — no HTTP, no forgeable headers.
-export async function createSupersetMcpClient({
+export async function createOrganonMcpClient({
 	organizationId,
 	userId,
 }: {
@@ -38,7 +38,7 @@ export async function createSupersetMcpClient({
 					duration_ms: event.durationMs,
 					success: event.success,
 					error_message: event.errorMessage,
-					mcp_server: "superset-v2",
+					mcp_server: "organon-v2",
 				},
 				groups: { organization: event.organizationId },
 			});

@@ -1,4 +1,4 @@
-import { isStartingMode } from "@superset/chat/core";
+import { isStartingMode } from "@organon/chat/core";
 
 /**
  * Modes saved here before the host remembered them. Nothing writes this key

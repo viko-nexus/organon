@@ -1,12 +1,12 @@
 import { Trans } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
 import {
 	type IntegrationProvider,
 	offeredIntegrations,
-} from "@superset/shared/integrations";
-import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
-import { Skeleton } from "@superset/ui/skeleton";
+} from "@organon/shared/integrations";
+import { Badge } from "@organon/ui/badge";
+import { Button } from "@organon/ui/button";
+import { Skeleton } from "@organon/ui/skeleton";
 import { useFeatureFlagPayload } from "posthog-js/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BsMicrosoftTeams } from "react-icons/bs";

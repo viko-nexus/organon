@@ -1,12 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
+import { alert } from "@organon/ui/atoms/Alert";
+import { toast } from "@organon/ui/sonner";
+import { workspaceTrpc } from "@organon/workspace-client";
 import type {
 	FileTree,
 	FileTreeDropResult,
 	FileTreeRenameEvent,
 } from "@pierre/trees";
-import { alert } from "@superset/ui/atoms/Alert";
-import { toast } from "@superset/ui/sonner";
-import { workspaceTrpc } from "@superset/workspace-client";
 import { useCallback, useContext, useEffect, useRef } from "react";
 import { canonicalizeTreePath } from "renderer/lib/pierreTree";
 import { FileDeleteContext } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/state/fileDocumentStore/fileDeleteContext";

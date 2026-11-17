@@ -14,24 +14,24 @@ test("flattens paginated GitHub repository results", () => {
 		parseGitHubRepositories([
 			[
 				{
-					full_name: "superset-sh/superset",
+					full_name: "organon-sh/organon",
 					clone_url: "https://github.com/superset-sh/superset.git",
 				},
 			],
 			[
 				{
-					full_name: "superset-sh/acme",
+					full_name: "organon-sh/acme",
 					clone_url: "https://github.com/superset-sh/acme.git",
 				},
 			],
 		]),
 	).toEqual([
 		{
-			fullName: "superset-sh/superset",
+			fullName: "organon-sh/organon",
 			cloneUrl: "https://github.com/superset-sh/superset.git",
 		},
 		{
-			fullName: "superset-sh/acme",
+			fullName: "organon-sh/acme",
 			cloneUrl: "https://github.com/superset-sh/acme.git",
 		},
 	]);

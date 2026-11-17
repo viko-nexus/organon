@@ -1,6 +1,6 @@
 import { msg } from "@lingui/core/macro";
-import { serializePluginChange } from "@superset/agent-setup";
-import { i18n } from "@superset/i18n";
+import { serializePluginChange } from "@organon/agent-setup";
+import { i18n } from "@organon/i18n";
 import log from "electron-log/main";
 
 const PLUGIN_CHANGE_TIMEOUT_MS = 60_000;

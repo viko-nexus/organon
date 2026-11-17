@@ -4,7 +4,7 @@
 	"version": "1.0.4",
 	"description": "Work with issues, pull requests, and CI across your repositories.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -12,7 +12,7 @@
 	"license": "MIT",
 	"keywords": ["github", "issues", "pull-requests", "ci", "code-review"],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "GitHub",
 				"category": "Developer tools",

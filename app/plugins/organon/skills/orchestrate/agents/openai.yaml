@@ -1,0 +1,4 @@
+interface:
+  display_name: "Organon Orchestration"
+  short_description: "Coordinate coding agents through Organon CLI"
+  default_prompt: "Use $organon-orchestrate to delegate this work across terminal agents and coordinate their results."

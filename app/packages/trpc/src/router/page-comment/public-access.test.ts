@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import type { TRPCError } from "@trpc/server";
 import { stub } from "../../../test/stub";
 import { posthog } from "../../lib/analytics";

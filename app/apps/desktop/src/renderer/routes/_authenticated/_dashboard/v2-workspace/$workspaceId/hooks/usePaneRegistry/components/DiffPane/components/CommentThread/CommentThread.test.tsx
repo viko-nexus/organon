@@ -18,7 +18,7 @@ const { QueryClient, QueryClientProvider } = await import(
 const { act, cleanup, fireEvent, render, waitFor, within } = await import(
 	"@testing-library/react"
 );
-const { toast } = await import("@superset/ui/sonner");
+const { toast } = await import("@organon/ui/sonner");
 const { CommentThread } = await import("./CommentThread");
 
 interface Reply {

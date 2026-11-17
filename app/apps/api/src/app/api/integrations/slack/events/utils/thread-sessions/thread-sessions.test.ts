@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
-import * as connectors from "@superset/trpc/connectors";
+import * as connectors from "@organon/trpc/connectors";
 import { posthog } from "@/lib/analytics";
 import { stub } from "../../../../../../../../test/stub";
 
@@ -46,7 +46,7 @@ describe("parseThreadCommand", () => {
 	test("recognises explicit commands, with or without a leading mention", () => {
 		expect(parseThreadCommand("!mute")).toBe("mute");
 		expect(parseThreadCommand("<@UBOT> !unmute")).toBe("unmute");
-		expect(parseThreadCommand("<@UBOT|superset> !unmute")).toBe("unmute");
+		expect(parseThreadCommand("<@UBOT|organon> !unmute")).toBe("unmute");
 		expect(parseThreadCommand("  !Quiet please")).toBe("mute");
 		expect(parseThreadCommand("<@UBOT> !stop")).toBe("stop");
 		expect(parseThreadCommand("!cancel that")).toBe("stop");

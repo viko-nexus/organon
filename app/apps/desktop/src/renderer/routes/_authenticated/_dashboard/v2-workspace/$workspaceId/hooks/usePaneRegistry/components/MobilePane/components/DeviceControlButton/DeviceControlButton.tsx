@@ -1,5 +1,5 @@
-import { Button } from "@superset/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import { Button } from "@organon/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import type { ReactNode } from "react";
 
 interface DeviceControlButtonProps {

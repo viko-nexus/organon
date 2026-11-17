@@ -47,7 +47,7 @@ test("emergency UI has no transitive dependency on router, app providers, or UI 
 	const allowed = new Set([
 		"react",
 		"@lingui/core/macro",
-		"@superset/i18n",
+		"@organon/i18n",
 		"@sentry/electron/renderer",
 	]);
 	const visited = new Set<string>();

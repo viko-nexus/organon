@@ -6,7 +6,7 @@ import { useCollections } from "../../../../providers/CollectionsProvider";
 import { applyCliTerminalScriptEdit } from "./applyCliTerminalScriptEdit";
 
 /**
- * One-shot sync of terminal scripts changed by `superset scripts add|edit|
+ * One-shot sync of terminal scripts changed by `organon scripts add|edit|
  * delete`. The CLI can only write the legacy local.db store, so it leaves
  * rows flagged for this organization: new scripts are copied into the
  * collection, edited ones update their row in place, and delete

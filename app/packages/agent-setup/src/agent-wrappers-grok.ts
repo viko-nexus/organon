@@ -17,11 +17,11 @@ import {
 import { resolveUserHomeDir } from "./paths";
 
 export const GROK_COMPAT_MARKER_START =
-	"# >>> superset-managed-grok-compat v1 (do not edit) >>>";
+	"# >>> organon-managed-grok-compat v1 (do not edit) >>>";
 export const GROK_COMPAT_MARKER_END =
-	"# <<< superset-managed-grok-compat v1 <<<";
+	"# <<< organon-managed-grok-compat v1 <<<";
 
-export const GROK_HOOKS_FILE = "superset-notify.json";
+export const GROK_HOOKS_FILE = "organon-notify.json";
 
 // Grok's hook config uses Claude Code's event names; the wire payload it pipes
 // to the command is camelCase (`hookEventName`) with snake_case values, which
@@ -50,7 +50,7 @@ export const GROK_BLOCKING_NOTIFICATION_TYPES = [
 
 const GROK_MANAGED_HOOK_COMMAND = getManagedNotifyHookCommand("grok");
 
-// Vendor hook configs Superset also manages. Grok replays them in compat mode;
+// Vendor hook configs Organon also manages. Grok replays them in compat mode;
 // their events carry Claude's or Cursor's harness id, so the notify script
 // drops them as foreign (and, without the wrapper, would misattribute grok
 // sessions). Disable replay and register native hooks instead.
@@ -69,7 +69,7 @@ export function getGrokConfigTomlPath(): string {
 }
 
 /**
- * Grok merges every `*.json` under `~/.grok/hooks/`, so Superset owns this
+ * Grok merges every `*.json` under `~/.grok/hooks/`, so Organon owns this
  * file outright — no merge with user config needed.
  */
 export function getGrokHooksJsonContent(): string {
@@ -125,7 +125,7 @@ function buildGrokCompatBlock(base: string): string {
 
 	const body = [
 		GROK_COMPAT_MARKER_START,
-		"# Paradev registers its own Grok hooks; replaying Paradev-managed",
+		"# Organon registers its own Grok hooks; replaying Organon-managed",
 		"# Claude/Cursor hook configs here would mislabel grok sessions.",
 		...vendors.flatMap((vendor) => [`[compat.${vendor}]`, "hooks = false", ""]),
 	]
@@ -147,18 +147,18 @@ const GROK_TOML_SPEC: ManagedTomlBlockSpec = {
 };
 
 /**
- * Preserve user config while replacing Superset's marker-owned compat block.
+ * Preserve user config while replacing Organon's marker-owned compat block.
  */
 export function getGrokConfigTomlContent(existing: string): string {
 	return getManagedTomlContent(GROK_TOML_SPEC, existing);
 }
 
 /**
- * Removes Superset's Grok footprint: the wholly-owned hooks file and the
+ * Removes Organon's Grok footprint: the wholly-owned hooks file and the
  * marker-owned compat block in config.toml. No-op when neither exists.
  */
 export function removeGrokManagedHooks(): void {
-	// The notify path is in every version of the file Superset has written.
+	// The notify path is in every version of the file Organon has written.
 	removeOwnedFileIfMarked(
 		getGrokHooksJsonPath(),
 		MANAGED_NOTIFY_RELATIVE_PATH,

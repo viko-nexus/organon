@@ -1,15 +1,15 @@
 {{MARKER}}
 // OpenCode V2 rejects the V1 server plugin, and its shared background server
-// cannot tell Superset terminals apart. The TUI runs in the terminal itself,
+// cannot tell Organon terminals apart. The TUI runs in the terminal itself,
 // so it reports the root sessions this terminal shows while they run.
 import { execFile } from "node:child_process";
 
 const notifyPath = {{NOTIFY_PATH}};
 
 export default {
-  id: "superset-notify",
+  id: "organon-notify",
   setup(ctx) {
-    if (!process.env.SUPERSET_TERMINAL_ID) return;
+    if (!process.env.ORGANON_TERMINAL_ID) return;
 
     const running = new Set();
     const finished = new Set();
@@ -35,7 +35,7 @@ export default {
             execFile(
               "bash",
               [notifyPath, payload],
-              { env: { ...process.env, SUPERSET_HOOK_HARNESS: "opencode" } },
+              { env: { ...process.env, ORGANON_HOOK_HARNESS: "opencode" } },
               () => resolve(),
             );
           }),

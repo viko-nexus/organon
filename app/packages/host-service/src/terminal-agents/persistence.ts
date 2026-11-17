@@ -1,4 +1,4 @@
-import type { AgentDefinitionId } from "@superset/shared/agent-catalog";
+import type { AgentDefinitionId } from "@organon/shared/agent-catalog";
 import {
 	and,
 	desc,

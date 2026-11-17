@@ -2,8 +2,8 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Server } from "@superset/pty-daemon";
-import type { SessionMeta } from "@superset/pty-daemon/protocol";
+import { Server } from "@organon/pty-daemon";
+import type { SessionMeta } from "@organon/pty-daemon/protocol";
 import { eq } from "drizzle-orm";
 import { projects, workspaces } from "../../src/db/schema";
 import { getProjectConfigPath } from "../../src/runtime/setup/config";
@@ -25,8 +25,8 @@ describe("setup scripts integration", () => {
 		await disposeDaemonClient();
 		resetTerminalBaseEnvForTests();
 		__setAccountShellForTesting(undefined);
-		delete process.env.SUPERSET_PTY_DAEMON_SOCKET;
-		delete process.env.SUPERSET_HOME_DIR;
+		delete process.env.ORGANON_PTY_DAEMON_SOCKET;
+		delete process.env.ORGANON_HOME_DIR;
 
 		if (dispose) {
 			await dispose();
@@ -72,8 +72,8 @@ describe("setup scripts integration", () => {
 		};
 
 		await server.listen();
-		process.env.SUPERSET_PTY_DAEMON_SOCKET = socketPath;
-		process.env.SUPERSET_HOME_DIR = daemonRoot;
+		process.env.ORGANON_PTY_DAEMON_SOCKET = socketPath;
+		process.env.ORGANON_HOME_DIR = daemonRoot;
 		__setAccountShellForTesting("/bin/sh");
 		initTerminalBaseEnv({
 			PATH: process.env.PATH ?? "/usr/bin:/bin",
@@ -157,7 +157,7 @@ describe("setup scripts integration", () => {
 			throw new Error("Expected setup terminal to be spawned");
 
 		expect(setupTerminal.meta.cwd).toBe(workspaceRow.worktreePath);
-		expect(setupTerminal.meta.env?.SUPERSET_ROOT_PATH).toBe(
+		expect(setupTerminal.meta.env?.ORGANON_ROOT_PATH).toBe(
 			scenario.repo.repoPath,
 		);
 	}, 20_000);

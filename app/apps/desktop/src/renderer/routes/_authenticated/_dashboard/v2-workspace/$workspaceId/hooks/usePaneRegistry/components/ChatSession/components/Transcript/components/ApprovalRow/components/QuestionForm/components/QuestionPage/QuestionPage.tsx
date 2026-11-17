@@ -4,9 +4,9 @@ import {
 	type FormValues,
 	isInvalidNumber,
 	type QuestionPage as Page,
-} from "@superset/chat/core";
-import type { FormField } from "@superset/chat/protocol";
-import { cn } from "@superset/ui/utils";
+} from "@organon/chat/core";
+import type { FormField } from "@organon/chat/protocol";
+import { cn } from "@organon/ui/utils";
 import { Check, PencilLine } from "lucide-react";
 
 type Choice = NonNullable<FormField["options"]>[number];

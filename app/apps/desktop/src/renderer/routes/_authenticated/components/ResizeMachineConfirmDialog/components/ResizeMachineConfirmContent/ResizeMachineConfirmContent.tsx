@@ -1,13 +1,13 @@
 import { useLingui } from "@lingui/react/macro";
-import type { MachineSize } from "@superset/shared/billing";
+import type { MachineSize } from "@organon/shared/billing";
 import {
 	AlertDialogContent,
 	AlertDialogDescription,
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
+} from "@organon/ui/alert-dialog";
+import { Button } from "@organon/ui/button";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { useChangeMachineSize } from "renderer/routes/_authenticated/hooks/useChangeMachineSize";
 

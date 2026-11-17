@@ -1,4 +1,4 @@
-import { formatDateTime, formatRelativeTime } from "@superset/i18n/format";
+import { formatDateTime, formatRelativeTime } from "@organon/i18n/format";
 
 export interface PullRequestTime {
 	iso: string;

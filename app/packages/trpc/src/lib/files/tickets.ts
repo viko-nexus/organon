@@ -1,4 +1,4 @@
-import { fileUrl, signFileTicket } from "@superset/shared/usercontent";
+import { fileUrl, signFileTicket } from "@organon/shared/usercontent";
 import { env } from "../../env";
 
 /**

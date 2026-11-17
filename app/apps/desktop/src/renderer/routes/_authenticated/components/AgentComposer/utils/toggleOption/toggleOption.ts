@@ -1,4 +1,4 @@
-import type { SessionConfigOption } from "@superset/chat/protocol";
+import type { SessionConfigOption } from "@organon/chat/protocol";
 
 export function isToggleOption(option: SessionConfigOption): boolean {
 	return (

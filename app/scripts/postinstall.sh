@@ -3,11 +3,11 @@
 # electron-builder install-app-deps can trigger nested bun installs
 # which would re-run postinstall, spawning hundreds of processes
 
-if [ -n "$SUPERSET_POSTINSTALL_RUNNING" ]; then
+if [ -n "$ORGANON_POSTINSTALL_RUNNING" ]; then
   exit 0
 fi
 
-export SUPERSET_POSTINSTALL_RUNNING=1
+export ORGANON_POSTINSTALL_RUNNING=1
 
 # Run sherif for workspace validation
 sherif
@@ -17,7 +17,7 @@ sherif
 # `bun run --filter=<pkg> typecheck` bypasses turbo, so a fresh clone would hit
 # "Cannot find module '../locales/en/messages'". Non-fatal: a missing
 # translation must fail a real build, not an install.
-if ! bun run --filter=@superset/i18n build; then
+if ! bun run --filter=@organon/i18n build; then
   echo "postinstall: lingui compile failed; run 'bun run check:i18n' for details" >&2
 fi
 
@@ -31,7 +31,7 @@ fi
 # Electron 43+ no longer downloads its binary in a postinstall script. The dev
 # scripts (patch-dev-protocol, clean-launch-services) and the host-service e2e
 # runner expect node_modules/electron/dist to exist, so fetch it here.
-bun run --filter=@superset/desktop install:electron
+bun run --filter=@organon/desktop install:electron
 
 # Electron 44's V8 headers need a newer compiler than Debian bookworm's
 # default gcc 12 and clang 14, so cloud sandboxes build with clang-16.
@@ -40,4 +40,4 @@ if [ -z "${CC:-}" ] && command -v clang++-16 >/dev/null; then
 fi
 
 # Install native dependencies for desktop app
-bun run --filter=@superset/desktop install:deps
+bun run --filter=@organon/desktop install:deps

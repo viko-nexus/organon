@@ -1,7 +1,7 @@
 "use client";
 
 import { useLingui } from "@lingui/react/macro";
-import { getInitials } from "@superset/shared/names";
+import { getInitials } from "@organon/shared/names";
 import {
 	FRAME_CHANNEL,
 	type FrameMessage,
@@ -10,11 +10,11 @@ import {
 	type HostMessageBody,
 	type PageLinkClick,
 	PENDING_ANCHOR_ID,
-} from "@superset/shared/page-comments-runtime";
+} from "@organon/shared/page-comments-runtime";
 import {
 	applyPageViewportZoom,
 	type PageViewportZoom,
-} from "@superset/shared/page-zoom";
+} from "@organon/shared/page-zoom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useJoinPresence } from "../../../Presence";
 import { usePageStorageConnect } from "../../hooks/usePageStorageConnect";

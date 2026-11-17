@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { stripeClient } from "@superset/auth/stripe";
-import { db, dbWs } from "@superset/db/client";
+import { stripeClient } from "@organon/auth/stripe";
+import { db, dbWs } from "@organon/db/client";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { setTestEnv } from "../../../test/env";

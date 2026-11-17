@@ -1,4 +1,4 @@
-import type { settings as settingsTable } from "@superset/local-db";
+import type { settings as settingsTable } from "@organon/local-db";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 type SettingsDb = Pick<

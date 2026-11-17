@@ -4,7 +4,7 @@
 	"version": "1.0.2",
 	"description": "Work with Vercel: inspect projects and deployments, read build and runtime logs, and search Vercel's docs.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -12,7 +12,7 @@
 	"license": "MIT",
 	"keywords": ["vercel", "deployments", "hosting", "logs", "nextjs"],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Vercel",
 				"category": "Developer tools",

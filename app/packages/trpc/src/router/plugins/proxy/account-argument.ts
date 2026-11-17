@@ -6,8 +6,8 @@ export interface AccountRef {
 	accountLabel?: string | null;
 }
 
-const PRIMARY = "superset_account";
-const ACCOUNT_ARG_NAME = /^superset_account(_id|_\d+)?$/;
+const PRIMARY = "organon_account";
+const ACCOUNT_ARG_NAME = /^organon_account(_id|_\d+)?$/;
 
 export function accountLabel(account: AccountRef): string {
 	const parts = [account.userLabel, account.accountLabel].filter(

@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import type { ReactNode } from "react";
 import { LuGitPullRequest } from "react-icons/lu";
 import { RecordInlineLink } from "renderer/routes/_authenticated/_dashboard/components/RecordInlineLink";

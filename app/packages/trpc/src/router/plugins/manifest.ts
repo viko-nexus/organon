@@ -1,14 +1,14 @@
-import { firstPartyManifest } from "@superset/shared/plugins";
+import { firstPartyManifest } from "@organon/shared/plugins";
 import {
 	type RequestInit as UndiciRequestInit,
 	fetch as undiciFetch,
 } from "undici";
 import { publicOnlyAgent } from "../../lib/organization-plugins/internal-host";
 
-export const SUPERSET_EXTENSION = "superset";
+export const ORGANON_EXTENSION = "organon";
 
 /** The marketplace whose manifests we ship and review. */
-export const FIRST_PARTY_MARKETPLACE = "superset";
+export const FIRST_PARTY_MARKETPLACE = "organon";
 
 export interface PluginMcp {
 	type: "streamable-http";
@@ -25,7 +25,7 @@ export interface PluginConnectorRef {
 	readonly slug: string;
 }
 
-export interface SupersetExtension {
+export interface OrganonExtension {
 	interface?: { displayName: string; category?: string; icon?: string };
 	connector?: PluginConnectorRef;
 	bind?: PluginBind;
@@ -33,7 +33,7 @@ export interface SupersetExtension {
 }
 
 export function pluginConnector(manifest: PluginManifest): string | undefined {
-	return supersetExtension(manifest)?.connector?.slug;
+	return organonExtension(manifest)?.connector?.slug;
 }
 
 export function pluginNeedsConnection(manifest: PluginManifest): boolean {
@@ -44,13 +44,13 @@ export interface PluginManifest {
 	name: string;
 	version: string;
 	description?: string;
-	extensions?: Record<string, SupersetExtension>;
+	extensions?: Record<string, OrganonExtension>;
 }
 
-export function supersetExtension(
+export function organonExtension(
 	manifest: PluginManifest,
-): SupersetExtension | undefined {
-	return manifest.extensions?.[SUPERSET_EXTENSION];
+): OrganonExtension | undefined {
+	return manifest.extensions?.[ORGANON_EXTENSION];
 }
 
 export interface TemplateScope {

@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import type { RouterOutputs } from "@superset/trpc";
+import type { RouterOutputs } from "@organon/trpc";
 import { useNavigate } from "@tanstack/react-router";
 import { LuCornerDownRight, LuHash } from "react-icons/lu";
 import { PanelRow } from "../PanelRow";

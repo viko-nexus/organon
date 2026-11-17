@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="full" alt="Claude 與 OpenCode 在平行的 Paradev 工作區中工作並即時顯示差異" src="../apps/marketing/public/images/readme-hero.gif" />
+<img width="full" alt="Claude 與 OpenCode 在平行的 Organon 工作區中工作並即時顯示差異" src="../apps/marketing/public/images/readme-hero.gif" />
 
 ### 平行執行 100+ 個編碼代理程式
 
@@ -14,10 +14,10 @@
 
 *本文件為英文版 README 的翻譯,內容以英文版為準。*
 
-[![GitHub stars](https://img.shields.io/github/stars/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
-[![GitHub release](https://img.shields.io/github/v/release/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
+[![GitHub stars](https://img.shields.io/github/stars/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
+[![GitHub release](https://img.shields.io/github/v/release/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](../LICENSE.md)
-[![Twitter](https://img.shields.io/badge/@paradevai-555?logo=x)](https://x.com/paradevai)
+[![Twitter](https://img.shields.io/badge/@organonai-555?logo=x)](https://x.com/organonai)
 [![Discord](https://img.shields.io/badge/Discord-555?logo=discord)](https://discord.gg/cZeD9WYcV7)
 
 <br />
@@ -36,7 +36,7 @@ Claude Code、Codex 或任何 CLI 代理程式,各自執行在獨立的 worktree
 
 ## 零切換成本,寫程式快 10 倍
 
-Paradev 在相互隔離的 git worktree 中平行執行以 CLI 為基礎的編碼代理程式,並內建終端、審查以及在編輯器中開啟的工作流程。
+Organon 在相互隔離的 git worktree 中平行執行以 CLI 為基礎的編碼代理程式,並內建終端、審查以及在編輯器中開啟的工作流程。
 
 - **同時執行多個代理程式**,沒有情境切換的負擔
 - **將每項任務隔離**在獨立的 git worktree 中,代理程式之間互不干擾
@@ -151,15 +151,15 @@ Paradev 在相互隔離的 git worktree 中平行執行以 CLI 為基礎的編�
 <tr>
 <td width="50%" valign="middle">
 
-### Paradev CLI
+### Organon CLI
 
-在任何 shell 中撰寫指令碼:用單一執行檔建立工作區、啟動代理程式、讀取它們的終端、管理自動化。只要代理程式能執行命令,它就能操作 Paradev。
+在任何 shell 中撰寫指令碼:用單一執行檔建立工作區、啟動代理程式、讀取它們的終端、管理自動化。只要代理程式能執行命令,它就能操作 Organon。
 
 [文件 →](https://docs.paradev.com/cli/getting-started)
 
 </td>
 <td width="50%">
-  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="透過 Paradev CLI 建立工作區並啟動代理程式" width="100%" /></a>
+  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="透過 Organon CLI 建立工作區並啟動代理程式" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -180,7 +180,7 @@ Paradev 在相互隔離的 git worktree 中平行執行以 CLI 為基礎的編�
 
 **隨附的還有:**
 
-- **[內建技能](https://docs.paradev.com/skills)**:代理程式預載 `superset:*` 技能(協調平行代理程式、排程自動化、回報意見、診斷問題),啟動時自動佈建
+- **[內建技能](https://docs.paradev.com/skills)**:代理程式預載 `organon:*` 技能(協調平行代理程式、排程自動化、回報意見、診斷問題),啟動時自動佈建
 - **[模型選擇器與自訂代理程式](https://docs.paradev.com/agent-integration)**:啟動時選擇模型和推理力度,並可為任何終端代理程式加上專屬圖示
 - **[工作區設定指令碼](https://docs.paradev.com/setup-teardown-scripts)**:依工作區自動化環境設定、相依套件安裝和開發伺服器
 - **[終端預設](https://docs.paradev.com/terminal-presets)**:儲存代理程式和 shell 版面配置,一鍵開啟
@@ -193,7 +193,7 @@ Paradev 在相互隔離的 git worktree 中平行執行以 CLI 為基礎的編�
 
 ## 支援的代理程式
 
-Paradev 適用於任何以 CLI 為基礎的編碼代理程式,包括:
+Organon 適用於任何以 CLI 為基礎的編碼代理程式,包括:
 
 | 代理程式 | 狀態 |
 |:------|:-------|
@@ -220,7 +220,7 @@ Paradev 適用於任何以 CLI 為基礎的編碼代理程式,包括:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | 完整支援 |
 | 任何其他 CLI 代理程式 | 無需設定即可使用 |
 
-只要能在終端裡執行,就能在 Paradev 上執行
+只要能在終端裡執行,就能在 Organon 上執行
 
 代理程式得到的不只是一個終端:
 
@@ -237,8 +237,8 @@ Paradev 適用於任何以 CLI 為基礎的編碼代理程式,包括:
 | 介面 | 你能得到什麼 |
 |:--------|:-------------|
 | [**桌面應用程式**](https://github.com/paradevai/paradev/releases/latest) | 完整的 IDE:終端、差異檢視器、應用程式內瀏覽器、自動化 |
-| [**CLI**](https://docs.paradev.com/cli/getting-started) | 單一 `superset` 執行檔,在任何 shell 中管理工作區、代理程式、終端和主機 |
-| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | 透過 [`@superset_sh/sdk`](https://www.npmjs.com/package/@superset_sh/sdk) 在 Node、Bun 或 Deno 中以程式方式操作 Paradev |
+| [**CLI**](https://docs.paradev.com/cli/getting-started) | 單一 `organon` 執行檔,在任何 shell 中管理工作區、代理程式、終端和主機 |
+| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | 透過 [`@organon_sh/sdk`](https://www.npmjs.com/package/@organon_sh/sdk) 在 Node、Bun 或 Deno 中以程式方式操作 Organon |
 | [**MCP 伺服器**](https://docs.paradev.com/mcp) | 讓 Claude Code、Codex、Cursor 等代理程式自己建立和管理工作區 |
 
 CLI 隨桌面應用程式一起提供,也可以獨立安裝:
@@ -246,7 +246,7 @@ CLI 隨桌面應用程式一起提供,也可以獨立安裝:
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install organonai/tap/organon
 ```
 
 iOS 應用程式即將推出,讓你可以在手機上查看你的代理程式。
@@ -255,16 +255,16 @@ iOS 應用程式即將推出,讓你可以在手機上查看你的代理程式。
 
 下載桌面應用程式:
 
-- **macOS**:[Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-x64.dmg)
-- **Linux**:[x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Superset-x86_64.AppImage)(實驗性;macOS 是主要目標平台)
+- **macOS**:[Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-x64.dmg)
+- **Linux**:[x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Organon-x86_64.AppImage)(實驗性;macOS 是主要目標平台)
 - **Windows**:暫不提供
 - [所有建置版本](https://github.com/paradevai/paradev/releases/latest)
 
-你只需要安裝 [Git](https://git-scm.com/)。[gh](https://cli.github.com/) 是選用的,可解鎖 PR 工作流程;Paradev 會主動提議為你安裝。
+你只需要安裝 [Git](https://git-scm.com/)。[gh](https://cli.github.com/) 是選用的,可解鎖 PR 工作流程;Organon 會主動提議為你安裝。
 
 ## 開發
 
-想研究 Paradev 或貢獻一個 PR?複製儲存庫,把它加入已安裝的 Paradev 應用程式,然後為你的變更建立一個工作區:
+想研究 Organon 或貢獻一個 PR?複製儲存庫,把它加入已安裝的 Organon 應用程式,然後為你的變更建立一個工作區:
 
 ```bash
 git clone https://github.com/paradevai/paradev.git
@@ -273,13 +273,13 @@ git clone https://github.com/paradevai/paradev.git
 然後在該工作區的終端中執行開發環境設定:
 
 ```bash
-./.paradev/setup.local.sh
+./.organon/setup.local.sh
 bun run dev
 ```
 
-在每個新的 worktree 中執行一次 `setup.local.sh`。它會設定工作區專屬的應用程式識別與連接埠,讓開發版桌面應用程式可以與已安裝的 Paradev 應用程式及其他開發 worktree 並行執行。
+在每個新的 worktree 中執行一次 `setup.local.sh`。它會設定工作區專屬的應用程式識別與連接埠,讓開發版桌面應用程式可以與已安裝的 Organon 應用程式及其他開發 worktree 並行執行。
 
-不需要 Neon 帳號或第三方憑證。`setup.local.sh` 會透過 Docker 啟動本機 Postgres + Electric 堆疊並植入一個開發帳號。用 **「Sign in as dev」**按鈕(或 `admin@local.test` / `supersetdev`)登入即可。
+不需要 Neon 帳號或第三方憑證。`setup.local.sh` 會透過 Docker 啟動本機 Postgres + Electric 堆疊並植入一個開發帳號。用 **「Sign in as dev」**按鈕(或 `admin@local.test` / `organondev`)登入即可。
 
 先決條件:[Bun](https://bun.sh/) v1.4.3+(固定在 `.bun-version` 中)、`docker`、`jq` 和 `caddy`,`bun dev` 會將 `caddy` 作為本機 HTTPS 代理伺服器執行(`brew install jq caddy && caddy trust`)。
 
@@ -287,13 +287,13 @@ bun run dev
 
 ## 組態
 
-在 `.paradev/config.json` 中設定工作區的設定、清理和執行指令碼。參見[完整文件](https://docs.paradev.com/setup-teardown-scripts)。
+在 `.organon/config.json` 中設定工作區的設定、清理和執行指令碼。參見[完整文件](https://docs.paradev.com/setup-teardown-scripts)。
 
 ```json
 {
-  "setup": ["./.paradev/setup.sh"],
-  "teardown": ["./.paradev/teardown.sh"],
-  "run": ["./.paradev/run.sh"]
+  "setup": ["./.organon/setup.sh"],
+  "teardown": ["./.organon/teardown.sh"],
+  "run": ["./.organon/run.sh"]
 }
 ```
 
@@ -323,15 +323,15 @@ bun run dev
 我們歡迎貢獻!參見 [CONTRIBUTING.md](../CONTRIBUTING.md) 了解如何建置環境並提交 PR。Bug 和功能請求請提交到 [issues](https://github.com/paradevai/paradev/issues)。
 
 <a href="https://github.com/paradevai/paradev/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=paradevai/paradev" />
+  <img src="https://contrib.rocks/image?repo=organonai/organon" />
 </a>
 
 ## 社群
 
-加入 Paradev 社群,取得協助、分享意見,並與其他使用者交流:
+加入 Organon 社群,取得協助、分享意見,並與其他使用者交流:
 
 - **[Discord](https://discord.gg/cZeD9WYcV7)**:與團隊和社群聊天
-- **[Twitter](https://x.com/paradevai)**:追蹤以取得更新和公告
+- **[Twitter](https://x.com/organonai)**:追蹤以取得更新和公告
 - **[GitHub Issues](https://github.com/paradevai/paradev/issues)**:回報 bug 和請求功能
 - **[GitHub Discussions](https://github.com/paradevai/paradev/discussions)**:提問和分享想法
 

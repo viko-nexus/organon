@@ -1,5 +1,5 @@
-import { createSandboxAccess } from "@superset/shared/sandbox/access";
-import { callWithWake } from "@superset/shared/sandbox/reach";
+import { createSandboxAccess } from "@organon/shared/sandbox/access";
+import { callWithWake } from "@organon/shared/sandbox/reach";
 import { z } from "zod";
 import type { McpContext } from "./auth";
 import { createMcpCaller } from "./caller";

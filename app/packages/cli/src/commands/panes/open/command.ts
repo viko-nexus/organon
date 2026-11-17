@@ -4,8 +4,8 @@ import {
 	number,
 	positional,
 	string,
-} from "@superset/cli-framework";
-import { SIDEBAR_TOOLS } from "@superset/shared/pane-layout-ops";
+} from "@organon/cli-framework";
+import { SIDEBAR_TOOLS } from "@organon/shared/pane-layout-ops";
 import { command } from "../../../lib/command";
 import { resolveHostClient } from "../../../lib/resolve-host-client";
 import { callPanes, layoutResult, workspaceOptions } from "../shared";
@@ -38,7 +38,7 @@ export default command({
 		if (tool === "file" && !path) {
 			throw new CLIError(
 				"Say which file to open",
-				"superset panes open file src/app.ts",
+				"organon panes open file src/app.ts",
 			);
 		}
 		if (path && tool !== "file" && tool !== "changes") {

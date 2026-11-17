@@ -1,12 +1,12 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	type SelectSlackThreadSession,
 	type SlackQueuedEvent,
 	type SlackThreadEntity,
 	slackThreadSessions,
-} from "@superset/db/schema";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { accountConnection } from "@superset/trpc/connectors";
+} from "@organon/db/schema";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { accountConnection } from "@organon/trpc/connectors";
 import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { posthog } from "@/lib/analytics";
 import type { AgentAction } from "../slack-blocks";

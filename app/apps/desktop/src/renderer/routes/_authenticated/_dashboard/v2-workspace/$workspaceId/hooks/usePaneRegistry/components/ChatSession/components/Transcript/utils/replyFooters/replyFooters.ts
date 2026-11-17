@@ -1,4 +1,4 @@
-import type { AgentMessage } from "@superset/chat/protocol";
+import type { AgentMessage } from "@organon/chat/protocol";
 import type { TranscriptRow } from "../transcriptRows";
 
 type ItemRow = Extract<TranscriptRow, { kind: "item" }>;

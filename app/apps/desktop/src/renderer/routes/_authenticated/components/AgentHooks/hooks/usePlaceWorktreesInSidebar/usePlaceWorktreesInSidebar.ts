@@ -19,7 +19,7 @@ import {
  * project setup), so it should surface even when created outside the renderer —
  * the CLI and automations go through the host service and can't write
  * renderer-local sidebar state. That includes work started on another machine
- * (a headless box running `superset start`, driven by an automation or the
+ * (a headless box running `organon start`, driven by an automation or the
  * CLI): `useHostWorkspaces` already fans out to every known host, so the rows
  * are here; what was missing was the placement (#7100). Offline hosts and
  * other people's workspaces are not placed — see `selectWorktreesToPlace` for

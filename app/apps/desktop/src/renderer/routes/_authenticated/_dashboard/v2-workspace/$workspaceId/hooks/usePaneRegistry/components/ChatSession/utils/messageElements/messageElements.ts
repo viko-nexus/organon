@@ -1,5 +1,5 @@
-import type { TextElement } from "@superset/chat/protocol";
-import type { ComposerChip } from "@superset/chat-ui/PromptInput";
+import type { TextElement } from "@organon/chat/protocol";
+import type { ComposerChip } from "@organon/chat-ui/PromptInput";
 import { linkedContextData } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
 import { linkOfChip } from "../linkChip";
 

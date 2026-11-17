@@ -23,7 +23,7 @@ for (const browserUrl of [
 				process.execPath,
 				"--eval",
 				`
-			const { auth } = await import("@superset/auth/server");
+			const { auth } = await import("@organon/auth/server");
 			const { redirectUriFor, clientMetadataUrl } = await import("../../packages/trpc/src/lib/connectors/client-identity.ts");
 			const { githubUserCallbackUrl } = await import("../../packages/trpc/src/lib/github-user/github-user.ts");
 			const { setStateCookie, STATE_COOKIES } = await import("./src/lib/integrations/oauthFlow.ts");
@@ -31,7 +31,7 @@ for (const browserUrl of [
 			const clientDocument = await (await clientMetadata(new Request("https://metadata.test"), { params: Promise.resolve({ connector: "google" }) })).json();
 			const { GET: protectedMetadata } = await import("./src/app/.well-known/oauth-protected-resource/[...path]/route.ts");
  const protectedDocument = await (await protectedMetadata(new Request("https://api.paradev.com/.well-known/oauth-protected-resource/mcp"), { params: Promise.resolve({ path: ["mcp"] }) })).json();
- const dbUtils = await import("@superset/db/utils");
+ const dbUtils = await import("@organon/db/utils");
  const { spyOn } = await import("bun:test");
  spyOn(dbUtils, "findOrgMembership").mockImplementation(async () => ({ role: "member" }));
  auth.api.getSession = async () => ({ user: { id: "user-1" } });

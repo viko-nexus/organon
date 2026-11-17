@@ -21,7 +21,7 @@ const defaultDeps: TerminalDaemonDeps = {
 	getDaemonTerminalManager,
 };
 
-const DEBUG_TERMINAL = process.env.SUPERSET_TERMINAL_DEBUG === "1";
+const DEBUG_TERMINAL = process.env.ORGANON_TERMINAL_DEBUG === "1";
 
 /**
  * No UI shows v1 terminals, so a session whose workspace is now in v2 would

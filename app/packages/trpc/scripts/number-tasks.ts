@@ -1,5 +1,5 @@
-import { db, dbWs } from "@superset/db/client";
-import { tasks } from "@superset/db/schema";
+import { db, dbWs } from "@organon/db/client";
+import { tasks } from "@organon/db/schema";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 
 /**

@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { FsWatcherManager } from "@superset/workspace-fs/host";
+import type { FsWatcherManager } from "@organon/workspace-fs/host";
 
 type WatchAttacher = Pick<FsWatcherManager, "subscribe" | "close">;
 

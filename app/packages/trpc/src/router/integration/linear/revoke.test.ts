@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { db } from "@superset/db/client";
-import type { SelectConnection } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import type { SelectConnection } from "@organon/db/schema";
 import { stub } from "../../../../test/stub";
 import * as crypto from "../../plugins/crypto";
 import * as tokenRefresh from "../token-refresh";
@@ -26,7 +26,7 @@ stub(tokenRefresh, {
 		disconnected.push(connectionId);
 	},
 });
-stub(tracker, { trackTasksInSupersetWithoutLinear: async () => {} });
+stub(tracker, { trackTasksInOrganonWithoutLinear: async () => {} });
 stub(globalThis, {
 	fetch: async (_url: string, init: { body: URLSearchParams }) => {
 		revoked.push(init.body.get("token_type_hint") ?? "");

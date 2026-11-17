@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { AvatarStack } from "@superset/ui/atoms/AvatarStack";
+import { AvatarStack } from "@organon/ui/atoms/AvatarStack";
 import { useState } from "react";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
 import { ListGroupHeader } from "renderer/routes/_authenticated/_dashboard/components/ListGroupHeader";

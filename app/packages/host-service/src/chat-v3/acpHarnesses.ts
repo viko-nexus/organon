@@ -1,8 +1,8 @@
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { presetForAcpHarness } from "@superset/chat/core";
-import type { HarnessFactory, ResolveAttachment } from "@superset/chat-runtime";
-import { createAcpAdapter } from "@superset/chat-runtime";
+import { presetForAcpHarness } from "@organon/chat/core";
+import type { HarnessFactory, ResolveAttachment } from "@organon/chat-runtime";
+import { createAcpAdapter } from "@organon/chat-runtime";
 import type { HostDb } from "../db";
 import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
 import { ACP_HARNESSES } from "./acpCatalogue";

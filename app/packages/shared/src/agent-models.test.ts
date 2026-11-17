@@ -12,16 +12,16 @@ import {
 	getAgentModelSupport,
 	getAgentModeSupport,
 	isCuratedAgentModel,
+	ORGANON_CHAT_MODELS,
 	resolveAgentLaunchPresetId,
-	SUPERSET_CHAT_MODELS,
 } from "./agent-models";
 import { BUILTIN_TERMINAL_AGENT_TYPES } from "./builtin-terminal-agents";
 
 describe("AGENT_MODEL_SUPPORT", () => {
-	it("only references builtin presets (or the superset chat agent)", () => {
+	it("only references builtin presets (or the organon chat agent)", () => {
 		const validIds = new Set<string>([
 			...BUILTIN_TERMINAL_AGENT_TYPES,
-			"superset",
+			"organon",
 			"omp",
 		]);
 		for (const entry of AGENT_MODEL_SUPPORT) {
@@ -29,9 +29,9 @@ describe("AGENT_MODEL_SUPPORT", () => {
 		}
 	});
 
-	it("has a model flag, a model env, or (superset) neither", () => {
+	it("has a model flag, a model env, or (organon) neither", () => {
 		for (const entry of AGENT_MODEL_SUPPORT) {
-			if (entry.presetId === "superset") {
+			if (entry.presetId === "organon") {
 				expect(entry.modelFlag).toBeNull();
 			} else if (entry.modelEnv) {
 				// env-based presets (Vibe) carry the model via an env var, no flag
@@ -52,9 +52,9 @@ describe("AGENT_MODEL_SUPPORT", () => {
 	});
 });
 
-describe("SUPERSET_CHAT_MODELS", () => {
+describe("ORGANON_CHAT_MODELS", () => {
 	it("includes opus 5, fable 5.2, fable 5.1, and the current OpenAI models", () => {
-		const ids = SUPERSET_CHAT_MODELS.map((model) => model.id);
+		const ids = ORGANON_CHAT_MODELS.map((model) => model.id);
 		expect(ids).toContain("anthropic/claude-opus-5-5");
 		expect(ids).toContain("anthropic/claude-opus-5");
 		expect(ids).toContain("anthropic/claude-fable-5-2");
@@ -69,7 +69,7 @@ describe("SUPERSET_CHAT_MODELS", () => {
 	});
 
 	it("no longer offers the models Codex retired 2026-08-31", () => {
-		const ids = SUPERSET_CHAT_MODELS.map((model) => model.id);
+		const ids = ORGANON_CHAT_MODELS.map((model) => model.id);
 		expect(ids).not.toContain("openai/gpt-5.4");
 		expect(ids).not.toContain("openai/gpt-5.3-codex");
 	});
@@ -108,10 +108,10 @@ describe("buildAgentModelArgs", () => {
 		expect(buildAgentModelArgs("codex", "sonnet")).toEqual([]);
 	});
 
-	it("returns [] for superset (model travels via chat metadata)", () => {
-		expect(
-			buildAgentModelArgs("superset", "anthropic/claude-opus-4-8"),
-		).toEqual([]);
+	it("returns [] for organon (model travels via chat metadata)", () => {
+		expect(buildAgentModelArgs("organon", "anthropic/claude-opus-4-8")).toEqual(
+			[],
+		);
 	});
 
 	it("includes fable in claude's curated list", () => {
@@ -372,7 +372,7 @@ describe("getAgentEffortSupport", () => {
 
 	it("returns undefined for presets without effort support", () => {
 		expect(getAgentEffortSupport("gemini")).toBeUndefined();
-		expect(getAgentEffortSupport("superset")).toBeUndefined();
+		expect(getAgentEffortSupport("organon")).toBeUndefined();
 	});
 });
 
@@ -718,7 +718,7 @@ describe("September 2026 model launches", () => {
 			"anthropic/claude-sonnet-5",
 		]) {
 			expect(
-				SUPERSET_CHAT_MODELS.find((model) => model.id === id)?.provider,
+				ORGANON_CHAT_MODELS.find((model) => model.id === id)?.provider,
 			).toBe("Anthropic");
 		}
 	});

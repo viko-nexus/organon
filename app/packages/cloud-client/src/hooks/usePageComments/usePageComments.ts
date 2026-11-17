@@ -3,7 +3,7 @@ import type {
 	CommentStore,
 	ComposedImage,
 	PageCommentUser,
-} from "@superset/shared/page-comments";
+} from "@organon/shared/page-comments";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { optimisticComment, optimisticThread } from "../../lib/optimisticRows";

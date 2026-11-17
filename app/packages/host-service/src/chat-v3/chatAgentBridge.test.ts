@@ -1,6 +1,6 @@
 import { describe, expect, it, mock } from "bun:test";
-import type { Envelope, SessionStatus } from "@superset/chat/protocol";
-import type { LiveSession } from "@superset/chat-runtime";
+import type { Envelope, SessionStatus } from "@organon/chat/protocol";
+import type { LiveSession } from "@organon/chat-runtime";
 import { TerminalAgentStore } from "../terminal-agents";
 import type { HostServiceContext } from "../types";
 import { createChatAgentBridge } from "./chatAgentBridge";
@@ -146,7 +146,7 @@ describe("createChatAgentBridge", () => {
 		bridge.stopped("chat-1");
 	});
 
-	it("a chat Paradev closed mid-turn comes back unseen, without a notification", () => {
+	it("a chat Organon closed mid-turn comes back unseen, without a notification", () => {
 		const { bridge, lifecycle, terminalAgentStore } = setup();
 		bridge.closedMidTurn({
 			sessionId: "chat-1",

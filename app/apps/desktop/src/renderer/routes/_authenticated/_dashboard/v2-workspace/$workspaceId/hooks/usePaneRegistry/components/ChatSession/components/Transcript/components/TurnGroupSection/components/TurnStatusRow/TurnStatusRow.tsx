@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import type { UserStop } from "@superset/chat/core";
-import type { TurnError } from "@superset/chat/protocol";
+import type { UserStop } from "@organon/chat/core";
+import type { TurnError } from "@organon/chat/protocol";
 import { Gauge } from "lucide-react";
 import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import { useChatPaneActions } from "../../../../../../providers/ChatPaneActionsProvider";

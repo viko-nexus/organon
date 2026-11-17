@@ -1,7 +1,7 @@
 import {
 	type HostInstallSource,
 	parseHostInstallSource,
-} from "@superset/shared/host-version";
+} from "@organon/shared/host-version";
 import type { HostServiceClient } from "renderer/lib/host-service-client";
 
 interface HostServiceInfo {

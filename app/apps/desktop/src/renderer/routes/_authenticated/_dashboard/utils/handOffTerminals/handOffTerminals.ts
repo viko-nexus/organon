@@ -1,4 +1,4 @@
-import { MAX_ATTACHMENTS } from "@superset/shared/attachment-limits";
+import { MAX_ATTACHMENTS } from "@organon/shared/attachment-limits";
 import type { HostServiceClient } from "renderer/lib/host-service-client";
 import { releaseSourceTerminals } from "../releaseSourceTerminals";
 

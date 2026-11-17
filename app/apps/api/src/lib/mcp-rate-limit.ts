@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { SANDBOX_API_CREDENTIAL_HEADER } from "@superset/shared/sandbox/gate";
-import { sandboxCredentialWorkspaceId } from "@superset/trpc/lib/sandbox";
+import { SANDBOX_API_CREDENTIAL_HEADER } from "@organon/shared/sandbox/gate";
+import { sandboxCredentialWorkspaceId } from "@organon/trpc/lib/sandbox";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { env } from "@/env";

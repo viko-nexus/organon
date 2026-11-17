@@ -1,4 +1,4 @@
-import type { LeakedInputModeReclaimerSnapshot } from "@superset/shared/leaked-input-mode-reclaim";
+import type { LeakedInputModeReclaimerSnapshot } from "@organon/shared/leaked-input-mode-reclaim";
 import type { ControlSequenceScannerSnapshot } from "./utils/ControlSequenceScanner/index.ts";
 
 export interface TerminalModeState {

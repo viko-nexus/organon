@@ -1,5 +1,5 @@
 import { useDroppable } from "@dnd-kit/core";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import type { UIEvent } from "react";
 import type { LinearIssue } from "../../../../../../../../utils/linearIssueTypes";
 import { StatusIcon } from "../../../../../shared/StatusIcon";

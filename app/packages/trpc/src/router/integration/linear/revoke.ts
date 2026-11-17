@@ -1,8 +1,8 @@
-import type { SelectConnection } from "@superset/db/schema";
+import type { SelectConnection } from "@organon/db/schema";
 import { grantSharedWithAnotherConnection } from "../../../lib/connectors";
 import { decryptOptional, decryptSecret } from "../../plugins/crypto";
 import { markDisconnected } from "../token-refresh";
-import { trackTasksInSupersetWithoutLinear } from "./tracker";
+import { trackTasksInOrganonWithoutLinear } from "./tracker";
 
 export const SYNC_SUSPENDED = "sync_suspended";
 
@@ -52,6 +52,6 @@ export async function revokeLinearConnection(
 		}
 	}
 	await markDisconnected(connection.id, SYNC_SUSPENDED, { clearTokens: true });
-	await trackTasksInSupersetWithoutLinear(connection.organizationId);
+	await trackTasksInOrganonWithoutLinear(connection.organizationId);
 	return "revoked";
 }

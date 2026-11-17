@@ -1,4 +1,4 @@
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import type { ApiClient } from "../api-client";
 
 export async function resolveSource(api: ApiClient, ref: string) {
@@ -11,6 +11,6 @@ export async function resolveSource(api: ApiClient, ref: string) {
 		matches.length
 			? `${ref} has more than one source; name it by id.`
 			: `No source ${ref}.`,
-		"See them: superset plugins organization sources list",
+		"See them: organon plugins organization sources list",
 	);
 }

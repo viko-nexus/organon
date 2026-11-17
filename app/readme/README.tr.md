@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="full" alt="Claude ve OpenCode, canlı farklarla paralel Paradev çalışma alanlarında çalışıyor" src="../apps/marketing/public/images/readme-hero.gif" />
+<img width="full" alt="Claude ve OpenCode, canlı farklarla paralel Organon çalışma alanlarında çalışıyor" src="../apps/marketing/public/images/readme-hero.gif" />
 
 ### 100'den Fazla Kodlama Ajanını Paralel Çalıştırın
 
@@ -14,10 +14,10 @@
 
 *Bu, İngilizce README'nin çevirisidir; esas sürüm İngilizce olandır.*
 
-[![GitHub stars](https://img.shields.io/github/stars/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
-[![GitHub release](https://img.shields.io/github/v/release/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
+[![GitHub stars](https://img.shields.io/github/stars/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
+[![GitHub release](https://img.shields.io/github/v/release/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](../LICENSE.md)
-[![Twitter](https://img.shields.io/badge/@paradevai-555?logo=x)](https://x.com/paradevai)
+[![Twitter](https://img.shields.io/badge/@organonai-555?logo=x)](https://x.com/organonai)
 [![Discord](https://img.shields.io/badge/Discord-555?logo=discord)](https://discord.gg/cZeD9WYcV7)
 
 <br />
@@ -36,7 +36,7 @@ Zamanınızı beklemeye değil, ürün çıkarmaya ayırın.
 
 ## Bağlam Değiştirme Maliyeti Olmadan 10 Kat Hızlı Kod Yazın
 
-Paradev, CLI tabanlı kodlama ajanlarını izole git worktree'lerinde paralel çalıştırır; yerleşik terminal, inceleme ve editörde açma iş akışlarıyla birlikte gelir.
+Organon, CLI tabanlı kodlama ajanlarını izole git worktree'lerinde paralel çalıştırır; yerleşik terminal, inceleme ve editörde açma iş akışlarıyla birlikte gelir.
 
 - **Birden fazla ajanı aynı anda çalıştırın** — bağlam değiştirme yükü olmadan
 - **Her görevi kendi git worktree'sinde izole edin** — ajanlar birbirine karışmaz
@@ -151,15 +151,15 @@ Başka bir makineyi bağlayın ve çalışma alanlarına her yerden erişin: mas
 <tr>
 <td width="50%" valign="middle">
 
-### Paradev CLI
+### Organon CLI
 
-Herhangi bir kabuktan betikleyin: tek bir ikili dosyayla çalışma alanları oluşturun, ajanlar başlatın, terminallerini okuyun ve otomasyonları yönetin. Bir ajan komut çalıştırabiliyorsa Paradev'i de yönetebilir.
+Herhangi bir kabuktan betikleyin: tek bir ikili dosyayla çalışma alanları oluşturun, ajanlar başlatın, terminallerini okuyun ve otomasyonları yönetin. Bir ajan komut çalıştırabiliyorsa Organon'i de yönetebilir.
 
 [Belgeler →](https://docs.paradev.com/cli/getting-started)
 
 </td>
 <td width="50%">
-  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="Paradev CLI ile bir çalışma alanı oluşturuluyor ve bir ajan başlatılıyor" width="100%" /></a>
+  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="Organon CLI ile bir çalışma alanı oluşturuluyor ve bir ajan başlatılıyor" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -180,7 +180,7 @@ Tek bir arama kutusundan herhangi bir çalışma alanına, eyleme veya ayara atl
 
 **Kutudan çıkanlar:**
 
-- **[Yerleşik beceriler](https://docs.paradev.com/skills)**: ajanlar `superset:*` becerileriyle önceden yüklü gelir (paralel ajanları orkestre etme, otomasyon zamanlama, geri bildirim gönderme, sorun teşhisi) ve başlatmada otomatik sağlanır
+- **[Yerleşik beceriler](https://docs.paradev.com/skills)**: ajanlar `organon:*` becerileriyle önceden yüklü gelir (paralel ajanları orkestre etme, otomasyon zamanlama, geri bildirim gönderme, sorun teşhisi) ve başlatmada otomatik sağlanır
 - **[Model seçici ve özel ajanlar](https://docs.paradev.com/agent-integration)**: başlatmada model ve akıl yürütme seviyesi seçin, kendi simgesiyle herhangi bir terminal ajanı ekleyin
 - **[Çalışma alanı kurulum betikleri](https://docs.paradev.com/setup-teardown-scripts)**: ortam kurulumunu, bağımlılık yüklemelerini ve geliştirme sunucularını çalışma alanı başına otomatikleştirin
 - **[Terminal ön ayarları](https://docs.paradev.com/terminal-presets)**: ajan ve kabuk düzenlerini kaydedin, tek tuşla açın
@@ -193,7 +193,7 @@ Tek bir arama kutusundan herhangi bir çalışma alanına, eyleme veya ayara atl
 
 ## Desteklenen Ajanlar
 
-Paradev, aşağıdakiler dahil CLI tabanlı her kodlama ajanıyla çalışır:
+Organon, aşağıdakiler dahil CLI tabanlı her kodlama ajanıyla çalışır:
 
 | Ajan | Durum |
 |:------|:-------|
@@ -220,7 +220,7 @@ Paradev, aşağıdakiler dahil CLI tabanlı her kodlama ajanıyla çalışır:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Tam destek |
 | Başka herhangi bir CLI ajanı | Yapılandırma gerektirmeden çalışır |
 
-Bir terminalde çalışıyorsa Paradev üzerinde de çalışır
+Bir terminalde çalışıyorsa Organon üzerinde de çalışır
 
 Ajanlar bir terminalden fazlasını elde eder:
 
@@ -237,8 +237,8 @@ Her yüzey aynı çalışma alanlarıyla konuşur; bir görevi uygulamada başla
 | Yüzey | Ne elde edersiniz |
 |:--------|:-------------|
 | [**Masaüstü Uygulaması**](https://github.com/paradevai/paradev/releases/latest) | Eksiksiz IDE: terminaller, fark görüntüleyici, uygulama içi tarayıcı, otomasyonlar |
-| [**CLI**](https://docs.paradev.com/cli/getting-started) | Herhangi bir kabuktan çalışma alanlarını, ajanları, terminalleri ve ana bilgisayarları yönetmek için tek bir `superset` ikili dosyası |
-| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | Node, Bun veya Deno üzerinden [`@superset_sh/sdk`](https://www.npmjs.com/package/@superset_sh/sdk) ile Paradev'i programatik olarak yönetin |
+| [**CLI**](https://docs.paradev.com/cli/getting-started) | Herhangi bir kabuktan çalışma alanlarını, ajanları, terminalleri ve ana bilgisayarları yönetmek için tek bir `organon` ikili dosyası |
+| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | Node, Bun veya Deno üzerinden [`@organon_sh/sdk`](https://www.npmjs.com/package/@organon_sh/sdk) ile Organon'i programatik olarak yönetin |
 | [**MCP Sunucusu**](https://docs.paradev.com/mcp) | Claude Code, Codex, Cursor ve diğer ajanların çalışma alanlarını kendilerinin oluşturup yönetmesine izin verin |
 
 CLI, masaüstü uygulamasıyla birlikte gelir; tek başına da kurabilirsiniz:
@@ -246,7 +246,7 @@ CLI, masaüstü uygulamasıyla birlikte gelir; tek başına da kurabilirsiniz:
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install organonai/tap/organon
 ```
 
 Ajanlarınızı telefonunuzdan kontrol edebilmeniz için bir iOS uygulaması da yakında geliyor.
@@ -255,17 +255,17 @@ Ajanlarınızı telefonunuzdan kontrol edebilmeniz için bir iOS uygulaması da 
 
 Masaüstü uygulamasını indirin:
 
-- **macOS**: [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-x64.dmg)
-- **Linux**: [x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Superset-x86_64.AppImage) (deneysel; birincil hedef macOS)
+- **macOS**: [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-x64.dmg)
+- **Linux**: [x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Organon-x86_64.AppImage) (deneysel; birincil hedef macOS)
 - **Windows**: henüz mevcut değil
 - [Tüm derlemeler](https://github.com/paradevai/paradev/releases/latest)
 
-Kurulu olması gereken tek şey [Git](https://git-scm.com/). [gh](https://cli.github.com/) isteğe bağlıdır ve PR iş akışlarının kilidini açar; Paradev sizin için kurmayı önerir.
+Kurulu olması gereken tek şey [Git](https://git-scm.com/). [gh](https://cli.github.com/) isteğe bağlıdır ve PR iş akışlarının kilidini açar; Organon sizin için kurmayı önerir.
 
 ## Geliştirme
 
-Paradev üzerinde çalışmak veya bir PR ile katkıda bulunmak mı istiyorsunuz? Depoyu klonlayın,
-kurulu Paradev uygulamasına ekleyin ve değişikliğiniz için bir çalışma alanı oluşturun:
+Organon üzerinde çalışmak veya bir PR ile katkıda bulunmak mı istiyorsunuz? Depoyu klonlayın,
+kurulu Organon uygulamasına ekleyin ve değişikliğiniz için bir çalışma alanı oluşturun:
 
 ```bash
 git clone https://github.com/paradevai/paradev.git
@@ -274,17 +274,17 @@ git clone https://github.com/paradevai/paradev.git
 Ardından o çalışma alanı terminalinden geliştirme kurulumunu çalıştırın:
 
 ```bash
-./.paradev/setup.local.sh
+./.organon/setup.local.sh
 bun run dev
 ```
 
 `setup.local.sh` betiğini her yeni worktree'de bir kez çalıştırın. Betik, çalışma alanına özgü
 uygulama kimliğini ve portları yapılandırır; böylece geliştirme masaüstü uygulaması, kurulu
-Paradev uygulaması ve diğer geliştirme worktree'leriyle yan yana çalışabilir.
+Organon uygulaması ve diğer geliştirme worktree'leriyle yan yana çalışabilir.
 
 Neon hesabı veya üçüncü taraf kimlik bilgileri gerekmez. `setup.local.sh`, Docker üzerinden
 yerel bir Postgres + Electric yığını başlatır ve bir geliştirme hesabı oluşturur.
-**"Sign in as dev"** düğmesiyle (veya `admin@local.test` / `supersetdev`) oturum açın.
+**"Sign in as dev"** düğmesiyle (veya `admin@local.test` / `organondev`) oturum açın.
 
 Önkoşullar: [Bun](https://bun.sh/) v1.4.3+ (`.bun-version` dosyasında sabitlenmiştir), `docker`, `jq` ve `bun dev` komutunun yerel HTTPS proxy'si olarak çalıştırdığı `caddy` (`brew install jq caddy && caddy trust`).
 
@@ -292,13 +292,13 @@ Tam kılavuz için [**DEVELOPMENT.md**](../DEVELOPMENT.md) dosyasına bakın: ku
 
 ## Yapılandırma
 
-Çalışma alanı kurulum, kaldırma ve çalıştırma betiklerini `.paradev/config.json` dosyasında yapılandırın. [Tam belgelere](https://docs.paradev.com/setup-teardown-scripts) bakın.
+Çalışma alanı kurulum, kaldırma ve çalıştırma betiklerini `.organon/config.json` dosyasında yapılandırın. [Tam belgelere](https://docs.paradev.com/setup-teardown-scripts) bakın.
 
 ```json
 {
-  "setup": ["./.paradev/setup.sh"],
-  "teardown": ["./.paradev/teardown.sh"],
-  "run": ["./.paradev/run.sh"]
+  "setup": ["./.organon/setup.sh"],
+  "teardown": ["./.organon/teardown.sh"],
+  "run": ["./.organon/run.sh"]
 }
 ```
 
@@ -328,15 +328,15 @@ Klavye kısayolları **Ayarlar → Klavye kısayolları** (⌘/) üzerinden öze
 Katkılarınızı bekliyoruz! Kurulum ve PR açma adımları için [CONTRIBUTING.md](../CONTRIBUTING.md) dosyasına bakın. Hatalar ve özellik istekleri [issues](https://github.com/paradevai/paradev/issues) sayfasına gider.
 
 <a href="https://github.com/paradevai/paradev/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=paradevai/paradev" />
+  <img src="https://contrib.rocks/image?repo=organonai/organon" />
 </a>
 
 ## Topluluk
 
-Yardım almak, geri bildirim paylaşmak ve diğer kullanıcılarla bağlantı kurmak için Paradev topluluğuna katılın:
+Yardım almak, geri bildirim paylaşmak ve diğer kullanıcılarla bağlantı kurmak için Organon topluluğuna katılın:
 
 - **[Discord](https://discord.gg/cZeD9WYcV7)**: ekiple ve toplulukla sohbet edin
-- **[Twitter](https://x.com/paradevai)**: güncellemeler ve duyurular için takip edin
+- **[Twitter](https://x.com/organonai)**: güncellemeler ve duyurular için takip edin
 - **[GitHub Issues](https://github.com/paradevai/paradev/issues)**: hata bildirin ve özellik isteyin
 - **[GitHub Discussions](https://github.com/paradevai/paradev/discussions)**: soru sorun ve fikirlerinizi paylaşın
 

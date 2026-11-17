@@ -8,7 +8,7 @@ import type {
 	Turn,
 	TurnError,
 	Usage,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import { classifyTurnFailure } from "../../turnFailure";
 import type { AdapterEvent } from "../../types";
 import {

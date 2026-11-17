@@ -1,10 +1,10 @@
-import { WebClient } from "@slack/web-api";
-import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
+import { getBrowserApiUrl } from "@organon/shared/browser-api-url";
 import {
 	connectorMethod,
 	requireConnector,
 	upsertConnection,
-} from "@superset/trpc/connectors";
+} from "@organon/trpc/connectors";
+import { WebClient } from "@slack/web-api";
 
 import { env } from "@/env";
 import { posthog } from "@/lib/analytics";

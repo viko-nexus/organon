@@ -1,16 +1,16 @@
-import type { DurableEnvelope } from "@superset/chat/protocol";
+import type { DurableEnvelope } from "@organon/chat/protocol";
 import {
 	type ChatDb,
 	type ChatRuntime,
 	chatJournal,
 	chatSyncState,
 	readSessionRow,
-} from "@superset/chat-runtime";
+} from "@organon/chat-runtime";
 import {
 	MAX_PUSH_BYTES,
 	MAX_PUSH_EVENTS,
 	pushSessionSchema,
-} from "@superset/trpc/chat-history-schema";
+} from "@organon/trpc/chat-history-schema";
 import { and, asc, eq, gt } from "drizzle-orm";
 import { z } from "zod";
 import type { ApiClient } from "../types";

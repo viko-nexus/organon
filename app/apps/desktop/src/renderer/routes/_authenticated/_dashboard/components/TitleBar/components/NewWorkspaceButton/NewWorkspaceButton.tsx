@@ -2,8 +2,8 @@ import { useLingui } from "@lingui/react/macro";
 import {
 	HEADER_ICON_BUTTON_CLASS,
 	HEADER_ICON_STROKE_WIDTH,
-} from "@superset/ui/lib/header-controls";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+} from "@organon/ui/lib/header-controls";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { SquarePen } from "lucide-react";
 import { HotkeyLabel } from "renderer/hotkeys";
 import { useOpenNewWorkspaceInViewedProject } from "renderer/routes/_authenticated/_dashboard/hooks/useOpenNewWorkspaceInViewedProject";

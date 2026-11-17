@@ -1,10 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
-import { acpHarnessForPreset, acpStartModes } from "@superset/chat/core";
-import { errorMessage } from "@superset/i18n/errors";
-import type { RendererContext } from "@superset/panes";
-import { hostRemembersChatSelections } from "@superset/shared/host-version";
-import { toast } from "@superset/ui/sonner";
-import { useWorkspaceClient } from "@superset/workspace-client";
+import { acpHarnessForPreset, acpStartModes } from "@organon/chat/core";
+import { errorMessage } from "@organon/i18n/errors";
+import type { RendererContext } from "@organon/panes";
+import { hostRemembersChatSelections } from "@organon/shared/host-version";
+import { toast } from "@organon/ui/sonner";
+import { useWorkspaceClient } from "@organon/workspace-client";
 import { useCallback } from "react";
 import { useHostServiceInfo } from "renderer/hooks/host-service/useHostServiceInfo";
 import type { ChatPaneData, PaneViewerData } from "../../../../types";

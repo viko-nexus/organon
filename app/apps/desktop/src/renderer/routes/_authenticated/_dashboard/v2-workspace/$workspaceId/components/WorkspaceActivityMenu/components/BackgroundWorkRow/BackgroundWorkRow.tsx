@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { formatAge } from "@superset/i18n/format";
-import { Spinner } from "@superset/ui/spinner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+import { formatAge } from "@organon/i18n/format";
+import { Spinner } from "@organon/ui/spinner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { Square, SquareTerminal } from "lucide-react";
 import type { BackgroundWork } from "../../utils/collectBackgroundWork";
 

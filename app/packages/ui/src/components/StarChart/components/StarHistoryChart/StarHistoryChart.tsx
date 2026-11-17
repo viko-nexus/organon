@@ -4,7 +4,7 @@ import { useLingui } from "@lingui/react/macro";
 import {
 	formatStarCount,
 	type StarHistoryPoint,
-} from "@superset/shared/github-stars";
+} from "@organon/shared/github-stars";
 import { useId } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {

@@ -1,7 +1,7 @@
 import { renameSync } from "node:fs";
 import { readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { ATTACHMENT_RETENTION_DAYS } from "@superset/shared/attachment-limits";
+import { ATTACHMENT_RETENTION_DAYS } from "@organon/shared/attachment-limits";
 import {
 	FILE_ID_INDEX_DIR,
 	getAttachmentsRoot,

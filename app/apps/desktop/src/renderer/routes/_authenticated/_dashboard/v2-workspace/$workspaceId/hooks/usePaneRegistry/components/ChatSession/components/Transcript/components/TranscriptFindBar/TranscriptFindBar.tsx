@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { Spinner } from "@superset/ui/spinner";
-import { cn } from "@superset/ui/utils";
+import { Spinner } from "@organon/ui/spinner";
+import { cn } from "@organon/ui/utils";
 import { type KeyboardEvent, type RefObject, useEffect } from "react";
 import { HiChevronDown, HiChevronUp, HiMiniXMark } from "react-icons/hi2";
 import { FindButton } from "./components/FindButton";

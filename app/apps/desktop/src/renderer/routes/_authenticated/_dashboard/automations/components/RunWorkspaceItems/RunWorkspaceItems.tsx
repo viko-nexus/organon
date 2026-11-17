@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { CommandItem } from "@superset/ui/command";
+import { CommandItem } from "@organon/ui/command";
 import { HiCheck } from "react-icons/hi2";
 import { LuPlus, LuRepeat } from "react-icons/lu";
 

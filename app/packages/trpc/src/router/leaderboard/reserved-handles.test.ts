@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { SUPPORTED_LOCALES } from "@superset/i18n/locales";
+import { SUPPORTED_LOCALES } from "@organon/i18n/locales";
 import {
 	HANDLE_PATTERN,
 	isProfileHandle,

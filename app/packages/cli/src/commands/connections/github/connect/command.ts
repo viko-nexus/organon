@@ -1,4 +1,4 @@
-import { boolean, CLIError } from "@superset/cli-framework";
+import { boolean, CLIError } from "@organon/cli-framework";
 import { command } from "../../../../lib/command";
 import { canReachDesktop, openUrl } from "../../../../lib/open-url";
 
@@ -17,7 +17,7 @@ export default command({
 		if (existing) {
 			return {
 				data: { connection: existing },
-				message: `Already connected as ${existing.login}. To switch accounts, run: superset connections github disconnect`,
+				message: `Already connected as ${existing.login}. To switch accounts, run: organon connections github disconnect`,
 			};
 		}
 		const { url } = await ctx.api.githubUser.connect.mutate();
@@ -49,7 +49,7 @@ export default command({
 		}
 		throw new CLIError(
 			"GitHub was not connected in 5 minutes",
-			"Run: superset connections github connect",
+			"Run: organon connections github connect",
 		);
 	},
 });

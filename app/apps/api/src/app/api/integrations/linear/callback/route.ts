@@ -1,14 +1,14 @@
 import { LinearClient } from "@linear/sdk";
-import { db } from "@superset/db/client";
-import { organizations } from "@superset/db/schema";
-import { findOrgMembership } from "@superset/db/utils";
-import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
+import { db } from "@organon/db/client";
+import { organizations } from "@organon/db/schema";
+import { findOrgMembership } from "@organon/db/utils";
+import { getBrowserApiUrl } from "@organon/shared/browser-api-url";
 import {
 	connectorMethod,
 	requireConnector,
 	upsertConnection,
-} from "@superset/trpc/connectors";
-import { linearTokenResponseSchema } from "@superset/trpc/integrations/linear";
+} from "@organon/trpc/connectors";
+import { linearTokenResponseSchema } from "@organon/trpc/integrations/linear";
 import { eq } from "drizzle-orm";
 import { env } from "@/env";
 import { STATE_COOKIES } from "@/lib/integrations/oauthFlow";

@@ -1,18 +1,18 @@
-import { PluginError } from "@superset/agent-setup";
-import { CLIError } from "@superset/cli-framework";
+import { PluginError } from "@organon/agent-setup";
+import { CLIError } from "@organon/cli-framework";
 
 function commandHint(error: PluginError): string | undefined {
 	switch (error.code) {
 		case "not-found":
-			return "Run: superset plugins list --available";
+			return "Run: organon plugins list --available";
 		case "ambiguous":
 			return `Name one with --marketplace <name>, or ${error.plugin}@<marketplace>.`;
 		case "already-installed":
-			return `Run: superset plugins install ${error.plugin} --update`;
+			return `Run: organon plugins install ${error.plugin} --update`;
 		case "not-installed":
-			return `Run: superset plugins install ${error.plugin}`;
+			return `Run: organon plugins install ${error.plugin}`;
 		case "marketplace-not-installed":
-			return "Run: superset plugins marketplace add <owner/repo>";
+			return "Run: organon plugins marketplace add <owner/repo>";
 		default:
 			return undefined;
 	}

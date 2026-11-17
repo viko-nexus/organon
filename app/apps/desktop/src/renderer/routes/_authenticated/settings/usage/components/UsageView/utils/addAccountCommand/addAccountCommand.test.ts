@@ -13,14 +13,14 @@ describe("addAccountCommand", () => {
 
 	it("signs Claude into the Console and marks the dir only after success", () => {
 		expect(addAccountCommand("claude", "api", "api_key")).toBe(
-			'mkdir -p "$HOME/.claude-api" && CLAUDE_CONFIG_DIR="$HOME/.claude-api" claude auth login --console && printf claude > "$HOME/.claude-api"/.superset-api-billing',
+			'mkdir -p "$HOME/.claude-api" && CLAUDE_CONFIG_DIR="$HOME/.claude-api" claude auth login --console && printf claude > "$HOME/.claude-api"/.organon-api-billing',
 		);
 	});
 
 	it("prompts for the Codex key with echo off and pipes it on stdin", () => {
 		const command = addAccountCommand("codex", "api", "api_key");
 		expect(command).toBe(
-			`mkdir -p "$HOME/.codex-api" && (printf 'OpenAI API key: ' && read -rs OPENAI_KEY && echo && printf '%s' "$OPENAI_KEY" | CODEX_HOME="$HOME/.codex-api" codex login --with-api-key && printf codex > "$HOME/.codex-api"/.superset-api-billing; SUPERSET_LOGIN_STATUS=$?; unset OPENAI_KEY; exit "$SUPERSET_LOGIN_STATUS")`,
+			`mkdir -p "$HOME/.codex-api" && (printf 'OpenAI API key: ' && read -rs OPENAI_KEY && echo && printf '%s' "$OPENAI_KEY" | CODEX_HOME="$HOME/.codex-api" codex login --with-api-key && printf codex > "$HOME/.codex-api"/.organon-api-billing; ORGANON_LOGIN_STATUS=$?; unset OPENAI_KEY; exit "$ORGANON_LOGIN_STATUS")`,
 		);
 		// The marker must follow the login's own exit status, not the unset.
 		expect(command.indexOf("printf codex")).toBeLessThan(

@@ -12,7 +12,7 @@ const WORKSPACE = {
 	id: "b502bf30-8693-4815-be65-795035e0ce5f",
 	organizationId: "org-1",
 	projectId: "proj-1",
-	projectName: "Paradev",
+	projectName: "Organon",
 	hostId: "host-1",
 	name: "ludicrous-candytuft",
 	branch: "setup",
@@ -21,7 +21,7 @@ const WORKSPACE = {
 	taskId: null,
 	createdAt: new Date("2026-04-24T22:00:41.950Z"),
 	updatedAt: new Date("2026-04-24T22:00:41.950Z"),
-	worktreePath: "/home/me/.superset/worktrees/proj-1/setup",
+	worktreePath: "/home/me/.organon/worktrees/proj-1/setup",
 	worktreeExists: true,
 };
 
@@ -55,16 +55,16 @@ function invoke(args: { id?: string }, options: { field?: string } = {}) {
 }
 
 beforeEach(() => {
-	previousWorkspaceId = process.env.SUPERSET_WORKSPACE_ID;
-	delete process.env.SUPERSET_WORKSPACE_ID;
+	previousWorkspaceId = process.env.ORGANON_WORKSPACE_ID;
+	delete process.env.ORGANON_WORKSPACE_ID;
 });
 
 afterEach(() => {
 	workspaces = [];
 	if (previousWorkspaceId === undefined) {
-		delete process.env.SUPERSET_WORKSPACE_ID;
+		delete process.env.ORGANON_WORKSPACE_ID;
 	} else {
-		process.env.SUPERSET_WORKSPACE_ID = previousWorkspaceId;
+		process.env.ORGANON_WORKSPACE_ID = previousWorkspaceId;
 	}
 });
 
@@ -76,15 +76,15 @@ describe("workspaces get", () => {
 			message: string;
 		};
 		expect(result.data.name).toBe("ludicrous-candytuft");
-		expect(result.data.projectName).toBe("Paradev");
+		expect(result.data.projectName).toBe("Organon");
 		expect(result.data.hostName).toBe("Town-Hall");
 		expect(result.data.worktreePath).toBe(WORKSPACE.worktreePath);
 		expect(result.message).toContain("name");
 		expect(result.message).toContain("ludicrous-candytuft");
 	});
 
-	test("defaults the id to $SUPERSET_WORKSPACE_ID when no arg is given", async () => {
-		process.env.SUPERSET_WORKSPACE_ID = WORKSPACE.id;
+	test("defaults the id to $ORGANON_WORKSPACE_ID when no arg is given", async () => {
+		process.env.ORGANON_WORKSPACE_ID = WORKSPACE.id;
 		workspaces = [WORKSPACE];
 		const result = (await invoke({})) as { data: Record<string, unknown> };
 		expect(result.data.id).toBe(WORKSPACE.id);

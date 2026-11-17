@@ -1,6 +1,6 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { cn } from "@superset/ui/utils";
+import { i18n } from "@organon/i18n";
+import { cn } from "@organon/ui/utils";
 import { LuArrowRight, LuArrowUpRight } from "react-icons/lu";
 import { ClickHint, usePullRequestLinkPolicy } from "renderer/lib/clickPolicy";
 import {

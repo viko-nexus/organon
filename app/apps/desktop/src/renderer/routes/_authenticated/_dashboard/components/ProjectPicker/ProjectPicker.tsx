@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { useState } from "react";
 import { LuPlus } from "react-icons/lu";
 import { SiLinear } from "react-icons/si";

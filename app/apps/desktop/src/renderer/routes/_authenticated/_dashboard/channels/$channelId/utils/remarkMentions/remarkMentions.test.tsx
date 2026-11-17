@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { ChatMarkdown } from "@superset/chat-ui/ChatMarkdown";
+import { ChatMarkdown } from "@organon/chat-ui/ChatMarkdown";
 import type { ComponentProps } from "react";
 import { renderToString } from "react-dom/server";
 import { remarkChannelRefs, remarkMentions } from "./remarkMentions";

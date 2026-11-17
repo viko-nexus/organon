@@ -1,4 +1,4 @@
-import type { PullRequestDetailRead } from "@superset/shared/pull-request-detail";
+import type { PullRequestDetailRead } from "@organon/shared/pull-request-detail";
 
 export function cloudPullRequestRead(
 	overrides: Partial<PullRequestDetailRead["pullRequest"]> = {},

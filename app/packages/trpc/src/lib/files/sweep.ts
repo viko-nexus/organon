@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { attachments, files } from "@superset/db/schema";
-import { fileOriginalKey } from "@superset/shared/usercontent";
+import { db } from "@organon/db/client";
+import { attachments, files } from "@organon/db/schema";
+import { fileOriginalKey } from "@organon/shared/usercontent";
 import { and, eq, inArray, isNull, lt } from "drizzle-orm";
 import { deleteObjects } from "../r2";
 

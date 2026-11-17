@@ -41,7 +41,7 @@ interface ChromeStorageGlobal {
  * outside its own body.
  */
 export function shimChromeStorage(extensionPagesOnly: boolean): void {
-	const SYNC_PREFIX = "__superset_storage_sync__:";
+	const SYNC_PREFIX = "__organon_storage_sync__:";
 	const SYNC_QUOTA = {
 		QUOTA_BYTES: 102400,
 		QUOTA_BYTES_PER_ITEM: 8192,
@@ -62,7 +62,7 @@ export function shimChromeStorage(extensionPagesOnly: boolean): void {
 	const storage = chrome?.storage;
 	const local = storage?.local;
 	const nativeOnChanged = storage?.onChanged;
-	const shimmed = Symbol.for("superset.chromeStorageShim");
+	const shimmed = Symbol.for("organon.chromeStorageShim");
 	if (!chrome || !storage || !local || !nativeOnChanged) return;
 	if ((storage as Record<symbol, unknown>)[shimmed]) return;
 

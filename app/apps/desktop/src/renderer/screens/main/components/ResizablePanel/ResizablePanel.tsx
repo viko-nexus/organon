@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 interface ResizablePanelProps {

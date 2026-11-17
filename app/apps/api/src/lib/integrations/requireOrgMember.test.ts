@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { auth } from "@superset/auth/server";
-import * as dbUtils from "@superset/db/utils";
+import { auth } from "@organon/auth/server";
+import * as dbUtils from "@organon/db/utils";
 import { stub } from "../../../test/stub";
 import { requireOrgMember } from "./requireOrgMember";
 

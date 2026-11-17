@@ -1,9 +1,9 @@
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import { type ApiClient, createApiClient } from "./api-client";
 import {
+	type OrganonConfig,
 	readConfig,
 	resolveOrganizationId,
-	type SupersetConfig,
 } from "./config";
 import { readHostApiToken } from "./host-api-token";
 import {
@@ -25,7 +25,7 @@ export type AuthSource =
 	| "signed_out";
 
 export type ResolvedAuth = {
-	config: SupersetConfig;
+	config: OrganonConfig;
 	api: ApiClient;
 	bearer: string;
 	authSource: AuthSource;
@@ -40,10 +40,10 @@ export async function resolveAuth(
 ): Promise<ResolvedAuth> {
 	let config = readConfig();
 
-	// An explicit --api-key wins; otherwise SUPERSET_API_KEY env acts as an
+	// An explicit --api-key wins; otherwise ORGANON_API_KEY env acts as an
 	// override for this invocation (headless/CI). Both beat stored config/OAuth.
 	const overrideKey =
-		apiKeyOption?.trim() || process.env.SUPERSET_API_KEY?.trim();
+		apiKeyOption?.trim() || process.env.ORGANON_API_KEY?.trim();
 	let bearer: string | undefined;
 	let authSource: AuthSource;
 	const hostToken =
@@ -72,7 +72,7 @@ export async function resolveAuth(
 			bearer = auth.accessToken;
 		}
 		authSource = "oauth";
-	} else if (process.env.SUPERSET_SANDBOX_WORKSPACE_ID) {
+	} else if (process.env.ORGANON_SANDBOX_WORKSPACE_ID) {
 		// A cloud workspace holds no credential: the firewall adds one to
 		// requests for the API, and it names the workspace rather than a
 		// person. Nothing to send from here, and nothing to refresh.
@@ -84,12 +84,12 @@ export async function resolveAuth(
 	} else {
 		throw new CLIError(
 			NOT_LOGGED_IN,
-			"Run: superset auth login (or set SUPERSET_API_KEY)",
+			"Run: organon auth login (or set ORGANON_API_KEY)",
 		);
 	}
 
 	const organizationId = resolveOrganizationId(config);
-	const resolvedConfig: SupersetConfig = { ...config, organizationId };
+	const resolvedConfig: OrganonConfig = { ...config, organizationId };
 
 	const api = createApiClient({ bearer, organizationId });
 	return { config: resolvedConfig, api, bearer, authSource };
@@ -98,21 +98,21 @@ export async function resolveAuth(
 function refreshFailureToCLIError(error: unknown): CLIError {
 	if (error instanceof RefreshInProgressError) {
 		return new CLIError(
-			"Another superset command is renewing the login",
+			"Another organon command is renewing the login",
 			"Retry in a few seconds",
 		);
 	}
 	if (error instanceof ServerUnreachableError) {
 		return new CLIError(
-			"Could not reach Paradev to renew the login",
+			"Could not reach Organon to renew the login",
 			"Check your connection and retry",
 		);
 	}
 	if (error instanceof SessionExpiredError) {
-		return new CLIError("Session expired", "Run: superset auth login");
+		return new CLIError("Session expired", "Run: organon auth login");
 	}
 	return new CLIError(
 		"Could not renew the login",
-		"Retry in a minute. If it keeps failing, run: superset auth login",
+		"Retry in a minute. If it keeps failing, run: organon auth login",
 	);
 }

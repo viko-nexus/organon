@@ -117,7 +117,7 @@ describe("cloud agent launch", () => {
 		const env = cloudAgentLaunchToEnv(launch);
 		expect(readCloudAgentLaunch(env)?.terminalId).toBe(terminalId);
 		expect(
-			readCloudAgentLaunch({ ...env, SUPERSET_SANDBOX_AGENT_TERMINAL_ID: "x" })
+			readCloudAgentLaunch({ ...env, ORGANON_SANDBOX_AGENT_TERMINAL_ID: "x" })
 				?.terminalId,
 		).toBeUndefined();
 		expect((await describeCloudAgentLaunch(launch))?.terminalId).toBe(
@@ -136,7 +136,7 @@ describe("cloud agent launch", () => {
 		expect(
 			readCloudAgentLaunch({
 				...env,
-				SUPERSET_SANDBOX_AGENT_AUTOMATION_RUN_ID: "not-a-uuid",
+				ORGANON_SANDBOX_AGENT_AUTOMATION_RUN_ID: "not-a-uuid",
 			})?.automationRunId,
 		).toBeUndefined();
 	});

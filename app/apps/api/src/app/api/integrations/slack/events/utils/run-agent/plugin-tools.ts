@@ -7,7 +7,7 @@ import {
 	PluginTargetError,
 	resolveTarget,
 	targetKey,
-} from "@superset/trpc/plugins-proxy";
+} from "@organon/trpc/plugins-proxy";
 
 export type ToolDefinition = Tool;
 

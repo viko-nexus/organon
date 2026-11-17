@@ -1,12 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { SelectScreenshot } from "@superset/local-db";
+import type { SelectScreenshot } from "@organon/local-db";
 import {
 	ContextMenu,
 	ContextMenuContent,
 	ContextMenuItem,
 	ContextMenuTrigger,
-} from "@superset/ui/context-menu";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/context-menu";
+import { cn } from "@organon/ui/utils";
 import { LuCopy, LuMessageSquarePlus } from "react-icons/lu";
 import { DeviceControlButton } from "../../../DeviceControlButton";
 import { useScreenshotActions } from "./hooks/useScreenshotActions";

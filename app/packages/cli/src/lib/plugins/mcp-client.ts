@@ -1,8 +1,8 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { CLIError } from "@superset/cli-framework";
-import { ORGANIZATION_HEADER } from "@superset/shared/constants";
-import { DEFAULT_MARKETPLACE } from "@superset/shared/plugins";
+import { CLIError } from "@organon/cli-framework";
+import { ORGANIZATION_HEADER } from "@organon/shared/constants";
+import { DEFAULT_MARKETPLACE } from "@organon/shared/plugins";
 import { getApiUrl } from "../config";
 
 export interface PluginRef {
@@ -43,7 +43,7 @@ export async function connectPluginMcp(
 	connection?: string,
 ): Promise<{ client: Client; ref: PluginRef }> {
 	const ref = parsePluginRef(name);
-	const client = new Client({ name: "superset-cli", version: "1.0.0" });
+	const client = new Client({ name: "organon-cli", version: "1.0.0" });
 	try {
 		await client.connect(
 			new StreamableHTTPClientTransport(pluginMcpUrl(ref, connection), {
@@ -59,8 +59,8 @@ export async function connectPluginMcp(
 		// connected" is the wrong hint for that: it is connected twice, which is
 		// the problem.
 		const hint = message.includes("AMBIGUOUS_CONNECTION")
-			? `Pass --account <id> to pick one. Run: superset plugins list  (the CONNECTION column holds the id)`
-			: "Run: superset plugins list  (check the plugin is installed and connected)";
+			? `Pass --account <id> to pick one. Run: organon plugins list  (the CONNECTION column holds the id)`
+			: "Run: organon plugins list  (check the plugin is installed and connected)";
 		throw new CLIError(
 			`Could not reach the "${ref.plugin}" plugin: ${message}`,
 			hint,

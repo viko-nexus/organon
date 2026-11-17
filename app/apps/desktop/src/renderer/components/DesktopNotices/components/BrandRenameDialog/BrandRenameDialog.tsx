@@ -1,21 +1,21 @@
 import { Trans } from "@lingui/react/macro";
-import { formatCurrency } from "@superset/i18n/format";
-import { BRAND } from "@superset/shared/brand";
-import { COMPANY } from "@superset/shared/constants";
-import { Button } from "@superset/ui/button";
+import { formatCurrency } from "@organon/i18n/format";
+import { BRAND } from "@organon/shared/brand";
+import { COMPANY } from "@organon/shared/constants";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
 	DialogFooter,
 	DialogTitle,
-} from "@superset/ui/dialog";
+} from "@organon/ui/dialog";
 import { useReducedMotion } from "framer-motion";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-import revealFilm from "./assets/paradev-reveal-dialog.mp4";
-import revealEndFrame from "./assets/paradev-reveal-dialog-end.jpg";
+import revealFilm from "./assets/organon-reveal-dialog.mp4";
+import revealEndFrame from "./assets/organon-reveal-dialog-end.jpg";
 
-const ANNOUNCEMENT_URL = `${COMPANY.MARKETING_URL}/blog/superset-is-now-paradev`;
+const ANNOUNCEMENT_URL = `${COMPANY.MARKETING_URL}/blog/organon-is-now-organon`;
 const SEED_AMOUNT_USD = 11_500_000;
 
 interface BrandRenameDialogProps {

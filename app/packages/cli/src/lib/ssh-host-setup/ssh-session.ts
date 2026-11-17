@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import { shellQuote } from "../shell-quote";
 import { sshFailureHint } from "./ssh-failure-hint";
 
@@ -35,7 +35,7 @@ export class SshSession {
 		}
 		// A short path: a unix socket path is limited to about 100 bytes.
 		const controlDir = mkdtempSync(
-			join(process.platform === "darwin" ? "/tmp" : tmpdir(), "superset-ssh-"),
+			join(process.platform === "darwin" ? "/tmp" : tmpdir(), "organon-ssh-"),
 		);
 		const session = new SshSession(target, controlDir);
 		const child = Bun.spawn(

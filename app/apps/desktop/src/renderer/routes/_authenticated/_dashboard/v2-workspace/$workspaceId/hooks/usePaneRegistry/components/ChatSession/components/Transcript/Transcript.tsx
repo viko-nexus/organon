@@ -3,21 +3,21 @@ import type {
 	OutboxEntry,
 	SessionSnapshot,
 	TurnGroup,
-} from "@superset/chat/core";
+} from "@organon/chat/core";
 import type {
 	ApprovalRequest,
 	Decision,
 	ToolCall,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import {
 	MessageScroller,
 	useMessageScroller,
 	useMessageScrollerScrollable,
-} from "@superset/chat-ui/MessageScroller";
-import { ScrollToBottomButton } from "@superset/chat-ui/ScrollToBottomButton";
-import { Button } from "@superset/ui/button";
-import { Spinner } from "@superset/ui/spinner";
-import { cn } from "@superset/ui/utils";
+} from "@organon/chat-ui/MessageScroller";
+import { ScrollToBottomButton } from "@organon/chat-ui/ScrollToBottomButton";
+import { Button } from "@organon/ui/button";
+import { Spinner } from "@organon/ui/spinner";
+import { cn } from "@organon/ui/utils";
 import {
 	type CSSProperties,
 	type KeyboardEvent,

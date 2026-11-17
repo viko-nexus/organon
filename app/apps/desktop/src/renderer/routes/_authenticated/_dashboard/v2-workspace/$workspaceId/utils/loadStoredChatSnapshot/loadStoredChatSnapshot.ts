@@ -2,8 +2,8 @@ import {
 	emptySnapshot,
 	reduceMany,
 	type SessionSnapshot,
-} from "@superset/chat/core";
-import type { Envelope } from "@superset/chat/protocol";
+} from "@organon/chat/core";
+import type { Envelope } from "@organon/chat/protocol";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
 
 const PAGE_SIZE = 1000;

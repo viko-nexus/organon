@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import { LuMail } from "react-icons/lu";
 import { useUserPresence } from "renderer/stores/org-presence";
 import { useOrgMember } from "../../hooks/useOrgMember";

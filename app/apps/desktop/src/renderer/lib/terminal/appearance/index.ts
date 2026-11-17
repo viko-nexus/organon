@@ -32,7 +32,7 @@ interface TerminalFontSettings {
 	terminalCursorBlink?: boolean | null;
 }
 
-const TERMINAL_FONT_FAMILY_CSS_VARIABLE = "--superset-terminal-font-family";
+const TERMINAL_FONT_FAMILY_CSS_VARIABLE = "--organon-terminal-font-family";
 
 export function applyTerminalFontFamilyCssVariable(
 	element: HTMLElement,

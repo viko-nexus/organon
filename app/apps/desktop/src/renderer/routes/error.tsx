@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -44,7 +44,7 @@ export function ErrorPage({ error, info }: ErrorComponentProps) {
 						</h1>
 						<p className="text-sm text-muted-foreground">
 							<Trans>
-								Paradev hit an unexpected error. Reload to try again.
+								Organon hit an unexpected error. Reload to try again.
 							</Trans>
 						</p>
 					</div>

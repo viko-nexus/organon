@@ -15,8 +15,8 @@ const scratch: string[] = [];
 function fixture() {
 	const dir = mkdtempSync(join(tmpdir(), "atomic-replace-"));
 	scratch.push(dir);
-	const installRoot = join(dir, "superset");
-	const newRoot = join(dir, "superset.update");
+	const installRoot = join(dir, "organon");
+	const newRoot = join(dir, "organon.update");
 	mkdirSync(join(installRoot, "bin"), { recursive: true });
 	mkdirSync(join(newRoot, "bin"), { recursive: true });
 	writeFileSync(join(installRoot, "bin", "version"), "old");

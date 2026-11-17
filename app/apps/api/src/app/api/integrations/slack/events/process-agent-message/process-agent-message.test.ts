@@ -1,6 +1,6 @@
 import { beforeEach, expect, mock, test } from "bun:test";
-import { db } from "@superset/db/client";
-import * as connectors from "@superset/trpc/connectors";
+import { db } from "@organon/db/client";
+import * as connectors from "@organon/trpc/connectors";
 import { Client } from "@upstash/qstash";
 import { posthog } from "@/lib/analytics";
 import { stub } from "../../../../../../../test/stub";
@@ -762,7 +762,7 @@ test("a reply that names an unconnected plugin gets a Connect button after it", 
 	expect(postMessage).toHaveBeenCalledTimes(3);
 	expect(postMessage.mock.calls[2]?.[0]).toMatchObject({
 		thread_ts: "1.0",
-		text: "Linear isn't connected to your Paradev account yet.",
+		text: "Linear isn't connected to your Organon account yet.",
 		blocks: [
 			{ type: "section" },
 			{

@@ -1,4 +1,4 @@
-import { buildHostRoutingKey } from "@superset/shared/host-routing";
+import { buildHostRoutingKey } from "@organon/shared/host-routing";
 import type { DashboardSidebarWorkspaceHostType } from "../../types";
 
 interface PullRequestQueryHostRow {

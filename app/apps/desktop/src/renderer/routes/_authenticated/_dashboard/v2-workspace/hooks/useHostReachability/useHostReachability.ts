@@ -1,6 +1,6 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import type { HostConnectionStatus } from "@superset/workspace-client";
+import { i18n } from "@organon/i18n";
+import type { HostConnectionStatus } from "@organon/workspace-client";
 import {
 	useCallback,
 	useEffect,
@@ -44,7 +44,7 @@ function describeFailure(
 		return i18n._(
 			msg({
 				message:
-					"Try again, or restart the host service from the Paradev tray menu.",
+					"Try again, or restart the host service from the Organon tray menu.",
 			}),
 		);
 	}
@@ -60,7 +60,7 @@ function describeFailure(
 	if (probe.status === 503) {
 		return i18n._(
 			msg({
-				message: "Make sure the device is awake, online, and running Paradev.",
+				message: "Make sure the device is awake, online, and running Organon.",
 			}),
 		);
 	}
@@ -81,7 +81,7 @@ function describeFailure(
 	if (probe.status === 200) {
 		return i18n._(
 			msg({
-				message: "Please try again, or restart Paradev on that device.",
+				message: "Please try again, or restart Organon on that device.",
 			}),
 		);
 	}

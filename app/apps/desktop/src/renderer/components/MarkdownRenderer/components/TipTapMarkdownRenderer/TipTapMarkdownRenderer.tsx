@@ -1,6 +1,6 @@
 import "../../../../styles/hljs-github.css";
 
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import type { Fragment } from "@tiptap/pm/model";
 import { EditorState } from "@tiptap/pm/state";
 import { type Editor, EditorContent, useEditor } from "@tiptap/react";

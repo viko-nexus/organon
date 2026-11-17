@@ -1,4 +1,4 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { forwardRef, type ReactNode } from "react";
 
 /** One icon button in the message hover bar, with its tooltip. */

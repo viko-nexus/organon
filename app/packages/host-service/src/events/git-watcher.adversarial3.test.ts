@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
-import type { FsWatchEvent } from "@superset/workspace-fs/host";
+import type { FsWatchEvent } from "@organon/workspace-fs/host";
 import { DEBOUNCE_MS, type GitChangedEvent, GitWatcher } from "./git-watcher";
 
 /**

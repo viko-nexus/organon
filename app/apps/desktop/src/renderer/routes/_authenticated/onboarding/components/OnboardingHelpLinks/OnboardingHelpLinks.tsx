@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { COMPANY } from "@superset/shared/constants";
-import { Button } from "@superset/ui/button";
+import { COMPANY } from "@organon/shared/constants";
+import { Button } from "@organon/ui/button";
 import { HiOutlineArrowRightOnRectangle } from "react-icons/hi2";
 import { LuCircleHelp } from "react-icons/lu";
 import { useSignOut } from "renderer/hooks/useSignOut";

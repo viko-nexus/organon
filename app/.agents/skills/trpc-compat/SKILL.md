@@ -51,7 +51,7 @@ GROUP BY product, version ORDER BY product, version
 ```
 
 Zero rows is weak evidence for a rarely called procedure: 1% of a small number rounds to zero.
-Calls from web and from builds older than the `x-superset-client` header are not recorded.
+Calls from web and from builds older than the `x-organon-client` header are not recorded.
 
 ## 3. Pick the pattern
 

@@ -17,7 +17,7 @@ const MAX_ANCESTOR_DEPTH = 64;
  * and Codex's background shells spawn with a fresh session and no controlling
  * TTY, and once the wrapper shell exits the server is reparented to PID 1.
  * The ppid walk from the terminal's shell can't see it, but every descendant
- * still carries SUPERSET_TERMINAL_ID.
+ * still carries ORGANON_TERMINAL_ID.
  *
  * Environment is read afresh each scan. PID and PPID alone cannot identify a
  * process instance: a PID may be reused with the same parent between scans.

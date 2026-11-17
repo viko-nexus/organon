@@ -1,5 +1,5 @@
 "use client";
-import { useFormat } from "@superset/i18n/use-format";
+import { useFormat } from "@organon/i18n/use-format";
 
 import * as React from "react";
 import * as RechartsPrimitive from "recharts";

@@ -1,4 +1,4 @@
-import type { ConnectorMethod } from "@superset/shared/connectors";
+import type { ConnectorMethod } from "@organon/shared/connectors";
 import {
 	connectorMethod,
 	exchangeCode,
@@ -7,8 +7,8 @@ import {
 	requireConnector,
 	UnknownConnectorError,
 	upsertConnection,
-} from "@superset/trpc/connectors";
-import { decryptSecret } from "@superset/trpc/integrations/plugins";
+} from "@organon/trpc/connectors";
+import { decryptSecret } from "@organon/trpc/integrations/plugins";
 
 import { env } from "@/env";
 import { connectorStateCookie } from "@/lib/integrations/oauthFlow";

@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { v2Hosts, v2UsersHosts } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { v2Hosts, v2UsersHosts } from "@organon/db/schema";
 import { and, eq } from "drizzle-orm";
 import type { HostAsSeenByCreator } from "./cloud-workspace-access";
 

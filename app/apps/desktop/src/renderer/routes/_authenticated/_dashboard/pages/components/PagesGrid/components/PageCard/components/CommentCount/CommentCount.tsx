@@ -1,6 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { Link } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
 import type { CommentPreviewTrigger } from "../../hooks/useCommentPreview";

@@ -1,4 +1,4 @@
-import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
+import { getBrowserApiUrl } from "@organon/shared/browser-api-url";
 import { env } from "@/env";
 
 /**

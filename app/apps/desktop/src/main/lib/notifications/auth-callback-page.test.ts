@@ -4,7 +4,7 @@ import { renderAuthCallbackPage } from "./auth-callback-page";
 describe("renderAuthCallbackPage", () => {
 	it("escapes translated text so it cannot inject markup", () => {
 		const html = renderAuthCallbackPage({
-			appName: "Superset",
+			appName: "Organon",
 			title: "<script>alert(1)</script>",
 			description: `Tom & "Jerry's" <b>app</b>`,
 		});

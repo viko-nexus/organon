@@ -1,4 +1,4 @@
-import type { CreatePaneInput, WorkspaceStore } from "@superset/panes";
+import type { CreatePaneInput, WorkspaceStore } from "@organon/panes";
 import type { StoreApi } from "zustand/vanilla";
 import type { PaneViewerData } from "../../types";
 

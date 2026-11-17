@@ -1,7 +1,7 @@
-import { getConnector } from "@superset/shared/connectors";
-import { CANONICAL_URLS } from "@superset/shared/constants";
-import { withOwnDomainTwins } from "@superset/shared/own-domains";
-import { clientMetadataUrl, redirectUriFor } from "@superset/trpc/connectors";
+import { getConnector } from "@organon/shared/connectors";
+import { CANONICAL_URLS } from "@organon/shared/constants";
+import { withOwnDomainTwins } from "@organon/shared/own-domains";
+import { clientMetadataUrl, redirectUriFor } from "@organon/trpc/connectors";
 
 export async function GET(
 	_request: Request,
@@ -15,7 +15,7 @@ export async function GET(
 	return Response.json(
 		{
 			client_id: clientMetadataUrl(slug),
-			client_name: "Paradev",
+			client_name: "Organon",
 			client_uri: CANONICAL_URLS.MARKETING,
 			redirect_uris: withOwnDomainTwins([redirectUriFor(slug)]),
 			grant_types: ["authorization_code", "refresh_token"],

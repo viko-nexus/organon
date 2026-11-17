@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { type ExternalWorktreeSource, MAX_ICONS } from "../../constants";
 import { ToolIcon } from "../ToolIcon";
 

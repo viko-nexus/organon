@@ -1,4 +1,4 @@
-import type { ToolKind } from "@superset/chat/protocol";
+import type { ToolKind } from "@organon/chat/protocol";
 import {
 	FileText,
 	FileX,

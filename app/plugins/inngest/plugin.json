@@ -4,7 +4,7 @@
 	"version": "1.0.0",
 	"description": "Debug and operate Inngest: inspect runs and traces, send events, invoke and rerun functions, and query Insights.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -18,7 +18,7 @@
 		"events"
 	],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Inngest",
 				"category": "Developer tools",

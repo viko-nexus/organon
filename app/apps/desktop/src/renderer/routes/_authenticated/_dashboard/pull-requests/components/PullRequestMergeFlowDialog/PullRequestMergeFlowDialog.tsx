@@ -1,6 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { MergeMethod } from "@superset/shared/pull-request-merge-methods";
+import type { MergeMethod } from "@organon/shared/pull-request-merge-methods";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -9,8 +9,8 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	EnterEnabledAlertDialogContent,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
+} from "@organon/ui/alert-dialog";
+import { Button } from "@organon/ui/button";
 import { useState } from "react";
 import type { PullRequestMergeFlow } from "../../hooks/usePullRequestMergeFlow";
 import { usePullRequestStackCopy } from "../../hooks/usePullRequestStackCopy";

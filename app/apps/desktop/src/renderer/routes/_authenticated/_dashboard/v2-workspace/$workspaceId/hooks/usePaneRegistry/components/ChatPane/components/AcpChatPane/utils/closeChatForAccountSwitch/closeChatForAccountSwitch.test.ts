@@ -1,11 +1,11 @@
 import { expect, mock, test } from "bun:test";
 import { setImmediate as flush } from "node:timers/promises";
-import type { UserContent } from "@superset/chat/protocol";
-import { createChatRouter } from "@superset/chat-runtime";
+import type { UserContent } from "@organon/chat/protocol";
+import { createChatRouter } from "@organon/chat-runtime";
 import {
 	createTestRuntime,
 	fakeHarnessRegistry,
-} from "@superset/chat-runtime/testing";
+} from "@organon/chat-runtime/testing";
 import { closeChatForAccountSwitch } from "./closeChatForAccountSwitch";
 
 const prompts: UserContent[][] = [

@@ -1,4 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import type { AppRouter } from "@organon/host-service";
+import { DropdownMenuItem } from "@organon/ui/dropdown-menu";
+import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
+import { workspaceTrpc } from "@organon/workspace-client";
 import type {
 	ContextMenuAnchorRect,
 	FileTreeDropResult,
@@ -10,11 +15,6 @@ import {
 	FileTree as PierreFileTree,
 	useFileTree as usePierreFileTree,
 } from "@pierre/trees/react";
-import type { AppRouter } from "@superset/host-service";
-import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
-import { workspaceTrpc } from "@superset/workspace-client";
 import type { inferRouterOutputs } from "@trpc/server";
 import {
 	FilePlus,

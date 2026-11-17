@@ -2,8 +2,8 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	deriveHostVersionState,
 	type HostVersionState,
-} from "@superset/shared/host-version";
-import { cn } from "@superset/ui/utils";
+} from "@organon/shared/host-version";
+import { cn } from "@organon/ui/utils";
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";

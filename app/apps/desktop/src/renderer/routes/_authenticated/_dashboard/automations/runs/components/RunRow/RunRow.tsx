@@ -1,12 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import { useFormat } from "@superset/i18n/react";
-import type { RouterOutputs } from "@superset/trpc";
-import { Button } from "@superset/ui/button";
-import { Checkbox } from "@superset/ui/checkbox";
-import { TableCell, TableRow } from "@superset/ui/table";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+import { i18n } from "@organon/i18n";
+import { useFormat } from "@organon/i18n/react";
+import type { RouterOutputs } from "@organon/trpc";
+import { Button } from "@organon/ui/button";
+import { Checkbox } from "@organon/ui/checkbox";
+import { TableCell, TableRow } from "@organon/ui/table";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { LuChevronRight, LuExternalLink } from "react-icons/lu";
 import {

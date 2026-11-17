@@ -1,12 +1,12 @@
-import type { ComposerChip } from "@superset/chat-ui/PromptInput";
-import { BRAND } from "@superset/shared/brand";
+import type { ComposerChip } from "@organon/chat-ui/PromptInput";
+import { BRAND } from "@organon/shared/brand";
 import { getPluginIconUrl } from "renderer/components/PluginIcon";
 import { linkOfChip } from "../linkChip";
 import {
 	chatReferenceUrl,
 	isPlainId,
-	parseSupersetAppLink,
-} from "../supersetAppLink";
+	parseOrganonAppLink,
+} from "../organonAppLink";
 
 const MAX_LABEL_LENGTH = 48;
 const MAX_AGENT_TITLE_LENGTH = 80;
@@ -34,7 +34,7 @@ export function chatReferenceChip(
 				? `${title.slice(0, MAX_LABEL_LENGTH - 1).trimEnd()}…`
 				: title,
 		serialized: url,
-		iconUrl: getPluginIconUrl("superset", options.isDark),
+		iconUrl: getPluginIconUrl("organon", options.isDark),
 		description: title,
 		data: { link: url },
 	};
@@ -64,7 +64,7 @@ export function chatContextLine(
 	const lines = new Map<string, string>();
 	for (const chip of chips) {
 		const link = linkOfChip(chip);
-		const target = link ? parseSupersetAppLink(link, webUrl) : null;
+		const target = link ? parseOrganonAppLink(link, webUrl) : null;
 		if (
 			target?.kind !== "chat" ||
 			!isPlainId(target.workspaceId) ||
@@ -73,7 +73,7 @@ export function chatContextLine(
 			continue;
 		}
 		const host = otherHostOf(target.workspaceId);
-		const command = `superset sessions read --workspace ${target.workspaceId} --session ${target.sessionId}${host && isPlainId(host) ? ` --host ${host}` : ""}`;
+		const command = `organon sessions read --workspace ${target.workspaceId} --session ${target.sessionId}${host && isPlainId(host) ? ` --host ${host}` : ""}`;
 		lines.set(
 			command,
 			`- ${JSON.stringify(titleForAgent(chip.label))}: \`${command}\``,

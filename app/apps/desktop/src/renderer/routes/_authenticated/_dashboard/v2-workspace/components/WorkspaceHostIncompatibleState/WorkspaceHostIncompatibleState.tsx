@@ -2,8 +2,8 @@ import { Trans } from "@lingui/react/macro";
 import {
 	type HostInstallSource,
 	isHostUpdateTarget,
-} from "@superset/shared/host-version";
-import { Button } from "@superset/ui/button";
+} from "@organon/shared/host-version";
+import { Button } from "@organon/ui/button";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpCircle, Monitor, Settings } from "lucide-react";
 import { useHostServiceInfo } from "renderer/hooks/host-service/useHostServiceInfo";
@@ -82,7 +82,7 @@ export function WorkspaceHostIncompatibleState({
 							</Trans>
 						) : (
 							<Trans>
-								Update Paradev on that device. In-app updates require a
+								Update Organon on that device. In-app updates require a
 								supported standalone install and a released app version.
 							</Trans>
 						)}
@@ -105,9 +105,9 @@ export function WorkspaceHostIncompatibleState({
 						</div>
 						<span className="shrink-0 font-mono text-[11px] text-muted-foreground/70">
 							{installSource === "cli" ? (
-								<Trans>Paradev CLI</Trans>
+								<Trans>Organon CLI</Trans>
 							) : installSource === "desktop" ? (
-								<Trans>Paradev app</Trans>
+								<Trans>Organon app</Trans>
 							) : null}
 						</span>
 					</div>

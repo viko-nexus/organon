@@ -2,7 +2,7 @@ import { Octokit } from "@octokit/core";
 import {
 	type PullRequestOnGithub,
 	pullRequestOnGithub,
-} from "@superset/shared/pull-request-github";
+} from "@organon/shared/pull-request-github";
 import { githubUserTokenFor } from "../../../lib/github-user";
 import { installationOctokit } from "../../../lib/sandbox/clone-token";
 import { userError } from "../../../trpc";

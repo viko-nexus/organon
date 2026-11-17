@@ -1,4 +1,4 @@
-import { webhookEvents } from "@superset/db/schema";
+import { webhookEvents } from "@organon/db/schema";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 
 import { singleFlight } from "@/lib/singleFlight";

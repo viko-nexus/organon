@@ -8,26 +8,26 @@ import { buildV2TerminalEnv } from "./env";
 const params = {
 	baseEnv: { HOME: "/home/ubuntu", PATH: "/usr/bin", SHELL: "/bin/bash" },
 	shell: "/bin/bash",
-	supersetHomeDir: "/home/ubuntu/.superset",
+	organonHomeDir: "/home/ubuntu/.organon",
 	organizationId: "org-1",
 	cwd: "/workspace",
 	terminalId: "term-1",
 	workspaceId: "ws-1",
 	workspacePath: "/workspace",
 	rootPath: "/workspace",
-	supersetEnv: "production" as const,
+	organonEnv: "production" as const,
 };
 
 describe("terminal env in a sandbox", () => {
 	let runMode: string | undefined;
 	beforeEach(() => {
-		runMode = process.env.SUPERSET_HOST_RUN_MODE;
-		process.env.SUPERSET_HOST_RUN_MODE = "sandbox";
+		runMode = process.env.ORGANON_HOST_RUN_MODE;
+		process.env.ORGANON_HOST_RUN_MODE = "sandbox";
 		resetManagedEnvForTests();
 	});
 	afterEach(() => {
-		if (runMode === undefined) delete process.env.SUPERSET_HOST_RUN_MODE;
-		else process.env.SUPERSET_HOST_RUN_MODE = runMode;
+		if (runMode === undefined) delete process.env.ORGANON_HOST_RUN_MODE;
+		else process.env.ORGANON_HOST_RUN_MODE = runMode;
 		resetManagedEnvForTests();
 	});
 
@@ -62,7 +62,7 @@ describe("terminal env in a sandbox", () => {
 	});
 
 	test("outside a sandbox the managed set is ignored", () => {
-		process.env.SUPERSET_HOST_RUN_MODE = "local";
+		process.env.ORGANON_HOST_RUN_MODE = "local";
 		setManagedEnv({ FOO: "one" });
 		const env = buildV2TerminalEnv(params);
 		expect(env.FOO).toBeUndefined();

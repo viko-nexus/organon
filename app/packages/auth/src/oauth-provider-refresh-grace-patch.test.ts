@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { oauthProvider } from "@better-auth/oauth-provider";
-import { REFRESH_TIMINGS } from "@superset/shared/oauth-refresh";
+import { REFRESH_TIMINGS } from "@organon/shared/oauth-refresh";
 import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { jwt } from "better-auth/plugins";
@@ -15,7 +15,7 @@ import { jwt } from "better-auth/plugins";
 // patches/README.md; do NOT delete the test.
 const repoRoot = join(import.meta.dir, "../../..");
 const API_URL = "http://localhost:3999";
-const CLIENT_ID = "superset-cli";
+const CLIENT_ID = "organon-cli";
 const GRACE_MS = 10 * 60 * 1000;
 
 type Row = Record<string, unknown>;

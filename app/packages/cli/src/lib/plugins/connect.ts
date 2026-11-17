@@ -1,5 +1,5 @@
-import { CLIError } from "@superset/cli-framework";
-import type { RouterOutputs } from "@superset/trpc";
+import { CLIError } from "@organon/cli-framework";
+import type { RouterOutputs } from "@organon/trpc";
 import { getApiUrl } from "../config";
 import { findInstalled, type InstalledPlugin } from "./host";
 import { type AuthInputSpec, missingInputsError } from "./inputs";
@@ -76,7 +76,7 @@ export function chooseAuthMethod({
 				"",
 				...methods.map(
 					(entry) =>
-						`  superset plugins ${command} ${pluginName} --method ${entry.type}${entry.label ? `   (${entry.label})` : ""}`,
+						`  organon plugins ${command} ${pluginName} --method ${entry.type}${entry.label ? `   (${entry.label})` : ""}`,
 				),
 			].join("\n"),
 		);

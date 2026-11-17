@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { githubInstallations, githubRepositories } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { githubInstallations, githubRepositories } from "@organon/db/schema";
 import { and, eq, sql } from "drizzle-orm";
 import { userError } from "../../../trpc";
 

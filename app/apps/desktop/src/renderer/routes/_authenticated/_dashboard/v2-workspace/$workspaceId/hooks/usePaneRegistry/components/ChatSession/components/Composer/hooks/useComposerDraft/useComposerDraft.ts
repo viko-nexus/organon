@@ -1,7 +1,7 @@
 import type {
 	ComposerDraft,
 	ComposerDraftSegment,
-} from "@superset/chat-ui/PromptInput";
+} from "@organon/chat-ui/PromptInput";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const DRAFT_DEBOUNCE_MS = 300;

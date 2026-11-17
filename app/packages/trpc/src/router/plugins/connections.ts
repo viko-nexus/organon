@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { organizationPlugins, pluginInstalls } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { organizationPlugins, pluginInstalls } from "@organon/db/schema";
 import { and, asc, countDistinct, eq } from "drizzle-orm";
 import { accessibleTo, memberRole } from "../../lib/organization-plugins";
 import { installConnector, type PluginManifest } from "./manifest";

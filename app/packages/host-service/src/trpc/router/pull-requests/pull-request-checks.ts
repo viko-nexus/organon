@@ -1,4 +1,4 @@
-import { computeChecksStatus } from "@superset/shared/pull-request-checks";
+import { computeChecksStatus } from "@organon/shared/pull-request-checks";
 import { z } from "zod";
 import { parseCheckContexts } from "../../../runtime/pull-requests/utils/pull-request-mappers";
 

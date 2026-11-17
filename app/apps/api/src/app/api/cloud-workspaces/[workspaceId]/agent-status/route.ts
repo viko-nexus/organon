@@ -1,5 +1,5 @@
-import { ACTIVE_AGENT_STATUSES } from "@superset/shared/agent-status";
-import { reportSandboxAgentStatus } from "@superset/trpc/lib/sandbox";
+import { ACTIVE_AGENT_STATUSES } from "@organon/shared/agent-status";
+import { reportSandboxAgentStatus } from "@organon/trpc/lib/sandbox";
 import { z } from "zod";
 
 const bodySchema = z.object({

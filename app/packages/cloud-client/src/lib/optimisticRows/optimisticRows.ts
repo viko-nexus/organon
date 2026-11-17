@@ -3,7 +3,7 @@ import {
 	type ComposedImage,
 	optimisticId,
 	type PageCommentUser,
-} from "@superset/shared/page-comments";
+} from "@organon/shared/page-comments";
 import type {
 	CreateThreadArgs,
 	ServerComment,

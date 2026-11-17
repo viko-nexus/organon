@@ -1,5 +1,5 @@
-import { presetForAcpHarness } from "@superset/chat/core";
-import { cursorSchema } from "@superset/chat/protocol";
+import { presetForAcpHarness } from "@organon/chat/core";
+import { cursorSchema } from "@organon/chat/protocol";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";

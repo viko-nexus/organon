@@ -1,5 +1,5 @@
-import type { AppRouter } from "@superset/host-service";
-import { createHostServiceLinks } from "@superset/workspace-client";
+import type { AppRouter } from "@organon/host-service";
+import { createHostServiceLinks } from "@organon/workspace-client";
 import { createTRPCClient } from "@trpc/client";
 import { getHostServiceHeaders } from "./host-service-auth";
 import { isHostServiceConnectionError } from "./utils/isHostServiceConnectionError";

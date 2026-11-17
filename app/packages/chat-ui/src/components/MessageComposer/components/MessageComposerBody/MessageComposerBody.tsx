@@ -10,8 +10,8 @@ import { MarkdownShortcutPlugin } from "@lexical/react/LexicalMarkdownShortcutPl
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { LexicalTypeaheadMenuPlugin } from "@lexical/react/LexicalTypeaheadMenuPlugin";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { getClipboardFiles } from "@superset/ui/lib/clipboard-files";
-import { cn } from "@superset/ui/utils";
+import { getClipboardFiles } from "@organon/ui/lib/clipboard-files";
+import { cn } from "@organon/ui/utils";
 import {
 	$createNodeSelection,
 	$createTextNode,

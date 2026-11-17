@@ -1,13 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { formatCompactRelativeTime } from "@superset/i18n/format";
-import { Avatar, AvatarFallback, AvatarImage } from "@superset/ui/avatar";
+import { formatCompactRelativeTime } from "@organon/i18n/format";
+import { Avatar, AvatarFallback, AvatarImage } from "@organon/ui/avatar";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import {
 	ChevronDown,
 	Copy as CopyIcon,

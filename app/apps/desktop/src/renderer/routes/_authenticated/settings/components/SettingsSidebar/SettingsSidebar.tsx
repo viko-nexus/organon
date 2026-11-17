@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { COMPANY, FEATURE_FLAGS } from "@superset/shared/constants";
+import { COMPANY, FEATURE_FLAGS } from "@organon/shared/constants";
 import { Link } from "@tanstack/react-router";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import {

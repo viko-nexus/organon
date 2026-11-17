@@ -1,4 +1,4 @@
-import { workspaceTrpc } from "@superset/workspace-client";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useSettings } from "renderer/stores/settings";
 import type { DiffFocusSide, DiffPaneFilter } from "../../types";
 import { getChangesetFileKey } from "../useChangeset";

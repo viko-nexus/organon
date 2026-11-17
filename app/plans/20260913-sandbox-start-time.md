@@ -71,7 +71,7 @@ adds about 0.3 s to these numbers.)
 | Name, clone token, environment, repo hooks | job | 0.31 s |
 | `Sandbox.fork` | Vercel | 0.71 s |
 | Write the identity, fire boot (the first call to touch the VM waits for it) | Vercel | **13.2 s** (2.4 s on one of three: the VM was already up) |
-| `superset-boot` to `host.exec` (run dir, bundle check, three passes) | box | 0.27 s |
+| `organon-boot` to `host.exec` (run dir, bundle check, three passes) | box | 0.27 s |
 | host-service process start → listening | box | 0.84 s |
 | boot fired → first healthy, as the job's own wake saw it | job | 1.28 s |
 | create → job returned (row ready, env pushed) | | **15.6 s** median, 17.1 s max; 2.7 s on the warm one |
@@ -113,7 +113,7 @@ a clone; verify it does for a fetch-and-checkout on the baked repo. Expected:
 
 **P2 — Name off the critical path.** The model-generated name reaches the
 sandbox only to name host-service's fabricated workspace row, which nothing
-user-facing reads. Drop `SUPERSET_SANDBOX_WORKSPACE_NAME`, let that row be
+user-facing reads. Drop `ORGANON_SANDBOX_WORKSPACE_NAME`, let that row be
 "workspace", and generate the name where the API writes its own row, off the
 provisioning path. The fork starts the moment the job does. Same PR: build
 the sandbox's env in one place (`sandboxWorkspaceEnv()`), used by provisioning

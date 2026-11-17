@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
-import type { ComposerDraft } from "@superset/chat-ui/PromptInput";
+import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
 
 const { act, cleanup, renderHook } = await import("@testing-library/react");
 const { prependToDraft, takeRecoveredDraft, useComposerDraft } = await import(

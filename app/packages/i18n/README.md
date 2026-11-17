@@ -1,4 +1,4 @@
-# @superset/i18n
+# @organon/i18n
 
 Shared internationalization for every surface: one Lingui catalog set, one
 client `i18n` instance, fixed server instances per locale, one locale list. Strategy and phasing:
@@ -7,10 +7,10 @@ client `i18n` instance, fixed server instances per locale, one locale list. Stra
 ## Usage
 
 - **React (desktop renderer, web, marketing, docs, mobile)**: wrap the app in
-  `I18nProvider` from `@superset/i18n/react`, then use macros:
+  `I18nProvider` from `@organon/i18n/react`, then use macros:
   `import { Trans, useLingui } from "@lingui/react/macro"`, e.g.
   `<Trans>Appearance</Trans>` or `t({ message: "Appearance" })`.
-- **Non-React (Electron main, scripts)**: `import { i18n } from "@superset/i18n"`
+- **Non-React (Electron main, scripts)**: `import { i18n } from "@organon/i18n"`
   and `import { msg } from "@lingui/core/macro"`, then `i18n._(msg({ message: "…" }))`.
   The desktop main build runs the macro through `linguiMacroPlugin` in
   `apps/desktop/vite/helpers.ts`; every other surface runs it in its bundler.
@@ -19,7 +19,7 @@ client `i18n` instance, fixed server instances per locale, one locale list. Stra
 
 Follow [Lingui's Next.js App Router guide](https://lingui.dev/tutorials/react-rsc)
 and its [locale-instance example](https://github.com/lingui/js-lingui/blob/main/examples/nextjs-swc/src/appRouterI18n.ts).
-`@superset/i18n/server` keeps a separate `setupI18n` instance for each locale.
+`@organon/i18n/server` keeps a separate `setupI18n` instance for each locale.
 Unlike the example's eager catalog loading, catalogs here load on demand;
 `await preloadServerLocale(locale)` must complete before selecting an instance.
 Never call `activate()` or `load()` on a cached server instance.
@@ -75,7 +75,7 @@ two can disagree: the build then asks for an id that no catalog has, and the
 page shows the raw id (for example `RaI2t2`). The compiler:
 
 - moves the first JSX element out of a `<Trans>` that has two or more of them,
-  so `<0>Paradev</0>` becomes `{t3}`;
+  so `<0>Organon</0>` becomes `{t3}`;
 - moves a call such as `{formatDate(date)}` out of a `<Trans>`;
 - moves a `t({ message: \`…${x}…\` })` template, so the message becomes empty
   (`_-Z5u4`);
@@ -99,7 +99,7 @@ last active locale (English on first launch) and report the failure.
 
 Do not key the provider or application subtree by locale. Lingui updates its
 context without resetting drafts, focus, navigation, or component state. React
-formatting consumers use `useFormat()` from `@superset/i18n/react`; plain helpers
+formatting consumers use `useFormat()` from `@organon/i18n/react`; plain helpers
 receive an explicit locale. A server snapshot owns its own instance and must not
 activate the browser singleton. Depend on the reactive `t`/`_` function when
 memoizing translated values, and translate descriptors during rendering rather

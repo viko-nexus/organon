@@ -27,12 +27,12 @@ import {
 	SANDBOX_ASSET_BASE_URL,
 	SANDBOX_PATHS,
 	sandboxAgentToolsDrive,
-} from "@superset/shared/sandbox/contract";
+} from "@organon/shared/sandbox/contract";
 import {
 	DEFAULT_SANDBOX_REGION,
 	isSandboxRegionId,
 	type SandboxRegionId,
-} from "@superset/shared/sandbox/regions";
+} from "@organon/shared/sandbox/regions";
 import { z } from "zod";
 import { type Assets, assetObjectKey, loadAssets, SHA256 } from "./manifest";
 

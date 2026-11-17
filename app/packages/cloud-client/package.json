@@ -1,5 +1,5 @@
 {
-	"name": "@superset/cloud-client",
+	"name": "@organon/cloud-client",
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
@@ -15,13 +15,13 @@
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false"
 	},
 	"dependencies": {
-		"@superset/shared": "workspace:*",
+		"@organon/shared": "workspace:*",
 		"@tanstack/react-query": "5.101.4"
 	},
 	"devDependencies": {
 		"@happy-dom/global-registrator": "20.0.2",
-		"@superset/trpc": "workspace:*",
-		"@superset/typescript": "workspace:*",
+		"@organon/trpc": "workspace:*",
+		"@organon/typescript": "workspace:*",
 		"@testing-library/dom": "10.4.1",
 		"@testing-library/react": "16.3.0",
 		"@trpc/client": "11.16.0",

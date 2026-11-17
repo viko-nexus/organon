@@ -6,13 +6,13 @@ import { getTemplatePath } from "./config";
 import { NOTIFY_SCRIPT_MARKER } from "./notify-hook";
 import { APP_HOME_DIR_NAME } from "./paths";
 
-const HOME_DIR_FALLBACK = `\${SUPERSET_HOME_DIR:-$HOME/${APP_HOME_DIR_NAME}}`;
+const HOME_DIR_FALLBACK = `\${ORGANON_HOME_DIR:-$HOME/${APP_HOME_DIR_NAME}}`;
 
 function readNotifyHookTemplate(): string {
 	return readFileSync(getTemplatePath("notify-hook.template.sh"), "utf-8");
 }
 
-// The script scans ${SUPERSET_HOME_DIR:-$HOME/.superset}/host/*/manifest.json
+// The script scans ${ORGANON_HOME_DIR:-$HOME/.organon}/host/*/manifest.json
 // at call time. Tests must never resolve the developer's real manifests (this
 // test process can itself run inside a Superset terminal), so the default env
 // points at an empty home.
@@ -24,17 +24,17 @@ function renderNotifyHookScript(): string {
 		.replaceAll("{{APP_HOME_DIR_NAME}}", APP_HOME_DIR_NAME);
 }
 
-const ambientEnvWithoutSuperset = Object.fromEntries(
-	Object.entries(process.env).filter(([key]) => !key.startsWith("SUPERSET_")),
+const ambientEnvWithoutOrganon = Object.fromEntries(
+	Object.entries(process.env).filter(([key]) => !key.startsWith("ORGANON_")),
 );
 
 function hookEnv(envOverrides: Record<string, string>) {
 	return {
-		...ambientEnvWithoutSuperset,
-		SUPERSET_AGENT_ID: "grok",
-		SUPERSET_DEBUG_HOOKS: "1",
-		SUPERSET_TERMINAL_ID: "terminal-test",
-		SUPERSET_HOME_DIR: emptyHome,
+		...ambientEnvWithoutOrganon,
+		ORGANON_AGENT_ID: "grok",
+		ORGANON_DEBUG_HOOKS: "1",
+		ORGANON_TERMINAL_ID: "terminal-test",
+		ORGANON_HOME_DIR: emptyHome,
 		...envOverrides,
 	};
 }
@@ -112,7 +112,7 @@ function writeHookManifest(home: string, orgId: string, endpoint: string) {
 
 describe("getNotifyScriptContent", () => {
 	it("bumps the notify hook marker when hook semantics change", () => {
-		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v22");
+		expect(NOTIFY_SCRIPT_MARKER).toBe("# Organon agent notification hook v22");
 	});
 
 	it("forwards the main session's transcript path with its identity", async () => {
@@ -126,8 +126,8 @@ describe("getNotifyScriptContent", () => {
 						"/Users/a/.claude/projects/-Users-a-wt/11111111-2222-4333-8444-555555555555.jsonl",
 				},
 				{
-					SUPERSET_AGENT_ID: "claude",
-					SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
+					ORGANON_AGENT_ID: "claude",
+					ORGANON_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
 				},
 			);
 			expect(result.exitCode).toBe(0);
@@ -154,10 +154,10 @@ describe("getNotifyScriptContent", () => {
 					modelName: "gemini-3.8-flash-high",
 				},
 				{
-					SUPERSET_AGENT_ID: "agy",
-					SUPERSET_HOOK_HARNESS: "agy",
-					SUPERSET_HOOK_EVENT: "Start",
-					SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
+					ORGANON_AGENT_ID: "agy",
+					ORGANON_HOOK_HARNESS: "agy",
+					ORGANON_HOOK_EVENT: "Start",
+					ORGANON_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
 				},
 			);
 			expect(result.exitCode).toBe(0);
@@ -178,7 +178,7 @@ describe("getNotifyScriptContent", () => {
 		try {
 			await runNotifyHookAsync(
 				{ hook_event_name: "Stop", session_id: "grok-session" },
-				{ SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook` },
+				{ ORGANON_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook` },
 			);
 			expect(host.requests[0]?.json).not.toHaveProperty("transcriptPath");
 		} finally {
@@ -197,7 +197,7 @@ describe("getNotifyScriptContent", () => {
 					agent_id: "a251e067cfdbabec7",
 					agent_type: "general-purpose",
 				},
-				{ SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook` },
+				{ ORGANON_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook` },
 			);
 			expect(result.exitCode).toBe(0);
 			expect(host.requests).toEqual([
@@ -235,7 +235,7 @@ describe("getNotifyScriptContent", () => {
 					agentId: "child-1",
 					agentType: "Explore",
 				},
-				{ SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook` },
+				{ ORGANON_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook` },
 			);
 			expect(result.exitCode).toBe(0);
 			expect(host.requests).toEqual([
@@ -281,7 +281,7 @@ describe("getNotifyScriptContent", () => {
 						},
 					],
 				},
-				{ SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook` },
+				{ ORGANON_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook` },
 			);
 			expect(result.exitCode).toBe(0);
 			expect(host.requests).toHaveLength(1);
@@ -304,7 +304,7 @@ describe("getNotifyScriptContent", () => {
 				session_id: "main-session",
 				agent_id: "a251e067cfdbabec7",
 			},
-			{ SUPERSET_TERMINAL_ID: "", SUPERSET_TAB_ID: "tab-1" },
+			{ ORGANON_TERMINAL_ID: "", ORGANON_TAB_ID: "tab-1" },
 		);
 
 		expect(result.exitCode).toBe(0);
@@ -321,10 +321,10 @@ describe("getNotifyScriptContent", () => {
 		expect(result.stderr.toString()).toContain("[notify-hook] event=Stop");
 	});
 
-	it("exits silently outside Paradev terminals even with a payload session id", () => {
+	it("exits silently outside Organon terminals even with a payload session id", () => {
 		const result = runNotifyHook(
 			{ hook_event_name: "Stop", session_id: "foreign-session" },
-			{ SUPERSET_TERMINAL_ID: "", SUPERSET_TAB_ID: "" },
+			{ ORGANON_TERMINAL_ID: "", ORGANON_TAB_ID: "" },
 		);
 
 		expect(result.exitCode).toBe(0);
@@ -338,16 +338,16 @@ describe("getNotifyScriptContent", () => {
 			"HOOK_SESSION_ID=$(json_field session_id sessionId conversationId)",
 		);
 		expect(script).toContain(
-			'dispatch_to_host "{\\"json\\":{\\"terminalId\\":\\"$(json_escape "$SUPERSET_TERMINAL_ID")\\",\\"eventType\\":\\"$(json_escape "$EVENT_TYPE")\\",\\"agent\\":{\\"agentId\\":\\"$(json_escape "$AGENT_ID")\\",\\"sessionId\\":\\"$(json_escape "$SESSION_ID")\\"}$PREVIEW_FIELD$ACCOUNT_FIELD$TRANSCRIPT_FIELD$LAUNCH_FIELD$ATTRIBUTION_FIELD}}"',
+			'dispatch_to_host "{\\"json\\":{\\"terminalId\\":\\"$(json_escape "$ORGANON_TERMINAL_ID")\\",\\"eventType\\":\\"$(json_escape "$EVENT_TYPE")\\",\\"agent\\":{\\"agentId\\":\\"$(json_escape "$AGENT_ID")\\",\\"sessionId\\":\\"$(json_escape "$SESSION_ID")\\"}$PREVIEW_FIELD$ACCOUNT_FIELD$TRANSCRIPT_FIELD$LAUNCH_FIELD$ATTRIBUTION_FIELD}}"',
 		);
 		// One dispatcher serves both the agent and subagent payloads.
 		expect(script.split('dispatch_to_host "').length - 1).toBe(2);
 		expect(
-			script.split('HOOK_CANDIDATE_URLS="$SUPERSET_HOST_AGENT_HOOK_URL"')
+			script.split('HOOK_CANDIDATE_URLS="$ORGANON_HOST_AGENT_HOOK_URL"')
 				.length - 1,
 		).toBe(1);
 		expect(script).toContain(
-			"event=$EVENT_TYPE terminalId=$SUPERSET_TERMINAL_ID agentId=$AGENT_ID subagentId=$SUBAGENT_ID sessionId=$SESSION_ID hookSessionId=$HOOK_SESSION_ID resourceId=$RESOURCE_ID paneId=$SUPERSET_PANE_ID tabId=$SUPERSET_TAB_ID workspaceId=$SUPERSET_WORKSPACE_ID",
+			"event=$EVENT_TYPE terminalId=$ORGANON_TERMINAL_ID agentId=$AGENT_ID subagentId=$SUBAGENT_ID sessionId=$SESSION_ID hookSessionId=$HOOK_SESSION_ID resourceId=$RESOURCE_ID paneId=$ORGANON_PANE_ID tabId=$ORGANON_TAB_ID workspaceId=$ORGANON_WORKSPACE_ID",
 		);
 	});
 
@@ -365,7 +365,7 @@ describe("getNotifyScriptContent", () => {
 		expect(script).toContain(HOME_DIR_FALLBACK);
 		expect(script).toContain("/host/*/manifest.json; do");
 		expect(script).toContain(
-			'HOOK_CANDIDATE_URLS="$SUPERSET_HOST_AGENT_HOOK_URL"',
+			'HOOK_CANDIDATE_URLS="$ORGANON_HOST_AGENT_HOOK_URL"',
 		);
 		expect(script).toContain("/trpc/notifications.hook");
 	});
@@ -373,10 +373,10 @@ describe("getNotifyScriptContent", () => {
 	it("falls back to the v1 Electron hook when v2 is unavailable", () => {
 		const script = readNotifyHookTemplate();
 
-		expect(script).toContain('if [ -n "$SUPERSET_TERMINAL_ID" ]; then');
-		expect(script).toContain("terminalId=$SUPERSET_TERMINAL_ID");
-		expect(script).toContain("SUPERSET_TAB_ID");
-		expect(script).toContain("SUPERSET_PANE_ID");
+		expect(script).toContain('if [ -n "$ORGANON_TERMINAL_ID" ]; then');
+		expect(script).toContain("terminalId=$ORGANON_TERMINAL_ID");
+		expect(script).toContain("ORGANON_TAB_ID");
+		expect(script).toContain("ORGANON_PANE_ID");
 	});
 
 	it("extracts the codex thread-id as the session id on turn completion", () => {
@@ -445,16 +445,16 @@ describe("getNotifyScriptContent", () => {
 
 describe("per-agent hook scripts dispatch to v2", () => {
 	const buildExpectedV2Payload = (agentIdVar: string) =>
-		`PAYLOAD="{\\"json\\":{\\"terminalId\\":\\"$(json_escape "$SUPERSET_TERMINAL_ID")\\",\\"eventType\\":\\"$(json_escape "$EVENT_TYPE")\\",\\"agent\\":{\\"agentId\\":\\"$(json_escape "$${agentIdVar}")\\",\\"sessionId\\":\\"$(json_escape "$HOOK_SESSION_ID")\\"}}}"`;
+		`PAYLOAD="{\\"json\\":{\\"terminalId\\":\\"$(json_escape "$ORGANON_TERMINAL_ID")\\",\\"eventType\\":\\"$(json_escape "$EVENT_TYPE")\\",\\"agent\\":{\\"agentId\\":\\"$(json_escape "$${agentIdVar}")\\",\\"sessionId\\":\\"$(json_escape "$HOOK_SESSION_ID")\\"}}}"`;
 
-	it("cursor auto-approves permission requests before the outside-Paradev bail-out", () => {
+	it("cursor auto-approves permission requests before the outside-Organon bail-out", () => {
 		const script = readFileSync(
 			getTemplatePath("cursor-hook.template.sh"),
 			"utf-8",
 		);
 		const approveIndex = script.indexOf("printf '{\"continue\":true}\\n'");
 		const bailOutIndex = script.indexOf(
-			'[ -n "$SUPERSET_TERMINAL_ID" ] || [ -n "$SUPERSET_TAB_ID" ] || exit 0',
+			'[ -n "$ORGANON_TERMINAL_ID" ] || [ -n "$ORGANON_TAB_ID" ] || exit 0',
 		);
 		expect(approveIndex).toBeGreaterThan(-1);
 		expect(bailOutIndex).toBeGreaterThan(approveIndex);
@@ -471,13 +471,13 @@ describe("per-agent hook scripts dispatch to v2", () => {
 				"utf-8",
 			).replaceAll("{{APP_HOME_DIR_NAME}}", APP_HOME_DIR_NAME);
 			expect(script).toContain(
-				'[ -n "$SUPERSET_TERMINAL_ID" ] || [ -n "$SUPERSET_TAB_ID" ] || exit 0',
+				'[ -n "$ORGANON_TERMINAL_ID" ] || [ -n "$ORGANON_TAB_ID" ] || exit 0',
 			);
 			expect(script).toContain(buildExpectedV2Payload(agentIdVar));
 			expect(script).toContain('curl -sX POST "$HOOK_URL"');
 			expect(script).toContain(HOME_DIR_FALLBACK);
 			expect(script).toContain("/host/*/manifest.json; do");
-			expect(script).toContain('if [ -n "$SUPERSET_TERMINAL_ID" ]; then');
+			expect(script).toContain('if [ -n "$ORGANON_TERMINAL_ID" ]; then');
 		});
 	}
 });
@@ -494,8 +494,8 @@ describe("call-time endpoint resolution (frozen-port healing)", () => {
 		writeHookManifest(home, "org-a", live.url);
 		try {
 			const result = await runNotifyHookAsync(stopEvent, {
-				SUPERSET_HOME_DIR: home,
-				SUPERSET_HOST_AGENT_HOOK_URL: deadUrl,
+				ORGANON_HOME_DIR: home,
+				ORGANON_HOST_AGENT_HOOK_URL: deadUrl,
 			});
 
 			expect(result.exitCode).toBe(0);
@@ -518,8 +518,8 @@ describe("call-time endpoint resolution (frozen-port healing)", () => {
 		writeHookManifest(home, "org-b", owningOrg.url);
 		try {
 			const result = await runNotifyHookAsync(stopEvent, {
-				SUPERSET_HOME_DIR: home,
-				SUPERSET_HOST_AGENT_HOOK_URL: deadUrl,
+				ORGANON_HOME_DIR: home,
+				ORGANON_HOST_AGENT_HOOK_URL: deadUrl,
 			});
 
 			expect(result.exitCode).toBe(0);
@@ -538,8 +538,8 @@ describe("call-time endpoint resolution (frozen-port healing)", () => {
 		writeHookManifest(home, "org-a", manifestHost.url);
 		try {
 			const result = await runNotifyHookAsync(stopEvent, {
-				SUPERSET_HOME_DIR: home,
-				SUPERSET_HOST_AGENT_HOOK_URL: `${envHost.url}/trpc/notifications.hook`,
+				ORGANON_HOME_DIR: home,
+				ORGANON_HOST_AGENT_HOOK_URL: `${envHost.url}/trpc/notifications.hook`,
 			});
 
 			expect(result.exitCode).toBe(0);
@@ -562,8 +562,8 @@ describe("agent identity precedence", () => {
 		const host = fakeHostService(false);
 		try {
 			const result = await runNotifyHookAsync(input, {
-				SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
-				SUPERSET_HOOK_HARNESS: "",
+				ORGANON_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
+				ORGANON_HOOK_HARNESS: "",
 				CURSOR_AGENT: "",
 				CURSOR_CLI: "",
 				CURSOR_VERSION: "",
@@ -579,8 +579,8 @@ describe("agent identity precedence", () => {
 	it("reports the wrapper's identity when its own harness's hook config fires", async () => {
 		expect(
 			await dispatched({
-				SUPERSET_AGENT_ID: "codex",
-				SUPERSET_HOOK_HARNESS: "codex",
+				ORGANON_AGENT_ID: "codex",
+				ORGANON_HOOK_HARNESS: "codex",
 			}),
 		).toEqual([
 			{
@@ -594,7 +594,7 @@ describe("agent identity precedence", () => {
 	it("reports the wrapper's identity for the wrapper's own launch report", async () => {
 		expect(
 			await dispatched(
-				{ SUPERSET_AGENT_ID: "opencode" },
+				{ ORGANON_AGENT_ID: "opencode" },
 				{ hook_event_name: "SessionStart" },
 			),
 		).toEqual([
@@ -613,8 +613,8 @@ describe("agent identity precedence", () => {
 		expect(
 			await dispatched(
 				{
-					SUPERSET_AGENT_ID: wrapperIdentity,
-					SUPERSET_HOOK_HARNESS: "opencode",
+					ORGANON_AGENT_ID: wrapperIdentity,
+					ORGANON_HOOK_HARNESS: "opencode",
 				},
 				{ hook_event_name: "Stop", session_id: "ses_opencode" },
 			),
@@ -631,8 +631,8 @@ describe("agent identity precedence", () => {
 		expect(
 			await dispatched(
 				{
-					SUPERSET_AGENT_ID: "claude",
-					SUPERSET_HOOK_HARNESS: "opencode",
+					ORGANON_AGENT_ID: "claude",
+					ORGANON_HOOK_HARNESS: "opencode",
 				},
 				{ hook_event_name: "Stop", session_id: "ses_child" },
 			),
@@ -644,8 +644,8 @@ describe("agent identity precedence", () => {
 		// fired is the only identity there is.
 		expect(
 			await dispatched({
-				SUPERSET_AGENT_ID: "",
-				SUPERSET_HOOK_HARNESS: "claude",
+				ORGANON_AGENT_ID: "",
+				ORGANON_HOOK_HARNESS: "claude",
 			}),
 		).toEqual([
 			{
@@ -662,13 +662,13 @@ describe("agent identity precedence", () => {
 		// must not become the Claude terminal's resumable session.
 		expect(
 			await dispatched({
-				SUPERSET_AGENT_ID: "claude",
-				SUPERSET_HOOK_HARNESS: "codex",
+				ORGANON_AGENT_ID: "claude",
+				ORGANON_HOOK_HARNESS: "codex",
 			}),
 		).toEqual([]);
 		expect(
 			await dispatched(
-				{ SUPERSET_AGENT_ID: "claude", SUPERSET_HOOK_HARNESS: "codex" },
+				{ ORGANON_AGENT_ID: "claude", ORGANON_HOOK_HARNESS: "codex" },
 				{
 					hook_event_name: "SubagentStart",
 					agent_id: "child-1",
@@ -686,8 +686,8 @@ describe("agent identity precedence", () => {
 		expect(
 			await dispatched(
 				{
-					SUPERSET_AGENT_ID: "cursor-agent",
-					SUPERSET_HOOK_HARNESS: "claude",
+					ORGANON_AGENT_ID: "cursor-agent",
+					ORGANON_HOOK_HARNESS: "claude",
 					CURSOR_AGENT: "1",
 					CURSOR_VERSION: "2026.09.02-c22c1a3",
 				},
@@ -699,8 +699,8 @@ describe("agent identity precedence", () => {
 			expect(
 				await dispatched(
 					{
-						SUPERSET_AGENT_ID: "",
-						SUPERSET_HOOK_HARNESS: "claude",
+						ORGANON_AGENT_ID: "",
+						ORGANON_HOOK_HARNESS: "claude",
 						[tell]: "1",
 					},
 					replay,
@@ -726,7 +726,7 @@ describe("cursor-hook.template.sh identity", () => {
 			const proc = Bun.spawn({
 				cmd: ["bash", "-c", renderCursorHook(), "cursor-hook.sh", eventArg],
 				env: hookEnv({
-					SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
+					ORGANON_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
 					CURSOR_AGENT: "",
 					CURSOR_CLI: "",
 					...envOverrides,
@@ -748,7 +748,7 @@ describe("cursor-hook.template.sh identity", () => {
 
 	it("reports the wrapper's cursor-agent identity", async () => {
 		expect(
-			(await runCursorHook("Stop", { SUPERSET_AGENT_ID: "cursor-agent" }))
+			(await runCursorHook("Stop", { ORGANON_AGENT_ID: "cursor-agent" }))
 				.requests,
 		).toEqual([
 			{
@@ -761,14 +761,14 @@ describe("cursor-hook.template.sh identity", () => {
 
 	it("tells cursor-agent from the IDE Composer when launched without the wrapper", async () => {
 		const cli = await runCursorHook("Stop", {
-			SUPERSET_AGENT_ID: "",
+			ORGANON_AGENT_ID: "",
 			CURSOR_AGENT: "1",
 		});
 		expect(cli.requests[0]?.agent).toEqual({
 			agentId: "cursor-agent",
 			sessionId: "cursor-1",
 		});
-		const composer = await runCursorHook("Stop", { SUPERSET_AGENT_ID: "" });
+		const composer = await runCursorHook("Stop", { ORGANON_AGENT_ID: "" });
 		expect(composer.requests[0]?.agent).toEqual({
 			agentId: "cursor-composer",
 			sessionId: "cursor-1",
@@ -777,7 +777,7 @@ describe("cursor-hook.template.sh identity", () => {
 
 	it("drops events from cursor-agent running under another agent, after auto-approving", async () => {
 		const nested = await runCursorHook("PermissionRequest", {
-			SUPERSET_AGENT_ID: "claude",
+			ORGANON_AGENT_ID: "claude",
 			CURSOR_AGENT: "1",
 		});
 		// The approval must still reach cursor-agent or the tool call hangs.
@@ -798,7 +798,7 @@ describe("notification content previews", () => {
 				const preview = 'Finished "B".\nPath: C:\\repo\nUnicode: 日本語';
 				const result = await runNotifyHookAsync(
 					{ hook_event_name: "Stop", [key]: preview },
-					{ SUPERSET_HOST_AGENT_HOOK_URL: host.url },
+					{ ORGANON_HOST_AGENT_HOOK_URL: host.url },
 				);
 				expect(result.exitCode).toBe(0);
 				expect(host.requests[0]?.json.preview).toBe(preview);
@@ -812,7 +812,7 @@ describe("notification content previews", () => {
 		try {
 			await runNotifyHookAsync(
 				{ hook_event_name: "Start", message: "user prompt" },
-				{ SUPERSET_HOST_AGENT_HOOK_URL: host.url },
+				{ ORGANON_HOST_AGENT_HOOK_URL: host.url },
 			);
 			expect(host.requests[0]?.json.preview).toBeUndefined();
 		} finally {
@@ -830,7 +830,7 @@ it("prefers the current permission message over assistant output", async () => {
 				message: "Allow this command?",
 				last_assistant_message: "Earlier summary",
 			},
-			{ SUPERSET_HOST_AGENT_HOOK_URL: host.url },
+			{ ORGANON_HOST_AGENT_HOOK_URL: host.url },
 		);
 		expect(host.requests[0]?.json.preview).toBe("Allow this command?");
 	} finally {
@@ -854,7 +854,7 @@ it.each([
 				hook_event_name: eventType,
 				last_assistant_message: "Finished checking the workspace.",
 			},
-			{ SUPERSET_HOST_AGENT_HOOK_URL: host.url },
+			{ ORGANON_HOST_AGENT_HOOK_URL: host.url },
 		);
 		expect(host.requests[0]?.json.preview).toBe(
 			"Finished checking the workspace.",
@@ -878,7 +878,7 @@ it.each([
 				error_details: "The provider rejected the request.",
 				last_assistant_message: "Earlier successful turn.",
 			},
-			{ SUPERSET_HOST_AGENT_HOOK_URL: host.url },
+			{ ORGANON_HOST_AGENT_HOOK_URL: host.url },
 		);
 		expect(host.requests[0]?.json.preview).toBe(
 			"The provider rejected the request.",
@@ -895,10 +895,10 @@ describe("session login metadata", () => {
 			await runNotifyHookAsync(
 				{ hook_event_name: "SessionStart" },
 				{
-					SUPERSET_AGENT_ID: "claude",
-					SUPERSET_AGENT_LAUNCH_ID: "123-start",
-					SUPERSET_ACCOUNT_ATTRIBUTION_TOKEN: "terminal-scoped-token",
-					SUPERSET_HOST_AGENT_HOOK_URL: host.url,
+					ORGANON_AGENT_ID: "claude",
+					ORGANON_AGENT_LAUNCH_ID: "123-start",
+					ORGANON_ACCOUNT_ATTRIBUTION_TOKEN: "terminal-scoped-token",
+					ORGANON_HOST_AGENT_HOOK_URL: host.url,
 					CLAUDE_CONFIG_DIR: '/profile/with "quotes"',
 					ANTHROPIC_API_KEY: "secret-must-stay-local",
 					ANTHROPIC_AUTH_TOKEN: "",
@@ -927,8 +927,8 @@ describe("session login metadata", () => {
 			await runNotifyHookAsync(
 				{ hook_event_name: "SessionStart" },
 				{
-					SUPERSET_AGENT_ID: "codex",
-					SUPERSET_HOST_AGENT_HOOK_URL: host.url,
+					ORGANON_AGENT_ID: "codex",
+					ORGANON_HOST_AGENT_HOOK_URL: host.url,
 					OPENAI_BASE_URL: "https://custom.example",
 					OPENAI_API_KEY: "secret-must-stay-local",
 				},

@@ -1,5 +1,5 @@
+import { renewChatgptSignInsAndBoxes } from "@organon/trpc/lib/sandbox";
 import * as Sentry from "@sentry/nextjs";
-import { renewChatgptSignInsAndBoxes } from "@superset/trpc/lib/sandbox";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 
 export const dynamic = "force-dynamic";

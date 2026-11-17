@@ -1,6 +1,6 @@
 import { Plural, Trans } from "@lingui/react/macro";
-import { formatRelativeTime } from "@superset/i18n/format";
-import { Checkbox } from "@superset/ui/checkbox";
+import { formatRelativeTime } from "@organon/i18n/format";
+import { Checkbox } from "@organon/ui/checkbox";
 import type {
 	PersonActivity,
 	ProjectDeletionTarget,

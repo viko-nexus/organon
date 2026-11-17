@@ -6,12 +6,12 @@ import type {
 	PullRequestConversationComment,
 	PullRequestDetail as PullRequestDetailBase,
 	PullRequestMergeability,
-} from "@superset/shared/pull-request";
-import type { PullRequestDetailRead } from "@superset/shared/pull-request-detail";
+} from "@organon/shared/pull-request";
+import type { PullRequestDetailRead } from "@organon/shared/pull-request-detail";
 import {
 	type MergeMethodChoices,
 	mergeMethodChoices,
-} from "@superset/shared/pull-request-merge-methods";
+} from "@organon/shared/pull-request-merge-methods";
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";

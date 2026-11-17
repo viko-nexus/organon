@@ -7,9 +7,9 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	EnterEnabledAlertDialogContent,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/alert-dialog";
+import { Button } from "@organon/ui/button";
+import { toast } from "@organon/ui/sonner";
 import type { BrowserExtension } from "main/lib/browser/extension-host/browser-extensions";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { ExtensionIcon } from "../ExtensionIcon";

@@ -1,4 +1,4 @@
-import { boolean, CLIError, string } from "@superset/cli-framework";
+import { boolean, CLIError, string } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import { resolveHostClient } from "../../../lib/resolve-host-client";
 import {
@@ -44,7 +44,7 @@ export default command({
 				if (error instanceof Error && /terminalId/.test(error.message)) {
 					throw new CLIError(
 						"This host is too old to open a chat session in a tab",
-						"Update the Paradev desktop app on that host",
+						"Update the Organon desktop app on that host",
 					);
 				}
 				throw error;

@@ -40,7 +40,7 @@ export function isEntryPathConflict(error: unknown): boolean {
 }
 
 // Reserved on the page origin: these path shapes are the origin's own.
-const RESERVED_ASSET_PREFIXES = ["versions/", "files/", "_superset/", "~"];
+const RESERVED_ASSET_PREFIXES = ["versions/", "files/", "_organon/", "~"];
 
 /**
  * An asset path is the author's relative reference, served verbatim under

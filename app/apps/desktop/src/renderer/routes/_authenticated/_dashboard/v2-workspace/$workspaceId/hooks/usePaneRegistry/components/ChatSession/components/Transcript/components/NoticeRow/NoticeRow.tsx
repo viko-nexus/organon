@@ -1,5 +1,5 @@
-import type { Notice } from "@superset/chat/protocol";
-import { cn } from "@superset/ui/utils";
+import type { Notice } from "@organon/chat/protocol";
+import { cn } from "@organon/ui/utils";
 
 export function NoticeRow({ item }: { item: Notice }) {
 	return (

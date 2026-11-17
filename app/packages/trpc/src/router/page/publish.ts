@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import {
 	attachments,
 	files,
@@ -9,13 +9,13 @@ import {
 	type SelectPage,
 	type SelectPageVersion,
 	workspacePages,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	MAX_PAGE_BYTES,
 	PAGE_CONTENT_TYPES,
-} from "@superset/shared/page-content-types";
-import { mintPageSlug } from "@superset/shared/page-slug";
-import { fileOriginalKey, pageVersionKey } from "@superset/shared/usercontent";
+} from "@organon/shared/page-content-types";
+import { mintPageSlug } from "@organon/shared/page-slug";
+import { fileOriginalKey, pageVersionKey } from "@organon/shared/usercontent";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, inArray, lte } from "drizzle-orm";
 import { userError } from "../../i18n-error";

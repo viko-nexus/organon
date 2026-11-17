@@ -1,7 +1,7 @@
 import {
 	OWN_ROOT_DOMAINS,
 	withOwnDomainTwins,
-} from "@superset/shared/own-domains";
+} from "@organon/shared/own-domains";
 import { getSessionCookie } from "better-auth/cookies";
 import { env } from "@/env";
 

@@ -18,7 +18,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { Server } from "@superset/pty-daemon";
+import { Server } from "@organon/pty-daemon";
 import { createDb, type HostDb } from "../db/index.ts";
 import { projects, workspaces } from "../db/schema.ts";
 import { disposeDaemonClient } from "./daemon-client-singleton.ts";
@@ -51,8 +51,8 @@ before(async () => {
 	});
 	await server.listen();
 
-	process.env.SUPERSET_PTY_DAEMON_SOCKET = SOCK;
-	process.env.SUPERSET_HOME_DIR = TEST_HOME;
+	process.env.ORGANON_PTY_DAEMON_SOCKET = SOCK;
+	process.env.ORGANON_HOME_DIR = TEST_HOME;
 	process.env.HOST_SERVICE_VERSION = "0.0.0-initcmd-e2e";
 	process.env.NODE_ENV = "development";
 
@@ -121,7 +121,7 @@ describe("initialCommand delivery", () => {
 		// The staged launch script removed itself when it ran.
 		const leftovers = fs
 			.readdirSync(os.tmpdir())
-			.filter((f) => f.startsWith(`superset-launch-${terminalId}`));
+			.filter((f) => f.startsWith(`organon-launch-${terminalId}`));
 		assert.deepEqual(leftovers, []);
 
 		await disposeSessionAndWait(terminalId, db);
@@ -187,7 +187,7 @@ describe("initialCommand delivery", () => {
 		const staged = () =>
 			fs
 				.readdirSync(os.tmpdir())
-				.filter((f) => f.startsWith(`superset-launch-${terminalId}`));
+				.filter((f) => f.startsWith(`organon-launch-${terminalId}`));
 
 		// The script exists in the write→delayed-Enter window…
 		await waitFor(() => staged().length === 1, 5_000);
@@ -227,7 +227,7 @@ describe("initialCommand delivery", () => {
 			snap.text.includes(`echo run-${id}`),
 			`expected typed command echo, got: ${JSON.stringify(snap.text)}`,
 		);
-		assert.ok(!snap.text.includes("superset-launch-"));
+		assert.ok(!snap.text.includes("organon-launch-"));
 
 		await disposeSessionAndWait(terminalId, db);
 	});

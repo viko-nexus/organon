@@ -1,10 +1,10 @@
-import type { TaskPriority } from "@superset/db/enums";
+import type { TaskPriority } from "@organon/db/enums";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import type { ReactNode } from "react";
 import { PriorityMenuItems } from "../TasksView/components/shared/PriorityMenuItems";
 

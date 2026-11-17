@@ -34,7 +34,7 @@ mock.module("../../lib/r2", () => ({
 	}),
 }));
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db, dbWs } = await import("@organon/db/client");
 const {
 	attachments,
 	files,
@@ -43,8 +43,8 @@ const {
 	pages,
 	pageVersions,
 	users,
-} = await import("@superset/db/schema");
-const { fileOriginalKey } = await import("@superset/shared/usercontent");
+} = await import("@organon/db/schema");
+const { fileOriginalKey } = await import("@organon/shared/usercontent");
 const { eq, and } = await import("drizzle-orm");
 const { pageCommentRouter } = await import("./page-comment");
 const { pageRouter } = await import("../page/page");

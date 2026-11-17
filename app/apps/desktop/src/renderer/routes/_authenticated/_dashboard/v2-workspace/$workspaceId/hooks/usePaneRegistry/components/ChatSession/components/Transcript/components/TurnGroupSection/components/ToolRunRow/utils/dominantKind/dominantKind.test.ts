@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { ToolCall, ToolKind } from "@superset/chat/protocol";
+import type { ToolCall, ToolKind } from "@organon/chat/protocol";
 import { dominantKind } from "./dominantKind";
 
 function call(toolKind: ToolKind): ToolCall {

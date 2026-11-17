@@ -1,6 +1,6 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui as useTranslation } from "@lingui/react";
-import type { TerminalPreset } from "@superset/local-db";
+import type { TerminalPreset } from "@organon/local-db";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useState } from "react";
 import { LuTerminal } from "react-icons/lu";

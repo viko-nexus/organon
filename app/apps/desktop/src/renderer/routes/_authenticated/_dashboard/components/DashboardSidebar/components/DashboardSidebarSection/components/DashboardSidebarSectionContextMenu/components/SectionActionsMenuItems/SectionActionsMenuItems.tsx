@@ -5,14 +5,14 @@ import {
 	ContextMenuSub,
 	ContextMenuSubContent,
 	ContextMenuSubTrigger,
-} from "@superset/ui/context-menu";
+} from "@organon/ui/context-menu";
 import {
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuSub,
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import { HiCheck } from "react-icons/hi2";
 import { LuEyeOff, LuPalette, LuPencil, LuTrash2 } from "react-icons/lu";
 import {

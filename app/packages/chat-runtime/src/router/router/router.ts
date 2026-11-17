@@ -23,7 +23,7 @@ import {
 	stopBackgroundTaskInputSchema,
 	undoTurnFilesInputSchema,
 	updateQueuedPromptInputSchema,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { z } from "zod";

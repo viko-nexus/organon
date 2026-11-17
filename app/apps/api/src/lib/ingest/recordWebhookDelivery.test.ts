@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import { DrizzleQueryError } from "drizzle-orm";
 import { stub } from "../../../test/stub";
 

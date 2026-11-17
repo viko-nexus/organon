@@ -7,8 +7,8 @@ import type {
 	ToolCall,
 	Turn,
 	UserContent,
-} from "@superset/chat/protocol";
-import { itemSchema, turnSchema } from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
+import { itemSchema, turnSchema } from "@organon/chat/protocol";
 import { attachedFilesBlock } from "../../attachedFiles";
 import type { AdapterEvent, ResolveAttachment } from "../../types";
 import { FixturePlayer } from "../fixturePlayer";
@@ -191,14 +191,14 @@ describe("codexAdapter fixtures", () => {
 			kind: "tool_call",
 			toolName: "commandExecution",
 			toolKind: "execute",
-			title: "echo superset-probe",
+			title: "echo organon-probe",
 			status: "completed",
 		});
 		expect(call?.content).toEqual([
 			{
 				type: "terminal",
-				command: "/bin/zsh -lc 'echo superset-probe'",
-				output: "superset-probe\n",
+				command: "/bin/zsh -lc 'echo organon-probe'",
+				output: "organon-probe\n",
 				exitCode: 0,
 			},
 		]);

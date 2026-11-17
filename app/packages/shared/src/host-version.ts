@@ -6,7 +6,7 @@ import { ATTACHMENT_PARTS_MIN_HOST_VERSION } from "./attachment-limits";
  * **remote** host whose binary we don't control (gates renderer mounting
  * via `useRemoteHostStatus`). For the local host-service we bundle, the
  * desktop coordinator pins to the bundled version exactly (read from
- * `@superset/host-service/package.json`) — this floor does not apply.
+ * `@organon/host-service/package.json`) — this floor does not apply.
  *
  * 0.4.0: terminal launch moved from `terminal.ensureSession` to
  * `terminal.launchSession` plus WebSocket attach params.
@@ -36,8 +36,8 @@ export const MIN_HOST_SERVICE_VERSION = "1.21.0";
  * What spawned the host-service, which decides how it can be updated:
  * - `desktop`: `host-service.js` inside the signed app bundle, run by the
  *   desktop's own executable. Only the app's auto-updater can replace it.
- * - `cli`: the standalone install (`bin/superset-host` next to
- *   `bin/superset`). It can replace itself in place.
+ * - `cli`: the standalone install (`bin/organon-host` next to
+ *   `bin/organon`). It can replace itself in place.
  * - `dev`: a checkout (`bun run dev`); never updated in place.
  * - `unknown`: a host-service that predates the env var.
  */
@@ -50,7 +50,7 @@ export const HOST_INSTALL_SOURCES = [
 export type HostInstallSource = (typeof HOST_INSTALL_SOURCES)[number];
 
 /** Set by whatever spawns a host-service so it can report its install source. */
-export const HOST_INSTALL_SOURCE_ENV = "SUPERSET_HOST_INSTALL_SOURCE";
+export const HOST_INSTALL_SOURCE_ENV = "ORGANON_HOST_INSTALL_SOURCE";
 
 export const HOST_CHAT_RESUME_MARKER_FILE = "chat-resume-after-update.json";
 

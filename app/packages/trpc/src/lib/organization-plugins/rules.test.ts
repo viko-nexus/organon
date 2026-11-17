@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { packPluginBundle } from "@superset/shared/plugins/bundle";
+import { packPluginBundle } from "@organon/shared/plugins/bundle";
 import type { PluginManifest } from "../../router/plugins/manifest";
 import { organizationPluginProblem, readOrganizationBundle } from "./rules";
 
@@ -7,7 +7,7 @@ function manifest(extension: Record<string, unknown>): PluginManifest {
 	return {
 		name: "team-tools",
 		version: "1.0.0",
-		extensions: { superset: extension },
+		extensions: { organon: extension },
 	} as PluginManifest;
 }
 
@@ -18,13 +18,13 @@ describe("organizationPluginProblem", () => {
 		).toBeNull();
 	});
 
-	test("a connector served from Superset's own servers is refused", () => {
+	test("a connector served from Organon's own servers is refused", () => {
 		expect(
 			organizationPluginProblem(manifest({ connector: { slug: "slack" } })),
 		).toContain("no tool server of its own");
 	});
 
-	test("a connector Superset does not define is refused", () => {
+	test("a connector Organon does not define is refused", () => {
 		expect(
 			organizationPluginProblem(manifest({ connector: { slug: "acme" } })),
 		).toContain("not a connector");
@@ -97,7 +97,7 @@ describe("readOrganizationBundle", () => {
 		name: "team-tools",
 		version: "1.0.0",
 		extensions: {
-			superset: {
+			organon: {
 				mcp: { type: "streamable-http", url: "https://tools.test/mcp" },
 			},
 		},

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { HTML_PREVIEW_CSP } from "@superset/shared/html-preview";
+import { HTML_PREVIEW_CSP } from "@organon/shared/html-preview";
 import {
 	isPreviewEscape,
 	PREVIEW_ESCAPE_MESSAGE,

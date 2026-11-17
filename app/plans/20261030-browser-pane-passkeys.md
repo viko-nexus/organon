@@ -70,7 +70,7 @@ that to the app itself, and must not trust an extension it did not verify.
 
 | Risk | Finding | Handling |
 |---|---|---|
-| Extensions see the app | The app UI and the pane share the session `persist:superset` (`apps/desktop/src/main/windows/main.ts`, both `<webview>` creators). An extension with `webRequest` would see the app's own API calls and auth headers. | The pane moves to its own session, `persist:browser`. Third-party extensions load only there. |
+| Extensions see the app | The app UI and the pane share the session `persist:organon` (`apps/desktop/src/main/windows/main.ts`, both `<webview>` creators). An extension with `webRequest` would see the app's own API calls and auth headers. | The pane moves to its own session, `persist:browser`. Third-party extensions load only there. |
 | Websites reach extension APIs | The `chrome.*` bridge loads only into `chrome-extension://` pages and service workers (`electron-chrome-extensions` `chrome-extension-api.preload.js`). | None needed. |
 | Tampered download | `electron-chrome-web-store` reads the CRX3 header and checks that the declared ID matches the public key, but never verifies the signature. HTTPS to Google is the only guard. | The host verifies the CRX3 `sha256_with_rsa` signature before it unpacks, and refuses CRX2. |
 | No malware kill switch | Chrome turns off extensions that Google flags as malware. The package only checks for updates every 5 h. | A visible list of installed extensions with remove. The package's `allowlist` and `denylist` stay available. |
@@ -86,7 +86,7 @@ that to the app itself, and must not trust an extension it did not verify.
 | Offscreen URL | `URL.origin` is `"null"` for every `chrome-extension:`, `file:` and `data:` URL, so the offscreen check let an extension open another extension's page or a file. | `offscreenDocumentUrl` compares scheme and host with the caller's ID. Test: `offscreen-documents.test.ts`. |
 | Tab URLs without permission | The tabs API and its events gave every extension each tab's URL, title and icon, whatever it declared. | Patched to Chrome's rule: `tabs`, a matching host permission, or `activeTab` after a click on the extension's toolbar button or menu (not `openPopup`, and not the `browserAction.activate` IPC message, which the patch removes so only the app's own button can click), for the site open at that click; it ends when the tab leaves that site or closes, and a return does not bring it back. Others get the tab without those fields, in calls and in events (the toolbar's `onClicked` too), and URL or title queries do not match. `openPopup` on an extension with no popup does nothing, as in Chrome, so it cannot send itself a click event. Guard: `electron-chrome-extensions-patch.test.ts`. |
 | Other extension APIs | Any extension could show desktop notices, add right-click menu items, read and change every site's cookies, see every navigation, read tab URLs through `windows.getAll`, inject CSS into any page, and open `file:` and `data:` URLs. | One rule table in the patched router, per extension: `cookies` needs the permission and a matching host; `webNavigation`, `notifications` and `contextMenus` need their permission (the install question says "Display notifications", as Chrome does); window tabs pass the tab rule; `insertCSS` needs a host permission or a clicked `activeTab`; `<all_urls>` matches `http:` and `https:` only, so never another extension's page; `file:` and `data:` are refused. An unknown name in these namespaces fails closed, and a test fails when a handler in these namespaces, or any event sent to an extension, has no rule. |
-| Agents import logins | `superset browser` could copy every cookie from a Chrome profile into an agent pane with no question (on `main` before this work). | Each import asks the user "Let an agent use your {browser} logins?" first; no means 403. Test: `browser-bridge.test.ts`. |
+| Agents import logins | `organon browser` could copy every cookie from a Chrome profile into an agent pane with no question (on `main` before this work). | Each import asks the user "Let an agent use your {browser} logins?" first; no means 403. Test: `browser-bridge.test.ts`. |
 | New pane races | An agent's `/open` and an extension's `tabs.create` each took the first new pane in the workspace. A user pane that registered first went to the agent, with its URL and title; an agent pane went to the extension as a tab. | Each wait takes only a pane from its own session: `/open` an agent pane, `tabs.create` a user pane (`wait-for-new-pane.ts`). A race inside one session can still swap two panes, but that side can already see both. Guards: `browser-bridge.test.ts`, `wait-for-new-pane.test.ts`. |
 | Native app name | An extension with `nativeMessaging` could pass a name like `../browser-extensions/<id>/<version>/host`. The lookup left the native host folders and ran the program named in a config file the extension shipped. | The name must follow Chrome's rule (lowercase letters, digits, `_`, single dots) before any file or registry lookup, and the config's `name` must equal it. The real 1Password host `com.1password.1password` passes. Guard: `electron-chrome-extensions-patch.test.ts`. |
 | Optional permissions | `permissions.request` said yes to everything with no question, because the package grants when the app gives no hook. The grant did not unlock any API, it was written into the manifest's own list, requested sites were not checked, and `permissions.remove` did nothing. | One grant list feeds the rule table and the permissions API, so an allowed permission works and a removed one stops. A request may ask only for what the manifest lists; the app asks "{name} wants more access" with Chrome's warning lines (`permission-request.ts`), and no hook means no. Required permissions cannot be removed. Grants last until the app quits; an extension asks again after a restart (Chrome keeps them on disk). Guards: `electron-chrome-extensions-patch.test.ts`, `permission-request.test.ts`. |
@@ -97,15 +97,15 @@ that to the app itself, and must not trust an extension it did not verify.
 
 ## Session move
 
-`APP_PARTITION` (`persist:superset`) and `BROWSER_PARTITION` (`persist:browser`) live in
+`APP_PARTITION` (`persist:organon`) and `BROWSER_PARTITION` (`persist:browser`) live in
 `apps/desktop/src/shared/constants.ts`. Every caller uses the constants; no raw partition string
 stays in the code.
 
-On first start after the move, pane cookies copy once from `persist:superset` to
+On first start after the move, pane cookies copy once from `persist:organon` to
 `persist:browser`, so users stay signed in to sites. Site `localStorage` and IndexedDB do not
 move; a site that keeps its login there asks for sign-in once. When every cookie copied, the
-same step clears those sites (cookie domains and pane history origins, never Paradev's own
-domains) from `persist:superset`, so "Clear browsing data" reaches all pane data again. The step
+same step clears those sites (cookie domains and pane history origins, never Organon's own
+domains) from `persist:organon`, so "Clear browsing data" reaches all pane data again. The step
 runs once and is safe to run again.
 
 ## Phases
@@ -145,7 +145,7 @@ runs once and is safe to run again.
 
 ## Test seams
 
-- The cookie copy: one test that a cookie in `persist:superset` is in `persist:browser` after
+- The cookie copy: one test that a cookie in `persist:organon` is in `persist:browser` after
   the copy, and a second run adds nothing.
 - The signature check: one test that a CRX with a flipped byte is refused and the real one is
   accepted.

@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
-import { db } from "@superset/db/client";
-import { cloudWorkspaces } from "@superset/db/schema";
-import type { BoxPressure } from "@superset/shared/box-pressure";
+import { db } from "@organon/db/client";
+import { cloudWorkspaces } from "@organon/db/schema";
+import type { BoxPressure } from "@organon/shared/box-pressure";
 import { and, eq, ne } from "drizzle-orm";
 import { publishBoxPressure } from "../realtime";
 import { sandboxHostSecretFor } from "./access";

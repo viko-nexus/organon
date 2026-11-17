@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="full" alt="Claude và OpenCode làm việc song song trong các workspace Paradev với diff trực tiếp" src="../apps/marketing/public/images/readme-hero.gif" />
+<img width="full" alt="Claude và OpenCode làm việc song song trong các workspace Organon với diff trực tiếp" src="../apps/marketing/public/images/readme-hero.gif" />
 
 ### Chạy song song 100+ coding agent
 
@@ -14,10 +14,10 @@
 
 *Đây là bản dịch của README tiếng Anh; bản tiếng Anh là bản chuẩn.*
 
-[![GitHub stars](https://img.shields.io/github/stars/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
-[![GitHub release](https://img.shields.io/github/v/release/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
+[![GitHub stars](https://img.shields.io/github/stars/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
+[![GitHub release](https://img.shields.io/github/v/release/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](../LICENSE.md)
-[![Twitter](https://img.shields.io/badge/@paradevai-555?logo=x)](https://x.com/paradevai)
+[![Twitter](https://img.shields.io/badge/@organonai-555?logo=x)](https://x.com/organonai)
 [![Discord](https://img.shields.io/badge/Discord-555?logo=discord)](https://discord.gg/cZeD9WYcV7)
 
 <br />
@@ -36,7 +36,7 @@ Dành thời gian để ship, không phải để chờ.
 
 ## Code nhanh gấp 10 lần mà không tốn chi phí chuyển ngữ cảnh
 
-Paradev chạy song song các coding agent dạng CLI trong những git worktree cách ly, với terminal, review và luồng mở-trong-editor tích hợp sẵn.
+Organon chạy song song các coding agent dạng CLI trong những git worktree cách ly, với terminal, review và luồng mở-trong-editor tích hợp sẵn.
 
 - **Chạy nhiều agent cùng lúc** mà không mất công chuyển ngữ cảnh
 - **Cách ly từng tác vụ** trong git worktree riêng để các agent không giẫm chân nhau
@@ -151,15 +151,15 @@ Kết nối một máy khác và truy cập workspace của nó từ bất cứ 
 <tr>
 <td width="50%" valign="middle">
 
-### Paradev CLI
+### Organon CLI
 
-Viết script từ bất kỳ shell nào: tạo workspace, khởi chạy agent, đọc terminal của chúng và quản lý tự động hóa với một binary duy nhất. Nếu một agent chạy được lệnh, nó điều khiển được Paradev.
+Viết script từ bất kỳ shell nào: tạo workspace, khởi chạy agent, đọc terminal của chúng và quản lý tự động hóa với một binary duy nhất. Nếu một agent chạy được lệnh, nó điều khiển được Organon.
 
 [Tài liệu →](https://docs.paradev.com/cli/getting-started)
 
 </td>
 <td width="50%">
-  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="Tạo một workspace và khởi chạy một agent từ Paradev CLI" width="100%" /></a>
+  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="Tạo một workspace và khởi chạy một agent từ Organon CLI" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -180,7 +180,7 @@ Nhảy đến bất kỳ workspace, hành động hay cài đặt nào từ mộ
 
 **Cũng có sẵn trong hộp:**
 
-- **[Skill tích hợp](https://docs.paradev.com/skills)**: agent được nạp sẵn các skill `superset:*` (điều phối agent song song, lên lịch tự động hóa, gửi phản hồi, chẩn đoán sự cố), được cung cấp tự động khi khởi chạy
+- **[Skill tích hợp](https://docs.paradev.com/skills)**: agent được nạp sẵn các skill `organon:*` (điều phối agent song song, lên lịch tự động hóa, gửi phản hồi, chẩn đoán sự cố), được cung cấp tự động khi khởi chạy
 - **[Bộ chọn model & agent tùy chỉnh](https://docs.paradev.com/agent-integration)**: chọn model và mức độ suy luận khi khởi chạy, và thêm bất kỳ terminal agent nào với icon riêng
 - **[Script thiết lập workspace](https://docs.paradev.com/setup-teardown-scripts)**: tự động hóa thiết lập env, cài đặt dependency và dev server cho từng workspace
 - **[Preset terminal](https://docs.paradev.com/terminal-presets)**: lưu bố cục agent và shell rồi mở chúng bằng một phím bấm
@@ -193,7 +193,7 @@ Nhảy đến bất kỳ workspace, hành động hay cài đặt nào từ mộ
 
 ## Các agent được hỗ trợ
 
-Paradev hoạt động với bất kỳ coding agent dạng CLI nào, bao gồm:
+Organon hoạt động với bất kỳ coding agent dạng CLI nào, bao gồm:
 
 | Agent | Trạng thái |
 |:------|:-------|
@@ -220,7 +220,7 @@ Paradev hoạt động với bất kỳ coding agent dạng CLI nào, bao gồm:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Hỗ trợ đầy đủ |
 | Bất kỳ CLI agent nào khác | Hoạt động không cần cấu hình |
 
-Nếu nó chạy được trong terminal, nó chạy được trên Paradev
+Nếu nó chạy được trong terminal, nó chạy được trên Organon
 
 Agent nhận được nhiều hơn một chiếc terminal:
 
@@ -237,8 +237,8 @@ Mọi bề mặt đều nói chuyện với cùng những workspace, nên bạn 
 | Bề mặt | Bạn nhận được gì |
 |:--------|:-------------|
 | [**Ứng dụng desktop**](https://github.com/paradevai/paradev/releases/latest) | IDE đầy đủ: terminal, trình xem diff, trình duyệt trong ứng dụng, tự động hóa |
-| [**CLI**](https://docs.paradev.com/cli/getting-started) | Một binary `superset` duy nhất để quản lý workspace, agent, terminal và host từ bất kỳ shell nào |
-| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | Điều khiển Paradev bằng lập trình với [`@superset_sh/sdk`](https://www.npmjs.com/package/@superset_sh/sdk) từ Node, Bun hoặc Deno |
+| [**CLI**](https://docs.paradev.com/cli/getting-started) | Một binary `organon` duy nhất để quản lý workspace, agent, terminal và host từ bất kỳ shell nào |
+| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | Điều khiển Organon bằng lập trình với [`@organon_sh/sdk`](https://www.npmjs.com/package/@organon_sh/sdk) từ Node, Bun hoặc Deno |
 | [**MCP Server**](https://docs.paradev.com/mcp) | Để Claude Code, Codex, Cursor và các agent khác tự tạo và quản lý workspace |
 
 CLI được đóng gói kèm ứng dụng desktop, hoặc cài riêng:
@@ -246,7 +246,7 @@ CLI được đóng gói kèm ứng dụng desktop, hoặc cài riêng:
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install organonai/tap/organon
 ```
 
 Ứng dụng iOS sẽ sớm ra mắt để bạn theo dõi các agent từ điện thoại.
@@ -255,17 +255,17 @@ brew install paradevai/tap/superset
 
 Tải ứng dụng desktop:
 
-- **macOS**: [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-x64.dmg)
-- **Linux**: [x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Superset-x86_64.AppImage) (thử nghiệm; macOS là nền tảng chính)
+- **macOS**: [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-x64.dmg)
+- **Linux**: [x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Organon-x86_64.AppImage) (thử nghiệm; macOS là nền tảng chính)
 - **Windows**: chưa có
 - [Tất cả các bản build](https://github.com/paradevai/paradev/releases/latest)
 
-Tất cả những gì bạn cần cài là [Git](https://git-scm.com/). [gh](https://cli.github.com/) là tùy chọn và mở khóa các luồng làm việc PR; Paradev sẽ đề nghị cài nó cho bạn.
+Tất cả những gì bạn cần cài là [Git](https://git-scm.com/). [gh](https://cli.github.com/) là tùy chọn và mở khóa các luồng làm việc PR; Organon sẽ đề nghị cài nó cho bạn.
 
 ## Phát triển
 
-Muốn vọc Paradev hay đóng góp một PR? Clone repository, thêm nó vào
-ứng dụng Paradev đã cài, rồi tạo một workspace cho thay đổi của bạn:
+Muốn vọc Organon hay đóng góp một PR? Clone repository, thêm nó vào
+ứng dụng Organon đã cài, rồi tạo một workspace cho thay đổi của bạn:
 
 ```bash
 git clone https://github.com/paradevai/paradev.git
@@ -274,17 +274,17 @@ git clone https://github.com/paradevai/paradev.git
 Sau đó chạy thiết lập phát triển từ terminal của workspace đó:
 
 ```bash
-./.paradev/setup.local.sh
+./.organon/setup.local.sh
 bun run dev
 ```
 
 Chạy `setup.local.sh` một lần trong mỗi worktree mới. Nó cấu hình danh tính ứng dụng
 và cổng riêng cho từng workspace để ứng dụng desktop bản phát triển có thể chạy
-song song với ứng dụng Paradev đã cài và các worktree phát triển khác.
+song song với ứng dụng Organon đã cài và các worktree phát triển khác.
 
 Không cần tài khoản Neon hay thông tin xác thực bên thứ ba. `setup.local.sh` dựng
 một stack Postgres + Electric cục bộ qua Docker và seed sẵn một tài khoản dev. Đăng nhập
-bằng nút **"Sign in as dev"** (hoặc `admin@local.test` / `supersetdev`).
+bằng nút **"Sign in as dev"** (hoặc `admin@local.test` / `organondev`).
 
 Yêu cầu trước: [Bun](https://bun.sh/) v1.4.3+ (ghim trong `.bun-version`), `docker`, `jq` và `caddy`, thứ mà `bun dev` chạy làm proxy HTTPS cục bộ (`brew install jq caddy && caddy trust`).
 
@@ -292,13 +292,13 @@ Xem [**DEVELOPMENT.md**](../DEVELOPMENT.md) để có hướng dẫn đầy đ�
 
 ## Cấu hình
 
-Cấu hình các script setup, teardown và run của workspace trong `.paradev/config.json`. Xem [tài liệu đầy đủ](https://docs.paradev.com/setup-teardown-scripts).
+Cấu hình các script setup, teardown và run của workspace trong `.organon/config.json`. Xem [tài liệu đầy đủ](https://docs.paradev.com/setup-teardown-scripts).
 
 ```json
 {
-  "setup": ["./.paradev/setup.sh"],
-  "teardown": ["./.paradev/teardown.sh"],
-  "run": ["./.paradev/run.sh"]
+  "setup": ["./.organon/setup.sh"],
+  "teardown": ["./.organon/teardown.sh"],
+  "run": ["./.organon/run.sh"]
 }
 ```
 
@@ -328,15 +328,15 @@ Phím tắt có thể tùy chỉnh qua **Cài đặt → Phím tắt** (⌘/); x
 Chúng tôi hoan nghênh mọi đóng góp! Xem [CONTRIBUTING.md](../CONTRIBUTING.md) để biết cách thiết lập và mở một PR. Bug và yêu cầu tính năng gửi vào [issues](https://github.com/paradevai/paradev/issues).
 
 <a href="https://github.com/paradevai/paradev/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=paradevai/paradev" />
+  <img src="https://contrib.rocks/image?repo=organonai/organon" />
 </a>
 
 ## Cộng đồng
 
-Tham gia cộng đồng Paradev để được trợ giúp, chia sẻ phản hồi và kết nối với những người dùng khác:
+Tham gia cộng đồng Organon để được trợ giúp, chia sẻ phản hồi và kết nối với những người dùng khác:
 
 - **[Discord](https://discord.gg/cZeD9WYcV7)**: trò chuyện với đội ngũ và cộng đồng
-- **[Twitter](https://x.com/paradevai)**: theo dõi để nhận cập nhật và thông báo
+- **[Twitter](https://x.com/organonai)**: theo dõi để nhận cập nhật và thông báo
 - **[GitHub Issues](https://github.com/paradevai/paradev/issues)**: báo bug và yêu cầu tính năng
 - **[GitHub Discussions](https://github.com/paradevai/paradev/discussions)**: đặt câu hỏi và chia sẻ ý tưởng
 

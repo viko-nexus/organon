@@ -7,7 +7,7 @@ const HISTORY = [
 		CreatedBy: `RUN /bin/sh -c apt-get update && apt-get install -y --no-install-recommends ${"pkg ".repeat(40)}`,
 		Size: "1234567890",
 	},
-	{ CreatedBy: "COPY bundle/ /opt/superset/bundle/abc/", Size: "45.6MB" },
+	{ CreatedBy: "COPY bundle/ /opt/organon/bundle/abc/", Size: "45.6MB" },
 	{ CreatedBy: "ADD file:a in /", Size: "512B" },
 ]
 	.map((layer) => JSON.stringify(layer))
@@ -22,6 +22,6 @@ test("formatImageReport sums the layers and truncates long commands", () => {
 	).toBe(true);
 	expect(lines[2]?.length).toBe(12 + 90);
 	expect(lines[2]?.endsWith("…")).toBe(true);
-	expect(lines[3]).toBe("   45.6 MB  COPY bundle/ /opt/superset/bundle/abc/");
+	expect(lines[3]).toBe("   45.6 MB  COPY bundle/ /opt/organon/bundle/abc/");
 	expect(lines[4]).toBe("     512 B  ADD file:a in /");
 });

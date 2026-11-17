@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { members } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { members } from "@organon/db/schema";
 import { and, count, eq, ne } from "drizzle-orm";
 
 /** The id of an organization that still has other members but no owner

@@ -1,15 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Input } from "@superset/ui/input";
-import { Spinner } from "@superset/ui/spinner";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dialog";
+import { Input } from "@organon/ui/input";
+import { Spinner } from "@organon/ui/spinner";
+import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { LuCheck, LuTriangleAlert } from "react-icons/lu";
@@ -124,8 +124,8 @@ export function SetUpOverSshDialog({
 					</DialogTitle>
 					<DialogDescription>
 						<Trans>
-							Installs Paradev on a machine you can reach with ssh, signs
-							Paradev in to your account, and keeps it running as a service.
+							Installs Organon on a machine you can reach with ssh, signs
+							Organon in to your account, and keeps it running as a service.
 						</Trans>
 					</DialogDescription>
 				</DialogHeader>

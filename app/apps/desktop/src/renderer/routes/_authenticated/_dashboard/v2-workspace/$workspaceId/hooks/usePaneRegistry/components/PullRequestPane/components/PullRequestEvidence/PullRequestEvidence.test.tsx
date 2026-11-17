@@ -1,6 +1,6 @@
 import { afterAll, afterEach, describe, expect, mock, test } from "bun:test";
 import { I18nProvider } from "@lingui/react";
-import { i18n } from "@superset/i18n";
+import { i18n } from "@organon/i18n";
 import {
 	cleanup,
 	fireEvent,

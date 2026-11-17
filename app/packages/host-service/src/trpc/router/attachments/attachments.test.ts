@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { resolveAppHomeDir } from "@superset/agent-setup/paths";
-import { MAX_INLINE_ATTACHMENT_BYTES } from "@superset/shared/attachment-limits";
+import { resolveAppHomeDir } from "@organon/agent-setup/paths";
+import { MAX_INLINE_ATTACHMENT_BYTES } from "@organon/shared/attachment-limits";
 import type { HostServiceContext } from "../../../types";
 import { attachmentsRouter, importCloudAttachments } from "./attachments";
 import {
@@ -18,7 +18,7 @@ import {
 let tempBase: string;
 
 beforeEach(() => {
-	tempBase = mkdtempSync(join(tmpdir(), "superset-attachments-test-"));
+	tempBase = mkdtempSync(join(tmpdir(), "organon-attachments-test-"));
 	process.env.HOST_MANIFEST_DIR = tempBase;
 });
 

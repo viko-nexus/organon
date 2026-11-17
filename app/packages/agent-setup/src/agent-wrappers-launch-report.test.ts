@@ -17,7 +17,7 @@ const REPORT_DELAY_MS = 2000;
 
 interface Scenario {
 	root: string;
-	supersetHome: string;
+	organonHome: string;
 	notifyLog: string;
 	wrapperPath: string;
 }
@@ -29,15 +29,15 @@ interface Scenario {
 function setupScenario(binaryBody: string): Scenario {
 	const root = mkdtempSync(path.join(tmpdir(), "wrapper-launch-report-"));
 	const binDir = path.join(root, "bin");
-	const supersetHome = path.join(root, "superset-home");
-	const hooksDir = path.join(supersetHome, "hooks");
+	const organonHome = path.join(root, "organon-home");
+	const hooksDir = path.join(organonHome, "hooks");
 	mkdirSync(binDir, { recursive: true });
 	mkdirSync(hooksDir, { recursive: true });
 
 	const notifyLog = path.join(root, "notify.log");
 	writeFileIfChanged(
 		path.join(hooksDir, "notify.sh"),
-		`#!/bin/bash\nprintf '%s|%s\\n' "$SUPERSET_AGENT_ID" "$1" >> "${notifyLog}"\n`,
+		`#!/bin/bash\nprintf '%s|%s\\n' "$ORGANON_AGENT_ID" "$1" >> "${notifyLog}"\n`,
 		0o755,
 	);
 	writeFileIfChanged(
@@ -55,7 +55,7 @@ function setupScenario(binaryBody: string): Scenario {
 		0o755,
 	);
 
-	return { root, supersetHome, notifyLog, wrapperPath };
+	return { root, organonHome, notifyLog, wrapperPath };
 }
 
 async function runWrapper(
@@ -68,12 +68,12 @@ async function runWrapper(
 		env: {
 			...process.env,
 			PATH: `${path.dirname(scenario.wrapperPath)}:${path.join(scenario.root, "bin")}:${process.env.PATH ?? ""}`,
-			SUPERSET_TERMINAL_ID: "terminal-test",
-			SUPERSET_HOME_DIR: scenario.supersetHome,
+			ORGANON_TERMINAL_ID: "terminal-test",
+			ORGANON_HOME_DIR: scenario.organonHome,
 			// This test process may itself run under an agent wrapper (a Claude
 			// session running `bun test`), whose identity would make every
 			// launch look nested.
-			SUPERSET_AGENT_ID: "",
+			ORGANON_AGENT_ID: "",
 			...envOverrides,
 		},
 		stdout: "ignore",
@@ -91,7 +91,7 @@ function readNotifyLog(scenario: Scenario): string {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe("wrapper launch report", () => {
-	it("emits SessionStart at launch and skips help/version/fast-exit/non-Paradev runs", async () => {
+	it("emits SessionStart at launch and skips help/version/fast-exit/non-Organon runs", async () => {
 		// The report is liveness-gated behind a real 2s delay, so run every
 		// scenario concurrently to keep the suite fast.
 		const longRun = `sleep ${(REPORT_DELAY_MS + 1200) / 1000}`;
@@ -99,7 +99,7 @@ describe("wrapper launch report", () => {
 		const fastExit = setupScenario("exit 0");
 		const helpFlag = setupScenario(longRun);
 		const afterDashDash = setupScenario(longRun);
-		const outsideSuperset = setupScenario(longRun);
+		const outsideOrganon = setupScenario(longRun);
 
 		await Promise.all([
 			runWrapper(running, ["chat"]),
@@ -107,9 +107,9 @@ describe("wrapper launch report", () => {
 			runWrapper(helpFlag, ["--help"]),
 			// Tokens past `--` are prompt text, never flags.
 			runWrapper(afterDashDash, ["--", "--help"]),
-			runWrapper(outsideSuperset, [], {
-				SUPERSET_TERMINAL_ID: "",
-				SUPERSET_TAB_ID: "",
+			runWrapper(outsideOrganon, [], {
+				ORGANON_TERMINAL_ID: "",
+				ORGANON_TAB_ID: "",
 			}),
 		]);
 		// The fast-exit wrapper returns immediately; give its (never-firing)
@@ -124,7 +124,7 @@ describe("wrapper launch report", () => {
 		);
 		expect(readNotifyLog(fastExit)).toBe("");
 		expect(readNotifyLog(helpFlag)).toBe("");
-		expect(readNotifyLog(outsideSuperset)).toBe("");
+		expect(readNotifyLog(outsideOrganon)).toBe("");
 	}, 15000);
 
 	it("keeps an outer agent's identity and stays silent when launched nested", async () => {
@@ -132,12 +132,12 @@ describe("wrapper launch report", () => {
 		// still Claude, so the inner wrapper must neither relabel the process
 		// tree nor report a second launch.
 		const nested = setupScenario(
-			`printf '%s' "$SUPERSET_AGENT_ID" > "$SUPERSET_HOME_DIR/identity"; sleep ${(REPORT_DELAY_MS + 1200) / 1000}`,
+			`printf '%s' "$ORGANON_AGENT_ID" > "$ORGANON_HOME_DIR/identity"; sleep ${(REPORT_DELAY_MS + 1200) / 1000}`,
 		);
-		await runWrapper(nested, ["chat"], { SUPERSET_AGENT_ID: "claude" });
+		await runWrapper(nested, ["chat"], { ORGANON_AGENT_ID: "claude" });
 
 		expect(
-			readFileSync(path.join(nested.supersetHome, "identity"), "utf-8"),
+			readFileSync(path.join(nested.organonHome, "identity"), "utf-8"),
 		).toBe("claude");
 		expect(readNotifyLog(nested)).toBe("");
 	}, 15000);

@@ -12,17 +12,17 @@
  * firewall carries one header rule per host, so `github.com` gets one token,
  * and a token spans repositories only within its installation.
  */
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	cloudWorkspaceRepositories,
 	environmentRepositories,
 	githubInstallations,
 	githubRepositories,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	type SandboxRepository,
 	sandboxRepositoryPath,
-} from "@superset/shared/sandbox/contract";
+} from "@organon/shared/sandbox/contract";
 import { and, eq, inArray } from "drizzle-orm";
 import { env } from "../../env";
 import { installationOctokit } from "./clone-token";
@@ -53,7 +53,7 @@ export function workspaceBranchName(workspace: {
 		.replace(/^-+|-+$/g, "")
 		.slice(0, 40)
 		.replace(/-+$/g, "");
-	return `superset/${slug || "workspace"}-${workspace.id.slice(0, 8)}`;
+	return `organon/${slug || "workspace"}-${workspace.id.slice(0, 8)}`;
 }
 
 /** Repositories by id, in the order given, all in one installation of `organizationId`. */
@@ -95,7 +95,7 @@ export function sortRepositories<T extends { fullName: string }>(
 }
 
 /**
- * The repository a workspace opens on and whose Paradev config runs:
+ * The repository a workspace opens on and whose Organon config runs:
  * the environment's primary, or the first by name once that was removed from
  * GitHub. Multi-repository workspaces opening at the root, with a repository picker
  * in the sidebar, is a TODO recorded in the plan.

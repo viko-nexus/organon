@@ -1,5 +1,5 @@
-import type { SessionSnapshot } from "@superset/chat/core";
-import { subagentAncestors } from "@superset/chat/core";
+import type { SessionSnapshot } from "@organon/chat/core";
+import { subagentAncestors } from "@organon/chat/core";
 import type { SubagentCrumb } from "../../../../../../../../stores/chatSubagentStore";
 
 export function subagentPath(

@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
-import type { BackgroundTask } from "@superset/chat/protocol";
-import type { AgentDefinitionId } from "@superset/shared/agent-catalog";
+import type { BackgroundTask } from "@organon/chat/protocol";
+import type { AgentDefinitionId } from "@organon/shared/agent-catalog";
 import {
 	getSubagentHarness,
 	readSubagentTranscript,

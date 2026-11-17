@@ -1,11 +1,11 @@
 import { Trans } from "@lingui/react/macro";
-import type { RendererContext } from "@superset/panes";
+import type { RendererContext } from "@organon/panes";
 import {
 	ResizableHandle,
 	ResizablePanel,
 	ResizablePanelGroup,
-} from "@superset/ui/resizable";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/resizable";
+import { cn } from "@organon/ui/utils";
 import {
 	type ReactNode,
 	useEffect,

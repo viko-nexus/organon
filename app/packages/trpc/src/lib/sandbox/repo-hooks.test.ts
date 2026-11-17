@@ -54,20 +54,19 @@ describe("readRepoHooks", () => {
 		}) as unknown as typeof fetch);
 	}
 
-	test("falls back to the pre-rename .superset folder", async () => {
+	test("reads the .organon folder", async () => {
 		serve({
-			".superset/config.toml": "[ports.web]\ndefault = 3000\npreview = true\n",
+			".organon/config.toml": "[ports.web]\ndefault = 3000\npreview = true\n",
 		});
 
 		expect(await readRepoHooks(args)).toEqual({ ports: [3000] });
 	});
 
-	test("prefers .paradev when it holds a config", async () => {
+	test("ignores another app's config folder", async () => {
 		serve({
-			".paradev/config.toml": "[ports.web]\ndefault = 4000\npreview = true\n",
-			".superset/config.toml": "[ports.web]\ndefault = 3000\npreview = true\n",
+			".other-app/config.toml": "[ports.web]\ndefault = 4000\npreview = true\n",
 		});
 
-		expect(await readRepoHooks(args)).toEqual({ ports: [4000] });
+		expect(await readRepoHooks(args)).toBeNull();
 	});
 });

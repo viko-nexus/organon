@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { type UserIdentityMetadata, userIdentities } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { type UserIdentityMetadata, userIdentities } from "@organon/db/schema";
 
 type UpsertIdentityInput = {
 	userId: string;

@@ -7,7 +7,7 @@ import {
 	spyOn,
 	test,
 } from "bun:test";
-import type { FsService } from "@superset/workspace-fs/client";
+import type { FsService } from "@organon/workspace-fs/client";
 import {
 	acquireDocument,
 	dispatchFsEvent,

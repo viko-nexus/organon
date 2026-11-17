@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { SupersetLogo } from "renderer/components/SupersetLogo";
+import { OrganonLogo } from "renderer/components/OrganonLogo";
 import {
 	authClient,
 	getAuthToken,
@@ -128,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 		return (
 			<div className="relative flex h-screen w-screen items-center justify-center bg-background">
 				<div className="drag absolute inset-x-0 top-0 h-12" />
-				<SupersetLogo className="h-8 w-auto" gradient />
+				<OrganonLogo className="h-8 w-auto" gradient />
 			</div>
 		);
 	}

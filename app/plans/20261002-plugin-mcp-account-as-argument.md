@@ -6,7 +6,7 @@ Fast follow to #8003 (`aged-hoodie-adfa02ee`). Written 2026-10-02.
 
 An agent reaches a plugin through one MCP config entry per plugin, and that
 entry's name never changes. When the caller holds two or more live connections
-on the plugin's connector, the proxy advertises a required `superset_account`
+on the plugin's connector, the proxy advertises a required `organon_account`
 argument on every tool and resolves the account per call. No machine keeps a
 list of accounts.
 
@@ -48,7 +48,7 @@ sees today.
    agent choosing.
 3. **One approval spans every account on the connector.** Accepted: approving
    `send_email` once covers both mailboxes. The acting account is echoed in the
-   tool result text and in `_meta.superset_account`, so the transcript records
+   tool result text and in `_meta.organon_account`, so the transcript records
    which mailbox acted.
 
 ## Architecture
@@ -88,7 +88,7 @@ still uses it — and the route's 409 branch stays as a backstop.
 - Read the tool list from one live account: newest live row, skipping any that
   needs reauth. Remote goes through `upstreamTools`, first-party through
   `build.getTools()`.
-- Inject `superset_account` into each tool's `inputSchema.properties`: a string
+- Inject `organon_account` into each tool's `inputSchema.properties`: a string
   with an `enum` of the connection ids, and a description carrying each id's
   nickname and identity.
 - Append it to `required`.
@@ -99,8 +99,8 @@ Four edge cases, each a test:
 - A tool with no `properties` block gets one.
 - `additionalProperties: false` upstream is harmless — the proxy strips the
   argument before forwarding.
-- **Name collision.** If any listed tool already defines `superset_account`,
-  the injected name becomes `superset_account_id` for *every* tool on that
+- **Name collision.** If any listed tool already defines `organon_account`,
+  the injected name becomes `organon_account_id` for *every* tool on that
   server. The name is chosen once per server, never per tool, so the model
   never sees two spellings.
 - A tool list read from an account that expires between list and call: the call
@@ -112,7 +112,7 @@ the cache keeps holding unmodified vendor lists.
 
 ### tools/call
 
-1. Read `superset_account`. Missing or not in the live set returns `isError`
+1. Read `organon_account`. Missing or not in the live set returns `isError`
    with the choices. Validation also accepts a nickname, so a model that writes
    `"personal"` does not burn a turn — the enum still advertises ids only.
 2. `target.resolve(connectionId)` returns today's remote or first-party target,
@@ -123,7 +123,7 @@ the cache keeps holding unmodified vendor lists.
 3. Delete the argument from `arguments` and forward through the existing
    per-call `upstreamClient`.
 4. On success, name the acting account in the result text and set
-   `_meta.superset_account`.
+   `_meta.organon_account`.
 
 First-party servers need one move: `FirstPartyServer.callTool(name, args,
 credential)` already takes the credential per call
@@ -163,7 +163,7 @@ From #8003:
   (`packages/host-service/src/runtime/agent-provisioning.ts`).
 - `PluginConnectionRef`, if nothing else reads it.
 
-Kept, because none of it is about naming: `superset auth mcp-headers`;
+Kept, because none of it is about naming: `organon auth mcp-headers`;
 `reconcileMcpServers`, which exists because an install made on the web, from
 the CLI, or on a cloud box never reaches the desktop process that writes agent
 config; the Claude project-scope fix; CLI `--account`; `?connection=`; the
@@ -180,11 +180,11 @@ failures:
 ```jsonc
 // no argument — typical right after a second account connects
 { "isError": true, "content": [{ "type": "text",
-  "text": "Gmail has 2 accounts; pass superset_account. work = 3acd5c10…, personal = 11111111…" }] }
+  "text": "Gmail has 2 accounts; pass organon_account. work = 3acd5c10…, personal = 11111111…" }] }
 
 // an id that is not one of the caller's live accounts
 { "isError": true, "content": [{ "type": "text",
-  "text": "superset_account 9999… is not a connected Gmail account. Valid: 3acd5c10… (work), 11111111… (personal)." }] }
+  "text": "organon_account 9999… is not a connected Gmail account. Valid: 3acd5c10… (work), 11111111… (personal)." }] }
 
 // the chosen account expired; the other keeps working
 { "isError": true, "content": [{ "type": "text",
@@ -204,7 +204,7 @@ failures:
   `resolve-target.test.ts` both need rewriting.
 - Integration: an in-memory client against `buildPluginServer` for a
   two-account first-party server — list, call as each account, assert the
-  forwarded arguments carry no `superset_account` and `_meta` names the right id.
+  forwarded arguments carry no `organon_account` and `_meta` names the right id.
 - `bun run check:i18n` and `check:plugins` per the repo's pre-push checks. The
   error strings are agent-facing tool results, not UI, so they stay untranslated.
 

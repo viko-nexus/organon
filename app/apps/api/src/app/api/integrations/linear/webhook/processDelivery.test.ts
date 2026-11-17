@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test";
-import { db } from "@superset/db/client";
-import * as connectors from "@superset/trpc/connectors";
-import * as linear from "@superset/trpc/integrations/linear";
-import * as syncPolicy from "@superset/trpc/sync-policy";
+import { db } from "@organon/db/client";
+import * as connectors from "@organon/trpc/connectors";
+import * as linear from "@organon/trpc/integrations/linear";
+import * as syncPolicy from "@organon/trpc/sync-policy";
 import * as automationEvent from "@/lib/automations/ingestAutomationEvent";
 import * as webhookDelivery from "@/lib/ingest/recordWebhookDelivery";
 import { stub } from "../../../../../../test/stub";

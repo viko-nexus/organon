@@ -4,10 +4,10 @@ import {
 	ContextMenuContent,
 	ContextMenuItem,
 	ContextMenuTrigger,
-} from "@superset/ui/context-menu";
-import { CountBadge } from "@superset/ui/count-badge";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/context-menu";
+import { CountBadge } from "@organon/ui/count-badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import type { BrowserExtension } from "main/lib/browser/extension-host/browser-extensions";
 import { TbPinnedOff } from "react-icons/tb";
 import { ExtensionIcon } from "../../../ExtensionIcon";

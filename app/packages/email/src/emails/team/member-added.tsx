@@ -1,5 +1,5 @@
+import { CANONICAL_URLS } from "@organon/shared/constants";
 import { Section, Text } from "@react-email/components";
-import { CANONICAL_URLS } from "@superset/shared/constants";
 import { Button, EmailLayout } from "../../components";
 
 interface MemberAddedEmailProps {
@@ -28,16 +28,16 @@ export function MemberAddedEmail({
 
 			<Text className="text-[15px] leading-6 text-foreground m-0 mb-4">
 				{addedByName} has added you to <strong>{organizationName}</strong> on
-				Paradev as a <strong>{roleDisplay}</strong>.
+				Organon as a <strong>{roleDisplay}</strong>.
 			</Text>
 
 			<Text className="text-[15px] leading-6 text-foreground m-0 mb-6">
-				You now have access to the team's projects and workspaces. Open Paradev
+				You now have access to the team's projects and workspaces. Open Organon
 				to get started.
 			</Text>
 
 			<Section className="mb-6">
-				<Button href={dashboardLink}>Open Paradev</Button>
+				<Button href={dashboardLink}>Open Organon</Button>
 			</Section>
 
 			<Text className="text-[13px] leading-5 text-muted m-0">

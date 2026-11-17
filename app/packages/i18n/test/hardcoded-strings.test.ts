@@ -41,8 +41,8 @@ function isInsideTrans(node: import("@ast-grep/napi").SgNode): boolean {
 }
 
 const LITERAL_IDENTIFIERS = new Set([
-	"Paradev",
-	"Superset",
+	"Organon",
+	"Organon",
 	"Claude",
 	"Cursor",
 	"Linear",

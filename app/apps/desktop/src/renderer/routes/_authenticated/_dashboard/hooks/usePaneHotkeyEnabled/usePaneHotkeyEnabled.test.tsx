@@ -5,7 +5,7 @@ import { afterEach, describe, expect, mock, test } from "bun:test";
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 const { act, cleanup, render } = await import("@testing-library/react");
-const { PaneAreaFocusedContext } = await import("@superset/panes");
+const { PaneAreaFocusedContext } = await import("@organon/panes");
 const { getDispatchChord, useHotkey } = await import("renderer/hotkeys");
 type HotkeyId = import("renderer/hotkeys").HotkeyId;
 const { usePaneHotkeyEnabled } = await import("./usePaneHotkeyEnabled");

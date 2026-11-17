@@ -1,4 +1,4 @@
-import { formatList } from "@superset/i18n/format";
+import { formatList } from "@organon/i18n/format";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef } from "react";
 import { track } from "renderer/lib/analytics";

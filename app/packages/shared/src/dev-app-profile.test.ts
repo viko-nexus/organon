@@ -20,7 +20,7 @@ import {
 describe("devAppProfileDirName", () => {
 	test("matches the name the dev app sets on itself", () => {
 		expect(devAppProfileDirName("reap-dev-app-profiles")).toBe(
-			"Superset (reap-dev-app-profiles)",
+			"Organon (reap-dev-app-profiles)",
 		);
 	});
 
@@ -33,31 +33,31 @@ describe("devAppProfileDirName", () => {
 
 describe("isDevAppProfileDirName", () => {
 	test("never claims an installed build's profile", () => {
-		expect(isDevAppProfileDirName("Superset")).toBe(false);
-		expect(isDevAppProfileDirName("Superset Dev")).toBe(false);
-		expect(isDevAppProfileDirName("Superset Canary")).toBe(false);
+		expect(isDevAppProfileDirName("Organon")).toBe(false);
+		expect(isDevAppProfileDirName("Organon Dev")).toBe(false);
+		expect(isDevAppProfileDirName("Organon Canary")).toBe(false);
 	});
 
 	test("leaves unrelated application-data directories alone", () => {
-		expect(isDevAppProfileDirName("Supersetter")).toBe(false);
+		expect(isDevAppProfileDirName("Organonter")).toBe(false);
 		expect(isDevAppProfileDirName("Slack")).toBe(false);
-		expect(isDevAppProfileDirName("superset-dev-trampoline")).toBe(false);
-		expect(isDevAppProfileDirName("Superset Dev (fix-protocol)")).toBe(false);
+		expect(isDevAppProfileDirName("organon-dev-trampoline")).toBe(false);
+		expect(isDevAppProfileDirName("Organon Dev (fix-protocol)")).toBe(false);
 	});
 
 	test("claims truncated profiles from workspace names with stray characters", () => {
 		// Real directories on a developer machine: the workspace name carried a
 		// newline, so the profile has no closing paren but is just as stranded.
-		expect(isDevAppProfileDirName("Superset (satyapatel@satyas-mbp:~")).toBe(
+		expect(isDevAppProfileDirName("Organon (satyapatel@satyas-mbp:~")).toBe(
 			true,
 		);
-		expect(isDevAppProfileDirName("Superset (saddlepaddle")).toBe(true);
+		expect(isDevAppProfileDirName("Organon (saddlepaddle")).toBe(true);
 	});
 
 	test("rejects anything that is not a single path segment", () => {
-		expect(isDevAppProfileDirName("Superset (../../../etc)")).toBe(false);
-		expect(isDevAppProfileDirName("Superset (a/b)")).toBe(false);
-		expect(isDevAppProfileDirName("Superset (a\\b)")).toBe(false);
+		expect(isDevAppProfileDirName("Organon (../../../etc)")).toBe(false);
+		expect(isDevAppProfileDirName("Organon (a/b)")).toBe(false);
+		expect(isDevAppProfileDirName("Organon (a\\b)")).toBe(false);
 	});
 });
 
@@ -110,7 +110,7 @@ describe("isStrandedDevAppProfile", () => {
 	function check(
 		name: string,
 		ageDays: number,
-		currentProfile = "Superset (a)",
+		currentProfile = "Organon (a)",
 	): boolean {
 		return isStrandedDevAppProfile({
 			name,
@@ -121,42 +121,42 @@ describe("isStrandedDevAppProfile", () => {
 	}
 
 	test("reclaims a workspace profile untouched past the threshold", () => {
-		expect(check("Superset (fix-x-button)", 15)).toBe(true);
-		expect(check("Superset (fix-x-button)", 200)).toBe(true);
+		expect(check("Organon (fix-x-button)", 15)).toBe(true);
+		expect(check("Organon (fix-x-button)", 200)).toBe(true);
 	});
 
 	test("keeps a profile inside the threshold", () => {
-		expect(check("Superset (fix-x-button)", 13)).toBe(false);
-		expect(check("Superset (fix-x-button)", 0)).toBe(false);
+		expect(check("Organon (fix-x-button)", 13)).toBe(false);
+		expect(check("Organon (fix-x-button)", 0)).toBe(false);
 	});
 
 	test("holds the boundary at 14 days", () => {
-		expect(check("Superset (fix-x-button)", 14)).toBe(true);
-		expect(check("Superset (fix-x-button)", 13.99)).toBe(false);
+		expect(check("Organon (fix-x-button)", 14)).toBe(true);
+		expect(check("Organon (fix-x-button)", 13.99)).toBe(false);
 	});
 
 	test("never reclaims an installed build's profile, however old", () => {
-		expect(check("Superset", 400)).toBe(false);
-		expect(check("Superset Dev", 400)).toBe(false);
-		expect(check("Superset Canary", 400)).toBe(false);
+		expect(check("Organon", 400)).toBe(false);
+		expect(check("Organon Dev", 400)).toBe(false);
+		expect(check("Organon Canary", 400)).toBe(false);
 	});
 
 	test("leaves other applications' data directories alone", () => {
 		expect(check("Slack", 400)).toBe(false);
-		expect(check("superset-dev-trampoline", 400)).toBe(false);
-		expect(check("Supersetter", 400)).toBe(false);
+		expect(check("organon-dev-trampoline", 400)).toBe(false);
+		expect(check("Organonter", 400)).toBe(false);
 	});
 
 	test("never reclaims the profile the running app is using", () => {
-		expect(check("Superset (a)", 400)).toBe(false);
-		expect(check("Superset (a)", 400, "Superset (b)")).toBe(true);
+		expect(check("Organon (a)", 400)).toBe(false);
+		expect(check("Organon (a)", 400, "Organon (b)")).toBe(true);
 	});
 });
 
 describe("isProfileLockHeld", () => {
 	function profileWith(lock?: string): { dir: string; cleanup: () => void } {
 		const root = mkdtempSync(join(tmpdir(), "profile-lock-"));
-		const dir = join(root, "Superset (ws)");
+		const dir = join(root, "Organon (ws)");
 		mkdirSync(dir, { recursive: true });
 		if (lock !== undefined) symlinkSync(lock, join(dir, "SingletonLock"));
 		return {
@@ -274,11 +274,11 @@ describe("workspaceDevAppProfileDirName", () => {
 
 	test("untrusted IDs cannot escape or collide with legacy names", () => {
 		const profile = workspaceDevAppProfileDirName({
-			workspaceId: "../../Superset",
+			workspaceId: "../../Organon",
 			appPath: "/",
 		});
 		expect(isDevAppProfileDirName(profile)).toBe(true);
 		expect(profile.includes("/")).toBe(false);
-		expect(profile.startsWith("Superset (")).toBe(false);
+		expect(profile.startsWith("Organon (")).toBe(false);
 	});
 });

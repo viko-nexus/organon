@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { createHmac } from "node:crypto";
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import { env } from "@/env";
 import { stub } from "../../../../../../test/stub";
 import type { PromoCode } from "./addRewardPromoCode";

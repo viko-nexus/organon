@@ -1,5 +1,5 @@
-import { rethrowCloudUnreachable } from "@superset/host-service/cloud-api-error";
-import { isOrganizationMarketplace } from "@superset/shared/plugins";
+import { rethrowCloudUnreachable } from "@organon/host-service/cloud-api-error";
+import { isOrganizationMarketplace } from "@organon/shared/plugins";
 import { TRPCError } from "@trpc/server";
 import {
 	getBundledSkillContent,

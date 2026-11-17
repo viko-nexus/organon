@@ -3,10 +3,10 @@ import { appendFile, readdir, readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { listPtyDaemonManifests } from "@superset/host-service/daemon-manifest";
-import { rotateLogIfOversized } from "@superset/shared/rotating-log";
+import { listPtyDaemonManifests } from "@organon/host-service/daemon-manifest";
+import { rotateLogIfOversized } from "@organon/shared/rotating-log";
 import { app, webContents } from "electron";
-import { SUPERSET_HOME_DIR } from "../app-environment";
+import { ORGANON_HOME_DIR } from "../app-environment";
 import { readManifest } from "../host-service-manifest";
 import {
 	captureProcessSnapshot,
@@ -15,7 +15,7 @@ import {
 	type ProcessSnapshot,
 } from "./process-tree";
 
-const JOURNAL_PATH = path.join(SUPERSET_HOME_DIR, "resources.jsonl");
+const JOURNAL_PATH = path.join(ORGANON_HOME_DIR, "resources.jsonl");
 const MAX_JOURNAL_BYTES = 20 * 1024 * 1024;
 const SAMPLE_INTERVAL_MS = 60_000;
 const OTHER_PROCESS_COUNT = 10;
@@ -147,7 +147,7 @@ function webContentsKindByPid(): Map<number, string> {
 
 async function readRoots() {
 	const organizationIds = await readdir(
-		path.join(SUPERSET_HOME_DIR, "host"),
+		path.join(ORGANON_HOME_DIR, "host"),
 	).catch(() => []);
 	const hostServicePids = organizationIds.flatMap((organizationId) => {
 		const pid = readManifest(organizationId)?.pid;
@@ -241,7 +241,7 @@ function readPtyDaemons(
 async function sample(): Promise<string> {
 	const snapshot = await captureProcessSnapshot();
 	const roots = await readRoots();
-	const supersetPids = new Set([
+	const organonPids = new Set([
 		...getSubtreePids(snapshot, process.pid),
 		...roots.hostServicePids.flatMap(({ pid }) =>
 			getSubtreePids(snapshot, pid),
@@ -249,11 +249,11 @@ async function sample(): Promise<string> {
 		...roots.ptyDaemonPids.flatMap(({ pid }) => getSubtreePids(snapshot, pid)),
 	]);
 	const otherCandidates = [...snapshot.byPid.values()]
-		.filter((info) => !supersetPids.has(info.pid))
+		.filter((info) => !organonPids.has(info.pid))
 		.sort((a, b) => b.memory - a.memory)
 		.slice(0, FOOTPRINT_CANDIDATE_COUNT)
 		.map((info) => info.pid);
-	enrichWithPhysFootprint(snapshot, [...supersetPids, ...otherCandidates]);
+	enrichWithPhysFootprint(snapshot, [...organonPids, ...otherCandidates]);
 
 	return JSON.stringify({
 		at: new Date().toISOString(),
@@ -271,8 +271,8 @@ async function sample(): Promise<string> {
 }
 
 /**
- * Appends one JSON line a minute to ~/.paradev/resources.jsonl: machine
- * memory, then every Superset process by role (desktop main, renderers,
+ * Appends one JSON line a minute to ~/.organon/resources.jsonl: machine
+ * memory, then every Organon process by role (desktop main, renderers,
  * helpers, each host-service, each pty-daemon and its terminals), then the
  * heaviest other processes, so a slow or leaking host can be diagnosed from
  * the file after the fact.

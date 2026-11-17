@@ -20,7 +20,7 @@ import {
 	type ClientMessage,
 	encodeFrame,
 	FrameDecoder,
-} from "@superset/pty-daemon/protocol";
+} from "@organon/pty-daemon/protocol";
 import {
 	DaemonSupervisor,
 	probeDaemonHelloWithRetry,
@@ -313,7 +313,7 @@ describe("shouldKillStaleDaemonForDev", () => {
 		expect(
 			shouldKillStaleDaemonForDev({
 				NODE_ENV: "development",
-				SUPERSET_PTY_DAEMON_ADOPT_IN_DEV: "1",
+				ORGANON_PTY_DAEMON_ADOPT_IN_DEV: "1",
 			}),
 		).toBe(false);
 	});
@@ -324,16 +324,16 @@ describe("DaemonSupervisor.tryAdopt", () => {
 	let tmpHome: string;
 
 	beforeEach(() => {
-		originalHome = process.env.SUPERSET_HOME_DIR;
+		originalHome = process.env.ORGANON_HOME_DIR;
 		tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), "pty-daemon-unit-"));
-		process.env.SUPERSET_HOME_DIR = tmpHome;
+		process.env.ORGANON_HOME_DIR = tmpHome;
 	});
 
 	afterEach(() => {
 		if (originalHome !== undefined) {
-			process.env.SUPERSET_HOME_DIR = originalHome;
+			process.env.ORGANON_HOME_DIR = originalHome;
 		} else {
-			delete process.env.SUPERSET_HOME_DIR;
+			delete process.env.ORGANON_HOME_DIR;
 		}
 		fs.rmSync(tmpHome, { recursive: true, force: true });
 	});
@@ -1422,7 +1422,7 @@ describe("ptyDaemonSocketPath", () => {
 	const ORG = "org-socket-path";
 	const legacyPath = () => {
 		const shortId = createHash("sha256").update(ORG).digest("hex").slice(0, 12);
-		return path.join(os.tmpdir(), `superset-ptyd-${shortId}.sock`);
+		return path.join(os.tmpdir(), `organon-ptyd-${shortId}.sock`);
 	};
 
 	test("default production homes keep the legacy org-only path", () => {
@@ -1432,7 +1432,7 @@ describe("ptyDaemonSocketPath", () => {
 		expect(
 			ptyDaemonSocketPath(ORG, {
 				NODE_ENV: "production",
-				SUPERSET_HOME_DIR: path.join(os.homedir(), ".paradev"),
+				ORGANON_HOME_DIR: path.join(os.homedir(), ".organon"),
 			}),
 		).toBe(legacyPath());
 	});
@@ -1440,18 +1440,18 @@ describe("ptyDaemonSocketPath", () => {
 	test("equivalent spellings of one custom home share a socket", () => {
 		const canonical = ptyDaemonSocketPath(ORG, {
 			NODE_ENV: "production",
-			SUPERSET_HOME_DIR: "/tmp/custom-home-alias",
+			ORGANON_HOME_DIR: "/tmp/custom-home-alias",
 		});
 		expect(
 			ptyDaemonSocketPath(ORG, {
 				NODE_ENV: "production",
-				SUPERSET_HOME_DIR: "/tmp/custom-home-alias/",
+				ORGANON_HOME_DIR: "/tmp/custom-home-alias/",
 			}),
 		).toBe(canonical);
 		expect(
 			ptyDaemonSocketPath(ORG, {
 				NODE_ENV: "production",
-				SUPERSET_HOME_DIR: "/tmp/elsewhere/../custom-home-alias",
+				ORGANON_HOME_DIR: "/tmp/elsewhere/../custom-home-alias",
 			}),
 		).toBe(canonical);
 	});
@@ -1465,7 +1465,7 @@ describe("ptyDaemonSocketPath", () => {
 			expect(
 				ptyDaemonSocketPath(ORG, {
 					NODE_ENV,
-					SUPERSET_HOME_DIR: "/tmp/custom-home-a",
+					ORGANON_HOME_DIR: "/tmp/custom-home-a",
 				}),
 			).not.toBe(legacyPath());
 		}
@@ -1478,7 +1478,7 @@ describe("ptyDaemonSocketPath", () => {
 		expect(() =>
 			ptyDaemonSocketPath(ORG, {
 				NODE_ENV: "test",
-				SUPERSET_HOME_DIR: path.join(os.homedir(), ".paradev"),
+				ORGANON_HOME_DIR: path.join(os.homedir(), ".organon"),
 			}),
 		).toThrow(/isolated temp dir/);
 		expect(() =>
@@ -1489,7 +1489,7 @@ describe("ptyDaemonSocketPath", () => {
 		expect(
 			ptyDaemonSocketPath(ORG, {
 				NODE_ENV: "test",
-				SUPERSET_HOME_DIR: "/tmp/isolated-test-home",
+				ORGANON_HOME_DIR: "/tmp/isolated-test-home",
 			}),
 		).not.toBe(legacyPath());
 	});
@@ -1497,11 +1497,11 @@ describe("ptyDaemonSocketPath", () => {
 	test("non-default development homes get their own stable daemon socket", () => {
 		const a = ptyDaemonSocketPath(ORG, {
 			NODE_ENV: "development",
-			SUPERSET_HOME_DIR: "/tmp/home-a",
+			ORGANON_HOME_DIR: "/tmp/home-a",
 		});
 		const b = ptyDaemonSocketPath(ORG, {
 			NODE_ENV: "development",
-			SUPERSET_HOME_DIR: "/tmp/home-b",
+			ORGANON_HOME_DIR: "/tmp/home-b",
 		});
 		expect(a).not.toBe(legacyPath());
 		expect(b).not.toBe(legacyPath());
@@ -1509,7 +1509,7 @@ describe("ptyDaemonSocketPath", () => {
 		expect(
 			ptyDaemonSocketPath(ORG, {
 				NODE_ENV: "development",
-				SUPERSET_HOME_DIR: "/tmp/home-a",
+				ORGANON_HOME_DIR: "/tmp/home-a",
 			}),
 		).toBe(a);
 	});
@@ -1521,7 +1521,7 @@ describe("ptyDaemonSocketPath", () => {
 		expect(
 			ptyDaemonSocketPath(ORG, {
 				NODE_ENV: "development",
-				SUPERSET_HOME_DIR: `${path.join(os.homedir(), ".paradev")}/../.paradev/`,
+				ORGANON_HOME_DIR: `${path.join(os.homedir(), ".organon")}/../.organon/`,
 			}),
 		).toBe(legacyPath());
 	});
@@ -1529,8 +1529,8 @@ describe("ptyDaemonSocketPath", () => {
 	test("stays under Darwin's 104-byte sun_path limit for long worktree homes", () => {
 		const socket = ptyDaemonSocketPath("a1b2c3d4-e5f6-7890-abcd-ef1234567890", {
 			NODE_ENV: "development",
-			SUPERSET_HOME_DIR:
-				"/Users/someone/.superset/worktrees/0123456789abcdef-0123/very-long-branch-name-for-a-feature/paradev-dev-data",
+			ORGANON_HOME_DIR:
+				"/Users/someone/.organon/worktrees/0123456789abcdef-0123/very-long-branch-name-for-a-feature/organon-dev-data",
 		});
 		expect(Buffer.byteLength(socket)).toBeLessThan(104);
 	});

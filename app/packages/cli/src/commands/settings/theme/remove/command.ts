@@ -1,4 +1,4 @@
-import { positional } from "@superset/cli-framework";
+import { positional } from "@organon/cli-framework";
 import { command } from "../../../../lib/command";
 import { removeCustomTheme } from "../../../../lib/settings";
 import { THEME_EFFECT } from "../../notes";

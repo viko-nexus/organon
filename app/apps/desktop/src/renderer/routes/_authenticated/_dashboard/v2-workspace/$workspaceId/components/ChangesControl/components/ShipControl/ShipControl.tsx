@@ -4,9 +4,9 @@ import {
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { Popover, PopoverAnchor, PopoverContent } from "@superset/ui/popover";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/dropdown-menu";
+import { Popover, PopoverAnchor, PopoverContent } from "@organon/ui/popover";
+import { toast } from "@organon/ui/sonner";
 import { useRef, useState } from "react";
 import {
 	VscChevronDown,

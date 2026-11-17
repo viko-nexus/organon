@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import type {
 	ComposerMentionEntry,
 	ComposerMentionProvider,
-} from "@superset/chat-ui/PromptInput";
+} from "@organon/chat-ui/PromptInput";
 import { useCallback, useMemo } from "react";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { getPluginIconUrl, PluginIcon } from "renderer/components/PluginIcon";
@@ -28,12 +28,12 @@ export function usePageMentionProvider(): ComposerMentionProvider {
 					id: page.id,
 					label: page.title,
 					description: page.slug,
-					icon: <PluginIcon className="size-4" pluginName="superset" />,
+					icon: <PluginIcon className="size-4" pluginName="organon" />,
 					select: (ctx) =>
 						ctx.insertChip({
 							label: page.title,
 							serialized: url,
-							iconUrl: getPluginIconUrl("superset", isDark),
+							iconUrl: getPluginIconUrl("organon", isDark),
 						}),
 				};
 			});

@@ -1,6 +1,6 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import type { PlanTier } from "@superset/shared/billing";
+import type { PlanTier } from "@organon/shared/billing";
 
 export type { PlanTier };
 

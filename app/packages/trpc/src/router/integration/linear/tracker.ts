@@ -1,13 +1,13 @@
-import { db } from "@superset/db/client";
-import { connections, organizations } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { connections, organizations } from "@organon/db/schema";
 import { and, eq, isNull, notExists } from "drizzle-orm";
 
-export async function trackTasksInSupersetWithoutLinear(
+export async function trackTasksInOrganonWithoutLinear(
 	organizationId: string,
 ): Promise<void> {
 	await db
 		.update(organizations)
-		.set({ taskTracker: "superset" })
+		.set({ taskTracker: "organon" })
 		.where(
 			and(
 				eq(organizations.id, organizationId),

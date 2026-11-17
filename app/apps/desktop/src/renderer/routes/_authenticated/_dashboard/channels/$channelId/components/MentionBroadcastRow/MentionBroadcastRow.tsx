@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import type { ChannelBroadcast } from "@superset/shared/channels";
+import type { ChannelBroadcast } from "@organon/shared/channels";
 import { LuMegaphone } from "react-icons/lu";
 
 interface MentionBroadcastRowProps {

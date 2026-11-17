@@ -22,7 +22,7 @@ export function register(server: McpServer): void {
 		handler: async (input, ctx) => {
 			const caller = createMcpCaller(ctx);
 			const resolved = await resolveTask(caller, input.idOrSlug, input.tracker);
-			if (resolved.tracker === "superset") return resolved.task;
+			if (resolved.tracker === "organon") return resolved.task;
 			return caller.integration.linear.issue({
 				organizationId: ctx.organizationId,
 				issueId: resolved.issueId,

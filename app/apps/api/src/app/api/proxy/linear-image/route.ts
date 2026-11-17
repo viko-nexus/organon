@@ -1,8 +1,8 @@
-import { getRequestSession } from "@superset/auth/server";
+import { getRequestSession } from "@organon/auth/server";
 import {
 	connectionAccessToken,
 	userConnection,
-} from "@superset/trpc/connectors";
+} from "@organon/trpc/connectors";
 import { unauthenticatedResponse } from "@/lib/signInRedirect";
 
 const LINEAR_IMAGE_HOST = "uploads.linear.app";

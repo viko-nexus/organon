@@ -1,5 +1,5 @@
 import * as p from "@clack/prompts";
-import { boolean, CLIError, positional } from "@superset/cli-framework";
+import { boolean, CLIError, positional } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import { resolvePageId } from "../pageId";
 

@@ -10,7 +10,7 @@ const ROOMY_VOLUME = 60 * GIGABYTE;
 
 // Captured from production, with the account name and archive digest replaced.
 const DITTO_NO_SPACE_EN = [
-	"ditto: /Users/<user>/Library/Caches/com.superset.desktop.ShipIt/update.aBcDeF1/Superset.app/Contents/Resources/app.asar: No space left on device",
+	"ditto: /Users/<user>/Library/Caches/com.vikonexus.organon.ShipIt/update.aBcDeF1/Organon.app/Contents/Resources/app.asar: No space left on device",
 	"ditto: Couldn't read pkzip signature.",
 ].join("\n");
 const SQUIRREL_NO_SPACE_ES =
@@ -19,7 +19,7 @@ const SQUIRREL_NO_SPACE_ES =
 const CHECKSUM_MISMATCH =
 	"sha512 checksum mismatch, expected 1PbOs3lC, got fT2wPk9d";
 const SIGNATURE_FAILURE =
-	'Could not get code signature for running application: Error: Command failed: codesign --verify -vvvv "/Applications/Superset.app"';
+	'Could not get code signature for running application: Error: Command failed: codesign --verify -vvvv "/Applications/Organon.app"';
 const FEED_FAILURE =
 	"HttpError: 404 Not Found\nCannot parse update info from latest-mac.yml";
 // Further electron-updater release-artifact defects. Each must survive a full
@@ -31,9 +31,9 @@ const NO_CHECKSUM =
 // Squirrel.Mac's own signature check on the staged bundle. These are ours by
 // policy and must keep reporting whatever else the machine looks like.
 const STAGED_SIGNATURE_REJECTED =
-	"Code signature at URL file:///Users/<user>/Library/Caches/com.superset.desktop.ShipIt/update.aBcDeF1/Superset.app/ did not pass validation: code failed to satisfy specified code requirement(s)";
+	"Code signature at URL file:///Users/<user>/Library/Caches/com.vikonexus.organon.ShipIt/update.aBcDeF1/Organon.app/ did not pass validation: code failed to satisfy specified code requirement(s)";
 const STAGED_UNSIGNED =
-	"Code signature at URL file:///Users/<user>/Library/Caches/com.superset.desktop.ShipIt/update.aBcDeF1/Superset.app/ did not pass validation: code object is not signed at all";
+	"Code signature at URL file:///Users/<user>/Library/Caches/com.vikonexus.organon.ShipIt/update.aBcDeF1/Organon.app/ did not pass validation: code object is not signed at all";
 
 // Squirrel needs an admin authorization to replace a bundle the user cannot
 // write to. Foundation localises the prose around the OSStatus number.
@@ -48,15 +48,15 @@ const AUTHORIZATION_DENIED_DE =
 const SQUIRREL_CHECK_REENTERED =
 	"The command is disabled and cannot be executed";
 const CACHE_PATH_IS_A_FILE =
-	"ENOTDIR: not a directory, mkdir '/Users/<user>/Library/Caches/@supersetdesktop-updater/pending'";
+	"ENOTDIR: not a directory, mkdir '/Users/<user>/Library/Caches/@organondesktop-updater/pending'";
 const DOWNLOAD_GATEWAY_TIMEOUT =
-	'Cannot download "https://github.com/superset-sh/superset/releases/latest/download/Superset-1.26.0-arm64-mac.zip", status 504: ';
+	'Cannot download "https://github.com/superset-sh/superset/releases/latest/download/Organon-1.26.0-arm64-mac.zip", status 504: ';
 const DOWNLOAD_BAD_GATEWAY =
-	'Cannot download "https://github.com/superset-sh/superset/releases/latest/download/Superset-1.26.0-arm64-mac.zip", status 502: Bad Gateway';
+	'Cannot download "https://github.com/superset-sh/superset/releases/latest/download/Organon-1.26.0-arm64-mac.zip", status 502: Bad Gateway';
 const DOWNLOAD_NOT_FOUND =
-	'Cannot download "https://github.com/superset-sh/superset/releases/latest/download/Superset-1.26.0-arm64-mac.zip", status 404: Not Found';
+	'Cannot download "https://github.com/superset-sh/superset/releases/latest/download/Organon-1.26.0-arm64-mac.zip", status 404: Not Found';
 const DITTO_STAGING_FILE_MISSING =
-	"ditto: /Users/<user>/Library/Caches/com.superset.desktop.ShipIt/update.aBcDeF1/Superset.app/Contents/Resources/app.asar: No such file or directory";
+	"ditto: /Users/<user>/Library/Caches/com.vikonexus.organon.ShipIt/update.aBcDeF1/Organon.app/Contents/Resources/app.asar: No such file or directory";
 
 describe("isEnvironmentUpdateError", () => {
 	test("classifies a full staging volume without reading the message", () => {
@@ -112,7 +112,7 @@ describe("isEnvironmentUpdateError", () => {
 	test("keeps the existing errno and read-only classifications", () => {
 		expect(
 			isEnvironmentUpdateError(
-				"ENOENT: no such file or directory, rename '/Users/<user>/Library/Caches/superset-updater/pending/x.zip'",
+				"ENOENT: no such file or directory, rename '/Users/<user>/Library/Caches/organon-updater/pending/x.zip'",
 				ROOMY_VOLUME,
 			),
 		).toBe(true);
@@ -192,7 +192,7 @@ describe("isEnvironmentUpdateError", () => {
 		// The same errno off the updater paths is not the updater's business.
 		expect(
 			isEnvironmentUpdateError(
-				"ENOTDIR: not a directory, open '/Applications/Superset.app/Contents/Resources/app.asar'",
+				"ENOTDIR: not a directory, open '/Applications/Organon.app/Contents/Resources/app.asar'",
 				ROOMY_VOLUME,
 			),
 		).toBe(false);

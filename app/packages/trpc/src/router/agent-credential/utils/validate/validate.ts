@@ -1,5 +1,5 @@
-import type { AgentCredentialKind } from "@superset/db/schema";
-import { gatewayBaseUrl } from "@superset/shared/agent-credentials";
+import type { AgentCredentialKind } from "@organon/db/schema";
+import { gatewayBaseUrl } from "@organon/shared/agent-credentials";
 
 const TIMEOUT_MS = 10_000;
 const ANTHROPIC_DEFAULT = "https://api.anthropic.com";

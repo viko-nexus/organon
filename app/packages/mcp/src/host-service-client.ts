@@ -1,5 +1,5 @@
-import { buildHostRoutingKey } from "@superset/shared/host-routing";
-import { isSandboxStopped } from "@superset/shared/sandbox/reach";
+import { buildHostRoutingKey } from "@organon/shared/host-routing";
+import { isSandboxStopped } from "@organon/shared/sandbox/reach";
 import SuperJSON from "superjson";
 
 /**

@@ -1,6 +1,6 @@
+import { createSentryEventThrottle } from "@organon/shared/sentry-throttle";
 import * as Sentry from "@sentry/electron/main";
 import { IPCMode } from "@sentry/electron/main";
-import { createSentryEventThrottle } from "@superset/shared/sentry-throttle";
 import { session } from "electron";
 import { APP_PARTITION } from "shared/constants";
 import { env } from "../env.main";

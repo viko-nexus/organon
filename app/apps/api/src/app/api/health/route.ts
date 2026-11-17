@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { organizations, users } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { organizations, users } from "@organon/db/schema";
 import { checkDatabase, healthResponse } from "./checkDatabase";
 
 export const dynamic = "force-dynamic";

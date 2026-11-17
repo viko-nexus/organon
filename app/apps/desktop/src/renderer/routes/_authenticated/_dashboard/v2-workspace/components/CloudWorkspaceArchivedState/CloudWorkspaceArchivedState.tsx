@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { Button } from "@superset/ui/button";
+import { useFormat } from "@organon/i18n/react";
+import { Button } from "@organon/ui/button";
 import { LuArchive, LuArchiveRestore } from "react-icons/lu";
 
 interface CloudWorkspaceArchivedStateProps {

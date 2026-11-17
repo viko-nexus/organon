@@ -8,8 +8,8 @@
  *
  * IPC Protocol:
  * - Uses NDJSON (newline-delimited JSON) over Unix domain socket
- * - Socket: ~/.paradev/terminal-host.sock
- * - Auth token: ~/.paradev/terminal-host.token
+ * - Socket: ~/.organon/terminal-host.sock
+ * - Auth token: ~/.organon/terminal-host.token
  */
 
 import { randomBytes } from "node:crypto";
@@ -23,7 +23,7 @@ import {
 } from "node:fs";
 import { createServer, type Server, Socket } from "node:net";
 import { join } from "node:path";
-import { SUPERSET_HOME_DIR } from "../lib/app-environment";
+import { ORGANON_HOME_DIR } from "../lib/app-environment";
 import { isTerminalSpawnFailedError } from "../lib/terminal/errors";
 import {
 	type CancelCreateOrAttachRequest,
@@ -57,9 +57,9 @@ import { TerminalHost } from "./terminal-host";
 const DAEMON_VERSION = "1.0.0";
 
 // Socket and token paths
-const SOCKET_PATH = join(SUPERSET_HOME_DIR, "terminal-host.sock");
-const TOKEN_PATH = join(SUPERSET_HOME_DIR, "terminal-host.token");
-const PID_PATH = join(SUPERSET_HOME_DIR, "terminal-host.pid");
+const SOCKET_PATH = join(ORGANON_HOME_DIR, "terminal-host.sock");
+const TOKEN_PATH = join(ORGANON_HOME_DIR, "terminal-host.token");
+const PID_PATH = join(ORGANON_HOME_DIR, "terminal-host.pid");
 
 // =============================================================================
 // Logging
@@ -694,15 +694,15 @@ function isSocketLive(): Promise<boolean> {
 }
 
 async function startServer(): Promise<void> {
-	// Ensure superset directory exists with proper permissions
-	if (!existsSync(SUPERSET_HOME_DIR)) {
-		mkdirSync(SUPERSET_HOME_DIR, { recursive: true, mode: 0o700 });
-		log("info", `Created directory: ${SUPERSET_HOME_DIR}`);
+	// Ensure organon directory exists with proper permissions
+	if (!existsSync(ORGANON_HOME_DIR)) {
+		mkdirSync(ORGANON_HOME_DIR, { recursive: true, mode: 0o700 });
+		log("info", `Created directory: ${ORGANON_HOME_DIR}`);
 	}
 
 	// Ensure directory has correct permissions
 	try {
-		chmodSync(SUPERSET_HOME_DIR, 0o700);
+		chmodSync(ORGANON_HOME_DIR, 0o700);
 	} catch {
 		// May fail if not owner, that's okay
 	}
@@ -833,7 +833,7 @@ function setupSignalHandlers() {
 async function main() {
 	log("info", "Terminal Host Daemon starting...");
 	log("info", `Environment: ${process.env.NODE_ENV || "production"}`);
-	log("info", `Home directory: ${SUPERSET_HOME_DIR}`);
+	log("info", `Home directory: ${ORGANON_HOME_DIR}`);
 
 	setupSignalHandlers();
 

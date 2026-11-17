@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { formatDateTime } from "@superset/i18n/format";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { errorMessage } from "@organon/i18n/errors";
+import { formatDateTime } from "@organon/i18n/format";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
 import {
 	DropdownMenuItem,
 	DropdownMenuLabel,
@@ -9,8 +9,8 @@ import {
 	DropdownMenuSub,
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
-} from "@superset/ui/dropdown-menu";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/dropdown-menu";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { LuBellOff } from "react-icons/lu";

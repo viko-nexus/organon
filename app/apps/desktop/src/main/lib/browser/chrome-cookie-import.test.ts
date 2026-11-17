@@ -42,7 +42,7 @@ describe("isProtectedCookieHost", () => {
 		expect(isProtectedCookieHost("superset.sh")).toBe(true);
 		expect(isProtectedCookieHost(".app.superset.sh")).toBe(true);
 		expect(isProtectedCookieHost(".app.paradev.com")).toBe(true);
-		expect(isProtectedCookieHost("notsuperset.sh")).toBe(false);
+		expect(isProtectedCookieHost("notorganon.sh")).toBe(false);
 	});
 
 	it("protects both the configured and the legacy domain after a change", () => {
@@ -465,7 +465,7 @@ describe("importCookies", () => {
 		]);
 	});
 
-	it("skips Paradev's own hosts, host-only or domain", async () => {
+	it("skips Organon's own hosts, host-only or domain", async () => {
 		const s = fakeSession();
 		const result = await importCookies(s.session, [
 			imported("app.superset.sh", "session", "x"),

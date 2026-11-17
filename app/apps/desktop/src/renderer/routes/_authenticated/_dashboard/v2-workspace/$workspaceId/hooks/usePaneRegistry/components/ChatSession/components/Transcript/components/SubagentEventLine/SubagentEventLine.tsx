@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { subagentOutcome } from "@superset/chat/core";
-import type { ToolCall } from "@superset/chat/protocol";
-import { ShimmerLabel } from "@superset/ui/ai-elements/shimmer-label";
-import { cn } from "@superset/ui/utils";
+import { subagentOutcome } from "@organon/chat/core";
+import type { ToolCall } from "@organon/chat/protocol";
+import { ShimmerLabel } from "@organon/ui/ai-elements/shimmer-label";
+import { cn } from "@organon/ui/utils";
 import { Bot } from "lucide-react";
 import { useNestedItems } from "../../providers/NestedItemsProvider";
 

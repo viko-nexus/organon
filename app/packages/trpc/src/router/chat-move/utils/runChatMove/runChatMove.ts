@@ -1,7 +1,7 @@
-import type { DurableEvent } from "@superset/chat/protocol";
-import { db, dbWs } from "@superset/db/client";
-import { chatSessions, chatTranscripts, chatTurns } from "@superset/db/schema";
-import { fileOriginalKey } from "@superset/shared/usercontent";
+import type { DurableEvent } from "@organon/chat/protocol";
+import { db, dbWs } from "@organon/db/client";
+import { chatSessions, chatTranscripts, chatTurns } from "@organon/db/schema";
+import { fileOriginalKey } from "@organon/shared/usercontent";
 import { eq, max } from "drizzle-orm";
 import {
 	callMoves,

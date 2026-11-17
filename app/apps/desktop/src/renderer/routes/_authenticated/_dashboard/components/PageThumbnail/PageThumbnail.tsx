@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { FileText } from "lucide-react";
 import { useState } from "react";
 import { THUMBNAIL_ASPECT_RATIO } from "./constants";

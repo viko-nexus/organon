@@ -4,7 +4,7 @@
 	"version": "1.0.0",
 	"description": "Investigate production with Sazabi: ask questions about your logs and traces, triage issues, check deploys, build dashboards, and send app and coding-agent telemetry to Sazabi.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -19,7 +19,7 @@
 		"incidents"
 	],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Sazabi",
 				"category": "Developer tools",

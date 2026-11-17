@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import type { ChatTransport } from "@superset/chat/client";
+import type { ChatTransport } from "@organon/chat/client";
 import { historyEntries } from "./historyEntries";
 
 type SavedSession = Awaited<ReturnType<ChatTransport["listSessions"]>>[number];

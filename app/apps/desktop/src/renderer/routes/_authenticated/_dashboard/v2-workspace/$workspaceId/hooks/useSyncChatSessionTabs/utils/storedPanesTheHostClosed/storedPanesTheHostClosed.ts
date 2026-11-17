@@ -1,4 +1,4 @@
-import type { Tab } from "@superset/panes";
+import type { Tab } from "@organon/panes";
 import type { ChatPaneData, PaneViewerData } from "../../../../types";
 
 interface HostChatSession {

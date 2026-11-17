@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { attachments, cloudWorkspaces, files } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { attachments, cloudWorkspaces, files } from "@organon/db/schema";
 import { and, eq, inArray, or, type SQL } from "drizzle-orm";
 import { visibleTo } from "../cloud-workspace/access";
 

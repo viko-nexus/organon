@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { COMPANY } from "@superset/shared/constants";
-import { Input } from "@superset/ui/input";
-import { toast } from "@superset/ui/sonner";
-import { Tabs, TabsList, TabsTrigger } from "@superset/ui/tabs";
+import { COMPANY } from "@organon/shared/constants";
+import { Input } from "@organon/ui/input";
+import { toast } from "@organon/ui/sonner";
+import { Tabs, TabsList, TabsTrigger } from "@organon/ui/tabs";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { LuSearch } from "react-icons/lu";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";

@@ -37,8 +37,8 @@ export function pluginIconFile(
 
 export function manifestIcon(manifest: unknown): unknown {
 	const extensions = (manifest as { extensions?: unknown } | null)?.extensions;
-	const superset = (extensions as { superset?: unknown } | undefined)?.superset;
-	const ui = (superset as { interface?: unknown } | undefined)?.interface;
+	const organon = (extensions as { organon?: unknown } | undefined)?.organon;
+	const ui = (organon as { interface?: unknown } | undefined)?.interface;
 	return (ui as { icon?: unknown } | undefined)?.icon;
 }
 

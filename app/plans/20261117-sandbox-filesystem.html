@@ -55,7 +55,7 @@
 <div class="vols">
   <div class="vol k-root"><h3>Root disk</h3><div class="where">/ &nbsp;·&nbsp; XFS, 64 GB</div>
     <dl><dt>Holds</dt><dd>The image, the environment's setup, anything installed system-wide</dd><dt>Persists by</dt><dd>Snapshot at every stop, restored at every wake</dd><dt>Per</dt><dd>Workspace, forked from the environment's golden</dd><dt>Status</dt><dd>Today</dd></dl></div>
-  <div class="vol k-ws"><h3>Workspace drive</h3><div class="where">/mnt/superset-drive &nbsp;·&nbsp; ext4, read-write</div>
+  <div class="vol k-ws"><h3>Workspace drive</h3><div class="where">/mnt/organon-drive &nbsp;·&nbsp; ext4, read-write</div>
     <dl><dt>Holds</dt><dd>Repos, dependencies, build output, caches, agent sessions, swap</dd><dt>Persists by</dt><dd>Being a drive: written in place, never restored</dd><dt>Per</dt><dd>Workspace, forked from the environment's golden drive</dd><dt>Status</dt><dd>Design (#9847)</dd></dl></div>
   <div class="vol k-agents"><h3>Agents drive</h3><div class="where">/opt/agents &nbsp;·&nbsp; ext4, read-only</div>
     <dl><dt>Holds</dt><dd>claude, codex, pdev and a manifest</dd><dt>Persists by</dt><dd>Published once per release, immutable</dd><dt>Per</dt><dd>Bundle and region, shared by every box</dd><dt>Status</dt><dd>Merged, flag off (#9844)</dd></dl></div>
@@ -77,7 +77,7 @@
 <div class="tablewrap"><table>
 <thead><tr><th>Environment has</th><th>On the box</th><th>Package store</th></tr></thead>
 <tbody>
-<tr><td>One repo</td><td><code>/workspace</code> is the checkout</td><td><code>/workspace/.superset/stores</code>, git-ignored through <code>.git/info/exclude</code></td></tr>
+<tr><td>One repo</td><td><code>/workspace</code> is the checkout</td><td><code>/workspace/.organon/stores</code>, git-ignored through <code>.git/info/exclude</code></td></tr>
 <tr><td>Several repos</td><td><code>/workspace/&lt;name&gt;</code> each, e.g. <code>/workspace/api</code>, <code>/workspace/web</code></td><td>Same path, beside the checkouts, shared by all of them</td></tr>
 <tr><td>Two repos with the same name</td><td><code>/workspace/&lt;owner&gt;-&lt;name&gt;</code> for the clashing ones</td><td>Same</td></tr>
 </tbody></table></div>
@@ -129,13 +129,13 @@
     [2, "api/", "ws", "", "One checkout per repository, named after the repo.", "many"],
     [2, "web/", "ws", "", "Each has its own .git and node_modules.", "many"],
     [2, "acme-shared/", "ws", "", "owner-name when two repos share a name.", "many"],
-    [2, ".superset/stores/", "ws", "", "bun and pnpm stores. Inside /workspace so hardlinks work.", ""],
+    [2, ".organon/stores/", "ws", "", "bun and pnpm stores. Inside /workspace so hardlinks work.", ""],
     [1, "home/ubuntu/", "root", "small", "Dotfiles, shell history, .gitconfig, agent sign-in files.", ""],
     [2, ".cache/  .npm/  .local/share/  .local/state/", "ws", "0.4 GB", "Tool caches and state.", "b"],
     [2, ".claude/  .codex/sessions/", "ws", "0.1 GB", "Agent sessions and history.", "b"],
     [2, ".cargo/registry/  .rustup/  go/pkg/", "ws", "", "Language package caches, when used.", "b"],
     [2, ".bun/install/cache/", "root", "", "No longer used: the store moves under /workspace.", ""],
-    [1, "mnt/superset-drive/", "ws", "", "Where Vercel mounts the workspace drive. Everything marked bind lives here.", "m"],
+    [1, "mnt/organon-drive/", "ws", "", "Where Vercel mounts the workspace drive. Everything marked bind lives here.", "m"],
     [2, "workspace/", "ws", "", "Source of the /workspace bind mount.", ""],
     [2, "home/", "ws", "", "Source of the home subtree bind mounts.", ""],
     [2, "swap/", "ws", "up to 16 GB", "memguard's swapfiles. Today these are in /var/swap on the root disk.", ""],
@@ -144,20 +144,20 @@
     [2, "agents/", "agents", "0.8 GB", "Read-only snapshot of the release's agents drive.", "m"],
     [3, "manifest.json", "agents", "", "Which agents and versions this bundle ships.", ""],
     [3, "claude/<sha>/  codex/<sha>/  pdev/<sha>/", "agents", "", "Linked onto /usr/local/bin at boot.", ""],
-    [2, "superset/bundle/<sha>/", "root", "1 MB", "Boot scripts and steps, pinned per environment.", ""],
-    [2, "superset/host/<sha>/", "root", "207 MB", "host-service and its private node.", ""],
+    [2, "organon/bundle/<sha>/", "root", "1 MB", "Boot scripts and steps, pinned per environment.", ""],
+    [2, "organon/host/<sha>/", "root", "207 MB", "host-service and its private node.", ""],
     [2, "google/chrome/", "root", "452 MB", "The browser pane's Chrome.", ""],
     [1, "usr/", "root", "4.6 GB", "The OS, toolchain, desktop and global CLIs. Includes anything a user apt-installs.", ""],
     [2, "local/bin/", "root", "", "claude, codex, pdev are links: into /opt/agents with the flag on, else the image's copies.", ""],
     [2, "local/lib/node_modules/", "root", "1.0 GB", "Global CLIs from the environment's setup: vercel, wrangler, eas.", ""],
-    [1, "etc/superset/", "root", "tiny", "sandbox.conf (the workspace's identity) and contract.sh.", ""],
+    [1, "etc/organon/", "root", "tiny", "sandbox.conf (the workspace's identity) and contract.sh.", ""],
     [1, "var/", "root", "", "", ""],
-    [2, "lib/superset/", "root", "small", "host.db and checkout markers.", ""],
-    [2, "log/superset/", "root", "158 MB", "Boot, host-service, memguard and dev-stack logs.", ""],
+    [2, "lib/organon/", "root", "small", "host.db and checkout markers.", ""],
+    [2, "log/organon/", "root", "158 MB", "Boot, host-service, memguard and dev-stack logs.", ""],
     [2, "lib/docker/", "root", "varies", "Docker images and containers today.", ""],
     [2, "swap/", "root", "0 to 16 GB", "Today's swap location. Empty once swap is on the drive.", ""],
     [1, "tmp/", "root", "", "On the root disk, not memory.", ""],
-    [1, "run/superset/", "mem", "", "Pids, sockets, readiness markers. Cleared every boot.", "m"],
+    [1, "run/organon/", "mem", "", "Pids, sockets, readiness markers. Cleared every boot.", "m"],
     [1, "dev/shm/", "mem", "", "Shared memory. Golden setup keeps its download caches here.", "m"]
   ];
   var mode = "one", filter = "all";

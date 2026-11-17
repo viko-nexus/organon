@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { createSessionClient, type SessionClient } from "@superset/chat/client";
-import type { WorkspaceStore } from "@superset/panes";
-import { toast } from "@superset/ui/sonner";
+import { createSessionClient, type SessionClient } from "@organon/chat/client";
+import type { WorkspaceStore } from "@organon/panes";
+import { toast } from "@organon/ui/sonner";
 import { useMemo } from "react";
 import type { StoreApi } from "zustand/vanilla";
 import { useChatWiring } from "../../../../hooks/usePaneRegistry/components/ChatSession/hooks/useSessionClient";

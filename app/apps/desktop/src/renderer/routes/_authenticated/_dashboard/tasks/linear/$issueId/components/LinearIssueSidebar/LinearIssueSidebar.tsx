@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { TaskPriority } from "@superset/db/enums";
-import { Avatar } from "@superset/ui/atoms/Avatar";
-import { Button } from "@superset/ui/button";
-import { ScrollArea } from "@superset/ui/scroll-area";
+import type { TaskPriority } from "@organon/db/enums";
+import { Avatar } from "@organon/ui/atoms/Avatar";
+import { Button } from "@organon/ui/button";
+import { ScrollArea } from "@organon/ui/scroll-area";
 import { HiOutlineArrowDownTray, HiOutlineUserCircle } from "react-icons/hi2";
 import { LinearAssigneeMenu } from "../../../../components/LinearAssigneeMenu";
 import { LinearPriorityMenu } from "../../../../components/LinearPriorityMenu";

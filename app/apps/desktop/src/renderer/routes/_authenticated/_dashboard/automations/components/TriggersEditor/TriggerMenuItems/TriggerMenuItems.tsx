@@ -1,12 +1,12 @@
-import type { TriggerConfigInput } from "@superset/shared/automation-triggers";
-import { Badge } from "@superset/ui/badge";
+import type { TriggerConfigInput } from "@organon/shared/automation-triggers";
+import { Badge } from "@organon/ui/badge";
 import {
 	DropdownMenuItem,
 	DropdownMenuPortal,
 	DropdownMenuSub,
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import type { TriggerMenuEntry, TriggerProvider } from "../../providers";
 import { providerLabelText } from "../triggerMenu";
 

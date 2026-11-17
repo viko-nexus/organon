@@ -49,10 +49,10 @@ integrated. These command forms were checked against UFO v0.1.90's `--help`.
 The Usage tab can hold several Claude Code / Codex logins and pick which one agents use. A login
 is just a config dir the CLI is pointed at — `CLAUDE_CONFIG_DIR` / `CODEX_HOME`, injected at PTY
 and agent launch by `packages/host-service/src/trpc/router/usage/default-account.ts`, which also
-publishes the selection to `$SUPERSET_HOME_DIR/state/default-*` pointer files. The agent wrappers
+publishes the selection to `$ORGANON_HOME_DIR/state/default-*` pointer files. The agent wrappers
 re-read those at every launch (`buildDefaultAccountResolver` in agent-setup), so a switch reaches
 existing terminals the next time the agent starts; a value the user exported by hand always wins.
-Paradev never touches the credential stores; the provider CLIs own every login end to end.
+Organon never touches the credential stores; the provider CLIs own every login end to end.
 
 Because those CLIs read *everything* from their active config dir, a second dir would otherwise
 mean a second, empty setup. `packages/agent-setup/src/provider-profiles.ts` provisions each
@@ -64,7 +64,7 @@ non-default profile from the default account (`~/.claude`, `~/.codex`):
 - Files (`CLAUDE.md`, `config.toml`, `AGENTS.md`) are **copied**, and `settings.json` /
   `.claude.json` are **key-merged** — the CLIs rename-replace files, which would silently break a
   file symlink.
-- Copies and merged keys are recorded in `<profile>/.superset-profile.json`, so anything the user
+- Copies and merged keys are recorded in `<profile>/.organon-profile.json`, so anything the user
   changes inside a profile is never overwritten by a later provision.
 - Claude session state (`projects/`, `sessions/`, `history.jsonl`, …) is shared too — by symlink,
   which is safe there because transcripts are append-only — so every account sees one
@@ -72,22 +72,22 @@ non-default profile from the default account (`~/.claude`, `~/.codex`):
   (`packages/host-service/src/trpc/router/usage/session-share.ts`; existing trees are merged in,
   live sessions included).
 - Per-account and never shared: credentials, `oauthAccount`/`userID` identity and per-project
-  state in `.claude.json`, auth-related settings keys, and Paradev's own lifecycle hooks
+  state in `.claude.json`, auth-related settings keys, and Organon's own lifecycle hooks
   (written per profile).
 
 Provisioning is idempotent and runs when an account is added, when one is selected, and at host
 boot for the selected accounts (`usage/account-provisioning.ts`).
 
-## Discovering Paradev CLI commands
+## Discovering Organon CLI commands
 
-Agent-facing text (`AGENTS.md`, skills, prompts) should point agents at `superset schema` to learn
+Agent-facing text (`AGENTS.md`, skills, prompts) should point agents at `organon schema` to learn
 what commands and options exist, not at `--help` text. It prints every command, option and argument
 as JSON, so an agent reads exact names and types with `jq` instead of parsing help text. Keep
 `--help` for text a human reads.
 
 ```bash
-superset schema | jq -c '[.commands[] | recurse(.commands[]?) | .path]'
-superset schema | jq '.commands[] | select(.path==["terminals"]) | .commands[] | {path, options: [.options[].name]}'
+organon schema | jq -c '[.commands[] | recurse(.commands[]?) | .path]'
+organon schema | jq '.commands[] | select(.path==["terminals"]) | .commands[] | {path, options: [.options[].name]}'
 ```
 
 Each command carries `path`, `description`, `options`, `args` and nested `commands`; the top level
@@ -96,18 +96,18 @@ exists only in this worktree, read the from-source CLI with
 `bun run --cwd packages/cli dev schema 2>/dev/null | jq ...`; it can list commands the installed
 CLI does not have yet.
 
-`superset sessions` (`create`, `list`, `read`, `send`, `close`, `resume`, `open`, `import`) is the
+`organon sessions` (`create`, `list`, `read`, `send`, `close`, `resume`, `open`, `import`) is the
 chat-only namespace targeting `sessions.*` on the host; `search`, in the same namespace, asks the
 cloud API instead. The host accepts only supported chat providers, with
-no fallback to `agents.run` or `terminal.*`; `superset agents` and
-`superset terminals` remain unchanged for terminal-backed agent runs.
+no fallback to `agents.run` or `terminal.*`; `organon agents` and
+`organon terminals` remain unchanged for terminal-backed agent runs.
 
-`superset schema` exists from CLI 1.34.0, and the probes need `jq`. Skills ship with the plugin, not
+`organon schema` exists from CLI 1.34.0, and the probes need `jq`. Skills ship with the plugin, not
 with the CLI, so a skill cannot assume either. For a bare "does this command exist" check, use the
 exit code of `--help` instead; it works on every CLI version, needs no `jq`, and prints nothing:
 
 ```bash
-superset feedback --help >/dev/null 2>&1 && echo supported
+organon feedback --help >/dev/null 2>&1 && echo supported
 ```
 
 When a skill wants the schema's output and must still work on an older CLI, pipe through `jq -e`
@@ -115,25 +115,25 @@ and fall back to `--help`. `-e` matters: without it, `jq` exits 0 on the empty i
 produces, and the fallback never runs.
 
 ```bash
-superset schema 2>/dev/null | jq -re '.commands[] | select(.path==["terminals"]) | .commands[].path[1]' || superset terminals --help
+organon schema 2>/dev/null | jq -re '.commands[] | select(.path==["terminals"]) | .commands[].path[1]' || organon terminals --help
 ```
 
 ## ACP chat sessions
 
-Use `superset sessions` for conversations, `superset agents` for the existing agent launch commands,
-and `superset terminals` for PTYs. Existing commands keep their behavior.
+Use `organon sessions` for conversations, `organon agents` for the existing agent launch commands,
+and `organon terminals` for PTYs. Existing commands keep their behavior.
 
 ```bash
-superset sessions create --local --workspace WORKSPACE_ID --agent claude --prompt "Review the diff"
-superset sessions list --local --workspace WORKSPACE_ID
-superset sessions read --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
-superset sessions read --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID --limit 50 --before '{"epoch":"EPOCH","seq":42}'
-superset sessions send --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID --prompt "Continue"
-superset sessions open --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
-superset sessions close --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
-superset sessions resume --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
-superset sessions import --local --workspace WORKSPACE_ID --agent claude --native-session PROVIDER_SESSION_ID
-superset sessions search "acpAdapter upload" --limit 10
+organon sessions create --local --workspace WORKSPACE_ID --agent claude --prompt "Review the diff"
+organon sessions list --local --workspace WORKSPACE_ID
+organon sessions read --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
+organon sessions read --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID --limit 50 --before '{"epoch":"EPOCH","seq":42}'
+organon sessions send --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID --prompt "Continue"
+organon sessions open --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
+organon sessions close --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
+organon sessions resume --local --workspace WORKSPACE_ID --session CHAT_SESSION_ID
+organon sessions import --local --workspace WORKSPACE_ID --agent claude --native-session PROVIDER_SESSION_ID
+organon sessions search "acpAdapter upload" --limit 10
 ```
 
 `sessions search` asks the cloud API, not a host: it finds your chats that are stored in the cloud,
@@ -155,12 +155,12 @@ inside Claude, Codex, or another ACP agent. `sessions resume --session` accepts 
 returns the live chat session ID, which is a new one when the chat had stopped. `sessions import
 --native-session` accepts the latter, with `--agent`, and adopts that conversation into a new chat.
 `sessions create` always starts a new chat. `sessions send` resumes a stopped chat first and returns
-the session ID the prompt went to. `sessions list` lists Paradev-saved sessions for the workspace;
+the session ID the prompt went to. `sessions list` lists Organon-saved sessions for the workspace;
 native provider discovery remains available in the chat header's history menu.
 
 `sessions create`, `import` and `resume` also open the chat in a background tab of the host's
 desktop app when one is attached; a desktop never opens a chat by finding it. To show an existing
-session, run `superset panes new-tab --workspace WORKSPACE_ID --session CHAT_SESSION_ID`, with
+session, run `organon panes new-tab --workspace WORKSPACE_ID --session CHAT_SESSION_ID`, with
 `--focus` to select it.
 
 Automations check the owner's `acp-chat` flag in the API, then the host's `sessions.capabilities`. Eligible runs use
@@ -182,7 +182,7 @@ cloud workspaces only through a published host-service/sandbox bundle.
 
 The dev desktop app is local-first: it registers its host service under a
 local-db organization (e.g. `a1b2c3d4-…`), which is unrelated to the org your
-`superset auth login` lands in. So a plain `bun run --cwd packages/cli dev …`
+`organon auth login` lands in. So a plain `bun run --cwd packages/cli dev …`
 authenticates as the wrong org and can't find the running dev host — host-scoped
 commands (`browser`, `terminals`, …) fail with "host service isn't running".
 
@@ -199,21 +199,21 @@ to the user’s attention by switching to its workspace. `--target new-tab` cont
 where the pane is created; it does not imply `--show`.
 
 To test in-development *skills* in Claude Code, run `bun run dev:skills`: it
-mirrors this worktree's `plugins/superset` into `~/.claude/skills/superset-dev`
-(a renamed copy so it doesn't collide with the installed prod `superset` plugin),
-exposing them as `/superset-dev:<skill>`. Re-run after editing a skill, then
-`/reload-plugins`. In production the skills ship inside the real `superset`
+mirrors this worktree's `plugins/organon` into `~/.claude/skills/organon-dev`
+(a renamed copy so it doesn't collide with the installed prod `organon` plugin),
+exposing them as `/organon-dev:<skill>`. Re-run after editing a skill, then
+`/reload-plugins`. In production the skills ship inside the real `organon`
 plugin, so there's no collision — this is dev-only.
 
-`bun scripts/dev-cli.ts` finds the live host manifest under `<worktree>/paradev-dev-data/host/*`,
-then runs the dev CLI with `SUPERSET_HOME_DIR` (the dev data dir),
-`SUPERSET_ORGANIZATION_ID` (the live host's org), and a placeholder
-`SUPERSET_API_KEY` (local host commands use the manifest token, not this). Start
+`bun scripts/dev-cli.ts` finds the live host manifest under `<worktree>/organon-dev-data/host/*`,
+then runs the dev CLI with `ORGANON_HOME_DIR` (the dev data dir),
+`ORGANON_ORGANIZATION_ID` (the live host's org), and a placeholder
+`ORGANON_API_KEY` (local host commands use the manifest token, not this). Start
 `bun run dev:desktop` and open a workspace first, or the wrapper reports no live
-host. `SUPERSET_ORGANIZATION_ID` is a general CLI override (mirrors
-`SUPERSET_API_KEY`), not dev-only.
+host. `ORGANON_ORGANIZATION_ID` is a general CLI override (mirrors
+`ORGANON_API_KEY`), not dev-only.
 
-The whole dev stack binds fixed ports off `SUPERSET_PORT_BASE=3960`, so only one
+The whole dev stack binds fixed ports off `ORGANON_PORT_BASE=3960`, so only one
 `dev:desktop` (or `dev`) stack runs at a time across all worktrees. A `predev`
 preflight (`scripts/check-dev-ports.ts`) runs automatically: it frees ports left
 by a crashed stack in *this* worktree, and if another worktree/process holds

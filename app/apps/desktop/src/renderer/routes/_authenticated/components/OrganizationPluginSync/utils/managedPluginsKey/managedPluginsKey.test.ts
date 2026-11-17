@@ -14,7 +14,7 @@ describe("managedPluginsKey", () => {
 		const base = [
 			plugin("deploy", "organization-org1", true),
 			plugin("lint", "organization-org1", false),
-			plugin("linear", "superset", false),
+			plugin("linear", "organon", false),
 		];
 		const key = managedPluginsKey(base);
 

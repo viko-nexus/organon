@@ -3,7 +3,7 @@ import type {
 	Item,
 	SessionState,
 	Turn,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import { searchTextForItem } from "../searchText";
 
 export type PushedEvent = { seq: number; ts: number; event: DurableEvent };

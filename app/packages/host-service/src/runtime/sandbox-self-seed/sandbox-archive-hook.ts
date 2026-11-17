@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { TEARDOWN_TIMEOUT_MS } from "@superset/shared/constants";
+import { TEARDOWN_TIMEOUT_MS } from "@organon/shared/constants";
 import { getManagedEnv } from "../sandbox-managed-env/sandbox-managed-env.ts";
 import { chainPhases, loadProjectConfig } from "../setup/config";
 import type { SandboxIdentity } from "./sandbox-self-seed";

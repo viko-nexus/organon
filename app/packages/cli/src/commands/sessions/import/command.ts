@@ -1,4 +1,4 @@
-import { string } from "@superset/cli-framework";
+import { string } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import {
 	desktopTabNote,
@@ -8,7 +8,7 @@ import {
 
 export default command({
 	description:
-		"Adopt a session the agent started outside Paradev into a new chat session",
+		"Adopt a session the agent started outside Organon into a new chat session",
 	options: {
 		...sessionWorkspaceOptions,
 		agent: string()

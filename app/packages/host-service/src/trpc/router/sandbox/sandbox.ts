@@ -3,7 +3,7 @@ import { join } from "node:path";
 import {
 	SANDBOX_PATHS,
 	sandboxManagedEnvSchema,
-} from "@superset/shared/sandbox/contract";
+} from "@organon/shared/sandbox/contract";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { readSandboxBoxResources } from "../../../runtime/box-resources";
@@ -23,7 +23,7 @@ import { protectedProcedure, router } from "../../index";
 const BOOT_LOG_TAIL_LINES = 200;
 
 function sandboxOnly(): void {
-	if (process.env.SUPERSET_HOST_RUN_MODE !== "sandbox") {
+	if (process.env.ORGANON_HOST_RUN_MODE !== "sandbox") {
 		throw new TRPCError({
 			code: "PRECONDITION_FAILED",
 			message: "Only a cloud workspace sandbox has a managed environment",
@@ -99,7 +99,7 @@ export const sandboxRouter = router({
 	}),
 
 	resources: protectedProcedure.query(() => {
-		if (process.env.SUPERSET_HOST_RUN_MODE !== "sandbox") return null;
+		if (process.env.ORGANON_HOST_RUN_MODE !== "sandbox") return null;
 		return readSandboxBoxResources();
 	}),
 

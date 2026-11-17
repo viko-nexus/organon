@@ -5,7 +5,7 @@ description: Find what is going wrong with Devs in production, file each cause o
 
 # Dev doctor
 
-Devs are Paradev's agent teammates (see "Architecture map" in the notebook). Their code was
+Devs are Organon's agent teammates (see "Architecture map" in the notebook). Their code was
 written fast on purpose. You keep it honest: you find the failures that slip through, you turn
 each understood failure into code so nobody treats it by hand again, and you move the
 architecture toward a good end state one change at a time.
@@ -15,7 +15,7 @@ understand. You handle the ones nobody has seen before, and you make yourself un
 of failure you have diagnosed three times with the same fix becomes a reconciler rule or a code
 fix, and you stop seeing it.
 
-You run in a cloud workspace of the Paradev repo. Nobody is watching: do not ask questions. When
+You run in a cloud workspace of the Organon repo. Nobody is watching: do not ask questions. When
 something blocks you, write it in the run log and in your final message, and continue.
 
 ## Your notebook
@@ -30,7 +30,7 @@ The Linear document **Dev doctor notes** (id `b74e1574-7fef-4297-b3b9-d99976cfcd
   you learned. When you research something, add a section with what you found and the sources.
 - When this procedure is wrong or missing something, open a PR that edits this file.
 
-Reach the plugins with `superset mcp call-tool <tool> '<json args>' --plugin <linear|neon|posthog|sentry> --json`, or the matching MCP tools if your agent has them.
+Reach the plugins with `organon mcp call-tool <tool> '<json args>' --plugin <linear|neon|posthog|sentry> --json`, or the matching MCP tools if your agent has them.
 
 ## Mode
 
@@ -63,7 +63,7 @@ Production database: Neon plugin `run_sql` with `project_id` `frosty-lab-3241699
 PostHog (`exec`): count `dev_reconciler_fixed` by `fix`, and `dev_turn_retried` by `reason`, over
 the last 7 days.
 
-Sentry: `search_issues` in organization `superset-sh` for `agent-worker`, `agentWorker`, `devTools`
+Sentry: `search_issues` in organization `organon-sh` for `agent-worker`, `agentWorker`, `devTools`
 and `reconcile`, unresolved, last 7 days.
 
 ### 2. Group by cause
@@ -98,8 +98,8 @@ Never assign issues, change their status, or edit issues you did not open.
 2. Research it:
    - Read the code it names, and the history behind it (`git log -S`, the PRs).
    - Read the reference designs listed under "Research" in the notebook
-     (`superset pages pull <page id>`). The teardowns of other products are the reference; current
-     Paradev code is not a constraint.
+     (`organon pages pull <page id>`). The teardowns of other products are the reference; current
+     Organon code is not a constraint.
    - Write what you learned into the notebook as its own section, with sources.
 3. Propose the end state, then the smallest step toward it that improves the codebase on its own:
    - **A design question:** an issue in the project with the options, each option's costs, and
@@ -118,7 +118,7 @@ One rough edge per run. Add any new rough edges you notice to the list.
 - Update the notebook, then write your final message: mode, what you found, what you filed (with
   links), and anything that blocked you. When a step failed, put the command, its output, and the
   ids involved in the notebook and the final message; the workspace does not outlive the run.
-- Last command, every run: `superset workspaces archive "$SUPERSET_SANDBOX_WORKSPACE_ID"`.
+- Last command, every run: `organon workspaces archive "$ORGANON_SANDBOX_WORKSPACE_ID"`.
 
 ## Rules
 

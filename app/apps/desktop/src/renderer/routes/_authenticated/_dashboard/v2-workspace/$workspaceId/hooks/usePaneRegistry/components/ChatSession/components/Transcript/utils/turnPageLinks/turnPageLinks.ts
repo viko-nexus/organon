@@ -1,10 +1,10 @@
-import type { TimelineEntry } from "@superset/chat/core";
+import type { TimelineEntry } from "@organon/chat/core";
 import {
 	type AgentMessage,
 	type Item,
 	isKnownItem,
 	type ToolCall,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import type {
 	PageLink,
 	PageLinkFinder,

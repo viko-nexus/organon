@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="full" alt="Claude et OpenCode travaillant en parallèle dans des espaces de travail Paradev avec des diffs en direct" src="../apps/marketing/public/images/readme-hero.gif" />
+<img width="full" alt="Claude et OpenCode travaillant en parallèle dans des espaces de travail Organon avec des diffs en direct" src="../apps/marketing/public/images/readme-hero.gif" />
 
 ### Exécutez plus de 100 agents de codage en parallèle
 
@@ -14,10 +14,10 @@
 
 *Ceci est une traduction du [README anglais](../README.md), qui reste la version de référence.*
 
-[![GitHub stars](https://img.shields.io/github/stars/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
-[![GitHub release](https://img.shields.io/github/v/release/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
+[![GitHub stars](https://img.shields.io/github/stars/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
+[![GitHub release](https://img.shields.io/github/v/release/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](../LICENSE.md)
-[![Twitter](https://img.shields.io/badge/@paradevai-555?logo=x)](https://x.com/paradevai)
+[![Twitter](https://img.shields.io/badge/@organonai-555?logo=x)](https://x.com/organonai)
 [![Discord](https://img.shields.io/badge/Discord-555?logo=discord)](https://discord.gg/cZeD9WYcV7)
 
 <br />
@@ -36,7 +36,7 @@ Passez votre temps à livrer, pas à attendre.
 
 ## Codez 10x plus vite, sans coût de changement de contexte
 
-Paradev exécute des agents de codage en ligne de commande en parallèle dans des worktrees git isolés, avec terminal, revue de code et ouverture dans l'éditeur intégrés.
+Organon exécute des agents de codage en ligne de commande en parallèle dans des worktrees git isolés, avec terminal, revue de code et ouverture dans l'éditeur intégrés.
 
 - **Exécutez plusieurs agents simultanément** sans la surcharge du changement de contexte
 - **Isolez chaque tâche** dans son propre worktree git pour que les agents n'interfèrent pas entre eux
@@ -151,15 +151,15 @@ Connectez une autre machine et accédez à ses espaces de travail depuis n'impor
 <tr>
 <td width="50%" valign="middle">
 
-### CLI Paradev
+### CLI Organon
 
-Scriptez tout depuis n'importe quel shell : créez des espaces de travail, lancez des agents, lisez leurs terminaux et gérez les automatisations avec un seul binaire. Si un agent peut exécuter une commande, il peut piloter Paradev.
+Scriptez tout depuis n'importe quel shell : créez des espaces de travail, lancez des agents, lisez leurs terminaux et gérez les automatisations avec un seul binaire. Si un agent peut exécuter une commande, il peut piloter Organon.
 
 [Docs →](https://docs.paradev.com/cli/getting-started)
 
 </td>
 <td width="50%">
-  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="Création d'un espace de travail et lancement d'un agent depuis la CLI Paradev" width="100%" /></a>
+  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="Création d'un espace de travail et lancement d'un agent depuis la CLI Organon" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -180,7 +180,7 @@ Accédez à n'importe quel espace de travail, action ou paramètre depuis une se
 
 **Également inclus :**
 
-- **[Compétences intégrées](https://docs.paradev.com/skills)** : les agents arrivent préchargés avec les compétences `superset:*` (orchestrer des agents parallèles, planifier des automatisations, envoyer des retours, diagnostiquer des problèmes), provisionnées automatiquement au lancement
+- **[Compétences intégrées](https://docs.paradev.com/skills)** : les agents arrivent préchargés avec les compétences `organon:*` (orchestrer des agents parallèles, planifier des automatisations, envoyer des retours, diagnostiquer des problèmes), provisionnées automatiquement au lancement
 - **[Sélecteur de modèle et agents personnalisés](https://docs.paradev.com/agent-integration)** : choisissez un modèle et un niveau de raisonnement au lancement, et ajoutez n'importe quel agent de terminal avec sa propre icône
 - **[Scripts de configuration d'espace de travail](https://docs.paradev.com/setup-teardown-scripts)** : automatisez la configuration de l'environnement, l'installation des dépendances et les serveurs de dev par espace de travail
 - **[Préréglages de terminal](https://docs.paradev.com/terminal-presets)** : enregistrez des dispositions d'agents et de shells et ouvrez-les d'une seule touche
@@ -193,7 +193,7 @@ Accédez à n'importe quel espace de travail, action ou paramètre depuis une se
 
 ## Agents pris en charge
 
-Paradev fonctionne avec n'importe quel agent de codage en ligne de commande, notamment :
+Organon fonctionne avec n'importe quel agent de codage en ligne de commande, notamment :
 
 | Agent | Statut |
 |:------|:-------|
@@ -220,7 +220,7 @@ Paradev fonctionne avec n'importe quel agent de codage en ligne de commande, not
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Entièrement pris en charge |
 | Tout autre agent CLI | Fonctionne sans configuration |
 
-S'il tourne dans un terminal, il tourne sur Paradev
+S'il tourne dans un terminal, il tourne sur Organon
 
 Les agents obtiennent plus qu'un terminal :
 
@@ -237,8 +237,8 @@ Chaque surface parle aux mêmes espaces de travail : vous pouvez démarrer une t
 | Surface | Ce que vous obtenez |
 |:--------|:-------------|
 | [**App de bureau**](https://github.com/paradevai/paradev/releases/latest) | L'IDE complet : terminaux, visionneuse de diff, navigateur intégré, automatisations |
-| [**CLI**](https://docs.paradev.com/cli/getting-started) | Un seul binaire `superset` pour gérer espaces de travail, agents, terminaux et hôtes depuis n'importe quel shell |
-| [**SDK TypeScript**](https://docs.paradev.com/sdk/getting-started) | Pilotez Paradev par programmation avec [`@superset_sh/sdk`](https://www.npmjs.com/package/@superset_sh/sdk) depuis Node, Bun ou Deno |
+| [**CLI**](https://docs.paradev.com/cli/getting-started) | Un seul binaire `organon` pour gérer espaces de travail, agents, terminaux et hôtes depuis n'importe quel shell |
+| [**SDK TypeScript**](https://docs.paradev.com/sdk/getting-started) | Pilotez Organon par programmation avec [`@organon_sh/sdk`](https://www.npmjs.com/package/@organon_sh/sdk) depuis Node, Bun ou Deno |
 | [**Serveur MCP**](https://docs.paradev.com/mcp) | Laissez Claude Code, Codex, Cursor et d'autres agents créer et gérer eux-mêmes des espaces de travail |
 
 La CLI est fournie avec l'app de bureau, ou installez-la seule :
@@ -246,7 +246,7 @@ La CLI est fournie avec l'app de bureau, ou installez-la seule :
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install organonai/tap/organon
 ```
 
 Une app iOS arrive bientôt pour que vous puissiez suivre vos agents depuis votre téléphone.
@@ -255,17 +255,17 @@ Une app iOS arrive bientôt pour que vous puissiez suivre vos agents depuis votr
 
 Téléchargez l'app de bureau :
 
-- **macOS** : [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-x64.dmg)
-- **Linux** : [AppImage x64](https://github.com/paradevai/paradev/releases/latest/download/Superset-x86_64.AppImage) (expérimental ; macOS est la cible principale)
+- **macOS** : [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-x64.dmg)
+- **Linux** : [AppImage x64](https://github.com/paradevai/paradev/releases/latest/download/Organon-x86_64.AppImage) (expérimental ; macOS est la cible principale)
 - **Windows** : pas encore disponible
 - [Tous les builds](https://github.com/paradevai/paradev/releases/latest)
 
-Tout ce dont vous avez besoin est [Git](https://git-scm.com/). [gh](https://cli.github.com/) est facultatif et débloque les workflows de PR ; Paradev propose de l'installer pour vous.
+Tout ce dont vous avez besoin est [Git](https://git-scm.com/). [gh](https://cli.github.com/) est facultatif et débloque les workflows de PR ; Organon propose de l'installer pour vous.
 
 ## Développement
 
-Envie de bidouiller Paradev ou de contribuer une PR ? Clonez le dépôt, ajoutez-le à
-l'app Paradev installée et créez un espace de travail pour votre changement :
+Envie de bidouiller Organon ou de contribuer une PR ? Clonez le dépôt, ajoutez-le à
+l'app Organon installée et créez un espace de travail pour votre changement :
 
 ```bash
 git clone https://github.com/paradevai/paradev.git
@@ -274,17 +274,17 @@ git clone https://github.com/paradevai/paradev.git
 Puis lancez la configuration de développement depuis le terminal de cet espace de travail :
 
 ```bash
-./.paradev/setup.local.sh
+./.organon/setup.local.sh
 bun run dev
 ```
 
 Exécutez `setup.local.sh` une fois dans chaque nouveau worktree. Il configure l'identité
 d'app et les ports propres à l'espace de travail pour que l'app de bureau de développement
-puisse tourner à côté de l'app Paradev installée et des autres worktrees de développement.
+puisse tourner à côté de l'app Organon installée et des autres worktrees de développement.
 
 Aucun compte Neon ni identifiant tiers n'est nécessaire. `setup.local.sh` démarre
 une pile locale Postgres + Electric via Docker et amorce un compte de dev. Connectez-vous
-avec le bouton **« Sign in as dev »** (ou `admin@local.test` / `supersetdev`).
+avec le bouton **« Sign in as dev »** (ou `admin@local.test` / `organondev`).
 
 Prérequis : [Bun](https://bun.sh/) v1.4.3+ (épinglé dans `.bun-version`), `docker`, `jq` et `caddy`, que `bun dev` exécute comme proxy HTTPS local (`brew install jq caddy && caddy trust`).
 
@@ -292,13 +292,13 @@ Voir [**DEVELOPMENT.md**](../DEVELOPMENT.md) pour le guide complet : ce que fait
 
 ## Configuration
 
-Configurez les scripts de setup, de teardown et de run des espaces de travail dans `.paradev/config.json`. Voir la [documentation complète](https://docs.paradev.com/setup-teardown-scripts).
+Configurez les scripts de setup, de teardown et de run des espaces de travail dans `.organon/config.json`. Voir la [documentation complète](https://docs.paradev.com/setup-teardown-scripts).
 
 ```json
 {
-  "setup": ["./.paradev/setup.sh"],
-  "teardown": ["./.paradev/teardown.sh"],
-  "run": ["./.paradev/run.sh"]
+  "setup": ["./.organon/setup.sh"],
+  "teardown": ["./.organon/teardown.sh"],
+  "run": ["./.organon/run.sh"]
 }
 ```
 
@@ -328,15 +328,15 @@ Les raccourcis clavier sont personnalisables via **Paramètres → Raccourcis cl
 Les contributions sont les bienvenues ! Voir [CONTRIBUTING.md](../CONTRIBUTING.md) pour savoir comment vous installer et ouvrir une PR. Les bugs et demandes de fonctionnalités vont dans les [issues](https://github.com/paradevai/paradev/issues).
 
 <a href="https://github.com/paradevai/paradev/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=paradevai/paradev" />
+  <img src="https://contrib.rocks/image?repo=organonai/organon" />
 </a>
 
 ## Communauté
 
-Rejoignez la communauté Paradev pour obtenir de l'aide, partager vos retours et échanger avec d'autres utilisateurs :
+Rejoignez la communauté Organon pour obtenir de l'aide, partager vos retours et échanger avec d'autres utilisateurs :
 
 - **[Discord](https://discord.gg/cZeD9WYcV7)** : discutez avec l'équipe et la communauté
-- **[Twitter](https://x.com/paradevai)** : suivez-nous pour les mises à jour et les annonces
+- **[Twitter](https://x.com/organonai)** : suivez-nous pour les mises à jour et les annonces
 - **[GitHub Issues](https://github.com/paradevai/paradev/issues)** : signalez des bugs et demandez des fonctionnalités
 - **[GitHub Discussions](https://github.com/paradevai/paradev/discussions)** : posez des questions et partagez vos idées
 

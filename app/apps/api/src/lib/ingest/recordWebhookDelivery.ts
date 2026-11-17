@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import type { integrationProvider } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import type { integrationProvider } from "@organon/db/schema";
 import { DrizzleQueryError, sql } from "drizzle-orm";
 import { databaseErrorMessage } from "@/lib/databaseErrorMessage";
 

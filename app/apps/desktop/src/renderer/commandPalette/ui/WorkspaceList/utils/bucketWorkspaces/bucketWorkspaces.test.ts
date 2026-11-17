@@ -11,7 +11,7 @@ function workspace(
 		id,
 		name: id,
 		branch: `${id}-branch`,
-		projectName: "paradev",
+		projectName: "organon",
 		hostName: "Mac",
 		agentStatus: "idle" as const,
 		lastAgentEventAt: null,

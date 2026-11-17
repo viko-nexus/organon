@@ -11,7 +11,7 @@ Branch: `debug-terminal-scrollback` (PR #5563). Status: implemented and verified
 > not *cadence*: xterm.js still emitted ~one damped report per third wheel
 > event, and Claude compensated with multi-line jumps per report (chunky
 > "every third tick" feel). The deeper fix ships a custom wheel handler
-> (`@superset/shared/terminal-wheel-handler`, installed in the desktop
+> (`@organon/shared/terminal-wheel-handler`, installed in the desktop
 > renderer's v1/v2 terminals and the web `WebTerminal`) that produces a
 > native-fidelity report stream (no 0.3x trackpad damping, one SGR
 > report/arrow per line), and reverts `TERMINAL_TERM_PROGRAM` to `kitty` so
@@ -22,7 +22,7 @@ Branch: `debug-terminal-scrollback` (PR #5563). Status: implemented and verified
 
 ## Why
 
-Superset terminals previously claimed `TERM_PROGRAM=kitty` (host-service `env.ts`) so agent
+Organon terminals previously claimed `TERM_PROGRAM=kitty` (host-service `env.ts`) so agent
 TUIs parse kitty CSI-u key encodings — originally for Shift+Enter. That claim caused
 real harm and its original benefit no longer depended on it:
 
@@ -40,7 +40,7 @@ real harm and its original benefit no longer depended on it:
   Claude's `/terminal-setup` installs; Codex/Gemini/OpenCode parse it as
   Alt+Enter → newline), injected via `terminal.input()` bypassing the key
   encoder entirely (#4008).
-- **`vscode` is the honest identity.** Superset *is* an xterm.js terminal.
+- **`vscode` is the honest identity.** Organon *is* an xterm.js terminal.
   Claude's vscode-mode assumptions (throttled wheel events, defer link handling
   to the terminal, Shift for native selection) all hold here; its kitty-mode
   assumptions don't.
@@ -83,7 +83,7 @@ Run `bun dev:desktop` from this worktree. Open a **new** terminal per test
    confirm Esc interrupts, arrows navigate, no stray `[27u`-style literals.
 4. **Cmd+C / Cmd+V / Cmd+A** in a shell and inside claude — clipboard shortcuts
    still intercepted renderer-side, nothing leaks into the TUI.
-5. **Cmd+click a file path and a URL** in claude output — Superset's link
+5. **Cmd+click a file path and a URL** in claude output — Organon's link
    handler opens them (Claude defers to terminal under vscode identity).
 6. **cursor-agent theme** (if installed) — light/dark still right (TERM_THEME
    covers it, independent of this change).

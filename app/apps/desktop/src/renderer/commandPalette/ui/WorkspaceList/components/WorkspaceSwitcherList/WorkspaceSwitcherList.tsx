@@ -1,8 +1,8 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { CommandEmpty, CommandGroup, CommandList } from "@superset/ui/command";
+import { useFormat } from "@organon/i18n/react";
+import { CommandEmpty, CommandGroup, CommandList } from "@organon/ui/command";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/hooks/useAccessibleV2Workspaces";
 import { useSwitcherGroups } from "../../hooks/useSwitcherGroups";

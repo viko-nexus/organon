@@ -13,13 +13,13 @@ echo "home=$HOME"
 echo "user=$(id -un)"
 echo "hostname=$(hostname)"
 bin=""
-for candidate in "$HOME/superset/bin/superset" "$(command -v superset 2>/dev/null)" /opt/homebrew/bin/superset /usr/local/bin/superset; do
+for candidate in "$HOME/organon/bin/organon" "$(command -v organon 2>/dev/null)" /opt/homebrew/bin/organon /usr/local/bin/organon; do
 	if [ -n "$candidate" ] && [ -x "$candidate" ]; then bin="$candidate"; break; fi
 done
 echo "bin=$bin"
 if [ -n "$bin" ]; then
 	echo "version=$("$bin" --version 2>/dev/null | head -n 1)"
-	if [ -x "$(dirname "$bin")/superset-host" ]; then echo "hostRuntime=yes"; fi
+	if [ -x "$(dirname "$bin")/organon-host" ]; then echo "hostRuntime=yes"; fi
 fi
 if command -v curl >/dev/null 2>&1; then echo "curl=yes"; fi
 if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then echo "systemd=yes"; fi

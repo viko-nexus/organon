@@ -1,15 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type {
-	SessionConfigOption,
-	SessionUsage,
-} from "@superset/chat/protocol";
-import { AGENT_IDENTITY_LABELS } from "@superset/shared/agent-catalog";
+import type { SessionConfigOption, SessionUsage } from "@organon/chat/protocol";
+import { AGENT_IDENTITY_LABELS } from "@organon/shared/agent-catalog";
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
+} from "@organon/ui/dialog";
 import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import type { SessionMode } from "renderer/routes/_authenticated/components/AgentComposer/components/ModePicker";
 import { configOptionLabels } from "renderer/routes/_authenticated/components/AgentComposer/utils/configOptionLabels";

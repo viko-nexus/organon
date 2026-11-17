@@ -1,9 +1,9 @@
-import { db } from "@superset/db/client";
-import { userIdentities, users } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { userIdentities, users } from "@organon/db/schema";
 import { and, eq } from "drizzle-orm";
 
 /**
- * The Superset user behind a Slack user, and their Slack-specific settings.
+ * The Organon user behind a Slack user, and their Slack-specific settings.
  *
  * Replaces `users__slack_users`, which was one table per provider. A Slack user
  * id is only unique within a workspace, so the team id is the identity's scope

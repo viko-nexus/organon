@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
+import { DropdownMenuItem } from "@organon/ui/dropdown-menu";
 import type { BrowserExtension } from "main/lib/browser/extension-host/browser-extensions";
 import { TbPinned, TbPinnedFilled, TbRefresh, TbX } from "react-icons/tb";
 import { ExtensionIcon } from "../../../ExtensionIcon";

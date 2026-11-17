@@ -2,13 +2,13 @@
 
 ## Context
 
-Today every workspace must belong to a project (a git repo on a host); there's no home for general/scratch agent work. We're making the project **optional**: a project-less workspace — a **session** — gets a real managed folder at `~/.superset/sessions/<name>`, git-init'd by default, so terminals/chat/agents/changes-panel all keep working. Separately, sidebar "sections" generalize into a **nestable grouping tree** (organizational only — no filesystem/git parent-child), usable inside projects and at root level for sessions.
+Today every workspace must belong to a project (a git repo on a host); there's no home for general/scratch agent work. We're making the project **optional**: a project-less workspace — a **session** — gets a real managed folder at `~/.organon/sessions/<name>`, git-init'd by default, so terminals/chat/agents/changes-panel all keep working. Separately, sidebar "sections" generalize into a **nestable grouping tree** (organizational only — no filesystem/git parent-child), usable inside projects and at root level for sessions.
 
 Precedent: the unmerged `origin/sidebar-freeform-sessions` branch proved chat/terminal layers are workspace-optional but skipped folders/git entirely (shared `~` cwd, no Diff tab). This design supersedes it for desktop: a session is a real workspace row with an isolated repo. Future win it enables: **promote-to-project** = `project.create(importLocal)` on the session dir.
 
 ## Locked decisions (with Kiet)
 
-1. Session = workspace with `projectId: null`, `type: 'session'`, folder `~/.superset/sessions/<name>`, git init + initial commit by default.
+1. Session = workspace with `projectId: null`, `type: 'session'`, folder `~/.organon/sessions/<name>`, git init + initial commit by default.
 2. Host.db `workspaces.projectId` becomes nullable. Cloud v2 tables are frozen (local-first) — **no cloud schema change; sessions never dual-write to cloud**.
 3. Dedicated creation procedure `workspaces.createSession` — NOT threaded through the 675-line `workspaces.create`.
 4. Nesting = organizational grouping only: the existing sections become a universal tree (`parentSectionId`, nullable `projectId` — see Phase C notes), renderer localStorage. Projects stay top-level rows (not nestable).
@@ -30,11 +30,11 @@ Precedent: the unmerged `origin/sidebar-freeform-sessions` branch proved chat/te
 - `src/workspaces/local-workspace-store.ts`: `InsertLocalWorkspaceValues.projectId: string | null`; **leave `CloudShapedWorkspace` as-is** and gate every `toCloudShape` / legacy cloud-write / `workspace_cloud_deletes` call site with `type === "session"` → skip.
 
 **New files**
-- `src/trpc/router/workspace-creation/shared/session-paths.ts`: `defaultSessionsRoot()` = `~/.superset/sessions`; `safeResolveSessionPath()` traversal guard (mirror `worktree-paths.ts:41-58`).
+- `src/trpc/router/workspace-creation/shared/session-paths.ts`: `defaultSessionsRoot()` = `~/.organon/sessions`; `safeResolveSessionPath()` traversal guard (mirror `worktree-paths.ts:41-58`).
 - `src/trpc/router/workspace-creation/procedures/create-session.ts` (follows `adopt.ts` pattern), registered as `workspaces.createSession`:
   - Input: `{ id?, name?, agents?, command? }`. Output: `{ workspace, agentResults?, warnings }`.
   - Steps: name via `generateFriendlyBranchName()` (`packages/shared/src/workspace-launch/friendly-branch-name.ts`) → folder name deduped via `deduplicateBranchName` (`utils/sanitize-branch.ts:18-41`) against dirs + rows → mkdir → git init + `--allow-empty` initial commit (extract the init body of `initLocalRepoInPlace`, `router/project/utils/resolve-repo.ts:217-237`, into a shared helper — don't call it, it creates a project) → `insertLocalWorkspace({ projectId: null, branch: "main", type: "session", ... })` → optional agents/command via the same launch helpers `create` uses.
-  - Skip setup scripts (fresh empty repo has no `.superset/config.json`).
+  - Skip setup scripts (fresh empty repo has no `.organon/config.json`).
 
 **Destroy** — `src/trpc/router/workspace-cleanup/workspace-cleanup.ts` (`runDestroy` L204-416)
 - Add explicit `type === "session"` branch **before** the existing `local && !project` branch (L307-314, which would otherwise warn and leak the dir).
@@ -73,7 +73,7 @@ Precedent: the unmerged `origin/sidebar-freeform-sessions` branch proved chat/te
 - `stores/new-workspace-modal.ts` `PendingWorkspace.projectId: string | null`; `useWorkspaceCreates.submit` branches on null (host call seam L141-143); optimistic row + `writeWorkspacePaneLayout` write `projectId: null`.
 - Delete dialog: hide "delete branch" checkbox for sessions; copy says folder is deleted.
 
-**Tests**: builder unit tests (partition, pinned session, visibility, flatten order); schema test parsing a captured pre-change row + a null row. CDP: create session → appears under Sessions → terminal cwd `~/.superset/sessions/<name>` → edit file → Changes panel shows diff → rename → delete → dir gone.
+**Tests**: builder unit tests (partition, pinned session, visibility, flatten order); schema test parsing a captured pre-change row + a null row. CDP: create session → appears under Sessions → terminal cwd `~/.organon/sessions/<name>` → edit file → Changes panel shows diff → rename → delete → dir gone.
 
 ### Phase C — universal grouping tree
 
@@ -91,7 +91,7 @@ sections flat and project-scoped; sessions render as a flat list.
 | localStorage heal drops rows on schema widening | Widening-only (`.nullable()`, no default); unit test with captured pre-change row |
 | Consumers assume `WorkspaceSnapshot.projectId: string` | Type change forces compile errors; grep sweep before merging A |
 | Destroy saga leaks session dirs via `local && !project` branch | Explicit session branch ordered first; test asserts dir removal |
-| `rm -rf` on corrupt `worktreePath` | Hard guard: path must be under `~/.superset/sessions` |
+| `rm -rf` on corrupt `worktreePath` | Hard guard: path must be under `~/.organon/sessions` |
 | Sessions dual-written to frozen cloud tables | Gate every cloud call site on type; test asserts zero cloud calls |
 | PR runtime NPE on null projectId | `isNotNull` filters + early return + integration test |
 | Group cycles freeze tree builder | Visited set + depth cap on read; descendant check on write |
@@ -106,4 +106,4 @@ sections flat and project-scoped; sessions render as a flat list.
 
 - Promote session → project (`project.create(importLocal)` on session dir).
 - Automations targeting sessions (needs cloud `automations.v2ProjectId` nullable — Phase D of plans/remove-cloud-project-model.md).
-- Setup scripts for sessions if users want `.superset/config.json` in session folders.
+- Setup scripts for sessions if users want `.organon/config.json` in session folders.

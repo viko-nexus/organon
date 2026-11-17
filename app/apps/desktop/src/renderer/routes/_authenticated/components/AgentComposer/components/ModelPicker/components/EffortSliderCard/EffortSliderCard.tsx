@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import type { SessionConfigOption } from "@superset/chat/protocol";
-import { Slider } from "@superset/ui/slider";
-import { cn } from "@superset/ui/utils";
+import type { SessionConfigOption } from "@organon/chat/protocol";
+import { Slider } from "@organon/ui/slider";
+import { cn } from "@organon/ui/utils";
 import { useState } from "react";
 import { LuZap } from "react-icons/lu";
 

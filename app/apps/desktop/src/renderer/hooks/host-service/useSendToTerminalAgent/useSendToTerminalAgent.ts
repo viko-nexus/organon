@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { sanitizePromptForPty } from "@superset/shared/agent-prompt-launch";
-import { toast } from "@superset/ui/sonner";
-import { workspaceTrpc } from "@superset/workspace-client";
+import { errorMessage } from "@organon/i18n/errors";
+import { sanitizePromptForPty } from "@organon/shared/agent-prompt-launch";
+import { toast } from "@organon/ui/sonner";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { getTerminalAgentBindingsQueryKey } from "../useTerminalAgentBindings/useTerminalAgentBindings";

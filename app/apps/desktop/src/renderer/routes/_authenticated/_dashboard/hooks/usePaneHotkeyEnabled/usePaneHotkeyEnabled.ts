@@ -1,4 +1,4 @@
-import { usePaneAreaFocused } from "@superset/panes";
+import { usePaneAreaFocused } from "@organon/panes";
 
 /**
  * The main area and the right sidebar each keep an active pane, so `isActive`

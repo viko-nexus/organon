@@ -3,7 +3,7 @@
  * Cleans up stale Launch Services registrations from deleted/invalid worktrees.
  *
  * Over time, `lsregister` accumulates entries for Electron.app bundles under
- * ~/.paradev/worktrees/ that no longer exist (worktree deleted, node_modules
+ * ~/.organon/worktrees/ that no longer exist (worktree deleted, node_modules
  * cleaned). These stale entries cause macOS to route deep links to the wrong
  * (or non-existent) Electron binary.
  */
@@ -24,7 +24,7 @@ if (process.env.NODE_ENV !== "development") {
 
 const LSREGISTER =
 	"/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister";
-// Organon must never touch the official app's home (~/.paradev, ~/.superset).
+// Only Organon's own worktrees, never the official app's home.
 const WORKTREE_BASES = [".organon"].map((dir) =>
 	resolve(homedir(), dir, "worktrees"),
 );

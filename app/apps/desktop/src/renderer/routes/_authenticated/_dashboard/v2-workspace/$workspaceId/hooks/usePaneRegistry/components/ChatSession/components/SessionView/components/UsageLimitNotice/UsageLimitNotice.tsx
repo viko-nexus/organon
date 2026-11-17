@@ -1,7 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { UsageLimit, UsageLimitAction } from "@superset/chat/protocol";
-import { formatPercent } from "@superset/i18n/format";
+import type { UsageLimit, UsageLimitAction } from "@organon/chat/protocol";
+import { formatPercent } from "@organon/i18n/format";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -9,8 +9,8 @@ import {
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { cn } from "@organon/ui/utils";
 import { useRouter } from "@tanstack/react-router";
 import {
 	ArrowUpRight,

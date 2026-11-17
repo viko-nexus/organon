@@ -1,9 +1,9 @@
-import * as Sentry from "@sentry/nextjs";
 import {
 	CLOUD_AGENT_PROMPT_MAX_LENGTH,
 	cloudAgentLaunchSchema,
-} from "@superset/shared/cloud-agent-launch";
-import { provisionCloudWorkspace } from "@superset/trpc/cloud-workspace-provision";
+} from "@organon/shared/cloud-agent-launch";
+import { provisionCloudWorkspace } from "@organon/trpc/cloud-workspace-provision";
+import * as Sentry from "@sentry/nextjs";
 import { z } from "zod";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 

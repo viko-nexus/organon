@@ -1,5 +1,5 @@
-import type { McpServerEntry } from "@superset/shared/mcp-servers";
-import { SUPERSET_API_URL } from "@superset/shared/plugins";
+import type { McpServerEntry } from "@organon/shared/mcp-servers";
+import { ORGANON_API_URL } from "@organon/shared/plugins";
 import type { McpPickerPlugin } from "../../../../utils/mcpPickerPlugins";
 
 interface RowBase {
@@ -28,7 +28,7 @@ export type McpPickerRow = RowBase &
 export type McpPickerActionRow = Extract<McpPickerRow, { kind: "action" }>;
 
 const ORDER = { available: 0, action: 1, unavailable: 2 } as const;
-const PROXY_PREFIX = `${SUPERSET_API_URL}/mcp/plugins/`;
+const PROXY_PREFIX = `${ORGANON_API_URL}/mcp/plugins/`;
 
 function pluginOfServer(
 	server: McpServerEntry,

@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ToggleGroup, ToggleGroupItem } from "@superset/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@organon/ui/toggle-group";
 
 interface OpenClosedFilterProps {
 	includeClosed: boolean;

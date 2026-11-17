@@ -98,15 +98,15 @@ export async function describeCloudAgentLaunch(
 }
 
 const ENV = {
-	agent: "SUPERSET_SANDBOX_AGENT",
-	prompt: "SUPERSET_SANDBOX_AGENT_PROMPT",
-	model: "SUPERSET_SANDBOX_AGENT_MODEL",
-	effort: "SUPERSET_SANDBOX_AGENT_EFFORT",
-	mode: "SUPERSET_SANDBOX_AGENT_MODE",
-	attachments: "SUPERSET_SANDBOX_AGENT_ATTACHMENTS",
-	surface: "SUPERSET_SANDBOX_AGENT_SURFACE",
-	automationRunId: "SUPERSET_SANDBOX_AGENT_AUTOMATION_RUN_ID",
-	terminalId: "SUPERSET_SANDBOX_AGENT_TERMINAL_ID",
+	agent: "ORGANON_SANDBOX_AGENT",
+	prompt: "ORGANON_SANDBOX_AGENT_PROMPT",
+	model: "ORGANON_SANDBOX_AGENT_MODEL",
+	effort: "ORGANON_SANDBOX_AGENT_EFFORT",
+	mode: "ORGANON_SANDBOX_AGENT_MODE",
+	attachments: "ORGANON_SANDBOX_AGENT_ATTACHMENTS",
+	surface: "ORGANON_SANDBOX_AGENT_SURFACE",
+	automationRunId: "ORGANON_SANDBOX_AGENT_AUTOMATION_RUN_ID",
+	terminalId: "ORGANON_SANDBOX_AGENT_TERMINAL_ID",
 } as const;
 
 /** Every variable the launch travels in; stripped when a sandbox is promoted. */

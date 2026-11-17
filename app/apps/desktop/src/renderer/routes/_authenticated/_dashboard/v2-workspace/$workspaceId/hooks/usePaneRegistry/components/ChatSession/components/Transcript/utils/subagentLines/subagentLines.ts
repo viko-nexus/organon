@@ -1,5 +1,5 @@
-import { isSubagentCall } from "@superset/chat/core";
-import type { Item, ToolCall } from "@superset/chat/protocol";
+import { isSubagentCall } from "@organon/chat/core";
+import type { Item, ToolCall } from "@organon/chat/protocol";
 
 export function subagentLines(
 	tool: ToolCall,

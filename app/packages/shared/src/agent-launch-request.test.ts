@@ -69,7 +69,7 @@ describe("buildPromptAgentLaunchRequest", () => {
 		if (request?.kind !== "terminal") {
 			throw new Error("Expected terminal launch request");
 		}
-		expect(request.terminal.command).toStartWith("amp <<'SUPERSET_PROMPT_");
+		expect(request.terminal.command).toStartWith("amp <<'ORGANON_PROMPT_");
 		expect(request.terminal.command).not.toContain("amp -x");
 	});
 });
@@ -145,7 +145,7 @@ describe("buildTaskAgentLaunchRequest", () => {
 			throw new Error("Expected terminal launch request");
 		}
 		expect(request.terminal.command).toBe(
-			"amp < '.paradev/attachments/task-demo-task.md'",
+			"amp < '.organon/attachments/task-demo-task.md'",
 		);
 	});
 

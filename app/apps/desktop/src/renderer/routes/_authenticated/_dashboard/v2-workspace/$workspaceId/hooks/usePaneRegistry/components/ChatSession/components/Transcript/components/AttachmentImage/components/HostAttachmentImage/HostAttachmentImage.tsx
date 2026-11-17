@@ -1,4 +1,4 @@
-import { AttachmentFileCard } from "@superset/chat-ui/AttachmentFileCard";
+import { AttachmentFileCard } from "@organon/chat-ui/AttachmentFileCard";
 import { useCallback, useState } from "react";
 import { useChatImageSource } from "../../../../hooks/useChatImageSource";
 import { useChatImageGallery } from "../../../../providers/ChatImageGalleryProvider";

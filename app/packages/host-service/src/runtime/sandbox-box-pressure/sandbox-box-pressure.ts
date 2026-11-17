@@ -1,7 +1,7 @@
 import {
 	BOX_PRESSURE_HEARTBEAT_MS,
 	type BoxPressure,
-} from "@superset/shared/box-pressure";
+} from "@organon/shared/box-pressure";
 import type { BoxResources } from "../box-resources";
 import { type BoxPressureState, nextBoxPressure } from "./box-pressure-level";
 

@@ -1,5 +1,5 @@
-import type { DurableEvent } from "@superset/chat/protocol";
-import { eventBytes } from "@superset/trpc/chat-history-schema";
+import type { DurableEvent } from "@organon/chat/protocol";
+import { eventBytes } from "@organon/trpc/chat-history-schema";
 
 export { eventBytes };
 

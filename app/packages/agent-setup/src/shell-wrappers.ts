@@ -2,8 +2,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-	SUPERSET_MANAGED_BINARIES,
-	type SupersetManagedBinary,
+	ORGANON_MANAGED_BINARIES,
+	type OrganonManagedBinary,
 } from "./agent-setup-targets";
 import { getBashDir, getBinDir, getZshDir } from "./paths";
 import { writeFileIfChanged } from "./write-file-if-changed";
@@ -14,7 +14,7 @@ export interface ShellWrapperPaths {
 	BASH_DIR: string;
 }
 
-// Resolved lazily (as a default-parameter expression) so SUPERSET_HOME_DIR
+// Resolved lazily (as a default-parameter expression) so ORGANON_HOME_DIR
 // changes made during boot are picked up.
 function getDefaultPaths(): ShellWrapperPaths {
 	return {
@@ -31,20 +31,20 @@ function getShellName(shell: string): string {
 }
 
 /**
- * Shell snippet to save all SUPERSET_* env vars before sourcing user RC files.
- * Used in tandem with {@link SUPERSET_ENV_RESTORE} to prevent user shell
- * configs from overriding Superset-managed environment variables (e.g.
- * SUPERSET_WORKSPACE_NAME).
+ * Shell snippet to save all ORGANON_* env vars before sourcing user RC files.
+ * Used in tandem with {@link ORGANON_ENV_RESTORE} to prevent user shell
+ * configs from overriding Organon-managed environment variables (e.g.
+ * ORGANON_WORKSPACE_NAME).
  *
- * @see https://github.com/AidenIO/superset/issues/2386
+ * @see https://github.com/AidenIO/organon/issues/2386
  */
-const SUPERSET_ENV_SAVE = `_superset_saved_env="$(export -p 2>/dev/null | grep ' SUPERSET_')"`;
+const ORGANON_ENV_SAVE = `_organon_saved_env="$(export -p 2>/dev/null | grep ' ORGANON_')"`;
 
 /**
- * Shell snippet to restore previously saved SUPERSET_* env vars after
+ * Shell snippet to restore previously saved ORGANON_* env vars after
  * sourcing user RC files.
  */
-const SUPERSET_ENV_RESTORE = `eval "$_superset_saved_env" 2>/dev/null || true`;
+const ORGANON_ENV_RESTORE = `eval "$_organon_saved_env" 2>/dev/null || true`;
 
 function quoteShellLiteral(value: string): string {
 	return `'${value.replaceAll("'", `'"'"'`)}'`;
@@ -66,13 +66,13 @@ function logModeDiagnostics(shellName: string): void {
 function buildManagedCommandPrelude(shellName: string, binDir: string): string {
 	if (shellName === "fish") {
 		const escapedBinDir = escapeFishDoubleQuoted(binDir);
-		return SUPERSET_MANAGED_BINARIES.map(
-			(name: SupersetManagedBinary) =>
+		return ORGANON_MANAGED_BINARIES.map(
+			(name: OrganonManagedBinary) =>
 				`functions -q ${name}; and functions -e ${name}
 function ${name}
-  set -l _superset_wrapper "${escapedBinDir}/${name}"
-  if test -x "$_superset_wrapper"; and not test -d "$_superset_wrapper"
-    "$_superset_wrapper" $argv
+  set -l _organon_wrapper "${escapedBinDir}/${name}"
+  if test -x "$_organon_wrapper"; and not test -d "$_organon_wrapper"
+    "$_organon_wrapper" $argv
   else
     command ${name} $argv
   end
@@ -80,13 +80,13 @@ end`,
 		).join("\n");
 	}
 
-	return SUPERSET_MANAGED_BINARIES.map(
-		(name: SupersetManagedBinary) =>
+	return ORGANON_MANAGED_BINARIES.map(
+		(name: OrganonManagedBinary) =>
 			`unalias ${name} 2>/dev/null || true
 ${name}() {
-  _superset_wrapper=${quoteShellLiteral(`${binDir}/${name}`)}
-  if [ -x "$_superset_wrapper" ] && [ ! -d "$_superset_wrapper" ]; then
-    "$_superset_wrapper" "$@"
+  _organon_wrapper=${quoteShellLiteral(`${binDir}/${name}`)}
+  if [ -x "$_organon_wrapper" ] && [ ! -d "$_organon_wrapper" ]; then
+    "$_organon_wrapper" "$@"
   else
     command ${name} "$@"
   fi
@@ -96,13 +96,13 @@ ${name}() {
 
 /** Build a shell snippet that idempotently prepends BIN_DIR to PATH. */
 function buildPathPrependFunction(binDir: string): string {
-	return `_superset_prepend_bin() {
+	return `_organon_prepend_bin() {
   case ":$PATH:" in
     *:${quoteShellLiteral(binDir)}:*) ;;
     *) export PATH=${quoteShellLiteral(binDir)}:"$PATH" ;;
   esac
 }
-_superset_prepend_bin`;
+_organon_prepend_bin`;
 }
 
 /**
@@ -113,7 +113,7 @@ _superset_prepend_bin`;
  */
 function buildZshPrecmdHook(binDir: string): string {
 	return `typeset -ga precmd_functions 2>/dev/null || true
-_superset_ensure_path() {
+_organon_ensure_path() {
   case ":$PATH:" in
     *:${quoteShellLiteral(binDir)}:*) ;;
     *) PATH=${quoteShellLiteral(binDir)}:"$PATH" ;;
@@ -121,7 +121,7 @@ _superset_ensure_path() {
 }
 {
   # Keep our hook last so it wins over other PATH-mutating precmd hooks.
-  precmd_functions=(\${precmd_functions:#_superset_ensure_path} _superset_ensure_path)
+  precmd_functions=(\${precmd_functions:#_organon_ensure_path} _organon_ensure_path)
 } 2>/dev/null || true`;
 }
 
@@ -142,12 +142,12 @@ export function createZshWrapper(
 	// Temporarily restore the user's ZDOTDIR while sourcing user config, then
 	// switch back so zsh continues through our wrapper chain.
 	const zshenvPath = path.join(paths.ZSH_DIR, ".zshenv");
-	const zshenvScript = `# Superset zsh env wrapper
-${SUPERSET_ENV_SAVE}
-_superset_home="\${SUPERSET_ORIG_ZDOTDIR:-$HOME}"
-export ZDOTDIR="$_superset_home"
-[[ -f "$_superset_home/.zshenv" ]] && source "$_superset_home/.zshenv"
-${SUPERSET_ENV_RESTORE}
+	const zshenvScript = `# Organon zsh env wrapper
+${ORGANON_ENV_SAVE}
+_organon_home="\${ORGANON_ORIG_ZDOTDIR:-$HOME}"
+export ZDOTDIR="$_organon_home"
+[[ -f "$_organon_home/.zshenv" ]] && source "$_organon_home/.zshenv"
+${ORGANON_ENV_RESTORE}
 export ZDOTDIR=${quotedZshDir}
 `;
 	const wroteZshenv = writeFileIfChanged(zshenvPath, zshenvScript, 0o644);
@@ -155,24 +155,24 @@ export ZDOTDIR=${quotedZshDir}
 	// Source user .zprofile with their ZDOTDIR, then restore wrapper ZDOTDIR
 	// so startup continues into our .zshrc wrapper.
 	const zprofilePath = path.join(paths.ZSH_DIR, ".zprofile");
-	const zprofileScript = `# Superset zsh profile wrapper
-${SUPERSET_ENV_SAVE}
-_superset_home="\${SUPERSET_ORIG_ZDOTDIR:-$HOME}"
-export ZDOTDIR="$_superset_home"
-[[ -f "$_superset_home/.zprofile" ]] && source "$_superset_home/.zprofile"
-${SUPERSET_ENV_RESTORE}
+	const zprofileScript = `# Organon zsh profile wrapper
+${ORGANON_ENV_SAVE}
+_organon_home="\${ORGANON_ORIG_ZDOTDIR:-$HOME}"
+export ZDOTDIR="$_organon_home"
+[[ -f "$_organon_home/.zprofile" ]] && source "$_organon_home/.zprofile"
+${ORGANON_ENV_RESTORE}
 export ZDOTDIR=${quotedZshDir}
 `;
 	const wroteZprofile = writeFileIfChanged(zprofilePath, zprofileScript, 0o644);
 
 	// Reset ZDOTDIR before sourcing so Oh My Zsh works correctly
 	const zshrcPath = path.join(paths.ZSH_DIR, ".zshrc");
-	const zshrcScript = `# Superset zsh rc wrapper
-${SUPERSET_ENV_SAVE}
-_superset_home="\${SUPERSET_ORIG_ZDOTDIR:-$HOME}"
-export ZDOTDIR="$_superset_home"
-[[ -f "$_superset_home/.zshrc" ]] && source "$_superset_home/.zshrc"
-${SUPERSET_ENV_RESTORE}
+	const zshrcScript = `# Organon zsh rc wrapper
+${ORGANON_ENV_SAVE}
+_organon_home="\${ORGANON_ORIG_ZDOTDIR:-$HOME}"
+export ZDOTDIR="$_organon_home"
+[[ -f "$_organon_home/.zshrc" ]] && source "$_organon_home/.zshrc"
+${ORGANON_ENV_RESTORE}
 ${buildPathPrependFunction(paths.BIN_DIR)}
 ${buildZshPrecmdHook(paths.BIN_DIR)}
 rehash 2>/dev/null || true
@@ -183,17 +183,17 @@ export ZDOTDIR=${quotedZshDir}
 
 	// .zlogin runs AFTER .zshrc in login shells. By restoring ZDOTDIR above,
 	// zsh sources our .zlogin instead of the user's directly. We source the
-	// user's .zlogin only for interactive shells, then re-assert Superset's
+	// user's .zlogin only for interactive shells, then re-assert Organon's
 	// PATH prepend after user startup hooks run.
 	const zloginPath = path.join(paths.ZSH_DIR, ".zlogin");
-	const zloginScript = `# Superset zsh login wrapper
-${SUPERSET_ENV_SAVE}
-_superset_home="\${SUPERSET_ORIG_ZDOTDIR:-$HOME}"
-export ZDOTDIR="$_superset_home"
+	const zloginScript = `# Organon zsh login wrapper
+${ORGANON_ENV_SAVE}
+_organon_home="\${ORGANON_ORIG_ZDOTDIR:-$HOME}"
+export ZDOTDIR="$_organon_home"
 if [[ -o interactive ]]; then
-  [[ -f "$_superset_home/.zlogin" ]] && source "$_superset_home/.zlogin"
+  [[ -f "$_organon_home/.zlogin" ]] && source "$_organon_home/.zlogin"
 fi
-${SUPERSET_ENV_RESTORE}
+${ORGANON_ENV_RESTORE}
 ${buildZshPrecmdHook(paths.BIN_DIR)}
 ${buildPathPrependFunction(paths.BIN_DIR)}
 rehash 2>/dev/null || true
@@ -204,12 +204,12 @@ rehash 2>/dev/null || true
 # superset of markers; daemons that only get restarted on protocol bumps
 # still match against their own scanner.
 # Protocol ref: https://gitlab.freedesktop.org/Per_Bothner/specifications/blob/master/proposals/semantic-prompts.md
-__superset_prompt_mark() {
-  printf "\\033]777;superset-shell-ready\\007\\033]133;A\\007"
+__organon_prompt_mark() {
+  printf "\\033]777;organon-shell-ready\\007\\033]133;A\\007"
 }
 # Keep our hook LAST so it fires after direnv and other precmd hooks complete.
-precmd_functions=(\${precmd_functions[@]} __superset_prompt_mark)
-export ZDOTDIR="$_superset_home"
+precmd_functions=(\${precmd_functions[@]} __organon_prompt_mark)
+export ZDOTDIR="$_organon_home"
 `;
 	const wroteZlogin = writeFileIfChanged(zloginPath, zloginScript, 0o644);
 	const changed = wroteZshenv || wroteZprofile || wroteZshrc || wroteZlogin;
@@ -224,10 +224,10 @@ export function createBashWrapper(
 	logModeDiagnostics("bash");
 
 	const rcfilePath = path.join(paths.BASH_DIR, "rcfile");
-	const script = `# Superset bash rcfile wrapper
+	const script = `# Organon bash rcfile wrapper
 
-# Save Superset env vars before sourcing user config
-${SUPERSET_ENV_SAVE}
+# Save Organon env vars before sourcing user config
+${ORGANON_ENV_SAVE}
 
 # Source system profile
 [[ -f /etc/profile ]] && source /etc/profile
@@ -244,28 +244,28 @@ fi
 # Source bashrc if separate
 [[ -f "$HOME/.bashrc" ]] && source "$HOME/.bashrc"
 
-# Restore Superset env vars that user config may have overridden
-${SUPERSET_ENV_RESTORE}
+# Restore Organon env vars that user config may have overridden
+${ORGANON_ENV_RESTORE}
 
-# Keep superset bin first without duplicating entries
+# Keep organon bin first without duplicating entries
 ${buildPathPrependFunction(paths.BIN_DIR)}
 hash -r 2>/dev/null || true
 # Minimal prompt (path/env shown in toolbar) - emerald to match app theme
 export PS1=$'\\[\\e[1;38;2;52;211;153m\\]❯\\[\\e[0m\\] '
 # Shell readiness markers — see zsh wrapper for rationale on emitting both.
 # Protocol ref: https://gitlab.freedesktop.org/Per_Bothner/specifications/blob/master/proposals/semantic-prompts.md
-__superset_prompt_mark() {
-  printf "\\033]777;superset-shell-ready\\007\\033]133;A\\007"
+__organon_prompt_mark() {
+  printf "\\033]777;organon-shell-ready\\007\\033]133;A\\007"
 }
 # Hook via PROMPT_COMMAND. Supports both scalar and array forms (Bash 5.1+).
 if [[ "$(declare -p PROMPT_COMMAND 2>/dev/null)" == "declare -a"* ]]; then
-  PROMPT_COMMAND=("\${PROMPT_COMMAND[@]}" "__superset_prompt_mark")
+  PROMPT_COMMAND=("\${PROMPT_COMMAND[@]}" "__organon_prompt_mark")
 else
-  _superset_orig_prompt_cmd="\${PROMPT_COMMAND}"
-  if [[ -n "\${_superset_orig_prompt_cmd}" ]]; then
-    PROMPT_COMMAND="\${_superset_orig_prompt_cmd};__superset_prompt_mark"
+  _organon_orig_prompt_cmd="\${PROMPT_COMMAND}"
+  if [[ -n "\${_organon_orig_prompt_cmd}" ]]; then
+    PROMPT_COMMAND="\${_organon_orig_prompt_cmd};__organon_prompt_mark"
   else
-    PROMPT_COMMAND="__superset_prompt_mark"
+    PROMPT_COMMAND="__organon_prompt_mark"
   fi
 fi
 `;
@@ -280,7 +280,7 @@ export function getShellEnv(
 	const shellName = getShellName(shell);
 	if (shellName === "zsh") {
 		return {
-			SUPERSET_ORIG_ZDOTDIR: process.env.ZDOTDIR || os.homedir(),
+			ORGANON_ORIG_ZDOTDIR: process.env.ZDOTDIR || os.homedir(),
 			ZDOTDIR: paths.ZSH_DIR,
 		};
 	}
@@ -306,11 +306,11 @@ export function getShellArgs(
 			"-l",
 			"--init-command",
 			[
-				`set -l _superset_bin "${escapedBinDir}"`,
-				`contains -- "$_superset_bin" $PATH`,
-				`or set -gx PATH "$_superset_bin" $PATH`,
-				`function _superset_prompt_mark --on-event fish_prompt`,
-				`printf '\\033]777;superset-shell-ready\\007\\033]133;A\\007'`,
+				`set -l _organon_bin "${escapedBinDir}"`,
+				`contains -- "$_organon_bin" $PATH`,
+				`or set -gx PATH "$_organon_bin" $PATH`,
+				`function _organon_prompt_mark --on-event fish_prompt`,
+				`printf '\\033]777;organon-shell-ready\\007\\033]133;A\\007'`,
 				`end`,
 			].join("; "),
 		];

@@ -1,5 +1,5 @@
-import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
-import { withLegacyIntegrationConnect } from "@superset/shared/legacy-integration-connect";
+import { getBrowserApiUrl } from "@organon/shared/browser-api-url";
+import { withLegacyIntegrationConnect } from "@organon/shared/legacy-integration-connect";
 import { env } from "@/env";
 import { beginOAuthFlow, STATE_COOKIES } from "@/lib/integrations/oauthFlow";
 import { requireOrgMember } from "@/lib/integrations/requireOrgMember";

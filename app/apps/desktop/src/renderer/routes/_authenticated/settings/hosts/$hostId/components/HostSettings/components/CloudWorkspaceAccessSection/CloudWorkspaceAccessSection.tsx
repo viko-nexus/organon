@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Label } from "@superset/ui/label";
+import { Label } from "@organon/ui/label";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
 import { CloudWorkspaceAccessSwitch } from "./components/CloudWorkspaceAccessSwitch";

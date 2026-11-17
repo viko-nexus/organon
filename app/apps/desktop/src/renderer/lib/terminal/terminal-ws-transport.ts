@@ -1,9 +1,9 @@
-import { DIAL_TIMEOUT_MS } from "@superset/shared/tunnel-protocol";
-import type { RelayHostProbe } from "@superset/workspace-client";
+import { DIAL_TIMEOUT_MS } from "@organon/shared/tunnel-protocol";
+import type { RelayHostProbe } from "@organon/workspace-client";
 import {
 	createRelaySocket,
 	type RelaySocket,
-} from "@superset/workspace-client/relay-socket";
+} from "@organon/workspace-client/relay-socket";
 import type { ITheme, Terminal as XTerm } from "@xterm/xterm";
 import { ensureFreshJwt } from "renderer/lib/auth-client";
 import { posthog } from "renderer/lib/posthog";

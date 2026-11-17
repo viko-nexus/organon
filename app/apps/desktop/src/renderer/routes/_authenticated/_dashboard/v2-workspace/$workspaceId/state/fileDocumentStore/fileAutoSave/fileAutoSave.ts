@@ -1,4 +1,4 @@
-import type { FileAutoSaveMode } from "@superset/local-db";
+import type { FileAutoSaveMode } from "@organon/local-db";
 import type { SharedFileDocument } from "../types";
 
 interface ScheduledSave {

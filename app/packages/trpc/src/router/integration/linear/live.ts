@@ -1,5 +1,5 @@
 import type { LinearClient } from "@linear/sdk";
-import { taskPriorityValues } from "@superset/db/enums";
+import { taskPriorityValues } from "@organon/db/enums";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { z } from "zod";
 import { env } from "../../../env";

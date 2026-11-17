@@ -1,14 +1,14 @@
-import type { SentryConfig } from "@superset/db/schema";
+import type { SentryConfig } from "@organon/db/schema";
 import {
 	connectorMethod,
 	requireConnector,
 	upsertConnection,
-} from "@superset/trpc/connectors";
+} from "@organon/trpc/connectors";
 import {
 	exchangeSentryCode,
 	fetchSentryOrganization,
 	verifySentryInstall,
-} from "@superset/trpc/integrations/sentry";
+} from "@organon/trpc/integrations/sentry";
 
 import { env } from "@/env";
 import { STATE_COOKIES } from "@/lib/integrations/oauthFlow";
@@ -20,9 +20,9 @@ const settingsUrl = `${env.NEXT_PUBLIC_WEB_URL}/integrations/sentry`;
  * Finishes a Sentry install: exchanges the grant code for a token pair and
  * writes the connection.
  *
- * This is the authoritative path — it is the only one that knows the Superset
+ * This is the authoritative path — it is the only one that knows the Organon
  * org (from the signed state cookie the connect route set). The `installation.created`
- * webhook that Sentry fires in parallel names no Superset org, so it can only
+ * webhook that Sentry fires in parallel names no Organon org, so it can only
  * ever update a row this route already wrote; the two never both create.
  */
 export async function GET(request: Request) {

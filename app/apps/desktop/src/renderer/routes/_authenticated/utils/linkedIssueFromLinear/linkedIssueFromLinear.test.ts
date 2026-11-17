@@ -7,14 +7,14 @@ describe("linkedIssueFromLinear", () => {
 			linkedIssueFromLinear({
 				identifier: "SUP-12",
 				title: "Fix relay",
-				url: "https://linear.app/superset/issue/SUP-12",
+				url: "https://linear.app/organon/issue/SUP-12",
 				branchName: "satya/sup-12-fix-relay",
 			}),
 		).toEqual({
 			slug: "SUP-12",
 			title: "Fix relay",
 			source: "linear",
-			url: "https://linear.app/superset/issue/SUP-12",
+			url: "https://linear.app/organon/issue/SUP-12",
 			branch: "satya/sup-12-fix-relay",
 		});
 	});
@@ -24,7 +24,7 @@ describe("linkedIssueFromLinear", () => {
 			linkedIssueFromLinear({
 				identifier: "SUP-12",
 				title: "Fix relay",
-				url: "https://linear.app/superset/issue/SUP-12",
+				url: "https://linear.app/organon/issue/SUP-12",
 				branchName: "",
 			}).branch,
 		).toBeUndefined();

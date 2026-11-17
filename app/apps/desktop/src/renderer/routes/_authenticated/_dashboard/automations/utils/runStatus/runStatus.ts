@@ -1,6 +1,6 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import type { SelectAutomationRun } from "@superset/db/schema";
+import type { SelectAutomationRun } from "@organon/db/schema";
 
 type RunStatus = SelectAutomationRun["status"];
 

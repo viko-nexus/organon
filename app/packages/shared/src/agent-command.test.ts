@@ -57,7 +57,7 @@ describe("buildAgentPromptCommand", () => {
 		});
 
 		expect(command).toContain(
-			"codex --dangerously-bypass-approvals-and-sandbox --dangerously-bypass-hook-trust -- \"$(cat <<'SUPERSET_PROMPT_12345678'",
+			"codex --dangerously-bypass-approvals-and-sandbox --dangerously-bypass-hook-trust -- \"$(cat <<'ORGANON_PROMPT_12345678'",
 		);
 		expect(command).toContain("- Only modified file: runtime.ts");
 	});
@@ -70,7 +70,7 @@ describe("buildAgentPromptCommand", () => {
 		});
 
 		expect(command).toStartWith(
-			"claude --dangerously-skip-permissions \"$(cat <<'SUPERSET_PROMPT_abcdefgh'",
+			"claude --dangerously-skip-permissions \"$(cat <<'ORGANON_PROMPT_abcdefgh'",
 		);
 	});
 
@@ -81,17 +81,17 @@ describe("buildAgentPromptCommand", () => {
 			agent: "amp",
 		});
 
-		expect(command).toStartWith("amp <<'SUPERSET_PROMPT_amp1234'");
+		expect(command).toStartWith("amp <<'ORGANON_PROMPT_amp1234'");
 		expect(command).not.toContain("amp -x");
 	});
 
 	it("uses Amp interactive stdin mode for file launches", () => {
 		const command = buildAgentFileCommand({
-			filePath: ".superset/task-demo.md",
+			filePath: ".organon/task-demo.md",
 			agent: "amp",
 		});
 
-		expect(command).toBe("amp < '.superset/task-demo.md'");
+		expect(command).toBe("amp < '.organon/task-demo.md'");
 	});
 
 	it("uses OMP interactive mode for prompt launches", () => {
@@ -101,7 +101,7 @@ describe("buildAgentPromptCommand", () => {
 			agent: "omp",
 		});
 
-		expect(command).toStartWith("omp \"$(cat <<'SUPERSET_PROMPT_omp1234'");
+		expect(command).toStartWith("omp \"$(cat <<'ORGANON_PROMPT_omp1234'");
 		expect(command).not.toContain("omp -p");
 	});
 
@@ -112,7 +112,7 @@ describe("buildAgentPromptCommand", () => {
 			agent: "pi",
 		});
 
-		expect(command).toStartWith("pi \"$(cat <<'SUPERSET_PROMPT_pi1234'");
+		expect(command).toStartWith("pi \"$(cat <<'ORGANON_PROMPT_pi1234'");
 	});
 });
 
@@ -136,7 +136,7 @@ describe("kimi agent registration", () => {
 			agent: "kimi",
 		});
 
-		expect(command).toStartWith("kimi -p \"$(cat <<'SUPERSET_PROMPT_kimi1234'");
+		expect(command).toStartWith("kimi -p \"$(cat <<'ORGANON_PROMPT_kimi1234'");
 		expect(command).toEndWith('\n)" ; kimi --auto --continue');
 	});
 
@@ -162,7 +162,7 @@ describe("kiro agent registration", () => {
 		});
 
 		expect(command).toStartWith(
-			"kiro-cli chat --trust-all-tools \"$(cat <<'SUPERSET_PROMPT_kiro1234'",
+			"kiro-cli chat --trust-all-tools \"$(cat <<'ORGANON_PROMPT_kiro1234'",
 		);
 		expect(command).toEndWith('\n)"');
 	});
@@ -190,7 +190,7 @@ describe("agy agent registration", () => {
 		});
 
 		expect(command).toStartWith(
-			"agy --mode accept-edits -i \"$(cat <<'SUPERSET_PROMPT_agy1234'",
+			"agy --mode accept-edits -i \"$(cat <<'ORGANON_PROMPT_agy1234'",
 		);
 		expect(command).toEndWith('\n)"');
 	});
@@ -218,7 +218,7 @@ describe("fx agent registration", () => {
 		});
 
 		expect(command).toStartWith(
-			"fx ask --auto \"$(cat <<'SUPERSET_PROMPT_fx1234'",
+			"fx ask --auto \"$(cat <<'ORGANON_PROMPT_fx1234'",
 		);
 		expect(command).toEndWith('\n)" ; fx resume last');
 	});
@@ -246,7 +246,7 @@ describe("hermes agent registration", () => {
 		});
 
 		expect(command).toStartWith(
-			"hermes chat --yolo -q \"$(cat <<'SUPERSET_PROMPT_hermes1234'",
+			"hermes chat --yolo -q \"$(cat <<'ORGANON_PROMPT_hermes1234'",
 		);
 		expect(command).toEndWith('\n)" ; hermes chat --yolo -c');
 	});
@@ -273,7 +273,7 @@ describe("muse agent registration", () => {
 			agent: "muse",
 		});
 
-		expect(command).toStartWith("muse \"$(cat <<'SUPERSET_PROMPT_muse1234'");
+		expect(command).toStartWith("muse \"$(cat <<'ORGANON_PROMPT_muse1234'");
 		expect(command).toEndWith('\n)"');
 	});
 
@@ -299,7 +299,7 @@ describe("devin agent registration", () => {
 		});
 
 		expect(command).toStartWith(
-			"devin --permission-mode dangerous -- \"$(cat <<'SUPERSET_PROMPT_devin1234'",
+			"devin --permission-mode dangerous -- \"$(cat <<'ORGANON_PROMPT_devin1234'",
 		);
 		expect(command).toEndWith('\n)"');
 	});
@@ -327,7 +327,7 @@ describe("grok agent registration", () => {
 		});
 
 		expect(command).toStartWith(
-			"grok --always-approve \"$(cat <<'SUPERSET_PROMPT_grok1234'",
+			"grok --always-approve \"$(cat <<'ORGANON_PROMPT_grok1234'",
 		);
 		expect(command).toEndWith('\n)"');
 	});

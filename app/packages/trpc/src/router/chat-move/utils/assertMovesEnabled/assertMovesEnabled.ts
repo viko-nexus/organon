@@ -1,4 +1,4 @@
-import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { TRPCError } from "@trpc/server";
 import { posthog } from "../../../../lib/analytics";
 

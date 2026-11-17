@@ -1,5 +1,5 @@
-// Public package surface — host-service imports from "@superset/pty-daemon" or
-// "@superset/pty-daemon/protocol". Daemon implementation runtime is Node;
+// Public package surface — host-service imports from "@organon/pty-daemon" or
+// "@organon/pty-daemon/protocol". Daemon implementation runtime is Node;
 // host-service is a CLIENT of the daemon (importing protocol types only),
 // not a runtime peer.
 

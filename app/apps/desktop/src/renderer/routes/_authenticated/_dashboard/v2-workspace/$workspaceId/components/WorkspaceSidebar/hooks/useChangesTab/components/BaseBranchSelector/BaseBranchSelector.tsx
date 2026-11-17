@@ -1,4 +1,4 @@
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import type { Branch } from "../../types";

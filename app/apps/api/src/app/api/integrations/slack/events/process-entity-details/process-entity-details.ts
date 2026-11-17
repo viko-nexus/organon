@@ -1,17 +1,17 @@
-import type { SlackEvent } from "@slack/types";
-import type { EntityPresentDetailsArguments } from "@slack/web-api";
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	type SelectConnection,
 	taskLabelAssignments,
 	taskLabels,
 	tasks,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	accountConnection,
 	connectionBotToken,
-} from "@superset/trpc/connectors";
-import { pagePreview } from "@superset/trpc/page-preview";
+} from "@organon/trpc/connectors";
+import { pagePreview } from "@organon/trpc/page-preview";
+import type { SlackEvent } from "@slack/types";
+import type { EntityPresentDetailsArguments } from "@slack/web-api";
 import { and, asc, eq } from "drizzle-orm";
 import { findSlackUserLink } from "../../lib/find-slack-user-link";
 import { generateConnectUrl } from "../utils/generate-connect-url";

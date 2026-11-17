@@ -1,11 +1,10 @@
-import * as Sentry from "@sentry/nextjs";
-
 import {
 	CLOUD_WORKSPACE_BOOTED_ATTRIBUTE,
 	CLOUD_WORKSPACE_PROVISION_TRANSACTION,
 	CLOUD_WORKSPACE_START_TRANSACTION,
 	CLOUD_WORKSPACE_WAKE_TRANSACTION,
-} from "@superset/shared/constants";
+} from "@organon/shared/constants";
+import * as Sentry from "@sentry/nextjs";
 
 import { env } from "@/env";
 

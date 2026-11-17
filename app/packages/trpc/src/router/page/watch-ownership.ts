@@ -1,10 +1,10 @@
-import { dbWs } from "@superset/db/client";
+import { dbWs } from "@organon/db/client";
 import {
 	type PageWatchOwnership,
 	pageComments,
 	pageCommentThreads,
 	pages,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { TRPCError } from "@trpc/server";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { WATCH_STALE_MS } from "./watch";

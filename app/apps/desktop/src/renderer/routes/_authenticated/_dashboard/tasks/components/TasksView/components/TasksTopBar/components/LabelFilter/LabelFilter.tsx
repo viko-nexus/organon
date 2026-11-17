@@ -3,8 +3,8 @@ import {
 	labelDepth,
 	labelLeafName,
 	sortLabelsAsTree,
-} from "@superset/shared/labels";
-import { Button } from "@superset/ui/button";
+} from "@organon/shared/labels";
+import { Button } from "@organon/ui/button";
 import {
 	Command,
 	CommandEmpty,
@@ -13,8 +13,8 @@ import {
 	CommandItem,
 	CommandList,
 	CommandSeparator,
-} from "@superset/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+} from "@organon/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { useMemo, useState } from "react";
 import { HiCheck, HiChevronDown, HiOutlineTag } from "react-icons/hi2";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";

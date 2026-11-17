@@ -1,4 +1,4 @@
-import type { ChatTransport } from "@superset/chat/client";
+import type { ChatTransport } from "@organon/chat/client";
 import {
 	type Query,
 	type QueryClient,

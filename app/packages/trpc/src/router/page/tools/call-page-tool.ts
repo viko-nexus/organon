@@ -1,8 +1,8 @@
-import type { PageShareRole, SelectPage } from "@superset/db/schema";
+import type { PageShareRole, SelectPage } from "@organon/db/schema";
 import type {
 	PageToolAccount,
 	PageToolServerReply,
-} from "@superset/shared/page-tools";
+} from "@organon/shared/page-tools";
 import {
 	AmbiguousPluginError,
 	PluginNotInstalledError,

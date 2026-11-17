@@ -1,7 +1,7 @@
-import { db, type dbWs } from "@superset/db/client";
-import { attachments, files, type SelectFile } from "@superset/db/schema";
-import { MAX_COMMENT_IMAGE_BYTES } from "@superset/shared/page-comments";
-import { fileOriginalKey } from "@superset/shared/usercontent";
+import { db, type dbWs } from "@organon/db/client";
+import { attachments, files, type SelectFile } from "@organon/db/schema";
+import { MAX_COMMENT_IMAGE_BYTES } from "@organon/shared/page-comments";
+import { fileOriginalKey } from "@organon/shared/usercontent";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { mintFileUrl, SNIFF_BYTES, sniffContentType } from "../../lib/files";
 import { getObject, headObject } from "../../lib/r2";

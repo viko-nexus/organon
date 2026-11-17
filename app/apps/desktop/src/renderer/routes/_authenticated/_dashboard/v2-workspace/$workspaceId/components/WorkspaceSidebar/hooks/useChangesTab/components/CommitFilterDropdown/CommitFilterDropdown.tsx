@@ -1,16 +1,16 @@
 import { msg } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
-import type { AppRouter } from "@superset/host-service";
-import { i18n } from "@superset/i18n";
+import type { AppRouter } from "@organon/host-service";
+import { i18n } from "@organon/i18n";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { Popover, PopoverAnchor, PopoverContent } from "@superset/ui/popover";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { Popover, PopoverAnchor, PopoverContent } from "@organon/ui/popover";
+import { cn } from "@organon/ui/utils";
 import type { inferRouterOutputs } from "@trpc/server";
 import {
 	Check,

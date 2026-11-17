@@ -19,7 +19,7 @@ export function desktopWorkspaceLink(
 	workspaceId: string,
 	options?: { sessionId?: string },
 ): string {
-	const base = `superset://v2-workspace/${workspaceId}`;
+	const base = `organon://v2-workspace/${workspaceId}`;
 	if (!options?.sessionId) return base;
 	const params = new URLSearchParams({ sessionId: options.sessionId });
 	return `${base}?${params.toString()}`;
@@ -33,7 +33,7 @@ export function workspaceLinks(workspaceId: string): {
 		url: desktopWorkspaceLink(workspaceId),
 		webUrl: new URL(
 			`/workspaces/${workspaceId}`,
-			env.SUPERSET_WEB_URL,
+			env.ORGANON_WEB_URL,
 		).toString(),
 	};
 }

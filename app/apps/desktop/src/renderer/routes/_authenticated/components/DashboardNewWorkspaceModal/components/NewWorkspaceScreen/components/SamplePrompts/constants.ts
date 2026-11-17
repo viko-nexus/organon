@@ -1,6 +1,6 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import { CANONICAL_URLS } from "@superset/shared/constants";
+import { CANONICAL_URLS } from "@organon/shared/constants";
 
 export interface SamplePrompt {
 	id: string;
@@ -18,9 +18,9 @@ const SAMPLE_PROMPTS: Record<string, SamplePrompt> = {
 	"set-up-project": {
 		id: "set-up-project",
 		label: msg({
-			message: "Set up this project for Paradev",
+			message: "Set up this project for Organon",
 		}),
-		prompt: `Set up this repository to work well with Paradev workspaces. Read ${CANONICAL_URLS.DOCS}/setup-teardown-scripts and create a .paradev/config.json (if .superset/ already has a config.json or config.toml and .paradev/ has neither, edit that config and keep its scripts in .superset/ instead) with: setup commands that install dependencies and copy untracked files (like .env) from "$SUPERSET_ROOT_PATH" into new workspaces, teardown commands that stop anything setup starts, and a run command that launches the dev server. If parallel workspaces would collide on dev-server ports, make the scripts pick a free port per workspace (see ${CANONICAL_URLS.DOCS}/ports). When you're done, summarize what you configured and how to use it.`,
+		prompt: `Set up this repository to work well with Organon workspaces. Read ${CANONICAL_URLS.DOCS}/setup-teardown-scripts and create a .organon/config.json (if .organon/ already has a config.json or config.toml and .organon/ has neither, edit that config and keep its scripts in .organon/ instead) with: setup commands that install dependencies and copy untracked files (like .env) from "$ORGANON_ROOT_PATH" into new workspaces, teardown commands that stop anything setup starts, and a run command that launches the dev server. If parallel workspaces would collide on dev-server ports, make the scripts pick a free port per workspace (see ${CANONICAL_URLS.DOCS}/ports). When you're done, summarize what you configured and how to use it.`,
 	},
 	"explain-repo": {
 		id: "explain-repo",
@@ -62,12 +62,12 @@ const SAMPLE_PROMPTS: Record<string, SamplePrompt> = {
 		prompt:
 			"Search this codebase for TODO and FIXME comments. Triage them: resolve the ones that are quick and low-risk, delete the ones that are obsolete, and list the ones that need a real project. Keep each fix minimal and explain what you did.",
 	},
-	"explain-superset": {
-		id: "explain-superset",
+	"explain-organon": {
+		id: "explain-organon",
 		label: msg({
-			message: "Get more out of Paradev",
+			message: "Get more out of Organon",
 		}),
-		prompt: `Read ${CANONICAL_URLS.DOCS} and figure out how I should be using Paradev for this specific repository. Cover how to run several workspaces in parallel without them colliding, what belongs in the repository's Paradev config (.paradev/, or .superset/ in older setups), and which agent settings suit this codebase. Be concrete about this repo rather than generic, and end with the two or three changes worth making first.`,
+		prompt: `Read ${CANONICAL_URLS.DOCS} and figure out how I should be using Organon for this specific repository. Cover how to run several workspaces in parallel without them colliding, what belongs in the repository's Organon config (.organon/, or .organon/ in older setups), and which agent settings suit this codebase. Be concrete about this repo rather than generic, and end with the two or three changes worth making first.`,
 	},
 };
 
@@ -92,7 +92,7 @@ export const SAMPLE_PROMPT_TIERS = {
 	],
 	returning: [
 		"set-up-project",
-		"explain-superset",
+		"explain-organon",
 		"improve-agent-docs",
 		"add-missing-tests",
 		"clean-up-todos",

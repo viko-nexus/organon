@@ -4,13 +4,13 @@ import { CloudRepositoryRow } from "../CloudRepositoryRow";
 import { CloudSection } from "./CloudSection";
 
 const repositories = [
-	"superset-sh/superset",
-	"superset-sh/docs",
-	"superset-sh/marketing-site",
-	"superset-sh/relay",
-	"superset-sh/sandbox-images",
-	"superset-sh/agent-marketplace",
-	"superset-sh/homebrew-tap",
+	"organon-sh/organon",
+	"organon-sh/docs",
+	"organon-sh/marketing-site",
+	"organon-sh/relay",
+	"organon-sh/sandbox-images",
+	"organon-sh/agent-marketplace",
+	"organon-sh/homebrew-tap",
 ];
 
 const meta = {
@@ -25,7 +25,7 @@ const meta = {
 	args: {
 		title: "Repositories",
 		children: (
-			<CloudRepositoryRow fullName="superset-sh/superset" onOpen={fn()} />
+			<CloudRepositoryRow fullName="organon-sh/organon" onOpen={fn()} />
 		),
 	},
 } satisfies Meta<typeof CloudSection>;

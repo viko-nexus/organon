@@ -1,5 +1,5 @@
-import { autumnRest } from "@superset/auth/autumn";
-import { dbWs } from "@superset/db/client";
+import { autumnRest } from "@organon/auth/autumn";
+import { dbWs } from "@organon/db/client";
 import { sql } from "drizzle-orm";
 
 const REWARDS_API_VERSION = "2.6.0";

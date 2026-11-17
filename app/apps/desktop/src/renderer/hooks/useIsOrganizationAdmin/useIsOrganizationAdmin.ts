@@ -1,4 +1,4 @@
-import { getRoleLevel, type OrganizationRole } from "@superset/shared/auth";
+import { getRoleLevel, type OrganizationRole } from "@organon/shared/auth";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 

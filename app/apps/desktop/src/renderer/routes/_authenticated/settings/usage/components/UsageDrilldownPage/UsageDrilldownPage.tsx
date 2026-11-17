@@ -1,12 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import type { ChartConfig } from "@superset/ui/chart";
+import { useFormat } from "@organon/i18n/react";
+import type { ChartConfig } from "@organon/ui/chart";
 import {
 	ChartContainer,
 	ChartTooltip,
 	ChartTooltipContent,
-} from "@superset/ui/chart";
-import { Tabs, TabsList, TabsTrigger } from "@superset/ui/tabs";
+} from "@organon/ui/chart";
+import { Tabs, TabsList, TabsTrigger } from "@organon/ui/tabs";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { LuArrowLeft, LuCheck, LuCopy } from "react-icons/lu";

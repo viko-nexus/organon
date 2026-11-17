@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import type { ExternalApp } from "@superset/local-db";
-import { toast } from "@superset/ui/sonner";
+import type { ExternalApp } from "@organon/local-db";
+import { toast } from "@organon/ui/sonner";
 import { useCallback, useMemo } from "react";
 import { getAppOption } from "renderer/components/OpenInExternalDropdown";
 import { useHotkey, useHotkeyDisplay } from "renderer/hotkeys";

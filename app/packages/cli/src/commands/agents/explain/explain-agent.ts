@@ -1,7 +1,7 @@
 import {
 	type AgentRunState,
 	agentRunState,
-} from "@superset/shared/agent-status";
+} from "@organon/shared/agent-status";
 import { formatDistanceStrict } from "date-fns";
 
 export interface ExplainedBinding {
@@ -36,7 +36,7 @@ const EVENT_MEANING: Record<string, string> = {
 	Start: "a turn is in progress (a prompt was submitted or a tool just ran)",
 	PermissionRequest:
 		"it asked for permission to run a tool and is waiting on you",
-	// Superset also records an interrupt as Stop, since agents send no hook for it.
+	// Organon also records an interrupt as Stop, since agents send no hook for it.
 	Stop: "its turn ended: it finished, or it was interrupted",
 	Failed: "its turn failed",
 	Attached: "it launched and has not been given a prompt yet",
@@ -70,7 +70,7 @@ export function explainAgent({
 				agentId: null,
 				headline: "No such terminal running.",
 				because:
-					"there is no live terminal with this id and no agent was ever recorded for it. Check the id with `superset terminals list`",
+					"there is no live terminal with this id and no agent was ever recorded for it. Check the id with `organon terminals list`",
 				details: [],
 			};
 		}
@@ -88,7 +88,7 @@ export function explainAgent({
 			agentId: null,
 			headline: "No agent hook from this terminal yet.",
 			because:
-				"something may be running in the terminal, but no agent hook has reached Paradev. It is a program that is not an agent, an agent still starting, or an agent whose hooks are not installed",
+				"something may be running in the terminal, but no agent hook has reached Organon. It is a program that is not an agent, an agent still starting, or an agent whose hooks are not installed",
 			details: unchecked,
 		};
 	}
@@ -131,7 +131,7 @@ export function explainAgent({
 	}
 	if (state === "working") {
 		details.push(
-			"Agents send no hook for an interrupt. Paradev clears this state when the interrupt comes through Paradev; one typed elsewhere can leave it working.",
+			"Agents send no hook for an interrupt. Organon clears this state when the interrupt comes through Organon; one typed elsewhere can leave it working.",
 		);
 	}
 	return {

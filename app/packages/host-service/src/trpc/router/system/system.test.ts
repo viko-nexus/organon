@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { getHostId } from "@superset/shared/host-info";
+import { getHostId } from "@organon/shared/host-info";
 import { configureSelfUpdater } from "../../../self-update";
 import type { HostServiceContext } from "../../../types";
 import { systemRouter } from "./system";
@@ -16,8 +16,8 @@ function fixture(allowed: boolean | Error) {
 	const root = mkdtempSync(join(tmpdir(), "update-auth-"));
 	roots.push(root);
 	mkdirSync(join(root, "bin"));
-	writeFileSync(join(root, "bin/superset"), "");
-	writeFileSync(join(root, "bin/superset-host"), "");
+	writeFileSync(join(root, "bin/organon"), "");
+	writeFileSync(join(root, "bin/organon-host"), "");
 	let downloads = 0;
 	configureSelfUpdater({
 		installSource: "cli",

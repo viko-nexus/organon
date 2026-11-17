@@ -7,7 +7,7 @@ import {
 	DropdownMenuRadioItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import { LuBell, LuBellOff, LuChevronDown } from "react-icons/lu";
 import {
 	type ChannelNotifyOption,

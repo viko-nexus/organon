@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { PullRequestDiffStat } from "../PullRequestDiffStat";
 
 export type PullRequestDetailTab = "summary" | "code";

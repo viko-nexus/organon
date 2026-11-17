@@ -1,6 +1,6 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import type { ChannelRealtimeEvent } from "@superset/shared/channels";
+import { i18n } from "@organon/i18n";
+import type { ChannelRealtimeEvent } from "@organon/shared/channels";
 
 type ChannelNotifyEvent = Extract<
 	ChannelRealtimeEvent,

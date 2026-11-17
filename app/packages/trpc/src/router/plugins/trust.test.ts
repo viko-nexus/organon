@@ -6,14 +6,14 @@ import { trustedManifest } from "./manifest";
 // a token the moment a user connects.
 describe("trustedManifest", () => {
 	test("trusts the first-party marketplace", () => {
-		expect(trustedManifest("superset")).toBe(true);
+		expect(trustedManifest("organon")).toBe(true);
 	});
 
 	test.each([
 		["devlocal"],
 		["community"],
-		["Superset"],
-		["superset-plugins"],
+		["Organon"],
+		["organon-plugins"],
 		[""],
 	])("does not trust %j", (marketplace) => {
 		expect(trustedManifest(marketplace)).toBe(false);

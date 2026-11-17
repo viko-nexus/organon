@@ -1,5 +1,5 @@
-import { boolean, string } from "@superset/cli-framework";
-import { EXECUTION_MODES } from "@superset/local-db";
+import { boolean, string } from "@organon/cli-framework";
+import { EXECUTION_MODES } from "@organon/local-db";
 import { command } from "../../../lib/command";
 import { notifyDesktopSettingsChanged } from "../../../lib/settings/notify";
 import {

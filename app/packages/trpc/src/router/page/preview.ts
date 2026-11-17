@@ -1,15 +1,15 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	pages,
 	pageVersions,
 	type SelectPage,
 	users,
-} from "@superset/db/schema";
-import { findOrgMembership } from "@superset/db/utils";
+} from "@organon/db/schema";
+import { findOrgMembership } from "@organon/db/utils";
 import {
 	pageThumbnailKey,
 	pageThumbnailUrl,
-} from "@superset/shared/usercontent";
+} from "@organon/shared/usercontent";
 import { and, desc, eq } from "drizzle-orm";
 import { env } from "../../env";
 import { objectExists } from "../../lib/r2";

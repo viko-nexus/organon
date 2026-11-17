@@ -1,4 +1,4 @@
-import type { BoxPressure, BoxResource } from "@superset/shared/box-pressure";
+import type { BoxPressure, BoxResource } from "@organon/shared/box-pressure";
 import type { BoxResources } from "../box-resources";
 
 export const BOX_PRESSURE_THRESHOLDS = {

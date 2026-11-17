@@ -2,15 +2,15 @@ import type {
 	InsertConnection,
 	SelectIntegrationConnection,
 	SelectUserIdentity,
-} from "@superset/db/schema";
-import { getConnector } from "@superset/shared/connectors";
+} from "@organon/db/schema";
+import { getConnector } from "@organon/shared/connectors";
 
 export type LegacyIdentity = Pick<
 	SelectUserIdentity,
 	"externalId" | "externalScopeId" | "displayName" | "metadata"
 >;
 
-export type ExternalUserSource = "identity" | "superset-user" | "not-required";
+export type ExternalUserSource = "identity" | "organon-user" | "not-required";
 
 export interface LegacyConnectionMapping {
 	row: InsertConnection;
@@ -115,7 +115,7 @@ function externalUserFor(
 			};
 	}
 
-	// The Slack callback falls back to the Superset user id the same way. No
+	// The Slack callback falls back to the Organon user id the same way. No
 	// reader uses this column for these connectors, and a reconnect replaces it.
-	return { id: legacy.connectedByUserId, label: null, source: "superset-user" };
+	return { id: legacy.connectedByUserId, label: null, source: "organon-user" };
 }

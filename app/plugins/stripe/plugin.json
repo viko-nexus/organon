@@ -4,7 +4,7 @@
 	"version": "1.0.3",
 	"description": "Work with payments in Stripe: trace charges and subscriptions, read billing data, and search Stripe's docs.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -12,7 +12,7 @@
 	"license": "MIT",
 	"keywords": ["stripe", "payments", "billing", "subscriptions", "invoices"],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Stripe",
 				"category": "Data & APIs",

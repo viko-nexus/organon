@@ -19,7 +19,7 @@ export interface UpstreamSession {
 export async function upstreamClient(
 	target: UpstreamTarget,
 ): Promise<UpstreamSession> {
-	const client = new Client({ name: "superset", version: "1.0.0" });
+	const client = new Client({ name: "organon", version: "1.0.0" });
 	const transport = new StreamableHTTPClientTransport(new URL(target.url), {
 		requestInit: { headers: target.headers },
 		fetch: (url, init) =>

@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import type { PresenceVisitor } from "@superset/shared/page-presence";
-import { PresenceStack } from "@superset/ui/presence";
+import type { PresenceVisitor } from "@organon/shared/page-presence";
+import { PresenceStack } from "@organon/ui/presence";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
 import { CloudWorkspaceShareButton } from "renderer/routes/_authenticated/_dashboard/components/CloudWorkspaceShareButton";
 

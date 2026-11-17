@@ -1,5 +1,5 @@
-import { cn } from "@superset/ui/utils";
-import { workspaceTrpc } from "@superset/workspace-client";
+import { cn } from "@organon/ui/utils";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useCallback, useState } from "react";
 import { LuChevronDown, LuChevronRight } from "react-icons/lu";
 import { FileIcon } from "renderer/lib/fileIcons";

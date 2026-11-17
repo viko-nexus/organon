@@ -1,5 +1,5 @@
-import { createWorkspaceStore, type WorkspaceStore } from "@superset/panes";
-import { useWorkspaceClient } from "@superset/workspace-client";
+import { createWorkspaceStore, type WorkspaceStore } from "@organon/panes";
+import { useWorkspaceClient } from "@organon/workspace-client";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef } from "react";
 import { useWorkspaceConnectionRefresh } from "renderer/hooks/host-service/useWorkspaceConnectionRefresh";

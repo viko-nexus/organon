@@ -1,9 +1,9 @@
-import { formatRelativePeriod } from "@superset/i18n/format";
+import { formatRelativePeriod } from "@organon/i18n/format";
 import {
 	groupCloudWorkspaces,
 	groupCloudWorkspacesByTime,
 	sortCloudWorkspaces,
-} from "@superset/shared/cloud-workspace-groups";
+} from "@organon/shared/cloud-workspace-groups";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";

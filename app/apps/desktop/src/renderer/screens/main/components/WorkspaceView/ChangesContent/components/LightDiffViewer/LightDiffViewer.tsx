@@ -1,5 +1,5 @@
+import { cn } from "@organon/ui/utils";
 import { MultiFileDiff } from "@pierre/diffs/react";
-import { cn } from "@superset/ui/utils";
 import type { CSSProperties } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import {

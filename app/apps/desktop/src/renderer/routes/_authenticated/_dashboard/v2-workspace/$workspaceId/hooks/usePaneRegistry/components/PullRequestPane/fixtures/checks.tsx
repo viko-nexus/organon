@@ -24,7 +24,7 @@ mock.module(`${root}/v2-workspace/providers/WorkspaceProvider`, () => ({
 mock.module(`${pane}/hooks/usePullRequestPaneDetail`, () => ({
 	usePullRequestPaneDetail: () => detail,
 }));
-mock.module("@superset/workspace-client", () => ({
+mock.module("@organon/workspace-client", () => ({
 	workspaceTrpc: {
 		git: { getPullRequest: { useQuery: () => ({ data: null }) } },
 	},

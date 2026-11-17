@@ -1,8 +1,8 @@
 import { shellQuote } from "../shell-quote";
 import type { HostTarget } from "./platform";
 
-const SYSTEMD_UNIT = "superset-host.service";
-const LAUNCHD_LABEL = "sh.superset.host";
+const SYSTEMD_UNIT = "organon-host.service";
+const LAUNCHD_LABEL = "com.vikonexus.organon.host";
 
 interface ServiceInput {
 	binPath: string;
@@ -10,13 +10,13 @@ interface ServiceInput {
 }
 
 /**
- * A systemd user unit. Runs `superset start` in the foreground so systemd
+ * A systemd user unit. Runs `organon start` in the foreground so systemd
  * supervises it; KillMode=process keeps terminal sessions running when the
  * host restarts.
  */
 export function systemdUnit({ binPath, organizationId }: ServiceInput): string {
 	return `[Unit]
-Description=Paradev host
+Description=Organon host
 
 [Service]
 ExecStart=${systemdWord(binPath)} start --org ${systemdWord(organizationId)}
@@ -98,8 +98,8 @@ export function installServiceScript({
 bin=${shellQuote(binPath)}
 file=${file}
 mkdir -p "$(dirname "$file")"
-new=$(cat <<'SUPERSET_SERVICE'
-${content}SUPERSET_SERVICE
+new=$(cat <<'ORGANON_SERVICE'
+${content}ORGANON_SERVICE
 )
 changed=${restart ? "yes" : "no"}
 if [ "$(cat "$file" 2>/dev/null)" != "$new" ]; then echo "$new" > "$file"; changed=yes; fi

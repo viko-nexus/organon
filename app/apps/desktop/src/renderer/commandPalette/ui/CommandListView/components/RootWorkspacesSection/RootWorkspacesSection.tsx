@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { CommandGroup, CommandItem } from "@superset/ui/command";
+import { CommandGroup, CommandItem } from "@organon/ui/command";
 import { Layers } from "lucide-react";
 import { useHotkeyDisplay } from "renderer/hotkeys";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/hooks/useAccessibleV2Workspaces";

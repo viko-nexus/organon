@@ -1,5 +1,5 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@superset/ui/avatar";
-import { cn } from "@superset/ui/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@organon/ui/avatar";
+import { cn } from "@organon/ui/utils";
 
 interface GitHubAuthorAvatarProps {
 	login: string;

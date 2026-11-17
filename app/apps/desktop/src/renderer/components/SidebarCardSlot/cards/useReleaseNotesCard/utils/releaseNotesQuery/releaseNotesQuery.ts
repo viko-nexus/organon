@@ -1,7 +1,7 @@
 import {
 	RELEASE_NOTES_PATH,
 	releaseNotesResponseSchema,
-} from "@superset/shared/release-notes";
+} from "@organon/shared/release-notes";
 import { queryOptions } from "@tanstack/react-query";
 import { env } from "renderer/env.renderer";
 

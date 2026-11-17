@@ -104,12 +104,12 @@ describe("sameFilesystem", () => {
 		expect(
 			readFileSync(join(profile, "sessions", "rollout.jsonl"), "utf8"),
 		).toBe("session");
-		expect(lstatOrNull(join(profile, "sessions.superset-merge"))).toBeNull();
+		expect(lstatOrNull(join(profile, "sessions.organon-merge"))).toBeNull();
 	});
 
 	it("restores an interrupted session tree when recovery crosses devices", () => {
 		const { profile, main } = makeDirs();
-		const pending = join(profile, "sessions.superset-merge");
+		const pending = join(profile, "sessions.organon-merge");
 		mkdirSync(pending);
 		writeFileSync(join(pending, "rollout.jsonl"), "session");
 
@@ -173,7 +173,7 @@ describe("shareClaudeSessionState", () => {
 		).toBe("main");
 		expect(
 			readFileSync(
-				join(profile, "projects.superset-merge", "-repo", "s.jsonl"),
+				join(profile, "projects.organon-merge", "-repo", "s.jsonl"),
 				"utf-8",
 			),
 		).toBe("profile");
@@ -181,11 +181,11 @@ describe("shareClaudeSessionState", () => {
 
 	it("flushes a pending dir left by an interrupted merge", () => {
 		const { profile, main } = makeDirs();
-		mkdirSync(join(profile, "projects.superset-merge", "-repo"), {
+		mkdirSync(join(profile, "projects.organon-merge", "-repo"), {
 			recursive: true,
 		});
 		writeFileSync(
-			join(profile, "projects.superset-merge", "-repo", "s.jsonl"),
+			join(profile, "projects.organon-merge", "-repo", "s.jsonl"),
 			"leftover",
 		);
 		symlinkSync(join(main, "projects"), join(profile, "projects"));
@@ -194,7 +194,7 @@ describe("shareClaudeSessionState", () => {
 		expect(
 			readFileSync(join(main, "projects", "-repo", "s.jsonl"), "utf-8"),
 		).toBe("leftover");
-		expect(readdirSync(profile)).not.toContain("projects.superset-merge");
+		expect(readdirSync(profile)).not.toContain("projects.organon-merge");
 	});
 
 	it("separates records when main's history lacks a trailing newline", () => {
@@ -346,11 +346,11 @@ describe("shareCodexSessionState", () => {
 		expect(merged.match(/before-switch/g)).toHaveLength(1);
 		expect(merged.match(/in-flight/g)).toHaveLength(1);
 		expect(
-			readFileSync(join(profile, "history.jsonl.superset-merge"), "utf-8"),
+			readFileSync(join(profile, "history.jsonl.organon-merge"), "utf-8"),
 		).toContain("in-flight");
 		expect(
 			readFileSync(
-				join(profile, "history.jsonl.superset-merge.offset"),
+				join(profile, "history.jsonl.organon-merge.offset"),
 				"utf-8",
 			),
 		).toBe(
@@ -363,7 +363,7 @@ describe("shareCodexSessionState", () => {
 		for (let generation = 0; generation <= 10; generation += 1) {
 			const suffix = generation === 0 ? "" : `-${generation}`;
 			writeFileSync(
-				join(profile, `history.jsonl.superset-merge${suffix}`),
+				join(profile, `history.jsonl.organon-merge${suffix}`),
 				`${generation}\n`,
 			);
 		}

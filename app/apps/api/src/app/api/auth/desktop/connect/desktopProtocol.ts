@@ -1,8 +1,8 @@
-import { PROTOCOL_SCHEMES } from "@superset/shared/constants";
+import { PROTOCOL_SCHEMES } from "@organon/shared/constants";
 
 /**
- * The desktop registers `superset` (release), `superset-dev`, or
- * `superset-<workspace>` for a dev instance. Anything else is not a scheme
+ * The desktop registers `organon` (release), `organon-dev`, or
+ * `organon-<workspace>` for a dev instance. Anything else is not a scheme
  * the app answers, and since the success page pastes this straight into
  * `${protocol}://auth/callback?token=...`, an unconstrained value would turn
  * the freshly minted session token into an open redirect.

@@ -1,4 +1,4 @@
-import type { SessionStatus } from "@superset/chat/protocol";
+import type { SessionStatus } from "@organon/chat/protocol";
 import { and, desc, eq } from "drizzle-orm";
 import type { ChatDb, ChatSessionRow } from "../db";
 import { chatSessionsLocal } from "../db";

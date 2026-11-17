@@ -1,4 +1,4 @@
-import { Label } from "@superset/ui/label";
+import { Label } from "@organon/ui/label";
 import type { ReactNode } from "react";
 
 interface EnvironmentPropertyRowProps {

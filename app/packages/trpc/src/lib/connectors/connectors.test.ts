@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { CONNECTOR_SLUGS, getConnector } from "@superset/shared/connectors";
+import { CONNECTOR_SLUGS, getConnector } from "@organon/shared/connectors";
 import { generateCodeChallenge } from "better-auth/oauth2";
 import {
 	assertRespondingIssuer,
@@ -21,7 +21,7 @@ const ENV = {
 	GOOGLE_CONNECTIONS_CLIENT_SECRET: "gs",
 	SENTRY_CLIENT_ID: "xc",
 	SENTRY_CLIENT_SECRET: "xs",
-	SENTRY_APP_SLUG: "superset-app",
+	SENTRY_APP_SLUG: "organon-app",
 };
 
 const original: Record<string, string | undefined> = {};
@@ -67,7 +67,7 @@ describe("authorizeUrl", () => {
 
 	test("app_install resolves the env template and sends no client_id", async () => {
 		const url = await authorize("sentry");
-		expect(url.pathname).toBe("/sentry-apps/superset-app/external-install/");
+		expect(url.pathname).toBe("/sentry-apps/organon-app/external-install/");
 		expect(url.searchParams.get("client_id")).toBeNull();
 	});
 
@@ -177,12 +177,12 @@ describe("probeIdentity", () => {
 			undefined,
 			{
 				workspace_id: "ws-1",
-				workspace_name: "Superset",
+				workspace_name: "Organon",
 				user_id: "u-9",
 			},
 		);
 
-		expect(identity.account).toEqual({ id: "ws-1", label: "Superset" });
+		expect(identity.account).toEqual({ id: "ws-1", label: "Organon" });
 		expect(identity.user).toEqual({ id: "u-9", label: null });
 	});
 
@@ -444,7 +444,7 @@ describe("probeIdentity", () => {
 		const calls = respond({
 			credentialType: "secret",
 			organization: { id: "org_01", name: "Tegon", slug: "tegon" },
-			keyName: "paradev",
+			keyName: "organon",
 			projectId: null,
 		});
 
@@ -462,7 +462,7 @@ describe("probeIdentity", () => {
 			},
 		]);
 		expect(identity.account).toEqual({ id: "org_01", label: "Tegon" });
-		expect(identity.user).toEqual({ id: "org_01", label: "paradev" });
+		expect(identity.user).toEqual({ id: "org_01", label: "organon" });
 	});
 
 	test("inngest_mcp reads the account under data", async () => {

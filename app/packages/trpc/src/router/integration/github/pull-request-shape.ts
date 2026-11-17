@@ -5,9 +5,9 @@ import type {
 	PullRequestChecksStatus,
 	PullRequestReviewDecision,
 	PullRequestState,
-} from "@superset/shared/pull-request";
+} from "@organon/shared/pull-request";
 
-export type { PullRequestDetail } from "@superset/shared/pull-request";
+export type { PullRequestDetail } from "@organon/shared/pull-request";
 
 type StoredCheck = {
 	name: string;

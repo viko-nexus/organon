@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import type { TeardownFailureCause } from "@superset/host-service";
+import type { TeardownFailureCause } from "@organon/host-service";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -9,7 +9,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	EnterEnabledAlertDialogContent,
-} from "@superset/ui/alert-dialog";
+} from "@organon/ui/alert-dialog";
 import stripAnsi from "strip-ansi";
 import { shouldConfirmDeleteDialogKey } from "../../utils/shouldConfirmDeleteDialogKey";
 import { formatTeardownReason } from "./formatTeardownReason";

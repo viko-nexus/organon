@@ -2,22 +2,22 @@ import {
 	setupSingleAgent,
 	teardownSingleAgent,
 	writeSharedDisabledAgentIds,
-} from "@superset/agent-setup";
-import type { SupportedLocale } from "@superset/i18n/locales";
-import { isSupportedLocale } from "@superset/i18n/locales";
+} from "@organon/agent-setup";
+import type { SupportedLocale } from "@organon/i18n/locales";
+import { isSupportedLocale } from "@organon/i18n/locales";
 import {
 	EXTERNAL_APPS,
 	FILE_AUTO_SAVE_MODES,
 	NON_EDITOR_APPS,
 	settings,
 	type TerminalPreset,
-} from "@superset/local-db";
+} from "@organon/local-db";
 import {
 	AGENT_PRESET_COMMANDS,
 	AGENT_PRESET_DESCRIPTIONS,
 	DEFAULT_TERMINAL_PRESET_AGENT_TYPES,
-} from "@superset/shared/agent-command";
-import { NOTIFICATION_VOLUME_LIMITS } from "@superset/shared/settings-constraints";
+} from "@organon/shared/agent-command";
+import { NOTIFICATION_VOLUME_LIMITS } from "@organon/shared/settings-constraints";
 import { TRPCError } from "@trpc/server";
 import { observable } from "@trpc/server/observable";
 import { app } from "electron";
@@ -165,7 +165,7 @@ export const createSettingsRouter = () => {
 				}),
 			)
 			.mutation(({ input }) =>
-				// Immediate transaction: a concurrent `superset scripts add` must not
+				// Immediate transaction: a concurrent `organon scripts add` must not
 				// land between this read and write or its row would be dropped.
 				localDb.transaction(
 					() => {
@@ -654,7 +654,7 @@ export const createSettingsRouter = () => {
 		}),
 
 		/**
-		 * Toggles Superset's hook integration for one agent. Disabling removes
+		 * Toggles Organon's hook integration for one agent. Disabling removes
 		 * the managed entries from the agent's global config immediately;
 		 * startup re-applies the choice so it survives older app versions
 		 * re-adding them.

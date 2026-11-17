@@ -14,9 +14,9 @@ mock.module("../../lib/r2", () => ({
 	objectExists: async () => true,
 }));
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db, dbWs } = await import("@organon/db/client");
 const { members, organizations, pages, users, workspacePages } = await import(
-	"@superset/db/schema"
+	"@organon/db/schema"
 );
 const { and, eq, ne, or } = await import("drizzle-orm");
 const { pageRouter } = await import("./page");

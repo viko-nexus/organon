@@ -1,8 +1,8 @@
-import { organizationBilling } from "@superset/auth/billing";
-import { db } from "@superset/db/client";
-import { users } from "@superset/db/schema";
-import { findOrgMembership } from "@superset/db/utils";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { organizationBilling } from "@organon/auth/billing";
+import { db } from "@organon/db/client";
+import { users } from "@organon/db/schema";
+import { findOrgMembership } from "@organon/db/utils";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { eq } from "drizzle-orm";
 import { userError } from "../../i18n-error";
 import { posthog } from "../analytics";

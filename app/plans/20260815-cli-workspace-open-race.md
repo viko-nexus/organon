@@ -4,7 +4,7 @@
 
 ## Problem
 
-Rosh (wattdata) had an agent recycle a workspace via the CLI (`superset workspaces
+Rosh (wattdata) had an agent recycle a workspace via the CLI (`organon workspaces
 delete` → `create --local` → `open`). The desktop routed to the new workspace ID and
 showed a dead screen — "Workspace not found" in his case — for tens of seconds.
 Opening the same workspace later from the Workspaces list worked fine. His words:
@@ -27,7 +27,7 @@ paths:
 `v2-workspace/layout.tsx:79-96` treats "row not in cache" as terminal: blank
 `StateScreenShell` when `!isReady`, `WorkspaceNotFoundState` when `isReady`. Nothing
 attempts to resolve an explicitly-requested workspace ID. So any missed broadcast
-opens an up-to-30s window where a deep link (`superset://v2-workspace/<id>`, fired by
+opens an up-to-30s window where a deep link (`organon://v2-workspace/<id>`, fired by
 `workspaces open`) or sidebar click lands on a dead screen.
 
 ## Repro (verified, CDP against dev desktop)
@@ -59,16 +59,16 @@ unreachable for the first minute after any window reload.
 
 **C. Manifest points at a different host-service instance → EVERY CLI create
 misses.** The host-service child unconditionally overwrites
-`~/.superset/host/<org>/manifest.json` at boot (`host-service/index.ts:126`, last
+`~/.organon/host/<org>/manifest.json` at boot (`host-service/index.ts:126`, last
 writer wins); the CLI trusts it (`resolveHostTarget.ts`). Coordinator adoption only
 defends the boot ordering — an instance that boots *after* the desktop steals the
 manifest while the desktop keeps its own child. Verified live: a create through a
 second instance lands in the **shared host.db** (so the renderer's refetch eventually
 serves it) while broadcasting on an event bus the renderer never listens to.
 **Found a wild specimen on this machine**: the prod manifest pointed at a host-service
-belonging to the Superset 1.22.0 app run **from the mounted DMG** a day earlier, still
+belonging to the Organon 1.22.0 app run **from the mounted DMG** a day earlier, still
 alive; the installed apps had adopted it. Triggers: DMG test-drives, canary+stable,
-`superset start`, update-surviving instances.
+`organon start`, update-surviving instances.
 
 **D. Stale snapshot at boot.** Snapshot hydration counts as "settled" for `isReady`,
 so right after a reload the gate can pass judgment from a stale list while the live
@@ -83,7 +83,7 @@ remove when `manifest.pid` is the coordinator's own child).
 
 - `txId: null` in CLI create output — always null since local-first (#5731), nothing
   consumes it. Consider deleting the dead field separately.
-- The "spinner" in Rosh's video — that's `superset-empty-state-wordmark.svg`, the
+- The "spinner" in Rosh's video — that's `organon-empty-state-wordmark.svg`, the
   static empty-state art. His workspace was open and healthy in those frames.
 - "Workspace not found" after deleting the currently-viewed workspace — by design
   (`layout.tsx:91`), no auto-navigation.
@@ -138,7 +138,7 @@ one reclaim tick). The full fix is the single-instance topology — refactor #5.
   list — background staleness (sidebar rows) heals in ~100ms instead of ≤30s.
 - `AbortSignal.timeout(~10s)` on `workspace.list` fetches so unreachable hosts settle
   into `isError` in seconds — shrinks mode B for every other `isReady` consumer.
-- `superset doctor` check: multiple live host-services for one org dir, or manifest
+- `organon doctor` check: multiple live host-services for one org dir, or manifest
   endpoint ≠ the desktop's active instance.
 
 ## Future refactors this investigation argues for (not in the PR)

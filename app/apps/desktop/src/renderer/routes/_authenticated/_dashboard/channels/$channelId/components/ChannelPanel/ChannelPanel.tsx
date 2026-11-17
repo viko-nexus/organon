@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ContextMenuItem } from "@superset/ui/context-menu";
+import { ContextMenuItem } from "@organon/ui/context-menu";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo } from "react";
 import {

@@ -1,17 +1,17 @@
-import { Workspace } from "@superset/panes";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { cn } from "@superset/ui/utils";
+import { Workspace } from "@organon/panes";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { cn } from "@organon/ui/utils";
 import {
 	useMaybeWorkspaceClient,
 	workspaceTrpc,
-} from "@superset/workspace-client";
+} from "@organon/workspace-client";
 import { createFileRoute } from "@tanstack/react-router";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { openQuickOpen } from "renderer/commandPalette";
 import { useQuickOpenStore } from "renderer/commandPalette/ui/QuickOpen";
 import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
-import { useParadevShell } from "renderer/hooks/useParadevShell";
+import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { useHotkey } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
@@ -214,7 +214,7 @@ function V2WorkspaceContent() {
 	const workspaceId = workspace.id;
 	const navigate = Route.useNavigate();
 	const titleBarMainSlot = useTitleBarMainSlot();
-	const isParadevShell = useParadevShell();
+	const isOrganonShell = useOrganonShell();
 	useBareContentCard();
 	const isWorkspaceSidebarCollapsed = useWorkspaceSidebarStore((s) =>
 		s.isCollapsed(),
@@ -708,7 +708,7 @@ function V2WorkspaceContent() {
 						onLayoutFrame={relayoutBrowserPanes}
 						keepMounted={isRightPaneAreaEnabled}
 						sidePanelClassName={
-							isParadevShell ? "border-l-0 pl-1.5" : undefined
+							isOrganonShell ? "border-l-0 pl-1.5" : undefined
 						}
 						side={
 							isRightPaneAreaEnabled ? (
@@ -735,9 +735,9 @@ function V2WorkspaceContent() {
 						<div
 							className={cn(
 								"relative flex min-h-0 min-w-0 flex-1",
-								isParadevShell &&
+								isOrganonShell &&
 									"rounded-r-[10px] border border-border bg-background",
-								isParadevShell &&
+								isOrganonShell &&
 									isWorkspaceSidebarCollapsed &&
 									"rounded-l-[10px]",
 							)}
@@ -745,8 +745,8 @@ function V2WorkspaceContent() {
 							data-pane-area="center"
 						>
 							<RoundedClip
-								squareLeft={isParadevShell && !isWorkspaceSidebarCollapsed}
-								radiusClassName={isParadevShell ? "rounded-[9px]" : ""}
+								squareLeft={isOrganonShell && !isWorkspaceSidebarCollapsed}
+								radiusClassName={isOrganonShell ? "rounded-[9px]" : ""}
 								className="flex-col"
 							>
 								{rightPaneMode !== "expanded" && <HostConnectionPill />}
@@ -758,8 +758,8 @@ function V2WorkspaceContent() {
 											paneArea: "center",
 											inert: rightPaneMode === "expanded",
 										})}
-										appearance={isParadevShell ? "cards" : "default"}
-										flush={isParadevShell}
+										appearance={isOrganonShell ? "cards" : "default"}
+										flush={isOrganonShell}
 										isFocused={!isRightAreaFocused}
 										registry={paneRegistry}
 										paneActions={defaultPaneActions}

@@ -1,7 +1,7 @@
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { Avatar } from "@superset/ui/atoms/Avatar";
-import { cn } from "@superset/ui/utils";
+import { Avatar } from "@organon/ui/atoms/Avatar";
+import { cn } from "@organon/ui/utils";
 import {
 	type LinearIssue,
 	statusIconType,

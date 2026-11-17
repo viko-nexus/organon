@@ -1,4 +1,4 @@
-import { boolean, CLIError, string } from "@superset/cli-framework";
+import { boolean, CLIError, string } from "@organon/cli-framework";
 import { clearAgentStatusAfterInterrupt } from "../../../lib/agent-binding";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
@@ -23,7 +23,7 @@ export default command({
 		local: boolean().desc("The workspace is on this machine"),
 		terminal: string().required().desc("Terminal ID to attach to"),
 		ssh: string().desc(
-			"Attach through SSH on this target (user@machine); runs `superset terminals attach --local` there",
+			"Attach through SSH on this target (user@machine); runs `organon terminals attach --local` there",
 		),
 	},
 	run: async ({ ctx, options, signal }) => {
@@ -33,7 +33,7 @@ export default command({
 		if (inCi || !process.stdin.isTTY || !process.stdout.isTTY) {
 			throw new CLIError(
 				"attach needs an interactive terminal",
-				"Scripts can use `superset terminals read` and `terminals send` instead",
+				"Scripts can use `organon terminals read` and `terminals send` instead",
 			);
 		}
 
@@ -42,7 +42,7 @@ export default command({
 				throw new CLIError("--ssh cannot be combined with --host or --local");
 			}
 			const remote = [
-				"superset",
+				"organon",
 				"terminals",
 				"attach",
 				"--local",
@@ -65,8 +65,8 @@ export default command({
 			}
 			if (exitCode === COMMAND_NOT_FOUND) {
 				throw new CLIError(
-					`\`superset\` is not installed on ${options.ssh}`,
-					"Install the CLI there and run `superset auth login`",
+					`\`organon\` is not installed on ${options.ssh}`,
+					"Install the CLI there and run `organon auth login`",
 				);
 			}
 			if (exitCode !== 0) {
@@ -83,7 +83,7 @@ export default command({
 
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 		const { target } = await resolveWorkspaceTarget(
 			{
@@ -119,7 +119,7 @@ export default command({
 			case "error":
 				throw new CLIError(
 					`Terminal ${options.terminal}: ${end.message}`,
-					"List live terminals with `superset terminals list`",
+					"List live terminals with `organon terminals list`",
 				);
 			case "exited":
 				return {

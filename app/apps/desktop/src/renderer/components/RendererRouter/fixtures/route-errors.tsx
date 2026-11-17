@@ -58,7 +58,7 @@ const { createMemoryHistory, createRoute, createRouter, Outlet } = await import(
 	"@tanstack/react-router"
 );
 const { QueryClient } = await import("@tanstack/react-query");
-const { i18n, initI18nAsync } = await import("@superset/i18n");
+const { i18n, initI18nAsync } = await import("@organon/i18n");
 const { RendererRouter } = await import("../RendererRouter");
 const { Route } = await import("../../../routes/__root");
 const { ErrorPage } = await import("../../../routes/error");

@@ -1,12 +1,12 @@
-import { auth, mintUserJwt } from "@superset/auth/server";
-import { db } from "@superset/db/client";
-import { members, users } from "@superset/db/schema";
-import { ORGANIZATION_HEADER } from "@superset/shared/constants";
-import { SANDBOX_API_CREDENTIAL_HEADER } from "@superset/shared/sandbox/gate";
+import { auth, mintUserJwt } from "@organon/auth/server";
+import { db } from "@organon/db/client";
+import { members, users } from "@organon/db/schema";
+import { ORGANIZATION_HEADER } from "@organon/shared/constants";
+import { SANDBOX_API_CREDENTIAL_HEADER } from "@organon/shared/sandbox/gate";
 import {
 	resolveSandboxCaller,
 	type SandboxCaller,
-} from "@superset/trpc/lib/sandbox";
+} from "@organon/trpc/lib/sandbox";
 import { verifyAccessToken } from "better-auth/oauth2";
 import { eq } from "drizzle-orm";
 import {

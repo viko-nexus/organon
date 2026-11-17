@@ -1,4 +1,4 @@
-import { Spinner } from "@superset/ui/spinner";
+import { Spinner } from "@organon/ui/spinner";
 import type { ReactNode } from "react";
 
 export function SignInProgress({

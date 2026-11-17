@@ -1,12 +1,12 @@
-import { db } from "@superset/db/client";
-import { members, pages } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { members, pages } from "@organon/db/schema";
 import {
 	type PageStorageHubReplyFor,
 	type PageStorageHubRequest,
 	type PageStorageHubResponse,
 	pageStorageAdminPath,
 	pageStorageNudgePath,
-} from "@superset/shared/page-storage-hub";
+} from "@organon/shared/page-storage-hub";
 import { TRPCError } from "@trpc/server";
 import { waitUntil } from "@vercel/functions";
 import { eq, inArray } from "drizzle-orm";

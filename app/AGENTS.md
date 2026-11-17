@@ -1,8 +1,8 @@
-# Paradev Monorepo
+# Organon Monorepo
 
-Paradev is an agent-first development platform, with an Electron desktop IDE, Next.js web apps, and an Expo mobile app as the main customer-facing surfaces. It's a Turborepo monorepo, deployed apps are in apps/ and supporting packages are in packages/, and we use tRPC for the api.
+Organon is an agent-first development platform, with an Electron desktop IDE, Next.js web apps, and an Expo mobile app as the main customer-facing surfaces. It's a Turborepo monorepo, deployed apps are in apps/ and supporting packages are in packages/, and we use tRPC for the api.
 
-You're working inside a Paradev workspace, an isolated checkout of this repo — a git worktree on a
+You're working inside a Organon workspace, an isolated checkout of this repo — a git worktree on a
 machine someone owns, a plain clone at `/workspace` in a cloud workspace. "Workspace" in a user
 message means that, not an editor workspace.
 
@@ -96,17 +96,17 @@ Desktop, host-service, and cli share one version; cut releases on a dedicated br
 
 First-party plugins live in `plugins/<name>/`: a `plugin.json` manifest and `skills/`. A plugin
 ships no code — agents reach its tools through `/mcp/plugins/<marketplace>/<plugin>` on the API,
-which proxies to the vendor's MCP server or, for the plugins named in the `SUPERSET_HOSTED_PLUGINS` constant,
+which proxies to the vendor's MCP server or, for the plugins named in the `ORGANON_HOSTED_PLUGINS` constant,
 serves them from `packages/trpc/src/router/plugins/servers/`. A release is the git tag
 `<name>@<version>` on this repo — that tree is what a host
 downloads — and `packages/shared/src/plugins/manifests.generated.ts` is the bundle the API resolves
 against, which is generated and must never be hand-edited. Change the source, then
-`superset plugins publish <name> --bump patch`, which rewrites the marketplace entry in
+`organon plugins publish <name> --bump patch`, which rewrites the marketplace entry in
 `.agent-marketplace.json` and the generated manifests; merging to main tags it. `bun run check:plugins` is what CI
 runs to catch a change that skipped that step; run it before pushing.
 
 Installed plugins are recorded once per machine in
-`$SUPERSET_HOME_DIR/plugins/installed_plugins.json` (`SUPERSET_HOME` is the CLI's install prefix and
+`$ORGANON_HOME_DIR/plugins/installed_plugins.json` (`ORGANON_HOME` is the CLI's install prefix and
 means nothing here). Every provisioner reads that one file — the desktop at boot, `plugins sync`,
 the host-service — because provisioning is declarative and reaps whatever is absent from the desired
 set. A caller that passes its own list instead makes the last writer delete the others' skills.
@@ -115,33 +115,33 @@ Details: `docs/plugins.md`.
 ## Orchestrating agents and workspaces
 
 When work wants a fresh isolated environment, a parallel agent, or a long-running job, reach for the
-`superset` CLI instead of hand-rolling git worktrees or doing it all serially in this one. It's
-already on `PATH` in Paradev terminals, and we dogfood it. `paradev` is an alias for the same
-binary; write `superset` in code and docs here.
+`organon` CLI instead of hand-rolling git worktrees or doing it all serially in this one. It's
+already on `PATH` in Organon terminals, and we dogfood it. `organon` is an alias for the same
+binary; write `organon` in code and docs here.
 
 Replace the capitalized placeholders before running these:
 
 ```bash
-superset ws create --local --project PROJECT_ID --name NAME --branch BRANCH --agent claude --prompt "..."
-superset agents create --local --workspace WORKSPACE_ID --agent claude --prompt "..."
-superset ws list --local
-superset terminals read --local --workspace WORKSPACE_ID --terminal TERMINAL_ID
-superset ws archive --local WORKSPACE_ID
+organon ws create --local --project PROJECT_ID --name NAME --branch BRANCH --agent claude --prompt "..."
+organon agents create --local --workspace WORKSPACE_ID --agent claude --prompt "..."
+organon ws list --local
+organon terminals read --local --workspace WORKSPACE_ID --terminal TERMINAL_ID
+organon ws archive --local WORKSPACE_ID
 ```
 
 In order: an isolated workspace with an agent already working in it, another agent in an existing
 workspace, what's running, what an agent is doing right now, and cleanup when you're done.
 
 Those agents run in terminals. A user who asks for a new *session* or a *chat* means a chat agent
-session, which is a different namespace: use `superset sessions`, not `agents create` or
+session, which is a different namespace: use `organon sessions`, not `agents create` or
 `terminals`. `terminals read` cannot read a chat session; prompt one with `sessions send`.
 
 ```bash
-superset sessions create --local --workspace WORKSPACE_ID --agent claude --prompt "..."
-superset sessions list --local --workspace WORKSPACE_ID
-superset sessions read --local --workspace WORKSPACE_ID --session SESSION_ID
-superset sessions send --local --workspace WORKSPACE_ID --session SESSION_ID --prompt "..."
-superset sessions close --local --workspace WORKSPACE_ID --session SESSION_ID
+organon sessions create --local --workspace WORKSPACE_ID --agent claude --prompt "..."
+organon sessions list --local --workspace WORKSPACE_ID
+organon sessions read --local --workspace WORKSPACE_ID --session SESSION_ID
+organon sessions send --local --workspace WORKSPACE_ID --session SESSION_ID --prompt "..."
+organon sessions close --local --workspace WORKSPACE_ID --session SESSION_ID
 ```
 
 `resume`, `open`, and `import`, and which agents chat supports: `docs/agent-tooling.md`.
@@ -152,13 +152,13 @@ of scattering across the project. `ws list --local --tag SOME_TAG` filters to th
 `ws update WORKSPACE_ID --tag ...` retags (`--clear-tags` ungroups). Automation-created workspaces
 are tagged `automation` by default and collect in an "automation" folder.
 
-`superset schema` prints every command, option and argument as JSON; read it with `jq` to learn the
+`organon schema` prints every command, option and argument as JSON; read it with `jq` to learn the
 rest (tasks, automations, hosts, settings) instead of parsing `--help` text. To check only that a
-command exists, the exit code of `superset <command> --help` is enough. Details and the version
+command exists, the exit code of `organon <command> --help` is enough. Details and the version
 caveat: `docs/agent-tooling.md`.
 
 ```bash
-superset schema | jq '.commands[] | select(.path==["terminals"]) | .commands[] | {path, options: [.options[].name]}'
+organon schema | jq '.commands[] | select(.path==["terminals"]) | .commands[] | {path, options: [.options[].name]}'
 ```
 
 Pass `--json` for parsable output; it's on by default under agent environments.
@@ -169,7 +169,7 @@ User-facing strings use Lingui macros with the English text as the message id �
 `<Trans>Text</Trans>` or `useLingui()`'s `t({ message })` in React, `i18n._(msg({ message }))`
 outside React (Electron main). Identical English with different meanings gets a `context`
 so it translates separately. Numbers, currencies, and dates go through
-`@superset/i18n/format` helpers, never `new Intl.*("en-US")` or `toLocale*` with a hardcoded
+`@organon/i18n/format` helpers, never `new Intl.*("en-US")` or `toLocale*` with a hardcoded
 locale. After adding or changing strings, run `bun run check:i18n` (CI enforces it): it
 regenerates the catalogs and lists every untranslated message per locale. Write those
 translations yourself into each `locales/<locale>/messages.po` and commit the catalogs with

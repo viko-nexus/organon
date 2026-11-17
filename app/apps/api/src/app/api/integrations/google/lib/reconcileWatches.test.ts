@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { SelectConnection } from "@superset/db/schema";
-import { WATCH_RENEW_WINDOW_MS } from "@superset/trpc/integrations/google";
+import type { SelectConnection } from "@organon/db/schema";
+import { WATCH_RENEW_WINDOW_MS } from "@organon/trpc/integrations/google";
 import { type GmailWatchDeps, reconcileGmailWatch } from "./reconcileWatches";
 
 const NOW = Date.parse("2026-10-09T06:00:00Z");

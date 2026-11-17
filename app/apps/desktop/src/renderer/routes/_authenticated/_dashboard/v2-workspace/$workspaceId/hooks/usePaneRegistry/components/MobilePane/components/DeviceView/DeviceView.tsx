@@ -4,10 +4,10 @@ import {
 	displayScreen,
 } from "@expo/hub-client";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { toast } from "@superset/ui/sonner";
-import { Spinner } from "@superset/ui/spinner";
-import { cn } from "@superset/ui/utils";
+import { Button } from "@organon/ui/button";
+import { toast } from "@organon/ui/sonner";
+import { Spinner } from "@organon/ui/spinner";
+import { cn } from "@organon/ui/utils";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { fileToBase64 } from "renderer/lib/file-to-base64";
 import { electronTrpcClient } from "renderer/lib/trpc-client";

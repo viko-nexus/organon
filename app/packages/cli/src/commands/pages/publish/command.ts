@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
-import { boolean, CLIError, positional, string } from "@superset/cli-framework";
-import { OFFERED_VISIBILITIES } from "@superset/trpc/page-schema";
+import { boolean, CLIError, positional, string } from "@organon/cli-framework";
+import { OFFERED_VISIBILITIES } from "@organon/trpc/page-schema";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceId } from "../workspaceRef";
 import {
@@ -40,7 +40,7 @@ export default command({
 			"Publish a new version of this page id, instead of resolving by workspace",
 		),
 		workspace: string().desc(
-			"Workspace to publish into, by name or id (defaults to $SUPERSET_WORKSPACE_ID). Without one the page is still published, but only --page can version it later",
+			"Workspace to publish into, by name or id (defaults to $ORGANON_WORKSPACE_ID). Without one the page is still published, but only --page can version it later",
 		),
 		noWatch: boolean().desc(
 			"Do not watch this page for new comments from this session",
@@ -92,13 +92,13 @@ export default command({
 		const entryPath =
 			resolveEntryPath({
 				filePath: entryFilePath,
-				workspacePath: process.env.SUPERSET_WORKSPACE_PATH,
+				workspacePath: process.env.ORGANON_WORKSPACE_PATH,
 			}) ??
 			(isDirectory
 				? `${EXTERNAL_ENTRY_PREFIX}${basename(inputPath)}/index.html`
 				: externalEntryPath(entryFilePath));
 
-		const workspaceRef = options.workspace ?? process.env.SUPERSET_WORKSPACE_ID;
+		const workspaceRef = options.workspace ?? process.env.ORGANON_WORKSPACE_ID;
 		const workspaceId = workspaceRef
 			? await resolveWorkspaceId({
 					value: workspaceRef,

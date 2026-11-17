@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { COMPANY } from "@superset/shared/constants";
+import { COMPANY } from "@organon/shared/constants";
 import type { ComponentType } from "react";
 import { cn } from "../../../../lib/utils";
 import { Badge } from "../../../ui/badge";

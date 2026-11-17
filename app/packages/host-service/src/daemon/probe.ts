@@ -4,7 +4,7 @@ import {
 	encodeFrame,
 	FrameDecoder,
 	type ServerMessage,
-} from "@superset/pty-daemon/protocol";
+} from "@organon/pty-daemon/protocol";
 
 export interface DaemonProbeResult {
 	daemonVersion: string;

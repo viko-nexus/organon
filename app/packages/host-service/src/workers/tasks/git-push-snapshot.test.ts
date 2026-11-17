@@ -98,7 +98,7 @@ describe("gitPushSnapshotTask", () => {
 		const { commit } = await gitPushSnapshotTask.handler({
 			worktreePath: repoPath,
 			remote: "origin",
-			branch: "superset/teleport-test",
+			branch: "organon/teleport-test",
 			gitEnv: {},
 		});
 
@@ -109,7 +109,7 @@ describe("gitPushSnapshotTask", () => {
 		);
 		const remote = simpleGit(remotePath);
 		expect(
-			(await remote.revparse(["refs/heads/superset/teleport-test"])).trim(),
+			(await remote.revparse(["refs/heads/organon/teleport-test"])).trim(),
 		).toBe(commit);
 		expect(await remote.show([`${commit}:tracked.txt`])).toBe("edited\n");
 		expect(await remote.show([`${commit}:new.txt`])).toBe("untracked\n");
@@ -121,14 +121,14 @@ describe("gitPushSnapshotTask", () => {
 		const { commit } = await gitPushSnapshotTask.handler({
 			worktreePath: repoPath,
 			remote: "origin",
-			branch: "superset/teleport-clean",
+			branch: "organon/teleport-clean",
 			gitEnv: {},
 		});
 		expect(commit).toBe(head);
 		expect(
 			(
 				await simpleGit(remotePath).revparse([
-					"refs/heads/superset/teleport-clean",
+					"refs/heads/organon/teleport-clean",
 				])
 			).trim(),
 		).toBe(head);
@@ -144,13 +144,13 @@ describe("gitPushSnapshotTask", () => {
 		const { commit } = await gitPushSnapshotTask.handler({
 			worktreePath: repoPath,
 			remote: "origin",
-			branch: "superset/teleport-anon",
+			branch: "organon/teleport-anon",
 			gitEnv: NO_GLOBAL_CONFIG,
 		});
 		const remote = simpleGit(remotePath);
 		expect(await remote.show([`${commit}:tracked.txt`])).toBe("edited\n");
 		expect(
 			(await remote.raw(["log", "-1", "--format=%an <%ae>", commit])).trim(),
-		).toBe("Superset <teleport@superset.sh>");
+		).toBe("Organon <teleport@superset.sh>");
 	});
 });

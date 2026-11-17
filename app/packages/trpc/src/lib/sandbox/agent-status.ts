@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
-import { db } from "@superset/db/client";
-import { cloudWorkspaces } from "@superset/db/schema";
-import type { ActiveAgentStatus } from "@superset/shared/agent-status";
+import { db } from "@organon/db/client";
+import { cloudWorkspaces } from "@organon/db/schema";
+import type { ActiveAgentStatus } from "@organon/shared/agent-status";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { nudge } from "../realtime";
 import { sandboxHostSecretFor } from "./access";

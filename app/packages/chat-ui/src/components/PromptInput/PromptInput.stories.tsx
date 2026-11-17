@@ -1,10 +1,10 @@
-import { MessageScroller } from "@shadcn/react/message-scroller";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
 	type ChatHistorySidebarMessage,
 	ChatHistorySidebarScroller,
-} from "@superset/ui/chat-history-sidebar";
-import { getPresetIcon } from "@superset/ui/icons/preset-icons";
+} from "@organon/ui/chat-history-sidebar";
+import { getPresetIcon } from "@organon/ui/icons/preset-icons";
+import { MessageScroller } from "@shadcn/react/message-scroller";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
 	BoxIcon,
 	ChartNoAxesColumnIcon,
@@ -277,12 +277,12 @@ function workspacesProvider(priority: number): ComposerMentionProvider {
 					id: name,
 					label: name,
 					description: "Workspace",
-					icon: <PresetIcon name="superset" />,
+					icon: <PresetIcon name="organon" />,
 					select: (ctx) =>
 						ctx.insertChip({
 							label: name,
 							serialized: `workspace://${name}`,
-							iconUrl: getPresetIcon("superset", true),
+							iconUrl: getPresetIcon("organon", true),
 							data: { workspace: name },
 						}),
 				}));

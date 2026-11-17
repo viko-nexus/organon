@@ -1,11 +1,11 @@
-import { db } from "@superset/db/client";
-import { githubInstallations } from "@superset/db/schema";
-import * as authSchema from "@superset/db/schema/auth";
-import { PlanUpgradedEmail } from "@superset/email/emails/billing/plan-upgraded";
-import { SubscriptionCancelledEmail } from "@superset/email/emails/billing/subscription-cancelled";
-import { SubscriptionStartedEmail } from "@superset/email/emails/billing/subscription-started";
-import { NOREPLY_FROM } from "@superset/email/sender";
-import type { PlanFamily } from "@superset/shared/billing";
+import { db } from "@organon/db/client";
+import { githubInstallations } from "@organon/db/schema";
+import * as authSchema from "@organon/db/schema/auth";
+import { PlanUpgradedEmail } from "@organon/email/emails/billing/plan-upgraded";
+import { SubscriptionCancelledEmail } from "@organon/email/emails/billing/subscription-cancelled";
+import { SubscriptionStartedEmail } from "@organon/email/emails/billing/subscription-started";
+import { NOREPLY_FROM } from "@organon/email/sender";
+import type { PlanFamily } from "@organon/shared/billing";
 import { Client } from "@upstash/qstash";
 import { eq } from "drizzle-orm";
 import type Stripe from "stripe";
@@ -119,7 +119,7 @@ export async function notifyPlanUpgraded({
 			owners.map((owner) => ({
 				from: NOREPLY_FROM,
 				to: owner.email,
-				subject: `You're on Paradev ${plan.name}`,
+				subject: `You're on Organon ${plan.name}`,
 				react: PlanUpgradedEmail({
 					ownerName: owner.name,
 					organizationName: org.name,
@@ -183,7 +183,7 @@ export async function notifySubscriptionStarted({
 		owners.map((owner) => ({
 			from: NOREPLY_FROM,
 			to: owner.email,
-			subject: `Welcome to Paradev ${displayName}!`,
+			subject: `Welcome to Organon ${displayName}!`,
 			react: SubscriptionStartedEmail({
 				ownerName: owner.name,
 				organizationName: org.name,

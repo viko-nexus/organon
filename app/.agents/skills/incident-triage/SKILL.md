@@ -1,6 +1,6 @@
 ---
 name: incident-triage
-description: First-pass triage of a possible production incident for Paradev's hosted services. Gathers signals (recent deploys, Sentry spikes, health checks), proposes a severity and a status.paradev.com message, then stops for human approval. Use when someone reports an outage, errors spike, or asks "is something down?".
+description: First-pass triage of a possible production incident for Organon's hosted services. Gathers signals (recent deploys, Sentry spikes, health checks), proposes a severity and a status.paradev.com message, then stops for human approval. Use when someone reports an outage, errors spike, or asks "is something down?".
 ---
 
 # Incident triage
@@ -27,7 +27,7 @@ Write one line each:
 - Who is affected: everyone, one region, one feature, one version, or one user.
 
 If only one user or one machine is affected, stop here. Tell the human that this is a support
-issue, and suggest the `superset:doctor` skill (and `superset status` for host state).
+issue, and suggest the `organon:doctor` skill (and `organon status` for host state).
 
 ## 2. Gather signals
 

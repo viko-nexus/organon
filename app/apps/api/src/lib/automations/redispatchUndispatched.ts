@@ -1,4 +1,4 @@
-import { automationEvents } from "@superset/db/schema";
+import { automationEvents } from "@organon/db/schema";
 import { and, asc, gt, isNotNull, isNull, lt } from "drizzle-orm";
 import type { SingleFlightTx } from "@/lib/singleFlight";
 import { dispatchMatchingTriggers } from "./dispatchMatchingTriggers";

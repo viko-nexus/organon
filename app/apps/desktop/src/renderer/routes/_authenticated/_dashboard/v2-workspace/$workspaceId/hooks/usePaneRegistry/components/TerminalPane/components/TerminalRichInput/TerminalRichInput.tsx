@@ -8,10 +8,10 @@ import {
 	PromptInputProvider,
 	PromptInputSubmit,
 	usePromptInputController,
-} from "@superset/ui/ai-elements/prompt-input";
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/ui/ai-elements/prompt-input";
+import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
+import { workspaceTrpc } from "@organon/workspace-client";
 import type { FileUIPart } from "ai";
 import { ArrowUpIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";

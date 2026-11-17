@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { connections, type SelectConnection } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { connections, type SelectConnection } from "@organon/db/schema";
 import { and, asc, desc, eq, isNull, notInArray, type SQL } from "drizzle-orm";
 import { decryptSecret } from "../../router/plugins/crypto";
 import { ensureFreshConnection } from "./refresh";

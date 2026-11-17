@@ -1,4 +1,4 @@
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import type { ApiClient } from "../../../lib/api-client";
 
 export type Grantee =
@@ -16,7 +16,7 @@ export async function resolveGrantees(
 	if (users.length === 0 && teams.length === 0) {
 		throw new CLIError(
 			"Nobody to share with",
-			"Pass --user <email|id> or --team <id>; list members with: superset organization members list",
+			"Pass --user <email|id> or --team <id>; list members with: organon organization members list",
 		);
 	}
 	const grantees: Grantee[] = [];
@@ -35,7 +35,7 @@ export async function resolveGrantees(
 		if (!member) {
 			throw new CLIError(
 				`No member with email ${user} in this organization`,
-				"Run: superset organization members list",
+				"Run: organon organization members list",
 			);
 		}
 		grantees.push({ kind: "user", userId: member.id });

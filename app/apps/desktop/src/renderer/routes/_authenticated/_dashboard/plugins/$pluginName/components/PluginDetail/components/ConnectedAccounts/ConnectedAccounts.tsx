@@ -1,14 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { accountLabels } from "@superset/shared/account-labels";
-import { Avatar, AvatarFallback } from "@superset/ui/avatar";
-import { Button } from "@superset/ui/button";
+import { accountLabels } from "@organon/shared/account-labels";
+import { Avatar, AvatarFallback } from "@organon/ui/avatar";
+import { Button } from "@organon/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { cn } from "@organon/ui/utils";
 import { useState } from "react";
 import { LuEllipsis, LuPencil, LuPlug, LuPlus, LuUnplug } from "react-icons/lu";
 import { RenameAccountDialog } from "renderer/components/ConnectorSection/components/RenameAccountDialog";

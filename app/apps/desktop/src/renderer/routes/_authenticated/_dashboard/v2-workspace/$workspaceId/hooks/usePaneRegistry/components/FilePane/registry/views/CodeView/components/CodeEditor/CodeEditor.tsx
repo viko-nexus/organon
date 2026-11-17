@@ -23,8 +23,8 @@ import {
 	keymap,
 	lineNumbers,
 } from "@codemirror/view";
+import { cn } from "@organon/ui/utils";
 import { colorPicker } from "@replit/codemirror-css-color-picker";
-import { cn } from "@superset/ui/utils";
 import { useQuery } from "@tanstack/react-query";
 import { type MutableRefObject, useEffect, useRef } from "react";
 import { FONT_SETTINGS_QUERY_KEY } from "renderer/lib/font-settings";

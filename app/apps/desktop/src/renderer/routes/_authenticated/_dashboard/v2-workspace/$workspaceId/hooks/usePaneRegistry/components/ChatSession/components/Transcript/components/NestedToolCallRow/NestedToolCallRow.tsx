@@ -1,4 +1,4 @@
-import type { ToolCall } from "@superset/chat/protocol";
+import type { ToolCall } from "@organon/chat/protocol";
 import { useNestedItems } from "../../providers/NestedItemsProvider";
 import { subagentLines } from "../../utils/subagentLines";
 import { ChildItemsList } from "../ChildItemsList";

@@ -1,4 +1,4 @@
-# Paradev CLI Current-State Reference
+# Organon CLI Current-State Reference
 
 This document records the CLI surface implemented in `packages/cli` as of
 2026-05-12. Public user-facing docs live in
@@ -22,28 +22,28 @@ find packages/cli/src/commands -type f -name 'command.ts' | sort
 For rendered help, build or use the bundled binary and run:
 
 ```bash
-superset --help
-superset <group> --help
-superset <group> <command> --help
+organon --help
+organon <group> --help
+organon <group> <command> --help
 ```
 
 ## Top-Level Commands
 
 ```text
-superset agents
-superset auth
-superset automations
-superset hosts
-superset organization
-superset projects
-superset sessions
-superset start
-superset status
-superset stop
-superset tasks
-superset terminals
-superset update
-superset workspaces
+organon agents
+organon auth
+organon automations
+organon hosts
+organon organization
+organon projects
+organon sessions
+organon start
+organon status
+organon stop
+organon tasks
+organon terminals
+organon update
+organon workspaces
 ```
 
 Aliases:
@@ -125,7 +125,7 @@ server lifecycle is handled by top-level `start`, `status`, and `stop`.
 | --- | --- | --- |
 | `--json` | | Prints the command data payload as formatted JSON. No `{ "data": ... }` envelope. |
 | `--quiet` | | Prints IDs for arrays or single objects when possible; falls back to JSON otherwise. |
-| `--api-key <key>` | `SUPERSET_API_KEY` | Uses an API key instead of stored OAuth credentials. |
+| `--api-key <key>` | `ORGANON_API_KEY` | Uses an API key instead of stored OAuth credentials. |
 | `--help`, `-h` | | Recognized at root, group, and leaf command levels. |
 | `--version`, `-v` | | Prints the CLI version. |
 
@@ -138,26 +138,26 @@ CLAUDECODE
 CLAUDE_CODE_ENTRYPOINT
 CODEX_CLI
 GEMINI_CLI
-SUPERSET_AGENT
+ORGANON_AGENT
 CI
 ```
 
 ## Runtime State
 
-CLI runtime state is under `SUPERSET_HOME_DIR`, defaulting to
-`~/.superset`.
+CLI runtime state is under `ORGANON_HOME_DIR`, defaulting to
+`~/.organon`.
 
 | Path | Purpose |
 | --- | --- |
-| `~/.superset/config.json` | OAuth token, expiry, and active organization ID. |
-| `~/.superset/host/<organizationId>/manifest.json` | Host service PID, endpoint, auth token, and organization ID. |
-| `~/.superset/host/<organizationId>/host.db` | Host service SQLite database. |
+| `~/.organon/config.json` | OAuth token, expiry, and active organization ID. |
+| `~/.organon/host/<organizationId>/manifest.json` | Host service PID, endpoint, auth token, and organization ID. |
+| `~/.organon/host/<organizationId>/host.db` | Host service SQLite database. |
 
 ## Desktop Shim And Standalone Install
 
 The desktop app installs an app-managed shim at
-`<SUPERSET_HOME_DIR>/bin/superset` (`~/.superset/bin/superset` by default)
-when the app starts. Paradev desktop terminals prepend that directory to
+`<ORGANON_HOME_DIR>/bin/organon` (`~/.organon/bin/organon` by default)
+when the app starts. Organon desktop terminals prepend that directory to
 `PATH`, so the bundled CLI is available in app-launched terminals without a
 standalone install.
 
@@ -165,20 +165,20 @@ The desktop app uses the same host manifest schema and home tree in
 production, so a desktop-started host service and a CLI-started host
 service can discover each other through the same manifest path.
 
-Desktop-managed terminals also set `SUPERSET_ORGANIZATION_ID` to the
+Desktop-managed terminals also set `ORGANON_ORGANIZATION_ID` to the
 workspace's organization. The CLI prefers that invocation-scoped value over
 the active organization stored in `config.json`, which keeps workspace and
 host routing aligned without changing the user's global CLI selection.
 
-The desktop bundle contains only the `superset` executable, not the standalone
-`superset-host` runtime and its Node/native dependencies. `superset start`
+The desktop bundle contains only the `organon` executable, not the standalone
+`organon-host` runtime and its Node/native dependencies. `organon start`
 discovers Desktop's already-running service through the shared manifest; use
 the standalone CLI distribution when a new headless host service must be
 launched.
 
 The standalone install script is separate from runtime state. It installs
-the CLI and host binary under `SUPERSET_HOME` (default `~/superset`) and
-adds `<SUPERSET_HOME>/bin` to the user's shell `PATH`. These locations do
+the CLI and host binary under `ORGANON_HOME` (default `~/organon`) and
+adds `<ORGANON_HOME>/bin` to the user's shell `PATH`. These locations do
 not overwrite each other; whichever `bin` directory appears first in `PATH`
 wins for a normal shell.
 
@@ -195,19 +195,19 @@ scripts for:
 
 The desktop app has its own bundling script,
 `apps/desktop/scripts/build-bundled-cli.ts`, which compiles the CLI into
-`apps/desktop/dist/resources/bin/superset` for the Electron package target.
+`apps/desktop/dist/resources/bin/organon` for the Electron package target.
 
 ## Current Notes And Gaps
 
-- `superset sessions` (`create`, `list`, `read`, `send`, `close`, `resume`,
+- `organon sessions` (`create`, `list`, `read`, `send`, `close`, `resume`,
   `import`, `open`) manages chat-only ACP sessions through the host
   `sessions.*` router. The host accepts only supported chat providers, with no
-  terminal fallback (`superset agents` and `superset terminals` remain the
+  terminal fallback (`organon agents` and `organon terminals` remain the
   terminal-backed namespaces).
 - Required named options are enforced by the parser, but help output does
   not visually mark named options as required. Positional required args are
   marked.
-- `SUPERSET_API_URL`, `SUPERSET_WEB_URL`, and `RELAY_URL` are baked into
+- `ORGANON_API_URL`, `ORGANON_WEB_URL`, and `RELAY_URL` are baked into
   built binaries by `cli.config.ts`. Runtime shell overrides are mainly for
   dev builds and custom compile environments.
 - `readConfig()` parses `config.json` directly. A malformed config file can

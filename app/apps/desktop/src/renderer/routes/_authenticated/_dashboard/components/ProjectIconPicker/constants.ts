@@ -1,4 +1,4 @@
-import { ENTITY_COLORS } from "@superset/shared/entity-colors";
+import { ENTITY_COLORS } from "@organon/shared/entity-colors";
 
 /** No color first, then the palette: the two rows of five every color choice shows. */
 export const PROJECT_COLOR_OPTIONS: (string | null)[] = [

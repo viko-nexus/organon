@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { TaskPriority } from "@superset/db/enums";
-import { errorMessage } from "@superset/i18n/errors";
-import { Avatar } from "@superset/ui/atoms/Avatar";
-import { Button } from "@superset/ui/button";
+import type { TaskPriority } from "@organon/db/enums";
+import { errorMessage } from "@organon/i18n/errors";
+import { Avatar } from "@organon/ui/atoms/Avatar";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogClose,
@@ -11,15 +11,15 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
+} from "@organon/ui/dialog";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { Kbd, KbdGroup } from "@superset/ui/kbd";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/dropdown-menu";
+import { Kbd, KbdGroup } from "@organon/ui/kbd";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {

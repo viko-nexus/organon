@@ -3,7 +3,7 @@ import {
 	createWorkspaceStore,
 	type WorkspaceState,
 	type WorkspaceStore,
-} from "@superset/panes";
+} from "@organon/panes";
 import { type LinkTierMap, tierFor } from "renderer/lib/clickPolicy";
 import type { StoreApi } from "zustand/vanilla";
 import type { PaneViewerData } from "../../../../types";
@@ -57,7 +57,7 @@ describe("runUrlLinkAction", () => {
 
 		expect(panesOfKind(store, "browser")).toHaveLength(0);
 		expect(panesOfKind(store, "pull-request").map((pane) => pane.data)).toEqual(
-			[{ repoFullName: "superset-sh/superset", number: 8412 }],
+			[{ repoFullName: "organon-sh/organon", number: 8412 }],
 		);
 	});
 
@@ -157,7 +157,7 @@ describe("runChatPullRequestLink", () => {
 			expect(panesOfKind(store, "browser")).toHaveLength(0);
 			expect(
 				panesOfKind(store, "pull-request").map((pane) => pane.data),
-			).toEqual([{ repoFullName: "superset-sh/superset", number: 8412 }]);
+			).toEqual([{ repoFullName: "organon-sh/organon", number: 8412 }]);
 		}
 	});
 

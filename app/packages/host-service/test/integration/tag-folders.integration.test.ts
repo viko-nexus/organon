@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import { SESSIONS_TAG_SCOPE } from "@superset/shared/workspace-tags";
+import { SESSIONS_TAG_SCOPE } from "@organon/shared/workspace-tags";
 import { TRPCClientError } from "@trpc/client";
 import { createTestHost, type TestHost } from "../helpers/createTestHost";
 import { seedProject } from "../helpers/seed";

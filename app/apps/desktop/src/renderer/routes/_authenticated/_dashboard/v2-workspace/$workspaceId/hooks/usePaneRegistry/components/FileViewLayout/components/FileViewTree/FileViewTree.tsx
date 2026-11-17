@@ -1,4 +1,4 @@
-import type { RendererContext } from "@superset/panes";
+import type { RendererContext } from "@organon/panes";
 import { useCallback } from "react";
 import { FilesTab } from "../../../../../../components/WorkspaceSidebar/components/FilesTab";
 import { useWorkspaceGitStatus } from "../../../../../../providers/WorkspaceGitStatusProvider";

@@ -1,0 +1,1 @@
+ALTER TABLE `worktrees` ADD `created_by_organon` integer DEFAULT true NOT NULL;

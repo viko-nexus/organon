@@ -3,7 +3,7 @@ import {
 	HTML_PREVIEW_CSP,
 	HTML_PREVIEW_MAX_BYTES,
 	htmlPreviewUrl,
-} from "@superset/shared/html-preview";
+} from "@organon/shared/html-preview";
 import {
 	htmlPreviewProtocolHandler,
 	leavesHtmlPreview,
@@ -27,7 +27,7 @@ describe("htmlPreviewProtocolHandler", () => {
 	test("refuses anything that is not a preview document", () => {
 		expect(
 			htmlPreviewProtocolHandler(
-				new Request("superset-preview://document/secret"),
+				new Request("organon-preview://document/secret"),
 			).status,
 		).toBe(404);
 		expect(

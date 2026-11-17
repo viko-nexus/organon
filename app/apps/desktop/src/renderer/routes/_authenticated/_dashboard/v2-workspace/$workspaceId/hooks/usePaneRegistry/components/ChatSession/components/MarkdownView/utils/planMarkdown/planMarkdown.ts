@@ -1,4 +1,4 @@
-import { fenceState, splitForStreaming } from "@superset/chat/core";
+import { fenceState, splitForStreaming } from "@organon/chat/core";
 
 type MarkdownBlockPlan = {
 	key: string;

@@ -1,5 +1,5 @@
-import type { AutomationEventDispatchInput } from "@superset/db/schema";
-import { notifyRoutinesOfEvent } from "@superset/trpc/agent-routines";
+import type { AutomationEventDispatchInput } from "@organon/db/schema";
+import { notifyRoutinesOfEvent } from "@organon/trpc/agent-routines";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { dispatchMatchingTriggers } from "./dispatchMatchingTriggers";
 import {

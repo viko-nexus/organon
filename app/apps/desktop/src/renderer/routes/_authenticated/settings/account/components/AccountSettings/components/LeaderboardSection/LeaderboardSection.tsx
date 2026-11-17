@@ -8,9 +8,9 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-} from "@superset/ui/alert-dialog";
-import { Label } from "@superset/ui/label";
-import { Switch } from "@superset/ui/switch";
+} from "@organon/ui/alert-dialog";
+import { Label } from "@organon/ui/label";
+import { Switch } from "@organon/ui/switch";
 import { useState } from "react";
 import { LeaderboardJoinDialog } from "renderer/components/LeaderboardJoinDialog";
 import { useLeaderboardJoinPreview } from "renderer/routes/_authenticated/hooks/useLeaderboardJoinPreview";

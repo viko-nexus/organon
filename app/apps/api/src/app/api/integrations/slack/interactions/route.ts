@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { userIdentities } from "@superset/db/schema";
-import { accountConnection } from "@superset/trpc/connectors";
+import { db } from "@organon/db/client";
+import { userIdentities } from "@organon/db/schema";
+import { accountConnection } from "@organon/trpc/connectors";
 import { and, eq } from "drizzle-orm";
 import { posthog } from "@/lib/analytics";
 import { DEFAULT_SLACK_MODEL } from "../constants";

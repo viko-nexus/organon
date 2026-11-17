@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
-import type { SessionClient, StreamStatus } from "@superset/chat/client";
-import { type OutboxEntry, userMessageText } from "@superset/chat/core";
-import { type ChatSession, useChatSession } from "@superset/chat/react";
-import { type ComposerDraft, draftText } from "@superset/chat-ui/PromptInput";
+import type { SessionClient, StreamStatus } from "@organon/chat/client";
+import { type OutboxEntry, userMessageText } from "@organon/chat/core";
+import { type ChatSession, useChatSession } from "@organon/chat/react";
+import { type ComposerDraft, draftText } from "@organon/chat-ui/PromptInput";
 import {
 	act,
 	cleanup,

@@ -1,5 +1,5 @@
-import { boolean, table } from "@superset/cli-framework";
-import type { RouterOutputs } from "@superset/trpc";
+import { boolean, table } from "@organon/cli-framework";
+import type { RouterOutputs } from "@organon/trpc";
 import { command } from "../../../lib/command";
 
 type CatalogPlugin = RouterOutputs["plugins"]["list"][number];
@@ -62,7 +62,7 @@ export default command({
 			}),
 			message: visible.length
 				? `${visible.length} plugin${visible.length === 1 ? "" : "s"}.`
-				: "No plugins installed. See what's available: superset plugins list --available",
+				: "No plugins installed. See what's available: organon plugins list --available",
 		};
 	},
 });

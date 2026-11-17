@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import type { AppRouter } from "@superset/host-service";
-import { cn } from "@superset/ui/utils";
+import type { AppRouter } from "@organon/host-service";
+import { cn } from "@organon/ui/utils";
 import type { inferRouterOutputs } from "@trpc/server";
 
 type SubagentTranscriptEntry = NonNullable<

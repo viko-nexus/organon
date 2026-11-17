@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { SessionStatus } from "@superset/chat/protocol";
+import type { SessionStatus } from "@organon/chat/protocol";
 import type { ChatDb } from "../../db";
 import {
 	insertSessionRow,

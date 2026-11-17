@@ -1,9 +1,5 @@
-import { dbWs } from "@superset/db/client";
-import {
-	channelMembers,
-	channels,
-	type SelectAgent,
-} from "@superset/db/schema";
+import { dbWs } from "@organon/db/client";
+import { channelMembers, channels, type SelectAgent } from "@organon/db/schema";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { ensureMainSession } from "./turns";
 

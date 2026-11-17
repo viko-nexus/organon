@@ -1,4 +1,4 @@
-import type { PageShareRole, SelectPage } from "@superset/db/schema";
+import type { PageShareRole, SelectPage } from "@organon/db/schema";
 import { isPageReadable } from "./access";
 import { isPubliclyServed } from "./shared-version";
 

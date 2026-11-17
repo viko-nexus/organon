@@ -1,10 +1,10 @@
-import { composerAnswer } from "@superset/chat/core";
+import { composerAnswer } from "@organon/chat/core";
 import type {
 	ApprovalRequest,
 	Decision,
 	UserContent,
-} from "@superset/chat/protocol";
-import type { ComposerDraft } from "@superset/chat-ui/PromptInput";
+} from "@organon/chat/protocol";
+import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
 import { useCallback } from "react";
 
 export function useMainSend({

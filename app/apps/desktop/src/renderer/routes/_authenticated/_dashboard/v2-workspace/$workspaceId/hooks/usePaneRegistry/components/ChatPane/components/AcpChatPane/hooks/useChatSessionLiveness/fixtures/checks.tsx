@@ -1,7 +1,7 @@
 import { afterAll, afterEach, expect, jest, mock, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import type { ChatTransport } from "@superset/chat/client";
-import type { HostConnectionStatus } from "@superset/workspace-client";
+import type { ChatTransport } from "@organon/chat/client";
+import type { HostConnectionStatus } from "@organon/workspace-client";
 import type { QueryClient as QueryClientType } from "@tanstack/react-query";
 
 const nativeTimers = {

@@ -1,5 +1,5 @@
-import { useIsTabVisible } from "@superset/panes";
-import { workspaceTrpc } from "@superset/workspace-client";
+import { useIsTabVisible } from "@organon/panes";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useMemo, useState } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import {

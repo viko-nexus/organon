@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
 import { type ReactNode, useState } from "react";
 
 interface DetailRowProps {

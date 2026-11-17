@@ -1,4 +1,4 @@
-import type { PresenceVisitor } from "@superset/shared/page-presence";
+import type { PresenceVisitor } from "@organon/shared/page-presence";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
 import type { CloudTask } from "renderer/routes/_authenticated/_dashboard/components/CloudTaskRow";
 import type { RecordLabel } from "renderer/routes/_authenticated/_dashboard/components/RecordLabels";

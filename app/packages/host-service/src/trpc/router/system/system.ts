@@ -1,4 +1,4 @@
-import { getHostId } from "@superset/shared/host-info";
+import { getHostId } from "@organon/shared/host-info";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { getSelfUpdater, SelfUpdateError } from "../../../self-update";

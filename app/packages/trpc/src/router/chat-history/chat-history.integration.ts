@@ -8,10 +8,10 @@ import {
 	expect,
 	test,
 } from "bun:test";
-import type { DurableEvent } from "@superset/chat/protocol";
+import type { DurableEvent } from "@organon/chat/protocol";
 import { stub } from "../../../test/stub";
 
-const { db } = await import("@superset/db/client");
+const { db } = await import("@organon/db/client");
 const {
 	chatSessions,
 	chatTranscripts,
@@ -23,8 +23,8 @@ const {
 	users,
 	v2Hosts,
 	v2UsersHosts,
-} = await import("@superset/db/schema");
-const { MoveBook } = await import("@superset/shared/move-book");
+} = await import("@organon/db/schema");
+const { MoveBook } = await import("@organon/shared/move-book");
 const { posthog } = await import("../../lib/analytics");
 const { callMoves, setMoveStore } = await import("../../lib/moves");
 type MoveStore = Parameters<typeof setMoveStore>[0];
@@ -562,7 +562,7 @@ async function chatOnLaptop() {
 	return sessionId;
 }
 
-const BRANCH = "superset/teleport-test";
+const BRANCH = "organon/teleport-test";
 
 /** The workspace a stored chat is in now; WORKSPACE for one never synced. */
 async function workspaceOf(sessionId: string): Promise<string> {

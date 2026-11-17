@@ -4,7 +4,7 @@
 	"version": "1.0.2",
 	"description": "Work with billing in Autumn: customers, plans, balances, and subscriptions.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -12,7 +12,7 @@
 	"license": "MIT",
 	"keywords": ["autumn", "billing", "pricing", "subscriptions", "usage"],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Autumn",
 				"category": "Data & APIs",

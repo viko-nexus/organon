@@ -1,12 +1,12 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	githubPullRequests,
 	members,
 	taskStatuses,
 	tasks,
 	users,
-} from "@superset/db/schema";
-import { escapeLikePattern } from "@superset/db/utils";
+} from "@organon/db/schema";
+import { escapeLikePattern } from "@organon/db/utils";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { and, asc, desc, eq, ilike, isNull, or } from "drizzle-orm";
 import { z } from "zod";

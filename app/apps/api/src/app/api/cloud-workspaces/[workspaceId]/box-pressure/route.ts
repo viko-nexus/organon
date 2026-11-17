@@ -1,5 +1,5 @@
-import { parseBoxPressure } from "@superset/shared/box-pressure";
-import { reportSandboxBoxPressure } from "@superset/trpc/lib/sandbox";
+import { parseBoxPressure } from "@organon/shared/box-pressure";
+import { reportSandboxBoxPressure } from "@organon/trpc/lib/sandbox";
 
 export async function POST(
 	request: Request,

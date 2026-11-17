@@ -1,4 +1,4 @@
-import { reapArchivedCloudWorkspace } from "@superset/trpc/cloud-workspace-reap";
+import { reapArchivedCloudWorkspace } from "@organon/trpc/cloud-workspace-reap";
 import { z } from "zod";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 

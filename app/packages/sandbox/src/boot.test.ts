@@ -1,26 +1,26 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CLOUD_AGENT_LAUNCH_ENV_NAMES } from "@superset/shared/cloud-agent-launch";
+import { CLOUD_AGENT_LAUNCH_ENV_NAMES } from "@organon/shared/cloud-agent-launch";
 
 const boot = readFileSync(
-	join(import.meta.dir, "../bundle/rootfs/usr/local/bin/superset-boot"),
+	join(import.meta.dir, "../bundle/rootfs/usr/local/bin/organon-boot"),
 	"utf8",
 );
 
 const memguard = readFileSync(
-	join(import.meta.dir, "../bundle/rootfs/usr/local/bin/superset-memguard"),
+	join(import.meta.dir, "../bundle/rootfs/usr/local/bin/organon-memguard"),
 	"utf8",
 );
 
-describe("superset-boot", () => {
+describe("organon-boot", () => {
 	test("starts memguard after host-service, detached from the boot lock", () => {
 		const hostStart = boot.indexOf("start_host_service\n");
-		const memguardStart = boot.indexOf("/usr/local/bin/superset-memguard >>");
+		const memguardStart = boot.indexOf("/usr/local/bin/organon-memguard >>");
 		expect(hostStart).toBeGreaterThan(0);
 		expect(memguardStart).toBeGreaterThan(hostStart);
 		expect(boot.slice(memguardStart)).toMatch(
-			/superset-memguard >> [^\n]* 9>&- &/,
+			/organon-memguard >> [^\n]* 9>&- &/,
 		);
 	});
 
@@ -56,8 +56,8 @@ describe("superset-boot", () => {
 	});
 
 	test("writes the cgroup's memory ceiling and CPU count for login shells", () => {
-		expect(boot).toMatch(/SUPERSET_SANDBOX_MEMORY_MB/);
-		expect(boot).toMatch(/SUPERSET_SANDBOX_VCPUS/);
+		expect(boot).toMatch(/ORGANON_SANDBOX_MEMORY_MB/);
+		expect(boot).toMatch(/ORGANON_SANDBOX_VCPUS/);
 		expect(boot).toMatch(/\/sys\/fs\/cgroup\/memory\.max/);
 	});
 

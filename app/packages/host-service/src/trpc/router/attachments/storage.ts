@@ -7,7 +7,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
-import { resolveAppHomeDir } from "@superset/agent-setup/paths";
+import { resolveAppHomeDir } from "@organon/agent-setup/paths";
 import mimeTypes from "mime-types";
 
 export interface AttachmentMetadata {
@@ -29,7 +29,7 @@ export const FILE_ID_INDEX_DIR = ".by-file-id";
  * Resolves the per-org attachment storage root. Honors
  * `HOST_MANIFEST_DIR` (set by host-service-coordinator with the active
  * org id baked in) so attachments live alongside that org's `host.db`.
- * Falls back to `~/.paradev/host/standalone` when the host service is
+ * Falls back to `~/.organon/host/standalone` when the host service is
  * run outside the desktop coordinator.
  *
  * Override with `baseDirOverride` in tests.

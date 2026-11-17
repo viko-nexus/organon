@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { Globe } from "lucide-react";
 import { useState } from "react";
 import { FaGithub } from "react-icons/fa";

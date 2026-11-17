@@ -1,4 +1,4 @@
-import { number, string } from "@superset/cli-framework";
+import { number, string } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import { resolveHostClient } from "../../../lib/resolve-host-client";
 import { callPanes, layoutResult, workspaceOptions } from "../shared";

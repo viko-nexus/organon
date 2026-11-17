@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import type { MouseEventHandler, SyntheticEvent } from "react";
 import { useWorkspaceAgentsRowEnabled } from "renderer/stores/workspace-agents-row";
 import type { DashboardSidebarWorkspaceIndentation } from "../../../../../../types";

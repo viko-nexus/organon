@@ -2,7 +2,7 @@
 
 `packages/shared/src/agent-models.ts` owns the curated launch models used by
 agent settings, workspace creation, and host-side CLI validation.
-`SUPERSET_CHAT_MODELS` in the same file supplies the cloud chat model list.
+`ORGANON_CHAT_MODELS` in the same file supplies the cloud chat model list.
 Model names are provider identifiers and are not translated.
 
 ## Codex refresh: October 30, 2026
@@ -14,7 +14,7 @@ Luna. Added GPT-6.1 Terra and removed the retired GPT-5.5. Every model takes
 
 ## Fable 5.2: November 9, 2026
 
-Added `claude-fable-5-2` to the Claude picker and Paradev chat, and priced
+Added `claude-fable-5-2` to the Claude picker and Organon chat, and priced
 Fable 5.2 and Mythos 5.2 at $8/$40 with $0.20 cache reads
 ([Anthropic models overview](https://platform.claude.com/docs/en/models/overview)).
 OMP lists `anthropic/claude-fable-5-2` in pi-catalog 18.18.5, so OMP offers it.
@@ -35,7 +35,7 @@ reads) does not list it. Add it to those pickers once their catalogs do.
 | OMP | Added Opus 5.5 and Sonnet 5; GPT-6 already present | Published `@oh-my-pi/pi-catalog` 18.3.4 `src/models.json` |
 | Vibe | Existing Medium 3.5 and Devstral Small choices remain current | [Mistral Vibe configuration](https://docs.mistral.ai/vibe/code/cli/configuration) |
 | Polygraph | Harness choices remain Claude, Codex, and OpenCode | This picker chooses a harness, not an underlying model |
-| Paradev chat | Added Sonnet 5; Opus 5.5 and GPT-6 already present | Anthropic model IDs above |
+| Organon chat | Added Sonnet 5; Opus 5.5 and GPT-6 already present | Anthropic model IDs above |
 
 Agents without a curated model picker continue to use their own configured
 model selection. This audit does not add launch flags to those agents.
@@ -73,5 +73,5 @@ Each subprocess had a 75-second timeout. No project files were supplied.
 Five configurations passed inference; 26 failed before a successful response;
 two could not run. Account policy, subscriptions, credentials, and installed
 agents were not changed. Sonnet 5 passed through Claude's CLI; this does not
-constitute an end-to-end Paradev chat UI test. No model is marked working
+constitute an end-to-end Organon chat UI test. No model is marked working
 solely because it appears in a provider catalog or passes a unit test.

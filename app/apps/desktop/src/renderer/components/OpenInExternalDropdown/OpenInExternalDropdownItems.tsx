@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import type { ExternalApp } from "@superset/local-db";
-import { cn } from "@superset/ui/utils";
+import type { ExternalApp } from "@organon/local-db";
+import { cn } from "@organon/ui/utils";
 import type { ReactNode } from "react";
 import { LuCopy } from "react-icons/lu";
 import jetbrainsIcon from "renderer/assets/app-icons/jetbrains.svg";

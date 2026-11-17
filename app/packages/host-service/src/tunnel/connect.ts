@@ -1,7 +1,7 @@
 import os from "node:os";
 import { setTimeout as wait } from "node:timers/promises";
-import { getHostId, getHostName } from "@superset/shared/host-info";
-import { buildHostRoutingKey } from "@superset/shared/host-routing";
+import { getHostId, getHostName } from "@organon/shared/host-info";
+import { buildHostRoutingKey } from "@organon/shared/host-routing";
 import { getHostInstallSource, HOST_SERVICE_VERSION } from "../install-source";
 import type { JwtApiAuthProvider } from "../providers/auth/JwtAuthProvider/JwtAuthProvider";
 import type { ApiClient } from "../types";

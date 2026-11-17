@@ -1,19 +1,19 @@
 import { randomBytes } from "node:crypto";
-import type { MicrosoftTeamsConfig } from "@superset/db/schema";
+import type { MicrosoftTeamsConfig } from "@organon/db/schema";
 import {
 	connectionConflict,
 	connectorMethod,
 	orgConnection,
 	requireConnector,
 	upsertConnection,
-} from "@superset/trpc/connectors";
+} from "@organon/trpc/connectors";
 import {
 	acquireAppToken,
 	deleteTeamsSubscriptions,
 	ensureTeamsSubscriptions,
 	graphRequest,
 	microsoftCredentials,
-} from "@superset/trpc/integrations/microsoft-teams";
+} from "@organon/trpc/integrations/microsoft-teams";
 
 import { env } from "@/env";
 import { posthog } from "@/lib/analytics";

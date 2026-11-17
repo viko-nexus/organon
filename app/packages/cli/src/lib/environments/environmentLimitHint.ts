@@ -1,4 +1,4 @@
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 
 const LIMIT_REACHED = "serverError.environment.limitReached";
 
@@ -8,7 +8,7 @@ export function environmentLimitHint(error: unknown): never {
 	if (data?.i18nKey === LIMIT_REACHED && error instanceof Error) {
 		throw new CLIError(
 			error.message,
-			"See them with: superset environments list. Archive one with: superset environments archive <id>",
+			"See them with: organon environments list. Archive one with: organon environments archive <id>",
 		);
 	}
 	throw error;

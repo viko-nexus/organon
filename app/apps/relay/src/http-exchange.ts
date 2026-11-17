@@ -2,7 +2,7 @@ import {
 	DIAL_TIMEOUT_MS,
 	type HttpDialFrame,
 	type HttpResponseHeader,
-} from "@superset/shared/tunnel-protocol";
+} from "@organon/shared/tunnel-protocol";
 
 const EXCHANGE_TIMEOUT_MS = DIAL_TIMEOUT_MS + 30_000;
 // Chunked below the Durable Object's per-message ceiling.

@@ -7,7 +7,7 @@ import {
 	type MoveBookResponse,
 	moveBookPath,
 	type WorkspaceMove,
-} from "@superset/shared/move-book";
+} from "@organon/shared/move-book";
 import { TRPCError } from "@trpc/server";
 import { env } from "../../env";
 

@@ -1,12 +1,12 @@
 import { Trans } from "@lingui/react/macro";
-import { AvatarStack } from "@superset/ui/atoms/AvatarStack";
+import { AvatarStack } from "@organon/ui/atoms/AvatarStack";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import type { ReactNode } from "react";
 import { LuCheck, LuCircleUser, LuUserPlus } from "react-icons/lu";
 

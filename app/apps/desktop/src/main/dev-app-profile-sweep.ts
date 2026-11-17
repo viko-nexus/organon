@@ -4,13 +4,13 @@ import {
 	isDevAppProfileDirName,
 	isProfileLockHeld,
 	isStrandedDevAppProfile,
-} from "@superset/shared/dev-app-profile";
+} from "@organon/shared/dev-app-profile";
 import { app } from "electron";
 
 const IS_DEV = process.env.NODE_ENV === "development";
 
 /**
- * Dev builds rename the app to `Superset (<workspace name>)` so several
+ * Dev builds rename the app to `Organon (<workspace name>)` so several
  * worktrees are distinguishable, which moves userData and mints a Chromium
  * profile per workspace — 89.3GB across 347 directories on one machine, none
  * of them ever removed.
@@ -19,7 +19,7 @@ const IS_DEV = process.env.NODE_ENV === "development";
  * app. This sweep catches everything else: worktrees removed by hand, deletes
  * that failed midway, and profiles minted by builds predating that step. What
  * counts as stranded (and how old is old enough) lives in
- * `@superset/shared/dev-app-profile` alongside the name derivation.
+ * `@organon/shared/dev-app-profile` alongside the name derivation.
  *
  * Age alone does not prove a profile is idle, so a live Chromium lock vetoes
  * removal — see isProfileLockHeld.

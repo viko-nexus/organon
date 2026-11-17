@@ -1,4 +1,4 @@
-import { normalizeWorkspaceTags } from "@superset/shared/workspace-tags";
+import { normalizeWorkspaceTags } from "@organon/shared/workspace-tags";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { useDashboardSidebarSectionRename } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/components/DashboardSidebarSectionRenameContext";

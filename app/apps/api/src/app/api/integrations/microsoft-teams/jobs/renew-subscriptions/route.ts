@@ -1,5 +1,5 @@
-import { connectorConnections } from "@superset/trpc/connectors";
-import { ensureTeamsSubscriptions } from "@superset/trpc/integrations/microsoft-teams";
+import { connectorConnections } from "@organon/trpc/connectors";
+import { ensureTeamsSubscriptions } from "@organon/trpc/integrations/microsoft-teams";
 
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 

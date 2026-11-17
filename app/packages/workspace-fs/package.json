@@ -1,5 +1,5 @@
 {
-	"name": "@superset/workspace-fs",
+	"name": "@organon/workspace-fs",
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
@@ -42,7 +42,7 @@
 		"picomatch": "4.0.4"
 	},
 	"devDependencies": {
-		"@superset/typescript": "workspace:*",
+		"@organon/typescript": "workspace:*",
 		"@types/node": "24.12.0",
 		"@types/picomatch": "4.0.2",
 		"bun-types": "1.4.3",

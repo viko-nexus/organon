@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import { TRPCClientError } from "@trpc/client";
 import { archiveOnHost, reportHostOutcomes } from "./archiveOnHost";
 

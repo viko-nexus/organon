@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="full" alt="Claude dan OpenCode bekerja paralel di workspace Paradev dengan diff langsung" src="../apps/marketing/public/images/readme-hero.gif" />
+<img width="full" alt="Claude dan OpenCode bekerja paralel di workspace Organon dengan diff langsung" src="../apps/marketing/public/images/readme-hero.gif" />
 
 ### Jalankan 100+ Agen Coding Secara Paralel
 
@@ -14,10 +14,10 @@
 
 *Ini adalah terjemahan dari README bahasa Inggris, yang menjadi acuan resmi.*
 
-[![GitHub stars](https://img.shields.io/github/stars/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
-[![GitHub release](https://img.shields.io/github/v/release/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
+[![GitHub stars](https://img.shields.io/github/stars/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
+[![GitHub release](https://img.shields.io/github/v/release/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](../LICENSE.md)
-[![Twitter](https://img.shields.io/badge/@paradevai-555?logo=x)](https://x.com/paradevai)
+[![Twitter](https://img.shields.io/badge/@organonai-555?logo=x)](https://x.com/organonai)
 [![Discord](https://img.shields.io/badge/Discord-555?logo=discord)](https://discord.gg/cZeD9WYcV7)
 
 <br />
@@ -36,7 +36,7 @@ Habiskan waktu Anda untuk shipping, bukan menunggu.
 
 ## Coding 10x Lebih Cepat Tanpa Biaya Berpindah Konteks
 
-Paradev menjalankan agen coding berbasis CLI secara paralel di git worktree yang terisolasi, dengan alur kerja terminal, review, dan buka-di-editor bawaan.
+Organon menjalankan agen coding berbasis CLI secara paralel di git worktree yang terisolasi, dengan alur kerja terminal, review, dan buka-di-editor bawaan.
 
 - **Jalankan banyak agen sekaligus** tanpa beban berpindah konteks
 - **Isolasi tiap tugas** di git worktree-nya sendiri sehingga agen tidak saling mengganggu
@@ -151,15 +151,15 @@ Hubungkan mesin lain dan akses workspace-nya dari mana saja: aplikasi desktop, C
 <tr>
 <td width="50%" valign="middle">
 
-### Paradev CLI
+### Organon CLI
 
-Skrip dari shell mana pun: buat workspace, luncurkan agen, baca terminal mereka, dan kelola otomatisasi dengan satu binary. Kalau sebuah agen bisa menjalankan perintah, ia bisa mengendalikan Paradev.
+Skrip dari shell mana pun: buat workspace, luncurkan agen, baca terminal mereka, dan kelola otomatisasi dengan satu binary. Kalau sebuah agen bisa menjalankan perintah, ia bisa mengendalikan Organon.
 
 [Dokumentasi →](https://docs.paradev.com/cli/getting-started)
 
 </td>
 <td width="50%">
-  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="Membuat workspace dan meluncurkan agen dari Paradev CLI" width="100%" /></a>
+  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="Membuat workspace dan meluncurkan agen dari Organon CLI" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -180,7 +180,7 @@ Lompat ke workspace, aksi, atau pengaturan mana pun dari satu kotak pencarian.
 
 **Juga sudah termasuk:**
 
-- **[Skill bawaan](https://docs.paradev.com/skills)**: agen sudah dimuat dengan skill `superset:*` (mengorkestrasi agen paralel, menjadwalkan otomatisasi, mengirim umpan balik, mendiagnosis masalah), disediakan otomatis saat diluncurkan
+- **[Skill bawaan](https://docs.paradev.com/skills)**: agen sudah dimuat dengan skill `organon:*` (mengorkestrasi agen paralel, menjadwalkan otomatisasi, mengirim umpan balik, mendiagnosis masalah), disediakan otomatis saat diluncurkan
 - **[Pemilih model & agen kustom](https://docs.paradev.com/agent-integration)**: pilih model dan tingkat penalaran saat meluncurkan, dan tambahkan agen terminal apa pun dengan ikonnya sendiri
 - **[Skrip setup workspace](https://docs.paradev.com/setup-teardown-scripts)**: otomatiskan setup env, instalasi dependensi, dan server dev per workspace
 - **[Preset terminal](https://docs.paradev.com/terminal-presets)**: simpan tata letak agen dan shell lalu buka dengan satu tekanan tombol
@@ -193,7 +193,7 @@ Lompat ke workspace, aksi, atau pengaturan mana pun dari satu kotak pencarian.
 
 ## Agen yang Didukung
 
-Paradev bekerja dengan agen coding berbasis CLI apa pun, termasuk:
+Organon bekerja dengan agen coding berbasis CLI apa pun, termasuk:
 
 | Agen | Status |
 |:------|:-------|
@@ -220,7 +220,7 @@ Paradev bekerja dengan agen coding berbasis CLI apa pun, termasuk:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Didukung penuh |
 | Agen CLI lainnya | Bekerja tanpa konfigurasi |
 
-Kalau bisa berjalan di terminal, ia bisa berjalan di Paradev
+Kalau bisa berjalan di terminal, ia bisa berjalan di Organon
 
 Agen mendapat lebih dari sekadar terminal:
 
@@ -237,8 +237,8 @@ Setiap permukaan berbicara dengan workspace yang sama, jadi Anda bisa memulai tu
 | Permukaan | Yang Anda dapat |
 |:--------|:-------------|
 | [**Aplikasi Desktop**](https://github.com/paradevai/paradev/releases/latest) | IDE lengkap: terminal, diff viewer, browser dalam aplikasi, otomatisasi |
-| [**CLI**](https://docs.paradev.com/cli/getting-started) | Satu binary `superset` untuk mengelola workspace, agen, terminal, dan host dari shell mana pun |
-| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | Kendalikan Paradev secara programatik dengan [`@superset_sh/sdk`](https://www.npmjs.com/package/@superset_sh/sdk) dari Node, Bun, atau Deno |
+| [**CLI**](https://docs.paradev.com/cli/getting-started) | Satu binary `organon` untuk mengelola workspace, agen, terminal, dan host dari shell mana pun |
+| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | Kendalikan Organon secara programatik dengan [`@organon_sh/sdk`](https://www.npmjs.com/package/@organon_sh/sdk) dari Node, Bun, atau Deno |
 | [**MCP Server**](https://docs.paradev.com/mcp) | Biarkan Claude Code, Codex, Cursor, dan agen lainnya membuat dan mengelola workspace sendiri |
 
 CLI sudah dibundel dengan aplikasi desktop, atau pasang secara terpisah:
@@ -246,7 +246,7 @@ CLI sudah dibundel dengan aplikasi desktop, atau pasang secara terpisah:
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install organonai/tap/organon
 ```
 
 Aplikasi iOS segera hadir sehingga Anda bisa memantau agen dari ponsel.
@@ -255,17 +255,17 @@ Aplikasi iOS segera hadir sehingga Anda bisa memantau agen dari ponsel.
 
 Unduh aplikasi desktop:
 
-- **macOS**: [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-x64.dmg)
-- **Linux**: [x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Superset-x86_64.AppImage) (eksperimental; macOS adalah target utama)
+- **macOS**: [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-x64.dmg)
+- **Linux**: [x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Organon-x86_64.AppImage) (eksperimental; macOS adalah target utama)
 - **Windows**: belum tersedia
 - [Semua build](https://github.com/paradevai/paradev/releases/latest)
 
-Yang perlu terpasang hanya [Git](https://git-scm.com/). [gh](https://cli.github.com/) bersifat opsional dan membuka alur kerja PR; Paradev menawarkan untuk memasangnya bagi Anda.
+Yang perlu terpasang hanya [Git](https://git-scm.com/). [gh](https://cli.github.com/) bersifat opsional dan membuka alur kerja PR; Organon menawarkan untuk memasangnya bagi Anda.
 
 ## Pengembangan
 
-Ingin mengutak-atik Paradev atau menyumbang PR? Clone repositorinya, tambahkan ke
-aplikasi Paradev yang terpasang, lalu buat workspace untuk perubahan Anda:
+Ingin mengutak-atik Organon atau menyumbang PR? Clone repositorinya, tambahkan ke
+aplikasi Organon yang terpasang, lalu buat workspace untuk perubahan Anda:
 
 ```bash
 git clone https://github.com/paradevai/paradev.git
@@ -274,17 +274,17 @@ git clone https://github.com/paradevai/paradev.git
 Lalu jalankan setup pengembangan dari terminal workspace tersebut:
 
 ```bash
-./.paradev/setup.local.sh
+./.organon/setup.local.sh
 bun run dev
 ```
 
 Jalankan `setup.local.sh` sekali di setiap worktree baru. Skrip ini mengonfigurasi identitas
 aplikasi dan port yang spesifik per workspace, sehingga aplikasi desktop versi pengembangan
-bisa berjalan berdampingan dengan aplikasi Paradev yang terpasang dan worktree pengembangan lainnya.
+bisa berjalan berdampingan dengan aplikasi Organon yang terpasang dan worktree pengembangan lainnya.
 
 Tidak perlu akun Neon atau kredensial pihak ketiga. `setup.local.sh` menyiapkan
 stack Postgres + Electric lokal via Docker dan mengisi akun dev. Masuk
-dengan tombol **"Sign in as dev"** (atau `admin@local.test` / `supersetdev`).
+dengan tombol **"Sign in as dev"** (atau `admin@local.test` / `organondev`).
 
 Prasyarat: [Bun](https://bun.sh/) v1.4.3+ (dipatok di `.bun-version`), `docker`, `jq`, dan `caddy`, yang dijalankan `bun dev` sebagai proxy HTTPS lokal (`brew install jq caddy && caddy trust`).
 
@@ -292,13 +292,13 @@ Lihat [**DEVELOPMENT.md**](../DEVELOPMENT.md) untuk panduan lengkap: apa yang di
 
 ## Konfigurasi
 
-Konfigurasikan skrip setup, teardown, dan run workspace di `.paradev/config.json`. Lihat [dokumentasi lengkap](https://docs.paradev.com/setup-teardown-scripts).
+Konfigurasikan skrip setup, teardown, dan run workspace di `.organon/config.json`. Lihat [dokumentasi lengkap](https://docs.paradev.com/setup-teardown-scripts).
 
 ```json
 {
-  "setup": ["./.paradev/setup.sh"],
-  "teardown": ["./.paradev/teardown.sh"],
-  "run": ["./.paradev/run.sh"]
+  "setup": ["./.organon/setup.sh"],
+  "teardown": ["./.organon/teardown.sh"],
+  "run": ["./.organon/run.sh"]
 }
 ```
 
@@ -328,15 +328,15 @@ Pintasan keyboard bisa dikustomisasi lewat **Pengaturan → Pintasan Keyboard** 
 Kami menyambut kontribusi! Lihat [CONTRIBUTING.md](../CONTRIBUTING.md) untuk cara menyiapkan lingkungan dan membuka PR. Bug dan permintaan fitur masuk ke [issues](https://github.com/paradevai/paradev/issues).
 
 <a href="https://github.com/paradevai/paradev/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=paradevai/paradev" />
+  <img src="https://contrib.rocks/image?repo=organonai/organon" />
 </a>
 
 ## Komunitas
 
-Bergabunglah dengan komunitas Paradev untuk mendapat bantuan, berbagi umpan balik, dan terhubung dengan pengguna lain:
+Bergabunglah dengan komunitas Organon untuk mendapat bantuan, berbagi umpan balik, dan terhubung dengan pengguna lain:
 
 - **[Discord](https://discord.gg/cZeD9WYcV7)**: mengobrol dengan tim dan komunitas
-- **[Twitter](https://x.com/paradevai)**: ikuti untuk pembaruan dan pengumuman
+- **[Twitter](https://x.com/organonai)**: ikuti untuk pembaruan dan pengumuman
 - **[GitHub Issues](https://github.com/paradevai/paradev/issues)**: laporkan bug dan ajukan permintaan fitur
 - **[GitHub Discussions](https://github.com/paradevai/paradev/discussions)**: ajukan pertanyaan dan bagikan ide
 

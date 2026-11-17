@@ -1,7 +1,7 @@
 import { exec } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
-import { getShellEnv } from "@superset/agent-setup/shell-wrappers";
+import { getShellEnv } from "@organon/agent-setup/shell-wrappers";
 import defaultShell from "default-shell";
 import { env } from "shared/env.shared";
 
@@ -325,7 +325,7 @@ const ALLOWED_ENV_VARS = new Set([
  * These are checked after exact matches fail.
  */
 const ALLOWED_PREFIXES = [
-	"SUPERSET_", // Our own metadata vars
+	"ORGANON_", // Our own metadata vars
 	"LC_", // Locale settings
 ];
 
@@ -355,7 +355,7 @@ function hasAllowedPrefix(key: string, isWindows: boolean): boolean {
 
 /**
  * Build a safe environment by only including allowlisted variables.
- * This prevents Superset app secrets and build-time config from leaking to terminals.
+ * This prevents Organon app secrets and build-time config from leaking to terminals.
  *
  * Threat model: Prevent app secrets (DATABASE_URL, API keys from .env) from leaking.
  * User shell config vars (proxy, tool paths) are intentionally allowed so terminals
@@ -451,14 +451,14 @@ export function buildTerminalEnv(params: {
 		COLORFGBG: colorFgBg,
 		TERM_THEME: termTheme,
 		LANG: locale,
-		SUPERSET_PANE_ID: paneId,
-		SUPERSET_TAB_ID: tabId,
-		SUPERSET_WORKSPACE_ID: workspaceId,
-		SUPERSET_WORKSPACE_NAME: workspaceName || "",
-		SUPERSET_WORKSPACE_PATH: workspacePath || "",
-		SUPERSET_ROOT_PATH: rootPath || "",
+		ORGANON_PANE_ID: paneId,
+		ORGANON_TAB_ID: tabId,
+		ORGANON_WORKSPACE_ID: workspaceId,
+		ORGANON_WORKSPACE_NAME: workspaceName || "",
+		ORGANON_WORKSPACE_PATH: workspacePath || "",
+		ORGANON_ROOT_PATH: rootPath || "",
 		// Environment identifier for dev/prod separation
-		SUPERSET_ENV: env.NODE_ENV === "development" ? "development" : "production",
+		ORGANON_ENV: env.NODE_ENV === "development" ? "development" : "production",
 	};
 
 	delete terminalEnv.GOOGLE_API_KEY;

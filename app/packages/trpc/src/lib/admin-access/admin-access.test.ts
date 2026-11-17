@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { COMPANY } from "@superset/shared/constants";
+import { COMPANY } from "@organon/shared/constants";
 
 import { hasAdminAccess } from "./admin-access";
 

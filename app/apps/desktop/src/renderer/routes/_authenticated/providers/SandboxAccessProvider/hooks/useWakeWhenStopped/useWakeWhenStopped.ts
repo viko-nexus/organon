@@ -1,5 +1,5 @@
-import { probeSandboxHost } from "@superset/shared/sandbox/reach";
-import { watchForStoppedSandbox } from "@superset/shared/sandbox/watch";
+import { probeSandboxHost } from "@organon/shared/sandbox/reach";
+import { watchForStoppedSandbox } from "@organon/shared/sandbox/watch";
 import { useEffect, useRef } from "react";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { sandboxAccess } from "renderer/routes/_authenticated/utils/sandboxAccess";

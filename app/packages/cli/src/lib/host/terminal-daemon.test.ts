@@ -3,12 +3,12 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const originalSupersetHomeDir = process.env.SUPERSET_HOME_DIR;
-const tempHome = mkdtempSync(join(tmpdir(), "superset-cli-ptyd-"));
-process.env.SUPERSET_HOME_DIR = tempHome;
+const originalOrganonHomeDir = process.env.ORGANON_HOME_DIR;
+const tempHome = mkdtempSync(join(tmpdir(), "organon-cli-ptyd-"));
+process.env.ORGANON_HOME_DIR = tempHome;
 
 const { readPtyDaemonManifest, writePtyDaemonManifest } = await import(
-	"@superset/host-service/daemon-manifest"
+	"@organon/host-service/daemon-manifest"
 );
 const { stopTerminalDaemon } = await import("./terminal-daemon");
 
@@ -16,10 +16,10 @@ const spawned: Bun.Subprocess[] = [];
 
 afterAll(() => {
 	for (const child of spawned) child.kill("SIGKILL");
-	if (originalSupersetHomeDir === undefined) {
-		delete process.env.SUPERSET_HOME_DIR;
+	if (originalOrganonHomeDir === undefined) {
+		delete process.env.ORGANON_HOME_DIR;
 	} else {
-		process.env.SUPERSET_HOME_DIR = originalSupersetHomeDir;
+		process.env.ORGANON_HOME_DIR = originalOrganonHomeDir;
 	}
 	rmSync(tempHome, { recursive: true, force: true });
 });

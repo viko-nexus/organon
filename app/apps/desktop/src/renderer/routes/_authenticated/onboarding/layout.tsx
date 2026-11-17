@@ -1,6 +1,6 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { SUPPORTED_LOCALES } from "@superset/i18n";
+import { SUPPORTED_LOCALES } from "@organon/i18n";
 import {
 	createFileRoute,
 	Outlet,
@@ -8,8 +8,8 @@ import {
 	useNavigate,
 } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { OrganonLogo } from "renderer/components/OrganonLogo";
 import { Redirect } from "renderer/components/Redirect";
-import { SupersetLogo } from "renderer/components/SupersetLogo";
 import { authClient } from "renderer/lib/auth-client";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { WindowControlsInset } from "../_dashboard/components/WindowControlsInset";
@@ -31,7 +31,7 @@ const SETUP_STEP = {
 	title: msg({ message: "Connect GitHub" }),
 	subtitle: msg({
 		message:
-			"Paradev uses the GitHub CLI to clone repos and open pull requests. You can also do this later.",
+			"Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later.",
 	}),
 };
 
@@ -137,7 +137,7 @@ function OnboardingFlowLayout() {
 			<div className="flex-1 overflow-auto">
 				{currentStep ? (
 					<div className="mx-auto flex min-h-full w-full max-w-[744px] flex-col px-8 pb-10">
-						<SupersetLogo className="mt-6 h-4 w-auto self-start" />
+						<OrganonLogo className="mt-6 h-4 w-auto self-start" />
 						<div className="flex flex-1 flex-col justify-center gap-6 py-10">
 							<div>
 								<h1 className="font-medium text-foreground text-xl">

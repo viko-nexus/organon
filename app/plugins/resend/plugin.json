@@ -4,7 +4,7 @@
 	"version": "1.0.0",
 	"description": "Send and debug email with Resend: emails, domains, contacts, broadcasts, and inboxes.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -12,7 +12,7 @@
 	"license": "MIT",
 	"keywords": ["resend", "email", "transactional", "domains", "broadcasts"],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Resend",
 				"category": "Developer tools",

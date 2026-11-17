@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import {
 	getAgentEffortSupport,
 	getAgentModelSupport,
-} from "@superset/shared/agent-models";
+} from "@organon/shared/agent-models";
 import { useAgentEffortPreference } from "../useAgentEffortPreference/useAgentEffortPreference";
 import { useAgentModelPreference } from "../useAgentModelPreference/useAgentModelPreference";
 import { useAgentLaunchPreferences } from "./useAgentLaunchPreferences";

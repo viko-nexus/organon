@@ -1,4 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { errorMessage } from "@organon/i18n/errors";
+import { useIsTabVisible } from "@organon/panes";
+import { sanitizePromptForPty } from "@organon/shared/agent-prompt-launch";
+import type { PullRequestDiff } from "@organon/shared/pull-request-diff";
+import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
 import type {
 	CodeViewItem,
 	CodeViewOptions,
@@ -6,12 +12,6 @@ import type {
 	SelectedLineRange,
 } from "@pierre/diffs";
 import { CodeView, type CodeViewHandle } from "@pierre/diffs/react";
-import { errorMessage } from "@superset/i18n/errors";
-import { useIsTabVisible } from "@superset/panes";
-import { sanitizePromptForPty } from "@superset/shared/agent-prompt-launch";
-import type { PullRequestDiff } from "@superset/shared/pull-request-diff";
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {

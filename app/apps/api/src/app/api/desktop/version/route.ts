@@ -1,5 +1,5 @@
-import { db } from "@superset/db";
-import type { DesktopNotice } from "@superset/shared/desktop-notices";
+import { db } from "@organon/db";
+import type { DesktopNotice } from "@organon/shared/desktop-notices";
 
 const MINIMUM_DESKTOP_VERSION = "1.37.0";
 

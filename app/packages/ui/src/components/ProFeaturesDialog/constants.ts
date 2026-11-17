@@ -28,7 +28,7 @@ export const PRO_FEATURES: ProFeature[] = [
 		}),
 		description: msg({
 			message:
-				"Reach this Mac from anywhere via the Paradev relay, or spin up cloud workspaces. Connect from any client.",
+				"Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client.",
 		}),
 		icon: HiOutlineSignal,
 		iconColor: "text-pink-500",
@@ -67,7 +67,7 @@ export const PRO_FEATURES: ProFeature[] = [
 		}),
 		description: msg({
 			message:
-				"Track and manage tasks synced from Linear. Stay on top of your work without leaving Paradev.",
+				"Track and manage tasks synced from Linear. Stay on top of your work without leaving Organon.",
 		}),
 		icon: HiOutlineClipboardDocumentList,
 		iconColor: "text-emerald-500",

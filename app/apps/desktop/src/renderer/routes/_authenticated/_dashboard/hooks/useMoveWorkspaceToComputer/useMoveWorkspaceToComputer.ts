@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { keepMoveAlive } from "@superset/shared/move-book";
+import { keepMoveAlive } from "@organon/shared/move-book";
 import { useCallback } from "react";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
 import { resolveHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";

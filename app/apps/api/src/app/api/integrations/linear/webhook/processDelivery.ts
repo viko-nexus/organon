@@ -1,12 +1,12 @@
 import type { LinearWebhookPayload } from "@linear/sdk/webhooks";
-import { db } from "@superset/db/client";
-import type { SelectConnection } from "@superset/db/schema";
-import { connections, webhookEvents } from "@superset/db/schema";
-import { accountConnections } from "@superset/trpc/connectors";
+import { db } from "@organon/db/client";
+import type { SelectConnection } from "@organon/db/schema";
+import { connections, webhookEvents } from "@organon/db/schema";
+import { accountConnections } from "@organon/trpc/connectors";
 import {
 	organizationSyncs,
 	syncingOrganizationIds,
-} from "@superset/trpc/sync-policy";
+} from "@organon/trpc/sync-policy";
 import { and, eq, isNull } from "drizzle-orm";
 import { ingestAutomationEvent } from "@/lib/automations/ingestAutomationEvent";
 import { recordWebhookDelivery } from "@/lib/ingest/recordWebhookDelivery";
@@ -30,7 +30,7 @@ export interface DeliveryResult {
 }
 
 /**
- * Whether any syncing Superset organization is still connected to this Linear
+ * Whether any syncing Organon organization is still connected to this Linear
  * organization.
  *
  * The accept path keeps this one indexed lookup so a delivery nobody
@@ -59,7 +59,7 @@ export async function hasActiveSubscriber(
 }
 
 /**
- * Everything one Linear delivery owes every Superset organization connected to
+ * Everything one Linear delivery owes every Organon organization connected to
  * that Linear organization. Runs off the request path, after the webhook has
  * been recorded and acknowledged.
  *
@@ -79,7 +79,7 @@ export async function processDelivery({
 	deliveryId: string | null;
 }): Promise<DeliveryResult> {
 	const connected = await accountConnections("linear", payload.organizationId);
-	// One Linear organization fans out to every Superset organization connected
+	// One Linear organization fans out to every Organon organization connected
 	// to it, and they need not share a plan: the iced ones are dropped here
 	// rather than at the route, which only knows that somebody syncing is
 	// subscribed.
@@ -131,7 +131,7 @@ async function processForConnection(
 	deliveryId: string | null,
 	connection: SelectConnection,
 ): Promise<ConnectionResult> {
-	// One webhookEvents row per (Linear event × Superset connection) so each
+	// One webhookEvents row per (Linear event × Organon connection) so each
 	// tenant's processing status is independently retryable, and so a retried
 	// delivery only re-runs the connections that have not finished.
 	const eventId = connectionEventId(

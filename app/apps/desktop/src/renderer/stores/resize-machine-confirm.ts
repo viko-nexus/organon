@@ -1,4 +1,4 @@
-import type { MachineSize } from "@superset/shared/billing";
+import type { MachineSize } from "@organon/shared/billing";
 import { create } from "zustand";
 
 interface ResizeMachineConfirmState {

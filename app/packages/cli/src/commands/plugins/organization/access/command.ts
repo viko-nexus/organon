@@ -1,8 +1,8 @@
-import { CLIError, positional, string } from "@superset/cli-framework";
+import { CLIError, positional, string } from "@organon/cli-framework";
 import {
 	ORGANIZATION_PLUGIN_ACCESS,
 	type OrganizationPluginPolicy,
-} from "@superset/shared/plugins";
+} from "@organon/shared/plugins";
 import { command } from "../../../../lib/command";
 
 const access = () =>
@@ -24,7 +24,7 @@ export default command({
 		if (!plugin) {
 			throw new CLIError(
 				`Your organization has no plugin "${name}".`,
-				"See what it has: superset plugins organization list",
+				"See what it has: organon plugins organization list",
 			);
 		}
 		const policy: OrganizationPluginPolicy = { ...plugin.policy };

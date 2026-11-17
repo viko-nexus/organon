@@ -1,16 +1,16 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createServer, type Server } from "node:http";
-import { CLIError } from "@superset/cli-framework";
-import { readOAuthErrorCode } from "@superset/shared/oauth-refresh";
+import { CLIError } from "@organon/cli-framework";
+import { readOAuthErrorCode } from "@organon/shared/oauth-refresh";
 import { env } from "./env";
 import { canReachDesktop, openUrl } from "./open-url";
 
-const CLIENT_ID = "superset-cli";
+const CLIENT_ID = "organon-cli";
 const PASTE_REDIRECT_PATH = "/cli/auth/code";
 const SCOPE = "openid profile email offline_access";
 const LOOPBACK_PORTS = [51789, 51790, 51791, 51792, 51793];
 const CALLBACK_TIMEOUT_MS = 5 * 60 * 1000;
-const LOGIN_AGAIN_SUGGESTION = "Run `superset auth login` again.";
+const LOGIN_AGAIN_SUGGESTION = "Run `organon auth login` again.";
 
 export interface LoginResult {
 	accessToken: string;
@@ -40,7 +40,7 @@ function generateState(): string {
 }
 
 export function getWebUrl(): string {
-	return env.SUPERSET_WEB_URL;
+	return env.ORGANON_WEB_URL;
 }
 
 export function getPasteRedirectUri(): string {
@@ -140,7 +140,7 @@ function waitForCallback({
 			}
 			response
 				.writeHead(200, { "Content-Type": "text/html" })
-				.end("<h1>Signed in to Paradev CLI</h1><p>You can close this tab.</p>");
+				.end("<h1>Signed in to Organon CLI</h1><p>You can close this tab.</p>");
 			finish(null, code);
 		});
 	});
@@ -251,7 +251,7 @@ export class TokenRefreshHttpError extends CLIError {
 export async function refreshAccessToken(
 	refreshToken: string,
 ): Promise<LoginResult> {
-	const apiUrl = env.SUPERSET_API_URL;
+	const apiUrl = env.ORGANON_API_URL;
 	const response = await fetch(`${apiUrl}/api/auth/oauth2/token`, {
 		method: "POST",
 		signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
@@ -290,7 +290,7 @@ export async function login(
 	signal: AbortSignal,
 	callbacks: LoginCallbacks,
 ): Promise<LoginResult> {
-	const apiUrl = env.SUPERSET_API_URL;
+	const apiUrl = env.ORGANON_API_URL;
 
 	const codeVerifier = generateCodeVerifier();
 	const codeChallenge = generateCodeChallenge(codeVerifier);
@@ -382,7 +382,7 @@ export async function login(
 						if (returnedState !== state) {
 							throw new CLIError(
 								"State mismatch",
-								"The pasted code does not match this login attempt. Run `superset auth login` again.",
+								"The pasted code does not match this login attempt. Run `organon auth login` again.",
 							);
 						}
 						settle(() => {

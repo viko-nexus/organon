@@ -1,8 +1,8 @@
 import type { CallToolResult, Tool } from "@modelcontextprotocol/sdk/types.js";
 import {
-	isSupersetHosted,
-	type SupersetHostedPlugin,
-} from "@superset/shared/plugins";
+	isOrganonHosted,
+	type OrganonHostedPlugin,
+} from "@organon/shared/plugins";
 import type { ConnectionSecrets } from "../../../lib/connectors/upsert";
 import { gmailServer } from "./gmail";
 import { googleCalendarServer } from "./google-calendar";
@@ -20,7 +20,7 @@ export interface FirstPartyServer {
 }
 
 export const FIRST_PARTY_SERVERS: Record<
-	SupersetHostedPlugin,
+	OrganonHostedPlugin,
 	FirstPartyServer
 > = {
 	gmail: gmailServer,
@@ -30,7 +30,7 @@ export const FIRST_PARTY_SERVERS: Record<
 };
 
 export function firstPartyServer(name: string): FirstPartyServer | undefined {
-	return isSupersetHosted(name)
-		? FIRST_PARTY_SERVERS[name as SupersetHostedPlugin]
+	return isOrganonHosted(name)
+		? FIRST_PARTY_SERVERS[name as OrganonHostedPlugin]
 		: undefined;
 }

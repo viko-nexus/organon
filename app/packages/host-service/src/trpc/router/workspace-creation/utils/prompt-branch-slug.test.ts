@@ -57,7 +57,7 @@ const leaks: Array<[string, string]> = [
 	["open localhost:3000/settings and fix layout", "open-fix-layout"],
 	["connect to postgres://admin:s3cret@db.internal:5432/app", "connect"],
 	[
-		"clone git@github.com:superset-sh/superset.git and run tests",
+		"clone git@github.com:organon-sh/organon.git and run tests",
 		"clone-run-tests",
 	],
 	["email jane.doe@acme.io about the invoice bug", "email-invoice-bug"],
@@ -67,7 +67,7 @@ const leaks: Array<[string, string]> = [
 		"@src/components/Button.tsx make the hover state darker",
 		"hover-state-darker",
 	],
-	["fix crash in /Users/kietho/workplace/superset/src/main.ts", "fix-crash"],
+	["fix crash in /Users/kietho/workplace/organon/src/main.ts", "fix-crash"],
 	["C:\\Users\\kiet\\project\\main.ts crashes on windows", "crashes-windows"],
 	["update ~/.zshrc aliases", "update-aliases"],
 	["fix ./scripts/release.sh", "fix"],

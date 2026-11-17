@@ -20,7 +20,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { Server } from "@superset/pty-daemon";
+import { Server } from "@organon/pty-daemon";
 import { createDb, type HostDb } from "../db/index.ts";
 import { projects, workspaces } from "../db/schema.ts";
 import { disposeDaemonClient } from "./daemon-client-singleton.ts";
@@ -61,8 +61,8 @@ const ZSH = findOnPath("zsh");
 // The harness overwrites process-wide env; restore whatever was there so this
 // suite composes with others in the same node --test invocation.
 const OVERRIDDEN_ENV_KEYS = [
-	"SUPERSET_PTY_DAEMON_SOCKET",
-	"SUPERSET_HOME_DIR",
+	"ORGANON_PTY_DAEMON_SOCKET",
+	"ORGANON_HOME_DIR",
 	"HOST_SERVICE_VERSION",
 	"NODE_ENV",
 ] as const;
@@ -79,18 +79,18 @@ let workspaceId: string;
  * through .zshenv/.zprofile/.zshrc, marker hook registered last in .zlogin.
  */
 function writeZshWrappers(zshDir: string): void {
-	const SAVE = `_superset_saved_env="$(export -p 2>/dev/null | grep ' SUPERSET_')"`;
-	const RESTORE = `eval "$_superset_saved_env" 2>/dev/null || true`;
+	const SAVE = `_organon_saved_env="$(export -p 2>/dev/null | grep ' ORGANON_')"`;
+	const RESTORE = `eval "$_organon_saved_env" 2>/dev/null || true`;
 	const quoted = `'${zshDir}'`;
 	fs.mkdirSync(zshDir, { recursive: true });
 	const sourceUser = (file: string, guard?: string) =>
 		[
 			SAVE,
-			`_superset_home="\${SUPERSET_ORIG_ZDOTDIR:-$HOME}"`,
-			`export ZDOTDIR="$_superset_home"`,
+			`_organon_home="\${ORGANON_ORIG_ZDOTDIR:-$HOME}"`,
+			`export ZDOTDIR="$_organon_home"`,
 			guard
-				? `if [[ -o interactive ]]; then\n  [[ -f "$_superset_home/${file}" ]] && source "$_superset_home/${file}"\nfi`
-				: `[[ -f "$_superset_home/${file}" ]] && source "$_superset_home/${file}"`,
+				? `if [[ -o interactive ]]; then\n  [[ -f "$_organon_home/${file}" ]] && source "$_organon_home/${file}"\nfi`
+				: `[[ -f "$_organon_home/${file}" ]] && source "$_organon_home/${file}"`,
 			RESTORE,
 		].join("\n");
 	fs.writeFileSync(
@@ -108,11 +108,11 @@ function writeZshWrappers(zshDir: string): void {
 	fs.writeFileSync(
 		path.join(zshDir, ".zlogin"),
 		`${sourceUser(".zlogin", "interactive")}
-__superset_prompt_mark() {
-  printf "\\033]777;superset-shell-ready\\007\\033]133;A\\007"
+__organon_prompt_mark() {
+  printf "\\033]777;organon-shell-ready\\007\\033]133;A\\007"
 }
-precmd_functions=(\${precmd_functions[@]} __superset_prompt_mark)
-export ZDOTDIR="$_superset_home"
+precmd_functions=(\${precmd_functions[@]} __organon_prompt_mark)
+export ZDOTDIR="$_organon_home"
 `,
 	);
 }
@@ -170,8 +170,8 @@ before(async () => {
 	await server.listen();
 
 	for (const key of OVERRIDDEN_ENV_KEYS) savedEnv.set(key, process.env[key]);
-	process.env.SUPERSET_PTY_DAEMON_SOCKET = SOCK;
-	process.env.SUPERSET_HOME_DIR = TEST_HOME;
+	process.env.ORGANON_PTY_DAEMON_SOCKET = SOCK;
+	process.env.ORGANON_HOME_DIR = TEST_HOME;
 	process.env.HOST_SERVICE_VERSION = "0.0.0-shellready-e2e";
 	process.env.NODE_ENV = "development";
 
@@ -225,7 +225,7 @@ describe("shell-ready evidence learning", () => {
 			assert.equal(
 				shellLaunchExpectsReadyMarker({
 					shell: ZSH,
-					supersetHomeDir: TEST_HOME,
+					organonHomeDir: TEST_HOME,
 				}),
 				true,
 				"wrapper files should make the launch marker-backed",

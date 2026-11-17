@@ -1,4 +1,4 @@
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import {
 	handles,
 	leaderboardDaily,
@@ -7,7 +7,7 @@ import {
 	publicProfiles,
 	userIdentities,
 	users,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { TRPCError } from "@trpc/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";

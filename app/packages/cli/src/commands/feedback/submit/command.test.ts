@@ -61,7 +61,7 @@ function writeFixture(name: string, content: Buffer): string {
 }
 
 beforeEach(() => {
-	dir = mkdtempSync(join(tmpdir(), "superset-feedback-"));
+	dir = mkdtempSync(join(tmpdir(), "organon-feedback-"));
 	submitted = undefined;
 	reject = undefined;
 	stderr = [];

@@ -1,4 +1,4 @@
-import { parseOriginList } from "@superset/shared/origin-list";
+import { parseOriginList } from "@organon/shared/origin-list";
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 

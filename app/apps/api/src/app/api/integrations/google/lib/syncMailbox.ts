@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { automationEvents, type SelectConnection } from "@superset/db/schema";
-import type { GmailMatchableEvent } from "@superset/shared/automation-matching";
+import { db } from "@organon/db/client";
+import { automationEvents, type SelectConnection } from "@organon/db/schema";
+import type { GmailMatchableEvent } from "@organon/shared/automation-matching";
 import {
 	type GmailMessage,
 	getMessage,
@@ -11,7 +11,7 @@ import {
 	messageHasAttachment,
 	parseAddresses,
 	patchGmailState,
-} from "@superset/trpc/integrations/google";
+} from "@organon/trpc/integrations/google";
 import { and, eq, inArray } from "drizzle-orm";
 import {
 	ingestAutomationEvent,

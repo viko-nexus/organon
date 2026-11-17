@@ -1,7 +1,7 @@
 import {
 	TerminalModes,
 	type TerminalModesSnapshot,
-} from "@superset/pty-daemon/terminal-modes";
+} from "@organon/pty-daemon/terminal-modes";
 import { HeadlessTerminal } from "./headless-xterm.ts";
 
 export interface ModeTracker {

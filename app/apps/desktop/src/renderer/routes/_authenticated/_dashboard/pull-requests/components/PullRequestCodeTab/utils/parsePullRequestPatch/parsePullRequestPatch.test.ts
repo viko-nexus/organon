@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
+import { fetchPullRequestFilesDiff } from "@organon/shared/pull-request-diff";
 import { parsePatchFiles } from "@pierre/diffs";
-import { fetchPullRequestFilesDiff } from "@superset/shared/pull-request-diff";
 import { parsePullRequestPatch } from "./parsePullRequestPatch";
 
 test.each([

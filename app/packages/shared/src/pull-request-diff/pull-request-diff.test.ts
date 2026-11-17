@@ -64,7 +64,7 @@ async function applyPatch(
 	originals: Record<string, string>,
 	expected: Record<string, string | null>,
 ) {
-	const directory = await mkdtemp(join(tmpdir(), "superset-api-patch-test-"));
+	const directory = await mkdtemp(join(tmpdir(), "organon-api-patch-test-"));
 	try {
 		await Promise.all(
 			Object.entries(originals).map(([path, contents]) =>

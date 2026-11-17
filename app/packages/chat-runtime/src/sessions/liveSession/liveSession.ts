@@ -4,7 +4,7 @@ import {
 	CONTINUE_PROMPT,
 	sessionSelections,
 	userStopOf,
-} from "@superset/chat/core";
+} from "@organon/chat/core";
 import {
 	type DiscoverSessionsResult,
 	type DurableEvent,
@@ -20,7 +20,7 @@ import {
 	type UserContent,
 	type UserMessage,
 	wrapHiddenText,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import type { SessionCheckpoints } from "../../checkpoints";
 import type {
 	AdapterEvent,
@@ -302,7 +302,7 @@ export class LiveSession {
 	 */
 	/**
 	 * What the agent's replay of history cannot know, taken from the session
-	 * this one replaces. Its replay reports commands Paradev stopped as failed,
+	 * this one replaces. Its replay reports commands Organon stopped as failed,
 	 * and replays the stop notes a shutdown made the agent write.
 	 */
 	carryFrom(replaced: CarriedSession): void {

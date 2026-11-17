@@ -8,20 +8,20 @@ import {
 	recordShellReadyMarkerEvidence,
 } from "./shell-ready-evidence";
 
-const originalHomeDir = process.env.SUPERSET_HOME_DIR;
+const originalHomeDir = process.env.ORGANON_HOME_DIR;
 let tmpDir: string;
 
 beforeEach(() => {
 	tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "shell-ready-evidence-"));
-	process.env.SUPERSET_HOME_DIR = tmpDir;
+	process.env.ORGANON_HOME_DIR = tmpDir;
 	__resetShellReadyEvidenceForTesting();
 });
 
 afterEach(() => {
 	if (originalHomeDir === undefined) {
-		delete process.env.SUPERSET_HOME_DIR;
+		delete process.env.ORGANON_HOME_DIR;
 	} else {
-		process.env.SUPERSET_HOME_DIR = originalHomeDir;
+		process.env.ORGANON_HOME_DIR = originalHomeDir;
 	}
 	__resetShellReadyEvidenceForTesting();
 	fs.rmSync(tmpDir, { recursive: true, force: true });

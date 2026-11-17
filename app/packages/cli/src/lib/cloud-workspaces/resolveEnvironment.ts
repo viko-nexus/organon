@@ -1,10 +1,10 @@
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import {
 	describeEnvironments,
 	type SelectableEnvironment,
 	selectCloudEnvironment,
 	startableCloudEnvironments,
-} from "@superset/shared/cloud-environments";
+} from "@organon/shared/cloud-environments";
 
 /**
  * Environments are created in the desktop app, so a miss lists what exists —
@@ -18,7 +18,7 @@ export function resolveCloudEnvironment<T extends SelectableEnvironment>(
 	if (startable.length === 0) {
 		throw new CLIError(
 			"No environment with repositories in this organization",
-			"Create one with: superset environments create",
+			"Create one with: organon environments create",
 		);
 	}
 

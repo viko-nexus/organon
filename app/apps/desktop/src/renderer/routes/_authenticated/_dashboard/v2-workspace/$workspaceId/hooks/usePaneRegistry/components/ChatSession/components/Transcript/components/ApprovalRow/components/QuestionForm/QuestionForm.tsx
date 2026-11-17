@@ -5,14 +5,14 @@ import {
 	isInvalidNumber,
 	isPageAnswered,
 	questionPages,
-} from "@superset/chat/core";
+} from "@organon/chat/core";
 import type {
 	ApprovalRequest,
 	Decision,
 	FormField,
-} from "@superset/chat/protocol";
-import { Button } from "@superset/ui/button";
-import { cn } from "@superset/ui/utils";
+} from "@organon/chat/protocol";
+import { Button } from "@organon/ui/button";
+import { cn } from "@organon/ui/utils";
 import {
 	ArrowLeft,
 	ArrowRight,

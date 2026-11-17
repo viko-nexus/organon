@@ -54,7 +54,7 @@ function expiredTarget(): PluginTarget {
 		plugin: "gmail",
 		version: "1.0.0",
 		connector: "google",
-		connectUrl: "https://api.superset.test/api/connectors/google/connect",
+		connectUrl: "https://api.organon.test/api/connectors/google/connect",
 		reason: "the token expired",
 	};
 }
@@ -115,11 +115,11 @@ describe("a plugin server with two accounts", () => {
 				string,
 				Record<string, unknown>
 			>;
-			expect(properties.superset_account.enum).toEqual([
+			expect(properties.organon_account.enum).toEqual([
 				"id-personal",
 				"id-work",
 			]);
-			expect(tools[0].inputSchema.required).toContain("superset_account");
+			expect(tools[0].inputSchema.required).toContain("organon_account");
 			expect(client.getInstructions()).toContain("2 accounts");
 		} finally {
 			await close();
@@ -135,7 +135,7 @@ describe("a plugin server with two accounts", () => {
 		try {
 			const result = await client.callTool({
 				name: "send_email",
-				arguments: { superset_account: "id-personal", body: "hi" },
+				arguments: { organon_account: "id-personal", body: "hi" },
 			});
 
 			expect(calls).toHaveLength(1);
@@ -146,7 +146,7 @@ describe("a plugin server with two accounts", () => {
 			expect(JSON.stringify(result.content)).toContain(
 				"(acted as satya@gmail.com)",
 			);
-			expect(result._meta).toMatchObject({ superset_account: "id-personal" });
+			expect(result._meta).toMatchObject({ organon_account: "id-personal" });
 		} finally {
 			await close();
 		}
@@ -161,7 +161,7 @@ describe("a plugin server with two accounts", () => {
 		try {
 			await client.callTool({
 				name: "send_email",
-				arguments: { superset_account: "work", body: "hi" },
+				arguments: { organon_account: "work", body: "hi" },
 			});
 			expect(calls[0].credential).toBe("token-id-work");
 		} finally {
@@ -182,7 +182,7 @@ describe("a plugin server with two accounts", () => {
 			});
 
 			expect(result.isError).toBe(true);
-			expect(JSON.stringify(result.content)).toContain("pass superset_account");
+			expect(JSON.stringify(result.content)).toContain("pass organon_account");
 			expect(JSON.stringify(result.content)).toContain("id-work (work)");
 			expect(calls).toHaveLength(0);
 		} finally {
@@ -199,7 +199,7 @@ describe("a plugin server with two accounts", () => {
 		try {
 			const result = await client.callTool({
 				name: "send_email",
-				arguments: { superset_account: "id-someone-else", body: "hi" },
+				arguments: { organon_account: "id-someone-else", body: "hi" },
 			});
 
 			expect(result.isError).toBe(true);
@@ -223,7 +223,7 @@ describe("a plugin server with two accounts", () => {
 		try {
 			const expired = await client.callTool({
 				name: "send_email",
-				arguments: { superset_account: "id-personal", body: "hi" },
+				arguments: { organon_account: "id-personal", body: "hi" },
 			});
 			expect(expired.isError).toBe(true);
 			expect(JSON.stringify(expired.content)).toContain(
@@ -235,7 +235,7 @@ describe("a plugin server with two accounts", () => {
 
 			const live = await client.callTool({
 				name: "send_email",
-				arguments: { superset_account: "id-work", body: "hi" },
+				arguments: { organon_account: "id-work", body: "hi" },
 			});
 			expect(live.isError).toBeFalsy();
 			expect(calls).toHaveLength(1);
@@ -255,7 +255,7 @@ describe("a plugin server with two accounts", () => {
 		try {
 			const { tools } = await client.listTools();
 			expect(tools).toHaveLength(1);
-			expect(tools[0].inputSchema.required).toContain("superset_account");
+			expect(tools[0].inputSchema.required).toContain("organon_account");
 		} finally {
 			await close();
 		}
@@ -270,7 +270,7 @@ describe("a plugin server with one account", () => {
 		try {
 			const { tools } = await client.listTools();
 			expect(tools[0].inputSchema.properties).not.toHaveProperty(
-				"superset_account",
+				"organon_account",
 			);
 			expect(tools[0].inputSchema.required).toEqual(["body"]);
 
@@ -310,7 +310,7 @@ describe("which account the tool list comes from", () => {
 				string,
 				{ enum: string[] }
 			>;
-			expect(properties.superset_account.enum).toEqual([
+			expect(properties.organon_account.enum).toEqual([
 				"id-personal",
 				"id-work",
 			]);
@@ -335,7 +335,7 @@ describe("which account the tool list comes from", () => {
 				{ enum: string[] }
 			>;
 
-			expect(properties.superset_account.enum).toEqual(["id-work"]);
+			expect(properties.organon_account.enum).toEqual(["id-work"]);
 		} finally {
 			await close();
 		}
@@ -357,7 +357,7 @@ describe("which account the tool list comes from", () => {
 				{ enum: string[] }
 			>;
 
-			expect(properties.superset_account.enum).toEqual([
+			expect(properties.organon_account.enum).toEqual([
 				"id-personal",
 				"id-work",
 			]);
@@ -424,7 +424,7 @@ describe("a vendor rejecting the credential mid-session", () => {
 		try {
 			const result = await client.callTool({
 				name: "send_email",
-				arguments: { superset_account: "id-personal", body: "hi" },
+				arguments: { organon_account: "id-personal", body: "hi" },
 			});
 
 			expect(result.isError).toBe(true);
@@ -469,7 +469,7 @@ describe("review regressions", () => {
 			});
 			expect(result.isError).toBe(true);
 			expect(JSON.stringify(result.content)).toContain(
-				"https://api.superset.test/api/connectors/google/connect",
+				"https://api.organon.test/api/connectors/google/connect",
 			);
 		} finally {
 			await close();
@@ -488,7 +488,7 @@ describe("review regressions", () => {
 		try {
 			const result = await client.callTool({
 				name: "send_email",
-				arguments: { superset_account: "id-personal", body: "hi" },
+				arguments: { organon_account: "id-personal", body: "hi" },
 			});
 			expect(result.isError).toBe(true);
 			expect(JSON.stringify(result.content)).toContain("token endpoint down");
@@ -497,7 +497,7 @@ describe("review regressions", () => {
 		}
 	});
 
-	test("a vendor-owned superset_account is forwarded and the advertised name picks the account", async () => {
+	test("a vendor-owned organon_account is forwarded and the advertised name picks the account", async () => {
 		const calls: Call[] = [];
 		const owned: Tool = {
 			...TOOL,
@@ -505,7 +505,7 @@ describe("review regressions", () => {
 				...TOOL.inputSchema,
 				properties: {
 					...TOOL.inputSchema.properties,
-					superset_account: { type: "string" },
+					organon_account: { type: "string" },
 				},
 			},
 		};
@@ -523,8 +523,8 @@ describe("review regressions", () => {
 			const result = await client.callTool({
 				name: "send_email",
 				arguments: {
-					superset_account: "ACC-123",
-					superset_account_id: "id-work",
+					organon_account: "ACC-123",
+					organon_account_id: "id-work",
 					body: "hi",
 				},
 			});
@@ -532,7 +532,7 @@ describe("review regressions", () => {
 			expect(calls).toEqual([
 				{
 					name: "send_email",
-					args: { superset_account: "ACC-123", body: "hi" },
+					args: { organon_account: "ACC-123", body: "hi" },
 					credential: "token-id-work",
 				},
 			]);
@@ -542,7 +542,7 @@ describe("review regressions", () => {
 	});
 });
 
-describe("superset-home review", () => {
+describe("organon-home review", () => {
 	const SEARCH: Tool = {
 		name: "search",
 		inputSchema: { type: "object", properties: {} },
@@ -562,7 +562,7 @@ describe("superset-home review", () => {
 			resolved.length = 0;
 			await client.callTool({
 				name: "send_email",
-				arguments: { superset_account: "id-work", body: "hi" },
+				arguments: { organon_account: "id-work", body: "hi" },
 			});
 			expect(resolved).toEqual(["id-work"]);
 		} finally {
@@ -585,7 +585,7 @@ describe("superset-home review", () => {
 			await client.listTools();
 			const result = await client.callTool({
 				name: "send_email",
-				arguments: { superset_account: "id-personal", body: "hi" },
+				arguments: { organon_account: "id-personal", body: "hi" },
 			});
 			expect(result.isError).toBe(true);
 			expect(JSON.stringify(result.content)).toContain(

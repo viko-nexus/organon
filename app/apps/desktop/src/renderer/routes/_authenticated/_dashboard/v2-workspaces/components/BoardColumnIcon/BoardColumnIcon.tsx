@@ -1,5 +1,5 @@
-import { WaveSpinner } from "@superset/ui/atoms/WaveSpinner";
-import { cn } from "@superset/ui/utils";
+import { WaveSpinner } from "@organon/ui/atoms/WaveSpinner";
+import { cn } from "@organon/ui/utils";
 import { GoGitPullRequest } from "react-icons/go";
 import { LuArchive, LuCircleCheck } from "react-icons/lu";
 import type { BoardColumnKey } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/utils/deriveBoardColumn";

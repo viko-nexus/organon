@@ -1,4 +1,4 @@
-import { isOrganizationMarketplace } from "@superset/shared/plugins";
+import { isOrganizationMarketplace } from "@organon/shared/plugins";
 
 interface Listed {
 	name: string;

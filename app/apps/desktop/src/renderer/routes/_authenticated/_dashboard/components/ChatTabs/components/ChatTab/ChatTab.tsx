@@ -2,8 +2,8 @@ import { useLingui } from "@lingui/react/macro";
 import {
 	HEADER_TAB_CLOSE_CLASS,
 	headerTabClassName,
-} from "@superset/ui/lib/header-controls";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/lib/header-controls";
+import { cn } from "@organon/ui/utils";
 import { type MouseEvent, type ReactNode, useEffect, useRef } from "react";
 import { LuX } from "react-icons/lu";
 

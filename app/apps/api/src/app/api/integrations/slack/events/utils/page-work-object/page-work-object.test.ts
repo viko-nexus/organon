@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { PagePreview } from "@superset/trpc/page-preview";
+import type { PagePreview } from "@organon/trpc/page-preview";
 import { createPageWorkObject, parsePageSlugFromUrl } from "./page-work-object";
 
 function preview(overrides: Partial<PagePreview> = {}): PagePreview {

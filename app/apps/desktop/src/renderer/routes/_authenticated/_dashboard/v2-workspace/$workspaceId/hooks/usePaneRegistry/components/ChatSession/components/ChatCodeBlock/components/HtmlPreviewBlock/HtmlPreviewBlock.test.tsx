@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
-import { ChatMarkdown } from "@superset/chat-ui/ChatMarkdown";
+import { ChatMarkdown } from "@organon/chat-ui/ChatMarkdown";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { ChatCodeBlock } from "../../ChatCodeBlock";
 
@@ -36,7 +36,7 @@ test("shows a closed fence in a sandboxed frame served from the preview scheme",
 	const frame = view.container.querySelector("iframe");
 	expect(frame?.getAttribute("sandbox")).toBe("allow-scripts");
 	expect(frame?.getAttribute("src")).toStartWith(
-		"superset-preview://document/?d=",
+		"organon-preview://document/?d=",
 	);
 	expect(view.getByRole("button", { name: "Open full screen" })).toBeTruthy();
 	expect(view.getByRole("button", { name: "Zoom" }).textContent).toContain(

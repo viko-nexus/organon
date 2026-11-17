@@ -1,5 +1,5 @@
 import type { oauthProviderAuthServerMetadata } from "@better-auth/oauth-provider";
-import { CANONICAL_URLS } from "@superset/shared/constants";
+import { CANONICAL_URLS } from "@organon/shared/constants";
 
 type MetadataHandler = ReturnType<typeof oauthProviderAuthServerMetadata>;
 

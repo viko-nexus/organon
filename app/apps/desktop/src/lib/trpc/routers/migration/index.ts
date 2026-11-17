@@ -7,12 +7,12 @@ import {
 	workspaceSections,
 	workspaces,
 	worktrees,
-} from "@superset/local-db";
-import { userGitSimpleGitOptions } from "@superset/shared/simple-git-options";
+} from "@organon/local-db";
+import { userGitSimpleGitOptions } from "@organon/shared/simple-git-options";
 import { TRPCError } from "@trpc/server";
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { BrowserWindow } from "electron";
-import { SUPERSET_HOME_DIR } from "main/lib/app-environment";
+import { ORGANON_HOME_DIR } from "main/lib/app-environment";
 import { appState } from "main/lib/app-state";
 import { localDb } from "main/lib/local-db";
 import { stopV1Sessions } from "main/lib/terminal/stop-v1-sessions";
@@ -52,7 +52,7 @@ function watchHolder(
 
 export const createMigrationRouter = () => {
 	const runLock = createRunLock({
-		path: join(SUPERSET_HOME_DIR, "v1-migration.lock"),
+		path: join(ORGANON_HOME_DIR, "v1-migration.lock"),
 	});
 	let detachHolder: (() => void) | null = null;
 

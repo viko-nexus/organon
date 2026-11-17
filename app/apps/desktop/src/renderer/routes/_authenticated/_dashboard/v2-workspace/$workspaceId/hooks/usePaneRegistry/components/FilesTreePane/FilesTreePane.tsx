@@ -1,4 +1,4 @@
-import type { RendererContext } from "@superset/panes";
+import type { RendererContext } from "@organon/panes";
 import type { PaneViewerData } from "../../../../types";
 import { FileViewLayout } from "../FileViewLayout";
 

@@ -1,11 +1,11 @@
 import {
 	HEADER_ICON_BUTTON_CLASS,
 	HEADER_ICON_STROKE_WIDTH,
-} from "@superset/ui/lib/header-controls";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/lib/header-controls";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { LuPanelLeft, LuPanelLeftClose, LuPanelLeftOpen } from "react-icons/lu";
-import { useParadevShell } from "renderer/hooks/useParadevShell";
+import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { HotkeyLabel } from "renderer/hotkeys";
 import { useWorkspaceSidebarStore } from "renderer/stores";
 
@@ -14,8 +14,8 @@ export function SidebarToggle() {
 	const toggleCollapsed = useWorkspaceSidebarStore(
 		(state) => state.toggleCollapsed,
 	);
-	const isParadevShell = useParadevShell();
-	const strokeWidth = isParadevShell ? HEADER_ICON_STROKE_WIDTH : 1.5;
+	const isOrganonShell = useOrganonShell();
+	const strokeWidth = isOrganonShell ? HEADER_ICON_STROKE_WIDTH : 1.5;
 
 	const getToggleIcon = (isHovering: boolean) => {
 		if (collapsed) {
@@ -39,7 +39,7 @@ export function SidebarToggle() {
 					type="button"
 					onClick={toggleCollapsed}
 					className={
-						isParadevShell
+						isOrganonShell
 							? cn("no-drag group", HEADER_ICON_BUTTON_CLASS)
 							: "no-drag group flex items-center justify-center size-8 rounded-md text-muted-foreground hover:bg-fill-hover transition-colors"
 					}

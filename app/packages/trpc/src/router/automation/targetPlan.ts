@@ -1,4 +1,4 @@
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import { TRPCError } from "@trpc/server";
 import { userError } from "../../i18n-error";
 

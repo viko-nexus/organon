@@ -1,4 +1,4 @@
-import { parseHostRoutingKey } from "@superset/shared/host-routing";
+import { parseHostRoutingKey } from "@organon/shared/host-routing";
 import type { SandboxCaller } from "../../lib/sandbox/api-credential";
 
 export interface HostAsSeenByCreator {

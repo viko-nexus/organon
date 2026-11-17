@@ -1,7 +1,7 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
-import type { WorkspaceCreateSettledPayload } from "@superset/workspace-client";
+import { i18n } from "@organon/i18n";
+import { isMissingProcedureError } from "@organon/shared/missing-procedure-error";
+import type { WorkspaceCreateSettledPayload } from "@organon/workspace-client";
 import { TRPCClientError } from "@trpc/client";
 import { useCallback } from "react";
 import { resolveHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";

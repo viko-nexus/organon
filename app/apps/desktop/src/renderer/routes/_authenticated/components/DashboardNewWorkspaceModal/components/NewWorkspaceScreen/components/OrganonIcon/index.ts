@@ -1,0 +1,1 @@
+export { OrganonIcon } from "./OrganonIcon";

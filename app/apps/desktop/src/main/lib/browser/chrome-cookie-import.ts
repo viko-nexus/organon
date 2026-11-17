@@ -5,8 +5,8 @@ import { rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { COMPANY } from "@superset/shared/constants";
-import { OWN_ROOT_DOMAINS } from "@superset/shared/own-domains";
+import { COMPANY } from "@organon/shared/constants";
+import { OWN_ROOT_DOMAINS } from "@organon/shared/own-domains";
 import Database from "better-sqlite3";
 import type { Session } from "electron";
 import { browserLocations } from "./chromium-profiles";
@@ -270,9 +270,7 @@ async function readCookiesFromProfile(
 	if (!safeStorageKey) return null;
 	const key = deriveCookieKey(safeStorageKey);
 
-	const tempDir = mkdtempSync(
-		path.join(os.tmpdir(), "superset-cookie-import-"),
-	);
+	const tempDir = mkdtempSync(path.join(os.tmpdir(), "organon-cookie-import-"));
 	const tempDb = path.join(tempDir, "Cookies");
 	try {
 		copyFileSync(source, tempDb);
@@ -311,7 +309,7 @@ export const PROTECTED_COOKIE_DOMAINS = [
 ];
 
 /**
- * Hosts we never import cookies for: importing Superset's own session cookies
+ * Hosts we never import cookies for: importing Organon's own session cookies
  * from the system browser could clobber the app's signed-in session.
  */
 export function isProtectedCookieHost(
@@ -465,7 +463,7 @@ function dottedTwinSlots(cookies: Electron.Cookie[]): Set<string> {
 
 /**
  * Injects already-decrypted cookies into an Electron session (a browser pane's
- * jar). Skips cookies for Superset's own hosts and any the session rejects.
+ * jar). Skips cookies for Organon's own hosts and any the session rejects.
  *
  * A host-only cookie replaces a stale `.host` twin left by an earlier import,
  * unless the source profile itself holds both — then both are imported as-is.

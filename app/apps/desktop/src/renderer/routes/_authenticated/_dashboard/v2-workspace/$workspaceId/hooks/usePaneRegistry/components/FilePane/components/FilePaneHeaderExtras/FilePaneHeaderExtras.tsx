@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import type { RendererContext } from "@superset/panes";
-import { Button } from "@superset/ui/button";
+import type { RendererContext } from "@organon/panes";
+import { Button } from "@organon/ui/button";
 import { useCallback } from "react";
 import { useSharedFileDocument } from "../../../../../../state/fileDocumentStore";
 import type { FilePaneData, PaneViewerData } from "../../../../../../types";

@@ -1,4 +1,4 @@
-import type { findNestedRepoRoots } from "@superset/workspace-fs/watch-scan";
+import type { findNestedRepoRoots } from "@organon/workspace-fs/watch-scan";
 import { getHostWorkerPool } from "../../workers/host-worker-pool.ts";
 import {
 	gitDirectoryTask,

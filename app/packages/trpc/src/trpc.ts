@@ -1,16 +1,16 @@
 import { timingSafeEqual } from "node:crypto";
-import type { auth, Session } from "@superset/auth/server";
-import { db } from "@superset/db/client";
+import type { auth, Session } from "@organon/auth/server";
+import { db } from "@organon/db/client";
 import {
 	agents,
 	agentTurns,
 	cloudWorkspaces,
 	members,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	ORGANIZATION_HEADER,
 	STAFF_EMAIL_DOMAINS,
-} from "@superset/shared/constants";
+} from "@organon/shared/constants";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { and, eq, isNull } from "drizzle-orm";
 import superjson from "superjson";
@@ -42,7 +42,7 @@ export interface ApiClientInfo {
 	version: string;
 }
 
-export const CLIENT_VERSION_HEADER = "x-superset-client";
+export const CLIENT_VERSION_HEADER = "x-organon-client";
 
 const CLIENT_HEADER_PATTERN =
 	/^(desktop|mobile|cli|sdk)\/(\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)$/;
@@ -65,7 +65,7 @@ export function parseClientHeader(headers: Headers): ApiClientInfo | null {
  * Derived from the transport, never from the request body, so it is safe to
  * attribute a write to an agent on the strength of it.
  *
- * Deliberately NOT set for the CLI. `superset` authenticates with the user's
+ * Deliberately NOT set for the CLI. `organon` authenticates with the user's
  * own OAuth bearer or API key, identically whether a human typed the command
  * or an agent running in a pane did — the server cannot tell those apart. A
  * CLI agent self-reports instead (see `agentSessionId` on the page-comment
@@ -119,7 +119,7 @@ const t = initTRPC.context<TRPCContext>().create({
 });
 
 /**
- * A box may only reach what `superset` inside it needs. Everything else is a
+ * A box may only reach what `organon` inside it needs. Everything else is a
  * person's call, made from a client they signed into — the credential is
  * unstealable, but every process in the box can use it.
  */
@@ -354,13 +354,13 @@ export const devProcedure = actorProcedure.use(({ ctx, next }) => {
 
 /**
  * Callers pass the organization in a header (the CLI sends
- * SUPERSET_ORGANIZATION_ID, or the organization it last logged into), so the
+ * ORGANON_ORGANIZATION_ID, or the organization it last logged into), so the
  * id in this error is usually one the caller never typed. Saying where it
  * came from is what turns "not a member" into something actionable.
  *
- * A Superset terminal sets SUPERSET_ORGANIZATION_ID to its workspace's
+ * A Superset terminal sets ORGANON_ORGANIZATION_ID to its workspace's
  * organization. A CLI there that cannot use the app's account (an older host,
- * or SUPERSET_API_KEY set) and holds another account's login fails here.
+ * or ORGANON_API_KEY set) and holds another account's login fails here.
  */
 function notAMemberOfOrganization(
 	organizationId: string,
@@ -369,7 +369,7 @@ function notAMemberOfOrganization(
 	const account = signedInAs ? ` (signed in as ${signedInAs})` : "";
 	return new TRPCError({
 		code: "FORBIDDEN",
-		message: `Not a member of organization ${organizationId}, which was asked for in the x-superset-organization-id header${account}. Run \`superset auth login\` with an account in that organization, or unset SUPERSET_API_KEY if it names another account.`,
+		message: `Not a member of organization ${organizationId}, which was asked for in the x-organon-organization-id header${account}. Run \`organon auth login\` with an account in that organization, or unset ORGANON_API_KEY if it names another account.`,
 	});
 }
 

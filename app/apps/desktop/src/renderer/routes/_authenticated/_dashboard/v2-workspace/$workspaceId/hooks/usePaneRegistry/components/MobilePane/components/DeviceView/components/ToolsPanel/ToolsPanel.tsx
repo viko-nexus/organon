@@ -1,8 +1,8 @@
 import type { DeviceClient } from "@expo/hub-client";
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { SelectScreenshot } from "@superset/local-db";
-import { Button } from "@superset/ui/button";
-import { Skeleton } from "@superset/ui/skeleton";
+import type { SelectScreenshot } from "@organon/local-db";
+import { Button } from "@organon/ui/button";
+import { Skeleton } from "@organon/ui/skeleton";
 import { LuX } from "react-icons/lu";
 import { ActivitySection } from "./components/ActivitySection";
 import { AppSection } from "./components/AppSection";

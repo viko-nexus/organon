@@ -1,4 +1,4 @@
-import { PROTOCOL_SCHEMES } from "@superset/shared/constants";
+import { PROTOCOL_SCHEMES } from "@organon/shared/constants";
 import { getWorkspaceName } from "./env.shared";
 
 export const PLATFORM = {
@@ -9,13 +9,13 @@ export const PLATFORM = {
 
 const workspace = getWorkspaceName();
 export const PROTOCOL_SCHEME = workspace
-	? `superset-${workspace}`
+	? `organon-${workspace}`
 	: PROTOCOL_SCHEMES.PROD;
 /** Height of the Windows/Linux window-controls overlay the window opens with. */
 export const TITLE_BAR_OVERLAY_HEIGHT = 40;
 
 // Separate sessions keep browser-pane extensions away from the app's own requests.
-export const APP_PARTITION = "persist:superset";
+export const APP_PARTITION = "persist:organon";
 export const BROWSER_PARTITION = "persist:browser";
 
 export const NOTIFICATION_EVENTS = {
@@ -35,7 +35,7 @@ export const DEFAULT_TERMINAL_SCROLLBACK = 5000;
 import {
 	DEFAULT_TERMINAL_PARKED_RUNTIME_CAP as SHARED_DEFAULT_PARKED_CAP,
 	TERMINAL_PARKED_RUNTIME_CAP_LIMITS,
-} from "@superset/shared/settings-constraints";
+} from "@organon/shared/settings-constraints";
 
 export const DEFAULT_TERMINAL_PARKED_RUNTIME_CAP = SHARED_DEFAULT_PARKED_CAP;
 export const MIN_TERMINAL_PARKED_RUNTIME_CAP =

@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { publicProfiles } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { publicProfiles } from "@organon/db/schema";
 import {
 	recomputeAwards,
 	recomputeTier,

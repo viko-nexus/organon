@@ -4,7 +4,7 @@ import type { BunPlugin } from "bun";
 
 // Lingui macros are compile-time: Vite and Next run them through babel/SWC,
 // but Bun.build has no such step, so bundles that reach `msg()` through
-// @superset/shared would ship the macro's runtime entry, which throws.
+// @organon/shared would ship the macro's runtime entry, which throws.
 export const linguiMacroPlugin: BunPlugin = {
 	name: "lingui-macro",
 	setup(build) {

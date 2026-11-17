@@ -1,9 +1,9 @@
-import { buildHostRoutingKey } from "@superset/shared/host-routing";
-import type { RouterOutputs } from "@superset/trpc";
+import { buildHostRoutingKey } from "@organon/shared/host-routing";
+import type { RouterOutputs } from "@organon/trpc";
 import {
 	type HostConnectionStatus,
 	peekEventBusConnectionStatus,
-} from "@superset/workspace-client";
+} from "@organon/workspace-client";
 import { useEffect, useMemo, useState } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";

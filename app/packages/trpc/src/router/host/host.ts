@@ -1,11 +1,11 @@
-import { mintUserJwt } from "@superset/auth/server";
-import { db, dbWs } from "@superset/db/client";
-import { members, users, v2Hosts, v2UsersHosts } from "@superset/db/schema";
+import { mintUserJwt } from "@organon/auth/server";
+import { db, dbWs } from "@organon/db/client";
+import { members, users, v2Hosts, v2UsersHosts } from "@organon/db/schema";
 import {
 	buildHostRoutingKey,
 	parseHostRoutingKey,
-} from "@superset/shared/host-routing";
-import { HOST_INSTALL_SOURCES } from "@superset/shared/host-version";
+} from "@organon/shared/host-routing";
+import { HOST_INSTALL_SOURCES } from "@organon/shared/host-version";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { and, count, eq } from "drizzle-orm";
 import { z } from "zod";

@@ -3,7 +3,7 @@
 import { $createLinkNode, TOGGLE_LINK_COMMAND } from "@lexical/link";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { useLingui } from "@lingui/react/macro";
-import { Popover, PopoverAnchor, PopoverContent } from "@superset/ui/popover";
+import { Popover, PopoverAnchor, PopoverContent } from "@organon/ui/popover";
 import { $createTextNode, $getSelection, $isRangeSelection } from "lexical";
 import { LinkIcon } from "lucide-react";
 import { useState } from "react";

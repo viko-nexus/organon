@@ -1,5 +1,5 @@
-import { CONTINUE_PROMPT } from "@superset/chat/core";
-import type { ChatRuntime } from "@superset/chat-runtime";
+import { CONTINUE_PROMPT } from "@organon/chat/core";
+import type { ChatRuntime } from "@organon/chat-runtime";
 import type { ClosedChat } from "./resumeAfterUpdate";
 
 const CONTINUE = [{ type: "text" as const, text: CONTINUE_PROMPT }];
@@ -117,7 +117,7 @@ export function createClosedMidTurn(options: {
 					resumed++;
 				} catch (error) {
 					console.warn(
-						"[chat-v3] could not resume a chat Paradev closed",
+						"[chat-v3] could not resume a chat Organon closed",
 						error,
 					);
 				}

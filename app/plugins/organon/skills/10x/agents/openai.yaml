@@ -1,0 +1,4 @@
+interface:
+  display_name: "Organon 10x"
+  short_description: "Audit your Organon usage and set up the features you're missing"
+  default_prompt: "Use $organon-10x to audit how I use Organon and set up the advanced features I'm not using yet."

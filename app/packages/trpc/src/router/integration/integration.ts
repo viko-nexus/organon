@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { connections } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { connections } from "@organon/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";

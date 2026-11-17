@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { TurnFailureKind } from "@superset/chat/protocol";
+import type { TurnFailureKind } from "@organon/chat/protocol";
 import { classifyTurnFailure, type TurnFailureSignal } from "./turnFailure";
 
 const TABLE: [TurnFailureSignal, TurnFailureKind][] = [

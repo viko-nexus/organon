@@ -2,7 +2,7 @@ import {
 	createFsHostService,
 	type FsHostService,
 	FsWatcherManager,
-} from "@superset/workspace-fs/host";
+} from "@organon/workspace-fs/host";
 import { eq } from "drizzle-orm";
 import type { HostDb } from "../../db/index.ts";
 import { workspaces } from "../../db/schema.ts";

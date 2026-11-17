@@ -222,7 +222,7 @@
 
 <section id="manifest">
   <h2><span class="num">02</span> The merged <code>plugin.json</code></h2>
-  <p class="lede">Agent Plugins 1.0 at the top level, everything Superset-specific under a reverse-DNS extension key. Four blocks: what it looks like, where its server is, how it connects, what it emits.</p>
+  <p class="lede">Agent Plugins 1.0 at the top level, everything Organon-specific under a reverse-DNS extension key. Four blocks: what it looks like, where its server is, how it connects, what it emits.</p>
 
   <div class="scroll">
 <pre><code>{
@@ -233,7 +233,7 @@
   <span class="c-key">"license"</span>: <span class="c-str">"MIT"</span>,
 
   <span class="c-key">"extensions"</span>: {
-    <span class="c-key">"sh.superset"</span>: {
+    <span class="c-key">"sh.organon"</span>: {
 
       <span class="c-key">"interface"</span>: { <span class="c-key">"displayName"</span>: <span class="c-str">"Acme"</span>, <span class="c-key">"category"</span>: <span class="c-str">"Productivity"</span>, <span class="c-key">"icon"</span>: <span class="c-str">"acme"</span> },
 
@@ -264,7 +264,7 @@
                       <span class="c-key">"secret"</span>: <span class="c-str">"connection.config.webhook_secret"</span> },
           <span class="c-key">"eventId"</span>: <span class="c-str">"$.id"</span>,                  <span class="c-com">// dedup key</span>
           <span class="c-key">"account"</span>: <span class="c-str">"$.org_id"</span>               <span class="c-com">// → connections.external_account_id</span>
-          <span class="c-com">// normalization is always the server module's superset_normalize_event</span>
+          <span class="c-com">// normalization is always the server module's organon_normalize_event</span>
         },
         <span class="c-key">"lifecycle"</span>: { <span class="c-key">"register"</span>: <span class="c-str">true</span>, <span class="c-key">"renewEveryHours"</span>: 144 },  <span class="c-com">// optional; see §05</span>
 
@@ -331,36 +331,36 @@ export async function handle(
     <thead><tr><th>Tool</th><th>Called by</th><th>When</th><th>Required</th></tr></thead>
     <tbody>
       <tr><td><code>list_*</code>, <code>create_*</code>, …</td><td>the agent, via the proxy</td><td>tool call</td><td>—</td></tr>
-      <tr><td><code>superset_normalize_event</code></td><td>ingest</td><td>every delivery</td><td>if <code>events</code> is declared</td></tr>
-      <tr><td><code>superset_verify_delivery</code></td><td>ingress, before anything else</td><td>every delivery</td><td>only if <code>verify.scheme = "tool"</code></td></tr>
-      <tr><td><code>superset_register_delivery</code></td><td>connect flow</td><td>on connect</td><td>only if <code>lifecycle.register</code></td></tr>
-      <tr><td><code>superset_renew_delivery</code></td><td>one shared cron</td><td>per <code>renewEveryHours</code></td><td>only if <code>lifecycle.renewEveryHours</code></td></tr>
+      <tr><td><code>organon_normalize_event</code></td><td>ingest</td><td>every delivery</td><td>if <code>events</code> is declared</td></tr>
+      <tr><td><code>organon_verify_delivery</code></td><td>ingress, before anything else</td><td>every delivery</td><td>only if <code>verify.scheme = "tool"</code></td></tr>
+      <tr><td><code>organon_register_delivery</code></td><td>connect flow</td><td>on connect</td><td>only if <code>lifecycle.register</code></td></tr>
+      <tr><td><code>organon_renew_delivery</code></td><td>one shared cron</td><td>per <code>renewEveryHours</code></td><td>only if <code>lifecycle.renewEveryHours</code></td></tr>
     </tbody>
   </table>
   </div>
 
   <p>These are ordinary MCP tools, called with the same connection and the same credential injection as any other. Three consequences worth stating:</p>
   <ul>
-    <li><strong>They are never offered to an agent.</strong> Gated behind a capability in <code>server/discover</code>, not a naming convention — the <code>superset_</code> prefix is for humans reading the file.</li>
+    <li><strong>They are never offered to an agent.</strong> Gated behind a capability in <code>server/discover</code>, not a naming convention — the <code>organon_</code> prefix is for humans reading the file.</li>
     <li><strong>The proxy can enforce it.</strong> <code>Mcp-Name</code> is a header in 2026-07-28, so ingest is allowlisted to exactly these tool names without parsing a body.</li>
-    <li><strong>A remote-MCP plugin can still have webhooks.</strong> If the vendor's hosted server implements these tools, ingest calls them there. If it doesn't — the normal case — the plugin ships a small <code>index.mjs</code> that implements only the <code>superset_*</code> tools and leaves the agent-facing tools to the remote URL. That is the one case where <code>server</code> carries both a <code>url</code> and a <code>module</code>.</li>
+    <li><strong>A remote-MCP plugin can still have webhooks.</strong> If the vendor's hosted server implements these tools, ingest calls them there. If it doesn't — the normal case — the plugin ships a small <code>index.mjs</code> that implements only the <code>organon_*</code> tools and leaves the agent-facing tools to the remote URL. That is the one case where <code>server</code> carries both a <code>url</code> and a <code>module</code>.</li>
   </ul>
 
   <div class="callout warn">
     <span class="tag">One rule on the ingest path</span>
-    <p>MRTR — a tool answering <code>resultType: "input_required"</code> to ask the user something mid-call — is right for agent tool calls and wrong here, where no user is present. Ingest must treat <code>input_required</code> from a <code>superset_*</code> tool as a hard failure, not something to satisfy.</p>
+    <p>MRTR — a tool answering <code>resultType: "input_required"</code> to ask the user something mid-call — is right for agent tool calls and wrong here, where no user is present. Ingest must treat <code>input_required</code> from a <code>organon_*</code> tool as a hard failure, not something to satisfy.</p>
   </div>
 
   <h3>What an agent has to write to add an integration</h3>
   <div class="scroll">
 <pre><code>plugins/acme/
 ├── plugin.json          <span class="c-com">// §02 — declaration only</span>
-├── src/index.ts         <span class="c-com">// tools + superset_* handlers</span>
-├── server/index.mjs     <span class="c-com">// built by `superset plugins build`, committed</span>
+├── src/index.ts         <span class="c-com">// tools + organon_* handlers</span>
+├── server/index.mjs     <span class="c-com">// built by `organon plugins build`, committed</span>
 └── skills/…/SKILL.md    <span class="c-com">// optional</span>
 
-superset plugins create acme      <span class="c-com">// scaffold</span>
-superset plugins publish acme     <span class="c-com">// bump, rebuild, rewrite generated manifests</span>
+organon plugins create acme      <span class="c-com">// scaffold</span>
+organon plugins publish acme     <span class="c-com">// bump, rebuild, rewrite generated manifests</span>
 git tag acme@1.0.0                <span class="c-com">// the tag is the release</span></code></pre>
   </div>
   <p>No migration, no API route, no <code>packages/shared</code> edit, no enum. That is the whole point of the merge: the thing an agent has to hold in its head to add Asana is one folder and two commands.</p>
@@ -370,16 +370,16 @@ git tag acme@1.0.0                <span class="c-com">// the tag is the release<
   <h2><span class="num">04</span> How triggers work</h2>
 
   <div class="flow">
-    <div class="step"><b>1 · verify</b>Generic route <code>/api/plugins/:name/events</code>. HMAC per the manifest, or <code>superset_verify_delivery</code>.</div>
+    <div class="step"><b>1 · verify</b>Generic route <code>/api/plugins/:name/events</code>. HMAC per the manifest, or <code>organon_verify_delivery</code>.</div>
     <div class="step"><b>2 · record + ack</b>Dedup on <code>eventId</code>, store the raw body, answer. Nothing is acknowledged before it is durable, and nothing waits on a tool call to be acknowledged.</div>
     <div class="step"><b>3 · route</b><code>account</code> JSONPath → the connection whose <code>external_account_id</code> matches.</div>
     <div class="step"><b>4 · fan out</b>To every consumer subscribed to this plugin. The trigger matcher is <em>one</em> of them — see B5.</div>
-    <div class="step"><b>5 · normalize</b>Trigger consumer only: one stateless MCP call to <code>superset_normalize_event</code> with that connection's token.</div>
+    <div class="step"><b>5 · normalize</b>Trigger consumer only: one stateless MCP call to <code>organon_normalize_event</code> with that connection's token.</div>
     <div class="step"><b>6 · match → dispatch</b>Each declared filter's scope against <code>attributes[…]</code>, then <code>automation_events</code> → QStash → run.</div>
   </div>
 
   <h3>The one contract</h3>
-  <p>Everything typed per-provider today — <code>MatchableEvent</code>, <code>xEventNames()</code>, <code>matchX()</code>, the <code>TriggerConfigInput</code> variant — collapses into what <code>superset_normalize_event</code> returns:</p>
+  <p>Everything typed per-provider today — <code>MatchableEvent</code>, <code>xEventNames()</code>, <code>matchX()</code>, the <code>TriggerConfigInput</code> variant — collapses into what <code>organon_normalize_event</code> returns:</p>
 
   <div class="scroll">
 <pre><code>{ <span class="c-key">"events"</span>: [ {
@@ -489,7 +489,7 @@ git tag acme@1.0.0                <span class="c-com">// the tag is the release<
   </div>
 
   <h3>One governance note</h3>
-  <p>If product behaviour depends on a plugin, then publishing a plugin changes product behaviour. A first-party plugin that backs a product flow should be pinned by the API to a known tag, not by whatever version a given account's install happens to point at. Otherwise <code>superset plugins publish linear --bump patch</code> is a production deploy wearing a different hat.</p>
+  <p>If product behaviour depends on a plugin, then publishing a plugin changes product behaviour. A first-party plugin that backs a product flow should be pinned by the API to a known tag, not by whatever version a given account's install happens to point at. Otherwise <code>organon plugins publish linear --bump patch</code> is a production deploy wearing a different hat.</p>
 </section>
 
 <section id="blockers">
@@ -500,7 +500,7 @@ git tag acme@1.0.0                <span class="c-com">// the tag is the release<
     <div class="n">B1</div>
     <div class="body">
       <b>Webhook registration and renewal is stateful, per connection</b>
-      <p>Linear uses one app-level webhook and <code>LINEAR_WEBHOOK_SECRET</code>; Notion and Google register per workspace or per mailbox, and Google's watches <em>expire</em> — hence <code>jobs/renew-watches</code>. A manifest cannot express that, so it needs <code>events.lifecycle</code> plus <code>superset_register_delivery</code> / <code>superset_renew_delivery</code> on the module, driven by one shared cron. This is the single largest piece of new machinery in the proposal and the part most likely to be got wrong quietly — a watch that silently stops renewing looks exactly like a quiet integration.</p>
+      <p>Linear uses one app-level webhook and <code>LINEAR_WEBHOOK_SECRET</code>; Notion and Google register per workspace or per mailbox, and Google's watches <em>expire</em> — hence <code>jobs/renew-watches</code>. A manifest cannot express that, so it needs <code>events.lifecycle</code> plus <code>organon_register_delivery</code> / <code>organon_renew_delivery</code> on the module, driven by one shared cron. This is the single largest piece of new machinery in the proposal and the part most likely to be got wrong quietly — a watch that silently stops renewing looks exactly like a quiet integration.</p>
     </div>
   </div>
 
@@ -540,7 +540,7 @@ git tag acme@1.0.0                <span class="c-com">// the tag is the release<
     <div class="n">B6</div>
     <div class="body">
       <b>One delivery has three consumers, and only one of them is triggers</b>
-      <p>Slack's app-home, mentions, interactions and link-unfurling are a second thing entirely: Superset <em>as a Slack app</em>, answering back into the product rather than starting an automation. Linear's task mirroring, initial sync and sweeps are a third: keeping our own <code>tasks</code> table in step with theirs. Neither belongs in a plugin.</p>
+      <p>Slack's app-home, mentions, interactions and link-unfurling are a second thing entirely: Organon <em>as a Slack app</em>, answering back into the product rather than starting an automation. Linear's task mirroring, initial sync and sweeps are a third: keeping our own <code>tasks</code> table in step with theirs. Neither belongs in a plugin.</p>
       <p>But "so handle Slack separately" is the wrong cut, because it leaves the duplication where it actually is. <code>slack/events</code>, <code>slack/interactions</code>, <code>slack/link</code> and the trigger route each verify a signature, resolve a connection and dedup a delivery — four times, per provider. <strong>The fix is that <code>events.ingress</code> does not belong to triggers.</strong> One pipe verifies, resolves the connection and stores once, then fans out to consumers; the trigger matcher is one subscriber, Slack's app-home handler is another, Linear's mirror is a third. The handlers stay exactly where they are in <code>apps/api</code> and stop owning routes.</p>
       <p>Two constraints that fall out of it. Slack wants an ack in about three seconds, so the acknowledgement happens after verify-and-store and <em>before</em> any MCP call — which is why normalization sits behind the fan-out rather than in front of it. And normalization is per-consumer, not global: the interactive path wants the raw payload, only the trigger consumer wants <code>attributes</code>. Keep the routes separate instead and the merge half-lands — two verifiers, two connection lookups, two dedup stores, and a Slack signing secret that has to be understood in two places. What gates each consumer, and where it gets a credential, is §05.</p>
     </div>
@@ -572,13 +572,13 @@ git tag acme@1.0.0                <span class="c-com">// the tag is the release<
 <pre><code>{
   <span class="c-key">"name"</span>: <span class="c-str">"linear"</span>, <span class="c-key">"version"</span>: <span class="c-str">"2.0.0"</span>, <span class="c-key">"license"</span>: <span class="c-str">"MIT"</span>,
   <span class="c-key">"description"</span>: <span class="c-str">"Plan and build products: create, search and update Linear issues."</span>,
-  <span class="c-key">"extensions"</span>: { <span class="c-key">"sh.superset"</span>: {
+  <span class="c-key">"extensions"</span>: { <span class="c-key">"sh.organon"</span>: {
 
     <span class="c-key">"interface"</span>: { <span class="c-key">"displayName"</span>: <span class="c-str">"Linear"</span>, <span class="c-key">"category"</span>: <span class="c-str">"Productivity"</span>, <span class="c-key">"icon"</span>: <span class="c-str">"linear"</span> },
 
     <span class="c-key">"server"</span>: {
       <span class="c-key">"url"</span>: <span class="c-str">"https://mcp.linear.app/mcp"</span>,      <span class="c-com">// agent-facing tools: theirs</span>
-      <span class="c-key">"module"</span>: <span class="c-str">"server/index.mjs"</span>            <span class="c-com">// superset_* tools: ours</span>
+      <span class="c-key">"module"</span>: <span class="c-str">"server/index.mjs"</span>            <span class="c-com">// organon_* tools: ours</span>
     },
 
     <span class="c-key">"connection"</span>: {
@@ -628,7 +628,7 @@ git tag acme@1.0.0                <span class="c-com">// the tag is the release<
   <div class="scroll">
 <pre><code>{
   <span class="c-key">"name"</span>: <span class="c-str">"gmail"</span>, <span class="c-key">"version"</span>: <span class="c-str">"2.0.0"</span>, <span class="c-key">"license"</span>: <span class="c-str">"MIT"</span>,
-  <span class="c-key">"extensions"</span>: { <span class="c-key">"sh.superset"</span>: {
+  <span class="c-key">"extensions"</span>: { <span class="c-key">"sh.organon"</span>: {
 
     <span class="c-key">"interface"</span>: { <span class="c-key">"displayName"</span>: <span class="c-str">"Gmail"</span>, <span class="c-key">"category"</span>: <span class="c-str">"Communication"</span>, <span class="c-key">"icon"</span>: <span class="c-str">"gmail"</span> },
 
@@ -682,28 +682,28 @@ export async function handle(request, ctx) {
   switch (request.method) {
     case <span class="c-str">"server/discover"</span>:
       return ok({ capabilities: { tools: {},
-        extensions: { <span class="c-str">"sh.superset/events"</span>: {} } } });   <span class="c-com">// how ingest knows</span>
+        extensions: { <span class="c-str">"sh.organon/events"</span>: {} } } });   <span class="c-com">// how ingest knows</span>
 
     case <span class="c-str">"tools/list"</span>:
-      <span class="c-com">// superset_* tools are filtered out unless the caller is ingest</span>
+      <span class="c-com">// organon_* tools are filtered out unless the caller is ingest</span>
       return ok({ tools: agentTools(ctx), ttlMs: 3_600_000 });
 
     case <span class="c-str">"tools/call"</span>: {
       const { name, arguments: args } = request.params;
       switch (name) {
-        <span class="c-hi">case <span class="c-str">"superset_verify_delivery"</span>:</span>
+        <span class="c-hi">case <span class="c-str">"organon_verify_delivery"</span>:</span>
           return ok(await verifyPubSubJwt(args.headers, args.body));
 
-        <span class="c-hi">case <span class="c-str">"superset_normalize_event"</span>:</span> {
+        <span class="c-hi">case <span class="c-str">"organon_normalize_event"</span>:</span> {
           <span class="c-com">// the historyId means nothing without a history walk — the same</span>
           <span class="c-com">// walk apps/api/.../google/lib/syncMailbox.ts does today</span>
           const msgs = await historySince(token, args.body.historyId);
           return ok({ events: msgs.map(toNormalizedEvent) });
         }
 
-        <span class="c-hi">case <span class="c-str">"superset_register_delivery"</span>:</span>
+        <span class="c-hi">case <span class="c-str">"organon_register_delivery"</span>:</span>
           return ok(await users.watch(token, { topicName: args.topic }));
-        <span class="c-hi">case <span class="c-str">"superset_renew_delivery"</span>:</span>
+        <span class="c-hi">case <span class="c-str">"organon_renew_delivery"</span>:</span>
           return ok(await users.watch(token, { topicName: args.topic }));
 
         default:
@@ -714,7 +714,7 @@ export async function handle(request, ctx) {
 }</code></pre>
   </div>
 
-  <p>Two things fall out of this that are worth more than the tidiness. <code>apps/api/.../google/lib/syncMailbox.ts</code> and the plugin's own history handler stop being two implementations of one walk, versioned separately, with the webhook copy invisible to <code>superset plugins publish</code>. And <code>jobs/renew-watches</code> stops being Google-specific: one cron walks every connection whose plugin declares <code>renewEveryHours</code> and calls its renew tool.</p>
+  <p>Two things fall out of this that are worth more than the tidiness. <code>apps/api/.../google/lib/syncMailbox.ts</code> and the plugin's own history handler stop being two implementations of one walk, versioned separately, with the webhook copy invisible to <code>organon plugins publish</code>. And <code>jobs/renew-watches</code> stops being Google-specific: one cron walks every connection whose plugin declares <code>renewEveryHours</code> and calls its renew tool.</p>
 </section>
 
 <section id="phases">

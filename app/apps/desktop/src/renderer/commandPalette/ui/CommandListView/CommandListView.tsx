@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { CommandEmpty, CommandGroup, CommandList } from "@superset/ui/command";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { CommandEmpty, CommandGroup, CommandList } from "@organon/ui/command";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { type ReactNode, useMemo } from "react";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/hooks/useAccessibleV2Workspaces";

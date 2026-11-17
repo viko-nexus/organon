@@ -82,7 +82,7 @@ Add two services beside the existing three. No volume — the tunnel directory i
         condition: service_healthy
 ```
 
-### 2. `.superset/setup.local.sh`
+### 2. `.organon/setup.local.sh`
 
 The `+16` / `+17` slots are free (apps use `+0..+13`, pg `+14`, neon-proxy `+15`, electric reuses `+9`; the window is 20 wide).
 
@@ -104,11 +104,11 @@ Independent of Redis. `apps/mobile/lib/env.ts:9` now requires `EXPO_PUBLIC_RELAY
 
 `apps/mobile/app.config.ts:7` loads the **root `.env`**, and `apps/mobile/eas.json` declares no `env` block. So both paths are broken:
 
-- **Local** — `.superset/lib/setup/steps.sh` already allocates `RELAY_PORT=$((BASE + 13))` (`:507`) and writes `RELAY_URL` (`:537`) and `NEXT_PUBLIC_RELAY_URL` (`:534`, and again at `:538` — a harmless duplicate worth deleting). It writes `EXPO_PUBLIC_API_URL` (`:536`) but not the relay equivalent. Add beside it:
+- **Local** — `.organon/lib/setup/steps.sh` already allocates `RELAY_PORT=$((BASE + 13))` (`:507`) and writes `RELAY_URL` (`:537`) and `NEXT_PUBLIC_RELAY_URL` (`:534`, and again at `:538` — a harmless duplicate worth deleting). It writes `EXPO_PUBLIC_API_URL` (`:536`) but not the relay equivalent. Add beside it:
   ```bash
   write_env_var "EXPO_PUBLIC_RELAY_URL" "http://localhost:$RELAY_PORT"
   ```
-  Same one-liner in `.superset/setup.local.sh` (`RELAY_PORT` at `:174`, writes at `:214-215`).
+  Same one-liner in `.organon/setup.local.sh` (`RELAY_PORT` at `:174`, writes at `:214-215`).
 - **Production** — no repo file supplies it, so it has to be an EAS-hosted env var. Until it exists, a production/preview build of the mobile app **crashes at startup** on the `z.url()` parse. This must land before the mobile app ships with a required relay URL.
 
 So `steps.sh` *does* need touching — for `EXPO_PUBLIC_RELAY_URL`, not for Redis. It never starts compose and never writes `KV_REST_API_*`, so the Redis changes stay confined to `setup.local.sh`.
@@ -147,7 +147,7 @@ Add Redis + SRH. `## Prerequisites` needs no change (Docker is already listed).
 
 ## Verification
 
-1. `./.superset/teardown.local.sh && ./.superset/setup.local.sh` — stack comes up, SRH readiness wait passes.
+1. `./.organon/teardown.local.sh && ./.organon/setup.local.sh` — stack comes up, SRH readiness wait passes.
 2. `.env` contains `KV_REST_API_URL=http://localhost:<base+17>`.
 3. `bun run dev:relay` boots without env-validation failure.
 4. Register a host and confirm `lookup` returns it — the mobile chat E2E over the relay is the end-to-end check.

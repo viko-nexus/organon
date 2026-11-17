@@ -1,11 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import {
 	CommentModeButton,
 	PageHeader as PageTitleBar,
-} from "@superset/ui/page-comments";
-import { PagePresenceStack } from "@superset/ui/presence";
-import { Spinner } from "@superset/ui/spinner";
+} from "@organon/ui/page-comments";
+import { PagePresenceStack } from "@organon/ui/presence";
+import { Spinner } from "@organon/ui/spinner";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";

@@ -4,10 +4,10 @@ import type {
 	DistributiveOmit,
 	ServerMessage,
 	TerminalLifecycleMessage,
-} from "@superset/host-service/events";
-import type { AgentIdentity } from "@superset/shared/agent-identity";
-import { DIAL_TIMEOUT_MS } from "@superset/shared/tunnel-protocol";
-import type { FsWatchEvent } from "@superset/workspace-fs/host";
+} from "@organon/host-service/events";
+import type { AgentIdentity } from "@organon/shared/agent-identity";
+import { DIAL_TIMEOUT_MS } from "@organon/shared/tunnel-protocol";
+import type { FsWatchEvent } from "@organon/workspace-fs/host";
 import type { RelayHostProbe } from "./probeRelayHost";
 import { createRelaySocket, type RelaySocket } from "./relaySocket";
 
@@ -43,7 +43,7 @@ export interface GitChangedPayload {
 export interface AgentLifecyclePayload {
 	eventType: AgentLifecycleEventType;
 	terminalId: string;
-	// Absent when the hook ran without `SUPERSET_AGENT_ID` set.
+	// Absent when the hook ran without `ORGANON_AGENT_ID` set.
 	agent?: AgentIdentity;
 	preview?: string;
 	occurredAt: number;

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import {
 	SIMPLE_GIT_UNSAFE_OPTION_FLAGS,
 	USER_GIT_ENV_SIMPLE_GIT_OPTIONS,
-} from "@superset/shared/simple-git-options";
+} from "@organon/shared/simple-git-options";
 import { type SimpleGit, simpleGit } from "simple-git";
 import { createUserSimpleGit } from "./simple-git";
 
@@ -57,7 +57,7 @@ describe("createUserSimpleGit", () => {
 	let workRoot: string;
 
 	beforeEach(() => {
-		workRoot = mkdtempSync(join(tmpdir(), "superset-host-simple-git-"));
+		workRoot = mkdtempSync(join(tmpdir(), "organon-host-simple-git-"));
 	});
 
 	afterEach(() => {
@@ -102,12 +102,12 @@ describe("createUserSimpleGit", () => {
 			env: {
 				...process.env,
 				GIT_CONFIG_COUNT: "1",
-				GIT_CONFIG_KEY_0: "superset.probe",
+				GIT_CONFIG_KEY_0: "organon.probe",
 				GIT_CONFIG_VALUE_0: "from-env",
 			},
 		});
 
-		expect((await git.raw(["config", "superset.probe"])).trim()).toBe(
+		expect((await git.raw(["config", "organon.probe"])).trim()).toBe(
 			"from-env",
 		);
 	});

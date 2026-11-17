@@ -14,12 +14,12 @@ import { join } from "node:path";
 import {
 	renderContractShell,
 	SANDBOX_PATHS,
-} from "@superset/shared/sandbox/contract";
+} from "@organon/shared/sandbox/contract";
 import { PACKAGE_ROOT } from "./build";
 import { sha256 } from "./manifest";
 
-const IMAGE = process.env.SANDBOX_IMAGE ?? "superset-sandbox:local";
-const NAME = `superset-runner-check-${Date.now().toString(36)}`;
+const IMAGE = process.env.SANDBOX_IMAGE ?? "organon-sandbox:local";
+const NAME = `organon-runner-check-${Date.now().toString(36)}`;
 const b64 = (s: string) => Buffer.from(s).toString("base64");
 
 const failures: string[] = [];
@@ -43,9 +43,9 @@ const sh = (cmd: string) => docker(["exec", NAME, "bash", "-lc", cmd], false);
 
 // A bundle on disk: one rootfs file, three assets (one whose hash lies, one
 // an archive the first step discards), three steps.
-const dir = mkdtempSync(join(tmpdir(), "superset-runner-check-"));
+const dir = mkdtempSync(join(tmpdir(), "organon-runner-check-"));
 const bundle = join(dir, "bundle");
-mkdirSync(join(bundle, "rootfs/etc/superset"), { recursive: true });
+mkdirSync(join(bundle, "rootfs/etc/organon"), { recursive: true });
 mkdirSync(join(bundle, "steps"), { recursive: true });
 mkdirSync(join(dir, "assets"), { recursive: true });
 Bun.spawnSync([
@@ -55,10 +55,10 @@ Bun.spawnSync([
 ]);
 // The contract, with the asset base pointed at a server inside the container.
 writeFileSync(
-	join(bundle, "rootfs/etc/superset/contract.sh"),
+	join(bundle, "rootfs/etc/organon/contract.sh"),
 	renderContractShell().replace(
-		/SUPERSET_ASSET_BASE_URL='[^']*'/,
-		"SUPERSET_ASSET_BASE_URL='http://127.0.0.1:8099'",
+		/ORGANON_ASSET_BASE_URL='[^']*'/,
+		"ORGANON_ASSET_BASE_URL='http://127.0.0.1:8099'",
 	),
 );
 const marker = "hello from the rootfs\n";
@@ -67,7 +67,7 @@ writeFileSync(join(bundle, "rootfs/opt/check/file"), marker);
 writeFileSync(
 	join(bundle, "tools.tsv"),
 	`0644\t${sha256(marker)}\t${b64("rootfs/opt/check/file")}\t${b64("/opt/check/file")}\n` +
-		`0644\t${sha256(renderContractShell())}\t${b64("rootfs/etc/superset/contract.sh")}\t${b64("/etc/superset/contract.sh")}\n`,
+		`0644\t${sha256(renderContractShell())}\t${b64("rootfs/etc/organon/contract.sh")}\t${b64("/etc/organon/contract.sh")}\n`,
 );
 const good = "a good asset\n";
 const goodSha = sha256(good);

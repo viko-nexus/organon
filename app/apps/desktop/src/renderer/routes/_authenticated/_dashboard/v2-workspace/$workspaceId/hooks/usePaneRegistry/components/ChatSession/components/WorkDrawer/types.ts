@@ -1,4 +1,4 @@
-import type { UserContent, UserMessage } from "@superset/chat/protocol";
+import type { UserContent, UserMessage } from "@organon/chat/protocol";
 
 export type DrawerQueue = {
 	prompts: UserMessage[];

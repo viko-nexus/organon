@@ -1,10 +1,10 @@
 [test]
-# Isolates SUPERSET_HOME_DIR so a test can never write the developer's real
-# ~/.superset. See scripts/test-preload.ts for what went wrong without it.
+# Isolates ORGANON_HOME_DIR so a test can never write the developer's real
+# ~/.organon. See scripts/test-preload.ts for what went wrong without it.
 preload = ["./scripts/test-preload.ts"]
 
 [install]
-linker = "isolated" # Prevent hoisting from resolving `path-scurry@2` to `lru-cache@6` (missing `LRUCache`), which breaks the `@superset/desktop` postinstall native rebuild.
+linker = "isolated" # Prevent hoisting from resolving `path-scurry@2` to `lru-cache@6` (missing `LRUCache`), which breaks the `@organon/desktop` postinstall native rebuild.
 exact = true
 minimumReleaseAge = 259200
 # Expo SDK 58 (expo 58.0.21, react-native 0.88.1, react-native-screens 4.30.1)

@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { isPaidPlanTier, type PlanTier } from "@superset/shared/billing";
-import { toast } from "@superset/ui/sonner";
+import { isPaidPlanTier, type PlanTier } from "@organon/shared/billing";
+import { toast } from "@organon/ui/sonner";
 import { useRef } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";

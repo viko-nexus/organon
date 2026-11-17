@@ -21,7 +21,7 @@ const hostRead = mock(() => {
 	throw new Error("the workspace host must not be asked");
 });
 const root = "renderer/routes/_authenticated/_dashboard";
-mock.module("@superset/workspace-client", () => ({
+mock.module("@organon/workspace-client", () => ({
 	workspaceTrpc: {
 		project: { get: { useQuery: workspaceProjectQuery } },
 	},

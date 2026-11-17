@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { type ReactNode, useState } from "react";
 
 interface SaveViewPopoverProps {

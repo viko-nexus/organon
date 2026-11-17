@@ -1,8 +1,8 @@
-import type { db } from "@superset/db/client";
+import type { db } from "@organon/db/client";
 import {
 	cloudWorkspaceActivity,
 	type InsertCloudWorkspaceActivity,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 
 type Executor = Pick<typeof db, "insert">;
 

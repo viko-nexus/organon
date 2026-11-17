@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { hasOmittedBody, type SessionSnapshot } from "@superset/chat/core";
-import type { ToolCall } from "@superset/chat/protocol";
-import type { useMessageScroller } from "@superset/chat-ui/MessageScroller";
+import { hasOmittedBody, type SessionSnapshot } from "@organon/chat/core";
+import type { ToolCall } from "@organon/chat/protocol";
+import type { useMessageScroller } from "@organon/chat-ui/MessageScroller";
 import {
 	type RefObject,
 	useCallback,

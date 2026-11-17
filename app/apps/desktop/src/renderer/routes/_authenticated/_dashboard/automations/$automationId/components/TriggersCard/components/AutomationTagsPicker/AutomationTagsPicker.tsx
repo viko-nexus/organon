@@ -1,17 +1,17 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { i18n } from "@organon/i18n";
 import {
 	normalizeWorkspaceTag,
 	normalizeWorkspaceTags,
-} from "@superset/shared/workspace-tags";
+} from "@organon/shared/workspace-tags";
 import {
 	DropdownMenu,
 	DropdownMenuCheckboxItem,
 	DropdownMenuContent,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { Input } from "@superset/ui/input";
+} from "@organon/ui/dropdown-menu";
+import { Input } from "@organon/ui/input";
 import { useMemo, useState } from "react";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { ChipButton } from "../../../../../components/TriggerSentence/components/ChipButton";

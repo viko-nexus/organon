@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { Avatar } from "@superset/ui/atoms/Avatar";
+import { Avatar } from "@organon/ui/atoms/Avatar";
 import { HiOutlineUserCircle } from "react-icons/hi2";
 import { useLinearIssueActions } from "../../../../../../hooks/useLinearIssueActions";
 import {

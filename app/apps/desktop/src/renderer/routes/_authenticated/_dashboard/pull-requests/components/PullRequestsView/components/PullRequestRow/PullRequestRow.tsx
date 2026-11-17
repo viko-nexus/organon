@@ -1,5 +1,5 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@superset/ui/avatar";
-import { cn } from "@superset/ui/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@organon/ui/avatar";
+import { cn } from "@organon/ui/utils";
 import { useEffect, useRef } from "react";
 import { useNow } from "renderer/hooks/useNow";
 import { formatRelativeTime } from "renderer/lib/formatRelativeTime";

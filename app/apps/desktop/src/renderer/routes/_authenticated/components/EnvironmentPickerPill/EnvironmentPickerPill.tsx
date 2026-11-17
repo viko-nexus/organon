@@ -8,9 +8,9 @@ import {
 	CommandList,
 	CommandSeparator,
 	defaultFilter,
-} from "@superset/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import { cn } from "@organon/ui/utils";
 import { useState } from "react";
 import {
 	HiCheck,

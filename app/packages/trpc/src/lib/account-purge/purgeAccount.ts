@@ -1,11 +1,11 @@
-import { autumnClient, billingUsesAutumn } from "@superset/auth/autumn";
+import { autumnClient, billingUsesAutumn } from "@organon/auth/autumn";
 import {
 	paidAutumnPlanId,
 	seatItem,
 	setAutumnSeats,
-} from "@superset/auth/billing";
-import { stripeClient } from "@superset/auth/stripe";
-import { db, dbWs } from "@superset/db/client";
+} from "@organon/auth/billing";
+import { stripeClient } from "@organon/auth/stripe";
+import { db, dbWs } from "@organon/db/client";
 import {
 	accounts,
 	members,
@@ -20,7 +20,7 @@ import {
 	users,
 	v2Clients,
 	v2UsersHosts,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { and, count, eq, ne } from "drizzle-orm";
 
 import { settleOrganizationNow } from "../../router/cloud-workspace/meter";

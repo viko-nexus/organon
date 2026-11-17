@@ -1,5 +1,5 @@
-import { getRequestSession } from "@superset/auth/server";
-import { findOrgMembership } from "@superset/db/utils";
+import { getRequestSession } from "@organon/auth/server";
+import { findOrgMembership } from "@organon/db/utils";
 import {
 	unauthenticatedResponse,
 	wrongAccountResponse,

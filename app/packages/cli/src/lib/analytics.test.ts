@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isFirstReportToday } from "./analytics";
 
-const tempDir = mkdtempSync(join(tmpdir(), "superset-cli-analytics-"));
+const tempDir = mkdtempSync(join(tmpdir(), "organon-cli-analytics-"));
 const reportedPath = join(tempDir, "reported-commands.json");
 
 function report(command: string) {

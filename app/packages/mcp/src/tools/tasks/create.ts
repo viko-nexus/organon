@@ -3,7 +3,7 @@ import {
 	findLinearStateId,
 	findLinearTeam,
 	findLinearUserId,
-} from "@superset/trpc/linear-lookup";
+} from "@organon/trpc/linear-lookup";
 import { z } from "zod";
 import { createMcpCaller } from "../../caller";
 import { defineTool } from "../../define-tool";
@@ -45,7 +45,7 @@ export function register(server: McpServer): void {
 				.string()
 				.nullish()
 				.describe(
-					"Assignee: a Paradev user ID, or for Linear a Linear user id or email. Omit for unassigned.",
+					"Assignee: a Organon user ID, or for Linear a Linear user id or email. Omit for unassigned.",
 				),
 			estimate: z
 				.number()
@@ -57,12 +57,12 @@ export function register(server: McpServer): void {
 			labels: z
 				.array(z.string())
 				.nullish()
-				.describe("Paradev only: free-text labels."),
+				.describe("Organon only: free-text labels."),
 		},
 		handler: async (input, ctx) => {
 			const caller = createMcpCaller(ctx);
 			const { tracker, team, ...task } = input;
-			if ((await resolveTracker(caller, tracker)) === "superset") {
+			if ((await resolveTracker(caller, tracker)) === "organon") {
 				return caller.task.create({ ...task, team });
 			}
 

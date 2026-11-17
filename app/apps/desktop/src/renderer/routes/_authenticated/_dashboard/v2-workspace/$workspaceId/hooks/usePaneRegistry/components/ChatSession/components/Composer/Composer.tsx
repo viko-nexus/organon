@@ -4,7 +4,7 @@ import type {
 	SessionConfigOption,
 	SessionUsage,
 	UserContent,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import type {
 	ComposerActionContext,
 	ComposerChip,
@@ -14,12 +14,12 @@ import type {
 	PromptInputCommand,
 	PromptInputHandle,
 	PromptInputSubmitPayload,
-} from "@superset/chat-ui/PromptInput";
-import { formatRelativeTime } from "@superset/i18n/format";
-import { usePaneFocus } from "@superset/panes";
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
-import { useWorkspaceClient, workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/chat-ui/PromptInput";
+import { formatRelativeTime } from "@organon/i18n/format";
+import { usePaneFocus } from "@organon/panes";
+import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
+import { useWorkspaceClient, workspaceTrpc } from "@organon/workspace-client";
 import {
 	memo,
 	type Ref,
@@ -400,7 +400,7 @@ export const Composer = memo(function Composer({
 						id: session.sessionId,
 						label: title,
 						description: formatRelativeTime(new Date(session.updatedAt)),
-						icon: <PluginIcon className="size-4" pluginName="superset" />,
+						icon: <PluginIcon className="size-4" pluginName="organon" />,
 						select: (ctx) =>
 							ctx.insertChip(
 								chatReferenceChip(

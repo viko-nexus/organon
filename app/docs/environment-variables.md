@@ -5,7 +5,7 @@ Five places. Miss one and it fails silently, or far from the change.
 ## 1. Set the secret
 
 ```bash
-gh secret set MY_VAR -R paradevai/paradev --body "value"
+gh secret set MY_VAR -R organonai/organon --body "value"
 ```
 
 Always a secret, never a repo variable, even for something as unsecret as a
@@ -39,7 +39,7 @@ pair `.optional()` with an `if (!env.X) throw`: that is required in disguise.
 
 - `.env.example` — empty value, documents what production needs.
 - `.env.local.example` — fake working value (`fake-r2-access-key-id`,
-  `superset-private-dev`). Local should boot with no real credentials.
+  `organon-private-dev`). Local should boot with no real credentials.
 
 The fake value must satisfy the schema: a URL for `z.string().url()`, 32+
 characters for `.min(32)`. Setup copies it into any worktree `.env` that lacks
@@ -61,7 +61,7 @@ existing worktree. Existing values are never overwritten; an empty `KEY=`
 counts as missing.
 
 So a worktree boots with the fake value until the root `.env`
-(`~/code/superset/.env`) carries a real one. Add the key there when the feature
+(`~/code/organon/.env`) carries a real one. Add the key there when the feature
 needs the real service locally, and tell the team to do the same.
 
 ## 5. Both deploy workflows
@@ -93,17 +93,17 @@ or the value arrives empty.
 
 ## Launcher-owned runtime values
 
-`SUPERSET_HOST_INSTALL_SOURCE` is set by the desktop coordinator (`desktop`) or standalone CLI spawner (`cli`) on the host child process. A checkout may set `dev`; absent/unrecognized values report `unknown`. This is install provenance, not an API deployment setting: do not put it in shared `.env` templates or deployment secrets. The host ignores login-shell values for this key. In-place updates additionally require a standalone entrypoint and a valid install layout.
+`ORGANON_HOST_INSTALL_SOURCE` is set by the desktop coordinator (`desktop`) or standalone CLI spawner (`cli`) on the host child process. A checkout may set `dev`; absent/unrecognized values report `unknown`. This is install provenance, not an API deployment setting: do not put it in shared `.env` templates or deployment secrets. The host ignores login-shell values for this key. In-place updates additionally require a standalone entrypoint and a valid install layout.
 
-`SUPERSET_AGENT_LAUNCH_ID` is set by the outer agent wrapper to a process-and-start-time identifier. Hook children inherit it so a new launch in the same terminal cannot inherit the previous login attribution. It is runtime metadata, not a deployment secret or user setting; it does not belong in `.env` templates or deploy workflows.
+`ORGANON_AGENT_LAUNCH_ID` is set by the outer agent wrapper to a process-and-start-time identifier. Hook children inherit it so a new launch in the same terminal cannot inherit the previous login attribution. It is runtime metadata, not a deployment secret or user setting; it does not belong in `.env` templates or deploy workflows.
 
-`SUPERSET_ACCOUNT_ATTRIBUTION_TOKEN` is issued by the host for each new terminal and authorizes only that terminal’s login-attribution hook metadata. It is not the host authentication token. Tokens expire when the host process restarts; open a new terminal to restore verified login attribution. The host injects it at PTY creation, so it does not belong in deployment configuration.
+`ORGANON_ACCOUNT_ATTRIBUTION_TOKEN` is issued by the host for each new terminal and authorizes only that terminal’s login-attribution hook metadata. It is not the host authentication token. Tokens expire when the host process restarts; open a new terminal to restore verified login attribution. The host injects it at PTY creation, so it does not belong in deployment configuration.
 
-`SUPERSET_HOST_AUTO_UPDATE` is a standalone host runtime preference, set to `true` by `superset start --auto-update` and `false` otherwise. Direct service launchers may set it explicitly. It defaults to `false`, is excluded from login-shell imports, and is inherited by update/rollback successors. Like install provenance, it does not belong in deployment secrets or shared environment templates.
+`ORGANON_HOST_AUTO_UPDATE` is a standalone host runtime preference, set to `true` by `organon start --auto-update` and `false` otherwise. Direct service launchers may set it explicitly. It defaults to `false`, is excluded from login-shell imports, and is inherited by update/rollback successors. Like install provenance, it does not belong in deployment secrets or shared environment templates.
 
-`SUPERSET_SANDBOX_AGENT_AUTOMATION_RUN_ID` is an internal first-boot variable. Cloud automation dispatch sets it when it starts a workspace, and host-service sends it back with the launch report so the run is correlated without guessing which row created the box. A manual cloud launch must not set it. It is not a deployment secret: do not add it to `.env` templates, the API env schema, or deploy workflows.
+`ORGANON_SANDBOX_AGENT_AUTOMATION_RUN_ID` is an internal first-boot variable. Cloud automation dispatch sets it when it starts a workspace, and host-service sends it back with the launch report so the run is correlated without guessing which row created the box. A manual cloud launch must not set it. It is not a deployment secret: do not add it to `.env` templates, the API env schema, or deploy workflows.
 
-`SUPERSET_SANDBOX_AGENT_TERMINAL_ID` is an internal first-boot variable. The desktop's create flow chooses the id, the API passes it with the launch, and host-service starts the agent's chat or terminal under it so the desktop can open that pane by the exact id. It is not a deployment secret: do not add it to `.env` templates, the API env schema, or deploy workflows.
+`ORGANON_SANDBOX_AGENT_TERMINAL_ID` is an internal first-boot variable. The desktop's create flow chooses the id, the API passes it with the launch, and host-service starts the agent's chat or terminal under it so the desktop can open that pane by the exact id. It is not a deployment secret: do not add it to `.env` templates, the API env schema, or deploy workflows.
 
 ## Browser OAuth origin
 
@@ -148,7 +148,7 @@ reads `web-domain-move` and old-app pages read `web-pages-domain-move`. A
 missing `web-pages-domain-move` flag retains the old pages. No secret is set
 by merging the wiring. Stage and final artifact preparation explicitly pass
 `false`. See
-[the cutover handoff](paradev-staging.md#inert-domain-cutover-preparation) before
+[the cutover handoff](organon-staging.md#inert-domain-cutover-preparation) before
 any future activation, including its merge/deployment warning.
 
 ## Marketing destination override

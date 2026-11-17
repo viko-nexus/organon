@@ -1,10 +1,7 @@
 import { Trans } from "@lingui/react/macro";
-import type { MergeMethod } from "@superset/shared/pull-request-merge-methods";
-import {
-	DropdownMenuItem,
-	DropdownMenuLabel,
-} from "@superset/ui/dropdown-menu";
-import { cn } from "@superset/ui/utils";
+import type { MergeMethod } from "@organon/shared/pull-request-merge-methods";
+import { DropdownMenuItem, DropdownMenuLabel } from "@organon/ui/dropdown-menu";
+import { cn } from "@organon/ui/utils";
 import { ListChecks, ListX } from "lucide-react";
 import type { PullRequestMergeFlow } from "renderer/routes/_authenticated/_dashboard/pull-requests/hooks/usePullRequestMergeFlow";
 import { usePullRequestStackCopy } from "renderer/routes/_authenticated/_dashboard/pull-requests/hooks/usePullRequestStackCopy";

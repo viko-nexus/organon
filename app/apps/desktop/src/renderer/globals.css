@@ -9,14 +9,14 @@
 @source "./**/*.{ts,tsx}";
 @source "../../../../packages/ui/src/**/*.{ts,tsx}";
 @source "../../../../packages/chat-ui/src/**/*.{ts,tsx}";
-/* @superset/panes renders inside this app with its own class names. Without
+/* @organon/panes renders inside this app with its own class names. Without
    this scan any utility used only there (PANE_MIN_SIZE_CLASS_NAME's
    min-w-[260px], the pane header's @container) never gets generated and
    silently does nothing — panes could squeeze far below their minimum. */
 @source "../../../../packages/panes/src/**/*.{ts,tsx}";
 @source "../../../../packages/ui/node_modules/streamdown/dist/*.js";
 
-/* The paradev-shell flag (ParadevShellSync) sets data-shell="next" on <html>. */
+/* The organon-shell flag (OrganonShellSync) sets data-shell="next" on <html>. */
 @custom-variant shell-next (&:where(
 		[data-shell="next"],
 		[data-shell="next"] *
@@ -242,7 +242,7 @@
 	}
 
 	.xterm {
-		font-family: var(--superset-terminal-font-family, ui-monospace, monospace);
+		font-family: var(--organon-terminal-font-family, ui-monospace, monospace);
 	}
 
 	.xterm .xterm-rows a {

@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { memo, useRef } from "react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { useChatPaneActions } from "../../providers/ChatPaneActionsProvider";

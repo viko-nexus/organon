@@ -1,9 +1,9 @@
-import type { SessionUsage } from "@superset/chat/protocol";
+import type { SessionUsage } from "@organon/chat/protocol";
 import {
 	formatCompactNumber,
 	formatCurrency,
 	formatPercent,
-} from "@superset/i18n/format";
+} from "@organon/i18n/format";
 
 export type ContextWindowLevel = "normal" | "warning" | "critical";
 

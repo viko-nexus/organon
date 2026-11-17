@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { i18n } from "@organon/i18n";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 
 export type PortKillResult = { success: boolean; error?: string };

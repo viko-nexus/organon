@@ -8,33 +8,33 @@ describe("buildUpstreamHeaders", () => {
 				host: "relay.example",
 				authorization: "Bearer user-jwt",
 				"content-type": "application/json",
-				"x-superset-client-machine-id": "machine-b",
+				"x-organon-client-machine-id": "machine-b",
 			}),
 			"user-1",
 		);
 
 		expect(headers).toEqual({
 			"content-type": "application/json",
-			"x-superset-client-machine-id": "machine-b",
-			"x-superset-user-id": "user-1",
+			"x-organon-client-machine-id": "machine-b",
+			"x-organon-user-id": "user-1",
 		});
 	});
 
 	test("overwrites a client-supplied user id — only the JWT names the caller", () => {
 		const headers = buildUpstreamHeaders(
-			new Headers({ "X-Superset-User-Id": "someone-else" }),
+			new Headers({ "X-Organon-User-Id": "someone-else" }),
 			"user-1",
 		);
 
-		expect(headers["x-superset-user-id"]).toBe("user-1");
+		expect(headers["x-organon-user-id"]).toBe("user-1");
 	});
 
 	test("a cloud workspace's credential never reaches the host", () => {
 		const headers = buildUpstreamHeaders(
-			new Headers({ "x-superset-sandbox-credential": "ws-1.secret" }),
+			new Headers({ "x-organon-sandbox-credential": "ws-1.secret" }),
 			"user-1",
 		);
 
-		expect(headers).toEqual({ "x-superset-user-id": "user-1" });
+		expect(headers).toEqual({ "x-organon-user-id": "user-1" });
 	});
 });

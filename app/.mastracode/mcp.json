@@ -1,6 +1,6 @@
 {
 	"mcpServers": {
-		"superset": {
+		"organon": {
 			"command": "npx",
 			"args": ["-y", "mcp-remote", "https://api.superset.sh/api/v2/agent/mcp"]
 		},

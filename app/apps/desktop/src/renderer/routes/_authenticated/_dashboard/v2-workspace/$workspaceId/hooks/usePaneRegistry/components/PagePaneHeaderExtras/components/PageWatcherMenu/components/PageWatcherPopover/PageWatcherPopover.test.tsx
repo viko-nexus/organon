@@ -6,8 +6,8 @@ import {
 	expect,
 	test,
 } from "bun:test";
-import type { HostAgentConfig } from "@superset/host-service/settings";
-import type { AppRouter } from "@superset/trpc";
+import type { HostAgentConfig } from "@organon/host-service/settings";
+import type { AppRouter } from "@organon/trpc";
 import type { TRPCLink } from "@trpc/client";
 import type { PageWatcherRow } from "renderer/hooks/host-service/usePageWatchersForPage";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
@@ -18,7 +18,7 @@ import type { HostServiceClient } from "renderer/lib/host-service-client";
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 const { useState } = await import("react");
-const { toast } = await import("@superset/ui/sonner");
+const { toast } = await import("@organon/ui/sonner");
 const { QueryClient, QueryClientProvider } = await import(
 	"@tanstack/react-query"
 );

@@ -6,7 +6,7 @@ import { env } from "@/env";
 /**
  * Linear gives a webhook endpoint five seconds, then retries at 1 minute, 1
  * hour and 6 hours and may disable the webhook outright. One Linear
- * organization can be connected to many Superset organizations, and the route
+ * organization can be connected to many Organon organizations, and the route
  * used to do every one of their task-mirror and automation writes inline: 17
  * connections meant ~100 database queries per delivery, ~40 of them at once,
  * which is what exhausts Neon's per-compute connect permits during a bulk

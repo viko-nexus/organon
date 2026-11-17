@@ -9,21 +9,21 @@ repositories tagged with the topic `herdr-plugin`, refreshed every 30 minutes
 (`~/workplace/herdr/docs/next/website/src/content/docs/marketplace.mdx`). Every listing is a
 backlink to herdr and a reason for the community to build on it, and it costs herdr no review time.
 
-Superset's plugin system already supports third-party marketplaces: a plugin is a `plugin.json`
-plus `skills/`, a release is a git tag `<name>@<version>`, and `superset plugins install` fetches
+Organon's plugin system already supports third-party marketplaces: a plugin is a `plugin.json`
+plus `skills/`, a release is a git tag `<name>@<version>`, and `organon plugins install` fetches
 that tag (`docs/plugins.md`). What is missing is discovery: today only first-party plugins in
 `.agent-marketplace.json` are listed, and superset.sh has `/marketplace/themes` but no plugin page.
 
 ## Goal
 
 A public, searchable page at `superset.sh/marketplace/plugins` that lists community plugins found
-through the GitHub topic `superset-plugin`, with an install command per plugin, and a docs page that
+through the GitHub topic `organon-plugin`, with an install command per plugin, and a docs page that
 tells plugin authors how to get listed.
 
 ## Scope
 
 1. **Crawler** (scheduled job, e.g. a Vercel cron in `apps/api` or a GitHub Action writing to the DB):
-   - Search GitHub for repositories with topic `superset-plugin`, every 30–60 minutes.
+   - Search GitHub for repositories with topic `organon-plugin`, every 30–60 minutes.
    - For each repo, read `plugin.json` (or a root `.agent-marketplace.json`) at the default branch,
      and the latest `<name>@<version>` tag.
    - Validate against the existing manifest schema; skip invalid repos and record why.

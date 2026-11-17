@@ -1,16 +1,16 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { Button } from "@superset/ui/button";
-import { DialogHeader, DialogTitle } from "@superset/ui/dialog";
-import { Input } from "@superset/ui/input";
+import { errorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
+import { DialogHeader, DialogTitle } from "@organon/ui/dialog";
+import { Input } from "@organon/ui/input";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
-} from "@superset/ui/select";
-import { toast } from "@superset/ui/sonner";
-import { Textarea } from "@superset/ui/textarea";
+} from "@organon/ui/select";
+import { toast } from "@organon/ui/sonner";
+import { Textarea } from "@organon/ui/textarea";
 import { useState } from "react";
 import { LuChevronDown, LuChevronUp } from "react-icons/lu";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";

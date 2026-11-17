@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { signFileTicket } from "@superset/shared/usercontent";
+import { signFileTicket } from "@organon/shared/usercontent";
 import {
 	signTurnToken,
 	TURN_TOKEN_TTL_SECONDS,

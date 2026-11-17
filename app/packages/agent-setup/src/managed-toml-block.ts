@@ -4,7 +4,7 @@ import { writeFileIfChanged } from "./agent-wrappers-common";
 
 /**
  * Shared engine for agents whose global config is a TOML file holding a
- * Superset-owned block between start/end markers (Kimi, Vibe, Grok compat).
+ * Organon-owned block between start/end markers (Kimi, Vibe, Grok compat).
  * No TOML parser needed: we own the block content, user config outside the
  * markers is preserved verbatim.
  */

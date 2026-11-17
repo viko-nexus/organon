@@ -1,4 +1,4 @@
-import type { AppRouter } from "@superset/host-service";
+import type { AppRouter } from "@organon/host-service";
 import {
 	findFirstPaneId,
 	type LayoutNode,
@@ -6,8 +6,8 @@ import {
 	removePaneFromLayout,
 	type Tab,
 	type WorkspaceState,
-} from "@superset/panes";
-import { tagFolderScopeInputSchema } from "@superset/shared/workspace-tags";
+} from "@organon/panes";
+import { tagFolderScopeInputSchema } from "@organon/shared/workspace-tags";
 import type { inferRouterInputs } from "@trpc/server";
 import { z } from "zod";
 
@@ -540,7 +540,7 @@ export const v2UserPreferencesSchema = z.object({
 // The fixed set of built-in preset ids. Consumers derive their id constants
 // from this list (compile-checked via `satisfies`) so the heal-time pruning
 // below can never drop an id that is still in use.
-export const KNOWN_BUILTIN_PRESET_IDS = ["superset-cli"] as const;
+export const KNOWN_BUILTIN_PRESET_IDS = ["organon-cli"] as const;
 
 export const MAX_FAVORITE_PAGE_IDS = 200;
 

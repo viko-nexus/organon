@@ -1,4 +1,4 @@
-import { parseSlackLink } from "@superset/shared/slack-links";
+import { parseSlackLink } from "@organon/shared/slack-links";
 import type { ReactNode } from "react";
 import { useChatPaneActions } from "../../providers/ChatPaneActionsProvider";
 import { PageHoverCard } from "./components/PageHoverCard";

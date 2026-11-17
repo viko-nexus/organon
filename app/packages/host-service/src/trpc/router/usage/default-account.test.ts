@@ -40,21 +40,21 @@ describe("host-wide default account pointers", () => {
 	let previousAmbientCodexHome: string | undefined;
 
 	beforeEach(() => {
-		previousHome = process.env.SUPERSET_HOME_DIR;
+		previousHome = process.env.ORGANON_HOME_DIR;
 		previousCodexHome = process.env.CODEX_HOME;
-		previousInjectedCodexHome = process.env.SUPERSET_DEFAULT_CODEX_HOME;
-		previousAmbientCodexHome = process.env.SUPERSET_AMBIENT_CODEX_HOME;
-		home = mkdtempSync(join(tmpdir(), "superset-default-account-"));
-		process.env.SUPERSET_HOME_DIR = home;
+		previousInjectedCodexHome = process.env.ORGANON_DEFAULT_CODEX_HOME;
+		previousAmbientCodexHome = process.env.ORGANON_AMBIENT_CODEX_HOME;
+		home = mkdtempSync(join(tmpdir(), "organon-default-account-"));
+		process.env.ORGANON_HOME_DIR = home;
 	});
 
 	afterEach(() => {
-		if (previousHome === undefined) delete process.env.SUPERSET_HOME_DIR;
-		else process.env.SUPERSET_HOME_DIR = previousHome;
+		if (previousHome === undefined) delete process.env.ORGANON_HOME_DIR;
+		else process.env.ORGANON_HOME_DIR = previousHome;
 		for (const [key, value] of [
 			["CODEX_HOME", previousCodexHome],
-			["SUPERSET_DEFAULT_CODEX_HOME", previousInjectedCodexHome],
-			["SUPERSET_AMBIENT_CODEX_HOME", previousAmbientCodexHome],
+			["ORGANON_DEFAULT_CODEX_HOME", previousInjectedCodexHome],
+			["ORGANON_AMBIENT_CODEX_HOME", previousAmbientCodexHome],
 		] as const) {
 			if (value === undefined) delete process.env[key];
 			else process.env[key] = value;
@@ -76,7 +76,7 @@ describe("host-wide default account pointers", () => {
 	});
 
 	it("writes through a symlinked pointer instead of replacing it", () => {
-		const dotfiles = mkdtempSync(join(tmpdir(), "superset-pointer-dotfiles-"));
+		const dotfiles = mkdtempSync(join(tmpdir(), "organon-pointer-dotfiles-"));
 		const real = join(dotfiles, "default-claude-config-dir");
 		writeFileSync(real, "");
 		const stateDir = join(home, "state");
@@ -127,28 +127,28 @@ describe("host-wide default account pointers", () => {
 		const selected = join(home, ".codex-work");
 		mkdirSync(selected);
 		process.env.CODEX_HOME = customDefault;
-		delete process.env.SUPERSET_DEFAULT_CODEX_HOME;
-		delete process.env.SUPERSET_AMBIENT_CODEX_HOME;
+		delete process.env.ORGANON_DEFAULT_CODEX_HOME;
+		delete process.env.ORGANON_AMBIENT_CODEX_HOME;
 		syncDefaultAccountPointer("codex", selected);
 
 		expect(resolveDefaultAccountEnv(mockDb(undefined), "codex")).toEqual({
-			SUPERSET_AMBIENT_CODEX_HOME: customDefault,
+			ORGANON_AMBIENT_CODEX_HOME: customDefault,
 			CODEX_HOME: selected,
-			SUPERSET_DEFAULT_CODEX_HOME: selected,
+			ORGANON_DEFAULT_CODEX_HOME: selected,
 		});
 	});
 
 	it("preserves the ambient Codex home when the system default is selected", () => {
 		const customDefault = join(home, "custom-codex");
 		process.env.CODEX_HOME = customDefault;
-		delete process.env.SUPERSET_DEFAULT_CODEX_HOME;
-		delete process.env.SUPERSET_AMBIENT_CODEX_HOME;
+		delete process.env.ORGANON_DEFAULT_CODEX_HOME;
+		delete process.env.ORGANON_AMBIENT_CODEX_HOME;
 		syncDefaultAccountPointer("codex", null);
 
 		expect(resolveDefaultAccountEnv(mockDb(undefined), "codex")).toEqual({
-			SUPERSET_AMBIENT_CODEX_HOME: customDefault,
+			ORGANON_AMBIENT_CODEX_HOME: customDefault,
 			CODEX_HOME: customDefault,
-			SUPERSET_DEFAULT_CODEX_HOME: customDefault,
+			ORGANON_DEFAULT_CODEX_HOME: customDefault,
 		});
 	});
 });

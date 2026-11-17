@@ -4,7 +4,7 @@ import type {
 	ToolCall,
 	ToolContent,
 	ToolKind,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import type { AcpContentBlock, AcpToolCallContent } from "./wire";
 
 const TOOL_KIND_BY_ACP: Record<string, ToolKind> = {

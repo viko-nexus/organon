@@ -1,5 +1,5 @@
-import { ShowCode } from "@superset/ui/ai-elements/show-code";
-import { mermaidConfig, mermaidPlugins } from "@superset/ui/lib/mermaid";
+import { ShowCode } from "@organon/ui/ai-elements/show-code";
+import { mermaidConfig, mermaidPlugins } from "@organon/ui/lib/mermaid";
 import type { ReactNode } from "react";
 import { useTheme } from "renderer/stores";
 import { Streamdown } from "streamdown";

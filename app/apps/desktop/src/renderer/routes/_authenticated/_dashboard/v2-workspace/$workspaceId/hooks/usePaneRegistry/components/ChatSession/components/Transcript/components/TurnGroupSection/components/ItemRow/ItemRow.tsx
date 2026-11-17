@@ -1,5 +1,5 @@
-import type { AvailableCommand, Decision, Item } from "@superset/chat/protocol";
-import { isKnownItem } from "@superset/chat/protocol";
+import type { AvailableCommand, Decision, Item } from "@organon/chat/protocol";
+import { isKnownItem } from "@organon/chat/protocol";
 import { memo } from "react";
 import type { ChatForkTarget } from "../../../../../../types";
 import { rowKindForItem } from "../../../../utils/rowKind";

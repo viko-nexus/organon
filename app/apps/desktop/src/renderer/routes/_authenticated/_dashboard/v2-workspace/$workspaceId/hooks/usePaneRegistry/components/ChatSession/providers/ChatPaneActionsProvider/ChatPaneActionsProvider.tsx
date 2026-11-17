@@ -1,4 +1,4 @@
-import type { TurnChanges, TurnUndoResult } from "@superset/chat-runtime";
+import type { TurnChanges, TurnUndoResult } from "@organon/chat-runtime";
 import { createContext, type ReactNode, useContext, useMemo } from "react";
 import type { LinkAction, ModifierEvent } from "renderer/lib/clickPolicy";
 import type { DiffPaneFilter, OpenFile } from "../../../../../../types";

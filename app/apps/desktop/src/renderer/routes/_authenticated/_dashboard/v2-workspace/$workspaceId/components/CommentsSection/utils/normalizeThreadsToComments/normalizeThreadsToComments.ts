@@ -1,4 +1,4 @@
-import type { PullRequestThreads } from "@superset/shared/pull-request-github";
+import type { PullRequestThreads } from "@organon/shared/pull-request-github";
 import type { NormalizedComment } from "../../types";
 
 export function normalizeThreadsToComments(

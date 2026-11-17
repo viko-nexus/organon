@@ -109,14 +109,14 @@ import { VERSION } from "./version";
 
 export interface ClientOptions {
 	/**
-	 * Defaults to process.env['SUPERSET_API_KEY'].
+	 * Defaults to process.env['ORGANON_API_KEY'].
 	 */
 	apiKey?: string | undefined;
 
 	/**
 	 * Organization ID to scope every request to. Sent as the
-	 * `x-superset-organization-id` header. Defaults to
-	 * process.env['SUPERSET_ORGANIZATION_ID'].
+	 * `x-organon-organization-id` header. Defaults to
+	 * process.env['ORGANON_ORGANIZATION_ID'].
 	 *
 	 * Required for any procedure that calls `requireActiveOrgMembership` —
 	 * which is most resources (tasks, workspaces, organization, …).
@@ -126,7 +126,7 @@ export interface ClientOptions {
 	/**
 	 * Override the default base URL for the API, e.g., "https://api.example.com/v2/"
 	 *
-	 * Defaults to process.env['SUPERSET_BASE_URL'].
+	 * Defaults to process.env['ORGANON_BASE_URL'].
 	 */
 	baseURL?: string | null | undefined;
 
@@ -180,7 +180,7 @@ export interface ClientOptions {
 	/**
 	 * Set the log level.
 	 *
-	 * Defaults to process.env['SUPERSET_LOG'] or 'warn' if it isn't set.
+	 * Defaults to process.env['ORGANON_LOG'] or 'warn' if it isn't set.
 	 */
 	logLevel?: LogLevel | undefined;
 
@@ -218,9 +218,9 @@ const ACCESS_EXPIRY_MARGIN_MS = 60_000;
 const ACCESS_REFRESH_MS = 10 * 60_000;
 
 /**
- * API Client for interfacing with the Paradev API.
+ * API Client for interfacing with the Organon API.
  */
-export class Superset {
+export class Organon {
 	apiKey: string;
 	organizationId: string | null;
 
@@ -244,10 +244,10 @@ export class Superset {
 	private _telemetryEnabled = isTelemetryEnabled();
 
 	/**
-	 * API Client for interfacing with the Paradev API.
+	 * API Client for interfacing with the Organon API.
 	 *
-	 * @param {string | undefined} [opts.apiKey=process.env['SUPERSET_API_KEY'] ?? undefined]
-	 * @param {string} [opts.baseURL=process.env['SUPERSET_BASE_URL'] ?? https://api.superset.sh] - Override the default base URL for the API.
+	 * @param {string | undefined} [opts.apiKey=process.env['ORGANON_API_KEY'] ?? undefined]
+	 * @param {string} [opts.baseURL=process.env['ORGANON_BASE_URL'] ?? https://api.superset.sh] - Override the default base URL for the API.
 	 * @param {number} [opts.timeout=1 minute] - The maximum amount of time (in milliseconds) the client will wait for a response before timing out.
 	 * @param {MergedRequestInit} [opts.fetchOptions] - Additional `RequestInit` options to be passed to `fetch` calls.
 	 * @param {Fetch} [opts.fetch] - Specify a custom `fetch` function implementation.
@@ -256,14 +256,14 @@ export class Superset {
 	 * @param {Record<string, string | undefined>} opts.defaultQuery - Default query parameters to include with every request to the API.
 	 */
 	constructor({
-		baseURL = readEnv("SUPERSET_BASE_URL"),
-		apiKey = readEnv("SUPERSET_API_KEY"),
-		organizationId = readEnv("SUPERSET_ORGANIZATION_ID"),
+		baseURL = readEnv("ORGANON_BASE_URL"),
+		apiKey = readEnv("ORGANON_API_KEY"),
+		organizationId = readEnv("ORGANON_ORGANIZATION_ID"),
 		...opts
 	}: ClientOptions = {}) {
 		if (apiKey === undefined) {
-			throw new Errors.SupersetError(
-				"The SUPERSET_API_KEY environment variable is missing or empty; either provide it, or instantiate the Superset client with an apiKey option, like new Superset({ apiKey: 'My API Key' }).",
+			throw new Errors.OrganonError(
+				"The ORGANON_API_KEY environment variable is missing or empty; either provide it, or instantiate the Organon client with an apiKey option, like new Organon({ apiKey: 'My API Key' }).",
 			);
 		}
 
@@ -275,7 +275,7 @@ export class Superset {
 		};
 
 		this.baseURL = options.baseURL!;
-		this.timeout = options.timeout ?? Superset.DEFAULT_TIMEOUT /* 1 minute */;
+		this.timeout = options.timeout ?? Organon.DEFAULT_TIMEOUT /* 1 minute */;
 		this.logger = options.logger ?? console;
 		const defaultLogLevel = "warn";
 		// Set default logLevel early so that we can log a warning in parseLogLevel.
@@ -283,8 +283,8 @@ export class Superset {
 		this.logLevel =
 			parseLogLevel(options.logLevel, "ClientOptions.logLevel", this) ??
 			parseLogLevel(
-				readEnv("SUPERSET_LOG"),
-				"process.env['SUPERSET_LOG']",
+				readEnv("ORGANON_LOG"),
+				"process.env['ORGANON_LOG']",
 				this,
 			) ??
 			defaultLogLevel;
@@ -293,7 +293,7 @@ export class Superset {
 		this.fetch = options.fetch ?? Shims.getDefaultFetch();
 		this.#encoder = Opts.FallbackEncoder;
 
-		const customHeadersEnv = readEnv("SUPERSET_CUSTOM_HEADERS");
+		const customHeadersEnv = readEnv("ORGANON_CUSTOM_HEADERS");
 		if (customHeadersEnv) {
 			const parsed: Record<string, string> = {};
 			for (const line of customHeadersEnv.split("\n")) {
@@ -360,7 +360,7 @@ export class Superset {
 				? { "x-api-key": this.apiKey }
 				: { Authorization: `Bearer ${this.apiKey}` };
 		if (this.organizationId) {
-			auth["x-superset-organization-id"] = this.organizationId;
+			auth["x-organon-organization-id"] = this.organizationId;
 		}
 		return buildHeaders([auth]);
 	}
@@ -583,7 +583,7 @@ export class Superset {
 			options?.headers,
 			{
 				"x-api-key": null,
-				"x-superset-organization-id": null,
+				"x-organon-organization-id": null,
 				Authorization: `Bearer ${access.token}`,
 			},
 		]);
@@ -1104,7 +1104,7 @@ export class Superset {
 			{
 				Accept: "application/json",
 				"User-Agent": this.getUserAgent(),
-				"x-superset-client": `sdk/${VERSION}`,
+				"x-organon-client": `sdk/${VERSION}`,
 				"X-Stainless-Retry-Count": String(retryCount),
 				...(options.timeout
 					? {
@@ -1185,10 +1185,10 @@ export class Superset {
 		}
 	}
 
-	static Superset = this;
+	static Organon = this;
 	static DEFAULT_TIMEOUT = 60000; // 1 minute
 
-	static SupersetError = Errors.SupersetError;
+	static OrganonError = Errors.OrganonError;
 	static APIError = Errors.APIError;
 	static APIConnectionError = Errors.APIConnectionError;
 	static APIConnectionTimeoutError = Errors.APIConnectionTimeoutError;
@@ -1216,13 +1216,13 @@ export class Superset {
 	organization: API.Organization = new API.Organization(this);
 }
 
-Superset.Tasks = Tasks;
-Superset.Workspaces = Workspaces;
-Superset.Agents = Agents;
-Superset.Terminals = Terminals;
-Superset.Organization = Organization;
+Organon.Tasks = Tasks;
+Organon.Workspaces = Workspaces;
+Organon.Agents = Agents;
+Organon.Terminals = Terminals;
+Organon.Organization = Organization;
 
-export declare namespace Superset {
+export declare namespace Organon {
 	export type RequestOptions = Opts.RequestOptions;
 
 	export {

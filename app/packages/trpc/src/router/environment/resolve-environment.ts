@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { environmentSecrets, environments } from "@superset/db/schema";
-import { isReservedKey } from "@superset/shared/environment-secrets";
+import { db } from "@organon/db/client";
+import { environmentSecrets, environments } from "@organon/db/schema";
+import { isReservedKey } from "@organon/shared/environment-secrets";
 import { and, eq } from "drizzle-orm";
 import { decryptSecret } from "./secrets/utils/crypto";
 

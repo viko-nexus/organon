@@ -1,4 +1,4 @@
-import { AttachmentFileCard } from "@superset/chat-ui/AttachmentFileCard";
+import { AttachmentFileCard } from "@organon/chat-ui/AttachmentFileCard";
 import { useState } from "react";
 import type { AttachmentPart } from "../../../../../../../../../../utils/sendAttachmentsToWorkspace";
 import {

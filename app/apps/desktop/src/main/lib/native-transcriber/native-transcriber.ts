@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-const BINARY_NAME = "superset-transcriber";
+const BINARY_NAME = "organon-transcriber";
 // The first run on a Mac may download the language model.
 const TRANSCRIBE_TIMEOUT_MS = 120_000;
 
@@ -80,7 +80,7 @@ export async function transcribeNatively({
 	timeoutMs?: number;
 	signal?: AbortSignal;
 }): Promise<NativeTranscription> {
-	const dir = await mkdtemp(path.join(tmpdir(), "superset-dictation-"));
+	const dir = await mkdtemp(path.join(tmpdir(), "organon-dictation-"));
 	const file = path.join(dir, "clip.wav");
 	try {
 		await writeFile(file, wav, { mode: 0o600 });

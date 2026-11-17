@@ -6,7 +6,7 @@ badge + consent setting, and the LRU eviction exemption for actively-driven pane
 
 ## Problem
 
-Agents (and the `superset` CLI) cannot drive the browser pane inside Superset. The pane's guest
+Agents (and the `organon` CLI) cannot drive the browser pane inside Organon. The pane's guest
 `webContents` lives in the desktop main process, and its control surface — `browser.*` tRPC
 (`apps/desktop/src/lib/trpc/routers/browser/browser.ts`) wrapping `BrowserManager`
 (`apps/desktop/src/main/lib/browser/browser-manager.ts`) — is reachable only over electron-trpc
@@ -22,10 +22,10 @@ the pane.
 
 | Piece | Location | State |
 |---|---|---|
-| Pane = Electron `<webview>` guest, partition `persist:superset` | `browserRuntimeRegistry.ts` (v2 renderer) | guests parked in `#browser-runtime-root`, 3-entry hidden LRU |
+| Pane = Electron `<webview>` guest, partition `persist:organon` | `browserRuntimeRegistry.ts` (v2 renderer) | guests parked in `#browser-runtime-root`, 3-entry hidden LRU |
 | `paneId → webContentsId` map + navigate/screenshot/evaluateJS/console(500-entry ring)/openDevTools | `main/lib/browser/browser-manager.ts` | works; `evaluateJS`/`getConsoleLogs`/`consoleStream` currently have **zero callers** |
 | Renderer registers guest on `dom-ready` via `browser.register` | `browserRuntimeRegistry.handleDomReady` | register carries only `paneId` — no workspaceId |
-| CLI → host-service transport | `packages/cli/src/lib/host-target/resolveHostTarget.ts` | local: manifest PSK (`~/.superset/host/<org>/manifest.json`); remote: relay `/hosts/<org>:<machine>/trpc` + user JWT |
+| CLI → host-service transport | `packages/cli/src/lib/host-target/resolveHostTarget.ts` | local: manifest PSK (`~/.organon/host/<org>/manifest.json`); remote: relay `/hosts/<org>:<machine>/trpc` + user JWT |
 | host-service → desktop main channel | — | **does not exist** (only desktop→host-service) |
 | Desktop-main localhost server | notifications Express server, `127.0.0.1:51741` | unauthenticated; already called by CLI (`/settings-changed`) — not suitable as-is for control |
 | Pane layout (creating panes) | renderer localStorage `v2WorkspaceLocalState` | unreachable externally by design; existing consume-hook: `?openUrl&openUrlTarget&openUrlRequestId` + `useConsumeOpenUrlRequest` |
@@ -37,7 +37,7 @@ the pane.
 - Exposing the IDE shell/renderer over CDP. **Scope is guest webContents only.** App-wide
   `--remote-debugging-port` in production is explicitly rejected: it exposes every renderer
   (auth tokens, tRPC internals) unauthenticated.
-- Headless browser on desktop-less hosts (`superset start` standalone). No desktop → no pane;
+- Headless browser on desktop-less hosts (`organon start` standalone). No desktop → no pane;
   the router returns a clear "this host has no browser (no desktop app attached)" error. A
   headless-chromium fallback can be a later, separate project.
 
@@ -96,13 +96,13 @@ New `packages/host-service/src/trpc/router/browser/` (protectedProcedure, like e
 CLI group `packages/cli/src/commands/browser/`:
 
 ```
-superset browser list      --workspace <id>
-superset browser open      --workspace <id> --url <url> [--target new-tab|current-tab]
-superset browser navigate  --workspace <id> --pane <id> --url <url>
-superset browser screenshot --workspace <id> --pane <id> [--out shot.png]
-superset browser eval      --workspace <id> --pane <id> --code '<js>'
-superset browser console   --workspace <id> --pane <id> [--max-lines n]
-superset browser cdp       --workspace <id> --pane <id>   # prints ws:// URL + token for tools
+organon browser list      --workspace <id>
+organon browser open      --workspace <id> --url <url> [--target new-tab|current-tab]
+organon browser navigate  --workspace <id> --pane <id> --url <url>
+organon browser screenshot --workspace <id> --pane <id> [--out shot.png]
+organon browser eval      --workspace <id> --pane <id> --code '<js>'
+organon browser console   --workspace <id> --pane <id> [--max-lines n]
+organon browser cdp       --workspace <id> --pane <id>   # prints ws:// URL + token for tools
 ```
 
 Same shape as `terminals *` (workspace-scoped, host-targeted via `--host`/`resolveHostTarget`).
@@ -156,7 +156,7 @@ Operational details:
 - External callers authenticate exactly as they do for terminals: local manifest PSK (0600) or
   relay-verified user JWT. No new auth surface, no new trust tier — an agent that can already run
   arbitrary shell in workspace terminals gains no privilege it didn't effectively have.
-- The real new exposure is the **shared `persist:superset` cookie jar**: every pane shares it, so
+- The real new exposure is the **shared `persist:organon` cookie jar**: every pane shares it, so
   `eval`/CDP reach any session the user is logged into inside in-app browser panes (e.g. GitHub).
   Mitigations: (a) pane toolbar shows an "Agent controlling" badge while a bridge command/CDP
   session is active (event already flows through the registry); (b) a global setting
@@ -173,7 +173,7 @@ Operational details:
    renderer open-request hook; controlling badge + setting. *Agents can already do most
    verification work with this alone.*
 2. **Raw CDP page-level.** `webContents.debugger` pump, bridge WS, host-service WS proxy,
-   `/json/list` shim, eviction exemption, `superset browser cdp`. Browser-use-class tools connect.
+   `/json/list` shim, eviction exemption, `organon browser cdp`. Browser-use-class tools connect.
 3. **MCP tools + docs.** Mirror the command set in `packages/mcp`; document the CDP endpoint for
    agent skills (`.agents/skills/`): prefer the pane bridge over `RENDERER_REMOTE_DEBUG_PORT`
    for anything that only needs the page.

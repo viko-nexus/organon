@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
-import { cn } from "@superset/ui/utils";
+import { Input } from "@organon/ui/input";
+import { Label } from "@organon/ui/label";
+import { cn } from "@organon/ui/utils";
 import { Eye, EyeOff } from "lucide-react";
 import { useId, useState } from "react";
 import { FOCUS_RING } from "../../constants";

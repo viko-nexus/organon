@@ -2,7 +2,7 @@ import { Database } from "bun:sqlite";
 import { describe, expect, it, mock } from "bun:test";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
-import type { AgentIdentity } from "@superset/shared/agent-identity";
+import type { AgentIdentity } from "@organon/shared/agent-identity";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";

@@ -1,4 +1,4 @@
-import { withDomainMove } from "@superset/shared/domain-move";
+import { withDomainMove } from "@organon/shared/domain-move";
 import { NextResponse } from "next/server";
 import { isDesktopProtocol } from "./desktopProtocol";
 

@@ -2,7 +2,7 @@ import {
 	ChartContainer,
 	ChartTooltip,
 	ChartTooltipContent,
-} from "@superset/ui/chart";
+} from "@organon/ui/chart";
 import { useMemo } from "react";
 import {
 	Area,

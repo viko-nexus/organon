@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { subscriptions } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { subscriptions } from "@organon/db/schema";
 import { APIError } from "better-auth/api";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { autumnClient } from "../../../autumn";

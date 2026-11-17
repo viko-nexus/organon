@@ -1,4 +1,4 @@
-import { toast } from "@superset/ui/sonner";
+import { toast } from "@organon/ui/sonner";
 import { clearAllTerminalState } from "renderer/lib/terminal/terminal-buffer-gc";
 
 /**
@@ -72,7 +72,7 @@ export function notifyQuotaExhausted(
 	toast.warning("Storage is full", {
 		id: TOAST_ID,
 		description:
-			"Layout and sidebar changes are kept for this session but revert when Paradev restarts.",
+			"Layout and sidebar changes are kept for this session but revert when Organon restarts.",
 		action:
 			mode === "offer-reclaim"
 				? { label: "Free up space", onClick: reclaimFromToast }

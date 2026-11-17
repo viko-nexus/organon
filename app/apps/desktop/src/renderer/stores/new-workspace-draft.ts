@@ -1,7 +1,7 @@
 import type {
 	ComposerDraftSegment,
 	PromptInputAttachment,
-} from "@superset/chat-ui/PromptInput";
+} from "@organon/chat-ui/PromptInput";
 import { create } from "zustand";
 import { useV2WorkspaceCreateDefaultsStore } from "./v2-workspace-create-defaults";
 

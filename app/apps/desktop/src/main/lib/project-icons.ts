@@ -4,9 +4,9 @@ import {
 	getImageExtensionFromMimeType,
 	parseBase64DataUrl,
 } from "shared/file-types";
-import { SUPERSET_HOME_DIR } from "./app-environment";
+import { ORGANON_HOME_DIR } from "./app-environment";
 
-const PROJECT_ICONS_DIR = join(SUPERSET_HOME_DIR, "project-icons");
+const PROJECT_ICONS_DIR = join(ORGANON_HOME_DIR, "project-icons");
 
 const PROJECT_ICON_EXTENSIONS = new Set(["png", "jpg", "svg", "ico"]);
 

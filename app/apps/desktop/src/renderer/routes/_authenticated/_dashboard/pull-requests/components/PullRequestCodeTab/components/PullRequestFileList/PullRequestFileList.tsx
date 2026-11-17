@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { OverflowFadeContainer } from "@superset/ui/overflow-fade-container";
-import { cn } from "@superset/ui/utils";
+import { OverflowFadeContainer } from "@organon/ui/overflow-fade-container";
+import { cn } from "@organon/ui/utils";
 import { memo, useDeferredValue, useMemo, useState } from "react";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { ChangedFileFolderList } from "renderer/routes/_authenticated/_dashboard/components/ChangedFileFolderList";

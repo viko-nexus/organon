@@ -1,7 +1,7 @@
 import {
 	PRO_FEATURES,
 	ProFeaturesDialog,
-} from "@superset/ui/pro-features-dialog";
+} from "@organon/ui/pro-features-dialog";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { track } from "renderer/lib/analytics";

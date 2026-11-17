@@ -2,7 +2,7 @@ import {
 	isWorkspaceTagVisibleTo,
 	normalizeWorkspaceTag,
 	SESSIONS_TAG_SCOPE,
-} from "@superset/shared/workspace-tags";
+} from "@organon/shared/workspace-tags";
 import { and, eq, inArray } from "drizzle-orm";
 import type { HostDb } from "../db";
 import { tagFolderSettings } from "../db/schema";

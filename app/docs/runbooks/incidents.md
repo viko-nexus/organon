@@ -1,6 +1,6 @@
 # Incidents
 
-How to run an incident for Paradev's hosted services, and how to keep status.paradev.com current
+How to run an incident for Organon's hosted services, and how to keep status.paradev.com current
 while it happens. Agents: `.agents/skills/incident-triage/SKILL.md` does the first pass of the
 "Where to look first" section and drafts the status message. A human posts it.
 
@@ -8,16 +8,16 @@ while it happens. Agents: `.agents/skills/incident-triage/SKILL.md` does the fir
 
 | | |
 |---|---|
-| Provider | **incident.io** status page "Superset" (standalone page, created 24 March 2026). Confirmed 30 September 2026: the page CSP names `status-page-*-incident-io-team.vercel.app`. Nothing in this repo configures it. |
+| Provider | **incident.io** status page "Organon" (standalone page, created 24 March 2026). Confirmed 30 September 2026: the page CSP names `status-page-*-incident-io-team.vercel.app`. Nothing in this repo configures it. |
 | DNS | Custom domain `status.paradev.com` (moved from `status.superset.sh` on 1 November 2026). `paradev.com` DNS is on Vercel: incident.io serves the page from their own Vercel account, which we allowed with the `_vercel` TXT record on `paradev.com`, and the wildcard record already points the name at Vercel. `status.superset.sh` is a proxied Cloudflare record with a 301 redirect rule to `status.paradev.com` that keeps the path and query. |
 | Components | Desktop App, Web App, General API, Integrations, Marketing Site, Remote Access (relay), Sign-in. |
 | Link in the product | `COMPANY.STATUS_URL` in `packages/shared/src/constants.ts`, used by the marketing footer, the contact page and `index.md`. |
-| Monitoring | Sentry uptime monitors (org `superset-sh`) check the web app, API, sign-in route, API health with a database check, relay, relay v2, realtime, marketing, docs and usercontent every 1 to 5 minutes. The Sentry alert "Uptime failures to incident.io" sends their failures to the incident.io alert source "Sentry uptime monitors". incident.io does not run checks itself. A person still changes the status page. |
-| On-call | incident.io schedule "Primary on-call": Avi Peltz, Satya Patel, Harshith Mullapudi, one week each, handover Wednesday 09:00 Pacific. The escalation path "Primary on-call" pages the person on call at high urgency, and tries again 3 times if no one acknowledges in 5 minutes. The alert route "Uptime failures" sends the "Sentry uptime monitors" source to that path. It also posts each alert in the `#incidents` channel of the Superset Slack, with buttons to acknowledge or to declare an incident. It does not create an incident automatically. |
+| Monitoring | Sentry uptime monitors (org `organon-sh`) check the web app, API, sign-in route, API health with a database check, relay, relay v2, realtime, marketing, docs and usercontent every 1 to 5 minutes. The Sentry alert "Uptime failures to incident.io" sends their failures to the incident.io alert source "Sentry uptime monitors". incident.io does not run checks itself. A person still changes the status page. |
+| On-call | incident.io schedule "Primary on-call": Avi Peltz, Satya Patel, Harshith Mullapudi, one week each, handover Wednesday 09:00 Pacific. The escalation path "Primary on-call" pages the person on call at high urgency, and tries again 3 times if no one acknowledges in 5 minutes. The alert route "Uptime failures" sends the "Sentry uptime monitors" source to that path. It also posts each alert in the `#incidents` channel of the Organon Slack, with buttons to acknowledge or to declare an incident. It does not create an incident automatically. |
 | History | No incident has ever been posted. Every component shows 100.00% uptime since 24 March 2026, including the API outage on 17 September 2026. |
 | How to update | incident.io dashboard: declare or open the incident, then publish a status page update. |
 
-Setup still open in incident.io (org `superset-sh`):
+Setup still open in incident.io (org `organon-sh`):
 
 - [x] Components: added Remote Access and Sign-in, renamed Webhooks to Integrations (30 September 2026).
 - [x] Edit rights: Avi, Harshith, Kiet and Satya are all Owners with full seats.
@@ -49,14 +49,14 @@ the components and ongoing incidents as JSON.
 
 | Level | Meaning | Examples | Status page |
 |---|---|---|---|
-| **SEV1** | Most users cannot use Paradev, or data is at risk. | API down; sign-in broken for everyone; relay down, so no remote host connects; a migration locks auth tables. | Required, in 15 minutes or less. |
+| **SEV1** | Most users cannot use Organon, or data is at risk. | API down; sign-in broken for everyone; relay down, so no remote host connects; a migration locks auth tables. | Required, in 15 minutes or less. |
 | **SEV2** | One core feature is broken or much slower for many users, and a workaround exists or the rest works. | Remote access broken in one region; Linear or GitHub integrations stop syncing; web app errors on one page. | Required, in 30 minutes or less. |
 | **SEV3** | Small or partial effect. | One integration degraded; slow queries on a background job; a desktop release bug with a known fix. | Optional. Post if users report it. |
 
 When unsure, pick the higher level. It is easy to lower the level later.
 
 Local-only problems (one user's host-service, one machine's terminals) are support issues, not
-incidents. Send them through the `superset:doctor` skill and support.
+incidents. Send them through the `organon:doctor` skill and support.
 
 ## Who declares an incident
 
@@ -129,7 +129,7 @@ Rules for the text:
 ### Monitoring
 
 > We have applied a fix for **[what users see]**, and **[the service]** is working again. We are
-> monitoring the results. **[Action for users, if any, for example "If your host still shows offline, restart Paradev."]**
+> monitoring the results. **[Action for users, if any, for example "If your host still shows offline, restart Organon."]**
 
 ### Resolved
 

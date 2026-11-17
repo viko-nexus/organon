@@ -1,5 +1,5 @@
-import type { RouterOutputs } from "@superset/trpc";
-import { PAGE_LIST_MAX_LIMIT } from "@superset/trpc/page-schema";
+import type { RouterOutputs } from "@organon/trpc";
+import { PAGE_LIST_MAX_LIMIT } from "@organon/trpc/page-schema";
 import type { CliContext } from "../../lib/command";
 
 type PageList = RouterOutputs["page"]["listPaginated"];

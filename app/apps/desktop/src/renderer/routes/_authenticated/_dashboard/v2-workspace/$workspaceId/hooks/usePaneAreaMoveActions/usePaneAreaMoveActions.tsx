@@ -3,7 +3,7 @@ import {
 	type ContextMenuActionConfig,
 	transferPaneToNewTab,
 	type WorkspaceStore,
-} from "@superset/panes";
+} from "@organon/panes";
 import { useMemo } from "react";
 import { LuArrowRightToLine } from "react-icons/lu";
 import type { StoreApi } from "zustand/vanilla";

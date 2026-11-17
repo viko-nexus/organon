@@ -1,5 +1,5 @@
-import { parseBoxPressureMessage } from "@superset/shared/box-pressure";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { parseBoxPressureMessage } from "@organon/shared/box-pressure";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
 import {
 	ORG_PRESENCE_AWAY_AFTER_MS,
 	ORG_PRESENCE_PING,
@@ -7,15 +7,15 @@ import {
 	type OrgPresenceReport,
 	type OrgPresenceStatus,
 	parseOrgPresenceMessage,
-} from "@superset/shared/org-presence";
+} from "@organon/shared/org-presence";
 import {
 	parseRealtimeNudgeMessage,
 	REALTIME_NUDGE_KINDS,
 	type RealtimeNudgeKind,
 	type RealtimeUpdate,
 	realtimeNudgesPath,
-} from "@superset/shared/realtime";
-import { createRelaySocket } from "@superset/workspace-client";
+} from "@organon/shared/realtime";
+import { createRelaySocket } from "@organon/workspace-client";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useEffect } from "react";
 import { env } from "renderer/env.renderer";

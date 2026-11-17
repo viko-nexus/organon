@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import * as p from "@clack/prompts";
-import { boolean, CLIError, positional, string } from "@superset/cli-framework";
+import { boolean, CLIError, positional, string } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import { resolveHost } from "../../../lib/host/resolve";
 import { resolveOrganizationFromContext } from "../../../lib/resolve-org";
@@ -54,7 +54,7 @@ export default command({
 		if (!host.wakeCommand) {
 			throw new CLIError(
 				`No wake command set for ${host.name}`,
-				`Set one: superset hosts set-wake ${host.name} "<command>"`,
+				`Set one: organon hosts set-wake ${host.name} "<command>"`,
 			);
 		}
 

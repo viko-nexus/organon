@@ -1,9 +1,9 @@
-import type { BoxPressure } from "@superset/shared/box-pressure";
+import type { BoxPressure } from "@organon/shared/box-pressure";
 import {
 	type RealtimeNudgeKind,
 	type RealtimeUpdate,
 	realtimeWorkspaceForwardsPath,
-} from "@superset/shared/realtime";
+} from "@organon/shared/realtime";
 import { waitUntil } from "@vercel/functions";
 import { z } from "zod";
 import { env } from "../env";

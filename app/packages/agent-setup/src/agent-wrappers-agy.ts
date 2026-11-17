@@ -14,7 +14,7 @@ import {
 import { resolveUserHomeDir } from "./paths";
 
 /** Named hook set in agy's hooks.json; the file is keyed by these names. */
-export const AGY_HOOKS_NAME = "superset-status";
+export const AGY_HOOKS_NAME = "organon-status";
 
 /**
  * agy event → lifecycle event the notify script sends. agy's payload names no

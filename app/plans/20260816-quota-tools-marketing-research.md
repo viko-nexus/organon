@@ -1,6 +1,6 @@
 # Quota-Tracker Marketing Research — AI Subscription Usage Tools
 
-*2026-08-16. Research for Superset's Usage tab (per-account quota % + reset countdowns for Claude Code and Codex, read from local CLI logins) and the future model-dropdown quota meter.*
+*2026-08-16. Research for Organon's Usage tab (per-account quota % + reset countdowns for Claude Code and Codex, read from local CLI logins) and the future model-dropdown quota meter.*
 
 Sources: five repos cloned to `/tmp/quota-tools-research/` (runway, CodexBar, claudebar, ai-usagebar, omarchy-ai-usage), ccusage README, HN/Reddit threads, X replies to Theo's T3 Code usage-page tweet (retrieved via X API), steipete.me. All quotes verbatim with links.
 
@@ -23,7 +23,7 @@ Positioning notes:
 - **CodexBar** won on breadth + no-login. Its "Why" section is four bullets: *plan around resets* ("stop guessing whether to start that long task"), credits/spend, live provider-status incidents, privacy-first. Peter's precursor (Vibe Meter) pitch: "I needed a simple way to track AI spending without constantly checking dashboards" ([steipete.me](https://steipete.me/posts/2025/vibe-meter-monitor-your-ai-costs)). No dedicated CodexBar blog post exists; positioning lives entirely in README/codexbar.app. It spawned a whole ecosystem of community ports (Windows, Android, GNOME, KDE, Waybar, tmux) built on its CLI's JSON output — the CLI-as-platform move is what made it a category standard.
 - **runway** is positioned *against* bloat — its README opens with a benchmark table (launch time, popover latency, RAM) because CodexBar/OpenUsage's resource use is the category's best-known wound.
 - **ccusage** is the OG: local-log cost analysis, not live quota. Its viral hook was never "avoid limits" — it was "look how much my $200 Max plan would cost at API rates."
-- **claudebar/ai-usagebar/omarchy-ai-usage** are the Linux answer; all three cite CodexBar/claudebar lineage in their READMEs. Notably they hit the same undocumented `api.anthropic.com/api/oauth/usage` endpoint Superset uses, and document its aggressive rate limits (429s below ~300s polling).
+- **claudebar/ai-usagebar/omarchy-ai-usage** are the Linux answer; all three cite CodexBar/claudebar lineage in their READMEs. Notably they hit the same undocumented `api.anthropic.com/api/oauth/usage` endpoint Organon uses, and document its aggressive rate limits (429s below ~300s polling).
 
 ### Feature matrix
 
@@ -94,7 +94,7 @@ Positioning notes:
 **#4 — Multi-account / multi-provider juggling** (fastest-growing unmet demand)
 - "particularly when you pair it with CodexBar and can easily see your token spend across multiple subscriptions" — mrshu, HN
 - "This isn't taking my other account into consideration. I have work and personal separate codex subs" — [X reply to Theo](https://x.com/iM_Nizam10/status/2086786420883202458)
-- "Do you guys have native multi-account yet? The one thing I can't do without" — [X](https://x.com/JJdoesTech/status/2086783228950482972). **Theo's answer: "Don't do multi account in app, makes no sense with how harnesses work. CLIProxyAPI is what you want"** ([X](https://x.com/theo/status/2086873017439891895)) — he punted on exactly the thing Superset can do.
+- "Do you guys have native multi-account yet? The one thing I can't do without" — [X](https://x.com/JJdoesTech/status/2086783228950482972). **Theo's answer: "Don't do multi account in app, makes no sense with how harnesses work. CLIProxyAPI is what you want"** ([X](https://x.com/theo/status/2086873017439891895)) — he punted on exactly the thing Organon can do.
 - "I have 2 devices one for work and one for personal projects and it would be great if I can track on both" — [r/ClaudeAI](https://www.reddit.com/r/ClaudeAI/comments/1levs3i)
 
 **#5 — Cross-machine/cross-surface aggregation** (the praised differentiator in Theo's launch)
@@ -116,7 +116,7 @@ Positioning notes:
 - Whole products exist on this framing (AgentPace "Know when you'll run out", codexrunway.com "Does Codex Reset Today?") but organic user quotes are scarce.
 
 **Meta-theme: users think vendors should ship this natively**
-- "they really should integrate this kind of thing, it is very annoying" — waynenilsen, [HN](https://news.ycombinator.com/item?id=44317012). An IDE that has it built in (Superset) *is* the native version.
+- "they really should integrate this kind of thing, it is very annoying" — waynenilsen, [HN](https://news.ycombinator.com/item?id=44317012). An IDE that has it built in (Organon) *is* the native version.
 
 ---
 
@@ -126,28 +126,28 @@ Positioning notes:
    - "the live count is completely inaccurate. I just approached my usage limit and ccusage is showing only 15% usage lol" — [r/ClaudeAI](https://safereddit.com/r/ClaudeAI/comments/1lh71x0)
    - "Today I updated ccusage and my total cost went down from 10k to 7k… I guess it was counting duplicate tokens" — [r/ClaudeAI](https://www.reddit.com/r/ClaudeAI/comments/1levs3i)
    - Loudest reply to Theo's launch: "Is it possible that this is actually correct @theo?" — [quote tweet](https://x.com/orcdev/status/2086238306002407649); a user found JSONL duplicate usage-object double counting: "Collapsing them on the message id cut my totals by ~2x" — [X](https://x.com/underemployed/status/2086509412018008264)
-   - → Superset opening: we read the **provider's own quota %** (the same numbers the CLI enforces), not log-derived estimates. Say so loudly.
+   - → Organon opening: we read the **provider's own quota %** (the same numbers the CLI enforces), not log-derived estimates. Say so loudly.
 2. **Memory/CPU bloat** — CodexBar's biggest liability; competitors position directly against it.
    - "The fact that Codexbar takes 7GB of RAM on macOS shows just how little attention to performance/design he pays" — behnamoh, HN
    - "just like CodexBar but uses 0% CPU and 31MB" — CodexPeek pitch, [r/codex](https://www.reddit.com/r/codex/comments/1rq9z6l); runway's whole README opens with the RAM benchmark.
-   - → Superset opening: zero extra processes — it lives in the IDE you already run.
+   - → Organon opening: zero extra processes — it lives in the IDE you already run.
 3. **Keychain prompts / credential fear / ToS anxiety**
    - "i'm fed up with the keychain prompt" — [r/codex](https://www.reddit.com/r/codex/comments/1r6z1kl); "Is codexBar… safe to use?" — [r/ClaudeCode](https://www.reddit.com/r/ClaudeCode/comments/1qrlf00)
    - "Getting people used to just running code like this that has full access to the system is slightly concerning" — [HN](https://news.ycombinator.com/item?id=44610925)
 4. **Breaks when providers change formats/endpoints** — structural fragility of the whole category.
    - "Just days after launch, Anthropic removed the costUSD field from logs. Panic mode!" — ryoppippi, [r/ClaudeAI](https://www.reddit.com/r/ClaudeAI/comments/1levs3i)
    - claudebar's README warns of 429s on the undocumented usage endpoint below 300s polling.
-5. **Platform gaps** — macOS-only spawned a Windows/Android/Linux clone economy ("I built them because I was jealous of all these Mac users sharing their fancy CodexBar app" — [r/SideProject](https://www.reddit.com/r/SideProject/comments/1rfakqf)). Superset ships cross-platform by default.
+5. **Platform gaps** — macOS-only spawned a Windows/Android/Linux clone economy ("I built them because I was jealous of all these Mac users sharing their fancy CodexBar app" — [r/SideProject](https://www.reddit.com/r/SideProject/comments/1rfakqf)). Organon ships cross-platform by default.
 6. **Scope confusion + coverage gaps** — Theo's repliers immediately asked *what's counted*: "Does it only count the tokens spent through t3code or with any codex/claude usage on the machine?" ([X](https://x.com/khalilabdalmje1/status/2086494091638927369)); "Seems like the Claude one is only seeing the default Claude profile and not my 2 custom profiles" ([X](https://x.com/_watzon/status/2086471687907004896)); "Why doesn't it pick up OpenCode usage?" ([X](https://x.com/AmmarAliShahK/status/2086451821867077963)). Label scope explicitly; handle `CLAUDE_CONFIG_DIR` profiles.
 7. **Usage-flexing backlash** — "People spending $5000 of tokens and paying $200 is why we can't have nice things" / "Now everyone will have weekly limits." — [viberank thread](https://www.reddit.com/r/ClaudeAI/comments/1lqfcn8); "you guys yelling about it so loudly from the rooftops is really really not helping your case lol" — swyx, [HN](https://news.ycombinator.com/item?id=44610925). Marketing implication: frame around *planning and headroom*, not bragging about extraction.
 8. **Vibe-coded clone fatigue** — "a simple search shows at least a dozen same/similar (better?) solutions" ([HN](https://news.ycombinator.com/item?id=46544524)). Standalone meters are commoditized; the durable position is a meter *attached to an orchestrator that acts on it*.
 
 ---
 
-## 4. Implications for Superset
+## 4. Implications for Organon
 
 ### The unique angle (lead with it)
-**No menu-bar app can act on the number.** Every tool above ends at "look at the meter." Superset closes the loop: the same surface that shows per-account quota % *starts agents* — so the model dropdown can rank accounts by headroom and the orchestrator can route work to the account with the most runway. Theo explicitly punted on multi-account ("makes no sense with how harnesses work"); for an agent orchestrator it makes *perfect* sense, and it's our moat.
+**No menu-bar app can act on the number.** Every tool above ends at "look at the meter." Organon closes the loop: the same surface that shows per-account quota % *starts agents* — so the model dropdown can rank accounts by headroom and the orchestrator can route work to the account with the most runway. Theo explicitly punted on multi-account ("makes no sense with how harnesses work"); for an agent orchestrator it makes *perfect* sense, and it's our moat.
 
 ### Value props to emphasize, in order
 1. **Pick the account with the most headroom** — multi-account is the #4 loved theme and the top unanswered ask in Theo's replies. "Start this agent on the login that won't run out."
@@ -167,21 +167,21 @@ Positioning notes:
 ### Feature roadmap candidates (borrowed from the field, ranked by fit)
 1. **Model-dropdown quota meter + headroom-ranked account picker** (unique; ship next).
 2. **Pace projection** ("at this burn rate you'll hit the weekly cap Thursday") — claudebar/runway pacing math; pairs naturally with parallel-agent burn.
-3. **Near-limit notifications** with runway's semantics (Almost Out / Will Run Out; projected, deduped, default sensible) — surfaced through Superset's existing notification system.
+3. **Near-limit notifications** with runway's semantics (Almost Out / Will Run Out; projected, deduped, default sensible) — surfaced through Organon's existing notification system.
 4. **Scope + profile clarity** — enumerate all `CLAUDE_CONFIG_DIR`/`~/.codex` logins; label exactly what's counted (Theo's repliers demanded this within hours).
-5. **Agent-readable quota** — expose quota via superset CLI/MCP so agents can self-pace or defer big jobs until reset (CodexBar's `serve` proved the demand; ~10 community ports built on it).
+5. **Agent-readable quota** — expose quota via organon CLI/MCP so agents can self-pace or defer big jobs until reset (CodexBar's `serve` proved the demand; ~10 community ports built on it).
 6. **Screen-share masking** for the Usage tab / any pinned meter (runway; cheap and demo-day-delightful).
 7. **Reset-moment affordances** — "resumes at 3:00 PM" countdown → optional auto-start of queued work at reset (nobody has this; it's orchestrator-shaped).
 8. Later/nice: usage history sparklines, weekly-reset confetti, provider incident badges ("Anthropic is down" ≠ "you're throttled").
 
 ### Positioning sentence (draft)
-> Superset shows each account's real quota — the same % Claude Code and Codex enforce — with reset countdowns, right where you launch agents. Start every agent on the account with the most headroom.
+> Organon shows each account's real quota — the same % Claude Code and Codex enforce — with reset countdowns, right where you launch agents. Start every agent on the account with the most headroom.
 
 ---
 
 ## Competitive re-check 2026-08-16
 
-*Re-run against Superset's now-shipped Usage feature (PR #6530): per-account official quota % (Claude `oauth/usage` + Codex `wham/usage`, read-only tokens, multi-account auto-discovery incl. `CLAUDE_CONFIG_DIR` profiles + per-profile keychain + `~/.codex*` homes), transcript-derived token/cost history verified token-exact vs ccusage (last-wins dedupe, per-tier cache-write pricing, Codex delta dedupe), single-screen dashboard (layered per-provider area chart, series toggles, click-a-day inspection, stat strip w/ cache savings $, model table, per-workspace attribution via host.db worktree paths), drilldown pages per workspace and per model, "Cost to you: $0" subscription framing.*
+*Re-run against Organon's now-shipped Usage feature (PR #6530): per-account official quota % (Claude `oauth/usage` + Codex `wham/usage`, read-only tokens, multi-account auto-discovery incl. `CLAUDE_CONFIG_DIR` profiles + per-profile keychain + `~/.codex*` homes), transcript-derived token/cost history verified token-exact vs ccusage (last-wins dedupe, per-tier cache-write pricing, Codex delta dedupe), single-screen dashboard (layered per-provider area chart, series toggles, click-a-day inspection, stat strip w/ cache savings $, model table, per-workspace attribution via host.db worktree paths), drilldown pages per workspace and per model, "Cost to you: $0" subscription framing.*
 
 ### What moved since ~Aug 10
 
@@ -213,7 +213,7 @@ Transcript-derived dollar-cost camp, iterated daily: **mobile usage dashboards**
 
 ### Feature-gap matrix (re-checked)
 
-| Capability | CodexBar | runway | ccusage v20 | T3 Code | ai-usagebar | Others | **Superset** | Priority to add |
+| Capability | CodexBar | runway | ccusage v20 | T3 Code | ai-usagebar | Others | **Organon** | Priority to add |
 |---|---|---|---|---|---|---|---|---|
 | Official quota % | ✅ 69 prov. | ✅ 12 prov. | ❌ | ❌ | ✅ ~18 | claudebar, SessionWatcher | ✅ Claude+Codex | shipped |
 | Reset countdowns | ✅ | ✅ | ⚠️ block end only | ❌ | ✅ | most quota tools | ✅ | shipped |
@@ -238,8 +238,8 @@ Transcript-derived dollar-cost camp, iterated daily: **mobile usage dashboards**
 
 1. **Pace / run-out projection** — the whole field converged on it this month (CodexBar forecast token, runway projections, ccusage blocks, burnrate statusline). ccusage's math is a portable afternoon: burn rate over active window, linear extrapolation, compare to limit. Ours is *better-grounded*: we can project against the **official quota %** instead of guessed token limits, and parallel-agent burn makes projection existential for our users.
 2. **Near-limit notifications** — runway's semantics are the spec to copy (Almost Out / Cutting It Close / **Will Run Out** = projected-before-reset, deduped, re-arm on recovery, default off). We already own a notification system; wire quota into it.
-3. **Multi-machine aggregation** — T3's stated moat, CodexBar just shipped it (SSH hosts + cross-Mac dedupe), runway does it via iCloud. Superset **already has registered hosts** — rolling quota/usage up across them is structurally easier for us than for any menu-bar app.
-4. **Agent-readable quota via superset CLI/MCP** — CodexBar's `serve` spawned ~10 community ports; ccusage *removed* its MCP server in the Rust rewrite, vacating the lane. Agents that check their own headroom before starting long tasks is orchestrator-native.
+3. **Multi-machine aggregation** — T3's stated moat, CodexBar just shipped it (SSH hosts + cross-Mac dedupe), runway does it via iCloud. Organon **already has registered hosts** — rolling quota/usage up across them is structurally easier for us than for any menu-bar app.
+4. **Agent-readable quota via organon CLI/MCP** — CodexBar's `serve` spawned ~10 community ports; ccusage *removed* its MCP server in the Rust rewrite, vacating the lane. Agents that check their own headroom before starting long tasks is orchestrator-native.
 5. **Quota-aware caps/routing** — nobody has user-set budgets or enforcement. A meter can only alarm; we can *act*: stop launching / reroute to the account with headroom at a threshold. First-mover claim available.
 6. **T3's hourly last-24h view** + ccusage's session/5h-block lens — cheap additions to our existing chart.
 7. **Screen-share masking** (runway) and context-window overlay (ai-usagebar) — small, memorable.
@@ -263,7 +263,7 @@ Transcript-derived dollar-cost camp, iterated daily: **mobile usage dashboards**
 
 ## 5. Failure modes & unmet needs (online research 2026-08-16)
 
-Mined from GitHub issues of ccusage (~18k stars, org-migrated ryoppippi/ccusage → ccusage/ccusage), steipete/CodexBar (~3,000 issues), mryll/claudebar, mstallone/runway (zero issues ever filed — no data), plus anthropics/claude-code, openai/codex, Reddit/HN/X complaints. Ranked by how likely each bites Superset's Usage feature (OAuth quota fetch + transcript parsing + per-workspace attribution + desktop dashboard).
+Mined from GitHub issues of ccusage (~18k stars, org-migrated ryoppippi/ccusage → ccusage/ccusage), steipete/CodexBar (~3,000 issues), mryll/claudebar, mstallone/runway (zero issues ever filed — no data), plus anthropics/claude-code, openai/codex, Reddit/HN/X complaints. Ranked by how likely each bites Organon's Usage feature (OAuth quota fetch + transcript parsing + per-workspace attribution + desktop dashboard).
 
 ### 5a. Failure modes, ranked by likelihood of biting us
 
@@ -280,7 +280,7 @@ Mined from GitHub issues of ccusage (~18k stars, org-migrated ryoppippi/ccusage 
    **Defense:** dedupe by `message.id:requestId` keeping the most-complete entry (max tokens), never `Set`-based first-wins. Label transcript-derived numbers as estimates everywhere; use the official quota fetch for anything limit-related. Never let two code paths (dashboard vs per-workspace) implement dedup separately.
 
 **5. Codex cumulative counters + subagent replays — wild overcounting.** Codex `token_count` events are cumulative and re-emitted; counting each as new inflated usage 30–67% ([ccusage #1288](https://github.com/ccusage/ccusage/issues/1288)). Subagent `thread_spawn` sessions replay the parent's full history re-timestamped → 91x inflation ([#950](https://github.com/ccusage/ccusage/issues/950)), with a long tail of fork-replay siblings fixed over ~10 releases. CodexBar independently hit double-billed cached tokens (2.7–4.6x, [#1796](https://github.com/steipete/CodexBar/issues/1796)) and ignored-subagent undercount ([#2193](https://github.com/steipete/CodexBar/issues/2193)).
-   **Defense:** delta cumulative counters per session id; detect replay bursts (identical token history re-emitted across a fork) and exclude; dedup keys must not include timestamps. This bites per-workspace attribution hardest — Superset runs many parallel/subagent sessions by design.
+   **Defense:** delta cumulative counters per session id; detect replay bursts (identical token history re-emitted across a fork) and exclude; dedup keys must not include timestamps. This bites per-workspace attribution hardest — Organon runs many parallel/subagent sessions by design.
 
 **6. Big-log performance and OOM.** ccusage: whole-file reads of 0.5–1.1GB JSONL exceeded V8's max string length ([#873](https://github.com/ccusage/ccusage/issues/873)); the Codex scanner took minutes and 30GB RAM ([#885](https://github.com/ccusage/ccusage/issues/885)); worse, oversized files were *silently skipped* so historical days vanished ([#952](https://github.com/ccusage/ccusage/issues/952); CodexBar's 256MiB budget did the same, [#2823](https://github.com/steipete/CodexBar/issues/2823)). CodexBar's process hit 7GiB ([#2637](https://github.com/steipete/CodexBar/issues/2637)); its top-👍 issue ever is "becoming bloated" ([#1364](https://github.com/steipete/CodexBar/issues/1364), 38👍); a churned user filed "Too many production issues — leaving this app" ([#2732](https://github.com/steipete/CodexBar/issues/2732)). ccusage re-parsing everything per run (17–20s) meant people "basically never check" ([HN](https://news.ycombinator.com/item?id=47262484)).
    **Defense:** stream line-by-line (never `readFile` whole), incremental scans keyed by file mtime/size cursor persisted in SQLite (CodexBar's eventual fix, [#2760](https://github.com/steipete/CodexBar/issues/2760)), scan off the main process, and if a file must be skipped, surface it in the UI — silent data loss is worse than slow.
@@ -303,6 +303,6 @@ Mined from GitHub issues of ccusage (~18k stars, org-migrated ryoppippi/ccusage 
 
 1. **Numbers that match what the provider enforces.** The #1 credibility complaint everywhere: local-log estimates can't match server-side quota (cross-device usage invisible, cost-based limits vs token math, placeholder JSONL values). ccusage deprecated its live-blocks gauge over it ([#676](https://github.com/ccusage/ccusage/issues/676)); Claude-Code-Usage-Monitor got called out for hardcoded guessed limits ([#165](https://github.com/Maciek-roboblog/Claude-Code-Usage-Monitor/issues/165)). We fetch official quota — lead with it, and label every estimate as one.
 2. **Multi-account with headroom-aware switching.** CodexBar's canonical open tracker ([#1843](https://github.com/steipete/CodexBar/issues/1843), rolled up from #81 at 28👍) plus open ask to auto-switch Codex accounts on depletion ([#2851](https://github.com/steipete/CodexBar/issues/2851)). Nobody acts on the number; an orchestrator can route work to the account with runway.
-3. **Cross-machine/device aggregation.** ccusage's #2 request ever ([#222](https://github.com/ccusage/ccusage/issues/222), declined over log privacy; sync daemon [#287](https://github.com/ccusage/ccusage/issues/287) same fate); T3 Code's whole launch pitch was "all your machines." Superset's host model is uniquely positioned.
+3. **Cross-machine/device aggregation.** ccusage's #2 request ever ([#222](https://github.com/ccusage/ccusage/issues/222), declined over log privacy; sync daemon [#287](https://github.com/ccusage/ccusage/issues/287) same fate); T3 Code's whole launch pitch was "all your machines." Organon's host model is uniquely positioned.
 4. **Speed as a feature.** CodexBar's all-time top issue is bloat ([#1364](https://github.com/steipete/CodexBar/issues/1364), 38👍); ccusage's 17–20s scans spawned a cottage industry of Rust rewrites. Incremental indexed scans, near-zero RAM, no per-render lag.
 5. **Actionable auth/limit states + proactive warnings.** "Temporarily unavailable" instead of "run codex login" ([CodexBar #1170](https://github.com/steipete/CodexBar/issues/1170)); no guidance on 429 ([#575](https://github.com/steipete/CodexBar/issues/575)); open ask for credential-expiry notification before failure ([#2512](https://github.com/steipete/CodexBar/issues/2512)). Also: agent-readable quota (CodexBar `serve` spawned ~10 community ports) and reset-aware scheduling ("start the long job after reset") — both orchestrator-shaped, both unshipped by everyone.

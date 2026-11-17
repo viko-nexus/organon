@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { Button } from "@superset/ui/button";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { Button } from "@organon/ui/button";
 import { Check, Plus } from "lucide-react";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useState } from "react";
@@ -10,7 +10,7 @@ import {
 	useAgentCredential,
 } from "../../hooks/useAgentCredential";
 import { CloudAuthDialog } from "./components/CloudAuthDialog";
-import { SupersetAccountRow } from "./components/SupersetAccountRow";
+import { OrganonAccountRow } from "./components/OrganonAccountRow";
 
 /** Agents the sandbox image carries; a row per agent, like a provider list. */
 const CLOUD_AGENTS: Array<{ presetId: string; label: string }> = [
@@ -38,7 +38,7 @@ export function AgentAccountsSettings() {
 				{CLOUD_AGENTS.map((agent) => (
 					<AgentAccountRow key={agent.presetId} {...agent} />
 				))}
-				{pdevAgent && <SupersetAccountRow label="pdev" presetId="pdev" />}
+				{pdevAgent && <OrganonAccountRow label="pdev" presetId="pdev" />}
 			</div>
 		</div>
 	);

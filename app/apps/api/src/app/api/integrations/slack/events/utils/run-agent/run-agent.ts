@@ -7,7 +7,7 @@ import type { AgentAction } from "../slack-blocks";
 import { createSlackClient } from "../slack-client";
 import type { SlackImageAsset } from "../slack-image-assets";
 import {
-	createSupersetMcpClient,
+	createOrganonMcpClient,
 	mcpToolToAnthropicTool,
 	parseToolName,
 } from "./mcp-clients";
@@ -284,13 +284,13 @@ function getActionFromToolResult({
 		parseTextContent(result.content);
 	if (!data) return null;
 
-	if (prefix === "superset") return getSupersetAction(toolName, data);
+	if (prefix === "organon") return getOrganonAction(toolName, data);
 	if (prefix === "linear") return getLinearAction(toolName, input, data);
 	if (prefix === "github") return getGithubAction(toolName, input, data);
 	return null;
 }
 
-function getSupersetAction(
+function getOrganonAction(
 	toolName: string,
 	data: Record<string, unknown>,
 ): AgentAction | null {
@@ -593,11 +593,11 @@ async function handleGetChannelHistory({
 	return JSON.stringify({ messages });
 }
 
-const SYSTEM_PROMPT = `You are a helpful assistant in Slack for Paradev, a platform for managing tasks and running coding agents in workspaces.
+const SYSTEM_PROMPT = `You are a helpful assistant in Slack for Organon, a platform for managing tasks and running coding agents in workspaces.
 
 You can:
-- Create, search and update tasks using superset_* tools (deleting tasks is not available from Slack)
-- Spawn workspaces and launch coding agents to do the work using superset_* tools
+- Create, search and update tasks using organon_* tools (deleting tasks is not available from Slack)
+- Spawn workspaces and launch coding agents to do the work using organon_* tools
 - Read recent channel messages using slack_get_channel_history
 - Search the web for current information using web_search
 - Help users understand conversations and create actionable items from discussions
@@ -758,12 +758,12 @@ export async function runSlackAgent(
 			),
 		);
 
-	let supersetMcp: Client | null = null;
-	let cleanupSuperset: (() => Promise<void>) | null = null;
+	let organonMcp: Client | null = null;
+	let cleanupOrganon: (() => Promise<void>) | null = null;
 	let closePlugins: (() => Promise<void>) | null = null;
 
 	try {
-		const [threadContext, supersetMcpResult] = await Promise.all([
+		const [threadContext, organonMcpResult] = await Promise.all([
 			fetchThreadContext({
 				token: params.slackToken,
 				channelId: params.channelId,
@@ -772,19 +772,19 @@ export async function runSlackAgent(
 				deadline,
 				sinceTs: params.lastContextTs,
 			}),
-			createSupersetMcpClient({
+			createOrganonMcpClient({
 				organizationId: params.organizationId,
 				userId: params.userId,
 			}),
 		]);
 
-		supersetMcp = supersetMcpResult.client;
-		cleanupSuperset = supersetMcpResult.cleanup;
+		organonMcp = organonMcpResult.client;
+		cleanupOrganon = organonMcpResult.cleanup;
 
-		const [supersetToolsResult, agentContext, pluginLoad] = await Promise.all([
-			supersetMcp.listTools(undefined, mcpRequestOptions()),
+		const [organonToolsResult, agentContext, pluginLoad] = await Promise.all([
+			organonMcp.listTools(undefined, mcpRequestOptions()),
 			fetchAgentContext({
-				mcpClient: supersetMcp,
+				mcpClient: organonMcp,
 				userId: params.userId,
 				requestOptions: mcpRequestOptions,
 			}),
@@ -803,9 +803,9 @@ export async function runSlackAgent(
 			? SLACK_PLUGINS.filter((plugin) => !pluginToolSets.has(plugin.name))
 			: [];
 
-		const supersetTools = supersetToolsResult.tools
+		const organonTools = organonToolsResult.tools
 			.filter((t) => ALLOWED_SLACK_TOOLS.has(t.name))
-			.map((t) => mcpToolToAnthropicTool(t, "superset"));
+			.map((t) => mcpToolToAnthropicTool(t, "organon"));
 		const curatedPluginTools = new Map(
 			[...pluginToolSets.entries()].map(([pluginName, { tools: listed }]) => [
 				pluginName,
@@ -833,7 +833,7 @@ export async function runSlackAgent(
 			max_uses: 5,
 		} as unknown as Anthropic.Messages.ToolUnion;
 		const tools: Anthropic.Messages.ToolUnion[] = [
-			...supersetTools,
+			...organonTools,
 			...pluginTools,
 			SLACK_GET_CHANNEL_HISTORY_TOOL,
 			...(params.threadQuiet ? [SLACK_THREAD_QUIET_TOOL] : []),
@@ -865,7 +865,7 @@ export async function runSlackAgent(
 			}
 			if (mentionsPlugin(params.prompt, plugin)) {
 				return [
-					`- ${plugin.displayName} is not connected to this user's Paradev account, so there are no ${plugin.name}_* tools. If the request needs ${plugin.displayName}, say it is not connected instead of guessing; they can connect it from the Plugins page in Paradev.`,
+					`- ${plugin.displayName} is not connected to this user's Organon account, so there are no ${plugin.name}_* tools. If the request needs ${plugin.displayName}, say it is not connected instead of guessing; they can connect it from the Plugins page in Organon.`,
 				];
 			}
 			return [];
@@ -1032,11 +1032,11 @@ ${agentContext}`;
 						let result: ToolCallResult;
 
 						if (
-							prefix === "superset" &&
-							supersetMcp &&
+							prefix === "organon" &&
+							organonMcp &&
 							ALLOWED_SLACK_TOOLS.has(toolName)
 						) {
-							result = await supersetMcp.callTool(
+							result = await organonMcp.callTool(
 								{ name: toolName, arguments: input },
 								undefined,
 								mcpRequestOptions(),
@@ -1151,9 +1151,9 @@ ${agentContext}`;
 				: await formatErrorForSlack(error, deadline);
 		return { text, actions, unconnectedPlugins };
 	} finally {
-		if (cleanupSuperset) {
+		if (cleanupOrganon) {
 			try {
-				await cleanupSuperset();
+				await cleanupOrganon();
 			} catch {}
 		}
 		if (closePlugins) {

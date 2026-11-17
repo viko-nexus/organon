@@ -1,9 +1,9 @@
 import type { I18n } from "@lingui/core";
 import { msg, plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Progress } from "@superset/ui/progress";
-import { toast } from "@superset/ui/sonner";
+import { Button } from "@organon/ui/button";
+import { Progress } from "@organon/ui/progress";
+import { toast } from "@organon/ui/sonner";
 import { X } from "lucide-react";
 import {
 	progressPercent,

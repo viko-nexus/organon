@@ -1,13 +1,13 @@
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import {
 	Empty,
 	EmptyDescription,
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
-} from "@superset/ui/empty";
-import { Skeleton } from "@superset/ui/skeleton";
+} from "@organon/ui/empty";
+import { Skeleton } from "@organon/ui/skeleton";
 import { LuFileText, LuPlus, LuSearchX } from "react-icons/lu";
 import { THUMBNAIL_ASPECT_RATIO } from "renderer/routes/_authenticated/_dashboard/components/PageThumbnail";
 import { PageCard, type PageCardItem } from "./components/PageCard";

@@ -1,4 +1,4 @@
-import type { AgentIdentityId } from "@superset/shared/agent-catalog";
+import type { AgentIdentityId } from "@organon/shared/agent-catalog";
 import { isTrustedTranscriptPath } from "../transcript-path";
 import { claudeSessionFiles } from "./claude";
 import { codexSessionFiles } from "./codex";

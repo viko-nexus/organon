@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { buildTerminalSessionHandoffPrompt } from "@superset/shared/session-handoff";
-import { Button } from "@superset/ui/button";
+import { useFormat } from "@organon/i18n/react";
+import { buildTerminalSessionHandoffPrompt } from "@organon/shared/session-handoff";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -9,9 +9,9 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Label } from "@superset/ui/label";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/ui/dialog";
+import { Label } from "@organon/ui/label";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useEffect, useState } from "react";
 import { AgentSelect } from "renderer/components/AgentSelect";
 import type { CreateNewAgentSession } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useAgentSessionLauncher";

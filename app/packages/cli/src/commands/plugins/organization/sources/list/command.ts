@@ -1,4 +1,4 @@
-import { table } from "@superset/cli-framework";
+import { table } from "@organon/cli-framework";
 import { command } from "../../../../../lib/command";
 
 export default command({
@@ -16,7 +16,7 @@ export default command({
 			data: sources,
 			message: sources.length
 				? `${sources.length} source${sources.length === 1 ? "" : "s"}.`
-				: "No sources. Add one: superset plugins organization sources add <owner/repo>",
+				: "No sources. Add one: organon plugins organization sources add <owner/repo>",
 		};
 	},
 });

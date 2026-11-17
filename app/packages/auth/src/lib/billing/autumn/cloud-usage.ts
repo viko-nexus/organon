@@ -1,4 +1,4 @@
-import type { GbHourPack } from "@superset/shared/billing";
+import type { GbHourPack } from "@organon/shared/billing";
 import type { getAutumnCustomer } from "./customer";
 import { BOX_GB_MINUTES_FEATURE_ID } from "./features";
 

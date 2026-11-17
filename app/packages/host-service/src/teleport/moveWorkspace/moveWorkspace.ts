@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import type { MachineSize } from "@superset/shared/billing";
-import { environmentOpensRepository } from "@superset/shared/cloud-environments";
-import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
-import { keepMoveAlive } from "@superset/shared/move-book";
+import type { MachineSize } from "@organon/shared/billing";
+import { environmentOpensRepository } from "@organon/shared/cloud-environments";
+import { isMissingProcedureError } from "@organon/shared/missing-procedure-error";
+import { keepMoveAlive } from "@organon/shared/move-book";
 import { TRPCError } from "@trpc/server";
 import type { ApiClient } from "../../types";
 import { carryOutChatMove } from "./utils/carryOutChatMove";
@@ -100,7 +100,7 @@ async function resolveTarget(
 		.catch((error: unknown) => {
 			if (isMissingProcedureError(error)) {
 				throw cannotMove(
-					"Update Paradev on that device to move workspaces to it",
+					"Update Organon on that device to move workspaces to it",
 				);
 			}
 			throw error;

@@ -3,7 +3,7 @@ import {
 	type HostControlMessage,
 	RELAY_CLOSE,
 	type StreamDial,
-} from "@superset/shared/tunnel-protocol";
+} from "@organon/shared/tunnel-protocol";
 import { type Connection, type ConnectionContext, Server } from "partyserver";
 import {
 	ALLOWED_TTL_MS,

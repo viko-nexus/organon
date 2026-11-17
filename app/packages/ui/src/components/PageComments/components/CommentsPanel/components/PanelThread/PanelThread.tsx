@@ -4,7 +4,7 @@ import { Plural } from "@lingui/react/macro";
 import {
 	type ComposedImage,
 	isOptimisticId,
-} from "@superset/shared/page-comments";
+} from "@organon/shared/page-comments";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "../../../../../../lib/utils";
 import { Button } from "../../../../../ui/button";

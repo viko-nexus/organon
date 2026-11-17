@@ -1,5 +1,5 @@
+import { createSentryEventThrottle } from "@organon/shared/sentry-throttle";
 import * as Sentry from "@sentry/node";
-import { createSentryEventThrottle } from "@superset/shared/sentry-throttle";
 
 let initialized = false;
 
@@ -29,10 +29,10 @@ export function initSentry(options: { organizationId?: string }): void {
 			tags: {
 				service: "host-service",
 				organization_id: options.organizationId,
-				run_mode: process.env.SUPERSET_HOST_RUN_MODE,
-				cloud_workspace_id: process.env.SUPERSET_SANDBOX_WORKSPACE_ID,
-				image_tag: process.env.SUPERSET_SANDBOX_IMAGE_TAG,
-				provider: process.env.SUPERSET_SANDBOX_PROVIDER,
+				run_mode: process.env.ORGANON_HOST_RUN_MODE,
+				cloud_workspace_id: process.env.ORGANON_SANDBOX_WORKSPACE_ID,
+				image_tag: process.env.ORGANON_SANDBOX_IMAGE_TAG,
+				provider: process.env.ORGANON_SANDBOX_PROVIDER,
 			},
 		},
 	});

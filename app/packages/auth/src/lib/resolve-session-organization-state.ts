@@ -1,7 +1,7 @@
-import { db } from "@superset/db/client";
-import { members } from "@superset/db/schema";
-import type { SelectMember } from "@superset/db/schema/auth";
-import * as authSchema from "@superset/db/schema/auth";
+import { db } from "@organon/db/client";
+import { members } from "@organon/db/schema";
+import type { SelectMember } from "@organon/db/schema/auth";
+import * as authSchema from "@organon/db/schema/auth";
 import { and, desc, eq, sql } from "drizzle-orm";
 
 export type SessionOrganizationContext = {

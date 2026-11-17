@@ -6,23 +6,23 @@ const REFERENCE = `
 run = ["bun install"]
 
 [setup]
-run = ["./.superset/setup.sh"]
+run = ["./.organon/setup.sh"]
 
 [setup.cloud]
-run = ["./.superset/setup.cloud.sh"]
+run = ["./.organon/setup.cloud.sh"]
 
 [terminals.dev]
 run = "bun dev"
 default = true
 
 [terminals.dev.cloud]
-run = "./.superset/dev-stack.cloud.sh"
+run = "./.organon/dev-stack.cloud.sh"
 
 [archive]
-run = ["./.superset/archive.sh"]
+run = ["./.organon/archive.sh"]
 
 [archive.cloud]
-run = ["./.superset/archive.cloud.sh"]
+run = ["./.organon/archive.cloud.sh"]
 
 [ports.web]
 default = 3000
@@ -36,7 +36,7 @@ describe("parseProjectConfig", () => {
 		expect(result.ok).toBe(true);
 		if (!result.ok) return;
 		expect(result.config.setup?.cloud?.run).toEqual([
-			"./.superset/setup.cloud.sh",
+			"./.organon/setup.cloud.sh",
 		]);
 		expect(result.config.terminals?.dev?.default).toBe(true);
 	});

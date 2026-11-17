@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import type { ToolCall } from "@superset/chat/protocol";
+import type { ToolCall } from "@organon/chat/protocol";
 
 export function StatusWord({ status }: { status: ToolCall["status"] }) {
 	switch (status) {

@@ -1,10 +1,10 @@
-import { db } from "@superset/db/client";
-import { environmentSecrets, users } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { environmentSecrets, users } from "@organon/db/schema";
 import {
 	MAX_TOTAL_SIZE,
 	validateSecretKey,
 	validateSecretValue,
-} from "@superset/shared/environment-secrets";
+} from "@organon/shared/environment-secrets";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { and, asc, eq, ne, sql, sum } from "drizzle-orm";
 import { z } from "zod";

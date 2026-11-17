@@ -3,8 +3,8 @@ import path from "node:path";
 import {
 	adoptInstalledPlugins,
 	installedPluginsFilePath,
-} from "@superset/agent-setup";
-import type { InstalledPlugin } from "@superset/shared/plugins";
+} from "@organon/agent-setup";
+import type { InstalledPlugin } from "@organon/shared/plugins";
 
 /** A missing marker has seen nothing; a damaged one throws rather than copy everything again. */
 function readSeen(marker: string): Set<string> {

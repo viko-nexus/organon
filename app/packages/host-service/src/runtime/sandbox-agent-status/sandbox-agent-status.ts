@@ -2,7 +2,7 @@ import {
 	type ActiveAgentStatus,
 	agentStatusFromEvent,
 	highestAgentStatus,
-} from "@superset/shared/agent-status";
+} from "@organon/shared/agent-status";
 import type { TerminalAgentStore } from "../../terminal-agents/store";
 
 const SETTLE_MS = 2_000;

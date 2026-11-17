@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import type { ComposerChip } from "@superset/chat-ui/PromptInput";
+import type { ComposerChip } from "@organon/chat-ui/PromptInput";
 import { type ReactNode, useCallback } from "react";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { env } from "renderer/env.renderer";

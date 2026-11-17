@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test";
 import Anthropic from "@anthropic-ai/sdk";
-import * as pluginsProxy from "@superset/trpc/plugins-proxy";
+import * as pluginsProxy from "@organon/trpc/plugins-proxy";
 import { stub } from "../../../../../../../../test/stub";
 import * as slackClient from "../slack-client";
 import * as mcpClients from "./mcp-clients";
@@ -85,7 +85,7 @@ class FakeWebClient {
 }
 stub(slackClient, { createSlackClient: () => new FakeWebClient() });
 stub(mcpClients, {
-	createSupersetMcpClient: async () => ({
+	createOrganonMcpClient: async () => ({
 		client: { callTool, listTools },
 		cleanup,
 	}),
@@ -115,7 +115,7 @@ const params = {
 	slackToken: "test",
 };
 const toolResponse = (
-	name = "superset_tasks_create",
+	name = "organon_tasks_create",
 	input: Record<string, unknown> = { title: "Task" },
 ): Partial<Anthropic.Message> => ({
 	stop_reason: "tool_use",
@@ -248,10 +248,10 @@ describe("agent loop", () => {
 		const requestTools = create.mock.calls[0]?.[0].tools as Array<{
 			name: string;
 		}>;
-		expect(requestTools.map((t) => t.name)).toContain("superset_tasks_create");
-		expect(requestTools.map((t) => t.name)).toContain("superset_tasks_update");
+		expect(requestTools.map((t) => t.name)).toContain("organon_tasks_create");
+		expect(requestTools.map((t) => t.name)).toContain("organon_tasks_update");
 		expect(requestTools.map((t) => t.name)).not.toContain(
-			"superset_tasks_delete",
+			"organon_tasks_delete",
 		);
 		expect(requestTools).toContainEqual(
 			expect.objectContaining({ type: "web_search_20260209" }),
@@ -370,13 +370,13 @@ describe("agent loop", () => {
 				{
 					type: "tool_use",
 					id: "a",
-					name: "superset_tasks_create",
+					name: "organon_tasks_create",
 					input: { title: "one" },
 				},
 				{
 					type: "tool_use",
 					id: "b",
-					name: "superset_tasks_create",
+					name: "organon_tasks_create",
 					input: { title: "two" },
 				},
 			],
@@ -527,7 +527,7 @@ describe("agent loop", () => {
 	});
 	test("enforces tool policy at execution, even for a hallucinated destructive tool", async () => {
 		create.mockImplementationOnce(async () =>
-			toolResponse("superset_tasks_delete"),
+			toolResponse("organon_tasks_delete"),
 		);
 		await runSlackAgent(params);
 		expect(callTool.mock.calls.map(([arg]) => arg.name)).not.toContain(
@@ -631,7 +631,7 @@ describe("plugin tools", () => {
 		expect(names).toContain("linear_save_issue");
 		expect(names).not.toContain("linear_delete_comment");
 		expect(names.some((name) => name.startsWith("github_"))).toBe(false);
-		expect(names).toContain("superset_tasks_create");
+		expect(names).toContain("organon_tasks_create");
 		expect(contextualSystemText()).toContain("Linear is connected");
 		expect(contextualSystemText()).toContain("GitHub is not connected");
 		expect(result.unconnectedPlugins.map((p) => p.name)).toEqual(["github"]);
@@ -756,7 +756,7 @@ describe("plugin tools", () => {
 		]);
 	});
 
-	test("a failure resolving plugin connections leaves the run with Paradev tools only", async () => {
+	test("a failure resolving plugin connections leaves the run with Organon tools only", async () => {
 		resolveTarget.mockImplementation(async ({ plugin }) => {
 			if (plugin === "linear") throw new Error("ambiguous install");
 			return { kind: "needs-auth", plugin, version: "0.0.0" };
@@ -768,7 +768,7 @@ describe("plugin tools", () => {
 		expect(result.text).toBe("Finished");
 		const names = requestToolNames();
 		expect(names.some((n) => n.startsWith("linear_"))).toBe(false);
-		expect(names).toContain("superset_tasks_create");
+		expect(names).toContain("organon_tasks_create");
 		// Unknown is not unconnected: no Connect prompt, no "not connected" line.
 		expect(result.unconnectedPlugins).toEqual([]);
 		expect(contextualSystemText()).not.toContain("is not connected");
@@ -820,7 +820,7 @@ describe("plugin tools", () => {
 		});
 		expect(Date.now() - started).toBeLessThan(5_000);
 		expect(result.text).toBe("Finished");
-		expect(requestToolNames()).toContain("superset_tasks_create");
+		expect(requestToolNames()).toContain("organon_tasks_create");
 		expect(requestToolNames()).not.toContain("linear_list_issues");
 	});
 

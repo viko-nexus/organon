@@ -1,4 +1,4 @@
-import type { SelectScreenshot } from "@superset/local-db";
+import type { SelectScreenshot } from "@organon/local-db";
 import { useEffect, useState } from "react";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 

@@ -1,16 +1,16 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { normalizeChannelName } from "@superset/shared/channels";
-import { Button } from "@superset/ui/button";
+import { errorMessage } from "@organon/i18n/errors";
+import { normalizeChannelName } from "@organon/shared/channels";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Label } from "@superset/ui/label";
-import { RadioGroup, RadioGroupItem } from "@superset/ui/radio-group";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/dialog";
+import { Label } from "@organon/ui/label";
+import { RadioGroup, RadioGroupItem } from "@organon/ui/radio-group";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";

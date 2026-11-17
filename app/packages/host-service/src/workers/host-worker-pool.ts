@@ -111,7 +111,7 @@ function measureResultBulk(result: unknown): { rows: number; bytes: number } {
 }
 
 export function resolveHostWorkerScriptPath(): string | null {
-	const override = process.env.SUPERSET_HOST_WORKER_SCRIPT_PATH;
+	const override = process.env.ORGANON_HOST_WORKER_SCRIPT_PATH;
 	if (override) return existsSync(override) ? override : null;
 
 	const here = path.dirname(fileURLToPath(import.meta.url));

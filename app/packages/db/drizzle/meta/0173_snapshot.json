@@ -2320,7 +2320,7 @@
           "typeSchema": "auth",
           "primaryKey": false,
           "notNull": true,
-          "default": "'superset'"
+          "default": "'organon'"
         }
       },
       "indexes": {
@@ -16305,7 +16305,7 @@
       "name": "task_tracker",
       "schema": "auth",
       "values": [
-        "superset",
+        "organon",
         "linear"
       ]
     },

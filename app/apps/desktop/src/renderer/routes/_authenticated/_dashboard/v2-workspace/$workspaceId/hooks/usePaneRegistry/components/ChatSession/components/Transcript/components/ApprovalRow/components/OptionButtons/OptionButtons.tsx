@@ -1,5 +1,5 @@
-import type { ApprovalRequest, Decision } from "@superset/chat/protocol";
-import { Button } from "@superset/ui/button";
+import type { ApprovalRequest, Decision } from "@organon/chat/protocol";
+import { Button } from "@organon/ui/button";
 import { type ApprovalOption, optionRole } from "../../utils/optionRole";
 
 /**

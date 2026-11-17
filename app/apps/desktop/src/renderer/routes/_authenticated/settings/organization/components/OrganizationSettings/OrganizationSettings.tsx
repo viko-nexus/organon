@@ -1,12 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { TaskTracker } from "@superset/db/enums";
-import { errorMessage } from "@superset/i18n/errors";
-import { useFormat } from "@superset/i18n/react";
+import type { TaskTracker } from "@organon/db/enums";
+import { errorMessage } from "@organon/i18n/errors";
+import { useFormat } from "@organon/i18n/react";
 import {
 	canRemoveMember,
 	getRoleSortPriority,
 	type OrganizationRole,
-} from "@superset/shared/auth";
+} from "@organon/shared/auth";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -17,21 +17,21 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	AlertDialogTrigger,
-} from "@superset/ui/alert-dialog";
-import { Avatar } from "@superset/ui/atoms/Avatar";
-import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
+} from "@organon/ui/alert-dialog";
+import { Avatar } from "@organon/ui/atoms/Avatar";
+import { Badge } from "@organon/ui/badge";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
+import { Label } from "@organon/ui/label";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
-import { Skeleton } from "@superset/ui/skeleton";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/select";
+import { Skeleton } from "@organon/ui/skeleton";
+import { toast } from "@organon/ui/sonner";
 import {
 	Table,
 	TableBody,
@@ -39,8 +39,8 @@ import {
 	TableHead,
 	TableHeader,
 	TableRow,
-} from "@superset/ui/table";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+} from "@organon/ui/table";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -547,8 +547,8 @@ export function OrganizationSettings({
 												<SelectValue />
 											</SelectTrigger>
 											<SelectContent>
-												<SelectItem value="superset">
-													<Trans>Paradev</Trans>
+												<SelectItem value="organon">
+													<Trans>Organon</Trans>
 												</SelectItem>
 												<SelectItem value="linear">
 													<Trans>Linear</Trans>
@@ -564,7 +564,7 @@ export function OrganizationSettings({
 											message: "ID",
 										})}
 										hint={t({
-											message: "Use this when calling the Paradev API.",
+											message: "Use this when calling the Organon API.",
 										})}
 										htmlFor="org-id"
 									>

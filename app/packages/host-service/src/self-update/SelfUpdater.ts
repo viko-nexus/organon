@@ -8,8 +8,8 @@ import {
 } from "node:fs";
 import { rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import type { HostInstallSource } from "@superset/shared/host-version";
-import { acquireInstallUpdateLock } from "@superset/shared/install-update-lock";
+import type { HostInstallSource } from "@organon/shared/host-version";
+import { acquireInstallUpdateLock } from "@organon/shared/install-update-lock";
 import semver from "semver";
 
 export type SelfUpdatePhase = "idle" | "downloading" | "restarting" | "failed";
@@ -174,7 +174,7 @@ export class SelfUpdater {
 		this.checking = true;
 		try {
 			const result = await this.deps.runCliUpdate(
-				join(root, "bin", "superset"),
+				join(root, "bin", "organon"),
 				["update", "--check", "--json"],
 			);
 			if (!result.ok)
@@ -209,8 +209,8 @@ export class SelfUpdater {
 		if (this.deps.installSource !== "cli") return null;
 		const root = installRootFromExecPath(this.deps.execPath);
 		const hasBins =
-			existsSync(join(root, "bin", "superset")) &&
-			existsSync(join(root, "bin", "superset-host"));
+			existsSync(join(root, "bin", "organon")) &&
+			existsSync(join(root, "bin", "organon-host"));
 		return hasBins ? root : null;
 	}
 
@@ -225,21 +225,21 @@ export class SelfUpdater {
 		const args = ["update", "--json", "--keep-backup"];
 		if (input.version) args.push("--version", input.version);
 		if (input.force) args.push("--force");
-		this.deps.log(`[self-update] running superset ${args.join(" ")}`);
+		this.deps.log(`[self-update] running organon ${args.join(" ")}`);
 		const result = await this.deps.runCliUpdate(
-			join(root, "bin", "superset"),
+			join(root, "bin", "organon"),
 			args,
 		);
 		if (!result.ok) {
 			this.fail(
-				tail(result.stderr || result.stdout) || "superset update failed",
+				tail(result.stderr || result.stdout) || "organon update failed",
 			);
 			return;
 		}
 		const parsed = parseUpdateOutput(result.stdout);
 		if (!parsed) {
 			this.fail(
-				`unexpected output from superset update: ${tail(result.stdout)}`,
+				`unexpected output from organon update: ${tail(result.stdout)}`,
 			);
 			return;
 		}
@@ -262,7 +262,7 @@ export class SelfUpdater {
 		this.deps.log(`[self-update] ${from} → ${to} installed; restarting`);
 
 		await this.deps.stopServing();
-		const hostBin = join(root, "bin", "superset-host");
+		const hostBin = join(root, "bin", "organon-host");
 		let successor: SpawnedHost | null = null;
 		let health: { version: string; pid?: number } | null = null;
 		try {
@@ -374,7 +374,7 @@ export class SelfUpdater {
 	}
 
 	/**
-	 * The CLI recorded the pid it spawned; `superset status`/`stop` read it, so
+	 * The CLI recorded the pid it spawned; `organon status`/`stop` read it, so
 	 * the successor has to take its place in the manifest.
 	 */
 	private writeManifestPid(pid: number): void {
@@ -403,7 +403,7 @@ function tail(text: string, max = 400): string {
 	return trimmed.length > max ? trimmed.slice(-max) : trimmed;
 }
 
-/** `superset update --json` prints the command's data object. */
+/** `organon update --json` prints the command's data object. */
 export function parseUpdateOutput(
 	stdout: string,
 ): { updated: boolean; target: string } | null {
@@ -438,7 +438,7 @@ export function execCliUpdate(
 				timeout: 10 * 60_000,
 				env: {
 					...process.env,
-					SUPERSET_INSTALL_ROOT: dirname(dirname(cliBin)),
+					ORGANON_INSTALL_ROOT: dirname(dirname(cliBin)),
 				},
 			},
 			(error, stdout, stderr) => {
@@ -455,7 +455,7 @@ export function execCliUpdate(
 /**
  * Start the successor the way the CLI would: detached, inheriting this
  * process's env (which carries the port, secret and install source) and its
- * stdio (the rotating log file under `superset start --daemon`).
+ * stdio (the rotating log file under `organon start --daemon`).
  */
 export function spawnDetachedHost(hostBin: string): SpawnedHost {
 	const child = spawn(hostBin, [], {

@@ -9,14 +9,14 @@ let homeDir: string;
 let previousHome: string | undefined;
 
 beforeEach(() => {
-	previousHome = process.env.SUPERSET_HOME_DIR;
-	homeDir = mkdtempSync(join(tmpdir(), "superset-cli-values-"));
-	process.env.SUPERSET_HOME_DIR = homeDir;
+	previousHome = process.env.ORGANON_HOME_DIR;
+	homeDir = mkdtempSync(join(tmpdir(), "organon-cli-values-"));
+	process.env.ORGANON_HOME_DIR = homeDir;
 });
 
 afterEach(() => {
-	if (previousHome === undefined) delete process.env.SUPERSET_HOME_DIR;
-	else process.env.SUPERSET_HOME_DIR = previousHome;
+	if (previousHome === undefined) delete process.env.ORGANON_HOME_DIR;
+	else process.env.ORGANON_HOME_DIR = previousHome;
 	rmSync(homeDir, { recursive: true, force: true });
 });
 

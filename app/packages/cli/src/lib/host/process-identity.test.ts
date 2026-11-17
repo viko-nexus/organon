@@ -22,7 +22,7 @@ describe("inspectProcessCommand", () => {
 
 describe("looksLikeHostProcess", () => {
 	test("matches a command that runs the host binary", () => {
-		expect(looksLikeHostProcess("/opt/superset/bin/superset-host")).toBe(true);
+		expect(looksLikeHostProcess("/opt/organon/bin/organon-host")).toBe(true);
 	});
 
 	test("does not match an unrelated command", () => {

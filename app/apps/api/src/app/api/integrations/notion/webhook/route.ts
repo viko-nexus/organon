@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
-import { db } from "@superset/db/client";
-import type { SelectConnection } from "@superset/db/schema";
-import { webhookEvents } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import type { SelectConnection } from "@organon/db/schema";
+import { webhookEvents } from "@organon/db/schema";
 import {
 	accountConnections,
 	connectionAccessToken,
-} from "@superset/trpc/connectors";
+} from "@organon/trpc/connectors";
 import { eq } from "drizzle-orm";
 
 import { env } from "@/env";

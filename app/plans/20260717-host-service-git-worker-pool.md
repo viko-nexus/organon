@@ -131,7 +131,7 @@ Work that violates 2–4 (DB queries, event-emitting watchers, terminal streams)
 
 ## Bundling (3 surfaces, same side-by-side pattern as pty-daemon)
 
-Resolution copies `daemon/singleton.ts`: env override `SUPERSET_HOST_WORKER_SCRIPT_PATH` → `host-worker.js` next to the running bundle → `packages/host-service/dist/host-worker.js` fallback.
+Resolution copies `daemon/singleton.ts`: env override `ORGANON_HOST_WORKER_SCRIPT_PATH` → `host-worker.js` next to the running bundle → `packages/host-service/dist/host-worker.js` fallback.
 
 1. `apps/desktop/electron.vite.config.ts` — add input `"host-worker": packages/host-service/src/workers/host-worker.ts` (emits `dist/main/host-worker.js`, side-by-side with `host-service.js`).
 2. `packages/host-service/build.ts` — add `src/workers/host-worker.ts` as a second entrypoint.
@@ -149,7 +149,7 @@ Add a bundle-presence guard like `apps/desktop/scripts/check-pty-daemon-bundle.t
 
 **Not moving**: port-scanner (already subprocess-based, trivial parsing), reaper/cloud-sync/tunnel (I/O-bound), git mutations (`stageAll`, `discardChanges`, … — rare, fast, want the loop's ordering). Future candidate, out of scope: better-sqlite3 queries are synchronous on the loop; if profiling ever shows DB stalls, the same pool pattern applies.
 
-## Measured 2026-07-17 (CDP stress, dev build, superset repo workspace)
+## Measured 2026-07-17 (CDP stress, dev build, organon repo workspace)
 
 Method: dev desktop over CDP; 5 tRPC-created sessions with real WS clients attached; probe terminal echo RTT + cheap tRPC RTT + `git.getStatus`, vs `yes`-with-SGR-escapes floods; `ps` CPU sampling of host-service + pty-daemon.
 

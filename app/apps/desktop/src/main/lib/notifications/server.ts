@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { BRAND } from "@superset/shared/brand";
+import { i18n } from "@organon/i18n";
+import { BRAND } from "@organon/shared/brand";
 import { BrowserWindow } from "electron";
 import express from "express";
 import { handleAuthCallback } from "lib/trpc/routers/auth/utils/auth-functions";
@@ -87,7 +87,7 @@ app.get("/auth/callback", async (req, res) => {
 	);
 });
 
-// External settings change (e.g. `superset settings ...` CLI). Reads no
+// External settings change (e.g. `organon settings ...` CLI). Reads no
 // request data — it only re-reads local files and tells the renderer to
 // refresh, so an unauthenticated localhost nudge is safe.
 app.post("/settings-changed", (_req, res) => {

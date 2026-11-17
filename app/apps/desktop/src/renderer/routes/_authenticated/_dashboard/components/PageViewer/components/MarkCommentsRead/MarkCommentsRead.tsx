@@ -1,4 +1,4 @@
-import { useComments } from "@superset/ui/page-comments";
+import { useComments } from "@organon/ui/page-comments";
 import { useEffect, useMemo, useRef } from "react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 

@@ -6,7 +6,7 @@ architecture work is tracked in `plans/acp-session-follow-ups.md`.
 
 ## Outcome
 
-Superset has an off-by-default ACP session path alongside the existing Mastra
+Organon has an off-by-default ACP session path alongside the existing Mastra
 chat runtime:
 
 - host-service owns one `claude-agent-acp` child per active session;
@@ -35,7 +35,7 @@ out of `bypassPermissions` unless the user selected another non-bypass mode.
 
 ### `packages/session-protocol`
 
-The package exports ACP types, Superset state/envelope contracts, router input
+The package exports ACP types, Organon state/envelope contracts, router input
 schemas, cursor helpers, the pure timeline fold, a reconnecting WebSocket sync
 client, and React hooks. The package split into `host-service-sync` and
 `host-service-react` remains follow-up work.
@@ -55,7 +55,7 @@ composer controls, loading/error states, and offline/dead session rows.
 ### `apps/desktop`
 
 Settings -> Security contains the default-off live-agent-session toggle. The
-coordinator passes `SUPERSET_ACP_SESSIONS=1` to a restarted host child when the
+coordinator passes `ORGANON_ACP_SESSIONS=1` to a restarted host child when the
 setting is enabled.
 
 ## Persistence

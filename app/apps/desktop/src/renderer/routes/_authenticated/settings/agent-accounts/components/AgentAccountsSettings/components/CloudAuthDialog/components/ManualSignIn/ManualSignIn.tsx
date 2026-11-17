@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { toast } from "@superset/ui/sonner";
-import { Spinner } from "@superset/ui/spinner";
+import { Button } from "@organon/ui/button";
+import { toast } from "@organon/ui/sonner";
+import { Spinner } from "@organon/ui/spinner";
 import { useState } from "react";
 
 export function ManualSignIn({
@@ -59,7 +59,7 @@ export function ManualSignIn({
 		<div className="space-y-3">
 			<p className="text-muted-foreground">
 				<Trans>
-					Paradev holds no credential for {label} and adds none to your cloud
+					Organon holds no credential for {label} and adds none to your cloud
 					workspaces when they start, restart or wake. A script you run inside
 					the workspace keeps {loginFile} up to date. If it stops, {label} stays
 					signed out until your script signs it in again.

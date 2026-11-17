@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { Envelope, Item } from "@superset/chat/protocol";
+import type { Envelope, Item } from "@organon/chat/protocol";
 import { previewMessages } from "./previewMessages";
 
 let seq = 0;

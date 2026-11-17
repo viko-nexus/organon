@@ -4,7 +4,7 @@
 	"version": "1.0.2",
 	"description": "Ask PostHog about your product: query events and insights, look up people, and check feature flags.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -12,7 +12,7 @@
 	"license": "MIT",
 	"keywords": ["posthog", "analytics", "events", "feature-flags", "product"],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "PostHog",
 				"category": "Data & APIs",

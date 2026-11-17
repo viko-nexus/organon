@@ -4,8 +4,8 @@ import type {
 	DurableEvent,
 	SessionStatus,
 	TurnError,
-} from "@superset/chat/protocol";
-import { durableEventSchema } from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
+import { durableEventSchema } from "@organon/chat/protocol";
 import { and, eq, inArray } from "drizzle-orm";
 import type { ChatDb } from "../../db";
 import { chatJournal, chatSessionsLocal } from "../../db";

@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { formatCompactRelativeTime } from "@superset/i18n/format";
-import type { WorkspaceStore } from "@superset/panes";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
-import { Popover, PopoverAnchor, PopoverContent } from "@superset/ui/popover";
+import { formatCompactRelativeTime } from "@organon/i18n/format";
+import type { WorkspaceStore } from "@organon/panes";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
+import { Popover, PopoverAnchor, PopoverContent } from "@organon/ui/popover";
 import { Check, LoaderCircle } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import type {
@@ -105,7 +105,7 @@ export function ChatHistoryPicker({
 						) : null}
 						{native.data?.pages[0]?.supported === false ? (
 							<p className="p-2 text-xs text-muted-foreground">
-								<Trans>This agent only shows chats saved in Paradev.</Trans>
+								<Trans>This agent only shows chats saved in Organon.</Trans>
 							</p>
 						) : null}
 						{visibleAgentSessions.length > 0 ? (

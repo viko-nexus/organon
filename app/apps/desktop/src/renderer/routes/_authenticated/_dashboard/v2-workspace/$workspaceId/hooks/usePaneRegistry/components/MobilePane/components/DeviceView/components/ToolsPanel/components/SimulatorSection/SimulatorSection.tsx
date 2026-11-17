@@ -2,9 +2,9 @@ import type { DeviceClient, DeviceSettingKey } from "@expo/hub-client";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import { Slider } from "@superset/ui/slider";
-import { Switch } from "@superset/ui/switch";
+import { i18n } from "@organon/i18n";
+import { Slider } from "@organon/ui/slider";
+import { Switch } from "@organon/ui/switch";
 import type { ReactNode } from "react";
 import {
 	TbAccessible,

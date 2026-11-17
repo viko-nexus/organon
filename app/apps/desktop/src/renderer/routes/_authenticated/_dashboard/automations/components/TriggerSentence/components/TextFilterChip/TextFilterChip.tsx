@@ -1,6 +1,6 @@
-import type { TextFilter } from "@superset/shared/automation-triggers";
-import { Input } from "@superset/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+import type { TextFilter } from "@organon/shared/automation-triggers";
+import { Input } from "@organon/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { useState } from "react";
 import { ChipButton } from "../ChipButton";
 

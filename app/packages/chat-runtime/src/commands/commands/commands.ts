@@ -18,7 +18,7 @@ import {
 	selectionKey,
 	sessionSelections,
 	userStopOf,
-} from "@superset/chat/core";
+} from "@organon/chat/core";
 import type {
 	AgentMessage,
 	ApprovalRequest,
@@ -42,7 +42,7 @@ import type {
 	StopBackgroundTaskInput,
 	Turn,
 	UserMessage,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import {
 	AGENT_DEFAULT_MODE,
 	backgroundSubagentInputSchema,
@@ -71,7 +71,7 @@ import {
 	type UpdateQueuedPromptInput,
 	undoTurnFilesInputSchema,
 	updateQueuedPromptInputSchema,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import { z } from "zod";
 import type {
 	ChatCheckpoints,

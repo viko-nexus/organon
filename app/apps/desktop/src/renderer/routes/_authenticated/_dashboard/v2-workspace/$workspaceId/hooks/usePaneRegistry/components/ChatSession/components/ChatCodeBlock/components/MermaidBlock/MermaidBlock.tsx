@@ -3,9 +3,9 @@ import {
 	DiagramLightbox,
 	MermaidDiagram,
 	useMermaidDiagram,
-} from "@superset/chat-ui/MermaidDiagram";
-import { ViewToggle } from "@superset/chat-ui/ViewToggle";
-import { cn } from "@superset/ui/utils";
+} from "@organon/chat-ui/MermaidDiagram";
+import { ViewToggle } from "@organon/chat-ui/ViewToggle";
+import { cn } from "@organon/ui/utils";
 import { CodeXml, Maximize2 } from "lucide-react";
 import { useState } from "react";
 import { useIsCodeFenceIncomplete } from "streamdown";

@@ -1,9 +1,9 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import type { StreamStatus } from "@superset/chat/client";
-import type { SessionState, SessionStatus } from "@superset/chat/protocol";
-import { i18n } from "@superset/i18n";
-import { cn } from "@superset/ui/utils";
+import type { StreamStatus } from "@organon/chat/client";
+import type { SessionState, SessionStatus } from "@organon/chat/protocol";
+import { i18n } from "@organon/i18n";
+import { cn } from "@organon/ui/utils";
 import type { ReactNode } from "react";
 
 const STATUS_LABELS: Record<SessionStatus, MessageDescriptor> = {

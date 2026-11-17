@@ -1,4 +1,4 @@
-import { signClaims, verifyClaims } from "@superset/shared/usercontent";
+import { signClaims, verifyClaims } from "@organon/shared/usercontent";
 
 const TURN_TOKEN_KIND = "agent-turn";
 export const TURN_TOKEN_TTL_SECONDS = 15 * 60;

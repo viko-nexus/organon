@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import type { CSSProperties } from "react";
 
 /** Generated content, so a copied path does not carry the mark. */

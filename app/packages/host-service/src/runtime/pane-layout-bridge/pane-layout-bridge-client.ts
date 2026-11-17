@@ -1,7 +1,7 @@
 import type {
 	PaneLayoutOpResult,
 	PaneLayoutRequest,
-} from "@superset/shared/pane-layout-ops";
+} from "@organon/shared/pane-layout-ops";
 import { type TRPC_ERROR_CODE_KEY, TRPCError } from "@trpc/server";
 import type { BrowserBridgeConfig } from "../../types";
 import { bridgeErrorDetail, bridgeFetch } from "../browser-bridge/bridge-fetch";

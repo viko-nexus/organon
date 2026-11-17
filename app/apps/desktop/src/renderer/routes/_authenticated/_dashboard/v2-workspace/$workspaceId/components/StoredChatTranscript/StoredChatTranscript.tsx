@@ -1,8 +1,8 @@
 import { Trans } from "@lingui/react/macro";
-import type { OutboxEntry, SessionSnapshot } from "@superset/chat/core";
-import type { UserContent } from "@superset/chat/protocol";
-import { useTimeline } from "@superset/chat/react";
-import { MessageScroller } from "@superset/chat-ui/MessageScroller";
+import type { OutboxEntry, SessionSnapshot } from "@organon/chat/core";
+import type { UserContent } from "@organon/chat/protocol";
+import { useTimeline } from "@organon/chat/react";
+import { MessageScroller } from "@organon/chat-ui/MessageScroller";
 import { useMemo } from "react";
 import { Transcript } from "../../hooks/usePaneRegistry/components/ChatSession/components/Transcript";
 import { useChildrenByParent } from "../../hooks/usePaneRegistry/components/ChatSession/components/Transcript/hooks/useChildrenByParent";

@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	organizationPluginSources,
 	organizationPlugins,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";

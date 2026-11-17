@@ -26,7 +26,7 @@ export async function createGitFixture(): Promise<GitFixture> {
 	const git = createUserSimpleGit(repoPath);
 
 	await git.init(["--initial-branch=main"]);
-	await git.addConfig("user.email", "test@superset.local");
+	await git.addConfig("user.email", "test@organon.local");
 	await git.addConfig("user.name", "Test Runner");
 	await git.addConfig("commit.gpgsign", "false");
 

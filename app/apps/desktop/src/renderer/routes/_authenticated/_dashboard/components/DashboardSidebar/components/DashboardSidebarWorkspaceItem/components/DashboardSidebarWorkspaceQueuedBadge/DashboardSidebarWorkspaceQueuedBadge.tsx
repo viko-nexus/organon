@@ -1,6 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { ListEnd } from "lucide-react";
 import { useMemo } from "react";
 import { useSidebarWorkspaceStatus } from "../../../../providers/DashboardSidebarWorkspaceStatusProvider";

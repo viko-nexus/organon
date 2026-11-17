@@ -8,8 +8,8 @@ import {
 	isOptimisticId,
 	type PageComment,
 	type PageCommentUser,
-} from "@superset/shared/page-comments";
-import type { FrameRect } from "@superset/shared/page-comments-runtime";
+} from "@organon/shared/page-comments";
+import type { FrameRect } from "@organon/shared/page-comments-runtime";
 import {
 	createContext,
 	type ReactNode,

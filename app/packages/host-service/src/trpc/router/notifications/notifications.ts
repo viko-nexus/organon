@@ -1,5 +1,5 @@
-import type { AgentIdentity } from "@superset/shared/agent-identity";
-import { desktopNotificationSchema } from "@superset/shared/desktop-notification";
+import type { AgentIdentity } from "@organon/shared/agent-identity";
+import { desktopNotificationSchema } from "@organon/shared/desktop-notification";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { terminalSessions } from "../../../db/schema";
@@ -73,7 +73,7 @@ function normalizeAgentIdentity(
 }
 
 export const notificationsRouter = router({
-	/** A notification sent with `superset notifications show`, shown by the attached desktop app. */
+	/** A notification sent with `organon notifications show`, shown by the attached desktop app. */
 	show: protectedProcedure
 		.input(desktopNotificationSchema)
 		.mutation(({ ctx, input }) => showDesktopNotification(ctx, input)),

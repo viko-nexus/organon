@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { organizations, v2Projects } from "@superset/db/schema";
-import { parseGitHubRemote } from "@superset/shared/github-remote";
+import { db } from "@organon/db/client";
+import { organizations, v2Projects } from "@organon/db/schema";
+import { parseGitHubRemote } from "@organon/shared/github-remote";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";

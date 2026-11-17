@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { Button } from "@superset/ui/button";
-import { Label } from "@superset/ui/label";
-import { Switch } from "@superset/ui/switch";
-import { cn } from "@superset/ui/utils";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { Button } from "@organon/ui/button";
+import { Label } from "@organon/ui/label";
+import { Switch } from "@organon/ui/switch";
+import { cn } from "@organon/ui/utils";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HiArrowPath, HiCheck, HiPlay, HiPlus, HiStop } from "react-icons/hi2";

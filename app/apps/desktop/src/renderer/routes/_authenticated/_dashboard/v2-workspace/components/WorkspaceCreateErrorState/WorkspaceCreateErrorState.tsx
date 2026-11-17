@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import { useNavigate } from "@tanstack/react-router";
 import { AlertCircle, Check, Copy, GitBranch } from "lucide-react";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";

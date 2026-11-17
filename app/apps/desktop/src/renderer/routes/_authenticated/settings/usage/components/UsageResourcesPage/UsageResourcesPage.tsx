@@ -1,16 +1,16 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import { Button } from "@superset/ui/button";
+import { i18n } from "@organon/i18n";
+import { Button } from "@organon/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuRadioGroup,
 	DropdownMenuRadioItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { cn } from "@organon/ui/utils";
 import { useState } from "react";
 import {
 	HiOutlineBarsArrowDown,
@@ -148,7 +148,7 @@ function SystemOverview({ snapshot }: { snapshot: ResourceMetricsSnapshot }) {
 				? "bg-amber-500/80"
 				: "bg-foreground/60";
 
-	// Composition of physical RAM: Superset's tracked processes, everything
+	// Composition of physical RAM: Organon's tracked processes, everything
 	// else on the machine, and free — segments of one bar (hosting-dashboard
 	// disk-bar pattern) instead of a lone share fill.
 	const otherUsedMemory = Math.max(0, host.usedMemory - snapshot.totalMemory);
@@ -163,13 +163,13 @@ function SystemOverview({ snapshot }: { snapshot: ResourceMetricsSnapshot }) {
 			<div className="grid grid-cols-3 gap-x-4 gap-y-1 border-y py-2 md:grid-cols-6">
 				<Stat
 					label={t({
-						message: "Paradev CPU",
+						message: "Organon CPU",
 					})}
 					value={formatCpu(snapshot.totalCpu)}
 				/>
 				<Stat
 					label={t({
-						message: "Paradev memory",
+						message: "Organon memory",
 					})}
 					value={formatMemory(snapshot.totalMemory)}
 				/>
@@ -202,7 +202,7 @@ function SystemOverview({ snapshot }: { snapshot: ResourceMetricsSnapshot }) {
 				role="img"
 				className="flex h-1.5 w-full gap-px overflow-hidden rounded-full bg-muted/60"
 				aria-label={t({
-					message: `System RAM: Paradev ${formatMemory(snapshot.totalMemory)}, other apps ${formatMemory(otherUsedMemory)}, free ${formatMemory(freeMemory)}`,
+					message: `System RAM: Organon ${formatMemory(snapshot.totalMemory)}, other apps ${formatMemory(otherUsedMemory)}, free ${formatMemory(freeMemory)}`,
 				})}
 			>
 				<div
@@ -220,7 +220,7 @@ function SystemOverview({ snapshot }: { snapshot: ResourceMetricsSnapshot }) {
 			<div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted-foreground">
 				<MemoryLegendItem
 					colorClass={trackedBarColorClass}
-					label="Paradev"
+					label="Organon"
 					value={formatMemory(snapshot.totalMemory)}
 				/>
 				<MemoryLegendItem
@@ -368,7 +368,7 @@ export function UsageResourcesPage() {
 					<div className="grid gap-3 sm:grid-cols-2">
 						<ResourceSparkline
 							label={t({
-								message: "Paradev CPU · last 5 min",
+								message: "Organon CPU · last 5 min",
 							})}
 							current={formatCpu(snapshot.totalCpu)}
 							color="var(--chart-1)"
@@ -378,7 +378,7 @@ export function UsageResourcesPage() {
 						/>
 						<ResourceSparkline
 							label={t({
-								message: "Paradev memory · last 5 min",
+								message: "Organon memory · last 5 min",
 							})}
 							current={formatMemory(snapshot.totalMemory)}
 							color="var(--chart-2)"
@@ -404,11 +404,11 @@ export function UsageResourcesPage() {
 							</span>
 						</div>
 
-						{/* Superset app processes */}
+						{/* Organon app processes */}
 						<div className="flex items-center gap-3 px-3 py-2">
 							<div className="flex min-w-0 flex-1 items-center gap-1.5">
 								<span className="truncate text-[13px] font-medium">
-									<Trans>Paradev app</Trans>
+									<Trans>Organon app</Trans>
 								</span>
 								<UsageSeverityBadge
 									severity={getUsageSeverity(snapshot.app, totalUsage)}

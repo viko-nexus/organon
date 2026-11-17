@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { QueueItemAction } from "@superset/ui/ai-elements/queue";
+import { QueueItemAction } from "@organon/ui/ai-elements/queue";
 import { Pause, Play, Trash2 } from "lucide-react";
 
 export function QueuePausedBar({
@@ -20,7 +20,7 @@ export function QueuePausedBar({
 				{reason === "limit" ? (
 					<Trans>Queue paused by the usage limit</Trans>
 				) : reason === "shutdown" ? (
-					<Trans>Queue paused when Paradev closed</Trans>
+					<Trans>Queue paused when Organon closed</Trans>
 				) : (
 					<Trans>Queue paused because you interrupted</Trans>
 				)}

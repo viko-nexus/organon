@@ -5,8 +5,8 @@ import {
 	ContextMenuItem,
 	ContextMenuSeparator,
 	ContextMenuTrigger,
-} from "@superset/ui/context-menu";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/context-menu";
+import { cn } from "@organon/ui/utils";
 import { ArrowUpRight, FileText } from "lucide-react";
 import type { CSSProperties } from "react";
 import { FileIcon } from "renderer/lib/fileIcons";

@@ -1,4 +1,4 @@
-import type { OutboxEntry } from "@superset/chat/core";
+import type { OutboxEntry } from "@organon/chat/core";
 import { type RefObject, useMemo, useRef, useState } from "react";
 import type { TranscriptRow } from "../../utils/transcriptRows";
 

@@ -10,7 +10,7 @@ import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod/v4";
 
 // electron.vite.config.ts loads this file in Node, which cannot resolve
-// @superset/shared's extensionless imports, so derive the defaults here.
+// @organon/shared's extensionless imports, so derive the defaults here.
 const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "superset.sh";
 
 export const env = createEnv({
@@ -29,7 +29,7 @@ export const env = createEnv({
 		STREAMS_URL: z.url().default("https://superset-stream.fly.dev"),
 		RELAY_URL: z.url().default("https://relay.superset.sh"),
 		REALTIME_URL: z.url().default("https://realtime.superset.sh"),
-		DESKTOP_DISPLAY_NAME: z.string().default("Superset"),
+		DESKTOP_DISPLAY_NAME: z.string().default("Organon"),
 	},
 
 	runtimeEnv: {

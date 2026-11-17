@@ -1,5 +1,5 @@
-import type { ComposerChip } from "@superset/chat-ui/PromptInput";
-import type { McpServerEntry } from "@superset/shared/mcp-servers";
+import type { ComposerChip } from "@organon/chat-ui/PromptInput";
+import type { McpServerEntry } from "@organon/shared/mcp-servers";
 
 const TOKEN_PREFIX = "@mcp/";
 const SEGMENT = "[\\w-]+(?:\\.[\\w-]+)*";

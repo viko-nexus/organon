@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
-import { workspaceDevAppProfileDirName } from "@superset/shared/dev-app-profile";
+import { workspaceDevAppProfileDirName } from "@organon/shared/dev-app-profile";
 import { shellSingleQuote } from "../setup/config";
 import { removeDevAppProfile } from "./dev-app-profile";
 import {
@@ -75,7 +75,7 @@ describe("resolveTeardownCommand", () => {
 		const root = mkdtempSync(join(tmpdir(), "host-service-teardown-resolve-"));
 		const repoPath = join(root, "repo");
 		const appHomeDir = join(root, "home");
-		mkdirSync(join(repoPath, ".superset"), { recursive: true });
+		mkdirSync(join(repoPath, ".organon"), { recursive: true });
 		mkdirSync(appHomeDir, { recursive: true });
 		return {
 			repoPath,
@@ -86,7 +86,7 @@ describe("resolveTeardownCommand", () => {
 
 	function writeConfig(repoPath: string, config: unknown): void {
 		writeFileSync(
-			join(repoPath, ".superset", "config.json"),
+			join(repoPath, ".organon", "config.json"),
 			JSON.stringify(config),
 		);
 	}
@@ -94,7 +94,7 @@ describe("resolveTeardownCommand", () => {
 	// Reproduces #5486: configured `teardown` commands must run on delete.
 	// Before the fix, teardown never consulted the resolved config and
 	// silently skipped when no teardown.sh script existed.
-	test("runs configured teardown commands from .superset/config.json", () => {
+	test("runs configured teardown commands from .organon/config.json", () => {
 		const sb = makeSandbox();
 		try {
 			writeConfig(sb.repoPath, {
@@ -123,7 +123,7 @@ describe("resolveTeardownCommand", () => {
 		try {
 			writeConfig(sb.repoPath, { teardown: ["echo configured"] });
 			writeFileSync(
-				join(sb.repoPath, ".superset", "teardown.sh"),
+				join(sb.repoPath, ".organon", "teardown.sh"),
 				"#!/usr/bin/env bash\n",
 			);
 
@@ -142,14 +142,14 @@ describe("resolveTeardownCommand", () => {
 		}
 	});
 
-	test("falls back to <repoPath>/.superset/teardown.sh when no teardown is configured", () => {
+	test("falls back to <repoPath>/.organon/teardown.sh when no teardown is configured", () => {
 		const sb = makeSandbox();
 		try {
 			// Config exists but only defines setup — teardown must fall back.
 			// The main repo is the source, matching setup.sh resolution:
 			// gitignored scripts don't exist in worktrees.
 			writeConfig(sb.repoPath, { setup: ["bash setup.sh"] });
-			const scriptPath = join(sb.repoPath, ".superset", "teardown.sh");
+			const scriptPath = join(sb.repoPath, ".organon", "teardown.sh");
 			writeFileSync(scriptPath, "#!/usr/bin/env bash\n");
 
 			const resolved = resolveTeardownCommand({
@@ -173,12 +173,12 @@ describe("resolveTeardownCommand", () => {
 		const sb = makeSandbox();
 		try {
 			writeFileSync(
-				join(sb.repoPath, ".superset", "teardown.sh"),
+				join(sb.repoPath, ".organon", "teardown.sh"),
 				"#!/usr/bin/env bash\n",
 			);
 			const worktreePath = join(sb.repoPath, ".worktrees", "feature");
-			mkdirSync(join(worktreePath, ".superset"), { recursive: true });
-			const worktreeScript = join(worktreePath, ".superset", "teardown.sh");
+			mkdirSync(join(worktreePath, ".organon"), { recursive: true });
+			const worktreeScript = join(worktreePath, ".organon", "teardown.sh");
 			writeFileSync(worktreeScript, "#!/usr/bin/env bash\n");
 
 			const resolved = resolveTeardownCommand({
@@ -266,7 +266,7 @@ describe("removeDevAppProfile", () => {
 				sb.appDataDir,
 				workspaceDevAppProfileDirName({ workspaceId: "ws-2", appPath: "" }),
 			);
-			const legacy = seedProfile(sb.appDataDir, "Superset (same-name)");
+			const legacy = seedProfile(sb.appDataDir, "Organon (same-name)");
 			await removeDevAppProfile({
 				workspaceId: "ws-1",
 				workspaceName: "same-name",
@@ -304,7 +304,7 @@ describe("removeDevAppProfile", () => {
 	test("removes the profile the dev app minted for this workspace", async () => {
 		const sb = makeAppDataDir();
 		try {
-			const profile = seedProfile(sb.appDataDir, "Superset (feature-x)");
+			const profile = seedProfile(sb.appDataDir, "Organon (feature-x)");
 
 			await removeDevAppProfile({
 				workspaceName: "feature-x",
@@ -320,7 +320,7 @@ describe("removeDevAppProfile", () => {
 	test("leaves other workspaces' profiles alone", async () => {
 		const sb = makeAppDataDir();
 		try {
-			const other = seedProfile(sb.appDataDir, "Superset (feature-y)");
+			const other = seedProfile(sb.appDataDir, "Organon (feature-y)");
 
 			await removeDevAppProfile({
 				workspaceName: "feature-x",
@@ -336,11 +336,11 @@ describe("removeDevAppProfile", () => {
 	// The installed builds' profiles are real user data. No workspace name can
 	// derive them (they carry no parens), but the guard is load-bearing enough
 	// to pin: a naming change that made it possible would silently wipe the
-	// user's installed Superset.
+	// user's installed Organon.
 	test("never removes an installed build's profile", async () => {
 		const sb = makeAppDataDir();
 		try {
-			const installed = ["Superset", "Superset Dev", "Superset Canary"].map(
+			const installed = ["Organon", "Organon Dev", "Organon Canary"].map(
 				(name) => seedProfile(sb.appDataDir, name),
 			);
 
@@ -360,10 +360,10 @@ describe("removeDevAppProfile", () => {
 	test("refuses a workspace name that would escape the profiles directory", async () => {
 		const sb = makeAppDataDir();
 		try {
-			const sibling = seedProfile(sb.appDataDir, "Superset (victim)");
+			const sibling = seedProfile(sb.appDataDir, "Organon (victim)");
 
 			await removeDevAppProfile({
-				workspaceName: "../Superset (victim)",
+				workspaceName: "../Organon (victim)",
 				appDataDir: join(sb.appDataDir, "nested"),
 			});
 
@@ -379,7 +379,7 @@ describe("removeDevAppProfile", () => {
 	test("leaves a profile a live app still holds", async () => {
 		const sb = makeAppDataDir();
 		try {
-			const profile = seedProfile(sb.appDataDir, "Superset (in-use)");
+			const profile = seedProfile(sb.appDataDir, "Organon (in-use)");
 			symlinkSync(
 				`${hostname()}-${process.pid}`,
 				join(profile, "SingletonLock"),
@@ -399,7 +399,7 @@ describe("removeDevAppProfile", () => {
 	test("removes a profile whose lock belongs to a dead process", async () => {
 		const sb = makeAppDataDir();
 		try {
-			const profile = seedProfile(sb.appDataDir, "Superset (crashed)");
+			const profile = seedProfile(sb.appDataDir, "Organon (crashed)");
 			symlinkSync(`${hostname()}-999999`, join(profile, "SingletonLock"));
 
 			await removeDevAppProfile({

@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
-import { subagentItem } from "@superset/chat/core";
-import { isKnownItem, type UserContent } from "@superset/chat/protocol";
-import { MessageScroller } from "@superset/chat-ui/MessageScroller";
-import { ScrollToBottomButton } from "@superset/chat-ui/ScrollToBottomButton";
-import { cn } from "@superset/ui/utils";
+import { subagentItem } from "@organon/chat/core";
+import { isKnownItem, type UserContent } from "@organon/chat/protocol";
+import { MessageScroller } from "@organon/chat-ui/MessageScroller";
+import { ScrollToBottomButton } from "@organon/chat-ui/ScrollToBottomButton";
+import { cn } from "@organon/ui/utils";
 import { useEffect } from "react";
 import {
 	CHAT_COLUMN_CLASSNAME,

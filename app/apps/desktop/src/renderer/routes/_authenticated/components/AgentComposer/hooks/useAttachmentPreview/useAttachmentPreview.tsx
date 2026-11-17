@@ -1,4 +1,4 @@
-import type { PromptInputAttachment } from "@superset/chat-ui/PromptInput";
+import type { PromptInputAttachment } from "@organon/chat-ui/PromptInput";
 import { type ReactNode, useCallback, useState } from "react";
 import { ImagePreviewOverlay } from "renderer/routes/_authenticated/components/ImagePreviewOverlay";
 import { useCopyImageToClipboard } from "renderer/routes/_authenticated/hooks/useCopyImageToClipboard";

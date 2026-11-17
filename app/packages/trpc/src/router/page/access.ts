@@ -1,10 +1,10 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	type PageShareRole,
 	pageShares,
 	pages,
 	type SelectPage,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { and, eq, exists, or, sql } from "drizzle-orm";
 import { userError } from "../../i18n-error";
 import { grantsTo, pageShareRoleFor } from "../../lib/sharing";

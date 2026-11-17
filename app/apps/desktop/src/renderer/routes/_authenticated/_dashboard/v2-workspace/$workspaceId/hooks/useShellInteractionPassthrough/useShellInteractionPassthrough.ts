@@ -1,4 +1,4 @@
-import type { WorkspaceInteractionState } from "@superset/panes";
+import type { WorkspaceInteractionState } from "@organon/panes";
 import { useCallback, useEffect, useRef } from "react";
 import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
 

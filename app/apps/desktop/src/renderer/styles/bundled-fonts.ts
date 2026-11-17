@@ -1,4 +1,4 @@
-// SF Mono is read from the macOS system path through the superset-font:// protocol.
+// SF Mono is read from the macOS system path through the organon-font:// protocol.
 // Registered here, not in CSS: Vite 8 resolves a hyphenated-scheme url() as a file and fails the build.
 const SF_MONO_FACES = [
 	{ file: "SF-Mono-Regular.otf", weight: "400", style: "normal" },
@@ -11,7 +11,7 @@ for (const face of SF_MONO_FACES) {
 	document.fonts.add(
 		new FontFace(
 			"SF Mono",
-			`url("superset-font://fonts/${face.file}") format("opentype")`,
+			`url("organon-font://fonts/${face.file}") format("opentype")`,
 			{ weight: face.weight, style: face.style, display: "swap" },
 		),
 	);

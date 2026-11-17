@@ -1,6 +1,6 @@
-import { CLIError } from "@superset/cli-framework";
-import { TRIGGER_KIND_CONNECTOR } from "@superset/shared/automation-triggers";
-import { getConnector } from "@superset/shared/connectors";
+import { CLIError } from "@organon/cli-framework";
+import { TRIGGER_KIND_CONNECTOR } from "@organon/shared/automation-triggers";
+import { getConnector } from "@organon/shared/connectors";
 import type { ApiClient } from "../../lib/api-client";
 
 export interface ConnectionState {

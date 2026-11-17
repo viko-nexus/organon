@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
-import { db } from "@superset/db/client";
-import { pageReports, pages, pageVersions } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { pageReports, pages, pageVersions } from "@organon/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";

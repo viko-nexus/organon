@@ -2,7 +2,7 @@ import { expect, mock, test } from "bun:test";
 import type {
 	PullRequestStack,
 	PullRequestStackLayer,
-} from "@superset/shared/pull-request-stack";
+} from "@organon/shared/pull-request-stack";
 import type { BackgroundMergeOutcome } from "../../../../utils/pullRequestClient";
 import {
 	type PullRequestMergeOperations,

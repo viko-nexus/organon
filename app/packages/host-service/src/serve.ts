@@ -67,10 +67,10 @@ async function main(): Promise<void> {
 	// launches, which previously had no notify hooks or shell wrappers (#6254).
 	await provisionAgentIntegrations();
 
-	const configTokenSource = env.SUPERSET_AUTH_CONFIG_PATH
+	const configTokenSource = env.ORGANON_AUTH_CONFIG_PATH
 		? new ConfigFileSessionTokenSource({
-				configPath: env.SUPERSET_AUTH_CONFIG_PATH,
-				apiUrl: env.SUPERSET_API_URL,
+				configPath: env.ORGANON_AUTH_CONFIG_PATH,
+				apiUrl: env.ORGANON_API_URL,
 			})
 		: null;
 	const authProvider = new JwtApiAuthProvider({
@@ -80,10 +80,10 @@ async function main(): Promise<void> {
 		onInvalidateCache: configTokenSource
 			? () => configTokenSource.invalidateCache()
 			: undefined,
-		apiUrl: env.SUPERSET_API_URL,
+		apiUrl: env.ORGANON_API_URL,
 	});
 	const apiAuthProvider =
-		env.SUPERSET_HOST_RUN_MODE === "sandbox"
+		env.ORGANON_HOST_RUN_MODE === "sandbox"
 			? new SandboxApiAuthProvider()
 			: authProvider;
 
@@ -101,10 +101,10 @@ async function main(): Promise<void> {
 		config: {
 			organizationId: env.ORGANIZATION_ID,
 			dbPath: env.HOST_DB_PATH,
-			cloudApiUrl: env.SUPERSET_API_URL,
+			cloudApiUrl: env.ORGANON_API_URL,
 			migrationsFolder: env.HOST_MIGRATIONS_FOLDER,
 			allowedOrigins:
-				env.SUPERSET_HOST_RUN_MODE === "sandbox"
+				env.ORGANON_HOST_RUN_MODE === "sandbox"
 					? "*"
 					: (env.CORS_ORIGINS ?? []),
 			browserBridge: resolveBrowserBridgeFromEnv(env),
@@ -147,7 +147,7 @@ async function main(): Promise<void> {
 	const relayAbort = new AbortController();
 	let tunnelPromise: Promise<TunnelClient | null> = Promise.resolve(null);
 	const hostname =
-		env.SUPERSET_HOST_RUN_MODE === "sandbox" ? undefined : "127.0.0.1";
+		env.ORGANON_HOST_RUN_MODE === "sandbox" ? undefined : "127.0.0.1";
 	const listen = { fetch: app.fetch, port: env.PORT, hostname };
 	const server = serve(listen, (info) => {
 		// Install only after the server is listening so startup throws still
@@ -167,22 +167,22 @@ async function main(): Promise<void> {
 		void launchSandboxAgent();
 		// A stop keeps the disk and drops every process, so nothing else on the
 		// box will notice that its agents are gone.
-		if (env.SUPERSET_HOST_RUN_MODE === "sandbox") void resumeCrashedAgents();
-		const sandboxWorkspaceId = process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
-		if (env.SUPERSET_HOST_RUN_MODE === "sandbox" && sandboxWorkspaceId) {
+		if (env.ORGANON_HOST_RUN_MODE === "sandbox") void resumeCrashedAgents();
+		const sandboxWorkspaceId = process.env.ORGANON_SANDBOX_WORKSPACE_ID;
+		if (env.ORGANON_HOST_RUN_MODE === "sandbox" && sandboxWorkspaceId) {
 			startSandboxCredentialRefresh({
-				apiUrl: env.SUPERSET_API_URL,
+				apiUrl: env.ORGANON_API_URL,
 				workspaceId: sandboxWorkspaceId,
 				hostSecret: env.HOST_SERVICE_SECRET,
 			});
 			startSandboxAgentStatusReporter({
-				apiUrl: env.SUPERSET_API_URL,
+				apiUrl: env.ORGANON_API_URL,
 				workspaceId: sandboxWorkspaceId,
 				hostSecret: env.HOST_SERVICE_SECRET,
 				store: terminalAgentStore,
 			});
 			startSandboxBoxPressureReporter({
-				apiUrl: env.SUPERSET_API_URL,
+				apiUrl: env.ORGANON_API_URL,
 				workspaceId: sandboxWorkspaceId,
 				hostSecret: env.HOST_SERVICE_SECRET,
 				read: readSandboxBoxResources,
@@ -202,7 +202,7 @@ async function main(): Promise<void> {
 			});
 		}
 
-		if (env.RELAY_URL && env.SUPERSET_HOST_RUN_MODE !== "sandbox") {
+		if (env.RELAY_URL && env.ORGANON_HOST_RUN_MODE !== "sandbox") {
 			tunnelPromise = connectRelay({
 				signal: relayAbort.signal,
 				api,
@@ -240,7 +240,7 @@ async function main(): Promise<void> {
 			]);
 		},
 	});
-	if (env.SUPERSET_HOST_AUTO_UPDATE && selfUpdater.status().updatable) {
+	if (env.ORGANON_HOST_AUTO_UPDATE && selfUpdater.status().updatable) {
 		const timer = setInterval(
 			() => void selfUpdater.checkForUpdates(),
 			60 * 60_000,

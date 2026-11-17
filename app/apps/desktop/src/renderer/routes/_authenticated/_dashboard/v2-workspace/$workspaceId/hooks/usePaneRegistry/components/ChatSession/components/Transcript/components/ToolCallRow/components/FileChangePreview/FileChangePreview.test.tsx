@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, expect, mock, test } from "bun:test";
-import type { ToolCall } from "@superset/chat/protocol";
+import type { ToolCall } from "@organon/chat/protocol";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { FileChangePreview } from "./FileChangePreview";
 

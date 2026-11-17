@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * Patches the development Electron.app's Info.plist to register a
- * workspace-specific URL scheme (superset-{workspace}://) for deep linking.
+ * workspace-specific URL scheme (organon-{workspace}://) for deep linking.
  *
  * Each worktree gets a unique bundle ID and protocol scheme so macOS Launch
  * Services treats them as distinct apps and routes deep links correctly.
@@ -23,7 +23,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
-import { defaultAppHomeDir } from "@superset/agent-setup/paths";
+import { defaultAppHomeDir } from "@organon/agent-setup/paths";
 import { config } from "dotenv";
 
 // override: true ensures .env values take precedence over inherited env vars
@@ -200,8 +200,8 @@ export function main() {
 		process.exit(0);
 	}
 
-	const PROTOCOL_SCHEME = `superset-${workspaceName}`;
-	const BUNDLE_ID = `com.superset.desktop.${workspaceName}`;
+	const PROTOCOL_SCHEME = `organon-${workspaceName}`;
+	const BUNDLE_ID = `com.vikonexus.organon.${workspaceName}`;
 	const ELECTRON_DIST_DIR = resolve(
 		import.meta.dirname,
 		"../node_modules/electron/dist",
@@ -214,7 +214,7 @@ export function main() {
 		process.exit(0);
 	}
 
-	const DISPLAY_NAME = `Superset (${bundleDisplayWorkspaceName})`;
+	const DISPLAY_NAME = `Organon (${bundleDisplayWorkspaceName})`;
 
 	try {
 		const currentBundleId = execSync(
@@ -294,7 +294,7 @@ export function main() {
 	const commands = [
 		`Add :CFBundleURLTypes array`,
 		`Add :CFBundleURLTypes:0 dict`,
-		`Add :CFBundleURLTypes:0:CFBundleURLName string 'Superset Dev'`,
+		`Add :CFBundleURLTypes:0:CFBundleURLName string 'Organon Dev'`,
 		`Add :CFBundleURLTypes:0:CFBundleURLSchemes array`,
 		`Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string '${PROTOCOL_SCHEME}'`,
 		`Add :CFBundleURLTypes:0:CFBundleTypeRole string 'Editor'`,

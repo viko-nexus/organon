@@ -1,8 +1,8 @@
 import {
 	ChatMarkdown,
 	chatMarkdownFirstBlock,
-} from "@superset/chat-ui/ChatMarkdown";
-import { cn } from "@superset/ui/utils";
+} from "@organon/chat-ui/ChatMarkdown";
+import { cn } from "@organon/ui/utils";
 import { memo, type ReactNode, useMemo } from "react";
 import { env } from "renderer/env.renderer";
 import { pageLinkFinder } from "../../../../utils/pageLinks";

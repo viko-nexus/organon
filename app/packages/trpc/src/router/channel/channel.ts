@@ -1,16 +1,16 @@
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import {
 	actors,
 	channelMembers,
 	channelMessages,
 	channels,
 	channelThreadFollows,
-} from "@superset/db/schema";
-import { findOrgMembership } from "@superset/db/utils";
+} from "@organon/db/schema";
+import { findOrgMembership } from "@organon/db/utils";
 import {
 	CHANNEL_NAME_PATTERN,
 	normalizeChannelName,
-} from "@superset/shared/channels";
+} from "@organon/shared/channels";
 import type { TRPCRouterRecord } from "@trpc/server";
 import {
 	and,

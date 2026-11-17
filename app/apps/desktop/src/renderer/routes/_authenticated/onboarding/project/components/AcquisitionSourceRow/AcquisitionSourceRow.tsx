@@ -1,8 +1,8 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
 import {
 	Select,
 	SelectContent,
@@ -12,7 +12,7 @@ import {
 	SelectSeparator,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
+} from "@organon/ui/select";
 import { HiXMark } from "react-icons/hi2";
 import {
 	ACQUISITION_SOURCE_OTHER_MAX_LENGTH,
@@ -54,7 +54,7 @@ export function AcquisitionSourceRow({
 	disabled,
 }: AcquisitionSourceRowProps) {
 	const { t, i18n } = useLingui();
-	const question = t`How did you hear about Paradev?`;
+	const question = t`How did you hear about Organon?`;
 
 	const labelText = (label: MessageDescriptor | string) =>
 		typeof label === "string" ? label : i18n._(label);
@@ -126,7 +126,7 @@ export function AcquisitionSourceRow({
 					disabled={disabled}
 					onChange={(e) => onChange({ ...value, otherText: e.target.value })}
 					placeholder={t`Where? (optional)`}
-					aria-label={t`Where did you hear about Paradev?`}
+					aria-label={t`Where did you hear about Organon?`}
 				/>
 			)}
 		</div>

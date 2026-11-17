@@ -1,19 +1,19 @@
 import { Trans } from "@lingui/react/macro";
-import { type AuthProvider, COMPANY } from "@superset/shared/constants";
+import { type AuthProvider, COMPANY } from "@organon/shared/constants";
 import {
 	DEV_EMAIL,
 	DEV_NAME,
 	DEV_PASSWORD,
-} from "@superset/shared/dev-credentials";
-import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
-import { Spinner } from "@superset/ui/spinner";
+} from "@organon/shared/dev-credentials";
+import { Badge } from "@organon/ui/badge";
+import { Button } from "@organon/ui/button";
+import { Spinner } from "@organon/ui/spinner";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { FaGithub } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
+import { OrganonLogo } from "renderer/components/OrganonLogo";
 import { Redirect } from "renderer/components/Redirect";
-import { SupersetLogo } from "renderer/components/SupersetLogo";
 import { env } from "renderer/env.renderer";
 import { useDelayElapsed } from "renderer/hooks/useDelayElapsed";
 import { track } from "renderer/lib/analytics";
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/sign-in/")({
 	component: SignInPage,
 });
 
-const LAST_USED_METHOD_KEY = "superset-last-auth-method";
+const LAST_USED_METHOD_KEY = "organon-last-auth-method";
 
 const workspaceRedirect = <Redirect to="/new-workspace" replace />;
 
@@ -177,7 +177,7 @@ function SignInPage() {
 			<div className="flex flex-1 items-center justify-center pb-[8vh]">
 				<div className="flex w-full max-w-xs flex-col items-center px-4">
 					<h1 className="mb-3">
-						<SupersetLogo
+						<OrganonLogo
 							className="h-6 w-auto"
 							gradient={isWaitingForBrowser}
 						/>
@@ -217,7 +217,7 @@ function SignInPage() {
 								{hasLocalToken ? (
 									<Trans>Restoring your session</Trans>
 								) : (
-									<Trans>Welcome to Paradev</Trans>
+									<Trans>Welcome to Organon</Trans>
 								)}
 							</p>
 

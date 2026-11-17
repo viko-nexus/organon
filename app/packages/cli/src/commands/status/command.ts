@@ -1,5 +1,5 @@
-import { string } from "@superset/cli-framework";
-import { getHostId } from "@superset/shared/host-info";
+import { string } from "@organon/cli-framework";
+import { getHostId } from "@organon/shared/host-info";
 import { formatDistanceToNowStrict } from "date-fns";
 import type { ApiClient } from "../../lib/api-client";
 import { command } from "../../lib/command";
@@ -96,7 +96,7 @@ export default command({
 			health.healthy && cloudRegistered === false
 				? `\nWarning: not registered with the cloud for ${organization.name}${
 						health.registrationError ? ` (${health.registrationError})` : ""
-					} — hosts list and automations won't see this machine\nHint: check host-service.log; registration retries automatically, or run: superset stop && superset start`
+					} — hosts list and automations won't see this machine\nHint: check host-service.log; registration retries automatically, or run: organon stop && organon start`
 				: "";
 
 		return {

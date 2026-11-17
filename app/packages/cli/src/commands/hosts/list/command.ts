@@ -1,5 +1,5 @@
-import { string, table } from "@superset/cli-framework";
-import { getHostId } from "@superset/shared/host-info";
+import { string, table } from "@organon/cli-framework";
+import { getHostId } from "@organon/shared/host-info";
 import { command } from "../../../lib/command";
 import { resolveOrganizationFromContext } from "../../../lib/resolve-org";
 

@@ -1,7 +1,7 @@
 import {
 	type AgentModelOption,
 	splitModelCatalog,
-} from "@superset/shared/agent-models";
+} from "@organon/shared/agent-models";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -13,8 +13,8 @@ import {
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { cn } from "@organon/ui/utils";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { groupModelOptions } from "./groupModelOptions";
 

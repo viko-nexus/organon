@@ -5,10 +5,10 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { OverflowFadeContainer } from "@superset/ui/overflow-fade-container";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { OverflowFadeContainer } from "@organon/ui/overflow-fade-container";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -22,10 +22,10 @@ import {
 import { UpdatesPill } from "renderer/components/UpdatesPill";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
-import { useParadevShell } from "renderer/hooks/useParadevShell";
+import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { useHotkeyDisplay } from "renderer/hotkeys";
-import { ParadevAnywhereButton } from "renderer/routes/_authenticated/_dashboard/components/ParadevAnywhereButton";
+import { OrganonAnywhereButton } from "renderer/routes/_authenticated/_dashboard/components/OrganonAnywhereButton";
 import { OrganizationDropdown } from "renderer/routes/_authenticated/_dashboard/components/TopBar/components/OrganizationDropdown";
 import { useIsChatSection } from "renderer/routes/_authenticated/_dashboard/hooks/useIsChatSection";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
@@ -192,7 +192,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	const { activeHostUrl } = useLocalHostService();
 	const v2RouteMatch = matchRoute({ to: "/v2-workspace/$workspaceId" });
 	const activeV2WorkspaceId = v2RouteMatch ? v2RouteMatch.workspaceId : null;
-	const isParadevShell = useParadevShell();
+	const isOrganonShell = useOrganonShell();
 	const isChatSection = useIsChatSection();
 	const workspacesListCollapsed = useSidebarSectionsCollapseStore(
 		(s) => s.collapsed.workspaces,
@@ -533,7 +533,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 								isProjectDragDisabled={isProjectDragDisabled}
 								isChildDragDisabled={isChildDragDisabled}
 							>
-								{isParadevShell ? (
+								{isOrganonShell ? (
 									!isCollapsed && (
 										<div className="flex h-full flex-col">
 											{!isChatSection && <DashboardSidebarShellHeader />}
@@ -598,7 +598,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 											)}
 
 											<UpdatesPill isCollapsed={isCollapsed} />
-											<ParadevAnywhereButton
+											<OrganonAnywhereButton
 												variant="footer"
 												side={isCollapsed ? "right" : "top"}
 												anchorRef={isCollapsed ? undefined : footerRef}

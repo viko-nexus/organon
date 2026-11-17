@@ -7,34 +7,32 @@ function url(config: unknown): string {
 
 describe("pluginProxyMcpServers", () => {
 	test("is one entry under the plugin's plain name", () => {
-		const servers = pluginProxyMcpServers("linear", "superset");
+		const servers = pluginProxyMcpServers("linear", "organon");
 
 		expect(Object.keys(servers ?? {})).toEqual(["linear"]);
 		expect(url(servers?.linear)).toBe(
-			"https://api.superset.sh/mcp/plugins/superset/linear",
+			"https://api.superset.sh/mcp/plugins/organon/linear",
 		);
 	});
 
 	test("pins no account in the url", () => {
 		expect(
-			url(pluginProxyMcpServers("linear", "superset")?.linear),
+			url(pluginProxyMcpServers("linear", "organon")?.linear),
 		).not.toContain("connection=");
 	});
 
 	test("carries the headers helper, so the entry needs no OAuth of its own", () => {
-		const servers = pluginProxyMcpServers("linear", "superset", {
-			headersHelper: "/bin/superset auth mcp-headers",
+		const servers = pluginProxyMcpServers("linear", "organon", {
+			headersHelper: "/bin/organon auth mcp-headers",
 		});
 
 		expect((servers?.linear as { headersHelper?: string }).headersHelper).toBe(
-			"/bin/superset auth mcp-headers",
+			"/bin/organon auth mcp-headers",
 		);
 	});
 
 	test("a plugin that names no connector exposes no proxy entry", () => {
-		expect(
-			pluginProxyMcpServers("chrome-devtools", "superset"),
-		).toBeUndefined();
+		expect(pluginProxyMcpServers("chrome-devtools", "organon")).toBeUndefined();
 	});
 });
 
@@ -58,7 +56,7 @@ describe("desiredPluginMcpServers", () => {
 		const desired = desiredPluginMcpServers([{ name: "linear" }]);
 		expect(Object.keys(desired)).toEqual(["linear"]);
 		expect((desired.linear as { url: string }).url).toContain(
-			"/mcp/plugins/superset/linear",
+			"/mcp/plugins/organon/linear",
 		);
 	});
 
@@ -97,7 +95,7 @@ describe("desiredPluginMcpServers", () => {
 		).toEqual({});
 	});
 
-	test("another marketplace's same-named plugin is not served Paradev's", () => {
+	test("another marketplace's same-named plugin is not served Organon's", () => {
 		const desired = desiredPluginMcpServers([
 			{ name: "linear", marketplace: "acme" },
 		]);

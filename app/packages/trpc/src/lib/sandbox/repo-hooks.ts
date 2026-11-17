@@ -1,7 +1,7 @@
 /**
  * The hooks a repository declares for its cloud workspaces, read from
- * `.paradev/config.toml` (else the v1 `config.json`, else the same files in
- * the pre-rename `.superset/`) on the branch
+ * `.organon/config.toml` (else the v1 `config.json`, else the same files in
+ * the pre-rename `.organon/`) on the branch
  * a workspace is created from. Ports are the one key the control plane must
  * know before the box exists (a sandbox publishes its ports at create); the
  * box reads its own setup and terminals.
@@ -13,7 +13,7 @@ import {
 	type ProjectConfig,
 	parseProjectConfig,
 	resolveProjectConfig,
-} from "@superset/shared/project-config";
+} from "@organon/shared/project-config";
 import type { RepositoryRow } from "./repositories";
 
 export interface RepositoryHooks {

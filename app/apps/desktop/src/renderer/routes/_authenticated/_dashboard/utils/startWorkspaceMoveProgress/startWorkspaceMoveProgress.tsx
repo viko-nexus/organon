@@ -1,5 +1,5 @@
-import { rawErrorMessage } from "@superset/i18n/errors";
-import { toast } from "@superset/ui/sonner";
+import { rawErrorMessage } from "@organon/i18n/errors";
+import { toast } from "@organon/ui/sonner";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
 import { WorkspaceMoveToast } from "../../components/WorkspaceMoveToast";
 import {

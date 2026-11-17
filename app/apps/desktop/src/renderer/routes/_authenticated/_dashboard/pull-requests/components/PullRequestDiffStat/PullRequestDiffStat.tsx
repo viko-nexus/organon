@@ -1,5 +1,5 @@
-import { formatNumber } from "@superset/i18n/format";
-import { cn } from "@superset/ui/utils";
+import { formatNumber } from "@organon/i18n/format";
+import { cn } from "@organon/ui/utils";
 import {
 	PR_GREEN_TEXT_CLASS_NAME,
 	PR_RED_TEXT_CLASS_NAME,

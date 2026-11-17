@@ -1,6 +1,6 @@
-import { resolveAgentLaunchPresetId } from "@superset/shared/agent-models";
-import { isCloudAgentId } from "@superset/shared/cloud-agent-launch";
-import { HOST_AGENT_PRESETS } from "@superset/shared/host-agent-presets";
+import { resolveAgentLaunchPresetId } from "@organon/shared/agent-models";
+import { isCloudAgentId } from "@organon/shared/cloud-agent-launch";
+import { HOST_AGENT_PRESETS } from "@organon/shared/host-agent-presets";
 import { useMemo } from "react";
 import type { AgentSelectAgent } from "renderer/components/AgentSelect";
 import { useIsAgentPresetEnabled } from "renderer/hooks/useIsAgentPresetEnabled";

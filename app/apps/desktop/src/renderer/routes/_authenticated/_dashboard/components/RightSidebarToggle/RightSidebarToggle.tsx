@@ -1,15 +1,15 @@
 import {
 	HEADER_ICON_BUTTON_CLASS,
 	HEADER_ICON_STROKE_WIDTH,
-} from "@superset/ui/lib/header-controls";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/lib/header-controls";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import {
 	LuPanelRight,
 	LuPanelRightClose,
 	LuPanelRightOpen,
 } from "react-icons/lu";
-import { useParadevShell } from "renderer/hooks/useParadevShell";
+import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { HotkeyLabel } from "renderer/hotkeys";
 
 interface RightSidebarToggleProps {
@@ -23,8 +23,8 @@ export function RightSidebarToggle({
 	onToggle,
 	compact = false,
 }: RightSidebarToggleProps) {
-	const isParadevShell = useParadevShell();
-	const strokeWidth = isParadevShell ? HEADER_ICON_STROKE_WIDTH : 1.5;
+	const isOrganonShell = useOrganonShell();
+	const strokeWidth = isOrganonShell ? HEADER_ICON_STROKE_WIDTH : 1.5;
 	const getToggleIcon = (isHovering: boolean) => {
 		if (!isOpen) {
 			return isHovering ? (
@@ -47,7 +47,7 @@ export function RightSidebarToggle({
 					type="button"
 					onClick={onToggle}
 					className={
-						isParadevShell
+						isOrganonShell
 							? cn("no-drag group", HEADER_ICON_BUTTON_CLASS)
 							: cn(
 									"no-drag group flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors",

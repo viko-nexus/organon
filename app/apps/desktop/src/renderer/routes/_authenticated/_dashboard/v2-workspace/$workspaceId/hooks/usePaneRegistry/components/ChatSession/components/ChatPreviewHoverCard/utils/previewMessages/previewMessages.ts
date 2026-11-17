@@ -3,8 +3,8 @@ import {
 	emptySnapshot,
 	reduceMany,
 	userMessageText,
-} from "@superset/chat/core";
-import { type Envelope, userMessageSchema } from "@superset/chat/protocol";
+} from "@organon/chat/core";
+import { type Envelope, userMessageSchema } from "@organon/chat/protocol";
 
 export type PreviewMessage = {
 	id: string;

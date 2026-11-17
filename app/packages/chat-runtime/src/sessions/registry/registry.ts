@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import type { ChatSelections } from "@superset/chat/core";
+import type { ChatSelections } from "@organon/chat/core";
 import type {
 	DiscoverSessionsResult,
 	Envelope,
 	TurnError,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import type { ChatCheckpoints, SessionCheckpoints } from "../../checkpoints";
 import type {
 	DiscoverNativeSessionsInput,

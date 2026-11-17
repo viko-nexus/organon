@@ -1,13 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { TaskProjectState } from "@superset/db/schema";
-import { Button } from "@superset/ui/button";
+import type { TaskProjectState } from "@organon/db/schema";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogClose,
 	DialogContent,
 	DialogDescription,
 	DialogTitle,
-} from "@superset/ui/dialog";
+} from "@organon/ui/dialog";
 import { useRef, useState } from "react";
 import { LuX } from "react-icons/lu";
 import { ProjectIconPicker } from "renderer/routes/_authenticated/_dashboard/components/ProjectIconPicker";

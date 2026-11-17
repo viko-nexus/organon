@@ -1,21 +1,21 @@
-import * as Sentry from "@sentry/nextjs";
-import { auth, getRequestSession, type Session } from "@superset/auth/server";
-import { db } from "@superset/db/client";
-import * as authSchema from "@superset/db/schema/auth";
-import { SANDBOX_API_CREDENTIAL_HEADER } from "@superset/shared/sandbox/gate";
-import { createTRPCContext } from "@superset/trpc";
+import { auth, getRequestSession, type Session } from "@organon/auth/server";
+import { db } from "@organon/db/client";
+import * as authSchema from "@organon/db/schema/auth";
+import { SANDBOX_API_CREDENTIAL_HEADER } from "@organon/shared/sandbox/gate";
+import { createTRPCContext } from "@organon/trpc";
 import {
 	resolveSandboxCaller,
 	type SandboxCaller,
 	sandboxCredentialWorkspaceId,
-} from "@superset/trpc/lib/sandbox";
+} from "@organon/trpc/lib/sandbox";
+import * as Sentry from "@sentry/nextjs";
 import { verifyAccessToken } from "better-auth/oauth2";
 import { eq } from "drizzle-orm";
 import { env } from "@/env";
 
 const apiUrl = env.NEXT_PUBLIC_API_URL.replace(/\/+$/, "");
 
-const TRUSTED_API_CLIENTS = new Set(["superset-cli"]);
+const TRUSTED_API_CLIENTS = new Set(["organon-cli"]);
 
 function looksLikeJwt(token: string): boolean {
 	const parts = token.split(".");

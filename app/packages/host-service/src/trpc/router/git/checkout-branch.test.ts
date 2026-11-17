@@ -56,7 +56,7 @@ let repo: string;
 let git: SimpleGit;
 
 beforeEach(async () => {
-	root = mkdtempSync(join(tmpdir(), "superset-checkout-"));
+	root = mkdtempSync(join(tmpdir(), "organon-checkout-"));
 	repo = join(root, "worktree");
 	await mkdir(repo);
 	git = await initRepo(repo);

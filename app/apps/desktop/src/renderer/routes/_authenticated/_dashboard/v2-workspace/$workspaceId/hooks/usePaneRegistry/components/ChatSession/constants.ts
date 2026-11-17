@@ -1,4 +1,4 @@
-import { ChatTable } from "@superset/chat-ui/ChatMarkdown";
+import { ChatTable } from "@organon/chat-ui/ChatMarkdown";
 import { ChatCodeBlock } from "./components/ChatCodeBlock";
 import { ChatInlineCode } from "./components/ChatInlineCode";
 import { ChatLink } from "./components/ChatLink";

@@ -1,5 +1,5 @@
-import { CLIError } from "@superset/cli-framework";
-import { getHostId } from "@superset/shared/host-info";
+import { CLIError } from "@organon/cli-framework";
+import { getHostId } from "@organon/shared/host-info";
 import type { CliContext } from "../../lib/command";
 import {
 	type HostServiceClient,
@@ -9,7 +9,7 @@ import {
 
 /**
  * Resolve a host-service client (and its WS endpoint) for a workspace's host.
- * Shared by every `superset browser` leaf.
+ * Shared by every `organon browser` leaf.
  */
 export async function resolveBrowserTarget(
 	ctx: CliContext,
@@ -17,7 +17,7 @@ export async function resolveBrowserTarget(
 ): Promise<{ client: HostServiceClient; hostId: string; ws: HostWsEndpoint }> {
 	const organizationId = ctx.config.organizationId;
 	if (!organizationId) {
-		throw new CLIError("No active organization", "Run: superset auth login");
+		throw new CLIError("No active organization", "Run: organon auth login");
 	}
 	const hostId = options.host ?? getHostId();
 	const target = await resolveHostTarget({

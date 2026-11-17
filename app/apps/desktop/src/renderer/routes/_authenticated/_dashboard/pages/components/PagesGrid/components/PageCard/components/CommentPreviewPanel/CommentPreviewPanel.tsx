@@ -1,8 +1,8 @@
-import { useFormat } from "@superset/i18n/react";
-import { firstName, getInitials } from "@superset/shared/names";
-import { commentAuthor } from "@superset/shared/page-comments";
-import { Avatar, AvatarFallback, AvatarImage } from "@superset/ui/avatar";
-import { cn } from "@superset/ui/utils";
+import { useFormat } from "@organon/i18n/react";
+import { firstName, getInitials } from "@organon/shared/names";
+import { commentAuthor } from "@organon/shared/page-comments";
+import { Avatar, AvatarFallback, AvatarImage } from "@organon/ui/avatar";
+import { cn } from "@organon/ui/utils";
 import { Link } from "@tanstack/react-router";
 import { Bot } from "lucide-react";
 import type { CommentPreviewTrigger } from "../../hooks/useCommentPreview";

@@ -25,7 +25,7 @@ afterEach(() => {
 
 describe("inferLocaleWithSource", () => {
 	test("a switcher cookie wins and reports as cookie", () => {
-		g.document = { cookie: "other=1; superset_locale=ja" };
+		g.document = { cookie: "other=1; organon_locale=ja" };
 		setNavigator({ languages: ["fr-FR", "fr"] });
 		expect(inferLocaleWithSource()).toEqual({ locale: "ja", source: "cookie" });
 	});
@@ -37,7 +37,7 @@ describe("inferLocaleWithSource", () => {
 	});
 
 	test("an unsupported cookie value falls through to the browser", () => {
-		g.document = { cookie: "superset_locale=xx" };
+		g.document = { cookie: "organon_locale=xx" };
 		setNavigator({ languages: ["de-DE"] });
 		expect(inferLocaleWithSource()).toEqual({ locale: "de", source: "system" });
 	});

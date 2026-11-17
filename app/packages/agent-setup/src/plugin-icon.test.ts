@@ -26,7 +26,7 @@ function writeManifest(icon: unknown) {
 		path.join(plugin, "plugin.json"),
 		JSON.stringify({
 			name: "acme",
-			extensions: { superset: { interface: { icon } } },
+			extensions: { organon: { interface: { icon } } },
 		}),
 	);
 }

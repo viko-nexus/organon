@@ -41,7 +41,7 @@ export function getOAuthProtectedResourceMetadataUrl(req: Request): string {
 }
 
 /**
- * The resource every Superset MCP endpoint authorizes against. Plugin
+ * The resource every Organon MCP endpoint authorizes against. Plugin
  * endpoints live under /mcp/plugins/<marketplace>/<plugin>, an unbounded path
  * the authorization server's audience allowlist cannot enumerate, so they
  * present the one audience it already issues. Nothing scopes a token to a
@@ -62,7 +62,7 @@ export function mcpUnauthorizedResponse(
 		{
 			status: 401,
 			headers: {
-				"WWW-Authenticate": `Bearer realm="superset", resource_metadata="${mcpProtectedResourceMetadataUrl(req)}"`,
+				"WWW-Authenticate": `Bearer realm="organon", resource_metadata="${mcpProtectedResourceMetadataUrl(req)}"`,
 				"Content-Type": "application/json",
 			},
 		},

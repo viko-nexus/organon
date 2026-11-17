@@ -1,4 +1,4 @@
-# Mobbin research: usage/quota UI patterns for the Superset "Usage" tab
+# Mobbin research: usage/quota UI patterns for the Organon "Usage" tab
 
 Researched 2026-08-16 via Mobbin (signed-in Comet session, CDP-driven). Method: Mobbin
 text-in-screenshot search ("usage limits", "usage this month", "credits used", "plan usage",

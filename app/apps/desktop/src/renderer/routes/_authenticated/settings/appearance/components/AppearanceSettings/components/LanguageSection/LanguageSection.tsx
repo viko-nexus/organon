@@ -1,13 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { LOCALE_LABELS, SUPPORTED_LOCALES } from "@superset/i18n";
+import { LOCALE_LABELS, SUPPORTED_LOCALES } from "@organon/i18n";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/select";
+import { toast } from "@organon/ui/sonner";
 import { track } from "renderer/lib/analytics";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";

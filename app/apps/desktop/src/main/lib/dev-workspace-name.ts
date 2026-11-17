@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { defaultAppHomeDir } from "@superset/agent-setup/paths";
-import { workspaces, worktrees } from "@superset/local-db";
+import { defaultAppHomeDir } from "@organon/agent-setup/paths";
+import { workspaces, worktrees } from "@organon/local-db";
 import BetterSqlite3 from "better-sqlite3";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { getWorkspaceName as getEnvWorkspaceName } from "shared/env.shared";

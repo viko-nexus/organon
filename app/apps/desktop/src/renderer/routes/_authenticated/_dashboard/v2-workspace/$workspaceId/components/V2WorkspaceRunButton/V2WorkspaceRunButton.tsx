@@ -5,8 +5,8 @@ import {
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { cn } from "@organon/ui/utils";
 import { ChevronDown, Play, Settings, Square, X } from "lucide-react";
 import { useHotkeyDisplay } from "renderer/hotkeys";
 import type { WorkspaceRunDefinition } from "shared/workspace-run-definition";

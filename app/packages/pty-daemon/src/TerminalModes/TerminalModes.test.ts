@@ -155,7 +155,7 @@ describe("TerminalModes", () => {
 
 	test("leaked mode reclaim retains shell ownership and pending markers across checkpoints", () => {
 		const modes = new TerminalModes();
-		const marker = "\x1b]777;superset-shell-ready\x07";
+		const marker = "\x1b]777;organon-shell-ready\x07";
 		modes.feed(enc.encode(`${marker}\x1b[?1004h\x1b[>7u`));
 		const restored = new TerminalModes();
 		restored.restore(modes.snapshot());

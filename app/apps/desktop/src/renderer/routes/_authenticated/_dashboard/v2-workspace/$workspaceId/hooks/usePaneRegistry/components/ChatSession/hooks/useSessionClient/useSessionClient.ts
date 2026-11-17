@@ -2,13 +2,13 @@ import type {
 	ChatTransport,
 	SessionClient,
 	StreamSocket,
-} from "@superset/chat/client";
+} from "@organon/chat/client";
 import {
 	chatTransportFromTrpc,
 	createSessionClient,
-} from "@superset/chat/client";
-import type { ChatRouter } from "@superset/chat-runtime";
-import { useWorkspaceClient } from "@superset/workspace-client";
+} from "@organon/chat/client";
+import type { ChatRouter } from "@organon/chat-runtime";
+import { useWorkspaceClient } from "@organon/workspace-client";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { useEffect, useMemo } from "react";
 import { getHostServiceHeaders } from "renderer/lib/host-service-auth";

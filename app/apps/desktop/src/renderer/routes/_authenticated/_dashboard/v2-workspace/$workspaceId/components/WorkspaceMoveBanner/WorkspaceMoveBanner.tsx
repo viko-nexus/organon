@@ -1,7 +1,7 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { toast } from "@superset/ui/sonner";
+import { errorMessage } from "@organon/i18n/errors";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useFeatureFlagEnabled } from "posthog-js/react";

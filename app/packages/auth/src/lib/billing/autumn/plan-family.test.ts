@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { PlanFamily } from "@superset/shared/billing";
+import type { PlanFamily } from "@organon/shared/billing";
 import { emailPlanFor, upgradedFrom } from "./plan-family";
 
 function family(key: string, name: string, gbMinutesPerSeat: number | null) {

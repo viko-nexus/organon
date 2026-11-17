@@ -3,7 +3,7 @@ import path from "node:path";
 import { shimChromeStorage } from "shared/browser-extension-storage-shim";
 import { isUserExtension } from "./user-extensions";
 
-export const STORAGE_SHIM_SCRIPT = "superset-storage-shim.js";
+export const STORAGE_SHIM_SCRIPT = "organon-storage-shim.js";
 const SHIM_TAG = `<script src="/${STORAGE_SHIM_SCRIPT}"></script>`;
 
 interface ContentScript {

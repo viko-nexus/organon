@@ -1,7 +1,7 @@
 import {
 	ContextMenuItem,
 	ContextMenuSeparator,
-} from "@superset/ui/context-menu";
+} from "@organon/ui/context-menu";
 import { useProjectTagFolderSections } from "../../../../../../hooks/useProjectTagFolderSections";
 
 interface MoveToGroupItemsProps {

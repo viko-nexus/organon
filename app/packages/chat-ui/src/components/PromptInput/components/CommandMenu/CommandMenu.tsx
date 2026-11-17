@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { SlashSquareIcon } from "lucide-react";
 import { Fragment, useEffect, useRef } from "react";
 import type { PromptInputCommand } from "../../types";

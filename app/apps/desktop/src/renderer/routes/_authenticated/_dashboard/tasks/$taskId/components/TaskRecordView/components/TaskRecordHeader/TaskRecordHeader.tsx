@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
+import { useFormat } from "@organon/i18n/react";
 import { CloudWorkspacePersonLink } from "renderer/routes/_authenticated/_dashboard/components/CloudWorkspacePersonLink";
 import { EditableTitle } from "renderer/routes/_authenticated/_dashboard/components/EditableTitle";
 import type { TaskRecord } from "../../../../types";

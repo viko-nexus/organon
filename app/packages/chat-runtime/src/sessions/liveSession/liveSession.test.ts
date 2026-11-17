@@ -4,9 +4,9 @@ import {
 	deriveQueuedPrompts,
 	emptySnapshot,
 	reduceMany,
-} from "@superset/chat/core";
-import type { DurableEnvelope, UserMessage } from "@superset/chat/protocol";
-import { isDurableEnvelope, wrapHiddenText } from "@superset/chat/protocol";
+} from "@organon/chat/core";
+import type { DurableEnvelope, UserMessage } from "@organon/chat/protocol";
+import { isDurableEnvelope, wrapHiddenText } from "@organon/chat/protocol";
 import type { ChatCheckpoints } from "../../checkpoints";
 import type { FakeHarnessScript } from "../../harness/fake";
 import type { ChatRuntime } from "../../index";

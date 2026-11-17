@@ -1,7 +1,7 @@
 import {
 	createSandboxAccess,
 	type SandboxGrant,
-} from "@superset/shared/sandbox/access";
+} from "@organon/shared/sandbox/access";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { setHostServiceSecret } from "renderer/lib/host-service-auth";
 import { electronTrpcClient } from "renderer/lib/trpc-client";

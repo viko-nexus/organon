@@ -248,7 +248,7 @@
 // but a click inside the page's iframe never reaches the pane's own
 // handler, so the frame reports it and the pane activates itself.</pre>
 
-  <p>That fix works because <code>PagePane</code>'s iframe runs Superset's own code, which can cooperatively <code>postMessage</code> a <code>pointer-down</code> event to the host. A browser pane's <code>&lt;webview&gt;</code> hosts an arbitrary third-party site &mdash; it can't be made to run that script. The equivalent fix for browser panes was never written, so the gap sat there until it became visible next to its now-fixed sibling.</p>
+  <p>That fix works because <code>PagePane</code>'s iframe runs Organon's own code, which can cooperatively <code>postMessage</code> a <code>pointer-down</code> event to the host. A browser pane's <code>&lt;webview&gt;</code> hosts an arbitrary third-party site &mdash; it can't be made to run that script. The equivalent fix for browser panes was never written, so the gap sat there until it became visible next to its now-fixed sibling.</p>
 
   <h2><span class="num">02</span>The fix</h2>
   <p>Electron's <code>WebContents</code> exposes a <code>focus</code> event specifically documented for detecting focus moving between different <code>WebContents</code> in the same window &mdash; the same signal the existing zoom-hotkey code already reads via <code>document.activeElement</code>. That's the host-side hook: no injected script, no cooperation needed from guest content.</p>

@@ -1,5 +1,5 @@
-import { Chip } from "@superset/chat-ui/Chip";
-import type { ComposerChip } from "@superset/chat-ui/PromptInput";
+import { Chip } from "@organon/chat-ui/Chip";
+import type { ComposerChip } from "@organon/chat-ui/PromptInput";
 import { useChatPaneActions } from "../../../../../../../../providers/ChatPaneActionsProvider";
 import { chipLink } from "../../../../../../../../utils/linkChip";
 import { LinkHoverCard } from "../../../../../../../LinkHoverCard";

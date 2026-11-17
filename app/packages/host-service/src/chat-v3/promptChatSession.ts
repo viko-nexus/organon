@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { ChatRuntime } from "@superset/chat-runtime";
+import type { ChatRuntime } from "@organon/chat-runtime";
 
 export async function promptChatSession({
 	runtime,

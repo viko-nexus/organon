@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, mock } from "bun:test";
-import type { AlertOptions } from "@superset/ui/atoms/Alert";
+import type { AlertOptions } from "@organon/ui/atoms/Alert";
 import { useTerminalCloseConfirmStore } from "renderer/stores/terminal-close-confirm/store";
 import { confirmClosePorts } from "./confirmClosePorts";
 

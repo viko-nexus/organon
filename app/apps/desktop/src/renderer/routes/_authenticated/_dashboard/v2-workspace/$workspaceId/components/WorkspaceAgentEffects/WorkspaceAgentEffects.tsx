@@ -1,4 +1,4 @@
-import type { WorkspaceStore } from "@superset/panes";
+import type { WorkspaceStore } from "@organon/panes";
 import type { StoreApi } from "zustand/vanilla";
 import { useClearActivePaneAttention } from "../../hooks/useClearActivePaneAttention";
 import type { PaneViewerData } from "../../types";

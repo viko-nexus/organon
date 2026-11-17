@@ -1,4 +1,4 @@
-import { pageShareRoleEnum } from "@superset/db/schema";
+import { pageShareRoleEnum } from "@organon/db/schema";
 import { z } from "zod";
 
 const MAX_GRANTEES_PER_REQUEST = 50;

@@ -1,4 +1,4 @@
-import type { RoutineSchedule } from "@superset/shared/agent-routines";
+import type { RoutineSchedule } from "@organon/shared/agent-routines";
 
 export type RepeatEvery =
 	| "interval"

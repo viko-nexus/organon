@@ -12,7 +12,7 @@
  * flips the record back to `delivered`.
  *
  * Persisted as a tiny JSON map keyed by shell basename in
- * `$SUPERSET_HOME_DIR/shell-ready-evidence.json` so the knowledge survives
+ * `$ORGANON_HOME_DIR/shell-ready-evidence.json` so the knowledge survives
  * host-service restarts. Writes are best-effort; per-org host-service
  * processes share the file and last-write-wins is fine — they observe the
  * same machine and shell.
@@ -20,7 +20,7 @@
 import { readFileSync } from "node:fs";
 import { rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { resolveAppHomeDir } from "@superset/agent-setup/paths";
+import { resolveAppHomeDir } from "@organon/agent-setup/paths";
 
 export type ShellReadyEvidence = "delivered" | "missing";
 

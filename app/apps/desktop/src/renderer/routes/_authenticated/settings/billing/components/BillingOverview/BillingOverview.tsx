@@ -1,12 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
+import { useFormat } from "@organon/i18n/react";
 import {
 	familyForPlan,
 	isPaymentFailingStatus,
 	planForInterval,
-} from "@superset/shared/billing";
-import { COMPANY } from "@superset/shared/constants";
-import { Button } from "@superset/ui/button";
+} from "@organon/shared/billing";
+import { COMPANY } from "@organon/shared/constants";
+import { Button } from "@organon/ui/button";
 import { Link } from "@tanstack/react-router";
 import { HiArrowRight } from "react-icons/hi2";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";

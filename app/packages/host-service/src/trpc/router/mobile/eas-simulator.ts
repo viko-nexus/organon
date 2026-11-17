@@ -12,7 +12,7 @@ export interface EasSimulatorSession {
 }
 
 function workspaceTag(): string | undefined {
-	return process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
+	return process.env.ORGANON_SANDBOX_WORKSPACE_ID;
 }
 
 export function easSimulatorConfigured(): boolean {

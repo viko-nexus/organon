@@ -1,5 +1,5 @@
-import type { ChatTransport } from "@superset/chat/client";
-import { presetForAcpHarness } from "@superset/chat/core";
+import type { ChatTransport } from "@organon/chat/client";
+import { presetForAcpHarness } from "@organon/chat/core";
 import type { ChatSessionTarget } from "../../utils/focusChatSession";
 
 type SessionResult = Awaited<ReturnType<ChatTransport["getSession"]>>;

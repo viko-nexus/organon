@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import { resolveRemoteHostPresence } from "./resolveRemoteHostPresence";
 
 const host = (isOnline: boolean, isConnecting: boolean) => ({

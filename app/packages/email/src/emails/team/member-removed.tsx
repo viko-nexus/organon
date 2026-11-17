@@ -20,7 +20,7 @@ export function MemberRemovedEmail({
 
 			<Text className="text-[15px] leading-6 text-foreground m-0 mb-4">
 				{removedByName} has removed you from <strong>{organizationName}</strong>{" "}
-				on Paradev.
+				on Organon.
 			</Text>
 
 			<Text className="text-[15px] leading-6 text-foreground m-0 mb-6">

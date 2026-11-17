@@ -1,4 +1,4 @@
-import type { ToolCall, ToolKind } from "@superset/chat/protocol";
+import type { ToolCall, ToolKind } from "@organon/chat/protocol";
 
 export type ShellVerb = "read" | "search" | "list" | "write" | "edit";
 

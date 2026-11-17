@@ -27,7 +27,7 @@ test("finds the connected release repository regardless of GitHub name casing", 
 		.values({
 			id: "connected",
 			organizationId: "production-org",
-			fullName: "ParadevAI/Paradev",
+			fullName: "OrganonAI/Organon",
 		})
 		.run();
 
@@ -35,7 +35,7 @@ test("finds the connected release repository regardless of GitHub name casing", 
 		db
 			.select({ id: repositories.id })
 			.from(repositories)
-			.where(releaseRepositoryWhere("production-org", "paradevai/paradev"))
+			.where(releaseRepositoryWhere("production-org", "organonai/organon"))
 			.all(),
 	).toEqual([{ id: "connected" }]);
 });

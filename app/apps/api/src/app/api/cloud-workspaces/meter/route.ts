@@ -1,4 +1,4 @@
-import { settleBoot } from "@superset/trpc/cloud-workspace-meter";
+import { settleBoot } from "@organon/trpc/cloud-workspace-meter";
 import { z } from "zod";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 

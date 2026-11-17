@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import type { UserMessage } from "@superset/chat/protocol";
-import { cn } from "@superset/ui/utils";
+import type { UserMessage } from "@organon/chat/protocol";
+import { cn } from "@organon/ui/utils";
 import {
 	type FocusEvent,
 	type KeyboardEvent,

@@ -1,5 +1,5 @@
 import * as p from "@clack/prompts";
-import { CLIError, isAgentMode } from "@superset/cli-framework";
+import { CLIError, isAgentMode } from "@organon/cli-framework";
 import type { ApiClient } from "./api-client";
 
 export interface OrgChoice {
@@ -38,7 +38,7 @@ export async function resolveOrganization<T extends OrgChoice>(
 	activeOrgId?: string,
 ): Promise<T> {
 	if (orgs.length === 0) {
-		throw new CLIError("No organizations", "Run: superset auth login");
+		throw new CLIError("No organizations", "Run: organon auth login");
 	}
 
 	if (orgOption) {

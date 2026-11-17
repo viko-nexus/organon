@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import { Avatar, AvatarFallback, AvatarImage } from "@superset/ui/avatar";
-import { Button } from "@superset/ui/button";
+import { i18n } from "@organon/i18n";
+import { Avatar, AvatarFallback, AvatarImage } from "@organon/ui/avatar";
+import { Button } from "@organon/ui/button";
 import {
 	Empty,
 	EmptyContent,
@@ -9,8 +9,8 @@ import {
 	EmptyHeader,
 	EmptyMedia,
 	EmptyTitle,
-} from "@superset/ui/empty";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/empty";
+import { cn } from "@organon/ui/utils";
 import { type Range, useVirtualizer } from "@tanstack/react-virtual";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {

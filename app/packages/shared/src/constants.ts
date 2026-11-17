@@ -17,12 +17,12 @@ export const ANDROID_SIGNING_CERT_SHA256: readonly string[] = [
 export const AUTH_PROVIDERS = ["github", "google"] as const;
 export type AuthProvider = (typeof AUTH_PROVIDERS)[number];
 
-export const ORGANIZATION_HEADER = "x-superset-organization-id";
+export const ORGANIZATION_HEADER = "x-organon-organization-id";
 
 // Deep link protocol schemes (used for desktop OAuth callbacks)
 export const PROTOCOL_SCHEMES = {
-	DEV: "superset-dev",
-	PROD: "superset",
+	DEV: "organon-dev",
+	PROD: "organon",
 } as const;
 
 // Company
@@ -40,13 +40,13 @@ export const SOCIAL = {
 		handle: "github.com/paradevai/paradev",
 		url: "https://github.com/paradevai/paradev",
 	},
-	X: { handle: "@paradevai", url: "https://x.com/paradevai" },
-	X_FORMER: { handle: "@superset_sh", url: "https://x.com/superset_sh" },
+	X: { handle: "@organonai", url: "https://x.com/organonai" },
+	X_FORMER: { handle: "@organon_sh", url: "https://x.com/organon_sh" },
 	LINKEDIN: {
-		handle: "linkedin.com/company/paradevai",
-		url: "https://www.linkedin.com/company/paradevai",
+		handle: "linkedin.com/company/organonai",
+		url: "https://www.linkedin.com/company/organonai",
 	},
-	YOUTUBE: { handle: "@paradevai", url: "https://www.youtube.com/@paradevai" },
+	YOUTUBE: { handle: "@organonai", url: "https://www.youtube.com/@organonai" },
 	DISCORD: {
 		handle: "discord.gg/cZeD9WYcV7",
 		url: "https://discord.gg/cZeD9WYcV7",
@@ -55,7 +55,7 @@ export const SOCIAL = {
 
 export const COMPANY = {
 	NAME: BRAND.NAME,
-	LEGAL_NAME: "Superset Inc.",
+	LEGAL_NAME: "viko-nexus",
 	DOMAIN: ROOT_DOMAIN,
 	EMAIL_DOMAIN: `@${ROOT_DOMAIN}`,
 	GITHUB_URL: SOCIAL.GITHUB.url,
@@ -83,7 +83,7 @@ export const COMPANY = {
 	TRUST_URL: `https://trust.${ROOT_DOMAIN}`,
 	JOIN_US_URL: `${MARKETING_URL}/careers`,
 	/** The formal YC listing; product surfaces link here. `JOIN_US_URL` is our own marketing page. */
-	CAREERS_URL: "https://www.ycombinator.com/companies/paradev/jobs",
+	CAREERS_URL: "https://www.ycombinator.com/companies/organon/jobs",
 } as const;
 
 // Staff keep their @superset.sh accounts after the root domain changes.
@@ -102,17 +102,17 @@ export const OPEN_ROLES = [
 	{
 		title: "Founding Engineer",
 		location: "San Francisco, CA",
-		url: "https://www.ycombinator.com/companies/paradev/jobs/Nd9luiP-founding-engineer",
+		url: "https://www.ycombinator.com/companies/organon/jobs/Nd9luiP-founding-engineer",
 	},
 ] as const;
 
 // Theme
-export const THEME_STORAGE_KEY = "superset-theme";
+export const THEME_STORAGE_KEY = "organon-theme";
 
 // Download URLs
-export const DOWNLOAD_URL_MAC_ARM64 = `${COMPANY.GITHUB_URL}/releases/latest/download/Superset-arm64.dmg`;
-export const DOWNLOAD_URL_MAC_X64 = `${COMPANY.GITHUB_URL}/releases/latest/download/Superset-x64.dmg`;
-export const DOWNLOAD_URL_LINUX_X64 = `${COMPANY.GITHUB_URL}/releases/latest/download/Superset-x86_64.AppImage`;
+export const DOWNLOAD_URL_MAC_ARM64 = `${COMPANY.GITHUB_URL}/releases/latest/download/Organon-arm64.dmg`;
+export const DOWNLOAD_URL_MAC_X64 = `${COMPANY.GITHUB_URL}/releases/latest/download/Organon-x64.dmg`;
+export const DOWNLOAD_URL_LINUX_X64 = `${COMPANY.GITHUB_URL}/releases/latest/download/Organon-x86_64.AppImage`;
 
 // Auth token configuration
 export const TOKEN_CONFIG = {
@@ -131,7 +131,7 @@ export const TEARDOWN_TIMEOUT_MS = 60_000;
 export const ACCOUNT_DELETION_GRACE_DAYS = 30;
 
 // PostHog
-export const POSTHOG_COOKIE_NAME = "superset";
+export const POSTHOG_COOKIE_NAME = "organon";
 
 // Accounts created in these windows never had v1, so they have nothing to
 // import: [V2_ONLY_USER_CUTOFF, V2_NEW_USER_V1_EXPERIMENT_START) and
@@ -144,7 +144,7 @@ export const FEATURE_FLAGS = {
 	WEB_DOMAIN_MOVE: "web-domain-move",
 	WEB_PAGES_DOMAIN_MOVE: "web-pages-domain-move",
 	/**
-	 * Shows the `.paradev/config.toml` editor in project settings in place of
+	 * Shows the `.organon/config.toml` editor in project settings in place of
 	 * the config.json form. host-service reads a config.toml wherever one
 	 * exists; this gates only where people are led to write one.
 	 */
@@ -156,7 +156,7 @@ export const FEATURE_FLAGS = {
 	 * card, pane cards and the inline home composer. Read once per launch, so
 	 * a change in PostHog applies on the next start.
 	 */
-	PARADEV_SHELL: "paradev-shell",
+	ORGANON_SHELL: "organon-shell",
 	/**
 	 * Kill switch for stacked pull requests on the desktop: the stack read and
 	 * chip, stack merge, merge queue actions, and switching a workspace between
@@ -186,7 +186,7 @@ export const FEATURE_FLAGS = {
 	 * The same payload decides which integrations the settings and web
 	 * integrations pages offer: one that only feeds automations is shown when
 	 * one of its kinds is enabled (`offeredIntegrations` in
-	 * `@superset/shared/integrations`), so a provider is connectable exactly
+	 * `@organon/shared/integrations`), so a provider is connectable exactly
 	 * when its triggers are.
 	 */
 	AUTOMATION_EVENT_TRIGGERS: "automation-event-triggers",
@@ -301,7 +301,7 @@ export const SANDBOX_CREDENTIAL_PLACEHOLDER =
  */
 export const SANDBOX_WORKSPACE_PATH = "/workspace";
 
-export const SANDBOX_IMAGE_NAME = "superset-hostsvc";
+export const SANDBOX_IMAGE_NAME = "organon-hostsvc";
 
 /** The transactions the API traces: a cloud workspace's start and the provision job it queues, one trace. */
 export const CLOUD_WORKSPACE_START_TRANSACTION = "cloud-workspace.start";
@@ -314,7 +314,7 @@ export const CLOUD_WORKSPACE_BOOTED_ATTRIBUTE = "cloud_workspace.booted";
 // Terminals set no TERM_PROGRAM, like xterm. Agents take kitty-only paths
 // under "kitty" that xterm.js cannot serve, and under "vscode" Claude Code
 // amplifies the full-fidelity wheel stream ~2x. Without it, agents identify
-// the terminal from its XTVERSION reply ("Superset (xterm.js)", see the
+// the terminal from its XTVERSION reply ("Organon (xterm.js)", see the
 // desktop terminal-version-reply) and the CSI-u probe.
 export const TERMINAL_IDENTITY_ENV_KEYS = [
 	"TERM_PROGRAM",

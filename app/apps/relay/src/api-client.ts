@@ -1,5 +1,5 @@
-import { SANDBOX_API_CREDENTIAL_HEADER } from "@superset/shared/sandbox/gate";
-import type { AppRouter } from "@superset/trpc";
+import { SANDBOX_API_CREDENTIAL_HEADER } from "@organon/shared/sandbox/gate";
+import type { AppRouter } from "@organon/trpc";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import SuperJSON from "superjson";
 

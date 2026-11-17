@@ -20,7 +20,7 @@ const meta = {
 			deletedAt: null,
 			createdBy: { userId: "avi", name: "Avi Peltz", image: null },
 			repositories: [
-				{ fullName: "superset-sh/superset", branch: "superset/lag-repro-01" },
+				{ fullName: "organon-sh/organon", branch: "organon/lag-repro-01" },
 			],
 		},
 		now,

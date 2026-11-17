@@ -1,4 +1,4 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	actors,
 	agents,
@@ -6,8 +6,8 @@ import {
 	channels,
 	members,
 	users,
-} from "@superset/db/schema";
-import type { DevAvatar } from "@superset/shared/dev-avatar";
+} from "@organon/db/schema";
+import type { DevAvatar } from "@organon/shared/dev-avatar";
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 
 /** The people in the channel who still belong to its organization. */

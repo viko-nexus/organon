@@ -1,4 +1,4 @@
-[mcp_servers.superset]
+[mcp_servers.organon]
 url = "https://api.superset.sh/api/v2/agent/mcp"
 
 [mcp_servers.expo-mcp]

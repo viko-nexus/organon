@@ -1,11 +1,11 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	members,
 	organizations,
 	subscriptions,
 	users,
-} from "@superset/db/schema";
-import { ACTIVE_SUBSCRIPTION_STATUSES } from "@superset/shared/billing";
+} from "@organon/db/schema";
+import { ACTIVE_SUBSCRIPTION_STATUSES } from "@organon/shared/billing";
 import { Redis } from "@upstash/redis";
 import { and, eq, isNull } from "drizzle-orm";
 import { Resend } from "resend";

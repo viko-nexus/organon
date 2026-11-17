@@ -1,4 +1,4 @@
-import type { AppRouter as HostServiceRouter } from "@superset/host-service/trpc";
+import type { AppRouter as HostServiceRouter } from "@organon/host-service/trpc";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import SuperJSON from "superjson";
 import { isProcessAlive, readManifest } from "./host/manifest";
@@ -14,9 +14,9 @@ const HOST_API_TOKEN_TIMEOUT_MS = 5_000;
 export async function readHostApiToken(
 	timeoutMs = HOST_API_TOKEN_TIMEOUT_MS,
 ): Promise<string | null> {
-	const organizationId = process.env.SUPERSET_ORGANIZATION_ID?.trim();
-	if (!organizationId || !process.env.SUPERSET_WORKSPACE_ID) return null;
-	if (process.env.SUPERSET_SANDBOX_WORKSPACE_ID) return null;
+	const organizationId = process.env.ORGANON_ORGANIZATION_ID?.trim();
+	if (!organizationId || !process.env.ORGANON_WORKSPACE_ID) return null;
+	if (process.env.ORGANON_SANDBOX_WORKSPACE_ID) return null;
 
 	const manifest = readManifest(organizationId);
 	if (!manifest || !isProcessAlive(manifest.pid)) return null;

@@ -4,13 +4,13 @@ import {
 	type PageStorageReadback,
 	type PageStorageWriteRequest,
 	pageStorageScopeValues,
-} from "@superset/shared/page-storage";
-import { pageStorageRecordsPath } from "@superset/shared/page-storage-hub";
+} from "@organon/shared/page-storage";
+import { pageStorageRecordsPath } from "@organon/shared/page-storage-hub";
 import {
 	hasPageRef,
 	PAGE_REF_MESSAGE,
 	pageFields,
-} from "@superset/trpc/page-schema";
+} from "@organon/trpc/page-schema";
 import { z } from "zod";
 import type { McpContext } from "../../auth";
 import { createMcpCaller } from "../../caller";
@@ -42,7 +42,7 @@ export function register(server: McpServer): void {
 		name: "pages_storage",
 		annotations: { readOnlyHint: true },
 		description:
-			"Read what viewers stored on a page through window.superset.storage. Each key holds one slot per person, or one private or shared value when scope is set. Without key, lists every key with its record count and last update. With key, returns every person's slot for that key: name, value, and updatedAt. With scope private, you see only your own value. On a just_me page only the creator can read storage; on an org or everyone page, members of the page's organization can, even when the page is public. Anyone else gets an error. Address the page by id or slug; exactly one is required.",
+			"Read what viewers stored on a page through window.organon.storage. Each key holds one slot per person, or one private or shared value when scope is set. Without key, lists every key with its record count and last update. With key, returns every person's slot for that key: name, value, and updatedAt. With scope private, you see only your own value. On a just_me page only the creator can read storage; on an org or everyone page, members of the page's organization can, even when the page is public. Anyone else gets an error. Address the page by id or slug; exactly one is required.",
 		inputSchema: z
 			.object({
 				id: optionalish(pageFields.id).describe("Page UUID."),
@@ -103,7 +103,7 @@ export function register(server: McpServer): void {
 		name: "pages_storage_set",
 		annotations: { destructiveHint: true },
 		description:
-			"Store a JSON value on a page through window.superset.storage, as you. Use scope shared for data the page renders for everyone, like a dashboard an automation refreshes. Values are at most 64 KiB and a page holds at most 20 MiB. Address the page by id or slug; exactly one is required.",
+			"Store a JSON value on a page through window.organon.storage, as you. Use scope shared for data the page renders for everyone, like a dashboard an automation refreshes. Values are at most 64 KiB and a page holds at most 20 MiB. Address the page by id or slug; exactly one is required.",
 		inputSchema: z
 			.object({
 				id: optionalish(pageFields.id).describe("Page UUID."),

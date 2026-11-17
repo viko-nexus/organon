@@ -17,11 +17,11 @@
  * (attachments, task prompts). Every writer drops a `.gitignore` of `*` in
  * it, so these never show up as changes in the repo.
  */
-export const WORKSPACE_ATTACHMENTS_DIR = ".paradev/attachments";
+export const WORKSPACE_ATTACHMENTS_DIR = ".organon/attachments";
 export const WORKSPACE_ATTACHMENTS_GITIGNORE = "*\n";
 
 /** Where attachments went before the rename; messages still reference it. */
-export const LEGACY_WORKSPACE_ATTACHMENTS_DIR = ".superset/attachments";
+export const LEGACY_WORKSPACE_ATTACHMENTS_DIR = ".organon/attachments";
 
 /**
  * Reduce an untrusted filename (clipboard, picker, upload) to a shell- and

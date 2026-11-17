@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import type { DurableEvent, Item } from "@superset/chat/protocol";
+import type { DurableEvent, Item } from "@organon/chat/protocol";
 import { type AcpUpdate, acp } from "../../acp/updates";
 import { AcpEventMapper } from "./AcpEventMapper";
 import pdevRun from "./fixtures/pdevRun.json";

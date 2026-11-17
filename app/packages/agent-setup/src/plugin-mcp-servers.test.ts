@@ -5,10 +5,10 @@ import path from "node:path";
 import { writeInstalledPlugins } from "./installed-plugins";
 import { syncPluginMcpServers } from "./plugin-mcp-servers";
 
-const ORIGINAL_HOME_DIR = process.env.SUPERSET_HOME_DIR;
-const ORIGINAL_SANDBOX = process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
+const ORIGINAL_HOME_DIR = process.env.ORGANON_HOME_DIR;
+const ORIGINAL_SANDBOX = process.env.ORGANON_SANDBOX_WORKSPACE_ID;
 
-let supersetHomeDir: string;
+let organonHomeDir: string;
 let homeDir: string;
 
 function claudeServers(): Record<
@@ -22,10 +22,10 @@ function claudeServers(): Record<
 function install(name: string): void {
 	writeInstalledPlugins([
 		{
-			marketplace: "superset",
+			marketplace: "organon",
 			name,
 			version: "1.0.0",
-			installPath: path.join(supersetHomeDir, "plugins", "cache", name),
+			installPath: path.join(organonHomeDir, "plugins", "cache", name),
 			installedAt: "2026-10-01T00:00:00.000Z",
 			enabled: true,
 		},
@@ -33,19 +33,19 @@ function install(name: string): void {
 }
 
 beforeEach(() => {
-	supersetHomeDir = fs.mkdtempSync(path.join(os.tmpdir(), "superset-cli-mcp-"));
-	homeDir = fs.mkdtempSync(path.join(os.tmpdir(), "superset-cli-home-"));
-	process.env.SUPERSET_HOME_DIR = supersetHomeDir;
-	delete process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
+	organonHomeDir = fs.mkdtempSync(path.join(os.tmpdir(), "organon-cli-mcp-"));
+	homeDir = fs.mkdtempSync(path.join(os.tmpdir(), "organon-cli-home-"));
+	process.env.ORGANON_HOME_DIR = organonHomeDir;
+	delete process.env.ORGANON_SANDBOX_WORKSPACE_ID;
 });
 
 afterEach(() => {
-	if (ORIGINAL_HOME_DIR === undefined) delete process.env.SUPERSET_HOME_DIR;
-	else process.env.SUPERSET_HOME_DIR = ORIGINAL_HOME_DIR;
+	if (ORIGINAL_HOME_DIR === undefined) delete process.env.ORGANON_HOME_DIR;
+	else process.env.ORGANON_HOME_DIR = ORIGINAL_HOME_DIR;
 	if (ORIGINAL_SANDBOX === undefined)
-		delete process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
-	else process.env.SUPERSET_SANDBOX_WORKSPACE_ID = ORIGINAL_SANDBOX;
-	fs.rmSync(supersetHomeDir, { recursive: true, force: true });
+		delete process.env.ORGANON_SANDBOX_WORKSPACE_ID;
+	else process.env.ORGANON_SANDBOX_WORKSPACE_ID = ORIGINAL_SANDBOX;
+	fs.rmSync(organonHomeDir, { recursive: true, force: true });
 	fs.rmSync(homeDir, { recursive: true, force: true });
 });
 
@@ -53,44 +53,44 @@ describe("syncPluginMcpServers", () => {
 	test("writes one entry per plugin, whatever the account count", () => {
 		install("linear");
 
-		expect(syncPluginMcpServers({ homeDir, supersetHomeDir }).error).toBeNull();
+		expect(syncPluginMcpServers({ homeDir, organonHomeDir }).error).toBeNull();
 
 		const servers = claudeServers();
 		expect(Object.keys(servers)).toEqual(["linear"]);
 		expect(servers.linear?.url).toBe(
-			"https://api.superset.sh/mcp/plugins/superset/linear",
+			"https://api.superset.sh/mcp/plugins/organon/linear",
 		);
 	});
 
 	test("names no account in the url, so the entry never has to be renamed", () => {
 		install("linear");
-		syncPluginMcpServers({ homeDir, supersetHomeDir });
+		syncPluginMcpServers({ homeDir, organonHomeDir });
 
 		expect(claudeServers().linear?.url).not.toContain("connection=");
 	});
 
 	test("carries the headers helper so the entry needs no OAuth of its own", () => {
 		install("linear");
-		syncPluginMcpServers({ homeDir, supersetHomeDir });
+		syncPluginMcpServers({ homeDir, organonHomeDir });
 
 		expect(claudeServers().linear?.headersHelper).toContain("auth mcp-headers");
 	});
 
 	test("reaps the entries of an uninstalled plugin", () => {
 		install("linear");
-		syncPluginMcpServers({ homeDir, supersetHomeDir });
+		syncPluginMcpServers({ homeDir, organonHomeDir });
 		expect(Object.keys(claudeServers())).toEqual(["linear"]);
 
 		writeInstalledPlugins([]);
-		syncPluginMcpServers({ homeDir, supersetHomeDir });
+		syncPluginMcpServers({ homeDir, organonHomeDir });
 
 		expect(Object.keys(claudeServers())).toEqual([]);
 	});
 
 	test("omits the headers helper on a cloud box, which needs none", () => {
-		process.env.SUPERSET_SANDBOX_WORKSPACE_ID = "ws_1";
+		process.env.ORGANON_SANDBOX_WORKSPACE_ID = "ws_1";
 		install("linear");
-		syncPluginMcpServers({ homeDir, supersetHomeDir });
+		syncPluginMcpServers({ homeDir, organonHomeDir });
 
 		expect(claudeServers().linear?.headersHelper).toBeUndefined();
 	});

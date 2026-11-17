@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { toast } from "@superset/ui/sonner";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useV2AgentChoices } from "renderer/hooks/useV2AgentChoices";
@@ -28,7 +28,7 @@ export function useCreatePageWithAgent() {
 			);
 			return;
 		}
-		const terminalAgents = agentChoices.filter((a) => a.id !== "superset");
+		const terminalAgents = agentChoices.filter((a) => a.id !== "organon");
 		const stored = window.localStorage.getItem(AGENT_STORAGE_KEY);
 		const agent =
 			terminalAgents.find((a) => a.id === stored)?.id ?? terminalAgents[0]?.id;

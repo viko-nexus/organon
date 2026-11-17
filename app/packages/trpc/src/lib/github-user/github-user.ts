@@ -5,10 +5,10 @@
  * they and the App can reach; the token only ever lives in the API and the
  * sandbox firewall's header rule.
  */
-import { db } from "@superset/db/client";
-import { githubUserConnections } from "@superset/db/schema";
-import { withConnectionLock } from "@superset/db/utils";
-import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
+import { db } from "@organon/db/client";
+import { githubUserConnections } from "@organon/db/schema";
+import { withConnectionLock } from "@organon/db/utils";
+import { getBrowserApiUrl } from "@organon/shared/browser-api-url";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { env } from "../../env";
@@ -82,7 +82,7 @@ function readState(state: string): string {
 	}
 	if (payload.expiresAt < Date.now()) {
 		throw new GithubUserConnectionError(
-			"The GitHub sign-in link expired; connect again from Paradev",
+			"The GitHub sign-in link expired; connect again from Organon",
 		);
 	}
 	return payload.userId;

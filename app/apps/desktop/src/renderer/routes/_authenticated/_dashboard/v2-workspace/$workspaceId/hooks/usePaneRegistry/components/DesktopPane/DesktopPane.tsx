@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import RFB from "@novnc/novnc";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { HiOutlineCursorArrowRays } from "react-icons/hi2";
 import { getHostServiceWsToken } from "renderer/lib/host-service-auth";

@@ -1,6 +1,6 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { toast } from "@superset/ui/sonner";
+import { i18n } from "@organon/i18n";
+import { toast } from "@organon/ui/sonner";
 import { useCallback, useEffect, useRef } from "react";
 import {
 	type Awarded,

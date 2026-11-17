@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { TimelineEntry } from "@superset/chat/core";
-import type { AgentMessage, ToolCall } from "@superset/chat/protocol";
+import type { TimelineEntry } from "@organon/chat/core";
+import type { AgentMessage, ToolCall } from "@organon/chat/protocol";
 import { pageLinkFinder } from "../../../../../../utils/pageLinks";
 import { turnPageLinks } from "./turnPageLinks";
 
@@ -30,7 +30,7 @@ function tool(
 	return {
 		id,
 		kind: "tool_call",
-		title: "superset pages publish report.html",
+		title: "organon pages publish report.html",
 		toolKind: "execute",
 		toolName: "execute",
 		status,

@@ -22,12 +22,12 @@
  *      image, the internal organization's environment -> the new golden + the
  *      setup and start overrides; the previous golden deleted
  *
- *   SUPERSET_INTERNAL_ORGANIZATION_ID=… SUPERSET_INTERNAL_ENVIRONMENT_ID=… bun run release [--production] [--skip-image] [--keep-old]
+ *   ORGANON_INTERNAL_ORGANIZATION_ID=… ORGANON_INTERNAL_ENVIRONMENT_ID=… bun run release [--production] [--skip-image] [--keep-old]
  *
  * Needs VERCEL_SANDBOX_*, SANDBOX_GATE_SECRET, CDN_R2_* and, for the image,
  * Docker with Buildx. Rows go to DATABASE_URL, or with
  * --production to the Neon project's default branch (NEON_API_KEY,
- * NEON_PROJECT_ID). SUPERSET_INTERNAL_ENV_FILE feeds the probe's managed
+ * NEON_PROJECT_ID). ORGANON_INTERNAL_ENV_FILE feeds the probe's managed
  * environment so the dev-stack checks can run; the golden never carries it.
  * Fails loudly and leaves the golden and probe up for inspection when any
  * check fails; the previous rows and `latest` stay live.
@@ -36,8 +36,8 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { GOLDEN_BOX_VCPUS } from "@superset/shared/billing";
-import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
+import { GOLDEN_BOX_VCPUS } from "@organon/shared/billing";
+import { SANDBOX_IMAGE_NAME } from "@organon/shared/constants";
 import {
 	SANDBOX_CONTRACT_VERSION,
 	SANDBOX_PATHS,
@@ -45,12 +45,12 @@ import {
 	type SandboxIdentity,
 	sandboxAgentToolsDrive,
 	sandboxCheckoutDir,
-} from "@superset/shared/sandbox/contract";
+} from "@organon/shared/sandbox/contract";
 import {
 	DEFAULT_SANDBOX_REGION,
 	isSandboxRegionId,
 	type SandboxRegionId,
-} from "@superset/shared/sandbox/regions";
+} from "@organon/shared/sandbox/regions";
 import { Sandbox } from "@vercel/sandbox";
 
 // The provisioning code imports the API env schema; an operator running this
@@ -62,18 +62,18 @@ const KEEP_OLD = process.argv.includes("--keep-old");
 const PRODUCTION = process.argv.includes("--production");
 const FOLLOWED_UPSTREAM = ["claude", "codex", "chrome"];
 /** The environment the release rebuilds; without it, the release creates one named INTERNAL_NAME. */
-const ENVIRONMENT_ID = process.env.SUPERSET_INTERNAL_ENVIRONMENT_ID;
+const ENVIRONMENT_ID = process.env.ORGANON_INTERNAL_ENVIRONMENT_ID;
 const INTERNAL_NAME =
-	process.env.SUPERSET_INTERNAL_ENVIRONMENT_NAME ?? "Satya's Superset";
-const ORGANIZATION_ID = process.env.SUPERSET_INTERNAL_ORGANIZATION_ID;
-const ENV_FILE = process.env.SUPERSET_INTERNAL_ENV_FILE;
+	process.env.ORGANON_INTERNAL_ENVIRONMENT_NAME ?? "Satya's Organon";
+const ORGANIZATION_ID = process.env.ORGANON_INTERNAL_ORGANIZATION_ID;
+const ENV_FILE = process.env.ORGANON_INTERNAL_ENV_FILE;
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 const REPO_URL = "https://github.com/paradevai/paradev.git";
 const REPO_PATH = SANDBOX_ROOT_CHECKOUT;
 const REPO_DIR = sandboxCheckoutDir(SANDBOX_PATHS.workspace, REPO_PATH);
-const REPO_FULL_NAME = "paradevai/paradev";
-/** The monorepo branch the golden is built from; its `.paradev/config.json` supplies `start`. */
-const BRANCH = process.env.SUPERSET_INTERNAL_BRANCH ?? "main";
+const REPO_FULL_NAME = "organonai/organon";
+/** The monorepo branch the golden is built from; its `.organon/config.json` supplies `start`. */
+const BRANCH = process.env.ORGANON_INTERNAL_BRANCH ?? "main";
 const REGION = DEFAULT_SANDBOX_REGION;
 
 const started = Date.now();
@@ -84,7 +84,7 @@ function fail(reason: string): never {
 	process.exit(1);
 }
 
-if (!ORGANIZATION_ID) fail("SUPERSET_INTERNAL_ORGANIZATION_ID is required");
+if (!ORGANIZATION_ID) fail("ORGANON_INTERNAL_ORGANIZATION_ID is required");
 const credentials = {
 	token: process.env.VERCEL_SANDBOX_TOKEN ?? "",
 	teamId: process.env.VERCEL_SANDBOX_TEAM_ID ?? "",
@@ -132,7 +132,7 @@ const { producers } = await import("../assets/produce");
 const { buildBundle, publishBundle } = await import("../build");
 log("runtime: building host-service and pty-daemon into the runtime asset");
 await producers["host-service"]?.();
-log("cli: building this checkout's superset for the box");
+log("cli: building this checkout's organon for the box");
 await producers.cli?.();
 for (const name of FOLLOWED_UPSTREAM) {
 	try {
@@ -158,7 +158,7 @@ log(`bundle: ${bundle.sha256} published`);
 const agentTools = await import("../agent-tools");
 const driveHost = agentTools.vercelDriveHost(credentials);
 async function environmentRegions(): Promise<SandboxRegionId[]> {
-	const { db } = await import("@superset/db/client");
+	const { db } = await import("@organon/db/client");
 	const rows = await db.query.environments.findMany({
 		columns: { region: true },
 		where: (row, { isNull: unset }) => unset(row.archivedAt),
@@ -203,12 +203,12 @@ const {
 	stopAndSnapshot,
 	stripWorkspaceIdentity,
 	wakeSandbox,
-} = await import("@superset/trpc/lib/sandbox/vercel");
+} = await import("@organon/trpc/lib/sandbox/vercel");
 const { deriveSandboxCredentials } = await import(
-	"@superset/trpc/lib/sandbox/credentials"
+	"@organon/trpc/lib/sandbox/credentials"
 );
 const { sandboxHostSecretFor } = await import(
-	"@superset/trpc/lib/sandbox/access"
+	"@organon/trpc/lib/sandbox/access"
 );
 const { probeBox, checkWakeLog } = await import("./probe");
 
@@ -220,16 +220,16 @@ const setupHook = [setupScript];
 
 function identityFor(workspaceId: string, sourceRef: string): SandboxIdentity {
 	return {
-		SUPERSET_SANDBOX_CONTRACT: String(SANDBOX_CONTRACT_VERSION) as "1",
-		SUPERSET_BUNDLE_SHA: bundle.sha256,
-		SUPERSET_API_URL: API_URL,
-		SUPERSET_SANDBOX_WORKSPACE_ID: workspaceId,
-		SUPERSET_SANDBOX_ORGANIZATION_ID: ORGANIZATION_ID as string,
-		SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify([
+		ORGANON_SANDBOX_CONTRACT: String(SANDBOX_CONTRACT_VERSION) as "1",
+		ORGANON_BUNDLE_SHA: bundle.sha256,
+		ORGANON_API_URL: API_URL,
+		ORGANON_SANDBOX_WORKSPACE_ID: workspaceId,
+		ORGANON_SANDBOX_ORGANIZATION_ID: ORGANIZATION_ID as string,
+		ORGANON_SANDBOX_REPOSITORIES: JSON.stringify([
 			{ url: REPO_URL, branch: BRANCH, path: REPO_PATH },
 		]),
-		SUPERSET_SANDBOX_IMAGE_TAG: sourceRef,
-		SUPERSET_SANDBOX_PROVIDER: "vercel",
+		ORGANON_SANDBOX_IMAGE_TAG: sourceRef,
+		ORGANON_SANDBOX_PROVIDER: "vercel",
 	};
 }
 
@@ -337,7 +337,7 @@ if (setup.code !== 0)
 	fail(`setup hook exited ${setup.code}; ${golden} left for inspection`);
 
 const checks: Array<[label: string, command: string, expect: RegExp]> = [
-	["repo", `git -C ${REPO_DIR} remote get-url origin`, /paradevai\/paradev/],
+	["repo", `git -C ${REPO_DIR} remote get-url origin`, /organonai\/organon/],
 	["dependencies", `test -d ${REPO_DIR}/node_modules && echo ok`, /ok/],
 	[
 		"turbo",
@@ -351,7 +351,7 @@ const checks: Array<[label: string, command: string, expect: RegExp]> = [
 	],
 	[
 		"the repository's cloud setup and dev stack",
-		"test -x /workspace/.paradev/setup.cloud.sh && test -x /workspace/.paradev/dev-stack.cloud.sh && echo ok",
+		"test -x /workspace/.organon/setup.cloud.sh && test -x /workspace/.organon/dev-stack.cloud.sh && echo ok",
 		/ok/,
 	],
 	["neonctl", "neonctl --version", /^\d+\.\d+/m],
@@ -381,7 +381,7 @@ await stopAndSnapshot(golden);
 log(`golden: ${golden} stripped, stopped and snapshotted`);
 
 // 4. probe, as a workspace
-const RESERVED_PREFIXES = ["SUPERSET_", "HOST_SERVICE_", "VERCEL_"];
+const RESERVED_PREFIXES = ["ORGANON_", "HOST_SERVICE_", "VERCEL_"];
 const RESERVED_KEYS = new Set([
 	// A box the release throws away must not be able to create a database
 	// branch: setup then keeps the environment's own DATABASE_URL, which is
@@ -419,7 +419,7 @@ if (ENV_FILE) {
 		`probe env: ${Object.keys(probeEnv).length} variables from the env file (reserved names skipped)`,
 	);
 } else {
-	log("no SUPERSET_INTERNAL_ENV_FILE: the probe skips the dev-stack checks");
+	log("no ORGANON_INTERNAL_ENV_FILE: the probe skips the dev-stack checks");
 }
 const probe = `ws-release-probe-${Date.now().toString(36)}`;
 const probeWorkspaceId = randomUUID();
@@ -432,7 +432,7 @@ const { networkPolicy, managedEnv } = await deriveSandboxCredentials({
 	environmentEnv: probeEnv,
 	userAgentEnv: probeSignInKey ? { ANTHROPIC_API_KEY: probeSignInKey } : {},
 	githubToken: null,
-	gitAuthor: { name: "Superset release", email: "noreply@superset.sh" },
+	gitAuthor: { name: "Organon release", email: "noreply@superset.sh" },
 });
 const probeClaim = {
 	identity: identityFor(probeWorkspaceId, golden),
@@ -482,7 +482,7 @@ if (ENV_FILE) {
 		probeFailed++;
 		const { logs } = await run(
 			probeBox2,
-			"tail -n 20 /var/log/superset/start-hook.log /var/log/superset/dev-stack.log 2>/dev/null | cut -c1-200",
+			"tail -n 20 /var/log/organon/start-hook.log /var/log/organon/dev-stack.log 2>/dev/null | cut -c1-200",
 		);
 		for (const line of logs.trim().split("\n")) log(`  [dev-stack] ${line}`);
 	}
@@ -509,9 +509,9 @@ if (!SKIP_IMAGE) {
 }
 
 // 5. rows
-const { db, dbWs } = await import("@superset/db/client");
+const { db, dbWs } = await import("@organon/db/client");
 const { environments, environmentRepositories } = await import(
-	"@superset/db/schema"
+	"@organon/db/schema"
 );
 const { eq, isNull } = await import("drizzle-orm");
 const { releaseRepositoryWhere } = await import(
@@ -520,7 +520,7 @@ const { releaseRepositoryWhere } = await import(
 const { recordReleasedBundle } = await import("./record-bundle");
 
 // The golden baked the monorepo at its path; a fork asks for the same, and
-// the box acts on the monorepo's own .paradev/config.json.
+// the box acts on the monorepo's own .organon/config.json.
 const monorepo = await db.query.githubRepositories.findFirst({
 	where: releaseRepositoryWhere(ORGANIZATION_ID as string, REPO_FULL_NAME),
 });
@@ -595,7 +595,7 @@ log(
 );
 if (!previous)
 	log(
-		`rows: created; set SUPERSET_INTERNAL_ENVIRONMENT_ID=${internal.id} so the next release updates it`,
+		`rows: created; set ORGANON_INTERNAL_ENVIRONMENT_ID=${internal.id} so the next release updates it`,
 	);
 
 try {

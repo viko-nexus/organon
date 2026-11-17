@@ -9,7 +9,7 @@ const { act, cleanup, fireEvent, render, within } = await import(
 );
 const React = await import("react");
 const { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } =
-	await import("@superset/ui/context-menu");
+	await import("@organon/ui/context-menu");
 const { DestroyConfirmPane } = await import("./DestroyConfirmPane");
 
 afterEach(() => {

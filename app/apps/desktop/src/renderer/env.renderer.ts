@@ -9,8 +9,8 @@
  *
  * For main process env vars, use src/main/env.main.ts instead.
  */
-import { BRAND } from "@superset/shared/brand";
-import { CANONICAL_URLS } from "@superset/shared/constants";
+import { BRAND } from "@organon/shared/brand";
+import { CANONICAL_URLS } from "@organon/shared/constants";
 import { z } from "zod/v4";
 
 const envSchema = z.object({

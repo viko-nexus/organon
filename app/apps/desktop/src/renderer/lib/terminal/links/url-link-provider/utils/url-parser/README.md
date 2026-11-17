@@ -36,7 +36,7 @@ Alacritty commit `2f03c30283a111bdbfb6ccd7bcb03a6290ba1151` supplies the
 bracket-balancing and trailing-punctuation behavior in
 `alacritty/src/display/hint.rs`. Tests cover that behavior and its standalone
 closing-bracket non-loop regression. Its keyboard hint labels, viewport search,
-and OSC 8 deduplication are outside this provider; Superset's existing manager
+and OSC 8 deduplication are outside this provider; Organon's existing manager
 retains xterm's OSC 8 provider and has separate lifecycle tests.
 
 All cases run against real `@xterm/headless` buffers. Additional regressions cover

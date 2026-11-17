@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import type { Pane, Tab, WorkspaceStore } from "@superset/panes";
-import { toast } from "@superset/ui/sonner";
+import type { Pane, Tab, WorkspaceStore } from "@organon/panes";
+import { toast } from "@organon/ui/sonner";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useUndoStack } from "renderer/stores/undo-stack";
 import type { StoreApi } from "zustand/vanilla";

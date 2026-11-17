@@ -1,4 +1,4 @@
-import { syncOrganizationSubscription } from "@superset/auth/billing";
+import { syncOrganizationSubscription } from "@organon/auth/billing";
 import { Webhook } from "svix";
 import { env } from "@/env";
 

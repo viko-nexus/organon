@@ -1,4 +1,4 @@
-import type { V1MigrationKind, V1MigrationStatus } from "@superset/local-db";
+import type { V1MigrationKind, V1MigrationStatus } from "@organon/local-db";
 
 export interface V1LedgerOutcome {
 	v1Id: string;

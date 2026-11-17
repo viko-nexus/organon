@@ -4,28 +4,28 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { CliContext } from "../../lib/command";
 
-const originalSupersetHomeDir = process.env.SUPERSET_HOME_DIR;
-const originalSupersetOrganizationId = process.env.SUPERSET_ORGANIZATION_ID;
-const tempHome = mkdtempSync(join(tmpdir(), "superset-cli-start-"));
-process.env.SUPERSET_HOME_DIR = tempHome;
+const originalOrganonHomeDir = process.env.ORGANON_HOME_DIR;
+const originalOrganonOrganizationId = process.env.ORGANON_ORGANIZATION_ID;
+const tempHome = mkdtempSync(join(tmpdir(), "organon-cli-start-"));
+process.env.ORGANON_HOME_DIR = tempHome;
 // start/command.ts falls back to this env var when --org is omitted; a
 // value left over from the outer shell would make org resolution fail
 // before the manifest check under test ever runs.
-delete process.env.SUPERSET_ORGANIZATION_ID;
+delete process.env.ORGANON_ORGANIZATION_ID;
 
 const { readManifest, writeManifest } = await import("../../lib/host/manifest");
 const startCommand = (await import("./command")).default;
 
 afterAll(() => {
-	if (originalSupersetHomeDir === undefined) {
-		delete process.env.SUPERSET_HOME_DIR;
+	if (originalOrganonHomeDir === undefined) {
+		delete process.env.ORGANON_HOME_DIR;
 	} else {
-		process.env.SUPERSET_HOME_DIR = originalSupersetHomeDir;
+		process.env.ORGANON_HOME_DIR = originalOrganonHomeDir;
 	}
-	if (originalSupersetOrganizationId === undefined) {
-		delete process.env.SUPERSET_ORGANIZATION_ID;
+	if (originalOrganonOrganizationId === undefined) {
+		delete process.env.ORGANON_ORGANIZATION_ID;
 	} else {
-		process.env.SUPERSET_ORGANIZATION_ID = originalSupersetOrganizationId;
+		process.env.ORGANON_ORGANIZATION_ID = originalOrganonOrganizationId;
 	}
 	rmSync(tempHome, { recursive: true, force: true });
 });
@@ -59,12 +59,12 @@ function run(): Promise<Result> {
 	} as never) as Promise<Result>;
 }
 
-describe("superset start manifest liveness", () => {
+describe("organon start manifest liveness", () => {
 	// "Already running" for a manifest whose pid genuinely runs the host
 	// binary (live pid, command matches) is covered at the unit level in
 	// lib/host/manifest-liveness.test.ts, with the identity check
 	// dependency-injected instead of relying on a real spawned process and
-	// `ps` — matching a genuine `superset-host` process portably from a test
+	// `ps` — matching a genuine `organon-host` process portably from a test
 	// fixture isn't reliable across environments.
 
 	test("stale manifest with a dead pid is cleaned up and a fresh start is attempted", async () => {
@@ -76,7 +76,7 @@ describe("superset start manifest liveness", () => {
 			organizationId: ORG.id,
 		});
 
-		// No superset-host binary is installed in this test environment, so a
+		// No organon-host binary is installed in this test environment, so a
 		// genuine spawn attempt fails — proof the "already running" branch was
 		// not taken.
 		await expect(run()).rejects.toThrow();

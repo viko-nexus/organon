@@ -3,14 +3,14 @@ import {
 	isSupportedLocale,
 	LOCALE_LABELS,
 	SUPPORTED_LOCALES,
-} from "@superset/i18n";
+} from "@organon/i18n";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
+} from "@organon/ui/select";
 import { HiOutlineLanguage } from "react-icons/hi2";
 import { track } from "renderer/lib/analytics";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";

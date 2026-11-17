@@ -4,7 +4,7 @@
 	"version": "1.0.3",
 	"description": "Search the web, companies, and people with Exa.",
 	"author": {
-		"name": "Paradev",
+		"name": "Organon",
 		"url": "https://paradev.com"
 	},
 	"homepage": "https://docs.paradev.com",
@@ -12,7 +12,7 @@
 	"license": "MIT",
 	"keywords": ["exa", "search", "research", "companies", "people"],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Exa",
 				"category": "Data & APIs"

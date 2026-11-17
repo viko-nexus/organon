@@ -1,5 +1,5 @@
-import type { UserContent } from "@superset/chat/protocol";
-import { ComposerDropZone } from "@superset/chat-ui/ComposerDropZone";
+import type { UserContent } from "@organon/chat/protocol";
+import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
 import { type ReactNode, useCallback, useMemo, useRef } from "react";
 import {
 	Composer,

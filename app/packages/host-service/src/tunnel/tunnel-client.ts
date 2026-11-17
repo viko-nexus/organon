@@ -1,11 +1,11 @@
-import { SUPERSET_RELAYED_HEADER } from "@superset/shared/host-routing";
+import { ORGANON_RELAYED_HEADER } from "@organon/shared/host-routing";
 import {
 	describeRelayClose,
 	type HttpDialFrame,
 	RELAY_CONNECT_TIMEOUT_MS,
 	type StreamDial,
 	type StreamDialFailed,
-} from "@superset/shared/tunnel-protocol";
+} from "@organon/shared/tunnel-protocol";
 import ReconnectingWebSocket from "partysocket/ws";
 
 import { reportTunnelRescue } from "../sentry";
@@ -389,7 +389,7 @@ export class TunnelClient {
 					method: header.method,
 					headers: {
 						...header.headers,
-						[SUPERSET_RELAYED_HEADER]: "1",
+						[ORGANON_RELAYED_HEADER]: "1",
 						Authorization: `Bearer ${this.options.hostServiceSecret}`,
 					},
 					body: size > 0 ? body : undefined,

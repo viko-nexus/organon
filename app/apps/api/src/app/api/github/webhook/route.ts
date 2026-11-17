@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { githubInstallations, webhookEvents } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { githubInstallations, webhookEvents } from "@organon/db/schema";
 import { eq } from "drizzle-orm";
 import type { IngestOutcome } from "@/lib/automations/ingestAutomationEvent";
 import { ingestAutomationEvent } from "@/lib/automations/ingestAutomationEvent";

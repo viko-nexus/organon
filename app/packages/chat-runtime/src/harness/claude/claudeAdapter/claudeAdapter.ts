@@ -7,7 +7,7 @@ import type {
 	ApprovalRequest,
 	Decision,
 	UserContent,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import { attachedFilesBlock } from "../../attachedFiles";
 import type {
 	AdapterEvent,

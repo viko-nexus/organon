@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="full" alt="Claude a OpenCode pracují paralelně v pracovních prostorech Paradevu s živými diffy" src="../apps/marketing/public/images/readme-hero.gif" />
+<img width="full" alt="Claude a OpenCode pracují paralelně v pracovních prostorech Organonu s živými diffy" src="../apps/marketing/public/images/readme-hero.gif" />
 
 ### Spusťte 100+ kódovacích agentů paralelně
 
@@ -14,10 +14,10 @@
 
 *Toto je překlad anglického README, které je závazné.*
 
-[![GitHub stars](https://img.shields.io/github/stars/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
-[![GitHub release](https://img.shields.io/github/v/release/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
+[![GitHub stars](https://img.shields.io/github/stars/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
+[![GitHub release](https://img.shields.io/github/v/release/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](../LICENSE.md)
-[![Twitter](https://img.shields.io/badge/@paradevai-555?logo=x)](https://x.com/paradevai)
+[![Twitter](https://img.shields.io/badge/@organonai-555?logo=x)](https://x.com/organonai)
 [![Discord](https://img.shields.io/badge/Discord-555?logo=discord)](https://discord.gg/cZeD9WYcV7)
 
 <br />
@@ -36,7 +36,7 @@ Trávte čas dodáváním, ne čekáním.
 
 ## Kódujte 10x rychleji bez nákladů na přepínání
 
-Paradev spouští CLI kódovací agenty paralelně v izolovaných git worktree, s vestavěným terminálem, review a workflow otevření v editoru.
+Organon spouští CLI kódovací agenty paralelně v izolovaných git worktree, s vestavěným terminálem, review a workflow otevření v editoru.
 
 - **Spouštějte více agentů současně** bez režie přepínání kontextu
 - **Izolujte každý úkol** ve vlastním git worktree, takže si agenti navzájem nezasahují do práce
@@ -151,15 +151,15 @@ Připojte další počítač a dostaňte se k jeho pracovním prostorům odkudko
 <tr>
 <td width="50%" valign="middle">
 
-### Paradev CLI
+### Organon CLI
 
-Skriptujte z libovolného shellu: vytvářejte pracovní prostory, spouštějte agenty, čtěte jejich terminály a spravujte automatizace jedinou binárkou. Pokud agent umí spustit příkaz, umí řídit Paradev.
+Skriptujte z libovolného shellu: vytvářejte pracovní prostory, spouštějte agenty, čtěte jejich terminály a spravujte automatizace jedinou binárkou. Pokud agent umí spustit příkaz, umí řídit Organon.
 
 [Dokumentace →](https://docs.paradev.com/cli/getting-started)
 
 </td>
 <td width="50%">
-  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="Vytvoření pracovního prostoru a spuštění agenta ze Paradev CLI" width="100%" /></a>
+  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="Vytvoření pracovního prostoru a spuštění agenta ze Organon CLI" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -180,7 +180,7 @@ Přejděte na libovolný pracovní prostor, akci nebo nastavení z jednoho vyhle
 
 **Také v balení:**
 
-- **[Vestavěné skills](https://docs.paradev.com/skills)**: agenti přicházejí s přednahranými skills `superset:*` (orchestrace paralelních agentů, plánování automatizací, odesílání zpětné vazby, diagnostika problémů), automaticky poskytnutými při spuštění
+- **[Vestavěné skills](https://docs.paradev.com/skills)**: agenti přicházejí s přednahranými skills `organon:*` (orchestrace paralelních agentů, plánování automatizací, odesílání zpětné vazby, diagnostika problémů), automaticky poskytnutými při spuštění
 - **[Výběr modelu a vlastní agenti](https://docs.paradev.com/agent-integration)**: při spuštění zvolte model a úroveň uvažování a přidejte libovolného terminálového agenta s vlastní ikonou
 - **[Skripty pro nastavení pracovního prostoru](https://docs.paradev.com/setup-teardown-scripts)**: automatizujte nastavení prostředí, instalaci závislostí a dev servery pro každý pracovní prostor
 - **[Předvolby terminálu](https://docs.paradev.com/terminal-presets)**: uložte si rozložení agentů a shellů a otevřete je jedním stiskem klávesy
@@ -193,7 +193,7 @@ Přejděte na libovolný pracovní prostor, akci nebo nastavení z jednoho vyhle
 
 ## Podporovaní agenti
 
-Paradev funguje s libovolným CLI kódovacím agentem, mimo jiné:
+Organon funguje s libovolným CLI kódovacím agentem, mimo jiné:
 
 | Agent | Stav |
 |:------|:-------|
@@ -220,7 +220,7 @@ Paradev funguje s libovolným CLI kódovacím agentem, mimo jiné:
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Plně podporován |
 | Jakýkoli jiný CLI agent | Funguje bez konfigurace |
 
-Pokud běží v terminálu, běží na Paradevu
+Pokud běží v terminálu, běží na Organonu
 
 Agenti dostávají víc než jen terminál:
 
@@ -237,8 +237,8 @@ Každé rozhraní komunikuje se stejnými pracovními prostory, takže můžete 
 | Rozhraní | Co dostanete |
 |:--------|:-------------|
 | [**Desktopová aplikace**](https://github.com/paradevai/paradev/releases/latest) | Plnohodnotné IDE: terminály, diff prohlížeč, vestavěný prohlížeč, automatizace |
-| [**CLI**](https://docs.paradev.com/cli/getting-started) | Jediná binárka `superset` pro správu pracovních prostorů, agentů, terminálů a hostitelů z libovolného shellu |
-| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | Řiďte Paradev programově pomocí [`@superset_sh/sdk`](https://www.npmjs.com/package/@superset_sh/sdk) z Node, Bunu nebo Dena |
+| [**CLI**](https://docs.paradev.com/cli/getting-started) | Jediná binárka `organon` pro správu pracovních prostorů, agentů, terminálů a hostitelů z libovolného shellu |
+| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | Řiďte Organon programově pomocí [`@organon_sh/sdk`](https://www.npmjs.com/package/@organon_sh/sdk) z Node, Bunu nebo Dena |
 | [**MCP server**](https://docs.paradev.com/mcp) | Nechte Claude Code, Codex, Cursor a další agenty vytvářet a spravovat pracovní prostory samostatně |
 
 CLI je přibalené k desktopové aplikaci, nebo ho nainstalujte samostatně:
@@ -246,7 +246,7 @@ CLI je přibalené k desktopové aplikaci, nebo ho nainstalujte samostatně:
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install organonai/tap/organon
 ```
 
 Brzy dorazí iOS aplikace, takže na své agenty dohlédnete i z telefonu.
@@ -255,17 +255,17 @@ Brzy dorazí iOS aplikace, takže na své agenty dohlédnete i z telefonu.
 
 Stáhněte si desktopovou aplikaci:
 
-- **macOS**: [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-x64.dmg)
-- **Linux**: [x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Superset-x86_64.AppImage) (experimentální; primární platformou je macOS)
+- **macOS**: [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-x64.dmg)
+- **Linux**: [x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Organon-x86_64.AppImage) (experimentální; primární platformou je macOS)
 - **Windows**: zatím není k dispozici
 - [Všechny buildy](https://github.com/paradevai/paradev/releases/latest)
 
-Jediné, co potřebujete mít nainstalované, je [Git](https://git-scm.com/). [gh](https://cli.github.com/) je volitelný a odemyká PR workflow; Paradev vám ho nabídne nainstalovat.
+Jediné, co potřebujete mít nainstalované, je [Git](https://git-scm.com/). [gh](https://cli.github.com/) je volitelný a odemyká PR workflow; Organon vám ho nabídne nainstalovat.
 
 ## Vývoj
 
-Chcete na Paradevu bastlit nebo přispět PR? Naklonujte repozitář, přidejte ho do
-nainstalované aplikace Paradev a vytvořte pracovní prostor pro svou změnu:
+Chcete na Organonu bastlit nebo přispět PR? Naklonujte repozitář, přidejte ho do
+nainstalované aplikace Organon a vytvořte pracovní prostor pro svou změnu:
 
 ```bash
 git clone https://github.com/paradevai/paradev.git
@@ -274,17 +274,17 @@ git clone https://github.com/paradevai/paradev.git
 Poté z terminálu daného pracovního prostoru spusťte vývojové nastavení:
 
 ```bash
-./.paradev/setup.local.sh
+./.organon/setup.local.sh
 bun run dev
 ```
 
 Spusťte `setup.local.sh` jednou v každém novém worktree. Nakonfiguruje identitu
 aplikace a porty specifické pro pracovní prostor, aby vývojová desktopová aplikace mohla
-běžet vedle nainstalované aplikace Paradev a dalších vývojových worktree.
+běžet vedle nainstalované aplikace Organon a dalších vývojových worktree.
 
 Není potřeba účet Neon ani přihlašovací údaje třetích stran. `setup.local.sh` nastartuje
 lokální stack Postgres + Electric přes Docker a naplní dev účet. Přihlaste se
-tlačítkem **"Sign in as dev"** (nebo `admin@local.test` / `supersetdev`).
+tlačítkem **"Sign in as dev"** (nebo `admin@local.test` / `organondev`).
 
 Předpoklady: [Bun](https://bun.sh/) v1.4.3+ (připnutý v `.bun-version`), `docker`, `jq` a `caddy`, který `bun dev` spouští jako lokální HTTPS proxy (`brew install jq caddy && caddy trust`).
 
@@ -292,13 +292,13 @@ Kompletního průvodce najdete v [**DEVELOPMENT.md**](../DEVELOPMENT.md): co dě
 
 ## Konfigurace
 
-Nakonfigurujte skripty setup, teardown a run pracovního prostoru v `.paradev/config.json`. Viz [úplná dokumentace](https://docs.paradev.com/setup-teardown-scripts).
+Nakonfigurujte skripty setup, teardown a run pracovního prostoru v `.organon/config.json`. Viz [úplná dokumentace](https://docs.paradev.com/setup-teardown-scripts).
 
 ```json
 {
-  "setup": ["./.paradev/setup.sh"],
-  "teardown": ["./.paradev/teardown.sh"],
-  "run": ["./.paradev/run.sh"]
+  "setup": ["./.organon/setup.sh"],
+  "teardown": ["./.organon/teardown.sh"],
+  "run": ["./.organon/run.sh"]
 }
 ```
 
@@ -328,15 +328,15 @@ Klávesové zkratky si můžete přizpůsobit přes **Nastavení → Klávesové
 Příspěvky vítáme! V [CONTRIBUTING.md](../CONTRIBUTING.md) najdete, jak se nastavit a otevřít PR. Chyby a požadavky na funkce patří do [issues](https://github.com/paradevai/paradev/issues).
 
 <a href="https://github.com/paradevai/paradev/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=paradevai/paradev" />
+  <img src="https://contrib.rocks/image?repo=organonai/organon" />
 </a>
 
 ## Komunita
 
-Připojte se ke komunitě Paradevu — získáte pomoc, můžete sdílet zpětnou vazbu a poznat další uživatele:
+Připojte se ke komunitě Organonu — získáte pomoc, můžete sdílet zpětnou vazbu a poznat další uživatele:
 
 - **[Discord](https://discord.gg/cZeD9WYcV7)**: chatujte s týmem a komunitou
-- **[Twitter](https://x.com/paradevai)**: sledujte novinky a oznámení
+- **[Twitter](https://x.com/organonai)**: sledujte novinky a oznámení
 - **[GitHub Issues](https://github.com/paradevai/paradev/issues)**: hlaste chyby a žádejte o funkce
 - **[GitHub Discussions](https://github.com/paradevai/paradev/discussions)**: ptejte se a sdílejte nápady
 

@@ -1,5 +1,5 @@
-import { boolean, string, table } from "@superset/cli-framework";
-import { normalizeAutomationGroup } from "@superset/shared/automation-group";
+import { boolean, string, table } from "@organon/cli-framework";
+import { normalizeAutomationGroup } from "@organon/shared/automation-group";
 import { command } from "../../../lib/command";
 import { formatAutomationDate } from "../format";
 

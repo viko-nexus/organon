@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import type { ResolveAttachment } from "@superset/chat-runtime";
+import type { ResolveAttachment } from "@organon/chat-runtime";
 import type { AttachmentUploadResult } from "../trpc/router/attachments";
 import {
 	handOutAttachment,

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="full" alt="Claude и OpenCode работают параллельно в рабочих областях Paradev с живыми diff" src="../apps/marketing/public/images/readme-hero.gif" />
+<img width="full" alt="Claude и OpenCode работают параллельно в рабочих областях Organon с живыми diff" src="../apps/marketing/public/images/readme-hero.gif" />
 
 ### Запускайте 100+ агентов для кодинга параллельно
 
@@ -14,10 +14,10 @@
 
 *Перевод английского README; канонической является английская версия.*
 
-[![GitHub stars](https://img.shields.io/github/stars/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
-[![GitHub release](https://img.shields.io/github/v/release/paradevai/paradev?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
+[![GitHub stars](https://img.shields.io/github/stars/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/stargazers)
+[![GitHub release](https://img.shields.io/github/v/release/organonai/organon?style=flat&logo=github)](https://github.com/paradevai/paradev/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](../LICENSE.md)
-[![Twitter](https://img.shields.io/badge/@paradevai-555?logo=x)](https://x.com/paradevai)
+[![Twitter](https://img.shields.io/badge/@organonai-555?logo=x)](https://x.com/organonai)
 [![Discord](https://img.shields.io/badge/Discord-555?logo=discord)](https://discord.gg/cZeD9WYcV7)
 
 <br />
@@ -36,7 +36,7 @@ Claude Code, Codex или любой CLI-агент — каждый в своё
 
 ## Пишите код в 10 раз быстрее без затрат на переключение
 
-Paradev запускает CLI-агентов для кодинга параллельно в изолированных git worktree, со встроенным терминалом, ревью изменений и открытием в редакторе.
+Organon запускает CLI-агентов для кодинга параллельно в изолированных git worktree, со встроенным терминалом, ревью изменений и открытием в редакторе.
 
 - **Запускайте несколько агентов одновременно** без накладных расходов на переключение контекста
 - **Изолируйте каждую задачу** в отдельном git worktree, чтобы агенты не мешали друг другу
@@ -151,15 +151,15 @@ Paradev запускает CLI-агентов для кодинга паралл
 <tr>
 <td width="50%" valign="middle">
 
-### Paradev CLI
+### Organon CLI
 
-Скриптуйте из любой оболочки: создавайте рабочие области, запускайте агентов, читайте их терминалы и управляйте автоматизациями одним бинарником. Если агент умеет выполнять команды, он умеет управлять Paradev.
+Скриптуйте из любой оболочки: создавайте рабочие области, запускайте агентов, читайте их терминалы и управляйте автоматизациями одним бинарником. Если агент умеет выполнять команды, он умеет управлять Organon.
 
 [Документация →](https://docs.paradev.com/cli/getting-started)
 
 </td>
 <td width="50%">
-  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="Создание рабочей области и запуск агента из Paradev CLI" width="100%" /></a>
+  <a href="https://docs.paradev.com/cli/getting-started"><img src="../apps/marketing/public/images/readme/cli-demo.gif" alt="Создание рабочей области и запуск агента из Organon CLI" width="100%" /></a>
 </td>
 </tr>
 <tr>
@@ -180,7 +180,7 @@ Paradev запускает CLI-агентов для кодинга паралл
 
 **Также в комплекте:**
 
-- **[Встроенные навыки](https://docs.paradev.com/skills)**: агенты поставляются с предустановленными навыками `superset:*` (оркестрация параллельных агентов, планирование автоматизаций, отправка отзывов, диагностика проблем), которые устанавливаются автоматически при запуске
+- **[Встроенные навыки](https://docs.paradev.com/skills)**: агенты поставляются с предустановленными навыками `organon:*` (оркестрация параллельных агентов, планирование автоматизаций, отправка отзывов, диагностика проблем), которые устанавливаются автоматически при запуске
 - **[Выбор модели и пользовательские агенты](https://docs.paradev.com/agent-integration)**: выбирайте модель и уровень рассуждений при запуске и добавляйте любого терминального агента с собственной иконкой
 - **[Скрипты настройки рабочей области](https://docs.paradev.com/setup-teardown-scripts)**: автоматизируйте настройку окружения, установку зависимостей и dev-серверы для каждой рабочей области
 - **[Пресеты терминала](https://docs.paradev.com/terminal-presets)**: сохраняйте раскладки агентов и оболочек и открывайте их одним нажатием
@@ -193,7 +193,7 @@ Paradev запускает CLI-агентов для кодинга паралл
 
 ## Поддерживаемые агенты
 
-Paradev работает с любым CLI-агентом для кодинга, в том числе:
+Organon работает с любым CLI-агентом для кодинга, в том числе:
 
 | Агент | Статус |
 |:------|:-------|
@@ -220,7 +220,7 @@ Paradev работает с любым CLI-агентом для кодинга,
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../packages/ui/src/assets/icons/preset-icons/polygraph-white.svg" /><img height="16" align="top" alt="Polygraph" src="../packages/ui/src/assets/icons/preset-icons/polygraph.svg" /></picture> &nbsp;[Polygraph](https://trypolygraph.com/) | Полная поддержка |
 | Любой другой CLI-агент | Работает без настройки |
 
-Если он запускается в терминале, он работает в Paradev
+Если он запускается в терминале, он работает в Organon
 
 Агенты получают больше, чем просто терминал:
 
@@ -237,8 +237,8 @@ Paradev работает с любым CLI-агентом для кодинга,
 | Поверхность | Что вы получаете |
 |:--------|:-------------|
 | [**Десктопное приложение**](https://github.com/paradevai/paradev/releases/latest) | Полноценная IDE: терминалы, просмотрщик diff, встроенный браузер, автоматизации |
-| [**CLI**](https://docs.paradev.com/cli/getting-started) | Единый бинарник `superset` для управления рабочими областями, агентами, терминалами и хостами из любой оболочки |
-| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | Управляйте Paradev программно через [`@superset_sh/sdk`](https://www.npmjs.com/package/@superset_sh/sdk) из Node, Bun или Deno |
+| [**CLI**](https://docs.paradev.com/cli/getting-started) | Единый бинарник `organon` для управления рабочими областями, агентами, терминалами и хостами из любой оболочки |
+| [**TypeScript SDK**](https://docs.paradev.com/sdk/getting-started) | Управляйте Organon программно через [`@organon_sh/sdk`](https://www.npmjs.com/package/@organon_sh/sdk) из Node, Bun или Deno |
 | [**Сервер MCP**](https://docs.paradev.com/mcp) | Позвольте Claude Code, Codex, Cursor и другим агентам самим создавать рабочие области и управлять ими |
 
 CLI идёт в комплекте с десктопным приложением, либо установите его отдельно:
@@ -246,7 +246,7 @@ CLI идёт в комплекте с десктопным приложение�
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install organonai/tap/organon
 ```
 
 Скоро выйдет приложение для iOS, чтобы следить за агентами с телефона.
@@ -255,17 +255,17 @@ brew install paradevai/tap/superset
 
 Скачайте десктопное приложение:
 
-- **macOS**: [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Superset-x64.dmg)
-- **Linux**: [x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Superset-x86_64.AppImage) (экспериментально; основная платформа — macOS)
+- **macOS**: [Apple Silicon (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-arm64.dmg) · [Intel (.dmg)](https://github.com/paradevai/paradev/releases/latest/download/Organon-x64.dmg)
+- **Linux**: [x64 AppImage](https://github.com/paradevai/paradev/releases/latest/download/Organon-x86_64.AppImage) (экспериментально; основная платформа — macOS)
 - **Windows**: пока недоступно
 - [Все сборки](https://github.com/paradevai/paradev/releases/latest)
 
-Из установленного нужен только [Git](https://git-scm.com/). [gh](https://cli.github.com/) необязателен и открывает рабочие процессы с PR; Paradev предложит установить его за вас.
+Из установленного нужен только [Git](https://git-scm.com/). [gh](https://cli.github.com/) необязателен и открывает рабочие процессы с PR; Organon предложит установить его за вас.
 
 ## Разработка
 
-Хотите поработать над Paradev или прислать PR? Клонируйте репозиторий, добавьте его
-в установленное приложение Paradev и создайте рабочую область для своих изменений:
+Хотите поработать над Organon или прислать PR? Клонируйте репозиторий, добавьте его
+в установленное приложение Organon и создайте рабочую область для своих изменений:
 
 ```bash
 git clone https://github.com/paradevai/paradev.git
@@ -274,18 +274,18 @@ git clone https://github.com/paradevai/paradev.git
 Затем запустите настройку окружения разработки из терминала этой рабочей области:
 
 ```bash
-./.paradev/setup.local.sh
+./.organon/setup.local.sh
 bun run dev
 ```
 
 Запускайте `setup.local.sh` один раз в каждом новом worktree. Скрипт настраивает
 идентичность приложения и порты для конкретной рабочей области, чтобы десктопное
-приложение для разработки могло работать рядом с установленным Paradev и другими
+приложение для разработки могло работать рядом с установленным Organon и другими
 worktree для разработки.
 
 Аккаунт Neon и сторонние учётные данные не нужны. `setup.local.sh` поднимает
 локальный стек Postgres + Electric через Docker и создаёт dev-аккаунт. Войдите
-кнопкой **"Sign in as dev"** (или `admin@local.test` / `supersetdev`).
+кнопкой **"Sign in as dev"** (или `admin@local.test` / `organondev`).
 
 Требования: [Bun](https://bun.sh/) v1.4.3+ (зафиксирован в `.bun-version`), `docker`, `jq` и `caddy`, который `bun dev` запускает как локальный HTTPS-прокси (`brew install jq caddy && caddy trust`).
 
@@ -293,13 +293,13 @@ worktree для разработки.
 
 ## Конфигурация
 
-Настройте скрипты setup, teardown и run для рабочих областей в `.paradev/config.json`. См. [полную документацию](https://docs.paradev.com/setup-teardown-scripts).
+Настройте скрипты setup, teardown и run для рабочих областей в `.organon/config.json`. См. [полную документацию](https://docs.paradev.com/setup-teardown-scripts).
 
 ```json
 {
-  "setup": ["./.paradev/setup.sh"],
-  "teardown": ["./.paradev/teardown.sh"],
-  "run": ["./.paradev/run.sh"]
+  "setup": ["./.organon/setup.sh"],
+  "teardown": ["./.organon/teardown.sh"],
+  "run": ["./.organon/run.sh"]
 }
 ```
 
@@ -329,15 +329,15 @@ worktree для разработки.
 Мы рады вкладу сообщества! См. [CONTRIBUTING.md](../CONTRIBUTING.md) о том, как настроить окружение и открыть PR. Баги и запросы функций — в [issues](https://github.com/paradevai/paradev/issues).
 
 <a href="https://github.com/paradevai/paradev/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=paradevai/paradev" />
+  <img src="https://contrib.rocks/image?repo=organonai/organon" />
 </a>
 
 ## Сообщество
 
-Присоединяйтесь к сообществу Paradev, чтобы получать помощь, делиться отзывами и общаться с другими пользователями:
+Присоединяйтесь к сообществу Organon, чтобы получать помощь, делиться отзывами и общаться с другими пользователями:
 
 - **[Discord](https://discord.gg/cZeD9WYcV7)**: общайтесь с командой и сообществом
-- **[Twitter](https://x.com/paradevai)**: подписывайтесь на обновления и анонсы
+- **[Twitter](https://x.com/organonai)**: подписывайтесь на обновления и анонсы
 - **[GitHub Issues](https://github.com/paradevai/paradev/issues)**: сообщайте о багах и предлагайте функции
 - **[GitHub Discussions](https://github.com/paradevai/paradev/discussions)**: задавайте вопросы и делитесь идеями
 

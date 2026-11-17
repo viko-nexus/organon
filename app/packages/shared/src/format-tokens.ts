@@ -2,7 +2,7 @@ import {
 	formatCompactNumber,
 	formatNumber,
 	getActiveLocale,
-} from "@superset/i18n/format";
+} from "@organon/i18n/format";
 import { formatScaled, type ScaleUnit } from "./format-scaled";
 
 const UNITS: readonly ScaleUnit[] = [

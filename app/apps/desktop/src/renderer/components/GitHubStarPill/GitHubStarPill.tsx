@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import { AnimatedStarButton } from "renderer/components/AnimatedStarButton";
 import {
@@ -25,7 +25,7 @@ interface GitHubStarPillProps {
 }
 
 /**
- * Small, always-optional "Star Superset on GitHub" pill for the empty
+ * Small, always-optional "Star Organon on GitHub" pill for the empty
  * "no pane open" screens (WorkspaceEmptyState) and
  * the new-workspace screen. Renders straight from live `state`, with no
  * nag-suppression layer — unlike the onboarding toast, this is a low-key

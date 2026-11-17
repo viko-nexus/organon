@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { LayoutNode, WorkspaceState } from "@superset/panes";
+import type { LayoutNode, WorkspaceState } from "@organon/panes";
 import type { PaneViewerData } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 import {
 	applyPaneLayoutOp,

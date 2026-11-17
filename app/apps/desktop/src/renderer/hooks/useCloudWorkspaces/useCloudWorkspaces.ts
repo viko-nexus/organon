@@ -1,5 +1,5 @@
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import type { RouterOutputs } from "@superset/trpc";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import type { RouterOutputs } from "@organon/trpc";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useMemo } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";

@@ -37,11 +37,11 @@ interface Harness {
 function harness(overrides: Partial<SelfUpdaterDeps> = {}): Harness {
 	const dir = mkdtempSync(join(tmpdir(), "self-update-"));
 	scratch.push(dir);
-	const root = join(dir, "superset");
+	const root = join(dir, "organon");
 	mkdirSync(join(root, "bin"), { recursive: true });
 	mkdirSync(join(root, "lib"), { recursive: true });
-	writeFileSync(join(root, "bin", "superset"), "");
-	writeFileSync(join(root, "bin", "superset-host"), "");
+	writeFileSync(join(root, "bin", "organon"), "");
+	writeFileSync(join(root, "bin", "organon-host"), "");
 	writeFileSync(join(root, "lib", "version"), "old");
 	const stateDir = join(dir, "state");
 	mkdirSync(stateDir);
@@ -81,7 +81,7 @@ function harness(overrides: Partial<SelfUpdaterDeps> = {}): Harness {
 					stderr: "",
 				};
 			}
-			// Simulate what `superset update --keep-backup` leaves behind.
+			// Simulate what `organon update --keep-backup` leaves behind.
 			mkdirSync(join(`${root}.bak`, "lib"), { recursive: true });
 			writeFileSync(join(`${root}.bak`, "lib", "version"), "old");
 			writeFileSync(join(root, "lib", "version"), "new");
@@ -169,7 +169,7 @@ describe("SelfUpdater", () => {
 			"poll",
 			"exit 0",
 		]);
-		expect(h.spawned[0]).toBe(join(h.root, "bin", "superset-host"));
+		expect(h.spawned[0]).toBe(join(h.root, "bin", "organon-host"));
 		expect(existsSync(`${h.root}.bak`)).toBe(false);
 		const marker = JSON.parse(
 			readFileSync(updateMarkerPath(h.stateDir), "utf8"),

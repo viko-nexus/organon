@@ -2,16 +2,16 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { readInstalledPluginSources } from "@superset/agent-setup";
-import { defaultAppHomeDir } from "@superset/agent-setup/paths";
+import { readInstalledPluginSources } from "@organon/agent-setup";
+import { defaultAppHomeDir } from "@organon/agent-setup/paths";
 import {
 	assertSafeSegment,
 	findInstalled,
 	type InstalledPlugin,
+	organonHome,
 	parsePluginRef,
 	pluginsRoot,
 	resolvePluginRef,
-	supersetHome,
 	writeInstalledPlugins,
 } from "./host";
 import { bumpVersion, compareVersions } from "./marketplace";
@@ -34,7 +34,7 @@ describe("assertSafeSegment", () => {
 		"1.0.0",
 		"2.1.3-beta.1",
 		"chrome-devtools",
-		"superset",
+		"organon",
 		"a_b",
 	])("allows %j", (value) => {
 		expect(assertSafeSegment(value, "version")).toBe(value);
@@ -95,9 +95,9 @@ describe("bumpVersion", () => {
 
 describe("parsePluginRef", () => {
 	test("splits name@marketplace", () => {
-		expect(parsePluginRef("linear@superset")).toEqual({
+		expect(parsePluginRef("linear@organon")).toEqual({
 			name: "linear",
-			marketplace: "superset",
+			marketplace: "organon",
 		});
 	});
 
@@ -133,8 +133,8 @@ describe("resolvePluginRef", () => {
 	});
 
 	test("refuses two spellings that disagree", () => {
-		expect(() => resolvePluginRef("linear@acme", "superset")).toThrow(
-			/names marketplace "acme" but --marketplace says "superset"/,
+		expect(() => resolvePluginRef("linear@acme", "organon")).toThrow(
+			/names marketplace "acme" but --marketplace says "organon"/,
 		);
 	});
 
@@ -156,17 +156,17 @@ describe("findInstalled", () => {
 		enabled: true,
 	});
 
-	const collision = [install("linear", "acme"), install("linear", "superset")];
+	const collision = [install("linear", "acme"), install("linear", "organon")];
 
 	test("returns the only match for a bare name", () => {
-		expect(findInstalled([install("linear", "superset")], "linear")).toEqual(
-			install("linear", "superset"),
+		expect(findInstalled([install("linear", "organon")], "linear")).toEqual(
+			install("linear", "organon"),
 		);
 	});
 
 	test("refuses rather than picks when a name spans marketplaces", () => {
 		expect(() => findInstalled(collision, "linear")).toThrow(
-			/installed from acme, superset/,
+			/installed from acme, organon/,
 		);
 	});
 
@@ -182,14 +182,14 @@ describe("findInstalled", () => {
 });
 
 describe("installed_plugins.json location", () => {
-	const vars = ["SUPERSET_HOME", "SUPERSET_HOME_DIR"] as const;
+	const vars = ["ORGANON_HOME", "ORGANON_HOME_DIR"] as const;
 	const saved = new Map(vars.map((name) => [name, process.env[name]]));
 	let root = "";
 
 	beforeEach(() => {
-		root = fs.mkdtempSync(path.join(os.tmpdir(), "superset-cli-plugins-"));
-		process.env.SUPERSET_HOME_DIR = path.join(root, "data");
-		process.env.SUPERSET_HOME = path.join(root, "install-prefix");
+		root = fs.mkdtempSync(path.join(os.tmpdir(), "organon-cli-plugins-"));
+		process.env.ORGANON_HOME_DIR = path.join(root, "data");
+		process.env.ORGANON_HOME = path.join(root, "install-prefix");
 	});
 
 	afterEach(() => {
@@ -204,7 +204,7 @@ describe("installed_plugins.json location", () => {
 	test("what the CLI writes is what agent-setup provisions from", () => {
 		writeInstalledPlugins([
 			{
-				marketplace: "superset",
+				marketplace: "organon",
 				name: "linear",
 				version: "1.3.0",
 				installPath: path.join(root, "cache", "linear"),
@@ -218,13 +218,13 @@ describe("installed_plugins.json location", () => {
 		]);
 	});
 
-	test("SUPERSET_HOME does not steer the plugins root", () => {
-		expect(supersetHome()).toBe(path.join(root, "data"));
+	test("ORGANON_HOME does not steer the plugins root", () => {
+		expect(organonHome()).toBe(path.join(root, "data"));
 		expect(pluginsRoot()).toBe(path.join(root, "data", "plugins"));
 	});
 
-	test("an unset SUPERSET_HOME_DIR falls back to the app home, not the prefix", () => {
-		delete process.env.SUPERSET_HOME_DIR;
-		expect(supersetHome()).toBe(defaultAppHomeDir());
+	test("an unset ORGANON_HOME_DIR falls back to the app home, not the prefix", () => {
+		delete process.env.ORGANON_HOME_DIR;
+		expect(organonHome()).toBe(defaultAppHomeDir());
 	});
 });

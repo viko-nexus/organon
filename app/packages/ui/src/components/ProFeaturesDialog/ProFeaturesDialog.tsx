@@ -47,7 +47,7 @@ export function ProFeaturesDialog({
 						<Trans>Cancel</Trans>
 					</Button>
 					<Button onClick={onUpgrade}>
-						<Trans>Get Paradev Pro</Trans>
+						<Trans>Get Organon Pro</Trans>
 					</Button>
 				</div>
 			</DialogContent>
