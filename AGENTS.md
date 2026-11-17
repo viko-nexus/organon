@@ -11,7 +11,7 @@ This file is the working procedure for every coding agent and for people. `CLAUD
 official Paradev, signs in locally and calls no Paradev or Superset server. It is a hard fork
 (D-14); the code lives in `app/`.
 
-**Next: project folders in the sidebar** (D-16), then phase 2, local automations. Phase 1's record
+**Next: phase 2, local automations.** Project folders in the sidebar are done (D-16). Phase 1's record
 is [docs/plan/phase-1-rename-and-disconnect.md](docs/plan/phase-1-rename-and-disconnect.md). The
 roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md), decisions are logged in
 [docs/product/decisions.md](docs/product/decisions.md), and the research behind them is

@@ -18,7 +18,7 @@ run Claude Code in it, review the diff.
 
 Task list: [phase-1-rename-and-disconnect.md](phase-1-rename-and-disconnect.md).
 
-## Next · Project folders
+## Project folders (done 2026-11-18)
 
 Group projects in the sidebar by the folder that holds their repository, so `~/Projects/doa-sas/*`
 shows under `doa-sas` (decision D-16). Folders collapse, a project can be moved by hand, and the

@@ -190,3 +190,5 @@ in SQLite).
 
 - Reason: the owner's projects are already filed by organisation on disk, so the tree needs no
   setup. Chosen by the owner on 2026-11-18 over folders made by hand.
+- Built 2026-11-18 on `feat/project-folders` (`3059827`): local-db migration `0061`, router
+  `projectFolders`, folder header in the sidebar, "Move to folder" in the project menu.
