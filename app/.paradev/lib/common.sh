@@ -214,6 +214,7 @@ seed_missing_env_placeholders() {
 
 DEV_DATA_DIR="paradev-dev-data"
 
+# Organon's installed-app home. Never the official app's ~/.paradev.
 prod_app_home() {
-  echo "$HOME/.paradev"
+  echo "$HOME/.organon"
 }
