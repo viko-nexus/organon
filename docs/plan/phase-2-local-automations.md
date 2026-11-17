@@ -1,0 +1,85 @@
+# Phase 2 · Local automations
+
+**Status:** planned 2026-11-18, branch `feat/local-automations` (not pushed). Paths are relative to
+`app/`. Links go to the same file upstream at `0f39bae`.
+
+## Goal
+
+1. The Automations screen is back in the sidebar. An automation (name, prompt, agent, project or
+   pinned workspace, schedule) is created, edited, paused, archived and deleted on this laptop, and
+   stored in local SQLite.
+2. When a run is due, Organon creates a workspace (or uses the pinned one) and starts the agent
+   with the prompt, the same way the cloud dispatcher did.
+3. Every run is recorded with its result. A run missed while the laptop slept or Organon was closed
+   is shown as missed. It is not run later in a burst.
+4. No request goes to a Paradev or Superset host (hard rule 1).
+
+Not in this phase: event triggers (GitHub, Slack, Linear, Sentry, webhook, Gmail, Notion, Teams,
+Calendar), because they need a public address or their cloud integrations; cloud hosts,
+environments and machine sizes; the `organon automations` CLI commands; other machines.
+
+## Design
+
+**Where it runs: the Electron main process.**
+
+- The host service cannot outlive the app: the coordinator SIGTERMs it on `before-quit`
+  ([host-service-coordinator.ts](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/apps/desktop/src/main/lib/host-service-coordinator.ts)).
+  A scheduler there would live no longer than one in main.
+- The renderer already calls `automation.*` on the local API, which runs in main
+  (`apps/desktop/src/main/lib/local-api/procedures.ts`), and `@organon/local-db` is opened in main.
+- So schedules run while Organon is running. Closing the last window keeps the app running on
+  macOS (`window-all-closed` returns early on darwin in `apps/desktop/src/main/index.ts`); quitting
+  stops them.
+
+**Storage:** new `@organon/local-db` tables, modelled on the cloud schema
+([packages/db/src/schema/schema.ts](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/db/src/schema/schema.ts)):
+`automations`, `automation_triggers` (schedule only, with `next_run_at`), `automation_runs` (unique on
+automation and `scheduled_for`) and `automation_prompt_versions`.
+
+**API:** the local API answers the procedures the renderer calls, with the shapes it reads:
+`list`, `get`, `getPrompt`, `create`, `update`, `setPrompt`, `setGroup`, `setEnabled`, `archive`,
+`unarchive`, `delete`, `deleteArchived`, `runNow`, `listRuns`, `listOrgRuns`, `latestRuns`,
+`orgRunStats`, `validateRrule` and `versions.list/getContent/restore`. Event-only procedures
+(`runPayload`, `rotateWebhookSecret`, `setTriggerSecret`, `reportCloudLaunch`) stay `NOT_FOUND`.
+
+**Scheduler:**
+
+- Checks every 30 seconds, and at once after the Mac wakes or unlocks (`powerMonitor`).
+- A trigger is due when its automation is enabled, not archived, and `next_run_at <= now`.
+  `scheduled_for` is `next_run_at` rounded down to the minute, as in the cloud evaluator.
+- Up to 10 minutes late: the run starts. Later than that: one run is recorded as missed
+  (`skipped_offline`), and `next_run_at` moves to the next occurrence after now.
+- Next occurrences come from `nextOccurrenceAfter` in
+  [packages/shared/src/rrule.ts](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/shared/src/rrule.ts),
+  which handles time zones and DST.
+
+**Dispatch** (port of
+[packages/trpc/src/router/automation/dispatch.ts](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/trpc/src/router/automation/dispatch.ts),
+calling the local host service directly instead of through the relay):
+
+1. An empty prompt fails with `no_instructions`. No running host service fails with `host_offline`.
+2. Pinned workspace: start the agent in it (`agents.run`, or `sessions.create` for chat). If the
+   workspace is gone, clear the pin and create a new one.
+3. With a project: `workspaces.create` with branch `<name-slug>-<timestamp>`, tags (default
+   `automation`) and `agents: [{agent, prompt, surface}]`. Without a project:
+   `workspaces.createSession`.
+4. The run moves from `dispatching` to `dispatched` (with workspace and session ids) or to
+   `dispatch_failed` with an error code.
+
+**UI:** show Automations in the sidebar again. Keep the schedule trigger only; hide the other
+trigger providers, the cloud host, environment and machine-size pickers, the relay notice and the
+webhook section.
+
+## Steps
+
+- [ ] 1. Local-db schema and migration for the four tables.
+- [ ] 2. Automation store in main: create, update, list, archive, delete, next-run calculation,
+      prompt versions. Unit tests.
+- [ ] 3. Local API `automation.*` procedures on the store. Tests in the style of
+      `local-api/server.test.ts`.
+- [ ] 4. Scheduler and dispatcher, with a fake clock and a fake host-service client in tests
+      (due, late, missed, duplicate, host offline, pinned workspace gone).
+- [ ] 5. UI: sidebar entry back, cloud-only parts hidden, translations for new strings.
+- [ ] 6. End-to-end check in the dev app over CDP: create an automation, "Run now", a due schedule,
+      a missed run. Each must show a workspace with the agent started and a run row.
+- [ ] 7. Decision entry, roadmap tick, build and install.
