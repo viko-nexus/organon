@@ -1,0 +1,96 @@
+# Decisions
+
+Newest last. Each entry: date, decision, reason, evidence.
+
+## D-01 · 2026-11-17 · Fork Paradev for our own use
+
+Organon starts from Paradev's code and is used only by us. It is never sold or distributed.
+
+- Reason: we want automations and remote access that run from this laptop, plus role-based agents,
+  without paying for or depending on Paradev's cloud.
+- Evidence: the code is MIT-licensed, which allows changes and private use as long as the copyright
+  notice stays ([LICENSE.md](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/LICENSE.md)).
+
+## D-02 · 2026-11-17 · Private copy, not a GitHub fork
+
+The repo was created empty and private, and upstream history was pushed into it.
+
+- Reason: a fork of a public repo is always public and its visibility cannot be changed. A fork also
+  shows up in the upstream's fork list.
+- Evidence: [GitHub Docs: visibility of forks](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-permissions-and-visibility-of-forks)
+  ("Public repository forks are public… You cannot change the visibility of a fork by itself"),
+  [GitHub Docs: duplicating a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/duplicating-a-repository).
+
+## D-03 · 2026-11-17 · Copy `main` with full history only
+
+We copied upstream `main` with all 5,693 commits (head `0f39bae`). We did not copy upstream's 3,905
+branches or 365 tags.
+
+- Reason: those are upstream's work branches and release tags, not ours. They stay readable at any
+  time through the `upstream` remote.
+- Decided by the owner on 2026-11-17.
+
+## D-04 · 2026-11-17 · Repo lives in the `viko-nexus` org
+
+[viko-nexus/organon](https://github.com/viko-nexus/organon), private.
+
+- Reason: viko-nexus already holds our own AI tools (viko-agent, pikr, shipflo, viko-meet,
+  viko-assistant). A separate org only makes sense if Organon is ever sold as its own brand.
+- Note: viko-agent (multi-project AI developer agent on Hermes + WhatsApp) overlaps with Organon's
+  goal. Whether it stays or is archived is decided later, not now.
+
+## D-05 · 2026-11-17 · Product name: Organon
+
+Details and the names we rejected: [naming.md](naming.md).
+
+- Risk: "Organon" is also a global health care company ([organon.com](https://www.organon.com/)),
+  and two GitHub orgs named "Organon AI" exist. Acceptable for private use. Pick a new name before
+  any public release.
+
+## D-06 · 2026-11-17 · Stay in TypeScript, no Rust rewrite
+
+- The codebase is about 33.6 MB of TypeScript
+  ([languages API](https://api.github.com/repos/paradevai/paradev/languages)).
+- The shell is not what is heavy. Measured with `ps` on this laptop on 2026-11-17: the Paradev app
+  used about 450 MB of RAM and the Claude process about 1,169 MB. A rewrite saves less than 450 MB,
+  and a Rust shell still needs a web engine for the UI and the browser pane.
+- Chrome extension support relies on an Electron-only library
+  ([apps/desktop/package.json L58](https://github.com/paradevai/paradev/blob/8c06e97b5d61017bf061434a111c3bc0033377f4/apps/desktop/package.json#L58)).
+- A rewrite cuts us off from upstream fixes for good.
+
+## D-07 · 2026-11-17 · No Paradev servers, no server database
+
+Organon talks to no Paradev or Superset service. Its only data store is the local SQLite database
+the app already creates on install.
+
+- Reason: using their services without paying breaches their terms
+  ([paradev.com/terms](https://paradev.com/terms): fees, unauthorised access, termination). MIT
+  covers their code, not their services. Their analytics also identify the user by id, email and
+  name ([PostHogUserIdentifier.tsx L18–20](https://github.com/paradevai/paradev/blob/8c06e97b5d61017bf061434a111c3bc0033377f4/apps/desktop/src/renderer/components/PostHogUserIdentifier/PostHogUserIdentifier.tsx#L18-L20)).
+- Evidence that it is feasible: core data (projects, workspaces, worktrees, terminal sessions,
+  tasks) is already in local SQLite
+  ([packages/local-db](https://github.com/paradevai/paradev/tree/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/local-db)).
+  The cost is in sign-in and in the cloud calls the desktop makes; see
+  [research/paradev-analysis.md](../research/paradev-analysis.md).
+
+## D-08 · 2026-11-17 · GitHub Actions disabled on the repo
+
+- Reason: upstream ships 23 workflows, including production deploys, desktop releases and
+  dependency bots that need their secrets. Running them here would fail or spend our minutes.
+- State: Actions disabled through the API before the first push. Upstream workflows now sit in
+  `app/.github/`, where GitHub does not run them. Our own CI, when needed, goes in a root
+  `.github/workflows/` and Actions are switched on again only with the owner's approval.
+
+## D-09 · 2026-11-17 · Upstream code under `app/`
+
+The repo root holds our own docs and agent instructions, the same layout as our other projects.
+Upstream changes are merged into `app/` with a subtree merge: [tech/upstream-sync.md](../tech/upstream-sync.md).
+Upstream push is disabled locally (`git remote set-url --push upstream DISABLED`).
+
+## D-10 · 2026-11-17 · Rename what users and the OS see, keep internal names
+
+Phase 1 renames the product name, icons, app id, URL protocol, home directory, CLI name and any
+visible text. Internal package names (`@superset/*`), import paths and internal identifiers stay.
+
+- Reason: renaming thousands of imports would make every upstream sync conflict.
+- Revisit if we stop syncing with upstream.

@@ -1,0 +1,15 @@
+# Organon docs
+
+| Doc | What it holds |
+|---|---|
+| [plan/roadmap.md](plan/roadmap.md) | Phases 0–4, what each delivers, what is not planned. |
+| [plan/phase-1-rename-and-disconnect.md](plan/phase-1-rename-and-disconnect.md) | **Current phase.** Task list to rename the product and cut every connection to Paradev servers. |
+| [product/decisions.md](product/decisions.md) | Decision log with date, reason and evidence. |
+| [product/naming.md](product/naming.md) | Why "Organon", the names we checked, and the risk that comes with it. |
+| [research/paradev-analysis.md](research/paradev-analysis.md) | What we learned about Paradev before forking: architecture, cloud ties, telemetry, terms. |
+| [tech/upstream-sync.md](tech/upstream-sync.md) | How to pull upstream Paradev changes into `app/`. |
+
+Code references point at upstream commit
+[`0f39bae`](https://github.com/paradevai/paradev/commit/0f39bae78889d2d3f23510190b01d7fe67a979b9),
+the commit Organon was copied from. In this repo the same file lives under `app/`, for example
+upstream `apps/desktop/src/main/env.main.ts` is `app/apps/desktop/src/main/env.main.ts` here.

@@ -1,0 +1,104 @@
+# Phase 1 · Rename and disconnect
+
+**Status:** not started. **Upstream base:** `0f39bae`. Paths below are relative to `app/`; links go
+to the same file upstream.
+
+## Goal
+
+1. Organon builds from `app/` under its own name and identity, and runs **at the same time as** the
+   official Paradev on this laptop without sharing data, keychain entries, URL protocol or ports.
+2. Organon makes **no request** to any Paradev or Superset host.
+3. The core still works with no account: add a local project, create a workspace (worktree), run
+   Claude Code in its terminal, review the diff.
+
+Not in this phase: automations (phase 2), remote access (phase 3), role agents (phase 4), and every
+cloud-only feature (cloud workspaces, pages, channels, billing, leaderboard, mobile, integrations
+that sign in through their servers).
+
+## Step 1 · Baseline
+
+- [ ] Read `DEVELOPMENT.md` and `scripts/postinstall.sh` before installing (`package.json` runs it
+      as `postinstall`).
+- [ ] `bun install` with the Bun version in `.bun-version`, start the desktop app in dev mode, and
+      note what breaks with no Paradev sign-in.
+- [ ] Log every cloud tRPC procedure the app calls during a short smoke run (open app, add project,
+      create workspace, run Claude, view diff). This list decides the size of step 4.
+
+## Step 2 · Rename (identity)
+
+Rename what users and the OS see; keep internal package names (decision D-10). Suggested values are
+in [naming.md](../product/naming.md).
+
+| Item | Upstream value | Where |
+|---|---|---|
+| Product name | `Superset`. It names the app bundle, userData folder, logs and keychain entry, so leaving it unchanged would share them with the official app. | [apps/desktop/package.json L3](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/apps/desktop/package.json#L3), [electron-builder.ts L19–22](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/apps/desktop/electron-builder.ts#L19-L22) |
+| Display name | `Superset` | [env.main.ts L32](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/apps/desktop/src/main/env.main.ts#L32) |
+| App id | `com.superset.desktop`, `com.superset.desktop.canary` | [electron-builder.ts L50](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/apps/desktop/electron-builder.ts#L50), [electron-builder.canary.ts L28](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/apps/desktop/electron-builder.canary.ts#L28) |
+| URL protocol | `superset` (dev: `superset-<workspace>`) | [packages/shared/src/constants.ts L23–25](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/shared/src/constants.ts#L23-L25), [apps/desktop/src/shared/constants.ts L11–13](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/apps/desktop/src/shared/constants.ts#L11-L13) |
+| Home directory | `~/.paradev` (dev: `~/.paradev-<workspace>`) | [apps/desktop/src/main/lib/app-environment.ts L8–24](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/apps/desktop/src/main/lib/app-environment.ts#L8-L24) |
+| Per-project config folder | `.paradev` (legacy `.superset`) inside each project | [packages/shared/src/project-config/constants.ts L1–3](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/shared/src/project-config/constants.ts#L1-L3) |
+| Host-service port | `4879` | [packages/host-service/src/env.ts L25](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/host-service/src/env.ts#L25) |
+| CLI command | `superset` | find the CLI entry during this step |
+| Icons, logo, window title, About, menus, help and docs links | Paradev and Superset | find during this step |
+
+- [ ] Change every row above.
+- [ ] Decide per-project config: keep reading `.paradev` (shared with the official app) or move to
+      `.organon`. Record the choice in [decisions.md](../product/decisions.md).
+- [ ] Check how the app installs its Claude Code hooks into `~/.claude/settings.json`. Organon must
+      not overwrite or duplicate the official app's entries.
+- [ ] Keep `LICENSE.md` and its copyright line; add our notice next to it.
+
+## Step 3 · Cut connections
+
+Default service URLs live in
+[apps/desktop/src/main/env.main.ts L21–32](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/apps/desktop/src/main/env.main.ts#L21-L32).
+
+| Connection | Upstream default | Plan |
+|---|---|---|
+| API (tRPC, sign-in) | `https://api.paradev.com` | Local stub (step 4). |
+| Web app | `https://app.paradev.com` | Remove links. |
+| Marketing and docs | `https://<root domain>`, `docs.paradev.com` | Remove, or point to our docs. |
+| Streams | `https://streams.<root domain>`, `https://superset-stream.fly.dev` | Off. Check whether terminals need it locally. |
+| Relay | `https://relay.superset.sh` | Off. Phase 3 replaces it with Cloudflare Tunnel. |
+| Realtime | `https://realtime.superset.sh` | Off. |
+| PostHog | `https://us.i.posthog.com` | Remove the code paths, not only the key. |
+| Sentry | `SENTRY_DSN_DESKTOP`, `SENTRY_DSN_HOST_SERVICE` | Remove `apps/desktop/src/main/lib/sentry.ts`, `apps/desktop/src/renderer/lib/sentry.ts` and their callers. |
+| Auto-update | GitHub releases of paradevai/paradev ([auto-updater.ts L83–84](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/apps/desktop/src/main/lib/auto-updater.ts#L83-L84), [L564](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/apps/desktop/src/main/lib/auto-updater.ts#L564)) | Off. Also drop `publish` in [electron-builder.ts L61–64](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/apps/desktop/electron-builder.ts#L61-L64). |
+
+Hostnames found in `apps/desktop/src`, `packages/host-service/src` and `packages/shared/src` on
+2026-11-17 (counts include tests and comments): `app.superset.sh` 52, `superset.sh` 33,
+`paradev.com` 31, `docs.paradev.com` 26, `api.superset.sh` 25, `api.paradev.com` 12,
+`app.paradev.com` 10, `relay.superset.sh` 5, `docs.superset.sh` 5, `m.paradev.com` 4.
+
+- [ ] Every row above handled.
+- [ ] Every hostname above removed from runtime code (tests and fixtures may keep `example.com`).
+
+## Step 4 · Local account and local server stub
+
+- [ ] **Local account:** one local user and one local organization in the local SQLite database
+      (the `users` and `organizations` tables already exist in `packages/local-db`). The app opens
+      straight into the workspace view; the redirect to `/sign-in` in
+      [_authenticated/layout.tsx L77–103](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/apps/desktop/src/renderer/routes/_authenticated/layout.tsx#L77-L103)
+      no longer fires.
+- [ ] **Host service:** give it the local organization id, a local token and the local API address
+      instead of theirs ([packages/host-service/src/env.ts L11–26](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/host-service/src/env.ts#L11-L26)).
+- [ ] **Local stub:** point the cloud tRPC client at an in-process router that implements only the
+      procedures found in step 1. Every other procedure returns a clear "not available in Organon"
+      error, and its UI entry point is hidden. This keeps most of the 242 calling files unchanged.
+
+## Step 5 · Done when
+
+- [ ] Typecheck, lint and the specific tests of the touched packages pass.
+- [ ] The built app contains none of the hostnames from step 3 (grep the build output; licence text
+      may mention them).
+- [ ] A session of add project, create workspace, run Claude, view diff works while connections are
+      watched (for example `lsof -i -nP` on the Organon processes), and no connection goes to a
+      Paradev or Superset host.
+- [ ] Organon and the official Paradev run at the same time without clashing.
+- [ ] This file is ticked with dates and PR links; decisions are logged.
+
+## Unknown until step 1
+
+- How many of the 248 cloud procedures the kept features really call. The size of step 4, and so the
+  effort of this phase, depends on it.
+- Whether terminals or diffs need the streams or realtime services in local mode.
