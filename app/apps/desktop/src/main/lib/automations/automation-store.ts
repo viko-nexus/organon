@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 import type {
 	AutomationPromptSource,
+	AutomationRunErrorCode,
+	AutomationRunStatus,
 	AutomationScheduleConfig,
+	AutomationSessionKind,
 	automationPromptVersions as automationPromptVersionsTable,
 	automationRuns as automationRunsTable,
 	automations as automationsTable,
@@ -11,12 +14,27 @@ import type {
 	SelectAutomationTrigger,
 } from "@organon/local-db";
 import { nextOccurrenceAfter, rruleProblem } from "@organon/shared/rrule";
-import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import {
+	and,
+	desc,
+	eq,
+	gte,
+	inArray,
+	isNotNull,
+	isNull,
+	sql,
+} from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 const PROMPT_VERSION_BUCKET_MS = 600_000;
+const STATS_BUCKET_MS = 6 * 60 * 60 * 1000;
+const STATS_BUCKET_COUNT = 28;
+const FAILED_STATUSES: AutomationRunStatus[] = ["dispatch_failed"];
+const MISSED_STATUSES: AutomationRunStatus[] = ["skipped_offline"];
 
-export type AutomationDb = BaseSQLiteDatabase<"sync", unknown>;
+// Any schema: production passes the full local-db schema, tests a bare database.
+// biome-ignore lint/suspicious/noExplicitAny: drizzle's schema generic is invariant
+export type AutomationDb = BaseSQLiteDatabase<"sync", unknown, any>;
 
 export interface AutomationTables {
 	automations: typeof automationsTable;
@@ -100,6 +118,43 @@ export interface PromptVersionRecord {
 	restoredFromVersionId: string | null;
 	startedAt: Date;
 	updatedAt: Date;
+}
+
+export interface RunRecord {
+	id: string;
+	automationId: string;
+	automationName: string;
+	ownerUserId: string;
+	title: string;
+	status: AutomationRunStatus;
+	error: string | null;
+	errorCode: AutomationRunErrorCode | null;
+	createdAt: Date;
+	scheduledFor: Date | null;
+	dispatchedAt: Date | null;
+	hostId: string | null;
+	triggerKind: "schedule" | null;
+	v2WorkspaceId: string | null;
+	sessionKind: AutomationSessionKind | null;
+	chatSessionId: string | null;
+	terminalSessionId: string | null;
+	/** Opaque position for the next page: created time and id of this run. */
+	cursor: { createdAt: string; id: string };
+}
+
+export interface RunQuery {
+	automationId?: string;
+	status?: "all" | "failed" | "missed";
+	scope?: "all" | "mine";
+	cursor?: { createdAt: string; id: string };
+	limit: number;
+}
+
+export interface RunStats {
+	succeeded: number;
+	failed: number;
+	missed: number;
+	buckets: number[];
 }
 
 const NO_SCHEDULE: ScheduleSummary = {
@@ -670,6 +725,135 @@ export function createAutomationStore({
 					updatedAt: new Date(restored.updatedAt),
 				};
 			});
+		},
+		/** Runs newest first. Without an automation id, archived automations are left out. */
+		listRuns(query: RunQuery): RunRecord[] {
+			const { userId } = identity();
+			const cursorAt = query.cursor ? Number(query.cursor.createdAt) : null;
+			return db
+				.select({
+					id: automationRuns.id,
+					automationId: automationRuns.automationId,
+					automationName: automations.name,
+					ownerUserId: automations.ownerUserId,
+					title: automationRuns.title,
+					status: automationRuns.status,
+					error: automationRuns.error,
+					errorCode: automationRuns.errorCode,
+					createdAt: automationRuns.createdAt,
+					scheduledFor: automationRuns.scheduledFor,
+					dispatchedAt: automationRuns.dispatchedAt,
+					hostId: automationRuns.hostId,
+					triggerKind: automationTriggers.kind,
+					v2WorkspaceId: automationRuns.v2WorkspaceId,
+					sessionKind: automationRuns.sessionKind,
+					chatSessionId: automationRuns.chatSessionId,
+					terminalSessionId: automationRuns.terminalSessionId,
+				})
+				.from(automationRuns)
+				.innerJoin(automations, eq(automations.id, automationRuns.automationId))
+				.leftJoin(
+					automationTriggers,
+					eq(automationTriggers.id, automationRuns.triggerId),
+				)
+				.where(
+					and(
+						query.automationId
+							? eq(automationRuns.automationId, query.automationId)
+							: isNull(automations.archivedAt),
+						query.status === "failed"
+							? inArray(automationRuns.status, FAILED_STATUSES)
+							: query.status === "missed"
+								? inArray(automationRuns.status, MISSED_STATUSES)
+								: undefined,
+						query.scope === "mine"
+							? eq(automations.ownerUserId, userId)
+							: undefined,
+						query.cursor && cursorAt !== null && !Number.isNaN(cursorAt)
+							? sql`(${automationRuns.createdAt}, ${automationRuns.id}) < (${cursorAt}, ${query.cursor.id})`
+							: undefined,
+					),
+				)
+				.orderBy(desc(automationRuns.createdAt), desc(automationRuns.id))
+				.limit(query.limit)
+				.all()
+				.map((row) => ({
+					...row,
+					createdAt: new Date(row.createdAt),
+					scheduledFor: toDate(row.scheduledFor),
+					dispatchedAt: toDate(row.dispatchedAt),
+					cursor: { createdAt: String(row.createdAt), id: row.id },
+				}));
+		},
+
+		/** The newest run of each automation. */
+		latestRuns() {
+			const rows = db
+				.select({
+					automationId: automationRuns.automationId,
+					status: automationRuns.status,
+					createdAt: automationRuns.createdAt,
+					v2WorkspaceId: automationRuns.v2WorkspaceId,
+					sessionKind: automationRuns.sessionKind,
+					chatSessionId: automationRuns.chatSessionId,
+					terminalSessionId: automationRuns.terminalSessionId,
+					ownerUserId: automations.ownerUserId,
+				})
+				.from(automationRuns)
+				.innerJoin(automations, eq(automations.id, automationRuns.automationId))
+				.where(
+					sql`${automationRuns.createdAt} = (select max(latest.created_at) from automation_runs latest where latest.automation_id = ${automationRuns.automationId})`,
+				)
+				.orderBy(desc(automationRuns.id))
+				.all();
+			const seen = new Set<string>();
+			return rows
+				.filter((row) => {
+					if (seen.has(row.automationId)) return false;
+					seen.add(row.automationId);
+					return true;
+				})
+				.map((row) => ({ ...row, createdAt: new Date(row.createdAt) }));
+		},
+
+		/** Run totals for the last 7 days and 28 six-hour buckets, archived automations left out. */
+		runStats(): RunStats {
+			const baseBucket =
+				Math.floor(now() / STATS_BUCKET_MS) - (STATS_BUCKET_COUNT - 1);
+			const rows = db
+				.select({
+					bucket: sql<number>`cast(${automationRuns.createdAt} / ${STATS_BUCKET_MS} as integer)`,
+					status: automationRuns.status,
+					count: sql<number>`count(*)`,
+				})
+				.from(automationRuns)
+				.innerJoin(automations, eq(automations.id, automationRuns.automationId))
+				.where(
+					and(
+						gte(automationRuns.createdAt, baseBucket * STATS_BUCKET_MS),
+						isNull(automations.archivedAt),
+					),
+				)
+				.groupBy(sql`1`, automationRuns.status)
+				.all();
+			const stats: RunStats = {
+				succeeded: 0,
+				failed: 0,
+				missed: 0,
+				buckets: Array(STATS_BUCKET_COUNT).fill(0),
+			};
+			for (const row of rows) {
+				if (row.status === "dispatched") stats.succeeded += row.count;
+				else if (FAILED_STATUSES.includes(row.status))
+					stats.failed += row.count;
+				else if (MISSED_STATUSES.includes(row.status))
+					stats.missed += row.count;
+				const index = row.bucket - baseBucket;
+				if (index >= 0 && index < STATS_BUCKET_COUNT) {
+					stats.buckets[index] = (stats.buckets[index] ?? 0) + row.count;
+				}
+			}
+			return stats;
 		},
 	};
 }

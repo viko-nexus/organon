@@ -17,6 +17,7 @@ export function createLocalProcedures(
 	identity: LocalIdentity,
 	apiUrl: string,
 	persist: () => void = () => {},
+	extra: Record<string, LocalProcedure> = {},
 ): Record<string, LocalProcedure> {
 	const createdAt = new Date(identity.createdAt);
 	const organization = {
@@ -132,5 +133,6 @@ export function createLocalProcedures(
 		"v2Project.findByGitHubRemote": query(() => null),
 		"analytics.captureEvent": mutation(() => null),
 		"v2Workspace.trackCreated": mutation(() => null),
+		...extra,
 	};
 }

@@ -68,8 +68,11 @@ export function createLocalApiHandler(
 	identity: LocalIdentity,
 	apiUrl: string,
 	persist: () => void = () => {},
+	extra: Record<string, LocalProcedure> = {},
 ) {
-	const router = buildRouter(createLocalProcedures(identity, apiUrl, persist));
+	const router = buildRouter(
+		createLocalProcedures(identity, apiUrl, persist, extra),
+	);
 	const createdAt = identity.createdAt;
 	const sessionExpiresAt = new Date(
 		Date.parse(createdAt) + SESSION_DAYS * 24 * 60 * 60 * 1000,
@@ -218,9 +221,10 @@ export function startLocalApiServer(
 	identity: LocalIdentity,
 	apiUrl: string,
 	persist: () => void = () => {},
+	extra: Record<string, LocalProcedure> = {},
 ): Promise<Server> {
 	const url = new URL(apiUrl);
-	const handle = createLocalApiHandler(identity, url.origin, persist);
+	const handle = createLocalApiHandler(identity, url.origin, persist, extra);
 	const server = createServer(async (req, res) => {
 		const origin = req.headers.origin;
 		const cors: Record<string, string> = origin

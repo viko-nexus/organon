@@ -4,6 +4,7 @@ import {
 	saveOrganizationIds,
 	saveToken,
 } from "lib/trpc/routers/auth/utils/auth-functions";
+import { createLocalAutomations } from "../automations";
 import { loadOrCreateLocalIdentity, saveLocalIdentity } from "./identity";
 import { startLocalApiServer } from "./server";
 
@@ -53,8 +54,12 @@ export async function startLocalApi({
 	}
 
 	try {
-		const server = await startLocalApiServer(identity, apiUrl, () =>
-			saveLocalIdentity(homeDir, identity),
+		const automations = createLocalAutomations(identity);
+		const server = await startLocalApiServer(
+			identity,
+			apiUrl,
+			() => saveLocalIdentity(homeDir, identity),
+			automations.procedures,
 		);
 		console.log(`[local-api] serving ${url.origin}`);
 		return server;
