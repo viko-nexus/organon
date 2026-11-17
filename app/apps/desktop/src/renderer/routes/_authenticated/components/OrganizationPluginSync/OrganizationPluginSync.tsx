@@ -1,10 +1,10 @@
 import { FEATURE_FLAGS } from "@organon/shared/constants";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useEffect, useState } from "react";
 import { env } from "renderer/env.renderer";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { usePluginCatalog } from "renderer/hooks/usePluginCatalog";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { managedPluginsKey } from "./utils/managedPluginsKey";
 import { retryDelay } from "./utils/retryDelay";
 

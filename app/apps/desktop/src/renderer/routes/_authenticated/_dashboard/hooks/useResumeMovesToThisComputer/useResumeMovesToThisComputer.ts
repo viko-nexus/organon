@@ -1,7 +1,7 @@
 import { FEATURE_FLAGS } from "@organon/shared/constants";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useEffect, useRef } from "react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { runMoveOnComputer } from "../../utils/runMoveOnComputer";

@@ -1,7 +1,7 @@
 # Slack agent implementation status
 
 Source: the workspace's `plans/20260908-slack-agent-plan.html` (v13). The
-published page at https://app.superset.sh/page/slack-agent-plan-98cwoq could not
+published page at http://127.0.0.1:4890/page/slack-agent-plan-98cwoq could not
 be retrieved from this environment, so parity with the published version is
 unverified.
 

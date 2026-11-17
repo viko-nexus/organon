@@ -7,16 +7,16 @@
 
 export const FIRST_PARTY_MANIFESTS = {
 	"github": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "github",
 		"version": "1.0.4",
 		"description": "Work with issues, pull requests, and CI across your repositories.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"github",
@@ -56,16 +56,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		]
 	} as const,
 	"linear": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "linear",
 		"version": "1.5.6",
 		"description": "Plan and build products: create, search, and update Linear issues.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"linear",
@@ -105,16 +105,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		]
 	} as const,
 	"notion": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "notion",
 		"version": "1.0.6",
 		"description": "Search, read, and write your Notion workspace: pages, databases, and comments.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"notion",
@@ -151,16 +151,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		]
 	} as const,
 	"slack": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "slack",
 		"version": "1.2.5",
 		"description": "Search, read, and post across your Slack workspace: channels, DMs, and threads.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"slack",
@@ -184,16 +184,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		"skills": []
 	} as const,
 	"sentry": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "sentry",
 		"version": "1.0.3",
 		"description": "Debug with production error context: search issues, read stack traces, and manage alerts in Sentry.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"sentry",
@@ -230,16 +230,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		]
 	} as const,
 	"gmail": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "gmail",
 		"version": "1.1.7",
 		"description": "Read, search, send, and organize mail in your Gmail account.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"gmail",
@@ -263,16 +263,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		"skills": []
 	} as const,
 	"granola": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "granola",
 		"version": "1.0.3",
 		"description": "Recall what was said in your meetings: search, read, and query Granola notes and transcripts.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"granola",
@@ -309,16 +309,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		]
 	} as const,
 	"circleback": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "circleback",
 		"version": "1.0.3",
 		"description": "Meeting notes, action items, and transcripts from Circleback: search what was said and work what was captured.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"circleback",
@@ -359,16 +359,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		]
 	} as const,
 	"ynab": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "ynab",
 		"version": "1.0.2",
 		"description": "Track money in YNAB: accounts, categories, budgets, and transactions.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"ynab",
@@ -392,16 +392,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		"skills": []
 	} as const,
 	"autumn": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "autumn",
 		"version": "1.0.2",
 		"description": "Work with billing in Autumn: customers, plans, balances, and subscriptions.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"autumn",
@@ -429,16 +429,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		"skills": []
 	} as const,
 	"stripe": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "stripe",
 		"version": "1.0.3",
 		"description": "Work with payments in Stripe: trace charges and subscriptions, read billing data, and search Stripe's docs.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"stripe",
@@ -479,16 +479,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		]
 	} as const,
 	"superhuman": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "superhuman",
 		"version": "1.0.3",
 		"description": "Work your inbox from Superhuman: find and read threads, triage what needs you, draft replies in your voice, and schedule from your calendar.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"superhuman",
@@ -533,16 +533,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		]
 	} as const,
 	"neon": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "neon",
 		"version": "1.0.2",
 		"description": "Work with your Neon Postgres: inspect projects and branches, read schemas, and run SQL.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"neon",
@@ -575,16 +575,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		"skills": []
 	} as const,
 	"exa": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "exa",
 		"version": "1.0.3",
 		"description": "Search the web, companies, and people with Exa.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"exa",
@@ -608,16 +608,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		"skills": []
 	} as const,
 	"posthog": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "posthog",
 		"version": "1.0.2",
 		"description": "Ask PostHog about your product: query events and insights, look up people, and check feature flags.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"posthog",
@@ -650,16 +650,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		"skills": []
 	} as const,
 	"google-calendar": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "google-calendar",
 		"version": "1.0.2",
 		"description": "Read and manage your Google Calendar: find events, check free time, and schedule meetings.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"google",
@@ -683,16 +683,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		"skills": []
 	} as const,
 	"vercel": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "vercel",
 		"version": "1.0.2",
 		"description": "Work with Vercel: inspect projects and deployments, read build and runtime logs, and search Vercel's docs.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"vercel",
@@ -720,16 +720,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		"skills": []
 	} as const,
 	"resend": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "resend",
 		"version": "1.0.0",
 		"description": "Send and debug email with Resend: emails, domains, contacts, broadcasts, and inboxes.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"resend",
@@ -771,16 +771,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		]
 	} as const,
 	"peec": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "peec",
 		"version": "1.0.1",
 		"description": "Track your brand in AI search with Peec AI: visibility, cited sources, recommended actions, and AI crawler traffic.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"peec",
@@ -823,16 +823,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		]
 	} as const,
 	"sazabi": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "sazabi",
 		"version": "1.0.0",
 		"description": "Investigate production with Sazabi: ask questions about your logs and traces, triage issues, check deploys, build dashboards, and send app and coding-agent telemetry to Sazabi.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"sazabi",
@@ -894,16 +894,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		]
 	} as const,
 	"inngest": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "inngest",
 		"version": "1.0.0",
 		"description": "Debug and operate Inngest: inspect runs and traces, send events, invoke and rerun functions, and query Insights.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"inngest",
@@ -936,16 +936,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		"skills": []
 	} as const,
 	"supabase": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "supabase",
 		"version": "1.0.0",
 		"description": "Work with your Supabase projects: inspect tables, run SQL, apply migrations, read logs and advisors, and deploy Edge Functions.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"supabase",
@@ -979,16 +979,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		"skills": []
 	} as const,
 	"firecrawl": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "firecrawl",
 		"version": "1.0.0",
 		"description": "Turn the web into agent-ready data with Firecrawl: search, scrape, map, and crawl sites, and parse documents.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"firecrawl",
@@ -1021,16 +1021,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		"skills": []
 	} as const,
 	"ahrefs": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "ahrefs",
 		"version": "1.0.0",
 		"description": "Research SEO with Ahrefs: backlinks, organic keywords, rankings, site audits, and brand visibility in AI search.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"ahrefs",
@@ -1063,16 +1063,16 @@ export const FIRST_PARTY_MANIFESTS = {
 		"skills": []
 	} as const,
 	"wispr": {
-		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 		"name": "wispr",
 		"version": "1.0.0",
 		"description": "Recall your meetings with Wispr Flow: search notes, transcripts, scratchpad notes, and calendar events.",
 		"author": {
 			"name": "Organon",
-			"url": "https://paradev.com"
+			"url": "https://github.com/viko-nexus/organon"
 		},
-		"homepage": "https://docs.paradev.com",
-		"repository": "https://github.com/paradevai/paradev",
+		"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+		"repository": "https://github.com/viko-nexus/organon",
 		"license": "MIT",
 		"keywords": [
 			"wispr",

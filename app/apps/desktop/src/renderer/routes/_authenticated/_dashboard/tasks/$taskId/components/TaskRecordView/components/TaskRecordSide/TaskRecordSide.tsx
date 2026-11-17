@@ -1,8 +1,8 @@
 import { Trans } from "@lingui/react/macro";
 import { FEATURE_FLAGS } from "@organon/shared/constants";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { SiLinear } from "react-icons/si";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { CloudPullRequestRow } from "renderer/routes/_authenticated/_dashboard/components/CloudPullRequestRow";
 import { CloudSection } from "renderer/routes/_authenticated/_dashboard/components/CloudSection";
 import { ProjectPicker } from "renderer/routes/_authenticated/_dashboard/components/ProjectPicker";

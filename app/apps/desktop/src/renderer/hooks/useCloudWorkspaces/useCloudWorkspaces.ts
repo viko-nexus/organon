@@ -1,10 +1,10 @@
 import { FEATURE_FLAGS } from "@organon/shared/constants";
 import type { RouterOutputs } from "@organon/trpc";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useMemo } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useArchivingCloudWorkspaceIds } from "renderer/hooks/useArchivingCloudWorkspaceIds";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 
 export type CloudWorkspaceRow = RouterOutputs["cloudWorkspace"]["list"][number];
 

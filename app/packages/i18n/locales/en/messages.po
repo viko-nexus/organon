@@ -14482,8 +14482,8 @@ msgstr "The provider answered {0}."
 msgid "The provider refused it."
 msgstr "The provider refused it."
 
-msgid "The recovery period has ended. Contact support@paradev.com."
-msgstr "The recovery period has ended. Contact support@paradev.com."
+msgid "The recovery period has ended. Contact owner@organon.localhost."
+msgstr "The recovery period has ended. Contact owner@organon.localhost."
 
 msgid "The request failed."
 msgstr "The request failed."

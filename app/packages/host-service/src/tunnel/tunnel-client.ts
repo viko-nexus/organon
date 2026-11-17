@@ -8,7 +8,7 @@ import {
 } from "@organon/shared/tunnel-protocol";
 import ReconnectingWebSocket from "partysocket/ws";
 
-import { reportTunnelRescue } from "../sentry";
+import { reportTunnelRescue } from "../error-log";
 
 const PING_INTERVAL_MS = 30_000;
 const INBOUND_SILENCE_TIMEOUT_MS = 75_000;

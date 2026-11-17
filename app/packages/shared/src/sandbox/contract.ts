@@ -83,7 +83,7 @@ export const SANDBOX_DISPLAY = {
 } as const;
 
 /** Where `sync-assets` fetches by hash: `<base>/<sha256><suffix>`. */
-export const SANDBOX_ASSET_BASE_URL = "https://cdn.superset.sh/sandbox";
+export const SANDBOX_ASSET_BASE_URL = "http://127.0.0.1:4890/sandbox";
 
 /**
  * What the control plane writes into `sandbox.conf` when a workspace claims

@@ -1,8 +1,5 @@
 import "./globals.css";
 import "./styles/bundled-fonts";
-import { initSentry } from "./lib/sentry";
-
-initSentry();
 
 import { createRouter } from "@tanstack/react-router";
 import ReactDom from "react-dom/client";

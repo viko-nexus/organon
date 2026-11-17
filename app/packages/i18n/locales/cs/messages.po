@@ -14482,8 +14482,8 @@ msgstr "Poskytovatel odpověděl {0}."
 msgid "The provider refused it."
 msgstr "Poskytovatel jej odmítl."
 
-msgid "The recovery period has ended. Contact support@paradev.com."
-msgstr "Lhůta pro obnovení skončila. Napište na support@paradev.com."
+msgid "The recovery period has ended. Contact owner@organon.localhost."
+msgstr "Lhůta pro obnovení skončila. Napište na owner@organon.localhost."
 
 msgid "The request failed."
 msgstr "Požadavek selhal."

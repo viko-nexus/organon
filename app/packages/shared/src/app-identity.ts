@@ -21,17 +21,17 @@ export function readRootDomain(): string {
 	return (
 		process.env.NEXT_PUBLIC_ROOT_DOMAIN ||
 		process.env.EXPO_PUBLIC_ROOT_DOMAIN ||
-		"superset.sh"
+		"organon.localhost"
 	);
 }
 
 export const ROOT_DOMAIN = readRootDomain();
 
-// Production hosts. Unlike COMPANY.MARKETING_URL/DOCS_URL, they ignore per-deployment URL overrides.
-// The API keeps its host when the root domain changes: released clients and OAuth clients call it.
+// Organon has no hosted service: the API is the local server on this machine
+// (phase 1 step 4), and the project's own pages live in its repository.
 export const CANONICAL_URLS = {
-	MARKETING: `https://${ROOT_DOMAIN}`,
-	API: "https://api.superset.sh",
-	APP: `https://app.${ROOT_DOMAIN}`,
-	DOCS: `https://docs.${ROOT_DOMAIN}`,
+	MARKETING: "https://github.com/viko-nexus/organon",
+	API: "http://127.0.0.1:4890",
+	APP: "http://127.0.0.1:4890",
+	DOCS: "https://github.com/viko-nexus/organon/tree/main/docs",
 } as const;

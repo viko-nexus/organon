@@ -2,11 +2,11 @@ import { useLingui } from "@lingui/react/macro";
 import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { toast } from "@organon/ui/sonner";
 import { createFileRoute } from "@tanstack/react-router";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Redirect } from "renderer/components/Redirect";
 import { env } from "renderer/env.renderer";
 import { usePluginCatalog } from "renderer/hooks/usePluginCatalog";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { useInstallAfterConnect } from "renderer/routes/_authenticated/_dashboard/hooks/useInstallAfterConnect";
 import { PluginDetail } from "./components/PluginDetail";
 

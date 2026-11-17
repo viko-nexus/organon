@@ -28,7 +28,7 @@ test.each([
 	const connectPath = `/api/integrations/${provider}/connect?organizationId=${orgId}`;
 	const continuationPath = `/auth/integration-connect?provider=${provider}&organizationId=${orgId}`;
 	for (const origin of [
-		"https://api.paradev.com",
+		"http://127.0.0.1:4890",
 		"https://api.stage.paradev.com",
 	]) {
 		const beginOAuth = mock(
@@ -47,7 +47,7 @@ test.each([
 		);
 		expect(beginOAuth).not.toHaveBeenCalled();
 		const continuation = location(moved);
-		expect(continuation).toBe(`https://app.superset.sh${continuationPath}`);
+		expect(continuation).toBe(`http://127.0.0.1:4890${continuationPath}`);
 
 		const flag = mock(async () => true);
 		const legacyWeb = (url: string, signedIn: boolean) =>
@@ -61,7 +61,7 @@ test.each([
 			});
 		const signIn = new URL(location(await legacyWeb(continuation, false)));
 		expect(signIn.origin + signIn.pathname).toBe(
-			"https://app.superset.sh/sign-in",
+			"http://127.0.0.1:4890/sign-in",
 		);
 		expect(signIn.searchParams.get("redirect")).toBe(continuationPath);
 		const signInPage = new Response("existing sign-in");
@@ -80,7 +80,7 @@ test.each([
 			signIn.origin,
 		);
 		const oldApi = location(await legacyWeb(resumed.href, true));
-		expect(oldApi).toBe(`https://api.superset.sh${connectPath}`);
+		expect(oldApi).toBe(`http://127.0.0.1:4890${connectPath}`);
 		const memberCheck = mock(async () => {
 			expect(new URL(oldApi).searchParams.get("organizationId")).toBe(orgId);
 			return beginOAuth();
@@ -99,7 +99,7 @@ test.each([
 		expect(
 			await withDomainMove({
 				request: request(
-					`https://app.superset.sh/integrations/${provider}?error=not_configured`,
+					`http://127.0.0.1:4890/integrations/${provider}?error=not_configured`,
 				),
 				enabled: "true",
 				surface: "web",
@@ -116,7 +116,7 @@ test("handoff only carries the explicit org and provider, never credentials, sta
 		"&token=do-not-forward&state=do-not-forward&redirect=https://evil.test";
 	const originalFlow = mock(async () => new Response("should not start"));
 	const response = await withLegacyIntegrationConnect(
-		request(`https://api.paradev.com${connectPath}${credentials}`, {
+		request(`http://127.0.0.1:4890${connectPath}${credentials}`, {
 			headers: {
 				authorization: "Bearer do-not-forward",
 				cookie: "session=do-not-forward",
@@ -124,13 +124,13 @@ test("handoff only carries the explicit org and provider, never credentials, sta
 		}),
 		originalFlow,
 	);
-	expect(location(response)).toBe(`https://app.superset.sh${continuationPath}`);
+	expect(location(response)).toBe(`http://127.0.0.1:4890${continuationPath}`);
 	const isSignedIn = mock(async () => true);
 	const target = await continueLegacyIntegrationConnect(
-		request(`https://app.superset.sh${continuationPath}${credentials}`),
+		request(`http://127.0.0.1:4890${continuationPath}${credentials}`),
 		isSignedIn,
 	);
-	expect(location(target)).toBe(`https://api.superset.sh${connectPath}`);
+	expect(location(target)).toBe(`http://127.0.0.1:4890${connectPath}`);
 	expect(isSignedIn).toHaveBeenCalledTimes(1);
 	expect(originalFlow).not.toHaveBeenCalled();
 });
@@ -147,14 +147,12 @@ test("invalid or ambiguous organization input fails before session reads or OAut
 		const startOAuth = mock(async () => new Response("OAuth"));
 		const isSignedIn = mock(async () => true);
 		const api = await withLegacyIntegrationConnect(
-			request(
-				`https://api.paradev.com/api/integrations/sentry/connect?${query}`,
-			),
+			request(`http://127.0.0.1:4890/api/integrations/sentry/connect?${query}`),
 			startOAuth,
 		);
 		const web = await continueLegacyIntegrationConnect(
 			request(
-				`https://app.superset.sh/auth/integration-connect?provider=sentry&${query}`,
+				`http://127.0.0.1:4890/auth/integration-connect?provider=sentry&${query}`,
 			),
 			isSignedIn,
 		);
@@ -181,7 +179,7 @@ test("continuation accepts only one allowlisted provider", async () => {
 		const session = mock(async () => true);
 		const response = await continueLegacyIntegrationConnect(
 			request(
-				`https://app.superset.sh/auth/integration-connect?organizationId=${orgId}&${query}`,
+				`http://127.0.0.1:4890/auth/integration-connect?organizationId=${orgId}&${query}`,
 			),
 			session,
 		);
@@ -193,13 +191,13 @@ test("continuation accepts only one allowlisted provider", async () => {
 test("continuation rejects foreign hosts and spoofed forwarded hosts before reading a session", async () => {
 	const session = mock(async () => true);
 	for (const origin of [
-		"https://app.paradev.com",
+		"http://127.0.0.1:4890",
 		"https://app.stage.paradev.com",
 		"https://app.pr-1.paradev.com",
 		"http://localhost:3000",
-		"https://app.superset.sh:444",
+		"http://127.0.0.1:4890:444",
 		"http://app.superset.sh",
-		"https://app.superset.sh.evil.test",
+		"http://127.0.0.1:4890.evil.test",
 	]) {
 		const response = await continueLegacyIntegrationConnect(
 			request(`${origin}${continuationPath}`, {
@@ -211,7 +209,7 @@ test("continuation rejects foreign hosts and spoofed forwarded hosts before read
 	}
 	for (const header of ["host", "x-forwarded-host"]) {
 		const response = await continueLegacyIntegrationConnect(
-			request(`https://app.superset.sh${continuationPath}`, {
+			request(`http://127.0.0.1:4890${continuationPath}`, {
 				headers: { [header]: "evil.test" },
 			}),
 			session,
@@ -219,7 +217,7 @@ test("continuation rejects foreign hosts and spoofed forwarded hosts before read
 		expect(response.status).toBe(404);
 		const oauth = mock(async () => new Response("OAuth"));
 		const moved = await withLegacyIntegrationConnect(
-			request(`https://api.paradev.com${connectPath}`, {
+			request(`http://127.0.0.1:4890${connectPath}`, {
 				headers: { [header]: "evil.test" },
 			}),
 			oauth,
@@ -232,13 +230,13 @@ test("continuation rejects foreign hosts and spoofed forwarded hosts before read
 
 test("legacy, local, preview, foreign sources and unrelated provider starts keep the exact original response", async () => {
 	for (const url of [
-		`https://api.superset.sh${connectPath}`,
+		`http://127.0.0.1:4890${connectPath}`,
 		`http://localhost:3001${connectPath}`,
 		`https://api.pr-1.paradev.com${connectPath}`,
-		`https://api.paradev.com.evil.test${connectPath}`,
-		`https://api.paradev.com:444${connectPath}`,
+		`http://127.0.0.1:4890.evil.test${connectPath}`,
+		`http://127.0.0.1:4890:444${connectPath}`,
 		`http://api.paradev.com${connectPath}`,
-		`https://api.paradev.com/api/integrations/slack/connect?organizationId=${orgId}`,
+		`http://127.0.0.1:4890/api/integrations/slack/connect?organizationId=${orgId}`,
 	]) {
 		const original = new Response("legacy", { status: 403 });
 		const fallback = mock(async () => original);
@@ -259,7 +257,7 @@ test("new routes do not start OAuth or read sessions for non-GET requests", asyn
 		expect(
 			(
 				await withLegacyIntegrationConnect(
-					request(`https://api.paradev.com${connectPath}`, { method }),
+					request(`http://127.0.0.1:4890${connectPath}`, { method }),
 					oauth,
 				)
 			).status,
@@ -267,7 +265,7 @@ test("new routes do not start OAuth or read sessions for non-GET requests", asyn
 		expect(
 			(
 				await continueLegacyIntegrationConnect(
-					request(`https://app.superset.sh${continuationPath}`, { method }),
+					request(`http://127.0.0.1:4890${continuationPath}`, { method }),
 					session,
 				)
 			).status,

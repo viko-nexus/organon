@@ -10,11 +10,11 @@ import { CANONICAL_URLS } from "@organon/shared/constants";
 
 // The organon-cli OAuth client registers its paste redirect on this host only.
 // Keep it until the web/API migration moves the CLI to the new root domain.
-export const LEGACY_WEB_URL = "https://app.superset.sh";
+export const LEGACY_WEB_URL = "http://127.0.0.1:4890";
 
 export const env = {
-	RELAY_URL: process.env.RELAY_URL || "https://relay.superset.sh",
-	REALTIME_URL: process.env.REALTIME_URL || "https://realtime.superset.sh",
+	RELAY_URL: process.env.RELAY_URL || "http://127.0.0.1:4890",
+	REALTIME_URL: process.env.REALTIME_URL || "http://127.0.0.1:4890",
 	ORGANON_API_URL: process.env.ORGANON_API_URL || CANONICAL_URLS.API,
 	ORGANON_WEB_URL: process.env.ORGANON_WEB_URL || LEGACY_WEB_URL,
 	VERSION: process.env.ORGANON_VERSION || "0.0.0-dev",

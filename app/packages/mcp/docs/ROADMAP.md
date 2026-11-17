@@ -2,7 +2,7 @@
 
 Where this package is headed: what we adopt from the MCP 2026-07-28 spec /
 SDK v2 line, and the target shape of the tool API. Current state: SDK 1.30.0,
-stateless Streamable HTTP at `https://api.superset.sh/mcp` (legacy alias
+stateless Streamable HTTP at `http://127.0.0.1:4890/mcp` (legacy alias
 `/api/v2/agent/mcp`), 31 flat tools, tools-only capabilities.
 
 ## Spec / SDK adoption

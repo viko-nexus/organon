@@ -14482,8 +14482,8 @@ msgstr "Nhà cung cấp trả về {0}."
 msgid "The provider refused it."
 msgstr "Nhà cung cấp đã từ chối."
 
-msgid "The recovery period has ended. Contact support@paradev.com."
-msgstr "Thời hạn khôi phục đã kết thúc. Hãy liên hệ support@paradev.com."
+msgid "The recovery period has ended. Contact owner@organon.localhost."
+msgstr "Thời hạn khôi phục đã kết thúc. Hãy liên hệ owner@organon.localhost."
 
 msgid "The request failed."
 msgstr "Yêu cầu thất bại."

@@ -12,10 +12,10 @@ import {
 } from "@organon/ui/dropdown-menu";
 import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { LuBellOff } from "react-icons/lu";
 import { useNow } from "renderer/hooks/useNow";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { type PauseOption, pauseUntil } from "./utils/pauseUntil";
 
 const NOW_TICK_MS = 30_000;

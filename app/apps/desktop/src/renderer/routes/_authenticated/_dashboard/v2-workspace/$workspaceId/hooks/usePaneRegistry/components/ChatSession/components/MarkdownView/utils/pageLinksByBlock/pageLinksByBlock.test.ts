@@ -3,7 +3,7 @@ import { pageLinkFinder } from "../../../../../../utils/pageLinks";
 import { planMarkdown } from "../planMarkdown";
 import { pageLinksByBlock } from "./pageLinksByBlock";
 
-const WEB_URL = "https://app.superset.sh";
+const WEB_URL = "http://127.0.0.1:4890";
 const REPORT = `${WEB_URL}/page/quarterly-report-a3f9k`;
 const PLAN = `${WEB_URL}/page/launch-plan-b7c2d`;
 const find = pageLinkFinder(WEB_URL);

@@ -1,11 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
 import { FEATURE_FLAGS } from "@organon/shared/constants";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { PiChatsCircle, PiClockClockwise } from "react-icons/pi";
 import { TbGitPullRequest, TbNote, TbSmartHome } from "react-icons/tb";
 import { VscExtensions } from "react-icons/vsc";
 import { UpdatesPill } from "renderer/components/UpdatesPill";
 import { env } from "renderer/env.renderer";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { OrganonAnywhereButton } from "renderer/routes/_authenticated/_dashboard/components/OrganonAnywhereButton";
 import { RailButton } from "renderer/routes/_authenticated/_dashboard/components/RailButton";
 import { OrganizationDropdown } from "renderer/routes/_authenticated/_dashboard/components/TopBar/components/OrganizationDropdown";
@@ -24,7 +24,7 @@ export function NavigationRail() {
 		useFeatureFlagEnabled(FEATURE_FLAGS.CHANNELS) === true;
 	// `?? false`: the hook returns undefined until PostHog flags resolve.
 	// Dev builds bypass the flag — the local dev account isn't in the
-	// @superset.sh release condition.
+	// staff-email release condition.
 	const isPluginsEnabled =
 		(useFeatureFlagEnabled(FEATURE_FLAGS.PLUGINS) ?? false) ||
 		env.NODE_ENV === "development";

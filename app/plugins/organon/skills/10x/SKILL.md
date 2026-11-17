@@ -15,7 +15,7 @@ Teach the user the advanced Organon features they aren't using yet, grounded in 
 
 Run `bash scripts/audit.sh` from this skill's directory (`bash ${CLAUDE_SKILL_DIR}/scripts/audit.sh` in Claude Code). It runs `organon auth whoami`, `automations list`, `workspaces list` (the cloud for accounts with cloud workspaces, else this machine) and `workspaces list --local`, `agents list --local`, `hosts list`, `tasks list`, and `pages list` with `--json`, tolerating individual failures, and prints one JSON object.
 
-If the CLI is missing, offer to install it: `curl -fsSL https://paradev.com/cli/install.sh | sh`. If unauthenticated, `organon auth login`. If the audit is impossible, ask the user what their current workflow looks like and proceed from their answer.
+If the CLI is missing, offer to install it: `curl -fsSL https://github.com/viko-nexus/organon/cli/install.sh | sh`. If unauthenticated, `organon auth login`. If the audit is impossible, ask the user what their current workflow looks like and proceed from their answer.
 
 ## 2. Scorecard
 

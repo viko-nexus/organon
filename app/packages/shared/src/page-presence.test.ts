@@ -116,7 +116,7 @@ describe("pagePresenceUrl", () => {
 	test("dials the page's presence socket with a token or a guest id", () => {
 		expect(
 			pagePresenceUrl({
-				realtimeUrl: "https://realtime.superset.sh",
+				realtimeUrl: "http://127.0.0.1:4890",
 				pageId: "p1",
 				token: "jwt",
 			}),

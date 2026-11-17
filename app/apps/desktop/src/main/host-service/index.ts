@@ -10,7 +10,6 @@ import {
 	captureFatalStartupError,
 	createApp,
 	detachFromLaunchDirectory,
-	initSentry,
 	installProcessSafetyNet,
 	installUpgradeSocketGuard,
 	JwtApiAuthProvider,
@@ -43,8 +42,6 @@ const MANIFEST_RECLAIM_INTERVAL_MS = 15_000;
 type Server = ReturnType<typeof serve>;
 
 async function main(): Promise<void> {
-	initSentry({ organizationId: env.ORGANIZATION_ID });
-
 	// Whatever directory the app was launched from can be deleted while this
 	// host runs — a workspace worktree, most of all — and a process sitting in
 	// a deleted directory cannot start a worker thread (HOST-SERVICE-5D).

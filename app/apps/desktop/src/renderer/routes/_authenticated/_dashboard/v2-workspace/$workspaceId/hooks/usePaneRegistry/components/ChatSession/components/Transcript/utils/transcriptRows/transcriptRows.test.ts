@@ -17,7 +17,7 @@ import type {
 import { pageLinkFinder } from "../../../../../../utils/pageLinks";
 import { transcriptRows } from "./transcriptRows";
 
-const WEB_URL = "https://app.superset.sh";
+const WEB_URL = "http://127.0.0.1:4890";
 const REPORT = `${WEB_URL}/page/quarterly-report-a3f9k`;
 const find = pageLinkFinder(WEB_URL);
 

@@ -5,7 +5,7 @@ Five places. Miss one and it fails silently, or far from the change.
 ## 1. Set the secret
 
 ```bash
-gh secret set MY_VAR -R organonai/organon --body "value"
+gh secret set MY_VAR -R viko-nexus/organon --body "value"
 ```
 
 Always a secret, never a repo variable, even for something as unsecret as a
@@ -156,8 +156,8 @@ any future activation, including its merge/deployment warning.
 The production-only GitHub environment secret `MARKETING_WEB_URL` overrides
 `NEXT_PUBLIC_WEB_URL` only in the marketing deploy job. An absent or empty
 override retains the shared `NEXT_PUBLIC_WEB_URL` secret. Set the override to
-`https://app.paradev.com` when marketing traffic is ready to move; remove it or
-set it to `https://app.superset.sh` to roll back, then redeploy marketing.
+`http://127.0.0.1:4890` when marketing traffic is ready to move; remove it or
+set it to `http://127.0.0.1:4890` to roll back, then redeploy marketing.
 
 This is a workflow input, not an application environment variable. The app
 still receives its existing schema-validated `NEXT_PUBLIC_WEB_URL` at build

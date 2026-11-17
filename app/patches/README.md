@@ -162,7 +162,7 @@ also supplied upstream. Keep the behavioral IME tests and rerun the D2Coding
 before/after case against the upgraded package; do not drop coverage just
 because the implementation moved upstream.
 
-**IME evidence:** [PR #7488 actual-bundle before/after verification](https://app.superset.sh/page/pr-7488-verified-actual-xterm-bundles-before-and-a-nqp4nv).
+**IME evidence:** [PR #7488 actual-bundle before/after verification](http://127.0.0.1:4890/page/pr-7488-verified-actual-xterm-bundles-before-and-a-nqp4nv).
 The parent commit's patched xterm bundles and this PR's shipped bundles were
 compared in the real desktop app. The input uses CDP IME events, not a physical
 keyboard/input-method session.

@@ -1,4 +1,4 @@
-import { ROOT_DOMAIN } from "./app-identity";
+import { CANONICAL_URLS, ROOT_DOMAIN } from "./app-identity";
 import type { TriggerConfigInput } from "./automation-triggers";
 import { BRAND } from "./brand";
 import { OWN_ROOT_DOMAINS } from "./own-domains";
@@ -26,30 +26,38 @@ export const PROTOCOL_SCHEMES = {
 } as const;
 
 // Company
-// Root domain flips the whole brand at cutover. Default keeps superset.sh so
-// nothing changes until NEXT_PUBLIC_ROOT_DOMAIN is set. All
-// domain-derived URLs below build off this; social handles / GitHub / Discord
-// are external identities and are updated by hand on rebrand.
+// Organon has no public domain; ROOT_DOMAIN defaults to organon.localhost, which
+// only resolves to this machine. Links that used to point at a company site now
+// point at the project's repository.
 const SUPPORT_EMAIL = `support@${ROOT_DOMAIN}`;
 const MARKETING_URL =
-	process.env.NEXT_PUBLIC_MARKETING_URL || `https://${ROOT_DOMAIN}`;
+	process.env.NEXT_PUBLIC_MARKETING_URL || CANONICAL_URLS.MARKETING;
 const APP_STORE_ID = "6788926383";
 
 export const SOCIAL = {
 	GITHUB: {
-		handle: "github.com/paradevai/paradev",
-		url: "https://github.com/paradevai/paradev",
+		handle: "github.com/viko-nexus/organon",
+		url: "https://github.com/viko-nexus/organon",
 	},
-	X: { handle: "@organonai", url: "https://x.com/organonai" },
-	X_FORMER: { handle: "@organon_sh", url: "https://x.com/organon_sh" },
+	X: {
+		handle: "github.com/viko-nexus/organon",
+		url: "https://github.com/viko-nexus/organon",
+	},
+	X_FORMER: {
+		handle: "github.com/viko-nexus/organon",
+		url: "https://github.com/viko-nexus/organon",
+	},
 	LINKEDIN: {
-		handle: "linkedin.com/company/organonai",
-		url: "https://www.linkedin.com/company/organonai",
+		handle: "github.com/viko-nexus/organon",
+		url: "https://github.com/viko-nexus/organon",
 	},
-	YOUTUBE: { handle: "@organonai", url: "https://www.youtube.com/@organonai" },
+	YOUTUBE: {
+		handle: "github.com/viko-nexus/organon",
+		url: "https://github.com/viko-nexus/organon",
+	},
 	DISCORD: {
-		handle: "discord.gg/cZeD9WYcV7",
-		url: "https://discord.gg/cZeD9WYcV7",
+		handle: "github.com/viko-nexus/organon",
+		url: "https://github.com/viko-nexus/organon",
 	},
 } as const;
 
@@ -59,7 +67,7 @@ export const COMPANY = {
 	DOMAIN: ROOT_DOMAIN,
 	EMAIL_DOMAIN: `@${ROOT_DOMAIN}`,
 	GITHUB_URL: SOCIAL.GITHUB.url,
-	DOCS_URL: process.env.NEXT_PUBLIC_DOCS_URL || `https://docs.${ROOT_DOMAIN}`,
+	DOCS_URL: process.env.NEXT_PUBLIC_DOCS_URL || CANONICAL_URLS.DOCS,
 	MARKETING_URL,
 	TERMS_URL: `${MARKETING_URL}/terms`,
 	PRIVACY_URL: `${MARKETING_URL}/privacy`,
@@ -73,20 +81,20 @@ export const COMPANY = {
 	TEAM_MAIL_TO: `mailto:team@${ROOT_DOMAIN}`,
 	SALES_EMAIL: `sales@${ROOT_DOMAIN}`,
 	/** The founders' inbox, used as the press contact. Fixed rather than built from ROOT_DOMAIN. */
-	FOUNDERS_EMAIL: "founders@paradev.com",
-	FOUNDERS_MAIL_TO: "mailto:founders@paradev.com",
+	FOUNDERS_EMAIL: "owner@organon.localhost",
+	FOUNDERS_MAIL_TO: "mailto:owner@organon.localhost",
 	REPORT_ISSUE_URL: `${SOCIAL.GITHUB.url}/issues/new`,
 	DISCORD_URL: SOCIAL.DISCORD.url,
 	APP_STORE_ID,
 	APP_STORE_URL: `https://apps.apple.com/app/id${APP_STORE_ID}`,
-	STATUS_URL: `https://status.${ROOT_DOMAIN}`,
-	TRUST_URL: `https://trust.${ROOT_DOMAIN}`,
+	STATUS_URL: MARKETING_URL,
+	TRUST_URL: MARKETING_URL,
 	JOIN_US_URL: `${MARKETING_URL}/careers`,
 	/** The formal YC listing; product surfaces link here. `JOIN_US_URL` is our own marketing page. */
-	CAREERS_URL: "https://www.ycombinator.com/companies/organon/jobs",
+	CAREERS_URL: "https://github.com/viko-nexus/organon",
 } as const;
 
-// Staff keep their @superset.sh accounts after the root domain changes.
+// Accounts on the project's own email domain count as staff.
 export const STAFF_EMAIL_DOMAINS = [
 	...new Set([
 		COMPANY.EMAIL_DOMAIN,
@@ -102,7 +110,7 @@ export const OPEN_ROLES = [
 	{
 		title: "Founding Engineer",
 		location: "San Francisco, CA",
-		url: "https://www.ycombinator.com/companies/organon/jobs/Nd9luiP-founding-engineer",
+		url: "https://github.com/viko-nexus/organon/Nd9luiP-founding-engineer",
 	},
 ] as const;
 
@@ -221,7 +229,7 @@ export const FEATURE_FLAGS = {
 	SLACK_THREAD_FOLLOW_UPS: "slack-thread-follow-ups",
 	/**
 	 * Shows the Plugins page in the v2 dashboard sidebar. Audience is a
-	 * release condition on the flag (email contains @superset.sh, plus an
+	 * release condition on the flag (staff email domain, plus an
 	 * override for the local dev account, which is not on that domain) so
 	 * widening the rollout never needs a release. Everything the page does is
 	 * desktop-local; the flag controls visibility, not capability.

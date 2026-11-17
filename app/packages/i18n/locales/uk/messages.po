@@ -14476,8 +14476,8 @@ msgstr "Провайдер відповів {0}."
 msgid "The provider refused it."
 msgstr "Провайдер відхилив запит."
 
-msgid "The recovery period has ended. Contact support@paradev.com."
-msgstr "Період відновлення завершився. Зверніться на support@paradev.com."
+msgid "The recovery period has ended. Contact owner@organon.localhost."
+msgstr "Період відновлення завершився. Зверніться на owner@organon.localhost."
 
 msgid "The request failed."
 msgstr "Запит не вдався."

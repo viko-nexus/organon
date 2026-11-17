@@ -58,7 +58,7 @@ describe("syncPluginMcpServers", () => {
 		const servers = claudeServers();
 		expect(Object.keys(servers)).toEqual(["linear"]);
 		expect(servers.linear?.url).toBe(
-			"https://api.superset.sh/mcp/plugins/organon/linear",
+			"http://127.0.0.1:4890/mcp/plugins/organon/linear",
 		);
 	});
 

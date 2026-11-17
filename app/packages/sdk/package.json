@@ -2,14 +2,14 @@
 	"name": "@organon/sdk",
 	"version": "0.0.1-alpha.13",
 	"description": "TypeScript SDK for the Organon API",
-	"homepage": "https://paradev.com",
+	"homepage": "https://github.com/viko-nexus/organon",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/paradevai/paradev.git",
+		"url": "git+https://github.com/viko-nexus/organon.git",
 		"directory": "packages/sdk"
 	},
 	"bugs": {
-		"url": "https://github.com/paradevai/paradev/issues"
+		"url": "https://github.com/viko-nexus/organon/issues"
 	},
 	"keywords": [
 		"organon",
@@ -27,10 +27,6 @@
 			"types": "./src/index.ts",
 			"default": "./src/index.ts"
 		}
-	},
-	"publishConfig": {
-		"name": "@organon_sh/sdk",
-		"access": "public"
 	},
 	"scripts": {
 		"clean": "git clean -xdf .cache .turbo dist node_modules",

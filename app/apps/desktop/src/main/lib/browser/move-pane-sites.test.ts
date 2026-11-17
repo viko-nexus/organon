@@ -117,7 +117,7 @@ describe("movePaneSitesOnce", () => {
 		const to = store();
 		const run = move(from, to, join(dir, "copied"), [
 			"http://localhost:3000/a",
-			"https://app.paradev.com/x",
+			"http://127.0.0.1:4890/x",
 			"about:blank",
 		]);
 

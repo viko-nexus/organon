@@ -1,8 +1,8 @@
 import { FEATURE_FLAGS } from "../constants";
 
 const COOKIE = "__Secure-domain-move-id";
-const LEGACY_WEB = "https://app.superset.sh";
-const LEGACY_API = "https://api.superset.sh";
+const LEGACY_WEB = "http://127.0.0.1:4890";
+const LEGACY_API = "http://127.0.0.1:4890";
 const retained = [
 	"/",
 	"/api",
@@ -128,7 +128,7 @@ export function domainMoveTarget(
 			return null;
 	}
 	const target = new URL(
-		surface === "web" ? "https://app.paradev.com" : "https://api.paradev.com",
+		surface === "web" ? "http://127.0.0.1:4890" : "http://127.0.0.1:4890",
 	);
 	target.pathname = url.pathname;
 	target.search = url.search;

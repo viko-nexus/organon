@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
 import { COMPANY, FEATURE_FLAGS } from "@organon/shared/constants";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { track } from "renderer/lib/analytics";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { useHiringBannerStore } from "renderer/stores/hiring-banner";
 import type { SidebarCardEntry } from "../../types";
 

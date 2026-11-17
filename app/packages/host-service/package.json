@@ -105,7 +105,6 @@
 		"@organon/shared": "workspace:*",
 		"@organon/trpc": "workspace:*",
 		"@organon/workspace-fs": "workspace:*",
-		"@sentry/node": "10.68.0",
 		"@t3-oss/env-core": "0.13.11",
 		"@trpc/client": "11.16.0",
 		"@trpc/server": "11.16.0",

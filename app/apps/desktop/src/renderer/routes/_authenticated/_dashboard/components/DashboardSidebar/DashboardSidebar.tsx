@@ -10,7 +10,6 @@ import { OverflowFadeContainer } from "@organon/ui/overflow-fade-container";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HiOutlineCog6Tooth } from "react-icons/hi2";
 import {
@@ -25,6 +24,7 @@ import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { useHotkeyDisplay } from "renderer/hotkeys";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { OrganonAnywhereButton } from "renderer/routes/_authenticated/_dashboard/components/OrganonAnywhereButton";
 import { OrganizationDropdown } from "renderer/routes/_authenticated/_dashboard/components/TopBar/components/OrganizationDropdown";
 import { useIsChatSection } from "renderer/routes/_authenticated/_dashboard/hooks/useIsChatSection";

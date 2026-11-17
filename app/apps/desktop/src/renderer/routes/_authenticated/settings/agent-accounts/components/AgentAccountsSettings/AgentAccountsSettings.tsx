@@ -2,9 +2,9 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { Button } from "@organon/ui/button";
 import { Check, Plus } from "lucide-react";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useState } from "react";
 import { AgentIcon } from "renderer/components/AgentIcon";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import {
 	isConfigured,
 	useAgentCredential,

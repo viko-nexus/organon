@@ -67,7 +67,7 @@ test("a reopened chat shows its failed turn as one card, and Continue continues 
 		deriveTimeline(reduceMany(emptySnapshot(), stored)),
 		[],
 		new Set(),
-		pageLinkFinder("https://app.superset.sh"),
+		pageLinkFinder("http://127.0.0.1:4890"),
 	);
 	const status = rows.find((row) => row.kind === "turn_status");
 	if (status?.kind !== "turn_status") throw new Error("no status row");

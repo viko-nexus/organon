@@ -14482,8 +14482,8 @@ msgstr "El proveedor respondió {0}."
 msgid "The provider refused it."
 msgstr "El proveedor la rechazó."
 
-msgid "The recovery period has ended. Contact support@paradev.com."
-msgstr "El periodo de recuperación ha terminado. Escribe a support@paradev.com."
+msgid "The recovery period has ended. Contact owner@organon.localhost."
+msgstr "El periodo de recuperación ha terminado. Escribe a owner@organon.localhost."
 
 msgid "The request failed."
 msgstr "La solicitud falló."

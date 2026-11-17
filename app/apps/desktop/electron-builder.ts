@@ -57,13 +57,6 @@ const config: Configuration = {
 	// This enables proper channel-based auto-updates following electron-builder conventions
 	generateUpdatesFilesForAllChannels: true,
 
-	// Generate latest-mac.yml for auto-update (workflow handles actual upload)
-	publish: {
-		provider: "github",
-		owner: "organonai",
-		repo: "organon",
-	},
-
 	// Directories
 	directories: {
 		output: "release",

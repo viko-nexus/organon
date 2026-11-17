@@ -29,13 +29,6 @@ const config: Configuration = {
 	productName,
 	afterPack: localizeMacDisplayName(displayName),
 
-	publish: {
-		provider: "github",
-		owner: "organonai",
-		repo: "organon",
-		releaseType: "prerelease",
-	},
-
 	dmg: {
 		...baseConfig.dmg,
 		title: displayName,

@@ -17,7 +17,7 @@ export default defineConfig({
 			process.env.ORGANON_CLI_CHANNEL ?? "standalone",
 		),
 		"process.env.NEXT_PUBLIC_ROOT_DOMAIN": JSON.stringify(
-			process.env.NEXT_PUBLIC_ROOT_DOMAIN || "superset.sh",
+			process.env.NEXT_PUBLIC_ROOT_DOMAIN || "organon.localhost",
 		),
 	},
 	globals: {

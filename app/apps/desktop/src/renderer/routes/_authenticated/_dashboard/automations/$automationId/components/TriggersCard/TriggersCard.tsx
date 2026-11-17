@@ -10,12 +10,12 @@ import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import { nextOccurrenceAfter } from "@organon/shared/rrule";
 import type { RouterOutputs } from "@organon/trpc";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useRecentProjects } from "renderer/hooks/host-projects/useRecentProjects";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import type { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { DevicePicker } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker";
 import { ProjectPicker } from "../../../components/ProjectPicker";
 import type {

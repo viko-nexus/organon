@@ -69,7 +69,7 @@ const identity: SandboxIdentity = {
 	ORGANON_SANDBOX_ORGANIZATION_ID: randomUUID(),
 	ORGANON_SANDBOX_REPOSITORIES: JSON.stringify([
 		{
-			url: "https://github.com/paradevai/paradev.git",
+			url: "https://github.com/viko-nexus/organon.git",
 			branch: workingBranch,
 			baseBranch: "main",
 			path: ".",

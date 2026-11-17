@@ -1,14 +1,14 @@
 {
-	"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+	"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 	"name": "posthog",
 	"version": "1.0.2",
 	"description": "Ask PostHog about your product: query events and insights, look up people, and check feature flags.",
 	"author": {
 		"name": "Organon",
-		"url": "https://paradev.com"
+		"url": "https://github.com/viko-nexus/organon"
 	},
-	"homepage": "https://docs.paradev.com",
-	"repository": "https://github.com/paradevai/paradev",
+	"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+	"repository": "https://github.com/viko-nexus/organon",
 	"license": "MIT",
 	"keywords": ["posthog", "analytics", "events", "feature-flags", "product"],
 	"extensions": {

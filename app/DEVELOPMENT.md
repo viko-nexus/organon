@@ -1,6 +1,6 @@
 # Developing Organon
 
-This guide is for contributors building Organon from source. If you just want to use Organon, [download the macOS app](https://github.com/paradevai/paradev/releases/latest) instead.
+This guide is for contributors building Organon from source. If you just want to use Organon, [download the macOS app](https://github.com/viko-nexus/organon/releases/latest) instead.
 
 ## Prerequisites
 
@@ -16,7 +16,7 @@ macOS is the primary supported platform. Windows / Linux are untested.
 ## Run it from a Organon workspace
 
 ```bash
-git clone https://github.com/paradevai/paradev.git
+git clone https://github.com/viko-nexus/organon.git
 ```
 
 Add the clone to the installed Organon app and create a workspace for your

@@ -14,7 +14,7 @@ const remote: DashboardSidebarPort = {
 	label: null,
 	hostId: "h",
 	hostType: "remote-device",
-	hostUrl: "https://relay.superset.sh/hosts/org:m",
+	hostUrl: "http://127.0.0.1:4890/hosts/org:m",
 };
 
 function forward(status: PortForward["status"]): PortForward {

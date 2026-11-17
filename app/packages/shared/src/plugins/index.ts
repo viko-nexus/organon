@@ -4,7 +4,7 @@ import type { OrganizationRole } from "../auth/roles/roles";
 import { firstPartyManifest } from "./manifests.generated";
 
 export const DEFAULT_MARKETPLACE = "organon";
-export const DEFAULT_MARKETPLACE_REPO = "organonai/organon";
+export const DEFAULT_MARKETPLACE_REPO = "viko-nexus/organon";
 export const DEFAULT_MARKETPLACE_REF = "main";
 
 const ORGANIZATION_MARKETPLACE_PREFIX = "organization-";
@@ -305,12 +305,7 @@ export const ORGANON_MANAGED_SKILLS = [
 		name: "computer",
 		description: "Drive native desktop apps and system browsers",
 	},
-	{
-		name: "contribute",
-		description: "Set up an open-source contribution to Organon",
-	},
 	{ name: "doctor", description: "Diagnose and fix Organon problems" },
-	{ name: "feedback", description: "Report bugs and request features" },
 	{
 		name: "orchestrate",
 		description: "Coordinate multiple coding agents across workspaces",
@@ -331,7 +326,7 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		description: "Manage Organon workspaces, tasks, and automations",
 		interface: { displayName: "Organon", category: "Productivity" },
 		mcpServers: {
-			organon: { type: "http", url: "https://api.superset.sh/mcp" },
+			organon: { type: "http", url: "http://127.0.0.1:4890/mcp" },
 		},
 		skills: ORGANON_MANAGED_SKILLS.map((skill) => skill.name),
 		featured: true,
@@ -627,7 +622,7 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 	},
 ];
 
-export const ORGANON_API_URL = "https://api.superset.sh";
+export const ORGANON_API_URL = "http://127.0.0.1:4890";
 
 /**
  * Where an agent reaches a plugin whose tools run on someone's credential.

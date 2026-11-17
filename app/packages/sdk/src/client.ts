@@ -247,7 +247,7 @@ export class Organon {
 	 * API Client for interfacing with the Organon API.
 	 *
 	 * @param {string | undefined} [opts.apiKey=process.env['ORGANON_API_KEY'] ?? undefined]
-	 * @param {string} [opts.baseURL=process.env['ORGANON_BASE_URL'] ?? https://api.superset.sh] - Override the default base URL for the API.
+	 * @param {string} [opts.baseURL=process.env['ORGANON_BASE_URL'] ?? http://127.0.0.1:4890] - Override the default base URL for the API.
 	 * @param {number} [opts.timeout=1 minute] - The maximum amount of time (in milliseconds) the client will wait for a response before timing out.
 	 * @param {MergedRequestInit} [opts.fetchOptions] - Additional `RequestInit` options to be passed to `fetch` calls.
 	 * @param {Fetch} [opts.fetch] - Specify a custom `fetch` function implementation.
@@ -271,7 +271,7 @@ export class Organon {
 			apiKey,
 			organizationId,
 			...opts,
-			baseURL: baseURL || `https://api.superset.sh`,
+			baseURL: baseURL || `http://127.0.0.1:4890`,
 		};
 
 		this.baseURL = options.baseURL!;
@@ -341,7 +341,7 @@ export class Organon {
 	 * Check whether the base URL is set to its default.
 	 */
 	#baseURLOverridden(): boolean {
-		return this.baseURL !== "https://api.superset.sh";
+		return this.baseURL !== "http://127.0.0.1:4890";
 	}
 
 	protected defaultQuery(): Record<string, string | undefined> | undefined {

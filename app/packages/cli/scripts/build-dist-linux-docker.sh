@@ -36,9 +36,9 @@ docker run --rm --platform "$PLATFORM" \
   -e TARGET="$TARGET" \
   -e NODE_ARCH="$NODE_ARCH" \
   -e NODE_VERSION="$NODE_VERSION" \
-  -e RELAY_URL="${RELAY_URL:-https://relay.superset.sh}" \
-  -e ORGANON_API_URL="${ORGANON_API_URL:-https://api.superset.sh}" \
-  -e ORGANON_WEB_URL="${ORGANON_WEB_URL:-https://app.superset.sh}" \
+  -e RELAY_URL="${RELAY_URL:-http://127.0.0.1:4890}" \
+  -e ORGANON_API_URL="${ORGANON_API_URL:-http://127.0.0.1:4890}" \
+  -e ORGANON_WEB_URL="${ORGANON_WEB_URL:-http://127.0.0.1:4890}" \
   -e NEXT_PUBLIC_ROOT_DOMAIN="${NEXT_PUBLIC_ROOT_DOMAIN:-}" \
   "oven/bun:${BUN_VERSION}" bash -euxc '
     apt-get update -qq

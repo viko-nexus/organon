@@ -14482,8 +14482,8 @@ msgstr "提供商回應了{0}。"
 msgid "The provider refused it."
 msgstr "提供商拒絕了它。"
 
-msgid "The recovery period has ended. Contact support@paradev.com."
-msgstr "恢復期已結束。請聯絡support@paradev.com。"
+msgid "The recovery period has ended. Contact owner@organon.localhost."
+msgstr "恢復期已結束。請聯絡owner@organon.localhost。"
 
 msgid "The request failed."
 msgstr "請求失敗。"

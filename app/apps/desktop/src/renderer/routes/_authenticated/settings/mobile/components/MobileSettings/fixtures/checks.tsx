@@ -11,7 +11,7 @@ let remoteLoading = false;
 let remotePending = false;
 let flags: string[] | undefined = [];
 let enabled: boolean | undefined = true;
-mock.module("posthog-js/react", () => ({
+mock.module("renderer/lib/feature-flags", () => ({
 	useActiveFeatureFlags: () => flags,
 	useFeatureFlagEnabled: () => enabled,
 }));

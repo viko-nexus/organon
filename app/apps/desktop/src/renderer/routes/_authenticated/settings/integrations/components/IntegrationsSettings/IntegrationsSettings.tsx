@@ -7,7 +7,6 @@ import {
 import { Badge } from "@organon/ui/badge";
 import { Button } from "@organon/ui/button";
 import { Skeleton } from "@organon/ui/skeleton";
-import { useFeatureFlagPayload } from "posthog-js/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BsMicrosoftTeams } from "react-icons/bs";
 import { FaGithub, FaGoogle, FaSlack } from "react-icons/fa";
@@ -22,6 +21,7 @@ import { env } from "renderer/env.renderer";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { useFeatureFlagPayload } from "renderer/lib/feature-flags";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
 import {

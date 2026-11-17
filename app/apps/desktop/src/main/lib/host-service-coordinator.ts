@@ -38,7 +38,6 @@ import {
 	MAX_HOST_LOG_BYTES,
 	openRotatingLogFd,
 	pollHealthCheck,
-	redactCrashTail,
 } from "./host-service-utils";
 import { localDb } from "./local-db";
 
@@ -152,13 +151,6 @@ interface ProcessIdentity {
  * smaller window would evict the assertion line and every app log before it.
  */
 const MAX_OUTPUT_TAIL_BYTES = 16_384;
-
-/**
- * `exit` fires before the child's piped stdio has drained, so the crash report
- * waits this long for the last output — a native abort message is written on
- * the way down and would otherwise be missed.
- */
-const CRASH_REPORT_FLUSH_MS = 500;
 
 // High, uncommon user-space range: above usual web/dev server ports and below
 // macOS's default ephemeral range, while still falling back if occupied.
@@ -1216,36 +1208,6 @@ export class HostServiceCoordinator extends EventEmitter {
 		const cause =
 			signal != null ? `signal ${signal}` : `exit code ${code ?? "unknown"}`;
 		log.error(`[host-service:${organizationId}] crashed (${cause})`);
-		// The child cannot report its own death for hard kills (SIGSEGV, OOM),
-		// so the supervisor is the only place these are observable. Imported
-		// lazily: a static @sentry/electron import needs electron APIs the
-		// coordinator tests' stub does not provide.
-		const respawnAttempts = this.respawns.get(organizationId)?.attempts ?? 0;
-		const flushTimer = setTimeout(() => {
-			void import("@sentry/electron/main")
-				.then((Sentry) =>
-					Sentry.captureMessage(`host-service crashed (${cause})`, {
-						level: "error",
-						tags: {
-							exit_code: String(code ?? "none"),
-							exit_signal: signal ?? "none",
-						},
-						extra: {
-							organizationId,
-							respawnAttempts,
-							pid: childPid,
-							version: app.getVersion(),
-							uptimeMs: Date.now() - current.spawnedAt,
-							outputTail: redactCrashTail(current.outputTail, {
-								secrets: current.redactions,
-								homeDir: os.homedir(),
-							}),
-						},
-					}),
-				)
-				.catch(() => {});
-		}, CRASH_REPORT_FLUSH_MS);
-		flushTimer.unref?.();
 		this.scheduleRespawn(organizationId, cause);
 	}
 

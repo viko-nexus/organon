@@ -13,7 +13,7 @@ Take `$ARGUMENTS` as `<id-or-slug> [action]`.
 - If `<id-or-slug>` is missing, ask the user via `AskUserQuestion`. Optionally call `organon automations list --json | jq -r '.[] | "\(.slug)\t\(.name)"'` and present recent automations as choices.
 - If `[action]` is missing, default to `edit`.
 
-The CLI is required for all actions below; there's no MCP equivalent for the editor round-trip, and the run/logs flows benefit from CLI's argument parsing. If `organon` isn't on PATH, tell the user to install it: `curl -fsSL https://paradev.com/cli/install.sh | sh`.
+The CLI is required for all actions below; there's no MCP equivalent for the editor round-trip, and the run/logs flows benefit from CLI's argument parsing. If `organon` isn't on PATH, tell the user to install it: `curl -fsSL https://github.com/viko-nexus/organon/cli/install.sh | sh`.
 
 ## Dispatch
 

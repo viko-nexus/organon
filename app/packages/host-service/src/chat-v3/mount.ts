@@ -26,7 +26,7 @@ import {
 import { HOST_CHAT_RESUME_MARKER_FILE } from "@organon/shared/host-version";
 import type { Hono, MiddlewareHandler } from "hono";
 import type { HostDb } from "../db";
-import { reportAttachmentResolveFailure } from "../sentry";
+import { reportAttachmentResolveFailure } from "../error-log";
 import { storedChatConfig } from "../trpc/router/agents/agents";
 import { importCloudAttachments } from "../trpc/router/attachments/attachments";
 import type { ApiClient } from "../types";

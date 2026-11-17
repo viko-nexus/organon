@@ -29,13 +29,13 @@ describe("PLUGIN_CATALOG", () => {
 });
 
 describe("isServerSatisfiedExternally", () => {
-	const proxy = "https://api.superset.sh/mcp/plugins/organon/linear";
+	const proxy = "http://127.0.0.1:4890/mcp/plugins/organon/linear";
 	const linear = { type: "http", url: proxy } as const;
 
 	test("a user's Organon MCP entry does not satisfy a proxied plugin", () => {
 		expect(
 			isServerSatisfiedExternally("linear", linear, [
-				{ name: "organon", url: "https://api.superset.sh/mcp" },
+				{ name: "organon", url: "http://127.0.0.1:4890/mcp" },
 			]),
 		).toBe(false);
 	});
@@ -66,11 +66,11 @@ describe("isServerSatisfiedExternally", () => {
 		expect(
 			isServerSatisfiedExternally(
 				"organon",
-				{ type: "http", url: "https://api.superset.sh/mcp" },
+				{ type: "http", url: "http://127.0.0.1:4890/mcp" },
 				[
 					{
 						name: "organon-mcp",
-						url: "https://api.superset.sh/api/v2/agent/mcp",
+						url: "http://127.0.0.1:4890/api/v2/agent/mcp",
 					},
 				],
 			),

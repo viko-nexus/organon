@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { pageLinkFinder } from "./pageLinks";
 
-const WEB_URL = "https://app.superset.sh";
+const WEB_URL = "http://127.0.0.1:4890";
 const REPORT = `${WEB_URL}/page/quarterly-report-a3f9k`;
 const PLAN = `${WEB_URL}/page/launch-plan-b7c2d`;
 
@@ -50,7 +50,7 @@ describe("pageLinkFinder", () => {
 	});
 
 	test("finds a page on the web origin's twin on the other root domain", () => {
-		const twin = "https://app.paradev.com/page/quarterly-report-a3f9k";
+		const twin = "http://127.0.0.1:4890/page/quarterly-report-a3f9k";
 		expect(find(`See ${twin}`)).toEqual([
 			{ slug: "quarterly-report-a3f9k", url: twin },
 		]);

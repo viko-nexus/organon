@@ -1,14 +1,14 @@
 {
-	"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+	"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 	"name": "notion",
 	"version": "1.0.6",
 	"description": "Search, read, and write your Notion workspace: pages, databases, and comments.",
 	"author": {
 		"name": "Organon",
-		"url": "https://paradev.com"
+		"url": "https://github.com/viko-nexus/organon"
 	},
-	"homepage": "https://docs.paradev.com",
-	"repository": "https://github.com/paradevai/paradev",
+	"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+	"repository": "https://github.com/viko-nexus/organon",
 	"license": "MIT",
 	"keywords": ["notion", "docs", "notes", "knowledge-base", "wiki"],
 	"extensions": {

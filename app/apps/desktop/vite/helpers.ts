@@ -130,13 +130,12 @@ export function linguiMacroPlugin(): Plugin {
  */
 function connectSrcOrigins(): string {
 	const origins = [
-		process.env.NEXT_PUBLIC_API_URL || "https://api.paradev.com",
+		process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:4890",
 		process.env.NEXT_PUBLIC_MARKETING_URL ||
-			`https://${process.env.NEXT_PUBLIC_ROOT_DOMAIN || "superset.sh"}`,
-		process.env.RELAY_URL || "https://relay.superset.sh",
-		process.env.REALTIME_URL || "https://realtime.superset.sh",
-		process.env.SANDBOX_GATE_ORIGIN ||
-			"https://*.sandbox.supersetusercontent.com",
+			`https://${process.env.NEXT_PUBLIC_ROOT_DOMAIN || "organon.localhost"}`,
+		process.env.RELAY_URL || "http://127.0.0.1:4890",
+		process.env.REALTIME_URL || "http://127.0.0.1:4890",
+		process.env.SANDBOX_GATE_ORIGIN || "https://*.sandbox.organon.localhost",
 		process.env.R2_ENDPOINT || "https://*.r2.cloudflarestorage.com",
 	];
 	return withOwnDomainTwins(

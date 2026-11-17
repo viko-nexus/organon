@@ -4,10 +4,10 @@ import { Button } from "@organon/ui/button";
 import { Label } from "@organon/ui/label";
 import { Switch } from "@organon/ui/switch";
 import { cn } from "@organon/ui/utils";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HiArrowPath, HiCheck, HiPlay, HiPlus, HiStop } from "react-icons/hi2";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 import {

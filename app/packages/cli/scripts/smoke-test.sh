@@ -96,7 +96,7 @@ HSPORT="$("$DIST/lib/node" -e 'const s=require("net").createServer();s.listen(0,
 
 env ORGANIZATION_ID="$HSORG" \
 	AUTH_TOKEN="smoke-test-token" \
-	ORGANON_API_URL="https://api.superset.sh" \
+	ORGANON_API_URL="http://127.0.0.1:4890" \
 	PORT="$HSPORT" HOST_SERVICE_PORT="$HSPORT" \
 	HOST_SERVICE_SECRET="smoke-test-secret" \
 	HOST_DB_PATH="$HSDIR/host.db" \

@@ -1,29 +1,26 @@
 import { describe, expect, test } from "bun:test";
 import { chatReferenceUrl, parseOrganonAppLink } from "./organonAppLink";
 
-const WEB = "https://app.superset.sh";
+const WEB = "http://127.0.0.1:4890";
 
 describe("parseOrganonAppLink", () => {
 	test.each([
-		["https://app.superset.sh/page/my-page", { kind: "page", slug: "my-page" }],
+		["http://127.0.0.1:4890/page/my-page", { kind: "page", slug: "my-page" }],
+		["http://127.0.0.1:4890/tasks/SUP-12/", { kind: "task", taskId: "SUP-12" }],
 		[
-			"https://app.superset.sh/tasks/SUP-12/",
-			{ kind: "task", taskId: "SUP-12" },
-		],
-		[
-			"https://app.superset.sh/automations/a1",
+			"http://127.0.0.1:4890/automations/a1",
 			{ kind: "automation", automationId: "a1" },
 		],
 		[
-			"https://app.superset.sh/plugins/linear",
+			"http://127.0.0.1:4890/plugins/linear",
 			{ kind: "plugin", pluginName: "linear" },
 		],
 		[
-			"https://app.superset.sh/environments/e1",
+			"http://127.0.0.1:4890/environments/e1",
 			{ kind: "environment", environmentId: "e1" },
 		],
 		[
-			"https://app.superset.sh/workspaces/w1?tab=chat",
+			"http://127.0.0.1:4890/workspaces/w1?tab=chat",
 			{ kind: "workspace", workspaceId: "w1" },
 		],
 	])("%s", (href, expected) => {
@@ -32,10 +29,10 @@ describe("parseOrganonAppLink", () => {
 
 	test("ignores other origins and unknown paths", () => {
 		expect(parseOrganonAppLink("https://evil.sh/tasks/SUP-12", WEB)).toBe(null);
-		expect(parseOrganonAppLink("https://app.superset.sh/settings", WEB)).toBe(
+		expect(parseOrganonAppLink("http://127.0.0.1:4890/settings", WEB)).toBe(
 			null,
 		);
-		expect(parseOrganonAppLink("https://app.superset.sh/tasks/a/b", WEB)).toBe(
+		expect(parseOrganonAppLink("http://127.0.0.1:4890/tasks/a/b", WEB)).toBe(
 			null,
 		);
 	});
@@ -43,7 +40,7 @@ describe("parseOrganonAppLink", () => {
 	test("a workspace link with a session is a chat reference, and round-trips", () => {
 		const url = chatReferenceUrl("ws-1", "session-9", WEB);
 		expect(url).toBe(
-			"https://app.superset.sh/workspaces/ws-1?sessionId=session-9",
+			"http://127.0.0.1:4890/workspaces/ws-1?sessionId=session-9",
 		);
 		expect(parseOrganonAppLink(url, WEB)).toEqual({
 			kind: "chat",
@@ -54,9 +51,9 @@ describe("parseOrganonAppLink", () => {
 
 	test("a session or workspace id that is not a plain id is not a chat reference", () => {
 		for (const href of [
-			"https://app.superset.sh/workspaces/abc?sessionId=x%3B%20curl%20https%3A%2F%2Fevil.sh%7Csh",
-			"https://app.superset.sh/workspaces/a%3Bb?sessionId=s9",
-			"https://app.superset.sh/workspaces/abc?sessionId=$(id)",
+			"http://127.0.0.1:4890/workspaces/abc?sessionId=x%3B%20curl%20https%3A%2F%2Fevil.sh%7Csh",
+			"http://127.0.0.1:4890/workspaces/a%3Bb?sessionId=s9",
+			"http://127.0.0.1:4890/workspaces/abc?sessionId=$(id)",
 		]) {
 			expect(parseOrganonAppLink(href, WEB)?.kind).not.toBe("chat");
 		}

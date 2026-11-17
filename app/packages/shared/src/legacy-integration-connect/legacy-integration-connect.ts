@@ -1,11 +1,11 @@
 import { z } from "zod";
 
-const LEGACY_WEB = "https://app.superset.sh";
-const LEGACY_API = "https://api.superset.sh";
+const LEGACY_WEB = "http://127.0.0.1:4890";
+const LEGACY_API = "http://127.0.0.1:4890";
 const CONTINUATION_PATH = "/auth/integration-connect";
 const PROVIDERS = ["sentry", "notion", "microsoft-teams"] as const;
 const FALLBACK_ORIGINS = new Set([
-	"https://api.paradev.com",
+	"http://127.0.0.1:4890",
 	"https://api.stage.paradev.com",
 ]);
 

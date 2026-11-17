@@ -20,7 +20,7 @@ export {
 export { toFile, type Uploadable } from "./core/uploads";
 
 // Resource classes + their data shapes — bare top-level exports so consumers
-// can `import { type Task } from '@organon_sh/sdk'` without going through
+// can `import { type Task } from '@organon/sdk'` without going through
 // the `Organon` namespace.
 export {
 	type AgentCreateParams,

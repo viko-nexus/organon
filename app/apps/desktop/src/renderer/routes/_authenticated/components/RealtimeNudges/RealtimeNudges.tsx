@@ -16,12 +16,12 @@ import {
 	realtimeNudgesPath,
 } from "@organon/shared/realtime";
 import { createRelaySocket } from "@organon/workspace-client";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useEffect } from "react";
 import { env } from "renderer/env.renderer";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { ensureFreshJwt } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { useBoxPressureStore } from "renderer/stores/box-pressure";
 import { useOrgPresenceStore } from "renderer/stores/org-presence";
 

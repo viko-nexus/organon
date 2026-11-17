@@ -1,7 +1,7 @@
 import { FEATURE_FLAGS } from "@organon/shared/constants";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { env } from "renderer/env.renderer";
 import { useIsOrganizationAdmin } from "renderer/hooks/useIsOrganizationAdmin";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 
 export function usePluginsSettingsVisible(): boolean {
 	const pluginsFlag = useFeatureFlagEnabled(FEATURE_FLAGS.PLUGINS);

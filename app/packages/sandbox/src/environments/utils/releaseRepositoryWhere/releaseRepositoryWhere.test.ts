@@ -35,7 +35,7 @@ test("finds the connected release repository regardless of GitHub name casing", 
 		db
 			.select({ id: repositories.id })
 			.from(repositories)
-			.where(releaseRepositoryWhere("production-org", "organonai/organon"))
+			.where(releaseRepositoryWhere("production-org", "viko-nexus/organon"))
 			.all(),
 	).toEqual([{ id: "connected" }]);
 });

@@ -5,10 +5,10 @@
 	"description": "Use Organon and its `organon` CLI to spawn agents, create workspaces, manage tasks, and schedule automations from Claude Code.",
 	"author": {
 		"name": "Organon",
-		"url": "https://paradev.com"
+		"url": "https://github.com/viko-nexus/organon"
 	},
-	"homepage": "https://docs.paradev.com",
-	"repository": "https://github.com/paradevai/paradev",
+	"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+	"repository": "https://github.com/viko-nexus/organon",
 	"license": "MIT",
 	"keywords": [
 		"organon",

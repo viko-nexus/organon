@@ -1,4 +1,0 @@
-interface:
-  display_name: "Organon Feedback"
-  short_description: "Report a Organon bug, feature request, or feedback privately or on GitHub"
-  default_prompt: "Use $organon-feedback to report this to the Organon team."

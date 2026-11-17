@@ -15,7 +15,6 @@
 
 import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
-import * as Sentry from "@sentry/node";
 
 let safetyNetInstalled = false;
 
@@ -60,6 +59,5 @@ export function installProcessSafetyNet(): void {
 
 	process.on("unhandledRejection", (reason) => {
 		console.error("[host-service] unhandledRejection — staying up", { reason });
-		Sentry.captureException(reason);
 	});
 }

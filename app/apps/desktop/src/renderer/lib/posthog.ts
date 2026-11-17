@@ -1,35 +1,29 @@
-import posthogFull from "posthog-js/dist/module.full.no-external";
-import type { PostHog } from "posthog-js/react";
-import { env } from "../env.renderer";
+/**
+ * Organon sends no analytics and reads no remote feature flags. This client
+ * keeps the call sites working and does nothing; every flag is off.
+ */
+type Properties = object;
 
-// Cast to standard PostHog type for compatibility with posthog-js/react
-export const posthog = posthogFull as unknown as PostHog;
+export const posthog = {
+	capture(_event: string, _properties?: Properties): void {},
+	identify(_distinctId: string, _properties?: Properties): void {},
+	register(_properties: Properties): void {},
+	reset(): void {},
+	setPersonProperties(_set?: Properties, _setOnce?: Properties): void {},
+	setPersonPropertiesForFlags(
+		_properties: Properties,
+		_reload?: boolean,
+	): void {},
+	reloadFeatureFlags(): void {},
+	isFeatureEnabled(_flag: string, _options?: object): boolean {
+		return false;
+	},
+	opt_in_capturing(): void {},
+	opt_out_capturing(): void {},
+	people: {
+		set(_properties: Properties): void {},
+		set_once(_properties: Properties): void {},
+	},
+};
 
-export function initPostHog() {
-	if (!env.NEXT_PUBLIC_POSTHOG_KEY) {
-		console.log("[posthog] No key configured, skipping");
-		return;
-	}
-
-	posthogFull.init(env.NEXT_PUBLIC_POSTHOG_KEY, {
-		api_host: env.NEXT_PUBLIC_POSTHOG_HOST,
-		defaults: "2025-11-30",
-		capture_pageview: false,
-		capture_pageleave: false,
-		capture_exceptions: true,
-		person_profiles: "always",
-		persistence: "localStorage",
-		debug: false,
-	});
-
-	posthogFull.register({
-		app_name: "desktop",
-		// Saved insights still split desktop traffic on `surface`; v1 is gone,
-		// so every event now carries the one remaining value.
-		surface: "v2",
-		// Event-level version (person-profile desktop_version reflects the
-		// current install, not the build that emitted a given event).
-		app_version: window.App?.appVersion,
-		platform: window.navigator.platform,
-	});
-}
+export function initPostHog(): void {}

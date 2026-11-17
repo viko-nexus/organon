@@ -39,7 +39,7 @@ interface OrganizationInvitationEmailProps {
 export function OrganizationInvitationEmail({
   organizationName = "Acme Inc",
   inviterName = "John Doe",
-  inviteLink = "https://app.superset.sh/accept-invitation/123",
+  inviteLink = "http://127.0.0.1:4890/accept-invitation/123",
   role = "member",
 }: OrganizationInvitationEmailProps) {
   const roleDisplay = role.charAt(0).toUpperCase() + role.slice(1);

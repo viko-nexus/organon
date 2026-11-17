@@ -140,7 +140,7 @@ its API URL from its own host at runtime, not from a new secret.
    server-side calls. Web billing uses `window.location.origin` for return URLs
    (`apps/web/.../useBillingActions.ts:68,100,169,197`).
 6. **MCP on api.paradev.com.** `/.well-known/oauth-protected-resource` advertises
-   `https://api.paradev.com/mcp` from the request origin (`apps/api/src/lib/oauth-metadata.ts:15-25`),
+   `http://127.0.0.1:4890/mcp` from the request origin (`apps/api/src/lib/oauth-metadata.ts:15-25`),
    which is not in `validAudiences`. Either advertise api.superset.sh/mcp on both hosts, or add the
    organon audiences in `server.ts:404` and `packages/mcp/src/auth.ts:147`.
 
@@ -151,7 +151,7 @@ None are needed for the two-host setup. In order:
 1. Now: add a Vercel redirect `app.paradev.com/*` to `app.superset.sh/*` (Vercel, by Kiet).
 2. Merge this branch, then deploy api, web, marketing and the usercontent worker.
 3. Ship phase 2. Deploy the API, test on api.paradev.com, then deploy the web app and remove the redirect.
-4. Optional: set marketing's `NEXT_PUBLIC_WEB_URL=https://app.paradev.com` (`deploy-production.yml:432`). "Open app" links then go to the new host.
+4. Optional: set marketing's `NEXT_PUBLIC_WEB_URL=http://127.0.0.1:4890` (`deploy-production.yml:432`). "Open app" links then go to the new host.
 5. Later: redirect app.superset.sh browser pages to app.paradev.com. Keep these paths on app.superset.sh: `/auth/desktop/success`, `/sign-in`, `/oauth/consent`, `/cli/auth/code`, `/accept-invitation` (until email links follow the host), `/.well-known/apple-app-site-association`, `/api`.
 
 ## Who must sign in again
@@ -201,4 +201,4 @@ domains, Electric, and EAS env URLs.
 - [ ] A published page frames inside the web app (frame-ancestors).
 - [ ] Stripe checkout and portal return to the host the user started on.
 - [ ] Invitation email: accept flow.
-- [ ] After phase 2, on app.paradev.com: sign-in (cookie `Domain=paradev.com`), `/api/auth/token` returns `iss=https://api.superset.sh`, relay and host-service accept it, and Slack/Linear/GitHub/Google connect works.
+- [ ] After phase 2, on app.paradev.com: sign-in (cookie `Domain=paradev.com`), `/api/auth/token` returns `iss=http://127.0.0.1:4890`, relay and host-service accept it, and Slack/Linear/GitHub/Google connect works.

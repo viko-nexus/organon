@@ -142,7 +142,7 @@ jobs:
 ### curl | sh (planned)
 
 ```bash
-curl -fsSL https://paradev.com/cli/install.sh | sh
+curl -fsSL https://github.com/viko-nexus/organon/cli/install.sh | sh
 ```
 
 Detects platform/arch, downloads tarball from GitHub Releases, extracts to `~/.organon/bin/`, prints PATH instructions.

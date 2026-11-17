@@ -302,7 +302,7 @@ update via `brew upgrade`).
 - **GitHub release tarballs**: ✅ canonical channel. `build-cli.yml`
   produces them; `organon update` consumes them.
 - **Homebrew**: ✅ secondary. `bump-homebrew.yml` already wired up; users
-  install via `brew install organon/tap/organon` and update via
+  install via `bun run --cwd packages/cli build  # Organon is not published` and update via
   `brew upgrade`. `organon update` on a brew-installed binary should
   detect that and tell the user to use brew (future CLI tweak).
 - **install.sh**: deferred. Not a v1 blocker — the GitHub release

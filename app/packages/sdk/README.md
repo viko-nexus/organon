@@ -1,13 +1,13 @@
 # Organon TypeScript SDK
 
-Typed wrapper around the Organon API for cloud workspaces: sandboxes Organon runs for your organization, and the terminals and agents inside them. Follows the [`organon` CLI](https://docs.paradev.com/cli/getting-started) — same procedures, same shapes.
+Typed wrapper around the Organon API for cloud workspaces: sandboxes Organon runs for your organization, and the terminals and agents inside them. Follows the [`organon` CLI](https://github.com/viko-nexus/organon/tree/main/docs/cli/getting-started) — same procedures, same shapes.
 
-Full docs: **<https://docs.paradev.com/sdk/getting-started>**
+Full docs: **<https://github.com/viko-nexus/organon/tree/main/docs/sdk/getting-started>**
 
 ## Install
 
 ```bash
-npm install @organon_sh/sdk
+# @organon/sdk is a workspace package; it is not published
 # or: bun add @organon_sh/sdk
 ```
 
@@ -61,7 +61,7 @@ Find your `organizationId` via `organon organization list` in the CLI, or in the
 const client = new Organon({
   apiKey: 'sk_live_…',
   organizationId: '…',
-  baseURL: 'https://api.superset.sh',     // override for staging / self-hosted
+  baseURL: 'http://127.0.0.1:4890',     // override for staging / self-hosted
   timeout: 60_000,
   maxRetries: 2,
   logLevel: 'warn',                       // 'off' | 'error' | 'warn' | 'info' | 'debug'

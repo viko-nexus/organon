@@ -4,7 +4,7 @@
 set -u
 
 if ! command -v organon >/dev/null 2>&1; then
-  echo "organon CLI not found on PATH; install with: curl -fsSL https://paradev.com/cli/install.sh | sh" >&2
+  echo "organon CLI not found on PATH; install with: curl -fsSL https://github.com/viko-nexus/organon/cli/install.sh | sh" >&2
   exit 1
 fi
 if ! command -v jq >/dev/null 2>&1; then

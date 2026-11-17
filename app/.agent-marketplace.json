@@ -1,10 +1,10 @@
 {
-	"$schema": "https://paradev.com/schemas/marketplace/1.0.0.json",
+	"$schema": "https://github.com/viko-nexus/organon/schemas/marketplace/1.0.0.json",
 	"name": "organon",
 	"description": "First-party Organon plugins: skills and MCP tools for the agents you run.",
 	"owner": {
 		"name": "Organon",
-		"url": "https://paradev.com"
+		"url": "https://github.com/viko-nexus/organon"
 	},
 	"plugins": [
 		{

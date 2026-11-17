@@ -14482,8 +14482,8 @@ msgstr "Sağlayıcı {0} yanıtı verdi."
 msgid "The provider refused it."
 msgstr "Sağlayıcı kabul etmedi."
 
-msgid "The recovery period has ended. Contact support@paradev.com."
-msgstr "Kurtarma süresi sona erdi. support@paradev.com adresine yazın."
+msgid "The recovery period has ended. Contact owner@organon.localhost."
+msgstr "Kurtarma süresi sona erdi. owner@organon.localhost adresine yazın."
 
 msgid "The request failed."
 msgstr "İstek başarısız oldu."

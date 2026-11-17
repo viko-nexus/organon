@@ -76,7 +76,7 @@ export const pluginManifestSchema = z
 		id: "PluginManifest",
 		title: "Organon plugin manifest",
 		description:
-			"plugin.json for a Organon marketplace plugin. Authoring guide: https://docs.superset.sh",
+			"plugin.json for a Organon marketplace plugin. Authoring guide: https://github.com/viko-nexus/organon/tree/main/docs",
 	});
 
 export type PluginManifestInput = z.input<typeof pluginManifestSchema>;

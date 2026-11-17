@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { linkChip, linkOfChip } from "./linkChip";
 
-const options = { webUrl: "https://app.superset.sh", isDark: true };
+const options = { webUrl: "http://127.0.0.1:4890", isDark: true };
 const label = (text: string) => linkChip(text, options)?.label;
 
 describe("linkChip", () => {

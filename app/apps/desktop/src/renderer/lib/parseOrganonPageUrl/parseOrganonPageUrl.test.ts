@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { parseOrganonPageUrl } from "./parseOrganonPageUrl";
 
-const WEB_URL = "https://app.superset.sh";
+const WEB_URL = "http://127.0.0.1:4890";
 
 describe("parseOrganonPageUrl", () => {
 	it("extracts the slug from a page URL on the web origin", () => {
@@ -24,10 +24,7 @@ describe("parseOrganonPageUrl", () => {
 
 	it("accepts the web origin's twin on the other root domain", () => {
 		expect(
-			parseOrganonPageUrl(
-				"https://app.paradev.com/page/report-a3f9k2",
-				WEB_URL,
-			),
+			parseOrganonPageUrl("http://127.0.0.1:4890/page/report-a3f9k2", WEB_URL),
 		).toBe("report-a3f9k2");
 	});
 

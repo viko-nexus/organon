@@ -1,7 +1,7 @@
 import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { createFileRoute } from "@tanstack/react-router";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { Redirect } from "renderer/components/Redirect";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { PROJECT_STATES } from "renderer/routes/_authenticated/_dashboard/components/ProjectStateIcon";
 import { ProjectsView } from "./components/ProjectsView";
 import type { ProjectsSearch } from "./types";

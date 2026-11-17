@@ -49,7 +49,7 @@ function renderChip(
 	openLink: OpenLink = () => true,
 ) {
 	const chip = linkChip(url, {
-		webUrl: "https://app.superset.sh",
+		webUrl: "http://127.0.0.1:4890",
 		isDark: false,
 	});
 	if (!chip) throw new Error("not a link");

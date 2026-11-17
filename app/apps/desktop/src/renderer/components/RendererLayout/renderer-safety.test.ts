@@ -44,12 +44,7 @@ function moduleReferences(source: ts.SourceFile) {
 }
 
 test("emergency UI has no transitive dependency on router, app providers, or UI libraries", () => {
-	const allowed = new Set([
-		"react",
-		"@lingui/core/macro",
-		"@organon/i18n",
-		"@sentry/electron/renderer",
-	]);
+	const allowed = new Set(["react", "@lingui/core/macro", "@organon/i18n"]);
 	const visited = new Set<string>();
 	function check(path: string) {
 		if (visited.has(path)) return;

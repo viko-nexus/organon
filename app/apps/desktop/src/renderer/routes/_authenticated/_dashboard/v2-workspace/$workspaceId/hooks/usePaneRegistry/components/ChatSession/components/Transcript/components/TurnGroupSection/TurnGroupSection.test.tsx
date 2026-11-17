@@ -81,7 +81,7 @@ function renderTranscript(
 			deriveTimeline(snapshot, { nestChildItems: true }),
 			[],
 			new Set(),
-			pageLinkFinder("https://app.superset.sh"),
+			pageLinkFinder("http://127.0.0.1:4890"),
 			new Set(),
 			(each) => subagentLines(each, childrenByParent.get(each.id)) !== null,
 		),

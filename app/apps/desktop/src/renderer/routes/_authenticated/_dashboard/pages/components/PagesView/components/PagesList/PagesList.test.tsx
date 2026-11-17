@@ -50,7 +50,7 @@ function page(id: string) {
 		id,
 		title: `Page ${id}`,
 		slug: `page-${id}`,
-		url: `https://app.superset.sh/page/page-${id}`,
+		url: `http://127.0.0.1:4890/page/page-${id}`,
 		thumbnailUrl: null,
 		visibility: "org",
 		createdAt: new Date("2026-01-01T00:00:00Z"),

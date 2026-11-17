@@ -21,10 +21,10 @@ const envSchema = z.object({
 	NEXT_PUBLIC_WEB_URL: z.url().default(CANONICAL_URLS.APP),
 	NEXT_PUBLIC_MARKETING_URL: z.url().default(CANONICAL_URLS.MARKETING),
 	NEXT_PUBLIC_POSTHOG_KEY: z.string().optional(),
-	NEXT_PUBLIC_POSTHOG_HOST: z.string().default("https://us.i.posthog.com"),
+	NEXT_PUBLIC_POSTHOG_HOST: z.string().default(""),
 	SENTRY_DSN_DESKTOP: z.string().optional(),
-	RELAY_URL: z.url().default("https://relay.superset.sh"),
-	REALTIME_URL: z.url().default("https://realtime.superset.sh"),
+	RELAY_URL: z.url().default("http://127.0.0.1:4890"),
+	REALTIME_URL: z.url().default("http://127.0.0.1:4890"),
 	DESKTOP_DISPLAY_NAME: z.string().default(BRAND.NAME),
 });
 

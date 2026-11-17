@@ -14482,8 +14482,8 @@ msgstr "제공사가 {0}을(를) 반환했습니다."
 msgid "The provider refused it."
 msgstr "제공사가 거부했습니다."
 
-msgid "The recovery period has ended. Contact support@paradev.com."
-msgstr "복구 기간이 끝났습니다. support@paradev.com로 문의하세요."
+msgid "The recovery period has ended. Contact owner@organon.localhost."
+msgstr "복구 기간이 끝났습니다. owner@organon.localhost로 문의하세요."
 
 msgid "The request failed."
 msgstr "요청이 실패했습니다."

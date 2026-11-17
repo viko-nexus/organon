@@ -68,10 +68,10 @@ const INTERNAL_NAME =
 const ORGANIZATION_ID = process.env.ORGANON_INTERNAL_ORGANIZATION_ID;
 const ENV_FILE = process.env.ORGANON_INTERNAL_ENV_FILE;
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
-const REPO_URL = "https://github.com/paradevai/paradev.git";
+const REPO_URL = "https://github.com/viko-nexus/organon.git";
 const REPO_PATH = SANDBOX_ROOT_CHECKOUT;
 const REPO_DIR = sandboxCheckoutDir(SANDBOX_PATHS.workspace, REPO_PATH);
-const REPO_FULL_NAME = "organonai/organon";
+const REPO_FULL_NAME = "viko-nexus/organon";
 /** The monorepo branch the golden is built from; its `.organon/config.json` supplies `start`. */
 const BRANCH = process.env.ORGANON_INTERNAL_BRANCH ?? "main";
 const REGION = DEFAULT_SANDBOX_REGION;

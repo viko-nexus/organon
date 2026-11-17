@@ -12,13 +12,13 @@ import {
 	DropdownMenuTrigger,
 } from "@organon/ui/dropdown-menu";
 import { cn } from "@organon/ui/utils";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import {
 	HiCheck,
 	HiOutlineComputerDesktop,
 	HiOutlineServer,
 } from "react-icons/hi2";
 import { useOrganonShell } from "renderer/hooks/useOrganonShell";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import {
 	FORM_PICKER_MENU_CLASS,

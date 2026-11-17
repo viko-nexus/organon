@@ -1,14 +1,14 @@
 {
-	"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+	"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 	"name": "stripe",
 	"version": "1.0.3",
 	"description": "Work with payments in Stripe: trace charges and subscriptions, read billing data, and search Stripe's docs.",
 	"author": {
 		"name": "Organon",
-		"url": "https://paradev.com"
+		"url": "https://github.com/viko-nexus/organon"
 	},
-	"homepage": "https://docs.paradev.com",
-	"repository": "https://github.com/paradevai/paradev",
+	"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+	"repository": "https://github.com/viko-nexus/organon",
 	"license": "MIT",
 	"keywords": ["stripe", "payments", "billing", "subscriptions", "invoices"],
 	"extensions": {

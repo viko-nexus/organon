@@ -84,7 +84,7 @@ boot_host() {
     SHELL=/bin/bash \
     ORGANIZATION_ID="$org" \
     AUTH_TOKEN="e2e-token" \
-    ORGANON_API_URL="https://api.superset.sh" \
+    ORGANON_API_URL="http://127.0.0.1:4890" \
     PORT="$port" HOST_SERVICE_PORT="$port" \
     HOST_SERVICE_SECRET="e2e-secret" \
     HOST_DB_PATH="$db" \

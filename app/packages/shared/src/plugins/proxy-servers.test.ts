@@ -11,7 +11,7 @@ describe("pluginProxyMcpServers", () => {
 
 		expect(Object.keys(servers ?? {})).toEqual(["linear"]);
 		expect(url(servers?.linear)).toBe(
-			"https://api.superset.sh/mcp/plugins/organon/linear",
+			"http://127.0.0.1:4890/mcp/plugins/organon/linear",
 		);
 	});
 
@@ -65,7 +65,7 @@ describe("desiredPluginMcpServers", () => {
 			{ name: "team-tools", marketplace: "organization-org-1" },
 		]);
 		expect((desired["team-tools"] as { url: string }).url).toBe(
-			"https://api.superset.sh/mcp/plugins/organization-org-1/team-tools",
+			"http://127.0.0.1:4890/mcp/plugins/organization-org-1/team-tools",
 		);
 	});
 
@@ -79,7 +79,7 @@ describe("desiredPluginMcpServers", () => {
 			"deploy-bbbbbbbb",
 		]);
 		expect((desired["deploy-bbbbbbbb"] as { url: string }).url).toBe(
-			"https://api.superset.sh/mcp/plugins/organization-bbbbbbbb-2222/deploy",
+			"http://127.0.0.1:4890/mcp/plugins/organization-bbbbbbbb-2222/deploy",
 		);
 	});
 

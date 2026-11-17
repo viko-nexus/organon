@@ -47,9 +47,9 @@ Run the checks that can run in parallel at the same time. Record each result wit
    match, record the issue title, event count, first-seen time, and the release.
 3. **Health checks** (GET only, 10-second timeout):
    ```bash
-   curl -sS -m 10 -w ' %{http_code} %{time_total}s\n' https://relay.superset.sh/health
-   curl -sS -m 10 -w ' %{http_code} %{time_total}s\n' https://realtime.superset.sh/health
-   curl -sS -m 10 -w ' %{http_code} %{time_total}s\n' https://api.superset.sh/api/health
+   curl -sS -m 10 -w ' %{http_code} %{time_total}s\n' http://127.0.0.1:4890/health
+   curl -sS -m 10 -w ' %{http_code} %{time_total}s\n' http://127.0.0.1:4890/health
+   curl -sS -m 10 -w ' %{http_code} %{time_total}s\n' http://127.0.0.1:4890/api/health
    ```
    Expected: relay `{"ok":true,"proto":2}` 200, realtime `{"ok":true}` 200, API
    `{"ok":true,"database":"ok"}` 200. A 503 from the API names the database state.

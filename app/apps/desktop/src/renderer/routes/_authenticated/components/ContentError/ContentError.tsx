@@ -13,16 +13,6 @@ export function ContentError({ error }: ErrorComponentProps) {
 
 	useEffect(() => {
 		console.error("[content] Content route error caught:", error);
-		void import("@sentry/electron/renderer")
-			.then((Sentry) => Sentry.captureException(error))
-			.catch((reportError) => {
-				// Don't let a telemetry failure vanish silently — the fallback UI
-				// still renders, but we want the reporting gap to be observable.
-				console.error(
-					"[content] failed to report content error to Sentry",
-					reportError,
-				);
-			});
 	}, [error]);
 
 	return (

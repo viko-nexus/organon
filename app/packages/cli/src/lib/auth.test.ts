@@ -57,7 +57,7 @@ describe("getPasteRedirectUri", () => {
 			env: { ...env, NEXT_PUBLIC_ROOT_DOMAIN: "paradev.com" },
 		});
 		expect(result.stdout.toString().trim()).toBe(
-			"https://app.superset.sh/cli/auth/code",
+			"http://127.0.0.1:4890/cli/auth/code",
 		);
 	});
 });

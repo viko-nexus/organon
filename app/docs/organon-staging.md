@@ -12,11 +12,11 @@ variables and runtime passthrough, with these explicit overrides:
 | Project name | `api-organon` | `web-organon` |
 | Repository variable | `VERCEL_ORGANON_API_PROJECT_ID` | `VERCEL_ORGANON_WEB_PROJECT_ID` |
 | Required project ID | `prj_MmAnFWXbST3HSeLr313KNqZ00Pve` | `prj_7XZEFgKHMki81K1bTCl0JCG4lToQ` |
-| `NEXT_PUBLIC_API_URL` | `https://api.superset.sh` | `https://api.stage.paradev.com` |
+| `NEXT_PUBLIC_API_URL` | `http://127.0.0.1:4890` | `https://api.stage.paradev.com` |
 | `BROWSER_API_URL` | `https://api.stage.paradev.com` | `https://api.stage.paradev.com` |
 | `NEXT_PUBLIC_WEB_URL` | `https://app.stage.paradev.com` | `https://app.stage.paradev.com` |
 | `NEXT_PUBLIC_COOKIE_DOMAIN` | `stage.paradev.com` | `stage.paradev.com` |
-| `NEXT_PUBLIC_MARKETING_URL` | `https://paradev.com` | `https://paradev.com` |
+| `NEXT_PUBLIC_MARKETING_URL` | `https://github.com/viko-nexus/organon` | `https://github.com/viko-nexus/organon` |
 
 The two project IDs are deliberately public repository variables, an exception
 to the general secret convention. Missing or different values fail closed;
@@ -73,7 +73,7 @@ origin for the browser flow, use `https://app.stage.paradev.com`. Registration i
 a separate operator prerequisite; this workflow does not edit the vendor client.
 The auth route is `apps/api/src/app/api/auth/[...all]/route.ts`; auth's server
 base URL and trusted origins include `BROWSER_API_URL`, while API JWT
-issuer/audience remain `https://api.superset.sh`. Web server auth also receives
+issuer/audience remain `http://127.0.0.1:4890`. Web server auth also receives
 the stage browser URL. Check that sign-in returns to the stage web host and that
 auth cookies have `Domain=stage.paradev.com` and work across the two stage hosts.
 
@@ -113,9 +113,9 @@ same exact new projects with these settings:
 
 | Setting | API | Web |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | `https://api.superset.sh` | `https://api.paradev.com` |
-| `BROWSER_API_URL` | `https://api.paradev.com` | `https://api.paradev.com` |
-| `NEXT_PUBLIC_WEB_URL` | `https://app.paradev.com` | `https://app.paradev.com` |
+| `NEXT_PUBLIC_API_URL` | `http://127.0.0.1:4890` | `http://127.0.0.1:4890` |
+| `BROWSER_API_URL` | `http://127.0.0.1:4890` | `http://127.0.0.1:4890` |
+| `NEXT_PUBLIC_WEB_URL` | `http://127.0.0.1:4890` | `http://127.0.0.1:4890` |
 | `NEXT_PUBLIC_COOKIE_DOMAIN` | `paradev.com` | `paradev.com` |
 | `DOMAIN_MOVE_ENABLED` | `false` | `false` |
 
@@ -185,7 +185,7 @@ use this flag or cookie for access control.
 ### Routing contract and approval handoff
 
 Eligible old-app browser document GET/HEAD requests receive a fixed-origin 307
-to `https://app.paradev.com`, with the path/query preserved and
+to `http://127.0.0.1:4890`, with the path/query preserved and
 `Cache-Control: private, no-store`. New/stage/preview hosts do not move. Host and
 forwarded-host headers cannot override the URL origin; conflicting values fail
 closed. Verify actual Vercel request-host normalization before activation.
@@ -199,8 +199,8 @@ with the existing sanitizer. Pending-deletion and internal-route enforcement
 remain on the existing path. Root retention deliberately leaves ordinary root
 visits on the old app too.
 
-Only exact GET `https://api.superset.sh/api/auth/desktop/connect` can move to
-`https://api.paradev.com/api/auth/desktop/connect`. Required provider/state and
+Only exact GET `http://127.0.0.1:4890/api/auth/desktop/connect` can move to
+`http://127.0.0.1:4890/api/auth/desktop/connect`. Required provider/state and
 protocol validation still runs first. Preserve the original query bytes,
 including duplicates, provider, state, protocol and Linux loopback callback.
 No old-host OAuth call or state/session cookie is issued on the move branch;
@@ -249,10 +249,10 @@ Coordinator-observed evidence, from before this preparation commit:
 - The primary Slack and Linear production consoles already contained the final
   callbacks. Sentry, Teams and Notion settings remain unverified, as do actual
   integration consent/writes and final-host routing/cutover.
-- At observation, `https://app.paradev.com/sign-in` still returned 307 to
-  `https://app.superset.sh/sign-in`; old and stage sign-in returned 200. Both
-  observed OAuth metadata responses retained issuer `https://api.superset.sh`,
-  and MCP resource discovery retained `https://api.superset.sh/mcp` with 200
+- At observation, `http://127.0.0.1:4890/sign-in` still returned 307 to
+  `http://127.0.0.1:4890/sign-in`; old and stage sign-in returned 200. Both
+  observed OAuth metadata responses retained issuer `http://127.0.0.1:4890`,
+  and MCP resource discovery retained `http://127.0.0.1:4890/mcp` with 200
   responses.
 
 This evidence does not validate this commit on live final hosts or authorize
@@ -261,18 +261,18 @@ removing the reverse redirect, assigning final aliases, or enabling rollout.
 ### Legacy integration connect fallback
 
 Sentry's public integration has one fixed callback,
-`https://api.superset.sh/api/integrations/sentry/callback`. A real final-host
+`http://127.0.0.1:4890/api/integrations/sentry/callback`. A real final-host
 Notion start on 2026-11-13 also failed with "Missing or invalid redirect_uri".
 Teams requires tenant-wide admin consent and its final callback is unverified.
 Keep all three providers on legacy until their registrations are reviewed.
 Final and stage starts reach legacy before OAuth state is created; no provider
 registration or authorization grant changes.
 
-An explicit Sentry, Notion or Microsoft Teams connect request on `https://api.paradev.com` or
+An explicit Sentry, Notion or Microsoft Teams connect request on `http://127.0.0.1:4890` or
 `https://api.stage.paradev.com` now follows this sequence:
 
 1. Validate the explicit `organizationId` UUID, then return a no-store 307 to
-   `https://app.superset.sh/auth/integration-connect?provider=<allowlisted-provider>&organizationId=...`.
+   `http://127.0.0.1:4890/auth/integration-connect?provider=<allowlisted-provider>&organizationId=...`.
    No new-host membership lookup, OAuth state, or state cookie is created.
 2. The legacy-web continuation accepts only those three providers and one valid organization
    UUID. It reads the existing legacy auth session. Without a session, it sends

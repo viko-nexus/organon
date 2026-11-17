@@ -4,7 +4,7 @@ import type {
 	PullRequestStackLayer,
 } from "@organon/shared/pull-request-stack";
 import { useQuery } from "@tanstack/react-query";
-import { useFeatureFlagEnabled } from "posthog-js/react";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import {
 	canActOnPullRequest,
 	needsGithubConnection,

@@ -10,11 +10,11 @@ let organonHome: string;
 
 const LINEAR = {
 	type: "http" as const,
-	url: "https://api.superset.sh/mcp/plugins/organon/linear",
+	url: "http://127.0.0.1:4890/mcp/plugins/organon/linear",
 };
 const NOTION = {
 	type: "http" as const,
-	url: "https://api.superset.sh/mcp/plugins/organon/notion",
+	url: "http://127.0.0.1:4890/mcp/plugins/organon/notion",
 };
 
 function claudeServers(): string[] {

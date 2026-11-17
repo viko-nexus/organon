@@ -1,45 +1,16 @@
-import { describe, expect, it } from "bun:test";
-import { isOwnHost, withOwnDomainTwins } from "./own-domains";
+import { describe, expect, test } from "bun:test";
+import { isOwnHost, OWN_ROOT_DOMAINS, withOwnDomainTwins } from "./own-domains";
 
-describe("withOwnDomainTwins", () => {
-	it("adds the other root domain for origins, URLs, hosts and CSP sources", () => {
-		expect(
-			withOwnDomainTwins([
-				"https://app.superset.sh",
-				"https://paradev.com/pricing",
-				"wss://*.superset.sh",
-				"api.superset.sh",
-			]),
-		).toEqual([
-			"https://app.superset.sh",
-			"https://app.paradev.com",
-			"https://paradev.com/pricing",
-			"https://superset.sh/pricing",
-			"wss://*.superset.sh",
-			"wss://*.paradev.com",
-			"api.superset.sh",
-			"api.paradev.com",
-		]);
+describe("own domains", () => {
+	test("Organon owns no public host", () => {
+		expect(OWN_ROOT_DOMAINS).toEqual([]);
+		expect(isOwnHost("api.paradev.com")).toBe(false);
+		expect(isOwnHost("app.superset.sh")).toBe(false);
 	});
 
-	it("keeps other hosts and drops empty values", () => {
+	test("withOwnDomainTwins passes values through", () => {
 		expect(
-			withOwnDomainTwins([
-				"http://localhost:3000",
-				"https://notorganon.sh",
-				undefined,
-				"",
-				false,
-			]),
-		).toEqual(["http://localhost:3000", "https://notorganon.sh"]);
-	});
-});
-
-describe("isOwnHost", () => {
-	it("matches both root domains and their subdomains only", () => {
-		expect(isOwnHost("superset.sh")).toBe(true);
-		expect(isOwnHost("app.paradev.com")).toBe(true);
-		expect(isOwnHost("evilorganon.com")).toBe(false);
-		expect(isOwnHost("paradev.com.evil.io")).toBe(false);
+			withOwnDomainTwins(["https://example.com", null, "wss://*.example.org"]),
+		).toEqual(["https://example.com", "wss://*.example.org"]);
 	});
 });

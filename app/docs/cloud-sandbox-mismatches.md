@@ -711,7 +711,7 @@ leaves a repository that can fetch nothing; the runner reclones rather than
 failing every boot.
 
 **GitHub names are case-insensitive; the release database lookup was not.** After the repository
-rename, production stored `OrganonAI/Organon` while the release requested `organonai/organon`.
+rename, production stored `OrganonAI/Organon` while the release requested `viko-nexus/organon`.
 An exact SQL comparison reported an installed repository as disconnected and stopped the release
 before environment pins advanced. **Fixed:** the release compares normalized names while retaining
 the organization constraint. No repository reconnection or production data rewrite is needed.

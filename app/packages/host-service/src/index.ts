@@ -1,6 +1,7 @@
 export { createApiClient } from "./api";
 export { type CreateAppOptions, type CreateAppResult, createApp } from "./app";
 export type { HostDb } from "./db";
+export { captureFatalStartupError } from "./error-log";
 export type {
 	ClientMessage as EventBusClientMessage,
 	ServerMessage as EventBusServerMessage,
@@ -18,7 +19,6 @@ export type { GitCredentialProvider, GitFactory } from "./runtime/git";
 export { startVitalsLog } from "./runtime/vitals";
 export { detachFromLaunchDirectory } from "./runtime/working-directory";
 export { installProcessSafetyNet, installUpgradeSocketGuard } from "./safety";
-export { captureFatalStartupError, initSentry } from "./sentry";
 export { startTerminalReaper } from "./terminal/reaper";
 export type {
 	SubagentTranscript,

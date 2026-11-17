@@ -28,15 +28,15 @@ Set these per app (Vercel project env / deploy env). Old default → new value:
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_ROOT_DOMAIN` | `superset.sh` | `boid.so` | shared `constants.ts` (DOMAIN, EMAIL_DOMAIN, status/trust/mailto) |
 | `NEXT_PUBLIC_MARKETING_URL` | `https://superset.sh` | `https://boid.so` | marketing, web, docs, email, desktop |
-| `NEXT_PUBLIC_WEB_URL` | `https://app.superset.sh` | `https://app.boid.so` | api, web, desktop, admin |
-| `NEXT_PUBLIC_API_URL` | `https://api.superset.sh` | `https://api.boid.so` | ~all apps |
-| `NEXT_PUBLIC_DOCS_URL` | `https://docs.superset.sh` | `https://docs.boid.so` | marketing, desktop, shared |
+| `NEXT_PUBLIC_WEB_URL` | `http://127.0.0.1:4890` | `https://app.boid.so` | api, web, desktop, admin |
+| `NEXT_PUBLIC_API_URL` | `http://127.0.0.1:4890` | `https://api.boid.so` | ~all apps |
+| `NEXT_PUBLIC_DOCS_URL` | `https://github.com/viko-nexus/organon/tree/main/docs` | `https://docs.boid.so` | marketing, desktop, shared |
 | `NEXT_PUBLIC_STREAMS_URL` | `https://streams.superset.sh` | `https://streams.boid.so` | desktop |
 | `NEXT_PUBLIC_ADMIN_URL` | `https://admin.superset.sh` | `https://admin.boid.so` | api, auth |
 | `NEXT_PUBLIC_DESKTOP_URL` | (app) | boid.so equivalent | api, auth |
 | `NEXT_PUBLIC_ELECTRIC_URL` | electric host | boid.so equivalent | desktop |
-| `RELAY_URL` / `NEXT_PUBLIC_RELAY_URL` | `https://relay.superset.sh` | `https://relay.boid.so` | web, api, desktop, mobile, cli, host-service, trpc |
-| `ORGANON_API_URL` | `https://api.superset.sh` | `https://api.boid.so` | cli, host-service |
+| `RELAY_URL` / `NEXT_PUBLIC_RELAY_URL` | `http://127.0.0.1:4890` | `https://relay.boid.so` | web, api, desktop, mobile, cli, host-service, trpc |
+| `ORGANON_API_URL` | `http://127.0.0.1:4890` | `https://api.boid.so` | cli, host-service |
 | `ORGANON_WEB_URL` | app url | boid.so equivalent | cli |
 | `ORGANON_HOST_AGENT_HOOK_URL` | api-derived | boid.so equivalent | host-service, agent hooks |
 
@@ -52,7 +52,7 @@ Set these per app (Vercel project env / deploy env). Old default → new value:
 - [x] **`apps/web/next.config.ts`** — `relay-backup.superset.sh` now env-driven via `RELAY_BACKUP_URL` (prod default stays superset.sh) ✅ *done*
 - [ ] **`apps/desktop/electron.vite.config.ts`** — `defineEnv` fallbacks `api./streams./app./docs.superset.sh` (lines ~58–74, 175–191). Env-overridable already; just set boid.so at build. Consider changing fallbacks post-cutover.
 - [ ] **`apps/desktop/src/renderer/index.html`** — hardcoded `https://relay-backup.superset.sh` in CSP `connect-src` (line ~20). Add boid.so backup origin.
-- [ ] **`packages/sdk/src/client.ts`** — published SDK defaults `https://api.superset.sh` / `https://relay.superset.sh` (lines ~268, 308). Both hosts will alias, so change in a **later SDK release**, not at cutover.
+- [ ] **`packages/sdk/src/client.ts`** — published SDK defaults `http://127.0.0.1:4890` / `http://127.0.0.1:4890` (lines ~268, 308). Both hosts will alias, so change in a **later SDK release**, not at cutover.
 - [ ] **Grep sweep** for any remaining literal `superset.sh` in `src/` after the env flip
 
 ---

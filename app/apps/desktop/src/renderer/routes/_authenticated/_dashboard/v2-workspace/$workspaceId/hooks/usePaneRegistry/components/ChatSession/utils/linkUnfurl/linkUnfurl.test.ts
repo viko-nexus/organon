@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { unfurlLink } from "./linkUnfurl";
 
-const WEB = "https://app.superset.sh";
+const WEB = "http://127.0.0.1:4890";
 
 describe("unfurlLink", () => {
 	test.each([
@@ -36,14 +36,14 @@ describe("unfurlLink", () => {
 			},
 		],
 		[
-			"https://app.superset.sh/page/plugin-page-xy56xt",
+			"http://127.0.0.1:4890/page/plugin-page-xy56xt",
 			{
 				icon: { kind: "plugin", name: "organon" },
 				label: "plugin-page-xy56xt",
 			},
 		],
 		[
-			"https://app.superset.sh/environments/e1",
+			"http://127.0.0.1:4890/environments/e1",
 			{ icon: { kind: "environment" } },
 		],
 	])("%s", (href, expected) => {

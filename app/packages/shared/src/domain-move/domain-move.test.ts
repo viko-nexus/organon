@@ -2,7 +2,7 @@ import { describe, expect, mock, test } from "bun:test";
 import { domainMoveTarget, withDomainMove } from "./domain-move";
 
 const web = (path = "/dashboard", init: RequestInit = {}) =>
-	new Request(`https://app.superset.sh${path}`, {
+	new Request(`http://127.0.0.1:4890${path}`, {
 		headers: { accept: "text/html" },
 		...init,
 	});
@@ -15,12 +15,12 @@ const cookie = "__Secure-domain-move-id=12345678-1234-4123-8123-123456789abc";
 describe("domain move policy", () => {
 	test("only exact old origins are sources, independent of forwarded headers", () => {
 		for (const origin of [
-			"https://app.paradev.com",
+			"http://127.0.0.1:4890",
 			"https://app.stage.paradev.com",
 			"https://app.pr-1.paradev.com",
 			"http://localhost:3000",
-			"https://app.superset.sh.evil.test",
-			"https://app.superset.sh:444",
+			"http://127.0.0.1:4890.evil.test",
+			"http://127.0.0.1:4890:444",
 			"http://app.superset.sh",
 		]) {
 			expect(
@@ -107,7 +107,7 @@ describe("domain move policy", () => {
 			]) {
 				for (const redirect of [
 					path,
-					`https://app.superset.sh${path}`,
+					`http://127.0.0.1:4890${path}`,
 					encodeURIComponent(path),
 					`/sign-in?redirect=${encodeURIComponent(path)}`,
 				]) {
@@ -178,21 +178,21 @@ describe("domain move policy", () => {
 					}),
 					"web",
 				)?.href,
-			).toBe("https://app.paradev.com/foo?a=%2f&b=1+2&a=3");
+			).toBe("http://127.0.0.1:4890/foo?a=%2f&b=1+2&a=3");
 		expect(domainMoveTarget(web("//evil.test/path"), "web")).toBeNull();
 	});
 
 	test("desktop source is exact GET and cannot recurse at destination", () => {
 		for (const url of [
-			"https://api.paradev.com/api/auth/desktop/connect",
+			"http://127.0.0.1:4890/api/auth/desktop/connect",
 			"https://api.stage.paradev.com/api/auth/desktop/connect",
-			"https://api.superset.sh/api/auth/desktop/connect/",
-			"https://api.superset.sh/api/auth/callback/google",
+			"http://127.0.0.1:4890/api/auth/desktop/connect/",
+			"http://127.0.0.1:4890/api/auth/callback/google",
 		])
 			expect(domainMoveTarget(new Request(url), "desktop")).toBeNull();
 		expect(
 			domainMoveTarget(
-				new Request("https://api.superset.sh/api/auth/desktop/connect", {
+				new Request("http://127.0.0.1:4890/api/auth/desktop/connect", {
 					method: "HEAD",
 				}),
 				"desktop",
@@ -330,7 +330,7 @@ describe("domain move evaluation", () => {
 		});
 		const stored = first.headers.get("set-cookie")?.split(";")[0] ?? "";
 		const second = await withDomainMove({
-			request: new Request("https://api.superset.sh/api/auth/desktop/connect", {
+			request: new Request("http://127.0.0.1:4890/api/auth/desktop/connect", {
 				headers: { cookie: stored },
 			}),
 			surface: "desktop",
@@ -361,7 +361,7 @@ describe("domain move evaluation", () => {
 		});
 		expect(response.status).toBe(307);
 		expect(response.headers.get("location")).toBe(
-			"https://app.paradev.com/api-keys?a=%2f&a=two+words",
+			"http://127.0.0.1:4890/api-keys?a=%2f&a=two+words",
 		);
 		expect(response.headers.get("cache-control")).toBe("private, no-store");
 		expect(response.headers.get("set-cookie")).toBeNull();

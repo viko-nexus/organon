@@ -4,16 +4,16 @@
 	"title": "Organon",
 	"description": "Run parallel coding agents: Git-worktree workspaces, agent sessions, automations, tasks.",
 	"repository": {
-		"url": "https://github.com/paradevai/paradev",
+		"url": "https://github.com/viko-nexus/organon",
 		"source": "github",
 		"subfolder": "packages/mcp"
 	},
 	"version": "0.1.0",
-	"websiteUrl": "https://paradev.com/mcp-install",
+	"websiteUrl": "https://github.com/viko-nexus/organon/mcp-install",
 	"remotes": [
 		{
 			"type": "streamable-http",
-			"url": "https://api.superset.sh/mcp"
+			"url": "http://127.0.0.1:4890/mcp"
 		}
 	]
 }

@@ -36,41 +36,5 @@ const t = initTRPC.context<TrpcContext>().create({
 	},
 });
 
-/**
- * Middleware that reports unhandled errors to Sentry.
- *
- * Contract: expected domain states are translated by routers/adapters into
- * non-500 TRPCErrors before they get here. Anything still
- * INTERNAL_SERVER_ERROR at this boundary is a bug and is always reported —
- * fix the missing translation at the throw site, never add a filter here.
- */
-const sentryMiddleware = t.middleware(async ({ next, path, type }) => {
-	const result = await next();
-
-	if (!result.ok && result.error.code === "INTERNAL_SERVER_ERROR") {
-		const error = result.error;
-		const originalError = error.cause instanceof Error ? error.cause : error;
-
-		try {
-			const Sentry = await import("@sentry/electron/main");
-
-			Sentry.captureException(originalError, {
-				tags: {
-					trpc_path: path,
-					trpc_type: type,
-					trpc_code: error.code,
-				},
-				extra: {
-					trpc_message: error.message,
-				},
-			});
-		} catch {
-			// Sentry not available
-		}
-	}
-
-	return result;
-});
-
 export const router = t.router;
-export const publicProcedure = t.procedure.use(sentryMiddleware);
+export const publicProcedure = t.procedure;

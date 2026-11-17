@@ -35,7 +35,7 @@ Setup still open in incident.io (org `organon-sh`):
   | Docs (`docs.superset.sh`), Usercontent (`supersetusercontent.com/health`) | No component. The alert still pages the person on call. |
 
 - [x] Paging: escalation path "Primary on-call" and alert route "Uptime failures" (1 October 2026).
-- [x] Sentry uptime monitor "API health + database" for `https://api.superset.sh/api/health` (503 means the database is failing), connected to the "Uptime failures to incident.io" alert (1 October 2026). Component: General API.
+- [x] Sentry uptime monitor "API health + database" for `http://127.0.0.1:4890/api/health` (503 means the database is failing), connected to the "Uptime failures to incident.io" alert (1 October 2026). Component: General API.
 - [x] Test alert (1 October 2026): "Send Test Notification" on the Sentry alert reached incident.io, posted in `#incidents`, and escalated to the person on call. To test again without a surprise page, first add a short schedule override for yourself.
 - [x] The "Uptime failures" route posts in `#incidents`.
 - [x] Sentry alert "Error spike to incident.io (50+ in 5 min)" (1 October 2026): one issue in the desktop, web or api project seen more than 50 times in 5 minutes goes to the same alert source, so it pages and posts in `#incidents`. At most one alert per issue in 30 minutes. This catches an incident where every endpoint answers but the app is broken, as on 23 September 2026.
@@ -83,9 +83,9 @@ Look in this order. Stop when you find a cause that explains what users see.
    relay (it also holds realtime), sandbox, desktop, host-service, mobile. A new issue with a
    large event count that started after a deploy is the strongest signal.
 3. **Health checks.**
-   - Relay: `https://relay.superset.sh/health` returns `{"ok":true,"proto":2}`.
-   - Realtime: `https://realtime.superset.sh/health` returns `{"ok":true}`.
-   - API: `https://api.superset.sh/api/health` returns `{"ok":true,"database":"ok"}` with 200.
+   - Relay: `http://127.0.0.1:4890/health` returns `{"ok":true,"proto":2}`.
+   - Realtime: `http://127.0.0.1:4890/health` returns `{"ok":true}`.
+   - API: `http://127.0.0.1:4890/api/health` returns `{"ok":true,"database":"ok"}` with 200.
      It reads one row from `auth.users` and from `auth.organizations`. A 503 with
      `"database":"timeout"` means that the read did not finish in 3 seconds (look for lock
      waits). A 503 with `"database":"error"` means that the query failed immediately (look for

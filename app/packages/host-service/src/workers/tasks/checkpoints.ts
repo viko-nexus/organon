@@ -24,9 +24,9 @@ const PATH_BATCH = 200;
 const REGULAR_FILE_MODES = new Set(["100644", "100755"]);
 const CHECKPOINT_IDENTITY = {
 	GIT_AUTHOR_NAME: "Organon",
-	GIT_AUTHOR_EMAIL: "checkpoints@superset.sh",
+	GIT_AUTHOR_EMAIL: "checkpoints@organon.localhost",
 	GIT_COMMITTER_NAME: "Organon",
-	GIT_COMMITTER_EMAIL: "checkpoints@superset.sh",
+	GIT_COMMITTER_EMAIL: "checkpoints@organon.localhost",
 };
 export const SHARED_TURN_TRAILER = "Organon-Shared-Turn: true";
 

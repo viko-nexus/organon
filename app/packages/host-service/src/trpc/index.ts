@@ -1,5 +1,4 @@
 import { isI18nErrorCause } from "@organon/trpc/i18n-error";
-import * as Sentry from "@sentry/node";
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import {
@@ -8,7 +7,6 @@ import {
 	permissionDeniedPath,
 } from "../runtime/path-state";
 import type { HostServiceContext } from "../types";
-import { readErrorDiagnostics } from "./error-diagnostics";
 import {
 	type DeleteInProgressCause,
 	type GitEnvironmentReason,
@@ -90,39 +88,6 @@ const t = initTRPC
 		},
 	});
 
-/**
- * Middleware that reports unhandled errors to Sentry.
- *
- * Contract: expected domain states are translated by routers/adapters into
- * non-500 TRPCErrors before they get here. Anything still
- * INTERNAL_SERVER_ERROR at this boundary is a bug and is always reported —
- * fix the missing translation at the throw site, never add a filter here.
- */
-const sentryMiddleware = t.middleware(async ({ next, path, type }) => {
-	const result = await next();
-
-	if (!result.ok && result.error.code === "INTERNAL_SERVER_ERROR") {
-		const error = result.error;
-		const originalError = error.cause instanceof Error ? error.cause : error;
-
-		Sentry.captureException(originalError, {
-			tags: {
-				trpc_path: path,
-				trpc_type: type,
-				trpc_code: error.code,
-			},
-			extra: {
-				trpc_message: error.message,
-				// State a throw site measured at the moment of failure. Reporting
-				// is unchanged: this only fills in an event that is already going.
-				...readErrorDiagnostics(originalError),
-			},
-		});
-	}
-
-	return result;
-});
-
 const permissionDeniedMiddleware = t.middleware(async ({ next }) => {
 	const result = await next();
 	if (
@@ -141,9 +106,7 @@ const permissionDeniedMiddleware = t.middleware(async ({ next }) => {
 	return result;
 });
 
-const baseProcedure = t.procedure
-	.use(sentryMiddleware)
-	.use(permissionDeniedMiddleware);
+const baseProcedure = t.procedure.use(permissionDeniedMiddleware);
 
 export const router = t.router;
 export const createCallerFactory = t.createCallerFactory;
