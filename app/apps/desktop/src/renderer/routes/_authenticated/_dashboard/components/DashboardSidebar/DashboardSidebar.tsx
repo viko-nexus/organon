@@ -41,6 +41,7 @@ import { DashboardSidebarHeader } from "./components/DashboardSidebarHeader";
 import { DashboardSidebarHiddenProjects } from "./components/DashboardSidebarHiddenProjects";
 import { DashboardSidebarHoverCardOverlay } from "./components/DashboardSidebarHoverCardOverlay";
 import { DashboardSidebarPinnedSection } from "./components/DashboardSidebarPinnedSection";
+import { DashboardSidebarProjectFolderHeader } from "./components/DashboardSidebarProjectFolderHeader";
 import { DashboardSidebarProjectSection } from "./components/DashboardSidebarProjectSection";
 import { DashboardSidebarSectionRenameProvider } from "./components/DashboardSidebarSectionRenameContext";
 import { DashboardSidebarSessionsSection } from "./components/DashboardSidebarSessionsSection";
@@ -54,6 +55,11 @@ import {
 import { useDashboardSidebarData } from "./hooks/useDashboardSidebarData";
 import { useDashboardSidebarShortcuts } from "./hooks/useDashboardSidebarShortcuts";
 import { useMigrateLegacySidebarFolders } from "./hooks/useMigrateLegacySidebarFolders";
+import {
+	ProjectFoldersContext,
+	type ProjectFoldersMenu,
+	useProjectFolders,
+} from "./hooks/useProjectFolders";
 import { useDashboardSidebarDnd } from "./hooks/useSidebarDnd";
 import { DashboardSidebarActionsProvider } from "./providers/DashboardSidebarActionsProvider";
 import { DashboardSidebarDndProvider } from "./providers/DashboardSidebarDndProvider";
@@ -72,6 +78,10 @@ import {
 	filterDashboardSidebarProjectsByHost,
 	matchesHostFilter,
 } from "./utils/filterDashboardSidebarProjectsByHost";
+import {
+	groupProjectsIntoFolders,
+	type ProjectFolder,
+} from "./utils/groupProjectsIntoFolders";
 import { getProjectChildrenWorkspaces } from "./utils/projectChildren";
 import { sortDashboardSidebarProjects } from "./utils/sortDashboardSidebarProjects";
 
@@ -234,14 +244,58 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			.filter((g): g is DashboardSidebarProject => g != null);
 	}, [groups, projectOrder]);
 
+	// Projects grouped by the folder that holds their repository (D-16):
+	// folders by name, projects inside a folder in drag order.
+	const projectFolders = useProjectFolders();
+	const folderGrouping = useMemo(
+		() =>
+			groupProjectsIntoFolders(orderedGroups, {
+				assignments: projectFolders.assignments,
+				settings: projectFolders.settings,
+			}),
+		[orderedGroups, projectFolders.assignments, projectFolders.settings],
+	);
+	const folderedGroups = useMemo(
+		() => [
+			...folderGrouping.folders.flatMap((folder) => folder.projects),
+			...folderGrouping.ungrouped,
+		],
+		[folderGrouping],
+	);
+	const folderByProjectId = useMemo(() => {
+		const byId = new Map<string, ProjectFolder<DashboardSidebarProject>>();
+		for (const folder of folderGrouping.folders) {
+			for (const project of folder.projects) byId.set(project.id, folder);
+		}
+		return byId;
+	}, [folderGrouping]);
+
+	const projectFoldersMenu = useMemo<ProjectFoldersMenu>(
+		() => ({
+			folders: folderGrouping.folders.map((folder) => ({
+				key: folder.key,
+				label: folder.label,
+			})),
+			folderKeyOf: (projectId) => folderByProjectId.get(projectId)?.key ?? null,
+			isMovedByHand: (projectId) => projectId in projectFolders.assignments,
+			assignProject: projectFolders.assignProject,
+		}),
+		[
+			folderGrouping,
+			folderByProjectId,
+			projectFolders.assignments,
+			projectFolders.assignProject,
+		],
+	);
+
 	// Sort, then filter, as derived views: `orderedGroups` and the persisted
 	// tabOrder stay untouched, so Manual restores the drag order exactly.
 	const sortedGroups = useMemo(
 		() =>
 			sortMode === "manual"
-				? orderedGroups
-				: sortDashboardSidebarProjects(orderedGroups, sortMode),
-		[sortMode, orderedGroups],
+				? folderedGroups
+				: sortDashboardSidebarProjects(folderedGroups, sortMode),
+		[sortMode, folderedGroups],
 	);
 	const hostFilteredGroups = useMemo(
 		() => filterDashboardSidebarProjectsByHost(sortedGroups, hostFilter),
@@ -270,16 +324,44 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			filterDashboardSidebarProjects(hostFilteredGroups, projectFilterQuery),
 		[hostFilteredGroups, projectFilterQuery],
 	);
-	const displayedProjectIds = useMemo(
-		() => displayedGroups.map((project) => project.id),
-		[displayedGroups],
-	);
 	const trimmedFilterQuery = projectFilterQuery.trim();
 	const isFilterActive = trimmedFilterQuery !== "" || hostFilter !== "all";
 	// The sort modes only reorder rows inside a project, so the project list
 	// is still the manual order and stays draggable; only a filter, which
 	// hides projects outright, makes a project drop unsafe to commit.
 	const isProjectDragDisabled = isFilterActive;
+	// Folder headers between projects; a collapsed folder hides its projects
+	// unless a filter is showing matches. The icon rail shows no folders.
+	const renderedRows = useMemo(() => {
+		const rows: Array<
+			| { type: "folder"; folder: ProjectFolder<DashboardSidebarProject> }
+			| {
+					type: "project";
+					project: DashboardSidebarProject;
+					inFolder: boolean;
+			  }
+		> = [];
+		let currentFolderKey: string | null = null;
+		for (const project of displayedGroups) {
+			const folder = isCollapsed
+				? null
+				: (folderByProjectId.get(project.id) ?? null);
+			if (folder && folder.key !== currentFolderKey) {
+				rows.push({ type: "folder", folder });
+			}
+			currentFolderKey = folder?.key ?? null;
+			if (folder?.isCollapsed && !isFilterActive) continue;
+			rows.push({ type: "project", project, inFolder: folder !== null });
+		}
+		return rows;
+	}, [displayedGroups, folderByProjectId, isCollapsed, isFilterActive]);
+	const renderedProjectIds = useMemo(
+		() =>
+			renderedRows.flatMap((row) =>
+				row.type === "project" ? [row.project.id] : [],
+			),
+		[renderedRows],
+	);
 	const isChildDragDisabled = sortMode !== "manual" || isFilterActive;
 	useBlockedDragNotice({
 		reason: isFilterActive ? "filter" : sortMode !== "manual" ? "sort" : null,
@@ -457,22 +539,39 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 				</div>
 			)}
 			{(isCollapsed || !workspacesListCollapsed) && (
-				<SortableContext
-					items={displayedProjectIds}
-					strategy={verticalListSortingStrategy}
-				>
-					{displayedGroups.map((project) => (
-						<SortableProjectWrapper
-							key={project.id}
-							project={project}
-							isCollapsed={isCollapsed}
-							isDragDisabled={isProjectDragDisabled}
-							workspaceShortcutLabels={workspaceShortcutLabels}
-							onWorkspaceHover={refreshWorkspacePullRequest}
-							onToggleCollapse={toggleProjectCollapsed}
-						/>
-					))}
-				</SortableContext>
+				<ProjectFoldersContext.Provider value={projectFoldersMenu}>
+					<SortableContext
+						items={renderedProjectIds}
+						strategy={verticalListSortingStrategy}
+					>
+						{renderedRows.map((row) =>
+							row.type === "folder" ? (
+								<DashboardSidebarProjectFolderHeader
+									key={`folder:${row.folder.key}`}
+									folderKey={row.folder.key}
+									label={row.folder.label}
+									isCollapsed={row.folder.isCollapsed && !isFilterActive}
+									onToggleCollapse={projectFolders.toggleFolderCollapsed}
+									onRename={projectFolders.renameFolder}
+								/>
+							) : (
+								<div
+									key={row.project.id}
+									className={row.inFolder ? "ml-3" : undefined}
+								>
+									<SortableProjectWrapper
+										project={row.project}
+										isCollapsed={isCollapsed}
+										isDragDisabled={isProjectDragDisabled}
+										workspaceShortcutLabels={workspaceShortcutLabels}
+										onWorkspaceHover={refreshWorkspacePullRequest}
+										onToggleCollapse={toggleProjectCollapsed}
+									/>
+								</div>
+							),
+						)}
+					</SortableContext>
+				</ProjectFoldersContext.Provider>
 			)}
 			{!isCollapsed && !workspacesListCollapsed && (
 				<DashboardSidebarHiddenProjects

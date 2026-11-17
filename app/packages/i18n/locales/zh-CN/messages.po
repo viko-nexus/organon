@@ -2468,6 +2468,9 @@ msgstr "返回当前版本"
 msgid "Back to GitHub issues"
 msgstr "返回GitHub议题"
 
+msgid "Back to its repository's folder"
+msgstr "移回其仓库所在的文件夹"
+
 msgid "Back to Linear"
 msgstr "返回Linear"
 
@@ -8737,6 +8740,9 @@ msgstr "移至"
 msgid "Move to background"
 msgstr "移到后台"
 
+msgid "Move to folder"
+msgstr "移动到文件夹"
+
 msgid "Move to group"
 msgstr "移动到分组"
 
@@ -11744,6 +11750,9 @@ msgstr "重命名聊天"
 #. placeholder {0}: errorMessage(err)
 msgid "Rename failed: {0}"
 msgstr "重命名失败：{0}"
+
+msgid "Rename folder"
+msgstr "重命名文件夹"
 
 msgid "Rename group"
 msgstr "重命名分组"

@@ -132,6 +132,8 @@ export interface DashboardSidebarProject {
 	createdAt: Date;
 	updatedAt: Date;
 	isCollapsed: boolean;
+	/** The repository's path on disk; its parent names the sidebar folder (D-16). */
+	repoPath?: string | null;
 	children: DashboardSidebarProjectChild[];
 	/**
 	 * A `cloud-repo` project stands in for a GitHub repo that no host has a

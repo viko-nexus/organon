@@ -531,3 +531,41 @@ export const screenshots = sqliteTable(
 
 export type InsertScreenshot = typeof screenshots.$inferInsert;
 export type SelectScreenshot = typeof screenshots.$inferSelect;
+
+/**
+ * Sidebar project folders (decision D-16). A folder is the directory that
+ * holds a project's repository, keyed by that path. This table keeps what the
+ * owner changed about a folder: its display name and whether it is collapsed.
+ */
+export const projectFolderSettings = sqliteTable("project_folder_settings", {
+	folderKey: text("folder_key").primaryKey(),
+	displayName: text("display_name"),
+	isCollapsed: integer("is_collapsed", { mode: "boolean" })
+		.notNull()
+		.default(false),
+	updatedAt: integer("updated_at")
+		.notNull()
+		.$defaultFn(() => Date.now()),
+});
+
+export type InsertProjectFolderSetting =
+	typeof projectFolderSettings.$inferInsert;
+export type SelectProjectFolderSetting =
+	typeof projectFolderSettings.$inferSelect;
+
+/** A project moved by hand to a folder other than its repository's parent. */
+export const projectFolderAssignments = sqliteTable(
+	"project_folder_assignments",
+	{
+		projectId: text("project_id").primaryKey(),
+		folderKey: text("folder_key").notNull(),
+		updatedAt: integer("updated_at")
+			.notNull()
+			.$defaultFn(() => Date.now()),
+	},
+);
+
+export type InsertProjectFolderAssignment =
+	typeof projectFolderAssignments.$inferInsert;
+export type SelectProjectFolderAssignment =
+	typeof projectFolderAssignments.$inferSelect;

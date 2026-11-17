@@ -2468,6 +2468,9 @@ msgstr "Terug naar huidige"
 msgid "Back to GitHub issues"
 msgstr "Terug naar GitHub-issues"
 
+msgid "Back to its repository's folder"
+msgstr "Terug naar de map van de repository"
+
 msgid "Back to Linear"
 msgstr "Terug naar Linear"
 
@@ -8737,6 +8740,9 @@ msgstr "Verplaatsen naar"
 msgid "Move to background"
 msgstr "Naar de achtergrond"
 
+msgid "Move to folder"
+msgstr "Naar map verplaatsen"
+
 msgid "Move to group"
 msgstr "Naar groep verplaatsen"
 
@@ -11744,6 +11750,9 @@ msgstr "Chatnaam wijzigen"
 #. placeholder {0}: errorMessage(err)
 msgid "Rename failed: {0}"
 msgstr "Naam wijzigen mislukt: {0}"
+
+msgid "Rename folder"
+msgstr "Naam van map wijzigen"
 
 msgid "Rename group"
 msgstr "Groepsnaam wijzigen"

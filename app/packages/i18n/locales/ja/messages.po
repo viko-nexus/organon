@@ -2468,6 +2468,9 @@ msgstr "最新に戻る"
 msgid "Back to GitHub issues"
 msgstr "GitHub issueに戻る"
 
+msgid "Back to its repository's folder"
+msgstr "リポジトリのフォルダに戻す"
+
 msgid "Back to Linear"
 msgstr "Linearに戻る"
 
@@ -8737,6 +8740,9 @@ msgstr "移動先"
 msgid "Move to background"
 msgstr "バックグラウンドに移動"
 
+msgid "Move to folder"
+msgstr "フォルダへ移動"
+
 msgid "Move to group"
 msgstr "グループへ移動"
 
@@ -11744,6 +11750,9 @@ msgstr "チャットの名前を変更"
 #. placeholder {0}: errorMessage(err)
 msgid "Rename failed: {0}"
 msgstr "名前の変更に失敗しました: {0}"
+
+msgid "Rename folder"
+msgstr "フォルダ名を変更"
 
 msgid "Rename group"
 msgstr "グループ名を変更"
