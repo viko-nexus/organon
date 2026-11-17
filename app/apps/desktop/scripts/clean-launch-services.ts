@@ -24,7 +24,8 @@ if (process.env.NODE_ENV !== "development") {
 
 const LSREGISTER =
 	"/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister";
-const WORKTREE_BASES = [".paradev", ".superset"].map((dir) =>
+// Organon must never touch the official app's home (~/.paradev, ~/.superset).
+const WORKTREE_BASES = [".organon"].map((dir) =>
 	resolve(homedir(), dir, "worktrees"),
 );
 
