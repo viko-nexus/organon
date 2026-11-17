@@ -77,8 +77,10 @@ webhook section.
 - [x] 2. Automation store in main: create, update, list, archive, delete, next-run calculation,
       prompt versions. Unit tests. Done 2026-11-18 in `f791bfa2b`
       (`apps/desktop/src/main/lib/automations/automation-store.ts`, 9 tests).
-- [ ] 3. Local API `automation.*` procedures on the store. Tests in the style of
-      `local-api/server.test.ts`.
+- [x] 3. Local API `automation.*` procedures on the store. Tests in the style of
+      `local-api/server.test.ts`. Done 2026-11-18 in `6012806a8`
+      (`apps/desktop/src/main/lib/automations/automation-procedures.ts`, 6 tests over HTTP;
+      checked against the dev app's real `local.db`). `runNow` moves to step 4.
 - [ ] 4. Scheduler and dispatcher, with a fake clock and a fake host-service client in tests
       (due, late, missed, duplicate, host offline, pinned workspace gone).
 - [ ] 5. UI: sidebar entry back, cloud-only parts hidden, translations for new strings.
