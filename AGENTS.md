@@ -12,7 +12,9 @@ official Paradev, signs in locally and calls no Paradev or Superset server. It i
 (D-14); the code lives in `app/`.
 
 **Phase 2, local automations, done 2026-11-18** in [#4](https://github.com/viko-nexus/organon/pull/4) (D-18).
-**Next: phase 3, remote access.** Project folders in the sidebar are done (D-16). Phase 1's record
+**Phase 3, remote access (D-19), in review** in [#8](https://github.com/viko-nexus/organon/pull/8):
+Screen Sharing over Cloudflare Mesh or Tailscale; a session from a second device is still to be
+tested. Project folders in the sidebar are done (D-16). Phase 1's record
 is [docs/plan/phase-1-rename-and-disconnect.md](docs/plan/phase-1-rename-and-disconnect.md). The
 roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md), decisions are logged in
 [docs/product/decisions.md](docs/product/decisions.md), and the research behind them is

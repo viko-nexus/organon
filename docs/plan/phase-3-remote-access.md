@@ -1,7 +1,8 @@
 # Phase 3 · Remote access
 
-**Status:** planned 2026-11-18 (decision D-19), branch `feat/remote-access`. Paths in `app/` are
-relative to `app/`.
+**Status:** built and installed 2026-11-18 in [#8](https://github.com/viko-nexus/organon/pull/8)
+(decision D-19). Open: a Screen Sharing session from a second device. Paths in `app/` are relative
+to `app/`.
 
 ## Goal
 
@@ -87,9 +88,11 @@ later option if Screen Sharing is not enough. Phone access stays with Claude Cod
         that allows only the owner on TCP 5900 to `10.250.0.0/24`.
 - [x] 2. Main process: read the network address and state for both providers, Screen Sharing state,
       and the keep-awake blocker; settings columns and migration. Unit tests. Done 2026-11-18 in
-      `ce429e6b6`: `apps/desktop/src/main/lib/remote-access/`, router `remoteAccess`, migration
-      `0063`, 5 tests.
-- [x] 3. Settings › Remote access page and its translations. Done 2026-11-18 in `614313681`: the
+      [89b0c4a](https://github.com/viko-nexus/organon/commit/89b0c4a0a):
+      `apps/desktop/src/main/lib/remote-access/`, router `remoteAccess`, migration `0064` (renumbered
+      from 0063 on rebase, as main's `0063_add_browser_default_zoom` came first), 5 tests.
+- [x] 3. Settings › Remote access page and its translations. Done 2026-11-18 in
+      [5a795de](https://github.com/viko-nexus/organon/commit/5a795de78): the
       existing Remote Access page (`/settings/security`) now holds the network choice, Screen Sharing
       and keep-awake instead of the relay switch. Checked in the dev app over CDP: Cloudflare Mesh
       shows "not connected" (no address in `10.250.0.0/24` yet), Tailscale shows `100.111.203.63`,
@@ -109,4 +112,8 @@ later option if Screen Sharing is not enough. Phone access stays with Claude Cod
         1 s. Plugged in again: the assertion is back and the page follows within 4 s (it polls every
         5 s). The switch was turned off again after the test.
       - Still to do: a Screen Sharing session from a second device, over Mesh and over Tailscale.
-- [ ] 5. Docs, build, install, pull request.
+- [x] 5. Docs, build, install, pull request. Done 2026-11-18 in
+      [#8](https://github.com/viko-nexus/organon/pull/8): rebased on main (migration renumbered to
+      `0064`), `tsc` clean, 5 unit tests pass, Biome clean, `check:i18n` 0 missing; `build:organon`
+      installed to `/Applications/Organon.app`, whose `~/.organon/local.db` now has 65 migrations
+      and the `remote_access_provider` and `keep_awake_on_power` columns.
