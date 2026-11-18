@@ -10,7 +10,7 @@ describe("useGitInitConfirmStore", () => {
 			useGitInitConfirmStore.getState().request("/tmp/not-a-repo"),
 			new Promise((resolve) => setTimeout(() => resolve("pending"), 250)),
 		]);
-		expect(result).toBe(false);
+		expect(result).toEqual({ kind: "cancel" });
 		expect(useGitInitConfirmStore.getState().isOpen).toBe(false);
 	});
 
@@ -20,8 +20,8 @@ describe("useGitInitConfirmStore", () => {
 			const pending = useGitInitConfirmStore.getState().request("/tmp/repo");
 			expect(useGitInitConfirmStore.getState().isOpen).toBe(true);
 			expect(useGitInitConfirmStore.getState().repoPath).toBe("/tmp/repo");
-			useGitInitConfirmStore.getState().resolve(true);
-			expect(await pending).toBe(true);
+			useGitInitConfirmStore.getState().resolve({ kind: "init" });
+			expect(await pending).toEqual({ kind: "init" });
 			expect(useGitInitConfirmStore.getState().isOpen).toBe(false);
 		} finally {
 			unregister();
@@ -35,7 +35,7 @@ describe("useGitInitConfirmStore", () => {
 			useGitInitConfirmStore.getState().request("/tmp/not-a-repo"),
 			new Promise((resolve) => setTimeout(() => resolve("pending"), 250)),
 		]);
-		expect(result).toBe(false);
+		expect(result).toEqual({ kind: "cancel" });
 	});
 
 	it("settles a pending request with false when the last dialog unmounts", async () => {
@@ -43,8 +43,31 @@ describe("useGitInitConfirmStore", () => {
 		const pending = useGitInitConfirmStore.getState().request("/tmp/repo");
 		expect(useGitInitConfirmStore.getState().isOpen).toBe(true);
 		unregister();
-		expect(await pending).toBe(false);
+		expect(await pending).toEqual({ kind: "cancel" });
 		expect(useGitInitConfirmStore.getState().isOpen).toBe(false);
 		expect(useGitInitConfirmStore.getState().repoPath).toBeNull();
+	});
+
+	it("passes the repositories found inside the folder to the dialog and back", async () => {
+		const unregister = useGitInitConfirmStore.getState().registerConsumer();
+		try {
+			const pending = useGitInitConfirmStore
+				.getState()
+				.request("/tmp/group", ["/tmp/group/a", "/tmp/group/b"]);
+			expect(useGitInitConfirmStore.getState().childRepoPaths).toEqual([
+				"/tmp/group/a",
+				"/tmp/group/b",
+			]);
+			useGitInitConfirmStore
+				.getState()
+				.resolve({ kind: "importRepos", repoPaths: ["/tmp/group/b"] });
+			expect(await pending).toEqual({
+				kind: "importRepos",
+				repoPaths: ["/tmp/group/b"],
+			});
+			expect(useGitInitConfirmStore.getState().childRepoPaths).toEqual([]);
+		} finally {
+			unregister();
+		}
 	});
 });

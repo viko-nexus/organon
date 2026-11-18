@@ -828,6 +828,9 @@ msgstr "{fileCount, plural, one {# bestand bewerkt} other {# bestanden bewerkt}}
 msgid "{focusShortcutText} to focus"
 msgstr "{focusShortcutText} om te focussen"
 
+msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
+msgstr "{folderLabel} is geen git-repository, maar bevat wel repositories. Elke repository die je kiest, wordt een eigen project."
+
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} is nu {productName}!"
 
@@ -1022,6 +1025,9 @@ msgstr "{restoredCount, plural, one {Wijzigingen in # bestand ongedaan gemaakt.}
 
 msgid "{seconds}s"
 msgstr "{seconds} s"
+
+msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
+msgstr "{selectedCount, plural, one {# project toevoegen} other {# projecten toevoegen}}"
 
 msgid "{selectedCount} selected"
 msgstr "{selectedCount} geselecteerd"
@@ -1596,6 +1602,9 @@ msgstr "Tests toevoegen waar ze ontbreken"
 
 msgid "Add the /automation prompt back to your message?"
 msgstr "De /automation-prompt weer aan je bericht toevoegen?"
+
+msgid "Add the repositories in {folderName}?"
+msgstr "De repositories in {folderName} toevoegen?"
 
 msgid "Add them"
 msgstr "Toevoegen"
@@ -4328,6 +4337,9 @@ msgstr "Kon dit niet aan een agent overdragen"
 
 msgid "Couldn't import"
 msgstr "Importeren mislukt"
+
+msgid "Couldn't import {failedCount} of {total} repositories. {details}"
+msgstr "Kan {failedCount} van {total} repositories niet importeren. {details}"
 
 msgid "Couldn't load {filename}"
 msgstr "Kan {filename} niet laden"
@@ -7456,6 +7468,9 @@ msgstr "Informatie"
 
 msgid "Initial prompt"
 msgstr "Oorspronkelijke prompt"
+
+msgid "Initialize git here instead"
+msgstr "In plaats daarvan hier git initialiseren"
 
 msgid "Inline code"
 msgstr "Inline code"

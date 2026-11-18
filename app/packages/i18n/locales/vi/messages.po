@@ -828,6 +828,9 @@ msgstr "{fileCount, plural, one {Đã sửa # tệp} other {Đã sửa # tệp}}
 msgid "{focusShortcutText} to focus"
 msgstr "{focusShortcutText} để focus"
 
+msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
+msgstr "{folderLabel} không phải là kho git, nhưng chứa các kho. Mỗi kho bạn chọn sẽ trở thành một dự án riêng."
+
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} nay là {productName}!"
 
@@ -1022,6 +1025,9 @@ msgstr "{restoredCount, plural, one {Đã hoàn tác thay đổi ở # tệp.} o
 
 msgid "{seconds}s"
 msgstr "{seconds} giây"
+
+msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
+msgstr "{selectedCount, plural, one {Thêm # dự án} other {Thêm # dự án}}"
 
 msgid "{selectedCount} selected"
 msgstr "Đã chọn {selectedCount}"
@@ -1596,6 +1602,9 @@ msgstr "Thêm test ở những chỗ còn thiếu"
 
 msgid "Add the /automation prompt back to your message?"
 msgstr "Thêm lại prompt /automation vào tin nhắn của bạn?"
+
+msgid "Add the repositories in {folderName}?"
+msgstr "Thêm các kho trong {folderName}?"
 
 msgid "Add them"
 msgstr "Thêm họ"
@@ -4328,6 +4337,9 @@ msgstr "Không thể giao việc này cho agent"
 
 msgid "Couldn't import"
 msgstr "Không thể nhập"
+
+msgid "Couldn't import {failedCount} of {total} repositories. {details}"
+msgstr "Không thể nhập {failedCount} trong số {total} kho. {details}"
 
 msgid "Couldn't load {filename}"
 msgstr "Không thể tải {filename}"
@@ -7456,6 +7468,9 @@ msgstr "Thông tin"
 
 msgid "Initial prompt"
 msgstr "Lời nhắc ban đầu"
+
+msgid "Initialize git here instead"
+msgstr "Thay vào đó, khởi tạo git tại đây"
 
 msgid "Inline code"
 msgstr "Mã nội dòng"

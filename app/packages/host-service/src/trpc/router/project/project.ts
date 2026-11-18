@@ -57,6 +57,7 @@ import {
 	createFromTemplate,
 } from "./handlers";
 import { listLiveLocalWorkspaces } from "./utils/create-local-workspace";
+import { findChildRepos } from "./utils/find-child-repos";
 import { getGitHubRemotes } from "./utils/git-remote";
 import { listGitHubRepositories } from "./utils/github-repositories";
 import { persistLocalProject } from "./utils/persist-project";
@@ -488,6 +489,7 @@ export const projectRouter = router({
 					candidates: [],
 					cloudErrors: [] as { url: string; message: string }[],
 					needsGitInit: true as const,
+					childRepoPaths: await findChildRepos(input.repoPath),
 				};
 			}
 

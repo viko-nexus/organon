@@ -822,6 +822,9 @@ msgstr "{fileCount, plural, one {Змінено # файл} few {Змінено 
 msgid "{focusShortcutText} to focus"
 msgstr "{focusShortcutText}, щоб сфокусувати"
 
+msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
+msgstr "{folderLabel} не є git-репозиторієм, але містить репозиторії. Кожен вибраний стане окремим проєктом."
+
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} тепер називається {productName}!"
 
@@ -1016,6 +1019,9 @@ msgstr "{restoredCount, plural, one {Скасовано зміни в # файл
 
 msgid "{seconds}s"
 msgstr "{seconds} с"
+
+msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
+msgstr "{selectedCount, plural, one {Додати # проєкт} few {Додати # проєкти} many {Додати # проєктів} other {Додати # проєкту}}"
 
 msgid "{selectedCount} selected"
 msgstr "Вибрано: {selectedCount}"
@@ -1590,6 +1596,9 @@ msgstr "Додай тести там, де їх немає"
 
 msgid "Add the /automation prompt back to your message?"
 msgstr "Повернути промпт /automation у ваше повідомлення?"
+
+msgid "Add the repositories in {folderName}?"
+msgstr "Додати репозиторії з {folderName}?"
 
 msgid "Add them"
 msgstr "Додати їх"
@@ -4322,6 +4331,9 @@ msgstr "Не вдалося передати це агенту"
 
 msgid "Couldn't import"
 msgstr "Не вдалося імпортувати"
+
+msgid "Couldn't import {failedCount} of {total} repositories. {details}"
+msgstr "Не вдалося імпортувати {failedCount} з {total} репозиторіїв. {details}"
 
 msgid "Couldn't load {filename}"
 msgstr "Не вдалося завантажити {filename}"
@@ -7450,6 +7462,9 @@ msgstr "Інформація"
 
 msgid "Initial prompt"
 msgstr "Початковий промпт"
+
+msgid "Initialize git here instead"
+msgstr "Натомість ініціалізувати git тут"
 
 msgid "Inline code"
 msgstr "Вбудований код"

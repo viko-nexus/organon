@@ -828,6 +828,9 @@ msgstr "{fileCount, plural, one {# dosya düzenlendi} other {# dosya düzenlendi
 msgid "{focusShortcutText} to focus"
 msgstr "Odaklanmak için {focusShortcutText}"
 
+msgid "{folderLabel} isn't a git repository, but it holds repositories. Each one you choose becomes its own project."
+msgstr "{folderLabel} bir git deposu değil, ancak depolar içeriyor. Seçtiğiniz her depo kendi projesi olur."
+
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} artık {productName}!"
 
@@ -1022,6 +1025,9 @@ msgstr "{restoredCount, plural, one {# dosyadaki değişiklikler geri alındı.}
 
 msgid "{seconds}s"
 msgstr "{seconds} sn"
+
+msgid "{selectedCount, plural, one {Add # project} other {Add # projects}}"
+msgstr "{selectedCount, plural, one {# proje ekle} other {# proje ekle}}"
 
 msgid "{selectedCount} selected"
 msgstr "{selectedCount} seçildi"
@@ -1596,6 +1602,9 @@ msgstr "Eksik olan yerlere test ekle"
 
 msgid "Add the /automation prompt back to your message?"
 msgstr "/automation istemi mesajınıza geri eklensin mi?"
+
+msgid "Add the repositories in {folderName}?"
+msgstr "{folderName} içindeki depolar eklensin mi?"
 
 msgid "Add them"
 msgstr "Ekle"
@@ -4328,6 +4337,9 @@ msgstr "Bu bir ajana devredilemedi"
 
 msgid "Couldn't import"
 msgstr "İçe aktarılamadı"
+
+msgid "Couldn't import {failedCount} of {total} repositories. {details}"
+msgstr "{total} depodan {failedCount} tanesi içe aktarılamadı. {details}"
 
 msgid "Couldn't load {filename}"
 msgstr "{filename} yüklenemedi"
@@ -7456,6 +7468,9 @@ msgstr "Bilgi"
 
 msgid "Initial prompt"
 msgstr "İlk istem"
+
+msgid "Initialize git here instead"
+msgstr "Bunun yerine burada git başlat"
 
 msgid "Inline code"
 msgstr "Satır içi kod"
