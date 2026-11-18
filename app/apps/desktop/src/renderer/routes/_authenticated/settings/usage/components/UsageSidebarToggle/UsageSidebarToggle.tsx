@@ -34,11 +34,12 @@ export function UsageSidebarToggle() {
 				htmlFor="usage-in-sidebar"
 				className="text-xs text-muted-foreground"
 			>
-				<Trans>Show usage tab on sidebar</Trans>
+				<Trans>Show usage in sidebar</Trans>
 			</Label>
 			<span id="usage-in-sidebar-description" className="sr-only">
 				<Trans>
-					Show a Usage button in the home sidebar, under Pull requests
+					Show a Usage button under Pull requests and CPU, RAM and Disk meters
+					at the bottom of the home sidebar
 				</Trans>
 			</span>
 			<Switch

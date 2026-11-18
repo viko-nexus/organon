@@ -13151,8 +13151,8 @@ msgstr "アプリ終了時に確認ダイアログを表示"
 msgid "Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Organon's servers."
 msgstr "チャットの入力欄にマイクを表示します。Codex が ChatGPT にサインインしている場合は ChatGPT が、それ以外は可能であれば Mac 上で、それもできない場合は Organon のサーバーが音声を文字起こしします。"
 
-msgid "Show a Usage button in the home sidebar, under Pull requests"
-msgstr "ホームのサイドバーの「プルリクエスト」の下に「使用量」ボタンを表示"
+msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
+msgstr "ホームのサイドバーで、プルリクエストの下に使用状況ボタンを、最下部に CPU・RAM・ディスクのメーターを表示します"
 
 msgid "Show all changes"
 msgstr "すべての変更を表示"
@@ -13286,8 +13286,8 @@ msgstr "モバイル、クラウド、CLI、セルフホストへのリンクが
 msgid "Show the triggering payload"
 msgstr "トリガーのペイロードを表示"
 
-msgid "Show usage tab on sidebar"
-msgstr "サイドバーに使用状況タブを表示"
+msgid "Show usage in sidebar"
+msgstr "サイドバーに使用状況を表示"
 
 msgid "Show workspace activity"
 msgstr "ワークスペースのアクティビティを表示"

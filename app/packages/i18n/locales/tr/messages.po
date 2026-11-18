@@ -13151,8 +13151,8 @@ msgstr "Uygulamadan çıkarken onay penceresi göster"
 msgid "Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Organon's servers."
 msgstr "Sohbet giriş alanında bir mikrofon göster. Codex ChatGPT'de oturum açmışsa konuşmayı ChatGPT yazıya döker; aksi halde mümkünse Mac'iniz, o da olmazsa Organon sunucuları döker."
 
-msgid "Show a Usage button in the home sidebar, under Pull requests"
-msgstr "Ana sayfa kenar çubuğunda, pull request'lerin altında bir Kullanım düğmesi göster"
+msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
+msgstr "Ana kenar çubuğunda Pull request'lerin altında bir Kullanım düğmesi ve en altta CPU, RAM ve Disk göstergeleri gösterir"
 
 msgid "Show all changes"
 msgstr "Tüm değişiklikleri göster"
@@ -13286,8 +13286,8 @@ msgstr "Mobil, Bulut, CLI ve Kendi sunucunuzda bağlantılarını içeren kenar 
 msgid "Show the triggering payload"
 msgstr "Tetikleyen yükü göster"
 
-msgid "Show usage tab on sidebar"
-msgstr "Kenar çubuğunda kullanım sekmesini göster"
+msgid "Show usage in sidebar"
+msgstr "Kenar çubuğunda kullanımı göster"
 
 msgid "Show workspace activity"
 msgstr "Çalışma alanı etkinliğini göster"

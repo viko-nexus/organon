@@ -13151,8 +13151,8 @@ msgstr "Show a confirmation dialog when quitting the app"
 msgid "Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Organon's servers."
 msgstr "Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Organon's servers."
 
-msgid "Show a Usage button in the home sidebar, under Pull requests"
-msgstr "Show a Usage button in the home sidebar, under Pull requests"
+msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
+msgstr "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
 
 msgid "Show all changes"
 msgstr "Show all changes"
@@ -13286,8 +13286,8 @@ msgstr "Show the sidebar button that links to Mobile, Cloud, the CLI and Self-ho
 msgid "Show the triggering payload"
 msgstr "Show the triggering payload"
 
-msgid "Show usage tab on sidebar"
-msgstr "Show usage tab on sidebar"
+msgid "Show usage in sidebar"
+msgstr "Show usage in sidebar"
 
 msgid "Show workspace activity"
 msgstr "Show workspace activity"

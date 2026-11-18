@@ -31,16 +31,25 @@ function Meter({ label, fraction }: { label: string; fraction: number }) {
 	);
 }
 
-/** CPU, memory and storage of this Mac, refreshed while the window is in front. */
+/**
+ * CPU, memory and storage of this Mac, refreshed while the window is in front.
+ * Shown with the Usage button, under the same "Show usage in sidebar" setting.
+ */
 export function SidebarSystemUsage() {
 	const { t } = useLingui();
 	const { formatNumber, formatPercent } = useFormat();
 	const navigate = useNavigate();
+	const { data: shown } =
+		electronTrpc.settings.getShowUsageInSidebar.useQuery();
 	const { data } = electronTrpc.resourceMetrics.getSystemUsage.useQuery(
 		undefined,
-		{ refetchInterval: REFRESH_MS, refetchIntervalInBackground: false },
+		{
+			enabled: shown === true,
+			refetchInterval: REFRESH_MS,
+			refetchIntervalInBackground: false,
+		},
 	);
-	if (!data) return null;
+	if (!shown || !data) return null;
 
 	// macOS counts memory in binary and disks in decimal gigabytes; match it.
 	const gigabytes = (bytes: number, unit: number) =>

@@ -799,8 +799,9 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 	{
 		id: SETTING_ITEM_ID.USAGE_IN_SIDEBAR,
 		section: "usage",
-		title: "Show usage tab on sidebar",
-		description: "Show a Usage button in the home sidebar, under Pull requests",
+		title: "Show usage in sidebar",
+		description:
+			"Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar",
 		keywords: [
 			"sidebar",
 			"rail",
@@ -811,6 +812,11 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"gauge",
 			"pull requests",
 			"usage",
+			"cpu",
+			"ram",
+			"memory",
+			"disk",
+			"storage",
 		],
 	},
 	{

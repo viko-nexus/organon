@@ -13145,8 +13145,8 @@ msgstr "Показувати діалог підтвердження під ча
 msgid "Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Organon's servers."
 msgstr "Показувати мікрофон у полі введення чату. Мовлення розпізнає ChatGPT, якщо в Codex виконано вхід у ChatGPT; інакше, коли можливо, ваш Mac; в інших випадках — сервери Organon."
 
-msgid "Show a Usage button in the home sidebar, under Pull requests"
-msgstr "Показувати кнопку «Використання» на бічній панелі головного екрана під «Пул-реквестами»"
+msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
+msgstr "Показує кнопку «Використання» під пул-реквестами та індикатори ЦП, ОЗП і диска внизу бічної панелі головної сторінки"
 
 msgid "Show all changes"
 msgstr "Показати всі зміни"
@@ -13280,8 +13280,8 @@ msgstr "Показувати на бічній панелі кнопку з по
 msgid "Show the triggering payload"
 msgstr "Показати payload тригера"
 
-msgid "Show usage tab on sidebar"
-msgstr "Показувати вкладку використання на бічній панелі"
+msgid "Show usage in sidebar"
+msgstr "Показувати використання на бічній панелі"
 
 msgid "Show workspace activity"
 msgstr "Показати активність робочого простору"

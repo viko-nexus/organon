@@ -13151,8 +13151,8 @@ msgstr "Hiện hộp thoại xác nhận khi thoát ứng dụng"
 msgid "Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Organon's servers."
 msgstr "Hiển thị micrô trong ô soạn chat. Giọng nói được ChatGPT chuyển thành văn bản khi Codex đã đăng nhập vào đó, nếu không thì trên máy Mac của bạn khi có thể, và nếu không nữa thì trên máy chủ của Organon."
 
-msgid "Show a Usage button in the home sidebar, under Pull requests"
-msgstr "Hiện nút Mức sử dụng trong thanh bên trang chủ, bên dưới Pull request"
+msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
+msgstr "Hiện nút Mức sử dụng dưới Pull request và các thanh đo CPU, RAM, Ổ đĩa ở cuối thanh bên trang chủ"
 
 msgid "Show all changes"
 msgstr "Hiện tất cả thay đổi"
@@ -13286,8 +13286,8 @@ msgstr "Hiện nút trên thanh bên dẫn đến Di động, Cloud, CLI và T�
 msgid "Show the triggering payload"
 msgstr "Hiển thị payload kích hoạt"
 
-msgid "Show usage tab on sidebar"
-msgstr "Hiển thị thẻ mức sử dụng trên thanh bên"
+msgid "Show usage in sidebar"
+msgstr "Hiện mức sử dụng trên thanh bên"
 
 msgid "Show workspace activity"
 msgstr "Hiện hoạt động của workspace"
