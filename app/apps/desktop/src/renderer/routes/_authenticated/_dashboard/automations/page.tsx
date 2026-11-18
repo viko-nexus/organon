@@ -13,7 +13,6 @@ import { plural } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { i18n } from "@organon/i18n";
 import { errorMessage } from "@organon/i18n/errors";
-import { COMPANY } from "@organon/shared/constants";
 import { describeSchedule } from "@organon/shared/rrule";
 import type { RouterOutputs } from "@organon/trpc";
 import {
@@ -57,13 +56,10 @@ import {
 	LuRotateCw,
 	LuSearch,
 	LuSearchX,
-	LuTerminal,
 	LuTriangleAlert,
-	LuX,
 } from "react-icons/lu";
 import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { useRecentProjects } from "renderer/hooks/host-projects/useRecentProjects";
-import { useCreateAgentSession } from "renderer/hooks/useCreateAgentSession";
 import { useNow } from "renderer/hooks/useNow";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { authClient } from "renderer/lib/auth-client";
@@ -84,7 +80,6 @@ import { AutomationGroupHeaderRow } from "./components/AutomationGroupHeaderRow"
 import { AutomationRow } from "./components/AutomationRow";
 import { AutomationStatCards } from "./components/AutomationStatCards";
 import { AutomationsEmptyState } from "./components/AutomationsEmptyState";
-import { HostOfflineRunDialog } from "./components/HostOfflineRunDialog";
 import { useArchiveAutomations } from "./hooks/useArchiveAutomations";
 import { useRowSelection } from "./hooks/useRowSelection";
 import { useSetAutomationGroup } from "./hooks/useSetAutomationGroup";
@@ -123,12 +118,6 @@ const LAST_RUN_SORT_CYCLE: {
 
 const UNGROUPED_KEY = "\u0000ungrouped";
 
-// Seeds the "Create with AI" agent session. The skill is provisioned as
-// organon:automate; mentioning it by name loads it (it isn't in the chat
-// slash-command allowlist).
-const AUTOMATION_AGENT_PROMPT =
-	"Help me create a Organon automation. Use the organon:automate skill if it's available, otherwise the `organon` CLI (start with `organon automations --help`). Ask me what the automation should do and what should fire it — a schedule, or an event like a Slack message, GitHub pull request, or Linear issue. Confirm that, the target project, and the agent, then create the automation and trigger a first run so we can review the result together.";
-
 function AutomationsPage() {
 	const { t } = useLingui();
 	const { data: session } = authClient.useSession();
@@ -137,13 +126,9 @@ function AutomationsPage() {
 
 	const [scope, setScope] = useState<Scope>("mine");
 	const [search, setSearch] = useState("");
-	const [cliHintDismissed, setCliHintDismissed] = useState(false);
 	const [pendingGroupDelete, setPendingGroupDelete] = useState<{
 		group: string;
 		ids: string[];
-	} | null>(null);
-	const [hostOfflineRun, setHostOfflineRun] = useState<{
-		hostId: string | null;
 	} | null>(null);
 	const [retryingIds, setRetryingIds] = useState<Set<string>>(new Set());
 	const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
@@ -181,13 +166,8 @@ function AutomationsPage() {
 	}, []);
 
 	const runNowMutation = useMutation({
-		mutationFn: ({
-			id,
-		}: {
-			id: string;
-			name: string;
-			targetHostId: string | null;
-		}) => apiTrpcClient.automation.runNow.mutate({ id }),
+		mutationFn: ({ id }: { id: string; name: string }) =>
+			apiTrpcClient.automation.runNow.mutate({ id }),
 		onMutate: ({ id }) => addRetrying([id]),
 		onSettled: (_data, _error, { id }) => removeRetrying([id]),
 		onSuccess: (_, { name }) =>
@@ -196,13 +176,8 @@ function AutomationsPage() {
 					message: `Running "${name}" now`,
 				}),
 			),
-		onError: (error, { targetHostId }) => {
-			const code = dispatchErrorCode(error);
-			if (code === "host_offline") {
-				setHostOfflineRun({ hostId: targetHostId });
-				return;
-			}
-			const help = runErrorHelp(code);
+		onError: (error) => {
+			const help = runErrorHelp(dispatchErrorCode(error));
 			if (help) {
 				toast.error(i18n._(help));
 				return;
@@ -580,8 +555,6 @@ function AutomationsPage() {
 	}, [selectable, selected, shownOrder, clearSelection, setSelectedMany]);
 
 	const navigate = useNavigate();
-	const { createSession, isPending: creatingWithAgent } =
-		useCreateAgentSession();
 	// Automations are Pro. Creating, running, and resuming go through the
 	// paywall; the server refuses the same three, so this is the friendly
 	// front of one gate. Pausing, editing, and deleting stay open so a
@@ -604,14 +577,6 @@ function AutomationsPage() {
 
 	const handleCreateManually = () =>
 		createAutomation({ prompt: "", projectId: recentProjectId });
-
-	const handleCreateWithAgent = () => {
-		if (creatingWithAgent) return;
-		gateFeature(
-			GATED_FEATURES.AUTOMATIONS,
-			() => void createSession(AUTOMATION_AGENT_PROMPT),
-		);
-	};
 
 	const showOwnerColumn = scope !== "mine";
 	const scheduleWidth = showOwnerColumn ? "w-[16%]" : "w-[18%]";
@@ -679,7 +644,6 @@ function AutomationsPage() {
 					runNowMutation.mutate({
 						id: a.id,
 						name: a.name,
-						targetHostId: a.targetHostId,
 					}),
 				)
 			}
@@ -707,11 +671,7 @@ function AutomationsPage() {
 				<div className="mx-auto flex min-h-full w-full max-w-5xl flex-col px-8 pt-4 pb-12">
 					<FeatureHeader
 						title={<Trans>Automations</Trans>}
-						docsUrl={`${COMPANY.DOCS_URL}/automations`}
-						onCreate={handleCreateWithAgent}
-						isCreating={creatingWithAgent}
 						showCreate={!orgEmpty}
-						createDescription={<Trans>Describe the work to your agent</Trans>}
 						primaryAction={{
 							label: <Trans>New automation</Trans>,
 							onSelect: handleCreateManually,
@@ -880,8 +840,6 @@ function AutomationsPage() {
 							<div className="flex flex-1 flex-col py-6">
 								<AutomationsEmptyState
 									onSelectTemplate={handleSelectTemplate}
-									onCreateWithAgent={handleCreateWithAgent}
-									isCreating={creatingWithAgent}
 									onCreateManually={handleCreateManually}
 									isCreatingManually={creatingAutomation}
 									showProBadge={showProBadge}
@@ -1114,41 +1072,6 @@ function AutomationsPage() {
 							</div>
 						)}
 					</div>
-
-					{!cliHintDismissed && !showAutomationLoading && !tabEmpty && (
-						<div className="relative mt-4 flex items-center gap-2.5 rounded-lg border border-border/60 px-3 py-2 pr-9">
-							<LuTerminal className="size-3.5 shrink-0 text-muted-foreground" />
-							<p className="min-w-0 truncate text-xs text-muted-foreground">
-								<Trans>
-									Tell any agent to use the{" "}
-									<code className="select-text cursor-text rounded bg-accent/60 px-1 py-0.5 font-mono text-[11px] text-foreground">
-										organon
-									</code>{" "}
-									CLI to spin up workspaces, run tasks, or manage automations.
-								</Trans>{" "}
-								<a
-									href={`${COMPANY.DOCS_URL}/cli/getting-started`}
-									target="_blank"
-									rel="noreferrer"
-									className="font-medium text-foreground underline underline-offset-2 hover:text-foreground/80"
-								>
-									<Trans>CLI docs</Trans>
-								</a>
-							</p>
-							<Button
-								type="button"
-								variant="ghost"
-								size="icon-sm"
-								onClick={() => setCliHintDismissed(true)}
-								aria-label={t({
-									message: "Dismiss",
-								})}
-								className="absolute right-1.5 top-1/2 size-6 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-							>
-								<LuX className="size-3.5" />
-							</Button>
-						</div>
-					)}
 				</div>
 			</div>
 
@@ -1198,14 +1121,6 @@ function AutomationsPage() {
 					/>
 				</div>
 			)}
-
-			<HostOfflineRunDialog
-				hostId={hostOfflineRun?.hostId ?? null}
-				open={!!hostOfflineRun}
-				onOpenChange={(next) => {
-					if (!next) setHostOfflineRun(null);
-				}}
-			/>
 
 			<AlertDialog
 				open={!!pendingGroupDelete}

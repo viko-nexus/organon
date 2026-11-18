@@ -17,6 +17,7 @@ export function createLocalProcedures(
 	identity: LocalIdentity,
 	apiUrl: string,
 	persist: () => void = () => {},
+	extra: Record<string, LocalProcedure> = {},
 ): Record<string, LocalProcedure> {
 	const createdAt = new Date(identity.createdAt);
 	const organization = {
@@ -127,10 +128,12 @@ export function createLocalProcedures(
 		"page.listPaginated": query(() => ({ items: [], nextCursor: null })),
 		"automation.list": query(() => []),
 		"automation.latestRuns": query(() => []),
+		"integration.connectionStatus": query(() => ({})),
 		"plugins.list": query(() => []),
 		"leaderboard.me": query(() => null),
 		"v2Project.findByGitHubRemote": query(() => null),
 		"analytics.captureEvent": mutation(() => null),
 		"v2Workspace.trackCreated": mutation(() => null),
+		...extra,
 	};
 }

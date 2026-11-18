@@ -1182,10 +1182,6 @@ msgstr "⇧ klik"
 msgid "+{hiddenCount}"
 msgstr "+{hiddenCount}"
 
-#. placeholder {0}: remoteHost.name
-msgid "<0>{0}</0> isn't connected to the Organon relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
-msgstr "<0>{0}</0> nie jest połączony z przekaźnikiem Organon, więc jego uruchomienia będą pomijane. Sprawdź <1>ustawienia hosta</1> i upewnij się, że dostęp przez przekaźnik jest włączony w Ustawienia > Dostęp zdalny na tym urządzeniu."
-
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "<0>{primaryFont}</0> nie jest zainstalowana w tym systemie. Używana jest kolejna dostępna czcionka."
 
@@ -3241,9 +3237,6 @@ msgstr "Czyszczenie…"
 msgid "CLI"
 msgstr "CLI"
 
-msgid "CLI docs"
-msgstr "Dokumentacja CLI"
-
 msgid "click"
 msgstr "klik"
 
@@ -4645,9 +4638,6 @@ msgstr "Utwórz zgłoszenie"
 msgid "Create Linear issue"
 msgstr "Utwórz zgłoszenie Linear"
 
-msgid "Create manually"
-msgstr "Utwórz ręcznie"
-
 msgid "Create new group"
 msgstr "Utwórz nową grupę"
 
@@ -5184,9 +5174,6 @@ msgstr "malejąco"
 msgid "Describe the change…"
 msgstr "Opisz zmianę…"
 
-msgid "Describe the work to your agent"
-msgstr "Opisz zadanie swojemu agentowi"
-
 msgid "Describe what you'd like to see built…"
 msgstr "Opisz, co chcesz, żeby powstało…"
 
@@ -5683,9 +5670,6 @@ msgstr "Pusty projekt"
 msgid "Emulator"
 msgstr "Emulator"
 
-msgid "Enable relay access…"
-msgstr "Włącz dostęp przez przekaźnik…"
-
 msgid "Enable remote access"
 msgstr "Włącz dostęp zdalny"
 
@@ -5757,9 +5741,6 @@ msgstr "Środowisko zarchiwizowane"
 
 msgid "Environment not found"
 msgstr "Nie znaleziono środowiska"
-
-msgid "Environment's size"
-msgstr "Rozmiar środowiska"
 
 msgid "Environments"
 msgstr "Środowiska"
@@ -6092,9 +6073,6 @@ msgstr "Nie udało się usunąć zespołu"
 
 msgid "Failed to discard the new item"
 msgstr "Nie udało się odrzucić nowego elementu"
-
-msgid "Failed to enable relay access"
-msgstr "Nie udało się włączyć dostępu przez przekaźnik"
 
 msgid "Failed to ensure host"
 msgstr "Nie udało się przygotować hosta"
@@ -11549,9 +11527,6 @@ msgstr "Skopiowano ścieżkę względną"
 msgid "Relaunch running agents to switch them."
 msgstr "Uruchom ponownie działających agentów, aby ich przełączyć."
 
-msgid "Relay access enabled, connecting to the relay…"
-msgstr "Dostęp przez przekaźnik włączony, łączenie z przekaźnikiem…"
-
 msgid "Release control"
 msgstr "Zwolnij kontrolę"
 
@@ -14109,9 +14084,6 @@ msgstr "Agent docelowy"
 msgid "Target date"
 msgstr "Termin docelowy"
 
-msgid "Target host is offline"
-msgstr "Host docelowy jest offline"
-
 msgid "targetHostId does not match the workspace's host"
 msgstr "targetHostId nie pasuje do hosta obszaru roboczego"
 
@@ -14195,9 +14167,6 @@ msgstr "Sprzątanie przerwane sygnałem {signal}"
 
 msgid "Teardown timed out after {seconds}s"
 msgstr "Sprzątanie przekroczyło limit {seconds} s"
-
-msgid "Tell any agent to use the <0>organon</0> CLI to spin up workspaces, run tasks, or manage automations."
-msgstr "Poproś dowolnego agenta, aby użył CLI <0>organon</0> do tworzenia obszarów roboczych, uruchamiania zadań lub zarządzania automatyzacjami."
 
 msgid "Terminal"
 msgstr "Terminal"
@@ -14512,13 +14481,6 @@ msgstr "Okres odzyskiwania dobiegł końca. Napisz na owner@organon.localhost."
 msgid "The request failed."
 msgstr "Żądanie nie powiodło się."
 
-#. placeholder {0}: remoteHost?.name ?? t({ message: "the target host", })
-msgid "The run was skipped because <0>{0}</0> isn't connected to the Organon relay. Make sure relay access is on in Settings > Remote Access on that device, then run it again."
-msgstr "Uruchomienie zostało pominięte, ponieważ <0>{0}</0> nie jest połączony z przekaźnikiem Organon. Upewnij się, że dostęp przez przekaźnik jest włączony w Ustawienia > Dostęp zdalny na tym urządzeniu, a potem uruchom ponownie."
-
-msgid "The run was skipped because this device isn't connected to the Organon relay. Automations go through the relay even when they run on this device. Enable relay access, then run it again."
-msgstr "Uruchomienie zostało pominięte, ponieważ to urządzenie nie jest połączone z przekaźnikiem Organon. Automatyzacje przechodzą przez przekaźnik nawet wtedy, gdy działają na tym urządzeniu. Włącz dostęp przez przekaźnik i uruchom ponownie."
-
 msgid "The selected element's context is too large to send"
 msgstr "Kontekst wybranego elementu jest zbyt duży, aby go wysłać"
 
@@ -14545,9 +14507,6 @@ msgstr "Ułożone nad nim pull requesty też opuszczą kolejkę. Każdy musi do�
 
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "Punkt startowy, z którego uruchamia się obszar roboczy w chmurze — obraz bazowy albo sandbox, który skonfigurowałeś i chcesz sforkować."
-
-msgid "the target host"
-msgstr "host docelowy"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Tytuł pojawia się wszędzie tam, gdzie ta strona jest wymieniona, oraz w podglądzie linku."
@@ -14693,9 +14652,6 @@ msgstr "To urządzenie"
 
 msgid "this device ({id})"
 msgstr "tym urządzeniu ({id})"
-
-msgid "This device isn't connected to the Organon relay, so automation runs will be skipped."
-msgstr "To urządzenie nie jest połączone z przekaźnikiem Organon, więc uruchomienia automatyzacji będą pomijane."
 
 msgid "This device's host is not running"
 msgstr "Host tego urządzenia nie działa"

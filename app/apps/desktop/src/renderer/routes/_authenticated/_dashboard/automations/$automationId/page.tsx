@@ -13,7 +13,6 @@ import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { useCopyShareLink } from "renderer/routes/_authenticated/_dashboard/hooks/useCopyShareLink";
 import { useIsOrganizationOwner } from "renderer/routes/_authenticated/hooks/useIsOrganizationOwner";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
-import { HostOfflineRunDialog } from "../components/HostOfflineRunDialog";
 import { useArchiveAutomations } from "../hooks/useArchiveAutomations";
 import { useSetAutomationGroup } from "../hooks/useSetAutomationGroup";
 import { listAutomationGroups } from "../utils/groupAutomations";
@@ -63,7 +62,6 @@ function AutomationDetailPage() {
 	const isOrgOwner = useIsOrganizationOwner();
 	const currentUserId = session?.user?.id;
 	const [historyOpen, setHistoryOpen] = useState(history ?? false);
-	const [hostOfflineOpen, setHostOfflineOpen] = useState(false);
 	const { setGroup } = useSetAutomationGroup();
 	const { data: allAutomations = [] } = cloudTrpc.automation.list.useQuery(
 		undefined,
@@ -147,12 +145,7 @@ function AutomationDetailPage() {
 				}),
 			),
 		onError: (error) => {
-			const code = dispatchErrorCode(error);
-			if (code === "host_offline") {
-				setHostOfflineOpen(true);
-				return;
-			}
-			const help = runErrorHelp(code);
+			const help = runErrorHelp(dispatchErrorCode(error));
 			if (help) {
 				toast.error(i18n._(help));
 				return;
@@ -290,12 +283,6 @@ function AutomationDetailPage() {
 					restoreDisabled={archivePending}
 				/>
 			</div>
-
-			<HostOfflineRunDialog
-				hostId={automation.targetHostId}
-				open={hostOfflineOpen}
-				onOpenChange={setHostOfflineOpen}
-			/>
 
 			<VersionHistorySheet
 				key={automation.id}

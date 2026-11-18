@@ -29,7 +29,10 @@ as a project instead of running `git init` on the folder (decision D-17, done 20
 
 ## Phase 2 · Local automations
 
-Scheduled agent runs without their cloud.
+Scheduled agent runs without their cloud. Task list:
+[phase-2-local-automations.md](phase-2-local-automations.md). **Done 2026-11-18** on
+`feat/local-automations`, not pushed yet (decision D-18): schedule triggers only, run by the app's
+main process; event triggers stay out.
 
 - Schedules stored in local SQLite, parsed with the existing rrule code
   ([packages/shared/src/rrule.ts](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/shared/src/rrule.ts)).

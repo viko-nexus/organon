@@ -38,7 +38,6 @@ import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { DATA_TABLE_HEAD_CELL } from "renderer/routes/_authenticated/_dashboard/components/DataTableHeader";
 import { useFailedAutomations } from "renderer/routes/_authenticated/_dashboard/hooks/useFailedAutomations";
-import { HostOfflineRunDialog } from "../components/HostOfflineRunDialog";
 import { dispatchErrorCode, runErrorHelp } from "../utils/runErrorHelp";
 import { RunRow } from "./components/RunRow";
 
@@ -77,9 +76,6 @@ function AutomationRunsPage() {
 	const [status, setStatus] = useState<StatusFilter>(statusParam ?? "all");
 	const [selected, setSelected] = useState<Set<string>>(new Set());
 	const [expanded, setExpanded] = useState<Set<string>>(new Set());
-	const [hostOfflineRun, setHostOfflineRun] = useState<{
-		hostId: string | null;
-	} | null>(null);
 
 	// The sidebar badge counts failures, and this is the screen that shows
 	// them. Clearing it on the automations list would spend the signal before
@@ -181,15 +177,9 @@ function AutomationRunsPage() {
 				);
 				setSelected(new Set());
 			}
-			// A bare count hides the one thing the user can act on. Lead with
-			// the offline host, which is what most of these are, and otherwise
-			// show the same plain-language help the list page gives.
-			const offline = rejected.find(
-				(error) => dispatchErrorCode(error) === "host_offline",
-			);
-			if (offline) {
-				setHostOfflineRun({ hostId: null });
-			} else if (rejected.length > 0) {
+			// A bare count hides the one thing the user can act on: show the
+			// same plain-language help the list page gives.
+			if (rejected.length > 0) {
 				const help = runErrorHelp(dispatchErrorCode(rejected[0]));
 				toast.error(
 					help
@@ -473,14 +463,6 @@ function AutomationRunsPage() {
 					)}
 				</div>
 			</div>
-
-			<HostOfflineRunDialog
-				hostId={hostOfflineRun?.hostId ?? null}
-				open={!!hostOfflineRun}
-				onOpenChange={(next) => {
-					if (!next) setHostOfflineRun(null);
-				}}
-			/>
 		</div>
 	);
 }

@@ -13,8 +13,7 @@ interface PaymentFailedBannerProps {
 
 /**
  * A failed charge is a problem with the account, not with any one row, so it
- * gets the page's alert slot rather than a chip beside the plan name. Matches
- * RelayOfflineNotice, the established banner in the app.
+ * gets the page's alert slot rather than a chip beside the plan name.
  */
 export function PaymentFailedBanner({
 	amountDue,

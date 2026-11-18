@@ -1182,10 +1182,6 @@ msgstr "⇧ клик"
 msgid "+{hiddenCount}"
 msgstr "+{hiddenCount}"
 
-#. placeholder {0}: remoteHost.name
-msgid "<0>{0}</0> isn't connected to the Organon relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
-msgstr "<0>{0}</0> не подключён к реле Organon, поэтому его запуски будут пропускаться. Проверьте <1>настройки хоста</1> и убедитесь, что на том устройстве включён доступ через реле в Настройки > Удалённый доступ."
-
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "<0>{primaryFont}</0> не установлен в системе. Используется следующий доступный шрифт."
 
@@ -3241,9 +3237,6 @@ msgstr "Очистка…"
 msgid "CLI"
 msgstr "CLI"
 
-msgid "CLI docs"
-msgstr "Документация CLI"
-
 msgid "click"
 msgstr "клик"
 
@@ -4645,9 +4638,6 @@ msgstr "Создать задачу"
 msgid "Create Linear issue"
 msgstr "Создать задачу Linear"
 
-msgid "Create manually"
-msgstr "Создать вручную"
-
 msgid "Create new group"
 msgstr "Создать новую группу"
 
@@ -5184,9 +5174,6 @@ msgstr "по убыванию"
 msgid "Describe the change…"
 msgstr "Опишите изменение…"
 
-msgid "Describe the work to your agent"
-msgstr "Опишите задачу своему агенту"
-
 msgid "Describe what you'd like to see built…"
 msgstr "Опишите, что вы хотели бы увидеть…"
 
@@ -5683,9 +5670,6 @@ msgstr "Пустой проект"
 msgid "Emulator"
 msgstr "Эмулятор"
 
-msgid "Enable relay access…"
-msgstr "Включить доступ через реле…"
-
 msgid "Enable remote access"
 msgstr "Включите удалённый доступ"
 
@@ -5757,9 +5741,6 @@ msgstr "Окружение архивировано"
 
 msgid "Environment not found"
 msgstr "Окружение не найдено"
-
-msgid "Environment's size"
-msgstr "Размер окружения"
 
 msgid "Environments"
 msgstr "Окружения"
@@ -6092,9 +6073,6 @@ msgstr "Не удалось удалить команду"
 
 msgid "Failed to discard the new item"
 msgstr "Не удалось отменить новый элемент"
-
-msgid "Failed to enable relay access"
-msgstr "Не удалось включить доступ через реле"
 
 msgid "Failed to ensure host"
 msgstr "Не удалось подготовить хост"
@@ -11549,9 +11527,6 @@ msgstr "Относительный путь скопирован"
 msgid "Relaunch running agents to switch them."
 msgstr "Перезапустите работающих агентов, чтобы переключить их."
 
-msgid "Relay access enabled, connecting to the relay…"
-msgstr "Доступ через реле включён, подключаемся к реле…"
-
 msgid "Release control"
 msgstr "Отпустить управление"
 
@@ -14109,9 +14084,6 @@ msgstr "Целевой агент"
 msgid "Target date"
 msgstr "Целевая дата"
 
-msgid "Target host is offline"
-msgstr "Целевой хост офлайн"
-
 msgid "targetHostId does not match the workspace's host"
 msgstr "targetHostId не совпадает с хостом рабочей области"
 
@@ -14195,9 +14167,6 @@ msgstr "Очистка прервана сигналом {signal}"
 
 msgid "Teardown timed out after {seconds}s"
 msgstr "Очистка не уложилась в {seconds} с"
-
-msgid "Tell any agent to use the <0>organon</0> CLI to spin up workspaces, run tasks, or manage automations."
-msgstr "Попросите любого агента использовать CLI <0>organon</0>, чтобы поднимать рабочие области, запускать задачи или управлять автоматизациями."
 
 msgid "Terminal"
 msgstr "Терминал"
@@ -14512,13 +14481,6 @@ msgstr "Период восстановления истёк. Напишите �
 msgid "The request failed."
 msgstr "Запрос завершился ошибкой."
 
-#. placeholder {0}: remoteHost?.name ?? t({ message: "the target host", })
-msgid "The run was skipped because <0>{0}</0> isn't connected to the Organon relay. Make sure relay access is on in Settings > Remote Access on that device, then run it again."
-msgstr "Запуск пропущен: <0>{0}</0> не подключён к реле Organon. Убедитесь, что на том устройстве включён доступ через реле в Настройки > Удалённый доступ, затем запустите снова."
-
-msgid "The run was skipped because this device isn't connected to the Organon relay. Automations go through the relay even when they run on this device. Enable relay access, then run it again."
-msgstr "Запуск пропущен: это устройство не подключено к реле Organon. Автоматизации идут через реле, даже когда выполняются на этом устройстве. Включите доступ через реле и запустите снова."
-
 msgid "The selected element's context is too large to send"
 msgstr "Контекст выбранного элемента слишком велик для отправки"
 
@@ -14545,9 +14507,6 @@ msgstr "Пул-реквесты стека выше него тоже покин
 
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "Отправная точка, с которой загружается облачная рабочая область, — базовый образ или уже настроенная вами песочница, которую вы хотите форкнуть."
-
-msgid "the target host"
-msgstr "целевой хост"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Заголовок отображается везде, где указана эта страница, и в превью ссылки."
@@ -14693,9 +14652,6 @@ msgstr "Это устройство"
 
 msgid "this device ({id})"
 msgstr "это устройство ({id})"
-
-msgid "This device isn't connected to the Organon relay, so automation runs will be skipped."
-msgstr "Это устройство не подключено к реле Organon, поэтому запуски автоматизаций будут пропускаться."
 
 msgid "This device's host is not running"
 msgstr "Хост этого устройства не запущен"

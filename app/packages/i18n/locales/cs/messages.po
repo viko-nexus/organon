@@ -1182,10 +1182,6 @@ msgstr "⇧ kliknutí"
 msgid "+{hiddenCount}"
 msgstr "+{hiddenCount}"
 
-#. placeholder {0}: remoteHost.name
-msgid "<0>{0}</0> isn't connected to the Organon relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
-msgstr "<0>{0}</0> není připojen k Organon relay, takže jeho běhy budou přeskočeny. Zkontrolujte jeho <1>nastavení hosta</1> a ujistěte se, že je na tom zařízení zapnutý přístup přes relay v Nastavení > Vzdálený přístup."
-
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "<0>{primaryFont}</0> není v tomto systému nainstalovaný. Použije se další dostupný font."
 
@@ -3241,9 +3237,6 @@ msgstr "Mažu…"
 msgid "CLI"
 msgstr "CLI"
 
-msgid "CLI docs"
-msgstr "Dokumentace CLI"
-
 msgid "click"
 msgstr "kliknutí"
 
@@ -4645,9 +4638,6 @@ msgstr "Vytvořit issue"
 msgid "Create Linear issue"
 msgstr "Vytvořit Linear issue"
 
-msgid "Create manually"
-msgstr "Vytvořit ručně"
-
 msgid "Create new group"
 msgstr "Vytvořit novou skupinu"
 
@@ -5184,9 +5174,6 @@ msgstr "sestupně"
 msgid "Describe the change…"
 msgstr "Popište změnu…"
 
-msgid "Describe the work to your agent"
-msgstr "Popište práci svému agentovi"
-
 msgid "Describe what you'd like to see built…"
 msgstr "Popište, co byste chtěli vidět hotové…"
 
@@ -5683,9 +5670,6 @@ msgstr "Prázdný projekt"
 msgid "Emulator"
 msgstr "Emulátor"
 
-msgid "Enable relay access…"
-msgstr "Povolit přístup přes relay…"
-
 msgid "Enable remote access"
 msgstr "Povolte vzdálený přístup"
 
@@ -5757,9 +5741,6 @@ msgstr "Prostředí archivováno"
 
 msgid "Environment not found"
 msgstr "Prostředí nebylo nalezeno"
-
-msgid "Environment's size"
-msgstr "Velikost prostředí"
 
 msgid "Environments"
 msgstr "Prostředí"
@@ -6092,9 +6073,6 @@ msgstr "Nepodařilo se smazat tým"
 
 msgid "Failed to discard the new item"
 msgstr "Nepodařilo se zahodit novou položku"
-
-msgid "Failed to enable relay access"
-msgstr "Nepodařilo se povolit přístup přes relay"
 
 msgid "Failed to ensure host"
 msgstr "Nepodařilo se zajistit hosta"
@@ -11549,9 +11527,6 @@ msgstr "Relativní cesta zkopírována"
 msgid "Relaunch running agents to switch them."
 msgstr "Běžící agenty přepnete jejich novým spuštěním."
 
-msgid "Relay access enabled, connecting to the relay…"
-msgstr "Přístup přes relay povolen, připojuji se k relay…"
-
 msgid "Release control"
 msgstr "Uvolnit ovládání"
 
@@ -14109,9 +14084,6 @@ msgstr "Cílový agent"
 msgid "Target date"
 msgstr "Cílové datum"
 
-msgid "Target host is offline"
-msgstr "Cílový host je offline"
-
 msgid "targetHostId does not match the workspace's host"
 msgstr "targetHostId neodpovídá hostu pracovního prostoru"
 
@@ -14195,9 +14167,6 @@ msgstr "Teardown ukončen signálem {signal}"
 
 msgid "Teardown timed out after {seconds}s"
 msgstr "Teardown vypršel po {seconds} s"
-
-msgid "Tell any agent to use the <0>organon</0> CLI to spin up workspaces, run tasks, or manage automations."
-msgstr "Řekněte libovolnému agentovi, ať použije CLI <0>organon</0> k vytváření pracovních prostorů, spouštění úkolů nebo správě automatizací."
 
 msgid "Terminal"
 msgstr "Terminál"
@@ -14512,13 +14481,6 @@ msgstr "Lhůta pro obnovení skončila. Napište na owner@organon.localhost."
 msgid "The request failed."
 msgstr "Požadavek selhal."
 
-#. placeholder {0}: remoteHost?.name ?? t({ message: "the target host", })
-msgid "The run was skipped because <0>{0}</0> isn't connected to the Organon relay. Make sure relay access is on in Settings > Remote Access on that device, then run it again."
-msgstr "Běh byl přeskočen, protože <0>{0}</0> není připojen k Organon relay. Zkontrolujte, že je na tom zařízení zapnutý přístup přes relay v Nastavení > Vzdálený přístup, a spusťte ji znovu."
-
-msgid "The run was skipped because this device isn't connected to the Organon relay. Automations go through the relay even when they run on this device. Enable relay access, then run it again."
-msgstr "Běh byl přeskočen, protože toto zařízení není připojené k Organon relay. Automatizace jdou přes relay, i když běží na tomto zařízení. Povolte přístup přes relay a spusťte ji znovu."
-
 msgid "The selected element's context is too large to send"
 msgstr "Kontext vybraného prvku je příliš velký na odeslání"
 
@@ -14545,9 +14507,6 @@ msgstr "Stackované pull requesty nad ním frontu také opustí. Každý se mus�
 
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "Výchozí bod, ze kterého se spouští cloudový pracovní prostor — základní image nebo sandbox, který jste nakonfigurovali a chcete forknout."
-
-msgid "the target host"
-msgstr "cílový host"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Název se zobrazuje všude, kde je tato stránka uvedena, a v náhledu odkazu."
@@ -14693,9 +14652,6 @@ msgstr "Toto zařízení"
 
 msgid "this device ({id})"
 msgstr "tomto zařízení ({id})"
-
-msgid "This device isn't connected to the Organon relay, so automation runs will be skipped."
-msgstr "Toto zařízení není připojené k Organon relay, takže běhy automatizací budou přeskočeny."
 
 msgid "This device's host is not running"
 msgstr "Hostitel tohoto zařízení neběží"

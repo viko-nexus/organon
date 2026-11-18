@@ -19,15 +19,33 @@ function bearerOf(request: Request): string | null {
 	return match?.[1]?.trim() || null;
 }
 
-function isAuthorized(request: Request, identity: LocalIdentity): boolean {
-	const token = bearerOf(request);
+/** The session token or a JWT this API signed. */
+export function acceptsToken(
+	token: string | null,
+	identity: LocalIdentity,
+): boolean {
 	if (!token) return false;
 	if (token === identity.token) return true;
 	return verifyJwt(token, identity.jwtSecret) !== null;
 }
 
+function isAuthorized(request: Request, identity: LocalIdentity): boolean {
+	return acceptsToken(bearerOf(request), identity);
+}
+
 function buildRouter(procedures: Record<string, LocalProcedure>): AnyRouter {
-	const t = initTRPC.context<Context>().create({ transformer: superjson });
+	const t = initTRPC.context<Context>().create({
+		transformer: superjson,
+		// The renderer reads a failed run's reason from here, as the cloud sent it.
+		errorFormatter: ({ shape, error }) => {
+			const code = (
+				error.cause as { automationErrorCode?: unknown } | undefined
+			)?.automationErrorCode;
+			return typeof code === "string"
+				? { ...shape, data: { ...shape.data, automationErrorCode: code } }
+				: shape;
+		},
+	});
 	const authed = t.procedure.use(({ ctx, next }) => {
 		if (!ctx.authorized) throw new TRPCError({ code: "UNAUTHORIZED" });
 		return next();
@@ -68,8 +86,11 @@ export function createLocalApiHandler(
 	identity: LocalIdentity,
 	apiUrl: string,
 	persist: () => void = () => {},
+	extra: Record<string, LocalProcedure> = {},
 ) {
-	const router = buildRouter(createLocalProcedures(identity, apiUrl, persist));
+	const router = buildRouter(
+		createLocalProcedures(identity, apiUrl, persist, extra),
+	);
 	const createdAt = identity.createdAt;
 	const sessionExpiresAt = new Date(
 		Date.parse(createdAt) + SESSION_DAYS * 24 * 60 * 60 * 1000,
@@ -218,9 +239,10 @@ export function startLocalApiServer(
 	identity: LocalIdentity,
 	apiUrl: string,
 	persist: () => void = () => {},
+	extra: Record<string, LocalProcedure> = {},
 ): Promise<Server> {
 	const url = new URL(apiUrl);
-	const handle = createLocalApiHandler(identity, url.origin, persist);
+	const handle = createLocalApiHandler(identity, url.origin, persist, extra);
 	const server = createServer(async (req, res) => {
 		const origin = req.headers.origin;
 		const cors: Record<string, string> = origin
