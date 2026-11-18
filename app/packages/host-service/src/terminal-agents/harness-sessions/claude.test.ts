@@ -48,7 +48,7 @@ describe("claudeProjectDirName", () => {
 		const path = `/Users/mason/.organon/worktrees/${"a".repeat(180)}/feature_x`;
 		const name = claudeProjectDirName(path);
 		expect(name).toHaveLength(207);
-		expect(name.endsWith("aaaaaaaaaa-2d2ous")).toBe(true);
+		expect(name.endsWith("aaaaaaaaaa-57p88f")).toBe(true);
 	});
 });
 

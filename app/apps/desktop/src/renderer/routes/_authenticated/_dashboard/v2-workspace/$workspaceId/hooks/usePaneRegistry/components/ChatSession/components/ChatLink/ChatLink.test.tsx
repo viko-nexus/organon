@@ -24,7 +24,7 @@ import { ChatLink } from "./ChatLink";
 afterEach(cleanup);
 
 const DOCS = "https://agentclientprotocol.com/protocol/content";
-const PR = "https://github.com/superset-sh/superset/pull/8329";
+const PR = "https://github.com/organon-sh/organon/pull/8329";
 
 function renderLink(href: string, children: ReactNode, answer: unknown) {
 	const asked: { path: string; input: unknown }[] = [];

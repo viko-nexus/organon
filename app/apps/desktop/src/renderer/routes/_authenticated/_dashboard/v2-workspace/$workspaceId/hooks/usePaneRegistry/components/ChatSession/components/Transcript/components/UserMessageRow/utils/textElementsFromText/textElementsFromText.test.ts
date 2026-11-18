@@ -19,7 +19,7 @@ describe("textElementsFromText", () => {
 				commands,
 			),
 		).toEqual([
-			{ byteRange: { start: 8, end: 28 }, elementKind: "slash_command" },
+			{ byteRange: { start: 8, end: 27 }, elementKind: "slash_command" },
 		]);
 	});
 

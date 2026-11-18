@@ -13,7 +13,7 @@ import {
 	terminalUrlLinkAction,
 } from "./runTerminalLinkAction";
 
-const PR_URL = "https://github.com/superset-sh/superset/pull/8412";
+const PR_URL = "https://github.com/organon-sh/organon/pull/8412";
 
 function workspaceState(): WorkspaceState<PaneViewerData> {
 	return {
@@ -129,7 +129,7 @@ describe("runUrlLinkAction", () => {
 
 		runUrlLinkAction(
 			{ store },
-			"https://github.com/superset-sh/superset/issues/1",
+			"https://github.com/organon-sh/organon/issues/1",
 			"pane",
 		);
 
@@ -146,7 +146,7 @@ describe("runChatPullRequestLink", () => {
 			PR_URL,
 			`${PR_URL}/files?diff=split`,
 			`${PR_URL}#discussion_r123`,
-			"https://www.github.com/superset-sh/superset/pull/8412",
+			"https://www.github.com/organon-sh/organon/pull/8412",
 		]) {
 			const store = createWorkspaceStore<PaneViewerData>({
 				initialState: workspaceState(),
@@ -175,7 +175,7 @@ describe("runChatPullRequestLink", () => {
 		expect(
 			runChatPullRequestLink(
 				{ store },
-				"https://github.com/superset-sh/superset/issues/1",
+				"https://github.com/organon-sh/organon/issues/1",
 				click,
 			),
 		).toBe(false);
