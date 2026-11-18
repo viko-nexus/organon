@@ -1857,6 +1857,9 @@ msgstr "Tous les forfaits"
 msgid "All projects"
 msgstr "Tous les projets"
 
+msgid "All projects (user)"
+msgstr "Tous les projets (user)"
+
 msgid "All releases"
 msgstr "Toutes les versions"
 
@@ -3169,6 +3172,9 @@ msgstr "Ce choix supprime tout identifiant enregistré ici pour {label}."
 
 msgid "Clarify this"
 msgstr "Clarifier ceci"
+
+msgid "Claude agent"
+msgstr "Agent Claude"
 
 msgid "Clean up stale TODOs…"
 msgstr "Nettoie les TODO obsolètes…"
@@ -4886,6 +4892,9 @@ msgstr "Personnalisez l'apparence de Organon sur votre appareil"
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "Personnalisez les raccourcis clavier pour votre flux de travail. Appuyez sur <0>{0}</0> pour ouvrir cette page à tout moment."
 
+msgid "Customized"
+msgstr "Personnalisé"
+
 msgid "Cyan"
 msgstr "Cyan"
 
@@ -6178,6 +6187,9 @@ msgstr "Échec de la publication de la réponse"
 msgid "Failed to read file."
 msgstr "Impossible de lire le fichier."
 
+msgid "Failed to read the agent file"
+msgstr "Impossible de lire le fichier de l'agent"
+
 msgid "Failed to record page version"
 msgstr "Échec de l'enregistrement de la version de la page"
 
@@ -6489,6 +6501,9 @@ msgstr "Filtrer les projets…"
 
 msgid "Filter workspaces…"
 msgstr "Filtrer les espaces de travail…"
+
+msgid "Filter, or type a skill name to add"
+msgstr "Filtrez, ou saisissez le nom d'une compétence à ajouter"
 
 msgid "Filter…"
 msgstr "Filtrer…"
@@ -8177,6 +8192,9 @@ msgstr "Charger le diff"
 msgid "Load more"
 msgstr "Charger plus"
 
+msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
+msgstr "Chargées au début de chaque session de ce rôle. Les autres compétences installées restent disponibles au besoin."
+
 msgid "Loader"
 msgstr "Indicateur de chargement"
 
@@ -8467,6 +8485,9 @@ msgstr "Markdown copié"
 msgid "Markdown style"
 msgstr "Style markdown"
 
+msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
+msgstr "Markdown. Remplace le prompt système de Claude Code pour ce rôle ; les fichiers CLAUDE.md sont toujours chargés."
+
 msgid "Marked as viewed"
 msgstr "Marqué comme consulté"
 
@@ -8544,6 +8565,10 @@ msgstr "Membres"
 msgid "Members cannot modify roles"
 msgstr "Les membres ne peuvent pas modifier les rôles"
 
+msgid "Memory"
+msgstr "Mémoire"
+
+msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Mémoire"
 
@@ -9554,6 +9579,9 @@ msgstr "Aucun simulateur n’est en cours d’exécution."
 msgid "No sites are signed in"
 msgstr "Aucun site connecté"
 
+msgid "No skills match."
+msgstr "Aucune compétence ne correspond."
+
 msgid "No stars in this range."
 msgstr "Aucune étoile sur cette période."
 
@@ -9688,6 +9716,9 @@ msgstr "Non connecté · les espaces de travail cloud poussent en tant que GitHu
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "Non connecté : ce Mac n'a pas d'adresse dans <0>{range}</0>. Ouvrez {appName} et connectez-vous."
+
+msgid "Not created yet"
+msgstr "Pas encore créé"
 
 msgid "Not detected in the workspace right now"
 msgstr "Non détecté dans l’espace de travail pour le moment"
@@ -10774,6 +10805,9 @@ msgstr "Accès permanent à Documents, Téléchargements, Bureau et iCloud."
 msgid "Person"
 msgstr "Personne"
 
+msgid "Persona"
+msgstr "Persona"
+
 msgid "Personal"
 msgstr "Personnel"
 
@@ -11287,6 +11321,9 @@ msgstr "Push en cours…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Planifiez le travail récurrent selon un horaire ou un événement. Les agents s'exécutent seuls et le résultat arrive dans un espace de travail à passer en revue."
+
+msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
+msgstr "Rétablit la persona, les compétences, la mémoire et les règles d'autorisation qu'Organon fournit pour ce rôle."
 
 msgid "px"
 msgstr "px"
@@ -11991,6 +12028,9 @@ msgstr "Réservé par le terminal"
 msgid "Reset"
 msgstr "Réinitialiser"
 
+msgid "Reset {agentName} to default?"
+msgstr "Réinitialiser {agentName} par défaut ?"
+
 msgid "reset agents"
 msgstr "réinitialiser les agents"
 
@@ -12359,6 +12399,12 @@ msgstr "Nom du rôle"
 
 msgid "Role of {providerLabel}"
 msgstr "Rôle de {providerLabel}"
+
+msgid "Role reset to default"
+msgstr "Rôle réinitialisé par défaut"
+
+msgid "Role saved"
+msgstr "Rôle enregistré"
 
 msgid "Role updated"
 msgstr "Rôle mis à jour"
@@ -14832,6 +14878,9 @@ msgstr "Ce modèle n'est pas disponible"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Ce déplacement s’est arrêté. La discussion est toujours dans son ancien espace de travail."
 
+msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
+msgstr "Cela écrase {agentPath} et son fichier de règles d'autorisation. La mémoire déjà enregistrée par le rôle est conservée."
+
 msgid "This page could not be opened"
 msgstr "Impossible d'ouvrir cette page"
 
@@ -14870,6 +14919,12 @@ msgstr "Ce projet n'est plus disponible sur vos appareils."
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "Ce projet utilise encore l'ancien config.json. Il fonctionne toujours ; convertissez-le en config.toml pour utiliser les nouvelles sections."
+
+msgid "This project, kept out of git (local)"
+msgstr "Ce projet, hors de git (local)"
+
+msgid "This project, shared in git (project)"
+msgstr "Ce projet, partagé dans git (project)"
 
 msgid "This project's host is offline"
 msgstr "L'hôte de ce projet est hors ligne"
@@ -16047,6 +16102,9 @@ msgstr "Que doit montrer la page ?"
 
 msgid "What should we build next?"
 msgstr "Que construisons-nous ensuite ?"
+
+msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
+msgstr "Ce que le rôle apprend est conservé d'une session à l'autre. La mémoire local et project se trouve dans le dossier .claude de chaque projet."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Ce à quoi ils se rapportaient ne figure plus sur la page, ils n’ont donc pas de repère."

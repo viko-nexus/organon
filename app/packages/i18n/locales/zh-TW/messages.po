@@ -1857,6 +1857,9 @@ msgstr "全部方案"
 msgid "All projects"
 msgstr "所有專案"
 
+msgid "All projects (user)"
+msgstr "所有專案 (user)"
+
 msgid "All releases"
 msgstr "所有版本"
 
@@ -3169,6 +3172,9 @@ msgstr "選擇此項會刪除此處為 {label} 儲存的所有憑證。"
 
 msgid "Clarify this"
 msgstr "闡明這裡"
+
+msgid "Claude agent"
+msgstr "Claude 代理"
 
 msgid "Clean up stale TODOs…"
 msgstr "清理過期的TODO…"
@@ -4886,6 +4892,9 @@ msgstr "自訂Organon在你裝置上的外觀"
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "為你的工作流自訂鍵盤快速鍵。隨時按<0>{0}</0>開啟此頁面。"
 
+msgid "Customized"
+msgstr "已自訂"
+
 msgid "Cyan"
 msgstr "青色"
 
@@ -6178,6 +6187,9 @@ msgstr "回覆張貼失敗"
 msgid "Failed to read file."
 msgstr "無法讀取檔案。"
 
+msgid "Failed to read the agent file"
+msgstr "無法讀取代理檔案"
+
 msgid "Failed to record page version"
 msgstr "記錄頁面版本失敗"
 
@@ -6489,6 +6501,9 @@ msgstr "篩選專案…"
 
 msgid "Filter workspaces…"
 msgstr "篩選工作區…"
+
+msgid "Filter, or type a skill name to add"
+msgstr "篩選，或輸入要新增的技能名稱"
 
 msgid "Filter…"
 msgstr "篩選…"
@@ -8177,6 +8192,9 @@ msgstr "載入差異"
 msgid "Load more"
 msgstr "載入更多"
 
+msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
+msgstr "在此角色的每次工作階段開始時載入。其他已安裝的技能在需要時仍可使用。"
+
 msgid "Loader"
 msgstr "載入器"
 
@@ -8467,6 +8485,9 @@ msgstr "Markdown已複製"
 msgid "Markdown style"
 msgstr "Markdown樣式"
 
+msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
+msgstr "Markdown。它會取代此角色的 Claude Code 系統提示詞；CLAUDE.md 檔案仍會載入。"
+
 msgid "Marked as viewed"
 msgstr "已標記為已檢視"
 
@@ -8546,6 +8567,10 @@ msgstr "成員不能修改角色"
 
 msgid "Memory"
 msgstr "記憶體"
+
+msgctxt "what a role agent learns"
+msgid "Memory"
+msgstr "記憶"
 
 msgid "Memory share"
 msgstr "記憶體佔比"
@@ -9554,6 +9579,9 @@ msgstr "沒有執行中的模擬器。"
 msgid "No sites are signed in"
 msgstr "沒有已登入的站點"
 
+msgid "No skills match."
+msgstr "沒有相符的技能。"
+
 msgid "No stars in this range."
 msgstr "此區間內沒有星標。"
 
@@ -9688,6 +9716,9 @@ msgstr "未連結 · 雲端工作區以組織的 GitHub App 身分推送"
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "未連線：這台 Mac 在 <0>{range}</0> 中沒有位址。打開 {appName} 並連線。"
+
+msgid "Not created yet"
+msgstr "尚未建立"
 
 msgid "Not detected in the workspace right now"
 msgstr "目前未在工作區中偵測到"
@@ -10774,6 +10805,9 @@ msgstr "持續存取「文稿」「下載」「桌面」和iCloud。"
 msgid "Person"
 msgstr "人員"
 
+msgid "Persona"
+msgstr "角色設定"
+
 msgid "Personal"
 msgstr "個人"
 
@@ -11287,6 +11321,9 @@ msgstr "正在推送…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "將重複性工作排入排程，或設定為由事件觸發。代理程式會自行執行，並將結果放入工作區供你審查。"
+
+msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
+msgstr "還原 Organon 為此角色提供的角色設定、技能、記憶和權限規則。"
 
 msgid "px"
 msgstr "px"
@@ -11991,6 +12028,9 @@ msgstr "已被終端佔用"
 msgid "Reset"
 msgstr "重置"
 
+msgid "Reset {agentName} to default?"
+msgstr "要將 {agentName} 恢復為預設嗎？"
+
 msgid "reset agents"
 msgstr "重置代理程式"
 
@@ -12359,6 +12399,12 @@ msgstr "角色名稱"
 
 msgid "Role of {providerLabel}"
 msgstr "{providerLabel} 的角色"
+
+msgid "Role reset to default"
+msgstr "角色已恢復為預設"
+
+msgid "Role saved"
+msgstr "角色已儲存"
 
 msgid "Role updated"
 msgstr "角色已更新"
@@ -14832,6 +14878,9 @@ msgstr "此模型無法使用"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "此次移動已停止。聊天仍在原本的工作區中。"
 
+msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
+msgstr "這會覆寫 {agentPath} 及其權限規則檔案。角色已記錄的記憶會保留。"
+
 msgid "This page could not be opened"
 msgstr "無法開啟這個頁面"
 
@@ -14870,6 +14919,12 @@ msgstr "這個專案在你的裝置上已不可用。"
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "此專案仍在使用舊的 config.json。它仍可正常運作；轉換為 config.toml 即可使用新的區段。"
+
+msgid "This project, kept out of git (local)"
+msgstr "此專案，不納入 git (local)"
+
+msgid "This project, shared in git (project)"
+msgstr "此專案，透過 git 共用 (project)"
 
 msgid "This project's host is offline"
 msgstr "此專案的主機已離線"
@@ -16047,6 +16102,9 @@ msgstr "頁面應顯示什麼?"
 
 msgid "What should we build next?"
 msgstr "接下來做點什麼？"
+
+msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
+msgstr "角色學到的內容會在工作階段之間保留。local 和 project 記憶位於每個專案的 .claude 資料夾中。"
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "這些評論所針對的內容已不在頁面上，因此沒有標記。"

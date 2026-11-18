@@ -13,6 +13,8 @@ import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { getHostServiceUnavailableMessage } from "renderer/lib/host-service-unavailable";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { AgentDetailHeader, Section, StackedField } from "../AgentFormControls";
+import { ClaudeRoleEditor } from "./components/ClaudeRoleEditor";
+import { claudeRoleAgentName } from "./utils/claude-role";
 
 interface RoleDetailProps {
 	/** The role as the API returns it: launch fields already merged. */
@@ -80,6 +82,7 @@ export function RoleDetail({
 	};
 
 	const providerLabel = provider?.label ?? config.label;
+	const agentName = claudeRoleAgentName(config);
 
 	return (
 		<div className="p-6 max-w-3xl w-full mx-auto">
@@ -120,6 +123,7 @@ export function RoleDetail({
 						</p>
 					</StackedField>
 				</Section>
+				{agentName ? <ClaudeRoleEditor agentName={agentName} /> : null}
 				<div className="flex items-center justify-between gap-8 pt-2">
 					<div className="min-w-0 flex-1">
 						<div className="text-sm font-medium">

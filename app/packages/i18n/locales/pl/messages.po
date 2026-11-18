@@ -1857,6 +1857,9 @@ msgstr "Wszystkie plany"
 msgid "All projects"
 msgstr "Wszystkie projekty"
 
+msgid "All projects (user)"
+msgstr "Wszystkie projekty (user)"
+
 msgid "All releases"
 msgstr "Wszystkie wydania"
 
@@ -3169,6 +3172,9 @@ msgstr "Wybranie tej opcji usuwa wszystkie dane uwierzytelniające zapisane tuta
 
 msgid "Clarify this"
 msgstr "Wyjaśnij to"
+
+msgid "Claude agent"
+msgstr "Agent Claude"
 
 msgid "Clean up stale TODOs…"
 msgstr "Uporządkuj nieaktualne TODO…"
@@ -4886,6 +4892,9 @@ msgstr "Dostosuj wygląd Organon na swoim urządzeniu"
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "Dostosuj skróty klawiszowe do swojego sposobu pracy. Naciśnij <0>{0}</0>, aby otworzyć tę stronę w dowolnej chwili."
 
+msgid "Customized"
+msgstr "Dostosowano"
+
 msgid "Cyan"
 msgstr "Cyjan"
 
@@ -6178,6 +6187,9 @@ msgstr "Nie udało się opublikować odpowiedzi"
 msgid "Failed to read file."
 msgstr "Nie udało się odczytać pliku."
 
+msgid "Failed to read the agent file"
+msgstr "Nie udało się odczytać pliku agenta"
+
 msgid "Failed to record page version"
 msgstr "Nie udało się zapisać wersji strony"
 
@@ -6489,6 +6501,9 @@ msgstr "Filtruj projekty…"
 
 msgid "Filter workspaces…"
 msgstr "Filtruj obszary robocze…"
+
+msgid "Filter, or type a skill name to add"
+msgstr "Filtruj lub wpisz nazwę umiejętności do dodania"
 
 msgid "Filter…"
 msgstr "Filtruj…"
@@ -8177,6 +8192,9 @@ msgstr "Wczytaj różnice"
 msgid "Load more"
 msgstr "Wczytaj więcej"
 
+msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
+msgstr "Ładowane na początku każdej sesji tej roli. Inne zainstalowane umiejętności pozostają dostępne w razie potrzeby."
+
 msgid "Loader"
 msgstr "Wskaźnik ładowania"
 
@@ -8467,6 +8485,9 @@ msgstr "Skopiowano Markdown"
 msgid "Markdown style"
 msgstr "Styl Markdown"
 
+msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
+msgstr "Markdown. Zastępuje prompt systemowy Claude Code dla tej roli; pliki CLAUDE.md nadal są wczytywane."
+
 msgid "Marked as viewed"
 msgstr "Oznaczono jako przejrzane"
 
@@ -8544,6 +8565,10 @@ msgstr "Członkowie"
 msgid "Members cannot modify roles"
 msgstr "Członkowie nie mogą zmieniać ról"
 
+msgid "Memory"
+msgstr "Pamięć"
+
+msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Pamięć"
 
@@ -9554,6 +9579,9 @@ msgstr "Żaden symulator nie jest uruchomiony."
 msgid "No sites are signed in"
 msgstr "Brak witryn z zalogowaniem"
 
+msgid "No skills match."
+msgstr "Brak pasujących umiejętności."
+
 msgid "No stars in this range."
 msgstr "Brak gwiazdek w tym zakresie."
 
@@ -9688,6 +9716,9 @@ msgstr "Niepołączone · obszary robocze w chmurze pushują jako GitHub App two
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "Brak połączenia: ten Mac nie ma adresu w zakresie <0>{range}</0>. Otwórz {appName} i połącz się."
+
+msgid "Not created yet"
+msgstr "Jeszcze nie utworzono"
 
 msgid "Not detected in the workspace right now"
 msgstr "Obecnie niewykryty w obszarze roboczym"
@@ -10774,6 +10805,9 @@ msgstr "Stały dostęp do Dokumentów, Pobranych, Biurka i iCloud."
 msgid "Person"
 msgstr "Osoba"
 
+msgid "Persona"
+msgstr "Persona"
+
 msgid "Personal"
 msgstr "Osobiste"
 
@@ -11287,6 +11321,9 @@ msgstr "Wykonywanie push…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Ustaw powtarzalną pracę według harmonogramu lub po wystąpieniu zdarzenia. Agenci działają sami, a wynik ląduje w obszarze roboczym do Twojego przeglądu."
+
+msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
+msgstr "Przywraca personę, umiejętności, pamięć i reguły uprawnień, które Organon dostarcza dla tej roli."
 
 msgid "px"
 msgstr "px"
@@ -11991,6 +12028,9 @@ msgstr "Zarezerwowany przez terminal"
 msgid "Reset"
 msgstr "Zresetuj"
 
+msgid "Reset {agentName} to default?"
+msgstr "Przywrócić domyślne ustawienia {agentName}?"
+
 msgid "reset agents"
 msgstr "zresetować agentów"
 
@@ -12359,6 +12399,12 @@ msgstr "Nazwa roli"
 
 msgid "Role of {providerLabel}"
 msgstr "Rola {providerLabel}"
+
+msgid "Role reset to default"
+msgstr "Przywrócono domyślną rolę"
+
+msgid "Role saved"
+msgstr "Zapisano rolę"
 
 msgid "Role updated"
 msgstr "Zaktualizowano rolę"
@@ -14832,6 +14878,9 @@ msgstr "Ten model jest niedostępny"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "To przenoszenie zostało zatrzymane. Czat nadal jest w poprzednim obszarze roboczym."
 
+msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
+msgstr "Spowoduje to nadpisanie {agentPath} i jego pliku reguł uprawnień. Pamięć zapisana już przez rolę zostanie zachowana."
+
 msgid "This page could not be opened"
 msgstr "Nie udało się otworzyć tej strony"
 
@@ -14870,6 +14919,12 @@ msgstr "Ten projekt nie jest już dostępny na Twoich urządzeniach."
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "Ten projekt nadal używa starszego config.json. Nadal działa; przekonwertuj go na config.toml, aby korzystać z nowych sekcji."
+
+msgid "This project, kept out of git (local)"
+msgstr "Ten projekt, poza gitem (local)"
+
+msgid "This project, shared in git (project)"
+msgstr "Ten projekt, udostępniany w gicie (project)"
 
 msgid "This project's host is offline"
 msgstr "Host tego projektu jest offline"
@@ -16047,6 +16102,9 @@ msgstr "Co ma pokazywać strona?"
 
 msgid "What should we build next?"
 msgstr "Co budujemy dalej?"
+
+msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
+msgstr "To, czego rola się nauczy, jest zachowywane między sesjami. Pamięć local i project znajduje się w folderze .claude każdego projektu."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "To, czego dotyczyły, nie znajduje się już na stronie, więc nie mają znacznika."

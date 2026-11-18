@@ -1857,6 +1857,9 @@ msgstr "Tất cả các gói"
 msgid "All projects"
 msgstr "Tất cả dự án"
 
+msgid "All projects (user)"
+msgstr "Tất cả dự án (user)"
+
 msgid "All releases"
 msgstr "Tất cả bản phát hành"
 
@@ -3169,6 +3172,9 @@ msgstr "Chọn mục này sẽ xóa mọi thông tin xác thực đã lưu ở �
 
 msgid "Clarify this"
 msgstr "Làm rõ điều này"
+
+msgid "Claude agent"
+msgstr "Agent Claude"
 
 msgid "Clean up stale TODOs…"
 msgstr "Dọn các TODO cũ…"
@@ -4886,6 +4892,9 @@ msgstr "Tùy chỉnh giao diện Organon trên thiết bị của bạn"
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "Tùy chỉnh phím tắt cho quy trình của bạn. Nhấn <0>{0}</0> để mở trang này bất cứ lúc nào."
 
+msgid "Customized"
+msgstr "Đã tùy chỉnh"
+
 msgid "Cyan"
 msgstr "Xanh lơ"
 
@@ -6178,6 +6187,9 @@ msgstr "Đăng trả lời thất bại"
 msgid "Failed to read file."
 msgstr "Không thể đọc tệp."
 
+msgid "Failed to read the agent file"
+msgstr "Không đọc được tệp agent"
+
 msgid "Failed to record page version"
 msgstr "Không thể ghi nhận phiên bản trang"
 
@@ -6489,6 +6501,9 @@ msgstr "Lọc dự án…"
 
 msgid "Filter workspaces…"
 msgstr "Lọc workspace…"
+
+msgid "Filter, or type a skill name to add"
+msgstr "Lọc, hoặc nhập tên skill để thêm"
 
 msgid "Filter…"
 msgstr "Lọc…"
@@ -8177,6 +8192,9 @@ msgstr "Tải diff"
 msgid "Load more"
 msgstr "Tải thêm"
 
+msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
+msgstr "Được tải khi bắt đầu mỗi phiên của vai trò này. Các skill đã cài khác vẫn dùng được khi cần."
+
 msgid "Loader"
 msgstr "Trình tải"
 
@@ -8467,6 +8485,9 @@ msgstr "Đã sao chép Markdown"
 msgid "Markdown style"
 msgstr "Kiểu markdown"
 
+msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
+msgstr "Markdown. Thay thế system prompt của Claude Code cho vai trò này; các tệp CLAUDE.md vẫn được tải."
+
 msgid "Marked as viewed"
 msgstr "Đã đánh dấu là đã xem"
 
@@ -8546,6 +8567,10 @@ msgstr "Thành viên không thể thay đổi vai trò"
 
 msgid "Memory"
 msgstr "Bộ nhớ"
+
+msgctxt "what a role agent learns"
+msgid "Memory"
+msgstr "Ghi nhớ"
 
 msgid "Memory share"
 msgstr "Tỷ lệ bộ nhớ"
@@ -9554,6 +9579,9 @@ msgstr "Không có trình mô phỏng nào đang chạy."
 msgid "No sites are signed in"
 msgstr "Không có trang nào đang đăng nhập"
 
+msgid "No skills match."
+msgstr "Không có skill nào khớp."
+
 msgid "No stars in this range."
 msgstr "Không có star nào trong khoảng này."
 
@@ -9688,6 +9716,9 @@ msgstr "Chưa kết nối · workspace cloud push dưới danh nghĩa GitHub App
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "Chưa kết nối: máy Mac này không có địa chỉ trong <0>{range}</0>. Mở {appName} và kết nối."
+
+msgid "Not created yet"
+msgstr "Chưa tạo"
 
 msgid "Not detected in the workspace right now"
 msgstr "Hiện không phát hiện trong workspace"
@@ -10774,6 +10805,9 @@ msgstr "Truy cập lâu dài vào Documents, Downloads, Desktop và iCloud."
 msgid "Person"
 msgstr "Người"
 
+msgid "Persona"
+msgstr "Persona"
+
 msgid "Personal"
 msgstr "Cá nhân"
 
@@ -11287,6 +11321,9 @@ msgstr "Đang push…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Đặt công việc lặp lại theo lịch hoặc sự kiện. Agent tự chạy và kết quả nằm trong một workspace để bạn xem lại."
+
+msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
+msgstr "Khôi phục persona, skill, ghi nhớ và quy tắc quyền mà Organon cung cấp cho vai trò này."
 
 msgid "px"
 msgstr "px"
@@ -11991,6 +12028,9 @@ msgstr "Terminal đã dùng"
 msgid "Reset"
 msgstr "Đặt lại"
 
+msgid "Reset {agentName} to default?"
+msgstr "Đặt lại {agentName} về mặc định?"
+
 msgid "reset agents"
 msgstr "đặt lại agent"
 
@@ -12359,6 +12399,12 @@ msgstr "Tên vai trò"
 
 msgid "Role of {providerLabel}"
 msgstr "Vai trò của {providerLabel}"
+
+msgid "Role reset to default"
+msgstr "Đã đặt lại vai trò về mặc định"
+
+msgid "Role saved"
+msgstr "Đã lưu vai trò"
 
 msgid "Role updated"
 msgstr "Đã cập nhật vai trò"
@@ -14832,6 +14878,9 @@ msgstr "Mô hình này không khả dụng"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Việc chuyển này đã dừng. Cuộc trò chuyện vẫn ở không gian làm việc cũ."
 
+msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
+msgstr "Thao tác này ghi đè {agentPath} và tệp quy tắc quyền của nó. Ghi nhớ mà vai trò đã lưu vẫn được giữ."
+
 msgid "This page could not be opened"
 msgstr "Không thể mở trang này"
 
@@ -14870,6 +14919,12 @@ msgstr "Dự án này không còn khả dụng trên các thiết bị của b�
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "Dự án này vẫn dùng config.json cũ. Nó vẫn hoạt động; hãy chuyển sang config.toml để dùng các phần mới."
+
+msgid "This project, kept out of git (local)"
+msgstr "Dự án này, không đưa vào git (local)"
+
+msgid "This project, shared in git (project)"
+msgstr "Dự án này, chia sẻ qua git (project)"
 
 msgid "This project's host is offline"
 msgstr "Host của dự án này đang ngoại tuyến"
@@ -16047,6 +16102,9 @@ msgstr "Trang nên hiển thị gì?"
 
 msgid "What should we build next?"
 msgstr "Chúng ta xây dựng gì tiếp theo?"
+
+msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
+msgstr "Những gì vai trò học được sẽ được giữ giữa các phiên. Ghi nhớ local và project nằm trong thư mục .claude của từng dự án."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Nội dung mà chúng được viết cho đã không còn trên trang, nên chúng không có ghim."

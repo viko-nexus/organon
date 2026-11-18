@@ -64,13 +64,14 @@ role.
 
 ### Files
 
-The source lives in this repository, so changes during the trial have history:
+Organon ships the defaults (since 2026-11-19, D-21; before that they lived in `roles/` with an
+install script):
 
 | Path | What |
 |---|---|
-| `roles/agents/<role>.md` | The role's agent file: frontmatter and instructions. |
-| `roles/settings/<role>.settings.json` | The role's permission rules, loaded with `--settings`. |
-| `roles/install.sh` | Copies the agent files to `~/.claude/agents/` and the rules to `~/.claude/roles/`. It does not touch other files there. |
+| [role-defaults.ts](https://github.com/viko-nexus/organon/blob/7d345962b/app/packages/host-service/src/terminal-agents/claude-roles/role-defaults.ts#L24) | Each role's default persona, skills, memory scope and permission rules. |
+| `~/.claude/agents/<role>.md` | The installed agent file: frontmatter and instructions. |
+| `~/.claude/roles/<role>.settings.json` | The installed permission rules, loaded with `--settings`. |
 
 Role ids: `developer`, `product`, `analyst`, `tester`, `deployer`. A project can override a role with
 its own `.claude/agents/<role>.md`. Project-specific rules, such as its own deploy command, go in
@@ -187,6 +188,52 @@ flat "Roles" group of [#10](https://github.com/viko-nexus/organon/pull/10)):
   page has its label, its extra args, the full command it runs, and Delete.
 - **The workspace bar** never shows a role as its own button. A provider with roles gets a ▾ arrow
   listing "<provider> (default)" and its roles; the right-click menu has "Run as <role>".
+
+
+**Role editor: persona, skills and memory** (added 2026-11-19 on branch `feat/claude-role-editor`,
+commit [7d345962b](https://github.com/viko-nexus/organon/commit/7d345962b), D-21):
+
+- Each time it starts, the host service writes any role file that is missing in the Claude config
+  dir (`CLAUDE_CONFIG_DIR` or `~/.claude`), from the defaults
+  ([seedClaudeRoles](https://github.com/viko-nexus/organon/blob/7d345962b/app/packages/host-service/src/terminal-agents/claude-roles/claude-roles.ts#L190)).
+  It never replaces a file the owner changed. The one exception is a file still byte-equal to what
+  `roles/install.sh` wrote, which is upgraded.
+- Defaults added to every role:
+  - `memory: local`.
+  - A "Memory" section in the persona: read memory at the start of a task, record what helps next
+    time at the end, never record secrets.
+  - Skills:
+    - Developer: `superpowers:test-driven-development`, `superpowers:systematic-debugging`,
+      `superpowers:verification-before-completion`
+    - Product: `superpowers:brainstorming`, `superpowers:writing-plans`
+    - Business Analyst: `dataviz`
+    - Tester: `superpowers:verification-before-completion`
+    - Deployer: `server-health-check`
+- A Claude role's page in Settings › Agent commands has a **Claude agent** section:
+  - Persona (Markdown).
+  - Skills: installed user skills and the skills of enabled plugins, or a typed name.
+  - Memory: local, project, user or off.
+  - Save, a "Customized" label, and **Reset to default**, which rewrites the agent file and its
+    permission rules.
+- Findings, 2026-11-19, `claude -p --agent` in a throwaway repo:
+  - `skills` in the frontmatter is not preloaded when the agent runs as the main session. A skill
+    file with a code word was listed; asked without tools, the agent answered "NOT IN CONTEXT". The
+    docs describe `skills` only for subagents
+    ([sub-agents](https://code.claude.com/docs/en/sub-agents)).
+    - So the agent file also gets a generated "Skills" section
+      ([skillsSection](https://github.com/viko-nexus/organon/blob/7d345962b/app/packages/host-service/src/terminal-agents/claude-roles/role-file.ts#L112)),
+      and the agent loads the listed skills with the Skill tool at the start.
+    - Checked with the shipped Tester file: its first action was
+      `Skill(superpowers:verification-before-completion)`.
+  - `memory: local` works in this mode: the agent wrote `MEMORY.md` and a note under
+    `.claude/agent-memory-local/<role>/`.
+    - Git does not ignore that folder by itself; `git check-ignore` reported nothing. On
+      2026-11-19, at the owner's yes, `.claude/agent-memory-local/` was added to the global
+      excludes file (`~/.gitignore_global`, set as `core.excludesFile`); `git check-ignore -v` now
+      names that line.
+  - `security-review` is a built-in slash command, not a skill. Loading it at the start would start
+    a review at once, so it is not a Deployer default. The Deployer still runs `/security-review` as
+    part of its check.
 
 Typical flow:
 1. Product writes the spec, with the Business Analyst first when data or a process needs working out.

@@ -1857,6 +1857,9 @@ msgstr "All plans"
 msgid "All projects"
 msgstr "All projects"
 
+msgid "All projects (user)"
+msgstr "All projects (user)"
+
 msgid "All releases"
 msgstr "All releases"
 
@@ -3169,6 +3172,9 @@ msgstr "Choosing this removes any credential saved here for {label}."
 
 msgid "Clarify this"
 msgstr "Clarify this"
+
+msgid "Claude agent"
+msgstr "Claude agent"
 
 msgid "Clean up stale TODOs…"
 msgstr "Clean up stale TODOs…"
@@ -4886,6 +4892,9 @@ msgstr "Customize how Organon looks on your device"
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 
+msgid "Customized"
+msgstr "Customized"
+
 msgid "Cyan"
 msgstr "Cyan"
 
@@ -6178,6 +6187,9 @@ msgstr "Failed to post reply"
 msgid "Failed to read file."
 msgstr "Failed to read file."
 
+msgid "Failed to read the agent file"
+msgstr "Failed to read the agent file"
+
 msgid "Failed to record page version"
 msgstr "Failed to record page version"
 
@@ -6489,6 +6501,9 @@ msgstr "Filter projects…"
 
 msgid "Filter workspaces…"
 msgstr "Filter workspaces…"
+
+msgid "Filter, or type a skill name to add"
+msgstr "Filter, or type a skill name to add"
 
 msgid "Filter…"
 msgstr "Filter…"
@@ -8177,6 +8192,9 @@ msgstr "Load diff"
 msgid "Load more"
 msgstr "Load more"
 
+msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
+msgstr "Loaded at the start of every session of this role. Other installed skills stay available when needed."
+
 msgid "Loader"
 msgstr "Loader"
 
@@ -8467,6 +8485,9 @@ msgstr "Markdown copied"
 msgid "Markdown style"
 msgstr "Markdown style"
 
+msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
+msgstr "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
+
 msgid "Marked as viewed"
 msgstr "Marked as viewed"
 
@@ -8544,6 +8565,10 @@ msgstr "Members"
 msgid "Members cannot modify roles"
 msgstr "Members cannot modify roles"
 
+msgid "Memory"
+msgstr "Memory"
+
+msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Memory"
 
@@ -9554,6 +9579,9 @@ msgstr "No simulator is running."
 msgid "No sites are signed in"
 msgstr "No sites are signed in"
 
+msgid "No skills match."
+msgstr "No skills match."
+
 msgid "No stars in this range."
 msgstr "No stars in this range."
 
@@ -9688,6 +9716,9 @@ msgstr "Not connected · cloud workspaces push as your organization's GitHub App
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
+
+msgid "Not created yet"
+msgstr "Not created yet"
 
 msgid "Not detected in the workspace right now"
 msgstr "Not detected in the workspace right now"
@@ -10774,6 +10805,9 @@ msgstr "Persistent access to Documents, Downloads, Desktop, and iCloud."
 msgid "Person"
 msgstr "Person"
 
+msgid "Persona"
+msgstr "Persona"
+
 msgid "Personal"
 msgstr "Personal"
 
@@ -11287,6 +11321,9 @@ msgstr "Pushing..."
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
+
+msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
+msgstr "Puts back the persona, skills, memory and permission rules Organon ships for this role."
 
 msgid "px"
 msgstr "px"
@@ -11991,6 +12028,9 @@ msgstr "Reserved by terminal"
 msgid "Reset"
 msgstr "Reset"
 
+msgid "Reset {agentName} to default?"
+msgstr "Reset {agentName} to default?"
+
 msgid "reset agents"
 msgstr "reset agents"
 
@@ -12359,6 +12399,12 @@ msgstr "Role name"
 
 msgid "Role of {providerLabel}"
 msgstr "Role of {providerLabel}"
+
+msgid "Role reset to default"
+msgstr "Role reset to default"
+
+msgid "Role saved"
+msgstr "Role saved"
 
 msgid "Role updated"
 msgstr "Role updated"
@@ -14832,6 +14878,9 @@ msgstr "This model isn't available"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "This move stopped. The chat is still in its old workspace."
 
+msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
+msgstr "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
+
 msgid "This page could not be opened"
 msgstr "This page could not be opened"
 
@@ -14870,6 +14919,12 @@ msgstr "This project is no longer available on your devices."
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
+
+msgid "This project, kept out of git (local)"
+msgstr "This project, kept out of git (local)"
+
+msgid "This project, shared in git (project)"
+msgstr "This project, shared in git (project)"
 
 msgid "This project's host is offline"
 msgstr "This project's host is offline"
@@ -16047,6 +16102,9 @@ msgstr "What should the page show?"
 
 msgid "What should we build next?"
 msgstr "What should we build next?"
+
+msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
+msgstr "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "What these were written against is no longer on the page, so they have no pin."

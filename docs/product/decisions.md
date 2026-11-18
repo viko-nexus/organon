@@ -289,3 +289,27 @@ and gitleaks on the PR's own commits.
   guards against mistakes; it is not a sandbox.
 - All five roles are tried on real work for a week, and the result decides roadmap step 2.
 - Plan: [phase-4-role-agents.md](../plan/phase-4-role-agents.md).
+
+## D-21 · 2026-11-19 · Organon ships the role agents and edits their persona, skills and memory
+
+Organon carries the default files of the five role agents (D-20) and writes any that are missing into
+the Claude config dir when it starts, never over a file the owner changed. A Claude role's page in
+Settings › Agent commands edits its persona, skills and memory scope, and resets the role, permission
+rules included, to the shipped default. Every default role keeps memory per project and out of git
+(`memory: local`), and gets a short list of skills.
+
+- Reason: the owner asked for skills, persona and memory on every agent, "Hermes-like", editable and
+  resettable from Organon (2026-11-18). Claude Code already has the parts: the agent file body is the
+  persona, and its frontmatter has `skills` and `memory`
+  ([sub-agents](https://code.claude.com/docs/en/sub-agents)). So Organon edits the agent file and runs
+  no agent of its own; Hermes Agent is not installed.
+- Skills are also written into a generated section of the persona, because Claude Code does not
+  preload `skills` for an agent run with `--agent` (finding in
+  [phase-4-role-agents.md](../plan/phase-4-role-agents.md)).
+- `roles/agents`, `roles/settings` and `roles/install.sh` are removed; the defaults live in
+  [role-defaults.ts](https://github.com/viko-nexus/organon/blob/7d345962b/app/packages/host-service/src/terminal-agents/claude-roles/role-defaults.ts#L24).
+- Git does not ignore `.claude/agent-memory-local/` by itself. On this laptop the owner's global
+  excludes file (`~/.gitignore_global`) lists it since 2026-11-19, so a role's notes are not
+  committed by mistake in any project.
+- Scope: the editor is for Claude roles only. Roles of other providers keep a name and extra
+  arguments (PR [#11](https://github.com/viko-nexus/organon/pull/11)).
