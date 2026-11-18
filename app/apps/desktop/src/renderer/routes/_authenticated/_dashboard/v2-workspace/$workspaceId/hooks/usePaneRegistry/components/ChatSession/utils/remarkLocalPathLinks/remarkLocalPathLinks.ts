@@ -1,4 +1,4 @@
-export const LOCAL_PATH_PREFIX = "/__superset_local_path__/";
+export const LOCAL_PATH_PREFIX = "/__organon_local_path__/";
 
 const URL_SCHEME = /^[a-z][a-z0-9+.-]*:(?!\d+(?::\d+)?$)/i;
 

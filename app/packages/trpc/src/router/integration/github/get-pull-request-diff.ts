@@ -1,4 +1,4 @@
-import type { PullRequestDiff } from "@superset/shared/pull-request-diff";
+import type { PullRequestDiff } from "@organon/shared/pull-request-diff";
 import { z } from "zod";
 import { personProcedure } from "../../../trpc";
 import { asViewerOrInstallation } from "./viewer-octokit";

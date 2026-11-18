@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
+import { errorMessage } from "@organon/i18n/errors";
 import {
 	Command,
 	CommandEmpty,
@@ -7,9 +7,9 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from "@superset/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {

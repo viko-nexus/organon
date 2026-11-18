@@ -1,8 +1,8 @@
-import { automationSessionKindValues } from "@superset/db/schema";
-import { automationGroupInputSchema } from "@superset/shared/automation-group";
-import { draftTriggerSchema } from "@superset/shared/automation-triggers";
-import { MACHINE_SIZES } from "@superset/shared/billing";
-import { workspaceTagsInputSchema } from "@superset/shared/workspace-tags";
+import { automationSessionKindValues } from "@organon/db/schema";
+import { automationGroupInputSchema } from "@organon/shared/automation-group";
+import { draftTriggerSchema } from "@organon/shared/automation-triggers";
+import { MACHINE_SIZES } from "@organon/shared/billing";
+import { workspaceTagsInputSchema } from "@organon/shared/workspace-tags";
 import { z } from "zod";
 
 /**

@@ -1,12 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { useFeatureFlagEnabled } from "posthog-js/react";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { PiChatsCircle, PiClockClockwise } from "react-icons/pi";
 import { TbGitPullRequest, TbNote, TbSmartHome } from "react-icons/tb";
 import { VscExtensions } from "react-icons/vsc";
 import { UpdatesPill } from "renderer/components/UpdatesPill";
-import { env } from "renderer/env.renderer";
-import { ParadevAnywhereButton } from "renderer/routes/_authenticated/_dashboard/components/ParadevAnywhereButton";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
+import { OrganonAnywhereButton } from "renderer/routes/_authenticated/_dashboard/components/OrganonAnywhereButton";
 import { RailButton } from "renderer/routes/_authenticated/_dashboard/components/RailButton";
 import { OrganizationDropdown } from "renderer/routes/_authenticated/_dashboard/components/TopBar/components/OrganizationDropdown";
 import { useDashboardNavigation } from "renderer/routes/_authenticated/_dashboard/hooks/useDashboardNavigation";
@@ -22,12 +21,7 @@ export function NavigationRail() {
 	const navigation = useDashboardNavigation();
 	const isChannelsEnabled =
 		useFeatureFlagEnabled(FEATURE_FLAGS.CHANNELS) === true;
-	// `?? false`: the hook returns undefined until PostHog flags resolve.
-	// Dev builds bypass the flag — the local dev account isn't in the
-	// @superset.sh release condition.
-	const isPluginsEnabled =
-		(useFeatureFlagEnabled(FEATURE_FLAGS.PLUGINS) ?? false) ||
-		env.NODE_ENV === "development";
+	const isPluginsEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.PLUGINS);
 	const { myFailedCount } = useFailedAutomations();
 
 	return (
@@ -103,7 +97,7 @@ export function NavigationRail() {
 			/>
 			<RailMoreMenu />
 			<div className="mt-auto flex flex-col items-center gap-1.5">
-				<ParadevAnywhereButton variant="rail" />
+				<OrganonAnywhereButton variant="rail" />
 				<UpdatesPill isCollapsed />
 				<OrganizationDropdown variant="rail" />
 			</div>

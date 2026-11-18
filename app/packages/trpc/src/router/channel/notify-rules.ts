@@ -1,11 +1,11 @@
 import type {
 	ChannelNotify,
 	SelectChannelNotificationPrefs,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import type {
 	ChannelBroadcast,
 	ChannelNotifyReason,
-} from "@superset/shared/channels";
+} from "@organon/shared/channels";
 
 export type NotifyPrefs = Omit<
 	SelectChannelNotificationPrefs,

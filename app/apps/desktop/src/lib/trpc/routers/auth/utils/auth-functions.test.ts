@@ -11,12 +11,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const originalSupersetHomeDir = process.env.SUPERSET_HOME_DIR;
-const testSupersetHomeDir = fs.mkdtempSync(
+const originalOrganonHomeDir = process.env.ORGANON_HOME_DIR;
+const testOrganonHomeDir = fs.mkdtempSync(
 	path.join(os.tmpdir(), "auth-functions-test-"),
 );
-process.env.SUPERSET_HOME_DIR = testSupersetHomeDir;
-const tokenFile = path.join(testSupersetHomeDir, "auth-token.enc");
+process.env.ORGANON_HOME_DIR = testOrganonHomeDir;
+const tokenFile = path.join(testOrganonHomeDir, "auth-token.enc");
 
 const {
 	authEvents,
@@ -43,15 +43,15 @@ async function quietly<Result>(run: () => Promise<Result>): Promise<Result> {
 function quarantinedTokenPaths(): string[] {
 	const prefix = `${path.basename(tokenFile)}.corrupt-`;
 	return fs
-		.readdirSync(testSupersetHomeDir)
+		.readdirSync(testOrganonHomeDir)
 		.filter((name) => name.startsWith(prefix))
-		.map((name) => path.join(testSupersetHomeDir, name));
+		.map((name) => path.join(testOrganonHomeDir, name));
 }
 
 beforeEach(() => {
-	process.env.SUPERSET_HOME_DIR = testSupersetHomeDir;
-	for (const entry of fs.readdirSync(testSupersetHomeDir)) {
-		fs.rmSync(path.join(testSupersetHomeDir, entry), {
+	process.env.ORGANON_HOME_DIR = testOrganonHomeDir;
+	for (const entry of fs.readdirSync(testOrganonHomeDir)) {
+		fs.rmSync(path.join(testOrganonHomeDir, entry), {
 			recursive: true,
 			force: true,
 		});
@@ -60,22 +60,22 @@ beforeEach(() => {
 });
 
 afterAll(() => {
-	fs.rmSync(testSupersetHomeDir, { recursive: true, force: true });
-	if (originalSupersetHomeDir === undefined) {
-		delete process.env.SUPERSET_HOME_DIR;
+	fs.rmSync(testOrganonHomeDir, { recursive: true, force: true });
+	if (originalOrganonHomeDir === undefined) {
+		delete process.env.ORGANON_HOME_DIR;
 	} else {
-		process.env.SUPERSET_HOME_DIR = originalSupersetHomeDir;
+		process.env.ORGANON_HOME_DIR = originalOrganonHomeDir;
 	}
 });
 
 describe("auth token storage", () => {
-	test("atomically stores credentials only in the test Paradev home", async () => {
+	test("atomically stores credentials only in the test Organon home", async () => {
 		await saveToken({ token: "token", expiresAt: "2099-01-01" });
 
 		expect(fs.statSync(tokenFile).isFile()).toBe(true);
 		expect(fs.statSync(tokenFile).mode & 0o777).toBe(0o600);
 		expect(
-			fs.readdirSync(testSupersetHomeDir).some((name) => name.endsWith(".tmp")),
+			fs.readdirSync(testOrganonHomeDir).some((name) => name.endsWith(".tmp")),
 		).toBe(false);
 		expect(await loadToken()).toEqual({
 			token: "token",
@@ -136,7 +136,7 @@ describe("auth token storage", () => {
 	});
 
 	test("quarantines a symlink without modifying its target", async () => {
-		const targetFile = path.join(testSupersetHomeDir, "target-file");
+		const targetFile = path.join(testOrganonHomeDir, "target-file");
 		fs.writeFileSync(targetFile, "do not touch");
 		fs.symlinkSync(targetFile, tokenFile);
 
@@ -151,9 +151,9 @@ describe("auth token storage", () => {
 	test("keeps auth state retryable when durable storage fails", async () => {
 		const state = "pending-state";
 		stateStore.set(state, Date.now());
-		const blockedHome = path.join(testSupersetHomeDir, "blocked-home");
+		const blockedHome = path.join(testOrganonHomeDir, "blocked-home");
 		fs.writeFileSync(blockedHome, "not a directory");
-		process.env.SUPERSET_HOME_DIR = blockedHome;
+		process.env.ORGANON_HOME_DIR = blockedHome;
 		const errorSpy = spyOn(console, "error").mockImplementation(() => {});
 
 		try {
@@ -170,7 +170,7 @@ describe("auth token storage", () => {
 			expect(stateStore.has(state)).toBe(true);
 		} finally {
 			errorSpy.mockRestore();
-			process.env.SUPERSET_HOME_DIR = testSupersetHomeDir;
+			process.env.ORGANON_HOME_DIR = testOrganonHomeDir;
 		}
 
 		fs.unlinkSync(blockedHome);
@@ -203,11 +203,11 @@ describe("auth token storage", () => {
 	});
 
 	test("does not report sign-out when the credential cannot be cleared", async () => {
-		const readOnlyHome = path.join(testSupersetHomeDir, "read-only-home");
+		const readOnlyHome = path.join(testOrganonHomeDir, "read-only-home");
 		fs.mkdirSync(readOnlyHome);
 		fs.writeFileSync(path.join(readOnlyHome, "auth-token.enc"), "corrupt");
 		fs.chmodSync(readOnlyHome, 0o500);
-		process.env.SUPERSET_HOME_DIR = readOnlyHome;
+		process.env.ORGANON_HOME_DIR = readOnlyHome;
 		const tokenCleared = mock(() => {});
 		authEvents.once("token-cleared", tokenCleared);
 
@@ -216,7 +216,7 @@ describe("auth token storage", () => {
 			expect(tokenCleared).not.toHaveBeenCalled();
 		} finally {
 			authEvents.off("token-cleared", tokenCleared);
-			process.env.SUPERSET_HOME_DIR = testSupersetHomeDir;
+			process.env.ORGANON_HOME_DIR = testOrganonHomeDir;
 			fs.chmodSync(readOnlyHome, 0o700);
 		}
 	});

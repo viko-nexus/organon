@@ -13,7 +13,7 @@ import { createAttachmentResolver } from "./resolveAttachment";
 let manifestDir: string;
 
 beforeEach(() => {
-	manifestDir = mkdtempSync(join(tmpdir(), "superset-resolve-attachment-"));
+	manifestDir = mkdtempSync(join(tmpdir(), "organon-resolve-attachment-"));
 	process.env.HOST_MANIFEST_DIR = manifestDir;
 });
 

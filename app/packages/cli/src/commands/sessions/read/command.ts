@@ -1,4 +1,4 @@
-import { CLIError, number, string } from "@superset/cli-framework";
+import { CLIError, number, string } from "@organon/cli-framework";
 import { z } from "zod";
 import { command } from "../../../lib/command";
 import {

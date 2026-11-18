@@ -5,7 +5,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import { Ellipsis } from "lucide-react";
 import { useRef, useState } from "react";
 import {

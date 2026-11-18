@@ -1,12 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { machineSpec } from "@superset/shared/billing";
+import { useFormat } from "@organon/i18n/react";
+import { machineSpec } from "@organon/shared/billing";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { useRunAfterMenuClose } from "@superset/ui/hooks/use-run-after-menu-close";
+} from "@organon/ui/dropdown-menu";
+import { useRunAfterMenuClose } from "@organon/ui/hooks/use-run-after-menu-close";
 import { LuTriangleAlert, LuX } from "react-icons/lu";
 import { MachineSizeMenuItems } from "renderer/routes/_authenticated/_dashboard/components/MachineSizeMenuItems";
 import { useChangeMachineSize } from "renderer/routes/_authenticated/hooks/useChangeMachineSize";

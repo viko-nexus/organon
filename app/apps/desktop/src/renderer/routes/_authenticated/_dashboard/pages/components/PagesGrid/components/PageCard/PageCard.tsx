@@ -1,16 +1,16 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { useFormat } from "@superset/i18n/react";
-import { Button } from "@superset/ui/button";
+import { errorMessage } from "@organon/i18n/errors";
+import { useFormat } from "@organon/i18n/react";
+import { Button } from "@organon/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { DeletePageDialog } from "@superset/ui/page-comments";
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { DeletePageDialog } from "@organon/ui/page-comments";
+import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
 import {
 	Building2,
 	Copy,

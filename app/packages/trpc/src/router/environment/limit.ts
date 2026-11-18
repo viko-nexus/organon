@@ -1,5 +1,5 @@
-import { db, type dbWs } from "@superset/db/client";
-import { environments } from "@superset/db/schema";
+import { db, type dbWs } from "@organon/db/client";
+import { environments } from "@organon/db/schema";
 import { and, count, eq, isNull, sql } from "drizzle-orm";
 import { organizationEnvironmentLimit } from "../../lib/billing/plan";
 import { userError } from "../../trpc";

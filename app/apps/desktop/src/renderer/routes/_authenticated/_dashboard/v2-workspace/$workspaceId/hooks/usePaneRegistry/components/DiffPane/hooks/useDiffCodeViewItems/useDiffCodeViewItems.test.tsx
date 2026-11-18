@@ -7,8 +7,8 @@ import {
 	mock,
 	test,
 } from "bun:test";
+import type { AppRouter } from "@organon/host-service/trpc";
 import type { CodeViewItem } from "@pierre/diffs";
-import type { AppRouter } from "@superset/host-service/trpc";
 import type { TRPCLink } from "@trpc/client";
 import type { ReactNode } from "react";
 import type { ChangesetFile } from "../../../../../useChangeset";
@@ -44,7 +44,7 @@ const { QueryClient, QueryClientProvider } = await import(
 	"@tanstack/react-query"
 );
 const { observable } = await import("@trpc/server/observable");
-const { workspaceTrpc } = await import("@superset/workspace-client");
+const { workspaceTrpc } = await import("@organon/workspace-client");
 const { useDiffCodeViewItems } = await import("./useDiffCodeViewItems");
 
 const hostLink: TRPCLink<AppRouter> = () => (call) =>

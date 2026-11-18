@@ -7,13 +7,13 @@ import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
 import { after, before, test } from "node:test";
-import { Server } from "@superset/pty-daemon";
+import { Server } from "@organon/pty-daemon";
 import {
 	CURRENT_PROTOCOL_VERSION,
 	encodeFrame,
 	FrameDecoder,
-} from "@superset/pty-daemon/protocol";
-import { TerminalModes } from "@superset/pty-daemon/terminal-modes";
+} from "@organon/pty-daemon/protocol";
+import { TerminalModes } from "@organon/pty-daemon/terminal-modes";
 import { DaemonClient, DaemonUnavailableError } from "./DaemonClient.ts";
 
 const sockPath = path.join(

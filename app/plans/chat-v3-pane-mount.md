@@ -4,7 +4,7 @@
 
 ## 0. Data layer: what actually changes (less than expected)
 
-- **host.db: NOTHING.** No new tables, no new columns — ratified boundary ("host.db never grows a chat table"). `chat.db` is created and migrated by `@superset/chat-runtime` itself at `createChatRuntime({ dataDir })` time, living beside host.db in `~/.superset/<orgId>/`.
+- **host.db: NOTHING.** No new tables, no new columns — ratified boundary ("host.db never grows a chat table"). `chat.db` is created and migrated by `@organon/chat-runtime` itself at `createChatRuntime({ dataDir })` time, living beside host.db in `~/.organon/<orgId>/`.
 - Host-service's only DB touchpoint: **read** its existing `workspaces` table inside the `resolveCwd(workspaceId)` callback (worktree path lookup — the "resolved facts, never concepts" boundary).
 - Cloud `chat_sessions` row (list sync via Electric): **deferred past the demo.** The pane's session list reads the runtime's `listSessions` directly; the cloud write (tRPC path only, per decision) comes with cross-device polish, not with the flag build.
 - Mount-time trap (recorded in ship plan): pass `migrationsFolder` explicitly — `src/db/drizzle/` is a runtime file dependency the desktop bundle won't inline; the packaged app must ship the folder (extraResources or copied beside the host-service bundle) and hand its path in.

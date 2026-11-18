@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
-import { cn } from "@superset/ui/utils";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
+import { cn } from "@organon/ui/utils";
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import {
 	LuCopy,

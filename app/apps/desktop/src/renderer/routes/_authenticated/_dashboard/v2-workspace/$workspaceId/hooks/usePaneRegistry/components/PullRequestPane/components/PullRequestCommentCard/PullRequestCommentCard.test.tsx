@@ -9,7 +9,7 @@ const { cleanup, fireEvent, render } = await import("@testing-library/react");
 const { QueryClient, QueryClientProvider } = await import(
 	"@tanstack/react-query"
 );
-const { workspaceTrpc } = await import("@superset/workspace-client");
+const { workspaceTrpc } = await import("@organon/workspace-client");
 const { PullRequestCommentCard } = await import("./PullRequestCommentCard");
 
 const target = {

@@ -18,7 +18,7 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { resolveAppHomeDir } from "@superset/agent-setup/paths";
+import { resolveAppHomeDir } from "@organon/agent-setup/paths";
 import type { HostDb } from "../../../db/index.ts";
 import { hostSettings } from "../../../db/schema.ts";
 
@@ -46,17 +46,17 @@ function resolveWriteTarget(filePath: string): string {
 
 /**
  * Mirror of agent-setup's resolveAmbientCodexHome. New terminals preserve the
- * user's real Codex home separately from the profile Superset injects, so a
+ * user's real Codex home separately from the profile Organon injects, so a
  * nested host-service can recover it without importing agent-setup here.
  */
 function ambientCodexHome(): string {
 	const fromEnv = process.env.CODEX_HOME?.trim();
-	const supersetInjected = process.env.SUPERSET_DEFAULT_CODEX_HOME?.trim();
-	const preservedAmbient = process.env.SUPERSET_AMBIENT_CODEX_HOME?.trim();
+	const organonInjected = process.env.ORGANON_DEFAULT_CODEX_HOME?.trim();
+	const preservedAmbient = process.env.ORGANON_AMBIENT_CODEX_HOME?.trim();
 	if (
 		fromEnv &&
-		(!supersetInjected ||
-			canonicalAccountHome(fromEnv) !== canonicalAccountHome(supersetInjected))
+		(!organonInjected ||
+			canonicalAccountHome(fromEnv) !== canonicalAccountHome(organonInjected))
 	) {
 		return resolve(fromEnv);
 	}
@@ -157,7 +157,7 @@ function readDefaultAccountPointer(agent: SwitchableAccountAgent): {
 /**
  * Migrates legacy org-scoped selections into the host-wide pointer files.
  * Existing pointers are authoritative and are never overwritten at boot:
- * more than one org-specific host-service can share the same Superset home.
+ * more than one org-specific host-service can share the same Organon home.
  */
 export function syncDefaultAccountPointers(db: HostDb): void {
 	getDefaultAccountSelections(db);
@@ -265,28 +265,28 @@ export function resolveDefaultAccountEnv(
 		selections.claudeConfigDir &&
 		existsSync(selections.claudeConfigDir)
 	) {
-		// The SUPERSET_DEFAULT_* twin marks the value as Superset-injected, so
+		// The ORGANON_DEFAULT_* twin marks the value as Organon-injected, so
 		// the agent wrapper can re-resolve a later switch without ever
 		// overriding a value the user exported by hand.
 		return {
 			CLAUDE_CONFIG_DIR: selections.claudeConfigDir,
-			SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR: selections.claudeConfigDir,
+			ORGANON_DEFAULT_CLAUDE_CONFIG_DIR: selections.claudeConfigDir,
 		};
 	}
 	if (presetId === "codex") {
 		const ambientCodex = ambientCodexHome();
-		const ambient = { SUPERSET_AMBIENT_CODEX_HOME: ambientCodex };
+		const ambient = { ORGANON_AMBIENT_CODEX_HOME: ambientCodex };
 		if (!selections.codexHome || !existsSync(selections.codexHome)) {
 			return {
 				...ambient,
 				CODEX_HOME: ambientCodex,
-				SUPERSET_DEFAULT_CODEX_HOME: ambientCodex,
+				ORGANON_DEFAULT_CODEX_HOME: ambientCodex,
 			};
 		}
 		return {
 			...ambient,
 			CODEX_HOME: selections.codexHome,
-			SUPERSET_DEFAULT_CODEX_HOME: selections.codexHome,
+			ORGANON_DEFAULT_CODEX_HOME: selections.codexHome,
 		};
 	}
 	return {};

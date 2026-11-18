@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import type { RouterOutputs } from "@superset/trpc";
-import { Dialog, DialogContent, DialogTitle } from "@superset/ui/dialog";
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
+import { errorMessage } from "@organon/i18n/errors";
+import type { RouterOutputs } from "@organon/trpc";
+import { Dialog, DialogContent, DialogTitle } from "@organon/ui/dialog";
+import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
 import { LuHash, LuLock } from "react-icons/lu";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import type { ChannelPerson } from "../ChannelMessageRow";

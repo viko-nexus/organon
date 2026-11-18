@@ -1,7 +1,7 @@
-import { auth } from "@superset/auth/server";
-import { syncCustomerName } from "@superset/auth/stripe";
-import { db } from "@superset/db/client";
-import { taskTrackerEnum } from "@superset/db/enums";
+import { auth } from "@organon/auth/server";
+import { syncCustomerName } from "@organon/auth/stripe";
+import { db } from "@organon/db/client";
+import { taskTrackerEnum } from "@organon/db/enums";
 import {
 	members,
 	organizations,
@@ -9,18 +9,18 @@ import {
 	teamMembers,
 	teams,
 	users,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	sessions as authSessions,
 	invitations,
 	verifications,
-} from "@superset/db/schema/auth";
+} from "@organon/db/schema/auth";
 import {
 	cleanupRemovedMember,
 	findMemberRemovalEffects,
 	findOrgMembership,
-} from "@superset/db/utils";
-import { canRemoveMember, type OrganizationRole } from "@superset/shared/auth";
+} from "@organon/db/utils";
+import { canRemoveMember, type OrganizationRole } from "@organon/shared/auth";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";

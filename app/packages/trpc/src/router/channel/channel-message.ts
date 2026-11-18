@@ -1,5 +1,5 @@
-import type { Session } from "@superset/auth/server";
-import { db, dbWs } from "@superset/db/client";
+import type { Session } from "@organon/auth/server";
+import { db, dbWs } from "@organon/db/client";
 import {
 	agents,
 	attachments,
@@ -13,11 +13,11 @@ import {
 	organizations,
 	members as orgMembers,
 	type SelectChannelMessage,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	type ChannelNotifyReason,
 	notificationTextOf,
-} from "@superset/shared/channels";
+} from "@organon/shared/channels";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import type { z } from "zod";

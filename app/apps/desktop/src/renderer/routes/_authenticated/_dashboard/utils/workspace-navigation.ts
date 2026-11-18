@@ -1,7 +1,7 @@
 import {
 	AGENT_IDENTITY_IDS,
 	type AgentIdentityId,
-} from "@superset/shared/agent-catalog";
+} from "@organon/shared/agent-catalog";
 import type {
 	NavigateOptions,
 	UseNavigateResult,

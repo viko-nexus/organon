@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
-import { COMPANY, FEATURE_FLAGS } from "@superset/shared/constants";
-import { useFeatureFlagEnabled } from "posthog-js/react";
+import { COMPANY, FEATURE_FLAGS } from "@organon/shared/constants";
 import { track } from "renderer/lib/analytics";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { useHiringBannerStore } from "renderer/stores/hiring-banner";
 import type { SidebarCardEntry } from "../../types";
 
@@ -25,7 +25,7 @@ export function useHiringCard({
 			message: "We're hiring",
 		}),
 		title: t({
-			message: "Like building with Paradev?",
+			message: "Like building with Organon?",
 		}),
 		description: t({
 			message: "You're one of our most active users. Come help us build it.",

@@ -36,7 +36,7 @@ describe("parseBootStamps", () => {
 
 describe("recordBootStamp", () => {
 	let dir: string;
-	const previous = process.env.SUPERSET_SANDBOX_BOOT_LOG;
+	const previous = process.env.ORGANON_SANDBOX_BOOT_LOG;
 
 	beforeEach(() => {
 		dir = mkdtempSync(join(tmpdir(), "boot-stamps-"));
@@ -44,13 +44,13 @@ describe("recordBootStamp", () => {
 
 	afterEach(() => {
 		rmSync(dir, { recursive: true, force: true });
-		if (previous === undefined) delete process.env.SUPERSET_SANDBOX_BOOT_LOG;
-		else process.env.SUPERSET_SANDBOX_BOOT_LOG = previous;
+		if (previous === undefined) delete process.env.ORGANON_SANDBOX_BOOT_LOG;
+		else process.env.ORGANON_SANDBOX_BOOT_LOG = previous;
 	});
 
 	it("appends to the boot log the script started and reads it back", () => {
 		const path = join(dir, "boot.log");
-		process.env.SUPERSET_SANDBOX_BOOT_LOG = path;
+		process.env.ORGANON_SANDBOX_BOOT_LOG = path;
 		recordBootStamp("boot.start", 1789000000000);
 		recordBootStamp("host.listening", 1789000004321);
 		expect(readFileSync(path, "utf8")).toBe(
@@ -63,7 +63,7 @@ describe("recordBootStamp", () => {
 	});
 
 	it("records nothing without a boot log", () => {
-		delete process.env.SUPERSET_SANDBOX_BOOT_LOG;
+		delete process.env.ORGANON_SANDBOX_BOOT_LOG;
 		recordBootStamp("host.listening");
 		expect(readBootStamps()).toEqual([]);
 	});

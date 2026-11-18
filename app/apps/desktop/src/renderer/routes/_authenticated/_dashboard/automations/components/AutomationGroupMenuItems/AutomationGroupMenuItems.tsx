@@ -3,12 +3,12 @@ import {
 	ContextMenuSub,
 	ContextMenuSubContent,
 	ContextMenuSubTrigger,
-} from "@superset/ui/context-menu";
+} from "@organon/ui/context-menu";
 import {
 	DropdownMenuSub,
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import { useRef } from "react";
 import { LuFolderInput } from "react-icons/lu";
 import { forwardTyping } from "../../utils/forwardTyping";

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { PageToolServerReply } from "@superset/shared/page-tools";
+import type { PageToolServerReply } from "@organon/shared/page-tools";
 import {
 	createPageToolRunner,
 	type PageToolHost,

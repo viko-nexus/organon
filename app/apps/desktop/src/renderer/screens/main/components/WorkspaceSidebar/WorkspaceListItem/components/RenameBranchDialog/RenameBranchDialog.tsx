@@ -1,5 +1,5 @@
-import { errorMessage } from "@superset/i18n/errors";
-import { Button } from "@superset/ui/button";
+import { errorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -7,10 +7,10 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/dialog";
+import { Input } from "@organon/ui/input";
+import { Label } from "@organon/ui/label";
+import { toast } from "@organon/ui/sonner";
 import { useEffect, useState } from "react";
 import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";

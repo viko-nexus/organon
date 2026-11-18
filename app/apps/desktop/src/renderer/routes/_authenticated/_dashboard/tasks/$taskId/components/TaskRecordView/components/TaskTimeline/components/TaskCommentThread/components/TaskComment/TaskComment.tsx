@@ -1,13 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { AvatarStack } from "@superset/ui/atoms/AvatarStack";
-import { Button } from "@superset/ui/button";
+import { useFormat } from "@organon/i18n/react";
+import { AvatarStack } from "@organon/ui/atoms/AvatarStack";
+import { Button } from "@organon/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import { useState } from "react";
 import { LuEllipsis, LuPencil, LuTrash2 } from "react-icons/lu";
 import { RichText } from "renderer/components/RichText";

@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import { Button } from "@organon/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { useState } from "react";
 import { LuFolderOpen, LuRotateCcw } from "react-icons/lu";
 import { RemotePathPicker } from "renderer/components/RemotePathPicker";

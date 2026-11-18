@@ -3,7 +3,7 @@ import {
 	DEFAULT_TERMINAL_ANSI,
 	fallbackTerminalColors,
 	terminalColorsSchema,
-} from "@superset/shared/terminal-colors";
+} from "@organon/shared/terminal-colors";
 
 const MAX_OSC_BYTES = 16384;
 

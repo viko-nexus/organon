@@ -23,10 +23,10 @@ const CREATE_WORKTREES: Entry = {
 };
 
 /** Generated before the branch migration below, but merged after it. */
-const ADD_CREATED_BY_SUPERSET: Entry = {
-	tag: "0001_add_created_by_superset_to_worktrees",
+const ADD_CREATED_BY_ORGANON: Entry = {
+	tag: "0001_add_created_by_organon_to_worktrees",
 	when: 2_000,
-	sql: "ALTER TABLE `worktrees` ADD `created_by_superset` integer DEFAULT true NOT NULL;",
+	sql: "ALTER TABLE `worktrees` ADD `created_by_organon` integer DEFAULT true NOT NULL;",
 };
 
 /** Generated after, but shipped first — a branch or canary build. */
@@ -91,13 +91,13 @@ describe("runMigrations", () => {
 		migrate(drizzle(sqlite), {
 			migrationsFolder: writeMigrations([
 				CREATE_WORKTREES,
-				ADD_CREATED_BY_SUPERSET,
+				ADD_CREATED_BY_ORGANON,
 				ADD_BRANCH_COLUMN,
 			]),
 		});
 
 		// Silently skipped, with no error raised — the defect this runner replaces.
-		expect(columns(sqlite, "worktrees")).not.toContain("created_by_superset");
+		expect(columns(sqlite, "worktrees")).not.toContain("created_by_organon");
 	});
 
 	test("applies a migration whose `when` is below the watermark", () => {
@@ -110,12 +110,12 @@ describe("runMigrations", () => {
 			drizzle(sqlite),
 			writeMigrations([
 				CREATE_WORKTREES,
-				ADD_CREATED_BY_SUPERSET,
+				ADD_CREATED_BY_ORGANON,
 				ADD_BRANCH_COLUMN,
 			]),
 		);
 
-		expect(columns(sqlite, "worktrees")).toContain("created_by_superset");
+		expect(columns(sqlite, "worktrees")).toContain("created_by_organon");
 	});
 
 	test("heals a database drizzle's migrator already skipped a migration on", () => {
@@ -125,22 +125,22 @@ describe("runMigrations", () => {
 		});
 		const current = writeMigrations([
 			CREATE_WORKTREES,
-			ADD_CREATED_BY_SUPERSET,
+			ADD_CREATED_BY_ORGANON,
 			ADD_BRANCH_COLUMN,
 		]);
 		migrate(drizzle(sqlite), { migrationsFolder: current });
-		expect(columns(sqlite, "worktrees")).not.toContain("created_by_superset");
+		expect(columns(sqlite, "worktrees")).not.toContain("created_by_organon");
 
 		runMigrations(drizzle(sqlite), current);
 
-		expect(columns(sqlite, "worktrees")).toContain("created_by_superset");
+		expect(columns(sqlite, "worktrees")).toContain("created_by_organon");
 	});
 
 	test("does not re-run a migration that was edited after it shipped", () => {
 		const sqlite = open();
 		const folder = writeMigrations([
 			CREATE_WORKTREES,
-			ADD_CREATED_BY_SUPERSET,
+			ADD_CREATED_BY_ORGANON,
 			ADD_BRANCH_COLUMN,
 		]);
 		runMigrations(drizzle(sqlite), folder);
@@ -149,8 +149,8 @@ describe("runMigrations", () => {
 		// hashes no longer match the files. Re-running this one would raise
 		// "duplicate column name".
 		writeFileSync(
-			join(folder, `${ADD_CREATED_BY_SUPERSET.tag}.sql`),
-			`${ADD_CREATED_BY_SUPERSET.sql}\n-- edited after shipping\n`,
+			join(folder, `${ADD_CREATED_BY_ORGANON.tag}.sql`),
+			`${ADD_CREATED_BY_ORGANON.sql}\n-- edited after shipping\n`,
 		);
 
 		expect(() => runMigrations(drizzle(sqlite), folder)).not.toThrow();
@@ -169,7 +169,7 @@ describe("runMigrations", () => {
 				drizzle(sqlite),
 				writeMigrations([
 					CREATE_WORKTREES,
-					ADD_CREATED_BY_SUPERSET,
+					ADD_CREATED_BY_ORGANON,
 					ADD_BRANCH_COLUMN,
 					poison,
 				]),

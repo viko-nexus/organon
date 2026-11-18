@@ -1,11 +1,11 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	cloudWorkspaces,
 	v2Hosts,
 	v2UsersHosts,
 	v2Workspaces,
-} from "@superset/db/schema";
-import type { NewChatMove } from "@superset/shared/move-book";
+} from "@organon/db/schema";
+import type { NewChatMove } from "@organon/shared/move-book";
 import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 import {

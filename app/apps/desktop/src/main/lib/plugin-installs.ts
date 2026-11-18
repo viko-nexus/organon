@@ -21,17 +21,17 @@ import {
 	syncPluginMcpServers,
 	syncPlugins as syncPluginsOnMachine,
 	writeSharedDisabledSkillIds,
-} from "@superset/agent-setup";
-import { getBundledPluginDir } from "@superset/agent-setup/config";
-import { i18n } from "@superset/i18n";
-import { settings } from "@superset/local-db";
+} from "@organon/agent-setup";
+import { getBundledPluginDir } from "@organon/agent-setup/config";
+import { i18n } from "@organon/i18n";
+import { settings } from "@organon/local-db";
 import {
 	DEFAULT_MARKETPLACE,
 	getPluginByName,
 	isOrganizationMarketplace,
+	ORGANON_MANAGED_SKILLS,
 	organizationIdOfMarketplace,
-	SUPERSET_MANAGED_SKILLS,
-} from "@superset/shared/plugins";
+} from "@organon/shared/plugins";
 import log from "electron-log/main";
 import { loadToken } from "lib/trpc/routers/auth/utils/auth-functions";
 import { adoptDesktopInstallList } from "main/lib/adopt-desktop-install-list";
@@ -40,7 +40,7 @@ import { localDb } from "main/lib/local-db";
 import { runPluginChange } from "main/lib/run-plugin-change";
 
 /**
- * Plugin changes on this machine, made in-process through @superset/agent-setup.
+ * Plugin changes on this machine, made in-process through @organon/agent-setup.
  * installed_plugins.json is the only record of what is installed; the account
  * side is the renderer's (cloudTrpc.plugins.*).
  */
@@ -241,7 +241,7 @@ export function syncPlugins(organizationId?: string | null): Promise<void> {
  * filesystem unless it's one of ours.
  */
 function resolveBundledSkillPath(name: string): string | null {
-	if (!SUPERSET_MANAGED_SKILLS.some((skill) => skill.name === name)) {
+	if (!ORGANON_MANAGED_SKILLS.some((skill) => skill.name === name)) {
 		return null;
 	}
 	return path.join(getBundledPluginDir(), "skills", name, "SKILL.md");
@@ -277,14 +277,14 @@ const SKILL_ICON_FILES = [
 
 /**
  * Data URIs of per-skill icons distributed inside the skill folders
- * (`skills/<name>/icon.svg|png`) — the Superset convention for skill authors
+ * (`skills/<name>/icon.svg|png`) — the Organon convention for skill authors
  * to ship artwork with their skill, mirroring how Codex plugins carry
  * `interface` icons. Skills without one fall back to a default glyph in the
  * renderer.
  */
 export function getBundledSkillIcons(): Record<string, string> {
 	const icons: Record<string, string> = {};
-	for (const skill of SUPERSET_MANAGED_SKILLS) {
+	for (const skill of ORGANON_MANAGED_SKILLS) {
 		for (const { file, mime } of SKILL_ICON_FILES) {
 			const iconPath = path.join(
 				getBundledPluginDir(),
@@ -335,13 +335,13 @@ export function writeBundledSkillContent(name: string, content: string): void {
  * (and the Claude plugin mirror), enable rewrites it. Mirrored to the shared
  * disabled-skills file so CLI-launched host-services on this machine honor
  * the choice instead of re-provisioning a skill the user just disabled.
- * Returns null for a name outside SUPERSET_MANAGED_SKILLS.
+ * Returns null for a name outside ORGANON_MANAGED_SKILLS.
  */
 export function setSkillEnabled(
 	name: string,
 	enabled: boolean,
 ): string[] | null {
-	if (!SUPERSET_MANAGED_SKILLS.some((skill) => skill.name === name)) {
+	if (!ORGANON_MANAGED_SKILLS.some((skill) => skill.name === name)) {
 		return null;
 	}
 	const current = new Set(getDisabledSkills());
@@ -360,7 +360,7 @@ export function setSkillEnabled(
 		})
 		.run();
 	writeSharedDisabledSkillIds(next);
-	// resolveDisabledSkillIds folds in SUPERSET_DISABLED_SKILLS — passing
+	// resolveDisabledSkillIds folds in ORGANON_DISABLED_SKILLS — passing
 	// `next` straight through would silently re-enable an env-disabled skill
 	// on the next unrelated toggle.
 	queueManagedSkillsSync(resolveDisabledSkillIds(next));

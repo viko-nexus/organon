@@ -1,4 +1,4 @@
-import { mermaidConfig, mermaidPlugins } from "@superset/ui/lib/mermaid";
+import { mermaidConfig, mermaidPlugins } from "@organon/ui/lib/mermaid";
 import type { ReactNode } from "react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import {

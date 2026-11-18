@@ -5,7 +5,7 @@
  * A frame with a local URL (srcdoc, data:, blob:) would inherit the app's
  * policy instead, which has no 'unsafe-inline' for scripts.
  */
-export const HTML_PREVIEW_SCHEME = "superset-preview";
+export const HTML_PREVIEW_SCHEME = "organon-preview";
 export const HTML_PREVIEW_HOST = "document";
 export const HTML_PREVIEW_PARAM = "d";
 export const HTML_PREVIEW_MAX_BYTES = 1024 * 1024;

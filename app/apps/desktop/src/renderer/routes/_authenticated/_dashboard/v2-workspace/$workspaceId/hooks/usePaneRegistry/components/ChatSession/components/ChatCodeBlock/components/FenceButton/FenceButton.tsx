@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import type { LucideIcon } from "lucide-react";
 import { FENCE_BUTTON_CLASSNAME } from "../../constants";
 

@@ -16,7 +16,7 @@
 
 import { createWriteStream, promises as fs, type WriteStream } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
-import { resolveAppHomeDir } from "@superset/agent-setup/paths";
+import { resolveAppHomeDir } from "@organon/agent-setup/paths";
 
 const MAX_HISTORY_BYTES = 5 * 1024 * 1024; // 5MB per session
 const MAX_PENDING_WRITE_BYTES = 256 * 1024; // cap in-memory backlog when disk is slow

@@ -1,11 +1,11 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
+import { i18n } from "@organon/i18n";
+import { MAX_INLINE_ATTACHMENT_BYTES } from "@organon/shared/attachment-limits";
+import { alert } from "@organon/ui/atoms/Alert";
+import { toast } from "@organon/ui/sonner";
+import { workspaceTrpc } from "@organon/workspace-client";
 import type { FileTree } from "@pierre/trees";
-import { i18n } from "@superset/i18n";
-import { MAX_INLINE_ATTACHMENT_BYTES } from "@superset/shared/attachment-limits";
-import { alert } from "@superset/ui/atoms/Alert";
-import { toast } from "@superset/ui/sonner";
-import { workspaceTrpc } from "@superset/workspace-client";
 import { useCallback, useEffect, useState } from "react";
 import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { fileToBase64 } from "renderer/lib/file-to-base64";

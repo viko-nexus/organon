@@ -1,4 +1,4 @@
-import { getPresetIcon, isDataImageUri } from "@superset/ui/icons/preset-icons";
+import { getPresetIcon, isDataImageUri } from "@organon/ui/icons/preset-icons";
 import { useThemeStore } from "renderer/stores/theme/store";
 
 export { getPresetIcon, isDataImageUri };

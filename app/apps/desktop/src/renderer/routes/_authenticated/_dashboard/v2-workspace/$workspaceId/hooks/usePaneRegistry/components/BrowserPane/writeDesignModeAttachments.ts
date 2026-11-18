@@ -1,11 +1,11 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { MAX_INLINE_ATTACHMENT_BYTES } from "@superset/shared/attachment-limits";
+import { i18n } from "@organon/i18n";
+import { MAX_INLINE_ATTACHMENT_BYTES } from "@organon/shared/attachment-limits";
 import {
 	WORKSPACE_ATTACHMENTS_DIR,
 	WORKSPACE_ATTACHMENTS_GITIGNORE,
-} from "@superset/shared/workspace-attachments";
-import type { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/shared/workspace-attachments";
+import type { workspaceTrpc } from "@organon/workspace-client";
 import type { DesignModePayload } from "shared/browser-design-mode";
 import { formatDesignModeContextMarkdown } from "./designModePrompt";
 

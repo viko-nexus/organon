@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { AGENT_IDENTITY_LABELS } from "@superset/shared/agent-catalog";
-import { cn } from "@superset/ui/utils";
-import { workspaceTrpc } from "@superset/workspace-client";
+import { AGENT_IDENTITY_LABELS } from "@organon/shared/agent-catalog";
+import { cn } from "@organon/ui/utils";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useEffect, useRef } from "react";
 import { LuCornerLeftUp } from "react-icons/lu";
 import type { SubagentPaneData } from "../../../../types";

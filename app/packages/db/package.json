@@ -1,5 +1,5 @@
 {
-	"name": "@superset/db",
+	"name": "@organon/db",
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
@@ -46,14 +46,14 @@
 	},
 	"dependencies": {
 		"@neondatabase/serverless": "1.0.2",
-		"@superset/shared": "workspace:*",
+		"@organon/shared": "workspace:*",
 		"@t3-oss/env-core": "0.13.11",
 		"dotenv": "17.3.1",
 		"drizzle-orm": "0.45.2",
 		"zod": "4.6.6"
 	},
 	"devDependencies": {
-		"@superset/typescript": "workspace:*",
+		"@organon/typescript": "workspace:*",
 		"@types/node": "24.12.0",
 		"bun-types": "1.4.3",
 		"drizzle-kit": "0.31.8",

@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { formatCompactRelativeTime } from "@superset/i18n/format";
-import type { RouterOutputs } from "@superset/trpc";
+import { formatCompactRelativeTime } from "@organon/i18n/format";
+import type { RouterOutputs } from "@organon/trpc";
 import { useNavigate } from "@tanstack/react-router";
 import { LuLoader } from "react-icons/lu";
 import { useNow } from "renderer/hooks/useNow";

@@ -1,6 +1,6 @@
 import { afterAll, beforeEach } from "bun:test";
 import SuperJSON from "superjson";
-import { withTempSupersetHome } from "../settings/test-helpers";
+import { withTempOrganonHome } from "../settings/test-helpers";
 import { writeManifest } from "./manifest";
 
 type Procedure = (input: Record<string, unknown>) => unknown;
@@ -8,13 +8,13 @@ type Procedure = (input: Record<string, unknown>) => unknown;
 /**
  * Give every test in the calling file a running host-service on this machine:
  * a local tRPC endpoint that answers `procedures` (keyed by dotted path), and
- * a manifest for it in a fresh SUPERSET_HOME_DIR.
+ * a manifest for it in a fresh ORGANON_HOME_DIR.
  */
 export function withLocalHostService(
 	organizationId: string,
 	procedures: Record<string, Procedure>,
 ): void {
-	withTempSupersetHome("superset-cli-host-");
+	withTempOrganonHome("organon-cli-host-");
 
 	const server = Bun.serve({
 		port: 0,

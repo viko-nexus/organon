@@ -1,4 +1,4 @@
-import { CLIError, positional, string } from "@superset/cli-framework";
+import { CLIError, positional, string } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import { resolveOrganizationId } from "../../../lib/config";
 import { resolvePluginName } from "../../../lib/plugins/connection-ref";
@@ -14,7 +14,7 @@ export default command({
 		),
 	],
 	options: {
-		plugin: string().desc("Plugin name from `superset plugins list`"),
+		plugin: string().desc("Plugin name from `organon plugins list`"),
 		account: string().desc(
 			"Connection id, when the plugin's connector has more than one account",
 		),

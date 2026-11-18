@@ -1,4 +1,4 @@
-import type { ChannelAttachment } from "@superset/shared/channels";
+import type { ChannelAttachment } from "@organon/shared/channels";
 import { LuFileText } from "react-icons/lu";
 
 const extensionOf = (name: string) => {

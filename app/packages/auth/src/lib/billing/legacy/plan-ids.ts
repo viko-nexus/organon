@@ -3,7 +3,7 @@ import {
 	PLAN_METADATA,
 	type PlanTier,
 	planCatalogFromAutumn,
-} from "@superset/shared/billing";
+} from "@organon/shared/billing";
 
 /**
  * @deprecated Plan ids only translate what released desktops send to

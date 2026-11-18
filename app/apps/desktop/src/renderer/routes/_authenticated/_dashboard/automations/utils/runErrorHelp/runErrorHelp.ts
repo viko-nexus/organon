@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import type { AutomationRunErrorCode } from "@superset/db/enums";
-import { i18n } from "@superset/i18n";
+import type { AutomationRunErrorCode } from "@organon/db/enums";
+import { i18n } from "@organon/i18n";
 
 const HELP: Record<AutomationRunErrorCode, MessageDescriptor> = {
 	host_offline: msg({

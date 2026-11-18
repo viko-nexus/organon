@@ -1,5 +1,5 @@
-import { fenceState } from "@superset/chat/core";
-import { cn } from "@superset/ui/utils";
+import { fenceState } from "@organon/chat/core";
+import { cn } from "@organon/ui/utils";
 import type { ComponentProps, FunctionComponent, JSX, ReactNode } from "react";
 import { createElement, memo, useMemo } from "react";
 import type { Components, ExtraProps, StreamdownProps } from "streamdown";

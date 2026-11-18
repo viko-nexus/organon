@@ -6,7 +6,7 @@ import type {
 	ChatRuntime,
 	ResumeSessionInput,
 	UnfinishedSession,
-} from "@superset/chat-runtime";
+} from "@organon/chat-runtime";
 import {
 	CONTINUE_AFTER_UPDATE_PROMPT,
 	closedChatsOf,

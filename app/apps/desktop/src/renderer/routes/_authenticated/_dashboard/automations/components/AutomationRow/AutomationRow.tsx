@@ -1,31 +1,31 @@
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { SelectUser } from "@superset/db/schema";
-import { i18n } from "@superset/i18n";
-import { formatCompactRelativeTime } from "@superset/i18n/format";
-import { useFormat } from "@superset/i18n/react";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import type { SelectUser } from "@organon/db/schema";
+import { i18n } from "@organon/i18n";
+import { formatCompactRelativeTime } from "@organon/i18n/format";
+import { useFormat } from "@organon/i18n/react";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import {
 	describeSchedule,
 	formatDateTimeInTimezone,
-} from "@superset/shared/rrule";
-import type { RouterOutputs } from "@superset/trpc";
-import { Button } from "@superset/ui/button";
-import { Checkbox } from "@superset/ui/checkbox";
+} from "@organon/shared/rrule";
+import type { RouterOutputs } from "@organon/trpc";
+import { Button } from "@organon/ui/button";
+import { Checkbox } from "@organon/ui/checkbox";
 import {
 	ContextMenu,
 	ContextMenuContent,
 	ContextMenuTrigger,
-} from "@superset/ui/context-menu";
+} from "@organon/ui/context-menu";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { TableCell, TableRow } from "@superset/ui/table";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { TableCell, TableRow } from "@organon/ui/table";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { LuCloud, LuEllipsis, LuPlay, LuRotateCw } from "react-icons/lu";
 import { useCopyShareLink } from "renderer/routes/_authenticated/_dashboard/hooks/useCopyShareLink";

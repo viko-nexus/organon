@@ -3,7 +3,7 @@ import {
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import type { ReactNode } from "react";
 import { HiCheck } from "react-icons/hi2";
 import { useLinearWorkspace } from "../../hooks/useLinearWorkspace";

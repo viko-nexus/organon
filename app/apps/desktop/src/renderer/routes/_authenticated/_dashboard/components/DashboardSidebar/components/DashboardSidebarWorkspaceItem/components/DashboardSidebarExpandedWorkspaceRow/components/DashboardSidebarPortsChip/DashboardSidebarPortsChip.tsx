@@ -4,9 +4,9 @@ import {
 	HoverCard,
 	HoverCardContent,
 	HoverCardTrigger,
-} from "@superset/ui/hover-card";
-import { Separator } from "@superset/ui/separator";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/hover-card";
+import { Separator } from "@organon/ui/separator";
+import { toast } from "@organon/ui/sonner";
 import { LuLoaderCircle, LuX } from "react-icons/lu";
 import { useDashboardSidebarPortKill } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useDashboardSidebarPortKill";
 import type { DashboardSidebarPort } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useDashboardSidebarPortsData";

@@ -1,6 +1,6 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import type { PaneRegistry, RendererContext } from "@superset/panes";
+import type { PaneRegistry, RendererContext } from "@organon/panes";
 import { WaitsForWorkspace } from "../../components/WaitsForWorkspace";
 
 /** Panes that read the box itself, and what each says until it answers. */

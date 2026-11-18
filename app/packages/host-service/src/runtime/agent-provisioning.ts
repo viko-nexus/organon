@@ -8,17 +8,17 @@ import {
 	reconcileMcpServers,
 	setAgentSetupTemplatesDir,
 	setupAgentIntegrations,
-} from "@superset/agent-setup";
-import { desiredPluginMcpServers } from "@superset/shared/plugins";
+} from "@organon/agent-setup";
+import { desiredPluginMcpServers } from "@organon/shared/plugins";
 import { createApiClient } from "../api/createApiClient";
 import { env } from "../env";
 import { SandboxApiAuthProvider } from "../providers/auth";
 import { seedSandboxPlugins } from "./sandbox-plugins";
 
 function organizationBundleFetcher() {
-	if (env.SUPERSET_HOST_RUN_MODE !== "sandbox") return undefined;
+	if (env.ORGANON_HOST_RUN_MODE !== "sandbox") return undefined;
 	const api = createApiClient(
-		env.SUPERSET_API_URL,
+		env.ORGANON_API_URL,
 		new SandboxApiAuthProvider(),
 		env.ORGANIZATION_ID,
 	);
@@ -29,12 +29,12 @@ function organizationBundleFetcher() {
  * Locates the agent-setup template assets for this deployment. The CLI
  * tarball copies them to lib/agent-templates next to the host-service bundle
  * (see packages/cli/scripts/build-dist.ts); an env override exists for
- * custom launchers, mirroring SUPERSET_PTY_DAEMON_SCRIPT_PATH. When running
- * from TS source neither exists and @superset/agent-setup falls back to its
+ * custom launchers, mirroring ORGANON_PTY_DAEMON_SCRIPT_PATH. When running
+ * from TS source neither exists and @organon/agent-setup falls back to its
  * in-repo templates.
  */
 function resolveAgentTemplatesDir(): string | undefined {
-	const fromEnv = process.env.SUPERSET_AGENT_TEMPLATES_DIR?.trim();
+	const fromEnv = process.env.ORGANON_AGENT_TEMPLATES_DIR?.trim();
 	if (fromEnv) return fromEnv;
 	const sideBySide = path.join(
 		path.dirname(fileURLToPath(import.meta.url)),
@@ -44,7 +44,7 @@ function resolveAgentTemplatesDir(): string | undefined {
 }
 
 /**
- * Provisions agent lifecycle hooks (~/.paradev/hooks/notify.sh + managed
+ * Provisions agent lifecycle hooks (~/.organon/hooks/notify.sh + managed
  * entries in each agent's global config), PATH wrappers, and the zsh/bash
  * bootstrap files host-service's shell-launch path expects. The Electron app
  * does this at boot for hosts it spawns; a standalone (CLI-launched) host has
@@ -66,7 +66,7 @@ export async function provisionAgentIntegrations(): Promise<void> {
 		if (!existsSync(path.join(effectiveDir, "notify-hook.template.sh"))) {
 			console.error(
 				`[host-service] agent-setup templates missing at ${effectiveDir} — agent hooks will NOT work on this host. ` +
-					"Reinstall the CLI or set SUPERSET_AGENT_TEMPLATES_DIR.",
+					"Reinstall the CLI or set ORGANON_AGENT_TEMPLATES_DIR.",
 			);
 		}
 		setupAgentIntegrations();
@@ -82,7 +82,7 @@ export async function provisionAgentIntegrations(): Promise<void> {
 		// agent's managed servers with it.
 		const enabled =
 			process.env.NODE_ENV === "development" ||
-			process.env.SUPERSET_ENV === "development"
+			process.env.ORGANON_ENV === "development"
 				? null
 				: readEnabledPlugins();
 		const reports = enabled

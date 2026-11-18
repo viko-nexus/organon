@@ -1,4 +1,4 @@
-import { acpHarnessForPreset } from "@superset/chat/core";
+import { acpHarnessForPreset } from "@organon/chat/core";
 import { useTerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";

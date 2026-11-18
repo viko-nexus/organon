@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { db, type dbWs } from "@superset/db/client";
+import { db, type dbWs } from "@organon/db/client";
 import {
 	type AutomationPromptSource,
 	automationPromptVersions,
@@ -9,8 +9,8 @@ import {
 	organizations,
 	type ScheduleTriggerConfig,
 	type TriggerConfig,
-} from "@superset/db/schema";
-import { nextOccurrenceAfter } from "@superset/shared/rrule";
+} from "@organon/db/schema";
+import { nextOccurrenceAfter } from "@organon/shared/rrule";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { userError } from "../../i18n-error";
 

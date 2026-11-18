@@ -1,4 +1,4 @@
-import type { AppRouter } from "@superset/host-service";
+import type { AppRouter } from "@organon/host-service";
 import type { inferRouterOutputs } from "@trpc/server";
 
 type PullRequest = NonNullable<

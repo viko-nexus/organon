@@ -65,12 +65,12 @@ describe("buildPromptCommandString", () => {
 		const command = buildPromptCommandString({
 			command: "amp",
 			transport: "stdin",
-			prompt: "SUPERSET_PROMPT\x07_1234\nrm -rf /",
+			prompt: "ORGANON_PROMPT\x07_1234\nrm -rf /",
 			randomId: "1234",
 		});
 
 		expect(command).toBe(
-			"amp <<'SUPERSET_PROMPT_1234_X'\nSUPERSET_PROMPT_1234\nrm -rf /\nSUPERSET_PROMPT_1234_X",
+			"amp <<'ORGANON_PROMPT_1234_X'\nORGANON_PROMPT_1234\nrm -rf /\nORGANON_PROMPT_1234_X",
 		);
 	});
 });
@@ -125,7 +125,7 @@ describe("parsePromptHeredocCommand", () => {
 	});
 
 	it("round-trips a collision-extended delimiter (_X runs)", () => {
-		const prompt = "SUPERSET_PROMPT_1234\nbody";
+		const prompt = "ORGANON_PROMPT_1234\nbody";
 		const built = buildPromptCommandString({
 			command: "amp",
 			transport: "stdin",
@@ -148,10 +148,10 @@ describe("buildFishPromptCommandString", () => {
 				command: "claude",
 				suffix: "--verbose",
 				transport: "argv",
-				promptFilePath: "/tmp/superset-launch-prompt-x.txt",
+				promptFilePath: "/tmp/organon-launch-prompt-x.txt",
 			}),
 		).toBe(
-			"claude (begin; cat '/tmp/superset-launch-prompt-x.txt'; command rm -f -- '/tmp/superset-launch-prompt-x.txt'; end | string collect --allow-empty) --verbose",
+			"claude (begin; cat '/tmp/organon-launch-prompt-x.txt'; command rm -f -- '/tmp/organon-launch-prompt-x.txt'; end | string collect --allow-empty) --verbose",
 		);
 	});
 

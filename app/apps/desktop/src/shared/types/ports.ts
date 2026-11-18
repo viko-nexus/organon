@@ -1,1 +1,1 @@
-export type { DetectedPort } from "@superset/port-scanner";
+export type { DetectedPort } from "@organon/port-scanner";

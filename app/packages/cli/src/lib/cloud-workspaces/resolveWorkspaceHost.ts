@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { resolveAppHomeDir } from "@superset/agent-setup/paths";
-import { getHostId } from "@superset/shared/host-info";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import { resolveAppHomeDir } from "@organon/agent-setup/paths";
+import { getHostId } from "@organon/shared/host-info";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import type { ApiClient } from "../api-client";
 import { resolveHostFilter } from "../host-target";
 

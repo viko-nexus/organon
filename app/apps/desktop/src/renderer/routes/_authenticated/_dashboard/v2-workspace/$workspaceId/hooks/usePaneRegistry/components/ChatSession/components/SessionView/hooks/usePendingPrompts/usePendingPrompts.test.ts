@@ -1,5 +1,5 @@
 import { afterEach, expect, mock, test } from "bun:test";
-import type { UserContent } from "@superset/chat/protocol";
+import type { UserContent } from "@organon/chat/protocol";
 import { cleanup, renderHook } from "@testing-library/react";
 import { usePendingPrompts } from "./usePendingPrompts";
 

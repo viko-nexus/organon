@@ -2,11 +2,11 @@ import {
 	type PtyDaemonManifest,
 	readPtyDaemonManifest,
 	removePtyDaemonManifest,
-} from "@superset/host-service/daemon-manifest";
+} from "@organon/host-service/daemon-manifest";
 import {
 	type ProbeAttemptOutcome,
 	probeDaemonHello,
-} from "@superset/host-service/daemon-probe";
+} from "@organon/host-service/daemon-probe";
 import { terminateProcess } from "./terminate";
 
 const HELLO_TIMEOUT_MS = 1_500;
@@ -49,7 +49,7 @@ export async function stopTerminalDaemon(
 		}
 		if (!hello.daemonPid) {
 			throw new Error(
-				`The terminal daemon (version ${hello.daemonVersion}) does not report its pid, so it cannot be stopped safely. Run \`superset start\` once so the host updates the daemon, then try again.`,
+				`The terminal daemon (version ${hello.daemonVersion}) does not report its pid, so it cannot be stopped safely. Run \`organon start\` once so the host updates the daemon, then try again.`,
 			);
 		}
 		if (stopped.includes(hello.daemonPid)) break;

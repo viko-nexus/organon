@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 
 const TONE_CLASS = {
 	neutral: "bg-muted-foreground/60",

@@ -1,5 +1,5 @@
-import type { BackgroundTask } from "@superset/chat/protocol";
-import { cn } from "@superset/ui/utils";
+import type { BackgroundTask } from "@organon/chat/protocol";
+import { cn } from "@organon/ui/utils";
 import { useMemo } from "react";
 import { collectSessionWork } from "../../../../../../../../utils/collectAgentWork";
 import {

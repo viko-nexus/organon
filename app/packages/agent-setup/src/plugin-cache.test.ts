@@ -8,11 +8,11 @@ let home: string;
 
 beforeEach(() => {
 	home = fs.mkdtempSync(path.join(os.tmpdir(), "plugin-cache-"));
-	process.env.SUPERSET_HOME_DIR = home;
+	process.env.ORGANON_HOME_DIR = home;
 });
 
 afterEach(() => {
-	delete process.env.SUPERSET_HOME_DIR;
+	delete process.env.ORGANON_HOME_DIR;
 	fs.rmSync(home, { recursive: true, force: true });
 });
 

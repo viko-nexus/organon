@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { createWorkspaceStore } from "@superset/panes";
+import { createWorkspaceStore } from "@organon/panes";
 import type { ChatPaneData, PaneViewerData } from "../../types";
 import { focusAgentSession } from "./focusAgentSession";
 

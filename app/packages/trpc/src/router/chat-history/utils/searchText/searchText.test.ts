@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { Item } from "@superset/chat/protocol";
+import type { Item } from "@organon/chat/protocol";
 import { searchTextForItem, splitSearchQuery } from "./searchText";
 
 describe("searchTextForItem", () => {
@@ -9,10 +9,10 @@ describe("searchTextForItem", () => {
 			kind: "user_message",
 			startedAtMs: 0,
 			content: [
-				{ type: "text", text: "<superset-context>secret</superset-context>" },
+				{ type: "text", text: "<organon-context>secret</organon-context>" },
 				{
 					type: "text",
-					text: 'Fix the upload <attachment path=".superset/attachments/a.png" />',
+					text: 'Fix the upload <attachment path=".organon/attachments/a.png" />',
 				},
 				{ type: "text", text: "hidden part", hidden: true },
 			],

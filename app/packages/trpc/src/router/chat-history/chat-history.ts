@@ -1,4 +1,4 @@
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import {
 	chatItems,
 	chatSessions,
@@ -6,8 +6,8 @@ import {
 	chatTurns,
 	cloudWorkspaces,
 	files,
-} from "@superset/db/schema";
-import { fileOriginalKey } from "@superset/shared/usercontent";
+} from "@organon/db/schema";
+import { fileOriginalKey } from "@organon/shared/usercontent";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";

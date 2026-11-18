@@ -1,15 +1,15 @@
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import type { SelectDownload } from "@superset/local-db";
-import { Button } from "@superset/ui/button";
+import { i18n } from "@organon/i18n";
+import type { SelectDownload } from "@organon/local-db";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { ScrollArea } from "@superset/ui/scroll-area";
+} from "@organon/ui/dialog";
+import { ScrollArea } from "@organon/ui/scroll-area";
 import { useEffect, useState } from "react";
 import { TbFolderOpen, TbX } from "react-icons/tb";
 import { electronTrpcClient } from "renderer/lib/trpc-client";

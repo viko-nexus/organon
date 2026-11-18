@@ -1,8 +1,8 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { TaskProjectState } from "@superset/db/schema";
-import { AvatarStack } from "@superset/ui/atoms/AvatarStack";
-import { Button } from "@superset/ui/button";
+import type { TaskProjectState } from "@organon/db/schema";
+import { AvatarStack } from "@organon/ui/atoms/AvatarStack";
+import { Button } from "@organon/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuCheckboxItem,
@@ -16,7 +16,7 @@ import {
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import {
 	LuArrowDownUp,
 	LuCircleDashed,

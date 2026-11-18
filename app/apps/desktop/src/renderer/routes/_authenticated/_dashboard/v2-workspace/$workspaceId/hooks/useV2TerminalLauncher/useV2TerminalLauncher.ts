@@ -1,4 +1,4 @@
-import { useWorkspaceClient } from "@superset/workspace-client";
+import { useWorkspaceClient } from "@organon/workspace-client";
 import { useCallback, useMemo } from "react";
 import { useTerminalAppearance } from "renderer/hooks/useTerminalAppearance";
 import { terminalQueryColors } from "renderer/lib/terminal/terminal-query-colors";

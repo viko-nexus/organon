@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import type { DiscoverSessionsResult } from "@superset/chat/protocol";
+import type { DiscoverSessionsResult } from "@organon/chat/protocol";
 import type {
 	DiscoverNativeSessionsInput,
 	HarnessAdapter,

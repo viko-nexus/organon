@@ -1,8 +1,8 @@
 import { describe, expect, it, jest, spyOn } from "bun:test";
 import { spawn } from "node:child_process";
-import type { ChatSelections } from "@superset/chat/core";
-import type { Item } from "@superset/chat/protocol";
-import { AGENT_DEFAULT_MODE, wrapHiddenText } from "@superset/chat/protocol";
+import type { ChatSelections } from "@organon/chat/core";
+import type { Item } from "@organon/chat/protocol";
+import { AGENT_DEFAULT_MODE, wrapHiddenText } from "@organon/chat/protocol";
 import type { AdapterEvent, ResolveAttachment } from "../types";
 import {
 	AcpAdapter,
@@ -31,7 +31,7 @@ class FakeAcpAgent {
 	silent = false;
 	/** What the agent answers `initialize` with; older agents answer 1. */
 	protocolVersion = 2;
-	/** agentInfo.name reported at initialize, as pdev reports "paradev". */
+	/** agentInfo.name reported at initialize, as pdev reports "organon". */
 	agentName: string | null = null;
 	/** v2 pdev names itself under `info`, not `agentInfo`. */
 	agentInfoField: "agentInfo" | "info" = "agentInfo";
@@ -79,7 +79,7 @@ class FakeAcpAgent {
 	/** Leave subagent steers unanswered until the test answers them. */
 	holdChildPrompts = false;
 	readonly heldChildPrompts: number[] = [];
-	/** Refuse `_sh.superset/subagent/background`, as pdev does once the call returned. */
+	/** Refuse `_sh.organon/subagent/background`, as pdev does once the call returned. */
 	refuseBackground = false;
 	private heldInsertions: Array<{ id: number; prompt: unknown }> = [];
 	private handlers!: AcpTransportHandlers;
@@ -473,7 +473,7 @@ class FakeAcpAgent {
 				this.respond(frame.id as number, { messageId });
 			} else if (frame.method === "_session/async_task/stop") {
 				this.respond(frame.id as number, { stopped: true });
-			} else if (frame.method === "_sh.superset/subagent/background") {
+			} else if (frame.method === "_sh.organon/subagent/background") {
 				if (this.refuseBackground) {
 					this.deliver({
 						jsonrpc: "2.0",
@@ -1169,13 +1169,13 @@ describe("AcpAdapter", () => {
 
 	it("reads a v2 agent's name from info", async () => {
 		const agent = new FakeAcpAgent();
-		agent.agentName = "paradev";
+		agent.agentName = "organon";
 		agent.agentInfoField = "info";
 		const { adapter } = startAdapter(agent);
 		await flush();
 
 		expect((adapter as unknown as { agentName: string | null }).agentName).toBe(
-			"paradev",
+			"organon",
 		);
 
 		await adapter.dispose();
@@ -2801,7 +2801,7 @@ describe("AcpAdapter on protocol v2", () => {
 
 	it("shows the model pdev resolved, not the alias, on a live message", async () => {
 		const agent = new FakeAcpAgent();
-		agent.agentName = "paradev";
+		agent.agentName = "organon";
 		agent.chunkMeta = {
 			piAcp: {
 				model: { provider: "vercel-ai-gateway", modelId: "zai/glm-5.3-flash" },
@@ -2852,7 +2852,7 @@ describe("AcpAdapter on protocol v2", () => {
 
 	it("drops the pdev/ prefix from pdev's labels and never names a message after the Auto alias", async () => {
 		const agent = new FakeAcpAgent();
-		agent.agentName = "paradev";
+		agent.agentName = "organon";
 		agent.newSessionConfigOptions = [
 			{
 				configId: "model",
@@ -4697,7 +4697,7 @@ describe("AcpAdapter on protocol v2", () => {
 			title: "explore: look around",
 			description: "Look around",
 			state: { state: "running" },
-			capabilities: { cancel: {}, _meta: { "sh.superset": { prompt: {} } } },
+			capabilities: { cancel: {}, _meta: { "sh.organon": { prompt: {} } } },
 			...extra,
 		});
 		const subagentTask = (events: AdapterEvent[], id: string) =>
@@ -4724,7 +4724,7 @@ describe("AcpAdapter on protocol v2", () => {
 			agent.notify(
 				"sess-1",
 				announce("child-1", {
-					_meta: { "sh.superset": { toolCallId: "task-1" } },
+					_meta: { "sh.organon": { toolCallId: "task-1" } },
 				}),
 			);
 			agent.notify("child-1", {
@@ -4736,7 +4736,7 @@ describe("AcpAdapter on protocol v2", () => {
 			agent.notify(
 				"child-1",
 				announce("child-2", {
-					_meta: { "sh.superset": { toolCallId: "task-2" } },
+					_meta: { "sh.organon": { toolCallId: "task-2" } },
 				}),
 			);
 			agent.notify("child-1", announce("child-3"));
@@ -5056,7 +5056,7 @@ describe("AcpAdapter on protocol v2", () => {
 			await adapter.dispose();
 		});
 
-		it("clearing sh.superset turns steering off", async () => {
+		it("clearing sh.organon turns steering off", async () => {
 			const agent = new FakeAcpAgent();
 			const { adapter, events } = startAdapter(agent);
 			await flush();
@@ -5066,7 +5066,7 @@ describe("AcpAdapter on protocol v2", () => {
 				sessionUpdate: "subagent_update",
 				sessionId: "child-1",
 				state: { state: "requires_action" },
-				capabilities: { cancel: {}, _meta: { "sh.superset": null } },
+				capabilities: { cancel: {}, _meta: { "sh.organon": null } },
 			});
 			await flush();
 
@@ -5092,7 +5092,7 @@ describe("AcpAdapter on protocol v2", () => {
 				sessionUpdate: "subagent_update",
 				sessionId: "child-1",
 				state: { state: "idle", stopReason: "error" },
-				capabilities: { cancel: {}, _meta: { "sh.superset": null } },
+				capabilities: { cancel: {}, _meta: { "sh.organon": null } },
 			});
 			agent.notify("sess-1", {
 				sessionUpdate: "subagent_update",
@@ -5232,7 +5232,7 @@ describe("AcpAdapter on protocol v2", () => {
 			agent.notify("sess-1", {
 				sessionUpdate: "subagent_update",
 				sessionId: "child-1",
-				capabilities: { cancel: {}, _meta: { "sh.superset": { prompt: {} } } },
+				capabilities: { cancel: {}, _meta: { "sh.organon": { prompt: {} } } },
 			});
 			await flush();
 			expect(subagentTask(events, "subagent:child-1")?.canSteer).toBe(true);
@@ -5263,7 +5263,7 @@ describe("AcpAdapter on protocol v2", () => {
 				capabilities: {
 					cancel: status === "running" ? {} : null,
 					_meta: {
-						"sh.superset":
+						"sh.organon":
 							status === "stopped" || options.closed
 								? null
 								: {
@@ -5273,7 +5273,7 @@ describe("AcpAdapter on protocol v2", () => {
 					},
 				},
 				_meta: {
-					"sh.superset": {
+					"sh.organon": {
 						toolCallId: "task-1",
 						name: `${sessionId}-name`,
 						status,
@@ -5657,7 +5657,7 @@ describe("AcpAdapter on protocol v2", () => {
 				expect(
 					agent.sent
 						.filter(
-							(frame) => frame.method === "_sh.superset/subagent/background",
+							(frame) => frame.method === "_sh.organon/subagent/background",
 						)
 						.map((frame) => frame.params),
 				).toEqual([{ sessionId: "child-1" }]);
@@ -5843,7 +5843,7 @@ describe("AcpAdapter on protocol v2", () => {
 			clientCapabilities?: unknown;
 		};
 		expect(params.protocolVersion).toBe(2);
-		expect(params.info?.name).toBe("superset");
+		expect(params.info?.name).toBe("organon");
 		expect(params.info?.version).toBeString();
 		// v2 renamed the field; v1 agents still read the old name.
 		expect(params.capabilities).toEqual({
@@ -6322,7 +6322,7 @@ describe("AcpAdapter images", () => {
 	it("keeps an image a subagent sends in its own message", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startWithStore(agent, () => ({
-			path: ".superset/attachments/child-shot.png",
+			path: ".organon/attachments/child-shot.png",
 		}));
 		await flush();
 		agent.notify("sess-1", {
@@ -6354,7 +6354,7 @@ describe("AcpAdapter images", () => {
 		const stored: Array<{ source: AcpImageSource; cwd: string }> = [];
 		const { adapter, events } = startWithStore(agent, (source, cwd) => {
 			stored.push({ source, cwd });
-			return { path: ".superset/attachments/shot-abc123.png" };
+			return { path: ".organon/attachments/shot-abc123.png" };
 		});
 		await flush();
 		agent.notify("sess-1", {
@@ -6381,7 +6381,7 @@ describe("AcpAdapter images", () => {
 		expect(call?.attachments).toEqual([
 			{
 				type: "image",
-				path: ".superset/attachments/shot-abc123.png",
+				path: ".organon/attachments/shot-abc123.png",
 				mimeType: "image/png",
 				width: 640,
 				height: 480,
@@ -6400,7 +6400,7 @@ describe("AcpAdapter images", () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startWithStore(agent, (source) =>
 			source.kind === "file"
-				? { path: ".superset/attachments/home-def456.png" }
+				? { path: ".organon/attachments/home-def456.png" }
 				: null,
 		);
 		await flush();
@@ -6433,7 +6433,7 @@ describe("AcpAdapter images", () => {
 		expect(call?.attachments).toEqual([
 			{
 				type: "image",
-				path: ".superset/attachments/home-def456.png",
+				path: ".organon/attachments/home-def456.png",
 				mimeType: "image/png",
 				alt: "home.png",
 			},
@@ -6465,7 +6465,7 @@ describe("AcpAdapter images", () => {
 			context,
 		) => {
 			if (context) references.push(context);
-			return { path: ".superset/attachments/shot.png" };
+			return { path: ".organon/attachments/shot.png" };
 		};
 		const agent = new FakeAcpAgent();
 		const live = startWithStore(agent, storeImage);
@@ -6498,7 +6498,7 @@ describe("AcpAdapter images", () => {
 	it("keeps an image block streamed inside an agent message", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startWithStore(agent, () => ({
-			path: ".superset/attachments/inline-789.png",
+			path: ".organon/attachments/inline-789.png",
 		}));
 		await flush();
 		agent.notify("sess-1", {
@@ -6523,7 +6523,7 @@ describe("AcpAdapter images", () => {
 		expect(message?.attachments).toEqual([
 			{
 				type: "image",
-				path: ".superset/attachments/inline-789.png",
+				path: ".organon/attachments/inline-789.png",
 				mimeType: "image/png",
 				width: 640,
 				height: 480,
@@ -6536,7 +6536,7 @@ describe("AcpAdapter images", () => {
 	it("keeps an image from a whole agent message, which is how a replay delivers one", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startWithStore(agent, () => ({
-			path: ".superset/attachments/whole-012.png",
+			path: ".organon/attachments/whole-012.png",
 		}));
 		await flush();
 		agent.notify("sess-1", {
@@ -6559,7 +6559,7 @@ describe("AcpAdapter images", () => {
 	it("empties inline image payloads a tool result repeats in its raw output", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startWithStore(agent, () => ({
-			path: ".superset/attachments/raw-345.png",
+			path: ".organon/attachments/raw-345.png",
 		}));
 		await flush();
 		agent.notify("sess-1", {

@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { isArchivedCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
-import { WaveSpinner } from "@superset/ui/atoms/WaveSpinner";
+import { useFormat } from "@organon/i18n/react";
+import { isArchivedCloudWorkspaceStatus } from "@organon/shared/cloud-workspace-status";
+import { WaveSpinner } from "@organon/ui/atoms/WaveSpinner";
 import { LuArchive, LuInfo } from "react-icons/lu";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
 

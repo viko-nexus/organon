@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import type { MergeMethod } from "@superset/shared/pull-request-merge-methods";
-import { toast } from "@superset/ui/sonner";
+import { errorMessage } from "@organon/i18n/errors";
+import type { MergeMethod } from "@organon/shared/pull-request-merge-methods";
+import { toast } from "@organon/ui/sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import {

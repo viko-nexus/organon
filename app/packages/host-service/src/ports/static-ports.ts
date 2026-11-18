@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { parseStaticPortsConfig } from "@superset/port-scanner";
-import { resolveProjectConfigDir } from "@superset/shared/project-config/dir";
+import { parseStaticPortsConfig } from "@organon/port-scanner";
+import { resolveProjectConfigDir } from "@organon/shared/project-config/dir";
 
 const PORTS_FILE_NAME = "ports.json";
 

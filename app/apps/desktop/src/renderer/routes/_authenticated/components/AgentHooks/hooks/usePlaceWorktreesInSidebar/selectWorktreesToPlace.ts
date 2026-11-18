@@ -11,7 +11,7 @@ export type WorkspaceForPlacement = {
 	 */
 	hostReachable: boolean;
 	/**
-	 * Who created it (`x-superset-user-id` stamped by the host). Null for rows
+	 * Who created it (`x-organon-user-id` stamped by the host). Null for rows
 	 * from a host that predates the header, and for adopted/ambient rows.
 	 */
 	createdByUserId: string | null;
@@ -48,7 +48,7 @@ type PlacementContext = {
  * created it. Hosts are shared (`host.roster` is "hosts you can access", not
  * "hosts you own"), so anything wider pins teammates' work — and a placed row
  * is sticky, so interim clutter would outlive a later fix. A null creator
- * (host predating the `x-superset-user-id` stamp) is not placed; those rows
+ * (host predating the `x-organon-user-id` stamp) is not placed; those rows
  * stay opt-in via Workspaces → Pin.
  */
 export function selectWorktreesToPlace(

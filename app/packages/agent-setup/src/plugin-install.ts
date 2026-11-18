@@ -6,7 +6,7 @@ import {
 	DEFAULT_MARKETPLACE,
 	DEFAULT_MARKETPLACE_REF,
 	DEFAULT_MARKETPLACE_REPO,
-} from "@superset/shared/plugins";
+} from "@organon/shared/plugins";
 import { resolveDisabledSkillIds } from "./disabled-skills";
 import {
 	type InstalledPluginEntry,
@@ -223,7 +223,7 @@ export async function ensureDefaultMarketplace(): Promise<void> {
 	const known = readKnownMarketplaces();
 	if (known[DEFAULT_MARKETPLACE]) return;
 
-	const override = process.env.SUPERSET_DEFAULT_MARKETPLACE_PATH;
+	const override = process.env.ORGANON_DEFAULT_MARKETPLACE_PATH;
 	if (override) {
 		await installMarketplace(
 			{ kind: "path", path: override },

@@ -1,11 +1,11 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { buildHostRoutingKey } from "@superset/shared/host-routing";
+import { i18n } from "@organon/i18n";
+import { buildHostRoutingKey } from "@organon/shared/host-routing";
 import {
 	deriveHostVersionState,
 	type HostInstallSource,
 	MIN_HOST_SERVICE_VERSION,
-} from "@superset/shared/host-version";
+} from "@organon/shared/host-version";
 import { useMemo } from "react";
 import { useHostServiceInfo } from "renderer/hooks/host-service/useHostServiceInfo";
 import type { HostShapedWorkspace } from "renderer/hooks/host-workspaces/useHostWorkspaces";

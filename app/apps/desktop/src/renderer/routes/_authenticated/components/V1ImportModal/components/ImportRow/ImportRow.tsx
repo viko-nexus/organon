@@ -1,12 +1,12 @@
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { Spinner } from "@superset/ui/spinner";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { Spinner } from "@organon/ui/spinner";
+import { cn } from "@organon/ui/utils";
 import type { ReactNode } from "react";
 import { LuCheck, LuChevronDown, LuTriangle } from "react-icons/lu";
 

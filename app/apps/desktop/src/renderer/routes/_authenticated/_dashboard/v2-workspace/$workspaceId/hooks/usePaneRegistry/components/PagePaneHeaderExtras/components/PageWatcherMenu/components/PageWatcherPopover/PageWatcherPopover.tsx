@@ -1,10 +1,10 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import type { HostAgentConfig } from "@superset/host-service/settings";
-import { errorMessage } from "@superset/i18n/errors";
-import { Button } from "@superset/ui/button";
-import { useFramePointerDown } from "@superset/ui/page-comments";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { toast } from "@superset/ui/sonner";
+import type { HostAgentConfig } from "@organon/host-service/settings";
+import { errorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
+import { useFramePointerDown } from "@organon/ui/page-comments";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import { toast } from "@organon/ui/sonner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Bot, LoaderCircle } from "lucide-react";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
@@ -151,7 +151,7 @@ export function PageWatcherPopover({
 			const result = await onCreateNewAgentSession({
 				configId,
 				placement,
-				prompt: `Watch the Paradev Page with ID ${page.id} for reader comments. Read it with superset pages get ${page.id}. Load the Paradev Pages skill (superset-page or superset:page) and follow it when handling comments. The app will register this terminal as the page watcher. Do not republish or change the page until a reader requests a change. After reading, wait for comments to be delivered to this session.`,
+				prompt: `Watch the Organon Page with ID ${page.id} for reader comments. Read it with organon pages get ${page.id}. Load the Organon Pages skill (organon-page or organon:page) and follow it when handling comments. The app will register this terminal as the page watcher. Do not republish or change the page until a reader requests a change. After reading, wait for comments to be delivered to this session.`,
 			});
 			if (!result) return;
 			const binding = await waitForPageAgent({

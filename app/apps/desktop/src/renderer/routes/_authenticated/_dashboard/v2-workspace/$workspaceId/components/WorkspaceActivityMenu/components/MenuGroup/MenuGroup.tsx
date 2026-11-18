@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { ChevronRight, Plus } from "lucide-react";
 import { type ReactNode, useId } from "react";
 

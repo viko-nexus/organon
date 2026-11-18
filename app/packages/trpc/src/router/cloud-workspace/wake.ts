@@ -1,10 +1,10 @@
-import * as Sentry from "@sentry/core";
-import { db } from "@superset/db/client";
-import { cloudWorkspaces } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { cloudWorkspaces } from "@organon/db/schema";
 import {
 	CLOUD_WORKSPACE_BOOTED_ATTRIBUTE,
 	CLOUD_WORKSPACE_WAKE_TRANSACTION,
-} from "@superset/shared/constants";
+} from "@organon/shared/constants";
+import * as Sentry from "@sentry/core";
 import { waitUntil } from "@vercel/functions";
 import { eq } from "drizzle-orm";
 import { nudge } from "../../lib/realtime";

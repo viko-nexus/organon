@@ -5,9 +5,9 @@ import {
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import { cn } from "@organon/ui/utils";
 import { Fragment, useState } from "react";
 import {
 	LuEllipsisVertical,

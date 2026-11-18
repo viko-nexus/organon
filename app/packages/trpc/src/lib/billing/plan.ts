@@ -1,11 +1,11 @@
-import { billingUsesAutumn } from "@superset/auth/autumn";
+import { billingUsesAutumn } from "@organon/auth/autumn";
 import {
 	organizationEnvironmentLimitFromAutumn,
 	organizationGatedMachineSizesFromAutumn,
 	organizationPlanFromAutumn,
-} from "@superset/auth/billing";
-import { db } from "@superset/db/client";
-import { subscriptions } from "@superset/db/schema";
+} from "@organon/auth/billing";
+import { db } from "@organon/db/client";
+import { subscriptions } from "@organon/db/schema";
 import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
 	DEFAULT_ENVIRONMENT_LIMIT,
@@ -16,7 +16,7 @@ import {
 	offeredMachineSizes,
 	type PlanTier,
 	planTierFromSubscription,
-} from "@superset/shared/billing";
+} from "@organon/shared/billing";
 import { and, desc, eq, inArray } from "drizzle-orm";
 
 /**

@@ -1,20 +1,19 @@
 /**
  * The hooks a repository declares for its cloud workspaces, read from
- * `.paradev/config.toml` (else the v1 `config.json`, else the same files in
- * the pre-rename `.superset/`) on the branch
+ * `.organon/config.toml` (else the v1 `config.json`, else the same files in
+ * the pre-rename `.organon/`) on the branch
  * a workspace is created from. Ports are the one key the control plane must
  * know before the box exists (a sandbox publishes its ports at create); the
  * box reads its own setup and terminals.
  */
 import {
 	fromV1Json,
-	LEGACY_PROJECT_CONFIG_DIR,
 	MAX_PREVIEW_PORTS,
 	PROJECT_CONFIG_DIR,
 	type ProjectConfig,
 	parseProjectConfig,
 	resolveProjectConfig,
-} from "@superset/shared/project-config";
+} from "@organon/shared/project-config";
 import type { RepositoryRow } from "./repositories";
 
 export interface RepositoryHooks {
@@ -84,11 +83,9 @@ export function repoHooksFromJson(text: string): RepositoryHooks | null {
 export async function readRepoHooks(
 	args: RepoFileArgs,
 ): Promise<RepositoryHooks | null> {
-	for (const dir of [PROJECT_CONFIG_DIR, LEGACY_PROJECT_CONFIG_DIR]) {
-		const toml = await readRepoFile(args, `${dir}/config.toml`);
-		if (toml !== null) return repoHooksFromToml(toml);
-		const json = await readRepoFile(args, `${dir}/config.json`);
-		if (json !== null) return repoHooksFromJson(json);
-	}
+	const toml = await readRepoFile(args, `${PROJECT_CONFIG_DIR}/config.toml`);
+	if (toml !== null) return repoHooksFromToml(toml);
+	const json = await readRepoFile(args, `${PROJECT_CONFIG_DIR}/config.json`);
+	if (json !== null) return repoHooksFromJson(json);
 	return null;
 }

@@ -2,8 +2,8 @@ import {
 	HoverCard,
 	HoverCardContent,
 	HoverCardTrigger,
-} from "@superset/ui/hover-card";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/ui/hover-card";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { type ReactNode, useState } from "react";
 import type { GithubWorkItemLink } from "../../../../utils/githubWorkItem";
 import {

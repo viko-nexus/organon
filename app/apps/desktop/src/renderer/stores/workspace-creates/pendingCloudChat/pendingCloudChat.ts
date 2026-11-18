@@ -2,9 +2,9 @@ import {
 	createWorkspaceStore,
 	type Pane,
 	type WorkspaceState,
-} from "@superset/panes";
-import type { CloudAgentLaunchDescriptor } from "@superset/shared/cloud-agent-launch";
-import { HOST_AGENT_PRESETS } from "@superset/shared/host-agent-presets";
+} from "@organon/panes";
+import type { CloudAgentLaunchDescriptor } from "@organon/shared/cloud-agent-launch";
+import { HOST_AGENT_PRESETS } from "@organon/shared/host-agent-presets";
 import {
 	type ChatPaneData,
 	type PaneViewerData,

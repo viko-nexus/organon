@@ -4,9 +4,9 @@
 		"external_directory": "allow"
 	},
 	"mcp": {
-		"superset": {
+		"organon": {
 			"type": "remote",
-			"url": "https://api.superset.sh/api/v2/agent/mcp",
+			"url": "http://127.0.0.1:4890/api/v2/agent/mcp",
 			"oauth": {}
 		},
 		"expo-mcp": {

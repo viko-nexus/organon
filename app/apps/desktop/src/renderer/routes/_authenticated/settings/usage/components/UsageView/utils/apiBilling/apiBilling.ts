@@ -9,7 +9,7 @@ export type AccountCredentialKind = "subscription" | "api_key";
  * keeps a Codex home out of the Claude dot-dir scan (host-service
  * usage/profiles.ts).
  */
-const API_BILLING_MARKER = ".superset-api-billing";
+const API_BILLING_MARKER = ".organon-api-billing";
 
 /** Where each provider shows API spend, since no quota endpoint exists. */
 export const API_BILLING_LINKS: Record<ManagedAgent, { usage: string }> = {
@@ -34,5 +34,5 @@ export function apiBillingLoginCommand(
 	if (agent === "claude") {
 		return `CLAUDE_CONFIG_DIR=${quotedDir} claude auth login --console && ${mark}`;
 	}
-	return `(printf 'OpenAI API key: ' && read -rs OPENAI_KEY && echo && printf '%s' "$OPENAI_KEY" | CODEX_HOME=${quotedDir} codex login --with-api-key && ${mark}; SUPERSET_LOGIN_STATUS=$?; unset OPENAI_KEY; exit "$SUPERSET_LOGIN_STATUS")`;
+	return `(printf 'OpenAI API key: ' && read -rs OPENAI_KEY && echo && printf '%s' "$OPENAI_KEY" | CODEX_HOME=${quotedDir} codex login --with-api-key && ${mark}; ORGANON_LOGIN_STATUS=$?; unset OPENAI_KEY; exit "$ORGANON_LOGIN_STATUS")`;
 }

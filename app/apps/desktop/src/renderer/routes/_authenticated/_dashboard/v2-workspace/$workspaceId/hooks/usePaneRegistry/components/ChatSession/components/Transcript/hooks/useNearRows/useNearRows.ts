@@ -1,5 +1,5 @@
-import { hasOmittedBody } from "@superset/chat/core";
-import type { Item } from "@superset/chat/protocol";
+import { hasOmittedBody } from "@organon/chat/core";
+import type { Item } from "@organon/chat/protocol";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TranscriptRow } from "../../utils/transcriptRows";
 

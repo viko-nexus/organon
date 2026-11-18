@@ -1,4 +1,4 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	agentSessions,
 	agents,
@@ -6,8 +6,8 @@ import {
 	channelMessages,
 	channels,
 	tasks,
-} from "@superset/db/schema";
-import { signAgentSessionTicket } from "@superset/shared/usercontent";
+} from "@organon/db/schema";
+import { signAgentSessionTicket } from "@organon/shared/usercontent";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";

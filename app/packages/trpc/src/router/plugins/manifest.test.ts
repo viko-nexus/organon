@@ -112,12 +112,12 @@ describe("resolveUrlTemplate", () => {
 
 describe("installConnector", () => {
 	const stale = {
-		marketplace: "superset",
+		marketplace: "organon",
 		pluginName: "notion",
 		manifest: {
 			name: "notion",
 			version: "1.0.2",
-			extensions: { superset: { connector: { slug: "notion" } } },
+			extensions: { organon: { connector: { slug: "notion" } } },
 		},
 	};
 

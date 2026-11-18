@@ -1,4 +1,4 @@
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import {
 	cloudWorkspaceRepositories,
 	cloudWorkspaces,
@@ -7,17 +7,17 @@ import {
 	environments,
 	githubRepositories,
 	users,
-} from "@superset/db/schema";
-import { MAX_ATTACHMENTS } from "@superset/shared/attachment-limits";
-import { MACHINE_SIZES, machineSpec } from "@superset/shared/billing";
+} from "@organon/db/schema";
+import { MAX_ATTACHMENTS } from "@organon/shared/attachment-limits";
+import { MACHINE_SIZES, machineSpec } from "@organon/shared/billing";
 import {
 	CLOUD_AGENT_PROMPT_MAX_LENGTH,
 	isCloudAgentId,
-} from "@superset/shared/cloud-agent-launch";
+} from "@organon/shared/cloud-agent-launch";
 import {
 	normalizeWorkspaceTags,
 	workspaceTagsInputSchema,
-} from "@superset/shared/workspace-tags";
+} from "@organon/shared/workspace-tags";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { TRPCError } from "@trpc/server";
 import { waitUntil } from "@vercel/functions";
@@ -97,7 +97,7 @@ const DESCRIPTION_PROMPT = [
 	"what was asked, what is done, what is in progress or blocked, and any open pull requests.",
 	'Read the git log, the diff against the default branch, and `gh pr list --head "$(git branch --show-current)"` to find out; do not change any files.',
 	"Keep it to 2-4 sentences of markdown, and save it by piping it on stdin:",
-	"`superset workspaces description set <<'EOF'` followed by the description and `EOF`.",
+	"`organon workspaces description set <<'EOF'` followed by the description and `EOF`.",
 ].join(" ");
 
 /** The caller's cloud workspace, refused unless it exists, they may use it, and it is ready. */
@@ -667,7 +667,7 @@ export const cloudWorkspaceRouter = {
 			return { applied: true };
 		}),
 
-	/** Who forwarded which of the workspace's ports to which local port, for `superset ports`. */
+	/** Who forwarded which of the workspace's ports to which local port, for `organon ports`. */
 	forwards: personProcedure
 		.input(z.object({ id: z.string().uuid() }))
 		.query(async ({ ctx, input }) => {
@@ -766,7 +766,7 @@ export const cloudWorkspaceRouter = {
 	 */
 	/**
 	 * Asks an agent in the box to write the workspace's description; it saves it
-	 * with `superset workspaces description set`, which lands as `setDescription`.
+	 * with `organon workspaces description set`, which lands as `setDescription`.
 	 */
 	generateDescription: personProcedure
 		.input(

@@ -2,7 +2,7 @@ import {
 	type ComposerChip,
 	type ComposerDraftSegment,
 	draftChips,
-} from "@superset/chat-ui/PromptInput";
+} from "@organon/chat-ui/PromptInput";
 import { GoIssueClosed, GoIssueOpened } from "react-icons/go";
 import { getPluginIconUrl } from "renderer/components/PluginIcon";
 import { PULL_REQUEST_ICON } from "renderer/routes/_authenticated/_dashboard/utils/toPullRequestDisplayState";
@@ -42,7 +42,7 @@ export function linkedIssueIconUrl(
 			: iconDataUrl(GoIssueOpened, LINKED_STATE_COLOR.open);
 	}
 	return getPluginIconUrl(
-		issue.source === "linear" ? "linear" : "superset",
+		issue.source === "linear" ? "linear" : "organon",
 		isDark,
 	);
 }

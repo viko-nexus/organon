@@ -1,15 +1,15 @@
 import { useDroppable } from "@dnd-kit/core";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import {
 	ContextMenu,
 	ContextMenuContent,
 	ContextMenuItem,
 	ContextMenuTrigger,
-} from "@superset/ui/context-menu";
-import { TableCell, TableRow } from "@superset/ui/table";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/context-menu";
+import { TableCell, TableRow } from "@organon/ui/table";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { LuChevronRight, LuPlus, LuTrash2 } from "react-icons/lu";
 
 interface AutomationGroupHeaderRowProps {

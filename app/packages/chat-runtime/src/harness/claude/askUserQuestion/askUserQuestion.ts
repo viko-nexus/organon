@@ -1,4 +1,4 @@
-import type { ApprovalRequest, FormField } from "@superset/chat/protocol";
+import type { ApprovalRequest, FormField } from "@organon/chat/protocol";
 import { z } from "zod";
 
 const questionSchema = z.looseObject({

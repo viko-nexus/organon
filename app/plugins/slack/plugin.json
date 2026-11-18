@@ -1,18 +1,18 @@
 {
-	"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+	"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 	"name": "slack",
 	"version": "1.2.5",
 	"description": "Search, read, and post across your Slack workspace: channels, DMs, and threads.",
 	"author": {
-		"name": "Paradev",
-		"url": "https://paradev.com"
+		"name": "Organon",
+		"url": "https://github.com/viko-nexus/organon"
 	},
-	"homepage": "https://docs.paradev.com",
-	"repository": "https://github.com/paradevai/paradev",
+	"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+	"repository": "https://github.com/viko-nexus/organon",
 	"license": "MIT",
 	"keywords": ["slack", "chat", "messages", "communication", "search"],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Slack",
 				"category": "Communication",

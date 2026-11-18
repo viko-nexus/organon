@@ -8,10 +8,10 @@ import { VERSION } from "../version";
  * `analytics.captureEvent` after the call settles. The event and property
  * names are read by dashboard tiles — treat them as a contract.
  *
- * Opt out with `SUPERSET_TELEMETRY=0`.
+ * Opt out with `ORGANON_TELEMETRY=0`.
  */
 export const TELEMETRY_EVENT = "sdk_method_called";
-export const TELEMETRY_OPT_OUT_ENV = "SUPERSET_TELEMETRY";
+export const TELEMETRY_OPT_OUT_ENV = "ORGANON_TELEMETRY";
 
 /** Which side of the API a public method talks to. */
 export type TelemetryTarget = "cloud" | "host";

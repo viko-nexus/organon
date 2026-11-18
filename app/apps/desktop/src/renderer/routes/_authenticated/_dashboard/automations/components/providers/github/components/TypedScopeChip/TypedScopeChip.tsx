@@ -1,5 +1,5 @@
-import type { TriggerScope } from "@superset/shared/automation-triggers";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+import type { TriggerScope } from "@organon/shared/automation-triggers";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { useState } from "react";
 import { ChipButton } from "../../../../TriggerSentence/components/ChipButton";
 import { TokenField } from "../TokenField";

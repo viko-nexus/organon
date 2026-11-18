@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { Notice } from "@superset/chat/protocol";
+import type { Notice } from "@organon/chat/protocol";
 import type { AdapterEvent } from "../../types";
 import { FixturePlayer } from "../fixturePlayer";
 import { fixtureCwd, loadCodexFixture } from "../fixtures";
@@ -40,7 +40,7 @@ function startAdapter(): Harness {
 							JSON.stringify({
 								id: frame.id,
 								result: {
-									userAgent: "superset-chat-runtime/0.143.0 (Mac OS)",
+									userAgent: "organon-chat-runtime/0.143.0 (Mac OS)",
 								},
 							}),
 						);

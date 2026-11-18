@@ -1,4 +1,4 @@
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import { resolveWorkspaceHost } from "../cloud-workspaces";
 import {
 	type ResolvedHostTarget,

@@ -22,10 +22,10 @@ const custom: AgentSelectAgent = {
 	label: "My Agent",
 	presetId: "custom",
 };
-const superset: AgentSelectAgent = {
-	id: "superset",
-	label: "Paradev",
-	iconId: "superset",
+const organon: AgentSelectAgent = {
+	id: "organon",
+	label: "Organon",
+	iconId: "organon",
 };
 
 describe("matchAgentChoice", () => {
@@ -41,8 +41,8 @@ describe("matchAgentChoice", () => {
 		expect(matchAgentChoice([claude, claudeYolo], "claude")).toBe(claude);
 	});
 
-	it("matches the superset chat agent by its literal id", () => {
-		expect(matchAgentChoice([claude, superset], "superset")).toBe(superset);
+	it("matches the organon chat agent by its literal id", () => {
+		expect(matchAgentChoice([claude, organon], "organon")).toBe(organon);
 	});
 
 	it("returns undefined for a stale UUID from a re-seeded host", () => {
@@ -75,7 +75,7 @@ describe("portableAgentValue", () => {
 		expect(portableAgentValue([claude, custom], custom)).toBe(custom.id);
 	});
 
-	it("keeps the id for choices without a preset (superset chat)", () => {
-		expect(portableAgentValue([claude, superset], superset)).toBe("superset");
+	it("keeps the id for choices without a preset (organon chat)", () => {
+		expect(portableAgentValue([claude, organon], organon)).toBe("organon");
 	});
 });

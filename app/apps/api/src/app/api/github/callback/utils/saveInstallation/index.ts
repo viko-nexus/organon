@@ -1,1 +1,0 @@
-export { saveInstallation } from "./saveInstallation";

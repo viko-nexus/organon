@@ -10,9 +10,9 @@ work and completed prerequisites that explain the next boundaries.
    history source.
 2. Older history pages must come from disk. Do not increase the ring to make
    long sessions appear durable.
-3. Keep `@superset/host-client` as the platform-neutral relay/direct transport.
-4. Replace the mixed `@superset/session-protocol` package with two packages:
-   `@superset/host-service-sync` and `@superset/host-service-react`. Do not add a
+3. Keep `@organon/host-client` as the platform-neutral relay/direct transport.
+4. Replace the mixed `@organon/session-protocol` package with two packages:
+   `@organon/host-service-sync` and `@organon/host-service-react`. Do not add a
    third `host-service-protocol` package.
 5. Runtime data crossing a process, network, persistence, or untyped JSON
    boundary must be parsed. TypeScript assertions are not validation.
@@ -29,7 +29,7 @@ The host ring is bounded at 5,000 envelopes, but `getMessages` currently pages
 that same ring. `session/load` can rebuild it after a restart by replaying the
 whole native transcript, but ACP exposes no paginated native-history method.
 Once the transcript is larger than the ring, the oldest frames are not
-available through Superset.
+available through Organon.
 
 The React hook also keeps every fetched page and live envelope in
 `envelopesRef` so it can refold from scratch. It removes superseded state frames,
@@ -95,15 +95,15 @@ Acceptance:
 
 ### P1: Strict runtime contracts
 
-- [ ] Put canonical Zod schemas for every Superset-authored state, frame,
-  envelope, cursor, and page in `@superset/host-service-sync`.
+- [ ] Put canonical Zod schemas for every Organon-authored state, frame,
+  envelope, cursor, and page in `@organon/host-service-sync`.
 - [ ] Replace shallow `z.custom` schemas with explicit supported ACP content and
   outcome schemas. Preserve official extension points as `unknown` or JSON-safe
   records only where the protocol requires them.
 - [ ] Decide how to validate full ACP payloads: compile validators from the
   SDK-exported JSON Schema, vendor generated validators, or validate the exact
   supported union locally. Record the version-skew policy.
-- [ ] Parse all tRPC outputs in `@superset/host-client`; remove caller-selected
+- [ ] Parse all tRPC outputs in `@organon/host-client`; remove caller-selected
   unchecked `TOutput` from named ACP operations.
 - [ ] Parse complete WebSocket envelopes, enforce expected `sessionId`, safe
   integer sequences/timestamps, and known discriminants before folding.
@@ -121,14 +121,14 @@ logic through an unchecked assertion.
 
 Completed:
 
-- [x] Extract generic transport to `@superset/host-client` and consume it from
+- [x] Extract generic transport to `@organon/host-client` and consume it from
   mobile.
 - [x] Add a deterministic fake ACP adapter that speaks real ACP JSON-RPC over
   stdio.
 - [x] Cover manager, router, and WebSocket behavior directly.
 - [x] Start the real `createApp` host on an ephemeral port with the production
   auth middleware, a temporary on-disk registry, and the fake adapter.
-- [x] Drive named operations through `@superset/host-client`, including
+- [x] Drive named operations through `@organon/host-client`, including
   SuperJSON, bearer auth, tRPC routing, WebSocket URL construction, concurrent
   permissions, an `AskUserQuestion` answer, an in-flight cancellation, cursor
   reconnect, and load-error propagation. The transport unit suite separately
@@ -158,15 +158,15 @@ The focused test design remains in `plans/host-integration-test.md`.
 Target ownership:
 
 ```text
-@superset/host-client
+@organon/host-client
   fetch/SuperJSON transport, auth retry, direct/relay URL construction,
   named host-service clients
 
-@superset/host-service-sync
-  ACP/Superset wire types, Zod validators, cursors, pure fold/reducer,
+@organon/host-service-sync
+  ACP/Organon wire types, Zod validators, cursors, pure fold/reducer,
   WebSocket reconnect/dedup/reset logic, framework-free session store
 
-@superset/host-service-react
+@organon/host-service-react
   useHostServiceSession, permission selectors, lifecycle/GC bindings;
   depends on host-service-sync and React, contains no transport implementation
 ```
@@ -178,7 +178,7 @@ Target ownership:
   vanilla store factory so multiple React consumers share one subscription.
 - [ ] Keep app-specific auth/routing injection in mobile/desktop bindings.
 - [ ] Migrate host-service, host-client, and mobile imports.
-- [ ] Delete `@superset/session-protocol` after the migration; do not leave
+- [ ] Delete `@organon/session-protocol` after the migration; do not leave
   compatibility re-exports indefinitely.
 - [ ] Add package boundary tests proving `host-service-sync` has no React, Node,
   Expo, or host-service runtime dependency.
@@ -232,7 +232,7 @@ Remaining:
 ## E2E Edge-case Matrix
 
 Every row needs a deterministic fake-adapter case. Rows marked `boundary` also
-need the host plus `@superset/host-client` suite. User-visible rows need an iOS
+need the host plus `@organon/host-client` suite. User-visible rows need an iOS
 Maestro scenario.
 
 ### Session lifecycle

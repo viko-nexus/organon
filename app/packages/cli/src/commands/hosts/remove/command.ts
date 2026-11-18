@@ -1,6 +1,6 @@
 import * as p from "@clack/prompts";
-import { boolean, CLIError, positional, string } from "@superset/cli-framework";
-import { getHostId, hostIdFromMachineId } from "@superset/shared/host-info";
+import { boolean, CLIError, positional, string } from "@organon/cli-framework";
+import { getHostId, hostIdFromMachineId } from "@organon/shared/host-info";
 import { command } from "../../../lib/command";
 import { resolveOrganizationFromContext } from "../../../lib/resolve-org";
 import { shellQuote } from "../../../lib/shell-quote";
@@ -35,7 +35,7 @@ export default command({
 			ctx.config.organizationId,
 			options.org,
 		);
-		p.intro(`superset hosts remove ${target}`);
+		p.intro(`organon hosts remove ${target}`);
 		const ssh = await SshSession.open(target);
 		try {
 			const probe = await ssh.run(PROBE_SCRIPT);
@@ -53,7 +53,7 @@ export default command({
 			if (hostId === getHostId()) {
 				throw new CLIError(
 					`${target} is this machine`,
-					"Stop the host here with: superset stop",
+					"Stop the host here with: organon stop",
 				);
 			}
 
@@ -107,7 +107,7 @@ export default command({
 				].join("; "),
 			);
 			log.outro(
-				"The CLI stays installed in ~/superset. The host stays listed, offline, until you delete it in Settings → Hosts.",
+				"The CLI stays installed in ~/organon. The host stays listed, offline, until you delete it in Settings → Hosts.",
 			);
 			return {
 				data: { hostId, removedServices: removed, revokedKeys: revoked },

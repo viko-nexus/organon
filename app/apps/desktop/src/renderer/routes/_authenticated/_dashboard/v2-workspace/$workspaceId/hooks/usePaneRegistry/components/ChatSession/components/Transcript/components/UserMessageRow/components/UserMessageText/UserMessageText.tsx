@@ -1,11 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
-import type { AvailableCommand } from "@superset/chat/protocol";
+import type { AvailableCommand } from "@organon/chat/protocol";
 import {
 	ChatMarkdown,
 	chatMarkdownFirstBlock,
 	type RendererProps,
-} from "@superset/chat-ui/ChatMarkdown";
-import type { ComposerChip } from "@superset/chat-ui/PromptInput";
+} from "@organon/chat-ui/ChatMarkdown";
+import type { ComposerChip } from "@organon/chat-ui/PromptInput";
 import { type ComponentProps, type ReactNode, useMemo } from "react";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { env } from "renderer/env.renderer";
@@ -26,7 +26,7 @@ import { MessageChip } from "./components/MessageChip";
 import { remarkLineBreaks } from "./utils/remarkLineBreaks";
 import { remarkTypedMarkers } from "./utils/remarkTypedMarkers";
 
-const CHIP_HREF = "#superset-message-chip-";
+const CHIP_HREF = "#organon-message-chip-";
 const REMARK_PLUGINS = [
 	...CHAT_REMARK_PLUGINS,
 	remarkTypedMarkers,

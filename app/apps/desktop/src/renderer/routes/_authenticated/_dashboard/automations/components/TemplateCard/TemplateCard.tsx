@@ -1,4 +1,4 @@
-import { i18n } from "@superset/i18n";
+import { i18n } from "@organon/i18n";
 import type { AutomationTemplate } from "../../templates";
 
 interface TemplateCardProps {

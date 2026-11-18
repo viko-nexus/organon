@@ -4,8 +4,8 @@ import {
 	MARKETPLACE_FILE,
 	type Marketplace,
 	type MarketplaceEntry,
-} from "@superset/agent-setup";
-import { CLIError } from "@superset/cli-framework";
+} from "@organon/agent-setup";
+import { CLIError } from "@organon/cli-framework";
 
 export {
 	assertSafeSegment,
@@ -13,9 +13,9 @@ export {
 	type Marketplace,
 	type MarketplaceEntry,
 	releaseTag,
-} from "@superset/agent-setup";
+} from "@organon/agent-setup";
 
-export const SUPERSET_EXTENSION = "superset";
+export const ORGANON_EXTENSION = "organon";
 
 export interface PluginMcp {
 	type: "streamable-http";
@@ -32,7 +32,7 @@ export interface PluginConnectorRef {
 	slug: string;
 }
 
-export interface SupersetExtension {
+export interface OrganonExtension {
 	interface?: { displayName: string; category?: string; icon?: string };
 	connector?: PluginConnectorRef;
 	bind?: PluginBind;
@@ -43,17 +43,17 @@ export interface PluginManifest {
 	name: string;
 	version: string;
 	description?: string;
-	extensions?: Record<string, SupersetExtension>;
+	extensions?: Record<string, OrganonExtension>;
 }
 
-export function supersetExtension(
+export function organonExtension(
 	manifest: PluginManifest,
-): SupersetExtension | undefined {
-	return manifest.extensions?.[SUPERSET_EXTENSION];
+): OrganonExtension | undefined {
+	return manifest.extensions?.[ORGANON_EXTENSION];
 }
 
 export function pluginConnector(manifest: PluginManifest): string | undefined {
-	return supersetExtension(manifest)?.connector?.slug;
+	return organonExtension(manifest)?.connector?.slug;
 }
 
 export interface ResolvedPlugin {
@@ -146,7 +146,7 @@ export function resolvePlugin(
 		dir,
 		manifest,
 		hasSkills: fs.existsSync(path.join(dir, "skills")),
-		hasRemoteServer: Boolean(supersetExtension(manifest)?.mcp),
+		hasRemoteServer: Boolean(organonExtension(manifest)?.mcp),
 	};
 }
 

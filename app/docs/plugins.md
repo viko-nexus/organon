@@ -12,12 +12,12 @@ Only two things in a plugin directory are hand-written:
 | --- | --- |
 | `plugins/<name>/plugin.json` | you |
 | `plugins/<name>/skills/*/SKILL.md` | you |
-| `.agent-marketplace.json` | `superset plugins create` / `publish` |
-| `packages/shared/src/plugins/manifests.generated.ts` | `superset plugins publish` |
+| `.agent-marketplace.json` | `organon plugins create` / `publish` |
+| `packages/shared/src/plugins/manifests.generated.ts` | `organon plugins publish` |
 
-A plugin ships no code. Tools come either from the vendor's own MCP server, which Paradev proxies
-to, or from a server Paradev hosts itself for the handful of plugins whose vendor publishes none
-(`SUPERSET_HOSTED_PLUGINS` in `packages/shared/src/plugins/index.ts`, implemented under
+A plugin ships no code. Tools come either from the vendor's own MCP server, which Organon proxies
+to, or from a server Organon hosts itself for the handful of plugins whose vendor publishes none
+(`ORGANON_HOSTED_PLUGINS` in `packages/shared/src/plugins/index.ts`, implemented under
 `packages/trpc/src/router/plugins/servers/`). Hosted tools ship on an API deploy, not a plugin tag.
 
 `manifests.generated.ts` is generated; editing it by hand is the one way to get a marketplace that
@@ -33,7 +33,7 @@ and installs the working tree, which is what makes local authoring work.
 ## Changing a plugin
 
 ```bash
-superset plugins publish <name> --bump patch   # rewrites the marketplace entry and the bundle
+organon plugins publish <name> --bump patch   # rewrites the marketplace entry and the bundle
 git add .agent-marketplace.json plugins/<name> packages/shared/src/plugins/manifests.generated.ts
 git commit -m "publish <name>@<version>"
 bun run check:plugins                          # what CI runs; catches a change that skipped publish
@@ -42,9 +42,9 @@ bun run check:plugins                          # what CI runs; catches a change 
 Merge to main and `.github/workflows/tag-plugin-releases.yml` pushes `<name>@<version>` at the
 merge commit. Don't tag by hand on a branch: a squash merge leaves that tag off main.
 
-`superset plugins validate` takes a path (`plugins/<name>`), not a name. To test a plugin locally,
-`superset plugins marketplace add <path>` then `superset plugins install <name>`. Install copies the
-plugin into a cache, so after an edit run `superset plugins install <name> --update`; `plugins sync`
+`organon plugins validate` takes a path (`plugins/<name>`), not a name. To test a plugin locally,
+`organon plugins marketplace add <path>` then `organon plugins install <name>`. Install copies the
+plugin into a cache, so after an edit run `organon plugins install <name> --update`; `plugins sync`
 reads the cached copy and does not see the working tree.
 
 A third-party marketplace needs `.agent-marketplace.json` at its root (`$schema`, `name`,
@@ -63,7 +63,7 @@ that must not change under them.
 ## Manifest shape
 
 `plugin.json` follows the Codex plugin vocabulary — `name`, `version`, `description`, `author`,
-`license` — with everything Paradev-specific under `extensions.superset`:
+`license` — with everything Organon-specific under `extensions.organon`:
 
 - `interface` — `displayName`, `category` (one of `PLUGIN_CATEGORIES` in
   `packages/shared/src/plugins/index.ts`), and `icon`. `icon` names a built-in icon key or an
@@ -79,11 +79,11 @@ that must not change under them.
   `${config.access_token}` and `${inputs.<name>}` placeholders are resolved server-side by
   `packages/trpc/src/router/plugins/manifest.ts`.
 - `mcp` — the vendor's own MCP server (`type: "streamable-http"`, `url`, optional `headers`), not a
-  map: a plugin serves tools from exactly one place. Omit it for a Paradev-hosted plugin.
+  map: a plugin serves tools from exactly one place. Omit it for a Organon-hosted plugin.
 
-The published JSON Schema at `https://paradev.com/schemas/plugin/1.0.0.json` is generated from
+The published JSON Schema at `https://github.com/viko-nexus/organon/schemas/plugin/1.0.0.json` is generated from
 `pluginManifestSchema` in `packages/shared/src/plugins/manifest-schema.ts`, and
-`superset plugins publish` validates against that same definition — so the schema we serve and the
+`organon plugins publish` validates against that same definition — so the schema we serve and the
 schema we enforce cannot drift.
 
 ### Where a connection comes from
@@ -117,17 +117,17 @@ agent.
 
 ## Install state on a machine
 
-One file, `$SUPERSET_HOME_DIR/plugins/installed_plugins.json`, records what is materialized. Note
-`SUPERSET_HOME_DIR` — `SUPERSET_HOME` is the CLI installer's prefix (see
+One file, `$ORGANON_HOME_DIR/plugins/installed_plugins.json`, records what is materialized. Note
+`ORGANON_HOME_DIR` — `ORGANON_HOME` is the CLI installer's prefix (see
 `apps/marketing/public/cli/install.sh`) and names nothing here.
 
-Every provisioner reads that file: the desktop at boot, `superset plugins sync`, the host-service.
-That is deliberate. Provisioning is *declarative* — `createManagedSkills` in `@superset/agent-setup`
+Every provisioner reads that file: the desktop at boot, `organon plugins sync`, the host-service.
+That is deliberate. Provisioning is *declarative* — `createManagedSkills` in `@organon/agent-setup`
 writes the desired set and reaps whatever is absent, so a caller that hands in its own plugin list
 instead of letting agent-setup read the file has just told it every other caller's plugins are gone.
 The desktop's next boot would undo a `plugins sync`, and vice versa.
 
-The code that changes it lives in `@superset/agent-setup` (`plugin-install.ts`, `plugin-state.ts`,
+The code that changes it lives in `@organon/agent-setup` (`plugin-install.ts`, `plugin-state.ts`,
 `plugin-organization.ts`): installing, removing, enabling, syncing, marketplace clones. The CLI's
 `plugins` commands are thin wrappers over it, and the desktop calls it in-process from its tRPC
 routes and awaits it, so a failure reaches the Plugins page as an error. The desktop does not run
@@ -144,11 +144,11 @@ natively) and are mirrored into `~/.claude/skills` as a plugin directory, becaus
 read the shared convention.
 
 Plugin MCP servers are also synced to Claude's `~/.claude.json`, Codex's
-`~/.codex/config.toml`, and pdev's `~/.paradev/agent/mcp.json`. pdev honors
+`~/.codex/config.toml`, and pdev's `~/.organon/agent/mcp.json`. pdev honors
 `PDEV_CODING_AGENT_DIR` when set. Claude and pdev entries share the ownership ledger at
-`$SUPERSET_HOME_DIR/plugins/mcp-ledger.json`: user-defined or user-edited servers are
+`$ORGANON_HOME_DIR/plugins/mcp-ledger.json`: user-defined or user-edited servers are
 left alone, while disabling or uninstalling a plugin removes unchanged managed entries.
-Paradev proxy entries use `headersHelper` to read current auth at connection time rather
+Organon proxy entries use `headersHelper` to read current auth at connection time rather
 than store a token. pdev needs a build with `headersHelper` support; older builds ignore it.
 
 ## Organization plugins
@@ -158,7 +158,7 @@ repository as a source (repository, ref, path). Sync reads `.agent-marketplace.j
 the same format as this repository's marketplace: each plugin's `source` is a `./` directory in the
 repository. Like Codex, it packs the whole plugin directory into a bundle, so skills can use
 `scripts/`, `assets/` and other folders next to them, and executable files stay executable. It
-leaves out `.git`, `node_modules` and `hooks/`, which Superset does not run. A plugin may have at
+leaves out `.git`, `node_modules` and `hooks/`, which Organon does not run. A plugin may have at
 most 500 files and must pack to 2 MB gzipped (16 MB unpacked); sync checks the file count, the
 unpacked size and the size of already-compressed files such as images before it downloads any.
 Bundles go to the
@@ -166,7 +166,7 @@ private R2 bucket; each plugin is a row in `organization_plugins` under a market
 `organization-<organization id>`. Two organizations' same-named plugins never share an install.
 
 Sync runs when an admin adds a source and when they click "Sync now" (or run
-`superset plugins organization sources sync`); there is no schedule. Like Codex, it reads the
+`organon plugins organization sources sync`); there is no schedule. Like Codex, it reads the
 repository only with the GitHub account of the admin who added the source, while that admin is still
 an admin with GitHub connected; Settings shows it as "Syncs as @login". To take a source over,
 another admin adds the same repository again. A plugin whose files did not change, by the blob
@@ -193,13 +193,13 @@ first-party plugin's name, because a client keys each tool server by plugin name
 ## Command surface
 
 ```
-superset plugins create|build|validate|publish  # authoring
-superset plugins install|uninstall|list|sync    # this machine
-superset plugins enable|disable <name>          # without dropping its skills
-superset plugins connect|connections            # credentials
-superset plugins marketplace list|add|remove    # marketplace sources
-superset plugins organization list|access       # an organization's own plugins
-superset plugins organization sources add|list|remove|sync  # their GitHub sources
-superset mcp tools|call-tool                    # call a plugin's tools through the proxy
-superset skills list
+organon plugins create|build|validate|publish  # authoring
+organon plugins install|uninstall|list|sync    # this machine
+organon plugins enable|disable <name>          # without dropping its skills
+organon plugins connect|connections            # credentials
+organon plugins marketplace list|add|remove    # marketplace sources
+organon plugins organization list|access       # an organization's own plugins
+organon plugins organization sources add|list|remove|sync  # their GitHub sources
+organon mcp tools|call-tool                    # call a plugin's tools through the proxy
+organon skills list
 ```

@@ -1,4 +1,4 @@
-import type { FsWatchEvent } from "@superset/workspace-fs/host";
+import type { FsWatchEvent } from "@organon/workspace-fs/host";
 import { and, eq, isNull } from "drizzle-orm";
 import type { HostDb } from "../db/index.ts";
 import { workspaces } from "../db/schema.ts";
@@ -241,7 +241,7 @@ interface IgnoredDirsState {
  *    can't change `git status` (`objects/**`, `lfs/**`, `logs/**`, `FETCH_HEAD`)
  *    are filtered via `isStatusRelevantGitDirEvent`; `.git/`-only batches use
  *    the wider `GIT_DIR_DEBOUNCE_MS` window.
- * 2. Worktree root (via `@superset/workspace-fs` watcher manager) — catches
+ * 2. Worktree root (via `@organon/workspace-fs` watcher manager) — catches
  *    working-tree file edits that change `git status` output. The underlying
  *    watcher excludes `.git/` and fully gitignored directories, but keeps
  *    tracked files under build/vendor directories observable. Events inside

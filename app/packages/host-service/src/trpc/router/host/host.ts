@@ -1,5 +1,5 @@
 import os from "node:os";
-import { getHostId, getHostName } from "@superset/shared/host-info";
+import { getHostId, getHostName } from "@organon/shared/host-info";
 import { TRPCError } from "@trpc/server";
 import {
 	getHostInstallSource,
@@ -29,7 +29,7 @@ async function readBearer(apiAuth: ApiAuthProvider): Promise<string | null> {
 }
 
 /**
- * A host started by `superset start` hands back the stored OAuth access token
+ * A host started by `organon start` hands back the stored OAuth access token
  * as-is, expired or not; it only refreshes after a 401.
  */
 function outlivesCommand(token: string): boolean {

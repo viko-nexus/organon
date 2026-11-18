@@ -1,4 +1,4 @@
-import type { MachineSize, PlanTier } from "@superset/shared/billing";
+import type { MachineSize, PlanTier } from "@organon/shared/billing";
 import {
 	ENTERPRISE_ACCESS_FEATURE_ID,
 	MACHINE_SIZE_FEATURE_IDS,

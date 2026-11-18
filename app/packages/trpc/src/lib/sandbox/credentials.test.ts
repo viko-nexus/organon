@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@superset/shared/constants";
+import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@organon/shared/constants";
 import { setTestEnv } from "../../../test/env";
 import {
 	CODEX_AUTH_PATH,
@@ -156,7 +156,7 @@ describe("deriveSandboxCredentials", () => {
 			expect(allow["relay.example.com"]).toEqual(allow["api.example.com"]);
 			expect(
 				allow["relay.example.com"]?.[0]?.transform[0]?.headers[
-					"x-superset-sandbox-credential"
+					"x-organon-sandbox-credential"
 				],
 			).toStartWith(`${WORKSPACE_ID}.`);
 		} finally {
@@ -217,7 +217,7 @@ describe("gitAuthorFor", () => {
 		).toBe("octocat");
 	});
 
-	test("without a connected account, the Paradev account's name and email", () => {
+	test("without a connected account, the Organon account's name and email", () => {
 		expect(
 			gitAuthorFor({
 				github: null,

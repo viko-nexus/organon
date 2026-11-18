@@ -1,5 +1,5 @@
+import { CANONICAL_URLS } from "@organon/shared/constants";
 import { Section, Text } from "@react-email/components";
-import { CANONICAL_URLS } from "@superset/shared/constants";
 import { Button, EmailLayout } from "../../components";
 
 const utm =

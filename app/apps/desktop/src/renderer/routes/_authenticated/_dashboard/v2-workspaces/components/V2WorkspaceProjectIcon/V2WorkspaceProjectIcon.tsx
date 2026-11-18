@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { useState } from "react";
 
 interface V2WorkspaceProjectIconProps {

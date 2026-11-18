@@ -36,7 +36,7 @@ describe("runTolerant", () => {
 
 	it("rejects spawn failures instead of returning empty stdout", async () => {
 		await expect(
-			runTolerant("/nonexistent-superset-test-executable", [], options),
+			runTolerant("/nonexistent-organon-test-executable", [], options),
 		).rejects.toThrow();
 	});
 

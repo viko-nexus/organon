@@ -1,9 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
-import { acpHarnessForPreset } from "@superset/chat/core";
-import { errorMessage } from "@superset/i18n/errors";
-import type { WorkspaceStore } from "@superset/panes";
-import { toast } from "@superset/ui/sonner";
-import { useWorkspaceClient, workspaceTrpc } from "@superset/workspace-client";
+import { acpHarnessForPreset } from "@organon/chat/core";
+import { errorMessage } from "@organon/i18n/errors";
+import type { WorkspaceStore } from "@organon/panes";
+import { toast } from "@organon/ui/sonner";
+import { useWorkspaceClient, workspaceTrpc } from "@organon/workspace-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useResolveAcpChatEnabled } from "renderer/hooks/useAcpChatEnabled";

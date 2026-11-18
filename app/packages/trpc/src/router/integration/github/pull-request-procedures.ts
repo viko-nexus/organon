@@ -1,4 +1,4 @@
-import type { PullRequestDetailRead } from "@superset/shared/pull-request-detail";
+import type { PullRequestDetailRead } from "@organon/shared/pull-request-detail";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { z } from "zod";
 import { personProcedure } from "../../../trpc";
@@ -52,7 +52,7 @@ function warnRefusedOnce(repoFullName: string, error: unknown) {
 
 /**
  * A pull request by its own identity, read and written as the person asking.
- * The work is `@superset/shared/pull-request-github`, which the desktop also
+ * The work is `@organon/shared/pull-request-github`, which the desktop also
  * runs with the `gh` login on the person's own machine.
  */
 export const pullRequestProcedures = {

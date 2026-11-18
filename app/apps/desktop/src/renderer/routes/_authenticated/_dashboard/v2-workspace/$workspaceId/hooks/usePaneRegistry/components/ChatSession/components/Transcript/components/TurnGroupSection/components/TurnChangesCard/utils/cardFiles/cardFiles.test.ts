@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { TurnChanges } from "@superset/chat-runtime";
+import type { TurnChanges } from "@organon/chat-runtime";
 import type { TurnFileChange } from "../../../../../../utils/turnChangedFiles";
 import { cardFiles } from "./cardFiles";
 

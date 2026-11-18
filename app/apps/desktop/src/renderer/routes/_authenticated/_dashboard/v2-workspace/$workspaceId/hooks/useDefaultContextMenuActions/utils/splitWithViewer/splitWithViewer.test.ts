@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
-import { createWorkspaceStore } from "@superset/panes";
+import { createWorkspaceStore } from "@organon/panes";
 import type { BrowserPaneData, PaneViewerData } from "../../../../types";
 import { splitWithViewer } from "./splitWithViewer";
 

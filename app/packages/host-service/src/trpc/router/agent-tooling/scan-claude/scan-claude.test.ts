@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { SlashCommand } from "@superset/shared/slash-commands";
+import type { SlashCommand } from "@organon/shared/slash-commands";
 import { CLAUDE_BUILTIN_SLASH_COMMANDS } from "../builtins";
 import { scanClaudeSlashCommands } from "./scan-claude";
 
@@ -173,13 +173,13 @@ describe("scanClaudeSlashCommands", () => {
 	it("surfaces a skills-directory plugin's commands and skills as name:entry", async () => {
 		// The managed-plugin layout: a plugin manifest inside skills/, with its
 		// own commands/ and skills/ trees (see managed-skills.ts).
-		const pluginDir = join(configDir, "skills", "superset");
+		const pluginDir = join(configDir, "skills", "organon");
 		mkdirSync(join(pluginDir, "skills", "cdp-verification"), {
 			recursive: true,
 		});
 		mkdirSync(join(pluginDir, "skills", "decide"), { recursive: true });
 		mkdirSync(join(pluginDir, "commands"), { recursive: true });
-		write(join(pluginDir, "plugin.json"), JSON.stringify({ name: "superset" }));
+		write(join(pluginDir, "plugin.json"), JSON.stringify({ name: "organon" }));
 		write(
 			join(pluginDir, "skills", "cdp-verification", "SKILL.md"),
 			skill("Verify over CDP"),
@@ -194,9 +194,9 @@ describe("scanClaudeSlashCommands", () => {
 			await scanClaudeSlashCommands({ worktreePath: worktree, configDir }),
 		);
 		expect(result.map((entry) => entry.name).sort()).toEqual([
-			"superset:cdp-verification",
-			"superset:decide",
-			"superset:feedback",
+			"organon:cdp-verification",
+			"organon:decide",
+			"organon:feedback",
 		]);
 		expect(result.every((entry) => entry.source === "plugin")).toBe(true);
 	});

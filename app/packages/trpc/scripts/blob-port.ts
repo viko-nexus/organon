@@ -17,9 +17,9 @@
  *   bun --env-file=.env packages/trpc/scripts/blob-port.ts --repoint-avatars
  *   bun --env-file=.env packages/trpc/scripts/blob-port.ts --delete-legacy-pages
  */
-import { db } from "@superset/db/client";
-import { organizations, pageVersions, users } from "@superset/db/schema";
-import { pageVersionKey } from "@superset/shared/usercontent";
+import { db } from "@organon/db/client";
+import { organizations, pageVersions, users } from "@organon/db/schema";
+import { pageVersionKey } from "@organon/shared/usercontent";
 import { and, eq, like, notLike } from "drizzle-orm";
 import { objectExists } from "../src/lib/r2";
 import { transformUrlFor } from "../src/lib/upload";
@@ -80,7 +80,7 @@ console.log(
 const samples = await db
 	.select({ image: users.image })
 	.from(users)
-	.where(like(users.image, "%supersetusercontent%"))
+	.where(like(users.image, "%organonusercontent%"))
 	.limit(3);
 for (const row of samples) console.log(`  sample: ${row.image}`);
 

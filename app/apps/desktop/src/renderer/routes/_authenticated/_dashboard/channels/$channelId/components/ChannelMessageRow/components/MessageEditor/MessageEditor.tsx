@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { MessageComposer } from "@superset/chat-ui/MessageComposer";
+import { MessageComposer } from "@organon/chat-ui/MessageComposer";
 import {
 	mentionedIds,
 	useChannelMentions,

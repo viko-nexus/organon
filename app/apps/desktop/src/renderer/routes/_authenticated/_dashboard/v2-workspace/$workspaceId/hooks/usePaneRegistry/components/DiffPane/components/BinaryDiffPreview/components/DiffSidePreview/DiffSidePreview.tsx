@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { workspaceTrpc } from "@superset/workspace-client";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { type ReactNode, useMemo } from "react";
 import { LuLoader } from "react-icons/lu";
 import { hashString } from "renderer/routes/_authenticated/_dashboard/utils/hashString";

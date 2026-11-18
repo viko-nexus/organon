@@ -92,7 +92,7 @@ describe("augmentPathForMacOS", () => {
 	});
 });
 
-const DELIMITER = "__SUPERSET_SHELL_ENV__";
+const DELIMITER = "__ORGANON_SHELL_ENV__";
 
 function withDelimiters(body: string): string {
 	return `${DELIMITER}\n${body}\n${DELIMITER}`;

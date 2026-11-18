@@ -44,7 +44,7 @@ export function parseBootStamps(log: string): BootStamp[] {
 }
 
 function bootLogPath(): string | undefined {
-	return process.env.SUPERSET_SANDBOX_BOOT_LOG;
+	return process.env.ORGANON_SANDBOX_BOOT_LOG;
 }
 
 /** Appends a phase to the boot log; a host without one (every non-sandbox host) records nothing. */

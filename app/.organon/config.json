@@ -1,0 +1,4 @@
+{
+	"setup": ["./.organon/setup.local.sh"],
+	"run": ["bun dev"]
+}

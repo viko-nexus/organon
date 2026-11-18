@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { createAcpAdapter } from "@superset/chat-runtime";
+import { createAcpAdapter } from "@organon/chat-runtime";
 
 const require = createRequire(import.meta.url);
 const pkg = require.resolve(

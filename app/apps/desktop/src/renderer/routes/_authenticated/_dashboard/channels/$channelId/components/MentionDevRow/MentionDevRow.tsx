@@ -1,4 +1,4 @@
-import type { DevAvatar as DevAvatarLook } from "@superset/shared/dev-avatar";
+import type { DevAvatar as DevAvatarLook } from "@organon/shared/dev-avatar";
 import { DevAvatar } from "renderer/routes/_authenticated/_dashboard/components/DevAvatar";
 import { DevBadge } from "../DevBadge";
 

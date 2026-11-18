@@ -3,16 +3,16 @@ import {
 	ChatMarkdown,
 	type ChatMarkdownProps,
 	chatMarkdownComponents,
-} from "@superset/chat-ui/ChatMarkdown";
-import { errorMessage } from "@superset/i18n/errors";
+} from "@organon/chat-ui/ChatMarkdown";
+import { errorMessage } from "@organon/i18n/errors";
 import {
 	formatClockTime,
 	formatDateTime,
 	formatRelativeTime,
-} from "@superset/i18n/format";
-import { toast } from "@superset/ui/sonner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+} from "@organon/i18n/format";
+import { toast } from "@organon/ui/sonner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { type ComponentProps, useMemo, useState } from "react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";

@@ -1,6 +1,6 @@
 import { parseGithubWorkItemUrl } from "../githubWorkItem";
+import { parseOrganonAppLink } from "../organonAppLink";
 import { stripLocation } from "../pathText";
-import { parseSupersetAppLink } from "../supersetAppLink";
 
 export type LinkUnfurl = {
 	icon:
@@ -63,10 +63,10 @@ function lastSegment(path: string): string {
 	return path.split("/").filter(Boolean).at(-1) ?? "";
 }
 
-const supersetApp: LinkUnfurler = ({ href }, webUrl) => {
-	const link = parseSupersetAppLink(href, webUrl);
+const organonApp: LinkUnfurler = ({ href }, webUrl) => {
+	const link = parseOrganonAppLink(href, webUrl);
 	if (!link) return null;
-	const icon = { kind: "plugin", name: "superset" } as const;
+	const icon = { kind: "plugin", name: "organon" } as const;
 	switch (link.kind) {
 		case "page":
 			return { icon, label: link.slug };
@@ -126,7 +126,7 @@ const file: LinkUnfurler = ({ href, url, isLocalPath }) => {
 };
 
 const UNFURLERS: LinkUnfurler[] = [
-	supersetApp,
+	organonApp,
 	githubReference,
 	linearIssue,
 	googleDocs,

@@ -3,11 +3,11 @@
 import type {
 	PagePresenceViewer,
 	PresenceVisitor,
-} from "@superset/shared/page-presence";
+} from "@organon/shared/page-presence";
 import {
 	openPagePresence,
 	type PagePresenceClient,
-} from "@superset/shared/page-presence-client";
+} from "@organon/shared/page-presence-client";
 import { useCallback, useSyncExternalStore } from "react";
 
 interface Room {

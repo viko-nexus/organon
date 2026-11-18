@@ -2,7 +2,7 @@ import {
 	type CreatePaneInput,
 	createWorkspaceStore,
 	type WorkspaceState,
-} from "@superset/panes";
+} from "@organon/panes";
 import type {
 	ChatPaneData,
 	PaneViewerData,

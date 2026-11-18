@@ -5,9 +5,9 @@ import {
 	deriveWorkspaceBranchFromPrompt,
 	generateFriendlyBranchName,
 	sanitizeUserBranchName,
-} from "@superset/shared/workspace-launch";
-import { workspaceTagsInputSchema } from "@superset/shared/workspace-tags";
-import { userError } from "@superset/trpc/i18n-error";
+} from "@organon/shared/workspace-launch";
+import { workspaceTagsInputSchema } from "@organon/shared/workspace-tags";
+import { userError } from "@organon/trpc/i18n-error";
 import { TRPCError } from "@trpc/server";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
@@ -415,7 +415,7 @@ async function planBranchSource(
 }
 
 // Adopt any worktree git knows about, no matter where it lives —
-// tools other than Superset can also `git worktree add`, and their
+// tools other than Organon can also `git worktree add`, and their
 // worktrees are valid adoption targets.
 function isBranchInUseByWorktreeError(err: unknown): boolean {
 	const message = err instanceof Error ? err.message : String(err ?? "");
@@ -876,7 +876,7 @@ export const workspacesRouter = router({
 								: `Inspect with \`git log ${resolvedBranch}\`, then \`git branch -D ${resolvedBranch}\` if safe.`;
 							throw new TRPCError({
 								code: "CONFLICT",
-								message: `Local branch "${resolvedBranch}" exists outside Paradev and points at a different commit than PR #${input.pr} (local ${localOid.slice(0, 7)}, PR ${prMetadata.headRefOid.slice(0, 7)}). ${cleanupHint}`,
+								message: `Local branch "${resolvedBranch}" exists outside Organon and points at a different commit than PR #${input.pr} (local ${localOid.slice(0, 7)}, PR ${prMetadata.headRefOid.slice(0, 7)}). ${cleanupHint}`,
 							});
 						}
 

@@ -1,8 +1,8 @@
-import { pageCommentIntentEnum } from "@superset/db/schema";
+import { pageCommentIntentEnum } from "@organon/db/schema";
 import {
 	MAX_COMMENT_IMAGE_BYTES,
 	MAX_COMMENT_IMAGES,
-} from "@superset/shared/page-comments";
+} from "@organon/shared/page-comments";
 import { z } from "zod";
 
 export const OFFERED_ANCHOR_KINDS = ["element", "page"] as const;

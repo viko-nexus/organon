@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { claudeProjectDirName } from "@superset/agent-setup/claude-project-links";
+import { claudeProjectDirName } from "@organon/agent-setup/claude-project-links";
 import { claudeSessionStore } from "./claude";
 
 const created: string[] = [];
@@ -18,9 +18,9 @@ describe("claudeProjectDirName", () => {
 	test("replaces every non-alphanumeric character", () => {
 		expect(
 			claudeProjectDirName(
-				"/Users/mason/.superset/worktrees/Super set/mason@feat_x",
+				"/Users/mason/.organon/worktrees/Super set/mason@feat_x",
 			),
-		).toBe("-Users-mason--superset-worktrees-Super-set-mason-feat-x");
+		).toBe("-Users-mason--organon-worktrees-Super-set-mason-feat-x");
 	});
 
 	test("encodes each UTF-16 code unit of a normalized path", () => {
@@ -45,7 +45,7 @@ describe("claudeProjectDirName", () => {
 	});
 
 	test("truncates a long path and appends Claude's hash of it", () => {
-		const path = `/Users/mason/.superset/worktrees/${"a".repeat(180)}/feature_x`;
+		const path = `/Users/mason/.organon/worktrees/${"a".repeat(180)}/feature_x`;
 		const name = claudeProjectDirName(path);
 		expect(name).toHaveLength(207);
 		expect(name.endsWith("aaaaaaaaaa-2d2ous")).toBe(true);

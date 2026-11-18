@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { cn } from "@superset/ui/utils";
+import { Button } from "@organon/ui/button";
+import { cn } from "@organon/ui/utils";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { LuTriangleAlert } from "react-icons/lu";
@@ -46,7 +46,7 @@ export function RelayOfflineNotice({
 					{ICON}
 					<span>
 						<Trans>
-							This device isn't connected to the Paradev relay, so automation
+							This device isn't connected to the Organon relay, so automation
 							runs will be skipped.
 						</Trans>
 					</span>
@@ -85,7 +85,7 @@ export function RelayOfflineNotice({
 				<span>
 					<Trans>
 						<span className="font-medium">{remoteHost.name}</span> isn't
-						connected to the Paradev relay, so its runs will be skipped. Check
+						connected to the Organon relay, so its runs will be skipped. Check
 						its{" "}
 						<Link
 							to="/settings/hosts/$hostId"

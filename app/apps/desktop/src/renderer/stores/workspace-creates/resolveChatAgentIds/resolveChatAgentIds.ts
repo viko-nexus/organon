@@ -1,4 +1,4 @@
-import { presetForAcpHarness } from "@superset/chat/core";
+import { presetForAcpHarness } from "@organon/chat/core";
 import type { HostServiceClient } from "renderer/lib/host-service-client";
 
 type AgentLaunch =

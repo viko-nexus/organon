@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { MachineSize } from "@superset/shared/billing";
+import type { MachineSize } from "@organon/shared/billing";
 import { withLocalHostService } from "../../../lib/host/test-helpers";
 import { workspaceLinks } from "../../../lib/open-url";
 import createWorkspaceCommand from "./command";

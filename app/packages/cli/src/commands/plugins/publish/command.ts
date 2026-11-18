@@ -5,7 +5,7 @@ import {
 	positional,
 	string,
 	table,
-} from "@superset/cli-framework";
+} from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import {
 	bumpVersion,

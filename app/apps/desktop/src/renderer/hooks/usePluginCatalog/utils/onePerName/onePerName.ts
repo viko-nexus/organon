@@ -4,7 +4,7 @@ interface Listed {
 	installed: boolean;
 }
 
-const FIRST_PARTY = "superset";
+const FIRST_PARTY = "organon";
 
 function rank(plugin: Listed): number {
 	return (

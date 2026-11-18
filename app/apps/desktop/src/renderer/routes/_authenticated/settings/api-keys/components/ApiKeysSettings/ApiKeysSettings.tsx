@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { useFormat } from "@superset/i18n/react";
-import { COMPANY } from "@superset/shared/constants";
-import { alert } from "@superset/ui/atoms/Alert";
-import { Button } from "@superset/ui/button";
+import { errorMessage } from "@organon/i18n/errors";
+import { useFormat } from "@organon/i18n/react";
+import { COMPANY } from "@organon/shared/constants";
+import { alert } from "@organon/ui/atoms/Alert";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -11,11 +11,11 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
-import { Skeleton } from "@superset/ui/skeleton";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/dialog";
+import { Input } from "@organon/ui/input";
+import { Label } from "@organon/ui/label";
+import { Skeleton } from "@organon/ui/skeleton";
+import { toast } from "@organon/ui/sonner";
 import { useState } from "react";
 import {
 	HiArrowTopRightOnSquare,

@@ -2,8 +2,8 @@
 
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { countLines, firstLine } from "@superset/chat/core";
-import { cn } from "@superset/ui/utils";
+import { countLines, firstLine } from "@organon/chat/core";
+import { cn } from "@organon/ui/utils";
 import { FileTextIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 

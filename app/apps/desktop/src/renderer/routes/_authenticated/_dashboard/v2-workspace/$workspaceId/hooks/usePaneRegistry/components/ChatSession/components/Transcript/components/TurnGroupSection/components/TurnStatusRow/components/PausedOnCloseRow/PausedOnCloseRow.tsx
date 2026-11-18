@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { QueueItemAction } from "@superset/ui/ai-elements/queue";
+import { QueueItemAction } from "@organon/ui/ai-elements/queue";
 import { Pause, Play } from "lucide-react";
 import { useTurnFailureActions } from "../../../../../../../../providers/TurnFailureActionsProvider";
 
@@ -12,7 +12,7 @@ export function PausedOnCloseRow({ latest }: { latest: boolean }) {
 			data-turn-paused-on-close
 		>
 			<Pause className="size-3.5 shrink-0" />
-			<Trans>Paused when Paradev closed</Trans>
+			<Trans>Paused when Organon closed</Trans>
 			{resumable && (
 				<QueueItemAction
 					className="ml-1 gap-1 px-1.5 py-0.5 font-normal text-xs opacity-100"

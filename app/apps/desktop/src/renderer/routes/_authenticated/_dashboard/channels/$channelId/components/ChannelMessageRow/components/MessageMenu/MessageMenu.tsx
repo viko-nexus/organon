@@ -5,7 +5,7 @@ import {
 	ContextMenuItem,
 	ContextMenuSeparator,
 	ContextMenuTrigger,
-} from "@superset/ui/context-menu";
+} from "@organon/ui/context-menu";
 import { Fragment, type ReactNode, useState } from "react";
 import { LuExternalLink, LuLink } from "react-icons/lu";
 import type { MessageMenuItem } from "../../hooks/useMessageMenuItems";

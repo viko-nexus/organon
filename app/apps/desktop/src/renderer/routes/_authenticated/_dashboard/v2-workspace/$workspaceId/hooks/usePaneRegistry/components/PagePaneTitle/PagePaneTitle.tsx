@@ -2,7 +2,7 @@ import {
 	DeletePageDialog,
 	PageTitleMenu,
 	RenamePageDialog,
-} from "@superset/ui/page-comments";
+} from "@organon/ui/page-comments";
 import { FileText } from "lucide-react";
 import { useState } from "react";
 import { usePageHeaderData } from "renderer/routes/_authenticated/_dashboard/hooks/usePageHeaderData";

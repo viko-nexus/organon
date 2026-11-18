@@ -5,8 +5,8 @@ import {
 	reduce,
 	reduceMany,
 	type SessionSnapshot,
-} from "@superset/chat/core";
-import type { Envelope } from "@superset/chat/protocol";
+} from "@organon/chat/core";
+import type { Envelope } from "@organon/chat/protocol";
 import { cleanup, renderHook } from "@testing-library/react";
 import { useStoredHistory } from "./useStoredHistory";
 

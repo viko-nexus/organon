@@ -1,5 +1,5 @@
 import * as p from "@clack/prompts";
-import { boolean, CLIError, positional, string } from "@superset/cli-framework";
+import { boolean, CLIError, positional, string } from "@organon/cli-framework";
 import type { ApiClient } from "../../../../lib/api-client";
 import { command } from "../../../../lib/command";
 import { canReachDesktop, openUrl } from "../../../../lib/open-url";
@@ -114,7 +114,7 @@ export default command({
 		if (!value?.trim()) {
 			throw new CLIError(
 				"No value given",
-				`${hint}, or pipe it: printf '%s' "$TOKEN" | superset connections agents set ${agent} --kind ${options.kind}`,
+				`${hint}, or pipe it: printf '%s' "$TOKEN" | organon connections agents set ${agent} --kind ${options.kind}`,
 			);
 		}
 		const saved = await ctx.api.agentCredential.set.mutate({

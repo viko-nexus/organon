@@ -1,4 +1,4 @@
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import type { ApiClient } from "../../lib/api-client";
 import { listWorkspacesOnHost } from "../../lib/host-workspaces";
 
@@ -18,7 +18,7 @@ export async function resolveWorkspaceId({
 	if (UUID.test(value)) return value;
 
 	if (!organizationId) {
-		throw new CLIError("No active organization", "Run: superset auth login");
+		throw new CLIError("No active organization", "Run: organon auth login");
 	}
 
 	const { workspaces } = await listWorkspacesOnHost({
@@ -34,7 +34,7 @@ export async function resolveWorkspaceId({
 	if (!match) {
 		throw new CLIError(
 			`No workspace named "${value}" on this machine`,
-			"Run `superset ws list` to see them, or pass the workspace id",
+			"Run `organon ws list` to see them, or pass the workspace id",
 		);
 	}
 	if (matches.length > 1) {

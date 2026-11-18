@@ -1,7 +1,7 @@
 import * as p from "@clack/prompts";
-import { boolean, CLIError, number, string } from "@superset/cli-framework";
+import { boolean, CLIError, number, string } from "@organon/cli-framework";
 import { command } from "../../lib/command";
-import { getSupersetConfigPath } from "../../lib/config";
+import { getOrganonConfigPath } from "../../lib/config";
 import { waitForUnresponsiveHost } from "../../lib/host/liveness";
 import {
 	isProcessAlive,
@@ -32,14 +32,14 @@ export default command({
 		if (options.autoUpdate && !options.daemon) {
 			throw new CLIError(
 				"--auto-update requires --daemon because updates replace the host process.",
-				"Run superset start --daemon --auto-update.",
+				"Run organon start --daemon --auto-update.",
 			);
 		}
 
 		const orgs = await ctx.api.user.myOrganizations.query();
 		const organization = await resolveOrganization(
 			orgs,
-			options.org ?? process.env.SUPERSET_ORGANIZATION_ID,
+			options.org ?? process.env.ORGANON_ORGANIZATION_ID,
 		);
 
 		const existing = readManifest(organization.id);
@@ -55,7 +55,7 @@ export default command({
 			removeManifestIfOwnedBy(organization.id, existing.pid);
 		}
 
-		p.intro(`superset start (${organization.name})`);
+		p.intro(`organon start (${organization.name})`);
 		const spinner = p.spinner();
 		spinner.start("Starting host service...");
 
@@ -65,7 +65,7 @@ export default command({
 				organizationId: organization.id,
 				sessionToken: ctx.bearer,
 				authConfigPath:
-					ctx.authSource === "oauth" ? getSupersetConfigPath() : undefined,
+					ctx.authSource === "oauth" ? getOrganonConfigPath() : undefined,
 				api: ctx.api,
 				port: options.port,
 				daemon: options.daemon ?? false,

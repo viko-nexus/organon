@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
+import { isLiveCloudWorkspaceStatus } from "@organon/shared/cloud-workspace-status";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -7,9 +7,9 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuShortcut,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { useRunAfterMenuClose } from "@superset/ui/hooks/use-run-after-menu-close";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+} from "@organon/ui/dropdown-menu";
+import { useRunAfterMenuClose } from "@organon/ui/hooks/use-run-after-menu-close";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
 import {
 	Container,

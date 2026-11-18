@@ -1,0 +1,21 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "organon",
+	"version": "0.3.4",
+	"description": "Use Organon and its `organon` CLI to spawn agents, create workspaces, manage tasks, and schedule automations from Claude Code.",
+	"author": {
+		"name": "Organon",
+		"url": "https://github.com/viko-nexus/organon"
+	},
+	"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+	"repository": "https://github.com/viko-nexus/organon",
+	"license": "MIT",
+	"keywords": [
+		"organon",
+		"organon",
+		"agents",
+		"workspaces",
+		"automations",
+		"orchestration"
+	]
+}

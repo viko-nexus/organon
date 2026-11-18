@@ -1,11 +1,11 @@
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import {
 	connections,
 	type IntegrationConfig,
 	type SelectConnection,
 	users,
-} from "@superset/db/schema";
-import type { Connector } from "@superset/shared/connectors";
+} from "@organon/db/schema";
+import type { Connector } from "@organon/shared/connectors";
 import { and, eq, isNull, ne, type SQL, sql } from "drizzle-orm";
 import {
 	decryptOptional,

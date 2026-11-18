@@ -1,8 +1,8 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { errorMessage } from "@superset/i18n/errors";
-import type { DesktopNotice } from "@superset/shared/desktop-notices";
-import { toast } from "@superset/ui/sonner";
+import { i18n } from "@organon/i18n";
+import { errorMessage } from "@organon/i18n/errors";
+import type { DesktopNotice } from "@organon/shared/desktop-notices";
+import { toast } from "@organon/ui/sonner";
 import {
 	AppWindowIcon,
 	BellIcon,
@@ -43,11 +43,11 @@ const PREVIEW_NOTICES = {
 		id: "preview.info",
 		severity: "info",
 		trigger: "immediate",
-		body: "### New in this version\n\nThis is a **preview** of an info notice. Markdown, [links](https://paradev.com), and images render here.",
+		body: "### New in this version\n\nThis is a **preview** of an info notice. Markdown, [links](https://github.com/viko-nexus/organon), and images render here.",
 		cta: {
 			label: "Read the changelog",
 			action: "open-url",
-			url: "https://paradev.com/changelog",
+			url: "https://github.com/viko-nexus/organon/changelog",
 		},
 		dismissible: true,
 	},
@@ -55,7 +55,7 @@ const PREVIEW_NOTICES = {
 		id: "preview.warning",
 		severity: "warning",
 		trigger: "immediate",
-		body: "![What's changing](https://paradev.com/og-image.png)\n\n### Heads up: breaking changes ahead\n\nThis is a **preview** of a warning notice about the next version, with a title image at the top of the markdown body.",
+		body: "![What's changing](https://github.com/viko-nexus/organon/og-image.png)\n\n### Heads up: breaking changes ahead\n\nThis is a **preview** of a warning notice about the next version, with a title image at the top of the markdown body.",
 		cta: { label: "Update now", action: "install-update" },
 		dismissible: true,
 	},
@@ -75,7 +75,7 @@ const PREVIEW_NOTICES = {
 		cta: {
 			label: "See the changelog",
 			action: "open-url",
-			url: "https://paradev.com/changelog",
+			url: "https://github.com/viko-nexus/organon/changelog",
 		},
 		dismissible: true,
 	},

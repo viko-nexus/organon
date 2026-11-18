@@ -1,6 +1,6 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui as useTranslation } from "@lingui/react";
-import { isEmptyScope } from "@superset/shared/automation-triggers";
+import { isEmptyScope } from "@organon/shared/automation-triggers";
 import { env } from "renderer/env.renderer";
 import { ScopeChip } from "../../../../TriggerSentence/components/ScopeChip";
 import { TextFilterChip } from "../../../../TriggerSentence/components/TextFilterChip";

@@ -3,26 +3,26 @@ import { afterEach, beforeEach } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { settings } from "@superset/local-db/schema";
+import { settings } from "@organon/local-db/schema";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 
 /**
- * Point SUPERSET_HOME_DIR at a fresh temp dir for every test in the calling
+ * Point ORGANON_HOME_DIR at a fresh temp dir for every test in the calling
  * file, restoring the previous value afterwards.
  */
-export function withTempSupersetHome(prefix: string): { readonly dir: string } {
+export function withTempOrganonHome(prefix: string): { readonly dir: string } {
 	let dir = "";
 	let previousHome: string | undefined;
 
 	beforeEach(() => {
-		previousHome = process.env.SUPERSET_HOME_DIR;
+		previousHome = process.env.ORGANON_HOME_DIR;
 		dir = mkdtempSync(join(tmpdir(), prefix));
-		process.env.SUPERSET_HOME_DIR = dir;
+		process.env.ORGANON_HOME_DIR = dir;
 	});
 
 	afterEach(() => {
-		if (previousHome === undefined) delete process.env.SUPERSET_HOME_DIR;
-		else process.env.SUPERSET_HOME_DIR = previousHome;
+		if (previousHome === undefined) delete process.env.ORGANON_HOME_DIR;
+		else process.env.ORGANON_HOME_DIR = previousHome;
 		rmSync(dir, { recursive: true, force: true });
 	});
 

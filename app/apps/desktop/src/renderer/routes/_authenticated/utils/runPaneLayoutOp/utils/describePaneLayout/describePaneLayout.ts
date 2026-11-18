@@ -1,9 +1,9 @@
-import type { LayoutNode, Pane, WorkspaceState } from "@superset/panes";
+import type { LayoutNode, Pane, WorkspaceState } from "@organon/panes";
 import type {
 	PaneLayoutNode,
 	PaneLayoutPane,
 	PaneLayoutSnapshot,
-} from "@superset/shared/pane-layout-ops";
+} from "@organon/shared/pane-layout-ops";
 
 const TITLE_FIELDS = ["pageTitle", "title", "url", "filePath", "path", "slug"];
 

@@ -1,5 +1,5 @@
-import type { AppRouter } from "@superset/host-service";
-import { useFormat } from "@superset/i18n/react";
+import type { AppRouter } from "@organon/host-service";
+import { useFormat } from "@organon/i18n/react";
 import type { inferRouterOutputs } from "@trpc/server";
 import { Check } from "lucide-react";
 import { useNow } from "renderer/hooks/useNow";

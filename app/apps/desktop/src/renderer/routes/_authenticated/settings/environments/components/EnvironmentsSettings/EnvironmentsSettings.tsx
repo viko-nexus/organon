@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { Button } from "@superset/ui/button";
-import { Skeleton } from "@superset/ui/skeleton";
-import { toast } from "@superset/ui/sonner";
+import { errorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
+import { Skeleton } from "@organon/ui/skeleton";
+import { toast } from "@organon/ui/sonner";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {

@@ -1,4 +1,4 @@
-import { stackMergeTargets } from "@superset/shared/pull-request-stack";
+import { stackMergeTargets } from "@organon/shared/pull-request-stack";
 import type {
 	PullRequestStack,
 	PullRequestStackLayer,

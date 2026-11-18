@@ -1,12 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { toast } from "@superset/ui/sonner";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { toast } from "@organon/ui/sonner";
 import { createFileRoute } from "@tanstack/react-router";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Redirect } from "renderer/components/Redirect";
 import { env } from "renderer/env.renderer";
 import { usePluginCatalog } from "renderer/hooks/usePluginCatalog";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { useInstallAfterConnect } from "renderer/routes/_authenticated/_dashboard/hooks/useInstallAfterConnect";
 import { PluginDetail } from "./components/PluginDetail";
 
@@ -66,10 +66,10 @@ function useConnectOutcome(plugin: string, onConnected: () => void) {
 			toast.error(
 				owner
 					? t({
-							message: `This ${plugin} account is already connected to another Paradev organization by ${owner}. Ask them to disconnect it there first.`,
+							message: `This ${plugin} account is already connected to another Organon organization by ${owner}. Ask them to disconnect it there first.`,
 						})
 					: t({
-							message: `This ${plugin} account is already connected by another Paradev organization.`,
+							message: `This ${plugin} account is already connected by another Organon organization.`,
 						}),
 			);
 		} else {

@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { Progress } from "@superset/ui/progress";
+import { useFormat } from "@organon/i18n/react";
+import { Progress } from "@organon/ui/progress";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { GbHourPurchase } from "./components/GbHourPurchase";
 

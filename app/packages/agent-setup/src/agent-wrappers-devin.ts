@@ -25,7 +25,7 @@ interface DevinHookDefinition {
 /**
  * Devin CLI reads its user config from `$XDG_CONFIG_HOME/devin/config.json`
  * (`~/.config/devin/config.json` by default); `--config` can point elsewhere
- * but Superset launches never pass it.
+ * but Organon launches never pass it.
  */
 export function getDevinConfigJsonPath(): string {
 	const xdgConfigHome = process.env.XDG_CONFIG_HOME?.trim();
@@ -88,7 +88,7 @@ export function removeDevinManagedHooks(): void {
 	removeManagedJsonHooks(devinHooksSpec(getNotifyScriptPath()));
 }
 
-/** Forwards SUPERSET_* env into the agent process tree; hooks live in
+/** Forwards ORGANON_* env into the agent process tree; hooks live in
  * config.json (createDevinConfigJson). */
 export function createDevinWrapper(): void {
 	const script = buildWrapperScript("devin", 'exec "$REAL_BIN" "$@"', {

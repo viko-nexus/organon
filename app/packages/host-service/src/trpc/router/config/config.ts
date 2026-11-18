@@ -3,8 +3,8 @@ import { dirname, join } from "node:path";
 import {
 	getDefaultTerminal,
 	parseProjectConfig,
-} from "@superset/shared/project-config";
-import { resolveProjectConfigDirName } from "@superset/shared/project-config/dir";
+} from "@organon/shared/project-config";
+import { resolveProjectConfigDirName } from "@organon/shared/project-config/dir";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { getLocalProject } from "../../../projects/local-project-store";

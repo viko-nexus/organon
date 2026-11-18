@@ -85,7 +85,7 @@ function productionStream(root: string, readdir: Readdir) {
 }
 
 describe("directory patch events at the cap", () => {
-	const root = "/Users/someone/.superset/worktrees/abc/project";
+	const root = "/Users/someone/.organon/worktrees/abc/project";
 
 	function syntheticIndex(size: number) {
 		return new Map(

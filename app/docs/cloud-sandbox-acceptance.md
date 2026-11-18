@@ -12,10 +12,10 @@ or mechanism v2 replaced, section 11 says what the check is now.
 
 Status legend: `[ ]` not run · `[x]` pass · `[!]` fail (note why).
 
-## 1. Provider primitives (SDK, no Paradev code)
+## 1. Provider primitives (SDK, no Organon code)
 
 Run from a throwaway script against the `sandboxes` project in the
-`superset-sh` team. These are the facts the design rests on.
+`organon-sh` team. These are the facts the design rests on.
 
 - [x] **1.1 WebSocket through `sandbox.domain(port)`** — a `ws` echo server on
   the exposed port answers a browser-style upgrade with a query string.
@@ -35,7 +35,7 @@ Run from a throwaway script against the `sandboxes` project in the
 ## 2. Image
 
 - [x] **2.1 Image builds and pushes to VCR** — `bun run --cwd packages/sandbox image`
-  builds `linux/amd64` and pushes `superset-hostsvc:<tag>`; VCR reports `Ready`. (~10 min incl. VCR Preparing)
+  builds `linux/amd64` and pushes `organon-hostsvc:<tag>`; VCR reports `Ready`. (~10 min incl. VCR Preparing)
 - [x] **2.2 Natives load** — in a sandbox from the image: `node -e
   'require("/app/node_modules/better-sqlite3"); require("/app/node_modules/node-pty")'`
   exits 0. No compile step ran (no build-essential in the image). (gate probe, 2026-09-12)
@@ -192,9 +192,9 @@ Automated, on every PR that touches the sandbox (`.github/workflows/sandbox.yml`
 
 - [x] **11.1 Boot twice** — `bun run --cwd packages/sandbox image --local`
   then `bun run src/boot-twice.ts`: the image boots as a box would (stub
-  `sandbox.conf`, `superset-boot` with the secret in its env), host-service
+  `sandbox.conf`, `organon-boot` with the secret in its env), host-service
   answers on 4879 as `ubuntu` with pid, ready flags and `ptyd.sock` in
-  `/run/superset`, refuses `/events` without the secret, the display comes up
+  `/run/organon`, refuses `/events` without the secret, the display comes up
   (X, websockify on 6080, window manager), no secret is on disk, every step
   reports current; the second boot clears the run dir, installs nothing,
   fetches nothing, skips every step, keeps the checkout. (2026-09-14: 20/20,
@@ -204,7 +204,7 @@ Automated, on every PR that touches the sandbox (`.github/workflows/sandbox.yml`
   the salt changes; the tarball is deterministic. (9 pass)
 - [x] **11.3 Publish guard** — `bun run build --publish` refuses a bundle
   whose assets the bucket lacks; a second run uploads nothing. (bucket
-  `superset-cdn`, `cdn.superset.sh/sandbox/<sha><suffix>`)
+  `organon-cdn`, `cdn.superset.sh/sandbox/<sha><suffix>`)
 
 On demand (`workflow_dispatch` → `bun run src/real-sandbox.ts`, or the
 release's probe):
@@ -231,9 +231,9 @@ release's probe):
   next wake flips `current` with no download.
 
 Superseded by v2 (kept for the shape of the trap): 2.2–2.5 (`/app`, root,
-`start.sh` → the bundle's runtime under `/opt/superset/host`, `ubuntu`,
-`superset-boot`), 3.5 (`/desktop/vnc` → `/websockify` on the desktop port),
-6.1 and 6.3 (`/data/*` and `/data/environment.env` → `/etc/superset`,
-`/var/lib/superset` and the env push), 7.3 (`start.sh` → `superset-boot`),
+`start.sh` → the bundle's runtime under `/opt/organon/host`, `ubuntu`,
+`organon-boot`), 3.5 (`/desktop/vnc` → `/websockify` on the desktop port),
+6.1 and 6.3 (`/data/*` and `/data/environment.env` → `/etc/organon`,
+`/var/lib/organon` and the env push), 7.3 (`start.sh` → `organon-boot`),
 8.4 (the askpass path → a header rule; no token in the box).
 

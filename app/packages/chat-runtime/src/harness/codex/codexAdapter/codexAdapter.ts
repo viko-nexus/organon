@@ -8,8 +8,8 @@ import type {
 	ToolCall,
 	Turn,
 	UserContent,
-} from "@superset/chat/protocol";
-import { isKnownItem } from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
+import { isKnownItem } from "@organon/chat/protocol";
 import { attachedFilesBlock } from "../../attachedFiles";
 import { EventQueue } from "../../eventQueue";
 import type {
@@ -478,7 +478,7 @@ export class CodexAdapter implements HarnessAdapter {
 		if (!APPROVAL_METHODS.has(request.method)) {
 			client.respondWithError(
 				request.id,
-				`unsupported by superset chat runtime: ${request.method}`,
+				`unsupported by organon chat runtime: ${request.method}`,
 			);
 			this.emitNotice(
 				"info",

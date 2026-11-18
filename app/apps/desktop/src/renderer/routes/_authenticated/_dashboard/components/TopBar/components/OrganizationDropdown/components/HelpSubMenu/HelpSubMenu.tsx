@@ -1,13 +1,13 @@
 import { Trans } from "@lingui/react/macro";
-import { isPaidPlanTier } from "@superset/shared/billing";
-import { COMPANY } from "@superset/shared/constants";
+import { isPaidPlanTier } from "@organon/shared/billing";
+import { COMPANY } from "@organon/shared/constants";
 import {
 	DropdownMenuItem,
 	DropdownMenuShortcut,
 	DropdownMenuSub,
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import { useNavigate } from "@tanstack/react-router";
 import { FaDiscord, FaGithub, FaXTwitter } from "react-icons/fa6";
 import {

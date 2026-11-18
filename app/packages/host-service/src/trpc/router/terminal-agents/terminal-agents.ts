@@ -1,8 +1,8 @@
 import {
 	type AgentDefinitionId,
 	BUILTIN_AGENT_IDS,
-} from "@superset/shared/agent-catalog";
-import { boundTranscriptText } from "@superset/shared/session-handoff";
+} from "@organon/shared/agent-catalog";
+import { boundTranscriptText } from "@organon/shared/session-handoff";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import type { HostDb } from "../../../db";

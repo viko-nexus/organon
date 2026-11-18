@@ -1,25 +1,25 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { isCloudWorkspaceIgnoredEnvName } from "@superset/shared/agent-credentials";
+import { errorMessage } from "@organon/i18n/errors";
+import { isCloudWorkspaceIgnoredEnvName } from "@organon/shared/agent-credentials";
 import {
 	validateSecretKey,
 	validateSecretValue,
-} from "@superset/shared/environment-secrets";
-import { alert } from "@superset/ui/atoms/Alert";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
+} from "@organon/shared/environment-secrets";
+import { alert } from "@organon/ui/atoms/Alert";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
 import {
 	Sheet,
 	SheetContent,
 	SheetDescription,
 	SheetHeader,
 	SheetTitle,
-} from "@superset/ui/sheet";
-import { toast } from "@superset/ui/sonner";
-import { Switch } from "@superset/ui/switch";
-import { Textarea } from "@superset/ui/textarea";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/sheet";
+import { toast } from "@organon/ui/sonner";
+import { Switch } from "@organon/ui/switch";
+import { Textarea } from "@organon/ui/textarea";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	HiOutlineArrowDownTray,

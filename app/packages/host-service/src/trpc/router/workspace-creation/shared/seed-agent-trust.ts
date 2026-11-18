@@ -29,7 +29,7 @@ import {
 } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { resolveWriteTarget } from "@superset/agent-setup";
+import { resolveWriteTarget } from "@organon/agent-setup";
 import type { HostDb } from "../../../../db";
 import { resolveDefaultAccountEnv } from "../../usage/default-account";
 
@@ -110,7 +110,7 @@ async function atomicWrite(file: string, content: string): Promise<void> {
 		(info) => info.mode & 0o777,
 		() => 0o600,
 	);
-	const tmpDir = await mkdtemp(join(dirname(target), ".superset-trust-"));
+	const tmpDir = await mkdtemp(join(dirname(target), ".organon-trust-"));
 	const tmpFile = join(tmpDir, "next");
 	try {
 		await writeFile(tmpFile, content);

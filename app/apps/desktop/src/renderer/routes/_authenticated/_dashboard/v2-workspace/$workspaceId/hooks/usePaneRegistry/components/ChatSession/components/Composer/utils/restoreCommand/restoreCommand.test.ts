@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { ComposerDraft } from "@superset/chat-ui/PromptInput";
+import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
 import { restoreCommand } from "./restoreCommand";
 
 function composer(text: string) {

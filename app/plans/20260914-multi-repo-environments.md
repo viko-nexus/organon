@@ -24,7 +24,7 @@ and an agent that onboards the checkout. Each call below was mine; overturn any 
   installation (`repositoryNames` on the mint). The API refuses an environment or workspace
   that mixes installations.
 - **The hooks repository.** `environments.hooks_repository_id` names which checkout's
-  `.superset/config.json` the box acts on (the "config location" in the form). The API reads that
+  `.organon/config.json` the box acts on (the "config location" in the form). The API reads that
   repository's config at create for `ports`; the box runs its `start` hook there. There is no
   per-environment hook override: the internal environment's `start` is the monorepo's own
   cloud-only `start` key, and its `setup` is run by the release.
@@ -44,9 +44,9 @@ and an agent that onboards the checkout. Each call below was mine; overturn any 
   inside the first checkout. `environment.update` refuses the change; the dialog shows the
   set read-only with "promote again to change". Image-backed environments (the shared
   `Default`, anything not yet promoted) change freely: every workspace on them clones fresh.
-- The identity carries `SUPERSET_SANDBOX_REPOSITORIES` (JSON: url, branch, path, hooks flag)
+- The identity carries `ORGANON_SANDBOX_REPOSITORIES` (JSON: url, branch, path, hooks flag)
   instead of one URL and branch. The boot runner checks each out, a marker per path under
-  `/var/lib/superset/checkouts/`, and `checkout.ready` once all are in; a golden has the
+  `/var/lib/organon/checkouts/`, and `checkout.ready` once all are in; a golden has the
   markers stripped so a fork fetches its branch into the checkouts it inherited.
 - host-service seeds one project and one workspace row per repository. The primary's row
   carries the cloud workspace's id (the app opens on it, every fan-out keys on it); the others
@@ -72,7 +72,7 @@ installation, with a refresh that resyncs it), config location (none or one of t
 repositories), scope, then "Skip and save" or "Start agent". "Start agent" saves the
 environment and creates a cloud workspace on it with the onboarding prompt
 (`ENVIRONMENT_ONBOARDING_PROMPT`): the agent installs what the project needs, writes
-`.superset/config.json` hooks, and lists the secrets it lacks; the person watches in the
+`.organon/config.json` hooks, and lists the secrets it lacks; the person watches in the
 terminal and desktop, and promotes the result to a golden from the sidebar when it runs.
 
 The new-workspace form: for an environment with repositories the pill names them; for one
@@ -100,7 +100,7 @@ the multi-repo runner. Records: the implementation checklist, PR 6.
 - **One migration.** The branch's six incremental migrations were regenerated into
   `0115_cloud_environments_repositories` before `main`.
 
-## TODO: `.superset/config.json` for cloud
+## TODO: `.organon/config.json` for cloud
 
 The file grew `start` and `ports` beside the local `setup`, `teardown` and `run` as flat keys.
 It wants a redesign that makes the cloud part explicit (Satya 2026-09-14): which keys run where,

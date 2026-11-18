@@ -3,7 +3,7 @@ import { readSettingsRow } from "./settings";
 import { writeSettings } from "./settings/local-settings";
 import {
 	createLocalSettingsDb,
-	withTempSupersetHome,
+	withTempOrganonHome,
 } from "./settings/test-helpers";
 import {
 	createTerminalScript,
@@ -14,7 +14,7 @@ import {
 	updateTerminalScript,
 } from "./terminal-scripts";
 
-const home = withTempSupersetHome("superset-cli-scripts-");
+const home = withTempOrganonHome("organon-cli-scripts-");
 
 beforeEach(() => {
 	createLocalSettingsDb(home.dir);

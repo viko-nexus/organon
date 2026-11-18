@@ -1,17 +1,17 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { Button } from "@superset/ui/button";
+import { errorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Input } from "@superset/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { RadioGroup, RadioGroupItem } from "@superset/ui/radio-group";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/dialog";
+import { Input } from "@organon/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import { RadioGroup, RadioGroupItem } from "@organon/ui/radio-group";
+import { toast } from "@organon/ui/sonner";
 import { useEffect, useId, useRef, useState } from "react";
 import {
 	LuArrowLeft,
@@ -81,7 +81,7 @@ interface AddAccountDialogProps {
  * Two credential-free sign-in flows: adding another agent account as a
  * separate profile dir, or re-signing an existing login (a profile, or the
  * system default). Either way the user runs the agent's own login in a
- * terminal and we only watch local state for the result — Superset never
+ * terminal and we only watch local state for the result — Organon never
  * handles the credentials (see usage/default-account.ts). A new profile can
  * be a subscription (quota shows here) or API-billed (pay per token through
  * the provider's console; the key stays inside the CLI).

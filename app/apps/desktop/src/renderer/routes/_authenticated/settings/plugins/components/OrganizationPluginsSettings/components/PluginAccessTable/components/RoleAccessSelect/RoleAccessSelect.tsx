@@ -2,14 +2,14 @@ import { useLingui } from "@lingui/react/macro";
 import {
 	ORGANIZATION_PLUGIN_ACCESS,
 	type OrganizationPluginAccess,
-} from "@superset/shared/plugins";
+} from "@organon/shared/plugins";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
+} from "@organon/ui/select";
 
 interface RoleAccessSelectProps {
 	value: OrganizationPluginAccess;

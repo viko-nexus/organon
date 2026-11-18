@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { SelectUser } from "@superset/db/schema";
-import { Avatar } from "@superset/ui/atoms/Avatar";
+import type { SelectUser } from "@organon/db/schema";
+import { Avatar } from "@organon/ui/atoms/Avatar";
 import {
 	Command,
 	CommandEmpty,
@@ -9,8 +9,8 @@ import {
 	CommandItem,
 	CommandList,
 	CommandSeparator,
-} from "@superset/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+} from "@organon/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { useMemo, useState } from "react";
 import {
 	HiCheck,

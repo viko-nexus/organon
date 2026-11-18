@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { cloudWorkspaces, environments } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { cloudWorkspaces, environments } from "@organon/db/schema";
 import { APIError, Sandbox } from "@vercel/sandbox";
 import { and, eq } from "drizzle-orm";
 

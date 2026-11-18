@@ -1,7 +1,7 @@
 import {
 	tagFolderScopeInputSchema,
 	workspaceTagInputSchema,
-} from "@superset/shared/workspace-tags";
+} from "@organon/shared/workspace-tags";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {

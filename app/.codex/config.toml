@@ -1,5 +1,5 @@
-[mcp_servers.superset]
-url = "https://api.superset.sh/api/v2/agent/mcp"
+[mcp_servers.organon]
+url = "http://127.0.0.1:4890/api/v2/agent/mcp"
 
 [mcp_servers.expo-mcp]
 url = "https://mcp.expo.dev/mcp"

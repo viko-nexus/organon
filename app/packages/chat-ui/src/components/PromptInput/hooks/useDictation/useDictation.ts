@@ -1,7 +1,7 @@
 "use client";
 
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { i18n } from "@organon/i18n";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import type { PromptInputDictationError } from "../../types";
 import { DictationError } from "../../utils/dictationError";

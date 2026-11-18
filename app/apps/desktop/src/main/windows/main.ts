@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
-import * as Sentry from "@sentry/electron/main";
 import type { BrowserWindow } from "electron";
 import { app, nativeTheme } from "electron";
 import log from "electron-log/main";
@@ -468,12 +467,8 @@ export async function createPlatformWindow({
 		// in a future version reports by default. Silence has to be opted into
 		// one reason at a time, so a new crash mode is never lost to this filter.
 		if (!isExpectedRendererExit(details.reason)) {
-			Sentry.captureMessage(`renderer process gone (${details.reason})`, {
-				level: "error",
-				tags: {
-					renderer_gone_reason: details.reason,
-					renderer_gone_exit_code: String(details.exitCode),
-				},
+			log.error(`[main-window] renderer process gone (${details.reason})`, {
+				exitCode: details.exitCode,
 			});
 		}
 	});

@@ -110,7 +110,7 @@ transaction already holds, including any on the auth tables.
 live integrations read as disconnected until `packages/trpc/scripts/backfill-connections.ts` ran.
 
 CI cannot catch this: unit tests mock the lookup layer
-(`mock.module("@superset/trpc/connectors", ...)`). Ship the backfill with the schema change.
+(`mock.module("@organon/trpc/connectors", ...)`). Ship the backfill with the schema change.
 
 ## Rehearse on a Neon branch of production, under load
 

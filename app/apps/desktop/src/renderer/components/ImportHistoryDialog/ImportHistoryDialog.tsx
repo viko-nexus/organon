@@ -1,7 +1,7 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Checkbox } from "@superset/ui/checkbox";
+import { Button } from "@organon/ui/button";
+import { Checkbox } from "@organon/ui/checkbox";
 import {
 	Dialog,
 	DialogContent,
@@ -9,11 +9,11 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { getBrowserLogo } from "@superset/ui/icons/browser-icons";
-import { Label } from "@superset/ui/label";
-import { RadioGroup, RadioGroupItem } from "@superset/ui/radio-group";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/dialog";
+import { getBrowserLogo } from "@organon/ui/icons/browser-icons";
+import { Label } from "@organon/ui/label";
+import { RadioGroup, RadioGroupItem } from "@organon/ui/radio-group";
+import { toast } from "@organon/ui/sonner";
 import { useCallback, useEffect, useState } from "react";
 import type { IconType } from "react-icons";
 import { SiArc } from "react-icons/si";
@@ -221,7 +221,7 @@ export function ImportHistoryDialog({
 					<DialogDescription>
 						<Trans>
 							Copy your browsing history and logins from another browser into
-							Paradev. Your original browser isn't changed.
+							Organon. Your original browser isn't changed.
 						</Trans>
 					</DialogDescription>
 				</DialogHeader>
@@ -236,7 +236,7 @@ export function ImportHistoryDialog({
 					<div className="flex flex-col gap-3 py-2 text-sm">
 						<p className="text-muted-foreground">
 							<Trans>
-								Paradev needs Full Disk Access to read another browser's data.
+								Organon needs Full Disk Access to read another browser's data.
 								Grant it in System Settings, then check again.
 							</Trans>
 						</p>

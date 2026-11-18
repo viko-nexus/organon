@@ -1,4 +1,4 @@
-import { CLIError, string, table } from "@superset/cli-framework";
+import { CLIError, string, table } from "@organon/cli-framework";
 import { command } from "../../../../lib/command";
 import { linearTeam, linearWorkspace } from "../../linear";
 import {
@@ -38,7 +38,7 @@ export default command({
 			);
 		}
 		if (options.team) {
-			throw new CLIError("Paradev statuses are shared by every team");
+			throw new CLIError("Organon statuses are shared by every team");
 		}
 		return ctx.api.task.statuses.list.query();
 	},

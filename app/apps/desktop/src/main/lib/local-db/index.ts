@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { chmodSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import * as schema from "@superset/local-db";
-import { runMigrations } from "@superset/shared/sqlite-migrations";
+import * as schema from "@organon/local-db";
+import { runMigrations } from "@organon/shared/sqlite-migrations";
 
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
@@ -10,15 +10,14 @@ import { app } from "electron";
 import { validate as uuidValidate, version as uuidVersion } from "uuid";
 import { env } from "../../env.main";
 import {
-	ensureSupersetHomeDirExists,
-	SUPERSET_HOME_DIR,
-	SUPERSET_SENSITIVE_FILE_MODE,
+	ensureOrganonHomeDirExists,
+	ORGANON_HOME_DIR,
+	ORGANON_SENSITIVE_FILE_MODE,
 } from "../app-environment";
-import { applyLegacyHomeMove } from "./legacy-home-paths";
 
-const DB_PATH = join(SUPERSET_HOME_DIR, "local.db");
+const DB_PATH = join(ORGANON_HOME_DIR, "local.db");
 
-ensureSupersetHomeDirExists();
+ensureOrganonHomeDirExists();
 
 /**
  * Gets the migrations directory path.
@@ -78,7 +77,7 @@ const migrationsFolder = getMigrationsDirectory();
 
 const sqlite = new Database(DB_PATH);
 try {
-	chmodSync(DB_PATH, SUPERSET_SENSITIVE_FILE_MODE);
+	chmodSync(DB_PATH, ORGANON_SENSITIVE_FILE_MODE);
 } catch {
 	// Best-effort; directory permissions should still protect the DB.
 }
@@ -103,7 +102,5 @@ try {
 }
 
 console.log("[local-db] Migrations complete");
-
-void applyLegacyHomeMove(sqlite, localDb, SUPERSET_HOME_DIR);
 
 export type LocalDb = typeof localDb;

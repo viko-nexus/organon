@@ -1,8 +1,8 @@
 {
 	"mcpServers": {
-		"superset": {
+		"organon": {
 			"command": "npx",
-			"args": ["-y", "mcp-remote", "https://api.superset.sh/api/v2/agent/mcp"]
+			"args": ["-y", "mcp-remote", "http://127.0.0.1:4890/api/v2/agent/mcp"]
 		},
 		"maestro": {
 			"command": "maestro",

@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
-import { toast } from "@superset/ui/sonner";
+import { DropdownMenuItem } from "@organon/ui/dropdown-menu";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import {
 	VscFolderOpened,

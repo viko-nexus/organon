@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { cn } from "@superset/ui/utils";
+import { useFormat } from "@organon/i18n/react";
+import { cn } from "@organon/ui/utils";
 import { Lock } from "lucide-react";
 import type { MouseEvent } from "react";
 import { useNow } from "renderer/hooks/useNow";

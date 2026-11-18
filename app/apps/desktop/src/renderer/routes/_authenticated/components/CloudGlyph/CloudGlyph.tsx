@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import "./cloud-glyph.css";
 
 const CLOUD_OUTLINE =

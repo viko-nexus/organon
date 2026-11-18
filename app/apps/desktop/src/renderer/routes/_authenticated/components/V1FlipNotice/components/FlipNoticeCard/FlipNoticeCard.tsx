@@ -1,6 +1,6 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui as useTranslation } from "@lingui/react";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import { TriangleAlert, X } from "lucide-react";
 import { lazy, type ReactNode, Suspense } from "react";
 

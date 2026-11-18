@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { env } from "renderer/env.renderer";
 import { parseGithubWorkItemUrl } from "../../utils/githubWorkItem";
-import { parseSupersetAppLink } from "../../utils/supersetAppLink";
+import { parseOrganonAppLink } from "../../utils/organonAppLink";
 import { ChatPreviewHoverCard } from "../ChatPreviewHoverCard";
 import { GithubWorkItemHoverCard } from "../GithubWorkItemHoverCard";
 import { WebsiteHoverCard } from "../WebsiteHoverCard";
@@ -23,7 +23,7 @@ export function LinkHoverCard({
 			</GithubWorkItemHoverCard>
 		);
 	}
-	const app = parseSupersetAppLink(link, WEB_URL);
+	const app = parseOrganonAppLink(link, WEB_URL);
 	if (app?.kind === "chat") {
 		return (
 			<ChatPreviewHoverCard

@@ -1,1 +1,0 @@
-export { ManifestWindow } from "./ManifestWindow";

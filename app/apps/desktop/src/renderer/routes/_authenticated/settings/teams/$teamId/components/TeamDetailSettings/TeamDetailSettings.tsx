@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { useFormat } from "@superset/i18n/react";
-import { Avatar } from "@superset/ui/atoms/Avatar";
-import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
+import { errorMessage } from "@organon/i18n/errors";
+import { useFormat } from "@organon/i18n/react";
+import { Avatar } from "@organon/ui/atoms/Avatar";
+import { Badge } from "@organon/ui/badge";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -11,11 +11,11 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
-import { Skeleton } from "@superset/ui/skeleton";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/dialog";
+import { Input } from "@organon/ui/input";
+import { Label } from "@organon/ui/label";
+import { Skeleton } from "@organon/ui/skeleton";
+import { toast } from "@organon/ui/sonner";
 import {
 	Table,
 	TableBody,
@@ -23,7 +23,7 @@ import {
 	TableHead,
 	TableHeader,
 	TableRow,
-} from "@superset/ui/table";
+} from "@organon/ui/table";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { HiArrowLeft } from "react-icons/hi2";

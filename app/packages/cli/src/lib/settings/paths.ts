@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { resolveAppHomeDir } from "@superset/agent-setup/paths";
+import { resolveAppHomeDir } from "@organon/agent-setup/paths";
 
 export function getLocalDbPath(): string {
 	return join(resolveAppHomeDir(), "local.db");

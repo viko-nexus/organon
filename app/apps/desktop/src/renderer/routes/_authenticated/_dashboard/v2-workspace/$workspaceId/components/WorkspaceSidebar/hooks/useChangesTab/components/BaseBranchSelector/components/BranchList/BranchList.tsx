@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ScrollArea } from "@superset/ui/scroll-area";
+import { ScrollArea } from "@organon/ui/scroll-area";
 import { Check } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Branch } from "../../../../types";

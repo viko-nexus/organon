@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import type { RouterOutputs } from "@superset/trpc";
+import type { RouterOutputs } from "@organon/trpc";
 import { DevAvatar } from "renderer/routes/_authenticated/_dashboard/components/DevAvatar";
 import { RightSidebarToggle } from "renderer/routes/_authenticated/_dashboard/components/RightSidebarToggle";
 import { WindowControlsInset } from "renderer/routes/_authenticated/_dashboard/components/WindowControlsInset";

@@ -12,8 +12,8 @@ import { electronTrpc } from "renderer/lib/electron-trpc";
 
 type MentionKind = "person" | "task" | "pull_request";
 
-const PERSON_PREFIX = "superset://users/";
-const TASK_PREFIX = "superset://tasks/";
+const PERSON_PREFIX = "organon://users/";
+const TASK_PREFIX = "organon://tasks/";
 const PULL_REQUEST_URL = /^https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+/;
 
 function RecordMentionChip({ node }: NodeViewProps) {
@@ -72,7 +72,7 @@ const escapeLabel = (text: string) =>
 
 /**
  * A person, task, or pull request named in a document. Stored as a markdown link so
- * the text reads plainly anywhere: people and tasks point at superset:// addresses,
+ * the text reads plainly anywhere: people and tasks point at organon:// addresses,
  * pull requests at their GitHub page.
  */
 export const RecordMentionNode = Node.create({

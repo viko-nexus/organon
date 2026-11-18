@@ -7,8 +7,8 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuShortcut,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/dropdown-menu";
+import { toast } from "@organon/ui/sonner";
 import {
 	Clipboard,
 	ExternalLink,

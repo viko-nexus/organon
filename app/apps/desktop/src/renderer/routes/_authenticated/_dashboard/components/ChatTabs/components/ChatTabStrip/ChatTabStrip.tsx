@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import type { RouterOutputs } from "@superset/trpc";
+import type { RouterOutputs } from "@organon/trpc";
 import { useRouter } from "@tanstack/react-router";
 import { createPortal } from "react-dom";
 import { LuHash, LuLock, LuMessageSquareText } from "react-icons/lu";

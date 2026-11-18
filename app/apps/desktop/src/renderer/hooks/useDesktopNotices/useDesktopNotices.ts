@@ -1,11 +1,11 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { BRAND } from "@superset/shared/brand";
+import { i18n } from "@organon/i18n";
+import { BRAND } from "@organon/shared/brand";
 import {
 	type DesktopNotice,
 	desktopVersionResponseSchema,
 	filterApplicableNotices,
-} from "@superset/shared/desktop-notices";
+} from "@organon/shared/desktop-notices";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo } from "react";
 import { env } from "renderer/env.renderer";

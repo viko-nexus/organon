@@ -8,7 +8,7 @@ import { selectProjectsToPlace } from "./selectProjectsToPlace";
 
 /**
  * Places every project this device's host serves into the sidebar exactly
- * once. Projects created outside the renderer (`superset projects create`,
+ * once. Projects created outside the renderer (`organon projects create`,
  * an import while the desktop was closed) have no placement row, and the
  * sidebar renders only placed projects — so without this they existed on
  * the host and nowhere else. Placement never depends on the project's

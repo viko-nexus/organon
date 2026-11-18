@@ -4,7 +4,7 @@ import {
 	familyForPlan,
 	machineSpec,
 	type PlanFamily,
-} from "@superset/shared/billing";
+} from "@organon/shared/billing";
 
 export interface EmailPlan {
 	family: string;

@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
-import { badgeVariants } from "@superset/ui/badge";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+import { badgeVariants } from "@organon/ui/badge";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { useState } from "react";
 import type { PullRequestMergeFlow } from "../../hooks/usePullRequestMergeFlow";
 import type {

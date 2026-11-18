@@ -1,4 +1,4 @@
-import type { CreatePaneInput, WorkspaceStore } from "@superset/panes";
+import type { CreatePaneInput, WorkspaceStore } from "@organon/panes";
 import type { PaneViewerData } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 import type { StoreApi } from "zustand/vanilla";
 

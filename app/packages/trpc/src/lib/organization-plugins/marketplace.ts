@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { isPluginTreePath } from "@superset/shared/plugins/bundle";
+import { isPluginTreePath } from "@organon/shared/plugins/bundle";
 
 export const MARKETPLACE_FILE = ".agent-marketplace.json";
 

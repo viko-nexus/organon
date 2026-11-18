@@ -5,11 +5,11 @@ import type {
 	Decision,
 	Item,
 	ToolCall,
-} from "@superset/chat/protocol";
-import { i18n } from "@superset/i18n";
-import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
-import { cn } from "@superset/ui/utils";
+} from "@organon/chat/protocol";
+import { i18n } from "@organon/i18n";
+import { Badge } from "@organon/ui/badge";
+import { Button } from "@organon/ui/button";
+import { cn } from "@organon/ui/utils";
 import { ShieldQuestion, SquareTerminal } from "lucide-react";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { useSessionMode } from "../../providers/SessionModeProvider";

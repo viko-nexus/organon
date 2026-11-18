@@ -1,8 +1,8 @@
 import type {
 	PluginCatalogEntry,
 	PluginCategory,
-} from "@superset/shared/plugins";
-import type { RouterOutputs } from "@superset/trpc";
+} from "@organon/shared/plugins";
+import type { RouterOutputs } from "@organon/trpc";
 import { useMemo } from "react";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";

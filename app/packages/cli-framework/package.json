@@ -1,5 +1,5 @@
 {
-	"name": "@superset/cli-framework",
+	"name": "@organon/cli-framework",
 	"version": "0.1.0",
 	"type": "module",
 	"bin": {
@@ -16,7 +16,7 @@
 		"test": "bun test"
 	},
 	"devDependencies": {
-		"@superset/typescript": "workspace:*",
+		"@organon/typescript": "workspace:*",
 		"bun-types": "1.4.3",
 		"typescript": "7.0.2"
 	}

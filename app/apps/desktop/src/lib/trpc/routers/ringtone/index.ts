@@ -1,6 +1,6 @@
 import type { ChildProcess } from "node:child_process";
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { i18n } from "@organon/i18n";
 import { TRPCError } from "@trpc/server";
 import type { BrowserWindow, OpenDialogOptions } from "electron";
 import { dialog } from "electron";
@@ -166,7 +166,7 @@ export const createRingtoneRouter = (getWindow: () => BrowserWindow | null) => {
 		}),
 
 		/**
-		 * Imports a custom ringtone file from disk and stores it in the Superset home assets directory.
+		 * Imports a custom ringtone file from disk and stores it in the Organon home assets directory.
 		 */
 		importCustom: publicProcedure.mutation(async () => {
 			const window = getWindow();

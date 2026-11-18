@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The bundle's runner. Installed with the bundle at /opt/superset/bundle/<sha>/,
-# run by the image build once and by superset-boot on every start. Every
+# The bundle's runner. Installed with the bundle at /opt/organon/bundle/<sha>/,
+# run by the image build once and by organon-boot on every start. Every
 # subcommand is idempotent and cheap when nothing changed: files and assets
 # are compared by hash sidecar, steps by version marker.
 #
@@ -14,11 +14,11 @@
 set -uo pipefail
 
 BUNDLE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONTRACT="${BUNDLE_DIR}/rootfs/etc/superset/contract.sh"
+CONTRACT="${BUNDLE_DIR}/rootfs/etc/organon/contract.sh"
 # shellcheck source=/dev/null
 . "$CONTRACT"
 
-STEPS_DIR="${SUPERSET_STEPS_DIR}"
+STEPS_DIR="${ORGANON_STEPS_DIR}"
 SENTINEL="${STEPS_DIR}/failure.env"
 SENTINEL_VERSION="1"
 MAX_CONSECUTIVE_FAILURES=3
@@ -52,7 +52,7 @@ apply_rootfs() {
 # globs the directory could pick it. A sidecar alone is a discarded archive.
 prune_media() {
 	local sidecar hash
-	for sidecar in "${SUPERSET_MEDIA_DIR}"/*.hash; do
+	for sidecar in "${ORGANON_MEDIA_DIR}"/*.hash; do
 		[ -f "$sidecar" ] || continue
 		hash="$(tr -d '\n\r' < "$sidecar")"
 		if ! grep -qF "$hash" "${BUNDLE_DIR}/assets.tsv"; then
@@ -70,7 +70,7 @@ fetch_rows() {
 	tmp="$(mktemp -d)"
 	changed="${tmp}/changed"
 	mkdir -p "$changed"
-	export SUPERSET_ASSET_BASE_URL SUPERSET_ASSET_TMP="$tmp" SUPERSET_ASSET_CHANGED="$changed" SUPERSET_ASSET_KEEP_DISCARDED="$keep_discarded"
+	export ORGANON_ASSET_BASE_URL ORGANON_ASSET_TMP="$tmp" ORGANON_ASSET_CHANGED="$changed" ORGANON_ASSET_KEEP_DISCARDED="$keep_discarded"
 	if ! xargs -r -d '\n' -P 16 -n 1 bash -c '
 set -euo pipefail
 line="$1"; tab=$'"'"'\t'"'"'
@@ -84,12 +84,12 @@ current=""
 if [ -f "$dest" ]; then
   if [ -f "${dest}.hash" ]; then current="$(tr -d "\n\r" < "${dest}.hash")"
   else current="$(sha256sum "$dest" | cut -d" " -f1)"; printf "%s" "$current" > "${dest}.hash"; fi
-elif [ -n "$discarded_by" ] && [ "$SUPERSET_ASSET_KEEP_DISCARDED" = 1 ] && [ -f "${dest}.hash" ]; then
+elif [ -n "$discarded_by" ] && [ "$ORGANON_ASSET_KEEP_DISCARDED" = 1 ] && [ -f "${dest}.hash" ]; then
   current="$(tr -d "\n\r" < "${dest}.hash")"
 fi
 [ "$current" = "$hash" ] && exit 0
-url="${SUPERSET_ASSET_BASE_URL}/${hash}${suffix}"
-out="$(mktemp "${SUPERSET_ASSET_TMP}/asset-XXXXXX")"
+url="${ORGANON_ASSET_BASE_URL}/${hash}${suffix}"
+out="$(mktemp "${ORGANON_ASSET_TMP}/asset-XXXXXX")"
 # A content-addressed URL never changes, so a 404 is a not-yet-published asset or an edge
 # that cached one before the upload landed; the retry after the plain fetch goes around it.
 curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors -o "$out" "$url" \
@@ -100,8 +100,8 @@ install -D -m "$mode" "$out" "$dest"
 rm -f "$out"
 printf "%s" "$hash" > "${dest}.hash"
 case "$dest" in
-  /usr/share/icons/*|/usr/share/pixmaps/*) touch "${SUPERSET_ASSET_CHANGED}/icons" ;;
-  /usr/share/fonts/*) touch "${SUPERSET_ASSET_CHANGED}/fonts" ;;
+  /usr/share/icons/*|/usr/share/pixmaps/*) touch "${ORGANON_ASSET_CHANGED}/icons" ;;
+  /usr/share/fonts/*) touch "${ORGANON_ASSET_CHANGED}/fonts" ;;
 esac
 echo "fetched ${dest}"
 ' _; then
@@ -150,7 +150,7 @@ run_step() {
 	local started
 	started="$(now_ms)"
 	log "step ${name} running (${version:0:12})"
-	if discarded_rows "$name" | fetch_rows 0 && SUPERSET_BUNDLE_DIR="$BUNDLE_DIR" bash "${BUNDLE_DIR}/steps/${name}.sh"; then
+	if discarded_rows "$name" | fetch_rows 0 && ORGANON_BUNDLE_DIR="$BUNDLE_DIR" bash "${BUNDLE_DIR}/steps/${name}.sh"; then
 		mkdir -p "$STEPS_DIR"
 		printf '%s\n' "$version" > "$marker"
 		discard_archives "$name"

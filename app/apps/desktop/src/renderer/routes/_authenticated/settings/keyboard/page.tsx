@@ -7,14 +7,14 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
-import { Kbd, KbdGroup } from "@superset/ui/kbd";
-import { Label } from "@superset/ui/label";
-import { toast } from "@superset/ui/sonner";
-import { Switch } from "@superset/ui/switch";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/alert-dialog";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
+import { Kbd, KbdGroup } from "@organon/ui/kbd";
+import { Label } from "@organon/ui/label";
+import { toast } from "@organon/ui/sonner";
+import { Switch } from "@organon/ui/switch";
+import { cn } from "@organon/ui/utils";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { HiMagnifyingGlass } from "react-icons/hi2";

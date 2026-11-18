@@ -1,10 +1,10 @@
 import { Trans } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
+import { useFormat } from "@organon/i18n/react";
 import {
 	PAGE_THUMBNAIL_HEIGHT,
 	PAGE_THUMBNAIL_WIDTH,
-} from "@superset/shared/usercontent";
-import { cn } from "@superset/ui/utils";
+} from "@organon/shared/usercontent";
+import { cn } from "@organon/ui/utils";
 import { FileText } from "lucide-react";
 import { type MouseEvent, useState } from "react";
 import { useNow } from "renderer/hooks/useNow";

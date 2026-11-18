@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { WorkspaceStore } from "@superset/panes";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { workspaceTrpc } from "@superset/workspace-client";
+import type { WorkspaceStore } from "@organon/panes";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { LuArrowRight, LuArrowUpRight } from "react-icons/lu";
 import { usePullRequestLinkPolicy } from "renderer/lib/clickPolicy";
 import { openPullRequestInBrowser } from "renderer/lib/github/openPullRequestInBrowser";

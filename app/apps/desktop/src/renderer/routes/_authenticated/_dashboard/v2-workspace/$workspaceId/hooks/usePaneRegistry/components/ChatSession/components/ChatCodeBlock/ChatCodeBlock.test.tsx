@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, expect, mock, test } from "bun:test";
-import { ChatMarkdown } from "@superset/chat-ui/ChatMarkdown";
+import { ChatMarkdown } from "@organon/chat-ui/ChatMarkdown";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import {
 	ChatPaneActionsProvider,

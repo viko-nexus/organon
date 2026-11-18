@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import type { CloudWorkspaceStatus } from "@superset/db/schema";
-import { cloudWorkspaces } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import type { CloudWorkspaceStatus } from "@organon/db/schema";
+import { cloudWorkspaces } from "@organon/db/schema";
 import { and, eq, inArray } from "drizzle-orm";
 
 /**

@@ -83,7 +83,7 @@ export function readCodexChatGptToken({
 			id: 1,
 			method: "initialize",
 			params: {
-				clientInfo: { name: "superset", title: "Superset", version: "1" },
+				clientInfo: { name: "organon", title: "Organon", version: "1" },
 			},
 		});
 		write({ method: "initialized" });
@@ -158,8 +158,8 @@ export function createCodexTranscriber({
 			method: "POST",
 			headers: {
 				Authorization: `Bearer ${bearer}`,
-				originator: "superset",
-				"User-Agent": "Superset",
+				originator: "organon",
+				"User-Agent": "Organon",
 			},
 			body: form,
 			signal: AbortSignal.any([

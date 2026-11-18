@@ -2,18 +2,18 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildTree, CLIError, routeCommand } from "@superset/cli-framework";
+import { buildTree, CLIError, routeCommand } from "@organon/cli-framework";
 
-const previousHome = process.env.SUPERSET_HOME_DIR;
-const home = mkdtempSync(join(tmpdir(), "superset-ws-archive-"));
-process.env.SUPERSET_HOME_DIR = home;
+const previousHome = process.env.ORGANON_HOME_DIR;
+const home = mkdtempSync(join(tmpdir(), "organon-ws-archive-"));
+process.env.ORGANON_HOME_DIR = home;
 
 const { default: archiveCommand } = await import("./command");
 const { default: workspacesMeta } = await import("../meta");
 
 afterAll(() => {
-	if (previousHome === undefined) delete process.env.SUPERSET_HOME_DIR;
-	else process.env.SUPERSET_HOME_DIR = previousHome;
+	if (previousHome === undefined) delete process.env.ORGANON_HOME_DIR;
+	else process.env.ORGANON_HOME_DIR = previousHome;
 	rmSync(home, { recursive: true, force: true });
 });
 

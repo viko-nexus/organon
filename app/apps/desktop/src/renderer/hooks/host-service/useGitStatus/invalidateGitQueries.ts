@@ -1,7 +1,7 @@
 import type {
 	GitChangedPayload,
 	workspaceTrpc,
-} from "@superset/workspace-client";
+} from "@organon/workspace-client";
 import { isDiffPatchQueryAffected } from "renderer/lib/diffPatchQuery";
 
 type GitUtils = Pick<

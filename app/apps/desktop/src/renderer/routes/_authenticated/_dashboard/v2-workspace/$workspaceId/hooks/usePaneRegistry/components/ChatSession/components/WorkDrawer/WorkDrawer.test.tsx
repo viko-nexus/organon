@@ -1,5 +1,5 @@
 import { afterEach, expect, mock, test } from "bun:test";
-import type { UserContent, UserMessage } from "@superset/chat/protocol";
+import type { UserContent, UserMessage } from "@organon/chat/protocol";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { type ComponentProps, useRef } from "react";
 import { useDrawerEntry } from "../Composer/hooks/useDrawerEntry";

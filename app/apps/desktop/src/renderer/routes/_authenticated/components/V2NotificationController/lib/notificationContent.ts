@@ -1,13 +1,13 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { i18n } from "@organon/i18n";
 import {
 	AGENT_IDENTITY_LABELS,
 	type AgentIdentityId,
-} from "@superset/shared/agent-catalog";
+} from "@organon/shared/agent-catalog";
 import type {
 	AgentIdentity,
 	AgentLifecyclePayload,
-} from "@superset/workspace-client";
+} from "@organon/workspace-client";
 
 import stripAnsi from "strip-ansi";
 

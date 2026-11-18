@@ -1,5 +1,0 @@
-{
-	"title": "Plugins",
-	"icon": "Puzzle",
-	"pages": ["overview", "available", "build-a-plugin", "organization-plugins"]
-}

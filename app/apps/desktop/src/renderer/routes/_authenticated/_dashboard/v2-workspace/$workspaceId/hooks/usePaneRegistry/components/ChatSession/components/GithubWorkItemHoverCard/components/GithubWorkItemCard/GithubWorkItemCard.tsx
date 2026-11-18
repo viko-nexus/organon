@@ -1,7 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { formatRelativeTime } from "@superset/i18n/format";
-import { cn } from "@superset/ui/utils";
+import { formatRelativeTime } from "@organon/i18n/format";
+import { cn } from "@organon/ui/utils";
 import {
 	CircleCheck,
 	CircleDot,

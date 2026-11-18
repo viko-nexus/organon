@@ -1,7 +1,7 @@
 import {
 	INTEGRATIONS,
 	type IntegrationProvider,
-} from "@superset/shared/integrations";
+} from "@organon/shared/integrations";
 import type { SettingsSection } from "renderer/stores/settings-state";
 
 export const SETTING_ITEM_ID = {
@@ -44,7 +44,7 @@ export const SETTING_ITEM_ID = {
 	BEHAVIOR_CHANGES_OPEN_TARGET: "behavior-changes-open-target",
 	BEHAVIOR_RESOURCE_MONITOR: "behavior-resource-monitor",
 	BEHAVIOR_DICTATION: "behavior-dictation",
-	BEHAVIOR_PARADEV_ANYWHERE: "behavior-paradev-anywhere",
+	BEHAVIOR_ORGANON_ANYWHERE: "behavior-organon-anywhere",
 	USAGE_IN_SIDEBAR: "usage-in-sidebar",
 	BEHAVIOR_STAR_GITHUB: "behavior-star-github",
 
@@ -204,7 +204,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		id: SETTING_ITEM_ID.MOBILE_APP,
 		section: "mobile",
 		title: "Mobile",
-		description: "Use Paradev on your iPhone",
+		description: "Use Organon on your iPhone",
 		keywords: ["phone", "mobile", "qr", "scan", "ios", "app store"],
 	},
 	{
@@ -320,7 +320,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		id: SETTING_ITEM_ID.ORGANIZATION_TASK_TRACKER,
 		section: "organization",
 		title: "Track tasks in",
-		description: "Use Paradev tasks or your Linear issues",
+		description: "Use Organon tasks or your Linear issues",
 		keywords: [
 			"organization",
 			"tasks",
@@ -764,7 +764,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		section: "behavior",
 		title: "Dictation",
 		description:
-			"Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Paradev's servers.",
+			"Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Organon's servers.",
 		keywords: [
 			"dictation",
 			"dictate",
@@ -778,13 +778,13 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
-		id: SETTING_ITEM_ID.BEHAVIOR_PARADEV_ANYWHERE,
+		id: SETTING_ITEM_ID.BEHAVIOR_ORGANON_ANYWHERE,
 		section: "behavior",
-		title: "Use Paradev anywhere button",
+		title: "Use Organon anywhere button",
 		description:
 			"Show the sidebar button that links to Mobile, Cloud, the CLI and Self-hosted",
 		keywords: [
-			"use paradev anywhere",
+			"use organon anywhere",
 			"sidebar",
 			"button",
 			"hide",
@@ -833,7 +833,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 	{
 		id: SETTING_ITEM_ID.BEHAVIOR_STAR_GITHUB,
 		section: "behavior",
-		title: "Star Paradev on GitHub",
+		title: "Star Organon on GitHub",
 		description: "Support the project with a GitHub star",
 		keywords: [
 			"star",
@@ -892,7 +892,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"visible",
 			"show",
 			"hide",
-			"superset chat",
+			"organon chat",
 			"claude",
 			"codex",
 			"pi",
@@ -950,7 +950,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"variables",
 			"prompt",
 			"task",
-			"superset chat",
+			"organon chat",
 			"launch",
 		],
 	},
@@ -1651,7 +1651,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		section: "security",
 		title: "Allow remote access to this device via relay",
 		description:
-			"Controls whether other devices can reach your local host service through the Paradev relay",
+			"Controls whether other devices can reach your local host service through the Organon relay",
 		keywords: [
 			"security",
 			"relay",

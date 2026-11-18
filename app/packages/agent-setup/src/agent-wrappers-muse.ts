@@ -19,27 +19,27 @@ export function getMuseSettingsJsonPath(): string {
 	return path.join(configHome, "muse", "settings.json");
 }
 
-/** The Superset-owned hooks file Muse loads through `managed_hooks_path`. */
+/** The Organon-owned hooks file Muse loads through `managed_hooks_path`. */
 export function getMuseManagedHooksPath(): string {
 	return path.join(getHooksDir(), "muse", "hooks.json");
 }
 
 // Muse runs every hook with a cleared environment. Hooks declared in the
-// settings `hooks` block never see SUPERSET_*, so the notify command would
+// settings `hooks` block never see ORGANON_*, so the notify command would
 // no-op; hooks loaded from `managed_hooks_path` get exactly the variables
 // named in `managed_hooks_env_vars` (verified against Muse Code 1.1.1). These
 // are the ones the notify script reads; HOME is in Muse's own allowlist.
 export const MUSE_HOOK_ENV_VARS = [
-	"SUPERSET_HOME_DIR",
-	"SUPERSET_TERMINAL_ID",
-	"SUPERSET_TAB_ID",
-	"SUPERSET_PANE_ID",
-	"SUPERSET_WORKSPACE_ID",
-	"SUPERSET_AGENT_ID",
-	"SUPERSET_HOST_AGENT_HOOK_URL",
-	"SUPERSET_ENV",
-	"SUPERSET_DEBUG_HOOKS",
-	"SUPERSET_HOOK_DEBUG_LOG",
+	"ORGANON_HOME_DIR",
+	"ORGANON_TERMINAL_ID",
+	"ORGANON_TAB_ID",
+	"ORGANON_PANE_ID",
+	"ORGANON_WORKSPACE_ID",
+	"ORGANON_AGENT_ID",
+	"ORGANON_HOST_AGENT_HOOK_URL",
+	"ORGANON_ENV",
+	"ORGANON_DEBUG_HOOKS",
+	"ORGANON_HOOK_DEBUG_LOG",
 	"NODE_ENV",
 ] as const;
 
@@ -77,12 +77,12 @@ export function createMuseManagedHooksFile(): void {
 	);
 }
 
-const SUPERSET_OWNED_MUSE_HOOKS_PATTERN =
-	/\/(?:\.(?:superset|paradev)(?:-[^/'"\s\\]+)?|(?:paradev|superset)-dev-data)\/hooks\/muse\/hooks\.json$/;
+const ORGANON_OWNED_MUSE_HOOKS_PATTERN =
+	/\/(?:\.(?:organon|organon)(?:-[^/'"\s\\]+)?|(?:organon|organon)-dev-data)\/hooks\/muse\/hooks\.json$/;
 
-function isSupersetOwnedMuseHooksPath(value: unknown): value is string {
+function isOrganonOwnedMuseHooksPath(value: unknown): value is string {
 	return (
-		typeof value === "string" && SUPERSET_OWNED_MUSE_HOOKS_PATTERN.test(value)
+		typeof value === "string" && ORGANON_OWNED_MUSE_HOOKS_PATTERN.test(value)
 	);
 }
 
@@ -107,9 +107,9 @@ function stringList(value: unknown): string[] {
 }
 
 /**
- * Merges Superset's `managed_hooks_path` and env allowlist into an existing
+ * Merges Organon's `managed_hooks_path` and env allowlist into an existing
  * settings document, preserving everything else. Returns null when the file
- * is unparseable or `managed_hooks_path` already points at a file Superset
+ * is unparseable or `managed_hooks_path` already points at a file Organon
  * does not own — that slot is single-valued and a user's or enterprise's
  * managed hooks must not be replaced.
  */
@@ -123,7 +123,7 @@ export function getMuseSettingsJsonContent(
 	if (
 		typeof current === "string" &&
 		current !== managedHooksPath &&
-		!isSupersetOwnedMuseHooksPath(current)
+		!isOrganonOwnedMuseHooksPath(current)
 	) {
 		return null;
 	}
@@ -144,7 +144,7 @@ export function getMuseSettingsJsonWithoutManagedHooks(
 	const root = parseSettingsRoot(existingRaw);
 	if (root === null) return null;
 	let changed = false;
-	if (isSupersetOwnedMuseHooksPath(root.managed_hooks_path)) {
+	if (isOrganonOwnedMuseHooksPath(root.managed_hooks_path)) {
 		delete root.managed_hooks_path;
 		changed = true;
 	}
@@ -184,8 +184,8 @@ export function createMuseSettingsJson(): void {
 	);
 }
 
-/** Drops Superset's pointer and env names from settings.json; the hooks file
- * under Superset home stays, inert without the pointer. No-op when the file
+/** Drops Organon's pointer and env names from settings.json; the hooks file
+ * under Organon home stays, inert without the pointer. No-op when the file
  * does not exist — teardown must never create config files. */
 export function removeMuseManagedHooks(): void {
 	const settingsPath = getMuseSettingsJsonPath();
@@ -198,10 +198,10 @@ export function removeMuseManagedHooks(): void {
 	const content = getMuseSettingsJsonWithoutManagedHooks(raw);
 	if (content === null) return;
 	fs.writeFileSync(settingsPath, content, { mode: 0o644 });
-	console.log("[agent-setup] Removed Paradev hooks from Muse settings.json");
+	console.log("[agent-setup] Removed Organon hooks from Muse settings.json");
 }
 
-/** Forwards SUPERSET_* env into the agent process tree; hooks live in the
+/** Forwards ORGANON_* env into the agent process tree; hooks live in the
  * managed hooks file (createMuseManagedHooksFile). */
 export function createMuseWrapper(): void {
 	const script = buildWrapperScript("muse", 'exec "$REAL_BIN" "$@"', {

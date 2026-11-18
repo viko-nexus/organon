@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { ORGANIZATION_HEADER } from "@superset/shared/constants";
+import { ORGANIZATION_HEADER } from "@organon/shared/constants";
 import mcpHeadersCommand from "./command";
 
 let previousOrgOverride: string | undefined;
@@ -14,19 +14,19 @@ function invoke(config: { organizationId?: string } = {}) {
 }
 
 beforeEach(() => {
-	previousOrgOverride = process.env.SUPERSET_ORGANIZATION_ID;
-	delete process.env.SUPERSET_ORGANIZATION_ID;
+	previousOrgOverride = process.env.ORGANON_ORGANIZATION_ID;
+	delete process.env.ORGANON_ORGANIZATION_ID;
 });
 
 afterEach(() => {
 	if (previousOrgOverride === undefined)
-		delete process.env.SUPERSET_ORGANIZATION_ID;
-	else process.env.SUPERSET_ORGANIZATION_ID = previousOrgOverride;
+		delete process.env.ORGANON_ORGANIZATION_ID;
+	else process.env.ORGANON_ORGANIZATION_ID = previousOrgOverride;
 });
 
 describe("auth mcp-headers", () => {
 	test("names the terminal's organization, so a multi-org session token is accepted", async () => {
-		process.env.SUPERSET_ORGANIZATION_ID = "org-terminal";
+		process.env.ORGANON_ORGANIZATION_ID = "org-terminal";
 		const result = await invoke({ organizationId: "org-config" });
 
 		expect(result.data).toEqual({

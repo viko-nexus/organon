@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import type { TaskPriority } from "@superset/db/enums";
+import type { TaskPriority } from "@organon/db/enums";
 
 export function usePriorityLabels(): Record<TaskPriority, string> {
 	const { t } = useLingui();

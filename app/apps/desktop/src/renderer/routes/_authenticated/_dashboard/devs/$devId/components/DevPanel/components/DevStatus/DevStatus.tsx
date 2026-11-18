@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { RouterOutputs } from "@superset/trpc";
-import { WaveSpinner } from "@superset/ui/atoms/WaveSpinner";
+import type { RouterOutputs } from "@organon/trpc";
+import { WaveSpinner } from "@organon/ui/atoms/WaveSpinner";
 
 type Dev = RouterOutputs["agent"]["get"];
 

@@ -1,10 +1,10 @@
-import type { TaskProjectState } from "@superset/db/schema";
+import type { TaskProjectState } from "@organon/db/schema";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import type { ReactNode } from "react";
 import { LuCheck } from "react-icons/lu";
 import {

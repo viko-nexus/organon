@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { AppRouter } from "@superset/trpc";
+import type { AppRouter } from "@organon/trpc";
 import type { TRPCLink } from "@trpc/client";
 
 (
@@ -16,7 +16,7 @@ describe("SetupSessionHeader", () => {
 	test("names the environment being set up", async () => {
 		const link: TRPCLink<AppRouter> = () => () =>
 			observable((observer) => {
-				observer.next({ result: { data: { id: "env-1", name: "superset" } } });
+				observer.next({ result: { data: { id: "env-1", name: "organon" } } });
 				observer.complete();
 			});
 		const view = render(
@@ -28,7 +28,7 @@ describe("SetupSessionHeader", () => {
 			</cloudTrpc.Provider>,
 		);
 		expect(view.container.textContent).toContain("Cloud environment setup");
-		await view.findByText("superset");
+		await view.findByText("organon");
 		cleanup();
 	});
 });

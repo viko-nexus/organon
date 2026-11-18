@@ -1,13 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { Button } from "@superset/ui/button";
-import { Label } from "@superset/ui/label";
-import { Switch } from "@superset/ui/switch";
-import { cn } from "@superset/ui/utils";
-import { useFeatureFlagEnabled } from "posthog-js/react";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { Button } from "@organon/ui/button";
+import { Label } from "@organon/ui/label";
+import { Switch } from "@organon/ui/switch";
+import { cn } from "@organon/ui/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HiArrowPath, HiCheck, HiPlay, HiPlus, HiStop } from "react-icons/hi2";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 import {

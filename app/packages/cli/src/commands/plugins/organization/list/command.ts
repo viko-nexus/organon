@@ -1,4 +1,4 @@
-import { table } from "@superset/cli-framework";
+import { table } from "@organon/cli-framework";
 import { command } from "../../../../lib/command";
 
 export default command({
@@ -25,7 +25,7 @@ export default command({
 			})),
 			message: plugins.length
 				? `${plugins.length} plugin${plugins.length === 1 ? "" : "s"}.`
-				: "Your organization has no plugins. Sync them from a repository: superset plugins organization sources add <owner/repo>",
+				: "Your organization has no plugins. Sync them from a repository: organon plugins organization sources add <owner/repo>",
 		};
 	},
 });

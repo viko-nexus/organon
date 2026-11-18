@@ -5,8 +5,8 @@ import {
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+} from "@organon/ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import type { BrowserExtension } from "main/lib/browser/extension-host/browser-extensions";
 import { useEffect, useRef, useState } from "react";
 import { TbPlus, TbPuzzle } from "react-icons/tb";

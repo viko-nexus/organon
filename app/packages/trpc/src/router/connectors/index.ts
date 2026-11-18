@@ -1,10 +1,10 @@
-import { db } from "@superset/db/client";
-import { connections } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { connections } from "@organon/db/schema";
 import {
 	CONNECTOR_SLUGS,
 	type ConnectorMethod,
 	getConnector,
-} from "@superset/shared/connectors";
+} from "@organon/shared/connectors";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { TRPCError } from "@trpc/server";
 import { and, eq, isNull, or } from "drizzle-orm";

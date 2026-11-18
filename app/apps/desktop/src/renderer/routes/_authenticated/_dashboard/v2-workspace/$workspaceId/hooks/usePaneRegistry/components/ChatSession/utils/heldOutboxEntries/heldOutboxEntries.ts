@@ -1,5 +1,5 @@
-import type { OutboxEntry, StoredItem } from "@superset/chat/core";
-import type { UserContent } from "@superset/chat/protocol";
+import type { OutboxEntry, StoredItem } from "@organon/chat/core";
+import type { UserContent } from "@organon/chat/protocol";
 import { hasUserMessage } from "../hasUserMessage";
 
 export function heldOutboxEntries(

@@ -59,7 +59,7 @@
 <div class="facts"><span>Size <b>small</b></span><span>Risk <b>none, read-only</b></span><span>Files <b>packages/sandbox/src/image.ts, new src/inventory.ts</b></span></div>
 <p>Two numbers define "thin" and we record neither today. The image build prints its size and layers, and a script lists every snapshot with its size and parent. The second also answers whether a workspace snapshot is a delta over its golden, which decides how much the image PRs matter per workspace.</p>
 <pre><code>// image.ts, after a --local build
-layers = docker history superset-sandbox:local --no-trunc --format json
+layers = docker history organon-sandbox:local --no-trunc --format json
 print table(layers: createdBy[0..80], size)
 print "image total", docker image inspect .Size
 // release.ts: write { bundleSha, imageBytes } into the release record
@@ -83,10 +83,10 @@ print workspaces sorted by sizeBytes desc, top 20
 <article id="pr1">
 <h3>1. Drop staged archives after their step consumes them</h3>
 <div class="facts"><span>Saves <b>~0.55 GB</b></span><span>Size <b>medium</b></span><span>Risk <b>boot re-downloads if wrong</b></span><span>Files <b>bundle/setup, bundle/steps/*.sh, manifest.ts</b></span></div>
-<p><code>sync-assets</code> keeps the codex tar, the Chrome deb, the host-service tar and the pdev tar in <code>media/</code> after they are unpacked. It skips a download only when the file exists and its <code>.hash</code> sidecar matches. Make the sidecar sufficient for archives a step consumes, and let the step delete the archive when it succeeds. The claude and superset binaries run in place and stay.</p>
+<p><code>sync-assets</code> keeps the codex tar, the Chrome deb, the host-service tar and the pdev tar in <code>media/</code> after they are unpacked. It skips a download only when the file exists and its <code>.hash</code> sidecar matches. Make the sidecar sufficient for archives a step consumes, and let the step delete the archive when it succeeds. The claude and organon binaries run in place and stay.</p>
 <pre><code># manifest.ts: each asset row gains consume = true | false
 #   true:  chrome .deb, codex .tar.gz, host-service .tar.gz, pdev .tar.gz, theme tars
-#   false: claude, superset (executed from media/), fonts, icons
+#   false: claude, organon (executed from media/), fonts, icons
 
 # setup: sync_assets, per row
 if consume and read(dest.hash) == hash and not exists(dest):
@@ -140,7 +140,7 @@ update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-16 100
 <article id="pr5">
 <h3>5. Host-service runtime diet (SUPER-1910, rewritten)</h3>
 <div class="facts"><span>Saves <b>~40 MB, and 265 MB on boxes that have updated</b></span><span>Size <b>two small PRs and one investigation</b></span><span>Files <b>packages/sandbox/src/assets/produce.ts, install-host.sh</b></span></div>
-<p>SUPER-1910 says 766 MB of the image is host-service's unused import graph. That is fixed: the code is now one 6.4 MB bundle. The runtime at <code>/opt/superset/host</code> is 265 MB, and this is what is in it:</p>
+<p>SUPER-1910 says 766 MB of the image is host-service's unused import graph. That is fixed: the code is now one 6.4 MB bundle. The runtime at <code>/opt/organon/host</code> is 265 MB, and this is what is in it:</p>
 <div class="tablewrap"><table>
 <thead><tr><th>Part</th><th>MB</th><th>Note</th></tr></thead>
 <tbody>
@@ -189,8 +189,8 @@ const INHERITED_IDENTITY = [
 async function releaseSwap(sandbox):
     // best effort, bounded: a box that cannot page back in is about to stop anyway
     await sandbox.runCommand({ sudo: true, cmd: "bash", args: ["-c", `
-        kill "$(cat /run/superset/memguard.pid)" 2>/dev/null      # or it grows swap again
-        for f in /var/swap/superset-*; do
+        kill "$(cat /run/organon/memguard.pid)" 2>/dev/null      # or it grows swap again
+        for f in /var/swap/organon-*; do
             timeout 20 swapoff "$f" 2>/dev/null
             rm -f "$f"                                            # unlinked even if still in use
         done
@@ -216,15 +216,15 @@ promoteSandboxToEnvironment:
 
 <article id="pr7">
 <h3>7. No swap at the idle stop</h3>
-<div class="facts"><span>Saves <b>the same, for the common case</b></span><span>Size <b>medium</b></span><span>Risk <b>reaps user processes minutes before the stop</b></span><span>Files <b>superset-memguard, sandbox-expiry.ts, a bundle release</b></span></div>
+<div class="facts"><span>Saves <b>the same, for the common case</b></span><span>Size <b>medium</b></span><span>Risk <b>reaps user processes minutes before the stop</b></span><span>Files <b>organon-memguard, sandbox-expiry.ts, a bundle release</b></span></div>
 <p>Most stops are the platform's idle timeout, and the API only observes them afterwards. The box does not know when its session ends. The API does, every time it records the box awake, so it tells the box and memguard drains swap as the deadline approaches.</p>
 <pre><code>// sandbox-expiry.ts: recordSandboxAwake(row, { expiresAt, sessionId })
-+ await writeFile(sandbox, "/run/superset/expires-at", String(expiresAt.getTime()))
++ await writeFile(sandbox, "/run/organon/expires-at", String(expiresAt.getTime()))
   // fire and forget; a box on an older bundle ignores the file
 
-# superset-memguard, in the main loop
+# organon-memguard, in the main loop
 DRAIN_BEFORE_S=180
-expires_ms = read /run/superset/expires-at or 0
+expires_ms = read /run/organon/expires-at or 0
 if expires_ms > 0 and now_ms > expires_ms - DRAIN_BEFORE_S*1000:
     draining = 1
 else:
@@ -280,7 +280,7 @@ record(box, "findmnt -no FSTYPE,SOURCE /workspace")                      // bloc
 record(box, "inotifywait probe: touch a file, expect an event")
 for label in ["cold", "warm"]:
     record(box, time("git -C /workspace/repo status"))
-    record(box, time("bun run typecheck --filter=@superset/trpc"))
+    record(box, time("bun run typecheck --filter=@organon/trpc"))
     record(box, time("find /workspace/repo/node_modules -type f | xargs cat > /dev/null"))   // worst case
 // stop, resume, repeat "cold" to see what a wake on a new host costs
 // second fork, second box, same timings: does the parent's cache serve a sibling?
@@ -307,7 +307,7 @@ provisionSandbox / wakeSandbox:
     Sandbox.fork({ sourceSandbox: golden, mounts: { "/data": drive }, ... })
     // mounts are fixed per session and not inherited by forks: pass them on every create and wake
 
-// 10c. Layout on the box (superset-boot)
+// 10c. Layout on the box (organon-boot)
 /data/workspace   -> bind or symlink to /workspace
 /data/home        -> ~/.bun  ~/.cache  ~/.config  ~/.claude  ~/.codex  ~/.npm  ~/.local  shell history
 managed env:  BUN_INSTALL_CACHE_DIR=/data/home/.bun/install/cache   // same filesystem as node_modules, hardlinks survive
@@ -358,7 +358,7 @@ await builder.stop()
 // vercel.ts: provisionSandbox, wakeSandbox
 mounts["/opt/agents"] = tools.snapshot()          // point in time; fixed for the session
 
-// superset-boot
+// organon-boot
 for entry in read(/opt/agents/manifest.json):
     ln -sfn /opt/agents/{entry.name}/{entry.sha}/{entry.bin} /usr/local/bin/{entry.name}
 if manifest missing: stamp "agents.unavailable"; continue      // fail open: the box still boots

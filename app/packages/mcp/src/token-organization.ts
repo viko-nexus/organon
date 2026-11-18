@@ -1,4 +1,4 @@
-import { ORGANIZATION_HEADER } from "@superset/shared/constants";
+import { ORGANIZATION_HEADER } from "@organon/shared/constants";
 
 export class TokenOrganizationError extends Error {}
 

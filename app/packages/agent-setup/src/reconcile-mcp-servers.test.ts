@@ -6,15 +6,15 @@ import { syncManagedMcpServers } from "./managed-mcp-servers";
 import { reconcileMcpServers } from "./reconcile-mcp-servers";
 
 let home: string;
-let supersetHome: string;
+let organonHome: string;
 
 const LINEAR = {
 	type: "http" as const,
-	url: "https://api.superset.sh/mcp/plugins/superset/linear",
+	url: "http://127.0.0.1:4890/mcp/plugins/organon/linear",
 };
 const NOTION = {
 	type: "http" as const,
-	url: "https://api.superset.sh/mcp/plugins/superset/notion",
+	url: "http://127.0.0.1:4890/mcp/plugins/organon/notion",
 };
 
 function claudeServers(): string[] {
@@ -26,7 +26,7 @@ function claudeServers(): string[] {
 }
 
 function pdevServers(): string[] {
-	const file = path.join(home, ".paradev", "agent", "mcp.json");
+	const file = path.join(home, ".organon", "agent", "mcp.json");
 	if (!fs.existsSync(file)) return [];
 	return Object.keys(
 		JSON.parse(fs.readFileSync(file, "utf-8")).mcpServers ?? {},
@@ -43,17 +43,17 @@ function codexServers(): string[] {
 
 beforeEach(() => {
 	home = fs.mkdtempSync(path.join(os.tmpdir(), "reconcile-home-"));
-	supersetHome = fs.mkdtempSync(path.join(os.tmpdir(), "reconcile-superset-"));
+	organonHome = fs.mkdtempSync(path.join(os.tmpdir(), "reconcile-organon-"));
 });
 
 afterEach(() => {
-	for (const dir of [home, supersetHome]) {
+	for (const dir of [home, organonHome]) {
 		fs.rmSync(dir, { recursive: true, force: true });
 	}
 });
 
 describe("reconcileMcpServers", () => {
-	const opts = () => ({ homeDir: home, supersetHomeDir: supersetHome });
+	const opts = () => ({ homeDir: home, organonHomeDir: organonHome });
 
 	test("writes the desired entries when they are missing", () => {
 		reconcileMcpServers({ linear: LINEAR }, opts());
@@ -63,7 +63,7 @@ describe("reconcileMcpServers", () => {
 
 	test("repairs pdev's config when the other agents are already configured", () => {
 		reconcileMcpServers({ linear: LINEAR }, opts());
-		fs.unlinkSync(path.join(home, ".paradev", "agent", "mcp.json"));
+		fs.unlinkSync(path.join(home, ".organon", "agent", "mcp.json"));
 		const reports = reconcileMcpServers({ linear: LINEAR }, opts());
 		expect(reports.find((report) => report.agent === "pdev")).toEqual({
 			agent: "pdev",
@@ -81,7 +81,7 @@ describe("reconcileMcpServers", () => {
 	});
 
 	test("does not report a matching pdev user alias as stale", () => {
-		const file = path.join(home, ".paradev", "agent", "mcp.json");
+		const file = path.join(home, ".organon", "agent", "mcp.json");
 		fs.mkdirSync(path.dirname(file), { recursive: true });
 		const config = JSON.stringify({ mcpServers: { customLinear: LINEAR } });
 		fs.writeFileSync(file, config);
@@ -141,7 +141,7 @@ describe("syncManagedMcpServers", () => {
 	test("is the writer reconcile defers to", () => {
 		syncManagedMcpServers(
 			{ linear: LINEAR },
-			{ homeDir: home, supersetHomeDir: supersetHome },
+			{ homeDir: home, organonHomeDir: organonHome },
 		);
 		expect(claudeServers()).toEqual(["linear"]);
 	});

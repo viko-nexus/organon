@@ -1,7 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui as useTranslation } from "@lingui/react";
-import type { TriggerScope } from "@superset/shared/automation-triggers";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+import type { TriggerScope } from "@organon/shared/automation-triggers";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { useState } from "react";
 import { LuCheck } from "react-icons/lu";
 import { ChipButton } from "../../../../TriggerSentence/components/ChipButton";

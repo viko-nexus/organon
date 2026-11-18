@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { Button } from "@superset/ui/button";
-import { Skeleton } from "@superset/ui/skeleton";
-import { toast } from "@superset/ui/sonner";
+import { errorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
+import { Skeleton } from "@organon/ui/skeleton";
+import { toast } from "@organon/ui/sonner";
 import { FaGithub } from "react-icons/fa";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 
@@ -16,8 +16,8 @@ export function ConnectionsSettings() {
 				</h2>
 				<p className="mt-1 max-w-prose text-sm text-muted-foreground">
 					<Trans>
-						Your own accounts. Your organization's integrations let Paradev
-						reach its tools; connecting yours makes the work Paradev does for
+						Your own accounts. Your organization's integrations let Organon
+						reach its tools; connecting yours makes the work Organon does for
 						you show up as you.
 					</Trans>
 				</p>

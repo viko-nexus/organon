@@ -2,7 +2,7 @@
 	"chrome": {
 		"sha256": "9bb44e33031c2f2857cf36b4343051a12f93058e4b781e3c76313df87f6c8d32",
 		"suffix": ".deb",
-		"dest": "/usr/local/share/superset/media/google-chrome-153.0.8010.36.deb",
+		"dest": "/usr/local/share/organon/media/google-chrome-153.0.8010.36.deb",
 		"mode": "0644",
 		"source": "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb",
 		"version": "153.0.8010.36"
@@ -10,7 +10,7 @@
 	"claude": {
 		"sha256": "1e08503dbdf3c2cb0d706d32f3408277388d1c76ef108673e8fe42c1b322925b",
 		"suffix": "",
-		"dest": "/usr/local/share/superset/media/claude-2.1.280",
+		"dest": "/usr/local/share/organon/media/claude-2.1.280",
 		"mode": "0755",
 		"source": "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.280/linux-x64/claude",
 		"version": "2.1.280"
@@ -18,14 +18,14 @@
 	"cli": {
 		"sha256": "5e49a1f3c2198662209bf97fd9ce991b6b140adece2b176710fca48482ead055",
 		"suffix": "",
-		"dest": "/usr/local/share/superset/media/superset-1.35.0",
+		"dest": "/usr/local/share/organon/media/organon-1.35.0",
 		"mode": "0755",
 		"version": "1.35.0"
 	},
 	"codex": {
 		"sha256": "a676f5722aae0d86cbe3764332f08eab1fdd89dc0a300b3ad4ffbf48611fa3e3",
 		"suffix": ".tar.gz",
-		"dest": "/usr/local/share/superset/media/codex-0.162.1.tar.gz",
+		"dest": "/usr/local/share/organon/media/codex-0.162.1.tar.gz",
 		"mode": "0644",
 		"source": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-package-x86_64-unknown-linux-musl.tar.gz",
 		"version": "0.162.1"
@@ -161,7 +161,7 @@
 	"host-service": {
 		"sha256": "d89d8778309b41169ea64fdf8fbe919d0d373a3c335001c7185b4686b319805a",
 		"suffix": ".tar.gz",
-		"dest": "/usr/local/share/superset/media/host-service-1.29.0+bfc1ec72a.tar.gz",
+		"dest": "/usr/local/share/organon/media/host-service-1.29.0+bfc1ec72a.tar.gz",
 		"mode": "0644",
 		"version": "1.29.0+bfc1ec72a",
 		"node": 24
@@ -169,7 +169,7 @@
 	"pdev": {
 		"sha256": "5a51852a4de0a40e20c0137b873f83e1b26255b4c5d01b6b0a2f608e152d8535",
 		"suffix": ".tar.gz",
-		"dest": "/usr/local/share/superset/media/pdev-0.2.5.tar.gz",
+		"dest": "/usr/local/share/organon/media/pdev-0.2.5.tar.gz",
 		"mode": "0644",
 		"source": "https://github.com/ParadevAI/pdev/releases/download/v0.2.5/pdev-0.2.5-linux-x64.tar.gz",
 		"version": "0.2.5"
@@ -177,63 +177,63 @@
 	"wallpaper-0": {
 		"sha256": "497a4edb230a58ea385c8b63fe8135e47554cb4a5169de3f6bbae293a1f5435a",
 		"suffix": ".jpg",
-		"dest": "/usr/share/backgrounds/superset/0.jpg",
+		"dest": "/usr/share/backgrounds/organon/0.jpg",
 		"mode": "0644",
 		"source": "https://raw.githubusercontent.com/elementary/wallpapers/b198df190adeffe8562e67d28370c91442f7dd77/backgrounds/Tj%20Holowaychuk.jpg"
 	},
 	"wallpaper-1": {
 		"sha256": "829c6ac1974f75ad3a3b89e855ba1b58015df971893f34dc5baec67e073df520",
 		"suffix": ".jpg",
-		"dest": "/usr/share/backgrounds/superset/1.jpg",
+		"dest": "/usr/share/backgrounds/organon/1.jpg",
 		"mode": "0644",
 		"source": "https://raw.githubusercontent.com/elementary/wallpapers/b198df190adeffe8562e67d28370c91442f7dd77/backgrounds/Martin%20Adams.jpg"
 	},
 	"wallpaper-2": {
 		"sha256": "755ee3ab15f0974f74a5f2364510ceacc9fb0443bda3a14e38bd9919476ea585",
 		"suffix": ".jpg",
-		"dest": "/usr/share/backgrounds/superset/2.jpg",
+		"dest": "/usr/share/backgrounds/organon/2.jpg",
 		"mode": "0644",
 		"source": "https://raw.githubusercontent.com/elementary/wallpapers/b198df190adeffe8562e67d28370c91442f7dd77/backgrounds/Morskie%20Oko.jpg"
 	},
 	"wallpaper-3": {
 		"sha256": "d852325538f48c27c80fe703d113d11f8d5bfbeb77aa3d70a167b174474547e5",
 		"suffix": ".jpg",
-		"dest": "/usr/share/backgrounds/superset/3.jpg",
+		"dest": "/usr/share/backgrounds/organon/3.jpg",
 		"mode": "0644",
 		"source": "https://raw.githubusercontent.com/elementary/wallpapers/b198df190adeffe8562e67d28370c91442f7dd77/backgrounds/Sunset%20by%20the%20Pier.jpg"
 	},
 	"wallpaper-4": {
 		"sha256": "e8834c5e8544c6670e4301fc1c30d61617c858d8ce5b7e3c3e9517d6d59d01b4",
 		"suffix": ".jpg",
-		"dest": "/usr/share/backgrounds/superset/4.jpg",
+		"dest": "/usr/share/backgrounds/organon/4.jpg",
 		"mode": "0644",
 		"source": "https://raw.githubusercontent.com/elementary/wallpapers/b198df190adeffe8562e67d28370c91442f7dd77/backgrounds/Photo%20by%20SpaceX.jpg"
 	},
 	"wallpaper-5": {
 		"sha256": "71505c03dda194d23f8e0aff5f00d8c3683912df1ff42da07d8b446921d49d55",
 		"suffix": ".jpg",
-		"dest": "/usr/share/backgrounds/superset/5.jpg",
+		"dest": "/usr/share/backgrounds/organon/5.jpg",
 		"mode": "0644",
 		"source": "https://raw.githubusercontent.com/elementary/wallpapers/b198df190adeffe8562e67d28370c91442f7dd77/backgrounds/Ashim%20DSilva.jpg"
 	},
 	"wallpaper-6": {
 		"sha256": "3811b23cfdd57400a59222be6e4b9dc0644c0b4300b643cd8670b9100e925952",
 		"suffix": ".jpg",
-		"dest": "/usr/share/backgrounds/superset/6.jpg",
+		"dest": "/usr/share/backgrounds/organon/6.jpg",
 		"mode": "0644",
 		"source": "https://raw.githubusercontent.com/elementary/wallpapers/b198df190adeffe8562e67d28370c91442f7dd77/backgrounds/Viktor%20Forgacs.jpg"
 	},
 	"wallpaper-7": {
 		"sha256": "a608225ae64197324789bffea212baf43bf3697e9002c585fd7b59a805377747",
 		"suffix": ".jpg",
-		"dest": "/usr/share/backgrounds/superset/7.jpg",
+		"dest": "/usr/share/backgrounds/organon/7.jpg",
 		"mode": "0644",
 		"source": "https://raw.githubusercontent.com/elementary/wallpapers/b198df190adeffe8562e67d28370c91442f7dd77/backgrounds/Snow-Capped%20Mountain.jpg"
 	},
 	"whitesur-cursors": {
 		"sha256": "2a5f46eca3916b3760cdbfb89fb617c2cadbf8d7dc3e46374ed61191feda668d",
 		"suffix": ".tar.gz",
-		"dest": "/usr/local/share/superset/media/whitesur-cursors.tar.gz",
+		"dest": "/usr/local/share/organon/media/whitesur-cursors.tar.gz",
 		"mode": "0644",
 		"source": "https://github.com/vinceliuice/WhiteSur-cursors/commit/e190baf618ed95ee217d2fd45589bd309b37672b",
 		"version": "e190baf618ed"
@@ -241,7 +241,7 @@
 	"whitesur-gtk": {
 		"sha256": "85beb9f0764e8b12c439ab092334639c9c0e13b0228182fdd6d84a15ea107884",
 		"suffix": ".tar.gz",
-		"dest": "/usr/local/share/superset/media/whitesur-gtk.tar.gz",
+		"dest": "/usr/local/share/organon/media/whitesur-gtk.tar.gz",
 		"mode": "0644",
 		"source": "https://github.com/vinceliuice/WhiteSur-gtk-theme/commit/99247ecd219bdc1c7409baff062b4aafcf1102a7",
 		"version": "99247ecd219b"
@@ -249,7 +249,7 @@
 	"whitesur-icons": {
 		"sha256": "fe087481179167cb3b07c6240621c6a856a268726ebdd89a49787adb0b49f0f9",
 		"suffix": ".tar.gz",
-		"dest": "/usr/local/share/superset/media/whitesur-icons.tar.gz",
+		"dest": "/usr/local/share/organon/media/whitesur-icons.tar.gz",
 		"mode": "0644",
 		"source": "https://github.com/vinceliuice/WhiteSur-icon-theme/commit/73d8040da51a9ed74e47c7366e7e9ff437601a5c",
 		"version": "73d8040da51a"

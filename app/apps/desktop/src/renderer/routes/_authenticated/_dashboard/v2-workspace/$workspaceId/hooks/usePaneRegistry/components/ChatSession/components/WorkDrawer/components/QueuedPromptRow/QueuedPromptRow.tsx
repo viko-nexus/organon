@@ -1,19 +1,19 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { countLines, firstLine, userMessageText } from "@superset/chat/core";
-import type { UserMessage } from "@superset/chat/protocol";
+import { countLines, firstLine, userMessageText } from "@organon/chat/core";
+import type { UserMessage } from "@organon/chat/protocol";
 import {
 	QueueItemAction,
 	QueueItemActions,
 	QueueItemContent,
-} from "@superset/ui/ai-elements/queue";
+} from "@organon/ui/ai-elements/queue";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+} from "@organon/ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import {
 	CornerDownRight,
 	Ellipsis,

@@ -3,12 +3,12 @@ import { writeConfig } from "../../../lib/config";
 import { readSettingsRow } from "../../../lib/settings";
 import {
 	createLocalSettingsDb,
-	withTempSupersetHome,
+	withTempOrganonHome,
 } from "../../../lib/settings/test-helpers";
 import scriptsMeta from "../meta";
 import addScriptCommand from "./command";
 
-const home = withTempSupersetHome("superset-cli-script-command-");
+const home = withTempOrganonHome("organon-cli-script-command-");
 let previousOrgOverride: string | undefined;
 
 function invoke(overrides: Record<string, unknown> = {}) {
@@ -25,8 +25,8 @@ function invoke(overrides: Record<string, unknown> = {}) {
 }
 
 beforeEach(() => {
-	previousOrgOverride = process.env.SUPERSET_ORGANIZATION_ID;
-	delete process.env.SUPERSET_ORGANIZATION_ID;
+	previousOrgOverride = process.env.ORGANON_ORGANIZATION_ID;
+	delete process.env.ORGANON_ORGANIZATION_ID;
 	// Port 9 (discard) has no listener, so no desktop app acknowledges.
 	process.env.DESKTOP_NOTIFICATIONS_PORT = "9";
 	createLocalSettingsDb(home.dir);
@@ -36,8 +36,8 @@ beforeEach(() => {
 afterEach(() => {
 	delete process.env.DESKTOP_NOTIFICATIONS_PORT;
 	if (previousOrgOverride === undefined)
-		delete process.env.SUPERSET_ORGANIZATION_ID;
-	else process.env.SUPERSET_ORGANIZATION_ID = previousOrgOverride;
+		delete process.env.ORGANON_ORGANIZATION_ID;
+	else process.env.ORGANON_ORGANIZATION_ID = previousOrgOverride;
 });
 
 describe("scripts add", () => {
@@ -75,9 +75,9 @@ describe("scripts add", () => {
 		expect(readSettingsRow()).toBeUndefined();
 	});
 
-	test("honors the SUPERSET_ORGANIZATION_ID override like other commands", async () => {
+	test("honors the ORGANON_ORGANIZATION_ID override like other commands", async () => {
 		writeConfig({});
-		process.env.SUPERSET_ORGANIZATION_ID = "org-env";
+		process.env.ORGANON_ORGANIZATION_ID = "org-env";
 		await invoke();
 		expect(
 			readSettingsRow()?.terminalPresets?.[0]?.cliTargetOrganizationId,

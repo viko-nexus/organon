@@ -1,14 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { useFormat } from "@superset/i18n/react";
+import { errorMessage } from "@organon/i18n/errors";
+import { useFormat } from "@organon/i18n/react";
 import {
 	GB_HOUR_PURCHASE,
 	type GbHourPack,
 	gbHourPackPricePerGbHour,
 	gbHourPurchase,
 	PLAN_PRICE_CURRENCY,
-} from "@superset/shared/billing";
-import { Button } from "@superset/ui/button";
+} from "@organon/shared/billing";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -16,15 +16,15 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
+} from "@organon/ui/dialog";
 import {
 	InputGroup,
 	InputGroupAddon,
 	InputGroupInput,
 	InputGroupText,
-} from "@superset/ui/input-group";
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/input-group";
+import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
 import { useState } from "react";
 import { PRESET_GB_HOURS, PRICE_FORMAT } from "../../constants";
 

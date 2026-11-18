@@ -1,6 +1,6 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { useLingui } from "@lingui/react/macro";
-import { WaveSpinner } from "@superset/ui/atoms/WaveSpinner";
+import { WaveSpinner } from "@organon/ui/atoms/WaveSpinner";
 import type { ReactNode } from "react";
 import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import { useHostReachability } from "../../../../../hooks/useHostReachability";

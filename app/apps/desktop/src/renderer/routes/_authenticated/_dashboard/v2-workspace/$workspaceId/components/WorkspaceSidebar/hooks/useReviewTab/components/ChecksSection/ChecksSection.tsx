@@ -3,9 +3,9 @@ import {
 	Collapsible,
 	CollapsibleContent,
 	CollapsibleTrigger,
-} from "@superset/ui/collapsible";
-import { cn } from "@superset/ui/utils";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/ui/collapsible";
+import { cn } from "@organon/ui/utils";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	LuArrowUpRight,

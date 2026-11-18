@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import type { UserStop } from "@superset/chat/core";
+import type { UserStop } from "@organon/chat/core";
 import { SquareIcon } from "lucide-react";
 
 export function StoppedDivider({

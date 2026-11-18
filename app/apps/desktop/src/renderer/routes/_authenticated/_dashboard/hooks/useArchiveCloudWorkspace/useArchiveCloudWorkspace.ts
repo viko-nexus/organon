@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { toast } from "@superset/ui/sonner";
+import { errorMessage } from "@organon/i18n/errors";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { createElement } from "react";
 import { LuArchive } from "react-icons/lu";

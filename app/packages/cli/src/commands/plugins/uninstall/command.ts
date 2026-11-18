@@ -1,5 +1,5 @@
-import { removePlugin } from "@superset/agent-setup";
-import { positional, string } from "@superset/cli-framework";
+import { removePlugin } from "@organon/agent-setup";
+import { positional, string } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import { withPluginHints } from "../../../lib/plugins/errors";
 import { resolvePluginRef } from "../../../lib/plugins/host";

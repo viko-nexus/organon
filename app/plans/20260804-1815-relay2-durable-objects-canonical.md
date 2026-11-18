@@ -6,7 +6,7 @@ Reference: This plan follows conventions from AGENTS.md and the ExecPlan templat
 
 ## Purpose / Big Picture
 
-Superset lets a user drive a coding agent on one machine (a "host" — their laptop, a cloud sandbox, an office desktop) from another device (the desktop app, web app, CLI, or phone). The piece that makes that possible is the relay: hosts sit behind NAT and firewalls, so the host opens an outbound WebSocket to a public relay server, and clients reach the host *through* that relay. Every remote terminal keystroke, every remote tRPC call, and every event-bus message crosses it.
+Organon lets a user drive a coding agent on one machine (a "host" — their laptop, a cloud sandbox, an office desktop) from another device (the desktop app, web app, CLI, or phone). The piece that makes that possible is the relay: hosts sit behind NAT and firewalls, so the host opens an outbound WebSocket to a public relay server, and clients reach the host *through* that relay. Every remote terminal keystroke, every remote tRPC call, and every event-bus message crosses it.
 
 Today's relay (`apps/relay`) is a fleet of 7 always-on Fly.io virtual machines with a hand-built distributed-routing layer (a Redis directory, Fly request-replay, machine-to-machine WebSocket bridging) and a hand-built stream multiplexer (JSON envelopes over a single WebSocket per host, base64-encoded binary, bespoke ping/liveness/drain protocols on both ends). It works, but the 2026-08-04 reliability audit showed the operational surface is large, several outage classes came from exactly this bespoke machinery, and clients carry Fly-specific workarounds (`primeRelayAffinity`) into the renderer.
 
@@ -23,7 +23,7 @@ A working prototype already validated the platform (PR #6165, `apps/relay-do`): 
 
 - The Cloudflare account currently hosting `electric-proxy.avi-6ac.workers.dev` (account `avi-6ac`) is acceptable for production relay traffic. The prod desktop app already allowlists and uses that Worker for Electric sync, so the precedent exists. If a company-owned account is preferred, only `wrangler.jsonc` account config and the hostname change.
 - `*.workers.dev` hostnames are acceptable during development and the parallel-run rollout (Milestones 1–4). The canonical end-state hostname is `relay.superset.sh`, cut over to relay2 at Milestone 5 via a Cloudflare for SaaS custom hostname — superset.sh DNS stays on Vercel (see D-11/D-14).
-- The org controls at least one spare domain that can be activated as a Cloudflare zone to host the SaaS fallback origin (the `superset-sh/domains` tooling manages a pool of them).
+- The org controls at least one spare domain that can be activated as a Cloudflare zone to host the SaaS fallback origin (the `organon-sh/domains` tooling manages a pool of them).
 - Workers paid plan with Durable Objects (SQLite-backed classes) is enabled on the account. The prototype already deployed successfully, so this is effectively confirmed.
 - `apps/mobile` (iOS) consumes the relay through the same `packages/host-client` path as web and can adopt relay2 with no mobile-specific work beyond a dependency bump.
 
@@ -35,11 +35,11 @@ A working prototype already validated the platform (PR #6165, `apps/relay-do`): 
 ## Progress
 
 - [x] (2026-08-04) Reliability audit of the Fly relay: fleet stable since Jul 25; all incidents were process/self-inflicted, not platform. Findings in memory and PR #6165 description.
-- [x] (2026-08-04) Wire-compatible prototype `apps/relay-do` built, deployed to `superset-relay-do.avi-6ac.workers.dev`, and validated end-to-end in production with a sandbox host: latency parity with Fly, deploy-survival ≤10s, 1MB frame limit shown to be a non-issue. Results table in PR #6165 comment.
+- [x] (2026-08-04) Wire-compatible prototype `apps/relay-do` built, deployed to `organon-relay-do.avi-6ac.workers.dev`, and validated end-to-end in production with a sandbox host: latency parity with Fly, deploy-survival ≤10s, 1MB frame limit shown to be a non-issue. Results table in PR #6165 comment.
 - [x] (2026-08-04) Desktop CSP gap discovered (packaged app blocks `workers.dev` fetches) and canary-channel fix shipped on branch `relay-do-prototype`.
 - [x] (2026-08-04) `setOnline` write-race demonstrated in production (dying host's `false` clobbered new host's `true` → host showed offline while tunnel was live). Confirms the Fly relay's write-versioning is load-bearing and must exist in relay2.
 - [x] (2026-08-05) Spike RESOLVED — partyserver adopted: `apps/relay2` built on `partyserver` (HostTunnel extends Server, hibernate: true, tags via getConnectionTags) + `partysocket/ws` for the host control channel. The dial-back shape fit the framework without friction; raw-DO fallback not needed.
-- [x] (2026-08-05) Milestone 1 (canary scope): `apps/relay2` scaffolded, edge auth ported, deployed to `superset-relay2.avi-6ac.workers.dev`. Remaining from M1: CI deploy workflow with loud Slack failure (D-10), versioned `host.setOnline` API column (interim: version enforced inside the DO only).
+- [x] (2026-08-05) Milestone 1 (canary scope): `apps/relay2` scaffolded, edge auth ported, deployed to `organon-relay2.avi-6ac.workers.dev`. Remaining from M1: CI deploy workflow with loud Slack failure (D-10), versioned `host.setOnline` API column (interim: version enforced inside the DO only).
 - [x] (2026-08-05) Milestone 2 core COMPLETE: tunnel-v2 protocol (`packages/shared/src/tunnel-v2-protocol.ts`), ticketed dial-back streams spliced verbatim, HTTP-over-dial, hibernation auto-response pings, `TunnelClientV2` in host-service. Protocol selection: host probes relay `/health` for `proto: 2` (negotiation instead of config plumbing — supersedes the flag-payload `proto` idea). Client-facing routes wire-identical to v1, so desktop/web/CLI clients need zero changes pre-M3. E2E probe (`apps/relay2/scripts/e2e-probe.ts`) ALL PASS against the deployed Worker: text + 64KB binary splice intact, HTTP proxy with host-secret injection, offline detection.
 - [x] (2026-08-05) Milestone 1 CI deploy: `deploy-relay2` job added to `deploy-production.yml` (mirrors electric-proxy; same CLOUDFLARE secrets). relay2 auto-deploys on every push to main. The loud health-gate variant was dropped — a fresh Worker serves 500s for ~1–2 min while propagating, so a fixed-window gate would flake; `wrangler deploy` already fails the job loudly on a bad upload.
 - [x] (2026-08-10) Milestone 3 RESOLVED as not-needed for terminals: the terminal already has app-layer resumable catch-up (`host-service/src/terminal/terminal.ts` retained ring + `?seq=<epoch>:<n>` anchor; renderer `terminal-ws-transport.ts` tracks the anchor and reconnects with it). It is transport-agnostic, so it resumes gap-free through relay2's byte splice — verified by a live `wrangler deploy` mid-session: host reconnected on v2 in ~15s, zero `session-gone`. A relay-layer DO buffer (original D-7) would duplicate this; not building it. The event bus is the only stream without app-layer resume, but a dropped event just triggers a refetch — not worth a DO buffer.
@@ -49,7 +49,7 @@ A working prototype already validated the platform (PR #6165, `apps/relay-do`): 
 
 ## Surprises & Discoveries
 
-- Observation: The PostHog-flag relay-URL resolution is unreliable for hosts. During the 2026-08-04 canary, one daemonized host start silently missed the active flag payload and connected to the default relay; separately, the `RELAY_URL` env fallback never reaches the daemonized host-service process at all (`superset start --daemon` does not propagate it).
+- Observation: The PostHog-flag relay-URL resolution is unreliable for hosts. During the 2026-08-04 canary, one daemonized host start silently missed the active flag payload and connected to the default relay; separately, the `RELAY_URL` env fallback never reaches the daemonized host-service process at all (`organon start --daemon` does not propagate it).
   Evidence: canary session logs; the sandbox host required a foreground start to pick up the override, and a later restart with the flag *off* plus `RELAY_URL` set still connected to Fly.
 - Observation: A dying host-service's `setOnline(false)` can land after a replacement host's `setOnline(true)`, leaving a live tunnel marked offline in the product.
   Evidence: reproduced in production on 2026-08-04 when a killed sandbox raced a new sprite host with the same hostId; the desktop showed a gray (offline) dot while `_whoowns` returned 200.
@@ -85,7 +85,7 @@ A working prototype already validated the platform (PR #6165, `apps/relay-do`): 
 - Decision (D-7): Terminal and event streams are resumable: host→client frames carry sequence numbers, the DO keeps a capped ring buffer per stream (target 256KB) in DO storage, and clients re-attach with `resumeFrom=<seq>`.
   Rationale: this converts relay deploys, network blips, and laptop sleeps from "terminal wiped" into "replay from seq N", killing the cold-restore/`Connection lost` bug family; Cloudflare's Sandbox SDK validates the pattern (output buffering with replay on reconnect).
   Date/Author: 2026-08-04 / Satya (goal: drastic reliability/maintainability improvement) + Claude session.
-- Decision (D-8): Auth model is unchanged: better-auth JWTs verified against `https://api.superset.sh/api/auth/jwks` at the Worker edge (issuer/audience = API URL), plus the cached `host.checkAccess` API call. All auth work happens in the stateless Worker before the DO is touched.
+- Decision (D-8): Auth model is unchanged: better-auth JWTs verified against `http://127.0.0.1:4890/api/auth/jwks` at the Worker edge (issuer/audience = API URL), plus the cached `host.checkAccess` API call. All auth work happens in the stateless Worker before the DO is touched.
   Rationale: proven in the prototype; keeps the single-threaded DO free of slow I/O.
   Date/Author: 2026-08-04 / Claude session.
 - Decision (D-9): HTTP proxying (remote tRPC to the host) rides tunnel v2 as a short-lived stream: the DO asks the host to dial back, sends one JSON header frame (method/path/headers), streams body bytes raw, and the host replies with one JSON header frame + raw body. The old JSON-blob `{type:"http"}` correlation protocol is not carried forward.
@@ -138,7 +138,7 @@ This is a Bun + Turborepo monorepo (see root `AGENTS.md`). The parts relevant to
 - `packages/shared/src/tunnel-protocol.ts` — the old protocol's message types. relay2 gets a new file, `packages/shared/src/tunnel-v2-protocol.ts`; the old file remains until Milestone 5.
 - `packages/host-client` — the client-side library used by desktop/web/CLI to talk to hosts through the relay. `src/lib/relaySocket.ts` opens WebSockets; `src/lib/primeRelayAffinity.ts` is the Fly-specific HTTP preflight (delete in Milestone 5); `src/providers/WorkspaceClientProvider` builds host URLs.
 - `apps/desktop` — Electron app. The renderer's Content-Security-Policy (a browser mechanism that whitelists which network origins a page may contact) is a `<meta>` tag in `src/renderer/src/../index.html`, substituted at build time; packaged apps cannot reach origins not listed there. `src/main/lib/relay-url/relay-url.ts` and `src/renderer/hooks/useRelayUrl/useRelayUrl.ts` resolve the relay URL today (PostHog flag → env fallback); both are replaced by API-served config in Milestone 4.
-- `apps/api` — the Next.js API at `https://api.superset.sh`. Serves better-auth JWTs and JWKS, the `host.checkAccess` and `host.setOnline` tRPC procedures, and (new in this plan) the relay endpoint configuration.
+- `apps/api` — the Next.js API at `http://127.0.0.1:4890`. Serves better-auth JWTs and JWKS, the `host.checkAccess` and `host.setOnline` tRPC procedures, and (new in this plan) the relay endpoint configuration.
 
 Terms used throughout:
 
@@ -157,7 +157,7 @@ Goal: determine whether the PartyKit stack is the cleanest implementation of tun
 
 ### Milestone 1: scaffold, edge auth, DO skeleton, loud deploys
 
-Create `apps/relay2` (package `@superset/relay2`) with the same toolchain shape as the prototype: `wrangler.jsonc` (worker name `superset-relay2`, `HOST_TUNNEL` DO binding with `new_sqlite_classes`, `NEXT_PUBLIC_API_URL` var = `https://api.superset.sh`), tsconfig extending `@superset/typescript/base.json` with `types: ["@cloudflare/workers-types"]` and `jsx: react-jsx` (the `@superset/trpc` type graph reaches React email templates), and exact-pinned deps (`hono`, `jose`, `lru-cache`, `superjson`, `@trpc/client`, workspace `@superset/shared` + `@superset/trpc`; dev: `wrangler`, `@cloudflare/workers-types`, respecting the repo's 3-day minimum-release-age rule in `bunfig.toml`).
+Create `apps/relay2` (package `@organon/relay2`) with the same toolchain shape as the prototype: `wrangler.jsonc` (worker name `organon-relay2`, `HOST_TUNNEL` DO binding with `new_sqlite_classes`, `NEXT_PUBLIC_API_URL` var = `http://127.0.0.1:4890`), tsconfig extending `@organon/typescript/base.json` with `types: ["@cloudflare/workers-types"]` and `jsx: react-jsx` (the `@organon/trpc` type graph reaches React email templates), and exact-pinned deps (`hono`, `jose`, `lru-cache`, `superjson`, `@trpc/client`, workspace `@organon/shared` + `@organon/trpc`; dev: `wrangler`, `@cloudflare/workers-types`, respecting the repo's 3-day minimum-release-age rule in `bunfig.toml`).
 
 Port unchanged from the prototype (they are protocol-agnostic): `auth.ts` (JWKS verify; do not log expired-token errors), `access.ts` (userId-keyed LRU allow/deny caches; per-isolate on Workers), `api-client.ts` (tRPC client factory taking `(token, apiUrl)`), `trpc-error.ts`.
 
@@ -167,7 +167,7 @@ Worker routes in `src/index.ts` (Hono): `GET /health` → `{ok, region:"cf", pro
 
 CI: `.github/workflows/deploy-relay2.yml` — on push to `main` touching `apps/relay2/**`, run `bun install`, `wrangler deploy` (secret `CLOUDFLARE_API_TOKEN`), then curl `/health` and fail the run on non-200; on failure, post to the existing Slack failure webhook. This is D-10 and is not optional polish; it is the direct fix for the July silent-deploy outage class.
 
-Acceptance: `bun run typecheck` and `bun run lint` clean at root; `cd apps/relay2 && bunx wrangler deploy --dry-run --outdir /tmp/relay2-dist` bundles; after real deploy, `curl https://superset-relay2.avi-6ac.workers.dev/health` returns `{"ok":true,"region":"cf","proto":2}` and an unauthenticated `curl .../hosts/x/_whoowns` returns 401.
+Acceptance: `bun run typecheck` and `bun run lint` clean at root; `cd apps/relay2 && bunx wrangler deploy --dry-run --outdir /tmp/relay2-dist` bundles; after real deploy, `curl https://organon-relay2.avi-6ac.workers.dev/health` returns `{"ok":true,"region":"cf","proto":2}` and an unauthenticated `curl .../hosts/x/_whoowns` returns 401.
 
 ### Milestone 2: tunnel v2 core — control channel + dial-back streams
 
@@ -187,9 +187,9 @@ HTTP proxying (D-9): `ALL /hosts/:hostId/trpc/*` in the Worker performs the same
 
 Host side: new `packages/host-service/src/tunnel/tunnel-client-v2.ts` implementing the mirror: maintain the control channel (reconnect with the existing backoff/jitter/watchdog logic — port those constants, they encode real operational learning), send `ping` every 30s, treat 3 missed `pong`s as dead, handle `stream:dial` by opening the local WebSocket or HTTP call against `127.0.0.1:<port>` exactly as `tunnel-client.ts` does today (including the `hostServiceSecret` injection and the pending-frame buffer for connecting local sockets), and pipe bytes. Selection between v1 and v2 clients is a constructor argument; nothing chooses v2 in production yet. The old `tunnel-client.ts` is untouched (additive-then-subtractive).
 
-Check the prototype's test harness into the repo as `apps/relay2/scripts/e2e-probe.ts` (Bun script): mints a JWT from `SUPERSET_API_KEY`, opens a terminal stream through relay2, measures keystroke-echo RTT (10 samples, report min/median/max), runs the `seq 1 200000` burst (report bytes, frames, max frame, throughput), and exits non-zero on failure. This is the acceptance instrument for every later milestone.
+Check the prototype's test harness into the repo as `apps/relay2/scripts/e2e-probe.ts` (Bun script): mints a JWT from `ORGANON_API_KEY`, opens a terminal stream through relay2, measures keystroke-echo RTT (10 samples, report min/median/max), runs the `seq 1 200000` burst (report bytes, frames, max frame, throughput), and exits non-zero on failure. This is the acceptance instrument for every later milestone.
 
-Acceptance: on a disposable OpenComputer sandbox host (recipe: install CLI via `curl -fsSL https://superset.sh/cli/install.sh | sh`, auth with `SUPERSET_API_KEY`, run host-service in **foreground** with the v2 client selected via a temporary env knob — note sprites auto-suspend and are unsuitable), `bun apps/relay2/scripts/e2e-probe.ts` passes; median keystroke RTT within 15ms of the same probe pointed at the old relay from the same client machine; `superset workspaces list --host <sandbox>` succeeds end-to-end through relay2's HTTP path.
+Acceptance: on a disposable OpenComputer sandbox host (recipe: install CLI via `curl -fsSL https://superset.sh/cli/install.sh | sh`, auth with `ORGANON_API_KEY`, run host-service in **foreground** with the v2 client selected via a temporary env knob — note sprites auto-suspend and are unsuitable), `bun apps/relay2/scripts/e2e-probe.ts` passes; median keystroke RTT within 15ms of the same probe pointed at the old relay from the same client machine; `organon workspaces list --host <sandbox>` succeeds end-to-end through relay2's HTTP path.
 
 ### Milestone 3: resumable streams
 
@@ -203,7 +203,7 @@ API: add `relayEndpoint` to what hosts and clients already fetch — `host.regis
 
 Host-service: `connect.ts` selects tunnel v1 or v2 from `relayEndpoint.proto`. Ship in the normal lockstep release (desktop == host-service == cli versions; see `scripts/release/README.md`). Old daemons that never learn v2 keep using v1 against the old relay until they auto-update — both relays run in parallel throughout.
 
-Clients: desktop main + renderer, web, and CLI replace flag-based `getRelayUrl`/`useRelayUrl` with the API-served endpoint (keep a hardcoded fallback to the old relay for resilience). Desktop CSP `<meta>` gains `https://superset-relay2.avi-6ac.workers.dev` (and drops nothing yet). `primeRelayAffinity` is skipped when `proto === 2` (the `_whoowns` probe remains available for error-reason reporting on failures). Terminal + event-bus consumers adopt resumable `relaySocket`.
+Clients: desktop main + renderer, web, and CLI replace flag-based `getRelayUrl`/`useRelayUrl` with the API-served endpoint (keep a hardcoded fallback to the old relay for resilience). Desktop CSP `<meta>` gains `https://organon-relay2.avi-6ac.workers.dev` (and drops nothing yet). `primeRelayAffinity` is skipped when `proto === 2` (the `_whoowns` probe remains available for error-reason reporting on failures). Terminal + event-bus consumers adopt resumable `relaySocket`.
 
 Acceptance: with the rollout rule set to "Satya's user only", the production desktop app (post-release) opens a workspace on a v2-routed host: terminal works, `wrangler deploy` mid-session does not wipe the terminal, event bus stays live, and no `primeRelayAffinity` requests appear in the renderer console. Every other user's traffic is untouched (verify: Fly fleet request volume unchanged).
 
@@ -211,11 +211,11 @@ Acceptance: with the rollout rule set to "Satya's user only", the production des
 
 Widen the rollout rule stepwise (team org → percentage → all), watching Sentry (wire relay2 into the existing `relay` Sentry project conventions from the 2026-08 error-handling contract: capture unexpected exceptions only, expected churn classified out at the throw site) and the Fly fleet's declining traffic.
 
-Then the hostname cutover (D-11/D-14), which lets the long tail of un-updated apps and daemons migrate themselves: mount the v1-protocol compatibility layer (the validated `apps/relay-do` prototype code — same wire protocol as the Fly relay) inside relay2 under the same routes the old relay served (D-12). Set up the Cloudflare for SaaS custom hostname: activate a spare org-owned domain as a CF zone for the fallback origin, add the validation TXT record on Vercel DNS, then repoint the `relay.superset.sh` CNAME from `superset-relay.fly.dev` to the fallback origin during a low-traffic window, with a written rollback (repoint the CNAME back — the Fly fleet stays running untouched until after the cutover is verified). Verify with the e2e probe against `https://relay.superset.sh` in both protocols, and confirm a **stale** desktop build (pre-CSP-change) works against it — that is the entire point of cutting over on this name.
+Then the hostname cutover (D-11/D-14), which lets the long tail of un-updated apps and daemons migrate themselves: mount the v1-protocol compatibility layer (the validated `apps/relay-do` prototype code — same wire protocol as the Fly relay) inside relay2 under the same routes the old relay served (D-12). Set up the Cloudflare for SaaS custom hostname: activate a spare org-owned domain as a CF zone for the fallback origin, add the validation TXT record on Vercel DNS, then repoint the `relay.superset.sh` CNAME from `superset-relay.fly.dev` to the fallback origin during a low-traffic window, with a written rollback (repoint the CNAME back — the Fly fleet stays running untouched until after the cutover is verified). Verify with the e2e probe against `http://127.0.0.1:4890` in both protocols, and confirm a **stale** desktop build (pre-CSP-change) works against it — that is the entire point of cutting over on this name.
 
 When Fly-relay traffic (now only bypass/direct `fly.dev` stragglers) is zero for 14 days: delete `apps/relay` and `apps/relay-do`, the Fly app + deploy workflows, the Upstash directory database, `packages/shared/src/tunnel-protocol.ts`, `tunnel-client.ts`, and `primeRelayAffinity.ts`; drop the v1 compat layer from relay2 once v1 connections hit zero; remove the `workers.dev` relay host from the desktop CSP (keeping `relay.superset.sh`); retire the `relay-url-override` PostHog flag; rename `apps/relay2` → `apps/relay` (mcp-v2 precedent, D-1); run `bun run lint` + `bun run typecheck` + full test suite; update `AGENTS.md`-adjacent docs and the deploy runbook.
 
-Acceptance: repo contains exactly one relay app named `apps/relay` (the DO one); `fly apps list` no longer shows `superset-relay`; `https://relay.superset.sh/health` returns relay2's `{"ok":true,"region":"cf","proto":2}`; a fresh host + fresh desktop install and a deliberately stale desktop build both communicate through relay2 on the canonical hostname; the e2e probe passes against `https://relay.superset.sh`.
+Acceptance: repo contains exactly one relay app named `apps/relay` (the DO one); `fly apps list` no longer shows `organon-relay`; `http://127.0.0.1:4890/health` returns relay2's `{"ok":true,"region":"cf","proto":2}`; a fresh host + fresh desktop install and a deliberately stale desktop build both communicate through relay2 on the canonical hostname; the e2e probe passes against `http://127.0.0.1:4890`.
 
 ## Concrete Steps
 
@@ -226,7 +226,7 @@ Milestone-specific commands appear above. Universal ones, always from the repo r
     cd apps/relay2 && bunx wrangler deploy --dry-run --outdir /tmp/relay2-dist   # bundle check
     bunx wrangler deploy              # real deploy (needs wrangler login or CLOUDFLARE_API_TOKEN)
     bunx wrangler tail                # live logs while testing
-    bun apps/relay2/scripts/e2e-probe.ts   # E2E acceptance instrument (needs SUPERSET_API_KEY + a live test host)
+    bun apps/relay2/scripts/e2e-probe.ts   # E2E acceptance instrument (needs ORGANON_API_KEY + a live test host)
 
 Database changes (the `relayOnlineVersion` column in Milestone 1) follow `.agents/skills/db-migrations/SKILL.md`: edit `packages/db/src/schema/`, then ask the user to run `drizzle-kit generate` — never hand-edit `packages/db/drizzle/`.
 
@@ -253,7 +253,7 @@ The ~800ms cold connect is edge JWT verify + uncached checkAccess + DO wake; Mil
 
 ## Interfaces and Dependencies
 
-- `apps/relay2`: `hono` (Worker routing), `jose` (JWKS JWT verify), `lru-cache` (access caches), `superjson` + `@trpc/client` + `@superset/trpc` types (API calls: `host.checkAccess`, `host.setOnline`), `@superset/shared` (`parseHostRoutingKey`, tunnel-v2 protocol types). Exact-pinned versions ≥3 days old.
+- `apps/relay2`: `hono` (Worker routing), `jose` (JWKS JWT verify), `lru-cache` (access caches), `superjson` + `@trpc/client` + `@organon/trpc` types (API calls: `host.checkAccess`, `host.setOnline`), `@organon/shared` (`parseHostRoutingKey`, tunnel-v2 protocol types). Exact-pinned versions ≥3 days old.
 - `packages/shared/src/tunnel-v2-protocol.ts`: exports `ControlMessage` (union above), `HttpHeaderFrame`, `HttpResponseHeaderFrame`, and `RESUMABLE_STREAM_KINDS`.
 - `packages/host-service/src/tunnel/tunnel-client-v2.ts`: `class TunnelClientV2` with the same constructor-options shape as `TunnelClient` plus `relayEndpoint: {url: string; proto: 2}`.
 - `apps/api`: `host.setOnline` gains optional `version: number`; host bootstrap + workspace payloads gain `relayEndpoint: {url: string; proto: 1 | 2}`; a `relay_rollout` setting (org/user/percentage) controls what is served.

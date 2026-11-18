@@ -3,7 +3,7 @@ import { useEffect, useMemo } from "react";
 import { CommandPaletteHost } from "renderer/commandPalette";
 import { useWorkspaceNamingFailedToast } from "renderer/hooks/host-service/useWorkspaceNamingFailedToast";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
-import { useParadevShell } from "renderer/hooks/useParadevShell";
+import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { useQuickCreateWorkspace } from "renderer/hooks/useQuickCreateWorkspace";
 import { useHotkey } from "renderer/hotkeys";
 import { DashboardSidebar } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar";
@@ -46,7 +46,7 @@ const relayoutBrowserPanes = () => browserRuntimeRegistry.relayout();
 function DashboardLayout() {
 	const navigate = useNavigate();
 
-	const isParadevShell = useParadevShell();
+	const isOrganonShell = useOrganonShell();
 	const portsDisplayMode = usePortsDisplayMode();
 	const { workspaces: hostWorkspaces } = useHostWorkspaces();
 	const quickCreateWorkspace = useQuickCreateWorkspace();
@@ -186,7 +186,7 @@ function DashboardLayout() {
 		>
 			<PortForwardsProvider>
 				<RemotePortForwarder />
-				{isParadevShell ? (
+				{isOrganonShell ? (
 					<>
 						<CommandPaletteHost />
 						<TitleBarSlotsProvider>

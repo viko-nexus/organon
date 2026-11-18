@@ -1,7 +1,7 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, it } from "bun:test";
 import { resolve } from "node:path";
-import { SESSIONS_TAG_SCOPE } from "@superset/shared/workspace-tags";
+import { SESSIONS_TAG_SCOPE } from "@organon/shared/workspace-tags";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import type { HostDb } from "../db";

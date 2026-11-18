@@ -1,9 +1,9 @@
 /**
- * Turns `bundle/` into what a box installs at /opt/superset/bundle/<sha>/:
+ * Turns `bundle/` into what a box installs at /opt/organon/bundle/<sha>/:
  *
  *   dist/bundle/<sha256>/
  *     setup, steps/, rootfs/          copied
- *     rootfs/etc/superset/contract.sh rendered from @superset/shared/sandbox/contract
+ *     rootfs/etc/organon/contract.sh rendered from @organon/shared/sandbox/contract
  *     tools.tsv, assets.tsv, steps.tsv derived
  *   dist/bundle.tar.gz                the same tree, named by its sha in the bucket
  *
@@ -26,7 +26,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { renderContractShell } from "@superset/shared/sandbox/contract";
+import { renderContractShell } from "@organon/shared/sandbox/contract";
 import { bucketFromEnv, contentTypeFor } from "./bucket";
 import {
 	type Assets,
@@ -69,9 +69,9 @@ export function buildBundle(): BuiltBundle {
 	cpSync(join(BUNDLE_SRC, "rootfs"), join(staging, "rootfs"), {
 		recursive: true,
 	});
-	mkdirSync(join(staging, "rootfs", "etc", "superset"), { recursive: true });
+	mkdirSync(join(staging, "rootfs", "etc", "organon"), { recursive: true });
 	writeFileSync(
-		join(staging, "rootfs", "etc", "superset", "contract.sh"),
+		join(staging, "rootfs", "etc", "organon", "contract.sh"),
 		renderContractShell(),
 	);
 

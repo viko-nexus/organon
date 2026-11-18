@@ -16,11 +16,11 @@ export function ProCancellationFeedbackEmail() {
 			<Body style={{ margin: 0, backgroundColor: "#FFFFFF" }}>
 				<Text style={paragraph}>Hey there,</Text>
 				<Text style={paragraph}>
-					I&apos;m Kiet, one of the founders of Paradev. I saw you cancelled
+					I&apos;m Kiet, one of the founders of Organon. I saw you cancelled
 					Pro.
 				</Text>
 				<Text style={paragraph}>What made you cancel?</Text>
-				<Text style={paragraph}>Thanks for giving Paradev a try.</Text>
+				<Text style={paragraph}>Thanks for giving Organon a try.</Text>
 				<Text style={{ ...paragraph, margin: 0 }}>Kiet</Text>
 			</Body>
 		</Html>

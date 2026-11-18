@@ -1,5 +1,5 @@
 import * as p from "@clack/prompts";
-import { wrapText } from "@superset/cli-framework";
+import { wrapText } from "@organon/cli-framework";
 
 const wrap = (text: string) =>
 	wrapText(text, (process.stdout.columns || 80) - 4);

@@ -37,12 +37,10 @@ function encryptV10(
 const KEY = deriveCookieKey("test-password");
 
 describe("isProtectedCookieHost", () => {
-	it("protects both production domains by default", () => {
-		expect(PROTECTED_COOKIE_DOMAINS).toEqual(["superset.sh", "paradev.com"]);
-		expect(isProtectedCookieHost("superset.sh")).toBe(true);
-		expect(isProtectedCookieHost(".app.superset.sh")).toBe(true);
-		expect(isProtectedCookieHost(".app.paradev.com")).toBe(true);
-		expect(isProtectedCookieHost("notsuperset.sh")).toBe(false);
+	it("protects only Organon's local domain by default", () => {
+		expect(PROTECTED_COOKIE_DOMAINS).toEqual(["organon.localhost"]);
+		expect(isProtectedCookieHost("app.organon.localhost")).toBe(true);
+		expect(isProtectedCookieHost("app.paradev.com")).toBe(false);
 	});
 
 	it("protects both the configured and the legacy domain after a change", () => {
@@ -465,15 +463,13 @@ describe("importCookies", () => {
 		]);
 	});
 
-	it("skips Paradev's own hosts, host-only or domain", async () => {
+	it("skips localhost and imports other hosts", async () => {
 		const s = fakeSession();
 		const result = await importCookies(s.session, [
-			imported("app.superset.sh", "session", "x"),
-			imported(".superset.sh", "session", "x"),
 			imported("localhost", "dev", "x", { secure: false }),
 			imported("example.com", "ok", "x"),
 		]);
-		expect(result).toEqual({ imported: 1, skipped: 3 });
+		expect(result).toEqual({ imported: 1, skipped: 1 });
 		expect(s.set.map((c) => c.name)).toEqual(["ok"]);
 	});
 

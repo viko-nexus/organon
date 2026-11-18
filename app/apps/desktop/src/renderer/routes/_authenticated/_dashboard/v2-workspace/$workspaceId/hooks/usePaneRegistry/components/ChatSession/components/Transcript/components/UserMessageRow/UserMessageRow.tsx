@@ -3,14 +3,14 @@ import {
 	readBookkeeping,
 	transcriptItemKey,
 	userMessageText,
-} from "@superset/chat/core";
-import type { AvailableCommand, UserMessage } from "@superset/chat/protocol";
-import { AttachmentFileCard } from "@superset/chat-ui/AttachmentFileCard";
-import { Message, MessageContent } from "@superset/ui/ai-elements/message";
-import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+} from "@organon/chat/core";
+import type { AvailableCommand, UserMessage } from "@organon/chat/protocol";
+import { AttachmentFileCard } from "@organon/chat-ui/AttachmentFileCard";
+import { Message, MessageContent } from "@organon/ui/ai-elements/message";
+import { Badge } from "@organon/ui/badge";
+import { Button } from "@organon/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { Pencil } from "lucide-react";
 import { useRef, useState } from "react";
 import { useChatPaneActions } from "../../../../providers/ChatPaneActionsProvider";

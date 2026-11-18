@@ -13,7 +13,7 @@ describe("pickEnvValue", () => {
 	it("prefers keys in priority order", () => {
 		expect(
 			pickEnvValue(
-				["SUPERSET_PANE_ID=pane", "SUPERSET_TERMINAL_ID=term"],
+				["ORGANON_PANE_ID=pane", "ORGANON_TERMINAL_ID=term"],
 				TERMINAL_ID_ENV_KEYS,
 			),
 		).toBe("term");
@@ -21,14 +21,14 @@ describe("pickEnvValue", () => {
 
 	it("falls back to the desktop's pane id", () => {
 		expect(
-			pickEnvValue(["FOO=bar", "SUPERSET_PANE_ID=pane"], TERMINAL_ID_ENV_KEYS),
+			pickEnvValue(["FOO=bar", "ORGANON_PANE_ID=pane"], TERMINAL_ID_ENV_KEYS),
 		).toBe("pane");
 	});
 
 	it("ignores empty values and unrelated keys", () => {
 		expect(
 			pickEnvValue(
-				["SUPERSET_TERMINAL_ID=", "SUPERSET_TERMINAL_ID_X=nope", "=weird"],
+				["ORGANON_TERMINAL_ID=", "ORGANON_TERMINAL_ID_X=nope", "=weird"],
 				TERMINAL_ID_ENV_KEYS,
 			),
 		).toBeNull();
@@ -38,7 +38,7 @@ describe("pickEnvValue", () => {
 describe("parsePsEnvOutput", () => {
 	it("maps each pid to the terminal id in its environment", () => {
 		const output = [
-			` 79737 bun run dev TERM=xterm-256color SUPERSET_WORKSPACE_ID=ws SUPERSET_TERMINAL_ID=${TERMINAL} HOME=/Users/x`,
+			` 79737 bun run dev TERM=xterm-256color ORGANON_WORKSPACE_ID=ws ORGANON_TERMINAL_ID=${TERMINAL} HOME=/Users/x`,
 			// A process that overwrote its argv area: ps shows only the title.
 			" 80076 next-server (v16.2.11)",
 			"    12 /sbin/launchd",
@@ -55,7 +55,7 @@ describe("parsePsEnvOutput", () => {
 
 	it("does not mistake a command argument for the variable", () => {
 		const commands =
-			" 1 grep --SUPERSET_TERMINAL_ID=abc file\n 2 node app.js SUPERSET_TERMINAL_ID=abc\n";
+			" 1 grep --ORGANON_TERMINAL_ID=abc file\n 2 node app.js ORGANON_TERMINAL_ID=abc\n";
 		const parsed = parsePsEnvOutput(commands, commands);
 		expect(parsed.get(1)).toBeNull();
 		expect(parsed.get(2)).toBeNull();
@@ -64,15 +64,15 @@ describe("parsePsEnvOutput", () => {
 	it("uses the real environment even when argv mentions a different terminal", () => {
 		expect(
 			parsePsEnvOutput(
-				" 1 node app.js SUPERSET_TERMINAL_ID=fake SUPERSET_TERMINAL_ID=real",
-				" 1 node app.js SUPERSET_TERMINAL_ID=fake",
+				" 1 node app.js ORGANON_TERMINAL_ID=fake ORGANON_TERMINAL_ID=real",
+				" 1 node app.js ORGANON_TERMINAL_ID=fake",
 			).get(1),
 		).toBe("real");
 	});
 
 	it("fails closed when the command changes or was not observed", () => {
 		const parsed = parsePsEnvOutput(
-			" 1 new-command SUPERSET_TERMINAL_ID=term\n 2 node SUPERSET_TERMINAL_ID=term",
+			" 1 new-command ORGANON_TERMINAL_ID=term\n 2 node ORGANON_TERMINAL_ID=term",
 			" 1 old-command",
 		);
 		expect(parsed.get(1)).toBeNull();
@@ -120,7 +120,7 @@ describe("readTerminalIdsFromEnv (real processes)", () => {
 		async () => {
 			const previousPath = process.env.PATH;
 			try {
-				process.env.PATH = "/nonexistent-superset-test-bin";
+				process.env.PATH = "/nonexistent-organon-test-bin";
 				await expect(readTerminalIdsFromEnv([process.pid])).rejects.toThrow();
 			} finally {
 				if (previousPath === undefined) delete process.env.PATH;
@@ -133,12 +133,12 @@ describe("readTerminalIdsFromEnv (real processes)", () => {
 		"ignores an argument-only ID in both targeted and whole-table reads",
 		async () => {
 			const fake = await spawnIdle({
-				env: { SUPERSET_TERMINAL_ID: "", SUPERSET_PANE_ID: "" },
-				argument: `SUPERSET_TERMINAL_ID=${TERMINAL}`,
+				env: { ORGANON_TERMINAL_ID: "", ORGANON_PANE_ID: "" },
+				argument: `ORGANON_TERMINAL_ID=${TERMINAL}`,
 			});
 			const real = await spawnIdle({
-				env: { SUPERSET_TERMINAL_ID: TERMINAL, SUPERSET_PANE_ID: "" },
-				argument: "SUPERSET_TERMINAL_ID=argument-only",
+				env: { ORGANON_TERMINAL_ID: TERMINAL, ORGANON_PANE_ID: "" },
+				argument: "ORGANON_TERMINAL_ID=argument-only",
 			});
 			try {
 				for (const pids of [
@@ -165,16 +165,16 @@ describe("readTerminalIdsFromEnv (real processes)", () => {
 			// The test runner may itself be inside a Superset terminal, so clear
 			// the inherited ids explicitly rather than relying on their absence.
 			const withId = await spawn({
-				SUPERSET_TERMINAL_ID: TERMINAL,
-				SUPERSET_PANE_ID: "",
+				ORGANON_TERMINAL_ID: TERMINAL,
+				ORGANON_PANE_ID: "",
 			});
 			const withPane = await spawn({
-				SUPERSET_TERMINAL_ID: "",
-				SUPERSET_PANE_ID: "pane-1",
+				ORGANON_TERMINAL_ID: "",
+				ORGANON_PANE_ID: "pane-1",
 			});
 			const without = await spawn({
-				SUPERSET_TERMINAL_ID: "",
-				SUPERSET_PANE_ID: "",
+				ORGANON_TERMINAL_ID: "",
+				ORGANON_PANE_ID: "",
 			});
 			// A pid that existed and has exited: the realistic race between the
 			// table read and the environment read. (An out-of-range pid is not

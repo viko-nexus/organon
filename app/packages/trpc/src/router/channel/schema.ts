@@ -4,14 +4,14 @@ import {
 	channelNotifyValues,
 	channelVisibilityValues,
 	dockBounceValues,
-} from "@superset/db/schema";
-import { MAX_ATTACHMENTS } from "@superset/shared/attachment-limits";
+} from "@organon/db/schema";
+import { MAX_ATTACHMENTS } from "@organon/shared/attachment-limits";
 import {
 	CHANNEL_DESCRIPTION_MAX_LENGTH,
 	CHANNEL_MESSAGE_MAX_LENGTH,
 	CHANNEL_MESSAGES_PAGE_SIZE,
 	CHANNEL_NAME_MAX_LENGTH,
-} from "@superset/shared/channels";
+} from "@organon/shared/channels";
 import { z } from "zod";
 
 const channelId = z.string().uuid();

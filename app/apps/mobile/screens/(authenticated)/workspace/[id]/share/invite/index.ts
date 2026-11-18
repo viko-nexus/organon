@@ -1,1 +1,0 @@
-export { WorkspaceShareInviteScreen } from "./WorkspaceShareInviteScreen";

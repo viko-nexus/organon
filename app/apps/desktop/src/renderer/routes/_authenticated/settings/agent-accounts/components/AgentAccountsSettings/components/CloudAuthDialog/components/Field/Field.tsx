@@ -1,5 +1,5 @@
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
+import { Input } from "@organon/ui/input";
+import { Label } from "@organon/ui/label";
 import { useId } from "react";
 
 export function Field({

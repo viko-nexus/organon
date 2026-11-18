@@ -1,4 +1,4 @@
-import { isStaffEmail } from "@superset/shared/constants";
+import { isStaffEmail } from "@organon/shared/constants";
 
 /**
  * Preview deployments allow email/password sign-up without verification, so

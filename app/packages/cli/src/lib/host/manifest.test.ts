@@ -3,19 +3,19 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const originalSupersetHomeDir = process.env.SUPERSET_HOME_DIR;
-const tempHome = mkdtempSync(join(tmpdir(), "superset-cli-manifest-"));
-process.env.SUPERSET_HOME_DIR = tempHome;
+const originalOrganonHomeDir = process.env.ORGANON_HOME_DIR;
+const tempHome = mkdtempSync(join(tmpdir(), "organon-cli-manifest-"));
+process.env.ORGANON_HOME_DIR = tempHome;
 
 const { readManifest, removeManifestIfOwnedBy, writeManifest } = await import(
 	"./manifest"
 );
 
 afterAll(() => {
-	if (originalSupersetHomeDir === undefined) {
-		delete process.env.SUPERSET_HOME_DIR;
+	if (originalOrganonHomeDir === undefined) {
+		delete process.env.ORGANON_HOME_DIR;
 	} else {
-		process.env.SUPERSET_HOME_DIR = originalSupersetHomeDir;
+		process.env.ORGANON_HOME_DIR = originalOrganonHomeDir;
 	}
 	rmSync(tempHome, { recursive: true, force: true });
 });

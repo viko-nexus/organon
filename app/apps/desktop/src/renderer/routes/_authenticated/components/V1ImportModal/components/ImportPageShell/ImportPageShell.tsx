@@ -1,7 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui as useTranslation } from "@lingui/react";
-import { Button } from "@superset/ui/button";
-import { Spinner } from "@superset/ui/spinner";
+import { Button } from "@organon/ui/button";
+import { Spinner } from "@organon/ui/spinner";
 import type { ReactNode } from "react";
 import { LuRefreshCw } from "react-icons/lu";
 

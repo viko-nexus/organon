@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import type { SessionClient } from "@superset/chat/client";
-import { toast } from "@superset/ui/sonner";
+import type { SessionClient } from "@organon/chat/client";
+import { toast } from "@organon/ui/sonner";
 import { useCallback } from "react";
 
 export function useMoveToBackground(

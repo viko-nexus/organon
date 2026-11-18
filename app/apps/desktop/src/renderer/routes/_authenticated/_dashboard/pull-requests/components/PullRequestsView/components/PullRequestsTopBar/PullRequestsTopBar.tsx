@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { Button } from "@superset/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { cn } from "@superset/ui/utils";
+import { useFormat } from "@organon/i18n/react";
+import { Button } from "@organon/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import { cn } from "@organon/ui/utils";
 import { LuListFilter, LuRefreshCw } from "react-icons/lu";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
 import { ProjectFilter } from "renderer/routes/_authenticated/_dashboard/components/ProjectFilter";

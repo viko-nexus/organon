@@ -1,4 +1,4 @@
-import { boolean, CLIError, positional, string } from "@superset/cli-framework";
+import { boolean, CLIError, positional, string } from "@organon/cli-framework";
 import { TRPCClientError } from "@trpc/client";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
@@ -8,7 +8,7 @@ import { workspaceLinks } from "../../../lib/open-url";
 export default command({
 	description: "Show details for a single workspace by id",
 	args: [
-		positional("id").desc("Workspace ID (defaults to $SUPERSET_WORKSPACE_ID)"),
+		positional("id").desc("Workspace ID (defaults to $ORGANON_WORKSPACE_ID)"),
 	],
 	options: {
 		host: string().desc(
@@ -23,17 +23,17 @@ export default command({
 	},
 	run: async ({ ctx, args, options }) => {
 		const id =
-			(args.id as string | undefined) ?? process.env.SUPERSET_WORKSPACE_ID;
+			(args.id as string | undefined) ?? process.env.ORGANON_WORKSPACE_ID;
 		if (!id) {
 			throw new CLIError(
 				"No workspace id",
-				"Pass an id or run inside a workspace where $SUPERSET_WORKSPACE_ID is set",
+				"Pass an id or run inside a workspace where $ORGANON_WORKSPACE_ID is set",
 			);
 		}
 
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 
 		const hostId = await resolveWorkspaceHost(

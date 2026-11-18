@@ -1,4 +1,4 @@
-import type { RendererContext } from "@superset/panes";
+import type { RendererContext } from "@organon/panes";
 import { useCallback } from "react";
 import { tierFor, useUrlLinkAction } from "renderer/lib/clickPolicy";
 import { useRightPaneLinkTarget } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/providers/RightPaneLinkTargetProvider";

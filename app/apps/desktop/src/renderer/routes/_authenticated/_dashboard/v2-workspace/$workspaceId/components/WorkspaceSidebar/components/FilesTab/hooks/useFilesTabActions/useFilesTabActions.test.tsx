@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, mock, spyOn, test } from "bun:test";
+import type { AppRouter } from "@organon/host-service/trpc";
+import { toast } from "@organon/ui/sonner";
+import { workspaceTrpc } from "@organon/workspace-client";
 import type { FileTree, FileTreeDropResult } from "@pierre/trees";
-import type { AppRouter } from "@superset/host-service/trpc";
-import { toast } from "@superset/ui/sonner";
-import { workspaceTrpc } from "@superset/workspace-client";
 import { QueryClient } from "@tanstack/react-query";
 import { TRPCClientError, type TRPCLink } from "@trpc/client";
 import { observable } from "@trpc/server/observable";

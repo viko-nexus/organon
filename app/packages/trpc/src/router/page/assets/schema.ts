@@ -1,7 +1,7 @@
 import {
 	MAX_PAGE_BYTES,
 	PAGE_CONTENT_TYPES,
-} from "@superset/shared/page-content-types";
+} from "@organon/shared/page-content-types";
 import { z } from "zod";
 import { pageFields } from "../schema";
 

@@ -1,4 +1,4 @@
-import type { OrgPresenceStatus } from "@superset/shared/org-presence";
+import type { OrgPresenceStatus } from "@organon/shared/org-presence";
 import { create } from "zustand";
 
 interface OrgPresenceState {

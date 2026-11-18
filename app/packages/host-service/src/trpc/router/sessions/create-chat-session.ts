@@ -1,4 +1,4 @@
-import type { ChatRuntime } from "@superset/chat-runtime";
+import type { ChatRuntime } from "@organon/chat-runtime";
 import type { ChatLaunchAttachment } from "../agents/agents";
 import type {
 	ChatSessionResult,

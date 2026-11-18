@@ -1,4 +1,4 @@
-import type { SelectPage } from "@superset/db/schema";
+import type { SelectPage } from "@organon/db/schema";
 
 export function servedVersion(
 	sharedVersion: number | null,

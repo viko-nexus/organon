@@ -8,8 +8,8 @@ import {
 	ContextMenuSubContent,
 	ContextMenuSubTrigger,
 	ContextMenuTrigger,
-} from "@superset/ui/context-menu";
-import { useRunAfterMenuClose } from "@superset/ui/hooks/use-run-after-menu-close";
+} from "@organon/ui/context-menu";
+import { useRunAfterMenuClose } from "@organon/ui/hooks/use-run-after-menu-close";
 import {
 	LuArrowUp,
 	LuCpu,

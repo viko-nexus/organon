@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import { CLIError } from "@superset/cli-framework";
-import { COMPANY } from "@superset/shared/constants";
+import { CLIError } from "@organon/cli-framework";
+import { COMPANY } from "@organon/shared/constants";
 import {
 	type MarketplaceContext,
-	SUPERSET_EXTENSION,
+	ORGANON_EXTENSION,
 	writeJson,
 } from "./marketplace";
 
@@ -136,9 +136,9 @@ export function scaffoldPlugin(
 		name,
 		version: "0.1.0",
 		description,
-		author: { name: ctx.marketplace.owner?.name ?? "Paradev" },
+		author: { name: ctx.marketplace.owner?.name ?? "Organon" },
 		license: "MIT",
-		extensions: { [SUPERSET_EXTENSION]: extension },
+		extensions: { [ORGANON_EXTENSION]: extension },
 	};
 	writeJson(path.join(dir, "plugin.json"), manifest);
 	files.push("plugin.json");
@@ -153,7 +153,7 @@ export function scaffoldPlugin(
 	ctx.marketplace.plugins.push({
 		name,
 		description,
-		author: { name: ctx.marketplace.owner?.name ?? "Paradev" },
+		author: { name: ctx.marketplace.owner?.name ?? "Organon" },
 		category: marketplaceCategory(category),
 		source: `./plugins/${name}`,
 	});

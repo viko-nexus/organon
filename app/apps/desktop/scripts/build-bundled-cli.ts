@@ -63,7 +63,7 @@ function run(
 function buildCliBuildEnv(): NodeJS.ProcessEnv {
 	// Only the channel is baked. Which API this CLI talks to is decided when it
 	// runs: the shim the desktop installs carries a dev stack's addresses.
-	return { ...process.env, SUPERSET_CLI_CHANNEL: "desktop-bundled" };
+	return { ...process.env, ORGANON_CLI_CHANNEL: "desktop-bundled" };
 }
 
 const desktopDir = resolve(import.meta.dirname, "..");
@@ -74,7 +74,7 @@ const cliDir = resolve(repoRoot, "packages/cli");
 const outfile = resolve(
 	desktopDir,
 	"dist/resources/bin",
-	TARGET_PLATFORM === "win32" ? "superset.exe" : "superset",
+	TARGET_PLATFORM === "win32" ? "organon.exe" : "organon",
 );
 
 mkdirSync(dirname(outfile), { recursive: true });

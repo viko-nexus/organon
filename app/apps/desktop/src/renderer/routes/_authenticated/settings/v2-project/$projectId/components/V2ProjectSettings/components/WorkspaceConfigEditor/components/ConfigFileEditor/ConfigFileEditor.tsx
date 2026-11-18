@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { parseProjectConfig } from "@superset/shared/project-config";
-import { Button } from "@superset/ui/button";
-import { Textarea } from "@superset/ui/textarea";
+import { parseProjectConfig } from "@organon/shared/project-config";
+import { Button } from "@organon/ui/button";
+import { Textarea } from "@organon/ui/textarea";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 

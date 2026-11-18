@@ -1,5 +1,5 @@
-import { TabVisibilityContext } from "@superset/panes";
-import { cn } from "@superset/ui/utils";
+import { TabVisibilityContext } from "@organon/panes";
+import { cn } from "@organon/ui/utils";
 import { useEffect, useRef, useState } from "react";
 
 export type SidebarSlideMode = "closed" | "open" | "expanded";

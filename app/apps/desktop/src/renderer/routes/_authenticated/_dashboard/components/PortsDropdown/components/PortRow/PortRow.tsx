@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
+import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
 import { LuCopy, LuExternalLink, LuLoaderCircle, LuX } from "react-icons/lu";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import { CloudPortForwardActions } from "renderer/routes/_authenticated/_dashboard/components/CloudPortForwardActions";

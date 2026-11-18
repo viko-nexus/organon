@@ -53,20 +53,19 @@ describe("startHookPlan", () => {
 
 	beforeEach(() => {
 		root = mkdtempSync(join(tmpdir(), "start-hook-test-"));
-		previousRunMode = process.env.SUPERSET_HOST_RUN_MODE;
-		process.env.SUPERSET_HOST_RUN_MODE = "sandbox";
+		previousRunMode = process.env.ORGANON_HOST_RUN_MODE;
+		process.env.ORGANON_HOST_RUN_MODE = "sandbox";
 	});
 
 	afterEach(() => {
 		rmSync(root, { recursive: true, force: true });
-		if (previousRunMode === undefined)
-			delete process.env.SUPERSET_HOST_RUN_MODE;
-		else process.env.SUPERSET_HOST_RUN_MODE = previousRunMode;
+		if (previousRunMode === undefined) delete process.env.ORGANON_HOST_RUN_MODE;
+		else process.env.ORGANON_HOST_RUN_MODE = previousRunMode;
 	});
 
 	function planFor(toml: string) {
-		mkdirSync(join(root, ".superset"), { recursive: true });
-		writeFileSync(join(root, ".superset", "config.toml"), toml, "utf-8");
+		mkdirSync(join(root, ".organon"), { recursive: true });
+		writeFileSync(join(root, ".organon", "config.toml"), toml, "utf-8");
 		return startHookPlan({
 			worktreePath: root,
 			workspaceId: "ws-1",
@@ -117,20 +116,19 @@ describe("start hook run terminal", () => {
 			log: join(root, "start-hook.log"),
 			runTerminal: join(root, "start-hook-run-terminal"),
 		};
-		previousRunMode = process.env.SUPERSET_HOST_RUN_MODE;
-		process.env.SUPERSET_HOST_RUN_MODE = "sandbox";
+		previousRunMode = process.env.ORGANON_HOST_RUN_MODE;
+		process.env.ORGANON_HOST_RUN_MODE = "sandbox";
 	});
 
 	afterEach(() => {
 		rmSync(root, { recursive: true, force: true });
-		if (previousRunMode === undefined)
-			delete process.env.SUPERSET_HOST_RUN_MODE;
-		else process.env.SUPERSET_HOST_RUN_MODE = previousRunMode;
+		if (previousRunMode === undefined) delete process.env.ORGANON_HOST_RUN_MODE;
+		else process.env.ORGANON_HOST_RUN_MODE = previousRunMode;
 	});
 
 	function identityWith(toml: string): SandboxIdentity {
-		mkdirSync(join(root, ".superset"), { recursive: true });
-		writeFileSync(join(root, ".superset", "config.toml"), toml, "utf-8");
+		mkdirSync(join(root, ".organon"), { recursive: true });
+		writeFileSync(join(root, ".organon", "config.toml"), toml, "utf-8");
 		return { worktreePath: root, workspaceId: "ws-1" } as SandboxIdentity;
 	}
 

@@ -19,14 +19,14 @@ describe("rankCommands", () => {
 			[
 				command("mcp:notion:make-a-page"),
 				command("mcp"),
-				command("superset-mcp"),
+				command("organon-mcp"),
 			],
 			"mcp",
 		);
 		expect(ids(ranked)).toEqual([
 			"mcp",
 			"mcp:notion:make-a-page",
-			"superset-mcp",
+			"organon-mcp",
 		]);
 	});
 

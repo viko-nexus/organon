@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { CommandGroup, CommandItem } from "@superset/ui/command";
+import { CommandGroup, CommandItem } from "@organon/ui/command";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";

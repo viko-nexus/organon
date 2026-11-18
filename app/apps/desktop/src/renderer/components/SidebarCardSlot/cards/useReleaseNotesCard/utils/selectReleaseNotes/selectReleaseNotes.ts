@@ -1,4 +1,4 @@
-import type { ReleaseNote } from "@superset/shared/release-notes";
+import type { ReleaseNote } from "@organon/shared/release-notes";
 import { coerce, compare, gte, lte, valid } from "semver";
 
 /** Every release with a valid version, newest first. */

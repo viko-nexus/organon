@@ -104,6 +104,6 @@ migration), and the client-side proto-gate fallback.
 
 - e2e-probe: `/presence` shows the probe host online while connected, offline
   after close, and omits hosts the token cannot access.
-- Live: `superset hosts list` agrees with actual reachability for Town-Hall
+- Live: `organon hosts list` agrees with actual reachability for Town-Hall
   and satyas-mbp; kill a host-service daemon and watch `/presence` flip within
   one sweep without any DB involvement.

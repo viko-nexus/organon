@@ -1,6 +1,6 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import type { CreatePaneInput } from "@superset/panes";
+import type { CreatePaneInput } from "@organon/panes";
 import type { IconType } from "react-icons";
 import { BsTerminalPlus } from "react-icons/bs";
 import { LuFileDiff, LuFileText, LuFolderTree } from "react-icons/lu";

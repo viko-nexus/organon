@@ -1,7 +1,7 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { rawErrorMessage } from "@superset/i18n/errors";
-import { toast } from "@superset/ui/sonner";
+import { i18n } from "@organon/i18n";
+import { rawErrorMessage } from "@organon/i18n/errors";
+import { toast } from "@organon/ui/sonner";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
 import { MOVE_CANCELLED } from "../describeMoveError";
 

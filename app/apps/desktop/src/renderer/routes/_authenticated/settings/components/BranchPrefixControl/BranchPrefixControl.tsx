@@ -1,17 +1,17 @@
 import { useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { i18n } from "@organon/i18n";
 import {
 	type BranchPrefixMode,
 	sanitizeSegment,
-} from "@superset/shared/workspace-launch";
-import { Input } from "@superset/ui/input";
+} from "@organon/shared/workspace-launch";
+import { Input } from "@organon/ui/input";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
+} from "@organon/ui/select";
 import { useEffect, useState } from "react";
 import {
 	BRANCH_PREFIX_MODE_MESSAGES,

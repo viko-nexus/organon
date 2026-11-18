@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { MessageSquare } from "lucide-react";
 import type { PreviewMessage } from "../../utils/previewMessages";
 

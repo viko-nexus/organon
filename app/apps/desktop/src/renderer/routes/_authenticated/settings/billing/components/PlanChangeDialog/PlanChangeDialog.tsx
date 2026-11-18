@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { Button } from "@superset/ui/button";
+import { useFormat } from "@organon/i18n/react";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -8,7 +8,7 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
+} from "@organon/ui/dialog";
 import type { PendingPlanChange } from "../../hooks/useBillingActions";
 
 const PRICE_FORMAT = { minimumFractionDigits: 2, maximumFractionDigits: 2 };

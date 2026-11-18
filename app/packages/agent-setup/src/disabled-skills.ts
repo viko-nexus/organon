@@ -14,7 +14,7 @@ export const DISABLED_SKILLS_STATE_FILE = "disabled-skills.json";
  * desktop's next boot tore it down again.
  *
  * The desktop rewrites this file at boot and on every toggle; headless
- * provisioners read it (plus the SUPERSET_DISABLED_SKILLS env override, for
+ * provisioners read it (plus the ORGANON_DISABLED_SKILLS env override, for
  * hosts whose machine never runs the desktop).
  */
 export function getDisabledSkillsStateFilePath(): string {
@@ -53,7 +53,7 @@ export function writeSharedDisabledSkillIds(ids: readonly string[]): void {
 }
 
 function envDisabledSkillIds(): string[] {
-	return (process.env.SUPERSET_DISABLED_SKILLS ?? "")
+	return (process.env.ORGANON_DISABLED_SKILLS ?? "")
 		.split(",")
 		.map((id) => id.trim())
 		.filter(Boolean);

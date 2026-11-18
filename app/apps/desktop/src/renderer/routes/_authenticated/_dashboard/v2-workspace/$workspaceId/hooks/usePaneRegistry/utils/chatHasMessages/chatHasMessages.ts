@@ -1,4 +1,4 @@
-import type { ChatTransport } from "@superset/chat/client";
+import type { ChatTransport } from "@organon/chat/client";
 
 /** True when the chat has a user message, or when that can't be told from the first page. */
 export async function chatHasMessages(

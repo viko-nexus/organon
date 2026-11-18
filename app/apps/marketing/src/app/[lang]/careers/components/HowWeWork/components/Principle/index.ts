@@ -1,1 +1,0 @@
-export { Principle } from "./Principle";

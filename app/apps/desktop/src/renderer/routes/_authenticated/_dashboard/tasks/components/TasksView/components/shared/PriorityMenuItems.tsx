@@ -1,4 +1,4 @@
-import type { TaskPriority } from "@superset/db/enums";
+import type { TaskPriority } from "@organon/db/enums";
 import type { ReactNode } from "react";
 import { usePriorityLabels } from "renderer/routes/_authenticated/_dashboard/tasks/hooks/usePriorityLabels";
 import { ALL_PRIORITIES } from "../../utils/sorting";

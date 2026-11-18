@@ -13,12 +13,12 @@ export const builtInRingtoneUrls: Record<string, string> = {
 		.href,
 	"ping.mp3": new URL("../../../resources/sounds/ping.mp3", import.meta.url)
 		.href,
-	"supersetquick.mp3": new URL(
-		"../../../resources/sounds/supersetquick.mp3",
+	"organonquick.mp3": new URL(
+		"../../../resources/sounds/organonquick.mp3",
 		import.meta.url,
 	).href,
-	"supersetdoowap.mp3": new URL(
-		"../../../resources/sounds/supersetdoowap.mp3",
+	"organondoowap.mp3": new URL(
+		"../../../resources/sounds/organondoowap.mp3",
 		import.meta.url,
 	).href,
 	"agentisdonewoman.mp3": new URL(

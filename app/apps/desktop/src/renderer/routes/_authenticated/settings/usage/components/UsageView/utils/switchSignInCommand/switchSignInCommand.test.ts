@@ -99,7 +99,7 @@ describe("switchSignInCommand", () => {
 				selection: "/Users/kietho/.claude-api",
 			}),
 		).toBe(
-			"CLAUDE_CONFIG_DIR=/Users/kietho/.claude-api claude auth login --console && printf claude > /Users/kietho/.claude-api/.superset-api-billing",
+			"CLAUDE_CONFIG_DIR=/Users/kietho/.claude-api claude auth login --console && printf claude > /Users/kietho/.claude-api/.organon-api-billing",
 		);
 		const codex = switchSignInCommand({
 			agent: "codex",
@@ -108,7 +108,7 @@ describe("switchSignInCommand", () => {
 		});
 		expect(codex).toContain("read -rs OPENAI_KEY");
 		expect(codex).toContain(
-			"CODEX_HOME=/Users/kietho/.codex-api codex login --with-api-key && printf codex > /Users/kietho/.codex-api/.superset-api-billing",
+			"CODEX_HOME=/Users/kietho/.codex-api codex login --with-api-key && printf codex > /Users/kietho/.codex-api/.organon-api-billing",
 		);
 	});
 
@@ -121,7 +121,7 @@ describe("switchSignInCommand", () => {
 			}),
 		).toContain(
 			// biome-ignore lint/suspicious/noTemplateCurlyInString: shell parameter expansion
-			'CODEX_HOME="${CODEX_HOME:-$HOME/.codex}" codex login --with-api-key && printf codex > "${CODEX_HOME:-$HOME/.codex}"/.superset-api-billing',
+			'CODEX_HOME="${CODEX_HOME:-$HOME/.codex}" codex login --with-api-key && printf codex > "${CODEX_HOME:-$HOME/.codex}"/.organon-api-billing',
 		);
 	});
 });

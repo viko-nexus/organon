@@ -1,8 +1,8 @@
-import { CLIError, string } from "@superset/cli-framework";
+import { CLIError, string } from "@organon/cli-framework";
 import {
 	SANDBOX_REGION_IDS,
 	type SandboxRegionId,
-} from "@superset/shared/sandbox/regions";
+} from "@organon/shared/sandbox/regions";
 import { getWebUrl } from "../../../lib/auth";
 import { command } from "../../../lib/command";
 import { environmentLimitHint } from "../../../lib/environments";
@@ -17,7 +17,7 @@ export default command({
 			.required()
 			.desc("Repository as owner/name. Repeatable"),
 		primaryRepo: string().desc(
-			"Repository a workspace opens on and whose Paradev config runs (default: the first --repo)",
+			"Repository a workspace opens on and whose Organon config runs (default: the first --repo)",
 		),
 		scope: string()
 			.enum("organization", "personal")
@@ -29,7 +29,7 @@ export default command({
 	run: async ({ ctx, options }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 		const region = options.region as SandboxRegionId | undefined;
 		if (region && !SANDBOX_REGION_IDS.includes(region)) {
@@ -48,7 +48,7 @@ export default command({
 			if (!match) {
 				throw new CLIError(
 					`${fullName} is not connected to this organization`,
-					"See what is connected with: superset environments repos",
+					"See what is connected with: organon environments repos",
 				);
 			}
 			return match.id;

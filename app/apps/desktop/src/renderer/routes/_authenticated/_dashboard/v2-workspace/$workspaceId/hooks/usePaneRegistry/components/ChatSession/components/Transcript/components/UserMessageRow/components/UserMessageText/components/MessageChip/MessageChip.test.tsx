@@ -1,6 +1,6 @@
 import { afterEach, expect, mock, test } from "bun:test";
-import type { AppRouter } from "@superset/host-service/trpc";
-import { workspaceTrpc } from "@superset/workspace-client";
+import type { AppRouter } from "@organon/host-service/trpc";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { QueryClient } from "@tanstack/react-query";
 import {
 	act,
@@ -25,7 +25,7 @@ afterEach(cleanup);
 const URL_PR = "https://github.com/superset-sh/superset/pull/8329";
 const ITEM = {
 	kind: "pr",
-	repo: "superset-sh/superset",
+	repo: "organon-sh/organon",
 	number: 8329,
 	url: URL_PR,
 	title: "feat(chat): load whole sessions",
@@ -49,7 +49,7 @@ function renderChip(
 	openLink: OpenLink = () => true,
 ) {
 	const chip = linkChip(url, {
-		webUrl: "https://app.superset.sh",
+		webUrl: "http://127.0.0.1:4890",
 		isDark: false,
 	});
 	if (!chip) throw new Error("not a link");
@@ -80,7 +80,7 @@ function renderChip(
 test("a pull request chip looks as the composer drew it and asks for details only when the pointer or focus arrives", async () => {
 	const { asked, chip } = renderChip(() => ITEM);
 	await act(async () => {});
-	expect(chip.textContent).toBe("superset-sh/superset#8329");
+	expect(chip.textContent).toBe("organon-sh/organon#8329");
 	expect(chip.getAttribute("href")).toBe(URL_PR);
 	expect(chip.querySelector(".prompt-input-chip img")).not.toBeNull();
 	expect(asked).toEqual([]);
@@ -88,10 +88,10 @@ test("a pull request chip looks as the composer drew it and asks for details onl
 	chip.focus();
 	await screen.findByText("feat(chat): load whole sessions");
 	expect(asked).toEqual([
-		{ owner: "superset-sh", repo: "superset", kind: "pr", number: 8329 },
+		{ owner: "organon-sh", repo: "organon", kind: "pr", number: 8329 },
 	]);
 	const card = screen
-		.getByText("superset-sh/superset")
+		.getByText("organon-sh/organon")
 		.closest("div[class*=p-3]") as HTMLElement;
 	expect(card.textContent).toContain("Merged");
 	expect(card.textContent).toContain("main ← feat/chat-whole-sessions");

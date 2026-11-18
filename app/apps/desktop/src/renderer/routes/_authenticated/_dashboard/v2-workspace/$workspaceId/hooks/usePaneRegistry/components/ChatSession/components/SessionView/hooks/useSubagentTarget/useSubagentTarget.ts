@@ -1,14 +1,14 @@
 import { useLingui } from "@lingui/react/macro";
-import type { SessionClient } from "@superset/chat/client";
-import type { SessionSnapshot } from "@superset/chat/core";
+import type { SessionClient } from "@organon/chat/client";
+import type { SessionSnapshot } from "@organon/chat/core";
 import {
 	subagentItem,
 	subagentOutcome,
 	userMessageText,
-} from "@superset/chat/core";
-import type { Item, UserContent, UserMessage } from "@superset/chat/protocol";
-import type { ComposerDraft } from "@superset/chat-ui/PromptInput";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/chat/core";
+import type { Item, UserContent, UserMessage } from "@organon/chat/protocol";
+import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
+import { toast } from "@organon/ui/sonner";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { ComposerTarget } from "../../../Composer";
 

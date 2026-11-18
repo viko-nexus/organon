@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { SessionUsage } from "@superset/chat/protocol";
-import { Button } from "@superset/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+import type { SessionUsage } from "@organon/chat/protocol";
+import { Button } from "@organon/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { useState } from "react";
 import {
 	type ContextWindowLevel,

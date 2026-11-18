@@ -1,11 +1,11 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	suggestions,
 	taskLabels,
 	taskProjects,
 	taskStatuses,
 	tasks,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { TRPCError } from "@trpc/server";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";

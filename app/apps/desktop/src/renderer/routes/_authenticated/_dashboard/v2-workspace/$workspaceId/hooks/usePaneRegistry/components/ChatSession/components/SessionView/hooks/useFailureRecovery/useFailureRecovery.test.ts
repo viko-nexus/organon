@@ -1,6 +1,6 @@
 import { expect, mock, test } from "bun:test";
-import { CONTINUE_PROMPT } from "@superset/chat/core";
-import type { SessionConfigOption, UserContent } from "@superset/chat/protocol";
+import { CONTINUE_PROMPT } from "@organon/chat/core";
+import type { SessionConfigOption, UserContent } from "@organon/chat/protocol";
 import { act, renderHook } from "@testing-library/react";
 import { useFailureRecovery } from "./useFailureRecovery";
 

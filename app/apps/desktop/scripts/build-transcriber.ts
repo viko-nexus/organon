@@ -11,7 +11,7 @@ const desktopDir = resolve(import.meta.dirname, "..");
 const source = resolve(desktopDir, "native/transcriber/main.swift");
 // Embedded so TCC finds a usage description when the helper asks itself.
 const infoPlist = resolve(desktopDir, "native/transcriber/Info.plist");
-const outfile = resolve(desktopDir, "dist/resources/bin/superset-transcriber");
+const outfile = resolve(desktopDir, "dist/resources/bin/organon-transcriber");
 
 function main() {
 	if (TARGET_PLATFORM !== "darwin") {

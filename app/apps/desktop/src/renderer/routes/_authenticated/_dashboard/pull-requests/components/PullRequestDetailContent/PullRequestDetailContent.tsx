@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { cn } from "@superset/ui/utils";
+import { errorMessage } from "@organon/i18n/errors";
+import { cn } from "@organon/ui/utils";
 import { lazy, type ReactNode, Suspense } from "react";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
 import { WorkItemDetailState } from "../../../components/WorkItemDetailState";

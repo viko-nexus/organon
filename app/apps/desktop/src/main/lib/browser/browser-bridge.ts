@@ -11,12 +11,12 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, Server } from "node:http";
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { desktopNotificationSchema } from "@superset/shared/desktop-notification";
+import { i18n } from "@organon/i18n";
+import { desktopNotificationSchema } from "@organon/shared/desktop-notification";
 import {
 	allLayoutTabs,
 	paneLayoutRequestSchema,
-} from "@superset/shared/pane-layout-ops";
+} from "@organon/shared/pane-layout-ops";
 import { BrowserWindow, dialog } from "electron";
 import log from "electron-log";
 import express, { type Request, type Response } from "express";

@@ -4,7 +4,7 @@ import {
 	type PageStorageFrameMessage,
 	STORAGE_FRAME_CHANNEL,
 	STORAGE_HOST_CHANNEL,
-} from "@superset/shared/page-storage";
+} from "@organon/shared/page-storage";
 import { type RefObject, useEffect, useRef } from "react";
 
 export function usePageStorageConnect({

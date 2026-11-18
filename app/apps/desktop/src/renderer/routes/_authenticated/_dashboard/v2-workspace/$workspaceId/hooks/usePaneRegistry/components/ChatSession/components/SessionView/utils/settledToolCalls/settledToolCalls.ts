@@ -1,5 +1,5 @@
-import type { TurnGroup } from "@superset/chat/core";
-import type { ToolCall } from "@superset/chat/protocol";
+import type { TurnGroup } from "@organon/chat/core";
+import type { ToolCall } from "@organon/chat/protocol";
 
 /** How many of a turn's tool calls have finished, so far. */
 export function settledToolCalls(group: TurnGroup | undefined): number {

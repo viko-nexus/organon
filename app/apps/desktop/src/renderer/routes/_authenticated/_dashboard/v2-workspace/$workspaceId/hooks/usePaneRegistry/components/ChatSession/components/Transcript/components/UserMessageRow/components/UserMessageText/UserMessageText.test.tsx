@@ -1,12 +1,12 @@
 import { afterEach, expect, mock, test } from "bun:test";
-import type { AppRouter } from "@superset/host-service/trpc";
+import type { AppRouter } from "@organon/host-service/trpc";
 import {
 	ContextMenu,
 	ContextMenuContent,
 	ContextMenuItem,
 	ContextMenuTrigger,
-} from "@superset/ui/context-menu";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/ui/context-menu";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { QueryClient } from "@tanstack/react-query";
 import {
 	act,
@@ -128,7 +128,7 @@ test("every link is drawn as the composer's chip, and nothing is fetched until h
 	const paragraph = view.container.querySelector("p");
 	expect(paragraph?.innerHTML.split("<br>")).toHaveLength(2);
 	expect(paragraph?.textContent).toBe(
-		`Look at superset-sh/superset#8329 and Roadmapthen ${LATER}.`,
+		`Look at organon-sh/organon#8329 and Roadmapthen ${LATER}.`,
 	);
 
 	await hover("Roadmap");
@@ -137,7 +137,7 @@ test("every link is drawn as the composer's chip, and nothing is fetched until h
 
 test("right-clicking a link chip opens the link menu, not the pane's", async () => {
 	const { view } = await renderText(`Look at ${PR} and ${DOCS}`, PREVIEW);
-	for (const label of ["superset-sh/superset#8329", DOCS]) {
+	for (const label of ["organon-sh/organon#8329", DOCS]) {
 		fireEvent.contextMenu(view.getByText(label));
 		expect(await screen.findByText("Copy Link")).toBeTruthy();
 		expect(screen.queryByText("Close Pane")).toBeNull();
@@ -171,7 +171,7 @@ test("copying a sent message gives back what was typed, not the labels shown", a
 	window.getSelection()?.selectAllChildren(message);
 	expect(copy(message)).toEqual([["text/plain", text]]);
 
-	const pill = view.getByText("superset-sh/superset#8329");
+	const pill = view.getByText("organon-sh/organon#8329");
 	window.getSelection()?.selectAllChildren(pill);
 	expect(copy(pill)).toEqual([["text/plain", PR]]);
 
@@ -294,7 +294,7 @@ test("a chip inside a bullet is still drawn as its chip", () => {
 	expect(first?.querySelector(".prompt-input-chip")?.textContent).toBe(
 		chip.label,
 	);
-	expect(view.container.textContent).not.toContain("#superset-message-chip");
+	expect(view.container.textContent).not.toContain("#organon-message-chip");
 });
 
 test("typed text that only looks like markdown stays as typed", () => {

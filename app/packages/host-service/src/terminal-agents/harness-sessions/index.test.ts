@@ -11,7 +11,7 @@ import {
 import * as os from "node:os";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
-import { claudeProjectDirName } from "@superset/agent-setup/claude-project-links";
+import { claudeProjectDirName } from "@organon/agent-setup/claude-project-links";
 import { hasHarnessSession } from ".";
 import { readHarnessTranscript } from "./transcript";
 

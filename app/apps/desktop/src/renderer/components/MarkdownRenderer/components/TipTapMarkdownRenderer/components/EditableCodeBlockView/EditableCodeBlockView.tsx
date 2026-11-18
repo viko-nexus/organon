@@ -3,8 +3,8 @@ import {
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { mermaidConfig, mermaidPlugins } from "@superset/ui/lib/mermaid";
+} from "@organon/ui/dropdown-menu";
+import { mermaidConfig, mermaidPlugins } from "@organon/ui/lib/mermaid";
 import type { NodeViewProps } from "@tiptap/react";
 import { NodeViewContent, NodeViewWrapper } from "@tiptap/react";
 import { useState } from "react";

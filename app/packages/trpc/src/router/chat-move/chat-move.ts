@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { chatItems, chatSessions } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { chatItems, chatSessions } from "@organon/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { TRPCError } from "@trpc/server";
 import { and, count, eq, inArray } from "drizzle-orm";

@@ -1,8 +1,8 @@
 import { plural } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
-import { Button } from "@superset/ui/button";
+import { errorMessage } from "@organon/i18n/errors";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
+import { Button } from "@organon/ui/button";
 import {
 	Command,
 	CommandEmpty,
@@ -10,9 +10,9 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from "@superset/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import { toast } from "@organon/ui/sonner";
 import { ChevronDownIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { HiCheck, HiMiniPlay } from "react-icons/hi2";

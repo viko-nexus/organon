@@ -1,5 +1,5 @@
-import type { AppRouter } from "@superset/host-service";
-import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
+import type { AppRouter } from "@organon/host-service";
+import { isMissingProcedureError } from "@organon/shared/missing-procedure-error";
 import { useQuery } from "@tanstack/react-query";
 import type { inferRouterOutputs } from "@trpc/server";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";

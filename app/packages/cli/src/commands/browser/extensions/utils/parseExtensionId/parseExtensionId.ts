@@ -1,4 +1,4 @@
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 
 const EXTENSION_ID = /(?:^|\/)([a-p]{32})(?:$|[/?#])/;
 

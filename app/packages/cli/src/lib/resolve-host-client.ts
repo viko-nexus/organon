@@ -1,6 +1,6 @@
-import { CLIError } from "@superset/cli-framework";
-import { getHostId } from "@superset/shared/host-info";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import { CLIError } from "@organon/cli-framework";
+import { getHostId } from "@organon/shared/host-info";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import type { CliContext } from "./command";
 import {
 	type HostServiceClient,
@@ -19,7 +19,7 @@ export async function resolveHostClient(
 ): Promise<HostServiceClient> {
 	const organizationId = ctx.config.organizationId;
 	if (!organizationId) {
-		throw new CLIError("No active organization", "Run: superset auth login");
+		throw new CLIError("No active organization", "Run: organon auth login");
 	}
 	if (options.host?.toLowerCase() === CLOUD_HOST_ID && options.workspace) {
 		const { target } = await resolveCloudWorkspaceTarget({

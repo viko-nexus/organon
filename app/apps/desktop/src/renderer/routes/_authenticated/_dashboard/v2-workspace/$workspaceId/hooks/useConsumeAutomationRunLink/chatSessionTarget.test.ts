@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import type { ChatTransport } from "@superset/chat/client";
+import type { ChatTransport } from "@organon/chat/client";
 import { chatSessionTarget } from "./chatSessionTarget";
 
 type SessionResult = Awaited<ReturnType<ChatTransport["getSession"]>>;

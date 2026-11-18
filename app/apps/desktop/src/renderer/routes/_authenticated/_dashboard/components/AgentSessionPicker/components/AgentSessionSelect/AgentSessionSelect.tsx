@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { HostAgentConfig } from "@superset/host-service/settings";
+import type { HostAgentConfig } from "@organon/host-service/settings";
 import {
 	Command,
 	CommandEmpty,
@@ -7,8 +7,8 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from "@superset/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+} from "@organon/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { Check, ChevronDown } from "lucide-react";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { EXISTING_PREFIX, NEW_PREFIX } from "../../hooks/useAgentSessionTarget";

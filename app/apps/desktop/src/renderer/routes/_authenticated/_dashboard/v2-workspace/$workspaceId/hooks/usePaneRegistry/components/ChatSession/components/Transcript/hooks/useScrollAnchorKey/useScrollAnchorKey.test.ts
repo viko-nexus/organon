@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import type { OutboxEntry } from "@superset/chat/core";
+import type { OutboxEntry } from "@organon/chat/core";
 import type { TranscriptRow } from "../../utils/transcriptRows";
 
 (

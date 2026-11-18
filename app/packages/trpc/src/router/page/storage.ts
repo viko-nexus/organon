@@ -1,11 +1,11 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	attachments,
 	files,
 	pages,
 	pageVersions,
 	type SelectPage,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	fileOriginalKey,
 	type PageManifest,
@@ -13,7 +13,7 @@ import {
 	pageManifestKey,
 	pageThumbnailKey,
 	signPageTicket,
-} from "@superset/shared/usercontent";
+} from "@organon/shared/usercontent";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { env } from "../../env";
 import { notifyPageHub } from "../../lib/page-store";

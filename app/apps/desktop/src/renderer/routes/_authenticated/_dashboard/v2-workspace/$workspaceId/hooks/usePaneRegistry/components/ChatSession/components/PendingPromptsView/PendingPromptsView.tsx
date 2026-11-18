@@ -1,5 +1,5 @@
-import type { UserContent, UserMessage } from "@superset/chat/protocol";
-import { cn } from "@superset/ui/utils";
+import type { UserContent, UserMessage } from "@organon/chat/protocol";
+import { cn } from "@organon/ui/utils";
 import { useMemo } from "react";
 import {
 	CHAT_COLUMN_CLASSNAME,

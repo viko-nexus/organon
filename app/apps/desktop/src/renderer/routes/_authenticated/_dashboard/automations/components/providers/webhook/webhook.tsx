@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import type { TriggerConfigInput } from "@superset/shared/automation-triggers";
+import type { TriggerConfigInput } from "@organon/shared/automation-triggers";
 import { LuWebhook } from "react-icons/lu";
 import type { TriggerProvider } from "../types";
 import { WebhookSentence } from "./WebhookSentence";

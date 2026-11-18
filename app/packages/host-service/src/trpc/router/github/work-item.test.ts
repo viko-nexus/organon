@@ -55,14 +55,14 @@ describe("github work item loader", () => {
 		const load = createGithubWorkItemLoader();
 		expect(
 			await load(octokit, {
-				owner: "superset-sh",
-				repo: "superset",
+				owner: "organon-sh",
+				repo: "organon",
 				kind: "pr",
 				number: 8329,
 			}),
 		).toEqual({
 			kind: "pr",
-			repo: "superset-sh/superset",
+			repo: "organon-sh/organon",
 			number: 8329,
 			url: PR.html_url,
 			title: PR.title,
@@ -103,8 +103,8 @@ describe("github work item loader", () => {
 	it("does not answer one credential from another's cache", async () => {
 		const load = createGithubWorkItemLoader();
 		const ref = {
-			owner: "superset-sh",
-			repo: "superset",
+			owner: "organon-sh",
+			repo: "organon",
 			kind: "pr" as const,
 			number: 8329,
 		};
@@ -122,8 +122,8 @@ describe("github work item loader", () => {
 		const { octokit, pullsGet } = fakeOctokit();
 		const load = createGithubWorkItemLoader(() => clock);
 		const ref = {
-			owner: "superset-sh",
-			repo: "superset",
+			owner: "organon-sh",
+			repo: "organon",
 			kind: "pr" as const,
 			number: 8329,
 		};

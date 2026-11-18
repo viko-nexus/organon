@@ -1,16 +1,16 @@
-import * as Sentry from "@sentry/core";
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import {
 	agentCredentialKindValues,
 	agentCredentials,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	agentCredentialToEnv,
 	CHATGPT_PROVIDER,
 	gatewayBaseUrl,
 	MANUAL_PROVIDER,
 	MANUAL_SIGN_IN_AGENTS,
-} from "@superset/shared/agent-credentials";
+} from "@organon/shared/agent-credentials";
+import * as Sentry from "@sentry/core";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";

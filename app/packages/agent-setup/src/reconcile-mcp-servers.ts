@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { PluginMcpServerConfig } from "@superset/shared/plugins";
+import type { PluginMcpServerConfig } from "@organon/shared/plugins";
 import {
 	CODEX_MARKER_END,
 	CODEX_MARKER_START,
@@ -27,7 +27,7 @@ const AGENTS = ["claude", "codex", "pdev"] as const;
 function jsonMcpServersStale(
 	desired: Record<string, PluginMcpServerConfig>,
 	filePath: string,
-	supersetHomeDir: string,
+	organonHomeDir: string,
 ): string[] {
 	let current: Record<string, unknown> = {};
 	try {
@@ -44,7 +44,7 @@ function jsonMcpServersStale(
 	try {
 		const ledger = JSON.parse(
 			fs.readFileSync(
-				path.join(supersetHomeDir, "plugins", "mcp-ledger.json"),
+				path.join(organonHomeDir, "plugins", "mcp-ledger.json"),
 				"utf-8",
 			),
 		);
@@ -117,20 +117,20 @@ export function reconcileMcpServers(
 	options: SyncManagedMcpServersOptions = {},
 ): McpReconcileReport[] {
 	const homeDir = options.homeDir ?? os.homedir();
-	const supersetHomeDir = options.supersetHomeDir ?? resolveAppHomeDir();
+	const organonHomeDir = options.organonHomeDir ?? resolveAppHomeDir();
 	const scoped = getDesiredMcpServersByAgent(desired, options);
 
 	const stale: Record<(typeof AGENTS)[number], string[]> = {
 		claude: jsonMcpServersStale(
 			scoped.claude,
 			path.join(homeDir, ".claude.json"),
-			supersetHomeDir,
+			organonHomeDir,
 		),
 		codex: codexStale(scoped.codex, homeDir),
 		pdev: jsonMcpServersStale(
 			scoped.pdev,
 			getPdevMcpConfigPath(options),
-			supersetHomeDir,
+			organonHomeDir,
 		),
 	};
 	const needsWrite = AGENTS.some((agent) => stale[agent].length > 0);

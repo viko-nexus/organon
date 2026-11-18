@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { RouterOutputs } from "@superset/trpc";
-import { Button } from "@superset/ui/button";
-import { Textarea } from "@superset/ui/textarea";
+import type { RouterOutputs } from "@organon/trpc";
+import { Button } from "@organon/ui/button";
+import { Textarea } from "@organon/ui/textarea";
 import { useState } from "react";
 import { useUpdateDev } from "../../hooks/useUpdateDev";
 

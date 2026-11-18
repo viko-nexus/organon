@@ -1,4 +1,4 @@
-import type { WorkspaceState } from "@superset/panes";
+import type { WorkspaceState } from "@organon/panes";
 import type { PaneViewerData } from "../../../../types";
 
 export function paneSourceTitle(

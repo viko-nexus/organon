@@ -1,7 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui as useTranslation } from "@lingui/react";
-import { Button } from "@superset/ui/button";
-import { Spinner } from "@superset/ui/spinner";
+import { Button } from "@organon/ui/button";
+import { Spinner } from "@organon/ui/spinner";
 import type { V1AttentionItem } from "renderer/lib/v1-migration/attention";
 
 interface AttentionItemRowProps {

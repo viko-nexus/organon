@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { getDefaultTerminal } from "@superset/shared/project-config";
+import { getDefaultTerminal } from "@organon/shared/project-config";
 import {
 	getProjectConfigPath,
 	hasConfiguredScripts,
@@ -31,7 +31,7 @@ function createSandbox(): Sandbox {
 }
 
 function writeRepoConfig(repoPath: string, content: string | object) {
-	const dir = join(repoPath, ".superset");
+	const dir = join(repoPath, ".organon");
 	mkdirSync(dir, { recursive: true });
 	writeFileSync(
 		join(dir, "config.json"),
@@ -41,7 +41,7 @@ function writeRepoConfig(repoPath: string, content: string | object) {
 }
 
 function writeRepoLocalConfig(repoPath: string, content: string | object) {
-	const dir = join(repoPath, ".superset");
+	const dir = join(repoPath, ".organon");
 	mkdirSync(dir, { recursive: true });
 	writeFileSync(
 		join(dir, "config.local.json"),
@@ -448,7 +448,7 @@ describe("loadProjectConfig with v1 sources", () => {
 	const bash = (scriptPath: string) => `bash ${shellSingleQuote(scriptPath)}`;
 
 	function writeFallbackScript(key: string, root = sandbox.repoPath) {
-		const dir = join(root, ".superset");
+		const dir = join(root, ".organon");
 		mkdirSync(dir, { recursive: true });
 		const scriptPath = join(dir, `${key}.sh`);
 		writeFileSync(scriptPath, "#!/usr/bin/env bash\n", "utf-8");
@@ -478,7 +478,7 @@ describe("loadProjectConfig with v1 sources", () => {
 		});
 	});
 
-	it("falls back to <repoPath>/.superset/<key>.sh per key", () => {
+	it("falls back to <repoPath>/.organon/<key>.sh per key", () => {
 		const setupScript = writeFallbackScript("setup");
 		const teardownScript = writeFallbackScript("teardown");
 		expect(load()).toEqual({
@@ -536,11 +536,11 @@ describe("shellSingleQuote", () => {
 });
 
 describe("getProjectConfigPath", () => {
-	it("puts config.json in .paradev for a repo with no config", () => {
+	it("puts config.json in .organon for a repo with no config", () => {
 		const repo = mkdtempSync(join(tmpdir(), "config-path-"));
 		try {
 			expect(getProjectConfigPath(repo)).toBe(
-				join(repo, ".paradev", "config.json"),
+				join(repo, ".organon", "config.json"),
 			);
 		} finally {
 			rmSync(repo, { recursive: true, force: true });

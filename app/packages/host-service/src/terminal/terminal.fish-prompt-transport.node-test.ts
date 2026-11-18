@@ -1,6 +1,6 @@
 // End-to-end tests for the fish prompt-transport rewrite (#4705): the shared
 // agent prompt transport is a bash-only command-substitution heredoc
-// ("$(cat <<'SUPERSET_PROMPT_…')"), which fish cannot parse — the launch died
+// ("$(cat <<'ORGANON_PROMPT_…')"), which fish cannot parse — the launch died
 // with "Expected a string, but found a redirection" and the agent never
 // started. The host now rewrites the heredoc for fish launch shells into a
 // staged prompt file consumed with fish-native syntax, preserving the prompt
@@ -19,8 +19,8 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { Server } from "@superset/pty-daemon";
-import { buildPromptCommandString } from "@superset/shared/agent-prompt-launch";
+import { Server } from "@organon/pty-daemon";
+import { buildPromptCommandString } from "@organon/shared/agent-prompt-launch";
 import { createDb, type HostDb } from "../db/index.ts";
 import { projects, workspaces } from "../db/schema.ts";
 import { disposeDaemonClient } from "./daemon-client-singleton.ts";
@@ -57,8 +57,8 @@ const FAKE_USER_HOME = path.join(TEST_HOME, "user-home");
 // The harness overwrites process-wide env; restore whatever was there so this
 // suite composes with others in the same node --test invocation.
 const OVERRIDDEN_ENV_KEYS = [
-	"SUPERSET_PTY_DAEMON_SOCKET",
-	"SUPERSET_HOME_DIR",
+	"ORGANON_PTY_DAEMON_SOCKET",
+	"ORGANON_HOME_DIR",
 	"HOST_SERVICE_VERSION",
 	"NODE_ENV",
 ] as const;
@@ -99,8 +99,8 @@ before(async () => {
 	await server.listen();
 
 	for (const key of OVERRIDDEN_ENV_KEYS) savedEnv.set(key, process.env[key]);
-	process.env.SUPERSET_PTY_DAEMON_SOCKET = SOCK;
-	process.env.SUPERSET_HOME_DIR = TEST_HOME;
+	process.env.ORGANON_PTY_DAEMON_SOCKET = SOCK;
+	process.env.ORGANON_HOME_DIR = TEST_HOME;
 	process.env.HOST_SERVICE_VERSION = "0.0.0-fishxport-e2e";
 	process.env.NODE_ENV = "development";
 
@@ -168,7 +168,7 @@ describe("fish prompt transport rewrite", () => {
 				// The staged prompt file deleted itself when the command consumed it.
 				const leftovers = fs
 					.readdirSync(os.tmpdir())
-					.filter((f) => f.startsWith(`superset-launch-prompt-${terminalId}`));
+					.filter((f) => f.startsWith(`organon-launch-prompt-${terminalId}`));
 				assert.deepEqual(leftovers, []);
 			} finally {
 				await disposeSessionAndWait(terminalId, db);
@@ -198,7 +198,7 @@ describe("fish prompt transport rewrite", () => {
 
 				const leftovers = fs
 					.readdirSync(os.tmpdir())
-					.filter((f) => f.startsWith(`superset-launch-prompt-${terminalId}`));
+					.filter((f) => f.startsWith(`organon-launch-prompt-${terminalId}`));
 				assert.deepEqual(leftovers, []);
 			} finally {
 				await disposeSessionAndWait(terminalId, db);

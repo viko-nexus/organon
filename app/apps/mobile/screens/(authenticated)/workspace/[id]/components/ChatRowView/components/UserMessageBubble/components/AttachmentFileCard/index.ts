@@ -1,1 +1,0 @@
-export { AttachmentFileCard } from "./AttachmentFileCard";

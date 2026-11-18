@@ -6,7 +6,7 @@
 import {
 	ACTIVE_AGENT_STATUSES,
 	type ActiveAgentStatus,
-} from "@superset/shared/agent-status";
+} from "@organon/shared/agent-status";
 import type { ChangeCategory } from "./changes-types";
 
 /**

@@ -1,11 +1,8 @@
 // Imported by Node-loaded build configs, which strip types: keep this file
 // free of imports and of syntax that needs transpiling (enums, namespaces).
 
-// Both serve during the rename; released clients keep calling superset.sh.
-export const OWN_ROOT_DOMAINS: readonly string[] = [
-	"superset.sh",
-	"paradev.com",
-];
+// Organon serves nothing on the public internet, so no host is its own.
+export const OWN_ROOT_DOMAINS: readonly string[] = [];
 
 const HOST_PATTERN = /^([a-z][a-z0-9+.-]*:\/\/)?([^/:?#\s]+)(.*)$/i;
 
@@ -22,7 +19,7 @@ export function isOwnHost(host: string): boolean {
 
 /**
  * Each value, plus the same value on every other own root domain. Accepts
- * origins, URLs, bare hosts and CSP sources such as `wss://*.superset.sh`;
+ * origins, URLs, bare hosts and CSP sources such as `wss://*.example.com`;
  * values on other hosts pass through unchanged.
  */
 export function withOwnDomainTwins(

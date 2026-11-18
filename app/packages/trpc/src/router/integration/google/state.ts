@@ -1,9 +1,9 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	connections,
 	type GoogleConfig,
 	type SelectConnection,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { connectionById, userConnection } from "../../../lib/connectors";
 import { GMAIL_READ_SCOPES } from "./constants";

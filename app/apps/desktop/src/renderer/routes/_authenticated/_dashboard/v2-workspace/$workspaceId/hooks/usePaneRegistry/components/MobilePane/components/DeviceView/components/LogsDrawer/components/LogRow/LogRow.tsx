@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import type { LogEntry } from "../../utils/parseLogLine";
 
 export function LogRow({ entry }: { entry: LogEntry }) {

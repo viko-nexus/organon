@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import { CANONICAL_URLS } from "@superset/shared/constants";
+import { CANONICAL_URLS } from "@organon/shared/constants";
 import { BookOpenIcon, HistoryIcon, Layers, SettingsIcon } from "lucide-react";
 import { type SwitcherOpenedVia, useFrameStackStore } from "../../core/frames";
 import type { Command, CommandProvider } from "../../core/types";

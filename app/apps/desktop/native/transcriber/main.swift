@@ -1,6 +1,6 @@
 // On-device speech-to-text for composer dictation. Reads one audio file and
 // prints one JSON line: {"text": ...} or {"error": code, "message": ...}.
-// Usage: superset-transcriber <audio-file> [locale]
+// Usage: organon-transcriber <audio-file> [locale]
 
 import AVFoundation
 import Foundation
@@ -86,7 +86,7 @@ func transcribeWithRecognizer(url: URL, locale: Locale) async throws -> String {
 
 let arguments = CommandLine.arguments
 guard arguments.count >= 2 else {
-	fail("usage", "superset-transcriber <audio-file> [locale]")
+	fail("usage", "organon-transcriber <audio-file> [locale]")
 }
 let url = URL(fileURLWithPath: arguments[1])
 let locale = arguments.count >= 3 ? Locale(identifier: arguments[2]) : Locale.current

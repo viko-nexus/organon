@@ -1,17 +1,17 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { formatDateTime } from "@superset/i18n/format";
-import type { RouterInputs, RouterOutputs } from "@superset/trpc";
-import { Input } from "@superset/ui/input";
+import { errorMessage } from "@organon/i18n/errors";
+import { formatDateTime } from "@organon/i18n/format";
+import type { RouterInputs, RouterOutputs } from "@organon/trpc";
+import { Input } from "@organon/ui/input";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
-import { toast } from "@superset/ui/sonner";
-import { Switch } from "@superset/ui/switch";
+} from "@organon/ui/select";
+import { toast } from "@organon/ui/sonner";
+import { Switch } from "@organon/ui/switch";
 import { useState } from "react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { PLATFORM } from "shared/constants";

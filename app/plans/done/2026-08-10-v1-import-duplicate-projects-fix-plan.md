@@ -1222,7 +1222,7 @@ git commit -m "feat(desktop): workspaces-style Import All state and pending coun
 
 **Files:** none new (evidence goes in the PR description; screenshots to scratchpad).
 
-**Interfaces:** consumes the running local dev stack from the debugging session (workspace host DB at `superset-dev-data/host/7c6e9b3b*/host.db`, currently 4 duplicate rows per repo path — the preserved "before" state).
+**Interfaces:** consumes the running local dev stack from the debugging session (workspace host DB at `organon-dev-data/host/7c6e9b3b*/host.db`, currently 4 duplicate rows per repo path — the preserved "before" state).
 
 - [x] **Step 1: Run the full local gate**
 
@@ -1250,16 +1250,16 @@ resolved path (no globs), then restart:
 ```bash
 # 1. Stop the running `bun dev` (Ctrl-C / kill the background task).
 # 2. Resolve the exact DB path — must print exactly one line:
-DB=$(ls -d superset-dev-data/host/*/host.db | grep 7c6e9b3b); echo "$DB"
+DB=$(ls -d organon-dev-data/host/*/host.db | grep 7c6e9b3b); echo "$DB"
 # 3. Back up, then delete the one repo's rows:
 cp "$DB" "$DB.bak"
 sqlite3 "$DB" \
-  "delete from projects where repo_path='/Users/manu/.superset/projects/recut';"
+  "delete from projects where repo_path='/Users/manu/.organon/projects/recut';"
 # 4. Relaunch: RENDERER_REMOTE_DEBUG_PORT=9223 bun dev
 ```
 
 (This is throwaway per-workspace dev data — the user's real
-`~/.superset/host` is never touched. The `.bak` allows rollback if the
+`~/.organon/host` is never touched. The `.bak` allows rollback if the
 delete hits the wrong rows.)
 
 Open the importer. Expected: `recut` shows **Import**, button reads **Import all · 1**. Press it. Expected: `Importing 1/1` → row flips to **Linked**, button disappears, exactly **one** new row appears in the DB monitor, and re-opening the importer still shows Linked. Press nothing else — re-verify the button stays hidden. Delete the `.bak` once verified.
@@ -1269,7 +1269,7 @@ Open the importer. Expected: `recut` shows **Import**, button reads **Import all
 Screenshot the importer (all Linked, no button) and the fresh-import before/after; save to scratchpad for the PR description. Query final row counts:
 
 ```bash
-for db in superset-dev-data/host/*/host.db; do sqlite3 "file:$db?mode=ro" \
+for db in organon-dev-data/host/*/host.db; do sqlite3 "file:$db?mode=ro" \
   "select repo_path, count(*) from projects group by repo_path;"; done
 ```
 Expected: exactly one more `recut` row than before Step 4's delete+import (i.e. back to its pre-delete count minus the deleted duplicates plus one) and unchanged counts everywhere else. Mark the spec's "After the fix" checklist satisfied, then commit the doc updates only (never `git add -A`):

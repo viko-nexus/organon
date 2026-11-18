@@ -1,5 +1,5 @@
-import { CLIError, positional, string } from "@superset/cli-framework";
-import { rawErrorMessage } from "@superset/i18n/errors";
+import { CLIError, positional, string } from "@organon/cli-framework";
+import { rawErrorMessage } from "@organon/i18n/errors";
 import { command } from "../../../../lib/command";
 import { cloudWorkspaceId } from "../../cloudWorkspaceId";
 import { resolveGrantees } from "../resolveGrantees";
@@ -35,7 +35,7 @@ export default command({
 				if (removed === 0) throw error;
 				throw new CLIError(
 					`Stopped sharing with ${removed}, then failed: ${rawErrorMessage(error)}`,
-					"Run superset workspaces share list to see who still has access",
+					"Run organon workspaces share list to see who still has access",
 				);
 			}
 		}

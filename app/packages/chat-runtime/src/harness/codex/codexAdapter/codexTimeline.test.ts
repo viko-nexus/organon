@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import { deriveTimeline, emptySnapshot, reduceMany } from "@superset/chat/core";
-import type { Item, Turn } from "@superset/chat/protocol";
+import { deriveTimeline, emptySnapshot, reduceMany } from "@organon/chat/core";
+import type { Item, Turn } from "@organon/chat/protocol";
 import type { HarnessRegistry } from "../../../sessions";
 import { createTestRuntime } from "../../../testing/testRuntime";
 import { journalEnvelopes, waitFor } from "../../../testing/testUtils";
@@ -106,10 +106,10 @@ describe("codexAdapter through the journal", () => {
 		});
 		expect(items.find((item) => item.kind === "tool_call")).toMatchObject({
 			status: "completed",
-			title: "echo superset-probe",
+			title: "echo organon-probe",
 		});
 		expect(items.find((item) => item.kind === "agent_message")).toMatchObject({
-			text: "superset-probe",
+			text: "organon-probe",
 		});
 		expect(turns.map((turn) => turn.status)).toEqual(["completed"]);
 	});

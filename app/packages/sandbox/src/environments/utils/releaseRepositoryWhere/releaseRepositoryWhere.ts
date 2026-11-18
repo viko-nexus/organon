@@ -1,4 +1,4 @@
-import { githubRepositories } from "@superset/db/schema";
+import { githubRepositories } from "@organon/db/schema";
 import { and, eq, sql } from "drizzle-orm";
 
 export function releaseRepositoryWhere(

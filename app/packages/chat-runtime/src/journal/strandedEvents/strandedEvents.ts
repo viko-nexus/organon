@@ -5,7 +5,7 @@ import type {
 	SessionState,
 	Turn,
 	TurnError,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 
 export const HOST_STOPPED: TurnError = {
 	message: "Commands the agent was running were stopped.",

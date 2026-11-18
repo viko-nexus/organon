@@ -1,7 +1,7 @@
 "use client";
 
 import { useLingui } from "@lingui/react/macro";
-import { formatStarCount } from "@superset/shared/github-stars";
+import { formatStarCount } from "@organon/shared/github-stars";
 import { useId } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from "recharts";
 import {

@@ -83,11 +83,11 @@ describe("applyCloudSidebarRows", () => {
 
 	it("decorates pinned rows the same way, keeping the project identity", () => {
 		const [pinned] = applyCloudSidebarPinnedRows(
-			[{ ...builtCloud, projectName: "Superset", projectIconUrl: null }],
+			[{ ...builtCloud, projectName: "Organon", projectIconUrl: null }],
 			cloudRowById,
 		);
 		expect(pinned?.hostType).toBe("cloud");
 		expect(pinned?.isPinned).toBe(true);
-		expect(pinned?.projectName).toBe("Superset");
+		expect(pinned?.projectName).toBe("Organon");
 	});
 });

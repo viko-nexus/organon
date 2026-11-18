@@ -1,9 +1,9 @@
-import type { WorkspaceState } from "@superset/panes";
+import type { WorkspaceState } from "@organon/panes";
 import type {
 	PaneArea,
 	PaneLayoutOp,
 	PaneLayoutOpResult,
-} from "@superset/shared/pane-layout-ops";
+} from "@organon/shared/pane-layout-ops";
 import { markTerminalForBackground } from "renderer/lib/terminal/terminal-background-intents";
 import type {
 	ChatPaneData,
@@ -64,7 +64,7 @@ function backgroundClosedTerminal(
 	}
 }
 
-/** Keeps a chat closed with `superset panes close` from being adopted back into a new tab. */
+/** Keeps a chat closed with `organon panes close` from being adopted back into a new tab. */
 function forgetClosedChat(
 	areas: PaneAreas,
 	workspaceId: string,

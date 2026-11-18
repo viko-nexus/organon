@@ -1,4 +1,4 @@
-import { CLIError, positional, string } from "@superset/cli-framework";
+import { CLIError, positional, string } from "@organon/cli-framework";
 import { command } from "../../../../lib/command";
 import {
 	readThemeState,
@@ -29,7 +29,7 @@ export default command({
 		if (!themeId && !options.systemLight && !options.systemDark) {
 			throw new CLIError(
 				"Nothing to change",
-				"Pass a theme id, --system-light, or --system-dark. See: superset settings theme list",
+				"Pass a theme id, --system-light, or --system-dark. See: organon settings theme list",
 			);
 		}
 

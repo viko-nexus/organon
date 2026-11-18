@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { memo, useRef } from "react";
 import type { Components } from "react-markdown";
 import { useMarkdownStyle } from "renderer/stores";

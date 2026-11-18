@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import type { WorkspaceProps, WorkspaceStore } from "@superset/panes";
-import { workspaceTrpc } from "@superset/workspace-client";
+import type { WorkspaceProps, WorkspaceStore } from "@organon/panes";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useCallback } from "react";
 import {
 	confirmCloseTerminals,

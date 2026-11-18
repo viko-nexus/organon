@@ -1,4 +1,4 @@
-import type { RendererContext } from "@superset/panes";
+import type { RendererContext } from "@organon/panes";
 import { useCallback } from "react";
 import type { PullRequestRef } from "renderer/lib/github/pullRequestRef";
 import { useReviewTab } from "../../../../components/WorkspaceSidebar/hooks/useReviewTab";

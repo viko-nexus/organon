@@ -1,12 +1,12 @@
-import { db } from "@superset/db/client";
-import { members, subscriptions } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { members, subscriptions } from "@organon/db/schema";
 import {
 	AUTO_TOPUP_MONTHLY_LIMIT,
 	GB_HOUR_PURCHASE,
 	gbHourPack,
 	gbHourPurchase,
-} from "@superset/shared/billing";
-import { COMPANY } from "@superset/shared/constants";
+} from "@organon/shared/billing";
+import { COMPANY } from "@organon/shared/constants";
 import type { BetterAuthPlugin } from "better-auth";
 import {
 	APIError,

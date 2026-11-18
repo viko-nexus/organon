@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import { isPaymentFailingStatus } from "@superset/shared/billing";
-import { Button } from "@superset/ui/button";
+import { i18n } from "@organon/i18n";
+import { isPaymentFailingStatus } from "@organon/shared/billing";
+import { Button } from "@organon/ui/button";
 import { format } from "date-fns";
 import { PLANS, type PlanTier } from "../../../../constants";
 

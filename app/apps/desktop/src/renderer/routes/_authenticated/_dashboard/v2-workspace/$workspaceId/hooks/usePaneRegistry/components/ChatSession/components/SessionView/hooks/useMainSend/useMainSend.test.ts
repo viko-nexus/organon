@@ -3,7 +3,7 @@ import type {
 	ApprovalRequest,
 	Decision,
 	UserContent,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import { cleanup, renderHook } from "@testing-library/react";
 import { useMainSend } from "./useMainSend";
 

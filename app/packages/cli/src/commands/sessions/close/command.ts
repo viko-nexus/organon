@@ -1,4 +1,4 @@
-import { string } from "@superset/cli-framework";
+import { string } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import {
 	resolveSessionWorkspace,

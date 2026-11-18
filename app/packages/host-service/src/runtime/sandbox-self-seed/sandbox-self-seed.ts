@@ -7,15 +7,15 @@ import { dirname, join, resolve } from "node:path";
 import {
 	type CloudAgentLaunch,
 	readCloudAgentLaunch,
-} from "@superset/shared/cloud-agent-launch";
-import { parseGitHubRemote } from "@superset/shared/github-remote";
-import { getDefaultTerminal } from "@superset/shared/project-config";
+} from "@organon/shared/cloud-agent-launch";
+import { parseGitHubRemote } from "@organon/shared/github-remote";
+import { getDefaultTerminal } from "@organon/shared/project-config";
 import {
 	SANDBOX_PATHS,
 	type SandboxRepository,
 	sandboxCheckoutDir,
 	sandboxRepositoriesSchema,
-} from "@superset/shared/sandbox/contract";
+} from "@organon/shared/sandbox/contract";
 import { eq } from "drizzle-orm";
 import type { HostDb } from "../../db";
 import { projects, workspaces } from "../../db/schema";
@@ -77,7 +77,7 @@ export interface SandboxIdentity {
 	workspaceRoot: string;
 	/**
 	 * The primary repository's checkout: the one the workspace opens on and
-	 * whose Paradev config the box acts on.
+	 * whose Organon config the box acts on.
 	 */
 	worktreePath: string;
 	/** Every checkout on the box, the primary first. */
@@ -99,7 +99,7 @@ function readSandboxRepositories(raw: string | undefined): SandboxRepository[] {
 	const parsed = sandboxRepositoriesSchema.safeParse(json);
 	if (!parsed.success) {
 		console.warn(
-			"[sandbox] SUPERSET_SANDBOX_REPOSITORIES is not a repository list",
+			"[sandbox] ORGANON_SANDBOX_REPOSITORIES is not a repository list",
 		);
 		return [];
 	}
@@ -109,11 +109,11 @@ function readSandboxRepositories(raw: string | undefined): SandboxRepository[] {
 export function readSandboxIdentity(
 	env: NodeJS.ProcessEnv = process.env,
 ): SandboxIdentity | null {
-	const workspaceId = env.SUPERSET_SANDBOX_WORKSPACE_ID;
-	const root = env.SUPERSET_SANDBOX_WORKSPACE_PATH;
+	const workspaceId = env.ORGANON_SANDBOX_WORKSPACE_ID;
+	const root = env.ORGANON_SANDBOX_WORKSPACE_PATH;
 	if (!workspaceId || !root) return null;
 	const repositories = readSandboxRepositories(
-		env.SUPERSET_SANDBOX_REPOSITORIES,
+		env.ORGANON_SANDBOX_REPOSITORIES,
 	);
 	const primary = repositories[0];
 	if (!primary) return null;

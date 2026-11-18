@@ -1,10 +1,10 @@
-import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
 import type {
 	PullRequestStack,
 	PullRequestStackLayer,
-} from "@superset/shared/pull-request-stack";
+} from "@organon/shared/pull-request-stack";
 import { useQuery } from "@tanstack/react-query";
-import { useFeatureFlagEnabled } from "posthog-js/react";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import {
 	canActOnPullRequest,
 	needsGithubConnection,

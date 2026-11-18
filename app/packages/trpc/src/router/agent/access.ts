@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { agents, type SelectAgent } from "@superset/db/schema";
-import { findOrgMembership } from "@superset/db/utils";
+import { db } from "@organon/db/client";
+import { agents, type SelectAgent } from "@organon/db/schema";
+import { findOrgMembership } from "@organon/db/utils";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { userError } from "../../i18n-error";
 import { isOrgAdmin } from "../channel/access";

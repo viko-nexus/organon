@@ -23,57 +23,36 @@ function loadConstants(overrides: Record<string, string> = {}) {
 }
 
 describe("root-domain constants", () => {
-	test("equal the production literals when no env var is set", () => {
+	test("point at this machine and the project repository by default", () => {
 		const { CANONICAL_URLS, COMPANY } = loadConstants();
 		expect(CANONICAL_URLS).toEqual({
-			MARKETING: "https://superset.sh",
-			API: "https://api.superset.sh",
-			APP: "https://app.superset.sh",
-			DOCS: "https://docs.superset.sh",
+			MARKETING: "https://github.com/viko-nexus/organon",
+			API: "http://127.0.0.1:4890",
+			APP: "http://127.0.0.1:4890",
+			DOCS: "https://github.com/viko-nexus/organon/tree/main/docs",
 		});
 		expect(COMPANY).toMatchObject({
-			NAME: "Paradev",
-			DOMAIN: "superset.sh",
-			EMAIL_DOMAIN: "@superset.sh",
-			MARKETING_URL: "https://superset.sh",
-			DOCS_URL: "https://docs.superset.sh",
-			TERMS_URL: "https://superset.sh/terms",
-			PRIVACY_URL: "https://superset.sh/privacy",
-			SUPPORT_EMAIL: "support@superset.sh",
-			MAIL_TO: "mailto:support@superset.sh",
-			TEAM_EMAIL: "team@superset.sh",
-			STATUS_URL: "https://status.superset.sh",
-			TRUST_URL: "https://trust.superset.sh",
+			NAME: "Organon",
+			DOMAIN: "organon.localhost",
+			EMAIL_DOMAIN: "@organon.localhost",
+			MARKETING_URL: "https://github.com/viko-nexus/organon",
+			DOCS_URL: "https://github.com/viko-nexus/organon/tree/main/docs",
+			TERMS_URL: "https://github.com/viko-nexus/organon/terms",
+			SUPPORT_EMAIL: "support@organon.localhost",
+			STATUS_URL: "https://github.com/viko-nexus/organon",
 		});
 	});
 
-	test("an empty env var keeps the default", () => {
-		const { CANONICAL_URLS } = loadConstants({
-			NEXT_PUBLIC_ROOT_DOMAIN: "",
-			EXPO_PUBLIC_ROOT_DOMAIN: "",
-		});
-		expect(CANONICAL_URLS.API).toBe("https://api.superset.sh");
+	test("name no Paradev or Superset host", () => {
+		const text = JSON.stringify(loadConstants());
+		expect(text).not.toMatch(/paradev\.com|superset\.sh/);
 	});
 
-	test("follow NEXT_PUBLIC_ROOT_DOMAIN, or EXPO_PUBLIC_ROOT_DOMAIN on mobile", () => {
-		for (const key of ["NEXT_PUBLIC_ROOT_DOMAIN", "EXPO_PUBLIC_ROOT_DOMAIN"]) {
-			const { CANONICAL_URLS, COMPANY } = loadConstants({
-				[key]: "example.org",
-			});
-			expect(CANONICAL_URLS.API).toBe("https://api.superset.sh");
-			expect(CANONICAL_URLS.APP).toBe("https://app.example.org");
-			expect(CANONICAL_URLS.MARKETING).toBe("https://example.org");
-			expect(COMPANY.MAIL_TO).toBe("mailto:support@example.org");
-		}
-	});
-
-	test("canonical URLs ignore per-deployment URL overrides", () => {
+	test("NEXT_PUBLIC_ROOT_DOMAIN changes emails only, not the canonical URLs", () => {
 		const { CANONICAL_URLS, COMPANY } = loadConstants({
-			NEXT_PUBLIC_MARKETING_URL: "http://localhost:3002",
-			NEXT_PUBLIC_DOCS_URL: "http://localhost:3004",
+			NEXT_PUBLIC_ROOT_DOMAIN: "example.org",
 		});
-		expect(COMPANY.MARKETING_URL).toBe("http://localhost:3002");
-		expect(CANONICAL_URLS.MARKETING).toBe("https://superset.sh");
-		expect(CANONICAL_URLS.DOCS).toBe("https://docs.superset.sh");
+		expect(CANONICAL_URLS.API).toBe("http://127.0.0.1:4890");
+		expect(COMPANY.MAIL_TO).toBe("mailto:support@example.org");
 	});
 });

@@ -1,4 +1,4 @@
-import type { HostAgentConfig } from "@superset/host-service/settings";
+import type { HostAgentConfig } from "@organon/host-service/settings";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useIsAgentPresetEnabled } from "renderer/hooks/useIsAgentPresetEnabled";

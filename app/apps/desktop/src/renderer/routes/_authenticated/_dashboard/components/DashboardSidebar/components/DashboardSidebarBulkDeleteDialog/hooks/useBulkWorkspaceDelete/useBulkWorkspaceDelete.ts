@@ -1,7 +1,7 @@
 import { msg, plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import { toast } from "@superset/ui/sonner";
+import { i18n } from "@organon/i18n";
+import { toast } from "@organon/ui/sonner";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	type DestroyWorkspaceError,
@@ -306,11 +306,11 @@ export function useBulkWorkspaceDelete({
 						description:
 							deletedIds.length > 0
 								? t({
-										message: "Reload Paradev to refresh the workspace list.",
+										message: "Reload Organon to refresh the workspace list.",
 									})
 								: t({
 										message:
-											"Try again. If the problem continues, reload Paradev.",
+											"Try again. If the problem continues, reload Organon.",
 									}),
 					},
 				);

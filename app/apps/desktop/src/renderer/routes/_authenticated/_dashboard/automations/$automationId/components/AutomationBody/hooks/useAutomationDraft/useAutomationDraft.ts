@@ -2,8 +2,8 @@ import {
 	type DraftTrigger,
 	describeTriggerProblems,
 	summarizeTriggerProblems,
-} from "@superset/shared/automation-triggers";
-import type { MachineSize } from "@superset/shared/billing";
+} from "@organon/shared/automation-triggers";
+import type { MachineSize } from "@organon/shared/billing";
 import { useMemo, useState } from "react";
 
 interface AutomationDraft {

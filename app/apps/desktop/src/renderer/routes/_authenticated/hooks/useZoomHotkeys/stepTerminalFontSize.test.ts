@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { FONT_SIZE_LIMITS } from "@superset/shared/settings-constraints";
+import { FONT_SIZE_LIMITS } from "@organon/shared/settings-constraints";
 import { DEFAULT_TERMINAL_FONT_SIZE } from "renderer/lib/terminal/appearance";
 import { stepTerminalFontSize } from "./stepTerminalFontSize";
 

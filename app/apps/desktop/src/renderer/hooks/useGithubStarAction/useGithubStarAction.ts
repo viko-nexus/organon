@@ -161,7 +161,7 @@ interface UseGithubStarActionOptions {
 }
 
 /**
- * Shared check-star-repo/star-repo flow, reused by every "Star Superset on
+ * Shared check-star-repo/star-repo flow, reused by every "Star Organon on
  * GitHub" surface (settings row, empty-state pill, onboarding toast). `state` is the live, truthful star status — backed by the shared
  * query cache, so a confirmed star from any one surface is reflected on
  * every other mounted surface immediately.

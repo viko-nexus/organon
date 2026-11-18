@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { cn } from "@superset/ui/utils";
+import { i18n } from "@organon/i18n";
+import { cn } from "@organon/ui/utils";
 
 // Mirrors the factory tiers on the public board (marketing TierBadge). Names
 // and colours are duplicated here because the desktop cannot import from the

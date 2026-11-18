@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
+import { DropdownMenuItem } from "@organon/ui/dropdown-menu";
 import { MessageSquare, SquareTerminal } from "lucide-react";
 
 export function ForkMenuItems({

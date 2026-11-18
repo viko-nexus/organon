@@ -1,12 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
-import { toast } from "@superset/ui/sonner";
+import { toast } from "@organon/ui/sonner";
 import { useCallback } from "react";
 import { env } from "renderer/env.renderer";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 
 /**
  * Copies a web URL whose page (apps/web/src/app) bounces into the desktop
- * app, so the link renders in chat clients that won't show a `superset://` one.
+ * app, so the link renders in chat clients that won't show a `organon://` one.
  */
 export function useCopyShareLink() {
 	const { t } = useLingui();

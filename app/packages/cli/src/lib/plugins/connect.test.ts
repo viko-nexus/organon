@@ -18,10 +18,10 @@ const ledgerEntry = (name: string, marketplace: string) => ({
 
 describe("findConnectTarget", () => {
 	test("a plugin installed on the account needs no entry in this machine's ledger", () => {
-		const catalog = [entry("autumn", "superset", true)];
-		for (const marketplace of [undefined, "superset"]) {
+		const catalog = [entry("autumn", "organon", true)];
+		for (const marketplace of [undefined, "organon"]) {
 			expect(findConnectTarget(catalog, [], "autumn", marketplace)).toEqual({
-				marketplace: "superset",
+				marketplace: "organon",
 				connector: "autumn_mcp",
 			});
 		}
@@ -30,36 +30,36 @@ describe("findConnectTarget", () => {
 	test("a plugin only in this machine's ledger still resolves its connector", () => {
 		expect(
 			findConnectTarget(
-				[entry("autumn", "superset", false)],
-				[ledgerEntry("autumn", "superset")],
+				[entry("autumn", "organon", false)],
+				[ledgerEntry("autumn", "organon")],
 				"autumn",
 			),
-		).toEqual({ marketplace: "superset", connector: "autumn_mcp" });
+		).toEqual({ marketplace: "organon", connector: "autumn_mcp" });
 	});
 
 	test("a plugin installed nowhere is not a target", () => {
 		expect(
-			findConnectTarget([entry("autumn", "superset", false)], [], "autumn"),
+			findConnectTarget([entry("autumn", "organon", false)], [], "autumn"),
 		).toBeUndefined();
 	});
 
 	test("an install in two marketplaces must be named", () => {
 		expect(() =>
 			findConnectTarget(
-				[entry("deploy", "superset", true), entry("deploy", "acme", true)],
+				[entry("deploy", "organon", true), entry("deploy", "acme", true)],
 				[],
 				"deploy",
 			),
-		).toThrow('"deploy" is installed from superset, acme.');
+		).toThrow('"deploy" is installed from organon, acme.');
 	});
 
 	test("a local install from a marketplace the account does not list must be named", () => {
 		expect(() =>
 			findConnectTarget(
-				[entry("deploy", "superset", true)],
+				[entry("deploy", "organon", true)],
 				[ledgerEntry("deploy", "acme")],
 				"deploy",
 			),
-		).toThrow('"deploy" is installed from superset, acme.');
+		).toThrow('"deploy" is installed from organon, acme.');
 	});
 });

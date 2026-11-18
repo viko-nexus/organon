@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { deriveTimeline, emptySnapshot, reduceMany } from "@superset/chat/core";
-import type { ToolCall } from "@superset/chat/protocol";
+import { deriveTimeline, emptySnapshot, reduceMany } from "@organon/chat/core";
+import type { ToolCall } from "@organon/chat/protocol";
 import { eq } from "drizzle-orm";
 import { chatJournal } from "../../db";
 import type { AdapterEvent, HarnessAdapter } from "../../harness";
@@ -292,7 +292,7 @@ describe("replacing a chat whose agent died", () => {
 		await runtime.dispose();
 	});
 
-	test("a turn Paradev's shutdown cut off stays in the chat that replaces it", async () => {
+	test("a turn Organon's shutdown cut off stays in the chat that replaces it", async () => {
 		const runtime = createTestRuntime({ harnesses: hangingRegistry() });
 		const cutOff = await startTurn(runtime);
 

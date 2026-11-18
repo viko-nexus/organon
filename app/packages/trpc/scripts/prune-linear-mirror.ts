@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { seedDefaultStatuses } from "@superset/db/seed-default-statuses";
+import { db } from "@organon/db/client";
+import { seedDefaultStatuses } from "@organon/db/seed-default-statuses";
 import { type SQL, sql } from "drizzle-orm";
 
 /**

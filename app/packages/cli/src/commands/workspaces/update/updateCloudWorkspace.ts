@@ -1,6 +1,6 @@
-import { CLIError } from "@superset/cli-framework";
-import type { MachineSize } from "@superset/shared/billing";
-import { normalizeLabelName } from "@superset/shared/labels";
+import { CLIError } from "@organon/cli-framework";
+import type { MachineSize } from "@organon/shared/billing";
+import { normalizeLabelName } from "@organon/shared/labels";
 import type { ApiClient } from "../../../lib/api-client";
 
 export type CloudVisibility = "just_me" | "org";
@@ -117,7 +117,7 @@ export function describeResize(
 	const target = `${resize.machineSize} (${resize.vcpus} vCPU)`;
 	const current = resize.boxVcpus ?? "an unknown number of";
 	if (resize.restarted && resize.boxVcpus !== resize.vcpus) {
-		return `Restarted cloud workspace ${id}, but the box came up at ${current} vCPU instead of ${target}. Run: superset workspaces restart ${id}`;
+		return `Restarted cloud workspace ${id}, but the box came up at ${current} vCPU instead of ${target}. Run: organon workspaces restart ${id}`;
 	}
 	if (resize.restarted) return `Restarted cloud workspace ${id} at ${target}`;
 	if (resize.boxVcpus === resize.vcpus) {

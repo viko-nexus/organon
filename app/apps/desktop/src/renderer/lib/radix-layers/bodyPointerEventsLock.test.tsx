@@ -13,9 +13,9 @@ const {
 	AlertDialogContent,
 	AlertDialogDescription,
 	AlertDialogTitle,
-} = await import("@superset/ui/alert-dialog");
+} = await import("@organon/ui/alert-dialog");
 const { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } =
-	await import("@superset/ui/context-menu");
+	await import("@organon/ui/context-menu");
 
 afterEach(() => {
 	cleanup();

@@ -9,13 +9,12 @@ import {
 	writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import { getBinDir } from "@superset/agent-setup/paths";
+import { getBinDir } from "@organon/agent-setup/paths";
 import { app } from "electron";
 
-export const BUNDLED_CLI_SHIM_MARKER = "# Superset bundled CLI shim v1";
+export const BUNDLED_CLI_SHIM_MARKER = "# Organon bundled CLI shim v1";
 const SHIM_HEADER_BYTES = 2048;
-/** `paradev` is an alias of `superset`; both shims exec the same binary. */
-const BUNDLED_CLI_COMMANDS = ["superset", "paradev"] as const;
+const BUNDLED_CLI_COMMANDS = ["organon"] as const;
 
 type BundledCliInstallStatus = "installed" | "missing" | "skipped";
 
@@ -36,13 +35,13 @@ type ShimEnv = Array<[string, string]>;
 export function getBundledCliBinaryName(
 	platform: NodeJS.Platform = process.platform,
 ): string {
-	return platform === "win32" ? "superset.exe" : "superset";
+	return platform === "win32" ? "organon.exe" : "organon";
 }
 
 export function getBundledCliShimName(
 	platform: NodeJS.Platform = process.platform,
 ): string {
-	return shimName("superset", platform);
+	return shimName("organon", platform);
 }
 
 function shimName(command: string, platform: NodeJS.Platform): string {
@@ -67,8 +66,8 @@ function devStackAddresses(): ShimEnv {
 	const web = process.env.NEXT_PUBLIC_WEB_URL;
 	const realtime = process.env.REALTIME_URL;
 	return [
-		...(api ? ([["SUPERSET_API_URL", api]] as Array<[string, string]>) : []),
-		...(web ? ([["SUPERSET_WEB_URL", web]] as Array<[string, string]>) : []),
+		...(api ? ([["ORGANON_API_URL", api]] as Array<[string, string]>) : []),
+		...(web ? ([["ORGANON_WEB_URL", web]] as Array<[string, string]>) : []),
 		...(realtime
 			? ([["REALTIME_URL", realtime]] as Array<[string, string]>)
 			: []),

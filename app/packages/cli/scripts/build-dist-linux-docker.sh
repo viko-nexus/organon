@@ -7,7 +7,7 @@
 # Usage:
 #   packages/cli/scripts/build-dist-linux-docker.sh [linux-x64|linux-arm64]
 #
-# Outputs the tarball at packages/cli/dist/superset-<target>.tar.gz inside
+# Outputs the tarball at packages/cli/dist/organon-<target>.tar.gz inside
 # the container's copy of the repo, runs the same require() smoke test the
 # CI workflow runs, then the headless-host E2E (headless-e2e.sh) against
 # the built distribution — provisioning, agent hooks, and login-shell env
@@ -36,9 +36,9 @@ docker run --rm --platform "$PLATFORM" \
   -e TARGET="$TARGET" \
   -e NODE_ARCH="$NODE_ARCH" \
   -e NODE_VERSION="$NODE_VERSION" \
-  -e RELAY_URL="${RELAY_URL:-https://relay.superset.sh}" \
-  -e SUPERSET_API_URL="${SUPERSET_API_URL:-https://api.superset.sh}" \
-  -e SUPERSET_WEB_URL="${SUPERSET_WEB_URL:-https://app.superset.sh}" \
+  -e RELAY_URL="${RELAY_URL:-http://127.0.0.1:4890}" \
+  -e ORGANON_API_URL="${ORGANON_API_URL:-http://127.0.0.1:4890}" \
+  -e ORGANON_WEB_URL="${ORGANON_WEB_URL:-http://127.0.0.1:4890}" \
   -e NEXT_PUBLIC_ROOT_DOMAIN="${NEXT_PUBLIC_ROOT_DOMAIN:-}" \
   "oven/bun:${BUN_VERSION}" bash -euxc '
     apt-get update -qq
@@ -65,8 +65,8 @@ docker run --rm --platform "$PLATFORM" \
     cd packages/cli
     bun run build:dist --target="$TARGET"
 
-    DIST="$(pwd)/dist/superset-${TARGET}"
+    DIST="$(pwd)/dist/organon-${TARGET}"
     bash scripts/smoke-test.sh "$DIST" "$TARGET"
-    SUPERSET_HEADLESS_E2E=1 bash scripts/headless-e2e.sh "$DIST"
+    ORGANON_HEADLESS_E2E=1 bash scripts/headless-e2e.sh "$DIST"
     echo "[docker-build] tarball: $(ls -la "$DIST.tar.gz")"
   '

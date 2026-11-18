@@ -1,7 +1,7 @@
-import { db } from "@superset/db/client";
-import { pages, pageToolGrants, pluginInstalls } from "@superset/db/schema";
-import { MAX_PAGE_TOOL_NAME_LENGTH } from "@superset/shared/page-tools";
-import { firstPartyManifest, getPluginByName } from "@superset/shared/plugins";
+import { db } from "@organon/db/client";
+import { pages, pageToolGrants, pluginInstalls } from "@organon/db/schema";
+import { MAX_PAGE_TOOL_NAME_LENGTH } from "@organon/shared/page-tools";
+import { firstPartyManifest, getPluginByName } from "@organon/shared/plugins";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
@@ -10,9 +10,9 @@ import { z } from "zod";
 import { env } from "../../../env";
 import { personProcedure, userError } from "../../../trpc";
 import {
+	organonExtension,
 	type PluginManifest,
 	pluginNeedsConnection,
-	supersetExtension,
 } from "../../plugins/manifest";
 import { resolveTarget } from "../../plugins/proxy";
 import { requireActiveOrgMembership } from "../../utils/active-org";
@@ -84,7 +84,7 @@ async function installedPluginInfo(
 	if (!install) return null;
 	const manifest = install.manifest as PluginManifest;
 	return {
-		label: supersetExtension(manifest)?.interface?.displayName ?? plugin,
+		label: organonExtension(manifest)?.interface?.displayName ?? plugin,
 		accountless: !pluginNeedsConnection(manifest),
 	};
 }

@@ -3,7 +3,7 @@ import type { LinkAction } from "renderer/lib/clickPolicy";
 import { openPullRequestLink } from "./openPullRequestLink";
 
 const PR_URL = "https://github.com/superset-sh/superset/pull/8472";
-const PR_REF = { repoFullName: "superset-sh/superset", number: 8472 };
+const PR_REF = { repoFullName: "organon-sh/organon", number: 8472 };
 
 function open(url: string, action: LinkAction | null) {
 	const openPane = mock();

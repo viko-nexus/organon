@@ -1,4 +1,4 @@
-import { Kbd, KbdGroup } from "@superset/ui/kbd";
+import { Kbd, KbdGroup } from "@organon/ui/kbd";
 
 interface KeyCapsProps {
 	keys: string[];

@@ -1,4 +1,4 @@
-import type { ComposerChip } from "@superset/chat-ui/PromptInput";
+import type { ComposerChip } from "@organon/chat-ui/PromptInput";
 
 export const LEADING_COMMAND = /^\/([\w:-]+)(?=\s|$)/;
 

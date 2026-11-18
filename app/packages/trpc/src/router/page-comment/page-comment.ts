@@ -1,4 +1,4 @@
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import {
 	attachments,
 	files,
@@ -10,8 +10,8 @@ import {
 	type SelectPage,
 	users,
 	workspacePages,
-} from "@superset/db/schema";
-import { fileOriginalKey } from "@superset/shared/usercontent";
+} from "@organon/db/schema";
+import { fileOriginalKey } from "@organon/shared/usercontent";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { reapOrphanFiles } from "../../lib/files";

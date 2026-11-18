@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Tabs, TabsList, TabsTrigger } from "@superset/ui/tabs";
-import { cn } from "@superset/ui/utils";
+import { Tabs, TabsList, TabsTrigger } from "@organon/ui/tabs";
+import { cn } from "@organon/ui/utils";
 import { useState } from "react";
 import { LuRefreshCw, LuX } from "react-icons/lu";
 import {

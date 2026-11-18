@@ -1,7 +1,7 @@
-import { BRAND } from "@superset/shared/brand";
+import { BRAND } from "@organon/shared/brand";
 
 export const CONFIG_TEMPLATE = `# How ${BRAND.NAME} prepares, runs and archives this project's workspaces.
-# Docs: https://docs.paradev.com/setup-teardown-scripts
+# Docs: https://github.com/viko-nexus/organon/tree/main/docs/setup-teardown-scripts
 
 [setup]
 run = []

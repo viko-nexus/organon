@@ -1,21 +1,21 @@
-import { useFormat } from "@superset/i18n/react";
+import { useFormat } from "@organon/i18n/react";
 import type {
 	DraftTrigger,
 	TriggerProblem,
-} from "@superset/shared/automation-triggers";
-import type { MachineSize } from "@superset/shared/billing";
-import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
-import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
-import { nextOccurrenceAfter } from "@superset/shared/rrule";
-import type { RouterOutputs } from "@superset/trpc";
-import { useFeatureFlagEnabled } from "posthog-js/react";
+} from "@organon/shared/automation-triggers";
+import type { MachineSize } from "@organon/shared/billing";
+import { startableCloudEnvironments } from "@organon/shared/cloud-environments";
+import { isLiveCloudWorkspaceStatus } from "@organon/shared/cloud-workspace-status";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
+import { nextOccurrenceAfter } from "@organon/shared/rrule";
+import type { RouterOutputs } from "@organon/trpc";
 import { useRecentProjects } from "renderer/hooks/host-projects/useRecentProjects";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import type { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { DevicePicker } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker";
 import { ProjectPicker } from "../../../components/ProjectPicker";
 import type {

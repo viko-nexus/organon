@@ -1,1 +1,0 @@
-export { PhotoPrint } from "./PhotoPrint";

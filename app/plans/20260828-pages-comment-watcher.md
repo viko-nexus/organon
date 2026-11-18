@@ -68,8 +68,8 @@ agent is listening.
   `agentSessionId`.
 - `pageComment.list / create / reply / activate / resolve` —
   `packages/trpc/src/router/page-comment/page-comment.ts`.
-- CLI: `superset pages publish | list | get | versions | pull` and
-  `superset pages comments list | reply | resolve` — `packages/cli/src/commands/pages/`.
+- CLI: `organon pages publish | list | get | versions | pull` and
+  `organon pages comments list | reply | resolve` — `packages/cli/src/commands/pages/`.
 - The manual hand-off:
   `apps/desktop/.../PagePaneHeaderExtras/components/PageHandoffMenu/PageHandoffMenu.tsx`
   calls `pageComment.activate` then `terminal.send`. It is the only caller of
@@ -86,7 +86,7 @@ republish — lands on a thread that became invisible at the moment it was writt
 
 **Publishing revokes the agent's own permission to reply.** `publish.ts:163-167`
 clears `agentActivatedAt` on every thread on the page, and `assertActivatedForAgent`
-(`agent-access.ts:41`) then rejects the agent's reply. The `superset:page` skill
+(`agent-access.ts:41`) then rejects the agent's reply. The `organon:page` skill
 instructs the agent to publish *then* reply, so this fires on the normal path. It is
 a pre-existing bug in the manual flow, not one this design introduces, but the
 watcher walks straight into it.
@@ -256,17 +256,17 @@ Bounds, each one load-bearing:
 The per-thread ping cap deserves its reasoning. The trigger already ignores
 `authorKind === "agent"`, which is what normally prevents the agent's own reply from
 re-triggering it. But `agent-access.ts` is explicit that CLI attribution is "a claim,
-not proof": an agent that runs the CLI without `SUPERSET_PANE_ID` set records its
+not proof": an agent that runs the CLI without `ORGANON_PANE_ID` set records its
 reply as `human` and re-arms the trigger. The cap converts that from an infinite loop
 into a bounded one.
 
 ## Lifecycle
 
-**Registration** happens on `superset pages publish` when the CLI has both a
-workspace and `SUPERSET_PANE_ID`. `--no-watch` opts out.
+**Registration** happens on `organon pages publish` when the CLI has both a
+workspace and `ORGANON_PANE_ID`. `--no-watch` opts out.
 
 ```
-$ superset pages publish report.html
+$ organon pages publish report.html
 Published "Report" v2
 https://…/page/report-a1b2c3
 Watching for comments · replies go to this session
@@ -302,14 +302,14 @@ comment. It adds one thing the manual prompt does not need — the instruction t
 the page first:
 
 ```
-superset pages pull <slug> > page.html
+organon pages pull <slug> > page.html
 ```
 
 A human can assign a page to an agent that never wrote it. Without the pull, that
 agent replies about HTML it has never seen.
 
 The prompt states the loop explicitly: fix the source, republish, reply with
-`superset pages comments reply --threadId <id>`, then `resolve`. It also states that
+`organon pages comments reply --threadId <id>`, then `resolve`. It also states that
 not every comment needs an answer — triage is the agent's job.
 
 ## UI
@@ -359,7 +359,7 @@ mirror in `packages/workspace-client/src/lib/eventBus.ts`. Desktop consumes it t
 
 ## Risks
 
-**This is the first background loop in host-service that calls the Superset cloud on
+**This is the first background loop in host-service that calls the Organon cloud on
 a timer.** Every use of `ApiClient` today is either request-scoped or a one-shot at
 startup or connect; intersecting the `setInterval` inventory with the `ApiClient`
 inventory gives the empty set. The tunnel timers hit the relay over a raw socket, and
@@ -388,7 +388,7 @@ threads by default is the first lever.
 
 Watcher, against a faked `ApiClient`:
 
-- an agent's reply attributed via `SUPERSET_PANE_ID` never re-triggers a ping; an
+- an agent's reply attributed via `ORGANON_PANE_ID` never re-triggers a ping; an
   unattributed one is recorded as human and can, bounded by the ping cap
 - resolved threads are skipped
 - terminal exit drops every entry for that terminal and clears its cloud rows

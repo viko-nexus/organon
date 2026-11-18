@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { i18n } from "@organon/i18n";
 import { dialog } from "electron";
 import { quitAppCompletely } from "main/index";
 import { getAppDisplayName } from "./app-display-name";

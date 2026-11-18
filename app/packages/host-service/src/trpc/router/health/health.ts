@@ -19,7 +19,7 @@ import { readSandboxBootStatus } from "../sandbox";
 export function sandboxBootReport(
 	env: NodeJS.ProcessEnv = process.env,
 ): SandboxBootReport | undefined {
-	if (env.SUPERSET_HOST_RUN_MODE !== "sandbox") return undefined;
+	if (env.ORGANON_HOST_RUN_MODE !== "sandbox") return undefined;
 	const status = readSandboxBootStatus();
 	return {
 		stamps: readBootStamps(),
@@ -33,7 +33,7 @@ export const healthRouter = router({
 	check: publicProcedure.query(() => {
 		// A locally-healthy host that failed cloud registration is invisible
 		// to hosts list/automations with no symptom of its own — expose the
-		// registration outcome so `superset status` can report it (#6415).
+		// registration outcome so `organon status` can report it (#6415).
 		const registration = getRegistrationState();
 		return {
 			status: "ok" as const,

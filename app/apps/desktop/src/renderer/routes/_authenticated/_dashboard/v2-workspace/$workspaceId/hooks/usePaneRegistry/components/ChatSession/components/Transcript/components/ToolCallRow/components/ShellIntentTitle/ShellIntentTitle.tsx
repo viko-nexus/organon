@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { ShimmerLabel } from "@superset/ui/ai-elements/shimmer-label";
-import { cn } from "@superset/ui/utils";
+import { ShimmerLabel } from "@organon/ui/ai-elements/shimmer-label";
+import { cn } from "@organon/ui/utils";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { useChatPaneActions } from "../../../../../../providers/ChatPaneActionsProvider";
 import { isLocalPathText } from "../../../../../../utils/pathText";

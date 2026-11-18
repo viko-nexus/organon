@@ -1,0 +1,4 @@
+interface:
+  display_name: "Organon Automate"
+  short_description: "Turn a recurring chore into a scheduled Organon automation"
+  default_prompt: "Use $organon-automate to turn this recurring task into a Organon automation."

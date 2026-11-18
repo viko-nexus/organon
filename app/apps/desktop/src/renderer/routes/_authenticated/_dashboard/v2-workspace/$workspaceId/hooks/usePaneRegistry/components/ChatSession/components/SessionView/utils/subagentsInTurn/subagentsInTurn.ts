@@ -1,5 +1,5 @@
-import type { TurnGroup } from "@superset/chat/core";
-import type { ToolCall } from "@superset/chat/protocol";
+import type { TurnGroup } from "@organon/chat/core";
+import type { ToolCall } from "@organon/chat/protocol";
 
 export function subagentsInTurn(group: TurnGroup | undefined): Set<string> {
 	const ids = new Set<string>();

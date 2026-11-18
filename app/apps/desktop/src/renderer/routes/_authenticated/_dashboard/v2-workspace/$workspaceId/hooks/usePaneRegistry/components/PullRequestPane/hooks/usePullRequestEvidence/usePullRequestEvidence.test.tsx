@@ -1,5 +1,5 @@
 import { afterAll, afterEach, describe, expect, test } from "bun:test";
-import type { AppRouter } from "@superset/trpc";
+import type { AppRouter } from "@organon/trpc";
 import { QueryClient } from "@tanstack/react-query";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { TRPCLink } from "@trpc/client";

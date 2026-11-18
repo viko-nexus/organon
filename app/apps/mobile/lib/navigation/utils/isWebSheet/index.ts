@@ -1,1 +1,0 @@
-export { isWebSheet } from "./isWebSheet";

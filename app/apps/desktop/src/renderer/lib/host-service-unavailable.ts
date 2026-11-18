@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { toast } from "@superset/ui/sonner";
+import { i18n } from "@organon/i18n";
+import { toast } from "@organon/ui/sonner";
 
 export type HostServiceAvailabilityStatus =
 	| "starting"
@@ -189,7 +189,7 @@ function getRecoveryText(status: HostServiceAvailabilityStatus): string {
 			return i18n._(
 				msg({
 					message:
-						"Use the Paradev tray menu > Host Service > Restart, then retry.",
+						"Use the Organon tray menu > Host Service > Restart, then retry.",
 				}),
 			);
 		case "running":
@@ -201,7 +201,7 @@ function getRecoveryText(status: HostServiceAvailabilityStatus): string {
 		case "unknown":
 			return i18n._(
 				msg({
-					message: "Retry in a few seconds; if it persists, restart Paradev.",
+					message: "Retry in a few seconds; if it persists, restart Organon.",
 				}),
 			);
 	}

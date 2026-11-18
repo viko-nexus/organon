@@ -4,19 +4,19 @@ import {
 	getBuiltinAgentDefinition,
 	isBuiltinAgentId,
 	isTerminalAgentDefinition,
-} from "@superset/shared/agent-catalog";
+} from "@organon/shared/agent-catalog";
 import {
 	buildAgentModelArgs,
 	buildAgentModelEnv,
-} from "@superset/shared/agent-models";
+} from "@organon/shared/agent-models";
 import {
 	envOverlayPrefix,
 	quoteSingleShell,
-} from "@superset/shared/agent-prompt-launch";
+} from "@organon/shared/agent-prompt-launch";
 import {
 	deriveWorkspaceBranchFromPrompt,
 	deriveWorkspaceTitleFromPrompt,
-} from "@superset/shared/workspace-launch";
+} from "@organon/shared/workspace-launch";
 import { z } from "zod";
 import type { HostDb } from "../../../../db";
 import { resolveHostAgentConfig } from "../../../../terminal-agents/agent-config";

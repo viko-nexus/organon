@@ -1,20 +1,20 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import {
 	ContextMenu,
 	ContextMenuContent,
 	ContextMenuItem,
 	ContextMenuSeparator,
 	ContextMenuTrigger,
-} from "@superset/ui/context-menu";
-import { useRunAfterMenuClose } from "@superset/ui/hooks/use-run-after-menu-close";
+} from "@organon/ui/context-menu";
+import { useRunAfterMenuClose } from "@organon/ui/hooks/use-run-after-menu-close";
 import {
 	HEADER_TAB_CLOSE_CLASS,
 	headerTabClassName,
-} from "@superset/ui/lib/header-controls";
-import { OverflowFadeText } from "@superset/ui/overflow-fade-text";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/lib/header-controls";
+import { OverflowFadeText } from "@organon/ui/overflow-fade-text";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { PencilIcon, XIcon } from "lucide-react";
 import { type ReactNode, useCallback, useRef, useState } from "react";
 import { useDrag, useDrop } from "react-dnd";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import type { WorkspaceState } from "@superset/panes";
-import { SESSIONS_TAG_SCOPE } from "@superset/shared/workspace-tags";
+import type { WorkspaceState } from "@organon/panes";
+import { SESSIONS_TAG_SCOPE } from "@organon/shared/workspace-tags";
 import {
 	DEFAULT_V2_USER_PREFERENCES,
 	dashboardSidebarSectionSchema,

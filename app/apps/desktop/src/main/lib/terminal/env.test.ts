@@ -289,13 +289,13 @@ describe("env", () => {
 
 			it("should include shell wrapper control vars", () => {
 				const env = {
-					ZDOTDIR: "/Users/test/.superset-dev/zsh",
-					BASH_ENV: "/Users/test/.superset-dev/bash/rcfile",
+					ZDOTDIR: "/Users/test/.organon-dev/zsh",
+					BASH_ENV: "/Users/test/.organon-dev/bash/rcfile",
 					PATH: "/usr/bin",
 				};
 				const result = buildSafeEnv(env);
-				expect(result.ZDOTDIR).toBe("/Users/test/.superset-dev/zsh");
-				expect(result.BASH_ENV).toBe("/Users/test/.superset-dev/bash/rcfile");
+				expect(result.ZDOTDIR).toBe("/Users/test/.organon-dev/zsh");
+				expect(result.BASH_ENV).toBe("/Users/test/.organon-dev/bash/rcfile");
 			});
 
 			it("should include X11/Wayland display vars (clipboard image paste, #5003)", () => {
@@ -477,18 +477,18 @@ describe("env", () => {
 			});
 		});
 
-		describe("includes SUPERSET_* prefix vars", () => {
-			it("should include SUPERSET_* vars (our metadata)", () => {
+		describe("includes ORGANON_* prefix vars", () => {
+			it("should include ORGANON_* vars (our metadata)", () => {
 				const env = {
-					SUPERSET_PANE_ID: "pane-1",
-					SUPERSET_TAB_ID: "tab-1",
-					SUPERSET_WORKSPACE_ID: "ws-1",
+					ORGANON_PANE_ID: "pane-1",
+					ORGANON_TAB_ID: "tab-1",
+					ORGANON_WORKSPACE_ID: "ws-1",
 					PATH: "/usr/bin",
 				};
 				const result = buildSafeEnv(env);
-				expect(result.SUPERSET_PANE_ID).toBe("pane-1");
-				expect(result.SUPERSET_TAB_ID).toBe("tab-1");
-				expect(result.SUPERSET_WORKSPACE_ID).toBe("ws-1");
+				expect(result.ORGANON_PANE_ID).toBe("pane-1");
+				expect(result.ORGANON_TAB_ID).toBe("tab-1");
+				expect(result.ORGANON_WORKSPACE_ID).toBe("ws-1");
 			});
 		});
 
@@ -549,15 +549,15 @@ describe("env", () => {
 				expect(result.PATHEXT).toBe(".COM;.EXE;.BAT;.CMD");
 			});
 
-			it("should include Superset_* prefix vars case-insensitively on Windows", () => {
+			it("should include Organon_* prefix vars case-insensitively on Windows", () => {
 				const env = {
-					Superset_Pane_Id: "pane-1",
-					SUPERSET_TAB_ID: "tab-1",
+					Organon_Pane_Id: "pane-1",
+					ORGANON_TAB_ID: "tab-1",
 					PATH: "/usr/bin",
 				};
 				const result = buildSafeEnv(env, { platform: "win32" });
-				expect(result.Superset_Pane_Id).toBe("pane-1");
-				expect(result.SUPERSET_TAB_ID).toBe("tab-1");
+				expect(result.Organon_Pane_Id).toBe("pane-1");
+				expect(result.ORGANON_TAB_ID).toBe("tab-1");
 			});
 
 			it("should preserve original key casing in output", () => {
@@ -605,7 +605,7 @@ describe("env", () => {
 			"DATABASE_URL",
 			"CLERK_SECRET_KEY",
 			"SSL_CERT_FILE",
-			"SUPERSET_HOME_DIR",
+			"ORGANON_HOME_DIR",
 			"TERM_PROGRAM",
 			"TERM_PROGRAM_VERSION",
 		];
@@ -686,12 +686,12 @@ describe("env", () => {
 				expect(result.COLORTERM).toBe("truecolor");
 			});
 
-			it("should set Paradev-specific env vars", () => {
+			it("should set Organon-specific env vars", () => {
 				const result = buildTerminalEnv(baseParams);
 
-				expect(result.SUPERSET_PANE_ID).toBe("pane-1");
-				expect(result.SUPERSET_TAB_ID).toBe("tab-1");
-				expect(result.SUPERSET_WORKSPACE_ID).toBe("ws-1");
+				expect(result.ORGANON_PANE_ID).toBe("pane-1");
+				expect(result.ORGANON_TAB_ID).toBe("tab-1");
+				expect(result.ORGANON_WORKSPACE_ID).toBe("ws-1");
 			});
 
 			it("should handle optional workspace params", () => {
@@ -702,17 +702,17 @@ describe("env", () => {
 					rootPath: "/root/path",
 				});
 
-				expect(result.SUPERSET_WORKSPACE_NAME).toBe("my-workspace");
-				expect(result.SUPERSET_WORKSPACE_PATH).toBe("/path/to/workspace");
-				expect(result.SUPERSET_ROOT_PATH).toBe("/root/path");
+				expect(result.ORGANON_WORKSPACE_NAME).toBe("my-workspace");
+				expect(result.ORGANON_WORKSPACE_PATH).toBe("/path/to/workspace");
+				expect(result.ORGANON_ROOT_PATH).toBe("/root/path");
 			});
 
 			it("should default optional params to empty string", () => {
 				const result = buildTerminalEnv(baseParams);
 
-				expect(result.SUPERSET_WORKSPACE_NAME).toBe("");
-				expect(result.SUPERSET_WORKSPACE_PATH).toBe("");
-				expect(result.SUPERSET_ROOT_PATH).toBe("");
+				expect(result.ORGANON_WORKSPACE_NAME).toBe("");
+				expect(result.ORGANON_WORKSPACE_PATH).toBe("");
+				expect(result.ORGANON_ROOT_PATH).toBe("");
 			});
 
 			it("should set LANG to a UTF-8 locale", () => {
@@ -720,17 +720,17 @@ describe("env", () => {
 				expect(result.LANG).toContain("UTF-8");
 			});
 
-			it("should preserve SUPERSET_HOME_DIR for app-launched hooks", () => {
-				process.env.SUPERSET_HOME_DIR = "/tmp/superset-home";
+			it("should preserve ORGANON_HOME_DIR for app-launched hooks", () => {
+				process.env.ORGANON_HOME_DIR = "/tmp/organon-home";
 				const result = buildTerminalEnv(baseParams);
-				expect(result.SUPERSET_HOME_DIR).toBe("/tmp/superset-home");
+				expect(result.ORGANON_HOME_DIR).toBe("/tmp/organon-home");
 			});
 		});
 
-		it("should include SUPERSET_ENV for dev/prod separation", () => {
+		it("should include ORGANON_ENV for dev/prod separation", () => {
 			const result = buildTerminalEnv(baseParams);
-			expect(result.SUPERSET_ENV).toBeDefined();
-			expect(["development", "production"]).toContain(result.SUPERSET_ENV);
+			expect(result.ORGANON_ENV).toBeDefined();
+			expect(["development", "production"]).toContain(result.ORGANON_ENV);
 		});
 
 		describe("SSL_CERT_FILE fallback on macOS", () => {

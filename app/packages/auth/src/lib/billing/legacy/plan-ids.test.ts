@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { AutumnCatalogPlan } from "@superset/shared/billing";
+import type { AutumnCatalogPlan } from "@organon/shared/billing";
 import { currentPlanIdForLegacy, isProFamilyPlan } from "./plan-ids";
 
 function seatLicense(

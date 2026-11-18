@@ -169,10 +169,10 @@ describe("rethrowSessionRejected", () => {
 		globalThis.fetch = (async () =>
 			new Response("{}", { status })) as unknown as typeof fetch;
 		const api = createApiClient(
-			"https://api.superset.test",
+			"https://api.organon.test",
 			new JwtApiAuthProvider({
 				getSessionToken: async () => "session-token",
-				apiUrl: "https://api.superset.test",
+				apiUrl: "https://api.organon.test",
 			}),
 			"00000000-0000-0000-0000-000000000001",
 		);

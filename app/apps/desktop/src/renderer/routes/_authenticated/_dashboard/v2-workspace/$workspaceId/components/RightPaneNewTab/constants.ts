@@ -1,4 +1,4 @@
-import type { CreatePaneInput } from "@superset/panes";
+import type { CreatePaneInput } from "@organon/panes";
 import { NEW_TAB_PANE_KIND, type PaneViewerData } from "../../types";
 
 export const NEW_TAB_PANE: CreatePaneInput<PaneViewerData> = {

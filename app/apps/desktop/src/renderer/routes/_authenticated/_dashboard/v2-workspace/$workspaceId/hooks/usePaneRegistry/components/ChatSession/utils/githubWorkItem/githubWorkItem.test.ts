@@ -6,8 +6,8 @@ test("reads a pull request or issue, with a subpage or a fragment", () => {
 		parseGithubWorkItemUrl("https://github.com/superset-sh/superset/pull/8329"),
 	).toEqual({
 		kind: "pr",
-		owner: "superset-sh",
-		repo: "superset",
+		owner: "organon-sh",
+		repo: "organon",
 		number: 8329,
 	});
 	expect(

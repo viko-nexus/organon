@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
-import type { AppRouter } from "@superset/host-service";
-import { errorMessage } from "@superset/i18n/errors";
-import { toast } from "@superset/ui/sonner";
-import { workspaceTrpc } from "@superset/workspace-client";
+import type { AppRouter } from "@organon/host-service";
+import { errorMessage } from "@organon/i18n/errors";
+import { toast } from "@organon/ui/sonner";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { eq } from "@tanstack/db";
 import { useLiveQuery } from "@tanstack/react-db";
 import type { inferRouterOutputs } from "@trpc/server";

@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { COMPANY, FEATURE_FLAGS } from "@superset/shared/constants";
+import { COMPANY, FEATURE_FLAGS } from "@organon/shared/constants";
 import { Link } from "@tanstack/react-router";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import {
 	HiArrowLeft,
 	HiArrowTopRightOnSquare,
@@ -10,6 +9,7 @@ import {
 } from "react-icons/hi2";
 import { usePluginsSettingsVisible } from "renderer/hooks/usePluginsSettingsVisible";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { AppMenuButton } from "renderer/routes/_authenticated/_dashboard/components/AppMenuButton";
 import { NavigationControls } from "renderer/routes/_authenticated/_dashboard/components/NavigationControls";
 import {

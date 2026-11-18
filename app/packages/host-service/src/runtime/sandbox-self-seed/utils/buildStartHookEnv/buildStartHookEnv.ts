@@ -1,9 +1,9 @@
 import { stripTerminalRuntimeEnv } from "../../../../terminal/env-strip.ts";
 
 const SANDBOX_IDENTITY_KEYS = [
-	"SUPERSET_SANDBOX_WORKSPACE_ID",
-	"SUPERSET_SANDBOX_ORGANIZATION_ID",
-	"SUPERSET_SANDBOX_CREATOR_USER_ID",
+	"ORGANON_SANDBOX_WORKSPACE_ID",
+	"ORGANON_SANDBOX_ORGANIZATION_ID",
+	"ORGANON_SANDBOX_CREATOR_USER_ID",
 ] as const;
 
 export function buildStartHookEnv(
@@ -15,7 +15,7 @@ export function buildStartHookEnv(
 		if (typeof value === "string") stringEnv[key] = value;
 	}
 	// A dev host-service started by the hook would otherwise share
-	// SUPERSET_RUN_DIR's ptyd.sock with this one and replace its daemon.
+	// ORGANON_RUN_DIR's ptyd.sock with this one and replace its daemon.
 	const env = stripTerminalRuntimeEnv(stringEnv);
 	delete env.PORT;
 	for (const key of SANDBOX_IDENTITY_KEYS) {

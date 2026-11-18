@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@superset/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@organon/ui/avatar";
 import {
 	type PullRequestActivityAuthor,
 	pullRequestAuthorLabel,

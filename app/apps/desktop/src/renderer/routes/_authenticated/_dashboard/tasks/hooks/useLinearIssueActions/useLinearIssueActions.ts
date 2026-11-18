@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import type { TaskPriority } from "@superset/db/enums";
-import { toast } from "@superset/ui/sonner";
+import type { TaskPriority } from "@organon/db/enums";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";

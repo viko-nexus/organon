@@ -10,7 +10,7 @@ const meta = {
 			</div>
 		),
 	],
-	args: { label: "Environment", children: "superset-dev" },
+	args: { label: "Environment", children: "organon-dev" },
 } satisfies Meta<typeof PropertyRow>;
 
 export default meta;
@@ -21,6 +21,6 @@ export const ShortValue: Story = {};
 export const LongValue: Story = {
 	args: {
 		label: "Environment",
-		children: "superset-dev-with-mobile-simulators-and-postgres",
+		children: "organon-dev-with-mobile-simulators-and-postgres",
 	},
 };

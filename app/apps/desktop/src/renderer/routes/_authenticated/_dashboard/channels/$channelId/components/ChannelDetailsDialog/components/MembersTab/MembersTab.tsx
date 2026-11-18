@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import type { RouterOutputs } from "@superset/trpc";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
-import { toast } from "@superset/ui/sonner";
+import { errorMessage } from "@organon/i18n/errors";
+import type { RouterOutputs } from "@organon/trpc";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
+import { toast } from "@organon/ui/sonner";
 import { useState } from "react";
 import { LuSearch, LuX } from "react-icons/lu";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";

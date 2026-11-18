@@ -6,7 +6,7 @@ describe("reservedKeyReason", () => {
 		expect(reservedKeyReason("VERCEL_SANDBOX_TOKEN")).toContain(
 			"VERCEL_SANDBOX_",
 		);
-		expect(reservedKeyReason("SUPERSET_WORKSPACE_ID")).toContain("SUPERSET_");
+		expect(reservedKeyReason("ORGANON_WORKSPACE_ID")).toContain("ORGANON_");
 		expect(reservedKeyReason("path")).toContain("PATH");
 	});
 

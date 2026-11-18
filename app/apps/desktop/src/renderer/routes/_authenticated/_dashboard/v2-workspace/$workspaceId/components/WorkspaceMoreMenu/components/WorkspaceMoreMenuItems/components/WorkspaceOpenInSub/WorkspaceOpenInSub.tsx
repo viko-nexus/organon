@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { LuSquareArrowOutUpRight } from "react-icons/lu";
 import type { MenuParts } from "renderer/lib/menuParts";
 import { WorkspaceOpenInApps } from "./components/WorkspaceOpenInApps";

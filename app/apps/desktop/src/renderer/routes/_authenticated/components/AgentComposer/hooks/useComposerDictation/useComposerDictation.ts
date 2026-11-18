@@ -2,14 +2,14 @@ import { msg } from "@lingui/core/macro";
 import {
 	DictationError,
 	type PromptInputDictation,
-} from "@superset/chat-ui/PromptInput";
-import { i18n } from "@superset/i18n";
+} from "@organon/chat-ui/PromptInput";
+import { i18n } from "@organon/i18n";
 import {
 	DICTATION_AUDIO_BITS_PER_SECOND,
 	DICTATION_MAX_AUDIO_BYTES,
 	DICTATION_MAX_SECONDS,
-} from "@superset/shared/voice";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/shared/voice";
+import { toast } from "@organon/ui/sonner";
 import { TRPCClientError } from "@trpc/client";
 import { useMemo } from "react";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";

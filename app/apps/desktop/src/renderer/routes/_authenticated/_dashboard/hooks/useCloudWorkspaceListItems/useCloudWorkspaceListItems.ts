@@ -1,4 +1,4 @@
-import { isArchivedCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
+import { isArchivedCloudWorkspaceStatus } from "@organon/shared/cloud-workspace-status";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
 import { authClient } from "renderer/lib/auth-client";

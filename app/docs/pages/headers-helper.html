@@ -175,20 +175,20 @@
       <pre><code>"mcpServers": {
   "linear-lu-1": {
     "type": "http",
-    "url": "https://api.superset.sh/mcp/plugins/superset/linear?connection=conn-work",
-    "headersHelper": "/Users/you/.superset/bin/superset auth mcp-headers"
+    "url": "https://api.superset.sh/mcp/plugins/organon/linear?connection=conn-work",
+    "headersHelper": "/Users/you/.organon/bin/organon auth mcp-headers"
   }
 }</code></pre>
 
       <p class="cap">~/.codex/config.toml</p>
       <pre><code>[mcp_servers.linear-lu-1]
-url = "https://api.superset.sh/mcp/plugins/superset/linear?connection=conn-work"
-http_headers_helper = "/Users/you/.superset/bin/superset auth mcp-headers"</code></pre>
+url = "https://api.superset.sh/mcp/plugins/organon/linear?connection=conn-work"
+http_headers_helper = "/Users/you/.organon/bin/organon auth mcp-headers"</code></pre>
 
       <p>
-        The path is the managed shim at <code>~/.superset/bin/superset</code>,
-        not the bare word <code>superset</code>. The agent runs this command
-        itself, and its environment is not the Paradev terminal's — a bare name
+        The path is the managed shim at <code>~/.organon/bin/organon</code>,
+        not the bare word <code>organon</code>. The agent runs this command
+        itself, and its environment is not the Organon terminal's — a bare name
         would resolve only when the agent happened to inherit our PATH.
       </p>
 
@@ -212,7 +212,7 @@ http_headers_helper = "/Users/you/.superset/bin/superset auth mcp-headers"</code
         <span class="step">calls the proxy</span>
       </div>
 
-      <p class="cap">superset auth mcp-headers</p>
+      <p class="cap">organon auth mcp-headers</p>
       <pre><code>{"Authorization":"Bearer sk_live_…"}</code></pre>
 
       <p>
@@ -231,7 +231,7 @@ http_headers_helper = "/Users/you/.superset/bin/superset auth mcp-headers"</code
         install ledger, and both writers read it from there.
       </p>
 
-      <p class="cap">~/.superset/plugins/connections.json</p>
+      <p class="cap">~/.organon/plugins/connections.json</p>
       <pre><code>{
   "connections": [
     { "connector": "linear", "connectionId": "conn-work", "externalUserId": "lu-1" },
@@ -363,7 +363,7 @@ http_headers_helper = "/Users/you/.superset/bin/superset auth mcp-headers"</code
               <td><span class="pill yes">done</span></td>
             </tr>
             <tr>
-              <td><code>superset auth mcp-headers</code></td>
+              <td><code>organon auth mcp-headers</code></td>
               <td><span class="pill yes">done</span></td>
             </tr>
             <tr>
@@ -422,12 +422,12 @@ http_headers_helper = "/Users/you/.superset/bin/superset auth mcp-headers"</code
           <b>Which credential does a cloud box use?</b> None of ours: the
           firewall adds one naming the workspace, and the CLI there resolves its
           bearer to the empty string. So the helper is omitted entirely when
-          <code>SUPERSET_SANDBOX_WORKSPACE_ID</code> is set, rather than written
+          <code>ORGANON_SANDBOX_WORKSPACE_ID</code> is set, rather than written
           and left to print <code>Bearer </code> at every call.
         </li>
         <li>
           <b>Does the helper belong on non-plugin entries too?</b> Nothing else
-          we write needs Paradev auth today, so this stays scoped to the plugin
+          we write needs Organon auth today, so this stays scoped to the plugin
           proxy.
         </li>
       </ul>

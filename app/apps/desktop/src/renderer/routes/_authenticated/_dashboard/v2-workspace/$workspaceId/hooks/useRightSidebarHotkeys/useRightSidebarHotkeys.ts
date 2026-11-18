@@ -1,4 +1,4 @@
-import type { WorkspaceStore } from "@superset/panes";
+import type { WorkspaceStore } from "@organon/panes";
 import { type MutableRefObject, useCallback, useEffect, useRef } from "react";
 import { useHotkey } from "renderer/hotkeys";
 import type { StoreApi } from "zustand/vanilla";

@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
-import { Label } from "@superset/ui/label";
-import { Skeleton } from "@superset/ui/skeleton";
+import { Badge } from "@organon/ui/badge";
+import { Button } from "@organon/ui/button";
+import { Label } from "@organon/ui/label";
+import { Skeleton } from "@organon/ui/skeleton";
 import { LuExternalLink } from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
@@ -115,7 +115,7 @@ export function PermissionsSettings({
 					<Trans>Permissions</Trans>
 				</h2>
 				<p className="text-sm text-muted-foreground mt-1">
-					<Trans>Grant the OS permissions Paradev needs.</Trans>
+					<Trans>Grant the OS permissions Organon needs.</Trans>
 				</p>
 			</div>
 

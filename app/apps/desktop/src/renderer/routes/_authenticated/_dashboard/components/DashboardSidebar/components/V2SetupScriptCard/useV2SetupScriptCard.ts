@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { CANONICAL_URLS } from "@superset/shared/constants";
+import { CANONICAL_URLS } from "@organon/shared/constants";
 import { useQuery } from "@tanstack/react-query";
 import type { SidebarCardEntry } from "renderer/components/SidebarCardSlot";
 import { useOpenNewWorkspace } from "renderer/hooks/useOpenNewWorkspace";

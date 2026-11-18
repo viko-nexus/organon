@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { Button } from "@superset/ui/button";
+import { errorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -8,10 +8,10 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/dialog";
+import { Input } from "@organon/ui/input";
+import { Label } from "@organon/ui/label";
+import { toast } from "@organon/ui/sonner";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
@@ -88,7 +88,7 @@ export function AddPluginSourceDialog({
 					</DialogTitle>
 					<DialogDescription>
 						<Trans>
-							Pick a repository with a plugin marketplace file. Paradev syncs
+							Pick a repository with a plugin marketplace file. Organon syncs
 							its plugins now and each time you sync again.
 						</Trans>
 					</DialogDescription>
@@ -107,7 +107,7 @@ export function AddPluginSourceDialog({
 						/>
 						<p className="text-xs text-muted-foreground">
 							<Trans>
-								Paradev reads it with your connected GitHub account. Connect one
+								Organon reads it with your connected GitHub account. Connect one
 								in{" "}
 								<Link
 									to="/settings/integrations"

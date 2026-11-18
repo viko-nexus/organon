@@ -1,8 +1,8 @@
-import { taskPriorityValues } from "@superset/db/enums";
+import { taskPriorityValues } from "@organon/db/enums";
 import {
 	taskListSortByValues,
 	taskListSortOrderValues,
-} from "@superset/db/task-list-query";
+} from "@organon/db/task-list-query";
 import { z } from "zod";
 
 const taskTeamSchema = z

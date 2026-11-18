@@ -28,17 +28,17 @@ Set these per app (Vercel project env / deploy env). Old default → new value:
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_ROOT_DOMAIN` | `superset.sh` | `boid.so` | shared `constants.ts` (DOMAIN, EMAIL_DOMAIN, status/trust/mailto) |
 | `NEXT_PUBLIC_MARKETING_URL` | `https://superset.sh` | `https://boid.so` | marketing, web, docs, email, desktop |
-| `NEXT_PUBLIC_WEB_URL` | `https://app.superset.sh` | `https://app.boid.so` | api, web, desktop, admin |
-| `NEXT_PUBLIC_API_URL` | `https://api.superset.sh` | `https://api.boid.so` | ~all apps |
-| `NEXT_PUBLIC_DOCS_URL` | `https://docs.superset.sh` | `https://docs.boid.so` | marketing, desktop, shared |
+| `NEXT_PUBLIC_WEB_URL` | `http://127.0.0.1:4890` | `https://app.boid.so` | api, web, desktop, admin |
+| `NEXT_PUBLIC_API_URL` | `http://127.0.0.1:4890` | `https://api.boid.so` | ~all apps |
+| `NEXT_PUBLIC_DOCS_URL` | `https://github.com/viko-nexus/organon/tree/main/docs` | `https://docs.boid.so` | marketing, desktop, shared |
 | `NEXT_PUBLIC_STREAMS_URL` | `https://streams.superset.sh` | `https://streams.boid.so` | desktop |
 | `NEXT_PUBLIC_ADMIN_URL` | `https://admin.superset.sh` | `https://admin.boid.so` | api, auth |
 | `NEXT_PUBLIC_DESKTOP_URL` | (app) | boid.so equivalent | api, auth |
 | `NEXT_PUBLIC_ELECTRIC_URL` | electric host | boid.so equivalent | desktop |
-| `RELAY_URL` / `NEXT_PUBLIC_RELAY_URL` | `https://relay.superset.sh` | `https://relay.boid.so` | web, api, desktop, mobile, cli, host-service, trpc |
-| `SUPERSET_API_URL` | `https://api.superset.sh` | `https://api.boid.so` | cli, host-service |
-| `SUPERSET_WEB_URL` | app url | boid.so equivalent | cli |
-| `SUPERSET_HOST_AGENT_HOOK_URL` | api-derived | boid.so equivalent | host-service, agent hooks |
+| `RELAY_URL` / `NEXT_PUBLIC_RELAY_URL` | `http://127.0.0.1:4890` | `https://relay.boid.so` | web, api, desktop, mobile, cli, host-service, trpc |
+| `ORGANON_API_URL` | `http://127.0.0.1:4890` | `https://api.boid.so` | cli, host-service |
+| `ORGANON_WEB_URL` | app url | boid.so equivalent | cli |
+| `ORGANON_HOST_AGENT_HOOK_URL` | api-derived | boid.so equivalent | host-service, agent hooks |
 
 - [ ] Populate boid.so values in every Vercel project (app, api, marketing, docs, admin, relay)
 - [ ] Update CLI/host-service/desktop build env for boid.so
@@ -52,7 +52,7 @@ Set these per app (Vercel project env / deploy env). Old default → new value:
 - [x] **`apps/web/next.config.ts`** — `relay-backup.superset.sh` now env-driven via `RELAY_BACKUP_URL` (prod default stays superset.sh) ✅ *done*
 - [ ] **`apps/desktop/electron.vite.config.ts`** — `defineEnv` fallbacks `api./streams./app./docs.superset.sh` (lines ~58–74, 175–191). Env-overridable already; just set boid.so at build. Consider changing fallbacks post-cutover.
 - [ ] **`apps/desktop/src/renderer/index.html`** — hardcoded `https://relay-backup.superset.sh` in CSP `connect-src` (line ~20). Add boid.so backup origin.
-- [ ] **`packages/sdk/src/client.ts`** — published SDK defaults `https://api.superset.sh` / `https://relay.superset.sh` (lines ~268, 308). Both hosts will alias, so change in a **later SDK release**, not at cutover.
+- [ ] **`packages/sdk/src/client.ts`** — published SDK defaults `http://127.0.0.1:4890` / `http://127.0.0.1:4890` (lines ~268, 308). Both hosts will alias, so change in a **later SDK release**, not at cutover.
 - [ ] **Grep sweep** for any remaining literal `superset.sh` in `src/` after the env flip
 
 ---
@@ -82,7 +82,7 @@ Set these per app (Vercel project env / deploy env). Old default → new value:
 | `admin.superset.sh` | `admin.boid.so` | `NEXT_PUBLIC_ADMIN_URL` |
 | `status.superset.sh` | `status.boid.so` | constants (done) + status provider |
 | `trust.superset.sh` | `trust.boid.so` | constants (done) + provider |
-| `open-in-superset.sh` (deep link) | boid.so equivalent | docs + Linear deep-link |
+| `open-in-organon.sh` (deep link) | boid.so equivalent | docs + Linear deep-link |
 
 ### Redirect strategy
 
@@ -100,7 +100,7 @@ Set these per app (Vercel project env / deploy env). Old default → new value:
 > - boid.so registered at **Namecheap** — NS `dns1/dns2.registrar-servers.com` (BasicDNS)
 > - Parked: `A boid.so → 192.64.119.208` (Namecheap parking)
 > - Namecheap email forwarding already live: MX `eforward{1-5}.registrar-servers.com`, TXT `v=spf1 include:spf.efwd.registrar-servers.com ~all`
-> - **Not** on Vercel yet (Superset Vercel team = `team_5CLWP9cJw0fMNffIbyM6EVwM`, projects: marketing/web/api/docs/admin)
+> - **Not** on Vercel yet (Organon Vercel team = `team_5CLWP9cJw0fMNffIbyM6EVwM`, projects: marketing/web/api/docs/admin)
 > - **GSC**: boid.so Domain property created (unverified). Verification TXT to add:
 >   `google-site-verification=iAtJxV3VlUCUbtiUWMM20AKlZf1O3RyhAuRA7nRZeLs`
 > - **DECISION MADE:** move boid.so DNS to **Vercel** (full nameserver move). boid.so added to Vercel `marketing` project (apex).
@@ -165,11 +165,11 @@ Update in: `packages/auth/src/server.ts`, `packages/shared/src/constants.ts` (do
 
 ## 6. Brand / content (lower priority, post-infra)
 
-- [ ] Social handles in `constants.ts` (X `superset_sh`, LinkedIn, YouTube) — external, update by hand once new handles exist
+- [ ] Social handles in `constants.ts` (X `organon_sh`, LinkedIn, YouTube) — external, update by hand once new handles exist
 - [ ] `README.md` (32 refs incl. `docs.superset.sh` badges), `CODE_OF_CONDUCT.md`
 - [ ] Marketing blog/legal MDX content mentions
 - [ ] Logos, wordmark, favicon, OG images across marketing/docs/app/desktop
-- [ ] Skill/plugin docs (`skills/superset/`, `plugins/superset/`)
+- [ ] Skill/plugin docs (`skills/organon/`, `plugins/organon/`)
 
 ---
 

@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { LuPlus } from "react-icons/lu";
 import { useOpenNewSession } from "renderer/hooks/useOpenNewWorkspace";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";

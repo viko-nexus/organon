@@ -1,9 +1,9 @@
-import type { ComposerChip } from "@superset/chat-ui/PromptInput";
+import type { ComposerChip } from "@organon/chat-ui/PromptInput";
 import { getPluginIconUrl } from "renderer/components/PluginIcon";
 import { getFileIcon } from "renderer/lib/fileIcons";
 import { parseGithubWorkItemUrl } from "../githubWorkItem";
 import { unfurlLink } from "../linkUnfurl";
-import { parseSupersetAppLink } from "../supersetAppLink";
+import { parseOrganonAppLink } from "../organonAppLink";
 
 export type LinkChipData = { link: string };
 
@@ -75,7 +75,7 @@ function readableLabel(url: URL, href: string): string | null {
 /**
  * A pasted web link as a composer chip: a readable name where the URL has
  * one (`owner/repo#12`, a Linear issue id, a Notion page title), the app's
- * icon where Superset knows the app, and the URL itself as what is sent.
+ * icon where Organon knows the app, and the URL itself as what is sent.
  */
 export function linkChip(
 	text: string,
@@ -84,7 +84,7 @@ export function linkChip(
 	const url = webUrl(text);
 	if (!url) return null;
 	const chat =
-		parseSupersetAppLink(text, options.webUrl)?.kind === "chat"
+		parseOrganonAppLink(text, options.webUrl)?.kind === "chat"
 			? options.chatLabel
 			: undefined;
 	const unfurl = unfurlLink(text, false, options.webUrl);

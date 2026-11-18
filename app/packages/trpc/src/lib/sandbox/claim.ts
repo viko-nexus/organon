@@ -5,19 +5,19 @@
  * environment to push after boot, and the host secret for the boot command.
  */
 import { createHmac } from "node:crypto";
-import { db } from "@superset/db/client";
-import { type cloudWorkspaces, users } from "@superset/db/schema";
-import { GOLDEN_BOX_VCPUS } from "@superset/shared/billing";
-import { BRAND } from "@superset/shared/brand";
+import { db } from "@organon/db/client";
+import { type cloudWorkspaces, users } from "@organon/db/schema";
+import { GOLDEN_BOX_VCPUS } from "@organon/shared/billing";
+import { BRAND } from "@organon/shared/brand";
 import {
 	type CloudAgentLaunch,
 	cloudAgentLaunchToEnv,
-} from "@superset/shared/cloud-agent-launch";
+} from "@organon/shared/cloud-agent-launch";
 import {
 	SANDBOX_CONTRACT_VERSION,
 	type SandboxIdentity,
 	type SandboxRepository,
-} from "@superset/shared/sandbox/contract";
+} from "@organon/shared/sandbox/contract";
 import { eq } from "drizzle-orm";
 import { env } from "../../env";
 import {
@@ -62,7 +62,7 @@ function agentCredentialDigest(signIns: AgentSignIns): string {
 }
 
 /** Commits by a workspace nobody created, such as an automation's. */
-const SUPERSET_GIT_AUTHOR = { name: BRAND.NAME, email: "noreply@superset.sh" };
+const ORGANON_GIT_AUTHOR = { name: BRAND.NAME, email: "noreply@superset.sh" };
 
 /** A size the org no longer offers falls back to its default at the next start. */
 async function boxVcpus(row: CloudWorkspaceRow): Promise<number> {
@@ -130,16 +130,16 @@ export async function buildSandboxClaim(args: {
 	const repositories = toSandboxRepositories(checkouts);
 
 	const identity: SandboxIdentity = {
-		SUPERSET_SANDBOX_CONTRACT: String(SANDBOX_CONTRACT_VERSION) as "1",
-		SUPERSET_API_URL: env.NEXT_PUBLIC_API_URL,
-		SUPERSET_SANDBOX_WORKSPACE_ID: args.row.id,
-		SUPERSET_SANDBOX_ORGANIZATION_ID: args.row.organizationId,
-		...(creator ? { SUPERSET_SANDBOX_CREATOR_USER_ID: creator } : {}),
-		SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify(repositories),
-		SUPERSET_SANDBOX_PLUGINS: JSON.stringify(plugins),
-		SUPERSET_SANDBOX_IMAGE_TAG: environment.sourceRef,
-		SUPERSET_SANDBOX_PROVIDER: args.row.provider,
-		SUPERSET_BUNDLE_SHA: environment.bundleSha,
+		ORGANON_SANDBOX_CONTRACT: String(SANDBOX_CONTRACT_VERSION) as "1",
+		ORGANON_API_URL: env.NEXT_PUBLIC_API_URL,
+		ORGANON_SANDBOX_WORKSPACE_ID: args.row.id,
+		ORGANON_SANDBOX_ORGANIZATION_ID: args.row.organizationId,
+		...(creator ? { ORGANON_SANDBOX_CREATOR_USER_ID: creator } : {}),
+		ORGANON_SANDBOX_REPOSITORIES: JSON.stringify(repositories),
+		ORGANON_SANDBOX_PLUGINS: JSON.stringify(plugins),
+		ORGANON_SANDBOX_IMAGE_TAG: environment.sourceRef,
+		ORGANON_SANDBOX_PROVIDER: args.row.provider,
+		ORGANON_BUNDLE_SHA: environment.bundleSha,
 		...(env.SENTRY_DSN_SANDBOX
 			? {
 					HOST_SERVICE_SENTRY_DSN: env.SENTRY_DSN_SANDBOX,
@@ -163,7 +163,7 @@ export async function buildSandboxClaim(args: {
 						name: githubAccount.name,
 					}
 				: null,
-			user: creatorUser ?? SUPERSET_GIT_AUTHOR,
+			user: creatorUser ?? ORGANON_GIT_AUTHOR,
 		}),
 	});
 	return {

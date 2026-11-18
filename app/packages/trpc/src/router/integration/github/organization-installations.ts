@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { githubInstallations } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { githubInstallations } from "@organon/db/schema";
 import { asc, eq } from "drizzle-orm";
 
 /** Active installations first, then the oldest, so a single pick is stable. */

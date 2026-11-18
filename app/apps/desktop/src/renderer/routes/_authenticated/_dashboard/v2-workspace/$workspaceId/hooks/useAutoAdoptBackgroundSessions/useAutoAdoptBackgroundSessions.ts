@@ -1,5 +1,5 @@
-import type { WorkspaceStore } from "@superset/panes";
-import { workspaceTrpc } from "@superset/workspace-client";
+import type { WorkspaceStore } from "@organon/panes";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useEffect } from "react";
 import { logStressEvent } from "renderer/lib/performance/stress-instrumentation";
 import { getTerminalBackgroundMarkerIdsKey } from "renderer/lib/terminal/terminal-background-intents";
@@ -24,7 +24,7 @@ interface UseAutoAdoptBackgroundSessionsArgs {
  * When a workspace is opened, running terminal daemon sessions that have no
  * pane get their panes created automatically instead of sitting behind the
  * background-terminals dropdown — this is the only surface for sessions
- * launched outside the desktop (e.g. `superset workspaces create --agent …`
+ * launched outside the desktop (e.g. `organon workspaces create --agent …`
  * from the CLI, which writes no pane layout of its own).
  *
  * Gated on pane-layout hydration so the attached-pane check runs against the

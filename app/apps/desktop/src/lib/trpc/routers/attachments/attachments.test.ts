@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { WORKSPACE_ATTACHMENTS_DIR } from "@superset/shared/workspace-attachments";
+import { WORKSPACE_ATTACHMENTS_DIR } from "@organon/shared/workspace-attachments";
 import { writeAttachmentsIntoWorktree } from "./attachments";
 
 const roots: string[] = [];

@@ -25,7 +25,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { SANDBOX_PATHS } from "@superset/shared/sandbox/contract";
+import { SANDBOX_PATHS } from "@organon/shared/sandbox/contract";
 import { ASSET_CACHE, BUNDLE_SRC, PACKAGE_ROOT } from "../build";
 import {
 	type Asset,
@@ -360,7 +360,7 @@ function hostService(): void {
 			// chat.db migrates on the first /chat-v3 request, after release: apply every journaled migration here.
 			'cd /rt && node -e \'const fs=require("node:fs");const D=require("better-sqlite3");const d=new D(":memory:");for(const e of JSON.parse(fs.readFileSync("/rt/chat-migrations/meta/_journal.json","utf8")).entries)d.exec(fs.readFileSync("/rt/chat-migrations/"+e.tag+".sql","utf8").replaceAll("--> statement-breakpoint",""));d.close()\'',
 			// The schema, baked: run host-service once against a throwaway path so the template carries every migration.
-			"cd /rt && ORGANIZATION_ID=00000000-0000-0000-0000-000000000000 HOST_DB_PATH=/rt/host.db.template HOST_MIGRATIONS_FOLDER=/rt/drizzle AUTH_TOKEN=build SUPERSET_API_URL=https://example.invalid SUPERSET_HOST_RUN_MODE=sandbox SUPERSET_SANDBOX_WORKSPACE_ID=00000000-0000-0000-0000-000000000000 SUPERSET_SANDBOX_WORKSPACE_PATH=/workspace PORT=4879 node -e '" +
+			"cd /rt && ORGANIZATION_ID=00000000-0000-0000-0000-000000000000 HOST_DB_PATH=/rt/host.db.template HOST_MIGRATIONS_FOLDER=/rt/drizzle AUTH_TOKEN=build ORGANON_API_URL=https://example.invalid ORGANON_HOST_RUN_MODE=sandbox ORGANON_SANDBOX_WORKSPACE_ID=00000000-0000-0000-0000-000000000000 ORGANON_SANDBOX_WORKSPACE_PATH=/workspace PORT=4879 node -e '" +
 				'const {spawn}=require("node:child_process");const p=spawn("node",["host-service.js"],{stdio:["ignore","pipe","pipe"]});let out="";const done=c=>{try{p.kill("SIGTERM")}catch{}process.exit(c)};const w=ch=>{out+=ch;if(out.includes("Initialized at"))setTimeout(()=>done(0),2000)};p.stdout.on("data",w);p.stderr.on("data",w);setTimeout(()=>{console.error(out.slice(-800));done(1)},60000)\'',
 			'cd /rt && node -e \'const D=require("better-sqlite3");const d=new D("/rt/host.db.template");d.pragma("journal_mode = DELETE");d.close()\' && test "$(stat -c %s /rt/host.db.template)" -gt 100000 && rm -f /rt/host.db.template-wal /rt/host.db.template-shm',
 			"cd /rt && tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf /out/host-service.tar.gz . && echo built host-service",
@@ -401,7 +401,7 @@ async function go(): Promise<void> {
 
 // --- the CLI ---------------------------------------------------------------
 /**
- * `superset` for the box. Its own asset rather than part of the host-service
+ * `organon` for the box. Its own asset rather than part of the host-service
  * tarball: that tarball is one hash, so a CLI patch would invalidate the
  * runtime and every box would re-download it on the next boot.
  */
@@ -411,7 +411,7 @@ function cli(): void {
 	) as { version: string };
 	// The compiled catalogs are gitignored, so a clean checkout has none to bundle.
 	const steps = [
-		["bun", "run", "--filter=@superset/i18n", "build"],
+		["bun", "run", "--filter=@organon/i18n", "build"],
 		["bun", "run", "--cwd", "packages/cli", "build:linux-x64"],
 	];
 	for (const step of steps) {
@@ -423,14 +423,14 @@ function cli(): void {
 		if (run.exitCode !== 0) throw new Error(`${step.join(" ")} failed`);
 	}
 	const binary = readFileSync(
-		join(REPO_ROOT, "packages", "cli", "dist", "superset-linux-x64"),
+		join(REPO_ROOT, "packages", "cli", "dist", "organon-linux-x64"),
 	);
 	const { sha256: hash } = cache(binary, "");
 	rewriteRows({
 		cli: {
 			sha256: hash,
 			suffix: "",
-			dest: `${SANDBOX_PATHS.media}/superset-${pkg.version}`,
+			dest: `${SANDBOX_PATHS.media}/organon-${pkg.version}`,
 			mode: "0755",
 			version: pkg.version,
 		},
@@ -509,7 +509,7 @@ async function pdev(version?: string): Promise<void> {
 	const tag = version ? `tags/v${version}` : "latest";
 	const release = JSON.parse(
 		await fetchText(
-			`https://api.github.com/repos/paradevai/pdev/releases/${tag}`,
+			`https://api.github.com/repos/organonai/pdev/releases/${tag}`,
 		),
 	) as {
 		tag_name: string;

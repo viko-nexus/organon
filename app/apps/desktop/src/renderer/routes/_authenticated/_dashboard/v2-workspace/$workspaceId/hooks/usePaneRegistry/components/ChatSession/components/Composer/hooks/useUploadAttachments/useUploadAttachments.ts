@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage, rawErrorMessage } from "@superset/i18n/errors";
-import { hostReadsAttachmentParts } from "@superset/shared/host-version";
-import { toast } from "@superset/ui/sonner";
-import { workspaceTrpc } from "@superset/workspace-client";
+import { errorMessage, rawErrorMessage } from "@organon/i18n/errors";
+import { hostReadsAttachmentParts } from "@organon/shared/host-version";
+import { toast } from "@organon/ui/sonner";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useHostServiceInfo } from "renderer/hooks/host-service/useHostServiceInfo";
@@ -62,7 +62,7 @@ export function useUploadAttachments(workspaceId: string) {
 							});
 						case "unreadable":
 							return t({
-								message: `Paradev doesn't have permission to read "${name}".`,
+								message: `Organon doesn't have permission to read "${name}".`,
 							});
 					}
 				}

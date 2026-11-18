@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { PluginError } from "@superset/agent-setup";
-import { CLIError } from "@superset/cli-framework";
+import { PluginError } from "@organon/agent-setup";
+import { CLIError } from "@organon/cli-framework";
 import { withPluginHints } from "./errors";
 
 describe("withPluginHints", () => {
@@ -11,14 +11,14 @@ describe("withPluginHints", () => {
 					code: "not-found",
 					plugin: "autumn",
 					suggestion:
-						"Some marketplaces could not be updated: superset: offline",
+						"Some marketplaces could not be updated: organon: offline",
 				}),
 			),
 		).catch((caught) => caught);
 
 		expect(error).toBeInstanceOf(CLIError);
 		expect(error.suggestion).toBe(
-			"Some marketplaces could not be updated: superset: offline Run: superset plugins list --available",
+			"Some marketplaces could not be updated: organon: offline Run: organon plugins list --available",
 		);
 	});
 

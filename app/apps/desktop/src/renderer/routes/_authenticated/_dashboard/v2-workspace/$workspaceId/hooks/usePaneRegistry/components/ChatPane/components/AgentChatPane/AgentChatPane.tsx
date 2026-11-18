@@ -1,5 +1,5 @@
-import { createAgentSessionClient } from "@superset/chat/client";
-import type { UserContent } from "@superset/chat/protocol";
+import { createAgentSessionClient } from "@organon/chat/client";
+import type { UserContent } from "@organon/chat/protocol";
 import { useEffect, useMemo } from "react";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import type { OpenFile } from "../../../../../../types";
@@ -9,7 +9,7 @@ import type {
 	OpenPage,
 } from "../../../ChatSession/providers/ChatPaneActionsProvider";
 
-/** A Paradev agent's session on this workspace, in the same chat view as any other chat. */
+/** A Organon agent's session on this workspace, in the same chat view as any other chat. */
 export function AgentChatPane({
 	agentSessionId,
 	agentName,

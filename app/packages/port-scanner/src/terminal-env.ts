@@ -4,12 +4,12 @@ import { pickEnvValue, readEnvValuesLinuxProcfs } from "./procfs.ts";
 
 /**
  * Environment keys that carry the owning terminal's id, in priority order.
- * host-service PTYs set SUPERSET_TERMINAL_ID; the desktop's own PTY path sets
- * SUPERSET_PANE_ID with the same value it registers the session under.
+ * host-service PTYs set ORGANON_TERMINAL_ID; the desktop's own PTY path sets
+ * ORGANON_PANE_ID with the same value it registers the session under.
  */
 export const TERMINAL_ID_ENV_KEYS = [
-	"SUPERSET_TERMINAL_ID",
-	"SUPERSET_PANE_ID",
+	"ORGANON_TERMINAL_ID",
+	"ORGANON_PANE_ID",
 ] as const;
 
 /** `ps -p` takes a comma list; keep each invocation's argv comfortably short. */
@@ -24,7 +24,7 @@ const PS_WHOLE_TABLE_THRESHOLD = PS_PID_BATCH;
 /**
  * Read the owning terminal id from each process's environment.
  *
- * Every terminal's shell is spawned with SUPERSET_TERMINAL_ID, and every
+ * Every terminal's shell is spawned with ORGANON_TERMINAL_ID, and every
  * descendant inherits it — including servers that agents such as Claude Code
  * or Codex start in the background with a new session (setsid) and that are
  * reparented to PID 1 once their wrapper shell exits. Walking the ppid tree

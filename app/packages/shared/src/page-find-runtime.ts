@@ -1,7 +1,7 @@
 export const PAGE_FIND_MATCH_CAP = 1000;
 
-export const PAGE_FIND_MATCH_HIGHLIGHT = "superset-find-match";
-export const PAGE_FIND_CURRENT_HIGHLIGHT = "superset-find-current";
+export const PAGE_FIND_MATCH_HIGHLIGHT = "organon-find-match";
+export const PAGE_FIND_CURRENT_HIGHLIGHT = "organon-find-current";
 
 export interface PageFindResult {
 	query: string;

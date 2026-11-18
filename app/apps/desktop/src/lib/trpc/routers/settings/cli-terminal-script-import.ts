@@ -1,4 +1,4 @@
-import type { TerminalPreset } from "@superset/local-db";
+import type { TerminalPreset } from "@organon/local-db";
 
 /**
  * A row the CLI flagged for this organization: either a new/edited script to
@@ -20,7 +20,7 @@ export function isPendingCliTerminalScript(
  * stay in the legacy store (v1 keeps showing them, same as presets brought
  * over by the v1 import modal); only the marker goes, so a script deleted in
  * the app is never re-imported. Tombstones are dropped entirely: the user deleted
- * the script, and `superset scripts list` reads this store.
+ * the script, and `organon scripts list` reads this store.
  */
 export function acknowledgeCliTerminalScripts({
 	scripts,

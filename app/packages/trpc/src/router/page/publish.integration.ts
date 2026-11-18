@@ -52,7 +52,7 @@ mock.module("../../lib/r2", () => ({
 	}),
 }));
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db, dbWs } = await import("@organon/db/client");
 const {
 	attachments,
 	files,
@@ -64,9 +64,9 @@ const {
 	users,
 	v2Projects,
 	workspacePages,
-} = await import("@superset/db/schema");
-const { fileOriginalKey } = await import("@superset/shared/usercontent");
-const { MAX_PAGE_BYTES } = await import("@superset/shared/page-content-types");
+} = await import("@organon/db/schema");
+const { fileOriginalKey } = await import("@organon/shared/usercontent");
+const { MAX_PAGE_BYTES } = await import("@organon/shared/page-content-types");
 const { eq } = await import("drizzle-orm");
 const { publishPage } = await import("./publish");
 const { pageRouter } = await import("./page");

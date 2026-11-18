@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
-import type { MessageComposerSubmitPayload } from "@superset/chat-ui/MessageComposer";
-import { MessageComposer } from "@superset/chat-ui/MessageComposer";
-import { errorMessage } from "@superset/i18n/errors";
-import { toast } from "@superset/ui/sonner";
+import type { MessageComposerSubmitPayload } from "@organon/chat-ui/MessageComposer";
+import { MessageComposer } from "@organon/chat-ui/MessageComposer";
+import { errorMessage } from "@organon/i18n/errors";
+import { toast } from "@organon/ui/sonner";
 import { useMemo, useState } from "react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { useComposerDictation } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useComposerDictation";

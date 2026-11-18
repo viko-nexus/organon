@@ -3,7 +3,7 @@ import {
 	createWorkspaceStore,
 	type LayoutNode,
 	type WorkspaceState,
-} from "@superset/panes";
+} from "@organon/panes";
 import type { PagePaneData, PaneViewerData } from "../../types";
 import { getPaneKey } from "../getPaneKey";
 import { openPagePaneInStore } from "./openPagePaneInStore";

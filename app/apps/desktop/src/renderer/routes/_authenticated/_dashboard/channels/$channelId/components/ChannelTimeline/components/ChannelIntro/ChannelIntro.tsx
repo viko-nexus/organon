@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { formatDate } from "@superset/i18n/format";
-import type { RouterOutputs } from "@superset/trpc";
+import { formatDate } from "@organon/i18n/format";
+import type { RouterOutputs } from "@organon/trpc";
 import { LuHash, LuLock, LuPencil, LuUserPlus } from "react-icons/lu";
 import type { ChannelPerson } from "../../../ChannelMessageRow";
 import { IntroAction } from "./components/IntroAction";

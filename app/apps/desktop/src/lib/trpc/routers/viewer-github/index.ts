@@ -1,15 +1,15 @@
 import { Octokit } from "@octokit/core";
-import { LocalGitCredentialProvider } from "@superset/host-service/git-credentials";
-import { isGitHubUnreachableError } from "@superset/host-service/github-availability";
+import { LocalGitCredentialProvider } from "@organon/host-service/git-credentials";
+import { isGitHubUnreachableError } from "@organon/host-service/github-availability";
 import {
 	isGithubAttachmentUrl,
 	signedGithubAttachmentUrl,
-} from "@superset/shared/github-attachment";
+} from "@organon/shared/github-attachment";
 import {
 	githubErrorCode,
 	type PullRequestOnGithub,
 	pullRequestOnGithub,
-} from "@superset/shared/pull-request-github";
+} from "@organon/shared/pull-request-github";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { publicProcedure, router } from "../..";

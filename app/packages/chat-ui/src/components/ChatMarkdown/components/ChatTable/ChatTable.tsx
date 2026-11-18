@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { useRef } from "react";
 import type { RendererProps } from "../../ChatMarkdown";
 import { TABLE_CLASSNAME, TABLE_SCROLLER_CLASSNAME } from "../../constants";

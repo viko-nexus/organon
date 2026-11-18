@@ -1,4 +1,4 @@
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import {
 	cloudWorkspaceActivity,
 	cloudWorkspaceLabels,
@@ -15,9 +15,9 @@ import {
 	tasks,
 	teams,
 	users,
-} from "@superset/db/schema";
-import { MAX_ATTACHMENTS } from "@superset/shared/attachment-limits";
-import { LABELS_MAX_PER_WORKSPACE } from "@superset/shared/labels";
+} from "@organon/db/schema";
+import { MAX_ATTACHMENTS } from "@organon/shared/attachment-limits";
+import { LABELS_MAX_PER_WORKSPACE } from "@organon/shared/labels";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { TRPCError } from "@trpc/server";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";

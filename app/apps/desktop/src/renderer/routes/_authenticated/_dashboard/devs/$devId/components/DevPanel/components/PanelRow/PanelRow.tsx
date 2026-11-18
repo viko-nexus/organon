@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { type ComponentProps, forwardRef, type ReactNode } from "react";
 
 interface PanelRowProps extends Omit<ComponentProps<"div">, "children"> {

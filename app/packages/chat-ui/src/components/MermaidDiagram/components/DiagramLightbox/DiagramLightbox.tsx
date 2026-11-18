@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { formatPercent } from "@superset/i18n/format";
+import { formatPercent } from "@organon/i18n/format";
 import { Minus, Plus, X } from "lucide-react";
 import {
 	type PointerEvent as ReactPointerEvent,

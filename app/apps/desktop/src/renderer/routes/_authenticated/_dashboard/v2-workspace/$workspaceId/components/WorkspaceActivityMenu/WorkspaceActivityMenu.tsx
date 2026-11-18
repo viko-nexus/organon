@@ -1,11 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { WorkspaceStore } from "@superset/panes";
-import { headerTabClassName } from "@superset/ui/lib/header-controls";
-import { Popover, PopoverAnchor, PopoverContent } from "@superset/ui/popover";
-import { toast } from "@superset/ui/sonner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
-import { workspaceTrpc } from "@superset/workspace-client";
+import type { WorkspaceStore } from "@organon/panes";
+import { headerTabClassName } from "@organon/ui/lib/header-controls";
+import { Popover, PopoverAnchor, PopoverContent } from "@organon/ui/popover";
+import { toast } from "@organon/ui/sonner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { ArrowLeft, GitCompareArrows, ListTree } from "lucide-react";
 import {
 	type MouseEvent,
@@ -23,7 +23,7 @@ import { env } from "renderer/env.renderer";
 import { useWorkspaceEvent } from "renderer/hooks/host-service/useWorkspaceEvent";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useDebouncedValue } from "renderer/hooks/useDebouncedValue";
-import { useParadevShell } from "renderer/hooks/useParadevShell";
+import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import {
 	usePagePolicy,
 	usePullRequestLinkPolicy,
@@ -147,7 +147,7 @@ export function WorkspaceActivityMenu({
 	changes,
 }: WorkspaceActivityMenuProps) {
 	const { t } = useLingui();
-	const isParadevShell = useParadevShell();
+	const isOrganonShell = useOrganonShell();
 	const paneAreaStyle = changes != null;
 	const { favoritePageIds } = usePageFavorites();
 	const gitStatus = useWorkspaceGitStatus();
@@ -856,7 +856,7 @@ export function WorkspaceActivityMenu({
 			<div
 				className={cn(
 					"no-drag flex h-7 shrink-0",
-					isParadevShell
+					isOrganonShell
 						? "items-center gap-0.5"
 						: cn(
 								"items-stretch rounded-md border text-xs font-medium",
@@ -879,7 +879,7 @@ export function WorkspaceActivityMenu({
 							aria-controls={open ? panelId : undefined}
 							aria-describedby={hasNew ? newPageStatusId : undefined}
 							className={
-								isParadevShell
+								isOrganonShell
 									? cn(headerTabClassName(open), SHELL_SEGMENT_CLASS)
 									: cn(
 											CAPSULE_BUTTON_CLASS,
@@ -944,7 +944,7 @@ export function WorkspaceActivityMenu({
 									message: `Open pull request #${currentPr.number}`,
 								})}
 								className={
-									isParadevShell
+									isOrganonShell
 										? cn(headerTabClassName(false), SHELL_SEGMENT_CLASS)
 										: cn(
 												CAPSULE_BUTTON_CLASS,
@@ -993,7 +993,7 @@ export function WorkspaceActivityMenu({
 								aria-label={t({ message: "Changes" })}
 								aria-pressed={changes.isOpen}
 								className={
-									isParadevShell
+									isOrganonShell
 										? cn(
 												headerTabClassName(changes.isOpen),
 												SHELL_SEGMENT_CLASS,

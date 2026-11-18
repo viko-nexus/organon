@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import type { CreatePaneInput } from "@superset/panes";
+import type { CreatePaneInput } from "@organon/panes";
 import { CloudSection } from "renderer/routes/_authenticated/_dashboard/components/CloudSection";
 import type { NewTabLists } from "../../../../hooks/useNewTabLists";
 import type { PaneViewerData } from "../../../../types";

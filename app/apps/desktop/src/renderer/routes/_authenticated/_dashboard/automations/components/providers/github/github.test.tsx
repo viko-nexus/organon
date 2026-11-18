@@ -25,8 +25,8 @@ afterEach(cleanup);
  */
 
 const REPOS = [
-	{ id: "10", label: "superset", hint: "superset-sh" },
-	{ id: "20", label: "domains", hint: "superset-sh" },
+	{ id: "10", label: "organon", hint: "organon-sh" },
+	{ id: "20", label: "domains", hint: "organon-sh" },
 ];
 
 /**
@@ -121,7 +121,7 @@ describe("a GitHub row that was just added", () => {
 });
 
 /**
- *   ⌥ PR opened in [superset ▾] by [Anyone ▾]
+ *   ⌥ PR opened in [organon ▾] by [Anyone ▾]
  */
 describe("a GitHub row watching one repository", () => {
 	const chosen = () =>
@@ -131,7 +131,7 @@ describe("a GitHub row watching one repository", () => {
 
 	test("names the repository rather than counting it", async () => {
 		const { chip } = await row(chosen());
-		expect(chip("superset")).toBeDefined();
+		expect(chip("organon")).toBeDefined();
 	});
 
 	test("no longer asks for one", async () => {
@@ -273,7 +273,7 @@ describe("the wording of a GitHub row", () => {
 				repositories: { mode: "list", ids: ["10"] },
 			}),
 		);
-		expect(sentence).toBe("PR opened in superset by Anyone");
+		expect(sentence).toBe("PR opened in organon by Anyone");
 	});
 
 	// The comment events carry two different people — whoever wrote the
@@ -284,9 +284,7 @@ describe("the wording of a GitHub row", () => {
 				repositories: { mode: "list", ids: ["10"] },
 			}),
 		);
-		expect(sentence).toBe(
-			"Any comment by Anyone on a PR by Anyone in superset",
-		);
+		expect(sentence).toBe("Any comment by Anyone on a PR by Anyone in organon");
 	});
 
 	test("a push trigger names the branch before the repository", async () => {
@@ -295,7 +293,7 @@ describe("the wording of a GitHub row", () => {
 				repositories: { mode: "list", ids: ["10"] },
 			}),
 		);
-		expect(sentence).toBe("Push to Any branch in superset by Anyone");
+		expect(sentence).toBe("Push to Any branch in organon by Anyone");
 	});
 
 	// Being put on a PR names two people: whoever was asked, then whoever
@@ -306,7 +304,7 @@ describe("the wording of a GitHub row", () => {
 				repositories: { mode: "list", ids: ["10"] },
 			}),
 		);
-		expect(sentence).toBe("Review requested from Anyone in superset by Anyone");
+		expect(sentence).toBe("Review requested from Anyone in organon by Anyone");
 	});
 
 	// A release has no branch and no labels, so its sentence is only the event
@@ -318,7 +316,7 @@ describe("the wording of a GitHub row", () => {
 				repositories: { mode: "list", ids: ["10"] },
 			}),
 		);
-		expect(sentence).toBe("Release published in superset");
+		expect(sentence).toBe("Release published in organon");
 	});
 });
 
@@ -353,8 +351,8 @@ describe('a GitHub row that filters by "Me" with no account connected', () => {
  * last value returns them to "any" rather than leaving a list that matches
  * nothing:
  *
- *   ⌥ Label [Any label ▾] changed in [superset ▾] by [Anyone ▾]
- *   ⌥ Push to [Any branch ▾] in [superset ▾] by [Anyone ▾]
+ *   ⌥ Label [Any label ▾] changed in [organon ▾] by [Anyone ▾]
+ *   ⌥ Push to [Any branch ▾] in [organon ▾] by [Anyone ▾]
  */
 describe("a GitHub row's optional filters", () => {
 	const inRepo = (event: string, over: Record<string, unknown> = {}) =>
@@ -401,7 +399,7 @@ describe("a GitHub row's optional filters", () => {
 /**
  * The comment body filter, which carries the verb the sentence does not:
  *
- *   ⌥ [Matching "LGTM" ▾] by [Anyone ▾] on a PR by [Anyone ▾] in [superset ▾]
+ *   ⌥ [Matching "LGTM" ▾] by [Anyone ▾] on a PR by [Anyone ▾] in [organon ▾]
  */
 describe("a GitHub row filtering a comment body", () => {
 	test("starts matching any comment", async () => {

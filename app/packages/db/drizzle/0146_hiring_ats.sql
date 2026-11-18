@@ -33,7 +33,7 @@ CREATE TABLE "hiring_candidates" (
 	"x_url" text,
 	"site_url" text,
 	"waas_url" text,
-	"superset_user_id" uuid,
+	"organon_user_id" uuid,
 	"source" "hiring_source",
 	"referred_by" text,
 	"notion_page_id" text,
@@ -67,7 +67,7 @@ CREATE TABLE "hiring_roles" (
 ALTER TABLE "hiring_applications" ADD CONSTRAINT "hiring_applications_candidate_id_hiring_candidates_id_fk" FOREIGN KEY ("candidate_id") REFERENCES "public"."hiring_candidates"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "hiring_applications" ADD CONSTRAINT "hiring_applications_role_id_hiring_roles_id_fk" FOREIGN KEY ("role_id") REFERENCES "public"."hiring_roles"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "hiring_applications" ADD CONSTRAINT "hiring_applications_owner_user_id_users_id_fk" FOREIGN KEY ("owner_user_id") REFERENCES "auth"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "hiring_candidates" ADD CONSTRAINT "hiring_candidates_superset_user_id_users_id_fk" FOREIGN KEY ("superset_user_id") REFERENCES "auth"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "hiring_candidates" ADD CONSTRAINT "hiring_candidates_organon_user_id_users_id_fk" FOREIGN KEY ("organon_user_id") REFERENCES "auth"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "hiring_candidates" ADD CONSTRAINT "hiring_candidates_created_by_user_id_users_id_fk" FOREIGN KEY ("created_by_user_id") REFERENCES "auth"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "hiring_events" ADD CONSTRAINT "hiring_events_candidate_id_hiring_candidates_id_fk" FOREIGN KEY ("candidate_id") REFERENCES "public"."hiring_candidates"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "hiring_events" ADD CONSTRAINT "hiring_events_application_id_hiring_applications_id_fk" FOREIGN KEY ("application_id") REFERENCES "public"."hiring_applications"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

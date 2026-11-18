@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import {
 	attachments,
 	cloudWorkspaces,
@@ -7,7 +7,7 @@ import {
 	files,
 	organizations,
 	users,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { eq, inArray } from "drizzle-orm";
 import { resolvableFiles, TRANSFER_ONLY } from "./resolvable";
 

@@ -1,5 +1,5 @@
 {
-	"extends": "@superset/typescript/internal-package.json",
+	"extends": "@organon/typescript/internal-package.json",
 	"compilerOptions": {
 		"types": ["bun-types"]
 	},

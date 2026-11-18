@@ -1,12 +1,12 @@
 import type { Theme } from "../types";
 
 /**
- * Light theme - based on the original Superset light mode colors
+ * Light theme - based on the original Organon light mode colors
  */
 export const lightTheme: Theme = {
 	id: "light",
 	name: "Light",
-	author: "Paradev",
+	author: "Organon",
 	type: "light",
 	isBuiltIn: true,
 

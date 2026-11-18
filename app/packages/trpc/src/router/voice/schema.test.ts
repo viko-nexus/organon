@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { DICTATION_MAX_AUDIO_BYTES } from "@superset/shared/voice";
+import { DICTATION_MAX_AUDIO_BYTES } from "@organon/shared/voice";
 import { dictationAudioExtension, transcribeSchema } from "./schema";
 
 const clip = Buffer.from("not really opus").toString("base64");

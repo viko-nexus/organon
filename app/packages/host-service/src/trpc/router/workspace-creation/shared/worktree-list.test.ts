@@ -126,7 +126,7 @@ describe("listGitWorktrees", () => {
 	let git: SimpleGit;
 
 	beforeEach(async () => {
-		root = mkdtempSync(join(tmpdir(), "superset-list-worktrees-"));
+		root = mkdtempSync(join(tmpdir(), "organon-list-worktrees-"));
 		repo = join(root, "repo");
 		mkdirSync(repo);
 		git = await initRepo(repo);

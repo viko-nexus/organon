@@ -1,4 +1,4 @@
-import { CLOUD_AGENT_IDS } from "@superset/shared/cloud-agent-launch";
+import { CLOUD_AGENT_IDS } from "@organon/shared/cloud-agent-launch";
 import type { HostDb } from "../../../../db";
 import { ensurePresetRow } from "../../../../trpc/router/settings/agent-configs";
 import { pdevAgentDir, trustPdevWorkspace } from "../trustPdevWorkspace";

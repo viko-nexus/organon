@@ -1,4 +1,4 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	cloudWorkspaceShares,
 	invitations,
@@ -8,7 +8,7 @@ import {
 	teamMembers,
 	teams,
 	users,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	and,
 	count,

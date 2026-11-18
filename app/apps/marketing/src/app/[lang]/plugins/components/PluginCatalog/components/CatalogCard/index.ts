@@ -1,1 +1,0 @@
-export { CatalogCard } from "./CatalogCard";

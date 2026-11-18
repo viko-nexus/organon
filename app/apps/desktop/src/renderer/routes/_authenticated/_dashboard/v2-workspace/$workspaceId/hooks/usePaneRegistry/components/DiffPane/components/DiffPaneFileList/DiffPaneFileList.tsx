@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import type { RendererContext } from "@superset/panes";
+import type { RendererContext } from "@organon/panes";
 import { useCallback } from "react";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { ResizablePanel } from "renderer/screens/main/components/ResizablePanel";

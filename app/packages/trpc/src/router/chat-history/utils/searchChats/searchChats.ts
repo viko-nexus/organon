@@ -1,4 +1,4 @@
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import { type SQL, sql } from "drizzle-orm";
 import { splitSearchQuery } from "../searchText";
 

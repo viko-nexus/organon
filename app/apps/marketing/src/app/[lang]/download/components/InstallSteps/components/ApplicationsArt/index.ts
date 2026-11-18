@@ -1,1 +1,0 @@
-export { ApplicationsArt } from "./ApplicationsArt";

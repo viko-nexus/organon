@@ -71,7 +71,7 @@ function findAndroidSdk(): string | null {
  * toolchain, so it takes a hosted simulator; a real machine prefers
  * whichever local toolchain is installed. */
 export async function detectMobileBackend(): Promise<MobileBackend> {
-	if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") {
+	if (process.env.ORGANON_HOST_RUN_MODE === "sandbox") {
 		return easSimulatorConfigured() ? "eas" : "none";
 	}
 	if (await hasIosSimulators()) return "local-ios";
@@ -122,7 +122,7 @@ async function waitForHttp(
 
 /** serve-sim keeps per-simulator state under the temp dir, and any other
  * serve-sim on the machine clears it. A private temp dir keeps ours intact. */
-const HUB_STATE_DIR = join(tmpdir(), `superset-device-hub-${process.pid}`);
+const HUB_STATE_DIR = join(tmpdir(), `organon-device-hub-${process.pid}`);
 
 function hubStateDir(): string {
 	mkdirSync(HUB_STATE_DIR, { recursive: true });

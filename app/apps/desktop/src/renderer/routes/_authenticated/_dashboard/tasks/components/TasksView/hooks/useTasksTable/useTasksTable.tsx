@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { Badge } from "@superset/ui/badge";
-import { Checkbox } from "@superset/ui/checkbox";
+import { Badge } from "@organon/ui/badge";
+import { Checkbox } from "@organon/ui/checkbox";
 import {
 	type ColumnFiltersState,
 	createColumnHelper,

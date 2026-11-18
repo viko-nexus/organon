@@ -1,3 +1,3 @@
 export default {
-	description: "Send feedback to the Paradev team",
+	description: "Send feedback to the Organon team",
 };

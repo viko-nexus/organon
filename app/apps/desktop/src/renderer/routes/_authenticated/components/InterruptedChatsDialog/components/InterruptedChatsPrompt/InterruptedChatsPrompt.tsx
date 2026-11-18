@@ -6,9 +6,9 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/ui/alert-dialog";
+import { Button } from "@organon/ui/button";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useState } from "react";
 
 export function InterruptedChatsPrompt() {
@@ -57,8 +57,8 @@ export function InterruptedChatsPrompt() {
 						<AlertDialogDescription>
 							<Plural
 								value={count}
-								one="This chat hadn't finished when Paradev closed"
-								other="These chats hadn't finished when Paradev closed"
+								one="This chat hadn't finished when Organon closed"
+								other="These chats hadn't finished when Organon closed"
 							/>
 						</AlertDialogDescription>
 						{failed && (

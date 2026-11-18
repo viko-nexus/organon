@@ -1,14 +1,14 @@
-import { db, type dbWs } from "@superset/db/client";
+import { db, type dbWs } from "@organon/db/client";
 import {
 	type AutomationTriggerKind,
 	automations,
 	automationTriggers,
 	connections,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	accountToPinTo,
 	triggerKindsForConnector,
-} from "@superset/shared/automation-triggers";
+} from "@organon/shared/automation-triggers";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 
 /**

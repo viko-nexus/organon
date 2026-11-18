@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import { WaveSpinner } from "@superset/ui/atoms/WaveSpinner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import { i18n } from "@organon/i18n";
+import { WaveSpinner } from "@organon/ui/atoms/WaveSpinner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { LuInfo } from "react-icons/lu";
 import { BoardColumnIcon } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/components/BoardColumnIcon";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/hooks/useAccessibleV2Workspaces";

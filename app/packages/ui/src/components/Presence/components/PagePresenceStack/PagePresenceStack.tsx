@@ -1,7 +1,7 @@
 "use client";
 
 import { useLingui } from "@lingui/react/macro";
-import { presencePeople } from "@superset/shared/page-presence";
+import { presencePeople } from "@organon/shared/page-presence";
 import { useMemo } from "react";
 import { useNow } from "../../../../hooks/use-now";
 import {

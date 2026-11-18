@@ -1,5 +1,5 @@
-import type { WorkspaceStore } from "@superset/panes";
-import type { FsWatchEvent } from "@superset/workspace-fs/client";
+import type { WorkspaceStore } from "@organon/panes";
+import type { FsWatchEvent } from "@organon/workspace-fs/client";
 import type { StoreApi } from "zustand/vanilla";
 import type { FilePaneData, PaneViewerData } from "../../../types";
 

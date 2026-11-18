@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import type { McpServerEntry } from "@superset/shared/mcp-servers";
-import { SUPERSET_API_URL } from "@superset/shared/plugins";
+import type { McpServerEntry } from "@organon/shared/mcp-servers";
+import { ORGANON_API_URL } from "@organon/shared/plugins";
 import type { McpPickerPlugin } from "../../../../utils/mcpPickerPlugins";
 import { mcpPickerRows } from "./mcpPickerRows";
 
@@ -71,7 +71,7 @@ describe("mcpPickerRows", () => {
 			[
 				server({
 					name: "my-linear",
-					url: `${SUPERSET_API_URL}/mcp/plugins/superset/linear`,
+					url: `${ORGANON_API_URL}/mcp/plugins/organon/linear`,
 				}),
 			],
 			[linear({ installed: true })],

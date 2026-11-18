@@ -1,5 +1,5 @@
-import { isCloudUsageRefusal } from "@superset/shared/billing";
-import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
+import { isCloudUsageRefusal } from "@organon/shared/billing";
+import { isLiveCloudWorkspaceStatus } from "@organon/shared/cloud-workspace-status";
 import {
 	type QueryClient,
 	type UseQueryResult,
@@ -99,7 +99,7 @@ function combineAccess(results: UseQueryResult<SandboxAccess>[]) {
  *
  * A sandbox has no `v2_hosts` row; it is reached through the sandbox gate
  * with a ticket the API mints, and this is the one place that asks for one.
- * Addressing talks to the Superset API, not the sandbox, so it wakes
+ * Addressing talks to the Organon API, not the sandbox, so it wakes
  * nothing — a sidebar full of sleeping sandboxes must stay asleep.
  *
  * The open workspace is used at its address straight away, as if its box

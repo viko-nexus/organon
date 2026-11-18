@@ -3,8 +3,8 @@ import {
 	type SessionSnapshot,
 	type TurnGroup,
 	userMessageText,
-} from "@superset/chat/core";
-import type { UserMessage } from "@superset/chat/protocol";
+} from "@organon/chat/core";
+import type { UserMessage } from "@organon/chat/protocol";
 import { parseAttachmentTags } from "../attachmentTags";
 import { buildChatHandoffTranscript } from "../chatHandoffTranscript";
 

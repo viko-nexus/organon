@@ -1,7 +1,7 @@
 import {
 	buildHostRoutingKey,
 	CLOUD_HOST_ID,
-} from "@superset/shared/host-routing";
+} from "@organon/shared/host-routing";
 import { userError } from "../../i18n-error";
 import type { SandboxCaller } from "../../lib/sandbox/api-credential";
 import { decideCloudWorkspaceAccess } from "../host/cloud-workspace-access";

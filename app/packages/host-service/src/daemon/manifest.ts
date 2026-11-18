@@ -1,5 +1,5 @@
 // Manifest for a running pty-daemon instance. Lives under
-// $SUPERSET_HOME_DIR/host/{organizationId}/. Different lifecycle from
+// $ORGANON_HOME_DIR/host/{organizationId}/. Different lifecycle from
 // host-service's own manifest — the daemon outlives host-service restarts.
 
 import {
@@ -14,7 +14,7 @@ import { join } from "node:path";
 import {
 	isDefaultAppHomeDir,
 	resolveAppHomeDir,
-} from "@superset/agent-setup/paths";
+} from "@organon/agent-setup/paths";
 
 export interface PtyDaemonManifest {
 	pid: number;
@@ -44,35 +44,35 @@ export function isTestRunnerContext(
 }
 
 /**
- * Tests must never resolve the REAL daemon namespace (`~/.paradev`
+ * Tests must never resolve the REAL daemon namespace (`~/.organon`
  * manifests, org-keyed sockets): a test that reads a real manifest or
  * dials a real socket can adopt, reap, or kill daemons and shells that
  * belong to running desktop instances — this has killed live dev stacks
  * and their agents' terminals. Fail loudly instead: every test that
- * touches the daemon layer must point SUPERSET_HOME_DIR at an isolated
- * temp dir (and usually SUPERSET_PTY_DAEMON_SOCKET at a temp socket).
+ * touches the daemon layer must point ORGANON_HOME_DIR at an isolated
+ * temp dir (and usually ORGANON_PTY_DAEMON_SOCKET at a temp socket).
  */
 export function assertIsolatedDaemonNamespaceInTests(
 	env: NodeJS.ProcessEnv = process.env,
 ): void {
 	if (!isTestRunnerContext(env)) return;
-	if (isDefaultAppHomeDir(env.SUPERSET_HOME_DIR)) {
+	if (isDefaultAppHomeDir(env.ORGANON_HOME_DIR)) {
 		throw new Error(
 			"refusing to touch the default app home daemon namespace from a " +
-				"test: set SUPERSET_HOME_DIR to an isolated temp dir (and " +
-				"SUPERSET_PTY_DAEMON_SOCKET to a temp socket) before using the " +
+				"test: set ORGANON_HOME_DIR to an isolated temp dir (and " +
+				"ORGANON_PTY_DAEMON_SOCKET to a temp socket) before using the " +
 				"daemon layer.",
 		);
 	}
 }
 
-function supersetHomeDir(): string {
+function organonHomeDir(): string {
 	assertIsolatedDaemonNamespaceInTests();
 	return resolveAppHomeDir();
 }
 
 export function ptyDaemonManifestDir(organizationId: string): string {
-	return join(supersetHomeDir(), "host", organizationId);
+	return join(organonHomeDir(), "host", organizationId);
 }
 
 function ptyDaemonManifestPath(organizationId: string): string {
@@ -136,7 +136,7 @@ export function readPtyDaemonManifest(
 }
 
 export function listPtyDaemonManifests(): PtyDaemonManifest[] {
-	const hostDir = join(supersetHomeDir(), "host");
+	const hostDir = join(organonHomeDir(), "host");
 	if (!existsSync(hostDir)) return [];
 	const manifests: PtyDaemonManifest[] = [];
 	try {

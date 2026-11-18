@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import type { SessionConfigOption } from "@superset/chat/protocol";
-import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
-import { cn } from "@superset/ui/utils";
+import type { SessionConfigOption } from "@organon/chat/protocol";
+import { DropdownMenuItem } from "@organon/ui/dropdown-menu";
+import { cn } from "@organon/ui/utils";
 import {
 	type KeyboardEvent,
 	type RefObject,

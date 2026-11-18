@@ -1,4 +1,4 @@
-import { getInitials } from "@superset/shared/names";
+import { getInitials } from "@organon/shared/names";
 import { UserPlus, Users } from "lucide-react";
 import { cn } from "../../../../lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "../../../ui/avatar";

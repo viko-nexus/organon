@@ -1,5 +1,5 @@
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { sandboxAgentToolsDrive } from "@superset/shared/sandbox/contract";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { sandboxAgentToolsDrive } from "@organon/shared/sandbox/contract";
 import { posthog } from "../analytics";
 
 /** Fails closed: PostHog unreachable means no drive. */

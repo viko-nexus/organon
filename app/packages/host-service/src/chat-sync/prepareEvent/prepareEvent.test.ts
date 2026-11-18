@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { DurableEvent } from "@superset/chat/protocol";
+import type { DurableEvent } from "@organon/chat/protocol";
 import {
 	eventBytes,
 	MAX_EVENT_BYTES,

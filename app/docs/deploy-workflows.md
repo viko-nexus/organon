@@ -53,7 +53,7 @@ isolated browser hosts:
 - `api.pr-<number>.paradev.com`: browser API and OAuth callbacks
 
 Auth cookies use `pr-<number>.paradev.com`. The API keeps its original
-`api-pr-<number>-superset.vercel.app` identity and alias; `BROWSER_API_URL`
+`api-pr-<number>-organon.vercel.app` identity and alias; `BROWSER_API_URL`
 selects the owned browser host. The web build calls that browser host.
 Other previews retain their existing settings. These builds use the preview
 database branch and preview credentials, not production configuration.
@@ -70,19 +70,19 @@ the events. Keep the label until the PR closes so cleanup removes the three
 owned-domain aliases. Remove temporary provider callback registrations after
 the test.
 
-## Previews in separate Paradev projects
+## Previews in separate Organon projects
 
-Add both `paradev-project-preview` and `domain-preview` to a PR before pushing
+Add both `organon-project-preview` and `domain-preview` to a PR before pushing
 an update. Labels alone do not trigger a deployment. Only API and web switch
 Vercel projects; marketing, docs, and all other destinations stay unchanged.
-Without `paradev-project-preview`, project selection is unchanged.
+Without `organon-project-preview`, project selection is unchanged.
 
 Set these GitHub repository variables before using the label:
 
 | Repository variable | Vercel project | Project ID |
 | --- | --- | --- |
-| `VERCEL_PARADEV_API_PROJECT_ID` | `api-paradev` | `prj_MmAnFWXbST3HSeLr313KNqZ00Pve` |
-| `VERCEL_PARADEV_WEB_PROJECT_ID` | `web-paradev` | `prj_7XZEFgKHMki81K1bTCl0JCG4lToQ` |
+| `VERCEL_ORGANON_API_PROJECT_ID` | `api-organon` | `prj_MmAnFWXbST3HSeLr313KNqZ00Pve` |
+| `VERCEL_ORGANON_WEB_PROJECT_ID` | `web-organon` | `prj_7XZEFgKHMki81K1bTCl0JCG4lToQ` |
 
 These public routing IDs are repository variables, an explicit exception to the
 secret convention in `environment-variables.md`. They are not app runtime
@@ -96,7 +96,7 @@ OAuth apps, billing accounts, storage, or other service credentials; audit the
 preview credentials before testing those integrations. No production credentials
 are selected by this label.
 
-API keeps its existing `api-pr-<number>-superset.vercel.app` identity and alias.
+API keeps its existing `api-pr-<number>-organon.vercel.app` identity and alias.
 Browser API and web use `api.pr-<number>.paradev.com` and
 `app.pr-<number>.paradev.com`. Confirm the projects can serve these owned hosts
 and register the exact preview OAuth callbacks before testing. Keep both labels

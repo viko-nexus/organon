@@ -1,11 +1,11 @@
-import type { db, dbWs } from "@superset/db/client";
-import { taskLabelAssignments, taskLabels } from "@superset/db/schema";
-import { pickEntityColor } from "@superset/shared/entity-colors";
+import type { db, dbWs } from "@organon/db/client";
+import { taskLabelAssignments, taskLabels } from "@organon/db/schema";
+import { pickEntityColor } from "@organon/shared/entity-colors";
 import {
 	labelAncestorNames,
 	labelParentName,
 	normalizeLabelName,
-} from "@superset/shared/labels";
+} from "@organon/shared/labels";
 import { and, eq, inArray } from "drizzle-orm";
 
 type Executor =

@@ -2,14 +2,14 @@ import type {
 	Item,
 	Reasoning as ReasoningItem,
 	ToolCall,
-} from "@superset/chat/protocol";
-import { Shimmer } from "@superset/ui/ai-elements/shimmer";
+} from "@organon/chat/protocol";
+import { Shimmer } from "@organon/ui/ai-elements/shimmer";
 import {
 	Collapsible,
 	CollapsibleContent,
 	CollapsibleTrigger,
-} from "@superset/ui/collapsible";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/collapsible";
+import { cn } from "@organon/ui/utils";
 import { ChevronRight } from "lucide-react";
 import { memo } from "react";
 import { stepSummary } from "../../../../utils/stepSummary";

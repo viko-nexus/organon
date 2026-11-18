@@ -4,7 +4,7 @@ import {
 	githubRepoSlug,
 	type StarHistory,
 	type StarHistoryPoint,
-} from "@superset/shared/github-stars";
+} from "@organon/shared/github-stars";
 
 // GitHub has no "stars over time" endpoint. The stargazers list (ascending
 // by starred_at, with the `star+json` media type) is the source of truth —

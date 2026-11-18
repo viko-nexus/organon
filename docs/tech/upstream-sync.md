@@ -1,3 +1,6 @@
+> **Retired on 2026-11-18.** Organon is a hard fork (D-14 in
+> [decisions.md](../product/decisions.md)); upstream is no longer merged. Kept for history.
+
 # Upstream sync
 
 Upstream Paradev lives at the root of its repo; ours lives in `app/`. Merges therefore use the

@@ -1,4 +1,4 @@
-import type { PromptInputAttachment } from "@superset/chat-ui/PromptInput";
+import type { PromptInputAttachment } from "@organon/chat-ui/PromptInput";
 import { useCallback, useEffect } from "react";
 import {
 	awaitUploads,

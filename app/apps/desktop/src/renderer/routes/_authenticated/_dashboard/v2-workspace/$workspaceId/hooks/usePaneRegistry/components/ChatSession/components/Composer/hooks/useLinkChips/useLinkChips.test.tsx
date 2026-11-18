@@ -3,9 +3,9 @@ import {
 	type ComposerMentionProvider,
 	PromptInput,
 	type PromptInputHandle,
-} from "@superset/chat-ui/PromptInput";
-import type { AppRouter } from "@superset/host-service/trpc";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/chat-ui/PromptInput";
+import type { AppRouter } from "@organon/host-service/trpc";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { QueryClient } from "@tanstack/react-query";
 import { act, cleanup, render } from "@testing-library/react";
 import type { TRPCLink } from "@trpc/client";

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { ToolCall } from "@superset/chat/protocol";
+import type { ToolCall } from "@organon/chat/protocol";
 import { toolTitle, toolTitleText } from "./toolTitle";
 
 const tool: ToolCall = {

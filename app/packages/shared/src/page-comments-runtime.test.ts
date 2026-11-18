@@ -100,7 +100,7 @@ function setup({ baseUrl = "https://page.example/view" } = {}) {
 			listeners.get("message")?.({
 				source: trusted ? context.parent : {},
 				data: {
-					channel: "superset-comments/host",
+					channel: "organon-comments/host",
 					type: "set-link-handling",
 					enabled,
 				},
@@ -108,7 +108,7 @@ function setup({ baseUrl = "https://page.example/view" } = {}) {
 		commentMode: () =>
 			listeners.get("message")?.({
 				data: {
-					channel: "superset-comments/host",
+					channel: "organon-comments/host",
 					type: "set-mode",
 					enabled: true,
 					locked: true,
@@ -157,7 +157,7 @@ function setup({ baseUrl = "https://page.example/view" } = {}) {
 		track: (count: number) => {
 			listeners.get("message")?.({
 				data: {
-					channel: "superset-comments/host",
+					channel: "organon-comments/host",
 					type: "track",
 					anchors: Array.from({ length: count }, (_, index) => ({
 						id: `thread-${index}`,
@@ -177,7 +177,7 @@ function setup({ baseUrl = "https://page.example/view" } = {}) {
 		send: (data: Record<string, unknown>, trusted = true) =>
 			listeners.get("message")?.({
 				source: trusted ? context.parent : {},
-				data: { channel: "superset-comments/host", ...data },
+				data: { channel: "organon-comments/host", ...data },
 			}),
 		keydown: (event: Record<string, unknown>) => {
 			let prevented = false;
@@ -263,7 +263,7 @@ describe("page links", () => {
 		).toBe(true);
 		expect(page.posted).toEqual([
 			{
-				channel: "superset-comments/frame",
+				channel: "organon-comments/frame",
 				type: "link-click",
 				url: "https://example.com/job",
 				metaKey: true,
@@ -397,7 +397,7 @@ describe("page find bridge", () => {
 		page.clear();
 		page.send({ type: "ready" });
 		expect(page.posted).toEqual([
-			{ channel: "superset-comments/frame", type: "ready", features: ["find"] },
+			{ channel: "organon-comments/frame", type: "ready", features: ["find"] },
 		]);
 	});
 
@@ -414,7 +414,7 @@ describe("page find bridge", () => {
 		expect(page.keydown({ ...findKey, shiftKey: true })).toBe(false);
 		expect(page.keydown(findKey)).toBe(true);
 		expect(page.posted).toEqual([
-			{ channel: "superset-comments/frame", type: "find-shortcut" },
+			{ channel: "organon-comments/frame", type: "find-shortcut" },
 		]);
 	});
 
@@ -427,7 +427,7 @@ describe("page find bridge", () => {
 		page.send({ type: "find", query: "anything" });
 		expect(page.posted).toEqual([
 			{
-				channel: "superset-comments/frame",
+				channel: "organon-comments/frame",
 				type: "find-result",
 				query: "anything",
 				total: 0,

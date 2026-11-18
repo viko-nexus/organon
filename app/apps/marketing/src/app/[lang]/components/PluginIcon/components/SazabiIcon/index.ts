@@ -1,1 +1,0 @@
-export { SazabiIcon } from "./SazabiIcon";

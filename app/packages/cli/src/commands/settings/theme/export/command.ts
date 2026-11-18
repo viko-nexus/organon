@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { CLIError, positional, string } from "@superset/cli-framework";
+import { CLIError, positional, string } from "@organon/cli-framework";
 import { command } from "../../../../lib/command";
 import { exportTheme } from "../../../../lib/settings";
 
@@ -25,7 +25,7 @@ export default command({
 			}
 			return {
 				data: theme,
-				message: `Exported "${theme.id}" to ${options.out}. Edit it, then: superset settings theme import '${options.out}'`,
+				message: `Exported "${theme.id}" to ${options.out}. Edit it, then: organon settings theme import '${options.out}'`,
 			};
 		}
 		return { data: theme, message: json };

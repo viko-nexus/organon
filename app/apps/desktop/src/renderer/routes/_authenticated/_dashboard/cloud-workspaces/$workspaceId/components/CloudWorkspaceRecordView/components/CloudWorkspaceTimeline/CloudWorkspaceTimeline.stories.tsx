@@ -92,7 +92,7 @@ const meta = {
 	],
 	args: {
 		entries,
-		environmentName: "superset-dev",
+		environmentName: "organon-dev",
 		now,
 		onOpenTask: fn(),
 		onOpenPullRequest: fn(),

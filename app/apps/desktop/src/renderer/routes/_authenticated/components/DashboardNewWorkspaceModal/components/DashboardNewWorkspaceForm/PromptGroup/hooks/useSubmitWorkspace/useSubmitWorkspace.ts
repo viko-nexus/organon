@@ -1,11 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
-import { acpHarnessForPreset } from "@superset/chat/core";
-import { draftText } from "@superset/chat-ui/PromptInput";
-import { errorMessage } from "@superset/i18n/errors";
-import { isCloudUsageRefusal } from "@superset/shared/billing";
-import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
-import { toast } from "@superset/ui/sonner";
+import { acpHarnessForPreset } from "@organon/chat/core";
+import { draftText } from "@organon/chat-ui/PromptInput";
+import { errorMessage } from "@organon/i18n/errors";
+import { isCloudUsageRefusal } from "@organon/shared/billing";
+import { startableCloudEnvironments } from "@organon/shared/cloud-environments";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useResolveAcpChatEnabled } from "renderer/hooks/useAcpChatEnabled";

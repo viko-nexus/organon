@@ -2,8 +2,8 @@ import { afterEach, expect, test } from "bun:test";
 import {
 	deriveChildrenByParent,
 	type SessionSnapshot,
-} from "@superset/chat/core";
-import type { ApprovalRequest, Item, ToolCall } from "@superset/chat/protocol";
+} from "@organon/chat/core";
+import type { ApprovalRequest, Item, ToolCall } from "@organon/chat/protocol";
 import {
 	act,
 	cleanup,

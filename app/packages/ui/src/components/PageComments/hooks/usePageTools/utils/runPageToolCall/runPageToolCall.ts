@@ -3,7 +3,7 @@ import type {
 	PageToolCallRequest,
 	PageToolOutcome,
 	PageToolServerReply,
-} from "@superset/shared/page-tools";
+} from "@organon/shared/page-tools";
 
 export interface PageToolHost {
 	callTool(request: PageToolCallRequest): Promise<PageToolServerReply>;

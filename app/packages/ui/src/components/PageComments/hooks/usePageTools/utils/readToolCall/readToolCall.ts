@@ -1,4 +1,4 @@
-import type { PageToolCallRequest } from "@superset/shared/page-tools";
+import type { PageToolCallRequest } from "@organon/shared/page-tools";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);

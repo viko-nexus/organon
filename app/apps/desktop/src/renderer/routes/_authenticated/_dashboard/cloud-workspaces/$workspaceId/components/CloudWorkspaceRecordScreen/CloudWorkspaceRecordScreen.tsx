@@ -1,10 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
+import { errorMessage } from "@organon/i18n/errors";
 import {
 	isArchivedCloudWorkspaceStatus,
 	isLiveCloudWorkspaceStatus,
-} from "@superset/shared/cloud-workspace-status";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/shared/cloud-workspace-status";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { TRPCClientError } from "@trpc/client";
 import { useState } from "react";

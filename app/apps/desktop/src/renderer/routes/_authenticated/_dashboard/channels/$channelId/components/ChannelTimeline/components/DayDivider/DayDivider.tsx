@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { formatDate } from "@superset/i18n/format";
-import { Calendar } from "@superset/ui/calendar";
+import { formatDate } from "@organon/i18n/format";
+import { Calendar } from "@organon/ui/calendar";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -8,8 +8,8 @@ import {
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { Popover, PopoverAnchor, PopoverContent } from "@superset/ui/popover";
+} from "@organon/ui/dropdown-menu";
+import { Popover, PopoverAnchor, PopoverContent } from "@organon/ui/popover";
 import { type ReactNode, useRef, useState } from "react";
 import { LuChevronDown } from "react-icons/lu";
 import type { JumpOption } from "../../utils/jumpTarget";

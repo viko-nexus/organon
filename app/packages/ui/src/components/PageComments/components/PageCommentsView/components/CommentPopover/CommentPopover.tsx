@@ -5,7 +5,7 @@ import {
 	type ComposedImage,
 	isOptimisticId,
 	popoverPlacement,
-} from "@superset/shared/page-comments";
+} from "@organon/shared/page-comments";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "../../../../../../lib/utils";
 import {

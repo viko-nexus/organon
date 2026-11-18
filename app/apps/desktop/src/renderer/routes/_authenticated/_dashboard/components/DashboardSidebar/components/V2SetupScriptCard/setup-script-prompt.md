@@ -1,8 +1,8 @@
-Set up [Paradev workspace setup & teardown scripts]({{DOCS_URL}}/setup-teardown-scripts) for this project.
+Set up [Organon workspace setup & teardown scripts]({{DOCS_URL}}/setup-teardown-scripts) for this project.
 
 ## Goal
 
-Create `.paradev/config.json` in the repository root (if `.superset/` already has a `config.json` or `config.toml` and `.paradev/` has neither, edit that config instead, and use `.superset/` wherever the examples below say `.paradev/`) with `setup` and `teardown` commands tailored to this project — plus a `run` command if it has a dev server. First inspect the codebase to figure out the right commands: detect the package manager, how dependencies are installed, how the dev server starts, and any services (databases, Docker, etc.) that need to start and stop. Then write commands that match what you find.
+Create `.organon/config.json` in the repository root (if `.organon/` already has a `config.json` or `config.toml` and `.organon/` has neither, edit that config instead, and use `.organon/` wherever the examples below say `.organon/`) with `setup` and `teardown` commands tailored to this project — plus a `run` command if it has a dev server. First inspect the codebase to figure out the right commands: detect the package manager, how dependencies are installed, how the dev server starts, and any services (databases, Docker, etc.) that need to start and stop. Then write commands that match what you find.
 
 ## What each field does
 
@@ -16,24 +16,24 @@ Setup and teardown commands run sequentially in the workspace directory.
 
 ```json
 {
-  "setup": ["bun install", "cp \"$SUPERSET_ROOT_PATH/.env\" .env"],
+  "setup": ["bun install", "cp \"$ORGANON_ROOT_PATH/.env\" .env"],
   "teardown": ["docker-compose down"],
-  "run": ["./.paradev/run.sh"]
+  "run": ["./.organon/run.sh"]
 }
 ```
 
 ## Environment variables available to scripts
 
-- `SUPERSET_ROOT_PATH` — path to the root repository
-- `SUPERSET_WORKSPACE_NAME` — current workspace name
-- `SUPERSET_WORKSPACE_PATH` — path to the workspace worktree
+- `ORGANON_ROOT_PATH` — path to the root repository
+- `ORGANON_WORKSPACE_NAME` — current workspace name
+- `ORGANON_WORKSPACE_PATH` — path to the workspace worktree
 
 ## Examples
 
 **Node.js**
 
 ```json
-{ "setup": ["bun install", "cp \"$SUPERSET_ROOT_PATH/.env\" .env"] }
+{ "setup": ["bun install", "cp \"$ORGANON_ROOT_PATH/.env\" .env"] }
 ```
 
 **Docker**
@@ -48,7 +48,7 @@ Setup and teardown commands run sequentially in the workspace directory.
 ## Tips
 
 - Keep setup fast — it runs on every workspace creation.
-- For anything non-trivial, put the logic in a shell script and call it: `"setup": ["./.paradev/setup.sh"]` (create the script too).
+- For anything non-trivial, put the logic in a shell script and call it: `"setup": ["./.organon/setup.sh"]` (create the script too).
 - Commit the config folder so your team shares the same setup.
 
 When you're done, briefly summarize what you configured and why.

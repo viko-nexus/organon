@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
 	createLeakedInputModeReclaimer,
 	KITTY_KEYBOARD_DISARM_SEQUENCE,
-} from "@superset/shared/leaked-input-mode-reclaim";
+} from "@organon/shared/leaked-input-mode-reclaim";
 import type { Terminal as XTerm } from "@xterm/xterm";
 import { installInputModeReclaimer } from "./terminalInputModeReclaimer";
 
@@ -99,7 +99,7 @@ describe("installInputModeReclaimer (xterm adapter)", () => {
 			writes,
 			csi: (key: string, params: (number | number[])[] = []) =>
 				csi.get(key)?.(params),
-			marker: (data = "superset-shell-ready") => osc.get(777)?.(data),
+			marker: (data = "organon-shell-ready") => osc.get(777)?.(data),
 		};
 	}
 

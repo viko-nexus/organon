@@ -1,8 +1,8 @@
 import type {
 	RoutineSchedule,
 	RoutineTrigger,
-} from "@superset/shared/agent-routines";
-import type { DevAvatar } from "@superset/shared/dev-avatar";
+} from "@organon/shared/agent-routines";
+import type { DevAvatar } from "@organon/shared/dev-avatar";
 import { sql } from "drizzle-orm";
 import {
 	bigint,

@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { i18n } from "@organon/i18n";
 import { clipboard } from "electron";
 import { safeOpenExternal } from "main/lib/safe-url";
 

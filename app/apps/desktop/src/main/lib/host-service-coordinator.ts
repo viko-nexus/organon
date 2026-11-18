@@ -5,20 +5,20 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import path from "node:path";
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { organizations, settings } from "@superset/local-db";
-import { getHostId, getHostName } from "@superset/shared/host-info";
+import { i18n } from "@organon/i18n";
+import { organizations, settings } from "@organon/local-db";
+import { getHostId, getHostName } from "@organon/shared/host-info";
 import {
 	HOST_CHAT_RESUME_MARKER_FILE,
 	HOST_INSTALL_SOURCE_ENV,
-} from "@superset/shared/host-version";
+} from "@organon/shared/host-version";
 import { eq } from "drizzle-orm";
 import { app, dialog } from "electron";
 import log from "electron-log/main";
 import { env as sharedEnv } from "shared/env.shared";
 import { getProcessEnvWithShellPath } from "../../lib/trpc/routers/utils/shell-env";
 import { env as mainEnv } from "../env.main";
-import { SUPERSET_HOME_DIR } from "./app-environment";
+import { ORGANON_HOME_DIR } from "./app-environment";
 import { getBrowserBridgeInfo } from "./browser/browser-bridge-info";
 import { acquireSpawnLock } from "./host-service-lock";
 import {
@@ -38,7 +38,6 @@ import {
 	MAX_HOST_LOG_BYTES,
 	openRotatingLogFd,
 	pollHealthCheck,
-	redactCrashTail,
 } from "./host-service-utils";
 import { localDb } from "./local-db";
 
@@ -153,13 +152,6 @@ interface ProcessIdentity {
  */
 const MAX_OUTPUT_TAIL_BYTES = 16_384;
 
-/**
- * `exit` fires before the child's piped stdio has drained, so the crash report
- * waits this long for the last output — a native abort message is written on
- * the way down and would otherwise be missed.
- */
-const CRASH_REPORT_FLUSH_MS = 500;
-
 // High, uncommon user-space range: above usual web/dev server ports and below
 // macOS's default ephemeral range, while still falling back if occupied.
 const STABLE_PORT_BASE = 48_000;
@@ -229,7 +221,7 @@ export function parseEtime(etime: string): number | null {
  * macOS inherits the task's Mach exception ports across fork and exec, so a
  * plain spawn hands host-service, and every git, hook, login shell and agent
  * CLI it launches, the port Crashpad registered in this process: their crashes
- * upload as Superset minidumps carrying an unrelated program's memory. node-pty's
+ * upload as Organon minidumps carrying an unrelated program's memory. node-pty's
  * spawn-helper (patched, see patches/README.md) clears those ports before exec,
  * and launching host-service through it detaches the whole subtree. host-service's
  * own crashes are reported by handleChildExit with the exit signal and output
@@ -576,7 +568,7 @@ export class HostServiceCoordinator extends EventEmitter {
 	 * tracked in this process (e.g. a stale manifest left by a CLI-spawned
 	 * host-service) — then removes the manifest so callers can't pick up the
 	 * stale entry, and respawns. Used by the recovery path for
-	 * superset-sh/superset#4299 where a wedged host-service keeps serving
+	 * organon-sh/organon#4299 where a wedged host-service keeps serving
 	 * stale state.
 	 */
 	async reset(
@@ -801,7 +793,7 @@ export class HostServiceCoordinator extends EventEmitter {
 
 	/**
 	 * Single-flight a host-service for `organizationId` across every app
-	 * instance sharing this machine's `$SUPERSET_HOME_DIR`.
+	 * instance sharing this machine's `$ORGANON_HOME_DIR`.
 	 *
 	 * First tries to adopt a healthy host-service another instance already
 	 * spawned (reading its manifest for port + secret). Otherwise it takes a
@@ -1105,7 +1097,7 @@ export class HostServiceCoordinator extends EventEmitter {
 			// chat.db's migrations ship the same way host.db's do: the bundled
 			// host-service can't resolve them from its own module path, so the
 			// folder travels as a resource and the path comes in as env.
-			SUPERSET_CHAT_V3_MIGRATIONS: app.isPackaged
+			ORGANON_CHAT_V3_MIGRATIONS: app.isPackaged
 				? path.join(process.resourcesPath, "resources/chat-migrations")
 				: path.join(
 						app.getAppPath(),
@@ -1115,17 +1107,17 @@ export class HostServiceCoordinator extends EventEmitter {
 			// bundled host-service (isolated linker + bundling), so its path comes
 			// in as env too. Packaged builds are an open IOU (231MB binary).
 			...(chatV3ClaudeBin()
-				? { SUPERSET_CHAT_V3_CLAUDE_BIN: chatV3ClaudeBin() as string }
+				? { ORGANON_CHAT_V3_CLAUDE_BIN: chatV3ClaudeBin() as string }
 				: {}),
 			DESKTOP_VITE_PORT: String(sharedEnv.DESKTOP_VITE_PORT),
-			SUPERSET_HOME_DIR: SUPERSET_HOME_DIR,
-			SUPERSET_LEGACY_WORKTREE_BASE_DIR: row?.worktreeBaseDir ?? "",
+			ORGANON_HOME_DIR: ORGANON_HOME_DIR,
+			ORGANON_LEGACY_WORKTREE_BASE_DIR: row?.worktreeBaseDir ?? "",
 			// BROWSER_BRIDGE_URL/SECRET are set (or stripped) after the shell-env
 			// merge below, alongside RELAY_URL, so an inherited value can't leak
 			// into a standalone host.
 			AUTH_TOKEN: config.authToken,
-			SUPERSET_AUTH_CONFIG_PATH: path.join(SUPERSET_HOME_DIR, "config.json"),
-			SUPERSET_API_URL: config.cloudApiUrl,
+			ORGANON_AUTH_CONFIG_PATH: path.join(ORGANON_HOME_DIR, "config.json"),
+			ORGANON_API_URL: config.cloudApiUrl,
 			// Namespaced so terminals/agents spawned by the host service don't
 			// inherit a generic SENTRY_DSN — third-party tools with a Sentry SDK
 			// auto-pick it up and report into our project.
@@ -1216,36 +1208,6 @@ export class HostServiceCoordinator extends EventEmitter {
 		const cause =
 			signal != null ? `signal ${signal}` : `exit code ${code ?? "unknown"}`;
 		log.error(`[host-service:${organizationId}] crashed (${cause})`);
-		// The child cannot report its own death for hard kills (SIGSEGV, OOM),
-		// so the supervisor is the only place these are observable. Imported
-		// lazily: a static @sentry/electron import needs electron APIs the
-		// coordinator tests' stub does not provide.
-		const respawnAttempts = this.respawns.get(organizationId)?.attempts ?? 0;
-		const flushTimer = setTimeout(() => {
-			void import("@sentry/electron/main")
-				.then((Sentry) =>
-					Sentry.captureMessage(`host-service crashed (${cause})`, {
-						level: "error",
-						tags: {
-							exit_code: String(code ?? "none"),
-							exit_signal: signal ?? "none",
-						},
-						extra: {
-							organizationId,
-							respawnAttempts,
-							pid: childPid,
-							version: app.getVersion(),
-							uptimeMs: Date.now() - current.spawnedAt,
-							outputTail: redactCrashTail(current.outputTail, {
-								secrets: current.redactions,
-								homeDir: os.homedir(),
-							}),
-						},
-					}),
-				)
-				.catch(() => {});
-		}, CRASH_REPORT_FLUSH_MS);
-		flushTimer.unref?.();
 		this.scheduleRespawn(organizationId, cause);
 	}
 
@@ -1530,21 +1492,21 @@ export class HostServiceCoordinator extends EventEmitter {
 				? i18n._({
 						...msg({
 							message:
-								"The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically.",
+								"The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically.",
 						}),
 						values: { organization: orgName, cause },
 					})
 				: i18n._({
 						...msg({
 							message:
-								"The Paradev host service stopped unexpectedly ({cause}) and could not be restarted automatically.",
+								"The Organon host service stopped unexpectedly ({cause}) and could not be restarted automatically.",
 						}),
 						values: { cause },
 					}),
 			detail: i18n._(
 				msg({
 					message:
-						"Its workspaces and terminals are unavailable until it restarts. Use the Paradev tray menu > Host Service > Restart.",
+						"Its workspaces and terminals are unavailable until it restarts. Use the Organon tray menu > Host Service > Restart.",
 				}),
 			),
 		});

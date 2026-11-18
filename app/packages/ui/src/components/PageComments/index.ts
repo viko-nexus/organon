@@ -5,11 +5,11 @@ export {
 	isOptimisticId,
 	OPTIMISTIC_ID_PREFIX,
 	optimisticId,
-} from "@superset/shared/page-comments";
+} from "@organon/shared/page-comments";
 export type {
 	CommentAnchor,
 	FrameRect,
-} from "@superset/shared/page-comments-runtime";
+} from "@organon/shared/page-comments-runtime";
 export { AllCommentsButton } from "./components/AllCommentsButton";
 export {
 	CommentModeButton,

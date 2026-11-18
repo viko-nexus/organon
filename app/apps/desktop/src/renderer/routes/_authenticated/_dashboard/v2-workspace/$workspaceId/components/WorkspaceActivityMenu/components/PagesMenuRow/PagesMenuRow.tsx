@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
+import { useFormat } from "@organon/i18n/react";
 import { FileText, Lock } from "lucide-react";
 import type { MouseEvent } from "react";
 import type { MenuPage } from "../../utils/selectMenuPages";

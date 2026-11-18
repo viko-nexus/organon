@@ -1,7 +1,4 @@
-import type {
-	ContextMenuActionConfig,
-	PaneActionConfig,
-} from "@superset/panes";
+import type { ContextMenuActionConfig, PaneActionConfig } from "@organon/panes";
 import type { PaneViewerData } from "../../../../types";
 import { NEW_TAB_PANE } from "../../../RightPaneNewTab";
 

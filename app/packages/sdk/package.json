@@ -1,18 +1,18 @@
 {
-	"name": "@superset/sdk",
+	"name": "@organon/sdk",
 	"version": "0.0.1-alpha.13",
-	"description": "TypeScript SDK for the Paradev API",
-	"homepage": "https://paradev.com",
+	"description": "TypeScript SDK for the Organon API",
+	"homepage": "https://github.com/viko-nexus/organon",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/paradevai/paradev.git",
+		"url": "git+https://github.com/viko-nexus/organon.git",
 		"directory": "packages/sdk"
 	},
 	"bugs": {
-		"url": "https://github.com/paradevai/paradev/issues"
+		"url": "https://github.com/viko-nexus/organon/issues"
 	},
 	"keywords": [
-		"superset",
+		"organon",
 		"coding-agents",
 		"agent-orchestration",
 		"git-worktree",
@@ -28,17 +28,13 @@
 			"default": "./src/index.ts"
 		}
 	},
-	"publishConfig": {
-		"name": "@superset_sh/sdk",
-		"access": "public"
-	},
 	"scripts": {
 		"clean": "git clean -xdf .cache .turbo dist node_modules",
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false",
 		"build": "bun run scripts/build.ts"
 	},
 	"devDependencies": {
-		"@superset/typescript": "workspace:*",
+		"@organon/typescript": "workspace:*",
 		"bun-types": "1.4.3",
 		"typescript": "7.0.2"
 	}

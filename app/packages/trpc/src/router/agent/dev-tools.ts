@@ -1,5 +1,5 @@
-import { interruptTurn } from "@superset/agent-harness/session";
-import { db } from "@superset/db/client";
+import { interruptTurn } from "@organon/agent-harness/session";
+import { db } from "@organon/db/client";
 import {
 	agentMemories,
 	agentSessions,
@@ -9,7 +9,7 @@ import {
 	environments,
 	taskStatuses,
 	tasks,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import { and, asc, desc, eq, ilike, isNull, sql } from "drizzle-orm";
 import { z } from "zod";

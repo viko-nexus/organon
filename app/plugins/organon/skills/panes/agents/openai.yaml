@@ -1,0 +1,4 @@
+interface:
+  display_name: "Organon Panes"
+  short_description: "Arrange panes and the right sidebar in a Organon workspace"
+  default_prompt: "Use $organon-panes to arrange this workspace's panes."

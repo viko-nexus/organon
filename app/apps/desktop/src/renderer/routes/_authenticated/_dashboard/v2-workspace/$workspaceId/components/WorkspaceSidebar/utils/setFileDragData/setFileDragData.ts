@@ -1,4 +1,4 @@
-export const FILE_PATH_MIME = "application/x-superset-file-path";
+export const FILE_PATH_MIME = "application/x-organon-file-path";
 
 /**
  * Stamp a native drag with a file's absolute path. `text/plain` is what the

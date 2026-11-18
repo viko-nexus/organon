@@ -1,10 +1,10 @@
-import type { dbWs } from "@superset/db/client";
+import type { dbWs } from "@organon/db/client";
 import {
 	type ChannelMessageSubtype,
 	channelMessages,
 	channels,
 	type SelectChannelMessage,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { enrichMessages } from "./enrich";
 import { channelMemberIds } from "./members";

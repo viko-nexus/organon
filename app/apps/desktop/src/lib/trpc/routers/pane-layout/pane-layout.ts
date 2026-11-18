@@ -1,7 +1,7 @@
 import {
 	PANE_LAYOUT_ERROR_CODES,
 	type PaneLayoutOpResult,
-} from "@superset/shared/pane-layout-ops";
+} from "@organon/shared/pane-layout-ops";
 import { observable } from "@trpc/server/observable";
 import {
 	type PaneLayoutRendererRequest,

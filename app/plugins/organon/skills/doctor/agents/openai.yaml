@@ -1,0 +1,4 @@
+interface:
+  display_name: "Organon Doctor"
+  short_description: "Diagnose and fix Organon connection, host, terminal, auth, or update problems"
+  default_prompt: "Use $organon-doctor to diagnose and fix this Organon problem."

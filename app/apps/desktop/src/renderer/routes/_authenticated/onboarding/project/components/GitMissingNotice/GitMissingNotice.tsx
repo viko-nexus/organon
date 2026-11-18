@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { Button } from "@superset/ui/button";
+import { errorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 
@@ -81,7 +81,7 @@ export function GitMissingNotice({
 	if (!needsCommandLineTools) {
 		return (
 			<NoticeRow
-				title={t`Paradev needs Git to add a project.`}
+				title={t`Organon needs Git to add a project.`}
 				detail={error ?? t`Install Git, then come back.`}
 				actions={
 					!error && (
@@ -120,7 +120,7 @@ export function GitMissingNotice({
 
 	return (
 		<NoticeRow
-			title={t`Paradev needs Git to add a project.`}
+			title={t`Organon needs Git to add a project.`}
 			detail={detail}
 			actions={
 				<>

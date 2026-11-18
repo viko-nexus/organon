@@ -53,7 +53,7 @@ function objectKeysFor(pathname: string): string[] {
  * upscales, which is what sharp's `withoutEnlargement` did. A 48px avatar
  * stays 48px instead of being blown up to a soft 256.
  *
- * Requires Images > Transformations to be enabled on the supersetusercontent
+ * Requires Images > Transformations to be enabled on the organonusercontent
  * zone; without it the edge does not intercept `/cdn-cgi/image/` and the
  * request falls through to R2, which has no such key.
  */

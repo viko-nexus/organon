@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { DictationError } from "@superset/chat-ui/PromptInput";
-import { DICTATION_MAX_AUDIO_BYTES } from "@superset/shared/voice";
+import { DictationError } from "@organon/chat-ui/PromptInput";
+import { DICTATION_MAX_AUDIO_BYTES } from "@organon/shared/voice";
 import { TRPCClientError } from "@trpc/client";
 import { createComposerDictation } from "./useComposerDictation";
 

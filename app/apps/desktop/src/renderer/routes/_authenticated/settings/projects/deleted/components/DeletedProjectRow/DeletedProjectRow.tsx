@@ -1,6 +1,6 @@
 import { Plural, Trans } from "@lingui/react/macro";
-import { formatRelativeTime } from "@superset/i18n/format";
-import { Button } from "@superset/ui/button";
+import { formatRelativeTime } from "@organon/i18n/format";
+import { Button } from "@organon/ui/button";
 import { useNow } from "renderer/hooks/useNow";
 import type { DeletedProject } from "../../../hooks/useDeletedProjects/useDeletedProjects.utils";
 

@@ -14,7 +14,7 @@ const STAYED = "organization-11111111-0000-4000-8000-000000000000";
 const LEFT = "organization-22222222-0000-4000-8000-000000000000";
 
 let home: string;
-const previousHome = process.env.SUPERSET_HOME_DIR;
+const previousHome = process.env.ORGANON_HOME_DIR;
 
 function plugin(name: string, marketplace: string) {
 	const installPath = path.join(home, "plugins", "cache", marketplace, name);
@@ -32,17 +32,17 @@ function plugin(name: string, marketplace: string) {
 
 beforeEach(() => {
 	home = fs.mkdtempSync(path.join(os.tmpdir(), "org-plugins-"));
-	process.env.SUPERSET_HOME_DIR = home;
+	process.env.ORGANON_HOME_DIR = home;
 	writeInstalledPlugins([
-		plugin("linear", "superset"),
+		plugin("linear", "organon"),
 		plugin("deploy", STAYED),
 		plugin("deploy", LEFT),
 	]);
 });
 
 afterEach(() => {
-	if (previousHome === undefined) delete process.env.SUPERSET_HOME_DIR;
-	else process.env.SUPERSET_HOME_DIR = previousHome;
+	if (previousHome === undefined) delete process.env.ORGANON_HOME_DIR;
+	else process.env.ORGANON_HOME_DIR = previousHome;
 	fs.rmSync(home, { recursive: true, force: true });
 });
 
@@ -62,7 +62,7 @@ describe("forgetOrganizationPlugins", () => {
 	test("removes every organization's plugins and leaves the others", () => {
 		const gone = path.join(home, "plugins", "cache", LEFT, "deploy");
 		expect(forgetOrganizationPlugins()).toEqual(["deploy", "deploy"]);
-		expect(kept()).toEqual(["superset/linear"]);
+		expect(kept()).toEqual(["organon/linear"]);
 		expect(fs.existsSync(gone)).toBe(false);
 	});
 });
@@ -89,7 +89,7 @@ describe("reconcileOrganizationPlugins", () => {
 		const result = await reconcileOrganizationPlugins(api, apiFor);
 
 		expect(result.removed).toEqual(["deploy"]);
-		expect(kept()).toEqual(["superset/linear", `${STAYED}/deploy`]);
+		expect(kept()).toEqual(["organon/linear", `${STAYED}/deploy`]);
 	});
 
 	test("removes the plugins of an organization the member left", async () => {
@@ -104,7 +104,7 @@ describe("reconcileOrganizationPlugins", () => {
 		const result = await reconcileOrganizationPlugins(api);
 
 		expect(result.removed).toEqual(["deploy"]);
-		expect(kept()).toEqual(["superset/linear", `${STAYED}/deploy`]);
+		expect(kept()).toEqual(["organon/linear", `${STAYED}/deploy`]);
 	});
 });
 

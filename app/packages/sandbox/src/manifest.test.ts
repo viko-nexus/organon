@@ -18,13 +18,13 @@ function fixture() {
 	const dir = mkdtempSync(join(tmpdir(), "sandbox-manifest-"));
 	const rootfs = join(dir, "rootfs");
 	mkdirSync(join(rootfs, "usr", "local", "bin"), { recursive: true });
-	mkdirSync(join(rootfs, "etc", "superset"), { recursive: true });
+	mkdirSync(join(rootfs, "etc", "organon"), { recursive: true });
 	writeFileSync(
 		join(rootfs, "usr", "local", "bin", "tool"),
 		"#!/bin/sh\necho hi\n",
 	);
 	chmodSync(join(rootfs, "usr", "local", "bin", "tool"), 0o755);
-	writeFileSync(join(rootfs, "etc", "superset", "contract.sh"), "A='1'\n");
+	writeFileSync(join(rootfs, "etc", "organon", "contract.sh"), "A='1'\n");
 	const steps = join(dir, "steps");
 	mkdirSync(steps);
 	writeFileSync(join(steps, "one.sh"), "echo one\n");
@@ -33,7 +33,7 @@ function fixture() {
 		thing: {
 			sha256: "a".repeat(64),
 			suffix: ".tar.gz",
-			dest: "/usr/local/share/superset/media/thing.tar.gz",
+			dest: "/usr/local/share/organon/media/thing.tar.gz",
 			mode: "0644",
 		},
 	};
@@ -45,11 +45,11 @@ describe("walkRootfs", () => {
 		const { rootfs } = fixture();
 		const rows = walkRootfs(rootfs);
 		expect(rows.map((r) => [r.dest, r.mode])).toEqual([
-			["/etc/superset/contract.sh", "0644"],
+			["/etc/organon/contract.sh", "0644"],
 			["/usr/local/bin/tool", "0755"],
 		]);
 		expect(rows[1]?.sha256).toBe(sha256("#!/bin/sh\necho hi\n"));
-		expect(rows[0]?.source).toBe("rootfs/etc/superset/contract.sh");
+		expect(rows[0]?.source).toBe("rootfs/etc/organon/contract.sh");
 	});
 
 	test("tsv rows carry base64 paths so a space cannot split a column", () => {
@@ -60,10 +60,10 @@ describe("walkRootfs", () => {
 		expect(mode).toBe("0644");
 		expect(hash).toHaveLength(64);
 		expect(Buffer.from(src ?? "", "base64").toString()).toBe(
-			"rootfs/etc/superset/contract.sh",
+			"rootfs/etc/organon/contract.sh",
 		);
 		expect(Buffer.from(dest ?? "", "base64").toString()).toBe(
-			"/etc/superset/contract.sh",
+			"/etc/organon/contract.sh",
 		);
 	});
 });
@@ -81,7 +81,7 @@ describe("deriveStepVersions", () => {
 		if (overrides.two) writeFileSync(join(f.steps, "two.sh"), overrides.two);
 		if (overrides.contract)
 			writeFileSync(
-				join(f.rootfs, "etc", "superset", "contract.sh"),
+				join(f.rootfs, "etc", "organon", "contract.sh"),
 				overrides.contract,
 			);
 		const assets: Assets = overrides.assetSha
@@ -99,7 +99,7 @@ describe("deriveStepVersions", () => {
 					name: "two",
 					assets: [],
 					after: ["one"],
-					inputs: ["/etc/superset/contract.sh"],
+					inputs: ["/etc/organon/contract.sh"],
 					salt: overrides.salt ?? "",
 				},
 			],
@@ -203,7 +203,7 @@ describe("renderAssetsTsv", () => {
 		tool: {
 			sha256: "c".repeat(64),
 			suffix: "",
-			dest: "/usr/local/share/superset/media/tool-1",
+			dest: "/usr/local/share/organon/media/tool-1",
 			mode: "0755",
 		},
 	};
@@ -223,7 +223,7 @@ describe("renderAssetsTsv", () => {
 		]);
 		expect(rows.map((r) => r.length)).toEqual([5, 5]);
 		expect(Buffer.from(rows[1]?.[3] ?? "", "base64").toString()).toBe(
-			"/usr/local/share/superset/media/tool-1",
+			"/usr/local/share/organon/media/tool-1",
 		);
 	});
 

@@ -4,11 +4,11 @@ import {
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import { CgLaptop } from "react-icons/cg";
 import { HiCheck } from "react-icons/hi2";
 import { LuGitFork } from "react-icons/lu";
-import { useParadevShell } from "renderer/hooks/useParadevShell";
+import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import {
 	FORM_PICKER_MENU_CLASS,
 	FormPickerTrigger,
@@ -34,7 +34,7 @@ export function CheckoutPickerPill({
 	disabled = false,
 }: CheckoutPickerPillProps) {
 	const { t } = useLingui();
-	const isParadevShell = useParadevShell();
+	const isOrganonShell = useOrganonShell();
 	const label =
 		checkout === "local" ? t({ message: "Local" }) : t({ message: "Worktree" });
 	const Icon = checkout === "local" ? CgLaptop : LuGitFork;
@@ -52,7 +52,7 @@ export function CheckoutPickerPill({
 					disabled={disabled}
 				>
 					<Icon
-						className={isParadevShell ? "size-3.5 shrink-0" : "size-3 shrink-0"}
+						className={isOrganonShell ? "size-3.5 shrink-0" : "size-3 shrink-0"}
 					/>
 					<span className="truncate">{label}</span>
 					<PickerChevron />

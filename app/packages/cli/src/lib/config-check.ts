@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { AUTH_REFRESH_LEEWAY_MS, type SupersetConfig } from "./config";
+import { AUTH_REFRESH_LEEWAY_MS, type OrganonConfig } from "./config";
 
 // `settings get/set` validates at write time; config.json is plain JSON a
 // person can hand-edit or a restore can truncate, so it is checked on read.
@@ -41,13 +41,12 @@ function isNonEmptyString(value: unknown): value is string {
 }
 
 // Exhaustive over the auth block for the same reason as CHECKS below.
-const AUTH_KEYS: { [K in keyof NonNullable<SupersetConfig["auth"]>]-?: true } =
-	{
-		accessToken: true,
-		refreshToken: true,
-		expiresAt: true,
-		refreshStartedAt: true,
-	};
+const AUTH_KEYS: { [K in keyof NonNullable<OrganonConfig["auth"]>]-?: true } = {
+	accessToken: true,
+	refreshToken: true,
+	expiresAt: true,
+	refreshStartedAt: true,
+};
 
 function checkAuth(value: unknown, now: number): FieldCheck {
 	if (!isPlainObject(value)) {
@@ -78,7 +77,7 @@ function checkAuth(value: unknown, now: number): FieldCheck {
 	) {
 		issues.push(
 			warning(
-				"`auth.refreshStartedAt` is in the future: if it is more than 5 minutes ahead, the next command drops the refresh token (run: superset auth login)",
+				"`auth.refreshStartedAt` is in the future: if it is more than 5 minutes ahead, the next command drops the refresh token (run: organon auth login)",
 			),
 		);
 	}
@@ -112,7 +111,7 @@ function checkAuth(value: unknown, now: number): FieldCheck {
 			usable = false;
 			issues.push(
 				warning(
-					`\`auth.expiresAt\` ${when} and there is no refresh token: the next command fails with "Session expired" (run: superset auth login)`,
+					`\`auth.expiresAt\` ${when} and there is no refresh token: the next command fails with "Session expired" (run: organon auth login)`,
 				),
 			);
 		}
@@ -132,7 +131,7 @@ function checkApiKey(value: unknown): FieldCheck {
 			? []
 			: [
 					warning(
-						"`apiKey` does not look like a Paradev API key (expected an sk_ prefix)",
+						"`apiKey` does not look like a Organon API key (expected an sk_ prefix)",
 					),
 				],
 		credential: true,
@@ -148,17 +147,17 @@ function checkOrganizationId(value: unknown): FieldCheck {
 	};
 }
 
-// Exhaustive over SupersetConfig: a field added to the type does not compile
+// Exhaustive over OrganonConfig: a field added to the type does not compile
 // here until it has a check, and a check for a removed field is an excess key.
 const CHECKS: {
-	[K in keyof SupersetConfig]-?: (value: unknown, now: number) => FieldCheck;
+	[K in keyof OrganonConfig]-?: (value: unknown, now: number) => FieldCheck;
 } = {
 	auth: checkAuth,
 	apiKey: checkApiKey,
 	organizationId: checkOrganizationId,
 };
 
-function isKnownKey(key: string): key is keyof SupersetConfig {
+function isKnownKey(key: string): key is keyof OrganonConfig {
 	return Object.hasOwn(CHECKS, key);
 }
 
@@ -206,7 +205,7 @@ export function checkConfig(
 	if (!loggedIn && parsed.auth === undefined && parsed.apiKey === undefined) {
 		issues.push(
 			warning(
-				"No `auth` or `apiKey`: this file holds no login (run: superset auth login)",
+				"No `auth` or `apiKey`: this file holds no login (run: organon auth login)",
 			),
 		);
 	}

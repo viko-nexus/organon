@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { pages } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { pages } from "@organon/db/schema";
 import { asc } from "drizzle-orm";
 import { writePageManifest } from "../src/router/page/storage";
 

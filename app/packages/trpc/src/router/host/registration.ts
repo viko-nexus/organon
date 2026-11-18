@@ -1,4 +1,4 @@
-import type { HostInstallSource } from "@superset/shared/host-version";
+import type { HostInstallSource } from "@organon/shared/host-version";
 import { TRPCError } from "@trpc/server";
 
 export interface HostRegistration {

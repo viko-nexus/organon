@@ -1,4 +1,4 @@
-import { Skeleton } from "@superset/ui/skeleton";
+import { Skeleton } from "@organon/ui/skeleton";
 import type { ReactNode } from "react";
 
 interface StatTileProps {

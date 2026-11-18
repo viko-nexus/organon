@@ -1,4 +1,4 @@
-import { getInvitableRoles } from "@superset/shared/auth";
+import { getInvitableRoles } from "@organon/shared/auth";
 import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { useInviteMemberDialogStore } from "renderer/stores/invite-member-dialog";
 import { useOrganizationRole } from "../useOrganizationRole";

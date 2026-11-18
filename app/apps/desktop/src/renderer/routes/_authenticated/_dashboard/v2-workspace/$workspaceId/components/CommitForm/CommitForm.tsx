@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { Textarea } from "@superset/ui/textarea";
+import { Textarea } from "@organon/ui/textarea";
 import { VscLoading } from "react-icons/vsc";
 import type { ShipActions } from "../../hooks/useShipActions";
 

@@ -9,7 +9,7 @@ export const pluginConnectorRefSchema = z
 		slug: z
 			.string()
 			.describe(
-				"A connector in the Paradev registry. The connections system owns how the connection is obtained; a manifest only names which one it needs.",
+				"A connector in the Organon registry. The connections system owns how the connection is obtained; a manifest only names which one it needs.",
 			),
 	})
 	.meta({ id: "PluginConnectorRef" });
@@ -30,10 +30,10 @@ const pluginMcpSchema = z
 		headers: z.record(z.string(), z.string()).optional(),
 	})
 	.describe(
-		"The vendor's own MCP server, which Paradev dials with the connection's credential attached. Omit it when Paradev hosts the plugin's tools itself — absence is the declaration, not a gap. Agents never receive this URL; they are pointed at the Paradev endpoint that fronts it. Streamable HTTP only — the legacy HTTP+SSE transport is not supported.",
+		"The vendor's own MCP server, which Organon dials with the connection's credential attached. Omit it when Organon hosts the plugin's tools itself — absence is the declaration, not a gap. Agents never receive this URL; they are pointed at the Organon endpoint that fronts it. Streamable HTTP only — the legacy HTTP+SSE transport is not supported.",
 	);
 
-export const supersetExtensionSchema = z
+export const organonExtensionSchema = z
 	.object({
 		interface: z
 			.object({
@@ -50,7 +50,7 @@ export const supersetExtensionSchema = z
 		bind: pluginBindSchema.optional(),
 		mcp: pluginMcpSchema.optional(),
 	})
-	.meta({ id: "SupersetExtension" });
+	.meta({ id: "OrganonExtension" });
 
 export const pluginManifestSchema = z
 	.object({
@@ -70,13 +70,13 @@ export const pluginManifestSchema = z
 		repository: z.string().optional(),
 		license: z.string().optional(),
 		keywords: z.array(z.string()).optional(),
-		extensions: z.object({ superset: supersetExtensionSchema }).optional(),
+		extensions: z.object({ organon: organonExtensionSchema }).optional(),
 	})
 	.meta({
 		id: "PluginManifest",
-		title: "Paradev plugin manifest",
+		title: "Organon plugin manifest",
 		description:
-			"plugin.json for a Paradev marketplace plugin. Authoring guide: https://docs.superset.sh",
+			"plugin.json for a Organon marketplace plugin. Authoring guide: https://github.com/viko-nexus/organon/tree/main/docs",
 	});
 
 export type PluginManifestInput = z.input<typeof pluginManifestSchema>;

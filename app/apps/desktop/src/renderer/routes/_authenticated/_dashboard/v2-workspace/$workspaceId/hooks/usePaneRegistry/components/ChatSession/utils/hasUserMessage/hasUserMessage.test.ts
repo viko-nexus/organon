@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { StoredItem } from "@superset/chat/core";
+import type { StoredItem } from "@organon/chat/core";
 import { hasUserMessage } from "./hasUserMessage";
 
 test("only a user message counts", () => {

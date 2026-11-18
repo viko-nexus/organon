@@ -1,11 +1,11 @@
 import { describe, expect, it } from "bun:test";
 import { setupEnvironmentId } from "./setupEnvironmentLink";
 
-const WEB = "https://app.superset.sh";
+const WEB = "http://127.0.0.1:4890";
 
 describe("setupEnvironmentId", () => {
 	it("finds the environment a setup prompt links", () => {
-		const prompt = `Use the superset:environment skill to set up the cloud environment ${WEB}/environments/e1`;
+		const prompt = `Use the organon:environment skill to set up the cloud environment ${WEB}/environments/e1`;
 		expect(setupEnvironmentId(prompt, WEB)).toBe("e1");
 	});
 

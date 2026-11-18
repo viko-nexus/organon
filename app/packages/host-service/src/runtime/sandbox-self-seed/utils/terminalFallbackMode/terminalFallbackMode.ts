@@ -1,4 +1,4 @@
-import { acpStartModes } from "@superset/chat/core";
+import { acpStartModes } from "@organon/chat/core";
 
 /**
  * The mode a chat launch keeps when it falls back to a terminal. Terminal

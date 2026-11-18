@@ -1,6 +1,6 @@
 {{MARKER}}
 /**
- * Superset Notification Plugin for OpenCode
+ * Organon Notification Plugin for OpenCode
  *
  * This plugin sends desktop notifications when OpenCode sessions need attention.
  * It hooks into session.status (busy/idle), session.idle, session.error, and permission.ask events.
@@ -9,7 +9,7 @@
  * - Session-scoped: Tracks root sessionID, ignores events from other sessions
  * - Deduplication: Only sends Start on idle→busy, Stop on busy→idle transitions
  * - Safe defaults: On error, assumes child session to avoid false positives
- * - Debug logging: Set SUPERSET_DEBUG=1 to enable verbose logging
+ * - Debug logging: Set ORGANON_DEBUG=1 to enable verbose logging
  *
  * SUBAGENT FILTERING:
  * When using oh-my-opencode or similar tools that spawn background subagents
@@ -22,15 +22,15 @@
  *
  * @see https://github.com/sst/opencode/blob/dev/packages/app/src/context/notification.tsx
  */
-export const SupersetNotifyPlugin = async ({ $, client }) => {
-  if (globalThis.__supersetOpencodeNotifyPluginV11) return {};
-  globalThis.__supersetOpencodeNotifyPluginV11 = true;
+export const OrganonNotifyPlugin = async ({ $, client }) => {
+  if (globalThis.__organonOpencodeNotifyPluginV11) return {};
+  globalThis.__organonOpencodeNotifyPluginV11 = true;
 
-  // Only run inside a v2 Superset terminal session.
-  if (!process?.env?.SUPERSET_TERMINAL_ID) return {};
+  // Only run inside a v2 Organon terminal session.
+  if (!process?.env?.ORGANON_TERMINAL_ID) return {};
 
   const notifyPath = "{{NOTIFY_PATH}}";
-  const debug = process?.env?.SUPERSET_DEBUG === '1';
+  const debug = process?.env?.ORGANON_DEBUG === '1';
 
   // State tracking for deduplication and session-scoping
   let currentState = 'idle'; // 'idle' | 'busy'
@@ -38,11 +38,11 @@ export const SupersetNotifyPlugin = async ({ $, client }) => {
   let stopSent = false;      // Prevent duplicate Stop notifications
 
   const log = (...args) => {
-    if (debug) console.log('[superset-plugin]', ...args);
+    if (debug) console.log('[organon-plugin]', ...args);
   };
 
   /**
-   * Sends a notification to Superset's notification server.
+   * Sends a notification to Organon's notification server.
    * Best-effort only - failures are silently ignored to avoid breaking the agent.
    */
   const notify = async (hookEventName, sessionID = rootSessionID, message) => {
@@ -59,7 +59,7 @@ export const SupersetNotifyPlugin = async ({ $, client }) => {
       // Preserve the outer wrapper's identity. notify.sh drops this event
       // when OpenCode runs under another harness, and uses this marker as
       // its identity fallback when OpenCode bypasses the wrapper.
-      await $`SUPERSET_HOOK_HARNESS=opencode bash ${notifyPath} ${payload}`;
+      await $`ORGANON_HOOK_HARNESS=opencode bash ${notifyPath} ${payload}`;
       log('Notification sent successfully');
     } catch (err) {
       log('Notification failed:', err?.message || err);

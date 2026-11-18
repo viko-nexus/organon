@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import { useState } from "react";
 import { LuFileCode } from "react-icons/lu";
 import type { ChangesetFile } from "../../../../../useChangeset";

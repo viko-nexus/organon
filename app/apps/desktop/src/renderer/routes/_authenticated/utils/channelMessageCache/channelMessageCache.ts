@@ -2,8 +2,8 @@ import type {
 	ChannelAttachment,
 	ChannelBroadcast,
 	ChannelMessageWire,
-} from "@superset/shared/channels";
-import type { RouterOutputs } from "@superset/trpc";
+} from "@organon/shared/channels";
+import type { RouterOutputs } from "@organon/trpc";
 
 export type ChannelMessage =
 	RouterOutputs["channelMessage"]["list"]["messages"][number];

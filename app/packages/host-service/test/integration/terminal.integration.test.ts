@@ -11,7 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Server } from "@superset/pty-daemon";
+import { Server } from "@organon/pty-daemon";
 import { TRPCClientError } from "@trpc/client";
 import { eq } from "drizzle-orm";
 import { terminalAgentBindings, terminalSessions } from "../../src/db/schema";
@@ -56,12 +56,12 @@ describe("terminal router integration", () => {
 		resetTerminalBaseEnvForTests();
 		__setAccountShellForTesting(undefined);
 		// Dispose BEFORE dropping the isolation env: cleanup paths resolve
-		// daemon manifests/sockets, and without SUPERSET_HOME_DIR they would
-		// hit the real ~/.superset namespace (the manifest layer now throws
+		// daemon manifests/sockets, and without ORGANON_HOME_DIR they would
+		// hit the real ~/.organon namespace (the manifest layer now throws
 		// on that in tests).
 		await scenario?.dispose();
-		delete process.env.SUPERSET_PTY_DAEMON_SOCKET;
-		delete process.env.SUPERSET_HOME_DIR;
+		delete process.env.ORGANON_PTY_DAEMON_SOCKET;
+		delete process.env.ORGANON_HOME_DIR;
 		rmSync(sessionHome, { recursive: true, force: true });
 	});
 
@@ -129,8 +129,8 @@ describe("terminal router integration", () => {
 
 		try {
 			await server.listen();
-			process.env.SUPERSET_PTY_DAEMON_SOCKET = socketPath;
-			process.env.SUPERSET_HOME_DIR = tmp;
+			process.env.ORGANON_PTY_DAEMON_SOCKET = socketPath;
+			process.env.ORGANON_HOME_DIR = tmp;
 			__setAccountShellForTesting(fakeFishPath);
 			resetTerminalBaseEnvForTests();
 			initTerminalBaseEnv({
@@ -156,7 +156,7 @@ describe("terminal router integration", () => {
 			expect(meta.argv[0]).toBe("-l");
 			expect(meta.argv[1]).toBe("--init-command");
 			expect(meta.env?.SHELL).toBe(fakeFishPath);
-			expect(meta.env?.SUPERSET_TERMINAL_ID).toBe(terminalId);
+			expect(meta.env?.ORGANON_TERMINAL_ID).toBe(terminalId);
 		} finally {
 			await scenario.host.trpc.terminal.killSession
 				.mutate({
@@ -188,8 +188,8 @@ describe("terminal router integration", () => {
 
 		try {
 			await server.listen();
-			process.env.SUPERSET_PTY_DAEMON_SOCKET = socketPath;
-			process.env.SUPERSET_HOME_DIR = tmp;
+			process.env.ORGANON_PTY_DAEMON_SOCKET = socketPath;
+			process.env.ORGANON_HOME_DIR = tmp;
 
 			await scenario.host.trpc.terminal.createSession.mutate({
 				workspaceId: scenario.workspaceId,
@@ -234,7 +234,7 @@ describe("terminal router integration", () => {
 				stdio: ["ignore", "pipe", "pipe"],
 				env: {
 					...process.env,
-					SUPERSET_PTY_DAEMON_VERSION: "0.0.0-host-service-terminal-test",
+					ORGANON_PTY_DAEMON_VERSION: "0.0.0-host-service-terminal-test",
 				},
 			});
 			daemonProcess.stdout?.on("data", (chunk) => {
@@ -263,8 +263,8 @@ describe("terminal router integration", () => {
 						`stderr:\n${daemonStderr}`,
 					].join("\n"),
 			);
-			process.env.SUPERSET_PTY_DAEMON_SOCKET = socketPath;
-			process.env.SUPERSET_HOME_DIR = tmp;
+			process.env.ORGANON_PTY_DAEMON_SOCKET = socketPath;
+			process.env.ORGANON_HOME_DIR = tmp;
 
 			await scenario.host.trpc.terminal.createSession.mutate({
 				workspaceId: scenario.workspaceId,
@@ -370,8 +370,8 @@ describe("terminal router integration", () => {
 				},
 			);
 			await waitFor(() => existsSync(socketPath), 3000);
-			process.env.SUPERSET_PTY_DAEMON_SOCKET = socketPath;
-			process.env.SUPERSET_HOME_DIR = tmp;
+			process.env.ORGANON_PTY_DAEMON_SOCKET = socketPath;
+			process.env.ORGANON_HOME_DIR = tmp;
 
 			await scenario.host.trpc.terminal.createSession.mutate({
 				workspaceId: scenario.workspaceId,
@@ -487,8 +487,8 @@ describe("terminal router integration", () => {
 				},
 			);
 			await waitFor(() => existsSync(socketPath), 3000);
-			process.env.SUPERSET_PTY_DAEMON_SOCKET = socketPath;
-			process.env.SUPERSET_HOME_DIR = tmp;
+			process.env.ORGANON_PTY_DAEMON_SOCKET = socketPath;
+			process.env.ORGANON_HOME_DIR = tmp;
 
 			await scenario.host.trpc.terminal.createSession.mutate({
 				workspaceId: scenario.workspaceId,

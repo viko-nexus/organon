@@ -49,10 +49,10 @@ describe("agy hooks.json", () => {
 		const [start] = managed?.PreInvocation as Array<{ command: string }>;
 		const [stop] = managed?.Stop as Array<{ command: string }>;
 		expect(start?.command).toContain(
-			"SUPERSET_HOOK_HARNESS=agy SUPERSET_HOOK_EVENT=Start ",
+			"ORGANON_HOOK_HARNESS=agy ORGANON_HOOK_EVENT=Start ",
 		);
 		expect(stop?.command).toContain(
-			"SUPERSET_HOOK_HARNESS=agy SUPERSET_HOOK_EVENT=Stop ",
+			"ORGANON_HOOK_HARNESS=agy ORGANON_HOOK_EVENT=Stop ",
 		);
 	});
 
@@ -68,7 +68,7 @@ describe("agy hooks.json", () => {
 		expect(hooks[AGY_HOOKS_NAME]?.Stop).toHaveLength(1);
 	});
 
-	it("teardown removes only the Paradev hook set", () => {
+	it("teardown removes only the Organon hook set", () => {
 		mkdirSync(path.dirname(getAgyHooksJsonPath()), { recursive: true });
 		writeFileSync(getAgyHooksJsonPath(), JSON.stringify(otherToolHooks));
 		createAgyHooksJson();

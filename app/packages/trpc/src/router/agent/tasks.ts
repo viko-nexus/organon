@@ -1,4 +1,4 @@
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import {
 	type AgentTaskRole,
 	agentSessions,
@@ -10,7 +10,7 @@ import {
 	githubPullRequests,
 	type SelectAgentSession,
 	tasks,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { and, asc, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { userError } from "../../i18n-error";
 import { startCloudWorkspace } from "../cloud-workspace/start";
@@ -29,7 +29,7 @@ export interface StartTaskInput {
 	organizationId: string;
 	parentSessionId: string;
 	requestedByUserId: string;
-	/** Work on this Paradev task; without it a new task is made from title and instructions. */
+	/** Work on this Organon task; without it a new task is made from title and instructions. */
 	taskId?: string;
 	title?: string;
 	instructions: string;
@@ -43,7 +43,7 @@ export type StartTaskResult =
 	| { taskId: string; sessionId: string; status: "duplicate" };
 
 /**
- * Work the main session delegates: a Paradev task, and a task session that
+ * Work the main session delegates: a Organon task, and a task session that
  * works on it on its own box. The session waits in a queue when the Dev
  * already runs its limit. A task has at most one active writer.
  */

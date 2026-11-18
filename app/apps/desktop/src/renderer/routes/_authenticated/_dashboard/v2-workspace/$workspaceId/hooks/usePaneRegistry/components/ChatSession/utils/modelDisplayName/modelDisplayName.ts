@@ -1,4 +1,4 @@
-import type { SessionConfigOption } from "@superset/chat/protocol";
+import type { SessionConfigOption } from "@organon/chat/protocol";
 
 /**
  * "Sonnet 5.5" for `claude-sonnet-5-5`: the agent's own label when its model

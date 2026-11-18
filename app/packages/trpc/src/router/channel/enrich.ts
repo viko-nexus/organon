@@ -1,12 +1,12 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	channelMessageReactions,
 	type SelectChannelMessage,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import type {
 	ChannelAttachment,
 	ChannelReaction,
-} from "@superset/shared/channels";
+} from "@organon/shared/channels";
 import { asc, inArray } from "drizzle-orm";
 import { loadAttachments } from "../../lib/attachments";
 

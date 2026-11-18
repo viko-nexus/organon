@@ -1,5 +1,5 @@
-import { type ChatSelections, sessionSelections } from "@superset/chat/core";
-import type { SessionState } from "@superset/chat/protocol";
+import { type ChatSelections, sessionSelections } from "@organon/chat/core";
+import type { SessionState } from "@organon/chat/protocol";
 
 export type SessionInfo = ChatSelections & {
 	harnessSessionId?: string;

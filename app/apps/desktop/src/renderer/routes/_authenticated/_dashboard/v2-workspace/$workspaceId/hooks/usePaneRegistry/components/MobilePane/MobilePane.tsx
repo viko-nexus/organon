@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { workspaceTrpc } from "@superset/workspace-client";
+import { errorMessage } from "@organon/i18n/errors";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { CloudSimulator } from "./components/CloudSimulator";
 import { LocalDevices } from "./components/LocalDevices";
 import { PaneMessage } from "./components/PaneMessage";

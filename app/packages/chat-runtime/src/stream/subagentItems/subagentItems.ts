@@ -1,5 +1,5 @@
-import type { DurableEvent, Envelope, Item } from "@superset/chat/protocol";
-import { isDeltaEnvelope, isDurableEnvelope } from "@superset/chat/protocol";
+import type { DurableEvent, Envelope, Item } from "@organon/chat/protocol";
+import { isDeltaEnvelope, isDurableEnvelope } from "@organon/chat/protocol";
 import { and, asc, eq, like, or } from "drizzle-orm";
 import type { ChatDb } from "../../db";
 import { chatJournal } from "../../db";

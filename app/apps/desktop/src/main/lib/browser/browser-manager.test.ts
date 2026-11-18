@@ -718,8 +718,8 @@ describe("deep links from guest pages", () => {
 	test("a superset:// link click is cancelled in the guest and handed to the app", () => {
 		const wc = register("pane-deep-link");
 		const { urls, stop } = collectDeepLinks();
-		expect(navigate(wc, "superset://pages/my-page")).toBe(true);
-		expect(urls).toEqual(["superset://pages/my-page"]);
+		expect(navigate(wc, "organon://pages/my-page")).toBe(true);
+		expect(urls).toEqual(["organon://pages/my-page"]);
 		stop();
 	});
 
@@ -732,18 +732,18 @@ describe("deep links from guest pages", () => {
 		stop();
 	});
 
-	test("a target=_blank superset:// link is denied as a window and handed to the app", () => {
+	test("a target=_blank organon:// link is denied as a window and handed to the app", () => {
 		const wc = register("pane-deep-link-blank");
 		const { urls, stop } = collectDeepLinks();
 		const result = wc.windowOpen?.({
-			url: "superset://pages/my-page",
+			url: "organon://pages/my-page",
 			frameName: "_blank",
 			features: "",
 			disposition: "foreground-tab",
 			referrer: { url: "", policy: "default" },
 		} as Electron.HandlerDetails);
 		expect(result?.action).toBe("deny");
-		expect(urls).toEqual(["superset://pages/my-page"]);
+		expect(urls).toEqual(["organon://pages/my-page"]);
 		stop();
 	});
 

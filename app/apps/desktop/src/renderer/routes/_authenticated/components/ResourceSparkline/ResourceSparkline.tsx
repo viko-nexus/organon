@@ -3,8 +3,8 @@ import {
 	ChartContainer,
 	ChartTooltip,
 	ChartTooltipContent,
-} from "@superset/ui/chart";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/chart";
+import { cn } from "@organon/ui/utils";
 import { useMemo } from "react";
 import { Area, AreaChart, XAxis, YAxis } from "recharts";
 import { formatResourceSampleTime } from "./utils/formatResourceSampleTime/formatResourceSampleTime";

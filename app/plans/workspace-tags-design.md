@@ -60,7 +60,7 @@ stored row — the tag is recoverable from the key alone.
 
 ## 3. Normalization is one definition, shared
 
-Put it in `@superset/shared/workspace-tags`, imported by host service, CLI, MCP **and** the
+Put it in `@organon/shared/workspace-tags`, imported by host service, CLI, MCP **and** the
 renderer. Not duplicated per surface.
 
 - `normalizeWorkspaceTag` — trim + lowercase; returns `null` for empty or over-length.
@@ -221,7 +221,7 @@ Worth reading before writing code; each of these was found by the app breaking, 
 
 ## 9. Build order
 
-1. **`@superset/shared/workspace-tags`** — constants, normalizers, zod input schema, tests.
+1. **`@organon/shared/workspace-tags`** — constants, normalizers, zod input schema, tests.
 2. **Host service** — `workspace_tags` table, transactional read/write helpers, `tags` on
    create/update/list and on the update *result*, MCP `workspaces_update` accepting tags.
 3. **Derivation module** — the five functions in §4, unit-tested including the absent-field fixture.

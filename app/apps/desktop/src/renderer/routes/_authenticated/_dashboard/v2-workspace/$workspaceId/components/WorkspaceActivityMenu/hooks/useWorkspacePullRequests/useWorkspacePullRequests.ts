@@ -1,4 +1,4 @@
-import { workspaceTrpc } from "@superset/workspace-client";
+import { workspaceTrpc } from "@organon/workspace-client";
 
 const REFRESH_MS = 30_000;
 

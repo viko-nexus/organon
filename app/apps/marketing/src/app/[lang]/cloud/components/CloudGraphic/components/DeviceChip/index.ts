@@ -1,1 +1,0 @@
-export { DeviceChip } from "./DeviceChip";

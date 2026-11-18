@@ -1,4 +1,4 @@
-import { prefetchChatSession } from "@superset/chat/react";
+import { prefetchChatSession } from "@organon/chat/react";
 import {
 	type ChatWiring,
 	createChatSessionClient,

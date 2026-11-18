@@ -1,4 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { errorMessage } from "@organon/i18n/errors";
+import {
+	type RendererContext,
+	useIsTabVisible,
+	type WorkspaceStore,
+} from "@organon/panes";
+import { alert } from "@organon/ui/atoms/Alert";
+import { Button } from "@organon/ui/button";
+import { toast } from "@organon/ui/sonner";
+import { useWorkspaceClient, workspaceTrpc } from "@organon/workspace-client";
 import type {
 	CodeViewItem,
 	DiffLineAnnotation,
@@ -19,16 +29,6 @@ import {
 	type CodeViewHandle,
 	EditProvider,
 } from "@pierre/diffs/react";
-import { errorMessage } from "@superset/i18n/errors";
-import {
-	type RendererContext,
-	useIsTabVisible,
-	type WorkspaceStore,
-} from "@superset/panes";
-import { alert } from "@superset/ui/atoms/Alert";
-import { Button } from "@superset/ui/button";
-import { toast } from "@superset/ui/sonner";
-import { useWorkspaceClient, workspaceTrpc } from "@superset/workspace-client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useWorkspaceEvent } from "renderer/hooks/host-service/useWorkspaceEvent";

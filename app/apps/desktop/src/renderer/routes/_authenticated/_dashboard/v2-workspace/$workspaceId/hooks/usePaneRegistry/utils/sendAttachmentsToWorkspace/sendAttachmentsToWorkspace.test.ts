@@ -3,11 +3,11 @@ import {
 	MAX_ATTACHMENT_BYTES,
 	MAX_ATTACHMENTS,
 	MAX_INLINE_ATTACHMENT_BYTES,
-} from "@superset/shared/attachment-limits";
+} from "@organon/shared/attachment-limits";
 import {
 	WORKSPACE_ATTACHMENTS_DIR,
 	WORKSPACE_ATTACHMENTS_GITIGNORE,
-} from "@superset/shared/workspace-attachments";
+} from "@organon/shared/workspace-attachments";
 import {
 	AttachmentLimitError,
 	type AttachmentPart,

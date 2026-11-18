@@ -1,14 +1,14 @@
 import { useLingui } from "@lingui/react/macro";
-import { isArchivedCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
+import { isArchivedCloudWorkspaceStatus } from "@organon/shared/cloud-workspace-status";
 import {
 	Command,
 	CommandGroup,
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from "@superset/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import { cn } from "@organon/ui/utils";
 import { useState } from "react";
 import { HiCheck } from "react-icons/hi2";
 import { LuCloud, LuPlus, LuRepeat, LuTriangleAlert } from "react-icons/lu";

@@ -10,14 +10,14 @@
  * ticket-checking gate in front of every port (`access.ts`).
  */
 
-import * as Sentry from "@sentry/core";
 import {
 	renderSandboxConf,
 	SANDBOX_PATHS,
 	SANDBOX_PORTS,
 	SANDBOX_PUBLISHED_PORTS,
 	type SandboxIdentity,
-} from "@superset/shared/sandbox/contract";
+} from "@organon/shared/sandbox/contract";
+import * as Sentry from "@sentry/core";
 import {
 	APIError,
 	Drive,
@@ -49,7 +49,7 @@ const WORKSPACE_SNAPSHOT_EXPIRATION_MS = 30 * 24 * 60 * 60 * 1000;
 /** 2 GB of memory per vCPU; disk is 64 GB regardless. */
 export const MEMORY_MB_PER_VCPU = 2048;
 const GOLDEN_SESSION_TIMEOUT_MS = 30 * 60 * 1000;
-const BOOT_COMMAND = "/usr/local/bin/superset-boot";
+const BOOT_COMMAND = "/usr/local/bin/organon-boot";
 const HOST_PROBE_TIMEOUT_MS = 1_500;
 
 function credentials() {
@@ -130,13 +130,13 @@ function sandboxTags(
 	kind: "workspace" | "environment",
 	identity: SandboxIdentity,
 ): Record<string, string> {
-	const tags = { kind, org: identity.SUPERSET_SANDBOX_ORGANIZATION_ID };
+	const tags = { kind, org: identity.ORGANON_SANDBOX_ORGANIZATION_ID };
 	// A golden's identity is the workspace it was built from, not its own.
 	if (kind === "environment") return tags;
-	const user = identity.SUPERSET_SANDBOX_CREATOR_USER_ID;
+	const user = identity.ORGANON_SANDBOX_CREATOR_USER_ID;
 	return {
 		...tags,
-		workspace: identity.SUPERSET_SANDBOX_WORKSPACE_ID,
+		workspace: identity.ORGANON_SANDBOX_WORKSPACE_ID,
 		...(user ? { user } : {}),
 	};
 }
@@ -607,9 +607,9 @@ const INHERITED_IDENTITY = [
 	SANDBOX_PATHS.checkouts,
 	`${SANDBOX_PATHS.state}/agent-launched`,
 	`${SANDBOX_PATHS.state}/db-branch`,
-	`${SANDBOX_PATHS.home}/.paradev/host`,
+	`${SANDBOX_PATHS.home}/.organon/host`,
 	// Boxes from before the home directory moved.
-	`${SANDBOX_PATHS.home}/.superset/host`,
+	`${SANDBOX_PATHS.home}/.organon/host`,
 	`${SANDBOX_PATHS.home}/.gitconfig`,
 	`${SANDBOX_PATHS.workspace}/.env`,
 	CODEX_AUTH_PATH,

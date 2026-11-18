@@ -8,7 +8,7 @@ const GOOGLE = {
 
 const LINEAR = {
 	externalUserLabel: "satya@superset.sh",
-	externalAccountLabel: "Superset",
+	externalAccountLabel: "Organon",
 };
 
 describe("accountLabels", () => {
@@ -22,14 +22,14 @@ describe("accountLabels", () => {
 	test("keeps the account the person is in when it is not the title", () => {
 		expect(accountLabels(LINEAR, "Linear")).toEqual({
 			title: "satya@superset.sh",
-			subtitle: "Superset",
+			subtitle: "Organon",
 		});
 	});
 
 	test("falls back to the account label when there is no user label", () => {
 		expect(
-			accountLabels({ externalAccountLabel: "Superset" }, "Linear"),
-		).toEqual({ title: "Superset", subtitle: null });
+			accountLabels({ externalAccountLabel: "Organon" }, "Linear"),
+		).toEqual({ title: "Organon", subtitle: null });
 	});
 
 	test("names the connector when the provider sent no label at all", () => {

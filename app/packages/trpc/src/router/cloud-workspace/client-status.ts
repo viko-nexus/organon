@@ -1,4 +1,4 @@
-import type { CloudWorkspaceStatus } from "@superset/db/schema";
+import type { CloudWorkspaceStatus } from "@organon/db/schema";
 import semver from "semver";
 import type { ApiClientInfo } from "../../trpc";
 

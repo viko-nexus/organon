@@ -1,0 +1,1 @@
+export { OrganonLogo } from "./OrganonLogo";

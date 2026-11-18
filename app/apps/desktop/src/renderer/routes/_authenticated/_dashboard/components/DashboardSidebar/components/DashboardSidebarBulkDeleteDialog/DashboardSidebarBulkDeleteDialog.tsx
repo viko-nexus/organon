@@ -6,10 +6,10 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
-import { Checkbox } from "@superset/ui/checkbox";
-import { Label } from "@superset/ui/label";
+} from "@organon/ui/alert-dialog";
+import { Button } from "@organon/ui/button";
+import { Checkbox } from "@organon/ui/checkbox";
+import { Label } from "@organon/ui/label";
 import { useId } from "react";
 import type { DashboardSidebarWorkspace } from "../../types";
 import { DashboardSidebarBulkDeleteFailures } from "./components/DashboardSidebarBulkDeleteFailures";

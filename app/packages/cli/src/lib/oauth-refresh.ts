@@ -3,12 +3,12 @@ import {
 	type RefreshedConfig,
 	refreshLockPath,
 	refreshStoredAuth as refreshSharedConfig,
-} from "@superset/shared/oauth-refresh";
+} from "@organon/shared/oauth-refresh";
 import { refreshAccessToken } from "./auth";
 import {
-	getSupersetConfigPath,
+	getOrganonConfigPath,
+	type OrganonConfig,
 	readConfig,
-	type SupersetConfig,
 	writeConfig,
 } from "./config";
 
@@ -17,14 +17,14 @@ export {
 	RefreshInProgressError,
 	ServerUnreachableError,
 	SessionExpiredError,
-} from "@superset/shared/oauth-refresh";
+} from "@organon/shared/oauth-refresh";
 
-export function refreshStoredAuth(): Promise<RefreshedConfig<SupersetConfig>> {
-	return refreshSharedConfig<SupersetConfig>({
+export function refreshStoredAuth(): Promise<RefreshedConfig<OrganonConfig>> {
+	return refreshSharedConfig<OrganonConfig>({
 		refresh: refreshAccessToken,
 		readConfig,
 		writeConfig: (config) => writeConfig(config),
-		lockPath: refreshLockPath(getSupersetConfigPath()),
+		lockPath: refreshLockPath(getOrganonConfigPath()),
 		...REFRESH_TIMINGS,
 		now: () => Date.now(),
 		sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),

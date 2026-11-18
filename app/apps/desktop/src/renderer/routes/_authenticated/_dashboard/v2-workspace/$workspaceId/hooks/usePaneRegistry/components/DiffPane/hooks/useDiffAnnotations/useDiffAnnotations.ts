@@ -1,6 +1,6 @@
+import { useIsTabVisible } from "@organon/panes";
 import type { SelectionSide } from "@pierre/diffs";
 import type { DiffLineAnnotation } from "@pierre/diffs/react";
-import { useIsTabVisible } from "@superset/panes";
 import { useMemo } from "react";
 import { usePullRequestThreads } from "renderer/routes/_authenticated/_dashboard/pull-requests/hooks/usePullRequestThreads";
 import { useSettings } from "renderer/stores/settings";

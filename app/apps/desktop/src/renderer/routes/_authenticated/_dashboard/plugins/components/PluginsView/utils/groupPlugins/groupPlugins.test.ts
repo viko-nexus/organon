@@ -9,9 +9,9 @@ const plugin = (
 
 describe("groupPlugins", () => {
 	test("organization plugins leave the categories for their own group", () => {
-		const linear = plugin("linear", "superset", "Productivity");
+		const linear = plugin("linear", "organon", "Productivity");
 		const internal = plugin("deploy", "organization-org1", "Developer tools");
-		const sentry = plugin("sentry", "superset", "Developer tools");
+		const sentry = plugin("sentry", "organon", "Developer tools");
 
 		expect(groupPlugins([linear, internal, sentry])).toEqual({
 			organization: [internal],

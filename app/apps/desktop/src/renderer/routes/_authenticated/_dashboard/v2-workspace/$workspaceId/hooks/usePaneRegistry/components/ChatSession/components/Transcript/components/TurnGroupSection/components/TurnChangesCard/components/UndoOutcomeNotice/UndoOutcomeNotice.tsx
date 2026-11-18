@@ -1,7 +1,7 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { TurnUndoResult } from "@superset/chat-runtime";
-import { formatList } from "@superset/i18n/format";
+import type { TurnUndoResult } from "@organon/chat-runtime";
+import { formatList } from "@organon/i18n/format";
 import { fileName } from "../../../../../../utils/fileChange";
 
 export type UndoOutcome = TurnUndoResult | "unsupported" | "failed";

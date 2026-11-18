@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "bun:test";
-import { createWorkspaceStore } from "@superset/panes";
+import { createWorkspaceStore } from "@organon/panes";
 import {
 	type PaneViewerData,
 	PENDING_CLOUD_CHAT_PANE_KIND,

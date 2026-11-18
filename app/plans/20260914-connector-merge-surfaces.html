@@ -342,7 +342,7 @@
       <text x="908" y="109" class="box-s">web /connect/[connector]</text>
 
       <rect x="724" y="132" width="330" height="36" rx="3" class="box" />
-      <text x="738" y="155" class="box-s">CLI &middot; superset plugins connect / install</text>
+      <text x="738" y="155" class="box-s">CLI &middot; organon plugins connect / install</text>
 
       <rect x="724" y="178" width="330" height="52" rx="3" class="box" />
       <text x="738" y="199" class="box-s">7 integration route handlers, unchanged shape,</text>
@@ -464,7 +464,7 @@
   <table>
     <thead><tr><th>Path</th><th>Status</th><th>Note</th></tr></thead>
     <tbody>
-      <tr><td class="path">packages/cli/src/commands/plugins/{connect,install,list}/command.ts</td><td><span class="pill modified">modified</span></td><td><code>superset plugins connect</code> now resolves against the connector registry, not a per-plugin auth block</td></tr>
+      <tr><td class="path">packages/cli/src/commands/plugins/{connect,install,list}/command.ts</td><td><span class="pill modified">modified</span></td><td><code>organon plugins connect</code> now resolves against the connector registry, not a per-plugin auth block</td></tr>
       <tr><td class="path">packages/cli/src/lib/plugins/{connection-ref,inputs,marketplace}.ts</td><td><span class="pill modified">modified</span></td><td>Connection reference resolution follows the same slug</td></tr>
       <tr><td class="path">plugins/{gmail,linear,notion,slack,github}/plugin.json</td><td><span class="pill modified">modified</span></td><td>Each drops its own <code>auth</code> block and gains one line: <code>"connector": "&lt;slug&gt;"</code></td></tr>
     </tbody>

@@ -76,7 +76,7 @@ export function createParcelWatchBackend(
 			const uniqueIgnore =
 				generation === 1
 					? ignore
-					: [...ignore, `**/.superset-watch-generation-${generation}/**`];
+					: [...ignore, `**/.organon-watch-generation-${generation}/**`];
 			const { subscribe: subscribeToFilesystem } = await loadWatcher();
 			const subscription = await runNativeOperation("subscribe", rootPath, () =>
 				subscribeToFilesystem(

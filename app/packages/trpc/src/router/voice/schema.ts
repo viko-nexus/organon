@@ -1,4 +1,4 @@
-import { DICTATION_MAX_AUDIO_BYTES } from "@superset/shared/voice";
+import { DICTATION_MAX_AUDIO_BYTES } from "@organon/shared/voice";
 import { z } from "zod";
 
 const AUDIO_EXTENSIONS = new Map([

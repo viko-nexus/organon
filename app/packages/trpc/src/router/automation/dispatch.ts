@@ -1,6 +1,6 @@
-import { mintUserJwt } from "@superset/auth/server";
-import { db } from "@superset/db/client";
-import type { AutomationRunErrorCode } from "@superset/db/enums";
+import { mintUserJwt } from "@organon/auth/server";
+import { db } from "@organon/db/client";
+import type { AutomationRunErrorCode } from "@organon/db/enums";
 import {
 	automationEvents,
 	automationRuns,
@@ -9,18 +9,18 @@ import {
 	v2Hosts,
 	v2Projects,
 	v2UsersHosts,
-} from "@superset/db/schema";
-import { CLOUD_AGENT_PROMPT_MAX_LENGTH } from "@superset/shared/cloud-agent-launch";
-import { parseGitHubRemote } from "@superset/shared/github-remote";
+} from "@organon/db/schema";
+import { CLOUD_AGENT_PROMPT_MAX_LENGTH } from "@organon/shared/cloud-agent-launch";
+import { parseGitHubRemote } from "@organon/shared/github-remote";
 import {
 	buildHostRoutingKey,
 	CLOUD_HOST_ID,
-} from "@superset/shared/host-routing";
+} from "@organon/shared/host-routing";
 import {
 	deduplicateBranchName,
 	sanitizeBranchNameWithMaxLength,
 	slugifyForBranch,
-} from "@superset/shared/workspace-launch";
+} from "@organon/shared/workspace-launch";
 import { and, eq, sql } from "drizzle-orm";
 import { nudge } from "../../lib/realtime";
 import { fetchRelayPresence } from "../../lib/relay-presence";
@@ -593,7 +593,7 @@ async function createWorkspaceOnHost(args: {
 	pullRequest: number | null;
 }): Promise<{ workspaceId: string }> {
 	// Session automation: no project, no branch. The host allocates a managed
-	// folder under ~/.paradev/sessions and dedupes the name per run.
+	// folder under ~/.organon/sessions and dedupes the name per run.
 	if (args.projectId === null) {
 		const result = await relayMutation<
 			{ name: string; tags?: string[] },

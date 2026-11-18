@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { RendererContext } from "@superset/panes";
-import { Input } from "@superset/ui/input";
-import { cn } from "@superset/ui/utils";
+import type { RendererContext } from "@organon/panes";
+import { Input } from "@organon/ui/input";
+import { cn } from "@organon/ui/utils";
 import { Plus, Search } from "lucide-react";
 import { type MouseEvent, type ReactNode, useCallback, useState } from "react";
 import { env } from "renderer/env.renderer";

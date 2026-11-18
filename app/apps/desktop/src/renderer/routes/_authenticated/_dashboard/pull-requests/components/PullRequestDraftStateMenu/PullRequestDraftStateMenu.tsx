@@ -3,8 +3,8 @@ import {
 	DropdownMenu,
 	DropdownMenuRadioGroup,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { cn } from "@organon/ui/utils";
 import { ChevronDown } from "lucide-react";
 import type { PullRequestDetail } from "../../hooks/usePullRequestDetail";
 import {

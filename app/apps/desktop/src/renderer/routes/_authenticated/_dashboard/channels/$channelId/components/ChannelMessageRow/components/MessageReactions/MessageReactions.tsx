@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { formatList } from "@superset/i18n/format";
-import type { ChannelReaction } from "@superset/shared/channels";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+import { formatList } from "@organon/i18n/format";
+import type { ChannelReaction } from "@organon/shared/channels";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { useState } from "react";
 import { LuSmilePlus } from "react-icons/lu";
 import type { ChannelPerson } from "../../ChannelMessageRow";

@@ -1,5 +1,5 @@
-import { boolean, CLIError } from "@superset/cli-framework";
-import { CANONICAL_URLS } from "@superset/shared/constants";
+import { boolean, CLIError } from "@organon/cli-framework";
+import { CANONICAL_URLS } from "@organon/shared/constants";
 import { command } from "../../../../lib/command";
 import { getApiUrl } from "../../../../lib/config";
 import { canReachDesktop, openUrl } from "../../../../lib/open-url";
@@ -10,14 +10,14 @@ const POLL_TIMEOUT_MS = 10 * 60_000;
 export default command({
 	sandbox: false,
 	description:
-		"Install the Paradev GitHub App on a GitHub organization or account in the browser, so its repositories can back cloud environments; run again to add another",
+		"Install the Organon GitHub App on a GitHub organization or account in the browser, so its repositories can back cloud environments; run again to add another",
 	options: {
 		noWait: boolean().desc("Print the install URL and exit without waiting"),
 	},
 	run: async ({ ctx, options }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 		const existing = await ctx.api.integration.github.listInstallations.query({
 			organizationId,
@@ -42,7 +42,7 @@ export default command({
 			existing.length > 0
 				? `add another GitHub organization or account (connected: ${existing.map((i) => i.accountLogin).join(", ")})`
 				: "install the GitHub App";
-		const instructions = `${opened ? "If your browser did not open, open" : "Open"} this URL, signed in to Paradev in that browser, to ${action}:\n  ${url}`;
+		const instructions = `${opened ? "If your browser did not open, open" : "Open"} this URL, signed in to Organon in that browser, to ${action}:\n  ${url}`;
 		if (options.noWait) {
 			return { data: { url }, message: instructions };
 		}
@@ -65,13 +65,13 @@ export default command({
 			if (installation) {
 				return {
 					data: { installation },
-					message: `Installed on ${installation.accountLogin}. Its repositories appear within a minute: superset environments repos`,
+					message: `Installed on ${installation.accountLogin}. Its repositories appear within a minute: organon environments repos`,
 				};
 			}
 		}
 		throw new CLIError(
 			"The GitHub App was not installed in 10 minutes",
-			"Run: superset integrations github connect",
+			"Run: organon integrations github connect",
 		);
 	},
 });

@@ -1,8 +1,8 @@
 import {
 	type PlanTier,
 	planTierFromSubscription,
-} from "@superset/shared/billing";
-import type { RouterOutputs } from "@superset/trpc";
+} from "@organon/shared/billing";
+import type { RouterOutputs } from "@organon/trpc";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { useActiveOrganizationId } from "./useActiveOrganizationId";
 

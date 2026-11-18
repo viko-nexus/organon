@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { listMoveDestinationComputers } from "@superset/shared/move-book";
-import { cn } from "@superset/ui/utils";
+import { listMoveDestinationComputers } from "@organon/shared/move-book";
+import { cn } from "@organon/ui/utils";
 import { useMemo } from "react";
 import { HiOutlineComputerDesktop, HiOutlineServer } from "react-icons/hi2";
 import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";

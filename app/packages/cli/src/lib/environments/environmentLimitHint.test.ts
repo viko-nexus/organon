@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import { environmentLimitHint } from "./environmentLimitHint";
 
 function apiError(i18nKey: string) {
@@ -19,7 +19,7 @@ describe("environmentLimitHint", () => {
 			expect(error).toBeInstanceOf(CLIError);
 			expect((error as CLIError).message).toContain("environment limit (3)");
 			expect((error as CLIError).suggestion).toContain(
-				"superset environments archive",
+				"organon environments archive",
 			);
 			return;
 		}

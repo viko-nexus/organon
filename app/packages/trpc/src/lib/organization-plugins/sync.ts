@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	organizationPluginSources,
 	organizationPlugins,
 	type SelectOrganizationPluginSource,
-} from "@superset/db/schema";
-import { DEFAULT_ORGANIZATION_PLUGIN_POLICY } from "@superset/shared/plugins";
+} from "@organon/db/schema";
+import { DEFAULT_ORGANIZATION_PLUGIN_POLICY } from "@organon/shared/plugins";
 import {
 	PLUGIN_BUNDLE_FORMAT,
 	PLUGIN_BUNDLE_MAX_BYTES,
@@ -15,7 +15,7 @@ import {
 	pluginBundleHash,
 	pluginTreeHash,
 	unpackPluginBundle,
-} from "@superset/shared/plugins/bundle";
+} from "@organon/shared/plugins/bundle";
 import { and, eq, isNull, notInArray } from "drizzle-orm";
 import { deleteObjects, getObject, putObject } from "../r2";
 import { nudge } from "../realtime";

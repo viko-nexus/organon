@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { SESSIONS_TAG_SCOPE } from "@superset/shared/workspace-tags";
+import { SESSIONS_TAG_SCOPE } from "@organon/shared/workspace-tags";
 import {
 	buildSidebarFolderKey,
 	deriveTagFolders,
@@ -235,14 +235,14 @@ describe("buildDashboardSidebarPinnedWorkspaces", () => {
 				}),
 			],
 			sidebarProjects: [
-				makeProject({ id: "project-1", name: "Paradev", iconUrl: "icon.png" }),
+				makeProject({ id: "project-1", name: "Organon", iconUrl: "icon.png" }),
 			],
 			machineId: MACHINE_ID,
 			pullRequestsByWorkspaceId: new Map(),
 		});
 
 		expect(rows.map((row) => row.id)).toEqual(["pinned-1"]);
-		expect(rows[0].projectName).toBe("Paradev");
+		expect(rows[0].projectName).toBe("Organon");
 		expect(rows[0].projectIconUrl).toBe("icon.png");
 		expect(rows[0].isPinned).toBe(true);
 	});

@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { sandboxBundles } from "@superset/db/schema";
-import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
+import { db } from "@organon/db/client";
+import { sandboxBundles } from "@organon/db/schema";
+import { SANDBOX_IMAGE_NAME } from "@organon/shared/constants";
 
 /** A bundle the release published; the newest row is what a new environment pins to. */
 export async function recordReleasedBundle(args: {

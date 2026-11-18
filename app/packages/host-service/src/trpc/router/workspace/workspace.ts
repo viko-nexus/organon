@@ -1,5 +1,5 @@
 import { basename } from "node:path";
-import { workspaceTagsInputSchema } from "@superset/shared/workspace-tags";
+import { workspaceTagsInputSchema } from "@organon/shared/workspace-tags";
 import { TRPCError } from "@trpc/server";
 import { eq, isNotNull, isNull } from "drizzle-orm";
 import { z } from "zod";

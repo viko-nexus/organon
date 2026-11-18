@@ -1,11 +1,11 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	channelMembers,
 	channels,
 	type SelectChannel,
 	type SelectChannelMember,
-} from "@superset/db/schema";
-import { findOrgMembership } from "@superset/db/utils";
+} from "@organon/db/schema";
+import { findOrgMembership } from "@organon/db/utils";
 import { TRPCError } from "@trpc/server";
 import { and, eq, sql } from "drizzle-orm";
 import { userError } from "../../i18n-error";

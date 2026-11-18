@@ -1,4 +1,4 @@
-import { CLIError, string } from "@superset/cli-framework";
+import { CLIError, string } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import { promoteWorkspace } from "../../../lib/environments";
 
@@ -16,7 +16,7 @@ export default command({
 	run: async ({ ctx, options }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 		const saved = await promoteWorkspace({
 			api: ctx.api,

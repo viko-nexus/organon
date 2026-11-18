@@ -1,4 +1,4 @@
-import { type EventBusHandle, getEventBus } from "@superset/workspace-client";
+import { type EventBusHandle, getEventBus } from "@organon/workspace-client";
 import { getHostServiceWsToken } from "./host-service-auth";
 
 /**

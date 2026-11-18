@@ -1,4 +1,4 @@
-import { CLIError, string } from "@superset/cli-framework";
+import { CLIError, string } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import { resolveBrowserTarget } from "../shared";
 import { matchSources } from "./utils/matchSources";
@@ -9,7 +9,7 @@ export default command({
 	options: {
 		workspace: string().required().desc("Workspace ID"),
 		host: string().desc("Host the workspace lives on (default: this machine)"),
-		pane: string().required().desc("Pane ID (from `superset browser list`)"),
+		pane: string().required().desc("Pane ID (from `organon browser list`)"),
 		from: string().desc(
 			"Source browser to import from, e.g. 'Comet', 'Chrome' (an exact browser name wins, else a partial match)",
 		),
@@ -27,7 +27,7 @@ export default command({
 		if (sources.length === 0) {
 			throw new CLIError(
 				"No Chromium browsers found to import from",
-				"Paradev can import from Chromium-based browsers such as Chrome, Edge, Brave, Arc, Dia, Comet, Aside, Helium, Vivaldi, and Opera.",
+				"Organon can import from Chromium-based browsers such as Chrome, Edge, Brave, Arc, Dia, Comet, Aside, Helium, Vivaldi, and Opera.",
 			);
 		}
 

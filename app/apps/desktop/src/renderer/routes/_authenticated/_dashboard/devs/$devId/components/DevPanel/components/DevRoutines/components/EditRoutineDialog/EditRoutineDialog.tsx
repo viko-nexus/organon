@@ -1,4 +1,4 @@
-import { Dialog, DialogContent } from "@superset/ui/dialog";
+import { Dialog, DialogContent } from "@organon/ui/dialog";
 import type { Routine } from "../../types";
 import { EditRoutineForm } from "./components/EditRoutineForm";
 

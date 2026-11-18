@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { agentRoutines, channels } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { agentRoutines, channels } from "@organon/db/schema";
 import { TRPCError } from "@trpc/server";
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";

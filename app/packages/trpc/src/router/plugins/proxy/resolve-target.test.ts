@@ -16,7 +16,7 @@ let pinned: Record<string, unknown> | null = null;
 let pinnedCalls: Array<[string, unknown]> = [];
 let refreshError: Error | null = null;
 
-setTestEnv({ NEXT_PUBLIC_API_URL: "https://api.superset.test" });
+setTestEnv({ NEXT_PUBLIC_API_URL: "https://api.organon.test" });
 
 stub(connections, {
 	installedPlugin: (userId: string, plugin: string, marketplace?: string) => {
@@ -75,7 +75,7 @@ function manifest({
 		name,
 		version: "1.2.3",
 		description: `${name} plugin`,
-		extensions: { superset: extension },
+		extensions: { organon: extension },
 	};
 }
 
@@ -94,7 +94,7 @@ function installed(
 const request = {
 	userId: "user-1",
 	organizationId: "org-1",
-	marketplace: "superset",
+	marketplace: "organon",
 	plugin: "acme",
 };
 
@@ -115,11 +115,11 @@ describe("resolveTarget", () => {
 			() => expect.unreachable("should have thrown"),
 			(error: PluginTargetError) => expect(error.status).toBe(404),
 		);
-		expect(installedCalls[0]).toEqual(["user-1", "acme", "superset"]);
+		expect(installedCalls[0]).toEqual(["user-1", "acme", "organon"]);
 	});
 
 	test("404s when a connector-free plugin declares no mcp url", async () => {
-		install = installed("superset", {});
+		install = installed("organon", {});
 		await resolveTarget(request).then(
 			() => expect.unreachable("should have thrown"),
 			(error: PluginTargetError) => {
@@ -131,7 +131,7 @@ describe("resolveTarget", () => {
 	});
 
 	test("serves a connector-free plugin from its mcp url, keyed by the install", async () => {
-		install = installed("superset", { mcpUrl: "https://mcp.acme.test/mcp" });
+		install = installed("organon", { mcpUrl: "https://mcp.acme.test/mcp" });
 
 		const target = await resolveTarget(request);
 
@@ -145,7 +145,7 @@ describe("resolveTarget", () => {
 	});
 
 	test("asks for auth when the connector has no active connection", async () => {
-		install = installed("superset", { connector: "acme-crm" });
+		install = installed("organon", { connector: "acme-crm" });
 
 		const target = await resolveTarget(request);
 
@@ -155,12 +155,12 @@ describe("resolveTarget", () => {
 		});
 		expect(target).toHaveProperty(
 			"connectUrl",
-			"https://api.superset.test/api/connectors/acme-crm/connect?method=oauth2&organizationId=org-1",
+			"https://api.organon.test/api/connectors/acme-crm/connect?method=oauth2&organizationId=org-1",
 		);
 	});
 
 	test("asks for auth, with the reason, when the token cannot be refreshed", async () => {
-		install = installed("superset", { connector: "acme-crm" });
+		install = installed("organon", { connector: "acme-crm" });
 		active = { id: "conn-1", authMethod: "oauth2" };
 		refreshError = new refresh.UnrefreshableConnectionError("acme-crm");
 
@@ -174,7 +174,7 @@ describe("resolveTarget", () => {
 	});
 
 	test("rethrows a refresh failure that is not an expired credential", async () => {
-		install = installed("superset", { connector: "acme-crm" });
+		install = installed("organon", { connector: "acme-crm" });
 		active = { id: "conn-1", authMethod: "oauth2" };
 		refreshError = new Error("token endpoint is down");
 
@@ -184,7 +184,7 @@ describe("resolveTarget", () => {
 	});
 
 	test("an unreachable token endpoint is a bad gateway, not a reconnect prompt", async () => {
-		install = installed("superset", { connector: "acme-crm" });
+		install = installed("organon", { connector: "acme-crm" });
 		active = { id: "conn-1", authMethod: "oauth2" };
 		refreshError = new refresh.ConnectorUnavailableError(
 			"acme-crm",
@@ -198,7 +198,7 @@ describe("resolveTarget", () => {
 	});
 
 	test("binds the connection's credential into the remote server's headers", async () => {
-		install = installed("superset", {
+		install = installed("organon", {
 			connector: "acme-crm",
 			mcpUrl: "https://mcp.acme.test/mcp",
 			bindHeaders: { Authorization: "Bearer ${config.access_token}" },
@@ -218,7 +218,7 @@ describe("resolveTarget", () => {
 	test("serves a first-party hosted plugin from its in-tree server", async () => {
 		install = {
 			id: "install-1",
-			marketplace: "superset",
+			marketplace: "organon",
 			manifest: manifest({
 				name: "gmail",
 				connector: "google",
@@ -302,7 +302,7 @@ describe("resolveTarget", () => {
 	});
 
 	test("ignores a pinned connection that belongs to another user", async () => {
-		install = installed("superset", { connector: "acme-crm" });
+		install = installed("organon", { connector: "acme-crm" });
 		pinned = {
 			id: "conn-2",
 			connectedByUserId: "user-2",
@@ -319,7 +319,7 @@ describe("resolveTarget", () => {
 	});
 
 	test("ignores a pinned connection from another organization", async () => {
-		install = installed("superset", { connector: "acme-crm" });
+		install = installed("organon", { connector: "acme-crm" });
 		pinned = {
 			id: "conn-3",
 			connectedByUserId: "user-1",
@@ -332,7 +332,7 @@ describe("resolveTarget", () => {
 	});
 
 	test("uses a pinned connection the caller owns", async () => {
-		install = installed("superset", {
+		install = installed("organon", {
 			connector: "acme-crm",
 			mcpUrl: "https://mcp.acme.test/mcp",
 		});
@@ -349,7 +349,7 @@ describe("resolveTarget", () => {
 	});
 
 	test("501s when a connected plugin has neither an mcp url nor a hosted server", async () => {
-		install = installed("superset", { connector: "acme-crm" });
+		install = installed("organon", { connector: "acme-crm" });
 		active = { id: "conn-1", authMethod: "oauth2" };
 
 		await resolveTarget(request).then(
@@ -378,7 +378,7 @@ describe("resolveTarget with several accounts", () => {
 	];
 
 	test("keeps an account that needs reconnecting, so naming it is not rerouted", async () => {
-		install = installed("superset", {
+		install = installed("organon", {
 			connector: "acme-crm",
 			mcpUrl: "https://mcp.acme.test/mcp",
 		});
@@ -408,7 +408,7 @@ describe("resolveTarget with several accounts", () => {
 	});
 
 	test("offers both when the caller has two live connections", async () => {
-		install = installed("superset", {
+		install = installed("organon", {
 			connector: "acme-crm",
 			mcpUrl: "https://mcp.acme.test/mcp",
 		});
@@ -431,7 +431,7 @@ describe("resolveTarget with several accounts", () => {
 	});
 
 	test("orders the accounts by id, not by when they were last touched", async () => {
-		install = installed("superset", {
+		install = installed("organon", {
 			connector: "acme-crm",
 			mcpUrl: "https://mcp.acme.test/mcp",
 		});
@@ -447,7 +447,7 @@ describe("resolveTarget with several accounts", () => {
 	});
 
 	test("one connection resolves exactly as it does today", async () => {
-		install = installed("superset", {
+		install = installed("organon", {
 			connector: "acme-crm",
 			mcpUrl: "https://mcp.acme.test/mcp",
 		});
@@ -459,7 +459,7 @@ describe("resolveTarget with several accounts", () => {
 	});
 
 	test("a pinned connection skips the choice entirely", async () => {
-		install = installed("superset", {
+		install = installed("organon", {
 			connector: "acme-crm",
 			mcpUrl: "https://mcp.acme.test/mcp",
 		});
@@ -483,7 +483,7 @@ describe("resolveTarget with several accounts", () => {
 	});
 
 	test("resolve() turns one account into a single-account target", async () => {
-		install = installed("superset", {
+		install = installed("organon", {
 			connector: "acme-crm",
 			mcpUrl: "https://mcp.acme.test/mcp",
 		});
@@ -506,7 +506,7 @@ describe("resolveTarget with several accounts", () => {
 	});
 
 	test("no connection at all still asks for auth", async () => {
-		install = installed("superset", { connector: "acme-crm" });
+		install = installed("organon", { connector: "acme-crm" });
 		accounts = [];
 
 		expect((await resolveTarget(request)).kind).toBe("needs-auth");

@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import type { ChangesFilter } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
 import { BaseBranchSelector } from "../WorkspaceSidebar/hooks/useChangesTab/components/BaseBranchSelector";
 import { CommitFilterDropdown } from "../WorkspaceSidebar/hooks/useChangesTab/components/CommitFilterDropdown";

@@ -6,11 +6,11 @@ describe("githubAppSettingsUrl", () => {
 		expect(
 			githubAppSettingsUrl({
 				installationId: "42",
-				accountLogin: "superset-sh",
+				accountLogin: "organon-sh",
 				accountType: "Organization",
 			}),
 		).toBe(
-			"https://github.com/organizations/superset-sh/settings/installations/42",
+			"https://github.com/organizations/organon-sh/settings/installations/42",
 		);
 	});
 

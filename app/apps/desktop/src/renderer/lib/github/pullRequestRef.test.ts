@@ -4,7 +4,7 @@ import {
 	pullRequestRefFromUrl,
 } from "./pullRequestRef";
 
-const REF = { repoFullName: "superset-sh/superset", number: 8412 };
+const REF = { repoFullName: "organon-sh/organon", number: 8412 };
 
 describe("pullRequestRefFromUrl", () => {
 	it("reads the same pull request with or without www", () => {
@@ -20,7 +20,7 @@ describe("pullRequestRefFromUrl", () => {
 		).toEqual(REF);
 		expect(
 			pullRequestRefFromUrl(
-				"https://github.com.evil.io/superset-sh/superset/pull/1",
+				"https://github.com.evil.io/organon-sh/organon/pull/1",
 			),
 		).toBeNull();
 	});

@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { chatMarkdownComponents } from "@superset/chat-ui/ChatMarkdown";
-import { cn } from "@superset/ui/utils";
+import { chatMarkdownComponents } from "@organon/chat-ui/ChatMarkdown";
+import { cn } from "@organon/ui/utils";
 import { type UseNavigateResult, useNavigate } from "@tanstack/react-router";
 import type { ComponentProps, MouseEvent, ReactNode } from "react";
 import { env } from "renderer/env.renderer";
@@ -9,11 +9,11 @@ import { ChatLinkProvider } from "../../providers/ChatLinkProvider";
 import { useChatPaneActions } from "../../providers/ChatPaneActionsProvider";
 import { parseGithubWorkItemUrl } from "../../utils/githubWorkItem";
 import { unfurlLink } from "../../utils/linkUnfurl";
-import { LOCAL_PATH_PREFIX } from "../../utils/remarkLocalPathLinks";
 import {
-	parseSupersetAppLink,
-	type SupersetAppLink,
-} from "../../utils/supersetAppLink";
+	type OrganonAppLink,
+	parseOrganonAppLink,
+} from "../../utils/organonAppLink";
+import { LOCAL_PATH_PREFIX } from "../../utils/remarkLocalPathLinks";
 import { ChatPreviewHoverCard } from "../ChatPreviewHoverCard";
 import { FileLinkMenu } from "../FileLinkMenu";
 import { GithubWorkItemHoverCard } from "../GithubWorkItemHoverCard";
@@ -27,7 +27,7 @@ const UNFURLED_LINK_CLASSNAME =
 	"rounded-md bg-foreground/[0.06] px-1.5 py-0.5 text-foreground no-underline box-decoration-clone transition-colors hover:bg-foreground/[0.12] hover:text-foreground hover:no-underline";
 
 function openInApp(
-	link: Exclude<SupersetAppLink, { kind: "page" }>,
+	link: Exclude<OrganonAppLink, { kind: "page" }>,
 	navigate: UseNavigateResult<string>,
 ): void {
 	switch (link.kind) {
@@ -93,7 +93,7 @@ export function ChatLink(props: ComponentProps<typeof MarkdownLink>) {
 	if (!href) return <MarkdownLink {...props} />;
 
 	const webUrl = env.NEXT_PUBLIC_WEB_URL;
-	const appLink = isLocalPath ? null : parseSupersetAppLink(href, webUrl);
+	const appLink = isLocalPath ? null : parseOrganonAppLink(href, webUrl);
 	const unfurl = unfurlLink(href, isLocalPath, webUrl);
 	const workItem = isLocalPath ? null : parseGithubWorkItemUrl(href);
 	const websitePreview = !isLocalPath && !appLink && isWebLink(href);

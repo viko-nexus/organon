@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 // walk.
 import { rm } from "node:fs/promises";
 import { dirname, join, resolve as resolvePath } from "node:path";
-import { parseGitHubRemote } from "@superset/shared/github-remote";
+import { parseGitHubRemote } from "@organon/shared/github-remote";
 import { TRPCError } from "@trpc/server";
 import type { GitCredentialProvider } from "../../../../runtime/git";
 import { createUserSimpleGit } from "../../../../runtime/git/simple-git";
@@ -70,7 +70,7 @@ export function validateDirectoryPath(path: string, label: string): void {
  * Ensure the parent directory we're about to create a project under exists,
  * creating it (and any missing ancestors) when it doesn't. Unlike
  * `validateDirectoryPath`, a missing parent is a recoverable condition: the
- * default project location (e.g. `~/.paradev/projects`) won't exist on a
+ * default project location (e.g. `~/.organon/projects`) won't exist on a
  * fresh machine, and the user shouldn't have to pre-create it before their
  * first clone. Still rejects when the path exists but is a file.
  */
@@ -215,12 +215,12 @@ async function commitInitialEmpty(repoPath: string): Promise<void> {
 }
 
 /**
- * Makes sure `repoPath` has a resolvable `HEAD` before Superset treats it as
+ * Makes sure `repoPath` has a resolvable `HEAD` before Organon treats it as
  * a usable project. A bare `git init` with nothing committed leaves HEAD
  * unborn, and `git worktree add` — which every workspace creation runs
  * through (see `resolveStartPoint` / `GIT_REFS.md`) — has no start point to
  * fork from and fails outright. `initEmptyRepo`/`initLocalRepoInPlace`
- * already avoid this for repos Superset creates from scratch; this covers a
+ * already avoid this for repos Organon creates from scratch; this covers a
  * repo a caller points us at that already exists but was never committed to.
  */
 async function ensureNotUnborn(repoPath: string): Promise<void> {

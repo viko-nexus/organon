@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { Shimmer } from "@superset/ui/ai-elements/shimmer";
-import { cn } from "@superset/ui/utils";
+import { Shimmer } from "@organon/ui/ai-elements/shimmer";
+import { cn } from "@organon/ui/utils";
 import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 

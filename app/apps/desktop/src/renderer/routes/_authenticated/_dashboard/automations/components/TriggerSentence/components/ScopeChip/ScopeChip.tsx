@@ -1,5 +1,5 @@
-import type { TriggerScope } from "@superset/shared/automation-triggers";
-import { Checkbox } from "@superset/ui/checkbox";
+import type { TriggerScope } from "@organon/shared/automation-triggers";
+import { Checkbox } from "@organon/ui/checkbox";
 import {
 	Command,
 	CommandEmpty,
@@ -7,9 +7,9 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from "@superset/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import { cn } from "@organon/ui/utils";
 import { useState } from "react";
 import { LuCheck, LuPlus, LuRefreshCw } from "react-icons/lu";
 import type { OptionGroupState } from "../../../providers/types";

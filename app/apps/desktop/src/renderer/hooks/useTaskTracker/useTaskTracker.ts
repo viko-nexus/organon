@@ -1,4 +1,4 @@
-import type { TaskTracker } from "@superset/db/enums";
+import type { TaskTracker } from "@organon/db/enums";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 

@@ -1,10 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
+import { errorMessage } from "@organon/i18n/errors";
 import {
 	getPluginByName,
 	organizationIdOfMarketplace,
-} from "@superset/shared/plugins";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/shared/plugins";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { INCLUDE_ORGANIZATION } from "renderer/hooks/usePluginCatalog";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";

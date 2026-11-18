@@ -1,1 +1,0 @@
-export { connectorNameFromRedirect } from "./connectorNameFromRedirect";

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { TerminalColors } from "@superset/shared/terminal-colors";
+import type { TerminalColors } from "@organon/shared/terminal-colors";
 import { TerminalColorAuthority } from "./TerminalColorAuthority";
 
 const dark = {

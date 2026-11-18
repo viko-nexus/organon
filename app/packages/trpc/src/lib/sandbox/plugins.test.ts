@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { db } from "@superset/db/client";
-import { members, pluginInstalls } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { members, pluginInstalls } from "@organon/db/schema";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";

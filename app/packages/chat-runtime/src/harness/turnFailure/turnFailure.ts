@@ -1,4 +1,4 @@
-import type { TurnFailureKind } from "@superset/chat/protocol";
+import type { TurnFailureKind } from "@organon/chat/protocol";
 
 export type TurnFailureSignal = {
 	message: string;

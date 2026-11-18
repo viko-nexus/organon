@@ -5,7 +5,7 @@ import {
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
+} from "@organon/ui/dialog";
 import type { ReactNode } from "react";
 import { usePresetIcon } from "renderer/assets/app-icons/preset-icons";
 import { ConnectorSection } from "../../ConnectorSection";
@@ -76,7 +76,7 @@ function DialogBody({
 	onConnected: () => void;
 }) {
 	const { t } = useLingui();
-	const supersetIcon = usePresetIcon("superset");
+	const organonIcon = usePresetIcon("organon");
 	const { connector, connections } = useConnector(slug, organizationId);
 	const name = connector?.displayName ?? slug;
 	// Already connected means this is a manage view. The trust copy answers
@@ -88,9 +88,9 @@ function DialogBody({
 		<>
 			<DialogHeader className="items-center gap-1 text-center sm:text-center">
 				<div className="mb-2 flex items-center justify-center gap-2.5">
-					{supersetIcon && (
+					{organonIcon && (
 						<img
-							src={supersetIcon}
+							src={organonIcon}
 							alt=""
 							className="size-12 rounded-xl object-cover"
 						/>
@@ -116,7 +116,7 @@ function DialogBody({
 					) : author ? (
 						t({ message: `Developed by ${author}` })
 					) : (
-						<Trans>Authorize Paradev to act on your behalf.</Trans>
+						<Trans>Authorize Organon to act on your behalf.</Trans>
 					)}
 				</DialogDescription>
 			</DialogHeader>
@@ -127,7 +127,7 @@ function DialogBody({
 						title={<Trans>You control the access</Trans>}
 						body={
 							<Trans>
-								Paradev only receives the permissions this connector asks for.
+								Organon only receives the permissions this connector asks for.
 								Disconnect at any time to revoke them.
 							</Trans>
 						}
@@ -153,7 +153,7 @@ function DialogBody({
 						title={<Trans>Credentials stay on the server</Trans>}
 						body={
 							<Trans>
-								Tokens are held by Paradev and attached to requests there. They
+								Tokens are held by Organon and attached to requests there. They
 								are never written into your local agent config.
 							</Trans>
 						}

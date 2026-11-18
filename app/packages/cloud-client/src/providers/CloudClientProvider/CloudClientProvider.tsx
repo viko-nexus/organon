@@ -1,4 +1,4 @@
-import type { AppRouter } from "@superset/trpc";
+import type { AppRouter } from "@organon/trpc";
 import type { TRPCClient } from "@trpc/client";
 import { createContext, type ReactNode, useContext } from "react";
 

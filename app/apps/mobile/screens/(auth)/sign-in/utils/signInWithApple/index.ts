@@ -1,1 +1,0 @@
-export { signInWithApple } from "./signInWithApple";

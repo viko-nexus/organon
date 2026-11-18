@@ -8,8 +8,8 @@ import { filterDashboardSidebarProjects } from "./filterDashboardSidebarProjects
 
 const projects = [
 	makeProject({
-		id: "p-superset",
-		name: "Superset",
+		id: "p-organon",
+		name: "Organon",
 		isCollapsed: true,
 		children: [
 			{
@@ -55,7 +55,7 @@ describe("filterDashboardSidebarProjects", () => {
 	it("keeps a name-matched project whole but expanded", () => {
 		const result = filterDashboardSidebarProjects(projects, "SUPER");
 		expect(result).toHaveLength(1);
-		expect(result[0]?.id).toBe("p-superset");
+		expect(result[0]?.id).toBe("p-organon");
 		expect(result[0]?.isCollapsed).toBe(false);
 		expect(result[0]?.children).toHaveLength(2);
 	});

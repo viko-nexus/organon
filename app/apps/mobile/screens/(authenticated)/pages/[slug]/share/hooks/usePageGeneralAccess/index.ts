@@ -1,1 +1,0 @@
-export { usePageGeneralAccess } from "./usePageGeneralAccess";

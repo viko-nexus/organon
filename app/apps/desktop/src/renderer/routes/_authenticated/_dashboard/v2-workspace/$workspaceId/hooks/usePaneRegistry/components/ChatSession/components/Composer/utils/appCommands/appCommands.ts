@@ -1,6 +1,6 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import type { ComposerActionContext } from "@superset/chat-ui/PromptInput";
+import type { ComposerActionContext } from "@organon/chat-ui/PromptInput";
 import {
 	Brain,
 	CalendarClock,

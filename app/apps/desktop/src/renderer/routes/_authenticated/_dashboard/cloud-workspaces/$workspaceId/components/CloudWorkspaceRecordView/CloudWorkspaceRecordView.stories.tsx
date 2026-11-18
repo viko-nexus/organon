@@ -40,9 +40,9 @@ const meta = {
 				{ id: "label-sidebar", name: "sidebar", color: "#3b82f6" },
 				{ id: "label-needs-review", name: "needs-review", color: null },
 			],
-			environmentName: "superset-dev",
+			environmentName: "organon-dev",
 			repositories: [
-				{ fullName: "superset-sh/superset", branch: "superset/lag-repro-01" },
+				{ fullName: "organon-sh/organon", branch: "organon/lag-repro-01" },
 			],
 			presence: [
 				{ ...avi, lastSeenAt: ago(3).getTime(), active: true },

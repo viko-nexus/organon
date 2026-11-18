@@ -3,8 +3,8 @@ import {
 	readBookkeeping,
 	type SessionSnapshot,
 	userMessageText,
-} from "@superset/chat/core";
-import { type Item, isKnownItem, type ToolCall } from "@superset/chat/protocol";
+} from "@organon/chat/core";
+import { type Item, isKnownItem, type ToolCall } from "@organon/chat/protocol";
 import { parseAttachmentTags } from "../../../../utils/attachmentTags";
 import { thoughtSummary } from "../../components/ReasoningRow/utils/thoughtSummary";
 import { textMatches } from "../textMatches";

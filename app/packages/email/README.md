@@ -1,6 +1,6 @@
-# @superset/email
+# @organon/email
 
-Email templates for Paradev, built with [React Email](https://react.email).
+Email templates for Organon, built with [React Email](https://react.email).
 
 ## Images in Email
 
@@ -12,7 +12,7 @@ Email templates for Paradev, built with [React Email](https://react.email).
    - Footer logo (`logo-full.png`): 446x83px (wordmark)
    - Social icons: 48x48px (displayed at 24x24 for retina)
 2. Place in `apps/marketing/public/assets/emails/`
-3. Images load from `https://paradev.com/assets/emails/` in production
+3. Images load from `https://github.com/viko-nexus/organon/assets/emails/` in production
 
 ### Environment Variables
 
@@ -27,7 +27,7 @@ NEXT_PUBLIC_MARKETING_URL=http://localhost:3002  # Marketing app port
 **For production:**
 Set in your deployment environment:
 ```bash
-NEXT_PUBLIC_MARKETING_URL=https://paradev.com
+NEXT_PUBLIC_MARKETING_URL=https://github.com/viko-nexus/organon
 ```
 
 **Note:** For actual email sending, the environment variable should be set in your API/backend service.
@@ -116,7 +116,7 @@ export default PasswordResetEmail;
 
 ```tsx
 // apps/api/src/routes/auth.ts
-import { WelcomeEmail } from "@superset/email/emails/welcome";
+import { WelcomeEmail } from "@organon/email/emails/welcome";
 import { render } from "@react-email/render";
 
 // Render to HTML
@@ -126,7 +126,7 @@ const html = render(<WelcomeEmail userName="Satya" />);
 await resend.emails.send({
   from: "noreply@superset.sh",
   to: user.email,
-  subject: "Welcome to Paradev!",
+  subject: "Welcome to Organon!",
   html,
 });
 ```
@@ -158,8 +158,8 @@ Primary and secondary button styles.
 
 **Example:**
 ```tsx
-<Button href="https://app.superset.sh">Get Started</Button>
-<Button href="https://paradev.com" variant="secondary">
+<Button href="http://127.0.0.1:4890">Get Started</Button>
+<Button href="https://github.com/viko-nexus/organon" variant="secondary">
   Learn More
 </Button>
 ```
@@ -211,7 +211,7 @@ Common transactional emails to add:
 To preview email templates during development:
 
 ```bash
-bun --filter=@superset/email dev
+bun --filter=@organon/email dev
 ```
 
 Then:

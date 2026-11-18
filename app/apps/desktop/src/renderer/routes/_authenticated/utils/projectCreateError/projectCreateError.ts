@@ -1,6 +1,6 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { errorMessage, rawErrorMessage } from "@superset/i18n/errors";
+import { i18n } from "@organon/i18n";
+import { errorMessage, rawErrorMessage } from "@organon/i18n/errors";
 
 export type GitEnvironmentReason =
 	| "COMMAND_LINE_TOOLS_MISSING"

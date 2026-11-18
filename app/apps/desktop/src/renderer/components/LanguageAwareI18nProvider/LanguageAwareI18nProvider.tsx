@@ -1,4 +1,4 @@
-import { I18nProvider } from "@superset/i18n/react";
+import { I18nProvider } from "@organon/i18n/react";
 import type { ReactNode } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 

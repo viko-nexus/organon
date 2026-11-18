@@ -1,6 +1,6 @@
 import type { DeviceClient } from "@expo/hub-client";
 import { Trans } from "@lingui/react/macro";
-import { formatDate } from "@superset/i18n/format";
+import { formatDate } from "@organon/i18n/format";
 import { ToolsSection } from "../ToolsSection";
 
 interface EventLogSectionProps {

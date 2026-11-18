@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
-import { cn } from "@superset/ui/utils";
+import { startableCloudEnvironments } from "@organon/shared/cloud-environments";
+import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { LuContainer, LuRefreshCw, LuSettings } from "react-icons/lu";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";

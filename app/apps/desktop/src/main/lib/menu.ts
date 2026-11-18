@@ -1,6 +1,6 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { COMPANY } from "@superset/shared/constants";
+import { i18n } from "@organon/i18n";
+import { COMPANY } from "@organon/shared/constants";
 import { app, BrowserWindow, Menu } from "electron";
 import { env } from "main/env.main";
 import { safeOpenExternal } from "main/lib/safe-url";

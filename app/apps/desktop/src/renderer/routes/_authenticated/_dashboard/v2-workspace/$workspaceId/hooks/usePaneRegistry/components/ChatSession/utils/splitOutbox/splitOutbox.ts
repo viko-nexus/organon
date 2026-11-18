@@ -1,5 +1,5 @@
-import type { OutboxEntry } from "@superset/chat/core";
-import type { UserMessage } from "@superset/chat/protocol";
+import type { OutboxEntry } from "@organon/chat/core";
+import type { UserMessage } from "@organon/chat/protocol";
 
 const NONE: UserMessage[] = [];
 

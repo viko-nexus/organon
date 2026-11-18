@@ -1,5 +1,5 @@
-import { WaveSpinner } from "@superset/ui/atoms/WaveSpinner";
-import { cn } from "@superset/ui/utils";
+import { WaveSpinner } from "@organon/ui/atoms/WaveSpinner";
+import { cn } from "@organon/ui/utils";
 import type { ReactNode } from "react";
 import { StatusIndicator } from "renderer/screens/main/components/StatusIndicator";
 import type { ActivePaneStatus } from "shared/tabs-types";

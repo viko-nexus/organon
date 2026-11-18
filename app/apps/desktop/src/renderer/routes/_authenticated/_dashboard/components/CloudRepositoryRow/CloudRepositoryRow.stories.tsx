@@ -12,7 +12,7 @@ const meta = {
 		),
 	],
 	args: {
-		fullName: "superset-sh/superset",
+		fullName: "organon-sh/organon",
 		onOpen: fn(),
 	},
 } satisfies Meta<typeof CloudRepositoryRow>;
@@ -24,10 +24,10 @@ export const Default: Story = {};
 
 export const LongName: Story = {
 	args: {
-		fullName: "superset-sh/superset-marketing-site-preview-deployments",
+		fullName: "organon-sh/organon-marketing-site-preview-deployments",
 	},
 };
 
 export const NoOwner: Story = {
-	args: { fullName: "superset" },
+	args: { fullName: "organon" },
 };

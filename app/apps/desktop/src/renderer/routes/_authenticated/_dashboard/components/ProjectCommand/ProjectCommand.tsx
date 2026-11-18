@@ -7,7 +7,7 @@ import {
 	CommandItem,
 	CommandList,
 	CommandSeparator,
-} from "@superset/ui/command";
+} from "@organon/ui/command";
 import { type KeyboardEvent, useState } from "react";
 import { LuCheck, LuPlus } from "react-icons/lu";
 import { SiLinear } from "react-icons/si";

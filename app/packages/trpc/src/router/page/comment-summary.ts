@@ -1,11 +1,11 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	pageCommentReads,
 	pageComments,
 	pageCommentThreads,
 	type SelectPageComment,
 	users,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	and,
 	count,

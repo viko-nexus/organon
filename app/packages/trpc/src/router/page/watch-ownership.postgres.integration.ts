@@ -5,8 +5,8 @@ const enabled = process.env.PAGE_WATCH_TEST_DATABASE_URL;
 const suite = enabled ? describe : describe.skip;
 
 suite("page watch ownership against isolated PostgreSQL", () => {
-	let db: typeof import("@superset/db/client").dbWs;
-	let schema: typeof import("@superset/db/schema");
+	let db: typeof import("@organon/db/client").dbWs;
+	let schema: typeof import("@organon/db/schema");
 	let watch: typeof import("./watch-ownership");
 	let pageId: string;
 	let threadId: string;
@@ -18,8 +18,8 @@ suite("page watch ownership against isolated PostgreSQL", () => {
 		if (!enabled) throw Error("An isolated test database is required");
 		process.env.DATABASE_URL = enabled;
 		process.env.DATABASE_URL_UNPOOLED = enabled;
-		({ dbWs: db } = await import("@superset/db/client"));
-		schema = await import("@superset/db/schema");
+		({ dbWs: db } = await import("@organon/db/client"));
+		schema = await import("@organon/db/schema");
 		watch = await import("./watch-ownership");
 		const [org] = await db
 			.select({ id: schema.organizations.id })

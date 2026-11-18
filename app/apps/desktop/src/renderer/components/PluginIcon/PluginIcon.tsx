@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { IconType } from "react-icons";
@@ -98,7 +98,7 @@ export function getPluginIconUrl(
 	pluginName: string,
 	isDark: boolean,
 ): string | undefined {
-	if (pluginName === "superset") return getPresetIcon("superset", isDark);
+	if (pluginName === "organon") return getPresetIcon("organon", isDark);
 	const artwork = ownEntry(IMAGE_ICONS, pluginName);
 	if (artwork !== undefined) return artwork;
 	const entry = ownEntry(PLUGIN_ICONS, pluginName);
@@ -132,14 +132,14 @@ export function PluginIcon({
 	iconUrl,
 	className,
 }: PluginIconProps) {
-	const supersetIcon = usePresetIcon("superset");
+	const organonIcon = usePresetIcon("organon");
 	const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
 	const size = className ?? "size-9";
 
-	if (pluginName === "superset") {
+	if (pluginName === "organon") {
 		return (
 			<img
-				src={supersetIcon}
+				src={organonIcon}
 				alt=""
 				className={cn("shrink-0 rounded-lg object-cover", size)}
 			/>

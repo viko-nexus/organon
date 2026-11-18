@@ -4,8 +4,8 @@ import {
 	withEnvironmentSetupSkill,
 } from "./environmentSetupPrompt";
 
-const URL = "https://app.superset.sh/environments/e1";
-const SET_UP = `Use the superset:environment skill to set up the cloud environment ${URL}. You are already in a box on that environment, so set it up here instead of starting another box.`;
+const URL = "http://127.0.0.1:4890/environments/e1";
+const SET_UP = `Use the organon:environment skill to set up the cloud environment ${URL}. You are already in a box on that environment, so set it up here instead of starting another box.`;
 
 describe("withEnvironmentSetupSkill", () => {
 	it("sends the user's message, then the setup request", () => {

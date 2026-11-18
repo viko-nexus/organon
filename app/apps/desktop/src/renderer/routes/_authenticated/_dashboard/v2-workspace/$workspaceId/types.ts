@@ -1,6 +1,6 @@
-import type { UserContent } from "@superset/chat/protocol";
-import type { WorkspaceStore } from "@superset/panes";
-import type { AgentIdentityId } from "@superset/shared/agent-catalog";
+import type { UserContent } from "@organon/chat/protocol";
+import type { WorkspaceStore } from "@organon/panes";
+import type { AgentIdentityId } from "@organon/shared/agent-catalog";
 import type { StoreApi } from "zustand/vanilla";
 export interface FilePosition {
 	line: number;
@@ -124,7 +124,7 @@ export interface ChatPaneData {
 	chatEffortId?: string;
 	chatModeId?: string;
 	chatTitle?: string;
-	/** A Paradev agent's session: the pane reads it from the agent session store, not the host. */
+	/** A Organon agent's session: the pane reads it from the agent session store, not the host. */
 	agentSession?: { id: string; agentName: string };
 }
 

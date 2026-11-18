@@ -1,4 +1,4 @@
-import type { TerminalColors } from "@superset/shared/terminal-colors";
+import type { TerminalColors } from "@organon/shared/terminal-colors";
 import type { TerminalModesSnapshot } from "../TerminalModes/index.ts";
 
 // Message schemas for the pty-daemon Unix socket protocol.

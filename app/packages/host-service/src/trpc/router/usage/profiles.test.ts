@@ -50,7 +50,7 @@ describe("claudeKeychainAccounts", () => {
 const roots: string[] = [];
 
 function tempProfile(): string {
-	const root = mkdtempSync(join(tmpdir(), "superset-usage-profile-"));
+	const root = mkdtempSync(join(tmpdir(), "organon-usage-profile-"));
 	roots.push(root);
 	return root;
 }

@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { users } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { users } from "@organon/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { nudge } from "../../lib/realtime";

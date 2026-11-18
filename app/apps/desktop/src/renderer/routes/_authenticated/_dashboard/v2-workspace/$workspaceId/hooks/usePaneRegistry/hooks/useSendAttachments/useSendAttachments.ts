@@ -1,4 +1,4 @@
-import { workspaceTrpc } from "@superset/workspace-client";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useCallback, useRef } from "react";
 import { createAttachmentDeps } from "../../utils/createAttachmentDeps";
 import { sendAttachmentsToWorkspace } from "../../utils/sendAttachmentsToWorkspace";

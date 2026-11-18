@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { MAX_PAGE_BYTES } from "@superset/shared/page-content-types";
+import { MAX_PAGE_BYTES } from "@organon/shared/page-content-types";
 import { MAX_PAGE_ASSET_BYTES, uploadPageFileSchema } from "./schema";
 
 const PAGE = "00000000-0000-4000-8000-000000000001";

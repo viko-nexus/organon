@@ -1,4 +1,4 @@
-import type { ActiveAgentStatus } from "@superset/shared/agent-status";
+import type { ActiveAgentStatus } from "@organon/shared/agent-status";
 import { desc, sql } from "drizzle-orm";
 import {
 	type AnyPgColumn,
@@ -816,7 +816,7 @@ export const environments = pgTable(
 		/** The sandbox bundle every workspace of this environment boots on: the newest `sandbox_bundles` row at create, moved by every release. */
 		bundleSha: text("bundle_sha").notNull(),
 		/**
-		 * The repository a workspace opens on. Its Paradev config is the one
+		 * The repository a workspace opens on. Its Organon config is the one
 		 * the box runs. Null only after the repository is removed from GitHub.
 		 */
 		primaryRepositoryId: uuid("primary_repository_id").references(
@@ -1097,7 +1097,7 @@ export const cloudWorkspaceRepositories = pgTable(
  * Plain-string tags on cloud workspaces: the sidebar's folder membership,
  * the same model as host-service `workspace_tags`. They live here rather
  * than in the sandbox's host.db because the sidebar files a box while it
- * sleeps. `tag` is stored already-normalized (`@superset/shared/workspace-tags`).
+ * sleeps. `tag` is stored already-normalized (`@organon/shared/workspace-tags`).
  * A tag belongs to whoever applied it, so one member's folders never appear
  * in a teammate's sidebar.
  */
@@ -1297,7 +1297,7 @@ export const cloudWorkspaceActivity = pgTable(
 export type InsertCloudWorkspaceActivity =
 	typeof cloudWorkspaceActivity.$inferInsert;
 
-/** Named task_projects because `projects` is already Superset's code projects. */
+/** Named task_projects because `projects` is already Organon's code projects. */
 export const taskProjects = pgTable(
 	"task_projects",
 	{
@@ -1741,7 +1741,7 @@ export const automations = pgTable(
 
 		// Workspace tags applied to each run's created workspace, so scheduled
 		// runs file themselves into the matching sidebar folders. Stored
-		// normalized (see @superset/shared/workspace-tags). Defaults to
+		// normalized (see @organon/shared/workspace-tags). Defaults to
 		// ["automation"] so every automation groups its runs out of the box;
 		// clearing the set in the editor is the opt-out.
 		tags: jsonb().$type<string[]>().notNull().default(["automation"]),
@@ -1859,7 +1859,7 @@ export const automationEvents = pgTable(
 			.references(() => organizations.id, { onDelete: "cascade" }),
 
 		// Text, not integration_provider: this must hold "webhook" and
-		// "superset", which have no connection behind them.
+		// "organon", which have no connection behind them.
 		integrationConnectionId: uuid("integration_connection_id"),
 
 		provider: text().notNull(),
@@ -1882,7 +1882,7 @@ export const automationEvents = pgTable(
 		payload: jsonb(),
 
 		// Provenance pointer, deliberately not a foreign key, so ingest stays
-		// prunable. Null for webhook and superset events.
+		// prunable. Null for webhook and organon events.
 		webhookEventId: uuid("webhook_event_id"),
 
 		receivedAt: timestamp("received_at", { withTimezone: true })

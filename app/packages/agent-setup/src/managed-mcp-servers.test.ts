@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { PluginMcpServerConfig } from "@superset/shared/plugins";
+import type { PluginMcpServerConfig } from "@organon/shared/plugins";
 import {
 	getPdevMcpConfigPath,
 	readExternallyConfiguredMcpServers,
@@ -18,15 +18,15 @@ import {
 
 const TEST_ROOT = path.join(
 	os.tmpdir(),
-	`superset-managed-mcp-${process.pid}-${Date.now()}`,
+	`organon-managed-mcp-${process.pid}-${Date.now()}`,
 );
 const HOME_DIR = path.join(TEST_ROOT, "home");
-const SUPERSET_HOME = path.join(TEST_ROOT, "superset-home");
+const ORGANON_HOME = path.join(TEST_ROOT, "organon-home");
 
 const claudeJson = path.join(HOME_DIR, ".claude.json");
 const codexToml = path.join(HOME_DIR, ".codex", "config.toml");
-const pdevJson = path.join(HOME_DIR, ".paradev", "agent", "mcp.json");
-const ledgerPath = path.join(SUPERSET_HOME, "plugins", "mcp-ledger.json");
+const pdevJson = path.join(HOME_DIR, ".organon", "agent", "mcp.json");
+const ledgerPath = path.join(ORGANON_HOME, "plugins", "mcp-ledger.json");
 
 const LINEAR: PluginMcpServerConfig = {
 	type: "http",
@@ -40,7 +40,7 @@ const PLAYWRIGHT: PluginMcpServerConfig = {
 function run(desired: Record<string, PluginMcpServerConfig>): void {
 	syncManagedMcpServers(desired, {
 		homeDir: HOME_DIR,
-		supersetHomeDir: SUPERSET_HOME,
+		organonHomeDir: ORGANON_HOME,
 	});
 }
 
@@ -50,7 +50,7 @@ function readClaude(): Record<string, unknown> {
 
 beforeEach(() => {
 	mkdirSync(HOME_DIR, { recursive: true });
-	mkdirSync(SUPERSET_HOME, { recursive: true });
+	mkdirSync(ORGANON_HOME, { recursive: true });
 });
 
 afterEach(() => {
@@ -175,12 +175,12 @@ describe("syncManagedMcpServers — pdev", () => {
 
 	it("writes HTTP auth helpers and stdio servers in pdev's global config", () => {
 		run({
-			linear: { ...LINEAR, headersHelper: "/bin/superset auth mcp-headers" },
+			linear: { ...LINEAR, headersHelper: "/bin/organon auth mcp-headers" },
 			playwright: PLAYWRIGHT,
 		});
 
 		expect(readPdev().mcpServers).toEqual({
-			linear: { ...LINEAR, headersHelper: "/bin/superset auth mcp-headers" },
+			linear: { ...LINEAR, headersHelper: "/bin/organon auth mcp-headers" },
 			playwright: { type: "stdio", ...PLAYWRIGHT },
 		});
 		const ledger = JSON.parse(readFileSync(ledgerPath, "utf-8"));
@@ -254,7 +254,7 @@ describe("syncManagedMcpServers — pdev", () => {
 			{ linear: LINEAR },
 			{
 				homeDir: HOME_DIR,
-				supersetHomeDir: SUPERSET_HOME,
+				organonHomeDir: ORGANON_HOME,
 				pdevAgentDir,
 			},
 		);
@@ -269,7 +269,7 @@ describe("syncManagedMcpServers — pdev", () => {
 		const agentDir = path.join(TEST_ROOT, "relative-agent");
 		const options = {
 			homeDir: HOME_DIR,
-			supersetHomeDir: SUPERSET_HOME,
+			organonHomeDir: ORGANON_HOME,
 			pdevAgentDir: path.relative(process.cwd(), agentDir),
 		};
 		const configPath = path.join(agentDir, "mcp.json");
@@ -280,7 +280,7 @@ describe("syncManagedMcpServers — pdev", () => {
 	});
 
 	it("saves Claude ownership and syncs Codex when pdev cannot be written", () => {
-		writeFileSync(path.join(HOME_DIR, ".paradev"), "not a directory");
+		writeFileSync(path.join(HOME_DIR, ".organon"), "not a directory");
 
 		expect(() => run({ linear: LINEAR })).toThrow();
 
@@ -312,7 +312,7 @@ describe("syncManagedMcpServers — pdev", () => {
 			);
 			process.env.PDEV_CODING_AGENT_DIR = "";
 			expect(getPdevMcpConfigPath()).toBe(
-				path.join(os.homedir(), ".paradev", "agent", "mcp.json"),
+				path.join(os.homedir(), ".organon", "agent", "mcp.json"),
 			);
 		} finally {
 			if (previous === undefined) delete process.env.PDEV_CODING_AGENT_DIR;
@@ -372,7 +372,7 @@ describe("syncManagedMcpServers — Codex", () => {
 		const content = readFileSync(codexToml, "utf-8");
 		expect(content).toContain('model = "gpt-5"');
 		expect(content).not.toContain("[mcp_servers.linear]");
-		expect(content).not.toContain("superset managed mcp servers");
+		expect(content).not.toContain("organon managed mcp servers");
 	});
 
 	it("deletes a file that held only the managed block", () => {
@@ -415,7 +415,7 @@ describe("syncManagedMcpServers — per-agent external scoping", () => {
 		expect(
 			readExternallyConfiguredMcpServers({
 				homeDir: HOME_DIR,
-				supersetHomeDir: SUPERSET_HOME,
+				organonHomeDir: ORGANON_HOME,
 			}),
 		).toEqual([
 			{ name: "custom", url: LINEAR.url, source: "Codex" },
@@ -438,7 +438,7 @@ describe("syncManagedMcpServers — per-agent external scoping", () => {
 		// Codex side stays the user's single table, no managed block added.
 		const content = readFileSync(codexToml, "utf-8");
 		expect(content.match(/\[mcp_servers\.linear\]/g)?.length).toBe(1);
-		expect(content).not.toContain("superset managed mcp servers");
+		expect(content).not.toContain("organon managed mcp servers");
 	});
 
 	it("a user-scope server suppresses Claude but not Codex", () => {
@@ -496,7 +496,7 @@ describe("readExternallyConfiguredMcpServers", () => {
 	function readExternal() {
 		return readExternallyConfiguredMcpServers({
 			homeDir: HOME_DIR,
-			supersetHomeDir: SUPERSET_HOME,
+			organonHomeDir: ORGANON_HOME,
 		});
 	}
 

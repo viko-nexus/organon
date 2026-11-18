@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@superset/shared/constants";
+import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@organon/shared/constants";
 import {
 	CODEX_AUTH_PATH,
 	deriveSandboxCredentials,

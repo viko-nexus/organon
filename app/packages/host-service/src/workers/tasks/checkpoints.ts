@@ -14,7 +14,7 @@ import type {
 	TurnChangedFile,
 	TurnChanges,
 	TurnUndoResult,
-} from "@superset/chat-runtime";
+} from "@organon/chat-runtime";
 import type { SimpleGit } from "simple-git";
 import { createUserSimpleGit } from "../../runtime/git/simple-git.ts";
 import { defineWorkerTask } from "../define-worker-task.ts";
@@ -23,12 +23,12 @@ const GIT_TIMEOUT_MS = 15_000;
 const PATH_BATCH = 200;
 const REGULAR_FILE_MODES = new Set(["100644", "100755"]);
 const CHECKPOINT_IDENTITY = {
-	GIT_AUTHOR_NAME: "Superset",
-	GIT_AUTHOR_EMAIL: "checkpoints@superset.sh",
-	GIT_COMMITTER_NAME: "Superset",
-	GIT_COMMITTER_EMAIL: "checkpoints@superset.sh",
+	GIT_AUTHOR_NAME: "Organon",
+	GIT_AUTHOR_EMAIL: "checkpoints@organon.localhost",
+	GIT_COMMITTER_NAME: "Organon",
+	GIT_COMMITTER_EMAIL: "checkpoints@organon.localhost",
 };
-export const SHARED_TURN_TRAILER = "Superset-Shared-Turn: true";
+export const SHARED_TURN_TRAILER = "Organon-Shared-Turn: true";
 
 export type TurnSnapshot = "before" | "after" | "live" | "undone";
 
@@ -37,7 +37,7 @@ function refSegment(id: string): string {
 }
 
 function turnBase(sessionId: string, turnId: string): string {
-	return `refs/superset/chat-turns/${refSegment(sessionId)}/${refSegment(turnId)}`;
+	return `refs/organon/chat-turns/${refSegment(sessionId)}/${refSegment(turnId)}`;
 }
 
 /**
@@ -45,7 +45,7 @@ function turnBase(sessionId: string, turnId: string): string {
  * turn's first tool call, both of which survive a resume.
  */
 function anchorBase(harnessSessionId: string, anchorItemId: string): string {
-	return `refs/superset/chat-turns/by-call/${refSegment(harnessSessionId)}/${refSegment(anchorItemId)}`;
+	return `refs/organon/chat-turns/by-call/${refSegment(harnessSessionId)}/${refSegment(anchorItemId)}`;
 }
 
 export function turnRef(
@@ -106,7 +106,7 @@ async function repoAt(cwd: string): Promise<Repo | null> {
 			"--git-path",
 			"index",
 			"--git-path",
-			"superset-checkpoint-index",
+			"organon-checkpoint-index",
 		])
 		.then((out) => out.trim().split("\n"))
 		.catch(() => []);
@@ -144,7 +144,7 @@ async function withScratchIndex<T>(
 	run: (git: SimpleGit) => Promise<T>,
 	abort?: AbortSignal,
 ): Promise<T> {
-	const dir = await mkdtemp(join(tmpdir(), "superset-checkpoint-"));
+	const dir = await mkdtemp(join(tmpdir(), "organon-checkpoint-"));
 	const index = join(dir, "index");
 	try {
 		await seedIndex(repo.index, index);
@@ -486,7 +486,7 @@ async function undoneCommit(
 				"-p",
 				before,
 				"-m",
-				"superset chat turn undone",
+				"organon chat turn undone",
 			])
 		).trim();
 	});
@@ -587,7 +587,7 @@ export const checkpointChangesTask = defineWorkerTask<
 		const stillRunning = live && after === null;
 		if (stillRunning) {
 			after = await withSnapshotIndex(repo, (scratch) =>
-				snapshotCommit(scratch, `superset chat turn ${turnId} live`),
+				snapshotCommit(scratch, `organon chat turn ${turnId} live`),
 			);
 			await git.raw(["update-ref", `${base}/live`, after]);
 		}

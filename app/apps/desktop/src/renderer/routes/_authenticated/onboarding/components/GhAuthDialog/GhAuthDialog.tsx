@@ -1,12 +1,12 @@
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Spinner } from "@superset/ui/spinner";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dialog";
+import { Spinner } from "@organon/ui/spinner";
+import { cn } from "@organon/ui/utils";
 import { useEffect, useRef, useState } from "react";
 import {
 	LuArrowUpRight,

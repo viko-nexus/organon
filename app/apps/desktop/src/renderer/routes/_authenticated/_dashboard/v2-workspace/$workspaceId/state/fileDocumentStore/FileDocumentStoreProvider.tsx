@@ -1,5 +1,5 @@
-import type { WorkspaceStore } from "@superset/panes";
-import type { FsWatchEvent } from "@superset/workspace-fs/client";
+import type { WorkspaceStore } from "@organon/panes";
+import type { FsWatchEvent } from "@organon/workspace-fs/client";
 import { type ReactNode, useCallback } from "react";
 import { useWorkspaceEvent } from "renderer/hooks/host-service/useWorkspaceEvent";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider";

@@ -1,4 +1,4 @@
-import { resolveProjectConfigDirName } from "@superset/shared/project-config/dir";
+import { resolveProjectConfigDirName } from "@organon/shared/project-config/dir";
 import type { ApiClient } from "../../types";
 import { describeProjectConfigSources } from "./config";
 

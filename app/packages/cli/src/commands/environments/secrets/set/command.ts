@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
-import { boolean, CLIError, positional, string } from "@superset/cli-framework";
-import { isCloudWorkspaceIgnoredEnvName } from "@superset/shared/agent-credentials";
-import { parseEnvContent } from "@superset/shared/env-file";
+import { boolean, CLIError, positional, string } from "@organon/cli-framework";
+import { isCloudWorkspaceIgnoredEnvName } from "@organon/shared/agent-credentials";
+import { parseEnvContent } from "@organon/shared/env-file";
 import { command } from "../../../../lib/command";
 import { resolveEnvironment } from "../../../../lib/environments";
 import { type EnvFilePlan, planEnvFile } from "./planEnvFile";
@@ -30,13 +30,13 @@ export default command({
 			"Store it readable in settings instead of as a secret",
 		),
 		environment: string().desc(
-			"Environment ID (see: superset environments list); required when the organization has several",
+			"Environment ID (see: organon environments list); required when the organization has several",
 		),
 	},
 	run: async ({ ctx, args, options }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 		const name = args.name as string | undefined;
 		if (options.envFile && (name || options.body)) {
@@ -72,7 +72,7 @@ export default command({
 			if (value === undefined) {
 				throw new CLIError(
 					"No value given",
-					`Pass --body, or pipe it: printf '%s' "$VALUE" | superset environments secrets set ${name}`,
+					`Pass --body, or pipe it: printf '%s' "$VALUE" | organon environments secrets set ${name}`,
 				);
 			}
 			entries = [{ key: name as string, value }];
@@ -97,7 +97,7 @@ export default command({
 			...(agentKeys.length === 0
 				? []
 				: [
-						`Cloud workspaces ignore ${agentKeys.join(", ")}. Sign agents in with: superset connections agents set <agent>`,
+						`Cloud workspaces ignore ${agentKeys.join(", ")}. Sign agents in with: organon connections agents set <agent>`,
 					]),
 			...skipped.map((entry) => `Skipped ${entry.key}: ${entry.reason}`),
 		];

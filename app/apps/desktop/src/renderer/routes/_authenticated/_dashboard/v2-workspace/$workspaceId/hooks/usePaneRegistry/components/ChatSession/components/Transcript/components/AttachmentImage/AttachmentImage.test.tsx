@@ -1,6 +1,6 @@
 import { afterAll, afterEach, describe, expect, test } from "bun:test";
-import type { AppRouter } from "@superset/host-service/trpc";
-import { MAX_CHAT_IMAGE_BYTES } from "@superset/shared/attachment-limits";
+import type { AppRouter } from "@organon/host-service/trpc";
+import { MAX_CHAT_IMAGE_BYTES } from "@organon/shared/attachment-limits";
 import type { TRPCLink } from "@trpc/client";
 
 const reactActGlobal = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -12,7 +12,7 @@ const { cleanup, fireEvent, render, waitFor, within } = await import(
 const { QueryClient } = await import("@tanstack/react-query");
 const { TRPCClientError } = await import("@trpc/client");
 const { observable } = await import("@trpc/server/observable");
-const { workspaceTrpc } = await import("@superset/workspace-client");
+const { workspaceTrpc } = await import("@organon/workspace-client");
 const { electronTrpc } = await import("renderer/lib/electron-trpc");
 const { ChatPaneActionsProvider } = await import(
 	"../../../../providers/ChatPaneActionsProvider"
@@ -29,7 +29,7 @@ afterAll(() => {
 });
 
 const THUMBNAIL_CAP = 5 * 1024 * 1024;
-const PATH = ".superset/attachments/big.png";
+const PATH = ".organon/attachments/big.png";
 const image = {
 	id: galleryImageId("m1", PATH),
 	path: PATH,

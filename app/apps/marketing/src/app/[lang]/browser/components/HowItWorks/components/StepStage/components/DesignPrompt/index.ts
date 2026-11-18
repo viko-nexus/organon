@@ -1,1 +1,0 @@
-export { DesignPrompt } from "./DesignPrompt";

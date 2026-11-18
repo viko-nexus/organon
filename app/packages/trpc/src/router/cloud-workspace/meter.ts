@@ -1,18 +1,18 @@
 import { randomUUID } from "node:crypto";
-import * as Sentry from "@sentry/core";
-import { autumnClient, billingUsesAutumn } from "@superset/auth/autumn";
+import { autumnClient, billingUsesAutumn } from "@organon/auth/autumn";
 import {
 	ACTIVE_CPU_MINUTES_FEATURE_ID,
 	BOX_GB_MINUTES_FEATURE_ID,
 	ensureAutumnCustomer,
-} from "@superset/auth/billing";
-import { db } from "@superset/db/client";
+} from "@organon/auth/billing";
+import { db } from "@organon/db/client";
 import {
 	cloudWorkspaceBoots,
 	cloudWorkspaces,
 	users,
-} from "@superset/db/schema";
-import { CLOUD_USAGE_REFUSAL_KEYS } from "@superset/shared/billing";
+} from "@organon/db/schema";
+import { CLOUD_USAGE_REFUSAL_KEYS } from "@organon/shared/billing";
+import * as Sentry from "@sentry/core";
 import { AutumnError } from "autumn-js";
 import { and, eq, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { userError } from "../../i18n-error";

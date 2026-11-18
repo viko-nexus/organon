@@ -1,4 +1,4 @@
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import { type ApiClient, ApiHttpError } from "../api-client";
 import { environmentLimitHint } from "./environmentLimitHint";
 
@@ -61,7 +61,7 @@ export async function promoteWorkspace({
 		}
 		throw new CLIError(
 			`The snapshot did not finish in ${Math.round(pollTimeoutMs / 60_000)} minutes`,
-			"Check with: superset environments list",
+			"Check with: organon environments list",
 		);
 	};
 

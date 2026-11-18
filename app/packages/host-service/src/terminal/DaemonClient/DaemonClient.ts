@@ -1,4 +1,4 @@
-import type { TerminalColors } from "@superset/shared/terminal-colors";
+import type { TerminalColors } from "@organon/shared/terminal-colors";
 // Client for the pty-daemon Unix-socket protocol.
 //
 // host-service holds a single long-lived DaemonClient. PTYs are owned by the
@@ -24,8 +24,8 @@ import {
 	type ServerMessage,
 	type SessionInfo,
 	type SessionMeta,
-} from "@superset/pty-daemon/protocol";
-import type { TerminalModesSnapshot } from "@superset/pty-daemon/terminal-modes";
+} from "@organon/pty-daemon/protocol";
+import type { TerminalModesSnapshot } from "@organon/pty-daemon/terminal-modes";
 import { ReplayCompletion } from "./utils/ReplayCompletion/index.ts";
 
 /**

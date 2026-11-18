@@ -1,4 +1,4 @@
-import type { StoredItem } from "@superset/chat/core";
+import type { StoredItem } from "@organon/chat/core";
 
 export function hasUserMessage(items: ReadonlyMap<string, StoredItem>) {
 	for (const { item } of items.values()) {

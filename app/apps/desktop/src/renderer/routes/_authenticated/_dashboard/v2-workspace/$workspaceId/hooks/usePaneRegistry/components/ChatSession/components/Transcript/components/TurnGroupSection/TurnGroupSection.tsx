@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import type { OutboxEntry, SessionSnapshot } from "@superset/chat/core";
-import { approvalAsker, displayText } from "@superset/chat/core";
+import type { OutboxEntry, SessionSnapshot } from "@organon/chat/core";
+import { approvalAsker, displayText } from "@organon/chat/core";
 import type {
 	ApprovalRequest,
 	AvailableCommand,
@@ -8,8 +8,8 @@ import type {
 	Item,
 	ToolCall,
 	UserMessage,
-} from "@superset/chat/protocol";
-import { isImageAttachment } from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
+import { isImageAttachment } from "@organon/chat/protocol";
 import type { ReactNode } from "react";
 import type { PageLink } from "../../../../../../utils/pageLinks";
 import type { ChatForkTarget } from "../../../../types";

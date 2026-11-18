@@ -1,4 +1,4 @@
-import type { WorkspaceStore } from "@superset/panes";
+import type { WorkspaceStore } from "@organon/panes";
 import { env } from "renderer/env.renderer";
 import {
 	type FolderLinkAction,
@@ -12,7 +12,7 @@ import {
 	pullRequestRefFromBareUrl,
 	pullRequestRefFromUrl,
 } from "renderer/lib/github/pullRequestRef";
-import { parseSupersetPageUrl } from "renderer/lib/parseSupersetPageUrl";
+import { parseOrganonPageUrl } from "renderer/lib/parseOrganonPageUrl";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import type { RightPaneLinkTarget } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/providers/RightPaneLinkTargetProvider";
 import type {
@@ -120,7 +120,7 @@ export function runUrlLinkAction(
 		openPullRequestPane(deps, pullRequest, action);
 		return;
 	}
-	const pageSlug = parseSupersetPageUrl(url, env.NEXT_PUBLIC_WEB_URL);
+	const pageSlug = parseOrganonPageUrl(url, env.NEXT_PUBLIC_WEB_URL);
 	if (deps.rightPane) {
 		deps.rightPane.reveal();
 		if (pageSlug) {

@@ -15,7 +15,7 @@ const dirs: string[] = [];
 function root() {
 	const dir = mkdtempSync(join(tmpdir(), "install-lock-"));
 	dirs.push(dir);
-	return join(dir, "superset");
+	return join(dir, "organon");
 }
 afterEach(() => {
 	for (const dir of dirs.splice(0))

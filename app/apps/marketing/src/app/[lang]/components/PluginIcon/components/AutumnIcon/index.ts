@@ -1,1 +1,0 @@
-export { AutumnIcon } from "./AutumnIcon";

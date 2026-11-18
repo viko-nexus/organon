@@ -1,5 +1,5 @@
-import { type TurnGroup, userMessageText } from "@superset/chat/core";
-import type { UserMessage } from "@superset/chat/protocol";
+import { type TurnGroup, userMessageText } from "@organon/chat/core";
+import type { UserMessage } from "@organon/chat/protocol";
 
 /** The last turn's prompt, as sent, when the agent did nothing with it; otherwise undefined. */
 export function unrunPrompt(groups: TurnGroup[]): string | undefined {

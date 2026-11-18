@@ -5,7 +5,7 @@ import command from "./command";
 const show = mock(async () => ({ shown: true }));
 withLocalHostService("org-1", { "notifications.show": show as never });
 
-const ENV_KEYS = ["SUPERSET_WORKSPACE_ID", "SUPERSET_TERMINAL_ID"] as const;
+const ENV_KEYS = ["ORGANON_WORKSPACE_ID", "ORGANON_TERMINAL_ID"] as const;
 const saved = ENV_KEYS.map((key) => process.env[key]);
 
 function invoke(options: Record<string, unknown> = {}) {
@@ -19,8 +19,8 @@ function invoke(options: Record<string, unknown> = {}) {
 
 beforeEach(() => {
 	show.mockClear();
-	process.env.SUPERSET_WORKSPACE_ID = "ws-env";
-	process.env.SUPERSET_TERMINAL_ID = "term-env";
+	process.env.ORGANON_WORKSPACE_ID = "ws-env";
+	process.env.ORGANON_TERMINAL_ID = "term-env";
 });
 
 afterEach(() => {
@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 describe("notifications show", () => {
-	test("from a Paradev terminal, a click opens the calling terminal", async () => {
+	test("from a Organon terminal, a click opens the calling terminal", async () => {
 		await invoke({ body: "12 passed", sound: true });
 		expect(show).toHaveBeenLastCalledWith({
 			title: "Tests pass",

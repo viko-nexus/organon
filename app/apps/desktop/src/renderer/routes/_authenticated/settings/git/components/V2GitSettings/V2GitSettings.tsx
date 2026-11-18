@@ -1,10 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
+import { errorMessage } from "@organon/i18n/errors";
 import {
 	type BranchPrefixMode,
 	resolveBranchPrefix,
-} from "@superset/shared/workspace-launch";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/shared/workspace-launch";
+import { toast } from "@organon/ui/sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo } from "react";

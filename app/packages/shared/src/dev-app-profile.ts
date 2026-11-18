@@ -10,7 +10,7 @@ import path from "node:path";
  */
 
 /** `productName` in apps/desktop/package.json — what Electron names the app. */
-const APP_NAME = "Superset";
+const APP_NAME = "Organon";
 
 /** Prefix shared by every per-workspace dev profile. */
 const DEV_PROFILE_PREFIX = `${APP_NAME} (`;
@@ -45,22 +45,22 @@ export function workspaceDevAppProfileDirName({
 }): string {
 	const id = workspaceId?.trim();
 	const identity = id ? `id:${id}` : `path:${path.resolve(appPath)}`;
-	return `Superset Dev Workspace (${createHash("sha256").update(identity).digest("hex")})`;
+	return `Organon Dev Workspace (${createHash("sha256").update(identity).digest("hex")})`;
 }
 
 /**
  * True for a directory that is a per-workspace dev profile and safe to remove.
  *
- * Deliberately a prefix test rather than a `Superset (…)` shape test: workspace
+ * Deliberately a prefix test rather than a `Organon (…)` shape test: workspace
  * names have carried newlines and stray characters, so profiles like
- * `Superset (satyapatel@host:~` exist on disk with no closing paren and are
+ * `Organon (satyapatel@host:~` exist on disk with no closing paren and are
  * just as stranded. The prefix alone can never match an installed build.
  */
 export function isDevAppProfileDirName(name: string): boolean {
 	if (INSTALLED_APP_PROFILE_DIR_NAMES.has(name)) return false;
 	if (
 		!name.startsWith(DEV_PROFILE_PREFIX) &&
-		!/^Superset Dev Workspace \([a-f0-9]{64}\)$/.test(name)
+		!/^Organon Dev Workspace \([a-f0-9]{64}\)$/.test(name)
 	)
 		return false;
 	// Must stay one path segment: a workspace name carrying a separator (or a

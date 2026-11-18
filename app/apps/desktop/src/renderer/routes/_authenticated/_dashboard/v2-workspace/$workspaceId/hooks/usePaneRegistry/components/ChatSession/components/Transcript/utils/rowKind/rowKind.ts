@@ -1,5 +1,5 @@
-import type { Item, KnownItem } from "@superset/chat/protocol";
-import { isKnownItem } from "@superset/chat/protocol";
+import type { Item, KnownItem } from "@organon/chat/protocol";
+import { isKnownItem } from "@organon/chat/protocol";
 
 type RowKind = KnownItem["kind"] | "unknown";
 

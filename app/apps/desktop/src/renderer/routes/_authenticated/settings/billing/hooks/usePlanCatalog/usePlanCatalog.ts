@@ -1,7 +1,7 @@
 import {
 	type AutumnCatalogPlan,
 	planCatalogFromAutumn,
-} from "@superset/shared/billing";
+} from "@organon/shared/billing";
 import { useQuery } from "@tanstack/react-query";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";

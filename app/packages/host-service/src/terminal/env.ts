@@ -11,17 +11,17 @@ export type {
 	ShellLaunchParams,
 } from "./shell-launch.ts";
 export {
+	getOrganonShellPaths,
 	getShellBootstrapEnv,
 	getShellLaunchArgs,
-	getSupersetShellPaths,
 	resolveLaunchShell,
 	shellLaunchExpectsReadyMarker,
 } from "./shell-launch.ts";
 
 import fs from "node:fs";
 import os from "node:os";
-import { resolveAppHomeDir } from "@superset/agent-setup";
-import { TERMINAL_IDENTITY_ENV_KEYS } from "@superset/shared/constants";
+import { resolveAppHomeDir } from "@organon/agent-setup";
+import { TERMINAL_IDENTITY_ENV_KEYS } from "@organon/shared/constants";
 import { getManagedEnv } from "../runtime/sandbox-managed-env/sandbox-managed-env.ts";
 import {
 	augmentPathForMacOS,
@@ -185,7 +185,7 @@ export function normalizeUtf8Locale(baseEnv: Record<string, string>): string {
 interface BuildV2TerminalEnvParams {
 	baseEnv: Record<string, string>;
 	shell: string;
-	supersetHomeDir: string;
+	organonHomeDir: string;
 	organizationId: string;
 	themeType?: "dark" | "light";
 	cwd: string;
@@ -193,7 +193,7 @@ interface BuildV2TerminalEnvParams {
 	workspaceId: string;
 	workspacePath: string;
 	rootPath: string;
-	supersetEnv: "development" | "production";
+	organonEnv: "development" | "production";
 	/**
 	 * tRPC URL for the host-service notifications.hook mutation.
 	 * Endpoint is unauthenticated by design — it broadcasts chimes and
@@ -222,7 +222,7 @@ export function buildHostLaunchEnv(params: {
 	return buildV2TerminalEnv({
 		baseEnv,
 		shell: resolveLaunchShell(baseEnv),
-		supersetHomeDir: resolveAppHomeDir(),
+		organonHomeDir: resolveAppHomeDir(),
 		organizationId: process.env.ORGANIZATION_ID || "",
 		themeType: params.themeType,
 		cwd: params.cwd,
@@ -230,7 +230,7 @@ export function buildHostLaunchEnv(params: {
 		workspaceId: params.workspaceId,
 		workspacePath: params.workspacePath,
 		rootPath: params.rootPath,
-		supersetEnv:
+		organonEnv:
 			process.env.NODE_ENV === "development" ? "development" : "production",
 		hostAgentHookUrl: params.hostAgentHookUrl,
 	});
@@ -246,7 +246,7 @@ export function buildV2TerminalEnv(
 	const {
 		baseEnv,
 		shell,
-		supersetHomeDir,
+		organonHomeDir,
 		organizationId,
 		themeType,
 		cwd,
@@ -254,7 +254,7 @@ export function buildV2TerminalEnv(
 		workspaceId,
 		workspacePath,
 		rootPath,
-		supersetEnv,
+		organonEnv,
 		hostAgentHookUrl,
 	} = params;
 
@@ -262,7 +262,7 @@ export function buildV2TerminalEnv(
 	// to guarantee no runtime keys reach PTYs regardless of call site
 	const env = stripTerminalRuntimeEnv(baseEnv);
 
-	Object.assign(env, getShellBootstrapEnv({ shell, baseEnv, supersetHomeDir }));
+	Object.assign(env, getShellBootstrapEnv({ shell, baseEnv, organonHomeDir }));
 
 	env.TERM = "xterm-256color";
 	env.SHELL = shell;
@@ -278,39 +278,39 @@ export function buildV2TerminalEnv(
 	env.LANG = normalizeUtf8Locale(baseEnv);
 	env.PWD = cwd;
 
-	env.SUPERSET_TERMINAL_ID = terminalId;
+	env.ORGANON_TERMINAL_ID = terminalId;
 	// Scope CLI commands launched in this terminal to the same organization as
 	// the org-specific host-service that owns the workspace. This is routing
 	// metadata, not a credential; the CLI still uses its own authenticated
 	// session, but no longer consults that session's unrelated active-org choice.
 	if (organizationId) {
-		env.SUPERSET_ORGANIZATION_ID = organizationId;
+		env.ORGANON_ORGANIZATION_ID = organizationId;
 	}
-	env.SUPERSET_WORKSPACE_ID = workspaceId;
-	// In a cloud workspace, say so and say which: `superset` here authenticates
+	env.ORGANON_WORKSPACE_ID = workspaceId;
+	// In a cloud workspace, say so and say which: `organon` here authenticates
 	// as the workspace rather than a person, and an agent asked to reach its
 	// own box needs the id it was provisioned for.
-	if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") {
-		const sandboxWorkspaceId = process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
+	if (process.env.ORGANON_HOST_RUN_MODE === "sandbox") {
+		const sandboxWorkspaceId = process.env.ORGANON_SANDBOX_WORKSPACE_ID;
 		if (sandboxWorkspaceId) {
-			env.SUPERSET_SANDBOX_WORKSPACE_ID = sandboxWorkspaceId;
+			env.ORGANON_SANDBOX_WORKSPACE_ID = sandboxWorkspaceId;
 		}
 	}
-	env.SUPERSET_WORKSPACE_PATH = workspacePath;
-	env.SUPERSET_ROOT_PATH = rootPath;
-	env.SUPERSET_ENV = supersetEnv;
+	env.ORGANON_WORKSPACE_PATH = workspacePath;
+	env.ORGANON_ROOT_PATH = rootPath;
+	env.ORGANON_ENV = organonEnv;
 	// v2 hooks post here; without it the notify-hook script finds the
 	// host-service through the host manifests. No auth token: the endpoint is
 	// unauthenticated by design (chimes plus an idempotent linked-task nudge).
 	if (hostAgentHookUrl) {
-		env.SUPERSET_HOST_AGENT_HOOK_URL = hostAgentHookUrl;
+		env.ORGANON_HOST_AGENT_HOOK_URL = hostAgentHookUrl;
 	}
 
-	if (supersetHomeDir) {
-		env.SUPERSET_HOME_DIR = supersetHomeDir;
+	if (organonHomeDir) {
+		env.ORGANON_HOME_DIR = organonHomeDir;
 	}
 
-	if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") {
+	if (process.env.ORGANON_HOST_RUN_MODE === "sandbox") {
 		// The environment's variables and the credential placeholders arrive
 		// from the control plane after boot and live only in memory; a terminal
 		// opened before the first push gets none, and the next one gets them.

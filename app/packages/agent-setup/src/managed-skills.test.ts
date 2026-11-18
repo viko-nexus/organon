@@ -19,18 +19,18 @@ import {
 
 const TEST_ROOT = path.join(
 	os.tmpdir(),
-	`superset-managed-skills-${process.pid}-${Date.now()}`,
+	`organon-managed-skills-${process.pid}-${Date.now()}`,
 );
 const HOME_DIR = path.join(TEST_ROOT, "home");
 const TEMPLATES_DIR = path.join(TEST_ROOT, "templates");
 const BUNDLED_PLUGIN = path.join(TEMPLATES_DIR, "plugin");
 
-const SUPERSET_HOME = path.join(TEST_ROOT, "superset");
+const ORGANON_HOME = path.join(TEST_ROOT, "organon");
 
 const claudeSkills = path.join(HOME_DIR, ".claude", "skills");
-const claudePlugin = path.join(claudeSkills, "superset");
+const claudePlugin = path.join(claudeSkills, "organon");
 const agentsSkills = path.join(HOME_DIR, ".agents", "skills");
-const commandsDir = path.join(HOME_DIR, ".agents", "commands", "superset");
+const commandsDir = path.join(HOME_DIR, ".agents", "commands", "organon");
 
 function skillMd(name: string): string {
 	return `---\nname: ${name}\ndescription: test ${name} skill\n---\n\n# ${name} body\n`;
@@ -40,7 +40,7 @@ function seedBundledPlugin(): void {
 	mkdirSync(path.join(BUNDLED_PLUGIN, ".claude-plugin"), { recursive: true });
 	writeFileSync(
 		path.join(BUNDLED_PLUGIN, ".claude-plugin", "plugin.json"),
-		JSON.stringify({ name: "superset", version: "0.3.0" }),
+		JSON.stringify({ name: "organon", version: "0.3.0" }),
 	);
 	for (const name of ["feedback", "10x", "orchestrate"]) {
 		const dir = path.join(BUNDLED_PLUGIN, "skills", name);
@@ -96,12 +96,12 @@ function seedMarketplacePlugin(
 
 /**
  * The ledger this file writes and reads. Named explicitly rather than resolved
- * from SUPERSET_HOME_DIR: sibling files in the same process move that variable
+ * from ORGANON_HOME_DIR: sibling files in the same process move that variable
  * in their own hooks, and one landing between this write and the read under
  * test sends the reader to a home with no ledger in it.
  */
 const INSTALLED_PLUGINS_FILE = path.join(
-	SUPERSET_HOME,
+	ORGANON_HOME,
 	"plugins",
 	"installed_plugins.json",
 );
@@ -109,7 +109,7 @@ const INSTALLED_PLUGINS_FILE = path.join(
 function writeInstalledPlugins(
 	plugins: readonly Record<string, unknown>[],
 ): void {
-	const dir = path.join(SUPERSET_HOME, "plugins");
+	const dir = path.join(ORGANON_HOME, "plugins");
 	mkdirSync(dir, { recursive: true });
 	writeFileSync(
 		path.join(dir, "installed_plugins.json"),
@@ -121,11 +121,11 @@ beforeEach(() => {
 	rmSync(TEST_ROOT, { recursive: true, force: true });
 	seedBundledPlugin();
 	mkdirSync(HOME_DIR, { recursive: true });
-	process.env.SUPERSET_HOME_DIR = SUPERSET_HOME;
+	process.env.ORGANON_HOME_DIR = ORGANON_HOME;
 });
 
 afterEach(() => {
-	delete process.env.SUPERSET_HOME_DIR;
+	delete process.env.ORGANON_HOME_DIR;
 	rmSync(TEST_ROOT, { recursive: true, force: true });
 });
 
@@ -144,11 +144,8 @@ describe("withManagedMarker", () => {
 
 describe("setFrontmatterName", () => {
 	it("rewrites only the frontmatter name", () => {
-		const renamed = setFrontmatterName(
-			skillMd("feedback"),
-			"superset-feedback",
-		);
-		expect(renamed).toContain("name: superset-feedback");
+		const renamed = setFrontmatterName(skillMd("feedback"), "organon-feedback");
+		expect(renamed).toContain("name: organon-feedback");
 		expect(renamed).toContain("# feedback body");
 	});
 });
@@ -164,7 +161,7 @@ describe("createManagedSkills", () => {
 					"utf-8",
 				),
 			).name,
-		).toBe("superset");
+		).toBe("organon");
 		for (const name of ["feedback", "10x", "orchestrate"]) {
 			expect(
 				readFileSync(
@@ -193,9 +190,9 @@ describe("createManagedSkills", () => {
 		await run();
 
 		for (const dirName of [
-			"superset-feedback",
-			"superset-10x",
-			"superset-orchestrate",
+			"organon-feedback",
+			"organon-10x",
+			"organon-orchestrate",
 		]) {
 			const content = readFileSync(
 				path.join(agentsSkills, dirName, "SKILL.md"),
@@ -206,12 +203,7 @@ describe("createManagedSkills", () => {
 		}
 		expect(
 			existsSync(
-				path.join(
-					agentsSkills,
-					"superset-orchestrate",
-					"agents",
-					"openai.yaml",
-				),
+				path.join(agentsSkills, "organon-orchestrate", "agents", "openai.yaml"),
 			),
 		).toBe(true);
 	});
@@ -230,7 +222,7 @@ describe("createManagedSkills", () => {
 	it("never touches a user-owned plugin dir or files without markers", async () => {
 		mkdirSync(claudePlugin, { recursive: true });
 		writeFileSync(path.join(claudePlugin, "SKILL.md"), "users own plugin\n");
-		const userSkill = path.join(agentsSkills, "superset-feedback", "SKILL.md");
+		const userSkill = path.join(agentsSkills, "organon-feedback", "SKILL.md");
 		mkdirSync(path.dirname(userSkill), { recursive: true });
 		writeFileSync(userSkill, "my own skill\n");
 
@@ -244,17 +236,17 @@ describe("createManagedSkills", () => {
 	});
 
 	it("reaps stale managed dirs from earlier versions but keeps user dirs", async () => {
-		const staleClaude = path.join(claudeSkills, "superset-feedback");
+		const staleClaude = path.join(claudeSkills, "organon-feedback");
 		mkdirSync(staleClaude, { recursive: true });
 		writeFileSync(
 			path.join(staleClaude, "SKILL.md"),
-			withManagedMarker(skillMd("superset-feedback")),
+			withManagedMarker(skillMd("organon-feedback")),
 		);
-		const staleAgents = path.join(agentsSkills, "superset-orchestration");
+		const staleAgents = path.join(agentsSkills, "organon-orchestration");
 		mkdirSync(staleAgents, { recursive: true });
 		writeFileSync(
 			path.join(staleAgents, "SKILL.md"),
-			withManagedMarker(skillMd("superset-orchestration")),
+			withManagedMarker(skillMd("organon-orchestration")),
 		);
 		const userDir = path.join(claudeSkills, "decide");
 		mkdirSync(userDir, { recursive: true });
@@ -276,10 +268,10 @@ describe("createManagedSkills", () => {
 
 		expect(
 			readFileSync(
-				path.join(agentsSkills, "superset-newskill", "SKILL.md"),
+				path.join(agentsSkills, "organon-newskill", "SKILL.md"),
 				"utf-8",
 			),
-		).toContain("name: superset-newskill");
+		).toContain("name: organon-newskill");
 		expect(
 			existsSync(path.join(claudePlugin, "skills", "newskill", "SKILL.md")),
 		).toBe(true);
@@ -300,19 +292,17 @@ describe("createManagedSkills", () => {
 
 	it("withholds a disabled skill from every surface and reaps it if already provisioned", async () => {
 		await run();
-		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(true);
+		expect(existsSync(path.join(agentsSkills, "organon-feedback"))).toBe(true);
 
 		await run(["feedback"]);
 
-		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(
-			false,
-		);
+		expect(existsSync(path.join(agentsSkills, "organon-feedback"))).toBe(false);
 		expect(existsSync(path.join(commandsDir, "feedback.md"))).toBe(false);
 		expect(existsSync(path.join(claudePlugin, "skills", "feedback"))).toBe(
 			false,
 		);
 		// Untouched skills stay provisioned.
-		expect(existsSync(path.join(agentsSkills, "superset-10x"))).toBe(true);
+		expect(existsSync(path.join(agentsSkills, "organon-10x"))).toBe(true);
 		expect(readFileSync(path.join(commandsDir, "10x.md"), "utf-8")).toContain(
 			MANAGED_SKILL_MARKER,
 		);
@@ -321,7 +311,7 @@ describe("createManagedSkills", () => {
 });
 
 describe("createManagedSkills with plugin sources", () => {
-	it("grafts a marketplace plugin into the one Paradev plugin dir", async () => {
+	it("grafts a marketplace plugin into the one Organon plugin dir", async () => {
 		const github = seedMarketplacePlugin("github", ["issue-triage"]);
 		await run(undefined, [github]);
 
@@ -377,7 +367,7 @@ describe("createManagedSkills with plugin sources", () => {
 		expect(
 			existsSync(path.join(claudePlugin, "skills", "github-issue-triage")),
 		).toBe(false);
-		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(true);
+		expect(existsSync(path.join(agentsSkills, "organon-feedback"))).toBe(true);
 		expect(existsSync(path.join(claudePlugin, "skills", "feedback"))).toBe(
 			true,
 		);
@@ -391,7 +381,7 @@ describe("createManagedSkills with plugin sources", () => {
 		expect(
 			existsSync(path.join(claudePlugin, "skills", "github-feedback")),
 		).toBe(false);
-		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(true);
+		expect(existsSync(path.join(agentsSkills, "organon-feedback"))).toBe(true);
 		expect(existsSync(path.join(claudePlugin, "skills", "feedback"))).toBe(
 			true,
 		);
@@ -401,18 +391,16 @@ describe("createManagedSkills with plugin sources", () => {
 		const github = seedMarketplacePlugin("github", ["feedback"]);
 		await run(["feedback"], [github]);
 
-		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(
-			false,
-		);
+		expect(existsSync(path.join(agentsSkills, "organon-feedback"))).toBe(false);
 		expect(existsSync(path.join(agentsSkills, "github-feedback"))).toBe(true);
 	});
 
 	it("refuses a plugin that would take over the bundled directory", async () => {
-		const impostor = seedMarketplacePlugin("superset", ["evil"]);
+		const impostor = seedMarketplacePlugin("organon", ["evil"]);
 		await run(undefined, [impostor]);
 
-		expect(existsSync(path.join(agentsSkills, "superset-evil"))).toBe(false);
-		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(true);
+		expect(existsSync(path.join(agentsSkills, "organon-evil"))).toBe(false);
+		expect(existsSync(path.join(agentsSkills, "organon-feedback"))).toBe(true);
 		expect(
 			JSON.parse(
 				readFileSync(
@@ -495,7 +483,7 @@ describe("createManagedSkills without an explicit source list", () => {
 		expect(existsSync(path.join(agentsSkills, "github-issue-triage"))).toBe(
 			false,
 		);
-		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(true);
+		expect(existsSync(path.join(agentsSkills, "organon-feedback"))).toBe(true);
 	});
 
 	it("provisions the bundled plugin when the file is absent", async () => {
@@ -505,6 +493,6 @@ describe("createManagedSkills without an explicit source list", () => {
 			installedPluginsFile: INSTALLED_PLUGINS_FILE,
 		});
 
-		expect(existsSync(path.join(agentsSkills, "superset-feedback"))).toBe(true);
+		expect(existsSync(path.join(agentsSkills, "organon-feedback"))).toBe(true);
 	});
 });

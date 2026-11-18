@@ -1,4 +1,4 @@
-import { AlertDialog } from "@superset/ui/alert-dialog";
+import { AlertDialog } from "@organon/ui/alert-dialog";
 import { useResizeMachineConfirmStore } from "renderer/stores/resize-machine-confirm";
 import { ResizeMachineConfirmContent } from "./components/ResizeMachineConfirmContent";
 

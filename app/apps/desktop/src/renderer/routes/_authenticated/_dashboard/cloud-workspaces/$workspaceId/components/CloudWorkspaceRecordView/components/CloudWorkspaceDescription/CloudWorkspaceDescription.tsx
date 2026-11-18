@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { cn } from "@superset/ui/utils";
+import { Button } from "@organon/ui/button";
+import { cn } from "@organon/ui/utils";
 import { LuRefreshCw } from "react-icons/lu";
 import { DescriptionEditor } from "renderer/routes/_authenticated/_dashboard/components/DescriptionEditor";
 

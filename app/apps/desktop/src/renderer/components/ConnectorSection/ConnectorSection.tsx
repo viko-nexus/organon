@@ -1,16 +1,16 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { accountLabels } from "@superset/shared/account-labels";
-import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
+import { errorMessage } from "@organon/i18n/errors";
+import { accountLabels } from "@organon/shared/account-labels";
+import { Badge } from "@organon/ui/badge";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
+} from "@organon/ui/select";
 import { useState } from "react";
 import {
 	LuCheck,

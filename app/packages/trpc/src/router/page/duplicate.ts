@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import {
 	attachments,
 	pages,
 	pageVersions,
 	type SelectPage,
-} from "@superset/db/schema";
-import { mintPageSlug } from "@superset/shared/page-slug";
-import { pageVersionKey } from "@superset/shared/usercontent";
+} from "@organon/db/schema";
+import { mintPageSlug } from "@organon/shared/page-slug";
+import { pageVersionKey } from "@organon/shared/usercontent";
 import { and, desc, eq } from "drizzle-orm";
 import { userError } from "../../i18n-error";
 import { detachAll, reapOrphanFiles } from "../../lib/files";

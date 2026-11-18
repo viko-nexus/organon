@@ -1,4 +1,4 @@
-import { boolean, positional, string, table } from "@superset/cli-framework";
+import { boolean, positional, string, table } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import { findMarketplace } from "../../../lib/plugins/marketplace";
 import { type PluginKind, scaffoldPlugin } from "../../../lib/plugins/scaffold";
@@ -53,7 +53,7 @@ export default command({
 
 		return {
 			data: result.files.map((file) => ({ file: `${result.dir}/${file}` })),
-			message: `Created ${name} (${result.files.length} files) and added it to ${ctx.marketplace.name}. Edit ${result.dir}/plugin.json, then run: superset plugins publish ${name}`,
+			message: `Created ${name} (${result.files.length} files) and added it to ${ctx.marketplace.name}. Edit ${result.dir}/plugin.json, then run: organon plugins publish ${name}`,
 		};
 	},
 });

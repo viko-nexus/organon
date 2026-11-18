@@ -5,19 +5,19 @@ import { fromV1Json, toTomlText } from "./v1";
 describe("fromV1Json", () => {
 	test("translates this repository's v1 file", () => {
 		const config = fromV1Json({
-			setup: ["./.superset/setup.sh"],
-			teardown: ["./.superset/teardown.sh"],
+			setup: ["./.organon/setup.sh"],
+			teardown: ["./.organon/teardown.sh"],
 			run: ["bun dev"],
-			start: ["./.superset/setup.cloud.sh", "./.superset/dev-stack.cloud.sh"],
+			start: ["./.organon/setup.cloud.sh", "./.organon/dev-stack.cloud.sh"],
 		});
 		expect(config).toEqual({
 			setup: {
-				run: ["./.superset/setup.sh"],
+				run: ["./.organon/setup.sh"],
 				cloud: {
-					run: ["./.superset/setup.cloud.sh", "./.superset/dev-stack.cloud.sh"],
+					run: ["./.organon/setup.cloud.sh", "./.organon/dev-stack.cloud.sh"],
 				},
 			},
-			archive: { run: ["./.superset/teardown.sh"], cloud: { run: [] } },
+			archive: { run: ["./.organon/teardown.sh"], cloud: { run: [] } },
 			terminals: {
 				dev: { run: "bun dev", default: true, cloud: { default: false } },
 			},

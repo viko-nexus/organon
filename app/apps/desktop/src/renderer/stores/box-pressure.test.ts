@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from "bun:test";
-import type { BoxPressure } from "@superset/shared/box-pressure";
+import type { BoxPressure } from "@organon/shared/box-pressure";
 import { useBoxPressureStore } from "./box-pressure";
 
 const busy: BoxPressure = {

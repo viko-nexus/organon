@@ -1,5 +1,5 @@
 import { Plural, Trans } from "@lingui/react/macro";
-import type { SuggestionItem } from "@superset/shared/sharing";
+import type { SuggestionItem } from "@organon/shared/sharing";
 import { Lock } from "lucide-react";
 import { cn } from "../../../../../../lib/utils";
 import { GranteeAvatar } from "../../../GranteeAvatar";

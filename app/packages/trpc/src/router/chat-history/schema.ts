@@ -1,5 +1,5 @@
-import { durableEventSchema } from "@superset/chat/protocol";
-import { MAX_ATTACHMENT_BYTES } from "@superset/shared/attachment-limits";
+import { durableEventSchema } from "@organon/chat/protocol";
+import { MAX_ATTACHMENT_BYTES } from "@organon/shared/attachment-limits";
 import { z } from "zod";
 
 export const MAX_PUSH_EVENTS = 500;

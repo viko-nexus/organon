@@ -1,10 +1,10 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui as useTranslation } from "@lingui/react";
-import { formatList } from "@superset/i18n/format";
+import { formatList } from "@organon/i18n/format";
 import {
 	BUILTIN_AGENT_IDS,
 	BUILTIN_AGENT_LABELS,
-} from "@superset/shared/agent-catalog";
+} from "@organon/shared/agent-catalog";
 import { useEffect, useRef, useState } from "react";
 import { track } from "renderer/lib/analytics";
 import { electronTrpcClient } from "renderer/lib/trpc-client";

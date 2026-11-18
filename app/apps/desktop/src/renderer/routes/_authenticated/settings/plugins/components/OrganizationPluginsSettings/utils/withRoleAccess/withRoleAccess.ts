@@ -1,8 +1,8 @@
-import type { OrganizationRole } from "@superset/shared/auth";
+import type { OrganizationRole } from "@organon/shared/auth";
 import type {
 	OrganizationPluginAccess,
 	OrganizationPluginPolicy,
-} from "@superset/shared/plugins";
+} from "@organon/shared/plugins";
 
 export function withRoleAccess(
 	policy: OrganizationPluginPolicy,

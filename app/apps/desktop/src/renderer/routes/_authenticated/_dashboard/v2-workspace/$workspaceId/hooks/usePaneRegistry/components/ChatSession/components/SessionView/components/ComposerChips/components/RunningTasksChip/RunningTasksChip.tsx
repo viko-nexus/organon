@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { formatAge, formatNumber } from "@superset/i18n/format";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { cn } from "@superset/ui/utils";
+import { formatAge, formatNumber } from "@organon/i18n/format";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import { cn } from "@organon/ui/utils";
 import { Bot, SquareTerminal } from "lucide-react";
 import { useState } from "react";
 import { useNow } from "renderer/hooks/useNow";

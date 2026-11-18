@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
-import type { UserMessage } from "@superset/chat/protocol";
+import type { UserMessage } from "@organon/chat/protocol";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { ChatPaneActionsProvider } from "../../../../providers/ChatPaneActionsProvider";
 import { copySourceText } from "../../utils/copySourceText";

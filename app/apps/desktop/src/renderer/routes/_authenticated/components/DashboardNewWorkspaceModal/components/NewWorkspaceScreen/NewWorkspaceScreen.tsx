@@ -1,26 +1,25 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { acpStartModes } from "@superset/chat/core";
-import { ComposerDropZone } from "@superset/chat-ui/ComposerDropZone";
-import { draftText } from "@superset/chat-ui/PromptInput";
-import { errorMessage } from "@superset/i18n/errors";
+import { acpStartModes } from "@organon/chat/core";
+import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
+import { draftText } from "@organon/chat-ui/PromptInput";
+import { errorMessage } from "@organon/i18n/errors";
 import {
 	getAgentEffortSupport,
 	getAgentEfforts,
 	getAgentModelSupport,
 	getAgentModeSupport,
-} from "@superset/shared/agent-models";
-import { isCloudUsageRefusal } from "@superset/shared/billing";
-import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
-import { Button } from "@superset/ui/button";
-import { isEnterSubmit } from "@superset/ui/lib/keyboard";
-import { toast } from "@superset/ui/sonner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+} from "@organon/shared/agent-models";
+import { isCloudUsageRefusal } from "@organon/shared/billing";
+import { startableCloudEnvironments } from "@organon/shared/cloud-environments";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
+import { Button } from "@organon/ui/button";
+import { isEnterSubmit } from "@organon/ui/lib/keyboard";
+import { toast } from "@organon/ui/sonner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { HistoryIcon, Settings2Icon } from "lucide-react";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LuGitPullRequest } from "react-icons/lu";
 import type { AgentSelectAgent } from "renderer/components/AgentSelect";
@@ -35,12 +34,13 @@ import { useAgentLaunchPreferences } from "renderer/hooks/useAgentLaunchPreferen
 import { useAgentModelPreference } from "renderer/hooks/useAgentModelPreference";
 import { useAgentModePreference } from "renderer/hooks/useAgentModePreference";
 import { useCloudAgentChoices } from "renderer/hooks/useCloudAgentChoices";
-import { useParadevShell } from "renderer/hooks/useParadevShell";
+import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
 import { useV2AgentChoices } from "renderer/hooks/useV2AgentChoices";
 import { track } from "renderer/lib/analytics";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
@@ -90,9 +90,9 @@ import {
 	MODEL_STORAGE_KEY,
 	type WorkspaceCreateAgent,
 } from "../DashboardNewWorkspaceForm/PromptGroup/types";
+import { OrganonIcon } from "./components/OrganonIcon";
 import { SamplePrompts } from "./components/SamplePrompts";
 import { PROMPT_PLACEHOLDERS } from "./components/SamplePrompts/constants";
-import { SupersetIcon } from "./components/SupersetIcon";
 import { useConsumeHostIntent } from "./hooks/useConsumeHostIntent";
 import { useCreateProjectEnvironment } from "./hooks/useCreateProjectEnvironment";
 import { useGitHubRepositoryProjects } from "./hooks/useGitHubRepositoryProjects";
@@ -145,7 +145,7 @@ export function NewWorkspaceScreen({
 	preSelectedHostId = null,
 }: NewWorkspaceScreenProps) {
 	const { t } = useLingui();
-	const isParadevShell = useParadevShell();
+	const isOrganonShell = useOrganonShell();
 	const navigate = useNavigate();
 	const [promptSeed, setPromptSeed] = useState(0);
 	const {
@@ -1183,7 +1183,7 @@ export function NewWorkspaceScreen({
 		</Button>
 	);
 
-	if (isParadevShell) {
+	if (isOrganonShell) {
 		return (
 			<ComposerDropZone className="absolute inset-0 z-40 flex flex-col overflow-y-auto bg-background">
 				<div className="absolute top-2 right-2 z-10 flex items-center gap-0.5">
@@ -1252,7 +1252,7 @@ export function NewWorkspaceScreen({
 							}}
 							mentionProviders={mentionProviders}
 							pending={isStarting}
-							placeholder={t({ message: "Do anything in Paradev" })}
+							placeholder={t({ message: "Do anything in Organon" })}
 						/>
 						<div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
 							<div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
@@ -1285,7 +1285,7 @@ export function NewWorkspaceScreen({
 				end={<div className="flex items-center gap-0.5">{headerActions}</div>}
 			/>
 			<div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 flex-col items-center gap-8 [@media(max-height:640px)]:hidden">
-				<SupersetIcon className="h-10 w-auto text-muted-foreground/70" />
+				<OrganonIcon className="h-10 w-auto text-muted-foreground/70" />
 				<h1 className="text-center text-3xl font-medium text-foreground/90">
 					<Trans>What should we build next?</Trans>
 				</h1>

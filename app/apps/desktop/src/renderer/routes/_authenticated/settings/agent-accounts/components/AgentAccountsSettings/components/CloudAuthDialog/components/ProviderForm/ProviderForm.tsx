@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { gatewayBaseUrl } from "@superset/shared/agent-credentials";
-import { cn } from "@superset/ui/utils";
+import { gatewayBaseUrl } from "@organon/shared/agent-credentials";
+import { cn } from "@organon/ui/utils";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useId, useState } from "react";
 import type { CustomProvider } from "../../../../../../hooks/useAgentCredential";

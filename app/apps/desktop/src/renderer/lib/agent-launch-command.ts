@@ -1,8 +1,8 @@
-import { hasShellSyntax } from "@superset/shared/agent-prompt-launch";
+import { hasShellSyntax } from "@organon/shared/agent-prompt-launch";
 import {
 	AGENT_PRESET_FEATURE_FLAGS,
 	getPresetById,
-} from "@superset/shared/host-agent-presets";
+} from "@organon/shared/host-agent-presets";
 import { parse } from "shell-quote";
 import { joinCommandArgsWithEnv, parseLaunchCommandString } from "./argv";
 

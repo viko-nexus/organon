@@ -1,12 +1,12 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { Avatar, AvatarFallback, AvatarImage } from "@superset/ui/avatar";
-import { Button } from "@superset/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@organon/ui/avatar";
+import { Button } from "@organon/ui/button";
 import {
 	Collapsible,
 	CollapsibleContent,
 	CollapsibleTrigger,
-} from "@superset/ui/collapsible";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/collapsible";
+import { cn } from "@organon/ui/utils";
 import {
 	ArrowUpRight,
 	ChevronDown,

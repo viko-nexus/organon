@@ -14,19 +14,19 @@ import * as fs from "node:fs";
 import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
-import { isDefaultAppHomeDir } from "@superset/agent-setup/paths";
+import { isDefaultAppHomeDir } from "@organon/agent-setup/paths";
 import {
 	isPositiveInteger,
 	signalProcessTreeAndGroups,
-} from "@superset/pty-daemon/process-tree";
+} from "@organon/pty-daemon/process-tree";
 import {
 	CURRENT_PROTOCOL_VERSION,
 	encodeFrame,
 	FrameDecoder,
 	type ServerMessage,
 	type SessionInfo,
-} from "@superset/pty-daemon/protocol";
-import { probeTrustdHealthy } from "@superset/pty-daemon/trustd-probe";
+} from "@organon/pty-daemon/protocol";
+import { probeTrustdHealthy } from "@organon/pty-daemon/trustd-probe";
 import semver from "semver";
 import { DaemonClient } from "../terminal/DaemonClient/index.ts";
 import { EXPECTED_DAEMON_VERSION } from "./expected-version.ts";
@@ -149,7 +149,7 @@ const REACHABILITY_PROBE_INTERVAL_MS = 5_000;
  * unreachable (which would offer the user a destructive restart).
  */
 const REACHABILITY_PROBE_TOTAL_TIMEOUT_MS = 3_000;
-const ADOPT_IN_DEV_ENV = "SUPERSET_PTY_DAEMON_ADOPT_IN_DEV";
+const ADOPT_IN_DEV_ENV = "ORGANON_PTY_DAEMON_ADOPT_IN_DEV";
 
 export function shouldKillStaleDaemonForDev(
 	env: NodeJS.ProcessEnv = process.env,
@@ -160,13 +160,13 @@ export function shouldKillStaleDaemonForDev(
 
 /**
  * Per-instance socket path. **Must stay short** — Darwin's `sun_path`
- * is 104 bytes, and `$SUPERSET_HOME_DIR/host/{orgId}/pty-daemon.sock` blows
- * past that in dev (worktree-relative SUPERSET_HOME_DIR + 36-char UUID), so
+ * is 104 bytes, and `$ORGANON_HOME_DIR/host/{orgId}/pty-daemon.sock` blows
+ * past that in dev (worktree-relative ORGANON_HOME_DIR + 36-char UUID), so
  * the socket lives in `os.tmpdir()` under a fixed-length hash. Owner-only
  * file mode (0600, set by the daemon's Server.listen) is the auth boundary;
  * the directory permissions don't matter.
  *
- * Any non-default `SUPERSET_HOME_DIR` (dev worktrees, test temp homes)
+ * Any non-default `ORGANON_HOME_DIR` (dev worktrees, test temp homes)
  * namespaces the socket by home as well as org — two instances of the same
  * org must never share a socket, or one instance's supervisor/reaper acts
  * on the other's PTYs. All default-home (production) paths deliberately
@@ -181,8 +181,8 @@ export function ptyDaemonSocketPath(
 	// A cloud workspace sandbox keeps every per-boot file under one directory
 	// the boot runner clears, so a socket from the previous session never
 	// looks live on a restored disk.
-	if (env.SUPERSET_RUN_DIR) return path.join(env.SUPERSET_RUN_DIR, "ptyd.sock");
-	const home = env.SUPERSET_HOME_DIR;
+	if (env.ORGANON_RUN_DIR) return path.join(env.ORGANON_RUN_DIR, "ptyd.sock");
+	const home = env.ORGANON_HOME_DIR;
 	// Hash the RESOLVED home so equivalent spellings of one custom home
 	// (trailing slash, relative segments) land on the same socket.
 	const key =
@@ -190,7 +190,7 @@ export function ptyDaemonSocketPath(
 			? organizationId
 			: `${organizationId}:${path.resolve(home)}`;
 	const shortId = createHash("sha256").update(key).digest("hex").slice(0, 12);
-	return path.join(os.tmpdir(), `superset-ptyd-${shortId}.sock`);
+	return path.join(os.tmpdir(), `organon-ptyd-${shortId}.sock`);
 }
 
 /**
@@ -1243,7 +1243,7 @@ export class DaemonSupervisor {
 			// Source of truth for daemon version. The daemon's main.ts reads
 			// this and surfaces it in the hello-ack so adoption probes can
 			// detect drift against EXPECTED_DAEMON_VERSION.
-			SUPERSET_PTY_DAEMON_VERSION: EXPECTED_DAEMON_VERSION,
+			ORGANON_PTY_DAEMON_VERSION: EXPECTED_DAEMON_VERSION,
 		};
 
 		console.log(

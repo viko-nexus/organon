@@ -7,11 +7,11 @@ our own use only and is never sold or distributed.
 
 This file is the working procedure for every coding agent and for people. `CLAUDE.md` imports it.
 
-**Status (2026-11-17): phase 0 done.** Private repo
-[viko-nexus/organon](https://github.com/viko-nexus/organon) created from upstream `main` with full
-history; the upstream code now lives in `app/`.
+**Status (2026-11-18): phase 1 done.** Organon builds and runs under its own name beside the
+official Paradev, signs in locally and calls no Paradev or Superset server. It is a hard fork
+(D-14); the code lives in `app/`.
 
-**Current phase: 1, rename the product and cut every connection to Paradev servers.** The task list
+**Next: project folders in the sidebar** (D-16), then phase 2, local automations. Phase 1's record
 is [docs/plan/phase-1-rename-and-disconnect.md](docs/plan/phase-1-rename-and-disconnect.md). The
 roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md), decisions are logged in
 [docs/product/decisions.md](docs/product/decisions.md), and the research behind them is
@@ -24,8 +24,7 @@ roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md), decisions are logged in
 | Path | What |
 |---|---|
 | `app/` | Application source: the upstream Paradev monorepo (Electron desktop, host service, CLI, packages). Bun + Turborepo. |
-| `app/AGENTS.md`, `app/CLAUDE.md` | Upstream's own rules for code inside `app/`. |
-| `app/.github/` | Upstream CI and release workflows. **Inert** (see rule 5). |
+| `app/AGENTS.md`, `app/CLAUDE.md` | Code conventions for inside `app/`, inherited from upstream. |
 | `docs/` | Plans, decisions, research, technical notes. Index: [docs/README.md](docs/README.md). |
 
 ## Hard rules
@@ -35,15 +34,15 @@ roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md), decisions are logged in
    release feed. Do not sign in to their cloud from a dev build. MIT covers their code; their
    services are covered by their own terms and are not ours to use.
 2. **No Paradev or Superset branding** in anything a user sees or the OS sees: product name, logo,
-   icons, window title, app id, URL protocol, home directory. Internal package names (`@superset/*`)
-   stay for now (decision D-10).
+   icons, window title, app id, URL protocol, home directory, and, since the hard fork (D-14), package
+   names (`@organon/*`), identifiers, environment variables and comments as well.
 3. **Keep the MIT notice.** `app/LICENSE.md` keeps its copyright line. Add ours next to it, never
    replace it.
 4. **Private stays private.** Never push to the `upstream` remote, never open issues or PRs on
    paradevai/paradev from this work, never make the repo public.
-5. **GitHub Actions are disabled on the repo.** Upstream workflows sit in `app/.github/workflows/`,
-   where GitHub does not run them. Do not move them to the root. Our own CI, when we want it, goes in
-   a root `.github/workflows/`, and Actions are re-enabled only after the owner says yes.
+5. **GitHub Actions are disabled on the repo.** Upstream's workflows were removed in the hard fork.
+   Our own CI, when we want it, goes in a root `.github/workflows/`, and Actions are re-enabled only
+   after the owner says yes.
 6. **Must run beside official Paradev.** The official app is installed on this laptop
    (`/Applications/Superset.app`, data in `~/.paradev`, its Claude Code hooks in
    `~/.claude/settings.json`). An Organon build must not share its app id, URL protocol, home
@@ -56,17 +55,17 @@ roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md), decisions are logged in
   its parts about their infrastructure, deploys, releases, CLA and PRs to their repo.
 - Where `app/AGENTS.md` or `app/CLAUDE.md` conflicts with this file, this file wins.
 - Run commands from `app/`. Run a specific test file or test name, not the whole suite.
-- Keep our changes at the edges (local auth, local server stub, scheduler, rename config) so upstream
-  syncs stay small. How to sync: [docs/tech/upstream-sync.md](docs/tech/upstream-sync.md).
+- Organon is a hard fork (D-14): upstream changes are no longer merged. Upstream fixes worth having
+  are read on the `upstream` remote and ported by hand.
 
 ## Git and pull requests
 
-- `main` is our version. Work on short branches: `feat/<name>`, `fix/<name>`,
-  `sync/upstream-<YYYY-MM-DD>`. Branch names, commits and code comments in English.
+- `main` is our version. Work on short branches: `feat/<name>`, `fix/<name>`. Branch names, commits and code comments in English.
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
 - Every PR gets an assignee (the authenticated GitHub user) and at least one label from the repo's
   labels when it is opened.
-- Remotes: `origin` = viko-nexus/organon, `upstream` = paradevai/paradev (fetch only).
+- Remotes: `origin` = viko-nexus/organon, `upstream` = paradevai/paradev (fetch only, for reading
+  upstream fixes).
 
 ## Docs
 

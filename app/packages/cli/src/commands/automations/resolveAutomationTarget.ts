@@ -1,5 +1,5 @@
-import { CLIError } from "@superset/cli-framework";
-import { getHostId } from "@superset/shared/host-info";
+import { CLIError } from "@organon/cli-framework";
+import { getHostId } from "@organon/shared/host-info";
 import type { ApiClient } from "../../lib/api-client";
 import { resolveHostTarget } from "../../lib/host-target";
 import { findWorkspaceOnHost } from "../../lib/host-workspaces";
@@ -35,8 +35,8 @@ export async function resolveAutomationTarget(args: {
 				? `Host ${targetHostId} is not registered in this organization`
 				: `This machine (host ${targetHostId}) isn't registered with the cloud`,
 			args.hostId
-				? "Run: superset hosts list"
-				: "Restart the host service (superset stop && superset start), then check: superset hosts list",
+				? "Run: organon hosts list"
+				: "Restart the host service (organon stop && organon start), then check: organon hosts list",
 		);
 	}
 
@@ -82,7 +82,7 @@ export async function resolveAutomationTarget(args: {
 	if (!projects.some((project) => project.id === args.projectId)) {
 		throw new CLIError(
 			`Project ${args.projectId} is not set up on host ${targetHostId}`,
-			"Run: superset projects list",
+			"Run: organon projects list",
 		);
 	}
 	return { targetHostId, v2ProjectId: args.projectId };

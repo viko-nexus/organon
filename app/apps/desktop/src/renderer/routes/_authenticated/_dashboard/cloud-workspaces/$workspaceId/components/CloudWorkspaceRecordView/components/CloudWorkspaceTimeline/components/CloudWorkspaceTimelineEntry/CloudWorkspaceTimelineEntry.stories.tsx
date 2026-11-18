@@ -93,7 +93,7 @@ const meta = {
 	args: {
 		entry: entries[2],
 		isLast: true,
-		environmentName: "superset-dev",
+		environmentName: "organon-dev",
 		now,
 		onOpenTask: fn(),
 		onOpenPullRequest: fn(),
@@ -114,4 +114,4 @@ export const TaskLinkedFromSuggestion: Story = { args: { entry: entries[3] } };
 
 export const ProjectChanged: Story = { args: { entry: entries[4] } };
 
-export const LinkedBySuperset: Story = { args: { entry: entries[6] } };
+export const LinkedByOrganon: Story = { args: { entry: entries[6] } };

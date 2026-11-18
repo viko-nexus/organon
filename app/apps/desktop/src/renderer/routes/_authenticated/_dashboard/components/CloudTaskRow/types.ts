@@ -1,4 +1,4 @@
-import type { RouterOutputs } from "@superset/trpc";
+import type { RouterOutputs } from "@organon/trpc";
 
 type TaskRecord = NonNullable<RouterOutputs["task"]["byIdOrSlug"]>;
 type TaskStatus = RouterOutputs["task"]["statuses"]["list"][number];

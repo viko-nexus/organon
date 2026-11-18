@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { ACCOUNT_DELETION_GRACE_DAYS } from "@superset/shared/constants";
+import { errorMessage } from "@organon/i18n/errors";
+import { ACCOUNT_DELETION_GRACE_DAYS } from "@organon/shared/constants";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -11,11 +11,11 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	AlertDialogTrigger,
-} from "@superset/ui/alert-dialog";
-import { Avatar } from "@superset/ui/atoms/Avatar";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/alert-dialog";
+import { Avatar } from "@organon/ui/atoms/Avatar";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
+import { toast } from "@organon/ui/sonner";
 import { useEffect, useState } from "react";
 import { useSignOut } from "renderer/hooks/useSignOut";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
@@ -228,7 +228,7 @@ export function AccountSettings({ visibleItems }: AccountSettingsProps) {
 							})}
 							hint={t({
 								message:
-									"You'll need to sign in again to use Paradev on this device.",
+									"You'll need to sign in again to use Organon on this device.",
 							})}
 						>
 							<Button

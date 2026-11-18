@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { toast } from "@superset/ui/sonner";
-import { Spinner } from "@superset/ui/spinner";
-import { cn } from "@superset/ui/utils";
+import { toast } from "@organon/ui/sonner";
+import { Spinner } from "@organon/ui/spinner";
+import { cn } from "@organon/ui/utils";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
 	CheckIcon,

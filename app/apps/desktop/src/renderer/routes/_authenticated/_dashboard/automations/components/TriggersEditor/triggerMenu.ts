@@ -1,5 +1,5 @@
-import { i18n } from "@superset/i18n";
-import type { TriggerConfigInput } from "@superset/shared/automation-triggers";
+import { i18n } from "@organon/i18n";
+import type { TriggerConfigInput } from "@organon/shared/automation-triggers";
 import type { IconType } from "react-icons";
 import {
 	TRIGGER_PROVIDERS,

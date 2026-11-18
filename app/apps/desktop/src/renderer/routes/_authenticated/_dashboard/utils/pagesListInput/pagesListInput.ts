@@ -1,4 +1,4 @@
-import type { PageListScope } from "@superset/trpc/page-schema";
+import type { PageListScope } from "@organon/trpc/page-schema";
 
 const PAGES_PER_BATCH = 48;
 

@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Server } from "@superset/pty-daemon";
+import { Server } from "@organon/pty-daemon";
 import { disposeDaemonClient } from "../../src/terminal/daemon-client-singleton";
 import {
 	initTerminalBaseEnv,
@@ -40,8 +40,8 @@ describe("workspace delete teardown integration", () => {
 		await disposeDaemonClient();
 		resetTerminalBaseEnvForTests();
 		__setAccountShellForTesting(undefined);
-		delete process.env.SUPERSET_PTY_DAEMON_SOCKET;
-		delete process.env.SUPERSET_HOME_DIR;
+		delete process.env.ORGANON_PTY_DAEMON_SOCKET;
+		delete process.env.ORGANON_HOME_DIR;
 		if (server) {
 			await server.close().catch(() => {});
 			server = null;
@@ -69,8 +69,8 @@ describe("workspace delete teardown integration", () => {
 		});
 		await server.listen();
 
-		process.env.SUPERSET_PTY_DAEMON_SOCKET = socketPath;
-		process.env.SUPERSET_HOME_DIR = tmp;
+		process.env.ORGANON_PTY_DAEMON_SOCKET = socketPath;
+		process.env.ORGANON_HOME_DIR = tmp;
 		__setAccountShellForTesting("/bin/bash");
 		initTerminalBaseEnv({
 			HOME: process.env.HOME ?? tmp,
@@ -86,7 +86,7 @@ describe("workspace delete teardown integration", () => {
 		// worktrees); the marker lands outside the worktree since step 2b
 		// deletes the worktree directory.
 		const markerPath = join(tmp, "teardown-ran");
-		const scriptDir = join(scenario.repo.repoPath, ".superset");
+		const scriptDir = join(scenario.repo.repoPath, ".organon");
 		mkdirSync(scriptDir, { recursive: true });
 		writeFileSync(
 			join(scriptDir, "teardown.sh"),
@@ -154,7 +154,7 @@ describe("workspace delete teardown integration", () => {
 	test("config.toml: [archive] runs before the worktree goes, and the teardown.sh fallback is ignored", async () => {
 		const { scenario, markerPath } = await setup("printf json > {{MARKER}}");
 		writeFileSync(
-			join(scenario.repo.repoPath, ".superset", "config.toml"),
+			join(scenario.repo.repoPath, ".organon", "config.toml"),
 			`[archive]\nrun = ["test -d ${shellQuote(scenario.worktreePath)} && printf toml > ${shellQuote(markerPath)}"]\n`,
 		);
 
@@ -170,7 +170,7 @@ describe("workspace delete teardown integration", () => {
 
 	test("config.toml: the personal config.local.toml's [archive] replaces the shared one", async () => {
 		const { scenario, markerPath } = await setup("printf json > {{MARKER}}");
-		const dir = join(scenario.repo.repoPath, ".superset");
+		const dir = join(scenario.repo.repoPath, ".organon");
 		writeFileSync(
 			join(dir, "config.toml"),
 			`[archive]\nrun = "printf shared > ${shellQuote(markerPath)}"\n`,

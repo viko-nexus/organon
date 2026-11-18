@@ -1,5 +1,5 @@
 export interface ForwardTarget {
-	/** Host-service URL for the host, e.g. https://relay.superset.sh/hosts/<orgId>:<machineId>. */
+	/** Host-service URL for the host, e.g. http://127.0.0.1:4890/hosts/<orgId>:<machineId>. */
 	hostUrl: string;
 	workspaceId: string;
 	remotePort: number;

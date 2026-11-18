@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import type {
 	ComposerMentionEntry,
 	ComposerMentionProvider,
-} from "@superset/chat-ui/PromptInput";
+} from "@organon/chat-ui/PromptInput";
 import Fuse from "fuse.js";
 import { useMemo } from "react";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
@@ -36,7 +36,7 @@ export function useTrackerMentionProvider(): ComposerMentionProvider | null {
 	return useMemo(() => {
 		const entry = (
 			issue: LinkedIssue,
-			pluginName: "linear" | "superset",
+			pluginName: "linear" | "organon",
 		): ComposerMentionEntry => ({
 			id: issue.taskId ?? issue.slug,
 			label: issue.slug,
@@ -76,12 +76,12 @@ export function useTrackerMentionProvider(): ComposerMentionProvider | null {
 				},
 			};
 		}
-		if (taskTracker === "superset") {
+		if (taskTracker === "organon") {
 			return {
 				id: "tasks",
 				title: t({ message: "Tasks" }),
 				priority: 3,
-				icon: <PluginIcon className="size-4" pluginName="superset" />,
+				icon: <PluginIcon className="size-4" pluginName="organon" />,
 				browse: {
 					label: t({ message: "Tasks" }),
 					placeholder: t({ message: "Search tasks…" }),
@@ -139,7 +139,7 @@ export function useTrackerMentionProvider(): ComposerMentionProvider | null {
 									taskId: task.id,
 									branch: task.branch ?? undefined,
 								},
-								"superset",
+								"organon",
 							),
 						);
 					},

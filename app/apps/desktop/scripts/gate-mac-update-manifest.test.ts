@@ -24,10 +24,10 @@ describe("darwinVersionFor", () => {
 describe("withMinimumSystemVersion", () => {
 	const manifest = `version: 1.40.0
 files:
-  - url: Superset-arm64-mac.zip
+  - url: Organon-arm64-mac.zip
     sha512: abc
     size: 10
-path: Superset-arm64-mac.zip
+path: Organon-arm64-mac.zip
 sha512: abc
 releaseDate: '2026-10-23T00:00:00.000Z'
 `;

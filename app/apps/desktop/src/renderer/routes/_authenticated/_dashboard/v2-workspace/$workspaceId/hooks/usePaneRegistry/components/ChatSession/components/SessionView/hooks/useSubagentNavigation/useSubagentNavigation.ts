@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import type { SessionSnapshot } from "@superset/chat/core";
-import { subagentItem } from "@superset/chat/core";
+import type { SessionSnapshot } from "@organon/chat/core";
+import { subagentItem } from "@organon/chat/core";
 import { useCallback, useEffect, useMemo } from "react";
 import {
 	type SubagentCrumb,

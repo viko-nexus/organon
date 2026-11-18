@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
-import { terminalColorsSchema } from "@superset/shared/terminal-colors";
+import { terminalColorsSchema } from "@organon/shared/terminal-colors";
 import type { Conn, HandlerCtx } from "../handlers/index.ts";
 import {
 	handleClose,
@@ -283,7 +283,7 @@ export class Server {
 		// loop forever auto-updating. Successor reads its bundle's
 		// package.json instead.
 		const successorEnv: NodeJS.ProcessEnv = { ...process.env };
-		delete successorEnv.SUPERSET_PTY_DAEMON_VERSION;
+		delete successorEnv.ORGANON_PTY_DAEMON_VERSION;
 		let child: childProcess.ChildProcess;
 		try {
 			child = childProcess.spawn(

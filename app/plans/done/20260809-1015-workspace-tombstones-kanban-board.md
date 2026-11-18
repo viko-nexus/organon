@@ -93,7 +93,7 @@ All decisions below were made with Kiet in a walkthrough on 2026-08-09.
 
 Shipped 2026-08-09 in a single PR, all five milestones. Against the original purpose: deleting a workspace now archives instead of erasing (sessions still hard-delete), and the workspaces page has a board layout with Merged/Deleted history columns and URL-shareable filters.
 
-Validation: root typecheck clean, Biome lint exits 0, host-service suite 1072 pass / 0 fail, desktop suite 2630 pass / 0 fail. End-to-end CDP verification on the dev app: created two scratch workspaces, destroyed them through the real pipeline, and watched them land in the board's Deleted and Merged columns live (reasons `deleted`/`merged` confirmed in host.db); a full reload restored board view + active filters from the URL alone; migration `0020` applied cleanly on host-service boot. Screenshots in `~/Desktop/superset-board-cdp/`.
+Validation: root typecheck clean, Biome lint exits 0, host-service suite 1072 pass / 0 fail, desktop suite 2630 pass / 0 fail. End-to-end CDP verification on the dev app: created two scratch workspaces, destroyed them through the real pipeline, and watched them land in the board's Deleted and Merged columns live (reasons `deleted`/`merged` confirmed in host.db); a full reload restored board view + active filters from the URL alone; migration `0020` applied cleanly on host-service boot. Screenshots in `~/Desktop/organon-board-cdp/`.
 
 Deviations from the draft plan (all in the Decision Log): the archive commit point moved after the teardown script to preserve the force-retry dialog UX; archived rows flow through a dedicated query key rather than the shared live cache; the reconciler gained a path-reuse guard; the PR hover card lost cloud-only diff stats (+/- counts) when the Electric join was removed.
 
@@ -102,14 +102,14 @@ Known follow-ups (not blockers): drag-and-drop semantics (deliberately out of v1
 
 ## Context and Orientation
 
-Superset is a Bun + Turbo monorepo. Two parts matter here:
+Organon is a Bun + Turbo monorepo. Two parts matter here:
 
 - `packages/host-service` — a long-running local daemon ("host service") that owns workspaces on a machine. Its source of truth is a local SQLite database ("host.db") whose Drizzle schema lives in `packages/host-service/src/db/schema.ts`. The desktop app talks to it over tRPC (typed RPC over HTTP/WebSocket).
 - `apps/desktop` — the Electron desktop app. The v2 workspaces page lives at `apps/desktop/src/renderer/routes/_authenticated/_dashboard/v2-workspaces/` (route `/v2-workspaces`). The v1 page under `.../workspaces/` is being sunset — do not touch it.
 
 Terms used below:
 
-- *Workspace*: an isolated git worktree (or, for `type: "session"`, a standalone repo under `~/.superset/sessions`) tracked as one row in host.db `workspaces` (`schema.ts:200-254`). `type` is `"main" | "worktree" | "session"`; `projectId` is null exactly for sessions; `main` workspaces cannot be deleted (`workspace-cleanup.ts:218-221`).
+- *Workspace*: an isolated git worktree (or, for `type: "session"`, a standalone repo under `~/.organon/sessions`) tracked as one row in host.db `workspaces` (`schema.ts:200-254`). `type` is `"main" | "worktree" | "session"`; `projectId` is null exactly for sessions; `main` workspaces cannot be deleted (`workspace-cleanup.ts:218-221`).
 - *Destroy pipeline*: `destroyWorkspace` / `runDestroy` in `packages/host-service/src/trpc/router/workspace-cleanup/workspace-cleanup.ts`. Phases (doc comment at `:140-172`): 0 preflight dirty-check → 1 teardown script → 2a terminals → 2b worktree removal → 3 local row delete (the commit point, `:396-400`, calling `deleteLocalWorkspace`) plus best-effort legacy cloud delete → 4 optional branch delete → 5 caches. Sessions take an `rm -rf` branch guarded by `isInsideSessionsRoot` (`:315-339`).
 - *Store layer*: `packages/host-service/src/workspaces/local-workspace-store.ts` — `getLocalWorkspace`, `updateLocalWorkspace`, `deleteLocalWorkspace` (`:201-216`; deletes the row, broadcasts `eventType: "deleted"` with `workspace: null` on the event bus, tracks a telemetry event).
 - *PR state*: host.db `pullRequests` (`schema.ts:123-167`) stores `state`, `isDraft`, `reviewDecision`, `checksStatus` — no `mergedAt`. `mapPullRequestState` (`packages/host-service/src/runtime/pull-requests/utils/pull-request-mappers/pull-request-mappers.ts:7-37`) produces `"open" | "draft" | "merged" | "closed" | "queued"`. `getPullRequestsByWorkspaces` (`.../pull-requests/pull-requests.ts:254-300`) already returns this per workspace.

@@ -1,1 +1,0 @@
-export { useWorkspacePullRequestDetail } from "./useWorkspacePullRequestDetail";

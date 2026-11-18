@@ -1,6 +1,6 @@
-import { CLIError } from "@superset/cli-framework";
-import { SUPPORTED_LOCALES } from "@superset/i18n/locales";
-import type { InsertSettings } from "@superset/local-db/schema";
+import { CLIError } from "@organon/cli-framework";
+import { SUPPORTED_LOCALES } from "@organon/i18n/locales";
+import type { InsertSettings } from "@organon/local-db/schema";
 import {
 	BRANCH_PREFIX_MODES,
 	EXTERNAL_APPS,
@@ -8,8 +8,8 @@ import {
 	FILE_OPEN_MODES,
 	NON_EDITOR_APPS,
 	TERMINAL_LINK_BEHAVIORS,
-} from "@superset/local-db/schema/zod";
-import { RINGTONES } from "@superset/shared/ringtones";
+} from "@organon/local-db/schema/zod";
+import { RINGTONES } from "@organon/shared/ringtones";
 import {
 	FONT_FAMILY_MAX_LENGTH,
 	FONT_SIZE_LIMITS,
@@ -20,7 +20,7 @@ import {
 	TERMINAL_CURSOR_STYLES,
 	TERMINAL_MINIMUM_CONTRAST_CHOICES,
 	TERMINAL_PARKED_RUNTIME_CAP_LIMITS,
-} from "@superset/shared/settings-constraints";
+} from "@organon/shared/settings-constraints";
 
 export type SettingValue = string | number | boolean;
 
@@ -150,7 +150,7 @@ export const SETTINGS: SettingDefinition[] = [
 		section: "git",
 		store: "hostService",
 		description:
-			"Directory where workspace worktrees are created (default: ~/.paradev/worktrees)",
+			"Directory where workspace worktrees are created (default: ~/.organon/worktrees)",
 		defaultValue: null,
 	},
 	// Notifications
@@ -369,10 +369,10 @@ export const SETTINGS: SettingDefinition[] = [
 export const EXCLUDED_SETTINGS_COLUMNS: Record<string, string> = {
 	lastActiveWorkspaceId: "internal navigation state, not a preference",
 	activeOrganizationId: "internal session state, managed by sign-in",
-	terminalPresets: "structured JSON; use the app UI or superset agents",
+	terminalPresets: "structured JSON; use the app UI or organon agents",
 	terminalPresetsInitialized: "internal seeding flag",
-	agentPresetOverrides: "structured JSON; use superset agents",
-	agentCustomDefinitions: "structured JSON; use superset agents",
+	agentPresetOverrides: "structured JSON; use organon agents",
+	agentCustomDefinitions: "structured JSON; use organon agents",
 	agentPresetPermissionsMigratedAt: "internal migration marker",
 	disabledAgentHooks: "agent-id list; use the app UI",
 	disabledSkills: "skill-name list; use the app's Plugins page",
@@ -389,10 +389,7 @@ export const EXCLUDED_SETTINGS_COLUMNS: Record<string, string> = {
 export function getSettingDefinition(key: string): SettingDefinition {
 	const def = SETTINGS.find((setting) => setting.key === key);
 	if (!def) {
-		throw new CLIError(
-			`Unknown setting: ${key}`,
-			"Run: superset settings list",
-		);
+		throw new CLIError(`Unknown setting: ${key}`, "Run: organon settings list");
 	}
 	return def;
 }

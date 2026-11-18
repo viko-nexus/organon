@@ -1,10 +1,10 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	members,
 	organizationPlugins,
 	pluginInstalls,
-} from "@superset/db/schema";
-import { organizationMarketplace } from "@superset/shared/plugins";
+} from "@organon/db/schema";
+import { organizationMarketplace } from "@organon/shared/plugins";
 import { and, eq, inArray, isNull, type SQL, sql } from "drizzle-orm";
 
 export async function memberRole(

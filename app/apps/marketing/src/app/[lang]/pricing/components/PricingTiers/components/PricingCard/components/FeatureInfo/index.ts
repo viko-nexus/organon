@@ -1,1 +1,0 @@
-export { FeatureInfo } from "./FeatureInfo";

@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { userSettings } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { userSettings } from "@organon/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { z } from "zod";
 import {

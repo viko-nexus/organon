@@ -1,4 +1,4 @@
-import type { AvailableCommand, TextElement } from "@superset/chat/protocol";
+import type { AvailableCommand, TextElement } from "@organon/chat/protocol";
 import { LEADING_COMMAND } from "../../../../../../utils/commandChip";
 import { findMcpServerTokens } from "../../../../../../utils/mcpServerChips";
 

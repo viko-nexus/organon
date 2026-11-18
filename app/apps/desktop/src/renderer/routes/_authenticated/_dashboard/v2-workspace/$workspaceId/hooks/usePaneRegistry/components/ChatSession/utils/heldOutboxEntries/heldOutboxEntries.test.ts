@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { StoredItem } from "@superset/chat/core";
-import type { UserContent } from "@superset/chat/protocol";
+import type { StoredItem } from "@organon/chat/core";
+import type { UserContent } from "@organon/chat/protocol";
 import { heldOutboxEntries } from "./heldOutboxEntries";
 
 const launched: UserContent[] = [{ type: "text", text: "fix the login bug" }];

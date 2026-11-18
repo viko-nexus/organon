@@ -6,7 +6,7 @@ import {
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
+} from "@organon/ui/dialog";
 import { useState } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
@@ -47,7 +47,7 @@ export function TemplateGalleryModal({
 	const hostService = useLocalHostService();
 	const finalizeSetup = useFinalizeProjectSetup();
 	const { data: homeDir } = electronTrpc.window.getHomeDir.useQuery();
-	const parentDir = homeDir ? `${homeDir}/.paradev/projects` : null;
+	const parentDir = homeDir ? `${homeDir}/.organon/projects` : null;
 	const [cloningId, setCloningId] = useState<string | null>(null);
 	const [createError, setCreateError] = useState<string | null>(null);
 

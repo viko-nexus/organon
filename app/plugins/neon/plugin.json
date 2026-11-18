@@ -1,18 +1,18 @@
 {
-	"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+	"$schema": "https://github.com/viko-nexus/organon/blob/main/app/plugins/README.md",
 	"name": "neon",
 	"version": "1.0.2",
 	"description": "Work with your Neon Postgres: inspect projects and branches, read schemas, and run SQL.",
 	"author": {
-		"name": "Paradev",
-		"url": "https://paradev.com"
+		"name": "Organon",
+		"url": "https://github.com/viko-nexus/organon"
 	},
-	"homepage": "https://docs.paradev.com",
-	"repository": "https://github.com/paradevai/paradev",
+	"homepage": "https://github.com/viko-nexus/organon/tree/main/docs",
+	"repository": "https://github.com/viko-nexus/organon",
 	"license": "MIT",
 	"keywords": ["neon", "postgres", "database", "sql", "branches"],
 	"extensions": {
-		"superset": {
+		"organon": {
 			"interface": {
 				"displayName": "Neon",
 				"category": "Data & APIs",

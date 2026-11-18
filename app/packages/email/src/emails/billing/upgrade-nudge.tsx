@@ -16,7 +16,7 @@ interface UpgradeNudgeEmailProps {
 }
 
 export function UpgradeNudgeEmail({
-	featureName = "Paradev Mobile",
+	featureName = "Organon Mobile",
 	upgradeUrl = "https://app.paradev.com/settings/billing",
 	unsubscribeUrl,
 }: UpgradeNudgeEmailProps) {
@@ -27,7 +27,7 @@ export function UpgradeNudgeEmail({
 		>
 			<Text style={paragraph}>Hey there,</Text>
 			<Text style={paragraph}>
-				I&apos;m Kiet, founder at Paradev. I saw you tried {featureName} on your
+				I&apos;m Kiet, founder at Organon. I saw you tried {featureName} on your
 				phone. That&apos;s part of Pro, and your team is on the Free plan.
 			</Text>
 			<Text style={paragraph}>

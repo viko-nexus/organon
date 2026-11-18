@@ -1,9 +1,9 @@
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
-import { ChatMarkdown } from "@superset/chat-ui/ChatMarkdown";
+import { ChatMarkdown } from "@organon/chat-ui/ChatMarkdown";
 import {
 	type MermaidRenderer,
 	MermaidRendererProvider,
-} from "@superset/chat-ui/MermaidDiagram";
+} from "@organon/chat-ui/MermaidDiagram";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { ChatCodeBlock } from "../../ChatCodeBlock";
 

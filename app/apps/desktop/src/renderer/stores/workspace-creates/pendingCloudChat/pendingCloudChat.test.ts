@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { createWorkspaceStore, type WorkspaceState } from "@superset/panes";
-import type { CloudAgentLaunchDescriptor } from "@superset/shared/cloud-agent-launch";
+import { createWorkspaceStore, type WorkspaceState } from "@organon/panes";
+import type { CloudAgentLaunchDescriptor } from "@organon/shared/cloud-agent-launch";
 import {
 	type ChatPaneData,
 	type PaneViewerData,

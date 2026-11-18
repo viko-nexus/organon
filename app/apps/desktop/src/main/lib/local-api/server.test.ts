@@ -1,0 +1,119 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import type { Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import {
+	createTRPCClient,
+	httpBatchLink,
+	httpBatchStreamLink,
+	TRPCClientError,
+} from "@trpc/client";
+import type { AnyRouter } from "@trpc/server";
+import superjson from "superjson";
+import { createLocalIdentity } from "./identity";
+import { verifyJwt } from "./jwt";
+import { startLocalApiServer } from "./server";
+
+const identity = createLocalIdentity();
+let server: Server;
+let base: string;
+
+beforeAll(async () => {
+	server = await startLocalApiServer(identity, "http://127.0.0.1:0");
+	base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+
+afterAll(() => {
+	server.close();
+});
+
+const auth = (token = identity.token) => ({ authorization: `Bearer ${token}` });
+
+function client(
+	link: "batch" | "stream",
+	headers: Record<string, string>,
+	// biome-ignore lint/suspicious/noExplicitAny: the local router has no static type
+): any {
+	const options = { url: `${base}/api/trpc`, transformer: superjson, headers };
+	return createTRPCClient({
+		links: [
+			link === "batch" ? httpBatchLink(options) : httpBatchStreamLink(options),
+		],
+	});
+}
+
+describe("local API auth routes", () => {
+	test("get-session needs the local token and echoes it back", async () => {
+		const none = await fetch(`${base}/api/auth/get-session`);
+		expect(await none.json()).toBeNull();
+
+		const res = await fetch(`${base}/api/auth/get-session`, {
+			headers: auth(),
+		});
+		const body = await res.json();
+		expect(body.user.id).toBe(identity.userId);
+		expect(body.user.onboardedAt).toBeTruthy();
+		expect(body.session.token).toBe(identity.token);
+		expect(body.session.activeOrganizationId).toBe(identity.organizationId);
+		expect(body.session.organizationIds).toEqual([identity.organizationId]);
+	});
+
+	test("token returns a JWT signed with the local secret", async () => {
+		const res = await fetch(`${base}/api/auth/token`, { headers: auth() });
+		const { token } = await res.json();
+		const payload = verifyJwt(token, identity.jwtSecret);
+		expect(payload?.sub).toBe(identity.userId);
+		expect((await fetch(`${base}/api/auth/token`)).status).toBe(401);
+	});
+
+	test("desktop notices never require an update", async () => {
+		const res = await fetch(`${base}/api/desktop/version`);
+		expect(await res.json()).toEqual({
+			minimumVersion: "0.0.0",
+			message: "",
+			notices: [],
+		});
+	});
+});
+
+describe("local API tRPC", () => {
+	test("answers batched queries with superjson, as the renderer calls them", async () => {
+		for (const link of ["batch", "stream"] as const) {
+			const trpc = client(link, auth());
+			const [organization, list] = await Promise.all([
+				trpc.user.myOrganization.query(),
+				trpc.organization.list.query(),
+			]);
+			expect(organization.id).toBe(identity.organizationId);
+			expect(organization.createdAt).toBeInstanceOf(Date);
+			expect(list).toHaveLength(1);
+		}
+	});
+
+	test("accepts a JWT it minted, as the host service sends", async () => {
+		const res = await fetch(`${base}/api/auth/token`, { headers: auth() });
+		const { token } = await res.json();
+		const trpc = client("batch", auth(token));
+		const org = await trpc.organization.getByIdFromJwt.query({
+			id: identity.organizationId,
+		});
+		expect(org.name).toBe(identity.organizationName);
+		expect(await trpc.analytics.captureEvent.mutate({ event: "x" })).toBeNull();
+	});
+
+	test("refuses calls without the local token", async () => {
+		const trpc = client("batch", {});
+		const error = await trpc.user.me.query().catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(TRPCClientError);
+		expect((error as TRPCClientError<AnyRouter>).data?.code).toBe(
+			"UNAUTHORIZED",
+		);
+	});
+
+	test("unknown procedures fail as not found", async () => {
+		const trpc = client("batch", auth());
+		const error = await trpc.billing.checkout
+			.mutate({})
+			.catch((e: unknown) => e);
+		expect((error as TRPCClientError<AnyRouter>).data?.code).toBe("NOT_FOUND");
+	});
+});

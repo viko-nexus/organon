@@ -21,7 +21,7 @@ set -euo pipefail
 
 DIST="$(cd "${1:?usage: self-update-e2e.sh <dist-dir> <target-version>}" && pwd)"
 TARGET="${2:?usage: self-update-e2e.sh <dist-dir> <target-version>}"
-SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/superset-self-update-e2e.XXXXXX")"
+SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/organon-self-update-e2e.XXXXXX")"
 TEST_HOME="$SCRATCH/home"
 mkdir -p "$TEST_HOME"
 ORG="00000000-0000-4000-8000-0000000000aa"
@@ -73,15 +73,15 @@ boot_host() {
     PATH=/usr/sbin:/usr/bin:/sbin:/bin \
     HOME="$TEST_HOME" SHELL=/bin/bash \
     ORGANIZATION_ID="$ORG" AUTH_TOKEN="e2e.owner.jwt" \
-    SUPERSET_API_URL="http://127.0.0.1:$CLOUD_PORT" \
+    ORGANON_API_URL="http://127.0.0.1:$CLOUD_PORT" \
     PORT="$port" HOST_SERVICE_PORT="$port" HOST_SERVICE_SECRET="$SECRET" \
     HOST_DB_PATH="$state/host.db" \
     HOST_MIGRATIONS_FOLDER="$root/share/migrations" \
-    SUPERSET_HOST_INSTALL_SOURCE=cli \
-    SUPERSET_HOME_DIR="$TEST_HOME/.paradev" \
-    "$root/bin/superset-host" >"$logfile" 2>&1 &
+    ORGANON_HOST_INSTALL_SOURCE=cli \
+    ORGANON_HOME_DIR="$TEST_HOME/.organon" \
+    "$root/bin/organon-host" >"$logfile" 2>&1 &
   HSPID=$!
-  # What `superset start --daemon` would have written.
+  # What `organon start --daemon` would have written.
   cat >"$state/manifest.json" <<JSON
 {"pid":$HSPID,"endpoint":"http://127.0.0.1:$port","authToken":"$SECRET","startedAt":$(date +%s)000,"organizationId":"$ORG"}
 JSON
@@ -99,7 +99,7 @@ await_healthy() {
 }
 
 start_update() {
-  curl -fsS -m 15 -X POST -H "x-superset-user-id: e2e-owner" -H "Authorization: Bearer $SECRET" -H "content-type: application/json" \
+  curl -fsS -m 15 -X POST -H "x-organon-user-id: e2e-owner" -H "Authorization: Bearer $SECRET" -H "content-type: application/json" \
     "http://127.0.0.1:$1/trpc/system.update" -d "{\"json\":{\"version\":\"$TARGET\",\"force\":true}}"
 }
 
@@ -125,7 +125,7 @@ hash_tree() { (cd "$1" && find lib bin -type f | sort | xargs shasum | shasum | 
 
 # ── Scenario 1: rollback ────────────────────────────────────────────────
 log "=== scenario: rollback ==="
-ROOT_A="$SCRATCH/a/superset"; mkdir -p "$SCRATCH/a"; cp -R "$DIST" "$ROOT_A"
+ROOT_A="$SCRATCH/a/organon"; mkdir -p "$SCRATCH/a"; cp -R "$DIST" "$ROOT_A"
 STATE_A="$SCRATCH/a/state"; PORT_A="$(new_port)"
 ORIGINAL_HASH="$(hash_tree "$ROOT_A")"
 boot_host "$ROOT_A" "$STATE_A" "$PORT_A" "$SCRATCH/a/host.log"
@@ -170,7 +170,7 @@ pkill -f "$ROOT_A" 2>/dev/null || true
 
 # ── Scenario 2: success ─────────────────────────────────────────────────
 log "=== scenario: success ==="
-ROOT_B="$SCRATCH/b/superset"; mkdir -p "$SCRATCH/b"; cp -R "$DIST" "$ROOT_B"
+ROOT_B="$SCRATCH/b/organon"; mkdir -p "$SCRATCH/b"; cp -R "$DIST" "$ROOT_B"
 STATE_B="$SCRATCH/b/state"; PORT_B="$(new_port)"
 boot_host "$ROOT_B" "$STATE_B" "$PORT_B" "$SCRATCH/b/host.log"
 await_healthy "$PORT_B" || { cat "$SCRATCH/b/host.log" >&2; fail "host B never healthy"; }
@@ -194,7 +194,7 @@ MANIFEST_PID="$(json_field pid <"$STATE_B/manifest.json")"
 kill -0 "$MANIFEST_PID" 2>/dev/null || fail "manifest pid $MANIFEST_PID is not alive"
 [[ "$(json_field authToken <"$STATE_B/manifest.json")" == "$SECRET" ]] || fail "manifest lost its token"
 [[ -e "$ROOT_B.bak" ]] && fail "backup left behind after a successful update"
-"$ROOT_B/bin/superset" --version | grep -q "$TARGET" || fail "bin/superset is not $TARGET"
+"$ROOT_B/bin/organon" --version | grep -q "$TARGET" || fail "bin/organon is not $TARGET"
 log "success OK: $(printf '%s' "$BEFORE" | json_field result.data.json.version) → $NEW_VERSION, manifest pid $MANIFEST_PID, backup removed"
 log "successor health: $AFTER"
 kill "$MANIFEST_PID" 2>/dev/null || true

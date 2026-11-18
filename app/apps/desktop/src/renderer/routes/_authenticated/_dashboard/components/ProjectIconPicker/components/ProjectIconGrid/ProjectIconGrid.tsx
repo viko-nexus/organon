@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type ComponentType, type MouseEvent, useRef } from "react";
 

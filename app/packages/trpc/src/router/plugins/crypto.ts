@@ -1,4 +1,4 @@
-import { env as authEnv } from "@superset/auth/env";
+import { env as authEnv } from "@organon/auth/env";
 import { symmetricDecrypt, symmetricEncrypt } from "better-auth/crypto";
 import {
 	open,

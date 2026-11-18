@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Popover, PopoverAnchor, PopoverContent } from "@superset/ui/popover";
+import { Popover, PopoverAnchor, PopoverContent } from "@organon/ui/popover";
 import { useState } from "react";
 import { LuPlus } from "react-icons/lu";
 import { LabelCommand } from "renderer/routes/_authenticated/_dashboard/components/LabelCommand";

@@ -1,4 +1,4 @@
-import { CLIError, positional, string } from "@superset/cli-framework";
+import { CLIError, positional, string } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import {
 	forwardsWorkspaceId,
@@ -25,7 +25,7 @@ export default command({
 		if (rows.length === 0) {
 			throw new CLIError(
 				`Port ${port} is not forwarded by anyone`,
-				"Forward it from Share → Ports in Paradev",
+				"Forward it from Share → Ports in Organon",
 			);
 		}
 		return {

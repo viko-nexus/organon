@@ -2,7 +2,7 @@ import {
 	PullRequestReadError,
 	readPullRequestDetail,
 	pullRequestNodeId as sharedPullRequestNodeId,
-} from "@superset/shared/pull-request-detail";
+} from "@organon/shared/pull-request-detail";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, router } from "../../index";

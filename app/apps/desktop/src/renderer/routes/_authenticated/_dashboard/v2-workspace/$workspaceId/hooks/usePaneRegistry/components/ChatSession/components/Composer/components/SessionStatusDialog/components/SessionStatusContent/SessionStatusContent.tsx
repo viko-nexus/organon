@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { SessionUsage } from "@superset/chat/protocol";
-import { formatPercent } from "@superset/i18n/format";
+import type { SessionUsage } from "@organon/chat/protocol";
+import { formatPercent } from "@organon/i18n/format";
 import type { ReactNode } from "react";
 import type { UsageQuotaWindow } from "renderer/hooks/host-service/useHostUsageQuota";
 import { formatResetLabel } from "renderer/utils/usage/formatResetIn";

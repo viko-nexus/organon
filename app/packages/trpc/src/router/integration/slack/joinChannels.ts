@@ -1,5 +1,5 @@
+import type { DraftTrigger } from "@organon/shared/automation-triggers";
 import { WebClient } from "@slack/web-api";
-import type { DraftTrigger } from "@superset/shared/automation-triggers";
 import { connectionBotToken, userConnection } from "../../../lib/connectors";
 
 /**

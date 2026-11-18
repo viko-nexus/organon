@@ -65,7 +65,7 @@ function wrap(value: string): string {
 }
 
 function boundary(): string {
-	return `=_superset_${randomUUID().replace(/-/g, "")}`;
+	return `=_organon_${randomUUID().replace(/-/g, "")}`;
 }
 
 function part(contentType: string, content: string, extra: string[] = []) {

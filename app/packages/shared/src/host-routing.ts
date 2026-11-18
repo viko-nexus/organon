@@ -33,14 +33,14 @@ export function parseHostRoutingKey(
  * sent; local callers (desktop, CLI) set it themselves and are trusted because
  * they already hold the host's pre-shared secret.
  */
-export const SUPERSET_USER_ID_HEADER = "x-superset-user-id";
+export const ORGANON_USER_ID_HEADER = "x-organon-user-id";
 
 /**
  * Set by a host's tunnel on every request it forwards from the relay. The
  * tunnel also adds the pre-shared secret, so this header is the only way the
  * host can tell a teammate on the relay from a local caller.
  */
-export const SUPERSET_RELAYED_HEADER = "x-superset-relayed";
+export const ORGANON_RELAYED_HEADER = "x-organon-relayed";
 
 /**
  * Headers a relay forwards to a host over its tunnel. The relay is the only
@@ -59,7 +59,7 @@ export function buildUpstreamHeaders(
 		if (NEVER_FORWARDED_HEADERS.has(key)) continue;
 		headers[key] = value;
 	}
-	headers[SUPERSET_USER_ID_HEADER] = userId;
+	headers[ORGANON_USER_ID_HEADER] = userId;
 	return headers;
 }
 
@@ -67,7 +67,7 @@ const NEVER_FORWARDED_HEADERS = new Set([
 	"host",
 	"authorization",
 	SANDBOX_API_CREDENTIAL_HEADER,
-	SUPERSET_USER_ID_HEADER,
+	ORGANON_USER_ID_HEADER,
 ]);
 
 /** The host id for the cloud. A cloud workspace has no `v2_hosts` row. */

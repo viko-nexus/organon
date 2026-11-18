@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { toast } from "@superset/ui/sonner";
+import { toast } from "@organon/ui/sonner";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
@@ -37,7 +37,7 @@ export function useSignOut() {
 				{
 					description: t({
 						message:
-							"Paradev may sign you back in after restart. Please try signing out again.",
+							"Organon may sign you back in after restart. Please try signing out again.",
 					}),
 				},
 			);

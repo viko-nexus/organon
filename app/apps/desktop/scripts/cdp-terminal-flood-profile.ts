@@ -18,7 +18,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { DEV_EMAIL, DEV_PASSWORD } from "@superset/shared/dev-credentials";
+import { DEV_EMAIL, DEV_PASSWORD } from "@organon/shared/dev-credentials";
 
 const execFileAsync = promisify(execFile);
 
@@ -101,7 +101,7 @@ function parseArgs(argv: string[]): Options {
 		cdpPort: Number(process.env.RENDERER_REMOTE_DEBUG_PORT ?? 9222),
 		apiUrl: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001",
 		desktopVitePort: Number(process.env.DESKTOP_VITE_PORT ?? 5173),
-		homeDir: process.env.SUPERSET_HOME_DIR ?? resolve("paradev-dev-data"),
+		homeDir: process.env.ORGANON_HOME_DIR ?? resolve("organon-dev-data"),
 		samples: 60,
 		intervalMs: 150,
 		repairLocalAuth: false,
@@ -520,7 +520,7 @@ async function runPhase({
 
 	for (let index = 0; index < options.samples; index++) {
 		const iterationStartedAt = performance.now();
-		const marker = `__superset_${label}_${index}_${randomUUID().slice(0, 8)}__`;
+		const marker = `__organon_${label}_${index}_${randomUUID().slice(0, 8)}__`;
 		const markerPromise = probe.waitForText(marker);
 		const echoStartedAt = performance.now();
 		probe.sendInput(`printf '${marker}\\n'\n`);

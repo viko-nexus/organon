@@ -2,12 +2,12 @@ import { join } from "node:path";
 import { createNodeWebSocket } from "@hono/node-ws";
 import { trpcServer } from "@hono/trpc-server";
 import { Octokit } from "@octokit/rest";
-import { resolveAppHomeDir } from "@superset/agent-setup/paths";
+import { resolveAppHomeDir } from "@organon/agent-setup/paths";
 import {
-	SUPERSET_RELAYED_HEADER,
-	SUPERSET_USER_ID_HEADER,
-} from "@superset/shared/host-routing";
-import { SANDBOX_PORTS } from "@superset/shared/sandbox/contract";
+	ORGANON_RELAYED_HEADER,
+	ORGANON_USER_ID_HEADER,
+} from "@organon/shared/host-routing";
+import { SANDBOX_PORTS } from "@organon/shared/sandbox/contract";
 
 /** One frame of a 1920x1200 display is ~9 MB; this is a stalled reader, not a burst. */
 const MAX_DISPLAY_BUFFER_BYTES = 32 * 1024 * 1024;
@@ -41,7 +41,6 @@ import { registerBrowserCdpRoute } from "./runtime/browser-bridge/browser-cdp-ro
 import { WorkspaceFilesystemManager } from "./runtime/filesystem";
 import type { GitCredentialProvider } from "./runtime/git";
 import { createGitEnvResolver, createGitFactory } from "./runtime/git";
-import { applyLegacyHomeMove } from "./runtime/legacy-home-paths";
 import { runProjectBackfill } from "./runtime/project-backfill";
 import { PullRequestRuntimeManager } from "./runtime/pull-requests";
 import { waitForSandboxManagedEnv } from "./runtime/sandbox-managed-env";
@@ -152,7 +151,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		options.api ??
 		createApiClient(config.cloudApiUrl, providers.auth, config.organizationId);
 	const db = options.db ?? createDb(config.dbPath, config.migrationsFolder);
-	void applyLegacyHomeMove(db);
 	// A sandbox is provisioned for exactly one workspace, and the env says
 	// which. Seeding it here rather than from the API keeps the schema in one
 	// place and leaves provisioning with nothing to orchestrate.
@@ -228,8 +226,8 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 				"Content-Type",
 				"Authorization",
 				"trpc-accept",
-				"x-superset-client-machine-id",
-				SUPERSET_USER_ID_HEADER,
+				"x-organon-client-machine-id",
+				ORGANON_USER_ID_HEADER,
 			],
 		}),
 	);
@@ -370,7 +368,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	// A box whose owner has it keeps its chats in the cloud as they happen; a
 	// machine someone owns pushes a chat only when it moves.
 	const stopChatSync =
-		process.env.SUPERSET_HOST_RUN_MODE === "sandbox"
+		process.env.ORGANON_HOST_RUN_MODE === "sandbox"
 			? syncWhenEnabled({ chatSync, api })
 			: null;
 	try {
@@ -400,7 +398,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			return 0;
 		});
 	const projectPurgeTimer =
-		process.env.SUPERSET_HOST_RUN_MODE === "sandbox"
+		process.env.ORGANON_HOST_RUN_MODE === "sandbox"
 			? null
 			: setInterval(() => void runProjectPurge(), PROJECT_PURGE_INTERVAL_MS);
 	projectPurgeTimer?.unref?.();
@@ -409,19 +407,19 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			console.warn("[host-service] attachment sweep failed:", err);
 		});
 	const attachmentSweepTimer =
-		process.env.SUPERSET_HOST_RUN_MODE === "sandbox"
+		process.env.ORGANON_HOST_RUN_MODE === "sandbox"
 			? null
 			: setInterval(
 					() => void runAttachmentSweep(),
 					ATTACHMENT_SWEEP_INTERVAL_MS,
 				);
 	attachmentSweepTimer?.unref?.();
-	if (process.env.SUPERSET_HOST_RUN_MODE !== "sandbox") {
+	if (process.env.ORGANON_HOST_RUN_MODE !== "sandbox") {
 		startLocalMobileDeviceCleanup(db);
 	}
 
 	void (async () => {
-		if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") return;
+		if (process.env.ORGANON_HOST_RUN_MODE === "sandbox") return;
 		await runProjectBackfill({
 			db,
 			eventBus,
@@ -476,7 +474,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	app.get(
 		"/desktop/websockify",
 		async (c, next) => {
-			if (process.env.SUPERSET_HOST_RUN_MODE !== "sandbox") {
+			if (process.env.ORGANON_HOST_RUN_MODE !== "sandbox") {
 				return c.json({ error: "Not found" }, 404);
 			}
 			return next();
@@ -556,7 +554,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		trpcServer({
 			router: appRouter,
 			// Renderer clients send every request (including queries) as POST —
-			// see createHostServiceLinks in @superset/workspace-client —
+			// see createHostServiceLinks in @organon/workspace-client —
 			// so a query with a large input (e.g. git.getDiffBulk's file-path
 			// list, or a same-tick batch across many workspaces) doesn't produce
 			// a GET URL long enough to blow past the header-size limit. Without
@@ -578,11 +576,11 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 					organizationId: config.organizationId,
 					isAuthenticated,
 					clientMachineId:
-						c.req.header("x-superset-client-machine-id") ?? undefined,
-					userId: c.req.header(SUPERSET_USER_ID_HEADER)?.trim() || undefined,
+						c.req.header("x-organon-client-machine-id") ?? undefined,
+					userId: c.req.header(ORGANON_USER_ID_HEADER)?.trim() || undefined,
 					browserBridge: config.browserBridge,
 					apiAuth: providers.auth,
-					isLocalCaller: c.req.header(SUPERSET_RELAYED_HEADER) === undefined,
+					isLocalCaller: c.req.header(ORGANON_RELAYED_HEADER) === undefined,
 				} as Record<string, unknown>;
 			},
 		}),

@@ -89,8 +89,104 @@ Upstream push is disabled locally (`git remote set-url --push upstream DISABLED`
 
 ## D-10 · 2026-11-17 · Rename what users and the OS see, keep internal names
 
+**Superseded on 2026-11-18 by D-14.**
+
 Phase 1 renames the product name, icons, app id, URL protocol, home directory, CLI name and any
 visible text. Internal package names (`@superset/*`), import paths and internal identifiers stay.
 
 - Reason: renaming thousands of imports would make every upstream sync conflict.
 - Revisit if we stop syncing with upstream.
+
+## D-11 · 2026-11-18 · Per-project config folder: `.organon`
+
+Organon reads and writes its per-project config only in `<project>/.organon/` (`config.toml`,
+`config.local.toml`, setup and teardown scripts). It does not fall back to `.paradev` or
+`.superset`.
+
+- Reason: the official app keeps its per-project config in `.paradev` in the same repositories
+  ([packages/shared/src/project-config/constants.ts L1–3](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/shared/src/project-config/constants.ts#L1-L3)),
+  and upstream's resolver picks whichever folder has files
+  ([dir.ts L28–34](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/shared/src/project-config/dir.ts#L28-L34)).
+  Sharing the folder would let either app change the other's setup (hard rule 6).
+- Cost: a project that already has `.paradev` needs a one-time copy to `.organon` before its setup
+  scripts run in Organon.
+- Chosen by the owner on 2026-11-18.
+
+## D-12 · 2026-11-18 · Logo: a lyre
+
+The mark is a lyre: *organon* means "instrument", and the lyre is the classic Greek one. One colour,
+no gradient, so it works as app icon, favicon and stamp. Files and rules:
+[brand/README.md](../brand/README.md).
+
+- Chosen by the owner on 2026-11-18 from five drafts: isometric cube, isometric layers, lyre,
+  meander, Ionic column.
+- Known limit: at 16 px the strings merge; the shape still reads.
+
+## D-13 · 2026-11-18 · Keep upstream's agent launch commands for now
+
+Claude Code starts with `--dangerously-skip-permissions`, as upstream ships it
+([builtin-terminal-agents.ts L65](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/shared/src/builtin-terminal-agents.ts#L65)),
+so agents work without asking for each tool call.
+
+- Reason: the owner chose to follow upstream for now; changing it is a separate decision.
+- Risk: an agent can run any command in its worktree without a prompt. The worktree isolates files,
+  not the machine.
+- Revisit when role agents arrive (phase 4), where the deployer must stop for the owner's yes.
+
+## D-14 · 2026-11-18 · Hard fork: rename everything, stop merging upstream
+
+Organon no longer merges upstream Paradev. Everything is renamed, not only what users see: package
+scope `@superset/*` becomes `@organon/*`, `SUPERSET_*` environment variables become `ORGANON_*`,
+and identifiers, comments, file and folder names drop Paradev and Superset. Supersedes D-10 and the
+merge procedure of D-09.
+
+- Reason: the owner wants a clean codebase. A full rename and upstream merges cannot live together:
+  `app/` had 3,170 files naming Paradev or Superset, and upstream made 726 commits touching 8,857
+  files in the 30 days before our copy, so every merge would conflict.
+- Cost: upstream fixes and features no longer arrive by themselves. The `upstream` remote stays for
+  reading; a fix worth having is ported by hand.
+- Kept as is: the copyright line in `app/LICENSE.md` (hard rule 3), and every Paradev or Superset
+  hostname until step 3 of phase 1 removes them; renaming those blindly would point at domains we do
+  not own.
+- Removed with it: the apps Organon never runs and the desktop does not depend on (`marketing`,
+  `mobile`, `web`, `docs`, `agent-worker`, `gate`, `realtime`, `review-host`, `usercontent`), and
+  upstream's CI in `app/.github/`. `apps/api` and `apps/relay` stay until step 4 no longer needs them
+  as a reference.
+- Claude Code hooks: with `ORGANON_HOME_DIR`, Organon writes its own hook entries in
+  `~/.claude/settings.json` beside the official app's. Neither app treats the other's entries as its
+  own, and each set does nothing outside its own app's terminals.
+- Chosen by the owner on 2026-11-18.
+
+## D-15 · 2026-11-18 · The API runs inside the app, on loopback, for one local user
+
+The desktop main process serves the API the app and the host service already call, at
+`NEXT_PUBLIC_API_URL` (default `http://127.0.0.1:4890`), from
+`app/apps/desktop/src/main/lib/local-api/`. On first launch it creates one user, one organization
+and a session token in `<app home>/local-identity.json` (mode 0600), writes the token to the app's
+own token file, and the app opens with no sign-in screen.
+
+- Reason: the host service is a separate process that calls the API over HTTP, so the stub cannot
+  be in-process only (finding of 2026-11-18); a real tRPC router with superjson keeps the wire
+  format the clients expect, batched and streamed.
+- What it answers: the 18 procedures of the baseline plus `user.me`,
+  `v2Project.findByGitHubRemote`, and the auth routes (`get-session`, `token`,
+  `get-full-organization`, `set-active`, `sign-out`) and `/api/desktop/version`. Every other
+  procedure fails with tRPC `NOT_FOUND`.
+- Security: it listens only on the loopback address and answers data only to the session token or
+  a JWT it signed (HS256, secret in the identity file).
+- Plan reported as `pro`, so no paywall hides a local feature. Cloud screens (automations, tasks,
+  pages, the getting-started card, "Organon anywhere") are hidden.
+- Removed with it: `apps/api`, the Neon and cloud setup scripts, and Postgres from the dev setup.
+  Packages only the API ran (`auth`, `trpc`, `db`, `email`, `sandbox`) stay for their types until
+  they are cut loose.
+
+## D-16 · 2026-11-18 · Project folders come from the repository's parent folder
+
+The sidebar groups projects into folders named after the directory that holds each repository:
+`~/Projects/doa-sas/perizinan-bali` shows under `doa-sas`. Folders collapse, a project can be
+moved to another folder by hand, and a folder can get a display name. The grouping lives in the
+local SQLite database, not in localStorage (`app/apps/desktop/AGENTS.md`: entity-keyed data belongs
+in SQLite).
+
+- Reason: the owner's projects are already filed by organisation on disk, so the tree needs no
+  setup. Chosen by the owner on 2026-11-18 over folders made by hand.

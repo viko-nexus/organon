@@ -1,6 +1,5 @@
 import { resolve } from "node:path";
 import babel from "@rolldown/plugin-babel";
-import { sentryVitePlugin } from "@sentry/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import reactPlugin, { reactCompilerPreset } from "@vitejs/plugin-react";
@@ -25,33 +24,7 @@ const DEV_SERVER_PORT = Number(process.env.DESKTOP_VITE_PORT);
 // Validate required env vars at build time using the Zod schema (single source of truth)
 await import("./src/main/env.main");
 
-// Sentry plugin for uploading sourcemaps (only in CI with auth token)
-const sentryPlugin = process.env.SENTRY_AUTH_TOKEN
-	? sentryVitePlugin({
-			org: "superset-sh",
-			project: "desktop",
-			authToken: process.env.SENTRY_AUTH_TOKEN,
-			release: { name: version },
-		})
-	: null;
-
-// host-service runs as a child process reporting to its own Sentry project,
-// and sourcemap lookup is per-project — its bundles must also be uploaded
-// there or host-service stacks stay unsymbolicated. Debug IDs are derived
-// from file content, so the double injection with sentryPlugin is identical.
-const hostServiceSentryPlugin = process.env.SENTRY_AUTH_TOKEN
-	? sentryVitePlugin({
-			org: "superset-sh",
-			project: "host-service",
-			authToken: process.env.SENTRY_AUTH_TOKEN,
-			release: { name: version },
-			sourcemaps: {
-				assets: ["**/host-service.js*", "**/host-worker.js*"],
-			},
-		})
-	: null;
-
-const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "superset.sh";
+const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "organon.localhost";
 
 export default defineConfig({
 	main: {
@@ -65,7 +38,7 @@ export default defineConfig({
 			),
 			"process.env.NEXT_PUBLIC_API_URL": defineEnv(
 				process.env.NEXT_PUBLIC_API_URL,
-				"https://api.paradev.com",
+				"http://127.0.0.1:4890",
 			),
 			"process.env.NEXT_PUBLIC_STREAMS_URL": defineEnv(
 				process.env.NEXT_PUBLIC_STREAMS_URL,
@@ -73,7 +46,7 @@ export default defineConfig({
 			),
 			"process.env.NEXT_PUBLIC_WEB_URL": defineEnv(
 				process.env.NEXT_PUBLIC_WEB_URL,
-				"https://app.paradev.com",
+				"http://127.0.0.1:4890",
 			),
 			"process.env.NEXT_PUBLIC_MARKETING_URL": defineEnv(
 				process.env.NEXT_PUBLIC_MARKETING_URL,
@@ -104,14 +77,14 @@ export default defineConfig({
 			),
 			"process.env.STREAMS_URL": defineEnv(
 				process.env.STREAMS_URL,
-				"https://superset-stream.fly.dev",
+				"http://127.0.0.1:4890",
 			),
 			"process.env.DESKTOP_VITE_PORT": defineEnv(process.env.DESKTOP_VITE_PORT),
 			"process.env.DESKTOP_NOTIFICATIONS_PORT": defineEnv(
 				process.env.DESKTOP_NOTIFICATIONS_PORT,
 			),
-			"process.env.SUPERSET_WORKSPACE_NAME": defineEnv(
-				process.env.SUPERSET_WORKSPACE_NAME,
+			"process.env.ORGANON_WORKSPACE_NAME": defineEnv(
+				process.env.ORGANON_WORKSPACE_NAME,
 			),
 			"process.env.DESKTOP_DISPLAY_NAME": defineEnv(
 				process.env.DESKTOP_DISPLAY_NAME,
@@ -142,7 +115,6 @@ export default defineConfig({
 					dir: resolve(devPath, "main"),
 				},
 				external: ["electron", ...mainExternalizedDependencies],
-				plugins: [sentryPlugin, hostServiceSentryPlugin].filter(Boolean),
 			},
 		},
 		resolve: {
@@ -191,11 +163,11 @@ export default defineConfig({
 			"process.platform": defineEnv(process.platform),
 			"process.env.NEXT_PUBLIC_API_URL": defineEnv(
 				process.env.NEXT_PUBLIC_API_URL,
-				"https://api.paradev.com",
+				"http://127.0.0.1:4890",
 			),
 			"process.env.NEXT_PUBLIC_WEB_URL": defineEnv(
 				process.env.NEXT_PUBLIC_WEB_URL,
-				"https://app.paradev.com",
+				"http://127.0.0.1:4890",
 			),
 			"process.env.NEXT_PUBLIC_MARKETING_URL": defineEnv(
 				process.env.NEXT_PUBLIC_MARKETING_URL,
@@ -223,18 +195,18 @@ export default defineConfig({
 			"process.env.REALTIME_URL": defineEnv(process.env.REALTIME_URL),
 			"process.env.STREAMS_URL": defineEnv(
 				process.env.STREAMS_URL,
-				"https://superset-stream.fly.dev",
+				"http://127.0.0.1:4890",
 			),
 			"process.env.DESKTOP_VITE_PORT": defineEnv(process.env.DESKTOP_VITE_PORT),
 			"process.env.DESKTOP_NOTIFICATIONS_PORT": defineEnv(
 				process.env.DESKTOP_NOTIFICATIONS_PORT,
 			),
-			"process.env.SUPERSET_WORKSPACE_NAME": defineEnv(
-				process.env.SUPERSET_WORKSPACE_NAME,
+			"process.env.ORGANON_WORKSPACE_NAME": defineEnv(
+				process.env.ORGANON_WORKSPACE_NAME,
 			),
 			"process.env.DESKTOP_DISPLAY_NAME": defineEnv(
 				process.env.DESKTOP_DISPLAY_NAME,
-				"Superset",
+				"Organon",
 			),
 		},
 
@@ -282,7 +254,6 @@ export default defineConfig({
 						NODE_ENV: "production",
 						platform: process.platform,
 					}),
-					sentryPlugin,
 				].filter(Boolean),
 
 				input: {

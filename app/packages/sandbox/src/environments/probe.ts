@@ -4,15 +4,15 @@
  * check talks to the box the way a client would (its published ports) or
  * the way the boot runner left it (its log and run directory).
  */
-import { isCloudAgentId } from "@superset/shared/cloud-agent-launch";
-import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@superset/shared/constants";
-import { HOST_AGENT_PRESETS } from "@superset/shared/host-agent-presets";
+import { isCloudAgentId } from "@organon/shared/cloud-agent-launch";
+import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@organon/shared/constants";
+import { HOST_AGENT_PRESETS } from "@organon/shared/host-agent-presets";
 import {
 	SANDBOX_PATHS,
 	SANDBOX_PORTS,
 	sandboxCheckoutDir,
-} from "@superset/shared/sandbox/contract";
-import { mintSandboxGateAccess } from "@superset/trpc/lib/sandbox/access";
+} from "@organon/shared/sandbox/contract";
+import { mintSandboxGateAccess } from "@organon/trpc/lib/sandbox/access";
 import { Sandbox } from "@vercel/sandbox";
 
 export interface ProbeArgs {
@@ -132,8 +132,8 @@ export async function probeBox(args: ProbeArgs): Promise<number> {
 			out.trim().split("\n").slice(0, 2).join(" "),
 		);
 	}
-	const cliVersion = await run("superset --version");
-	check("superset runs", /^\d+\.\d+\.\d+/m.test(cliVersion), cliVersion.trim());
+	const cliVersion = await run("organon --version");
+	check("organon runs", /^\d+\.\d+\.\d+/m.test(cliVersion), cliVersion.trim());
 	if (
 		!(await until(
 			"checkout on the branch",

@@ -1,9 +1,9 @@
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import { formatCompactRelativeTime } from "@superset/i18n/format";
-import { type RendererContext, usePaneAppearance } from "@superset/panes";
-import { AGENT_IDENTITY_LABELS } from "@superset/shared/agent-catalog";
+import { i18n } from "@organon/i18n";
+import { formatCompactRelativeTime } from "@organon/i18n/format";
+import { type RendererContext, usePaneAppearance } from "@organon/panes";
+import { AGENT_IDENTITY_LABELS } from "@organon/shared/agent-catalog";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -11,10 +11,10 @@ import {
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/ui/dropdown-menu";
+import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { eq } from "@tanstack/db";
 import { useLiveQuery } from "@tanstack/react-db";
 import {

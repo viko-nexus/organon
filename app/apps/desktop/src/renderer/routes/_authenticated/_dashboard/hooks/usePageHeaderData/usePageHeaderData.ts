@@ -1,12 +1,12 @@
-import { usePageCommentThreads } from "@superset/cloud-client";
+import { usePageCommentThreads } from "@organon/cloud-client";
 import type {
 	CommentThread,
 	PageHeaderPage,
 	PageHeaderSharing,
 	PageHeaderVersion,
 	PageVisibility,
-} from "@superset/ui/page-comments";
-import type { ShareGranteeRef } from "@superset/ui/share-access";
+} from "@organon/ui/page-comments";
+import type { ShareGranteeRef } from "@organon/ui/share-access";
 import { useCallback } from "react";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";

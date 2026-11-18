@@ -54,7 +54,7 @@ describe("getGitStatusPartial", () => {
 	let git: SimpleGit;
 
 	beforeEach(async () => {
-		repo = mkdtempSync(join(tmpdir(), "superset-status-partial-"));
+		repo = mkdtempSync(join(tmpdir(), "organon-status-partial-"));
 		git = await initRepo(repo);
 		await writeFile(join(repo, "README.md"), "hello\nworld\n");
 		await mkdir(join(repo, "src"), { recursive: true });

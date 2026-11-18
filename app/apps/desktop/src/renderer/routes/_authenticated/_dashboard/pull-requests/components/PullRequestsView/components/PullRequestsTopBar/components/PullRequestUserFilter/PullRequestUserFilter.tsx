@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Avatar, AvatarFallback, AvatarImage } from "@superset/ui/avatar";
-import { Button } from "@superset/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@organon/ui/avatar";
+import { Button } from "@organon/ui/button";
 import {
 	Command,
 	CommandEmpty,
@@ -8,8 +8,8 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from "@superset/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+} from "@organon/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import type { IconType } from "react-icons";

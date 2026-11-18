@@ -1,1 +1,0 @@
-export { ComposerAttachmentTray } from "./ComposerAttachmentTray";

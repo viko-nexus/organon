@@ -48,7 +48,7 @@ describe("isUpdateAvailable", () => {
 	});
 
 	test("other plugins compare the account's versions", () => {
-		const linear = row({ name: "linear", marketplace: "superset" });
+		const linear = row({ name: "linear", marketplace: "organon" });
 		expect(isUpdateAvailable({ ...linear, version: "1.0.0" }, undefined)).toBe(
 			true,
 		);

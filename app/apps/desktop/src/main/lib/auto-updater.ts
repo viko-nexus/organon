@@ -1,8 +1,7 @@
 import { EventEmitter } from "node:events";
 import { statfsSync } from "node:fs";
 import { msg } from "@lingui/core/macro";
-import * as Sentry from "@sentry/electron/main";
-import { i18n } from "@superset/i18n";
+import { i18n } from "@organon/i18n";
 import { app, dialog, autoUpdater as nativeUpdater } from "electron";
 import log from "electron-log/main";
 import { autoUpdater, type UpdateCheckResult } from "electron-updater";
@@ -73,15 +72,16 @@ function isPrereleaseBuild(): boolean {
 }
 
 const IS_PRERELEASE = isPrereleaseBuild();
-const IS_AUTO_UPDATE_PLATFORM = PLATFORM.IS_MAC || PLATFORM.IS_LINUX;
+// Organon publishes no update feed, so the updater never runs.
+const IS_AUTO_UPDATE_PLATFORM = false as boolean;
 
 // Use explicit feed URLs to ensure we always fetch platform-specific manifests
 // (for example latest-mac.yml and latest-linux.yml) from the correct release.
 // - Stable: fetches from /releases/latest/download/ (latest non-prerelease)
 // - Canary: fetches from /releases/download/desktop-canary/ (rolling canary tag)
 const UPDATE_FEED_URL = IS_PRERELEASE
-	? "https://github.com/paradevai/paradev/releases/download/desktop-canary"
-	: "https://github.com/paradevai/paradev/releases/latest/download";
+	? "https://github.com/viko-nexus/organon/releases/download/desktop-canary"
+	: "https://github.com/viko-nexus/organon/releases/latest/download";
 
 export type { AutoUpdateStatusEvent } from "shared/auto-update";
 
@@ -547,7 +547,7 @@ export function setupAutoUpdater(): void {
 	// Squirrel.Mac install failures happen in ShipIt out-of-process and never
 	// reach the lib's `error` event, so route both the lib's internal logger
 	// and our own handler narration through electron-log. Both halves of the
-	// state machine end up interleaved in ~/Library/Logs/Superset/main.log —
+	// state machine end up interleaved in ~/Library/Logs/Organon/main.log —
 	// always use `log.{info,warn,error}` here, not `console.*`.
 	log.transports.file.level = "info";
 	autoUpdater.logger = log;
@@ -617,8 +617,8 @@ export function setupAutoUpdater(): void {
 			// from a machine that could never have held the staged copy. The
 			// classifier reads it and then throws it away; report it too, or every
 			// staging failure arrives undecidable.
-			Sentry.captureException(redactUpdateError(error), {
-				contexts: { update_staging: { free_bytes: freeBytes } },
+			log.error("[auto-updater] staging failed", redactUpdateError(error), {
+				freeBytes,
 			});
 		}
 	});

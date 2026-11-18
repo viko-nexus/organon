@@ -1,1 +1,0 @@
-export { SuperhumanIcon } from "./SuperhumanIcon";

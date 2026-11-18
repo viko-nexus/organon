@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 const router = await import("@tanstack/react-router");
 
 let machineId: string | null = "host-1";
-let agents = [{ id: "claude" }, { id: "codex" }, { id: "superset" }];
+let agents = [{ id: "claude" }, { id: "codex" }, { id: "organon" }];
 let storedAgent: string | null = "codex";
 let outcome: Promise<{ ok: boolean }> = Promise.resolve({ ok: true });
 const submit = mock((_args: unknown) => ({
@@ -36,7 +36,7 @@ mock.module("@tanstack/react-router", () => ({
 	...router,
 	useNavigate: () => navigate,
 }));
-mock.module("@superset/ui/sonner", () => ({ toast: { error: showError } }));
+mock.module("@organon/ui/sonner", () => ({ toast: { error: showError } }));
 
 const { useCreateAgentSession } = await import("../useCreateAgentSession");
 let session: ReturnType<typeof useCreateAgentSession>;
@@ -47,7 +47,7 @@ function Probe() {
 
 beforeEach(() => {
 	machineId = "host-1";
-	agents = [{ id: "claude" }, { id: "codex" }, { id: "superset" }];
+	agents = [{ id: "claude" }, { id: "codex" }, { id: "organon" }];
 	storedAgent = "codex";
 	outcome = Promise.resolve({ ok: true });
 	Object.defineProperty(window, "localStorage", {
@@ -77,7 +77,7 @@ describe("useCreateAgentSession", () => {
 		});
 	});
 	test("falls back to a terminal agent when the remembered choice cannot run the CLI", async () => {
-		storedAgent = "superset";
+		storedAgent = "organon";
 		await session.createSession("Coordinate agents");
 		expect(submit.mock.calls[0]).toEqual([
 			expect.objectContaining({
@@ -92,7 +92,7 @@ describe("useCreateAgentSession", () => {
 		renderToStaticMarkup(<Probe />);
 		expect(await session.createSession("test")).toBe(false);
 		machineId = "host-1";
-		agents = [{ id: "superset" }];
+		agents = [{ id: "organon" }];
 		renderToStaticMarkup(<Probe />);
 		expect(await session.createSession("test")).toBe(false);
 		expect(submit).not.toHaveBeenCalled();

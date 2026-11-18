@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { createWorkspaceStore } from "@superset/panes";
+import { createWorkspaceStore } from "@organon/panes";
 import type { PaneViewerData } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 import { replaceBrowserPane } from "./replaceBrowserPane";
 
@@ -36,7 +36,7 @@ describe("replaceBrowserPane", () => {
 					data:
 						kind === "page"
 							? { slug: "report" }
-							: { repoFullName: "superset-sh/superset", number: 1 },
+							: { repoFullName: "organon-sh/organon", number: 1 },
 				});
 				const after = store.getState().tabs[0];
 				expect(store.getState().tabs).toHaveLength(1);

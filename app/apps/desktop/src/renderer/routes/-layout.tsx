@@ -1,4 +1,4 @@
-import { Alerter } from "@superset/ui/atoms/Alert";
+import { Alerter } from "@organon/ui/atoms/Alert";
 import type { ReactNode } from "react";
 import { DesktopNoticesGate } from "renderer/components/DesktopNotices";
 import { LanguageAwareI18nProvider } from "renderer/components/LanguageAwareI18nProvider";

@@ -1,22 +1,22 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import { errorMessage } from "@superset/i18n/errors";
+import { i18n } from "@organon/i18n";
+import { errorMessage } from "@organon/i18n/errors";
 import {
 	type ChannelRealtimeEvent,
 	parseChannelRealtimeEvent,
 	USER_EVENTS_PATH,
-} from "@superset/shared/channels";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { toast } from "@superset/ui/sonner";
-import { createRelaySocket } from "@superset/workspace-client";
+} from "@organon/shared/channels";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { toast } from "@organon/ui/sonner";
+import { createRelaySocket } from "@organon/workspace-client";
 import { useNavigate } from "@tanstack/react-router";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useEffect, useRef } from "react";
 import { env } from "renderer/env.renderer";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { authClient, ensureFreshJwt } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { playRingtone } from "renderer/lib/ringtones/play";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { useOrgPresenceStore } from "renderer/stores/org-presence";

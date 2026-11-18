@@ -4,11 +4,11 @@ Follow-up to PR #5787. Scope: `apps/desktop` main-process host-service coordinat
 
 ## Problem
 
-Multiple Superset app instances on one machine (stable + canary + dev worktree
-builds) all share `$SUPERSET_HOME_DIR`. Each has its own in-process
+Multiple Organon app instances on one machine (stable + canary + dev worktree
+builds) all share `$ORGANON_HOME_DIR`. Each has its own in-process
 `HostServiceCoordinator` whose `instances` map starts empty at boot, and each
 independently runs `startAllKnown` → `start(org)` → `spawn` for **every** org
-under `$SUPERSET_HOME_DIR/host/*`.
+under `$ORGANON_HOME_DIR/host/*`.
 
 Result: the same org's host-service is spawned by several instances at once. The
 duplicates contend for:
@@ -46,7 +46,7 @@ spawned.
 ### 1. Cross-process spawn lock (new `host-service-lock.ts`)
 
 An atomic exclusive-create lockfile per org at
-`$SUPERSET_HOME_DIR/host/<org>/spawn.lock`, held only during the
+`$ORGANON_HOME_DIR/host/<org>/spawn.lock`, held only during the
 spawn+health-check critical section.
 
 - `acquireSpawnLock(org, { staleMs })`: `fs.openSync(path, "wx", 0o600)` (atomic
@@ -164,7 +164,7 @@ Shipped as planned. PR: https://github.com/superset-sh/superset/pull/5791
 `apps/desktop/scripts/verify-single-flight.ts` drives the **real**
 `HostServiceCoordinator` (real spawn lock, manifest, health check, and
 process-liveness code) in **two separate OS processes** racing to start the same
-org against an **isolated temp `$SUPERSET_HOME_DIR`** (only Electron + leaf deps
+org against an **isolated temp `$ORGANON_HOME_DIR`** (only Electron + leaf deps
 mocked; `spawn` overridden to launch a countable stand-in child + a real
 localhost health server + write the real manifest — the host-service bundle
 isn't built in a worktree). Run: `bun run apps/desktop/scripts/verify-single-flight.ts`.
@@ -174,5 +174,5 @@ Result (`✅ PASS`): one instance spawns, the other logs
 exactly **1** host-service child exists; the adopter's entry is `owned=false`.
 Teeth-checked by breaking `tryAdopt` → both spawn → 2 children → `❌ FAIL`.
 The harness is prod-safe (temp home only) and self-cleaning (removes the temp
-dir + kills stand-ins in `finally`); confirmed the real `~/.superset/host` was
+dir + kills stand-ins in `finally`); confirmed the real `~/.organon/host` was
 untouched and no processes leaked.

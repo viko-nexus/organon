@@ -1,5 +1,5 @@
+import { COMPANY } from "@organon/shared/constants";
 import { Hr, Link, Text } from "@react-email/components";
-import { COMPANY } from "@superset/shared/constants";
 import { format } from "date-fns";
 import { DetailRow, EmailLayout } from "../../components";
 
@@ -47,7 +47,7 @@ export function SubscriptionCancelledEmail({
 					</Text>
 
 					<Text className="text-[15px] leading-6 text-foreground m-0 mb-6">
-						Nothing has been deleted. Open Paradev and go to{" "}
+						Nothing has been deleted. Open Organon and go to{" "}
 						<strong>Settings → Billing</strong> to resubscribe with a working
 						card and {planName} turns straight back on.
 					</Text>
@@ -70,7 +70,7 @@ export function SubscriptionCancelledEmail({
 
 					<Text className="text-[15px] leading-6 text-foreground m-0 mb-6">
 						Changed your mind? You can resubscribe anytime before your access
-						ends from <strong>Settings → Billing</strong> in Paradev.
+						ends from <strong>Settings → Billing</strong> in Organon.
 					</Text>
 				</>
 			)}

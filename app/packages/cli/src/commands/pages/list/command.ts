@@ -1,5 +1,5 @@
-import { number, string, table } from "@superset/cli-framework";
-import { PAGE_LIST_MAX_LIMIT } from "@superset/trpc/page-schema";
+import { number, string, table } from "@organon/cli-framework";
+import { PAGE_LIST_MAX_LIMIT } from "@organon/trpc/page-schema";
 import { type CliContext, command } from "../../../lib/command";
 import { listWorkspacesOnHost } from "../../../lib/host-workspaces";
 import { fetchAllPages, fetchPageList } from "../pageList";
@@ -83,7 +83,7 @@ export default command({
 	description: "List pages in the organization",
 	options: {
 		workspace: string().desc(
-			"Only pages published from this workspace, by name or id (defaults to $SUPERSET_WORKSPACE_ID; pass '' for the whole org)",
+			"Only pages published from this workspace, by name or id (defaults to $ORGANON_WORKSPACE_ID; pass '' for the whole org)",
 		),
 		search: string()
 			.alias("q")
@@ -101,7 +101,7 @@ export default command({
 		const asked = options.workspace !== undefined;
 		const workspace = asked
 			? options.workspace
-			: process.env.SUPERSET_WORKSPACE_ID;
+			: process.env.ORGANON_WORKSPACE_ID;
 		const workspaceId = workspace
 			? await resolveWorkspaceId({
 					value: workspace,

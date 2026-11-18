@@ -1,5 +1,5 @@
 import { afterEach, expect, mock, test } from "bun:test";
-import type { StoredItem } from "@superset/chat/core";
+import type { StoredItem } from "@organon/chat/core";
 import { cleanup, renderHook } from "@testing-library/react";
 import { useLaunchPromptDelivered } from "./useLaunchPromptDelivered";
 

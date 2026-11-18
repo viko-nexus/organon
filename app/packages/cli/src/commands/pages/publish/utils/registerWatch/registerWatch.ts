@@ -1,8 +1,8 @@
-import { getHostId } from "@superset/shared/host-info";
+import { getHostId } from "@organon/shared/host-info";
 import { resolveHostTarget } from "../../../../../lib/host-target";
 
 export function watchTerminalId(): string | undefined {
-	return process.env.SUPERSET_TERMINAL_ID;
+	return process.env.ORGANON_TERMINAL_ID;
 }
 
 export async function registerWatch({
@@ -36,6 +36,6 @@ export async function registerWatch({
 		title,
 		workspaceId,
 		terminalId,
-		agentId: process.env.SUPERSET_AGENT_ID ?? null,
+		agentId: process.env.ORGANON_AGENT_ID ?? null,
 	});
 }

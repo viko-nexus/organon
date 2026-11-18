@@ -5,10 +5,7 @@ import { join } from "node:path";
 import type { HostServiceContext } from "../../../types";
 import { healthRouter, sandboxBootReport } from "./health";
 
-const ENV_KEYS = [
-	"SUPERSET_HOST_RUN_MODE",
-	"SUPERSET_SANDBOX_BOOT_LOG",
-] as const;
+const ENV_KEYS = ["ORGANON_HOST_RUN_MODE", "ORGANON_SANDBOX_BOOT_LOG"] as const;
 
 describe("health.check", () => {
 	let dir: string;
@@ -41,8 +38,8 @@ describe("health.check", () => {
 				"",
 			].join("\n"),
 		);
-		process.env.SUPERSET_HOST_RUN_MODE = "sandbox";
-		process.env.SUPERSET_SANDBOX_BOOT_LOG = log;
+		process.env.ORGANON_HOST_RUN_MODE = "sandbox";
+		process.env.ORGANON_SANDBOX_BOOT_LOG = log;
 		const caller = healthRouter.createCaller({} as HostServiceContext);
 		const result = await caller.check();
 		expect(result.status).toBe("ok");
@@ -61,7 +58,7 @@ describe("health.check", () => {
 
 	it("reports no boot outside a sandbox", () => {
 		expect(
-			sandboxBootReport({ SUPERSET_HOST_RUN_MODE: "local" }),
+			sandboxBootReport({ ORGANON_HOST_RUN_MODE: "local" }),
 		).toBeUndefined();
 		expect(sandboxBootReport({})).toBeUndefined();
 	});

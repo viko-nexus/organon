@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { isArchivedCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
-import { AvatarStack } from "@superset/ui/atoms/AvatarStack";
-import { Button } from "@superset/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+import { isArchivedCloudWorkspaceStatus } from "@organon/shared/cloud-workspace-status";
+import { AvatarStack } from "@organon/ui/atoms/AvatarStack";
+import { Button } from "@organon/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { HiMiniXMark } from "react-icons/hi2";
 import { LuRotateCcw } from "react-icons/lu";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";

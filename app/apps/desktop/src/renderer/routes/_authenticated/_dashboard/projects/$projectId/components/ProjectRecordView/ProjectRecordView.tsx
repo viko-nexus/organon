@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { Tabs, TabsList, TabsTrigger } from "@superset/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@organon/ui/tabs";
 import type { CloudWorkspaceListItem } from "renderer/routes/_authenticated/_dashboard/components/CloudWorkspacesList/components/CloudWorkspaceListRow";
 import { DescriptionEditor } from "renderer/routes/_authenticated/_dashboard/components/DescriptionEditor";
 import { RecordLayout } from "renderer/routes/_authenticated/_dashboard/components/RecordLayout";

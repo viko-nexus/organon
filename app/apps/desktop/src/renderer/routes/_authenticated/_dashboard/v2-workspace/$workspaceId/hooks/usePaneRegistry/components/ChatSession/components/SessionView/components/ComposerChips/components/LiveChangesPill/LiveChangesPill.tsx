@@ -1,6 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { formatNumber } from "@superset/i18n/format";
+import { formatNumber } from "@organon/i18n/format";
 import { FileDiff } from "lucide-react";
 import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/components/DiffStatText";
 import { useTurnChanges } from "../../../../../../hooks/useTurnChanges";

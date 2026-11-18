@@ -1,1 +1,0 @@
-export { getModelMix } from "./getModelMix";

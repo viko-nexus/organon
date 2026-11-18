@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from "bun:test";
-import type { AppRouter } from "@superset/host-service/trpc";
+import type { AppRouter } from "@organon/host-service/trpc";
 import {
 	ContextMenu,
 	ContextMenuContent,
 	ContextMenuItem,
 	ContextMenuTrigger,
-} from "@superset/ui/context-menu";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/ui/context-menu";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { QueryClient } from "@tanstack/react-query";
 import {
 	cleanup,
@@ -88,7 +88,7 @@ test("a card from a host without description or image still shows the title", as
 test("a pull request link gets the GitHub card, with a link to open it", async () => {
 	const { asked, link } = renderLink(PR, PR, {
 		kind: "pr",
-		repo: "superset-sh/superset",
+		repo: "organon-sh/organon",
 		number: 8329,
 		url: PR,
 		title: "feat(chat): load whole sessions",
@@ -103,7 +103,7 @@ test("a pull request link gets the GitHub card, with a link to open it", async (
 		assignees: [],
 		updatedAt: new Date().toISOString(),
 	});
-	expect(link.textContent).toBe("superset-sh/superset#8329");
+	expect(link.textContent).toBe("organon-sh/organon#8329");
 	link.focus();
 	await screen.findByText("feat(chat): load whole sessions");
 	expect(asked.map(({ path }) => path)).toEqual(["github.getWorkItem"]);

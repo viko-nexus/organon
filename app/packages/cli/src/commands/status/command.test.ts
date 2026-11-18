@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { CliContext } from "../../lib/command";
 
-const originalSupersetHomeDir = process.env.SUPERSET_HOME_DIR;
-const tempHome = mkdtempSync(join(tmpdir(), "superset-cli-status-"));
-process.env.SUPERSET_HOME_DIR = tempHome;
+const originalOrganonHomeDir = process.env.ORGANON_HOME_DIR;
+const tempHome = mkdtempSync(join(tmpdir(), "organon-cli-status-"));
+process.env.ORGANON_HOME_DIR = tempHome;
 
 const { removeManifest, writeManifest } = await import(
 	"../../lib/host/manifest"
@@ -14,10 +14,10 @@ const { removeManifest, writeManifest } = await import(
 const statusCommand = (await import("./command")).default;
 
 afterAll(() => {
-	if (originalSupersetHomeDir === undefined) {
-		delete process.env.SUPERSET_HOME_DIR;
+	if (originalOrganonHomeDir === undefined) {
+		delete process.env.ORGANON_HOME_DIR;
 	} else {
-		process.env.SUPERSET_HOME_DIR = originalSupersetHomeDir;
+		process.env.ORGANON_HOME_DIR = originalOrganonHomeDir;
 	}
 	rmSync(tempHome, { recursive: true, force: true });
 });
@@ -51,7 +51,7 @@ function run(): Promise<Result> {
 	} as never) as Promise<Result>;
 }
 
-describe("superset status manifest liveness", () => {
+describe("organon status manifest liveness", () => {
 	test("reports not running when there is no manifest", async () => {
 		const result = await run();
 		expect(result.data).toMatchObject({ running: false });
@@ -78,7 +78,7 @@ describe("superset status manifest liveness", () => {
 
 	test("reports a stale manifest when the recorded pid is alive but belongs to a different process (pid reuse)", async () => {
 		// The current test-runner process is alive, but it is certainly not
-		// the superset-host binary — reproducing the bug report's scenario
+		// the organon-host binary — reproducing the bug report's scenario
 		// where an unrelated process inherits a pid the manifest still names.
 		writeManifest({
 			pid: process.pid,
@@ -100,6 +100,6 @@ describe("superset status manifest liveness", () => {
 	// A normal running host (live pid, command matches the host binary) is
 	// covered at the unit level in lib/host/manifest-liveness.test.ts, with
 	// the identity check dependency-injected instead of relying on a real
-	// spawned process and `ps` — matching a genuine `superset-host` process
+	// spawned process and `ps` — matching a genuine `organon-host` process
 	// portably from a test fixture isn't reliable across environments.
 });

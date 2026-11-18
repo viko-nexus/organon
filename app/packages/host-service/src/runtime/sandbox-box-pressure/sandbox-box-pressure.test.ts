@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { BOX_PRESSURE_HEARTBEAT_MS } from "@superset/shared/box-pressure";
+import { BOX_PRESSURE_HEARTBEAT_MS } from "@organon/shared/box-pressure";
 import type { BoxResources } from "../box-resources";
 import { startSandboxBoxPressureReporter } from "./sandbox-box-pressure";
 

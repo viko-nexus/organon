@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { ORGANIZATION_HEADER } from "@superset/shared/constants";
+import { ORGANIZATION_HEADER } from "@organon/shared/constants";
 import { apiTrpcClient } from "./api-trpc-client";
 import { getAuthToken, setAuthToken } from "./auth-client";
 import { cloudTrpcClient } from "./cloud-trpc";
@@ -87,7 +87,7 @@ test("both cloud clients share current authentication and organization headers",
 			expect(headers?.get("Authorization")).toBe(
 				authToken ? `Bearer ${authToken}` : null,
 			);
-			expect(headers?.get("x-superset-client")).toBe(
+			expect(headers?.get("x-organon-client")).toBe(
 				window.App?.appVersion ? `desktop/${window.App.appVersion}` : null,
 			);
 		}

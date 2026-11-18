@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { SUPERSET_MANAGED_SKILLS } from "@superset/shared/plugins";
-import { Badge } from "@superset/ui/badge";
+import { ORGANON_MANAGED_SKILLS } from "@organon/shared/plugins";
+import { Badge } from "@organon/ui/badge";
 import { useState } from "react";
 import { SkillIcon } from "renderer/routes/_authenticated/_dashboard/plugins/components/SkillIcon";
 import { SkillPreviewDialog } from "./components/SkillPreviewDialog";
@@ -12,7 +12,7 @@ interface ManagedSkill {
 }
 
 /**
- * These skills ship inside the managed Superset plugin and are provisioned
+ * These skills ship inside the managed Organon plugin and are provisioned
  * into every agent CLI automatically (packages/agent-setup) unless disabled
  * from the preview dialog. Installable skill plugins come later.
  */
@@ -24,12 +24,12 @@ export function SkillsList() {
 		<div className="flex flex-col gap-4">
 			<p className="text-sm text-muted-foreground">
 				<Trans>
-					Skills ship with the Paradev plugin and are kept up to date
+					Skills ship with the Organon plugin and are kept up to date
 					automatically in every agent you use. Click one to preview it.
 				</Trans>
 			</p>
 			<div className="flex flex-col divide-y divide-border/60 rounded-lg border border-border/60">
-				{SUPERSET_MANAGED_SKILLS.map((skill) => {
+				{ORGANON_MANAGED_SKILLS.map((skill) => {
 					const isDisabled = disabledSkills.has(skill.name);
 					return (
 						<button

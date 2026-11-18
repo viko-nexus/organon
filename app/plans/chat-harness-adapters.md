@@ -28,7 +28,7 @@ packages/host-service/src/runtime/chat/
   stream/             # WS /chat-sessions/:id/stream — replay-from-cursor, live fan-out,
                       # per-client delta-channel filtering, reset frames, backpressure
   sessions/           # lifecycle: create/resume/idle-unload, commandId dedupe,
-                      # session registry rows (superset sessionId ⇄ claude sessionId — two columns, never conflated)
+                      # session registry rows (organon sessionId ⇄ claude sessionId — two columns, never conflated)
   harness/
     types.ts          # HarnessAdapter interface (harness-agnostic)
     claude/           # this adapter
@@ -96,7 +96,7 @@ Slash commands, mentions: the composer sends `TextElement` chips; the adapter ex
 
 ## 4. Lifecycle & resume
 
-- **Create**: mint superset `sessionId` + journal epoch; `start()` the SDK; store the harness session id when `system/init` reports it.
+- **Create**: mint organon `sessionId` + journal epoch; `start()` the SDK; store the harness session id when `system/init` reports it.
 - **Resume (warm)**: journal is the transcript source of truth — clients replay it; the SDK resumes Claude's own context from its native JSONL via `resume`. The two stores never cross: ours renders, Claude's prompts.
 - **Resume (cold/crashed)**: new epoch is minted only if the journal was lost; otherwise epoch survives host restarts (epoch ≠ process lifetime — it is journal identity). Pending approvals found at resume are re-emitted `stale`.
 - **Idle unload**: after inactivity, dispose the SDK process, set `session.status: "not_loaded"`; journal remains serveable (a cold session still renders instantly).
@@ -133,7 +133,7 @@ Everything below comes from recorded `codex app-server` frames (`packages/chat-r
 
 **Feature detection is not available, so the version gate carries the whole load.** `initialize` returns `{userAgent, codexHome, platformFamily, platformOs}` and nothing more; the `capabilities` object in that handshake is *client*-declared (`experimentalApi`, `requestAttestation`), not a server reply. The instruction above to "feature-detect from the handshake, never version-string compare" is therefore not implementable as written, and the adapter does the only two things on offer: enforce a minimum version, and tolerate whatever it does not recognise (unknown notifications and unknown item types become `notice`s). Read the rule as *never version-compare **for features***; the compatibility gate itself has no choice but to be a version compare.
 
-**That version only exists inside `userAgent`, prefixed by our own client name** — `superset-chat-runtime/0.143.0 (Mac OS 26.5.0; arm64) …`, where the number after the first slash is codex's. A fragile parse on a string we partly control. `thread.cliVersion` on the `thread/start` response is the cross-check.
+**That version only exists inside `userAgent`, prefixed by our own client name** — `organon-chat-runtime/0.143.0 (Mac OS 26.5.0; arm64) …`, where the number after the first slash is codex's. A fragile parse on a string we partly control. `thread.cliVersion` on the `thread/start` response is the cross-check.
 
 **`MIN_CODEX_VERSION` is evidence-bound, not conservative.** It sits at 0.143.0 because that is the only version anyone has verified; it will reject users on slightly older binaries. Lower it as older versions are actually tested — do not lower it by assumption.
 

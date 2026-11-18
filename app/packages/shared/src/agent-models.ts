@@ -64,14 +64,14 @@ export interface AgentModelSupport {
 	models: AgentModelOption[];
 }
 
-export interface SupersetChatModel extends AgentModelOption {
+export interface OrganonChatModel extends AgentModelOption {
 	provider: string;
 }
 
 /**
  * Canonical model catalog served by the cloud `tRPC chat.getModels`.
  */
-export const SUPERSET_CHAT_MODELS: readonly SupersetChatModel[] = [
+export const ORGANON_CHAT_MODELS: readonly OrganonChatModel[] = [
 	{ id: "anthropic/claude-opus-5-5", label: "Opus 5.5", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-5", label: "Opus 5", provider: "Anthropic" },
 	{ id: "anthropic/claude-opus-4-8", label: "Opus 4.8", provider: "Anthropic" },
@@ -597,7 +597,7 @@ const PI_THINKING_LEVELS: AgentModelOption[] = [
  * Curated per-agent reasoning-effort catalogs, mirroring
  * `AGENT_MODEL_SUPPORT`. Flags and accepted values were verified against each
  * CLI's `--help` (or its own validator) — agents absent from this list
- * (gemini, opencode, droid, superset chat) expose no effort control on their
+ * (gemini, opencode, droid, organon chat) expose no effort control on their
  * interactive launch command.
  */
 export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
@@ -725,7 +725,7 @@ export const AGENT_MODE_SUPPORT: readonly AgentModeSupport[] = [
 ];
 
 /**
- * Existing Superset profiles can use Pi's preset/icon with an overridden OMP
+ * Existing Organon profiles can use Pi's preset/icon with an overridden OMP
  * executable. Resolve capabilities from that executable so legacy Pi keeps its
  * own launch surface while `omp` and absolute OMP paths get OMP controls.
  */
@@ -845,7 +845,7 @@ export function isCuratedAgentModel(presetId: string, model: string): boolean {
 /**
  * Argv tokens that select `model` for the given preset, e.g.
  * `["--model", "sonnet"]`. Returns `[]` for unknown presets, presets without
- * a CLI flag (superset chat), an unset model, or a model id that isn't in
+ * a CLI flag (organon chat), an unset model, or a model id that isn't in
  * the preset's curated list — callers can spread the result unconditionally
  * and a stale or arbitrary model id degrades to the CLI default instead of
  * a broken launch. When the preset's effort is a sibling model id

@@ -13,7 +13,7 @@ import {
 	MAX_ATTACHMENT_BYTES,
 	MAX_ATTACHMENTS,
 	MAX_INLINE_ATTACHMENT_BYTES,
-} from "@superset/shared/attachment-limits";
+} from "@organon/shared/attachment-limits";
 import type { ApiClient } from "./api-client";
 import type { HostServiceClient } from "./host-target";
 import { uploadAttachments, uploadToCloudStorage } from "./upload-attachments";

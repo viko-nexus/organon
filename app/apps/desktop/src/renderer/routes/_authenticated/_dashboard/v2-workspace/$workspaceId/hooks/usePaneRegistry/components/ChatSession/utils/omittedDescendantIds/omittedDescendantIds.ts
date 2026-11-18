@@ -1,5 +1,5 @@
-import { hasOmittedBody } from "@superset/chat/core";
-import type { Item } from "@superset/chat/protocol";
+import { hasOmittedBody } from "@organon/chat/core";
+import type { Item } from "@organon/chat/protocol";
 
 export function omittedDescendantIds(
 	parentId: string,

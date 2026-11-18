@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import type { SessionClient } from "@superset/chat/client";
+import type { SessionClient } from "@organon/chat/client";
 import {
 	deriveQueuedPrompts,
 	runningTurnId as findRunningTurnId,
@@ -8,7 +8,7 @@ import {
 	presetForAnyHarness,
 	type SessionSnapshot,
 	userMessageText,
-} from "@superset/chat/core";
+} from "@organon/chat/core";
 import type {
 	AvailableCommand,
 	Decision,
@@ -16,18 +16,14 @@ import type {
 	SessionState,
 	UserContent,
 	UserMessage,
-} from "@superset/chat/protocol";
-import {
-	useApprovals,
-	useChatSession,
-	useTimeline,
-} from "@superset/chat/react";
-import { ComposerDropZone } from "@superset/chat-ui/ComposerDropZone";
-import { MessageScroller } from "@superset/chat-ui/MessageScroller";
-import type { ComposerDraft } from "@superset/chat-ui/PromptInput";
-import { ChatHistorySidebarScroller } from "@superset/ui/chat-history-sidebar";
-import { toast } from "@superset/ui/sonner";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/chat/protocol";
+import { useApprovals, useChatSession, useTimeline } from "@organon/chat/react";
+import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
+import { MessageScroller } from "@organon/chat-ui/MessageScroller";
+import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
+import { ChatHistorySidebarScroller } from "@organon/ui/chat-history-sidebar";
+import { toast } from "@organon/ui/sonner";
+import { workspaceTrpc } from "@organon/workspace-client";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { env } from "renderer/env.renderer";

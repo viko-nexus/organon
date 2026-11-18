@@ -1,4 +1,4 @@
-import type { RendererContext } from "@superset/panes";
+import type { RendererContext } from "@organon/panes";
 import { useCallback, useRef } from "react";
 import { useUrlLinkAction } from "renderer/lib/clickPolicy";
 import { PageViewer } from "renderer/routes/_authenticated/_dashboard/components/PageViewer";

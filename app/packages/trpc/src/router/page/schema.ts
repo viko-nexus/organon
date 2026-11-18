@@ -2,7 +2,7 @@ import {
 	pageReportReasonValues,
 	pageReportStatusValues,
 	pageShareRoleEnum,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { z } from "zod";
 
 export const OFFERED_VISIBILITIES = ["just_me", "org", "everyone"] as const;

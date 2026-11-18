@@ -43,7 +43,7 @@ export const userContentSchema = z.discriminatedUnion("type", [
 ]);
 export type UserContent = z.infer<typeof userContentSchema>;
 
-const HIDDEN_TEXT_TAG = "superset-context";
+const HIDDEN_TEXT_TAG = "organon-context";
 
 /** How a hidden part reaches the agent, so a replay of its history can drop it again. */
 export function wrapHiddenText(text: string): string {

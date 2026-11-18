@@ -1,5 +1,5 @@
-import { ORGANIZATION_HEADER } from "@superset/shared/constants";
-import type { AppRouter } from "@superset/trpc";
+import { ORGANIZATION_HEADER } from "@organon/shared/constants";
+import type { AppRouter } from "@organon/trpc";
 import type { TRPCClient } from "@trpc/client";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import SuperJSON from "superjson";
@@ -75,7 +75,7 @@ export function createApiClient(opts: {
 					if (opts.organizationId) {
 						headers[ORGANIZATION_HEADER] = opts.organizationId;
 					}
-					headers["x-superset-client"] = `cli/${env.VERSION}`;
+					headers["x-organon-client"] = `cli/${env.VERSION}`;
 					return headers;
 				},
 			}),

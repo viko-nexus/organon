@@ -3,7 +3,7 @@ import type {
 	ComposerChip,
 	ComposerMentionEntry,
 	ComposerMentionProvider,
-} from "@superset/chat-ui/PromptInput";
+} from "@organon/chat-ui/PromptInput";
 import { useMemo } from "react";
 import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { getPluginIconUrl, PluginIcon } from "renderer/components/PluginIcon";

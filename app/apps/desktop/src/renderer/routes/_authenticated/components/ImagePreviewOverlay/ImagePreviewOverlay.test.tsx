@@ -15,7 +15,7 @@ reactActGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 const { cleanup, fireEvent, render, waitFor } = await import(
 	"@testing-library/react"
 );
-const { toast } = await import("@superset/ui/sonner");
+const { toast } = await import("@organon/ui/sonner");
 const { ImagePreviewOverlay } = await import("./ImagePreviewOverlay");
 
 let toastError: ReturnType<typeof spyOn<typeof toast, "error">>;

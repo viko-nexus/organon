@@ -2,8 +2,8 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	type AccountLabelSource,
 	accountIdentity,
-} from "@superset/shared/account-labels";
-import { Button } from "@superset/ui/button";
+} from "@organon/shared/account-labels";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -11,8 +11,8 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Input } from "@superset/ui/input";
+} from "@organon/ui/dialog";
+import { Input } from "@organon/ui/input";
 import { useState } from "react";
 
 const LABEL_MAX = 64;

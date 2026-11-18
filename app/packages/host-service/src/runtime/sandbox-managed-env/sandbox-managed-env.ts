@@ -85,7 +85,7 @@ export function waitForManagedEnv(timeoutMs: number): Promise<boolean> {
 
 export async function waitForSandboxManagedEnv(
 	timeoutMs = 120_000,
-	runMode = process.env.SUPERSET_HOST_RUN_MODE,
+	runMode = process.env.ORGANON_HOST_RUN_MODE,
 ): Promise<boolean> {
 	return runMode !== "sandbox" || waitForManagedEnv(timeoutMs);
 }

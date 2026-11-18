@@ -25,7 +25,7 @@ The runner calls Jev for real, so it needs a gateway token. Pull one from the
 `api` Vercel project into a scratch directory, not the repo:
 
 ```bash
-vercel link --yes --project api --scope superset-sh
+vercel link --yes --project api --scope organon-sh
 vercel env pull .env.dev --environment development --yes
 ```
 

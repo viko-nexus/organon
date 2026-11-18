@@ -1,7 +1,7 @@
 import {
 	deriveHostVersionState,
 	hostNeedsUpdate,
-} from "@superset/shared/host-version";
+} from "@organon/shared/host-version";
 import { useMemo } from "react";
 import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
 import { useAppVersion } from "../useHostVersionState";

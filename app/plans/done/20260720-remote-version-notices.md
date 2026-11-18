@@ -24,7 +24,7 @@ and the rules as data.
 | `UpdateRequiredPage` (full-screen blocker) | `apps/desktop/src/renderer/components/UpdateRequiredPage/` | Written, **not mounted anywhere** |
 | Auto-updater (`autoUpdate.install`/`check`) | `apps/desktop/src/main/lib/auto-updater.ts` + tRPC router | Live; CTA reuses this |
 | Dismissal store pattern (per-id `dismissedAt` map) | `apps/desktop/src/renderer/stores/v2-setup-card-dismissals/` | Copy this shape |
-| Modal + markdown primitives | `@superset/ui` `Dialog`, `MarkdownRenderer`, root `-layout.tsx` (`<Alerter/>`) | Reuse |
+| Modal + markdown primitives | `@organon/ui` `Dialog`, `MarkdownRenderer`, root `-layout.tsx` (`<Alerter/>`) | Reuse |
 
 The scaffold (`useVersionCheck` + `UpdateRequiredPage`) is essentially this feature
 half-built. This design finishes it and makes it data-driven.
@@ -171,7 +171,7 @@ Manually.
    │                                                          │
    │                   Update required                        │
    │                                                          │
-   │      This version of Superset is no longer supported.    │
+   │      This version of Organon is no longer supported.    │
    │      Update to continue — your work is safe.             │
    │                                                          │
    │              ┌───────────────────────────┐              │
@@ -226,7 +226,7 @@ later if `info` notices feel intrusive.
 
 ### Visual rules
 
-- Reuse `@superset/ui` tokens — no new colors. Severity accent: amber for `warning`,
+- Reuse `@organon/ui` tokens — no new colors. Severity accent: amber for `warning`,
   blue/muted for `info`, destructive/red only inside the blocking page's context.
 - Icon per severity (`⚠` warning, `ⓘ` info) from the existing icon set.
 - Body via `MarkdownRenderer` (links, lists, bold) — keep authored copy short.

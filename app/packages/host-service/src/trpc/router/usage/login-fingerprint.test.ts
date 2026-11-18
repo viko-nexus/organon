@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 describe("Claude login fingerprint", () => {
 	it("ignores copied identity, missing credentials, and expired tokens", async () => {
-		const dir = await mkdtemp(join(tmpdir(), "superset-login-test-"));
+		const dir = await mkdtemp(join(tmpdir(), "organon-login-test-"));
 		dirs.push(dir);
 		await writeFile(
 			join(dir, ".claude.json"),
@@ -30,7 +30,7 @@ describe("Claude login fingerprint", () => {
 		expect(await readClaudeLoginFingerprint(dir)).toBeNull();
 	});
 	it("hashes fresh credentials and changes on re-login", async () => {
-		const dir = await mkdtemp(join(tmpdir(), "superset-login-test-"));
+		const dir = await mkdtemp(join(tmpdir(), "organon-login-test-"));
 		dirs.push(dir);
 		const write = async (token: string) =>
 			writeFile(

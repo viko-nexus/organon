@@ -1,5 +1,5 @@
-import { Avatar, type AvatarProps } from "@superset/ui/atoms/Avatar";
-import { cn } from "@superset/ui/utils";
+import { Avatar, type AvatarProps } from "@organon/ui/atoms/Avatar";
+import { cn } from "@organon/ui/utils";
 
 interface PersonAvatarProps {
 	name: string;

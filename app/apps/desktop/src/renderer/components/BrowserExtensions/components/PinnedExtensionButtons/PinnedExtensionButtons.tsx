@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import type { BrowserExtension } from "main/lib/browser/extension-host/browser-extensions";
 import { useActivateBrowserExtension } from "../../hooks/useActivateBrowserExtension";
 import { useSetBrowserExtensionPinned } from "../../hooks/useSetBrowserExtensionPinned";

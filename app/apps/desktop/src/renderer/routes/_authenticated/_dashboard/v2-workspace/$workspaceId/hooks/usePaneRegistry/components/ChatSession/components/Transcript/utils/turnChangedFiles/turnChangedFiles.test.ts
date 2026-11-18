@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { ToolCall } from "@superset/chat/protocol";
+import type { ToolCall } from "@organon/chat/protocol";
 import { turnChangedFiles } from "./turnChangedFiles";
 
 let nextId = 0;

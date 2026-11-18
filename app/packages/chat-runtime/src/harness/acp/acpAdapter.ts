@@ -3,7 +3,7 @@ import {
 	type ChatSelections,
 	type SelectionCategory,
 	selectionCategoryOf,
-} from "@superset/chat/core";
+} from "@organon/chat/core";
 import type {
 	ApprovalRequest,
 	AvailableCommand,
@@ -21,8 +21,8 @@ import type {
 	TurnError,
 	UsageLimit,
 	UserContent,
-} from "@superset/chat/protocol";
-import { AGENT_DEFAULT_MODE, isHiddenText } from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
+import { AGENT_DEFAULT_MODE, isHiddenText } from "@organon/chat/protocol";
 import { z } from "zod";
 import { BackgroundTasks } from "../backgroundTasks";
 import { EventQueue } from "../eventQueue";
@@ -113,7 +113,7 @@ import {
 const LATEST_PROTOCOL_VERSION = 2;
 
 /** Who `initialize` says we are; v2 requires a name and a version. */
-const CLIENT_INFO = { name: "superset", version: "1.0.0" };
+const CLIENT_INFO = { name: "organon", version: "1.0.0" };
 
 function unconfirmedSelectionMessage(error: AcpTimeoutError): string {
 	return `${error.message}. The agent can still apply the change, so the selection stays as you set it.`;
@@ -1500,7 +1500,7 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	private isPdevAgent(): boolean {
-		return this.agentName === "paradev" || this.agentName === "pdev";
+		return this.agentName === "organon" || this.agentName === "pdev";
 	}
 
 	private handleToolCall(raw: unknown, turnId: string): void {
@@ -1656,7 +1656,7 @@ export class AcpAdapter implements HarnessAdapter {
 		if (!parsed.success) return;
 		const { sessionId, title, description, state, capabilities } = parsed.data;
 		if (this.finishedSubagents.has(sessionId)) return;
-		const meta = parsed.data._meta?.["sh.superset"];
+		const meta = parsed.data._meta?.["sh.organon"];
 		const controls =
 			capabilities === undefined
 				? undefined
@@ -1700,7 +1700,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private subagentControls(
 		capabilities: AcpSubagentUpdate["capabilities"],
 	): SubagentControls {
-		const extension = capabilities?._meta?.["sh.superset"];
+		const extension = capabilities?._meta?.["sh.organon"];
 		return {
 			canStop: capabilities?.cancel != null,
 			canSteer: !this.replaying && extension?.prompt != null,
@@ -1746,7 +1746,7 @@ export class AcpAdapter implements HarnessAdapter {
 			!this.replaying &&
 			(capabilities === undefined
 				? run.item.canSteer === true
-				: capabilities?._meta?.["sh.superset"] != null);
+				: capabilities?._meta?.["sh.organon"] != null);
 		const idleControls = controls
 			? {}
 			: { canStop: false, canBackground: false };

@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+import { useFormat } from "@organon/i18n/react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { LuTriangleAlert } from "react-icons/lu";
 import type { DashboardSidebarGithubHold } from "../../types";
 

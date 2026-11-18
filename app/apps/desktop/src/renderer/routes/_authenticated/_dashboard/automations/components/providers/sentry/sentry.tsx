@@ -1,4 +1,4 @@
-import { isEmptyScope } from "@superset/shared/automation-triggers";
+import { isEmptyScope } from "@organon/shared/automation-triggers";
 import { SiSentry } from "react-icons/si";
 import { ScopeChip } from "../../TriggerSentence/components/ScopeChip";
 import { AccountSlot } from "../components/AccountSlot";

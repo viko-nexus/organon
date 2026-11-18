@@ -1,4 +1,4 @@
-import type { RendererContext } from "@superset/panes";
+import type { RendererContext } from "@organon/panes";
 import { CommentBody } from "renderer/components/CommentBody";
 import type { CommentPaneData, PaneViewerData } from "../../../../types";
 

@@ -1,10 +1,10 @@
 import { useLingui } from "@lingui/react/macro";
-import { usePageComments } from "@superset/cloud-client";
-import { errorMessage } from "@superset/i18n/errors";
-import { pageCommentUser } from "@superset/shared/page-comments";
-import type { PageLinkClick } from "@superset/shared/page-comments-runtime";
-import { pagePresenceUrl } from "@superset/shared/page-presence";
-import { pageStorageSocketUrl } from "@superset/shared/page-storage-ticket";
+import { usePageComments } from "@organon/cloud-client";
+import { errorMessage } from "@organon/i18n/errors";
+import { pageCommentUser } from "@organon/shared/page-comments";
+import type { PageLinkClick } from "@organon/shared/page-comments-runtime";
+import { pagePresenceUrl } from "@organon/shared/page-presence";
+import { pageStorageSocketUrl } from "@organon/shared/page-storage-ticket";
 import {
 	AllCommentsButton,
 	CommentProvider,
@@ -13,9 +13,9 @@ import {
 	type PageToolHost,
 	PageUpdateBanner,
 	PageVersionBanner,
-} from "@superset/ui/page-comments";
-import { toast } from "@superset/ui/sonner";
-import { Spinner } from "@superset/ui/spinner";
+} from "@organon/ui/page-comments";
+import { toast } from "@organon/ui/sonner";
+import { Spinner } from "@organon/ui/spinner";
 import { TRPCClientError } from "@trpc/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { env } from "renderer/env.renderer";

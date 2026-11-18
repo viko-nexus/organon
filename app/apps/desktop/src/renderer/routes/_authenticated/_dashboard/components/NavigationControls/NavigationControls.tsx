@@ -1,12 +1,12 @@
 import {
 	HEADER_ICON_BUTTON_CLASS,
 	HEADER_ICON_STROKE_WIDTH,
-} from "@superset/ui/lib/header-controls";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/lib/header-controls";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { useCanGoBack, useLocation, useRouter } from "@tanstack/react-router";
 import { LuArrowLeft, LuArrowRight } from "react-icons/lu";
-import { useParadevShell } from "renderer/hooks/useParadevShell";
+import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { HotkeyLabel } from "renderer/hotkeys";
 
 export function NavigationControls() {
@@ -15,11 +15,11 @@ export function NavigationControls() {
 
 	const canGoBack = useCanGoBack();
 	const canGoForward = location.state.__TSR_index < router.history.length - 1;
-	const isParadevShell = useParadevShell();
-	const buttonClassName = isParadevShell
+	const isOrganonShell = useOrganonShell();
+	const buttonClassName = isOrganonShell
 		? cn("no-drag", HEADER_ICON_BUTTON_CLASS)
 		: "no-drag flex items-center justify-center size-7 rounded-md text-muted-foreground hover:bg-fill-hover transition-colors disabled:opacity-30 disabled:pointer-events-none";
-	const strokeWidth = isParadevShell ? HEADER_ICON_STROKE_WIDTH : 1.5;
+	const strokeWidth = isOrganonShell ? HEADER_ICON_STROKE_WIDTH : 1.5;
 
 	return (
 		<div className="flex items-center">

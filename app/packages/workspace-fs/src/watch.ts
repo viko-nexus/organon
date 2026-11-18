@@ -62,7 +62,7 @@ const OVERFLOW_BACKOFF_RESET_MS = 120_000;
 // a sub-second window after subscribe() resolves (observed on a busy Electron
 // main loop) — writes in that window are missed forever. Recovery writes a
 // probe file and only announces the resumed root once its event arrives.
-const PROBE_PREFIX = ".superset-watcher-probe-";
+const PROBE_PREFIX = ".organon-watcher-probe-";
 const PROBE_TIMEOUT_MS = 4_000;
 
 // Backslash-escape every character picomatch (parcel's glob engine) treats as
@@ -699,7 +699,7 @@ export class FsWatcherManager {
 			return;
 		}
 
-		if (process.env.SUPERSET_FS_EVENTS_DEBUG === "1") {
+		if (process.env.ORGANON_FS_EVENTS_DEBUG === "1") {
 			console.log("[fs:debug] native watch events", {
 				backend: this.backend.name,
 				path: state.absolutePath,

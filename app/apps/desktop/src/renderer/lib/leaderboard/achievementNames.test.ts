@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CATALOG } from "@superset/trpc/leaderboard-achievements";
+import { CATALOG } from "@organon/trpc/leaderboard-achievements";
 import { ACHIEVEMENT_NAMES } from "./achievementNames";
 
 describe("achievement names", () => {

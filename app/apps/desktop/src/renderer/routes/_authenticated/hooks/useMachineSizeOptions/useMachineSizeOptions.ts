@@ -1,11 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
+import { useFormat } from "@organon/i18n/react";
 import {
 	defaultMachineSize,
 	type MachineSize,
 	machineSpec,
 	offeredMachineSizes,
-} from "@superset/shared/billing";
+} from "@organon/shared/billing";
 import { useMemo } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";

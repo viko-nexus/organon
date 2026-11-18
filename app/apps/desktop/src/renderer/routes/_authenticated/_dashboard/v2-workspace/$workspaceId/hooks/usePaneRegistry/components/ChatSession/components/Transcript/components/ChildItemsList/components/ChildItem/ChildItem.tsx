@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { displayText, type SessionSnapshot } from "@superset/chat/core";
-import { type Item, isKnownItem } from "@superset/chat/protocol";
+import { displayText, type SessionSnapshot } from "@organon/chat/core";
+import { type Item, isKnownItem } from "@organon/chat/protocol";
 import { useNestedItems } from "../../../../providers/NestedItemsProvider";
 import { AgentMessageRow } from "../../../AgentMessageRow";
 import { ApprovalRow } from "../../../ApprovalRow";

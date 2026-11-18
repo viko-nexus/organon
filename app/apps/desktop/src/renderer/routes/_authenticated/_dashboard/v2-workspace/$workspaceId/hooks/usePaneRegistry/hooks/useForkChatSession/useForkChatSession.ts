@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { toast } from "@superset/ui/sonner";
+import { toast } from "@organon/ui/sonner";
 import { useCallback } from "react";
 import { ignoreChatTerminal } from "../../../../utils/closedChatSessions";
 import { useChatWiring } from "../../components/ChatSession/hooks/useSessionClient";

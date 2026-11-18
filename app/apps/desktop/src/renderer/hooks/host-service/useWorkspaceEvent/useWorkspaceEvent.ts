@@ -6,8 +6,8 @@ import type {
 	PageWatchChangedPayload,
 	PortChangedPayload,
 	TerminalLifecyclePayload,
-} from "@superset/workspace-client";
-import type { FsWatchEvent } from "@superset/workspace-fs/client";
+} from "@organon/workspace-client";
+import type { FsWatchEvent } from "@organon/workspace-fs/client";
 import { useEffect, useEffectEvent } from "react";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { useWorkspaceHostUrl } from "../useWorkspaceHostUrl";

@@ -1,4 +1,4 @@
-import { isV2OnlyUser } from "@superset/shared/v2-only-user";
+import { isV2OnlyUser } from "@organon/shared/v2-only-user";
 import { authClient } from "renderer/lib/auth-client";
 
 export function useIsV2OnlyUser(): boolean {

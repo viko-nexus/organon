@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { PresenceStack } from "@superset/ui/presence";
+import { PresenceStack } from "@organon/ui/presence";
 import { useNavigate } from "@tanstack/react-router";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { useNow } from "renderer/hooks/useNow";

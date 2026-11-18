@@ -2,7 +2,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, normalize, resolve } from "node:path";
 import { transformAsync } from "@babel/core";
-import { withOwnDomainTwins } from "@superset/shared/own-domains";
+import { withOwnDomainTwins } from "@organon/shared/own-domains";
 import type { Plugin } from "vite";
 
 import { main, resources } from "../package.json";
@@ -59,7 +59,7 @@ const RESOURCES_TO_COPY = [
 	// this nests inside it. Bundles the repo's Claude Code plugin so
 	// agent-setup can provision its skills into user environments at boot.
 	{
-		src: resolve(__dirname, "../../../plugins/superset"),
+		src: resolve(__dirname, "../../../plugins/organon"),
 		dest: resolve(__dirname, "..", devPath, "main/templates/plugin"),
 	},
 ];
@@ -130,13 +130,12 @@ export function linguiMacroPlugin(): Plugin {
  */
 function connectSrcOrigins(): string {
 	const origins = [
-		process.env.NEXT_PUBLIC_API_URL || "https://api.paradev.com",
+		process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:4890",
 		process.env.NEXT_PUBLIC_MARKETING_URL ||
-			`https://${process.env.NEXT_PUBLIC_ROOT_DOMAIN || "superset.sh"}`,
-		process.env.RELAY_URL || "https://relay.superset.sh",
-		process.env.REALTIME_URL || "https://realtime.superset.sh",
-		process.env.SANDBOX_GATE_ORIGIN ||
-			"https://*.sandbox.supersetusercontent.com",
+			`https://${process.env.NEXT_PUBLIC_ROOT_DOMAIN || "organon.localhost"}`,
+		process.env.RELAY_URL || "http://127.0.0.1:4890",
+		process.env.REALTIME_URL || "http://127.0.0.1:4890",
+		process.env.SANDBOX_GATE_ORIGIN || "https://*.sandbox.organon.localhost",
 		process.env.R2_ENDPOINT || "https://*.r2.cloudflarestorage.com",
 	];
 	return withOwnDomainTwins(

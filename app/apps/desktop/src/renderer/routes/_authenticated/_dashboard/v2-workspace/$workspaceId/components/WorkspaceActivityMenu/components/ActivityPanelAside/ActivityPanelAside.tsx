@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { useIsTabVisible } from "@superset/panes";
-import { cn } from "@superset/ui/utils";
+import { useIsTabVisible } from "@organon/panes";
+import { cn } from "@organon/ui/utils";
 import { useCallback, useLayoutEffect, useState } from "react";
 import {
 	CENTERED_CONTENT_WIDTH_PX,

@@ -1,4 +1,4 @@
-import { COMPANY } from "@superset/shared/constants";
+import { COMPANY } from "@organon/shared/constants";
 import type { Autumn } from "autumn-js";
 import { APIError, createAuthEndpoint } from "better-auth/api";
 import { SEATS_FEATURE_ID } from "../autumn/features";

@@ -1,25 +1,25 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	members,
 	oauthClients,
 	subscriptions,
 	users,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	DEV_EMAIL,
 	DEV_NAME,
 	DEV_PASSWORD,
-} from "@superset/shared/dev-credentials";
+} from "@organon/shared/dev-credentials";
 import { and, eq } from "drizzle-orm";
 import { env } from "./env";
 import { auth } from "./server";
 
-const CLI_CLIENT_ID = "superset-cli";
+const CLI_CLIENT_ID = "organon-cli";
 const CLI_LOOPBACK_PORTS = [51789, 51790, 51791, 51792, 51793];
 
 const CLI_WEB_URLS = [
 	...new Set(
-		[process.env.SUPERSET_WEB_URL, env.NEXT_PUBLIC_WEB_URL].filter(
+		[process.env.ORGANON_WEB_URL, env.NEXT_PUBLIC_WEB_URL].filter(
 			(url): url is string => Boolean(url),
 		),
 	),
@@ -126,7 +126,7 @@ async function seedDevMember(email: string, organizationId: string) {
 
 async function seedCliOAuthClient(): Promise<void> {
 	const registration = {
-		name: "Superset CLI",
+		name: "Organon CLI",
 		redirectUris: CLI_REDIRECT_URIS,
 		grantTypes: ["authorization_code", "refresh_token"],
 		responseTypes: ["code"],

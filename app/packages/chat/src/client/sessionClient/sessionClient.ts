@@ -1,8 +1,8 @@
 import type {
 	ChatRouterInputs,
 	ChatRouterOutputs,
-} from "@superset/chat-runtime";
-import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
+} from "@organon/chat-runtime";
+import { isMissingProcedureError } from "@organon/shared/missing-procedure-error";
 import type { UsageLimitAction } from "../../protocol/commands";
 import type { Cursor } from "../../protocol/cursor";
 import type { DeltaChannel, Envelope } from "../../protocol/envelope";

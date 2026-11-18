@@ -1,15 +1,15 @@
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
+} from "@organon/ui/dropdown-menu";
 import {
 	HEADER_ICON_BUTTON_CLASS,
 	HEADER_ICON_STROKE_WIDTH,
-} from "@superset/ui/lib/header-controls";
-import { OverflowFadeContainer } from "@superset/ui/overflow-fade-container";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/lib/header-controls";
+import { OverflowFadeContainer } from "@organon/ui/overflow-fade-container";
+import { cn } from "@organon/ui/utils";
 import { PlusIcon } from "lucide-react";
 import {
 	type ComponentProps,

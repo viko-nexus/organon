@@ -1,12 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { CreatePaneInput } from "@superset/panes";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import type { CreatePaneInput } from "@organon/panes";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
 import { AppWindow } from "lucide-react";
 import { env } from "renderer/env.renderer";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
 import { getPullRequestTarget } from "renderer/lib/github/getPullRequestTarget";
-import { parseSupersetPageUrl } from "renderer/lib/parseSupersetPageUrl";
+import { parseOrganonPageUrl } from "renderer/lib/parseOrganonPageUrl";
 import { usePullRequestsSplitViewStore } from "renderer/routes/_authenticated/_dashboard/pull-requests/stores/pullRequestsSplitViewStore";
 import type { PaneViewerData } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 
@@ -21,7 +21,7 @@ export function OpenBrowserPageInAppButton({
 	const navigate = useNavigate();
 	const { projects } = useHostProjects();
 	const target = getPullRequestTarget(currentUrl, projects);
-	const pageSlug = parseSupersetPageUrl(currentUrl, env.NEXT_PUBLIC_WEB_URL);
+	const pageSlug = parseOrganonPageUrl(currentUrl, env.NEXT_PUBLIC_WEB_URL);
 	const canOpen = pageSlug !== null || target !== null;
 	if (!canOpen) return null;
 

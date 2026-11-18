@@ -6,8 +6,8 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
+} from "@organon/ui/alert-dialog";
+import { Button } from "@organon/ui/button";
 
 interface CloudWorkspaceAccessConfirmDialogProps {
 	open: boolean;

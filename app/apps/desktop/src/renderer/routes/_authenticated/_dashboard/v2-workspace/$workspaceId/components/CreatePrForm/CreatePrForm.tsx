@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Checkbox } from "@superset/ui/checkbox";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
-import { Textarea } from "@superset/ui/textarea";
+import { Checkbox } from "@organon/ui/checkbox";
+import { Input } from "@organon/ui/input";
+import { Label } from "@organon/ui/label";
+import { Textarea } from "@organon/ui/textarea";
 import { VscLoading } from "react-icons/vsc";
 import type { ShipActions } from "../../hooks/useShipActions";
 

@@ -48,7 +48,7 @@ index 1bfe247..af6697a 100644
 -                    attributesToApply[NSParagraphStyleAttributeName] = style;
 -
 -                    [output addAttributes:attributesToApply range:range];
-+                    // Superset patch: a range that starts in the item's text can run on into a
++                    // Organon patch: a range that starts in the item's text can run on into a
 +                    // code block, so skip every code block inside it, not only one at its start.
 +                    [output enumerateAttribute:CodeBlockAttributeName
 +                                       inRange:range
@@ -73,7 +73,7 @@ index 1bfe247..af6697a 100644
 +
 +                                      [output addAttributes:attributesToApply range:segment];
 +
-+                                      // Superset patch: only the item's first paragraph draws a marker.
++                                      // Organon patch: only the item's first paragraph draws a marker.
 +                                      if (NSMaxRange(segment) > firstParagraphEnd) {
 +                                        const NSUInteger from = MAX(segment.location, firstParagraphEnd);
 +                                        [output addAttribute:ListContinuationAttribute

@@ -47,7 +47,7 @@
       <header>
         <h1>What is on a cloud sandbox right now</h1>
         <p class="lede">
-          A layer-by-layer inventory of one live Paradev cloud workspace: what the image put there,
+          A layer-by-layer inventory of one live Organon cloud workspace: what the image put there,
           what the golden environment added, what the workspace itself wrote, and what is running.
           Measured from inside the box so the numbers are real, not estimates from the Dockerfile.
         </p>
@@ -56,7 +56,7 @@
           <span>Box <b>4 vCPU, 8.4 GB RAM</b></span>
           <span>Disk <b>XFS on 64 GB NVMe</b></span>
           <span>Kernel <b>6.18.56</b></span>
-          <span>Workspace <b>superset/cloud-workspace-2ae3d977</b></span>
+          <span>Workspace <b>organon/cloud-workspace-2ae3d977</b></span>
           <span>Image <b>node:24-bookworm-slim</b> + bundle</span>
         </div>
       </header>
@@ -89,7 +89,7 @@
               <tr><th>Layer</th><th class="num">Size</th><th>Written by</th><th>In every workspace snapshot?</th><th>Could live on a drive?</th></tr>
             </thead>
             <tbody>
-              <tr><td>Swap files <span class="sub"><code>/var/swap/superset-{0..3}</code>, four 2 GB files</span></td><td class="num">8.0 GB</td><td>memguard, when RAM runs low</td><td><span class="tag yes">yes</span> deleted only on the next boot</td><td>No. Should not exist at stop time.</td></tr>
+              <tr><td>Swap files <span class="sub"><code>/var/swap/organon-{0..3}</code>, four 2 GB files</span></td><td class="num">8.0 GB</td><td>memguard, when RAM runs low</td><td><span class="tag yes">yes</span> deleted only on the next boot</td><td>No. Should not exist at stop time.</td></tr>
               <tr><td>Repo dependencies <span class="sub"><code>/workspace/node_modules</code> 213k files, hardlinked from <code>~/.bun/install/cache</code></span></td><td class="num">5.5 GB</td><td>golden hook (<code>bun install</code>), then the workspace</td><td><span class="tag yes">yes</span></td><td>Yes, with the repo</td></tr>
               <tr><td>Image <span class="sub">apt packages, Chrome, Codex, Go, bun, host-service, staged archives</span></td><td class="num">5.4 GB</td><td><code>packages/sandbox</code> build</td><td><span class="tag yes">yes</span> unless snapshots are deltas over the golden</td><td>Partly: tools a user reaches for rarely</td></tr>
               <tr><td>Golden setup hook <span class="sub">vercel, wrangler, eas, ntn, neonctl, clang-16, zsh, stripe, and the npm cache it leaves behind</span></td><td class="num">2.1 GB</td><td><code>satya-setup.sh</code> on the golden</td><td><span class="tag yes">yes</span></td><td>CLIs yes; the 0.6 GB npm cache should just be deleted</td></tr>
@@ -129,10 +129,10 @@
             <table>
               <thead><tr><th>Outside apt</th><th class="num">MB</th><th>Note</th></tr></thead>
               <tbody>
-                <tr><td>Staged archives in <code>/usr/local/share/superset/media</code></td><td class="num">830</td><td>claude 280, codex tar 183, Chrome deb 141, superset CLI 104, host-service tar 67, pdev tar 44. Everything but claude is a duplicate of what is already unpacked.</td></tr>
+                <tr><td>Staged archives in <code>/usr/local/share/organon/media</code></td><td class="num">830</td><td>claude 280, codex tar 183, Chrome deb 141, organon CLI 104, host-service tar 67, pdev tar 44. Everything but claude is a duplicate of what is already unpacked.</td></tr>
                 <tr><td>Codex, unpacked at <code>/opt/codex/&lt;sha&gt;</code></td><td class="num">475</td><td>one version kept</td></tr>
                 <tr><td>Go 1.27.1 at <code>/usr/local/go</code></td><td class="num">276</td><td>tarball install</td></tr>
-                <tr><td>host-service runtime at <code>/opt/superset/host</code></td><td class="num">265</td><td>bundled node + host-service; the step keeps current and previous</td></tr>
+                <tr><td>host-service runtime at <code>/opt/organon/host</code></td><td class="num">265</td><td>bundled node + host-service; the step keeps current and previous</td></tr>
                 <tr><td>pdev at <code>/opt/pdev/&lt;sha&gt;</code></td><td class="num">104</td><td></td></tr>
                 <tr><td>bun, npm, corepack under <code>/usr/local/lib/node_modules</code></td><td class="num">103</td><td></td></tr>
                 <tr><td>Icons, emacs data, fonts, vim runtime in <code>/usr/share</code></td><td class="num">404</td><td>icons 171, emacs 97, fonts 96, vim 40</td></tr>
@@ -183,7 +183,7 @@
               <tr><td><code>/workspace/apps/web/.next</code></td><td class="num">186 MB</td><td></td></tr>
               <tr><td><code>/workspace/.git</code></td><td class="num">148 MB</td><td></td></tr>
               <tr><td>source: packages, docs, plans, patches</td><td class="num">~150 MB</td><td></td></tr>
-              <tr><td><code>~/.config/Superset Dev Workspace (…)</code></td><td class="num">175 MB</td><td>the dev desktop app's Electron profile</td></tr>
+              <tr><td><code>~/.config/Organon Dev Workspace (…)</code></td><td class="num">175 MB</td><td>the dev desktop app's Electron profile</td></tr>
               <tr><td><code>/var/log</code></td><td class="num">158 MB</td><td></td></tr>
               <tr><td><code>~/.cache/electron</code>, <code>~/.cache/node-gyp</code></td><td class="num">183 MB</td><td>download caches from the native-module build</td></tr>
               <tr><td><code>~/.codex</code>, <code>~/.claude</code></td><td class="num">104 MB</td><td>agent sessions and config</td></tr>

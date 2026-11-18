@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { toast } from "@superset/ui/sonner";
+import { toast } from "@organon/ui/sonner";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LuArrowUp, LuLoaderCircle } from "react-icons/lu";
 import { useSendToTerminalAgent } from "renderer/hooks/host-service/useSendToTerminalAgent";

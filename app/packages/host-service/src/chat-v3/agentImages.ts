@@ -15,13 +15,13 @@ import type {
 	AcpImageSource,
 	AcpImageStoreContext,
 	AcpStoredImage,
-} from "@superset/chat-runtime";
-import { MAX_CHAT_IMAGE_BYTES } from "@superset/shared/attachment-limits";
+} from "@organon/chat-runtime";
+import { MAX_CHAT_IMAGE_BYTES } from "@organon/shared/attachment-limits";
 import {
 	sanitizeAttachmentFileName,
 	WORKSPACE_ATTACHMENTS_DIR,
-} from "@superset/shared/workspace-attachments";
-import { ensureWorkspaceAttachmentsDir } from "@superset/shared/workspace-attachments-dir";
+} from "@organon/shared/workspace-attachments";
+import { ensureWorkspaceAttachmentsDir } from "@organon/shared/workspace-attachments-dir";
 import mimeTypes from "mime-types";
 
 const NAME_HASH_CHARS = 12;

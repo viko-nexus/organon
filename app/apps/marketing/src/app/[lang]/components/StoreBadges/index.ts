@@ -1,1 +1,0 @@
-export { StoreBadges } from "./StoreBadges";

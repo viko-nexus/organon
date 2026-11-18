@@ -1,17 +1,17 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { ComposerChip } from "@superset/chat-ui/PromptInput";
+import type { ComposerChip } from "@organon/chat-ui/PromptInput";
 import type {
 	McpServerEntry,
 	McpServerScope,
-} from "@superset/shared/mcp-servers";
+} from "@organon/shared/mcp-servers";
 import {
 	Command,
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from "@superset/ui/command";
-import { cn } from "@superset/ui/utils";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/ui/command";
+import { cn } from "@organon/ui/utils";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { RefreshCwIcon, SettingsIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {

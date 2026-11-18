@@ -1,7 +1,7 @@
-import { acpStartModes, presetForAcpHarness } from "@superset/chat/core";
-import { attachedFilesBlock } from "@superset/chat-runtime";
-import { isBuiltinAgentId } from "@superset/shared/agent-catalog";
-import { FORK_SESSION_ID_TOKEN } from "@superset/shared/agent-definition";
+import { acpStartModes, presetForAcpHarness } from "@organon/chat/core";
+import { attachedFilesBlock } from "@organon/chat-runtime";
+import { isBuiltinAgentId } from "@organon/shared/agent-catalog";
+import { FORK_SESSION_ID_TOKEN } from "@organon/shared/agent-definition";
 import {
 	buildAgentEffortArgs,
 	buildAgentModeArgs,
@@ -13,18 +13,18 @@ import {
 	getAgentModeSupport,
 	isCuratedAgentModel,
 	resolveAgentLaunchPresetId,
-} from "@superset/shared/agent-models";
+} from "@organon/shared/agent-models";
 import {
 	agentCommandText,
 	buildArgvCommand,
 	buildPromptCommandString,
 	envOverlayPrefix,
 	sanitizePromptForPty,
-} from "@superset/shared/agent-prompt-launch";
+} from "@organon/shared/agent-prompt-launch";
 import {
 	type TerminalColors,
 	terminalColorsSchema,
-} from "@superset/shared/terminal-colors";
+} from "@organon/shared/terminal-colors";
 import { TRPCError } from "@trpc/server";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
@@ -170,7 +170,7 @@ export type AgentRunResult = {
  * delegates to the underlying agent's own default.
  *
  * Without this the launch builder silently drops an id outside the curated
- * list, so a stale or mistyped model reads as "Superset ignored my choice":
+ * list, so a stale or mistyped model reads as "Organon ignored my choice":
  * the agent starts on its own default with no flag, no warning, and a
  * success exit code.
  */
@@ -538,8 +538,8 @@ async function runTerminalAgent(
  * The agent identity a terminal reports once this config launches in it.
  *
  * A binding recorded by the lifecycle hook carries no instance: the wrapper
- * Superset installs for a binary exports that binary's builtin id as
- * `SUPERSET_AGENT_ID` and the session hook never reports a definition, so a
+ * Organon installs for a binary exports that binary's builtin id as
+ * `ORGANON_AGENT_ID` and the session hook never reports a definition, so a
  * custom agent running `claude` arrives looking exactly like a preset one.
  * That is the granularity such a binding has, which is what this returns.
  */

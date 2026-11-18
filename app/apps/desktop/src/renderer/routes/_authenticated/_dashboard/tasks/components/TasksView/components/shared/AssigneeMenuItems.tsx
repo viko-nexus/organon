@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import type { SelectUser } from "@superset/db/schema";
-import { Avatar } from "@superset/ui/atoms/Avatar";
+import type { SelectUser } from "@organon/db/schema";
+import { Avatar } from "@organon/ui/atoms/Avatar";
 import type { ReactNode } from "react";
 import { HiOutlineUserCircle, HiOutlineUserPlus } from "react-icons/hi2";
 import { useInviteMember } from "renderer/routes/_authenticated/hooks/useInviteMember";

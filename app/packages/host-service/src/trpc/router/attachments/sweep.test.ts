@@ -19,7 +19,7 @@ const NOW = Date.now() - 365 * DAY_MS;
 let base: string;
 
 beforeEach(() => {
-	base = mkdtempSync(join(tmpdir(), "superset-attachment-sweep-"));
+	base = mkdtempSync(join(tmpdir(), "organon-attachment-sweep-"));
 });
 
 afterEach(() => {

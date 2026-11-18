@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { toast } from "@superset/ui/sonner";
-import { Switch } from "@superset/ui/switch";
+import { errorMessage } from "@organon/i18n/errors";
+import { toast } from "@organon/ui/sonner";
+import { Switch } from "@organon/ui/switch";
 import { useState } from "react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { CloudWorkspaceAccessConfirmDialog } from "./components/CloudWorkspaceAccessConfirmDialog";

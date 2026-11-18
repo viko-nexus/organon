@@ -16,13 +16,13 @@
 import {
 	agentCredentialToEnv,
 	CLOUD_WORKSPACE_IGNORED_ENV_NAMES,
-} from "@superset/shared/agent-credentials";
-import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@superset/shared/constants";
-import { SANDBOX_PATHS } from "@superset/shared/sandbox/contract";
+} from "@organon/shared/agent-credentials";
+import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@organon/shared/constants";
+import { SANDBOX_PATHS } from "@organon/shared/sandbox/contract";
 import {
 	SANDBOX_API_CREDENTIAL_HEADER,
 	sandboxApiCredential,
-} from "@superset/shared/sandbox/gate";
+} from "@organon/shared/sandbox/gate";
 import type { NetworkPolicy, NetworkPolicyRule } from "@vercel/sandbox";
 import { env } from "../../env";
 import type { CodexChatgptSignIn } from "../../router/agent-credential";
@@ -74,7 +74,7 @@ function apiHost(): string | null {
 /**
  * A connected GitHub account commits under its no-reply address, which links
  * the commit to the profile and passes GitHub's "block pushes that expose my
- * email" setting; without one, the Superset account's name and email.
+ * email" setting; without one, the Organon account's name and email.
  */
 export function gitAuthorFor(args: {
 	github: { id: string; login: string; name: string | null } | null;
@@ -301,7 +301,7 @@ export async function deriveSandboxCredentials(
 		managedEnv.GH_TOKEN = SANDBOX_CREDENTIAL_PLACEHOLDER;
 	}
 
-	// The box's own hands: `superset` on its PATH speaks to the API as the
+	// The box's own hands: `organon` on its PATH speaks to the API as the
 	// workspace, and the credential is added here rather than given to the box.
 	// What it may do is narrowed on the API side, in sandboxCredentialProcedures.
 	const api = apiHost();
@@ -315,7 +315,7 @@ export async function deriveSandboxCredentials(
 		allow[api] = boxCredential;
 		// pdev's router checks a caller by passing its headers to the API, so
 		// the box's credential signs pdev in as the workspace's creator. A set
-		// PDEV_TOKEN keeps pdev from asking `superset auth`, which a box refuses.
+		// PDEV_TOKEN keeps pdev from asking `organon auth`, which a box refuses.
 		allow[PDEV_ROUTER_HOST] = boxCredential;
 		managedEnv.PDEV_TOKEN = SANDBOX_CREDENTIAL_PLACEHOLDER;
 		// The firewall refuses WebSocket upgrades on a host it rewrites, so a

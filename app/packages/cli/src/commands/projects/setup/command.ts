@@ -1,5 +1,5 @@
-import { boolean, CLIError, positional, string } from "@superset/cli-framework";
-import { getHostId } from "@superset/shared/host-info";
+import { boolean, CLIError, positional, string } from "@organon/cli-framework";
+import { getHostId } from "@organon/shared/host-info";
 import { command } from "../../../lib/command";
 import {
 	type HostServiceClient,
@@ -55,7 +55,7 @@ export default command({
 		}
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 
 		if (options.path && options.import) {

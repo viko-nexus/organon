@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# Puts `superset` and its alias `paradev` on PATH for everything in the box.
+# Puts `organon` and its alias `organon` on PATH for everything in the box.
 # The binary sync-assets staged is named by version; the links are what
 # terminals and agents find.
 set -euo pipefail
-. /etc/superset/contract.sh
+. /etc/organon/contract.sh
 
 binary=""
-for candidate in "${SUPERSET_MEDIA_DIR}"/superset-*; do
+for candidate in "${ORGANON_MEDIA_DIR}"/organon-*; do
 	[ -f "${candidate}.hash" ] || continue
-	if grep -qF "$(tr -d '\n\r' < "${candidate}.hash")" "${SUPERSET_BUNDLE_DIR}/assets.tsv"; then
+	if grep -qF "$(tr -d '\n\r' < "${candidate}.hash")" "${ORGANON_BUNDLE_DIR}/assets.tsv"; then
 		binary="$candidate"
 	fi
 done
-[ -n "$binary" ] || { echo "no superset binary of this bundle under ${SUPERSET_MEDIA_DIR}" >&2; exit 1; }
+[ -n "$binary" ] || { echo "no organon binary of this bundle under ${ORGANON_MEDIA_DIR}" >&2; exit 1; }
 
 chmod 0755 "$binary"
 install -d /usr/local/bin
-ln -sfn "$binary" /usr/local/bin/superset.tmp
-mv -T /usr/local/bin/superset.tmp /usr/local/bin/superset
-ln -sfn superset /usr/local/bin/paradev.tmp
-mv -T /usr/local/bin/paradev.tmp /usr/local/bin/paradev
+ln -sfn "$binary" /usr/local/bin/organon.tmp
+mv -T /usr/local/bin/organon.tmp /usr/local/bin/organon
+ln -sfn organon /usr/local/bin/organon.tmp
+mv -T /usr/local/bin/organon.tmp /usr/local/bin/organon

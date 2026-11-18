@@ -15,9 +15,9 @@ import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { LexicalTypeaheadMenuPlugin } from "@lexical/react/LexicalTypeaheadMenuPlugin";
 import { $getNearestNodeOfType, IS_APPLE } from "@lexical/utils";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { isLargePaste, normalizePastedText } from "@superset/chat/core";
-import { getClipboardFiles } from "@superset/ui/lib/clipboard-files";
-import { cn } from "@superset/ui/utils";
+import { isLargePaste, normalizePastedText } from "@organon/chat/core";
+import { getClipboardFiles } from "@organon/ui/lib/clipboard-files";
+import { cn } from "@organon/ui/utils";
 import {
 	$createNodeSelection,
 	$createTextNode,

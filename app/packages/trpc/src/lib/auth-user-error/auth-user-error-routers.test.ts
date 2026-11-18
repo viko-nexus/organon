@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { apiKey } from "@better-auth/api-key";
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import { TRPCError } from "@trpc/server";
 import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";

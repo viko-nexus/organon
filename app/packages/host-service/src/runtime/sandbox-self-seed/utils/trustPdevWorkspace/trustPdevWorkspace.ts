@@ -9,7 +9,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 export function pdevAgentDir(env: NodeJS.ProcessEnv = process.env): string {
-	return env.PDEV_CODING_AGENT_DIR || join(homedir(), ".paradev", "agent");
+	return env.PDEV_CODING_AGENT_DIR || join(homedir(), ".organon", "agent");
 }
 
 /**

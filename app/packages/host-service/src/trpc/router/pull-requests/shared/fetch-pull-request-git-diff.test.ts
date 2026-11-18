@@ -25,7 +25,7 @@ const gitEnv = {
 };
 
 async function fixture() {
-	const directory = await fs.mkdtemp(join(tmpdir(), "superset-pr-diff-test-"));
+	const directory = await fs.mkdtemp(join(tmpdir(), "organon-pr-diff-test-"));
 	directories.push(directory);
 	const git = async (...args: string[]) => {
 		const { stdout } = await execFileAsync(

@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import type { PaneErrorHandler } from "../../../../../../../../types";
 import { PaneFallback } from "../PaneFallback";

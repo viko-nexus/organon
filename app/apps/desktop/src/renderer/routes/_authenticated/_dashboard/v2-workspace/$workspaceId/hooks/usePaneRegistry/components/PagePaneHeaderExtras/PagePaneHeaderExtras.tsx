@@ -1,5 +1,5 @@
-import { CommentModeButton, PageShareButton } from "@superset/ui/page-comments";
-import { PagePresenceStack } from "@superset/ui/presence";
+import { CommentModeButton, PageShareButton } from "@organon/ui/page-comments";
+import { PagePresenceStack } from "@organon/ui/presence";
 import { usePageHeaderData } from "renderer/routes/_authenticated/_dashboard/hooks/usePageHeaderData";
 import type { PagePaneData } from "../../../../types";
 import type { CreateNewAgentSession } from "../../../useAgentSessionLauncher";

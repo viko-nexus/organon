@@ -1,11 +1,11 @@
-import { db } from "@superset/db/client";
-import { pages, pageVersions } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { pages, pageVersions } from "@organon/db/schema";
 import {
 	PAGE_THUMBNAIL_HEIGHT,
 	PAGE_THUMBNAIL_WIDTH,
 	pageThumbnailKey,
 	pageViewUrl,
-} from "@superset/shared/usercontent";
+} from "@organon/shared/usercontent";
 import { Client } from "@upstash/qstash";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";

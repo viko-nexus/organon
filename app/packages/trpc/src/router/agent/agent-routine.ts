@@ -1,15 +1,15 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	agentRoutines,
 	agents,
 	channels,
 	githubRepositories,
 	type SelectAgentRoutine,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	routineFieldsSchema,
 	routineScheduleSchema,
-} from "@superset/shared/agent-routines";
+} from "@organon/shared/agent-routines";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";

@@ -151,10 +151,10 @@ were built from):
    [xterm.js #6174](https://github.com/xtermjs/xterm.js/pull/6174), commit
    `793883591` (open, not yet released). See the addon-serialize section below.
 
-**IME removal condition:** Follow-up: [Superset #7490](https://github.com/superset-sh/superset/issues/7490). Track [upstream fix #6162](https://github.com/xtermjs/xterm.js/pull/6162)
+**IME removal condition:** Follow-up: [Organon #7490](https://github.com/superset-sh/superset/issues/7490). Track [upstream fix #6162](https://github.com/xtermjs/xterm.js/pull/6162)
 and [upstream issue #6161](https://github.com/xtermjs/xterm.js/issues/6161).
 An upstream merge alone is not enough: wait for a published xterm version
-containing the fix and upgrade Superset's pinned dependency to that version.
+containing the fix and upgrade Organon's pinned dependency to that version.
 Then regenerate this patch, removing only the `CompositionHelper` source and
 both runtime-bundle IME hunks (including their Unicode-service import/injection).
 Keep the independent `WriteBuffer` and `RenderDebouncer` fixes until each is
@@ -162,7 +162,7 @@ also supplied upstream. Keep the behavioral IME tests and rerun the D2Coding
 before/after case against the upgraded package; do not drop coverage just
 because the implementation moved upstream.
 
-**IME evidence:** [PR #7488 actual-bundle before/after verification](https://app.superset.sh/page/pr-7488-verified-actual-xterm-bundles-before-and-a-nqp4nv).
+**IME evidence:** [PR #7488 actual-bundle before/after verification](http://127.0.0.1:4890/page/pr-7488-verified-actual-xterm-bundles-before-and-a-nqp4nv).
 The parent commit's patched xterm bundles and this PR's shipped bundles were
 compared in the real desktop app. The input uses CDP IME events, not a physical
 keyboard/input-method session.
@@ -207,8 +207,8 @@ npm run package          # lib/xterm.js (webpack), lib/xterm.mjs and addon .mjs 
 npm run package && (cd addons/addon-webgl && npx webpack)
 npx mocha out/common/Event.test.js out/common/input/WriteBuffer.test.js out/browser/input/CompositionHelper.test.js
 
-# 3. From the Superset repo, copy the rebuilt bundles and changed src/ files into the bun patch:
-XTERM=$PWD && cd <superset>
+# 3. From the Organon repo, copy the rebuilt bundles and changed src/ files into the bun patch:
+XTERM=$PWD && cd <organon>
 bun patch @xterm/xterm@<new-version>
 cp "$XTERM"/lib/xterm.js "$XTERM"/lib/xterm.mjs node_modules/@xterm/xterm/lib/
 cp "$XTERM"/<changed src files> node_modules/@xterm/xterm/src/...
@@ -329,10 +329,10 @@ the app stops depending on it.
 initialises the Sentry Electron SDK, whose `SentryMinidump` integration starts
 Electron's `crashReporter`. On macOS that points the *task* Mach exception port
 at Crashpad's handler, and macOS inherits task exception ports across
-fork/exec — including into grandchildren. Superset is terminal-centric, so every
+fork/exec — including into grandchildren. Organon is terminal-centric, so every
 shell, coding agent, compiler and test runner a user starts is a descendant of
 the app and reports its crashes to our handler, which writes a minidump into our
-Crashpad database. The SDK then uploads it under our DSN as a fatal Superset
+Crashpad database. The SDK then uploads it under our DSN as a fatal Organon
 crash. Measured over seven days: 4960 of 5141 minidump events (96.5%) came from
 processes that are not ours, ~700/day, each carrying an unrelated program's
 memory, file paths and command line.
@@ -370,7 +370,7 @@ keep reporting exactly as before. Two paths stay leaky and are not ours to fix
 here: Squirrel.Mac unzips updates with an in-process `ditto`, and a detached
 daemon started by a pre-1.24.2 install keeps its old handler until the machine
 reboots. A Superset binary a user runs *themselves* in a terminal (e.g. the
-bundled `superset` CLI) is on the detached side.
+bundled `organon` CLI) is on the detached side.
 
 `spawn-helper` is compiled from this source by the node-gyp rebuild that
 `bun run install:deps` and electron-builder's `npmRebuild` perform, and
@@ -578,7 +578,7 @@ It runs the installed provider against an in-memory database.
 
 **Regenerating after a version bump:** `bun patch @better-auth/oauth-provider`,
 make the same change in `handleRefreshTokenGrant` (keep the
-`superset-patch: refresh-reuse-grace` comment), `bun patch --commit
+`organon-patch: refresh-reuse-grace` comment), `bun patch --commit
 'node_modules/@better-auth/oauth-provider'`, then
 `bun test packages/auth/src/oauth-provider-refresh-grace-patch.test.ts`.
 

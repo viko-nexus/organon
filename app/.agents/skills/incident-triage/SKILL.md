@@ -1,6 +1,6 @@
 ---
 name: incident-triage
-description: First-pass triage of a possible production incident for Paradev's hosted services. Gathers signals (recent deploys, Sentry spikes, health checks), proposes a severity and a status.paradev.com message, then stops for human approval. Use when someone reports an outage, errors spike, or asks "is something down?".
+description: First-pass triage of a possible production incident for Organon's hosted services. Gathers signals (recent deploys, Sentry spikes, health checks), proposes a severity and a status.paradev.com message, then stops for human approval. Use when someone reports an outage, errors spike, or asks "is something down?".
 ---
 
 # Incident triage
@@ -27,7 +27,7 @@ Write one line each:
 - Who is affected: everyone, one region, one feature, one version, or one user.
 
 If only one user or one machine is affected, stop here. Tell the human that this is a support
-issue, and suggest the `superset:doctor` skill (and `superset status` for host state).
+issue, and suggest the `organon:doctor` skill (and `organon status` for host state).
 
 ## 2. Gather signals
 
@@ -47,9 +47,9 @@ Run the checks that can run in parallel at the same time. Record each result wit
    match, record the issue title, event count, first-seen time, and the release.
 3. **Health checks** (GET only, 10-second timeout):
    ```bash
-   curl -sS -m 10 -w ' %{http_code} %{time_total}s\n' https://relay.superset.sh/health
-   curl -sS -m 10 -w ' %{http_code} %{time_total}s\n' https://realtime.superset.sh/health
-   curl -sS -m 10 -w ' %{http_code} %{time_total}s\n' https://api.superset.sh/api/health
+   curl -sS -m 10 -w ' %{http_code} %{time_total}s\n' http://127.0.0.1:4890/health
+   curl -sS -m 10 -w ' %{http_code} %{time_total}s\n' http://127.0.0.1:4890/health
+   curl -sS -m 10 -w ' %{http_code} %{time_total}s\n' http://127.0.0.1:4890/api/health
    ```
    Expected: relay `{"ok":true,"proto":2}` 200, realtime `{"ok":true}` 200, API
    `{"ok":true,"database":"ok"}` 200. A 503 from the API names the database state.

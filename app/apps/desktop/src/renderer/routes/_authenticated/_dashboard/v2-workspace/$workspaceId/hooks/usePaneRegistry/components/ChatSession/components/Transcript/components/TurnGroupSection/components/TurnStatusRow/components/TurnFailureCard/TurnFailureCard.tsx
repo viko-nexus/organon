@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { isUsageLimitMessage, type TurnError } from "@superset/chat/protocol";
-import { Button } from "@superset/ui/button";
-import { cn } from "@superset/ui/utils";
+import { isUsageLimitMessage, type TurnError } from "@organon/chat/protocol";
+import { Button } from "@organon/ui/button";
+import { cn } from "@organon/ui/utils";
 import { useRouter } from "@tanstack/react-router";
 import { ChevronRight, Gauge, X } from "lucide-react";
 import {
@@ -277,7 +277,7 @@ export function TurnFailureCard({
 				{manualSignIn && (
 					<p className="text-muted-foreground">
 						<Trans>
-							In manual mode, Paradev doesn't sign this agent in. Have your
+							In manual mode, Organon doesn't sign this agent in. Have your
 							script sign it in again and continue, or turn off manual mode in
 							agent settings.
 						</Trans>

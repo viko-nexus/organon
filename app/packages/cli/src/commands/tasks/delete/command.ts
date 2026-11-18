@@ -1,4 +1,4 @@
-import { CLIError, positional } from "@superset/cli-framework";
+import { CLIError, positional } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import {
 	requireOrganizationId,

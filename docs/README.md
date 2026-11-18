@@ -3,11 +3,14 @@
 | Doc | What it holds |
 |---|---|
 | [plan/roadmap.md](plan/roadmap.md) | Phases 0–4, what each delivers, what is not planned. |
-| [plan/phase-1-rename-and-disconnect.md](plan/phase-1-rename-and-disconnect.md) | **Current phase.** Task list to rename the product and cut every connection to Paradev servers. |
+| [plan/phase-1-rename-and-disconnect.md](plan/phase-1-rename-and-disconnect.md) | Phase 1, done 2026-11-18: rename, disconnect, local sign-in and API. |
 | [product/decisions.md](product/decisions.md) | Decision log with date, reason and evidence. |
 | [product/naming.md](product/naming.md) | Why "Organon", the names we checked, and the risk that comes with it. |
+| [brand/README.md](brand/README.md) | The lyre logo: SVG sources, macOS icon, stamp, colours and rules. |
 | [research/paradev-analysis.md](research/paradev-analysis.md) | What we learned about Paradev before forking: architecture, cloud ties, telemetry, terms. |
-| [tech/upstream-sync.md](tech/upstream-sync.md) | How to pull upstream Paradev changes into `app/`. |
+| [research/phase-1-baseline.md](research/phase-1-baseline.md) | Which cloud calls the desktop app really makes in one smoke session (step 1 of phase 1). |
+| [tech/dev-run.md](tech/dev-run.md) | How to run Organon in development: no database, Docker or account. |
+| [tech/upstream-sync.md](tech/upstream-sync.md) | Retired (D-14 hard fork). How upstream was merged before. |
 
 Code references point at upstream commit
 [`0f39bae`](https://github.com/paradevai/paradev/commit/0f39bae78889d2d3f23510190b01d7fe67a979b9),

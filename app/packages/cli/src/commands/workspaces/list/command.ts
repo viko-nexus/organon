@@ -1,5 +1,5 @@
-import { boolean, CLIError, string, table } from "@superset/cli-framework";
-import { normalizeWorkspaceTag } from "@superset/shared/workspace-tags";
+import { boolean, CLIError, string, table } from "@organon/cli-framework";
+import { normalizeWorkspaceTag } from "@organon/shared/workspace-tags";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
 import { listWorkspacesOnHost } from "../../../lib/host-workspaces";
@@ -39,7 +39,7 @@ export default command({
 	run: async ({ ctx, options }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 
 		const hostId = await resolveWorkspaceHost(

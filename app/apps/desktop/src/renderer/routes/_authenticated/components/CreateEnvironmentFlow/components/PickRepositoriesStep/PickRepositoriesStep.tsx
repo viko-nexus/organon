@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { Button } from "@superset/ui/button";
+import { errorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
 import {
 	Command,
 	CommandEmpty,
@@ -8,14 +8,14 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from "@superset/ui/command";
+} from "@organon/ui/command";
 import {
 	DialogDescription,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/dialog";
+import { toast } from "@organon/ui/sonner";
 import { useMemo, useState } from "react";
 import { FaGithub } from "react-icons/fa";
 import { HiCheck } from "react-icons/hi2";

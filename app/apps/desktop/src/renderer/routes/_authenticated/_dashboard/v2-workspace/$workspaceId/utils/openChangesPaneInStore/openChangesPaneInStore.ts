@@ -1,4 +1,4 @@
-import type { WorkspaceStore } from "@superset/panes";
+import type { WorkspaceStore } from "@organon/panes";
 import type { ChangesOpenTarget } from "renderer/stores/settings";
 import type { StoreApi } from "zustand/vanilla";
 import type { DiffPaneData, PaneViewerData } from "../../types";

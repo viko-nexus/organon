@@ -1,4 +1,4 @@
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import {
 	environmentProjects,
 	environmentRepositories,
@@ -6,10 +6,10 @@ import {
 	environmentSecrets,
 	environments,
 	githubRepositories,
-} from "@superset/db/schema";
-import { MACHINE_SIZES } from "@superset/shared/billing";
-import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
-import { SANDBOX_REGION_IDS } from "@superset/shared/sandbox/regions";
+} from "@organon/db/schema";
+import { MACHINE_SIZES } from "@organon/shared/billing";
+import { SANDBOX_IMAGE_NAME } from "@organon/shared/constants";
+import { SANDBOX_REGION_IDS } from "@organon/shared/sandbox/regions";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
@@ -310,7 +310,7 @@ export const environmentRouter = {
 				organizationId: z.string().uuid(),
 				name: z.string().min(1).max(100),
 				repositoryIds: z.array(z.string().uuid()).min(1).max(20),
-				/** The repository a workspace opens on; its Paradev config runs. */
+				/** The repository a workspace opens on; its Organon config runs. */
 				primaryRepositoryId: z.string().uuid(),
 				scope: z.enum(environmentScopeValues).default("organization"),
 				/** Where its boxes run; the region nearest the caller when omitted. */

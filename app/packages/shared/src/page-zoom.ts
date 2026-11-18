@@ -88,7 +88,7 @@ export const PAGE_PINCH_ZOOM_RUNTIME_SOURCE = `(onZoom = () => {}, isLocked = ()
 }`;
 
 export const NEXT_PAGE_VIEWPORT_ZOOM_SCRIPT = `(() => {
-	const key = Symbol.for("superset.viewport-zoom");
+	const key = Symbol.for("organon.viewport-zoom");
 	if (!globalThis[key]) {
 		let latest = null;
 		let resolve = null;

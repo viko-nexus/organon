@@ -8,7 +8,7 @@ import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import { createGunzip } from "node:zlib";
-import { MAX_ATTACHMENT_BYTES } from "@superset/shared/attachment-limits";
+import { MAX_ATTACHMENT_BYTES } from "@organon/shared/attachment-limits";
 import { TRPCError } from "@trpc/server";
 import { downloadAttachment } from "../../trpc/router/attachments/download";
 import type { ApiClient } from "../../types";
@@ -23,7 +23,7 @@ export const UPLOAD_TIMEOUT_MS = 10 * 60_000;
 export async function withStage<T>(
 	run: (stageDir: string) => Promise<T>,
 ): Promise<T> {
-	const stageDir = await mkdtemp(join(tmpdir(), "superset-teleport-"));
+	const stageDir = await mkdtemp(join(tmpdir(), "organon-teleport-"));
 	try {
 		return await run(stageDir);
 	} finally {

@@ -1,4 +1,4 @@
-import { boolean, CLIError, positional, string } from "@superset/cli-framework";
+import { boolean, CLIError, positional, string } from "@organon/cli-framework";
 import type { ApiClient } from "../../../lib/api-client";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
@@ -6,7 +6,7 @@ import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
 import { openUrl, workspaceLinks } from "../../../lib/open-url";
 
 export default command({
-	description: "Open a workspace in the Paradev desktop app",
+	description: "Open a workspace in the Organon desktop app",
 	args: [positional("id").required().desc("Workspace ID")],
 	options: {
 		host: string().desc(
@@ -21,7 +21,7 @@ export default command({
 		const id = args.id as string;
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 
 		// Opening only needs the id and name: a cloud workspace's come from the
@@ -62,7 +62,7 @@ export default command({
 			data: { id: workspace.id, name: workspace.name, url, webUrl },
 			message: options.print
 				? url
-				: `Opening "${workspace.name}" in Paradev desktop`,
+				: `Opening "${workspace.name}" in Organon desktop`,
 		};
 	},
 });

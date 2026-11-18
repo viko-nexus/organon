@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED: Use superpowers:subagent-driven-development (if subagents available) or superpowers:executing-plans to implement this plan. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Register `vibe` (Mistral Vibe) as a first-class terminal coding agent in Superset — selectable everywhere with its own icon, launching into a PTY pane with a seeded prompt, an env-based model picker, and full working-indicator + completion-chime lifecycle hooks.
+**Goal:** Register `vibe` (Mistral Vibe) as a first-class terminal coding agent in Organon — selectable everywhere with its own icon, launching into a PTY pane with a seeded prompt, an env-based model picker, and full working-indicator + completion-chime lifecycle hooks.
 
-**Architecture:** Add one manifest entry to the derived `BUILTIN_TERMINAL_AGENTS` registry (everything type/label/preset/wire derives from it). Extend the shared model layer to deliver a model via an env var (`VIBE_ACTIVE_MODEL`) because Vibe has no `--model` flag. Wire desktop lifecycle hooks by generating a managed `vibe` PATH-wrapper (sets `VIBE_ENABLE_EXPERIMENTAL_HOOKS=true`) plus a marker-guarded `~/.vibe/hooks.toml` whose `before_tool`/`post_agent_turn` hooks call Superset's existing notify script; map those two events server-side.
+**Architecture:** Add one manifest entry to the derived `BUILTIN_TERMINAL_AGENTS` registry (everything type/label/preset/wire derives from it). Extend the shared model layer to deliver a model via an env var (`VIBE_ACTIVE_MODEL`) because Vibe has no `--model` flag. Wire desktop lifecycle hooks by generating a managed `vibe` PATH-wrapper (sets `VIBE_ENABLE_EXPERIMENTAL_HOOKS=true`) plus a marker-guarded `~/.vibe/hooks.toml` whose `before_tool`/`post_agent_turn` hooks call Organon's existing notify script; map those two events server-side.
 
 **Tech Stack:** TypeScript, Bun (`bun test`), Biome (`bun run lint` / `lint:fix`), Turborepo. Design spec: `plans/20260709-mistral-vibe-agent-first-class.md`.
 
@@ -15,7 +15,7 @@
 ## Prerequisites
 
 - [ ] Confirm you are on branch `feat/mistral-vibe-agent` (created during brainstorming). `git branch --show-current`.
-- [ ] Runtime prerequisite for smoke testing only (not code): `vibe` installed on PATH and `MISTRAL_API_KEY` set (or `vibe --setup` run). Vibe self-authenticates like Claude/Codex — no Superset auth code.
+- [ ] Runtime prerequisite for smoke testing only (not code): `vibe` installed on PATH and `MISTRAL_API_KEY` set (or `vibe --setup` run). Vibe self-authenticates like Claude/Codex — no Organon auth code.
 
 ## File Structure
 
@@ -202,12 +202,12 @@ Outcome: selecting a model for `vibe` prepends `VIBE_ACTIVE_MODEL=<id>` to the l
 
 - [ ] **Step 1a: Add `buildAgentModelEnv` to the existing import** at the top of `agent-models.test.ts` (the file already imports `buildAgentModelArgs`, `getAgentModelSupport`, etc. — add `buildAgentModelEnv` to that same import block; do NOT add a second `import … from "./agent-models"`).
 
-- [ ] **Step 1b: Amend the existing invariant test.** The current test `it("has a CLI flag for every terminal preset and none for superset")` (`agent-models.test.ts:23-31`) asserts every non-`superset` entry has `modelFlag === "--model"`. The new env-based `vibe` entry (`modelFlag: null`) would fail it. Replace that test with:
+- [ ] **Step 1b: Amend the existing invariant test.** The current test `it("has a CLI flag for every terminal preset and none for organon")` (`agent-models.test.ts:23-31`) asserts every non-`organon` entry has `modelFlag === "--model"`. The new env-based `vibe` entry (`modelFlag: null`) would fail it. Replace that test with:
 
 ```ts
-	it("has a model flag, a model env, or (superset) neither", () => {
+	it("has a model flag, a model env, or (organon) neither", () => {
 		for (const entry of AGENT_MODEL_SUPPORT) {
-			if (entry.presetId === "superset") {
+			if (entry.presetId === "organon") {
 				expect(entry.modelFlag).toBeNull();
 			} else if (entry.modelEnv) {
 				// env-based presets (Vibe) carry the model via an env var, no flag
@@ -270,7 +270,7 @@ export interface AgentModelSupport {
 }
 ```
 
-  - Add the `vibe` entry to `AGENT_MODEL_SUPPORT` (before the `superset` entry):
+  - Add the `vibe` entry to `AGENT_MODEL_SUPPORT` (before the `organon` entry):
 
 ```ts
 	{
@@ -320,7 +320,7 @@ git commit -m "feat(shared): support env-based model selection (VIBE_ACTIVE_MODE
 ### Task 2.2: Inject the model env at launch
 
 **Files:**
-- Modify: `packages/host-service/src/trpc/router/agents/agents.ts` (`runTerminalAgent`, ~line 254-260, and the import from `@superset/shared/agent-models`)
+- Modify: `packages/host-service/src/trpc/router/agents/agents.ts` (`runTerminalAgent`, ~line 254-260, and the import from `@organon/shared/agent-models`)
 
 - [ ] **Step 1: Import** `buildAgentModelEnv` alongside the existing `buildAgentModelArgs`/`buildAgentEffortArgs` import.
 
@@ -355,9 +355,9 @@ git commit -m "feat(host-service): inject VIBE_ACTIVE_MODEL into the Vibe launch
 
 ## Chunk 3: Lifecycle hooks (working indicator + completion chime)
 
-Outcome: launching Vibe drives the working indicator (`before_tool → Start`) and the completion chime (`post_agent_turn → Stop`, fires once when the agent goes idle). Implemented via a managed `vibe` PATH-wrapper that enables Vibe's experimental hooks and a marker-guarded `~/.vibe/hooks.toml` that calls Superset's existing notify script.
+Outcome: launching Vibe drives the working indicator (`before_tool → Start`) and the completion chime (`post_agent_turn → Stop`, fires once when the agent goes idle). Implemented via a managed `vibe` PATH-wrapper that enables Vibe's experimental hooks and a marker-guarded `~/.vibe/hooks.toml` that calls Organon's existing notify script.
 
-**Key facts (verified):** Vibe runs a hook `command` via `create_subprocess_shell` (shell-interpreted, inherits env), piping the invocation JSON on stdin. Superset's notify script reads `hook_event_name` from stdin and POSTs `{ terminalId, eventType, agent }` using the `SUPERSET_*` env already injected into the PTY. Hooks require `enable_experimental_hooks` → set `VIBE_ENABLE_EXPERIMENTAL_HOOKS=true` in the wrapper. Global hooks file is `~/.vibe/hooks.toml`.
+**Key facts (verified):** Vibe runs a hook `command` via `create_subprocess_shell` (shell-interpreted, inherits env), piping the invocation JSON on stdin. Organon's notify script reads `hook_event_name` from stdin and POSTs `{ terminalId, eventType, agent }` using the `ORGANON_*` env already injected into the PTY. Hooks require `enable_experimental_hooks` → set `VIBE_ENABLE_EXPERIMENTAL_HOOKS=true` in the wrapper. Global hooks file is `~/.vibe/hooks.toml`.
 
 ### Task 3.1: Map the two Vibe events
 
@@ -427,7 +427,7 @@ import {
 describe("vibe wrapper", () => {
   it("enables experimental hooks and stamps the agent id", () => {
     const script = getVibeWrapperScript();
-    expect(script).toContain('export SUPERSET_AGENT_ID="vibe"');
+    expect(script).toContain('export ORGANON_AGENT_ID="vibe"');
     expect(script).toContain("export VIBE_ENABLE_EXPERIMENTAL_HOOKS=true");
     expect(script).toContain('exec "$REAL_BIN" "$@"');
   });
@@ -440,7 +440,7 @@ describe("vibe hooks.toml", () => {
     expect(out).toContain(VIBE_HOOKS_MARKER_END);
     expect(out).toContain('type = "before_tool"');
     expect(out).toContain('type = "post_agent_turn"');
-    expect(out).toContain("SUPERSET_AGENT_ID=vibe");
+    expect(out).toContain("ORGANON_AGENT_ID=vibe");
   });
   it("preserves user hooks and is idempotent", () => {
     const user = '[[hooks]]\nname = "mine"\ntype = "after_tool"\ncommand = "echo hi"\n';
@@ -474,17 +474,17 @@ import {
 } from "./agent-wrappers-common";
 
 export const VIBE_HOOKS_MARKER_START =
-	"# >>> superset-managed-hooks v1 (do not edit) >>>";
-export const VIBE_HOOKS_MARKER_END = "# <<< superset-managed-hooks v1 <<<";
+	"# >>> organon-managed-hooks v1 (do not edit) >>>";
+export const VIBE_HOOKS_MARKER_END = "# <<< organon-managed-hooks v1 <<<";
 
 /**
- * Resolve the notify script from SUPERSET_HOME_DIR at runtime (mirrors
+ * Resolve the notify script from ORGANON_HOME_DIR at runtime (mirrors
  * getClaudeManagedHookCommand) so one shared ~/.vibe/hooks.toml works for both
  * dev and prod installs. Vibe runs the command via a shell and pipes the hook
  * invocation JSON (which carries `hook_event_name`) on stdin.
  */
 const VIBE_MANAGED_HOOK_COMMAND =
-	'[ -n "$SUPERSET_HOME_DIR" ] && [ -x "$SUPERSET_HOME_DIR/hooks/notify.sh" ] && SUPERSET_AGENT_ID=vibe "$SUPERSET_HOME_DIR/hooks/notify.sh" || true';
+	'[ -n "$ORGANON_HOME_DIR" ] && [ -x "$ORGANON_HOME_DIR/hooks/notify.sh" ] && ORGANON_AGENT_ID=vibe "$ORGANON_HOME_DIR/hooks/notify.sh" || true';
 
 export function getVibeHooksTomlPath(): string {
 	return path.join(os.homedir(), ".vibe", "hooks.toml");
@@ -494,12 +494,12 @@ function buildVibeManagedHooksBlock(): string {
 	return [
 		VIBE_HOOKS_MARKER_START,
 		"[[hooks]]",
-		'name = "superset-notify-before-tool"',
+		'name = "organon-notify-before-tool"',
 		'type = "before_tool"',
 		`command = '${VIBE_MANAGED_HOOK_COMMAND}'`,
 		"",
 		"[[hooks]]",
-		'name = "superset-notify-post-agent-turn"',
+		'name = "organon-notify-post-agent-turn"',
 		'type = "post_agent_turn"',
 		`command = '${VIBE_MANAGED_HOOK_COMMAND}'`,
 		VIBE_HOOKS_MARKER_END,
@@ -540,7 +540,7 @@ export function createVibeHooksToml(): void {
 
 /**
  * Wrapper for `vibe`: enables experimental hooks (so hooks.toml loads) and
- * stamps SUPERSET_AGENT_ID so the notify payload carries identity. Modeled on
+ * stamps ORGANON_AGENT_ID so the notify payload carries identity. Modeled on
  * createOpenCodeWrapper (plain export + exec — no session-log watcher).
  */
 export function getVibeWrapperScript(): string {

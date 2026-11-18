@@ -270,7 +270,7 @@ function usableLockPath(preferred: string): string {
 		return preferred;
 	} catch {
 		const key = createHash("sha256").update(preferred).digest("hex");
-		return join(tmpdir(), `superset-auth-refresh-${key.slice(0, 16)}.lock`);
+		return join(tmpdir(), `organon-auth-refresh-${key.slice(0, 16)}.lock`);
 	}
 }
 

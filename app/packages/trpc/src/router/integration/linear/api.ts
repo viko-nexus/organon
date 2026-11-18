@@ -1,5 +1,5 @@
 import type { LinearClient } from "@linear/sdk";
-import type { TaskPriority } from "@superset/db/enums";
+import type { TaskPriority } from "@organon/db/enums";
 import { userError } from "../../../i18n-error";
 
 export function mapPriorityToLinear(priority: TaskPriority): number {
@@ -196,7 +196,7 @@ export async function listIssues(
 	if (input.search) {
 		const data = await request<{ searchIssues: RawConnection<RawIssue> }>(
 			client,
-			`query SupersetSearchIssues($term: String!, $filter: IssueFilter, $first: Int!, $after: String) {
+			`query OrganonSearchIssues($term: String!, $filter: IssueFilter, $first: Int!, $after: String) {
 				searchIssues(term: $term, filter: $filter, first: $first, after: $after) {
 					nodes { ${ISSUE_FIELDS} }
 					pageInfo { hasNextPage endCursor }
@@ -208,7 +208,7 @@ export async function listIssues(
 	}
 	const data = await request<{ issues: RawConnection<RawIssue> }>(
 		client,
-		`query SupersetIssues($filter: IssueFilter, $first: Int!, $after: String) {
+		`query OrganonIssues($filter: IssueFilter, $first: Int!, $after: String) {
 			issues(filter: $filter, first: $first, after: $after, orderBy: updatedAt) {
 				nodes { ${ISSUE_FIELDS} }
 				pageInfo { hasNextPage endCursor }
@@ -227,7 +227,7 @@ export async function getIssue(
 	try {
 		({ issue } = await request<{ issue: RawIssueDetail | null }>(
 			client,
-			`query SupersetIssue($id: String!) {
+			`query OrganonIssue($id: String!) {
 				issue(id: $id) { ${ISSUE_FIELDS} description }
 			}`,
 			{ id: idOrIdentifier },
@@ -263,7 +263,7 @@ export async function updateIssue(
 		issueUpdate: { success: boolean; issue: RawIssueDetail | null };
 	}>(
 		client,
-		`mutation SupersetIssueUpdate($id: String!, $input: IssueUpdateInput!) {
+		`mutation OrganonIssueUpdate($id: String!, $input: IssueUpdateInput!) {
 			issueUpdate(id: $id, input: $input) {
 				success
 				issue { ${ISSUE_FIELDS} description }
@@ -292,7 +292,7 @@ export async function archiveIssue(
 ): Promise<void> {
 	const data = await request<{ issueArchive: { success: boolean } | null }>(
 		client,
-		`mutation SupersetIssueArchive($id: String!) {
+		`mutation OrganonIssueArchive($id: String!) {
 			issueArchive(id: $id) { success }
 		}`,
 		{ id },
@@ -319,7 +319,7 @@ export async function createIssue(
 		issueCreate: { success: boolean; issue: RawIssueDetail | null };
 	}>(
 		client,
-		`mutation SupersetIssueCreate($input: IssueCreateInput!) {
+		`mutation OrganonIssueCreate($input: IssueCreateInput!) {
 			issueCreate(input: $input) {
 				success
 				issue { ${ISSUE_FIELDS} description }
@@ -358,7 +358,7 @@ export async function listProjects(
 			};
 		} = await request(
 			client,
-			`query SupersetLinearProjects($first: Int!, $after: String) {
+			`query OrganonLinearProjects($first: Int!, $after: String) {
 				projects(first: $first, after: $after, filter: { status: { type: { nin: ["completed", "canceled"] } } }) {
 					nodes { id name icon color }
 					pageInfo { hasNextPage endCursor }
@@ -383,7 +383,7 @@ export async function getWorkspace(
 		users: { nodes: LinearUser[] };
 	}>(
 		client,
-		`query SupersetLinearWorkspace {
+		`query OrganonLinearWorkspace {
 			teams(first: 50) {
 				nodes { id key name states(first: 50) { nodes { ${STATE_FIELDS} } } }
 			}

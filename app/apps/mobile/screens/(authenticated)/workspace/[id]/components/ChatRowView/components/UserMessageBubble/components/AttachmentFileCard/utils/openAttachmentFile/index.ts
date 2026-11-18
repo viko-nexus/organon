@@ -1,1 +1,0 @@
-export { openAttachmentFile } from "./openAttachmentFile";

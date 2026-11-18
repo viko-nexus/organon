@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { basename } from "node:path";
-import { generateFriendlyBranchName } from "@superset/shared/workspace-launch";
-import { workspaceTagsInputSchema } from "@superset/shared/workspace-tags";
+import { generateFriendlyBranchName } from "@organon/shared/workspace-launch";
+import { workspaceTagsInputSchema } from "@organon/shared/workspace-tags";
 import { TRPCError } from "@trpc/server";
 import { isNull } from "drizzle-orm";
 import { z } from "zod";
@@ -62,7 +62,7 @@ function claimedSessionNames(ctx: HostServiceContext): string[] {
 
 /**
  * Create a project-less "session" workspace: a standalone git repo in a
- * managed folder under `~/.paradev/sessions`. No project row, no worktree,
+ * managed folder under `~/.organon/sessions`. No project row, no worktree,
  * no branch semantics beyond the repo's own `main` — but a real workspace
  * row, so terminals, chat, agents, and git status all work unchanged.
  */

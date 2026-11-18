@@ -1,5 +1,5 @@
-import { CLIError } from "@superset/cli-framework";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import { CLIError } from "@organon/cli-framework";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import type { ApiClient } from "../../lib/api-client";
 import { resolveCloudEnvironment } from "../../lib/cloud-workspaces";
 

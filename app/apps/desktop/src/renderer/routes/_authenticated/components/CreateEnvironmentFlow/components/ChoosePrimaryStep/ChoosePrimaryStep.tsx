@@ -1,13 +1,13 @@
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import {
 	DialogDescription,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Label } from "@superset/ui/label";
-import { RadioGroup, RadioGroupItem } from "@superset/ui/radio-group";
+} from "@organon/ui/dialog";
+import { Label } from "@organon/ui/label";
+import { RadioGroup, RadioGroupItem } from "@organon/ui/radio-group";
 import { useState } from "react";
 import { FaGithub } from "react-icons/fa";
 import { SetupAgentNote } from "../SetupAgentNote";
@@ -37,7 +37,7 @@ export function ChoosePrimaryStep({
 				</DialogTitle>
 				<DialogDescription className="text-sm leading-snug">
 					<Trans>
-						Cloud workspaces open on it, and its Paradev config runs setup. The
+						Cloud workspaces open on it, and its Organon config runs setup. The
 						others are checked out beside it.
 					</Trans>
 				</DialogDescription>

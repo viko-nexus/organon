@@ -1,4 +1,4 @@
-import type { RelayHostProbe } from "@superset/workspace-client";
+import type { RelayHostProbe } from "@organon/workspace-client";
 
 export type TerminalFailureCategory =
 	| "relay-unreachable"

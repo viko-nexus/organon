@@ -1,14 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { alert } from "@superset/ui/atoms/Alert";
-import { Button } from "@superset/ui/button";
+import { errorMessage } from "@organon/i18n/errors";
+import { alert } from "@organon/ui/atoms/Alert";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogClose,
 	DialogContent,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/dialog";
+import { toast } from "@organon/ui/sonner";
 import {
 	keepPreviousData,
 	useMutation,

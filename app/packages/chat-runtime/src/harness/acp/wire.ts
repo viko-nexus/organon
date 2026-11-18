@@ -1,4 +1,4 @@
-import { subagentStatusSchema } from "@superset/chat/protocol";
+import { subagentStatusSchema } from "@organon/chat/protocol";
 import { z } from "zod";
 
 /**
@@ -101,7 +101,7 @@ export const acpUsdCostSchema = z.looseObject({
 });
 
 export const ACP_STEERING_METHOD = "_session/steering";
-export const SUBAGENT_BACKGROUND_METHOD = "_sh.superset/subagent/background";
+export const SUBAGENT_BACKGROUND_METHOD = "_sh.organon/subagent/background";
 
 export const acpSteeringResponseSchema = z.looseObject({
 	outcome: z.string(),
@@ -261,7 +261,7 @@ export const acpSubagentUpdateSchema = z.looseObject({
 			cancel: z.unknown().optional(),
 			_meta: z
 				.looseObject({
-					"sh.superset": z
+					"sh.organon": z
 						.looseObject({
 							prompt: z.unknown().optional(),
 							background: z.unknown().optional(),
@@ -276,7 +276,7 @@ export const acpSubagentUpdateSchema = z.looseObject({
 		.optional(),
 	_meta: z
 		.looseObject({
-			"sh.superset": z
+			"sh.organon": z
 				.looseObject({
 					toolCallId: z.string().min(1).optional(),
 					name: z.string().min(1).optional().catch(undefined),

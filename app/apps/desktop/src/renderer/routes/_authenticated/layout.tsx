@@ -1,11 +1,11 @@
+import { Button } from "@organon/ui/button";
+import { Spinner } from "@organon/ui/spinner";
 import { canUseWASM } from "@pierre/diffs";
 import {
 	type WorkerInitializationRenderOptions,
 	WorkerPoolContextProvider,
 	type WorkerPoolOptions,
 } from "@pierre/diffs/react";
-import { Button } from "@superset/ui/button";
-import { Spinner } from "@superset/ui/spinner";
 import {
 	createFileRoute,
 	Outlet,
@@ -33,7 +33,7 @@ import { DiffThemeSync } from "renderer/routes/_authenticated/components/DiffThe
 import { InterruptedChatsDialog } from "renderer/routes/_authenticated/components/InterruptedChatsDialog";
 import { LeaderboardAutoPublish } from "renderer/routes/_authenticated/components/LeaderboardAutoPublish";
 import { OrganizationPluginSync } from "renderer/routes/_authenticated/components/OrganizationPluginSync";
-import { ParadevShellSync } from "renderer/routes/_authenticated/components/ParadevShellSync";
+import { OrganonShellSync } from "renderer/routes/_authenticated/components/OrganonShellSync";
 import { PendingDeletionScreen } from "renderer/routes/_authenticated/components/PendingDeletionScreen";
 import { PostHogPlanFlags } from "renderer/routes/_authenticated/components/PostHogPlanFlags";
 import { RealtimeNudges } from "renderer/routes/_authenticated/components/RealtimeNudges";
@@ -195,7 +195,7 @@ function AuthenticatedLayout() {
 								Still restoring your session
 							</h2>
 							<p className="text-sm text-muted-foreground">
-								Paradev can't confirm your sign-in with the server.
+								Organon can't confirm your sign-in with the server.
 							</p>
 						</div>
 						<div className="flex gap-2">
@@ -272,7 +272,7 @@ function AuthenticatedLayout() {
 			<CollectionsProvider>
 				<WindowTitle />
 				<PostHogPlanFlags />
-				<ParadevShellSync />
+				<OrganonShellSync />
 				<GlobalBrowserLifecycle />
 				<GlobalPaneLayoutRequests />
 				<FileAutoSave />

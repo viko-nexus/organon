@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { apikeys } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { apikeys } from "@organon/db/schema";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";

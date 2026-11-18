@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
-import type { AutomationPromptSource } from "@superset/db/schema";
-import { Badge } from "@superset/ui/badge";
-import { cn } from "@superset/ui/utils";
+import type { AutomationPromptSource } from "@organon/db/schema";
+import { Badge } from "@organon/ui/badge";
+import { cn } from "@organon/ui/utils";
 import { format, isSameYear } from "date-fns";
 
 interface VersionRowProps {

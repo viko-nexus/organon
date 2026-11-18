@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import type { OutboxEntry } from "@superset/chat/core";
+import type { OutboxEntry } from "@organon/chat/core";
 import { splitOutbox } from "./splitOutbox";
 
 function entry(patch: Partial<OutboxEntry>): OutboxEntry {

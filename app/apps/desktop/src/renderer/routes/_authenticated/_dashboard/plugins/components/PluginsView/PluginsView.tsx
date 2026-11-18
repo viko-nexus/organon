@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Input } from "@superset/ui/input";
-import { Skeleton } from "@superset/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@superset/ui/tabs";
+import { Input } from "@organon/ui/input";
+import { Skeleton } from "@organon/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@organon/ui/tabs";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { LuSearch } from "react-icons/lu";

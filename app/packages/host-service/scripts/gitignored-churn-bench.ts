@@ -20,7 +20,7 @@ import { chmodSync, existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { monitorEventLoopDelay } from "node:perf_hooks";
-import { FsWatcherManager } from "@superset/workspace-fs/host";
+import { FsWatcherManager } from "@organon/workspace-fs/host";
 import type { HostDb } from "../src/db";
 import { EventBus } from "../src/events/event-bus";
 import { GitWatcher } from "../src/events/git-watcher";
@@ -48,7 +48,7 @@ const SETTLE_MS = 3_000;
 function parseArgs(argv: string[]): Options {
 	const options: Options = {
 		variant: "after",
-		repoPath: resolve("/tmp/superset-gitignored-churn-repo"),
+		repoPath: resolve("/tmp/organon-gitignored-churn-repo"),
 		outDir: resolve(".cache/gitignored-churn-bench"),
 		files: 2_000,
 		churnEvents: 300,
@@ -115,7 +115,7 @@ async function writeTextFile(path: string, contents: string): Promise<void> {
 }
 
 /** Marker so the destructive reset below can never run on a real repo. */
-const BENCH_MARKER = ".superset-bench-repo";
+const BENCH_MARKER = ".organon-bench-repo";
 
 async function ensureRepo(options: Options): Promise<void> {
 	if (existsSync(join(options.repoPath, ".git"))) {

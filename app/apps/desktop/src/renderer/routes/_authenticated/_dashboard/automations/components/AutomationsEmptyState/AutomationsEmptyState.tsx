@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
+import { Badge } from "@organon/ui/badge";
+import { Button } from "@organon/ui/button";
 import { LuBot, LuPencil, LuTimer } from "react-icons/lu";
 import {
 	type AutomationTemplate,

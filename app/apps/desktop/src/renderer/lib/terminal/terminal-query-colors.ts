@@ -1,7 +1,7 @@
 import {
 	DEFAULT_TERMINAL_ANSI,
 	type TerminalColors,
-} from "@superset/shared/terminal-colors";
+} from "@organon/shared/terminal-colors";
 import type { ITheme } from "@xterm/xterm";
 
 const ANSI_KEYS = [

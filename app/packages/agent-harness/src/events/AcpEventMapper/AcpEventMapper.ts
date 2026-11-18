@@ -1,5 +1,5 @@
-import type { Delta, DurableEvent, Turn } from "@superset/chat/protocol";
-import { SessionStream } from "@superset/chat-runtime/acp-stream";
+import type { Delta, DurableEvent, Turn } from "@organon/chat/protocol";
+import { SessionStream } from "@organon/chat-runtime/acp-stream";
 
 export type AcpUpdate = { sessionUpdate: string } & Record<string, unknown>;
 

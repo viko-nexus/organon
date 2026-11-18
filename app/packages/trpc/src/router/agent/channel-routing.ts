@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { actors, agents, channelMessages, users } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { actors, agents, channelMessages, users } from "@organon/db/schema";
 import { getVercelOidcToken } from "@vercel/functions/oidc";
 import { and, desc, eq, isNull, lt, or } from "drizzle-orm";
 import { env } from "../../env";

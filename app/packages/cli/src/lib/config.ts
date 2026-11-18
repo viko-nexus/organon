@@ -10,20 +10,20 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
-import { resolveAppHomeDir } from "@superset/agent-setup/paths";
-import { resolveWriteTarget } from "@superset/agent-setup/write-file-if-changed";
-import type { StoredOAuth } from "@superset/shared/oauth-refresh";
+import { resolveAppHomeDir } from "@organon/agent-setup/paths";
+import { resolveWriteTarget } from "@organon/agent-setup/write-file-if-changed";
+import type { StoredOAuth } from "@organon/shared/oauth-refresh";
 import { env } from "./env";
 
-export { AUTH_REFRESH_LEEWAY_MS } from "@superset/shared/oauth-refresh";
+export { AUTH_REFRESH_LEEWAY_MS } from "@organon/shared/oauth-refresh";
 
-export type SupersetConfig = {
+export type OrganonConfig = {
 	auth?: StoredOAuth;
 	apiKey?: string;
 	organizationId?: string;
 };
 
-export function getSupersetConfigPath(): string {
+export function getOrganonConfigPath(): string {
 	return join(resolveAppHomeDir(), "config.json");
 }
 
@@ -38,8 +38,8 @@ function ensureDir() {
 	} catch {}
 }
 
-export function readConfig(): SupersetConfig {
-	const configPath = getSupersetConfigPath();
+export function readConfig(): OrganonConfig {
+	const configPath = getOrganonConfigPath();
 	if (!existsSync(configPath)) return {};
 	try {
 		const stat = statSync(configPath);
@@ -49,15 +49,15 @@ export function readConfig(): SupersetConfig {
 }
 
 /**
- * SUPERSET_ORGANIZATION_ID overrides the stored org for this invocation
+ * ORGANON_ORGANIZATION_ID overrides the stored org for this invocation
  * (headless/CI, and dev where the CLI must target a specific local org),
- * mirroring how SUPERSET_API_KEY overrides the stored credential. Not
+ * mirroring how ORGANON_API_KEY overrides the stored credential. Not
  * persisted to disk.
  */
 export function resolveOrganizationId(
-	config: SupersetConfig,
+	config: OrganonConfig,
 ): string | undefined {
-	return process.env.SUPERSET_ORGANIZATION_ID?.trim() || config.organizationId;
+	return process.env.ORGANON_ORGANIZATION_ID?.trim() || config.organizationId;
 }
 
 type ConfigWriteFs = Pick<
@@ -66,11 +66,11 @@ type ConfigWriteFs = Pick<
 >;
 
 export function writeConfig(
-	config: SupersetConfig,
+	config: OrganonConfig,
 	fs: ConfigWriteFs = { writeFileSync, renameSync, unlinkSync },
 ): void {
 	ensureDir();
-	const configPath = resolveWriteTarget(getSupersetConfigPath());
+	const configPath = resolveWriteTarget(getOrganonConfigPath());
 	const tempPath = join(
 		dirname(configPath),
 		`.${randomUUID()}.${process.pid}.config.tmp`,
@@ -93,5 +93,5 @@ export function writeConfig(
 }
 
 export function getApiUrl(): string {
-	return env.SUPERSET_API_URL;
+	return env.ORGANON_API_URL;
 }

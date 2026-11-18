@@ -1,5 +1,5 @@
+import { CANONICAL_URLS } from "@organon/shared/constants";
 import { Section, Text } from "@react-email/components";
-import { CANONICAL_URLS } from "@superset/shared/constants";
 import { Button, EmailLayout } from "../../../components";
 
 const DOWNLOAD_URL = `${CANONICAL_URLS.MARKETING}/download?utm_source=email&utm_medium=transactional&utm_campaign=mobile-download-link`;
@@ -13,7 +13,7 @@ export function DownloadLinkEmail({
 }: DownloadLinkEmailProps = {}) {
 	return (
 		<EmailLayout
-			preview="Your Paradev desktop download link"
+			preview="Your Organon desktop download link"
 			recipientEmail={recipientEmail}
 		>
 			<Text className="m-0 mb-6 text-[15px] leading-6 text-foreground">
@@ -22,7 +22,7 @@ export function DownloadLinkEmail({
 			</Text>
 
 			<Section className="mb-8">
-				<Button href={DOWNLOAD_URL}>Download Paradev</Button>
+				<Button href={DOWNLOAD_URL}>Download Organon</Button>
 			</Section>
 
 			<Text className="m-0 text-[13px] leading-5 text-muted">

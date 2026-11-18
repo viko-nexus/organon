@@ -6,16 +6,16 @@ import { writeFileIfChanged } from "./agent-wrappers-common";
 import { getBundledPluginDir } from "./config";
 import { readInstalledPluginSources } from "./installed-plugins";
 
-export const MANAGED_SKILL_MARKER = "<!-- superset-managed-skill v1 -->";
+export const MANAGED_SKILL_MARKER = "<!-- organon-managed-skill v1 -->";
 
 /**
- * Sentinel file marking a directory as Superset-managed (used for the Claude
+ * Sentinel file marking a directory as Organon-managed (used for the Claude
  * plugin dir, whose manifest is JSON and can't carry the markdown marker).
  */
-export const MANAGED_SENTINEL_NAME = ".superset-managed";
+export const MANAGED_SENTINEL_NAME = ".organon-managed";
 
 /** Namespace subdirectory for managed commands under ~/.agents/commands. */
-export const MANAGED_COMMAND_NAMESPACE = "superset";
+export const MANAGED_COMMAND_NAMESPACE = "organon";
 
 /**
  * Claude Code loads any ~/.claude/skills/<name> directory containing a
@@ -23,9 +23,9 @@ export const MANAGED_COMMAND_NAMESPACE = "superset";
  * `<name>@skills-dir`, namespacing its skills as `<name>:<skill>`. There is
  * exactly one such directory: marketplace plugin skills are grafted into it
  * rather than each claiming a directory of its own, so Claude sees a single
- * Superset plugin however many plugins are installed.
+ * Organon plugin however many plugins are installed.
  */
-const BUNDLED_SOURCE_NAME = "superset";
+const BUNDLED_SOURCE_NAME = "organon";
 
 /**
  * Skills exposed as slash commands to the in-app chat. Deliberately a curated
@@ -208,9 +208,9 @@ async function syncDir(
 }
 
 /**
- * Marketplace plugin skills as directories to graft under the Superset plugin
+ * Marketplace plugin skills as directories to graft under the Organon plugin
  * dir's own `skills/`. Claude namespaces by plugin directory, so these answer
- * to `superset:<plugin>-<skill>`; the prefix is what keeps two plugins
+ * to `organon:<plugin>-<skill>`; the prefix is what keeps two plugins
  * shipping the same skill name apart, and it matches the directory names used
  * under ~/.agents/skills so a skill is called the same thing everywhere.
  */
@@ -297,7 +297,7 @@ function readPluginSkill(
 
 /**
  * Every skill in a source ships everywhere automatically unless the user
- * disabled it — adding a skill to plugins/superset/skills/ requires no code
+ * disabled it — adding a skill to plugins/organon/skills/ requires no code
  * change here. Returns null on enumeration failure, which the caller must
  * treat as "keep whatever this source already provisioned": an empty desired
  * set would hand every one of its directories to the reaper.
@@ -551,7 +551,7 @@ async function provisionManagedSkills(
 }
 
 /**
- * Provisions the bundled Superset plugin into one Claude config dir. Used for
+ * Provisions the bundled Organon plugin into one Claude config dir. Used for
  * a secondary account whose `skills/` directory the user owns, so it can't be
  * linked at the default account's — the plugin is written into it directly
  * instead of being shared.

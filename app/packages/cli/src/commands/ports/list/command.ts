@@ -1,4 +1,4 @@
-import { string, table } from "@superset/cli-framework";
+import { string, table } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import {
 	forwardsWorkspaceId,
@@ -6,7 +6,7 @@ import {
 } from "../../../lib/workspace-forwards";
 
 const EMPTY_MESSAGE =
-	"No ports of this workspace are forwarded. People forward them from Share → Ports in Paradev.";
+	"No ports of this workspace are forwarded. People forward them from Share → Ports in Organon.";
 
 export default command({
 	description:

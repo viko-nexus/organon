@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { i18n } from "@organon/i18n";
 import { failureLayoutStyles } from "../components/FailureLayout/styles";
 
 import { failureDiagnostic } from "./failure-diagnostic/failure-diagnostic";
@@ -38,7 +38,7 @@ const renderBootError = (message: string, error?: unknown) => {
 	inner.style.textAlign = "center";
 
 	const title = document.createElement("div");
-	title.textContent = "Paradev failed to start";
+	title.textContent = "Organon failed to start";
 	title.style.fontSize = "18px";
 	title.style.marginBottom = "8px";
 

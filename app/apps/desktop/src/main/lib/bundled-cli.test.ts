@@ -28,9 +28,9 @@ describe("bundled CLI", () => {
 	let bundledCliPath: string;
 
 	beforeEach(() => {
-		tempDir = mkdtempSync(path.join(tmpdir(), "superset-bundled-cli-"));
+		tempDir = mkdtempSync(path.join(tmpdir(), "organon-bundled-cli-"));
 		binDir = path.join(tempDir, "bin");
-		bundledCliPath = path.join(tempDir, "resources", "bin", "superset");
+		bundledCliPath = path.join(tempDir, "resources", "bin", "organon");
 		mkdirSync(path.dirname(bundledCliPath), { recursive: true });
 		writeFileSync(bundledCliPath, "#!/bin/sh\n", { mode: 0o755 });
 	});
@@ -40,20 +40,20 @@ describe("bundled CLI", () => {
 	});
 
 	it("uses the platform-specific binary and shim names", () => {
-		expect(getBundledCliBinaryName("darwin")).toBe("superset");
-		expect(getBundledCliShimName("darwin")).toBe("superset");
-		expect(getBundledCliBinaryName("win32")).toBe("superset.exe");
-		expect(getBundledCliShimName("win32")).toBe("superset.cmd");
+		expect(getBundledCliBinaryName("darwin")).toBe("organon");
+		expect(getBundledCliShimName("darwin")).toBe("organon");
+		expect(getBundledCliBinaryName("win32")).toBe("organon.exe");
+		expect(getBundledCliShimName("win32")).toBe("organon.cmd");
 	});
 
 	it("builds a POSIX shim that execs the bundled binary safely", () => {
 		const cliPath =
-			"/Applications/Superset Test.app/Contents/Resources/bin/super'set";
+			"/Applications/Organon Test.app/Contents/Resources/bin/super'set";
 		const shim = buildBundledCliShim(cliPath, "darwin");
 
 		expect(shim).toContain(BUNDLED_CLI_SHIM_MARKER);
 		expect(shim).toContain(
-			`exec '/Applications/Superset Test.app/Contents/Resources/bin/super'"'"'set' "$@"`,
+			`exec '/Applications/Organon Test.app/Contents/Resources/bin/super'"'"'set' "$@"`,
 		);
 	});
 
@@ -63,19 +63,19 @@ describe("bundled CLI", () => {
 			bundledCliPath,
 			platform: "darwin",
 		});
-		const shimPath = path.join(binDir, "superset");
+		const shimPath = path.join(binDir, "organon");
 
 		expect(status).toBe("installed");
 		expect(existsSync(shimPath)).toBe(true);
 		expect(readFileSync(shimPath, "utf-8")).toContain(BUNDLED_CLI_SHIM_MARKER);
 		expect(statSync(shimPath).mode & 0o111).not.toBe(0);
-		expect(readFileSync(path.join(binDir, "paradev"), "utf-8")).toBe(
+		expect(readFileSync(path.join(binDir, "organon"), "utf-8")).toBe(
 			readFileSync(shimPath, "utf-8"),
 		);
 	});
 
 	it("updates an existing managed shim", () => {
-		const shimPath = path.join(binDir, "superset");
+		const shimPath = path.join(binDir, "organon");
 		mkdirSync(binDir, { recursive: true });
 		writeFileSync(shimPath, `${BUNDLED_CLI_SHIM_MARKER}\nold\n`, {
 			mode: 0o755,
@@ -91,8 +91,8 @@ describe("bundled CLI", () => {
 		expect(readFileSync(shimPath, "utf-8")).toContain(bundledCliPath);
 	});
 
-	it("does not overwrite an unmanaged superset executable", () => {
-		const shimPath = path.join(binDir, "superset");
+	it("does not overwrite an unmanaged organon executable", () => {
+		const shimPath = path.join(binDir, "organon");
 		mkdirSync(binDir, { recursive: true });
 		writeFileSync(shimPath, "#!/bin/sh\necho custom\n", { mode: 0o755 });
 		chmodSync(shimPath, 0o755);
@@ -110,7 +110,7 @@ describe("bundled CLI", () => {
 	it("returns missing when the bundled binary is unavailable", () => {
 		const status = installBundledCliShim({
 			binDir,
-			bundledCliPath: path.join(tempDir, "missing", "superset"),
+			bundledCliPath: path.join(tempDir, "missing", "organon"),
 			platform: "darwin",
 		});
 
@@ -124,7 +124,7 @@ describe("bundled pdev", () => {
 	let bundledPdevPath: string;
 
 	beforeEach(() => {
-		tempDir = mkdtempSync(path.join(tmpdir(), "superset-bundled-pdev-"));
+		tempDir = mkdtempSync(path.join(tmpdir(), "organon-bundled-pdev-"));
 		binDir = path.join(tempDir, "bin");
 		bundledPdevPath = path.join(tempDir, "resources", "bin", "pdev", "pdev");
 		mkdirSync(path.dirname(bundledPdevPath), { recursive: true });
@@ -143,7 +143,7 @@ describe("bundled pdev", () => {
 		expect(shim).not.toContain("export ");
 	});
 
-	it("installs a managed pdev shim next to the superset shim", () => {
+	it("installs a managed pdev shim next to the organon shim", () => {
 		const status = installBundledPdevShim({
 			binDir,
 			bundledPdevPath,

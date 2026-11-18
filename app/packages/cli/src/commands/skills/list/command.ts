@@ -1,5 +1,5 @@
-import { listSkills, skillsRoot } from "@superset/agent-setup";
-import { boolean, table } from "@superset/cli-framework";
+import { listSkills, skillsRoot } from "@organon/agent-setup";
+import { boolean, table } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 
 export default command({
@@ -41,7 +41,7 @@ export default command({
 			})),
 			message: skills.length
 				? `${skills.length} skill${skills.length === 1 ? "" : "s"} in ${skillsRoot()}.`
-				: `No skills installed. Install a plugin with: superset plugins install <name>`,
+				: `No skills installed. Install a plugin with: organon plugins install <name>`,
 		};
 	},
 });

@@ -1,12 +1,8 @@
 import { describe, expect, jest, mock, setSystemTime, test } from "bun:test";
 import { randomUUID } from "node:crypto";
 import { setImmediate as flush } from "node:timers/promises";
-import {
-	CONTINUE_PROMPT,
-	emptySnapshot,
-	reduceMany,
-} from "@superset/chat/core";
-import type { UsageLimitAction, UserMessage } from "@superset/chat/protocol";
+import { CONTINUE_PROMPT, emptySnapshot, reduceMany } from "@organon/chat/core";
+import type { UsageLimitAction, UserMessage } from "@organon/chat/protocol";
 import type { HarnessAdapter } from "../../harness";
 import { EventQueue } from "../../harness/eventQueue";
 import type { FakeHarnessScript } from "../../harness/fake";

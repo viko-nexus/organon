@@ -1,0 +1,4 @@
+interface:
+  display_name: "Organon Setup"
+  short_description: "Make a repo Organon-ready with .organon/config.toml"
+  default_prompt: "Use $organon-setup to make this repository Organon-ready and verify a workspace boots clean."

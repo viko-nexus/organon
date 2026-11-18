@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import type { WorkspaceSnapshotPayload } from "@superset/workspace-client";
+import type { WorkspaceSnapshotPayload } from "@organon/workspace-client";
 import {
 	applyWorkspaceChangedEvent,
 	isEventBusReopen,

@@ -20,7 +20,7 @@ export function register(server: McpServer): void {
 		handler: async (input, ctx) => {
 			const caller = createMcpCaller(ctx);
 			const resolved = await resolveTask(caller, input.id, input.tracker);
-			if (resolved.tracker === "superset") {
+			if (resolved.tracker === "organon") {
 				return caller.task.delete(resolved.task.id);
 			}
 			await caller.integration.linear.archiveIssue({

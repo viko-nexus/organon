@@ -5,11 +5,11 @@
  *   bun run image             build linux/amd64 and push
  *   bun run image --dry       print the Dockerfile only
  *   bun run image --local     build into the local Docker daemon as
- *                             superset-sandbox:local (the boot-twice test)
+ *                             organon-sandbox:local (the boot-twice test)
  *
  * The image is the OS, the toolchain, the desktop packages and the sandbox
  * user; everything of ours arrives through the bundle, which the build
- * installs at /opt/superset/bundle/<sha>/ and runs once, so a fresh box
+ * installs at /opt/organon/bundle/<sha>/ and runs once, so a fresh box
  * boots with every hash sidecar and step marker already matching. Nothing
  * here downloads without a checksum: apt verifies its packages, the bundle
  * verifies its assets, and the vendor repositories are keyed.
@@ -26,18 +26,18 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
+import { SANDBOX_IMAGE_NAME } from "@organon/shared/constants";
 import {
 	SANDBOX_PATHS,
 	SANDBOX_PORTS,
 	SANDBOX_USER,
-} from "@superset/shared/sandbox/contract";
+} from "@organon/shared/sandbox/contract";
 import { type BuiltBundle, buildBundle, PACKAGE_ROOT } from "./build";
 import { loginToRegistry } from "./registry";
 
 const REPO_ROOT = join(PACKAGE_ROOT, "..", "..");
 const IMAGE_TAG = process.env.SANDBOX_IMAGE_TAG ?? "latest";
-const LOCAL_IMAGE = "superset-sandbox:local";
+const LOCAL_IMAGE = "organon-sandbox:local";
 
 // The repo pins bun once, in .bun-version; a sandbox on any other version
 // rejects the frozen lockfile and every dependency install fails.
@@ -59,7 +59,7 @@ function aptList(name: string): string {
 			"usr",
 			"local",
 			"share",
-			"superset",
+			"organon",
 			`${name}.Aptfile`,
 		),
 		"utf8",
@@ -97,7 +97,7 @@ RUN npm install -g bun@${BUN_VERSION} --no-audit --no-fund && bun --version
 RUN userdel -r node 2>/dev/null; useradd -m -u 1000 -s /bin/bash -d ${SANDBOX_PATHS.home} ${SANDBOX_USER} \\
  && install -d -o ${SANDBOX_USER} -g ${SANDBOX_USER} ${SANDBOX_PATHS.workspace} ${SANDBOX_PATHS.state} ${SANDBOX_PATHS.logs} \\
  && install -d ${SANDBOX_PATHS.bundleRoot} ${SANDBOX_PATHS.hostRoot} ${SANDBOX_PATHS.media} ${SANDBOX_PATHS.steps} \
- && install -d -o ${SANDBOX_USER} -g ${SANDBOX_USER} /etc/superset
+ && install -d -o ${SANDBOX_USER} -g ${SANDBOX_USER} /etc/organon
 # The bundle: installed at its hash, run once so a fresh box has nothing to do.
 COPY bundle/ ${bundleDir}/
 RUN chmod 755 ${bundleDir}/setup && ln -s ${bundleDir} ${SANDBOX_PATHS.bundleRoot}/current \\
@@ -111,7 +111,7 @@ EXPOSE ${SANDBOX_PORTS.hostService} ${SANDBOX_PORTS.desktop}
 USER ${SANDBOX_USER}
 WORKDIR ${SANDBOX_PATHS.workspace}
 # No ENTRYPOINT: the platform runs none for custom images. The control plane
-# runs /usr/local/bin/superset-boot as root through the sandbox API.
+# runs /usr/local/bin/organon-boot as root through the sandbox API.
 `;
 }
 
@@ -176,7 +176,7 @@ function printImageReport(image: string): void {
 }
 
 function assembleContext(bundle: BuiltBundle): string {
-	const context = mkdtempSync(join(tmpdir(), "superset-sandbox-image-"));
+	const context = mkdtempSync(join(tmpdir(), "organon-sandbox-image-"));
 	cpSync(bundle.dir, join(context, "bundle"), { recursive: true });
 	writeFileSync(join(context, "Dockerfile"), dockerfile(bundle));
 	return context;

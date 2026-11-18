@@ -1,10 +1,10 @@
-import type { DurableEvent, Item, Turn } from "@superset/chat/protocol";
-import { db } from "@superset/db/client";
+import type { DurableEvent, Item, Turn } from "@organon/chat/protocol";
+import { db } from "@organon/db/client";
 import {
 	chatItems,
 	chatTurns,
 	type SelectChatSession,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { and, asc, eq, gt } from "drizzle-orm";
 
 /**

@@ -1,8 +1,8 @@
 import {
 	type AgentRunState,
 	agentRunState,
-} from "@superset/shared/agent-status";
-import type { PaneLayoutSnapshot } from "@superset/shared/pane-layout-ops";
+} from "@organon/shared/agent-status";
+import type { PaneLayoutSnapshot } from "@organon/shared/pane-layout-ops";
 import { formatAgent, formatLayout } from "./pane-layout-format";
 
 interface WorkspaceRow {

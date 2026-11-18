@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { runMigrations } from "@superset/shared/sqlite-migrations";
+import { runMigrations } from "@organon/shared/sqlite-migrations";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import * as schema from "./schema.ts";

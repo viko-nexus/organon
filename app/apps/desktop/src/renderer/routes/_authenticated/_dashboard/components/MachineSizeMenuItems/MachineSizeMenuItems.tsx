@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import type { MachineSize } from "@superset/shared/billing";
-import { ContextMenuItem } from "@superset/ui/context-menu";
-import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
+import type { MachineSize } from "@organon/shared/billing";
+import { ContextMenuItem } from "@organon/ui/context-menu";
+import { DropdownMenuItem } from "@organon/ui/dropdown-menu";
 import { LuCheck } from "react-icons/lu";
 import { useChangeMachineSize } from "renderer/routes/_authenticated/hooks/useChangeMachineSize";
 import { useResizeMachineConfirmStore } from "renderer/stores/resize-machine-confirm";

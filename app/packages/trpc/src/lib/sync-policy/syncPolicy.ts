@@ -1,10 +1,10 @@
-import { db } from "@superset/db/client";
-import { subscriptions } from "@superset/db/schema";
-import { organizations } from "@superset/db/schema/auth";
+import { db } from "@organon/db/client";
+import { subscriptions } from "@organon/db/schema";
+import { organizations } from "@organon/db/schema/auth";
 import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
 	PAID_PLAN_TIERS,
-} from "@superset/shared/billing";
+} from "@organon/shared/billing";
 import {
 	and,
 	eq,

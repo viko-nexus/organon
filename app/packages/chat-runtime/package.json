@@ -1,5 +1,5 @@
 {
-	"name": "@superset/chat-runtime",
+	"name": "@organon/chat-runtime",
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
@@ -30,14 +30,14 @@
 	},
 	"dependencies": {
 		"@anthropic-ai/claude-agent-sdk": "0.3.323",
-		"@superset/chat": "workspace:*",
+		"@organon/chat": "workspace:*",
 		"@trpc/server": "11.16.0",
 		"better-sqlite3": "12.11.1",
 		"drizzle-orm": "0.45.2",
 		"zod": "4.6.6"
 	},
 	"devDependencies": {
-		"@superset/typescript": "workspace:*",
+		"@organon/typescript": "workspace:*",
 		"@types/better-sqlite3": "7.6.13",
 		"@types/bun": "1.4.3",
 		"@types/node": "24.12.0",

@@ -1,7 +1,7 @@
 import type {
 	BoxPressure,
 	BoxPressureMessage,
-} from "@superset/shared/box-pressure";
+} from "@organon/shared/box-pressure";
 import { create } from "zustand";
 
 interface BoxPressureState {

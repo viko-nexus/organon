@@ -1,13 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { CHANNEL_DESCRIPTION_MAX_LENGTH } from "@superset/shared/channels";
-import { Button } from "@superset/ui/button";
+import { CHANNEL_DESCRIPTION_MAX_LENGTH } from "@organon/shared/channels";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Textarea } from "@superset/ui/textarea";
+} from "@organon/ui/dialog";
+import { Textarea } from "@organon/ui/textarea";
 import { useEffect, useState } from "react";
 
 interface EditDescriptionDialogProps {

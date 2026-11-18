@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import { stub } from "../../../test/stub";
 import * as crypto from "../../router/plugins/crypto";
 import * as triggerPins from "./trigger-pins";

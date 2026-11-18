@@ -4,9 +4,9 @@ import {
 	DropdownMenuSub,
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
-} from "@superset/ui/dropdown-menu";
-import { Input } from "@superset/ui/input";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/dropdown-menu";
+import { Input } from "@organon/ui/input";
+import { toast } from "@organon/ui/sonner";
 import { useMemo, useState } from "react";
 import { TbX } from "react-icons/tb";
 import { electronTrpcClient } from "renderer/lib/trpc-client";

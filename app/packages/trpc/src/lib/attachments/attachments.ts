@@ -1,6 +1,6 @@
-import { db, dbWs } from "@superset/db/client";
-import { attachments, files } from "@superset/db/schema";
-import { fileOriginalKey } from "@superset/shared/usercontent";
+import { db, dbWs } from "@organon/db/client";
+import { attachments, files } from "@organon/db/schema";
+import { fileOriginalKey } from "@organon/shared/usercontent";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { SNIFF_BYTES, sniffContentType } from "../files";
 import { getObject, headObject, presignedGetUrl } from "../r2";

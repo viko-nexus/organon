@@ -1,7 +1,7 @@
 import {
 	MAX_ATTACHMENTS,
 	MAX_THUMBNAIL_BYTES,
-} from "@superset/shared/attachment-limits";
+} from "@organon/shared/attachment-limits";
 import type { QueryClient } from "@tanstack/react-query";
 import type { AttachmentPart } from "../../../../utils/sendAttachmentsToWorkspace";
 

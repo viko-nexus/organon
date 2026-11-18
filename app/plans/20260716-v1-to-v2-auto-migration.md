@@ -46,7 +46,7 @@ Once PostHog shows surface=v1 collapsed to noise:
 
 - Remove cohort logic and the opt-in toggle (the `optInV2` override already stopped mattering at flip time per D5).
 - Delete v1 surfaces per `plans/v1-v2-delete-patterns-audit.md`: `workspace/`+`workspaces/` routes, `WorkspaceSidebar`, v1 `ChatPane`, v1 workspace data layer; then `packages/chat` and `packages/mcp` per `plans/v1-to-v2-fast-migration.md` P6.
-- **Keep** `@superset/local-db` read access, the `migration` router, the headless migrator, and the import button indefinitely — tiny cost, and late updaters jump straight from v1 to a post-deletion build.
+- **Keep** `@organon/local-db` read access, the `migration` router, the headless migrator, and the import button indefinitely — tiny cost, and late updaters jump straight from v1 to a post-deletion build.
 
 ## Edge cases
 
@@ -80,7 +80,7 @@ Remaining open: backstop version for machines whose migration never completes.
 Status: PRs 1–3 merged (#5814, #5816, #5818 — all CDP-verified). PR 4 turns it on:
 
 1. **`V1AutoMigration` component** mounted next to `V1ImportModal` in `_authenticated/layout.tsx` (providers for collections/host exist on both surfaces). Guards: `useIsV2CloudEnabled() === false`, session + activeOrganizationId + onboardedAt, `activeHostUrl` from `useLocalHostService`. Once per boot (ref-guarded), builds deps: `presetTarget` (collections.v2TerminalPresets + useV2AgentConfigs), `terminalTarget` (appendPendingMigratedTerminals), `onProjectImported`/`onWorkspaceAdopted` (finalizeSetup / ensureWorkspaceInSidebar) and calls `runV1Migration`.
-2. **Single-flight lock**: electron-main tRPC `migration.acquireRunLock/releaseRunLock` — pid+timestamp file lock in SUPERSET_HOME_DIR (`v1-migration.lock`, stale after ~10min), cross-instance safe (cf. #5791).
+2. **Single-flight lock**: electron-main tRPC `migration.acquireRunLock/releaseRunLock` — pid+timestamp file lock in ORGANON_HOME_DIR (`v1-migration.lock`, stale after ~10min), cross-instance safe (cf. #5791).
 3. **Completion marker**: on `gateComplete`, write localStorage `v1-migration-complete-<orgId>` = ISO date (sync-readable at next boot).
 4. **Flip gate** in `useIsV2CloudEnabled`: `if (migrationComplete(activeOrgId)) return true;` before the existing `optInV2 ?? (v2Only || dev)` — D5: completion overrides opt-out. Backstop: `V1_FORCED_FLIP_VERSION` constant (null = disabled until release picks it; compare app version, flip regardless of ledger).
 5. **Continuity**: one-shot localStorage flag written at flip time; first v2 boot reads v1 `settings.lastActiveWorkspaceId` → ledger workspace `v2Id` → navigate to `/v2-workspace/<id>`, consume flag. Sidebar seeding already covered by `ensureWorkspaceInSidebar` during migration.

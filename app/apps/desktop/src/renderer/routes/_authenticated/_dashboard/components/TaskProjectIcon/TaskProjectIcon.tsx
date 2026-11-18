@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { PiStackSimpleFill } from "react-icons/pi";
 import { useProjectIcons } from "renderer/routes/_authenticated/_dashboard/hooks/useProjectIcons";
 

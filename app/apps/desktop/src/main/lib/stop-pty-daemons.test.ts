@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { PtyDaemonManifest } from "@superset/host-service/daemon-manifest";
+import type { PtyDaemonManifest } from "@organon/host-service/daemon-manifest";
 import { type StopPtyDaemonsDeps, stopPtyDaemons } from "./stop-pty-daemons";
 
 function daemonManifest(

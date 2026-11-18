@@ -293,15 +293,15 @@ describe("healV2UserPreferences hiddenBuiltinPresetIds pruning", () => {
 	it("drops ids that are not known built-in presets", () => {
 		const healed = healV2UserPreferences({
 			id: "preferences",
-			hiddenBuiltinPresetIds: ["superset-cli", "retired-preset"],
+			hiddenBuiltinPresetIds: ["organon-cli", "retired-preset"],
 		});
-		expect(healed.hiddenBuiltinPresetIds).toEqual(["superset-cli"]);
+		expect(healed.hiddenBuiltinPresetIds).toEqual(["organon-cli"]);
 	});
 
 	it("defaults a malformed value to an empty array", () => {
 		const healed = healV2UserPreferences({
 			id: "preferences",
-			hiddenBuiltinPresetIds: "superset-cli",
+			hiddenBuiltinPresetIds: "organon-cli",
 		});
 		expect(healed.hiddenBuiltinPresetIds).toEqual([]);
 	});

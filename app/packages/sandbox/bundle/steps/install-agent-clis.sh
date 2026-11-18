@@ -5,17 +5,17 @@
 # bundled rg, bwrap and code-mode host through the codex-package.json beside
 # it. pdev unpacks the same way, into /opt/pdev/<sha>/.
 set -euo pipefail
-. /etc/superset/contract.sh
+. /etc/organon/contract.sh
 
 staged() {
 	local pattern="$1" found=""
-	for candidate in "${SUPERSET_MEDIA_DIR}"/${pattern}; do
+	for candidate in "${ORGANON_MEDIA_DIR}"/${pattern}; do
 		[ -f "${candidate}.hash" ] || continue
-		if grep -qF "$(tr -d '\n\r' < "${candidate}.hash")" "${SUPERSET_BUNDLE_DIR}/assets.tsv"; then
+		if grep -qF "$(tr -d '\n\r' < "${candidate}.hash")" "${ORGANON_BUNDLE_DIR}/assets.tsv"; then
 			found="$candidate"
 		fi
 	done
-	[ -n "$found" ] || { echo "no ${pattern} of this bundle under ${SUPERSET_MEDIA_DIR}" >&2; exit 1; }
+	[ -n "$found" ] || { echo "no ${pattern} of this bundle under ${ORGANON_MEDIA_DIR}" >&2; exit 1; }
 	printf '%s' "$found"
 }
 

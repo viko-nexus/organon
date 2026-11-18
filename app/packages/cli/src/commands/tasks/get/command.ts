@@ -1,4 +1,4 @@
-import { positional } from "@superset/cli-framework";
+import { positional } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import { linearIssueRow } from "../linear";
 import { requireOrganizationId, resolveTask, trackerOption } from "../tracker";

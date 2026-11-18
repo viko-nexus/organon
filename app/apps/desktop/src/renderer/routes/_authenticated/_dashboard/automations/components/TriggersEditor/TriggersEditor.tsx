@@ -4,24 +4,24 @@ import {
 	type DraftTrigger,
 	enabledTriggerKinds,
 	type TriggerProblem,
-} from "@superset/shared/automation-triggers";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { Button } from "@superset/ui/button";
+} from "@organon/shared/automation-triggers";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { Button } from "@organon/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { Input } from "@superset/ui/input";
-import { Separator } from "@superset/ui/separator";
+} from "@organon/ui/dropdown-menu";
+import { Input } from "@organon/ui/input";
+import { Separator } from "@organon/ui/separator";
 import { useQueryClient } from "@tanstack/react-query";
-import { useFeatureFlagPayload } from "posthog-js/react";
 import { type ReactNode, useMemo, useState } from "react";
 import { LuPlus } from "react-icons/lu";
 import { ConnectConnectorDialog } from "renderer/components/ConnectorSection";
 import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { useFeatureFlagPayload } from "renderer/lib/feature-flags";
 import { connectorFor, providerFor, TRIGGER_PROVIDERS } from "../providers";
 import type { OptionGroupState, ProviderOptions } from "../providers/types";
 import { useProviderConnections } from "../providers/useProviderConnections";

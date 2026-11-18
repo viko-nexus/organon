@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
-import type { TaskProjectState } from "@superset/db/schema";
-import { useFormat } from "@superset/i18n/react";
-import { AvatarStack } from "@superset/ui/atoms/AvatarStack";
+import type { TaskProjectState } from "@organon/db/schema";
+import { useFormat } from "@organon/i18n/react";
+import { AvatarStack } from "@organon/ui/atoms/AvatarStack";
 import { LuCalendar, LuCalendarArrowUp, LuCircleUser } from "react-icons/lu";
 import {
 	ProjectDatePicker,

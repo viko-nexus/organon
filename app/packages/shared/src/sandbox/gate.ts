@@ -12,7 +12,7 @@ import { errors, jwtVerify, SignJWT } from "jose";
 /** The query param a WebSocket upgrade carries its ticket in; browsers cannot set headers on one. */
 export const SANDBOX_GATE_TICKET_PARAM = "token";
 
-const AUDIENCE = "superset-gate";
+const AUDIENCE = "organon-gate";
 const encoder = new TextEncoder();
 
 export interface SandboxGateTicketClaims {
@@ -100,7 +100,7 @@ export async function sandboxHostSecret(
 }
 
 /** Carries `<workspaceId>.<credential>` from a box to the API. */
-export const SANDBOX_API_CREDENTIAL_HEADER = "x-superset-sandbox-credential";
+export const SANDBOX_API_CREDENTIAL_HEADER = "x-organon-sandbox-credential";
 
 /**
  * What a box presents to the API to act for its workspace. Derived, never

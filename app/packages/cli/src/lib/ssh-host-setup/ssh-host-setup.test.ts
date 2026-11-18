@@ -42,14 +42,14 @@ describe("machineIdProblem", () => {
 
 describe("service files", () => {
 	const input = {
-		binPath: "/home/me/superset/bin/superset",
+		binPath: "/home/me/organon/bin/organon",
 		organizationId: "org-1",
 	};
 
 	test("the systemd unit runs start in the foreground and keeps terminals on restart", () => {
 		const unit = systemdUnit(input);
 		expect(unit).toContain(
-			'ExecStart="/home/me/superset/bin/superset" start --org "org-1"',
+			'ExecStart="/home/me/organon/bin/organon" start --org "org-1"',
 		);
 		expect(unit).toContain("KillMode=process");
 		expect(unit).not.toContain("--daemon");
@@ -65,7 +65,7 @@ describe("service files", () => {
 describe("parseProbe", () => {
 	test("reads the id the host derives its host id from on each system", () => {
 		const linux = parseProbe(
-			"system=Linux\nmachineid=abc\nversion=superset 1.37.0\nlinger=no\nbin=\n",
+			"system=Linux\nmachineid=abc\nversion=organon 1.37.0\nlinger=no\nbin=\n",
 		);
 		expect(linux).toMatchObject({
 			machineId: "abc",
@@ -83,10 +83,10 @@ describe("parseProbe", () => {
 
 test("the systemd unit keeps a path with spaces and % as one word", () => {
 	const unit = systemdUnit({
-		binPath: "/home/Jo Doe/100%/superset",
+		binPath: "/home/Jo Doe/100%/organon",
 		organizationId: "org-1",
 	});
-	expect(unit).toContain('ExecStart="/home/Jo Doe/100%%/superset" start');
+	expect(unit).toContain('ExecStart="/home/Jo Doe/100%%/organon" start');
 });
 
 test("the host key name fits better-auth's 32-character limit", () => {

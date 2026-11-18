@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Avatar } from "@superset/ui/atoms/Avatar";
+import { Avatar } from "@organon/ui/atoms/Avatar";
 import {
 	Command,
 	CommandEmpty,
@@ -7,8 +7,8 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from "@superset/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+} from "@organon/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { type ReactNode, useState } from "react";
 import { HiCheck, HiOutlineUserCircle } from "react-icons/hi2";
 import { useLinearWorkspace } from "../../hooks/useLinearWorkspace";

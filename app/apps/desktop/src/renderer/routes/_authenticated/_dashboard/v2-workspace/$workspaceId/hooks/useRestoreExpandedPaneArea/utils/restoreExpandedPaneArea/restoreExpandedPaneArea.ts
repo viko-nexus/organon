@@ -1,4 +1,4 @@
-import { transferTabToIndex, type WorkspaceStore } from "@superset/panes";
+import { transferTabToIndex, type WorkspaceStore } from "@organon/panes";
 import type { StoreApi } from "zustand/vanilla";
 import type { PaneViewerData } from "../../../../types";
 

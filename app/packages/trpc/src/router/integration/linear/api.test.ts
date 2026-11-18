@@ -26,7 +26,7 @@ const rawIssue = {
 		position: 1,
 	},
 	assignee: null,
-	team: { id: "t1", key: "SUP", name: "Superset" },
+	team: { id: "t1", key: "SUP", name: "Organon" },
 	project: null,
 	labels: { nodes: [{ id: "l1", name: "Bug", color: "#f00" }] },
 };
@@ -139,7 +139,7 @@ describe("getWorkspace", () => {
 					{
 						id: "t1",
 						key: "SUP",
-						name: "Superset",
+						name: "Organon",
 						states: {
 							nodes: [
 								state("done", "completed", 3),

@@ -5,13 +5,13 @@ import {
 	type SessionSnapshot,
 	snapshotFromOutline,
 	withItemBodies,
-} from "@superset/chat/core";
+} from "@organon/chat/core";
 import type {
 	AgentMessage,
 	Item,
 	ToolCall,
 	UserMessage,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import type { TranscriptRow } from "../../utils/transcriptRows";
 
 (

@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
-import type { TaskPriority, V2UsersHostRole } from "@superset/db/enums";
-import { errorMessage } from "@superset/i18n/errors";
-import type { RouterOutputs } from "@superset/trpc";
-import { toast } from "@superset/ui/sonner";
+import type { TaskPriority, V2UsersHostRole } from "@organon/db/enums";
+import { errorMessage } from "@organon/i18n/errors";
+import type { RouterOutputs } from "@organon/trpc";
+import { toast } from "@organon/ui/sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { getQueryKey } from "@trpc/react-query";
 import { useCallback, useMemo } from "react";

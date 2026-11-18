@@ -2,24 +2,24 @@ import { apiKey } from "@better-auth/api-key";
 import { expo } from "@better-auth/expo";
 import { oauthProvider } from "@better-auth/oauth-provider";
 import { stripe } from "@better-auth/stripe";
-import { db } from "@superset/db/client";
-import { members, subscriptions, tasks } from "@superset/db/schema";
-import type { sessions } from "@superset/db/schema/auth";
-import * as authSchema from "@superset/db/schema/auth";
-import { seedDefaultStatuses } from "@superset/db/seed-default-statuses";
-import { MemberAddedBillingEmail } from "@superset/email/emails/billing/member-added";
-import { MemberRemovedBillingEmail } from "@superset/email/emails/billing/member-removed";
-import { OrganizationInvitationEmail } from "@superset/email/emails/team/invitation";
-import { MemberAddedEmail } from "@superset/email/emails/team/member-added";
-import { MemberRemovedEmail } from "@superset/email/emails/team/member-removed";
-import { NOREPLY_FROM } from "@superset/email/sender";
-import { canInvite, type OrganizationRole } from "@superset/shared/auth";
-import { ACTIVE_SUBSCRIPTION_STATUSES } from "@superset/shared/billing";
-import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
-import { COMPANY } from "@superset/shared/constants";
-import { parseOriginList } from "@superset/shared/origin-list";
-import { withOwnDomainTwins } from "@superset/shared/own-domains";
-import { getTrustedVercelPreviewOrigins } from "@superset/shared/vercel-preview-origins";
+import { db } from "@organon/db/client";
+import { members, subscriptions, tasks } from "@organon/db/schema";
+import type { sessions } from "@organon/db/schema/auth";
+import * as authSchema from "@organon/db/schema/auth";
+import { seedDefaultStatuses } from "@organon/db/seed-default-statuses";
+import { MemberAddedBillingEmail } from "@organon/email/emails/billing/member-added";
+import { MemberRemovedBillingEmail } from "@organon/email/emails/billing/member-removed";
+import { OrganizationInvitationEmail } from "@organon/email/emails/team/invitation";
+import { MemberAddedEmail } from "@organon/email/emails/team/member-added";
+import { MemberRemovedEmail } from "@organon/email/emails/team/member-removed";
+import { NOREPLY_FROM } from "@organon/email/sender";
+import { canInvite, type OrganizationRole } from "@organon/shared/auth";
+import { ACTIVE_SUBSCRIPTION_STATUSES } from "@organon/shared/billing";
+import { getBrowserApiUrl } from "@organon/shared/browser-api-url";
+import { COMPANY } from "@organon/shared/constants";
+import { parseOriginList } from "@organon/shared/origin-list";
+import { withOwnDomainTwins } from "@organon/shared/own-domains";
+import { getTrustedVercelPreviewOrigins } from "@organon/shared/vercel-preview-origins";
 import { Client } from "@upstash/qstash";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -139,8 +139,8 @@ export const auth = betterAuth({
 		...parseOriginList(env.MOBILE_WEB_ORIGINS),
 		...getTrustedVercelPreviewOrigins(request?.url ?? env.NEXT_PUBLIC_API_URL),
 		...desktopDevOrigins,
-		"superset://app",
-		"superset://",
+		"organon://app",
+		"organon://",
 		"https://appleid.apple.com",
 		...(process.env.NODE_ENV === "development"
 			? ["exp://", "exp://**", "exp://192.168.*.*:*/**"]

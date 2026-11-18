@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Textarea } from "@superset/ui/textarea";
+import { Button } from "@organon/ui/button";
+import { Textarea } from "@organon/ui/textarea";
 import { useState } from "react";
 
 export function UserMessageEditor({

@@ -11,7 +11,7 @@ import {
 } from "./plugin-state";
 
 describe("plugin state readers", () => {
-	const previousHome = process.env.SUPERSET_HOME_DIR;
+	const previousHome = process.env.ORGANON_HOME_DIR;
 	let home = "";
 	const write = (file: string, contents: string) => {
 		fs.mkdirSync(pluginsRoot(), { recursive: true });
@@ -20,12 +20,12 @@ describe("plugin state readers", () => {
 
 	beforeEach(() => {
 		home = fs.mkdtempSync(path.join(os.tmpdir(), "plugin-state-"));
-		process.env.SUPERSET_HOME_DIR = home;
+		process.env.ORGANON_HOME_DIR = home;
 	});
 
 	afterEach(() => {
-		if (previousHome === undefined) delete process.env.SUPERSET_HOME_DIR;
-		else process.env.SUPERSET_HOME_DIR = previousHome;
+		if (previousHome === undefined) delete process.env.ORGANON_HOME_DIR;
+		else process.env.ORGANON_HOME_DIR = previousHome;
 		fs.rmSync(home, { recursive: true, force: true });
 	});
 
@@ -47,7 +47,7 @@ describe("plugin state readers", () => {
 	});
 
 	test("a ledger with a malformed entry throws a PluginError, not a TypeError", () => {
-		for (const entry of [null, 3, { marketplace: "superset" }]) {
+		for (const entry of [null, 3, { marketplace: "organon" }]) {
 			write("installed_plugins.json", JSON.stringify({ plugins: [entry] }));
 			expect(() => readInstalledPlugins()).toThrow(PluginError);
 		}

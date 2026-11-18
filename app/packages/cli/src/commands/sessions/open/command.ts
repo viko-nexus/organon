@@ -1,4 +1,4 @@
-import { boolean, CLIError, string } from "@superset/cli-framework";
+import { boolean, CLIError, string } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import { desktopWorkspaceLink, openUrl } from "../../../lib/open-url";
 import {
@@ -7,7 +7,7 @@ import {
 } from "../../../lib/sessions";
 
 export default command({
-	description: "Open a chat session in the Paradev desktop app",
+	description: "Open a chat session in the Organon desktop app",
 	options: {
 		...sessionWorkspaceOptions,
 		session: string().required().desc("Chat session ID to open"),
@@ -26,7 +26,7 @@ export default command({
 		if (!found.session) {
 			throw new CLIError(
 				`Session not found in workspace ${options.workspace}: ${options.session}`,
-				"Run `superset sessions list` to see chat sessions in this workspace",
+				"Run `organon sessions list` to see chat sessions in this workspace",
 			);
 		}
 
@@ -53,7 +53,7 @@ export default command({
 			},
 			message: options.print
 				? url
-				: `Opening session ${found.session.sessionId} in Paradev desktop`,
+				: `Opening session ${found.session.sessionId} in Organon desktop`,
 		};
 	},
 });

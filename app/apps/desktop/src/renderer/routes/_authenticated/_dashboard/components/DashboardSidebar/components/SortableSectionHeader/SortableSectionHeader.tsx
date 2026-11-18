@@ -1,6 +1,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { SESSIONS_TAG_SCOPE } from "@superset/shared/workspace-tags";
+import { SESSIONS_TAG_SCOPE } from "@organon/shared/workspace-tags";
 import { useCallback, useEffect, useState } from "react";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { useDashboardSidebarSectionRename } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/components/DashboardSidebarSectionRenameContext";

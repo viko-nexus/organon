@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { COMPANY } from "@superset/shared/constants";
-import { formatTokens } from "@superset/shared/format-tokens";
-import type { RouterOutputs } from "@superset/trpc";
-import { Button } from "@superset/ui/button";
+import { useFormat } from "@organon/i18n/react";
+import { COMPANY } from "@organon/shared/constants";
+import { formatTokens } from "@organon/shared/format-tokens";
+import type { RouterOutputs } from "@organon/trpc";
+import { Button } from "@organon/ui/button";
 import { ExternalLinkIcon, SettingsIcon } from "lucide-react";
 import { CardFrame } from "../CardFrame";
 import { type NeighborRow, RankNeighbors } from "./components/RankNeighbors";

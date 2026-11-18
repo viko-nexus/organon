@@ -1,4 +1,4 @@
-import { envOverlayPrefix } from "@superset/shared/agent-prompt-launch";
+import { envOverlayPrefix } from "@organon/shared/agent-prompt-launch";
 
 const LOGINS: Record<string, { command: string; profileEnv?: string }> = {
 	claude: { command: "claude auth login", profileEnv: "CLAUDE_CONFIG_DIR" },

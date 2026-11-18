@@ -1,18 +1,18 @@
-import { CLIError, string } from "@superset/cli-framework";
+import { CLIError, string } from "@organon/cli-framework";
 import type { CliContext } from "../../lib/command";
 
-export type TaskTracker = "superset" | "linear";
+export type TaskTracker = "organon" | "linear";
 
 export const trackerOption = string()
-	.enum("superset", "linear")
+	.enum("organon", "linear")
 	.desc(
-		"Work on Paradev tasks or Linear issues (default: the organization's setting)",
+		"Work on Organon tasks or Linear issues (default: the organization's setting)",
 	);
 
 export function requireOrganizationId(ctx: CliContext): string {
 	const organizationId = ctx.config.organizationId;
 	if (!organizationId) {
-		throw new CLIError("No active organization", "Run: superset auth login");
+		throw new CLIError("No active organization", "Run: organon auth login");
 	}
 	return organizationId;
 }
@@ -21,14 +21,14 @@ export async function resolveTracker(
 	ctx: CliContext,
 	requested: string | undefined,
 ): Promise<TaskTracker> {
-	if (requested === "superset" || requested === "linear") return requested;
+	if (requested === "organon" || requested === "linear") return requested;
 	const organization = await ctx.api.organization.getActive.query();
-	return organization?.taskTracker ?? "superset";
+	return organization?.taskTracker ?? "organon";
 }
 
 export type ResolvedTask =
 	| {
-			tracker: "superset";
+			tracker: "organon";
 			task: NonNullable<
 				Awaited<ReturnType<CliContext["api"]["task"]["byIdOrSlug"]["query"]>>
 			>;
@@ -45,5 +45,5 @@ export async function resolveTask(
 	}
 	const task = await ctx.api.task.byIdOrSlug.query(idOrSlug);
 	if (!task) throw new CLIError(`Task not found: ${idOrSlug}`);
-	return { tracker: "superset", task };
+	return { tracker: "organon", task };
 }

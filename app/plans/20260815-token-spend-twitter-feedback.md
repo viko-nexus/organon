@@ -1,18 +1,18 @@
 # Token-spend tracking — Twitter feedback analysis
 
-Source: [@FlyaKiet poll tweet, 2026-08-14](https://x.com/FlyaKiet/status/2088706419357012478) — "How useful would it be to track token spend in @superset_sh...? Is this a real problem for you?" (11 likes, 1 RT, 17 distinct respondents)
+Source: [@FlyaKiet poll tweet, 2026-08-14](https://x.com/FlyaKiet/status/2088706419357012478) — "How useful would it be to track token spend in @organon_sh...? Is this a real problem for you?" (11 likes, 1 RT, 17 distinct respondents)
 
 ## TL;DR
 
-Sentiment is clearly **in favor** (12 positive, 3 nuanced, 2 negative), but with a twist: the most substantive replies say **quota/limit % (5h session + weekly reset) matters more than raw token counts**. Raw token spend is largely a vanity/brag metric ("burned billions of tokens") plus a "look how much I'm saving vs API pricing" feel-good number. The strongest demand signals: one user already **forked Superset to add it**, and others run CodexBar / `/usage` daily to fill the gap.
+Sentiment is clearly **in favor** (12 positive, 3 nuanced, 2 negative), but with a twist: the most substantive replies say **quota/limit % (5h session + weekly reset) matters more than raw token counts**. Raw token spend is largely a vanity/brag metric ("burned billions of tokens") plus a "look how much I'm saving vs API pricing" feel-good number. The strongest demand signals: one user already **forked Organon to add it**, and others run CodexBar / `/usage` daily to fill the gap.
 
 ## Sentiment breakdown
 
 | # | User | Reply (condensed) | Sentiment | Link |
 |---|------|-------------------|-----------|------|
-| 1 | @baanditeagle | Neither OpenAI nor Anthropic show token burn on subs; people want to see savings vs direct API; "feels good to burn billions of tokens." Cites T3 Code: "People like it in t3 code — they will like it on superset." Attached a screenshot. | ✅ Strong yes | [1](https://x.com/baanditeagle/status/2088713402323775655) [2](https://x.com/baanditeagle/status/2088715352264048665) [3](https://x.com/baanditeagle/status/2088722635949838520) |
-| 2 | @joaobnobre | "I actually forked Superset to add this, but based my fork on the Omarchy one." | ✅ Strong yes (built it) | [link](https://x.com/joaobnobre/status/2088824552339947557) |
-| 3 | @0xmapachex | "100%" — Superset users are customization-obsessed, run `/usage` several times a day; a UI option "like there was for the ram before" would be amazing. Also flags multi-account management pain (built `@0xmapache/claude-profile` for it). | ✅ Strong yes | [1](https://x.com/0xmapachex/status/2088738027082228132) [2](https://x.com/0xmapachex/status/2088738175296434231) |
+| 1 | @baanditeagle | Neither OpenAI nor Anthropic show token burn on subs; people want to see savings vs direct API; "feels good to burn billions of tokens." Cites T3 Code: "People like it in t3 code — they will like it on organon." Attached a screenshot. | ✅ Strong yes | [1](https://x.com/baanditeagle/status/2088713402323775655) [2](https://x.com/baanditeagle/status/2088715352264048665) [3](https://x.com/baanditeagle/status/2088722635949838520) |
+| 2 | @joaobnobre | "I actually forked Organon to add this, but based my fork on the Omarchy one." | ✅ Strong yes (built it) | [link](https://x.com/joaobnobre/status/2088824552339947557) |
+| 3 | @0xmapachex | "100%" — Organon users are customization-obsessed, run `/usage` several times a day; a UI option "like there was for the ram before" would be amazing. Also flags multi-account management pain (built `@0xmapache/claude-profile` for it). | ✅ Strong yes | [1](https://x.com/0xmapachex/status/2088738027082228132) [2](https://x.com/0xmapachex/status/2088738175296434231) |
 | 4 | @abhiaiyer | "You do [need it], people want to know it both for vanity and understanding." Also endorsed the plugin idea ("Solid take"). | ✅ Yes | [link](https://x.com/abhiaiyer/status/2088740477088813521) |
 | 5 | @garyfung | Yes — but quota limit % used before 5h/weekly resets is even more important. | ✅ Yes, quota first | [link](https://x.com/garyfung/status/2088716068378620270) |
 | 6 | @jakemintz | Sets price limits on hill climbs; "the models don't have great awareness of what they are spending." Wants budgets/caps, not just display. | ✅ Yes (budget angle) | [link](https://x.com/jakemintz/status/2088826181378588768) |
@@ -35,7 +35,7 @@ Sentiment is clearly **in favor** (12 positive, 3 nuanced, 2 negative), but with
 
 1. **Quota % beats raw tokens.** The sharpest recurring point (garyfung, ruan_exclusive, 0xKoller, plus everyone using CodexBar-style tools): what users actually check is *% of 5h-session and weekly rate limit consumed, and when it resets*. Raw token counts are secondary. Kiet acknowledged this in-thread ("makes a lot of sense, thank you").
 2. **Token spend is a vanity + savings metric.** "Burned billions of tokens," "how much am I saving vs direct API" (baanditeagle, mobrk_ai, abhiaiyer). Real emotional pull even if low utility — providers hide this on subscription plans, which is exactly why third-party tools exist.
-3. **Per-session/per-PR attribution and budgets.** Track spend by session and correlate with PRs (Ishaanbansal77); set price limits on long agent runs because "models don't have great awareness of what they're spending" (jakemintz). This is the angle competitors don't do well and fits Superset's multi-agent orchestration story.
+3. **Per-session/per-PR attribution and budgets.** Track spend by session and correlate with PRs (Ishaanbansal77); set price limits on long agent runs because "models don't have great awareness of what they're spending" (jakemintz). This is the angle competitors don't do well and fits Organon's multi-agent orchestration story.
 4. **Make it optional / composable.** Opt-in checkbox (TheShaanShaan); ship as a plugin so the UI stays composable (dodeja, +1 from abhiaiyer). Ties directly into the plugin-system surface research already underway.
 5. **Segment matters.** Solo devs on personal subs care; devs on company subscriptions don't (Roy__Gross). Vanity/quota framing targets prosumers.
 6. **Adjacent pain: multiple accounts.** 0xmapachex juggles multiple Claude accounts and built a CLI for switching; quota display per account would compound the value.
@@ -44,9 +44,9 @@ Sentiment is clearly **in favor** (12 positive, 3 nuanced, 2 negative), but with
 
 - **T3 Code usage page** (the "t3" reference) — Theo's open-source coding-agent GUI shipped a [usage page breaking down API costs and token usage across Claude Code and Codex](https://x.com/theo/status/2086053137115406588), reading actual Claude/Codex local history from all your machines, not just T3-initiated usage. Repo/product: [t3.codes](https://t3.codes/). This is what baanditeagle's screenshot showed and the direct "people like it there" comp.
 - **CodexBar** (jaseemts' daily driver) — [steipete/CodexBar](https://github.com/steipete/CodexBar), MIT, Swift macOS menu-bar app: session + weekly quota %, reset timers, credits for ~29 providers (Claude Code, Codex, Cursor, Copilot, Gemini…), no login required, bundled CLI. Site: [codexbar.app](https://codexbar.app/). Note it leads with *limits and reset timers*, not raw tokens — evidence for theme 1.
-- **The "Omarchy one"** (basis of joaobnobre's Superset fork) — the Omarchy/Waybar widget ecosystem for AI usage: [mryll/claudebar](https://github.com/mryll/claudebar) (pure-Bash Waybar widget: session/weekly/per-model limits, progress bars, countdowns, pacing, Omarchy theming), [rodrigo-sntg/omarchy-ai-usage](https://github.com/rodrigo-sntg/omarchy-ai-usage) (Claude + Codex rate limits in Waybar), and [akitaonrails/ai-usagebar](https://github.com/akitaonrails/ai-usagebar) (Rust port, multi-provider, TUI mode).
+- **The "Omarchy one"** (basis of joaobnobre's Organon fork) — the Omarchy/Waybar widget ecosystem for AI usage: [mryll/claudebar](https://github.com/mryll/claudebar) (pure-Bash Waybar widget: session/weekly/per-model limits, progress bars, countdowns, pacing, Omarchy theming), [rodrigo-sntg/omarchy-ai-usage](https://github.com/rodrigo-sntg/omarchy-ai-usage) (Claude + Codex rate limits in Waybar), and [akitaonrails/ai-usagebar](https://github.com/akitaonrails/ai-usagebar) (Rust port, multi-provider, TUI mode).
 - **@0xmapache/claude-profile** (0xmapachex's own tool) — [npm package](https://www.npmjs.com/package/@0xmapache/claude-profile) for managing/switching multiple Claude accounts; cited as the adjacent multi-account pain.
-- **Claude Code `/usage`** — the in-CLI command users trigger "a few times a day"; the friction of doing that manually across many parallel agents is the gap Superset could close (mlpierce22's "don't the CLIs do that?" is answered by: yes, but one terminal at a time).
+- **Claude Code `/usage`** — the in-CLI command users trigger "a few times a day"; the friction of doing that manually across many parallel agents is the gap Organon could close (mlpierce22's "don't the CLIs do that?" is answered by: yes, but one terminal at a time).
 
 ## Takeaway
 
@@ -58,7 +58,7 @@ If built, lead with **quota/limit % + reset countdown per account (and surfaced 
 
 ## New feedback (Slack, Matt)
 
-Matt uses [mstallone/runway](https://github.com/mstallone/runway) ([runway.page](https://runway.page/)) "because I can visually see all my subscription usages in my menu bar, and I can **choose whatever subscription has the highest remaining quota when starting a new task in Superset**." Key points:
+Matt uses [mstallone/runway](https://github.com/mstallone/runway) ([runway.page](https://runway.page/)) "because I can visually see all my subscription usages in my menu bar, and I can **choose whatever subscription has the highest remaining quota when starting a new task in Organon**." Key points:
 
 - Doesn't need a full token tracker — runway is "the best solution there is for **multiple accounts**."
 - Concrete product ask: "**just implement a quota used in the model dropdown**, and that would be adequate for my use case."
@@ -77,7 +77,7 @@ This confirms both top themes from the Twitter thread: quota % > raw tokens, and
 | **T3 Code usage page** | in-app | n/a | Token/cost history from local Claude/Codex JSONL — the vanity layer, **not** quota % | open source |
 | Claude Code `/usage`, `codex /status` | in-CLI | per-login only | The official numbers, one terminal at a time | — |
 
-**Verdict: runway is the best existing solution for Matt's use case** — it's the only one doing multiple accounts per provider, and its quota-arbitrage workflow ("start the next task on the sub with the most headroom") is exactly the Superset-shaped problem. CodexBar is the more battle-tested single-account option with the widest provider list. Neither closes the loop: you still read a menu bar, then manually pick the account in another app.
+**Verdict: runway is the best existing solution for Matt's use case** — it's the only one doing multiple accounts per provider, and its quota-arbitrage workflow ("start the next task on the sub with the most headroom") is exactly the Organon-shaped problem. CodexBar is the more battle-tested single-account option with the widest provider list. Neither closes the loop: you still read a menu bar, then manually pick the account in another app.
 
 ## How they all get quota % (same two undocumented endpoints)
 
@@ -90,7 +90,7 @@ This confirms both top themes from the Twitter thread: quota % > raw tokens, and
 
 - **Anthropic** [banned subscription OAuth for third-party products on 2026-02-20](https://alternativeto.net/news/2026/2/anthropic-officially-bans-using-subscription-authentication-for-third-party-claude-use) — aimed at third-party **inference** through sub tokens (OpenClaw, OpenCode). Whether read-only usage polling is covered is unstated; it's gray.
 - **OpenAI** doesn't explicitly prohibit third-party OAuth reads, but `backend-api/wham/*` is undocumented, and unexplained Codex account bans are [documented in the community](https://community.openai.com/t/codex-chatgpt-pro-account-banned-with-no-warning-no-explanation-18-month-subscriber/1381906). Matt self-censoring on Twitter is the signal: users perceive real risk.
-- **De-risked path for Superset:** get the numbers **through the official CLIs Superset already runs** — `codex app-server` RPC for Codex, and for Claude prefer parsing the CLI (`claude /usage`) or its already-refreshed local token *read-only, never refreshing it ourselves*. Superset never touches provider backends with its own client; the user's own CLI session stays the only authenticated actor. Worst case, an optional integration can read runway's local HTTP API (`127.0.0.1:6736/v1/limits`) when the user already runs it.
+- **De-risked path for Organon:** get the numbers **through the official CLIs Organon already runs** — `codex app-server` RPC for Codex, and for Claude prefer parsing the CLI (`claude /usage`) or its already-refreshed local token *read-only, never refreshing it ourselves*. Organon never touches provider backends with its own client; the user's own CLI session stays the only authenticated actor. Worst case, an optional integration can read runway's local HTTP API (`127.0.0.1:6736/v1/limits`) when the user already runs it.
 
 ## Implementation status (2026-08-16)
 
@@ -116,9 +116,9 @@ This confirms both top themes from the Twitter thread: quota % > raw tokens, and
 
 **Next steps** (from the research, not yet built): compact 40–56px meter next to each account in the model/agent dropdown showing the more-constrained window (Braintrust/Railway pattern), pace indicator, per-session/per-PR token attribution, budget caps, token/cost history layer (local JSONL, T3-style). UI reference corpus: `plans/20260816-quota-ui-mobbin-research.md` (screenshots stay in /tmp — Mobbin content is internal-use-only).
 
-## Recommended shape for Superset
+## Recommended shape for Organon
 
-1. **Quota % in the model/account dropdown** (Matt's exact ask): when starting a task, each account row shows `▓▓▓░ 62% · resets 3:10pm` for the 5h window (weekly on hover). Superset already knows which credentials each host/agent uses — this closes the loop runway can't: pick-highest-headroom happens *where the task starts*, or is even auto-suggested.
+1. **Quota % in the model/account dropdown** (Matt's exact ask): when starting a task, each account row shows `▓▓▓░ 62% · resets 3:10pm` for the 5h window (weekly on hover). Organon already knows which credentials each host/agent uses — this closes the loop runway can't: pick-highest-headroom happens *where the task starts*, or is even auto-suggested.
 2. Per-account quota via CLI-mediated fetch (above), cached ~60s, multi-account via `CLAUDE_CONFIG_DIR`-style profile detection (runway's model).
 3. Token/cost "tokenmaxxer" stats as the secondary vanity layer (T3-Code-style, from local JSONL logs — zero ToS exposure, purely local files).
 4. Opt-in, per the thread; plugin-shaped if the palette/plugin surface lands first.

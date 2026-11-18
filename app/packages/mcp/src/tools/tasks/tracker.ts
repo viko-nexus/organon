@@ -1,15 +1,15 @@
-import { LinearLookupError } from "@superset/trpc/linear-lookup";
+import { LinearLookupError } from "@organon/trpc/linear-lookup";
 import { z } from "zod";
 import type { McpCaller } from "../../caller";
 
 export const trackerInput = z
-	.enum(["superset", "linear"])
+	.enum(["organon", "linear"])
 	.nullish()
 	.describe(
-		"Work on Paradev tasks or Linear issues. Omit to use the organization's task tracker setting. A call reaches one tracker only.",
+		"Work on Organon tasks or Linear issues. Omit to use the organization's task tracker setting. A call reaches one tracker only.",
 	);
 
-export type TaskTracker = "superset" | "linear";
+export type TaskTracker = "organon" | "linear";
 
 export async function resolveTracker(
 	caller: McpCaller,
@@ -17,12 +17,12 @@ export async function resolveTracker(
 ): Promise<TaskTracker> {
 	if (requested) return requested;
 	const organization = await caller.organization.getActive();
-	return organization?.taskTracker ?? "superset";
+	return organization?.taskTracker ?? "organon";
 }
 
 export type ResolvedTask =
 	| {
-			tracker: "superset";
+			tracker: "organon";
 			task: NonNullable<Awaited<ReturnType<McpCaller["task"]["byIdOrSlug"]>>>;
 	  }
 	| { tracker: "linear"; issueId: string };
@@ -37,7 +37,7 @@ export async function resolveTask(
 	}
 	const task = await caller.task.byIdOrSlug(idOrSlug);
 	if (!task) throw new Error(`Task not found: ${idOrSlug}`);
-	return { tracker: "superset", task };
+	return { tracker: "organon", task };
 }
 
 export function rejectUnsupported(fields: Record<string, unknown>) {
@@ -46,7 +46,7 @@ export function rejectUnsupported(fields: Record<string, unknown>) {
 		.map(([name]) => name);
 	if (passed.length > 0) {
 		throw new Error(
-			`Not supported for Linear issues: ${passed.join(", ")}. Pass tracker: "superset" to work on Paradev tasks.`,
+			`Not supported for Linear issues: ${passed.join(", ")}. Pass tracker: "organon" to work on Organon tasks.`,
 		);
 	}
 }

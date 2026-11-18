@@ -1,7 +1,7 @@
-import { db } from "@superset/db/client";
-import { subscriptions } from "@superset/db/schema";
-import * as authSchema from "@superset/db/schema/auth";
-import { ACTIVE_SUBSCRIPTION_STATUSES } from "@superset/shared/billing";
+import { db } from "@organon/db/client";
+import { subscriptions } from "@organon/db/schema";
+import * as authSchema from "@organon/db/schema/auth";
+import { ACTIVE_SUBSCRIPTION_STATUSES } from "@organon/shared/billing";
 import { desc, eq, inArray } from "drizzle-orm";
 import type Stripe from "stripe";
 import { autumnClient } from "../src/autumn";

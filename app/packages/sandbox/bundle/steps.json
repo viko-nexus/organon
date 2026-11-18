@@ -5,8 +5,8 @@
 		"after": ["install-chrome"],
 		"inputs": [
 			"/usr/local/bin/google-chrome",
-			"/usr/local/share/superset/desktop/chrome-preferences.json",
-			"/etc/opt/chrome/policies/managed/superset.json"
+			"/usr/local/share/organon/desktop/chrome-preferences.json",
+			"/etc/opt/chrome/policies/managed/organon.json"
 		]
 	},
 	{
@@ -18,17 +18,17 @@
 	{
 		"name": "write-desktop-config",
 		"inputs": [
-			"/etc/superset/contract.sh",
-			"/usr/local/share/superset/desktop/xfce4-panel.xml",
-			"/usr/local/share/superset/desktop/xfwm4.xml",
-			"/usr/local/share/superset/desktop/xsettings.xml",
-			"/usr/local/share/superset/desktop/terminalrc",
-			"/usr/local/share/superset/desktop/gtk.css",
-			"/usr/local/share/superset/desktop/autostart/plank.desktop",
-			"/usr/local/share/superset/desktop/plank-launchers/01-chrome.dockitem",
-			"/usr/local/share/superset/desktop/plank-launchers/02-files.dockitem",
-			"/usr/local/share/superset/desktop/plank-launchers/03-terminal.dockitem",
-			"/usr/share/glib-2.0/schemas/90_superset-plank.gschema.override",
+			"/etc/organon/contract.sh",
+			"/usr/local/share/organon/desktop/xfce4-panel.xml",
+			"/usr/local/share/organon/desktop/xfwm4.xml",
+			"/usr/local/share/organon/desktop/xsettings.xml",
+			"/usr/local/share/organon/desktop/terminalrc",
+			"/usr/local/share/organon/desktop/gtk.css",
+			"/usr/local/share/organon/desktop/autostart/plank.desktop",
+			"/usr/local/share/organon/desktop/plank-launchers/01-chrome.dockitem",
+			"/usr/local/share/organon/desktop/plank-launchers/02-files.dockitem",
+			"/usr/local/share/organon/desktop/plank-launchers/03-terminal.dockitem",
+			"/usr/share/glib-2.0/schemas/90_organon-plank.gschema.override",
 			"/home/ubuntu/.claude.json"
 		]
 	},

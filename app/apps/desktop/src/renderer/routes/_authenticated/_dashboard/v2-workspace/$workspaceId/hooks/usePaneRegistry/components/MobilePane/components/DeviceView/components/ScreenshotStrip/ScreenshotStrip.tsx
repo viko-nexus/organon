@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import type { SelectScreenshot } from "@superset/local-db";
-import { cn } from "@superset/ui/utils";
+import type { SelectScreenshot } from "@organon/local-db";
+import { cn } from "@organon/ui/utils";
 import { useEffect, useState } from "react";
 import { ScreenshotThumb } from "../ScreenshotThumb";
 

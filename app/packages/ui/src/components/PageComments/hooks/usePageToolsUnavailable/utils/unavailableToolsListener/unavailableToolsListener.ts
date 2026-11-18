@@ -1,7 +1,7 @@
 import {
 	type PageToolsHostMessage,
 	TOOLS_HOST_CHANNEL,
-} from "@superset/shared/page-tools";
+} from "@organon/shared/page-tools";
 import { acceptsFrameMessage } from "../../../usePageTools";
 
 export function unavailableToolsListener(

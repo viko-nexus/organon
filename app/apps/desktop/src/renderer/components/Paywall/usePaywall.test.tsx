@@ -1,5 +1,5 @@
 import { afterAll, afterEach, describe, expect, mock, test } from "bun:test";
-import type { AppRouter } from "@superset/trpc";
+import type { AppRouter } from "@organon/trpc";
 import type { TRPCLink } from "@trpc/client";
 import type { ReactNode } from "react";
 
@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
-const { toast } = await import("@superset/ui/sonner");
+const { toast } = await import("@organon/ui/sonner");
 const { QueryClient } = await import("@tanstack/react-query");
 const { TRPCClientError } = await import("@trpc/client");
 const { getQueryKey } = await import("@trpc/react-query");

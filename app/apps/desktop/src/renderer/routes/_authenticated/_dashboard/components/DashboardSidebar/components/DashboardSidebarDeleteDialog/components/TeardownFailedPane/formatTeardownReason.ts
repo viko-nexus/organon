@@ -1,7 +1,7 @@
 import { msg } from "@lingui/core/macro";
-import type { TeardownFailureCause } from "@superset/host-service";
-import { i18n } from "@superset/i18n";
-import { TEARDOWN_TIMEOUT_MS } from "@superset/shared/constants";
+import type { TeardownFailureCause } from "@organon/host-service";
+import { i18n } from "@organon/i18n";
+import { TEARDOWN_TIMEOUT_MS } from "@organon/shared/constants";
 
 /** Human-readable one-liner for the dialog title when teardown fails. */
 export function formatTeardownReason(cause: TeardownFailureCause): string {

@@ -1,5 +1,5 @@
-import type { ToolCall, ToolContent } from "@superset/chat/protocol";
-import { ShimmerLabel } from "@superset/ui/ai-elements/shimmer-label";
+import type { ToolCall, ToolContent } from "@organon/chat/protocol";
+import { ShimmerLabel } from "@organon/ui/ai-elements/shimmer-label";
 import { useMemo } from "react";
 import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/components/DiffStatText";
 import { diffStats } from "../../../../utils/diffStats";

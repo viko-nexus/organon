@@ -21,20 +21,20 @@ if [ "$NEEDS_RESPONSE" = "true" ]; then
 fi
 
 # ~/.cursor/hooks.json is global, so this also fires in sessions launched
-# outside Superset terminals; only those terminals set SUPERSET_* vars.
-[ -n "$SUPERSET_TERMINAL_ID" ] || [ -n "$SUPERSET_TAB_ID" ] || exit 0
+# outside Organon terminals; only those terminals set ORGANON_* vars.
+[ -n "$ORGANON_TERMINAL_ID" ] || [ -n "$ORGANON_TAB_ID" ] || exit 0
 
 
 json_escape() {
   printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
 }
 
-# This script only fires for Cursor sessions, so an unset SUPERSET_AGENT_ID
+# This script only fires for Cursor sessions, so an unset ORGANON_AGENT_ID
 # means Cursor ran outside a Superset wrapper: the cursor-agent CLI stamps
 # CURSOR_AGENT/CURSOR_CLI into its env; anything else is the IDE Composer.
 # Another agent's identity means cursor-agent is running under it (a tool
 # call), which is not this terminal's lifecycle.
-AGENT_ID="$SUPERSET_AGENT_ID"
+AGENT_ID="$ORGANON_AGENT_ID"
 if [ -z "$AGENT_ID" ]; then
   if [ -n "$CURSOR_AGENT" ] || [ -n "$CURSOR_CLI" ]; then
     AGENT_ID="cursor-agent"
@@ -49,11 +49,11 @@ fi
 # terminal creation and goes stale when the host-service restarts on a new
 # port, while each org manifest is rewritten with the live endpoint on every
 # start. Only the host that owns this terminal answers "ignored":false.
-if [ -n "$SUPERSET_TERMINAL_ID" ]; then
-  PAYLOAD="{\"json\":{\"terminalId\":\"$(json_escape "$SUPERSET_TERMINAL_ID")\",\"eventType\":\"$(json_escape "$EVENT_TYPE")\",\"agent\":{\"agentId\":\"$(json_escape "$AGENT_ID")\",\"sessionId\":\"$(json_escape "$HOOK_SESSION_ID")\"}}}"
+if [ -n "$ORGANON_TERMINAL_ID" ]; then
+  PAYLOAD="{\"json\":{\"terminalId\":\"$(json_escape "$ORGANON_TERMINAL_ID")\",\"eventType\":\"$(json_escape "$EVENT_TYPE")\",\"agent\":{\"agentId\":\"$(json_escape "$AGENT_ID")\",\"sessionId\":\"$(json_escape "$HOOK_SESSION_ID")\"}}}"
 
-  HOOK_CANDIDATE_URLS="$SUPERSET_HOST_AGENT_HOOK_URL"
-  for MANIFEST_FILE in "${SUPERSET_HOME_DIR:-$HOME/{{APP_HOME_DIR_NAME}}}"/host/*/manifest.json; do
+  HOOK_CANDIDATE_URLS="$ORGANON_HOST_AGENT_HOOK_URL"
+  for MANIFEST_FILE in "${ORGANON_HOME_DIR:-$HOME/{{APP_HOME_DIR_NAME}}}"/host/*/manifest.json; do
     [ -f "$MANIFEST_FILE" ] || continue
     MANIFEST_ENDPOINT=$(grep -oE '"endpoint"[[:space:]]*:[[:space:]]*"[^"]*"' "$MANIFEST_FILE" | head -1 | grep -oE '"[^"]*"$' | tr -d '"')
     [ -n "$MANIFEST_ENDPOINT" ] || continue

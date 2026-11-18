@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { CommandItem } from "@superset/ui/command";
-import { cn } from "@superset/ui/utils";
+import { useFormat } from "@organon/i18n/react";
+import { CommandItem } from "@organon/ui/command";
+import { cn } from "@organon/ui/utils";
 import { Monitor, MonitorOff } from "lucide-react";
 import { V2WorkspaceProjectIcon } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/components/V2WorkspaceProjectIcon";
 import { WorkspaceChecksDot } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/components/WorkspaceChecksDot";

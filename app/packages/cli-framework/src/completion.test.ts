@@ -76,11 +76,11 @@ function fixture(): CommandNode {
 	);
 }
 
-const cli = { name: "superset", version: "1.0.0", root: fixture() };
+const cli = { name: "organon", version: "1.0.0", root: fixture() };
 
 const generators = [
-	["bash", generateBashCompletion, "complete -F _superset superset"],
-	["zsh", generateZshCompletion, "#compdef superset"],
+	["bash", generateBashCompletion, "complete -F _organon organon"],
+	["zsh", generateZshCompletion, "#compdef organon"],
 ] as const;
 
 describe.each(
@@ -177,14 +177,14 @@ describe("generateBashCompletion", () => {
 		() => {
 			const aliased = generateBashCompletion({
 				...cli,
-				binAliases: ["paradev"],
+				binAliases: ["organon"],
 			});
-			expect(aliased).toContain("complete -F _superset superset paradev");
+			expect(aliased).toContain("complete -F _organon organon organon");
 			const program = [
 				aliased,
-				"COMP_WORDS=(paradev term)",
+				"COMP_WORDS=(organon term)",
 				"COMP_CWORD=1",
-				"_superset",
+				"_organon",
 				`printf "%s\\n" "\${COMPREPLY[@]}"`,
 			].join("\n");
 			const result = Bun.spawnSync(["bash", "-c", program]);
@@ -196,7 +196,7 @@ describe("generateBashCompletion", () => {
 
 	/** What bash would offer with the cursor on the last word. */
 	// Filename fallbacks complete against this directory, not the test's cwd.
-	const fixtureDir = mkdtempSync(join(tmpdir(), "superset-completion-"));
+	const fixtureDir = mkdtempSync(join(tmpdir(), "organon-completion-"));
 	writeFileSync(join(fixtureDir, "fixture.txt"), "");
 	afterAll(() => rmSync(fixtureDir, { recursive: true, force: true }));
 
@@ -214,7 +214,7 @@ describe("generateBashCompletion", () => {
 			`COMP_WORDBREAKS=$'${wordbreaks.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`,
 			`COMP_WORDS=(${quoted})`,
 			`COMP_CWORD=${words.length - 1}`,
-			"_superset",
+			"_organon",
 			`printf "%s\\n" "\${COMPREPLY[@]}"`,
 		].join("\n");
 		const result = Bun.spawnSync(["bash", "-c", program], { cwd: fixtureDir });
@@ -223,29 +223,27 @@ describe("generateBashCompletion", () => {
 	}
 
 	it.skipIf(!Bun.which("bash"))("completes in a real bash", () => {
-		expect(complete("superset", "term")).toEqual(["terminals"]);
-		expect(complete("superset", "")).toEqual([
+		expect(complete("organon", "term")).toEqual(["terminals"]);
+		expect(complete("organon", "")).toEqual([
 			"completion",
 			"status",
 			"tasks",
 			"terminals",
 		]);
-		expect(complete("superset", "terminals", "")).toEqual(["list", "read"]);
-		expect(complete("superset", "term", "re")).toEqual(["read"]);
-		expect(complete("superset", "terminals", "read", "--")).toEqual([
+		expect(complete("organon", "terminals", "")).toEqual(["list", "read"]);
+		expect(complete("organon", "term", "re")).toEqual(["read"]);
+		expect(complete("organon", "terminals", "read", "--")).toEqual([
 			"--api-key",
 			"--help",
 			"--json",
 			"--terminal",
 			"--workspace",
 		]);
-		expect(complete("superset", "term", "read", "--w")).toEqual([
-			"--workspace",
+		expect(complete("organon", "term", "read", "--w")).toEqual(["--workspace"]);
+		expect(complete("organon", "terminals", "read", "-w", "x", "--t")).toEqual([
+			"--terminal",
 		]);
-		expect(complete("superset", "terminals", "read", "-w", "x", "--t")).toEqual(
-			["--terminal"],
-		);
-		expect(complete("superset", "-")).toEqual([
+		expect(complete("organon", "-")).toEqual([
 			"--api-key",
 			"--help",
 			"--json",
@@ -253,35 +251,35 @@ describe("generateBashCompletion", () => {
 			"-h",
 			"-v",
 		]);
-		expect(complete("superset", "tasks", "create", "--priority", "")).toEqual([
+		expect(complete("organon", "tasks", "create", "--priority", "")).toEqual([
 			"high",
 			"low",
 			"urgent",
 		]);
-		expect(complete("superset", "completion", "")).toEqual([
+		expect(complete("organon", "completion", "")).toEqual([
 			"alpha-shell",
 			"beta-shell",
 		]);
-		expect(complete("superset", "completion", "alpha-shell", "")).toEqual([]);
+		expect(complete("organon", "completion", "alpha-shell", "")).toEqual([]);
 	});
 
 	it.skipIf(!Bun.which("bash"))(
 		"skips a flag's value in every spelling while walking",
 		() => {
-			expect(complete("superset", "--api-key", "abc", "comp")).toEqual([
+			expect(complete("organon", "--api-key", "abc", "comp")).toEqual([
 				"completion",
 			]);
-			expect(complete("superset", "--api-key", "=", "abc", "comp")).toEqual([
+			expect(complete("organon", "--api-key", "=", "abc", "comp")).toEqual([
 				"completion",
 			]);
-			expect(complete("superset", "--api-key=abc", "comp")).toEqual([
+			expect(complete("organon", "--api-key=abc", "comp")).toEqual([
 				"completion",
 			]);
-			expect(complete("superset", "--json", "true", "comp")).toEqual([
+			expect(complete("organon", "--json", "true", "comp")).toEqual([
 				"completion",
 			]);
 			expect(
-				complete("superset", "completion", "--api-key", "=", "abc", ""),
+				complete("organon", "completion", "--api-key", "=", "abc", ""),
 			).toEqual(["alpha-shell", "beta-shell"]);
 		},
 	);
@@ -289,12 +287,12 @@ describe("generateBashCompletion", () => {
 	it.skipIf(!Bun.which("bash"))(
 		"treats everything after -- as positional",
 		() => {
-			expect(complete("superset", "completion", "--", "")).toEqual([
+			expect(complete("organon", "completion", "--", "")).toEqual([
 				"alpha-shell",
 				"beta-shell",
 			]);
-			expect(complete("superset", "completion", "--", "-")).toEqual([]);
-			expect(complete("superset", "terminals", "--", "re")).toEqual([]);
+			expect(complete("organon", "completion", "--", "-")).toEqual([]);
+			expect(complete("organon", "terminals", "--", "re")).toEqual([]);
 		},
 	);
 
@@ -305,14 +303,14 @@ describe("generateBashCompletion", () => {
 			// bash 3, which has no compopt, so the script registers with -o default
 			// and leaves filenames to readline.
 			expect(
-				complete("superset", "terminals", "read", "--workspace=./fix"),
+				complete("organon", "terminals", "read", "--workspace=./fix"),
 			).toEqual([]);
-			expect(script).toContain("complete -o default -F _superset superset");
+			expect(script).toContain("complete -o default -F _organon organon");
 			// With "=" removed from COMP_WORDBREAKS the whole word is replaced.
 			expect(
 				completeWith(
 					" \t\n",
-					"superset",
+					"organon",
 					"terminals",
 					"read",
 					"--workspace=./fix",
@@ -324,42 +322,39 @@ describe("generateBashCompletion", () => {
 	it.skipIf(!Bun.which("bash"))(
 		"keeps its place after a boolean given as --flag=value",
 		() => {
-			expect(complete("superset", "--json=false", "comp")).toEqual([
+			expect(complete("organon", "--json=false", "comp")).toEqual([
 				"completion",
 			]);
-			expect(complete("superset", "--json", "=", "false", "comp")).toEqual([
+			expect(complete("organon", "--json", "=", "false", "comp")).toEqual([
 				"completion",
 			]);
 			expect(
-				complete("superset", "completion", "--json", "=", "false", ""),
+				complete("organon", "completion", "--json", "=", "false", ""),
 			).toEqual(["alpha-shell", "beta-shell"]);
-			expect(complete("superset", "--json=f")).toEqual(["false"]);
-			expect(completeWith(" \t\n", "superset", "--json=f")).toEqual([
+			expect(complete("organon", "--json=f")).toEqual(["false"]);
+			expect(completeWith(" \t\n", "organon", "--json=f")).toEqual([
 				"--json=false",
 			]);
-			expect(complete("superset", "--json", "=", "")).toEqual([
-				"false",
-				"true",
-			]);
-			expect(complete("superset", "--json", "=", "t")).toEqual(["true"]);
+			expect(complete("organon", "--json", "=", "")).toEqual(["false", "true"]);
+			expect(complete("organon", "--json", "=", "t")).toEqual(["true"]);
 		},
 	);
 
 	it.skipIf(!Bun.which("bash"))(
 		"completes an enum value attached with =",
 		() => {
-			expect(complete("superset", "tasks", "create", "--priority=ur")).toEqual([
+			expect(complete("organon", "tasks", "create", "--priority=ur")).toEqual([
 				"urgent",
 			]);
 			expect(
-				completeWith(" \t\n", "superset", "tasks", "create", "--priority=ur"),
+				completeWith(" \t\n", "organon", "tasks", "create", "--priority=ur"),
 			).toEqual(["--priority=urgent"]);
 			expect(
-				complete("superset", "tasks", "create", "--priority", "=", "ur"),
+				complete("organon", "tasks", "create", "--priority", "=", "ur"),
 			).toEqual(["urgent"]);
-			expect(
-				complete("superset", "tasks", "create", "--priority", "="),
-			).toEqual(["high", "low", "urgent"]);
+			expect(complete("organon", "tasks", "create", "--priority", "=")).toEqual(
+				["high", "low", "urgent"],
+			);
 		},
 	);
 });

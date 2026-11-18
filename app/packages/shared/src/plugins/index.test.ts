@@ -17,7 +17,7 @@ describe("PLUGIN_CATALOG", () => {
 	test("agrees with each manifest on display name", () => {
 		for (const [name, manifest] of Object.entries(FIRST_PARTY_MANIFESTS)) {
 			expect(getPluginByName(name)?.interface.displayName).toBe(
-				manifest.extensions.superset.interface.displayName,
+				manifest.extensions.organon.interface.displayName,
 			);
 		}
 	});
@@ -29,13 +29,13 @@ describe("PLUGIN_CATALOG", () => {
 });
 
 describe("isServerSatisfiedExternally", () => {
-	const proxy = "https://api.superset.sh/mcp/plugins/superset/linear";
+	const proxy = "http://127.0.0.1:4890/mcp/plugins/organon/linear";
 	const linear = { type: "http", url: proxy } as const;
 
-	test("a user's Paradev MCP entry does not satisfy a proxied plugin", () => {
+	test("a user's Organon MCP entry does not satisfy a proxied plugin", () => {
 		expect(
 			isServerSatisfiedExternally("linear", linear, [
-				{ name: "superset", url: "https://api.superset.sh/mcp" },
+				{ name: "organon", url: "http://127.0.0.1:4890/mcp" },
 			]),
 		).toBe(false);
 	});
@@ -62,15 +62,15 @@ describe("isServerSatisfiedExternally", () => {
 		).toBe(false);
 	});
 
-	test("a legacy Paradev MCP URL still satisfies the superset server", () => {
+	test("a legacy Organon MCP URL still satisfies the organon server", () => {
 		expect(
 			isServerSatisfiedExternally(
-				"superset",
-				{ type: "http", url: "https://api.superset.sh/mcp" },
+				"organon",
+				{ type: "http", url: "http://127.0.0.1:4890/mcp" },
 				[
 					{
-						name: "superset-mcp",
-						url: "https://api.superset.sh/api/v2/agent/mcp",
+						name: "organon-mcp",
+						url: "http://127.0.0.1:4890/api/v2/agent/mcp",
 					},
 				],
 			),

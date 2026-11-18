@@ -1,4 +1,4 @@
-import type { ChatSelections } from "@superset/chat/core";
+import type { ChatSelections } from "@organon/chat/core";
 import type {
 	Decision,
 	Delta,
@@ -7,7 +7,7 @@ import type {
 	SessionState,
 	Turn,
 	UserContent,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 
 export type AdapterEvent =
 	| { kind: "item"; item: Item; turnId: string }

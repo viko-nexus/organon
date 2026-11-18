@@ -1,14 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { resolveAppHomeDir } from "@superset/agent-setup/paths";
+import { resolveAppHomeDir } from "@organon/agent-setup/paths";
 import {
 	type ConfigError,
 	fromV1Json,
 	type ResolvedPhase,
 	type ResolvedProjectConfig,
 	resolveProjectConfig,
-} from "@superset/shared/project-config";
-import { resolveProjectConfigDir } from "@superset/shared/project-config/dir";
+} from "@organon/shared/project-config";
+import { resolveProjectConfigDir } from "@organon/shared/project-config/dir";
 import {
 	configEnvironment,
 	findTomlConfigPath,

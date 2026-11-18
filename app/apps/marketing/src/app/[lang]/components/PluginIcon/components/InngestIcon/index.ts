@@ -1,1 +1,0 @@
-export { InngestIcon } from "./InngestIcon";

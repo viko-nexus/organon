@@ -1,7 +1,7 @@
-import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { Redirect } from "renderer/components/Redirect";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 
 export const Route = createFileRoute("/_authenticated/_dashboard/devs")({
 	component: DevsLayout,

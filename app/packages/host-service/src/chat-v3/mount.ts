@@ -3,8 +3,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { NodeWebSocket } from "@hono/node-ws";
 import { trpcServer } from "@hono/trpc-server";
-import type { DeltaChannel, DurableEnvelope } from "@superset/chat/protocol";
-import { isDurableEnvelope, parseCursor } from "@superset/chat/protocol";
+import type { DeltaChannel, DurableEnvelope } from "@organon/chat/protocol";
+import { isDurableEnvelope, parseCursor } from "@organon/chat/protocol";
 import type {
 	ChatRuntime,
 	ChatSessionChange,
@@ -13,7 +13,7 @@ import type {
 	LiveSessionObserver,
 	ResolveAttachment,
 	WsSinkSocket,
-} from "@superset/chat-runtime";
+} from "@organon/chat-runtime";
 import {
 	CHAT_DB_FILENAME,
 	CodexAdapter,
@@ -22,11 +22,11 @@ import {
 	createClaudeAdapter,
 	createWsSink,
 	DEFAULT_MIGRATIONS_FOLDER,
-} from "@superset/chat-runtime";
-import { HOST_CHAT_RESUME_MARKER_FILE } from "@superset/shared/host-version";
+} from "@organon/chat-runtime";
+import { HOST_CHAT_RESUME_MARKER_FILE } from "@organon/shared/host-version";
 import type { Hono, MiddlewareHandler } from "hono";
 import type { HostDb } from "../db";
-import { reportAttachmentResolveFailure } from "../sentry";
+import { reportAttachmentResolveFailure } from "../error-log";
 import { storedChatConfig } from "../trpc/router/agents/agents";
 import { importCloudAttachments } from "../trpc/router/attachments/attachments";
 import type { ApiClient } from "../types";
@@ -61,7 +61,7 @@ export const CHAT_V3_STREAM_PATH = "/chat-v3/sessions/:sessionId/stream";
  * host-service.js.
  */
 function migrationsFolder(): string {
-	const fromEnv = process.env.SUPERSET_CHAT_V3_MIGRATIONS?.trim();
+	const fromEnv = process.env.ORGANON_CHAT_V3_MIGRATIONS?.trim();
 	if (fromEnv) return fromEnv;
 	const sideBySide = join(
 		dirname(fileURLToPath(import.meta.url)),
@@ -97,7 +97,7 @@ function harnessRegistry(
 						});
 						return {
 							pathToClaudeCodeExecutable:
-								process.env.SUPERSET_CHAT_V3_CLAUDE_BIN ?? cli.command,
+								process.env.ORGANON_CHAT_V3_CLAUDE_BIN ?? cli.command,
 							env: cli.env,
 						};
 					},

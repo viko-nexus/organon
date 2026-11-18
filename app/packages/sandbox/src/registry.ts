@@ -25,7 +25,7 @@ export async function loginToRegistry(): Promise<string> {
 				authorization: `Bearer ${token}`,
 				"content-type": "application/json",
 			},
-			body: JSON.stringify({ source: "superset-sandbox-image" }),
+			body: JSON.stringify({ source: "organon-sandbox-image" }),
 		},
 	);
 	if (!response.ok) {

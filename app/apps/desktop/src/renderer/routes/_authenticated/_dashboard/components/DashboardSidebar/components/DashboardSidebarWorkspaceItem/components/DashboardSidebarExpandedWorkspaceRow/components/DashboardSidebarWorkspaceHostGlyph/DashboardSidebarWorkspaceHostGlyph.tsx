@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { LuMonitor, LuMonitorOff } from "react-icons/lu";
 import {
 	CloudGlyph,

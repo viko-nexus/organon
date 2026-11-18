@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import { stub } from "../../../test/stub";
 
 let stored: { experimentalChat: boolean } | undefined;

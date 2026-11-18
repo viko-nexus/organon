@@ -3,8 +3,8 @@ import {
 	Collapsible,
 	CollapsibleContent,
 	CollapsibleTrigger,
-} from "@superset/ui/collapsible";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/collapsible";
+import { cn } from "@organon/ui/utils";
 import { ChevronsUpDown } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import type { PullRequestTime } from "../../utils/describePullRequestTime";

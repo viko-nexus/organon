@@ -5,7 +5,7 @@ import { createCallerFactory, publicProcedure, router } from "./index";
 import { rethrowEnvironmentalGitError } from "./router/git/utils/classify-git-error";
 import { requireProjectRepoPath } from "./router/workspace-creation/shared/local-project";
 
-const missingRepoPath = "/nonexistent/superset-test/acme-web";
+const missingRepoPath = "/nonexistent/organon-test/acme-web";
 
 const testRouter = router({
 	gitInit: publicProcedure.mutation(() => {

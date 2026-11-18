@@ -3,7 +3,7 @@ import type {
 	ItemAttachment,
 	ToolCall,
 	ToolContent,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import {
 	mapToolBody,
 	mcpServerOf,

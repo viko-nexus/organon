@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { Skeleton } from "@superset/ui/skeleton";
+import { useFormat } from "@organon/i18n/react";
+import { Skeleton } from "@organon/ui/skeleton";
 import {
 	Table,
 	TableBody,
@@ -8,7 +8,7 @@ import {
 	TableHead,
 	TableHeader,
 	TableRow,
-} from "@superset/ui/table";
+} from "@organon/ui/table";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";

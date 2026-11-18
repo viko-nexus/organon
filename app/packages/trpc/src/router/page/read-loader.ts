@@ -1,10 +1,10 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	members,
 	organizations,
 	pages,
 	type SelectPage,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { TRPCError } from "@trpc/server";
 import { and, eq, type SQL } from "drizzle-orm";
 import { userError } from "../../i18n-error";

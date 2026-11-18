@@ -1,12 +1,12 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { automationGroupInputSchema } from "@superset/shared/automation-group";
+import { automationGroupInputSchema } from "@organon/shared/automation-group";
 import {
 	describeEnvironments,
 	selectCloudEnvironment,
 	startableCloudEnvironments,
-} from "@superset/shared/cloud-environments";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
-import { workspaceTagsInputSchema } from "@superset/shared/workspace-tags";
+} from "@organon/shared/cloud-environments";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
+import { workspaceTagsInputSchema } from "@organon/shared/workspace-tags";
 import { z } from "zod";
 import { createMcpCaller } from "../../caller";
 import { defineTool } from "../../define-tool";

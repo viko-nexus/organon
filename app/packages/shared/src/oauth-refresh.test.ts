@@ -13,7 +13,7 @@ import {
 	SessionExpiredError,
 } from "./oauth-refresh";
 
-type SupersetConfig = OAuthConfig & { organizationId?: string };
+type OrganonConfig = OAuthConfig & { organizationId?: string };
 
 const httpError = (status: number, oauthError?: string) =>
 	Object.assign(new Error(`Token refresh failed: ${status}`), {
@@ -28,12 +28,12 @@ const httpError = (status: number, oauthError?: string) =>
  * concurrent callers, the stale refresh token is sent to the server at most
  * once, and callers that lose the race ride on the winner's new token.
  */
-function makeHarness(initialAuth: SupersetConfig["auth"]) {
+function makeHarness(initialAuth: OrganonConfig["auth"]) {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "oauth-refresh-"));
-	let stored: SupersetConfig = { auth: initialAuth };
+	let stored: OrganonConfig = { auth: initialAuth };
 	let refreshCalls = 0;
 	let sleepCalls = 0;
-	const deps: RefreshDeps<SupersetConfig> = {
+	const deps: RefreshDeps<OrganonConfig> = {
 		refresh: async () => {
 			refreshCalls += 1;
 			await new Promise((resolve) => setTimeout(resolve, 20));
@@ -208,7 +208,7 @@ describe("refreshStoredAuth", () => {
 
 	it("keeps the token on disk while the refresh is in flight, marked as started", async () => {
 		const h = makeHarness(staleAuth());
-		let onDisk: SupersetConfig["auth"];
+		let onDisk: OrganonConfig["auth"];
 		h.deps.refresh = async () => {
 			onDisk = h.stored.auth;
 			throw new Error("killed");
@@ -353,13 +353,13 @@ describe("refreshStoredAuth", () => {
 			const linked = path.join(dir, "home");
 			fs.mkdirSync(real);
 			fs.mkdirSync(linked);
-			fs.writeFileSync(path.join(real, "superset-config.json"), "{}");
+			fs.writeFileSync(path.join(real, "organon-config.json"), "{}");
 			fs.symlinkSync(
-				path.join(real, "superset-config.json"),
+				path.join(real, "organon-config.json"),
 				path.join(linked, "config.json"),
 			);
 			expect(refreshLockPath(path.join(linked, "config.json"))).toBe(
-				refreshLockPath(path.join(real, "superset-config.json")),
+				refreshLockPath(path.join(real, "organon-config.json")),
 			);
 		} finally {
 			fs.rmSync(dir, { recursive: true, force: true });

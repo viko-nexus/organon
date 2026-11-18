@@ -2,7 +2,7 @@ import { afterEach, expect, spyOn, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { FsWatchEvent } from "@superset/workspace-fs/host";
+import type { FsWatchEvent } from "@organon/workspace-fs/host";
 import { simpleGit } from "simple-git";
 import { GitStatusStore } from "../trpc/router/git/utils/git-status-store/git-status-store";
 import { GitDirectoryWatcher } from "./git-directory-watcher";

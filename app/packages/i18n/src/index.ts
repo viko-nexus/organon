@@ -104,7 +104,7 @@ export async function loadLocale(locale: SupportedLocale): Promise<void> {
 /**
  * Activates a locale, awaiting its catalog. Prefer this wherever you can await
  * — the Electron main process at boot or a client language switch.
- * RSC callers must use @superset/i18n/server to avoid global locale races.
+ * RSC callers must use @organon/i18n/server to avoid global locale races.
  */
 export async function initI18nAsync(
 	locale: SupportedLocale = DEFAULT_LOCALE,

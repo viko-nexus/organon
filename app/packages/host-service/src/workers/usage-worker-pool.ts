@@ -1,4 +1,4 @@
-import { reportUsageWorkerCrash } from "../sentry.ts";
+import { reportUsageWorkerCrash } from "../error-log.ts";
 import { HostWorkerPool } from "./host-worker-pool.ts";
 
 let pool: HostWorkerPool | null = null;

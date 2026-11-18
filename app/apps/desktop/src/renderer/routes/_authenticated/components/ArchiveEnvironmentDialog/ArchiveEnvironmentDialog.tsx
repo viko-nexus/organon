@@ -8,7 +8,7 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
-} from "@superset/ui/alert-dialog";
+} from "@organon/ui/alert-dialog";
 
 interface ArchiveEnvironmentDialogProps {
 	environmentName: string | null;

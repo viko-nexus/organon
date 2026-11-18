@@ -1,1 +1,0 @@
-export { isStaleIdentity } from "./isStaleIdentity";

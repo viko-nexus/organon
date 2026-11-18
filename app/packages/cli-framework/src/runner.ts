@@ -91,7 +91,7 @@ export async function run(opts: RunOptions): Promise<void> {
 	}
 }
 
-/** The reader stopped early (`superset schema | head`): nothing to report. */
+/** The reader stopped early (`organon schema | head`): nothing to report. */
 function isBrokenPipe(error: unknown): boolean {
 	return (error as { code?: unknown } | null)?.code === "EPIPE";
 }
@@ -143,13 +143,13 @@ export function formatError(
 			};
 		}
 		// A plan gate: the server sets data.requiredPlan on every such refusal
-		// (planRequiredError in @superset/trpc), so no matching on message text.
+		// (planRequiredError in @organon/trpc), so no matching on message text.
 		const requiredPlan = trpcError.data?.requiredPlan;
 		if (requiredPlan) {
 			const tier = requiredPlan === "enterprise" ? "Enterprise" : "Pro";
 			return {
 				message: error.message,
-				hint: `Needs the ${tier} plan. Upgrade at https://paradev.com/pricing, or in the app under Settings → Billing.`,
+				hint: `Needs the ${tier} plan. Upgrade at https://github.com/viko-nexus/organon/pricing, or in the app under Settings → Billing.`,
 			};
 		}
 		if (code === "NOT_FOUND") {
@@ -203,7 +203,7 @@ function processGlobals(
  * passthrough tokens (global flags + everything after the first unknown
  * flag, which belongs to the leaf command's parser). Without this,
  * `routeCommand` would stop at the first `-` token and a leading global
- * flag like `superset --json auth check` would short-circuit to root help.
+ * flag like `organon --json auth check` would short-circuit to root help.
  */
 function splitArgsForRouting(
 	args: string[],
@@ -372,7 +372,7 @@ async function execute(
 
 	// `--version` / `-v` print the CLI's version when no command resolved.
 	// Once a command is in play, the flag is the command's to consume —
-	// e.g. `superset update --version 0.1.2`.
+	// e.g. `organon update --version 0.1.2`.
 	if (
 		commandPath.length === 0 &&
 		(args.includes("--version") || args.includes("-v"))
@@ -513,7 +513,7 @@ async function execute(
 /**
  * console.log queues pipe writes asynchronously; when the process exits while
  * the reader is slow, Bun drops the still-queued tail, truncating output
- * beyond ~64KB (seen with `superset tasks list --json | jq` and `$(...)`
+ * beyond ~64KB (seen with `organon tasks list --json | jq` and `$(...)`
  * capture). Awaiting the write callback keeps the process alive until the
  * whole payload reaches the pipe.
  */

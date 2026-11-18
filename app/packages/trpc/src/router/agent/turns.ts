@@ -1,5 +1,5 @@
-import { startTurn, steerTurn } from "@superset/agent-harness/session";
-import { db, dbWs } from "@superset/db/client";
+import { startTurn, steerTurn } from "@organon/agent-harness/session";
+import { db, dbWs } from "@organon/db/client";
 import {
 	actors,
 	agentSessions,
@@ -15,7 +15,7 @@ import {
 	taskProjectTasks,
 	tasks,
 	users,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { waitUntil } from "@vercel/functions";
 import {
 	and,

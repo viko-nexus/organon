@@ -23,15 +23,15 @@ describe("readEnabledPlugins", () => {
 			JSON.stringify({
 				version: 1,
 				plugins: [
-					{ name: "linear", marketplace: "superset", enabled: true },
-					{ name: "sentry", marketplace: "superset", enabled: false },
+					{ name: "linear", marketplace: "organon", enabled: true },
+					{ name: "sentry", marketplace: "organon", enabled: false },
 					{ name: "figma", marketplace: "acme" },
 				],
 			}),
 		);
 
 		expect(readEnabledPlugins(file)).toEqual([
-			{ name: "linear", marketplace: "superset" },
+			{ name: "linear", marketplace: "organon" },
 			{ name: "figma", marketplace: "acme" },
 		]);
 	});
@@ -67,7 +67,7 @@ describe("adoptInstalledPlugins", () => {
 				plugins: [
 					{
 						name: "linear",
-						marketplace: "superset",
+						marketplace: "organon",
 						version: "2.0.0",
 						installPath: "/cache/linear",
 						installedAt: "now",
@@ -88,7 +88,7 @@ describe("adoptInstalledPlugins", () => {
 		expect(plugins).toEqual([
 			expect.objectContaining({ name: "linear", version: "2.0.0" }),
 			{
-				marketplace: "superset",
+				marketplace: "organon",
 				name: "sentry",
 				version: "1.0.0",
 				installedAt: "then",

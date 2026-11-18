@@ -1,4 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { errorMessage } from "@organon/i18n/errors";
+import { toast } from "@organon/ui/sonner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { workspaceTrpc } from "@organon/workspace-client";
 import type {
 	ContextMenuItem as PierreContextMenuItem,
 	ContextMenuOpenContext as PierreContextMenuOpenContext,
@@ -7,10 +11,6 @@ import {
 	FileTree as PierreFileTree,
 	useFileTreeSelector,
 } from "@pierre/trees/react";
-import { errorMessage } from "@superset/i18n/errors";
-import { toast } from "@superset/ui/sonner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { workspaceTrpc } from "@superset/workspace-client";
 import { Undo2 } from "lucide-react";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import {

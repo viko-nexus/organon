@@ -1,5 +1,5 @@
-import { CLIError } from "@superset/cli-framework";
-import type { MachineSize } from "@superset/shared/billing";
+import { CLIError } from "@organon/cli-framework";
+import type { MachineSize } from "@organon/shared/billing";
 import { TRPCClientError } from "@trpc/client";
 import type { ApiClient } from "../../../lib/api-client";
 import { resolveCloudEnvironment } from "../../../lib/cloud-workspaces";

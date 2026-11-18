@@ -1,15 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
+import { errorMessage } from "@organon/i18n/errors";
 import type {
 	ContextMenuActionConfig,
 	PaneRegistry,
 	RendererContext,
 	WorkspaceStore,
-} from "@superset/panes";
-import { alert } from "@superset/ui/atoms/Alert";
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/panes";
+import { alert } from "@organon/ui/atoms/Alert";
+import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useQueryClient } from "@tanstack/react-query";
 import {
 	Circle,

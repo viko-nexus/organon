@@ -3,4 +3,4 @@ export {
 	attachmentDisplayName,
 	formatAttachmentTag,
 	parseAttachmentTags,
-} from "@superset/chat/core";
+} from "@organon/chat/core";

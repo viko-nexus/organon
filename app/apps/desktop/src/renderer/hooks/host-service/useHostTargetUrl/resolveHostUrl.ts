@@ -1,7 +1,7 @@
 import {
 	buildHostRoutingKey,
 	CLOUD_HOST_ID,
-} from "@superset/shared/host-routing";
+} from "@organon/shared/host-routing";
 
 /**
  * Pure resolver: hostId + machineId + activeHostUrl + organizationId → URL.

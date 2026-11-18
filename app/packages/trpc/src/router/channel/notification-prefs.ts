@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { channelNotificationPrefs } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { channelNotificationPrefs } from "@organon/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { inArray } from "drizzle-orm";
 import { personProcedure } from "../../trpc";

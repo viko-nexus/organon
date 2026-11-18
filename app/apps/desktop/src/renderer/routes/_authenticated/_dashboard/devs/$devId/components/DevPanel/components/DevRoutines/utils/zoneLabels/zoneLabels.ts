@@ -1,4 +1,4 @@
-import { getActiveLocale } from "@superset/i18n/format";
+import { getActiveLocale } from "@organon/i18n/format";
 import { zonedInstant } from "../scheduleForm";
 
 /** "Pacific Time"; with `short`, "PT". */

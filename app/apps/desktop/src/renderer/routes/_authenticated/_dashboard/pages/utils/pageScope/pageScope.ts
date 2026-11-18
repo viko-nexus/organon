@@ -1,4 +1,4 @@
-import type { PageListScope } from "@superset/trpc/page-schema";
+import type { PageListScope } from "@organon/trpc/page-schema";
 
 /**
  * The tabs. `pinned` is not a server scope: pins live in renderer storage, so

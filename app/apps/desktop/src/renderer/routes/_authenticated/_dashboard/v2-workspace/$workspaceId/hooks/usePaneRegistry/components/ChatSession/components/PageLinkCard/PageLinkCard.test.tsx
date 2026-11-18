@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
-import type { AppRouter } from "@superset/trpc";
+import type { AppRouter } from "@organon/trpc";
 import type { TRPCLink } from "@trpc/client";
 
 (
@@ -20,7 +20,7 @@ type OpenPage = import("../../providers/ChatPaneActionsProvider").OpenPage;
 const { PageLinkCard } = await import("./PageLinkCard");
 
 afterEach(cleanup);
-const PAGE_URL = "https://app.superset.sh/page/quarterly-report-a3f9k";
+const PAGE_URL = "http://127.0.0.1:4890/page/quarterly-report-a3f9k";
 
 const readable = {
 	status: "readable",

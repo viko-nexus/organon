@@ -3,14 +3,14 @@ import { useLingui } from "@lingui/react/macro";
 import type {
 	AvailableCommand,
 	SessionConfigOption,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import type {
 	ComposerActionContext,
 	PromptInputCommand,
 	PromptInputHandle,
-} from "@superset/chat-ui/PromptInput";
-import { COMPANY } from "@superset/shared/constants";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/chat-ui/PromptInput";
+import { COMPANY } from "@organon/shared/constants";
+import { toast } from "@organon/ui/sonner";
 import { type RefObject, useCallback, useMemo, useState } from "react";
 import { useCreateAutomation } from "renderer/routes/_authenticated/_dashboard/hooks/useCreateAutomation";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider";

@@ -1,6 +1,6 @@
-import type { SessionSnapshot, TurnGroup } from "@superset/chat/core";
-import { displayText, userMessageText } from "@superset/chat/core";
-import type { UserMessage } from "@superset/chat/protocol";
+import type { SessionSnapshot, TurnGroup } from "@organon/chat/core";
+import { displayText, userMessageText } from "@organon/chat/core";
+import type { UserMessage } from "@organon/chat/protocol";
 
 /**
  * The conversation as plain text, for handing to an agent that cannot resume

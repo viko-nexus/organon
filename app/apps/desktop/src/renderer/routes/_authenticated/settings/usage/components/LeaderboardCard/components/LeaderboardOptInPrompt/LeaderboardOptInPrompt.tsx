@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { formatTokens } from "@superset/shared/format-tokens";
-import { Button } from "@superset/ui/button";
+import { useFormat } from "@organon/i18n/react";
+import { formatTokens } from "@organon/shared/format-tokens";
+import { Button } from "@organon/ui/button";
 import { useState } from "react";
 import { LeaderboardJoinDialog } from "renderer/components/LeaderboardJoinDialog";
 import { useLeaderboardJoinPreview } from "renderer/routes/_authenticated/hooks/useLeaderboardJoinPreview";

@@ -4,8 +4,8 @@ import {
 	number,
 	string,
 	table,
-} from "@superset/cli-framework";
-import { linearStatusFilterValues } from "@superset/trpc/linear-lookup";
+} from "@organon/cli-framework";
+import { linearStatusFilterValues } from "@organon/trpc/linear-lookup";
 import { type CliContext, command } from "../../../lib/command";
 import {
 	linearIssueRow,

@@ -1,4 +1,4 @@
-import { getInitials } from "@superset/shared/names";
+import { getInitials } from "@organon/shared/names";
 
 export function OrganizationMark({
 	name,

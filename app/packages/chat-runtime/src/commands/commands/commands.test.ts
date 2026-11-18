@@ -1,7 +1,7 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import { deriveTimeline, emptySnapshot, reduceMany } from "@superset/chat/core";
-import { type UserMessage, wrapHiddenText } from "@superset/chat/protocol";
+import { deriveTimeline, emptySnapshot, reduceMany } from "@organon/chat/core";
+import { type UserMessage, wrapHiddenText } from "@organon/chat/protocol";
 import type { FakeHarnessScript } from "../../harness/fake";
 import { FakeHarness } from "../../harness/fake";
 import type { ChatRuntime } from "../../index";

@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { WorkspaceStore } from "@superset/panes";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import type { WorkspaceStore } from "@organon/panes";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { LuChevronDown, LuChevronUp, LuMessageSquare } from "react-icons/lu";
 import {
 	DiffTreeToggleButton,

@@ -1,7 +1,7 @@
 "use client";
 
 import { Trans } from "@lingui/react/macro";
-import type { StarHistoryPoint } from "@superset/shared/github-stars";
+import type { StarHistoryPoint } from "@organon/shared/github-stars";
 import { useMemo, useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";

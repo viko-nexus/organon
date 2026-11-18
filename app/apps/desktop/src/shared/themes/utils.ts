@@ -1,1 +1,1 @@
-export * from "@superset/shared/themes/utils";
+export * from "@organon/shared/themes/utils";

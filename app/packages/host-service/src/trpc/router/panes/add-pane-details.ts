@@ -1,8 +1,8 @@
-import { agentRunState } from "@superset/shared/agent-status";
+import { agentRunState } from "@organon/shared/agent-status";
 import type {
 	PaneLayoutOpResult,
 	PaneLayoutTab,
-} from "@superset/shared/pane-layout-ops";
+} from "@organon/shared/pane-layout-ops";
 
 // Agents put a spinner or status glyph in front of their title ("◑ Fix login");
 // the agent's state is reported on its own, so the glyph is noise here.

@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { env } from "renderer/env.renderer";
-import { parseSupersetPageUrl } from "renderer/lib/parseSupersetPageUrl";
+import { parseOrganonPageUrl } from "renderer/lib/parseOrganonPageUrl";
 import type { LinkAction, ModifierEvent, TierMode } from "../types";
 import { usePolicy } from "./policy";
 
@@ -14,7 +14,7 @@ export function useUrlLinkAction(mode: TierMode): UrlLinkAction {
 	const { getAction: getPageAction } = usePolicy("pageLinks", "url", mode);
 	return useCallback(
 		(event, url) =>
-			parseSupersetPageUrl(url, env.NEXT_PUBLIC_WEB_URL) === null
+			parseOrganonPageUrl(url, env.NEXT_PUBLIC_WEB_URL) === null
 				? getUrlAction(event)
 				: getPageAction(event),
 		[getUrlAction, getPageAction],

@@ -31,7 +31,7 @@ describe("tokenOrganizationId", () => {
 	test("rejects a token with several organizations and no header", () => {
 		expect(() =>
 			tokenOrganizationId({ organizationIds: [ORG_A, ORG_B] }, null),
-		).toThrow(/name one in the x-superset-organization-id header/);
+		).toThrow(/name one in the x-organon-organization-id header/);
 	});
 
 	test("rejects a token with no organization claim", () => {

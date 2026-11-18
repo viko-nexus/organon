@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { TRIGGER_KIND_CONNECTOR } from "@superset/shared/automation-triggers";
+import { TRIGGER_KIND_CONNECTOR } from "@organon/shared/automation-triggers";
 import { labelText } from "./eventLabel";
 import { connectorFor, TRIGGER_PROVIDERS } from "./index";
 import type { TriggerMenuEntry } from "./types";

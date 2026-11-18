@@ -3,9 +3,9 @@ import { getPullRequestTarget } from "./getPullRequestTarget";
 
 const projects = [
 	{ projectKey: "other", repoOwner: "other", repoName: "repo" },
-	{ projectKey: "matching", repoOwner: "superset-sh", repoName: "superset" },
+	{ projectKey: "matching", repoOwner: "organon-sh", repoName: "organon" },
 ];
-const ref = { repoFullName: "superset-sh/superset", number: 42 };
+const ref = { repoFullName: "organon-sh/organon", number: 42 };
 
 describe("getPullRequestTarget", () => {
 	it.each([
@@ -31,7 +31,7 @@ describe("getPullRequestTarget", () => {
 				projects,
 			),
 		).toEqual({
-			ref: { repoFullName: "SUPERSET-SH/Superset", number: 42 },
+			ref: { repoFullName: "ORGANON-SH/Organon", number: 42 },
 			projectId: "matching",
 		});
 	});
@@ -42,8 +42,8 @@ describe("getPullRequestTarget", () => {
 		"https://github.com/superset-sh/superset/pulls",
 		"https://github.com/superset-sh/superset/pull/new",
 		"https://github.com/superset-sh/superset/pull/42oops",
-		"https://github.com.evil.com/superset-sh/superset/pull/42",
-		"https://example.com/superset-sh/superset/pull/42",
+		"https://github.com.evil.com/organon-sh/organon/pull/42",
+		"https://example.com/organon-sh/organon/pull/42",
 	])("is not a pull request: %s", (url) => {
 		expect(getPullRequestTarget(url, projects)).toBeNull();
 	});

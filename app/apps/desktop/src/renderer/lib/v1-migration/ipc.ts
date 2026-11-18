@@ -1,11 +1,11 @@
-import type { TerminalPreset } from "@superset/local-db";
-import type { BranchPrefixMode } from "@superset/shared/workspace-launch";
+import type { TerminalPreset } from "@organon/local-db";
+import type { BranchPrefixMode } from "@organon/shared/workspace-launch";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import type { V1LedgerOutcome, V1LedgerRow } from "./ledger";
 import type { V1LedgerOwner } from "./ownership";
 
 // Minimal row shapes the migrator actually reads — the electron queries
-// return supersets. Keeping the interface narrow is what lets the whole
+// return organons. Keeping the interface narrow is what lets the whole
 // pass run against in-memory fakes in tests.
 
 export interface V1ProjectRow {

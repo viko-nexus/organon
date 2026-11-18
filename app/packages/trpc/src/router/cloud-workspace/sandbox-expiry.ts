@@ -1,6 +1,6 @@
+import { db } from "@organon/db/client";
+import { cloudWorkspaces } from "@organon/db/schema";
 import * as Sentry from "@sentry/core";
-import { db } from "@superset/db/client";
-import { cloudWorkspaces } from "@superset/db/schema";
 import { and, eq, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { nudge } from "../../lib/realtime";
 import {

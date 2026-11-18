@@ -1,11 +1,11 @@
-import { CLIError } from "@superset/cli-framework";
-import type { RouterOutputs } from "@superset/trpc";
+import { CLIError } from "@organon/cli-framework";
+import type { RouterOutputs } from "@organon/trpc";
 import {
 	findLinearStateId,
 	findLinearTeam,
 	findLinearUserId,
 	LinearLookupError,
-} from "@superset/trpc/linear-lookup";
+} from "@organon/trpc/linear-lookup";
 import type { CliContext } from "../../lib/command";
 
 type LinearWorkspace = RouterOutputs["integration"]["linear"]["workspace"];
@@ -55,7 +55,7 @@ export function rejectUnsupported(options: Record<string, unknown>) {
 	if (passed.length > 0) {
 		throw new CLIError(
 			`Not supported for Linear issues: ${passed.join(", ")}`,
-			"Pass --tracker superset to work on Paradev tasks",
+			"Pass --tracker organon to work on Organon tasks",
 		);
 	}
 }

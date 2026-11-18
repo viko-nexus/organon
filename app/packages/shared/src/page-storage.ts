@@ -1,5 +1,5 @@
-export const STORAGE_FRAME_CHANNEL = "superset-storage/frame";
-export const STORAGE_HOST_CHANNEL = "superset-storage/host";
+export const STORAGE_FRAME_CHANNEL = "organon-storage/frame";
+export const STORAGE_HOST_CHANNEL = "organon-storage/host";
 
 export const MAX_PAGE_STORAGE_VALUE_BYTES = 64 * 1024;
 export const MAX_PAGE_STORAGE_KEYS_PER_USER = 500;

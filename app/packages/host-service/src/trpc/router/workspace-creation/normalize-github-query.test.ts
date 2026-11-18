@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { normalizeGitHubQuery } from "./normalize-github-query";
 
-const repo = { owner: "superset-sh", name: "superset" };
+const repo = { owner: "organon-sh", name: "organon" };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared behaviors (same for both kinds)
@@ -132,7 +132,7 @@ describe("normalizeGitHubQuery — shared behaviors", () => {
 
 		test("SSH-style URL", () => {
 			const result = normalizeGitHubQuery(
-				"git@github.com:superset-sh/superset.git",
+				"git@github.com:organon-sh/organon.git",
 				repo,
 				"pull",
 			);
@@ -305,7 +305,7 @@ describe("normalizeGitHubQuery — PR URLs", () => {
 	describe("cross-repo mismatch", () => {
 		test("different owner", () => {
 			const result = normalizeGitHubQuery(
-				"https://github.com/other-org/superset/pull/100",
+				"https://github.com/other-org/organon/pull/100",
 				repo,
 				"pull",
 			);
@@ -428,7 +428,7 @@ describe("normalizeGitHubQuery — issue URLs", () => {
 	describe("cross-repo mismatch", () => {
 		test("different owner", () => {
 			const result = normalizeGitHubQuery(
-				"https://github.com/other-org/superset/issues/100",
+				"https://github.com/other-org/organon/issues/100",
 				repo,
 				"issue",
 			);

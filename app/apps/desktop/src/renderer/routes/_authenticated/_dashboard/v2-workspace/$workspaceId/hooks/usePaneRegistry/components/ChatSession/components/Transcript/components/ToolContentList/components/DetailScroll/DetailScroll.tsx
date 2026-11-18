@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { type ReactNode, useRef } from "react";
 import { useScrollOverflowState } from "./hooks/useScrollOverflowState";
 import { useStickyBottomScroll } from "./hooks/useStickyBottomScroll";

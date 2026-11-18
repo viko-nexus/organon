@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { automationGroupInputSchema } from "@superset/shared/automation-group";
-import { workspaceTagsInputSchema } from "@superset/shared/workspace-tags";
+import { automationGroupInputSchema } from "@organon/shared/automation-group";
+import { workspaceTagsInputSchema } from "@organon/shared/workspace-tags";
 import { z } from "zod";
 import { createMcpCaller } from "../../caller";
 import { defineTool } from "../../define-tool";

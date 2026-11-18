@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import {
 	deriveHostVersionState,
 	type HostVersionState,
-} from "@superset/shared/host-version";
+} from "@organon/shared/host-version";
 import { useMemo } from "react";
 import { useAppVersion } from "renderer/hooks/host-version/useHostVersionState";
 import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";

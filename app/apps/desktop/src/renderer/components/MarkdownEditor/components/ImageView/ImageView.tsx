@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
+import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
 import { type NodeViewProps, NodeViewWrapper } from "@tiptap/react";
 import { useEffect, useRef, useState } from "react";
 import { LuCopy, LuDownload, LuMaximize2, LuTrash2 } from "react-icons/lu";

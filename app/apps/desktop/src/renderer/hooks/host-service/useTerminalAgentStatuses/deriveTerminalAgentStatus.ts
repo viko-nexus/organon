@@ -1,4 +1,4 @@
-import { agentStatusFromEvent } from "@superset/shared/agent-status";
+import { agentStatusFromEvent } from "@organon/shared/agent-status";
 import type { PaneStatus } from "shared/tabs-types";
 
 /**

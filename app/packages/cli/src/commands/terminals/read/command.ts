@@ -1,4 +1,4 @@
-import { boolean, CLIError, number, string } from "@superset/cli-framework";
+import { boolean, CLIError, number, string } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
 
@@ -16,7 +16,7 @@ export default command({
 	run: async ({ ctx, options }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 
 		const { target } = await resolveWorkspaceTarget(

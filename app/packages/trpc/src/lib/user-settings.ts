@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { userSettings } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { userSettings } from "@organon/db/schema";
 import { eq } from "drizzle-orm";
 
 export interface UserSettings {

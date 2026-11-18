@@ -1,7 +1,7 @@
-import { userGitSimpleGitOptions } from "@superset/shared/simple-git-options";
+import { userGitSimpleGitOptions } from "@organon/shared/simple-git-options";
 import { type SimpleGit, type SimpleGitOptions, simpleGit } from "simple-git";
 
-// Superset is a local Git client, so inherited user Git config/env is expected
+// Organon is a local Git client, so inherited user Git config/env is expected
 // behavior. simple-git blocks these hooks by default; allow them centrally
 // instead of deleting individual env vars and changing Git semantics.
 // Pass `env` here rather than chaining `.env()`: simple-git 4 throws on a

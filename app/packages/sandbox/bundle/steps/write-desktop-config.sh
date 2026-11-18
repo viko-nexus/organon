@@ -4,8 +4,8 @@
 # launcher at the workspace. Declares every template as an input, so a
 # changed number or file re-renders on the next wake.
 set -euo pipefail
-. /etc/superset/contract.sh
-user="$SUPERSET_USER"; home="$SUPERSET_USER_HOME"; t="$SUPERSET_DESKTOP_TEMPLATES"
+. /etc/organon/contract.sh
+user="$ORGANON_USER"; home="$ORGANON_USER_HOME"; t="$ORGANON_DESKTOP_TEMPLATES"
 
 render() { # template dest
 	sed -e "s|@PANEL_HEIGHT@|28|g" \
@@ -36,5 +36,5 @@ chown "$user:$user" "$home/.claude.json" 2>/dev/null || true
 
 glib-compile-schemas /usr/share/glib-2.0/schemas
 if [ -f /usr/share/applications/thunar.desktop ]; then
-	sed -i -E "s|^Name=Thunar File Manager|Name=Files|; s|^Icon=org.xfce.thunar|Icon=folder|; s|^Exec=thunar %U|Exec=thunar ${SUPERSET_WORKSPACE_DIR}|" /usr/share/applications/thunar.desktop
+	sed -i -E "s|^Name=Thunar File Manager|Name=Files|; s|^Icon=org.xfce.thunar|Icon=folder|; s|^Exec=thunar %U|Exec=thunar ${ORGANON_WORKSPACE_DIR}|" /usr/share/applications/thunar.desktop
 fi

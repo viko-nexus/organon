@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import type { SelectScreenshot } from "@superset/local-db";
+import { useFormat } from "@organon/i18n/react";
+import type { SelectScreenshot } from "@organon/local-db";
 import { ScreenshotThumb } from "../../../ScreenshotThumb";
 import { ToolsSection } from "../ToolsSection";
 

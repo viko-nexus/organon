@@ -1,6 +1,6 @@
 import { rm } from "node:fs/promises";
 import path from "node:path";
-import { settings } from "@superset/local-db";
+import { settings } from "@organon/local-db";
 import { type BrowserWindow, nativeImage } from "electron";
 import type { ElectronChromeExtensions } from "electron-chrome-extensions";
 import { uninstallExtension } from "electron-chrome-web-store";

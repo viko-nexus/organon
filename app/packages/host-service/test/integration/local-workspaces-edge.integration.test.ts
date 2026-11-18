@@ -203,9 +203,9 @@ describe("local workspaces: creation edge cases", () => {
 	test("4. local create never starts the setup terminal even when a setup script exists", async () => {
 		const scenario = await createProjectScenario({ hostOptions });
 		dispose = scenario.dispose;
-		mkdirSync(join(scenario.repo.repoPath, ".superset"), { recursive: true });
+		mkdirSync(join(scenario.repo.repoPath, ".organon"), { recursive: true });
 		writeFileSync(
-			join(scenario.repo.repoPath, ".superset", "setup.sh"),
+			join(scenario.repo.repoPath, ".organon", "setup.sh"),
 			"#!/bin/sh\necho setup\n",
 		);
 

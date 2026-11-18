@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import type { HostVersionState } from "@superset/shared/host-version";
-import { cn } from "@superset/ui/utils";
+import type { HostVersionState } from "@organon/shared/host-version";
+import { cn } from "@organon/ui/utils";
 
 interface HostVersionBadgeProps {
 	state: HostVersionState;

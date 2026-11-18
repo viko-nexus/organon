@@ -1,6 +1,6 @@
 # Where cloud sandboxes don't fit the app
 
-**Tickets live in the Linear "Sandboxes" project** (https://linear.app/superset-sh/project/sandboxes-a52055bc936e). This file is the reasoning — what a sandbox is and why it differs from a machine someone owns — and stays the thing to read before changing this code. When you find something new, write it here and file the ticket there; when an item is fixed, say so here rather than deleting it, so the next person can see the shape of the trap.
+**Tickets live in the Linear "Sandboxes" project** (https://linear.app/organon-sh/project/sandboxes-a52055bc936e). This file is the reasoning — what a sandbox is and why it differs from a machine someone owns — and stays the thing to read before changing this code. When you find something new, write it here and file the ticket there; when an item is fixed, say so here rather than deleting it, so the next person can see the shape of the trap.
 
 A cloud workspace runs host-service inside a provider sandbox, which lets it
 reuse the whole v2 stack — panes, terminals, git, agents — for free. The price
@@ -225,7 +225,7 @@ key.
 **A ChatGPT sign-in is a file and a session, not a key.** Codex on a ChatGPT
 plan reads `~/.codex/auth.json`, and its refresh token works once: two holders
 of one session sign each other out ("refresh token was already used"). The API
-runs Codex's device-code sign-in itself, so the session is Paradev's own and
+runs Codex's device-code sign-in itself, so the session is Organon's own and
 never the one on the person's laptop, and renews it under a row lock before
 the access token lapses. The box gets an `auth.json` of placeholders (an
 unsigned id token rebuilt from the claims, a last refresh far ahead so Codex
@@ -243,7 +243,7 @@ failure keeps it and goes to Sentry, tagged `chatgpt_refresh_code`. **Open:** Co
 from a 401 by itself: it refreshes with the placeholder against
 `auth.openai.com`, which nothing swaps, and asks the person to sign in again.
 
-**Some people keep the agent signed in themselves.** The brokering above assumes Paradev owns the
+**Some people keep the agent signed in themselves.** The brokering above assumes Organon owns the
 model credential. Some teams run their own script that rotates Claude or Codex logins, and our
 placeholder overrides it: `CLAUDE_CODE_OAUTH_TOKEN` and `ANTHROPIC_API_KEY` take precedence over
 `~/.claude/.credentials.json` in Claude Code. A Manual row (`agent_credentials.provider =
@@ -265,16 +265,16 @@ with the same endpoint and `supports_websockets = false`. Measured: 13.3 s →
 **The firewall terminates TLS for the domains it rewrites, and the terminal
 must trust its CA.** The CA is in the image's system bundle, which curl, git,
 gh, python and bun read. Node does not read it, and the platform sets no CA
-variable of its own, so `superset-boot` defaults `NODE_EXTRA_CA_CERTS` to that
+variable of its own, so `organon-boot` defaults `NODE_EXTRA_CA_CERTS` to that
 bundle before it builds host-service's environment.
 host-service builds PTY env from a login-shell snapshot, never from its own
 process env, so those variables would be lost and every model call from a
 terminal would fail with a certificate error; the sandbox-mode passthrough
 forwards them (`SANDBOX_FIREWALL_CA_KEYS`).
 
-**`superset` in a box is the workspace, not a person.** The CLI ships as its
+**`organon` in a box is the workspace, not a person.** The CLI ships as its
 own image asset and sits on PATH. It holds no credential: the firewall adds
-`x-superset-sandbox-credential` to requests for the API the way it adds the
+`x-organon-sandbox-credential` to requests for the API the way it adds the
 model and GitHub ones, the API resolves that to the workspace's creator, and
 `SANDBOX_ALLOWED_PROCEDURES` is the list of things it may then call. A header
 rule applies to every process in the box, so that list is the boundary —
@@ -311,8 +311,8 @@ from the next sandbox release, which builds the box's CLI from the checkout
 it runs on; boxes released before that still refuse `--tag`.
 
 **pdev signs in to its router with the box's credential.** On a laptop pdev
-gets a token from `superset auth mcp-headers`, which a box refuses because it
-holds no token. The firewall adds the same `x-superset-sandbox-credential` to
+gets a token from `organon auth mcp-headers`, which a box refuses because it
+holds no token. The firewall adds the same `x-organon-sandbox-credential` to
 requests for `router.superset.sh`, and the router passes it to `user.me` and
 `user.myOrganization`, so pdev runs as the workspace's creator in the box's
 organization. The box sets `PDEV_TOKEN` to the placeholder only so pdev skips
@@ -354,7 +354,7 @@ pane's review threads, the Review tab and mobile no longer use a host's GitHub
 access at all. Writes always act as the person looking: the desktop with the
 GitHub login on that person's own machine (the `viewerGithub` router in the
 main process), otherwise and on mobile through the API's
-`integration.github.*PullRequest*` procedures with their Superset connection
+`integration.github.*PullRequest*` procedures with their Organon connection
 (`githubUserTokenFor`). Reads take the same path. A person with neither is
 asked to connect GitHub; the organization's App installation is not a
 fallback, because its rate limit is shared by everything the organization
@@ -435,7 +435,7 @@ siblings. The `start` hook runs in the primary repository's checkout, not in `/w
 **The checkout is the workspace.** No worktrees and no base repo — anything
 assuming a worktree can be created or discarded next to a main checkout has
 nothing to work with. Boot does cut the workspace's own branch: each checkout
-fetches its `baseBranch` and lands on `branch` (`superset/<slug>-<id>`), so an
+fetches its `baseBranch` and lands on `branch` (`organon/<slug>-<id>`), so an
 agent is never sitting on `main`, and the base is what a pull request targets.
 
 **There is no clipboard where the PTY runs.** Pasting an image into a terminal
@@ -475,7 +475,7 @@ sleeps keeps the race until it restarts. Reproducing with curl: pass
 masks the bug, and browsers never send it.
 
 **A URL launcher succeeds and reaches nobody.** The image ships `xdg-utils`
-(`packages/sandbox/bundle/rootfs/usr/local/share/superset/desktop.Aptfile`)
+(`packages/sandbox/bundle/rootfs/usr/local/share/organon/desktop.Aptfile`)
 and `/etc/profile.d/superset.sh` exports `DISPLAY`, so `xdg-open` spawns
 cleanly and exits 0 — on a display no one is looking at. Nothing in the spawn
 result distinguishes that from a browser opening on the user's laptop, so a
@@ -504,7 +504,7 @@ only a list call (`settings.agentConfigs.list`) or the first-boot launch fills
 it with the built-in presets. The desktop lists on every open, so a machine
 someone uses never shows this. A box that nobody opened and that launched no
 agent answers "No host agent config matching 'claude'". Automation dispatch
-lists before it runs (`cloudDispatch.ts`); `superset agents create` into such a
+lists before it runs (`cloudDispatch.ts`); `organon agents create` into such a
 box still fails. Still owed: `agents.run` fills the table itself (a host-service
 release), and a decision on which agents a box offers — the list fills every
 preset, but the image installs only Claude and Codex.
@@ -512,7 +512,7 @@ preset, but the image installs only Claude and Codex.
 **Runtime files the desktop passes as env have to ship in the tarball.** The
 bundle does not inline host-service's migration folders, so the desktop hands
 them over as env (`HOST_MIGRATIONS_FOLDER`,
-`SUPERSET_CHAT_V3_MIGRATIONS`). The sandbox boot sets only the first. Without
+`ORGANON_CHAT_V3_MIGRATIONS`). The sandbox boot sets only the first. Without
 chat.db's migrations, every `/chat-v3` request threw on the first migrate, and
 ACP chat in a cloud workspace showed "started but never prompted" over
 `Unexpected token 'I', "Internal S"... is not valid JSON`. Fixed: the runtime
@@ -534,7 +534,7 @@ missing. The CLI bundle has the same gap.
 repins every live environment (`environments.bundleSha`, set by
 `packages/sandbox/src/environments/release.ts`), and every wake builds the
 box's claim from its environment (`wakeCloudWorkspace` → `buildSandboxClaim`).
-When the box boots, `superset-boot` installs the pinned bundle if its hash
+When the box boots, `organon-boot` installs the pinned bundle if its hash
 differs from the one installed. So a cold wake, a restart or a new box runs
 the current host-service. A warm resume does not boot, and a box that never
 sleeps keeps the host-service it last booted with. Do not assume a box is
@@ -601,7 +601,7 @@ under a terminal session, never saw its ports, so nothing forwarded them, and
 the desktop's Run started a second copy (`next dev` then fails with "Another
 next dev server is already running"). `runSandboxStartHook` now starts the
 default terminal in a terminal session once setup ends, records its id under
-`/run/superset`, and on startup re-attaches that session (or starts it, if the
+`/run/organon`, and on startup re-attaches that session (or starts it, if the
 restart lost setup's exit). `sandbox.status` reports it as `runTerminalId`
 while it is live. The desktop reads it when the workspace opens and again when
 Run is pressed, and adopts a running one instead of starting a second copy
@@ -615,7 +615,7 @@ leaked: this repository's per-workspace Neon branches piled up until 383 were
 deleted by hand (2026-10-20). **Fixed:** the reap job's 60-second stop stage
 calls `sandbox.runArchiveHook` on the still-running box (direct with the host
 secret, the same 60-second limit as a local archive) before stopping it, which runs `[archive]` from
-`.paradev/config.toml` resolved for the cloud. A failing hook never blocks the
+`.organon/config.toml` resolved for the cloud. A failing hook never blocks the
 stop, and an undo that lands during the hook re-runs setup (`runStartHook`
 with `force`) instead of stopping the box. A box whose host-service predates
 the procedure answers 404 and is stopped as before, so the fix reaches a box
@@ -685,14 +685,14 @@ long-lived workspace.
 ## Provider constraints
 
 **The platform runs no ENTRYPOINT or CMD for a custom image.** The boot
-runner (`/usr/local/bin/superset-boot`, from the bundle) is launched through
+runner (`/usr/local/bin/organon-boot`, from the bundle) is launched through
 `runCommand` as root, detached, after create and again on every wake, with
 `HOST_SERVICE_SECRET` in that command's env and nowhere else. It refuses to
-stack a second host-service on a live one (pid file in `/run/superset`), so
+stack a second host-service on a live one (pid file in `/run/organon`), so
 a wake racing a wake is harmless. (Blaxel was the opposite: its own
 `sandbox-api` owned the entrypoint slot.)
 
-**A wake restores the disk, and no init clears anything.** `/run/superset`
+**A wake restores the disk, and no init clears anything.** `/run/organon`
 after a resume holds the previous session's pid file, ready flags and pty
 socket, all describing processes that no longer exist. The boot runner
 deletes and recreates it first thing; anything that reads a flag there must
@@ -711,7 +711,7 @@ leaves a repository that can fetch nothing; the runner reclones rather than
 failing every boot.
 
 **GitHub names are case-insensitive; the release database lookup was not.** After the repository
-rename, production stored `ParadevAI/Paradev` while the release requested `paradevai/paradev`.
+rename, production stored `OrganonAI/Organon` while the release requested `viko-nexus/organon`.
 An exact SQL comparison reported an installed repository as disconnected and stopped the release
 before environment pins advanced. **Fixed:** the release compares normalized names while retaining
 the organization constraint. No repository reconnection or production data rewrite is needed.
@@ -820,7 +820,7 @@ storage bill) unless `deleteOrphanSnapshots` is passed; `deleteSandbox` does.
 the internal environment's variables alone are ~9 KB (Blaxel took 98 keys
 without comment). The v2 layout creates every sandbox with an empty env. The
 workspace's identity (ids, repo, branch, bundle pin, hook overrides) is a
-world-readable file, `/etc/superset/sandbox.conf`, written by the API at
+world-readable file, `/etc/organon/sandbox.conf`, written by the API at
 claim and on every wake (a wake is `get`, then the policy update and the
 identity write together, then the boot command, a health poll and the env
 push); the environment's variables are pushed
@@ -849,7 +849,7 @@ because Chrome is single-instance per profile, not as a boundary. The stream
 is TigerVNC's Xvnc on loopback with websockify from apt on its own published
 port (6080); the desktop pane connects to that port through the gate with
 its own ticket, and host-service no longer proxies VNC. The internal golden's
-dev stack is the environment's `start` hook (`superset-dev-stack`): the boot
+dev stack is the environment's `start` hook (`organon-dev-stack`): the boot
 runner asks host-service to run it once host-service answers, the managed
 environment has been pushed and the checkout is in, and host-service runs
 it with that environment, which never leaves it. In
@@ -894,14 +894,14 @@ image ships bookworm's `clang-16` in place of its default clang 14 (one LLVM,
 not two), and `clang`/`clang++` point at it through update-alternatives, so
 every environment builds the desktop without an extra install. A box made
 before this image keeps clang 14: an Aptfile change only rewrites the copy
-under `/usr/local/share/superset/` at boot and installs no package.
+under `/usr/local/share/organon/` at boot and installs no package.
 
 **Local dev cannot exercise a sandbox, and the failure mode if you force it is
 silent.** `setup.local.sh` copies `.env.local.example` to `.env`, which sets
 `VERCEL_SANDBOX_TOKEN=fake-vercel-sandbox-token` — so provisioning fails at the
 provider and no sandbox is ever created. That part is loud and fine. The trap is
 what happens when someone supplies real Vercel credentials to a local API to try
-a sandbox end-to-end: provisioning passes `SUPERSET_API_URL: env.NEXT_PUBLIC_API_URL`
+a sandbox end-to-end: provisioning passes `ORGANON_API_URL: env.NEXT_PUBLIC_API_URL`
 into the sandbox, and in local dev that value is `http://localhost:<port>`. Inside
 the container `localhost` is the container, so the sandbox boots, serves, and
 looks healthy while every call it makes back to the API dials itself. Nothing
@@ -929,7 +929,7 @@ sandbox gets one only from `Sandbox.create`, `Sandbox.fork` or
 `sandbox.update({ mounts })` before the session starts, so `provisionSandbox`
 and `wakeSandbox` both pass it. A drive lives in one region and mounts only in
 that region. A session without the mount leaves links in `/usr/local/bin`
-that point nowhere; `superset-boot` re-runs `install-agent-clis` to put the
+that point nowhere; `organon-boot` re-runs `install-agent-clis` to put the
 image's agents back.
 
 **A read-only snapshot mount taken while a writer holds the drive is corrupt.**
@@ -947,7 +947,7 @@ Reproducing an app bug end to end from a cloud workspace means bringing up
 `apps/web` + `apps/api` inside the sandbox. Three of the documented ways to do
 that do not exist there (found driving GHSA-2cp5-f6gg-w5fp, 2026-09-24).
 
-**The app assumes:** `./.paradev/setup.local.sh` can stand up Postgres,
+**The app assumes:** `./.organon/setup.local.sh` can stand up Postgres,
 neon-proxy and Redis with `docker compose`, which is the whole point of the
 zero-credential local path in `DEVELOPMENT.md`.
 
@@ -978,12 +978,12 @@ Binding 443 and using sudo otherwise work.
 
 Found verifying organization plugins in the desktop dev build, 2026-10-22.
 
-**The app assumes:** the desktop runs its bundled `superset` CLI on a person's
+**The app assumes:** the desktop runs its bundled `organon` CLI on a person's
 machine, so `plugins install`, `uninstall` and `sync` (all `sandbox: false`)
 are there to call.
 
 **A sandbox is:** a box whose environment carries
-`SUPERSET_SANDBOX_WORKSPACE_ID` and `IS_SANDBOX`, which the desktop dev build
+`ORGANON_SANDBOX_WORKSPACE_ID` and `IS_SANDBOX`, which the desktop dev build
 inherits from `dev-stack.cloud.sh` and passes to the CLI it spawns. The CLI
 then hides every machine-only command, and each plugin action logs
 `Unknown command: install` while the UI reports success. A desktop started
@@ -991,8 +991,8 @@ from an agent's shell also inherits `ELECTRON_RUN_AS_NODE=1` and dies at
 `electron.app.commandLine` before a window opens.
 
 **What we did:** started the desktop window with
-`unset ELECTRON_RUN_AS_NODE SUPERSET_SANDBOX_WORKSPACE_ID IS_SANDBOX`, after
-which plugin installs reached `paradev-dev-data/plugins`. Nothing in
+`unset ELECTRON_RUN_AS_NODE ORGANON_SANDBOX_WORKSPACE_ID IS_SANDBOX`, after
+which plugin installs reached `organon-dev-data/plugins`. Nothing in
 `dev-stack.cloud.sh` does that yet. The box also has no object store for
 `R2_ENDPOINT` (`localhost:9000`): Docker Hub refuses `minio/minio` and
 MinIO's binary download answers 410, so an in-memory S3 stand-in on that port
@@ -1010,7 +1010,7 @@ shared memory there.
 `CreateSharedImageForSoftwareCompositor` every time (minidump on the bench,
 2026-09-11); a few heavy Chrome tabs get there too.
 
-**What we did:** `superset-desktop-init` remounts `/dev/shm` at 50% of RAM
+**What we did:** `organon-desktop-init` remounts `/dev/shm` at 50% of RAM
 at boot, after which four windows open without a crash.
 
 ## A black renderer survives a full display restart — open
@@ -1027,7 +1027,7 @@ black — frame, titlebar, and OS window controls intact, zero DOM paint — aft
 some combination of repeated `Page.reload()` over CDP and killing/relaunching
 the Electron process a few times in one session (2026-10-02). Once black, it
 stayed black across: killing just Electron and relaunching (3 attempts), a full
-`superset-desktop-init` restart (fresh Xvnc + fresh D-Bus + fresh window
+`organon-desktop-init` restart (fresh Xvnc + fresh D-Bus + fresh window
 manager), and reverting an unrelated DB change that briefly looked like a
 suspect. A sibling `google-chrome` window on the *same* display, launched at
 the same time, rendered fine — ruling out the display/compositor stack itself.

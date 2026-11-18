@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 
-const HOST_PROCESS_NAME = "superset-host";
+const HOST_PROCESS_NAME = "organon-host";
 const PS_TIMEOUT_MS = 2_000;
 
 /**

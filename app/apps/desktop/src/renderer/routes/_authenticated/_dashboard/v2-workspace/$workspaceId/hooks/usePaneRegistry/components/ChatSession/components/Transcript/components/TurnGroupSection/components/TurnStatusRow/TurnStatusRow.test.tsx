@@ -1,6 +1,6 @@
 import { afterEach, expect, mock, test } from "bun:test";
-import { deriveTimeline, emptySnapshot, reduceMany } from "@superset/chat/core";
-import type { DurableEnvelope, DurableEvent } from "@superset/chat/protocol";
+import { deriveTimeline, emptySnapshot, reduceMany } from "@organon/chat/core";
+import type { DurableEnvelope, DurableEvent } from "@organon/chat/protocol";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { SandboxAccessContext } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import { pageLinkFinder } from "../../../../../../../../utils/pageLinks";
@@ -67,7 +67,7 @@ test("a reopened chat shows its failed turn as one card, and Continue continues 
 		deriveTimeline(reduceMany(emptySnapshot(), stored)),
 		[],
 		new Set(),
-		pageLinkFinder("https://app.superset.sh"),
+		pageLinkFinder("http://127.0.0.1:4890"),
 	);
 	const status = rows.find((row) => row.kind === "turn_status");
 	if (status?.kind !== "turn_status") throw new Error("no status row");
@@ -225,7 +225,7 @@ test("an auth failure in manual mode offers no sign-in: Continue or agent settin
 	expect(openAgentSettings).toHaveBeenCalledTimes(1);
 });
 
-test("a turn cut off when Paradev closed is a quiet paused line that resumes", () => {
+test("a turn cut off when Organon closed is a quiet paused line that resumes", () => {
 	const continueTask = mock(() => {});
 	const view = render(
 		<TurnFailureActionsProvider
@@ -237,7 +237,7 @@ test("a turn cut off when Paradev closed is a quiet paused line that resumes", (
 			}}
 		>
 			<TurnStatusRow
-				error={{ message: "Paradev closed", kind: "host_stopped" }}
+				error={{ message: "Organon closed", kind: "host_stopped" }}
 				latest
 				status="interrupted"
 				turnId="t1"
@@ -246,7 +246,7 @@ test("a turn cut off when Paradev closed is a quiet paused line that resumes", (
 	);
 
 	expect(view.container.querySelector("[data-turn-failure]")).toBeNull();
-	expect(view.container.textContent).toContain("Paused when Paradev closed");
+	expect(view.container.textContent).toContain("Paused when Organon closed");
 	fireEvent.click(view.getByText("Resume"));
 	expect(continueTask).toHaveBeenCalledTimes(1);
 });
@@ -254,13 +254,13 @@ test("a turn cut off when Paradev closed is a quiet paused line that resumes", (
 test("an older paused turn offers no Resume", () => {
 	const view = render(
 		<TurnStatusRow
-			error={{ message: "Paradev closed", kind: "host_stopped" }}
+			error={{ message: "Organon closed", kind: "host_stopped" }}
 			latest={false}
 			status="interrupted"
 			turnId="t1"
 		/>,
 	);
-	expect(view.container.textContent).toBe("Paused when Paradev closed");
+	expect(view.container.textContent).toBe("Paused when Organon closed");
 });
 
 test("a cloud workspace shows no paused row", () => {
@@ -283,7 +283,7 @@ test("a cloud workspace shows no paused row", () => {
 		>
 			<ChatPaneActionsProvider workspaceId="w1">
 				<TurnStatusRow
-					error={{ message: "Paradev closed", kind: "host_stopped" }}
+					error={{ message: "Organon closed", kind: "host_stopped" }}
 					latest
 					status="interrupted"
 					turnId="t1"

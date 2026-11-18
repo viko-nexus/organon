@@ -1,5 +1,5 @@
+import type { ToolContent } from "@organon/chat/protocol";
 import { MultiFileDiff } from "@pierre/diffs/react";
-import type { ToolContent } from "@superset/chat/protocol";
 import { useMemo } from "react";
 import {
 	getDiffsTheme,

@@ -1,7 +1,7 @@
 import { AuthError, ConfidentialClientApplication } from "@azure/msal-node";
 import { Client, GraphError } from "@microsoft/microsoft-graph-client";
-import { connections, type SelectConnection } from "@superset/db/schema";
-import { withConnectionLock } from "@superset/db/utils";
+import { connections, type SelectConnection } from "@organon/db/schema";
+import { withConnectionLock } from "@organon/db/utils";
 import { eq } from "drizzle-orm";
 import { env } from "../../../env";
 import {

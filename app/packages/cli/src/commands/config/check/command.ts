@@ -1,5 +1,5 @@
 import { command } from "../../../lib/command";
-import { getSupersetConfigPath } from "../../../lib/config";
+import { getOrganonConfigPath } from "../../../lib/config";
 import {
 	type ConfigCheckResult,
 	checkConfigFile,
@@ -7,7 +7,7 @@ import {
 
 function describe(result: ConfigCheckResult): string {
 	if (!result.exists) {
-		return `${result.path}: no config file (not logged in; run: superset auth login)`;
+		return `${result.path}: no config file (not logged in; run: organon auth login)`;
 	}
 	const status = result.valid ? "valid" : "INVALID";
 	const login = result.loggedIn ? "" : " (not logged in)";
@@ -19,10 +19,10 @@ function describe(result: ConfigCheckResult): string {
 
 export default command({
 	description:
-		"Validate the config file under ~/.paradev before a hand edit or a bad restore surfaces as an auth failure; exits 1 on an error",
+		"Validate the config file under ~/.organon before a hand edit or a bad restore surfaces as an auth failure; exits 1 on an error",
 	skipMiddleware: true,
 	run: async () => {
-		const result = checkConfigFile(getSupersetConfigPath());
+		const result = checkConfigFile(getOrganonConfigPath());
 		if (!result.valid) process.exitCode = 1;
 		return { data: result, message: describe(result) };
 	},

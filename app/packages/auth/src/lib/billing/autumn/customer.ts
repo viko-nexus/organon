@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import * as authSchema from "@superset/db/schema/auth";
+import { db } from "@organon/db/client";
+import * as authSchema from "@organon/db/schema/auth";
 import { AutumnError } from "autumn-js";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { autumnClient } from "../../../autumn";

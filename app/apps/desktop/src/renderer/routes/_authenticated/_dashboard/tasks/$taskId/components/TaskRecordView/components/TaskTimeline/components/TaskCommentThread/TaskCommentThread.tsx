@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { AvatarStack } from "@superset/ui/atoms/AvatarStack";
+import { AvatarStack } from "@organon/ui/atoms/AvatarStack";
 import type {
 	TaskPerson,
 	TaskCommentThread as Thread,

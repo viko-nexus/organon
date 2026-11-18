@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { ArrowUpRight } from "lucide-react";
 import type { PullRequestStackLayer } from "../../../../hooks/usePullRequestStack";
 import { stackLayerGlyphState } from "../../../../utils/assessPullRequestStack";

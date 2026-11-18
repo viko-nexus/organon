@@ -20,7 +20,7 @@ import { resolveTerminalThemeType } from "./theme-type";
 import { resolveCwd } from "./utils";
 import { toTerminalSpawnError } from "./utils/terminal-spawn-error";
 
-const DEBUG_TERMINAL = process.env.SUPERSET_TERMINAL_DEBUG === "1";
+const DEBUG_TERMINAL = process.env.ORGANON_TERMINAL_DEBUG === "1";
 const logger = console;
 let createOrAttachCallCounter = 0;
 
@@ -58,14 +58,14 @@ const terminalProcedure = publicProcedure.use(async ({ next }) => {
  * Sessions are keyed by paneId and linked to workspaces for cwd resolution
  *
  * Environment variables set for terminal sessions:
- * - PATH: Prepends ~/.paradev/bin so wrapper scripts intercept agent commands
- * - SUPERSET_PANE_ID: The pane ID (used by notification hooks, session key)
- * - SUPERSET_TAB_ID: The tab ID (parent of pane, used by notification hooks)
- * - SUPERSET_WORKSPACE_ID: The workspace ID (used by notification hooks)
- * - SUPERSET_WORKSPACE_NAME: The workspace name (used by setup/teardown scripts)
- * - SUPERSET_WORKSPACE_PATH: The worktree path (used by setup/teardown scripts)
- * - SUPERSET_ROOT_PATH: The main repo path (used by setup/teardown scripts)
- * - SUPERSET_PORT: The hooks server port for agent completion notifications
+ * - PATH: Prepends ~/.organon/bin so wrapper scripts intercept agent commands
+ * - ORGANON_PANE_ID: The pane ID (used by notification hooks, session key)
+ * - ORGANON_TAB_ID: The tab ID (parent of pane, used by notification hooks)
+ * - ORGANON_WORKSPACE_ID: The workspace ID (used by notification hooks)
+ * - ORGANON_WORKSPACE_NAME: The workspace name (used by setup/teardown scripts)
+ * - ORGANON_WORKSPACE_PATH: The worktree path (used by setup/teardown scripts)
+ * - ORGANON_ROOT_PATH: The main repo path (used by setup/teardown scripts)
+ * - ORGANON_PORT: The hooks server port for agent completion notifications
  */
 export const createTerminalRouter = () => {
 	const registry = getWorkspaceRuntimeRegistry();

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { isSameAppDocument } from "./same-app-document";
 
 const PROD =
-	"file:///Applications/Superset.app/Contents/Resources/app/renderer/index.html#/workspace/1";
+	"file:///Applications/Organon.app/Contents/Resources/app/renderer/index.html#/workspace/1";
 const DEV = "http://localhost:5173/#/workspace/1";
 
 describe("isSameAppDocument", () => {
@@ -11,7 +11,7 @@ describe("isSameAppDocument", () => {
 		expect(
 			isSameAppDocument(
 				PROD,
-				"file:///Applications/Superset.app/Contents/Resources/app/renderer/index.html#/settings",
+				"file:///Applications/Organon.app/Contents/Resources/app/renderer/index.html#/settings",
 			),
 		).toBe(true);
 		expect(isSameAppDocument(DEV, "http://localhost:5173/")).toBe(true);
@@ -23,7 +23,7 @@ describe("isSameAppDocument", () => {
 		expect(
 			isSameAppDocument(
 				PROD,
-				"file:///Applications/Superset.app/Contents/Resources/app/renderer/other.html",
+				"file:///Applications/Organon.app/Contents/Resources/app/renderer/other.html",
 			),
 		).toBe(false);
 		expect(isSameAppDocument(DEV, "file:///tmp/evil.html")).toBe(false);
@@ -31,7 +31,7 @@ describe("isSameAppDocument", () => {
 
 	test("refuses other schemes and origins", () => {
 		expect(isSameAppDocument(PROD, "javascript:alert(1)")).toBe(false);
-		expect(isSameAppDocument(PROD, "superset://auth/callback")).toBe(false);
+		expect(isSameAppDocument(PROD, "organon://auth/callback")).toBe(false);
 		expect(isSameAppDocument(DEV, "http://localhost:5174/")).toBe(false);
 		expect(isSameAppDocument(DEV, "https://localhost:5173/")).toBe(false);
 		expect(isSameAppDocument(DEV, "http://evil.test/")).toBe(false);

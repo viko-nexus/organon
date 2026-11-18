@@ -1,7 +1,7 @@
 import type {
 	SelectPageComment,
 	SelectPageCommentThread,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import type { ElementAnchor } from "./schema";
 
 export interface CommentAuthorRow {

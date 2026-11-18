@@ -1,4 +1,4 @@
-import type { TaskProjectState } from "@superset/db/schema";
+import type { TaskProjectState } from "@organon/db/schema";
 import {
 	StatusIcon,
 	type StatusType,

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+  <defs><path id="ring" d="M29 100 A71 71 0 1 1 171 100 A71 71 0 1 1 29 100"/></defs>
+  <circle cx="100" cy="100" r="93" fill="none" stroke="#B42318" stroke-width="5"/>
+  <circle cx="100" cy="100" r="60" fill="none" stroke="#B42318" stroke-width="2.5"/>
+  <text fill="#B42318" font-family="Cinzel, 'GFS Didot', serif" font-size="17" font-weight="700"><textPath href="#ring" textLength="440" lengthAdjust="spacing">ORGANON • ΟΡΓΑΝΟΝ • ORGANON • ΟΡΓΑΝΟΝ •</textPath></text>
+  <g transform="translate(58 58) scale(0.42) translate(0 6)">
+    <g fill="none" stroke="#B42318" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M36 36 C58 50 56 64 50 84 C44 106 52 128 72 144 C88 159 112 159 128 144 C148 128 156 106 150 84 C144 64 142 50 164 36" stroke-width="14"/>
+      <path d="M44 62 L156 62" stroke-width="12"/>
+      <path d="M84 62 L84 150 M100 62 L100 152 M116 62 L116 150" stroke-width="6"/>
+    </g>
+    <circle cx="34" cy="34" r="9" fill="#B42318"/>
+    <circle cx="166" cy="34" r="9" fill="#B42318"/>
+  </g>
+</svg>

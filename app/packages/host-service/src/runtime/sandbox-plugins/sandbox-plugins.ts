@@ -8,17 +8,17 @@ import {
 	pluginCachePath,
 	writeInstalledPlugins,
 	writePluginTree,
-} from "@superset/agent-setup";
+} from "@organon/agent-setup";
 import {
 	DEFAULT_MARKETPLACE,
 	isOrganizationMarketplace,
 	manifestHasTools,
-} from "@superset/shared/plugins";
+} from "@organon/shared/plugins";
 import {
 	pluginBundleHash,
 	unpackPluginBundle,
-} from "@superset/shared/plugins/bundle";
-import { sandboxPluginsSchema } from "@superset/shared/sandbox/contract";
+} from "@organon/shared/plugins/bundle";
+import { sandboxPluginsSchema } from "@organon/shared/sandbox/contract";
 
 function readManifest(file: string): unknown {
 	try {
@@ -118,19 +118,19 @@ export async function seedSandboxPlugins(
 	env: NodeJS.ProcessEnv = process.env,
 	fetchOrganizationBundle?: (name: string) => Promise<OrganizationPluginBundle>,
 ): Promise<void> {
-	const raw = env.SUPERSET_SANDBOX_PLUGINS;
+	const raw = env.ORGANON_SANDBOX_PLUGINS;
 	if (!raw) return;
 
 	let json: unknown;
 	try {
 		json = JSON.parse(raw);
 	} catch {
-		console.warn("[sandbox] SUPERSET_SANDBOX_PLUGINS is not JSON");
+		console.warn("[sandbox] ORGANON_SANDBOX_PLUGINS is not JSON");
 		return;
 	}
 	const parsed = sandboxPluginsSchema.safeParse(json);
 	if (!parsed.success) {
-		console.warn("[sandbox] SUPERSET_SANDBOX_PLUGINS is not a plugin list");
+		console.warn("[sandbox] ORGANON_SANDBOX_PLUGINS is not a plugin list");
 		return;
 	}
 

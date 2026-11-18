@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import { HiOutlinePlus } from "react-icons/hi2";
 import { useInviteMember } from "renderer/routes/_authenticated/hooks/useInviteMember";
 

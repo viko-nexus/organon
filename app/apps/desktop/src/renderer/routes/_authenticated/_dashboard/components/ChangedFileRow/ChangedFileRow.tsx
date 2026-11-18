@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import type { ComponentProps } from "react";
 import { FileIcon } from "renderer/lib/fileIcons";
 import type { FileStatus } from "renderer/lib/pierreTree";

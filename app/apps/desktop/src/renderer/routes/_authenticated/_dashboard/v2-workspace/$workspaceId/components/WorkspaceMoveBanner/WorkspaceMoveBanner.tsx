@@ -1,12 +1,12 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { toast } from "@superset/ui/sonner";
+import { errorMessage } from "@organon/i18n/errors";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { type ReactNode, useState } from "react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { useWorkspaceMoveProgressStore } from "renderer/routes/_authenticated/_dashboard/stores/workspaceMoveProgressStore";
 import { MOVE_CANCELLED } from "renderer/routes/_authenticated/_dashboard/utils/describeMoveError";
 import { navigateToV2Workspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";

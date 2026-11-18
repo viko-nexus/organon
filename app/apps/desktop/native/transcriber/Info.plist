@@ -3,10 +3,10 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleIdentifier</key>
-	<string>com.superset.desktop.transcriber</string>
+	<string>com.vikonexus.organon.transcriber</string>
 	<key>CFBundleName</key>
-	<string>Superset Transcriber</string>
+	<string>Organon Transcriber</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Paradev uses on-device speech recognition to transcribe dictation in the chat composer.</string>
+	<string>Organon uses on-device speech recognition to transcribe dictation in the chat composer.</string>
 </dict>
 </plist>

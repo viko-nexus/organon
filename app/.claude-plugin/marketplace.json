@@ -1,14 +1,14 @@
 {
-	"name": "superset",
+	"name": "organon",
 	"owner": {
-		"name": "Paradev",
-		"url": "https://paradev.com"
+		"name": "Organon",
+		"url": "https://github.com/viko-nexus/organon"
 	},
 	"plugins": [
 		{
-			"name": "superset",
-			"source": "./plugins/superset",
-			"description": "Use Paradev (formerly Superset) to spawn agents, create workspaces, manage tasks, and schedule automations from Claude Code."
+			"name": "organon",
+			"source": "./plugins/organon",
+			"description": "Use Organon to spawn agents, create workspaces, manage tasks, and schedule automations from Claude Code."
 		}
 	]
 }

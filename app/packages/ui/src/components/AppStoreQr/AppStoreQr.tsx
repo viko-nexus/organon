@@ -1,4 +1,4 @@
-import { COMPANY } from "@superset/shared/constants";
+import { COMPANY } from "@organon/shared/constants";
 import { renderSVG } from "uqr";
 import { cn } from "../../lib/utils";
 

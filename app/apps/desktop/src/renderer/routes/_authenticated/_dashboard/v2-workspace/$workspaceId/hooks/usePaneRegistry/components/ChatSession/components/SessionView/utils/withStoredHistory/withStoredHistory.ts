@@ -1,4 +1,4 @@
-import type { SessionSnapshot, StoredItem } from "@superset/chat/core";
+import type { SessionSnapshot, StoredItem } from "@organon/chat/core";
 
 /**
  * The live chat with the stored history in front of it: every stored item

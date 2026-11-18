@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { BackgroundTask } from "@superset/chat/protocol";
+import type { BackgroundTask } from "@organon/chat/protocol";
 import { collectAgentWork, collectSessionWork } from "./collectAgentWork";
 
 const task = (

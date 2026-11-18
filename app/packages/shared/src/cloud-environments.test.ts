@@ -8,9 +8,9 @@ const withRepos = (id: string, name: string) => ({
 });
 const kiet = withRepos(
 	"11111111-1111-4111-8111-111111111111",
-	"Kiet's Superset",
+	"Kiet's Organon",
 );
-const satya = withRepos("22222222-2222-4222-8222-222222222222", "Superset");
+const satya = withRepos("22222222-2222-4222-8222-222222222222", "Organon");
 const empty = {
 	id: "33333333-3333-4333-8333-333333333333",
 	name: "Empty",
@@ -23,8 +23,8 @@ describe("selectCloudEnvironment", () => {
 	});
 
 	test("does not match a name", () => {
-		expect(selectCloudEnvironment([kiet, satya], "Superset")).toBeUndefined();
-		expect(selectCloudEnvironment([kiet, satya], "superset")).toBeUndefined();
+		expect(selectCloudEnvironment([kiet, satya], "Organon")).toBeUndefined();
+		expect(selectCloudEnvironment([kiet, satya], "organon")).toBeUndefined();
 	});
 
 	test("nothing requested takes the only environment with repositories", () => {

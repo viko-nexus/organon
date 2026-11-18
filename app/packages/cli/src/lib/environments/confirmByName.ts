@@ -1,5 +1,5 @@
 import * as p from "@clack/prompts";
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 
 /**
  * Guards an action that cannot be undone: typing the name in a terminal, or

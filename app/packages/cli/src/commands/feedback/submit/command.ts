@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import os from "node:os";
 import { basename, join } from "node:path";
-import { boolean, CLIError, string } from "@superset/cli-framework";
+import { boolean, CLIError, string } from "@organon/cli-framework";
 import { ApiHttpError } from "../../../lib/api-client";
 import { command } from "../../../lib/command";
 import { env, isDesktopBundled } from "../../../lib/env";
@@ -102,18 +102,18 @@ function appLogPath(): string {
 	const home = os.homedir();
 	switch (process.platform) {
 		case "darwin":
-			return join(home, "Library", "Logs", "Superset", "main.log");
+			return join(home, "Library", "Logs", "Organon", "main.log");
 		case "win32":
 			return join(
 				process.env.APPDATA ?? join(home, "AppData", "Roaming"),
-				"Superset",
+				"Organon",
 				"logs",
 				"main.log",
 			);
 		default:
 			return join(
 				process.env.XDG_CONFIG_HOME ?? join(home, ".config"),
-				"Superset",
+				"Organon",
 				"logs",
 				"main.log",
 			);
@@ -221,7 +221,7 @@ export function planAttachmentUploads(
 
 export default command({
 	description:
-		"Submit feedback privately to the Paradev team (sent from your account so we can reply)",
+		"Submit feedback privately to the Organon team (sent from your account so we can reply)",
 	options: {
 		type: string()
 			.enum("bug", "feature", "general")
@@ -308,7 +308,7 @@ export default command({
 		return {
 			data: { submitted: true, attachments: attachments.length },
 			message:
-				"Feedback sent to the Paradev team. A copy was CC'd to your account email; reply there with any follow-up so it stays on the same thread.",
+				"Feedback sent to the Organon team. A copy was CC'd to your account email; reply there with any follow-up so it stays on the same thread.",
 		};
 	},
 });

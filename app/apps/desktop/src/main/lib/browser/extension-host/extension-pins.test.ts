@@ -10,9 +10,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { runMigrations } from "@superset/shared/sqlite-migrations";
+import { runMigrations } from "@organon/shared/sqlite-migrations";
 import { drizzle } from "drizzle-orm/bun-sqlite";
-// The desktop test preload mocks @superset/local-db, so the real table comes from source.
+// The desktop test preload mocks @organon/local-db, so the real table comes from source.
 import { settings } from "../../../../../../../packages/local-db/src/schema/schema";
 import { createExtensionPins } from "./extension-pins";
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import { NOT_LOGGED_IN } from "../../../lib/resolve-auth";
 import { organizationChanges } from "./command";
 

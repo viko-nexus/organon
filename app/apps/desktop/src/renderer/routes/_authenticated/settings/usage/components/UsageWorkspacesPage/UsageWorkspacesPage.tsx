@@ -1,9 +1,9 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import { Input } from "@superset/ui/input";
-import { Tabs, TabsList, TabsTrigger } from "@superset/ui/tabs";
+import { i18n } from "@organon/i18n";
+import { Input } from "@organon/ui/input";
+import { Tabs, TabsList, TabsTrigger } from "@organon/ui/tabs";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { LuArrowLeft, LuX } from "react-icons/lu";
@@ -46,7 +46,7 @@ const KIND_FILTERS: Array<{ value: KindFilter; label: MessageDescriptor }> = [
 ];
 
 /**
- * A row in the Projects pivot: a real Superset project, or one of two
+ * A row in the Projects pivot: a real Organon project, or one of two
  * catch-alls — "Sessions" (project-less session workspaces, e.g. automation
  * runs) and "No project" (cwds matching nothing in host.db, mostly deleted
  * workspaces' worktrees).

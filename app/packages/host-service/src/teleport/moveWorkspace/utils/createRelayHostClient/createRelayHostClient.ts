@@ -1,4 +1,4 @@
-import { buildHostRoutingKey } from "@superset/shared/host-routing";
+import { buildHostRoutingKey } from "@organon/shared/host-routing";
 import { createTRPCClient, httpLink, type TRPCClient } from "@trpc/client";
 import SuperJSON from "superjson";
 import type { ApiAuthProvider } from "../../../../providers/auth/types";

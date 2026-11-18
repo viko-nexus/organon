@@ -10,7 +10,6 @@ import {
 	captureFatalStartupError,
 	createApp,
 	detachFromLaunchDirectory,
-	initSentry,
 	installProcessSafetyNet,
 	installUpgradeSocketGuard,
 	JwtApiAuthProvider,
@@ -19,12 +18,12 @@ import {
 	resolveBrowserBridgeFromEnv,
 	startTerminalReaper,
 	startVitalsLog,
-} from "@superset/host-service";
+} from "@organon/host-service";
 import {
 	initTerminalBaseEnv,
 	resolveTerminalBaseEnv,
-} from "@superset/host-service/terminal-env";
-import { connectRelay } from "@superset/host-service/tunnel";
+} from "@organon/host-service/terminal-env";
+import { connectRelay } from "@organon/host-service/tunnel";
 import { loadToken } from "lib/trpc/routers/auth/utils/auth-functions";
 import {
 	type HostServiceManifest,
@@ -43,8 +42,6 @@ const MANIFEST_RECLAIM_INTERVAL_MS = 15_000;
 type Server = ReturnType<typeof serve>;
 
 async function main(): Promise<void> {
-	initSentry({ organizationId: env.ORGANIZATION_ID });
-
 	// Whatever directory the app was launched from can be deleted while this
 	// host runs — a workspace worktree, most of all — and a process sitting in
 	// a deleted directory cannot start a worker thread (HOST-SERVICE-5D).
@@ -105,7 +102,7 @@ async function main(): Promise<void> {
 			const { token } = await loadToken();
 			return token ?? env.AUTH_TOKEN;
 		},
-		apiUrl: env.SUPERSET_API_URL,
+		apiUrl: env.ORGANON_API_URL,
 	});
 
 	const { app, injectWebSocket, api, db, dispose, recordUnfinishedChats } =
@@ -113,7 +110,7 @@ async function main(): Promise<void> {
 			config: {
 				organizationId: env.ORGANIZATION_ID,
 				dbPath: env.HOST_DB_PATH,
-				cloudApiUrl: env.SUPERSET_API_URL,
+				cloudApiUrl: env.ORGANON_API_URL,
 				migrationsFolder: env.HOST_MIGRATIONS_FOLDER,
 				allowedOrigins: [
 					`http://localhost:${env.DESKTOP_VITE_PORT}`,

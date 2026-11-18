@@ -80,7 +80,7 @@ function fakes(options: {
 			fetchBranch: {
 				mutate: record("fetchBranch", () => {
 					if (options.fetchFails) throw new Error("fetch failed");
-					return { branch: "superset/teleport-1" };
+					return { branch: "organon/teleport-1" };
 				}),
 			},
 			importChat: { mutate: record("importChat", () => ({})) },
@@ -115,7 +115,7 @@ function fakes(options: {
 		fromHostId: "this-host",
 		repositoryOf: async () => "acme/app",
 		prepare: async () => ({
-			branch: "superset/teleport-1",
+			branch: "organon/teleport-1",
 			chats: [{ chatSessionId: "chat-1" }, { chatSessionId: "chat-2" }],
 		}),
 		releaseChats: async (ids) => {
@@ -174,7 +174,7 @@ describe("beginWorkspaceMove", () => {
 		expect(calls.find(([name]) => name === "createEnqueued")?.[1]).toEqual({
 			id: "new-ws",
 			projectId: "project-1",
-			branch: "superset/teleport-1",
+			branch: "organon/teleport-1",
 			skipBranchPrefix: true,
 			name: "Feature",
 		});
@@ -194,7 +194,7 @@ describe("beginWorkspaceMove", () => {
 		expect(calls[2]?.[1]).toMatchObject({
 			organizationId: "org-1",
 			environmentId: "env-1",
-			branch: "superset/teleport-1",
+			branch: "organon/teleport-1",
 			move: { workspaceMoveId: "move-1", chatSessionIds: ["chat-1", "chat-2"] },
 		});
 		expect(released).toEqual([["chat-2"]]);
@@ -235,7 +235,7 @@ describe("beginWorkspaceMove", () => {
 				name: "a computer on a release without the lookup",
 				options: { destinationProject: "old-host" },
 				destination: { kind: "computer", hostId: "other-host" },
-				message: "Update Paradev on that device to move workspaces to it",
+				message: "Update Organon on that device to move workspaces to it",
 			},
 		] as const;
 		for (const refusal of refusals) {

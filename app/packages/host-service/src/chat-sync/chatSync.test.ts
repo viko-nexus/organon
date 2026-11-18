@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { DurableEnvelope } from "@superset/chat/protocol";
-import { type ChatRuntime, chatSyncState } from "@superset/chat-runtime";
-import { createTestRuntime } from "@superset/chat-runtime/testing";
+import type { DurableEnvelope } from "@organon/chat/protocol";
+import { type ChatRuntime, chatSyncState } from "@organon/chat-runtime";
+import { createTestRuntime } from "@organon/chat-runtime/testing";
 import type { ApiClient } from "../types";
 import { createChatSync } from "./chatSync";
 

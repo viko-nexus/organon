@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { chatSessions, type SelectChatSession } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { chatSessions, type SelectChatSession } from "@organon/db/schema";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import type { SandboxCaller } from "../../../../lib/sandbox/api-credential";

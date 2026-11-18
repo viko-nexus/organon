@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { MOVE_STOPPED_ANSWERING } from "@superset/shared/move-book";
+import { MOVE_STOPPED_ANSWERING } from "@organon/shared/move-book";
 import { describeMoveError, MOVE_CANCELLED } from "./describeMoveError";
 
 describe("describeMoveError", () => {

@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
+import { Input } from "@organon/ui/input";
+import { Label } from "@organon/ui/label";
 import { useEffect, useState } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-registry";

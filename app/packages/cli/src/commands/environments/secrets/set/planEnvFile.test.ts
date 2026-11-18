@@ -5,14 +5,14 @@ describe("planEnvFile", () => {
 	test("skips names the sandbox owns and agent keys, and sets the rest", () => {
 		const plan = planEnvFile([
 			{ key: "PORT", value: "3000" },
-			{ key: "SUPERSET_WORKSPACE_NAME", value: "laptop" },
+			{ key: "ORGANON_WORKSPACE_NAME", value: "laptop" },
 			{ key: "ANTHROPIC_API_KEY", value: "sk-ant" },
 			{ key: "NEON_PROJECT_ID", value: "frosty" },
 		]);
 		expect(plan.set).toEqual([{ key: "NEON_PROJECT_ID", value: "frosty" }]);
 		expect(plan.skipped.map((entry) => entry.key)).toEqual([
 			"PORT",
-			"SUPERSET_WORKSPACE_NAME",
+			"ORGANON_WORKSPACE_NAME",
 			"ANTHROPIC_API_KEY",
 		]);
 	});

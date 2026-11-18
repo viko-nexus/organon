@@ -1,10 +1,10 @@
-import { mintUserJwt } from "@superset/auth/server";
-import { db } from "@superset/db/client";
-import { cloudWorkspaces } from "@superset/db/schema";
+import { mintUserJwt } from "@organon/auth/server";
+import { db } from "@organon/db/client";
+import { cloudWorkspaces } from "@organon/db/schema";
 import {
 	buildHostRoutingKey,
-	SUPERSET_USER_ID_HEADER,
-} from "@superset/shared/host-routing";
+	ORGANON_USER_ID_HEADER,
+} from "@organon/shared/host-routing";
 import { and, eq } from "drizzle-orm";
 import { env } from "../../../../env";
 import { sandboxHostSecretFor } from "../../../../lib/sandbox";
@@ -68,7 +68,7 @@ export async function workspaceHost(args: {
 	const { hostTarget } = await wakeCloudWorkspace(cloud);
 	const headers = {
 		authorization: `Bearer ${await sandboxHostSecretFor(cloud.id)}`,
-		[SUPERSET_USER_ID_HEADER]: args.userId,
+		[ORGANON_USER_ID_HEADER]: args.userId,
 	};
 	return {
 		kind: "cloud",

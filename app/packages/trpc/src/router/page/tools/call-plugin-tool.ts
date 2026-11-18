@@ -14,7 +14,7 @@ export async function callPluginTool(
 	const server = await build(target);
 	const [clientTransport, serverTransport] =
 		InMemoryTransport.createLinkedPair();
-	const client = new Client({ name: "superset-page", version: "1.0.0" });
+	const client = new Client({ name: "organon-page", version: "1.0.0" });
 	try {
 		await Promise.all([
 			server.connect(serverTransport),

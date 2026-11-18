@@ -1,5 +1,5 @@
-import type { RendererContext } from "@superset/panes";
-import { useWorkspaceClient } from "@superset/workspace-client";
+import type { RendererContext } from "@organon/panes";
+import { useWorkspaceClient } from "@organon/workspace-client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";

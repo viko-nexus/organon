@@ -11,7 +11,7 @@ const event = (
 ): Parameters<typeof channelNotificationContent>[0] => ({
 	type: "channel.notify",
 	organizationId: "o",
-	organizationName: "Superset",
+	organizationName: "Organon",
 	channelId: "c",
 	channelName: "eng",
 	messageId: "m",
@@ -26,7 +26,7 @@ const event = (
 describe("channelNotificationContent", () => {
 	test("organization over the channel, then the sender and text", () => {
 		expect(channelNotificationContent(event())).toEqual({
-			title: "Superset",
+			title: "Organon",
 			subtitle: "#eng",
 			body: "Kiet Ho: shipped it",
 		});

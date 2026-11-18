@@ -63,7 +63,7 @@ describe("host.apiToken with a token near expiry", () => {
 		};
 	};
 
-	it("refreshes the expired OAuth token of a host from `superset start`", async () => {
+	it("refreshes the expired OAuth token of a host from `organon start`", async () => {
 		const fresh = jwtExpiringIn(3600);
 		const tokenEndpoint = Bun.serve({
 			port: 0,

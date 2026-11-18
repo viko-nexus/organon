@@ -25,7 +25,7 @@ function resolveWithTwin(env: Record<string, string | undefined>): string {
 	const script = `${buildDefaultAccountResolver(
 		"CLAUDE_CONFIG_DIR",
 		"default-claude-config-dir",
-	)}printf "%s|%s" "\${CLAUDE_CONFIG_DIR:-<unset>}" "\${SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR:-<unset>}"`;
+	)}printf "%s|%s" "\${CLAUDE_CONFIG_DIR:-<unset>}" "\${ORGANON_DEFAULT_CLAUDE_CONFIG_DIR:-<unset>}"`;
 	const cleanEnv: Record<string, string> = { PATH: process.env.PATH ?? "" };
 	for (const [key, value] of Object.entries(env)) {
 		if (value !== undefined) cleanEnv[key] = value;
@@ -40,8 +40,8 @@ function resolveCodexWithTwin(env: Record<string, string | undefined>): string {
 	const script = `${buildDefaultAccountResolver(
 		"CODEX_HOME",
 		"default-codex-home",
-		"SUPERSET_AMBIENT_CODEX_HOME",
-	)}printf "%s|%s" "\${CODEX_HOME:-<unset>}" "\${SUPERSET_DEFAULT_CODEX_HOME:-<unset>}"`;
+		"ORGANON_AMBIENT_CODEX_HOME",
+	)}printf "%s|%s" "\${CODEX_HOME:-<unset>}" "\${ORGANON_DEFAULT_CODEX_HOME:-<unset>}"`;
 	const cleanEnv: Record<string, string> = { PATH: process.env.PATH ?? "" };
 	for (const [key, value] of Object.entries(env)) {
 		if (value !== undefined) cleanEnv[key] = value;
@@ -56,7 +56,7 @@ function makeHome(pointer: string | null): {
 	home: string;
 	profile: string;
 } {
-	const home = mkdtempSync(join(tmpdir(), "superset-resolver-"));
+	const home = mkdtempSync(join(tmpdir(), "organon-resolver-"));
 	const profile = join(home, "profile");
 	mkdirSync(join(home, "state"), { recursive: true });
 	mkdirSync(profile);
@@ -67,23 +67,23 @@ function makeHome(pointer: string | null): {
 }
 
 describe("buildDefaultAccountResolver", () => {
-	it("adopts the pointer in a Paradev terminal with no spawn-time value", () => {
+	it("adopts the pointer in a Organon terminal with no spawn-time value", () => {
 		const { home, profile } = makeHome("");
 		writeFileSync(join(home, "state", "default-claude-config-dir"), profile);
-		expect(
-			resolve({ SUPERSET_TERMINAL_ID: "t1", SUPERSET_HOME_DIR: home }),
-		).toBe(profile);
+		expect(resolve({ ORGANON_TERMINAL_ID: "t1", ORGANON_HOME_DIR: home })).toBe(
+			profile,
+		);
 	});
 
-	it("re-resolves over a stale Paradev-injected value", () => {
+	it("re-resolves over a stale Organon-injected value", () => {
 		const { home, profile } = makeHome(null);
 		writeFileSync(join(home, "state", "default-claude-config-dir"), profile);
 		expect(
 			resolve({
-				SUPERSET_TERMINAL_ID: "t1",
-				SUPERSET_HOME_DIR: home,
+				ORGANON_TERMINAL_ID: "t1",
+				ORGANON_HOME_DIR: home,
 				CLAUDE_CONFIG_DIR: "/tmp/old-spawn-time-default",
-				SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR: "/tmp/old-spawn-time-default",
+				ORGANON_DEFAULT_CLAUDE_CONFIG_DIR: "/tmp/old-spawn-time-default",
 			}),
 		).toBe(profile);
 	});
@@ -93,10 +93,10 @@ describe("buildDefaultAccountResolver", () => {
 		writeFileSync(join(home, "state", "default-claude-config-dir"), profile);
 		expect(
 			resolveWithTwin({
-				SUPERSET_TERMINAL_ID: "t1",
-				SUPERSET_HOME_DIR: home,
+				ORGANON_TERMINAL_ID: "t1",
+				ORGANON_HOME_DIR: home,
 				CLAUDE_CONFIG_DIR: "/tmp/old-spawn-time-default",
-				SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR: "/tmp/old-spawn-time-default",
+				ORGANON_DEFAULT_CLAUDE_CONFIG_DIR: "/tmp/old-spawn-time-default",
 			}),
 		).toBe(`${profile}|${profile}`);
 	});
@@ -105,10 +105,10 @@ describe("buildDefaultAccountResolver", () => {
 		const { home, profile } = makeHome("");
 		expect(
 			resolve({
-				SUPERSET_TERMINAL_ID: "t1",
-				SUPERSET_HOME_DIR: home,
+				ORGANON_TERMINAL_ID: "t1",
+				ORGANON_HOME_DIR: home,
 				CLAUDE_CONFIG_DIR: profile,
-				SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR: profile,
+				ORGANON_DEFAULT_CLAUDE_CONFIG_DIR: profile,
 			}),
 		).toBe("<unset>");
 	});
@@ -117,10 +117,10 @@ describe("buildDefaultAccountResolver", () => {
 		const { home, profile } = makeHome("");
 		expect(
 			resolveWithTwin({
-				SUPERSET_TERMINAL_ID: "t1",
-				SUPERSET_HOME_DIR: home,
+				ORGANON_TERMINAL_ID: "t1",
+				ORGANON_HOME_DIR: home,
 				CLAUDE_CONFIG_DIR: profile,
-				SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR: profile,
+				ORGANON_DEFAULT_CLAUDE_CONFIG_DIR: profile,
 			}),
 		).toBe("<unset>|<unset>");
 	});
@@ -131,11 +131,11 @@ describe("buildDefaultAccountResolver", () => {
 		writeFileSync(join(home, "state", "default-codex-home"), "");
 		expect(
 			resolveCodexWithTwin({
-				SUPERSET_TERMINAL_ID: "t1",
-				SUPERSET_HOME_DIR: home,
+				ORGANON_TERMINAL_ID: "t1",
+				ORGANON_HOME_DIR: home,
 				CODEX_HOME: profile,
-				SUPERSET_DEFAULT_CODEX_HOME: profile,
-				SUPERSET_AMBIENT_CODEX_HOME: ambient,
+				ORGANON_DEFAULT_CODEX_HOME: profile,
+				ORGANON_AMBIENT_CODEX_HOME: ambient,
 			}),
 		).toBe(`${ambient}|${ambient}`);
 	});
@@ -146,11 +146,11 @@ describe("buildDefaultAccountResolver", () => {
 		writeFileSync(join(home, "state", "default-codex-home"), profile);
 		expect(
 			resolveCodexWithTwin({
-				SUPERSET_TERMINAL_ID: "t1",
-				SUPERSET_HOME_DIR: home,
+				ORGANON_TERMINAL_ID: "t1",
+				ORGANON_HOME_DIR: home,
 				CODEX_HOME: ambient,
-				SUPERSET_DEFAULT_CODEX_HOME: ambient,
-				SUPERSET_AMBIENT_CODEX_HOME: ambient,
+				ORGANON_DEFAULT_CODEX_HOME: ambient,
+				ORGANON_AMBIENT_CODEX_HOME: ambient,
 			}),
 		).toBe(`${profile}|${profile}`);
 	});
@@ -160,36 +160,36 @@ describe("buildDefaultAccountResolver", () => {
 		writeFileSync(join(home, "state", "default-claude-config-dir"), profile);
 		expect(
 			resolve({
-				SUPERSET_TERMINAL_ID: "t1",
-				SUPERSET_HOME_DIR: home,
+				ORGANON_TERMINAL_ID: "t1",
+				ORGANON_HOME_DIR: home,
 				CLAUDE_CONFIG_DIR: "/tmp/user-picked-this",
-				SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR: profile,
+				ORGANON_DEFAULT_CLAUDE_CONFIG_DIR: profile,
 			}),
 		).toBe("/tmp/user-picked-this");
 	});
 
-	it("does nothing outside Paradev terminals", () => {
+	it("does nothing outside Organon terminals", () => {
 		const { home, profile } = makeHome(null);
 		writeFileSync(join(home, "state", "default-claude-config-dir"), profile);
-		expect(resolve({ SUPERSET_HOME_DIR: home })).toBe("<unset>");
+		expect(resolve({ ORGANON_HOME_DIR: home })).toBe("<unset>");
 	});
 
 	it("does nothing when the pointer file is missing (older host build)", () => {
 		const { home } = makeHome(null);
 		expect(
 			resolve({
-				SUPERSET_TERMINAL_ID: "t1",
-				SUPERSET_HOME_DIR: home,
+				ORGANON_TERMINAL_ID: "t1",
+				ORGANON_HOME_DIR: home,
 				CLAUDE_CONFIG_DIR: "/tmp/spawn-time",
-				SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR: "/tmp/spawn-time",
+				ORGANON_DEFAULT_CLAUDE_CONFIG_DIR: "/tmp/spawn-time",
 			}),
 		).toBe("/tmp/spawn-time");
 	});
 
 	it("ignores a pointer at a vanished dir instead of booting signed out", () => {
 		const { home } = makeHome("/tmp/deleted-profile-dir-that-is-gone");
-		expect(
-			resolve({ SUPERSET_TERMINAL_ID: "t1", SUPERSET_HOME_DIR: home }),
-		).toBe("<unset>");
+		expect(resolve({ ORGANON_TERMINAL_ID: "t1", ORGANON_HOME_DIR: home })).toBe(
+			"<unset>",
+		);
 	});
 });

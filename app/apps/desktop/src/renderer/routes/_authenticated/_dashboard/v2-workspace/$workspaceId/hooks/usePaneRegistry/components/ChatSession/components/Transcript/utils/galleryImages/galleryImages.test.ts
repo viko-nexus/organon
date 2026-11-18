@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { TranscriptRow } from "../transcriptRows";
 import { galleryImageId, galleryImages } from "./galleryImages";
 
-const DIR = ".superset/attachments";
+const DIR = ".organon/attachments";
 
 function userRow(id: string, text: string): TranscriptRow {
 	return {

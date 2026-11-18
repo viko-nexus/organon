@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
+import { errorMessage } from "@organon/i18n/errors";
+import { isMissingProcedureError } from "@organon/shared/missing-procedure-error";
 import { useNavigate } from "@tanstack/react-router";
 import { useMoveWorkspaceToCloud } from "../../../../hooks/useMoveWorkspaceToCloud";
 import { useMoveWorkspaceToComputer } from "../../../../hooks/useMoveWorkspaceToComputer";

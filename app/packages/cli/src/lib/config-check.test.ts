@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkConfig, checkConfigFile } from "./config-check";
 
-const PATH = "/home/user/.superset/config.json";
+const PATH = "/home/user/.organon/config.json";
 const NOW = 1_000_000;
 
 const check = (config: unknown) =>
@@ -75,7 +75,7 @@ describe("checkConfig", () => {
 			{
 				severity: "warning",
 				message:
-					'`auth.expiresAt` is in the past and there is no refresh token: the next command fails with "Session expired" (run: superset auth login)',
+					'`auth.expiresAt` is in the past and there is no refresh token: the next command fails with "Session expired" (run: organon auth login)',
 			},
 		]);
 	});
@@ -130,7 +130,7 @@ describe("checkConfig", () => {
 			},
 		});
 		expect(result.issues.map((i) => i.message)).toEqual([
-			"`auth.refreshStartedAt` is in the future: if it is more than 5 minutes ahead, the next command drops the refresh token (run: superset auth login)",
+			"`auth.refreshStartedAt` is in the future: if it is more than 5 minutes ahead, the next command drops the refresh token (run: organon auth login)",
 		]);
 	});
 
@@ -194,7 +194,7 @@ describe("checkConfig", () => {
 			{
 				severity: "warning",
 				message:
-					"`apiKey` does not look like a Paradev API key (expected an sk_ prefix)",
+					"`apiKey` does not look like a Organon API key (expected an sk_ prefix)",
 			},
 		]);
 	});
@@ -244,7 +244,7 @@ describe("checkConfig", () => {
 			{
 				severity: "warning",
 				message:
-					"No `auth` or `apiKey`: this file holds no login (run: superset auth login)",
+					"No `auth` or `apiKey`: this file holds no login (run: organon auth login)",
 			},
 		]);
 	});
@@ -260,7 +260,7 @@ describe("checkConfig", () => {
 });
 
 describe("checkConfigFile", () => {
-	const dir = mkdtempSync(join(tmpdir(), "superset-config-check-"));
+	const dir = mkdtempSync(join(tmpdir(), "organon-config-check-"));
 	afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 	it("treats a missing file as not existing", () => {

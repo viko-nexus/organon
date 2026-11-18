@@ -1,8 +1,8 @@
-import type { SessionConfigOption } from "@superset/chat/protocol";
+import type { SessionConfigOption } from "@organon/chat/protocol";
 import type {
 	AgentEffortOption,
 	AgentModelSupport,
-} from "@superset/shared/agent-models";
+} from "@organon/shared/agent-models";
 
 export const AGENT_DEFAULT_OPTION_ID = "__agent_default__";
 export const LAUNCH_MODEL_OPTION_ID = "model";

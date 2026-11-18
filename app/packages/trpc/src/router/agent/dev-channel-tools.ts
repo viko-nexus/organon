@@ -1,4 +1,4 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	actors,
 	agents,
@@ -9,7 +9,7 @@ import {
 	taskStatuses,
 	tasks,
 	users,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { z } from "zod";

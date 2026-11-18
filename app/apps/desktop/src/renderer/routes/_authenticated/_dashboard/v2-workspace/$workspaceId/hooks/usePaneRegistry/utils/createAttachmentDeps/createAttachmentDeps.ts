@@ -1,4 +1,4 @@
-import type { workspaceTrpc } from "@superset/workspace-client";
+import type { workspaceTrpc } from "@organon/workspace-client";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { fileToBase64 } from "renderer/lib/file-to-base64";
 import { electronTrpcClient } from "renderer/lib/trpc-client";

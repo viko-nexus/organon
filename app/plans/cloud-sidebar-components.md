@@ -1,8 +1,8 @@
 # Cloud sidebar components
 
 The cloud section of the desktop sidebar, broken into components that each have a Storybook story.
-The visual spec is the Superset page "Cloud workspaces"
-(https://app.superset.sh/page/cloud-row-states-nmkrlp, Sidebar tab); every story should match a
+The visual spec is the Organon page "Cloud workspaces"
+(http://127.0.0.1:4890/page/cloud-row-states-nmkrlp, Sidebar tab); every story should match a
 section of it.
 
 ## Rules

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { SelectChannel, SelectChannelMember } from "@superset/db/schema";
+import type { SelectChannel, SelectChannelMember } from "@organon/db/schema";
 import {
 	type ChannelAccess,
 	canManage,

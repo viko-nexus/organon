@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import {
 	getDefaultSeedPresets,
 	getPresetById,
-} from "@superset/shared/host-agent-presets";
+} from "@organon/shared/host-agent-presets";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
@@ -62,10 +62,10 @@ describe("agentConfigsRouter", () => {
 			expect(result.map((row) => row.order)).toEqual(DEFAULT_PRESET_ORDERS);
 		});
 
-		it("does not seed Paradev", async () => {
+		it("does not seed Organon", async () => {
 			const caller = createCaller();
 			const result = await caller.list();
-			expect(result.find((row) => row.presetId === "superset")).toBeUndefined();
+			expect(result.find((row) => row.presetId === "organon")).toBeUndefined();
 		});
 
 		it("does not seed pdev, which a feature flag gates", async () => {

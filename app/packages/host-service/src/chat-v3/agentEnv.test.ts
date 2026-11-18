@@ -28,27 +28,26 @@ function createTestDb(): HostDb {
 }
 
 describe("buildChatAgentEnv", () => {
-	// setDefaultAccountSelection publishes pointer files under SUPERSET_HOME_DIR.
+	// setDefaultAccountSelection publishes pointer files under ORGANON_HOME_DIR.
 	let previousHome: string | undefined;
 	let previousRunMode: string | undefined;
 	let home = "";
 	const defaultDir = tmpdir();
 
 	beforeEach(() => {
-		previousHome = process.env.SUPERSET_HOME_DIR;
-		previousRunMode = process.env.SUPERSET_HOST_RUN_MODE;
-		process.env.SUPERSET_HOST_RUN_MODE = "local";
+		previousHome = process.env.ORGANON_HOME_DIR;
+		previousRunMode = process.env.ORGANON_HOST_RUN_MODE;
+		process.env.ORGANON_HOST_RUN_MODE = "local";
 		home = mkdtempSync(join(tmpdir(), "chat-agent-env-"));
-		process.env.SUPERSET_HOME_DIR = home;
+		process.env.ORGANON_HOME_DIR = home;
 		initTerminalBaseEnv({ PATH: "/usr/bin", ANTHROPIC_API_KEY: "sk-ambient" });
 	});
 
 	afterEach(() => {
-		if (previousHome === undefined) delete process.env.SUPERSET_HOME_DIR;
-		else process.env.SUPERSET_HOME_DIR = previousHome;
-		if (previousRunMode === undefined)
-			delete process.env.SUPERSET_HOST_RUN_MODE;
-		else process.env.SUPERSET_HOST_RUN_MODE = previousRunMode;
+		if (previousHome === undefined) delete process.env.ORGANON_HOME_DIR;
+		else process.env.ORGANON_HOME_DIR = previousHome;
+		if (previousRunMode === undefined) delete process.env.ORGANON_HOST_RUN_MODE;
+		else process.env.ORGANON_HOST_RUN_MODE = previousRunMode;
 		resetManagedEnvForTests();
 		rmSync(home, { recursive: true, force: true });
 		resetTerminalBaseEnvForTests();
@@ -96,7 +95,7 @@ describe("buildChatAgentEnv", () => {
 		seed(db);
 		const env = await build(db, PERSONAL);
 		expect(env.CLAUDE_CONFIG_DIR).toBe("/profiles/personal");
-		expect(env.SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR).toBe(defaultDir);
+		expect(env.ORGANON_DEFAULT_CLAUDE_CONFIG_DIR).toBe(defaultDir);
 		expect(env.ANTHROPIC_API_KEY).toBe("sk-own");
 	});
 
@@ -116,7 +115,7 @@ describe("buildChatAgentEnv", () => {
 	});
 
 	it("drops the sandbox sign-in when the config brings its own key", async () => {
-		process.env.SUPERSET_HOST_RUN_MODE = "sandbox";
+		process.env.ORGANON_HOST_RUN_MODE = "sandbox";
 		await setManagedEnv({});
 		initTerminalBaseEnv({
 			PATH: "/usr/bin",

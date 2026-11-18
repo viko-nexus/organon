@@ -1,5 +1,5 @@
-import { userMessageText } from "@superset/chat/core";
-import type { UserMessage } from "@superset/chat/protocol";
+import { userMessageText } from "@organon/chat/core";
+import type { UserMessage } from "@organon/chat/protocol";
 import type { ReaderPosition } from "../../../../../../utils/carriedReaderPosition";
 import type { TranscriptRow } from "../../../../utils/transcriptRows";
 

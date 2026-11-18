@@ -1,4 +1,4 @@
-import { boolean, string } from "@superset/cli-framework";
+import { boolean, string } from "@organon/cli-framework";
 import { command } from "../../../../lib/command";
 
 export default command({

@@ -1,4 +1,4 @@
-import { db, dbWs } from "@superset/db/client";
+import { db, dbWs } from "@organon/db/client";
 import {
 	channelMembers,
 	channels,
@@ -7,9 +7,9 @@ import {
 	taskStatuses,
 	tasks,
 	users,
-} from "@superset/db/schema";
-import { findOrgMembership } from "@superset/db/utils";
-import { pickEntityColor } from "@superset/shared/entity-colors";
+} from "@organon/db/schema";
+import { findOrgMembership } from "@organon/db/utils";
+import { pickEntityColor } from "@organon/shared/entity-colors";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";

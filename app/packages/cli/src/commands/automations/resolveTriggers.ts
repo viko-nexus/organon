@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
-import { CLIError } from "@superset/cli-framework";
+import { CLIError } from "@organon/cli-framework";
 import {
 	type DraftTrigger,
 	draftTriggerSchema,
-} from "@superset/shared/automation-triggers";
+} from "@organon/shared/automation-triggers";
 
 const HINT =
-	'Expected a JSON array of {config: {...}}, e.g. [{"config":{"kind":"slack","event":"reaction_added","channels":{"mode":"list","ids":["C123"]},"emoji":{"mode":"list","ids":["bug"]},"actor":{"mode":"any"}}}]. Run `superset automations trigger-options --group slack` to resolve ids.';
+	'Expected a JSON array of {config: {...}}, e.g. [{"config":{"kind":"slack","event":"reaction_added","channels":{"mode":"list","ids":["C123"]},"emoji":{"mode":"list","ids":["bug"]},"actor":{"mode":"any"}}}]. Run `organon automations trigger-options --group slack` to resolve ids.';
 
 export function resolveTriggers(options: {
 	triggers?: string | null;

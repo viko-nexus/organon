@@ -3,13 +3,13 @@ import {
 	deriveChildrenByParent,
 	deriveTimeline,
 	type SessionSnapshot,
-} from "@superset/chat/core";
+} from "@organon/chat/core";
 import type {
 	ApprovalRequest,
 	Decision,
 	Item,
 	ToolCall,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { pageLinkFinder } from "../../../../../../utils/pageLinks";
 import { NestedItemsProvider } from "../../providers/NestedItemsProvider";
@@ -81,7 +81,7 @@ function renderTranscript(
 			deriveTimeline(snapshot, { nestChildItems: true }),
 			[],
 			new Set(),
-			pageLinkFinder("https://app.superset.sh"),
+			pageLinkFinder("http://127.0.0.1:4890"),
 			new Set(),
 			(each) => subagentLines(each, childrenByParent.get(each.id)) !== null,
 		),

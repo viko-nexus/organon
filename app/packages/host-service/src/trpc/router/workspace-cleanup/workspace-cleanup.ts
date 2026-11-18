@@ -1,5 +1,5 @@
 import { rm } from "node:fs/promises";
-import { sanitizePromptForPty } from "@superset/shared/agent-prompt-launch";
+import { sanitizePromptForPty } from "@organon/shared/agent-prompt-launch";
 import { TRPCError } from "@trpc/server";
 import { eq, isNull } from "drizzle-orm";
 import { z } from "zod";
@@ -529,7 +529,7 @@ async function runDestroyPhases(
 		});
 		const repoMissing = isMissingPath(project.repoPath);
 		if (repoMissing && !worktreeRemoved) {
-			// The project repo was moved or deleted outside Superset: there is
+			// The project repo was moved or deleted outside Organon: there is
 			// no repository to run `git worktree remove` in, and the worktree's
 			// gitdir pointer is already dead, so no retry can ever succeed.
 			// Only a genuine ENOENT takes this branch — a repo this process

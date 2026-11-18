@@ -1,5 +1,5 @@
 import { useActiveDeviceClient } from "@expo/hub-client";
-import { workspaceTrpc } from "@superset/workspace-client";
+import { workspaceTrpc } from "@organon/workspace-client";
 import type { ReactNode } from "react";
 import { DeviceView } from "../../../DeviceView";
 import { deviceKey } from "../../utils/deviceKey";

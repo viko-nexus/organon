@@ -1,4 +1,4 @@
-import type { ToolCall, ToolKind } from "@superset/chat/protocol";
+import type { ToolCall, ToolKind } from "@organon/chat/protocol";
 import { effectiveToolKind } from "../../../../../../utils/shellIntent";
 
 const TIE_ORDER: readonly ToolKind[] = [

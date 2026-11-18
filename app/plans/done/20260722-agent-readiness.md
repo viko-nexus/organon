@@ -4,7 +4,7 @@ Round 1 shipped 2026-07-22 against the [orank scan](https://ora.ai/score/superse
 
 Context for future scan-chasing: AI assistants refer ~200 visitors/mo (~0.25% of traffic, measured 2026-07-23), so this workstream is insurance + agent product polish, not a growth lever. The score-moving levers left are external (Wikipedia/Wikidata, skills.sh, ChatGPT directory, PyPI SDK) and orank's own category classifier (we're classified "AI & ML"; "Developer Tools" would give us saner brand queries).
 
-**Growth** = how much this helps agents/AI search find, cite, and use Superset. **Debt** = ongoing maintenance risk.
+**Growth** = how much this helps agents/AI search find, cite, and use Organon. **Debt** = ongoing maintenance risk.
 
 ## Shipped
 

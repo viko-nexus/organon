@@ -4,7 +4,7 @@ import { homedir, tmpdir } from "node:os";
  * Moves the process off the directory it was launched from.
  *
  * host-service inherits its working directory from whoever started it — the
- * shell `superset start` ran in, the desktop app's own — and it outlives that
+ * shell `organon start` ran in, the desktop app's own — and it outlives that
  * directory: deleting a workspace deletes a worktree, which is exactly where
  * someone starts a host from. Nothing here needs it. Every path the host
  * touches arrives absolute, from its config or from the request, and every

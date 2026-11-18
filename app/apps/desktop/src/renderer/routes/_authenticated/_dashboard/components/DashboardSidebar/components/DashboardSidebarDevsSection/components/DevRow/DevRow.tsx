@@ -1,5 +1,5 @@
-import type { RouterOutputs } from "@superset/trpc";
-import { cn } from "@superset/ui/utils";
+import type { RouterOutputs } from "@organon/trpc";
+import { cn } from "@organon/ui/utils";
 import { DevAvatar } from "renderer/routes/_authenticated/_dashboard/components/DevAvatar";
 
 type SidebarDev = RouterOutputs["agent"]["list"][number];

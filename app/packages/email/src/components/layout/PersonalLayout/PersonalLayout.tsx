@@ -1,3 +1,4 @@
+import { COMPANY } from "@organon/shared/constants";
 import {
 	Body,
 	Container,
@@ -9,7 +10,6 @@ import {
 	Text,
 } from "@react-email/components";
 import { Tailwind } from "@react-email/tailwind";
-import { COMPANY } from "@superset/shared/constants";
 import type { ReactNode } from "react";
 import { emailTheme } from "../EmailLayout";
 

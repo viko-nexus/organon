@@ -1,10 +1,10 @@
 "use client";
 
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import type { PresenceVisitor } from "@superset/shared/page-presence";
-import { AvatarStack } from "@superset/ui/atoms/AvatarStack";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+import { useFormat } from "@organon/i18n/react";
+import type { PresenceVisitor } from "@organon/shared/page-presence";
+import { AvatarStack } from "@organon/ui/atoms/AvatarStack";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 
 interface PresenceOverflowProps {
 	people: PresenceVisitor[];

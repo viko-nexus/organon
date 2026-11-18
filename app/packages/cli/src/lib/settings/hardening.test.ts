@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { readThemeState } from "./app-state";
 import { readHostGitSettings, writeHostGitSetting } from "./host-settings";
 import { readSettingsRow, writeSetting } from "./local-settings";
-import { createLocalSettingsDb, withTempSupersetHome } from "./test-helpers";
+import { createLocalSettingsDb, withTempOrganonHome } from "./test-helpers";
 
-const home = withTempSupersetHome("superset-cli-hardening-");
+const home = withTempOrganonHome("organon-cli-hardening-");
 const createLocalDb = (rowId?: number) =>
 	createLocalSettingsDb(home.dir, rowId);
 

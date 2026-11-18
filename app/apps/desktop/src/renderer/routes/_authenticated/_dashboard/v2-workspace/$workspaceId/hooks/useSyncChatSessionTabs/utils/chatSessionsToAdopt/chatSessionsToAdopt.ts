@@ -1,5 +1,5 @@
-import { presetForAcpHarness } from "@superset/chat/core";
-import type { Tab } from "@superset/panes";
+import { presetForAcpHarness } from "@organon/chat/core";
+import type { Tab } from "@organon/panes";
 import type { ChatPaneData, PaneViewerData } from "../../../../types";
 import {
 	isChatSessionClosed,

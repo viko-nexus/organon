@@ -1,6 +1,6 @@
-import type { PresenceVisitor } from "@superset/shared/page-presence";
-import { realtimeWorkspacePresencePath } from "@superset/shared/realtime";
-import { useJoinPresence, usePresenceVisitors } from "@superset/ui/presence";
+import type { PresenceVisitor } from "@organon/shared/page-presence";
+import { realtimeWorkspacePresencePath } from "@organon/shared/realtime";
+import { useJoinPresence, usePresenceVisitors } from "@organon/ui/presence";
 import { useCallback } from "react";
 import { env } from "renderer/env.renderer";
 import { ensureFreshJwt } from "renderer/lib/auth-client";

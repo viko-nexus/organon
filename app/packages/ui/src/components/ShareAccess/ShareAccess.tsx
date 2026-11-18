@@ -1,8 +1,8 @@
 "use client";
 
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { effectiveRole, sortGrantees } from "@superset/shared/sharing";
+import { errorMessage } from "@organon/i18n/errors";
+import { effectiveRole, sortGrantees } from "@organon/shared/sharing";
 import { Check, Link2 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "../ui/button";

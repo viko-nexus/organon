@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { acpHarnessForPreset } from "@superset/chat/core";
-import { errorMessage } from "@superset/i18n/errors";
-import { toast } from "@superset/ui/sonner";
+import { acpHarnessForPreset } from "@organon/chat/core";
+import { errorMessage } from "@organon/i18n/errors";
+import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useResolveAcpChatEnabled } from "renderer/hooks/useAcpChatEnabled";
@@ -44,7 +44,7 @@ export function useCreateAgentSession() {
 			toast.error(t({ message: "Host service is not running" }));
 			return false;
 		}
-		const terminalAgents = agents.filter((agent) => agent.id !== "superset");
+		const terminalAgents = agents.filter((agent) => agent.id !== "organon");
 		const stored = window.localStorage.getItem(AGENT_STORAGE_KEY);
 		const choice =
 			terminalAgents.find(

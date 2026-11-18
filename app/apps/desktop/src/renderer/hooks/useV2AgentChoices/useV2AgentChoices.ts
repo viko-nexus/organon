@@ -1,4 +1,4 @@
-import { resolveAgentLaunchPresetId } from "@superset/shared/agent-models";
+import { resolveAgentLaunchPresetId } from "@organon/shared/agent-models";
 import { useMemo } from "react";
 import type { AgentSelectAgent } from "renderer/components/AgentSelect";
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";

@@ -1,8 +1,8 @@
-import type { MergeMethod } from "@superset/shared/pull-request-merge-methods";
+import type { MergeMethod } from "@organon/shared/pull-request-merge-methods";
 import {
 	type PullRequestStack,
 	stackMergeTargets,
-} from "@superset/shared/pull-request-stack";
+} from "@organon/shared/pull-request-stack";
 import type {
 	AsyncMergeRequest,
 	BackgroundMergeOutcome,

@@ -23,14 +23,14 @@ import { pathToFileURL } from "node:url";
 
 const TEST_ROOT = path.join(
 	tmpdir(),
-	`superset-agent-wrappers-${process.pid}-${Date.now()}`,
+	`organon-agent-wrappers-${process.pid}-${Date.now()}`,
 );
-const TEST_SUPERSET_HOME_DIR = path.join(TEST_ROOT, "superset");
-const TEST_BIN_DIR = path.join(TEST_SUPERSET_HOME_DIR, "bin");
-const TEST_HOOKS_DIR = path.join(TEST_SUPERSET_HOME_DIR, "hooks");
+const TEST_ORGANON_HOME_DIR = path.join(TEST_ROOT, "organon");
+const TEST_BIN_DIR = path.join(TEST_ORGANON_HOME_DIR, "bin");
+const TEST_HOOKS_DIR = path.join(TEST_ORGANON_HOME_DIR, "hooks");
 const TEST_HOME_DIR = path.join(TEST_ROOT, "home");
 
-const originalSupersetHomeDir = process.env.SUPERSET_HOME_DIR;
+const originalOrganonHomeDir = process.env.ORGANON_HOME_DIR;
 const originalHome = process.env.HOME;
 
 let managedClaudeHookCommand: string;
@@ -40,7 +40,7 @@ let managedCodexHookCommand: string;
 let managedMastraHookCommand: string;
 
 beforeAll(() => {
-	process.env.SUPERSET_HOME_DIR = TEST_SUPERSET_HOME_DIR;
+	process.env.ORGANON_HOME_DIR = TEST_ORGANON_HOME_DIR;
 	process.env.HOME = TEST_HOME_DIR;
 	managedClaudeHookCommand = getClaudeManagedHookCommand();
 	managedArtifactGuardCommand = getManagedArtifactGuardHookCommand();
@@ -50,10 +50,10 @@ beforeAll(() => {
 });
 
 afterAll(() => {
-	if (originalSupersetHomeDir === undefined) {
-		delete process.env.SUPERSET_HOME_DIR;
+	if (originalOrganonHomeDir === undefined) {
+		delete process.env.ORGANON_HOME_DIR;
 	} else {
-		process.env.SUPERSET_HOME_DIR = originalSupersetHomeDir;
+		process.env.ORGANON_HOME_DIR = originalOrganonHomeDir;
 	}
 	if (originalHome === undefined) {
 		delete process.env.HOME;
@@ -119,7 +119,7 @@ function requireContent(content: string | null): string {
 }
 
 describe("agent-wrappers opencode", () => {
-	const originalTerminalId = process.env.SUPERSET_TERMINAL_ID;
+	const originalTerminalId = process.env.ORGANON_TERMINAL_ID;
 	// Written and imported once. A fresh file per test used to be the way to get
 	// a fresh module, but only the first dynamic import out of this directory
 	// ever resolved — the rest died on "Cannot find module" for a file that was
@@ -132,7 +132,7 @@ describe("agent-wrappers opencode", () => {
 		(...args: unknown[]) => Promise<unknown> | unknown
 	>;
 	let pluginModule: Promise<{
-		SupersetNotifyPlugin: (input: unknown) => Promise<OpenCodeHooks>;
+		OrganonNotifyPlugin: (input: unknown) => Promise<OpenCodeHooks>;
 	}>;
 
 	const loadOpenCodePlugin = async () => {
@@ -148,24 +148,24 @@ describe("agent-wrappers opencode", () => {
 	beforeEach(() => {
 		delete (
 			globalThis as typeof globalThis & {
-				__supersetOpencodeNotifyPluginV11?: boolean;
+				__organonOpencodeNotifyPluginV11?: boolean;
 			}
-		).__supersetOpencodeNotifyPluginV11;
+		).__organonOpencodeNotifyPluginV11;
 	});
 
 	afterEach(() => {
 		if (originalTerminalId === undefined) {
-			delete process.env.SUPERSET_TERMINAL_ID;
+			delete process.env.ORGANON_TERMINAL_ID;
 		} else {
-			process.env.SUPERSET_TERMINAL_ID = originalTerminalId;
+			process.env.ORGANON_TERMINAL_ID = originalTerminalId;
 		}
 	});
 
 	it("reports a session error as Failed with its error message", async () => {
-		process.env.SUPERSET_TERMINAL_ID = "terminal-1";
-		const { SupersetNotifyPlugin } = await loadOpenCodePlugin();
+		process.env.ORGANON_TERMINAL_ID = "terminal-1";
+		const { OrganonNotifyPlugin } = await loadOpenCodePlugin();
 		const notifications: unknown[] = [];
-		const hooks = await SupersetNotifyPlugin({
+		const hooks = await OrganonNotifyPlugin({
 			$: (
 				_parts: TemplateStringsArray,
 				_notifyPath: string,
@@ -207,10 +207,10 @@ describe("agent-wrappers opencode", () => {
 		"permission.asked",
 		"question.asked",
 	])("notifies for the current %s event", async (eventType) => {
-		process.env.SUPERSET_TERMINAL_ID = "terminal-1";
-		const { SupersetNotifyPlugin } = await loadOpenCodePlugin();
+		process.env.ORGANON_TERMINAL_ID = "terminal-1";
+		const { OrganonNotifyPlugin } = await loadOpenCodePlugin();
 		const notifications: string[] = [];
-		const hooks = await SupersetNotifyPlugin({
+		const hooks = await OrganonNotifyPlugin({
 			$: (
 				_parts: TemplateStringsArray,
 				_notifyPath: string,
@@ -238,10 +238,10 @@ describe("agent-wrappers opencode", () => {
 	});
 
 	it("retains legacy permission.ask using the tracked root when the input omits its ID", async () => {
-		process.env.SUPERSET_TERMINAL_ID = "terminal-1";
-		const { SupersetNotifyPlugin } = await loadOpenCodePlugin();
+		process.env.ORGANON_TERMINAL_ID = "terminal-1";
+		const { OrganonNotifyPlugin } = await loadOpenCodePlugin();
 		const notifications: unknown[] = [];
-		const hooks = await SupersetNotifyPlugin({
+		const hooks = await OrganonNotifyPlugin({
 			$: (
 				_parts: TemplateStringsArray,
 				_notifyPath: string,
@@ -263,11 +263,11 @@ describe("agent-wrappers opencode", () => {
 	});
 
 	it("carries the root session through lifecycle events without accepting child or competing sessions", async () => {
-		process.env.SUPERSET_TERMINAL_ID = "terminal-1";
-		const { SupersetNotifyPlugin } = await loadOpenCodePlugin();
+		process.env.ORGANON_TERMINAL_ID = "terminal-1";
+		const { OrganonNotifyPlugin } = await loadOpenCodePlugin();
 		const notifications: unknown[] = [];
 		const commands: string[] = [];
-		const hooks = await SupersetNotifyPlugin({
+		const hooks = await OrganonNotifyPlugin({
 			$: (
 				parts: TemplateStringsArray,
 				_notifyPath: string,
@@ -318,18 +318,18 @@ describe("agent-wrappers opencode", () => {
 		);
 		expect(
 			commands.every((command) =>
-				command.includes("SUPERSET_HOOK_HARNESS=opencode"),
+				command.includes("ORGANON_HOOK_HARNESS=opencode"),
 			),
 		).toBe(true);
 	});
 
 	it("orders root replacement and legacy permissions behind an in-flight deletion", async () => {
-		process.env.SUPERSET_TERMINAL_ID = "terminal-1";
-		const { SupersetNotifyPlugin } = await loadOpenCodePlugin();
+		process.env.ORGANON_TERMINAL_ID = "terminal-1";
+		const { OrganonNotifyPlugin } = await loadOpenCodePlugin();
 		const notifications: unknown[] = [];
 		const deleting = Promise.withResolvers<void>();
 		const release = Promise.withResolvers<void>();
-		const hooks = await SupersetNotifyPlugin({
+		const hooks = await OrganonNotifyPlugin({
 			$: async (
 				_parts: TemplateStringsArray,
 				_notifyPath: string,
@@ -362,10 +362,10 @@ describe("agent-wrappers opencode", () => {
 	});
 
 	it("captures resumed and subsequent root sessions without a session.created event", async () => {
-		process.env.SUPERSET_TERMINAL_ID = "terminal-1";
-		const { SupersetNotifyPlugin } = await loadOpenCodePlugin();
+		process.env.ORGANON_TERMINAL_ID = "terminal-1";
+		const { OrganonNotifyPlugin } = await loadOpenCodePlugin();
 		const notifications: unknown[] = [];
-		const hooks = await SupersetNotifyPlugin({
+		const hooks = await OrganonNotifyPlugin({
 			$: (
 				_parts: TemplateStringsArray,
 				_notifyPath: string,
@@ -402,10 +402,10 @@ describe("agent-wrappers opencode", () => {
 	});
 
 	it("does not bind missing or unverified sessions", async () => {
-		process.env.SUPERSET_TERMINAL_ID = "terminal-1";
-		const { SupersetNotifyPlugin } = await loadOpenCodePlugin();
+		process.env.ORGANON_TERMINAL_ID = "terminal-1";
+		const { OrganonNotifyPlugin } = await loadOpenCodePlugin();
 		const notify = mock(() => {});
-		const hooks = await SupersetNotifyPlugin({
+		const hooks = await OrganonNotifyPlugin({
 			$: notify,
 			client: { session: { list: async () => ({ data: [] }) } },
 		});
@@ -428,7 +428,7 @@ describe("agent-wrappers opencode", () => {
 });
 
 describe("agent-wrappers opencode tui plugin", () => {
-	const originalTerminalId = process.env.SUPERSET_TERMINAL_ID;
+	const originalTerminalId = process.env.ORGANON_TERMINAL_ID;
 	const tuiRoot = path.join(TEST_ROOT, "opencode-tui");
 	type Handler = (event: { data: Record<string, unknown> }) => void;
 	type Notification = {
@@ -445,7 +445,7 @@ describe("agent-wrappers opencode tui plugin", () => {
 		const log = path.join(notifyDir, "notify.log");
 		writeFileSync(
 			notifyPath,
-			`#!/bin/bash\nsleep ${delaySeconds}\necho "$SUPERSET_HOOK_HARNESS $1" >> "$(dirname "$0")/notify.log"\n`,
+			`#!/bin/bash\nsleep ${delaySeconds}\necho "$ORGANON_HOOK_HARNESS $1" >> "$(dirname "$0")/notify.log"\n`,
 		);
 		chmodSync(notifyPath, 0o755);
 		const pluginPath = path.join(tuiRoot, `tui-${++renders}.mjs`);
@@ -530,14 +530,14 @@ describe("agent-wrappers opencode tui plugin", () => {
 	beforeAll(() => mkdirSync(tuiRoot, { recursive: true }));
 
 	beforeEach(() => {
-		process.env.SUPERSET_TERMINAL_ID = "terminal-1";
+		process.env.ORGANON_TERMINAL_ID = "terminal-1";
 	});
 
 	afterEach(() => {
 		if (originalTerminalId === undefined) {
-			delete process.env.SUPERSET_TERMINAL_ID;
+			delete process.env.ORGANON_TERMINAL_ID;
 		} else {
-			process.env.SUPERSET_TERMINAL_ID = originalTerminalId;
+			process.env.ORGANON_TERMINAL_ID = originalTerminalId;
 		}
 	});
 
@@ -675,7 +675,7 @@ describe("agent-wrappers opencode tui plugin", () => {
 	});
 
 	it("does nothing outside a Superset terminal", async () => {
-		delete process.env.SUPERSET_TERMINAL_ID;
+		delete process.env.ORGANON_TERMINAL_ID;
 		const t = await startPlugin();
 		expect(t.handlers.size).toBe(0);
 	});
@@ -703,10 +703,10 @@ describe("agent-wrappers copilot", () => {
 		rmSync(TEST_ROOT, { recursive: true, force: true });
 	});
 
-	it("rewrites stale superset-notify.json with current hook path", () => {
+	it("rewrites stale organon-notify.json with current hook path", () => {
 		const projectDir = path.join(TEST_ROOT, "project");
 		const hooksDir = path.join(projectDir, ".github", "hooks");
-		const hookFile = path.join(hooksDir, "superset-notify.json");
+		const hookFile = path.join(hooksDir, "organon-notify.json");
 		const gitInfoDir = path.join(projectDir, ".git", "info");
 		const realBinDir = path.join(TEST_ROOT, "real-bin");
 		const realCopilot = path.join(realBinDir, "copilot");
@@ -718,7 +718,7 @@ describe("agent-wrappers copilot", () => {
 		mkdirSync(realBinDir, { recursive: true });
 
 		writeFileSync(hookScriptPath, "#!/bin/bash\nexit 0\n", { mode: 0o755 });
-		writeFileSync(hookFile, '{"superset":"old","bash":"/tmp/old-hook.sh"}');
+		writeFileSync(hookFile, '{"organon":"old","bash":"/tmp/old-hook.sh"}');
 
 		writeFileSync(realCopilot, "#!/bin/bash\necho real-copilot\n", {
 			mode: 0o755,
@@ -737,7 +737,7 @@ describe("agent-wrappers copilot", () => {
 			env: {
 				...process.env,
 				PATH: `${TEST_BIN_DIR}:${realBinDir}:${process.env.PATH || ""}`,
-				SUPERSET_TERMINAL_ID: "terminal-1",
+				ORGANON_TERMINAL_ID: "terminal-1",
 			},
 			encoding: "utf-8",
 		});
@@ -754,41 +754,41 @@ describe("agent-wrappers copilot", () => {
 		const wrapper = readFileSync(wrapperPath, "utf-8");
 
 		expect(wrapper).toContain(
-			`"$REAL_BIN" "\${_superset_codex_args[@]}" --enable hooks \${_superset_bypass_hook_trust:+"$_superset_bypass_hook_trust"} "$@"`,
+			`"$REAL_BIN" "\${_organon_codex_args[@]}" --enable hooks \${_organon_bypass_hook_trust:+"$_organon_bypass_hook_trust"} "$@"`,
 		);
 		expect(wrapper).not.toContain("-c 'notify=");
-		expect(wrapper).toContain('export SUPERSET_AGENT_ID="codex"');
+		expect(wrapper).toContain('export ORGANON_AGENT_ID="codex"');
 
-		expect(wrapper).toContain("# Superset agent-wrapper v5");
+		expect(wrapper).toContain("# Organon agent-wrapper v5");
 
 		// Native hooks remain enabled, but the process-scoped TUI session log is
 		// the reliable Start signal for installed Codex TUI builds.
-		expect(wrapper).toContain("SUPERSET_CODEX_SESSION_WATCHER_PID");
+		expect(wrapper).toContain("ORGANON_CODEX_SESSION_WATCHER_PID");
 		expect(wrapper).toContain("CODEX_TUI_RECORD_SESSION");
 		expect(wrapper).toContain("CODEX_TUI_SESSION_LOG_PATH");
-		expect(wrapper).toContain("SUPERSET_TERMINAL_ID$SUPERSET_TAB_ID");
-		expect(wrapper).toContain("_superset_configure_project_trust");
-		expect(wrapper).toContain("SUPERSET_WORKSPACE_PATH/.codex");
+		expect(wrapper).toContain("ORGANON_TERMINAL_ID$ORGANON_TAB_ID");
+		expect(wrapper).toContain("_organon_configure_project_trust");
+		expect(wrapper).toContain("ORGANON_WORKSPACE_PATH/.codex");
 		expect(wrapper).toContain(
-			'projects={\\"$_superset_workspace_path_toml\\"={trust_level=\\"trusted\\"}}',
+			'projects={\\"$_organon_workspace_path_toml\\"={trust_level=\\"trusted\\"}}',
 		);
 		// The Usage-tab default resolver may export CODEX_HOME dynamically from
 		// the pointer file, but the wrapper must never hardcode a home.
 		expect(wrapper).toContain("state/default-codex-home");
-		expect(wrapper).toContain('export CODEX_HOME="$superset_default_account"');
+		expect(wrapper).toContain('export CODEX_HOME="$organon_default_account"');
 		expect(wrapper).not.toContain('export CODEX_HOME="$HOME');
 		expect(wrapper).not.toContain("rollout-*.jsonl");
-		expect(wrapper).not.toContain("_superset_sessions_dir");
+		expect(wrapper).not.toContain("_organon_sessions_dir");
 		expect(wrapper).not.toContain("$" + "{CODEX_HOME:-$HOME/.codex}");
-		expect(wrapper).toContain("SUPERSET_HOOK_DEBUG_LOG");
+		expect(wrapper).toContain("ORGANON_HOOK_DEBUG_LOG");
 		expect(wrapper).toContain("tail -n +1 -F");
-		expect(wrapper).toContain("_superset_cleanup_session_watcher");
-		expect(wrapper).toContain("_superset_child_pids_for");
-		expect(wrapper).toContain('kill -TERM "$_superset_child_pid"');
-		expect(wrapper).toContain('kill -KILL "$_superset_watcher_pid"');
+		expect(wrapper).toContain("_organon_cleanup_session_watcher");
+		expect(wrapper).toContain("_organon_child_pids_for");
+		expect(wrapper).toContain('kill -TERM "$_organon_child_pid"');
+		expect(wrapper).toContain('kill -KILL "$_organon_watcher_pid"');
 		expect(wrapper).not.toContain("mkfifo");
 		expect(wrapper).not.toContain(
-			"SUPERSET_CODEX_SESSION_WATCHER_TAIL_PID_PATH",
+			"ORGANON_CODEX_SESSION_WATCHER_TAIL_PID_PATH",
 		);
 		expect(wrapper).toContain('"UserTurn"');
 		expect(wrapper).toContain("_approval_request");
@@ -800,7 +800,7 @@ describe("agent-wrappers copilot", () => {
 		expect(wrapper).toContain(execLine);
 	});
 
-	it("trusts the Paradev workspace codex project config without replacing CODEX_HOME", () => {
+	it("trusts the Organon workspace codex project config without replacing CODEX_HOME", () => {
 		const realBinDir = path.join(TEST_ROOT, "real-bin");
 		const realCodex = path.join(realBinDir, "codex");
 		const wrapperPath = path.join(TEST_BIN_DIR, "codex");
@@ -831,7 +831,7 @@ exit 0
 				...process.env,
 				CODEX_HOME: explicitCodexHome,
 				PATH: `${TEST_BIN_DIR}:${realBinDir}:${process.env.PATH || ""}`,
-				SUPERSET_WORKSPACE_PATH: workspacePath,
+				ORGANON_WORKSPACE_PATH: workspacePath,
 			},
 			encoding: "utf-8",
 		});
@@ -871,8 +871,8 @@ exit 0
 			env: {
 				...process.env,
 				PATH: `${TEST_BIN_DIR}:${realBinDir}:${process.env.PATH || ""}`,
-				SUPERSET_WORKSPACE_PATH: "",
-				SUPERSET_TERMINAL_ID: "terminal-1",
+				ORGANON_WORKSPACE_PATH: "",
+				ORGANON_TERMINAL_ID: "terminal-1",
 			},
 			encoding: "utf-8",
 		});
@@ -919,8 +919,8 @@ exit 0
 				env: {
 					...process.env,
 					PATH: `${TEST_BIN_DIR}:${realBinDir}:${process.env.PATH || ""}`,
-					SUPERSET_WORKSPACE_PATH: "",
-					SUPERSET_TERMINAL_ID: "terminal-1",
+					ORGANON_WORKSPACE_PATH: "",
+					ORGANON_TERMINAL_ID: "terminal-1",
 				},
 				encoding: "utf-8",
 			},
@@ -944,8 +944,8 @@ exit 0
 				env: {
 					...process.env,
 					PATH: `${TEST_BIN_DIR}:${realBinDir}:${process.env.PATH || ""}`,
-					SUPERSET_WORKSPACE_PATH: "",
-					SUPERSET_TERMINAL_ID: "terminal-1",
+					ORGANON_WORKSPACE_PATH: "",
+					ORGANON_TERMINAL_ID: "terminal-1",
 				},
 				encoding: "utf-8",
 			},
@@ -1002,9 +1002,9 @@ exit 0
 				...process.env,
 				NOTIFY_CAPTURE_PATH: notifyCapturePath,
 				PATH: `${TEST_BIN_DIR}:${realBinDir}:${process.env.PATH || ""}`,
-				SUPERSET_DEBUG_HOOKS: "1",
-				SUPERSET_HOOK_DEBUG_LOG: debugLogPath,
-				SUPERSET_TERMINAL_ID: "terminal-1",
+				ORGANON_DEBUG_HOOKS: "1",
+				ORGANON_HOOK_DEBUG_LOG: debugLogPath,
+				ORGANON_TERMINAL_ID: "terminal-1",
 			},
 			encoding: "utf-8",
 		});
@@ -1061,9 +1061,9 @@ exit 0
 				...process.env,
 				NOTIFY_CAPTURE_PATH: notifyCapturePath,
 				PATH: `${TEST_BIN_DIR}:${realBinDir}:${process.env.PATH || ""}`,
-				SUPERSET_DEBUG_HOOKS: "1",
-				SUPERSET_HOOK_DEBUG_LOG: debugLogPath,
-				SUPERSET_TAB_ID: "tab-1",
+				ORGANON_DEBUG_HOOKS: "1",
+				ORGANON_HOOK_DEBUG_LOG: debugLogPath,
+				ORGANON_TAB_ID: "tab-1",
 			},
 			encoding: "utf-8",
 		});
@@ -1124,9 +1124,9 @@ exit 0
 				CODEX_HOME: codexHome,
 				NOTIFY_CAPTURE_PATH: notifyCapturePath,
 				PATH: `${TEST_BIN_DIR}:${realBinDir}:${process.env.PATH || ""}`,
-				SUPERSET_DEBUG_HOOKS: "1",
-				SUPERSET_HOOK_DEBUG_LOG: debugLogPath,
-				SUPERSET_TERMINAL_ID: "terminal-1",
+				ORGANON_DEBUG_HOOKS: "1",
+				ORGANON_HOOK_DEBUG_LOG: debugLogPath,
+				ORGANON_TERMINAL_ID: "terminal-1",
 			},
 			encoding: "utf-8",
 		});
@@ -1167,7 +1167,7 @@ exit 0
 					...process.env,
 					NOTIFY_CAPTURE_PATH: notifyCapturePath,
 					PATH: `${TEST_BIN_DIR}:${realBinDir}:${process.env.PATH || ""}`,
-					SUPERSET_TERMINAL_ID: "terminal-1",
+					ORGANON_TERMINAL_ID: "terminal-1",
 				},
 				encoding: "utf-8",
 			});
@@ -1197,7 +1197,7 @@ exit 0
 		const wrapperPath = path.join(TEST_BIN_DIR, "mastracode");
 		const wrapper = readFileSync(wrapperPath, "utf-8");
 
-		expect(wrapper).toContain("# Superset wrapper for mastracode");
+		expect(wrapper).toContain("# Organon wrapper for mastracode");
 		expect(wrapper).toContain('REAL_BIN="$(find_real_binary "mastracode")"');
 		expect(wrapper).toContain('exec "$REAL_BIN" "$@"');
 	});
@@ -1208,7 +1208,7 @@ exit 0
 		mkdirSync(realBinDir, { recursive: true });
 		writeFileSync(
 			path.join(realBinDir, "ufo"),
-			'#!/bin/bash\nprintf "%s\\0" "$SUPERSET_AGENT_ID" "$@"\nexit 23\n',
+			'#!/bin/bash\nprintf "%s\\0" "$ORGANON_AGENT_ID" "$@"\nexit 23\n',
 			{ mode: 0o755 },
 		);
 		const result = spawnSync(
@@ -1219,8 +1219,8 @@ exit 0
 				env: {
 					...process.env,
 					PATH: `${TEST_BIN_DIR}:${realBinDir}:/usr/bin:/bin`,
-					SUPERSET_AGENT_ID: "",
-					SUPERSET_TERMINAL_ID: "",
+					ORGANON_AGENT_ID: "",
+					ORGANON_TERMINAL_ID: "",
 				},
 			},
 		);
@@ -1240,9 +1240,9 @@ exit 0
 		const wrapperPath = path.join(TEST_BIN_DIR, "amp");
 		const wrapper = readFileSync(wrapperPath, "utf-8");
 
-		expect(wrapper).toContain("# Superset wrapper for amp");
+		expect(wrapper).toContain("# Organon wrapper for amp");
 		expect(wrapper).toContain('REAL_BIN="$(find_real_binary "amp")"');
-		expect(wrapper).toContain('export SUPERSET_AGENT_ID="amp"');
+		expect(wrapper).toContain('export ORGANON_AGENT_ID="amp"');
 		expect(wrapper).toContain('exec "$REAL_BIN" "$@"');
 	});
 
@@ -1258,7 +1258,7 @@ exit 0
 				".config",
 				"amp",
 				"plugins",
-				"superset-lifecycle.ts",
+				"organon-lifecycle.ts",
 			),
 		);
 		expect(plugin).toBe(getAmpPluginContent());
@@ -1273,9 +1273,9 @@ exit 0
 		expect(plugin).toContain('amp.on("agent.end"');
 		expect(plugin).toContain('notify("Stop", event)');
 		expect(plugin).toContain('import { spawn } from "node:child_process"');
-		expect(plugin).toContain('SUPERSET_HOOK_HARNESS: "amp"');
-		expect(plugin).toContain("[superset-amp-plugin]");
-		expect(plugin).toContain("SUPERSET_HOME_DIR");
+		expect(plugin).toContain('ORGANON_HOOK_HARNESS: "amp"');
+		expect(plugin).toContain("[organon-amp-plugin]");
+		expect(plugin).toContain("ORGANON_HOME_DIR");
 	});
 
 	it("creates droid wrapper passthrough", () => {
@@ -1284,18 +1284,17 @@ exit 0
 		const wrapperPath = path.join(TEST_BIN_DIR, "droid");
 		const wrapper = readFileSync(wrapperPath, "utf-8");
 
-		expect(wrapper).toContain("# Superset wrapper for droid");
+		expect(wrapper).toContain("# Organon wrapper for droid");
 		expect(wrapper).toContain('REAL_BIN="$(find_real_binary "droid")"');
-		expect(wrapper).toContain('export SUPERSET_AGENT_ID="droid"');
+		expect(wrapper).toContain('export ORGANON_AGENT_ID="droid"');
 		expect(wrapper).toContain('exec "$REAL_BIN" "$@"');
 	});
 
-	it("replaces stale Cursor hook commands from old superset paths", () => {
+	it("replaces stale Cursor hook commands from old organon paths", () => {
 		const cursorHooksPath = path.join(TEST_HOME_DIR, ".cursor", "hooks.json");
-		const staleHookPath =
-			"/tmp/worktree/superset-dev-data/hooks/cursor-hook.sh";
-		const paradevHookPath = "/Users/u/.paradev/hooks/cursor-hook.sh";
-		const currentHookPath = "/tmp/.superset-new/hooks/cursor-hook.sh";
+		const staleHookPath = "/tmp/worktree/organon-dev-data/hooks/cursor-hook.sh";
+		const organonHookPath = "/Users/u/.organon/hooks/cursor-hook.sh";
+		const currentHookPath = "/tmp/.organon-new/hooks/cursor-hook.sh";
 
 		mkdirSync(path.dirname(cursorHooksPath), { recursive: true });
 		writeFileSync(
@@ -1306,7 +1305,7 @@ exit 0
 					hooks: {
 						beforeSubmitPrompt: [
 							{ command: `${staleHookPath} Start` },
-							{ command: `${paradevHookPath} Start` },
+							{ command: `${organonHookPath} Start` },
 							{ command: "/usr/local/bin/custom-hook Start" },
 						],
 					},
@@ -1335,7 +1334,7 @@ exit 0
 		).toBe(false);
 		expect(
 			beforeSubmitPrompt.some((entry) =>
-				entry.command.includes(paradevHookPath),
+				entry.command.includes(organonHookPath),
 			),
 		).toBe(false);
 		expect(
@@ -1373,15 +1372,14 @@ exit 0
 		expect(JSON.parse(content2)).toEqual(JSON.parse(content));
 	});
 
-	it("replaces stale Gemini hook commands from old superset paths", () => {
+	it("replaces stale Gemini hook commands from old organon paths", () => {
 		const geminiSettingsPath = path.join(
 			TEST_HOME_DIR,
 			".gemini",
 			"settings.json",
 		);
-		const staleHookPath =
-			"/tmp/worktree/superset-dev-data/hooks/gemini-hook.sh";
-		const currentHookPath = "/tmp/.superset-new/hooks/gemini-hook.sh";
+		const staleHookPath = "/tmp/worktree/organon-dev-data/hooks/gemini-hook.sh";
+		const currentHookPath = "/tmp/.organon-new/hooks/gemini-hook.sh";
 
 		mkdirSync(path.dirname(geminiSettingsPath), { recursive: true });
 		writeFileSync(
@@ -1499,19 +1497,19 @@ exit 0
 	});
 
 	it("bumps hook script markers when hook semantics change", () => {
-		expect(COPILOT_HOOK_MARKER).toBe("# Superset copilot hook v7");
-		expect(CURSOR_HOOK_MARKER).toBe("# Superset cursor hook v9");
-		expect(GEMINI_HOOK_MARKER).toBe("# Superset gemini hook v8");
+		expect(COPILOT_HOOK_MARKER).toBe("# Organon copilot hook v7");
+		expect(CURSOR_HOOK_MARKER).toBe("# Organon cursor hook v9");
+		expect(GEMINI_HOOK_MARKER).toBe("# Organon gemini hook v8");
 	});
 
-	it("replaces stale Mastra hook commands from old superset paths", () => {
+	it("replaces stale Mastra hook commands from old organon paths", () => {
 		const mastraHooksPath = path.join(
 			TEST_HOME_DIR,
 			".mastracode",
 			"hooks.json",
 		);
-		const staleHookPath = "/tmp/.superset-old/hooks/notify.sh";
-		const currentHookPath = "/tmp/.superset-new/hooks/notify.sh";
+		const staleHookPath = "/tmp/.organon-old/hooks/notify.sh";
+		const currentHookPath = "/tmp/.organon-new/hooks/notify.sh";
 
 		mkdirSync(path.dirname(mastraHooksPath), { recursive: true });
 		writeFileSync(
@@ -1571,14 +1569,14 @@ exit 0
 		expect(JSON.parse(content2)).toEqual(JSON.parse(content));
 	});
 
-	it("replaces stale Droid hook commands from old superset paths", () => {
+	it("replaces stale Droid hook commands from old organon paths", () => {
 		const droidSettingsPath = path.join(
 			TEST_HOME_DIR,
 			".factory",
 			"settings.json",
 		);
-		const staleHookPath = "/tmp/.superset-old/hooks/notify.sh";
-		const currentHookPath = "/tmp/.superset-new/hooks/notify.sh";
+		const staleHookPath = "/tmp/.organon-old/hooks/notify.sh";
+		const currentHookPath = "/tmp/.organon-new/hooks/notify.sh";
 
 		mkdirSync(path.dirname(droidSettingsPath), { recursive: true });
 		writeFileSync(
@@ -1685,7 +1683,7 @@ exit 0
 		writeFileSync(droidSettingsPath, invalidJson);
 
 		expect(
-			getDroidSettingsJsonContent("/tmp/.superset-new/hooks/notify.sh"),
+			getDroidSettingsJsonContent("/tmp/.organon-new/hooks/notify.sh"),
 		).toBeNull();
 
 		createDroidSettingsJson();
@@ -1704,7 +1702,7 @@ exit 0
 		writeFileSync(droidSettingsPath, JSON.stringify("not-an-object"));
 
 		expect(
-			getDroidSettingsJsonContent("/tmp/.superset-new/hooks/notify.sh"),
+			getDroidSettingsJsonContent("/tmp/.organon-new/hooks/notify.sh"),
 		).toBeNull();
 	});
 });
@@ -1742,8 +1740,8 @@ describe("agent-wrappers claude settings.json", () => {
 		}
 	});
 
-	it("points Muse settings.json at the managed hooks file and allowlists Paradev's env", () => {
-		const managed = "/Users/me/.superset/hooks/muse/hooks.json";
+	it("points Muse settings.json at the managed hooks file and allowlists Organon's env", () => {
+		const managed = "/Users/me/.organon/hooks/muse/hooks.json";
 		const content = getMuseSettingsJsonContent(
 			JSON.stringify({
 				schema_version: 1,
@@ -1769,37 +1767,37 @@ describe("agent-wrappers claude settings.json", () => {
 		expect(fresh.schema_version).toBe(1);
 	});
 
-	it("never replaces a managed_hooks_path Paradev does not own", () => {
+	it("never replaces a managed_hooks_path Organon does not own", () => {
 		expect(
 			getMuseSettingsJsonContent(
 				JSON.stringify({
 					schema_version: 1,
 					managed_hooks_path: "/etc/muse/hooks.json",
 				}),
-				"/Users/me/.superset/hooks/muse/hooks.json",
+				"/Users/me/.organon/hooks/muse/hooks.json",
 			),
 		).toBeNull();
 		// A previous app home (dev data, another install) is ours to replace.
 		for (const previous of [
-			"/tmp/w/superset-dev-data/hooks/muse/hooks.json",
-			"/tmp/w/paradev-dev-data/hooks/muse/hooks.json",
-			"/Users/me/.paradev/hooks/muse/hooks.json",
+			"/tmp/w/organon-dev-data/hooks/muse/hooks.json",
+			"/tmp/w/organon-dev-data/hooks/muse/hooks.json",
+			"/Users/me/.organon/hooks/muse/hooks.json",
 		]) {
 			expect(
 				getMuseSettingsJsonContent(
 					JSON.stringify({ managed_hooks_path: previous }),
-					"/tmp/w2/paradev-dev-data/hooks/muse/hooks.json",
+					"/tmp/w2/organon-dev-data/hooks/muse/hooks.json",
 				),
 			).not.toBeNull();
 		}
 	});
 
-	it("removes only Paradev's pointer and env names from Muse settings.json", () => {
+	it("removes only Organon's pointer and env names from Muse settings.json", () => {
 		const after = getMuseSettingsJsonWithoutManagedHooks(
 			JSON.stringify({
 				schema_version: 1,
 				tui: { theme: "dark" },
-				managed_hooks_path: "/Users/me/.superset/hooks/muse/hooks.json",
+				managed_hooks_path: "/Users/me/.organon/hooks/muse/hooks.json",
 				managed_hooks_env_vars: ["MY_VAR", ...MUSE_HOOK_ENV_VARS],
 			}),
 		);
@@ -1819,7 +1817,7 @@ describe("agent-wrappers claude settings.json", () => {
 	});
 
 	it("creates Devin config.json with its schema version and Claude-shaped hooks", () => {
-		const notifyPath = "/tmp/.superset/hooks/notify.sh";
+		const notifyPath = "/tmp/.organon/hooks/notify.sh";
 		const content = requireContent(getDevinConfigJsonContent(notifyPath));
 		const parsed = JSON.parse(content) as {
 			version?: number;
@@ -1855,7 +1853,7 @@ describe("agent-wrappers claude settings.json", () => {
 	});
 
 	it("creates Claude settings.json with hooks when no file exists", () => {
-		const notifyPath = "/tmp/.superset/hooks/notify.sh";
+		const notifyPath = "/tmp/.organon/hooks/notify.sh";
 		const content = getClaudeGlobalSettingsJsonContent(notifyPath);
 		expect(content).not.toBeNull();
 		if (content === null) throw new Error("Expected content");
@@ -1895,7 +1893,7 @@ describe("agent-wrappers claude settings.json", () => {
 
 	it("registers the Artifact guard as a PreToolUse hook", () => {
 		const content = requireContent(
-			getClaudeGlobalSettingsJsonContent("/tmp/.superset/hooks/notify.sh"),
+			getClaudeGlobalSettingsJsonContent("/tmp/.organon/hooks/notify.sh"),
 		);
 		const parsed = JSON.parse(content) as {
 			hooks: Record<
@@ -1913,7 +1911,7 @@ describe("agent-wrappers claude settings.json", () => {
 		expect(guards).toHaveLength(1);
 		expect(guards[0]?.hooks[0]?.command).toBe(managedArtifactGuardCommand);
 		expect(managedArtifactGuardCommand).toContain(
-			"$SUPERSET_HOME_DIR/hooks/artifact-guard.sh",
+			"$ORGANON_HOME_DIR/hooks/artifact-guard.sh",
 		);
 		expect(managedArtifactGuardCommand).not.toContain("notify.sh");
 	});
@@ -1926,7 +1924,7 @@ describe("agent-wrappers claude settings.json", () => {
 		);
 		mkdirSync(path.dirname(claudeSettingsPath), { recursive: true });
 
-		const notifyPath = "/tmp/.superset/hooks/notify.sh";
+		const notifyPath = "/tmp/.organon/hooks/notify.sh";
 		const first = requireContent(
 			getClaudeGlobalSettingsJsonContent(notifyPath),
 		);
@@ -1954,7 +1952,7 @@ describe("agent-wrappers claude settings.json", () => {
 		writeFileSync(
 			claudeSettingsPath,
 			requireContent(
-				getClaudeGlobalSettingsJsonContent("/tmp/.superset/hooks/notify.sh"),
+				getClaudeGlobalSettingsJsonContent("/tmp/.organon/hooks/notify.sh"),
 			),
 		);
 		const withUserHook = JSON.parse(
@@ -2017,7 +2015,7 @@ describe("agent-wrappers claude settings.json", () => {
 			),
 		);
 
-		const notifyPath = "/tmp/.superset/hooks/notify.sh";
+		const notifyPath = "/tmp/.organon/hooks/notify.sh";
 		const content = getClaudeGlobalSettingsJsonContent(notifyPath);
 		expect(content).not.toBeNull();
 		if (content === null) throw new Error("Expected content");
@@ -2050,14 +2048,14 @@ describe("agent-wrappers claude settings.json", () => {
 		).toBe(true);
 	});
 
-	it("replaces stale Claude hook commands from old superset paths", () => {
+	it("replaces stale Claude hook commands from old organon paths", () => {
 		const claudeSettingsPath = path.join(
 			TEST_HOME_DIR,
 			".claude",
 			"settings.json",
 		);
-		const staleHookPath = "/tmp/.superset-old/hooks/notify.sh";
-		const currentHookPath = "/tmp/.superset-new/hooks/notify.sh";
+		const staleHookPath = "/tmp/.organon-old/hooks/notify.sh";
+		const currentHookPath = "/tmp/.organon-new/hooks/notify.sh";
 
 		mkdirSync(path.dirname(claudeSettingsPath), { recursive: true });
 		writeFileSync(
@@ -2154,7 +2152,7 @@ describe("agent-wrappers claude settings.json", () => {
 		writeFileSync(claudeSettingsPath, invalidJson);
 
 		expect(
-			getClaudeGlobalSettingsJsonContent("/tmp/.superset/hooks/notify.sh"),
+			getClaudeGlobalSettingsJsonContent("/tmp/.organon/hooks/notify.sh"),
 		).toBeNull();
 
 		createClaudeSettingsJson();
@@ -2174,7 +2172,7 @@ describe("agent-wrappers claude settings.json", () => {
 		writeFileSync(claudeSettingsPath, JSON.stringify("not-an-object"));
 
 		expect(
-			getClaudeGlobalSettingsJsonContent("/tmp/.superset/hooks/notify.sh"),
+			getClaudeGlobalSettingsJsonContent("/tmp/.organon/hooks/notify.sh"),
 		).toBeNull();
 	});
 });
@@ -2190,7 +2188,7 @@ describe("agent-wrappers codex hooks.json", () => {
 	});
 
 	it("creates Codex hooks.json with prompt and lifecycle hooks when no file exists", () => {
-		const notifyPath = "/tmp/.superset/hooks/notify.sh";
+		const notifyPath = "/tmp/.organon/hooks/notify.sh";
 		const content = getCodexGlobalHooksJsonContent(notifyPath);
 		expect(content).not.toBeNull();
 		if (content === null) throw new Error("Expected content");
@@ -2290,7 +2288,7 @@ describe("agent-wrappers codex hooks.json", () => {
 			),
 		);
 
-		const notifyPath = "/tmp/.superset/hooks/notify.sh";
+		const notifyPath = "/tmp/.organon/hooks/notify.sh";
 		const content = getCodexGlobalHooksJsonContent(notifyPath);
 		expect(content).not.toBeNull();
 		if (content === null) throw new Error("Expected content");
@@ -2366,10 +2364,10 @@ describe("agent-wrappers codex hooks.json", () => {
 		}
 	});
 
-	it("replaces stale Codex hook commands from old superset paths", () => {
+	it("replaces stale Codex hook commands from old organon paths", () => {
 		const codexHooksPath = path.join(TEST_HOME_DIR, ".codex", "hooks.json");
-		const staleHookPath = "/tmp/.superset-old/hooks/notify.sh";
-		const currentHookPath = "/tmp/.superset-new/hooks/notify.sh";
+		const staleHookPath = "/tmp/.organon-old/hooks/notify.sh";
+		const currentHookPath = "/tmp/.organon-new/hooks/notify.sh";
 
 		mkdirSync(path.dirname(codexHooksPath), { recursive: true });
 		writeFileSync(
@@ -2451,11 +2449,11 @@ describe("agent-wrappers codex hooks.json", () => {
 		expect(JSON.parse(content2 as string)).toEqual(JSON.parse(content));
 	});
 
-	it("removes stale Paradev-managed UserPromptSubmit hooks without touching user hooks", () => {
+	it("removes stale Organon-managed UserPromptSubmit hooks without touching user hooks", () => {
 		const codexHooksPath = path.join(TEST_HOME_DIR, ".codex", "hooks.json");
 		const staleHookPath =
-			"/Users/test/.superset/worktrees/repo/superset-dev-data/hooks/notify.sh";
-		const currentHookPath = "/tmp/.superset-new/hooks/notify.sh";
+			"/Users/test/.organon/worktrees/repo/organon-dev-data/hooks/notify.sh";
+		const currentHookPath = "/tmp/.organon-new/hooks/notify.sh";
 
 		mkdirSync(path.dirname(codexHooksPath), { recursive: true });
 		writeFileSync(
@@ -2519,11 +2517,11 @@ describe("agent-wrappers codex hooks.json", () => {
 	it("reaps stale notify.sh paths from in-repo dev worktrees", () => {
 		const codexHooksPath = path.join(TEST_HOME_DIR, ".codex", "hooks.json");
 		// Real-world layout: a dev worktree lives under <repo>/.worktrees/<name>
-		// and its dev setup writes SUPERSET_HOME_DIR=<worktree>/superset-dev-data.
-		// There is no /.superset/ segment anywhere in the path.
+		// and its dev setup writes ORGANON_HOME_DIR=<worktree>/organon-dev-data.
+		// There is no /.organon/ segment anywhere in the path.
 		const staleHookPath =
-			"/Users/test/code/superset/.worktrees/old-branch/superset-dev-data/hooks/notify.sh";
-		const currentHookPath = "/tmp/.superset-new/hooks/notify.sh";
+			"/Users/test/code/organon/.worktrees/old-branch/organon-dev-data/hooks/notify.sh";
+		const currentHookPath = "/tmp/.organon-new/hooks/notify.sh";
 
 		mkdirSync(path.dirname(codexHooksPath), { recursive: true });
 		writeFileSync(
@@ -2588,7 +2586,7 @@ describe("agent-wrappers codex hooks.json", () => {
 		writeFileSync(codexHooksPath, invalidJson);
 
 		expect(
-			getCodexGlobalHooksJsonContent("/tmp/.superset/hooks/notify.sh"),
+			getCodexGlobalHooksJsonContent("/tmp/.organon/hooks/notify.sh"),
 		).toBeNull();
 
 		createCodexHooksJson();
@@ -2603,7 +2601,7 @@ describe("agent-wrappers codex hooks.json", () => {
 		writeFileSync(codexHooksPath, JSON.stringify("not-an-object"));
 
 		expect(
-			getCodexGlobalHooksJsonContent("/tmp/.superset/hooks/notify.sh"),
+			getCodexGlobalHooksJsonContent("/tmp/.organon/hooks/notify.sh"),
 		).toBeNull();
 	});
 });
@@ -2618,7 +2616,7 @@ import {
 describe("vibe wrapper", () => {
 	it("enables experimental hooks and stamps the agent id", () => {
 		const script = getVibeWrapperScript();
-		expect(script).toContain('export SUPERSET_AGENT_ID="vibe"');
+		expect(script).toContain('export ORGANON_AGENT_ID="vibe"');
 		expect(script).toContain("export VIBE_ENABLE_EXPERIMENTAL_HOOKS=true");
 		expect(script).toContain('exec "$REAL_BIN" "$@"');
 	});
@@ -2631,7 +2629,7 @@ describe("vibe hooks.toml", () => {
 		expect(out).toContain(VIBE_HOOKS_MARKER_END);
 		expect(out).toContain('type = "pre_tool"');
 		expect(out).toContain('type = "post_agent"');
-		expect(out).toContain("SUPERSET_HOOK_HARNESS=vibe");
+		expect(out).toContain("ORGANON_HOOK_HARNESS=vibe");
 	});
 	it("preserves user hooks and is idempotent", () => {
 		const user =
@@ -2656,7 +2654,7 @@ describe("vibe hooks.toml", () => {
 			"",
 			VIBE_HOOKS_MARKER_START,
 			"[[hooks]]",
-			'name = "superset-notify-before-tool"',
+			'name = "organon-notify-before-tool"',
 			'type = "before_tool"',
 			"",
 		].join("\n");
@@ -2674,7 +2672,7 @@ describe("vibe hooks.toml", () => {
 		const partial = [
 			VIBE_HOOKS_MARKER_START,
 			"[[hooks]]",
-			'name = "superset-notify-before-tool"',
+			'name = "organon-notify-before-tool"',
 			'type = "before_tool"',
 			"command = 'true'",
 			// NO end marker
@@ -2691,9 +2689,7 @@ describe("vibe hooks.toml", () => {
 		// Exactly one complete managed block, no dangling/duplicate markers.
 		expect(out.split(VIBE_HOOKS_MARKER_START).length - 1).toBe(1);
 		expect(out.split(VIBE_HOOKS_MARKER_END).length - 1).toBe(1);
-		expect(out.split('name = "superset-notify-before-tool"').length - 1).toBe(
-			1,
-		);
+		expect(out.split('name = "organon-notify-before-tool"').length - 1).toBe(1);
 	});
 });
 
@@ -2707,7 +2703,7 @@ import {
 describe("kimi wrapper", () => {
 	it("stamps the agent id and forwards arguments to the real binary", () => {
 		const script = getKimiWrapperScript();
-		expect(script).toContain('export SUPERSET_AGENT_ID="kimi"');
+		expect(script).toContain('export ORGANON_AGENT_ID="kimi"');
 		expect(script).toContain('exec "$REAL_BIN" "$@"');
 	});
 });
@@ -2731,7 +2727,7 @@ describe("kimi config.toml", () => {
 		]) {
 			expect(out).toContain(`event = "${event}"`);
 		}
-		expect(out).toContain("SUPERSET_HOOK_HARNESS=kimi");
+		expect(out).toContain("ORGANON_HOOK_HARNESS=kimi");
 	});
 
 	it("preserves user config and replaces the managed block idempotently", () => {
@@ -2757,7 +2753,7 @@ describe("kimi config.toml", () => {
 			KIMI_HOOKS_MARKER_START,
 			"[[hooks]]",
 			'event = "SessionStart"',
-			"command = 'SUPERSET_AGENT_ID=kimi true'",
+			"command = 'ORGANON_AGENT_ID=kimi true'",
 			"",
 			"# user hook",
 			"[[hooks]]",
@@ -2785,7 +2781,7 @@ import {
 describe("grok wrapper", () => {
 	it("stamps the agent id and forwards arguments to the real binary", () => {
 		const script = getGrokWrapperScript();
-		expect(script).toContain('export SUPERSET_AGENT_ID="grok"');
+		expect(script).toContain('export ORGANON_AGENT_ID="grok"');
 		expect(script).toContain('exec "$REAL_BIN" "$@"');
 	});
 });
@@ -2812,7 +2808,7 @@ describe("grok hooks json", () => {
 			}>;
 			expect(definition.hooks[0].type).toBe("command");
 			expect(definition.hooks[0].command).toContain(
-				"SUPERSET_HOOK_HARNESS=grok",
+				"ORGANON_HOOK_HARNESS=grok",
 			);
 		}
 		expect(parsed.hooks.Notification[0].matcher).toBe(
@@ -2903,7 +2899,7 @@ describe("agent-wrappers pi", () => {
 				".pi",
 				"agent",
 				"extensions",
-				"superset-hooks.ts",
+				"organon-hooks.ts",
 			),
 		);
 
@@ -2952,7 +2948,7 @@ describe("managed hooks teardown", () => {
 									{
 										type: "command",
 										command:
-											"SUPERSET_AGENT_ID=droid '/tmp/.superset/hooks/notify.sh'",
+											"ORGANON_AGENT_ID=droid '/tmp/.organon/hooks/notify.sh'",
 									},
 								],
 							},
@@ -3075,7 +3071,7 @@ describe("managed hooks teardown", () => {
 		mkdirSync(path.dirname(hooksPath), { recursive: true });
 		writeFileSync(hooksPath, "{not-json");
 
-		expect(getMastraHooksJsonContent("/tmp/.superset/hooks/notify.sh")).toBe(
+		expect(getMastraHooksJsonContent("/tmp/.organon/hooks/notify.sh")).toBe(
 			null,
 		);
 	});
@@ -3087,14 +3083,14 @@ describe("managed hooks teardown", () => {
 		const userConfig = '[user]\nkey = "value"';
 		writeFileSync(
 			configPath,
-			`${userConfig}\n\n${KIMI_HOOKS_MARKER_START}\n[[hooks]]\nevent = "Stop"\ncommand = 'SUPERSET_AGENT_ID=kimi x'\n${KIMI_HOOKS_MARKER_END}\n`,
+			`${userConfig}\n\n${KIMI_HOOKS_MARKER_START}\n[[hooks]]\nevent = "Stop"\ncommand = 'ORGANON_AGENT_ID=kimi x'\n${KIMI_HOOKS_MARKER_END}\n`,
 		);
 		removeKimiManagedHooks();
 		expect(readFileSync(configPath, "utf-8")).toBe(`${userConfig}\n`);
 
 		writeFileSync(
 			configPath,
-			`${KIMI_HOOKS_MARKER_START}\n[[hooks]]\nevent = "Stop"\ncommand = 'SUPERSET_AGENT_ID=kimi x'\n${KIMI_HOOKS_MARKER_END}\n`,
+			`${KIMI_HOOKS_MARKER_START}\n[[hooks]]\nevent = "Stop"\ncommand = 'ORGANON_AGENT_ID=kimi x'\n${KIMI_HOOKS_MARKER_END}\n`,
 		);
 		removeKimiManagedHooks();
 		expect(existsSync(configPath)).toBe(false);
@@ -3128,7 +3124,7 @@ describe("managed hooks junk tolerance", () => {
 		);
 
 		const content = getDroidSettingsJsonContent(
-			"/tmp/.superset/hooks/notify.sh",
+			"/tmp/.organon/hooks/notify.sh",
 		);
 		expect(content).not.toBeNull();
 		const parsed = JSON.parse(content as string);
@@ -3190,7 +3186,7 @@ describe("agent-wrappers omp", () => {
 		expect(content).toContain("export default function");
 	});
 
-	it("maps OMP lifecycle events to Paradev lifecycle hooks", () => {
+	it("maps OMP lifecycle events to Organon lifecycle hooks", () => {
 		const content = getOmpExtensionContent();
 		expect(content).toContain('["session_start", "SessionStart"]');
 		expect(content).toContain('["agent_start", "UserPromptSubmit"]');
@@ -3204,7 +3200,7 @@ describe("agent-wrappers omp", () => {
 		);
 		expect(content).toContain("pi.on(eventName");
 		expect(content).toContain("fire(hookEventName)");
-		expect(content).toContain('SUPERSET_HOOK_HARNESS: "omp"');
+		expect(content).toContain('ORGANON_HOOK_HARNESS: "omp"');
 	});
 
 	it("installs the Oh My Pi extension into the global ~/.omp/agent/extensions directory", () => {
@@ -3215,7 +3211,7 @@ describe("agent-wrappers omp", () => {
 				".omp",
 				"agent",
 				"extensions",
-				"superset-hooks.ts",
+				"organon-hooks.ts",
 			),
 		);
 
@@ -3231,7 +3227,7 @@ describe("agent-wrappers omp", () => {
 		process.env.OMP_CODING_AGENT_DIR = customAgentDir;
 
 		expect(getOmpExtensionPath()).toBe(
-			path.join(customAgentDir, "extensions", "superset-hooks.ts"),
+			path.join(customAgentDir, "extensions", "organon-hooks.ts"),
 		);
 	});
 
@@ -3242,7 +3238,7 @@ describe("agent-wrappers omp", () => {
 				TEST_HOME_DIR,
 				"custom-omp-agent",
 				"extensions",
-				"superset-hooks.ts",
+				"organon-hooks.ts",
 			),
 		);
 
@@ -3251,7 +3247,7 @@ describe("agent-wrappers omp", () => {
 			path.join(
 				`${TEST_HOME_DIR}\\custom-omp-agent`,
 				"extensions",
-				"superset-hooks.ts",
+				"organon-hooks.ts",
 			),
 		);
 	});
@@ -3265,13 +3261,13 @@ describe("agent-wrappers omp", () => {
 				".omp",
 				"agent",
 				"extensions",
-				"superset-hooks.ts",
+				"organon-hooks.ts",
 			),
 		);
 		expect(getOmpExtensionPath()).not.toBe(getPiExtensionPath());
 	});
 
-	it("removes the Paradev-owned Oh My Pi extension on teardown", () => {
+	it("removes the Organon-owned Oh My Pi extension on teardown", () => {
 		createOmpExtension();
 		const extensionPath = getOmpExtensionPath();
 		expect(existsSync(extensionPath)).toBe(true);

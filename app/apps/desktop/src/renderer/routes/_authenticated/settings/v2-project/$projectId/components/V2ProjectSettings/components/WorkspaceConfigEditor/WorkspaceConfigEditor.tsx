@@ -1,9 +1,9 @@
 import { Trans } from "@lingui/react/macro";
-import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
-import { fromV1Json, toTomlText } from "@superset/shared/project-config";
-import { Button } from "@superset/ui/button";
-import { Skeleton } from "@superset/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@superset/ui/tabs";
+import { isMissingProcedureError } from "@organon/shared/missing-procedure-error";
+import { fromV1Json, toTomlText } from "@organon/shared/project-config";
+import { Button } from "@organon/ui/button";
+import { Skeleton } from "@organon/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@organon/ui/tabs";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
@@ -67,7 +67,7 @@ export function WorkspaceConfigEditor({
 			<p className="text-sm text-muted-foreground">
 				{isMissingProcedureError(files.error) ? (
 					<Trans>
-						Update Paradev on this host to edit its workspace config.
+						Update Organon on this host to edit its workspace config.
 					</Trans>
 				) : (
 					files.error.message

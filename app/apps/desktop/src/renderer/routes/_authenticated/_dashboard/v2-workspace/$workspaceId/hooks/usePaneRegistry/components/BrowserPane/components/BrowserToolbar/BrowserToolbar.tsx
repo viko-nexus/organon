@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { usePaneFocus } from "@superset/panes";
+import { usePaneFocus } from "@organon/panes";
 import {
 	useCallback,
 	useEffect,

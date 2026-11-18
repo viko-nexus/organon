@@ -1,8 +1,8 @@
 "use client";
 
 import { Trans, useLingui } from "@lingui/react/macro";
-import { getInitials } from "@superset/shared/names";
-import { commentAuthor, isOptimisticId } from "@superset/shared/page-comments";
+import { getInitials } from "@organon/shared/names";
+import { commentAuthor, isOptimisticId } from "@organon/shared/page-comments";
 import { Bot, Check, Loader2, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useNow } from "../../../../hooks/use-now";

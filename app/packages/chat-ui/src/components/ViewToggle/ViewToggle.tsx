@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 
 export type ViewToggleOption<Value extends string> = {
 	value: Value;

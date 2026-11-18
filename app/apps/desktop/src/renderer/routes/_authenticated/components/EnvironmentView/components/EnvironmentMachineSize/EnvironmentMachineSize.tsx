@@ -1,12 +1,12 @@
 import { Trans } from "@lingui/react/macro";
-import type { MachineSize } from "@superset/shared/billing";
+import type { MachineSize } from "@organon/shared/billing";
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from "@superset/ui/select";
+} from "@organon/ui/select";
 import { useMachineSizeOptions } from "renderer/routes/_authenticated/hooks/useMachineSizeOptions";
 
 const ORGANIZATION_DEFAULT = "default";

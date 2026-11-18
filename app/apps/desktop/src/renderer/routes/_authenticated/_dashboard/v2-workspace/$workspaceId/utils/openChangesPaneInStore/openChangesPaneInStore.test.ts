@@ -3,7 +3,7 @@ import {
 	createWorkspaceStore,
 	type LayoutNode,
 	type WorkspaceState,
-} from "@superset/panes";
+} from "@organon/panes";
 import type { DiffPaneData, PaneViewerData } from "../../types";
 import {
 	closeVisibleChangesPane,

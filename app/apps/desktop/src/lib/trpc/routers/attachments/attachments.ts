@@ -4,14 +4,14 @@ import { basename, isAbsolute, join } from "node:path";
 import {
 	MAX_ATTACHMENT_BYTES,
 	MAX_ATTACHMENTS,
-} from "@superset/shared/attachment-limits";
+} from "@organon/shared/attachment-limits";
 import {
 	attachmentFallbackName,
 	attachmentNameWithSuffix,
 	sanitizeAttachmentFileName,
 	WORKSPACE_ATTACHMENTS_DIR,
-} from "@superset/shared/workspace-attachments";
-import { ensureWorkspaceAttachmentsDir } from "@superset/shared/workspace-attachments-dir";
+} from "@organon/shared/workspace-attachments";
+import { ensureWorkspaceAttachmentsDir } from "@organon/shared/workspace-attachments-dir";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { publicProcedure, router } from "../..";

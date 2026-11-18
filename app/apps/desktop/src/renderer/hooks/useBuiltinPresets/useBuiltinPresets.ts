@@ -7,7 +7,7 @@ import type { KNOWN_BUILTIN_PRESET_IDS } from "renderer/routes/_authenticated/pr
 // heal prunes hidden ids against that list, so an id missing from it would
 // have its hidden state silently dropped.
 export const BUILTIN_CLI_PRESET_ID =
-	"superset-cli" satisfies (typeof KNOWN_BUILTIN_PRESET_IDS)[number];
+	"organon-cli" satisfies (typeof KNOWN_BUILTIN_PRESET_IDS)[number];
 
 // Synthetic app-shipped preset merged into the preset bar at read time — never
 // inserted into the v2TerminalPresets collection, so it can't trip the
@@ -16,11 +16,11 @@ export const BUILTIN_CLI_PRESET_ID =
 // namespaces can't collide.
 export const BUILTIN_CLI_PRESET: V2TerminalPresetRow = {
 	id: BUILTIN_CLI_PRESET_ID,
-	name: "Paradev CLI",
+	name: "Organon CLI",
 	description:
-		"Script workspaces, agents, and automations from any terminal. Agents in Paradev terminals can use it too.",
+		"Script workspaces, agents, and automations from any terminal. Agents in Organon terminals can use it too.",
 	cwd: "",
-	commands: ["superset --help"],
+	commands: ["organon --help"],
 	projectIds: null,
 	executionMode: "new-tab",
 	tabOrder: Number.MAX_SAFE_INTEGER,

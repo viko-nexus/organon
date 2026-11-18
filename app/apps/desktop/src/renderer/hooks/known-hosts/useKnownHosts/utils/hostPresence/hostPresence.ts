@@ -1,4 +1,4 @@
-import type { HostConnectionStatus } from "@superset/workspace-client";
+import type { HostConnectionStatus } from "@organon/workspace-client";
 
 export function hostPresence(status: HostConnectionStatus | undefined): {
 	isOnline: boolean;

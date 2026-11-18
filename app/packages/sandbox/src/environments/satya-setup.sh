@@ -1,6 +1,6 @@
 #!/bin/bash
 # Satya's environment's setup hook: his shell, dotfiles and CLIs on top of
-# the image. Coworkers make their own environments (superset environments create). Runs once as the sandbox user, with sudo, in the golden
+# the image. Coworkers make their own environments (organon environments create). Runs once as the sandbox user, with sudo, in the golden
 # after the boot runner has checked the monorepo out under /workspace; the
 # environment row stores it as its `setup` override, and a fork inherits the
 # result. Its `start` counterpart is the repository's own dev-stack.cloud.sh.
@@ -11,7 +11,7 @@ log() { printf '[satya-setup] %s\n' "$1"; }
 # The sandbox API runs commands with no USER in their env; bash under set -u
 # exits 127 on the first reference.
 ME="$(id -un)"
-CONFIG_REPO="${SUPERSET_INTERNAL_CONFIG_REPO:-https://github.com/saddlepaddle/config.git}"
+CONFIG_REPO="${ORGANON_INTERNAL_CONFIG_REPO:-https://github.com/saddlepaddle/config.git}"
 CONFIG_DIR="$HOME/code/config"
 # The release runs this in the primary checkout; the box's start hook runs
 # there too, so the dev-stack scripts below take the checkout as their cwd.
@@ -48,7 +48,7 @@ log "shell tooling installed"
 # An image built before clang-16 moved into it lacks the compiler the desktop's native build needs.
 command -v clang++-16 >/dev/null || { apt_install --no-install-recommends clang-16; log "clang-16 installed"; }
 # neonctl: a workspace branches the database for itself on its first start,
-# the same way .paradev/setup.sh does on a laptop.
+# the same way .organon/setup.sh does on a laptop.
 sudo npm_config_cache="$CACHE_DIR/npm" npm install -g neonctl@2 >/dev/null 2>&1 && log "neonctl $(neonctl --version 2>/dev/null) installed" || { log "neonctl install failed"; exit 1; }
 
 # vercel, wrangler, eas: day-to-day deploy/build CLIs (Vercel projects,
@@ -66,7 +66,7 @@ apt_install stripe
 log "stripe $(stripe --version 2>/dev/null) installed"
 
 # The dev stack and the workspace's database are the repository's own
-# .paradev/setup.cloud.sh and .paradev/dev-stack.cloud.sh, run by the start
+# .organon/setup.cloud.sh and .organon/dev-stack.cloud.sh, run by the start
 # hook. This environment only adds what is not in the repository: the shell
 # tooling above, and neonctl, which setup.cloud.sh calls.
 

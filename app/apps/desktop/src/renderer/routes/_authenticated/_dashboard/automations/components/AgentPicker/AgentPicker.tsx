@@ -1,14 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { getPresetById } from "@superset/shared/host-agent-presets";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import { getPresetById } from "@organon/shared/host-agent-presets";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { getPresetIcon } from "@superset/ui/icons/preset-icons";
+} from "@organon/ui/dropdown-menu";
+import { getPresetIcon } from "@organon/ui/icons/preset-icons";
 import { useNavigate } from "@tanstack/react-router";
 import { HiCheck } from "react-icons/hi2";
 import { LuCpu, LuSettings } from "react-icons/lu";

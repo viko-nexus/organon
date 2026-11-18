@@ -12,7 +12,7 @@
 import "../../scripts/test-preload.ts";
 import { mock } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import "@superset/workspace-client/relay-socket";
+import "@organon/workspace-client/relay-socket";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
@@ -33,7 +33,7 @@ export const nativeWebGlobals = {
 process.env.NODE_ENV = "test";
 process.env.SKIP_ENV_VALIDATION = "1";
 
-const testTmpDir = join(tmpdir(), "superset-test");
+const testTmpDir = join(tmpdir(), "organon-test");
 
 // =============================================================================
 // DOM (one happy-dom window for the whole run)
@@ -218,7 +218,7 @@ mock.module("main/lib/analytics", () => ({
 }));
 
 // =============================================================================
-// @superset/local-db Schema Mock (drizzle-orm/sqlite-core not available in Bun tests)
+// @organon/local-db Schema Mock (drizzle-orm/sqlite-core not available in Bun tests)
 // =============================================================================
 
 const mockTable = (name: string) => ({ id: `${name}_id` });
@@ -285,8 +285,8 @@ const localDbMock = () => ({
 
 // Mock both the package name and the resolved source path to handle
 // bun's workspace package resolution in different versions.
-mock.module("@superset/local-db", localDbMock);
-mock.module("@superset/local-db/schema", localDbMock);
+mock.module("@organon/local-db", localDbMock);
+mock.module("@organon/local-db/schema", localDbMock);
 
 // =============================================================================
 // Local DB Mock (better-sqlite3 not supported in Bun tests)
@@ -397,7 +397,7 @@ mock.module("@lingui/core/macro", () => ({
 // values exist — a real `i18n._` would then find the catalog's placeholder
 // message and render it empty. Resolve descriptors from their own message in
 // tests so assertions see the English defaults.
-const realI18nModule = await import("@superset/i18n");
+const realI18nModule = await import("@organon/i18n");
 // Proxy rather than spread: `i18n` is a class instance, so `load`/`activate`
 // live on the prototype and a spread would drop them.
 const testI18n = new Proxy(realI18nModule.i18n, {
@@ -418,7 +418,7 @@ const testI18n = new Proxy(realI18nModule.i18n, {
 		return typeof value === "function" ? value.bind(target) : value;
 	},
 });
-mock.module("@superset/i18n", () => ({ ...realI18nModule, i18n: testI18n }));
+mock.module("@organon/i18n", () => ({ ...realI18nModule, i18n: testI18n }));
 
 // Component unit tests render without the application providers. Match the
 // macro shim for runtime descriptors and context-bound formatters. Real

@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { i18n } from "@organon/i18n";
 import { shortActionLabel } from "./actionLabel";
 import { modifierLabel } from "./modifierLabel";
 import type { LinkTier, LinkTierMap, Surface, TierMode } from "./types";

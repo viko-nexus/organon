@@ -417,7 +417,7 @@ describe("createDirectory", () => {
 		const linkParent = await createTempRoot();
 		const rootPath = path.join(linkParent, "workspace");
 		await fs.symlink(realRoot, rootPath);
-		const dirPath = path.join(rootPath, ".superset", "attachments");
+		const dirPath = path.join(rootPath, ".organon", "attachments");
 
 		await createDirectory({ rootPath, absolutePath: dirPath, recursive: true });
 		await writeFile({
@@ -427,7 +427,7 @@ describe("createDirectory", () => {
 
 		expect(
 			await fs.readFile(
-				path.join(realRoot, ".superset", "attachments", "shot.png"),
+				path.join(realRoot, ".organon", "attachments", "shot.png"),
 				"utf-8",
 			),
 		).toEqual("png");

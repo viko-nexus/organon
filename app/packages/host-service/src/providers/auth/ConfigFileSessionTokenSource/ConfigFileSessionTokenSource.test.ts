@@ -16,7 +16,7 @@ let dir: string;
 const realFetch = globalThis.fetch;
 
 beforeEach(() => {
-	dir = mkdtempSync(join(tmpdir(), "superset-auth-config-"));
+	dir = mkdtempSync(join(tmpdir(), "organon-auth-config-"));
 	globalThis.fetch = (async () =>
 		new Response(
 			JSON.stringify({
@@ -69,7 +69,7 @@ describe("ConfigFileSessionTokenSource", () => {
 		const home = join(dir, "home");
 		mkdirSync(dotfiles);
 		mkdirSync(home);
-		const real = join(dotfiles, "superset-auth.json");
+		const real = join(dotfiles, "organon-auth.json");
 		writeAuthConfig(real);
 		const configPath = join(home, "config.json");
 		symlinkSync(real, configPath);

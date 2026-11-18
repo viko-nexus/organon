@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { Calendar } from "@superset/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+import { Calendar } from "@organon/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { type ReactNode, useState } from "react";
 
 interface ProjectDatePickerProps {

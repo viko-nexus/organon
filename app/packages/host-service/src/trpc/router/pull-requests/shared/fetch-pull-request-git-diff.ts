@@ -48,7 +48,7 @@ export async function diffRemoteCommits(
 	const env = Object.fromEntries(
 		Object.entries(toolEnv).filter(([key]) => !key.startsWith("GIT_")),
 	);
-	const directory = await mkdtemp(join(tmpdir(), "superset-pr-diff-"));
+	const directory = await mkdtemp(join(tmpdir(), "organon-pr-diff-"));
 	const git = async (args: string[]) => {
 		const { stdout } = await execFileAsync(
 			"git",

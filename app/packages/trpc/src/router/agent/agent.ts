@@ -1,8 +1,8 @@
 import {
 	interruptTurn,
 	MAX_PROMPT_CHARS,
-} from "@superset/agent-harness/session";
-import { db, dbWs } from "@superset/db/client";
+} from "@organon/agent-harness/session";
+import { db, dbWs } from "@organon/db/client";
 import {
 	agentSessions,
 	agents,
@@ -12,14 +12,14 @@ import {
 	channels,
 	members,
 	tasks,
-} from "@superset/db/schema";
-import { findOrgMembership } from "@superset/db/utils";
+} from "@organon/db/schema";
+import { findOrgMembership } from "@organon/db/utils";
 import {
 	type DevAvatar,
 	isDevAvatar,
 	randomDevAvatar,
-} from "@superset/shared/dev-avatar";
-import { signAgentSessionTicket } from "@superset/shared/usercontent";
+} from "@organon/shared/dev-avatar";
+import { signAgentSessionTicket } from "@organon/shared/usercontent";
 import type { TRPCRouterRecord } from "@trpc/server";
 import {
 	and,

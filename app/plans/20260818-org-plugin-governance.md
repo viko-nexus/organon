@@ -20,16 +20,16 @@ Plan gating uses the existing `isPaidPlan()` (`packages/shared/src/billing.ts`) 
 | **Skill** | `SKILL.md` folder (existing format; `name`, `description`, optional `argument-hint`, optional `agents/openai.yaml` sidecar). Instruction-only skills get the low-risk review lane; a skill bundling `scripts/` is executable code and reviews in the gated lane like MCP servers until sandboxing/signing is defined. |
 | **MCP server** | Remote (`url` + auth) or local (`command`/`args`) tool server entry the plugin ships. Remote-first for org plugins. |
 | **Connector** | A required org integration (`integration_connections.provider`) the plugin's MCP servers depend on, e.g. "needs Linear". Declared, not embedded. |
-| **Marketplace scope** | Where a plugin is published: **Superset-curated** (public registry), **Org** (private to one org), **Personal/local** (a repo or directory the user points at). Same three-tab model as Codex. |
+| **Marketplace scope** | Where a plugin is published: **Organon-curated** (public registry), **Org** (private to one org), **Personal/local** (a repo or directory the user points at). Same three-tab model as Codex. |
 | **Policy state** | Per org, per plugin: `installed_by_default` \| `available` \| `not_available`. Scoped to roles and/or teams. |
 | **Bundle** | A named set of plugins + policy, assignable to a role/team ("Backend eng gets: Linear, Sentry, Neon"). The MintMCP "Virtual MCP" analogue, phase 2+. |
 
 ## 3. Plugin manifest
 
-Superset-native manifest, deliberately isomorphic to the Codex/Claude plugin shape so third-party plugins port trivially (we already ship one: `plugins/superset/.claude-plugin/plugin.json`, published via `.claude-plugin/marketplace.json`).
+Organon-native manifest, deliberately isomorphic to the Codex/Claude plugin shape so third-party plugins port trivially (we already ship one: `plugins/organon/.claude-plugin/plugin.json`, published via `.claude-plugin/marketplace.json`).
 
 ```jsonc
-// <plugin-root>/superset-plugin.json  (falls back to .claude-plugin/plugin.json for skills-only plugins)
+// <plugin-root>/organon-plugin.json  (falls back to .claude-plugin/plugin.json for skills-only plugins)
 {
   "name": "linear-workflows",          // stable kebab-case id, unique per marketplace scope
   "version": "1.2.0",                  // semver; acts as cache/reinstall key (Codex convention)
@@ -47,10 +47,10 @@ Rules carried over from Codex research: relative `./` paths only — and a `./` 
 
 ### 4.1 Individual (free tier)
 
-- **Catalog surface:** the MVP (PR #6722) shipped this as a sidebar page at `apps/desktop/src/renderer/routes/_authenticated/_dashboard/plugins/` backed by a desktop-local electron tRPC router (`apps/desktop/src/lib/trpc/routers/plugins/`), not the settings section originally sketched here — tabs **Superset / Org / Personal** and the cloud `plugin` router below remain future work. Web mirror later; desktop first since materialization is host-local.
-- **Install:** one click → plugin resolved, cached under `~/.superset/plugins/<scope>/<name>/<version>/`, then **materialized** into every agent CLI the user has (see §5.2). Uninstall/disable reverses it without touching user-owned files.
+- **Catalog surface:** the MVP (PR #6722) shipped this as a sidebar page at `apps/desktop/src/renderer/routes/_authenticated/_dashboard/plugins/` backed by a desktop-local electron tRPC router (`apps/desktop/src/lib/trpc/routers/plugins/`), not the settings section originally sketched here — tabs **Organon / Org / Personal** and the cloud `plugin` router below remain future work. Web mirror later; desktop first since materialization is host-local.
+- **Install:** one click → plugin resolved, cached under `~/.organon/plugins/<scope>/<name>/<version>/`, then **materialized** into every agent CLI the user has (see §5.2). Uninstall/disable reverses it without touching user-owned files.
 - **Invocation:** unchanged — skills surface through each agent's native discovery (`.agents/skills/`), MCP tools through each agent's native config. We manage config, not runtime.
-- **CLI parity:** `superset plugins list|install|remove|sync` (no `mcp`/`plugins` command exists today across the 16 CLI command dirs).
+- **CLI parity:** `organon plugins list|install|remove|sync` (no `mcp`/`plugins` command exists today across the 16 CLI command dirs).
 
 ### 4.2 Org member (paid org)
 
@@ -81,9 +81,9 @@ The registry stores manifests + resolved content hashes; plugin **content** is f
 
 Extend `packages/agent-setup` — the machinery that already pushes org-controlled content into 13 heterogeneous agent configs with ownership markers, user-file guards, and reapers:
 
-- `managed-skills.ts` (`createManagedSkills()`, `MANAGED_SKILL_MARKER`, `isUserOwnedFile()`, `reapStaleSkillDirs()`) → generalize from the single hardcoded `plugins/superset` source to N installed plugins.
+- `managed-skills.ts` (`createManagedSkills()`, `MANAGED_SKILL_MARKER`, `isUserOwnedFile()`, `reapStaleSkillDirs()`) → generalize from the single hardcoded `plugins/organon` source to N installed plugins.
 - `managed-json-hooks.ts` → **net-new capability: write `mcpServers` blocks** into Claude/Codex(json)/Droid/Mastra/Cursor/Gemini configs. `managed-toml-block.ts` → same for Codex `config.toml` (`[mcp_servers.<name>]`), Kimi, Vibe, Grok. The write matrix is already documented by the committed configs at repo root (`.codex/config.toml`, `opencode.json`, `.mastracode/mcp.json`) plus `docs/agent-tooling.md`.
-- Sync triggers: desktop main startup, host-service agent provisioning, `superset plugins sync`, and on policy-change push (orgs). Never clobber user-owned entries — same sentinel model as skills.
+- Sync triggers: desktop main startup, host-service agent provisioning, `organon plugins sync`, and on policy-change push (orgs). Never clobber user-owned entries — same sentinel model as skills.
 - Per-agent env (gateway URLs, `CODEX_HOME`, tokens) rides the already-plumbed-but-unused `host_agent_configs.env_json` → `envOverlayPrefix()` path (`packages/host-service/src/trpc/router/agents/agents.ts:270`) — zero new launch plumbing.
 
 ### 5.3 Credential brokering & the MCP gateway (the paid-tier core)
@@ -101,7 +101,7 @@ Phase 2 introduces a **gateway endpoint** in `apps/api` (e.g. `/mcp/g/<org>/<ser
 
 ### 5.4 Agent identities (phase 3)
 
-Sessions launched by Superset agents authenticate to the gateway as a **dedicated agent identity** (delegation token with actor claims — already sketched in `packages/mcp/docs/ROADMAP.md` as the `mintUserJwt` replacement), giving per-agent audit trails and fixing the multi-account pain Codex users hit (openai/codex#19669, #20500).
+Sessions launched by Organon agents authenticate to the gateway as a **dedicated agent identity** (delegation token with actor claims — already sketched in `packages/mcp/docs/ROADMAP.md` as the `mintUserJwt` replacement), giving per-agent audit trails and fixing the multi-account pain Codex users hit (openai/codex#19669, #20500).
 
 ## 6. Data model (new tables, `packages/db/src/schema/plugins.ts`)
 
@@ -129,7 +129,7 @@ Two complementary planes:
 
 | Phase | Ships | Tier |
 | --- | --- | --- |
-| **0 — Foundations** | Manifest format; `plugins`/`plugin_versions`/`plugin_installs` tables; `plugin` router; curated registry seeded with our own plugin + the `superset-sh/skills` set (unifying the two drifting distribution paths); agent-setup writes MCP config (the net-new writer); desktop `settings/plugins` catalog; `superset plugins` CLI. | Free |
+| **0 — Foundations** | Manifest format; `plugins`/`plugin_versions`/`plugin_installs` tables; `plugin` router; curated registry seeded with our own plugin + the `organon-sh/skills` set (unifying the two drifting distribution paths); agent-setup writes MCP config (the net-new writer); desktop `settings/plugins` catalog; `organon plugins` CLI. | Free |
 | **1 — Org governance** | Org marketplace scope + private publishing; `plugin_policies` with role/team scoping + `installed_by_default` auto-provisioning; connector-requirement surfacing; admin Plugins area; `audit_events` for management actions; PostHog groups fix + adoption dashboard v1. | Paid |
 | **2 — Gateway** | Token encryption at rest; gateway endpoint with org-credential injection; per-tool policies (`plugin_tool_policies`, scopes per `packages/mcp` roadmap); tool-call audit; bundles UI. | Paid |
 | **3 — Agent identities & guardrails** | Delegation tokens with actor claims; per-agent audit trails; rule-based blocking / PII & secret scanning at the gateway (MintMCP "Agent Monitor" analogue). | Paid (enterprise) |

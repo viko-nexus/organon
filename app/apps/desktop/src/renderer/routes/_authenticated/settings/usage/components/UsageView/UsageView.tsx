@@ -1,16 +1,16 @@
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import { errorMessage } from "@superset/i18n/errors";
-import { Button } from "@superset/ui/button";
+import { i18n } from "@organon/i18n";
+import { errorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { toast } from "@superset/ui/sonner";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
 import { useEffect, useRef, useState } from "react";
 import {
 	LuCheck,
@@ -62,7 +62,7 @@ const AGENT_LABELS: Record<QuotaAgent, string> = {
 	opencode: "OpenCode",
 };
 
-/** Re-auth command for agents whose logins Superset only reads. */
+/** Re-auth command for agents whose logins Organon only reads. */
 const READ_ONLY_LOGIN_COMMANDS: Record<
 	Exclude<QuotaAgent, ManagedAgent>,
 	string

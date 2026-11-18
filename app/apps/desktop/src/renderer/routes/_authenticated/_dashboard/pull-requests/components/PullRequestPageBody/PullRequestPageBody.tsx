@@ -1,4 +1,4 @@
-import { ScrollArea } from "@superset/ui/scroll-area";
+import { ScrollArea } from "@organon/ui/scroll-area";
 import { type ReactNode, useRef } from "react";
 import type { PullRequestInfoVariant } from "../PullRequestInfo";
 import { usePullRequestInfoVariant } from "./hooks/usePullRequestInfoVariant";

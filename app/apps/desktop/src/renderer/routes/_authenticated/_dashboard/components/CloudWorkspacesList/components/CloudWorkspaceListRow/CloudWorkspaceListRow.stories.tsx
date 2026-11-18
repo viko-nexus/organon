@@ -30,7 +30,7 @@ const meta = {
 					image: "https://github.com/github.png",
 				},
 			},
-			repos: ["superset-sh/superset"],
+			repos: ["organon-sh/organon"],
 			pullRequests: [
 				{
 					url: "https://github.com/superset-sh/superset/pull/7866",
@@ -104,9 +104,9 @@ export const ManyReposAndPullRequests: Story = {
 		item: {
 			...meta.args.item,
 			repos: [
-				"superset-sh/superset",
-				"superset-sh/docs",
-				"superset-sh/marketing-site",
+				"organon-sh/organon",
+				"organon-sh/docs",
+				"organon-sh/marketing-site",
 			],
 			pullRequests: [
 				{
@@ -160,7 +160,7 @@ export const LongName: Story = {
 				...meta.args.item.workspace,
 				name: "Migrate every sandbox from Blaxel to Vercel and keep the goldens warm across regions",
 			},
-			repos: ["superset-sh/superset", "superset-sh/docs"],
+			repos: ["organon-sh/organon", "organon-sh/docs"],
 		},
 	},
 };

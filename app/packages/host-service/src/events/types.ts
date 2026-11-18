@@ -1,7 +1,7 @@
-import type { DetectedPort } from "@superset/port-scanner";
-import type { AgentIdentity } from "@superset/shared/agent-identity";
-import type { WorkspaceTagAssignment } from "@superset/shared/workspace-tags";
-import type { FsWatchEvent } from "@superset/workspace-fs/host";
+import type { DetectedPort } from "@organon/port-scanner";
+import type { AgentIdentity } from "@organon/shared/agent-identity";
+import type { WorkspaceTagAssignment } from "@organon/shared/workspace-tags";
+import type { FsWatchEvent } from "@organon/workspace-fs/host";
 import type { AgentLifecycleEventType } from "./map-event-type.ts";
 
 // ── Server → Client ────────────────────────────────────────────────
@@ -29,7 +29,7 @@ export interface AgentLifecycleMessage {
 	workspaceId: string;
 	eventType: AgentLifecycleEventType;
 	terminalId: string;
-	// Absent when the hook ran without `SUPERSET_AGENT_ID` set (legacy shells
+	// Absent when the hook ran without `ORGANON_AGENT_ID` set (legacy shells
 	// or third-party hook configs that bypass our wrappers).
 	agent?: AgentIdentity;
 	preview?: string;

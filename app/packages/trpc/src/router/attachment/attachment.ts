@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { files, type SelectFile } from "@superset/db/schema";
-import { fileOriginalKey } from "@superset/shared/usercontent";
+import { db } from "@organon/db/client";
+import { files, type SelectFile } from "@organon/db/schema";
+import { fileOriginalKey } from "@organon/shared/usercontent";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { headObject, presignedGetUrl, presignedPutUrl } from "../../lib/r2";
 import type { SandboxCaller } from "../../lib/sandbox/api-credential";

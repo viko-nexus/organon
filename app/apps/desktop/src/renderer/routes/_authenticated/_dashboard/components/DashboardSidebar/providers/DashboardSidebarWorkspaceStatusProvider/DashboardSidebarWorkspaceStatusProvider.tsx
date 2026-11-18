@@ -1,4 +1,4 @@
-import type { ActiveAgentStatus } from "@superset/shared/agent-status";
+import type { ActiveAgentStatus } from "@organon/shared/agent-status";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import {
 	createContext,

@@ -1,4 +1,4 @@
-import type { CommentThread } from "@superset/shared/page-comments";
+import type { CommentThread } from "@organon/shared/page-comments";
 import type { ServerThread } from "../../types";
 
 export function toThreads(rows: ServerThread[]): CommentThread[] {

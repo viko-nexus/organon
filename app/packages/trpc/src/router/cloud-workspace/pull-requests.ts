@@ -1,11 +1,11 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	cloudWorkspacePullRequests,
 	cloudWorkspaceRepositories,
 	cloudWorkspaces,
 	githubPullRequests,
 	githubRepositories,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { nudge } from "../../lib/realtime";

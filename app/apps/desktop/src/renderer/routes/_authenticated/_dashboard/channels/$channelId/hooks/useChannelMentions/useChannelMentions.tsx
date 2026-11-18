@@ -3,8 +3,8 @@ import type {
 	ComposerChip,
 	ComposerMentionEntry,
 	ComposerMentionProvider,
-} from "@superset/chat-ui/PromptInput";
-import type { ChannelBroadcast } from "@superset/shared/channels";
+} from "@organon/chat-ui/PromptInput";
+import type { ChannelBroadcast } from "@organon/shared/channels";
 import { useCallback, useMemo } from "react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { usePluginMentionProvider } from "renderer/routes/_authenticated/components/AgentComposer/hooks/usePluginMentionProvider";

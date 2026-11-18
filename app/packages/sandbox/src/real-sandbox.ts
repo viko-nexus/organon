@@ -11,13 +11,13 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { GOLDEN_BOX_VCPUS } from "@superset/shared/billing";
-import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
+import { GOLDEN_BOX_VCPUS } from "@organon/shared/billing";
+import { SANDBOX_IMAGE_NAME } from "@organon/shared/constants";
 import {
 	SANDBOX_CONTRACT_VERSION,
 	type SandboxIdentity,
-} from "@superset/shared/sandbox/contract";
-import { DEFAULT_SANDBOX_REGION } from "@superset/shared/sandbox/regions";
+} from "@organon/shared/sandbox/contract";
+import { DEFAULT_SANDBOX_REGION } from "@organon/shared/sandbox/regions";
 import { Sandbox } from "@vercel/sandbox";
 
 process.env.SKIP_ENV_VALIDATION ??= "1";
@@ -49,10 +49,10 @@ const bundle = buildBundle();
 await publishBundle(bundle, { dry: false });
 
 const { deleteSandbox, provisionSandbox, wakeSandbox } = await import(
-	"@superset/trpc/lib/sandbox/vercel"
+	"@organon/trpc/lib/sandbox/vercel"
 );
 const { sandboxHostSecretFor } = await import(
-	"@superset/trpc/lib/sandbox/access"
+	"@organon/trpc/lib/sandbox/access"
 );
 const { checkWakeLog, probeBox } = await import("./environments/probe");
 
@@ -60,29 +60,29 @@ const name = `ws-real-check-${Date.now().toString(36)}`;
 const workspaceId = randomUUID();
 // Cut from main the way a real workspace is, so the probe's branch check
 // covers the branching itself and not just that a checkout happened.
-const workingBranch = `superset/real-check-${workspaceId.slice(0, 8)}`;
+const workingBranch = `organon/real-check-${workspaceId.slice(0, 8)}`;
 const identity: SandboxIdentity = {
-	SUPERSET_SANDBOX_CONTRACT: String(SANDBOX_CONTRACT_VERSION) as "1",
-	SUPERSET_BUNDLE_SHA: bundle.sha256,
-	SUPERSET_API_URL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001",
-	SUPERSET_SANDBOX_WORKSPACE_ID: workspaceId,
-	SUPERSET_SANDBOX_ORGANIZATION_ID: randomUUID(),
-	SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify([
+	ORGANON_SANDBOX_CONTRACT: String(SANDBOX_CONTRACT_VERSION) as "1",
+	ORGANON_BUNDLE_SHA: bundle.sha256,
+	ORGANON_API_URL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001",
+	ORGANON_SANDBOX_WORKSPACE_ID: workspaceId,
+	ORGANON_SANDBOX_ORGANIZATION_ID: randomUUID(),
+	ORGANON_SANDBOX_REPOSITORIES: JSON.stringify([
 		{
-			url: "https://github.com/paradevai/paradev.git",
+			url: "https://github.com/viko-nexus/organon.git",
 			branch: workingBranch,
 			baseBranch: "main",
 			path: ".",
 		},
 	]),
-	SUPERSET_SANDBOX_IMAGE_TAG: SANDBOX_IMAGE_NAME,
-	SUPERSET_SANDBOX_PROVIDER: "vercel",
+	ORGANON_SANDBOX_IMAGE_TAG: SANDBOX_IMAGE_NAME,
+	ORGANON_SANDBOX_PROVIDER: "vercel",
 };
 const hostSecret = await sandboxHostSecretFor(workspaceId);
 const claim = {
 	identity,
 	hostSecret,
-	managedEnv: { SUPERSET_REAL_CHECK: "1" },
+	managedEnv: { ORGANON_REAL_CHECK: "1" },
 	networkPolicy: "allow-all" as const,
 	vcpus: GOLDEN_BOX_VCPUS,
 };

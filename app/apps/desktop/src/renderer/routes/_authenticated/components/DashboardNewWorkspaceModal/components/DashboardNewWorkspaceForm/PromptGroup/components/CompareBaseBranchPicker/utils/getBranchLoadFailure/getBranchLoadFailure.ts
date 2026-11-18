@@ -1,4 +1,4 @@
-import type { ProjectDirMissingCause } from "@superset/host-service";
+import type { ProjectDirMissingCause } from "@organon/host-service";
 import { isHostServiceConnectionError } from "renderer/lib/utils/isHostServiceConnectionError";
 
 export type BranchLoadFailure =

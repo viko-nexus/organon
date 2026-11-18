@@ -1,17 +1,17 @@
 import { useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
+import { useFormat } from "@organon/i18n/react";
 import {
 	Collapsible,
 	CollapsibleContent,
 	CollapsibleTrigger,
-} from "@superset/ui/collapsible";
+} from "@organon/ui/collapsible";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { useRunAfterMenuClose } from "@superset/ui/hooks/use-run-after-menu-close";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { useRunAfterMenuClose } from "@organon/ui/hooks/use-run-after-menu-close";
+import { cn } from "@organon/ui/utils";
 import { useState } from "react";
 import { HiChevronRight } from "react-icons/hi2";
 import { LuCpu } from "react-icons/lu";

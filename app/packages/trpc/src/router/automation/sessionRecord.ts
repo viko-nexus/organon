@@ -1,11 +1,11 @@
-import { dbWs } from "@superset/db/client";
+import { dbWs } from "@organon/db/client";
 import {
 	automationRuns,
 	automations,
 	chatSessions,
 	cloudWorkspaces,
-} from "@superset/db/schema";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+} from "@organon/db/schema";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import type { AgentRunResult, RunWorkspace } from "./run";

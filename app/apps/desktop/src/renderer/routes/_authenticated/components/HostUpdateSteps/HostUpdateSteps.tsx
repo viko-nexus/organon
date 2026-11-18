@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import type { HostUpdateStage } from "renderer/hooks/host-service/useHostServiceUpdate";
 import { useNow } from "renderer/hooks/useNow";
 

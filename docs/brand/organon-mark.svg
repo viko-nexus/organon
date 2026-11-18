@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>Organon</title>
+  <g transform="translate(0 6)">
+    <g fill="none" stroke="#16181D" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M36 36 C58 50 56 64 50 84 C44 106 52 128 72 144 C88 159 112 159 128 144 C148 128 156 106 150 84 C144 64 142 50 164 36" stroke-width="14"/>
+      <path d="M44 62 L156 62" stroke-width="12"/>
+      <path d="M84 62 L84 150 M100 62 L100 152 M116 62 L116 150" stroke-width="6"/>
+    </g>
+    <circle cx="34" cy="34" r="9" fill="#16181D"/>
+    <circle cx="166" cy="34" r="9" fill="#16181D"/>
+  </g>
+</svg>

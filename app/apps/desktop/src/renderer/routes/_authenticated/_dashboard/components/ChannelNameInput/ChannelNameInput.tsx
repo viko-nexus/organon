@@ -1,4 +1,4 @@
-import { CHANNEL_NAME_MAX_LENGTH } from "@superset/shared/channels";
+import { CHANNEL_NAME_MAX_LENGTH } from "@organon/shared/channels";
 
 interface ChannelNameInputProps {
 	id: string;

@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 import { LuCheck } from "react-icons/lu";

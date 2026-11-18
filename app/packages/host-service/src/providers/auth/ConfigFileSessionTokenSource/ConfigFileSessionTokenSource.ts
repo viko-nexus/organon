@@ -9,7 +9,7 @@ import {
 	writeFile,
 } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { resolveWriteTarget } from "@superset/agent-setup/write-file-if-changed";
+import { resolveWriteTarget } from "@organon/agent-setup/write-file-if-changed";
 import {
 	isAuthFresh,
 	REFRESH_TIMINGS,
@@ -18,12 +18,12 @@ import {
 	refreshLockPath,
 	refreshStoredAuth,
 	type StoredOAuth,
-} from "@superset/shared/oauth-refresh";
+} from "@organon/shared/oauth-refresh";
 
-const CLIENT_ID = "superset-cli";
-const LOGIN_AGAIN_MESSAGE = "Session expired. Run: superset auth login";
+const CLIENT_ID = "organon-cli";
+const LOGIN_AGAIN_MESSAGE = "Session expired. Run: organon auth login";
 
-type SupersetAuthConfig = {
+type OrganonAuthConfig = {
 	auth?: StoredOAuth;
 	apiKey?: string;
 	organizationId?: string;
@@ -44,7 +44,7 @@ export type ConfigFileSessionTokenSourceOptions = {
 	timings?: Partial<RefreshTimings>;
 };
 
-async function readConfig(configPath: string): Promise<SupersetAuthConfig> {
+async function readConfig(configPath: string): Promise<OrganonAuthConfig> {
 	try {
 		const fileStat = await stat(configPath);
 		if ((fileStat.mode & 0o077) !== 0) {
@@ -58,12 +58,12 @@ async function readConfig(configPath: string): Promise<SupersetAuthConfig> {
 	}
 
 	const raw = await readFile(configPath, "utf-8");
-	return JSON.parse(raw) as SupersetAuthConfig;
+	return JSON.parse(raw) as OrganonAuthConfig;
 }
 
 async function writeConfig(
 	configPath: string,
-	config: SupersetAuthConfig,
+	config: OrganonAuthConfig,
 ): Promise<void> {
 	await mkdir(dirname(configPath), { recursive: true, mode: 0o700 });
 
@@ -141,7 +141,7 @@ export class ConfigFileSessionTokenSource {
 		}
 
 		const sentRefreshToken = auth.refreshToken;
-		this.refreshPromise = refreshStoredAuth<SupersetAuthConfig>(
+		this.refreshPromise = refreshStoredAuth<OrganonAuthConfig>(
 			{
 				refresh: (refreshToken) => this.refreshAccessToken(refreshToken),
 				readConfig: () => readConfig(this.configPath),

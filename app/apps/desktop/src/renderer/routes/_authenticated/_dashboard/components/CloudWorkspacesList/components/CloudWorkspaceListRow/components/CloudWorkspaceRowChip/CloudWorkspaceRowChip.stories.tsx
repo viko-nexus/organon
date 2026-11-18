@@ -26,7 +26,7 @@ export const WithCount: Story = {
 	args: {
 		children: (
 			<>
-				superset
+				organon
 				<span className="text-muted-foreground/70">+2</span>
 			</>
 		),
@@ -34,5 +34,5 @@ export const WithCount: Story = {
 };
 
 export const LongLabel: Story = {
-	args: { children: "superset-sh-marketing-site-preview" },
+	args: { children: "organon-sh-marketing-site-preview" },
 };

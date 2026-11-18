@@ -1,5 +1,5 @@
-import type { ImageAttachment } from "@superset/chat/protocol";
-import { cn } from "@superset/ui/utils";
+import type { ImageAttachment } from "@organon/chat/protocol";
+import { cn } from "@organon/ui/utils";
 import { AttachmentImage } from "../AttachmentImage";
 
 export type RailImage = { owner: string; image: ImageAttachment };

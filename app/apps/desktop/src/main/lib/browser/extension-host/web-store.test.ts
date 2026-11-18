@@ -101,7 +101,7 @@ test("the Web Store page names the app once, even when the app name contains Chr
 		"setTimeout",
 		`${source}; return updateBranding;`,
 	)({ querySelectorAll: () => labels }, runNow, runNow);
-	const appName = "Superset (Superset browser lacks Chrome extension support)";
+	const appName = "Organon (Organon browser lacks Chrome extension support)";
 
 	for (let pass = 0; pass < 5; pass++) updateBranding(appName);
 
@@ -167,11 +167,11 @@ test("the Web Store page names the app only on its add and remove buttons", () =
 		() => {},
 	) as (appName: string) => void;
 
-	updateBranding("Superset");
+	updateBranding("Organon");
 
 	expect(spans.map((span) => span.innerText)).toEqual([
-		"Add to Superset",
-		"Remove from Superset",
+		"Add to Organon",
+		"Remove from Organon",
 		"Install Chrome",
 	]);
 });

@@ -1,11 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { formatDate } from "@superset/i18n/format";
+import { formatDate } from "@organon/i18n/format";
 import {
 	CHANNEL_DESCRIPTION_MAX_LENGTH,
 	CHANNEL_NAME_MAX_LENGTH,
-} from "@superset/shared/channels";
-import type { RouterOutputs } from "@superset/trpc";
-import { Button } from "@superset/ui/button";
+} from "@organon/shared/channels";
+import type { RouterOutputs } from "@organon/trpc";
+import { Button } from "@organon/ui/button";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { DetailRow } from "renderer/routes/_authenticated/_dashboard/components/DetailRow";
 import type { ChannelPerson } from "../../../ChannelMessageRow";

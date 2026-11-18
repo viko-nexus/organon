@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
+import { errorMessage } from "@organon/i18n/errors";
 import {
 	inviteSuggestions,
 	isEmail,
@@ -7,7 +7,7 @@ import {
 	pickOf,
 	type SuggestionItem,
 	stagedKey,
-} from "@superset/shared/sharing";
+} from "@organon/shared/sharing";
 import { ChevronLeft } from "lucide-react";
 import {
 	type ClipboardEvent,

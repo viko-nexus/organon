@@ -40,8 +40,8 @@ describe("the managed environment", () => {
 		});
 		await Promise.resolve();
 		expect(released).toBe(false);
-		await setManagedEnv({ SUPERSET_TEST_MANAGED_VALUE: "ready" });
-		expect(await waiting).toEqual({ SUPERSET_TEST_MANAGED_VALUE: "ready" });
+		await setManagedEnv({ ORGANON_TEST_MANAGED_VALUE: "ready" });
+		expect(await waiting).toEqual({ ORGANON_TEST_MANAGED_VALUE: "ready" });
 	});
 
 	test("local agent launches do not wait for a sandbox environment", async () => {

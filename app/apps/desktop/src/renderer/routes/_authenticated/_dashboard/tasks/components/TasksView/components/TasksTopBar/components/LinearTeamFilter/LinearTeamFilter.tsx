@@ -1,13 +1,13 @@
 import { useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import {
 	Command,
 	CommandGroup,
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from "@superset/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
+} from "@organon/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { useState } from "react";
 import { HiCheck, HiChevronDown, HiOutlineUserGroup } from "react-icons/hi2";
 import { useLinearWorkspace } from "../../../../../../hooks/useLinearWorkspace";

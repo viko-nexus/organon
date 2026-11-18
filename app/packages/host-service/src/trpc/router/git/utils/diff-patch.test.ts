@@ -35,7 +35,7 @@ describe("buildDiffPatch", () => {
 	let git: SimpleGit;
 
 	beforeEach(async () => {
-		repo = mkdtempSync(join(tmpdir(), "superset-diff-bound-"));
+		repo = mkdtempSync(join(tmpdir(), "organon-diff-bound-"));
 		git = await initRepo(repo);
 	});
 
@@ -164,7 +164,7 @@ describe("buildDiffPatch header shape", () => {
 	let git: SimpleGit;
 
 	beforeEach(async () => {
-		repo = mkdtempSync(join(tmpdir(), "superset-diff-prefix-"));
+		repo = mkdtempSync(join(tmpdir(), "organon-diff-prefix-"));
 		git = await initRepo(repo);
 		await writeFile(join(repo, "tracked.txt"), "one\ntwo\nthree\n");
 		await git.add(["tracked.txt"]);

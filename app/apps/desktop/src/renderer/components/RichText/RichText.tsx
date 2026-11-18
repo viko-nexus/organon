@@ -1,7 +1,7 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { toast } from "@superset/ui/sonner";
-import { Spinner } from "@superset/ui/spinner";
+import { toast } from "@organon/ui/sonner";
+import { Spinner } from "@organon/ui/spinner";
 import { Selection } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
 import {

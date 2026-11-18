@@ -7,11 +7,11 @@ import {
 	CommandItem,
 	CommandList,
 	CommandSeparator,
-} from "@superset/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
-import { toast } from "@superset/ui/sonner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import { toast } from "@organon/ui/sonner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { FaGithub } from "react-icons/fa";
@@ -22,7 +22,7 @@ import {
 	LuFolderPlus,
 	LuTriangleAlert,
 } from "react-icons/lu";
-import { useParadevShell } from "renderer/hooks/useParadevShell";
+import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useFolderFirstImport } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useFolderFirstImport";
 import {
@@ -68,7 +68,7 @@ export function ProjectPickerPill({
 	isLoading = false,
 }: ProjectPickerPillProps) {
 	const { t } = useLingui();
-	const isParadevShell = useParadevShell();
+	const isOrganonShell = useOrganonShell();
 	const [open, setOpen] = useState(false);
 	const openEmptyProject = useOpenEmptyProjectModal();
 	const openNewProject = useOpenNewProjectModal();
@@ -143,14 +143,14 @@ export function ProjectPickerPill({
 						<ProjectThumbnail
 							projectName={selectedProject.name}
 							iconUrl={selectedProject.iconUrl}
-							className={isParadevShell ? "size-3.5" : "size-4"}
+							className={isOrganonShell ? "size-3.5" : "size-4"}
 						/>
 					)}
 					{isSessionSelected && !selectedProject && (
 						<LuBox
 							className={cn(
 								"shrink-0 text-muted-foreground",
-								isParadevShell ? "size-3.5" : "size-4",
+								isOrganonShell ? "size-3.5" : "size-4",
 							)}
 						/>
 					)}

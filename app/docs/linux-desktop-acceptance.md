@@ -38,7 +38,7 @@ Rows are checked only with evidence in the app, never from a code read.
   macOS they live in the app menu, which Linux has no equivalent of). (After,
   on the rebuilt AppImage: the ≡ button at the start of the top strip pops
   File / Edit / View / Window / Resources / Help — screenshot; File carries
-  Settings…, Check for Updates…, Quit and Quit Superset Completely.)
+  Settings…, Check for Updates…, Quit and Quit Organon Completely.)
   Before: with `titleBarStyle: "hidden"` the menu bar is gone entirely — Alt
   reveals nothing (screenshot), so the menu is keyboard-only. Fix on this
   branch: an application-menu button in the top strip on Windows/Linux that
@@ -47,10 +47,10 @@ Rows are checked only with evidence in the app, never from a code read.
 - [x] **1.5 Close and quit semantics** — closing the last window quits the app
   (no invisible process left behind); `Ctrl+Q` quits; the tray is either
   present with a sensible menu or absent, never half-initialised. (After, on
-  the rebuilt AppImage: close → "Quit Superset?" over the window → Cancel
+  the rebuilt AppImage: close → "Quit Organon?" over the window → Cancel
   keeps it (1 window, app alive) → close → Quit → main process gone. The
   terminal host and pty-daemon deliberately outlive a plain quit, as on
-  macOS, so terminals survive a relaunch; "Quit Superset Completely" in File
+  macOS, so terminals survive a relaunch; "Quit Organon Completely" in File
   tears them down. No tray on Linux.)
   Before: closing the last window left the process running with no window
   (no `window-all-closed` handler). Found on the packaged build: the close
@@ -145,12 +145,12 @@ Rows are checked only with evidence in the app, never from a code read.
 - [x] **3.3 Clipboard** copy/paste works in terminals and editors.
   (`navigator.clipboard.writeText` in the packaged renderer → `xclip -o`
   reads it back on the X server.)
-- [x] **3.4 Deep links** — `superset://` registers via the desktop entry.
-  (The AppImage's `superset.desktop` carries
-  `MimeType=x-scheme-handler/superset;`; with it installed under
+- [x] **3.4 Deep links** — `organon://` registers via the desktop entry.
+  (The AppImage's `organon.desktop` carries
+  `MimeType=x-scheme-handler/organon;`; with it installed under
   `~/.local/share/applications` and the app running, `xdg-open
-  superset://tasks` starts a second instance that hands the URL to the first
-  — log `[main] Processing deep link: superset://tasks` — and the window
+  organon://tasks` starts a second instance that hands the URL to the first
+  — log `[main] Processing deep link: organon://tasks` — and the window
   comes to the front on the Tasks route — screenshot. Electron's own
   `setAsDefaultProtocolClient` logs `xdg-settings: default-url-scheme-handler
   not implemented for xfce` on this desktop; registration comes from the
@@ -185,22 +185,22 @@ Rows are checked only with evidence in the app, never from a code read.
 - [x] **4.1 AppImage builds** from `electron-builder.ts` on a Linux runner.
   (`electron-vite build` needs a 12 GB Node heap on the sandbox — the default
   4 GB dies on "Ineffective mark-compacts" — then `electron-builder --linux
-  AppImage` produced `superset-1.28.0-x86_64.AppImage` (560 MB) and
+  AppImage` produced `organon-1.28.0-x86_64.AppImage` (560 MB) and
   `linux-unpacked/`, which runs to the onboarding screen. Running the bare
   `dist/` without packaging is not a valid bench: its chunks fail to load over
   `file://`. `bun run build`'s `prebuild` step is what overlays the plugin
-  templates; skipping it logs a `superset-standup` ENOENT at boot.)
-- [x] **4.2 Desktop entry and icon** — the running app shows the Superset icon
+  templates; skipping it logs a `organon-standup` ENOENT at boot.)
+- [x] **4.2 Desktop entry and icon** — the running app shows the Organon icon
   and name in the dock / task switcher (`WM_CLASS` matches the desktop entry).
-  (After: the AppImage ships `superset.desktop` with `Icon=superset` and
-  `StartupWMClass=superset`, the binary is `superset`, the window reports
-  `WM_CLASS superset`, and the Plank dock shows the Superset mark for the
+  (After: the AppImage ships `organon.desktop` with `Icon=organon` and
+  `StartupWMClass=organon`, the binary is `organon`, the window reports
+  `WM_CLASS organon`, and the Plank dock shows the Organon mark for the
   running app — screenshot.)
-  Before: the binary is `@supersetdesktop` (package name mangled), the
-  desktop entry says `StartupWMClass=Superset` while the window reports
-  `superset`, and the window carries no icon, so the dock shows a generic
-  entry. Fix on this branch: `executableName: "superset"`,
-  `StartupWMClass=superset`, `icon` on the window — needs a rebuild to verify.
+  Before: the binary is `@organondesktop` (package name mangled), the
+  desktop entry says `StartupWMClass=Organon` while the window reports
+  `organon`, and the window carries no icon, so the dock shows a generic
+  entry. Fix on this branch: `executableName: "organon"`,
+  `StartupWMClass=organon`, `icon` on the window — needs a rebuild to verify.
 
 - [x] **4.3 Bundled plugin skills in the asar** — the packaged app logs
   `ENOENT … templates/plugin/skills/<skill>/agents not found in app.asar` for
@@ -211,7 +211,7 @@ Rows are checked only with evidence in the app, never from a code read.
   `copyFile` fine; `opendir` ENOTDIR; `cp`/`cpSync` the ENOENT above).
   macOS builds run the same path. Fix in #7429 (file-by-file copy). (After,
   packaged build rebuilt with #7429 applied: zero `Failed to provision skill`
-  lines at boot; `~/.claude/skills/superset/skills/<skill>/agents/openai.yaml`
+  lines at boot; `~/.claude/skills/organon/skills/<skill>/agents/openai.yaml`
   and `10x/scripts/audit.sh` present.)
 
 - [x] **4.4 Runs for a normal user on a current distro** — the AppImage
@@ -223,13 +223,13 @@ Rows are checked only with evidence in the app, never from a code read.
   non-setuid helper. This branch adds a `deb` target beside the AppImage
   (gzip: fpm's xz took 16 minutes on the bench) and uploads it from the
   workflow. (After: `dpkg -i` of the 405 MB deb installs
-  `/usr/share/applications/superset.desktop`, hicolor icons and
-  `/usr/bin/superset`; launched by the bench user exactly as the entry's
-  `Exec=/opt/Superset/superset %U`, no flags, the app starts with the real
-  Chromium sandbox, provisions `~/.superset`, reaches sign-in and checks the
+  `/usr/share/applications/organon.desktop`, hicolor icons and
+  `/usr/bin/organon`; launched by the bench user exactly as the entry's
+  `Exec=/opt/Organon/organon %U`, no flags, the app starts with the real
+  Chromium sandbox, provisions `~/.organon`, reaches sign-in and checks the
   GitHub release feed for updates — log. The entry's "New Window" action
   said `AppRun`, which only exists inside an AppImage; it now calls
-  `superset --new-window`.)
+  `organon --new-window`.)
 
 ## 5. Platform audit
 
@@ -248,7 +248,7 @@ Rows are checked only with evidence in the app, never from a code read.
   | `lib/host-service-coordinator.ts` spawn-helper launcher | macOS crash-port workaround; plain spawn elsewhere, by design |
   | `lib/local-network-permission.ts`, `lib/apple-events-permission.ts` | macOS permissions; no-ops elsewhere |
   | `lib/browser/chrome-cookie-import.ts` | macOS keychain; Linux cookie import unsupported (noted, not in scope) |
-  | `index.ts` system font protocol | macOS font dirs only; Linux relies on fontconfig (2.x). The renderer still requests `superset-font://fonts/SF-Mono-Regular.otf` on Linux and logs `ERR_UNKNOWN_URL_SCHEME`; harmless, the `@font-face` should be macOS-only |
+  | `index.ts` system font protocol | macOS font dirs only; Linux relies on fontconfig (2.x). The renderer still requests `organon-font://fonts/SF-Mono-Regular.otf` on Linux and logs `ERR_UNKNOWN_URL_SCHEME`; harmless, the `@font-face` should be macOS-only |
   | `index.ts` `window-all-closed` | macOS keeps running; Linux quits (1.5, this branch) |
   | `lib/terminal/env.ts`, host-service `terminal/env.ts` `SSL_CERT_FILE` | macOS keychain workaround for Go TLS; Linux uses the system CA bundle, nothing to add |
   | `lib/browser/chromium-profiles.ts` | per-platform profile dirs; Linux branch exists (`~/.config/google-chrome` …) |

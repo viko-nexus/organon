@@ -1,8 +1,8 @@
 import {
 	ACCOUNT_DELETION_GRACE_DAYS,
 	COMPANY,
-} from "@superset/shared/constants";
-import { Button } from "@superset/ui/button";
+} from "@organon/shared/constants";
+import { Button } from "@organon/ui/button";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { HiOutlineExclamationTriangle } from "react-icons/hi2";

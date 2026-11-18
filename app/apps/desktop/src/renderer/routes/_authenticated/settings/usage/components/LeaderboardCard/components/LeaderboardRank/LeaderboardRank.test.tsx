@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
 // The marketing origin is env-derived: a developer's local .env repoints it at
 // a dev server, so assert the links the component builds, not a literal host.
-import { COMPANY } from "@superset/shared/constants";
+import { COMPANY } from "@organon/shared/constants";
 
 (
 	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }

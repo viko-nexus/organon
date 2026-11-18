@@ -1,4 +1,4 @@
-import { v1MigrationState } from "@superset/local-db";
+import { v1MigrationState } from "@organon/local-db";
 import { and, eq, inArray } from "drizzle-orm";
 import { localDb } from "main/lib/local-db";
 

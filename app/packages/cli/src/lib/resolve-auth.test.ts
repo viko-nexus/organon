@@ -3,11 +3,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const originalSupersetHomeDir = process.env.SUPERSET_HOME_DIR;
+const originalOrganonHomeDir = process.env.ORGANON_HOME_DIR;
 const tempHome = fs.mkdtempSync(
-	path.join(os.tmpdir(), "superset-cli-resolve-auth-"),
+	path.join(os.tmpdir(), "organon-cli-resolve-auth-"),
 );
-process.env.SUPERSET_HOME_DIR = tempHome;
+process.env.ORGANON_HOME_DIR = tempHome;
 
 const { resolveAuth } = await import("./resolve-auth");
 const { readConfig, writeConfig } = await import("./config");
@@ -17,45 +17,45 @@ function clearConfig(): void {
 	writeConfig({});
 }
 
-// Clean baseline: the real dev/CI shell may export SUPERSET_API_KEY, which
+// Clean baseline: the real dev/CI shell may export ORGANON_API_KEY, which
 // would leak into every test. Clear it for the suite, restore in afterAll.
-const originalEnvKey = process.env.SUPERSET_API_KEY;
-const originalOrganizationId = process.env.SUPERSET_ORGANIZATION_ID;
-const originalWorkspaceId = process.env.SUPERSET_WORKSPACE_ID;
-const originalSandboxWorkspaceId = process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
-delete process.env.SUPERSET_API_KEY;
-delete process.env.SUPERSET_ORGANIZATION_ID;
-delete process.env.SUPERSET_WORKSPACE_ID;
-delete process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
+const originalEnvKey = process.env.ORGANON_API_KEY;
+const originalOrganizationId = process.env.ORGANON_ORGANIZATION_ID;
+const originalWorkspaceId = process.env.ORGANON_WORKSPACE_ID;
+const originalSandboxWorkspaceId = process.env.ORGANON_SANDBOX_WORKSPACE_ID;
+delete process.env.ORGANON_API_KEY;
+delete process.env.ORGANON_ORGANIZATION_ID;
+delete process.env.ORGANON_WORKSPACE_ID;
+delete process.env.ORGANON_SANDBOX_WORKSPACE_ID;
 
 afterEach(() => {
 	clearConfig();
-	delete process.env.SUPERSET_API_KEY;
-	delete process.env.SUPERSET_ORGANIZATION_ID;
-	delete process.env.SUPERSET_WORKSPACE_ID;
+	delete process.env.ORGANON_API_KEY;
+	delete process.env.ORGANON_ORGANIZATION_ID;
+	delete process.env.ORGANON_WORKSPACE_ID;
 });
 
 afterAll(() => {
 	fs.rmSync(tempHome, { recursive: true, force: true });
-	if (originalSupersetHomeDir === undefined) {
-		delete process.env.SUPERSET_HOME_DIR;
+	if (originalOrganonHomeDir === undefined) {
+		delete process.env.ORGANON_HOME_DIR;
 	} else {
-		process.env.SUPERSET_HOME_DIR = originalSupersetHomeDir;
+		process.env.ORGANON_HOME_DIR = originalOrganonHomeDir;
 	}
-	if (originalEnvKey === undefined) delete process.env.SUPERSET_API_KEY;
-	else process.env.SUPERSET_API_KEY = originalEnvKey;
+	if (originalEnvKey === undefined) delete process.env.ORGANON_API_KEY;
+	else process.env.ORGANON_API_KEY = originalEnvKey;
 	if (originalOrganizationId === undefined) {
-		delete process.env.SUPERSET_ORGANIZATION_ID;
+		delete process.env.ORGANON_ORGANIZATION_ID;
 	} else {
-		process.env.SUPERSET_ORGANIZATION_ID = originalOrganizationId;
+		process.env.ORGANON_ORGANIZATION_ID = originalOrganizationId;
 	}
 	if (originalWorkspaceId === undefined) {
-		delete process.env.SUPERSET_WORKSPACE_ID;
+		delete process.env.ORGANON_WORKSPACE_ID;
 	} else {
-		process.env.SUPERSET_WORKSPACE_ID = originalWorkspaceId;
+		process.env.ORGANON_WORKSPACE_ID = originalWorkspaceId;
 	}
 	if (originalSandboxWorkspaceId !== undefined) {
-		process.env.SUPERSET_SANDBOX_WORKSPACE_ID = originalSandboxWorkspaceId;
+		process.env.ORGANON_SANDBOX_WORKSPACE_ID = originalSandboxWorkspaceId;
 	}
 });
 
@@ -112,21 +112,21 @@ describe("resolveAuth", () => {
 		expect(result.authSource).toBe("override");
 	});
 
-	it("uses SUPERSET_API_KEY env as an override when no flag is passed", async () => {
-		process.env.SUPERSET_API_KEY = "sk_live_env";
+	it("uses ORGANON_API_KEY env as an override when no flag is passed", async () => {
+		process.env.ORGANON_API_KEY = "sk_live_env";
 		const result = await resolveAuth(undefined);
 		expect(result.bearer).toBe("sk_live_env");
 		expect(result.authSource).toBe("override");
 	});
 
-	it("prefers the --api-key flag over SUPERSET_API_KEY env", async () => {
-		process.env.SUPERSET_API_KEY = "sk_live_env";
+	it("prefers the --api-key flag over ORGANON_API_KEY env", async () => {
+		process.env.ORGANON_API_KEY = "sk_live_env";
 		const result = await resolveAuth("sk_live_flag");
 		expect(result.bearer).toBe("sk_live_flag");
 		expect(result.authSource).toBe("override");
 	});
 
-	it("prefers SUPERSET_API_KEY env over a stored apiKey and OAuth", async () => {
+	it("prefers ORGANON_API_KEY env over a stored apiKey and OAuth", async () => {
 		writeConfig({
 			apiKey: "sk_live_stored",
 			auth: {
@@ -134,22 +134,22 @@ describe("resolveAuth", () => {
 				expiresAt: Date.now() + 60 * 60 * 1000,
 			},
 		});
-		process.env.SUPERSET_API_KEY = "sk_live_env";
+		process.env.ORGANON_API_KEY = "sk_live_env";
 		const result = await resolveAuth(undefined);
 		expect(result.bearer).toBe("sk_live_env");
 		expect(result.authSource).toBe("override");
 	});
 
-	it("overrides the stored org with SUPERSET_ORGANIZATION_ID", async () => {
+	it("overrides the stored org with ORGANON_ORGANIZATION_ID", async () => {
 		writeConfig({ apiKey: "sk_live_stored", organizationId: "org_stored" });
-		process.env.SUPERSET_ORGANIZATION_ID = "org_env";
+		process.env.ORGANON_ORGANIZATION_ID = "org_env";
 		const result = await resolveAuth(undefined);
 		expect(result.config.organizationId).toBe("org_env");
 		// Invocation-scoped only: the stored config on disk keeps the user's org.
 		expect(readConfig().organizationId).toBe("org_stored");
 	});
 
-	it("keeps the stored org when SUPERSET_ORGANIZATION_ID is unset", async () => {
+	it("keeps the stored org when ORGANON_ORGANIZATION_ID is unset", async () => {
 		writeConfig({ apiKey: "sk_live_stored", organizationId: "org_stored" });
 		const result = await resolveAuth(undefined);
 		expect(result.config.organizationId).toBe("org_stored");
@@ -169,13 +169,13 @@ describe("resolveAuth", () => {
 	});
 });
 
-describe("resolveAuth in a Paradev terminal", () => {
+describe("resolveAuth in a Organon terminal", () => {
 	let hostResponse: () => Response;
 	const host = Bun.serve({ port: 0, fetch: () => hostResponse() });
 
 	function enterTerminal(): void {
-		process.env.SUPERSET_ORGANIZATION_ID = "org_workspace";
-		process.env.SUPERSET_WORKSPACE_ID = "ws_1";
+		process.env.ORGANON_ORGANIZATION_ID = "org_workspace";
+		process.env.ORGANON_WORKSPACE_ID = "ws_1";
 		writeManifest({
 			pid: process.pid,
 			endpoint: `http://127.0.0.1:${host.port}`,

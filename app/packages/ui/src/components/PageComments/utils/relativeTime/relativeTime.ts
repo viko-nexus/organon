@@ -1,4 +1,4 @@
-import { formatRelativeTime } from "@superset/i18n/format";
+import { formatRelativeTime } from "@organon/i18n/format";
 
 export function relativeTime(
 	value: Date | number | string,

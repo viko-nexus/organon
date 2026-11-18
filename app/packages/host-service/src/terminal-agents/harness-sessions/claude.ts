@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { claudeProjectDirName } from "@superset/agent-setup/claude-project-links";
+import { claudeProjectDirName } from "@organon/agent-setup/claude-project-links";
 import { isFile } from "./is-file";
 import type {
 	HarnessEnv,

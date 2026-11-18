@@ -2,13 +2,13 @@ import { useLingui } from "@lingui/react/macro";
 import type {
 	ComposerMentionEntry,
 	ComposerMentionProvider,
-} from "@superset/chat-ui/PromptInput";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
-import { useFeatureFlagEnabled } from "posthog-js/react";
+} from "@organon/chat-ui/PromptInput";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import { useMemo } from "react";
 import { HiOutlineComputerDesktop, HiOutlineServer } from "react-icons/hi2";
 import { LuBox, LuContainer } from "react-icons/lu";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import type { EnvironmentOption } from "renderer/routes/_authenticated/components/EnvironmentPickerPill";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";

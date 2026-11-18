@@ -1,18 +1,18 @@
 import { msg } from "@lingui/core/macro";
-import type { UserContent } from "@superset/chat/protocol";
-import { i18n } from "@superset/i18n";
+import type { UserContent } from "@organon/chat/protocol";
+import { i18n } from "@organon/i18n";
 import {
 	MAX_ATTACHMENT_BYTES,
 	MAX_ATTACHMENTS,
 	MAX_INLINE_ATTACHMENT_BYTES,
-} from "@superset/shared/attachment-limits";
+} from "@organon/shared/attachment-limits";
 import {
 	attachmentFallbackName,
 	attachmentNameWithSuffix,
 	sanitizeAttachmentFileName,
 	WORKSPACE_ATTACHMENTS_DIR,
 	WORKSPACE_ATTACHMENTS_GITIGNORE,
-} from "@superset/shared/workspace-attachments";
+} from "@organon/shared/workspace-attachments";
 import { fileToBase64 } from "renderer/lib/file-to-base64";
 
 export type AttachmentPart = Extract<UserContent, { type: "attachment" }>;

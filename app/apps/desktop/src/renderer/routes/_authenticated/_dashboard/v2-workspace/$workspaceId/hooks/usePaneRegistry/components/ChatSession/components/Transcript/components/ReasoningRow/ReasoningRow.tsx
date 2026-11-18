@@ -1,12 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
-import type { Reasoning as ReasoningItem } from "@superset/chat/protocol";
-import { Shimmer } from "@superset/ui/ai-elements/shimmer";
+import type { Reasoning as ReasoningItem } from "@organon/chat/protocol";
+import { Shimmer } from "@organon/ui/ai-elements/shimmer";
 import {
 	Collapsible,
 	CollapsibleContent,
 	CollapsibleTrigger,
-} from "@superset/ui/collapsible";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/collapsible";
+import { cn } from "@organon/ui/utils";
 import { useMemo, useState } from "react";
 import { MarkdownView } from "../../../MarkdownView";
 import { thoughtSummary } from "./utils/thoughtSummary";

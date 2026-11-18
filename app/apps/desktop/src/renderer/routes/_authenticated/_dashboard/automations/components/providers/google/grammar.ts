@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import type { TriggerConfigInput } from "@superset/shared/automation-triggers";
+import type { TriggerConfigInput } from "@organon/shared/automation-triggers";
 import type { TriggerMenuEntry } from "../types";
 
 export type GmailConfig = Extract<TriggerConfigInput, { kind: "gmail" }>;

@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react";
-import { inferLocale } from "@superset/i18n";
+import { inferLocale } from "@organon/i18n";
 import { useEffect } from "react";
 import { authClient } from "renderer/lib/auth-client";
 import { electronTrpc } from "renderer/lib/electron-trpc";

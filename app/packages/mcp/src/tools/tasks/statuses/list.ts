@@ -1,5 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { findLinearTeam } from "@superset/trpc/linear-lookup";
+import { findLinearTeam } from "@organon/trpc/linear-lookup";
 import { z } from "zod";
 import { createMcpCaller } from "../../../caller";
 import { defineTool } from "../../../define-tool";
@@ -21,9 +21,9 @@ export function register(server: McpServer): void {
 		},
 		handler: async (input, ctx) => {
 			const caller = createMcpCaller(ctx);
-			if ((await resolveTracker(caller, input?.tracker)) === "superset") {
+			if ((await resolveTracker(caller, input?.tracker)) === "organon") {
 				if (input?.team)
-					throw new Error("Paradev statuses are shared by every team");
+					throw new Error("Organon statuses are shared by every team");
 				const rows = await caller.task.statuses.list();
 				return { statuses: rows };
 			}

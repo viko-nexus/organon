@@ -6,7 +6,7 @@ import {
 	isProfileLockHeld,
 	resolveAppDataDir,
 	workspaceDevAppProfileDirName,
-} from "@superset/shared/dev-app-profile";
+} from "@organon/shared/dev-app-profile";
 
 /**
  * Remove the desktop dev app profile this workspace minted, if any.
@@ -34,7 +34,7 @@ export async function removeDevAppProfile({
 	try {
 		// Not just a type formality: rows written before the name column was
 		// backfilled carry "" (and older callers, none), which would resolve to
-		// the harmless-looking `Superset ()` — a profile no workspace minted.
+		// the harmless-looking `Organon ()` — a profile no workspace minted.
 		const name = typeof workspaceName === "string" ? workspaceName.trim() : "";
 		if (!workspaceId?.trim() && !name) return;
 

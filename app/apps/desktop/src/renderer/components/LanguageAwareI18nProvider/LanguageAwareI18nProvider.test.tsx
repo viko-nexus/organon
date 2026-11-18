@@ -6,7 +6,7 @@ import type { AppRouter } from "lib/trpc/routers";
 	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
-const { DEFAULT_LOCALE, initI18nAsync } = await import("@superset/i18n");
+const { DEFAULT_LOCALE, initI18nAsync } = await import("@organon/i18n");
 const { QueryClient } = await import("@tanstack/react-query");
 const { TRPCClientError } = await import("@trpc/client");
 const { observable } = await import("@trpc/server/observable");

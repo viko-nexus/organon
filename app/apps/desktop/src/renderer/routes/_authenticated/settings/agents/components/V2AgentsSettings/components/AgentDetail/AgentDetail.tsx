@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { HostAgentConfig } from "@superset/host-service/settings";
-import { errorMessage } from "@superset/i18n/errors";
-import { AGENT_TYPES } from "@superset/shared/agent-command";
-import type { PromptTransport } from "@superset/shared/agent-prompt-launch";
-import { getPresetById } from "@superset/shared/host-agent-presets";
+import type { HostAgentConfig } from "@organon/host-service/settings";
+import { errorMessage } from "@organon/i18n/errors";
+import { AGENT_TYPES } from "@organon/shared/agent-command";
+import type { PromptTransport } from "@organon/shared/agent-prompt-launch";
+import { getPresetById } from "@organon/shared/host-agent-presets";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -14,12 +14,12 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	AlertDialogTrigger,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
-import { toast } from "@superset/ui/sonner";
-import { Switch } from "@superset/ui/switch";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+} from "@organon/ui/alert-dialog";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
+import { toast } from "@organon/ui/sonner";
+import { Switch } from "@organon/ui/switch";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { useMutation } from "@tanstack/react-query";
 import { Info, RotateCcw, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -330,7 +330,7 @@ export function AgentDetail({
 							<div className="min-w-0 flex-1">
 								<div className="flex items-center gap-1.5">
 									<div className="text-sm font-medium">
-										<Trans>Paradev hooks</Trans>
+										<Trans>Organon hooks</Trans>
 									</div>
 									<Tooltip>
 										<TooltipTrigger asChild>
@@ -339,10 +339,10 @@ export function AgentDetail({
 										<TooltipContent side="top" className="max-w-[320px]">
 											<Trans>
 												Registers lifecycle hooks in this agent's global config
-												so Paradev can show status and send notifications.
-												Turning this off removes Paradev's entries everywhere.
+												so Organon can show status and send notifications.
+												Turning this off removes Organon's entries everywhere.
 												Status and notifications stop for this agent, including
-												inside Paradev.
+												inside Organon.
 											</Trans>
 										</TooltipContent>
 									</Tooltip>
@@ -355,7 +355,7 @@ export function AgentDetail({
 							</div>
 							<Switch
 								aria-label={t({
-									message: "Paradev hooks",
+									message: "Organon hooks",
 								})}
 								checked={hooksEnabled}
 								onCheckedChange={(enabled) =>

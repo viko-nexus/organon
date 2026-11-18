@@ -4,10 +4,10 @@ import {
 	DropdownMenuContent,
 	DropdownMenuShortcut,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { OverflowFadeText } from "@superset/ui/overflow-fade-text";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { OverflowFadeText } from "@organon/ui/overflow-fade-text";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { VscChevronDown } from "react-icons/vsc";
 import { OpenInExternalDropdownItems } from "renderer/components/OpenInExternalDropdown";
 import { HotkeyLabel } from "renderer/hotkeys";

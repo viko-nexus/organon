@@ -1,6 +1,6 @@
-import { db } from "@superset/db/client";
-import { connections, type SelectConnection } from "@superset/db/schema";
-import { getConnector } from "@superset/shared/connectors";
+import { db } from "@organon/db/client";
+import { connections, type SelectConnection } from "@organon/db/schema";
+import { getConnector } from "@organon/shared/connectors";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { orgConnection, userConnection } from "../../lib/connectors";

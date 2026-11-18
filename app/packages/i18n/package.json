@@ -1,5 +1,5 @@
 {
-	"name": "@superset/i18n",
+	"name": "@organon/i18n",
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
@@ -64,7 +64,7 @@
 		"@lingui/cli": "6.12.0",
 		"@lingui/format-po": "6.12.0",
 		"@lingui/message-utils": "6.12.0",
-		"@superset/typescript": "workspace:*",
+		"@organon/typescript": "workspace:*",
 		"@testing-library/react": "16.3.0",
 		"@types/babel__core": "7.20.5",
 		"@types/react": "19.3.0",

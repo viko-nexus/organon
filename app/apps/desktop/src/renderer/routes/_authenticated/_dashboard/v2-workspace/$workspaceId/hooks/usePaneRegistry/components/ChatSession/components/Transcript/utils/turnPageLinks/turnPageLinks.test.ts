@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import type { TimelineEntry } from "@superset/chat/core";
-import type { AgentMessage, ToolCall } from "@superset/chat/protocol";
+import type { TimelineEntry } from "@organon/chat/core";
+import type { AgentMessage, ToolCall } from "@organon/chat/protocol";
 import { pageLinkFinder } from "../../../../../../utils/pageLinks";
 import { turnPageLinks } from "./turnPageLinks";
 
-const WEB_URL = "https://app.superset.sh";
+const WEB_URL = "http://127.0.0.1:4890";
 const REPORT = `${WEB_URL}/page/quarterly-report-a3f9k`;
 const PLAN = `${WEB_URL}/page/launch-plan-b7c2d`;
 const find = pageLinkFinder(WEB_URL);
@@ -30,7 +30,7 @@ function tool(
 	return {
 		id,
 		kind: "tool_call",
-		title: "superset pages publish report.html",
+		title: "organon pages publish report.html",
 		toolKind: "execute",
 		toolName: "execute",
 		status,

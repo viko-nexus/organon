@@ -1,4 +1,4 @@
-import { boolean, CLIError, string } from "@superset/cli-framework";
+import { boolean, CLIError, string } from "@organon/cli-framework";
 import type { CliContext } from "./command";
 import type { HostServiceClient, ResolvedHostTarget } from "./host-target";
 import {
@@ -35,8 +35,8 @@ export async function callSessions<T>(call: () => Promise<T>): Promise<T> {
 			/No procedure found on path "?sessions\./.test(error.message)
 		) {
 			throw new CLIError(
-				"This host is too old for `superset sessions` — update host-service",
-				"Update host-service or the Paradev desktop app on that host",
+				"This host is too old for `organon sessions` — update host-service",
+				"Update host-service or the Organon desktop app on that host",
 			);
 		}
 		throw error;
@@ -59,7 +59,7 @@ function sessionsClient(client: HostServiceClient): SessionsClient {
 export function desktopTabNote(opened: boolean): string {
 	return opened
 		? ", opened in a desktop tab"
-		: ". No desktop tab was opened yet; the Paradev desktop app adds one when it shows this workspace";
+		: ". No desktop tab was opened yet; the Organon desktop app adds one when it shows this workspace";
 }
 
 export async function resolveSessionWorkspace(
@@ -74,7 +74,7 @@ export async function resolveSessionWorkspace(
 }> {
 	const organizationId = ctx.config.organizationId;
 	if (!organizationId)
-		throw new CLIError("No active organization", "Run: superset auth login");
+		throw new CLIError("No active organization", "Run: organon auth login");
 	const { workspace, target } = await resolveWorkspaceTarget(
 		{
 			organizationId,

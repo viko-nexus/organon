@@ -2,17 +2,17 @@ import type {
 	BackgroundTask,
 	Envelope,
 	SessionStatus,
-} from "@superset/chat/protocol";
-import { isDeltaEnvelope, isDurableEnvelope } from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
+import { isDeltaEnvelope, isDurableEnvelope } from "@organon/chat/protocol";
 import type {
 	HarnessFactoryOptions,
 	LiveSession,
 	LiveSessionObserver,
-} from "@superset/chat-runtime";
+} from "@organon/chat-runtime";
 import {
 	AGENT_IDENTITY_IDS,
 	type AgentIdentityId,
-} from "@superset/shared/agent-catalog";
+} from "@organon/shared/agent-catalog";
 import type { AgentLifecycleEventType } from "../events";
 import { chatPortTerminalIds, portManager } from "../ports/port-manager";
 import { fanOutAgentLifecycle } from "../trpc/router/notifications/fan-out-agent-lifecycle";
@@ -73,7 +73,7 @@ function sameTasks(
 export type ChatAgentBridge = LiveSessionObserver & {
 	spawned(sessionId: string, pid: number): void;
 	accountCaptured(sessionId: string, account: SessionAccount): void;
-	/** A chat Paradev closed mid-turn, shown as unseen until someone looks. */
+	/** A chat Organon closed mid-turn, shown as unseen until someone looks. */
 	closedMidTurn(chat: ClosedChat): void;
 };
 

@@ -1,5 +1,5 @@
-import { useFormat } from "@superset/i18n/react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import { useFormat } from "@organon/i18n/react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 
 function labelOptions(at: Date, now: Date): Intl.DateTimeFormatOptions {
 	if (at.toDateString() === now.toDateString()) {

@@ -1,5 +1,5 @@
 {
-	"name": "@superset/pty-daemon",
+	"name": "@organon/pty-daemon",
 	"version": "0.3.6",
 	"private": true,
 	"type": "module",
@@ -42,11 +42,11 @@
 		"build:types": "tsc -p tsconfig.types.json"
 	},
 	"dependencies": {
-		"@superset/shared": "workspace:*",
+		"@organon/shared": "workspace:*",
 		"node-pty": "1.2.0-beta.14"
 	},
 	"devDependencies": {
-		"@superset/typescript": "workspace:*",
+		"@organon/typescript": "workspace:*",
 		"@types/node": "24.12.0",
 		"@xterm/headless": "6.1.0-beta.313",
 		"bun-types": "1.4.3",

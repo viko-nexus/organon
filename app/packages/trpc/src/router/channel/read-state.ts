@@ -1,9 +1,9 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	channelMembers,
 	channelMessages,
 	channelThreadFollows,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import { and, eq, sql } from "drizzle-orm";
 import { publishToUsers } from "./publish";
 

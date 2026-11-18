@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { quoteSingleShell } from "@superset/shared/agent-prompt-launch";
+import { quoteSingleShell } from "@organon/shared/agent-prompt-launch";
 import type { HostDb } from "../../../../db";
 import { generateWorkspaceNamesFromPrompt } from "./ai-workspace-names";
 

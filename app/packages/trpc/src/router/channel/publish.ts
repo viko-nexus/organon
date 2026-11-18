@@ -2,7 +2,7 @@ import {
 	type ChannelMessageWire,
 	type ChannelRealtimeEvent,
 	USERS_PUBLISH_PATH,
-} from "@superset/shared/channels";
+} from "@organon/shared/channels";
 import { waitUntil } from "@vercel/functions";
 import { env } from "../../env";
 import type { EnrichedMessage } from "./enrich";

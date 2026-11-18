@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, type mock, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PaneLayoutSnapshot } from "@superset/shared/pane-layout-ops";
+import type { PaneLayoutSnapshot } from "@organon/shared/pane-layout-ops";
 import { dialog, session, webContents } from "electron";
 import { BROWSER_PARTITION } from "shared/constants";
 import {

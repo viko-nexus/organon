@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { workspaceTrpc } from "@superset/workspace-client";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useCallback, useMemo } from "react";
 import { LuGitCompareArrows } from "react-icons/lu";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";

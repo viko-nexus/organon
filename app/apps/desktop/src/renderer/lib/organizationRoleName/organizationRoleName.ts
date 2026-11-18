@@ -1,10 +1,10 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
-import type { OrganizationRole } from "@superset/shared/auth";
+import { i18n } from "@organon/i18n";
+import type { OrganizationRole } from "@organon/shared/auth";
 
 /**
  * The role's display name in the active locale. It lives here rather than
- * beside the role data in `@superset/shared`: that module reaches the auth
+ * beside the role data in `@organon/shared`: that module reaches the auth
  * server, and a script running it uncompiled (`db:seed-dev`) has no macro
  * transform, so the macro's runtime entry throws on import.
  */

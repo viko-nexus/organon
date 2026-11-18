@@ -10,8 +10,8 @@ describe("shouldShowBrandRenameNotice", () => {
 	test("never shows while the name is unchanged", () => {
 		expect(
 			shouldShowBrandRenameNotice({
-				name: "Superset",
-				formerName: "Superset",
+				name: "Organon",
+				formerName: "Organon",
 				previousVersion: "1.30.0",
 				isDismissed: notDismissed,
 			}),
@@ -20,8 +20,8 @@ describe("shouldShowBrandRenameNotice", () => {
 
 	test("shows to an existing install after the rename until dismissed", () => {
 		const context = {
-			name: "Paradev",
-			formerName: "Superset",
+			name: "Organon",
+			formerName: "Organon",
 			previousVersion: "1.30.0",
 		};
 		expect(
@@ -38,8 +38,8 @@ describe("shouldShowBrandRenameNotice", () => {
 	test("does not show on a fresh install", () => {
 		expect(
 			shouldShowBrandRenameNotice({
-				name: "Paradev",
-				formerName: "Superset",
+				name: "Organon",
+				formerName: "Organon",
 				previousVersion: null,
 				isDismissed: notDismissed,
 			}),

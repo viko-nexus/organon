@@ -13,7 +13,7 @@ step). One entry point: **`bun run release`**. Design/rationale lives in
 - **CLI hotfixes lead by a patch.** Between desktop releases, a CLI-only fix bumps
   a plain patch above the current CLI (`1.14.1 → 1.14.2`), within desktop's minor
   line, until the next desktop release catches up.
-- **No prerelease suffixes.** A suffix sorts *below* the release (so `superset
+- **No prerelease suffixes.** A suffix sorts *below* the release (so `organon
   update` won't deliver it) and fails the host-service min-version floor
   (`semver.satisfies` excludes prereleases). Everything stays plain.
 - **pty-daemon** is on its own `0.x` track, bumped only with `--daemon`.
@@ -80,13 +80,13 @@ standalone CLI — no manual CLI step.
 
 ## After publishing: rebuild the App Store review host
 
-`superset-review-host` (GCP, `us-west1-b`) updates itself — an automation on
+`organon-review-host` (GCP, `us-west1-b`) updates itself — an automation on
 `release.published`, with a 6h timer behind it — so this is normally nothing to
 do. To force it early, or if the automation is paused:
 
 ```bash
-gcloud compute ssh superset-review-host --zone=us-west1-b --command \
-  'sudo SUPERSET_VERSION=<version> bash /opt/review-host/update.sh'
+gcloud compute ssh organon-review-host --zone=us-west1-b --command \
+  'sudo ORGANON_VERSION=<version> bash /opt/review-host/update.sh'
 ```
 
 Nothing did this for three weeks, which is how the box sat on 1.22.0 from

@@ -25,7 +25,7 @@ export function ActivationNudge2({
 			<Body style={{ margin: 0, backgroundColor: "#FFFFFF" }}>
 				<Text style={paragraph}>Hey {userName},</Text>
 				<Text style={paragraph}>
-					I&apos;m Kiet, one of the founders of Paradev. Looks like you signed
+					I&apos;m Kiet, one of the founders of Organon. Looks like you signed
 					up last week but haven&apos;t started a workspace yet.
 				</Text>
 				<Text style={paragraph}>Did something break?</Text>

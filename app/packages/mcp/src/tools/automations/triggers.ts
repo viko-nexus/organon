@@ -1,5 +1,5 @@
-import { draftTriggerSchema } from "@superset/shared/automation-triggers";
-import { LAUNCHED_TRIGGER_KINDS } from "@superset/shared/constants";
+import { draftTriggerSchema } from "@organon/shared/automation-triggers";
+import { LAUNCHED_TRIGGER_KINDS } from "@organon/shared/constants";
 import { z } from "zod";
 
 const SHAPE_HELP = [

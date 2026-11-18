@@ -1,12 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { formatDate, formatPercent } from "@superset/i18n/format";
-import { AGENT_IDENTITY_LABELS } from "@superset/shared/agent-catalog";
+import { formatDate, formatPercent } from "@organon/i18n/format";
+import { AGENT_IDENTITY_LABELS } from "@organon/shared/agent-catalog";
 import {
 	DropdownMenuItem,
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
-} from "@superset/ui/dropdown-menu";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/dropdown-menu";
+import { cn } from "@organon/ui/utils";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { formatResetLabel } from "renderer/utils/usage/formatResetIn";

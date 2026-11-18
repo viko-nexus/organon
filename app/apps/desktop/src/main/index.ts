@@ -7,15 +7,15 @@ import {
 	setupAgentIntegrations,
 	writeSharedDisabledAgentIds,
 	writeSharedDisabledSkillIds,
-} from "@superset/agent-setup";
-import { i18n, initI18nAsync } from "@superset/i18n";
-import { browserHistory, settings } from "@superset/local-db";
+} from "@organon/agent-setup";
+import { i18n, initI18nAsync } from "@organon/i18n";
+import { browserHistory, settings } from "@organon/local-db";
 import {
 	devAppProfileDirName,
 	isDevAppProfileDirName,
 	workspaceDevAppProfileDirName,
-} from "@superset/shared/dev-app-profile";
-import { HTML_PREVIEW_SCHEME } from "@superset/shared/html-preview";
+} from "@organon/shared/dev-app-profile";
+import { HTML_PREVIEW_SCHEME } from "@organon/shared/html-preview";
 import {
 	app,
 	BrowserWindow,
@@ -34,6 +34,8 @@ import {
 } from "lib/trpc/routers/auth/utils/auth-functions";
 import { applyShellEnvToProcess } from "lib/trpc/routers/utils/shell-env";
 import { env as mainEnv } from "main/env.main";
+import { ORGANON_HOME_DIR } from "main/lib/app-environment";
+import { startLocalApi } from "main/lib/local-api";
 import {
 	APP_PARTITION,
 	BROWSER_PARTITION,
@@ -87,7 +89,6 @@ import { portForwardManager } from "./lib/port-forward";
 import { ensureProjectIconsDir, getProjectIconPath } from "./lib/project-icons";
 import { runQuitCleanup } from "./lib/quit-sequence";
 import { startResourceJournal } from "./lib/resource-metrics/resource-journal";
-import { initSentry } from "./lib/sentry";
 import { stopPtyDaemons } from "./lib/stop-pty-daemons";
 import { stopMigratedV1SessionsOnBoot } from "./lib/terminal";
 import { readMigratedV1WorkspaceIds } from "./lib/terminal/stop-v1-sessions/migrated-v1-workspaces";
@@ -118,7 +119,7 @@ if (IS_DEV) {
 	const profilePath = path.join(
 		app.getPath("appData"),
 		workspaceDevAppProfileDirName({
-			workspaceId: process.env.SUPERSET_WORKSPACE_ID,
+			workspaceId: process.env.ORGANON_WORKSPACE_ID,
 			appPath: app.getAppPath(),
 		}),
 	);
@@ -177,7 +178,7 @@ async function processDeepLink(url: string): Promise<void> {
 							i18n._(
 								msg({
 									message:
-										"Paradev could not complete sign-in. Please try again.",
+										"Organon could not complete sign-in. Please try again.",
 								}),
 							))
 					: i18n._(
@@ -193,7 +194,7 @@ async function processDeepLink(url: string): Promise<void> {
 	console.log("[main] Processing deep link:", url);
 
 	// Non-auth deep links: extract path and navigate in renderer
-	// e.g. superset://tasks/my-slug -> /tasks/my-slug
+	// e.g. organon://tasks/my-slug -> /tasks/my-slug
 	const path = `/${url.slice(url.indexOf("://") + 3)}`;
 	focusMainWindow();
 
@@ -452,7 +453,7 @@ app.commandLine.appendSwitch("disk-cache-size", String(1024 * 1024 * 1024));
 
 protocol.registerSchemesAsPrivileged([
 	{
-		scheme: "superset-icon",
+		scheme: "organon-icon",
 		privileges: {
 			standard: true,
 			secure: true,
@@ -461,7 +462,7 @@ protocol.registerSchemesAsPrivileged([
 		},
 	},
 	{
-		scheme: "superset-font",
+		scheme: "organon-font",
 		privileges: {
 			standard: true,
 			secure: true,
@@ -536,10 +537,10 @@ if (!gotTheLock) {
 			}
 			return net.fetch(pathToFileURL(iconPath).toString());
 		};
-		protocol.handle("superset-icon", iconProtocolHandler);
+		protocol.handle("organon-icon", iconProtocolHandler);
 		session
 			.fromPartition(APP_PARTITION)
-			.protocol.handle("superset-icon", iconProtocolHandler);
+			.protocol.handle("organon-icon", iconProtocolHandler);
 
 		// Serve system fonts (e.g. SF Mono on macOS) via custom protocol
 		// so the renderer can use @font-face with font-src 'self' CSP
@@ -565,20 +566,19 @@ if (!gotTheLock) {
 				}
 				return new Response("Not found", { status: 404 });
 			};
-			protocol.handle("superset-font", fontProtocolHandler);
+			protocol.handle("organon-font", fontProtocolHandler);
 			session
 				.fromPartition(APP_PARTITION)
-				.protocol.handle("superset-font", fontProtocolHandler);
+				.protocol.handle("organon-font", fontProtocolHandler);
 		}
 
 		protocol.handle(HTML_PREVIEW_SCHEME, htmlPreviewProtocolHandler);
 		session
-			.fromPartition("persist:superset")
+			.fromPartition("persist:organon")
 			.protocol.handle(HTML_PREVIEW_SCHEME, htmlPreviewProtocolHandler);
 
 		ensureProjectIconsDir();
 		setWorkspaceDockIcon();
-		initSentry();
 		await initAppState();
 
 		sweepNetworkLogs();
@@ -614,6 +614,11 @@ if (!gotTheLock) {
 		}
 		downloadManager.start();
 		allowRendererToReachDeviceHub(APP_PARTITION);
+
+		await startLocalApi({
+			homeDir: ORGANON_HOME_DIR,
+			apiUrl: mainEnv.NEXT_PUBLIC_API_URL,
+		});
 
 		const hostServiceCoordinator = getHostServiceCoordinator();
 		hostServiceCoordinator.setConfigProvider(async () => {
@@ -663,7 +668,7 @@ if (!gotTheLock) {
 		);
 
 		try {
-			// The vite build copies @superset/agent-setup's templates (plus the
+			// The vite build copies @organon/agent-setup's templates (plus the
 			// bundled Claude plugin) next to this bundle; see vite/helpers.ts.
 			setAgentSetupTemplatesDir(path.join(__dirname, "templates"));
 			const settingsRow = localDb.select().from(settings).get();

@@ -1,4 +1,4 @@
-import { boolean, CLIError, string } from "@superset/cli-framework";
+import { boolean, CLIError, string } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
 
@@ -20,7 +20,7 @@ export default command({
 	run: async ({ ctx, options }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 
 		const { target } = await resolveWorkspaceTarget(
@@ -42,7 +42,7 @@ export default command({
 		if (!transcript) {
 			throw new CLIError(
 				"No transcript for that terminal",
-				"Its agent either keeps none where Paradev can read it, or the terminal is not an agent's",
+				"Its agent either keeps none where Organon can read it, or the terminal is not an agent's",
 			);
 		}
 

@@ -1,5 +1,5 @@
 import { LinearClient } from "@linear/sdk";
-import type { SelectConnection } from "@superset/db/schema";
+import type { SelectConnection } from "@organon/db/schema";
 import { decryptSecret, userConnection } from "../../../lib/connectors";
 import { markDisconnected, REFRESH_BUFFER_MS } from "../token-refresh";
 import { isLinearAuthError, refreshLinearToken } from "./refresh";

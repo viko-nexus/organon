@@ -1,4 +1,4 @@
-import { boolean, CLIError, positional, string } from "@superset/cli-framework";
+import { boolean, CLIError, positional, string } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 import {
 	confirmByName,
@@ -21,7 +21,7 @@ export default command({
 	run: async ({ ctx, args, options }) => {
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 		const { id } = await resolveEnvironment(
 			ctx.api,
@@ -33,7 +33,7 @@ export default command({
 			name: environment.name,
 			consequence: `Replacing ${environment.name} deletes the snapshot its new workspaces fork from and cannot be undone`,
 			yes: options.yes,
-			rerun: `superset environments replace ${environment.id} --workspace ${options.workspace}`,
+			rerun: `organon environments replace ${environment.id} --workspace ${options.workspace}`,
 		});
 		const saved = await promoteWorkspace({
 			api: ctx.api,

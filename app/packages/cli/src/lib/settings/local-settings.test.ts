@@ -4,9 +4,9 @@ import {
 	updateSettingsAtomically,
 	writeSetting,
 } from "./local-settings";
-import { createLocalSettingsDb, withTempSupersetHome } from "./test-helpers";
+import { createLocalSettingsDb, withTempOrganonHome } from "./test-helpers";
 
-const home = withTempSupersetHome("superset-cli-settings-");
+const home = withTempOrganonHome("organon-cli-settings-");
 const createLocalDb = () => createLocalSettingsDb(home.dir);
 
 describe("local settings store", () => {

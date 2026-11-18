@@ -1,4 +1,4 @@
-import { CLIError, positional } from "@superset/cli-framework";
+import { CLIError, positional } from "@organon/cli-framework";
 import { command } from "../../../lib/command";
 
 export default command({
@@ -12,7 +12,7 @@ export default command({
 	run: async ({ ctx, args }) => {
 		const id =
 			(args.id as string | undefined) ??
-			process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
+			process.env.ORGANON_SANDBOX_WORKSPACE_ID;
 		if (!id) {
 			throw new CLIError(
 				"No cloud workspace",

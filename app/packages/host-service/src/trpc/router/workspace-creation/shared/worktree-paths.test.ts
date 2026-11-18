@@ -14,10 +14,10 @@ const proj = { id: "proj", name: "" };
 describe("resolveProjectWorktreesFolder", () => {
 	test("names the folder after the project, not its id", () => {
 		expect(
-			resolveProjectWorktreesFolder({ id: PROJECT_ID, name: "superset" }, [
+			resolveProjectWorktreesFolder({ id: PROJECT_ID, name: "organon" }, [
 				"other",
 			]),
-		).toBe("superset");
+		).toBe("organon");
 	});
 
 	test("falls back to the id when the name yields no folder", () => {
@@ -30,10 +30,10 @@ describe("resolveProjectWorktreesFolder", () => {
 
 	test("suffixes a name another project on the host already uses", () => {
 		expect(
-			resolveProjectWorktreesFolder({ id: PROJECT_ID, name: "Superset" }, [
-				"superset",
+			resolveProjectWorktreesFolder({ id: PROJECT_ID, name: "Organon" }, [
+				"organon",
 			]),
-		).toBe("Superset-1c99c8eb");
+		).toBe("Organon-1c99c8eb");
 	});
 
 	test("keeps path separators and reserved characters out of the folder", () => {
@@ -63,17 +63,17 @@ describe("resolveProjectWorktreesFolder", () => {
 describe("safeResolveWorktreePath", () => {
 	test("places a prefixed branch at <base>/<project name>/<prefix>/<branch>", () => {
 		const folder = resolveProjectWorktreesFolder(
-			{ id: PROJECT_ID, name: "superset" },
+			{ id: PROJECT_ID, name: "organon" },
 			[],
 		);
 		expect(safeResolveWorktreePath(folder, "lazar/fix-login", "/wt")).toBe(
-			join("/wt", "superset", "lazar", "fix-login"),
+			join("/wt", "organon", "lazar", "fix-login"),
 		);
 	});
 
 	test("rejects a branch that escapes the project folder", () => {
 		expect(() =>
-			safeResolveWorktreePath("superset", "../other/x", "/wt"),
+			safeResolveWorktreePath("organon", "../other/x", "/wt"),
 		).toThrow("path traversal");
 	});
 });
@@ -125,8 +125,8 @@ describe("isInsideProjectWorktreesRoot", () => {
 
 	test("accepts the name folder, its suffixed form, and the legacy id folder", () => {
 		const base = tmp("wt-base-");
-		const project = { id: PROJECT_ID, name: "superset" };
-		for (const folder of ["superset", "superset-1c99c8eb", PROJECT_ID]) {
+		const project = { id: PROJECT_ID, name: "organon" };
+		for (const folder of ["organon", "organon-1c99c8eb", PROJECT_ID]) {
 			mkdirSync(join(base, folder, "feature"), { recursive: true });
 			expect(
 				isInsideProjectWorktreesRoot(

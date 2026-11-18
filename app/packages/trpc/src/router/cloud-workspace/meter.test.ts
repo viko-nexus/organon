@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { autumnClient } from "@superset/auth/autumn";
-import * as billing from "@superset/auth/billing";
-import { db } from "@superset/db/client";
-import { cloudWorkspaceBoots, users } from "@superset/db/schema";
+import { autumnClient } from "@organon/auth/autumn";
+import * as billing from "@organon/auth/billing";
+import { db } from "@organon/db/client";
+import { cloudWorkspaceBoots, users } from "@organon/db/schema";
 import { AutumnError } from "autumn-js";
 import { stub } from "../../../test/stub";
 import * as realtime from "../../lib/realtime";

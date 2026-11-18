@@ -1,5 +1,5 @@
-import type { OutboxEntry } from "@superset/chat/core";
-import type { ComposerDraft } from "@superset/chat-ui/PromptInput";
+import type { OutboxEntry } from "@organon/chat/core";
+import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
 import { useEffect, useRef } from "react";
 import { prependToDraft } from "../../../Composer/hooks/useComposerDraft";
 

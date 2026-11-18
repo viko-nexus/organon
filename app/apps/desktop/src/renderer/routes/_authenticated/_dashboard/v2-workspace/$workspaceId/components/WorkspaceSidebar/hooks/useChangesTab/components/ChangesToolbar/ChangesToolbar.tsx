@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { cn } from "@superset/ui/utils";
+import { Button } from "@organon/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { cn } from "@organon/ui/utils";
 import { FoldVertical, Search, UnfoldVertical } from "lucide-react";
 import type {
 	ChangesFilter,

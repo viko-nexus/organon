@@ -1,6 +1,6 @@
-import type { ChatTransport } from "@superset/chat/client";
-import { presetForAcpHarness } from "@superset/chat/core";
-import type { DiscoveredSession } from "@superset/chat/protocol";
+import type { ChatTransport } from "@organon/chat/client";
+import { presetForAcpHarness } from "@organon/chat/core";
+import type { DiscoveredSession } from "@organon/chat/protocol";
 
 type SavedSession = Awaited<ReturnType<ChatTransport["listSessions"]>>[number];
 

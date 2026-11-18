@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import type { TaskProjectState } from "@superset/db/schema";
+import type { TaskProjectState } from "@organon/db/schema";
 
 export function useProjectStateLabels(): Record<TaskProjectState, string> {
 	const { t } = useLingui();

@@ -3,16 +3,16 @@ import {
 	listPtyDaemonManifests,
 	type PtyDaemonManifest,
 	removePtyDaemonManifest,
-} from "@superset/host-service/daemon-manifest";
+} from "@organon/host-service/daemon-manifest";
 import {
 	type DaemonProbeResult,
 	type ProbeAttemptOutcome,
 	probeDaemonHello,
-} from "@superset/host-service/daemon-probe";
+} from "@organon/host-service/daemon-probe";
 import {
 	isPositiveInteger,
 	signalProcessTreeAndGroups,
-} from "@superset/pty-daemon/process-tree";
+} from "@organon/pty-daemon/process-tree";
 import { isProcessAlive, readManifest } from "./host-service-manifest";
 
 /** The coordinator SIGKILLs a host-service 5 s after SIGTERM. */

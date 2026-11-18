@@ -1,0 +1,8 @@
+# How Organon sets up, runs and archives this repository's workspaces.
+
+[setup]
+run = ["./.organon/setup.local.sh"]
+
+[terminals.dev]
+run = "bun dev"
+default = true

@@ -112,7 +112,7 @@ describe("isTerminalPresetEnabled", () => {
 			"cd repo && pdev",
 			"/usr/local/bin/pdev --model x",
 			'"pdev"',
-			"echo hi; BAR=2 ~/.superset/bin/pdev",
+			"echo hi; BAR=2 ~/.organon/bin/pdev",
 		]) {
 			expect(
 				isTerminalPresetEnabled(

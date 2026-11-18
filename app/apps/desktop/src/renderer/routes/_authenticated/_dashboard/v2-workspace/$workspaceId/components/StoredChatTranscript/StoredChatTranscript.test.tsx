@@ -3,8 +3,8 @@ import {
 	emptySnapshot,
 	formatAttachmentTag,
 	reduceMany,
-} from "@superset/chat/core";
-import type { DurableEnvelope, DurableEvent } from "@superset/chat/protocol";
+} from "@organon/chat/core";
+import type { DurableEnvelope, DurableEvent } from "@organon/chat/protocol";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
 import type { ContextType } from "react";
@@ -45,7 +45,7 @@ const snapshot = reduceMany(
 				content: [
 					{
 						type: "text",
-						text: `fix it\n${formatAttachmentTag({ path: ".superset/attachments/shot.png", type: "image/png" })}`,
+						text: `fix it\n${formatAttachmentTag({ path: ".organon/attachments/shot.png", type: "image/png" })}`,
 					},
 					{
 						type: "attachment",

@@ -1,11 +1,11 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	leaderboardDaily,
 	profileAwards,
 	publicProfiles,
 	users,
-} from "@superset/db/schema";
-import { escapeLikePattern } from "@superset/db/utils";
+} from "@organon/db/schema";
+import { escapeLikePattern } from "@organon/db/utils";
 import { and, desc, eq, gt, gte, isNull, lte, sql } from "drizzle-orm";
 import { type LeaderboardPeriod, resolveWindow } from "./periods";
 import { type Tier, tierProgress } from "./tier";

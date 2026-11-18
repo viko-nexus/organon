@@ -14,7 +14,7 @@ function leaf(name: string, hidden?: boolean): CommandNode {
  * Runnable but unlisted, for a command another program invokes rather than a
  * person. Marking one `internal` instead makes it absent: an audience-gated
  * group is pruned before its children are read, so the command cannot be
- * routed to at all — which is how `superset mcp headers` was unreachable to
+ * routed to at all — which is how `organon mcp headers` was unreachable to
  * the agent meant to run it.
  */
 describe("hidden commands", () => {
@@ -28,7 +28,7 @@ describe("hidden commands", () => {
 	};
 
 	it("keeps a hidden command out of the group listing", () => {
-		const help = generateGroupHelp("superset", ["auth"], group);
+		const help = generateGroupHelp("organon", ["auth"], group);
 		expect(help).toContain("login");
 		expect(help).not.toContain("mcp-headers");
 	});
@@ -39,7 +39,7 @@ describe("hidden commands", () => {
 			children: new Map([["mcp-headers", leaf("mcp-headers", true)]]),
 			hasCommand: false,
 		};
-		const help = generateGroupHelp("superset", ["auth"], onlyHidden);
+		const help = generateGroupHelp("organon", ["auth"], onlyHidden);
 		expect(help).not.toContain("mcp-headers");
 		// No empty "Commands:" heading with nothing under it.
 		expect(help).not.toContain("Commands:");

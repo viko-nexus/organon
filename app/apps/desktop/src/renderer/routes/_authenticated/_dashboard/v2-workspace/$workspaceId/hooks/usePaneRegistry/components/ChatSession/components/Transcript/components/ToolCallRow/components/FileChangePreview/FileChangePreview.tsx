@@ -1,11 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
-import type { ToolCall, ToolContent } from "@superset/chat/protocol";
+import type { ToolCall, ToolContent } from "@organon/chat/protocol";
 import {
 	HoverCard,
 	HoverCardContent,
 	HoverCardTrigger,
-} from "@superset/ui/hover-card";
-import { cn } from "@superset/ui/utils";
+} from "@organon/ui/hover-card";
+import { cn } from "@organon/ui/utils";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { DiffStatText } from "renderer/routes/_authenticated/_dashboard/components/DiffStatText";

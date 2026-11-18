@@ -1,4 +1,4 @@
-import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
+import { isLiveCloudWorkspaceStatus } from "@organon/shared/cloud-workspace-status";
 import { eq } from "@tanstack/db";
 import { useLiveQuery } from "@tanstack/react-db";
 import { createFileRoute, Outlet } from "@tanstack/react-router";

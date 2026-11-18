@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
+import { Label } from "@organon/ui/label";
 import { useEffect, useState } from "react";
 import { TbDownload } from "react-icons/tb";
 import { ImportHistoryDialog } from "renderer/components/ImportHistoryDialog";
@@ -115,7 +115,7 @@ export function BrowserSettings({ visibleItems }: BrowserSettingsProps) {
 							<p className="text-xs text-muted-foreground">
 								<Trans>
 									Copy browsing history and logins from Chrome, Brave, Arc, or
-									another Chromium browser into Paradev.
+									another Chromium browser into Organon.
 								</Trans>
 							</p>
 						</div>

@@ -1,4 +1,4 @@
-import { positional, string } from "@superset/cli-framework";
+import { positional, string } from "@organon/cli-framework";
 import { command } from "../../../../lib/command";
 import { resolveBrowserTarget } from "../../shared";
 import { parseExtensionId } from "../utils/parseExtensionId";
@@ -8,7 +8,7 @@ export default command({
 	args: [
 		positional("extension")
 			.required()
-			.desc("Extension ID (from `superset browser extensions list`)"),
+			.desc("Extension ID (from `organon browser extensions list`)"),
 	],
 	options: {
 		host: string().desc("Host the extension is on (default: this machine)"),

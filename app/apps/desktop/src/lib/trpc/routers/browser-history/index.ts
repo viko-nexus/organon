@@ -1,4 +1,4 @@
-import { browserHistory } from "@superset/local-db";
+import { browserHistory } from "@organon/local-db";
 import { TRPCError } from "@trpc/server";
 import { like, or, sql } from "drizzle-orm";
 import { session } from "electron";
@@ -194,7 +194,7 @@ export const createBrowserHistoryRouter = () => {
 		 * Imports logins (cookies) from one Chromium profile into the in-app
 		 * browser's session, so sites the user is signed into carry over. macOS
 		 * only (needs the browser's Keychain key); returns 0 elsewhere or when the
-		 * key is denied. Superset's own hosts are never imported.
+		 * key is denied. Organon's own hosts are never imported.
 		 */
 		importCookiesFromSource: publicProcedure
 			.input(z.object({ sourceId: z.string() }))

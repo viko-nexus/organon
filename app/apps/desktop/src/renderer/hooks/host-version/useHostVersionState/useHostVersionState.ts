@@ -1,7 +1,7 @@
 import {
 	deriveHostVersionState,
 	type HostVersionState,
-} from "@superset/shared/host-version";
+} from "@organon/shared/host-version";
 import { useMemo } from "react";
 
 /**

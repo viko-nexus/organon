@@ -1,4 +1,4 @@
-import { useIsTabVisible } from "@superset/panes";
+import { useIsTabVisible } from "@organon/panes";
 import { useRef } from "react";
 
 /** `value` while the tab is shown; the last shown value while it is hidden. */

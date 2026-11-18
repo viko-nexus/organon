@@ -1,5 +1,5 @@
-import { CONTINUE_PROMPT } from "@superset/chat/core";
-import type { SessionConfigOption, UserContent } from "@superset/chat/protocol";
+import { CONTINUE_PROMPT } from "@organon/chat/core";
+import type { SessionConfigOption, UserContent } from "@organon/chat/protocol";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type {
 	AgentSignIn,

@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { Button } from "@superset/ui/button";
-import { workspaceTrpc } from "@superset/workspace-client";
+import { errorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useState } from "react";
 import { PaneMessage } from "../PaneMessage";
 import { DevicePicker, type LocalDevice } from "./components/DevicePicker";

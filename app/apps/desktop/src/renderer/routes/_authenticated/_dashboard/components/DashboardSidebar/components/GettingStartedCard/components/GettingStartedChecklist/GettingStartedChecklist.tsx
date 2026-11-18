@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import { cn } from "@superset/ui/utils";
+import { useFormat } from "@organon/i18n/react";
+import { cn } from "@organon/ui/utils";
 import { LuCheck } from "react-icons/lu";
 import type { GETTING_STARTED_STEPS } from "../../constants";
 

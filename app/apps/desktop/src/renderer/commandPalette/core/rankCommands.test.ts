@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { msg } from "@lingui/core/macro";
-import { initI18n } from "@superset/i18n";
+import { initI18n } from "@organon/i18n";
 import { rankCommands, rankSections, scoreCommand } from "./rankCommands";
 import type { Command, CommandSection } from "./types";
 

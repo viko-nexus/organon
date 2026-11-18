@@ -1,4 +1,4 @@
-import type { OrganizationRole } from "@superset/shared/auth";
+import type { OrganizationRole } from "@organon/shared/auth";
 
 export type TeamMember = {
 	memberId: string;

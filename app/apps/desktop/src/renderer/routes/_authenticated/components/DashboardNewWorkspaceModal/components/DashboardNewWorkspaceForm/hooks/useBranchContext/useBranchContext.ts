@@ -1,5 +1,5 @@
-import type { AppRouter } from "@superset/host-service";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import type { AppRouter } from "@organon/host-service";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import { useMemo } from "react";

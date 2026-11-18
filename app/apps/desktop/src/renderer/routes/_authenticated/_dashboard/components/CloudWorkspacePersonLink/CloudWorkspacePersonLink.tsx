@@ -1,5 +1,5 @@
-import { AvatarStack } from "@superset/ui/atoms/AvatarStack";
-import { cn } from "@superset/ui/utils";
+import { AvatarStack } from "@organon/ui/atoms/AvatarStack";
+import { cn } from "@organon/ui/utils";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
 
 interface CloudWorkspacePersonLinkProps {

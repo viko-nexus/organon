@@ -1,7 +1,7 @@
 import {
 	MAX_ATTACHMENT_BYTES,
 	MAX_ATTACHMENTS,
-} from "@superset/shared/attachment-limits";
+} from "@organon/shared/attachment-limits";
 import { z } from "zod";
 
 export const createAttachmentUploadSchema = z.object({

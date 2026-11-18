@@ -7,11 +7,11 @@ mock.module("../r2", () => ({
 	},
 }));
 
-const { db, dbWs } = await import("@superset/db/client");
+const { db, dbWs } = await import("@organon/db/client");
 const { attachments, files, organizations } = await import(
-	"@superset/db/schema"
+	"@organon/db/schema"
 );
-const { fileOriginalKey } = await import("@superset/shared/usercontent");
+const { fileOriginalKey } = await import("@organon/shared/usercontent");
 const { eq, inArray } = await import("drizzle-orm");
 const { sweepOrphanFiles } = await import("./sweep");
 

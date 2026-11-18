@@ -1,4 +1,4 @@
-import type { SessionConfigOption } from "@superset/chat/protocol";
+import type { SessionConfigOption } from "@organon/chat/protocol";
 import { fastOption } from "../toggleOption";
 
 export function currentLabel(option: SessionConfigOption | undefined) {

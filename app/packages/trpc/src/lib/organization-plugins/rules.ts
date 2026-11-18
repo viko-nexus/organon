@@ -1,14 +1,14 @@
-import { getConnector } from "@superset/shared/connectors";
-import { PLUGIN_CATALOG } from "@superset/shared/plugins";
+import { getConnector } from "@organon/shared/connectors";
+import { PLUGIN_CATALOG } from "@organon/shared/plugins";
 import {
 	PluginBundleError,
 	unpackPluginBundle,
-} from "@superset/shared/plugins/bundle";
-import { pluginManifestSchema } from "@superset/shared/plugins/manifest-schema";
+} from "@organon/shared/plugins/bundle";
+import { pluginManifestSchema } from "@organon/shared/plugins/manifest-schema";
 import {
+	organonExtension,
 	type PluginManifest,
 	pluginConnector,
-	supersetExtension,
 } from "../../router/plugins/manifest";
 import { connectorServer } from "../../router/plugins/proxy/resolve-target";
 import { isInternalHost } from "./internal-host";
@@ -26,14 +26,14 @@ export function organizationPluginProblem(
 	const slug = pluginConnector(manifest);
 	if (slug) {
 		const connector = getConnector(slug);
-		if (!connector) return `"${slug}" is not a connector Superset knows`;
+		if (!connector) return `"${slug}" is not a connector Organon knows`;
 		if (!connector.methods.some((method) => connectorServer(method))) {
 			return `the ${slug} connector has no tool server of its own, so an organization plugin cannot use it`;
 		}
 		return null;
 	}
 
-	const url = supersetExtension(manifest)?.mcp?.url;
+	const url = organonExtension(manifest)?.mcp?.url;
 	if (url) {
 		let parsed: URL;
 		try {

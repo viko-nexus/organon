@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import type { ToolCall } from "@superset/chat/protocol";
-import { i18n } from "@superset/i18n";
+import type { ToolCall } from "@organon/chat/protocol";
+import { i18n } from "@organon/i18n";
 import { fileChangeOf } from "../fileChange";
 import {
 	type ShellIntent,

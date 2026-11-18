@@ -252,7 +252,7 @@ export class AcpRpcClient {
 					this.respondWithError(
 						id,
 						-32603,
-						"unhandled by superset chat runtime",
+						"unhandled by organon chat runtime",
 					);
 				}
 				this.options.onDispatchError?.(dispatchError, method);

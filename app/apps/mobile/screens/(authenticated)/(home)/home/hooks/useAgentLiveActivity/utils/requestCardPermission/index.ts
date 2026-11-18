@@ -1,1 +1,0 @@
-export { requestCardPermission } from "./requestCardPermission";

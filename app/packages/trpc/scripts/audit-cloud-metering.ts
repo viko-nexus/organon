@@ -31,10 +31,10 @@ async function main(): Promise<void> {
 			throw new Error("Timestamps must include a timezone");
 	}
 	const [{ db }, schema, query, autumn, sandbox, meter] = await Promise.all([
-		import("@superset/db/client"),
-		import("@superset/db/schema"),
+		import("@organon/db/client"),
+		import("@organon/db/schema"),
 		import("drizzle-orm"),
-		import("@superset/auth/autumn"),
+		import("@organon/auth/autumn"),
 		import("../src/lib/sandbox"),
 		import("../src/router/cloud-workspace/meter"),
 	]);

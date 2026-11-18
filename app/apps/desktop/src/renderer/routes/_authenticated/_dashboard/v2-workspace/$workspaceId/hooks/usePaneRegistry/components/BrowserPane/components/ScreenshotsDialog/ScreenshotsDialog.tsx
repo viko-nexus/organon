@@ -1,15 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useFormat } from "@superset/i18n/react";
-import type { SelectScreenshot } from "@superset/local-db";
-import { Button } from "@superset/ui/button";
+import { useFormat } from "@organon/i18n/react";
+import type { SelectScreenshot } from "@organon/local-db";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { ScrollArea } from "@superset/ui/scroll-area";
-import { toast } from "@superset/ui/sonner";
+} from "@organon/ui/dialog";
+import { ScrollArea } from "@organon/ui/scroll-area";
+import { toast } from "@organon/ui/sonner";
 import { useEffect, useState } from "react";
 import { LuCheck } from "react-icons/lu";
 import { TbCopy, TbFolderOpen } from "react-icons/tb";

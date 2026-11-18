@@ -1,17 +1,17 @@
-import { db } from "@superset/db/client";
+import { db } from "@organon/db/client";
 import {
 	organizations,
 	submittedPrompts,
 	subscriptions,
 	users,
-} from "@superset/db/schema";
+} from "@organon/db/schema";
 import {
 	FeedbackReportEmail,
 	feedbackReportText,
-} from "@superset/email/emails/feedback-report";
-import { NOREPLY_FROM } from "@superset/email/sender";
-import { ACTIVE_SUBSCRIPTION_STATUSES } from "@superset/shared/billing";
-import { COMPANY } from "@superset/shared/constants";
+} from "@organon/email/emails/feedback-report";
+import { NOREPLY_FROM } from "@organon/email/sender";
+import { ACTIVE_SUBSCRIPTION_STATUSES } from "@organon/shared/billing";
+import { COMPANY } from "@organon/shared/constants";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { and, eq, inArray } from "drizzle-orm";
@@ -152,7 +152,7 @@ export const supportRouter = createTRPCRouter({
 					from: NOREPLY_FROM,
 					to: SUPPORT_EMAIL,
 					replyTo: user.email,
-					subject: "Paradev V1 to V2 migration issue",
+					subject: "Organon V1 to V2 migration issue",
 					text: [
 						`User: ${userLabel}`,
 						`User ID: ${user.id}`,

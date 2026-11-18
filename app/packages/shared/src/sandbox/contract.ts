@@ -3,7 +3,7 @@
  *
  * Three readers share one vocabulary: the API writes `sandbox.conf` at claim
  * and wake and pushes the managed env; host-service reads its env and the
- * push; `superset-boot` is shell, runs before any Node process, and sources
+ * push; `organon-boot` is shell, runs before any Node process, and sources
  * `contract.sh`, which `build.ts` renders from the constants here. A change
  * to a path, port or key is one edit in this file and the bundle hash moves.
  */
@@ -19,22 +19,22 @@ export const SANDBOX_PATHS = {
 	workspace: "/workspace",
 	home: "/home/ubuntu",
 	/** `<bundleRoot>/<sha256>/` per bundle, `current` symlink, `current.bundle-hash`. */
-	bundleRoot: "/opt/superset/bundle",
+	bundleRoot: "/opt/organon/bundle",
 	/** `<hostRoot>/<sha256>/` per runtime, `current` symlink, `current.version`. */
-	hostRoot: "/opt/superset/host",
-	conf: "/etc/superset/sandbox.conf",
-	contract: "/etc/superset/contract.sh",
-	state: "/var/lib/superset",
-	hostDb: "/var/lib/superset/host.db",
+	hostRoot: "/opt/organon/host",
+	conf: "/etc/organon/sandbox.conf",
+	contract: "/etc/organon/contract.sh",
+	state: "/var/lib/organon",
+	hostDb: "/var/lib/organon/host.db",
 	/** One marker per repository path once its checkout is in place. */
-	checkouts: "/var/lib/superset/checkouts",
-	logs: "/var/log/superset",
-	bootLog: "/var/log/superset/boot.log",
-	run: "/run/superset",
-	steps: "/usr/local/share/superset/steps",
-	media: "/usr/local/share/superset/media",
-	desktopTemplates: "/usr/local/share/superset/desktop",
-	backgrounds: "/usr/share/backgrounds/superset",
+	checkouts: "/var/lib/organon/checkouts",
+	logs: "/var/log/organon",
+	bootLog: "/var/log/organon/boot.log",
+	run: "/run/organon",
+	steps: "/usr/local/share/organon/steps",
+	media: "/usr/local/share/organon/media",
+	desktopTemplates: "/usr/local/share/organon/desktop",
+	backgrounds: "/usr/share/backgrounds/organon",
 	/** A read-only snapshot of the region's agent-tools drive, when one is mounted. */
 	agents: "/opt/agents",
 } as const;
@@ -83,7 +83,7 @@ export const SANDBOX_DISPLAY = {
 } as const;
 
 /** Where `sync-assets` fetches by hash: `<base>/<sha256><suffix>`. */
-export const SANDBOX_ASSET_BASE_URL = "https://cdn.superset.sh/sandbox";
+export const SANDBOX_ASSET_BASE_URL = "http://127.0.0.1:4890/sandbox";
 
 /**
  * What the control plane writes into `sandbox.conf` when a workspace claims
@@ -92,40 +92,40 @@ export const SANDBOX_ASSET_BASE_URL = "https://cdn.superset.sh/sandbox";
  * it rides in the env of the `runCommand` that starts boot.
  */
 export const sandboxIdentitySchema = z.object({
-	SUPERSET_SANDBOX_CONTRACT: z.literal(String(SANDBOX_CONTRACT_VERSION)),
+	ORGANON_SANDBOX_CONTRACT: z.literal(String(SANDBOX_CONTRACT_VERSION)),
 	/** The bundle the environment pins; the box installs it before anything else runs. */
-	SUPERSET_BUNDLE_SHA: z.string().regex(/^[0-9a-f]{64}$/),
-	SUPERSET_API_URL: z.string().url(),
-	SUPERSET_SANDBOX_WORKSPACE_ID: z.string().uuid(),
-	SUPERSET_SANDBOX_ORGANIZATION_ID: z.string().uuid(),
+	ORGANON_BUNDLE_SHA: z.string().regex(/^[0-9a-f]{64}$/),
+	ORGANON_API_URL: z.string().url(),
+	ORGANON_SANDBOX_WORKSPACE_ID: z.string().uuid(),
+	ORGANON_SANDBOX_ORGANIZATION_ID: z.string().uuid(),
 	/** Absent for a workspace nobody created, such as an automation's. */
-	SUPERSET_SANDBOX_CREATOR_USER_ID: z.string().uuid().optional(),
+	ORGANON_SANDBOX_CREATOR_USER_ID: z.string().uuid().optional(),
 	/**
 	 * The repositories this workspace checks out, as JSON
 	 * (`sandboxRepositoriesSchema`): each at `<workspace>/<path>` on its
 	 * branch. The first is the primary: the one the workspace opens on and
-	 * whose Paradev config the box runs.
+	 * whose Organon config the box runs.
 	 */
-	SUPERSET_SANDBOX_REPOSITORIES: z.string().min(2),
-	SUPERSET_SANDBOX_PLUGINS: z.string().min(2).optional(),
+	ORGANON_SANDBOX_REPOSITORIES: z.string().min(2),
+	ORGANON_SANDBOX_PLUGINS: z.string().min(2).optional(),
 	/** The environment row's source (image name or golden), for telemetry. */
-	SUPERSET_SANDBOX_IMAGE_TAG: z.string().min(1),
-	SUPERSET_SANDBOX_PROVIDER: z.string().min(1),
+	ORGANON_SANDBOX_IMAGE_TAG: z.string().min(1),
+	ORGANON_SANDBOX_PROVIDER: z.string().min(1),
 	HOST_SERVICE_SENTRY_DSN: z.string().optional(),
 	HOST_SERVICE_SENTRY_ENVIRONMENT: z.string().optional(),
 	/** A built-in agent to run once on first boot; see cloud-agent-launch. */
-	SUPERSET_SANDBOX_AGENT: z.string().optional(),
-	SUPERSET_SANDBOX_AGENT_PROMPT: z.string().optional(),
-	SUPERSET_SANDBOX_AGENT_MODEL: z.string().optional(),
-	SUPERSET_SANDBOX_AGENT_EFFORT: z.string().optional(),
-	SUPERSET_SANDBOX_AGENT_MODE: z.string().optional(),
+	ORGANON_SANDBOX_AGENT: z.string().optional(),
+	ORGANON_SANDBOX_AGENT_PROMPT: z.string().optional(),
+	ORGANON_SANDBOX_AGENT_MODEL: z.string().optional(),
+	ORGANON_SANDBOX_AGENT_EFFORT: z.string().optional(),
+	ORGANON_SANDBOX_AGENT_MODE: z.string().optional(),
 	/** Comma-separated cloud upload ids the box pulls before launching. */
-	SUPERSET_SANDBOX_AGENT_ATTACHMENTS: z.string().optional(),
-	SUPERSET_SANDBOX_AGENT_SURFACE: z.enum(["terminal", "chat"]).optional(),
+	ORGANON_SANDBOX_AGENT_ATTACHMENTS: z.string().optional(),
+	ORGANON_SANDBOX_AGENT_SURFACE: z.enum(["terminal", "chat"]).optional(),
 	/** Automation run that created this box; absent for a manual launch. */
-	SUPERSET_SANDBOX_AGENT_AUTOMATION_RUN_ID: z.string().uuid().optional(),
+	ORGANON_SANDBOX_AGENT_AUTOMATION_RUN_ID: z.string().uuid().optional(),
 	/** The terminal id the creator promised; the agent launches under it. */
-	SUPERSET_SANDBOX_AGENT_TERMINAL_ID: z.string().uuid().optional(),
+	ORGANON_SANDBOX_AGENT_TERMINAL_ID: z.string().uuid().optional(),
 });
 
 export type SandboxIdentity = z.infer<typeof sandboxIdentitySchema>;
@@ -214,38 +214,38 @@ export function renderSandboxConf(identity: SandboxIdentity): string {
 
 /**
  * The shell-visible half of this module. Rendered into
- * `rootfs/etc/superset/contract.sh` at build so `superset-boot` and the steps
+ * `rootfs/etc/organon/contract.sh` at build so `organon-boot` and the steps
  * read the same names the API and host-service use.
  */
 export function renderContractShell(): string {
 	return renderShellAssignments({
-		SUPERSET_CONTRACT_VERSION: SANDBOX_CONTRACT_VERSION,
-		SUPERSET_USER: SANDBOX_USER,
-		SUPERSET_WORKSPACE_DIR: SANDBOX_PATHS.workspace,
-		SUPERSET_USER_HOME: SANDBOX_PATHS.home,
-		SUPERSET_BUNDLE_ROOT: SANDBOX_PATHS.bundleRoot,
-		SUPERSET_HOST_ROOT: SANDBOX_PATHS.hostRoot,
-		SUPERSET_CONF: SANDBOX_PATHS.conf,
-		SUPERSET_STATE_DIR: SANDBOX_PATHS.state,
-		SUPERSET_HOST_DB: SANDBOX_PATHS.hostDb,
-		SUPERSET_CHECKOUTS_DIR: SANDBOX_PATHS.checkouts,
-		SUPERSET_LOG_DIR: SANDBOX_PATHS.logs,
-		SUPERSET_BOOT_LOG: SANDBOX_PATHS.bootLog,
-		SUPERSET_RUN_DIR: SANDBOX_PATHS.run,
-		SUPERSET_STEPS_DIR: SANDBOX_PATHS.steps,
-		SUPERSET_MEDIA_DIR: SANDBOX_PATHS.media,
-		SUPERSET_DESKTOP_TEMPLATES: SANDBOX_PATHS.desktopTemplates,
-		SUPERSET_BACKGROUNDS_DIR: SANDBOX_PATHS.backgrounds,
-		SUPERSET_AGENTS_DIR: SANDBOX_PATHS.agents,
-		SUPERSET_HOST_SERVICE_PORT: SANDBOX_PORTS.hostService,
-		SUPERSET_DESKTOP_PORT: SANDBOX_PORTS.desktop,
-		SUPERSET_VNC_PORT: SANDBOX_PORTS.vnc,
-		SUPERSET_CHROME_DEBUG_PORT: SANDBOX_PORTS.chromeDebug,
-		SUPERSET_DISPLAY: SANDBOX_DISPLAY.number,
-		SUPERSET_DISPLAY_WIDTH: SANDBOX_DISPLAY.width,
-		SUPERSET_DISPLAY_HEIGHT: SANDBOX_DISPLAY.height,
-		SUPERSET_DISPLAY_DEPTH: SANDBOX_DISPLAY.depth,
-		SUPERSET_DISPLAY_DPI: SANDBOX_DISPLAY.dpi,
-		SUPERSET_ASSET_BASE_URL: SANDBOX_ASSET_BASE_URL,
+		ORGANON_CONTRACT_VERSION: SANDBOX_CONTRACT_VERSION,
+		ORGANON_USER: SANDBOX_USER,
+		ORGANON_WORKSPACE_DIR: SANDBOX_PATHS.workspace,
+		ORGANON_USER_HOME: SANDBOX_PATHS.home,
+		ORGANON_BUNDLE_ROOT: SANDBOX_PATHS.bundleRoot,
+		ORGANON_HOST_ROOT: SANDBOX_PATHS.hostRoot,
+		ORGANON_CONF: SANDBOX_PATHS.conf,
+		ORGANON_STATE_DIR: SANDBOX_PATHS.state,
+		ORGANON_HOST_DB: SANDBOX_PATHS.hostDb,
+		ORGANON_CHECKOUTS_DIR: SANDBOX_PATHS.checkouts,
+		ORGANON_LOG_DIR: SANDBOX_PATHS.logs,
+		ORGANON_BOOT_LOG: SANDBOX_PATHS.bootLog,
+		ORGANON_RUN_DIR: SANDBOX_PATHS.run,
+		ORGANON_STEPS_DIR: SANDBOX_PATHS.steps,
+		ORGANON_MEDIA_DIR: SANDBOX_PATHS.media,
+		ORGANON_DESKTOP_TEMPLATES: SANDBOX_PATHS.desktopTemplates,
+		ORGANON_BACKGROUNDS_DIR: SANDBOX_PATHS.backgrounds,
+		ORGANON_AGENTS_DIR: SANDBOX_PATHS.agents,
+		ORGANON_HOST_SERVICE_PORT: SANDBOX_PORTS.hostService,
+		ORGANON_DESKTOP_PORT: SANDBOX_PORTS.desktop,
+		ORGANON_VNC_PORT: SANDBOX_PORTS.vnc,
+		ORGANON_CHROME_DEBUG_PORT: SANDBOX_PORTS.chromeDebug,
+		ORGANON_DISPLAY: SANDBOX_DISPLAY.number,
+		ORGANON_DISPLAY_WIDTH: SANDBOX_DISPLAY.width,
+		ORGANON_DISPLAY_HEIGHT: SANDBOX_DISPLAY.height,
+		ORGANON_DISPLAY_DEPTH: SANDBOX_DISPLAY.depth,
+		ORGANON_DISPLAY_DPI: SANDBOX_DISPLAY.dpi,
+		ORGANON_ASSET_BASE_URL: SANDBOX_ASSET_BASE_URL,
 	});
 }

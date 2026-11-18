@@ -1,6 +1,6 @@
-import { sessionWorkflowId, stateQuery } from "@superset/agent-harness/session";
-import { db } from "@superset/db/client";
-import { agents, agentTurns } from "@superset/db/schema";
+import { sessionWorkflowId, stateQuery } from "@organon/agent-harness/session";
+import { db } from "@organon/db/client";
+import { agents, agentTurns } from "@organon/db/schema";
 import type { Client } from "@temporalio/client";
 import { and, eq, sql } from "drizzle-orm";
 import { posthog } from "../../lib/analytics";

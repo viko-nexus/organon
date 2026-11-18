@@ -1,13 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { Button } from "@superset/ui/button";
+import { errorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
-import { workspaceTrpc } from "@superset/workspace-client";
+} from "@organon/ui/dropdown-menu";
+import { workspaceTrpc } from "@organon/workspace-client";
 import { useState } from "react";
 import { TbChevronDown } from "react-icons/tb";
 import { FloatingBar } from "../FloatingBar";

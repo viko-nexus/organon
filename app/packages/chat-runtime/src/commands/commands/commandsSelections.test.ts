@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import type { ChatSelections } from "@superset/chat/core";
+import type { ChatSelections } from "@organon/chat/core";
 import {
 	AGENT_DEFAULT_MODE,
 	type SessionConfigOption,
-} from "@superset/chat/protocol";
+} from "@organon/chat/protocol";
 import type { HarnessStartOptions } from "../../harness";
 import { FakeHarness } from "../../harness/fake";
 import { agentMessage, turn } from "../../testing/fixtures";

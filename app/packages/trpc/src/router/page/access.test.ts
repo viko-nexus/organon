@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { SelectPage } from "@superset/db/schema";
+import type { SelectPage } from "@organon/db/schema";
 import { TRPCError } from "@trpc/server";
 import {
 	assertPageCommentable,

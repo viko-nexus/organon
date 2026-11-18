@@ -1,4 +1,4 @@
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import type { ReactNode } from "react";
 
 /** The one space between any two rail stops: headings, commits, reviews, comments. */

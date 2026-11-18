@@ -1,8 +1,8 @@
 import { afterEach, expect, mock, spyOn, test } from "bun:test";
-import type { BackgroundSubagentResult } from "@superset/chat/client";
-import type { SessionSnapshot } from "@superset/chat/core";
-import type { ToolCall } from "@superset/chat/protocol";
-import { toast } from "@superset/ui/sonner";
+import type { BackgroundSubagentResult } from "@organon/chat/client";
+import type { SessionSnapshot } from "@organon/chat/core";
+import type { ToolCall } from "@organon/chat/protocol";
+import { toast } from "@organon/ui/sonner";
 import {
 	act,
 	cleanup,

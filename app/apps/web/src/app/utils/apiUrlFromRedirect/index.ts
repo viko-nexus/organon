@@ -1,1 +1,0 @@
-export { apiUrlFromRedirect } from "./apiUrlFromRedirect";

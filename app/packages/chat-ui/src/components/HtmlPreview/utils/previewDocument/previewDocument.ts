@@ -1,4 +1,4 @@
-import { HTML_PREVIEW_CSP } from "@superset/shared/html-preview";
+import { HTML_PREVIEW_CSP } from "@organon/shared/html-preview";
 
 /** Scripts run; the page stays out of the app, with no popups, forms or top navigation. */
 export const PREVIEW_SANDBOX = "allow-scripts";

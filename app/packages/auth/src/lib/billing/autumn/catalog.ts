@@ -6,7 +6,7 @@ import {
 	isSelfServeAutumnPlan,
 	seatLicensePlan,
 	seatPriceOf,
-} from "@superset/shared/billing";
+} from "@organon/shared/billing";
 import { autumnRest } from "../../../autumn";
 import { LEGACY_CLIENT_PLAN_IDS } from "../legacy/plan-ids";
 import { billingRedis } from "./redis";

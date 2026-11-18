@@ -7,7 +7,7 @@ import type { SidebarSlideMode } from "./SidebarSlide";
 
 const { act, cleanup, render } = await import("@testing-library/react");
 const { SidebarSlide } = await import("./SidebarSlide");
-const { useIsTabVisible } = await import("@superset/panes");
+const { useIsTabVisible } = await import("@organon/panes");
 
 function Panel() {
 	return (

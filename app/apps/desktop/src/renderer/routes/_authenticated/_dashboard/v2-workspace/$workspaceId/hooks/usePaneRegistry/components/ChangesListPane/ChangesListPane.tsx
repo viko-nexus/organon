@@ -1,4 +1,4 @@
-import type { RendererContext } from "@superset/panes";
+import type { RendererContext } from "@organon/panes";
 import { useCallback } from "react";
 import { useChangesTab } from "../../../../components/WorkspaceSidebar/hooks/useChangesTab";
 import type {

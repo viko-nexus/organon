@@ -1,4 +1,4 @@
-import { isAgentMode, positional } from "@superset/cli-framework";
+import { isAgentMode, positional } from "@organon/cli-framework";
 import { command } from "../../../../lib/command";
 
 export default command({

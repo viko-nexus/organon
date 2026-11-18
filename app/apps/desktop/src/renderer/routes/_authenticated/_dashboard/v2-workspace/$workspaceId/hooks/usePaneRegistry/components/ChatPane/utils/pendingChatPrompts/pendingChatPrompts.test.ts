@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { UserContent } from "@superset/chat/protocol";
+import type { UserContent } from "@organon/chat/protocol";
 import { pendingChatPrompts, prependChatPrompts } from "./pendingChatPrompts";
 
 test("the recovered host queue precedes local drafts without losing attachments or repeating the initial prompt", () => {

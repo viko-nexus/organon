@@ -3,7 +3,7 @@ import {
 	PAGE_LIST_DEFAULT_LIMIT,
 	PAGE_LIST_MAX_LIMIT,
 	PAGE_LIST_SCOPES,
-} from "@superset/trpc/page-schema";
+} from "@organon/trpc/page-schema";
 import { z } from "zod";
 import { createMcpCaller } from "../../caller";
 import { defineTool } from "../../define-tool";

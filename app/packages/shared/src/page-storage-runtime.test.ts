@@ -78,9 +78,9 @@ function mount({ framed = true, helloTimeoutMs = 2000 } = {}): Harness {
 		FakeSocket,
 	);
 
-	const superset = win.superset as { storage: Storage };
+	const organon = win.organon as { storage: Storage };
 	return {
-		storage: superset.storage,
+		storage: organon.storage,
 		posted,
 		sent,
 		toFrame(body) {

@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import type { SharePerson } from "@superset/shared/sharing";
-import { Button } from "@superset/ui/button";
+import type { SharePerson } from "@organon/shared/sharing";
+import { Button } from "@organon/ui/button";
 import { PersonRow } from "../PersonRow";
 
 interface CandidateRowProps {

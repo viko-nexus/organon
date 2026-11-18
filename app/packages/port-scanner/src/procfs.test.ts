@@ -19,7 +19,7 @@ describe("readEnvValuesLinuxProcfs", () => {
 			await expect(
 				readEnvValuesLinuxProcfs(
 					[123],
-					["SUPERSET_TERMINAL_ID"],
+					["ORGANON_TERMINAL_ID"],
 					controller.signal,
 				),
 			).rejects.toBe(reason);
@@ -38,7 +38,7 @@ describe("readEnvValuesLinuxProcfs", () => {
 		);
 		try {
 			expect(
-				await readEnvValuesLinuxProcfs([123], ["SUPERSET_TERMINAL_ID"]),
+				await readEnvValuesLinuxProcfs([123], ["ORGANON_TERMINAL_ID"]),
 			).toEqual(new Map([[123, null]]));
 		} finally {
 			read.mockRestore();

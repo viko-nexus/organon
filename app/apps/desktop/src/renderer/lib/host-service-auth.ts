@@ -1,4 +1,4 @@
-import { SUPERSET_USER_ID_HEADER } from "@superset/shared/host-routing";
+import { ORGANON_USER_ID_HEADER } from "@organon/shared/host-routing";
 import { getJwt } from "./auth-client";
 
 /**
@@ -38,9 +38,9 @@ export function removeHostServiceSecret(hostUrl: string): void {
 
 export function getHostServiceHeaders(hostUrl: string): Record<string, string> {
 	const headers: Record<string, string> = clientMachineId
-		? { "x-superset-client-machine-id": clientMachineId }
+		? { "x-organon-client-machine-id": clientMachineId }
 		: {};
-	if (clientUserId) headers[SUPERSET_USER_ID_HEADER] = clientUserId;
+	if (clientUserId) headers[ORGANON_USER_ID_HEADER] = clientUserId;
 	const secret = secrets.get(hostUrl);
 	if (secret) {
 		headers.Authorization = `Bearer ${secret}`;

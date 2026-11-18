@@ -2,10 +2,10 @@ import { describe, expect, test } from "bun:test";
 import * as nodeFs from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { getSupersetConfigPath, writeConfig } from "./config";
-import { withTempSupersetHome } from "./settings/test-helpers";
+import { getOrganonConfigPath, writeConfig } from "./config";
+import { withTempOrganonHome } from "./settings/test-helpers";
 
-withTempSupersetHome("superset-cli-config-");
+withTempOrganonHome("organon-cli-config-");
 
 describe("config writes", () => {
 	test("writeConfig uses unique temp files", () => {
@@ -25,7 +25,7 @@ describe("config writes", () => {
 		expect(tempWrites).toHaveLength(2);
 		expect(tempWrites[0]).not.toBe(tempWrites[1]);
 		expect(
-			JSON.parse(nodeFs.readFileSync(getSupersetConfigPath(), "utf-8")),
+			JSON.parse(nodeFs.readFileSync(getOrganonConfigPath(), "utf-8")),
 		).toEqual({
 			apiKey: "sk_live_two",
 		});
@@ -33,7 +33,7 @@ describe("config writes", () => {
 
 	test("writeConfig preserves old config if rename fails", () => {
 		nodeFs.writeFileSync(
-			getSupersetConfigPath(),
+			getOrganonConfigPath(),
 			JSON.stringify({ apiKey: "sk_live_old" }),
 		);
 
@@ -54,7 +54,7 @@ describe("config writes", () => {
 		);
 
 		expect(
-			JSON.parse(nodeFs.readFileSync(getSupersetConfigPath(), "utf-8")),
+			JSON.parse(nodeFs.readFileSync(getOrganonConfigPath(), "utf-8")),
 		).toEqual({
 			apiKey: "sk_live_old",
 		});
@@ -62,29 +62,29 @@ describe("config writes", () => {
 		expect(nodeFs.existsSync(unlinkedPaths[0] ?? "")).toBe(false);
 	});
 
-	test("writeConfig writes the exported Paradev config path", () => {
+	test("writeConfig writes the exported Organon config path", () => {
 		writeConfig({ organizationId: "org_123" });
 
 		expect(
-			JSON.parse(nodeFs.readFileSync(getSupersetConfigPath(), "utf-8")),
+			JSON.parse(nodeFs.readFileSync(getOrganonConfigPath(), "utf-8")),
 		).toEqual({
 			organizationId: "org_123",
 		});
 	});
 
 	test("writeConfig writes through a symlinked config.json", () => {
-		const dotfiles = nodeFs.mkdtempSync(join(tmpdir(), "superset-dotfiles-"));
-		const real = join(dotfiles, "superset-config.json");
+		const dotfiles = nodeFs.mkdtempSync(join(tmpdir(), "organon-dotfiles-"));
+		const real = join(dotfiles, "organon-config.json");
 		nodeFs.writeFileSync(real, JSON.stringify({ apiKey: "sk_live_old" }));
-		nodeFs.rmSync(getSupersetConfigPath(), { force: true });
-		nodeFs.symlinkSync(real, getSupersetConfigPath());
+		nodeFs.rmSync(getOrganonConfigPath(), { force: true });
+		nodeFs.symlinkSync(real, getOrganonConfigPath());
 
 		writeConfig({ organizationId: "org_linked" });
 
-		expect(nodeFs.statSync(getSupersetConfigPath()).isSymbolicLink()).toBe(
+		expect(nodeFs.statSync(getOrganonConfigPath()).isSymbolicLink()).toBe(
 			false,
 		);
-		expect(nodeFs.lstatSync(getSupersetConfigPath()).isSymbolicLink()).toBe(
+		expect(nodeFs.lstatSync(getOrganonConfigPath()).isSymbolicLink()).toBe(
 			true,
 		);
 		expect(JSON.parse(nodeFs.readFileSync(real, "utf-8"))).toEqual({

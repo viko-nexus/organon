@@ -1,6 +1,6 @@
-import type { RendererContext } from "@superset/panes";
-import { cn } from "@superset/ui/utils";
-import { useWorkspaceClient, workspaceTrpc } from "@superset/workspace-client";
+import type { RendererContext } from "@organon/panes";
+import { cn } from "@organon/ui/utils";
+import { useWorkspaceClient, workspaceTrpc } from "@organon/workspace-client";
 import { useCallback, useEffect } from "react";
 import { FileSaveConflictDialog } from "renderer/components/FileSaveConflictDialog";
 import { MarkdownResourceProvider } from "renderer/components/MarkdownRenderer/providers/MarkdownResourceProvider";

@@ -1,4 +1,4 @@
-import type { ShareRoleOption } from "@superset/shared/sharing";
+import type { ShareRoleOption } from "@organon/shared/sharing";
 import type { ReactNode } from "react";
 
 export type {
@@ -11,7 +11,7 @@ export type {
 	ShareRoleOption,
 	ShareTeam,
 	StagedPick,
-} from "@superset/shared/sharing";
+} from "@organon/shared/sharing";
 
 export interface ShareGeneralOption {
 	value: string;

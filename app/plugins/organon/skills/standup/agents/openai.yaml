@@ -1,0 +1,4 @@
+interface:
+  display_name: "Organon Standup"
+  short_description: "Digest of what your Organon agents did and what needs you"
+  default_prompt: "Use $organon-standup to summarize what my agents did and what needs my attention."

@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
-import { db } from "@superset/db/client";
-import { cloudWorkspaceShares, cloudWorkspaces } from "@superset/db/schema";
-import type { WorkspaceAccess } from "@superset/shared/workspace-access";
+import { db } from "@organon/db/client";
+import { cloudWorkspaceShares, cloudWorkspaces } from "@organon/db/schema";
+import type { WorkspaceAccess } from "@organon/shared/workspace-access";
 import { waitUntil } from "@vercel/functions";
 import { eq } from "drizzle-orm";
 import { env } from "../../env";

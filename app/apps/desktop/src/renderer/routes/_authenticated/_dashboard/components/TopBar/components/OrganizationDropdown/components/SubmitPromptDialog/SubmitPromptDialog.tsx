@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -7,11 +7,11 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from "@superset/ui/dialog";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
-import { toast } from "@superset/ui/sonner";
-import { Textarea } from "@superset/ui/textarea";
+} from "@organon/ui/dialog";
+import { Input } from "@organon/ui/input";
+import { Label } from "@organon/ui/label";
+import { toast } from "@organon/ui/sonner";
+import { Textarea } from "@organon/ui/textarea";
 import { useState } from "react";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 
@@ -83,7 +83,7 @@ export function SubmitPromptDialog({
 					</DialogTitle>
 					<DialogDescription>
 						<Trans>
-							Prompt a coding agent to build what you want to see in Paradev. If
+							Prompt a coding agent to build what you want to see in Organon. If
 							we like your prompt, we'll run it and merge the result.
 						</Trans>
 					</DialogDescription>

@@ -485,7 +485,7 @@ function multiServer(
 				...(Array.isArray(result.content) ? result.content : []),
 				{ type: "text" as const, text: `(acted as ${label})` },
 			],
-			_meta: { ...(result._meta ?? {}), superset_account: choice.connectionId },
+			_meta: { ...(result._meta ?? {}), organon_account: choice.connectionId },
 		};
 	});
 

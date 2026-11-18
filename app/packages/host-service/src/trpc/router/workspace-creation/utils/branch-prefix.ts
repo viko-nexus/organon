@@ -1,7 +1,7 @@
 import {
 	type BranchPrefixMode,
 	resolveBranchPrefix,
-} from "@superset/shared/workspace-launch";
+} from "@organon/shared/workspace-launch";
 import { hostSettings } from "../../../../db/schema";
 import type { HostServiceContext } from "../../../../types";
 import type { LocalProject } from "../shared/local-project";

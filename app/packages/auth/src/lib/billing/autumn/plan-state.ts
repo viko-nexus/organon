@@ -1,4 +1,4 @@
-import type { MachineSize, PlanTier } from "@superset/shared/billing";
+import type { MachineSize, PlanTier } from "@organon/shared/billing";
 import { AutumnError } from "autumn-js";
 import { billingFromCustomer, type OrganizationBilling } from "./billing-state";
 import { seatLicenseFor } from "./catalog";

@@ -2,7 +2,7 @@ import {
 	Collapsible,
 	CollapsibleContent,
 	CollapsibleTrigger,
-} from "@superset/ui/collapsible";
+} from "@organon/ui/collapsible";
 import type { ReactNode } from "react";
 import { HiChevronRight } from "react-icons/hi2";
 

@@ -1363,7 +1363,7 @@
           "typeSchema": "auth",
           "primaryKey": false,
           "notNull": true,
-          "default": "'superset'"
+          "default": "'organon'"
         }
       },
       "indexes": {
@@ -2820,8 +2820,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "superset_user_id": {
-          "name": "superset_user_id",
+        "organon_user_id": {
+          "name": "organon_user_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -2914,13 +2914,13 @@
         }
       },
       "foreignKeys": {
-        "hiring_candidates_superset_user_id_users_id_fk": {
-          "name": "hiring_candidates_superset_user_id_users_id_fk",
+        "hiring_candidates_organon_user_id_users_id_fk": {
+          "name": "hiring_candidates_organon_user_id_users_id_fk",
           "tableFrom": "hiring_candidates",
           "tableTo": "users",
           "schemaTo": "auth",
           "columnsFrom": [
-            "superset_user_id"
+            "organon_user_id"
           ],
           "columnsTo": [
             "id"
@@ -13863,7 +13863,7 @@
       "name": "task_tracker",
       "schema": "auth",
       "values": [
-        "superset",
+        "organon",
         "linear"
       ]
     },

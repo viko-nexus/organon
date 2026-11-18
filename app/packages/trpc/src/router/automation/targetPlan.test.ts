@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import {
 	type AutomationTarget,
 	NO_TARGET,

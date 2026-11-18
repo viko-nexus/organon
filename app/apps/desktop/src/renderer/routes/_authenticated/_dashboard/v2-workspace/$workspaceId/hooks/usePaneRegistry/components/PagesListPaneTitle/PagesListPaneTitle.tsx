@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { LuArrowLeft } from "react-icons/lu";
 import type { PagePaneData } from "../../../../types";
 import { PagePaneTitle } from "../PagePaneTitle";

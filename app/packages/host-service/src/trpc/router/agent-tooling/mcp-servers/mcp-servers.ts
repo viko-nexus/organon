@@ -3,7 +3,7 @@ import { dirname, join, sep } from "node:path";
 import type {
 	McpServerEntry,
 	McpServerScope,
-} from "@superset/shared/mcp-servers";
+} from "@organon/shared/mcp-servers";
 
 export interface McpConfigPaths {
 	homeDir: string;

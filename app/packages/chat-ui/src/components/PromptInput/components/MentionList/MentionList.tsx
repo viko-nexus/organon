@@ -1,7 +1,7 @@
 "use client";
 
 import { Trans } from "@lingui/react/macro";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { ChevronRightIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { MentionSection } from "../../hooks/useMentionSources";

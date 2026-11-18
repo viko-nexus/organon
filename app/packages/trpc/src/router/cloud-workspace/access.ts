@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { cloudWorkspaceShares, cloudWorkspaces } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { cloudWorkspaceShares, cloudWorkspaces } from "@organon/db/schema";
 import { and, eq, exists, isNotNull, ne, or, sql } from "drizzle-orm";
 import {
 	assertCloudAccess,

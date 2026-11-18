@@ -1,4 +1,4 @@
-import { isManualSignIn } from "@superset/shared/agent-credentials";
+import { isManualSignIn } from "@organon/shared/agent-credentials";
 
 /**
  * A box runs on its creator's sign-ins, and only the creator's own settings

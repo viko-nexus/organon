@@ -1,1 +1,0 @@
-export { fileThumbnail } from "./fileThumbnail";

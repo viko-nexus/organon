@@ -1,5 +1,5 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
+import { Button } from "@organon/ui/button";
 import { useEffect, useRef } from "react";
 import { LuRefreshCw } from "react-icons/lu";
 import { SiLinear } from "react-icons/si";

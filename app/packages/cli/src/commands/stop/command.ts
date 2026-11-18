@@ -1,4 +1,4 @@
-import { boolean, CLIError, string } from "@superset/cli-framework";
+import { boolean, CLIError, string } from "@organon/cli-framework";
 import { command } from "../../lib/command";
 import { readManifest, removeManifestIfOwnedBy } from "../../lib/host/manifest";
 import { stopTerminalDaemon } from "../../lib/host/terminal-daemon";
@@ -30,7 +30,7 @@ export default command({
 					)
 			: await ctx.api.user.myOrganization.query();
 		if (!organization)
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: organon auth login");
 
 		const manifest = readManifest(organization.id);
 		if (manifest) {

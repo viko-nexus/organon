@@ -1,11 +1,11 @@
-import type { Pane } from "@superset/panes";
-import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
+import type { Pane } from "@organon/panes";
+import { isMissingProcedureError } from "@organon/shared/missing-procedure-error";
 import {
 	normalizeWorkspaceTag,
 	normalizeWorkspaceTags,
 	SESSIONS_TAG_SCOPE,
 	tagFolderScope,
-} from "@superset/shared/workspace-tags";
+} from "@organon/shared/workspace-tags";
 import { notifyManager } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";

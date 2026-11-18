@@ -1,4 +1,4 @@
-import { realtimeWorkspaceForwardsPath } from "@superset/shared/realtime";
+import { realtimeWorkspaceForwardsPath } from "@organon/shared/realtime";
 import { env } from "main/env.main";
 import { canBindPort } from "../host-service-utils";
 import { portManager } from "../terminal/port-manager";

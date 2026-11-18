@@ -1,4 +1,4 @@
-import type { PageFindResult } from "@superset/shared/page-comments-runtime";
+import type { PageFindResult } from "@organon/shared/page-comments-runtime";
 
 export type PageFindAvailability = "unknown" | "available" | "unavailable";
 

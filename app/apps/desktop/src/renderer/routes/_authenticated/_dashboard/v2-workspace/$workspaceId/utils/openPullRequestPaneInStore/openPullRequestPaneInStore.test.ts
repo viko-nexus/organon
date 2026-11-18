@@ -4,7 +4,7 @@ import {
 	type LayoutNode,
 	type WorkspaceState,
 	type WorkspaceStore,
-} from "@superset/panes";
+} from "@organon/panes";
 import type { StoreApi } from "zustand/vanilla";
 import type { PaneViewerData, PullRequestPaneData } from "../../types";
 import { getPaneKey } from "../getPaneKey";
@@ -13,7 +13,7 @@ import {
 	openPullRequestPaneInStore,
 } from "./openPullRequestPaneInStore";
 
-const REPO = "superset-sh/superset";
+const REPO = "organon-sh/organon";
 
 function paneLayout(paneId: string): LayoutNode {
 	return { type: "pane", paneId };
@@ -142,13 +142,13 @@ describe("openPullRequestPaneInStore", () => {
 		});
 
 		openPullRequestPaneInStore(store, {
-			repoFullName: "superset-sh/docs",
+			repoFullName: "organon-sh/docs",
 			number: 42,
 		});
 
 		expect(findPullRequestPanes(store)).toHaveLength(1);
 		expect(paneData(store)).toEqual({
-			repoFullName: "superset-sh/docs",
+			repoFullName: "organon-sh/docs",
 			number: 42,
 		});
 	});

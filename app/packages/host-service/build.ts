@@ -5,7 +5,7 @@
  * lib/native/ in the distribution bundle.
  */
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
-import { linguiMacroPlugin } from "@superset/i18n/bun-plugin";
+import { linguiMacroPlugin } from "@organon/i18n/bun-plugin";
 
 const outdir = "dist";
 if (!existsSync(outdir)) {

@@ -2,8 +2,8 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Server } from "@superset/pty-daemon";
-import type { SessionMeta } from "@superset/pty-daemon/protocol";
+import { Server } from "@organon/pty-daemon";
+import type { SessionMeta } from "@organon/pty-daemon/protocol";
 import { hostAgentConfigs, workspaces } from "../../src/db/schema";
 import { disposeDaemonClient } from "../../src/terminal/daemon-client-singleton";
 import {
@@ -27,8 +27,8 @@ describe("Local workspace launch retries", () => {
 			await dispose();
 			dispose = undefined;
 		}
-		delete process.env.SUPERSET_PTY_DAEMON_SOCKET;
-		delete process.env.SUPERSET_HOME_DIR;
+		delete process.env.ORGANON_PTY_DAEMON_SOCKET;
+		delete process.env.ORGANON_HOME_DIR;
 	});
 
 	test("replaying Local creation does not launch another command or agent", async () => {
@@ -56,8 +56,8 @@ describe("Local workspace launch retries", () => {
 		};
 
 		await server.listen();
-		process.env.SUPERSET_PTY_DAEMON_SOCKET = socketPath;
-		process.env.SUPERSET_HOME_DIR = daemonRoot;
+		process.env.ORGANON_PTY_DAEMON_SOCKET = socketPath;
+		process.env.ORGANON_HOME_DIR = daemonRoot;
 		__setAccountShellForTesting("/bin/sh");
 		initTerminalBaseEnv({
 			PATH: process.env.PATH ?? "/usr/bin:/bin",

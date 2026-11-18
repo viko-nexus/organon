@@ -1,8 +1,8 @@
 import { Trans } from "@lingui/react/macro";
-import { formatDate as formatLocaleDate } from "@superset/i18n/format";
-import { useFormat } from "@superset/i18n/react";
-import { Badge } from "@superset/ui/badge";
-import { cn } from "@superset/ui/utils";
+import { formatDate as formatLocaleDate } from "@organon/i18n/format";
+import { useFormat } from "@organon/i18n/react";
+import { Badge } from "@organon/ui/badge";
+import { cn } from "@organon/ui/utils";
 import { HiArrowTopRightOnSquare } from "react-icons/hi2";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";

@@ -1,6 +1,6 @@
-import { boolean, CLIError, positional, string } from "@superset/cli-framework";
-import { MACHINE_SIZES } from "@superset/shared/billing";
-import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
+import { boolean, CLIError, positional, string } from "@organon/cli-framework";
+import { MACHINE_SIZES } from "@organon/shared/billing";
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import { command } from "../../../lib/command";
 import { resolveHostFilter } from "../../../lib/host-target";
 import { assertTriggersConnected } from "../missingConnectionError";
@@ -22,12 +22,12 @@ export default command({
 			"Replace the whole trigger set with this JSON array. See --triggers-file",
 		),
 		triggersFile: string().desc(
-			"Path to a JSON file holding the replacement trigger set. Fetch the current set with `superset automations get <id>` and resend the entries you want to keep, with their `id`, or they are deleted",
+			"Path to a JSON file holding the replacement trigger set. Fetch the current set with `organon automations get <id>` and resend the entries you want to keep, with their `id`, or they are deleted",
 		),
 		timezone: string().desc("New IANA timezone"),
 		dtstart: string().desc("New ISO 8601 start anchor"),
 		agent: string().desc(
-			"New host agent instance id or presetId (e.g. claude, codex, superset).",
+			"New host agent instance id or presetId (e.g. claude, codex, organon).",
 		),
 		host: string().desc("New target host id, or `cloud` for --cloud"),
 		local: boolean().desc("Retarget the automation to this machine"),
@@ -157,10 +157,7 @@ export default command({
 		if (cloud) {
 			const organizationId = ctx.config.organizationId;
 			if (!organizationId) {
-				throw new CLIError(
-					"No active organization",
-					"Run: superset auth login",
-				);
+				throw new CLIError("No active organization", "Run: organon auth login");
 			}
 			cloudTarget = (
 				await resolveCloudAutomationTarget({
@@ -174,10 +171,7 @@ export default command({
 		} else if (options.workspace || options.project) {
 			const organizationId = ctx.config.organizationId;
 			if (!organizationId) {
-				throw new CLIError(
-					"No active organization",
-					"Run: superset auth login",
-				);
+				throw new CLIError("No active organization", "Run: organon auth login");
 			}
 			target = await resolveAutomationTarget({
 				organizationId,

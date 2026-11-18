@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import { Label } from "@superset/ui/label";
-import { Switch } from "@superset/ui/switch";
+import { Label } from "@organon/ui/label";
+import { Switch } from "@organon/ui/switch";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 
 export function UsageSidebarToggle() {

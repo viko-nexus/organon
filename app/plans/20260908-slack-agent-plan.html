@@ -77,7 +77,7 @@
 
 <header>
   <p class="kicker">Plan · Slack integration · v13</p>
-  <h1>Superset in Slack: a teammate in the channel, not a bot you summon</h1>
+  <h1>Organon in Slack: a teammate in the channel, not a bot you summon</h1>
   <p class="lede">Reads every message, speaks only when it should. Turns a thread into a working session on a real workspace and agent. Acts as the person who asked, with their Linear and GitHub. Remembers per channel.</p>
   <p class="meta">v13 · 2026-09-08 · branch lace-scene · author: Claude for Avi</p>
 </header>
@@ -114,7 +114,7 @@
   <text x="36" y="322" font-weight="600">DM</text>
   <text x="36" y="340" fill="#7d776e" font-size="11.5">always answered · your own connections</text>
 
-  <text x="380" y="28" font-size="11" fill="#7d776e" letter-spacing="1.5" font-family="Menlo, monospace">SUPERSET</text>
+  <text x="380" y="28" font-size="11" fill="#7d776e" letter-spacing="1.5" font-family="Menlo, monospace">ORGANON</text>
   <rect x="380" y="44" width="480" height="78" rx="6" fill="#eef6f5" stroke="#0f5e5a"/>
   <text x="396" y="68" fill="#0f5e5a" font-weight="600">Channel session · one per channel</text>
   <text x="396" y="88" fill="#4a4640">reads context + memory → nothing · short reply · start work · hand off</text>
@@ -124,7 +124,7 @@
   <text x="396" y="164" fill="#b5471f" font-weight="600">Working session · one per thread</text>
   <text x="396" y="184" fill="#4a4640">= workspace + agent session (or a tool loop when no code)</text>
   <text x="396" y="204" fill="#4a4640">transcript + entity log durable · compute ephemeral</text>
-  <text x="396" y="224" fill="#4a4640">tools: Superset MCP + author's Linear / GitHub connections</text>
+  <text x="396" y="224" fill="#4a4640">tools: Organon MCP + author's Linear / GitHub connections</text>
   <text x="396" y="242" fill="#7d776e" font-size="11.5">runs on the author's host or a cloud sandbox</text>
 
   <rect x="380" y="270" width="230" height="82" rx="6" fill="#fff" stroke="#1c1a17"/>
@@ -144,7 +144,7 @@
     <path d="M495,252 L495,268"/>
     <path d="M320,326 C350,326 350,235 378,235"/>
   </g>
-  <text x="440" y="385" text-anchor="middle" fill="#7d776e" font-size="11.5">Teal is new. Red is existing Superset machinery wired to a thread.</text>
+  <text x="440" y="385" text-anchor="middle" fill="#7d776e" font-size="11.5">Teal is new. Red is existing Organon machinery wired to a thread.</text>
 </svg>
 </figure>
 <div class="grid">
@@ -155,7 +155,7 @@
 
 <h2><span class="num">01</span>Where it stands</h2>
 <ul>
-  <li><strong>Today:</strong> @-mention only, stateless per message, Superset tools only.</li>
+  <li><strong>Today:</strong> @-mention only, stateless per message, Organon tools only.</li>
   <li><strong>Fix these first.</strong> The plan multiplies message volume and blast radius.</li>
 </ul>
 <ul>
@@ -233,7 +233,7 @@
     <div class="sl-body">
       <div class="msg"><div class="av">S</div><div><span class="name">Satya</span><div class="txt">anyone up for lunch at 12:30?</div></div></div>
       <div class="msg"><div class="av b2">H</div><div><span class="name">Harshith</span><div class="txt">in, the usual place</div></div></div>
-      <div class="silent">Superset says nothing. Unanswered count: 38 / 100.</div>
+      <div class="silent">Organon says nothing. Unanswered count: 38 / 100.</div>
     </div>
     <div class="sl-foot quiet">outcome 1 · nothing</div>
   </div>
@@ -241,9 +241,9 @@
   <div class="sl">
     <div class="sl-head"><span># platform-eng</span><span>its name, not addressed to it</span></div>
     <div class="sl-body">
-      <div class="msg"><div class="av b2">H</div><div><span class="name">Harshith</span><div class="txt">saw the superset launch thread on HN, marketing did a nice job</div></div></div>
-      <div class="msg"><div class="av">S</div><div><span class="name">Satya</span><div class="txt">yeah the superset invoice for Sept also came through, forwarded to finance</div></div></div>
-      <div class="silent">Superset says nothing. The word appeared; nobody was talking to it.</div>
+      <div class="msg"><div class="av b2">H</div><div><span class="name">Harshith</span><div class="txt">saw the organon launch thread on HN, marketing did a nice job</div></div></div>
+      <div class="msg"><div class="av">S</div><div><span class="name">Satya</span><div class="txt">yeah the organon invoice for Sept also came through, forwarded to finance</div></div></div>
+      <div class="silent">Organon says nothing. The word appeared; nobody was talking to it.</div>
     </div>
     <div class="sl-foot quiet">outcome 1 · name is not a trigger</div>
   </div>
@@ -251,10 +251,10 @@
   <div class="sl">
     <div class="sl-head"><span># platform-eng</span><span>addressed by name, no @</span></div>
     <div class="sl-body">
-      <div class="msg"><div class="av">S</div><div><span class="name">Satya</span><div class="txt">superset, did #7331 make it into 1.26?</div></div></div>
-      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Superset</span><span class="app">APP</span><div class="txt">Yes. #7331 (read-only worktree delete) is in the 1.26.0 release notes, shipped Sept 5.</div></div></div>
-      <div class="msg"><div class="av b2">H</div><div><span class="name">Harshith</span><div class="txt">can we have superset file the coupon bug as a task too</div></div></div>
-      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Superset</span><span class="app">APP</span><div class="txt">Filed <code>SUP-412</code> "Safari login 500 with coupon in cart", linked to the open thread.</div></div></div>
+      <div class="msg"><div class="av">S</div><div><span class="name">Satya</span><div class="txt">organon, did #7331 make it into 1.26?</div></div></div>
+      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Organon</span><span class="app">APP</span><div class="txt">Yes. #7331 (read-only worktree delete) is in the 1.26.0 release notes, shipped Sept 5.</div></div></div>
+      <div class="msg"><div class="av b2">H</div><div><span class="name">Harshith</span><div class="txt">can we have organon file the coupon bug as a task too</div></div></div>
+      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Organon</span><span class="app">APP</span><div class="txt">Filed <code>SUP-412</code> "Safari login 500 with coupon in cart", linked to the open thread.</div></div></div>
     </div>
     <div class="sl-foot teal">addressed · treated like a mention</div>
   </div>
@@ -263,7 +263,7 @@
     <div class="sl-head"><span># platform-eng</span><span>a concrete need</span></div>
     <div class="sl-body">
       <div class="msg"><div class="av">S</div><div><span class="name">Satya</span><div class="txt">checkout p95 is back at 900ms since this morning, no idea which deploy did it</div></div></div>
-      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Superset</span><span class="app">APP</span><div class="txt">I can bisect this against today's deploys on <code>web</code> and post what changed. Want me to?</div></div></div>
+      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Organon</span><span class="app">APP</span><div class="txt">I can bisect this against today's deploys on <code>web</code> and post what changed. Want me to?</div></div></div>
       <div class="silent">One offer, in a thread. If nobody answers, that's it.</div>
     </div>
     <div class="sl-foot quiet">outcome 1 · the one exception</div>
@@ -273,7 +273,7 @@
     <div class="sl-head"><span># platform-eng</span><span>it already knows</span></div>
     <div class="sl-body">
       <div class="msg"><div class="av b2">H</div><div><span class="name">Harshith</span><div class="txt">what's our branch naming again? feat/ or feature/?</div></div></div>
-      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Superset</span><span class="app">APP</span><div class="txt"><code>feat/&lt;ticket&gt;-short-slug</code>. From channel memory, saved by Satya on Aug 14.</div></div></div>
+      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Organon</span><span class="app">APP</span><div class="txt"><code>feat/&lt;ticket&gt;-short-slug</code>. From channel memory, saved by Satya on Aug 14.</div></div></div>
     </div>
     <div class="sl-foot teal">outcome 2 · short reply, no tools</div>
   </div>
@@ -281,11 +281,11 @@
   <div class="sl">
     <div class="sl-head"><span># platform-eng</span><span>the channel asked for it</span></div>
     <div class="sl-body">
-      <div class="msg"><div class="av">S</div><div><span class="name">Satya</span><div class="txt"><span class="m">@Superset</span> remember for this channel: pick up bug reports without waiting to be tagged</div></div></div>
-      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Superset</span><span class="app">APP</span><div class="txt">Saved. I'll start a thread on bug reports here.</div></div></div>
+      <div class="msg"><div class="av">S</div><div><span class="name">Satya</span><div class="txt"><span class="m">@Organon</span> remember for this channel: pick up bug reports without waiting to be tagged</div></div></div>
+      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Organon</span><span class="app">APP</span><div class="txt">Saved. I'll start a thread on bug reports here.</div></div></div>
       <div class="msg"><div class="av b2">H</div><div><span class="name">Harshith</span><div class="txt">login page 500s on Safari 18 when the session cookie is expired</div><span class="rx">👀 1</span></div></div>
-      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Superset</span><span class="app">APP</span><div class="txt">On it, on Harshith's <code>mbp</code> in a new workspace.<div class="chk">☑ Reproduced with an expired cookie<br>☑ Found the redirect in <code>auth/session.ts</code><br>☐ Fix + test<br>☐ Open PR</div></div></div></div>
-      <div class="status">Superset [fixing Safari login 500] is thinking…</div>
+      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Organon</span><span class="app">APP</span><div class="txt">On it, on Harshith's <code>mbp</code> in a new workspace.<div class="chk">☑ Reproduced with an expired cookie<br>☑ Found the redirect in <code>auth/session.ts</code><br>☐ Fix + test<br>☐ Open PR</div></div></div></div>
+      <div class="status">Organon [fixing Safari login 500] is thinking…</div>
     </div>
     <div class="sl-foot">outcome 3 · working session in the thread</div>
   </div>
@@ -295,7 +295,7 @@
     <div class="sl-body">
       <div class="msg"><div class="av">S</div><div><span class="name">Satya</span><div class="txt">oh and the safari thing only happens when the cart has a coupon applied</div></div></div>
       <div class="silent">Nothing posted here. The message lands in the login thread:</div>
-      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Superset</span><span class="app">APP</span><div class="txt">Satya says it only reproduces with a coupon in the cart. Adding that to the repro.</div></div></div>
+      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Organon</span><span class="app">APP</span><div class="txt">Satya says it only reproduces with a coupon in the cart. Adding that to the repro.</div></div></div>
     </div>
     <div class="sl-foot">outcome 4 · hand-off</div>
   </div>
@@ -303,10 +303,10 @@
   <div class="sl">
     <div class="sl-head"><span># platform-eng</span><span>in a thread it's already in</span></div>
     <div class="sl-body">
-      <div class="msg"><div class="av b2">H</div><div><span class="name">Harshith</span><div class="txt"><span class="m">@Superset</span> where are we on the launch checklist?</div><span class="rx">✅ 1</span></div></div>
-      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Superset</span><span class="app">APP</span><div class="txt">8 of 11 done. Waiting on legal for the venue contract, since the 2nd.</div></div></div>
+      <div class="msg"><div class="av b2">H</div><div><span class="name">Harshith</span><div class="txt"><span class="m">@Organon</span> where are we on the launch checklist?</div><span class="rx">✅ 1</span></div></div>
+      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Organon</span><span class="app">APP</span><div class="txt">8 of 11 done. Waiting on legal for the venue contract, since the 2nd.</div></div></div>
       <div class="msg thread"><div class="av">S</div><div><span class="name">Satya</span><div class="txt">fold in the vendor quotes from last week too</div></div></div>
-      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Superset</span><span class="app">APP</span><div class="txt">Added, three quotes, all under budget. Updated the checklist above.</div></div></div>
+      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Organon</span><span class="app">APP</span><div class="txt">Added, three quotes, all under budget. Updated the checklist above.</div></div></div>
     </div>
     <div class="sl-foot teal">joined thread · no mention needed</div>
   </div>
@@ -314,9 +314,9 @@
   <div class="sl">
     <div class="sl-head"><span># platform-eng</span><span>too chatty, told to stop</span></div>
     <div class="sl-body">
-      <div class="msg thread"><div class="av">S</div><div><span class="name">Satya</span><div class="txt"><span class="m">@Superset</span> only respond in this thread when I mention you</div></div></div>
-      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Superset</span><span class="app">APP</span><div class="txt">Got it. I'll stay out of this thread unless tagged.</div></div></div>
-      <div class="silent">Channel-wide: "@Superset only respond here when mentioned" flips the channel setting.</div>
+      <div class="msg thread"><div class="av">S</div><div><span class="name">Satya</span><div class="txt"><span class="m">@Organon</span> only respond in this thread when I mention you</div></div></div>
+      <div class="msg thread"><div class="av bot">Su</div><div><span class="name">Organon</span><span class="app">APP</span><div class="txt">Got it. I'll stay out of this thread unless tagged.</div></div></div>
+      <div class="silent">Channel-wide: "@Organon only respond here when mentioned" flips the channel setting.</div>
     </div>
     <div class="sl-foot quiet">quieted · thread or channel</div>
   </div>
@@ -327,8 +327,8 @@
   <li><strong>Quiet a thread</strong> by replying "only respond when I mention you".</li>
   <li><strong>Back-off:</strong> after ~100 channel messages with no reply from the agent, it stops reading until the next mention.</li>
   <li><strong>Engagement memory:</strong> whether people act on unprompted replies is recorded; ignored channels get fewer.</li>
-  <li><strong>Its name is not a trigger; being addressed is.</strong> "superset, did #7331 ship?" and "have superset file that" are addressed to it and get a reply without an @. "the superset invoice came through" is not, and gets nothing. The channel session reads intent from the whole message, not a keyword. When respond-automatically is off, only an @ gets through.</li>
-  <li><strong>Bots</strong> are context, never a trigger. "@Superset triage this" under an alert is how to act on one.</li>
+  <li><strong>Its name is not a trigger; being addressed is.</strong> "organon, did #7331 ship?" and "have organon file that" are addressed to it and get a reply without an @. "the organon invoice came through" is not, and gets nothing. The channel session reads intent from the whole message, not a keyword. When respond-automatically is off, only an @ gets through.</li>
+  <li><strong>Bots</strong> are context, never a trigger. "@Organon triage this" under an alert is how to act on one.</li>
 </ul>
 
 <h2><span class="num">03</span>A thread is a working session</h2>
@@ -363,7 +363,7 @@
   <g>
     <rect x="112" y="46" width="76" height="34" rx="5" fill="#fff" stroke="#1c1a17"/>
     <text x="150" y="60" text-anchor="middle" font-size="11.5">Satya</text>
-    <text x="150" y="74" text-anchor="middle" font-size="11" fill="#4a4640">@Superset fix it</text>
+    <text x="150" y="74" text-anchor="middle" font-size="11" fill="#4a4640">@Organon fix it</text>
     <text x="150" y="98" text-anchor="middle" font-size="11" fill="#7d776e">👀 in seconds</text>
 
     <rect x="232" y="46" width="76" height="34" rx="5" fill="#fff" stroke="#1c1a17"/>
@@ -372,7 +372,7 @@
     <text x="270" y="98" text-anchor="middle" font-size="11" fill="#8a6d0a">queued, no @</text>
 
     <rect x="352" y="46" width="76" height="34" rx="5" fill="#eef6f5" stroke="#0f5e5a"/>
-    <text x="390" y="60" text-anchor="middle" font-size="11.5" fill="#0f5e5a">Superset</text>
+    <text x="390" y="60" text-anchor="middle" font-size="11.5" fill="#0f5e5a">Organon</text>
     <text x="390" y="74" text-anchor="middle" font-size="11" fill="#0f5e5a">✅ PR #418</text>
     <text x="390" y="98" text-anchor="middle" font-size="11" fill="#7d776e">final reply notifies</text>
 
@@ -384,7 +384,7 @@
     <text x="650" y="98" text-anchor="middle" font-size="11" fill="#7d776e">no @, same thread</text>
 
     <rect x="742" y="46" width="76" height="34" rx="5" fill="#eef6f5" stroke="#0f5e5a"/>
-    <text x="780" y="60" text-anchor="middle" font-size="11.5" fill="#0f5e5a">Superset</text>
+    <text x="780" y="60" text-anchor="middle" font-size="11.5" fill="#0f5e5a">Organon</text>
     <text x="780" y="74" text-anchor="middle" font-size="11" fill="#0f5e5a">✅ pushed to #418</text>
   </g>
 
@@ -408,7 +408,7 @@
   <text x="505" y="292" text-anchor="middle" fill="#0f5e5a" font-weight="600">the thread's memory never stops: what was said, what was made, what's queued</text>
   <text x="505" y="312" text-anchor="middle" fill="#0f5e5a" font-size="11.5">so "add a test too" knows which PR, which workspace, which bug</text>
 
-  <text x="440" y="366" text-anchor="middle" fill="#7d776e" font-size="11.5">Compute comes and goes. The thread's memory doesn't. That's the whole trick, and Superset's version keeps the workspace files too.</text>
+  <text x="440" y="366" text-anchor="middle" fill="#7d776e" font-size="11.5">Compute comes and goes. The thread's memory doesn't. That's the whole trick, and Organon's version keeps the workspace files too.</text>
 </svg>
 <figcaption>One thread over a day. Read left to right; each lane is a different question: what did people see, what was running, what was remembered.</figcaption>
 </figure>
@@ -432,7 +432,7 @@
     <tr><td><strong>Open-Inspect</strong></td><td>Modal sandbox per session, OpenCode inside, a Durable Object per session holding state.</td><td>Snapshot on idle, restore on the next prompt. Heartbeats and inactivity timeouts.</td><td>One shared GitHub App for the whole org. Single-tenant by design.</td><td>Fire and forget: kick it off, close the laptop, read the PR later.</td></tr>
     <tr><td><strong>Cyrus</strong></td><td>A machine you control runs the edge worker; a git worktree per issue on that disk. Cloud only for webhooks and OAuth. A hosted option exists too.</td><td>The worktree stays on disk. Follow-ups queue while a turn runs.</td><td>The machine's owner. Bring your own keys and subscriptions.</td><td>Your environment, your tokens, your box. Cheapest to run.</td></tr>
     <tr><td><strong>Local Claude Code bots</strong></td><td>The developer's own laptop, Claude Agent SDK, one process.</td><td>A session file on disk. Dies when the laptop sleeps.</td><td>One person.</td><td>Personal convenience, not a team surface.</td></tr>
-    <tr><td><strong>Superset today</strong></td><td>Workspaces on a user's host. Cloud sandboxes exist on Blaxel, gated to internal users.</td><td>Host worktrees persist until archived. A cloud sandbox wakes on the first inbound connection; there is no idle stop, TTL, or quota yet.</td><td>The host's owner; cloud rows belong to the org with a creator.</td><td>Both, which is the opportunity.</td></tr>
+    <tr><td><strong>Organon today</strong></td><td>Workspaces on a user's host. Cloud sandboxes exist on Blaxel, gated to internal users.</td><td>Host worktrees persist until archived. A cloud sandbox wakes on the first inbound connection; there is no idle stop, TTL, or quota yet.</td><td>The host's owner; cloud rows belong to the org with a creator.</td><td>Both, which is the opportunity.</td></tr>
   </tbody>
 </table>
 </div>
@@ -474,7 +474,7 @@
     <path d="M320,351 C380,351 380,210 438,210"/>
   </g>
 
-  <text x="440" y="26" font-size="11" fill="#0f5e5a" letter-spacing="1.5" font-family="Menlo, monospace">THE SUPERSET PATTERN</text>
+  <text x="440" y="26" font-size="11" fill="#0f5e5a" letter-spacing="1.5" font-family="Menlo, monospace">THE ORGANON PATTERN</text>
   <rect x="440" y="40" width="420" height="346" rx="8" fill="#eef6f5" stroke="#0f5e5a" stroke-width="2"/>
   <text x="460" y="66" font-weight="600" font-size="14" fill="#0f5e5a">What a person sees, start to finish</text>
   <g fill="#1c1a17" font-size="13">
@@ -488,7 +488,7 @@
     <text x="460" y="278"><tspan font-weight="700" fill="#0f5e5a">8</tspan>  Come back tomorrow; the thread picks up where it left off.</text>
   </g>
   <line x1="460" y1="298" x2="840" y2="298" stroke="#0f5e5a" stroke-opacity=".3"/>
-  <text x="460" y="322" fill="#0f5e5a" font-size="12.5">Only Superset can do 7. Claude Tag can't hand work to your machine.</text>
+  <text x="460" y="322" fill="#0f5e5a" font-size="12.5">Only Organon can do 7. Claude Tag can't hand work to your machine.</text>
   <text x="460" y="342" fill="#0f5e5a" font-size="12.5">Only 5 and 6 fix what people complain about in Claude Tag.</text>
   <text x="460" y="370" fill="#7d776e" font-size="11.5">Everything else on this page is in service of these eight lines.</text>
 </svg>
@@ -496,10 +496,10 @@
 </figure>
 
 <div class="callout">
-  <p><strong>This is the pattern to move toward.</strong> Claude Tag's conversational contract is the baseline, because it is the only one of the five that feels like a teammate rather than a tool. Superset adds the two things it structurally can't: the result lands in a workspace you can open in the desktop, and irreversible actions wait for a button. The other borrowings (streamed replies, queued follow-ups, dropdown clarification, signed completion callbacks) are how the baseline gets built without re-learning what the others already learned.</p>
+  <p><strong>This is the pattern to move toward.</strong> Claude Tag's conversational contract is the baseline, because it is the only one of the five that feels like a teammate rather than a tool. Organon adds the two things it structurally can't: the result lands in a workspace you can open in the desktop, and irreversible actions wait for a button. The other borrowings (streamed replies, queued follow-ups, dropdown clarification, signed completion callbacks) are how the baseline gets built without re-learning what the others already learned.</p>
 </div>
 
-<h3 style="font-size:17px;font-weight:600;margin:30px 0 8px">Three ways Superset could answer it</h3>
+<h3 style="font-size:17px;font-weight:600;margin:30px 0 8px">Three ways Organon could answer it</h3>
 <figure>
 <svg class="diagram" viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12.5">
   <g fill="#fff" stroke="#1c1a17"><rect x="20" y="30" width="265" height="230" rx="6"/></g>
@@ -550,7 +550,7 @@
   <ul>
     <li><strong>Shared thread, shared compute.</strong> A channel thread can't die when one laptop closes.</li>
     <li><strong>Channel text is untrusted.</strong> Don't run it on a personal machine with full credentials.</li>
-    <li><strong>Keep the Superset edge.</strong> The cloud workspace shows in the sidebar; open it on your machine.</li>
+    <li><strong>Keep the Organon edge.</strong> The cloud workspace shows in the sidebar; open it on your machine.</li>
     <li><strong>DMs stay personal.</strong> Your host, your connections, your worktrees.</li>
     <li><strong>Runner host for teams that want one.</strong> Pin a channel to an always-on box. The Cyrus case, one setting.</li>
     <li><strong>Files survive, unlike Claude Tag.</strong> Needs an idle policy so it doesn't cost forever.</li>
@@ -585,8 +585,8 @@
   </g>
   <g text-anchor="middle" fill="#1c1a17">
     <text x="85" y="86">Slack user</text><text x="85" y="104" fill="#7d776e" font-size="11.5">who asked</text>
-    <text x="275" y="86">linked Superset user</text><text x="275" y="104" fill="#7d776e" font-size="11.5">user_identities</text>
-    <text x="485" y="56">Superset MCP, in-process</text><text x="485" y="74" fill="#7d776e" font-size="11.5">same tRPC the CLI calls</text>
+    <text x="275" y="86">linked Organon user</text><text x="275" y="104" fill="#7d776e" font-size="11.5">user_identities</text>
+    <text x="485" y="56">Organon MCP, in-process</text><text x="485" y="74" fill="#7d776e" font-size="11.5">same tRPC the CLI calls</text>
     <text x="485" y="136">plugin_connections</text><text x="485" y="154" fill="#7d776e" font-size="11.5">per user, OAuth</text>
     <text x="680" y="86" fill="#0f5e5a">credential proxy</text><text x="680" y="104" fill="#0f5e5a" font-size="11.5">listTools / callTool</text>
     <text x="820" y="45" fill="#b5471f">Linear</text>
@@ -617,8 +617,8 @@
 </table>
 </div>
 <ul>
-  <li><strong>MCP or CLI? Both, by where the code runs.</strong> The channel session and chat-shaped working sessions run inside the API, so they use the in-memory MCP client that exists today: in-process, no subprocess, auth context injected, no binary in the serverless bundle. A code-shaped working session is a Claude Code agent in a workspace, and it uses the <code>superset</code> CLI and installed plugins like any other agent on a host or sandbox. Both paths call the same tRPC router, so a tool added once shows up in both.</li>
-  <li>Linear and GitHub plugins already point at hosted MCP servers through the proxy. Bridging them is plumbing, not new tools. Inside a workspace the agent reaches the same servers through <code>superset mcp call-tool</code>.</li>
+  <li><strong>MCP or CLI? Both, by where the code runs.</strong> The channel session and chat-shaped working sessions run inside the API, so they use the in-memory MCP client that exists today: in-process, no subprocess, auth context injected, no binary in the serverless bundle. A code-shaped working session is a Claude Code agent in a workspace, and it uses the <code>organon</code> CLI and installed plugins like any other agent on a host or sandbox. Both paths call the same tRPC router, so a tool added once shows up in both.</li>
+  <li>Linear and GitHub plugins already point at hosted MCP servers through the proxy. Bridging them is plumbing, not new tools. Inside a workspace the agent reaches the same servers through <code>organon mcp call-tool</code>.</li>
   <li>Org-level <code>integration_connections</code> are inbound webhooks for triggers. They stay that way.</li>
   <li>Notion and Sentry become plugins with an <code>mcp</code> block. Google has no hosted server. Decision 6.</li>
   <li>Curate a Slack subset per plugin first; tool search with <code>defer_loading</code> if the count still hurts.</li>
@@ -654,9 +654,9 @@
 <h2><span class="num">06</span>Memory</h2>
 <ul>
   <li><strong>Scope is the channel.</strong> Public-channel memory is readable org-wide; private channels keep their own store; DMs keep per-person notes.</li>
-  <li><strong>Written three ways:</strong> "@Superset remember for this channel: …", the agent's own curation turn after a session, and past thread transcripts on request.</li>
+  <li><strong>Written three ways:</strong> "@Organon remember for this channel: …", the agent's own curation turn after a session, and past thread transcripts on request.</li>
   <li><strong>Steers participation:</strong> "answer deploy questions without being tagged" and "only respond when mentioned" are both memory entries.</li>
-  <li><strong>Editable by anyone in the channel.</strong> "@Superset what do you remember about this channel?" lists it.</li>
+  <li><strong>Editable by anyone in the channel.</strong> "@Organon what do you remember about this channel?" lists it.</li>
   <li><strong>Store notes and ids, not Slack content.</strong> Pull messages live when needed.</li>
 </ul>
 
@@ -747,7 +747,7 @@
   <li><strong>Cyrus</strong>: thread-as-session on worktrees, follow-up queue, back-reading, 👀 → ✅. <a href="https://github.com/cyrusagents/cyrus">repo</a></li>
   <li><strong>Open Claude Tag</strong>: channel-keyed sessions, per-channel MCP allowlists, memory curation. <a href="https://github.com/Anil-matcha/open-claude-tag">repo</a></li>
   <li><strong>claude-code-slack-channel</strong>: tiered tool policy, outbox, loop breakers. <a href="https://github.com/jeremylongshore/claude-code-slack-channel">repo</a></li>
-  <li><strong>Open-Inspect</strong>: thread → session in KV, signed completion callbacks. <code>~/Developer/Superset/ba-2/background-agents</code></li>
+  <li><strong>Open-Inspect</strong>: thread → session in KV, signed completion callbacks. <code>~/Developer/Organon/ba-2/background-agents</code></li>
   <li><strong>Slack AI-app guidance</strong>: markdown block, streaming, status, don't store content. <a href="https://docs.slack.dev/ai/ai-apps-best-practices">docs</a></li>
 </ul>
 

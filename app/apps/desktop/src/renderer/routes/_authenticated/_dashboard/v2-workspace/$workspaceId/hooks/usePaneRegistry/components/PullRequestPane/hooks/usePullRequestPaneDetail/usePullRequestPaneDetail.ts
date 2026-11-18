@@ -1,5 +1,5 @@
-import { useIsTabVisible } from "@superset/panes";
-import { workspaceTrpc } from "@superset/workspace-client";
+import { useIsTabVisible } from "@organon/panes";
+import { workspaceTrpc } from "@organon/workspace-client";
 import type { PullRequestRef } from "renderer/lib/github/pullRequestRef";
 import { usePullRequestDetail } from "renderer/routes/_authenticated/_dashboard/pull-requests/hooks/usePullRequestDetail";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider";

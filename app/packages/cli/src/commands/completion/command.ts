@@ -3,13 +3,13 @@ import {
 	generateZshCompletion,
 	introspectCli,
 	positional,
-} from "@superset/cli-framework";
+} from "@organon/cli-framework";
 import { CLI_BIN_ALIASES } from "../../lib/bin-aliases";
 import { command } from "../../lib/command";
 
 export default command({
 	description:
-		"Print a shell completion script; load it with: source <(superset completion zsh)",
+		"Print a shell completion script; load it with: source <(organon completion zsh)",
 	skipMiddleware: true,
 	args: [
 		positional("shell")

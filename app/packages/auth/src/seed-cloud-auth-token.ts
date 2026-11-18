@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { encrypt } from "@superset/shared/auth-token-crypto";
+import { encrypt } from "@organon/shared/auth-token-crypto";
 import { mintSessionForUser } from "./cloud-session";
 
 const TOKEN_FILE_NAME = "auth-token.enc";
@@ -9,7 +9,7 @@ const HOME_DIR_MODE = 0o700;
 
 /**
  * Mints a real session for the cloud workspace's creator and seeds it into
- * paradev-dev-data/, the same way a sign-in through the desktop app would —
+ * organon-dev-data/, the same way a sign-in through the desktop app would —
  * so the dev build of the desktop app comes up already signed in as the
  * person who made the workspace, instead of the shared `admin@local.test`
  * dev account. Only possible because a workspace's Neon branch is a
@@ -28,7 +28,7 @@ async function seedCloudAuthToken(): Promise<void> {
 		return;
 	}
 
-	const creatorUserId = process.env.SUPERSET_SANDBOX_CREATOR_USER_ID;
+	const creatorUserId = process.env.ORGANON_SANDBOX_CREATOR_USER_ID;
 	if (!creatorUserId) {
 		console.log(
 			"seed-cloud-auth-token: no workspace creator (automation-created box?) — skipping",
@@ -36,9 +36,9 @@ async function seedCloudAuthToken(): Promise<void> {
 		return;
 	}
 
-	const homeDir = process.env.SUPERSET_HOME_DIR;
+	const homeDir = process.env.ORGANON_HOME_DIR;
 	if (!homeDir) {
-		throw new Error("SUPERSET_HOME_DIR is not set");
+		throw new Error("ORGANON_HOME_DIR is not set");
 	}
 
 	const destToken = path.join(homeDir, TOKEN_FILE_NAME);
@@ -56,7 +56,7 @@ async function seedCloudAuthToken(): Promise<void> {
 
 	const session = await mintSessionForUser(
 		creatorUserId,
-		process.env.SUPERSET_SANDBOX_ORGANIZATION_ID,
+		process.env.ORGANON_SANDBOX_ORGANIZATION_ID,
 	);
 	if (!session) {
 		console.log(

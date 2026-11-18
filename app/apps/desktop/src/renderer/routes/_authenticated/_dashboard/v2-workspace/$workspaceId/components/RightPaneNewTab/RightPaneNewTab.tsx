@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { CreatePaneInput } from "@superset/panes";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { useFeatureFlagEnabled } from "posthog-js/react";
+import type { CreatePaneInput } from "@organon/panes";
+import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { type HotkeyId, useHotkeyDisplay } from "renderer/hotkeys";
+import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { CloudSection } from "renderer/routes/_authenticated/_dashboard/components/CloudSection";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider";
 import { EmptyTabActionButton } from "renderer/screens/main/components/WorkspaceView/ContentView/TabsContent/components/EmptyTabActionButton";

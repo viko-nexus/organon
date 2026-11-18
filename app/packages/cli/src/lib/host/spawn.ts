@@ -3,13 +3,13 @@ import { randomBytes } from "node:crypto";
 import { closeSync, existsSync } from "node:fs";
 import { createServer } from "node:net";
 import { dirname, join } from "node:path";
-import { resolveAppHomeDir } from "@superset/agent-setup/paths";
-import { CANONICAL_URLS } from "@superset/shared/constants";
-import { HOST_INSTALL_SOURCE_ENV } from "@superset/shared/host-version";
+import { resolveAppHomeDir } from "@organon/agent-setup/paths";
+import { CANONICAL_URLS } from "@organon/shared/constants";
+import { HOST_INSTALL_SOURCE_ENV } from "@organon/shared/host-version";
 import {
 	MAX_HOST_LOG_BYTES,
 	openRotatingLogFd,
-} from "@superset/shared/rotating-log";
+} from "@organon/shared/rotating-log";
 import type { ApiClient } from "../api-client";
 import { env, isDesktopBundled } from "../env";
 import {
@@ -88,23 +88,23 @@ async function pollHealth(port: number, secret: string): Promise<boolean> {
 }
 
 /**
- * Resolve the sibling `superset-host` wrapper binary.
+ * Resolve the sibling `organon-host` wrapper binary.
  *
  * When running as a compiled binary, it's a sibling file in the same bin/
  * directory as the current executable. In dev (`bun run dev`), allow
- * override via SUPERSET_HOST_BIN env var.
+ * override via ORGANON_HOST_BIN env var.
  */
 function resolveHostBinary(): string {
-	if (process.env.SUPERSET_HOST_BIN) return process.env.SUPERSET_HOST_BIN;
+	if (process.env.ORGANON_HOST_BIN) return process.env.ORGANON_HOST_BIN;
 	const cliBin = process.execPath;
-	return join(dirname(cliBin), "superset-host");
+	return join(dirname(cliBin), "organon-host");
 }
 
 function resolveMigrationsFolder(): string {
 	if (process.env.HOST_MIGRATIONS_FOLDER) {
 		return process.env.HOST_MIGRATIONS_FOLDER;
 	}
-	// Compiled layout: <bundle>/bin/superset → <bundle>/share/migrations
+	// Compiled layout: <bundle>/bin/organon → <bundle>/share/migrations
 	const cliBin = process.execPath;
 	const bundleRoot = dirname(dirname(cliBin));
 	return join(bundleRoot, "share", "migrations");
@@ -118,11 +118,11 @@ export async function spawnHostService(
 	if (!existsSync(hostBin)) {
 		if (isDesktopBundled()) {
 			throw new Error(
-				`\`superset start\` is not available in the CLI bundled with the Paradev desktop app; the app runs the host service itself. For headless use, install the standalone CLI: curl -fsSL ${CANONICAL_URLS.MARKETING}/cli/install.sh | sh`,
+				`\`organon start\` is not available in the CLI bundled with the Organon desktop app; the app runs the host service itself. For headless use, install the standalone CLI: curl -fsSL ${CANONICAL_URLS.MARKETING}/cli/install.sh | sh`,
 			);
 		}
 		throw new Error(
-			`superset-host binary not found at ${hostBin}. Set SUPERSET_HOST_BIN to override.`,
+			`organon-host binary not found at ${hostBin}. Set ORGANON_HOST_BIN to override.`,
 		);
 	}
 
@@ -153,9 +153,9 @@ export async function spawnHostService(
 			ORGANIZATION_ID: options.organizationId,
 			AUTH_TOKEN: options.sessionToken,
 			...(options.authConfigPath
-				? { SUPERSET_AUTH_CONFIG_PATH: options.authConfigPath }
+				? { ORGANON_AUTH_CONFIG_PATH: options.authConfigPath }
 				: {}),
-			SUPERSET_API_URL: env.SUPERSET_API_URL,
+			ORGANON_API_URL: env.ORGANON_API_URL,
 			RELAY_URL: relayUrl,
 			PORT: String(port),
 			HOST_SERVICE_PORT: String(port),
@@ -165,12 +165,12 @@ export async function spawnHostService(
 			// A standalone install can replace itself in place (system.update);
 			// the host-service reports this so clients offer the right action.
 			[HOST_INSTALL_SOURCE_ENV]: "cli",
-			SUPERSET_HOST_AUTO_UPDATE: String(options.autoUpdate ?? false),
+			ORGANON_HOST_AUTO_UPDATE: String(options.autoUpdate ?? false),
 			// The desktop injects this into hosts it spawns
 			// (host-service-coordinator.ts); without it the host's PTYs get no
-			// SUPERSET_HOME_DIR and every managed agent hook self-disables on
+			// ORGANON_HOME_DIR and every managed agent hook self-disables on
 			// its own guard (#6254).
-			SUPERSET_HOME_DIR: resolveAppHomeDir(),
+			ORGANON_HOME_DIR: resolveAppHomeDir(),
 		},
 	});
 

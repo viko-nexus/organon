@@ -73,7 +73,7 @@ describe("who acts on GitHub", () => {
 		expect(cloud.mergePullRequest.mutate).not.toHaveBeenCalled();
 	});
 
-	test("the Superset connection otherwise, by organization", async () => {
+	test("the Organon connection otherwise, by organization", async () => {
 		expect((await readPullRequestDetail(target, deps)).title).toBe(
 			"cloud title",
 		);

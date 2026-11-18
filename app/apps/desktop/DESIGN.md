@@ -1,4 +1,4 @@
-# Paradev desktop - design system
+# Organon desktop - design system
 
 The source of truth for how the desktop app looks. Each token names the file that defines it; a
 value that is not in the code is not in this file. New UI uses these tokens and parts; a new token
@@ -68,7 +68,7 @@ to match the in-page picker outline.
 | Token | Value | Source | Used for |
 | --- | --- | --- | --- |
 | `font-sans` | `ui-sans-serif, system-ui, sans-serif, ...` (SF Pro on macOS) | Tailwind `theme.css`, not overridden | All UI |
-| terminal font | `var(--superset-terminal-font-family, ui-monospace, monospace)`; SF Mono loaded from `superset-font://` | `globals.css`, `styles/bundled-fonts.ts` | Terminal |
+| terminal font | `var(--organon-terminal-font-family, ui-monospace, monospace)`; SF Mono loaded from `organon-font://` | `globals.css`, `styles/bundled-fonts.ts` | Terminal |
 | `text-sm` | 14 px / 20 px | Tailwind | Menu items, menu label |
 | `text-xs` | 12 px / 16 px | Tailwind | URL bar, tooltip, menu shortcut |
 | `text-[11px] font-medium leading-none` | 11 px / 1 | `BrowserPaneToolbar.tsx`, `OpenBrowserPageInAppButton` | Toolbar pill buttons |
@@ -148,7 +148,7 @@ The label hides in a narrow pane by a container query.
 **Pane header action.** `rounded p-1 text-muted-foreground/60 transition-colors hover:text-muted-foreground`
 (`PaneHeaderActions.tsx`). Icons `TbLayoutColumns`, `HiMiniXMark`.
 
-**Menu.** `DropdownMenu` from `@superset/ui/dropdown-menu`. Content `bg-popover rounded-lg border p-1 shadow-md`.
+**Menu.** `DropdownMenu` from `@organon/ui/dropdown-menu`. Content `bg-popover rounded-lg border p-1 shadow-md`.
 Item `rounded-sm px-2 py-1.5 text-sm`, focus `bg-accent text-accent-foreground`. Label `px-2 py-1.5 text-sm font-medium`.
 Separator `bg-border -mx-1 my-1 h-px`. Submenu `DropdownMenuSub` with a chevron trigger.
 
@@ -156,7 +156,7 @@ Separator `bg-border -mx-1 my-1 h-px`. Submenu `DropdownMenuSub` with a chevron 
 `tabIndex={-1}` icon button `shrink-0 rounded p-0.5 text-muted-foreground/60 hover:text-foreground`;
 the item's `onSelect` runs the action so the keyboard reaches it (`SignedInSitesSubmenu.tsx`).
 
-**Count badge on an icon.** `CountBadge` from `@superset/ui/count-badge`: a pill pinned to the icon's
+**Count badge on an icon.** `CountBadge` from `@organon/ui/count-badge`: a pill pinned to the icon's
 top-right corner, `bg-muted-foreground text-background`, 11 px tall (`sm` 10 px), grows with up to 4
 characters. The parent is `relative`; the caller sets the ring to the surface color. An extension's
 own badge color overrides the background, with `text-white` or `text-black`, whichever has more WCAG
@@ -168,7 +168,7 @@ and a `CountBadge` ringed in the header surface. While its popup is open: `bg-ac
 and `ring-accent`. Below the 480 px breakpoint the pinned buttons become the first rows of More, with
 the badge as an outline `Badge` (`PinnedExtensionRows`).
 
-**Tooltip.** `@superset/ui/tooltip`, `bg-background border rounded-sm px-1.5 py-0.5 text-xs shadow-sm`.
+**Tooltip.** `@organon/ui/tooltip`, `bg-background border rounded-sm px-1.5 py-0.5 text-xs shadow-sm`.
 
 **Icons.** Browser toolbar: Tabler (`react-icons/tb`). Menus: lucide. Pane close: Heroicons mini.
 

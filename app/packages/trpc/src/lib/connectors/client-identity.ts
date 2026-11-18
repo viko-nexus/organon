@@ -1,9 +1,9 @@
-import { db } from "@superset/db/client";
-import { pluginOauthClients } from "@superset/db/schema";
-import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
-import type { ConnectorMethod } from "@superset/shared/connectors";
-import { CANONICAL_URLS } from "@superset/shared/constants";
-import { withOwnDomainTwins } from "@superset/shared/own-domains";
+import { db } from "@organon/db/client";
+import { pluginOauthClients } from "@organon/db/schema";
+import { getBrowserApiUrl } from "@organon/shared/browser-api-url";
+import type { ConnectorMethod } from "@organon/shared/connectors";
+import { CANONICAL_URLS } from "@organon/shared/constants";
+import { withOwnDomainTwins } from "@organon/shared/own-domains";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { env } from "../../env";
 import { decryptOptional, encryptOptional } from "../../router/plugins/crypto";
@@ -65,7 +65,7 @@ function pickAuthMethod(
 	// public client whose token requests it will reject, far from here.
 	if (!methods.includes("none")) {
 		throw new Error(
-			`${issuer} supports none of the client authentication methods Paradev can use (it advertises ${methods.join(", ")}).`,
+			`${issuer} supports none of the client authentication methods Organon can use (it advertises ${methods.join(", ")}).`,
 		);
 	}
 	return "none";
@@ -196,7 +196,7 @@ async function register(
 				accept: "application/json",
 			},
 			body: JSON.stringify({
-				client_name: "Paradev",
+				client_name: "Organon",
 				client_uri: CANONICAL_URLS.MARKETING,
 				redirect_uris: [redirectUri],
 				grant_types: pickGrantTypes(server.metadata.grant_types_supported),

@@ -1,5 +1,5 @@
-import { db } from "@superset/db/client";
-import { cloudWorkspaces } from "@superset/db/schema";
+import { db } from "@organon/db/client";
+import { cloudWorkspaces } from "@organon/db/schema";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";

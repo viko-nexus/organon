@@ -1,14 +1,14 @@
 import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { resolveAppHomeDir } from "@superset/agent-setup/paths";
-import { CLIError } from "@superset/cli-framework";
-import type { AppRouter as HostServiceRouter } from "@superset/host-service/trpc";
-import { getHostId } from "@superset/shared/host-info";
+import { resolveAppHomeDir } from "@organon/agent-setup/paths";
+import { CLIError } from "@organon/cli-framework";
+import type { AppRouter as HostServiceRouter } from "@organon/host-service/trpc";
+import { getHostId } from "@organon/shared/host-info";
 import {
 	createSandboxAccess,
 	type SandboxGrant,
-} from "@superset/shared/sandbox/access";
-import { callWithWake } from "@superset/shared/sandbox/reach";
+} from "@organon/shared/sandbox/access";
+import { callWithWake } from "@organon/shared/sandbox/reach";
 import { createTRPCClient, httpBatchLink, TRPCClientError } from "@trpc/client";
 import SuperJSON from "superjson";
 import type { ApiClient } from "../api-client";
@@ -123,7 +123,7 @@ async function askApi(
 			`Cloud workspace ${options.workspaceId}: ${error.message}`,
 			code === "TIMEOUT"
 				? "The sandbox is still starting; try again in a few seconds"
-				: "Check it with: superset workspaces list",
+				: "Check it with: organon workspaces list",
 		);
 	}
 }
@@ -139,7 +139,7 @@ function targetFor(workspaceId: string, ticket: Ticket): ResolvedHostTarget {
 					transformer: SuperJSON,
 					headers: {
 						Authorization: `Bearer ${ticket.token}`,
-						"x-superset-client-machine-id": getHostId(),
+						"x-organon-client-machine-id": getHostId(),
 					},
 				}),
 			],

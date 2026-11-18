@@ -1,3 +1,4 @@
+import { CANONICAL_URLS, COMPANY } from "@organon/shared/constants";
 import {
 	Body,
 	Container,
@@ -11,7 +12,6 @@ import {
 	Text,
 } from "@react-email/components";
 import { Tailwind } from "@react-email/tailwind";
-import { CANONICAL_URLS, COMPANY } from "@superset/shared/constants";
 import type { ReactNode } from "react";
 import { env } from "../../../lib/env";
 
@@ -89,7 +89,7 @@ export function EmailLayout({
 							padding: "40px 24px 48px",
 						}}
 					>
-						<Img src={`${assets}/logo-full.png`} alt="Paradev" width="116" />
+						<Img src={`${assets}/logo-full.png`} alt="Organon" width="116" />
 
 						<Section style={{ paddingTop: "32px" }}>{children}</Section>
 
@@ -104,7 +104,7 @@ export function EmailLayout({
 							<Link href={COMPANY.APP_STORE_URL}>
 								<Img
 									src={`${assets}/badge-appstore.png`}
-									alt="Download Paradev on the App Store"
+									alt="Download Organon on the App Store"
 									width="108"
 									height="32"
 									style={{ display: "inline-block" }}

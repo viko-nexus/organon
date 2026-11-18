@@ -6,7 +6,7 @@ import {
 	type ComposedImage,
 	MAX_COMMENT_IMAGE_BYTES,
 	MAX_COMMENT_IMAGES,
-} from "@superset/shared/page-comments";
+} from "@organon/shared/page-comments";
 import { ImagePlus, Loader2, SendHorizontal, X } from "lucide-react";
 import { type Ref, useEffect, useRef, useState } from "react";
 import { isEnterSubmit } from "../../../../lib/keyboard";

@@ -1,16 +1,16 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { acpHarnessForPreset } from "@superset/chat/core";
-import { AGENT_DEFAULT_MODE, type UserContent } from "@superset/chat/protocol";
-import { errorMessage } from "@superset/i18n/errors";
-import { getAgentModelSupport } from "@superset/shared/agent-models";
-import { hostRemembersChatSelections } from "@superset/shared/host-version";
+import { acpHarnessForPreset } from "@organon/chat/core";
+import { AGENT_DEFAULT_MODE, type UserContent } from "@organon/chat/protocol";
+import { errorMessage } from "@organon/i18n/errors";
+import { getAgentModelSupport } from "@organon/shared/agent-models";
+import { hostRemembersChatSelections } from "@organon/shared/host-version";
 import {
 	buildChatRewindPrompt,
 	buildChatSessionHandoffPrompt,
-} from "@superset/shared/session-handoff";
-import { alert } from "@superset/ui/atoms/Alert";
-import { toast } from "@superset/ui/sonner";
-import { useWorkspaceClient } from "@superset/workspace-client";
+} from "@organon/shared/session-handoff";
+import { alert } from "@organon/ui/atoms/Alert";
+import { toast } from "@organon/ui/sonner";
+import { useWorkspaceClient } from "@organon/workspace-client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

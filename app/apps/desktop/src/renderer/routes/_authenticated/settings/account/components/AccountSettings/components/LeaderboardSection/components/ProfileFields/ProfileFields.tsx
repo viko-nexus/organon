@@ -1,11 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { errorMessage } from "@superset/i18n/errors";
-import { BIO_MAX } from "@superset/trpc/leaderboard-schema";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
-import { toast } from "@superset/ui/sonner";
-import { Textarea } from "@superset/ui/textarea";
+import { errorMessage } from "@organon/i18n/errors";
+import { BIO_MAX } from "@organon/trpc/leaderboard-schema";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
+import { Label } from "@organon/ui/label";
+import { toast } from "@organon/ui/sonner";
+import { Textarea } from "@organon/ui/textarea";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";

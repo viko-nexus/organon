@@ -36,10 +36,13 @@ GlobalRegistrator.register({ url: "http://localhost" });
 	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
+// Errors are reported as log lines; collect the ones the boundaries log.
 const captured: unknown[] = [];
-mock.module("@sentry/electron/renderer", () => ({
-	captureException: (error: unknown) => captured.push(error),
-}));
+const REPORT_PREFIXES = [
+	"[renderer] Error boundary caught:",
+	"[content] Content route error caught:",
+];
+
 const originalError = new Error("Original route failure");
 let failLayout = false;
 let failErrorPage = false;
@@ -58,7 +61,7 @@ const { createMemoryHistory, createRoute, createRouter, Outlet } = await import(
 	"@tanstack/react-router"
 );
 const { QueryClient } = await import("@tanstack/react-query");
-const { i18n, initI18nAsync } = await import("@superset/i18n");
+const { i18n, initI18nAsync } = await import("@organon/i18n");
 const { RendererRouter } = await import("../RendererRouter");
 const { Route } = await import("../../../routes/__root");
 const { ErrorPage } = await import("../../../routes/error");
@@ -124,7 +127,12 @@ const routeTree = Route.addChildren([
 	dashboard.addChildren([brokenDashboard, healthyDashboard]),
 ]);
 const consoleErrors: unknown[][] = [];
-console.error = (...args: unknown[]) => consoleErrors.push(args);
+console.error = (...args: unknown[]) => {
+	consoleErrors.push(args);
+	if (typeof args[0] === "string" && REPORT_PREFIXES.includes(args[0])) {
+		captured.push(args[1]);
+	}
+};
 console.warn = () => {};
 
 function check(condition: unknown, message: string): asserts condition {

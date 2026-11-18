@@ -1,5 +1,5 @@
-import { table } from "@superset/cli-framework";
-import type { RouterOutputs } from "@superset/trpc";
+import { table } from "@organon/cli-framework";
+import type { RouterOutputs } from "@organon/trpc";
 import { command } from "../../../../lib/command";
 
 type Marketplace = RouterOutputs["plugins"]["marketplaces"]["list"][number];

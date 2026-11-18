@@ -1,4 +1,4 @@
-import type { RouterInputs, RouterOutputs } from "@superset/trpc";
+import type { RouterInputs, RouterOutputs } from "@organon/trpc";
 
 export type ServerThread = RouterOutputs["pageComment"]["list"][number];
 export type ServerComment = ServerThread["comments"][number];

@@ -1,11 +1,11 @@
-import type { CloudWorkspaceStatus } from "@superset/db/schema";
-import { sortByLastAgentMessage } from "@superset/shared/cloud-workspace-groups";
+import type { CloudWorkspaceStatus } from "@organon/db/schema";
+import { sortByLastAgentMessage } from "@organon/shared/cloud-workspace-groups";
 import type {
 	PullRequestCheck,
 	PullRequestChecksStatus,
 	PullRequestReviewDecision,
 	PullRequestState,
-} from "@superset/shared/pull-request";
+} from "@organon/shared/pull-request";
 import { resolveProjectIconUrl } from "renderer/hooks/host-projects/resolveProjectIconUrl";
 import { cloudRepoProjectId } from "renderer/lib/github/cloudRepoProjectId";
 import { getV2WorkspaceDisplayName } from "renderer/utils/getV2WorkspaceDisplayName";

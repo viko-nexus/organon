@@ -9,9 +9,9 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	AlertDialogTrigger,
-} from "@superset/ui/alert-dialog";
-import { Button } from "@superset/ui/button";
-import { Input } from "@superset/ui/input";
+} from "@organon/ui/alert-dialog";
+import { Button } from "@organon/ui/button";
+import { Input } from "@organon/ui/input";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { DeletionDeviceRow } from "./components/DeletionDeviceRow";
 import { useDeleteProject } from "./useDeleteProject";

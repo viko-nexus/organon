@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import { cn } from "@superset/ui/utils";
+import { cn } from "@organon/ui/utils";
 import { LuArrowRightLeft } from "react-icons/lu";
 import type { MenuParts } from "renderer/lib/menuParts";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";

@@ -3,7 +3,7 @@
 > **Superseded in part:** the host leg described below (`/tcp/:port`, one relay
 > dial-back per TCP connection) was replaced before merge by a multiplexed
 > `/fwd?workspaceId=` session — one relay stream per workspace, numbered
-> streams inside (`@superset/shared/port-forward-mux`). The desktop manager,
+> streams inside (`@organon/shared/port-forward-mux`). The desktop manager,
 > UX, and ownership rule shipped as planned. This document is the historical
 > design record; the code is the contract.
 
@@ -67,7 +67,7 @@ None. All product decisions are recorded in the Decision Log.
 - Observation: React 19's dev-only render logger throws `client[procedureType] is not a function` when it walks a component's props that contain a tRPC client proxy. It appears at renderer load in this dev profile independent of this change (the stack is `logComponentRender → addValueToProperties → tRPC apply trap`). Not addressed here.
 - Observation: `gradfero` rejects loopback connections except on an allowlist (43104 and the host-service port answer; 3000 and 8765 give ECONNREFUSED even from an SSH shell on the box), so the e2e used 43104. Host-service reports the refused ports as `1011 upstream connect failed: ECONNREFUSED`, which the desktop shows as a reset connection; the row stays `active` because the stream did open. A follow-up could surface per-connection failures on the row.
 - Observation: each new local TCP connection costs one relay dial-back (~1 s on this path). Browsers keep connections alive so page loads are fine, but tools that open a connection per request feel it. A later transport (Direct) removes it; the relay transport could also pre-dial one spare stream per forward.
-- Observation: a dev renderer on `http://localhost:<port>` cannot talk to the production API (CORS allowlist is `https://app.superset.sh` and deployed origins; `superset://app` is not allowed either). For the e2e a test-only hook was injected into the dev main process through `electron-vite dev --inspect` that rewrites `Origin` to `https://app.superset.sh` on `api.superset.sh` requests and sets the matching CORS response headers. Nothing of this is in the repo.
+- Observation: a dev renderer on `http://localhost:<port>` cannot talk to the production API (CORS allowlist is `http://127.0.0.1:4890` and deployed origins; `organon://app` is not allowed either). For the e2e a test-only hook was injected into the dev main process through `electron-vite dev --inspect` that rewrites `Origin` to `http://127.0.0.1:4890` on `api.superset.sh` requests and sets the matching CORS response headers. Nothing of this is in the repo.
 - Observation: the v1 relay (`apps/relay`, Fly) sends client to host frames as text only (`apps/relay/src/index.ts:389`). Raw TCP cannot cross it.
   Evidence: `String(event.data)` on every client frame.
 
@@ -129,7 +129,7 @@ Lessons: test the auto path with real clicks, not `location.hash` (the app's cus
 ## Context and Orientation
 
 
-Superset is a monorepo. This plan touches the desktop app (`apps/desktop`, Electron), the host-service package (`packages/host-service`, the process that runs on every host, local or remote), and the docs app (`apps/docs`). It reads from but does not change the relay (`apps/relay2`), the port scanner (`packages/port-scanner`), and the shared tunnel protocol (`packages/shared/src/tunnel-v2-protocol.ts`).
+Organon is a monorepo. This plan touches the desktop app (`apps/desktop`, Electron), the host-service package (`packages/host-service`, the process that runs on every host, local or remote), and the docs app (`apps/docs`). It reads from but does not change the relay (`apps/relay2`), the port scanner (`packages/port-scanner`), and the shared tunnel protocol (`packages/shared/src/tunnel-v2-protocol.ts`).
 
 Terms used in this plan:
 
@@ -328,7 +328,7 @@ Whole tree, before the PR:
 
 End-to-end, with two machines or one machine plus a cloud host:
 
-1. On the remote host, run a host-service build that includes Milestone 1. Turn on remote access (Settings → Security, or `superset start` on a headless host).
+1. On the remote host, run a host-service build that includes Milestone 1. Turn on remote access (Settings → Security, or `organon start` on a headless host).
 2. On the local machine, start the desktop app with `bun dev` from `apps/desktop`. Sign in to the same organization.
 3. In the Workspaces list, pick the remote host with the Device filter and open a workspace.
 4. In a terminal of that workspace, start a dev server on port 3000 (for example `bunx serve -l 3000 .` or `bun dev` in a Next.js app).
@@ -337,7 +337,7 @@ End-to-end, with two machines or one machine plus a cloud host:
 7. Click the port row. Expected: the in-app browser or the external browser opens `http://localhost:3000` per the Settings → Links → Ports preference.
 8. Select a local workspace. Expected: the row for the remote 3000 changes to `3000 · remote`, and `http://localhost:3000` no longer connects.
 9. Start a local process on 3000 (for example `python3 -m http.server 3000`). Select the remote workspace again. Expected: the row shows `3000 · local port busy` with a "Use another port" button and no "Stop local" button (the local port scanner does not own the python process). Click "Use another port". Expected: the row shows `3000 → localhost:<n>` and `http://localhost:<n>` reaches the remote server.
-10. Stop the python process. Run a dev server on 3000 in a local Superset workspace terminal, then select the remote workspace. Expected: the row shows "Stop local <processName>". Click it. Expected: the local process stops and the row changes to `3000 · forwarded`.
+10. Stop the python process. Run a dev server on 3000 in a local Organon workspace terminal, then select the remote workspace. Expected: the row shows "Stop local <processName>". Click it. Expected: the local process stops and the row changes to `3000 · forwarded`.
 11. Quit the desktop app. Expected: `lsof -iTCP:3000 -sTCP:LISTEN` on the local machine shows no listener.
 
 Security check: from the desktop, with a WebSocket client (for example `bunx wscat`), open `wss://<relay>/hosts/<hostKey>/tcp/5432?workspaceId=<id>&token=<jwt>` for a port the workspace does not own. Expected: the socket closes with code 1008 and reason "port not owned by workspace".

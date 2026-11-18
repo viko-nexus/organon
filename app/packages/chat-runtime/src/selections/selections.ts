@@ -4,7 +4,7 @@ import {
 	isStartingMode,
 	type SelectionCategory,
 	selectionKey,
-} from "@superset/chat/core";
+} from "@organon/chat/core";
 import { eq } from "drizzle-orm";
 import type { ChatDb } from "../db";
 import { chatSelections } from "../db";

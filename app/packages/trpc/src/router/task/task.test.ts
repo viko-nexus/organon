@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { dbWs } from "@superset/db/client";
+import { dbWs } from "@organon/db/client";
 import { stub } from "../../../test/stub";
 import * as orgResourceAccess from "../utils/org-resource-access";
 

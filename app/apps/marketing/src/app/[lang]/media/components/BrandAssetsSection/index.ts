@@ -1,1 +1,0 @@
-export { BrandAssetsSection } from "./BrandAssetsSection";

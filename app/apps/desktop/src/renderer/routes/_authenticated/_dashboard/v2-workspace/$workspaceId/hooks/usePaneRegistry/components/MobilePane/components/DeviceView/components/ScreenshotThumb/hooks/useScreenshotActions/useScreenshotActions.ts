@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { toast } from "@superset/ui/sonner";
+import { toast } from "@organon/ui/sonner";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import {
 	lastActiveChatComposer,

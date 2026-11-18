@@ -1,6 +1,6 @@
 # Move the web app to app.paradev.com
 
-Date: 2026-10-26 (Paradev launch day). Branch: `app-domain-move`.
+Date: 2026-10-26 (Organon launch day). Branch: `app-domain-move`.
 
 ## Verdict
 
@@ -15,14 +15,14 @@ Safe today:
   not show a broken sign-in.
 
 Never change: the API's `NEXT_PUBLIC_API_URL`, the API's `NEXT_PUBLIC_COOKIE_DOMAIN`,
-`SUPERSET_API_URL` in desktop/CLI builds, or the OAuth/JWT issuer.
+`ORGANON_API_URL` in desktop/CLI builds, or the OAuth/JWT issuer.
 
 ## What this branch changes
 
 | Commit | Change |
 |---|---|
 | `fix(api,marketing): link to the configured web URL` | Slack billing button (`process-agent-message.ts:180`), Slack home tab (`build-home-view.ts:174`), pricing markdown checkout (`md/[...path]/route.ts:104`) use `NEXT_PUBLIC_WEB_URL`. Both deploys pass it (`deploy-production.yml:109,432`). |
-| `feat: accept paradev.com next to superset.sh` | New `@superset/shared/own-domains` (`OWN_ROOT_DOMAINS`, `withOwnDomainTwins`, `isOwnOriginTwin`, `isOwnHost`), used by every check in the table below. `CANONICAL_URLS.APP` and the desktop web-URL fallbacks are now pinned to app.superset.sh. |
+| `feat: accept paradev.com next to superset.sh` | New `@organon/shared/own-domains` (`OWN_ROOT_DOMAINS`, `withOwnDomainTwins`, `isOwnOriginTwin`, `isOwnHost`), used by every check in the table below. `CANONICAL_URLS.APP` and the desktop web-URL fallbacks are now pinned to app.superset.sh. |
 
 ### Origin and host checks, now accepting both domains
 
@@ -36,7 +36,7 @@ Never change: the API's `NEXT_PUBLIC_API_URL`, the API's `NEXT_PUBLIC_COOKIE_DOM
 | Page `frame-ancestors` | `apps/usercontent/src/index.ts:203,482` | `FRAME_ANCESTORS` var keeps app.superset.sh; the code adds app.paradev.com |
 | Staff email domains | `packages/shared/src/constants.ts:60` | `@superset.sh`, `@paradev.com` |
 | Desktop cookie-import protection | `apps/desktop/src/main/lib/browser/chrome-cookie-import.ts:310` | Test updated |
-| Desktop page/app link parsers | `parseSupersetPageUrl.ts:14`, `supersetAppLink.ts:43` | Tests added |
+| Desktop page/app link parsers | `parseOrganonPageUrl.ts:14`, `organonAppLink.ts:43` | Tests added |
 | Mobile page/workspace link parsers | `apps/mobile/lib/page-links/pageLinks.ts`, `workspace-links/workspaceLinks.ts` | Tests added |
 | Mobile universal links | `apps/mobile/app.config.ts:25` | Entitlement change: needs a new native build. AASA already serves on app.paradev.com |
 | Slack `unfurl_domains` | `apps/api/src/app/api/integrations/slack/manifest.json:18` | Also re-apply the manifest in both Slack apps |
@@ -65,7 +65,7 @@ proves that a host serves (probed 2026-10-26).
 |---|---|---|---|---|
 | `paradev.com` | `app-identity.ts:29`, `constants.ts:25`, desktop `electron.vite.config.ts:88,215`, `vite/helpers.ts:114` | Marketing URL in all deploys; not in build-desktop | 200 | OK |
 | `www.paradev.com` | Vercel only | — | 308 to apex | OK |
-| `app.paradev.com` | **was** `app-identity.ts:31` (`CANONICAL_URLS.APP`), desktop defaults `electron.vite.config.ts:84,211`, `env.main.ts:23` | web URL in deploys and build-desktop. **The standalone CLI does not bake `SUPERSET_WEB_URL`** (`cli/src/lib/env.ts:15`) | 307 to /sign-in, sign-in broken | **Fixed:** pinned to app.superset.sh. Otherwise the next CLI would sign in through app.paradev.com with an unregistered `redirect_uri` (`cli/src/lib/auth.ts:290`). Mobile share link now uses `EXPO_PUBLIC_WEB_URL`. |
+| `app.paradev.com` | **was** `app-identity.ts:31` (`CANONICAL_URLS.APP`), desktop defaults `electron.vite.config.ts:84,211`, `env.main.ts:23` | web URL in deploys and build-desktop. **The standalone CLI does not bake `ORGANON_WEB_URL`** (`cli/src/lib/env.ts:15`) | 307 to /sign-in, sign-in broken | **Fixed:** pinned to app.superset.sh. Otherwise the next CLI would sign in through app.paradev.com with an unregistered `redirect_uri` (`cli/src/lib/auth.ts:290`). Mobile share link now uses `EXPO_PUBLIC_WEB_URL`. |
 | `docs.paradev.com` | `app-identity.ts:32`, `constants.ts:35`, CLI `cli.config.ts:38` | Docs URL in build-desktop and web; not in CLI | 200 | OK |
 | `status.paradev.com` | `constants.ts:51` | — | 200, served by incident.io since Nov 1; status.superset.sh 301s to it | OK |
 | `trust.paradev.com` | `constants.ts:52` | — | 200, served by Oneleet since Nov 1; trust.superset.sh 301s to it | OK |
@@ -77,10 +77,10 @@ proves that a host serves (probed 2026-10-26).
 
 ### B. Set by an env var or secret (stays superset.sh)
 
-| Variable | Passed in | paradev twin serves |
+| Variable | Passed in | organon twin serves |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` / `SUPERSET_API_URL` | all deploys, build-desktop, build-cli | api.paradev.com: yes |
-| `NEXT_PUBLIC_WEB_URL` / `SUPERSET_WEB_URL` | all deploys, build-desktop; CLI only at runtime | app.paradev.com: yes, sign-in broken |
+| `NEXT_PUBLIC_API_URL` / `ORGANON_API_URL` | all deploys, build-desktop, build-cli | api.paradev.com: yes |
+| `NEXT_PUBLIC_WEB_URL` / `ORGANON_WEB_URL` | all deploys, build-desktop; CLI only at runtime | app.paradev.com: yes, sign-in broken |
 | `NEXT_PUBLIC_COOKIE_DOMAIN` | api, web, marketing | n/a |
 | `NEXT_PUBLIC_ADMIN_URL` | api, web, marketing | admin.paradev.com: **no** |
 | `RELAY_URL`, `RELAY_BACKUP_URL` | api, web, desktop, CLI | relay., relay2., relay-backup.paradev.com: **no** |
@@ -88,7 +88,7 @@ proves that a host serves (probed 2026-10-26).
 | `NEXT_PUBLIC_STREAMS_URL` | desktop | no |
 | `USERCONTENT_URL`, `SANDBOX_GATE_ORIGIN` | api, web | supersetusercontent.com, not root-derived |
 
-The allowlists add the paradev twins of group B. Twins that do not serve yet (admin, relay,
+The allowlists add the organon twins of group B. Twins that do not serve yet (admin, relay,
 realtime) cost nothing in an allowlist.
 
 ## Why app.paradev.com cannot use api.superset.sh
@@ -140,9 +140,9 @@ its API URL from its own host at runtime, not from a new secret.
    server-side calls. Web billing uses `window.location.origin` for return URLs
    (`apps/web/.../useBillingActions.ts:68,100,169,197`).
 6. **MCP on api.paradev.com.** `/.well-known/oauth-protected-resource` advertises
-   `https://api.paradev.com/mcp` from the request origin (`apps/api/src/lib/oauth-metadata.ts:15-25`),
+   `http://127.0.0.1:4890/mcp` from the request origin (`apps/api/src/lib/oauth-metadata.ts:15-25`),
    which is not in `validAudiences`. Either advertise api.superset.sh/mcp on both hosts, or add the
-   paradev audiences in `server.ts:404` and `packages/mcp/src/auth.ts:147`.
+   organon audiences in `server.ts:404` and `packages/mcp/src/auth.ts:147`.
 
 ## Secret changes and order
 
@@ -151,7 +151,7 @@ None are needed for the two-host setup. In order:
 1. Now: add a Vercel redirect `app.paradev.com/*` to `app.superset.sh/*` (Vercel, by Kiet).
 2. Merge this branch, then deploy api, web, marketing and the usercontent worker.
 3. Ship phase 2. Deploy the API, test on api.paradev.com, then deploy the web app and remove the redirect.
-4. Optional: set marketing's `NEXT_PUBLIC_WEB_URL=https://app.paradev.com` (`deploy-production.yml:432`). "Open app" links then go to the new host.
+4. Optional: set marketing's `NEXT_PUBLIC_WEB_URL=http://127.0.0.1:4890` (`deploy-production.yml:432`). "Open app" links then go to the new host.
 5. Later: redirect app.superset.sh browser pages to app.paradev.com. Keep these paths on app.superset.sh: `/auth/desktop/success`, `/sign-in`, `/oauth/consent`, `/cli/auth/code`, `/accept-invitation` (until email links follow the host), `/.well-known/apple-app-site-association`, `/api`.
 
 ## Who must sign in again
@@ -195,10 +195,10 @@ domains, Electric, and EAS env URLs.
 - [ ] CORS preflight from app.superset.sh and app.paradev.com to api.superset.sh (and to api.paradev.com after phase 2).
 - [ ] Sign-in on app.superset.sh still works: Google, GitHub, Apple, and SSR reload.
 - [ ] Released desktop sign-in (deep link and loopback) completes on app.superset.sh.
-- [ ] `superset auth login` from a CLI built on this branch opens app.superset.sh.
+- [ ] `organon auth login` from a CLI built on this branch opens app.superset.sh.
 - [ ] Mobile sign-in; a universal link on app.superset.sh opens the app.
 - [ ] An existing Claude/Cursor MCP connector still works; a new authorization through api.superset.sh works.
 - [ ] A published page frames inside the web app (frame-ancestors).
 - [ ] Stripe checkout and portal return to the host the user started on.
 - [ ] Invitation email: accept flow.
-- [ ] After phase 2, on app.paradev.com: sign-in (cookie `Domain=paradev.com`), `/api/auth/token` returns `iss=https://api.superset.sh`, relay and host-service accept it, and Slack/Linear/GitHub/Google connect works.
+- [ ] After phase 2, on app.paradev.com: sign-in (cookie `Domain=paradev.com`), `/api/auth/token` returns `iss=http://127.0.0.1:4890`, relay and host-service accept it, and Slack/Linear/GitHub/Google connect works.

@@ -1,7 +1,7 @@
 // GitHub star history: the shape the /starchart page and the admin dashboard
-// both render. The fetcher lives in `@superset/trpc/star-history` (it needs a
+// both render. The fetcher lives in `@organon/trpc/star-history` (it needs a
 // token and an HTTP client); only the types and the display formatter are here,
-// so the chart components in `@superset/ui/star-chart` can share them without
+// so the chart components in `@organon/ui/star-chart` can share them without
 // depending on the server package.
 
 import { COMPANY } from "./constants";

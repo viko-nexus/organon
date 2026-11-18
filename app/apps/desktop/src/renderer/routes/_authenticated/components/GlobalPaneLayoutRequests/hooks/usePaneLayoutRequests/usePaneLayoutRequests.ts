@@ -1,7 +1,7 @@
 import {
 	allLayoutTabs,
 	type PaneLayoutOpResult,
-} from "@superset/shared/pane-layout-ops";
+} from "@organon/shared/pane-layout-ops";
 import { useEffect } from "react";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { browserRuntimeRegistry } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/browserRuntimeRegistry";
