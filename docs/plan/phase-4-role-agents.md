@@ -176,8 +176,14 @@ Typical flow:
 
 ## Steps
 
-- [ ] 1. Role files and rules: `roles/agents/*.md`, `roles/settings/*.json`, `roles/install.sh`;
-      install them into `~/.claude/`.
+- [x] 1. Role files and rules: `roles/agents/*.md`, `roles/settings/*.json`, `roles/install.sh`;
+      install them into `~/.claude/`. Done 2026-11-18: five agent files and five rules files under
+      [roles/](../../roles/README.md); `roles/install.sh` installed them into `~/.claude/agents/` and
+      `~/.claude/roles/` (a second run reports every file unchanged). Each agent file tells the role
+      never to get around a blocked or asked action by running it another way, since the Bash rules
+      only match command text. Its description says it is started with `--agent` and not
+      delegated to, because files in `~/.claude/agents/` are also visible as subagents to ordinary
+      sessions.
 - [ ] 2. Check the rules in a throwaway git repository, not a real project, recording each command's
       output:
       - `--agent` is active: the session names its role.
