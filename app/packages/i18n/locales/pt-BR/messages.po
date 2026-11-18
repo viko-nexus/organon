@@ -1857,6 +1857,9 @@ msgstr "Todos os planos"
 msgid "All projects"
 msgstr "Todos os projetos"
 
+msgid "All projects (user)"
+msgstr "Todos os projetos (user)"
+
 msgid "All releases"
 msgstr "Todas as versões"
 
@@ -3169,6 +3172,9 @@ msgstr "Escolher isto remove qualquer credencial salva aqui para {label}."
 
 msgid "Clarify this"
 msgstr "Esclareça isto"
+
+msgid "Claude agent"
+msgstr "Agente do Claude"
 
 msgid "Clean up stale TODOs…"
 msgstr "Limpe os TODOs antigos…"
@@ -4886,6 +4892,9 @@ msgstr "Personalize a aparência do Organon no seu dispositivo"
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "Personalize os atalhos de teclado do seu fluxo de trabalho. Pressione <0>{0}</0> para abrir esta página quando quiser."
 
+msgid "Customized"
+msgstr "Personalizado"
+
 msgid "Cyan"
 msgstr "Ciano"
 
@@ -6178,6 +6187,9 @@ msgstr "Não foi possível publicar a resposta"
 msgid "Failed to read file."
 msgstr "Não foi possível ler o arquivo."
 
+msgid "Failed to read the agent file"
+msgstr "Falha ao ler o arquivo do agente"
+
 msgid "Failed to record page version"
 msgstr "Falha ao registrar a versão da página"
 
@@ -6489,6 +6501,9 @@ msgstr "Filtrar projetos…"
 
 msgid "Filter workspaces…"
 msgstr "Filtrar áreas de trabalho…"
+
+msgid "Filter, or type a skill name to add"
+msgstr "Filtre ou digite o nome de uma skill para adicionar"
 
 msgid "Filter…"
 msgstr "Filtrar…"
@@ -8177,6 +8192,9 @@ msgstr "Carregar o diff"
 msgid "Load more"
 msgstr "Carregar mais"
 
+msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
+msgstr "Carregadas no início de cada sessão desta função. As demais skills instaladas continuam disponíveis quando necessário."
+
 msgid "Loader"
 msgstr "Carregador"
 
@@ -8467,6 +8485,9 @@ msgstr "Markdown copiado"
 msgid "Markdown style"
 msgstr "Estilo de markdown"
 
+msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
+msgstr "Markdown. Substitui o prompt de sistema do Claude Code para esta função; os arquivos CLAUDE.md continuam sendo carregados."
+
 msgid "Marked as viewed"
 msgstr "Marcado como visto"
 
@@ -8544,6 +8565,10 @@ msgstr "Membros"
 msgid "Members cannot modify roles"
 msgstr "Membros não podem alterar papéis"
 
+msgid "Memory"
+msgstr "Memória"
+
+msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Memória"
 
@@ -9554,6 +9579,9 @@ msgstr "Nenhum simulador em execução."
 msgid "No sites are signed in"
 msgstr "Nenhum site com login feito"
 
+msgid "No skills match."
+msgstr "Nenhuma skill corresponde."
+
 msgid "No stars in this range."
 msgstr "Nenhuma estrela neste intervalo."
 
@@ -9688,6 +9716,9 @@ msgstr "Não conectado · as áreas de trabalho na nuvem fazem push como a GitHu
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "Não conectado: este Mac não tem endereço em <0>{range}</0>. Abra o {appName} e conecte-se."
+
+msgid "Not created yet"
+msgstr "Ainda não criado"
 
 msgid "Not detected in the workspace right now"
 msgstr "Não detectada no workspace no momento"
@@ -10774,6 +10805,9 @@ msgstr "Acesso permanente a Documentos, Downloads, Mesa e iCloud."
 msgid "Person"
 msgstr "Pessoa"
 
+msgid "Persona"
+msgstr "Persona"
+
 msgid "Personal"
 msgstr "Pessoal"
 
@@ -11287,6 +11321,9 @@ msgstr "Fazendo push…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Coloque o trabalho recorrente em um agendamento ou evento. Os agentes rodam sozinhos e o resultado chega em uma área de trabalho para você revisar."
+
+msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
+msgstr "Restaura a persona, as skills, a memória e as regras de permissão que o Organon fornece para esta função."
 
 msgid "px"
 msgstr "px"
@@ -11991,6 +12028,9 @@ msgstr "Reservado pelo terminal"
 msgid "Reset"
 msgstr "Redefinir"
 
+msgid "Reset {agentName} to default?"
+msgstr "Restaurar {agentName} para o padrão?"
+
 msgid "reset agents"
 msgstr "redefinir os agentes"
 
@@ -12359,6 +12399,12 @@ msgstr "Nome da função"
 
 msgid "Role of {providerLabel}"
 msgstr "Função de {providerLabel}"
+
+msgid "Role reset to default"
+msgstr "Função restaurada para o padrão"
+
+msgid "Role saved"
+msgstr "Função salva"
 
 msgid "Role updated"
 msgstr "Cargo atualizado"
@@ -14832,6 +14878,9 @@ msgstr "Este modelo não está disponível"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Esta movimentação parou. O chat ainda está na área de trabalho anterior."
 
+msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
+msgstr "Isso sobrescreve {agentPath} e o arquivo de regras de permissão dele. A memória que a função já registrou é mantida."
+
 msgid "This page could not be opened"
 msgstr "Não foi possível abrir esta página"
 
@@ -14870,6 +14919,12 @@ msgstr "Este projeto não está mais disponível nos seus dispositivos."
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "Este projeto ainda usa o antigo config.json. Ele continua funcionando; converta-o para config.toml para usar as novas seções."
+
+msgid "This project, kept out of git (local)"
+msgstr "Este projeto, fora do git (local)"
+
+msgid "This project, shared in git (project)"
+msgstr "Este projeto, compartilhado no git (project)"
 
 msgid "This project's host is offline"
 msgstr "O host deste projeto está offline"
@@ -16047,6 +16102,9 @@ msgstr "O que a página deve mostrar?"
 
 msgid "What should we build next?"
 msgstr "O que vamos construir agora?"
+
+msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
+msgstr "O que a função aprende é mantido entre sessões. A memória local e project fica na pasta .claude de cada projeto."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Aquilo a que se referiam não está mais na página, então não têm marcador."

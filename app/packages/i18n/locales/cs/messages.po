@@ -1857,6 +1857,9 @@ msgstr "Všechny tarify"
 msgid "All projects"
 msgstr "Všechny projekty"
 
+msgid "All projects (user)"
+msgstr "Všechny projekty (user)"
+
 msgid "All releases"
 msgstr "Všechna vydání"
 
@@ -3169,6 +3172,9 @@ msgstr "Touto volbou odstraníte všechny přihlašovací údaje uložené zde p
 
 msgid "Clarify this"
 msgstr "Vyjasni to"
+
+msgid "Claude agent"
+msgstr "Agent Claude"
 
 msgid "Clean up stale TODOs…"
 msgstr "Ukliď zastaralé TODO…"
@@ -4886,6 +4892,9 @@ msgstr "Přizpůsobte si, jak Organon na vašem zařízení vypadá"
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "Přizpůsobte si klávesové zkratky svému workflow. Tuto stránku kdykoli otevřete stiskem <0>{0}</0>."
 
+msgid "Customized"
+msgstr "Upraveno"
+
 msgid "Cyan"
 msgstr "Azurová"
 
@@ -6178,6 +6187,9 @@ msgstr "Nepodařilo se odeslat odpověď"
 msgid "Failed to read file."
 msgstr "Soubor se nepodařilo načíst."
 
+msgid "Failed to read the agent file"
+msgstr "Soubor agenta se nepodařilo načíst"
+
 msgid "Failed to record page version"
 msgstr "Nepodařilo se zaznamenat verzi stránky"
 
@@ -6489,6 +6501,9 @@ msgstr "Filtrovat projekty…"
 
 msgid "Filter workspaces…"
 msgstr "Filtrovat pracovní prostory…"
+
+msgid "Filter, or type a skill name to add"
+msgstr "Filtrujte, nebo zadejte název skillu k přidání"
 
 msgid "Filter…"
 msgstr "Filtrovat…"
@@ -8177,6 +8192,9 @@ msgstr "Načíst diff"
 msgid "Load more"
 msgstr "Načíst další"
 
+msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
+msgstr "Načte se na začátku každé relace této role. Ostatní nainstalované skills zůstávají k dispozici podle potřeby."
+
 msgid "Loader"
 msgstr "Načítání"
 
@@ -8467,6 +8485,9 @@ msgstr "Markdown zkopírován"
 msgid "Markdown style"
 msgstr "Styl Markdownu"
 
+msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
+msgstr "Markdown. Nahrazuje systémový prompt Claude Code pro tuto roli; soubory CLAUDE.md se načítají dál."
+
 msgid "Marked as viewed"
 msgstr "Označeno jako zobrazené"
 
@@ -8544,6 +8565,10 @@ msgstr "Členové"
 msgid "Members cannot modify roles"
 msgstr "Členové nemohou měnit role"
 
+msgid "Memory"
+msgstr "Paměť"
+
+msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Paměť"
 
@@ -9554,6 +9579,9 @@ msgstr "Žádný simulátor neběží."
 msgid "No sites are signed in"
 msgstr "Nikde nejste přihlášeni"
 
+msgid "No skills match."
+msgstr "Žádné odpovídající skills."
+
 msgid "No stars in this range."
 msgstr "V tomto období žádné hvězdy."
 
@@ -9688,6 +9716,9 @@ msgstr "Nepřipojeno · cloudové pracovní prostory pushují jako GitHub App va
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "Nepřipojeno: tento Mac nemá adresu v rozsahu <0>{range}</0>. Otevřete {appName} a připojte se."
+
+msgid "Not created yet"
+msgstr "Zatím nevytvořeno"
 
 msgid "Not detected in the workspace right now"
 msgstr "V pracovním prostoru teď není vidět"
@@ -10774,6 +10805,9 @@ msgstr "Trvalý přístup k Dokumentům, Stahování, Ploše a iCloudu."
 msgid "Person"
 msgstr "Osoba"
 
+msgid "Persona"
+msgstr "Persona"
+
 msgid "Personal"
 msgstr "Osobní"
 
@@ -11287,6 +11321,9 @@ msgstr "Pushování…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Naplánujte opakující se práci podle rozvrhu nebo události. Agenti běží sami a výsledek skončí v pracovním prostoru, kde ho zkontrolujete."
+
+msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
+msgstr "Vrátí personu, skills, paměť a pravidla oprávnění, která Organon pro tuto roli dodává."
 
 msgid "px"
 msgstr "px"
@@ -11991,6 +12028,9 @@ msgstr "Vyhrazeno terminálem"
 msgid "Reset"
 msgstr "Obnovit"
 
+msgid "Reset {agentName} to default?"
+msgstr "Obnovit {agentName} na výchozí?"
+
 msgid "reset agents"
 msgstr "resetovat agenty"
 
@@ -12359,6 +12399,12 @@ msgstr "Název role"
 
 msgid "Role of {providerLabel}"
 msgstr "Role pro {providerLabel}"
+
+msgid "Role reset to default"
+msgstr "Role obnovena na výchozí"
+
+msgid "Role saved"
+msgstr "Role uložena"
 
 msgid "Role updated"
 msgstr "Role změněna"
@@ -14832,6 +14878,9 @@ msgstr "Tento model není dostupný"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Tento přesun se zastavil. Chat je stále v původním pracovním prostoru."
 
+msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
+msgstr "Tím se přepíše {agentPath} a jeho soubor s pravidly oprávnění. Paměť, kterou role už zapsala, zůstane zachována."
+
 msgid "This page could not be opened"
 msgstr "Tuto stránku se nepodařilo otevřít"
 
@@ -14870,6 +14919,12 @@ msgstr "Tento projekt už na vašich zařízeních není dostupný."
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "Tento projekt stále používá starší config.json. Dál funguje; převeďte ho na config.toml, abyste mohli používat nové sekce."
+
+msgid "This project, kept out of git (local)"
+msgstr "Tento projekt, mimo git (local)"
+
+msgid "This project, shared in git (project)"
+msgstr "Tento projekt, sdíleno v gitu (project)"
 
 msgid "This project's host is offline"
 msgstr "Host tohoto projektu je offline"
@@ -16047,6 +16102,9 @@ msgstr "Co má stránka zobrazovat?"
 
 msgid "What should we build next?"
 msgstr "Co postavíme dál?"
+
+msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
+msgstr "Co se role naučí, zůstává mezi relacemi. Paměť local a project je ve složce .claude každého projektu."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "To, k čemu byly napsané, už na stránce není, takže nemají značku."

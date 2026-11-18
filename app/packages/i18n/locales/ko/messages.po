@@ -1857,6 +1857,9 @@ msgstr "전체 플랜"
 msgid "All projects"
 msgstr "모든 프로젝트"
 
+msgid "All projects (user)"
+msgstr "모든 프로젝트 (user)"
+
 msgid "All releases"
 msgstr "전체 릴리스"
 
@@ -3169,6 +3172,9 @@ msgstr "이 옵션을 선택하면 여기에 저장된 {label}의 자격 증명�
 
 msgid "Clarify this"
 msgstr "이것을 명확히 해 주세요"
+
+msgid "Claude agent"
+msgstr "Claude 에이전트"
 
 msgid "Clean up stale TODOs…"
 msgstr "오래된 TODO 정리…"
@@ -4886,6 +4892,9 @@ msgstr "기기에서 Organon가 보이는 방식을 설정합니다"
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "작업 방식에 맞게 키보드 단축키를 설정합니다. 언제든 <0>{0}</0>을(를) 눌러 이 페이지를 열 수 있습니다."
 
+msgid "Customized"
+msgstr "사용자 지정됨"
+
 msgid "Cyan"
 msgstr "청록"
 
@@ -6178,6 +6187,9 @@ msgstr "답글을 게시하지 못했습니다"
 msgid "Failed to read file."
 msgstr "파일을 읽지 못했습니다."
 
+msgid "Failed to read the agent file"
+msgstr "에이전트 파일을 읽지 못했습니다"
+
 msgid "Failed to record page version"
 msgstr "페이지 버전을 기록하지 못했습니다"
 
@@ -6489,6 +6501,9 @@ msgstr "프로젝트 필터…"
 
 msgid "Filter workspaces…"
 msgstr "워크스페이스 필터…"
+
+msgid "Filter, or type a skill name to add"
+msgstr "필터링하거나 추가할 스킬 이름을 입력하세요"
 
 msgid "Filter…"
 msgstr "필터…"
@@ -8177,6 +8192,9 @@ msgstr "차이 불러오기"
 msgid "Load more"
 msgstr "더 보기"
 
+msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
+msgstr "이 역할의 모든 세션 시작 시 로드됩니다. 설치된 다른 스킬도 필요할 때 사용할 수 있습니다."
+
 msgid "Loader"
 msgstr "로더"
 
@@ -8467,6 +8485,9 @@ msgstr "Markdown 복사됨"
 msgid "Markdown style"
 msgstr "마크다운 스타일"
 
+msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
+msgstr "Markdown. 이 역할에서는 Claude Code의 시스템 프롬프트를 대체합니다. CLAUDE.md 파일은 계속 로드됩니다."
+
 msgid "Marked as viewed"
 msgstr "확인함으로 표시됨"
 
@@ -8546,6 +8567,10 @@ msgstr "멤버는 역할을 변경할 수 없습니다"
 
 msgid "Memory"
 msgstr "메모리"
+
+msgctxt "what a role agent learns"
+msgid "Memory"
+msgstr "기억"
 
 msgid "Memory share"
 msgstr "메모리 점유율"
@@ -9554,6 +9579,9 @@ msgstr "실행 중인 시뮬레이터가 없습니다."
 msgid "No sites are signed in"
 msgstr "로그인한 사이트가 없습니다"
 
+msgid "No skills match."
+msgstr "일치하는 스킬이 없습니다."
+
 msgid "No stars in this range."
 msgstr "이 기간에는 스타가 없습니다."
 
@@ -9688,6 +9716,9 @@ msgstr "연결되지 않음 · 클라우드 워크스페이스가 조직의 GitH
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "연결 안 됨: 이 Mac에 <0>{range}</0> 범위의 주소가 없습니다. {appName}을(를) 열고 연결하세요."
+
+msgid "Not created yet"
+msgstr "아직 생성되지 않음"
 
 msgid "Not detected in the workspace right now"
 msgstr "지금은 워크스페이스에서 감지되지 않음"
@@ -10774,6 +10805,9 @@ msgstr "문서, 다운로드, 데스크톱, iCloud에 지속적으로 접근합�
 msgid "Person"
 msgstr "사람"
 
+msgid "Persona"
+msgstr "페르소나"
+
 msgid "Personal"
 msgstr "개인"
 
@@ -11287,6 +11321,9 @@ msgstr "푸시 중…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "반복되는 작업을 일정이나 이벤트에 맡기세요. 에이전트가 알아서 실행되고 결과는 검토할 수 있도록 워크스페이스에 도착합니다."
+
+msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
+msgstr "Organon이 이 역할에 제공하는 페르소나, 스킬, 기억, 권한 규칙으로 되돌립니다."
 
 msgid "px"
 msgstr "px"
@@ -11991,6 +12028,9 @@ msgstr "터미널에서 예약됨"
 msgid "Reset"
 msgstr "초기화"
 
+msgid "Reset {agentName} to default?"
+msgstr "{agentName}을(를) 기본값으로 재설정할까요?"
+
 msgid "reset agents"
 msgstr "에이전트를 초기화할"
 
@@ -12359,6 +12399,12 @@ msgstr "역할 이름"
 
 msgid "Role of {providerLabel}"
 msgstr "{providerLabel}의 역할"
+
+msgid "Role reset to default"
+msgstr "역할을 기본값으로 재설정했습니다"
+
+msgid "Role saved"
+msgstr "역할을 저장했습니다"
 
 msgid "Role updated"
 msgstr "역할을 변경했습니다"
@@ -14832,6 +14878,9 @@ msgstr "이 모델은 사용할 수 없습니다"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "이 옮기기가 중지되었습니다. 채팅은 이전 워크스페이스에 그대로 있습니다."
 
+msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
+msgstr "{agentPath} 및 해당 권한 규칙 파일을 덮어씁니다. 역할이 이미 기록한 기억은 유지됩니다."
+
 msgid "This page could not be opened"
 msgstr "이 페이지를 열 수 없습니다"
 
@@ -14870,6 +14919,12 @@ msgstr "이 프로젝트는 더 이상 내 기기에서 사용할 수 없습니�
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "이 프로젝트는 아직 이전 config.json을 사용합니다. 계속 작동하지만, 새 섹션을 사용하려면 config.toml로 변환하세요."
+
+msgid "This project, kept out of git (local)"
+msgstr "이 프로젝트, git에서 제외 (local)"
+
+msgid "This project, shared in git (project)"
+msgstr "이 프로젝트, git으로 공유 (project)"
 
 msgid "This project's host is offline"
 msgstr "이 프로젝트의 호스트가 오프라인입니다"
@@ -16047,6 +16102,9 @@ msgstr "페이지에 무엇을 표시할까요?"
 
 msgid "What should we build next?"
 msgstr "다음으로 무엇을 만들까요?"
+
+msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
+msgstr "역할이 배운 내용은 세션 간에 유지됩니다. local 및 project 기억은 각 프로젝트의 .claude 폴더에 있습니다."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "작성 기준이 된 대상이 페이지에 더 이상 없어 핀이 없습니다."

@@ -1857,6 +1857,9 @@ msgstr "Semua paket"
 msgid "All projects"
 msgstr "Semua proyek"
 
+msgid "All projects (user)"
+msgstr "Semua project (user)"
+
 msgid "All releases"
 msgstr "Semua rilis"
 
@@ -3169,6 +3172,9 @@ msgstr "Memilih ini menghapus semua kredensial yang tersimpan di sini untuk {lab
 
 msgid "Clarify this"
 msgstr "Perjelas ini"
+
+msgid "Claude agent"
+msgstr "Agen Claude"
 
 msgid "Clean up stale TODOs…"
 msgstr "Bereskan TODO yang basi…"
@@ -4886,6 +4892,9 @@ msgstr "Sesuaikan tampilan Organon di perangkat Anda"
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "Sesuaikan pintasan keyboard untuk alur kerja Anda. Tekan <0>{0}</0> untuk membuka halaman ini kapan saja."
 
+msgid "Customized"
+msgstr "Diubah"
+
 msgid "Cyan"
 msgstr "Sian"
 
@@ -6178,6 +6187,9 @@ msgstr "Gagal mengirim balasan"
 msgid "Failed to read file."
 msgstr "Gagal membaca file."
 
+msgid "Failed to read the agent file"
+msgstr "Gagal membaca file agen"
+
 msgid "Failed to record page version"
 msgstr "Gagal mencatat versi halaman"
 
@@ -6489,6 +6501,9 @@ msgstr "Filter proyek…"
 
 msgid "Filter workspaces…"
 msgstr "Filter workspace…"
+
+msgid "Filter, or type a skill name to add"
+msgstr "Saring, atau ketik nama skill untuk ditambahkan"
 
 msgid "Filter…"
 msgstr "Saring…"
@@ -8177,6 +8192,9 @@ msgstr "Muat diff"
 msgid "Load more"
 msgstr "Muat lagi"
 
+msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
+msgstr "Dimuat di awal setiap sesi peran ini. Skill lain yang terpasang tetap bisa dipakai saat dibutuhkan."
+
 msgid "Loader"
 msgstr "Loader"
 
@@ -8467,6 +8485,9 @@ msgstr "Markdown disalin"
 msgid "Markdown style"
 msgstr "Gaya markdown"
 
+msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
+msgstr "Markdown. Menggantikan system prompt Claude Code untuk peran ini; file CLAUDE.md tetap dimuat."
+
 msgid "Marked as viewed"
 msgstr "Ditandai sudah dilihat"
 
@@ -8546,6 +8567,10 @@ msgstr "Anggota tidak bisa mengubah peran"
 
 msgid "Memory"
 msgstr "Memori"
+
+msgctxt "what a role agent learns"
+msgid "Memory"
+msgstr "Ingatan"
 
 msgid "Memory share"
 msgstr "Porsi memori"
@@ -9554,6 +9579,9 @@ msgstr "Tidak ada simulator yang berjalan."
 msgid "No sites are signed in"
 msgstr "Tidak ada situs yang sedang masuk"
 
+msgid "No skills match."
+msgstr "Tidak ada skill yang cocok."
+
 msgid "No stars in this range."
 msgstr "Tidak ada star di rentang ini."
 
@@ -9688,6 +9716,9 @@ msgstr "Belum terhubung · workspace cloud melakukan push sebagai GitHub App org
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "Tidak tersambung: Mac ini tidak punya alamat di <0>{range}</0>. Buka {appName} lalu sambungkan."
+
+msgid "Not created yet"
+msgstr "Belum dibuat"
 
 msgid "Not detected in the workspace right now"
 msgstr "Saat ini tidak terdeteksi di workspace"
@@ -10774,6 +10805,9 @@ msgstr "Akses permanen ke Documents, Downloads, Desktop, dan iCloud."
 msgid "Person"
 msgstr "Orang"
 
+msgid "Persona"
+msgstr "Persona"
+
 msgid "Personal"
 msgstr "Pribadi"
 
@@ -11287,6 +11321,9 @@ msgstr "Melakukan push…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Jadwalkan pekerjaan berulang berdasarkan waktu atau picu lewat event. Agen berjalan sendiri dan hasilnya mendarat di sebuah workspace untuk Anda tinjau."
+
+msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
+msgstr "Mengembalikan persona, skill, ingatan, dan aturan izin bawaan Organon untuk peran ini."
 
 msgid "px"
 msgstr "px"
@@ -11991,6 +12028,9 @@ msgstr "Dipakai terminal"
 msgid "Reset"
 msgstr "Reset"
 
+msgid "Reset {agentName} to default?"
+msgstr "Reset {agentName} ke bawaan?"
+
 msgid "reset agents"
 msgstr "mereset agen"
 
@@ -12359,6 +12399,12 @@ msgstr "Nama peran"
 
 msgid "Role of {providerLabel}"
 msgstr "Peran dari {providerLabel}"
+
+msgid "Role reset to default"
+msgstr "Peran dikembalikan ke bawaan"
+
+msgid "Role saved"
+msgstr "Peran disimpan"
 
 msgid "Role updated"
 msgstr "Peran diperbarui"
@@ -14832,6 +14878,9 @@ msgstr "Model ini tidak tersedia"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Pemindahan ini berhenti. Chat masih ada di workspace lamanya."
 
+msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
+msgstr "Ini menimpa {agentPath} dan file aturan izinnya. Ingatan yang sudah dicatat peran ini tetap disimpan."
+
 msgid "This page could not be opened"
 msgstr "Halaman ini tidak bisa dibuka"
 
@@ -14870,6 +14919,12 @@ msgstr "Proyek ini sudah tidak tersedia di perangkat Anda."
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "Proyek ini masih memakai config.json lama. File itu tetap berfungsi; konversikan ke config.toml untuk memakai bagian-bagian baru."
+
+msgid "This project, kept out of git (local)"
+msgstr "Project ini, tidak masuk git (local)"
+
+msgid "This project, shared in git (project)"
+msgstr "Project ini, dibagikan lewat git (project)"
 
 msgid "This project's host is offline"
 msgstr "Host proyek ini sedang offline"
@@ -16047,6 +16102,9 @@ msgstr "Apa yang harus ditampilkan halaman ini?"
 
 msgid "What should we build next?"
 msgstr "Apa yang harus kita bangun berikutnya?"
+
+msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
+msgstr "Hal yang dipelajari peran disimpan antarsesi. Ingatan local dan project ada di folder .claude tiap project."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Yang menjadi acuannya sudah tidak ada di halaman, jadi tidak punya penanda."

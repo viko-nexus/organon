@@ -1857,6 +1857,9 @@ msgstr "Todos los planes"
 msgid "All projects"
 msgstr "Todos los proyectos"
 
+msgid "All projects (user)"
+msgstr "Todos los proyectos (user)"
+
 msgid "All releases"
 msgstr "Todas las versiones"
 
@@ -3169,6 +3172,9 @@ msgstr "Al elegir esto se elimina cualquier credencial guardada aquí para {labe
 
 msgid "Clarify this"
 msgstr "Aclara esto"
+
+msgid "Claude agent"
+msgstr "Agente de Claude"
 
 msgid "Clean up stale TODOs…"
 msgstr "Limpiar los TODO obsoletos…"
@@ -4886,6 +4892,9 @@ msgstr "Personaliza el aspecto de Organon en tu dispositivo"
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "Personaliza los atajos de teclado para tu flujo de trabajo. Pulsa <0>{0}</0> para abrir esta página en cualquier momento."
 
+msgid "Customized"
+msgstr "Personalizado"
+
 msgid "Cyan"
 msgstr "Cian"
 
@@ -6178,6 +6187,9 @@ msgstr "No se pudo publicar la respuesta"
 msgid "Failed to read file."
 msgstr "No se pudo leer el archivo."
 
+msgid "Failed to read the agent file"
+msgstr "No se pudo leer el archivo del agente"
+
 msgid "Failed to record page version"
 msgstr "No se pudo registrar la versión de la página"
 
@@ -6489,6 +6501,9 @@ msgstr "Filtrar proyectos…"
 
 msgid "Filter workspaces…"
 msgstr "Filtrar espacios de trabajo…"
+
+msgid "Filter, or type a skill name to add"
+msgstr "Filtra o escribe el nombre de un skill para añadirlo"
 
 msgid "Filter…"
 msgstr "Filtrar…"
@@ -8177,6 +8192,9 @@ msgstr "Cargar el diff"
 msgid "Load more"
 msgstr "Cargar más"
 
+msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
+msgstr "Se carga al inicio de cada sesión de este rol. Los demás skills instalados siguen disponibles cuando se necesiten."
+
 msgid "Loader"
 msgstr "Cargador"
 
@@ -8467,6 +8485,9 @@ msgstr "Markdown copiado"
 msgid "Markdown style"
 msgstr "Estilo de Markdown"
 
+msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
+msgstr "Markdown. Reemplaza el prompt de sistema de Claude Code para este rol; los archivos CLAUDE.md se siguen cargando."
+
 msgid "Marked as viewed"
 msgstr "Marcado como visto"
 
@@ -8544,6 +8565,10 @@ msgstr "Miembros"
 msgid "Members cannot modify roles"
 msgstr "Los miembros no pueden modificar los roles"
 
+msgid "Memory"
+msgstr "Memoria"
+
+msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Memoria"
 
@@ -9554,6 +9579,9 @@ msgstr "No hay ningún simulador en ejecución."
 msgid "No sites are signed in"
 msgstr "No hay sesión iniciada en ningún sitio"
 
+msgid "No skills match."
+msgstr "Ningún skill coincide."
+
 msgid "No stars in this range."
 msgstr "No hay estrellas en este intervalo."
 
@@ -9688,6 +9716,9 @@ msgstr "No conectado · los espacios de trabajo en la nube hacen push como la Gi
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "Sin conexión: este Mac no tiene dirección en <0>{range}</0>. Abre {appName} y conéctate."
+
+msgid "Not created yet"
+msgstr "Aún no creado"
 
 msgid "Not detected in the workspace right now"
 msgstr "No se detecta en el espacio de trabajo ahora mismo"
@@ -10774,6 +10805,9 @@ msgstr "Acceso permanente a Documentos, Descargas, Escritorio e iCloud."
 msgid "Person"
 msgstr "Persona"
 
+msgid "Persona"
+msgstr "Persona"
+
 msgid "Personal"
 msgstr "Personal"
 
@@ -11287,6 +11321,9 @@ msgstr "Haciendo push…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Programa el trabajo recurrente según un horario o un evento. Los agentes se ejecutan solos y el resultado llega a un espacio de trabajo para que lo revises."
+
+msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
+msgstr "Restaura la persona, los skills, la memoria y las reglas de permisos que Organon incluye para este rol."
 
 msgid "px"
 msgstr "px"
@@ -11991,6 +12028,9 @@ msgstr "Reservado por la terminal"
 msgid "Reset"
 msgstr "Restablecer"
 
+msgid "Reset {agentName} to default?"
+msgstr "¿Restablecer {agentName} al predeterminado?"
+
 msgid "reset agents"
 msgstr "restablecer los agentes"
 
@@ -12359,6 +12399,12 @@ msgstr "Nombre del rol"
 
 msgid "Role of {providerLabel}"
 msgstr "Rol de {providerLabel}"
+
+msgid "Role reset to default"
+msgstr "Rol restablecido al predeterminado"
+
+msgid "Role saved"
+msgstr "Rol guardado"
 
 msgid "Role updated"
 msgstr "Rol actualizado"
@@ -14832,6 +14878,9 @@ msgstr "Este modelo no está disponible"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Este traslado se detuvo. El chat sigue en su espacio de trabajo anterior."
 
+msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
+msgstr "Esto sobrescribe {agentPath} y su archivo de reglas de permisos. La memoria que el rol ya registró se conserva."
+
 msgid "This page could not be opened"
 msgstr "No se pudo abrir esta página"
 
@@ -14870,6 +14919,12 @@ msgstr "Este proyecto ya no está disponible en tus dispositivos."
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "Este proyecto aún usa el antiguo config.json. Sigue funcionando; conviértelo a config.toml para usar las nuevas secciones."
+
+msgid "This project, kept out of git (local)"
+msgstr "Este proyecto, fuera de git (local)"
+
+msgid "This project, shared in git (project)"
+msgstr "Este proyecto, compartido en git (project)"
 
 msgid "This project's host is offline"
 msgstr "El host de este proyecto está sin conexión"
@@ -16047,6 +16102,9 @@ msgstr "¿Qué debe mostrar la página?"
 
 msgid "What should we build next?"
 msgstr "¿Qué construimos ahora?"
+
+msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
+msgstr "Lo que aprende el rol se conserva entre sesiones. La memoria local y project está en la carpeta .claude de cada proyecto."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Aquello sobre lo que se escribieron ya no está en la página, así que no tienen marcador."

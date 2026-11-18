@@ -1857,6 +1857,9 @@ msgstr "Все тарифы"
 msgid "All projects"
 msgstr "Все проекты"
 
+msgid "All projects (user)"
+msgstr "Все проекты (user)"
+
 msgid "All releases"
 msgstr "Все релизы"
 
@@ -3169,6 +3172,9 @@ msgstr "При выборе этого варианта все сохранён�
 
 msgid "Clarify this"
 msgstr "Уточнить это"
+
+msgid "Claude agent"
+msgstr "Агент Claude"
 
 msgid "Clean up stale TODOs…"
 msgstr "Разберись со старыми TODO…"
@@ -4886,6 +4892,9 @@ msgstr "Настройте внешний вид Organon на своём уст�
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "Настройте горячие клавиши под свой процесс. Нажмите <0>{0}</0>, чтобы открыть эту страницу в любой момент."
 
+msgid "Customized"
+msgstr "Изменено"
+
 msgid "Cyan"
 msgstr "Голубой"
 
@@ -6178,6 +6187,9 @@ msgstr "Не удалось отправить ответ"
 msgid "Failed to read file."
 msgstr "Не удалось прочитать файл."
 
+msgid "Failed to read the agent file"
+msgstr "Не удалось прочитать файл агента"
+
 msgid "Failed to record page version"
 msgstr "Не удалось записать версию страницы"
 
@@ -6489,6 +6501,9 @@ msgstr "Фильтр проектов…"
 
 msgid "Filter workspaces…"
 msgstr "Фильтр рабочих областей…"
+
+msgid "Filter, or type a skill name to add"
+msgstr "Фильтр или имя навыка для добавления"
 
 msgid "Filter…"
 msgstr "Фильтр…"
@@ -8177,6 +8192,9 @@ msgstr "Загрузить diff"
 msgid "Load more"
 msgstr "Показать ещё"
 
+msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
+msgstr "Загружаются в начале каждой сессии этой роли. Другие установленные навыки остаются доступны при необходимости."
+
 msgid "Loader"
 msgstr "Загрузчик"
 
@@ -8467,6 +8485,9 @@ msgstr "Markdown скопирован"
 msgid "Markdown style"
 msgstr "Стиль Markdown"
 
+msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
+msgstr "Markdown. Заменяет системный промпт Claude Code для этой роли; файлы CLAUDE.md по-прежнему загружаются."
+
 msgid "Marked as viewed"
 msgstr "Отмечено как просмотренное"
 
@@ -8544,6 +8565,10 @@ msgstr "Участники"
 msgid "Members cannot modify roles"
 msgstr "Участники не могут изменять роли"
 
+msgid "Memory"
+msgstr "Память"
+
+msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Память"
 
@@ -9554,6 +9579,9 @@ msgstr "Нет запущенных симуляторов."
 msgid "No sites are signed in"
 msgstr "Нет сайтов, где выполнен вход"
 
+msgid "No skills match."
+msgstr "Нет подходящих навыков."
+
 msgid "No stars in this range."
 msgstr "Нет звёзд за этот период."
 
@@ -9688,6 +9716,9 @@ msgstr "Не подключено · облачные рабочие облас�
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "Нет подключения: у этого Mac нет адреса в <0>{range}</0>. Откройте {appName} и подключитесь."
+
+msgid "Not created yet"
+msgstr "Ещё не создан"
 
 msgid "Not detected in the workspace right now"
 msgstr "Сейчас не обнаружен в рабочем пространстве"
@@ -10774,6 +10805,9 @@ msgstr "Постоянный доступ к папкам «Документы»
 msgid "Person"
 msgstr "Человек"
 
+msgid "Persona"
+msgstr "Персона"
+
 msgid "Personal"
 msgstr "Личное"
 
@@ -11287,6 +11321,9 @@ msgstr "Отправка…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Поставьте повторяющуюся работу на расписание или событие. Агенты работают сами, а результат приземляется в рабочую область для проверки."
+
+msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
+msgstr "Возвращает персону, навыки, память и правила разрешений, которые Organon поставляет для этой роли."
 
 msgid "px"
 msgstr "px"
@@ -11991,6 +12028,9 @@ msgstr "Занято терминалом"
 msgid "Reset"
 msgstr "Сбросить"
 
+msgid "Reset {agentName} to default?"
+msgstr "Сбросить {agentName} к значениям по умолчанию?"
+
 msgid "reset agents"
 msgstr "сбросить агентов"
 
@@ -12359,6 +12399,12 @@ msgstr "Название роли"
 
 msgid "Role of {providerLabel}"
 msgstr "Роль {providerLabel}"
+
+msgid "Role reset to default"
+msgstr "Роль сброшена к значениям по умолчанию"
+
+msgid "Role saved"
+msgstr "Роль сохранена"
 
 msgid "Role updated"
 msgstr "Роль обновлена"
@@ -14832,6 +14878,9 @@ msgstr "Эта модель недоступна"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Этот перенос остановлен. Чат всё ещё в прежней рабочей области."
 
+msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
+msgstr "Это перезапишет {agentPath} и его файл правил разрешений. Память, которую роль уже записала, сохранится."
+
 msgid "This page could not be opened"
 msgstr "Не удалось открыть эту страницу"
 
@@ -14870,6 +14919,12 @@ msgstr "Этот проект больше недоступен на ваших 
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "Этот проект всё ещё использует старый config.json. Он продолжает работать; преобразуйте его в config.toml, чтобы использовать новые разделы."
+
+msgid "This project, kept out of git (local)"
+msgstr "Этот проект, вне git (local)"
+
+msgid "This project, shared in git (project)"
+msgstr "Этот проект, общий в git (project)"
 
 msgid "This project's host is offline"
 msgstr "Хост этого проекта офлайн"
@@ -16047,6 +16102,9 @@ msgstr "Что должна показывать страница?"
 
 msgid "What should we build next?"
 msgstr "Что будем делать дальше?"
+
+msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
+msgstr "То, чему научилась роль, сохраняется между сессиями. Память local и project хранится в папке .claude каждого проекта."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Того, к чему они были написаны, больше нет на странице, поэтому у них нет метки."

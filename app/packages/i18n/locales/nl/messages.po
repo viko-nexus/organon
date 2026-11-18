@@ -1857,6 +1857,9 @@ msgstr "Alle plannen"
 msgid "All projects"
 msgstr "Alle projecten"
 
+msgid "All projects (user)"
+msgstr "Alle projecten (user)"
+
 msgid "All releases"
 msgstr "Alle releases"
 
@@ -3169,6 +3172,9 @@ msgstr "Als je dit kiest, worden alle hier opgeslagen inloggegevens voor {label}
 
 msgid "Clarify this"
 msgstr "Verduidelijk dit"
+
+msgid "Claude agent"
+msgstr "Claude-agent"
 
 msgid "Clean up stale TODOs…"
 msgstr "Ruim verouderde TODO's op…"
@@ -4886,6 +4892,9 @@ msgstr "Pas aan hoe Organon er op je apparaat uitziet"
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "Pas sneltoetsen aan je workflow aan. Druk op <0>{0}</0> om deze pagina altijd te openen."
 
+msgid "Customized"
+msgstr "Aangepast"
+
 msgid "Cyan"
 msgstr "Cyaan"
 
@@ -6178,6 +6187,9 @@ msgstr "Antwoord plaatsen mislukt"
 msgid "Failed to read file."
 msgstr "Kan bestand niet lezen."
 
+msgid "Failed to read the agent file"
+msgstr "Kan het agentbestand niet lezen"
+
 msgid "Failed to record page version"
 msgstr "Vastleggen van paginaversie mislukt"
 
@@ -6489,6 +6501,9 @@ msgstr "Projecten filteren…"
 
 msgid "Filter workspaces…"
 msgstr "Werkruimtes filteren…"
+
+msgid "Filter, or type a skill name to add"
+msgstr "Filter, of typ de naam van een skill om toe te voegen"
 
 msgid "Filter…"
 msgstr "Filteren…"
@@ -8177,6 +8192,9 @@ msgstr "Diff laden"
 msgid "Load more"
 msgstr "Meer laden"
 
+msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
+msgstr "Wordt geladen aan het begin van elke sessie van deze rol. Andere geïnstalleerde skills blijven beschikbaar wanneer nodig."
+
 msgid "Loader"
 msgstr "Loader"
 
@@ -8467,6 +8485,9 @@ msgstr "Markdown gekopieerd"
 msgid "Markdown style"
 msgstr "Markdown-stijl"
 
+msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
+msgstr "Markdown. Vervangt de systeemprompt van Claude Code voor deze rol; CLAUDE.md-bestanden worden nog steeds geladen."
+
 msgid "Marked as viewed"
 msgstr "Gemarkeerd als bekeken"
 
@@ -8544,6 +8565,10 @@ msgstr "Leden"
 msgid "Members cannot modify roles"
 msgstr "Leden kunnen rollen niet wijzigen"
 
+msgid "Memory"
+msgstr "Geheugen"
+
+msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Geheugen"
 
@@ -9554,6 +9579,9 @@ msgstr "Er is geen simulator actief."
 msgid "No sites are signed in"
 msgstr "Je bent op geen enkele site ingelogd"
 
+msgid "No skills match."
+msgstr "Geen overeenkomende skills."
+
 msgid "No stars in this range."
 msgstr "Geen sterren in dit bereik."
 
@@ -9688,6 +9716,9 @@ msgstr "Niet gekoppeld · cloudwerkruimtes pushen als de GitHub App van je organ
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "Niet verbonden: deze Mac heeft geen adres in <0>{range}</0>. Open {appName} en maak verbinding."
+
+msgid "Not created yet"
+msgstr "Nog niet aangemaakt"
 
 msgid "Not detected in the workspace right now"
 msgstr "Momenteel niet gedetecteerd in de workspace"
@@ -10774,6 +10805,9 @@ msgstr "Blijvende toegang tot Documenten, Downloads, Bureaublad en iCloud."
 msgid "Person"
 msgstr "Persoon"
 
+msgid "Persona"
+msgstr "Persona"
+
 msgid "Personal"
 msgstr "Persoonlijk"
 
@@ -11287,6 +11321,9 @@ msgstr "Bezig met pushen…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "Zet terugkerend werk op een schema of laat het starten door een gebeurtenis. Agents draaien vanzelf en zetten het resultaat klaar in een werkruimte om te beoordelen."
+
+msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
+msgstr "Zet de persona, skills, het geheugen en de machtigingsregels terug die Organon voor deze rol meelevert."
 
 msgid "px"
 msgstr "px"
@@ -11991,6 +12028,9 @@ msgstr "Gereserveerd door de terminal"
 msgid "Reset"
 msgstr "Resetten"
 
+msgid "Reset {agentName} to default?"
+msgstr "{agentName} terugzetten naar standaard?"
+
 msgid "reset agents"
 msgstr "agents resetten"
 
@@ -12359,6 +12399,12 @@ msgstr "Rolnaam"
 
 msgid "Role of {providerLabel}"
 msgstr "Rol van {providerLabel}"
+
+msgid "Role reset to default"
+msgstr "Rol teruggezet naar standaard"
+
+msgid "Role saved"
+msgstr "Rol opgeslagen"
 
 msgid "Role updated"
 msgstr "Rol bijgewerkt"
@@ -14832,6 +14878,9 @@ msgstr "Dit model is niet beschikbaar"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "Dit verplaatsen is gestopt. De chat staat nog in de oude werkruimte."
 
+msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
+msgstr "Dit overschrijft {agentPath} en het bijbehorende bestand met machtigingsregels. Geheugen dat de rol al heeft vastgelegd, blijft behouden."
+
 msgid "This page could not be opened"
 msgstr "Deze pagina kon niet worden geopend"
 
@@ -14870,6 +14919,12 @@ msgstr "Dit project is niet meer beschikbaar op je apparaten."
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "Dit project gebruikt nog de oudere config.json. Die blijft werken; zet hem om naar config.toml om de nieuwe secties te gebruiken."
+
+msgid "This project, kept out of git (local)"
+msgstr "Dit project, buiten git (local)"
+
+msgid "This project, shared in git (project)"
+msgstr "Dit project, gedeeld in git (project)"
 
 msgid "This project's host is offline"
 msgstr "De host van dit project is offline"
@@ -16047,6 +16102,9 @@ msgstr "Wat moet de pagina laten zien?"
 
 msgid "What should we build next?"
 msgstr "Wat gaan we hierna bouwen?"
+
+msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
+msgstr "Wat de rol leert, blijft tussen sessies bewaard. Geheugen van het type local en project staat in de map .claude van elk project."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Waar deze op sloegen staat niet meer op de pagina, dus ze hebben geen markering."

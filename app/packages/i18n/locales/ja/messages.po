@@ -1857,6 +1857,9 @@ msgstr "すべてのプラン"
 msgid "All projects"
 msgstr "すべてのプロジェクト"
 
+msgid "All projects (user)"
+msgstr "すべてのプロジェクト (user)"
+
 msgid "All releases"
 msgstr "すべてのリリース"
 
@@ -3169,6 +3172,9 @@ msgstr "これを選ぶと、ここに保存されている {label} の認証情
 
 msgid "Clarify this"
 msgstr "これを明確にして"
+
+msgid "Claude agent"
+msgstr "Claude エージェント"
 
 msgid "Clean up stale TODOs…"
 msgstr "古いTODOを整理…"
@@ -4886,6 +4892,9 @@ msgstr "デバイスでのOrganonの見た目をカスタマイズ"
 msgid "Customize keyboard shortcuts for your workflow. Press <0>{0}</0> to open this page anytime."
 msgstr "ワークフローに合わせてキーボードショートカットをカスタマイズ。<0>{0}</0>でいつでもこのページを開けます。"
 
+msgid "Customized"
+msgstr "カスタマイズ済み"
+
 msgid "Cyan"
 msgstr "シアン"
 
@@ -6178,6 +6187,9 @@ msgstr "返信の投稿に失敗しました"
 msgid "Failed to read file."
 msgstr "ファイルを読み込めませんでした。"
 
+msgid "Failed to read the agent file"
+msgstr "エージェントファイルを読み込めませんでした"
+
 msgid "Failed to record page version"
 msgstr "ページバージョンの記録に失敗しました"
 
@@ -6489,6 +6501,9 @@ msgstr "プロジェクトを絞り込み…"
 
 msgid "Filter workspaces…"
 msgstr "ワークスペースを絞り込み…"
+
+msgid "Filter, or type a skill name to add"
+msgstr "絞り込むか、追加するスキル名を入力"
 
 msgid "Filter…"
 msgstr "フィルター…"
@@ -8177,6 +8192,9 @@ msgstr "差分を読み込む"
 msgid "Load more"
 msgstr "もっと見る"
 
+msgid "Loaded at the start of every session of this role. Other installed skills stay available when needed."
+msgstr "このロールの各セッション開始時に読み込まれます。ほかのインストール済みスキルも必要に応じて使えます。"
+
 msgid "Loader"
 msgstr "ローダー"
 
@@ -8467,6 +8485,9 @@ msgstr "Markdownをコピーしました"
 msgid "Markdown style"
 msgstr "Markdownスタイル"
 
+msgid "Markdown. It replaces Claude Code's system prompt for this role; CLAUDE.md files still load."
+msgstr "Markdown。このロールでは Claude Code のシステムプロンプトを置き換えます。CLAUDE.md ファイルは引き続き読み込まれます。"
+
 msgid "Marked as viewed"
 msgstr "確認済み"
 
@@ -8546,6 +8567,10 @@ msgstr "メンバーはロールを変更できません"
 
 msgid "Memory"
 msgstr "メモリ"
+
+msgctxt "what a role agent learns"
+msgid "Memory"
+msgstr "記憶"
 
 msgid "Memory share"
 msgstr "メモリシェア"
@@ -9554,6 +9579,9 @@ msgstr "実行中のシミュレータはありません。"
 msgid "No sites are signed in"
 msgstr "サインイン中のサイトはありません"
 
+msgid "No skills match."
+msgstr "一致するスキルはありません。"
+
 msgid "No stars in this range."
 msgstr "この期間にスターはありません。"
 
@@ -9688,6 +9716,9 @@ msgstr "未接続 · クラウドワークスペースは組織の GitHub App �
 
 msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
 msgstr "未接続: この Mac には <0>{range}</0> のアドレスがありません。{appName} を開いて接続してください。"
+
+msgid "Not created yet"
+msgstr "未作成"
 
 msgid "Not detected in the workspace right now"
 msgstr "現在ワークスペースで検出されていません"
@@ -10774,6 +10805,9 @@ msgstr "書類、ダウンロード、デスクトップ、iCloudへの継続的
 msgid "Person"
 msgstr "人"
 
+msgid "Persona"
+msgstr "ペルソナ"
+
 msgid "Personal"
 msgstr "個人"
 
@@ -11287,6 +11321,9 @@ msgstr "プッシュ中…"
 
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "繰り返しの作業をスケジュールやイベントで実行しましょう。エージェントは自動で動き、結果はレビュー用のワークスペースに入ります。"
+
+msgid "Puts back the persona, skills, memory and permission rules Organon ships for this role."
+msgstr "Organon がこのロールに用意しているペルソナ、スキル、記憶、権限ルールに戻します。"
 
 msgid "px"
 msgstr "px"
@@ -11991,6 +12028,9 @@ msgstr "ターミナルが予約済み"
 msgid "Reset"
 msgstr "リセット"
 
+msgid "Reset {agentName} to default?"
+msgstr "{agentName} をデフォルトに戻しますか?"
+
 msgid "reset agents"
 msgstr "エージェントをリセットする"
 
@@ -12359,6 +12399,12 @@ msgstr "ロール名"
 
 msgid "Role of {providerLabel}"
 msgstr "{providerLabel} のロール"
+
+msgid "Role reset to default"
+msgstr "ロールをデフォルトに戻しました"
+
+msgid "Role saved"
+msgstr "ロールを保存しました"
 
 msgid "Role updated"
 msgstr "ロールを更新しました"
@@ -14832,6 +14878,9 @@ msgstr "このモデルは利用できません"
 msgid "This move stopped. The chat is still in its old workspace."
 msgstr "この移動は停止しました。チャットは元のワークスペースにあります。"
 
+msgid "This overwrites {agentPath} and its permission rules file. Memory the role already recorded is kept."
+msgstr "{agentPath} とその権限ルールファイルを上書きします。ロールがすでに記録した記憶は残ります。"
+
 msgid "This page could not be opened"
 msgstr "このページを開けませんでした"
 
@@ -14870,6 +14919,12 @@ msgstr "このプロジェクトはお使いのデバイスでは利用できな
 
 msgid "This project still uses the older config.json. It keeps working; convert it to config.toml to use the new sections."
 msgstr "このプロジェクトはまだ以前の config.json を使っています。引き続き動作しますが、新しいセクションを使うには config.toml に変換してください。"
+
+msgid "This project, kept out of git (local)"
+msgstr "このプロジェクト、git に含めない (local)"
+
+msgid "This project, shared in git (project)"
+msgstr "このプロジェクト、git で共有 (project)"
 
 msgid "This project's host is offline"
 msgstr "このプロジェクトのホストはオフラインです"
@@ -16047,6 +16102,9 @@ msgstr "ページに何を表示しますか?"
 
 msgid "What should we build next?"
 msgstr "次は何を作りますか?"
+
+msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
+msgstr "ロールが学んだことはセッションをまたいで保持されます。local と project の記憶は各プロジェクトの .claude フォルダーにあります。"
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "これらが書かれた対象はページ上に存在しないため、ピンがありません。"
