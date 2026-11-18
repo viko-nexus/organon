@@ -73,8 +73,18 @@ later option if Screen Sharing is not enough. Phone access stays with Claude Cod
         and device profile "Organon owner devices" (owner's email, Traffic and DNS, Split Tunnels
         Include `10.250.0.0/24` only), above the Default profile. TLS decryption stays off. No
         Gateway network policy yet: only the owner's devices can enroll.
-      - Still to do by the owner (admin password): Cloudflare One Client on both machines, Screen
-        Sharing on.
+      - This laptop, 2026-11-18: Cloudflare One Client 2026.8.2115.0 enrolled in team `organon`
+        (`warp-cli status` Connected), Mesh address `10.250.0.1` on `utun9`, profile in Include mode
+        with only `10.250.0.0/24`; the default route stays on the LAN and Tailscale's `100.64/10`
+        route is untouched. Screen Sharing on (port 5900 listening), allowed for Administrators,
+        whose only person is the owner; the macOS firewall is off.
+      - A connection from this laptop to its own Mesh address times out: macOS routes it into the
+        tunnel (`route -n get 10.250.0.1` gives `utun9`), unlike Tailscale. So the check has to come
+        from another device.
+      - Still to do: enroll a second device (another computer, or a phone with the Cloudflare One
+        Agent app and a VNC viewer) and connect to `vnc://10.250.0.1` from it.
+      - Optional, not done: delete the unconnected `setup-only` node; add a Gateway network policy
+        that allows only the owner on TCP 5900 to `10.250.0.0/24`.
 - [x] 2. Main process: read the network address and state for both providers, Screen Sharing state,
       and the keep-awake blocker; settings columns and migration. Unit tests. Done 2026-11-18 in
       `ce429e6b6`: `apps/desktop/src/main/lib/remote-access/`, router `remoteAccess`, migration
