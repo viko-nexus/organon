@@ -193,7 +193,7 @@ in SQLite).
 
 - Reason: the owner's projects are already filed by organisation on disk, so the tree needs no
   setup. Chosen by the owner on 2026-11-18 over folders made by hand.
-- Built 2026-11-18 on `feat/project-folders` (`3059827`): local-db migration `0061`, router
+- Built 2026-11-18 on `feat/project-folders` (`3059827`, [#2](https://github.com/viko-nexus/organon/pull/2)): local-db migration `0061`, router
   `projectFolders`, folder header in the sidebar, "Move to folder" in the project menu.
 
 ## D-17 · 2026-11-18 · A folder that holds repositories imports them, not `git init`
@@ -212,7 +212,7 @@ repositories inside gets the old "Initialize git repository?" dialog.
 - The imported projects fall into the sidebar folders of D-16 by their own parent folder, so
   `doa-sas/siprodev/siprodev-app` shows under `siprodev`, not `doa-sas`. Nested folders are not
   built.
-- Built 2026-11-18 on `feat/import-repo-folder` (`b1008c6`, not pushed): `findChildRepos` in the
+- Built 2026-11-18 on `feat/import-repo-folder` (`b1008c6`, [#3](https://github.com/viko-nexus/organon/pull/3)): `findChildRepos` in the
   host service, the `childRepoPaths` field on `project.findByPath`, the checklist in
   `GitInitConfirmDialog`.
 
@@ -234,7 +234,7 @@ through the relay. Only schedule triggers are offered.
   "Create with AI" and the `organon automations` CLI.
 - Open windows refresh run lists through a nudge socket the local API now serves, the job their
   realtime service did.
-- Built 2026-11-18 on `feat/local-automations` (not pushed): steps in
+- Built 2026-11-18 on `feat/local-automations` ([#4](https://github.com/viko-nexus/organon/pull/4)): steps in
   [phase-2-local-automations.md](../plan/phase-2-local-automations.md), last commits `f41797f`
   (UI) and `5b3c6d8` (nudges). Checked end to end in the dev app: "Run now", a due schedule and a
   missed run.
