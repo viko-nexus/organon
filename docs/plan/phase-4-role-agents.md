@@ -235,6 +235,37 @@ commit [7d345962b](https://github.com/viko-nexus/organon/commit/7d345962b), D-21
     a review at once, so it is not a Deployer default. The Deployer still runs `/security-review` as
     part of its check.
 
+
+**Agents and providers** (added 2026-11-19 on branch `feat/agents-section`, commit
+[a4c21c439](https://github.com/viko-nexus/organon/commit/a4c21c439), D-22):
+
+- Settings › Agent commands has two sections:
+  - **Agents** (Developer, Tester, …): each is defined once.
+  - **Providers** (Claude, Codex, …).
+- An agent's page has:
+  - Its label and an **Active** switch.
+  - **Runs on**: one checkbox per provider that can run agents.
+  - The Claude persona, skills and memory editor.
+- Checking a provider adds a role row under it, with that provider's launch args
+  ([roles.ts](https://github.com/viko-nexus/organon/blob/a4c21c439/app/packages/host-service/src/trpc/router/settings/roles.ts)). Unchecking removes the row.
+- A provider's ▾ menu in the workspace bar lists the active agents that run on it.
+- Only Claude can run agents for now
+  ([role-providers.ts](https://github.com/viko-nexus/organon/blob/a4c21c439/app/packages/host-service/src/terminal-agents/role-providers.ts)).
+  The other providers are listed as "Not supported yet":
+  - **Gemini:**
+    - `GEMINI_SYSTEM_MD` replaces the whole system prompt.
+    - Skills can only be switched off globally (`skills.disabled`).
+    - Policy files as a gate are untested
+      ([configuration](https://geminicli.com/docs/reference/configuration/)).
+  - **Codex:**
+    - Not installed on this laptop.
+    - A role would need `--profile` with `developer_instructions` and an approval policy
+      ([config reference](https://learn.chatgpt.com/docs/config-file/config-reference)).
+    - Organon starts Codex with `--dangerously-bypass-approvals-and-sandbox`, so a Deployer there would have no gate today.
+- The five existing roles became agents that run on Claude, with no change in behaviour.
+- Stage 2 (Gemini) and stage 3 (Codex) each need a test of persona, skills and the ask gate before
+  that provider can be checked.
+
 Typical flow:
 1. Product writes the spec, with the Business Analyst first when data or a process needs working out.
 2. The Developer builds it and opens a PR.
