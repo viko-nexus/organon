@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "Terbatas CPU"
 
+msgid "CPU: {cpu} in use"
+msgstr "CPU: {cpu} terpakai"
+
 msgid "Create"
 msgstr "Buat"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "Menemukan dan terhubung ke server pengembangan di jaringan Anda."
+
+msgid "Disk"
+msgstr "Disk"
 
 msgid "Disk version"
 msgstr "Versi di disk"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "Terbatas memori"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "Memori: {memoryUsed} dari {memoryTotal} terpakai"
+
 msgid "Merge"
 msgstr "Merge"
 
@@ -11292,6 +11301,9 @@ msgstr "Tutup dulu browser sumbernya agar login-nya tersimpan ke disk. Anda akan
 msgid "Quote"
 msgstr "Kutipan"
 
+msgid "RAM"
+msgstr "RAM"
+
 msgid "Random icon"
 msgstr "Ikon acak"
 
@@ -13835,6 +13847,9 @@ msgstr "Dihentikan oleh batas penggunaan"
 msgid "Stopped moving {name}"
 msgstr "Pemindahan {name} dihentikan"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "Penyimpanan: {storageUsed} dari {storageTotal} terpakai"
+
 msgid "Strikethrough"
 msgstr "Coret"
 
@@ -14040,6 +14055,9 @@ msgstr "Porsi RAM sistem"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "RAM sistem: Organon {0}, aplikasi lain {1}, bebas {2}"
+
+msgid "System usage"
+msgstr "Penggunaan sistem"
 
 msgid "Tab"
 msgstr "Tab"

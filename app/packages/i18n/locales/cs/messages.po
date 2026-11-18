@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "Omezeno CPU"
 
+msgid "CPU: {cpu} in use"
+msgstr "CPU: využito {cpu}"
+
 msgid "Create"
 msgstr "Vytvořit"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "Najít vývojové servery ve vaší síti a připojit se k nim."
+
+msgid "Disk"
+msgstr "Disk"
 
 msgid "Disk version"
 msgstr "Verze na disku"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "Omezeno pamětí"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "Paměť: využito {memoryUsed} z {memoryTotal}"
+
 msgid "Merge"
 msgstr "Sloučit"
 
@@ -11292,6 +11301,9 @@ msgstr "Nejprve zdrojový prohlížeč ukončete, aby se jeho přihlášení ulo
 msgid "Quote"
 msgstr "Citace"
 
+msgid "RAM"
+msgstr "RAM"
+
 msgid "Random icon"
 msgstr "Náhodná ikona"
 
@@ -13835,6 +13847,9 @@ msgstr "Zastaveno limitem využití"
 msgid "Stopped moving {name}"
 msgstr "Přesun {name} byl zastaven"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "Úložiště: využito {storageUsed} z {storageTotal}"
+
 msgid "Strikethrough"
 msgstr "Přeškrtnuté"
 
@@ -14040,6 +14055,9 @@ msgstr "Podíl systémové RAM"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "Systémová RAM: Organon {0}, ostatní aplikace {1}, volné {2}"
+
+msgid "System usage"
+msgstr "Využití systému"
 
 msgid "Tab"
 msgstr "Karta"

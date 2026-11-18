@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "CPU 受限"
 
+msgid "CPU: {cpu} in use"
+msgstr "CPU：已使用 {cpu}"
+
 msgid "Create"
 msgstr "建立"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "發現並連線你網路中的開發伺服器。"
+
+msgid "Disk"
+msgstr "磁碟"
 
 msgid "Disk version"
 msgstr "磁碟版本"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "記憶體受限"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "記憶體：已使用 {memoryUsed}，共 {memoryTotal}"
+
 msgid "Merge"
 msgstr "合併"
 
@@ -11292,6 +11301,9 @@ msgstr "請先退出源瀏覽器，讓它把登入資訊寫入磁碟。系統會
 msgid "Quote"
 msgstr "引用"
 
+msgid "RAM"
+msgstr "記憶體"
+
 msgid "Random icon"
 msgstr "隨機圖示"
 
@@ -13835,6 +13847,9 @@ msgstr "因使用上限而停止"
 msgid "Stopped moving {name}"
 msgstr "已停止移動 {name}"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "儲存空間：已使用 {storageUsed}，共 {storageTotal}"
+
 msgid "Strikethrough"
 msgstr "刪除線"
 
@@ -14040,6 +14055,9 @@ msgstr "系統RAM佔比"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "系統RAM：Organon {0}，其他應用程式{1}，空閒{2}"
+
+msgid "System usage"
+msgstr "系統使用狀況"
 
 msgid "Tab"
 msgstr "分頁"

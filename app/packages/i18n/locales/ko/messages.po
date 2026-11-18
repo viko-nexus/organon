@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "CPU 부족"
 
+msgid "CPU: {cpu} in use"
+msgstr "CPU: {cpu} 사용 중"
+
 msgid "Create"
 msgstr "만들기"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "네트워크에 있는 개발 서버를 찾아 연결합니다."
+
+msgid "Disk"
+msgstr "디스크"
 
 msgid "Disk version"
 msgstr "디스크 버전"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "메모리 부족 상태"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "메모리: {memoryTotal} 중 {memoryUsed} 사용 중"
+
 msgid "Merge"
 msgstr "머지"
 
@@ -11292,6 +11301,9 @@ msgstr "로그인 정보가 디스크에 저장되도록 원본 브라우저를 
 msgid "Quote"
 msgstr "인용"
 
+msgid "RAM"
+msgstr "RAM"
+
 msgid "Random icon"
 msgstr "무작위 아이콘"
 
@@ -13835,6 +13847,9 @@ msgstr "사용량 한도로 중단됨"
 msgid "Stopped moving {name}"
 msgstr "{name} 옮기기를 중지했습니다"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "저장 공간: {storageTotal} 중 {storageUsed} 사용 중"
+
 msgid "Strikethrough"
 msgstr "취소선"
 
@@ -14040,6 +14055,9 @@ msgstr "시스템 RAM 점유율"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "시스템 RAM: Organon {0}, 다른 앱 {1}, 여유 {2}"
+
+msgid "System usage"
+msgstr "시스템 사용량"
 
 msgid "Tab"
 msgstr "탭"

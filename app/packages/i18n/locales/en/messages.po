@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "CPU-bound"
 
+msgid "CPU: {cpu} in use"
+msgstr "CPU: {cpu} in use"
+
 msgid "Create"
 msgstr "Create"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "Discover and connect to development servers on your network."
+
+msgid "Disk"
+msgstr "Disk"
 
 msgid "Disk version"
 msgstr "Disk version"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "Memory-bound"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "Memory: {memoryUsed} of {memoryTotal} in use"
+
 msgid "Merge"
 msgstr "Merge"
 
@@ -11292,6 +11301,9 @@ msgstr "Quit the source browser first so its logins are saved to disk. You'll be
 msgid "Quote"
 msgstr "Quote"
 
+msgid "RAM"
+msgstr "RAM"
+
 msgid "Random icon"
 msgstr "Random icon"
 
@@ -13835,6 +13847,9 @@ msgstr "Stopped by the usage limit"
 msgid "Stopped moving {name}"
 msgstr "Stopped moving {name}"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "Storage: {storageUsed} of {storageTotal} in use"
+
 msgid "Strikethrough"
 msgstr "Strikethrough"
 
@@ -14040,6 +14055,9 @@ msgstr "System RAM share"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "System RAM: Organon {0}, other apps {1}, free {2}"
+
+msgid "System usage"
+msgstr "System usage"
 
 msgid "Tab"
 msgstr "Tab"

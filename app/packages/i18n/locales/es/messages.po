@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "Limitada por CPU"
 
+msgid "CPU: {cpu} in use"
+msgstr "CPU: {cpu} en uso"
+
 msgid "Create"
 msgstr "Crear"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "Descubrir servidores de desarrollo de tu red y conectarte a ellos."
+
+msgid "Disk"
+msgstr "Disco"
 
 msgid "Disk version"
 msgstr "Versión en disco"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "Limitada por memoria"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "Memoria: {memoryUsed} de {memoryTotal} en uso"
+
 msgid "Merge"
 msgstr "Fusionar"
 
@@ -11292,6 +11301,9 @@ msgstr "Cerrar primero el navegador de origen para que sus inicios de sesión se
 msgid "Quote"
 msgstr "Cita"
 
+msgid "RAM"
+msgstr "RAM"
+
 msgid "Random icon"
 msgstr "Icono aleatorio"
 
@@ -13835,6 +13847,9 @@ msgstr "Detenido por el límite de uso"
 msgid "Stopped moving {name}"
 msgstr "Se detuvo el traslado de {name}"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "Almacenamiento: {storageUsed} de {storageTotal} en uso"
+
 msgid "Strikethrough"
 msgstr "Tachado"
 
@@ -14040,6 +14055,9 @@ msgstr "Proporción de RAM del sistema"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "RAM del sistema: Organon {0}, otras apps {1}, libre {2}"
+
+msgid "System usage"
+msgstr "Uso del sistema"
 
 msgid "Tab"
 msgstr "Pestaña"

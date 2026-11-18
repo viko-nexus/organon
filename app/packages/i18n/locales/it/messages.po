@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "Limitata dalla CPU"
 
+msgid "CPU: {cpu} in use"
+msgstr "CPU: {cpu} in uso"
+
 msgid "Create"
 msgstr "Crea"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "Rilevare i server di sviluppo sulla tua rete e connettersi a essi."
+
+msgid "Disk"
+msgstr "Disco"
 
 msgid "Disk version"
 msgstr "Versione su disco"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "Limitata dalla memoria"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "Memoria: {memoryUsed} di {memoryTotal} in uso"
+
 msgid "Merge"
 msgstr "Unisci"
 
@@ -11292,6 +11301,9 @@ msgstr "Chiudi prima il browser di origine, così i suoi accessi vengono salvati
 msgid "Quote"
 msgstr "Citazione"
 
+msgid "RAM"
+msgstr "RAM"
+
 msgid "Random icon"
 msgstr "Icona casuale"
 
@@ -13835,6 +13847,9 @@ msgstr "Fermato dal limite di utilizzo"
 msgid "Stopped moving {name}"
 msgstr "Spostamento di {name} interrotto"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "Archiviazione: {storageUsed} di {storageTotal} in uso"
+
 msgid "Strikethrough"
 msgstr "Barrato"
 
@@ -14040,6 +14055,9 @@ msgstr "Quota di RAM di sistema"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "RAM di sistema: Organon {0}, altre app {1}, libera {2}"
+
+msgid "System usage"
+msgstr "Utilizzo del sistema"
 
 msgid "Tab"
 msgstr "Scheda"

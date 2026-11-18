@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "CPU 受限"
 
+msgid "CPU: {cpu} in use"
+msgstr "CPU：已使用 {cpu}"
+
 msgid "Create"
 msgstr "创建"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "发现并连接你网络中的开发服务器。"
+
+msgid "Disk"
+msgstr "磁盘"
 
 msgid "Disk version"
 msgstr "磁盘版本"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "内存受限"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "内存：已使用 {memoryUsed}，共 {memoryTotal}"
+
 msgid "Merge"
 msgstr "合并"
 
@@ -11292,6 +11301,9 @@ msgstr "请先退出源浏览器，让它把登录信息写入磁盘。系统会
 msgid "Quote"
 msgstr "引用"
 
+msgid "RAM"
+msgstr "内存"
+
 msgid "Random icon"
 msgstr "随机图标"
 
@@ -13835,6 +13847,9 @@ msgstr "因使用上限而停止"
 msgid "Stopped moving {name}"
 msgstr "已停止移动 {name}"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "存储：已使用 {storageUsed}，共 {storageTotal}"
+
 msgid "Strikethrough"
 msgstr "删除线"
 
@@ -14040,6 +14055,9 @@ msgstr "系统RAM占比"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "系统RAM：Organon {0}，其他应用{1}，空闲{2}"
+
+msgid "System usage"
+msgstr "系统使用情况"
 
 msgid "Tab"
 msgstr "标签页"

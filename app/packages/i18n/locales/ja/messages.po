@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "CPU 不足"
 
+msgid "CPU: {cpu} in use"
+msgstr "CPU: {cpu} 使用中"
+
 msgid "Create"
 msgstr "作成"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "ネットワーク上の開発サーバーを検出して接続します。"
+
+msgid "Disk"
+msgstr "ディスク"
 
 msgid "Disk version"
 msgstr "ディスク上のバージョン"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "メモリ不足気味"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "メモリ: {memoryTotal} 中 {memoryUsed} 使用中"
+
 msgid "Merge"
 msgstr "マージ"
 
@@ -11292,6 +11301,9 @@ msgstr "ログイン情報をディスクに保存させるため、先に元の
 msgid "Quote"
 msgstr "引用"
 
+msgid "RAM"
+msgstr "RAM"
+
 msgid "Random icon"
 msgstr "ランダムなアイコン"
 
@@ -13835,6 +13847,9 @@ msgstr "使用量の上限により停止"
 msgid "Stopped moving {name}"
 msgstr "{name} の移動を停止しました"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "ストレージ: {storageTotal} 中 {storageUsed} 使用中"
+
 msgid "Strikethrough"
 msgstr "取り消し線"
 
@@ -14040,6 +14055,9 @@ msgstr "システムRAMシェア"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "システムRAM: Organon{0}、他のアプリ{1}、空き{2}"
+
+msgid "System usage"
+msgstr "システム使用状況"
 
 msgid "Tab"
 msgstr "タブ"

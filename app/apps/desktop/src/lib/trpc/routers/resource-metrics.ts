@@ -1,4 +1,5 @@
 import { collectResourceMetrics } from "main/lib/resource-metrics";
+import { createSystemUsageSampler } from "main/lib/resource-metrics/system-usage";
 import { z } from "zod";
 import { publicProcedure, router } from "..";
 import {
@@ -15,7 +16,10 @@ const getSnapshotInputSchema = z
 	.optional();
 
 export const createResourceMetricsRouter = () => {
+	const sampleSystemUsage = createSystemUsageSampler();
 	return router({
+		/** CPU, memory and storage of the whole machine, for the sidebar footer. */
+		getSystemUsage: publicProcedure.query(() => sampleSystemUsage()),
 		getSnapshot: publicProcedure
 			.input(getSnapshotInputSchema)
 			.output(resourceMetricsSnapshotSchema)

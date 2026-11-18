@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "Упирается в CPU"
 
+msgid "CPU: {cpu} in use"
+msgstr "ЦП: занято {cpu}"
+
 msgid "Create"
 msgstr "Создать"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "Находить серверы разработки в вашей сети и подключаться к ним."
+
+msgid "Disk"
+msgstr "Диск"
 
 msgid "Disk version"
 msgstr "Версия на диске"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "Упирается в память"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "Память: занято {memoryUsed} из {memoryTotal}"
+
 msgid "Merge"
 msgstr "Объединить"
 
@@ -11292,6 +11301,9 @@ msgstr "Сначала закройте исходный браузер, что�
 msgid "Quote"
 msgstr "Цитата"
 
+msgid "RAM"
+msgstr "ОЗУ"
+
 msgid "Random icon"
 msgstr "Случайный значок"
 
@@ -13835,6 +13847,9 @@ msgstr "Остановлено лимитом использования"
 msgid "Stopped moving {name}"
 msgstr "Перенос {name} остановлен"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "Хранилище: занято {storageUsed} из {storageTotal}"
+
 msgid "Strikethrough"
 msgstr "Зачёркнутый"
 
@@ -14040,6 +14055,9 @@ msgstr "Доля системной RAM"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "Системная RAM: Organon {0}, другие приложения {1}, свободно {2}"
+
+msgid "System usage"
+msgstr "Использование системы"
 
 msgid "Tab"
 msgstr "Вкладка"
