@@ -223,9 +223,25 @@ Typical flow:
           answered "File is in a directory that is denied". With `Edit(!*/)` after `Edit(./**)`,
           carve-outs by file name work, so the rules use names only: tests by their test name,
           reports and docs as Markdown.
-- [ ] 3. Owner adds the five agents in Settings › Agents. Then open each once in a workspace and
+- [x] 3. Owner adds the five agents in Settings › Agents. Then open each once in a workspace and
       confirm the startup header shows `@<role>`. In the Deployer, ask it to run `ssh -V` and confirm
-      Claude Code shows a permission prompt, not a refusal, then answer no.
+      Claude Code shows a permission prompt, not a refusal, then answer no. Done 2026-11-18 by Claude
+      at the owner's request:
+      - The five agents were added through the installed app's own form (Settings › Agent commands ›
+        Add agent › Custom agent…), with real mouse and keyboard input through macOS. The release
+        build strips `--remote-debugging-port`
+        ([setup.ts L104-L114](https://github.com/viko-nexus/organon/blob/b00eee217/app/apps/desktop/src/lib/electron-app/factories/app/setup.ts#L104-L114)),
+        so CDP was not used and that guard was left alone.
+      - A read-only query of the host database (`host_agent_configs`) shows all five rows with
+        command `claude`, args `--dangerously-skip-permissions --agent <role> --settings
+        /Users/eksa/.claude/roles/<role>.settings.json`, resume args `--resume` and fork args
+        `--resume {sessionId} --fork-session`.
+      - The same command, run interactively in a terminal (tmux) in a throwaway repo, shows
+        `@developer`, `@product`, `@analyst`, `@tester` and `@deployer` in the header with "bypass
+        permissions on". In the Deployer, `ssh -V` brought up "Permission rule Bash(ssh *) requires
+        confirmation for this command. Do you want to proceed?"; answered No, it did not run.
+      - Not checked: launching a role from inside an Organon workspace. That would have meant opening
+        an agent in one of the owner's real projects; the first trial use covers it.
 - [ ] 4. One-week trial, 2026-11-19 to 2026-11-26.
       - All five roles on real work, at least two tasks each, in Organon and at least one other
         project.
