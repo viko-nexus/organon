@@ -4946,6 +4946,9 @@ msgstr "이 호스트에서 새 worktree 워크스페이스의 기본 위치입�
 msgid "Default model"
 msgstr "기본 모델"
 
+msgid "Default zoom"
+msgstr "기본 확대/축소"
+
 msgid "Delete"
 msgstr "삭제"
 
@@ -10593,6 +10596,9 @@ msgstr "페이지"
 
 msgid "Pages could not be loaded"
 msgstr "페이지를 불러오지 못했습니다"
+
+msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
+msgstr "인앱 브라우저의 페이지가 이 배율로 열립니다. 직접 확대/축소한 사이트는 자체 배율을 유지합니다."
 
 msgid "Pages this agent is watching for comments"
 msgstr "이 에이전트가 댓글을 감시 중인 페이지"

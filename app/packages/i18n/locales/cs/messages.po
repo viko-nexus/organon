@@ -4946,6 +4946,9 @@ msgstr "Výchozí umístění nových pracovních prostorů s worktree na tomto 
 msgid "Default model"
 msgstr "Výchozí model"
 
+msgid "Default zoom"
+msgstr "Výchozí přiblížení"
+
 msgid "Delete"
 msgstr "Smazat"
 
@@ -10593,6 +10596,9 @@ msgstr "Stránky"
 
 msgid "Pages could not be loaded"
 msgstr "Stránky se nepodařilo načíst"
+
+msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
+msgstr "Stránky v prohlížeči aplikace se otevírají s tímto přiblížením. Web, který přiblížíte ručně, si ponechá vlastní přiblížení."
 
 msgid "Pages this agent is watching for comments"
 msgstr "Stránky, které tento agent sleduje kvůli komentářům"

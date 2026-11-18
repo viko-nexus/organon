@@ -264,6 +264,8 @@ export const settings = sqliteTable("settings", {
 	worktreeBaseDir: text("worktree_base_dir"),
 	openLinksInApp: integer("open_links_in_app", { mode: "boolean" }),
 	browserHomepageUrl: text("browser_homepage_url"),
+	/** Zoom factor for pages in the in-app browser; null means 1 (100%). */
+	browserDefaultZoom: real("browser_default_zoom"),
 	defaultEditor: text("default_editor").$type<ExternalApp>(),
 	exposeHostServiceViaRelay: integer("expose_host_service_via_relay", {
 		mode: "boolean",

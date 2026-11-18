@@ -4946,6 +4946,9 @@ msgstr "Ubicación predeterminada de los espacios de trabajo con worktree nuevos
 msgid "Default model"
 msgstr "Modelo predeterminado"
 
+msgid "Default zoom"
+msgstr "Zoom predeterminado"
+
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -10593,6 +10596,9 @@ msgstr "Páginas"
 
 msgid "Pages could not be loaded"
 msgstr "No se pudieron cargar las páginas"
+
+msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
+msgstr "Las páginas del navegador integrado se abren con este zoom. Un sitio al que le cambies el zoom a mano conserva el suyo."
 
 msgid "Pages this agent is watching for comments"
 msgstr "Páginas cuyos comentarios observa este agente"

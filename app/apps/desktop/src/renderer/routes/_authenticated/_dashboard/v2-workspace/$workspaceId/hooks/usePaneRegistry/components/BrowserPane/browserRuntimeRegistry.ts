@@ -99,6 +99,19 @@ function withoutHash(url: string): string | null {
 /** Page-zoom bounds and step for a browser pane (1 = 100%). */
 export const BROWSER_ZOOM = Object.freeze({ min: 0.25, max: 5, step: 0.1 });
 
+const clampZoom = (factor: number): number =>
+	Math.min(BROWSER_ZOOM.max, Math.max(BROWSER_ZOOM.min, factor));
+
+/** Zoom is per origin; pages without one (about:blank, data:) are left alone. */
+function originOf(url: string): string | null {
+	try {
+		const { origin } = new URL(url);
+		return origin === "null" ? null : origin;
+	} catch {
+		return null;
+	}
+}
+
 type BrowserZoomDirection = "in" | "out" | "reset";
 
 type BrowserIpcClient = Pick<
@@ -125,6 +138,11 @@ export class BrowserRuntimeRegistryImpl {
 	// screenshots hang and input hit-testing goes stale — and exempt from
 	// hidden-webview eviction so the guest isn't destroyed mid-session.
 	private agentActivePaneIds = new Set<string>();
+	// Settings > Browser > Default zoom. Chromium has no default zoom for a
+	// <webview>, so each page is set to it after it commits.
+	private defaultZoomFactor = 1;
+	// Origins the user zoomed by hand; their zoom wins over the default.
+	private manuallyZoomedOrigins = new Set<string>();
 
 	private getListeners(paneId: string): Set<() => void> {
 		let set = this.listenersByPaneId.get(paneId);
@@ -456,7 +474,7 @@ export class BrowserRuntimeRegistryImpl {
 				isLoading: false,
 			});
 			this.refreshNavState(paneId);
-			this.refreshZoomState(paneId);
+			this.applyDefaultZoom(paneId);
 		};
 
 		const handleDidNavigateInPage = (e: Electron.DidNavigateInPageEvent) => {
@@ -872,22 +890,50 @@ export class BrowserRuntimeRegistryImpl {
 			});
 	}
 
+	/** Zoom chosen by the user for this pane's page; it sticks to the page's origin. */
 	setZoomFactor(paneId: string, factor: number): void {
 		const entry = this.entries.get(paneId);
 		if (!entry) return;
-		const clamped = Math.min(
-			BROWSER_ZOOM.max,
-			Math.max(BROWSER_ZOOM.min, factor),
-		);
+		const clamped = clampZoom(factor);
+		const origin = originOf(entry.state.currentUrl);
+		if (origin) {
+			if (clamped === this.defaultZoomFactor) {
+				this.manuallyZoomedOrigins.delete(origin);
+			} else {
+				this.manuallyZoomedOrigins.add(origin);
+			}
+		}
 		entry.webview.setZoomFactor(clamped);
 		this.setState(paneId, { zoomFactor: clamped });
+	}
+
+	/** Applies Settings > Browser > Default zoom to open pages the user has not zoomed. */
+	setDefaultZoomFactor(factor: number): void {
+		const next = clampZoom(factor);
+		if (next === this.defaultZoomFactor) return;
+		this.defaultZoomFactor = next;
+		for (const paneId of this.entries.keys()) this.applyDefaultZoom(paneId);
+	}
+
+	private applyDefaultZoom(paneId: string): void {
+		const entry = this.entries.get(paneId);
+		if (!entry) return;
+		const origin = originOf(entry.state.currentUrl);
+		if (origin && !this.manuallyZoomedOrigins.has(origin)) {
+			try {
+				if (entry.webview.getZoomFactor() !== this.defaultZoomFactor) {
+					entry.webview.setZoomFactor(this.defaultZoomFactor);
+				}
+			} catch {}
+		}
+		this.refreshZoomState(paneId);
 	}
 
 	stepZoom(paneId: string, direction: BrowserZoomDirection): void {
 		const entry = this.entries.get(paneId);
 		if (!entry) return;
 		if (direction === "reset") {
-			this.setZoomFactor(paneId, 1);
+			this.setZoomFactor(paneId, this.defaultZoomFactor);
 			return;
 		}
 		// Zoom is per-origin, so another pane on the same origin may have moved

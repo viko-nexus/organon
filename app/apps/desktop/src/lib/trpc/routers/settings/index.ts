@@ -594,6 +594,28 @@ export const createSettingsRouter = () => {
 				return { success: true };
 			}),
 
+		getBrowserDefaultZoom: publicProcedure.query(() => {
+			const row = getSettings();
+			return row.browserDefaultZoom ?? 1;
+		}),
+
+		setBrowserDefaultZoom: publicProcedure
+			.input(z.object({ zoomFactor: z.number().min(0.25).max(5) }))
+			.mutation(({ input }) => {
+				// Target the row getSettings() reads: legacy DBs can hold a non-1 id.
+				const { id } = getSettings();
+				localDb
+					.insert(settings)
+					.values({ id, browserDefaultZoom: input.zoomFactor })
+					.onConflictDoUpdate({
+						target: settings.id,
+						set: { browserDefaultZoom: input.zoomFactor },
+					})
+					.run();
+
+				return { success: true };
+			}),
+
 		getDefaultEditor: publicProcedure.query(() => {
 			const row = getSettings();
 			return row.defaultEditor ?? null;

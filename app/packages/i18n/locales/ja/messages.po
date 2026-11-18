@@ -4946,6 +4946,9 @@ msgstr "このホストの新規ワークツリーワークスペースの既定
 msgid "Default model"
 msgstr "デフォルトのモデル"
 
+msgid "Default zoom"
+msgstr "デフォルトのズーム"
+
 msgid "Delete"
 msgstr "削除"
 
@@ -10593,6 +10596,9 @@ msgstr "ページ"
 
 msgid "Pages could not be loaded"
 msgstr "ページを読み込めませんでした"
+
+msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
+msgstr "アプリ内ブラウザのページはこのズームで開きます。手動でズームしたサイトはそのズームを保ちます。"
 
 msgid "Pages this agent is watching for comments"
 msgstr "このエージェントがコメントを監視しているページ"

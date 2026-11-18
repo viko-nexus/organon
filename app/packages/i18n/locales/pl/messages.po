@@ -4946,6 +4946,9 @@ msgstr "Domyślna lokalizacja nowych obszarów roboczych opartych na worktree na
 msgid "Default model"
 msgstr "Domyślny model"
 
+msgid "Default zoom"
+msgstr "Domyślne powiększenie"
+
 msgid "Delete"
 msgstr "Usuń"
 
@@ -10593,6 +10596,9 @@ msgstr "Strony"
 
 msgid "Pages could not be loaded"
 msgstr "Nie udało się załadować stron"
+
+msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
+msgstr "Strony we wbudowanej przeglądarce otwierają się z tym powiększeniem. Witryna powiększona ręcznie zachowuje własne powiększenie."
 
 msgid "Pages this agent is watching for comments"
 msgstr "Strony, które ten agent obserwuje pod kątem komentarzy"
