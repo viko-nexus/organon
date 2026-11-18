@@ -94,6 +94,19 @@ webhook section.
       `automationErrorCode`, and `integration.connectionStatus` answers with no connections.
       Checked in the dev app over CDP (sidebar, empty state, editor, trigger menu, "Run now" on an
       empty automation).
-- [ ] 6. End-to-end check in the dev app over CDP: create an automation, "Run now", a due schedule,
-      a missed run. Each must show a workspace with the agent started and a run row.
+- [x] 6. End-to-end check in the dev app over CDP: create an automation, "Run now", a due schedule,
+      a missed run. Each must show a workspace with the agent started and a run row. Done
+      2026-11-18 on project `smoke-repo` with Claude Code:
+      - "Run now": run `dispatched`, workspace on branch `e2e-check-2026-11-18-01-55-08` in the
+        sidebar's `automation` folder, Claude got the trigger block and the prompt and answered.
+      - Due schedule (daily at 09:59 GMT+8): fired at 01:59:51 UTC for `scheduled_for` 01:59:00,
+        new workspace, agent answered, next run moved to the next day.
+      - Missed run (due 10:03, Organon stopped, restarted at 10:14): one `skipped_offline` row with
+        `host_offline` and no workspace; next run moved to the next day; the sidebar showed one
+        failure.
+      - Found and fixed in `5b3c6d8ac`: the run history did not refresh after a scheduled run,
+        because the renderer waits for realtime nudges. The local API now serves the nudge socket;
+        after the fix a "Run now" appeared in the open run history without a reload.
+      - Cleanup: the three workspaces were deleted from the sidebar with their branches, and the
+        automation archived and deleted; the automation tables are empty again.
 - [ ] 7. Decision entry, roadmap tick, build and install.
