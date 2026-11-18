@@ -25,6 +25,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@organon/ui/dropdown-menu";
+import { Switch } from "@organon/ui/switch";
 import { cn } from "@organon/ui/utils";
 import { Plus, Wrench } from "lucide-react";
 import { useMemo } from "react";
@@ -34,6 +35,15 @@ import {
 	SettingsListSidebar,
 	settingsListItemClass,
 } from "../../../../../components/SettingsListSidebar";
+import {
+	type AgentListRow,
+	type BarPresetLike,
+	groupAgentConfigs,
+	mergeSubsetOrder,
+	sameDragBucket,
+} from "../../utils/agent-list-groups";
+
+type AgentRow = AgentListRow<HostAgentConfig>;
 
 interface AgentsSettingsSidebarProps {
 	configs: HostAgentConfig[];
@@ -43,6 +53,11 @@ interface AgentsSettingsSidebarProps {
 	onAddAgent: (preset: HostAgentPreset) => void;
 	onCreateCustomAgent: () => void;
 	onReorder: (orderedIds: string[]) => void;
+	/** Terminal presets, for which agents the workspace bar shows. */
+	barPresets: readonly BarPresetLike[];
+	onToggleBar: (config: HostAgentConfig, visible: boolean) => void;
+	/** An agent shown in the bar was dragged onto another shown agent. */
+	onMoveInBar: (moved: HostAgentConfig, target: HostAgentConfig) => void;
 	onResetToDefaults: () => void;
 	isAdding: boolean;
 	isResetting: boolean;
@@ -56,12 +71,20 @@ export function AgentsSettingsSidebar({
 	onAddAgent,
 	onCreateCustomAgent,
 	onReorder,
+	barPresets,
+	onToggleBar,
+	onMoveInBar,
 	onResetToDefaults,
 	isAdding,
 	isResetting,
 }: AgentsSettingsSidebarProps) {
 	const { t } = useLingui();
-	const sortableIds = useMemo(() => configs.map((c) => c.id), [configs]);
+	const groups = useMemo(
+		() => groupAgentConfigs(configs, barPresets),
+		[configs, barPresets],
+	);
+	const rows = useMemo(() => [...groups.roles, ...groups.providers], [groups]);
+	const sortableIds = useMemo(() => rows.map((row) => row.config.id), [rows]);
 
 	const sensors = useSensors(
 		useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
@@ -71,13 +94,30 @@ export function AgentsSettingsSidebar({
 		useSensor(KeyboardSensor),
 	);
 
+	// Rows move only within their own bucket (same group, same bar
+	// visibility): shown agents reorder the bar, hidden ones the agent list.
 	const handleDragEnd = (event: DragEndEvent) => {
 		const { active, over } = event;
 		if (!over || active.id === over.id) return;
-		const oldIndex = sortableIds.indexOf(String(active.id));
-		const newIndex = sortableIds.indexOf(String(over.id));
-		if (oldIndex < 0 || newIndex < 0) return;
-		onReorder(arrayMove(sortableIds, oldIndex, newIndex));
+		const moved = rows.find((row) => row.config.id === String(active.id));
+		const target = rows.find((row) => row.config.id === String(over.id));
+		if (!moved || !target || !sameDragBucket(moved, target)) return;
+		if (moved.shownInBar) {
+			onMoveInBar(moved.config, target.config);
+			return;
+		}
+		const bucket = rows.filter((row) => sameDragBucket(row, moved));
+		const reordered = arrayMove(
+			bucket,
+			bucket.indexOf(moved),
+			bucket.indexOf(target),
+		);
+		onReorder(
+			mergeSubsetOrder(
+				configs.map((config) => config.id),
+				reordered.map((row) => row.config.id),
+			),
+		);
 	};
 
 	const listHeader = (
@@ -141,17 +181,24 @@ export function AgentsSettingsSidebar({
 					listHeader={listHeader}
 					groups={[
 						{
-							id: "all",
+							id: "roles",
 							title: t({
-								message: "Agents",
+								message: "Roles",
 							}),
-							rows: configs,
+							rows: groups.roles,
+						},
+						{
+							id: "providers",
+							title: t({
+								message: "Providers",
+							}),
+							rows: groups.providers,
 						},
 					]}
 					filterRow={(row, q) =>
-						row.label.toLowerCase().includes(q.toLowerCase())
+						row.config.label.toLowerCase().includes(q.toLowerCase())
 					}
-					getRowKey={(row) => row.id}
+					getRowKey={(row) => row.config.id}
 					emptyLabel={t({
 						message: "No agents yet.",
 					})}
@@ -163,8 +210,9 @@ export function AgentsSettingsSidebar({
 					renderRow={(row) => (
 						<AgentSidebarRow
 							row={row}
-							isActive={row.id === selectedAgentId}
-							onSelect={() => onSelectAgent(row.id)}
+							isActive={row.config.id === selectedAgentId}
+							onSelect={() => onSelectAgent(row.config.id)}
+							onToggleBar={(visible) => onToggleBar(row.config, visible)}
 						/>
 					)}
 				/>
@@ -174,12 +222,19 @@ export function AgentsSettingsSidebar({
 }
 
 interface AgentSidebarRowProps {
-	row: HostAgentConfig;
+	row: AgentRow;
 	isActive: boolean;
 	onSelect: () => void;
+	onToggleBar: (visible: boolean) => void;
 }
 
-function AgentSidebarRow({ row, isActive, onSelect }: AgentSidebarRowProps) {
+function AgentSidebarRow({
+	row,
+	isActive,
+	onSelect,
+	onToggleBar,
+}: AgentSidebarRowProps) {
+	const { config, shownInBar } = row;
 	const { t } = useLingui();
 	const {
 		setNodeRef,
@@ -189,7 +244,7 @@ function AgentSidebarRow({ row, isActive, onSelect }: AgentSidebarRowProps) {
 		isDragging,
 		transform,
 		transition,
-	} = useSortable({ id: row.id });
+	} = useSortable({ id: config.id });
 
 	return (
 		<div
@@ -204,15 +259,26 @@ function AgentSidebarRow({ row, isActive, onSelect }: AgentSidebarRowProps) {
 			<button
 				type="button"
 				onClick={onSelect}
-				className={settingsListItemClass(isActive, "gap-2 w-full text-left")}
+				className={settingsListItemClass(
+					isActive,
+					"gap-2 w-full text-left pr-16",
+				)}
 			>
 				<AgentIcon
-					iconId={row.iconId}
-					presetId={row.presetId}
+					iconId={config.iconId}
+					presetId={config.presetId}
 					className="size-4"
 				/>
-				<span className="truncate flex-1">{row.label}</span>
+				<span className="truncate flex-1">{config.label}</span>
 			</button>
+			<Switch
+				checked={shownInBar}
+				onCheckedChange={onToggleBar}
+				className="absolute right-7 top-1/2 -translate-y-1/2 scale-75"
+				aria-label={t({
+					message: `Show ${config.label} in the workspace bar`,
+				})}
+			/>
 			<button
 				type="button"
 				ref={setActivatorNodeRef}

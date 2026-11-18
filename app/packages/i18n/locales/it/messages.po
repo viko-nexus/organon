@@ -11189,6 +11189,9 @@ msgstr "Proprietà"
 msgid "Provide either id or slug"
 msgstr "Fornisci un id oppure uno slug"
 
+msgid "Providers"
+msgstr "Fornitori"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Il provisioning non è riuscito e la sandbox è stata smontata. Non è in esecuzione nulla e questo workspace non può essere aperto. Creane uno nuovo per riprovare."
 
@@ -12330,6 +12333,9 @@ msgstr "Ruolo di {0}"
 msgid "Role updated"
 msgstr "Ruolo aggiornato"
 
+msgid "Roles"
+msgstr "Ruoli"
+
 msgid "Rotate"
 msgstr "Ruota"
 
@@ -13188,6 +13194,10 @@ msgstr "Scorciatoia già in uso"
 
 msgid "Show"
 msgstr "Mostra"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "Mostra {0} nella barra del workspace"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"

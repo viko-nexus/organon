@@ -171,6 +171,13 @@ Owner, in Settings › Agents › Add agent, one entry per role:
 | Resume args | `--resume` |
 | Fork args | `--resume {sessionId} --fork-session` |
 
+Settings › Agent commands lists role agents (any agent whose arguments include `--agent`) under
+**Roles** and the rest under **Providers**. Each row has a switch that shows or hides the agent in
+the workspace presets bar: it is the same `pinnedToBar` flag as the eye toggle in the bar's
+"Manage Terminal Scripts" menu. In each group the agents shown in the bar come first, in bar order.
+Dragging a shown agent moves it in the bar too; dragging a hidden one changes the agent order.
+Added 2026-11-18 on branch `feat/agent-list-roles`.
+
 Typical flow:
 1. Product writes the spec, with the Business Analyst first when data or a process needs working out.
 2. The Developer builds it and opens a PR.

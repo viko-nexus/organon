@@ -11189,6 +11189,9 @@ msgstr "プロパティ"
 msgid "Provide either id or slug"
 msgstr "idまたはslugのいずれかを指定してください"
 
+msgid "Providers"
+msgstr "プロバイダー"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "プロビジョニングに失敗し、サンドボックスは破棄されました。何も実行されておらず、このワークスペースは開けません。新しく作成してやり直してください。"
 
@@ -12330,6 +12333,9 @@ msgstr "{0} の役割"
 msgid "Role updated"
 msgstr "ロールを更新しました"
 
+msgid "Roles"
+msgstr "ロール"
+
 msgid "Rotate"
 msgstr "回転"
 
@@ -13188,6 +13194,10 @@ msgstr "ショートカットは使用中です"
 
 msgid "Show"
 msgstr "表示"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "{0} をワークスペースバーに表示"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"

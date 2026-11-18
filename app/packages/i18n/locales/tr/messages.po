@@ -11189,6 +11189,9 @@ msgstr "Özellikler"
 msgid "Provide either id or slug"
 msgstr "id veya slug değerlerinden birini sağlayın"
 
+msgid "Providers"
+msgstr "Sağlayıcılar"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Sağlama başarısız oldu ve sandbox kaldırıldı. Hiçbir şey çalışmıyor ve bu çalışma alanı açılamaz. Yeniden denemek için yeni bir tane oluşturun."
 
@@ -12330,6 +12333,9 @@ msgstr "{0} için rol"
 msgid "Role updated"
 msgstr "Rol güncellendi"
 
+msgid "Roles"
+msgstr "Roller"
+
 msgid "Rotate"
 msgstr "Döndür"
 
@@ -13188,6 +13194,10 @@ msgstr "Kısayol zaten kullanımda"
 
 msgid "Show"
 msgstr "Göster"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "{0} öğesini çalışma alanı çubuğunda göster"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"

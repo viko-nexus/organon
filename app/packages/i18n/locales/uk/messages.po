@@ -11183,6 +11183,9 @@ msgstr "Властивості"
 msgid "Provide either id or slug"
 msgstr "Укажіть id або slug"
 
+msgid "Providers"
+msgstr "Провайдери"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Розгортання не вдалося, і пісочницю видалено. Нічого не запущено, і цей робочий простір не можна відкрити. Створіть новий, щоб спробувати знову."
 
@@ -12324,6 +12327,9 @@ msgstr "Роль для {0}"
 msgid "Role updated"
 msgstr "Роль оновлено"
 
+msgid "Roles"
+msgstr "Ролі"
+
 msgid "Rotate"
 msgstr "Повернути"
 
@@ -13182,6 +13188,10 @@ msgstr "Комбінація клавіш уже використовуєтьс�
 
 msgid "Show"
 msgstr "Показати"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "Показувати {0} на панелі робочого простору"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"

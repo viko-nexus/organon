@@ -11189,6 +11189,9 @@ msgstr "Свойства"
 msgid "Provide either id or slug"
 msgstr "Укажите id или slug"
 
+msgid "Providers"
+msgstr "Провайдеры"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Создание не удалось, песочница снесена. Ничего не работает, и эту рабочую область нельзя открыть. Создайте новую, чтобы попробовать снова."
 
@@ -12330,6 +12333,9 @@ msgstr "Роль для {0}"
 msgid "Role updated"
 msgstr "Роль обновлена"
 
+msgid "Roles"
+msgstr "Роли"
+
 msgid "Rotate"
 msgstr "Повернуть"
 
@@ -13188,6 +13194,10 @@ msgstr "Сочетание уже используется"
 
 msgid "Show"
 msgstr "Показать"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "Показывать {0} на панели рабочей области"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"

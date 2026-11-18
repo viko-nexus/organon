@@ -11189,6 +11189,9 @@ msgstr "Thuộc tính"
 msgid "Provide either id or slug"
 msgstr "Hãy cung cấp id hoặc slug"
 
+msgid "Providers"
+msgstr "Nhà cung cấp"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Việc cấp phát thất bại và sandbox đã bị dỡ bỏ. Không có gì đang chạy và không thể mở workspace này. Hãy tạo cái mới để thử lại."
 
@@ -12330,6 +12333,9 @@ msgstr "Vai trò của {0}"
 msgid "Role updated"
 msgstr "Đã cập nhật vai trò"
 
+msgid "Roles"
+msgstr "Vai trò"
+
 msgid "Rotate"
 msgstr "Xoay"
 
@@ -13188,6 +13194,10 @@ msgstr "Phím tắt đã được dùng"
 
 msgid "Show"
 msgstr "Hiện"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "Hiển thị {0} trên thanh workspace"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"

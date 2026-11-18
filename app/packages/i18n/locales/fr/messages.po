@@ -11189,6 +11189,9 @@ msgstr "Propriétés"
 msgid "Provide either id or slug"
 msgstr "Fournissez soit un id, soit un slug"
 
+msgid "Providers"
+msgstr "Fournisseurs"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Le provisionnement a échoué et le bac à sable a été démantelé. Rien ne tourne, et cet espace de travail ne peut pas être ouvert. Créez-en un nouveau pour réessayer."
 
@@ -12330,6 +12333,9 @@ msgstr "Rôle de {0}"
 msgid "Role updated"
 msgstr "Rôle mis à jour"
 
+msgid "Roles"
+msgstr "Rôles"
+
 msgid "Rotate"
 msgstr "Faire pivoter"
 
@@ -13188,6 +13194,10 @@ msgstr "Raccourci déjà utilisé"
 
 msgid "Show"
 msgstr "Afficher"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "Afficher {0} dans la barre de l’espace de travail"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"

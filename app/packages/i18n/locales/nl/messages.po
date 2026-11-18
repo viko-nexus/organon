@@ -11189,6 +11189,9 @@ msgstr "Eigenschappen"
 msgid "Provide either id or slug"
 msgstr "Geef een id of een slug op"
 
+msgid "Providers"
+msgstr "Aanbieders"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Het provisioneren is mislukt en de sandbox is afgebroken. Er draait niets en deze werkruimte kan niet worden geopend. Maak een nieuwe aan om het opnieuw te proberen."
 
@@ -12330,6 +12333,9 @@ msgstr "Rol voor {0}"
 msgid "Role updated"
 msgstr "Rol bijgewerkt"
 
+msgid "Roles"
+msgstr "Rollen"
+
 msgid "Rotate"
 msgstr "Draaien"
 
@@ -13188,6 +13194,10 @@ msgstr "Sneltoets al in gebruik"
 
 msgid "Show"
 msgstr "Tonen"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "{0} tonen in de werkruimtebalk"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"

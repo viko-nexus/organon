@@ -7,6 +7,7 @@ import {
 } from "@organon/shared/host-agent-presets";
 import { Skeleton } from "@organon/ui/skeleton";
 import { toast } from "@organon/ui/sonner";
+import { useLiveQuery } from "@tanstack/react-db";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Bot } from "lucide-react";
@@ -32,6 +33,7 @@ import {
 	type CreateCustomAgentInput,
 	NewCustomAgentDetail,
 } from "./components/NewCustomAgentDetail";
+import { linkedPresets, planBarMove } from "./utils/agent-list-groups";
 
 const KNOWN_PRESETS: HostAgentPreset[] = HOST_AGENT_PRESETS.map((preset) => ({
 	...preset,
@@ -129,6 +131,40 @@ export function V2AgentsSettings({
 
 	const setupAgentMutation = electronTrpc.settings.setupAgent.useMutation();
 	const collections = useCollections();
+
+	// The same rows and `pinnedToBar` flag the workspace presets bar uses, so a
+	// switch here and the eye toggle in the bar's menu stay one setting.
+	const { data: barPresets = [] } = useLiveQuery(
+		(query) => query.from({ v2TerminalPresets: collections.v2TerminalPresets }),
+		[collections],
+	);
+
+	const handleToggleBar = (config: HostAgentConfig, visible: boolean) => {
+		const linked = linkedPresets(config, [
+			...collections.v2TerminalPresets.values(),
+		]);
+		if (linked.length === 0) {
+			// No preset yet (e.g. a built-in agent never added to the bar).
+			if (visible) insertLinkedTerminalPreset(collections, config);
+			return;
+		}
+		for (const preset of linked) {
+			collections.v2TerminalPresets.update(preset.id, (draft) => {
+				draft.pinnedToBar = visible;
+			});
+		}
+	};
+
+	const handleMoveInBar = (moved: HostAgentConfig, target: HostAgentConfig) => {
+		const updates = planBarMove(moved, target, [
+			...collections.v2TerminalPresets.values(),
+		]);
+		for (const { presetId, tabOrder } of updates) {
+			collections.v2TerminalPresets.update(presetId, (draft) => {
+				draft.tabOrder = tabOrder;
+			});
+		}
+	};
 
 	const addMutation = useMutation({
 		mutationFn: async (preset: HostAgentPreset) => {
@@ -362,6 +398,9 @@ export function V2AgentsSettings({
 					onAddAgent={(preset) => addMutation.mutate(preset)}
 					onCreateCustomAgent={() => setIsCreating(true)}
 					onReorder={(ids) => reorderMutation.mutate(ids)}
+					barPresets={barPresets}
+					onToggleBar={handleToggleBar}
+					onMoveInBar={handleMoveInBar}
 					onResetToDefaults={() => resetMutation.mutate()}
 					isAdding={addMutation.isPending}
 					isResetting={resetMutation.isPending}
