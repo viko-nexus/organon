@@ -864,6 +864,9 @@ msgstr "{label}-toegang tot {pluginName}"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} is daarna weer niet ingesteld. In je werkruimtes verandert niets: je script en de login die het bijhoudt blijven staan tot je ze verwijdert."
 
+msgid "{label} is active"
+msgstr "{label} is actief"
+
 msgid "{label} is set to manual"
 msgstr "{label} gebruikt nu handmatig inloggen"
 
@@ -1572,14 +1575,14 @@ msgstr "Project toevoegen uit map..."
 msgid "Add prompt e.g. look for crashes in $sentry"
 msgstr "Voeg een prompt toe, bijv. zoek naar crashes in $sentry"
 
+msgid "Add provider"
+msgstr "Provider toevoegen"
+
 msgid "Add reaction…"
 msgstr "Reactie toevoegen…"
 
 msgid "Add repository"
 msgstr "Repository toevoegen"
-
-msgid "Add role"
-msgstr "Rol toevoegen"
 
 msgid "Add script"
 msgstr "Script toevoegen"
@@ -1671,9 +1674,6 @@ msgstr "{key} toegevoegd"
 msgid "Added 1 file to {where}"
 msgstr "1 bestand toegevoegd aan {where}"
 
-msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
-msgstr "Toegevoegd na de opdracht van {providerLabel}. De hervat- en fork-instellingen daarvan gelden."
-
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Alleen toegevoegd bij starten met een prompt, bijv. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 
@@ -1761,6 +1761,9 @@ msgstr "Agents in je cloudwerkruimtes kunnen dan met <0>--host</0> opdrachten op
 
 msgid "Agents in your pocket"
 msgstr "Agents in je broekzak"
+
+msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
+msgstr "Agents die op {providerLabel} draaien, gekozen via de pijl naast {providerLabel} in de werkruimtebalk. Kies op de pagina van een agent waar die draait."
 
 msgid "AI assistants"
 msgstr "AI-assistenten"
@@ -1970,6 +1973,9 @@ msgstr "Een agent is hier nog aan het werk. Probeer opnieuw om hem te stoppen en
 
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "Een agent richt deze omgeving in een cloudworkspace in (ongeveer 20 minuten of langer): hij installeert afhankelijkheden, schrijft de setupconfiguratie en vraagt om benodigde secrets. Onderbreek hem op elk moment, of neem het over in de workspace om de installatie zelf af te ronden."
+
+msgid "An agent, run by the providers you pick below"
+msgstr "Een agent, uitgevoerd door de providers die je hieronder kiest"
 
 msgid "An Anthropic API key."
 msgstr "Een Anthropic-API-sleutel."
@@ -3505,6 +3511,9 @@ msgstr "Code"
 msgid "Code block"
 msgstr "Codeblok"
 
+msgid "Code Reviewer"
+msgstr "Codereviewer"
+
 msgid "Collapse"
 msgstr "Inklappen"
 
@@ -4644,6 +4653,9 @@ msgstr "Maak een project om taken en cloudwerkruimtes te groeperen."
 msgid "Create a team"
 msgstr "Een team aanmaken"
 
+msgid "Create agent"
+msgstr "Agent maken"
+
 msgid "Create an automation from this prompt"
 msgstr "Automatisering maken van deze prompt"
 
@@ -4852,9 +4864,6 @@ msgstr "Cursorstijl"
 msgid "Custom"
 msgstr "Aangepast"
 
-msgid "Custom agent…"
-msgstr "Eigen agent…"
-
 msgid "Custom amount"
 msgstr "Eigen aantal"
 
@@ -4875,6 +4884,9 @@ msgstr "Prijs op maat"
 
 msgid "Custom provider"
 msgstr "Eigen provider"
+
+msgid "Custom provider…"
+msgstr "Aangepaste provider…"
 
 msgid "Custom themes"
 msgstr "Eigen thema's"
@@ -5057,8 +5069,8 @@ msgstr "Project verwijderen"
 msgid "Delete Project…"
 msgstr "Project verwijderen…"
 
-msgid "Delete role"
-msgstr "Rol verwijderen"
+msgid "Delete provider"
+msgstr "Provider verwijderen"
 
 msgid "Delete routine"
 msgstr "Routine verwijderen"
@@ -5957,9 +5969,6 @@ msgstr "Externe browser"
 msgid "extra ${used} of ${limit}"
 msgstr "extra ${used} van ${limit}"
 
-msgid "Extra arguments"
-msgstr "Extra argumenten"
-
 msgid "Extra GB-hours"
 msgstr "Extra GB-uren"
 
@@ -5992,9 +6001,6 @@ msgstr "Toevoegen van agent mislukt"
 
 msgid "Failed to add member"
 msgstr "Toevoegen van lid mislukt"
-
-msgid "Failed to add role"
-msgstr "Rol toevoegen mislukt"
 
 msgid "Failed to archive automation"
 msgstr "Automatisering archiveren mislukt"
@@ -8158,6 +8164,9 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Weergegeven"
 
+msgid "Listed in the menu of each provider it runs on, in the workspace bar."
+msgstr "Verschijnt in het menu van elke provider waarop hij draait, in de werkruimtebalk."
+
 msgid "Listening agents"
 msgstr "Luisterende agents"
 
@@ -8881,6 +8890,9 @@ msgstr "Een naam en een URL-vriendelijke slug. Beide zijn later te wijzigen."
 msgid "Name contains..."
 msgstr "Naam bevat..."
 
+msgid "Name it, then write its persona and pick its skills on its page."
+msgstr "Geef hem een naam en schrijf daarna op zijn pagina de persona en kies de skills."
+
 msgid "Name Not Resolved"
 msgstr "Naam niet omgezet"
 
@@ -8889,9 +8901,6 @@ msgstr "Naam bijgewerkt!"
 
 msgid "Name, email, or team"
 msgstr "Naam, e-mail of team"
-
-msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
-msgstr "Benoemde varianten van {providerLabel}. Elk voert de opdracht van {providerLabel} uit met eigen extra argumenten en wordt gekozen via de pijl naast {providerLabel} in de werkruimtebalk."
 
 msgid "Nameless Foreman"
 msgstr "Naamloze Voorman"
@@ -9172,6 +9181,9 @@ msgstr "Er is geen agent beschikbaar om de omgeving in te richten"
 
 msgid "No agent is configured on this host"
 msgstr "Er is geen agent geconfigureerd op deze host"
+
+msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
+msgstr "Er draait geen agent op {providerLabel}. Kies op de pagina van een agent, onder Agents, waar die draait."
 
 msgid "No agents match \"{q}\"."
 msgstr "Geen agents komen overeen met \"{q}\"."
@@ -9770,6 +9782,9 @@ msgstr "Niet aangemeld"
 
 msgid "not sorted"
 msgstr "niet gesorteerd"
+
+msgid "Not supported yet: {otherProviderNames}"
+msgstr "Nog niet ondersteund: {otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "Nog niet gesynchroniseerd"
@@ -11244,6 +11259,9 @@ msgstr "Eigenschappen"
 msgid "Provide either id or slug"
 msgstr "Geef een id of een slug op"
 
+msgid "Providers"
+msgstr "Providers"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Het provisioneren is mislukt en de sandbox is afgebroken. Er draait niets en deze werkruimte kan niet worden geopend. Maak een nieuwe aan om het opnieuw te proberen."
 
@@ -11828,11 +11846,11 @@ msgstr "{removedLabel} verwijderd."
 msgid "Removed from the merge queue"
 msgstr "Uit de mergewachtrij gehaald"
 
-msgid "Removes this agent from this device only."
-msgstr "Verwijdert deze agent alleen van dit apparaat."
+msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
+msgstr "Verwijdert hem van elke provider op dit apparaat. Zijn bestanden in de Claude-map blijven bestaan."
 
-msgid "Removes this role from {providerLabel} on this device."
-msgstr "Verwijdert deze rol van {providerLabel} op dit apparaat."
+msgid "Removes this provider from this device only."
+msgstr "Verwijdert deze provider alleen van dit apparaat."
 
 msgid "Removing member..."
 msgstr "Lid verwijderen..."
@@ -12384,21 +12402,12 @@ msgstr "Raket"
 msgid "Role"
 msgstr "Rol"
 
-msgid "Role arguments"
-msgstr "Rolargumenten"
-
 msgid "Role changed to {newRoleName}"
 msgstr "Rol gewijzigd naar {newRoleName}"
 
 #. placeholder {0}: member.name
 msgid "Role for {0}"
 msgstr "Rol voor {0}"
-
-msgid "Role name"
-msgstr "Rolnaam"
-
-msgid "Role of {providerLabel}"
-msgstr "Rol van {providerLabel}"
 
 msgid "Role reset to default"
 msgstr "Rol teruggezet naar standaard"
@@ -12543,9 +12552,6 @@ msgstr "Draaiende agents op dit profiel verliezen toegang."
 msgid "Running now"
 msgstr "Wordt nu uitgevoerd"
 
-msgid "Runs"
-msgstr "Voert uit"
-
 msgid "Runs a local command on your machine"
 msgstr "Voert een lokaal commando uit op je machine"
 
@@ -12560,6 +12566,9 @@ msgstr "Draait in de Organon-app op dat apparaat, dus bijwerken betekent de app 
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Runs komen in een werkruimte terecht. Bekijk de diff, merge wat goed is."
+
+msgid "Runs on"
+msgstr "Draait op"
 
 msgid "Runs that found no host online"
 msgstr "Runs die geen host online vonden"

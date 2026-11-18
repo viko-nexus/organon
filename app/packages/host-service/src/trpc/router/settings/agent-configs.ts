@@ -9,11 +9,12 @@ import { TRPCError } from "@trpc/server";
 import { asc, eq, inArray, or } from "drizzle-orm";
 import { z } from "zod";
 import type { HostDb } from "../../../db";
-import { hostAgentConfigs } from "../../../db/schema";
+import { hostAgentConfigs, hostRoles } from "../../../db/schema";
 import {
 	effectiveAgentRow,
 	planLegacyRoleAdoption,
 } from "../../../terminal-agents/agent-roles";
+import { planRoleKeyAdoption } from "../../../terminal-agents/role-providers";
 import { protectedProcedure, router } from "../../index";
 
 const promptTransportSchema = z.enum(["argv", "stdin"]);
@@ -44,6 +45,10 @@ export interface HostAgentConfig {
 	parentId: string | null;
 	/** The args a role adds after its provider's own; empty for providers. */
 	roleArgs: string[];
+	/** Set on a role row: the agent (`settings.roles`) it runs. */
+	roleKey: string | null;
+	/** False when the role's agent is switched off; true for providers. */
+	roleEnabled: boolean;
 }
 
 interface HostAgentConfigRow {
@@ -60,6 +65,7 @@ interface HostAgentConfigRow {
 	envJson: string;
 	displayOrder: number;
 	parentId: string | null;
+	roleKey: string | null;
 }
 
 function parseArgv(value: string): string[] {
@@ -99,6 +105,7 @@ function parseEnv(value: string): Record<string, string> {
 function toOutput(
 	row: HostAgentConfigRow,
 	parent?: HostAgentConfigRow,
+	disabledRoleKeys: ReadonlySet<string> = new Set(),
 ): HostAgentConfig {
 	const effective = effectiveAgentRow(row, parent);
 	return {
@@ -116,17 +123,33 @@ function toOutput(
 		order: effective.displayOrder,
 		parentId: row.parentId ?? null,
 		roleArgs: row.parentId ? parseArgv(row.argsJson) : [],
+		roleKey: row.roleKey ?? null,
+		roleEnabled: !(row.roleKey && disabledRoleKeys.has(row.roleKey)),
 	};
 }
 
-function toOutputs(rows: HostAgentConfigRow[]): HostAgentConfig[] {
-	const byId = new Map(rows.map((row) => [row.id, row]));
-	return rows.map((row) =>
-		toOutput(row, row.parentId ? byId.get(row.parentId) : undefined),
+export function disabledRoleKeys(db: HostDb): Set<string> {
+	return new Set(
+		db
+			.select({ key: hostRoles.key })
+			.from(hostRoles)
+			.where(eq(hostRoles.enabled, false))
+			.all()
+			.map((role) => role.key),
 	);
 }
 
-function getRow(db: HostDb, id: string): HostAgentConfigRow | undefined {
+export function toOutputs(
+	rows: HostAgentConfigRow[],
+	disabled: ReadonlySet<string> = new Set(),
+): HostAgentConfig[] {
+	const byId = new Map(rows.map((row) => [row.id, row]));
+	return rows.map((row) =>
+		toOutput(row, row.parentId ? byId.get(row.parentId) : undefined, disabled),
+	);
+}
+
+export function getRow(db: HostDb, id: string): HostAgentConfigRow | undefined {
 	return db
 		.select()
 		.from(hostAgentConfigs)
@@ -135,8 +158,53 @@ function getRow(db: HostDb, id: string): HostAgentConfigRow | undefined {
 }
 
 /** One row as the API returns it, with its provider merged in for a role. */
-function outputFor(db: HostDb, row: HostAgentConfigRow): HostAgentConfig {
-	return toOutput(row, row.parentId ? getRow(db, row.parentId) : undefined);
+export function outputFor(
+	db: HostDb,
+	row: HostAgentConfigRow,
+): HostAgentConfig {
+	return toOutput(
+		row,
+		row.parentId ? getRow(db, row.parentId) : undefined,
+		disabledRoleKeys(db),
+	);
+}
+
+/**
+ * Gives role rows made before agents existed an agent (`host_roles`), so the
+ * Agents list shows them. Idempotent: adopted rows have a `roleKey`.
+ */
+export function adoptRoleKeys(
+	db: HostDb,
+	rows: HostAgentConfigRow[],
+): HostAgentConfigRow[] {
+	const plans = planRoleKeyAdoption(rows);
+	if (plans.length === 0) return rows;
+	const now = Date.now();
+	db.transaction((tx) => {
+		const roles = tx.select().from(hostRoles).all();
+		const known = new Set(roles.map((role) => role.key));
+		let nextOrder =
+			roles.length === 0
+				? 0
+				: Math.max(...roles.map((role) => role.displayOrder)) + 1;
+		for (const plan of plans) {
+			if (!known.has(plan.key)) {
+				tx.insert(hostRoles)
+					.values({
+						key: plan.key,
+						label: plan.label,
+						displayOrder: nextOrder++,
+					})
+					.run();
+				known.add(plan.key);
+			}
+			tx.update(hostAgentConfigs)
+				.set({ roleKey: plan.key, updatedAt: now })
+				.where(eq(hostAgentConfigs.id, plan.id))
+				.run();
+		}
+	});
+	return listOrdered(db);
 }
 
 /**
@@ -186,7 +254,7 @@ function rowFromPreset(
 	};
 }
 
-function listOrdered(db: HostDb): HostAgentConfigRow[] {
+export function listOrdered(db: HostDb): HostAgentConfigRow[] {
 	return db
 		.select()
 		.from(hostAgentConfigs)
@@ -325,17 +393,21 @@ const addInputSchema = z.object({
 	parentId: z.string().trim().min(1).optional(),
 });
 
+/** Rows as `list` returns them: defaults seeded, older roles adopted. */
+export function prepareAgentRows(db: HostDb): HostAgentConfigRow[] {
+	return adoptRoleKeys(
+		db,
+		adoptLegacyRoles(db, backfillPresetForkArgs(db, seedDefaultsIfEmpty(db))),
+	);
+}
+
 export const agentConfigsRouter = router({
 	/**
 	 * List configured host agents in persisted order. Seeds bundled defaults
 	 * on first call when no configs exist.
 	 */
 	list: protectedProcedure.query(({ ctx }) => {
-		const rows = adoptLegacyRoles(
-			ctx.db,
-			backfillPresetForkArgs(ctx.db, seedDefaultsIfEmpty(ctx.db)),
-		);
-		return toOutputs(rows);
+		return toOutputs(prepareAgentRows(ctx.db), disabledRoleKeys(ctx.db));
 	}),
 
 	/**
@@ -594,7 +666,7 @@ export const agentConfigsRouter = router({
 						.run();
 				});
 			});
-			return toOutputs(listOrdered(ctx.db));
+			return toOutputs(listOrdered(ctx.db), disabledRoleKeys(ctx.db));
 		}),
 
 	/**
@@ -625,6 +697,6 @@ export const agentConfigsRouter = router({
 				tx.insert(hostAgentConfigs).values(seeds).run();
 			}
 		});
-		return toOutputs(listOrdered(ctx.db));
+		return toOutputs(listOrdered(ctx.db), disabledRoleKeys(ctx.db));
 	}),
 });

@@ -1,1 +1,0 @@
-export { RoleDetail } from "./RoleDetail";

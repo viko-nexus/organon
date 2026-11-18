@@ -5,10 +5,9 @@ import { BsTerminalPlus } from "react-icons/bs";
 import { LuGitCompareArrows, LuMessageSquare, LuSearch } from "react-icons/lu";
 import { TbWorld } from "react-icons/tb";
 import { GitHubStarPill } from "renderer/components/GitHubStarPill";
+import { OrganonLogo } from "renderer/components/OrganonLogo";
 import { useHotkeyDisplay } from "renderer/hotkeys";
-import organonEmptyStateWordmark from "renderer/screens/main/components/WorkspaceView/ContentView/TabsContent/assets/organon-empty-state-wordmark.svg";
 import { EmptyTabActionButton } from "renderer/screens/main/components/WorkspaceView/ContentView/TabsContent/components/EmptyTabActionButton";
-import { useTheme } from "renderer/stores/theme";
 
 interface WorkspaceEmptyStateProps {
 	onOpenBrowser: () => void;
@@ -34,7 +33,6 @@ export function WorkspaceEmptyState({
 	onOpenTerminal,
 }: WorkspaceEmptyStateProps) {
 	const { t } = useLingui();
-	const activeTheme = useTheme();
 	const { keys: newGroupDisplay } = useHotkeyDisplay("NEW_GROUP");
 	const { keys: newChatDisplay } = useHotkeyDisplay("NEW_CHAT");
 	const { keys: newBrowserDisplay } = useHotkeyDisplay("NEW_BROWSER");
@@ -110,16 +108,7 @@ export function WorkspaceEmptyState({
 		<div className="flex h-full flex-1 items-center justify-center px-6 py-10">
 			<div className="w-full max-w-xl">
 				<div className="mb-7 flex items-center justify-center py-3">
-					<img
-						alt="Organon"
-						className={`h-8 w-auto select-none ${
-							activeTheme?.type === "dark"
-								? "opacity-85"
-								: "brightness-0 opacity-75"
-						}`}
-						draggable={false}
-						src={organonEmptyStateWordmark}
-					/>
+					<OrganonLogo className="h-8 w-auto select-none opacity-80" />
 				</div>
 				<div className="mx-auto grid w-full max-w-md gap-0.5">
 					{actions.map((action) => (

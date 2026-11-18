@@ -433,10 +433,10 @@ export function AgentDetail({
 					<div className="flex items-center justify-between gap-8">
 						<div className="min-w-0 flex-1">
 							<div className="text-sm font-medium">
-								<Trans>Delete agent</Trans>
+								<Trans>Delete provider</Trans>
 							</div>
 							<p className="text-sm text-muted-foreground mt-0.5">
-								<Trans>Removes this agent from this device only.</Trans>
+								<Trans>Removes this provider from this device only.</Trans>
 							</p>
 						</div>
 						<Button

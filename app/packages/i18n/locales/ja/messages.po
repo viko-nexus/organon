@@ -864,6 +864,9 @@ msgstr "{label} の {pluginName} へのアクセス"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} は未設定の状態に戻ります。ワークスペース内では何も変わりません。スクリプトとそれが維持するログインは、削除するまで残ります。"
 
+msgid "{label} is active"
+msgstr "{label} は有効です"
+
 msgid "{label} is set to manual"
 msgstr "{label} を手動サインインに設定しました"
 
@@ -1572,14 +1575,14 @@ msgstr "フォルダからプロジェクトを追加..."
 msgid "Add prompt e.g. look for crashes in $sentry"
 msgstr "プロンプトを追加 例: $sentryでクラッシュを探す"
 
+msgid "Add provider"
+msgstr "プロバイダーを追加"
+
 msgid "Add reaction…"
 msgstr "リアクションを追加…"
 
 msgid "Add repository"
 msgstr "リポジトリを追加"
-
-msgid "Add role"
-msgstr "ロールを追加"
 
 msgid "Add script"
 msgstr "スクリプトを追加"
@@ -1671,9 +1674,6 @@ msgstr "{key} を追加しました"
 msgid "Added 1 file to {where}"
 msgstr "1件のファイルを{where}に追加しました"
 
-msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
-msgstr "{providerLabel} のコマンドの後に追加されます。再開とフォークの設定は {providerLabel} のものが使われます。"
-
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "プロンプト付きで起動するときのみ追加されます、例: <0>--</0>、<1>--prompt</1>、<2>-i</2>。"
 
@@ -1761,6 +1761,9 @@ msgstr "クラウドワークスペースのエージェントが <0>--host</0> 
 
 msgid "Agents in your pocket"
 msgstr "エージェントをポケットに"
+
+msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
+msgstr "{providerLabel} で動くエージェントです。ワークスペースバーの {providerLabel} の横の矢印から選びます。エージェントをどこで動かすかは、そのエージェントのページで選びます。"
 
 msgid "AI assistants"
 msgstr "AI アシスタント"
@@ -1970,6 +1973,9 @@ msgstr "ここではエージェントがまだ作業中です。もう一度試
 
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "エージェントがクラウドワークスペースでこの環境をセットアップします（20 分以上かかります）。依存関係のインストールやセットアップ設定の作成を行い、必要なシークレットを尋ねます。いつでも中断したり、ワークスペースで引き継いで自分でセットアップを完了したりできます。"
+
+msgid "An agent, run by the providers you pick below"
+msgstr "下で選んだプロバイダーが実行するエージェント"
 
 msgid "An Anthropic API key."
 msgstr "AnthropicのAPIキー。"
@@ -3505,6 +3511,9 @@ msgstr "コード"
 msgid "Code block"
 msgstr "コードブロック"
 
+msgid "Code Reviewer"
+msgstr "コードレビュアー"
+
 msgid "Collapse"
 msgstr "折りたたむ"
 
@@ -4644,6 +4653,9 @@ msgstr "タスクとクラウドワークスペースをまとめるプロジェ
 msgid "Create a team"
 msgstr "チームを作成"
 
+msgid "Create agent"
+msgstr "エージェントを作成"
+
 msgid "Create an automation from this prompt"
 msgstr "このプロンプトからオートメーションを作成"
 
@@ -4852,9 +4864,6 @@ msgstr "カーソルスタイル"
 msgid "Custom"
 msgstr "カスタム"
 
-msgid "Custom agent…"
-msgstr "カスタムエージェント…"
-
 msgid "Custom amount"
 msgstr "カスタム数量"
 
@@ -4875,6 +4884,9 @@ msgstr "個別見積もり"
 
 msgid "Custom provider"
 msgstr "カスタムプロバイダー"
+
+msgid "Custom provider…"
+msgstr "カスタムプロバイダー…"
 
 msgid "Custom themes"
 msgstr "カスタムテーマ"
@@ -5057,8 +5069,8 @@ msgstr "プロジェクトを削除"
 msgid "Delete Project…"
 msgstr "プロジェクトを削除…"
 
-msgid "Delete role"
-msgstr "ロールを削除"
+msgid "Delete provider"
+msgstr "プロバイダーを削除"
 
 msgid "Delete routine"
 msgstr "ルーティンを削除"
@@ -5957,9 +5969,6 @@ msgstr "外部ブラウザ"
 msgid "extra ${used} of ${limit}"
 msgstr "追加分 ${limit}中${used}"
 
-msgid "Extra arguments"
-msgstr "追加の引数"
-
 msgid "Extra GB-hours"
 msgstr "追加の GB 時間"
 
@@ -5992,9 +6001,6 @@ msgstr "エージェントの追加に失敗しました"
 
 msgid "Failed to add member"
 msgstr "メンバーの追加に失敗しました"
-
-msgid "Failed to add role"
-msgstr "ロールを追加できませんでした"
 
 msgid "Failed to archive automation"
 msgstr "オートメーションをアーカイブできませんでした"
@@ -8158,6 +8164,9 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "一覧表示済み"
 
+msgid "Listed in the menu of each provider it runs on, in the workspace bar."
+msgstr "ワークスペースバーで、実行先の各プロバイダーのメニューに表示されます。"
+
 msgid "Listening agents"
 msgstr "コメントを受け取るエージェント"
 
@@ -8881,6 +8890,9 @@ msgstr "名前とURLフレンドリーなスラッグ。どちらも後で変更
 msgid "Name contains..."
 msgstr "名前に含む..."
 
+msgid "Name it, then write its persona and pick its skills on its page."
+msgstr "名前を付けてから、そのページでペルソナを書き、スキルを選びます。"
+
 msgid "Name Not Resolved"
 msgstr "名前を解決できません"
 
@@ -8889,9 +8901,6 @@ msgstr "名前を更新しました!"
 
 msgid "Name, email, or team"
 msgstr "名前、メール、またはチーム"
-
-msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
-msgstr "{providerLabel} の名前付きバリエーションです。それぞれ独自の追加引数で {providerLabel} のコマンドを実行し、ワークスペースバーの {providerLabel} の横の矢印から選びます。"
 
 msgid "Nameless Foreman"
 msgstr "名無しの職長"
@@ -9172,6 +9181,9 @@ msgstr "環境をセットアップできるエージェントがありません
 
 msgid "No agent is configured on this host"
 msgstr "このホストにはエージェントが設定されていません"
+
+msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
+msgstr "{providerLabel} で動くエージェントはありません。エージェントをどこで動かすかは、エージェントのページで選びます。"
 
 msgid "No agents match \"{q}\"."
 msgstr "「{q}」に一致するエージェントはありません。"
@@ -9770,6 +9782,9 @@ msgstr "未サインイン"
 
 msgid "not sorted"
 msgstr "並べ替えなし"
+
+msgid "Not supported yet: {otherProviderNames}"
+msgstr "まだ対応していません: {otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "未同期"
@@ -11244,6 +11259,9 @@ msgstr "プロパティ"
 msgid "Provide either id or slug"
 msgstr "idまたはslugのいずれかを指定してください"
 
+msgid "Providers"
+msgstr "プロバイダー"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "プロビジョニングに失敗し、サンドボックスは破棄されました。何も実行されておらず、このワークスペースは開けません。新しく作成してやり直してください。"
 
@@ -11828,11 +11846,11 @@ msgstr "{removedLabel}を削除しました。"
 msgid "Removed from the merge queue"
 msgstr "マージキューから外しました"
 
-msgid "Removes this agent from this device only."
-msgstr "このデバイスからのみエージェントを削除します。"
+msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
+msgstr "このデバイスのすべてのプロバイダーから削除します。Claude フォルダー内のファイルは残ります。"
 
-msgid "Removes this role from {providerLabel} on this device."
-msgstr "この端末の {providerLabel} からこのロールを削除します。"
+msgid "Removes this provider from this device only."
+msgstr "このプロバイダーをこのデバイスからのみ削除します。"
 
 msgid "Removing member..."
 msgstr "メンバーを削除中..."
@@ -12384,21 +12402,12 @@ msgstr "ロケット"
 msgid "Role"
 msgstr "ロール"
 
-msgid "Role arguments"
-msgstr "ロールの引数"
-
 msgid "Role changed to {newRoleName}"
 msgstr "ロールを{newRoleName}に変更しました"
 
 #. placeholder {0}: member.name
 msgid "Role for {0}"
 msgstr "{0} の役割"
-
-msgid "Role name"
-msgstr "ロール名"
-
-msgid "Role of {providerLabel}"
-msgstr "{providerLabel} のロール"
 
 msgid "Role reset to default"
 msgstr "ロールをデフォルトに戻しました"
@@ -12543,9 +12552,6 @@ msgstr "このプロファイルで実行中のエージェントはアクセス
 msgid "Running now"
 msgstr "実行中"
 
-msgid "Runs"
-msgstr "実行内容"
-
 msgid "Runs a local command on your machine"
 msgstr "マシン上でローカルコマンドを実行します"
 
@@ -12560,6 +12566,9 @@ msgstr "そのデバイスのOrganonアプリ内で動作しているため、�
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "実行結果はワークスペースに入ります。差分を確認し、良いものをマージしてください。"
+
+msgid "Runs on"
+msgstr "実行先"
 
 msgid "Runs that found no host online"
 msgstr "オンラインのホストが見つからなかった実行"

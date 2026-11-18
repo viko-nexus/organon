@@ -864,6 +864,9 @@ msgstr "Доступ роли {label} к {pluginName}"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} снова станет ненастроенным. В рабочих областях ничего не изменится: ваш скрипт и вход, который он поддерживает, останутся, пока вы их не удалите."
 
+msgid "{label} is active"
+msgstr "{label} активен"
+
 msgid "{label} is set to manual"
 msgstr "Для {label} включён ручной вход"
 
@@ -1572,14 +1575,14 @@ msgstr "Добавить проект из папки..."
 msgid "Add prompt e.g. look for crashes in $sentry"
 msgstr "Добавьте промпт, например: найди падения в $sentry"
 
+msgid "Add provider"
+msgstr "Добавить провайдера"
+
 msgid "Add reaction…"
 msgstr "Добавить реакцию…"
 
 msgid "Add repository"
 msgstr "Добавить репозиторий"
-
-msgid "Add role"
-msgstr "Добавить роль"
 
 msgid "Add script"
 msgstr "Добавить скрипт"
@@ -1671,9 +1674,6 @@ msgstr "{key} добавлено"
 msgid "Added 1 file to {where}"
 msgstr "В {where} добавлен 1 файл"
 
-msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
-msgstr "Добавляются после команды {providerLabel}. Действуют её настройки возобновления и форка."
-
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Добавляются только при запуске с промптом, например, <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 
@@ -1761,6 +1761,9 @@ msgstr "Агенты в ваших облачных рабочих област�
 
 msgid "Agents in your pocket"
 msgstr "Агенты в кармане"
+
+msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
+msgstr "Агенты, работающие в {providerLabel}; выбираются стрелкой рядом с {providerLabel} на панели рабочего пространства. Где работает агент, выбирается на его странице."
 
 msgid "AI assistants"
 msgstr "ИИ-ассистенты"
@@ -1970,6 +1973,9 @@ msgstr "Здесь ещё работает агент. Повторите, чт�
 
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "Агент настроит это окружение в облачном рабочем пространстве (около 20 минут или дольше): установит зависимости, запишет конфигурацию и запросит нужные секреты. Его можно прервать в любой момент или продолжить работу в рабочем пространстве и завершить настройку самостоятельно."
+
+msgid "An agent, run by the providers you pick below"
+msgstr "Агент, которого запускают выбранные ниже провайдеры"
 
 msgid "An Anthropic API key."
 msgstr "Ключ API Anthropic."
@@ -3505,6 +3511,9 @@ msgstr "Код"
 msgid "Code block"
 msgstr "Блок кода"
 
+msgid "Code Reviewer"
+msgstr "Ревьюер кода"
+
 msgid "Collapse"
 msgstr "Свернуть"
 
@@ -4644,6 +4653,9 @@ msgstr "Создайте проект, чтобы объединить зада�
 msgid "Create a team"
 msgstr "Создать команду"
 
+msgid "Create agent"
+msgstr "Создать агента"
+
 msgid "Create an automation from this prompt"
 msgstr "Создать автоматизацию из этого промпта"
 
@@ -4852,9 +4864,6 @@ msgstr "Стиль курсора"
 msgid "Custom"
 msgstr "Своя"
 
-msgid "Custom agent…"
-msgstr "Свой агент…"
-
 msgid "Custom amount"
 msgstr "Своё количество"
 
@@ -4875,6 +4884,9 @@ msgstr "Цена по договорённости"
 
 msgid "Custom provider"
 msgstr "Свой провайдер"
+
+msgid "Custom provider…"
+msgstr "Свой провайдер…"
 
 msgid "Custom themes"
 msgstr "Свои темы"
@@ -5057,8 +5069,8 @@ msgstr "Удалить проект"
 msgid "Delete Project…"
 msgstr "Удалить проект…"
 
-msgid "Delete role"
-msgstr "Удалить роль"
+msgid "Delete provider"
+msgstr "Удалить провайдера"
 
 msgid "Delete routine"
 msgstr "Удалить рутину"
@@ -5957,9 +5969,6 @@ msgstr "Внешний браузер"
 msgid "extra ${used} of ${limit}"
 msgstr "сверх лимита ${used} из ${limit}"
 
-msgid "Extra arguments"
-msgstr "Дополнительные аргументы"
-
 msgid "Extra GB-hours"
 msgstr "Дополнительные ГБ-часы"
 
@@ -5992,9 +6001,6 @@ msgstr "Не удалось добавить агента"
 
 msgid "Failed to add member"
 msgstr "Не удалось добавить участника"
-
-msgid "Failed to add role"
-msgstr "Не удалось добавить роль"
 
 msgid "Failed to archive automation"
 msgstr "Не удалось архивировать автоматизацию"
@@ -8158,6 +8164,9 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Выведен список"
 
+msgid "Listed in the menu of each provider it runs on, in the workspace bar."
+msgstr "Показывается в меню каждого провайдера, где он работает, на панели рабочего пространства."
+
 msgid "Listening agents"
 msgstr "Агенты, получающие комментарии"
 
@@ -8881,6 +8890,9 @@ msgstr "Название и slug для URL. Оба можно изменить 
 msgid "Name contains..."
 msgstr "Название содержит..."
 
+msgid "Name it, then write its persona and pick its skills on its page."
+msgstr "Дайте ему имя, затем на его странице напишите персону и выберите навыки."
+
 msgid "Name Not Resolved"
 msgstr "Имя не разрешено"
 
@@ -8889,9 +8901,6 @@ msgstr "Имя обновлено!"
 
 msgid "Name, email, or team"
 msgstr "Имя, email или команда"
-
-msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
-msgstr "Именованные варианты {providerLabel}. Каждый запускает команду {providerLabel} со своими дополнительными аргументами и выбирается стрелкой рядом с {providerLabel} на панели рабочей области."
 
 msgid "Nameless Foreman"
 msgstr "Безымянный бригадир"
@@ -9172,6 +9181,9 @@ msgstr "Нет агента, который может настроить окр
 
 msgid "No agent is configured on this host"
 msgstr "На этом хосте не настроен ни один агент"
+
+msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
+msgstr "В {providerLabel} не работает ни один агент. Где работает агент, выбирается на его странице в разделе Агенты."
 
 msgid "No agents match \"{q}\"."
 msgstr "Нет агентов по запросу «{q}»."
@@ -9770,6 +9782,9 @@ msgstr "Вход не выполнен"
 
 msgid "not sorted"
 msgstr "без сортировки"
+
+msgid "Not supported yet: {otherProviderNames}"
+msgstr "Пока не поддерживаются: {otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "Ещё не синхронизировано"
@@ -11244,6 +11259,9 @@ msgstr "Свойства"
 msgid "Provide either id or slug"
 msgstr "Укажите id или slug"
 
+msgid "Providers"
+msgstr "Провайдеры"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Создание не удалось, песочница снесена. Ничего не работает, и эту рабочую область нельзя открыть. Создайте новую, чтобы попробовать снова."
 
@@ -11828,11 +11846,11 @@ msgstr "{removedLabel} удалён."
 msgid "Removed from the merge queue"
 msgstr "Убрано из очереди объединения"
 
-msgid "Removes this agent from this device only."
-msgstr "Удаляет этого агента только с этого устройства."
+msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
+msgstr "Удаляет его у всех провайдеров на этом устройстве. Его файлы в папке Claude остаются."
 
-msgid "Removes this role from {providerLabel} on this device."
-msgstr "Удаляет эту роль из {providerLabel} на этом устройстве."
+msgid "Removes this provider from this device only."
+msgstr "Удаляет этого провайдера только с этого устройства."
 
 msgid "Removing member..."
 msgstr "Удаление участника..."
@@ -12384,21 +12402,12 @@ msgstr "Ракета"
 msgid "Role"
 msgstr "Роль"
 
-msgid "Role arguments"
-msgstr "Аргументы роли"
-
 msgid "Role changed to {newRoleName}"
 msgstr "Роль изменена на {newRoleName}"
 
 #. placeholder {0}: member.name
 msgid "Role for {0}"
 msgstr "Роль для {0}"
-
-msgid "Role name"
-msgstr "Название роли"
-
-msgid "Role of {providerLabel}"
-msgstr "Роль {providerLabel}"
 
 msgid "Role reset to default"
 msgstr "Роль сброшена к значениям по умолчанию"
@@ -12543,9 +12552,6 @@ msgstr "Работающие агенты этого профиля потеря
 msgid "Running now"
 msgstr "Запускается"
 
-msgid "Runs"
-msgstr "Запускает"
-
 msgid "Runs a local command on your machine"
 msgstr "Запускает локальную команду на вашей машине"
 
@@ -12560,6 +12566,9 @@ msgstr "Работает внутри приложения Organon на том �
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Запуски приземляются в рабочую область. Посмотрите diff и объедините то, что подходит."
+
+msgid "Runs on"
+msgstr "Работает в"
 
 msgid "Runs that found no host online"
 msgstr "Запуски, не нашедшие хост в сети"

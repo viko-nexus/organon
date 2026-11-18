@@ -138,7 +138,10 @@ export function V2PresetsBar({
 		(preset: V2TerminalPresetRow) => {
 			const provider = findLinkedAgent(agents, preset.agentId);
 			if (!provider || provider.parentId) return [];
-			return (agents ?? []).filter((agent) => agent.parentId === provider.id);
+			return (agents ?? []).filter(
+				(agent) =>
+					agent.parentId === provider.id && agent.roleEnabled !== false,
+			);
 		},
 		[agents],
 	);

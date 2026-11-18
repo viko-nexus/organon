@@ -313,3 +313,23 @@ rules included, to the shipped default. Every default role keeps memory per proj
   committed by mistake in any project.
 - Scope: the editor is for Claude roles only. Roles of other providers keep a name and extra
   arguments (PR [#11](https://github.com/viko-nexus/organon/pull/11)).
+
+## D-22 · 2026-11-19 · Agents are defined once and run on the providers that can gate them
+
+An agent (Developer, Product, Business Analyst, Tester, Deployer, or one the owner adds) is defined
+once in Settings › Agent commands › Agents, with an Active switch and a "Runs on" choice of
+providers. Running on a provider adds a role row under it (D-20, PR
+[#11](https://github.com/viko-nexus/organon/pull/11)), so the workspace bar's provider menu lists it.
+Only providers whose launcher keeps the agent's persona, skills and permission gate can be picked;
+today that is Claude.
+
+- Reason: the owner wants agents and providers shown apart, with each active provider using the
+  active agents (2026-11-19). They chose this over showing every agent on every active provider.
+  - Codex and Gemini set persona, skills and permissions in their own ways, and neither gate is
+    tested yet.
+  - Organon starts Codex with `--dangerously-bypass-approvals-and-sandbox`. A Deployer copied onto
+    Codex would merge and deploy without asking.
+- Data: `host_roles` (key, label, enabled, order) and `host_agent_configs.role_key` (migration 0040).
+  The agent's persona stays in the Claude agent file (D-21).
+- Next: Gemini (installed, 0.68.0), then Codex (needs installing, with the owner's yes). Each is made
+  pickable only after its ask gate is shown to hold.

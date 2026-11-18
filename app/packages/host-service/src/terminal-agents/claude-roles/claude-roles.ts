@@ -205,6 +205,52 @@ export async function seedClaudeRoles(configDir: string): Promise<string[]> {
 	return written;
 }
 
+/** A label safe inside a plain YAML scalar: no `:`, `#` or quotes. */
+function plainLabel(label: string): string {
+	return label
+		.replace(/[^\p{L}\p{N} ._-]/gu, " ")
+		.replace(/\s+/g, " ")
+		.trim();
+}
+
+/**
+ * Makes sure `claude --agent <name> --settings <rules>` can start: writes the
+ * default files of a shipped role, or an empty persona and no rules for a new
+ * one. Existing files are left as they are.
+ */
+export async function ensureClaudeRoleFiles(
+	configDir: string,
+	name: string,
+	label: string,
+): Promise<void> {
+	assertRoleName(name);
+	const agent = agentPath(configDir, name);
+	const rules = settingsPath(configDir, name);
+	const shipped = isDefaultRole(name);
+	if ((await readText(agent)) === null) {
+		await writeTextAtomic(
+			agent,
+			shipped
+				? defaultRoleFileText(name)
+				: renderRoleFile(
+						baseEntries({
+							name,
+							description: `Organon role agent "${plainLabel(label)}". Started by the owner with \`claude --agent ${name}\` from Organon; do not delegate to it from other sessions.`,
+						}),
+						{ persona: "", skills: [], memory: "local" },
+					),
+		);
+	}
+	if ((await readText(rules)) === null) {
+		await writeTextAtomic(
+			rules,
+			shipped
+				? defaultRoleSettingsText(name)
+				: `${JSON.stringify({ permissions: {} }, null, 2)}\n`,
+		);
+	}
+}
+
 async function skillDirs(root: string): Promise<string[]> {
 	let names: string[];
 	try {

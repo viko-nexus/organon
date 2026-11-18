@@ -864,6 +864,9 @@ msgstr "Akses {label} ke {pluginName}"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} kembali menjadi belum diatur. Tidak ada yang berubah di dalam workspace Anda: skrip Anda dan login yang dijaganya tetap ada sampai Anda menghapusnya."
 
+msgid "{label} is active"
+msgstr "{label} aktif"
+
 msgid "{label} is set to manual"
 msgstr "{label} kini memakai login manual"
 
@@ -1572,14 +1575,14 @@ msgstr "Tambah Proyek dari Folder..."
 msgid "Add prompt e.g. look for crashes in $sentry"
 msgstr "Tambahkan prompt, mis. cari crash di $sentry"
 
+msgid "Add provider"
+msgstr "Tambah provider"
+
 msgid "Add reaction…"
 msgstr "Tambahkan reaksi…"
 
 msgid "Add repository"
 msgstr "Tambah repositori"
-
-msgid "Add role"
-msgstr "Tambah peran"
 
 msgid "Add script"
 msgstr "Tambah skrip"
@@ -1671,9 +1674,6 @@ msgstr "{key} ditambahkan"
 msgid "Added 1 file to {where}"
 msgstr "Menambahkan 1 file ke {where}"
 
-msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
-msgstr "Ditambahkan setelah perintah {providerLabel}. Pengaturan resume dan fork-nya yang berlaku."
-
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Ditambahkan hanya saat menjalankan dengan prompt, mis. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 
@@ -1761,6 +1761,9 @@ msgstr "Agen di workspace cloud Anda lalu bisa memakai <0>--host</0> untuk menja
 
 msgid "Agents in your pocket"
 msgstr "Agen di saku Anda"
+
+msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
+msgstr "Agen yang jalan di {providerLabel}, dipilih dari panah di sebelah {providerLabel} di bar workspace. Tentukan di mana agen jalan di halaman agen itu."
 
 msgid "AI assistants"
 msgstr "Asisten AI"
@@ -1970,6 +1973,9 @@ msgstr "Seorang agen masih bekerja di sini. Coba lagi untuk menghentikannya dan 
 
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "Agen menyiapkan environment ini di workspace cloud (sekitar 20 menit atau lebih): memasang dependensi, menulis konfigurasi penyiapan, dan meminta secret yang diperlukan. Hentikan kapan saja, atau ambil alih di workspace untuk menyelesaikan penyiapan sendiri."
+
+msgid "An agent, run by the providers you pick below"
+msgstr "Agen yang dijalankan oleh provider yang Anda pilih di bawah"
 
 msgid "An Anthropic API key."
 msgstr "Kunci API Anthropic."
@@ -3505,6 +3511,9 @@ msgstr "Kode"
 msgid "Code block"
 msgstr "Blok kode"
 
+msgid "Code Reviewer"
+msgstr "Code Reviewer"
+
 msgid "Collapse"
 msgstr "Ciutkan"
 
@@ -4644,6 +4653,9 @@ msgstr "Buat proyek untuk mengelompokkan tugas dan workspace cloud."
 msgid "Create a team"
 msgstr "Buat sebuah tim"
 
+msgid "Create agent"
+msgstr "Buat agen"
+
 msgid "Create an automation from this prompt"
 msgstr "Buat otomatisasi dari prompt ini"
 
@@ -4852,9 +4864,6 @@ msgstr "Gaya kursor"
 msgid "Custom"
 msgstr "Kustom"
 
-msgid "Custom agent…"
-msgstr "Agen kustom…"
-
 msgid "Custom amount"
 msgstr "Jumlah khusus"
 
@@ -4875,6 +4884,9 @@ msgstr "Harga khusus"
 
 msgid "Custom provider"
 msgstr "Penyedia kustom"
+
+msgid "Custom provider…"
+msgstr "Provider kustom…"
 
 msgid "Custom themes"
 msgstr "Tema kustom"
@@ -5057,8 +5069,8 @@ msgstr "Hapus proyek"
 msgid "Delete Project…"
 msgstr "Hapus proyek…"
 
-msgid "Delete role"
-msgstr "Hapus peran"
+msgid "Delete provider"
+msgstr "Hapus provider"
 
 msgid "Delete routine"
 msgstr "Hapus rutinitas"
@@ -5957,9 +5969,6 @@ msgstr "Browser Eksternal"
 msgid "extra ${used} of ${limit}"
 msgstr "tambahan ${used} dari ${limit}"
 
-msgid "Extra arguments"
-msgstr "Argumen tambahan"
-
 msgid "Extra GB-hours"
 msgstr "GB-jam tambahan"
 
@@ -5992,9 +6001,6 @@ msgstr "Gagal menambah agen"
 
 msgid "Failed to add member"
 msgstr "Gagal menambah anggota"
-
-msgid "Failed to add role"
-msgstr "Gagal menambah peran"
 
 msgid "Failed to archive automation"
 msgstr "Gagal mengarsipkan otomatisasi"
@@ -8158,6 +8164,9 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Ditampilkan"
 
+msgid "Listed in the menu of each provider it runs on, in the workspace bar."
+msgstr "Tampil di menu setiap provider tempat agen ini jalan, di bar workspace."
+
 msgid "Listening agents"
 msgstr "Agen pendengar"
 
@@ -8881,6 +8890,9 @@ msgstr "Nama dan slug yang ramah URL. Keduanya bisa diubah nanti."
 msgid "Name contains..."
 msgstr "Nama mengandung..."
 
+msgid "Name it, then write its persona and pick its skills on its page."
+msgstr "Beri nama, lalu tulis persona dan pilih skill-nya di halaman agen itu."
+
 msgid "Name Not Resolved"
 msgstr "Nama Tidak Ditemukan"
 
@@ -8889,9 +8901,6 @@ msgstr "Nama diperbarui!"
 
 msgid "Name, email, or team"
 msgstr "Nama, email, atau tim"
-
-msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
-msgstr "Varian bernama dari {providerLabel}. Masing-masing menjalankan perintah {providerLabel} dengan argumen tambahannya sendiri, dan dipilih dari panah di samping {providerLabel} di bilah workspace."
 
 msgid "Nameless Foreman"
 msgstr "Mandor Tanpa Nama"
@@ -9172,6 +9181,9 @@ msgstr "Tidak ada agen yang tersedia untuk menyiapkan environment"
 
 msgid "No agent is configured on this host"
 msgstr "Tidak ada agen yang dikonfigurasi di host ini"
+
+msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
+msgstr "Belum ada agen yang jalan di {providerLabel}. Tentukan di mana agen jalan di halaman agen itu, di bagian Agents."
 
 msgid "No agents match \"{q}\"."
 msgstr "Tidak ada agen yang cocok dengan \"{q}\"."
@@ -9770,6 +9782,9 @@ msgstr "Belum masuk"
 
 msgid "not sorted"
 msgstr "tidak diurutkan"
+
+msgid "Not supported yet: {otherProviderNames}"
+msgstr "Belum didukung: {otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "Belum disinkronkan"
@@ -11244,6 +11259,9 @@ msgstr "Properti"
 msgid "Provide either id or slug"
 msgstr "Berikan id atau slug"
 
+msgid "Providers"
+msgstr "Provider"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Provisioning gagal dan sandbox-nya dibongkar. Tidak ada yang berjalan, dan workspace ini tidak bisa dibuka. Buat yang baru untuk mencoba lagi."
 
@@ -11828,11 +11846,11 @@ msgstr "Menghapus {removedLabel}."
 msgid "Removed from the merge queue"
 msgstr "Dikeluarkan dari antrean merge"
 
-msgid "Removes this agent from this device only."
-msgstr "Menghapus agen ini hanya dari perangkat ini."
+msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
+msgstr "Menghapusnya dari semua provider di perangkat ini. File-nya di folder Claude tetap ada."
 
-msgid "Removes this role from {providerLabel} on this device."
-msgstr "Menghapus peran ini dari {providerLabel} di perangkat ini."
+msgid "Removes this provider from this device only."
+msgstr "Menghapus provider ini dari perangkat ini saja."
 
 msgid "Removing member..."
 msgstr "Menghapus anggota..."
@@ -12384,21 +12402,12 @@ msgstr "Roket"
 msgid "Role"
 msgstr "Peran"
 
-msgid "Role arguments"
-msgstr "Argumen peran"
-
 msgid "Role changed to {newRoleName}"
 msgstr "Peran diubah menjadi {newRoleName}"
 
 #. placeholder {0}: member.name
 msgid "Role for {0}"
 msgstr "Peran untuk {0}"
-
-msgid "Role name"
-msgstr "Nama peran"
-
-msgid "Role of {providerLabel}"
-msgstr "Peran dari {providerLabel}"
 
 msgid "Role reset to default"
 msgstr "Peran dikembalikan ke bawaan"
@@ -12543,9 +12552,6 @@ msgstr "Agen yang berjalan di profil ini kehilangan akses."
 msgid "Running now"
 msgstr "Berjalan sekarang"
 
-msgid "Runs"
-msgstr "Menjalankan"
-
 msgid "Runs a local command on your machine"
 msgstr "Menjalankan perintah lokal di mesin Anda"
 
@@ -12560,6 +12566,9 @@ msgstr "Berjalan di dalam aplikasi Organon di perangkat itu, jadi memperbaruinya
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Run mendarat di sebuah workspace. Review diff-nya, merge yang bagus."
+
+msgid "Runs on"
+msgstr "Jalan di"
 
 msgid "Runs that found no host online"
 msgstr "Run yang tidak menemukan host online"

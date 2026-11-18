@@ -1,1 +1,4 @@
-export { AgentsSettingsSidebar } from "./AgentsSettingsSidebar";
+export {
+	AgentsSettingsSidebar,
+	agentSelectionId,
+} from "./AgentsSettingsSidebar";
