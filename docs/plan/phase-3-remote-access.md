@@ -64,9 +64,17 @@ later option if Screen Sharing is not enough. Phone access stays with Claude Cod
 - [ ] 1. Cloudflare and macOS setup with the owner: device range, device profile, Gateway policy,
       clients on both machines, Screen Sharing on. Check with `nc -vz <mesh-ip> 5900` from the other
       computer.
-- [ ] 2. Main process: read the network address and state for both providers, Screen Sharing state,
-      and the keep-awake blocker; settings columns and migration. Unit tests.
-- [ ] 3. Settings › Remote access page and its translations.
+- [x] 2. Main process: read the network address and state for both providers, Screen Sharing state,
+      and the keep-awake blocker; settings columns and migration. Unit tests. Done 2026-11-18 in
+      `ce429e6b6`: `apps/desktop/src/main/lib/remote-access/`, router `remoteAccess`, migration
+      `0063`, 5 tests.
+- [x] 3. Settings › Remote access page and its translations. Done 2026-11-18 in `614313681`: the
+      existing Remote Access page (`/settings/security`) now holds the network choice, Screen Sharing
+      and keep-awake instead of the relay switch. Checked in the dev app over CDP: Cloudflare Mesh
+      shows "not connected" (no address in `10.250.0.0/24` yet), Tailscale shows `100.111.203.63`,
+      the copy button gives `vnc://100.111.203.63`, "Open Sharing settings" opens System Settings,
+      and keep-awake reports "on battery" with no power assertion while unplugged. The plugged-in
+      case is covered by unit tests and checked in step 4.
 - [ ] 4. End-to-end check: the page in the dev app over CDP, a Screen Sharing session from the other
       computer over Mesh, then over Tailscale after switching; `pmset -g assertions` shows the
       keep-awake while plugged in and none on battery.
