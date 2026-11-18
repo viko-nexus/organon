@@ -993,6 +993,9 @@ msgstr "此部署尚未為 {plugin} 設定 OAuth 用戶端。"
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} 已不再安裝。"
 
+msgid "{presetName} (default)"
+msgstr "{presetName}（預設）"
+
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · 行高{0}"
@@ -1575,6 +1578,9 @@ msgstr "新增回應…"
 msgid "Add repository"
 msgstr "新增儲存庫"
 
+msgid "Add role"
+msgstr "新增角色"
+
 msgid "Add script"
 msgstr "新增指令碼"
 
@@ -1664,6 +1670,9 @@ msgstr "已新增 {key}"
 
 msgid "Added 1 file to {where}"
 msgstr "已向{where}新增1個檔案"
+
+msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
+msgstr "附加在 {providerLabel} 的指令之後。沿用其恢復與分叉設定。"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "僅在帶提示詞啟動時新增，例如<0>--</0>、<1>--prompt</1>、<2>-i</2>。"
@@ -5039,6 +5048,9 @@ msgstr "刪除專案"
 msgid "Delete Project…"
 msgstr "刪除專案…"
 
+msgid "Delete role"
+msgstr "刪除角色"
+
 msgid "Delete routine"
 msgstr "刪除例行任務"
 
@@ -5936,6 +5948,9 @@ msgstr "外部瀏覽器"
 msgid "extra ${used} of ${limit}"
 msgstr "額外用量${used}/${limit}"
 
+msgid "Extra arguments"
+msgstr "額外參數"
+
 msgid "Extra GB-hours"
 msgstr "額外 GB 小時"
 
@@ -5968,6 +5983,9 @@ msgstr "新增代理程式失敗"
 
 msgid "Failed to add member"
 msgstr "新增成員失敗"
+
+msgid "Failed to add role"
+msgstr "新增角色失敗"
 
 msgid "Failed to archive automation"
 msgstr "無法歸檔自動化"
@@ -8847,6 +8865,9 @@ msgstr "姓名已更新！"
 msgid "Name, email, or team"
 msgstr "姓名、電子郵件或團隊"
 
+msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
+msgstr "{providerLabel} 的命名變體。每個變體都以自己的額外參數執行 {providerLabel} 的指令，可透過工作區列中 {providerLabel} 旁的箭頭選擇。"
+
 msgid "Nameless Foreman"
 msgstr "無名工頭"
 
@@ -11189,9 +11210,6 @@ msgstr "屬性"
 msgid "Provide either id or slug"
 msgstr "請提供id或slug"
 
-msgid "Providers"
-msgstr "提供者"
-
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "預配失敗，沙箱已被銷燬。目前沒有任何處理程序在執行，此工作區也無法開啟。請新建一個再試。"
 
@@ -11776,6 +11794,9 @@ msgstr "已移出合併佇列"
 msgid "Removes this agent from this device only."
 msgstr "僅從此裝置上移除該代理程式。"
 
+msgid "Removes this role from {providerLabel} on this device."
+msgstr "在此裝置上從 {providerLabel} 移除此角色。"
+
 msgid "Removing member..."
 msgstr "正在移除成員..."
 
@@ -12323,6 +12344,9 @@ msgstr "火箭"
 msgid "Role"
 msgstr "角色"
 
+msgid "Role arguments"
+msgstr "角色參數"
+
 msgid "Role changed to {newRoleName}"
 msgstr "角色已更改為{newRoleName}"
 
@@ -12330,11 +12354,20 @@ msgstr "角色已更改為{newRoleName}"
 msgid "Role for {0}"
 msgstr "{0} 的角色"
 
+msgid "Role name"
+msgstr "角色名稱"
+
+msgid "Role of {providerLabel}"
+msgstr "{providerLabel} 的角色"
+
 msgid "Role updated"
 msgstr "角色已更新"
 
 msgid "Roles"
 msgstr "角色"
+
+msgid "Roles of {presetName}"
+msgstr "{presetName} 的角色"
 
 msgid "Rotate"
 msgstr "旋轉"
@@ -12381,6 +12414,10 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "重新執行"
+
+#. placeholder {0}: role.label
+msgid "Run as {0}"
+msgstr "以 {0} 執行"
 
 msgid "Run automations on data source and comment activity."
 msgstr "在資料來源和評論活動上執行自動化。"
@@ -12459,6 +12496,9 @@ msgstr "使用此配置檔案執行中的代理程式將失去存取權限。"
 
 msgid "Running now"
 msgstr "正在執行"
+
+msgid "Runs"
+msgstr "執行"
 
 msgid "Runs a local command on your machine"
 msgstr "在你的機器上執行本地命令"

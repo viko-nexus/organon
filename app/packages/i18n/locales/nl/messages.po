@@ -993,6 +993,9 @@ msgstr "Voor {plugin} is op deze deployment nog geen OAuth-client geconfigureerd
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} is niet meer geïnstalleerd."
 
+msgid "{presetName} (default)"
+msgstr "{presetName} (standaard)"
+
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · regelhoogte {0}"
@@ -1575,6 +1578,9 @@ msgstr "Reactie toevoegen…"
 msgid "Add repository"
 msgstr "Repository toevoegen"
 
+msgid "Add role"
+msgstr "Rol toevoegen"
+
 msgid "Add script"
 msgstr "Script toevoegen"
 
@@ -1664,6 +1670,9 @@ msgstr "{key} toegevoegd"
 
 msgid "Added 1 file to {where}"
 msgstr "1 bestand toegevoegd aan {where}"
+
+msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
+msgstr "Toegevoegd na de opdracht van {providerLabel}. De hervat- en fork-instellingen daarvan gelden."
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Alleen toegevoegd bij starten met een prompt, bijv. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -5039,6 +5048,9 @@ msgstr "Project verwijderen"
 msgid "Delete Project…"
 msgstr "Project verwijderen…"
 
+msgid "Delete role"
+msgstr "Rol verwijderen"
+
 msgid "Delete routine"
 msgstr "Routine verwijderen"
 
@@ -5936,6 +5948,9 @@ msgstr "Externe browser"
 msgid "extra ${used} of ${limit}"
 msgstr "extra ${used} van ${limit}"
 
+msgid "Extra arguments"
+msgstr "Extra argumenten"
+
 msgid "Extra GB-hours"
 msgstr "Extra GB-uren"
 
@@ -5968,6 +5983,9 @@ msgstr "Toevoegen van agent mislukt"
 
 msgid "Failed to add member"
 msgstr "Toevoegen van lid mislukt"
+
+msgid "Failed to add role"
+msgstr "Rol toevoegen mislukt"
 
 msgid "Failed to archive automation"
 msgstr "Automatisering archiveren mislukt"
@@ -8847,6 +8865,9 @@ msgstr "Naam bijgewerkt!"
 msgid "Name, email, or team"
 msgstr "Naam, e-mail of team"
 
+msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
+msgstr "Benoemde varianten van {providerLabel}. Elk voert de opdracht van {providerLabel} uit met eigen extra argumenten en wordt gekozen via de pijl naast {providerLabel} in de werkruimtebalk."
+
 msgid "Nameless Foreman"
 msgstr "Naamloze Voorman"
 
@@ -11189,9 +11210,6 @@ msgstr "Eigenschappen"
 msgid "Provide either id or slug"
 msgstr "Geef een id of een slug op"
 
-msgid "Providers"
-msgstr "Aanbieders"
-
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Het provisioneren is mislukt en de sandbox is afgebroken. Er draait niets en deze werkruimte kan niet worden geopend. Maak een nieuwe aan om het opnieuw te proberen."
 
@@ -11776,6 +11794,9 @@ msgstr "Uit de mergewachtrij gehaald"
 msgid "Removes this agent from this device only."
 msgstr "Verwijdert deze agent alleen van dit apparaat."
 
+msgid "Removes this role from {providerLabel} on this device."
+msgstr "Verwijdert deze rol van {providerLabel} op dit apparaat."
+
 msgid "Removing member..."
 msgstr "Lid verwijderen..."
 
@@ -12323,6 +12344,9 @@ msgstr "Raket"
 msgid "Role"
 msgstr "Rol"
 
+msgid "Role arguments"
+msgstr "Rolargumenten"
+
 msgid "Role changed to {newRoleName}"
 msgstr "Rol gewijzigd naar {newRoleName}"
 
@@ -12330,11 +12354,20 @@ msgstr "Rol gewijzigd naar {newRoleName}"
 msgid "Role for {0}"
 msgstr "Rol voor {0}"
 
+msgid "Role name"
+msgstr "Rolnaam"
+
+msgid "Role of {providerLabel}"
+msgstr "Rol van {providerLabel}"
+
 msgid "Role updated"
 msgstr "Rol bijgewerkt"
 
 msgid "Roles"
 msgstr "Rollen"
+
+msgid "Roles of {presetName}"
+msgstr "Rollen van {presetName}"
 
 msgid "Rotate"
 msgstr "Draaien"
@@ -12381,6 +12414,10 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Opnieuw uitvoeren"
+
+#. placeholder {0}: role.label
+msgid "Run as {0}"
+msgstr "Uitvoeren als {0}"
 
 msgid "Run automations on data source and comment activity."
 msgstr "Voer automatiseringen uit bij activiteit op databronnen en opmerkingen."
@@ -12459,6 +12496,9 @@ msgstr "Draaiende agents op dit profiel verliezen toegang."
 
 msgid "Running now"
 msgstr "Wordt nu uitgevoerd"
+
+msgid "Runs"
+msgstr "Voert uit"
 
 msgid "Runs a local command on your machine"
 msgstr "Voert een lokaal commando uit op je machine"

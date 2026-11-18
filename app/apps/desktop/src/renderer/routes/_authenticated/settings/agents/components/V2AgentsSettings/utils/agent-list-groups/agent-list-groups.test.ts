@@ -1,19 +1,20 @@
 import { describe, expect, test } from "bun:test";
 import {
 	type BarPresetLike,
-	groupAgentConfigs,
-	isRoleAgent,
+	buildAgentListRows,
+	isRole,
 	mergeSubsetOrder,
 	planBarMove,
 	primaryBarPreset,
+	roleAgentIds,
 	sameDragBucket,
 } from "./agent-list-groups";
 
-const agent = (id: string, args: string[] = [], presetId = "custom") => ({
-	id,
-	presetId,
-	args,
-});
+const agent = (
+	id: string,
+	parentId: string | null = null,
+	presetId = "custom",
+) => ({ id, presetId, parentId });
 
 const preset = (
 	id: string,
@@ -22,17 +23,10 @@ const preset = (
 	pinnedToBar?: boolean,
 ): BarPresetLike => ({ id, agentId, tabOrder, pinnedToBar });
 
-describe("isRoleAgent", () => {
-	test("recognises --agent as a separate arg or with =", () => {
-		expect(isRoleAgent({ args: ["--agent", "tester"] })).toBe(true);
-		expect(isRoleAgent({ args: ["--agent=tester"] })).toBe(true);
-	});
-
-	test("does not treat other flags as roles", () => {
-		expect(isRoleAgent({ args: ["--dangerously-skip-permissions"] })).toBe(
-			false,
-		);
-		expect(isRoleAgent({ args: ["--agents", "{}"] })).toBe(false);
+describe("isRole", () => {
+	test("a row with a parent is a role", () => {
+		expect(isRole({ parentId: "claude" })).toBe(true);
+		expect(isRole({ parentId: null })).toBe(false);
 	});
 });
 
@@ -48,7 +42,7 @@ describe("primaryBarPreset", () => {
 
 	test("matches older rows linked by built-in preset id", () => {
 		const presets = [preset("p1", "claude", 0)];
-		expect(primaryBarPreset(agent("uuid-1", [], "claude"), presets)?.id).toBe(
+		expect(primaryBarPreset(agent("uuid-1", null, "claude"), presets)?.id).toBe(
 			"p1",
 		);
 	});
@@ -63,64 +57,59 @@ describe("primaryBarPreset", () => {
 	});
 });
 
-describe("groupAgentConfigs", () => {
+describe("buildAgentListRows", () => {
 	const configs = [
-		agent("claude", [], "claude"),
-		agent("codex", [], "codex"),
-		agent("amp", [], "amp"),
-		agent("dev", ["--agent", "developer"]),
-		agent("tester", ["--agent", "tester"]),
-		agent("product", ["--agent", "product"]),
+		agent("claude", null, "claude"),
+		agent("codex", null, "codex"),
+		agent("amp", null, "amp"),
+		agent("dev", "claude", "claude"),
+		agent("tester", "claude", "claude"),
+		agent("codex-review", "codex", "codex"),
+		agent("orphan", "gone"),
 	];
 	const presets = [
 		preset("pc", "claude", 0),
 		preset("px", "codex", 1, false),
-		preset("pt", "tester", 2),
-		preset("pd", "dev", 3),
+		preset("pa", "amp", 2),
+		preset("pt", "tester", 3),
 		preset("script", undefined, 4),
 	];
 
-	test("puts role agents in their own group", () => {
-		const groups = groupAgentConfigs(configs, presets);
-		expect(groups.roles.map((row) => row.config.id)).toEqual([
-			"tester",
-			"dev",
-			"product",
-		]);
-		expect(groups.providers.map((row) => row.config.id)).toEqual([
-			"claude",
-			"codex",
-			"amp",
-		]);
-	});
-
-	test("shown agents come first in bar order, hidden ones keep config order", () => {
-		const groups = groupAgentConfigs(configs, presets);
-		expect(groups.roles.map((row) => [row.config.id, row.shownInBar])).toEqual([
-			["tester", true],
-			["dev", true],
-			["product", false],
-		]);
+	test("lists providers shown in the bar first, each followed by its roles", () => {
+		const rows = buildAgentListRows(configs, presets);
 		expect(
-			groups.providers.map((row) => [row.config.id, row.shownInBar]),
+			rows.map((row) => [row.config.id, row.kind, row.shownInBar]),
 		).toEqual([
-			["claude", true],
-			["codex", false],
-			["amp", false],
+			["claude", "provider", true],
+			["dev", "role", false],
+			["tester", "role", false],
+			["amp", "provider", true],
+			["codex", "provider", false],
+			["codex-review", "role", false],
+			["orphan", "provider", false],
 		]);
 	});
 });
 
 describe("sameDragBucket", () => {
-	test("allows drags only within the same group and visibility", () => {
-		const shownRole = { group: "roles" as const, shownInBar: true };
-		expect(sameDragBucket(shownRole, { ...shownRole })).toBe(true);
-		expect(sameDragBucket(shownRole, { ...shownRole, shownInBar: false })).toBe(
+	test("only providers with the same bar visibility can swap", () => {
+		const shown = { kind: "provider" as const, shownInBar: true };
+		expect(sameDragBucket(shown, { ...shown })).toBe(true);
+		expect(sameDragBucket(shown, { ...shown, shownInBar: false })).toBe(false);
+		expect(sameDragBucket(shown, { kind: "role", shownInBar: false })).toBe(
 			false,
 		);
-		expect(
-			sameDragBucket(shownRole, { ...shownRole, group: "providers" }),
-		).toBe(false);
+	});
+});
+
+describe("roleAgentIds", () => {
+	test("collects the ids of roles only", () => {
+		const ids = roleAgentIds([
+			agent("claude", null, "claude"),
+			agent("dev", "claude", "claude"),
+			agent("tester", "claude", "claude"),
+		]);
+		expect([...ids].sort()).toEqual(["dev", "tester"]);
 	});
 });
 
@@ -136,8 +125,8 @@ describe("planBarMove", () => {
 
 	test("moves one agent up without reordering the others", () => {
 		const updates = planBarMove(
-			agent("amp", [], "amp"),
-			agent("claude", [], "claude"),
+			agent("amp", null, "amp"),
+			agent("claude", null, "claude"),
 			presets,
 		);
 		const order = [...presets]
@@ -153,7 +142,7 @@ describe("planBarMove", () => {
 
 	test("moving down places the agent after the target", () => {
 		const updates = planBarMove(
-			agent("claude", [], "claude"),
+			agent("claude", null, "claude"),
 			agent("tester"),
 			presets,
 		);
@@ -166,7 +155,7 @@ describe("planBarMove", () => {
 
 	test("does nothing when either agent is not in the bar", () => {
 		expect(
-			planBarMove(agent("gemini", [], "gemini"), agent("tester"), presets),
+			planBarMove(agent("gemini", null, "gemini"), agent("tester"), presets),
 		).toEqual([]);
 	});
 });

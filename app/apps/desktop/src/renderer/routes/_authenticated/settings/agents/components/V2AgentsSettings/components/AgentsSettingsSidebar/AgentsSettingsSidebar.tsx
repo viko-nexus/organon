@@ -27,7 +27,7 @@ import {
 } from "@organon/ui/dropdown-menu";
 import { Switch } from "@organon/ui/switch";
 import { cn } from "@organon/ui/utils";
-import { Plus, Wrench } from "lucide-react";
+import { CornerDownRight, Plus, Wrench } from "lucide-react";
 import { useMemo } from "react";
 import { LuGripVertical } from "react-icons/lu";
 import { AgentIcon } from "renderer/components/AgentIcon";
@@ -38,7 +38,7 @@ import {
 import {
 	type AgentListRow,
 	type BarPresetLike,
-	groupAgentConfigs,
+	buildAgentListRows,
 	mergeSubsetOrder,
 	sameDragBucket,
 } from "../../utils/agent-list-groups";
@@ -79,11 +79,10 @@ export function AgentsSettingsSidebar({
 	isResetting,
 }: AgentsSettingsSidebarProps) {
 	const { t } = useLingui();
-	const groups = useMemo(
-		() => groupAgentConfigs(configs, barPresets),
+	const rows = useMemo(
+		() => buildAgentListRows(configs, barPresets),
 		[configs, barPresets],
 	);
-	const rows = useMemo(() => [...groups.roles, ...groups.providers], [groups]);
 	const sortableIds = useMemo(() => rows.map((row) => row.config.id), [rows]);
 
 	const sensors = useSensors(
@@ -94,8 +93,9 @@ export function AgentsSettingsSidebar({
 		useSensor(KeyboardSensor),
 	);
 
-	// Rows move only within their own bucket (same group, same bar
-	// visibility): shown agents reorder the bar, hidden ones the agent list.
+	// Providers move only among providers with the same bar visibility: shown
+	// ones reorder the bar, hidden ones the agent list. Roles stay under their
+	// provider.
 	const handleDragEnd = (event: DragEndEvent) => {
 		const { active, over } = event;
 		if (!over || active.id === over.id) return;
@@ -181,18 +181,11 @@ export function AgentsSettingsSidebar({
 					listHeader={listHeader}
 					groups={[
 						{
-							id: "roles",
+							id: "agents",
 							title: t({
-								message: "Roles",
+								message: "Agents",
 							}),
-							rows: groups.roles,
-						},
-						{
-							id: "providers",
-							title: t({
-								message: "Providers",
-							}),
-							rows: groups.providers,
+							rows,
 						},
 					]}
 					filterRow={(row, q) =>
@@ -234,7 +227,8 @@ function AgentSidebarRow({
 	onSelect,
 	onToggleBar,
 }: AgentSidebarRowProps) {
-	const { config, shownInBar } = row;
+	const { config, shownInBar, kind } = row;
+	const isRoleRow = kind === "role";
 	const { t } = useLingui();
 	const {
 		setNodeRef,
@@ -244,7 +238,7 @@ function AgentSidebarRow({
 		isDragging,
 		transform,
 		transition,
-	} = useSortable({ id: config.id });
+	} = useSortable({ id: config.id, disabled: isRoleRow });
 
 	return (
 		<div
@@ -261,40 +255,48 @@ function AgentSidebarRow({
 				onClick={onSelect}
 				className={settingsListItemClass(
 					isActive,
-					"gap-2 w-full text-left pr-16",
+					cn("gap-2 w-full text-left", isRoleRow ? "pl-8" : "pr-16"),
 				)}
 			>
-				<AgentIcon
-					iconId={config.iconId}
-					presetId={config.presetId}
-					className="size-4"
-				/>
+				{isRoleRow ? (
+					<CornerDownRight className="size-3.5 shrink-0 text-muted-foreground/60" />
+				) : (
+					<AgentIcon
+						iconId={config.iconId}
+						presetId={config.presetId}
+						className="size-4"
+					/>
+				)}
 				<span className="truncate flex-1">{config.label}</span>
 			</button>
-			<Switch
-				checked={shownInBar}
-				onCheckedChange={onToggleBar}
-				className="absolute right-7 top-1/2 -translate-y-1/2 scale-75"
-				aria-label={t({
-					message: `Show ${config.label} in the workspace bar`,
-				})}
-			/>
-			<button
-				type="button"
-				ref={setActivatorNodeRef}
-				{...attributes}
-				{...listeners}
-				className={cn(
-					"absolute right-1 top-1/2 -translate-y-1/2 p-0.5 rounded text-muted-foreground/60 hover:text-foreground hover:bg-accent cursor-grab active:cursor-grabbing",
-					"opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 transition-opacity",
-					isDragging && "opacity-100",
-				)}
-				aria-label={t({
-					message: "Drag to reorder",
-				})}
-			>
-				<LuGripVertical className="size-3.5" />
-			</button>
+			{isRoleRow ? null : (
+				<Switch
+					checked={shownInBar}
+					onCheckedChange={onToggleBar}
+					className="absolute right-7 top-1/2 -translate-y-1/2 scale-75"
+					aria-label={t({
+						message: `Show ${config.label} in the workspace bar`,
+					})}
+				/>
+			)}
+			{isRoleRow ? null : (
+				<button
+					type="button"
+					ref={setActivatorNodeRef}
+					{...attributes}
+					{...listeners}
+					className={cn(
+						"absolute right-1 top-1/2 -translate-y-1/2 p-0.5 rounded text-muted-foreground/60 hover:text-foreground hover:bg-accent cursor-grab active:cursor-grabbing",
+						"opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 transition-opacity",
+						isDragging && "opacity-100",
+					)}
+					aria-label={t({
+						message: "Drag to reorder",
+					})}
+				>
+					<LuGripVertical className="size-3.5" />
+				</button>
+			)}
 		</div>
 	);
 }

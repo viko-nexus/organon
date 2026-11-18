@@ -1,13 +1,12 @@
 export {
-	type AgentGroupId,
-	type AgentListGroups,
 	type AgentListRow,
 	type BarPresetLike,
-	groupAgentConfigs,
-	isRoleAgent,
+	buildAgentListRows,
+	isRole,
 	linkedPresets,
 	mergeSubsetOrder,
 	planBarMove,
 	primaryBarPreset,
+	roleAgentIds,
 	sameDragBucket,
 } from "./agent-list-groups";

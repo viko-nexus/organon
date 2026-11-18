@@ -993,6 +993,9 @@ msgstr "{plugin} non ha ancora un client OAuth configurato su questo deployment.
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} non è più installato."
 
+msgid "{presetName} (default)"
+msgstr "{presetName} (predefinito)"
+
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · altezza riga {0}"
@@ -1575,6 +1578,9 @@ msgstr "Aggiungi reazione…"
 msgid "Add repository"
 msgstr "Aggiungi repository"
 
+msgid "Add role"
+msgstr "Aggiungi ruolo"
+
 msgid "Add script"
 msgstr "Aggiungi script"
 
@@ -1664,6 +1670,9 @@ msgstr "{key} aggiunta"
 
 msgid "Added 1 file to {where}"
 msgstr "Aggiunto 1 file a {where}"
+
+msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
+msgstr "Aggiunti dopo il comando di {providerLabel}. Valgono le sue impostazioni di ripresa e fork."
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Aggiunti solo quando si avvia con un prompt, es. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -5039,6 +5048,9 @@ msgstr "Elimina il progetto"
 msgid "Delete Project…"
 msgstr "Elimina il progetto…"
 
+msgid "Delete role"
+msgstr "Elimina ruolo"
+
 msgid "Delete routine"
 msgstr "Elimina routine"
 
@@ -5936,6 +5948,9 @@ msgstr "Browser esterno"
 msgid "extra ${used} of ${limit}"
 msgstr "extra ${used} di ${limit}"
 
+msgid "Extra arguments"
+msgstr "Argomenti aggiuntivi"
+
 msgid "Extra GB-hours"
 msgstr "GB-ore extra"
 
@@ -5968,6 +5983,9 @@ msgstr "Aggiunta dell'agente non riuscita"
 
 msgid "Failed to add member"
 msgstr "Aggiunta del membro non riuscita"
+
+msgid "Failed to add role"
+msgstr "Impossibile aggiungere il ruolo"
 
 msgid "Failed to archive automation"
 msgstr "Impossibile archiviare l'automazione"
@@ -8847,6 +8865,9 @@ msgstr "Nome aggiornato!"
 msgid "Name, email, or team"
 msgstr "Nome, email o team"
 
+msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
+msgstr "Varianti con nome di {providerLabel}. Ognuna esegue il comando di {providerLabel} con i propri argomenti aggiuntivi e si sceglie dalla freccia accanto a {providerLabel} nella barra del workspace."
+
 msgid "Nameless Foreman"
 msgstr "Capofficina Senza Nome"
 
@@ -11189,9 +11210,6 @@ msgstr "Proprietà"
 msgid "Provide either id or slug"
 msgstr "Fornisci un id oppure uno slug"
 
-msgid "Providers"
-msgstr "Fornitori"
-
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Il provisioning non è riuscito e la sandbox è stata smontata. Non è in esecuzione nulla e questo workspace non può essere aperto. Creane uno nuovo per riprovare."
 
@@ -11776,6 +11794,9 @@ msgstr "Rimossa dalla coda di unione"
 msgid "Removes this agent from this device only."
 msgstr "Rimuove questo agente solo da questo dispositivo."
 
+msgid "Removes this role from {providerLabel} on this device."
+msgstr "Rimuove questo ruolo da {providerLabel} su questo dispositivo."
+
 msgid "Removing member..."
 msgstr "Rimozione del membro..."
 
@@ -12323,6 +12344,9 @@ msgstr "Razzo"
 msgid "Role"
 msgstr "Ruolo"
 
+msgid "Role arguments"
+msgstr "Argomenti del ruolo"
+
 msgid "Role changed to {newRoleName}"
 msgstr "Ruolo cambiato in {newRoleName}"
 
@@ -12330,11 +12354,20 @@ msgstr "Ruolo cambiato in {newRoleName}"
 msgid "Role for {0}"
 msgstr "Ruolo di {0}"
 
+msgid "Role name"
+msgstr "Nome del ruolo"
+
+msgid "Role of {providerLabel}"
+msgstr "Ruolo di {providerLabel}"
+
 msgid "Role updated"
 msgstr "Ruolo aggiornato"
 
 msgid "Roles"
 msgstr "Ruoli"
+
+msgid "Roles of {presetName}"
+msgstr "Ruoli di {presetName}"
 
 msgid "Rotate"
 msgstr "Ruota"
@@ -12381,6 +12414,10 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Esegui di nuovo"
+
+#. placeholder {0}: role.label
+msgid "Run as {0}"
+msgstr "Esegui come {0}"
 
 msgid "Run automations on data source and comment activity."
 msgstr "Esegui automazioni sull'attività di origini dati e commenti."
@@ -12459,6 +12496,9 @@ msgstr "Gli agenti in esecuzione su questo profilo perdono l'accesso."
 
 msgid "Running now"
 msgstr "Esecuzione in corso"
+
+msgid "Runs"
+msgstr "Esegue"
 
 msgid "Runs a local command on your machine"
 msgstr "Esegue un comando locale sulla tua macchina"

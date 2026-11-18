@@ -987,6 +987,9 @@ msgstr "Для {plugin} у цьому розгортанні ще не нала�
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} більше не встановлено."
 
+msgid "{presetName} (default)"
+msgstr "{presetName} (типово)"
+
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · висота рядка {0}"
@@ -1569,6 +1572,9 @@ msgstr "Додати реакцію…"
 msgid "Add repository"
 msgstr "Додати репозиторій"
 
+msgid "Add role"
+msgstr "Додати роль"
+
 msgid "Add script"
 msgstr "Додати скрипт"
 
@@ -1658,6 +1664,9 @@ msgstr "{key} додано"
 
 msgid "Added 1 file to {where}"
 msgstr "У {where} додано 1 файл"
+
+msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
+msgstr "Додаються після команди {providerLabel}. Діють її налаштування відновлення та форку."
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Додаються лише під час запуску з промптом, наприклад, <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -5033,6 +5042,9 @@ msgstr "Видалити проєкт"
 msgid "Delete Project…"
 msgstr "Видалити проєкт…"
 
+msgid "Delete role"
+msgstr "Видалити роль"
+
 msgid "Delete routine"
 msgstr "Видалити рутину"
 
@@ -5930,6 +5942,9 @@ msgstr "Зовнішній браузер"
 msgid "extra ${used} of ${limit}"
 msgstr "додатково ${used} з ${limit}"
 
+msgid "Extra arguments"
+msgstr "Додаткові аргументи"
+
 msgid "Extra GB-hours"
 msgstr "Додаткові ГБ-години"
 
@@ -5962,6 +5977,9 @@ msgstr "Не вдалося додати агента"
 
 msgid "Failed to add member"
 msgstr "Не вдалося додати учасника"
+
+msgid "Failed to add role"
+msgstr "Не вдалося додати роль"
 
 msgid "Failed to archive automation"
 msgstr "Не вдалося архівувати автоматизацію"
@@ -8841,6 +8859,9 @@ msgstr "Ім'я оновлено!"
 msgid "Name, email, or team"
 msgstr "Ім'я, ел. пошта або команда"
 
+msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
+msgstr "Іменовані варіанти {providerLabel}. Кожен запускає команду {providerLabel} зі своїми додатковими аргументами і вибирається стрілкою поруч із {providerLabel} на панелі робочого простору."
+
 msgid "Nameless Foreman"
 msgstr "Безіменний бригадир"
 
@@ -11183,9 +11204,6 @@ msgstr "Властивості"
 msgid "Provide either id or slug"
 msgstr "Укажіть id або slug"
 
-msgid "Providers"
-msgstr "Провайдери"
-
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Розгортання не вдалося, і пісочницю видалено. Нічого не запущено, і цей робочий простір не можна відкрити. Створіть новий, щоб спробувати знову."
 
@@ -11770,6 +11788,9 @@ msgstr "Прибрано з черги злиття"
 msgid "Removes this agent from this device only."
 msgstr "Видаляє цього агента лише з цього пристрою."
 
+msgid "Removes this role from {providerLabel} on this device."
+msgstr "Видаляє цю роль із {providerLabel} на цьому пристрої."
+
 msgid "Removing member..."
 msgstr "Видалення учасника..."
 
@@ -12317,6 +12338,9 @@ msgstr "Ракета"
 msgid "Role"
 msgstr "Роль"
 
+msgid "Role arguments"
+msgstr "Аргументи ролі"
+
 msgid "Role changed to {newRoleName}"
 msgstr "Роль змінено на {newRoleName}"
 
@@ -12324,11 +12348,20 @@ msgstr "Роль змінено на {newRoleName}"
 msgid "Role for {0}"
 msgstr "Роль для {0}"
 
+msgid "Role name"
+msgstr "Назва ролі"
+
+msgid "Role of {providerLabel}"
+msgstr "Роль {providerLabel}"
+
 msgid "Role updated"
 msgstr "Роль оновлено"
 
 msgid "Roles"
 msgstr "Ролі"
+
+msgid "Roles of {presetName}"
+msgstr "Ролі {presetName}"
 
 msgid "Rotate"
 msgstr "Повернути"
@@ -12375,6 +12408,10 @@ msgstr "Запуск 01"
 
 msgid "Run again"
 msgstr "Запустити знову"
+
+#. placeholder {0}: role.label
+msgid "Run as {0}"
+msgstr "Запустити як {0}"
 
 msgid "Run automations on data source and comment activity."
 msgstr "Запускайте автоматизації за активністю в джерелах даних і коментарях."
@@ -12453,6 +12490,9 @@ msgstr "Запущені агенти цього профілю втратять
 
 msgid "Running now"
 msgstr "Виконується зараз"
+
+msgid "Runs"
+msgstr "Запускає"
 
 msgid "Runs a local command on your machine"
 msgstr "Виконує локальну команду на вашому комп'ютері"

@@ -171,12 +171,22 @@ Owner, in Settings › Agents › Add agent, one entry per role:
 | Resume args | `--resume` |
 | Fork args | `--resume {sessionId} --fork-session` |
 
-Settings › Agent commands lists role agents (any agent whose arguments include `--agent`) under
-**Roles** and the rest under **Providers**. Each row has a switch that shows or hides the agent in
-the workspace presets bar: it is the same `pinnedToBar` flag as the eye toggle in the bar's
-"Manage Terminal Scripts" menu. In each group the agents shown in the bar come first, in bar order.
-Dragging a shown agent moves it in the bar too; dragging a hidden one changes the agent order.
-Added 2026-11-18 on branch `feat/agent-list-roles`.
+**Roles belong to a provider** (added 2026-11-18 on branch `feat/provider-roles`, replacing the
+flat "Roles" group of [#10](https://github.com/viko-nexus/organon/pull/10)):
+
+- A role is a row in `host_agent_configs` with a `parent_id`, the provider it belongs to, and only its
+  own extra args.
+  - It launches with the provider's command and args followed by its own.
+  - It shares the provider's preset, resume and fork args, so a change to the provider carries
+    over to its roles.
+  - Any provider can have roles: Claude › Tester, Codex › Reviewer.
+- Custom agents made earlier with `--agent` on Claude's command are moved under Claude
+  automatically, keeping only `--agent <role> --settings …`.
+- **Settings › Agent commands** lists providers only, each followed by its roles. Providers have the
+  bar switch; roles have none. A provider's page lists its roles with an **Add role** form; a role's
+  page has its label, its extra args, the full command it runs, and Delete.
+- **The workspace bar** never shows a role as its own button. A provider with roles gets a ▾ arrow
+  listing "<provider> (default)" and its roles; the right-click menu has "Run as <role>".
 
 Typical flow:
 1. Product writes the spec, with the Business Analyst first when data or a process needs working out.

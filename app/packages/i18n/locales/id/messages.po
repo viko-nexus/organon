@@ -993,6 +993,9 @@ msgstr "{plugin} belum memiliki klien OAuth yang dikonfigurasi di deployment ini
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} sudah tidak terpasang."
 
+msgid "{presetName} (default)"
+msgstr "{presetName} (bawaan)"
+
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · tinggi baris {0}"
@@ -1575,6 +1578,9 @@ msgstr "Tambahkan reaksi…"
 msgid "Add repository"
 msgstr "Tambah repositori"
 
+msgid "Add role"
+msgstr "Tambah peran"
+
 msgid "Add script"
 msgstr "Tambah skrip"
 
@@ -1664,6 +1670,9 @@ msgstr "{key} ditambahkan"
 
 msgid "Added 1 file to {where}"
 msgstr "Menambahkan 1 file ke {where}"
+
+msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
+msgstr "Ditambahkan setelah perintah {providerLabel}. Pengaturan resume dan fork-nya yang berlaku."
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Ditambahkan hanya saat menjalankan dengan prompt, mis. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -5039,6 +5048,9 @@ msgstr "Hapus proyek"
 msgid "Delete Project…"
 msgstr "Hapus proyek…"
 
+msgid "Delete role"
+msgstr "Hapus peran"
+
 msgid "Delete routine"
 msgstr "Hapus rutinitas"
 
@@ -5936,6 +5948,9 @@ msgstr "Browser Eksternal"
 msgid "extra ${used} of ${limit}"
 msgstr "tambahan ${used} dari ${limit}"
 
+msgid "Extra arguments"
+msgstr "Argumen tambahan"
+
 msgid "Extra GB-hours"
 msgstr "GB-jam tambahan"
 
@@ -5968,6 +5983,9 @@ msgstr "Gagal menambah agen"
 
 msgid "Failed to add member"
 msgstr "Gagal menambah anggota"
+
+msgid "Failed to add role"
+msgstr "Gagal menambah peran"
 
 msgid "Failed to archive automation"
 msgstr "Gagal mengarsipkan otomatisasi"
@@ -8847,6 +8865,9 @@ msgstr "Nama diperbarui!"
 msgid "Name, email, or team"
 msgstr "Nama, email, atau tim"
 
+msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
+msgstr "Varian bernama dari {providerLabel}. Masing-masing menjalankan perintah {providerLabel} dengan argumen tambahannya sendiri, dan dipilih dari panah di samping {providerLabel} di bilah workspace."
+
 msgid "Nameless Foreman"
 msgstr "Mandor Tanpa Nama"
 
@@ -11189,9 +11210,6 @@ msgstr "Properti"
 msgid "Provide either id or slug"
 msgstr "Berikan id atau slug"
 
-msgid "Providers"
-msgstr "Penyedia"
-
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Provisioning gagal dan sandbox-nya dibongkar. Tidak ada yang berjalan, dan workspace ini tidak bisa dibuka. Buat yang baru untuk mencoba lagi."
 
@@ -11776,6 +11794,9 @@ msgstr "Dikeluarkan dari antrean merge"
 msgid "Removes this agent from this device only."
 msgstr "Menghapus agen ini hanya dari perangkat ini."
 
+msgid "Removes this role from {providerLabel} on this device."
+msgstr "Menghapus peran ini dari {providerLabel} di perangkat ini."
+
 msgid "Removing member..."
 msgstr "Menghapus anggota..."
 
@@ -12323,6 +12344,9 @@ msgstr "Roket"
 msgid "Role"
 msgstr "Peran"
 
+msgid "Role arguments"
+msgstr "Argumen peran"
+
 msgid "Role changed to {newRoleName}"
 msgstr "Peran diubah menjadi {newRoleName}"
 
@@ -12330,11 +12354,20 @@ msgstr "Peran diubah menjadi {newRoleName}"
 msgid "Role for {0}"
 msgstr "Peran untuk {0}"
 
+msgid "Role name"
+msgstr "Nama peran"
+
+msgid "Role of {providerLabel}"
+msgstr "Peran dari {providerLabel}"
+
 msgid "Role updated"
 msgstr "Peran diperbarui"
 
 msgid "Roles"
 msgstr "Peran"
+
+msgid "Roles of {presetName}"
+msgstr "Peran {presetName}"
 
 msgid "Rotate"
 msgstr "Putar"
@@ -12381,6 +12414,10 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Jalankan lagi"
+
+#. placeholder {0}: role.label
+msgid "Run as {0}"
+msgstr "Jalankan sebagai {0}"
 
 msgid "Run automations on data source and comment activity."
 msgstr "Jalankan otomatisasi pada aktivitas sumber data dan komentar."
@@ -12459,6 +12496,9 @@ msgstr "Agen yang berjalan di profil ini kehilangan akses."
 
 msgid "Running now"
 msgstr "Berjalan sekarang"
+
+msgid "Runs"
+msgstr "Menjalankan"
 
 msgid "Runs a local command on your machine"
 msgstr "Menjalankan perintah lokal di mesin Anda"

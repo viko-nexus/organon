@@ -1,0 +1,1 @@
+ALTER TABLE `host_agent_configs` ADD `parent_id` text;

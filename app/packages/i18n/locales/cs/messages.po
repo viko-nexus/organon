@@ -993,6 +993,9 @@ msgstr "{plugin} zatím nemá v tomto nasazení nakonfigurovaného klienta OAuth
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} už není nainstalován."
 
+msgid "{presetName} (default)"
+msgstr "{presetName} (výchozí)"
+
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize} px · výška řádku {0}"
@@ -1575,6 +1578,9 @@ msgstr "Přidat reakci…"
 msgid "Add repository"
 msgstr "Přidat repozitář"
 
+msgid "Add role"
+msgstr "Přidat roli"
+
 msgid "Add script"
 msgstr "Přidat skript"
 
@@ -1664,6 +1670,9 @@ msgstr "{key} přidáno"
 
 msgid "Added 1 file to {where}"
 msgstr "Přidán 1 soubor do {where}"
+
+msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
+msgstr "Přidáno za příkaz {providerLabel}. Platí jeho nastavení obnovení a forku."
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Přidá se jen při spuštění s promptem, např. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -5039,6 +5048,9 @@ msgstr "Smazat projekt"
 msgid "Delete Project…"
 msgstr "Smazat projekt…"
 
+msgid "Delete role"
+msgstr "Smazat roli"
+
 msgid "Delete routine"
 msgstr "Smazat rutinu"
 
@@ -5936,6 +5948,9 @@ msgstr "Externí prohlížeč"
 msgid "extra ${used} of ${limit}"
 msgstr "navíc {used} $ z {limit} $"
 
+msgid "Extra arguments"
+msgstr "Další argumenty"
+
 msgid "Extra GB-hours"
 msgstr "Další GB-hodiny"
 
@@ -5968,6 +5983,9 @@ msgstr "Nepodařilo se přidat agenta"
 
 msgid "Failed to add member"
 msgstr "Nepodařilo se přidat člena"
+
+msgid "Failed to add role"
+msgstr "Roli se nepodařilo přidat"
 
 msgid "Failed to archive automation"
 msgstr "Automatizaci se nepodařilo archivovat"
@@ -8847,6 +8865,9 @@ msgstr "Jméno aktualizováno!"
 msgid "Name, email, or team"
 msgstr "Jméno, e-mail nebo tým"
 
+msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
+msgstr "Pojmenované varianty {providerLabel}. Každá spouští příkaz {providerLabel} s vlastními dalšími argumenty a vybírá se šipkou vedle {providerLabel} na liště pracovního prostoru."
+
 msgid "Nameless Foreman"
 msgstr "Bezejmenný mistr"
 
@@ -11189,9 +11210,6 @@ msgstr "Vlastnosti"
 msgid "Provide either id or slug"
 msgstr "Zadejte buď id, nebo slug"
 
-msgid "Providers"
-msgstr "Poskytovatelé"
-
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Provisioning selhal a sandbox byl zrušen. Nic neběží a tento pracovní prostor nejde otevřít. Zkuste to znovu vytvořením nového."
 
@@ -11776,6 +11794,9 @@ msgstr "Odebráno z fronty slučování"
 msgid "Removes this agent from this device only."
 msgstr "Odebere tohoto agenta jen z tohoto zařízení."
 
+msgid "Removes this role from {providerLabel} on this device."
+msgstr "Odebere tuto roli z {providerLabel} na tomto zařízení."
+
 msgid "Removing member..."
 msgstr "Odebírám člena..."
 
@@ -12323,6 +12344,9 @@ msgstr "Raketa"
 msgid "Role"
 msgstr "Role"
 
+msgid "Role arguments"
+msgstr "Argumenty role"
+
 msgid "Role changed to {newRoleName}"
 msgstr "Role změněna na {newRoleName}"
 
@@ -12330,11 +12354,20 @@ msgstr "Role změněna na {newRoleName}"
 msgid "Role for {0}"
 msgstr "Role pro {0}"
 
+msgid "Role name"
+msgstr "Název role"
+
+msgid "Role of {providerLabel}"
+msgstr "Role pro {providerLabel}"
+
 msgid "Role updated"
 msgstr "Role změněna"
 
 msgid "Roles"
 msgstr "Role"
+
+msgid "Roles of {presetName}"
+msgstr "Role pro {presetName}"
 
 msgid "Rotate"
 msgstr "Otočit"
@@ -12381,6 +12414,10 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Spustit znovu"
+
+#. placeholder {0}: role.label
+msgid "Run as {0}"
+msgstr "Spustit jako {0}"
 
 msgid "Run automations on data source and comment activity."
 msgstr "Spouštějte automatizace při aktivitě ve zdrojích dat a komentářích."
@@ -12459,6 +12496,9 @@ msgstr "Běžící agenti na tomto profilu ztratí přístup."
 
 msgid "Running now"
 msgstr "Spouštím"
+
+msgid "Runs"
+msgstr "Spouští"
 
 msgid "Runs a local command on your machine"
 msgstr "Spouští lokální příkaz na vašem počítači"

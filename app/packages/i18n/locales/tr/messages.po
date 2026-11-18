@@ -993,6 +993,9 @@ msgstr "{plugin} için bu dağıtımda henüz bir OAuth istemcisi yapılandırı
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} artık yüklü değil."
 
+msgid "{presetName} (default)"
+msgstr "{presetName} (varsayılan)"
+
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · {0} satır yüksekliği"
@@ -1575,6 +1578,9 @@ msgstr "Tepki ekle…"
 msgid "Add repository"
 msgstr "Depo ekle"
 
+msgid "Add role"
+msgstr "Rol ekle"
+
 msgid "Add script"
 msgstr "Betik ekle"
 
@@ -1664,6 +1670,9 @@ msgstr "{key} eklendi"
 
 msgid "Added 1 file to {where}"
 msgstr "{where} konumuna 1 dosya eklendi"
+
+msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
+msgstr "{providerLabel} komutundan sonra eklenir. Onun devam ettirme ve çatallama ayarları geçerlidir."
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Yalnızca istemle başlatılırken eklenir, örn. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -5039,6 +5048,9 @@ msgstr "Projeyi sil"
 msgid "Delete Project…"
 msgstr "Projeyi sil…"
 
+msgid "Delete role"
+msgstr "Rolü sil"
+
 msgid "Delete routine"
 msgstr "Rutini sil"
 
@@ -5936,6 +5948,9 @@ msgstr "Harici Tarayıcı"
 msgid "extra ${used} of ${limit}"
 msgstr "ek ${used}/${limit}"
 
+msgid "Extra arguments"
+msgstr "Ek argümanlar"
+
 msgid "Extra GB-hours"
 msgstr "Ek GB-saat"
 
@@ -5968,6 +5983,9 @@ msgstr "Ajan eklenemedi"
 
 msgid "Failed to add member"
 msgstr "Üye eklenemedi"
+
+msgid "Failed to add role"
+msgstr "Rol eklenemedi"
 
 msgid "Failed to archive automation"
 msgstr "Otomasyon arşivlenemedi"
@@ -8847,6 +8865,9 @@ msgstr "Ad güncellendi!"
 msgid "Name, email, or team"
 msgstr "Ad, e-posta veya ekip"
 
+msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
+msgstr "{providerLabel} için adlandırılmış varyantlar. Her biri {providerLabel} komutunu kendi ek argümanlarıyla çalıştırır ve çalışma alanı çubuğunda {providerLabel} yanındaki oktan seçilir."
+
 msgid "Nameless Foreman"
 msgstr "İsimsiz Ustabaşı"
 
@@ -11189,9 +11210,6 @@ msgstr "Özellikler"
 msgid "Provide either id or slug"
 msgstr "id veya slug değerlerinden birini sağlayın"
 
-msgid "Providers"
-msgstr "Sağlayıcılar"
-
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Sağlama başarısız oldu ve sandbox kaldırıldı. Hiçbir şey çalışmıyor ve bu çalışma alanı açılamaz. Yeniden denemek için yeni bir tane oluşturun."
 
@@ -11776,6 +11794,9 @@ msgstr "Birleştirme kuyruğundan çıkarıldı"
 msgid "Removes this agent from this device only."
 msgstr "Bu ajanı yalnızca bu cihazdan kaldırır."
 
+msgid "Removes this role from {providerLabel} on this device."
+msgstr "Bu rolü bu cihazdaki {providerLabel} içinden kaldırır."
+
 msgid "Removing member..."
 msgstr "Üye kaldırılıyor..."
 
@@ -12323,6 +12344,9 @@ msgstr "Roket"
 msgid "Role"
 msgstr "Rol"
 
+msgid "Role arguments"
+msgstr "Rol argümanları"
+
 msgid "Role changed to {newRoleName}"
 msgstr "Rol {newRoleName} olarak değiştirildi"
 
@@ -12330,11 +12354,20 @@ msgstr "Rol {newRoleName} olarak değiştirildi"
 msgid "Role for {0}"
 msgstr "{0} için rol"
 
+msgid "Role name"
+msgstr "Rol adı"
+
+msgid "Role of {providerLabel}"
+msgstr "{providerLabel} rolü"
+
 msgid "Role updated"
 msgstr "Rol güncellendi"
 
 msgid "Roles"
 msgstr "Roller"
+
+msgid "Roles of {presetName}"
+msgstr "{presetName} rolleri"
 
 msgid "Rotate"
 msgstr "Döndür"
@@ -12381,6 +12414,10 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Yeniden çalıştır"
+
+#. placeholder {0}: role.label
+msgid "Run as {0}"
+msgstr "{0} olarak çalıştır"
 
 msgid "Run automations on data source and comment activity."
 msgstr "Veri kaynağı ve yorum etkinliğinde otomasyon çalıştırın."
@@ -12459,6 +12496,9 @@ msgstr "Bu profildeki çalışan ajanlar erişimini kaybeder."
 
 msgid "Running now"
 msgstr "Şimdi çalıştırılıyor"
+
+msgid "Runs"
+msgstr "Çalıştırır"
 
 msgid "Runs a local command on your machine"
 msgstr "Makinenizde yerel bir komut çalıştırır"
