@@ -132,6 +132,8 @@ so agents work without asking for each tool call.
 - Risk: an agent can run any command in its worktree without a prompt. The worktree isolates files,
   not the machine.
 - Revisit when role agents arrive (phase 4), where the deployer must stop for the owner's yes.
+- Revisited 2026-11-18 (D-20): kept. Role agents get their approval gate from per-role `ask` rules,
+  which still prompt in this mode.
 
 ## D-14 · 2026-11-18 · Hard fork: rename everything, stop merging upstream
 
@@ -261,3 +263,29 @@ host service is not exposed.
   `100.96.0.0/12`, so the Mesh device range moves to `10.250.0.0/24` and the device profile includes
   only that range.
 - Plan: [phase-3-remote-access.md](../plan/phase-3-remote-access.md).
+
+## D-20 · 2026-11-18 · Role agents are Claude Code agents with per-role permission rules
+
+Five roles (Developer, Product, Business Analyst, Tester, Deployer) start from Organon as custom
+agents running `claude --dangerously-skip-permissions --agent <role> --settings <role rules>`. Each
+role's file says what it does. Its rules file holds the hard limits: `ask` rules stop merge, deploy
+and server actions for the owner's yes, and `deny` rules keep roles out of files they must not
+change. The Deployer also runs a security check before merge: `/security-review`, a dependency audit
+and gitleaks on the PR's own commits.
+
+- Reason: roadmap phase 4 step 1 asks for roles without code changes. Claude Code already runs a
+  session as an agent (`--agent`) and loads extra settings per session (`--settings`). Its ask and
+  deny rules still apply under `--dangerously-skip-permissions`
+  ([permission modes](https://code.claude.com/docs/en/permission-modes)), so the gate needs no
+  change to how Organon launches Claude (D-13). Chosen by the owner on 2026-11-18 over hooks in
+  the agent file, whose `"ask"` under that mode the docs do not confirm, and over instructions
+  alone, which nothing enforces.
+- The role files are global (`~/.claude/agents/`), and a project can override one with its own
+  `.claude/agents/<role>.md`. Their source and an install script live in this repository under
+  `roles/`.
+- Security sits in the Deployer, not in a sixth role, so every release passes it without an extra
+  manual step. It may become its own role if the trial shows many findings.
+- Limit: Bash rules match command text, so the same program run another way can slip past. The gate
+  guards against mistakes; it is not a sandbox.
+- All five roles are tried on real work for a week, and the result decides roadmap step 2.
+- Plan: [phase-4-role-agents.md](../plan/phase-4-role-agents.md).
