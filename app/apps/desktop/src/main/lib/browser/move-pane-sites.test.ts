@@ -109,22 +109,25 @@ describe("movePaneSitesOnce", () => {
 		expect(run.cleared).toEqual([]);
 	});
 
-	it("moves and clears only other sites, never Organon's own", async () => {
+	it("moves every site: Organon has no site of its own", async () => {
 		const from = store([
 			cookie({ domain: ".github.com", hostOnly: false }),
-			cookie({ name: "app", domain: "api.superset.sh" }),
+			cookie({ name: "app", domain: "api.example.com" }),
 		]);
 		const to = store();
 		const run = move(from, to, join(dir, "copied"), [
 			"http://localhost:3000/a",
-			"http://127.0.0.1:4890/x",
 			"about:blank",
 		]);
 
 		await run.copied;
-		expect(to.written.map((c) => c.name)).toEqual(["sid"]);
+		expect(to.written.map((c) => c.name)).toEqual(["sid", "app"]);
 		expect(run.cleared).toEqual([
-			["https://github.com", "http://localhost:3000"],
+			[
+				"https://github.com",
+				"https://api.example.com",
+				"http://localhost:3000",
+			],
 		]);
 	});
 

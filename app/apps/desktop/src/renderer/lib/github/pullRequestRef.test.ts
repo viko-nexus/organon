@@ -10,12 +10,12 @@ describe("pullRequestRefFromUrl", () => {
 	it("reads the same pull request with or without www", () => {
 		expect(
 			pullRequestRefFromUrl(
-				"https://www.github.com/superset-sh/superset/pull/8412",
+				"https://www.github.com/organon-sh/organon/pull/8412",
 			),
 		).toEqual(REF);
 		expect(
 			pullRequestRefFromBareUrl(
-				"https://www.github.com/superset-sh/superset/pull/8412",
+				"https://www.github.com/organon-sh/organon/pull/8412",
 			),
 		).toEqual(REF);
 		expect(
