@@ -227,8 +227,10 @@ commit [7d345962b](https://github.com/viko-nexus/organon/commit/7d345962b), D-21
       `Skill(superpowers:verification-before-completion)`.
   - `memory: local` works in this mode: the agent wrote `MEMORY.md` and a note under
     `.claude/agent-memory-local/<role>/`.
-    - Git does **not** ignore that folder; `git check-ignore` reports nothing. Excluding it is left
-      to the owner.
+    - Git does not ignore that folder by itself; `git check-ignore` reported nothing. On
+      2026-11-19, at the owner's yes, `.claude/agent-memory-local/` was added to the global
+      excludes file (`~/.gitignore_global`, set as `core.excludesFile`); `git check-ignore -v` now
+      names that line.
   - `security-review` is a built-in slash command, not a skill. Loading it at the start would start
     a review at once, so it is not a Deployer default. The Deployer still runs `/security-review` as
     part of its check.

@@ -308,7 +308,8 @@ rules included, to the shipped default. Every default role keeps memory per proj
   [phase-4-role-agents.md](../plan/phase-4-role-agents.md)).
 - `roles/agents`, `roles/settings` and `roles/install.sh` are removed; the defaults live in
   [role-defaults.ts](https://github.com/viko-nexus/organon/blob/7d345962b/app/packages/host-service/src/terminal-agents/claude-roles/role-defaults.ts#L24).
-- Open: `.claude/agent-memory-local/` is not ignored by git, so a role's notes can be committed by
-  mistake until the owner excludes it.
+- Git does not ignore `.claude/agent-memory-local/` by itself. On this laptop the owner's global
+  excludes file (`~/.gitignore_global`) lists it since 2026-11-19, so a role's notes are not
+  committed by mistake in any project.
 - Scope: the editor is for Claude roles only. Roles of other providers keep a name and extra
   arguments (PR [#11](https://github.com/viko-nexus/organon/pull/11)).
