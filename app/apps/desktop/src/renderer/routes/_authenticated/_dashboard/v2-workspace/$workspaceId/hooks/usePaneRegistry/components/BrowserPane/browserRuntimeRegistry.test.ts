@@ -447,10 +447,34 @@ describe("browserRuntimeRegistry guest lifecycle", () => {
 
 			fire(entry.webview, "did-navigate-in-page", {
 				url: "http://localhost:3000/app#tab",
+				isMainFrame: true,
 			});
 			expect(browserRuntimeRegistry.getState(paneId).currentUrl).toBe(
 				"http://localhost:3000/app#tab",
 			);
+		} finally {
+			registryInternals.entries.delete(paneId);
+		}
+	});
+
+	test("an iframe's in-page navigation does not become the pane's URL", () => {
+		const paneId = "lifecycle-subframe-pane";
+		const entry = createEntry(paneId);
+		const persisted: string[] = [];
+		entry.onPersist = (state) => persisted.push(state.url);
+		try {
+			fire(entry.webview, "did-navigate", { url: "https://www.notion.so/page" });
+			// Notion's identity iframe calls history.pushState inside itself.
+			fire(entry.webview, "did-navigate-in-page", {
+				url: "https://identity.notion.com/authSync",
+				isMainFrame: false,
+			});
+			fire(entry.webview, "did-stop-loading");
+
+			expect(browserRuntimeRegistry.getState(paneId).currentUrl).toBe(
+				"https://www.notion.so/page",
+			);
+			expect(persisted).toEqual(["https://www.notion.so/page"]);
 		} finally {
 			registryInternals.entries.delete(paneId);
 		}
