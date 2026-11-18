@@ -4,7 +4,7 @@
 |---|---|
 | [plan/roadmap.md](plan/roadmap.md) | Phases 0–4, what each delivers, what is not planned. |
 | [plan/phase-1-rename-and-disconnect.md](plan/phase-1-rename-and-disconnect.md) | Phase 1, done 2026-11-18: rename, disconnect, local sign-in and API. |
-| [plan/phase-2-local-automations.md](plan/phase-2-local-automations.md) | Phase 2, planned 2026-11-18: scheduled agent runs stored and run on this laptop. |
+| [plan/phase-2-local-automations.md](plan/phase-2-local-automations.md) | Phase 2, done 2026-11-18: scheduled agent runs stored and run on this laptop (D-18). |
 | [product/decisions.md](product/decisions.md) | Decision log with date, reason and evidence. |
 | [product/naming.md](product/naming.md) | Why "Organon", the names we checked, and the risk that comes with it. |
 | [brand/README.md](brand/README.md) | The lyre logo: SVG sources, macOS icon, stamp, colours and rules. |

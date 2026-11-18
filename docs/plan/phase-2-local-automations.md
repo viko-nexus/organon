@@ -1,6 +1,6 @@
 # Phase 2 · Local automations
 
-**Status:** planned 2026-11-18, branch `feat/local-automations` (not pushed). Paths are relative to
+**Status:** done 2026-11-18 (decision D-18), branch `feat/local-automations` (not pushed). Paths are relative to
 `app/`. Links go to the same file upstream at `0f39bae`.
 
 ## Goal

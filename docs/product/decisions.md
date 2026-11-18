@@ -215,3 +215,26 @@ repositories inside gets the old "Initialize git repository?" dialog.
 - Built 2026-11-18 on `feat/import-repo-folder` (`b1008c6`, not pushed): `findChildRepos` in the
   host service, the `childRepoPaths` field on `project.findByPath`, the checklist in
   `GitInitConfirmDialog`.
+
+## D-18 · 2026-11-18 · Automations run in the app, on a schedule, while Organon runs
+
+Automations are stored in the local SQLite database and started by a scheduler in the Electron
+main process, which calls this machine's host service the way the cloud dispatcher called it
+through the relay. Only schedule triggers are offered.
+
+- Reason: their cloud dispatcher is a Paradev service (hard rule 1). The host service is stopped
+  when the app quits (`host-service-coordinator.ts` on `before-quit`), so a scheduler there would
+  not outlive one in the main process, and the main process already serves the local API and opens
+  `local.db`.
+- Schedules run while Organon runs; closing the window keeps it running on macOS. A run more than
+  ten minutes late (Organon closed, Mac asleep) is recorded once as missed and not run later.
+  Chosen by the owner on 2026-11-18.
+- Event triggers (GitHub, Slack, Linear, Sentry, webhook and the others) need a public address or
+  their cloud integrations, and stay hidden. So do cloud hosts, environments, machine sizes,
+  "Create with AI" and the `organon automations` CLI.
+- Open windows refresh run lists through a nudge socket the local API now serves, the job their
+  realtime service did.
+- Built 2026-11-18 on `feat/local-automations` (not pushed): steps in
+  [phase-2-local-automations.md](../plan/phase-2-local-automations.md), last commits `f41797f`
+  (UI) and `5b3c6d8` (nudges). Checked end to end in the dev app: "Run now", a due schedule and a
+  missed run.
