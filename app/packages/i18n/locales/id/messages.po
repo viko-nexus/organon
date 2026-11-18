@@ -11189,6 +11189,9 @@ msgstr "Properti"
 msgid "Provide either id or slug"
 msgstr "Berikan id atau slug"
 
+msgid "Providers"
+msgstr "Penyedia"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Provisioning gagal dan sandbox-nya dibongkar. Tidak ada yang berjalan, dan workspace ini tidak bisa dibuka. Buat yang baru untuk mencoba lagi."
 
@@ -12330,6 +12333,9 @@ msgstr "Peran untuk {0}"
 msgid "Role updated"
 msgstr "Peran diperbarui"
 
+msgid "Roles"
+msgstr "Peran"
+
 msgid "Rotate"
 msgstr "Putar"
 
@@ -13188,6 +13194,10 @@ msgstr "Pintasan sudah dipakai"
 
 msgid "Show"
 msgstr "Tampilkan"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "Tampilkan {0} di bilah workspace"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"

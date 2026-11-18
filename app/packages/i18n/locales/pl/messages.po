@@ -11189,6 +11189,9 @@ msgstr "Właściwości"
 msgid "Provide either id or slug"
 msgstr "Podaj id albo slug"
 
+msgid "Providers"
+msgstr "Dostawcy"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Provisioning nie powiódł się, a piaskownica została zlikwidowana. Nic nie działa i tego obszaru roboczego nie można otworzyć. Utwórz nowy, aby spróbować ponownie."
 
@@ -12330,6 +12333,9 @@ msgstr "Rola dla {0}"
 msgid "Role updated"
 msgstr "Zaktualizowano rolę"
 
+msgid "Roles"
+msgstr "Role"
+
 msgid "Rotate"
 msgstr "Obróć"
 
@@ -13188,6 +13194,10 @@ msgstr "Skrót jest już używany"
 
 msgid "Show"
 msgstr "Pokaż"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "Pokaż {0} na pasku obszaru roboczego"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"

@@ -11189,6 +11189,9 @@ msgstr "属性"
 msgid "Provide either id or slug"
 msgstr "请提供id或slug"
 
+msgid "Providers"
+msgstr "提供方"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "预配失败，沙箱已被销毁。当前没有任何进程在运行，此工作区也无法打开。请新建一个再试。"
 
@@ -12330,6 +12333,9 @@ msgstr "{0} 的角色"
 msgid "Role updated"
 msgstr "角色已更新"
 
+msgid "Roles"
+msgstr "角色"
+
 msgid "Rotate"
 msgstr "旋转"
 
@@ -13188,6 +13194,10 @@ msgstr "快捷键已被使用"
 
 msgid "Show"
 msgstr "显示"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "在工作区栏中显示 {0}"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"

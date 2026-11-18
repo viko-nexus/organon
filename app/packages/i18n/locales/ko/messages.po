@@ -11189,6 +11189,9 @@ msgstr "속성"
 msgid "Provide either id or slug"
 msgstr "id 또는 슬러그 중 하나를 제공하세요"
 
+msgid "Providers"
+msgstr "제공자"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "프로비저닝에 실패해 샌드박스가 정리되었습니다. 실행 중인 것은 없으며 이 워크스페이스는 열 수 없습니다. 다시 시도하려면 새로 만드세요."
 
@@ -12330,6 +12333,9 @@ msgstr "{0}의 역할"
 msgid "Role updated"
 msgstr "역할을 변경했습니다"
 
+msgid "Roles"
+msgstr "역할"
+
 msgid "Rotate"
 msgstr "회전"
 
@@ -13188,6 +13194,10 @@ msgstr "이미 사용 중인 단축키"
 
 msgid "Show"
 msgstr "표시"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "워크스페이스 바에 {0} 표시"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"

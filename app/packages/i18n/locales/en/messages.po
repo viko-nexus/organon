@@ -11189,6 +11189,9 @@ msgstr "Properties"
 msgid "Provide either id or slug"
 msgstr "Provide either id or slug"
 
+msgid "Providers"
+msgstr "Providers"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 
@@ -12330,6 +12333,9 @@ msgstr "Role for {0}"
 msgid "Role updated"
 msgstr "Role updated"
 
+msgid "Roles"
+msgstr "Roles"
+
 msgid "Rotate"
 msgstr "Rotate"
 
@@ -13188,6 +13194,10 @@ msgstr "Shortcut already in use"
 
 msgid "Show"
 msgstr "Show"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "Show {0} in the workspace bar"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"

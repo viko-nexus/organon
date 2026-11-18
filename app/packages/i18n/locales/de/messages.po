@@ -11189,6 +11189,9 @@ msgstr "Eigenschaften"
 msgid "Provide either id or slug"
 msgstr "Gib entweder id oder slug an"
 
+msgid "Providers"
+msgstr "Anbieter"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Die Bereitstellung ist fehlgeschlagen und die Sandbox wurde abgebaut. Es läuft nichts, und dieser Arbeitsbereich lässt sich nicht öffnen. Erstelle einen neuen, um es erneut zu versuchen."
 
@@ -12330,6 +12333,9 @@ msgstr "Rolle für {0}"
 msgid "Role updated"
 msgstr "Rolle aktualisiert"
 
+msgid "Roles"
+msgstr "Rollen"
+
 msgid "Rotate"
 msgstr "Drehen"
 
@@ -13188,6 +13194,10 @@ msgstr "Kürzel bereits belegt"
 
 msgid "Show"
 msgstr "Anzeigen"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "{0} in der Arbeitsbereich-Leiste anzeigen"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"

@@ -11189,6 +11189,9 @@ msgstr "屬性"
 msgid "Provide either id or slug"
 msgstr "請提供id或slug"
 
+msgid "Providers"
+msgstr "提供者"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "預配失敗，沙箱已被銷燬。目前沒有任何處理程序在執行，此工作區也無法開啟。請新建一個再試。"
 
@@ -12330,6 +12333,9 @@ msgstr "{0} 的角色"
 msgid "Role updated"
 msgstr "角色已更新"
 
+msgid "Roles"
+msgstr "角色"
+
 msgid "Rotate"
 msgstr "旋轉"
 
@@ -13188,6 +13194,10 @@ msgstr "快速鍵已被使用"
 
 msgid "Show"
 msgstr "顯示"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "在工作區列中顯示 {0}"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"

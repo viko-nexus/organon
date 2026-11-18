@@ -11189,6 +11189,9 @@ msgstr "Vlastnosti"
 msgid "Provide either id or slug"
 msgstr "Zadejte buď id, nebo slug"
 
+msgid "Providers"
+msgstr "Poskytovatelé"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Provisioning selhal a sandbox byl zrušen. Nic neběží a tento pracovní prostor nejde otevřít. Zkuste to znovu vytvořením nového."
 
@@ -12330,6 +12333,9 @@ msgstr "Role pro {0}"
 msgid "Role updated"
 msgstr "Role změněna"
 
+msgid "Roles"
+msgstr "Role"
+
 msgid "Rotate"
 msgstr "Otočit"
 
@@ -13188,6 +13194,10 @@ msgstr "Zkratka se už používá"
 
 msgid "Show"
 msgstr "Zobrazit"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "Zobrazit {0} na liště pracovního prostoru"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"

@@ -11189,6 +11189,9 @@ msgstr "Propiedades"
 msgid "Provide either id or slug"
 msgstr "Proporciona id o slug"
 
+msgid "Providers"
+msgstr "Proveedores"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "El aprovisionamiento falló y el sandbox se desmontó. No hay nada en marcha y este espacio de trabajo no se puede abrir: crea uno nuevo para volver a intentarlo."
 
@@ -12330,6 +12333,9 @@ msgstr "Rol de {0}"
 msgid "Role updated"
 msgstr "Rol actualizado"
 
+msgid "Roles"
+msgstr "Roles"
+
 msgid "Rotate"
 msgstr "Girar"
 
@@ -13188,6 +13194,10 @@ msgstr "El atajo ya está en uso"
 
 msgid "Show"
 msgstr "Mostrar"
+
+#. placeholder {0}: config.label
+msgid "Show {0} in the workspace bar"
+msgstr "Mostrar {0} en la barra del espacio de trabajo"
 
 #. placeholder {0}: formatNumber(moreCount)
 msgid "Show {0} more"
