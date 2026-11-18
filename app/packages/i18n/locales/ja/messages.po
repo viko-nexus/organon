@@ -1325,6 +1325,9 @@ msgstr "トークン単位で課金される別プロファイルです。キー
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "スキル、プラグイン、MCPサーバー、設定を共有する別プロファイルです。"
 
+msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
+msgstr "スリープ中の Mac には接続できません。ディスプレイはオフになってもかまいません。バッテリー駆動中は通常どおりスリープします。"
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "タスクキーは英字で始まる 1〜5 文字の英数字です。"
 
@@ -3754,6 +3757,9 @@ msgstr "サブスクリプションで接続済み"
 msgid "Connected with API key"
 msgstr "APIキーで接続済み"
 
+msgid "Connected. This Mac is at <0>{address}</0>."
+msgstr "接続済み。この Mac のアドレスは <0>{address}</0> です。"
+
 msgid "Connecting"
 msgstr "接続中"
 
@@ -3852,9 +3858,6 @@ msgstr "エージェントセッションを継続するには、ワークスペ
 
 msgid "Continuing…"
 msgstr "続行しています…"
-
-msgid "Control how your local machine is reachable from elsewhere"
-msgstr "このマシンに外部からどのように接続できるかを設定"
 
 msgid "Controls when manually edited files are saved"
 msgstr "手動で編集したファイルを保存するタイミングを制御します"
@@ -3998,6 +4001,9 @@ msgstr "パスをコピー"
 
 msgid "Copy Relative Path"
 msgstr "相対パスをコピー"
+
+msgid "Copy Screen Sharing address"
+msgstr "画面共有のアドレスをコピー"
 
 msgid "Copy task ID"
 msgstr "タスク ID をコピー"
@@ -6707,6 +6713,9 @@ msgstr "Free"
 msgid "Free for everyone"
 msgstr "誰でも無料"
 
+msgid "Free for up to 50 users. Install the Cloudflare One Client on both computers and enroll them in your Zero Trust organization."
+msgstr "50 ユーザーまで無料です。両方のコンピュータに Cloudflare One Client をインストールし、Zero Trust 組織に登録してください。"
+
 msgid "Frequently Used"
 msgstr "よく使う絵文字"
 
@@ -7113,6 +7122,9 @@ msgstr "履歴"
 msgid "History"
 msgstr "履歴"
 
+msgid "Holding this Mac awake now."
+msgstr "現在この Mac をスリープさせないようにしています。"
+
 msgid "Home"
 msgstr "ホーム"
 
@@ -7505,6 +7517,9 @@ msgstr "iPhoneにインストール"
 msgid "Install plugin"
 msgstr "プラグインをインストール"
 
+msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
+msgstr "両方のコンピュータに Tailscale をインストールし、同じ tailnet にサインインしてください。無料プランは個人の非商用利用向けです。"
+
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "インストール済み"
@@ -7756,6 +7771,9 @@ msgstr "編集を続ける"
 
 msgid "Keep paused"
 msgstr "一時停止のままにする"
+
+msgid "Keep this Mac awake while plugged in"
+msgstr "電源接続中はこの Mac をスリープさせない"
 
 msgid "Keep typing an email to invite"
 msgstr "招待するにはメールアドレスを入力し続けてください"
@@ -9647,6 +9665,9 @@ msgstr "未接続"
 msgid "Not connected · cloud workspaces push as your organization's GitHub App"
 msgstr "未接続 · クラウドワークスペースは組織の GitHub App としてプッシュします"
 
+msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
+msgstr "未接続: この Mac には <0>{range}</0> のアドレスがありません。{appName} を開いて接続してください。"
+
 msgid "Not detected in the workspace right now"
 msgstr "現在ワークスペースで検出されていません"
 
@@ -9781,6 +9802,9 @@ msgstr "オフ"
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "オフ。少なくなると GB 時間を追加購入します。"
 
+msgid "Off. Turn it on in System Settings › General › Sharing and allow only your own account."
+msgstr "オフです。システム設定 › 一般 › 共有 でオンにし、自分のアカウントだけを許可してください。"
+
 msgid "Official quota · refreshes every 5 min"
 msgstr "公式クォータ · 5分ごとに更新"
 
@@ -9802,6 +9826,9 @@ msgstr "指定日"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Macでは、GitはAppleのCommand Line Toolsに含まれています。"
 
+msgid "On battery: this Mac may sleep until it is plugged in."
+msgstr "バッテリー駆動中: 電源に接続するまでこの Mac はスリープすることがあります。"
+
 msgid "On focus change"
 msgstr "フォーカス変更時"
 
@@ -9810,6 +9837,9 @@ msgstr "ウィンドウ変更時"
 
 msgid "On-screen Keyboard"
 msgstr "オンスクリーンキーボード"
+
+msgid "On. Another computer on the private network can connect."
+msgstr "オンです。プライベートネットワーク上の別のコンピュータから接続できます。"
 
 msgid "Once"
 msgstr "1回"
@@ -10244,6 +10274,9 @@ msgstr "設定を開く"
 
 msgid "Open Settings"
 msgstr "設定を開く"
+
+msgid "Open Sharing settings"
+msgstr "共有設定を開く"
 
 msgid "Open ship options"
 msgstr "送信オプションを開く"
@@ -11004,6 +11037,9 @@ msgstr "優先サポート"
 msgid "Private"
 msgstr "プライベート"
 
+msgid "Private network"
+msgstr "プライベートネットワーク"
+
 msgid "Private: only specific people"
 msgstr "非公開：特定のメンバーのみ"
 
@@ -11324,6 +11360,9 @@ msgstr "レート制限を超えました。"
 
 msgid "Rate limits"
 msgstr "使用量の上限"
+
+msgid "Reach this Mac from another computer with Screen Sharing over a private network. Nothing is opened to the Internet."
+msgstr "プライベートネットワーク経由の画面共有で、別のコンピュータからこの Mac に接続します。インターネットには何も公開しません。"
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Organonリレー経由でどこからでもこのMacに接続でき、クラウドワークスペースも起動できます。どのクライアントからでも接続できます。"
@@ -12556,6 +12595,9 @@ msgstr "スケジュールは繰り返されます — COUNTまたはUNTILを削
 
 msgid "SCIM provisioning"
 msgstr "SCIMプロビジョニング"
+
+msgid "Screen Sharing"
+msgstr "画面共有"
 
 msgid "Screenshot copied"
 msgstr "スクリーンショットをコピーしました"

@@ -103,8 +103,9 @@ export const SETTING_ITEM_ID = {
 	PERMISSIONS_APPLE_EVENTS: "permissions-apple-events",
 	PERMISSIONS_LOCAL_NETWORK: "permissions-local-network",
 
-	SECURITY_EXPOSE_HOST_SERVICE_VIA_RELAY:
-		"security-expose-host-service-via-relay",
+	REMOTE_ACCESS_NETWORK: "remote-access-network",
+	REMOTE_ACCESS_SCREEN_SHARING: "remote-access-screen-sharing",
+	REMOTE_ACCESS_KEEP_AWAKE: "remote-access-keep-awake",
 
 	HOST_MEMBERS: "host-members",
 	HOST_ALLOW_CLOUD_WORKSPACES: "host-allow-cloud-workspaces",
@@ -1661,28 +1662,38 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
-		id: SETTING_ITEM_ID.SECURITY_EXPOSE_HOST_SERVICE_VIA_RELAY,
+		id: SETTING_ITEM_ID.REMOTE_ACCESS_NETWORK,
 		section: "security",
-		title: "Allow remote access to this device via relay",
+		title: "Private network",
 		description:
-			"Controls whether other devices can reach your local host service through the Organon relay",
+			"Cloudflare Mesh or Tailscale, and this Mac's address on it for Screen Sharing",
 		keywords: [
-			"security",
-			"relay",
 			"remote",
 			"remote access",
-			"workspace",
-			// The section was called Remote Workspaces until the rename; keep the
-			// old name searchable for anyone who still reaches for it.
-			"workspaces",
-			"expose",
-			"lockdown",
+			"cloudflare",
+			"mesh",
+			"warp",
+			"zero trust",
+			"tailscale",
+			"vpn",
 			"network",
-			"inbound",
-			"host service",
-			"tunnel",
-			"attack surface",
+			"address",
+			"vnc",
 		],
+	},
+	{
+		id: SETTING_ITEM_ID.REMOTE_ACCESS_SCREEN_SHARING,
+		section: "security",
+		title: "Screen Sharing",
+		description: "Whether macOS Screen Sharing is on for this Mac",
+		keywords: ["screen sharing", "vnc", "remote desktop", "remote", "sharing"],
+	},
+	{
+		id: SETTING_ITEM_ID.REMOTE_ACCESS_KEEP_AWAKE,
+		section: "security",
+		title: "Keep this Mac awake while plugged in",
+		description: "Stops the Mac from sleeping on power so it stays reachable",
+		keywords: ["sleep", "awake", "caffeinate", "power", "battery", "remote"],
 	},
 	{
 		id: SETTING_ITEM_ID.HOST_ALLOW_CLOUD_WORKSPACES,

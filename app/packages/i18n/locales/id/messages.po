@@ -1325,6 +1325,9 @@ msgstr "Profil terpisah yang ditagih per token. Kunci tetap berada di CLI {0}."
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "Profil terpisah yang berbagi skill, plugin, server MCP, dan pengaturan Anda."
 
+msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
+msgstr "Mac yang sedang tidur tidak bisa dijangkau. Layar tetap boleh mati, dan saat memakai baterai Mac tidur seperti biasa."
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Kunci tugas terdiri dari 1 hingga 5 huruf atau angka dan diawali huruf."
 
@@ -3754,6 +3757,9 @@ msgstr "Terhubung lewat langganan"
 msgid "Connected with API key"
 msgstr "Terhubung dengan kunci API"
 
+msgid "Connected. This Mac is at <0>{address}</0>."
+msgstr "Tersambung. Alamat Mac ini <0>{address}</0>."
+
 msgid "Connecting"
 msgstr "Menghubungkan"
 
@@ -3852,9 +3858,6 @@ msgstr "Melanjutkan sesi agen memerlukan ruang kerja yang disematkan"
 
 msgid "Continuing…"
 msgstr "Melanjutkan…"
-
-msgid "Control how your local machine is reachable from elsewhere"
-msgstr "Kontrol bagaimana mesin lokal Anda dapat diakses dari luar"
 
 msgid "Controls when manually edited files are saved"
 msgstr "Mengatur kapan file yang diedit secara manual disimpan"
@@ -3998,6 +4001,9 @@ msgstr "Salin Path"
 
 msgid "Copy Relative Path"
 msgstr "Salin Path Relatif"
+
+msgid "Copy Screen Sharing address"
+msgstr "Salin alamat Berbagi Layar"
 
 msgid "Copy task ID"
 msgstr "Salin ID tugas"
@@ -6707,6 +6713,9 @@ msgstr "Gratis"
 msgid "Free for everyone"
 msgstr "Gratis untuk semua orang"
 
+msgid "Free for up to 50 users. Install the Cloudflare One Client on both computers and enroll them in your Zero Trust organization."
+msgstr "Gratis sampai 50 pengguna. Pasang Cloudflare One Client di kedua komputer dan daftarkan ke organisasi Zero Trust Anda."
+
 msgid "Frequently Used"
 msgstr "Sering Digunakan"
 
@@ -7113,6 +7122,9 @@ msgstr "riwayat"
 msgid "History"
 msgstr "Riwayat"
 
+msgid "Holding this Mac awake now."
+msgstr "Mac ini sedang dijaga tetap menyala."
+
 msgid "Home"
 msgstr "Beranda"
 
@@ -7505,6 +7517,9 @@ msgstr "Instal di iPhone Anda"
 msgid "Install plugin"
 msgstr "Instal plugin"
 
+msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
+msgstr "Pasang Tailscale di kedua komputer dan masuk ke tailnet yang sama. Paket gratisnya untuk pemakaian pribadi, non-komersial."
+
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "Terpasang"
@@ -7756,6 +7771,9 @@ msgstr "Lanjutkan mengedit"
 
 msgid "Keep paused"
 msgstr "Biarkan dijeda"
+
+msgid "Keep this Mac awake while plugged in"
+msgstr "Jaga Mac ini tetap menyala saat dicolok"
 
 msgid "Keep typing an email to invite"
 msgstr "Terus ketik email untuk mengundang"
@@ -9647,6 +9665,9 @@ msgstr "Tidak terhubung"
 msgid "Not connected · cloud workspaces push as your organization's GitHub App"
 msgstr "Belum terhubung · workspace cloud melakukan push sebagai GitHub App organisasi Anda"
 
+msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
+msgstr "Tidak tersambung: Mac ini tidak punya alamat di <0>{range}</0>. Buka {appName} lalu sambungkan."
+
 msgid "Not detected in the workspace right now"
 msgstr "Saat ini tidak terdeteksi di workspace"
 
@@ -9781,6 +9802,9 @@ msgstr "Mati"
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Nonaktif. Membeli GB-jam lagi saat hampir habis."
 
+msgid "Off. Turn it on in System Settings › General › Sharing and allow only your own account."
+msgstr "Mati. Nyalakan di Pengaturan Sistem › Umum › Berbagi dan izinkan hanya akun Anda sendiri."
+
 msgid "Official quota · refreshes every 5 min"
 msgstr "Kuota resmi · disegarkan tiap 5 menit"
 
@@ -9802,6 +9826,9 @@ msgstr "Pada tanggal"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Di Mac, Git disertakan dalam Command Line Tools dari Apple."
 
+msgid "On battery: this Mac may sleep until it is plugged in."
+msgstr "Memakai baterai: Mac ini bisa tidur sampai dicolok."
+
 msgid "On focus change"
 msgstr "Saat fokus berubah"
 
@@ -9810,6 +9837,9 @@ msgstr "Saat jendela berubah"
 
 msgid "On-screen Keyboard"
 msgstr "Keyboard di Layar"
+
+msgid "On. Another computer on the private network can connect."
+msgstr "Menyala. Komputer lain di jaringan privat bisa tersambung."
 
 msgid "Once"
 msgstr "Sekali"
@@ -10244,6 +10274,9 @@ msgstr "Buka pengaturan"
 
 msgid "Open Settings"
 msgstr "Buka Pengaturan"
+
+msgid "Open Sharing settings"
+msgstr "Buka pengaturan Berbagi"
 
 msgid "Open ship options"
 msgstr "Buka opsi pengiriman"
@@ -11004,6 +11037,9 @@ msgstr "Dukungan prioritas"
 msgid "Private"
 msgstr "Privat"
 
+msgid "Private network"
+msgstr "Jaringan privat"
+
 msgid "Private: only specific people"
 msgstr "Privat: hanya orang tertentu"
 
@@ -11324,6 +11360,9 @@ msgstr "Batas laju terlampaui."
 
 msgid "Rate limits"
 msgstr "Batas penggunaan"
+
+msgid "Reach this Mac from another computer with Screen Sharing over a private network. Nothing is opened to the Internet."
+msgstr "Jangkau Mac ini dari komputer lain dengan Berbagi Layar lewat jaringan privat. Tidak ada yang dibuka ke internet."
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Jangkau Mac ini dari mana saja lewat relay Organon, atau jalankan workspace cloud. Hubungkan dari klien mana pun."
@@ -12556,6 +12595,9 @@ msgstr "Jadwal harus berulang — hapus COUNT atau UNTIL."
 
 msgid "SCIM provisioning"
 msgstr "Provisioning SCIM"
+
+msgid "Screen Sharing"
+msgstr "Berbagi Layar"
 
 msgid "Screenshot copied"
 msgstr "Tangkapan layar disalin"

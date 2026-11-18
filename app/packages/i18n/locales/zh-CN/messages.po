@@ -1325,6 +1325,9 @@ msgstr "按 token 计费的独立配置文件。密钥保存在 {0} CLI 中。"
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "共享你的技能、插件、MCP服务器和设置的独立配置文件。"
 
+msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
+msgstr "处于睡眠状态的 Mac 无法连接。显示器仍可关闭，使用电池时 Mac 会照常睡眠。"
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "任务键为 1 到 5 个字母或数字，且以字母开头。"
 
@@ -3754,6 +3757,9 @@ msgstr "已通过订阅连接"
 msgid "Connected with API key"
 msgstr "已用API密钥连接"
 
+msgid "Connected. This Mac is at <0>{address}</0>."
+msgstr "已连接。这台 Mac 的地址是 <0>{address}</0>。"
+
 msgid "Connecting"
 msgstr "连接中"
 
@@ -3852,9 +3858,6 @@ msgstr "继续智能体会话需要固定的工作区"
 
 msgid "Continuing…"
 msgstr "正在继续…"
-
-msgid "Control how your local machine is reachable from elsewhere"
-msgstr "控制这台机器如何从外部访问"
 
 msgid "Controls when manually edited files are saved"
 msgstr "控制手动编辑的文件何时保存"
@@ -3998,6 +4001,9 @@ msgstr "复制路径"
 
 msgid "Copy Relative Path"
 msgstr "复制相对路径"
+
+msgid "Copy Screen Sharing address"
+msgstr "复制屏幕共享地址"
 
 msgid "Copy task ID"
 msgstr "复制任务 ID"
@@ -6707,6 +6713,9 @@ msgstr "免费版"
 msgid "Free for everyone"
 msgstr "对所有人免费"
 
+msgid "Free for up to 50 users. Install the Cloudflare One Client on both computers and enroll them in your Zero Trust organization."
+msgstr "最多 50 位用户免费。在两台电脑上安装 Cloudflare One Client，并将它们注册到你的 Zero Trust 组织。"
+
 msgid "Frequently Used"
 msgstr "常用"
 
@@ -7113,6 +7122,9 @@ msgstr "历史"
 msgid "History"
 msgstr "历史"
 
+msgid "Holding this Mac awake now."
+msgstr "正在保持这台 Mac 不睡眠。"
+
 msgid "Home"
 msgstr "首页"
 
@@ -7505,6 +7517,9 @@ msgstr "在 iPhone 上安装"
 msgid "Install plugin"
 msgstr "安装插件"
 
+msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
+msgstr "在两台电脑上安装 Tailscale 并登录同一个 tailnet。其免费方案仅限个人非商业用途。"
+
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "已安装"
@@ -7756,6 +7771,9 @@ msgstr "继续编辑"
 
 msgid "Keep paused"
 msgstr "保持暂停"
+
+msgid "Keep this Mac awake while plugged in"
+msgstr "接通电源时保持这台 Mac 不睡眠"
 
 msgid "Keep typing an email to invite"
 msgstr "继续输入邮箱以邀请"
@@ -9647,6 +9665,9 @@ msgstr "未连接"
 msgid "Not connected · cloud workspaces push as your organization's GitHub App"
 msgstr "未连接 · 云端工作区以组织的 GitHub App 身份推送"
 
+msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
+msgstr "未连接：这台 Mac 在 <0>{range}</0> 中没有地址。打开 {appName} 并连接。"
+
 msgid "Not detected in the workspace right now"
 msgstr "目前未在工作区中检测到"
 
@@ -9781,6 +9802,9 @@ msgstr "关闭"
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "已关闭。不足时购买更多 GB 小时。"
 
+msgid "Off. Turn it on in System Settings › General › Sharing and allow only your own account."
+msgstr "已关闭。请在“系统设置 › 通用 › 共享”中开启，并只允许你自己的账户。"
+
 msgid "Official quota · refreshes every 5 min"
 msgstr "官方配额 · 每5分钟刷新"
 
@@ -9802,6 +9826,9 @@ msgstr "指定日期"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "在 Mac 上，Git 随 Apple 的 Command Line Tools 一起提供。"
 
+msgid "On battery: this Mac may sleep until it is plugged in."
+msgstr "使用电池：在接通电源之前，这台 Mac 可能会睡眠。"
+
 msgid "On focus change"
 msgstr "焦点更改时"
 
@@ -9810,6 +9837,9 @@ msgstr "窗口更改时"
 
 msgid "On-screen Keyboard"
 msgstr "屏幕键盘"
+
+msgid "On. Another computer on the private network can connect."
+msgstr "已开启。专用网络中的另一台电脑可以连接。"
 
 msgid "Once"
 msgstr "一次"
@@ -10244,6 +10274,9 @@ msgstr "打开设置"
 
 msgid "Open Settings"
 msgstr "打开设置"
+
+msgid "Open Sharing settings"
+msgstr "打开共享设置"
 
 msgid "Open ship options"
 msgstr "打开发布选项"
@@ -11004,6 +11037,9 @@ msgstr "优先支持"
 msgid "Private"
 msgstr "私有"
 
+msgid "Private network"
+msgstr "专用网络"
+
 msgid "Private: only specific people"
 msgstr "私密：仅限特定人员"
 
@@ -11324,6 +11360,9 @@ msgstr "超出速率限制。"
 
 msgid "Rate limits"
 msgstr "用量限制"
+
+msgid "Reach this Mac from another computer with Screen Sharing over a private network. Nothing is opened to the Internet."
+msgstr "通过专用网络上的屏幕共享，从另一台电脑访问这台 Mac。不会向互联网开放任何内容。"
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "通过Organon中继从任何地方连接这台Mac，或启动云工作区。可以从任何客户端连接。"
@@ -12556,6 +12595,9 @@ msgstr "计划会重复 — 请移除COUNT或UNTIL。"
 
 msgid "SCIM provisioning"
 msgstr "SCIM账号开通"
+
+msgid "Screen Sharing"
+msgstr "屏幕共享"
 
 msgid "Screenshot copied"
 msgstr "已复制截图"

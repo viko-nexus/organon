@@ -4,6 +4,7 @@
 |---|---|
 | [plan/roadmap.md](plan/roadmap.md) | Phases 0–4, what each delivers, what is not planned. |
 | [plan/phase-1-rename-and-disconnect.md](plan/phase-1-rename-and-disconnect.md) | Phase 1, done 2026-11-18: rename, disconnect, local sign-in and API. |
+| [plan/phase-3-remote-access.md](plan/phase-3-remote-access.md) | Phase 3, built 2026-11-18 in [#8](https://github.com/viko-nexus/organon/pull/8): Screen Sharing over Cloudflare Mesh or Tailscale (D-19). |
 | [plan/phase-2-local-automations.md](plan/phase-2-local-automations.md) | Phase 2, done 2026-11-18: scheduled agent runs stored and run on this laptop (D-18). |
 | [product/decisions.md](product/decisions.md) | Decision log with date, reason and evidence. |
 | [product/naming.md](product/naming.md) | Why "Organon", the names we checked, and the risk that comes with it. |

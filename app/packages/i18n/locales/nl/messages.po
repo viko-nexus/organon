@@ -1325,6 +1325,9 @@ msgstr "Een apart profiel dat per token wordt afgerekend. De sleutel blijft in d
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "Een apart profiel dat je skills, plugins, MCP-servers en instellingen deelt."
 
+msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
+msgstr "Een slapende Mac is niet bereikbaar. Het scherm mag wel uitgaan, en op de batterij slaapt de Mac zoals gewoonlijk."
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Een taaksleutel bestaat uit 1 tot 5 letters of cijfers en begint met een letter."
 
@@ -3754,6 +3757,9 @@ msgstr "Verbonden via abonnement"
 msgid "Connected with API key"
 msgstr "Verbonden met API-sleutel"
 
+msgid "Connected. This Mac is at <0>{address}</0>."
+msgstr "Verbonden. Deze Mac heeft adres <0>{address}</0>."
+
 msgid "Connecting"
 msgstr "Verbinden"
 
@@ -3852,9 +3858,6 @@ msgstr "Een agentsessie voortzetten vereist een vastgezette workspace"
 
 msgid "Continuing…"
 msgstr "Bezig met doorgaan…"
-
-msgid "Control how your local machine is reachable from elsewhere"
-msgstr "Bepaal hoe je lokale machine van buitenaf bereikbaar is"
 
 msgid "Controls when manually edited files are saved"
 msgstr "Bepaalt wanneer handmatig bewerkte bestanden worden opgeslagen"
@@ -3998,6 +4001,9 @@ msgstr "Pad kopiëren"
 
 msgid "Copy Relative Path"
 msgstr "Relatief pad kopiëren"
+
+msgid "Copy Screen Sharing address"
+msgstr "Adres voor scherm delen kopiëren"
 
 msgid "Copy task ID"
 msgstr "Taak-ID kopiëren"
@@ -6707,6 +6713,9 @@ msgstr "Free"
 msgid "Free for everyone"
 msgstr "Gratis voor iedereen"
 
+msgid "Free for up to 50 users. Install the Cloudflare One Client on both computers and enroll them in your Zero Trust organization."
+msgstr "Gratis voor maximaal 50 gebruikers. Installeer Cloudflare One Client op beide computers en registreer ze in je Zero Trust-organisatie."
+
 msgid "Frequently Used"
 msgstr "Vaak gebruikt"
 
@@ -7113,6 +7122,9 @@ msgstr "geschiedenis"
 msgid "History"
 msgstr "Geschiedenis"
 
+msgid "Holding this Mac awake now."
+msgstr "Deze Mac wordt nu wakker gehouden."
+
 msgid "Home"
 msgstr "Home"
 
@@ -7505,6 +7517,9 @@ msgstr "Installeer op je iPhone"
 msgid "Install plugin"
 msgstr "Plugin installeren"
 
+msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
+msgstr "Installeer Tailscale op beide computers en meld je aan bij hetzelfde tailnet. Het gratis abonnement is voor persoonlijk, niet-commercieel gebruik."
+
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "Geïnstalleerd"
@@ -7756,6 +7771,9 @@ msgstr "Verder bewerken"
 
 msgid "Keep paused"
 msgstr "Gepauzeerd laten"
+
+msgid "Keep this Mac awake while plugged in"
+msgstr "Deze Mac wakker houden als hij is aangesloten"
 
 msgid "Keep typing an email to invite"
 msgstr "Typ verder een e-mailadres om uit te nodigen"
@@ -9647,6 +9665,9 @@ msgstr "Niet verbonden"
 msgid "Not connected · cloud workspaces push as your organization's GitHub App"
 msgstr "Niet gekoppeld · cloudwerkruimtes pushen als de GitHub App van je organisatie"
 
+msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
+msgstr "Niet verbonden: deze Mac heeft geen adres in <0>{range}</0>. Open {appName} en maak verbinding."
+
 msgid "Not detected in the workspace right now"
 msgstr "Momenteel niet gedetecteerd in de workspace"
 
@@ -9781,6 +9802,9 @@ msgstr "Uit"
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Uit. Koopt meer GB-uren wanneer ze opraken."
 
+msgid "Off. Turn it on in System Settings › General › Sharing and allow only your own account."
+msgstr "Uit. Zet het aan in Systeeminstellingen › Algemeen › Delen en sta alleen je eigen account toe."
+
 msgid "Official quota · refreshes every 5 min"
 msgstr "Officieel quotum · ververst elke 5 min"
 
@@ -9802,6 +9826,9 @@ msgstr "Op een datum"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Op een Mac wordt Git geleverd met de Command Line Tools van Apple."
 
+msgid "On battery: this Mac may sleep until it is plugged in."
+msgstr "Op de batterij: deze Mac kan slapen totdat hij wordt aangesloten."
+
 msgid "On focus change"
 msgstr "Bij focuswijziging"
 
@@ -9810,6 +9837,9 @@ msgstr "Bij vensterwijziging"
 
 msgid "On-screen Keyboard"
 msgstr "Schermtoetsenbord"
+
+msgid "On. Another computer on the private network can connect."
+msgstr "Aan. Een andere computer in het privénetwerk kan verbinding maken."
 
 msgid "Once"
 msgstr "Eén keer"
@@ -10244,6 +10274,9 @@ msgstr "Instellingen openen"
 
 msgid "Open Settings"
 msgstr "Instellingen openen"
+
+msgid "Open Sharing settings"
+msgstr "Instellingen voor delen openen"
 
 msgid "Open ship options"
 msgstr "Verzendopties openen"
@@ -11004,6 +11037,9 @@ msgstr "Prioritaire support"
 msgid "Private"
 msgstr "Privé"
 
+msgid "Private network"
+msgstr "Privénetwerk"
+
 msgid "Private: only specific people"
 msgstr "Privé: alleen bepaalde mensen"
 
@@ -11324,6 +11360,9 @@ msgstr "Limiet overschreden."
 
 msgid "Rate limits"
 msgstr "Gebruikslimieten"
+
+msgid "Reach this Mac from another computer with Screen Sharing over a private network. Nothing is opened to the Internet."
+msgstr "Bereik deze Mac vanaf een andere computer met scherm delen via een privénetwerk. Niets wordt opengezet naar het internet."
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Bereik deze Mac van overal via de Organon-relay, of start cloudwerkruimtes. Verbind vanaf elke client."
@@ -12556,6 +12595,9 @@ msgstr "Schema's herhalen — verwijder COUNT of UNTIL."
 
 msgid "SCIM provisioning"
 msgstr "SCIM-provisioning"
+
+msgid "Screen Sharing"
+msgstr "Scherm delen"
 
 msgid "Screenshot copied"
 msgstr "Screenshot gekopieerd"

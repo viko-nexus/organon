@@ -44,11 +44,14 @@ main process; event triggers stay out.
 
 ## Phase 3 · Remote access
 
-Use the laptop's Organon from another computer without their relay.
+Use the laptop's Organon from another computer without their relay (decision D-19). Task list:
+[phase-3-remote-access.md](phase-3-remote-access.md).
 
-- Expose the host service through Cloudflare Tunnel, locked with Cloudflare Access, the same way n8n
-  is exposed today. The host service's own key stays as a second lock.
-- A desktop Organon on another machine connects to that address directly.
+- macOS Screen Sharing over a private network: Cloudflare Mesh by default, Tailscale as the other
+  choice, picked in Organon's settings. Nothing is opened to the Internet.
+- Organon's settings show whether this Mac is reachable and can keep it awake while plugged in.
+- Later, only if Screen Sharing is not enough: a desktop Organon on another machine connects to the
+  laptop's host service directly, through Cloudflare Tunnel locked with Cloudflare Access.
 - Phone: not through Organon (the official iPhone app is tied to their servers). Use Claude Code
   Remote Control instead.
 
