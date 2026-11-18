@@ -70,7 +70,8 @@ export function memoryUsedFromVmStat(output: string): number | null {
 	return (anonymous - purgeable + wired + compressor) * Number(pageSize);
 }
 
-async function memoryUsage(): Promise<UsageAmount> {
+/** Memory in use on this machine; on macOS as Activity Monitor counts it. */
+export async function readMemoryUsage(): Promise<UsageAmount> {
 	const totalBytes = os.totalmem();
 	let usedBytes = totalBytes - os.freemem();
 	if (process.platform === "darwin") {
@@ -119,7 +120,7 @@ export function createSystemUsageSampler({
 	return async (): Promise<SystemUsage> => {
 		const [cpu, memory, storage] = await Promise.all([
 			cpuBusy(),
-			memoryUsage(),
+			readMemoryUsage(),
 			storageUsage(storagePath),
 		]);
 		return { cpu, memory, storage, collectedAt: now() };

@@ -13,6 +13,7 @@ import {
 	collectWorkspaceSessionMap,
 	getWorkspaceMetadata,
 } from "./session-sources";
+import { readMemoryUsage } from "./system-usage";
 
 interface ProcessMetrics {
 	cpu: number;
@@ -82,10 +83,16 @@ function normalizeFiniteNumber(value: unknown): number {
 	return Math.max(0, value);
 }
 
-function createHostMetrics(): HostMetrics {
+/** `usedMemory` comes from readMemoryUsage(); os.freemem() is only the fallback. */
+function createHostMetrics(usedMemory?: number): HostMetrics {
 	const totalHostMemory = normalizeFiniteNumber(os.totalmem());
-	const freeHostMemory = normalizeFiniteNumber(os.freemem());
-	const usedHostMemory = Math.max(0, totalHostMemory - freeHostMemory);
+	const usedHostMemory = Math.min(
+		totalHostMemory,
+		usedMemory && usedMemory > 0
+			? usedMemory
+			: Math.max(0, totalHostMemory - normalizeFiniteNumber(os.freemem())),
+	);
+	const freeHostMemory = totalHostMemory - usedHostMemory;
 	const cpuCoreCount = Math.max(1, os.cpus().length);
 	const loadAverage1m = normalizeFiniteNumber(os.loadavg()[0]);
 
@@ -160,7 +167,9 @@ function normalizeSnapshot(
 		(sum, workspace) => sum + workspace.memory,
 		0,
 	);
-	const host = createHostMetrics();
+	const host = createHostMetrics(
+		normalizeFiniteNumber(snapshot.host?.usedMemory),
+	);
 	const app = {
 		main: appMain,
 		renderer: appRenderer,
@@ -380,7 +389,12 @@ async function collectResourceMetricsNow({
 	return normalizeSnapshot({
 		app: appMetrics,
 		workspaces: workspaceMetricsList,
-		host: createHostMetrics(),
+		host: createHostMetrics(
+			await readMemoryUsage().then(
+				(memory) => memory.usedBytes,
+				() => undefined,
+			),
+		),
 		totalCpu: appMetrics.cpu + sessionCpuTotal,
 		totalMemory: appMetrics.memory + sessionMemoryTotal,
 		collectedAt: Date.now(),
