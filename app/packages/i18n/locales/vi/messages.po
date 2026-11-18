@@ -1325,6 +1325,9 @@ msgstr "Một hồ sơ riêng tính phí theo token. Khóa nằm trong CLI {0}."
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "Một hồ sơ riêng dùng chung skill, plugin, server MCP và cài đặt của bạn."
 
+msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
+msgstr "Không thể kết nối tới máy Mac đang ngủ. Màn hình vẫn có thể tắt, và khi dùng pin máy Mac vẫn ngủ như bình thường."
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Khóa nhiệm vụ gồm 1 đến 5 chữ cái hoặc chữ số và bắt đầu bằng chữ cái."
 
@@ -3754,6 +3757,9 @@ msgstr "Đã kết nối qua gói đăng ký"
 msgid "Connected with API key"
 msgstr "Đã kết nối bằng khóa API"
 
+msgid "Connected. This Mac is at <0>{address}</0>."
+msgstr "Đã kết nối. Máy Mac này có địa chỉ <0>{address}</0>."
+
 msgid "Connecting"
 msgstr "Đang kết nối"
 
@@ -3852,9 +3858,6 @@ msgstr "Để tiếp tục phiên agent, cần ghim một workspace"
 
 msgid "Continuing…"
 msgstr "Đang tiếp tục…"
-
-msgid "Control how your local machine is reachable from elsewhere"
-msgstr "Kiểm soát cách máy cục bộ của bạn có thể được truy cập từ bên ngoài"
 
 msgid "Controls when manually edited files are saved"
 msgstr "Kiểm soát thời điểm lưu các tệp được chỉnh sửa thủ công"
@@ -3998,6 +4001,9 @@ msgstr "Sao chép đường dẫn"
 
 msgid "Copy Relative Path"
 msgstr "Sao chép đường dẫn tương đối"
+
+msgid "Copy Screen Sharing address"
+msgstr "Sao chép địa chỉ Chia sẻ màn hình"
 
 msgid "Copy task ID"
 msgstr "Sao chép ID tác vụ"
@@ -6707,6 +6713,9 @@ msgstr "Free"
 msgid "Free for everyone"
 msgstr "Miễn phí cho tất cả"
 
+msgid "Free for up to 50 users. Install the Cloudflare One Client on both computers and enroll them in your Zero Trust organization."
+msgstr "Miễn phí cho tối đa 50 người dùng. Cài Cloudflare One Client trên cả hai máy tính và đăng ký chúng vào tổ chức Zero Trust của bạn."
+
 msgid "Frequently Used"
 msgstr "Thường dùng"
 
@@ -7113,6 +7122,9 @@ msgstr "lịch sử"
 msgid "History"
 msgstr "Lịch sử"
 
+msgid "Holding this Mac awake now."
+msgstr "Đang giữ máy Mac này thức."
+
 msgid "Home"
 msgstr "Trang chủ"
 
@@ -7505,6 +7517,9 @@ msgstr "Cài đặt trên iPhone"
 msgid "Install plugin"
 msgstr "Cài đặt plugin"
 
+msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
+msgstr "Cài Tailscale trên cả hai máy tính và đăng nhập cùng một tailnet. Gói miễn phí dành cho mục đích cá nhân, phi thương mại."
+
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "Đã cài"
@@ -7756,6 +7771,9 @@ msgstr "Tiếp tục chỉnh sửa"
 
 msgid "Keep paused"
 msgstr "Giữ tạm dừng"
+
+msgid "Keep this Mac awake while plugged in"
+msgstr "Giữ máy Mac này thức khi đang cắm sạc"
 
 msgid "Keep typing an email to invite"
 msgstr "Tiếp tục nhập email để mời"
@@ -9647,6 +9665,9 @@ msgstr "Chưa kết nối"
 msgid "Not connected · cloud workspaces push as your organization's GitHub App"
 msgstr "Chưa kết nối · workspace cloud push dưới danh nghĩa GitHub App của tổ chức bạn"
 
+msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
+msgstr "Chưa kết nối: máy Mac này không có địa chỉ trong <0>{range}</0>. Mở {appName} và kết nối."
+
 msgid "Not detected in the workspace right now"
 msgstr "Hiện không phát hiện trong workspace"
 
@@ -9781,6 +9802,9 @@ msgstr "Tắt"
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Tắt. Mua thêm GB-giờ khi sắp hết."
 
+msgid "Off. Turn it on in System Settings › General › Sharing and allow only your own account."
+msgstr "Tắt. Bật trong Cài đặt hệ thống › Cài đặt chung › Chia sẻ và chỉ cho phép tài khoản của bạn."
+
 msgid "Official quota · refreshes every 5 min"
 msgstr "Hạn mức chính thức · làm mới mỗi 5 phút"
 
@@ -9802,6 +9826,9 @@ msgstr "Vào một ngày"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Trên Mac, Git đi kèm với Command Line Tools của Apple."
 
+msgid "On battery: this Mac may sleep until it is plugged in."
+msgstr "Đang dùng pin: máy Mac này có thể ngủ cho tới khi được cắm sạc."
+
 msgid "On focus change"
 msgstr "Khi thay đổi tiêu điểm"
 
@@ -9810,6 +9837,9 @@ msgstr "Khi thay đổi cửa sổ"
 
 msgid "On-screen Keyboard"
 msgstr "Bàn phím ảo"
+
+msgid "On. Another computer on the private network can connect."
+msgstr "Bật. Một máy tính khác trong mạng riêng có thể kết nối."
 
 msgid "Once"
 msgstr "Một lần"
@@ -10244,6 +10274,9 @@ msgstr "Mở cài đặt"
 
 msgid "Open Settings"
 msgstr "Mở cài đặt"
+
+msgid "Open Sharing settings"
+msgstr "Mở cài đặt Chia sẻ"
 
 msgid "Open ship options"
 msgstr "Mở tùy chọn gửi"
@@ -11004,6 +11037,9 @@ msgstr "Hỗ trợ ưu tiên"
 msgid "Private"
 msgstr "Riêng tư"
 
+msgid "Private network"
+msgstr "Mạng riêng"
+
 msgid "Private: only specific people"
 msgstr "Riêng tư: chỉ những người cụ thể"
 
@@ -11324,6 +11360,9 @@ msgstr "Đã vượt giới hạn tần suất."
 
 msgid "Rate limits"
 msgstr "Giới hạn sử dụng"
+
+msgid "Reach this Mac from another computer with Screen Sharing over a private network. Nothing is opened to the Internet."
+msgstr "Truy cập máy Mac này từ máy tính khác bằng Chia sẻ màn hình qua mạng riêng. Không có gì được mở ra Internet."
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Truy cập chiếc Mac này từ bất cứ đâu qua relay của Organon, hoặc khởi tạo workspace trên cloud. Kết nối từ mọi thiết bị."
@@ -12556,6 +12595,9 @@ msgstr "Lịch phải lặp lại — hãy bỏ COUNT hoặc UNTIL."
 
 msgid "SCIM provisioning"
 msgstr "Cấp phát SCIM"
+
+msgid "Screen Sharing"
+msgstr "Chia sẻ màn hình"
 
 msgid "Screenshot copied"
 msgstr "Đã sao chép ảnh chụp màn hình"

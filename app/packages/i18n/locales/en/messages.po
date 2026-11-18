@@ -1325,6 +1325,9 @@ msgstr "A separate pay-per-token profile. The key stays in the {0} CLI."
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "A separate profile that shares your skills, plugins, MCP servers, and settings."
 
+msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
+msgstr "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "A task key is 1 to 5 letters or numbers and starts with a letter."
 
@@ -3754,6 +3757,9 @@ msgstr "Connected via subscription"
 msgid "Connected with API key"
 msgstr "Connected with API key"
 
+msgid "Connected. This Mac is at <0>{address}</0>."
+msgstr "Connected. This Mac is at <0>{address}</0>."
+
 msgid "Connecting"
 msgstr "Connecting"
 
@@ -3852,9 +3858,6 @@ msgstr "Continuing an agent session requires a pinned workspace"
 
 msgid "Continuing…"
 msgstr "Continuing…"
-
-msgid "Control how your local machine is reachable from elsewhere"
-msgstr "Control how your local machine is reachable from elsewhere"
 
 msgid "Controls when manually edited files are saved"
 msgstr "Controls when manually edited files are saved"
@@ -3998,6 +4001,9 @@ msgstr "Copy Path"
 
 msgid "Copy Relative Path"
 msgstr "Copy Relative Path"
+
+msgid "Copy Screen Sharing address"
+msgstr "Copy Screen Sharing address"
 
 msgid "Copy task ID"
 msgstr "Copy task ID"
@@ -6707,6 +6713,9 @@ msgstr "Free"
 msgid "Free for everyone"
 msgstr "Free for everyone"
 
+msgid "Free for up to 50 users. Install the Cloudflare One Client on both computers and enroll them in your Zero Trust organization."
+msgstr "Free for up to 50 users. Install the Cloudflare One Client on both computers and enroll them in your Zero Trust organization."
+
 msgid "Frequently Used"
 msgstr "Frequently Used"
 
@@ -7113,6 +7122,9 @@ msgstr "history"
 msgid "History"
 msgstr "History"
 
+msgid "Holding this Mac awake now."
+msgstr "Holding this Mac awake now."
+
 msgid "Home"
 msgstr "Home"
 
@@ -7505,6 +7517,9 @@ msgstr "Install on your iPhone"
 msgid "Install plugin"
 msgstr "Install plugin"
 
+msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
+msgstr "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
+
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "Installed"
@@ -7756,6 +7771,9 @@ msgstr "Keep editing"
 
 msgid "Keep paused"
 msgstr "Keep paused"
+
+msgid "Keep this Mac awake while plugged in"
+msgstr "Keep this Mac awake while plugged in"
 
 msgid "Keep typing an email to invite"
 msgstr "Keep typing an email to invite"
@@ -9647,6 +9665,9 @@ msgstr "Not connected"
 msgid "Not connected · cloud workspaces push as your organization's GitHub App"
 msgstr "Not connected · cloud workspaces push as your organization's GitHub App"
 
+msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
+msgstr "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
+
 msgid "Not detected in the workspace right now"
 msgstr "Not detected in the workspace right now"
 
@@ -9781,6 +9802,9 @@ msgstr "Off"
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Off. Buys more GB-hours when they run low."
 
+msgid "Off. Turn it on in System Settings › General › Sharing and allow only your own account."
+msgstr "Off. Turn it on in System Settings › General › Sharing and allow only your own account."
+
 msgid "Official quota · refreshes every 5 min"
 msgstr "Official quota · refreshes every 5 min"
 
@@ -9802,6 +9826,9 @@ msgstr "On a date"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "On a Mac, Git comes with Apple's Command Line Tools."
 
+msgid "On battery: this Mac may sleep until it is plugged in."
+msgstr "On battery: this Mac may sleep until it is plugged in."
+
 msgid "On focus change"
 msgstr "On focus change"
 
@@ -9810,6 +9837,9 @@ msgstr "On window change"
 
 msgid "On-screen Keyboard"
 msgstr "On-screen Keyboard"
+
+msgid "On. Another computer on the private network can connect."
+msgstr "On. Another computer on the private network can connect."
 
 msgid "Once"
 msgstr "Once"
@@ -10244,6 +10274,9 @@ msgstr "Open settings"
 
 msgid "Open Settings"
 msgstr "Open Settings"
+
+msgid "Open Sharing settings"
+msgstr "Open Sharing settings"
 
 msgid "Open ship options"
 msgstr "Open ship options"
@@ -11004,6 +11037,9 @@ msgstr "Priority support"
 msgid "Private"
 msgstr "Private"
 
+msgid "Private network"
+msgstr "Private network"
+
 msgid "Private: only specific people"
 msgstr "Private: only specific people"
 
@@ -11324,6 +11360,9 @@ msgstr "Rate limit exceeded."
 
 msgid "Rate limits"
 msgstr "Rate limits"
+
+msgid "Reach this Mac from another computer with Screen Sharing over a private network. Nothing is opened to the Internet."
+msgstr "Reach this Mac from another computer with Screen Sharing over a private network. Nothing is opened to the Internet."
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
@@ -12556,6 +12595,9 @@ msgstr "Schedules repeat — remove COUNT or UNTIL."
 
 msgid "SCIM provisioning"
 msgstr "SCIM provisioning"
+
+msgid "Screen Sharing"
+msgstr "Screen Sharing"
 
 msgid "Screenshot copied"
 msgstr "Screenshot copied"

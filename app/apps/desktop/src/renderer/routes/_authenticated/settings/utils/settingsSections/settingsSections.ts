@@ -310,7 +310,13 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 					message: "Remote Access",
 				}),
 				icon: HiOutlineLockClosed,
-				keywords: ["security", "relay"],
+				keywords: [
+					"security",
+					"screen sharing",
+					"cloudflare",
+					"tailscale",
+					"awake",
+				],
 			},
 			{
 				id: "/settings/permissions",

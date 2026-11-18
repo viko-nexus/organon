@@ -1325,6 +1325,9 @@ msgstr "Token başına faturalandırılan ayrı bir profil. Anahtar {0} CLI içi
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "Becerilerinizi, eklentilerinizi, MCP sunucularınızı ve ayarlarınızı paylaşan ayrı bir profil."
 
+msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
+msgstr "Uykudaki bir Mac'e ulaşılamaz. Ekran yine de kapanabilir ve pil ile çalışırken Mac her zamanki gibi uyur."
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Görev anahtarı 1 ila 5 harf veya rakamdan oluşur ve bir harfle başlar."
 
@@ -3754,6 +3757,9 @@ msgstr "Abonelikle bağlandı"
 msgid "Connected with API key"
 msgstr "API anahtarıyla bağlandı"
 
+msgid "Connected. This Mac is at <0>{address}</0>."
+msgstr "Bağlı. Bu Mac'in adresi <0>{address}</0>."
+
 msgid "Connecting"
 msgstr "Bağlanılıyor"
 
@@ -3852,9 +3858,6 @@ msgstr "Bir aracı oturumunu sürdürmek için sabitlenmiş bir çalışma alan�
 
 msgid "Continuing…"
 msgstr "Devam ediliyor…"
-
-msgid "Control how your local machine is reachable from elsewhere"
-msgstr "Yerel makinenize dışarıdan nasıl erişileceğini kontrol edin"
 
 msgid "Controls when manually edited files are saved"
 msgstr "Elle düzenlenen dosyaların ne zaman kaydedileceğini belirler"
@@ -3998,6 +4001,9 @@ msgstr "Yolu kopyala"
 
 msgid "Copy Relative Path"
 msgstr "Göreli yolu kopyala"
+
+msgid "Copy Screen Sharing address"
+msgstr "Ekran Paylaşma adresini kopyala"
 
 msgid "Copy task ID"
 msgstr "Görev kimliğini kopyala"
@@ -6707,6 +6713,9 @@ msgstr "Ücretsiz"
 msgid "Free for everyone"
 msgstr "Herkes için ücretsiz"
 
+msgid "Free for up to 50 users. Install the Cloudflare One Client on both computers and enroll them in your Zero Trust organization."
+msgstr "50 kullanıcıya kadar ücretsiz. Cloudflare One Client'ı iki bilgisayara da kurun ve Zero Trust kuruluşunuza kaydedin."
+
 msgid "Frequently Used"
 msgstr "Sık Kullanılanlar"
 
@@ -7113,6 +7122,9 @@ msgstr "geçmiş"
 msgid "History"
 msgstr "Geçmiş"
 
+msgid "Holding this Mac awake now."
+msgstr "Bu Mac şu anda uyanık tutuluyor."
+
 msgid "Home"
 msgstr "Ana sayfa"
 
@@ -7505,6 +7517,9 @@ msgstr "iPhone’unuza yükleyin"
 msgid "Install plugin"
 msgstr "Eklenti kur"
 
+msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
+msgstr "Tailscale'i iki bilgisayara da kurun ve aynı tailnet'e giriş yapın. Ücretsiz planı kişisel, ticari olmayan kullanım içindir."
+
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "Yüklü"
@@ -7756,6 +7771,9 @@ msgstr "Düzenlemeye devam et"
 
 msgid "Keep paused"
 msgstr "Duraklatılmış kalsın"
+
+msgid "Keep this Mac awake while plugged in"
+msgstr "Prize takılıyken bu Mac'i uyanık tut"
 
 msgid "Keep typing an email to invite"
 msgstr "Davet etmek için e-postayı yazmaya devam edin"
@@ -9647,6 +9665,9 @@ msgstr "Bağlı değil"
 msgid "Not connected · cloud workspaces push as your organization's GitHub App"
 msgstr "Bağlı değil · bulut çalışma alanları organizasyonunun GitHub App'i olarak push yapar"
 
+msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
+msgstr "Bağlı değil: bu Mac'in <0>{range}</0> aralığında adresi yok. {appName} uygulamasını açıp bağlanın."
+
 msgid "Not detected in the workspace right now"
 msgstr "Şu anda çalışma alanında algılanmıyor"
 
@@ -9781,6 +9802,9 @@ msgstr "Kapalı"
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Kapalı. Azaldığında daha fazla GB-saat satın alır."
 
+msgid "Off. Turn it on in System Settings › General › Sharing and allow only your own account."
+msgstr "Kapalı. Sistem Ayarları › Genel › Paylaşma'dan açın ve yalnızca kendi hesabınıza izin verin."
+
 msgid "Official quota · refreshes every 5 min"
 msgstr "Resmî kota · her 5 dakikada bir yenilenir"
 
@@ -9802,6 +9826,9 @@ msgstr "Bir tarihte"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Mac'te Git, Apple'ın Command Line Tools paketiyle birlikte gelir."
 
+msgid "On battery: this Mac may sleep until it is plugged in."
+msgstr "Pil ile: bu Mac prize takılana kadar uyuyabilir."
+
 msgid "On focus change"
 msgstr "Odak değiştiğinde"
 
@@ -9810,6 +9837,9 @@ msgstr "Pencere değiştiğinde"
 
 msgid "On-screen Keyboard"
 msgstr "Ekran Klavyesi"
+
+msgid "On. Another computer on the private network can connect."
+msgstr "Açık. Özel ağdaki başka bir bilgisayar bağlanabilir."
 
 msgid "Once"
 msgstr "Bir kez"
@@ -10244,6 +10274,9 @@ msgstr "Ayarları aç"
 
 msgid "Open Settings"
 msgstr "Ayarları aç"
+
+msgid "Open Sharing settings"
+msgstr "Paylaşma ayarlarını aç"
 
 msgid "Open ship options"
 msgstr "Gönderim seçeneklerini aç"
@@ -11004,6 +11037,9 @@ msgstr "Öncelikli destek"
 msgid "Private"
 msgstr "Özel"
 
+msgid "Private network"
+msgstr "Özel ağ"
+
 msgid "Private: only specific people"
 msgstr "Gizli: yalnızca belirli kişiler"
 
@@ -11324,6 +11360,9 @@ msgstr "Hız sınırı aşıldı."
 
 msgid "Rate limits"
 msgstr "Kullanım sınırları"
+
+msgid "Reach this Mac from another computer with Screen Sharing over a private network. Nothing is opened to the Internet."
+msgstr "Özel bir ağ üzerinden Ekran Paylaşma ile bu Mac'e başka bir bilgisayardan ulaşın. İnternete hiçbir şey açılmaz."
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Organon rölesi üzerinden bu Mac'e her yerden erişin veya bulut çalışma alanları başlatın. Herhangi bir istemciden bağlanın."
@@ -12556,6 +12595,9 @@ msgstr "Zamanlamalar yinelenir — COUNT veya UNTIL değerini kaldırın."
 
 msgid "SCIM provisioning"
 msgstr "SCIM sağlama"
+
+msgid "Screen Sharing"
+msgstr "Ekran Paylaşma"
 
 msgid "Screenshot copied"
 msgstr "Ekran görüntüsü kopyalandı"

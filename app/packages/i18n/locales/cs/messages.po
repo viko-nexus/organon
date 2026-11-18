@@ -1325,6 +1325,9 @@ msgstr "Samostatný profil účtovaný za tokeny. Klíč zůstává v CLI {0}."
 msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
 msgstr "Samostatný profil, který sdílí vaše skills, pluginy, MCP servery i nastavení."
 
+msgid "A sleeping Mac cannot be reached. The display can still turn off, and on battery the Mac sleeps as usual."
+msgstr "Spící Mac není dosažitelný. Displej se může vypnout a na baterii Mac usíná jako obvykle."
+
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "Klíč úkolů má 1 až 5 písmen nebo číslic a začíná písmenem."
 
@@ -3754,6 +3757,9 @@ msgstr "Připojeno přes předplatné"
 msgid "Connected with API key"
 msgstr "Připojeno pomocí API klíče"
 
+msgid "Connected. This Mac is at <0>{address}</0>."
+msgstr "Připojeno. Tento Mac má adresu <0>{address}</0>."
+
 msgid "Connecting"
 msgstr "Připojuji"
 
@@ -3852,9 +3858,6 @@ msgstr "Pokračování v relaci agenta vyžaduje připnutý pracovní prostor"
 
 msgid "Continuing…"
 msgstr "Pokračuje se…"
-
-msgid "Control how your local machine is reachable from elsewhere"
-msgstr "Určete, jak je váš lokální počítač dosažitelný zvenčí"
 
 msgid "Controls when manually edited files are saved"
 msgstr "Určuje, kdy se ručně upravené soubory ukládají"
@@ -3998,6 +4001,9 @@ msgstr "Kopírovat cestu"
 
 msgid "Copy Relative Path"
 msgstr "Kopírovat relativní cestu"
+
+msgid "Copy Screen Sharing address"
+msgstr "Kopírovat adresu pro sdílení obrazovky"
 
 msgid "Copy task ID"
 msgstr "Kopírovat ID úkolu"
@@ -6707,6 +6713,9 @@ msgstr "Free"
 msgid "Free for everyone"
 msgstr "Zdarma pro všechny"
 
+msgid "Free for up to 50 users. Install the Cloudflare One Client on both computers and enroll them in your Zero Trust organization."
+msgstr "Zdarma až pro 50 uživatelů. Nainstalujte Cloudflare One Client na oba počítače a zaregistrujte je ve své organizaci Zero Trust."
+
 msgid "Frequently Used"
 msgstr "Často používané"
 
@@ -7113,6 +7122,9 @@ msgstr "historie"
 msgid "History"
 msgstr "Historie"
 
+msgid "Holding this Mac awake now."
+msgstr "Tento Mac je nyní udržován vzhůru."
+
 msgid "Home"
 msgstr "Domů"
 
@@ -7505,6 +7517,9 @@ msgstr "Nainstalujte na iPhone"
 msgid "Install plugin"
 msgstr "Nainstalovat plugin"
 
+msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
+msgstr "Nainstalujte Tailscale na oba počítače a přihlaste se do stejného tailnetu. Jeho bezplatný tarif je pro osobní, nekomerční použití."
+
 msgctxt "plugin access"
 msgid "Installed"
 msgstr "Nainstalováno"
@@ -7756,6 +7771,9 @@ msgstr "Pokračovat v úpravách"
 
 msgid "Keep paused"
 msgstr "Ponechat pozastavené"
+
+msgid "Keep this Mac awake while plugged in"
+msgstr "Udržovat tento Mac vzhůru při napájení"
 
 msgid "Keep typing an email to invite"
 msgstr "Pokračujte v psaní e-mailu pro pozvání"
@@ -9647,6 +9665,9 @@ msgstr "Nepřipojeno"
 msgid "Not connected · cloud workspaces push as your organization's GitHub App"
 msgstr "Nepřipojeno · cloudové pracovní prostory pushují jako GitHub App vaší organizace"
 
+msgid "Not connected: this Mac has no address in <0>{range}</0>. Open {appName} and connect."
+msgstr "Nepřipojeno: tento Mac nemá adresu v rozsahu <0>{range}</0>. Otevřete {appName} a připojte se."
+
 msgid "Not detected in the workspace right now"
 msgstr "V pracovním prostoru teď není vidět"
 
@@ -9781,6 +9802,9 @@ msgstr "Vypnuto"
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Vypnuto. Koupí další GB-hodiny, když docházejí."
 
+msgid "Off. Turn it on in System Settings › General › Sharing and allow only your own account."
+msgstr "Vypnuto. Zapněte ho v Nastavení systému › Obecné › Sdílení a povolte jen svůj vlastní účet."
+
 msgid "Official quota · refreshes every 5 min"
 msgstr "Oficiální kvóta · obnovuje se každých 5 min"
 
@@ -9802,6 +9826,9 @@ msgstr "K datu"
 msgid "On a Mac, Git comes with Apple's Command Line Tools."
 msgstr "Na Macu je Git součástí Command Line Tools od společnosti Apple."
 
+msgid "On battery: this Mac may sleep until it is plugged in."
+msgstr "Na baterii: tento Mac může usnout, dokud ho nepřipojíte k napájení."
+
 msgid "On focus change"
 msgstr "Při změně zaměření"
 
@@ -9810,6 +9837,9 @@ msgstr "Při změně okna"
 
 msgid "On-screen Keyboard"
 msgstr "Klávesnice na obrazovce"
+
+msgid "On. Another computer on the private network can connect."
+msgstr "Zapnuto. Připojit se může jiný počítač v privátní síti."
 
 msgid "Once"
 msgstr "Jednou"
@@ -10244,6 +10274,9 @@ msgstr "Otevřít nastavení"
 
 msgid "Open Settings"
 msgstr "Otevřít nastavení"
+
+msgid "Open Sharing settings"
+msgstr "Otevřít nastavení sdílení"
 
 msgid "Open ship options"
 msgstr "Otevřít možnosti odeslání"
@@ -11004,6 +11037,9 @@ msgstr "Prioritní podpora"
 msgid "Private"
 msgstr "Soukromý"
 
+msgid "Private network"
+msgstr "Privátní síť"
+
 msgid "Private: only specific people"
 msgstr "Soukromý: jen vybraní lidé"
 
@@ -11324,6 +11360,9 @@ msgstr "Překročen limit požadavků."
 
 msgid "Rate limits"
 msgstr "Limity využití"
+
+msgid "Reach this Mac from another computer with Screen Sharing over a private network. Nothing is opened to the Internet."
+msgstr "Připojte se k tomuto Macu z jiného počítače pomocí sdílení obrazovky přes privátní síť. Nic se neotevírá do internetu."
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Dosáhněte na tento Mac odkudkoli přes Organon relay nebo spusťte cloudové pracovní prostory. Připojte se z libovolného klienta."
@@ -12556,6 +12595,9 @@ msgstr "Plány se opakují — odeberte COUNT nebo UNTIL."
 
 msgid "SCIM provisioning"
 msgstr "Provisioning přes SCIM"
+
+msgid "Screen Sharing"
+msgstr "Sdílení obrazovky"
 
 msgid "Screenshot copied"
 msgstr "Snímek obrazovky zkopírován"
