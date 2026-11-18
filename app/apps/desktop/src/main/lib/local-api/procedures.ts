@@ -16,6 +16,7 @@ export interface LocalProcedure {
 export function createLocalProcedures(
 	identity: LocalIdentity,
 	apiUrl: string,
+	persist: () => void = () => {},
 ): Record<string, LocalProcedure> {
 	const createdAt = new Date(identity.createdAt);
 	const organization = {
@@ -29,7 +30,7 @@ export function createLocalProcedures(
 		allowedDomains: [] as string[],
 		taskTracker: "organon",
 	};
-	const user = {
+	const user = () => ({
 		id: identity.userId,
 		name: identity.userName,
 		email: identity.userEmail,
@@ -37,9 +38,10 @@ export function createLocalProcedures(
 		image: null,
 		createdAt,
 		updatedAt: createdAt,
-		onboardedAt: createdAt,
+		onboardedAt: identity.onboardedAt ? new Date(identity.onboardedAt) : null,
 		deletionRequestedAt: null,
-	};
+		locale: identity.locale ?? null,
+	});
 	const member = {
 		id: identity.memberId,
 		role: "owner",
@@ -63,7 +65,7 @@ export function createLocalProcedures(
 	});
 
 	return {
-		"user.me": query(() => user),
+		"user.me": query(() => user()),
 		"user.myOrganization": query(() => organization),
 		"user.myOrganizations": query(() => [organization]),
 		"organization.list": query(() => [
@@ -82,7 +84,28 @@ export function createLocalProcedures(
 			taskTracker: organization.taskTracker,
 		})),
 		"organization.listMembers": query(() => [member]),
-		"userSettings.get": query(() => ({ experimentalChat: false })),
+		"userSettings.get": query(() => ({
+			experimentalChat: identity.experimentalChat ?? false,
+		})),
+		"userSettings.update": mutation((input) => {
+			const change = (input ?? {}) as { experimentalChat?: unknown };
+			if (typeof change.experimentalChat === "boolean") {
+				identity.experimentalChat = change.experimentalChat;
+				persist();
+			}
+			return { experimentalChat: identity.experimentalChat ?? false };
+		}),
+		"user.updateLocale": mutation((input) => {
+			const { locale } = (input ?? {}) as { locale?: unknown };
+			identity.locale = typeof locale === "string" ? locale : null;
+			persist();
+			return { success: true };
+		}),
+		"user.completeOnboarding": mutation(() => {
+			identity.onboardedAt ??= new Date().toISOString();
+			persist();
+			return user();
+		}),
 		"billing.activePlan": query(() => ({
 			organizationId: organization.id,
 			plan: "pro",

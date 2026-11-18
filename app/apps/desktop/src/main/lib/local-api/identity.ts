@@ -21,6 +21,10 @@ export interface LocalIdentity {
 	token: string;
 	jwtSecret: string;
 	createdAt: string;
+	/** Null until the onboarding screens finish; a fresh install shows them once. */
+	onboardedAt?: string | null;
+	experimentalChat?: boolean;
+	locale?: string | null;
 }
 
 const IDENTITY_FILE = "local-identity.json";
@@ -67,7 +71,21 @@ export function createLocalIdentity(): LocalIdentity {
 		token: randomBytes(32).toString("base64url"),
 		jwtSecret: randomBytes(32).toString("base64url"),
 		createdAt: new Date().toISOString(),
+		onboardedAt: null,
+		experimentalChat: false,
+		locale: null,
 	};
+}
+
+export function saveLocalIdentity(
+	homeDir: string,
+	identity: LocalIdentity,
+): void {
+	const file = join(homeDir, IDENTITY_FILE);
+	writeFileSync(file, `${JSON.stringify(identity, null, 2)}\n`, {
+		mode: 0o600,
+	});
+	chmodSync(file, 0o600);
 }
 
 export function loadOrCreateLocalIdentity(homeDir: string): LocalIdentity {
@@ -82,9 +100,6 @@ export function loadOrCreateLocalIdentity(homeDir: string): LocalIdentity {
 		}
 	}
 	const identity = createLocalIdentity();
-	writeFileSync(file, `${JSON.stringify(identity, null, 2)}\n`, {
-		mode: 0o600,
-	});
-	chmodSync(file, 0o600);
+	saveLocalIdentity(homeDir, identity);
 	return identity;
 }

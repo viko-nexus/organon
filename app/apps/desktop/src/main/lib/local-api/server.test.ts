@@ -14,11 +14,14 @@ import { verifyJwt } from "./jwt";
 import { startLocalApiServer } from "./server";
 
 const identity = createLocalIdentity();
+let saves = 0;
 let server: Server;
 let base: string;
 
 beforeAll(async () => {
-	server = await startLocalApiServer(identity, "http://127.0.0.1:0");
+	server = await startLocalApiServer(identity, "http://127.0.0.1:0", () => {
+		saves++;
+	});
 	base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 
@@ -51,7 +54,7 @@ describe("local API auth routes", () => {
 		});
 		const body = await res.json();
 		expect(body.user.id).toBe(identity.userId);
-		expect(body.user.onboardedAt).toBeTruthy();
+		expect(body.user.onboardedAt).toBeNull();
 		expect(body.session.token).toBe(identity.token);
 		expect(body.session.activeOrganizationId).toBe(identity.organizationId);
 		expect(body.session.organizationIds).toEqual([identity.organizationId]);
@@ -107,6 +110,25 @@ describe("local API tRPC", () => {
 		expect((error as TRPCClientError<AnyRouter>).data?.code).toBe(
 			"UNAUTHORIZED",
 		);
+	});
+
+	test("onboarding runs once and its choices are kept", async () => {
+		const trpc = client("batch", auth());
+		expect(await trpc.userSettings.get.query()).toEqual({
+			experimentalChat: false,
+		});
+		expect(
+			await trpc.userSettings.update.mutate({ experimentalChat: true }),
+		).toEqual({ experimentalChat: true });
+		await trpc.user.updateLocale.mutate({ locale: "id" });
+		const done = await trpc.user.completeOnboarding.mutate();
+		expect(done.onboardedAt).toBeInstanceOf(Date);
+		const session = await (
+			await fetch(`${base}/api/auth/get-session`, { headers: auth() })
+		).json();
+		expect(session.user.onboardedAt).toBeTruthy();
+		expect(session.user.locale).toBe("id");
+		expect(saves).toBe(3);
 	});
 
 	test("unknown procedures fail as not found", async () => {

@@ -30,6 +30,7 @@
 		"cli:dev": "bun scripts/dev-cli.ts",
 		"dev:skills": "bun scripts/sync-dev-skills.ts",
 		"build": "turbo build --filter=@organon/desktop",
+		"build:organon": "bash scripts/build-organon.sh",
 		"test": "turbo test --concurrency=2",
 		"lint": "./scripts/lint.sh",
 		"lint:fix": "bunx @biomejs/biome@2.4.2 migrate --write && bunx @biomejs/biome@2.4.2 check --write --unsafe .",

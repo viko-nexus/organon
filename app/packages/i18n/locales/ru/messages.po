@@ -2468,6 +2468,9 @@ msgstr "Вернуться к текущей"
 msgid "Back to GitHub issues"
 msgstr "К задачам GitHub"
 
+msgid "Back to its repository's folder"
+msgstr "Вернуть в папку репозитория"
+
 msgid "Back to Linear"
 msgstr "К Linear"
 
@@ -8737,6 +8740,9 @@ msgstr "Перенести"
 msgid "Move to background"
 msgstr "Перевести в фон"
 
+msgid "Move to folder"
+msgstr "Переместить в папку"
+
 msgid "Move to group"
 msgstr "Переместить в группу"
 
@@ -11744,6 +11750,9 @@ msgstr "Переименовать чат"
 #. placeholder {0}: errorMessage(err)
 msgid "Rename failed: {0}"
 msgstr "Не удалось переименовать: {0}"
+
+msgid "Rename folder"
+msgstr "Переименовать папку"
 
 msgid "Rename group"
 msgstr "Переименовать группу"

@@ -2468,6 +2468,9 @@ msgstr "현재 버전으로 돌아가기"
 msgid "Back to GitHub issues"
 msgstr "GitHub 이슈로 돌아가기"
 
+msgid "Back to its repository's folder"
+msgstr "저장소 폴더로 되돌리기"
+
 msgid "Back to Linear"
 msgstr "Linear로 돌아가기"
 
@@ -8737,6 +8740,9 @@ msgstr "옮길 위치"
 msgid "Move to background"
 msgstr "백그라운드로 이동"
 
+msgid "Move to folder"
+msgstr "폴더로 이동"
+
 msgid "Move to group"
 msgstr "그룹으로 이동"
 
@@ -11744,6 +11750,9 @@ msgstr "채팅 이름 변경"
 #. placeholder {0}: errorMessage(err)
 msgid "Rename failed: {0}"
 msgstr "이름 변경 실패: {0}"
+
+msgid "Rename folder"
+msgstr "폴더 이름 변경"
 
 msgid "Rename group"
 msgstr "그룹 이름 변경"

@@ -2468,6 +2468,9 @@ msgstr "Zurück zur aktuellen Version"
 msgid "Back to GitHub issues"
 msgstr "Zurück zu GitHub-Issues"
 
+msgid "Back to its repository's folder"
+msgstr "Zurück in den Ordner des Repositorys"
+
 msgid "Back to Linear"
 msgstr "Zurück zu Linear"
 
@@ -8737,6 +8740,9 @@ msgstr "Verschieben nach"
 msgid "Move to background"
 msgstr "In den Hintergrund"
 
+msgid "Move to folder"
+msgstr "In Ordner verschieben"
+
 msgid "Move to group"
 msgstr "In Gruppe verschieben"
 
@@ -11744,6 +11750,9 @@ msgstr "Chat umbenennen"
 #. placeholder {0}: errorMessage(err)
 msgid "Rename failed: {0}"
 msgstr "Umbenennen fehlgeschlagen: {0}"
+
+msgid "Rename folder"
+msgstr "Ordner umbenennen"
 
 msgid "Rename group"
 msgstr "Gruppe umbenennen"

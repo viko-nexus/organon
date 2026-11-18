@@ -1,0 +1,72 @@
+import { useLingui } from "@lingui/react/macro";
+import { useState } from "react";
+import { LuPencil } from "react-icons/lu";
+import { RenameInput } from "renderer/screens/main/components/WorkspaceSidebar/RenameInput";
+import { DashboardSidebarGroupHeader } from "../DashboardSidebarGroupHeader";
+
+interface DashboardSidebarProjectFolderHeaderProps {
+	folderKey: string;
+	label: string;
+	isCollapsed: boolean;
+	onToggleCollapse: (folderKey: string, isCollapsed: boolean) => void;
+	onRename: (folderKey: string, displayName: string | null) => void;
+}
+
+/** A collapsible folder of projects, named after the folder on disk (D-16). */
+export function DashboardSidebarProjectFolderHeader({
+	folderKey,
+	label,
+	isCollapsed,
+	onToggleCollapse,
+	onRename,
+}: DashboardSidebarProjectFolderHeaderProps) {
+	const { t } = useLingui();
+	const [isRenaming, setIsRenaming] = useState(false);
+	const [value, setValue] = useState(label);
+
+	const startRename = () => {
+		setValue(label);
+		setIsRenaming(true);
+	};
+
+	return (
+		<DashboardSidebarGroupHeader
+			title={folderKey}
+			indentation="top-level"
+			isCollapsed={isCollapsed}
+			isEditing={isRenaming}
+			onToggleCollapse={() => onToggleCollapse(folderKey, !isCollapsed)}
+			label={
+				isRenaming ? (
+					<RenameInput
+						value={value}
+						onChange={setValue}
+						onSubmit={() => {
+							onRename(folderKey, value.trim() || null);
+							setIsRenaming(false);
+						}}
+						onCancel={() => setIsRenaming(false)}
+						className="-ml-1 h-5 w-full min-w-0 border-none bg-transparent px-1 py-0 text-[13px] font-medium text-muted-foreground outline-none"
+					/>
+				) : (
+					<span className="truncate">{label}</span>
+				)
+			}
+			actions={
+				isRenaming ? null : (
+					<button
+						type="button"
+						aria-label={t({ message: "Rename folder" })}
+						className="grid size-5 place-items-center rounded opacity-0 transition-opacity hover:bg-fill-hover group-hover:opacity-100"
+						onClick={(event) => {
+							event.stopPropagation();
+							startRename();
+						}}
+					>
+						<LuPencil className="size-3" />
+					</button>
+				)
+			}
+		/>
+	);
+}

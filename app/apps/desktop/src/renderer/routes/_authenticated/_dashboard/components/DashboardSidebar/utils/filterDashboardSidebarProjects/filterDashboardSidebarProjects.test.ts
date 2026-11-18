@@ -53,7 +53,7 @@ describe("filterDashboardSidebarProjects", () => {
 	});
 
 	it("keeps a name-matched project whole but expanded", () => {
-		const result = filterDashboardSidebarProjects(projects, "SUPER");
+		const result = filterDashboardSidebarProjects(projects, "ORGAN");
 		expect(result).toHaveLength(1);
 		expect(result[0]?.id).toBe("p-organon");
 		expect(result[0]?.isCollapsed).toBe(false);

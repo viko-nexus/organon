@@ -29,6 +29,7 @@ export interface SidebarProjectInput {
 	createdAt: Date;
 	updatedAt: Date;
 	isCollapsed: boolean;
+	repoPath?: string | null;
 }
 
 export interface SidebarSectionInput {

@@ -176,6 +176,9 @@ own token file, and the app opens with no sign-in screen.
   a JWT it signed (HS256, secret in the identity file).
 - Plan reported as `pro`, so no paywall hides a local feature. Cloud screens (automations, tasks,
   pages, the getting-started card, "Organon anywhere") are hidden.
+- Onboarding (2026-11-18): a new local user starts not onboarded, so the welcome screens
+  (terminal or chat, first project) show once; the choice, the language and the finish time are
+  kept in `local-identity.json`.
 - Removed with it: `apps/api`, the Neon and cloud setup scripts, and Postgres from the dev setup.
   Packages only the API ran (`auth`, `trpc`, `db`, `email`, `sandbox`) stay for their types until
   they are cut loose.
@@ -190,3 +193,5 @@ in SQLite).
 
 - Reason: the owner's projects are already filed by organisation on disk, so the tree needs no
   setup. Chosen by the owner on 2026-11-18 over folders made by hand.
+- Built 2026-11-18 on `feat/project-folders` (`3059827`): local-db migration `0061`, router
+  `projectFolders`, folder header in the sidebar, "Move to folder" in the project menu.

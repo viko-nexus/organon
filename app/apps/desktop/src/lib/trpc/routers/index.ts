@@ -20,6 +20,7 @@ import { createPaneLayoutRouter } from "./pane-layout/pane-layout";
 import { createPermissionsRouter } from "./permissions";
 import { createPluginsRouter } from "./plugins";
 import { createPortForwardsRouter } from "./port-forwards";
+import { createProjectFoldersRouter } from "./project-folders";
 import { createResourceMetricsRouter } from "./resource-metrics";
 import { createRingtoneRouter } from "./ringtone";
 import { createScreenshotsRouter } from "./screenshots";
@@ -36,6 +37,7 @@ export const createAppRouter = (getWindow: () => BrowserWindow | null) => {
 		attachments: createAttachmentsRouter(),
 		browser: createBrowserRouter(),
 		browserHistory: createBrowserHistoryRouter(),
+		projectFolders: createProjectFoldersRouter(),
 		downloads: createDownloadsRouter(),
 		screenshots: createScreenshotsRouter(),
 		auth: createAuthRouter(),

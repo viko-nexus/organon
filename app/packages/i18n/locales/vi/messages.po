@@ -2468,6 +2468,9 @@ msgstr "Quay lại bản hiện tại"
 msgid "Back to GitHub issues"
 msgstr "Quay lại issue GitHub"
 
+msgid "Back to its repository's folder"
+msgstr "Trả về thư mục của kho mã"
+
 msgid "Back to Linear"
 msgstr "Quay lại Linear"
 
@@ -8737,6 +8740,9 @@ msgstr "Chuyển sang"
 msgid "Move to background"
 msgstr "Chuyển sang chạy nền"
 
+msgid "Move to folder"
+msgstr "Chuyển vào thư mục"
+
 msgid "Move to group"
 msgstr "Chuyển vào nhóm"
 
@@ -11744,6 +11750,9 @@ msgstr "Đổi tên cuộc trò chuyện"
 #. placeholder {0}: errorMessage(err)
 msgid "Rename failed: {0}"
 msgstr "Đổi tên thất bại: {0}"
+
+msgid "Rename folder"
+msgstr "Đổi tên thư mục"
 
 msgid "Rename group"
 msgstr "Đổi tên nhóm"

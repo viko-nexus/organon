@@ -15,11 +15,13 @@ import {
 	LuFolderInput,
 	LuFolderOpen,
 	LuFolderPlus,
+	LuFolderTree,
 	LuPencil,
 	LuSettings,
 	LuTrash2,
 } from "react-icons/lu";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
+import { useProjectFoldersMenu } from "../../../../hooks/useProjectFolders";
 import type { DashboardSidebarProject } from "../../../../types";
 
 interface DashboardSidebarProjectContextMenuProps {
@@ -52,6 +54,12 @@ export function DashboardSidebarProjectContextMenu({
 	const { preferences, setTagFolderHidden } = useV2UserPreferences();
 	const hiddenTags = preferences.hiddenTagFolders[projectId] ?? [];
 	const hasCheckout = kind !== "cloud-repo";
+	const foldersMenu = useProjectFoldersMenu();
+	const currentFolderKey = foldersMenu?.folderKeyOf(projectId) ?? null;
+	const otherFolders =
+		foldersMenu?.folders.filter((folder) => folder.key !== currentFolderKey) ??
+		[];
+	const isMovedByHand = foldersMenu?.isMovedByHand(projectId) ?? false;
 	return (
 		<ContextMenu>
 			<ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
@@ -97,6 +105,41 @@ export function DashboardSidebarProjectContextMenu({
 							<LuFolderInput className="size-4 mr-2" />
 							<Trans>Import untracked worktrees</Trans>
 						</ContextMenuItem>
+						{foldersMenu && (otherFolders.length > 0 || isMovedByHand) ? (
+							<ContextMenuSub>
+								<ContextMenuSubTrigger>
+									<LuFolderTree className="size-4 mr-2" />
+									<Trans>Move to folder</Trans>
+								</ContextMenuSubTrigger>
+								<ContextMenuSubContent className="w-56 max-h-80 overflow-y-auto">
+									{otherFolders.map((folder) => (
+										<ContextMenuItem
+											key={folder.key}
+											title={folder.key}
+											onSelect={() =>
+												foldersMenu.assignProject(projectId, folder.key)
+											}
+										>
+											<span className="truncate">{folder.label}</span>
+										</ContextMenuItem>
+									))}
+									{isMovedByHand ? (
+										<>
+											{otherFolders.length > 0 ? (
+												<ContextMenuSeparator />
+											) : null}
+											<ContextMenuItem
+												onSelect={() =>
+													foldersMenu.assignProject(projectId, null)
+												}
+											>
+												<Trans>Back to its repository's folder</Trans>
+											</ContextMenuItem>
+										</>
+									) : null}
+								</ContextMenuSubContent>
+							</ContextMenuSub>
+						) : null}
 						<ContextMenuSeparator />
 					</>
 				)}
