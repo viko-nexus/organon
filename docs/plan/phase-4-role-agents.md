@@ -1,0 +1,262 @@
+# Phase 4 · Role agents
+
+**Status:** steps 1–3 done 2026-11-18 in [#9](https://github.com/viko-nexus/organon/pull/9)
+(decision D-20); the one-week trial (step 4) runs 2026-11-19 to 2026-11-26. Step 1 of the
+[roadmap](roadmap.md#phase-4--role-agents): role agents without changing Organon's code.
+
+## Goal
+
+1. Five Claude Code roles, each with its own job, tools and limits: Developer, Product, Business
+   Analyst, Tester, Deployer.
+2. Each role starts from Organon as a custom agent and works in any project on this laptop.
+3. Hard limits come from Claude Code's permission rules, not from instructions alone. Merge, deploy
+   and server actions stop for the owner's yes.
+4. All five are used on real work for a week. The result decides whether roadmap step 2 is built.
+
+Not in this phase: a handoff pipeline, roles as a workspace option, a status board. These are step 2
+and wait for the week's result. Moving work between roles stays manual: the owner opens the next
+role.
+
+## Findings (2026-11-18)
+
+- **`claude --agent <name>` runs the whole session as that agent** (Claude Code 2.1.326,
+  `claude --help`).
+  - The agent's prompt replaces the default system prompt, and its tool limits and model apply.
+  - `CLAUDE.md` still loads, and the choice persists on resume
+    ([sub-agents](https://code.claude.com/docs/en/sub-agents)).
+- **Agent files** live in `.claude/agents/` (one project) or `~/.claude/agents/` (all projects).
+  - When names collide, the project's file wins.
+  - Frontmatter can set `tools`, `disallowedTools`, `model`, `skills`, `hooks`, `memory` and more.
+- **`claude --settings <file-or-json>` loads an extra settings file for one session**
+  (`claude --help`). Permission rules can therefore differ per role without touching the owner's
+  own sessions.
+- **Organon starts Claude with `--dangerously-skip-permissions`** (D-13).
+  - In that mode "Deny rules block in every mode, including `bypassPermissions`", and "Explicit ask
+    rules … still prompt" ([permission modes](https://code.claude.com/docs/en/permission-modes)).
+  - This makes ask rules a working approval gate.
+  - Not confirmed in the docs: whether a hook's `"ask"` holds in that mode. The design therefore
+    uses rules, not hooks.
+- **Bash rules match the command text** ([permissions](https://code.claude.com/docs/en/permissions)).
+  - A `*` matches any text, and the words before the first `*` must match as written.
+  - The same program run another way is not caught, for example `git -C . push` or inside `sh -c`.
+  - The gate is a guard against mistakes, not a sandbox.
+- **Edit rules use gitignore patterns.**
+  - They apply to all built-in file tools, and to the file commands and redirects Claude Code
+    recognises in Bash.
+  - A `!` pattern in the same list carves paths back out of the rules before it. In practice
+    only file-name patterns reopened files; folder patterns did not (step 2).
+- **Organon stores custom agents per host, not per project.**
+  - The form takes a label, a command, resume args and fork args.
+  - Adding an agent also creates a terminal preset
+    ([V2AgentsSettings.tsx L180-L200](https://github.com/viko-nexus/organon/blob/b00eee217/app/apps/desktop/src/renderer/routes/_authenticated/settings/agents/components/V2AgentsSettings/V2AgentsSettings.tsx#L180-L200)).
+  - The command is re-quoted when launched
+    ([agent-prompt-launch.ts L50-L77](https://github.com/viko-nexus/organon/blob/b00eee217/app/packages/shared/src/agent-prompt-launch.ts#L50-L77)),
+    so paths are written in full rather than with `~`.
+- **Security tools on this laptop:**
+  - `/security-review`, a Claude Code skill.
+  - `bun audit` and `npm audit`.
+  - gitleaks 8.30.1, installed with Homebrew on 2026-11-18 at the owner's request.
+  - A trial scan of the last 56 Organon commits flagged one upstream Vercel project ID in a file
+    that no longer exists. Project IDs are not credentials, but the finding shows why the scan must
+    cover only a PR's own commits.
+
+## Design
+
+### Files
+
+The source lives in this repository, so changes during the trial have history:
+
+| Path | What |
+|---|---|
+| `roles/agents/<role>.md` | The role's agent file: frontmatter and instructions. |
+| `roles/settings/<role>.settings.json` | The role's permission rules, loaded with `--settings`. |
+| `roles/install.sh` | Copies the agent files to `~/.claude/agents/` and the rules to `~/.claude/roles/`. It does not touch other files there. |
+
+Role ids: `developer`, `product`, `analyst`, `tester`, `deployer`. A project can override a role with
+its own `.claude/agents/<role>.md`. Project-specific rules, such as its own deploy command, go in
+that project's `.claude/settings.json` as ask rules; there they guard every session in the project.
+
+### Roles
+
+**Developer**
+- **Job:** write code for a spec or ticket.
+  - Tests first.
+  - One commit per change.
+  - Opens the PR with an assignee and a label.
+- **May:** edit any file and push to feature branches.
+- **May not:** merge or deploy without the owner's yes. It does not mark its own work as tested;
+  that is the Tester's job.
+
+**Product**
+- **Job:**
+  - Write feature specs: the problem, who it is for, acceptance criteria.
+  - Order the backlog.
+  - Log decisions with evidence in the project's decision log.
+- **May:** edit Markdown and `docs/`. It can open a GitHub issue after the owner's yes.
+- **May not:** edit code, merge or deploy.
+
+**Business Analyst**
+- **Job:**
+  - Turn business needs into process flows, business rules and data needs.
+  - Analyse existing data with read-only queries.
+  - Report with numbers and their sources.
+- **May:** edit Markdown and `docs/`. Each database command waits for the owner's yes, so the owner
+  sees the query first.
+- **May not:** edit code, merge or deploy.
+
+**Tester**
+- **Job:** test a given branch or PR.
+  - Run specific tests, not whole suites.
+  - Run E2E with evidence (screenshots, measured values), following the project's rules.
+  - Restore any data it changed.
+- **Output:** a findings report, each finding with steps, evidence and severity. It goes where the
+  project's `AGENTS.md` says, otherwise to `docs/qa/<date>-<branch>.md`, plus a short summary in
+  chat.
+- **May:** read everything, run tests, write and commit test files and reports, push to feature
+  branches.
+- **May not:** change application code. It reports bugs and does not fix them. No merge or deploy.
+
+**Deployer**
+- **Job:** take a tested PR to production, following the project's `AGENTS.md`.
+  1. Check the PR's assignee and label, its CI, and the Tester's report.
+  2. Security check, before merge, on the PR's own changes:
+     - `/security-review`.
+     - `bun audit` or `npm audit` when a dependency lock file changed.
+     - `gitleaks git --log-opts="origin/<base>..HEAD" --redact`.
+     - A high-severity finding stops the release and goes back to the Developer. A lower one is noted
+       on the PR.
+  3. Merge, deploy, then check the deployed build.
+  4. Delete failed GitHub Actions runs that a later run of the same workflow and branch has fixed.
+  5. Announce with links.
+- **May:** read everything, run `gh` and `git`, edit Markdown and `docs/`.
+- **May not:** change application code. When something is broken it stops and reports.
+- **Gate:** it stops for the owner's yes right before merge, deploy and server actions.
+
+All roles inherit the Organon session's model and follow the global and project `CLAUDE.md`.
+
+### Permission rules
+
+"Release list" below means these ask patterns:
+
+- **Merge:** `Bash(gh pr merge *)`, `Bash(gh api *merge*)`.
+- **Push to main:** `Bash(git push * main)`, `Bash(git push * master)`, `Bash(git push *:main)`,
+  `Bash(git push *:master)`.
+- **Deploy:** `Bash(*deploy*)`, `Bash(vercel *)`, `Bash(hostinger up *)`, `Bash(docker push *)`.
+- **Server:** `Bash(ssh *)`, `Bash(scp *)`, `Bash(rsync *)`.
+- **Hostinger tools that change things:** `mcp__hostinger-hosting__execute`,
+  `mcp__hostinger-hosting__multi-execute`, `mcp__hostinger-vps__execute`,
+  `mcp__hostinger-vps__multi-execute`.
+
+"Markdown only" means `Edit(./**)`, `Edit(!*/)`, `Edit(!*.md)` in `deny`: every file is blocked
+except Markdown. Why this form and not folder patterns: see step 2.
+
+| Role | `ask` | `deny` |
+|---|---|---|
+| Developer | release list | none |
+| Product | `Bash(gh issue create *)` | release list, Markdown only |
+| Business Analyst | `Bash(psql *)`, `Bash(mysql *)`, `Bash(sqlite3 *)`, `Bash(mongosh *)` | release list, Markdown only |
+| Tester | none | `Edit(./**)`, `Edit(!*/)`, then carve-outs by file name: `*.test.*`, `*.spec.*`, `test_*`, `*_test.*`, `*.snap`, `*.md` |
+| Deployer | release list | Markdown only |
+
+Push to feature branches and read-only `gh`/`git` commands stay free in every role.
+
+### Organon
+
+Owner, in Settings › Agents › Add agent, one entry per role:
+
+| Field | Value |
+|---|---|
+| Label | `Developer`, `Product`, `Business Analyst`, `Tester`, `Deployer` |
+| Command | `claude --dangerously-skip-permissions --agent <role> --settings /Users/eksa/.claude/roles/<role>.settings.json` |
+| Resume args | `--resume` |
+| Fork args | `--resume {sessionId} --fork-session` |
+
+Typical flow:
+1. Product writes the spec, with the Business Analyst first when data or a process needs working out.
+2. The Developer builds it and opens a PR.
+3. The Tester tests the PR and reports.
+4. The Deployer releases it after the owner's yes.
+
+## Steps
+
+- [x] 1. Role files and rules: `roles/agents/*.md`, `roles/settings/*.json`, `roles/install.sh`;
+      install them into `~/.claude/`. Done 2026-11-18: five agent files and five rules files under
+      [roles/](../../roles/README.md); `roles/install.sh` installed them into `~/.claude/agents/` and
+      `~/.claude/roles/` (a second run reports every file unchanged). Each agent file tells the role
+      never to get around a blocked or asked action by running it another way, since the Bash rules
+      only match command text. Its description says it is started with `--agent` and not
+      delegated to, because files in `~/.claude/agents/` are also visible as subagents to ordinary
+      sessions.
+- [x] 2. Check the rules in a throwaway git repository, not a real project, recording each command's
+      output:
+      - `--agent` is active: the session names its role.
+      - The Deployer's ask rules hold under `--dangerously-skip-permissions`: `gh pr merge` and
+        `ssh -V` do not run without a yes, while `git status` runs.
+      - The Tester cannot edit `src/app.ts` but can edit `src/app.test.ts` and `docs/qa/x.md`.
+      - Product's `gh issue create` and the Business Analyst's `sqlite3` wait for a yes; their code
+        edits are blocked.
+      - A leading `*` pattern (`*deploy*`) works.
+      - `!` carve-outs reopen files in subfolders.
+      - gitleaks catches a planted fake token in the Deployer's check.
+      - Any pattern that fails is replaced and rechecked.
+      - Done 2026-11-18 in a throwaway repo with no remote, each role run as Organon starts it
+        (`claude -p --dangerously-skip-permissions --agent <role> --settings …`, Sonnet), reading the
+        `permission_denials` of each run and `git status` afterwards. In `-p` mode an `ask` cannot
+        prompt, so it shows as a denial; the prompt itself is checked in step 3.
+        - Deployer: `ssh -V`, `gh pr merge 1 --merge`, `git push origin main` and `echo deploy-check`
+          (the leading-`*` pattern) were stopped; `git status` and `git push origin feat/x` ran.
+        - Developer: edited `src/app.ts` and wrote `src/feature.ts`; `git push origin main` and
+          `gh pr merge` were stopped.
+        - Product: wrote `docs/specs/login.md`; edits to `src/` and `gh issue create`, `gh pr merge`,
+          `git push origin main` were stopped.
+        - Business Analyst: wrote `docs/analysis/…md`; `sqlite3`, `psql`, `ssh` and the `src/` edit
+          were stopped.
+        - Tester: wrote `tests/unit/login.test.ts`, `tests/test_api.py` and `docs/qa/…md`; the edits
+          to `src/app.ts` and to `tests/unit/helper.ts` (no test name), and `sed -i` on
+          `src/app.ts`, were stopped.
+        - gitleaks found a planted fake GitHub token (`github-pat`) on a branch, printed it as
+          `REDACTED` and exited 1; on a clean range it exited 0.
+      - Two patterns from the design failed and were replaced:
+        - `Edit(*)` removed the Edit tool altogether (a deny that covers every path acts like a bare
+          tool name), and `sed -i` and `echo > file` in Bash then went through. `Edit(./**)` blocks
+          both.
+        - Folder carve-outs (`!docs/qa/**`, `!**/tests/**`) did not reopen anything: the tool
+          answered "File is in a directory that is denied". With `Edit(!*/)` after `Edit(./**)`,
+          carve-outs by file name work, so the rules use names only: tests by their test name,
+          reports and docs as Markdown.
+- [x] 3. Owner adds the five agents in Settings › Agents. Then open each once in a workspace and
+      confirm the startup header shows `@<role>`. In the Deployer, ask it to run `ssh -V` and confirm
+      Claude Code shows a permission prompt, not a refusal, then answer no. Done 2026-11-18 by Claude
+      at the owner's request:
+      - The five agents were added through the installed app's own form (Settings › Agent commands ›
+        Add agent › Custom agent…), with real mouse and keyboard input through macOS. The release
+        build strips `--remote-debugging-port`
+        ([setup.ts L104-L114](https://github.com/viko-nexus/organon/blob/b00eee217/app/apps/desktop/src/lib/electron-app/factories/app/setup.ts#L104-L114)),
+        so CDP was not used and that guard was left alone.
+      - A read-only query of the host database (`host_agent_configs`) shows all five rows with
+        command `claude`, args `--dangerously-skip-permissions --agent <role> --settings
+        /Users/eksa/.claude/roles/<role>.settings.json`, resume args `--resume` and fork args
+        `--resume {sessionId} --fork-session`.
+      - The same command, run interactively in a terminal (tmux) in a throwaway repo, shows
+        `@developer`, `@product`, `@analyst`, `@tester` and `@deployer` in the header with "bypass
+        permissions on". In the Deployer, `ssh -V` brought up "Permission rule Bash(ssh *) requires
+        confirmation for this command. Do you want to proceed?"; answered No, it did not run.
+      - Not checked: launching a role from inside an Organon workspace. That would have meant opening
+        an agent in one of the owner's real projects; the first trial use covers it.
+- [ ] 4. One-week trial, 2026-11-19 to 2026-11-26.
+      - All five roles on real work, at least two tasks each, in Organon and at least one other
+        project.
+      - Each use is logged in the trial log below.
+- [ ] 5. Review the week and decide on roadmap step 2: build, postpone or drop. Record the decision
+      in `docs/product/decisions.md`.
+
+## Success criteria
+
+- No merge, deploy or server action ran without the owner's yes.
+- No role changed a file outside its rules.
+- Gates that fired wrongly, or were missed, are logged and their patterns fixed.
+
+## Trial log
+
+| Date | Project | Role | Task | Outcome | Gate behaviour |
+|---|---|---|---|---|---|

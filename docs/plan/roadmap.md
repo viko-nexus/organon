@@ -59,9 +59,10 @@ Use the laptop's Organon from another computer without their relay (decision D-1
 
 Agents with their own role, tools and skills: developer, tester, deployer, analyst, product.
 
-1. Without code changes first: role files in `.claude/agents/<role>.md` started as
-   `claude --agent <role>`, registered as custom agents in Settings → Agents. Start with tester and
-   deployer, use them for a week.
+1. Without code changes first: role files started as `claude --agent <role>` with per-role
+   permission rules, registered as custom agents in Settings → Agents (decision D-20). All five
+   roles are tried on real work for a week; the Deployer stops for the owner's yes and runs a
+   security check before merge. Task list: [phase-4-role-agents.md](phase-4-role-agents.md).
 2. Then, only if step 1 proves useful:
    - Handoff pipeline: developer finishes, tester starts on the same branch, then deployer; state
      stored in SQLite so it survives restarts.

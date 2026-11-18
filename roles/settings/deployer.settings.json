@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(gh pr merge *)",
+      "Bash(gh api *merge*)",
+      "Bash(git push * main)",
+      "Bash(git push * master)",
+      "Bash(git push *:main)",
+      "Bash(git push *:master)",
+      "Bash(*deploy*)",
+      "Bash(vercel *)",
+      "Bash(hostinger up *)",
+      "Bash(docker push *)",
+      "Bash(ssh *)",
+      "Bash(scp *)",
+      "Bash(rsync *)",
+      "mcp__hostinger-hosting__execute",
+      "mcp__hostinger-hosting__multi-execute",
+      "mcp__hostinger-vps__execute",
+      "mcp__hostinger-vps__multi-execute"
+    ],
+    "deny": [
+      "Edit(./**)",
+      "Edit(!*/)",
+      "Edit(!*.md)"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(./**)",
+      "Edit(!*/)",
+      "Edit(!*.test.*)",
+      "Edit(!*.spec.*)",
+      "Edit(!test_*)",
+      "Edit(!*_test.*)",
+      "Edit(!*.snap)",
+      "Edit(!*.md)"
+    ]
+  }
+}
