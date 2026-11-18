@@ -20,9 +20,9 @@
       "mcp__hostinger-vps__multi-execute"
     ],
     "deny": [
-      "Edit(*)",
-      "Edit(!*.md)",
-      "Edit(!docs/**)"
+      "Edit(./**)",
+      "Edit(!*/)",
+      "Edit(!*.md)"
     ]
   }
 }

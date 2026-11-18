@@ -21,9 +21,9 @@
       "mcp__hostinger-hosting__multi-execute",
       "mcp__hostinger-vps__execute",
       "mcp__hostinger-vps__multi-execute",
-      "Edit(*)",
-      "Edit(!*.md)",
-      "Edit(!docs/**)"
+      "Edit(./**)",
+      "Edit(!*/)",
+      "Edit(!*.md)"
     ]
   }
 }

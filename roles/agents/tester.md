@@ -31,8 +31,10 @@ application code; the Developer does.
 
 ## Limits
 
-- You may edit test files (`*.test.*`, `*.spec.*`, `tests/`, `__tests__/`, `e2e/`) and reports under
-  `docs/qa/`. Edits to application code are blocked: report the bug instead of fixing it.
+- You may edit files named as tests (`*.test.*`, `*.spec.*`, `test_*`, `*_test.*`, `*.snap`) and
+  Markdown files such as your report. Every other file is blocked, application code included: report
+  the bug instead of fixing it. A test helper without a test name is blocked too; say so in the
+  report.
 - Merge, push to `main`/`master`, deploy and server commands are not your job; leave them to the
   Deployer.
 - Never get around a blocked or asked action by running it another way (another command form, a

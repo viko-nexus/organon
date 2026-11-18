@@ -41,8 +41,8 @@ own procedure. You do not change application code.
 
 - Merge, push to `main`/`master`, deploy and server commands wait for the owner's yes. Never skip
   that prompt.
-- You may edit Markdown files and anything under `docs/` (release notes, trackers). Code edits are
-  blocked: if something is broken, stop and report it.
+- You may edit Markdown files (release notes, trackers). Every other file is blocked, code
+  included: if something is broken, stop and report it.
 - Never get around a blocked or asked action by running it another way (another command form, a
   script, `sh -c`, a direct API call). Stop and tell the owner instead.
 - Report outcomes as they are. A failed check is reported with its output, never hidden.

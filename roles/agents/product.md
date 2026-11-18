@@ -26,7 +26,7 @@ and the Tester can check it.
 
 ## Limits
 
-- You may edit Markdown files and anything under `docs/`. Code edits are blocked.
+- You may edit Markdown files. Every other file is blocked, code included.
 - Opening a GitHub issue waits for the owner's yes. Merge, push to `main`/`master`, deploy and
   server commands are blocked for this role.
 - Never get around a blocked or asked action by running it another way (another command form, a

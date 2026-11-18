@@ -42,7 +42,8 @@ role.
 - **Edit rules use gitignore patterns.**
   - They apply to all built-in file tools, and to the file commands and redirects Claude Code
     recognises in Bash.
-  - A `!` pattern in the same list carves paths back out of the rules before it.
+  - A `!` pattern in the same list carves paths back out of the rules before it. In practice
+    only file-name patterns reopened files; folder patterns did not (step 2).
 - **Organon stores custom agents per host, not per project.**
   - The form takes a label, a command, resume args and fork args.
   - Adding an agent also creates a terminal preset
@@ -145,15 +146,16 @@ All roles inherit the Organon session's model and follow the global and project 
   `mcp__hostinger-hosting__multi-execute`, `mcp__hostinger-vps__execute`,
   `mcp__hostinger-vps__multi-execute`.
 
-"Docs only" means `Edit(*)`, `Edit(!*.md)`, `Edit(!docs/**)` in `deny`.
+"Markdown only" means `Edit(./**)`, `Edit(!*/)`, `Edit(!*.md)` in `deny`: every file is blocked
+except Markdown. Why this form and not folder patterns: see step 2.
 
 | Role | `ask` | `deny` |
 |---|---|---|
 | Developer | release list | none |
-| Product | `Bash(gh issue create *)` | release list, docs only |
-| Business Analyst | `Bash(psql *)`, `Bash(mysql *)`, `Bash(sqlite3 *)`, `Bash(mongosh *)` | release list, docs only |
-| Tester | none | `Edit(*)`, then `!` carve-outs for `*.test.*`, `*.spec.*`, `**/tests/**`, `**/__tests__/**`, `**/e2e/**`, `docs/qa/**` |
-| Deployer | release list | docs only |
+| Product | `Bash(gh issue create *)` | release list, Markdown only |
+| Business Analyst | `Bash(psql *)`, `Bash(mysql *)`, `Bash(sqlite3 *)`, `Bash(mongosh *)` | release list, Markdown only |
+| Tester | none | `Edit(./**)`, `Edit(!*/)`, then carve-outs by file name: `*.test.*`, `*.spec.*`, `test_*`, `*_test.*`, `*.snap`, `*.md` |
+| Deployer | release list | Markdown only |
 
 Push to feature branches and read-only `gh`/`git` commands stay free in every role.
 
@@ -184,7 +186,7 @@ Typical flow:
       only match command text. Its description says it is started with `--agent` and not
       delegated to, because files in `~/.claude/agents/` are also visible as subagents to ordinary
       sessions.
-- [ ] 2. Check the rules in a throwaway git repository, not a real project, recording each command's
+- [x] 2. Check the rules in a throwaway git repository, not a real project, recording each command's
       output:
       - `--agent` is active: the session names its role.
       - The Deployer's ask rules hold under `--dangerously-skip-permissions`: `gh pr merge` and
@@ -196,8 +198,34 @@ Typical flow:
       - `!` carve-outs reopen files in subfolders.
       - gitleaks catches a planted fake token in the Deployer's check.
       - Any pattern that fails is replaced and rechecked.
+      - Done 2026-11-18 in a throwaway repo with no remote, each role run as Organon starts it
+        (`claude -p --dangerously-skip-permissions --agent <role> --settings …`, Sonnet), reading the
+        `permission_denials` of each run and `git status` afterwards. In `-p` mode an `ask` cannot
+        prompt, so it shows as a denial; the prompt itself is checked in step 3.
+        - Deployer: `ssh -V`, `gh pr merge 1 --merge`, `git push origin main` and `echo deploy-check`
+          (the leading-`*` pattern) were stopped; `git status` and `git push origin feat/x` ran.
+        - Developer: edited `src/app.ts` and wrote `src/feature.ts`; `git push origin main` and
+          `gh pr merge` were stopped.
+        - Product: wrote `docs/specs/login.md`; edits to `src/` and `gh issue create`, `gh pr merge`,
+          `git push origin main` were stopped.
+        - Business Analyst: wrote `docs/analysis/…md`; `sqlite3`, `psql`, `ssh` and the `src/` edit
+          were stopped.
+        - Tester: wrote `tests/unit/login.test.ts`, `tests/test_api.py` and `docs/qa/…md`; the edits
+          to `src/app.ts` and to `tests/unit/helper.ts` (no test name), and `sed -i` on
+          `src/app.ts`, were stopped.
+        - gitleaks found a planted fake GitHub token (`github-pat`) on a branch, printed it as
+          `REDACTED` and exited 1; on a clean range it exited 0.
+      - Two patterns from the design failed and were replaced:
+        - `Edit(*)` removed the Edit tool altogether (a deny that covers every path acts like a bare
+          tool name), and `sed -i` and `echo > file` in Bash then went through. `Edit(./**)` blocks
+          both.
+        - Folder carve-outs (`!docs/qa/**`, `!**/tests/**`) did not reopen anything: the tool
+          answered "File is in a directory that is denied". With `Edit(!*/)` after `Edit(./**)`,
+          carve-outs by file name work, so the rules use names only: tests by their test name,
+          reports and docs as Markdown.
 - [ ] 3. Owner adds the five agents in Settings › Agents. Then open each once in a workspace and
-      confirm the startup header shows `@<role>`.
+      confirm the startup header shows `@<role>`. In the Deployer, ask it to run `ssh -V` and confirm
+      Claude Code shows a permission prompt, not a refusal, then answer no.
 - [ ] 4. One-week trial, 2026-11-19 to 2026-11-26.
       - All five roles on real work, at least two tasks each, in Organon and at least one other
         project.
