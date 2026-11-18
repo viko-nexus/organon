@@ -1182,10 +1182,6 @@ msgstr "⇧クリック"
 msgid "+{hiddenCount}"
 msgstr "+{hiddenCount}"
 
-#. placeholder {0}: remoteHost.name
-msgid "<0>{0}</0> isn't connected to the Organon relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
-msgstr "<0>{0}</0>はOrganonリレーに接続されていないため、実行はスキップされます。<1>ホスト設定</1>を確認し、そのデバイスの「設定 > リモートアクセス」でリレーアクセスが有効になっていることを確認してください。"
-
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "<0>{primaryFont}</0>はこのシステムにインストールされていません。次に利用可能なフォントにフォールバックします。"
 
@@ -3241,9 +3237,6 @@ msgstr "消去中…"
 msgid "CLI"
 msgstr "CLI"
 
-msgid "CLI docs"
-msgstr "CLIドキュメント"
-
 msgid "click"
 msgstr "クリック"
 
@@ -4645,9 +4638,6 @@ msgstr "Issueを作成"
 msgid "Create Linear issue"
 msgstr "Linear issueを作成"
 
-msgid "Create manually"
-msgstr "手動で作成"
-
 msgid "Create new group"
 msgstr "新しいグループを作成"
 
@@ -5184,9 +5174,6 @@ msgstr "降順"
 msgid "Describe the change…"
 msgstr "変更内容を説明…"
 
-msgid "Describe the work to your agent"
-msgstr "エージェントに作業内容を説明する"
-
 msgid "Describe what you'd like to see built…"
 msgstr "作ってほしいものを説明してください…"
 
@@ -5683,9 +5670,6 @@ msgstr "空のプロジェクト"
 msgid "Emulator"
 msgstr "エミュレータ"
 
-msgid "Enable relay access…"
-msgstr "リレーアクセスを有効にする…"
-
 msgid "Enable remote access"
 msgstr "リモートアクセスを有効にする"
 
@@ -5757,9 +5741,6 @@ msgstr "環境をアーカイブしました"
 
 msgid "Environment not found"
 msgstr "環境が見つかりません"
-
-msgid "Environment's size"
-msgstr "環境のサイズ"
 
 msgid "Environments"
 msgstr "環境"
@@ -6092,9 +6073,6 @@ msgstr "チームの削除に失敗しました"
 
 msgid "Failed to discard the new item"
 msgstr "新しいアイテムの破棄に失敗しました"
-
-msgid "Failed to enable relay access"
-msgstr "リレーアクセスを有効にできませんでした"
 
 msgid "Failed to ensure host"
 msgstr "ホストを確保できませんでした"
@@ -11549,9 +11527,6 @@ msgstr "相対パスをコピーしました"
 msgid "Relaunch running agents to switch them."
 msgstr "実行中のエージェントを切り替えるには再起動してください。"
 
-msgid "Relay access enabled, connecting to the relay…"
-msgstr "リレーアクセスを有効にしました。リレーに接続中…"
-
 msgid "Release control"
 msgstr "操作を終了"
 
@@ -14109,9 +14084,6 @@ msgstr "対象のエージェント"
 msgid "Target date"
 msgstr "目標日"
 
-msgid "Target host is offline"
-msgstr "対象ホストはオフラインです"
-
 msgid "targetHostId does not match the workspace's host"
 msgstr "targetHostIdがワークスペースのホストと一致しません"
 
@@ -14195,9 +14167,6 @@ msgstr "ティアダウンがシグナル{signal}で終了しました"
 
 msgid "Teardown timed out after {seconds}s"
 msgstr "ティアダウンが{seconds}秒でタイムアウトしました"
-
-msgid "Tell any agent to use the <0>organon</0> CLI to spin up workspaces, run tasks, or manage automations."
-msgstr "任意のエージェントに<0>organon</0> CLIを使わせて、ワークスペースの作成、タスクの実行、オートメーションの管理ができます。"
 
 msgid "Terminal"
 msgstr "ターミナル"
@@ -14512,13 +14481,6 @@ msgstr "復元期間は終了しました。owner@organon.localhostまでご連�
 msgid "The request failed."
 msgstr "リクエストに失敗しました。"
 
-#. placeholder {0}: remoteHost?.name ?? t({ message: "the target host", })
-msgid "The run was skipped because <0>{0}</0> isn't connected to the Organon relay. Make sure relay access is on in Settings > Remote Access on that device, then run it again."
-msgstr "<0>{0}</0> がOrganonリレーに接続されていないため、実行はスキップされました。そのデバイスの「設定 > リモートアクセス」でリレーアクセスが有効になっていることを確認し、もう一度実行してください。"
-
-msgid "The run was skipped because this device isn't connected to the Organon relay. Automations go through the relay even when they run on this device. Enable relay access, then run it again."
-msgstr "このデバイスがOrganonリレーに接続されていないため、実行はスキップされました。オートメーションはこのデバイスで実行される場合もリレーを経由します。リレーアクセスを有効にしてから、もう一度実行してください。"
-
 msgid "The selected element's context is too large to send"
 msgstr "選択した要素のコンテキストが大きすぎるため送信できません"
 
@@ -14545,9 +14507,6 @@ msgstr "その上に積まれたプルリクエストもキューから外れま
 
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "クラウドワークスペースの起動元となる出発点 — ベースイメージ、または設定済みでフォークしたいサンドボックス。"
-
-msgid "the target host"
-msgstr "対象ホスト"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "タイトルはこのページが一覧表示される場所すべてと、リンクのプレビューに表示されます。"
@@ -14693,9 +14652,6 @@ msgstr "このデバイス"
 
 msgid "this device ({id})"
 msgstr "このデバイス ({id})"
-
-msgid "This device isn't connected to the Organon relay, so automation runs will be skipped."
-msgstr "このデバイスはOrganonリレーに接続されていないため、オートメーションの実行はスキップされます。"
 
 msgid "This device's host is not running"
 msgstr "このデバイスのホストが実行されていません"

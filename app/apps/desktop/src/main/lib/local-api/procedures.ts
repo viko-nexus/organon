@@ -128,6 +128,7 @@ export function createLocalProcedures(
 		"page.listPaginated": query(() => ({ items: [], nextCursor: null })),
 		"automation.list": query(() => []),
 		"automation.latestRuns": query(() => []),
+		"integration.connectionStatus": query(() => ({})),
 		"plugins.list": query(() => []),
 		"leaderboard.me": query(() => null),
 		"v2Project.findByGitHubRemote": query(() => null),

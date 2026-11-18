@@ -1182,10 +1182,6 @@ msgstr "⇧点击"
 msgid "+{hiddenCount}"
 msgstr "+{hiddenCount}"
 
-#. placeholder {0}: remoteHost.name
-msgid "<0>{0}</0> isn't connected to the Organon relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
-msgstr "<0>{0}</0>没有连接到Organon中继，它的运行会被跳过。请检查它的<1>主机设置</1>，并确认该设备的“设置>远程访问”中开启了中继访问。"
-
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "此系统未安装<0>{primaryFont}</0>。将回退到下一个可用字体。"
 
@@ -3241,9 +3237,6 @@ msgstr "正在清除…"
 msgid "CLI"
 msgstr "CLI"
 
-msgid "CLI docs"
-msgstr "CLI文档"
-
 msgid "click"
 msgstr "点击"
 
@@ -4645,9 +4638,6 @@ msgstr "创建议题"
 msgid "Create Linear issue"
 msgstr "创建Linear议题"
 
-msgid "Create manually"
-msgstr "手动创建"
-
 msgid "Create new group"
 msgstr "创建新分组"
 
@@ -5184,9 +5174,6 @@ msgstr "降序"
 msgid "Describe the change…"
 msgstr "描述要做的更改…"
 
-msgid "Describe the work to your agent"
-msgstr "向智能体描述工作内容"
-
 msgid "Describe what you'd like to see built…"
 msgstr "描述你希望实现的功能…"
 
@@ -5683,9 +5670,6 @@ msgstr "空项目"
 msgid "Emulator"
 msgstr "模拟器"
 
-msgid "Enable relay access…"
-msgstr "启用中继访问…"
-
 msgid "Enable remote access"
 msgstr "启用远程访问"
 
@@ -5757,9 +5741,6 @@ msgstr "环境已归档"
 
 msgid "Environment not found"
 msgstr "未找到环境"
-
-msgid "Environment's size"
-msgstr "环境的规格"
 
 msgid "Environments"
 msgstr "环境"
@@ -6092,9 +6073,6 @@ msgstr "删除团队失败"
 
 msgid "Failed to discard the new item"
 msgstr "放弃新建项失败"
-
-msgid "Failed to enable relay access"
-msgstr "启用中继访问失败"
 
 msgid "Failed to ensure host"
 msgstr "确保主机可用失败"
@@ -11549,9 +11527,6 @@ msgstr "已复制相对路径"
 msgid "Relaunch running agents to switch them."
 msgstr "重新启动运行中的智能体才能切换。"
 
-msgid "Relay access enabled, connecting to the relay…"
-msgstr "已启用中继访问，正在连接中继…"
-
 msgid "Release control"
 msgstr "释放控制"
 
@@ -14109,9 +14084,6 @@ msgstr "目标智能体"
 msgid "Target date"
 msgstr "目标日期"
 
-msgid "Target host is offline"
-msgstr "目标主机已离线"
-
 msgid "targetHostId does not match the workspace's host"
 msgstr "targetHostId与该工作区的主机不匹配"
 
@@ -14195,9 +14167,6 @@ msgstr "清理脚本被信号{signal}终止"
 
 msgid "Teardown timed out after {seconds}s"
 msgstr "清理脚本在{seconds}秒后超时"
-
-msgid "Tell any agent to use the <0>organon</0> CLI to spin up workspaces, run tasks, or manage automations."
-msgstr "让任意智能体用<0>organon</0> CLI来创建工作区、运行任务或管理自动化。"
 
 msgid "Terminal"
 msgstr "终端"
@@ -14512,13 +14481,6 @@ msgstr "恢复期已结束。请联系owner@organon.localhost。"
 msgid "The request failed."
 msgstr "请求失败。"
 
-#. placeholder {0}: remoteHost?.name ?? t({ message: "the target host", })
-msgid "The run was skipped because <0>{0}</0> isn't connected to the Organon relay. Make sure relay access is on in Settings > Remote Access on that device, then run it again."
-msgstr "这次运行被跳过了，因为<0>{0}</0>没有连接到Organon中继。请确认该设备的“设置>远程访问”中开启了中继访问，然后重新运行。"
-
-msgid "The run was skipped because this device isn't connected to the Organon relay. Automations go through the relay even when they run on this device. Enable relay access, then run it again."
-msgstr "这次运行被跳过了，因为此设备没有连接到Organon中继。即使自动化在本设备上运行，也要经过中继。请启用中继访问，然后重新运行。"
-
 msgid "The selected element's context is too large to send"
 msgstr "所选元素的上下文太大，无法发送"
 
@@ -14545,9 +14507,6 @@ msgstr "它上面的堆叠拉取请求也会离开队列。每一个都必须重
 
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "云端工作区启动的起点 — 一个基础镜像，或你已配置好、想要 fork 的沙箱。"
-
-msgid "the target host"
-msgstr "目标主机"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "标题会显示在此页面列出的所有位置以及链接预览中。"
@@ -14693,9 +14652,6 @@ msgstr "本设备"
 
 msgid "this device ({id})"
 msgstr "此设备（{id}）"
-
-msgid "This device isn't connected to the Organon relay, so automation runs will be skipped."
-msgstr "此设备没有连接到Organon中继，自动化的运行会被跳过。"
 
 msgid "This device's host is not running"
 msgstr "本设备的主机服务未运行"

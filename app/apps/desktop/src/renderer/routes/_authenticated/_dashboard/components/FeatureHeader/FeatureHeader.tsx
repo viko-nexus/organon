@@ -18,9 +18,10 @@ import {
 
 interface FeatureHeaderProps {
 	title: ReactNode;
-	docsUrl: string;
-	onCreate: () => void;
-	isCreating: boolean;
+	docsUrl?: string;
+	/** Create with AI; without it only `primaryAction` is offered. */
+	onCreate?: () => void;
+	isCreating?: boolean;
 	showCreate?: boolean;
 	createDescription?: ReactNode;
 	primaryAction?: {
@@ -34,7 +35,7 @@ export function FeatureHeader({
 	title,
 	docsUrl,
 	onCreate,
-	isCreating,
+	isCreating = false,
 	showCreate = true,
 	createDescription,
 	primaryAction,
@@ -44,31 +45,42 @@ export function FeatureHeader({
 		<div className="flex flex-wrap items-center justify-between gap-3">
 			<div className="flex items-center gap-1.5">
 				<h1 className="font-semibold text-xl tracking-tight">{title}</h1>
-				<Tooltip>
-					<TooltipTrigger asChild>
-						<Button
-							asChild
-							variant="ghost"
-							size="icon-xs"
-							className="text-muted-foreground/60 hover:text-foreground"
-						>
-							<a
-								href={docsUrl}
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label={t({ message: "Documentation" })}
+				{docsUrl && (
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<Button
+								asChild
+								variant="ghost"
+								size="icon-xs"
+								className="text-muted-foreground/60 hover:text-foreground"
 							>
-								<LuCircleHelp className="size-3.5" />
-							</a>
-						</Button>
-					</TooltipTrigger>
-					<TooltipContent>
-						<Trans>Documentation</Trans>
-					</TooltipContent>
-				</Tooltip>
+								<a
+									href={docsUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label={t({ message: "Documentation" })}
+								>
+									<LuCircleHelp className="size-3.5" />
+								</a>
+							</Button>
+						</TooltipTrigger>
+						<TooltipContent>
+							<Trans>Documentation</Trans>
+						</TooltipContent>
+					</Tooltip>
+				)}
 			</div>
 			{showCreate &&
-				(primaryAction ? (
+				(primaryAction && !onCreate ? (
+					<Button
+						size="sm"
+						disabled={primaryAction.disabled}
+						onClick={primaryAction.onSelect}
+					>
+						<LuPlus className="size-3.5" />
+						{primaryAction.label}
+					</Button>
+				) : primaryAction ? (
 					<ButtonGroup>
 						<Button
 							size="sm"

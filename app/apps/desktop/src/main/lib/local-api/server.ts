@@ -27,7 +27,18 @@ function isAuthorized(request: Request, identity: LocalIdentity): boolean {
 }
 
 function buildRouter(procedures: Record<string, LocalProcedure>): AnyRouter {
-	const t = initTRPC.context<Context>().create({ transformer: superjson });
+	const t = initTRPC.context<Context>().create({
+		transformer: superjson,
+		// The renderer reads a failed run's reason from here, as the cloud sent it.
+		errorFormatter: ({ shape, error }) => {
+			const code = (
+				error.cause as { automationErrorCode?: unknown } | undefined
+			)?.automationErrorCode;
+			return typeof code === "string"
+				? { ...shape, data: { ...shape.data, automationErrorCode: code } }
+				: shape;
+		},
+	});
 	const authed = t.procedure.use(({ ctx, next }) => {
 		if (!ctx.authorized) throw new TRPCError({ code: "UNAUTHORIZED" });
 		return next();

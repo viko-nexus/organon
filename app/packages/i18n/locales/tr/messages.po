@@ -1182,10 +1182,6 @@ msgstr "⇧ tık"
 msgid "+{hiddenCount}"
 msgstr "+{hiddenCount}"
 
-#. placeholder {0}: remoteHost.name
-msgid "<0>{0}</0> isn't connected to the Organon relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
-msgstr "<0>{0}</0> Organon rölesine bağlı değil, bu yüzden çalıştırmaları atlanacak. <1>Host ayarlarını</1> kontrol edin ve o cihazda Ayarlar > Uzaktan erişim bölümünde röle erişiminin açık olduğundan emin olun."
-
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "<0>{primaryFont}</0> bu sistemde kurulu değil. Sıradaki kullanılabilir yazı tipine geçiliyor."
 
@@ -3241,9 +3237,6 @@ msgstr "Temizleniyor…"
 msgid "CLI"
 msgstr "CLI"
 
-msgid "CLI docs"
-msgstr "CLI belgeleri"
-
 msgid "click"
 msgstr "tık"
 
@@ -4645,9 +4638,6 @@ msgstr "Issue oluştur"
 msgid "Create Linear issue"
 msgstr "Linear issue'su oluştur"
 
-msgid "Create manually"
-msgstr "Manuel oluştur"
-
 msgid "Create new group"
 msgstr "Yeni grup oluştur"
 
@@ -5184,9 +5174,6 @@ msgstr "azalan"
 msgid "Describe the change…"
 msgstr "Değişikliği anlatın…"
 
-msgid "Describe the work to your agent"
-msgstr "Yapılacak işi ajanınıza açıklayın"
-
 msgid "Describe what you'd like to see built…"
 msgstr "Neyin geliştirilmesini istediğinizi anlatın…"
 
@@ -5683,9 +5670,6 @@ msgstr "Boş proje"
 msgid "Emulator"
 msgstr "Emülatör"
 
-msgid "Enable relay access…"
-msgstr "Röle erişimini etkinleştir…"
-
 msgid "Enable remote access"
 msgstr "Uzaktan erişimi etkinleştirin"
 
@@ -5757,9 +5741,6 @@ msgstr "Ortam arşivlendi"
 
 msgid "Environment not found"
 msgstr "Ortam bulunamadı"
-
-msgid "Environment's size"
-msgstr "Ortamın boyutu"
 
 msgid "Environments"
 msgstr "Ortamlar"
@@ -6092,9 +6073,6 @@ msgstr "Takım silinemedi"
 
 msgid "Failed to discard the new item"
 msgstr "Yeni öğe atılamadı"
-
-msgid "Failed to enable relay access"
-msgstr "Röle erişimi etkinleştirilemedi"
 
 msgid "Failed to ensure host"
 msgstr "Host hazırlanamadı"
@@ -11549,9 +11527,6 @@ msgstr "Göreli yol kopyalandı"
 msgid "Relaunch running agents to switch them."
 msgstr "Değiştirmek için çalışan ajanları yeniden başlatın."
 
-msgid "Relay access enabled, connecting to the relay…"
-msgstr "Röle erişimi etkinleştirildi, röleye bağlanılıyor…"
-
 msgid "Release control"
 msgstr "Kontrolü bırak"
 
@@ -14109,9 +14084,6 @@ msgstr "Hedef ajan"
 msgid "Target date"
 msgstr "Hedef tarih"
 
-msgid "Target host is offline"
-msgstr "Hedef host çevrimdışı"
-
 msgid "targetHostId does not match the workspace's host"
 msgstr "targetHostId, çalışma alanının host'uyla eşleşmiyor"
 
@@ -14195,9 +14167,6 @@ msgstr "Kapatma {signal} sinyaliyle sonlandırıldı"
 
 msgid "Teardown timed out after {seconds}s"
 msgstr "Kapatma {seconds}sn sonra zaman aşımına uğradı"
-
-msgid "Tell any agent to use the <0>organon</0> CLI to spin up workspaces, run tasks, or manage automations."
-msgstr "Çalışma alanı açmak, görev çalıştırmak veya otomasyonları yönetmek için herhangi bir ajana <0>organon</0> CLI'yi kullanmasını söyleyin."
 
 msgid "Terminal"
 msgstr "Terminal"
@@ -14512,13 +14481,6 @@ msgstr "Kurtarma süresi sona erdi. owner@organon.localhost adresine yazın."
 msgid "The request failed."
 msgstr "İstek başarısız oldu."
 
-#. placeholder {0}: remoteHost?.name ?? t({ message: "the target host", })
-msgid "The run was skipped because <0>{0}</0> isn't connected to the Organon relay. Make sure relay access is on in Settings > Remote Access on that device, then run it again."
-msgstr "<0>{0}</0> Organon rölesine bağlı olmadığı için çalıştırma atlandı. O cihazda Ayarlar > Uzaktan erişim bölümünde röle erişiminin açık olduğundan emin olun, sonra yeniden çalıştırın."
-
-msgid "The run was skipped because this device isn't connected to the Organon relay. Automations go through the relay even when they run on this device. Enable relay access, then run it again."
-msgstr "Bu cihaz Organon rölesine bağlı olmadığı için çalıştırma atlandı. Otomasyonlar bu cihazda çalışsa bile röle üzerinden gider. Röle erişimini etkinleştirip yeniden çalıştırın."
-
 msgid "The selected element's context is too large to send"
 msgstr "Seçilen öğenin bağlamı gönderilemeyecek kadar büyük"
 
@@ -14545,9 +14507,6 @@ msgstr "Üstündeki yığılmış pull request'ler de kuyruktan çıkar. Her bir
 
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "Bir bulut çalışma alanının açıldığı başlangıç noktası — bir temel imaj ya da yapılandırdığınız ve fork'lamak istediğiniz bir sandbox."
-
-msgid "the target host"
-msgstr "hedef host"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Başlık, bu sayfanın listelendiği her yerde ve bağlantı önizlemesinde görünür."
@@ -14693,9 +14652,6 @@ msgstr "Bu cihaz"
 
 msgid "this device ({id})"
 msgstr "bu cihaz ({id})"
-
-msgid "This device isn't connected to the Organon relay, so automation runs will be skipped."
-msgstr "Bu cihaz Organon rölesine bağlı değil, bu yüzden otomasyon çalıştırmaları atlanacak."
 
 msgid "This device's host is not running"
 msgstr "Bu cihazın host hizmeti çalışmıyor"

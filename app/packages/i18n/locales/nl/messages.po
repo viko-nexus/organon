@@ -1182,10 +1182,6 @@ msgstr "⇧-klik"
 msgid "+{hiddenCount}"
 msgstr "+{hiddenCount}"
 
-#. placeholder {0}: remoteHost.name
-msgid "<0>{0}</0> isn't connected to the Organon relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
-msgstr "<0>{0}</0> is niet verbonden met de Organon-relay, dus de runs worden overgeslagen. Controleer de <1>hostinstellingen</1> en zorg dat relaytoegang aanstaat bij Instellingen > Externe toegang op dat apparaat."
-
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "<0>{primaryFont}</0> is niet geïnstalleerd op dit systeem. Er wordt teruggevallen op het volgende beschikbare lettertype."
 
@@ -3241,9 +3237,6 @@ msgstr "Wissen…"
 msgid "CLI"
 msgstr "CLI"
 
-msgid "CLI docs"
-msgstr "CLI-docs"
-
 msgid "click"
 msgstr "klik"
 
@@ -4645,9 +4638,6 @@ msgstr "Issue aanmaken"
 msgid "Create Linear issue"
 msgstr "Linear-issue aanmaken"
 
-msgid "Create manually"
-msgstr "Handmatig maken"
-
 msgid "Create new group"
 msgstr "Nieuwe groep maken"
 
@@ -5184,9 +5174,6 @@ msgstr "aflopend"
 msgid "Describe the change…"
 msgstr "Beschrijf de wijziging…"
 
-msgid "Describe the work to your agent"
-msgstr "Beschrijf het werk aan je agent"
-
 msgid "Describe what you'd like to see built…"
 msgstr "Beschrijf wat je gebouwd wilt zien…"
 
@@ -5683,9 +5670,6 @@ msgstr "Leeg project"
 msgid "Emulator"
 msgstr "Emulator"
 
-msgid "Enable relay access…"
-msgstr "Relaytoegang inschakelen…"
-
 msgid "Enable remote access"
 msgstr "Schakel externe toegang in"
 
@@ -5757,9 +5741,6 @@ msgstr "Omgeving gearchiveerd"
 
 msgid "Environment not found"
 msgstr "Omgeving niet gevonden"
-
-msgid "Environment's size"
-msgstr "Grootte van de omgeving"
 
 msgid "Environments"
 msgstr "Omgevingen"
@@ -6092,9 +6073,6 @@ msgstr "Verwijderen van team mislukt"
 
 msgid "Failed to discard the new item"
 msgstr "Verwerpen van het nieuwe item mislukt"
-
-msgid "Failed to enable relay access"
-msgstr "Inschakelen van relaytoegang mislukt"
 
 msgid "Failed to ensure host"
 msgstr "Kan host niet garanderen"
@@ -11549,9 +11527,6 @@ msgstr "Relatief pad gekopieerd"
 msgid "Relaunch running agents to switch them."
 msgstr "Herstart draaiende agents om ze te wisselen."
 
-msgid "Relay access enabled, connecting to the relay…"
-msgstr "Relaytoegang ingeschakeld, verbinden met de relay…"
-
 msgid "Release control"
 msgstr "Besturing loslaten"
 
@@ -14109,9 +14084,6 @@ msgstr "Doelagent"
 msgid "Target date"
 msgstr "Streefdatum"
 
-msgid "Target host is offline"
-msgstr "Doelhost is offline"
-
 msgid "targetHostId does not match the workspace's host"
 msgstr "targetHostId komt niet overeen met de host van de werkruimte"
 
@@ -14195,9 +14167,6 @@ msgstr "Teardown beëindigd door signaal {signal}"
 
 msgid "Teardown timed out after {seconds}s"
 msgstr "Teardown is na {seconds}s verlopen"
-
-msgid "Tell any agent to use the <0>organon</0> CLI to spin up workspaces, run tasks, or manage automations."
-msgstr "Vraag elke agent om de <0>organon</0>-CLI te gebruiken om werkruimtes op te zetten, taken uit te voeren of automatiseringen te beheren."
 
 msgid "Terminal"
 msgstr "Terminal"
@@ -14512,13 +14481,6 @@ msgstr "De herstelperiode is voorbij. Neem contact op via owner@organon.localhos
 msgid "The request failed."
 msgstr "Het verzoek is mislukt."
 
-#. placeholder {0}: remoteHost?.name ?? t({ message: "the target host", })
-msgid "The run was skipped because <0>{0}</0> isn't connected to the Organon relay. Make sure relay access is on in Settings > Remote Access on that device, then run it again."
-msgstr "De run is overgeslagen omdat <0>{0}</0> niet met de Organon-relay verbonden is. Zorg dat relaytoegang aanstaat bij Instellingen > Externe toegang op dat apparaat en voer het opnieuw uit."
-
-msgid "The run was skipped because this device isn't connected to the Organon relay. Automations go through the relay even when they run on this device. Enable relay access, then run it again."
-msgstr "De run is overgeslagen omdat dit apparaat niet met de Organon-relay verbonden is. Automatiseringen lopen via de relay, ook als ze op dit apparaat draaien. Schakel relaytoegang in en voer het opnieuw uit."
-
 msgid "The selected element's context is too large to send"
 msgstr "De context van het geselecteerde element is te groot om te verzenden"
 
@@ -14545,9 +14507,6 @@ msgstr "De gestapelde pull requests erboven verlaten de wachtrij ook. Elk moet o
 
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "Het startpunt waarvandaan een cloudwerkruimte opstart — een base image, of een sandbox die je hebt geconfigureerd en wilt forken."
-
-msgid "the target host"
-msgstr "de doelhost"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "De titel verschijnt overal waar deze pagina wordt vermeld en in het linkvoorbeeld."
@@ -14693,9 +14652,6 @@ msgstr "Dit apparaat"
 
 msgid "this device ({id})"
 msgstr "dit apparaat ({id})"
-
-msgid "This device isn't connected to the Organon relay, so automation runs will be skipped."
-msgstr "Dit apparaat is niet verbonden met de Organon-relay, dus runs van automatiseringen worden overgeslagen."
 
 msgid "This device's host is not running"
 msgstr "De host van dit apparaat draait niet"

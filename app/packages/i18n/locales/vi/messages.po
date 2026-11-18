@@ -1182,10 +1182,6 @@ msgstr "⇧ nhấp"
 msgid "+{hiddenCount}"
 msgstr "+{hiddenCount}"
 
-#. placeholder {0}: remoteHost.name
-msgid "<0>{0}</0> isn't connected to the Organon relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
-msgstr "<0>{0}</0> chưa kết nối tới relay của Organon nên các lần chạy sẽ bị bỏ qua. Kiểm tra <1>cài đặt host</1> và đảm bảo đã bật truy cập relay trong Cài đặt > Truy cập từ xa trên thiết bị đó."
-
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "<0>{primaryFont}</0> chưa được cài trên hệ thống này. Đang dùng font khả dụng kế tiếp."
 
@@ -3241,9 +3237,6 @@ msgstr "Đang xóa…"
 msgid "CLI"
 msgstr "CLI"
 
-msgid "CLI docs"
-msgstr "Tài liệu CLI"
-
 msgid "click"
 msgstr "nhấp"
 
@@ -4645,9 +4638,6 @@ msgstr "Tạo issue"
 msgid "Create Linear issue"
 msgstr "Tạo issue Linear"
 
-msgid "Create manually"
-msgstr "Tạo thủ công"
-
 msgid "Create new group"
 msgstr "Tạo nhóm mới"
 
@@ -5184,9 +5174,6 @@ msgstr "giảm dần"
 msgid "Describe the change…"
 msgstr "Mô tả thay đổi…"
 
-msgid "Describe the work to your agent"
-msgstr "Mô tả công việc cho tác tử của bạn"
-
 msgid "Describe what you'd like to see built…"
 msgstr "Mô tả điều bạn muốn được xây dựng…"
 
@@ -5683,9 +5670,6 @@ msgstr "Dự án trống"
 msgid "Emulator"
 msgstr "Trình giả lập"
 
-msgid "Enable relay access…"
-msgstr "Bật truy cập relay…"
-
 msgid "Enable remote access"
 msgstr "Bật truy cập từ xa"
 
@@ -5757,9 +5741,6 @@ msgstr "Đã lưu trữ environment"
 
 msgid "Environment not found"
 msgstr "Không tìm thấy environment"
-
-msgid "Environment's size"
-msgstr "Kích thước môi trường"
 
 msgid "Environments"
 msgstr "Môi trường"
@@ -6092,9 +6073,6 @@ msgstr "Không thể xóa nhóm"
 
 msgid "Failed to discard the new item"
 msgstr "Không thể bỏ mục mới"
-
-msgid "Failed to enable relay access"
-msgstr "Không thể bật truy cập relay"
 
 msgid "Failed to ensure host"
 msgstr "Không thể đảm bảo host"
@@ -11549,9 +11527,6 @@ msgstr "Đã sao chép đường dẫn tương đối"
 msgid "Relaunch running agents to switch them."
 msgstr "Hãy khởi chạy lại các agent đang chạy để đổi sang tài khoản này."
 
-msgid "Relay access enabled, connecting to the relay…"
-msgstr "Đã bật truy cập relay, đang kết nối tới relay…"
-
 msgid "Release control"
 msgstr "Ngừng điều khiển"
 
@@ -14109,9 +14084,6 @@ msgstr "Agent đích"
 msgid "Target date"
 msgstr "Ngày mục tiêu"
 
-msgid "Target host is offline"
-msgstr "Host đích đang ngoại tuyến"
-
 msgid "targetHostId does not match the workspace's host"
 msgstr "targetHostId không khớp với host của workspace"
 
@@ -14195,9 +14167,6 @@ msgstr "Teardown bị kết thúc bởi tín hiệu {signal}"
 
 msgid "Teardown timed out after {seconds}s"
 msgstr "Teardown quá thời gian sau {seconds}s"
-
-msgid "Tell any agent to use the <0>organon</0> CLI to spin up workspaces, run tasks, or manage automations."
-msgstr "Bảo bất kỳ agent nào dùng CLI <0>organon</0> để tạo workspace, chạy tác vụ hoặc quản lý tự động hóa."
 
 msgid "Terminal"
 msgstr "Terminal"
@@ -14512,13 +14481,6 @@ msgstr "Thời hạn khôi phục đã kết thúc. Hãy liên hệ owner@organo
 msgid "The request failed."
 msgstr "Yêu cầu thất bại."
 
-#. placeholder {0}: remoteHost?.name ?? t({ message: "the target host", })
-msgid "The run was skipped because <0>{0}</0> isn't connected to the Organon relay. Make sure relay access is on in Settings > Remote Access on that device, then run it again."
-msgstr "Lần chạy bị bỏ qua vì <0>{0}</0> chưa kết nối tới relay của Organon. Hãy đảm bảo đã bật truy cập relay trong Cài đặt > Truy cập từ xa trên thiết bị đó, rồi chạy lại."
-
-msgid "The run was skipped because this device isn't connected to the Organon relay. Automations go through the relay even when they run on this device. Enable relay access, then run it again."
-msgstr "Lần chạy bị bỏ qua vì thiết bị này chưa kết nối tới relay của Organon. Tự động hóa luôn đi qua relay kể cả khi chạy trên chính thiết bị này. Hãy bật truy cập relay rồi chạy lại."
-
 msgid "The selected element's context is too large to send"
 msgstr "Ngữ cảnh của phần tử đã chọn quá lớn để gửi"
 
@@ -14545,9 +14507,6 @@ msgstr "Các pull request xếp chồng phía trên cũng rời hàng đợi. M�
 
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "Điểm khởi đầu mà một workspace cloud boot lên — một base image, hoặc một sandbox bạn đã cấu hình và muốn fork."
-
-msgid "the target host"
-msgstr "host đích"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Tiêu đề hiển thị ở mọi nơi trang này được liệt kê và trong bản xem trước liên kết."
@@ -14693,9 +14652,6 @@ msgstr "Thiết bị này"
 
 msgid "this device ({id})"
 msgstr "thiết bị này ({id})"
-
-msgid "This device isn't connected to the Organon relay, so automation runs will be skipped."
-msgstr "Thiết bị này chưa kết nối tới relay của Organon nên các lần chạy tự động hóa sẽ bị bỏ qua."
 
 msgid "This device's host is not running"
 msgstr "Máy chủ của thiết bị này không chạy"

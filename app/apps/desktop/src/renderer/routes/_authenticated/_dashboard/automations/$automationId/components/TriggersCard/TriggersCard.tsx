@@ -4,31 +4,19 @@ import type {
 	TriggerProblem,
 } from "@organon/shared/automation-triggers";
 import type { MachineSize } from "@organon/shared/billing";
-import { startableCloudEnvironments } from "@organon/shared/cloud-environments";
-import { isLiveCloudWorkspaceStatus } from "@organon/shared/cloud-workspace-status";
-import { FEATURE_FLAGS } from "@organon/shared/constants";
-import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import { nextOccurrenceAfter } from "@organon/shared/rrule";
 import type { RouterOutputs } from "@organon/trpc";
 import { useRecentProjects } from "renderer/hooks/host-projects/useRecentProjects";
-import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import type { apiTrpcClient } from "renderer/lib/api-trpc-client";
-import { authClient } from "renderer/lib/auth-client";
-import { cloudTrpc } from "renderer/lib/cloud-trpc";
-import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { DevicePicker } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker";
 import { ProjectPicker } from "../../../components/ProjectPicker";
 import type {
 	OptionGroupState,
 	ProviderOptions,
 } from "../../../components/providers/types";
-import { RelayOfflineNotice } from "../../../components/RelayOfflineNotice";
 import { TriggersEditor } from "../../../components/TriggersEditor";
 import { WorkspacePicker } from "../../../components/WorkspacePicker";
 import { AutomationTagsPicker } from "./components/AutomationTagsPicker";
-import { CloudWorkspacePicker } from "./components/CloudWorkspacePicker";
-import { EnvironmentPicker } from "./components/EnvironmentPicker";
-import { MachineSizePicker } from "./components/MachineSizePicker";
 import { SessionModePicker } from "./components/SessionModePicker";
 
 export type AutomationUpdatePatch = Partial<
@@ -75,20 +63,6 @@ export function TriggersCard({
 	optionState,
 }: TriggersCardProps) {
 	const { formatDateTime } = useFormat();
-	const cloud = hostId === CLOUD_HOST_ID;
-	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
-	const { data: session } = authClient.useSession();
-	const { workspaces: cloudWorkspaces } = useCloudWorkspaces();
-	const ownCloudWorkspaces = cloudWorkspaces?.filter(
-		(row) =>
-			isLiveCloudWorkspaceStatus(row.status) &&
-			row.createdByUserId === session?.user?.id,
-	);
-	const { data: environmentRows } = cloudTrpc.environment.list.useQuery(
-		{ organizationId: automation.organizationId },
-		{ enabled: cloud || cloudEnabled === true },
-	);
-	const environments = startableCloudEnvironments(environmentRows ?? []);
 
 	const recentProjects = useRecentProjects();
 	const selectedProject = recentProjects.find(
@@ -146,107 +120,60 @@ export function TriggersCard({
 					<DevicePicker
 						className={SCOPE_CHIP}
 						hostId={hostId}
-						showLocalOnlineState
+						offersCloud={false}
 						disabled={readOnly}
 						onSelectHostId={(nextHostId) =>
 							onScopeChange(
 								nextHostId === scope.targetHostId
 									? { targetHostId: nextHostId }
-									: {
-											targetHostId: nextHostId,
-											v2WorkspaceId: null,
-											cloudWorkspaceId: null,
-											...(nextHostId === CLOUD_HOST_ID
-												? {
-														v2ProjectId: null,
-														environmentId:
-															scope.environmentId ??
-															environments[0]?.id ??
-															null,
-													}
-												: { environmentId: null, machineSize: null }),
-										},
+									: { targetHostId: nextHostId, v2WorkspaceId: null },
 							)
 						}
 					/>
 					<span>in</span>
-					{cloud ? (
-						<EnvironmentPicker
-							className={SCOPE_CHIP}
-							environments={environments}
-							value={scope.environmentId}
-							disabled={readOnly}
-							onChange={(environmentId) => onScopeChange({ environmentId })}
-						/>
-					) : (
-						<ProjectPicker
-							className={SCOPE_CHIP}
-							selectedProject={selectedProject}
-							sessionSelected={scope.v2ProjectId === null}
-							recentProjects={recentProjects}
-							disabled={readOnly}
-							onSelectProject={(v2ProjectId) =>
-								onScopeChange(
-									v2ProjectId === scope.v2ProjectId
-										? { v2ProjectId }
-										: {
-												v2ProjectId,
-												v2WorkspaceId: null,
-											},
-								)
-							}
-						/>
-					)}
+					<ProjectPicker
+						className={SCOPE_CHIP}
+						selectedProject={selectedProject}
+						sessionSelected={scope.v2ProjectId === null}
+						recentProjects={recentProjects}
+						disabled={readOnly}
+						onSelectProject={(v2ProjectId) =>
+							onScopeChange(
+								v2ProjectId === scope.v2ProjectId
+									? { v2ProjectId }
+									: {
+											v2ProjectId,
+											v2WorkspaceId: null,
+										},
+							)
+						}
+					/>
 					<span>using</span>
-					{cloud ? (
-						<CloudWorkspacePicker
-							className={SCOPE_CHIP}
-							workspaces={ownCloudWorkspaces}
-							allWorkspaces={cloudWorkspaces}
-							value={scope.cloudWorkspaceId}
-							reuse={scope.reuseWorkspace}
-							disabled={readOnly}
-							onChange={({ cloudWorkspaceId, reuse }) => {
-								if (reuse && scope.reuseWorkspace) return;
-								onScopeChange({
-									cloudWorkspaceId,
-									reuseWorkspace: reuse,
-									...(cloudWorkspaceId || reuse
-										? {}
-										: { continueAgentSession: false }),
-								});
-							}}
-						/>
-					) : (
-						<WorkspacePicker
-							className={SCOPE_CHIP}
-							hostId={hostId}
-							projectId={scope.v2ProjectId}
-							value={scope.v2WorkspaceId}
-							reuse={scope.reuseWorkspace}
-							disabled={readOnly}
-							onChange={({ workspaceId: v2WorkspaceId, reuse }) => {
-								if (reuse && scope.reuseWorkspace) return;
-								onScopeChange({
-									v2WorkspaceId,
-									reuseWorkspace: reuse,
-									...(v2WorkspaceId || reuse
-										? {}
-										: { continueAgentSession: false }),
-									// Denormalized pin: the cloud stores both without a registry lookup.
-									...(v2WorkspaceId && hostId
-										? {
-												targetHostId: hostId,
-												v2ProjectId: scope.v2ProjectId,
-											}
-										: {}),
-								});
-							}}
-						/>
-					)}
-					{(scope.reuseWorkspace ||
-						scope.v2WorkspaceId ||
-						scope.cloudWorkspaceId) && (
+					<WorkspacePicker
+						className={SCOPE_CHIP}
+						hostId={hostId}
+						projectId={scope.v2ProjectId}
+						value={scope.v2WorkspaceId}
+						reuse={scope.reuseWorkspace}
+						disabled={readOnly}
+						onChange={({ workspaceId: v2WorkspaceId, reuse }) => {
+							if (reuse && scope.reuseWorkspace) return;
+							onScopeChange({
+								v2WorkspaceId,
+								reuseWorkspace: reuse,
+								...(v2WorkspaceId || reuse
+									? {}
+									: { continueAgentSession: false }),
+								...(v2WorkspaceId && hostId
+									? {
+											targetHostId: hostId,
+											v2ProjectId: scope.v2ProjectId,
+										}
+									: {}),
+							});
+						}}
+					/>
+					{(scope.reuseWorkspace || scope.v2WorkspaceId) && (
 						<>
 							<span>and</span>
 							<SessionModePicker
@@ -259,15 +186,7 @@ export function TriggersCard({
 							/>
 						</>
 					)}
-					{cloud && !scope.cloudWorkspaceId && (
-						<MachineSizePicker
-							className={SCOPE_CHIP}
-							value={scope.machineSize}
-							disabled={readOnly}
-							onChange={(machineSize) => onScopeChange({ machineSize })}
-						/>
-					)}
-					{!(scope.v2WorkspaceId ?? scope.cloudWorkspaceId) && (
+					{!scope.v2WorkspaceId && (
 						<>
 							<span>tagged</span>
 							<AutomationTagsPicker
@@ -281,7 +200,6 @@ export function TriggersCard({
 					)}
 				</div>
 			</TriggersEditor>
-			<RelayOfflineNotice hostId={hostId} className="mt-1" />
 		</div>
 	);
 }

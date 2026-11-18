@@ -131,6 +131,13 @@ describe("local API tRPC", () => {
 		expect(saves).toBe(3);
 	});
 
+	test("no integration is connected, so the automation editor stops asking", async () => {
+		const trpc = client("stream", auth());
+		expect(
+			await trpc.integration.connectionStatus.query({ organizationId: "org" }),
+		).toEqual({});
+	});
+
 	test("unknown procedures fail as not found", async () => {
 		const trpc = client("batch", auth());
 		const error = await trpc.billing.checkout

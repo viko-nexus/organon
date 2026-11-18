@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { Badge } from "@organon/ui/badge";
 import { Button } from "@organon/ui/button";
-import { LuBot, LuPencil, LuTimer } from "react-icons/lu";
+import { LuPlus, LuTimer } from "react-icons/lu";
 import {
 	type AutomationTemplate,
 	ONBOARDING_SUGGESTIONS,
@@ -10,8 +10,6 @@ import { TemplateCard } from "../TemplateCard";
 
 interface AutomationsEmptyStateProps {
 	onSelectTemplate: (template: AutomationTemplate) => void;
-	onCreateWithAgent: () => void;
-	isCreating: boolean;
 	onCreateManually: () => void;
 	isCreatingManually: boolean;
 	/** The viewer's plan can't create one; the buttons open the paywall. */
@@ -19,8 +17,6 @@ interface AutomationsEmptyStateProps {
 }
 export function AutomationsEmptyState({
 	onSelectTemplate,
-	onCreateWithAgent,
-	isCreating,
 	onCreateManually,
 	isCreatingManually,
 	showProBadge = false,
@@ -46,22 +42,14 @@ export function AutomationsEmptyState({
 						</Trans>
 					</p>
 				</div>
-				<div className="flex flex-wrap items-center gap-2">
-					<Button size="sm" onClick={onCreateWithAgent} disabled={isCreating}>
-						<LuBot className="size-3.5" />
-						<Trans>Create with AI</Trans>
-					</Button>
-					<Button
-						variant="ghost"
-						size="sm"
-						className="text-muted-foreground"
-						onClick={onCreateManually}
-						disabled={isCreatingManually}
-					>
-						<LuPencil className="size-3.5" />
-						<Trans>Create manually</Trans>
-					</Button>
-				</div>
+				<Button
+					size="sm"
+					onClick={onCreateManually}
+					disabled={isCreatingManually}
+				>
+					<LuPlus className="size-3.5" />
+					<Trans>New automation</Trans>
+				</Button>
 			</div>
 			<div className="space-y-2 border-t border-border/60 pt-6">
 				<h3 className="mb-3 text-xs font-medium text-muted-foreground">

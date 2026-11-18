@@ -1182,10 +1182,6 @@ msgstr "⇧ klik"
 msgid "+{hiddenCount}"
 msgstr "+{hiddenCount}"
 
-#. placeholder {0}: remoteHost.name
-msgid "<0>{0}</0> isn't connected to the Organon relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
-msgstr "<0>{0}</0> tidak terhubung ke relay Organon, jadi run-nya akan dilewati. Periksa <1>pengaturan host</1>-nya, dan pastikan akses relay aktif di Pengaturan > Akses Jarak Jauh pada perangkat itu."
-
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "<0>{primaryFont}</0> tidak terpasang di sistem ini. Beralih ke font berikutnya yang tersedia."
 
@@ -3241,9 +3237,6 @@ msgstr "Membersihkan…"
 msgid "CLI"
 msgstr "CLI"
 
-msgid "CLI docs"
-msgstr "Dokumentasi CLI"
-
 msgid "click"
 msgstr "klik"
 
@@ -4645,9 +4638,6 @@ msgstr "Buat issue"
 msgid "Create Linear issue"
 msgstr "Buat issue Linear"
 
-msgid "Create manually"
-msgstr "Buat secara manual"
-
 msgid "Create new group"
 msgstr "Buat grup baru"
 
@@ -5184,9 +5174,6 @@ msgstr "menurun"
 msgid "Describe the change…"
 msgstr "Jelaskan perubahannya…"
 
-msgid "Describe the work to your agent"
-msgstr "Jelaskan pekerjaan kepada agen Anda"
-
 msgid "Describe what you'd like to see built…"
 msgstr "Jelaskan apa yang ingin Anda lihat dibangun…"
 
@@ -5683,9 +5670,6 @@ msgstr "Proyek kosong"
 msgid "Emulator"
 msgstr "Emulator"
 
-msgid "Enable relay access…"
-msgstr "Aktifkan akses relay…"
-
 msgid "Enable remote access"
 msgstr "Aktifkan akses jarak jauh"
 
@@ -5757,9 +5741,6 @@ msgstr "Environment diarsipkan"
 
 msgid "Environment not found"
 msgstr "Environment tidak ditemukan"
-
-msgid "Environment's size"
-msgstr "Ukuran lingkungan"
 
 msgid "Environments"
 msgstr "Environment"
@@ -6092,9 +6073,6 @@ msgstr "Gagal menghapus tim"
 
 msgid "Failed to discard the new item"
 msgstr "Gagal membuang item baru"
-
-msgid "Failed to enable relay access"
-msgstr "Gagal mengaktifkan akses relay"
 
 msgid "Failed to ensure host"
 msgstr "Gagal memastikan host"
@@ -11549,9 +11527,6 @@ msgstr "Path relatif disalin"
 msgid "Relaunch running agents to switch them."
 msgstr "Jalankan ulang agen yang sedang berjalan untuk menggantinya."
 
-msgid "Relay access enabled, connecting to the relay…"
-msgstr "Akses relay aktif, menghubungkan ke relay…"
-
 msgid "Release control"
 msgstr "Lepaskan kendali"
 
@@ -14109,9 +14084,6 @@ msgstr "Agen tujuan"
 msgid "Target date"
 msgstr "Tanggal target"
 
-msgid "Target host is offline"
-msgstr "Host tujuan sedang offline"
-
 msgid "targetHostId does not match the workspace's host"
 msgstr "targetHostId tidak cocok dengan host workspace"
 
@@ -14195,9 +14167,6 @@ msgstr "Teardown dihentikan oleh sinyal {signal}"
 
 msgid "Teardown timed out after {seconds}s"
 msgstr "Teardown kehabisan waktu setelah {seconds}d"
-
-msgid "Tell any agent to use the <0>organon</0> CLI to spin up workspaces, run tasks, or manage automations."
-msgstr "Minta agen mana pun memakai CLI <0>organon</0> untuk menjalankan workspace, run tugas, atau mengelola otomatisasi."
 
 msgid "Terminal"
 msgstr "Terminal"
@@ -14512,13 +14481,6 @@ msgstr "Masa pemulihan sudah berakhir. Hubungi owner@organon.localhost."
 msgid "The request failed."
 msgstr "Permintaan gagal."
 
-#. placeholder {0}: remoteHost?.name ?? t({ message: "the target host", })
-msgid "The run was skipped because <0>{0}</0> isn't connected to the Organon relay. Make sure relay access is on in Settings > Remote Access on that device, then run it again."
-msgstr "Run dilewati karena <0>{0}</0> tidak terhubung ke relay Organon. Pastikan akses relay aktif di Pengaturan > Akses Jarak Jauh pada perangkat itu, lalu jalankan lagi."
-
-msgid "The run was skipped because this device isn't connected to the Organon relay. Automations go through the relay even when they run on this device. Enable relay access, then run it again."
-msgstr "Run dilewati karena perangkat ini tidak terhubung ke relay Organon. Otomatisasi melewati relay bahkan saat berjalan di perangkat ini. Aktifkan akses relay, lalu jalankan lagi."
-
 msgid "The selected element's context is too large to send"
 msgstr "Konteks elemen yang dipilih terlalu besar untuk dikirim"
 
@@ -14545,9 +14507,6 @@ msgstr "Pull request bertumpuk di atasnya juga keluar dari antrean. Masing-masin
 
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "Titik awal booting sebuah workspace cloud — sebuah image dasar, atau sandbox yang sudah Anda konfigurasikan dan ingin di-fork."
-
-msgid "the target host"
-msgstr "host tujuan"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Judul muncul di semua tempat halaman ini terdaftar dan di pratinjau tautannya."
@@ -14693,9 +14652,6 @@ msgstr "Perangkat ini"
 
 msgid "this device ({id})"
 msgstr "perangkat ini ({id})"
-
-msgid "This device isn't connected to the Organon relay, so automation runs will be skipped."
-msgstr "Perangkat ini tidak terhubung ke relay Organon, jadi run otomatisasi akan dilewati."
 
 msgid "This device's host is not running"
 msgstr "Host perangkat ini tidak berjalan"

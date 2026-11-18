@@ -90,14 +90,20 @@ async function serve() {
 beforeEach(serve);
 afterAll(() => server?.close());
 
-async function codeOf(promise: Promise<unknown>): Promise<string | undefined> {
+async function errorDataOf(
+	promise: Promise<unknown>,
+): Promise<{ code?: string; automationErrorCode?: string } | undefined> {
 	try {
 		await promise;
 		return undefined;
 	} catch (error) {
 		expect(error).toBeInstanceOf(TRPCClientError);
-		return (error as { data?: { code?: string } }).data?.code;
+		return (error as { data?: { code?: string } }).data;
 	}
+}
+
+async function codeOf(promise: Promise<unknown>): Promise<string | undefined> {
+	return (await errorDataOf(promise))?.code;
 }
 
 function insertRun(
@@ -372,14 +378,20 @@ describe("local automation API", () => {
 		expect(await codeOf(api.automation.runNow.mutate({ id: ready.id }))).toBe(
 			"CONFLICT",
 		);
-		expect(await codeOf(api.automation.runNow.mutate({ id: empty.id }))).toBe(
-			"PRECONDITION_FAILED",
-		);
+		expect(
+			await errorDataOf(api.automation.runNow.mutate({ id: empty.id })),
+		).toMatchObject({
+			code: "PRECONDITION_FAILED",
+			automationErrorCode: "no_instructions",
+		});
 		hostOnline = false;
 		clock += 60_000;
-		expect(await codeOf(api.automation.runNow.mutate({ id: ready.id }))).toBe(
-			"PRECONDITION_FAILED",
-		);
+		expect(
+			await errorDataOf(api.automation.runNow.mutate({ id: ready.id })),
+		).toMatchObject({
+			code: "PRECONDITION_FAILED",
+			automationErrorCode: "host_offline",
+		});
 		await api.automation.archive.mutate({ id: ready.id });
 		expect(await codeOf(api.automation.runNow.mutate({ id: ready.id }))).toBe(
 			"PRECONDITION_FAILED",

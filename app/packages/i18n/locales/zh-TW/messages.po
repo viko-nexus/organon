@@ -1182,10 +1182,6 @@ msgstr "⇧點選"
 msgid "+{hiddenCount}"
 msgstr "+{hiddenCount}"
 
-#. placeholder {0}: remoteHost.name
-msgid "<0>{0}</0> isn't connected to the Organon relay, so its runs will be skipped. Check its <1>host settings</1>, and make sure relay access is on in Settings > Remote Access on that device."
-msgstr "<0>{0}</0>沒有連線到Organon中繼，它的執行會被跳過。請檢查它的<1>主機設定</1>，並確認該裝置的「設定>遠端存取」中開啟了中繼存取。"
-
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "此係統未安裝<0>{primaryFont}</0>。將回退到下一個可用字型。"
 
@@ -3241,9 +3237,6 @@ msgstr "正在清除…"
 msgid "CLI"
 msgstr "CLI"
 
-msgid "CLI docs"
-msgstr "CLI文件"
-
 msgid "click"
 msgstr "點選"
 
@@ -4645,9 +4638,6 @@ msgstr "建立議題"
 msgid "Create Linear issue"
 msgstr "建立Linear議題"
 
-msgid "Create manually"
-msgstr "手動建立"
-
 msgid "Create new group"
 msgstr "建立新群組"
 
@@ -5184,9 +5174,6 @@ msgstr "降序"
 msgid "Describe the change…"
 msgstr "描述要做的更改…"
 
-msgid "Describe the work to your agent"
-msgstr "向代理描述工作內容"
-
 msgid "Describe what you'd like to see built…"
 msgstr "描述你希望實現的功能…"
 
@@ -5683,9 +5670,6 @@ msgstr "空白專案"
 msgid "Emulator"
 msgstr "模擬器"
 
-msgid "Enable relay access…"
-msgstr "啟用中繼存取…"
-
 msgid "Enable remote access"
 msgstr "啟用遠端存取"
 
@@ -5757,9 +5741,6 @@ msgstr "環境已封存"
 
 msgid "Environment not found"
 msgstr "找不到環境"
-
-msgid "Environment's size"
-msgstr "環境的規格"
 
 msgid "Environments"
 msgstr "環境"
@@ -6092,9 +6073,6 @@ msgstr "刪除團隊失敗"
 
 msgid "Failed to discard the new item"
 msgstr "放棄新建項失敗"
-
-msgid "Failed to enable relay access"
-msgstr "啟用中繼存取失敗"
 
 msgid "Failed to ensure host"
 msgstr "確保主機可用失敗"
@@ -11549,9 +11527,6 @@ msgstr "已複製相對路徑"
 msgid "Relaunch running agents to switch them."
 msgstr "重新啟動執行中的代理程式才能切換。"
 
-msgid "Relay access enabled, connecting to the relay…"
-msgstr "已啟用中繼存取，正在連線中繼…"
-
 msgid "Release control"
 msgstr "釋放控制"
 
@@ -14109,9 +14084,6 @@ msgstr "目標代理程式"
 msgid "Target date"
 msgstr "目標日期"
 
-msgid "Target host is offline"
-msgstr "目標主機已離線"
-
 msgid "targetHostId does not match the workspace's host"
 msgstr "targetHostId與該工作區的主機不匹配"
 
@@ -14195,9 +14167,6 @@ msgstr "清理指令碼被訊號{signal}終止"
 
 msgid "Teardown timed out after {seconds}s"
 msgstr "清理指令碼在{seconds}秒後逾時"
-
-msgid "Tell any agent to use the <0>organon</0> CLI to spin up workspaces, run tasks, or manage automations."
-msgstr "讓任意代理程式用<0>organon</0> CLI來建立工作區、執行任務或管理自動化。"
 
 msgid "Terminal"
 msgstr "終端"
@@ -14512,13 +14481,6 @@ msgstr "恢復期已結束。請聯絡owner@organon.localhost。"
 msgid "The request failed."
 msgstr "請求失敗。"
 
-#. placeholder {0}: remoteHost?.name ?? t({ message: "the target host", })
-msgid "The run was skipped because <0>{0}</0> isn't connected to the Organon relay. Make sure relay access is on in Settings > Remote Access on that device, then run it again."
-msgstr "這次執行被跳過了，因為<0>{0}</0>沒有連線到Organon中繼。請確認該裝置的「設定>遠端存取」中開啟了中繼存取，然後重新執行。"
-
-msgid "The run was skipped because this device isn't connected to the Organon relay. Automations go through the relay even when they run on this device. Enable relay access, then run it again."
-msgstr "這次執行被跳過了，因為此裝置沒有連線到Organon中繼。即使自動化在本裝置上執行，也要經過中繼。請啟用中繼存取，然後重新執行。"
-
 msgid "The selected element's context is too large to send"
 msgstr "所選元素的內容脈絡太大，無法傳送"
 
@@ -14545,9 +14507,6 @@ msgstr "它上面的堆疊拉取請求也會離開佇列。每一個都必須重
 
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "雲端工作區啟動的起點 — 一個基礎映像檔，或你已設定好、想要分叉的沙箱。"
-
-msgid "the target host"
-msgstr "目標主機"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "標題會顯示在此頁面列出的所有位置以及連結預覽中。"
@@ -14693,9 +14652,6 @@ msgstr "本裝置"
 
 msgid "this device ({id})"
 msgstr "此裝置（{id}）"
-
-msgid "This device isn't connected to the Organon relay, so automation runs will be skipped."
-msgstr "此裝置沒有連線到Organon中繼，自動化的執行會被跳過。"
 
 msgid "This device's host is not running"
 msgstr "本裝置的主機服務未執行"

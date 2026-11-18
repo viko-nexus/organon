@@ -335,6 +335,7 @@ export function createAutomationProcedures(
 					throw new TRPCError({
 						code: "PRECONDITION_FAILED",
 						message: "Automation has no instructions",
+						cause: { automationErrorCode: "no_instructions" },
 					});
 				}
 				const outcome = await dispatcher.dispatch(automation, {
@@ -354,6 +355,9 @@ export function createAutomationProcedures(
 								? "PRECONDITION_FAILED"
 								: "INTERNAL_SERVER_ERROR",
 						message: outcome.error,
+						...(outcome.errorCode && {
+							cause: { automationErrorCode: outcome.errorCode },
+						}),
 					});
 				}
 				return { automationId: automation.id, runId: outcome.runId };
