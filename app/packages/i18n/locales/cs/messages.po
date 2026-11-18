@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "Omezeno CPU"
 
+msgid "CPU: {cpu} in use"
+msgstr "CPU: využito {cpu}"
+
 msgid "Create"
 msgstr "Vytvořit"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "Najít vývojové servery ve vaší síti a připojit se k nim."
+
+msgid "Disk"
+msgstr "Disk"
 
 msgid "Disk version"
 msgstr "Verze na disku"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "Omezeno pamětí"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "Paměť: využito {memoryUsed} z {memoryTotal}"
+
 msgid "Merge"
 msgstr "Sloučit"
 
@@ -11292,6 +11301,9 @@ msgstr "Nejprve zdrojový prohlížeč ukončete, aby se jeho přihlášení ulo
 msgid "Quote"
 msgstr "Citace"
 
+msgid "RAM"
+msgstr "RAM"
+
 msgid "Random icon"
 msgstr "Náhodná ikona"
 
@@ -13139,8 +13151,8 @@ msgstr "Zobrazit před ukončením aplikace potvrzovací dialog"
 msgid "Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Organon's servers."
 msgstr "Zobrazit v editoru chatu mikrofon. Řeč přepisuje ChatGPT, pokud je k němu přihlášen Codex, jinak se přepisuje na vašem Macu, když to jde, a jinak na serverech Organon."
 
-msgid "Show a Usage button in the home sidebar, under Pull requests"
-msgstr "Zobrazovat tlačítko Využití v postranním panelu domovské obrazovky pod pull requesty"
+msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
+msgstr "Zobrazit tlačítko Využití pod Pull requesty a ukazatele CPU, RAM a disku dole v postranním panelu domovské stránky"
 
 msgid "Show all changes"
 msgstr "Zobrazit všechny změny"
@@ -13274,8 +13286,8 @@ msgstr "Zobrazit v postranním panelu tlačítko s odkazy na Mobil, Cloud, CLI a
 msgid "Show the triggering payload"
 msgstr "Zobrazit spouštěcí data"
 
-msgid "Show usage tab on sidebar"
-msgstr "Zobrazit kartu využití v postranním panelu"
+msgid "Show usage in sidebar"
+msgstr "Zobrazit využití v postranním panelu"
 
 msgid "Show workspace activity"
 msgstr "Zobrazit aktivitu pracovního prostoru"
@@ -13835,6 +13847,9 @@ msgstr "Zastaveno limitem využití"
 msgid "Stopped moving {name}"
 msgstr "Přesun {name} byl zastaven"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "Úložiště: využito {storageUsed} z {storageTotal}"
+
 msgid "Strikethrough"
 msgstr "Přeškrtnuté"
 
@@ -14040,6 +14055,9 @@ msgstr "Podíl systémové RAM"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "Systémová RAM: Organon {0}, ostatní aplikace {1}, volné {2}"
+
+msgid "System usage"
+msgstr "Využití systému"
 
 msgid "Tab"
 msgstr "Karta"

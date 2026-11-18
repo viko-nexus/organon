@@ -47,6 +47,7 @@ import { DashboardSidebarSectionRenameProvider } from "./components/DashboardSid
 import { DashboardSidebarSessionsSection } from "./components/DashboardSidebarSessionsSection";
 import { DashboardSidebarShellHeader } from "./components/DashboardSidebarShellHeader";
 import { DashboardSidebarWorkspacesHeader } from "./components/DashboardSidebarWorkspacesHeader";
+import { SidebarSystemUsage } from "./components/SidebarSystemUsage";
 import { useV2SetupScriptCard } from "./components/V2SetupScriptCard";
 import {
 	getBlockedDragProps,
@@ -679,6 +680,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 											{workspaceList}
 										</OverflowFadeContainer>
 										{cardSlot}
+										{!isCollapsed && <SidebarSystemUsage />}
 										<div
 											ref={footerRef}
 											className={cn(

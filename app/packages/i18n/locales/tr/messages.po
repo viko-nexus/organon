@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "CPU sınırında"
 
+msgid "CPU: {cpu} in use"
+msgstr "CPU: {cpu} kullanımda"
+
 msgid "Create"
 msgstr "Oluştur"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "Ağınızdaki geliştirme sunucularını bulun ve bağlanın."
+
+msgid "Disk"
+msgstr "Disk"
 
 msgid "Disk version"
 msgstr "Diskteki sürüm"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "Bellek sınırında"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "Bellek: {memoryTotal} içinden {memoryUsed} kullanımda"
+
 msgid "Merge"
 msgstr "Birleştir"
 
@@ -11292,6 +11301,9 @@ msgstr "Oturum bilgilerinin diske kaydedilmesi için önce kaynak tarayıcıdan 
 msgid "Quote"
 msgstr "Alıntı"
 
+msgid "RAM"
+msgstr "RAM"
+
 msgid "Random icon"
 msgstr "Rastgele simge"
 
@@ -13139,8 +13151,8 @@ msgstr "Uygulamadan çıkarken onay penceresi göster"
 msgid "Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Organon's servers."
 msgstr "Sohbet giriş alanında bir mikrofon göster. Codex ChatGPT'de oturum açmışsa konuşmayı ChatGPT yazıya döker; aksi halde mümkünse Mac'iniz, o da olmazsa Organon sunucuları döker."
 
-msgid "Show a Usage button in the home sidebar, under Pull requests"
-msgstr "Ana sayfa kenar çubuğunda, pull request'lerin altında bir Kullanım düğmesi göster"
+msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
+msgstr "Ana kenar çubuğunda Pull request'lerin altında bir Kullanım düğmesi ve en altta CPU, RAM ve Disk göstergeleri gösterir"
 
 msgid "Show all changes"
 msgstr "Tüm değişiklikleri göster"
@@ -13274,8 +13286,8 @@ msgstr "Mobil, Bulut, CLI ve Kendi sunucunuzda bağlantılarını içeren kenar 
 msgid "Show the triggering payload"
 msgstr "Tetikleyen yükü göster"
 
-msgid "Show usage tab on sidebar"
-msgstr "Kenar çubuğunda kullanım sekmesini göster"
+msgid "Show usage in sidebar"
+msgstr "Kenar çubuğunda kullanımı göster"
 
 msgid "Show workspace activity"
 msgstr "Çalışma alanı etkinliğini göster"
@@ -13835,6 +13847,9 @@ msgstr "Kullanım sınırı nedeniyle durduruldu"
 msgid "Stopped moving {name}"
 msgstr "{name} taşınması durduruldu"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "Depolama: {storageTotal} içinden {storageUsed} kullanımda"
+
 msgid "Strikethrough"
 msgstr "Üstü çizili"
 
@@ -14040,6 +14055,9 @@ msgstr "Sistem RAM payı"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "Sistem RAM'i: Organon {0}, diğer uygulamalar {1}, boş {2}"
+
+msgid "System usage"
+msgstr "Sistem kullanımı"
 
 msgid "Tab"
 msgstr "Sekme"

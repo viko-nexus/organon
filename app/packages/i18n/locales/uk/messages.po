@@ -4581,6 +4581,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "Упирається в CPU"
 
+msgid "CPU: {cpu} in use"
+msgstr "ЦП: зайнято {cpu}"
+
 msgid "Create"
 msgstr "Створити"
 
@@ -5339,6 +5342,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "Знаходьте dev-сервери у вашій мережі та підключайтеся до них."
+
+msgid "Disk"
+msgstr "Диск"
 
 msgid "Disk version"
 msgstr "Версія на диску"
@@ -8503,6 +8509,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "Упирається в пам'ять"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "Пам’ять: зайнято {memoryUsed} з {memoryTotal}"
+
 msgid "Merge"
 msgstr "Злити"
 
@@ -11286,6 +11295,9 @@ msgstr "Спершу закрийте браузер-джерело, щоб йо
 msgid "Quote"
 msgstr "Цитата"
 
+msgid "RAM"
+msgstr "ОЗП"
+
 msgid "Random icon"
 msgstr "Випадковий значок"
 
@@ -13133,8 +13145,8 @@ msgstr "Показувати діалог підтвердження під ча
 msgid "Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Organon's servers."
 msgstr "Показувати мікрофон у полі введення чату. Мовлення розпізнає ChatGPT, якщо в Codex виконано вхід у ChatGPT; інакше, коли можливо, ваш Mac; в інших випадках — сервери Organon."
 
-msgid "Show a Usage button in the home sidebar, under Pull requests"
-msgstr "Показувати кнопку «Використання» на бічній панелі головного екрана під «Пул-реквестами»"
+msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
+msgstr "Показує кнопку «Використання» під пул-реквестами та індикатори ЦП, ОЗП і диска внизу бічної панелі головної сторінки"
 
 msgid "Show all changes"
 msgstr "Показати всі зміни"
@@ -13268,8 +13280,8 @@ msgstr "Показувати на бічній панелі кнопку з по
 msgid "Show the triggering payload"
 msgstr "Показати payload тригера"
 
-msgid "Show usage tab on sidebar"
-msgstr "Показувати вкладку використання на бічній панелі"
+msgid "Show usage in sidebar"
+msgstr "Показувати використання на бічній панелі"
 
 msgid "Show workspace activity"
 msgstr "Показати активність робочого простору"
@@ -13829,6 +13841,9 @@ msgstr "Зупинено через ліміт використання"
 msgid "Stopped moving {name}"
 msgstr "Перенесення {name} зупинено"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "Сховище: зайнято {storageUsed} з {storageTotal}"
+
 msgid "Strikethrough"
 msgstr "Закреслений"
 
@@ -14034,6 +14049,9 @@ msgstr "Частка системної RAM"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "Системна RAM: Organon {0}, інші застосунки {1}, вільно {2}"
+
+msgid "System usage"
+msgstr "Використання системи"
 
 msgid "Tab"
 msgstr "Вкладка"

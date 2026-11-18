@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "Bị giới hạn CPU"
 
+msgid "CPU: {cpu} in use"
+msgstr "CPU: đang dùng {cpu}"
+
 msgid "Create"
 msgstr "Tạo"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "Phát hiện và kết nối tới các server phát triển trong mạng của bạn."
+
+msgid "Disk"
+msgstr "Ổ đĩa"
 
 msgid "Disk version"
 msgstr "Phiên bản trên đĩa"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "Bị giới hạn bộ nhớ"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "Bộ nhớ: đang dùng {memoryUsed} / {memoryTotal}"
+
 msgid "Merge"
 msgstr "Merge"
 
@@ -11292,6 +11301,9 @@ msgstr "Thoát trình duyệt nguồn trước để thông tin đăng nhập đ
 msgid "Quote"
 msgstr "Trích dẫn"
 
+msgid "RAM"
+msgstr "RAM"
+
 msgid "Random icon"
 msgstr "Biểu tượng ngẫu nhiên"
 
@@ -13139,8 +13151,8 @@ msgstr "Hiện hộp thoại xác nhận khi thoát ứng dụng"
 msgid "Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Organon's servers."
 msgstr "Hiển thị micrô trong ô soạn chat. Giọng nói được ChatGPT chuyển thành văn bản khi Codex đã đăng nhập vào đó, nếu không thì trên máy Mac của bạn khi có thể, và nếu không nữa thì trên máy chủ của Organon."
 
-msgid "Show a Usage button in the home sidebar, under Pull requests"
-msgstr "Hiện nút Mức sử dụng trong thanh bên trang chủ, bên dưới Pull request"
+msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
+msgstr "Hiện nút Mức sử dụng dưới Pull request và các thanh đo CPU, RAM, Ổ đĩa ở cuối thanh bên trang chủ"
 
 msgid "Show all changes"
 msgstr "Hiện tất cả thay đổi"
@@ -13274,8 +13286,8 @@ msgstr "Hiện nút trên thanh bên dẫn đến Di động, Cloud, CLI và T�
 msgid "Show the triggering payload"
 msgstr "Hiển thị payload kích hoạt"
 
-msgid "Show usage tab on sidebar"
-msgstr "Hiển thị thẻ mức sử dụng trên thanh bên"
+msgid "Show usage in sidebar"
+msgstr "Hiện mức sử dụng trên thanh bên"
 
 msgid "Show workspace activity"
 msgstr "Hiện hoạt động của workspace"
@@ -13835,6 +13847,9 @@ msgstr "Đã dừng do giới hạn sử dụng"
 msgid "Stopped moving {name}"
 msgstr "Đã dừng chuyển {name}"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "Lưu trữ: đang dùng {storageUsed} / {storageTotal}"
+
 msgid "Strikethrough"
 msgstr "Gạch ngang"
 
@@ -14040,6 +14055,9 @@ msgstr "Tỷ lệ RAM hệ thống"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "RAM hệ thống: Organon {0}, ứng dụng khác {1}, trống {2}"
+
+msgid "System usage"
+msgstr "Mức sử dụng hệ thống"
 
 msgid "Tab"
 msgstr "Tab"

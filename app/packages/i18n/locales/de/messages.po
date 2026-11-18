@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "CPU-limitiert"
 
+msgid "CPU: {cpu} in use"
+msgstr "CPU: {cpu} belegt"
+
 msgid "Create"
 msgstr "Erstellen"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "Entwicklungsserver in deinem Netzwerk finden und dich mit ihnen verbinden."
+
+msgid "Disk"
+msgstr "Speicher"
 
 msgid "Disk version"
 msgstr "Version auf dem Datenträger"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "Speicherlimitiert"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "Arbeitsspeicher: {memoryUsed} von {memoryTotal} belegt"
+
 msgid "Merge"
 msgstr "Zusammenführen"
 
@@ -11292,6 +11301,9 @@ msgstr "Beende zuerst den Quellbrowser, damit seine Logins auf die Festplatte ge
 msgid "Quote"
 msgstr "Zitat"
 
+msgid "RAM"
+msgstr "RAM"
+
 msgid "Random icon"
 msgstr "Zufälliges Symbol"
 
@@ -13139,8 +13151,8 @@ msgstr "Beim Beenden der App einen Bestätigungsdialog anzeigen"
 msgid "Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Organon's servers."
 msgstr "Im Chat-Eingabefeld ein Mikrofon anzeigen. Sprache wird von ChatGPT transkribiert, wenn Codex dort angemeldet ist, sonst wenn möglich auf deinem Mac und andernfalls auf den Servern von Organon."
 
-msgid "Show a Usage button in the home sidebar, under Pull requests"
-msgstr "Eine Schaltfläche „Nutzung“ in der Seitenleiste der Startansicht unter „Pull Requests“ anzeigen"
+msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
+msgstr "Zeigt eine Schaltfläche „Nutzung“ unter Pull Requests und Anzeigen für CPU, RAM und Speicher unten in der Startseiten-Seitenleiste"
 
 msgid "Show all changes"
 msgstr "Alle Änderungen anzeigen"
@@ -13274,8 +13286,8 @@ msgstr "Zeigt in der Seitenleiste die Schaltfläche mit Links zu Mobil, Cloud, C
 msgid "Show the triggering payload"
 msgstr "Auslösende Nutzlast anzeigen"
 
-msgid "Show usage tab on sidebar"
-msgstr "Nutzungs-Tab in der Seitenleiste anzeigen"
+msgid "Show usage in sidebar"
+msgstr "Nutzung in der Seitenleiste anzeigen"
 
 msgid "Show workspace activity"
 msgstr "Arbeitsbereichsaktivität anzeigen"
@@ -13835,6 +13847,9 @@ msgstr "Durch das Nutzungslimit gestoppt"
 msgid "Stopped moving {name}"
 msgstr "Verschieben von {name} gestoppt"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "Speicherplatz: {storageUsed} von {storageTotal} belegt"
+
 msgid "Strikethrough"
 msgstr "Durchgestrichen"
 
@@ -14040,6 +14055,9 @@ msgstr "Anteil am System-RAM"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "System-RAM: Organon {0}, andere Apps {1}, frei {2}"
+
+msgid "System usage"
+msgstr "Systemauslastung"
 
 msgid "Tab"
 msgstr "Tab"

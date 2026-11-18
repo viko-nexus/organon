@@ -1,6 +1,6 @@
 # Phase 1 · Rename and disconnect
 
-**Status:** done 2026-11-18 (branch `feat/phase-1-rename`, not pushed yet). **Upstream base:** `0f39bae`. Paths below are relative to `app/`; links go
+**Status:** done 2026-11-18 (branch `feat/phase-1-rename`, [#1](https://github.com/viko-nexus/organon/pull/1)). **Upstream base:** `0f39bae`. Paths below are relative to `app/`; links go
 to the same file upstream.
 
 ## Goal

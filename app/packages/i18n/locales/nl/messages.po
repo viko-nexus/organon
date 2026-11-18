@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "CPU-beperkt"
 
+msgid "CPU: {cpu} in use"
+msgstr "CPU: {cpu} in gebruik"
+
 msgid "Create"
 msgstr "Aanmaken"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "Ontwikkelservers op je netwerk vinden en ermee verbinden."
+
+msgid "Disk"
+msgstr "Schijf"
 
 msgid "Disk version"
 msgstr "Versie op schijf"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "Geheugenbeperkt"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "Geheugen: {memoryUsed} van {memoryTotal} in gebruik"
+
 msgid "Merge"
 msgstr "Mergen"
 
@@ -11292,6 +11301,9 @@ msgstr "Sluit eerst de bronbrowser af zodat de logins naar schijf worden weggesc
 msgid "Quote"
 msgstr "Citaat"
 
+msgid "RAM"
+msgstr "RAM"
+
 msgid "Random icon"
 msgstr "Willekeurig pictogram"
 
@@ -13139,8 +13151,8 @@ msgstr "Toon een bevestiging bij het afsluiten van de app"
 msgid "Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Organon's servers."
 msgstr "Een microfoon in het chatinvoerveld tonen. Spraak wordt getranscribeerd door ChatGPT als Codex daarbij is ingelogd, anders waar mogelijk op je Mac, en anders door de servers van Organon."
 
-msgid "Show a Usage button in the home sidebar, under Pull requests"
-msgstr "Toon een knop Gebruik in de zijbalk van het startscherm, onder Pull requests"
+msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
+msgstr "Toont een knop Gebruik onder Pull requests en meters voor CPU, RAM en schijf onderaan de zijbalk van de startpagina"
 
 msgid "Show all changes"
 msgstr "Alle wijzigingen tonen"
@@ -13274,8 +13286,8 @@ msgstr "Toon de zijbalkknop met links naar Mobiel, Cloud, de CLI en Zelf gehost.
 msgid "Show the triggering payload"
 msgstr "Activerende payload tonen"
 
-msgid "Show usage tab on sidebar"
-msgstr "Gebruikstabblad tonen in zijbalk"
+msgid "Show usage in sidebar"
+msgstr "Gebruik in zijbalk tonen"
 
 msgid "Show workspace activity"
 msgstr "Werkruimteactiviteit tonen"
@@ -13835,6 +13847,9 @@ msgstr "Gestopt door de gebruikslimiet"
 msgid "Stopped moving {name}"
 msgstr "Verplaatsen van {name} gestopt"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "Opslag: {storageUsed} van {storageTotal} in gebruik"
+
 msgid "Strikethrough"
 msgstr "Doorhalen"
 
@@ -14040,6 +14055,9 @@ msgstr "Aandeel systeem-RAM"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "Systeem-RAM: Organon {0}, andere apps {1}, vrij {2}"
+
+msgid "System usage"
+msgstr "Systeemgebruik"
 
 msgid "Tab"
 msgstr "Tabblad"

@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "Limitata dalla CPU"
 
+msgid "CPU: {cpu} in use"
+msgstr "CPU: {cpu} in uso"
+
 msgid "Create"
 msgstr "Crea"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "Rilevare i server di sviluppo sulla tua rete e connettersi a essi."
+
+msgid "Disk"
+msgstr "Disco"
 
 msgid "Disk version"
 msgstr "Versione su disco"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "Limitata dalla memoria"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "Memoria: {memoryUsed} di {memoryTotal} in uso"
+
 msgid "Merge"
 msgstr "Unisci"
 
@@ -11292,6 +11301,9 @@ msgstr "Chiudi prima il browser di origine, così i suoi accessi vengono salvati
 msgid "Quote"
 msgstr "Citazione"
 
+msgid "RAM"
+msgstr "RAM"
+
 msgid "Random icon"
 msgstr "Icona casuale"
 
@@ -13139,8 +13151,8 @@ msgstr "Mostra una finestra di conferma quando esci dall'app"
 msgid "Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Organon's servers."
 msgstr "Mostra un microfono nel campo della chat. Il parlato viene trascritto da ChatGPT quando Codex vi ha effettuato l'accesso, altrimenti sul tuo Mac quando possibile, e altrimenti dai server di Organon."
 
-msgid "Show a Usage button in the home sidebar, under Pull requests"
-msgstr "Mostra un pulsante Utilizzo nella barra laterale della home, sotto Pull request"
+msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
+msgstr "Mostra un pulsante Utilizzo sotto le pull request e indicatori di CPU, RAM e disco in fondo alla barra laterale della home"
 
 msgid "Show all changes"
 msgstr "Mostra tutte le modifiche"
@@ -13274,8 +13286,8 @@ msgstr "Mostra il pulsante della barra laterale con i link a Mobile, Cloud, la C
 msgid "Show the triggering payload"
 msgstr "Mostra il payload che ha attivato questa esecuzione"
 
-msgid "Show usage tab on sidebar"
-msgstr "Mostra la scheda di utilizzo nella barra laterale"
+msgid "Show usage in sidebar"
+msgstr "Mostra utilizzo nella barra laterale"
 
 msgid "Show workspace activity"
 msgstr "Mostra attività del workspace"
@@ -13835,6 +13847,9 @@ msgstr "Fermato dal limite di utilizzo"
 msgid "Stopped moving {name}"
 msgstr "Spostamento di {name} interrotto"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "Archiviazione: {storageUsed} di {storageTotal} in uso"
+
 msgid "Strikethrough"
 msgstr "Barrato"
 
@@ -14040,6 +14055,9 @@ msgstr "Quota di RAM di sistema"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "RAM di sistema: Organon {0}, altre app {1}, libera {2}"
+
+msgid "System usage"
+msgstr "Utilizzo del sistema"
 
 msgid "Tab"
 msgstr "Scheda"

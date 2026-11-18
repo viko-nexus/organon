@@ -31,7 +31,7 @@ as a project instead of running `git init` on the folder (decision D-17, done 20
 
 Scheduled agent runs without their cloud. Task list:
 [phase-2-local-automations.md](phase-2-local-automations.md). **Done 2026-11-18** on
-`feat/local-automations`, not pushed yet (decision D-18): schedule triggers only, run by the app's
+`feat/local-automations`, [#4](https://github.com/viko-nexus/organon/pull/4) (decision D-18): schedule triggers only, run by the app's
 main process; event triggers stay out.
 
 - Schedules stored in local SQLite, parsed with the existing rrule code

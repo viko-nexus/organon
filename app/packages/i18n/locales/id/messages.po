@@ -4587,6 +4587,9 @@ msgctxt "machine pressure"
 msgid "CPU-bound"
 msgstr "Terbatas CPU"
 
+msgid "CPU: {cpu} in use"
+msgstr "CPU: {cpu} terpakai"
+
 msgid "Create"
 msgstr "Buat"
 
@@ -5345,6 +5348,9 @@ msgstr "Discord"
 
 msgid "Discover and connect to development servers on your network."
 msgstr "Menemukan dan terhubung ke server pengembangan di jaringan Anda."
+
+msgid "Disk"
+msgstr "Disk"
 
 msgid "Disk version"
 msgstr "Versi di disk"
@@ -8509,6 +8515,9 @@ msgctxt "machine pressure"
 msgid "Memory-bound"
 msgstr "Terbatas memori"
 
+msgid "Memory: {memoryUsed} of {memoryTotal} in use"
+msgstr "Memori: {memoryUsed} dari {memoryTotal} terpakai"
+
 msgid "Merge"
 msgstr "Merge"
 
@@ -11292,6 +11301,9 @@ msgstr "Tutup dulu browser sumbernya agar login-nya tersimpan ke disk. Anda akan
 msgid "Quote"
 msgstr "Kutipan"
 
+msgid "RAM"
+msgstr "RAM"
+
 msgid "Random icon"
 msgstr "Ikon acak"
 
@@ -13139,8 +13151,8 @@ msgstr "Tampilkan dialog konfirmasi saat keluar dari aplikasi"
 msgid "Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Organon's servers."
 msgstr "Tampilkan mikrofon di kolom chat. Ucapan ditranskripsi oleh ChatGPT jika Codex masuk ke ChatGPT, jika tidak di Mac Anda bila memungkinkan, dan jika tidak oleh server Organon."
 
-msgid "Show a Usage button in the home sidebar, under Pull requests"
-msgstr "Tampilkan tombol Penggunaan di sidebar beranda, di bawah Pull request"
+msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
+msgstr "Tampilkan tombol Penggunaan di bawah Pull request dan meter CPU, RAM, dan Disk di bagian bawah sidebar beranda"
 
 msgid "Show all changes"
 msgstr "Tampilkan semua perubahan"
@@ -13274,8 +13286,8 @@ msgstr "Tampilkan tombol sidebar yang menautkan ke Mobile, Cloud, CLI, dan Hosti
 msgid "Show the triggering payload"
 msgstr "Tampilkan payload pemicu"
 
-msgid "Show usage tab on sidebar"
-msgstr "Tampilkan tab penggunaan di bilah samping"
+msgid "Show usage in sidebar"
+msgstr "Tampilkan penggunaan di sidebar"
 
 msgid "Show workspace activity"
 msgstr "Tampilkan aktivitas workspace"
@@ -13835,6 +13847,9 @@ msgstr "Dihentikan oleh batas penggunaan"
 msgid "Stopped moving {name}"
 msgstr "Pemindahan {name} dihentikan"
 
+msgid "Storage: {storageUsed} of {storageTotal} in use"
+msgstr "Penyimpanan: {storageUsed} dari {storageTotal} terpakai"
+
 msgid "Strikethrough"
 msgstr "Coret"
 
@@ -14040,6 +14055,9 @@ msgstr "Porsi RAM sistem"
 #. placeholder {2}: formatMemory(freeMemory)
 msgid "System RAM: Organon {0}, other apps {1}, free {2}"
 msgstr "RAM sistem: Organon {0}, aplikasi lain {1}, bebas {2}"
+
+msgid "System usage"
+msgstr "Penggunaan sistem"
 
 msgid "Tab"
 msgstr "Tab"
