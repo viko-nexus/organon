@@ -1,6 +1,6 @@
 import type { HostAgentConfig } from "@organon/host-service/settings";
 
-type AgentLike = Pick<HostAgentConfig, "id" | "presetId" | "args">;
+type AgentLike = Pick<HostAgentConfig, "id" | "presetId" | "parentId">;
 
 export interface BarPresetLike {
 	id: string;
@@ -9,25 +9,18 @@ export interface BarPresetLike {
 	tabOrder: number;
 }
 
-export type AgentGroupId = "roles" | "providers";
-
 export interface AgentListRow<T extends AgentLike> {
 	config: T;
-	/** Shown in the workspace presets bar: a linked preset is visible there. */
+	/** A provider runs a program; a role is a named variant of a provider. */
+	kind: "provider" | "role";
+	/** Shown in the workspace presets bar. Roles never are: they are launched
+	 * from their provider's menu there. */
 	shownInBar: boolean;
-	group: AgentGroupId;
 }
 
-export interface AgentListGroups<T extends AgentLike> {
-	roles: AgentListRow<T>[];
-	providers: AgentListRow<T>[];
-}
-
-/** A role agent runs Claude Code as a named agent (`--agent <role>`). */
-export function isRoleAgent(config: Pick<AgentLike, "args">): boolean {
-	return config.args.some(
-		(arg) => arg === "--agent" || arg.startsWith("--agent="),
-	);
+/** A role is a named variant of a provider agent (Claude › Tester). */
+export function isRole(config: Pick<AgentLike, "parentId">): boolean {
+	return config.parentId != null;
 }
 
 /** Presets linked to an agent. Older rows link by built-in preset id. */
@@ -61,46 +54,59 @@ export function primaryBarPreset<P extends BarPresetLike>(
 }
 
 /**
- * Splits agents into roles and providers. In each group the agents shown in
- * the bar come first, in bar order; the rest keep their configured order.
+ * The agent list: providers, with the ones shown in the bar first in bar
+ * order and the rest in their configured order, each followed by its roles.
+ * A role whose provider is missing is listed as a provider.
  */
-export function groupAgentConfigs<T extends AgentLike>(
+export function buildAgentListRows<T extends AgentLike>(
 	configs: readonly T[],
 	presets: readonly BarPresetLike[],
-): AgentListGroups<T> {
-	const build = (group: AgentGroupId, members: T[]): AgentListRow<T>[] => {
-		const shown: Array<{ row: AgentListRow<T>; rank: number }> = [];
-		const hidden: AgentListRow<T>[] = [];
-		for (const config of members) {
-			const primary = primaryBarPreset(config, presets);
-			if (primary) {
-				shown.push({
-					row: { config, shownInBar: true, group },
-					rank: primary.tabOrder,
-				});
-			} else {
-				hidden.push({ config, shownInBar: false, group });
-			}
+): AgentListRow<T>[] {
+	const ids = new Set(configs.map((config) => config.id));
+	const rolesByParent = new Map<string, T[]>();
+	const providers: T[] = [];
+	for (const config of configs) {
+		if (config.parentId && ids.has(config.parentId)) {
+			const siblings = rolesByParent.get(config.parentId) ?? [];
+			siblings.push(config);
+			rolesByParent.set(config.parentId, siblings);
+		} else {
+			providers.push(config);
 		}
-		// Array.prototype.sort is stable, so ties keep the configured order.
-		shown.sort((a, b) => a.rank - b.rank);
-		return [...shown.map((entry) => entry.row), ...hidden];
+	}
+
+	const shown: Array<{ config: T; rank: number }> = [];
+	const hidden: T[] = [];
+	for (const config of providers) {
+		const primary = primaryBarPreset(config, presets);
+		if (primary) shown.push({ config, rank: primary.tabOrder });
+		else hidden.push(config);
+	}
+	// Array.prototype.sort is stable, so ties keep the configured order.
+	shown.sort((a, b) => a.rank - b.rank);
+
+	const rows: AgentListRow<T>[] = [];
+	const pushProvider = (config: T, shownInBar: boolean) => {
+		rows.push({ config, kind: "provider", shownInBar });
+		for (const role of rolesByParent.get(config.id) ?? []) {
+			rows.push({ config: role, kind: "role", shownInBar: false });
+		}
 	};
-	return {
-		roles: build("roles", configs.filter(isRoleAgent)),
-		providers: build(
-			"providers",
-			configs.filter((config) => !isRoleAgent(config)),
-		),
-	};
+	for (const entry of shown) pushProvider(entry.config, true);
+	for (const config of hidden) pushProvider(config, false);
+	return rows;
 }
 
-/** Rows that can be dragged among each other: same group, same visibility. */
+/** Providers can be dragged among providers with the same bar visibility. */
 export function sameDragBucket(
-	a: Pick<AgentListRow<AgentLike>, "group" | "shownInBar">,
-	b: Pick<AgentListRow<AgentLike>, "group" | "shownInBar">,
+	a: Pick<AgentListRow<AgentLike>, "kind" | "shownInBar">,
+	b: Pick<AgentListRow<AgentLike>, "kind" | "shownInBar">,
 ): boolean {
-	return a.group === b.group && a.shownInBar === b.shownInBar;
+	return (
+		a.kind === "provider" &&
+		b.kind === "provider" &&
+		a.shownInBar === b.shownInBar
+	);
 }
 
 /**
@@ -142,4 +148,13 @@ export function mergeSubsetOrder(
 	const subset = new Set(reorderedSubset);
 	const next = [...reorderedSubset];
 	return allIds.map((id) => (subset.has(id) ? (next.shift() ?? id) : id));
+}
+
+/** Ids of agents that are roles, whose presets the bar does not show. */
+export function roleAgentIds(
+	configs: ReadonlyArray<Pick<AgentLike, "id" | "parentId">>,
+): Set<string> {
+	return new Set(
+		configs.filter((config) => isRole(config)).map((config) => config.id),
+	);
 }

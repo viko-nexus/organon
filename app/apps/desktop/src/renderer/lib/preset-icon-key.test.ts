@@ -19,6 +19,8 @@ function createAgent(
 		resumeArgs: [],
 		env: {},
 		order: 0,
+		parentId: null,
+		roleArgs: [],
 		...rest,
 		forkArgs: rest.forkArgs ?? [],
 	};

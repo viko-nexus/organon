@@ -1,7 +1,8 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import type { HostDb } from "../db";
 import { hostAgentConfigs } from "../db/schema";
 import { resolveDefaultAccountEnv } from "../trpc/router/usage/default-account";
+import { effectiveAgentRow } from "./agent-roles";
 
 export interface ResolvedHostAgentConfig {
 	id: string;
@@ -79,12 +80,28 @@ export function resolveHostAgentConfig(
 		.from(hostAgentConfigs)
 		.where(eq(hostAgentConfigs.id, agent))
 		.get();
-	if (byId) return rowToConfig(byId);
+	if (byId) {
+		// A role launches as its provider with the role's args appended.
+		const parent = byId.parentId
+			? db
+					.select()
+					.from(hostAgentConfigs)
+					.where(eq(hostAgentConfigs.id, byId.parentId))
+					.get()
+			: undefined;
+		return rowToConfig(effectiveAgentRow(byId, parent));
+	}
 
+	// A preset id names the provider, never one of its roles.
 	const byPreset = db
 		.select()
 		.from(hostAgentConfigs)
-		.where(eq(hostAgentConfigs.presetId, agent))
+		.where(
+			and(
+				eq(hostAgentConfigs.presetId, agent),
+				isNull(hostAgentConfigs.parentId),
+			),
+		)
 		.orderBy(asc(hostAgentConfigs.displayOrder))
 		.get();
 	if (byPreset) return rowToConfig(byPreset);

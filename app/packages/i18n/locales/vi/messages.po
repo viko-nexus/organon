@@ -993,6 +993,9 @@ msgstr "{plugin} chưa được cấu hình ứng dụng khách OAuth trên bả
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} không còn được cài đặt."
 
+msgid "{presetName} (default)"
+msgstr "{presetName} (mặc định)"
+
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · chiều cao dòng {0}"
@@ -1575,6 +1578,9 @@ msgstr "Thêm cảm xúc…"
 msgid "Add repository"
 msgstr "Thêm repository"
 
+msgid "Add role"
+msgstr "Thêm vai trò"
+
 msgid "Add script"
 msgstr "Thêm script"
 
@@ -1664,6 +1670,9 @@ msgstr "Đã thêm {key}"
 
 msgid "Added 1 file to {where}"
 msgstr "Đã thêm 1 tệp vào {where}"
+
+msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
+msgstr "Được thêm sau lệnh của {providerLabel}. Áp dụng cài đặt tiếp tục và fork của nó."
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Chỉ thêm vào khi khởi chạy kèm prompt, ví dụ <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -5039,6 +5048,9 @@ msgstr "Xóa dự án"
 msgid "Delete Project…"
 msgstr "Xóa dự án…"
 
+msgid "Delete role"
+msgstr "Xóa vai trò"
+
 msgid "Delete routine"
 msgstr "Xóa quy trình"
 
@@ -5936,6 +5948,9 @@ msgstr "Trình duyệt ngoài"
 msgid "extra ${used} of ${limit}"
 msgstr "dùng thêm ${used} trên ${limit}"
 
+msgid "Extra arguments"
+msgstr "Đối số bổ sung"
+
 msgid "Extra GB-hours"
 msgstr "GB-giờ bổ sung"
 
@@ -5968,6 +5983,9 @@ msgstr "Không thể thêm agent"
 
 msgid "Failed to add member"
 msgstr "Không thể thêm thành viên"
+
+msgid "Failed to add role"
+msgstr "Không thể thêm vai trò"
 
 msgid "Failed to archive automation"
 msgstr "Không thể lưu trữ tự động hóa"
@@ -8847,6 +8865,9 @@ msgstr "Đã cập nhật tên!"
 msgid "Name, email, or team"
 msgstr "Tên, email hoặc nhóm"
 
+msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
+msgstr "Các biến thể có tên của {providerLabel}. Mỗi biến thể chạy lệnh của {providerLabel} với đối số bổ sung riêng và được chọn từ mũi tên cạnh {providerLabel} trên thanh workspace."
+
 msgid "Nameless Foreman"
 msgstr "Quản đốc vô danh"
 
@@ -11189,9 +11210,6 @@ msgstr "Thuộc tính"
 msgid "Provide either id or slug"
 msgstr "Hãy cung cấp id hoặc slug"
 
-msgid "Providers"
-msgstr "Nhà cung cấp"
-
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Việc cấp phát thất bại và sandbox đã bị dỡ bỏ. Không có gì đang chạy và không thể mở workspace này. Hãy tạo cái mới để thử lại."
 
@@ -11776,6 +11794,9 @@ msgstr "Đã gỡ khỏi hàng đợi merge"
 msgid "Removes this agent from this device only."
 msgstr "Chỉ gỡ agent này khỏi thiết bị này."
 
+msgid "Removes this role from {providerLabel} on this device."
+msgstr "Xóa vai trò này khỏi {providerLabel} trên thiết bị này."
+
 msgid "Removing member..."
 msgstr "Đang gỡ thành viên..."
 
@@ -12323,6 +12344,9 @@ msgstr "Tên lửa"
 msgid "Role"
 msgstr "Vai trò"
 
+msgid "Role arguments"
+msgstr "Đối số vai trò"
+
 msgid "Role changed to {newRoleName}"
 msgstr "Đã đổi vai trò thành {newRoleName}"
 
@@ -12330,11 +12354,20 @@ msgstr "Đã đổi vai trò thành {newRoleName}"
 msgid "Role for {0}"
 msgstr "Vai trò của {0}"
 
+msgid "Role name"
+msgstr "Tên vai trò"
+
+msgid "Role of {providerLabel}"
+msgstr "Vai trò của {providerLabel}"
+
 msgid "Role updated"
 msgstr "Đã cập nhật vai trò"
 
 msgid "Roles"
 msgstr "Vai trò"
+
+msgid "Roles of {presetName}"
+msgstr "Vai trò của {presetName}"
 
 msgid "Rotate"
 msgstr "Xoay"
@@ -12381,6 +12414,10 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Chạy lại"
+
+#. placeholder {0}: role.label
+msgid "Run as {0}"
+msgstr "Chạy với vai trò {0}"
 
 msgid "Run automations on data source and comment activity."
 msgstr "Chạy tự động hóa theo hoạt động của nguồn dữ liệu và bình luận."
@@ -12459,6 +12496,9 @@ msgstr "Các agent đang chạy trên hồ sơ này sẽ mất quyền truy cậ
 
 msgid "Running now"
 msgstr "Đang chạy ngay"
+
+msgid "Runs"
+msgstr "Chạy"
 
 msgid "Runs a local command on your machine"
 msgstr "Chạy một lệnh cục bộ trên máy bạn"

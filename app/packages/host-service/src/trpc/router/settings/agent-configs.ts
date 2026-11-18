@@ -6,10 +6,14 @@ import {
 	type HostAgentPreset,
 } from "@organon/shared/host-agent-presets";
 import { TRPCError } from "@trpc/server";
-import { asc, eq, inArray } from "drizzle-orm";
+import { asc, eq, inArray, or } from "drizzle-orm";
 import { z } from "zod";
 import type { HostDb } from "../../../db";
 import { hostAgentConfigs } from "../../../db/schema";
+import {
+	effectiveAgentRow,
+	planLegacyRoleAdoption,
+} from "../../../terminal-agents/agent-roles";
 import { protectedProcedure, router } from "../../index";
 
 const promptTransportSchema = z.enum(["argv", "stdin"]);
@@ -35,6 +39,11 @@ export interface HostAgentConfig {
 	forkArgs: string[];
 	env: Record<string, string>;
 	order: number;
+	/** Set on a role: the provider agent it is a variant of. A role's launch
+	 * fields above are already its provider's, followed by `roleArgs`. */
+	parentId: string | null;
+	/** The args a role adds after its provider's own; empty for providers. */
+	roleArgs: string[];
 }
 
 interface HostAgentConfigRow {
@@ -50,6 +59,7 @@ interface HostAgentConfigRow {
 	forkArgsJson: string;
 	envJson: string;
 	displayOrder: number;
+	parentId: string | null;
 }
 
 function parseArgv(value: string): string[] {
@@ -86,21 +96,74 @@ function parseEnv(value: string): Record<string, string> {
 	return parsed as Record<string, string>;
 }
 
-function toOutput(row: HostAgentConfigRow): HostAgentConfig {
+function toOutput(
+	row: HostAgentConfigRow,
+	parent?: HostAgentConfigRow,
+): HostAgentConfig {
+	const effective = effectiveAgentRow(row, parent);
 	return {
-		id: row.id,
-		presetId: row.presetId,
-		iconId: row.iconId ?? null,
-		label: row.label,
-		command: row.command,
-		args: parseArgv(row.argsJson),
-		promptTransport: row.promptTransport as PromptTransport,
-		promptArgs: parseArgv(row.promptArgsJson),
-		resumeArgs: parseArgv(row.resumeArgsJson),
-		forkArgs: parseArgv(row.forkArgsJson),
-		env: parseEnv(row.envJson),
-		order: row.displayOrder,
+		id: effective.id,
+		presetId: effective.presetId,
+		iconId: effective.iconId ?? null,
+		label: effective.label,
+		command: effective.command,
+		args: parseArgv(effective.argsJson),
+		promptTransport: effective.promptTransport as PromptTransport,
+		promptArgs: parseArgv(effective.promptArgsJson),
+		resumeArgs: parseArgv(effective.resumeArgsJson),
+		forkArgs: parseArgv(effective.forkArgsJson),
+		env: parseEnv(effective.envJson),
+		order: effective.displayOrder,
+		parentId: row.parentId ?? null,
+		roleArgs: row.parentId ? parseArgv(row.argsJson) : [],
 	};
+}
+
+function toOutputs(rows: HostAgentConfigRow[]): HostAgentConfig[] {
+	const byId = new Map(rows.map((row) => [row.id, row]));
+	return rows.map((row) =>
+		toOutput(row, row.parentId ? byId.get(row.parentId) : undefined),
+	);
+}
+
+function getRow(db: HostDb, id: string): HostAgentConfigRow | undefined {
+	return db
+		.select()
+		.from(hostAgentConfigs)
+		.where(eq(hostAgentConfigs.id, id))
+		.get();
+}
+
+/** One row as the API returns it, with its provider merged in for a role. */
+function outputFor(db: HostDb, row: HostAgentConfigRow): HostAgentConfig {
+	return toOutput(row, row.parentId ? getRow(db, row.parentId) : undefined);
+}
+
+/**
+ * Moves custom agents made before roles existed (`--agent` on a provider's
+ * command) under that provider. Idempotent: adopted rows have a parent.
+ */
+function adoptLegacyRoles(
+	db: HostDb,
+	rows: HostAgentConfigRow[],
+): HostAgentConfigRow[] {
+	const plans = planLegacyRoleAdoption(rows);
+	if (plans.length === 0) return rows;
+	const now = Date.now();
+	db.transaction((tx) => {
+		for (const plan of plans) {
+			tx.update(hostAgentConfigs)
+				.set({
+					parentId: plan.parentId,
+					presetId: plan.presetId,
+					argsJson: JSON.stringify(plan.args),
+					updatedAt: now,
+				})
+				.where(eq(hostAgentConfigs.id, plan.id))
+				.run();
+		}
+	});
+	return listOrdered(db);
 }
 
 function rowFromPreset(
@@ -149,7 +212,9 @@ export function seedDefaultsIfEmpty(db: HostDb): HostAgentConfigRow[] {
 
 export function ensurePresetRow(db: HostDb, presetId: string): void {
 	const existing = seedDefaultsIfEmpty(db);
-	if (existing.some((row) => row.presetId === presetId)) return;
+	if (existing.some((row) => row.presetId === presetId && !row.parentId)) {
+		return;
+	}
 	const preset = getPresetById(presetId);
 	if (!preset) return;
 	const nextOrder =
@@ -174,6 +239,8 @@ function backfillPresetForkArgs(
 ): HostAgentConfigRow[] {
 	let changed = false;
 	for (const row of rows) {
+		// A role launches with its provider's fork args; its own are unused.
+		if (row.parentId) continue;
 		if (parseArgv(row.forkArgsJson).length > 0) continue;
 		const preset = getPresetById(row.presetId);
 		if (!preset || preset.forkArgs.length === 0) continue;
@@ -254,6 +321,8 @@ const addInputSchema = z.object({
 	env: envSchema,
 	presetId: z.string().trim().min(1).optional(),
 	iconId: iconIdSchema.optional(),
+	/** Makes the new row a role of this provider; `args` are the role's own. */
+	parentId: z.string().trim().min(1).optional(),
 });
 
 export const agentConfigsRouter = router({
@@ -262,8 +331,11 @@ export const agentConfigsRouter = router({
 	 * on first call when no configs exist.
 	 */
 	list: protectedProcedure.query(({ ctx }) => {
-		const rows = backfillPresetForkArgs(ctx.db, seedDefaultsIfEmpty(ctx.db));
-		return rows.map(toOutput);
+		const rows = adoptLegacyRoles(
+			ctx.db,
+			backfillPresetForkArgs(ctx.db, seedDefaultsIfEmpty(ctx.db)),
+		);
+		return toOutputs(rows);
 	}),
 
 	/**
@@ -280,36 +352,44 @@ export const agentConfigsRouter = router({
 			existing.length === 0
 				? 0
 				: Math.max(...existing.map((row) => row.displayOrder)) + 1;
+		const parent = input.parentId ? getRow(ctx.db, input.parentId) : undefined;
+		if (input.parentId && (!parent || parent.parentId)) {
+			throw new TRPCError({
+				code: "BAD_REQUEST",
+				message: "A role must belong to an existing provider agent",
+			});
+		}
 		const id = randomUUID();
 		ctx.db
 			.insert(hostAgentConfigs)
 			.values({
 				id,
-				presetId: input.presetId ?? "custom",
+				// A role takes its provider's preset, so account env, hooks and
+				// session lookups treat it as that provider.
+				presetId: parent ? parent.presetId : (input.presetId ?? "custom"),
 				iconId: input.iconId ?? null,
 				label: input.label,
-				command: input.command,
+				command: parent ? parent.command : input.command,
 				argsJson: JSON.stringify(input.args),
-				promptTransport: input.promptTransport,
+				promptTransport: parent
+					? parent.promptTransport
+					: input.promptTransport,
 				promptArgsJson: JSON.stringify(input.promptArgs),
 				resumeArgsJson: JSON.stringify(input.resumeArgs),
 				forkArgsJson: JSON.stringify(input.forkArgs),
 				envJson: JSON.stringify(input.env),
+				parentId: parent ? parent.id : null,
 				displayOrder: nextOrder,
 			})
 			.run();
-		const created = ctx.db
-			.select()
-			.from(hostAgentConfigs)
-			.where(eq(hostAgentConfigs.id, id))
-			.get();
+		const created = getRow(ctx.db, id);
 		if (!created) {
 			throw new TRPCError({
 				code: "INTERNAL_SERVER_ERROR",
 				message: "Failed to read back inserted host agent config",
 			});
 		}
-		return toOutput(created);
+		return outputFor(ctx.db, created);
 	}),
 
 	/**
@@ -333,6 +413,20 @@ export const agentConfigsRouter = router({
 				throw new TRPCError({
 					code: "NOT_FOUND",
 					message: `Host agent config not found: ${input.id}`,
+				});
+			}
+			if (
+				existing.parentId &&
+				(input.patch.command !== undefined ||
+					input.patch.promptTransport !== undefined ||
+					input.patch.promptArgs !== undefined ||
+					input.patch.resumeArgs !== undefined ||
+					input.patch.forkArgs !== undefined)
+			) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message:
+						"A role launches with its provider's command; change the provider instead",
 				});
 			}
 			const update: Partial<typeof hostAgentConfigs.$inferInsert> = {
@@ -370,7 +464,7 @@ export const agentConfigsRouter = router({
 					message: "Failed to read back updated host agent config",
 				});
 			}
-			return toOutput(updated);
+			return outputFor(ctx.db, updated);
 		}),
 
 	/**
@@ -393,7 +487,9 @@ export const agentConfigsRouter = router({
 				});
 			}
 
-			const preset = getPresetById(existing.presetId);
+			const preset = existing.parentId
+				? undefined
+				: getPresetById(existing.presetId);
 			if (!preset) {
 				throw new TRPCError({
 					code: "BAD_REQUEST",
@@ -429,10 +525,13 @@ export const agentConfigsRouter = router({
 					message: "Failed to read back restored host agent config",
 				});
 			}
-			return toOutput(restored);
+			return outputFor(ctx.db, restored);
 		}),
 
-	/** Delete a single host agent config by id. Throws NOT_FOUND if missing. */
+	/**
+	 * Delete a single host agent config by id, with its roles when it is a
+	 * provider. Throws NOT_FOUND if missing.
+	 */
 	remove: protectedProcedure
 		.input(z.object({ id: z.string().min(1) }))
 		.mutation(({ ctx, input }) => {
@@ -449,7 +548,12 @@ export const agentConfigsRouter = router({
 			}
 			ctx.db
 				.delete(hostAgentConfigs)
-				.where(eq(hostAgentConfigs.id, input.id))
+				.where(
+					or(
+						eq(hostAgentConfigs.id, input.id),
+						eq(hostAgentConfigs.parentId, input.id),
+					),
+				)
 				.run();
 			return { success: true as const };
 		}),
@@ -490,7 +594,7 @@ export const agentConfigsRouter = router({
 						.run();
 				});
 			});
-			return listOrdered(ctx.db).map(toOutput);
+			return toOutputs(listOrdered(ctx.db));
 		}),
 
 	/**
@@ -521,6 +625,6 @@ export const agentConfigsRouter = router({
 				tx.insert(hostAgentConfigs).values(seeds).run();
 			}
 		});
-		return listOrdered(ctx.db).map(toOutput);
+		return toOutputs(listOrdered(ctx.db));
 	}),
 });

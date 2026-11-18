@@ -993,6 +993,9 @@ msgstr "{plugin} has no OAuth client configured on this deployment yet."
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} is no longer installed."
 
+msgid "{presetName} (default)"
+msgstr "{presetName} (default)"
+
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · {0} line height"
@@ -1575,6 +1578,9 @@ msgstr "Add reaction…"
 msgid "Add repository"
 msgstr "Add repository"
 
+msgid "Add role"
+msgstr "Add role"
+
 msgid "Add script"
 msgstr "Add script"
 
@@ -1664,6 +1670,9 @@ msgstr "Added {key}"
 
 msgid "Added 1 file to {where}"
 msgstr "Added 1 file to {where}"
+
+msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
+msgstr "Added after {providerLabel}'s command. Its resume and fork settings apply."
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -5039,6 +5048,9 @@ msgstr "Delete project"
 msgid "Delete Project…"
 msgstr "Delete Project…"
 
+msgid "Delete role"
+msgstr "Delete role"
+
 msgid "Delete routine"
 msgstr "Delete routine"
 
@@ -5936,6 +5948,9 @@ msgstr "External Browser"
 msgid "extra ${used} of ${limit}"
 msgstr "extra ${used} of ${limit}"
 
+msgid "Extra arguments"
+msgstr "Extra arguments"
+
 msgid "Extra GB-hours"
 msgstr "Extra GB-hours"
 
@@ -5968,6 +5983,9 @@ msgstr "Failed to add agent"
 
 msgid "Failed to add member"
 msgstr "Failed to add member"
+
+msgid "Failed to add role"
+msgstr "Failed to add role"
 
 msgid "Failed to archive automation"
 msgstr "Failed to archive automation"
@@ -8847,6 +8865,9 @@ msgstr "Name updated!"
 msgid "Name, email, or team"
 msgstr "Name, email, or team"
 
+msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
+msgstr "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
+
 msgid "Nameless Foreman"
 msgstr "Nameless Foreman"
 
@@ -11189,9 +11210,6 @@ msgstr "Properties"
 msgid "Provide either id or slug"
 msgstr "Provide either id or slug"
 
-msgid "Providers"
-msgstr "Providers"
-
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 
@@ -11776,6 +11794,9 @@ msgstr "Removed from the merge queue"
 msgid "Removes this agent from this device only."
 msgstr "Removes this agent from this device only."
 
+msgid "Removes this role from {providerLabel} on this device."
+msgstr "Removes this role from {providerLabel} on this device."
+
 msgid "Removing member..."
 msgstr "Removing member..."
 
@@ -12323,6 +12344,9 @@ msgstr "Rocket"
 msgid "Role"
 msgstr "Role"
 
+msgid "Role arguments"
+msgstr "Role arguments"
+
 msgid "Role changed to {newRoleName}"
 msgstr "Role changed to {newRoleName}"
 
@@ -12330,11 +12354,20 @@ msgstr "Role changed to {newRoleName}"
 msgid "Role for {0}"
 msgstr "Role for {0}"
 
+msgid "Role name"
+msgstr "Role name"
+
+msgid "Role of {providerLabel}"
+msgstr "Role of {providerLabel}"
+
 msgid "Role updated"
 msgstr "Role updated"
 
 msgid "Roles"
 msgstr "Roles"
+
+msgid "Roles of {presetName}"
+msgstr "Roles of {presetName}"
 
 msgid "Rotate"
 msgstr "Rotate"
@@ -12381,6 +12414,10 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Run again"
+
+#. placeholder {0}: role.label
+msgid "Run as {0}"
+msgstr "Run as {0}"
 
 msgid "Run automations on data source and comment activity."
 msgstr "Run automations on data source and comment activity."
@@ -12459,6 +12496,9 @@ msgstr "Running agents on this profile lose access."
 
 msgid "Running now"
 msgstr "Running now"
+
+msgid "Runs"
+msgstr "Runs"
 
 msgid "Runs a local command on your machine"
 msgstr "Runs a local command on your machine"

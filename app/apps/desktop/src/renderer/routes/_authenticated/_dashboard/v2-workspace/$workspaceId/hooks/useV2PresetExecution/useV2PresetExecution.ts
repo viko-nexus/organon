@@ -130,17 +130,24 @@ export function useV2PresetExecution({
 		enabled: !!activeHostUrl,
 	});
 	const isAgentPresetEnabled = useIsAgentPresetEnabled();
-	const allPresets = useMemo(
-		() =>
-			storedPresets.filter((preset) =>
+	const allPresets = useMemo(() => {
+		// A role is launched from its provider's preset in the bar; presets
+		// that link a role directly (made before roles existed) are left out.
+		const roleIds = new Set(
+			(unfilteredAgents ?? [])
+				.filter((agent) => agent.parentId)
+				.map((agent) => agent.id),
+		);
+		return storedPresets.filter(
+			(preset) =>
+				!(preset.agentId && roleIds.has(preset.agentId)) &&
 				isLinkedPresetLaunchable(
 					preset,
 					unfilteredAgents,
 					isAgentPresetEnabled,
 				),
-			),
-		[storedPresets, unfilteredAgents, isAgentPresetEnabled],
-	);
+		);
+	}, [storedPresets, unfilteredAgents, isAgentPresetEnabled]);
 
 	const matchedPresets = useMemo(
 		() => filterMatchingPresetsForProject(allPresets, projectId),

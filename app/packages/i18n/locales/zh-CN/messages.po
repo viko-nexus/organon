@@ -993,6 +993,9 @@ msgstr "此部署尚未为 {plugin} 配置 OAuth 客户端。"
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} 已不再安装。"
 
+msgid "{presetName} (default)"
+msgstr "{presetName}（默认）"
+
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · 行高{0}"
@@ -1575,6 +1578,9 @@ msgstr "添加回应…"
 msgid "Add repository"
 msgstr "添加仓库"
 
+msgid "Add role"
+msgstr "添加角色"
+
 msgid "Add script"
 msgstr "添加脚本"
 
@@ -1664,6 +1670,9 @@ msgstr "已添加 {key}"
 
 msgid "Added 1 file to {where}"
 msgstr "已向{where}添加1个文件"
+
+msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
+msgstr "追加在 {providerLabel} 的命令之后。沿用其恢复和分叉设置。"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "仅在带提示词启动时添加，例如<0>--</0>、<1>--prompt</1>、<2>-i</2>。"
@@ -5039,6 +5048,9 @@ msgstr "删除项目"
 msgid "Delete Project…"
 msgstr "删除项目…"
 
+msgid "Delete role"
+msgstr "删除角色"
+
 msgid "Delete routine"
 msgstr "删除例行任务"
 
@@ -5936,6 +5948,9 @@ msgstr "外部浏览器"
 msgid "extra ${used} of ${limit}"
 msgstr "额外用量${used}/${limit}"
 
+msgid "Extra arguments"
+msgstr "额外参数"
+
 msgid "Extra GB-hours"
 msgstr "额外 GB 小时"
 
@@ -5968,6 +5983,9 @@ msgstr "添加智能体失败"
 
 msgid "Failed to add member"
 msgstr "添加成员失败"
+
+msgid "Failed to add role"
+msgstr "添加角色失败"
 
 msgid "Failed to archive automation"
 msgstr "无法归档自动化"
@@ -8847,6 +8865,9 @@ msgstr "姓名已更新！"
 msgid "Name, email, or team"
 msgstr "姓名、邮箱或团队"
 
+msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
+msgstr "{providerLabel} 的命名变体。每个变体都以自己的额外参数运行 {providerLabel} 的命令，可通过工作区栏中 {providerLabel} 旁的箭头选择。"
+
 msgid "Nameless Foreman"
 msgstr "无名工头"
 
@@ -11189,9 +11210,6 @@ msgstr "属性"
 msgid "Provide either id or slug"
 msgstr "请提供id或slug"
 
-msgid "Providers"
-msgstr "提供方"
-
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "预配失败，沙箱已被销毁。当前没有任何进程在运行，此工作区也无法打开。请新建一个再试。"
 
@@ -11776,6 +11794,9 @@ msgstr "已移出合并队列"
 msgid "Removes this agent from this device only."
 msgstr "仅从此设备上移除该智能体。"
 
+msgid "Removes this role from {providerLabel} on this device."
+msgstr "在此设备上从 {providerLabel} 中移除此角色。"
+
 msgid "Removing member..."
 msgstr "正在移除成员..."
 
@@ -12323,6 +12344,9 @@ msgstr "火箭"
 msgid "Role"
 msgstr "角色"
 
+msgid "Role arguments"
+msgstr "角色参数"
+
 msgid "Role changed to {newRoleName}"
 msgstr "角色已更改为{newRoleName}"
 
@@ -12330,11 +12354,20 @@ msgstr "角色已更改为{newRoleName}"
 msgid "Role for {0}"
 msgstr "{0} 的角色"
 
+msgid "Role name"
+msgstr "角色名称"
+
+msgid "Role of {providerLabel}"
+msgstr "{providerLabel} 的角色"
+
 msgid "Role updated"
 msgstr "角色已更新"
 
 msgid "Roles"
 msgstr "角色"
+
+msgid "Roles of {presetName}"
+msgstr "{presetName} 的角色"
 
 msgid "Rotate"
 msgstr "旋转"
@@ -12381,6 +12414,10 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "重新运行"
+
+#. placeholder {0}: role.label
+msgid "Run as {0}"
+msgstr "以 {0} 运行"
 
 msgid "Run automations on data source and comment activity."
 msgstr "在数据源和评论活动上运行自动化。"
@@ -12459,6 +12496,9 @@ msgstr "使用此配置文件运行中的智能体将失去访问权限。"
 
 msgid "Running now"
 msgstr "正在运行"
+
+msgid "Runs"
+msgstr "运行"
 
 msgid "Runs a local command on your machine"
 msgstr "在你的机器上运行本地命令"

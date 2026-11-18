@@ -33,7 +33,9 @@ import {
 	type CreateCustomAgentInput,
 	NewCustomAgentDetail,
 } from "./components/NewCustomAgentDetail";
-import { linkedPresets, planBarMove } from "./utils/agent-list-groups";
+import { ProviderRoles } from "./components/ProviderRoles";
+import { RoleDetail } from "./components/RoleDetail";
+import { isRole, linkedPresets, planBarMove } from "./utils/agent-list-groups";
 
 const KNOWN_PRESETS: HostAgentPreset[] = HOST_AGENT_PRESETS.map((preset) => ({
 	...preset,
@@ -365,6 +367,15 @@ export function V2AgentsSettings({
 
 	const selectedAgent = configs.find((c) => c.id === selectedAgentId) ?? null;
 
+	const selectAgent = (id: string) => {
+		setSelectedAgentId(id);
+		setIsCreating(false);
+		void navigate({
+			to: "/settings/agents/$agentId",
+			params: { agentId: id },
+		});
+	};
+
 	if (configsQuery.isError) {
 		return (
 			<div className="p-6 text-sm text-destructive">
@@ -387,14 +398,7 @@ export function V2AgentsSettings({
 					configs={configs}
 					presets={addablePresets}
 					selectedAgentId={selectedAgentId}
-					onSelectAgent={(id) => {
-						setSelectedAgentId(id);
-						setIsCreating(false);
-						void navigate({
-							to: "/settings/agents/$agentId",
-							params: { agentId: id },
-						});
-					}}
+					onSelectAgent={selectAgent}
 					onAddAgent={(preset) => addMutation.mutate(preset)}
 					onCreateCustomAgent={() => setIsCreating(true)}
 					onReorder={(ids) => reorderMutation.mutate(ids)}
@@ -413,27 +417,60 @@ export function V2AgentsSettings({
 						onCancel={() => setIsCreating(false)}
 						isSubmitting={addCustomMutation.isPending}
 					/>
-				) : selectedAgent ? (
-					<AgentDetail
+				) : selectedAgent && isRole(selectedAgent) ? (
+					<RoleDetail
 						key={selectedAgent.id}
 						config={selectedAgent}
-						description={
-							DESCRIPTION_BY_PRESET_ID.get(selectedAgent.presetId) ??
-							t({
-								message: "Terminal agent launch configuration",
-							})
+						provider={
+							configs.find((c) => c.id === selectedAgent.parentId) ?? null
 						}
 						onChanged={(updated) => {
 							updateCachedConfig(updated);
-							syncLinkedPresetSnapshots(updated);
 							invalidate();
 						}}
 						onDeleted={() => {
-							setSelectedAgentId(null);
-							void navigate({ to: "/settings/agents" });
+							const providerId = selectedAgent.parentId;
 							invalidate();
+							if (providerId) selectAgent(providerId);
+							else {
+								setSelectedAgentId(null);
+								void navigate({ to: "/settings/agents" });
+							}
 						}}
 					/>
+				) : selectedAgent ? (
+					<>
+						<AgentDetail
+							key={selectedAgent.id}
+							config={selectedAgent}
+							description={
+								DESCRIPTION_BY_PRESET_ID.get(selectedAgent.presetId) ??
+								t({
+									message: "Terminal agent launch configuration",
+								})
+							}
+							onChanged={(updated) => {
+								updateCachedConfig(updated);
+								syncLinkedPresetSnapshots(updated);
+								invalidate();
+							}}
+							onDeleted={() => {
+								setSelectedAgentId(null);
+								void navigate({ to: "/settings/agents" });
+								invalidate();
+							}}
+						/>
+						<ProviderRoles
+							key={`roles-${selectedAgent.id}`}
+							provider={selectedAgent}
+							roles={configs.filter((c) => c.parentId === selectedAgent.id)}
+							onSelectRole={selectAgent}
+							onAdded={(role) => {
+								invalidate();
+								selectAgent(role.id);
+							}}
+						/>
+					</>
 				) : (
 					<EmptyState />
 				)}

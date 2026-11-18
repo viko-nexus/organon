@@ -215,6 +215,10 @@ export const hostAgentConfigs = sqliteTable(
 		// Args that fork a previous session into a new provider session id.
 		forkArgsJson: text("fork_args_json").notNull().default("[]"),
 		envJson: text("env_json").notNull().default("{}"),
+		// Set on a role: a named variant of another agent (its provider). A
+		// role launches with the provider's command and args, then its own
+		// `argsJson`; its other launch columns are ignored.
+		parentId: text("parent_id"),
 		displayOrder: integer("display_order").notNull(),
 		createdAt: integer("created_at")
 			.notNull()

@@ -993,6 +993,9 @@ msgstr "Для {plugin} в этом развёртывании ещё не на�
 msgid "{plugin} is no longer installed."
 msgstr "{plugin} больше не установлен."
 
+msgid "{presetName} (default)"
+msgstr "{presetName} (по умолчанию)"
+
 #. placeholder {0}: Number(previewLineHeight.toFixed(2))
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · высота строки {0}"
@@ -1575,6 +1578,9 @@ msgstr "Добавить реакцию…"
 msgid "Add repository"
 msgstr "Добавить репозиторий"
 
+msgid "Add role"
+msgstr "Добавить роль"
+
 msgid "Add script"
 msgstr "Добавить скрипт"
 
@@ -1664,6 +1670,9 @@ msgstr "{key} добавлено"
 
 msgid "Added 1 file to {where}"
 msgstr "В {where} добавлен 1 файл"
+
+msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
+msgstr "Добавляются после команды {providerLabel}. Действуют её настройки возобновления и форка."
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Добавляются только при запуске с промптом, например, <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -5039,6 +5048,9 @@ msgstr "Удалить проект"
 msgid "Delete Project…"
 msgstr "Удалить проект…"
 
+msgid "Delete role"
+msgstr "Удалить роль"
+
 msgid "Delete routine"
 msgstr "Удалить рутину"
 
@@ -5936,6 +5948,9 @@ msgstr "Внешний браузер"
 msgid "extra ${used} of ${limit}"
 msgstr "сверх лимита ${used} из ${limit}"
 
+msgid "Extra arguments"
+msgstr "Дополнительные аргументы"
+
 msgid "Extra GB-hours"
 msgstr "Дополнительные ГБ-часы"
 
@@ -5968,6 +5983,9 @@ msgstr "Не удалось добавить агента"
 
 msgid "Failed to add member"
 msgstr "Не удалось добавить участника"
+
+msgid "Failed to add role"
+msgstr "Не удалось добавить роль"
 
 msgid "Failed to archive automation"
 msgstr "Не удалось архивировать автоматизацию"
@@ -8847,6 +8865,9 @@ msgstr "Имя обновлено!"
 msgid "Name, email, or team"
 msgstr "Имя, email или команда"
 
+msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
+msgstr "Именованные варианты {providerLabel}. Каждый запускает команду {providerLabel} со своими дополнительными аргументами и выбирается стрелкой рядом с {providerLabel} на панели рабочей области."
+
 msgid "Nameless Foreman"
 msgstr "Безымянный бригадир"
 
@@ -11189,9 +11210,6 @@ msgstr "Свойства"
 msgid "Provide either id or slug"
 msgstr "Укажите id или slug"
 
-msgid "Providers"
-msgstr "Провайдеры"
-
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Создание не удалось, песочница снесена. Ничего не работает, и эту рабочую область нельзя открыть. Создайте новую, чтобы попробовать снова."
 
@@ -11776,6 +11794,9 @@ msgstr "Убрано из очереди объединения"
 msgid "Removes this agent from this device only."
 msgstr "Удаляет этого агента только с этого устройства."
 
+msgid "Removes this role from {providerLabel} on this device."
+msgstr "Удаляет эту роль из {providerLabel} на этом устройстве."
+
 msgid "Removing member..."
 msgstr "Удаление участника..."
 
@@ -12323,6 +12344,9 @@ msgstr "Ракета"
 msgid "Role"
 msgstr "Роль"
 
+msgid "Role arguments"
+msgstr "Аргументы роли"
+
 msgid "Role changed to {newRoleName}"
 msgstr "Роль изменена на {newRoleName}"
 
@@ -12330,11 +12354,20 @@ msgstr "Роль изменена на {newRoleName}"
 msgid "Role for {0}"
 msgstr "Роль для {0}"
 
+msgid "Role name"
+msgstr "Название роли"
+
+msgid "Role of {providerLabel}"
+msgstr "Роль {providerLabel}"
+
 msgid "Role updated"
 msgstr "Роль обновлена"
 
 msgid "Roles"
 msgstr "Роли"
+
+msgid "Roles of {presetName}"
+msgstr "Роли {presetName}"
 
 msgid "Rotate"
 msgstr "Повернуть"
@@ -12381,6 +12414,10 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Запустить снова"
+
+#. placeholder {0}: role.label
+msgid "Run as {0}"
+msgstr "Запустить как {0}"
 
 msgid "Run automations on data source and comment activity."
 msgstr "Запускайте автоматизации по активности в источниках данных и комментариях."
@@ -12459,6 +12496,9 @@ msgstr "Работающие агенты этого профиля потеря
 
 msgid "Running now"
 msgstr "Запускается"
+
+msgid "Runs"
+msgstr "Запускает"
 
 msgid "Runs a local command on your machine"
 msgstr "Запускает локальную команду на вашей машине"
