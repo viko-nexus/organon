@@ -109,4 +109,7 @@ webhook section.
         after the fix a "Run now" appeared in the open run history without a reload.
       - Cleanup: the three workspaces were deleted from the sidebar with their branches, and the
         automation archived and deleted; the automation tables are empty again.
-- [ ] 7. Decision entry, roadmap tick, build and install.
+- [x] 7. Decision entry, roadmap tick, build and install. Done 2026-11-18: D-18 in `3bf01150d`;
+      built from `feat/system-usage` (this branch plus the sidebar usage meters) and installed to
+      `/Applications/Organon.app`; the installed app answers `automation.list` and accepts the
+      nudge socket (HTTP 101).
