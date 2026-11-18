@@ -4155,6 +4155,9 @@ msgstr "Could not load plugins. Check your connection and try again."
 msgid "Could not open {name}"
 msgstr "Could not open {name}"
 
+msgid "Could not open the project folder: {reason}"
+msgstr "Could not open the project folder: {reason}"
+
 #. placeholder {0}: params?.remote
 #. placeholder {1}: params?.branch
 #. placeholder {2}: params?.remote
@@ -7145,6 +7148,9 @@ msgstr "Hide text"
 
 msgid "Hide workspace activity"
 msgstr "Hide workspace activity"
+
+msgid "Hide workspaces of {projectName}"
+msgstr "Hide workspaces of {projectName}"
 
 msgid "High"
 msgstr "High"
@@ -13444,6 +13450,9 @@ msgstr "Show usage in sidebar"
 
 msgid "Show workspace activity"
 msgstr "Show workspace activity"
+
+msgid "Show workspaces of {projectName}"
+msgstr "Show workspaces of {projectName}"
 
 msgid "Shown in launchers and this list."
 msgstr "Shown in launchers and this list."

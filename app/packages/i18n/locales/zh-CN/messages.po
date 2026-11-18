@@ -4155,6 +4155,9 @@ msgstr "无法加载插件。请检查网络连接后重试。"
 msgid "Could not open {name}"
 msgstr "无法打开 {name}"
 
+msgid "Could not open the project folder: {reason}"
+msgstr "无法打开项目文件夹：{reason}"
+
 #. placeholder {0}: params?.remote
 #. placeholder {1}: params?.branch
 #. placeholder {2}: params?.remote
@@ -7145,6 +7148,9 @@ msgstr "隐藏文本"
 
 msgid "Hide workspace activity"
 msgstr "隐藏工作区动态"
+
+msgid "Hide workspaces of {projectName}"
+msgstr "隐藏 {projectName} 的工作区"
 
 msgid "High"
 msgstr "高"
@@ -13444,6 +13450,9 @@ msgstr "在侧边栏显示使用情况"
 
 msgid "Show workspace activity"
 msgstr "显示工作区动态"
+
+msgid "Show workspaces of {projectName}"
+msgstr "显示 {projectName} 的工作区"
 
 msgid "Shown in launchers and this list."
 msgstr "会显示在启动器和此列表中。"

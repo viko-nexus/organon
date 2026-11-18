@@ -4155,6 +4155,9 @@ msgstr "플러그인을 불러오지 못했습니다. 연결을 확인하고 다
 msgid "Could not open {name}"
 msgstr "{name}을(를) 열 수 없습니다"
 
+msgid "Could not open the project folder: {reason}"
+msgstr "프로젝트 폴더를 열 수 없습니다: {reason}"
+
 #. placeholder {0}: params?.remote
 #. placeholder {1}: params?.branch
 #. placeholder {2}: params?.remote
@@ -7145,6 +7148,9 @@ msgstr "텍스트 숨기기"
 
 msgid "Hide workspace activity"
 msgstr "워크스페이스 활동 숨기기"
+
+msgid "Hide workspaces of {projectName}"
+msgstr "{projectName}의 워크스페이스 숨기기"
 
 msgid "High"
 msgstr "높음"
@@ -13444,6 +13450,9 @@ msgstr "사이드바에 사용량 표시"
 
 msgid "Show workspace activity"
 msgstr "워크스페이스 활동 표시"
+
+msgid "Show workspaces of {projectName}"
+msgstr "{projectName}의 워크스페이스 표시"
 
 msgid "Shown in launchers and this list."
 msgstr "실행기와 이 목록에 표시됩니다."

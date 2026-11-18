@@ -4155,6 +4155,9 @@ msgstr "Plugins konnten nicht geladen werden. Prüfe deine Verbindung und versuc
 msgid "Could not open {name}"
 msgstr "{name} konnte nicht geöffnet werden"
 
+msgid "Could not open the project folder: {reason}"
+msgstr "Projektordner konnte nicht geöffnet werden: {reason}"
+
 #. placeholder {0}: params?.remote
 #. placeholder {1}: params?.branch
 #. placeholder {2}: params?.remote
@@ -7145,6 +7148,9 @@ msgstr "Text ausblenden"
 
 msgid "Hide workspace activity"
 msgstr "Arbeitsbereichsaktivität ausblenden"
+
+msgid "Hide workspaces of {projectName}"
+msgstr "Arbeitsbereiche von {projectName} ausblenden"
 
 msgid "High"
 msgstr "Hoch"
@@ -13444,6 +13450,9 @@ msgstr "Nutzung in der Seitenleiste anzeigen"
 
 msgid "Show workspace activity"
 msgstr "Arbeitsbereichsaktivität anzeigen"
+
+msgid "Show workspaces of {projectName}"
+msgstr "Arbeitsbereiche von {projectName} anzeigen"
 
 msgid "Shown in launchers and this list."
 msgstr "Wird in Startern und in dieser Liste angezeigt."

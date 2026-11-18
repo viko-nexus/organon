@@ -4155,6 +4155,9 @@ msgstr "Tidak dapat memuat plugin. Periksa koneksi Anda dan coba lagi."
 msgid "Could not open {name}"
 msgstr "Tidak bisa membuka {name}"
 
+msgid "Could not open the project folder: {reason}"
+msgstr "Gagal membuka folder project: {reason}"
+
 #. placeholder {0}: params?.remote
 #. placeholder {1}: params?.branch
 #. placeholder {2}: params?.remote
@@ -7145,6 +7148,9 @@ msgstr "Sembunyikan teks"
 
 msgid "Hide workspace activity"
 msgstr "Sembunyikan aktivitas workspace"
+
+msgid "Hide workspaces of {projectName}"
+msgstr "Sembunyikan workspace {projectName}"
 
 msgid "High"
 msgstr "Tinggi"
@@ -13444,6 +13450,9 @@ msgstr "Tampilkan penggunaan di sidebar"
 
 msgid "Show workspace activity"
 msgstr "Tampilkan aktivitas workspace"
+
+msgid "Show workspaces of {projectName}"
+msgstr "Tampilkan workspace {projectName}"
 
 msgid "Shown in launchers and this list."
 msgstr "Ditampilkan di peluncur dan daftar ini."

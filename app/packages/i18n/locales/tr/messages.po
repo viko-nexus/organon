@@ -4155,6 +4155,9 @@ msgstr "Eklentiler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."
 msgid "Could not open {name}"
 msgstr "{name} açılamadı"
 
+msgid "Could not open the project folder: {reason}"
+msgstr "Proje klasörü açılamadı: {reason}"
+
 #. placeholder {0}: params?.remote
 #. placeholder {1}: params?.branch
 #. placeholder {2}: params?.remote
@@ -7145,6 +7148,9 @@ msgstr "Metni gizle"
 
 msgid "Hide workspace activity"
 msgstr "Çalışma alanı etkinliğini gizle"
+
+msgid "Hide workspaces of {projectName}"
+msgstr "{projectName} çalışma alanlarını gizle"
 
 msgid "High"
 msgstr "Yüksek"
@@ -13444,6 +13450,9 @@ msgstr "Kenar çubuğunda kullanımı göster"
 
 msgid "Show workspace activity"
 msgstr "Çalışma alanı etkinliğini göster"
+
+msgid "Show workspaces of {projectName}"
+msgstr "{projectName} çalışma alanlarını göster"
 
 msgid "Shown in launchers and this list."
 msgstr "Başlatıcılarda ve bu listede gösterilir."

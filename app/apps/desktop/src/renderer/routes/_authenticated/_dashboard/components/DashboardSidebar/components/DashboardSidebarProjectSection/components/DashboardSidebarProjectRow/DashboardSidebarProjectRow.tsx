@@ -20,6 +20,9 @@ interface DashboardSidebarProjectRowProps
 	/** Absent when the name is not the user's to change. */
 	onStartRename?: () => void;
 	onToggleCollapse: () => void;
+	/** Opens the project folder; false when the project has none here, and
+	 * the row then toggles its workspace list instead. */
+	onOpenFolder?: () => boolean;
 	onNewWorkspace: () => void;
 }
 
@@ -40,6 +43,7 @@ export const DashboardSidebarProjectRow = forwardRef<
 			onCancelRename,
 			onStartRename,
 			onToggleCollapse,
+			onOpenFolder,
 			onNewWorkspace,
 			className,
 			...props
@@ -47,13 +51,16 @@ export const DashboardSidebarProjectRow = forwardRef<
 		ref,
 	) => {
 		const { t } = useLingui();
+		const activate = () => {
+			if (!onOpenFolder?.()) onToggleCollapse();
+		};
 		return (
 			// biome-ignore lint/a11y/noStaticElementInteractions: The header acts as a single toggle target in view mode while preserving nested inline controls.
 			<div
 				ref={ref}
 				role={isRenaming ? undefined : "button"}
 				tabIndex={isRenaming ? undefined : 0}
-				onClick={isRenaming ? undefined : onToggleCollapse}
+				onClick={isRenaming ? undefined : activate}
 				onDoubleClick={isRenaming ? undefined : onStartRename}
 				onKeyDown={
 					isRenaming
@@ -61,7 +68,7 @@ export const DashboardSidebarProjectRow = forwardRef<
 						: (event) => {
 								if (event.key === "Enter" || event.key === " ") {
 									event.preventDefault();
-									onToggleCollapse();
+									activate();
 								}
 							}
 				}
@@ -73,7 +80,23 @@ export const DashboardSidebarProjectRow = forwardRef<
 				{...props}
 			>
 				<div className="flex min-w-0 flex-1 items-center gap-2">
-					<div className="flex size-4 shrink-0 items-center justify-center">
+					<button
+						type="button"
+						tabIndex={isRenaming ? -1 : 0}
+						onClick={(event) => {
+							event.stopPropagation();
+							onToggleCollapse();
+						}}
+						onKeyDown={(event) => event.stopPropagation()}
+						onDoubleClick={(event) => event.stopPropagation()}
+						aria-expanded={!isCollapsed}
+						aria-label={
+							isCollapsed
+								? t({ message: `Show workspaces of ${projectName}` })
+								: t({ message: `Hide workspaces of ${projectName}` })
+						}
+						className="flex size-4 shrink-0 items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+					>
 						<ProjectThumbnail
 							projectName={projectName}
 							iconUrl={iconUrl}
@@ -86,7 +109,7 @@ export const DashboardSidebarProjectRow = forwardRef<
 								!isCollapsed && "rotate-90",
 							)}
 						/>
-					</div>
+					</button>
 					{isRenaming ? (
 						<RenameInput
 							value={renameValue}

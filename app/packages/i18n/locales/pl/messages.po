@@ -4155,6 +4155,9 @@ msgstr "Nie udało się wczytać wtyczek. Sprawdź połączenie i spróbuj ponow
 msgid "Could not open {name}"
 msgstr "Nie udało się otworzyć {name}"
 
+msgid "Could not open the project folder: {reason}"
+msgstr "Nie udało się otworzyć folderu projektu: {reason}"
+
 #. placeholder {0}: params?.remote
 #. placeholder {1}: params?.branch
 #. placeholder {2}: params?.remote
@@ -7145,6 +7148,9 @@ msgstr "Ukryj tekst"
 
 msgid "Hide workspace activity"
 msgstr "Ukryj aktywność obszaru roboczego"
+
+msgid "Hide workspaces of {projectName}"
+msgstr "Ukryj obszary robocze projektu {projectName}"
 
 msgid "High"
 msgstr "Wysoki"
@@ -13444,6 +13450,9 @@ msgstr "Pokaż użycie na pasku bocznym"
 
 msgid "Show workspace activity"
 msgstr "Pokaż aktywność obszaru roboczego"
+
+msgid "Show workspaces of {projectName}"
+msgstr "Pokaż obszary robocze projektu {projectName}"
 
 msgid "Shown in launchers and this list."
 msgstr "Widoczna w launcherach i na tej liście."

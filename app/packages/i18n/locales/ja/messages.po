@@ -4155,6 +4155,9 @@ msgstr "プラグインを読み込めませんでした。接続を確認して
 msgid "Could not open {name}"
 msgstr "{name} を開けませんでした"
 
+msgid "Could not open the project folder: {reason}"
+msgstr "プロジェクトフォルダーを開けませんでした: {reason}"
+
 #. placeholder {0}: params?.remote
 #. placeholder {1}: params?.branch
 #. placeholder {2}: params?.remote
@@ -7145,6 +7148,9 @@ msgstr "テキストを隠す"
 
 msgid "Hide workspace activity"
 msgstr "ワークスペースのアクティビティを隠す"
+
+msgid "Hide workspaces of {projectName}"
+msgstr "{projectName} のワークスペースを隠す"
 
 msgid "High"
 msgstr "高"
@@ -13444,6 +13450,9 @@ msgstr "サイドバーに使用状況を表示"
 
 msgid "Show workspace activity"
 msgstr "ワークスペースのアクティビティを表示"
+
+msgid "Show workspaces of {projectName}"
+msgstr "{projectName} のワークスペースを表示"
 
 msgid "Shown in launchers and this list."
 msgstr "ランチャーとこの一覧に表示されます。"

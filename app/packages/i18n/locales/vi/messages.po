@@ -4155,6 +4155,9 @@ msgstr "Không tải được plugin. Hãy kiểm tra kết nối và thử lạ
 msgid "Could not open {name}"
 msgstr "Không thể mở {name}"
 
+msgid "Could not open the project folder: {reason}"
+msgstr "Không mở được thư mục dự án: {reason}"
+
 #. placeholder {0}: params?.remote
 #. placeholder {1}: params?.branch
 #. placeholder {2}: params?.remote
@@ -7145,6 +7148,9 @@ msgstr "Ẩn văn bản"
 
 msgid "Hide workspace activity"
 msgstr "Ẩn hoạt động của workspace"
+
+msgid "Hide workspaces of {projectName}"
+msgstr "Ẩn các không gian làm việc của {projectName}"
 
 msgid "High"
 msgstr "Cao"
@@ -13444,6 +13450,9 @@ msgstr "Hiện mức sử dụng trên thanh bên"
 
 msgid "Show workspace activity"
 msgstr "Hiện hoạt động của workspace"
+
+msgid "Show workspaces of {projectName}"
+msgstr "Hiện các không gian làm việc của {projectName}"
 
 msgid "Shown in launchers and this list."
 msgstr "Hiển thị trong trình khởi chạy và danh sách này."

@@ -76,6 +76,7 @@ import { useDefaultBrowserUrl } from "./hooks/useDefaultBrowserUrl";
 import { useDefaultContextMenuActions } from "./hooks/useDefaultContextMenuActions";
 import { useDefaultPaneActions } from "./hooks/useDefaultPaneActions";
 import { useDiffPaneTarget } from "./hooks/useDiffPaneTarget";
+import { useFilesPaneIntentOpener } from "./hooks/useFilesPaneIntentOpener";
 import { useOpenNewTabWhenRightPaneOpensEmpty } from "./hooks/useOpenNewTabWhenRightPaneOpensEmpty";
 import { usePaneAreaMoveActions } from "./hooks/usePaneAreaMoveActions";
 import { usePaneRegistry } from "./hooks/usePaneRegistry";
@@ -518,6 +519,10 @@ function V2WorkspaceContent() {
 		workspaceId,
 		isLayoutReady,
 		openPullRequestPane,
+	});
+	useFilesPaneIntentOpener({
+		workspaceId,
+		isLayoutReady: isLayoutReady && isRightLayoutReady,
 	});
 	const hostTarget = useWorkspaceHostTarget(workspaceId);
 	const isSandbox =
