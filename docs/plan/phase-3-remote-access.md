@@ -1,0 +1,73 @@
+# Phase 3 · Remote access
+
+**Status:** planned 2026-11-18 (decision D-19), branch `feat/remote-access`. Paths in `app/` are
+relative to `app/`.
+
+## Goal
+
+1. From another computer, the owner uses this laptop's Organon as if sitting at it: macOS Screen
+   Sharing over a private network, nothing opened to the Internet.
+2. The private network is **Cloudflare Mesh** by default. **Tailscale** is the other choice, picked
+   in Organon's settings.
+3. Organon's settings show whether this Mac is reachable: the network, this Mac's address on it,
+   Screen Sharing on or off, and a switch that keeps the Mac awake while it is plugged in.
+
+Not in this phase: a desktop Organon on another machine that connects to this laptop's host
+service directly (the old plan, option D). It needs remote-host support in the app and stays a
+later option if Screen Sharing is not enough. Phone access stays with Claude Code Remote Control.
+
+## Findings (2026-11-18)
+
+- This laptop moves between networks, so its LAN address changes (now `192.168.1.x`). A tunnel route
+  to that address would break; Mesh gives each enrolled device its own address instead
+  ([device-to-device guide](https://developers.cloudflare.com/cloudflare-one/setup/replace-vpn/device-to-device)).
+- Tailscale is already running here with address `100.111.203.63` and a route for `100.64.0.0/10`.
+  Cloudflare Mesh's default device range `100.96.0.0/12` lies inside it, so the Mesh range is moved
+  to an RFC 1918 subnet; custom ranges from RFC 1918 or CGNAT space are allowed
+  ([reserved IPs](https://developers.cloudflare.com/cloudflare-one/networks/routes/reserved-ips)).
+  Proposed: `10.250.0.0/24`, unused by the networks this laptop has seen.
+- A Zero Trust organization already exists (`~/.cloudflared` holds an Access login for
+  `n8n.doasas.cloud`). The free plan covers 50 users at $0
+  ([plans](https://www.cloudflare.com/plans/sase-zero-trust.md)).
+- The laptop sleeps after one minute on power and on battery (`pmset -g custom`), and Screen
+  Sharing is off (nothing listens on port 5900).
+- Electron's `powerSaveBlocker.start("prevent-app-suspension")` keeps the system awake and lets the
+  screen turn off ([Electron docs](https://www.electronjs.org/docs/latest/api/power-save-blocker)),
+  so Organon can keep the Mac awake without `sudo pmset`. Whether it also holds with the lid closed
+  is to be tested.
+
+## Design
+
+**Network (done by the owner in the Cloudflare dashboard, with written steps):**
+
+- Device IP range `10.250.0.0/24`.
+- Device profile in Include mode with only that range, so ordinary traffic does not go through
+  Cloudflare and Tailscale keeps working.
+- A Gateway network policy that lets only the owner's identity reach this laptop's Mesh address on
+  TCP 5900 and blocks other Mesh traffic to it.
+- Cloudflare One Client on this laptop and on the other computer, enrolled in the same organization.
+
+**macOS:** Screen Sharing on, allowed for the owner's account only.
+
+**Organon, Settings › Remote access:**
+
+- Network: Cloudflare Mesh (default) or Tailscale, stored in `local.db` settings.
+- This Mac's address on the chosen network and whether it is connected: the IPv4 of the network
+  interface in `10.250.0.0/24` for Mesh, or `tailscale ip -4` for Tailscale. A copy button gives
+  `vnc://<address>`.
+- Screen Sharing on or off (port 5900 listening), with a button that opens System Settings › Sharing.
+- "Keep this Mac awake while plugged in": a `powerSaveBlocker` held only while on AC power, so the
+  battery is not drained.
+
+## Steps
+
+- [ ] 1. Cloudflare and macOS setup with the owner: device range, device profile, Gateway policy,
+      clients on both machines, Screen Sharing on. Check with `nc -vz <mesh-ip> 5900` from the other
+      computer.
+- [ ] 2. Main process: read the network address and state for both providers, Screen Sharing state,
+      and the keep-awake blocker; settings columns and migration. Unit tests.
+- [ ] 3. Settings › Remote access page and its translations.
+- [ ] 4. End-to-end check: the page in the dev app over CDP, a Screen Sharing session from the other
+      computer over Mesh, then over Tailscale after switching; `pmset -g assertions` shows the
+      keep-awake while plugged in and none on battery.
+- [ ] 5. Docs, build, install, pull request.

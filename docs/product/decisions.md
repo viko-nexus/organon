@@ -238,3 +238,26 @@ through the relay. Only schedule triggers are offered.
   [phase-2-local-automations.md](../plan/phase-2-local-automations.md), last commits `f41797f`
   (UI) and `5b3c6d8` (nudges). Checked end to end in the dev app: "Run now", a due schedule and a
   missed run.
+
+## D-19 · 2026-11-18 · Remote access is Screen Sharing over Cloudflare Mesh, or Tailscale
+
+The owner reaches this laptop's Organon from another computer with macOS Screen Sharing over a
+private network. Cloudflare Mesh is the default; Tailscale is the other choice, picked in Organon's
+settings. Organon shows whether the Mac is reachable and can keep it awake while plugged in. The
+host service is not exposed.
+
+- Reason: the earlier plan (host service behind Cloudflare Tunnel and Access, used by a desktop
+  Organon on another machine) needs remote-host support the app does not have without their relay;
+  `host.roster` answers an empty list locally. Screen Sharing needs no app change to reach the
+  laptop. Chosen by the owner on 2026-11-18 after comparing four options.
+- Mesh over a Tunnel route: the laptop's LAN address changes between networks; Mesh gives each
+  enrolled device its own address
+  ([device-to-device](https://developers.cloudflare.com/cloudflare-one/setup/replace-vpn/device-to-device)).
+- Cloudflare over Tailscale as the default: Tailscale's free Personal plan is for non-commercial use
+  ([pricing](https://tailscale.com/pricing)); Cloudflare's Zero Trust free plan covers 50 users at $0
+  ([plans](https://www.cloudflare.com/plans/sase-zero-trust.md)). Tailscale stays selectable because
+  it is already installed.
+- Address clash: Tailscale holds `100.64.0.0/10` on this laptop, which contains Mesh's default
+  `100.96.0.0/12`, so the Mesh device range moves to `10.250.0.0/24` and the device profile includes
+  only that range.
+- Plan: [phase-3-remote-access.md](../plan/phase-3-remote-access.md).
