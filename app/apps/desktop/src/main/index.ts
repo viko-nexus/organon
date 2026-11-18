@@ -88,6 +88,7 @@ import {
 import { portForwardManager } from "./lib/port-forward";
 import { ensureProjectIconsDir, getProjectIconPath } from "./lib/project-icons";
 import { runQuitCleanup } from "./lib/quit-sequence";
+import { getKeepAwake } from "./lib/remote-access";
 import { startResourceJournal } from "./lib/resource-metrics/resource-journal";
 import { stopPtyDaemons } from "./lib/stop-pty-daemons";
 import { stopMigratedV1SessionsOnBoot } from "./lib/terminal";
@@ -716,6 +717,7 @@ if (!gotTheLock) {
 		}
 
 		initAppServices();
+		getKeepAwake();
 		await makeAppSetup(
 			() => createPlatformWindow({ orgId: null }),
 			restoreWindows,

@@ -21,6 +21,7 @@ import { createPermissionsRouter } from "./permissions";
 import { createPluginsRouter } from "./plugins";
 import { createPortForwardsRouter } from "./port-forwards";
 import { createProjectFoldersRouter } from "./project-folders";
+import { createRemoteAccessRouter } from "./remote-access";
 import { createResourceMetricsRouter } from "./resource-metrics";
 import { createRingtoneRouter } from "./ringtone";
 import { createScreenshotsRouter } from "./screenshots";
@@ -50,6 +51,7 @@ export const createAppRouter = (getWindow: () => BrowserWindow | null) => {
 		permissions: createPermissionsRouter(),
 		plugins: createPluginsRouter(),
 		portForwards: createPortForwardsRouter(),
+		remoteAccess: createRemoteAccessRouter(),
 		resourceMetrics: createResourceMetricsRouter(),
 		menu: createMenuRouter(),
 		external: createExternalRouter(),

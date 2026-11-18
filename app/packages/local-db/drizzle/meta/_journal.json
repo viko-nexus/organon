@@ -449,6 +449,13 @@
       "when": 1794982550986,
       "tag": "0063_add_browser_default_zoom",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "6",
+      "when": 1795003641761,
+      "tag": "0064_add_remote_access_settings",
+      "breakpoints": true
     }
   ]
 }

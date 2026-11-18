@@ -280,7 +280,18 @@ export const settings = sqliteTable("settings", {
 	browserPinnedExtensions: text("browser_pinned_extensions", {
 		mode: "json",
 	}).$type<string[]>(),
+	remoteAccessProvider: text(
+		"remote_access_provider",
+	).$type<RemoteAccessProvider>(),
+	keepAwakeOnPower: integer("keep_awake_on_power", { mode: "boolean" }),
 });
+
+/** The private network another computer uses to reach this one (D-19). */
+export const remoteAccessProviderValues = [
+	"cloudflare-mesh",
+	"tailscale",
+] as const;
+export type RemoteAccessProvider = (typeof remoteAccessProviderValues)[number];
 
 export type InsertSettings = typeof settings.$inferInsert;
 export type SelectSettings = typeof settings.$inferSelect;
