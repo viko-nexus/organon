@@ -86,7 +86,14 @@ webhook section.
       `c4e519dc8`: `scheduler.ts`, `dispatcher.ts`, `host-caller.ts` and `automation.runNow`, 16 new
       tests. The host-service protocol was checked read-only against the dev host service
       (`sessions.capabilities`, and `agents.run` errors for a bad and a missing workspace).
-- [ ] 5. UI: sidebar entry back, cloud-only parts hidden, translations for new strings.
+- [x] 5. UI: sidebar entry back, cloud-only parts hidden, translations for new strings. Done
+      2026-11-18 in `f41797f59`: Automations is in the sidebar again; the relay notice and dialog,
+      cloud pickers, "Create with AI", the CLI hint and the docs link are removed (14 strings left
+      every catalog, no new ones). The trigger menu already offered only "Scheduled", because event
+      triggers sit behind a feature flag that is always off. `runNow` errors carry
+      `automationErrorCode`, and `integration.connectionStatus` answers with no connections.
+      Checked in the dev app over CDP (sidebar, empty state, editor, trigger menu, "Run now" on an
+      empty automation).
 - [ ] 6. End-to-end check in the dev app over CDP: create an automation, "Run now", a due schedule,
       a missed run. Each must show a workspace with the agent started and a run row.
 - [ ] 7. Decision entry, roadmap tick, build and install.
