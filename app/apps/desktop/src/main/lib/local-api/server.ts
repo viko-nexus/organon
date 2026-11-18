@@ -19,11 +19,18 @@ function bearerOf(request: Request): string | null {
 	return match?.[1]?.trim() || null;
 }
 
-function isAuthorized(request: Request, identity: LocalIdentity): boolean {
-	const token = bearerOf(request);
+/** The session token or a JWT this API signed. */
+export function acceptsToken(
+	token: string | null,
+	identity: LocalIdentity,
+): boolean {
 	if (!token) return false;
 	if (token === identity.token) return true;
 	return verifyJwt(token, identity.jwtSecret) !== null;
+}
+
+function isAuthorized(request: Request, identity: LocalIdentity): boolean {
+	return acceptsToken(bearerOf(request), identity);
 }
 
 function buildRouter(procedures: Record<string, LocalProcedure>): AnyRouter {

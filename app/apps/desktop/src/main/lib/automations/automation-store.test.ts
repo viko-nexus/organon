@@ -222,4 +222,32 @@ describe("automation store", () => {
 		expect(store.list()).toEqual([]);
 		expect(() => store.get("missing")).toThrow("Automation not found");
 	});
+
+	test("a recorded or settled run tells open windows; a duplicate does not", () => {
+		let changes = 0;
+		const watched = createAutomationStore({
+			db,
+			tables,
+			identity: () => ({ organizationId: "org-1", userId: "user-1" }),
+			now: () => clock,
+			onRunsChanged: () => {
+				changes += 1;
+			},
+		});
+		const created = createDaily();
+		const run = {
+			automationId: created.id,
+			title: created.name,
+			triggerId: null,
+			scheduledFor: clock,
+			hostId: null,
+			status: "dispatching" as const,
+		};
+
+		const started = watched.startRun(run);
+		watched.startRun(run);
+		if (started) watched.finishRun(started.id, { status: "dispatched" });
+
+		expect(changes).toBe(2);
+	});
 });

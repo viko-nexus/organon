@@ -46,7 +46,10 @@ function onWake(listener: () => void): () => void {
 }
 
 /** Local automations for the local user: store, API procedures and scheduler. */
-export function createLocalAutomations(identity: LocalIdentity): {
+export function createLocalAutomations(
+	identity: LocalIdentity,
+	{ onRunsChanged }: { onRunsChanged?: () => void } = {},
+): {
 	store: AutomationStore;
 	procedures: Record<string, LocalProcedure>;
 	scheduler: AutomationScheduler;
@@ -63,6 +66,7 @@ export function createLocalAutomations(identity: LocalIdentity): {
 			organizationId: identity.organizationId,
 			userId: identity.userId,
 		}),
+		onRunsChanged,
 	});
 	const dispatcher = createAutomationDispatcher({
 		store,

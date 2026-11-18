@@ -6,6 +6,7 @@ import {
 } from "lib/trpc/routers/auth/utils/auth-functions";
 import { createLocalAutomations } from "../automations";
 import { loadOrCreateLocalIdentity, saveLocalIdentity } from "./identity";
+import { attachNudgeSocket } from "./nudges";
 import { startLocalApiServer } from "./server";
 
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
@@ -54,13 +55,17 @@ export async function startLocalApi({
 	}
 
 	try {
-		const automations = createLocalAutomations(identity);
+		let nudge: ReturnType<typeof attachNudgeSocket>["nudge"] = () => {};
+		const automations = createLocalAutomations(identity, {
+			onRunsChanged: () => nudge(["automation_runs"]),
+		});
 		const server = await startLocalApiServer(
 			identity,
 			apiUrl,
 			() => saveLocalIdentity(homeDir, identity),
 			automations.procedures,
 		);
+		nudge = attachNudgeSocket(server, identity).nudge;
 		console.log(`[local-api] serving ${url.origin}`);
 		automations.scheduler.start();
 		return server;

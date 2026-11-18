@@ -155,7 +155,8 @@ local_write_env() {
     write_env_var "NEXT_PUBLIC_DESKTOP_URL" "http://localhost:$DESKTOP_VITE_PORT"
     write_env_var "RELAY_URL" "http://localhost:$RELAY_PORT"
     write_env_var "NEXT_PUBLIC_RELAY_URL" "http://localhost:$RELAY_PORT"
-    write_env_var "REALTIME_URL" "http://localhost:$REALTIME_PORT"
+    # Organon has no realtime service: the local API serves the desktop's nudges.
+    write_env_var "REALTIME_URL" "http://localhost:$API_PORT"
     write_env_var "NEXT_PUBLIC_REALTIME_URL" "http://localhost:$REALTIME_PORT"
     write_env_var "EXPO_PUBLIC_REALTIME_URL" "http://localhost:$REALTIME_PORT"
     write_env_var "REALTIME_NUDGE_SECRET" "fake-realtime-nudge-secret"

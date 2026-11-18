@@ -272,11 +272,14 @@ export function createAutomationStore({
 	tables,
 	identity,
 	now = Date.now,
+	onRunsChanged = () => {},
 }: {
 	db: AutomationDb;
 	tables: AutomationTables;
 	identity: () => AutomationIdentity;
 	now?: () => number;
+	/** Called after a run is recorded or settled, so open windows refetch. */
+	onRunsChanged?: () => void;
 }) {
 	const {
 		automations,
@@ -805,7 +808,7 @@ export function createAutomationStore({
 
 		/** Records a run; null when a run for that automation and time already exists. */
 		startRun(run: RunStart): { id: string } | null {
-			return (
+			const started =
 				db
 					.insert(automationRuns)
 					.values({
@@ -816,8 +819,9 @@ export function createAutomationStore({
 					})
 					.onConflictDoNothing()
 					.returning({ id: automationRuns.id })
-					.get() ?? null
-			);
+					.get() ?? null;
+			if (started) onRunsChanged();
+			return started;
 		},
 
 		finishRun(runId: string, settlement: RunSettlement): void {
@@ -825,6 +829,7 @@ export function createAutomationStore({
 				.set(settlement)
 				.where(eq(automationRuns.id, runId))
 				.run();
+			onRunsChanged();
 		},
 
 		/** The agent session the last dispatched run left in `workspaceId`, to continue it. */
