@@ -4946,6 +4946,9 @@ msgstr "Standaardlocatie voor nieuwe worktree-werkruimtes op deze host."
 msgid "Default model"
 msgstr "Standaardmodel"
 
+msgid "Default zoom"
+msgstr "Standaardzoom"
+
 msgid "Delete"
 msgstr "Verwijderen"
 
@@ -10593,6 +10596,9 @@ msgstr "Pagina's"
 
 msgid "Pages could not be loaded"
 msgstr "Pagina's konden niet worden geladen"
+
+msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
+msgstr "Pagina's in de ingebouwde browser openen met deze zoom. Een site die je handmatig zoomt, houdt zijn eigen zoom."
 
 msgid "Pages this agent is watching for comments"
 msgstr "Pagina's die deze agent volgt voor reacties"

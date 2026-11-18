@@ -1,7 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { useFormat } from "@organon/i18n/react";
 import { Button } from "@organon/ui/button";
 import { Input } from "@organon/ui/input";
 import { Label } from "@organon/ui/label";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@organon/ui/select";
 import { useEffect, useState } from "react";
 import { TbDownload } from "react-icons/tb";
 import { ImportHistoryDialog } from "renderer/components/ImportHistoryDialog";
@@ -16,6 +24,8 @@ import {
 
 import { BrowserLinkSettings } from "./components/BrowserLinkSettings";
 
+const ZOOM_OPTIONS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+
 interface BrowserSettingsProps {
 	visibleItems?: SettingItemId[] | null;
 }
@@ -29,12 +39,26 @@ export function BrowserSettings({ visibleItems }: BrowserSettingsProps) {
 		SETTING_ITEM_ID.BROWSER_HOMEPAGE,
 		visibleItems,
 	);
+	const showDefaultZoom = isItemVisible(
+		SETTING_ITEM_ID.BROWSER_DEFAULT_ZOOM,
+		visibleItems,
+	);
 	const showImportHistory = isItemVisible(
 		SETTING_ITEM_ID.BROWSER_IMPORT_HISTORY,
 		visibleItems,
 	);
 
 	const utils = electronTrpc.useUtils();
+	const { formatPercent } = useFormat();
+	const { data: defaultZoom } =
+		electronTrpc.settings.getBrowserDefaultZoom.useQuery();
+	const setDefaultZoom =
+		electronTrpc.settings.setBrowserDefaultZoom.useMutation({
+			onMutate: ({ zoomFactor }) => {
+				utils.settings.getBrowserDefaultZoom.setData(undefined, zoomFactor);
+			},
+			onSettled: () => utils.settings.getBrowserDefaultZoom.invalidate(),
+		});
 	const { data: homepageUrl, isLoading: isHomepageLoading } =
 		electronTrpc.settings.getBrowserHomepageUrl.useQuery();
 	const setHomepageUrl =
@@ -98,6 +122,50 @@ export function BrowserSettings({ visibleItems }: BrowserSettingsProps) {
 								if (event.key === "Enter") event.currentTarget.blur();
 							}}
 						/>
+					</div>
+				)}
+
+				{showDefaultZoom && (
+					<div className="flex items-center justify-between gap-4">
+						<div className="space-y-0.5">
+							<Label
+								htmlFor="browser-default-zoom"
+								className="text-sm font-medium"
+							>
+								<HighlightText
+									text={t({ message: "Default zoom" })}
+									query={searchQuery}
+								/>
+							</Label>
+							<p className="text-xs text-muted-foreground">
+								<Trans>
+									Pages in the in-app browser open at this zoom. A site you zoom
+									by hand keeps its own zoom.
+								</Trans>
+							</p>
+						</div>
+						<Select
+							value={String(defaultZoom ?? 1)}
+							disabled={defaultZoom === undefined}
+							onValueChange={(value) =>
+								setDefaultZoom.mutate({ zoomFactor: Number(value) })
+							}
+						>
+							<SelectTrigger
+								id="browser-default-zoom"
+								size="sm"
+								className="w-[120px] shrink-0"
+							>
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent>
+								{ZOOM_OPTIONS.map((zoom) => (
+									<SelectItem key={zoom} value={String(zoom)}>
+										{formatPercent(zoom, { maximumFractionDigits: 0 })}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
 					</div>
 				)}
 

@@ -4946,6 +4946,9 @@ msgstr "Vị trí mặc định cho workspace worktree mới trên host này."
 msgid "Default model"
 msgstr "Mô hình mặc định"
 
+msgid "Default zoom"
+msgstr "Thu phóng mặc định"
+
 msgid "Delete"
 msgstr "Xóa"
 
@@ -10593,6 +10596,9 @@ msgstr "Trang"
 
 msgid "Pages could not be loaded"
 msgstr "Không thể tải các trang"
+
+msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
+msgstr "Các trang trong trình duyệt tích hợp mở với mức thu phóng này. Trang bạn tự thu phóng sẽ giữ mức thu phóng riêng."
 
 msgid "Pages this agent is watching for comments"
 msgstr "Các trang agent này đang theo dõi bình luận"

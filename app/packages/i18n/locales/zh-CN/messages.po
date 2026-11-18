@@ -4946,6 +4946,9 @@ msgstr "此主机上新建worktree工作区的默认位置。"
 msgid "Default model"
 msgstr "默认模型"
 
+msgid "Default zoom"
+msgstr "默认缩放"
+
 msgid "Delete"
 msgstr "删除"
 
@@ -10593,6 +10596,9 @@ msgstr "页面"
 
 msgid "Pages could not be loaded"
 msgstr "无法加载页面"
+
+msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
+msgstr "应用内浏览器中的页面以此缩放比例打开。你手动缩放过的网站会保留自己的缩放比例。"
 
 msgid "Pages this agent is watching for comments"
 msgstr "此智能体正在关注这些页面的评论"

@@ -4946,6 +4946,9 @@ msgstr "Standard-Speicherort für neue Worktree-Arbeitsbereiche auf diesem Host.
 msgid "Default model"
 msgstr "Standardmodell"
 
+msgid "Default zoom"
+msgstr "Standardzoom"
+
 msgid "Delete"
 msgstr "Löschen"
 
@@ -10593,6 +10596,9 @@ msgstr "Seiten"
 
 msgid "Pages could not be loaded"
 msgstr "Seiten konnten nicht geladen werden"
+
+msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
+msgstr "Seiten im In-App-Browser öffnen mit diesem Zoom. Eine Website, die du von Hand zoomst, behält ihren eigenen Zoom."
 
 msgid "Pages this agent is watching for comments"
 msgstr "Seiten, die dieser Agent auf Kommentare beobachtet"

@@ -49,6 +49,7 @@ export const SETTING_ITEM_ID = {
 	BEHAVIOR_STAR_GITHUB: "behavior-star-github",
 
 	BROWSER_HOMEPAGE: "browser-homepage",
+	BROWSER_DEFAULT_ZOOM: "browser-default-zoom",
 	BROWSER_IMPORT_HISTORY: "browser-import-history",
 
 	GIT_BRANCH_PREFIX: "git-branch-prefix",
@@ -850,6 +851,13 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"repo",
 			"repository",
 		],
+	},
+	{
+		id: SETTING_ITEM_ID.BROWSER_DEFAULT_ZOOM,
+		section: "browser",
+		title: "Default zoom",
+		description: "The zoom in-app browser pages open at",
+		keywords: ["browser", "zoom", "scale", "size", "text size", "percent"],
 	},
 	{
 		id: SETTING_ITEM_ID.BROWSER_HOMEPAGE,

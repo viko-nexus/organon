@@ -4946,6 +4946,9 @@ msgstr "Lokasi bawaan untuk workspace worktree baru di host ini."
 msgid "Default model"
 msgstr "Model bawaan"
 
+msgid "Default zoom"
+msgstr "Zoom bawaan"
+
 msgid "Delete"
 msgstr "Hapus"
 
@@ -10593,6 +10596,9 @@ msgstr "Halaman"
 
 msgid "Pages could not be loaded"
 msgstr "Halaman tidak dapat dimuat"
+
+msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
+msgstr "Halaman di browser dalam aplikasi terbuka dengan zoom ini. Situs yang Anda zoom sendiri tetap memakai zoom-nya."
 
 msgid "Pages this agent is watching for comments"
 msgstr "Halaman yang dipantau agen ini untuk komentar"

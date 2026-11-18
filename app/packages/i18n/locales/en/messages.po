@@ -4946,6 +4946,9 @@ msgstr "Default location for new worktree workspaces on this host."
 msgid "Default model"
 msgstr "Default model"
 
+msgid "Default zoom"
+msgstr "Default zoom"
+
 msgid "Delete"
 msgstr "Delete"
 
@@ -10593,6 +10596,9 @@ msgstr "Pages"
 
 msgid "Pages could not be loaded"
 msgstr "Pages could not be loaded"
+
+msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
+msgstr "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 
 msgid "Pages this agent is watching for comments"
 msgstr "Pages this agent is watching for comments"

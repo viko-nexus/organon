@@ -457,13 +457,79 @@ describe("browserRuntimeRegistry guest lifecycle", () => {
 		}
 	});
 
+	// Chromium keeps one zoom per origin; the fake does the same.
+	const fakeZoom = (paneId: string, entry: LifecycleEntry) => {
+		const zooms = new Map<string, number>();
+		const origin = () =>
+			new URL(browserRuntimeRegistry.getState(paneId).currentUrl).origin;
+		Object.assign(entry.webview, {
+			getZoomFactor: () => zooms.get(origin()) ?? 1,
+			setZoomFactor: (factor: number) => zooms.set(origin(), factor),
+		});
+		return zooms;
+	};
+	const resetZoomDefaults = () => {
+		browserRuntimeRegistry.setDefaultZoomFactor(1);
+		(
+			browserRuntimeRegistry as unknown as {
+				manuallyZoomedOrigins: Set<string>;
+			}
+		).manuallyZoomedOrigins.clear();
+	};
+
+	test("pages open at the default zoom; a site the user zoomed keeps its zoom", () => {
+		const paneId = "zoom-default-pane";
+		const entry = createEntry(paneId);
+		const zooms = fakeZoom(paneId, entry);
+		try {
+			browserRuntimeRegistry.setDefaultZoomFactor(0.9);
+			fire(entry.webview, "did-navigate", { url: "https://a.example/" });
+			expect(zooms.get("https://a.example")).toBe(0.9);
+			expect(browserRuntimeRegistry.getState(paneId).zoomFactor).toBe(0.9);
+
+			browserRuntimeRegistry.setZoomFactor(paneId, 1.2);
+			fire(entry.webview, "did-navigate", { url: "https://b.example/" });
+			expect(zooms.get("https://b.example")).toBe(0.9);
+			fire(entry.webview, "did-navigate", { url: "https://a.example/next" });
+			expect(browserRuntimeRegistry.getState(paneId).zoomFactor).toBe(1.2);
+		} finally {
+			registryInternals.entries.delete(paneId);
+			resetZoomDefaults();
+		}
+	});
+
+	test("a new default re-zooms open pages but not sites the user zoomed; reset returns to it", () => {
+		const paneId = "zoom-change-pane";
+		const entry = createEntry(paneId);
+		const zooms = fakeZoom(paneId, entry);
+		try {
+			fire(entry.webview, "did-navigate", { url: "https://b.example/" });
+			browserRuntimeRegistry.setDefaultZoomFactor(1.25);
+			expect(zooms.get("https://b.example")).toBe(1.25);
+
+			browserRuntimeRegistry.setZoomFactor(paneId, 0.5);
+			browserRuntimeRegistry.setDefaultZoomFactor(1.1);
+			expect(zooms.get("https://b.example")).toBe(0.5);
+
+			browserRuntimeRegistry.stepZoom(paneId, "reset");
+			expect(zooms.get("https://b.example")).toBe(1.1);
+			browserRuntimeRegistry.setDefaultZoomFactor(0.8);
+			expect(zooms.get("https://b.example")).toBe(0.8);
+		} finally {
+			registryInternals.entries.delete(paneId);
+			resetZoomDefaults();
+		}
+	});
+
 	test("an iframe's in-page navigation does not become the pane's URL", () => {
 		const paneId = "lifecycle-subframe-pane";
 		const entry = createEntry(paneId);
 		const persisted: string[] = [];
 		entry.onPersist = (state) => persisted.push(state.url);
 		try {
-			fire(entry.webview, "did-navigate", { url: "https://www.notion.so/page" });
+			fire(entry.webview, "did-navigate", {
+				url: "https://www.notion.so/page",
+			});
 			// Notion's identity iframe calls history.pushState inside itself.
 			fire(entry.webview, "did-navigate-in-page", {
 				url: "https://identity.notion.com/authSync",

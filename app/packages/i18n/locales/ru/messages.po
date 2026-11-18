@@ -4946,6 +4946,9 @@ msgstr "Расположение по умолчанию для новых ра�
 msgid "Default model"
 msgstr "Модель по умолчанию"
 
+msgid "Default zoom"
+msgstr "Масштаб по умолчанию"
+
 msgid "Delete"
 msgstr "Удалить"
 
@@ -10593,6 +10596,9 @@ msgstr "Страницы"
 
 msgid "Pages could not be loaded"
 msgstr "Не удалось загрузить страницы"
+
+msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
+msgstr "Страницы во встроенном браузере открываются с этим масштабом. Сайт, масштаб которого вы изменили вручную, сохраняет свой масштаб."
 
 msgid "Pages this agent is watching for comments"
 msgstr "Страницы, за комментариями на которых следит этот агент"

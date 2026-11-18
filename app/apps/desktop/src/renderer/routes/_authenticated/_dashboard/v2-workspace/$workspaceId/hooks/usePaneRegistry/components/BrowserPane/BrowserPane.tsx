@@ -25,6 +25,7 @@ import {
 	useDeviceToolbarState,
 } from "./deviceToolbarStore";
 import { findBarStore, useFindBarOpen } from "./findBarStore";
+import { useBrowserDefaultZoom } from "./hooks/useBrowserDefaultZoom";
 import { useBrowserState } from "./hooks/useBrowserState";
 import { usePersistentWebview } from "./hooks/usePersistentWebview";
 
@@ -74,6 +75,7 @@ export function BrowserPane({
 }: BrowserPaneProps) {
 	const { t } = useLingui();
 	const paneId = ctx.pane.id;
+	useBrowserDefaultZoom();
 	const state = useBrowserState(paneId);
 	const { placeholderRef, reload, overlayContainer } = usePersistentWebview({
 		paneId,
