@@ -460,6 +460,9 @@ export class BrowserRuntimeRegistryImpl {
 		};
 
 		const handleDidNavigateInPage = (e: Electron.DidNavigateInPageEvent) => {
+			// Fires for iframes too. Notion's identity iframe pushes its own URL,
+			// which would otherwise be persisted and reopened as a blank page.
+			if (e.isMainFrame === false) return;
 			this.setState(paneId, { currentUrl: e.url ?? "" });
 			this.refreshNavState(paneId);
 		};
