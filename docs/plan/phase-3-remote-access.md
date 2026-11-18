@@ -26,8 +26,9 @@ later option if Screen Sharing is not enough. Phone access stays with Claude Cod
   to an RFC 1918 subnet; custom ranges from RFC 1918 or CGNAT space are allowed
   ([reserved IPs](https://developers.cloudflare.com/cloudflare-one/networks/routes/reserved-ips)).
   Proposed: `10.250.0.0/24`, unused by the networks this laptop has seen.
-- A Zero Trust organization already exists (`~/.cloudflared` holds an Access login for
-  `n8n.doasas.cloud`). The free plan covers 50 users at $0
+- A Zero Trust organization for `n8n.doasas.cloud` already exists, but it belongs with client
+  work, so the owner chose a separate Cloudflare account for this on 2026-11-18: account
+  "Organon", team domain `organon.cloudflareaccess.com`. The free plan covers 50 users at $0
   ([plans](https://www.cloudflare.com/plans/sase-zero-trust.md)).
 - The laptop sleeps after one minute on power and on battery (`pmset -g custom`), and Screen
   Sharing is off (nothing listens on port 5900).
@@ -64,6 +65,16 @@ later option if Screen Sharing is not enough. Phone access stays with Claude Cod
 - [ ] 1. Cloudflare and macOS setup with the owner: device range, device profile, Gateway policy,
       clients on both machines, Screen Sharing on. Check with `nc -vz <mesh-ip> 5900` from the other
       computer.
+      - Dashboard done 2026-11-18 in account "Organon": team domain `organon`; the Mesh wizard set
+        device enrollment to the owner's email only, TCP/UDP/ICMP Gateway proxy, a unique IP per
+        device and "Allow all Cloudflare One traffic to reach enrolled devices" (it also created an
+        unconnected node `setup-only` and the node-only "Mesh Network Profile"). Added by hand:
+        IP subnet `organon-mesh` `10.250.0.0/24`, IP profile `organon-mesh-owner` (owner's email),
+        and device profile "Organon owner devices" (owner's email, Traffic and DNS, Split Tunnels
+        Include `10.250.0.0/24` only), above the Default profile. TLS decryption stays off. No
+        Gateway network policy yet: only the owner's devices can enroll.
+      - Still to do by the owner (admin password): Cloudflare One Client on both machines, Screen
+        Sharing on.
 - [x] 2. Main process: read the network address and state for both providers, Screen Sharing state,
       and the keep-awake blocker; settings columns and migration. Unit tests. Done 2026-11-18 in
       `ce429e6b6`: `apps/desktop/src/main/lib/remote-access/`, router `remoteAccess`, migration
