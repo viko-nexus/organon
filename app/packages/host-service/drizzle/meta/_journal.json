@@ -281,6 +281,13 @@
       "when": 1795011432823,
       "tag": "0039_add_agent_config_parent",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1795023741256,
+      "tag": "0040_add_host_roles",
+      "breakpoints": true
     }
   ]
 }

@@ -864,6 +864,9 @@ msgstr "{label} access to {pluginName}"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 
+msgid "{label} is active"
+msgstr "{label} is active"
+
 msgid "{label} is set to manual"
 msgstr "{label} is set to manual"
 
@@ -1572,14 +1575,14 @@ msgstr "Add Project from Folder..."
 msgid "Add prompt e.g. look for crashes in $sentry"
 msgstr "Add prompt e.g. look for crashes in $sentry"
 
+msgid "Add provider"
+msgstr "Add provider"
+
 msgid "Add reaction…"
 msgstr "Add reaction…"
 
 msgid "Add repository"
 msgstr "Add repository"
-
-msgid "Add role"
-msgstr "Add role"
 
 msgid "Add script"
 msgstr "Add script"
@@ -1671,9 +1674,6 @@ msgstr "Added {key}"
 msgid "Added 1 file to {where}"
 msgstr "Added 1 file to {where}"
 
-msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
-msgstr "Added after {providerLabel}'s command. Its resume and fork settings apply."
-
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 
@@ -1761,6 +1761,9 @@ msgstr "Agents in your cloud workspaces can then use <0>--host</0> to run comman
 
 msgid "Agents in your pocket"
 msgstr "Agents in your pocket"
+
+msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
+msgstr "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 
 msgid "AI assistants"
 msgstr "AI assistants"
@@ -1970,6 +1973,9 @@ msgstr "An agent here is still working. Try again to stop it and move."
 
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
+
+msgid "An agent, run by the providers you pick below"
+msgstr "An agent, run by the providers you pick below"
 
 msgid "An Anthropic API key."
 msgstr "An Anthropic API key."
@@ -3505,6 +3511,9 @@ msgstr "Code"
 msgid "Code block"
 msgstr "Code block"
 
+msgid "Code Reviewer"
+msgstr "Code Reviewer"
+
 msgid "Collapse"
 msgstr "Collapse"
 
@@ -4644,6 +4653,9 @@ msgstr "Create a project to group tasks and cloud workspaces."
 msgid "Create a team"
 msgstr "Create a team"
 
+msgid "Create agent"
+msgstr "Create agent"
+
 msgid "Create an automation from this prompt"
 msgstr "Create an automation from this prompt"
 
@@ -4852,9 +4864,6 @@ msgstr "Cursor style"
 msgid "Custom"
 msgstr "Custom"
 
-msgid "Custom agent…"
-msgstr "Custom agent…"
-
 msgid "Custom amount"
 msgstr "Custom amount"
 
@@ -4875,6 +4884,9 @@ msgstr "Custom pricing"
 
 msgid "Custom provider"
 msgstr "Custom provider"
+
+msgid "Custom provider…"
+msgstr "Custom provider…"
 
 msgid "Custom themes"
 msgstr "Custom themes"
@@ -5057,8 +5069,8 @@ msgstr "Delete project"
 msgid "Delete Project…"
 msgstr "Delete Project…"
 
-msgid "Delete role"
-msgstr "Delete role"
+msgid "Delete provider"
+msgstr "Delete provider"
 
 msgid "Delete routine"
 msgstr "Delete routine"
@@ -5957,9 +5969,6 @@ msgstr "External Browser"
 msgid "extra ${used} of ${limit}"
 msgstr "extra ${used} of ${limit}"
 
-msgid "Extra arguments"
-msgstr "Extra arguments"
-
 msgid "Extra GB-hours"
 msgstr "Extra GB-hours"
 
@@ -5992,9 +6001,6 @@ msgstr "Failed to add agent"
 
 msgid "Failed to add member"
 msgstr "Failed to add member"
-
-msgid "Failed to add role"
-msgstr "Failed to add role"
 
 msgid "Failed to archive automation"
 msgstr "Failed to archive automation"
@@ -8158,6 +8164,9 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Listed"
 
+msgid "Listed in the menu of each provider it runs on, in the workspace bar."
+msgstr "Listed in the menu of each provider it runs on, in the workspace bar."
+
 msgid "Listening agents"
 msgstr "Listening agents"
 
@@ -8881,6 +8890,9 @@ msgstr "Name and a URL-friendly slug. Both can be changed later."
 msgid "Name contains..."
 msgstr "Name contains..."
 
+msgid "Name it, then write its persona and pick its skills on its page."
+msgstr "Name it, then write its persona and pick its skills on its page."
+
 msgid "Name Not Resolved"
 msgstr "Name Not Resolved"
 
@@ -8889,9 +8901,6 @@ msgstr "Name updated!"
 
 msgid "Name, email, or team"
 msgstr "Name, email, or team"
-
-msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
-msgstr "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
 
 msgid "Nameless Foreman"
 msgstr "Nameless Foreman"
@@ -9172,6 +9181,9 @@ msgstr "No agent is available to set up the environment"
 
 msgid "No agent is configured on this host"
 msgstr "No agent is configured on this host"
+
+msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
+msgstr "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
 
 msgid "No agents match \"{q}\"."
 msgstr "No agents match \"{q}\"."
@@ -9770,6 +9782,9 @@ msgstr "Not signed in"
 
 msgid "not sorted"
 msgstr "not sorted"
+
+msgid "Not supported yet: {otherProviderNames}"
+msgstr "Not supported yet: {otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "Not synced yet"
@@ -11244,6 +11259,9 @@ msgstr "Properties"
 msgid "Provide either id or slug"
 msgstr "Provide either id or slug"
 
+msgid "Providers"
+msgstr "Providers"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 
@@ -11828,11 +11846,11 @@ msgstr "Removed {removedLabel}."
 msgid "Removed from the merge queue"
 msgstr "Removed from the merge queue"
 
-msgid "Removes this agent from this device only."
-msgstr "Removes this agent from this device only."
+msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
+msgstr "Removes it from every provider on this device. Its files in the Claude folder stay."
 
-msgid "Removes this role from {providerLabel} on this device."
-msgstr "Removes this role from {providerLabel} on this device."
+msgid "Removes this provider from this device only."
+msgstr "Removes this provider from this device only."
 
 msgid "Removing member..."
 msgstr "Removing member..."
@@ -12384,21 +12402,12 @@ msgstr "Rocket"
 msgid "Role"
 msgstr "Role"
 
-msgid "Role arguments"
-msgstr "Role arguments"
-
 msgid "Role changed to {newRoleName}"
 msgstr "Role changed to {newRoleName}"
 
 #. placeholder {0}: member.name
 msgid "Role for {0}"
 msgstr "Role for {0}"
-
-msgid "Role name"
-msgstr "Role name"
-
-msgid "Role of {providerLabel}"
-msgstr "Role of {providerLabel}"
 
 msgid "Role reset to default"
 msgstr "Role reset to default"
@@ -12543,9 +12552,6 @@ msgstr "Running agents on this profile lose access."
 msgid "Running now"
 msgstr "Running now"
 
-msgid "Runs"
-msgstr "Runs"
-
 msgid "Runs a local command on your machine"
 msgstr "Runs a local command on your machine"
 
@@ -12560,6 +12566,9 @@ msgstr "Runs inside the Organon app on that device, so updating it means updatin
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Runs land in a workspace. Review the diff, merge what's good."
+
+msgid "Runs on"
+msgstr "Runs on"
 
 msgid "Runs that found no host online"
 msgstr "Runs that found no host online"

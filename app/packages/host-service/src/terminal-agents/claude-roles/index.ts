@@ -2,6 +2,7 @@ export {
 	type ClaudeRoleState,
 	type ClaudeSkill,
 	claudeConfigDir,
+	ensureClaudeRoleFiles,
 	listClaudeSkills,
 	ROLE_NAME_PATTERN,
 	readClaudeRole,

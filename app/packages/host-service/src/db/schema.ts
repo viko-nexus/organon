@@ -195,6 +195,23 @@ export const pullRequests = sqliteTable(
 	],
 );
 
+/**
+ * Agents (roles) defined once and run on any provider that supports them:
+ * each provider they run on has a role row in `host_agent_configs`.
+ */
+export const hostRoles = sqliteTable("host_roles", {
+	key: text().primaryKey(),
+	label: text().notNull(),
+	enabled: integer({ mode: "boolean" }).notNull().default(true),
+	displayOrder: integer("display_order").notNull(),
+	createdAt: integer("created_at")
+		.notNull()
+		.$defaultFn(() => Date.now()),
+	updatedAt: integer("updated_at")
+		.notNull()
+		.$defaultFn(() => Date.now()),
+});
+
 export const hostAgentConfigs = sqliteTable(
 	"host_agent_configs",
 	{
@@ -219,6 +236,9 @@ export const hostAgentConfigs = sqliteTable(
 		// role launches with the provider's command and args, then its own
 		// `argsJson`; its other launch columns are ignored.
 		parentId: text("parent_id"),
+		// Set on a role row: the agent (`host_roles.key`) it runs on this
+		// provider. One agent has at most one row per provider.
+		roleKey: text("role_key"),
 		displayOrder: integer("display_order").notNull(),
 		createdAt: integer("created_at")
 			.notNull()

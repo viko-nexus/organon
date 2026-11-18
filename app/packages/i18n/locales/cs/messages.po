@@ -864,6 +864,9 @@ msgstr "Přístup role {label} k {pluginName}"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} se vrátí do nenastaveného stavu. V pracovních prostorech se nic nezmění: váš skript a přihlášení, které udržuje, zůstanou, dokud je neodstraníte."
 
+msgid "{label} is active"
+msgstr "{label} je aktivní"
+
 msgid "{label} is set to manual"
 msgstr "{label} nyní používá ruční přihlášení"
 
@@ -1572,14 +1575,14 @@ msgstr "Přidat projekt ze složky..."
 msgid "Add prompt e.g. look for crashes in $sentry"
 msgstr "Přidejte prompt, např. hledej pády v $sentry"
 
+msgid "Add provider"
+msgstr "Přidat poskytovatele"
+
 msgid "Add reaction…"
 msgstr "Přidat reakci…"
 
 msgid "Add repository"
 msgstr "Přidat repozitář"
-
-msgid "Add role"
-msgstr "Přidat roli"
 
 msgid "Add script"
 msgstr "Přidat skript"
@@ -1671,9 +1674,6 @@ msgstr "{key} přidáno"
 msgid "Added 1 file to {where}"
 msgstr "Přidán 1 soubor do {where}"
 
-msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
-msgstr "Přidáno za příkaz {providerLabel}. Platí jeho nastavení obnovení a forku."
-
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Přidá se jen při spuštění s promptem, např. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 
@@ -1761,6 +1761,9 @@ msgstr "Agenti ve vašich cloudových pracovních prostorech pak mohou pomocí <
 
 msgid "Agents in your pocket"
 msgstr "Agenti v kapse"
+
+msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
+msgstr "Agenti, kteří běží na {providerLabel}; vybírají se šipkou vedle {providerLabel} v liště pracovního prostoru. Kde agent běží, zvolíte na jeho stránce."
 
 msgid "AI assistants"
 msgstr "AI asistenti"
@@ -1970,6 +1973,9 @@ msgstr "Agent tady stále pracuje. Zkuste to znovu, zastavíme ho a přesuneme."
 
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "Agent nastaví toto prostředí v cloudovém pracovním prostoru (asi 20 minut nebo déle): nainstaluje závislosti, zapíše konfiguraci nastavení a vyžádá si potřebné tajné hodnoty. Kdykoli ho můžete přerušit nebo převzít práci v pracovním prostoru a dokončit nastavení sami."
+
+msgid "An agent, run by the providers you pick below"
+msgstr "Agent, kterého spouštějí poskytovatelé vybraní níže"
 
 msgid "An Anthropic API key."
 msgstr "Klíč API od Anthropic."
@@ -3505,6 +3511,9 @@ msgstr "Kód"
 msgid "Code block"
 msgstr "Blok kódu"
 
+msgid "Code Reviewer"
+msgstr "Revizor kódu"
+
 msgid "Collapse"
 msgstr "Sbalit"
 
@@ -4644,6 +4653,9 @@ msgstr "Vytvořte projekt a seskupte do něj úkoly a cloudové pracovní prosto
 msgid "Create a team"
 msgstr "Vytvořit tým"
 
+msgid "Create agent"
+msgstr "Vytvořit agenta"
+
 msgid "Create an automation from this prompt"
 msgstr "Vytvořit automatizaci z tohoto promptu"
 
@@ -4852,9 +4864,6 @@ msgstr "Styl kurzoru"
 msgid "Custom"
 msgstr "Vlastní"
 
-msgid "Custom agent…"
-msgstr "Vlastní agent…"
-
 msgid "Custom amount"
 msgstr "Vlastní množství"
 
@@ -4875,6 +4884,9 @@ msgstr "Cena na míru"
 
 msgid "Custom provider"
 msgstr "Vlastní poskytovatel"
+
+msgid "Custom provider…"
+msgstr "Vlastní poskytovatel…"
 
 msgid "Custom themes"
 msgstr "Vlastní motivy"
@@ -5057,8 +5069,8 @@ msgstr "Smazat projekt"
 msgid "Delete Project…"
 msgstr "Smazat projekt…"
 
-msgid "Delete role"
-msgstr "Smazat roli"
+msgid "Delete provider"
+msgstr "Smazat poskytovatele"
 
 msgid "Delete routine"
 msgstr "Smazat rutinu"
@@ -5957,9 +5969,6 @@ msgstr "Externí prohlížeč"
 msgid "extra ${used} of ${limit}"
 msgstr "navíc {used} $ z {limit} $"
 
-msgid "Extra arguments"
-msgstr "Další argumenty"
-
 msgid "Extra GB-hours"
 msgstr "Další GB-hodiny"
 
@@ -5992,9 +6001,6 @@ msgstr "Nepodařilo se přidat agenta"
 
 msgid "Failed to add member"
 msgstr "Nepodařilo se přidat člena"
-
-msgid "Failed to add role"
-msgstr "Roli se nepodařilo přidat"
 
 msgid "Failed to archive automation"
 msgstr "Automatizaci se nepodařilo archivovat"
@@ -8158,6 +8164,9 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Vypsáno"
 
+msgid "Listed in the menu of each provider it runs on, in the workspace bar."
+msgstr "Zobrazí se v nabídce každého poskytovatele, na kterém běží, v liště pracovního prostoru."
+
 msgid "Listening agents"
 msgstr "Naslouchající agenti"
 
@@ -8881,6 +8890,9 @@ msgstr "Název a slug vhodný do URL. Obojí jde později změnit."
 msgid "Name contains..."
 msgstr "Jméno obsahuje..."
 
+msgid "Name it, then write its persona and pick its skills on its page."
+msgstr "Pojmenujte ho a pak na jeho stránce napište personu a vyberte skills."
+
 msgid "Name Not Resolved"
 msgstr "Název se nepodařilo přeložit"
 
@@ -8889,9 +8901,6 @@ msgstr "Jméno aktualizováno!"
 
 msgid "Name, email, or team"
 msgstr "Jméno, e-mail nebo tým"
-
-msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
-msgstr "Pojmenované varianty {providerLabel}. Každá spouští příkaz {providerLabel} s vlastními dalšími argumenty a vybírá se šipkou vedle {providerLabel} na liště pracovního prostoru."
 
 msgid "Nameless Foreman"
 msgstr "Bezejmenný mistr"
@@ -9172,6 +9181,9 @@ msgstr "K nastavení prostředí není k dispozici žádný agent"
 
 msgid "No agent is configured on this host"
 msgstr "Na tomto hostiteli není nakonfigurován žádný agent"
+
+msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
+msgstr "Na {providerLabel} neběží žádný agent. Kde agent běží, zvolíte na jeho stránce v části Agenti."
 
 msgid "No agents match \"{q}\"."
 msgstr "Žádný agent neodpovídá „{q}“."
@@ -9770,6 +9782,9 @@ msgstr "Nepřihlášeno"
 
 msgid "not sorted"
 msgstr "neseřazeno"
+
+msgid "Not supported yet: {otherProviderNames}"
+msgstr "Zatím nepodporováno: {otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "Zatím nesynchronizováno"
@@ -11244,6 +11259,9 @@ msgstr "Vlastnosti"
 msgid "Provide either id or slug"
 msgstr "Zadejte buď id, nebo slug"
 
+msgid "Providers"
+msgstr "Poskytovatelé"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Provisioning selhal a sandbox byl zrušen. Nic neběží a tento pracovní prostor nejde otevřít. Zkuste to znovu vytvořením nového."
 
@@ -11828,11 +11846,11 @@ msgstr "{removedLabel} odebrán."
 msgid "Removed from the merge queue"
 msgstr "Odebráno z fronty slučování"
 
-msgid "Removes this agent from this device only."
-msgstr "Odebere tohoto agenta jen z tohoto zařízení."
+msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
+msgstr "Odebere ho ze všech poskytovatelů na tomto zařízení. Jeho soubory ve složce Claude zůstanou."
 
-msgid "Removes this role from {providerLabel} on this device."
-msgstr "Odebere tuto roli z {providerLabel} na tomto zařízení."
+msgid "Removes this provider from this device only."
+msgstr "Odebere tohoto poskytovatele jen z tohoto zařízení."
 
 msgid "Removing member..."
 msgstr "Odebírám člena..."
@@ -12384,21 +12402,12 @@ msgstr "Raketa"
 msgid "Role"
 msgstr "Role"
 
-msgid "Role arguments"
-msgstr "Argumenty role"
-
 msgid "Role changed to {newRoleName}"
 msgstr "Role změněna na {newRoleName}"
 
 #. placeholder {0}: member.name
 msgid "Role for {0}"
 msgstr "Role pro {0}"
-
-msgid "Role name"
-msgstr "Název role"
-
-msgid "Role of {providerLabel}"
-msgstr "Role pro {providerLabel}"
 
 msgid "Role reset to default"
 msgstr "Role obnovena na výchozí"
@@ -12543,9 +12552,6 @@ msgstr "Běžící agenti na tomto profilu ztratí přístup."
 msgid "Running now"
 msgstr "Spouštím"
 
-msgid "Runs"
-msgstr "Spouští"
-
 msgid "Runs a local command on your machine"
 msgstr "Spouští lokální příkaz na vašem počítači"
 
@@ -12560,6 +12566,9 @@ msgstr "Běží uvnitř aplikace Organon na tom zařízení, takže aktualizace 
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Běhy skončí v pracovním prostoru. Projděte rozdíly a slučte, co je dobré."
+
+msgid "Runs on"
+msgstr "Běží na"
 
 msgid "Runs that found no host online"
 msgstr "Běhy, které nenašly hostitele online"

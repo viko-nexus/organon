@@ -864,6 +864,9 @@ msgstr "{label} rolünün {pluginName} erişimi"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} yeniden ayarlanmamış duruma döner. Çalışma alanlarınızda hiçbir şey değişmez: betiğiniz ve onun sürdürdüğü oturum, siz kaldırana kadar yerinde kalır."
 
+msgid "{label} is active"
+msgstr "{label} etkin"
+
 msgid "{label} is set to manual"
 msgstr "{label} artık manuel oturum açma kullanıyor"
 
@@ -1572,14 +1575,14 @@ msgstr "Klasörden proje ekle..."
 msgid "Add prompt e.g. look for crashes in $sentry"
 msgstr "İstem ekleyin, örn. $sentry içinde çökmeleri ara"
 
+msgid "Add provider"
+msgstr "Sağlayıcı ekle"
+
 msgid "Add reaction…"
 msgstr "Tepki ekle…"
 
 msgid "Add repository"
 msgstr "Depo ekle"
-
-msgid "Add role"
-msgstr "Rol ekle"
 
 msgid "Add script"
 msgstr "Betik ekle"
@@ -1671,9 +1674,6 @@ msgstr "{key} eklendi"
 msgid "Added 1 file to {where}"
 msgstr "{where} konumuna 1 dosya eklendi"
 
-msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
-msgstr "{providerLabel} komutundan sonra eklenir. Onun devam ettirme ve çatallama ayarları geçerlidir."
-
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Yalnızca istemle başlatılırken eklenir, örn. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 
@@ -1761,6 +1761,9 @@ msgstr "Bulut çalışma alanlarındaki ajanlar <0>--host</0> ile bu host üzeri
 
 msgid "Agents in your pocket"
 msgstr "Ajanlar cebinizde"
+
+msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
+msgstr "{providerLabel} üzerinde çalışan ajanlar; çalışma alanı çubuğunda {providerLabel} yanındaki oktan seçilir. Bir ajanın nerede çalışacağını kendi sayfasında seçin."
 
 msgid "AI assistants"
 msgstr "Yapay zekâ asistanları"
@@ -1970,6 +1973,9 @@ msgstr "Burada bir ajan hâlâ çalışıyor. Durdurup taşımak için tekrar de
 
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "Bir ajan bu ortamı bir bulut çalışma alanında kurar (yaklaşık 20 dakika veya daha uzun): bağımlılıkları yükler, kurulum yapılandırmasını yazar ve gereken gizli değerleri sorar. İstediğiniz an durdurabilir veya çalışma alanında devralıp kurulumu kendiniz bitirebilirsiniz."
+
+msgid "An agent, run by the providers you pick below"
+msgstr "Aşağıda seçtiğiniz sağlayıcıların çalıştırdığı bir ajan"
 
 msgid "An Anthropic API key."
 msgstr "Bir Anthropic API anahtarı."
@@ -3505,6 +3511,9 @@ msgstr "Kod"
 msgid "Code block"
 msgstr "Kod bloğu"
 
+msgid "Code Reviewer"
+msgstr "Kod İnceleyici"
+
 msgid "Collapse"
 msgstr "Daralt"
 
@@ -4644,6 +4653,9 @@ msgstr "Görevleri ve bulut çalışma alanlarını gruplamak için bir proje ol
 msgid "Create a team"
 msgstr "Takım oluştur"
 
+msgid "Create agent"
+msgstr "Ajan oluştur"
+
 msgid "Create an automation from this prompt"
 msgstr "Bu istemden otomasyon oluştur"
 
@@ -4852,9 +4864,6 @@ msgstr "İmleç stili"
 msgid "Custom"
 msgstr "Özel"
 
-msgid "Custom agent…"
-msgstr "Özel ajan…"
-
 msgid "Custom amount"
 msgstr "Özel miktar"
 
@@ -4875,6 +4884,9 @@ msgstr "Özel fiyatlandırma"
 
 msgid "Custom provider"
 msgstr "Özel sağlayıcı"
+
+msgid "Custom provider…"
+msgstr "Özel sağlayıcı…"
 
 msgid "Custom themes"
 msgstr "Özel temalar"
@@ -5057,8 +5069,8 @@ msgstr "Projeyi sil"
 msgid "Delete Project…"
 msgstr "Projeyi sil…"
 
-msgid "Delete role"
-msgstr "Rolü sil"
+msgid "Delete provider"
+msgstr "Sağlayıcıyı sil"
 
 msgid "Delete routine"
 msgstr "Rutini sil"
@@ -5957,9 +5969,6 @@ msgstr "Harici Tarayıcı"
 msgid "extra ${used} of ${limit}"
 msgstr "ek ${used}/${limit}"
 
-msgid "Extra arguments"
-msgstr "Ek argümanlar"
-
 msgid "Extra GB-hours"
 msgstr "Ek GB-saat"
 
@@ -5992,9 +6001,6 @@ msgstr "Ajan eklenemedi"
 
 msgid "Failed to add member"
 msgstr "Üye eklenemedi"
-
-msgid "Failed to add role"
-msgstr "Rol eklenemedi"
 
 msgid "Failed to archive automation"
 msgstr "Otomasyon arşivlenemedi"
@@ -8158,6 +8164,9 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Listelendi"
 
+msgid "Listed in the menu of each provider it runs on, in the workspace bar."
+msgstr "Çalışma alanı çubuğunda, çalıştığı her sağlayıcının menüsünde listelenir."
+
 msgid "Listening agents"
 msgstr "Dinleyen ajanlar"
 
@@ -8881,6 +8890,9 @@ msgstr "Bir ad ve URL dostu bir slug. İkisi de sonradan değiştirilebilir."
 msgid "Name contains..."
 msgstr "Ad şunu içerir..."
 
+msgid "Name it, then write its persona and pick its skills on its page."
+msgstr "Ona bir ad verin, sonra sayfasında personasını yazın ve becerilerini seçin."
+
 msgid "Name Not Resolved"
 msgstr "Ad çözümlenemedi"
 
@@ -8889,9 +8901,6 @@ msgstr "Ad güncellendi!"
 
 msgid "Name, email, or team"
 msgstr "Ad, e-posta veya ekip"
-
-msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
-msgstr "{providerLabel} için adlandırılmış varyantlar. Her biri {providerLabel} komutunu kendi ek argümanlarıyla çalıştırır ve çalışma alanı çubuğunda {providerLabel} yanındaki oktan seçilir."
 
 msgid "Nameless Foreman"
 msgstr "İsimsiz Ustabaşı"
@@ -9172,6 +9181,9 @@ msgstr "Ortamı kurmak için kullanılabilir ajan yok"
 
 msgid "No agent is configured on this host"
 msgstr "Bu ana makinede yapılandırılmış bir ajan yok"
+
+msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
+msgstr "{providerLabel} üzerinde çalışan ajan yok. Bir ajanın nerede çalışacağını Ajanlar altında kendi sayfasında seçin."
 
 msgid "No agents match \"{q}\"."
 msgstr "\"{q}\" ile eşleşen ajan yok."
@@ -9770,6 +9782,9 @@ msgstr "Oturum açılmadı"
 
 msgid "not sorted"
 msgstr "sıralanmamış"
+
+msgid "Not supported yet: {otherProviderNames}"
+msgstr "Henüz desteklenmiyor: {otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "Henüz eşitlenmedi"
@@ -11244,6 +11259,9 @@ msgstr "Özellikler"
 msgid "Provide either id or slug"
 msgstr "id veya slug değerlerinden birini sağlayın"
 
+msgid "Providers"
+msgstr "Sağlayıcılar"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Sağlama başarısız oldu ve sandbox kaldırıldı. Hiçbir şey çalışmıyor ve bu çalışma alanı açılamaz. Yeniden denemek için yeni bir tane oluşturun."
 
@@ -11828,11 +11846,11 @@ msgstr "{removedLabel} kaldırıldı."
 msgid "Removed from the merge queue"
 msgstr "Birleştirme kuyruğundan çıkarıldı"
 
-msgid "Removes this agent from this device only."
-msgstr "Bu ajanı yalnızca bu cihazdan kaldırır."
+msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
+msgstr "Bu cihazdaki tüm sağlayıcılardan kaldırır. Claude klasöründeki dosyaları kalır."
 
-msgid "Removes this role from {providerLabel} on this device."
-msgstr "Bu rolü bu cihazdaki {providerLabel} içinden kaldırır."
+msgid "Removes this provider from this device only."
+msgstr "Bu sağlayıcıyı yalnızca bu cihazdan kaldırır."
 
 msgid "Removing member..."
 msgstr "Üye kaldırılıyor..."
@@ -12384,21 +12402,12 @@ msgstr "Roket"
 msgid "Role"
 msgstr "Rol"
 
-msgid "Role arguments"
-msgstr "Rol argümanları"
-
 msgid "Role changed to {newRoleName}"
 msgstr "Rol {newRoleName} olarak değiştirildi"
 
 #. placeholder {0}: member.name
 msgid "Role for {0}"
 msgstr "{0} için rol"
-
-msgid "Role name"
-msgstr "Rol adı"
-
-msgid "Role of {providerLabel}"
-msgstr "{providerLabel} rolü"
 
 msgid "Role reset to default"
 msgstr "Rol varsayılana sıfırlandı"
@@ -12543,9 +12552,6 @@ msgstr "Bu profildeki çalışan ajanlar erişimini kaybeder."
 msgid "Running now"
 msgstr "Şimdi çalıştırılıyor"
 
-msgid "Runs"
-msgstr "Çalıştırır"
-
 msgid "Runs a local command on your machine"
 msgstr "Makinenizde yerel bir komut çalıştırır"
 
@@ -12560,6 +12566,9 @@ msgstr "O cihazdaki Organon uygulamasının içinde çalışır; bu yüzden gün
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Çalıştırmalar bir çalışma alanına düşer. Farkı inceleyin, iyi olanı birleştirin."
+
+msgid "Runs on"
+msgstr "Çalıştığı yer"
 
 msgid "Runs that found no host online"
 msgstr "Çevrimiçi ana makine bulamayan çalıştırmalar"

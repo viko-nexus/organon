@@ -864,6 +864,9 @@ msgstr "Accesso {label} a {pluginName}"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} torna a non essere configurato. Negli spazi di lavoro non cambia nulla: il tuo script e l'accesso che mantiene restano finché non li rimuovi."
 
+msgid "{label} is active"
+msgstr "{label} è attivo"
+
 msgid "{label} is set to manual"
 msgstr "{label} ora usa l’accesso manuale"
 
@@ -1572,14 +1575,14 @@ msgstr "Aggiungi progetto da cartella..."
 msgid "Add prompt e.g. look for crashes in $sentry"
 msgstr "Aggiungi un prompt, es. cerca i crash in $sentry"
 
+msgid "Add provider"
+msgstr "Aggiungi provider"
+
 msgid "Add reaction…"
 msgstr "Aggiungi reazione…"
 
 msgid "Add repository"
 msgstr "Aggiungi repository"
-
-msgid "Add role"
-msgstr "Aggiungi ruolo"
 
 msgid "Add script"
 msgstr "Aggiungi script"
@@ -1671,9 +1674,6 @@ msgstr "{key} aggiunta"
 msgid "Added 1 file to {where}"
 msgstr "Aggiunto 1 file a {where}"
 
-msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
-msgstr "Aggiunti dopo il comando di {providerLabel}. Valgono le sue impostazioni di ripresa e fork."
-
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Aggiunti solo quando si avvia con un prompt, es. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 
@@ -1761,6 +1761,9 @@ msgstr "Gli agenti nei tuoi workspace cloud potranno usare <0>--host</0> per ese
 
 msgid "Agents in your pocket"
 msgstr "I tuoi agenti in tasca"
+
+msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
+msgstr "Agenti eseguiti su {providerLabel}, scelti dalla freccia accanto a {providerLabel} nella barra dell'area di lavoro. Scegli dove viene eseguito un agente nella sua pagina."
 
 msgid "AI assistants"
 msgstr "Assistenti IA"
@@ -1970,6 +1973,9 @@ msgstr "Un agente sta ancora lavorando qui. Riprova per fermarlo e spostare."
 
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "Un agente configura questo ambiente in un workspace cloud (circa 20 minuti o più): installa le dipendenze, scrive la configurazione e chiede i segreti necessari. Puoi interromperlo in qualsiasi momento o subentrare nel workspace per completare tu la configurazione."
+
+msgid "An agent, run by the providers you pick below"
+msgstr "Un agente, eseguito dai provider che scegli qui sotto"
 
 msgid "An Anthropic API key."
 msgstr "Una chiave API di Anthropic."
@@ -3505,6 +3511,9 @@ msgstr "Codice"
 msgid "Code block"
 msgstr "Blocco di codice"
 
+msgid "Code Reviewer"
+msgstr "Revisore del codice"
+
 msgid "Collapse"
 msgstr "Comprimi"
 
@@ -4644,6 +4653,9 @@ msgstr "Crea un progetto per raggruppare attività e spazi di lavoro cloud."
 msgid "Create a team"
 msgstr "Crea un team"
 
+msgid "Create agent"
+msgstr "Crea agente"
+
 msgid "Create an automation from this prompt"
 msgstr "Crea un’automazione da questo prompt"
 
@@ -4852,9 +4864,6 @@ msgstr "Stile del cursore"
 msgid "Custom"
 msgstr "Personalizzato"
 
-msgid "Custom agent…"
-msgstr "Agente personalizzato…"
-
 msgid "Custom amount"
 msgstr "Quantità personalizzata"
 
@@ -4875,6 +4884,9 @@ msgstr "Prezzo personalizzato"
 
 msgid "Custom provider"
 msgstr "Provider personalizzato"
+
+msgid "Custom provider…"
+msgstr "Provider personalizzato…"
 
 msgid "Custom themes"
 msgstr "Temi personalizzati"
@@ -5057,8 +5069,8 @@ msgstr "Elimina il progetto"
 msgid "Delete Project…"
 msgstr "Elimina il progetto…"
 
-msgid "Delete role"
-msgstr "Elimina ruolo"
+msgid "Delete provider"
+msgstr "Elimina provider"
 
 msgid "Delete routine"
 msgstr "Elimina routine"
@@ -5957,9 +5969,6 @@ msgstr "Browser esterno"
 msgid "extra ${used} of ${limit}"
 msgstr "extra ${used} di ${limit}"
 
-msgid "Extra arguments"
-msgstr "Argomenti aggiuntivi"
-
 msgid "Extra GB-hours"
 msgstr "GB-ore extra"
 
@@ -5992,9 +6001,6 @@ msgstr "Aggiunta dell'agente non riuscita"
 
 msgid "Failed to add member"
 msgstr "Aggiunta del membro non riuscita"
-
-msgid "Failed to add role"
-msgstr "Impossibile aggiungere il ruolo"
 
 msgid "Failed to archive automation"
 msgstr "Impossibile archiviare l'automazione"
@@ -8158,6 +8164,9 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Elencato"
 
+msgid "Listed in the menu of each provider it runs on, in the workspace bar."
+msgstr "Compare nel menu di ogni provider su cui viene eseguito, nella barra dell'area di lavoro."
+
 msgid "Listening agents"
 msgstr "Agenti in ascolto"
 
@@ -8881,6 +8890,9 @@ msgstr "Nome e uno slug adatto agli URL. Entrambi possono essere modificati in s
 msgid "Name contains..."
 msgstr "Il nome contiene..."
 
+msgid "Name it, then write its persona and pick its skills on its page."
+msgstr "Dagli un nome, poi scrivi la persona e scegli le skill nella sua pagina."
+
 msgid "Name Not Resolved"
 msgstr "Nome non risolto"
 
@@ -8889,9 +8901,6 @@ msgstr "Nome aggiornato!"
 
 msgid "Name, email, or team"
 msgstr "Nome, email o team"
-
-msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
-msgstr "Varianti con nome di {providerLabel}. Ognuna esegue il comando di {providerLabel} con i propri argomenti aggiuntivi e si sceglie dalla freccia accanto a {providerLabel} nella barra del workspace."
 
 msgid "Nameless Foreman"
 msgstr "Capofficina Senza Nome"
@@ -9172,6 +9181,9 @@ msgstr "Nessun agente disponibile per configurare l’ambiente"
 
 msgid "No agent is configured on this host"
 msgstr "Nessun agente è configurato su questo host"
+
+msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
+msgstr "Nessun agente viene eseguito su {providerLabel}. Scegli dove viene eseguito un agente nella sua pagina, in Agenti."
 
 msgid "No agents match \"{q}\"."
 msgstr "Nessun agente corrisponde a \"{q}\"."
@@ -9770,6 +9782,9 @@ msgstr "Accesso non effettuato"
 
 msgid "not sorted"
 msgstr "non ordinato"
+
+msgid "Not supported yet: {otherProviderNames}"
+msgstr "Non ancora supportati: {otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "Non ancora sincronizzato"
@@ -11244,6 +11259,9 @@ msgstr "Proprietà"
 msgid "Provide either id or slug"
 msgstr "Fornisci un id oppure uno slug"
 
+msgid "Providers"
+msgstr "Provider"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Il provisioning non è riuscito e la sandbox è stata smontata. Non è in esecuzione nulla e questo workspace non può essere aperto. Creane uno nuovo per riprovare."
 
@@ -11828,11 +11846,11 @@ msgstr "{removedLabel} rimosso."
 msgid "Removed from the merge queue"
 msgstr "Rimossa dalla coda di unione"
 
-msgid "Removes this agent from this device only."
-msgstr "Rimuove questo agente solo da questo dispositivo."
+msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
+msgstr "Lo rimuove da tutti i provider su questo dispositivo. I suoi file nella cartella di Claude restano."
 
-msgid "Removes this role from {providerLabel} on this device."
-msgstr "Rimuove questo ruolo da {providerLabel} su questo dispositivo."
+msgid "Removes this provider from this device only."
+msgstr "Rimuove questo provider solo da questo dispositivo."
 
 msgid "Removing member..."
 msgstr "Rimozione del membro..."
@@ -12384,21 +12402,12 @@ msgstr "Razzo"
 msgid "Role"
 msgstr "Ruolo"
 
-msgid "Role arguments"
-msgstr "Argomenti del ruolo"
-
 msgid "Role changed to {newRoleName}"
 msgstr "Ruolo cambiato in {newRoleName}"
 
 #. placeholder {0}: member.name
 msgid "Role for {0}"
 msgstr "Ruolo di {0}"
-
-msgid "Role name"
-msgstr "Nome del ruolo"
-
-msgid "Role of {providerLabel}"
-msgstr "Ruolo di {providerLabel}"
 
 msgid "Role reset to default"
 msgstr "Ruolo ripristinato al valore predefinito"
@@ -12543,9 +12552,6 @@ msgstr "Gli agenti in esecuzione su questo profilo perdono l'accesso."
 msgid "Running now"
 msgstr "Esecuzione in corso"
 
-msgid "Runs"
-msgstr "Esegue"
-
 msgid "Runs a local command on your machine"
 msgstr "Esegue un comando locale sulla tua macchina"
 
@@ -12560,6 +12566,9 @@ msgstr "Viene eseguito nell'app Organon su quel dispositivo, quindi aggiornarlo 
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Le esecuzioni arrivano in un workspace. Rivedi il diff, unisci ciò che va bene."
+
+msgid "Runs on"
+msgstr "Eseguito su"
 
 msgid "Runs that found no host online"
 msgstr "Esecuzioni che non hanno trovato un host online"

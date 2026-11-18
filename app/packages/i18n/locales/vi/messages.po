@@ -864,6 +864,9 @@ msgstr "Quyền {label} với {pluginName}"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} sẽ trở lại trạng thái chưa thiết lập. Không có gì thay đổi bên trong không gian làm việc: script của bạn và phiên đăng nhập nó duy trì vẫn còn cho đến khi bạn xóa chúng."
 
+msgid "{label} is active"
+msgstr "{label} đang bật"
+
 msgid "{label} is set to manual"
 msgstr "{label} đã chuyển sang đăng nhập thủ công"
 
@@ -1572,14 +1575,14 @@ msgstr "Thêm dự án từ thư mục..."
 msgid "Add prompt e.g. look for crashes in $sentry"
 msgstr "Thêm prompt, ví dụ: tìm crash trong $sentry"
 
+msgid "Add provider"
+msgstr "Thêm nhà cung cấp"
+
 msgid "Add reaction…"
 msgstr "Thêm cảm xúc…"
 
 msgid "Add repository"
 msgstr "Thêm repository"
-
-msgid "Add role"
-msgstr "Thêm vai trò"
 
 msgid "Add script"
 msgstr "Thêm script"
@@ -1671,9 +1674,6 @@ msgstr "Đã thêm {key}"
 msgid "Added 1 file to {where}"
 msgstr "Đã thêm 1 tệp vào {where}"
 
-msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
-msgstr "Được thêm sau lệnh của {providerLabel}. Áp dụng cài đặt tiếp tục và fork của nó."
-
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Chỉ thêm vào khi khởi chạy kèm prompt, ví dụ <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 
@@ -1761,6 +1761,9 @@ msgstr "Agent trong các workspace cloud của bạn khi đó có thể dùng <0
 
 msgid "Agents in your pocket"
 msgstr "Agent trong túi bạn"
+
+msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
+msgstr "Các agent chạy trên {providerLabel}, được chọn từ mũi tên cạnh {providerLabel} trên thanh không gian làm việc. Chọn nơi agent chạy trên trang của nó."
 
 msgid "AI assistants"
 msgstr "Trợ lý AI"
@@ -1970,6 +1973,9 @@ msgstr "Một agent vẫn đang chạy ở đây. Hãy thử lại để dừng 
 
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "Một agent sẽ thiết lập environment này trong một workspace trên cloud (khoảng 20 phút trở lên): cài đặt dependency, viết cấu hình thiết lập và hỏi các secret cần thiết. Bạn có thể dừng bất cứ lúc nào, hoặc tiếp quản trong workspace để tự hoàn tất thiết lập."
+
+msgid "An agent, run by the providers you pick below"
+msgstr "Một agent, được chạy bởi các nhà cung cấp bạn chọn bên dưới"
 
 msgid "An Anthropic API key."
 msgstr "Một khóa API Anthropic."
@@ -3505,6 +3511,9 @@ msgstr "Code"
 msgid "Code block"
 msgstr "Khối mã"
 
+msgid "Code Reviewer"
+msgstr "Người review code"
+
 msgid "Collapse"
 msgstr "Thu gọn"
 
@@ -4644,6 +4653,9 @@ msgstr "Tạo dự án để nhóm các nhiệm vụ và không gian làm việc
 msgid "Create a team"
 msgstr "Tạo một nhóm"
 
+msgid "Create agent"
+msgstr "Tạo agent"
+
 msgid "Create an automation from this prompt"
 msgstr "Tạo tự động hóa từ prompt này"
 
@@ -4852,9 +4864,6 @@ msgstr "Kiểu con trỏ"
 msgid "Custom"
 msgstr "Tùy chỉnh"
 
-msgid "Custom agent…"
-msgstr "Agent tùy chỉnh…"
-
 msgid "Custom amount"
 msgstr "Số lượng tùy chọn"
 
@@ -4875,6 +4884,9 @@ msgstr "Giá tùy chỉnh"
 
 msgid "Custom provider"
 msgstr "Nhà cung cấp tùy chỉnh"
+
+msgid "Custom provider…"
+msgstr "Nhà cung cấp tùy chỉnh…"
 
 msgid "Custom themes"
 msgstr "Theme tùy chỉnh"
@@ -5057,8 +5069,8 @@ msgstr "Xóa dự án"
 msgid "Delete Project…"
 msgstr "Xóa dự án…"
 
-msgid "Delete role"
-msgstr "Xóa vai trò"
+msgid "Delete provider"
+msgstr "Xóa nhà cung cấp"
 
 msgid "Delete routine"
 msgstr "Xóa quy trình"
@@ -5957,9 +5969,6 @@ msgstr "Trình duyệt ngoài"
 msgid "extra ${used} of ${limit}"
 msgstr "dùng thêm ${used} trên ${limit}"
 
-msgid "Extra arguments"
-msgstr "Đối số bổ sung"
-
 msgid "Extra GB-hours"
 msgstr "GB-giờ bổ sung"
 
@@ -5992,9 +6001,6 @@ msgstr "Không thể thêm agent"
 
 msgid "Failed to add member"
 msgstr "Không thể thêm thành viên"
-
-msgid "Failed to add role"
-msgstr "Không thể thêm vai trò"
 
 msgid "Failed to archive automation"
 msgstr "Không thể lưu trữ tự động hóa"
@@ -8158,6 +8164,9 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "Đã liệt kê"
 
+msgid "Listed in the menu of each provider it runs on, in the workspace bar."
+msgstr "Hiện trong menu của mỗi nhà cung cấp mà nó chạy trên đó, trên thanh không gian làm việc."
+
 msgid "Listening agents"
 msgstr "Tác nhân lắng nghe"
 
@@ -8881,6 +8890,9 @@ msgstr "Tên và một slug thân thiện với URL. Cả hai đều đổi đư
 msgid "Name contains..."
 msgstr "Tên chứa..."
 
+msgid "Name it, then write its persona and pick its skills on its page."
+msgstr "Đặt tên, sau đó viết persona và chọn skill trên trang của nó."
+
 msgid "Name Not Resolved"
 msgstr "Không phân giải được tên"
 
@@ -8889,9 +8901,6 @@ msgstr "Đã cập nhật tên!"
 
 msgid "Name, email, or team"
 msgstr "Tên, email hoặc nhóm"
-
-msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
-msgstr "Các biến thể có tên của {providerLabel}. Mỗi biến thể chạy lệnh của {providerLabel} với đối số bổ sung riêng và được chọn từ mũi tên cạnh {providerLabel} trên thanh workspace."
 
 msgid "Nameless Foreman"
 msgstr "Quản đốc vô danh"
@@ -9172,6 +9181,9 @@ msgstr "Không có agent nào để thiết lập environment"
 
 msgid "No agent is configured on this host"
 msgstr "Không có tác nhân nào được cấu hình trên máy chủ này"
+
+msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
+msgstr "Không có agent nào chạy trên {providerLabel}. Chọn nơi agent chạy trên trang của nó, trong mục Agents."
 
 msgid "No agents match \"{q}\"."
 msgstr "Không có agent nào khớp \"{q}\"."
@@ -9770,6 +9782,9 @@ msgstr "Chưa đăng nhập"
 
 msgid "not sorted"
 msgstr "chưa sắp xếp"
+
+msgid "Not supported yet: {otherProviderNames}"
+msgstr "Chưa được hỗ trợ: {otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "Chưa đồng bộ"
@@ -11244,6 +11259,9 @@ msgstr "Thuộc tính"
 msgid "Provide either id or slug"
 msgstr "Hãy cung cấp id hoặc slug"
 
+msgid "Providers"
+msgstr "Nhà cung cấp"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "Việc cấp phát thất bại và sandbox đã bị dỡ bỏ. Không có gì đang chạy và không thể mở workspace này. Hãy tạo cái mới để thử lại."
 
@@ -11828,11 +11846,11 @@ msgstr "Đã gỡ {removedLabel}."
 msgid "Removed from the merge queue"
 msgstr "Đã gỡ khỏi hàng đợi merge"
 
-msgid "Removes this agent from this device only."
-msgstr "Chỉ gỡ agent này khỏi thiết bị này."
+msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
+msgstr "Gỡ nó khỏi mọi nhà cung cấp trên thiết bị này. Các tệp của nó trong thư mục Claude vẫn được giữ."
 
-msgid "Removes this role from {providerLabel} on this device."
-msgstr "Xóa vai trò này khỏi {providerLabel} trên thiết bị này."
+msgid "Removes this provider from this device only."
+msgstr "Chỉ gỡ nhà cung cấp này khỏi thiết bị này."
 
 msgid "Removing member..."
 msgstr "Đang gỡ thành viên..."
@@ -12384,21 +12402,12 @@ msgstr "Tên lửa"
 msgid "Role"
 msgstr "Vai trò"
 
-msgid "Role arguments"
-msgstr "Đối số vai trò"
-
 msgid "Role changed to {newRoleName}"
 msgstr "Đã đổi vai trò thành {newRoleName}"
 
 #. placeholder {0}: member.name
 msgid "Role for {0}"
 msgstr "Vai trò của {0}"
-
-msgid "Role name"
-msgstr "Tên vai trò"
-
-msgid "Role of {providerLabel}"
-msgstr "Vai trò của {providerLabel}"
 
 msgid "Role reset to default"
 msgstr "Đã đặt lại vai trò về mặc định"
@@ -12543,9 +12552,6 @@ msgstr "Các agent đang chạy trên hồ sơ này sẽ mất quyền truy cậ
 msgid "Running now"
 msgstr "Đang chạy ngay"
 
-msgid "Runs"
-msgstr "Chạy"
-
 msgid "Runs a local command on your machine"
 msgstr "Chạy một lệnh cục bộ trên máy bạn"
 
@@ -12560,6 +12566,9 @@ msgstr "Chạy bên trong ứng dụng Organon trên thiết bị đó, nên c�
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "Kết quả chạy nằm trong một workspace. Xem diff, merge những gì tốt."
+
+msgid "Runs on"
+msgstr "Chạy trên"
 
 msgid "Runs that found no host online"
 msgstr "Các lượt chạy không tìm được host trực tuyến"

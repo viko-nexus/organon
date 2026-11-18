@@ -864,6 +864,9 @@ msgstr "{label} 对 {pluginName} 的访问权限"
 msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
 msgstr "{label} 将恢复为未设置。工作区内不会有任何变化：你的脚本及其维护的登录会一直保留，直到你将其删除。"
 
+msgid "{label} is active"
+msgstr "{label} 已启用"
+
 msgid "{label} is set to manual"
 msgstr "{label} 已设为手动登录"
 
@@ -1572,14 +1575,14 @@ msgstr "从文件夹添加项目..."
 msgid "Add prompt e.g. look for crashes in $sentry"
 msgstr "添加提示词，例如：在$sentry中查找崩溃"
 
+msgid "Add provider"
+msgstr "添加提供方"
+
 msgid "Add reaction…"
 msgstr "添加回应…"
 
 msgid "Add repository"
 msgstr "添加仓库"
-
-msgid "Add role"
-msgstr "添加角色"
 
 msgid "Add script"
 msgstr "添加脚本"
@@ -1671,9 +1674,6 @@ msgstr "已添加 {key}"
 msgid "Added 1 file to {where}"
 msgstr "已向{where}添加1个文件"
 
-msgid "Added after {providerLabel}'s command. Its resume and fork settings apply."
-msgstr "追加在 {providerLabel} 的命令之后。沿用其恢复和分叉设置。"
-
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "仅在带提示词启动时添加，例如<0>--</0>、<1>--prompt</1>、<2>-i</2>。"
 
@@ -1761,6 +1761,9 @@ msgstr "之后，你的云端工作区中的智能体就可以使用 <0>--host</
 
 msgid "Agents in your pocket"
 msgstr "智能体随身带"
+
+msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
+msgstr "在 {providerLabel} 上运行的代理，可在工作区栏中 {providerLabel} 旁的箭头里选择。在代理自己的页面上选择它在哪里运行。"
 
 msgid "AI assistants"
 msgstr "AI 助手"
@@ -1970,6 +1973,9 @@ msgstr "这里有智能体仍在工作。重试即可停止它并移动。"
 
 msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
 msgstr "代理会在云工作区中设置此环境（约 20 分钟或更久）：安装依赖、编写设置配置，并询问所需的密钥。你可以随时中断，或在工作区中接手并自行完成设置。"
+
+msgid "An agent, run by the providers you pick below"
+msgstr "由下方所选提供方运行的代理"
 
 msgid "An Anthropic API key."
 msgstr "Anthropic API 密钥。"
@@ -3505,6 +3511,9 @@ msgstr "代码"
 msgid "Code block"
 msgstr "代码块"
 
+msgid "Code Reviewer"
+msgstr "代码审查员"
+
 msgid "Collapse"
 msgstr "折叠"
 
@@ -4644,6 +4653,9 @@ msgstr "创建项目，将任务和云工作区归到一起。"
 msgid "Create a team"
 msgstr "创建团队"
 
+msgid "Create agent"
+msgstr "创建代理"
+
 msgid "Create an automation from this prompt"
 msgstr "根据此提示词创建自动化"
 
@@ -4852,9 +4864,6 @@ msgstr "光标样式"
 msgid "Custom"
 msgstr "自定义"
 
-msgid "Custom agent…"
-msgstr "自定义智能体…"
-
 msgid "Custom amount"
 msgstr "自定义数量"
 
@@ -4875,6 +4884,9 @@ msgstr "定制价格"
 
 msgid "Custom provider"
 msgstr "自定义提供商"
+
+msgid "Custom provider…"
+msgstr "自定义提供方…"
 
 msgid "Custom themes"
 msgstr "自定义主题"
@@ -5057,8 +5069,8 @@ msgstr "删除项目"
 msgid "Delete Project…"
 msgstr "删除项目…"
 
-msgid "Delete role"
-msgstr "删除角色"
+msgid "Delete provider"
+msgstr "删除提供方"
 
 msgid "Delete routine"
 msgstr "删除例行任务"
@@ -5957,9 +5969,6 @@ msgstr "外部浏览器"
 msgid "extra ${used} of ${limit}"
 msgstr "额外用量${used}/${limit}"
 
-msgid "Extra arguments"
-msgstr "额外参数"
-
 msgid "Extra GB-hours"
 msgstr "额外 GB 小时"
 
@@ -5992,9 +6001,6 @@ msgstr "添加智能体失败"
 
 msgid "Failed to add member"
 msgstr "添加成员失败"
-
-msgid "Failed to add role"
-msgstr "添加角色失败"
 
 msgid "Failed to archive automation"
 msgstr "无法归档自动化"
@@ -8158,6 +8164,9 @@ msgctxt "shell intent"
 msgid "Listed"
 msgstr "已列出"
 
+msgid "Listed in the menu of each provider it runs on, in the workspace bar."
+msgstr "在工作区栏中，显示在它所运行的每个提供方的菜单里。"
+
 msgid "Listening agents"
 msgstr "监听智能体"
 
@@ -8881,6 +8890,9 @@ msgstr "名称和一个URL友好的slug。两者稍后都可以更改。"
 msgid "Name contains..."
 msgstr "名称包含..."
 
+msgid "Name it, then write its persona and pick its skills on its page."
+msgstr "先命名，然后在它的页面上编写角色设定并选择技能。"
+
 msgid "Name Not Resolved"
 msgstr "域名无法解析"
 
@@ -8889,9 +8901,6 @@ msgstr "姓名已更新！"
 
 msgid "Name, email, or team"
 msgstr "姓名、邮箱或团队"
-
-msgid "Named variants of {providerLabel}. Each runs {providerLabel}'s command with its own extra arguments, and is picked from the arrow next to {providerLabel} in the workspace bar."
-msgstr "{providerLabel} 的命名变体。每个变体都以自己的额外参数运行 {providerLabel} 的命令，可通过工作区栏中 {providerLabel} 旁的箭头选择。"
 
 msgid "Nameless Foreman"
 msgstr "无名工头"
@@ -9172,6 +9181,9 @@ msgstr "没有可用于设置环境的代理"
 
 msgid "No agent is configured on this host"
 msgstr "此主机上未配置任何智能体"
+
+msgid "No agent runs on {providerLabel}. Choose where an agent runs on its own page, under Agents."
+msgstr "没有代理在 {providerLabel} 上运行。在代理自己的页面（位于“代理”下）选择它在哪里运行。"
 
 msgid "No agents match \"{q}\"."
 msgstr "没有匹配“{q}”的智能体。"
@@ -9770,6 +9782,9 @@ msgstr "未登录"
 
 msgid "not sorted"
 msgstr "未排序"
+
+msgid "Not supported yet: {otherProviderNames}"
+msgstr "暂不支持：{otherProviderNames}"
 
 msgid "Not synced yet"
 msgstr "尚未同步"
@@ -11244,6 +11259,9 @@ msgstr "属性"
 msgid "Provide either id or slug"
 msgstr "请提供id或slug"
 
+msgid "Providers"
+msgstr "提供方"
+
 msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
 msgstr "预配失败，沙箱已被销毁。当前没有任何进程在运行，此工作区也无法打开。请新建一个再试。"
 
@@ -11828,11 +11846,11 @@ msgstr "已移除{removedLabel}。"
 msgid "Removed from the merge queue"
 msgstr "已移出合并队列"
 
-msgid "Removes this agent from this device only."
-msgstr "仅从此设备上移除该智能体。"
+msgid "Removes it from every provider on this device. Its files in the Claude folder stay."
+msgstr "将它从此设备上的所有提供方中移除。它在 Claude 文件夹中的文件会保留。"
 
-msgid "Removes this role from {providerLabel} on this device."
-msgstr "在此设备上从 {providerLabel} 中移除此角色。"
+msgid "Removes this provider from this device only."
+msgstr "仅从此设备移除此提供方。"
 
 msgid "Removing member..."
 msgstr "正在移除成员..."
@@ -12384,21 +12402,12 @@ msgstr "火箭"
 msgid "Role"
 msgstr "角色"
 
-msgid "Role arguments"
-msgstr "角色参数"
-
 msgid "Role changed to {newRoleName}"
 msgstr "角色已更改为{newRoleName}"
 
 #. placeholder {0}: member.name
 msgid "Role for {0}"
 msgstr "{0} 的角色"
-
-msgid "Role name"
-msgstr "角色名称"
-
-msgid "Role of {providerLabel}"
-msgstr "{providerLabel} 的角色"
 
 msgid "Role reset to default"
 msgstr "角色已恢复为默认"
@@ -12543,9 +12552,6 @@ msgstr "使用此配置文件运行中的智能体将失去访问权限。"
 msgid "Running now"
 msgstr "正在运行"
 
-msgid "Runs"
-msgstr "运行"
-
 msgid "Runs a local command on your machine"
 msgstr "在你的机器上运行本地命令"
 
@@ -12560,6 +12566,9 @@ msgstr "运行在该设备的 Organon 应用内，因此更新它意味着更新
 
 msgid "Runs land in a workspace. Review the diff, merge what's good."
 msgstr "运行结果会落在一个工作区里。审查差异，把合适的合并进去。"
+
+msgid "Runs on"
+msgstr "运行于"
 
 msgid "Runs that found no host online"
 msgstr "未找到在线主机的运行"
