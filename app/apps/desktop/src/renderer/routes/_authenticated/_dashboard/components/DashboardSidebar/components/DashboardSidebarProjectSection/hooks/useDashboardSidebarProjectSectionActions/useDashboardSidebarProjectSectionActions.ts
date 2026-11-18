@@ -19,9 +19,11 @@ import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/u
 import { useProjectDeletionHosts } from "renderer/routes/_authenticated/hooks/useProjectDeletionHosts";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import { useFilesPaneIntent } from "renderer/stores/files-pane-intent";
 import { useWorkspaceCreates } from "renderer/stores/workspace-creates";
 import type { DashboardSidebarProject } from "../../../../types";
 import type { ImportableWorktree } from "../../components/ImportWorktreesDialog";
+import { pickProjectFolderWorkspace } from "../../utils/projectFolderWorkspace";
 
 interface UseDashboardSidebarProjectSectionActionsOptions {
 	project: DashboardSidebarProject;
@@ -184,6 +186,60 @@ export function useDashboardSidebarProjectSectionActions({
 
 	// A stand-in repo project has no host checkout to create in; only the
 	// cloud can. Its id is the one the cloud picker gives that repository.
+	// A folder workspace being made: a second click opens it, not another one.
+	const creatingFolderIdRef = useRef<string | null>(null);
+	const openWorkspaceFiles = (workspaceId: string, replace = false) => {
+		useFilesPaneIntent.getState().request(workspaceId);
+		void navigate({
+			to: "/v2-workspace/$workspaceId",
+			params: { workspaceId },
+			replace,
+		});
+	};
+
+	/**
+	 * Opens the project's folder as it is, like opening a folder in an editor:
+	 * its oldest local workspace, made on first use, with the Files tab shown.
+	 */
+	const handleOpenFolder = () => {
+		if (project.kind === "cloud-repo" || !servingHostId) return false;
+		const existing = pickProjectFolderWorkspace(
+			hostWorkspaces,
+			project.id,
+			servingHostId,
+		);
+		if (existing) {
+			openWorkspaceFiles(existing.id);
+			return true;
+		}
+		if (creatingFolderIdRef.current) {
+			openWorkspaceFiles(creatingFolderIdRef.current);
+			return true;
+		}
+		const workspaceId = crypto.randomUUID();
+		creatingFolderIdRef.current = workspaceId;
+		const { completed } = submit({
+			hostId: servingHostId,
+			snapshot: { id: workspaceId, projectId: project.id, checkout: "local" },
+		});
+		openWorkspaceFiles(workspaceId);
+		void completed.then((outcome) => {
+			creatingFolderIdRef.current = null;
+			if (!outcome.ok) {
+				const reason = outcome.error;
+				toast.error(
+					t({ message: `Could not open the project folder: ${reason}` }),
+				);
+				return;
+			}
+			// The host can resolve the create to another id; follow it.
+			if (outcome.workspaceId !== workspaceId) {
+				openWorkspaceFiles(outcome.workspaceId, true);
+			}
+		});
+		return true;
+	};
+
 	const handleNewWorkspace = () => {
 		if (project.kind === "cloud-repo") {
 			openNewWorkspaceForHost(CLOUD_HOST_ID, project.id);
@@ -319,6 +375,7 @@ export function useDashboardSidebarProjectSectionActions({
 		setIsDeleteDialogOpen,
 		handleNewSection,
 		handleNewWorkspace,
+		handleOpenFolder,
 		handleOpenInFinder,
 		handleOpenSettings,
 		importableWorktrees,

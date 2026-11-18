@@ -1,0 +1,1 @@
+export { useFilesPaneIntentOpener } from "./useFilesPaneIntentOpener";

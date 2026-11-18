@@ -4155,6 +4155,9 @@ msgstr "Pluginy se nepodařilo načíst. Zkontrolujte připojení a zkuste to zn
 msgid "Could not open {name}"
 msgstr "{name} se nepodařilo otevřít"
 
+msgid "Could not open the project folder: {reason}"
+msgstr "Složku projektu nelze otevřít: {reason}"
+
 #. placeholder {0}: params?.remote
 #. placeholder {1}: params?.branch
 #. placeholder {2}: params?.remote
@@ -7145,6 +7148,9 @@ msgstr "Skrýt text"
 
 msgid "Hide workspace activity"
 msgstr "Skrýt aktivitu pracovního prostoru"
+
+msgid "Hide workspaces of {projectName}"
+msgstr "Skrýt pracovní prostory projektu {projectName}"
 
 msgid "High"
 msgstr "Vysoká"
@@ -13444,6 +13450,9 @@ msgstr "Zobrazit využití v postranním panelu"
 
 msgid "Show workspace activity"
 msgstr "Zobrazit aktivitu pracovního prostoru"
+
+msgid "Show workspaces of {projectName}"
+msgstr "Zobrazit pracovní prostory projektu {projectName}"
 
 msgid "Shown in launchers and this list."
 msgstr "Zobrazuje se ve spouštěčích a v tomto seznamu."

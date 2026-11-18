@@ -4155,6 +4155,9 @@ msgstr "Не удалось загрузить плагины. Проверьт�
 msgid "Could not open {name}"
 msgstr "Не удалось открыть {name}"
 
+msgid "Could not open the project folder: {reason}"
+msgstr "Не удалось открыть папку проекта: {reason}"
+
 #. placeholder {0}: params?.remote
 #. placeholder {1}: params?.branch
 #. placeholder {2}: params?.remote
@@ -7145,6 +7148,9 @@ msgstr "Скрыть текст"
 
 msgid "Hide workspace activity"
 msgstr "Скрыть активность рабочего пространства"
+
+msgid "Hide workspaces of {projectName}"
+msgstr "Скрыть рабочие пространства {projectName}"
 
 msgid "High"
 msgstr "Высокий"
@@ -13444,6 +13450,9 @@ msgstr "Показывать использование на боковой па
 
 msgid "Show workspace activity"
 msgstr "Показать активность рабочего пространства"
+
+msgid "Show workspaces of {projectName}"
+msgstr "Показать рабочие пространства {projectName}"
 
 msgid "Shown in launchers and this list."
 msgstr "Показывается в запускалках и в этом списке."

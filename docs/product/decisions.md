@@ -333,3 +333,27 @@ today that is Claude.
   The agent's persona stays in the Claude agent file (D-21).
 - Next: Gemini (installed, 0.68.0), then Codex (needs installing, with the owner's yes). Each is made
   pickable only after its ask gate is shown to hold.
+
+## D-23 · 2026-11-19 · Clicking a project opens its folder
+
+Clicking a project's name in the sidebar opens the project folder as it is, the way an editor
+opens a folder: the project's oldest local workspace (made on first use), with the Files tab shown
+in the right sidebar. The project's icon became the button that shows or hides its workspace list.
+
+- Reason: the owner wants a VS Code-like explorer of the project folder (2026-11-19).
+  - A worktree workspace holds only committed files. perizinan-bandung has a single empty commit
+    (`14fa751`), and every file is untracked, so its "Development" worktree showed only `.git`.
+  - A local workspace is the project's own checkout, so its Files tab lists everything, `.env`
+    included. The file listing has no hidden-file filter.
+- Chosen by the owner over a separate folder button. Two alternatives were rejected:
+  - A project page without a workspace: the file API is scoped to a workspace.
+  - A tree inside the left sidebar: too large a change to the sidebar.
+- No server change: the local workspace is made with the existing `workspaces.create`
+  (`checkout: "local"`).
+- Code:
+  - [open-folder action](https://github.com/viko-nexus/organon/blob/cfbe236dd/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/components/DashboardSidebarProjectSection/hooks/useDashboardSidebarProjectSectionActions/useDashboardSidebarProjectSectionActions.ts)
+  - [project row](https://github.com/viko-nexus/organon/blob/cfbe236dd/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/components/DashboardSidebarProjectSection/components/DashboardSidebarProjectRow/DashboardSidebarProjectRow.tsx)
+- Limit: a project whose folder is gone, or that is on a detached HEAD, cannot get a local workspace.
+  The click then shows the standard "Couldn't create workspace" screen with the reason.
+- Note: `.env` contents show in plain text in the file viewer. Keep that in mind while the screen is
+  shared (D-19).

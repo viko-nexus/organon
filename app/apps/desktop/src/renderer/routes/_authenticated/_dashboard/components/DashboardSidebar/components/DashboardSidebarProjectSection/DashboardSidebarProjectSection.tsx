@@ -54,6 +54,7 @@ export function DashboardSidebarProjectSection({
 		projectHostIds,
 		setIsDeleteDialogOpen,
 		handleNewWorkspace,
+		handleOpenFolder,
 		handleOpenInFinder,
 		handleOpenSettings,
 		importableWorktrees,
@@ -155,6 +156,7 @@ export function DashboardSidebarProjectSection({
 					onCancelRename={cancelRename}
 					onStartRename={isCloudRepo ? undefined : startRename}
 					onToggleCollapse={() => onToggleCollapse(project.id)}
+					onOpenFolder={handleOpenFolder}
 					onNewWorkspace={handleNewWorkspace}
 					{...(dragHandleAttributes ?? {})}
 					{...(dragHandleListeners ?? {})}

@@ -4155,6 +4155,9 @@ msgstr "No se pudieron cargar los plugins. Comprueba tu conexión e inténtalo d
 msgid "Could not open {name}"
 msgstr "No se pudo abrir {name}"
 
+msgid "Could not open the project folder: {reason}"
+msgstr "No se pudo abrir la carpeta del proyecto: {reason}"
+
 #. placeholder {0}: params?.remote
 #. placeholder {1}: params?.branch
 #. placeholder {2}: params?.remote
@@ -7145,6 +7148,9 @@ msgstr "Ocultar texto"
 
 msgid "Hide workspace activity"
 msgstr "Ocultar actividad del espacio de trabajo"
+
+msgid "Hide workspaces of {projectName}"
+msgstr "Ocultar los espacios de trabajo de {projectName}"
 
 msgid "High"
 msgstr "Alta"
@@ -13444,6 +13450,9 @@ msgstr "Mostrar uso en la barra lateral"
 
 msgid "Show workspace activity"
 msgstr "Mostrar actividad del espacio de trabajo"
+
+msgid "Show workspaces of {projectName}"
+msgstr "Mostrar los espacios de trabajo de {projectName}"
 
 msgid "Shown in launchers and this list."
 msgstr "Se muestra en los lanzadores y en esta lista."

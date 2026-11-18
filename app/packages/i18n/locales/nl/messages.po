@@ -4155,6 +4155,9 @@ msgstr "Plugins konden niet worden geladen. Controleer je verbinding en probeer 
 msgid "Could not open {name}"
 msgstr "Kan {name} niet openen"
 
+msgid "Could not open the project folder: {reason}"
+msgstr "Kan de projectmap niet openen: {reason}"
+
 #. placeholder {0}: params?.remote
 #. placeholder {1}: params?.branch
 #. placeholder {2}: params?.remote
@@ -7145,6 +7148,9 @@ msgstr "Tekst verbergen"
 
 msgid "Hide workspace activity"
 msgstr "Werkruimteactiviteit verbergen"
+
+msgid "Hide workspaces of {projectName}"
+msgstr "Werkruimten van {projectName} verbergen"
 
 msgid "High"
 msgstr "Hoog"
@@ -13444,6 +13450,9 @@ msgstr "Gebruik in zijbalk tonen"
 
 msgid "Show workspace activity"
 msgstr "Werkruimteactiviteit tonen"
+
+msgid "Show workspaces of {projectName}"
+msgstr "Werkruimten van {projectName} tonen"
 
 msgid "Shown in launchers and this list."
 msgstr "Wordt getoond in launchers en in deze lijst."
