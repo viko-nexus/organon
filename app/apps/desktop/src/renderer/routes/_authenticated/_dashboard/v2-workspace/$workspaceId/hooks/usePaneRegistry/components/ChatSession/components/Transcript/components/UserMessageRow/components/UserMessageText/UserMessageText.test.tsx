@@ -37,7 +37,7 @@ import { UserMessageText } from "./UserMessageText";
 
 afterEach(cleanup);
 
-const PR = "https://github.com/superset-sh/superset/pull/8329";
+const PR = "https://github.com/organon-sh/organon/pull/8329";
 const DOCS = "https://agentclientprotocol.com/protocol/content";
 const LATER = "https://example.com/later";
 const NOTION =

@@ -22,7 +22,7 @@ import { MessageChip } from "./MessageChip";
 
 afterEach(cleanup);
 
-const URL_PR = "https://github.com/superset-sh/superset/pull/8329";
+const URL_PR = "https://github.com/organon-sh/organon/pull/8329";
 const ITEM = {
 	kind: "pr",
 	repo: "organon-sh/organon",

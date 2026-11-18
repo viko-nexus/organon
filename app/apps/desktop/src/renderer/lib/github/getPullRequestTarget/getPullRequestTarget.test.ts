@@ -18,7 +18,7 @@ describe("getPullRequestTarget", () => {
 	])("matches PR pages and subpages: %s", (suffix) => {
 		expect(
 			getPullRequestTarget(
-				`https://github.com/superset-sh/superset/pull/42${suffix}`,
+				`https://github.com/organon-sh/organon/pull/42${suffix}`,
 				projects,
 			),
 		).toEqual({ ref, projectId: "matching" });
@@ -27,7 +27,7 @@ describe("getPullRequestTarget", () => {
 	it("matches the project case-insensitively and keeps the URL's spelling", () => {
 		expect(
 			getPullRequestTarget(
-				"https://github.com/SUPERSET-SH/Superset/pull/42",
+				"https://github.com/ORGANON-SH/Organon/pull/42",
 				projects,
 			),
 		).toEqual({
@@ -38,10 +38,10 @@ describe("getPullRequestTarget", () => {
 
 	it.each([
 		"about:blank",
-		"https://github.com/superset-sh/superset/issues/42",
-		"https://github.com/superset-sh/superset/pulls",
-		"https://github.com/superset-sh/superset/pull/new",
-		"https://github.com/superset-sh/superset/pull/42oops",
+		"https://github.com/organon-sh/organon/issues/42",
+		"https://github.com/organon-sh/organon/pulls",
+		"https://github.com/organon-sh/organon/pull/new",
+		"https://github.com/organon-sh/organon/pull/42oops",
 		"https://github.com.evil.com/organon-sh/organon/pull/42",
 		"https://example.com/organon-sh/organon/pull/42",
 	])("is not a pull request: %s", (url) => {
@@ -59,10 +59,7 @@ describe("getPullRequestTarget", () => {
 			projectId: null,
 		});
 		expect(
-			getPullRequestTarget(
-				"https://github.com/superset-sh/superset/pull/42",
-				[],
-			),
+			getPullRequestTarget("https://github.com/organon-sh/organon/pull/42", []),
 		).toEqual({ ref, projectId: null });
 	});
 });

@@ -3,7 +3,7 @@ import { parseGithubWorkItemUrl } from "./githubWorkItem";
 
 test("reads a pull request or issue, with a subpage or a fragment", () => {
 	expect(
-		parseGithubWorkItemUrl("https://github.com/superset-sh/superset/pull/8329"),
+		parseGithubWorkItemUrl("https://github.com/organon-sh/organon/pull/8329"),
 	).toEqual({
 		kind: "pr",
 		owner: "organon-sh",
@@ -25,7 +25,7 @@ test("reads a pull request or issue, with a subpage or a fragment", () => {
 test("rejects a number too large to be a pull request", () => {
 	expect(
 		parseGithubWorkItemUrl(
-			"https://github.com/superset-sh/superset/pull/99999999999999999999",
+			"https://github.com/organon-sh/organon/pull/99999999999999999999",
 		),
 	).toBeNull();
 });

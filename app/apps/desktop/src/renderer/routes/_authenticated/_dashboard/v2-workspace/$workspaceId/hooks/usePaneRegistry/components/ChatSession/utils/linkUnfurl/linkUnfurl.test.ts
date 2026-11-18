@@ -10,7 +10,7 @@ describe("unfurlLink", () => {
 			{ icon: { kind: "plugin", name: "gmail" } },
 		],
 		[
-			"https://github.com/superset-sh/superset/pull/8298",
+			"https://github.com/organon-sh/organon/pull/8298",
 			{
 				icon: { kind: "plugin", name: "github" },
 				label: "organon-sh/organon#8298",
