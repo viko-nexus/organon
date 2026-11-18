@@ -99,4 +99,14 @@ later option if Screen Sharing is not enough. Phone access stays with Claude Cod
 - [ ] 4. End-to-end check: the page in the dev app over CDP, a Screen Sharing session from the other
       computer over Mesh, then over Tailscale after switching; `pmset -g assertions` shows the
       keep-awake while plugged in and none on battery.
+      - Done 2026-11-18 in the dev app over CDP, with real clicks from Settings › Remote Access:
+        Cloudflare Mesh shows "Connected. This Mac is at 10.250.0.1." and the copy button gives
+        `vnc://10.250.0.1`; switching to Tailscale shows `100.111.203.63` and copies
+        `vnc://100.111.203.63`; switching back shows `10.250.0.1` again. Screen Sharing shows "On".
+      - Keep-awake, switched on while plugged in: the page says "Holding this Mac awake now." and
+        `pmset -g assertions` lists a `NoIdleSleepAssertion` from the app. Unplugged: the assertion
+        is gone and the page says "On battery: this Mac may sleep until it is plugged in." within
+        1 s. Plugged in again: the assertion is back and the page follows within 4 s (it polls every
+        5 s). The switch was turned off again after the test.
+      - Still to do: a Screen Sharing session from a second device, over Mesh and over Tailscale.
 - [ ] 5. Docs, build, install, pull request.
