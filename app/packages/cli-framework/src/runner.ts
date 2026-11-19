@@ -149,7 +149,7 @@ export function formatError(
 			const tier = requiredPlan === "enterprise" ? "Enterprise" : "Pro";
 			return {
 				message: error.message,
-				hint: `Needs the ${tier} plan. Upgrade at https://github.com/viko-nexus/organon/pricing, or in the app under Settings → Billing.`,
+				hint: `Needs the ${tier} plan. See Settings → Billing in the app.`,
 			};
 		}
 		if (code === "NOT_FOUND") {

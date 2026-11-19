@@ -1,5 +1,4 @@
 import { boolean, CLIError } from "@organon/cli-framework";
-import { CANONICAL_URLS } from "@organon/shared/constants";
 import { command } from "../../../../lib/command";
 import { getApiUrl } from "../../../../lib/config";
 import { canReachDesktop, openUrl } from "../../../../lib/open-url";
@@ -27,7 +26,7 @@ export default command({
 		if (!(await ctx.api.integration.syncAllowed.query({ organizationId }))) {
 			throw new CLIError(
 				"GitHub sync requires the Pro plan",
-				`Upgrade at ${CANONICAL_URLS.MARKETING}/pricing, or in the app under Settings → Billing.`,
+				"See Settings → Billing in the app.",
 			);
 		}
 
