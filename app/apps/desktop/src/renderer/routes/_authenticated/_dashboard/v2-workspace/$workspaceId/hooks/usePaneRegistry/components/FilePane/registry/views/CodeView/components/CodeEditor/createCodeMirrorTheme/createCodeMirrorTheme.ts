@@ -18,6 +18,17 @@ interface CodeEditorFontSettings {
 	ligatures?: boolean;
 }
 
+/**
+ * The active line keeps the subtle accent wash; a selection uses the theme's
+ * own selection color, which the accent wash was too faint to stand in for.
+ */
+export function editorHighlightColors(theme: Theme) {
+	return {
+		activeLine: withAlpha(theme.ui.accent, 0.5),
+		selection: getEditorTheme(theme).colors.selection,
+	};
+}
+
 export function createCodeMirrorTheme(
 	theme: Theme,
 	fontSettings: CodeEditorFontSettings,
@@ -26,9 +37,8 @@ export function createCodeMirrorTheme(
 	const fontSize = fontSettings.fontSize ?? DEFAULT_CODE_EDITOR_FONT_SIZE;
 	const lineHeight = resolveEditorLineHeight(fontSize, fontSettings.lineHeight);
 	const editorTheme = getEditorTheme(theme);
-	const accentOverlay = withAlpha(theme.ui.accent, 0.5);
-	const activeLineBackground = accentOverlay;
-	const selectionBackground = accentOverlay;
+	const { activeLine: activeLineBackground, selection: selectionBackground } =
+		editorHighlightColors(theme);
 
 	return EditorView.theme(
 		{
