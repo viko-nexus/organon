@@ -487,3 +487,33 @@ its width when the view resizes. Dragging the handle sets a new width; a double-
 - Built 2026-11-19 on `feat/document-viewers`
   ([f0cf7b0](https://github.com/viko-nexus/organon/commit/f0cf7b08b)).
 
+## D-29 · 2026-11-19 · xlsx workbooks are edited in Organon, recalculated with HyperFormula
+
+xlsx and xlsm open in a workbook view that looks like Excel and can be edited. It replaces the
+read-only sheet of D-27 for these two formats; xls, xlsb and ods keep it.
+
+- Reason: the owner found the D-27 sheet unlike Excel and not editable (2026-11-19), and chose
+  this over the Univer editor or editing only in the default app.
+- Evidence, on a copy of the owner's BoQ workbook:
+  - SheetJS's free edition reads only cell fills, and saving with it shrank `styles.xml` from
+    8,515 to 1,490 bytes and dropped the logo.
+  - [ExcelJS](https://github.com/exceljs/exceljs) 4.4.0 (MIT) read fonts, fills, borders,
+    alignment, merges and the logo, and after an edit kept `styles.xml` (8,747 bytes), the logo
+    (13,603 bytes, unchanged) and all 8 formulas. LibreOffice opened the saved file with the
+    new totals.
+- How:
+  - ExcelJS reads and writes; [HyperFormula](https://www.npmjs.com/package/hyperformula)
+    3.5.0 recalculates formulas as cells change. HyperFormula is GPL-3.0, accepted by the owner
+    on 2026-11-19 because Organon is never distributed.
+  - A save copies the file on disk to `document-backups/` in the app home first (50 kept),
+    writes every formula's new result, asks Excel to recalculate on open, and checks the file
+    revision.
+  - Workbooks with macros, charts, pivot tables, shapes or form controls, tables, links to other
+    workbooks, slicers or threaded comments stay read-only, because ExcelJS could lose them.
+  - Unsaved edits are kept in memory by file until the app quits.
+- Built 2026-11-19 on `feat/document-viewers`
+  ([500de58](https://github.com/viko-nexus/organon/commit/500de58b1)).
+- Limits: cell values and formulas only, no formatting, row or column changes, multi-cell
+  selection, conditional formatting display, frozen panes or charts. Functions HyperFormula does
+  not know keep the result saved in the file.
+
