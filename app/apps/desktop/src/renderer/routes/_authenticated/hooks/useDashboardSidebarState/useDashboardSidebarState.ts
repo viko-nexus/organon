@@ -503,6 +503,16 @@ export function useDashboardSidebarState() {
 		[collections, tagWorkspaces, tagFolderContext],
 	);
 
+	const expandProject = useCallback(
+		(projectId: string) => {
+			if (!collections.v2SidebarProjects.get(projectId)?.isCollapsed) return;
+			collections.v2SidebarProjects.update(projectId, (draft) => {
+				draft.isCollapsed = false;
+			});
+		},
+		[collections],
+	);
+
 	const toggleProjectCollapsed = useCallback(
 		(projectId: string) => {
 			const existing = collections.v2SidebarProjects.get(projectId);
@@ -750,6 +760,16 @@ export function useDashboardSidebarState() {
 			return sectionId;
 		},
 		[collections, tagWorkspaces, tagFolderContext, writeTagSetting],
+	);
+
+	const expandSection = useCallback(
+		(sectionId: string) => {
+			if (!collections.v2SidebarSections.get(sectionId)?.isCollapsed) return;
+			collections.v2SidebarSections.update(sectionId, (draft) => {
+				draft.isCollapsed = false;
+			});
+		},
+		[collections],
 	);
 
 	const toggleSectionCollapsed = useCallback(
@@ -1149,6 +1169,8 @@ export function useDashboardSidebarState() {
 	);
 
 	return {
+		expandProject,
+		expandSection,
 		createSection,
 		deleteSection,
 		ensureProjectInSidebar,
