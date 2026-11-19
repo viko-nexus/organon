@@ -5,6 +5,7 @@ import {
 	SETTING_ITEM_ID,
 	type SettingItemId,
 } from "../../../utils/settings-search";
+import { AgentPositionSection } from "./components/AgentPositionSection";
 import { FontSettingSection } from "./components/FontSettingSection";
 import { LanguageSection } from "./components/LanguageSection";
 import { MarkdownStyleSection } from "./components/MarkdownStyleSection";
@@ -39,6 +40,10 @@ export function AppearanceSettings({ visibleItems }: AppearanceSettingsProps) {
 		SETTING_ITEM_ID.APPEARANCE_MARKDOWN,
 		visibleItems,
 	);
+	const showAgentPosition = isItemVisible(
+		SETTING_ITEM_ID.APPEARANCE_AGENT_POSITION,
+		visibleItems,
+	);
 	const showEditorFont = isItemVisible(
 		SETTING_ITEM_ID.APPEARANCE_EDITOR_FONT,
 		visibleItems,
@@ -69,7 +74,10 @@ export function AppearanceSettings({ visibleItems }: AppearanceSettingsProps) {
 			</div>
 
 			<SectionList>
-				{(showThemeSection || showLanguage || showMarkdown) && (
+				{(showThemeSection ||
+					showLanguage ||
+					showMarkdown ||
+					showAgentPosition) && (
 					<div
 						key="appearance-card"
 						className="rounded-lg border border-border overflow-hidden divide-y divide-border"
@@ -77,6 +85,7 @@ export function AppearanceSettings({ visibleItems }: AppearanceSettingsProps) {
 						{showThemeSection && <ThemeSection />}
 						{showLanguage && <LanguageSection />}
 						{showMarkdown && <MarkdownStyleSection />}
+						{showAgentPosition && <AgentPositionSection />}
 					</div>
 				)}
 				{(showEditorFont || showTerminalFont) && (

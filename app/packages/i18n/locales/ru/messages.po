@@ -1740,6 +1740,9 @@ msgstr "Агент работает"
 msgid "Agent not found"
 msgstr "Агент не найден"
 
+msgid "Agent position"
+msgstr "Положение агента"
+
 msgid "Agent run failed"
 msgstr "Запуск агента завершился ошибкой"
 
@@ -8035,6 +8038,10 @@ msgstr "Выход из организации..."
 msgid "Leaving..."
 msgstr "Выход..."
 
+msgctxt "agent position"
+msgid "Left"
+msgstr "Слева"
+
 msgid "left {channel} along with {others}."
 msgstr "покинул(а) {channel}, как и {others}."
 
@@ -12399,6 +12406,10 @@ msgstr "Отозвать ключ API"
 msgid "Revoke key"
 msgstr "Отозвать ключ"
 
+msgctxt "agent position"
+msgid "Right"
+msgstr "Справа"
+
 msgid "right pane"
 msgstr "правая панель"
 
@@ -16141,6 +16152,9 @@ msgstr "Когда остаётся меньше {topupThreshold} ГБ-часо�
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Если выключено, ничто извне не может получить доступ к файлам и инструментам на этом устройстве. Отсюда по-прежнему можно подключаться к удалённым песочницам. <0>Подробнее<1/></0>"
+
+msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
+msgstr "Где рабочая область показывает терминалы и чаты. Файлы, изменения и браузер — на другой стороне."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Куда ведут значки обнаруженных портов в боковой панели при клике."

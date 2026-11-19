@@ -1740,6 +1740,9 @@ msgstr "Agent is working"
 msgid "Agent not found"
 msgstr "Agent not found"
 
+msgid "Agent position"
+msgstr "Agent position"
+
 msgid "Agent run failed"
 msgstr "Agent run failed"
 
@@ -8035,6 +8038,10 @@ msgstr "Leaving organization..."
 msgid "Leaving..."
 msgstr "Leaving..."
 
+msgctxt "agent position"
+msgid "Left"
+msgstr "Left"
+
 msgid "left {channel} along with {others}."
 msgstr "left {channel} along with {others}."
 
@@ -12399,6 +12406,10 @@ msgstr "Revoke API key"
 msgid "Revoke key"
 msgstr "Revoke key"
 
+msgctxt "agent position"
+msgid "Right"
+msgstr "Right"
+
 msgid "right pane"
 msgstr "right pane"
 
@@ -16141,6 +16152,9 @@ msgstr "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({top
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
+
+msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
+msgstr "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Where detected-port badges in the sidebar open when clicked."

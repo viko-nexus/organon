@@ -1,5 +1,5 @@
 import { cn } from "@organon/ui/utils";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ZoomStable } from "renderer/components/ZoomStable";
 import { useZoomFactor } from "renderer/hooks/useZoomFactor";
 import { electronTrpc } from "renderer/lib/electron-trpc";
@@ -12,7 +12,7 @@ import { useWorkspaceSidebarStore } from "renderer/stores/workspace-sidebar-stat
 import { TITLE_BAR_OVERLAY_HEIGHT } from "shared/constants";
 import { toHex } from "shared/themes/utils";
 import {
-	useTitleBarSideWidth,
+	useTitleBarSideBox,
 	useTitleBarSlots,
 } from "../../providers/TitleBarSlotsProvider";
 import { AppMenuButton } from "../AppMenuButton";
@@ -28,6 +28,7 @@ import {
 import { NewWorkspaceButton } from "./components/NewWorkspaceButton";
 import { WorkspaceSwitcherButton } from "./components/WorkspaceSwitcherButton";
 import { shellFrameColor } from "./utils/shellFrameColor";
+import { sideSlotFlex } from "./utils/sideSlotFlex";
 
 /** macOS draws the window buttons in the first 80 physical pixels, whatever the page zoom. */
 const TRAFFIC_LIGHTS_WIDTH = 80;
@@ -43,7 +44,23 @@ const ROW_HEIGHT = 44;
  */
 export function TitleBar() {
 	const { setMain, setSide, mainClaims } = useTitleBarSlots();
-	const sideWidth = useTitleBarSideWidth();
+	const sideBox = useTitleBarSideBox();
+	const leadingRef = useRef<HTMLDivElement>(null);
+	const [leadingRight, setLeadingRight] = useState(0);
+	useLayoutEffect(() => {
+		const leading = leadingRef.current;
+		if (!leading) return;
+		const measure = () =>
+			setLeadingRight(leading.getBoundingClientRect().right);
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(leading);
+		window.addEventListener("resize", measure);
+		return () => {
+			observer.disconnect();
+			window.removeEventListener("resize", measure);
+		};
+	}, []);
 	const { data: platform } = electronTrpc.window.getPlatform.useQuery();
 	const isMac = platform === undefined || platform === "darwin";
 	const zoomFactor = useZoomFactor();
@@ -83,6 +100,34 @@ export function TitleBar() {
 			}
 		: undefined;
 
+	// Keyed, so switching sides moves the slot instead of remounting it.
+	const sideSlot = (
+		<div
+			key="side-slot"
+			className={cn(
+				"relative min-w-0 overflow-hidden",
+				sideBox === null && "hidden",
+			)}
+			style={
+				sideBox === null
+					? undefined
+					: {
+							flex: sideSlotFlex(
+								sideBox,
+								leadingRight,
+								WINDOW_CONTROLS_INSET_WIDTH,
+							),
+						}
+			}
+		>
+			<div
+				ref={setSide}
+				className="absolute top-0 left-0 flex size-full"
+				style={slotStyle}
+			/>
+		</div>
+	);
+
 	return (
 		<div
 			className="flex h-11 shrink-0 items-stretch [--header-tab-selected:var(--shell-tab-selected)]"
@@ -107,7 +152,7 @@ export function TitleBar() {
 					</div>
 				</>
 			)}
-			<div className="flex shrink-0 items-center pr-1">
+			<div ref={leadingRef} className="flex shrink-0 items-center pr-1">
 				<ZoomStable enabled={isMac} className="flex items-center gap-0.5">
 					<NavigationControls />
 					<SidebarToggle />
@@ -117,6 +162,7 @@ export function TitleBar() {
 					<OfflineBadge />
 				</ZoomStable>
 			</div>
+			{sideBox?.edge === "left" && sideSlot}
 			<div
 				className={cn(
 					"relative min-w-0 flex-1 overflow-hidden",
@@ -130,25 +176,7 @@ export function TitleBar() {
 				/>
 			</div>
 			{mainClaims === 0 && <div className="drag h-full min-w-0 flex-1" />}
-			<div
-				className={cn(
-					"relative min-w-0 overflow-hidden",
-					sideWidth === null && "hidden",
-				)}
-				style={
-					sideWidth === null
-						? undefined
-						: {
-								flex: `0 1 max(0px, calc(${sideWidth}px - ${WINDOW_CONTROLS_INSET_WIDTH}))`,
-							}
-				}
-			>
-				<div
-					ref={setSide}
-					className="absolute top-0 left-0 flex size-full"
-					style={slotStyle}
-				/>
-			</div>
+			{sideBox?.edge !== "left" && sideSlot}
 			<WindowControlsInset inTitleBar />
 		</div>
 	);

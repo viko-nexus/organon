@@ -8,6 +8,7 @@ import {
 	type WorkspaceInteractionState,
 	type WorkspaceStore,
 } from "@organon/panes";
+import { cn } from "@organon/ui/utils";
 import {
 	type ReactNode,
 	useCallback,
@@ -56,6 +57,10 @@ interface RightPaneAreaProps {
 	isFullScreen: boolean;
 	onToggleFullScreen: () => void;
 	isFocused: boolean;
+	/** The window edge this area sits against. */
+	edge?: "left" | "right";
+	/** Joins the dashboard sidebar on the left, so its left corners are square. */
+	squareLeft?: boolean;
 }
 
 export function RightPaneArea({
@@ -69,6 +74,8 @@ export function RightPaneArea({
 	isFullScreen,
 	onToggleFullScreen,
 	isFocused,
+	edge = "right",
+	squareLeft = false,
 }: RightPaneAreaProps) {
 	const { t } = useLingui();
 	const { workspace } = useWorkspace();
@@ -93,7 +100,7 @@ export function RightPaneArea({
 	const measurePaneBox = useCallback((node: HTMLDivElement | null) => {
 		setPaneBox(node?.closest<HTMLElement>("[data-sidebar-slide]") ?? null);
 	}, []);
-	const titleBarSideSlot = useTitleBarSideSlot(paneBox);
+	const titleBarSideSlot = useTitleBarSideSlot(paneBox, edge);
 	const isOrganonShell = useOrganonShell();
 
 	return (
@@ -106,7 +113,10 @@ export function RightPaneArea({
 				appearance={isOrganonShell ? "cards" : "default"}
 				className={
 					isOrganonShell
-						? "rounded-[10px] border border-border bg-background"
+						? cn(
+								"rounded-[10px] border border-border bg-background",
+								squareLeft && "rounded-l-none",
+							)
 						: undefined
 				}
 				flush={isOrganonShell}
@@ -130,7 +140,9 @@ export function RightPaneArea({
 						sources={getV2NotificationSourcesForTab(tab)}
 					/>
 				)}
-				renderTabBarLeading={isFullScreen ? () => <WindowChrome /> : undefined}
+				renderTabBarLeading={
+					isFullScreen || edge === "left" ? () => <WindowChrome /> : undefined
+				}
 				onAddTab={() => store.getState().addTab({ panes: [NEW_TAB_PANE] })}
 				renderTabBarTrailing={() => (
 					<div className="flex items-center gap-1 pr-1">

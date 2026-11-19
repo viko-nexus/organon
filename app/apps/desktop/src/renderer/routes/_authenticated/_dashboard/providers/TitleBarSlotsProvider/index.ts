@@ -1,9 +1,10 @@
+export type { TitleBarSideBox } from "./TitleBarSlotsProvider";
 export {
 	TitleBarSlotsProvider,
 	titleBarTabBarProps,
 	useIsInTitleBarShell,
 	useTitleBarMainSlot,
+	useTitleBarSideBox,
 	useTitleBarSideSlot,
-	useTitleBarSideWidth,
 	useTitleBarSlots,
 } from "./TitleBarSlotsProvider";

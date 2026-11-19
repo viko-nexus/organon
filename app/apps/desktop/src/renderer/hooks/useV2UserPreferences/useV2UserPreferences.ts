@@ -3,6 +3,7 @@ import { useLiveQuery } from "@tanstack/react-db";
 import { useCallback } from "react";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import {
+	type AgentAreaSide,
 	type ChangesViewMode,
 	DEFAULT_V2_USER_PREFERENCES,
 	type FolderTierMap,
@@ -25,6 +26,7 @@ export interface V2UserPreferencesApi {
 	setRightSidebarOpen: (next: boolean | ((prev: boolean) => boolean)) => void;
 	setRightSidebarWidth: (next: number) => void;
 	setRightPaneAreaWidth: (next: number) => void;
+	setAgentAreaSide: (next: AgentAreaSide) => void;
 	setChangesFileListWidth: (next: number) => void;
 	setChangesFileListOpen: (next: boolean) => void;
 	setDeleteLocalBranch: (next: boolean) => void;
@@ -187,6 +189,25 @@ export function useV2UserPreferences(): V2UserPreferencesApi {
 			}
 			collections.v2UserPreferences.update(V2_USER_PREFERENCES_ID, (draft) => {
 				draft.rightPaneAreaWidth = next;
+			});
+		},
+		[collections],
+	);
+
+	const setAgentAreaSide = useCallback(
+		(next: AgentAreaSide) => {
+			const existing = collections.v2UserPreferences.get(
+				V2_USER_PREFERENCES_ID,
+			);
+			if (!existing) {
+				collections.v2UserPreferences.insert({
+					...DEFAULT_V2_USER_PREFERENCES,
+					agentAreaSide: next,
+				});
+				return;
+			}
+			collections.v2UserPreferences.update(V2_USER_PREFERENCES_ID, (draft) => {
+				draft.agentAreaSide = next;
 			});
 		},
 		[collections],
@@ -409,6 +430,7 @@ export function useV2UserPreferences(): V2UserPreferencesApi {
 		setRightSidebarOpen,
 		setRightSidebarWidth,
 		setRightPaneAreaWidth,
+		setAgentAreaSide,
 		setChangesFileListWidth,
 		setChangesFileListOpen,
 		setDeleteLocalBranch,

@@ -1740,6 +1740,9 @@ msgstr "Agent is bezig"
 msgid "Agent not found"
 msgstr "Agent niet gevonden"
 
+msgid "Agent position"
+msgstr "Positie van agent"
+
 msgid "Agent run failed"
 msgstr "Agentrun mislukt"
 
@@ -8035,6 +8038,10 @@ msgstr "Organisatie verlaten..."
 msgid "Leaving..."
 msgstr "Verlaten..."
 
+msgctxt "agent position"
+msgid "Left"
+msgstr "Links"
+
 msgid "left {channel} along with {others}."
 msgstr "heeft samen met {others} {channel} verlaten."
 
@@ -12399,6 +12406,10 @@ msgstr "API-sleutel intrekken"
 msgid "Revoke key"
 msgstr "Sleutel intrekken"
 
+msgctxt "agent position"
+msgid "Right"
+msgstr "Rechts"
+
 msgid "right pane"
 msgstr "rechterpaneel"
 
@@ -16141,6 +16152,9 @@ msgstr "Wanneer er minder dan {topupThreshold} GB-uren over zijn, {topupPrice} b
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Als dit uitstaat, kan niets anders bij de bestanden en tools op dit apparaat. Je kunt vanaf hier nog steeds verbinden met externe sandboxes. <0>Meer informatie<1/></0>"
+
+msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
+msgstr "Waar een werkruimte zijn terminals en chats toont. Bestanden, wijzigingen en de browser staan aan de andere kant."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Waar de badges van gedetecteerde poorten in de zijbalk openen bij een klik."

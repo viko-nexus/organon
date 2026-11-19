@@ -1740,6 +1740,9 @@ msgstr "에이전트 작업 중"
 msgid "Agent not found"
 msgstr "에이전트를 찾을 수 없습니다"
 
+msgid "Agent position"
+msgstr "에이전트 위치"
+
 msgid "Agent run failed"
 msgstr "에이전트 실행 실패"
 
@@ -8035,6 +8038,10 @@ msgstr "조직에서 나가는 중..."
 msgid "Leaving..."
 msgstr "나가는 중..."
 
+msgctxt "agent position"
+msgid "Left"
+msgstr "왼쪽"
+
 msgid "left {channel} along with {others}."
 msgstr "{others}와(과) 함께 {channel}에서 나갔습니다."
 
@@ -12399,6 +12406,10 @@ msgstr "API 키 해지"
 msgid "Revoke key"
 msgstr "키 해지"
 
+msgctxt "agent position"
+msgid "Right"
+msgstr "오른쪽"
+
 msgid "right pane"
 msgstr "오른쪽 패널"
 
@@ -16141,6 +16152,9 @@ msgstr "남은 GB 시간이 {topupThreshold}보다 적어지면 {topupPrice}를 
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "끄면 이 기기의 파일과 도구에 아무것도 접근할 수 없습니다. 여기에서 원격 샌드박스로 나가는 연결은 계속 사용할 수 있습니다. <0>자세히 알아보기<1/></0>"
+
+msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
+msgstr "워크스페이스에서 터미널과 채팅을 표시하는 쪽입니다. 파일, 변경 사항, 브라우저는 반대쪽에 표시됩니다."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "사이드바의 감지된 포트 배지를 클릭했을 때 열리는 위치입니다."

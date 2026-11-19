@@ -16,12 +16,18 @@ afterEach(cleanup);
 const settle = () =>
 	act(() => new Promise<void>((resolve) => setTimeout(resolve, 40)));
 
-function renderLayout(initial: SidebarSlideMode) {
+function renderLayout(
+	initial: SidebarSlideMode,
+	initialEdge: "left" | "right" = "right",
+) {
 	const activeAreaRef: { current: PaneArea } = { current: "center" };
 	const onActiveAreaChange = mock((_area: PaneArea) => {});
-	const ui = (next: SidebarSlideMode) => (
+	const onLayoutFrame = mock(() => {});
+	const ui = (next: SidebarSlideMode, sideEdge = initialEdge) => (
 		<WorkspaceSplitLayout
 			mode={next}
+			sideEdge={sideEdge}
+			onLayoutFrame={onLayoutFrame}
 			activeAreaRef={activeAreaRef}
 			onActiveAreaChange={onActiveAreaChange}
 			width={300}
@@ -52,9 +58,15 @@ function renderLayout(initial: SidebarSlideMode) {
 		...result,
 		activeAreaRef,
 		onActiveAreaChange,
+		onLayoutFrame,
 		center: () =>
 			result.getByTestId("center").parentElement?.parentElement as HTMLElement,
+		root: () => result.container.firstElementChild as HTMLElement,
+		sidePanel: () =>
+			result.getByTestId("side").closest("[data-pane-area]")
+				?.parentElement as HTMLElement,
 		setMode: (next: SidebarSlideMode) => result.rerender(ui(next)),
+		setEdge: (edge: "left" | "right") => result.rerender(ui(initial, edge)),
 	};
 }
 
@@ -114,5 +126,29 @@ describe("WorkspaceSplitLayout", () => {
 			["right"],
 			["center"],
 		]);
+	});
+
+	test("the side sits on the right by default, resized from its left edge", () => {
+		const layout = renderLayout("open");
+		expect(layout.root().className).not.toContain("flex-row-reverse");
+		expect(layout.sidePanel().className).toContain("border-l");
+	});
+
+	test("a left side is drawn first and resized from its right edge", () => {
+		const layout = renderLayout("open", "left");
+		expect(layout.root().className).toContain("flex-row-reverse");
+		expect(layout.sidePanel().className).toContain("border-r");
+		expect(layout.sidePanel().className).not.toContain("border-l");
+	});
+
+	test("switching sides keeps both areas mounted and lays panes out again", () => {
+		const layout = renderLayout("open");
+		const center = layout.getByTestId("center");
+		const side = layout.getByTestId("side");
+		layout.onLayoutFrame.mockClear();
+		layout.setEdge("left");
+		expect(layout.getByTestId("center")).toBe(center);
+		expect(layout.getByTestId("side")).toBe(side);
+		expect(layout.onLayoutFrame).toHaveBeenCalled();
 	});
 });

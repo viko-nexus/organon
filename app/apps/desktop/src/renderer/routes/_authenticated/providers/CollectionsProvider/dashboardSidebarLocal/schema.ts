@@ -480,6 +480,11 @@ const changesViewModeSchema = z.enum(["folders", "tree"]);
 
 export type ChangesViewMode = z.infer<typeof changesViewModeSchema>;
 
+const agentAreaSideSchema = z.enum(["left", "right"]);
+
+/** Which side of a workspace holds the agent area (terminals and chats). */
+export type AgentAreaSide = z.infer<typeof agentAreaSideSchema>;
+
 const sidebarProjectSortModeSchema = z.enum(["manual", "active", "created"]);
 
 export type SidebarProjectSortMode = z.infer<
@@ -515,6 +520,7 @@ export const v2UserPreferencesSchema = z.object({
 	rightSidebarTab: z.enum(["changes", "files"]).default("changes"),
 	rightSidebarWidth: z.number().default(340),
 	rightPaneAreaWidth: z.number().optional(),
+	agentAreaSide: agentAreaSideSchema.catch("left"),
 	changesFileListWidth: z.number().optional(),
 	changesFileListOpen: z.boolean().default(true),
 	deleteLocalBranch: z.boolean().default(false),
@@ -560,6 +566,7 @@ export const DEFAULT_V2_USER_PREFERENCES: V2UserPreferencesRow = {
 	rightSidebarOpen: true,
 	rightSidebarTab: "changes",
 	rightSidebarWidth: 340,
+	agentAreaSide: "left",
 	changesFileListOpen: true,
 	deleteLocalBranch: false,
 	showPresetsBar: true,
