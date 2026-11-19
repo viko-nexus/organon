@@ -5697,6 +5697,9 @@ msgstr "Bearbeiten"
 msgid "Editing file..."
 msgstr "Datei wird bearbeitet..."
 
+msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
+msgstr "Bearbeiten ist aus: Diese Arbeitsmappe konnte nicht zum Bearbeiten geöffnet werden und wird schreibgeschützt angezeigt. ({reason})"
+
 msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 msgstr "Bearbeiten ist aus: Diese Arbeitsmappe enthält {blockerList}, die beim Speichern hier verloren gehen könnten. Bearbeite sie in ihrer Standard-App."
 

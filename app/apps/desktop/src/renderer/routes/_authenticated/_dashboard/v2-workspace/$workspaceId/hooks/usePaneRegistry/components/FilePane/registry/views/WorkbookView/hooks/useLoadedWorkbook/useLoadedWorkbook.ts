@@ -5,6 +5,7 @@ import {
 	findEditBlockers,
 } from "../../utils/findEditBlockers";
 import { listWorkbookParts } from "../../utils/listWorkbookParts";
+import { normalizeWorkbookPackage } from "../../utils/normalizeWorkbookPackage";
 import { parseThemePalette, type ThemePalette } from "../../utils/resolveColor";
 
 export interface LoadedWorkbook {
@@ -30,7 +31,9 @@ export function useLoadedWorkbook(bytes: Uint8Array | null): LoadState {
 			try {
 				const { default: ExcelJS } = await import("exceljs");
 				const workbook = new ExcelJS.Workbook();
-				await workbook.xlsx.load(bytes as unknown as ArrayBuffer);
+				await workbook.xlsx.load(
+					normalizeWorkbookPackage(bytes) as unknown as ArrayBuffer,
+				);
 				const parts = listWorkbookParts(bytes);
 				const themes = (
 					workbook as unknown as { _themes?: Record<string, string> }

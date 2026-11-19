@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { normalizeWorkbookPackage } from "../normalizeWorkbookPackage";
 import type { CellInput } from "../parseInput";
 import type { CalcValue } from "../WorkbookCalculator";
 
@@ -42,7 +43,9 @@ export async function saveWorkbook({
 	resultAt: (sheet: string, address: string) => CalcValue | undefined;
 }): Promise<Uint8Array> {
 	const workbook = new ExcelJS.Workbook();
-	await workbook.xlsx.load(bytes as unknown as ArrayBuffer);
+	await workbook.xlsx.load(
+		normalizeWorkbookPackage(bytes) as unknown as ArrayBuffer,
+	);
 
 	// An edit can overwrite the first cell of a shared formula, which the
 	// others point to, so every formula is written out in full.

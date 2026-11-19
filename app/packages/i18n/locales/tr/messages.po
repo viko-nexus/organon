@@ -5697,6 +5697,9 @@ msgstr "Düzenleniyor"
 msgid "Editing file..."
 msgstr "Dosya düzenleniyor..."
 
+msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
+msgstr "Düzenleme kapalı: bu çalışma kitabı düzenleme için açılamadı, bu yüzden salt okunur gösteriliyor. ({reason})"
+
 msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 msgstr "Düzenleme kapalı: bu çalışma kitabında burada kaydedildiğinde kaybolabilecek {blockerList} var. Varsayılan uygulamasında düzenleyin."
 

@@ -5697,6 +5697,9 @@ msgstr "编辑中"
 msgid "Editing file..."
 msgstr "正在编辑文件..."
 
+msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
+msgstr "编辑已关闭：无法打开此工作簿进行编辑，因此以只读方式显示。({reason})"
+
 msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 msgstr "编辑已关闭：此工作簿包含 {blockerList}，在此保存可能会丢失。请在默认应用中编辑。"
 

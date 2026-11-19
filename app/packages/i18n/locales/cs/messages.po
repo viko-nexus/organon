@@ -5697,6 +5697,9 @@ msgstr "Úprava"
 msgid "Editing file..."
 msgstr "Upravuji soubor..."
 
+msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
+msgstr "Úpravy jsou vypnuté: sešit nelze otevřít k úpravám, proto se zobrazuje jen pro čtení. ({reason})"
+
 msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 msgstr "Úpravy jsou vypnuté: sešit obsahuje {blockerList}, které by se uložením zde mohly ztratit. Upravte jej ve výchozí aplikaci."
 

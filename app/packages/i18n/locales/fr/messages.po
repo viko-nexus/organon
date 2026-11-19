@@ -5697,6 +5697,9 @@ msgstr "Modification de"
 msgid "Editing file..."
 msgstr "Modification du fichier..."
 
+msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
+msgstr "Modification désactivée : ce classeur n’a pas pu être ouvert en modification, il est donc affiché en lecture seule. ({reason})"
+
 msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 msgstr "Modification désactivée : ce classeur contient {blockerList}, qui pourraient être perdus en enregistrant ici. Modifiez-le dans son app par défaut."
 

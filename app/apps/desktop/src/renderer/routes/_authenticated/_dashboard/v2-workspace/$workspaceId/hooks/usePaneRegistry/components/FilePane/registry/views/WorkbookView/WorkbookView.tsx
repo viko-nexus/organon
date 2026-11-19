@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { DocumentFallback } from "../../../components/DocumentFallback";
 import { LoadingState } from "../../../components/LoadingState";
 import type { ViewProps } from "../../types";
+import { SpreadsheetView } from "../SpreadsheetView/SpreadsheetView";
 import { FormulaBar } from "./components/FormulaBar";
 import { SheetGrid } from "./components/SheetGrid";
 import { WorkbookFooter } from "./components/WorkbookFooter";
@@ -39,7 +40,8 @@ function Banner({ children }: { children: React.ReactNode }) {
 }
 
 /** xlsx and xlsm, drawn and edited like Excel. */
-export function WorkbookView({ document, filePath, workspaceId }: ViewProps) {
+export function WorkbookView(props: ViewProps) {
+	const { document, filePath, workspaceId } = props;
 	const { i18n } = useLingui();
 	const bytes =
 		document.content.kind === "bytes" ? document.content.value : null;
@@ -116,12 +118,28 @@ export function WorkbookView({ document, filePath, workspaceId }: ViewProps) {
 	if (load.status === "loading" || (load.status === "ready" && !grid)) {
 		return <LoadingState />;
 	}
-	if (load.status === "error" || !grid || !loaded || !sheetName) {
+	// ExcelJS cannot read every workbook; SheetJS still shows it read-only.
+	if (load.status === "error") {
+		const reason = load.message;
+		return (
+			<div className="flex h-full w-full flex-col">
+				<Banner>
+					<Trans>
+						Editing is off: this workbook could not be opened for editing, so it
+						is shown read-only. ({reason})
+					</Trans>
+				</Banner>
+				<div className="min-h-0 flex-1">
+					<SpreadsheetView {...props} />
+				</div>
+			</div>
+		);
+	}
+	if (!grid || !loaded || !sheetName) {
 		return (
 			<DocumentFallback
 				filePath={filePath}
 				message={<Trans>This workbook could not be read.</Trans>}
-				detail={load.status === "error" ? load.message : undefined}
 			/>
 		);
 	}
