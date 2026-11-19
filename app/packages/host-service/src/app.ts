@@ -78,6 +78,7 @@ import {
 	resumeSessionDepsFor,
 } from "./trpc/router/terminal-agents/terminal-agents";
 import { provisionSelectedAccounts } from "./trpc/router/usage/account-provisioning";
+import { shareClaudeContextForWorktrees } from "./trpc/router/workspace-creation/shared/share-claude-context";
 import {
 	execGh as defaultExecGh,
 	type ExecGh,
@@ -452,6 +453,9 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		});
 		await runProjectPurge();
 		await runAttachmentSweep();
+		await shareClaudeContextForWorktrees(db).catch((err) => {
+			console.warn("[host-service] Claude context backfill failed:", err);
+		});
 		// Re-share the default account's Claude/Codex config into the selected
 		// provider profiles. Last: it touches no host state the sweeps above
 		// repair, and a slow filesystem must not delay them.

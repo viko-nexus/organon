@@ -403,3 +403,32 @@ gains "Open Link in New Tab" (behind); "Open Link as New Split" stays for when a
   `activate: false`; callers that pass neither behave as before.
 - Unchanged: sign-in popups (`window.open` with features, OAuth URLs) stay real popup windows, so
   their `window.opener` hand-off still works.
+
+## D-26 · 2026-11-19 · A worktree gets its main checkout's Claude context
+
+When Organon makes a worktree workspace, it copies the main checkout's gitignored
+`.claude/settings.json`, `.claude/settings.local.json` and `CLAUDE.local.md` into it, and links
+`.claude/agent-memory-local/` (the role agents' `memory: local` notes) to the main checkout's
+folder. On start, the host service does the same for worktrees made before this existed.
+
+- Reason: the owner found that agents did better work in VS Code than in Organon, with the same
+  Claude Code underneath (2026-11-19). A comparison of the local session transcripts showed:
+  - The same model (`claude-opus-5-5`), effort (`xhigh`), Claude Code version (2.1.326),
+    plugins and hooks, and global CLAUDE.md in both. Organon's chat adapter
+    (`claude-agent-acp` 0.107.0) runs the `claude_code` system prompt preset with
+    `settingSources: ["user", "project", "local"]`, like the CLI.
+  - Auto memory was already shared: Claude Code keys it by repository, and worktree sessions
+    were given the main checkout's memory folder.
+  - The difference was the worktree: it holds committed files only. In chronicle-labs the
+    gitignored settings (732 allowed permissions, a hook, and the setting that enables the
+    project's `chronicle` MCP server) were missing, and worktree sessions made no
+    `mcp__chronicle__*` calls, against up to 2,657 in one VS Code session in the main checkout.
+- How: copied files are a snapshot taken when the worktree is made, and a file the worktree
+  already has is left alone. Only files git ignores in the main checkout are copied, so the copy
+  stays out of `git status`. The memory link gets a `/.claude/agent-memory-local` line in the
+  repository's `info/exclude`, because a directory pattern does not match a symlink.
+- Limits: permissions approved inside a worktree are saved to its own copy of
+  `settings.local.json` and are not carried back. Whether Claude Code resolves `memory: local`
+  from the worktree or from the main checkout is not documented; the link makes both cases share
+  one folder. VS Code's editor context (selection, open file, diagnostics) has no Organon
+  counterpart.
