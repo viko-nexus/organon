@@ -1740,6 +1740,9 @@ msgstr "エージェントが作業中です"
 msgid "Agent not found"
 msgstr "エージェントが見つかりません"
 
+msgid "Agent position"
+msgstr "エージェントの位置"
+
 msgid "Agent run failed"
 msgstr "エージェントの実行に失敗しました"
 
@@ -8035,6 +8038,10 @@ msgstr "組織から退出中..."
 msgid "Leaving..."
 msgstr "退出中..."
 
+msgctxt "agent position"
+msgid "Left"
+msgstr "左"
+
 msgid "left {channel} along with {others}."
 msgstr "{others} と一緒に {channel} から退出しました。"
 
@@ -12399,6 +12406,10 @@ msgstr "APIキーを取り消す"
 msgid "Revoke key"
 msgstr "キーを取り消す"
 
+msgctxt "agent position"
+msgid "Right"
+msgstr "右"
+
 msgid "right pane"
 msgstr "右ペイン"
 
@@ -16141,6 +16152,9 @@ msgstr "残りが {topupThreshold} GB 時間を下回ると、{topupPrice} を�
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "オフにすると、このデバイスのファイルやツールに外部からアクセスできなくなります。ここからリモートサンドボックスへの接続は引き続き可能です。<0>詳細<1/></0>"
+
+msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
+msgstr "ワークスペースでターミナルとチャットを表示する側です。ファイル、変更、ブラウザは反対側に表示されます。"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "サイドバーの検出ポートバッジをクリックしたときの開き方。"

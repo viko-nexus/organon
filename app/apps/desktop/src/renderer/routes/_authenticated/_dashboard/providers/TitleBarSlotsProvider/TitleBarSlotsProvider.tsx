@@ -9,6 +9,15 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+/**
+ * Where the side pane is: the window edge it sits against, and how far it
+ * reaches from that edge.
+ */
+export interface TitleBarSideBox {
+	edge: "left" | "right";
+	extent: number;
+}
+
 interface TitleBarSlots {
 	main: HTMLElement | null;
 	side: HTMLElement | null;
@@ -16,19 +25,19 @@ interface TitleBarSlots {
 	setMain: (element: HTMLElement | null) => void;
 	setSide: (element: HTMLElement | null) => void;
 	claimMain: () => () => void;
-	setSideWidth: (width: number | null) => void;
+	setSideBox: (box: TitleBarSideBox | null) => void;
 }
 
 const TitleBarSlotsContext = createContext<TitleBarSlots | null>(null);
-/** Changes every frame while the right pane slides, so only the title bar reads it. */
-const TitleBarSideWidthContext = createContext<number | null>(null);
+/** Changes every frame while the side pane slides, so only the title bar reads it. */
+const TitleBarSideBoxContext = createContext<TitleBarSideBox | null>(null);
 
 /** Lets a screen put its tab bars in the window's title bar instead of above its content. */
 export function TitleBarSlotsProvider({ children }: { children: ReactNode }) {
 	const [main, setMain] = useState<HTMLElement | null>(null);
 	const [side, setSide] = useState<HTMLElement | null>(null);
 	const [mainClaims, setMainClaims] = useState(0);
-	const [sideWidth, setSideWidth] = useState<number | null>(null);
+	const [sideBox, setSideBox] = useState<TitleBarSideBox | null>(null);
 	const claimMain = useCallback(() => {
 		setMainClaims((count) => count + 1);
 		return () => setMainClaims((count) => count - 1);
@@ -41,15 +50,15 @@ export function TitleBarSlotsProvider({ children }: { children: ReactNode }) {
 			setMain,
 			setSide,
 			claimMain,
-			setSideWidth,
+			setSideBox,
 		}),
 		[main, side, mainClaims, claimMain],
 	);
 	return (
 		<TitleBarSlotsContext.Provider value={slots}>
-			<TitleBarSideWidthContext.Provider value={sideWidth}>
+			<TitleBarSideBoxContext.Provider value={sideBox}>
 				{children}
-			</TitleBarSideWidthContext.Provider>
+			</TitleBarSideBoxContext.Provider>
 		</TitleBarSlotsContext.Provider>
 	);
 }
@@ -69,9 +78,9 @@ export function useIsInTitleBarShell(): boolean {
 	return useContext(TitleBarSlotsContext) !== null;
 }
 
-/** From the right pane's left edge to the window's right edge, or null while the pane is closed. */
-export function useTitleBarSideWidth(): number | null {
-	return useContext(TitleBarSideWidthContext);
+/** The side pane's edge and reach, or null while the pane is closed. */
+export function useTitleBarSideBox(): TitleBarSideBox | null {
+	return useContext(TitleBarSideBoxContext);
 }
 
 /**
@@ -85,29 +94,44 @@ export function useTitleBarMainSlot(): HTMLElement | null | undefined {
 	return slots ? slots.main : undefined;
 }
 
-/** The title bar element above the right pane; `pane` is measured so the slot spans exactly what the pane shows. */
+/**
+ * The title bar element above the side pane; `pane` is measured so the slot
+ * spans exactly what the pane shows. `edge` is the window edge the pane sits
+ * against.
+ */
 export function useTitleBarSideSlot(
 	pane: HTMLElement | null,
+	edge: "left" | "right" = "right",
 ): HTMLElement | null | undefined {
 	const slots = useContext(TitleBarSlotsContext);
-	const setSideWidth = slots?.setSideWidth;
+	const setSideBox = slots?.setSideBox;
 	useEffect(() => {
-		if (!pane || !setSideWidth) return;
+		if (!pane || !setSideBox) return;
 		const measure = () => {
 			const rect = pane.getBoundingClientRect();
-			const isShown = rect.width > 0 && rect.left < window.innerWidth;
-			setSideWidth(isShown ? window.innerWidth - rect.left : null);
+			const isShown =
+				rect.width > 0 && rect.left < window.innerWidth && rect.right > 0;
+			setSideBox(
+				isShown
+					? {
+							edge,
+							extent:
+								edge === "left" ? rect.right : window.innerWidth - rect.left,
+						}
+					: null,
+			);
 		};
 		measure();
 		const observer = new ResizeObserver(measure);
 		observer.observe(pane);
+		if (pane.parentElement) observer.observe(pane.parentElement);
 		window.addEventListener("resize", measure);
 		return () => {
 			observer.disconnect();
 			window.removeEventListener("resize", measure);
-			setSideWidth(null);
+			setSideBox(null);
 		};
-	}, [pane, setSideWidth]);
+	}, [pane, edge, setSideBox]);
 	return slots ? slots.side : undefined;
 }
 

@@ -1740,6 +1740,9 @@ msgstr "Agent pracuje"
 msgid "Agent not found"
 msgstr "Agent nebyl nalezen"
 
+msgid "Agent position"
+msgstr "Pozice agenta"
+
 msgid "Agent run failed"
 msgstr "Běh agenta selhal"
 
@@ -8035,6 +8038,10 @@ msgstr "Opouštím organizaci..."
 msgid "Leaving..."
 msgstr "Odcházím..."
 
+msgctxt "agent position"
+msgid "Left"
+msgstr "Vlevo"
+
 msgid "left {channel} along with {others}."
 msgstr "opustil(a) kanál {channel}, stejně jako {others}."
 
@@ -12399,6 +12406,10 @@ msgstr "Zneplatnit API klíč"
 msgid "Revoke key"
 msgstr "Zneplatnit klíč"
 
+msgctxt "agent position"
+msgid "Right"
+msgstr "Vpravo"
+
 msgid "right pane"
 msgstr "pravý panel"
 
@@ -16141,6 +16152,9 @@ msgstr "Když zbývá méně než {topupThreshold} GB-hodin, dobít {topupPrice}
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Když je vypnuto, nic jiného se nedostane k souborům a nástrojům na tomto zařízení. Odsud se stále můžete připojovat ke vzdáleným sandboxům. <0>Zjistit více<1/></0>"
+
+msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
+msgstr "Kde pracovní prostor zobrazuje terminály a chaty. Soubory, změny a prohlížeč jsou na druhé straně."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Kam vedou odznaky rozpoznaných portů v postranním panelu po kliknutí."

@@ -1740,6 +1740,9 @@ msgstr "Agen sedang bekerja"
 msgid "Agent not found"
 msgstr "Agen tidak ditemukan"
 
+msgid "Agent position"
+msgstr "Posisi agen"
+
 msgid "Agent run failed"
 msgstr "Proses agen gagal"
 
@@ -8035,6 +8038,10 @@ msgstr "Keluar dari organisasi..."
 msgid "Leaving..."
 msgstr "Keluar..."
 
+msgctxt "agent position"
+msgid "Left"
+msgstr "Kiri"
+
 msgid "left {channel} along with {others}."
 msgstr "keluar dari {channel} bersama {others}."
 
@@ -12399,6 +12406,10 @@ msgstr "Cabut kunci API"
 msgid "Revoke key"
 msgstr "Cabut kunci"
 
+msgctxt "agent position"
+msgid "Right"
+msgstr "Kanan"
+
 msgid "right pane"
 msgstr "panel kanan"
 
@@ -16141,6 +16152,9 @@ msgstr "Saat sisa GB-jam kurang dari {topupThreshold}, tambah {topupPrice} ({top
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Saat nonaktif, tidak ada yang bisa mengakses file dan alat di perangkat ini. Anda tetap bisa terhubung ke sandbox jarak jauh dari sini. <0>Pelajari lebih lanjut<1/></0>"
+
+msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
+msgstr "Tempat workspace menampilkan terminal dan chat. File, perubahan, dan browser ada di sisi lainnya."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Ke mana badge port yang terdeteksi di sidebar terbuka saat diklik."

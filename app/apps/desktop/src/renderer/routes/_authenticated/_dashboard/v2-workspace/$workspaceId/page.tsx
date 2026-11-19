@@ -241,6 +241,10 @@ function V2WorkspaceContent() {
 		setShowPresetsBar,
 	} = useV2UserPreferences();
 	const showPresetsBar = v2UserPreferences.showPresetsBar;
+	const sideEdge =
+		v2UserPreferences.agentAreaSide === "right" ? "left" : "right";
+	const isCenterSquareLeft =
+		isOrganonShell && !isWorkspaceSidebarCollapsed && sideEdge === "right";
 	const { store, isLayoutReady } = useV2WorkspacePaneLayout();
 	const isRightPaneAreaEnabled = useRightPaneAreaEnabled();
 	const {
@@ -682,6 +686,10 @@ function V2WorkspaceContent() {
 			isFullScreen={rightPaneMode === "expanded"}
 			onToggleFullScreen={toggleRightPaneAreaFullScreen}
 			isFocused={isRightAreaFocused}
+			edge={sideEdge}
+			squareLeft={
+				isOrganonShell && !isWorkspaceSidebarCollapsed && sideEdge === "left"
+			}
 		/>
 	);
 
@@ -692,6 +700,7 @@ function V2WorkspaceContent() {
 				<WorkspaceGitStatusProvider workspaceId={workspaceId}>
 					<WorkspaceSplitLayout
 						mode={rightPaneMode}
+						sideEdge={sideEdge}
 						activeAreaRef={activeAreaRef}
 						onActiveAreaChange={setFocusedArea}
 						{...(isRightPaneAreaEnabled
@@ -713,7 +722,11 @@ function V2WorkspaceContent() {
 						onLayoutFrame={relayoutBrowserPanes}
 						keepMounted={isRightPaneAreaEnabled}
 						sidePanelClassName={
-							isOrganonShell ? "border-l-0 pl-1.5" : undefined
+							!isOrganonShell
+								? undefined
+								: sideEdge === "left"
+									? "border-r-0 pr-1.5"
+									: "border-l-0 pl-1.5"
 						}
 						side={
 							isRightPaneAreaEnabled ? (
@@ -742,15 +755,13 @@ function V2WorkspaceContent() {
 								"relative flex min-h-0 min-w-0 flex-1",
 								isOrganonShell &&
 									"rounded-r-[10px] border border-border bg-background",
-								isOrganonShell &&
-									isWorkspaceSidebarCollapsed &&
-									"rounded-l-[10px]",
+								isOrganonShell && !isCenterSquareLeft && "rounded-l-[10px]",
 							)}
 							data-workspace-id={workspaceId}
 							data-pane-area="center"
 						>
 							<RoundedClip
-								squareLeft={isOrganonShell && !isWorkspaceSidebarCollapsed}
+								squareLeft={isCenterSquareLeft}
 								radiusClassName={isOrganonShell ? "rounded-[9px]" : ""}
 								className="flex-col"
 							>
@@ -811,7 +822,9 @@ function V2WorkspaceContent() {
 										renderPaneAside={() => (
 											<ActivityPanelAside workspaceId={workspaceId} />
 										)}
-										renderTabBarLeading={() => <WindowChrome />}
+										renderTabBarLeading={
+											sideEdge === "right" ? () => <WindowChrome /> : undefined
+										}
 										renderTabBarTrailing={() => (
 											<div
 												className={cn(

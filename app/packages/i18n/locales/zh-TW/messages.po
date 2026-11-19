@@ -1740,6 +1740,9 @@ msgstr "代理程式正在工作"
 msgid "Agent not found"
 msgstr "找不到代理程式"
 
+msgid "Agent position"
+msgstr "代理程式位置"
+
 msgid "Agent run failed"
 msgstr "代理程式執行失敗"
 
@@ -8035,6 +8038,10 @@ msgstr "正在退出組織..."
 msgid "Leaving..."
 msgstr "正在退出..."
 
+msgctxt "agent position"
+msgid "Left"
+msgstr "左側"
+
 msgid "left {channel} along with {others}."
 msgstr "與 {others} 一起離開了 {channel}。"
 
@@ -12399,6 +12406,10 @@ msgstr "吊銷API金鑰"
 msgid "Revoke key"
 msgstr "吊銷金鑰"
 
+msgctxt "agent position"
+msgid "Right"
+msgstr "右側"
+
 msgid "right pane"
 msgstr "右側面板"
 
@@ -16141,6 +16152,9 @@ msgstr "剩餘不足 {topupThreshold} GB 小時時，加值 {topupPrice}（{topu
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "關閉後，任何其他來源都無法存取此裝置上的檔案和工具。你仍可從這裡連線到遠端沙箱。<0>瞭解更多<1/></0>"
+
+msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
+msgstr "工作區顯示終端機和聊天的一側。檔案、變更和瀏覽器位於另一側。"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "點選側邊欄中檢測到的埠標記時開啟的位置。"

@@ -1740,6 +1740,9 @@ msgstr "Ajan çalışıyor"
 msgid "Agent not found"
 msgstr "Ajan bulunamadı"
 
+msgid "Agent position"
+msgstr "Ajan konumu"
+
 msgid "Agent run failed"
 msgstr "Ajan çalıştırması başarısız oldu"
 
@@ -8035,6 +8038,10 @@ msgstr "Kuruluştan ayrılınıyor..."
 msgid "Leaving..."
 msgstr "Ayrılınıyor..."
 
+msgctxt "agent position"
+msgid "Left"
+msgstr "Sol"
+
 msgid "left {channel} along with {others}."
 msgstr "{others} ile birlikte {channel} kanalından ayrıldı."
 
@@ -12399,6 +12406,10 @@ msgstr "API anahtarını iptal et"
 msgid "Revoke key"
 msgstr "Anahtarı iptal et"
 
+msgctxt "agent position"
+msgid "Right"
+msgstr "Sağ"
+
 msgid "right pane"
 msgstr "sağ panel"
 
@@ -16141,6 +16152,9 @@ msgstr "{topupThreshold} GB-saatten az kaldığında {topupPrice} ekle ({topupGb
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Kapalıyken başka hiçbir şey bu cihazdaki dosya ve araçlara erişemez. Buradan uzak sandbox'lara yine de bağlanabilirsiniz. <0>Daha fazla bilgi<1/></0>"
+
+msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
+msgstr "Çalışma alanının terminalleri ve sohbetleri gösterdiği taraf. Dosyalar, değişiklikler ve tarayıcı diğer tarafta yer alır."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Kenar çubuğundaki algılanan port rozetlerine tıklandığında nerede açılacağı."

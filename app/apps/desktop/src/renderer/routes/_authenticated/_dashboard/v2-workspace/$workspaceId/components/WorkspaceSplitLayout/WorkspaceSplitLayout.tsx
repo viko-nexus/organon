@@ -1,3 +1,4 @@
+import { cn } from "@organon/ui/utils";
 import {
 	type MutableRefObject,
 	type ReactNode,
@@ -26,6 +27,8 @@ function paneAreaOf(element: Element | null): PaneArea | null {
 
 interface WorkspaceSplitLayoutProps {
 	mode: SidebarSlideMode;
+	/** The window edge the side panel sits against. */
+	sideEdge?: "left" | "right";
 	activeAreaRef: MutableRefObject<PaneArea>;
 	onActiveAreaChange?: (area: PaneArea) => void;
 	width: number | undefined;
@@ -44,6 +47,7 @@ interface WorkspaceSplitLayoutProps {
 
 export function WorkspaceSplitLayout({
 	mode,
+	sideEdge = "right",
 	activeAreaRef,
 	onActiveAreaChange,
 	width,
@@ -71,6 +75,14 @@ export function WorkspaceSplitLayout({
 		observer.observe(element);
 		return () => observer.disconnect();
 	}, []);
+	const onLayoutFrameRef = useRef(onLayoutFrame);
+	onLayoutFrameRef.current = onLayoutFrame;
+	const laidOutEdgeRef = useRef(sideEdge);
+	useLayoutEffect(() => {
+		if (laidOutEdgeRef.current === sideEdge) return;
+		laidOutEdgeRef.current = sideEdge;
+		onLayoutFrameRef.current?.();
+	}, [sideEdge]);
 	const onActiveAreaChangeRef = useRef(onActiveAreaChange);
 	onActiveAreaChangeRef.current = onActiveAreaChange;
 	const setActiveArea = useCallback(
@@ -102,7 +114,10 @@ export function WorkspaceSplitLayout({
 	return (
 		<div
 			ref={containerRef}
-			className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden"
+			className={cn(
+				"relative flex min-h-0 min-w-0 flex-1 overflow-hidden",
+				sideEdge === "left" && "flex-row-reverse",
+			)}
 			onPointerDownCapture={trackActiveArea}
 			onFocusCapture={trackActiveArea}
 		>
@@ -118,6 +133,7 @@ export function WorkspaceSplitLayout({
 				onLayoutFrame={onLayoutFrame}
 				keepMounted={keepMounted}
 				durationMs={durationMs}
+				edge={sideEdge}
 			>
 				{(fill) => (
 					<ResizablePanel
@@ -128,7 +144,7 @@ export function WorkspaceSplitLayout({
 						onResizingChange={onResizingChange}
 						minWidth={minWidth}
 						maxWidth={clamped.maxWidth}
-						handleSide="left"
+						handleSide={sideEdge === "left" ? "right" : "left"}
 						className={sidePanelClassName}
 						onDoubleClickHandle={() =>
 							onWidthChange(defaultWidth(containerWidth))

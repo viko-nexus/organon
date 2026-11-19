@@ -1734,6 +1734,9 @@ msgstr "Агент працює"
 msgid "Agent not found"
 msgstr "Агента не знайдено"
 
+msgid "Agent position"
+msgstr "Розташування агента"
+
 msgid "Agent run failed"
 msgstr "Запуск агента завершився помилкою"
 
@@ -8029,6 +8032,10 @@ msgstr "Вихід з організації..."
 msgid "Leaving..."
 msgstr "Вихід..."
 
+msgctxt "agent position"
+msgid "Left"
+msgstr "Ліворуч"
+
 msgid "left {channel} along with {others}."
 msgstr "вийшов(-ла) з {channel}, як і {others}."
 
@@ -12393,6 +12400,10 @@ msgstr "Відкликати ключ API"
 msgid "Revoke key"
 msgstr "Відкликати ключ"
 
+msgctxt "agent position"
+msgid "Right"
+msgstr "Праворуч"
+
 msgid "right pane"
 msgstr "права панель"
 
@@ -16135,6 +16146,9 @@ msgstr "Коли залишається менше ніж {topupThreshold} ГБ-
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Якщо вимкнено, ніщо інше не матиме доступу до файлів та інструментів на цьому пристрої. Звідси ви все одно можете під'єднуватися до віддалених пісочниць. <0>Докладніше<1/></0>"
+
+msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
+msgstr "Де робочий простір показує термінали й чати. Файли, зміни та браузер — з іншого боку."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Де відкриваються бейджі виявлених портів на бічній панелі, коли їх натиснути."

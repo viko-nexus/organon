@@ -1740,6 +1740,9 @@ msgstr "智能体正在工作"
 msgid "Agent not found"
 msgstr "未找到智能体"
 
+msgid "Agent position"
+msgstr "智能体位置"
+
 msgid "Agent run failed"
 msgstr "智能体运行失败"
 
@@ -8035,6 +8038,10 @@ msgstr "正在退出组织..."
 msgid "Leaving..."
 msgstr "正在退出..."
 
+msgctxt "agent position"
+msgid "Left"
+msgstr "左侧"
+
 msgid "left {channel} along with {others}."
 msgstr "与 {others} 一起离开了 {channel}。"
 
@@ -12399,6 +12406,10 @@ msgstr "吊销API密钥"
 msgid "Revoke key"
 msgstr "吊销密钥"
 
+msgctxt "agent position"
+msgid "Right"
+msgstr "右侧"
+
 msgid "right pane"
 msgstr "右侧面板"
 
@@ -16141,6 +16152,9 @@ msgstr "剩余不足 {topupThreshold} GB 小时时，充值 {topupPrice}（{topu
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "关闭后，其他设备无法访问本设备上的文件和工具。你仍可以从这里连接到远程沙箱。<0>了解更多<1/></0>"
+
+msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
+msgstr "工作区显示终端和聊天的一侧。文件、更改和浏览器位于另一侧。"
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "点击侧边栏中检测到的端口标记时打开的位置。"

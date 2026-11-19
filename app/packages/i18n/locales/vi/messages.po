@@ -1740,6 +1740,9 @@ msgstr "Agent đang làm việc"
 msgid "Agent not found"
 msgstr "Không tìm thấy agent"
 
+msgid "Agent position"
+msgstr "Vị trí agent"
+
 msgid "Agent run failed"
 msgstr "Lượt chạy của agent thất bại"
 
@@ -8035,6 +8038,10 @@ msgstr "Đang rời tổ chức..."
 msgid "Leaving..."
 msgstr "Đang rời..."
 
+msgctxt "agent position"
+msgid "Left"
+msgstr "Trái"
+
 msgid "left {channel} along with {others}."
 msgstr "đã rời khỏi {channel} cùng với {others}."
 
@@ -12399,6 +12406,10 @@ msgstr "Thu hồi khóa API"
 msgid "Revoke key"
 msgstr "Thu hồi khóa"
 
+msgctxt "agent position"
+msgid "Right"
+msgstr "Phải"
+
 msgid "right pane"
 msgstr "ngăn bên phải"
 
@@ -16141,6 +16152,9 @@ msgstr "Khi còn ít hơn {topupThreshold} GB-giờ, nạp thêm {topupPrice} ({
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Khi tắt, không gì khác có thể truy cập tệp và công cụ trên thiết bị này. Bạn vẫn có thể kết nối tới sandbox từ xa từ đây. <0>Tìm hiểu thêm<1/></0>"
+
+msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
+msgstr "Nơi workspace hiển thị terminal và chat. Tệp, thay đổi và trình duyệt nằm ở phía còn lại."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Nơi mở khi nhấp vào huy hiệu cổng phát hiện được ở thanh bên."

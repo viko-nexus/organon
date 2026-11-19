@@ -1740,6 +1740,9 @@ msgstr "Agent pracuje"
 msgid "Agent not found"
 msgstr "Nie znaleziono agenta"
 
+msgid "Agent position"
+msgstr "Położenie agenta"
+
 msgid "Agent run failed"
 msgstr "Uruchomienie agenta nie powiodło się"
 
@@ -8035,6 +8038,10 @@ msgstr "Opuszczanie organizacji..."
 msgid "Leaving..."
 msgstr "Opuszczanie..."
 
+msgctxt "agent position"
+msgid "Left"
+msgstr "Po lewej"
+
 msgid "left {channel} along with {others}."
 msgstr "opuścił(a) {channel}, podobnie jak {others}."
 
@@ -12399,6 +12406,10 @@ msgstr "Unieważnij klucz API"
 msgid "Revoke key"
 msgstr "Unieważnij klucz"
 
+msgctxt "agent position"
+msgid "Right"
+msgstr "Po prawej"
+
 msgid "right pane"
 msgstr "prawy panel"
 
@@ -16141,6 +16152,9 @@ msgstr "Gdy zostanie mniej niż {topupThreshold} GB-godzin, doładuj {topupPrice
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Gdy wyłączone, nic innego nie ma dostępu do plików i narzędzi na tym urządzeniu. Nadal możesz łączyć się stąd ze zdalnymi sandboxami. <0>Dowiedz się więcej<1/></0>"
+
+msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
+msgstr "Gdzie obszar roboczy pokazuje terminale i czaty. Pliki, zmiany i przeglądarka są po drugiej stronie."
 
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Gdzie otwierają się plakietki wykrytych portów na pasku bocznym po kliknięciu."
