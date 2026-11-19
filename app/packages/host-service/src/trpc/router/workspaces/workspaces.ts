@@ -74,6 +74,7 @@ import {
 } from "../workspace-creation/shared/local-project";
 import { requireIndependentWorktree } from "../workspace-creation/shared/require-independent-worktree";
 import { startSetupTerminalIfPresent } from "../workspace-creation/shared/setup-terminal";
+import { shareClaudeContext } from "../workspace-creation/shared/share-claude-context";
 import {
 	addWorktreeWithSparseCheckout,
 	parseSparseCheckoutPaths,
@@ -1297,6 +1298,20 @@ export const workspacesRouter = router({
 					agent: namingAgent ?? null,
 				});
 				scheduleWorkspaceNaming(ctx, workspaceRow.id);
+			}
+
+			// Before any agent starts: a worktree lacks the gitignored Claude
+			// settings and local notes its main checkout has.
+			if (!alreadyExists && worktreePath && input.checkout !== "local") {
+				await shareClaudeContext({
+					repoPath: localProject.repoPath,
+					worktreePath,
+				}).catch((err) => {
+					console.warn(
+						"[workspaces.create] Claude context not shared into the worktree:",
+						err,
+					);
+				});
 			}
 
 			const terminalsResult: Array<{ terminalId: string; label?: string }> = [];
