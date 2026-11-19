@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getBaseName } from "renderer/lib/pathBasename";
 import { decodeBase64 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/state/fileDocumentStore";
+import { DocumentActions } from "../../../components/DocumentActions";
 import { DocumentFallback } from "../../../components/DocumentFallback";
 import { LoadingState } from "../../../components/LoadingState";
 import { PdfFrame } from "../../../components/PdfFrame";
@@ -64,10 +65,17 @@ export function OfficePdfView({ document, filePath }: ViewProps) {
 	}
 
 	return (
-		<PdfFrame
-			bytes={bytes}
-			sourceKey={`${filePath}\0${revision ?? ""}`}
-			title={getBaseName(filePath)}
-		/>
+		<div className="flex h-full w-full flex-col">
+			<div className="min-h-0 flex-1">
+				<PdfFrame
+					bytes={bytes}
+					sourceKey={`${filePath}\0${revision ?? ""}`}
+					title={getBaseName(filePath)}
+				/>
+			</div>
+			<div className="flex justify-end border-t border-border px-2 py-1">
+				<DocumentActions filePath={filePath} compact />
+			</div>
+		</div>
 	);
 }

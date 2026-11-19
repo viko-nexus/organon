@@ -1,6 +1,6 @@
 import nodePath from "node:path";
 import { TRPCError } from "@trpc/server";
-import { type BrowserWindow, shell } from "electron";
+import { app, type BrowserWindow, shell } from "electron";
 import { ORGANON_HOME_DIR } from "main/lib/app-environment";
 import {
 	ConverterMissingError,
@@ -85,6 +85,12 @@ export const createDocumentPreviewRouter = (
 					code: "PRECONDITION_FAILED",
 					message: "No window to show Quick Look in.",
 				});
+			}
+			// The panel takes its item from the key window; from an inactive
+			// window it opens empty ("No items selected").
+			if (!window.isFocused()) {
+				app.focus({ steal: true });
+				window.focus();
 			}
 			window.previewFile(path, nodePath.basename(path));
 		}),
