@@ -116,6 +116,10 @@ export type CreateTabInput<TData> = PaneOpenOptions & {
 	titleOverride?: string;
 	panes: [CreatePaneInput<TData>, ...CreatePaneInput<TData>[]];
 	activePaneId?: string;
+	/** Insert the tab right after this one; appends when absent or unknown. */
+	afterTabId?: string;
+	/** False opens the tab in the background: the active tab and focus stay. */
+	activate?: boolean;
 };
 
 export type OpenPaneArgs<TData> = PaneOpenOptions & {
@@ -404,13 +408,23 @@ export function createWorkspaceStore<TData>(
 				...Pane<TData>[],
 			];
 			const tab = buildTab({ ...args, panes: builtPanes });
-			set((s) => ({
-				tabs: [...s.tabs, tab],
-				activeTabId: tab.id,
-				...(args.focus !== false && tab.activePaneId
-					? { focusRequest: requestFocus(tab.activePaneId) }
-					: {}),
-			}));
+			set((s) => {
+				const after = args.afterTabId
+					? s.tabs.findIndex((t) => t.id === args.afterTabId)
+					: -1;
+				const tabs =
+					after === -1
+						? [...s.tabs, tab]
+						: [...s.tabs.slice(0, after + 1), tab, ...s.tabs.slice(after + 1)];
+				if (args.activate === false) return { tabs };
+				return {
+					tabs,
+					activeTabId: tab.id,
+					...(args.focus !== false && tab.activePaneId
+						? { focusRequest: requestFocus(tab.activePaneId) }
+						: {}),
+				};
+			});
 		},
 
 		removeTab: (tabId, options) => {
