@@ -10305,6 +10305,9 @@ msgstr "Link openen als nieuwe split"
 msgid "Open Link in Default Browser"
 msgstr "Link openen in standaardbrowser"
 
+msgid "Open Link in New Tab"
+msgstr "Link openen in nieuw tabblad"
+
 #. placeholder {0}: port.port
 msgid "Open localhost:{0} in external browser"
 msgstr "localhost:{0} openen in externe browser"

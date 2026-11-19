@@ -10305,6 +10305,9 @@ msgstr "Apri il link in una nuova divisione"
 msgid "Open Link in Default Browser"
 msgstr "Apri il link nel browser predefinito"
 
+msgid "Open Link in New Tab"
+msgstr "Apri il link in una nuova scheda"
+
 #. placeholder {0}: port.port
 msgid "Open localhost:{0} in external browser"
 msgstr "Apri localhost:{0} nel browser esterno"

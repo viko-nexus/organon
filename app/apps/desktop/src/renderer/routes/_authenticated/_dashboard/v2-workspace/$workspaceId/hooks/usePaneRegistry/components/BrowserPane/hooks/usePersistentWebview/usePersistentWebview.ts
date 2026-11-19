@@ -9,6 +9,7 @@ import type {
 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 import { browserRuntimeRegistry } from "../../browserRuntimeRegistry";
 import { DEFAULT_BROWSER_URL } from "../../constants";
+import { openLinkInNewTab } from "../../utils/openLinkInNewTab";
 
 interface UsePersistentWebviewOptions {
 	paneId: string;
@@ -80,10 +81,13 @@ export function usePersistentWebview({
 		const newWindowSub = electronTrpcClient.browser.onNewWindow.subscribe(
 			{ paneId },
 			{
-				onData: ({ url }: { url: string }) => {
-					ctxRef.current.actions.split("right", {
-						kind: "browser",
-						data: { url } as BrowserPaneData,
+				onData: ({ url, background }) => {
+					const ctx = ctxRef.current;
+					openLinkInNewTab({
+						store: ctx.store,
+						tabId: ctx.tab.id,
+						url,
+						background,
 					});
 				},
 			},

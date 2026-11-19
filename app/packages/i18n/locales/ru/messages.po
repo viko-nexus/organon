@@ -10305,6 +10305,9 @@ msgstr "Открыть ссылку в новой панели"
 msgid "Open Link in Default Browser"
 msgstr "Открыть ссылку в браузере по умолчанию"
 
+msgid "Open Link in New Tab"
+msgstr "Открыть ссылку в новой вкладке"
+
 #. placeholder {0}: port.port
 msgid "Open localhost:{0} in external browser"
 msgstr "Открыть localhost:{0} во внешнем браузере"

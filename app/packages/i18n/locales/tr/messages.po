@@ -10305,6 +10305,9 @@ msgstr "Bağlantıyı yeni bölmede aç"
 msgid "Open Link in Default Browser"
 msgstr "Bağlantıyı varsayılan tarayıcıda aç"
 
+msgid "Open Link in New Tab"
+msgstr "Bağlantıyı yeni sekmede aç"
+
 #. placeholder {0}: port.port
 msgid "Open localhost:{0} in external browser"
 msgstr "localhost:{0} adresini harici tarayıcıda aç"

@@ -10,6 +10,8 @@ export interface GuestContextMenuOptions {
 	params: Electron.ContextMenuParams;
 	/** Items extensions add with `chrome.contextMenus`. */
 	extensionItems: Electron.MenuItem[];
+	/** Only a pane has tabs; a popup window leaves the item out. */
+	openInNewTab?: (url: string) => void;
 	/** Only a pane can split; a popup window leaves the item out. */
 	openInSplit?: (url: string) => void;
 }
@@ -25,24 +27,31 @@ export function buildGuestContextMenu({
 	wc,
 	params,
 	extensionItems,
+	openInNewTab,
 	openInSplit,
 }: GuestContextMenuOptions): MenuTemplate {
 	const { linkURL, pageURL, selectionText, editFlags } = params;
 	const menuItems: MenuTemplate = [];
 
 	if (linkURL) {
-		menuItems.push({
-			label: i18n._(msg({ message: "Open Link in Default Browser" })),
-			click: () => {
-				void safeOpenExternal(linkURL);
-			},
-		});
+		if (openInNewTab) {
+			menuItems.push({
+				label: i18n._(msg({ message: "Open Link in New Tab" })),
+				click: () => openInNewTab(linkURL),
+			});
+		}
 		if (openInSplit) {
 			menuItems.push({
 				label: i18n._(msg({ message: "Open Link as New Split" })),
 				click: () => openInSplit(linkURL),
 			});
 		}
+		menuItems.push({
+			label: i18n._(msg({ message: "Open Link in Default Browser" })),
+			click: () => {
+				void safeOpenExternal(linkURL);
+			},
+		});
 		menuItems.push(
 			{
 				label: i18n._(msg({ message: "Copy Link Address" })),

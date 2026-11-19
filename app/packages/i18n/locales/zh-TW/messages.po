@@ -10305,6 +10305,9 @@ msgstr "在新拆分中開啟連結"
 msgid "Open Link in Default Browser"
 msgstr "在預設瀏覽器中開啟連結"
 
+msgid "Open Link in New Tab"
+msgstr "在新分頁中開啟連結"
+
 #. placeholder {0}: port.port
 msgid "Open localhost:{0} in external browser"
 msgstr "在外部瀏覽器中開啟localhost:{0}"

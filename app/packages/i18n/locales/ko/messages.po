@@ -10305,6 +10305,9 @@ msgstr "링크를 새 분할로 열기"
 msgid "Open Link in Default Browser"
 msgstr "기본 브라우저에서 링크 열기"
 
+msgid "Open Link in New Tab"
+msgstr "새 탭에서 링크 열기"
+
 #. placeholder {0}: port.port
 msgid "Open localhost:{0} in external browser"
 msgstr "외부 브라우저에서 localhost:{0} 열기"
