@@ -3,9 +3,14 @@ import {
 	getImageExtensionFromMimeType,
 	getImageMimeType,
 	getVideoMimeType,
+	isDelimitedTextFile,
+	isExcelWorkbookFile,
 	isImageFile,
+	isOfficeDocumentFile,
 	isPdfFile,
 	isPreviewableVideoFile,
+	isSafeToOpenExternally,
+	isSpreadsheetFile,
 	isVideoFile,
 	parseBase64DataUrl,
 } from "./file-types";
@@ -80,5 +85,74 @@ describe("file-types", () => {
 		expect(() => parseBase64DataUrl("not-a-data-url")).toThrow(
 			"Invalid data URL format",
 		);
+	});
+});
+
+describe("office document types", () => {
+	test("spreadsheets are the workbook formats, any case", () => {
+		for (const name of ["a.xlsx", "a.xlsm", "a.xlsb", "a.xls", "a.ods"]) {
+			expect(isSpreadsheetFile(name)).toBe(true);
+		}
+		expect(isSpreadsheetFile("/x/Draft BoQ R0.XLSX")).toBe(true);
+		expect(isSpreadsheetFile("a.csv")).toBe(false);
+		expect(isSpreadsheetFile("a.docx")).toBe(false);
+	});
+
+	test("delimited text is csv and tsv", () => {
+		expect(isDelimitedTextFile("a.csv")).toBe(true);
+		expect(isDelimitedTextFile("a.tsv")).toBe(true);
+		expect(isDelimitedTextFile("a.txt")).toBe(false);
+	});
+
+	test("office documents are word, slide and odf formats that LibreOffice converts", () => {
+		for (const name of [
+			"a.docx",
+			"a.doc",
+			"a.odt",
+			"a.rtf",
+			"a.pptx",
+			"a.ppt",
+			"a.odp",
+			"a.ppsx",
+		]) {
+			expect(isOfficeDocumentFile(name)).toBe(true);
+		}
+		expect(isOfficeDocumentFile("a.xlsx")).toBe(false);
+		expect(isOfficeDocumentFile("a.pdf")).toBe(false);
+		expect(isOfficeDocumentFile("a.md")).toBe(false);
+	});
+});
+
+describe("isExcelWorkbookFile", () => {
+	test("is the formats ExcelJS reads: xlsx and xlsm", () => {
+		expect(isExcelWorkbookFile("/a/BoQ R0.XLSX")).toBe(true);
+		expect(isExcelWorkbookFile("a.xlsm")).toBe(true);
+		expect(isExcelWorkbookFile("a.xls")).toBe(false);
+		expect(isExcelWorkbookFile("a.ods")).toBe(false);
+	});
+});
+
+describe("isSafeToOpenExternally", () => {
+	test("allows documents and media, never programs or scripts", () => {
+		for (const name of [
+			"a.docx",
+			"a.xlsx",
+			"a.csv",
+			"a.pdf",
+			"a.png",
+			"a.mp4",
+		]) {
+			expect(isSafeToOpenExternally(name)).toBe(true);
+		}
+		for (const name of [
+			"run.command",
+			"tool.sh",
+			"App.app",
+			"setup.pkg",
+			"a.zip",
+			"bin",
+		]) {
+			expect(isSafeToOpenExternally(name)).toBe(false);
+		}
 	});
 });

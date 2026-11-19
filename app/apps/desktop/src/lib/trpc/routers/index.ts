@@ -8,6 +8,7 @@ import { createBrowserRouter } from "./browser/browser";
 import { createBrowserHistoryRouter } from "./browser-history";
 import { createDeviceRouter } from "./device";
 import { createDictationRouter } from "./dictation";
+import { createDocumentPreviewRouter } from "./document-preview";
 import { createDownloadsRouter } from "./downloads";
 import { createExternalRouter } from "./external";
 import { createGithubStarRouter } from "./github-star";
@@ -55,6 +56,7 @@ export const createAppRouter = (getWindow: () => BrowserWindow | null) => {
 		resourceMetrics: createResourceMetricsRouter(),
 		menu: createMenuRouter(),
 		external: createExternalRouter(),
+		documentPreview: createDocumentPreviewRouter(getWindow),
 		githubStar: createGithubStarRouter(),
 		settings: createSettingsRouter(),
 		system: createSystemRouter(),

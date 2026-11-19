@@ -809,6 +809,9 @@ msgstr "hace {distance}"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Pensó durante # segundo} other {Pensó durante # segundos}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, one {# cambio sin guardar} other {# cambios sin guardar}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} de este workspace ya está publicado como página en otra organización. Mueve el archivo o publica con el id de esa página."
@@ -3021,6 +3024,9 @@ msgstr "Canales"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "Cobra a tu tarjeta guardada más GB-horas cuando se agotan las GB-horas compradas."
 
+msgid "charts"
+msgstr "gráficos"
+
 msgid "Chat"
 msgstr "Chat"
 
@@ -3901,6 +3907,9 @@ msgstr "Convertir en borrador"
 msgid "Converting to draft…"
 msgstr "Convirtiendo en borrador…"
 
+msgid "Converting with LibreOffice…"
+msgstr "Convirtiendo con LibreOffice…"
+
 msgid "cookies and site data"
 msgstr "cookies y datos de sitios"
 
@@ -4086,6 +4095,9 @@ msgstr "No se pudo cambiar quién recibe este plugin"
 msgid "Could not change who has access"
 msgstr "No se pudo cambiar quién tiene acceso"
 
+msgid "Could not check whether LibreOffice is installed."
+msgstr "No se pudo comprobar si LibreOffice está instalado."
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "No se pudo comprobar tu plan. Revisa tu conexión e inténtalo de nuevo."
 
@@ -4158,6 +4170,9 @@ msgstr "No se pudieron cargar los plugins. Comprueba tu conexión e inténtalo d
 msgid "Could not open {name}"
 msgstr "No se pudo abrir {name}"
 
+msgid "Could not open the file"
+msgstr "No se pudo abrir el archivo"
+
 msgid "Could not open the project folder: {reason}"
 msgstr "No se pudo abrir la carpeta del proyecto: {reason}"
 
@@ -4223,6 +4238,9 @@ msgstr "No se pudo reiniciar el servicio de host"
 
 msgid "Could not save the change."
 msgstr "No se pudo guardar el cambio."
+
+msgid "Could not save the workbook"
+msgstr "No se pudo guardar el libro"
 
 msgid "Could not set icon"
 msgstr "No se pudo establecer el icono"
@@ -5373,6 +5391,9 @@ msgstr "¿Descartar los cambios de \"{basename}\"?"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "¿Descartar los cambios de \"{discardBasename}\"?"
 
+msgid "Discard My Edits"
+msgstr "Descartar mis cambios"
+
 msgid "Discard recording"
 msgstr "Descartar la grabación"
 
@@ -5675,6 +5696,9 @@ msgstr "Editando"
 
 msgid "Editing file..."
 msgstr "Editando archivo..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "La edición está desactivada: este libro tiene {blockerList}, que podrían perderse al guardar aquí. Edítalo en su app predeterminada."
 
 msgid "editor"
 msgstr "editor"
@@ -7559,6 +7583,9 @@ msgstr "Instala Git y luego vuelve aquí."
 msgid "Install GitHub CLI"
 msgstr "Instalar GitHub CLI"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Instala LibreOffice para previsualizar este archivo aquí. Mientras tanto, ábrelo en Vista rápida o en su app predeterminada."
+
 msgid "Install on your iPhone"
 msgstr "Instalar en tu iPhone"
 
@@ -8072,6 +8099,9 @@ msgstr "Permite a tu organización listar y clonar repositorios"
 msgid "Letter spacing (px)"
 msgstr "Espaciado entre letras (px)"
 
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice no pudo convertir este archivo."
+
 msgid "License"
 msgstr "Licencia"
 
@@ -8166,6 +8196,9 @@ msgstr "Vincular esta tarea"
 
 msgid "Linked {slug} to workspace"
 msgstr "{slug} enlazado al espacio de trabajo"
+
+msgid "links to other workbooks"
+msgstr "vínculos a otros libros"
 
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
@@ -8380,6 +8413,9 @@ msgstr "Recursos de la máquina"
 
 msgid "Machine size"
 msgstr "Tamaño de la máquina"
+
+msgid "macros"
+msgstr "macros"
 
 msgid "Main"
 msgstr "Principal"
@@ -10008,6 +10044,9 @@ msgstr "Solo el autor puede cambiar un comentario"
 msgid "Only the author can edit a comment"
 msgstr "Solo el autor puede editar un comentario"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "Solo se muestran las primeras 1.000 filas y 100 columnas."
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Solo el propietario del host puede permitir que los espacios de trabajo en la nube accedan a él"
 
@@ -10228,6 +10267,9 @@ msgstr "Abrir en el panel de cambios"
 
 msgid "Open in current tab"
 msgstr "Abrir en la pestaña actual"
+
+msgid "Open in Default App"
+msgstr "Abrir en la app predeterminada"
 
 msgid "Open in diff"
 msgstr "Abrir en el diff"
@@ -10652,6 +10694,9 @@ msgstr "Fuera de este horario, los canales no te notifican."
 msgid "Overview"
 msgstr "Resumen"
 
+msgid "Overwrite"
+msgstr "Sobrescribir"
+
 msgid "Overwrite file"
 msgstr "Sobrescribir archivo"
 
@@ -10910,6 +10955,9 @@ msgstr "Rosa"
 
 msgid "Pinned"
 msgstr "Fijadas"
+
+msgid "pivot tables"
+msgstr "tablas dinámicas"
 
 msgid "Plain text"
 msgstr "Texto sin formato"
@@ -11400,6 +11448,9 @@ msgstr "Creación rápida de espacio de trabajo"
 
 msgid "Quick feedback"
 msgstr "Comentario rápido"
+
+msgid "Quick Look"
+msgstr "Vista rápida"
 
 msgid "Quick Open File"
 msgstr "Apertura rápida de archivo"
@@ -13268,6 +13319,9 @@ msgstr "Hay varias cuentas de GitHub conectadas. Elige cuál desconectar en la a
 msgid "Shape"
 msgstr "Forma"
 
+msgid "shapes or form controls"
+msgstr "formas o controles de formulario"
+
 msgid "Share"
 msgstr "Compartir"
 
@@ -13297,6 +13351,9 @@ msgstr "Compartido conmigo"
 
 msgid "Shared with your organization"
 msgstr "Compartida con tu organización"
+
+msgid "Sheet"
+msgstr "Hoja"
 
 msgid "Shift+click"
 msgstr "Shift+clic"
@@ -13468,6 +13525,9 @@ msgstr "Mostrar actividad del espacio de trabajo"
 msgid "Show workspaces of {projectName}"
 msgstr "Mostrar los espacios de trabajo de {projectName}"
 
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "Se muestran {shownRows} de {rowCount} filas y {shownColumns} de {columnCount} columnas."
+
 msgid "Shown in launchers and this list."
 msgstr "Se muestra en los lanzadores y en esta lista."
 
@@ -13617,6 +13677,9 @@ msgstr "Integración con Slack"
 
 msgid "Slate"
 msgstr "Pizarra"
+
+msgid "slicers"
+msgstr "segmentaciones"
 
 msgid "Slug"
 msgstr "Slug"
@@ -14247,6 +14310,9 @@ msgstr "Tab para completar"
 msgid "Table view"
 msgstr "Vista de tabla"
 
+msgid "tables"
+msgstr "tablas"
+
 msgid "Take a screenshot"
 msgstr "Hacer una captura"
 
@@ -14865,6 +14931,12 @@ msgstr "Los repositorios de este entorno están fijados; promueve de nuevo un es
 msgid "this file"
 msgstr "este archivo"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "Este archivo cambió en el disco mientras lo editabas."
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "Este archivo cambió en el disco. Al guardar, tus cambios se aplicarán a la nueva versión."
+
 msgid "This host has not reported a version yet."
 msgstr "Este host aún no ha informado de una versión."
 
@@ -14994,8 +15066,14 @@ msgstr "Esta programación no tiene más ejecuciones."
 msgid "This schedule isn't valid."
 msgstr "Esta programación no es válida."
 
+msgid "This sheet is empty."
+msgstr "Esta hoja está vacía."
+
 msgid "This slug is already taken"
 msgstr "Este slug ya está en uso"
+
+msgid "This spreadsheet could not be read."
+msgstr "No se pudo leer esta hoja de cálculo."
 
 msgid "This subagent can't move to the background now"
 msgstr "Este subagente no se puede mover a segundo plano ahora"
@@ -15073,6 +15151,12 @@ msgstr "Esto revertirá todas las modificaciones sin preparar y eliminará los a
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Esto quitará de preparados y revertirá todos los cambios preparados. Los archivos nuevos preparados se eliminarán. Esto no se puede deshacer."
 
+msgid "This workbook could not be read."
+msgstr "No se pudo leer este libro."
+
+msgid "This workbook has no sheets."
+msgstr "Este libro no tiene hojas."
+
 msgid "This workspace"
 msgstr "Este espacio de trabajo"
 
@@ -15108,6 +15192,9 @@ msgstr "Hilo en #{channelName}"
 
 msgid "Thread not found"
 msgstr "Hilo no encontrado"
+
+msgid "threaded comments"
+msgstr "comentarios en hilo"
 
 msgid "Threads"
 msgstr "Hilos"
@@ -16198,6 +16285,9 @@ msgstr "con o sin archivos adjuntos"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "Trabaja con tus agentes en tus herramientas favoritas"
+
+msgid "Workbook saved"
+msgstr "Libro guardado"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

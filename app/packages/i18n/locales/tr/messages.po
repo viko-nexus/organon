@@ -809,6 +809,9 @@ msgstr "{distance} önce"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {# saniye düşündü} other {# saniye düşündü}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, one {# kaydedilmemiş düzenleme} other {# kaydedilmemiş düzenleme}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "Bu çalışma alanındaki {entryPath} başka bir organizasyonda zaten sayfa olarak yayımlanmış. Dosyayı taşı ya da o sayfanın kimliğiyle yayımla."
@@ -3021,6 +3024,9 @@ msgstr "Kanallar"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "Satın alınan GB-saatler azaldığında kayıtlı kartınızdan daha fazla GB-saat için ücret alır."
 
+msgid "charts"
+msgstr "grafikler"
+
 msgid "Chat"
 msgstr "Sohbet"
 
@@ -3901,6 +3907,9 @@ msgstr "Taslağa dönüştür"
 msgid "Converting to draft…"
 msgstr "Taslağa dönüştürülüyor…"
 
+msgid "Converting with LibreOffice…"
+msgstr "LibreOffice ile dönüştürülüyor…"
+
 msgid "cookies and site data"
 msgstr "çerezler ve site verileri"
 
@@ -4086,6 +4095,9 @@ msgstr "Bu eklentiyi kimin alacağı değiştirilemedi"
 msgid "Could not change who has access"
 msgstr "Erişimi olanlar değiştirilemedi"
 
+msgid "Could not check whether LibreOffice is installed."
+msgstr "LibreOffice’in yüklü olup olmadığı denetlenemedi."
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Planınız kontrol edilemedi. Bağlantınızı kontrol edip tekrar deneyin."
 
@@ -4158,6 +4170,9 @@ msgstr "Eklentiler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."
 msgid "Could not open {name}"
 msgstr "{name} açılamadı"
 
+msgid "Could not open the file"
+msgstr "Dosya açılamadı"
+
 msgid "Could not open the project folder: {reason}"
 msgstr "Proje klasörü açılamadı: {reason}"
 
@@ -4223,6 +4238,9 @@ msgstr "Ana makine hizmeti yeniden başlatılamadı"
 
 msgid "Could not save the change."
 msgstr "Değişiklik kaydedilemedi."
+
+msgid "Could not save the workbook"
+msgstr "Çalışma kitabı kaydedilemedi"
 
 msgid "Could not set icon"
 msgstr "Simge ayarlanamadı"
@@ -5373,6 +5391,9 @@ msgstr "\"{basename}\" dosyasındaki değişiklikler atılsın mı?"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "\"{discardBasename}\" dosyasındaki değişiklikler atılsın mı?"
 
+msgid "Discard My Edits"
+msgstr "Düzenlemelerimi at"
+
 msgid "Discard recording"
 msgstr "Kaydı at"
 
@@ -5675,6 +5696,9 @@ msgstr "Düzenleniyor"
 
 msgid "Editing file..."
 msgstr "Dosya düzenleniyor..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "Düzenleme kapalı: bu çalışma kitabında burada kaydedildiğinde kaybolabilecek {blockerList} var. Varsayılan uygulamasında düzenleyin."
 
 msgid "editor"
 msgstr "düzenleyici"
@@ -7559,6 +7583,9 @@ msgstr "Git'i yükle, sonra buraya geri dön."
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI'yi yükle"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Bu dosyayı burada önizlemek için LibreOffice’i yükleyin. O zamana kadar Hızlı Bakış’ta veya varsayılan uygulamasında açın."
+
 msgid "Install on your iPhone"
 msgstr "iPhone’unuza yükleyin"
 
@@ -8072,6 +8099,9 @@ msgstr "Kuruluşunuzun depoları listelemesine ve klonlamasına izin verir"
 msgid "Letter spacing (px)"
 msgstr "Harf aralığı (px)"
 
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice bu dosyayı dönüştüremedi."
+
 msgid "License"
 msgstr "Lisans"
 
@@ -8166,6 +8196,9 @@ msgstr "Bu görevi bağla"
 
 msgid "Linked {slug} to workspace"
 msgstr "{slug} çalışma alanına bağlandı"
+
+msgid "links to other workbooks"
+msgstr "diğer çalışma kitaplarına bağlantılar"
 
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
@@ -8380,6 +8413,9 @@ msgstr "Makine kaynakları"
 
 msgid "Machine size"
 msgstr "Makine boyutu"
+
+msgid "macros"
+msgstr "makrolar"
 
 msgid "Main"
 msgstr "Ana"
@@ -10008,6 +10044,9 @@ msgstr "Yorumu yalnızca yazarı değiştirebilir"
 msgid "Only the author can edit a comment"
 msgstr "Bir yorumu yalnızca yazarı düzenleyebilir"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "Yalnızca ilk 1.000 satır ve 100 sütun gösteriliyor."
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Bulut çalışma alanlarının erişimine yalnızca host'un sahibi izin verebilir"
 
@@ -10228,6 +10267,9 @@ msgstr "Değişiklikler bölmesinde aç"
 
 msgid "Open in current tab"
 msgstr "Geçerli sekmede aç"
+
+msgid "Open in Default App"
+msgstr "Varsayılan uygulamada aç"
 
 msgid "Open in diff"
 msgstr "Farkta aç"
@@ -10652,6 +10694,9 @@ msgstr "Bu saatlerin dışında kanallar sana bildirim göndermez."
 msgid "Overview"
 msgstr "Genel bakış"
 
+msgid "Overwrite"
+msgstr "Üzerine yaz"
+
 msgid "Overwrite file"
 msgstr "Dosyanın üzerine yaz"
 
@@ -10910,6 +10955,9 @@ msgstr "Pembe"
 
 msgid "Pinned"
 msgstr "Sabitlenmiş"
+
+msgid "pivot tables"
+msgstr "özet tablolar"
 
 msgid "Plain text"
 msgstr "Düz metin"
@@ -11400,6 +11448,9 @@ msgstr "Hızlı çalışma alanı oluştur"
 
 msgid "Quick feedback"
 msgstr "Hızlı geri bildirim"
+
+msgid "Quick Look"
+msgstr "Hızlı Bakış"
 
 msgid "Quick Open File"
 msgstr "Hızlı dosya aç"
@@ -13268,6 +13319,9 @@ msgstr "Birden fazla GitHub hesabı bağlı. Bağlantısını kesmek istediğini
 msgid "Shape"
 msgstr "Şekil"
 
+msgid "shapes or form controls"
+msgstr "şekiller veya form denetimleri"
+
 msgid "Share"
 msgstr "Paylaş"
 
@@ -13297,6 +13351,9 @@ msgstr "Benimle paylaşılanlar"
 
 msgid "Shared with your organization"
 msgstr "Kuruluşunuzla paylaşılır"
+
+msgid "Sheet"
+msgstr "Sayfa"
 
 msgid "Shift+click"
 msgstr "Shift+tık"
@@ -13468,6 +13525,9 @@ msgstr "Çalışma alanı etkinliğini göster"
 msgid "Show workspaces of {projectName}"
 msgstr "{projectName} çalışma alanlarını göster"
 
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "{rowCount} satırdan {shownRows} tanesi ve {columnCount} sütundan {shownColumns} tanesi gösteriliyor."
+
 msgid "Shown in launchers and this list."
 msgstr "Başlatıcılarda ve bu listede gösterilir."
 
@@ -13617,6 +13677,9 @@ msgstr "Slack entegrasyonu"
 
 msgid "Slate"
 msgstr "Arduvaz"
+
+msgid "slicers"
+msgstr "dilimleyiciler"
 
 msgid "Slug"
 msgstr "Slug"
@@ -14247,6 +14310,9 @@ msgstr "Doldurmak için Tab"
 msgid "Table view"
 msgstr "Tablo görünümü"
 
+msgid "tables"
+msgstr "tablolar"
+
 msgid "Take a screenshot"
 msgstr "Ekran görüntüsü al"
 
@@ -14865,6 +14931,12 @@ msgstr "Bu ortamın depoları sabittir; değiştirmek için bir çalışma alan�
 msgid "this file"
 msgstr "bu dosya"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "Bu dosya siz düzenlerken diskte değişti."
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "Bu dosya diskte değişti. Kaydetmek, kaydedilmemiş düzenlemelerinizi yeni sürüme uygular."
+
 msgid "This host has not reported a version yet."
 msgstr "Bu ana makine henüz bir sürüm bildirmedi."
 
@@ -14994,8 +15066,14 @@ msgstr "Bu zamanlamanın kalan çalıştırması yok."
 msgid "This schedule isn't valid."
 msgstr "Bu zamanlama geçerli değil."
 
+msgid "This sheet is empty."
+msgstr "Bu sayfa boş."
+
 msgid "This slug is already taken"
 msgstr "Bu slug zaten alınmış"
+
+msgid "This spreadsheet could not be read."
+msgstr "Bu elektronik tablo okunamadı."
 
 msgid "This subagent can't move to the background now"
 msgstr "Bu alt ajan şu anda arka plana taşınamıyor"
@@ -15073,6 +15151,12 @@ msgstr "Bu işlem, hazırlanmamış tüm değişiklikleri geri alır ve izlenmey
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Bu işlem, hazırlanmış tüm değişiklikleri hazırlıktan çıkarır ve geri alır. Hazırlanmış yeni dosyalar silinir. Bu geri alınamaz."
 
+msgid "This workbook could not be read."
+msgstr "Bu çalışma kitabı okunamadı."
+
+msgid "This workbook has no sheets."
+msgstr "Bu çalışma kitabında sayfa yok."
+
 msgid "This workspace"
 msgstr "Bu çalışma alanı"
 
@@ -15108,6 +15192,9 @@ msgstr "#{channelName} içinde konu"
 
 msgid "Thread not found"
 msgstr "Konu bulunamadı"
+
+msgid "threaded comments"
+msgstr "yazışmalı açıklamalar"
 
 msgid "Threads"
 msgstr "Konular"
@@ -16198,6 +16285,9 @@ msgstr "ekli veya eksiz"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "Ajanlarınızla en sevdiğiniz araçlar üzerinden çalışın"
+
+msgid "Workbook saved"
+msgstr "Çalışma kitabı kaydedildi"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

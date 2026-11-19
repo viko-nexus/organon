@@ -21,8 +21,14 @@ import { useElementWidth } from "../../hooks/useElementWidth";
 import { FileBreadcrumb } from "./components/FileBreadcrumb";
 import { FileViewFloatingActions } from "./components/FileViewFloatingActions";
 import { FileViewTree } from "./components/FileViewTree";
+import {
+	TREE_DEFAULT_WIDTH,
+	TREE_MAX_SIZE,
+	treeMinSizeForWidth,
+	treeSizeForWidth,
+	treeWidthForSize,
+} from "./utils/treePanelSize";
 
-const TREE_DEFAULT_SIZE = 35;
 const TREE_TOGGLE_MS = 200;
 const SIDE_BY_SIDE_MIN_WIDTH = 420;
 const NARROW_LAYOUTS: Record<"tree" | "split" | "file", number[]> = {
@@ -68,6 +74,12 @@ export function FileViewLayout({
 	const [rootElement, setRootElement] = useState<HTMLDivElement | null>(null);
 	const width = useElementWidth(rootElement);
 	const isNarrow = width !== null && width < SIDE_BY_SIDE_MIN_WIDTH;
+	// The tree keeps its pixel width when the pane resizes; a drag sets it.
+	const treeWidthRef = useRef(TREE_DEFAULT_WIDTH);
+	const draggingRef = useRef(false);
+	const treeSize = treeSizeForWidth(width, treeWidthRef.current);
+	const treeSizeRef = useRef(treeSize);
+	treeSizeRef.current = treeSize;
 	const narrowLayout = !isNarrow
 		? null
 		: !filePath
@@ -87,12 +99,10 @@ export function FileViewLayout({
 			group.setLayout(NARROW_LAYOUTS[narrowLayout]);
 		} else {
 			group.setLayout(
-				visibleRef.current
-					? [TREE_DEFAULT_SIZE, 100 - TREE_DEFAULT_SIZE]
-					: [0, 100],
+				visibleRef.current ? [treeSize, 100 - treeSize] : [0, 100],
 			);
 		}
-	}, [narrowLayout]);
+	}, [narrowLayout, treeSize]);
 
 	useEffect(() => {
 		const panel = treePanelRef.current;
@@ -100,7 +110,9 @@ export function FileViewLayout({
 		setAnimating(true);
 		if (visible) {
 			panel.expand();
-			if (panel.getSize() < TREE_DEFAULT_SIZE) panel.resize(TREE_DEFAULT_SIZE);
+			if (panel.getSize() < treeSizeRef.current) {
+				panel.resize(treeSizeRef.current);
+			}
 		} else {
 			panel.collapse();
 		}
@@ -127,9 +139,14 @@ export function FileViewLayout({
 					id="file-view-tree"
 					order={1}
 					ref={treePanelRef}
-					defaultSize={visible ? TREE_DEFAULT_SIZE : 0}
-					minSize={20}
-					maxSize={isNarrow ? 100 : 60}
+					defaultSize={visible ? treeSize : 0}
+					minSize={isNarrow ? 20 : treeMinSizeForWidth(width)}
+					maxSize={isNarrow ? 100 : TREE_MAX_SIZE}
+					onResize={(size) => {
+						if (draggingRef.current && width && !isNarrow && size > 0) {
+							treeWidthRef.current = treeWidthForSize(width, size);
+						}
+					}}
 					collapsible={Boolean(filePath) || isNarrow}
 					collapsedSize={0}
 					onCollapse={() => {
@@ -163,12 +180,14 @@ export function FileViewLayout({
 						(isNarrow ? narrowLayout !== "split" : !visible) &&
 							"pointer-events-none",
 					)}
-					onDoubleClick={() =>
-						groupRef.current?.setLayout([
-							TREE_DEFAULT_SIZE,
-							100 - TREE_DEFAULT_SIZE,
-						])
-					}
+					onDragging={(dragging) => {
+						draggingRef.current = dragging;
+					}}
+					onDoubleClick={() => {
+						treeWidthRef.current = TREE_DEFAULT_WIDTH;
+						const size = treeSizeForWidth(width, TREE_DEFAULT_WIDTH);
+						groupRef.current?.setLayout([size, 100 - size]);
+					}}
 				/>
 				<ResizablePanel
 					id="file-view-content"

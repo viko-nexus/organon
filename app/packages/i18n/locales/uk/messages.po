@@ -803,6 +803,9 @@ msgstr "{distance} тому"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Думав # секунду} few {Думав # секунди} many {Думав # секунд} other {Думав # секунди}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, one {# незбережена зміна} few {# незбережені зміни} many {# незбережених змін} other {# незбереженої зміни}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} у цьому робочому просторі вже опубліковано як сторінку в іншій організації. Перемістіть файл або опублікуйте його з ідентифікатором тієї сторінки."
@@ -3015,6 +3018,9 @@ msgstr "Канали"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "Списувати кошти зі збереженої картки за нові ГБ-години, коли куплені ГБ-години закінчуються."
 
+msgid "charts"
+msgstr "діаграми"
+
 msgid "Chat"
 msgstr "Чат"
 
@@ -3895,6 +3901,9 @@ msgstr "Перетворити на чернетку"
 msgid "Converting to draft…"
 msgstr "Перетворення на чернетку…"
 
+msgid "Converting with LibreOffice…"
+msgstr "Перетворення за допомогою LibreOffice…"
+
 msgid "cookies and site data"
 msgstr "файли cookie та дані сайтів"
 
@@ -4080,6 +4089,9 @@ msgstr "Не вдалося змінити, хто отримує цей пла�
 msgid "Could not change who has access"
 msgstr "Не вдалося змінити, хто має доступ"
 
+msgid "Could not check whether LibreOffice is installed."
+msgstr "Не вдалося перевірити, чи встановлено LibreOffice."
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Не вдалося перевірити ваш тариф. Перевірте з'єднання та спробуйте ще раз."
 
@@ -4152,6 +4164,9 @@ msgstr "Не вдалося завантажити плагіни. Переві�
 msgid "Could not open {name}"
 msgstr "Не вдалося відкрити {name}"
 
+msgid "Could not open the file"
+msgstr "Не вдалося відкрити файл"
+
 msgid "Could not open the project folder: {reason}"
 msgstr "Не вдалося відкрити теку проєкту: {reason}"
 
@@ -4217,6 +4232,9 @@ msgstr "Не вдалося перезапустити службу хоста"
 
 msgid "Could not save the change."
 msgstr "Не вдалося зберегти зміну."
+
+msgid "Could not save the workbook"
+msgstr "Не вдалося зберегти книгу"
 
 msgid "Could not set icon"
 msgstr "Не вдалося встановити значок"
@@ -5367,6 +5385,9 @@ msgstr "Відкинути зміни у «{basename}»?"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "Відкинути зміни у «{discardBasename}»?"
 
+msgid "Discard My Edits"
+msgstr "Скасувати мої зміни"
+
 msgid "Discard recording"
 msgstr "Відкинути запис"
 
@@ -5669,6 +5690,9 @@ msgstr "Редагування"
 
 msgid "Editing file..."
 msgstr "Редагування файлу..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "Редагування вимкнено: у книзі є {blockerList}, які можуть загубитися під час збереження тут. Редагуйте її в програмі за замовчуванням."
 
 msgid "editor"
 msgstr "редактор"
@@ -7553,6 +7577,9 @@ msgstr "Встановіть Git і поверніться сюди."
 msgid "Install GitHub CLI"
 msgstr "Встановити GitHub CLI"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Установіть LibreOffice, щоб переглядати цей файл тут. А поки відкрийте його у Швидкому перегляді або в програмі за замовчуванням."
+
 msgid "Install on your iPhone"
 msgstr "Встановити на iPhone"
 
@@ -8066,6 +8093,9 @@ msgstr "Дає вашій організації змогу переглядат
 msgid "Letter spacing (px)"
 msgstr "Міжлітерний інтервал (px)"
 
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice не вдалося перетворити цей файл."
+
 msgid "License"
 msgstr "Ліцензія"
 
@@ -8160,6 +8190,9 @@ msgstr "Прив'язати це завдання"
 
 msgid "Linked {slug} to workspace"
 msgstr "{slug} прив'язано до робочого простору"
+
+msgid "links to other workbooks"
+msgstr "посилання на інші книги"
 
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
@@ -8374,6 +8407,9 @@ msgstr "Ресурси машини"
 
 msgid "Machine size"
 msgstr "Розмір машини"
+
+msgid "macros"
+msgstr "макроси"
 
 msgid "Main"
 msgstr "Основний"
@@ -10002,6 +10038,9 @@ msgstr "Лише автор може змінити коментар"
 msgid "Only the author can edit a comment"
 msgstr "Лише автор може редагувати коментар"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "Показано лише перші 1000 рядків і 100 стовпців."
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Дозволити хмарним робочим просторам доступ до хоста може лише його власник"
 
@@ -10222,6 +10261,9 @@ msgstr "Відкрити на панелі «Зміни»"
 
 msgid "Open in current tab"
 msgstr "Відкрити в поточній вкладці"
+
+msgid "Open in Default App"
+msgstr "Відкрити в програмі за замовчуванням"
 
 msgid "Open in diff"
 msgstr "Відкрити в diff"
@@ -10646,6 +10688,9 @@ msgstr "Поза цими годинами канали не надсилают�
 msgid "Overview"
 msgstr "Огляд"
 
+msgid "Overwrite"
+msgstr "Перезаписати"
+
 msgid "Overwrite file"
 msgstr "Перезаписати файл"
 
@@ -10904,6 +10949,9 @@ msgstr "Рожевий"
 
 msgid "Pinned"
 msgstr "Закріплено"
+
+msgid "pivot tables"
+msgstr "зведені таблиці"
 
 msgid "Plain text"
 msgstr "Звичайний текст"
@@ -11394,6 +11442,9 @@ msgstr "Швидко створити робочий простір"
 
 msgid "Quick feedback"
 msgstr "Швидкий відгук"
+
+msgid "Quick Look"
+msgstr "Швидкий перегляд"
 
 msgid "Quick Open File"
 msgstr "Швидко відкрити файл"
@@ -13262,6 +13313,9 @@ msgstr "Під’єднано кілька облікових записів Git
 msgid "Shape"
 msgstr "Форма"
 
+msgid "shapes or form controls"
+msgstr "фігури або елементи керування форми"
+
 msgid "Share"
 msgstr "Поділитися"
 
@@ -13291,6 +13345,9 @@ msgstr "Доступні мені"
 
 msgid "Shared with your organization"
 msgstr "Спільне з вашою організацією"
+
+msgid "Sheet"
+msgstr "Аркуш"
 
 msgid "Shift+click"
 msgstr "Shift+клацання"
@@ -13462,6 +13519,9 @@ msgstr "Показати активність робочого простору"
 msgid "Show workspaces of {projectName}"
 msgstr "Показати робочі простори {projectName}"
 
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "Показано рядків: {shownRows} з {rowCount}, стовпців: {shownColumns} з {columnCount}."
+
 msgid "Shown in launchers and this list."
 msgstr "Відображається в засобах запуску й у цьому списку."
 
@@ -13611,6 +13671,9 @@ msgstr "Інтеграція зі Slack"
 
 msgid "Slate"
 msgstr "Сланцевий"
+
+msgid "slicers"
+msgstr "зрізи"
 
 msgid "Slug"
 msgstr "Slug"
@@ -14241,6 +14304,9 @@ msgstr "Tab — підставити"
 msgid "Table view"
 msgstr "Табличний вигляд"
 
+msgid "tables"
+msgstr "таблиці"
+
 msgid "Take a screenshot"
 msgstr "Зробити знімок екрана"
 
@@ -14859,6 +14925,12 @@ msgstr "Репозиторії цього середовища фіксован�
 msgid "this file"
 msgstr "цей файл"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "Файл змінився на диску, поки ви його редагували."
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "Файл змінився на диску. Під час збереження ваші зміни буде застосовано до нової версії."
+
 msgid "This host has not reported a version yet."
 msgstr "Цей хост ще не повідомив свою версію."
 
@@ -14988,8 +15060,14 @@ msgstr "У цьому розкладі більше немає запусків.
 msgid "This schedule isn't valid."
 msgstr "Цей розклад недійсний."
 
+msgid "This sheet is empty."
+msgstr "Цей аркуш порожній."
+
 msgid "This slug is already taken"
 msgstr "Цей slug уже зайнятий"
+
+msgid "This spreadsheet could not be read."
+msgstr "Не вдалося прочитати цю електронну таблицю."
 
 msgid "This subagent can't move to the background now"
 msgstr "Цей субагент зараз не може перейти у фоновий режим"
@@ -15067,6 +15145,12 @@ msgstr "Це відкотить усі непроіндексовані змін
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Це зніме з індексу та відкотить усі проіндексовані зміни. Проіндексовані нові файли буде видалено. Цю дію неможливо скасувати."
 
+msgid "This workbook could not be read."
+msgstr "Не вдалося прочитати цю книгу."
+
+msgid "This workbook has no sheets."
+msgstr "У цій книзі немає аркушів."
+
 msgid "This workspace"
 msgstr "Цей робочий простір"
 
@@ -15102,6 +15186,9 @@ msgstr "Тред у #{channelName}"
 
 msgid "Thread not found"
 msgstr "Тред не знайдено"
+
+msgid "threaded comments"
+msgstr "ланцюжки приміток"
 
 msgid "Threads"
 msgstr "Треди"
@@ -16192,6 +16279,9 @@ msgstr "з вкладеннями або без них"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "Працюйте з агентами у своїх улюблених інструментах"
+
+msgid "Workbook saved"
+msgstr "Книгу збережено"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

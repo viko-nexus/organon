@@ -809,6 +809,9 @@ msgstr "{distance}前"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {思考了#秒} other {思考了#秒}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, other {# 处未保存的编辑}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "该工作区中的 {entryPath} 已在另一个组织中发布为页面。请移动该文件，或使用那个页面的 id 发布。"
@@ -3021,6 +3024,9 @@ msgstr "频道"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "当购买的 GB 小时不足时，从已保存的卡扣款购买更多 GB 小时。"
 
+msgid "charts"
+msgstr "图表"
+
 msgid "Chat"
 msgstr "聊天"
 
@@ -3901,6 +3907,9 @@ msgstr "转为草稿"
 msgid "Converting to draft…"
 msgstr "正在转为草稿…"
 
+msgid "Converting with LibreOffice…"
+msgstr "正在使用 LibreOffice 转换…"
+
 msgid "cookies and site data"
 msgstr "Cookie和站点数据"
 
@@ -4086,6 +4095,9 @@ msgstr "无法更改此插件的获取对象"
 msgid "Could not change who has access"
 msgstr "无法更改有访问权限的人"
 
+msgid "Could not check whether LibreOffice is installed."
+msgstr "无法检查是否已安装 LibreOffice。"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "无法检查您的套餐。请检查网络连接后重试。"
 
@@ -4158,6 +4170,9 @@ msgstr "无法加载插件。请检查网络连接后重试。"
 msgid "Could not open {name}"
 msgstr "无法打开 {name}"
 
+msgid "Could not open the file"
+msgstr "无法打开文件"
+
 msgid "Could not open the project folder: {reason}"
 msgstr "无法打开项目文件夹：{reason}"
 
@@ -4223,6 +4238,9 @@ msgstr "无法重启主机服务"
 
 msgid "Could not save the change."
 msgstr "无法保存更改。"
+
+msgid "Could not save the workbook"
+msgstr "无法保存工作簿"
 
 msgid "Could not set icon"
 msgstr "无法设置图标"
@@ -5373,6 +5391,9 @@ msgstr "放弃对“{basename}”的更改？"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "放弃对“{discardBasename}”的更改？"
 
+msgid "Discard My Edits"
+msgstr "放弃我的编辑"
+
 msgid "Discard recording"
 msgstr "放弃录音"
 
@@ -5675,6 +5696,9 @@ msgstr "编辑中"
 
 msgid "Editing file..."
 msgstr "正在编辑文件..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "编辑已关闭：此工作簿包含 {blockerList}，在此保存可能会丢失。请在默认应用中编辑。"
 
 msgid "editor"
 msgstr "编辑器"
@@ -7559,6 +7583,9 @@ msgstr "请先安装 Git，然后回到这里。"
 msgid "Install GitHub CLI"
 msgstr "安装 GitHub CLI"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "安装 LibreOffice 后即可在此预览此文件。在此之前，请用快速查看或默认应用打开。"
+
 msgid "Install on your iPhone"
 msgstr "在 iPhone 上安装"
 
@@ -8072,6 +8099,9 @@ msgstr "允许你的组织列出并克隆仓库"
 msgid "Letter spacing (px)"
 msgstr "字间距（px）"
 
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice 无法转换此文件。"
+
 msgid "License"
 msgstr "许可证"
 
@@ -8166,6 +8196,9 @@ msgstr "关联此任务"
 
 msgid "Linked {slug} to workspace"
 msgstr "已将{slug}关联到工作区"
+
+msgid "links to other workbooks"
+msgstr "指向其他工作簿的链接"
 
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
@@ -8380,6 +8413,9 @@ msgstr "机器资源"
 
 msgid "Machine size"
 msgstr "机器规格"
+
+msgid "macros"
+msgstr "宏"
 
 msgid "Main"
 msgstr "主进程"
@@ -10008,6 +10044,9 @@ msgstr "只有作者可以修改评论"
 msgid "Only the author can edit a comment"
 msgstr "只有作者才能编辑评论"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "仅显示前 1,000 行和 100 列。"
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "只有主机所有者可以允许云端工作区访问它"
 
@@ -10228,6 +10267,9 @@ msgstr "在“改动”面板中打开"
 
 msgid "Open in current tab"
 msgstr "在当前标签页打开"
+
+msgid "Open in Default App"
+msgstr "在默认应用中打开"
 
 msgid "Open in diff"
 msgstr "在差异视图中打开"
@@ -10652,6 +10694,9 @@ msgstr "在这些时间以外，频道不会通知你。"
 msgid "Overview"
 msgstr "概览"
 
+msgid "Overwrite"
+msgstr "覆盖"
+
 msgid "Overwrite file"
 msgstr "覆盖文件"
 
@@ -10910,6 +10955,9 @@ msgstr "粉色"
 
 msgid "Pinned"
 msgstr "已置顶"
+
+msgid "pivot tables"
+msgstr "数据透视表"
 
 msgid "Plain text"
 msgstr "纯文本"
@@ -11400,6 +11448,9 @@ msgstr "快速创建工作区"
 
 msgid "Quick feedback"
 msgstr "快速反馈"
+
+msgid "Quick Look"
+msgstr "快速查看"
 
 msgid "Quick Open File"
 msgstr "快速打开文件"
@@ -13268,6 +13319,9 @@ msgstr "已连接多个 GitHub 账号。请在网页应用中选择要断开连�
 msgid "Shape"
 msgstr "形状"
 
+msgid "shapes or form controls"
+msgstr "形状或表单控件"
+
 msgid "Share"
 msgstr "分享"
 
@@ -13297,6 +13351,9 @@ msgstr "与我共享"
 
 msgid "Shared with your organization"
 msgstr "与你的组织共享"
+
+msgid "Sheet"
+msgstr "工作表"
 
 msgid "Shift+click"
 msgstr "Shift+点击"
@@ -13468,6 +13525,9 @@ msgstr "显示工作区动态"
 msgid "Show workspaces of {projectName}"
 msgstr "显示 {projectName} 的工作区"
 
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "显示 {rowCount} 行中的 {shownRows} 行，{columnCount} 列中的 {shownColumns} 列。"
+
 msgid "Shown in launchers and this list."
 msgstr "会显示在启动器和此列表中。"
 
@@ -13617,6 +13677,9 @@ msgstr "Slack集成"
 
 msgid "Slate"
 msgstr "石板灰"
+
+msgid "slicers"
+msgstr "切片器"
 
 msgid "Slug"
 msgstr "Slug"
@@ -14247,6 +14310,9 @@ msgstr "按 Tab 填充"
 msgid "Table view"
 msgstr "表格视图"
 
+msgid "tables"
+msgstr "表格"
+
 msgid "Take a screenshot"
 msgstr "截图"
 
@@ -14865,6 +14931,12 @@ msgstr "此环境的仓库已固定；请再次提升一个工作区以更改它
 msgid "this file"
 msgstr "该文件"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "编辑期间此文件已在磁盘上更改。"
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "此文件已在磁盘上更改。保存时会将未保存的编辑应用到新版本。"
+
 msgid "This host has not reported a version yet."
 msgstr "此主机尚未报告版本。"
 
@@ -14994,8 +15066,14 @@ msgstr "此计划已没有剩余的运行。"
 msgid "This schedule isn't valid."
 msgstr "此计划无效。"
 
+msgid "This sheet is empty."
+msgstr "此工作表为空。"
+
 msgid "This slug is already taken"
 msgstr "此slug已被占用"
+
+msgid "This spreadsheet could not be read."
+msgstr "无法读取此电子表格。"
 
 msgid "This subagent can't move to the background now"
 msgstr "此子智能体现在无法移到后台"
@@ -15073,6 +15151,12 @@ msgstr "这将还原所有未暂存的修改并删除未跟踪的文件。此操
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "这将取消暂存并还原所有已暂存的更改。已暂存的新文件将被删除。此操作无法撤销。"
 
+msgid "This workbook could not be read."
+msgstr "无法读取此工作簿。"
+
+msgid "This workbook has no sheets."
+msgstr "此工作簿没有工作表。"
+
 msgid "This workspace"
 msgstr "此工作区"
 
@@ -15108,6 +15192,9 @@ msgstr "#{channelName} 中的话题"
 
 msgid "Thread not found"
 msgstr "未找到讨论串"
+
+msgid "threaded comments"
+msgstr "线程批注"
 
 msgid "Threads"
 msgstr "话题"
@@ -16198,6 +16285,9 @@ msgstr "有无附件均可"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "在你常用的工具里与智能体协作"
+
+msgid "Workbook saved"
+msgstr "工作簿已保存"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

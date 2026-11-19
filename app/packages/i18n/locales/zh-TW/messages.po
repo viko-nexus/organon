@@ -809,6 +809,9 @@ msgstr "{distance}前"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {思考了#秒} other {思考了#秒}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, other {# 處未儲存的編輯}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "此工作區中的 {entryPath} 已在其他組織中發佈為頁面。請移動該檔案，或使用那個頁面的 id 發佈。"
@@ -3021,6 +3024,9 @@ msgstr "頻道"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "當購買的 GB 小時不足時，從已儲存的卡扣款購買更多 GB 小時。"
 
+msgid "charts"
+msgstr "圖表"
+
 msgid "Chat"
 msgstr "聊天"
 
@@ -3901,6 +3907,9 @@ msgstr "轉為草稿"
 msgid "Converting to draft…"
 msgstr "正在轉為草稿…"
 
+msgid "Converting with LibreOffice…"
+msgstr "正在使用 LibreOffice 轉換…"
+
 msgid "cookies and site data"
 msgstr "Cookie和站點資料"
 
@@ -4086,6 +4095,9 @@ msgstr "無法變更此外掛的取得對象"
 msgid "Could not change who has access"
 msgstr "無法變更有存取權限的人"
 
+msgid "Could not check whether LibreOffice is installed."
+msgstr "無法檢查是否已安裝 LibreOffice。"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "無法檢查您的方案。請檢查網路連線後再試一次。"
 
@@ -4158,6 +4170,9 @@ msgstr "無法載入外掛。請檢查連線後再試一次。"
 msgid "Could not open {name}"
 msgstr "無法開啟 {name}"
 
+msgid "Could not open the file"
+msgstr "無法開啟檔案"
+
 msgid "Could not open the project folder: {reason}"
 msgstr "無法開啟專案資料夾：{reason}"
 
@@ -4223,6 +4238,9 @@ msgstr "無法重新啟動主機服務"
 
 msgid "Could not save the change."
 msgstr "無法儲存變更。"
+
+msgid "Could not save the workbook"
+msgstr "無法儲存活頁簿"
 
 msgid "Could not set icon"
 msgstr "無法設定圖示"
@@ -5373,6 +5391,9 @@ msgstr "放棄對「{basename}」的更改？"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "放棄對「{discardBasename}」的更改？"
 
+msgid "Discard My Edits"
+msgstr "捨棄我的編輯"
+
 msgid "Discard recording"
 msgstr "放棄錄音"
 
@@ -5675,6 +5696,9 @@ msgstr "編輯中"
 
 msgid "Editing file..."
 msgstr "正在編輯檔案..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "編輯已關閉：此活頁簿包含 {blockerList}，在此儲存可能會遺失。請在預設 App 中編輯。"
 
 msgid "editor"
 msgstr "編輯器"
@@ -7559,6 +7583,9 @@ msgstr "請先安裝 Git，然後回到這裡。"
 msgid "Install GitHub CLI"
 msgstr "安裝 GitHub CLI"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "安裝 LibreOffice 後即可在此預覽此檔案。在此之前，請用快速查看或預設 App 開啟。"
+
 msgid "Install on your iPhone"
 msgstr "在 iPhone 上安裝"
 
@@ -8072,6 +8099,9 @@ msgstr "讓你的組織能列出並複製儲存庫"
 msgid "Letter spacing (px)"
 msgstr "字間距（px）"
 
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice 無法轉換此檔案。"
+
 msgid "License"
 msgstr "授權"
 
@@ -8166,6 +8196,9 @@ msgstr "連結此任務"
 
 msgid "Linked {slug} to workspace"
 msgstr "已將{slug}關聯到工作區"
+
+msgid "links to other workbooks"
+msgstr "連結到其他活頁簿"
 
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
@@ -8380,6 +8413,9 @@ msgstr "機器資源"
 
 msgid "Machine size"
 msgstr "機器規格"
+
+msgid "macros"
+msgstr "巨集"
 
 msgid "Main"
 msgstr "主處理程序"
@@ -10008,6 +10044,9 @@ msgstr "只有作者可以修改留言"
 msgid "Only the author can edit a comment"
 msgstr "只有作者才能編輯評論"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "僅顯示前 1,000 列和 100 欄。"
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "只有主機擁有者可以允許雲端工作區存取它"
 
@@ -10228,6 +10267,9 @@ msgstr "在「改動」面板中開啟"
 
 msgid "Open in current tab"
 msgstr "在目前分頁開啟"
+
+msgid "Open in Default App"
+msgstr "在預設 App 中開啟"
 
 msgid "Open in diff"
 msgstr "在差異檢視中開啟"
@@ -10652,6 +10694,9 @@ msgstr "在這些時段以外，頻道不會通知你。"
 msgid "Overview"
 msgstr "概覽"
 
+msgid "Overwrite"
+msgstr "覆寫"
+
 msgid "Overwrite file"
 msgstr "覆寫檔案"
 
@@ -10910,6 +10955,9 @@ msgstr "粉色"
 
 msgid "Pinned"
 msgstr "已置頂"
+
+msgid "pivot tables"
+msgstr "樞紐分析表"
 
 msgid "Plain text"
 msgstr "純文字"
@@ -11400,6 +11448,9 @@ msgstr "快速建立工作區"
 
 msgid "Quick feedback"
 msgstr "快速回饋"
+
+msgid "Quick Look"
+msgstr "快速查看"
 
 msgid "Quick Open File"
 msgstr "快速開啟檔案"
@@ -13268,6 +13319,9 @@ msgstr "已連接多個 GitHub 帳號。請在網頁應用程式中選擇要中�
 msgid "Shape"
 msgstr "形狀"
 
+msgid "shapes or form controls"
+msgstr "圖案或表單控制項"
+
 msgid "Share"
 msgstr "分享"
 
@@ -13297,6 +13351,9 @@ msgstr "與我共用"
 
 msgid "Shared with your organization"
 msgstr "與你的組織共享"
+
+msgid "Sheet"
+msgstr "工作表"
 
 msgid "Shift+click"
 msgstr "Shift+點選"
@@ -13468,6 +13525,9 @@ msgstr "顯示工作區動態"
 msgid "Show workspaces of {projectName}"
 msgstr "顯示 {projectName} 的工作區"
 
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "顯示 {rowCount} 列中的 {shownRows} 列、{columnCount} 欄中的 {shownColumns} 欄。"
+
 msgid "Shown in launchers and this list."
 msgstr "會顯示在啟動器和此列表中。"
 
@@ -13617,6 +13677,9 @@ msgstr "Slack整合"
 
 msgid "Slate"
 msgstr "石板灰"
+
+msgid "slicers"
+msgstr "交叉分析篩選器"
 
 msgid "Slug"
 msgstr "Slug"
@@ -14247,6 +14310,9 @@ msgstr "按 Tab 填入"
 msgid "Table view"
 msgstr "表格檢視"
 
+msgid "tables"
+msgstr "表格"
+
 msgid "Take a screenshot"
 msgstr "截圖"
 
@@ -14865,6 +14931,12 @@ msgstr "此環境的儲存庫已固定；請再次提升一個工作區以變更
 msgid "this file"
 msgstr "該檔案"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "編輯期間此檔案已在磁碟上變更。"
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "此檔案已在磁碟上變更。儲存時會將未儲存的編輯套用到新版本。"
+
 msgid "This host has not reported a version yet."
 msgstr "此主機尚未回報版本。"
 
@@ -14994,8 +15066,14 @@ msgstr "此計劃已沒有剩餘的執行。"
 msgid "This schedule isn't valid."
 msgstr "此計劃無效。"
 
+msgid "This sheet is empty."
+msgstr "此工作表是空的。"
+
 msgid "This slug is already taken"
 msgstr "此slug已被佔用"
+
+msgid "This spreadsheet could not be read."
+msgstr "無法讀取此試算表。"
 
 msgid "This subagent can't move to the background now"
 msgstr "此子代理程式目前無法移到背景"
@@ -15073,6 +15151,12 @@ msgstr "這將還原所有未暫存的修改並刪除未追蹤的檔案。此操
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "這將取消暫存並還原所有已暫存的更改。已暫存的新檔案將被刪除。此操作無法復原。"
 
+msgid "This workbook could not be read."
+msgstr "無法讀取此活頁簿。"
+
+msgid "This workbook has no sheets."
+msgstr "此活頁簿沒有工作表。"
+
 msgid "This workspace"
 msgstr "此工作區"
 
@@ -15108,6 +15192,9 @@ msgstr "#{channelName} 中的討論串"
 
 msgid "Thread not found"
 msgstr "未找到討論串"
+
+msgid "threaded comments"
+msgstr "對話式註解"
 
 msgid "Threads"
 msgstr "討論串"
@@ -16198,6 +16285,9 @@ msgstr "有無附件均可"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "在你常用的工具裡與代理程式協作"
+
+msgid "Workbook saved"
+msgstr "活頁簿已儲存"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

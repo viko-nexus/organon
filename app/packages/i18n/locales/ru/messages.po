@@ -809,6 +809,9 @@ msgstr "{distance} назад"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Думал # секунду} few {Думал # секунды} many {Думал # секунд} other {Думал # секунды}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, one {# несохранённое изменение} few {# несохранённых изменения} many {# несохранённых изменений} other {# несохранённого изменения}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} в этом рабочем пространстве уже опубликован как страница в другой организации. Переместите файл или опубликуйте с идентификатором той страницы."
@@ -3021,6 +3024,9 @@ msgstr "Каналы"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "Списывает с сохранённой карты оплату за новые ГБ-часы, когда купленные ГБ-часы заканчиваются."
 
+msgid "charts"
+msgstr "диаграммы"
+
 msgid "Chat"
 msgstr "Чат"
 
@@ -3901,6 +3907,9 @@ msgstr "Перевести в черновик"
 msgid "Converting to draft…"
 msgstr "Перевод в черновик…"
 
+msgid "Converting with LibreOffice…"
+msgstr "Преобразование с помощью LibreOffice…"
+
 msgid "cookies and site data"
 msgstr "cookies и данные сайтов"
 
@@ -4086,6 +4095,9 @@ msgstr "Не удалось изменить, кто получает этот �
 msgid "Could not change who has access"
 msgstr "Не удалось изменить, у кого есть доступ"
 
+msgid "Could not check whether LibreOffice is installed."
+msgstr "Не удалось проверить, установлен ли LibreOffice."
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Не удалось проверить ваш тарифный план. Проверьте подключение и повторите попытку."
 
@@ -4158,6 +4170,9 @@ msgstr "Не удалось загрузить плагины. Проверьт�
 msgid "Could not open {name}"
 msgstr "Не удалось открыть {name}"
 
+msgid "Could not open the file"
+msgstr "Не удалось открыть файл"
+
 msgid "Could not open the project folder: {reason}"
 msgstr "Не удалось открыть папку проекта: {reason}"
 
@@ -4223,6 +4238,9 @@ msgstr "Не удалось перезапустить службу хоста"
 
 msgid "Could not save the change."
 msgstr "Не удалось сохранить изменение."
+
+msgid "Could not save the workbook"
+msgstr "Не удалось сохранить книгу"
 
 msgid "Could not set icon"
 msgstr "Не удалось установить иконку"
@@ -5373,6 +5391,9 @@ msgstr "Отменить изменения в «{basename}»?"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "Отменить изменения в «{discardBasename}»?"
 
+msgid "Discard My Edits"
+msgstr "Отменить мои изменения"
+
 msgid "Discard recording"
 msgstr "Удалить запись"
 
@@ -5675,6 +5696,9 @@ msgstr "Редактирование"
 
 msgid "Editing file..."
 msgstr "Редактирование файла..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "Редактирование отключено: в книге есть {blockerList}, которые могут потеряться при сохранении здесь. Редактируйте её в приложении по умолчанию."
 
 msgid "editor"
 msgstr "редактор"
@@ -7559,6 +7583,9 @@ msgstr "Установите Git и вернитесь сюда."
 msgid "Install GitHub CLI"
 msgstr "Установить GitHub CLI"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Установите LibreOffice, чтобы просматривать этот файл здесь. А пока откройте его в Быстром просмотре или в приложении по умолчанию."
+
 msgid "Install on your iPhone"
 msgstr "Установите на iPhone"
 
@@ -8072,6 +8099,9 @@ msgstr "Позволяет организации видеть и клониро
 msgid "Letter spacing (px)"
 msgstr "Межбуквенный интервал (px)"
 
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice не удалось преобразовать этот файл."
+
 msgid "License"
 msgstr "Лицензия"
 
@@ -8166,6 +8196,9 @@ msgstr "Связать эту задачу"
 
 msgid "Linked {slug} to workspace"
 msgstr "{slug} привязана к рабочей области"
+
+msgid "links to other workbooks"
+msgstr "ссылки на другие книги"
 
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
@@ -8380,6 +8413,9 @@ msgstr "Ресурсы машины"
 
 msgid "Machine size"
 msgstr "Размер машины"
+
+msgid "macros"
+msgstr "макросы"
 
 msgid "Main"
 msgstr "Основной"
@@ -10008,6 +10044,9 @@ msgstr "Изменить комментарий может только авто
 msgid "Only the author can edit a comment"
 msgstr "Изменить комментарий может только автор"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "Показаны только первые 1000 строк и 100 столбцов."
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Разрешить облачным рабочим областям доступ к хосту может только его владелец"
 
@@ -10228,6 +10267,9 @@ msgstr "Открыть в панели изменений"
 
 msgid "Open in current tab"
 msgstr "Открыть в текущей вкладке"
+
+msgid "Open in Default App"
+msgstr "Открыть в приложении по умолчанию"
 
 msgid "Open in diff"
 msgstr "Открыть в diff"
@@ -10652,6 +10694,9 @@ msgstr "Вне этих часов каналы вас не уведомляют
 msgid "Overview"
 msgstr "Обзор"
 
+msgid "Overwrite"
+msgstr "Перезаписать"
+
 msgid "Overwrite file"
 msgstr "Перезаписать файл"
 
@@ -10910,6 +10955,9 @@ msgstr "Розовый"
 
 msgid "Pinned"
 msgstr "Закреплённые"
+
+msgid "pivot tables"
+msgstr "сводные таблицы"
 
 msgid "Plain text"
 msgstr "Простой текст"
@@ -11400,6 +11448,9 @@ msgstr "Быстро создать рабочую область"
 
 msgid "Quick feedback"
 msgstr "Быстрый отзыв"
+
+msgid "Quick Look"
+msgstr "Быстрый просмотр"
 
 msgid "Quick Open File"
 msgstr "Быстро открыть файл"
@@ -13268,6 +13319,9 @@ msgstr "Подключено несколько аккаунтов GitHub. Вы�
 msgid "Shape"
 msgstr "Форма"
 
+msgid "shapes or form controls"
+msgstr "фигуры или элементы управления формы"
+
 msgid "Share"
 msgstr "Поделиться"
 
@@ -13297,6 +13351,9 @@ msgstr "Доступные мне"
 
 msgid "Shared with your organization"
 msgstr "Доступно вашей организации"
+
+msgid "Sheet"
+msgstr "Лист"
 
 msgid "Shift+click"
 msgstr "Shift+клик"
@@ -13468,6 +13525,9 @@ msgstr "Показать активность рабочего простран�
 msgid "Show workspaces of {projectName}"
 msgstr "Показать рабочие пространства {projectName}"
 
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "Показано строк: {shownRows} из {rowCount}, столбцов: {shownColumns} из {columnCount}."
+
 msgid "Shown in launchers and this list."
 msgstr "Показывается в запускалках и в этом списке."
 
@@ -13617,6 +13677,9 @@ msgstr "Интеграция со Slack"
 
 msgid "Slate"
 msgstr "Грифельный"
+
+msgid "slicers"
+msgstr "срезы"
 
 msgid "Slug"
 msgstr "Slug"
@@ -14247,6 +14310,9 @@ msgstr "Tab — подставить"
 msgid "Table view"
 msgstr "Вид таблицы"
 
+msgid "tables"
+msgstr "таблицы"
+
 msgid "Take a screenshot"
 msgstr "Сделать скриншот"
 
@@ -14865,6 +14931,12 @@ msgstr "Репозитории этого окружения зафиксиро�
 msgid "this file"
 msgstr "этот файл"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "Файл изменился на диске, пока вы его редактировали."
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "Файл изменился на диске. При сохранении ваши изменения будут применены к новой версии."
+
 msgid "This host has not reported a version yet."
 msgstr "Этот хост ещё не сообщил версию."
 
@@ -14994,8 +15066,14 @@ msgstr "В этом расписании больше нет запусков."
 msgid "This schedule isn't valid."
 msgstr "Это расписание недействительно."
 
+msgid "This sheet is empty."
+msgstr "Этот лист пуст."
+
 msgid "This slug is already taken"
 msgstr "Этот slug уже занят"
+
+msgid "This spreadsheet could not be read."
+msgstr "Не удалось прочитать эту таблицу."
 
 msgid "This subagent can't move to the background now"
 msgstr "Этого субагента сейчас нельзя перевести в фон"
@@ -15073,6 +15151,12 @@ msgstr "Это откатит все непроиндексированные и
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Это снимет индексацию и откатит все проиндексированные изменения. Проиндексированные новые файлы будут удалены. Отменить нельзя."
 
+msgid "This workbook could not be read."
+msgstr "Не удалось прочитать эту книгу."
+
+msgid "This workbook has no sheets."
+msgstr "В этой книге нет листов."
+
 msgid "This workspace"
 msgstr "Эта рабочая область"
 
@@ -15108,6 +15192,9 @@ msgstr "Ветка в #{channelName}"
 
 msgid "Thread not found"
 msgstr "Ветка обсуждения не найдена"
+
+msgid "threaded comments"
+msgstr "цепочки примечаний"
 
 msgid "Threads"
 msgstr "Ветки"
@@ -16198,6 +16285,9 @@ msgstr "с вложениями или без"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "Работайте с агентами в любимых инструментах"
+
+msgid "Workbook saved"
+msgstr "Книга сохранена"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

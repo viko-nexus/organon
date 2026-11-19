@@ -135,7 +135,11 @@ export function FilePane({
 	if (document.content.kind === "not-found" && !document.orphaned) {
 		return <ErrorState reason="not-found" />;
 	}
-	if (document.content.kind === "too-large") {
+	// A "custom" view reads the file itself, so the size cap does not apply.
+	if (
+		document.content.kind === "too-large" &&
+		resolveActivePaneView(document, data).activeView?.documentKind !== "custom"
+	) {
 		return (
 			<ErrorState
 				reason="too-large"

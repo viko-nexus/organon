@@ -809,6 +809,9 @@ msgstr "{distance} geleden"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {# seconde nagedacht} other {# seconden nagedacht}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, one {# niet-opgeslagen wijziging} other {# niet-opgeslagen wijzigingen}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} in deze workspace is al gepubliceerd als pagina in een andere organisatie. Verplaats het bestand of publiceer met het id van die pagina."
@@ -3021,6 +3024,9 @@ msgstr "Kanalen"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "Schrijft meer GB-uren af van je opgeslagen kaart wanneer gekochte GB-uren opraken."
 
+msgid "charts"
+msgstr "grafieken"
+
 msgid "Chat"
 msgstr "Chat"
 
@@ -3901,6 +3907,9 @@ msgstr "Omzetten naar concept"
 msgid "Converting to draft…"
 msgstr "Omzetten naar concept…"
 
+msgid "Converting with LibreOffice…"
+msgstr "Converteren met LibreOffice…"
+
 msgid "cookies and site data"
 msgstr "cookies en sitegegevens"
 
@@ -4086,6 +4095,9 @@ msgstr "Kan niet wijzigen wie deze plugin krijgt"
 msgid "Could not change who has access"
 msgstr "Kan niet wijzigen wie toegang heeft"
 
+msgid "Could not check whether LibreOffice is installed."
+msgstr "Kan niet controleren of LibreOffice is geïnstalleerd."
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Je abonnement kon niet worden gecontroleerd. Controleer je verbinding en probeer het opnieuw."
 
@@ -4158,6 +4170,9 @@ msgstr "Plugins konden niet worden geladen. Controleer je verbinding en probeer 
 msgid "Could not open {name}"
 msgstr "Kan {name} niet openen"
 
+msgid "Could not open the file"
+msgstr "Kan het bestand niet openen"
+
 msgid "Could not open the project folder: {reason}"
 msgstr "Kan de projectmap niet openen: {reason}"
 
@@ -4223,6 +4238,9 @@ msgstr "Kon de hostservice niet opnieuw starten"
 
 msgid "Could not save the change."
 msgstr "De wijziging kon niet worden opgeslagen."
+
+msgid "Could not save the workbook"
+msgstr "Kan de werkmap niet opslaan"
 
 msgid "Could not set icon"
 msgstr "Kan icoon niet instellen"
@@ -5373,6 +5391,9 @@ msgstr "Wijzigingen in \"{basename}\" verwerpen?"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "Wijzigingen in \"{discardBasename}\" verwerpen?"
 
+msgid "Discard My Edits"
+msgstr "Mijn wijzigingen verwerpen"
+
 msgid "Discard recording"
 msgstr "Opname verwerpen"
 
@@ -5675,6 +5696,9 @@ msgstr "Bewerken"
 
 msgid "Editing file..."
 msgstr "Bestand bewerken..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "Bewerken staat uit: deze werkmap bevat {blockerList}, die bij opslaan hier verloren kunnen gaan. Bewerk hem in de standaardapp."
 
 msgid "editor"
 msgstr "editor"
@@ -7559,6 +7583,9 @@ msgstr "Installeer Git en kom dan terug."
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI installeren"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Installeer LibreOffice om dit bestand hier te bekijken. Open het tot die tijd met Snelle weergave of de standaardapp."
+
 msgid "Install on your iPhone"
 msgstr "Installeer op je iPhone"
 
@@ -8072,6 +8099,9 @@ msgstr "Laat je organisatie repositories weergeven en klonen"
 msgid "Letter spacing (px)"
 msgstr "Letterafstand (px)"
 
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice kon dit bestand niet converteren."
+
 msgid "License"
 msgstr "Licentie"
 
@@ -8166,6 +8196,9 @@ msgstr "Deze taak koppelen"
 
 msgid "Linked {slug} to workspace"
 msgstr "{slug} gekoppeld aan werkruimte"
+
+msgid "links to other workbooks"
+msgstr "koppelingen naar andere werkmappen"
 
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
@@ -8380,6 +8413,9 @@ msgstr "Machineresources"
 
 msgid "Machine size"
 msgstr "Machinegrootte"
+
+msgid "macros"
+msgstr "macro's"
 
 msgid "Main"
 msgstr "Main"
@@ -10008,6 +10044,9 @@ msgstr "Alleen de auteur kan een reactie wijzigen"
 msgid "Only the author can edit a comment"
 msgstr "Alleen de auteur kan een opmerking bewerken"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "Alleen de eerste 1.000 rijen en 100 kolommen worden getoond."
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Alleen de eigenaar van de host kan cloudwerkruimtes er toegang toe geven"
 
@@ -10228,6 +10267,9 @@ msgstr "Openen in paneel Wijzigingen"
 
 msgid "Open in current tab"
 msgstr "Openen in huidig tabblad"
+
+msgid "Open in Default App"
+msgstr "Openen in standaardapp"
 
 msgid "Open in diff"
 msgstr "Openen in diff"
@@ -10652,6 +10694,9 @@ msgstr "Buiten deze uren krijg je geen meldingen van kanalen."
 msgid "Overview"
 msgstr "Overzicht"
 
+msgid "Overwrite"
+msgstr "Overschrijven"
+
 msgid "Overwrite file"
 msgstr "Bestand overschrijven"
 
@@ -10910,6 +10955,9 @@ msgstr "Roze"
 
 msgid "Pinned"
 msgstr "Vastgezet"
+
+msgid "pivot tables"
+msgstr "draaitabellen"
 
 msgid "Plain text"
 msgstr "Platte tekst"
@@ -11400,6 +11448,9 @@ msgstr "Werkruimte snel aanmaken"
 
 msgid "Quick feedback"
 msgstr "Snelle feedback"
+
+msgid "Quick Look"
+msgstr "Snelle weergave"
 
 msgid "Quick Open File"
 msgstr "Bestand snel openen"
@@ -13268,6 +13319,9 @@ msgstr "Er zijn meerdere GitHub-accounts gekoppeld. Kies in de web-app welk acco
 msgid "Shape"
 msgstr "Vorm"
 
+msgid "shapes or form controls"
+msgstr "vormen of formulierbesturingselementen"
+
 msgid "Share"
 msgstr "Delen"
 
@@ -13297,6 +13351,9 @@ msgstr "Gedeeld met mij"
 
 msgid "Shared with your organization"
 msgstr "Gedeeld met je organisatie"
+
+msgid "Sheet"
+msgstr "Blad"
 
 msgid "Shift+click"
 msgstr "Shift+klik"
@@ -13468,6 +13525,9 @@ msgstr "Werkruimteactiviteit tonen"
 msgid "Show workspaces of {projectName}"
 msgstr "Werkruimten van {projectName} tonen"
 
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "{shownRows} van {rowCount} rijen en {shownColumns} van {columnCount} kolommen worden weergegeven."
+
 msgid "Shown in launchers and this list."
 msgstr "Wordt getoond in launchers en in deze lijst."
 
@@ -13617,6 +13677,9 @@ msgstr "Slack-integratie"
 
 msgid "Slate"
 msgstr "Leigrijs"
+
+msgid "slicers"
+msgstr "slicers"
 
 msgid "Slug"
 msgstr "Slug"
@@ -14247,6 +14310,9 @@ msgstr "Tab om in te vullen"
 msgid "Table view"
 msgstr "Tabelweergave"
 
+msgid "tables"
+msgstr "tabellen"
+
 msgid "Take a screenshot"
 msgstr "Screenshot maken"
 
@@ -14865,6 +14931,12 @@ msgstr "De repositories van deze omgeving liggen vast; promoveer opnieuw een wer
 msgid "this file"
 msgstr "dit bestand"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "Dit bestand is op schijf gewijzigd terwijl je het bewerkte."
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "Dit bestand is op schijf gewijzigd. Opslaan past je wijzigingen toe op de nieuwe versie."
+
 msgid "This host has not reported a version yet."
 msgstr "Deze host heeft nog geen versie gemeld."
 
@@ -14994,8 +15066,14 @@ msgstr "Dit schema heeft geen uitvoeringen meer."
 msgid "This schedule isn't valid."
 msgstr "Dit schema is niet geldig."
 
+msgid "This sheet is empty."
+msgstr "Dit blad is leeg."
+
 msgid "This slug is already taken"
 msgstr "Deze slug is al bezet"
+
+msgid "This spreadsheet could not be read."
+msgstr "Dit spreadsheet kan niet worden gelezen."
 
 msgid "This subagent can't move to the background now"
 msgstr "Deze subagent kan nu niet naar de achtergrond"
@@ -15073,6 +15151,12 @@ msgstr "Hiermee worden alle niet-gestagede wijzigingen teruggedraaid en niet-get
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Hiermee worden alle gestagede wijzigingen ge-unstaged en teruggedraaid. Gestagede nieuwe bestanden worden verwijderd. Dit kan niet ongedaan worden gemaakt."
 
+msgid "This workbook could not be read."
+msgstr "Deze werkmap kan niet worden gelezen."
+
+msgid "This workbook has no sheets."
+msgstr "Deze werkmap heeft geen bladen."
+
 msgid "This workspace"
 msgstr "Deze werkruimte"
 
@@ -15108,6 +15192,9 @@ msgstr "Thread in #{channelName}"
 
 msgid "Thread not found"
 msgstr "Thread niet gevonden"
+
+msgid "threaded comments"
+msgstr "opmerkingen in threads"
 
 msgid "Threads"
 msgstr "Threads"
@@ -16198,6 +16285,9 @@ msgstr "met of zonder bijlagen"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "Werk met je agents in je favoriete tools"
+
+msgid "Workbook saved"
+msgstr "Werkmap opgeslagen"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

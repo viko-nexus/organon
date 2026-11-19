@@ -809,6 +809,9 @@ msgstr "{distance} ago"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} in this workspace is already published as a page in another organization. Move the file, or publish with that page's id."
@@ -3021,6 +3024,9 @@ msgstr "Channels"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "Charge your saved card for more GB-hours when bought GB-hours run low."
 
+msgid "charts"
+msgstr "charts"
+
 msgid "Chat"
 msgstr "Chat"
 
@@ -3901,6 +3907,9 @@ msgstr "Convert to draft"
 msgid "Converting to draft…"
 msgstr "Converting to draft…"
 
+msgid "Converting with LibreOffice…"
+msgstr "Converting with LibreOffice…"
+
 msgid "cookies and site data"
 msgstr "cookies and site data"
 
@@ -4086,6 +4095,9 @@ msgstr "Could not change who gets this plugin"
 msgid "Could not change who has access"
 msgstr "Could not change who has access"
 
+msgid "Could not check whether LibreOffice is installed."
+msgstr "Could not check whether LibreOffice is installed."
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Could not check your plan. Check your connection and try again."
 
@@ -4158,6 +4170,9 @@ msgstr "Could not load plugins. Check your connection and try again."
 msgid "Could not open {name}"
 msgstr "Could not open {name}"
 
+msgid "Could not open the file"
+msgstr "Could not open the file"
+
 msgid "Could not open the project folder: {reason}"
 msgstr "Could not open the project folder: {reason}"
 
@@ -4223,6 +4238,9 @@ msgstr "Could not restart the host service"
 
 msgid "Could not save the change."
 msgstr "Could not save the change."
+
+msgid "Could not save the workbook"
+msgstr "Could not save the workbook"
 
 msgid "Could not set icon"
 msgstr "Could not set icon"
@@ -5373,6 +5391,9 @@ msgstr "Discard changes to \"{basename}\"?"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "Discard changes to \"{discardBasename}\"?"
 
+msgid "Discard My Edits"
+msgstr "Discard My Edits"
+
 msgid "Discard recording"
 msgstr "Discard recording"
 
@@ -5675,6 +5696,9 @@ msgstr "Editing"
 
 msgid "Editing file..."
 msgstr "Editing file..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 
 msgid "editor"
 msgstr "editor"
@@ -7559,6 +7583,9 @@ msgstr "Install Git, then come back."
 msgid "Install GitHub CLI"
 msgstr "Install GitHub CLI"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+
 msgid "Install on your iPhone"
 msgstr "Install on your iPhone"
 
@@ -8072,6 +8099,9 @@ msgstr "Lets your organization list and clone repositories"
 msgid "Letter spacing (px)"
 msgstr "Letter spacing (px)"
 
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice could not convert this file."
+
 msgid "License"
 msgstr "License"
 
@@ -8166,6 +8196,9 @@ msgstr "Link this task"
 
 msgid "Linked {slug} to workspace"
 msgstr "Linked {slug} to workspace"
+
+msgid "links to other workbooks"
+msgstr "links to other workbooks"
 
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
@@ -8380,6 +8413,9 @@ msgstr "Machine resources"
 
 msgid "Machine size"
 msgstr "Machine size"
+
+msgid "macros"
+msgstr "macros"
 
 msgid "Main"
 msgstr "Main"
@@ -10008,6 +10044,9 @@ msgstr "Only the author can change a comment"
 msgid "Only the author can edit a comment"
 msgstr "Only the author can edit a comment"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "Only the first 1,000 rows and 100 columns are shown."
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Only the host owner can let cloud workspaces reach it"
 
@@ -10228,6 +10267,9 @@ msgstr "Open in Changes pane"
 
 msgid "Open in current tab"
 msgstr "Open in current tab"
+
+msgid "Open in Default App"
+msgstr "Open in Default App"
 
 msgid "Open in diff"
 msgstr "Open in diff"
@@ -10652,6 +10694,9 @@ msgstr "Outside these hours, channels do not notify you."
 msgid "Overview"
 msgstr "Overview"
 
+msgid "Overwrite"
+msgstr "Overwrite"
+
 msgid "Overwrite file"
 msgstr "Overwrite file"
 
@@ -10910,6 +10955,9 @@ msgstr "Pink"
 
 msgid "Pinned"
 msgstr "Pinned"
+
+msgid "pivot tables"
+msgstr "pivot tables"
 
 msgid "Plain text"
 msgstr "Plain text"
@@ -11400,6 +11448,9 @@ msgstr "Quick Create Workspace"
 
 msgid "Quick feedback"
 msgstr "Quick feedback"
+
+msgid "Quick Look"
+msgstr "Quick Look"
 
 msgid "Quick Open File"
 msgstr "Quick Open File"
@@ -13268,6 +13319,9 @@ msgstr "Several GitHub accounts are connected. Choose the one to disconnect in t
 msgid "Shape"
 msgstr "Shape"
 
+msgid "shapes or form controls"
+msgstr "shapes or form controls"
+
 msgid "Share"
 msgstr "Share"
 
@@ -13297,6 +13351,9 @@ msgstr "Shared with me"
 
 msgid "Shared with your organization"
 msgstr "Shared with your organization"
+
+msgid "Sheet"
+msgstr "Sheet"
 
 msgid "Shift+click"
 msgstr "Shift+click"
@@ -13468,6 +13525,9 @@ msgstr "Show workspace activity"
 msgid "Show workspaces of {projectName}"
 msgstr "Show workspaces of {projectName}"
 
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+
 msgid "Shown in launchers and this list."
 msgstr "Shown in launchers and this list."
 
@@ -13617,6 +13677,9 @@ msgstr "Slack Integration"
 
 msgid "Slate"
 msgstr "Slate"
+
+msgid "slicers"
+msgstr "slicers"
 
 msgid "Slug"
 msgstr "Slug"
@@ -14247,6 +14310,9 @@ msgstr "Tab to fill"
 msgid "Table view"
 msgstr "Table view"
 
+msgid "tables"
+msgstr "tables"
+
 msgid "Take a screenshot"
 msgstr "Take a screenshot"
 
@@ -14865,6 +14931,12 @@ msgstr "This environment's repositories are fixed; promote a workspace again to 
 msgid "this file"
 msgstr "this file"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "This file changed on disk while you were editing it."
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "This file changed on disk. Saving applies your unsaved edits to the new version."
+
 msgid "This host has not reported a version yet."
 msgstr "This host has not reported a version yet."
 
@@ -14994,8 +15066,14 @@ msgstr "This schedule has no runs left."
 msgid "This schedule isn't valid."
 msgstr "This schedule isn't valid."
 
+msgid "This sheet is empty."
+msgstr "This sheet is empty."
+
 msgid "This slug is already taken"
 msgstr "This slug is already taken"
+
+msgid "This spreadsheet could not be read."
+msgstr "This spreadsheet could not be read."
 
 msgid "This subagent can't move to the background now"
 msgstr "This subagent can't move to the background now"
@@ -15073,6 +15151,12 @@ msgstr "This will revert all unstaged modifications and delete untracked files. 
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 
+msgid "This workbook could not be read."
+msgstr "This workbook could not be read."
+
+msgid "This workbook has no sheets."
+msgstr "This workbook has no sheets."
+
 msgid "This workspace"
 msgstr "This workspace"
 
@@ -15108,6 +15192,9 @@ msgstr "Thread in #{channelName}"
 
 msgid "Thread not found"
 msgstr "Thread not found"
+
+msgid "threaded comments"
+msgstr "threaded comments"
 
 msgid "Threads"
 msgstr "Threads"
@@ -16198,6 +16285,9 @@ msgstr "with or without attachments"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "Work with your agents across your favorite tools"
+
+msgid "Workbook saved"
+msgstr "Workbook saved"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

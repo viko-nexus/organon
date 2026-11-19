@@ -809,6 +809,9 @@ msgstr "před {distance}"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Přemýšlel # sekundu} few {Přemýšlel # sekundy} many {Přemýšlel # sekundy} other {Přemýšlel # sekund}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, one {# neuložená úprava} few {# neuložené úpravy} many {# neuložené úpravy} other {# neuložených úprav}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} v tomto workspace je už publikovaný jako stránka v jiné organizaci. Přesuň soubor nebo publikuj s ID té stránky."
@@ -3021,6 +3024,9 @@ msgstr "Kanály"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "Strhne z uložené karty další GB-hodiny, když koupené GB-hodiny docházejí."
 
+msgid "charts"
+msgstr "grafy"
+
 msgid "Chat"
 msgstr "Chat"
 
@@ -3901,6 +3907,9 @@ msgstr "Převést na koncept"
 msgid "Converting to draft…"
 msgstr "Převádí se na koncept…"
 
+msgid "Converting with LibreOffice…"
+msgstr "Převádění pomocí LibreOffice…"
+
 msgid "cookies and site data"
 msgstr "cookies a data webů"
 
@@ -4086,6 +4095,9 @@ msgstr "Nepodařilo se změnit, kdo tento plugin dostane"
 msgid "Could not change who has access"
 msgstr "Nepodařilo se změnit, kdo má přístup"
 
+msgid "Could not check whether LibreOffice is installed."
+msgstr "Nelze ověřit, zda je LibreOffice nainstalován."
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Nepodařilo se ověřit váš plán. Zkontrolujte připojení a zkuste to znovu."
 
@@ -4158,6 +4170,9 @@ msgstr "Pluginy se nepodařilo načíst. Zkontrolujte připojení a zkuste to zn
 msgid "Could not open {name}"
 msgstr "{name} se nepodařilo otevřít"
 
+msgid "Could not open the file"
+msgstr "Soubor nelze otevřít"
+
 msgid "Could not open the project folder: {reason}"
 msgstr "Složku projektu nelze otevřít: {reason}"
 
@@ -4223,6 +4238,9 @@ msgstr "Službu hostitele se nepodařilo restartovat"
 
 msgid "Could not save the change."
 msgstr "Změnu se nepodařilo uložit."
+
+msgid "Could not save the workbook"
+msgstr "Sešit nelze uložit"
 
 msgid "Could not set icon"
 msgstr "Nepodařilo se nastavit ikonu"
@@ -5373,6 +5391,9 @@ msgstr "Zahodit změny v souboru „{basename}“?"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "Zahodit změny v souboru „{discardBasename}“?"
 
+msgid "Discard My Edits"
+msgstr "Zahodit mé úpravy"
+
 msgid "Discard recording"
 msgstr "Zahodit nahrávku"
 
@@ -5675,6 +5696,9 @@ msgstr "Úprava"
 
 msgid "Editing file..."
 msgstr "Upravuji soubor..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "Úpravy jsou vypnuté: sešit obsahuje {blockerList}, které by se uložením zde mohly ztratit. Upravte jej ve výchozí aplikaci."
 
 msgid "editor"
 msgstr "editor"
@@ -7559,6 +7583,9 @@ msgstr "Nainstalujte Git a pak se sem vraťte."
 msgid "Install GitHub CLI"
 msgstr "Nainstalovat GitHub CLI"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Nainstalujte LibreOffice, abyste mohli zobrazit náhled tohoto souboru zde. Do té doby jej otevřete v Rychlém náhledu nebo ve výchozí aplikaci."
+
 msgid "Install on your iPhone"
 msgstr "Nainstalujte na iPhone"
 
@@ -8072,6 +8099,9 @@ msgstr "Umožňuje organizaci vypisovat a klonovat repozitáře"
 msgid "Letter spacing (px)"
 msgstr "Rozestup písmen (px)"
 
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice tento soubor nedokázal převést."
+
 msgid "License"
 msgstr "Licence"
 
@@ -8166,6 +8196,9 @@ msgstr "Propojit tento úkol"
 
 msgid "Linked {slug} to workspace"
 msgstr "{slug} propojeno s pracovním prostorem"
+
+msgid "links to other workbooks"
+msgstr "odkazy na jiné sešity"
 
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
@@ -8380,6 +8413,9 @@ msgstr "Prostředky počítače"
 
 msgid "Machine size"
 msgstr "Velikost stroje"
+
+msgid "macros"
+msgstr "makra"
 
 msgid "Main"
 msgstr "Hlavní"
@@ -10008,6 +10044,9 @@ msgstr "Komentář může upravit jen jeho autor"
 msgid "Only the author can edit a comment"
 msgstr "Komentář může upravit jen jeho autor"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "Zobrazeno je jen prvních 1 000 řádků a 100 sloupců."
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Cloudovým pracovním prostorům může přístup povolit jen vlastník hosta"
 
@@ -10228,6 +10267,9 @@ msgstr "Otevřít v panelu Změny"
 
 msgid "Open in current tab"
 msgstr "Otevřít v aktuální kartě"
+
+msgid "Open in Default App"
+msgstr "Otevřít ve výchozí aplikaci"
 
 msgid "Open in diff"
 msgstr "Otevřít v diffu"
@@ -10652,6 +10694,9 @@ msgstr "Mimo tyto hodiny vás kanály neupozorňují."
 msgid "Overview"
 msgstr "Přehled"
 
+msgid "Overwrite"
+msgstr "Přepsat"
+
 msgid "Overwrite file"
 msgstr "Přepsat soubor"
 
@@ -10910,6 +10955,9 @@ msgstr "Růžová"
 
 msgid "Pinned"
 msgstr "Připnuté"
+
+msgid "pivot tables"
+msgstr "kontingenční tabulky"
 
 msgid "Plain text"
 msgstr "Prostý text"
@@ -11400,6 +11448,9 @@ msgstr "Rychle vytvořit pracovní prostor"
 
 msgid "Quick feedback"
 msgstr "Rychlá zpětná vazba"
+
+msgid "Quick Look"
+msgstr "Rychlý náhled"
 
 msgid "Quick Open File"
 msgstr "Rychle otevřít soubor"
@@ -13268,6 +13319,9 @@ msgstr "Je připojeno více účtů GitHub. Ve webové aplikaci vyberte účet, 
 msgid "Shape"
 msgstr "Tvar"
 
+msgid "shapes or form controls"
+msgstr "tvary nebo ovládací prvky formuláře"
+
 msgid "Share"
 msgstr "Sdílet"
 
@@ -13297,6 +13351,9 @@ msgstr "Sdíleno se mnou"
 
 msgid "Shared with your organization"
 msgstr "Sdíleno s vaší organizací"
+
+msgid "Sheet"
+msgstr "List"
 
 msgid "Shift+click"
 msgstr "Shift+kliknutí"
@@ -13468,6 +13525,9 @@ msgstr "Zobrazit aktivitu pracovního prostoru"
 msgid "Show workspaces of {projectName}"
 msgstr "Zobrazit pracovní prostory projektu {projectName}"
 
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "Zobrazeno {shownRows} z {rowCount} řádků a {shownColumns} z {columnCount} sloupců."
+
 msgid "Shown in launchers and this list."
 msgstr "Zobrazuje se ve spouštěčích a v tomto seznamu."
 
@@ -13617,6 +13677,9 @@ msgstr "Integrace se Slackem"
 
 msgid "Slate"
 msgstr "Břidlicová"
+
+msgid "slicers"
+msgstr "průřezy"
 
 msgid "Slug"
 msgstr "Slug"
@@ -14247,6 +14310,9 @@ msgstr "Tab pro doplnění"
 msgid "Table view"
 msgstr "Zobrazení tabulky"
 
+msgid "tables"
+msgstr "tabulky"
+
 msgid "Take a screenshot"
 msgstr "Pořídit snímek obrazovky"
 
@@ -14865,6 +14931,12 @@ msgstr "Repozitáře tohoto prostředí jsou pevně dané; pro jejich změnu zno
 msgid "this file"
 msgstr "tento soubor"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "Soubor se na disku změnil, zatímco jste jej upravovali."
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "Soubor se na disku změnil. Uložení použije vaše neuložené úpravy na novou verzi."
+
 msgid "This host has not reported a version yet."
 msgstr "Tento hostitel zatím nenahlásil verzi."
 
@@ -14994,8 +15066,14 @@ msgstr "Tento plán už nemá žádná další spuštění."
 msgid "This schedule isn't valid."
 msgstr "Tento plán není platný."
 
+msgid "This sheet is empty."
+msgstr "Tento list je prázdný."
+
 msgid "This slug is already taken"
 msgstr "Tento slug je již obsazený"
+
+msgid "This spreadsheet could not be read."
+msgstr "Tuto tabulku nelze přečíst."
 
 msgid "This subagent can't move to the background now"
 msgstr "Tento subagent se teď nedá přesunout na pozadí"
@@ -15073,6 +15151,12 @@ msgstr "Tímto se vrátí všechny nepřipravené úpravy a smažou se nesledova
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Tímto zrušíte přípravu a vrátíte všechny připravené změny. Připravené nové soubory budou smazány. Tuto akci nelze vrátit zpět."
 
+msgid "This workbook could not be read."
+msgstr "Tento sešit nelze přečíst."
+
+msgid "This workbook has no sheets."
+msgstr "Tento sešit nemá žádné listy."
+
 msgid "This workspace"
 msgstr "Tento pracovní prostor"
 
@@ -15108,6 +15192,9 @@ msgstr "Vlákno v #{channelName}"
 
 msgid "Thread not found"
 msgstr "Vlákno nenalezeno"
+
+msgid "threaded comments"
+msgstr "komentáře ve vláknech"
 
 msgid "Threads"
 msgstr "Vlákna"
@@ -16198,6 +16285,9 @@ msgstr "s přílohou i bez ní"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "Pracujte s agenty napříč svými oblíbenými nástroji"
+
+msgid "Workbook saved"
+msgstr "Sešit uložen"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60
