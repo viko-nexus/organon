@@ -27,7 +27,7 @@ const wc = {
 const labels = (items: ReturnType<typeof buildGuestContextMenu>) =>
 	items.map((item) => ("label" in item ? item.label : "---"));
 
-test("a popup window gets the same menu as a pane, minus the split it cannot open", () => {
+test("a popup window gets the same menu as a pane, minus the tab and split it cannot open", () => {
 	const extensionItems = [
 		{ label: "Fill with 1Password" },
 	] as unknown as Electron.MenuItem[];
@@ -38,6 +38,7 @@ test("a popup window gets the same menu as a pane, minus the split it cannot ope
 			wc,
 			params: linkParams,
 			extensionItems,
+			openInNewTab: () => {},
 			openInSplit: () => {},
 		}),
 	);
@@ -45,7 +46,11 @@ test("a popup window gets the same menu as a pane, minus the split it cannot ope
 		buildGuestContextMenu({ wc, params: linkParams, extensionItems }),
 	);
 
-	expect(pane).toContain("Open Link as New Split");
+	expect(pane.slice(0, 2)).toEqual([
+		"Open Link in New Tab",
+		"Open Link as New Split",
+	]);
+	expect(popup).not.toContain("Open Link in New Tab");
 	expect(popup).not.toContain("Open Link as New Split");
 	for (const label of [
 		"Open Link in Default Browser",
@@ -76,4 +81,23 @@ test("page items replace the link items, and a blank page cannot be opened or co
 	expect(pageItems.every((item) => "enabled" in item && !item.enabled)).toBe(
 		true,
 	);
+});
+
+test("Open Link in New Tab hands the link to the pane", () => {
+	const opened: string[] = [];
+	const items = buildGuestContextMenu({
+		wc,
+		params: params({ linkURL: "https://example.com/help" }),
+		extensionItems: [],
+		openInNewTab: (url) => opened.push(url),
+	});
+	const item = items.find(
+		(entry) => "label" in entry && entry.label === "Open Link in New Tab",
+	) as Electron.MenuItemConstructorOptions;
+	item.click?.(
+		{} as Electron.MenuItem,
+		undefined,
+		{} as Electron.KeyboardEvent,
+	);
+	expect(opened).toEqual(["https://example.com/help"]);
 });

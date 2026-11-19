@@ -383,3 +383,23 @@ Two layout changes asked by the owner on 2026-11-19, for an editor-like reading 
   - Internal names (`rightPaneArea`) are unchanged; only what is drawn moves.
 - Checked in the dev app over CDP on 2026-11-19: both positions, resize, Expand, the collapsed
   projects sidebar and a browser tab moving with its area.
+
+## D-25 · 2026-11-19 · Browser links open in a new tab, not a split
+
+A link that a web page opens in a new tab (`target="_blank"`) now opens in a **new browser tab right
+after the current one**, in the pane area's existing tab bar, and that tab is shown. A Cmd+click or
+middle click opens the tab **behind** the current one, as Chrome does. The link's right-click menu
+gains "Open Link in New Tab" (behind); "Open Link as New Split" stays for when a split is wanted.
+
+- Reason: the owner found that every such link split the browser, which quickly crowds the pane
+  (2026-11-19).
+- Chosen by the owner over two alternatives:
+  - Tabs inside each browser pane: a second row of tabs on top of the area's, and one webview per
+    tab, each a full Chromium process.
+  - Opening the link in the same pane: the page that held the link is lost.
+- How: Electron reports how a link was opened in `disposition`; `background-tab` (Cmd+click, middle
+  click) becomes a background tab. Links opened one after another from the same tab line up in the
+  order they were opened, as in Chrome. The panes store's `addTab` gained `afterTabId` and
+  `activate: false`; callers that pass neither behave as before.
+- Unchanged: sign-in popups (`window.open` with features, OAuth URLs) stay real popup windows, so
+  their `window.opener` hand-off still works.

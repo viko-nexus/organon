@@ -1,0 +1,1 @@
+export { openLinkInNewTab } from "./openLinkInNewTab";

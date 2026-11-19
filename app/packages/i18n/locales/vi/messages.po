@@ -10305,6 +10305,9 @@ msgstr "Mở liên kết ở khung chia mới"
 msgid "Open Link in Default Browser"
 msgstr "Mở liên kết trong trình duyệt mặc định"
 
+msgid "Open Link in New Tab"
+msgstr "Mở liên kết trong tab mới"
+
 #. placeholder {0}: port.port
 msgid "Open localhost:{0} in external browser"
 msgstr "Mở localhost:{0} trong trình duyệt ngoài"

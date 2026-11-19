@@ -27,6 +27,51 @@ describe("tab operations", () => {
 		expect(store.getState().activeTabId).toBe("t1");
 	});
 
+	it("adds a tab right after a given tab", () => {
+		const store = makeStore();
+		store.getState().addTab({ id: "t1", panes: [tp("p1")] });
+		store.getState().addTab({ id: "t2", panes: [tp("p2")] });
+		store.getState().setActiveTab("t1");
+
+		store.getState().addTab({ id: "t3", panes: [tp("p3")], afterTabId: "t1" });
+
+		expect(store.getState().tabs.map((tab) => tab.id)).toEqual([
+			"t1",
+			"t3",
+			"t2",
+		]);
+		expect(store.getState().activeTabId).toBe("t3");
+	});
+
+	it("adds a background tab without changing the active tab or focus", () => {
+		const store = makeStore();
+		store.getState().addTab({ id: "t1", panes: [tp("p1")] });
+		const focusBefore = store.getState().focusRequest;
+
+		store.getState().addTab({
+			id: "t2",
+			panes: [tp("p2")],
+			afterTabId: "t1",
+			activate: false,
+		});
+
+		expect(store.getState().tabs.map((tab) => tab.id)).toEqual(["t1", "t2"]);
+		expect(store.getState().activeTabId).toBe("t1");
+		expect(store.getState().focusRequest).toBe(focusBefore);
+	});
+
+	it("appends after an unknown tab id", () => {
+		const store = makeStore();
+		store.getState().addTab({ id: "t1", panes: [tp("p1")] });
+
+		store
+			.getState()
+			.addTab({ id: "t2", panes: [tp("p2")], afterTabId: "gone" });
+
+		expect(store.getState().tabs.map((tab) => tab.id)).toEqual(["t1", "t2"]);
+		expect(store.getState().activeTabId).toBe("t2");
+	});
+
 	it("removes the active tab and falls back to neighbor", () => {
 		const store = makeStore();
 		store.getState().addTab({ id: "t1", panes: [tp("p1")] });

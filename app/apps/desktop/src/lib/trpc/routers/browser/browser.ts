@@ -179,9 +179,9 @@ export const createBrowserRouter = () => {
 		onNewWindow: publicProcedure
 			.input(z.object({ paneId: z.string() }))
 			.subscription(({ input }) => {
-				return observable<{ url: string }>((emit) => {
-					const handler = (url: string) => {
-						emit.next({ url });
+				return observable<{ url: string; background: boolean }>((emit) => {
+					const handler = (url: string, options?: { background?: boolean }) => {
+						emit.next({ url, background: options?.background ?? false });
 					};
 					browserManager.on(`new-window:${input.paneId}`, handler);
 					return () => {

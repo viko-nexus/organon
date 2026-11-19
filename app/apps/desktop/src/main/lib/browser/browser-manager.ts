@@ -540,9 +540,16 @@ class BrowserManager extends EventEmitter {
 		return { ready, cancel };
 	}
 
-	/** Open `url` in a new pane beside `paneId`, as a `target="_blank"` link in it does. */
-	openInNewPane(paneId: string, url: string): void {
-		this.emit(`new-window:${paneId}`, url);
+	/**
+	 * Open `url` in a new tab next to `paneId`'s, as a `target="_blank"` link in
+	 * it does. A background tab leaves the current tab active.
+	 */
+	openInNewPane(
+		paneId: string,
+		url: string,
+		{ background = false }: { background?: boolean } = {},
+	): void {
+		this.emit(`new-window:${paneId}`, url, { background });
 	}
 
 	/** Close the pane, as Cmd+W in it does. */
@@ -1148,7 +1155,8 @@ class BrowserManager extends EventEmitter {
 	 * Decide what a guest's `window.open` should do.
 	 *
 	 * A `target="_blank"` link (a tab disposition) keeps the pane behaviour: deny
-	 * the native window and let the renderer open the URL as a split. The one
+	 * the native window and let the renderer open the URL as a new tab, behind
+	 * the current one for a `background-tab` (Cmd+click, middle click). The one
 	 * exception is an OAuth authorization URL, which arrives with the same
 	 * disposition when a site opens sign-in via a bare `window.open(url)` but
 	 * cannot survive losing its opener — see `shouldOpenAsPopup`.
@@ -1180,7 +1188,9 @@ class BrowserManager extends EventEmitter {
 				overrideBrowserWindowOptions: popupWindowOptions(),
 			};
 		}
-		this.openInNewPane(paneId, details.url);
+		this.openInNewPane(paneId, details.url, {
+			background: details.disposition === "background-tab",
+		});
 		return { action: "deny" };
 	}
 
@@ -1245,12 +1255,15 @@ class BrowserManager extends EventEmitter {
 			_event: Electron.Event,
 			params: Electron.ContextMenuParams,
 		) => {
-			this.popupContextMenu(wc, params, (url) =>
-				this.emit(`context-menu-action:${paneId}`, {
-					action: "open-in-split" as const,
-					url,
-				}),
-			);
+			this.popupContextMenu(wc, params, {
+				openInNewTab: (url) =>
+					this.openInNewPane(paneId, url, { background: true }),
+				openInSplit: (url) =>
+					this.emit(`context-menu-action:${paneId}`, {
+						action: "open-in-split" as const,
+						url,
+					}),
+			});
 		};
 
 		wc.on("context-menu", handler);
@@ -1266,14 +1279,17 @@ class BrowserManager extends EventEmitter {
 	private popupContextMenu(
 		wc: Electron.WebContents,
 		params: Electron.ContextMenuParams,
-		openInSplit?: (url: string) => void,
+		paneActions: {
+			openInNewTab?: (url: string) => void;
+			openInSplit?: (url: string) => void;
+		} = {},
 	): void {
 		const menu = Menu.buildFromTemplate(
 			buildGuestContextMenu({
 				wc,
 				params,
 				extensionItems: this.safeExtensionMenuItems(wc, params),
-				openInSplit,
+				...paneActions,
 			}),
 		);
 		// Without a window the menu goes to whichever one has focus, which is

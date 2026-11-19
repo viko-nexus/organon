@@ -10299,6 +10299,9 @@ msgstr "Відкрити посилання в новій розділеній �
 msgid "Open Link in Default Browser"
 msgstr "Відкрити посилання в браузері за замовчуванням"
 
+msgid "Open Link in New Tab"
+msgstr "Відкрити посилання в новій вкладці"
+
 #. placeholder {0}: port.port
 msgid "Open localhost:{0} in external browser"
 msgstr "Відкрити localhost:{0} у зовнішньому браузері"

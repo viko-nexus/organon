@@ -622,17 +622,43 @@ describe("window.open handling", () => {
 		expect(emitted).toEqual([]);
 	});
 
-	test("a target=_blank link still opens as a split pane", () => {
+	test("a target=_blank link is handed to the renderer as a new tab", () => {
 		const wc = register("pane-link");
-		const emitted: string[] = [];
-		browserManager.on("new-window:pane-link", (url: string) => {
-			emitted.push(url);
-		});
+		const emitted: unknown[] = [];
+		browserManager.on(
+			"new-window:pane-link",
+			(url: string, options: { background: boolean }) => {
+				emitted.push([url, options]);
+			},
+		);
 		const result = wc.windowOpen?.(
 			openDetails({ url: "https://example.com/docs", frameName: "_blank" }),
 		);
 		expect(result?.action).toBe("deny");
-		expect(emitted).toEqual(["https://example.com/docs"]);
+		expect(emitted).toEqual([
+			["https://example.com/docs", { background: false }],
+		]);
+	});
+
+	test("a Cmd+click or middle click asks for a background tab", () => {
+		const wc = register("pane-background-link");
+		const emitted: unknown[] = [];
+		browserManager.on(
+			"new-window:pane-background-link",
+			(url: string, options: { background: boolean }) => {
+				emitted.push([url, options]);
+			},
+		);
+		const result = wc.windowOpen?.(
+			openDetails({
+				url: "https://example.com/docs",
+				disposition: "background-tab",
+			}),
+		);
+		expect(result?.action).toBe("deny");
+		expect(emitted).toEqual([
+			["https://example.com/docs", { background: true }],
+		]);
 	});
 
 	test("a bare about:blank open is allowed, not denied as an empty tab", () => {

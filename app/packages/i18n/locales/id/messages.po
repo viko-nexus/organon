@@ -10305,6 +10305,9 @@ msgstr "Buka Tautan sebagai Panel Baru"
 msgid "Open Link in Default Browser"
 msgstr "Buka Tautan di Browser Bawaan"
 
+msgid "Open Link in New Tab"
+msgstr "Buka Tautan di Tab Baru"
+
 #. placeholder {0}: port.port
 msgid "Open localhost:{0} in external browser"
 msgstr "Buka localhost:{0} di browser eksternal"
