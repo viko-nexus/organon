@@ -809,6 +809,9 @@ msgstr "{distance} lalu"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Berpikir # detik} other {Berpikir # detik}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, other {# editan belum disimpan}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} di workspace ini sudah diterbitkan sebagai halaman di organisasi lain. Pindahkan berkasnya atau terbitkan dengan id halaman tersebut."
@@ -3021,6 +3024,9 @@ msgstr "Kanal"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "Menagih kartu tersimpan untuk GB-jam tambahan saat GB-jam yang dibeli hampir habis."
 
+msgid "charts"
+msgstr "grafik"
+
 msgid "Chat"
 msgstr "Chat"
 
@@ -4233,6 +4239,9 @@ msgstr "Tidak dapat memulai ulang layanan host"
 msgid "Could not save the change."
 msgstr "Tidak dapat menyimpan perubahan."
 
+msgid "Could not save the workbook"
+msgstr "Tidak dapat menyimpan workbook"
+
 msgid "Could not set icon"
 msgstr "Tidak bisa menyetel ikon"
 
@@ -5382,6 +5391,9 @@ msgstr "Buang perubahan pada \"{basename}\"?"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "Buang perubahan pada \"{discardBasename}\"?"
 
+msgid "Discard My Edits"
+msgstr "Buang Editan Saya"
+
 msgid "Discard recording"
 msgstr "Buang rekaman"
 
@@ -5684,6 +5696,9 @@ msgstr "Mengedit"
 
 msgid "Editing file..."
 msgstr "Mengedit file..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "Pengeditan nonaktif: workbook ini berisi {blockerList}, yang bisa hilang jika disimpan di sini. Edit di aplikasi bawaannya."
 
 msgid "editor"
 msgstr "editor"
@@ -8182,6 +8197,9 @@ msgstr "Tautkan tugas ini"
 msgid "Linked {slug} to workspace"
 msgstr "{slug} ditautkan ke workspace"
 
+msgid "links to other workbooks"
+msgstr "tautan ke workbook lain"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -8395,6 +8413,9 @@ msgstr "Sumber daya mesin"
 
 msgid "Machine size"
 msgstr "Ukuran mesin"
+
+msgid "macros"
+msgstr "makro"
 
 msgid "Main"
 msgstr "Main"
@@ -10023,6 +10044,9 @@ msgstr "Hanya penulis yang bisa mengubah komentar"
 msgid "Only the author can edit a comment"
 msgstr "Hanya penulis yang bisa mengedit komentar"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "Hanya 1.000 baris dan 100 kolom pertama yang ditampilkan."
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Hanya pemilik host yang bisa mengizinkan workspace cloud menjangkaunya"
 
@@ -10670,6 +10694,9 @@ msgstr "Di luar jam ini, kanal tidak memberi Anda notifikasi."
 msgid "Overview"
 msgstr "Ikhtisar"
 
+msgid "Overwrite"
+msgstr "Timpa"
+
 msgid "Overwrite file"
 msgstr "Timpa file"
 
@@ -10928,6 +10955,9 @@ msgstr "Merah muda"
 
 msgid "Pinned"
 msgstr "Tersemat"
+
+msgid "pivot tables"
+msgstr "tabel pivot"
 
 msgid "Plain text"
 msgstr "Teks polos"
@@ -13289,6 +13319,9 @@ msgstr "Beberapa akun GitHub terhubung. Pilih akun yang ingin diputuskan di apli
 msgid "Shape"
 msgstr "Bentuk"
 
+msgid "shapes or form controls"
+msgstr "bentuk atau kontrol formulir"
+
 msgid "Share"
 msgstr "Bagikan"
 
@@ -13644,6 +13677,9 @@ msgstr "Integrasi Slack"
 
 msgid "Slate"
 msgstr "Batu tulis"
+
+msgid "slicers"
+msgstr "slicer"
 
 msgid "Slug"
 msgstr "Slug"
@@ -14274,6 +14310,9 @@ msgstr "Tab untuk mengisi"
 msgid "Table view"
 msgstr "Tampilan tabel"
 
+msgid "tables"
+msgstr "tabel"
+
 msgid "Take a screenshot"
 msgstr "Ambil tangkapan layar"
 
@@ -14892,6 +14931,12 @@ msgstr "Repositori environment ini sudah tetap; promosikan workspace lagi untuk 
 msgid "this file"
 msgstr "file ini"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "File ini berubah di disk saat Anda mengeditnya."
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "File ini berubah di disk. Menyimpan akan menerapkan editan Anda ke versi baru."
+
 msgid "This host has not reported a version yet."
 msgstr "Host ini belum melaporkan versi."
 
@@ -15106,6 +15151,9 @@ msgstr "Ini akan mengembalikan semua modifikasi yang belum di-stage dan menghapu
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Ini akan meng-unstage dan mengembalikan semua perubahan yang di-stage. File baru yang di-stage akan dihapus. Ini tidak bisa dibatalkan."
 
+msgid "This workbook could not be read."
+msgstr "Workbook ini tidak dapat dibaca."
+
 msgid "This workbook has no sheets."
 msgstr "Workbook ini tidak memiliki lembar."
 
@@ -15144,6 +15192,9 @@ msgstr "Utas di #{channelName}"
 
 msgid "Thread not found"
 msgstr "Thread tidak ditemukan"
+
+msgid "threaded comments"
+msgstr "komentar berutas"
 
 msgid "Threads"
 msgstr "Utas"
@@ -16234,6 +16285,9 @@ msgstr "dengan atau tanpa lampiran"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "Bekerja dengan agen Anda lintas alat favorit Anda"
+
+msgid "Workbook saved"
+msgstr "Workbook disimpan"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

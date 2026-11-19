@@ -809,6 +809,9 @@ msgstr "vor {distance}"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {# Sekunde nachgedacht} other {# Sekunden nachgedacht}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, one {# ungespeicherte Änderung} other {# ungespeicherte Änderungen}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} wird in diesem Workspace bereits als Seite in einer anderen Organisation veröffentlicht. Verschiebe die Datei oder veröffentliche mit der ID jener Seite."
@@ -3021,6 +3024,9 @@ msgstr "Kanäle"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "Belastet Ihre gespeicherte Karte für weitere GB-Stunden, wenn gekaufte GB-Stunden knapp werden."
 
+msgid "charts"
+msgstr "Diagramme"
+
 msgid "Chat"
 msgstr "Chat"
 
@@ -4233,6 +4239,9 @@ msgstr "Der Host-Dienst konnte nicht neu gestartet werden"
 msgid "Could not save the change."
 msgstr "Die Änderung konnte nicht gespeichert werden."
 
+msgid "Could not save the workbook"
+msgstr "Arbeitsmappe konnte nicht gespeichert werden"
+
 msgid "Could not set icon"
 msgstr "Icon konnte nicht gesetzt werden"
 
@@ -5382,6 +5391,9 @@ msgstr "Änderungen an \"{basename}\" verwerfen?"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "Änderungen an \"{discardBasename}\" verwerfen?"
 
+msgid "Discard My Edits"
+msgstr "Meine Änderungen verwerfen"
+
 msgid "Discard recording"
 msgstr "Aufnahme verwerfen"
 
@@ -5684,6 +5696,9 @@ msgstr "Bearbeiten"
 
 msgid "Editing file..."
 msgstr "Datei wird bearbeitet..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "Bearbeiten ist aus: Diese Arbeitsmappe enthält {blockerList}, die beim Speichern hier verloren gehen könnten. Bearbeite sie in ihrer Standard-App."
 
 msgid "editor"
 msgstr "Editor"
@@ -8182,6 +8197,9 @@ msgstr "Diese Aufgabe verknüpfen"
 msgid "Linked {slug} to workspace"
 msgstr "{slug} mit Arbeitsbereich verknüpft"
 
+msgid "links to other workbooks"
+msgstr "Verknüpfungen zu anderen Arbeitsmappen"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -8395,6 +8413,9 @@ msgstr "Rechnerressourcen"
 
 msgid "Machine size"
 msgstr "Maschinengröße"
+
+msgid "macros"
+msgstr "Makros"
 
 msgid "Main"
 msgstr "Main"
@@ -10023,6 +10044,9 @@ msgstr "Nur die verfassende Person kann einen Kommentar ändern"
 msgid "Only the author can edit a comment"
 msgstr "Nur der Autor kann einen Kommentar bearbeiten"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "Nur die ersten 1.000 Zeilen und 100 Spalten werden angezeigt."
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Nur der Host-Inhaber kann Cloud-Arbeitsbereichen den Zugriff erlauben"
 
@@ -10670,6 +10694,9 @@ msgstr "Außerhalb dieser Zeiten benachrichtigen dich Kanäle nicht."
 msgid "Overview"
 msgstr "Überblick"
 
+msgid "Overwrite"
+msgstr "Überschreiben"
+
 msgid "Overwrite file"
 msgstr "Datei überschreiben"
 
@@ -10928,6 +10955,9 @@ msgstr "Pink"
 
 msgid "Pinned"
 msgstr "Angeheftet"
+
+msgid "pivot tables"
+msgstr "PivotTables"
 
 msgid "Plain text"
 msgstr "Reiner Text"
@@ -13289,6 +13319,9 @@ msgstr "Mehrere GitHub-Konten sind verbunden. Wähle in der Web-App das Konto au
 msgid "Shape"
 msgstr "Form"
 
+msgid "shapes or form controls"
+msgstr "Formen oder Formularsteuerelemente"
+
 msgid "Share"
 msgstr "Teilen"
 
@@ -13644,6 +13677,9 @@ msgstr "Slack-Integration"
 
 msgid "Slate"
 msgstr "Schiefer"
+
+msgid "slicers"
+msgstr "Datenschnitte"
 
 msgid "Slug"
 msgstr "Slug"
@@ -14274,6 +14310,9 @@ msgstr "Tab zum Ausfüllen"
 msgid "Table view"
 msgstr "Tabellenansicht"
 
+msgid "tables"
+msgstr "Tabellen"
+
 msgid "Take a screenshot"
 msgstr "Screenshot aufnehmen"
 
@@ -14892,6 +14931,12 @@ msgstr "Die Repositories dieser Umgebung sind festgelegt; befördere erneut eine
 msgid "this file"
 msgstr "diese Datei"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "Diese Datei wurde auf dem Datenträger geändert, während du sie bearbeitet hast."
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "Diese Datei wurde auf dem Datenträger geändert. Beim Speichern werden deine Änderungen auf die neue Version angewendet."
+
 msgid "This host has not reported a version yet."
 msgstr "Dieser Host hat noch keine Version gemeldet."
 
@@ -15106,6 +15151,9 @@ msgstr "Damit werden alle nicht gestageden Änderungen zurückgesetzt und nicht 
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Damit werden alle gestageden Änderungen aus dem Index genommen und zurückgesetzt. Gestagede neue Dateien werden gelöscht. Das lässt sich nicht rückgängig machen."
 
+msgid "This workbook could not be read."
+msgstr "Diese Arbeitsmappe konnte nicht gelesen werden."
+
 msgid "This workbook has no sheets."
 msgstr "Diese Arbeitsmappe hat keine Tabellen."
 
@@ -15144,6 +15192,9 @@ msgstr "Thread in #{channelName}"
 
 msgid "Thread not found"
 msgstr "Thread nicht gefunden"
+
+msgid "threaded comments"
+msgstr "verknüpfte Kommentare"
 
 msgid "Threads"
 msgstr "Threads"
@@ -16234,6 +16285,9 @@ msgstr "mit oder ohne Anhang"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "Arbeite mit deinen Agenten über deine liebsten Tools hinweg"
+
+msgid "Workbook saved"
+msgstr "Arbeitsmappe gespeichert"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

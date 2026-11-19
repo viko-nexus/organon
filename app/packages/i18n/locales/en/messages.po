@@ -809,6 +809,9 @@ msgstr "{distance} ago"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} in this workspace is already published as a page in another organization. Move the file, or publish with that page's id."
@@ -3021,6 +3024,9 @@ msgstr "Channels"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "Charge your saved card for more GB-hours when bought GB-hours run low."
 
+msgid "charts"
+msgstr "charts"
+
 msgid "Chat"
 msgstr "Chat"
 
@@ -4233,6 +4239,9 @@ msgstr "Could not restart the host service"
 msgid "Could not save the change."
 msgstr "Could not save the change."
 
+msgid "Could not save the workbook"
+msgstr "Could not save the workbook"
+
 msgid "Could not set icon"
 msgstr "Could not set icon"
 
@@ -5382,6 +5391,9 @@ msgstr "Discard changes to \"{basename}\"?"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "Discard changes to \"{discardBasename}\"?"
 
+msgid "Discard My Edits"
+msgstr "Discard My Edits"
+
 msgid "Discard recording"
 msgstr "Discard recording"
 
@@ -5684,6 +5696,9 @@ msgstr "Editing"
 
 msgid "Editing file..."
 msgstr "Editing file..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 
 msgid "editor"
 msgstr "editor"
@@ -8182,6 +8197,9 @@ msgstr "Link this task"
 msgid "Linked {slug} to workspace"
 msgstr "Linked {slug} to workspace"
 
+msgid "links to other workbooks"
+msgstr "links to other workbooks"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -8395,6 +8413,9 @@ msgstr "Machine resources"
 
 msgid "Machine size"
 msgstr "Machine size"
+
+msgid "macros"
+msgstr "macros"
 
 msgid "Main"
 msgstr "Main"
@@ -10023,6 +10044,9 @@ msgstr "Only the author can change a comment"
 msgid "Only the author can edit a comment"
 msgstr "Only the author can edit a comment"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "Only the first 1,000 rows and 100 columns are shown."
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Only the host owner can let cloud workspaces reach it"
 
@@ -10670,6 +10694,9 @@ msgstr "Outside these hours, channels do not notify you."
 msgid "Overview"
 msgstr "Overview"
 
+msgid "Overwrite"
+msgstr "Overwrite"
+
 msgid "Overwrite file"
 msgstr "Overwrite file"
 
@@ -10928,6 +10955,9 @@ msgstr "Pink"
 
 msgid "Pinned"
 msgstr "Pinned"
+
+msgid "pivot tables"
+msgstr "pivot tables"
 
 msgid "Plain text"
 msgstr "Plain text"
@@ -13289,6 +13319,9 @@ msgstr "Several GitHub accounts are connected. Choose the one to disconnect in t
 msgid "Shape"
 msgstr "Shape"
 
+msgid "shapes or form controls"
+msgstr "shapes or form controls"
+
 msgid "Share"
 msgstr "Share"
 
@@ -13644,6 +13677,9 @@ msgstr "Slack Integration"
 
 msgid "Slate"
 msgstr "Slate"
+
+msgid "slicers"
+msgstr "slicers"
 
 msgid "Slug"
 msgstr "Slug"
@@ -14274,6 +14310,9 @@ msgstr "Tab to fill"
 msgid "Table view"
 msgstr "Table view"
 
+msgid "tables"
+msgstr "tables"
+
 msgid "Take a screenshot"
 msgstr "Take a screenshot"
 
@@ -14892,6 +14931,12 @@ msgstr "This environment's repositories are fixed; promote a workspace again to 
 msgid "this file"
 msgstr "this file"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "This file changed on disk while you were editing it."
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "This file changed on disk. Saving applies your unsaved edits to the new version."
+
 msgid "This host has not reported a version yet."
 msgstr "This host has not reported a version yet."
 
@@ -15106,6 +15151,9 @@ msgstr "This will revert all unstaged modifications and delete untracked files. 
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 
+msgid "This workbook could not be read."
+msgstr "This workbook could not be read."
+
 msgid "This workbook has no sheets."
 msgstr "This workbook has no sheets."
 
@@ -15144,6 +15192,9 @@ msgstr "Thread in #{channelName}"
 
 msgid "Thread not found"
 msgstr "Thread not found"
+
+msgid "threaded comments"
+msgstr "threaded comments"
 
 msgid "Threads"
 msgstr "Threads"
@@ -16234,6 +16285,9 @@ msgstr "with or without attachments"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "Work with your agents across your favorite tools"
+
+msgid "Workbook saved"
+msgstr "Workbook saved"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

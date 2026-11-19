@@ -809,6 +809,9 @@ msgstr "před {distance}"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Přemýšlel # sekundu} few {Přemýšlel # sekundy} many {Přemýšlel # sekundy} other {Přemýšlel # sekund}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, one {# neuložená úprava} few {# neuložené úpravy} many {# neuložené úpravy} other {# neuložených úprav}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} v tomto workspace je už publikovaný jako stránka v jiné organizaci. Přesuň soubor nebo publikuj s ID té stránky."
@@ -3021,6 +3024,9 @@ msgstr "Kanály"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "Strhne z uložené karty další GB-hodiny, když koupené GB-hodiny docházejí."
 
+msgid "charts"
+msgstr "grafy"
+
 msgid "Chat"
 msgstr "Chat"
 
@@ -4233,6 +4239,9 @@ msgstr "Službu hostitele se nepodařilo restartovat"
 msgid "Could not save the change."
 msgstr "Změnu se nepodařilo uložit."
 
+msgid "Could not save the workbook"
+msgstr "Sešit nelze uložit"
+
 msgid "Could not set icon"
 msgstr "Nepodařilo se nastavit ikonu"
 
@@ -5382,6 +5391,9 @@ msgstr "Zahodit změny v souboru „{basename}“?"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "Zahodit změny v souboru „{discardBasename}“?"
 
+msgid "Discard My Edits"
+msgstr "Zahodit mé úpravy"
+
 msgid "Discard recording"
 msgstr "Zahodit nahrávku"
 
@@ -5684,6 +5696,9 @@ msgstr "Úprava"
 
 msgid "Editing file..."
 msgstr "Upravuji soubor..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "Úpravy jsou vypnuté: sešit obsahuje {blockerList}, které by se uložením zde mohly ztratit. Upravte jej ve výchozí aplikaci."
 
 msgid "editor"
 msgstr "editor"
@@ -8182,6 +8197,9 @@ msgstr "Propojit tento úkol"
 msgid "Linked {slug} to workspace"
 msgstr "{slug} propojeno s pracovním prostorem"
 
+msgid "links to other workbooks"
+msgstr "odkazy na jiné sešity"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -8395,6 +8413,9 @@ msgstr "Prostředky počítače"
 
 msgid "Machine size"
 msgstr "Velikost stroje"
+
+msgid "macros"
+msgstr "makra"
 
 msgid "Main"
 msgstr "Hlavní"
@@ -10023,6 +10044,9 @@ msgstr "Komentář může upravit jen jeho autor"
 msgid "Only the author can edit a comment"
 msgstr "Komentář může upravit jen jeho autor"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "Zobrazeno je jen prvních 1 000 řádků a 100 sloupců."
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Cloudovým pracovním prostorům může přístup povolit jen vlastník hosta"
 
@@ -10670,6 +10694,9 @@ msgstr "Mimo tyto hodiny vás kanály neupozorňují."
 msgid "Overview"
 msgstr "Přehled"
 
+msgid "Overwrite"
+msgstr "Přepsat"
+
 msgid "Overwrite file"
 msgstr "Přepsat soubor"
 
@@ -10928,6 +10955,9 @@ msgstr "Růžová"
 
 msgid "Pinned"
 msgstr "Připnuté"
+
+msgid "pivot tables"
+msgstr "kontingenční tabulky"
 
 msgid "Plain text"
 msgstr "Prostý text"
@@ -13289,6 +13319,9 @@ msgstr "Je připojeno více účtů GitHub. Ve webové aplikaci vyberte účet, 
 msgid "Shape"
 msgstr "Tvar"
 
+msgid "shapes or form controls"
+msgstr "tvary nebo ovládací prvky formuláře"
+
 msgid "Share"
 msgstr "Sdílet"
 
@@ -13644,6 +13677,9 @@ msgstr "Integrace se Slackem"
 
 msgid "Slate"
 msgstr "Břidlicová"
+
+msgid "slicers"
+msgstr "průřezy"
 
 msgid "Slug"
 msgstr "Slug"
@@ -14274,6 +14310,9 @@ msgstr "Tab pro doplnění"
 msgid "Table view"
 msgstr "Zobrazení tabulky"
 
+msgid "tables"
+msgstr "tabulky"
+
 msgid "Take a screenshot"
 msgstr "Pořídit snímek obrazovky"
 
@@ -14892,6 +14931,12 @@ msgstr "Repozitáře tohoto prostředí jsou pevně dané; pro jejich změnu zno
 msgid "this file"
 msgstr "tento soubor"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "Soubor se na disku změnil, zatímco jste jej upravovali."
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "Soubor se na disku změnil. Uložení použije vaše neuložené úpravy na novou verzi."
+
 msgid "This host has not reported a version yet."
 msgstr "Tento hostitel zatím nenahlásil verzi."
 
@@ -15106,6 +15151,9 @@ msgstr "Tímto se vrátí všechny nepřipravené úpravy a smažou se nesledova
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Tímto zrušíte přípravu a vrátíte všechny připravené změny. Připravené nové soubory budou smazány. Tuto akci nelze vrátit zpět."
 
+msgid "This workbook could not be read."
+msgstr "Tento sešit nelze přečíst."
+
 msgid "This workbook has no sheets."
 msgstr "Tento sešit nemá žádné listy."
 
@@ -15144,6 +15192,9 @@ msgstr "Vlákno v #{channelName}"
 
 msgid "Thread not found"
 msgstr "Vlákno nenalezeno"
+
+msgid "threaded comments"
+msgstr "komentáře ve vláknech"
 
 msgid "Threads"
 msgstr "Vlákna"
@@ -16234,6 +16285,9 @@ msgstr "s přílohou i bez ní"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "Pracujte s agenty napříč svými oblíbenými nástroji"
+
+msgid "Workbook saved"
+msgstr "Sešit uložen"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

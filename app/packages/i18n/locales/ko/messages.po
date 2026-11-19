@@ -809,6 +809,9 @@ msgstr "{distance} 전"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {#초 동안 생각함} other {#초 동안 생각함}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, other {저장되지 않은 편집 #개}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "이 워크스페이스의 {entryPath}는 다른 조직에서 이미 페이지로 게시되었습니다. 파일을 옮기거나 해당 페이지 ID로 게시하세요."
@@ -3021,6 +3024,9 @@ msgstr "채널"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "구매한 GB 시간이 부족해지면 저장된 카드로 GB 시간을 더 결제합니다."
 
+msgid "charts"
+msgstr "차트"
+
 msgid "Chat"
 msgstr "채팅"
 
@@ -4233,6 +4239,9 @@ msgstr "호스트 서비스를 다시 시작할 수 없습니다"
 msgid "Could not save the change."
 msgstr "변경 사항을 저장할 수 없습니다."
 
+msgid "Could not save the workbook"
+msgstr "통합 문서를 저장할 수 없습니다"
+
 msgid "Could not set icon"
 msgstr "아이콘을 설정할 수 없습니다"
 
@@ -5382,6 +5391,9 @@ msgstr "\"{basename}\"의 변경 사항을 버릴까요?"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "\"{discardBasename}\"의 변경 사항을 버릴까요?"
 
+msgid "Discard My Edits"
+msgstr "내 편집 취소"
+
 msgid "Discard recording"
 msgstr "녹음 버리기"
 
@@ -5684,6 +5696,9 @@ msgstr "편집 중"
 
 msgid "Editing file..."
 msgstr "파일 수정 중..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "편집이 꺼져 있습니다: 이 통합 문서에는 {blockerList}이(가) 있어 여기서 저장하면 사라질 수 있습니다. 기본 앱에서 편집하세요."
 
 msgid "editor"
 msgstr "에디터"
@@ -8182,6 +8197,9 @@ msgstr "이 작업 연결"
 msgid "Linked {slug} to workspace"
 msgstr "{slug}을(를) 워크스페이스에 연결했습니다"
 
+msgid "links to other workbooks"
+msgstr "다른 통합 문서에 대한 링크"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -8395,6 +8413,9 @@ msgstr "머신 리소스"
 
 msgid "Machine size"
 msgstr "머신 크기"
+
+msgid "macros"
+msgstr "매크로"
 
 msgid "Main"
 msgstr "메인"
@@ -10023,6 +10044,9 @@ msgstr "작성자만 댓글을 변경할 수 있습니다"
 msgid "Only the author can edit a comment"
 msgstr "작성자만 코멘트를 수정할 수 있습니다"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "처음 1,000개 행과 100개 열만 표시됩니다."
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "호스트 소유자만 클라우드 워크스페이스의 접근을 허용할 수 있습니다"
 
@@ -10670,6 +10694,9 @@ msgstr "이 시간 외에는 채널 알림을 받지 않습니다."
 msgid "Overview"
 msgstr "개요"
 
+msgid "Overwrite"
+msgstr "덮어쓰기"
+
 msgid "Overwrite file"
 msgstr "파일 덮어쓰기"
 
@@ -10928,6 +10955,9 @@ msgstr "분홍"
 
 msgid "Pinned"
 msgstr "고정됨"
+
+msgid "pivot tables"
+msgstr "피벗 테이블"
 
 msgid "Plain text"
 msgstr "일반 텍스트"
@@ -13289,6 +13319,9 @@ msgstr "여러 GitHub 계정이 연결되어 있습니다. 웹 앱에서 연결�
 msgid "Shape"
 msgstr "모양"
 
+msgid "shapes or form controls"
+msgstr "도형 또는 양식 컨트롤"
+
 msgid "Share"
 msgstr "공유"
 
@@ -13644,6 +13677,9 @@ msgstr "Slack 연동"
 
 msgid "Slate"
 msgstr "슬레이트"
+
+msgid "slicers"
+msgstr "슬라이서"
 
 msgid "Slug"
 msgstr "슬러그"
@@ -14274,6 +14310,9 @@ msgstr "Tab으로 채우기"
 msgid "Table view"
 msgstr "표 보기"
 
+msgid "tables"
+msgstr "표"
+
 msgid "Take a screenshot"
 msgstr "스크린샷 찍기"
 
@@ -14892,6 +14931,12 @@ msgstr "이 환경의 리포지토리는 고정되어 있습니다. 변경하려
 msgid "this file"
 msgstr "이 파일"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "편집하는 동안 이 파일이 디스크에서 변경되었습니다."
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "이 파일이 디스크에서 변경되었습니다. 저장하면 저장되지 않은 편집이 새 버전에 적용됩니다."
+
 msgid "This host has not reported a version yet."
 msgstr "이 호스트는 아직 버전을 보고하지 않았습니다."
 
@@ -15106,6 +15151,9 @@ msgstr "스테이징되지 않은 수정 사항을 모두 되돌리고 추적되
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "스테이징된 변경 사항을 모두 스테이징 해제하고 되돌립니다. 스테이징된 새 파일은 삭제됩니다. 되돌릴 수 없습니다."
 
+msgid "This workbook could not be read."
+msgstr "이 통합 문서를 읽을 수 없습니다."
+
 msgid "This workbook has no sheets."
 msgstr "이 통합 문서에는 시트가 없습니다."
 
@@ -15144,6 +15192,9 @@ msgstr "#{channelName}의 스레드"
 
 msgid "Thread not found"
 msgstr "스레드를 찾을 수 없습니다"
+
+msgid "threaded comments"
+msgstr "스레드 메모"
 
 msgid "Threads"
 msgstr "스레드"
@@ -16234,6 +16285,9 @@ msgstr "첨부 파일 유무 무관"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "즐겨 쓰는 도구 전반에서 에이전트와 함께 작업하세요"
+
+msgid "Workbook saved"
+msgstr "통합 문서를 저장했습니다"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

@@ -7,7 +7,11 @@ const ids = (filePath: string, isBinary?: boolean) =>
 describe("resolveViews for office documents", () => {
 	it("opens a workbook as a sheet, with its PDF layout as an option", () => {
 		expect(ids("/repo/docs/BoQ R0.xlsx", true)).toEqual([
-			"spreadsheet",
+			"workbook",
+			"spreadsheet-pdf",
+		]);
+		expect(ids("/repo/macro.xlsm", true)).toEqual([
+			"workbook",
 			"spreadsheet-pdf",
 		]);
 		expect(ids("/repo/old.xls", true)).toEqual([

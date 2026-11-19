@@ -1,12 +1,18 @@
 import { msg } from "@lingui/core/macro";
-import { isDelimitedTextFile, isSpreadsheetFile } from "shared/file-types";
+import {
+	isDelimitedTextFile,
+	isExcelWorkbookFile,
+	isSpreadsheetFile,
+} from "shared/file-types";
 import type { FileView } from "../../types";
 import { SpreadsheetView } from "./SpreadsheetView";
 
 export const spreadsheetView: FileView = {
 	id: "spreadsheet",
 	label: msg({ message: "Sheet" }),
-	match: (filePath) => isSpreadsheetFile(filePath),
+	// xlsx and xlsm open in the workbook view, which can edit them.
+	match: (filePath) =>
+		isSpreadsheetFile(filePath) && !isExcelWorkbookFile(filePath),
 	priority: "default",
 	documentKind: "bytes",
 	Renderer: SpreadsheetView,

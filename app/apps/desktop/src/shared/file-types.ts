@@ -75,6 +75,9 @@ const MARKDOWN_EXTENSIONS = new Set(["md", "markdown", "mdx"]);
 /** Workbook formats the spreadsheet view parses */
 const SPREADSHEET_EXTENSIONS = new Set(["xlsx", "xlsm", "xlsb", "xls", "ods"]);
 
+/** Workbooks ExcelJS reads, so they can be styled and edited */
+const EXCEL_WORKBOOK_EXTENSIONS = new Set(["xlsx", "xlsm"]);
+
 /** Text tables the spreadsheet view can also show */
 const DELIMITED_TEXT_EXTENSIONS = new Set(["csv", "tsv"]);
 
@@ -97,6 +100,10 @@ const OFFICE_DOCUMENT_EXTENSIONS = new Set([
 
 export function isSpreadsheetFile(filePath: string): boolean {
 	return SPREADSHEET_EXTENSIONS.has(getFileExtension(filePath));
+}
+
+export function isExcelWorkbookFile(filePath: string): boolean {
+	return EXCEL_WORKBOOK_EXTENSIONS.has(getFileExtension(filePath));
 }
 
 export function isDelimitedTextFile(filePath: string): boolean {

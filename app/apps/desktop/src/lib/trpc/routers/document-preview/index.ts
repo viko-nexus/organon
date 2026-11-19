@@ -2,6 +2,7 @@ import nodePath from "node:path";
 import { TRPCError } from "@trpc/server";
 import { app, type BrowserWindow, shell } from "electron";
 import { ORGANON_HOME_DIR } from "main/lib/app-environment";
+import { backupFile } from "main/lib/document-preview/backup-file";
 import {
 	ConverterMissingError,
 	DocumentPdfConverter,
@@ -97,6 +98,23 @@ export const createDocumentPreviewRouter = (
 				window.focus();
 			}
 			window.previewFile(path, nodePath.basename(path));
+		}),
+
+		/** Copies a workbook aside before Organon saves over it. */
+		backupFile: publicProcedure.input(pathInput).mutation(async ({ input }) => {
+			const path = await existingAbsolutePath(input.path);
+			if (!isSpreadsheetFile(path)) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: "Only workbooks are backed up.",
+				});
+			}
+			return {
+				backup: await backupFile({
+					path,
+					backupDir: nodePath.join(ORGANON_HOME_DIR, "document-backups"),
+				}),
+			};
 		}),
 
 		openWithDefaultApp: publicProcedure

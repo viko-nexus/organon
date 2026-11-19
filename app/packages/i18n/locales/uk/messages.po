@@ -803,6 +803,9 @@ msgstr "{distance} тому"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Думав # секунду} few {Думав # секунди} many {Думав # секунд} other {Думав # секунди}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, one {# незбережена зміна} few {# незбережені зміни} many {# незбережених змін} other {# незбереженої зміни}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} у цьому робочому просторі вже опубліковано як сторінку в іншій організації. Перемістіть файл або опублікуйте його з ідентифікатором тієї сторінки."
@@ -3015,6 +3018,9 @@ msgstr "Канали"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "Списувати кошти зі збереженої картки за нові ГБ-години, коли куплені ГБ-години закінчуються."
 
+msgid "charts"
+msgstr "діаграми"
+
 msgid "Chat"
 msgstr "Чат"
 
@@ -4227,6 +4233,9 @@ msgstr "Не вдалося перезапустити службу хоста"
 msgid "Could not save the change."
 msgstr "Не вдалося зберегти зміну."
 
+msgid "Could not save the workbook"
+msgstr "Не вдалося зберегти книгу"
+
 msgid "Could not set icon"
 msgstr "Не вдалося встановити значок"
 
@@ -5376,6 +5385,9 @@ msgstr "Відкинути зміни у «{basename}»?"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "Відкинути зміни у «{discardBasename}»?"
 
+msgid "Discard My Edits"
+msgstr "Скасувати мої зміни"
+
 msgid "Discard recording"
 msgstr "Відкинути запис"
 
@@ -5678,6 +5690,9 @@ msgstr "Редагування"
 
 msgid "Editing file..."
 msgstr "Редагування файлу..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "Редагування вимкнено: у книзі є {blockerList}, які можуть загубитися під час збереження тут. Редагуйте її в програмі за замовчуванням."
 
 msgid "editor"
 msgstr "редактор"
@@ -8176,6 +8191,9 @@ msgstr "Прив'язати це завдання"
 msgid "Linked {slug} to workspace"
 msgstr "{slug} прив'язано до робочого простору"
 
+msgid "links to other workbooks"
+msgstr "посилання на інші книги"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -8389,6 +8407,9 @@ msgstr "Ресурси машини"
 
 msgid "Machine size"
 msgstr "Розмір машини"
+
+msgid "macros"
+msgstr "макроси"
 
 msgid "Main"
 msgstr "Основний"
@@ -10017,6 +10038,9 @@ msgstr "Лише автор може змінити коментар"
 msgid "Only the author can edit a comment"
 msgstr "Лише автор може редагувати коментар"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "Показано лише перші 1000 рядків і 100 стовпців."
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Дозволити хмарним робочим просторам доступ до хоста може лише його власник"
 
@@ -10664,6 +10688,9 @@ msgstr "Поза цими годинами канали не надсилают�
 msgid "Overview"
 msgstr "Огляд"
 
+msgid "Overwrite"
+msgstr "Перезаписати"
+
 msgid "Overwrite file"
 msgstr "Перезаписати файл"
 
@@ -10922,6 +10949,9 @@ msgstr "Рожевий"
 
 msgid "Pinned"
 msgstr "Закріплено"
+
+msgid "pivot tables"
+msgstr "зведені таблиці"
 
 msgid "Plain text"
 msgstr "Звичайний текст"
@@ -13283,6 +13313,9 @@ msgstr "Під’єднано кілька облікових записів Git
 msgid "Shape"
 msgstr "Форма"
 
+msgid "shapes or form controls"
+msgstr "фігури або елементи керування форми"
+
 msgid "Share"
 msgstr "Поділитися"
 
@@ -13638,6 +13671,9 @@ msgstr "Інтеграція зі Slack"
 
 msgid "Slate"
 msgstr "Сланцевий"
+
+msgid "slicers"
+msgstr "зрізи"
 
 msgid "Slug"
 msgstr "Slug"
@@ -14268,6 +14304,9 @@ msgstr "Tab — підставити"
 msgid "Table view"
 msgstr "Табличний вигляд"
 
+msgid "tables"
+msgstr "таблиці"
+
 msgid "Take a screenshot"
 msgstr "Зробити знімок екрана"
 
@@ -14886,6 +14925,12 @@ msgstr "Репозиторії цього середовища фіксован�
 msgid "this file"
 msgstr "цей файл"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "Файл змінився на диску, поки ви його редагували."
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "Файл змінився на диску. Під час збереження ваші зміни буде застосовано до нової версії."
+
 msgid "This host has not reported a version yet."
 msgstr "Цей хост ще не повідомив свою версію."
 
@@ -15100,6 +15145,9 @@ msgstr "Це відкотить усі непроіндексовані змін
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Це зніме з індексу та відкотить усі проіндексовані зміни. Проіндексовані нові файли буде видалено. Цю дію неможливо скасувати."
 
+msgid "This workbook could not be read."
+msgstr "Не вдалося прочитати цю книгу."
+
 msgid "This workbook has no sheets."
 msgstr "У цій книзі немає аркушів."
 
@@ -15138,6 +15186,9 @@ msgstr "Тред у #{channelName}"
 
 msgid "Thread not found"
 msgstr "Тред не знайдено"
+
+msgid "threaded comments"
+msgstr "ланцюжки приміток"
 
 msgid "Threads"
 msgstr "Треди"
@@ -16228,6 +16279,9 @@ msgstr "з вкладеннями або без них"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "Працюйте з агентами у своїх улюблених інструментах"
+
+msgid "Workbook saved"
+msgstr "Книгу збережено"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

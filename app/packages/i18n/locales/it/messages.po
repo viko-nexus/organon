@@ -809,6 +809,9 @@ msgstr "{distance} fa"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Ha pensato per # secondo} other {Ha pensato per # secondi}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, one {# modifica non salvata} other {# modifiche non salvate}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} in questo workspace è già pubblicato come pagina in un'altra organizzazione. Sposta il file oppure pubblica con l'id di quella pagina."
@@ -3021,6 +3024,9 @@ msgstr "Canali"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "Addebita sulla carta salvata altre GB-ore quando le GB-ore acquistate stanno per finire."
 
+msgid "charts"
+msgstr "grafici"
+
 msgid "Chat"
 msgstr "Chat"
 
@@ -4233,6 +4239,9 @@ msgstr "Impossibile riavviare il servizio host"
 msgid "Could not save the change."
 msgstr "Impossibile salvare la modifica."
 
+msgid "Could not save the workbook"
+msgstr "Impossibile salvare la cartella di lavoro"
+
 msgid "Could not set icon"
 msgstr "Impossibile impostare l'icona"
 
@@ -5382,6 +5391,9 @@ msgstr "Scartare le modifiche a \"{basename}\"?"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "Scartare le modifiche a \"{discardBasename}\"?"
 
+msgid "Discard My Edits"
+msgstr "Annulla le mie modifiche"
+
 msgid "Discard recording"
 msgstr "Scarta la registrazione"
 
@@ -5684,6 +5696,9 @@ msgstr "Modificando"
 
 msgid "Editing file..."
 msgstr "Modifica del file..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "Modifica disattivata: questa cartella contiene {blockerList}, che salvando qui potrebbero andare persi. Modificala nella sua app predefinita."
 
 msgid "editor"
 msgstr "editor"
@@ -8182,6 +8197,9 @@ msgstr "Collega questa attività"
 msgid "Linked {slug} to workspace"
 msgstr "{slug} collegato al workspace"
 
+msgid "links to other workbooks"
+msgstr "collegamenti ad altre cartelle"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -8395,6 +8413,9 @@ msgstr "Risorse della macchina"
 
 msgid "Machine size"
 msgstr "Dimensione della macchina"
+
+msgid "macros"
+msgstr "macro"
 
 msgid "Main"
 msgstr "Principale"
@@ -10023,6 +10044,9 @@ msgstr "Solo l’autore può modificare un commento"
 msgid "Only the author can edit a comment"
 msgstr "Solo l'autore può modificare un commento"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "Sono mostrate solo le prime 1.000 righe e 100 colonne."
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Solo il proprietario dell'host può consentire ai workspace cloud di raggiungerlo"
 
@@ -10670,6 +10694,9 @@ msgstr "Al di fuori di questi orari, i canali non ti inviano notifiche."
 msgid "Overview"
 msgstr "Panoramica"
 
+msgid "Overwrite"
+msgstr "Sovrascrivi"
+
 msgid "Overwrite file"
 msgstr "Sovrascrivi file"
 
@@ -10928,6 +10955,9 @@ msgstr "Rosa"
 
 msgid "Pinned"
 msgstr "Fissate"
+
+msgid "pivot tables"
+msgstr "tabelle pivot"
 
 msgid "Plain text"
 msgstr "Testo normale"
@@ -13289,6 +13319,9 @@ msgstr "Sono collegati più account GitHub. Scegli quale disconnettere nell’ap
 msgid "Shape"
 msgstr "Forma"
 
+msgid "shapes or form controls"
+msgstr "forme o controlli modulo"
+
 msgid "Share"
 msgstr "Condividi"
 
@@ -13644,6 +13677,9 @@ msgstr "Integrazione Slack"
 
 msgid "Slate"
 msgstr "Ardesia"
+
+msgid "slicers"
+msgstr "filtri dati"
 
 msgid "Slug"
 msgstr "Slug"
@@ -14274,6 +14310,9 @@ msgstr "Tab per completare"
 msgid "Table view"
 msgstr "Vista tabella"
 
+msgid "tables"
+msgstr "tabelle"
+
 msgid "Take a screenshot"
 msgstr "Fai uno screenshot"
 
@@ -14892,6 +14931,12 @@ msgstr "I repository di questo ambiente sono fissi; promuovi di nuovo un workspa
 msgid "this file"
 msgstr "questo file"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "Il file è cambiato sul disco mentre lo modificavi."
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "Il file è cambiato sul disco. Salvando, le tue modifiche verranno applicate alla nuova versione."
+
 msgid "This host has not reported a version yet."
 msgstr "Questo host non ha ancora riportato una versione."
 
@@ -15106,6 +15151,9 @@ msgstr "Questo annullerà tutte le modifiche non in stage ed eliminerà i file n
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Questo toglierà dallo stage e annullerà tutte le modifiche in stage. I nuovi file in stage verranno eliminati. L'operazione non può essere annullata."
 
+msgid "This workbook could not be read."
+msgstr "Impossibile leggere questa cartella di lavoro."
+
 msgid "This workbook has no sheets."
 msgstr "Questa cartella di lavoro non contiene fogli."
 
@@ -15144,6 +15192,9 @@ msgstr "Thread in #{channelName}"
 
 msgid "Thread not found"
 msgstr "Thread non trovato"
+
+msgid "threaded comments"
+msgstr "commenti in thread"
 
 msgid "Threads"
 msgstr "Thread"
@@ -16234,6 +16285,9 @@ msgstr "con o senza allegati"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "Lavora con i tuoi agenti nei tuoi strumenti preferiti"
+
+msgid "Workbook saved"
+msgstr "Cartella di lavoro salvata"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

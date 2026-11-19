@@ -809,6 +809,9 @@ msgstr "{distance}前"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {#秒間思考しました} other {#秒間思考しました}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, other {未保存の編集 # 件}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "このワークスペースの {entryPath} は、別の組織のページとしてすでに公開されています。ファイルを移動するか、そのページの ID を指定して公開してください。"
@@ -3021,6 +3024,9 @@ msgstr "チャンネル"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "購入した GB 時間が少なくなると、保存済みのカードに追加の GB 時間を請求します。"
 
+msgid "charts"
+msgstr "グラフ"
+
 msgid "Chat"
 msgstr "チャット"
 
@@ -4233,6 +4239,9 @@ msgstr "ホストサービスを再起動できませんでした"
 msgid "Could not save the change."
 msgstr "変更を保存できませんでした。"
 
+msgid "Could not save the workbook"
+msgstr "ブックを保存できませんでした"
+
 msgid "Could not set icon"
 msgstr "アイコンを設定できませんでした"
 
@@ -5382,6 +5391,9 @@ msgstr "「{basename}」への変更を破棄しますか?"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "「{discardBasename}」への変更を破棄しますか?"
 
+msgid "Discard My Edits"
+msgstr "編集を破棄"
+
 msgid "Discard recording"
 msgstr "録音を破棄"
 
@@ -5684,6 +5696,9 @@ msgstr "編集中"
 
 msgid "Editing file..."
 msgstr "ファイルを編集中..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "編集はオフです: このブックには {blockerList} が含まれており、ここで保存すると失われる可能性があります。既定のアプリで編集してください。"
 
 msgid "editor"
 msgstr "エディタ"
@@ -8182,6 +8197,9 @@ msgstr "このタスクをリンク"
 msgid "Linked {slug} to workspace"
 msgstr "{slug}をワークスペースにリンクしました"
 
+msgid "links to other workbooks"
+msgstr "他のブックへのリンク"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -8395,6 +8413,9 @@ msgstr "マシンリソース"
 
 msgid "Machine size"
 msgstr "マシンサイズ"
+
+msgid "macros"
+msgstr "マクロ"
 
 msgid "Main"
 msgstr "メイン"
@@ -10023,6 +10044,9 @@ msgstr "コメントを変更できるのは作成者だけです"
 msgid "Only the author can edit a comment"
 msgstr "コメントを編集できるのは投稿者のみです"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "最初の 1,000 行と 100 列のみ表示しています。"
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "クラウドワークスペースからのアクセスを許可できるのはホストのオーナーだけです"
 
@@ -10670,6 +10694,9 @@ msgstr "この時間外はチャンネルから通知されません。"
 msgid "Overview"
 msgstr "概要"
 
+msgid "Overwrite"
+msgstr "上書き"
+
 msgid "Overwrite file"
 msgstr "ファイルを上書き"
 
@@ -10928,6 +10955,9 @@ msgstr "ピンク"
 
 msgid "Pinned"
 msgstr "ピン留め済み"
+
+msgid "pivot tables"
+msgstr "ピボットテーブル"
 
 msgid "Plain text"
 msgstr "プレーンテキスト"
@@ -13289,6 +13319,9 @@ msgstr "複数の GitHub アカウントが接続されています。Web アプ
 msgid "Shape"
 msgstr "形"
 
+msgid "shapes or form controls"
+msgstr "図形またはフォーム コントロール"
+
 msgid "Share"
 msgstr "共有"
 
@@ -13644,6 +13677,9 @@ msgstr "Slack連携"
 
 msgid "Slate"
 msgstr "スレート"
+
+msgid "slicers"
+msgstr "スライサー"
 
 msgid "Slug"
 msgstr "スラッグ"
@@ -14274,6 +14310,9 @@ msgstr "Tabで入力"
 msgid "Table view"
 msgstr "テーブル表示"
 
+msgid "tables"
+msgstr "テーブル"
+
 msgid "Take a screenshot"
 msgstr "スクリーンショットを撮る"
 
@@ -14892,6 +14931,12 @@ msgstr "この環境のリポジトリは固定されています。変更する
 msgid "this file"
 msgstr "このファイル"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "編集中にこのファイルがディスク上で変更されました。"
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "このファイルはディスク上で変更されました。保存すると、未保存の編集が新しいバージョンに適用されます。"
+
 msgid "This host has not reported a version yet."
 msgstr "このホストはまだバージョンを報告していません。"
 
@@ -15106,6 +15151,9 @@ msgstr "未ステージの変更をすべて元に戻し、追跡されていな
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "ステージ済みの変更をすべてステージ解除して元に戻します。ステージ済みの新規ファイルは削除されます。元に戻せません。"
 
+msgid "This workbook could not be read."
+msgstr "このブックを読み込めませんでした。"
+
 msgid "This workbook has no sheets."
 msgstr "このブックにはシートがありません。"
 
@@ -15144,6 +15192,9 @@ msgstr "#{channelName} のスレッド"
 
 msgid "Thread not found"
 msgstr "スレッドが見つかりません"
+
+msgid "threaded comments"
+msgstr "スレッド コメント"
 
 msgid "Threads"
 msgstr "スレッド"
@@ -16234,6 +16285,9 @@ msgstr "添付の有無を問わず"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "お気に入りのツールでエージェントと連携"
+
+msgid "Workbook saved"
+msgstr "ブックを保存しました"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60

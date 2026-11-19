@@ -4,6 +4,7 @@ import {
 	getImageMimeType,
 	getVideoMimeType,
 	isDelimitedTextFile,
+	isExcelWorkbookFile,
 	isImageFile,
 	isOfficeDocumentFile,
 	isPdfFile,
@@ -119,6 +120,15 @@ describe("office document types", () => {
 		expect(isOfficeDocumentFile("a.xlsx")).toBe(false);
 		expect(isOfficeDocumentFile("a.pdf")).toBe(false);
 		expect(isOfficeDocumentFile("a.md")).toBe(false);
+	});
+});
+
+describe("isExcelWorkbookFile", () => {
+	test("is the formats ExcelJS reads: xlsx and xlsm", () => {
+		expect(isExcelWorkbookFile("/a/BoQ R0.XLSX")).toBe(true);
+		expect(isExcelWorkbookFile("a.xlsm")).toBe(true);
+		expect(isExcelWorkbookFile("a.xls")).toBe(false);
+		expect(isExcelWorkbookFile("a.ods")).toBe(false);
 	});
 });
 

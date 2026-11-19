@@ -809,6 +809,9 @@ msgstr "{distance} trước"
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Đã suy nghĩ # giây} other {Đã suy nghĩ # giây}}"
 
+msgid "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
+msgstr "{editCount, plural, other {# chỉnh sửa chưa lưu}}"
+
 #. js-lingui-explicit-id
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} trong workspace này đã được xuất bản thành một trang ở tổ chức khác. Hãy di chuyển tệp hoặc xuất bản kèm id của trang đó."
@@ -3021,6 +3024,9 @@ msgstr "Kênh"
 msgid "Charge your saved card for more GB-hours when bought GB-hours run low."
 msgstr "Trừ tiền thẻ đã lưu để mua thêm GB-giờ khi số GB-giờ đã mua sắp hết."
 
+msgid "charts"
+msgstr "biểu đồ"
+
 msgid "Chat"
 msgstr "Chat"
 
@@ -4233,6 +4239,9 @@ msgstr "Không thể khởi động lại dịch vụ máy chủ"
 msgid "Could not save the change."
 msgstr "Không thể lưu thay đổi."
 
+msgid "Could not save the workbook"
+msgstr "Không thể lưu sổ làm việc"
+
 msgid "Could not set icon"
 msgstr "Không thể đặt biểu tượng"
 
@@ -5382,6 +5391,9 @@ msgstr "Bỏ thay đổi với \"{basename}\"?"
 msgid "Discard changes to \"{discardBasename}\"?"
 msgstr "Bỏ thay đổi với \"{discardBasename}\"?"
 
+msgid "Discard My Edits"
+msgstr "Hủy chỉnh sửa của tôi"
+
 msgid "Discard recording"
 msgstr "Bỏ bản ghi"
 
@@ -5684,6 +5696,9 @@ msgstr "Đang sửa"
 
 msgid "Editing file..."
 msgstr "Đang sửa tệp..."
+
+msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
+msgstr "Đã tắt chỉnh sửa: sổ làm việc này có {blockerList}, có thể bị mất khi lưu tại đây. Hãy chỉnh sửa bằng ứng dụng mặc định."
 
 msgid "editor"
 msgstr "editor"
@@ -8182,6 +8197,9 @@ msgstr "Liên kết tác vụ này"
 msgid "Linked {slug} to workspace"
 msgstr "Đã liên kết {slug} với workspace"
 
+msgid "links to other workbooks"
+msgstr "liên kết tới sổ làm việc khác"
+
 msgid "Liquid Glass"
 msgstr "Liquid Glass"
 
@@ -8395,6 +8413,9 @@ msgstr "Tài nguyên máy"
 
 msgid "Machine size"
 msgstr "Kích thước máy"
+
+msgid "macros"
+msgstr "macro"
 
 msgid "Main"
 msgstr "Main"
@@ -10023,6 +10044,9 @@ msgstr "Chỉ tác giả mới có thể sửa bình luận"
 msgid "Only the author can edit a comment"
 msgstr "Chỉ tác giả mới sửa được bình luận"
 
+msgid "Only the first 1,000 rows and 100 columns are shown."
+msgstr "Chỉ hiển thị 1.000 hàng và 100 cột đầu tiên."
+
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Chỉ chủ sở hữu host mới có thể cho phép workspace cloud truy cập"
 
@@ -10670,6 +10694,9 @@ msgstr "Ngoài khung giờ này, các kênh sẽ không thông báo cho bạn."
 msgid "Overview"
 msgstr "Tổng quan"
 
+msgid "Overwrite"
+msgstr "Ghi đè"
+
 msgid "Overwrite file"
 msgstr "Ghi đè tệp"
 
@@ -10928,6 +10955,9 @@ msgstr "Hồng"
 
 msgid "Pinned"
 msgstr "Đã ghim"
+
+msgid "pivot tables"
+msgstr "PivotTable"
 
 msgid "Plain text"
 msgstr "Văn bản thuần"
@@ -13289,6 +13319,9 @@ msgstr "Có nhiều tài khoản GitHub đang được kết nối. Hãy chọn 
 msgid "Shape"
 msgstr "Hình dạng"
 
+msgid "shapes or form controls"
+msgstr "hình dạng hoặc điều khiển biểu mẫu"
+
 msgid "Share"
 msgstr "Chia sẻ"
 
@@ -13644,6 +13677,9 @@ msgstr "Tích hợp Slack"
 
 msgid "Slate"
 msgstr "Xám đá"
+
+msgid "slicers"
+msgstr "slicer"
 
 msgid "Slug"
 msgstr "Slug"
@@ -14274,6 +14310,9 @@ msgstr "Tab để điền"
 msgid "Table view"
 msgstr "Xem dạng danh sách"
 
+msgid "tables"
+msgstr "bảng"
+
 msgid "Take a screenshot"
 msgstr "Chụp màn hình"
 
@@ -14892,6 +14931,12 @@ msgstr "Các repository của environment này đã cố định; hãy promote l
 msgid "this file"
 msgstr "tệp này"
 
+msgid "This file changed on disk while you were editing it."
+msgstr "Tệp này đã thay đổi trên đĩa trong lúc bạn chỉnh sửa."
+
+msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
+msgstr "Tệp này đã thay đổi trên đĩa. Khi lưu, các chỉnh sửa chưa lưu sẽ được áp dụng cho phiên bản mới."
+
 msgid "This host has not reported a version yet."
 msgstr "Máy chủ này chưa báo cáo phiên bản."
 
@@ -15106,6 +15151,9 @@ msgstr "Thao tác này sẽ hoàn nguyên mọi chỉnh sửa chưa stage và x�
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Thao tác này sẽ bỏ stage và hoàn nguyên toàn bộ thay đổi đã stage. Các tệp mới đã stage sẽ bị xóa. Không thể hoàn tác."
 
+msgid "This workbook could not be read."
+msgstr "Không thể đọc sổ làm việc này."
+
 msgid "This workbook has no sheets."
 msgstr "Sổ làm việc này không có trang tính."
 
@@ -15144,6 +15192,9 @@ msgstr "Chuỗi trong #{channelName}"
 
 msgid "Thread not found"
 msgstr "Không tìm thấy luồng"
+
+msgid "threaded comments"
+msgstr "chú thích theo luồng"
 
 msgid "Threads"
 msgstr "Chuỗi"
@@ -16234,6 +16285,9 @@ msgstr "có hoặc không có tệp đính kèm"
 
 msgid "Work with your agents across your favorite tools"
 msgstr "Làm việc với agent của bạn trên các công cụ ưa thích"
+
+msgid "Workbook saved"
+msgstr "Đã lưu sổ làm việc"
 
 #. placeholder {0}: Math.floor(seconds / 60)
 #. placeholder {1}: seconds % 60
