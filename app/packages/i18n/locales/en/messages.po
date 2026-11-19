@@ -3901,6 +3901,9 @@ msgstr "Convert to draft"
 msgid "Converting to draft…"
 msgstr "Converting to draft…"
 
+msgid "Converting with LibreOffice…"
+msgstr "Converting with LibreOffice…"
+
 msgid "cookies and site data"
 msgstr "cookies and site data"
 
@@ -4157,6 +4160,9 @@ msgstr "Could not load plugins. Check your connection and try again."
 
 msgid "Could not open {name}"
 msgstr "Could not open {name}"
+
+msgid "Could not open the file"
+msgstr "Could not open the file"
 
 msgid "Could not open the project folder: {reason}"
 msgstr "Could not open the project folder: {reason}"
@@ -7559,6 +7565,9 @@ msgstr "Install Git, then come back."
 msgid "Install GitHub CLI"
 msgstr "Install GitHub CLI"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+
 msgid "Install on your iPhone"
 msgstr "Install on your iPhone"
 
@@ -8071,6 +8080,9 @@ msgstr "Lets your organization list and clone repositories"
 
 msgid "Letter spacing (px)"
 msgstr "Letter spacing (px)"
+
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice could not convert this file."
 
 msgid "License"
 msgstr "License"
@@ -10229,6 +10241,9 @@ msgstr "Open in Changes pane"
 msgid "Open in current tab"
 msgstr "Open in current tab"
 
+msgid "Open in Default App"
+msgstr "Open in Default App"
+
 msgid "Open in diff"
 msgstr "Open in diff"
 
@@ -11400,6 +11415,9 @@ msgstr "Quick Create Workspace"
 
 msgid "Quick feedback"
 msgstr "Quick feedback"
+
+msgid "Quick Look"
+msgstr "Quick Look"
 
 msgid "Quick Open File"
 msgstr "Quick Open File"
@@ -13298,6 +13316,9 @@ msgstr "Shared with me"
 msgid "Shared with your organization"
 msgstr "Shared with your organization"
 
+msgid "Sheet"
+msgstr "Sheet"
+
 msgid "Shift+click"
 msgstr "Shift+click"
 
@@ -13467,6 +13488,9 @@ msgstr "Show workspace activity"
 
 msgid "Show workspaces of {projectName}"
 msgstr "Show workspaces of {projectName}"
+
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
 
 msgid "Shown in launchers and this list."
 msgstr "Shown in launchers and this list."
@@ -14994,8 +15018,14 @@ msgstr "This schedule has no runs left."
 msgid "This schedule isn't valid."
 msgstr "This schedule isn't valid."
 
+msgid "This sheet is empty."
+msgstr "This sheet is empty."
+
 msgid "This slug is already taken"
 msgstr "This slug is already taken"
+
+msgid "This spreadsheet could not be read."
+msgstr "This spreadsheet could not be read."
 
 msgid "This subagent can't move to the background now"
 msgstr "This subagent can't move to the background now"
@@ -15072,6 +15102,9 @@ msgstr "This will revert all unstaged modifications and delete untracked files. 
 
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
+
+msgid "This workbook has no sheets."
+msgstr "This workbook has no sheets."
 
 msgid "This workspace"
 msgstr "This workspace"

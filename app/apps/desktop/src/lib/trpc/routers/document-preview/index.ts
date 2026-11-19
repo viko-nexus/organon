@@ -1,0 +1,105 @@
+import nodePath from "node:path";
+import { TRPCError } from "@trpc/server";
+import { type BrowserWindow, shell } from "electron";
+import { ORGANON_HOME_DIR } from "main/lib/app-environment";
+import {
+	ConverterMissingError,
+	DocumentPdfConverter,
+} from "main/lib/document-preview/document-pdf-converter";
+import { findSoffice } from "main/lib/document-preview/find-soffice";
+import {
+	isDelimitedTextFile,
+	isOfficeDocumentFile,
+	isSpreadsheetFile,
+} from "shared/file-types";
+import { z } from "zod";
+import { publicProcedure, router } from "../..";
+import { pathIsMissing } from "../external/helpers";
+
+const converter = new DocumentPdfConverter({
+	cacheDir: nodePath.join(ORGANON_HOME_DIR, "document-preview"),
+	findSoffice: () => findSoffice(),
+});
+
+const pathInput = z.object({ path: z.string() });
+
+async function existingAbsolutePath(path: string): Promise<string> {
+	if (!nodePath.isAbsolute(path)) {
+		throw new TRPCError({
+			code: "BAD_REQUEST",
+			message: "Document preview needs an absolute path.",
+		});
+	}
+	if (await pathIsMissing(path)) {
+		throw new TRPCError({
+			code: "NOT_FOUND",
+			message: "This file no longer exists.",
+		});
+	}
+	return path;
+}
+
+/** Shows office documents: as PDF through LibreOffice, or in Quick Look. */
+export const createDocumentPreviewRouter = (
+	getWindow: () => BrowserWindow | null,
+) => {
+	return router({
+		status: publicProcedure.query(() => ({
+			converterAvailable: converter.isAvailable(),
+		})),
+
+		toPdf: publicProcedure
+			.input(pathInput.extend({ revision: z.string().optional() }))
+			.query(async ({ input }) => {
+				const path = await existingAbsolutePath(input.path);
+				if (
+					!isOfficeDocumentFile(path) &&
+					!isSpreadsheetFile(path) &&
+					!isDelimitedTextFile(path)
+				) {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message: "This file type is not converted to PDF.",
+					});
+				}
+				try {
+					const pdf = await converter.toPdf(path);
+					return { pdf: pdf.toString("base64") };
+				} catch (error) {
+					throw new TRPCError({
+						code:
+							error instanceof ConverterMissingError
+								? "PRECONDITION_FAILED"
+								: "INTERNAL_SERVER_ERROR",
+						message: error instanceof Error ? error.message : String(error),
+						cause: error,
+					});
+				}
+			}),
+
+		quickLook: publicProcedure.input(pathInput).mutation(async ({ input }) => {
+			const path = await existingAbsolutePath(input.path);
+			const window = getWindow();
+			if (!window) {
+				throw new TRPCError({
+					code: "PRECONDITION_FAILED",
+					message: "No window to show Quick Look in.",
+				});
+			}
+			window.previewFile(path, nodePath.basename(path));
+		}),
+
+		openWithDefaultApp: publicProcedure
+			.input(pathInput)
+			.mutation(async ({ input }) => {
+				const path = await existingAbsolutePath(input.path);
+				const errorMessage = await shell.openPath(path);
+				if (errorMessage) {
+					throw new TRPCError({
+						code: "INTERNAL_SERVER_ERROR",
+						message: errorMessage,
+					});
+				}
+			}),
+	});
+};

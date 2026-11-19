@@ -3,9 +3,12 @@ import {
 	getImageExtensionFromMimeType,
 	getImageMimeType,
 	getVideoMimeType,
+	isDelimitedTextFile,
 	isImageFile,
+	isOfficeDocumentFile,
 	isPdfFile,
 	isPreviewableVideoFile,
+	isSpreadsheetFile,
 	isVideoFile,
 	parseBase64DataUrl,
 } from "./file-types";
@@ -80,5 +83,40 @@ describe("file-types", () => {
 		expect(() => parseBase64DataUrl("not-a-data-url")).toThrow(
 			"Invalid data URL format",
 		);
+	});
+});
+
+describe("office document types", () => {
+	test("spreadsheets are the workbook formats, any case", () => {
+		for (const name of ["a.xlsx", "a.xlsm", "a.xlsb", "a.xls", "a.ods"]) {
+			expect(isSpreadsheetFile(name)).toBe(true);
+		}
+		expect(isSpreadsheetFile("/x/Draft BoQ R0.XLSX")).toBe(true);
+		expect(isSpreadsheetFile("a.csv")).toBe(false);
+		expect(isSpreadsheetFile("a.docx")).toBe(false);
+	});
+
+	test("delimited text is csv and tsv", () => {
+		expect(isDelimitedTextFile("a.csv")).toBe(true);
+		expect(isDelimitedTextFile("a.tsv")).toBe(true);
+		expect(isDelimitedTextFile("a.txt")).toBe(false);
+	});
+
+	test("office documents are word, slide and odf formats that LibreOffice converts", () => {
+		for (const name of [
+			"a.docx",
+			"a.doc",
+			"a.odt",
+			"a.rtf",
+			"a.pptx",
+			"a.ppt",
+			"a.odp",
+			"a.ppsx",
+		]) {
+			expect(isOfficeDocumentFile(name)).toBe(true);
+		}
+		expect(isOfficeDocumentFile("a.xlsx")).toBe(false);
+		expect(isOfficeDocumentFile("a.pdf")).toBe(false);
+		expect(isOfficeDocumentFile("a.md")).toBe(false);
 	});
 });

@@ -3901,6 +3901,9 @@ msgstr "Convertir en borrador"
 msgid "Converting to draft…"
 msgstr "Convirtiendo en borrador…"
 
+msgid "Converting with LibreOffice…"
+msgstr "Convirtiendo con LibreOffice…"
+
 msgid "cookies and site data"
 msgstr "cookies y datos de sitios"
 
@@ -4157,6 +4160,9 @@ msgstr "No se pudieron cargar los plugins. Comprueba tu conexión e inténtalo d
 
 msgid "Could not open {name}"
 msgstr "No se pudo abrir {name}"
+
+msgid "Could not open the file"
+msgstr "No se pudo abrir el archivo"
 
 msgid "Could not open the project folder: {reason}"
 msgstr "No se pudo abrir la carpeta del proyecto: {reason}"
@@ -7559,6 +7565,9 @@ msgstr "Instala Git y luego vuelve aquí."
 msgid "Install GitHub CLI"
 msgstr "Instalar GitHub CLI"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Instala LibreOffice para previsualizar este archivo aquí. Mientras tanto, ábrelo en Vista rápida o en su app predeterminada."
+
 msgid "Install on your iPhone"
 msgstr "Instalar en tu iPhone"
 
@@ -8071,6 +8080,9 @@ msgstr "Permite a tu organización listar y clonar repositorios"
 
 msgid "Letter spacing (px)"
 msgstr "Espaciado entre letras (px)"
+
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice no pudo convertir este archivo."
 
 msgid "License"
 msgstr "Licencia"
@@ -10229,6 +10241,9 @@ msgstr "Abrir en el panel de cambios"
 msgid "Open in current tab"
 msgstr "Abrir en la pestaña actual"
 
+msgid "Open in Default App"
+msgstr "Abrir en la app predeterminada"
+
 msgid "Open in diff"
 msgstr "Abrir en el diff"
 
@@ -11400,6 +11415,9 @@ msgstr "Creación rápida de espacio de trabajo"
 
 msgid "Quick feedback"
 msgstr "Comentario rápido"
+
+msgid "Quick Look"
+msgstr "Vista rápida"
 
 msgid "Quick Open File"
 msgstr "Apertura rápida de archivo"
@@ -13298,6 +13316,9 @@ msgstr "Compartido conmigo"
 msgid "Shared with your organization"
 msgstr "Compartida con tu organización"
 
+msgid "Sheet"
+msgstr "Hoja"
+
 msgid "Shift+click"
 msgstr "Shift+clic"
 
@@ -13467,6 +13488,9 @@ msgstr "Mostrar actividad del espacio de trabajo"
 
 msgid "Show workspaces of {projectName}"
 msgstr "Mostrar los espacios de trabajo de {projectName}"
+
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "Se muestran {shownRows} de {rowCount} filas y {shownColumns} de {columnCount} columnas."
 
 msgid "Shown in launchers and this list."
 msgstr "Se muestra en los lanzadores y en esta lista."
@@ -14994,8 +15018,14 @@ msgstr "Esta programación no tiene más ejecuciones."
 msgid "This schedule isn't valid."
 msgstr "Esta programación no es válida."
 
+msgid "This sheet is empty."
+msgstr "Esta hoja está vacía."
+
 msgid "This slug is already taken"
 msgstr "Este slug ya está en uso"
+
+msgid "This spreadsheet could not be read."
+msgstr "No se pudo leer esta hoja de cálculo."
 
 msgid "This subagent can't move to the background now"
 msgstr "Este subagente no se puede mover a segundo plano ahora"
@@ -15072,6 +15102,9 @@ msgstr "Esto revertirá todas las modificaciones sin preparar y eliminará los a
 
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Esto quitará de preparados y revertirá todos los cambios preparados. Los archivos nuevos preparados se eliminarán. Esto no se puede deshacer."
+
+msgid "This workbook has no sheets."
+msgstr "Este libro no tiene hojas."
 
 msgid "This workspace"
 msgstr "Este espacio de trabajo"

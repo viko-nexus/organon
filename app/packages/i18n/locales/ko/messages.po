@@ -3901,6 +3901,9 @@ msgstr "초안으로 전환"
 msgid "Converting to draft…"
 msgstr "초안으로 전환하는 중…"
 
+msgid "Converting with LibreOffice…"
+msgstr "LibreOffice로 변환하는 중…"
+
 msgid "cookies and site data"
 msgstr "쿠키 및 사이트 데이터"
 
@@ -4157,6 +4160,9 @@ msgstr "플러그인을 불러오지 못했습니다. 연결을 확인하고 다
 
 msgid "Could not open {name}"
 msgstr "{name}을(를) 열 수 없습니다"
+
+msgid "Could not open the file"
+msgstr "파일을 열 수 없습니다"
 
 msgid "Could not open the project folder: {reason}"
 msgstr "프로젝트 폴더를 열 수 없습니다: {reason}"
@@ -7559,6 +7565,9 @@ msgstr "Git을 설치한 후 이곳으로 돌아오세요."
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI 설치"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "여기에서 이 파일을 미리 보려면 LibreOffice를 설치하세요. 그 전까지는 훑어보기나 기본 앱으로 여세요."
+
 msgid "Install on your iPhone"
 msgstr "iPhone에 설치"
 
@@ -8071,6 +8080,9 @@ msgstr "조직이 리포지토리를 나열하고 복제할 수 있게 합니다
 
 msgid "Letter spacing (px)"
 msgstr "자간(px)"
+
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice가 이 파일을 변환하지 못했습니다."
 
 msgid "License"
 msgstr "라이선스"
@@ -10229,6 +10241,9 @@ msgstr "변경 사항 패널에서 열기"
 msgid "Open in current tab"
 msgstr "현재 탭에서 열기"
 
+msgid "Open in Default App"
+msgstr "기본 앱에서 열기"
+
 msgid "Open in diff"
 msgstr "차이에서 열기"
 
@@ -11400,6 +11415,9 @@ msgstr "워크스페이스 빠른 생성"
 
 msgid "Quick feedback"
 msgstr "빠른 피드백"
+
+msgid "Quick Look"
+msgstr "훑어보기"
 
 msgid "Quick Open File"
 msgstr "파일 빠른 열기"
@@ -13298,6 +13316,9 @@ msgstr "나와 공유됨"
 msgid "Shared with your organization"
 msgstr "조직과 공유됨"
 
+msgid "Sheet"
+msgstr "시트"
+
 msgid "Shift+click"
 msgstr "Shift+클릭"
 
@@ -13467,6 +13488,9 @@ msgstr "워크스페이스 활동 표시"
 
 msgid "Show workspaces of {projectName}"
 msgstr "{projectName}의 워크스페이스 표시"
+
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "{rowCount}행 중 {shownRows}행, {columnCount}열 중 {shownColumns}열을 표시합니다."
 
 msgid "Shown in launchers and this list."
 msgstr "실행기와 이 목록에 표시됩니다."
@@ -14994,8 +15018,14 @@ msgstr "이 일정에는 남은 실행이 없습니다."
 msgid "This schedule isn't valid."
 msgstr "이 일정은 유효하지 않습니다."
 
+msgid "This sheet is empty."
+msgstr "이 시트는 비어 있습니다."
+
 msgid "This slug is already taken"
 msgstr "이미 사용 중인 슬러그입니다"
+
+msgid "This spreadsheet could not be read."
+msgstr "이 스프레드시트를 읽을 수 없습니다."
 
 msgid "This subagent can't move to the background now"
 msgstr "이 서브 에이전트는 지금 백그라운드로 옮길 수 없습니다"
@@ -15072,6 +15102,9 @@ msgstr "스테이징되지 않은 수정 사항을 모두 되돌리고 추적되
 
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "스테이징된 변경 사항을 모두 스테이징 해제하고 되돌립니다. 스테이징된 새 파일은 삭제됩니다. 되돌릴 수 없습니다."
+
+msgid "This workbook has no sheets."
+msgstr "이 통합 문서에는 시트가 없습니다."
 
 msgid "This workspace"
 msgstr "이 워크스페이스"

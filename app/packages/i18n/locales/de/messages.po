@@ -3901,6 +3901,9 @@ msgstr "In Entwurf umwandeln"
 msgid "Converting to draft…"
 msgstr "Wird in Entwurf umgewandelt…"
 
+msgid "Converting with LibreOffice…"
+msgstr "Wird mit LibreOffice konvertiert …"
+
 msgid "cookies and site data"
 msgstr "Cookies und Websitedaten"
 
@@ -4157,6 +4160,9 @@ msgstr "Plugins konnten nicht geladen werden. Prüfe deine Verbindung und versuc
 
 msgid "Could not open {name}"
 msgstr "{name} konnte nicht geöffnet werden"
+
+msgid "Could not open the file"
+msgstr "Datei konnte nicht geöffnet werden"
 
 msgid "Could not open the project folder: {reason}"
 msgstr "Projektordner konnte nicht geöffnet werden: {reason}"
@@ -7559,6 +7565,9 @@ msgstr "Installiere Git und komm dann zurück."
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI installieren"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Installiere LibreOffice, um eine Vorschau dieser Datei hier zu sehen. Bis dahin öffne sie in der Übersicht oder in ihrer Standard-App."
+
 msgid "Install on your iPhone"
 msgstr "Auf deinem iPhone installieren"
 
@@ -8071,6 +8080,9 @@ msgstr "Erlaubt deiner Organisation, Repositories aufzulisten und zu klonen"
 
 msgid "Letter spacing (px)"
 msgstr "Zeichenabstand (px)"
+
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice konnte diese Datei nicht konvertieren."
 
 msgid "License"
 msgstr "Lizenz"
@@ -10229,6 +10241,9 @@ msgstr "Im Änderungsbereich öffnen"
 msgid "Open in current tab"
 msgstr "Im aktuellen Tab öffnen"
 
+msgid "Open in Default App"
+msgstr "In Standard-App öffnen"
+
 msgid "Open in diff"
 msgstr "Im Diff öffnen"
 
@@ -11400,6 +11415,9 @@ msgstr "Arbeitsbereich schnell erstellen"
 
 msgid "Quick feedback"
 msgstr "Schnelles Feedback"
+
+msgid "Quick Look"
+msgstr "Übersicht"
 
 msgid "Quick Open File"
 msgstr "Datei schnell öffnen"
@@ -13298,6 +13316,9 @@ msgstr "Mit mir geteilt"
 msgid "Shared with your organization"
 msgstr "Mit deiner Organisation geteilt"
 
+msgid "Sheet"
+msgstr "Tabelle"
+
 msgid "Shift+click"
 msgstr "Umschalt+Klick"
 
@@ -13467,6 +13488,9 @@ msgstr "Arbeitsbereichsaktivität anzeigen"
 
 msgid "Show workspaces of {projectName}"
 msgstr "Arbeitsbereiche von {projectName} anzeigen"
+
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "{shownRows} von {rowCount} Zeilen und {shownColumns} von {columnCount} Spalten werden angezeigt."
 
 msgid "Shown in launchers and this list."
 msgstr "Wird in Startern und in dieser Liste angezeigt."
@@ -14994,8 +15018,14 @@ msgstr "Dieser Zeitplan hat keine weiteren Durchläufe."
 msgid "This schedule isn't valid."
 msgstr "Dieser Zeitplan ist ungültig."
 
+msgid "This sheet is empty."
+msgstr "Diese Tabelle ist leer."
+
 msgid "This slug is already taken"
 msgstr "Dieser Slug ist bereits vergeben"
+
+msgid "This spreadsheet could not be read."
+msgstr "Diese Tabelle konnte nicht gelesen werden."
 
 msgid "This subagent can't move to the background now"
 msgstr "Dieser Subagent kann gerade nicht in den Hintergrund verschoben werden"
@@ -15072,6 +15102,9 @@ msgstr "Damit werden alle nicht gestageden Änderungen zurückgesetzt und nicht 
 
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Damit werden alle gestageden Änderungen aus dem Index genommen und zurückgesetzt. Gestagede neue Dateien werden gelöscht. Das lässt sich nicht rückgängig machen."
+
+msgid "This workbook has no sheets."
+msgstr "Diese Arbeitsmappe hat keine Tabellen."
 
 msgid "This workspace"
 msgstr "Dieser Arbeitsbereich"

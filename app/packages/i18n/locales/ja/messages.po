@@ -3901,6 +3901,9 @@ msgstr "ドラフトに変換"
 msgid "Converting to draft…"
 msgstr "ドラフトに変換しています…"
 
+msgid "Converting with LibreOffice…"
+msgstr "LibreOffice で変換しています…"
+
 msgid "cookies and site data"
 msgstr "Cookieとサイトデータ"
 
@@ -4157,6 +4160,9 @@ msgstr "プラグインを読み込めませんでした。接続を確認して
 
 msgid "Could not open {name}"
 msgstr "{name} を開けませんでした"
+
+msgid "Could not open the file"
+msgstr "ファイルを開けませんでした"
 
 msgid "Could not open the project folder: {reason}"
 msgstr "プロジェクトフォルダーを開けませんでした: {reason}"
@@ -7559,6 +7565,9 @@ msgstr "Gitをインストールしてから、ここに戻ってきてくださ
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI をインストール"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "ここでこのファイルをプレビューするには LibreOffice をインストールしてください。それまではクイックルックまたは既定のアプリで開いてください。"
+
 msgid "Install on your iPhone"
 msgstr "iPhoneにインストール"
 
@@ -8071,6 +8080,9 @@ msgstr "組織がリポジトリを一覧表示してクローンできるよう
 
 msgid "Letter spacing (px)"
 msgstr "字間 (px)"
+
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice でこのファイルを変換できませんでした。"
 
 msgid "License"
 msgstr "ライセンス"
@@ -10229,6 +10241,9 @@ msgstr "変更ペインで開く"
 msgid "Open in current tab"
 msgstr "現在のタブで開く"
 
+msgid "Open in Default App"
+msgstr "既定のアプリで開く"
+
 msgid "Open in diff"
 msgstr "差分で開く"
 
@@ -11400,6 +11415,9 @@ msgstr "ワークスペースをクイック作成"
 
 msgid "Quick feedback"
 msgstr "クイックフィードバック"
+
+msgid "Quick Look"
+msgstr "クイックルック"
 
 msgid "Quick Open File"
 msgstr "ファイルをクイックオープン"
@@ -13298,6 +13316,9 @@ msgstr "共有アイテム"
 msgid "Shared with your organization"
 msgstr "組織で共有"
 
+msgid "Sheet"
+msgstr "シート"
+
 msgid "Shift+click"
 msgstr "Shift+クリック"
 
@@ -13467,6 +13488,9 @@ msgstr "ワークスペースのアクティビティを表示"
 
 msgid "Show workspaces of {projectName}"
 msgstr "{projectName} のワークスペースを表示"
+
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "{rowCount} 行中 {shownRows} 行、{columnCount} 列中 {shownColumns} 列を表示しています。"
 
 msgid "Shown in launchers and this list."
 msgstr "ランチャーとこの一覧に表示されます。"
@@ -14994,8 +15018,14 @@ msgstr "このスケジュールには残りの実行がありません。"
 msgid "This schedule isn't valid."
 msgstr "このスケジュールは無効です。"
 
+msgid "This sheet is empty."
+msgstr "このシートは空です。"
+
 msgid "This slug is already taken"
 msgstr "このスラッグは使用済みです"
+
+msgid "This spreadsheet could not be read."
+msgstr "このスプレッドシートを読み込めませんでした。"
 
 msgid "This subagent can't move to the background now"
 msgstr "このサブエージェントは今はバックグラウンドに移動できません"
@@ -15072,6 +15102,9 @@ msgstr "未ステージの変更をすべて元に戻し、追跡されていな
 
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "ステージ済みの変更をすべてステージ解除して元に戻します。ステージ済みの新規ファイルは削除されます。元に戻せません。"
+
+msgid "This workbook has no sheets."
+msgstr "このブックにはシートがありません。"
 
 msgid "This workspace"
 msgstr "このワークスペース"

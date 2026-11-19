@@ -3901,6 +3901,9 @@ msgstr "Převést na koncept"
 msgid "Converting to draft…"
 msgstr "Převádí se na koncept…"
 
+msgid "Converting with LibreOffice…"
+msgstr "Převádění pomocí LibreOffice…"
+
 msgid "cookies and site data"
 msgstr "cookies a data webů"
 
@@ -4157,6 +4160,9 @@ msgstr "Pluginy se nepodařilo načíst. Zkontrolujte připojení a zkuste to zn
 
 msgid "Could not open {name}"
 msgstr "{name} se nepodařilo otevřít"
+
+msgid "Could not open the file"
+msgstr "Soubor nelze otevřít"
 
 msgid "Could not open the project folder: {reason}"
 msgstr "Složku projektu nelze otevřít: {reason}"
@@ -7559,6 +7565,9 @@ msgstr "Nainstalujte Git a pak se sem vraťte."
 msgid "Install GitHub CLI"
 msgstr "Nainstalovat GitHub CLI"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Nainstalujte LibreOffice, abyste mohli zobrazit náhled tohoto souboru zde. Do té doby jej otevřete v Rychlém náhledu nebo ve výchozí aplikaci."
+
 msgid "Install on your iPhone"
 msgstr "Nainstalujte na iPhone"
 
@@ -8071,6 +8080,9 @@ msgstr "Umožňuje organizaci vypisovat a klonovat repozitáře"
 
 msgid "Letter spacing (px)"
 msgstr "Rozestup písmen (px)"
+
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice tento soubor nedokázal převést."
 
 msgid "License"
 msgstr "Licence"
@@ -10229,6 +10241,9 @@ msgstr "Otevřít v panelu Změny"
 msgid "Open in current tab"
 msgstr "Otevřít v aktuální kartě"
 
+msgid "Open in Default App"
+msgstr "Otevřít ve výchozí aplikaci"
+
 msgid "Open in diff"
 msgstr "Otevřít v diffu"
 
@@ -11400,6 +11415,9 @@ msgstr "Rychle vytvořit pracovní prostor"
 
 msgid "Quick feedback"
 msgstr "Rychlá zpětná vazba"
+
+msgid "Quick Look"
+msgstr "Rychlý náhled"
 
 msgid "Quick Open File"
 msgstr "Rychle otevřít soubor"
@@ -13298,6 +13316,9 @@ msgstr "Sdíleno se mnou"
 msgid "Shared with your organization"
 msgstr "Sdíleno s vaší organizací"
 
+msgid "Sheet"
+msgstr "List"
+
 msgid "Shift+click"
 msgstr "Shift+kliknutí"
 
@@ -13467,6 +13488,9 @@ msgstr "Zobrazit aktivitu pracovního prostoru"
 
 msgid "Show workspaces of {projectName}"
 msgstr "Zobrazit pracovní prostory projektu {projectName}"
+
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "Zobrazeno {shownRows} z {rowCount} řádků a {shownColumns} z {columnCount} sloupců."
 
 msgid "Shown in launchers and this list."
 msgstr "Zobrazuje se ve spouštěčích a v tomto seznamu."
@@ -14994,8 +15018,14 @@ msgstr "Tento plán už nemá žádná další spuštění."
 msgid "This schedule isn't valid."
 msgstr "Tento plán není platný."
 
+msgid "This sheet is empty."
+msgstr "Tento list je prázdný."
+
 msgid "This slug is already taken"
 msgstr "Tento slug je již obsazený"
+
+msgid "This spreadsheet could not be read."
+msgstr "Tuto tabulku nelze přečíst."
 
 msgid "This subagent can't move to the background now"
 msgstr "Tento subagent se teď nedá přesunout na pozadí"
@@ -15072,6 +15102,9 @@ msgstr "Tímto se vrátí všechny nepřipravené úpravy a smažou se nesledova
 
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Tímto zrušíte přípravu a vrátíte všechny připravené změny. Připravené nové soubory budou smazány. Tuto akci nelze vrátit zpět."
+
+msgid "This workbook has no sheets."
+msgstr "Tento sešit nemá žádné listy."
 
 msgid "This workspace"
 msgstr "Tento pracovní prostor"

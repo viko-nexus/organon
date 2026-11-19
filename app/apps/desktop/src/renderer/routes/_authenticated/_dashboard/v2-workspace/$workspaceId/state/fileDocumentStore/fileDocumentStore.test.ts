@@ -426,3 +426,32 @@ test("a replacement arriving from the old path after a move is still detected", 
 	expect(f.doc.content).toMatchObject({ value: "edited" });
 	await f.cleanup();
 });
+
+test("a workbook is read as bytes so the sheet view gets the real file", async () => {
+	const encodings: Array<string | undefined> = [];
+	const client = {
+		filesystem: {
+			readFile: {
+				query: async (input: { encoding?: string }) => {
+					encodings.push(input.encoding);
+					return {
+						kind: "bytes",
+						content: "UEsDBA==",
+						revision: "revision-1",
+						byteLength: 4,
+					};
+				},
+			},
+		},
+	} as unknown as Parameters<typeof acquireDocument>[2];
+	const workspaceId = crypto.randomUUID();
+	const path = "/workspace/docs/BoQ R0.xlsx";
+	const doc = acquireDocument(workspaceId, path, client);
+	await Promise.resolve();
+	await Promise.resolve();
+
+	expect(encodings).toEqual([undefined]);
+	expect(doc.isBinary).toBe(true);
+	expect(doc.content.kind).toBe("bytes");
+	releaseDocument(workspaceId, path);
+});

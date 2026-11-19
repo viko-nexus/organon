@@ -3901,6 +3901,9 @@ msgstr "Ubah menjadi draf"
 msgid "Converting to draft…"
 msgstr "Mengubah menjadi draf…"
 
+msgid "Converting with LibreOffice…"
+msgstr "Mengonversi dengan LibreOffice…"
+
 msgid "cookies and site data"
 msgstr "cookie dan data situs"
 
@@ -4157,6 +4160,9 @@ msgstr "Tidak dapat memuat plugin. Periksa koneksi Anda dan coba lagi."
 
 msgid "Could not open {name}"
 msgstr "Tidak bisa membuka {name}"
+
+msgid "Could not open the file"
+msgstr "Tidak dapat membuka file"
 
 msgid "Could not open the project folder: {reason}"
 msgstr "Gagal membuka folder project: {reason}"
@@ -7559,6 +7565,9 @@ msgstr "Instal Git, lalu kembali ke sini."
 msgid "Install GitHub CLI"
 msgstr "Pasang GitHub CLI"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Pasang LibreOffice untuk melihat pratinjau file ini di sini. Sementara itu, buka dengan Lihat Cepat atau aplikasi bawaannya."
+
 msgid "Install on your iPhone"
 msgstr "Instal di iPhone Anda"
 
@@ -8071,6 +8080,9 @@ msgstr "Memungkinkan organisasi Anda menampilkan dan mengkloning repositori"
 
 msgid "Letter spacing (px)"
 msgstr "Jarak huruf (px)"
+
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice tidak dapat mengonversi file ini."
 
 msgid "License"
 msgstr "Lisensi"
@@ -10229,6 +10241,9 @@ msgstr "Buka di panel Perubahan"
 msgid "Open in current tab"
 msgstr "Buka di tab saat ini"
 
+msgid "Open in Default App"
+msgstr "Buka di Aplikasi Bawaan"
+
 msgid "Open in diff"
 msgstr "Buka di diff"
 
@@ -11400,6 +11415,9 @@ msgstr "Buat Workspace Cepat"
 
 msgid "Quick feedback"
 msgstr "Masukan cepat"
+
+msgid "Quick Look"
+msgstr "Lihat Cepat"
 
 msgid "Quick Open File"
 msgstr "Buka File Cepat"
@@ -13298,6 +13316,9 @@ msgstr "Dibagikan dengan saya"
 msgid "Shared with your organization"
 msgstr "Dibagikan dengan organisasi Anda"
 
+msgid "Sheet"
+msgstr "Lembar"
+
 msgid "Shift+click"
 msgstr "Shift+klik"
 
@@ -13467,6 +13488,9 @@ msgstr "Tampilkan aktivitas workspace"
 
 msgid "Show workspaces of {projectName}"
 msgstr "Tampilkan workspace {projectName}"
+
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "Menampilkan {shownRows} dari {rowCount} baris dan {shownColumns} dari {columnCount} kolom."
 
 msgid "Shown in launchers and this list."
 msgstr "Ditampilkan di peluncur dan daftar ini."
@@ -14994,8 +15018,14 @@ msgstr "Jadwal ini tidak lagi memiliki eksekusi tersisa."
 msgid "This schedule isn't valid."
 msgstr "Jadwal ini tidak valid."
 
+msgid "This sheet is empty."
+msgstr "Lembar ini kosong."
+
 msgid "This slug is already taken"
 msgstr "Slug ini sudah dipakai"
+
+msgid "This spreadsheet could not be read."
+msgstr "Spreadsheet ini tidak dapat dibaca."
 
 msgid "This subagent can't move to the background now"
 msgstr "Subagen ini tidak bisa dipindahkan ke latar belakang sekarang"
@@ -15072,6 +15102,9 @@ msgstr "Ini akan mengembalikan semua modifikasi yang belum di-stage dan menghapu
 
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Ini akan meng-unstage dan mengembalikan semua perubahan yang di-stage. File baru yang di-stage akan dihapus. Ini tidak bisa dibatalkan."
+
+msgid "This workbook has no sheets."
+msgstr "Workbook ini tidak memiliki lembar."
 
 msgid "This workspace"
 msgstr "Workspace ini"

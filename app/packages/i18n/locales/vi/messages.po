@@ -3901,6 +3901,9 @@ msgstr "Chuyển thành bản nháp"
 msgid "Converting to draft…"
 msgstr "Đang chuyển thành bản nháp…"
 
+msgid "Converting with LibreOffice…"
+msgstr "Đang chuyển đổi bằng LibreOffice…"
+
 msgid "cookies and site data"
 msgstr "cookie và dữ liệu trang"
 
@@ -4157,6 +4160,9 @@ msgstr "Không tải được plugin. Hãy kiểm tra kết nối và thử lạ
 
 msgid "Could not open {name}"
 msgstr "Không thể mở {name}"
+
+msgid "Could not open the file"
+msgstr "Không thể mở tệp"
 
 msgid "Could not open the project folder: {reason}"
 msgstr "Không mở được thư mục dự án: {reason}"
@@ -7559,6 +7565,9 @@ msgstr "Hãy cài đặt Git, rồi quay lại đây."
 msgid "Install GitHub CLI"
 msgstr "Cài đặt GitHub CLI"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Cài đặt LibreOffice để xem trước tệp này tại đây. Trong lúc chờ, hãy mở tệp bằng Xem nhanh hoặc ứng dụng mặc định."
+
 msgid "Install on your iPhone"
 msgstr "Cài đặt trên iPhone"
 
@@ -8071,6 +8080,9 @@ msgstr "Cho phép tổ chức của bạn liệt kê và clone repository"
 
 msgid "Letter spacing (px)"
 msgstr "Giãn cách chữ (px)"
+
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice không thể chuyển đổi tệp này."
 
 msgid "License"
 msgstr "Giấy phép"
@@ -10229,6 +10241,9 @@ msgstr "Mở trong khung Thay đổi"
 msgid "Open in current tab"
 msgstr "Mở ở tab hiện tại"
 
+msgid "Open in Default App"
+msgstr "Mở bằng ứng dụng mặc định"
+
 msgid "Open in diff"
 msgstr "Mở trong diff"
 
@@ -11400,6 +11415,9 @@ msgstr "Tạo nhanh workspace"
 
 msgid "Quick feedback"
 msgstr "Phản hồi nhanh"
+
+msgid "Quick Look"
+msgstr "Xem nhanh"
 
 msgid "Quick Open File"
 msgstr "Mở nhanh tệp"
@@ -13298,6 +13316,9 @@ msgstr "Được chia sẻ với tôi"
 msgid "Shared with your organization"
 msgstr "Chia sẻ với tổ chức của bạn"
 
+msgid "Sheet"
+msgstr "Trang tính"
+
 msgid "Shift+click"
 msgstr "Shift+nhấp"
 
@@ -13467,6 +13488,9 @@ msgstr "Hiện hoạt động của workspace"
 
 msgid "Show workspaces of {projectName}"
 msgstr "Hiện các không gian làm việc của {projectName}"
+
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "Đang hiển thị {shownRows}/{rowCount} hàng và {shownColumns}/{columnCount} cột."
 
 msgid "Shown in launchers and this list."
 msgstr "Hiển thị trong trình khởi chạy và danh sách này."
@@ -14994,8 +15018,14 @@ msgstr "Lịch này không còn lần chạy nào."
 msgid "This schedule isn't valid."
 msgstr "Lịch này không hợp lệ."
 
+msgid "This sheet is empty."
+msgstr "Trang tính này trống."
+
 msgid "This slug is already taken"
 msgstr "Slug này đã có người dùng"
+
+msgid "This spreadsheet could not be read."
+msgstr "Không thể đọc bảng tính này."
 
 msgid "This subagent can't move to the background now"
 msgstr "Không thể chuyển agent con này sang chạy nền lúc này"
@@ -15072,6 +15102,9 @@ msgstr "Thao tác này sẽ hoàn nguyên mọi chỉnh sửa chưa stage và x�
 
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Thao tác này sẽ bỏ stage và hoàn nguyên toàn bộ thay đổi đã stage. Các tệp mới đã stage sẽ bị xóa. Không thể hoàn tác."
+
+msgid "This workbook has no sheets."
+msgstr "Sổ làm việc này không có trang tính."
 
 msgid "This workspace"
 msgstr "Workspace này"

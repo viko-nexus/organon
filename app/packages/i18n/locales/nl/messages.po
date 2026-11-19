@@ -3901,6 +3901,9 @@ msgstr "Omzetten naar concept"
 msgid "Converting to draft…"
 msgstr "Omzetten naar concept…"
 
+msgid "Converting with LibreOffice…"
+msgstr "Converteren met LibreOffice…"
+
 msgid "cookies and site data"
 msgstr "cookies en sitegegevens"
 
@@ -4157,6 +4160,9 @@ msgstr "Plugins konden niet worden geladen. Controleer je verbinding en probeer 
 
 msgid "Could not open {name}"
 msgstr "Kan {name} niet openen"
+
+msgid "Could not open the file"
+msgstr "Kan het bestand niet openen"
 
 msgid "Could not open the project folder: {reason}"
 msgstr "Kan de projectmap niet openen: {reason}"
@@ -7559,6 +7565,9 @@ msgstr "Installeer Git en kom dan terug."
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI installeren"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Installeer LibreOffice om dit bestand hier te bekijken. Open het tot die tijd met Snelle weergave of de standaardapp."
+
 msgid "Install on your iPhone"
 msgstr "Installeer op je iPhone"
 
@@ -8071,6 +8080,9 @@ msgstr "Laat je organisatie repositories weergeven en klonen"
 
 msgid "Letter spacing (px)"
 msgstr "Letterafstand (px)"
+
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice kon dit bestand niet converteren."
 
 msgid "License"
 msgstr "Licentie"
@@ -10229,6 +10241,9 @@ msgstr "Openen in paneel Wijzigingen"
 msgid "Open in current tab"
 msgstr "Openen in huidig tabblad"
 
+msgid "Open in Default App"
+msgstr "Openen in standaardapp"
+
 msgid "Open in diff"
 msgstr "Openen in diff"
 
@@ -11400,6 +11415,9 @@ msgstr "Werkruimte snel aanmaken"
 
 msgid "Quick feedback"
 msgstr "Snelle feedback"
+
+msgid "Quick Look"
+msgstr "Snelle weergave"
 
 msgid "Quick Open File"
 msgstr "Bestand snel openen"
@@ -13298,6 +13316,9 @@ msgstr "Gedeeld met mij"
 msgid "Shared with your organization"
 msgstr "Gedeeld met je organisatie"
 
+msgid "Sheet"
+msgstr "Blad"
+
 msgid "Shift+click"
 msgstr "Shift+klik"
 
@@ -13467,6 +13488,9 @@ msgstr "Werkruimteactiviteit tonen"
 
 msgid "Show workspaces of {projectName}"
 msgstr "Werkruimten van {projectName} tonen"
+
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "{shownRows} van {rowCount} rijen en {shownColumns} van {columnCount} kolommen worden weergegeven."
 
 msgid "Shown in launchers and this list."
 msgstr "Wordt getoond in launchers en in deze lijst."
@@ -14994,8 +15018,14 @@ msgstr "Dit schema heeft geen uitvoeringen meer."
 msgid "This schedule isn't valid."
 msgstr "Dit schema is niet geldig."
 
+msgid "This sheet is empty."
+msgstr "Dit blad is leeg."
+
 msgid "This slug is already taken"
 msgstr "Deze slug is al bezet"
+
+msgid "This spreadsheet could not be read."
+msgstr "Dit spreadsheet kan niet worden gelezen."
 
 msgid "This subagent can't move to the background now"
 msgstr "Deze subagent kan nu niet naar de achtergrond"
@@ -15072,6 +15102,9 @@ msgstr "Hiermee worden alle niet-gestagede wijzigingen teruggedraaid en niet-get
 
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Hiermee worden alle gestagede wijzigingen ge-unstaged en teruggedraaid. Gestagede nieuwe bestanden worden verwijderd. Dit kan niet ongedaan worden gemaakt."
+
+msgid "This workbook has no sheets."
+msgstr "Deze werkmap heeft geen bladen."
 
 msgid "This workspace"
 msgstr "Deze werkruimte"

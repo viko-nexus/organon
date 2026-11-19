@@ -3901,6 +3901,9 @@ msgstr "轉為草稿"
 msgid "Converting to draft…"
 msgstr "正在轉為草稿…"
 
+msgid "Converting with LibreOffice…"
+msgstr "正在使用 LibreOffice 轉換…"
+
 msgid "cookies and site data"
 msgstr "Cookie和站點資料"
 
@@ -4157,6 +4160,9 @@ msgstr "無法載入外掛。請檢查連線後再試一次。"
 
 msgid "Could not open {name}"
 msgstr "無法開啟 {name}"
+
+msgid "Could not open the file"
+msgstr "無法開啟檔案"
 
 msgid "Could not open the project folder: {reason}"
 msgstr "無法開啟專案資料夾：{reason}"
@@ -7559,6 +7565,9 @@ msgstr "請先安裝 Git，然後回到這裡。"
 msgid "Install GitHub CLI"
 msgstr "安裝 GitHub CLI"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "安裝 LibreOffice 後即可在此預覽此檔案。在此之前，請用快速查看或預設 App 開啟。"
+
 msgid "Install on your iPhone"
 msgstr "在 iPhone 上安裝"
 
@@ -8071,6 +8080,9 @@ msgstr "讓你的組織能列出並複製儲存庫"
 
 msgid "Letter spacing (px)"
 msgstr "字間距（px）"
+
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice 無法轉換此檔案。"
 
 msgid "License"
 msgstr "授權"
@@ -10229,6 +10241,9 @@ msgstr "在「改動」面板中開啟"
 msgid "Open in current tab"
 msgstr "在目前分頁開啟"
 
+msgid "Open in Default App"
+msgstr "在預設 App 中開啟"
+
 msgid "Open in diff"
 msgstr "在差異檢視中開啟"
 
@@ -11400,6 +11415,9 @@ msgstr "快速建立工作區"
 
 msgid "Quick feedback"
 msgstr "快速回饋"
+
+msgid "Quick Look"
+msgstr "快速查看"
 
 msgid "Quick Open File"
 msgstr "快速開啟檔案"
@@ -13298,6 +13316,9 @@ msgstr "與我共用"
 msgid "Shared with your organization"
 msgstr "與你的組織共享"
 
+msgid "Sheet"
+msgstr "工作表"
+
 msgid "Shift+click"
 msgstr "Shift+點選"
 
@@ -13467,6 +13488,9 @@ msgstr "顯示工作區動態"
 
 msgid "Show workspaces of {projectName}"
 msgstr "顯示 {projectName} 的工作區"
+
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "顯示 {rowCount} 列中的 {shownRows} 列、{columnCount} 欄中的 {shownColumns} 欄。"
 
 msgid "Shown in launchers and this list."
 msgstr "會顯示在啟動器和此列表中。"
@@ -14994,8 +15018,14 @@ msgstr "此計劃已沒有剩餘的執行。"
 msgid "This schedule isn't valid."
 msgstr "此計劃無效。"
 
+msgid "This sheet is empty."
+msgstr "此工作表是空的。"
+
 msgid "This slug is already taken"
 msgstr "此slug已被佔用"
+
+msgid "This spreadsheet could not be read."
+msgstr "無法讀取此試算表。"
 
 msgid "This subagent can't move to the background now"
 msgstr "此子代理程式目前無法移到背景"
@@ -15072,6 +15102,9 @@ msgstr "這將還原所有未暫存的修改並刪除未追蹤的檔案。此操
 
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "這將取消暫存並還原所有已暫存的更改。已暫存的新檔案將被刪除。此操作無法復原。"
+
+msgid "This workbook has no sheets."
+msgstr "此活頁簿沒有工作表。"
 
 msgid "This workspace"
 msgstr "此工作區"

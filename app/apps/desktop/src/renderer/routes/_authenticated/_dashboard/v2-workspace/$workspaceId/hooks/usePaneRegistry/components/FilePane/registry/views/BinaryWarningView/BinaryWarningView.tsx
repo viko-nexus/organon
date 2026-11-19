@@ -1,10 +1,10 @@
 import { Trans } from "@lingui/react/macro";
 import { Button } from "@organon/ui/button";
+import { DocumentActions } from "../../../components/DocumentActions";
 import type { ViewProps } from "../../types";
 
 export function BinaryWarningView({ filePath, onForceView }: ViewProps) {
 	const name = filePath.split(/[/\\]/).pop() ?? filePath;
-
 	return (
 		<div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">
 			<div className="text-sm font-medium">{name}</div>
@@ -14,9 +14,12 @@ export function BinaryWarningView({ filePath, onForceView }: ViewProps) {
 					output or freeze the editor for large files.
 				</Trans>
 			</div>
-			<Button variant="outline" size="sm" onClick={() => onForceView("code")}>
-				<Trans>Open Anyway</Trans>
-			</Button>
+			<div className="flex flex-wrap items-center justify-center gap-1.5">
+				<DocumentActions filePath={filePath} />
+				<Button variant="outline" size="sm" onClick={() => onForceView("code")}>
+					<Trans>Open Anyway</Trans>
+				</Button>
+			</div>
 		</div>
 	);
 }

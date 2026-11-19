@@ -3901,6 +3901,9 @@ msgstr "Перевести в черновик"
 msgid "Converting to draft…"
 msgstr "Перевод в черновик…"
 
+msgid "Converting with LibreOffice…"
+msgstr "Преобразование с помощью LibreOffice…"
+
 msgid "cookies and site data"
 msgstr "cookies и данные сайтов"
 
@@ -4157,6 +4160,9 @@ msgstr "Не удалось загрузить плагины. Проверьт�
 
 msgid "Could not open {name}"
 msgstr "Не удалось открыть {name}"
+
+msgid "Could not open the file"
+msgstr "Не удалось открыть файл"
 
 msgid "Could not open the project folder: {reason}"
 msgstr "Не удалось открыть папку проекта: {reason}"
@@ -7559,6 +7565,9 @@ msgstr "Установите Git и вернитесь сюда."
 msgid "Install GitHub CLI"
 msgstr "Установить GitHub CLI"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Установите LibreOffice, чтобы просматривать этот файл здесь. А пока откройте его в Быстром просмотре или в приложении по умолчанию."
+
 msgid "Install on your iPhone"
 msgstr "Установите на iPhone"
 
@@ -8071,6 +8080,9 @@ msgstr "Позволяет организации видеть и клониро
 
 msgid "Letter spacing (px)"
 msgstr "Межбуквенный интервал (px)"
+
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice не удалось преобразовать этот файл."
 
 msgid "License"
 msgstr "Лицензия"
@@ -10229,6 +10241,9 @@ msgstr "Открыть в панели изменений"
 msgid "Open in current tab"
 msgstr "Открыть в текущей вкладке"
 
+msgid "Open in Default App"
+msgstr "Открыть в приложении по умолчанию"
+
 msgid "Open in diff"
 msgstr "Открыть в diff"
 
@@ -11400,6 +11415,9 @@ msgstr "Быстро создать рабочую область"
 
 msgid "Quick feedback"
 msgstr "Быстрый отзыв"
+
+msgid "Quick Look"
+msgstr "Быстрый просмотр"
 
 msgid "Quick Open File"
 msgstr "Быстро открыть файл"
@@ -13298,6 +13316,9 @@ msgstr "Доступные мне"
 msgid "Shared with your organization"
 msgstr "Доступно вашей организации"
 
+msgid "Sheet"
+msgstr "Лист"
+
 msgid "Shift+click"
 msgstr "Shift+клик"
 
@@ -13467,6 +13488,9 @@ msgstr "Показать активность рабочего простран�
 
 msgid "Show workspaces of {projectName}"
 msgstr "Показать рабочие пространства {projectName}"
+
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "Показано строк: {shownRows} из {rowCount}, столбцов: {shownColumns} из {columnCount}."
 
 msgid "Shown in launchers and this list."
 msgstr "Показывается в запускалках и в этом списке."
@@ -14994,8 +15018,14 @@ msgstr "В этом расписании больше нет запусков."
 msgid "This schedule isn't valid."
 msgstr "Это расписание недействительно."
 
+msgid "This sheet is empty."
+msgstr "Этот лист пуст."
+
 msgid "This slug is already taken"
 msgstr "Этот slug уже занят"
+
+msgid "This spreadsheet could not be read."
+msgstr "Не удалось прочитать эту таблицу."
 
 msgid "This subagent can't move to the background now"
 msgstr "Этого субагента сейчас нельзя перевести в фон"
@@ -15072,6 +15102,9 @@ msgstr "Это откатит все непроиндексированные и
 
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Это снимет индексацию и откатит все проиндексированные изменения. Проиндексированные новые файлы будут удалены. Отменить нельзя."
+
+msgid "This workbook has no sheets."
+msgstr "В этой книге нет листов."
 
 msgid "This workspace"
 msgstr "Эта рабочая область"

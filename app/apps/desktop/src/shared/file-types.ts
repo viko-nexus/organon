@@ -72,6 +72,41 @@ const IMAGE_MIME_TYPE_EXTENSIONS: Record<string, string> = {
 /** Markdown extensions */
 const MARKDOWN_EXTENSIONS = new Set(["md", "markdown", "mdx"]);
 
+/** Workbook formats the spreadsheet view parses */
+const SPREADSHEET_EXTENSIONS = new Set(["xlsx", "xlsm", "xlsb", "xls", "ods"]);
+
+/** Text tables the spreadsheet view can also show */
+const DELIMITED_TEXT_EXTENSIONS = new Set(["csv", "tsv"]);
+
+/** Word, slide and ODF formats LibreOffice converts to PDF */
+const OFFICE_DOCUMENT_EXTENSIONS = new Set([
+	"doc",
+	"docm",
+	"docx",
+	"dot",
+	"dotx",
+	"odp",
+	"odt",
+	"pps",
+	"ppsx",
+	"ppt",
+	"pptm",
+	"pptx",
+	"rtf",
+]);
+
+export function isSpreadsheetFile(filePath: string): boolean {
+	return SPREADSHEET_EXTENSIONS.has(getFileExtension(filePath));
+}
+
+export function isDelimitedTextFile(filePath: string): boolean {
+	return DELIMITED_TEXT_EXTENSIONS.has(getFileExtension(filePath));
+}
+
+export function isOfficeDocumentFile(filePath: string): boolean {
+	return OFFICE_DOCUMENT_EXTENSIONS.has(getFileExtension(filePath));
+}
+
 /**
  * Checks if a file is a PDF based on extension
  */

@@ -3901,6 +3901,9 @@ msgstr "Taslağa dönüştür"
 msgid "Converting to draft…"
 msgstr "Taslağa dönüştürülüyor…"
 
+msgid "Converting with LibreOffice…"
+msgstr "LibreOffice ile dönüştürülüyor…"
+
 msgid "cookies and site data"
 msgstr "çerezler ve site verileri"
 
@@ -4157,6 +4160,9 @@ msgstr "Eklentiler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."
 
 msgid "Could not open {name}"
 msgstr "{name} açılamadı"
+
+msgid "Could not open the file"
+msgstr "Dosya açılamadı"
 
 msgid "Could not open the project folder: {reason}"
 msgstr "Proje klasörü açılamadı: {reason}"
@@ -7559,6 +7565,9 @@ msgstr "Git'i yükle, sonra buraya geri dön."
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI'yi yükle"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Bu dosyayı burada önizlemek için LibreOffice’i yükleyin. O zamana kadar Hızlı Bakış’ta veya varsayılan uygulamasında açın."
+
 msgid "Install on your iPhone"
 msgstr "iPhone’unuza yükleyin"
 
@@ -8071,6 +8080,9 @@ msgstr "Kuruluşunuzun depoları listelemesine ve klonlamasına izin verir"
 
 msgid "Letter spacing (px)"
 msgstr "Harf aralığı (px)"
+
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice bu dosyayı dönüştüremedi."
 
 msgid "License"
 msgstr "Lisans"
@@ -10229,6 +10241,9 @@ msgstr "Değişiklikler bölmesinde aç"
 msgid "Open in current tab"
 msgstr "Geçerli sekmede aç"
 
+msgid "Open in Default App"
+msgstr "Varsayılan uygulamada aç"
+
 msgid "Open in diff"
 msgstr "Farkta aç"
 
@@ -11400,6 +11415,9 @@ msgstr "Hızlı çalışma alanı oluştur"
 
 msgid "Quick feedback"
 msgstr "Hızlı geri bildirim"
+
+msgid "Quick Look"
+msgstr "Hızlı Bakış"
 
 msgid "Quick Open File"
 msgstr "Hızlı dosya aç"
@@ -13298,6 +13316,9 @@ msgstr "Benimle paylaşılanlar"
 msgid "Shared with your organization"
 msgstr "Kuruluşunuzla paylaşılır"
 
+msgid "Sheet"
+msgstr "Sayfa"
+
 msgid "Shift+click"
 msgstr "Shift+tık"
 
@@ -13467,6 +13488,9 @@ msgstr "Çalışma alanı etkinliğini göster"
 
 msgid "Show workspaces of {projectName}"
 msgstr "{projectName} çalışma alanlarını göster"
+
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "{rowCount} satırdan {shownRows} tanesi ve {columnCount} sütundan {shownColumns} tanesi gösteriliyor."
 
 msgid "Shown in launchers and this list."
 msgstr "Başlatıcılarda ve bu listede gösterilir."
@@ -14994,8 +15018,14 @@ msgstr "Bu zamanlamanın kalan çalıştırması yok."
 msgid "This schedule isn't valid."
 msgstr "Bu zamanlama geçerli değil."
 
+msgid "This sheet is empty."
+msgstr "Bu sayfa boş."
+
 msgid "This slug is already taken"
 msgstr "Bu slug zaten alınmış"
+
+msgid "This spreadsheet could not be read."
+msgstr "Bu elektronik tablo okunamadı."
 
 msgid "This subagent can't move to the background now"
 msgstr "Bu alt ajan şu anda arka plana taşınamıyor"
@@ -15072,6 +15102,9 @@ msgstr "Bu işlem, hazırlanmamış tüm değişiklikleri geri alır ve izlenmey
 
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Bu işlem, hazırlanmış tüm değişiklikleri hazırlıktan çıkarır ve geri alır. Hazırlanmış yeni dosyalar silinir. Bu geri alınamaz."
+
+msgid "This workbook has no sheets."
+msgstr "Bu çalışma kitabında sayfa yok."
 
 msgid "This workspace"
 msgstr "Bu çalışma alanı"

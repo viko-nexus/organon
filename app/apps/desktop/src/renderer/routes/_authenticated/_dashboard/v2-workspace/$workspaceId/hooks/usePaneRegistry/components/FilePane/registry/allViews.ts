@@ -3,7 +3,12 @@ import { binaryWarningView } from "./views/BinaryWarningView";
 import { codeView } from "./views/CodeView";
 import { imageView } from "./views/ImageView";
 import { markdownPreviewView } from "./views/MarkdownPreviewView";
+import { officePdfView, spreadsheetPdfView } from "./views/OfficePdfView";
 import { pdfView } from "./views/PdfView";
+import {
+	delimitedTextSheetView,
+	spreadsheetView,
+} from "./views/SpreadsheetView";
 import { videoView } from "./views/VideoView";
 
 // Order is preserved as a stable tiebreaker for equal-priority views.
@@ -12,7 +17,11 @@ export const ALL_VIEWS: FileView[] = [
 	imageView,
 	videoView,
 	pdfView,
+	spreadsheetView,
+	officePdfView,
 	binaryWarningView,
 	markdownPreviewView,
 	codeView,
+	delimitedTextSheetView,
+	spreadsheetPdfView,
 ];

@@ -3895,6 +3895,9 @@ msgstr "Перетворити на чернетку"
 msgid "Converting to draft…"
 msgstr "Перетворення на чернетку…"
 
+msgid "Converting with LibreOffice…"
+msgstr "Перетворення за допомогою LibreOffice…"
+
 msgid "cookies and site data"
 msgstr "файли cookie та дані сайтів"
 
@@ -4151,6 +4154,9 @@ msgstr "Не вдалося завантажити плагіни. Переві�
 
 msgid "Could not open {name}"
 msgstr "Не вдалося відкрити {name}"
+
+msgid "Could not open the file"
+msgstr "Не вдалося відкрити файл"
 
 msgid "Could not open the project folder: {reason}"
 msgstr "Не вдалося відкрити теку проєкту: {reason}"
@@ -7553,6 +7559,9 @@ msgstr "Встановіть Git і поверніться сюди."
 msgid "Install GitHub CLI"
 msgstr "Встановити GitHub CLI"
 
+msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
+msgstr "Установіть LibreOffice, щоб переглядати цей файл тут. А поки відкрийте його у Швидкому перегляді або в програмі за замовчуванням."
+
 msgid "Install on your iPhone"
 msgstr "Встановити на iPhone"
 
@@ -8065,6 +8074,9 @@ msgstr "Дає вашій організації змогу переглядат
 
 msgid "Letter spacing (px)"
 msgstr "Міжлітерний інтервал (px)"
+
+msgid "LibreOffice could not convert this file."
+msgstr "LibreOffice не вдалося перетворити цей файл."
 
 msgid "License"
 msgstr "Ліцензія"
@@ -10223,6 +10235,9 @@ msgstr "Відкрити на панелі «Зміни»"
 msgid "Open in current tab"
 msgstr "Відкрити в поточній вкладці"
 
+msgid "Open in Default App"
+msgstr "Відкрити в програмі за замовчуванням"
+
 msgid "Open in diff"
 msgstr "Відкрити в diff"
 
@@ -11394,6 +11409,9 @@ msgstr "Швидко створити робочий простір"
 
 msgid "Quick feedback"
 msgstr "Швидкий відгук"
+
+msgid "Quick Look"
+msgstr "Швидкий перегляд"
 
 msgid "Quick Open File"
 msgstr "Швидко відкрити файл"
@@ -13292,6 +13310,9 @@ msgstr "Доступні мені"
 msgid "Shared with your organization"
 msgstr "Спільне з вашою організацією"
 
+msgid "Sheet"
+msgstr "Аркуш"
+
 msgid "Shift+click"
 msgstr "Shift+клацання"
 
@@ -13461,6 +13482,9 @@ msgstr "Показати активність робочого простору"
 
 msgid "Show workspaces of {projectName}"
 msgstr "Показати робочі простори {projectName}"
+
+msgid "Showing {shownRows} of {rowCount} rows and {shownColumns} of {columnCount} columns."
+msgstr "Показано рядків: {shownRows} з {rowCount}, стовпців: {shownColumns} з {columnCount}."
 
 msgid "Shown in launchers and this list."
 msgstr "Відображається в засобах запуску й у цьому списку."
@@ -14988,8 +15012,14 @@ msgstr "У цьому розкладі більше немає запусків.
 msgid "This schedule isn't valid."
 msgstr "Цей розклад недійсний."
 
+msgid "This sheet is empty."
+msgstr "Цей аркуш порожній."
+
 msgid "This slug is already taken"
 msgstr "Цей slug уже зайнятий"
+
+msgid "This spreadsheet could not be read."
+msgstr "Не вдалося прочитати цю електронну таблицю."
 
 msgid "This subagent can't move to the background now"
 msgstr "Цей субагент зараз не може перейти у фоновий режим"
@@ -15066,6 +15096,9 @@ msgstr "Це відкотить усі непроіндексовані змін
 
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Це зніме з індексу та відкотить усі проіндексовані зміни. Проіндексовані нові файли буде видалено. Цю дію неможливо скасувати."
+
+msgid "This workbook has no sheets."
+msgstr "У цій книзі немає аркушів."
 
 msgid "This workspace"
 msgstr "Цей робочий простір"
