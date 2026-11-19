@@ -1,5 +1,9 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { errorMessage } from "@organon/i18n/errors";
+import { Button } from "@organon/ui/button";
+import { toast } from "@organon/ui/sonner";
 import { useMemo } from "react";
+import { LuPencil } from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getBaseName } from "renderer/lib/pathBasename";
 import { decodeBase64 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/state/fileDocumentStore";
@@ -21,6 +25,15 @@ export function OfficePdfView({ document, filePath }: ViewProps) {
 		staleTime: 30_000,
 	});
 	const converterAvailable = status.data?.converterAvailable === true;
+	const { t } = useLingui();
+	// LibreOffice saves to the same file; the preview reconverts on its own.
+	const openInLibreOffice =
+		electronTrpc.documentPreview.openInLibreOffice.useMutation({
+			onError: (error) =>
+				toast.error(
+					errorMessage(error, t({ message: "Could not open LibreOffice" })),
+				),
+		});
 	const pdf = electronTrpc.documentPreview.toPdf.useQuery(
 		{ path: filePath, revision },
 		{
@@ -89,7 +102,15 @@ export function OfficePdfView({ document, filePath }: ViewProps) {
 					title={getBaseName(filePath)}
 				/>
 			</div>
-			<div className="flex justify-end border-t border-border px-2 py-1">
+			<div className="flex justify-end gap-1.5 border-t border-border px-2 py-1">
+				<Button
+					variant="ghost"
+					size="xs"
+					onClick={() => openInLibreOffice.mutate({ path: filePath })}
+				>
+					<LuPencil />
+					<Trans>Edit in LibreOffice</Trans>
+				</Button>
 				<DocumentActions filePath={filePath} compact />
 			</div>
 		</div>

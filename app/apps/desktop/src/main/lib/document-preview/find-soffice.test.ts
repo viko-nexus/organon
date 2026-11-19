@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { findSoffice } from "./find-soffice";
+import { findSoffice, libreOfficeOpenArgs } from "./find-soffice";
 
 const APP_BUNDLE = "/Applications/LibreOffice.app/Contents/MacOS/soffice";
 
@@ -50,5 +50,19 @@ describe("findSoffice", () => {
 				isExecutable: () => false,
 			}),
 		).toBeNull();
+	});
+});
+
+describe("libreOfficeOpenArgs", () => {
+	it("opens the file in the app bundle soffice belongs to", () => {
+		expect(libreOfficeOpenArgs(APP_BUNDLE, "/repo/docs/SPH copy.docx")).toEqual(
+			["-a", "/Applications/LibreOffice.app", "/repo/docs/SPH copy.docx"],
+		);
+	});
+
+	it("opens LibreOffice by name when soffice is a wrapper outside the bundle", () => {
+		expect(
+			libreOfficeOpenArgs("/opt/homebrew/bin/soffice", "/repo/a.pptx"),
+		).toEqual(["-a", "LibreOffice", "/repo/a.pptx"]);
 	});
 });

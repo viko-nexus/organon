@@ -4170,6 +4170,9 @@ msgstr "無法載入外掛。請檢查連線後再試一次。"
 msgid "Could not open {name}"
 msgstr "無法開啟 {name}"
 
+msgid "Could not open LibreOffice"
+msgstr "無法開啟 LibreOffice"
+
 msgid "Could not open the file"
 msgstr "無法開啟檔案"
 
@@ -5646,6 +5649,9 @@ msgstr "編輯環境變數"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "無需詢問即可編輯檔案；執行指令前詢問"
+
+msgid "Edit in LibreOffice"
+msgstr "在 LibreOffice 中編輯"
 
 msgid "Edit message"
 msgstr "編輯訊息"

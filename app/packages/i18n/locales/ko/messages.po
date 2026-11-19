@@ -4170,6 +4170,9 @@ msgstr "플러그인을 불러오지 못했습니다. 연결을 확인하고 다
 msgid "Could not open {name}"
 msgstr "{name}을(를) 열 수 없습니다"
 
+msgid "Could not open LibreOffice"
+msgstr "LibreOffice를 열 수 없습니다"
+
 msgid "Could not open the file"
 msgstr "파일을 열 수 없습니다"
 
@@ -5646,6 +5649,9 @@ msgstr "환경 변수 편집"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "파일은 묻지 않고 편집하고 명령 전에는 확인"
+
+msgid "Edit in LibreOffice"
+msgstr "LibreOffice에서 편집"
 
 msgid "Edit message"
 msgstr "메시지 편집"

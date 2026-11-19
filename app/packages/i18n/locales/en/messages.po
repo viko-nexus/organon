@@ -4170,6 +4170,9 @@ msgstr "Could not load plugins. Check your connection and try again."
 msgid "Could not open {name}"
 msgstr "Could not open {name}"
 
+msgid "Could not open LibreOffice"
+msgstr "Could not open LibreOffice"
+
 msgid "Could not open the file"
 msgstr "Could not open the file"
 
@@ -5646,6 +5649,9 @@ msgstr "Edit Environment Variable"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "Edit files without asking; ask before commands"
+
+msgid "Edit in LibreOffice"
+msgstr "Edit in LibreOffice"
 
 msgid "Edit message"
 msgstr "Edit message"

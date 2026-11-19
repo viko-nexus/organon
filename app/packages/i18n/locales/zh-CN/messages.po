@@ -4170,6 +4170,9 @@ msgstr "无法加载插件。请检查网络连接后重试。"
 msgid "Could not open {name}"
 msgstr "无法打开 {name}"
 
+msgid "Could not open LibreOffice"
+msgstr "无法打开 LibreOffice"
+
 msgid "Could not open the file"
 msgstr "无法打开文件"
 
@@ -5646,6 +5649,9 @@ msgstr "编辑环境变量"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "无需询问即可编辑文件；运行命令前询问"
+
+msgid "Edit in LibreOffice"
+msgstr "在 LibreOffice 中编辑"
 
 msgid "Edit message"
 msgstr "编辑消息"
