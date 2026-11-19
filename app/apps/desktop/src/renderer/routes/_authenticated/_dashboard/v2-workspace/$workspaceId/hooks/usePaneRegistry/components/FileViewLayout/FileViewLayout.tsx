@@ -26,9 +26,9 @@ const TREE_DEFAULT_SIZE = 35;
 const TREE_TOGGLE_MS = 200;
 const SIDE_BY_SIDE_MIN_WIDTH = 420;
 const NARROW_LAYOUTS: Record<"tree" | "split" | "file", number[]> = {
-	tree: [0, 100],
+	tree: [100, 0],
 	split: [50, 50],
-	file: [100, 0],
+	file: [0, 100],
 };
 
 interface FileViewLayoutProps {
@@ -88,8 +88,8 @@ export function FileViewLayout({
 		} else {
 			group.setLayout(
 				visibleRef.current
-					? [100 - TREE_DEFAULT_SIZE, TREE_DEFAULT_SIZE]
-					: [100, 0],
+					? [TREE_DEFAULT_SIZE, 100 - TREE_DEFAULT_SIZE]
+					: [0, 100],
 			);
 		}
 	}, [narrowLayout]);
@@ -124,37 +124,8 @@ export function FileViewLayout({
 		>
 			<ResizablePanelGroup ref={groupRef} direction="horizontal">
 				<ResizablePanel
-					id="file-view-content"
-					order={1}
-					minSize={isNarrow ? 0 : 30}
-					collapsible={isNarrow}
-					collapsedSize={0}
-					className={cn(panelTransition)}
-				>
-					<div className="relative h-full min-w-0">
-						{children ?? (
-							<div className="flex h-full items-center justify-center p-4 text-center text-sm text-muted-foreground/60">
-								<Trans>Select a file to view it here</Trans>
-							</div>
-						)}
-					</div>
-				</ResizablePanel>
-				<ResizableHandle
-					className={cn(
-						"bg-transparent",
-						(isNarrow ? narrowLayout !== "split" : !visible) &&
-							"pointer-events-none",
-					)}
-					onDoubleClick={() =>
-						groupRef.current?.setLayout([
-							100 - TREE_DEFAULT_SIZE,
-							TREE_DEFAULT_SIZE,
-						])
-					}
-				/>
-				<ResizablePanel
 					id="file-view-tree"
-					order={2}
+					order={1}
 					ref={treePanelRef}
 					defaultSize={visible ? TREE_DEFAULT_SIZE : 0}
 					minSize={20}
@@ -171,17 +142,11 @@ export function FileViewLayout({
 					}}
 					className={cn(panelTransition)}
 				>
-					<div
-						className={cn(
-							"flex h-full min-w-0 flex-col",
-							!treeFillsPane && "pt-11",
-						)}
-					>
+					<div className="flex h-full min-w-0 flex-col">
 						<div
 							className={cn(
 								"min-h-0 flex-1 overflow-hidden",
-								!treeFillsPane &&
-									"rounded-tl-lg border-t border-l border-border/60",
+								!treeFillsPane && "border-r border-border/60",
 							)}
 						>
 							<FileViewTree
@@ -192,21 +157,50 @@ export function FileViewLayout({
 						</div>
 					</div>
 				</ResizablePanel>
-			</ResizablePanelGroup>
-			{filePath && (
-				<FileBreadcrumb
-					key={filePath}
-					workspaceId={workspaceId}
-					filePath={filePath}
-					onOpenFile={(path) =>
-						openFileFromTree({
-							store: context.store,
-							filePath: path,
-							sourcePaneId: context.pane.id,
-						})
+				<ResizableHandle
+					className={cn(
+						"bg-transparent",
+						(isNarrow ? narrowLayout !== "split" : !visible) &&
+							"pointer-events-none",
+					)}
+					onDoubleClick={() =>
+						groupRef.current?.setLayout([
+							TREE_DEFAULT_SIZE,
+							100 - TREE_DEFAULT_SIZE,
+						])
 					}
 				/>
-			)}
+				<ResizablePanel
+					id="file-view-content"
+					order={2}
+					minSize={isNarrow ? 0 : 30}
+					collapsible={isNarrow}
+					collapsedSize={0}
+					className={cn(panelTransition)}
+				>
+					<div className="relative h-full min-w-0">
+						{children ?? (
+							<div className="flex h-full items-center justify-center p-4 text-center text-sm text-muted-foreground/60">
+								<Trans>Select a file to view it here</Trans>
+							</div>
+						)}
+						{filePath && (
+							<FileBreadcrumb
+								key={filePath}
+								workspaceId={workspaceId}
+								filePath={filePath}
+								onOpenFile={(path) =>
+									openFileFromTree({
+										store: context.store,
+										filePath: path,
+										sourcePaneId: context.pane.id,
+									})
+								}
+							/>
+						)}
+					</div>
+				</ResizablePanel>
+			</ResizablePanelGroup>
 			{filePath && (
 				<FileViewFloatingActions
 					workspaceId={workspaceId}
