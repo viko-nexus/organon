@@ -357,3 +357,29 @@ in the right sidebar. The project's icon became the button that shows or hides i
   The click then shows the standard "Couldn't create workspace" screen with the reason.
 - Note: `.env` contents show in plain text in the file viewer. Keep that in mind while the screen is
   shared (D-19).
+
+## D-24 · 2026-11-19 · The file tree sits left of the file; agents can sit on the right
+
+Two layout changes asked by the owner on 2026-11-19, for an editor-like reading layout:
+
+1. **The file tree is always on the left of the open file**, with no setting. The file view lays out
+   tree, then file, the way an editor's explorer does, and the path breadcrumb starts at the file's
+   left edge.
+2. **Settings › Appearance › Agent position: Left (default) or Right.** It picks the side of every
+   workspace that holds the agent area (terminals, chats, the preset bar). Files, changes and the
+   browser take the other side. With Right, a workspace reads
+   `[Projects] [Tree | File] [Agents]`, like VS Code with a chat panel on the right.
+
+- Reason: the owner reads code more easily with the tree on the left and the file on the right, and
+  wants the agents beside the code on the right without losing the old layout.
+- Chosen by the owner: the tree is fixed on the left (a tree setting was offered and declined); the
+  agent position is a setting.
+- How:
+  - The choice is the `agentAreaSide` field of the existing v2 user preferences row, a fixed-size
+    value, so it fits the localStorage policy in `app/apps/desktop/AGENTS.md`.
+  - The layout is mirrored with CSS (`flex-row-reverse`), so switching sides does not remount the
+    terminals or the file area. The resize handle, the slide animation, the title bar tab slots and
+    the card corners follow the side.
+  - Internal names (`rightPaneArea`) are unchanged; only what is drawn moves.
+- Checked in the dev app over CDP on 2026-11-19: both positions, resize, Expand, the collapsed
+  projects sidebar and a browser tab moving with its area.
