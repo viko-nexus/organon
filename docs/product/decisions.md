@@ -398,7 +398,8 @@ gains "Open Link in New Tab" (behind); "Open Link as New Split" stays for when a
     tab, each a full Chromium process.
   - Opening the link in the same pane: the page that held the link is lost.
 - How: Electron reports how a link was opened in `disposition`; `background-tab` (Cmd+click, middle
-  click) becomes a background tab. The panes store's `addTab` gained `afterTabId` and
+  click) becomes a background tab. Links opened one after another from the same tab line up in the
+  order they were opened, as in Chrome. The panes store's `addTab` gained `afterTabId` and
   `activate: false`; callers that pass neither behave as before.
 - Unchanged: sign-in popups (`window.open` with features, OAuth URLs) stay real popup windows, so
   their `window.opener` hand-off still works.

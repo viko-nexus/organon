@@ -78,4 +78,46 @@ describe("openLinkInNewTab", () => {
 
 		expect(store.getState().tabs).toHaveLength(4);
 	});
+
+	it("keeps links opened one after another from a tab in the order they were opened", () => {
+		const store = storeWithTabs();
+		for (const name of ["first", "second", "third"]) {
+			openLinkInNewTab({
+				store,
+				tabId: "t1",
+				url: `https://example.com/${name}`,
+				background: true,
+			});
+		}
+
+		expect(urlsOf(store)).toEqual([
+			"https://example.com/t1",
+			"https://example.com/first",
+			"https://example.com/second",
+			"https://example.com/third",
+			"https://example.com/t2",
+		]);
+	});
+
+	it("starts again right after the tab once its last opened tab is closed", () => {
+		const store = storeWithTabs();
+		const open = (name: string) =>
+			openLinkInNewTab({
+				store,
+				tabId: "t1",
+				url: `https://example.com/${name}`,
+				background: true,
+			});
+		open("first");
+		const first = store.getState().tabs[1]?.id ?? "";
+		store.getState().removeTab(first);
+
+		open("second");
+
+		expect(urlsOf(store)).toEqual([
+			"https://example.com/t1",
+			"https://example.com/second",
+			"https://example.com/t2",
+		]);
+	});
 });
