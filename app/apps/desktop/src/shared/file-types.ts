@@ -108,6 +108,21 @@ export function isOfficeDocumentFile(filePath: string): boolean {
 }
 
 /**
+ * Files the OS may open in their default app from the renderer: documents
+ * and media only, never programs, scripts or installers.
+ */
+export function isSafeToOpenExternally(filePath: string): boolean {
+	return (
+		isOfficeDocumentFile(filePath) ||
+		isSpreadsheetFile(filePath) ||
+		isDelimitedTextFile(filePath) ||
+		isPdfFile(filePath) ||
+		isImageFile(filePath) ||
+		isVideoFile(filePath)
+	);
+}
+
+/**
  * Checks if a file is a PDF based on extension
  */
 export function isPdfFile(filePath: string): boolean {

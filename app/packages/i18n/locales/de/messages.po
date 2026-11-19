@@ -4089,6 +4089,9 @@ msgstr "Konnte nicht ändern, wer dieses Plugin erhält"
 msgid "Could not change who has access"
 msgstr "Es konnte nicht geändert werden, wer Zugriff hat"
 
+msgid "Could not check whether LibreOffice is installed."
+msgstr "Es konnte nicht geprüft werden, ob LibreOffice installiert ist."
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Dein Tarif konnte nicht überprüft werden. Prüfe deine Verbindung und versuche es erneut."
 

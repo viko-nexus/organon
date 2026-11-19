@@ -4089,6 +4089,9 @@ msgstr "Bu eklentiyi kimin alacağı değiştirilemedi"
 msgid "Could not change who has access"
 msgstr "Erişimi olanlar değiştirilemedi"
 
+msgid "Could not check whether LibreOffice is installed."
+msgstr "LibreOffice’in yüklü olup olmadığı denetlenemedi."
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "Planınız kontrol edilemedi. Bağlantınızı kontrol edip tekrar deneyin."
 

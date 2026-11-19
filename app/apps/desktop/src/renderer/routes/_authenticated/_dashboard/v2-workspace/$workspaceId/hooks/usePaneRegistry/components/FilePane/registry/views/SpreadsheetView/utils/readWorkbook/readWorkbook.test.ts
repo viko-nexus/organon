@@ -124,4 +124,13 @@ describe("readWorkbook", () => {
 		const [tsv] = readWorkbook("name\ttotal\nBoQ\t5\n", { delimiter: "\t" });
 		expect(tsv?.rows[1]?.cells.map((cell) => cell.text)).toEqual(["BoQ", "5"]);
 	});
+	it("reads semicolon csv and csv that starts with ID as tables", () => {
+		const [semicolon] = readWorkbook("a;b\n1;2\n");
+		expect(semicolon?.rows[0]?.cells.map((cell) => cell.text)).toEqual([
+			"a",
+			"b",
+		]);
+		const [id] = readWorkbook("ID,Name\n1,Budi\n");
+		expect(id?.rows[1]?.cells.map((cell) => cell.text)).toEqual(["1", "Budi"]);
+	});
 });

@@ -4089,6 +4089,9 @@ msgstr "无法更改此插件的获取对象"
 msgid "Could not change who has access"
 msgstr "无法更改有访问权限的人"
 
+msgid "Could not check whether LibreOffice is installed."
+msgstr "无法检查是否已安装 LibreOffice。"
+
 msgid "Could not check your plan. Check your connection and try again."
 msgstr "无法检查您的套餐。请检查网络连接后重试。"
 

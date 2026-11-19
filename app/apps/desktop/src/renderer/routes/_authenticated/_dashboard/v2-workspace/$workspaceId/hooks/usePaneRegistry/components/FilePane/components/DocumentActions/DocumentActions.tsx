@@ -4,6 +4,7 @@ import { Button } from "@organon/ui/button";
 import { toast } from "@organon/ui/sonner";
 import { LuExternalLink, LuEye } from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { isSafeToOpenExternally } from "shared/file-types";
 
 interface DocumentActionsProps {
 	filePath: string;
@@ -38,14 +39,16 @@ export function DocumentActions({
 				<LuEye />
 				<Trans>Quick Look</Trans>
 			</Button>
-			<Button
-				variant={variant}
-				size={size}
-				onClick={() => openWithDefaultApp.mutate({ path: filePath })}
-			>
-				<LuExternalLink />
-				<Trans>Open in Default App</Trans>
-			</Button>
+			{isSafeToOpenExternally(filePath) && (
+				<Button
+					variant={variant}
+					size={size}
+					onClick={() => openWithDefaultApp.mutate({ path: filePath })}
+				>
+					<LuExternalLink />
+					<Trans>Open in Default App</Trans>
+				</Button>
+			)}
 		</div>
 	);
 }

@@ -31,6 +31,15 @@ export class ConverterMissingError extends Error {
 	}
 }
 
+export class InputTooLargeError extends Error {
+	constructor(maxInputBytes: number) {
+		super(
+			`This file is larger than ${Math.round(maxInputBytes / 1024 / 1024)} MB, too large to convert.`,
+		);
+		this.name = "InputTooLargeError";
+	}
+}
+
 export class ConversionFailedError extends Error {
 	constructor(message: string) {
 		super(message);
@@ -69,6 +78,7 @@ export class DocumentPdfConverter {
 	private readonly run: RunSoffice;
 	private readonly timeoutMs: number;
 	private readonly maxCachedPdfs: number;
+	private readonly maxInputBytes: number;
 	private queue: Promise<unknown> = Promise.resolve();
 	private readonly inFlight = new Map<string, Promise<Buffer>>();
 
@@ -78,18 +88,21 @@ export class DocumentPdfConverter {
 		run = runSofficeProcess,
 		timeoutMs = 120_000,
 		maxCachedPdfs = 50,
+		maxInputBytes = 200 * 1024 * 1024,
 	}: {
 		cacheDir: string;
 		findSoffice: () => string | null;
 		run?: RunSoffice;
 		timeoutMs?: number;
 		maxCachedPdfs?: number;
+		maxInputBytes?: number;
 	}) {
 		this.cacheDir = cacheDir;
 		this.findSoffice = findSoffice;
 		this.run = run;
 		this.timeoutMs = timeoutMs;
 		this.maxCachedPdfs = maxCachedPdfs;
+		this.maxInputBytes = maxInputBytes;
 	}
 
 	isAvailable(): boolean {
@@ -100,14 +113,14 @@ export class DocumentPdfConverter {
 		const sofficePath = this.findSoffice();
 		if (!sofficePath) throw new ConverterMissingError();
 
+		if ((await stat(inputPath)).size > this.maxInputBytes) {
+			throw new InputTooLargeError(this.maxInputBytes);
+		}
 		const content = await readFile(inputPath);
 		const key = createHash("sha256").update(content).digest("hex");
 		const cachedPdf = join(this.cacheDir, `${key}.pdf`);
-		if (await exists(cachedPdf)) {
-			const now = new Date();
-			await utimes(cachedPdf, now, now);
-			return readFile(cachedPdf);
-		}
+		const cached = await this.readCached(cachedPdf);
+		if (cached) return cached;
 
 		const pending = this.inFlight.get(key);
 		if (pending) return pending;
@@ -122,6 +135,17 @@ export class DocumentPdfConverter {
 		).finally(() => this.inFlight.delete(key));
 		this.inFlight.set(key, conversion);
 		return conversion;
+	}
+
+	/** A PDF pruned between the check and the read counts as a miss. */
+	private async readCached(cachedPdf: string): Promise<Buffer | null> {
+		try {
+			const now = new Date();
+			await utimes(cachedPdf, now, now);
+			return await readFile(cachedPdf);
+		} catch {
+			return null;
+		}
 	}
 
 	private enqueue<T>(task: () => Promise<T>): Promise<T> {
@@ -181,17 +205,30 @@ export class DocumentPdfConverter {
 		return readFile(cachedPdf);
 	}
 
+	/**
+	 * Runs inside the queue, so no conversion is using a work folder: any
+	 * left are from a quit or crash mid-conversion.
+	 */
 	private async prune(): Promise<void> {
-		const names = (await readdir(this.cacheDir)).filter((name) =>
-			name.endsWith(".pdf"),
+		const names = await readdir(this.cacheDir);
+		await Promise.all(
+			names
+				.filter((name) => name.startsWith("work-"))
+				.map((name) =>
+					rm(join(this.cacheDir, name), { recursive: true, force: true }),
+				),
 		);
-		if (names.length <= this.maxCachedPdfs) return;
-		const withTimes = await Promise.all(
-			names.map(async (name) => {
-				const path = join(this.cacheDir, name);
-				return { path, mtime: (await stat(path)).mtimeMs };
-			}),
-		);
+		const pdfs = names.filter((name) => name.endsWith(".pdf"));
+		if (pdfs.length <= this.maxCachedPdfs) return;
+		const withTimes = (
+			await Promise.all(
+				pdfs.map(async (name) => {
+					const path = join(this.cacheDir, name);
+					const info = await stat(path).catch(() => null);
+					return info ? { path, mtime: info.mtimeMs } : null;
+				}),
+			)
+		).filter((entry) => entry !== null);
 		withTimes.sort((a, b) => b.mtime - a.mtime);
 		await Promise.all(
 			withTimes

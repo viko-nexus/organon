@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { createHash } from "node:crypto";
 import {
 	existsSync,
+	mkdirSync,
 	mkdtempSync,
 	readdirSync,
 	rmSync,
@@ -14,6 +15,7 @@ import {
 	ConversionFailedError,
 	ConverterMissingError,
 	DocumentPdfConverter,
+	InputTooLargeError,
 	type RunSoffice,
 } from "./document-pdf-converter";
 
@@ -46,7 +48,10 @@ function fakeSoffice(calls: string[][], pdfText = "%PDF-fake"): RunSoffice {
 	};
 }
 
-function converter(run: RunSoffice, options: { maxCachedPdfs?: number } = {}) {
+function converter(
+	run: RunSoffice,
+	options: { maxCachedPdfs?: number; maxInputBytes?: number } = {},
+) {
 	return new DocumentPdfConverter({
 		cacheDir,
 		findSoffice: () => "/fake/soffice",
@@ -169,5 +174,38 @@ describe("DocumentPdfConverter", () => {
 		expect(existsSync(cached("a"))).toBe(false);
 		expect(existsSync(cached("b"))).toBe(true);
 		expect(existsSync(cached("c"))).toBe(true);
+	});
+	it("refuses a file over the size cap without running LibreOffice", async () => {
+		const calls: string[][] = [];
+		const instance = converter(fakeSoffice(calls), { maxInputBytes: 4 });
+
+		await expect(
+			instance.toPdf(writeDocument("big.pptx", "12345")),
+		).rejects.toBeInstanceOf(InputTooLargeError);
+		expect(calls).toHaveLength(0);
+	});
+
+	it("converts again when a cached PDF disappeared", async () => {
+		const calls: string[][] = [];
+		const instance = converter(fakeSoffice(calls));
+		const input = writeDocument("a.docx", "a");
+		await instance.toPdf(input);
+		for (const name of readdirSync(cacheDir)) {
+			if (name.endsWith(".pdf")) rmSync(join(cacheDir, name));
+		}
+
+		const pdf = await instance.toPdf(input);
+
+		expect(pdf.toString()).toStartWith("%PDF-fake");
+		expect(calls).toHaveLength(2);
+	});
+
+	it("sweeps work folders left by an interrupted conversion", async () => {
+		mkdirSync(join(cacheDir, "work-left-behind"), { recursive: true });
+		writeFileSync(join(cacheDir, "work-left-behind", "document.docx"), "x");
+
+		await converter(fakeSoffice([])).toPdf(writeDocument("a.docx", "a"));
+
+		expect(existsSync(join(cacheDir, "work-left-behind"))).toBe(false);
 	});
 });

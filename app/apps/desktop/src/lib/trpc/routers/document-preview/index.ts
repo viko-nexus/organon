@@ -5,11 +5,13 @@ import { ORGANON_HOME_DIR } from "main/lib/app-environment";
 import {
 	ConverterMissingError,
 	DocumentPdfConverter,
+	InputTooLargeError,
 } from "main/lib/document-preview/document-pdf-converter";
 import { findSoffice } from "main/lib/document-preview/find-soffice";
 import {
 	isDelimitedTextFile,
 	isOfficeDocumentFile,
+	isSafeToOpenExternally,
 	isSpreadsheetFile,
 } from "shared/file-types";
 import { z } from "zod";
@@ -70,7 +72,9 @@ export const createDocumentPreviewRouter = (
 						code:
 							error instanceof ConverterMissingError
 								? "PRECONDITION_FAILED"
-								: "INTERNAL_SERVER_ERROR",
+								: error instanceof InputTooLargeError
+									? "PAYLOAD_TOO_LARGE"
+									: "INTERNAL_SERVER_ERROR",
 						message: error instanceof Error ? error.message : String(error),
 						cause: error,
 					});
@@ -99,6 +103,13 @@ export const createDocumentPreviewRouter = (
 			.input(pathInput)
 			.mutation(async ({ input }) => {
 				const path = await existingAbsolutePath(input.path);
+				// The renderer must not be able to launch programs or scripts.
+				if (!isSafeToOpenExternally(path)) {
+					throw new TRPCError({
+						code: "FORBIDDEN",
+						message: "Only documents and media open in their default app.",
+					});
+				}
 				const errorMessage = await shell.openPath(path);
 				if (errorMessage) {
 					throw new TRPCError({

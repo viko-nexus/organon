@@ -8,6 +8,7 @@ import {
 	isOfficeDocumentFile,
 	isPdfFile,
 	isPreviewableVideoFile,
+	isSafeToOpenExternally,
 	isSpreadsheetFile,
 	isVideoFile,
 	parseBase64DataUrl,
@@ -118,5 +119,30 @@ describe("office document types", () => {
 		expect(isOfficeDocumentFile("a.xlsx")).toBe(false);
 		expect(isOfficeDocumentFile("a.pdf")).toBe(false);
 		expect(isOfficeDocumentFile("a.md")).toBe(false);
+	});
+});
+
+describe("isSafeToOpenExternally", () => {
+	test("allows documents and media, never programs or scripts", () => {
+		for (const name of [
+			"a.docx",
+			"a.xlsx",
+			"a.csv",
+			"a.pdf",
+			"a.png",
+			"a.mp4",
+		]) {
+			expect(isSafeToOpenExternally(name)).toBe(true);
+		}
+		for (const name of [
+			"run.command",
+			"tool.sh",
+			"App.app",
+			"setup.pkg",
+			"a.zip",
+			"bin",
+		]) {
+			expect(isSafeToOpenExternally(name)).toBe(false);
+		}
 	});
 });

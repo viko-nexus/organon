@@ -11,8 +11,12 @@ import type { ViewProps } from "../../types";
 
 /** Office documents, converted to PDF by LibreOffice on this machine. */
 export function OfficePdfView({ document, filePath }: ViewProps) {
+	// A file over the preview cap has no revision; the document version
+	// still changes when it reloads, so the PDF follows edits.
 	const revision =
-		"revision" in document.content ? document.content.revision : undefined;
+		"revision" in document.content
+			? document.content.revision
+			: `version-${document.getVersion()}`;
 	const status = electronTrpc.documentPreview.status.useQuery(undefined, {
 		staleTime: 30_000,
 	});
@@ -33,6 +37,18 @@ export function OfficePdfView({ document, filePath }: ViewProps) {
 	);
 
 	if (status.isPending) return <LoadingState />;
+	if (status.isError) {
+		return (
+			<DocumentFallback
+				filePath={filePath}
+				message={
+					<Trans>Could not check whether LibreOffice is installed.</Trans>
+				}
+				detail={status.error.message}
+				onRetry={() => void status.refetch()}
+			/>
+		);
+	}
 	if (!converterAvailable) {
 		return (
 			<DocumentFallback
@@ -69,7 +85,7 @@ export function OfficePdfView({ document, filePath }: ViewProps) {
 			<div className="min-h-0 flex-1">
 				<PdfFrame
 					bytes={bytes}
-					sourceKey={`${filePath}\0${revision ?? ""}`}
+					sourceKey={`${filePath}\0${revision}`}
 					title={getBaseName(filePath)}
 				/>
 			</div>

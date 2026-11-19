@@ -34,7 +34,9 @@ export function SpreadsheetView({ document, filePath }: ViewProps) {
 			return { error: error instanceof Error ? error.message : String(error) };
 		}
 	}, [content, delimiter]);
-	const [activeName, setActiveName] = useState<string | null>(null);
+	// The pane reuses this view when another workbook opens in it.
+	const [active, setActive] = useState<{ filePath: string; name: string }>();
+	const activeName = active?.filePath === filePath ? active.name : null;
 
 	if (!parsed) return null;
 	if ("error" in parsed) {
@@ -85,7 +87,7 @@ export function SpreadsheetView({ document, filePath }: ViewProps) {
 						<button
 							key={candidate.name}
 							type="button"
-							onClick={() => setActiveName(candidate.name)}
+							onClick={() => setActive({ filePath, name: candidate.name })}
 							className={cn(
 								"shrink-0 rounded px-2 py-0.5 text-xs text-muted-foreground hover:bg-accent/60",
 								candidate === sheet && "bg-accent text-accent-foreground",
