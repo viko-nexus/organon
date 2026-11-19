@@ -427,8 +427,63 @@ folder. On start, the host service does the same for worktrees made before this 
   already has is left alone. Only files git ignores in the main checkout are copied, so the copy
   stays out of `git status`. The memory link gets a `/.claude/agent-memory-local` line in the
   repository's `info/exclude`, because a directory pattern does not match a symlink.
-- Limits: permissions approved inside a worktree are saved to its own copy of
-  `settings.local.json` and are not carried back. Whether Claude Code resolves `memory: local`
+- Limits: permissions approved inside a worktree may stay in its own copy of
+  `settings.local.json`. Correction (2026-11-19): Claude Code's
+  [worktree docs](https://code.claude.com/docs/en/worktrees#what-worktrees-share-with-the-main-checkout)
+  say the CLI saves them to the main checkout's file; Organon's chat path was not checked. Whether Claude Code resolves `memory: local`
   from the worktree or from the main checkout is not documented; the link makes both cases share
   one folder. VS Code's editor context (selection, open file, diagnostics) has no Organon
   counterpart.
+
+## D-27 · 2026-11-19 · Office documents open in the file view, without a plugin setting
+
+Opening a workbook, Word, slide or ODF file used to show the binary-file warning or garbled text.
+Now the file view picks a viewer by extension, like it already did for images and PDF:
+
+- Workbooks (`xlsx`, `xlsm`, `xlsb`, `xls`, `ods`) open as a read-only sheet: SheetJS parses the
+  file in the renderer, with sheet tabs, merged cells, column widths and the number formats Excel
+  shows. At most 1,000 rows and 100 columns are drawn. `csv` and `tsv` stay text, with the sheet
+  as a second view.
+- Word, slide and ODF files (`docx`, `doc`, `pptx`, `ppt`, `odt`, `odp`, `rtf` and their
+  template forms) are converted to PDF by LibreOffice in the main process and shown in Chromium's
+  PDF viewer. A workbook gets the same as a second "PDF" view (its print layout).
+- Every document view, and the binary-file warning, offers Quick Look (`BrowserWindow.previewFile`)
+  and "Open in Default App".
+
+- Reason: the owner asked for the document support VS Code gets from extensions (2026-11-19).
+  VS Code's [Office Viewer](https://github.com/cweijan/vscode-office) (MIT) renders these
+  formats with SheetJS, docxjs, pptxviewjs and pdf.js. VS Code extensions cannot run in Organon,
+  so the libraries and the system's own tools were weighed instead:
+  - LibreOffice, already installed on this laptop, converted the owner's BoQ workbook in 1.5 s,
+    but split the sheet over two pages and cut the notes. So workbooks get a sheet, and the PDF
+    is only a second view.
+  - Quick Look covers every format macOS previews, but in a floating panel, so it is the
+    fallback, not the viewer.
+- No setting: viewers are chosen by extension, and LibreOffice is found on its own (app bundle,
+  `PATH`, Homebrew). Without it, converted formats show Quick Look and the default app instead.
+- How:
+  - SheetJS 0.20.3 is installed from [its own CDN](https://cdn.sheetjs.com/); the npm release
+    stopped at 0.18.5 in 2022.
+  - Conversions run one at a time with a private LibreOffice profile, so an open LibreOffice
+    window does not block them. PDFs are cached in the app home under `document-preview/` by
+    file content, keeping the 50 most recently used.
+  - A converted view reads the file itself, so the 10 MB preview cap does not apply to it.
+  - Quick Look takes its item from the key window, so the window is focused first.
+- Built 2026-11-19 on `feat/document-viewers`
+  ([0e52abc](https://github.com/viko-nexus/organon/commit/0e52abc94),
+  [6a044fb](https://github.com/viko-nexus/organon/commit/6a044fb89)).
+- Limits: the sheet shows values only, not fonts, fills, borders, images or charts, and does not
+  edit. LibreOffice's PDF can differ from Word or PowerPoint. Keynote, Pages and Numbers have
+  Quick Look only.
+
+## D-28 · 2026-11-19 · The file tree keeps a fixed pixel width
+
+The tree in the file view opens at 260 px (at least 180 px, at most 60% of the view) and keeps
+its width when the view resizes. Dragging the handle sets a new width; a double-click restores
+260 px.
+
+- Reason: the tree took 35% of the view, about 400 px or more in a wide pane, most of it empty
+  (owner's screenshot, 2026-11-19).
+- Built 2026-11-19 on `feat/document-viewers`
+  ([f0cf7b0](https://github.com/viko-nexus/organon/commit/f0cf7b08b)).
+
