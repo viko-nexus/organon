@@ -63,7 +63,7 @@ import {
 	getAttachedTerminalIdsKey,
 	getBackgroundTerminalRefetchInterval,
 	getBackgroundTerminalSessions,
-	parseAttachedTerminalIdsKey,
+	getTabbedTerminalIds,
 } from "../../utils/backgroundTerminals";
 import { changesPillStats } from "../../utils/changesPillStats";
 import type { AgentWork } from "../../utils/collectAgentWork";
@@ -345,13 +345,17 @@ export function WorkspaceActivityMenu({
 			isLayoutReady
 				? getBackgroundTerminalSessions(
 						terminalSessionsQuery.data?.sessions ?? [],
-						parseAttachedTerminalIdsKey(settledAttachedTerminalIdsKey),
+						getTabbedTerminalIds(
+							attachedTerminalIdsKey,
+							settledAttachedTerminalIdsKey,
+						),
 					)
 				: [],
 		[
 			isLayoutReady,
 			terminalSessionsQuery.data?.sessions,
 			settledAttachedTerminalIdsKey,
+			attachedTerminalIdsKey,
 		],
 	);
 	const processes = useMemo(
