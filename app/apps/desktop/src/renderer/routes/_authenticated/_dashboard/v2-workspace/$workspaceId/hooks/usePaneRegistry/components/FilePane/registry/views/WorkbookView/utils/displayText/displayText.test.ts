@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { cellKind, displayText } from "./displayText";
+import { cellKind, displayParts, displayText } from "./displayText";
 
 describe("displayText", () => {
 	it("formats numbers with the cell's number format", () => {
@@ -36,6 +36,18 @@ describe("displayText", () => {
 		expect(displayText(new Date(Date.UTC(2026, 10, 19)), "dd/mm/yyyy")).toBe(
 			"19/11/2026",
 		);
+	});
+});
+
+describe("displayParts", () => {
+	it("splits an accounting format at its fill, as Excel pads it", () => {
+		const accounting =
+			'_("Rp"* #,##0_);_("Rp"* \\(#,##0\\);_("Rp"* "-"_);_(@_)';
+		expect(displayParts(6600, accounting)).toEqual({
+			text: "Rp 6,600",
+			fill: ["Rp", "6,600"],
+		});
+		expect(displayParts(6600, "#,##0")).toEqual({ text: "6,600" });
 	});
 });
 

@@ -227,12 +227,24 @@ export function SheetGrid({
 										const shown = display(cell);
 										const selected =
 											cell.row === selection.row && cell.col === selection.col;
+										const textAlign = cell.alignFromValue
+											? ALIGN_BY_KIND[shown.kind]
+											: cell.style.textAlign;
+										// Text runs on into an empty cell to its right, as in Excel.
+										const next = row.cells[cell.col + cell.colSpan - 1];
+										const overflows =
+											shown.kind === "string" &&
+											textAlign === "left" &&
+											cell.style.whiteSpace !== "pre-wrap" &&
+											next !== undefined &&
+											!next.covered &&
+											display(next).text === "";
 										const style: CSSProperties = {
 											border: GRIDLINE,
 											...cell.style,
-											...(cell.alignFromValue
-												? { textAlign: ALIGN_BY_KIND[shown.kind] }
-												: {}),
+											textAlign,
+											overflow: overflows ? "visible" : "hidden",
+											textOverflow: overflows ? "clip" : "ellipsis",
 											...(selected
 												? {
 														outline: `2px solid ${SELECTED}`,
@@ -250,7 +262,7 @@ export function SheetGrid({
 												rowSpan={cell.rowSpan}
 												title={shown.text.length > 12 ? shown.text : undefined}
 												style={style}
-												className="overflow-hidden px-[3px] leading-tight text-ellipsis whitespace-nowrap"
+												className="px-[3px] leading-tight whitespace-nowrap"
 												onMouseDown={(event) => {
 													if (event.button !== 0) return;
 													if (editing !== null) onCommit("none");
@@ -276,6 +288,11 @@ export function SheetGrid({
 															minWidth: 120,
 														}}
 													/>
+												) : shown.fill ? (
+													<span className="flex justify-between gap-1">
+														<span>{shown.fill[0]}</span>
+														<span>{shown.fill[1]}</span>
+													</span>
 												) : (
 													shown.text
 												)}

@@ -1,10 +1,11 @@
 import type { GridCell } from "../buildSheetGrid";
-import { type CellKind, cellKind, displayText } from "../displayText";
+import { type CellKind, cellKind, displayParts } from "../displayText";
 import type { CellInput } from "../parseInput";
 import type { CalcValue } from "../WorkbookCalculator";
 
 export interface CellShown {
 	text: string;
+	fill?: [string, string];
 	input: string;
 	kind: CellKind;
 }
@@ -48,7 +49,7 @@ export function cellDisplay(
 				typeof value === "object" && value !== null && value.unknownFunction;
 			if (!(unknown && !edit)) {
 				return {
-					text: displayText(value, cell.numFmt),
+					...displayParts(value, cell.numFmt),
 					input,
 					kind: cellKind(value),
 				};
@@ -58,10 +59,15 @@ export function cellDisplay(
 	if (edit) {
 		const value = inputValue(edit);
 		return {
-			text: displayText(value, cell.numFmt),
+			...displayParts(value, cell.numFmt),
 			input,
 			kind: cellKind(value),
 		};
 	}
-	return { text: cell.text, input: cell.input, kind: cell.kind };
+	return {
+		text: cell.text,
+		fill: cell.fill,
+		input: cell.input,
+		kind: cell.kind,
+	};
 }

@@ -45,20 +45,42 @@ function toSerial(date: Date): number {
 	return date.getTime() / 86_400_000 + EXCEL_EPOCH_DAYS;
 }
 
+export interface DisplayParts {
+	text: string;
+	/** Text either side of a format's fill (`*`), which Excel pads apart. */
+	fill?: [string, string];
+}
+
+const FILL_MARK = "\u0001";
+
+export function displayParts(
+	value: unknown,
+	numFmt: string | undefined,
+): DisplayParts {
+	const shown = shownValue(value);
+	if (shown === null || shown === undefined) return { text: "" };
+	if (typeof shown === "object" && !(shown instanceof Date)) {
+		return { text: shown.error };
+	}
+	if (typeof shown === "boolean") return { text: shown ? "TRUE" : "FALSE" };
+	if (typeof shown === "string") return { text: shown };
+	const format = numFmt || (shown instanceof Date ? "m/d/yyyy" : "General");
+	const number = shown instanceof Date ? toSerial(shown) : shown;
+	let formatted: string;
+	try {
+		formatted = SSF.format(format.replace(/\*./g, `"${FILL_MARK}"`), number);
+	} catch {
+		return { text: String(number) };
+	}
+	const [left = "", right] = formatted.split(FILL_MARK);
+	if (right === undefined) return { text: formatted.trim() };
+	const fill: [string, string] = [left.trim(), right.trim()];
+	return { text: fill.filter(Boolean).join(" "), fill };
+}
+
 export function displayText(
 	value: unknown,
 	numFmt: string | undefined,
 ): string {
-	const shown = shownValue(value);
-	if (shown === null || shown === undefined) return "";
-	if (typeof shown === "object" && !(shown instanceof Date)) return shown.error;
-	if (typeof shown === "boolean") return shown ? "TRUE" : "FALSE";
-	if (typeof shown === "string") return shown;
-	const format = numFmt || (shown instanceof Date ? "m/d/yyyy" : "General");
-	const number = shown instanceof Date ? toSerial(shown) : shown;
-	try {
-		return SSF.format(format, number).trim();
-	} catch {
-		return String(number);
-	}
+	return displayParts(value, numFmt).text;
 }

@@ -2,7 +2,12 @@ import type ExcelJS from "exceljs";
 import type { CSSProperties } from "react";
 import { utils } from "xlsx";
 import { cellStyle, type ExcelStyle } from "../cellStyle";
-import { type CellKind, cellKind, displayText } from "../displayText";
+import {
+	type CellKind,
+	cellKind,
+	displayParts,
+	displayText,
+} from "../displayText";
 import type { ThemePalette } from "../resolveColor";
 
 export interface GridCell {
@@ -10,6 +15,7 @@ export interface GridCell {
 	row: number;
 	col: number;
 	text: string;
+	fill?: [string, string];
 	/** What the editor shows: a formula with "=", or the value. */
 	input: string;
 	kind: CellKind;
@@ -151,7 +157,7 @@ export function buildSheetGrid(
 			const style = cell.style as ExcelStyle | undefined;
 			cells.push({
 				...emptyCell(r, c),
-				text: displayText(cell.value, cell.numFmt),
+				...displayParts(cell.value, cell.numFmt),
 				input: cellInput(cell),
 				kind,
 				numFmt: cell.numFmt || undefined,

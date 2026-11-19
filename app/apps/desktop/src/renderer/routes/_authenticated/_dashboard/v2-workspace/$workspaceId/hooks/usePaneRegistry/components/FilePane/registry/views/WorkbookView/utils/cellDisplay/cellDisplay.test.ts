@@ -32,6 +32,15 @@ describe("cellDisplay", () => {
 		);
 	});
 
+	it("keeps an accounting fill when a formula is recalculated", () => {
+		const shown = cellDisplay(
+			{ ...base, numFmt: '_("Rp"* #,##0_)' },
+			undefined,
+			() => 299061000,
+		);
+		expect(shown.fill).toEqual(["Rp", "299,061,000"]);
+	});
+
 	it("keeps the file's result for a function the calculator does not know", () => {
 		expect(
 			cellDisplay(base, undefined, () => ({
