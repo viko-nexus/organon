@@ -33,3 +33,18 @@ export function findSoffice({
 	];
 	return candidates.find((path) => isExecutable(path)) ?? null;
 }
+
+const APP_BUNDLE = /^(.*\.app)\/Contents\/MacOS\/soffice$/;
+
+/**
+ * Arguments for `open` that show a file in the LibreOffice app, so the user
+ * edits it there. A soffice outside an app bundle (a Homebrew wrapper) opens
+ * LibreOffice by name.
+ */
+export function libreOfficeOpenArgs(
+	sofficePath: string,
+	filePath: string,
+): string[] {
+	const bundle = sofficePath.match(APP_BUNDLE)?.[1];
+	return ["-a", bundle ?? "LibreOffice", filePath];
+}

@@ -4170,6 +4170,9 @@ msgstr "Không tải được plugin. Hãy kiểm tra kết nối và thử lạ
 msgid "Could not open {name}"
 msgstr "Không thể mở {name}"
 
+msgid "Could not open LibreOffice"
+msgstr "Không thể mở LibreOffice"
+
 msgid "Could not open the file"
 msgstr "Không thể mở tệp"
 
@@ -5646,6 +5649,9 @@ msgstr "Sửa biến môi trường"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "Sửa tệp không cần hỏi; hỏi trước khi chạy lệnh"
+
+msgid "Edit in LibreOffice"
+msgstr "Chỉnh sửa trong LibreOffice"
 
 msgid "Edit message"
 msgstr "Chỉnh sửa tin nhắn"

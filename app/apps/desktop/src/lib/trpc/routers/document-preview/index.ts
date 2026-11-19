@@ -1,4 +1,6 @@
+import { execFile } from "node:child_process";
 import nodePath from "node:path";
+import { promisify } from "node:util";
 import { TRPCError } from "@trpc/server";
 import { app, type BrowserWindow, shell } from "electron";
 import { ORGANON_HOME_DIR } from "main/lib/app-environment";
@@ -8,7 +10,10 @@ import {
 	DocumentPdfConverter,
 	InputTooLargeError,
 } from "main/lib/document-preview/document-pdf-converter";
-import { findSoffice } from "main/lib/document-preview/find-soffice";
+import {
+	findSoffice,
+	libreOfficeOpenArgs,
+} from "main/lib/document-preview/find-soffice";
 import {
 	isDelimitedTextFile,
 	isOfficeDocumentFile,
@@ -18,6 +23,8 @@ import {
 import { z } from "zod";
 import { publicProcedure, router } from "../..";
 import { pathIsMissing } from "../external/helpers";
+
+const execFileAsync = promisify(execFile);
 
 const converter = new DocumentPdfConverter({
 	cacheDir: nodePath.join(ORGANON_HOME_DIR, "document-preview"),
@@ -116,6 +123,31 @@ export const createDocumentPreviewRouter = (
 				}),
 			};
 		}),
+
+		/** Opens a document in LibreOffice to edit it; the preview follows the saved file. */
+		openInLibreOffice: publicProcedure
+			.input(pathInput)
+			.mutation(async ({ input }) => {
+				const path = await existingAbsolutePath(input.path);
+				if (
+					!isOfficeDocumentFile(path) &&
+					!isSpreadsheetFile(path) &&
+					!isDelimitedTextFile(path)
+				) {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message: "Only office documents open in LibreOffice.",
+					});
+				}
+				const soffice = findSoffice();
+				if (!soffice) {
+					throw new TRPCError({
+						code: "PRECONDITION_FAILED",
+						message: "LibreOffice is not installed.",
+					});
+				}
+				await execFileAsync("open", libreOfficeOpenArgs(soffice, path));
+			}),
 
 		openWithDefaultApp: publicProcedure
 			.input(pathInput)

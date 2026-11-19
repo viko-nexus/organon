@@ -4164,6 +4164,9 @@ msgstr "Не вдалося завантажити плагіни. Переві�
 msgid "Could not open {name}"
 msgstr "Не вдалося відкрити {name}"
 
+msgid "Could not open LibreOffice"
+msgstr "Не вдалося відкрити LibreOffice"
+
 msgid "Could not open the file"
 msgstr "Не вдалося відкрити файл"
 
@@ -5640,6 +5643,9 @@ msgstr "Редагувати змінну середовища"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "Редагувати файли без запиту; питати перед командами"
+
+msgid "Edit in LibreOffice"
+msgstr "Редагувати в LibreOffice"
 
 msgid "Edit message"
 msgstr "Редагувати повідомлення"

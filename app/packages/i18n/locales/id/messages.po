@@ -4170,6 +4170,9 @@ msgstr "Tidak dapat memuat plugin. Periksa koneksi Anda dan coba lagi."
 msgid "Could not open {name}"
 msgstr "Tidak bisa membuka {name}"
 
+msgid "Could not open LibreOffice"
+msgstr "Tidak dapat membuka LibreOffice"
+
 msgid "Could not open the file"
 msgstr "Tidak dapat membuka file"
 
@@ -5646,6 +5649,9 @@ msgstr "Edit variabel environment"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "Edit file tanpa bertanya; tanya sebelum perintah"
+
+msgid "Edit in LibreOffice"
+msgstr "Edit di LibreOffice"
 
 msgid "Edit message"
 msgstr "Edit pesan"

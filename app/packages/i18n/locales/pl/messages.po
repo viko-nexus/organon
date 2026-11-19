@@ -4170,6 +4170,9 @@ msgstr "Nie udało się wczytać wtyczek. Sprawdź połączenie i spróbuj ponow
 msgid "Could not open {name}"
 msgstr "Nie udało się otworzyć {name}"
 
+msgid "Could not open LibreOffice"
+msgstr "Nie można otworzyć LibreOffice"
+
 msgid "Could not open the file"
 msgstr "Nie można otworzyć pliku"
 
@@ -5646,6 +5649,9 @@ msgstr "Edytuj zmienną środowiskową"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "Edytuj pliki bez pytania; pytaj przed poleceniami"
+
+msgid "Edit in LibreOffice"
+msgstr "Edytuj w LibreOffice"
 
 msgid "Edit message"
 msgstr "Edytuj wiadomość"

@@ -517,3 +517,23 @@ read-only sheet of D-27 for these two formats; xls, xlsb and ods keep it.
   selection, conditional formatting display, frozen panes or charts. Functions HyperFormula does
   not know keep the result saved in the file.
 
+## D-30 · 2026-11-20 · Word, slide and ODF files are edited in LibreOffice, not in Organon
+
+The preview of a converted document (docx, pptx, odt and the rest of D-27) gets an "Edit in
+LibreOffice" button. It opens the file in the LibreOffice app; when LibreOffice saves, the file
+watcher reloads the document and the preview converts the new version.
+
+- Reason: the owner wanted docx editing (2026-11-20). Two in-app editors were tried on a copy of
+  the owner's SPH letter, whose letterhead is one group of 18 shapes and 15 text boxes:
+  - SuperDoc 2.x is AGPL, but its `@superdoc/docx-engine` dependency is proprietary: the license
+    is accepted by installing it, forbids reverse engineering, AI analysis and benchmarking, and
+    can change unilaterally. It was removed before any use.
+  - [Eigenpal docx-editor](https://www.npmjs.com/package/@eigenpal/docx-editor-react) 1.9.0
+    (Apache-2.0) showed the body correctly but not the letterhead, and saving dropped it:
+    `header1.xml` went from 28,311 to 3,131 bytes. It was removed.
+  - LibreOffice opened and saved the same file with the letterhead's shapes and text boxes intact.
+- How: `open -a` the LibreOffice app bundle that `findSoffice` found (by name for a Homebrew
+  wrapper). Only office documents and workbooks are accepted.
+- Limits: editing happens in a separate LibreOffice window. Saving a docx there shows
+  LibreOffice's own "keep format" prompt.
+

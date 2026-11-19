@@ -4170,6 +4170,9 @@ msgstr "Eklentiler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."
 msgid "Could not open {name}"
 msgstr "{name} açılamadı"
 
+msgid "Could not open LibreOffice"
+msgstr "LibreOffice açılamadı"
+
 msgid "Could not open the file"
 msgstr "Dosya açılamadı"
 
@@ -5646,6 +5649,9 @@ msgstr "Ortam değişkenini düzenle"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "Dosyaları sormadan düzenle; komutlardan önce sor"
+
+msgid "Edit in LibreOffice"
+msgstr "LibreOffice'te düzenle"
 
 msgid "Edit message"
 msgstr "Mesajı düzenle"
