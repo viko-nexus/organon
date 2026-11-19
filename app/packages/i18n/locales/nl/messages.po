@@ -5697,6 +5697,9 @@ msgstr "Bewerken"
 msgid "Editing file..."
 msgstr "Bestand bewerken..."
 
+msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
+msgstr "Bewerken staat uit: deze werkmap kon niet worden geopend om te bewerken en wordt alleen-lezen getoond. ({reason})"
+
 msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 msgstr "Bewerken staat uit: deze werkmap bevat {blockerList}, die bij opslaan hier verloren kunnen gaan. Bewerk hem in de standaardapp."
 

@@ -5697,6 +5697,9 @@ msgstr "Edycja"
 msgid "Editing file..."
 msgstr "Edytowanie pliku..."
 
+msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
+msgstr "Edycja jest wyłączona: tego skoroszytu nie można otworzyć do edycji, więc jest wyświetlany tylko do odczytu. ({reason})"
+
 msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 msgstr "Edycja jest wyłączona: ten skoroszyt zawiera {blockerList}, które mogą zostać utracone przy zapisie tutaj. Edytuj go w domyślnej aplikacji."
 

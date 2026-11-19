@@ -5697,6 +5697,9 @@ msgstr "Editing"
 msgid "Editing file..."
 msgstr "Editing file..."
 
+msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
+msgstr "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
+
 msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 msgstr "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 

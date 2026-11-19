@@ -5697,6 +5697,9 @@ msgstr "編集中"
 msgid "Editing file..."
 msgstr "ファイルを編集中..."
 
+msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
+msgstr "編集はオフです: このブックは編集用に開けなかったため、読み取り専用で表示しています。({reason})"
+
 msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 msgstr "編集はオフです: このブックには {blockerList} が含まれており、ここで保存すると失われる可能性があります。既定のアプリで編集してください。"
 

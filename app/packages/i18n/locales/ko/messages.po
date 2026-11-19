@@ -5697,6 +5697,9 @@ msgstr "편집 중"
 msgid "Editing file..."
 msgstr "파일 수정 중..."
 
+msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
+msgstr "편집이 꺼져 있습니다: 이 통합 문서를 편집용으로 열 수 없어 읽기 전용으로 표시합니다. ({reason})"
+
 msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 msgstr "편집이 꺼져 있습니다: 이 통합 문서에는 {blockerList}이(가) 있어 여기서 저장하면 사라질 수 있습니다. 기본 앱에서 편집하세요."
 

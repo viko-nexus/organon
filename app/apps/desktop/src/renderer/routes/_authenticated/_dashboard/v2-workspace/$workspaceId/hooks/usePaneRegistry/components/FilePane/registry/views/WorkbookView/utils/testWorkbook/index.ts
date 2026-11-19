@@ -1,1 +1,1 @@
-export { testWorkbookBytes } from "./testWorkbook";
+export { testOpenpyxlStyleBytes, testWorkbookBytes } from "./testWorkbook";

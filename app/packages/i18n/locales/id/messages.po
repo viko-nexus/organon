@@ -5697,6 +5697,9 @@ msgstr "Mengedit"
 msgid "Editing file..."
 msgstr "Mengedit file..."
 
+msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
+msgstr "Pengeditan nonaktif: workbook ini tidak dapat dibuka untuk diedit, jadi ditampilkan hanya baca. ({reason})"
+
 msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 msgstr "Pengeditan nonaktif: workbook ini berisi {blockerList}, yang bisa hilang jika disimpan di sini. Edit di aplikasi bawaannya."
 

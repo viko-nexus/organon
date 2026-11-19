@@ -5697,6 +5697,9 @@ msgstr "Editando"
 msgid "Editing file..."
 msgstr "Editando o arquivo..."
 
+msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
+msgstr "A edição está desativada: esta pasta de trabalho não pôde ser aberta para edição e é exibida somente para leitura. ({reason})"
+
 msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 msgstr "A edição está desativada: esta pasta de trabalho tem {blockerList}, que podem se perder ao salvar aqui. Edite-a no app padrão."
 

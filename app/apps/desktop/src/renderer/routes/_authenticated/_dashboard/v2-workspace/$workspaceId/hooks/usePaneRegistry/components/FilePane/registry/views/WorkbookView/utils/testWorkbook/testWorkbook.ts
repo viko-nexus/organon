@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { CFB } from "xlsx";
 
 const PIXEL_PNG = Buffer.from(
 	"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
@@ -39,4 +40,25 @@ export async function testWorkbookBytes(): Promise<Uint8Array> {
 	});
 	workbook.addWorksheet("Notes").getCell("A1").value = "=Pembayaran 40-40-20";
 	return new Uint8Array(await workbook.xlsx.writeBuffer());
+}
+
+const DRAWING_NS =
+	"http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
+
+/** Rewrites drawings the way openpyxl writes them: unprefixed, default namespace. */
+export async function testOpenpyxlStyleBytes(): Promise<Uint8Array> {
+	const container = CFB.read(await testWorkbookBytes(), { type: "array" });
+	container.FullPaths.forEach((path: string, index: number) => {
+		if (!/xl\/drawings\/[^/]+\.xml$/.test(path)) return;
+		const entry = container.FileIndex[index];
+		if (!entry?.content) return;
+		const xml = new TextDecoder()
+			.decode(entry.content as Uint8Array)
+			.replace(`xmlns:xdr="${DRAWING_NS}"`, `xmlns="${DRAWING_NS}"`)
+			.replaceAll("<xdr:", "<")
+			.replaceAll("</xdr:", "</");
+		entry.content = new TextEncoder().encode(xml) as never;
+		entry.size = (entry.content as Uint8Array).length;
+	});
+	return CFB.write(container, { type: "array", fileType: "zip" }) as Uint8Array;
 }

@@ -5697,6 +5697,9 @@ msgstr "Редактирование"
 msgid "Editing file..."
 msgstr "Редактирование файла..."
 
+msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
+msgstr "Редактирование отключено: книгу не удалось открыть для редактирования, поэтому она показана только для чтения. ({reason})"
+
 msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 msgstr "Редактирование отключено: в книге есть {blockerList}, которые могут потеряться при сохранении здесь. Редактируйте её в приложении по умолчанию."
 

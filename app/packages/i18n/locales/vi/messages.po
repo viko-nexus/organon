@@ -5697,6 +5697,9 @@ msgstr "Đang sửa"
 msgid "Editing file..."
 msgstr "Đang sửa tệp..."
 
+msgid "Editing is off: this workbook could not be opened for editing, so it is shown read-only. ({reason})"
+msgstr "Đã tắt chỉnh sửa: không thể mở sổ làm việc này để chỉnh sửa nên nó được hiển thị ở chế độ chỉ đọc. ({reason})"
+
 msgid "Editing is off: this workbook has {blockerList}, which saving here could lose. Edit it in its default app."
 msgstr "Đã tắt chỉnh sửa: sổ làm việc này có {blockerList}, có thể bị mất khi lưu tại đây. Hãy chỉnh sửa bằng ứng dụng mặc định."
 

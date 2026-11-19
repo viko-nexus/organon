@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import ExcelJS from "exceljs";
 import { listWorkbookParts } from "../listWorkbookParts";
-import { testWorkbookBytes } from "../testWorkbook";
+import { testOpenpyxlStyleBytes, testWorkbookBytes } from "../testWorkbook";
 import { saveWorkbook } from "./saveWorkbook";
 
 describe("saveWorkbook", () => {
@@ -63,6 +63,20 @@ describe("saveWorkbook", () => {
 		await workbook.xlsx.load(bytes as unknown as ArrayBuffer);
 		expect(workbook.getWorksheet("BoQ")?.getCell("D3").value).toBe(1);
 		expect(workbook.getWorksheet("BoQ")?.getCell("D4").formula).toBe("B4*C4");
+	});
+
+	it("saves a workbook openpyxl wrote, keeping its picture", async () => {
+		const bytes = await saveWorkbook({
+			bytes: await testOpenpyxlStyleBytes(),
+			edits: new Map([
+				["BoQ", new Map([["C3", { kind: "number" as const, value: 7000 }]])],
+			]),
+			resultAt: () => undefined,
+		});
+		const workbook = new ExcelJS.Workbook();
+		await workbook.xlsx.load(bytes as unknown as ArrayBuffer);
+		expect(workbook.getWorksheet("BoQ")?.getCell("C3").value).toBe(7000);
+		expect(workbook.getWorksheet("BoQ")?.getImages()).toHaveLength(1);
 	});
 
 	it("clears a cell an edit emptied", async () => {
