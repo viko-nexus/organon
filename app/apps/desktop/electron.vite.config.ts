@@ -19,7 +19,11 @@ import {
 // override: true ensures .env values take precedence over inherited env vars
 // A local release build (scripts/build-organon.sh) must not take the dev .env values.
 if (!process.env.ORGANON_IGNORE_DOTENV) {
-	config({ path: resolve(__dirname, "../../.env"), override: true, quiet: true });
+	config({
+		path: resolve(__dirname, "../../.env"),
+		override: true,
+		quiet: true,
+	});
 }
 
 const DEV_SERVER_PORT = Number(process.env.DESKTOP_VITE_PORT);
@@ -151,6 +155,7 @@ export default defineConfig({
 					"browser-extension-shims": resolve(
 						"src/preload/browser-extension-shims.ts",
 					),
+					"messages-guest": resolve("src/preload/messages-guest.ts"),
 				},
 			},
 		},
