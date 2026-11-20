@@ -3128,6 +3128,9 @@ msgstr "Check gagal"
 msgid "Checks passed"
 msgstr "Check lulus"
 
+msgid "Checks unavailable"
+msgstr "Check tidak tersedia"
+
 msgid "Choose a {pluginLabel} account"
 msgstr "Pilih akun {pluginLabel}"
 

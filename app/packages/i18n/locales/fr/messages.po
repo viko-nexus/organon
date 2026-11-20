@@ -3128,6 +3128,9 @@ msgstr "Vérifications en échec"
 msgid "Checks passed"
 msgstr "Vérifications réussies"
 
+msgid "Checks unavailable"
+msgstr "Vérifications indisponibles"
+
 msgid "Choose a {pluginLabel} account"
 msgstr "Choisir un compte {pluginLabel}"
 

@@ -3128,6 +3128,9 @@ msgstr "Sprawdzenia nie przechodzą"
 msgid "Checks passed"
 msgstr "Kontrole przeszły"
 
+msgid "Checks unavailable"
+msgstr "Kontrole niedostępne"
+
 msgid "Choose a {pluginLabel} account"
 msgstr "Wybierz konto {pluginLabel}"
 

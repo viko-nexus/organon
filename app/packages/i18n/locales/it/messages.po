@@ -3128,6 +3128,9 @@ msgstr "Controlli non superati"
 msgid "Checks passed"
 msgstr "Controlli superati"
 
+msgid "Checks unavailable"
+msgstr "Controlli non disponibili"
+
 msgid "Choose a {pluginLabel} account"
 msgstr "Scegli un account {pluginLabel}"
 

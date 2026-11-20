@@ -3128,6 +3128,9 @@ msgstr "Kontroller başarısız"
 msgid "Checks passed"
 msgstr "Kontroller geçti"
 
+msgid "Checks unavailable"
+msgstr "Kontroller kullanılamıyor"
+
 msgid "Choose a {pluginLabel} account"
 msgstr "Bir {pluginLabel} hesabı seçin"
 

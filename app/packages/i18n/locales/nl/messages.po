@@ -3128,6 +3128,9 @@ msgstr "Checks mislukken"
 msgid "Checks passed"
 msgstr "Checks geslaagd"
 
+msgid "Checks unavailable"
+msgstr "Checks niet beschikbaar"
+
 msgid "Choose a {pluginLabel} account"
 msgstr "Kies een {pluginLabel}-account"
 

@@ -3128,6 +3128,9 @@ msgstr "Kiểm tra thất bại"
 msgid "Checks passed"
 msgstr "Check đã qua"
 
+msgid "Checks unavailable"
+msgstr "Không có thông tin check"
+
 msgid "Choose a {pluginLabel} account"
 msgstr "Chọn một tài khoản {pluginLabel}"
 

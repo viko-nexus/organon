@@ -3128,6 +3128,9 @@ msgstr "檢查失敗"
 msgid "Checks passed"
 msgstr "檢查通過"
 
+msgid "Checks unavailable"
+msgstr "檢查無法使用"
+
 msgid "Choose a {pluginLabel} account"
 msgstr "選擇 {pluginLabel} 帳戶"
 

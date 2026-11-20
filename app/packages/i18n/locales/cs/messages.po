@@ -3128,6 +3128,9 @@ msgstr "Kontroly selhávají"
 msgid "Checks passed"
 msgstr "Kontroly prošly"
 
+msgid "Checks unavailable"
+msgstr "Kontroly nejsou dostupné"
+
 msgid "Choose a {pluginLabel} account"
 msgstr "Vyberte účet {pluginLabel}"
 

@@ -3128,6 +3128,9 @@ msgstr "Checks schlagen fehl"
 msgid "Checks passed"
 msgstr "Prüfungen bestanden"
 
+msgid "Checks unavailable"
+msgstr "Prüfungen nicht verfügbar"
+
 msgid "Choose a {pluginLabel} account"
 msgstr "{pluginLabel}-Konto auswählen"
 

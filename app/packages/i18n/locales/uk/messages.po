@@ -3122,6 +3122,9 @@ msgstr "Перевірки не проходять"
 msgid "Checks passed"
 msgstr "Перевірки пройдено"
 
+msgid "Checks unavailable"
+msgstr "Перевірки недоступні"
+
 msgid "Choose a {pluginLabel} account"
 msgstr "Виберіть обліковий запис {pluginLabel}"
 
