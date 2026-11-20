@@ -109,6 +109,7 @@ import type {
 	SubagentPaneData,
 } from "./types";
 import { isWorktreeMissing } from "./utils/isWorktreeMissing";
+import { mainAreaHoldsWindowChrome } from "./utils/mainAreaHoldsWindowChrome";
 import {
 	closeVisibleChangesPane,
 	findVisibleChangesPane,
@@ -823,7 +824,9 @@ function V2WorkspaceContent() {
 											<ActivityPanelAside workspaceId={workspaceId} />
 										)}
 										renderTabBarLeading={
-											sideEdge === "right" ? () => <WindowChrome /> : undefined
+											mainAreaHoldsWindowChrome(sideEdge, rightPaneMode)
+												? () => <WindowChrome />
+												: undefined
 										}
 										renderTabBarTrailing={() => (
 											<div
