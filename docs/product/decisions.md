@@ -558,3 +558,18 @@ Organon's "Show usage in sidebar" switch, which upstream removed.
   rings and their hover card replace it.
 - Built 2026-11-20 on `feat/quota-rings`
   ([04d9dd57f](https://github.com/viko-nexus/organon/commit/04d9dd57f)).
+
+## D-32 · 2026-11-20 · Skip upstream's workspaces on the navigation rail
+
+Upstream's [#9835](https://github.com/paradevai/paradev/pull/9835) (Workspaces as a rail button,
+with pinnable and reorderable rail sections) is not ported. The other changes held back from the
+earlier upstream rounds (#9951, #9950, #9657, #9625, and custom theme CSS #9970, #9992, #9995) are
+ported on `fix/port-upstream-group-3`.
+
+- Reason: almost all of #9835 lives in the navigation rail (a pin store, `PinnableRailButton`, a
+  sortable More menu, a new `rail-pins` localStorage key). Organon never shows the rail, for the
+  same reason as D-31: [`useOrganonShell`](https://github.com/viko-nexus/organon/blob/a72beea92/app/apps/desktop/src/renderer/hooks/useOrganonShell/useOrganonShell.ts)
+  reads a PostHog flag that Organon's client always answers with false. Ported, it would be code
+  that never runs. In the classic sidebar it only changes the Workspaces icon.
+- Revisit if Organon turns on the redesigned shell; that is its own project.
+- The owner chose this on 2026-11-20.
