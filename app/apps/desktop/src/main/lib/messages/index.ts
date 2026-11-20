@@ -1,0 +1,32 @@
+import { EventEmitter } from "node:events";
+import { BrowserWindow } from "electron";
+import { dockBadge } from "main/lib/dock-badge";
+import { createMessagesHub } from "./messages-hub";
+
+export {
+	clearMessagesSession,
+	initMessagesSessions,
+	prepareMessagesSession,
+} from "./messages-sessions";
+export { showMessagesNotification } from "./show-messages-notification";
+
+export const messagesHub = createMessagesHub({
+	isWindowAlive: (windowId) => {
+		const window = BrowserWindow.fromId(windowId);
+		return window !== null && !window.isDestroyed();
+	},
+});
+messagesHub.onUnreadChanged((total) => dockBadge.setMessages(total));
+
+export type MessagesEvent =
+	| { type: "settings" }
+	| { type: "open"; key: string; notificationId: number | null }
+	| { type: "unread"; total: number };
+
+export const messagesEvents = new EventEmitter();
+messagesHub.onUnreadChanged((total) =>
+	messagesEvents.emit("event", {
+		type: "unread",
+		total,
+	} satisfies MessagesEvent),
+);

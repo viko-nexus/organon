@@ -15,6 +15,7 @@ import { createGithubStarRouter } from "./github-star";
 import { createHostServiceCoordinatorRouter } from "./host-service-coordinator";
 import { createKeyboardLayoutRouter } from "./keyboardLayout";
 import { createMenuRouter } from "./menu";
+import { createMessagesRouter } from "./messages";
 import { createMigrationRouter } from "./migration";
 import { createNotificationsRouter } from "./notifications";
 import { createPaneLayoutRouter } from "./pane-layout/pane-layout";
@@ -55,6 +56,7 @@ export const createAppRouter = (getWindow: () => BrowserWindow | null) => {
 		remoteAccess: createRemoteAccessRouter(),
 		resourceMetrics: createResourceMetricsRouter(),
 		menu: createMenuRouter(),
+		messages: createMessagesRouter(),
 		external: createExternalRouter(),
 		documentPreview: createDocumentPreviewRouter(getWindow),
 		githubStar: createGithubStarRouter(),

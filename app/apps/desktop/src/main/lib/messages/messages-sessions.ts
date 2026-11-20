@@ -1,0 +1,55 @@
+import path from "node:path";
+import { app, session } from "electron";
+import { downloadManager } from "main/lib/browser/download-manager";
+import { presentAsChrome } from "main/lib/browser/pane-session";
+import { safeOpenExternal } from "main/lib/safe-url";
+import { isMessagesPartition } from "shared/messages/catalog";
+import { isMessagesPermissionAllowed } from "./messages-permissions";
+
+const preparedSessions = new Set<Electron.Session>();
+
+/** Readies the session of one Messages account before its webview loads. */
+export function prepareMessagesSession(partition: string): void {
+	if (!isMessagesPartition(partition)) {
+		throw new Error(`Not a Messages partition: ${partition}`);
+	}
+	const messagesSession = session.fromPartition(partition);
+	if (preparedSessions.has(messagesSession)) return;
+	preparedSessions.add(messagesSession);
+	presentAsChrome(messagesSession);
+	messagesSession.setPermissionRequestHandler(
+		(_contents, permission, callback) =>
+			callback(isMessagesPermissionAllowed(permission)),
+	);
+	messagesSession.setPermissionCheckHandler((_contents, permission) =>
+		isMessagesPermissionAllowed(permission),
+	);
+	messagesSession.registerPreloadScript({
+		id: "messages-guest",
+		type: "frame",
+		filePath: path.join(__dirname, "../preload/messages-guest.js"),
+	});
+	downloadManager.watchSession(messagesSession);
+}
+
+/** Links a Messages page opens in a new window go to the default browser. */
+export function initMessagesSessions(): void {
+	app.on("web-contents-created", (_event, contents) => {
+		if (!preparedSessions.has(contents.session)) return;
+		contents.setWindowOpenHandler(({ url }) => {
+			if (/^https?:\/\//i.test(url)) void safeOpenExternal(url);
+			return { action: "deny" };
+		});
+	});
+}
+
+export async function clearMessagesSession(partition: string): Promise<void> {
+	if (!isMessagesPartition(partition)) {
+		throw new Error(`Not a Messages partition: ${partition}`);
+	}
+	const messagesSession = session.fromPartition(partition);
+	await messagesSession.clearStorageData();
+	await messagesSession.clearCache();
+	await messagesSession.clearCodeCaches({});
+	await messagesSession.clearAuthCache();
+}

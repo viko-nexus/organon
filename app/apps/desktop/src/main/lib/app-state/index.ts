@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { JSONFilePreset } from "lowdb/node";
+import { normalizeMessagesSettings } from "shared/messages/settings";
 import { APP_STATE_PATH } from "../app-environment";
 import { pruneV1AgentSessions } from "./prune-v1-agent-sessions";
 import type { AppState } from "./schemas";
@@ -47,6 +48,7 @@ function ensureValidShape(data: Partial<AppState>): AppState {
 			},
 		},
 		lastRunVersion: data.lastRunVersion,
+		messagesState: normalizeMessagesSettings(data.messagesState),
 	};
 }
 

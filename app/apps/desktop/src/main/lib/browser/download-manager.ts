@@ -27,6 +27,10 @@ class DownloadManager extends EventEmitter {
 	// together could otherwise resolve to (and overwrite) the same path.
 	private reservedPaths = new Set<string>();
 	private started = false;
+	private onWillDownload:
+		| ((event: Electron.Event, item: Electron.DownloadItem) => void)
+		| null = null;
+	private waitingSessions: Electron.Session[] = [];
 
 	/** Chrome-style dedupe: "report.pdf" -> "report (1).pdf" -> "report (2).pdf". */
 	private reserveSavePath(dir: string, filename: string): string {
@@ -112,11 +116,11 @@ class DownloadManager extends EventEmitter {
 			});
 		};
 
+		this.onWillDownload = onWillDownload;
 		for (const partition of [APP_PARTITION, BROWSER_PARTITION]) {
-			const ses = session.fromPartition(partition);
-			ses.setDownloadPath(downloadDir);
-			ses.on("will-download", onWillDownload);
+			this.watchSession(session.fromPartition(partition));
 		}
+		for (const ses of this.waitingSessions.splice(0)) this.watchSession(ses);
 
 		// An incognito download still lands in Downloads, but stays out of the
 		// list, which outlives the incognito session.
@@ -127,6 +131,16 @@ class DownloadManager extends EventEmitter {
 			item.setSavePath(savePath);
 			item.once("done", () => this.reservedPaths.delete(savePath));
 		});
+	}
+
+	/** Downloads from this session land in Downloads and in the list. */
+	watchSession(ses: Electron.Session): void {
+		if (!this.onWillDownload) {
+			this.waitingSessions.push(ses);
+			return;
+		}
+		ses.setDownloadPath(app.getPath("downloads"));
+		ses.on("will-download", this.onWillDownload);
 	}
 
 	list() {
