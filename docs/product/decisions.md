@@ -606,3 +606,17 @@ and `.mcp.json` gives every agent here the CodeGraph MCP server.
   this Mac). A machine without `codegraph` skips the index.
 - Token use before the change is saved in `~/ccusage-baseline-2026-11-21.txt` (since 2026-11-14),
   to compare against later.
+
+## D-35 · 2026-11-21 · Incognito browser panes share one in-memory session
+
+"Incognito browser" opens a browser pane in the `browser-incognito` session, which Electron keeps
+in memory only ([cb0c95d7f](https://github.com/viko-nexus/organon/commit/cb0c95d7f),
+[e5bb3f91a](https://github.com/viko-nexus/organon/commit/e5bb3f91a)).
+
+- Like Chrome, all open incognito panes share one session, so a sign-in carries across them. The
+  session is wiped when the last incognito page closes, and is gone when the app quits.
+- Nothing of an incognito pane reaches disk: no browser history, no URL or title in pane data, no
+  row in the downloads list, and the saved workspace layout leaves the pane out. So incognito panes
+  are not restored after a restart.
+- Extensions are off in incognito, as Chrome's default is.
+- The owner chose the shared session over one isolated session per pane on 2026-11-21.
