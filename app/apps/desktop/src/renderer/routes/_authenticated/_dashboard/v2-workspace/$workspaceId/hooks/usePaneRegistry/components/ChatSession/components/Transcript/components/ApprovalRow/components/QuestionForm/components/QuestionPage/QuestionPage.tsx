@@ -6,6 +6,7 @@ import {
 	type QuestionPage as Page,
 } from "@organon/chat/core";
 import type { FormField } from "@organon/chat/protocol";
+import { isImeComposing } from "@organon/ui/lib/keyboard";
 import { cn } from "@organon/ui/utils";
 import { Check, PencilLine } from "lucide-react";
 
@@ -125,7 +126,7 @@ export function QuestionPage({
 							onChange={(event) => onType(textField.id, event.target.value)}
 							onKeyDown={(event) => {
 								event.stopPropagation();
-								if (event.key === "Enter") onEnter();
+								if (event.key === "Enter" && !isImeComposing(event)) onEnter();
 							}}
 							placeholder={
 								field.input === "integer"
