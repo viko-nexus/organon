@@ -370,6 +370,16 @@ export function V2AgentsSettings({
 			toast.error(errorMessage(err, t({ message: "Failed to add agent" }))),
 	});
 
+	const runAllAgentsMutation = useMutation({
+		mutationFn: (providerId: string) =>
+			rolesClient().runAllOnProvider.mutate({ providerId }),
+		onSuccess: onRolesChanged,
+		onError: (err) =>
+			toast.error(
+				errorMessage(err, t({ message: "Could not run the agents here" })),
+			),
+	});
+
 	const toggleRoleMutation = useMutation({
 		mutationFn: (input: { key: string; enabled: boolean }) =>
 			rolesClient().update.mutate(input),
@@ -560,6 +570,17 @@ export function V2AgentsSettings({
 							provider={selectedAgent}
 							roles={configs.filter((c) => c.parentId === selectedAgent.id)}
 							canRunAgents={supportedPresetIds.includes(selectedAgent.presetId)}
+							missingActiveAgents={
+								roles.filter(
+									(role) =>
+										role.enabled &&
+										!role.providers.some(
+											(p) => p.providerId === selectedAgent.id,
+										),
+								).length
+							}
+							onRunAll={() => runAllAgentsMutation.mutate(selectedAgent.id)}
+							isRunningAll={runAllAgentsMutation.isPending}
 							onSelectRole={(role) => {
 								if (role.roleKey) selectAgent(agentSelectionId(role.roleKey));
 							}}

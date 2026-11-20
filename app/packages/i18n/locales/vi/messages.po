@@ -4245,6 +4245,9 @@ msgstr "Không thể gửi lại lời mời"
 msgid "Could not restart the host service"
 msgstr "Không thể khởi động lại dịch vụ máy chủ"
 
+msgid "Could not run the agents here"
+msgstr "Không thể chạy agent ở đây"
+
 msgid "Could not save the change."
 msgstr "Không thể lưu thay đổi."
 
@@ -12567,6 +12570,9 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Chạy lại"
+
+msgid "Run all active agents here"
+msgstr "Chạy tất cả agent đang bật ở đây"
 
 #. placeholder {0}: role.label
 msgid "Run as {0}"

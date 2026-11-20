@@ -4245,6 +4245,9 @@ msgstr "Nie udało się ponownie wysłać zaproszenia"
 msgid "Could not restart the host service"
 msgstr "Nie udało się ponownie uruchomić usługi hosta"
 
+msgid "Could not run the agents here"
+msgstr "Nie udało się uruchomić tutaj agentów"
+
 msgid "Could not save the change."
 msgstr "Nie udało się zapisać zmiany."
 
@@ -12567,6 +12570,9 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Uruchom ponownie"
+
+msgid "Run all active agents here"
+msgstr "Uruchom tutaj wszystkich aktywnych agentów"
 
 #. placeholder {0}: role.label
 msgid "Run as {0}"

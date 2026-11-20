@@ -4245,6 +4245,9 @@ msgstr "Não foi possível reenviar o convite"
 msgid "Could not restart the host service"
 msgstr "Não foi possível reiniciar o serviço de host"
 
+msgid "Could not run the agents here"
+msgstr "Não foi possível executar os agentes aqui"
+
 msgid "Could not save the change."
 msgstr "Não foi possível salvar a alteração."
 
@@ -12567,6 +12570,9 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Executar novamente"
+
+msgid "Run all active agents here"
+msgstr "Executar aqui todos os agentes ativos"
 
 #. placeholder {0}: role.label
 msgid "Run as {0}"

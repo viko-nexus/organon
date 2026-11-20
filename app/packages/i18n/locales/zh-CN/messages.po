@@ -4245,6 +4245,9 @@ msgstr "无法重新发送邀请"
 msgid "Could not restart the host service"
 msgstr "无法重启主机服务"
 
+msgid "Could not run the agents here"
+msgstr "无法在这里运行代理"
+
 msgid "Could not save the change."
 msgstr "无法保存更改。"
 
@@ -12567,6 +12570,9 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "重新运行"
+
+msgid "Run all active agents here"
+msgstr "在这里运行所有已启用的代理"
 
 #. placeholder {0}: role.label
 msgid "Run as {0}"

@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { HostAgentConfig } from "@organon/host-service/settings";
-import { CornerDownRight } from "lucide-react";
+import { Button } from "@organon/ui/button";
+import { CornerDownRight, UsersRound } from "lucide-react";
 import { joinArgs } from "renderer/lib/argv";
 import { Section } from "../AgentFormControls";
 
@@ -10,6 +11,10 @@ interface ProviderRolesProps {
 	roles: HostAgentConfig[];
 	/** Whether an agent can be set to run on this provider. */
 	canRunAgents: boolean;
+	/** Active agents that do not run on this provider yet. */
+	missingActiveAgents: number;
+	onRunAll: () => void;
+	isRunningAll?: boolean;
 	onSelectRole: (role: HostAgentConfig) => void;
 }
 
@@ -18,6 +23,9 @@ export function ProviderRoles({
 	provider,
 	roles,
 	canRunAgents,
+	missingActiveAgents,
+	onRunAll,
+	isRunningAll = false,
 	onSelectRole,
 }: ProviderRolesProps) {
 	const { t } = useLingui();
@@ -62,6 +70,18 @@ export function ProviderRoles({
 						</li>
 					))}
 				</ul>
+			) : null}
+			{canRunAgents && missingActiveAgents > 0 ? (
+				<Button
+					variant="outline"
+					size="sm"
+					onClick={onRunAll}
+					disabled={isRunningAll}
+					className="gap-1.5"
+				>
+					<UsersRound className="size-3.5" />
+					<Trans>Run all active agents here</Trans>
+				</Button>
 			) : null}
 		</Section>
 	);

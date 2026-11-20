@@ -4245,6 +4245,9 @@ msgstr "Tidak bisa mengirim ulang undangan"
 msgid "Could not restart the host service"
 msgstr "Tidak dapat memulai ulang layanan host"
 
+msgid "Could not run the agents here"
+msgstr "Gagal menjalankan agen di sini"
+
 msgid "Could not save the change."
 msgstr "Tidak dapat menyimpan perubahan."
 
@@ -12567,6 +12570,9 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Jalankan lagi"
+
+msgid "Run all active agents here"
+msgstr "Jalankan semua agen aktif di sini"
 
 #. placeholder {0}: role.label
 msgid "Run as {0}"

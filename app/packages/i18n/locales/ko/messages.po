@@ -4245,6 +4245,9 @@ msgstr "초대를 다시 보낼 수 없습니다"
 msgid "Could not restart the host service"
 msgstr "호스트 서비스를 다시 시작할 수 없습니다"
 
+msgid "Could not run the agents here"
+msgstr "여기서 에이전트를 실행할 수 없습니다"
+
 msgid "Could not save the change."
 msgstr "변경 사항을 저장할 수 없습니다."
 
@@ -12567,6 +12570,9 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "다시 실행"
+
+msgid "Run all active agents here"
+msgstr "활성 에이전트를 모두 여기서 실행"
 
 #. placeholder {0}: role.label
 msgid "Run as {0}"
