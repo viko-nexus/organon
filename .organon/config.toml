@@ -1,0 +1,4 @@
+# How Organon sets up workspaces of this repository.
+
+[setup]
+run = ["bash ./.organon/setup.sh"]

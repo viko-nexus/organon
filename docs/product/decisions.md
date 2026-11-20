@@ -587,3 +587,22 @@ Antigravity (`agy`) runs as a chat agent through its own ACP server, `agy acp`
 - The owner subscribes to Google AI, which Google moved from Gemini CLI to Antigravity CLI on
   2026-06-18 ([Gemini CLI README](https://github.com/google-gemini/gemini-cli)).
 - The mode picker still offers the other three modes.
+
+## D-34 · 2026-11-21 · Index every workspace of this repository with CodeGraph
+
+New Organon workspaces of this repository build a [CodeGraph](https://github.com/colbymchenry/codegraph)
+index in their setup ([.organon/setup.sh](https://github.com/viko-nexus/organon/blob/e3730bff6/.organon/setup.sh)),
+and `.mcp.json` gives every agent here the CodeGraph MCP server.
+
+- Reason: agents can ask for a symbol, its callers or its impact instead of reading whole files. On
+  2026-11-21, `codegraph callers WindowChrome` answered in 0.17 s with 1.5 KB, against about eight
+  grep and file reads for the same answer by hand.
+- Cost: a full index of the 10,176 files takes about 40 s and about 430 MB per workspace; it is
+  deleted with the worktree.
+- The server is declared in `.mcp.json` because a `local` server only reaches the main checkout's
+  path. Its approval lives in the gitignored `.claude/settings.local.json`, which Organon copies
+  into each new worktree.
+- CodeGraph runs locally with telemetry off (`--no-telemetry`, and `codegraph telemetry off` on
+  this Mac). A machine without `codegraph` skips the index.
+- Token use before the change is saved in `~/ccusage-baseline-2026-11-21.txt` (since 2026-11-14),
+  to compare against later.
