@@ -1009,6 +1009,9 @@ msgstr "{presetName} (mặc định)"
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · chiều cao dòng {0}"
 
+msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
+msgstr "{providerLabel} chưa thể chạy agent. Organon chỉ chạy agent trên nhà cung cấp giữ được persona, kỹ năng và quy tắc phê duyệt của agent đó."
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · vào {base}"
 

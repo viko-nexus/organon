@@ -1009,6 +1009,9 @@ msgstr "{presetName} (default)"
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · {0} line height"
 
+msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
+msgstr "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · targets {base}"
 

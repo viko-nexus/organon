@@ -1009,6 +1009,9 @@ msgstr "{presetName}（默认）"
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · 行高{0}"
 
+msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
+msgstr "{providerLabel} 暂时无法运行代理。Organon 只在能保留代理的角色设定、技能和审批规则的提供方上运行代理。"
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · 目标 {base}"
 

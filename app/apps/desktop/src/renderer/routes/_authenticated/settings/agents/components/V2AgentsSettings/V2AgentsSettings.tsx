@@ -535,36 +535,36 @@ export function V2AgentsSettings({
 						}}
 					/>
 				) : selectedAgent ? (
-					<>
-						<AgentDetail
-							key={selectedAgent.id}
-							config={selectedAgent}
-							description={
-								DESCRIPTION_BY_PRESET_ID.get(selectedAgent.presetId) ??
-								t({
-									message: "Terminal agent launch configuration",
-								})
-							}
-							onChanged={(updated) => {
-								updateCachedConfig(updated);
-								syncLinkedPresetSnapshots(updated);
-								invalidate();
-							}}
-							onDeleted={() => {
-								setSelectedAgentId(null);
-								void navigate({ to: "/settings/agents" });
-								invalidate();
-							}}
-						/>
+					<AgentDetail
+						key={selectedAgent.id}
+						config={selectedAgent}
+						description={
+							DESCRIPTION_BY_PRESET_ID.get(selectedAgent.presetId) ??
+							t({
+								message: "Terminal agent launch configuration",
+							})
+						}
+						onChanged={(updated) => {
+							updateCachedConfig(updated);
+							syncLinkedPresetSnapshots(updated);
+							invalidate();
+						}}
+						onDeleted={() => {
+							setSelectedAgentId(null);
+							void navigate({ to: "/settings/agents" });
+							invalidate();
+						}}
+					>
 						<ProviderRoles
 							key={`roles-${selectedAgent.id}`}
 							provider={selectedAgent}
 							roles={configs.filter((c) => c.parentId === selectedAgent.id)}
+							canRunAgents={supportedPresetIds.includes(selectedAgent.presetId)}
 							onSelectRole={(role) => {
 								if (role.roleKey) selectAgent(agentSelectionId(role.roleKey));
 							}}
 						/>
-					</>
+					</AgentDetail>
 				) : (
 					<EmptyState />
 				)}
