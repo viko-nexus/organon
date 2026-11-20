@@ -1,7 +1,10 @@
 import { attachBrowserViewportZoom } from "renderer/lib/browser-viewport-zoom";
 import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
-import { BROWSER_PARTITION } from "shared/constants";
+import {
+	BROWSER_PARTITION,
+	INCOGNITO_BROWSER_PARTITION,
+} from "shared/constants";
 import type { BrowserLoadError } from "shared/tabs-types";
 import { sanitizeUrl } from "./sanitizeUrl";
 import { selectWebviewsToUnload } from "./utils/selectWebviewsToUnload";
@@ -61,6 +64,8 @@ interface RegistryEntry {
 	visible: boolean;
 	/** Time of last use in ms, kept strictly increasing so ties never happen. */
 	lastUsedAt: number;
+	/** In the in-memory incognito session: no history, and never unloaded. */
+	incognito: boolean;
 }
 
 // Each hidden webview is a full guest Chromium process. (SUPER-1545)
@@ -370,10 +375,14 @@ export class BrowserRuntimeRegistryImpl {
 		paneId: string,
 		initialUrl: string,
 		workspaceId: string,
+		{ incognito = false }: { incognito?: boolean } = {},
 	): RegistryEntry {
 		const webview = document.createElement("webview") as Electron.WebviewTag;
 		const detachViewportZoom = attachBrowserViewportZoom(webview);
-		webview.setAttribute("partition", BROWSER_PARTITION);
+		webview.setAttribute(
+			"partition",
+			incognito ? INCOGNITO_BROWSER_PARTITION : BROWSER_PARTITION,
+		);
 		webview.setAttribute("allowpopups", "");
 		webview.style.position = "fixed";
 		webview.style.top = "0";
@@ -413,6 +422,7 @@ export class BrowserRuntimeRegistryImpl {
 			resizeObserver: null,
 			visible: false,
 			lastUsedAt: 0,
+			incognito,
 		};
 
 		const firePersist = () => {
@@ -457,7 +467,7 @@ export class BrowserRuntimeRegistryImpl {
 			this.refreshNavState(paneId);
 			this.refreshZoomState(paneId);
 			const { currentUrl, pageTitle, faviconUrl } = entry.state;
-			if (currentUrl && currentUrl !== "about:blank") {
+			if (!incognito && currentUrl && currentUrl !== "about:blank") {
 				this.ipc.browserHistory.upsert
 					.mutate({ url: currentUrl, title: pageTitle, faviconUrl })
 					.catch((err) => {
@@ -494,7 +504,7 @@ export class BrowserRuntimeRegistryImpl {
 			if (!favicon || favicon === entry.state.faviconUrl) return;
 			this.setState(paneId, { faviconUrl: favicon });
 			const { currentUrl, pageTitle } = entry.state;
-			if (currentUrl && currentUrl !== "about:blank") {
+			if (!incognito && currentUrl && currentUrl !== "about:blank") {
 				this.ipc.browserHistory.upsert
 					.mutate({ url: currentUrl, title: pageTitle, faviconUrl: favicon })
 					.catch((err) => {
@@ -607,11 +617,12 @@ export class BrowserRuntimeRegistryImpl {
 		url: string,
 		workspaceId: string,
 		onPersist: (state: PersistableBrowserState) => void,
+		options: { incognito?: boolean } = {},
 	): RegistryEntry {
 		const existing = this.entries.get(paneId);
 		if (existing) return existing;
 		const root = this.ensureRootContainer();
-		const entry = this.createEntry(paneId, url, workspaceId);
+		const entry = this.createEntry(paneId, url, workspaceId, options);
 		entry.onPersist = onPersist;
 		entry.lastUsedAt = this.stamp();
 		// Give automation a usable viewport before this pane has ever been shown.
@@ -632,12 +643,14 @@ export class BrowserRuntimeRegistryImpl {
 		workspaceId: string,
 		onPersist: (state: PersistableBrowserState) => void,
 		onClose: () => void,
+		options: { incognito?: boolean } = {},
 	): void {
 		const entry = this.openBackground(
 			paneId,
 			initialUrl,
 			workspaceId,
 			onPersist,
+			options,
 		);
 		// A reused pane can move between workspaces (the attach effect keys on
 		// workspaceId). Keep the registration's workspace current so main-side
@@ -726,6 +739,7 @@ export class BrowserRuntimeRegistryImpl {
 					lastUsedAt: entry.lastUsedAt,
 					memoryKb: pane?.memoryKb ?? 0,
 					keepLoaded:
+						entry.incognito ||
 						this.agentActivePaneIds.has(paneId) ||
 						pane?.audible === true ||
 						pane?.unsavedInput === true,

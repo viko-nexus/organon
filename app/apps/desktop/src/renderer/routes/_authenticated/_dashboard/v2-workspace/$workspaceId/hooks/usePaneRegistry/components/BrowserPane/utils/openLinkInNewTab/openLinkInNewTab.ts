@@ -19,11 +19,13 @@ export function openLinkInNewTab({
 	tabId,
 	url,
 	background,
+	incognito = false,
 }: {
 	store: StoreApi<WorkspaceStore<PaneViewerData>>;
 	tabId: string;
 	url: string;
 	background: boolean;
+	incognito?: boolean;
 }): void {
 	const { tabs } = store.getState();
 	const previous = lastOpenedFrom.get(tabId);
@@ -35,7 +37,12 @@ export function openLinkInNewTab({
 	const id = `tab-${crypto.randomUUID()}`;
 	store.getState().addTab({
 		id,
-		panes: [{ kind: "browser", data: { url } as BrowserPaneData }],
+		panes: [
+			{
+				kind: "browser",
+				data: (incognito ? { url, incognito } : { url }) as BrowserPaneData,
+			},
+		],
 		afterTabId,
 		activate: !background,
 		reuse: false,

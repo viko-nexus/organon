@@ -37,6 +37,7 @@ import {
 	LuLink,
 	LuPower,
 } from "react-icons/lu";
+import { TbSpy } from "react-icons/tb";
 import {
 	getTerminalAgentBindingsQueryKey,
 	type TerminalAgentBinding,
@@ -823,9 +824,18 @@ export function usePaneRegistry({
 					},
 				},
 				browser: {
-					getIcon: () => <Globe className="size-3.5" />,
+					getIcon: (ctx) =>
+						(ctx.pane.data as BrowserPaneData).incognito ? (
+							<TbSpy className="size-3.5" />
+						) : (
+							<Globe className="size-3.5" />
+						),
 					getTitle: (pane) => {
 						const data = pane.data as BrowserPaneData;
+						if (data.incognito)
+							return t({
+								message: "Incognito",
+							});
 						if (data.pageTitle) return data.pageTitle;
 						if (data.url && data.url !== "about:blank") {
 							try {

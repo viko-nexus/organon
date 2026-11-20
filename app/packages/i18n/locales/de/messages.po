@@ -7537,6 +7537,12 @@ msgstr "Nimm die Linear-Ticket-ID aus dem Prompt in den Branch-Namen auf (z. B. 
 msgid "Included in Enterprise"
 msgstr "In Enterprise enthalten"
 
+msgid "Incognito"
+msgstr "Inkognito"
+
+msgid "Incognito browser"
+msgstr "Inkognito-Browser"
+
 msgid "Incognito Operator"
 msgstr "Inkognito-Operator"
 
@@ -10775,6 +10781,9 @@ msgstr "Seiten"
 
 msgid "Pages could not be loaded"
 msgstr "Seiten konnten nicht geladen werden"
+
+msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
+msgstr "Seiten hier behalten keinen Verlauf, keine Cookies und keine Websitedaten, sobald der letzte Inkognito-Tab geschlossen ist. Erweiterungen sind aus."
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Seiten im In-App-Browser öffnen mit diesem Zoom. Eine Website, die du von Hand zoomst, behält ihren eigenen Zoom."

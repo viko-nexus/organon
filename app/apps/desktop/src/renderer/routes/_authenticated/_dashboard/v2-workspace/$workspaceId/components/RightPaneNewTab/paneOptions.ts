@@ -4,7 +4,12 @@ import type { CreatePaneInput } from "@organon/panes";
 import type { IconType } from "react-icons";
 import { BsTerminalPlus } from "react-icons/bs";
 import { LuFileDiff, LuFileText, LuFolderTree } from "react-icons/lu";
-import { TbDeviceDesktop, TbDeviceMobile, TbWorld } from "react-icons/tb";
+import {
+	TbDeviceDesktop,
+	TbDeviceMobile,
+	TbSpy,
+	TbWorld,
+} from "react-icons/tb";
 import type { HotkeyId } from "renderer/hotkeys";
 import type {
 	BrowserPaneData,
@@ -39,6 +44,11 @@ const RIGHT_PANE_OPTIONS: RightPaneOption[] = [
 		label: msg({ message: "Browser" }),
 		Icon: TbWorld,
 		hotkeyId: "NEW_BROWSER",
+	},
+	{
+		kind: "incognito-browser",
+		label: msg({ message: "Incognito browser" }),
+		Icon: TbSpy,
 	},
 	{
 		kind: "diff",
@@ -85,6 +95,11 @@ export function createRightPane(
 			return { kind, data: { ...NEW_DIFF_PANE.data } };
 		case "browser":
 			return { kind, data: { url: browserUrl } as BrowserPaneData };
+		case "incognito-browser":
+			return {
+				kind: "browser",
+				data: { url: browserUrl, incognito: true } as BrowserPaneData,
+			};
 		case "terminal":
 			return {
 				kind,

@@ -7537,6 +7537,12 @@ msgstr "Umieść id ticketu Linear z promptu w nazwie gałęzi (np. bin-344-fix-
 msgid "Included in Enterprise"
 msgstr "W pakiecie Enterprise"
 
+msgid "Incognito"
+msgstr "Incognito"
+
+msgid "Incognito browser"
+msgstr "Przeglądarka incognito"
+
 msgid "Incognito Operator"
 msgstr "Operator Incognito"
 
@@ -10775,6 +10781,9 @@ msgstr "Strony"
 
 msgid "Pages could not be loaded"
 msgstr "Nie udało się załadować stron"
+
+msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
+msgstr "Strony otwarte tutaj nie zachowują historii, plików cookie ani danych witryn po zamknięciu ostatniej karty incognito. Rozszerzenia są wyłączone."
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Strony we wbudowanej przeglądarce otwierają się z tym powiększeniem. Witryna powiększona ręcznie zachowuje własne powiększenie."

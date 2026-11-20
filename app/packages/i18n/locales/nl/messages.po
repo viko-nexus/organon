@@ -7537,6 +7537,12 @@ msgstr "Neem het Linear-ticket-id uit de prompt op in de branchnaam (bijv. bin-3
 msgid "Included in Enterprise"
 msgstr "Inbegrepen bij Enterprise"
 
+msgid "Incognito"
+msgstr "Incognito"
+
+msgid "Incognito browser"
+msgstr "Incognitobrowser"
+
 msgid "Incognito Operator"
 msgstr "Incognito Operator"
 
@@ -10775,6 +10781,9 @@ msgstr "Pagina's"
 
 msgid "Pages could not be loaded"
 msgstr "Pagina's konden niet worden geladen"
+
+msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
+msgstr "Pagina's hier bewaren geen geschiedenis, cookies of sitegegevens nadat het laatste incognitotabblad is gesloten. Extensies staan uit."
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Pagina's in de ingebouwde browser openen met deze zoom. Een site die je handmatig zoomt, houdt zijn eigen zoom."

@@ -7537,6 +7537,12 @@ msgstr "Incluye en el nombre de la rama el id del ticket de Linear que aparece e
 msgid "Included in Enterprise"
 msgstr "Incluido en Enterprise"
 
+msgid "Incognito"
+msgstr "Incógnito"
+
+msgid "Incognito browser"
+msgstr "Navegador de incógnito"
+
 msgid "Incognito Operator"
 msgstr "Operario de incógnito"
 
@@ -10775,6 +10781,9 @@ msgstr "Páginas"
 
 msgid "Pages could not be loaded"
 msgstr "No se pudieron cargar las páginas"
+
+msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
+msgstr "Las páginas de aquí no guardan historial, cookies ni datos de sitios después de cerrar la última pestaña de incógnito. Las extensiones están desactivadas."
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Las páginas del navegador integrado se abren con este zoom. Un sitio al que le cambies el zoom a mano conserva el suyo."

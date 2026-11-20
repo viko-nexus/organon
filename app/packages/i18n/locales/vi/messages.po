@@ -7537,6 +7537,12 @@ msgstr "Đưa id ticket Linear từ prompt vào tên nhánh (ví dụ bin-344-fi
 msgid "Included in Enterprise"
 msgstr "Có trong Enterprise"
 
+msgid "Incognito"
+msgstr "Ẩn danh"
+
+msgid "Incognito browser"
+msgstr "Trình duyệt ẩn danh"
+
 msgid "Incognito Operator"
 msgstr "Vận hành viên ẩn danh"
 
@@ -10775,6 +10781,9 @@ msgstr "Trang"
 
 msgid "Pages could not be loaded"
 msgstr "Không thể tải các trang"
+
+msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
+msgstr "Các trang ở đây không lưu lịch sử, cookie hay dữ liệu trang web sau khi đóng thẻ ẩn danh cuối cùng. Tiện ích đã tắt."
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Các trang trong trình duyệt tích hợp mở với mức thu phóng này. Trang bạn tự thu phóng sẽ giữ mức thu phóng riêng."

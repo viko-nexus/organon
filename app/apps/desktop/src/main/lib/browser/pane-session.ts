@@ -5,12 +5,31 @@ import {
 	firefoxUserAgent,
 	GOOGLE_SIGN_IN_HOST,
 } from "shared/chrome-user-agent";
-import { BROWSER_PARTITION } from "shared/constants";
+import {
+	BROWSER_PARTITION,
+	INCOGNITO_BROWSER_PARTITION,
+} from "shared/constants";
 import { webRequestHub } from "./web-request-hub";
 
-/** Sites see Chrome in the pane session, and Google's sign-in sees Firefox. */
+/** Sites see Chrome in the pane sessions, and Google's sign-in sees Firefox. */
 export function preparePaneSessions(): void {
 	const paneSession = session.fromPartition(BROWSER_PARTITION);
+	presentAsChrome(paneSession);
+	presentAsChrome(session.fromPartition(INCOGNITO_BROWSER_PARTITION));
+	const shimsPreload = path.join(
+		__dirname,
+		"../preload/browser-extension-shims.js",
+	);
+	for (const type of ["frame", "service-worker"] as const) {
+		paneSession.registerPreloadScript({
+			id: `browser-extension-shims-${type}`,
+			type,
+			filePath: shimsPreload,
+		});
+	}
+}
+
+function presentAsChrome(paneSession: Electron.Session): void {
 	const electronUserAgent = paneSession.getUserAgent();
 	paneSession.setUserAgent(chromeUserAgent(electronUserAgent));
 	const googleSignInUserAgent = firefoxUserAgent(electronUserAgent);
@@ -26,15 +45,4 @@ export function preparePaneSessions(): void {
 			return requestHeaders;
 		},
 	});
-	const shimsPreload = path.join(
-		__dirname,
-		"../preload/browser-extension-shims.js",
-	);
-	for (const type of ["frame", "service-worker"] as const) {
-		paneSession.registerPreloadScript({
-			id: `browser-extension-shims-${type}`,
-			type,
-			filePath: shimsPreload,
-		});
-	}
 }
