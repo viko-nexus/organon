@@ -15,6 +15,8 @@ export type AcpHarness = {
 	upgrade?: string;
 	/** The agent's own id for its unrestricted mode; chats start in it. */
 	fullAccessModeId?: string;
+	/** For an agent with no unrestricted mode: the mode new chats start in. */
+	startModeId?: string;
 	clientApprovalModes?: boolean;
 	/** Forks a session up to a given message (JetBrains AIR fork point), so a rewind keeps the agent's own history. */
 	forkAtMessage?: boolean;
@@ -88,6 +90,15 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		forkAtMessage: true,
 		note: "Ungated: every release, from 0.1.0 on, ships `pdev acp`, so there is no older build to reject and no upgrade command. `pdev acp` is its own ACP server, so no adapter. The desktop bundles it and needs no env: pdev signs in to the router through the organon CLI on PATH.",
 	},
+	"agy-acp": {
+		registryId: "agy-acp",
+		binary: "agy",
+		args: ["acp"],
+		minVersion: "1.5.13",
+		upgrade: "agy update",
+		startModeId: "accept-edits",
+		note: "1.5.13 verified: `agy acp` is its own ACP server (protocol 1), and session/new returns models plus a `mode` config option with default, accept-edits, auto and plan. There is no unrestricted mode, so chats start in accept-edits, as the terminal preset does. The floor is the only build checked; agy updates itself.",
+	},
 };
 
 /**
@@ -111,6 +122,7 @@ const ACP_HARNESS_BY_PRESET: Record<string, string> = {
 	opencode: "opencode-acp",
 	pi: "pi-acp",
 	pdev: "pdev-acp",
+	agy: "agy-acp",
 };
 
 export function acpHarnessForPreset(presetId: string): string | undefined {

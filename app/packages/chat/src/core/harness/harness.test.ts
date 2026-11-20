@@ -13,6 +13,7 @@ describe("acpHarnessForPreset", () => {
 		expect(acpHarnessForPreset("opencode")).toBe("opencode-acp");
 		expect(acpHarnessForPreset("pi")).toBe("pi-acp");
 		expect(acpHarnessForPreset("pdev")).toBe("pdev-acp");
+		expect(acpHarnessForPreset("agy")).toBe("agy-acp");
 	});
 
 	test("anything else is not a chat", () => {
@@ -29,6 +30,7 @@ describe("presetForAcpHarness", () => {
 	test("reverses the ACP map only", () => {
 		expect(presetForAcpHarness("claude-acp")).toBe("claude");
 		expect(presetForAcpHarness("pdev-acp")).toBe("pdev");
+		expect(presetForAcpHarness("agy-acp")).toBe("agy");
 		expect(presetForAcpHarness("claude-code")).toBeUndefined();
 	});
 });
@@ -44,7 +46,7 @@ describe("presetForAnyHarness", () => {
 
 describe("acpStartModes", () => {
 	test("a start mode's default is one of its modes, and agents without known modes offer none", () => {
-		for (const preset of ["claude", "codex", "pdev"]) {
+		for (const preset of ["claude", "codex", "pdev", "agy"]) {
 			const start = acpStartModes(preset);
 			expect(start?.modes.some((mode) => mode.id === start.defaultModeId)).toBe(
 				true,
@@ -52,5 +54,18 @@ describe("acpStartModes", () => {
 		}
 		expect(acpStartModes("opencode")).toBeUndefined();
 		expect(acpStartModes("omp")).toBeUndefined();
+	});
+});
+
+describe("Antigravity chat", () => {
+	test("starts in accept-edits, as its terminal preset does", () => {
+		const start = acpStartModes("agy");
+		expect(start?.defaultModeId).toBe("accept-edits");
+		expect(start?.modes.map((mode) => mode.id)).toEqual([
+			"default",
+			"accept-edits",
+			"auto",
+			"plan",
+		]);
 	});
 });
