@@ -128,3 +128,13 @@ const ACP_HARNESS_BY_PRESET: Record<string, string> = {
 export function acpHarnessForPreset(presetId: string): string | undefined {
 	return ACP_HARNESS_BY_PRESET[presetId];
 }
+
+/** Every preset that runs as a chat, with the CLI its harness launches. */
+export function chatPresetBinaries(): { presetId: string; binary: string }[] {
+	return Object.entries(ACP_HARNESS_BY_PRESET).flatMap(
+		([presetId, harness]) => {
+			const binary = ACP_HARNESSES[harness]?.binary;
+			return binary ? [{ presetId, binary }] : [];
+		},
+	);
+}
