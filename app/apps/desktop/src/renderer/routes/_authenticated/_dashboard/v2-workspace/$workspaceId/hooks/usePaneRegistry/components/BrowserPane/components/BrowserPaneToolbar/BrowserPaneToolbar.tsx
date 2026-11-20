@@ -4,13 +4,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { SquareDashedMousePointer } from "lucide-react";
 import { useCallback } from "react";
+import { TbSpy } from "react-icons/tb";
 import {
 	ExtensionsMenu,
 	PinnedExtensionButtons,
 	useBrowserExtensions,
 } from "renderer/components/BrowserExtensions";
 import { OpenBrowserPageInAppButton } from "renderer/components/OpenBrowserPageInAppButton";
-import type { PaneViewerData } from "../../../../../../types";
+import type { BrowserPaneData, PaneViewerData } from "../../../../../../types";
 import { browserRuntimeRegistry } from "../../browserRuntimeRegistry";
 import { designModeStore, useDesignModeState } from "../../designModeStore";
 import {
@@ -33,6 +34,7 @@ export function BrowserPaneToolbar({ ctx }: BrowserPaneToolbarProps) {
 	const designMode = useDesignModeState(paneId);
 	const deviceToolbar = useDeviceToolbarState(paneId);
 	const extensions = useBrowserExtensions(paneId);
+	const isIncognito = (ctx.pane.data as BrowserPaneData).incognito === true;
 
 	const handleToggleDesignMode = useCallback(() => {
 		designModeStore.toggle(paneId);
@@ -74,13 +76,32 @@ export function BrowserPaneToolbar({ ctx }: BrowserPaneToolbarProps) {
 				onNavigate={handleNavigate}
 			/>
 			<div className="flex shrink-0 items-center gap-1 pr-1.5">
-				<PinnedExtensionButtons paneId={paneId} extensions={extensions} />
-				<ExtensionsMenu
-					paneId={paneId}
-					extensions={extensions}
-					onOpenUrl={handleNavigate}
-					triggerClassName="rounded-md p-1 text-muted-foreground/70 transition-colors hover:bg-muted/50 hover:text-foreground"
-				/>
+				{isIncognito ? (
+					<Tooltip disableHoverableContent>
+						<TooltipTrigger asChild>
+							<span className="flex h-[22px] shrink-0 items-center gap-1 rounded-md bg-muted px-1.5 text-[11px] font-medium leading-none text-foreground">
+								<TbSpy className="size-3.5" />
+								<Trans>Incognito</Trans>
+							</span>
+						</TooltipTrigger>
+						<TooltipContent side="bottom">
+							<Trans>
+								Pages here keep no history, cookies or site data after the last
+								incognito tab closes. Extensions are off.
+							</Trans>
+						</TooltipContent>
+					</Tooltip>
+				) : (
+					<>
+						<PinnedExtensionButtons paneId={paneId} extensions={extensions} />
+						<ExtensionsMenu
+							paneId={paneId}
+							extensions={extensions}
+							onOpenUrl={handleNavigate}
+							triggerClassName="rounded-md p-1 text-muted-foreground/70 transition-colors hover:bg-muted/50 hover:text-foreground"
+						/>
+					</>
+				)}
 				<OpenBrowserPageInAppButton
 					currentUrl={state.currentUrl}
 					onOpenInPane={(newPane) =>

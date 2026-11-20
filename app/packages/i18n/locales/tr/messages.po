@@ -7537,6 +7537,12 @@ msgstr "Dal adına istemdeki Linear bilet kimliğini ekle (örn. bin-344-fix-log
 msgid "Included in Enterprise"
 msgstr "Enterprise'a dahil"
 
+msgid "Incognito"
+msgstr "Gizli"
+
+msgid "Incognito browser"
+msgstr "Gizli tarayıcı"
+
 msgid "Incognito Operator"
 msgstr "Gizli Operatör"
 
@@ -10775,6 +10781,9 @@ msgstr "Sayfalar"
 
 msgid "Pages could not be loaded"
 msgstr "Sayfalar yüklenemedi"
+
+msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
+msgstr "Son gizli sekme kapandıktan sonra buradaki sayfalar geçmiş, çerez veya site verisi tutmaz. Uzantılar kapalıdır."
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Uygulama içi tarayıcıdaki sayfalar bu yakınlaştırmayla açılır. Elle yakınlaştırdığınız bir site kendi yakınlaştırmasını korur."

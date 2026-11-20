@@ -4,6 +4,7 @@ import { useParams } from "@tanstack/react-router";
 import { GlobeIcon, SquareDashedMousePointer, XIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { TbSpy } from "react-icons/tb";
 import { ImportHistoryDialog } from "renderer/components/ImportHistoryDialog";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import {
@@ -42,6 +43,7 @@ function getSingleBrowserPane(
 export function renderBrowserTabIcon(tab: Tab<PaneViewerData>) {
 	const browser = getSingleBrowserPane(tab);
 	if (!browser) return null;
+	if (browser.data.incognito) return <TbSpy className="size-3.5" />;
 	const faviconUrl = browser.data.faviconUrl ?? null;
 	// Keyed by page + favicon URL so a failed favicon retries on navigation
 	// even when the favicon URL itself is unchanged.
@@ -208,6 +210,7 @@ export function BrowserPane({
 		browserName: string;
 	} | null>(null);
 	const [isImportOpen, setIsImportOpen] = useState(false);
+	const isIncognito = (ctx.pane.data as BrowserPaneData).incognito === true;
 	const isBannerDismissed = useBrowserImportBannerDismissalsStore((s) =>
 		s.isDismissed(BROWSER_IMPORT_BANNER_ID),
 	);
@@ -272,7 +275,7 @@ export function BrowserPane({
 					</button>
 				</div>
 			)}
-			{importSource && !isBannerDismissed && (
+			{importSource && !isBannerDismissed && !isIncognito && (
 				<ChromeImportBanner
 					browserKey={importSource.browserKey}
 					browserName={importSource.browserName}

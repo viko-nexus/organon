@@ -19,6 +19,7 @@ import {
 	getSharedPaneLayoutSnapshot,
 	preserveLocalPaneSelection,
 } from "./utils/preserveLocalPaneSelection";
+import { withoutIncognitoPanes } from "./utils/withoutIncognitoPanes";
 
 const EMPTY_STATE: WorkspaceState<PaneViewerData> = {
 	version: 1,
@@ -139,7 +140,8 @@ export function useV2WorkspacePaneLayout({
 				activeTabId: nextStore.activeTabId,
 			};
 			rememberV2PaneSelection(selectionKey, nextWorkspaceState);
-			const nextSnapshot = getSnapshot(nextWorkspaceState);
+			const savedState = withoutIncognitoPanes(nextWorkspaceState);
+			const nextSnapshot = getSnapshot(savedState);
 			if (nextSnapshot === syncStateRef.current.lastSyncedSnapshot) {
 				return;
 			}
@@ -149,7 +151,7 @@ export function useV2WorkspacePaneLayout({
 			}
 
 			collections.v2WorkspaceLocalState.update(workspaceId, (draft) => {
-				draft[slot] = nextWorkspaceState;
+				draft[slot] = savedState;
 			});
 			syncStateRef.current.lastSyncedSnapshot = nextSnapshot;
 		});

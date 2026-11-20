@@ -1,5 +1,6 @@
 import { describe, expect, mock, spyOn, test } from "bun:test";
 import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
+import { INCOGNITO_BROWSER_PARTITION } from "shared/constants";
 import { BrowserRuntimeRegistryImpl } from "./browserRuntimeRegistry";
 
 const register = mock(async (_input: unknown) => ({ success: true }));
@@ -41,7 +42,7 @@ const browserRuntimeRegistry = new BrowserRuntimeRegistryImpl({
 	},
 } as unknown as ConstructorParameters<typeof BrowserRuntimeRegistryImpl>[0]);
 
-const hiddenEntry = (lastUsedAt: number) => ({
+const hiddenEntry = (lastUsedAt: number, incognito = false) => ({
 	webview: { remove: () => {}, style: { visibility: "hidden" } },
 	overlay: { remove: () => {}, style: { visibility: "hidden" } },
 	state: {},
@@ -52,6 +53,7 @@ const hiddenEntry = (lastUsedAt: number) => ({
 	resizeObserver: null,
 	visible: false,
 	lastUsedAt,
+	incognito,
 });
 
 describe("browserRuntimeRegistry detached persistence", () => {
@@ -95,14 +97,14 @@ describe("browserRuntimeRegistry detached persistence", () => {
 	};
 	// Hidden 1 GB pages, oldest first, on a 16 GB machine: the budget is under 1 GB.
 	async function sweep(
-		pages: { id: string }[],
+		pages: { id: string; incognito?: boolean }[],
 		setup: () => void = () => {},
 	): Promise<string[]> {
 		const now = Date.now();
 		for (const [i, page] of pages.entries()) {
 			registryInternals.entries.set(
 				page.id,
-				hiddenEntry(now - (pages.length - i)),
+				hiddenEntry(now - (pages.length - i), page.incognito),
 			);
 		}
 		setup();
@@ -130,6 +132,17 @@ describe("browserRuntimeRegistry detached persistence", () => {
 			},
 		);
 		expect(unloaded).toEqual(["p4", "p5"]);
+	});
+
+	test("over budget, an incognito page stays loaded, since unloading it would lose the page", async () => {
+		const unloaded = await sweep(
+			["private", "p2", "p3", "p4", "p5", "p6", "p7", "p8"].map((id) => ({
+				id,
+				incognito: id === "private",
+			})),
+		);
+		expect(unloaded.length).toBeGreaterThan(0);
+		expect(unloaded).not.toContain("private");
 	});
 
 	test("a page an agent uses while the sweep waits on main stays loaded", async () => {
@@ -426,6 +439,49 @@ describe("browserRuntimeRegistry guest lifecycle", () => {
 	const deadGuest = () => {
 		throw new Error("Invalid guestInstanceId: 7");
 	};
+
+	test("an incognito page loads in the in-memory session and records no history", () => {
+		const paneId = "incognito-pane";
+		const attributes = new Map<string, string>();
+		const original = document.createElement;
+		document.createElement = (() =>
+			Object.assign(makeElement(), {
+				setAttribute: (name: string, value: string) =>
+					attributes.set(name, value),
+			})) as unknown as typeof original;
+		const upsert = spyOn(
+			(
+				browserRuntimeRegistry as unknown as {
+					ipc: { browserHistory: { upsert: { mutate: () => unknown } } };
+				}
+			).ipc.browserHistory.upsert,
+			"mutate",
+		);
+		try {
+			const entry = (
+				registryInternals.createEntry as unknown as (
+					paneId: string,
+					initialUrl: string,
+					workspaceId: string,
+					options: { incognito: boolean },
+				) => LifecycleEntry
+			)(paneId, "http://localhost:3000", "workspace-1", { incognito: true });
+			registryInternals.entries.set(paneId, entry);
+			expect(attributes.get("partition")).toBe(INCOGNITO_BROWSER_PARTITION);
+
+			fire(entry.webview, "did-navigate", { url: "http://localhost:3000/a" });
+			fire(entry.webview, "page-title-updated", { title: "A" });
+			fire(entry.webview, "did-stop-loading");
+			fire(entry.webview, "page-favicon-updated", {
+				favicons: ["http://localhost:3000/a.ico"],
+			});
+			expect(upsert).not.toHaveBeenCalled();
+		} finally {
+			document.createElement = original;
+			upsert.mockRestore();
+			registryInternals.entries.delete(paneId);
+		}
+	});
 
 	test("tracks the URL and title from events, not from the guest", () => {
 		const paneId = "lifecycle-events-pane";

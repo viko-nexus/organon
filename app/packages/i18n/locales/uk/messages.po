@@ -7531,6 +7531,12 @@ msgstr "Додавайте ID тікета Linear із промпту до на�
 msgid "Included in Enterprise"
 msgstr "Входить в Enterprise"
 
+msgid "Incognito"
+msgstr "Анонімний режим"
+
+msgid "Incognito browser"
+msgstr "Анонімний браузер"
+
 msgid "Incognito Operator"
 msgstr "Оператор інкогніто"
 
@@ -10769,6 +10775,9 @@ msgstr "Сторінки"
 
 msgid "Pages could not be loaded"
 msgstr "Не вдалося завантажити сторінки"
+
+msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
+msgstr "Сторінки тут не зберігають історію, файли cookie чи дані сайтів після закриття останньої анонімної вкладки. Розширення вимкнено."
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Сторінки у вбудованому браузері відкриваються з цим масштабом. Сайт, масштаб якого ви змінили вручну, зберігає свій масштаб."

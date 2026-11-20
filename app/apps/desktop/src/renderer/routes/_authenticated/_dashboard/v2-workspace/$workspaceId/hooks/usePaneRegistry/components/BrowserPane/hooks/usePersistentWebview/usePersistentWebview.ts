@@ -40,6 +40,7 @@ export function usePersistentWebview({
 	// at first mount.
 	const attachUrlRef = useRef(paneData.url || DEFAULT_BROWSER_URL);
 	attachUrlRef.current = paneData.url || DEFAULT_BROWSER_URL;
+	const incognito = paneData.incognito === true;
 
 	useEffect(() => {
 		const placeholder = placeholderRef.current;
@@ -52,6 +53,8 @@ export function usePersistentWebview({
 			workspaceId ?? "",
 			({ url, pageTitle, faviconUrl }) => {
 				const current = ctxRef.current.pane.data as BrowserPaneData;
+				// Pane data is saved to disk; an incognito page stays in memory.
+				if (current.incognito) return;
 				if (
 					current.url === url &&
 					current.pageTitle === pageTitle &&
@@ -68,6 +71,7 @@ export function usePersistentWebview({
 			() => {
 				void ctxRef.current.actions.close();
 			},
+			{ incognito },
 		);
 		setOverlayContainer(browserRuntimeRegistry.getOverlayContainer(paneId));
 
@@ -75,7 +79,7 @@ export function usePersistentWebview({
 			browserRuntimeRegistry.detach(paneId);
 			setOverlayContainer(null);
 		};
-	}, [paneId, workspaceId]);
+	}, [paneId, workspaceId, incognito]);
 
 	useEffect(() => {
 		const newWindowSub = electronTrpcClient.browser.onNewWindow.subscribe(
@@ -88,6 +92,7 @@ export function usePersistentWebview({
 						tabId: ctx.tab.id,
 						url,
 						background,
+						incognito: (ctx.pane.data as BrowserPaneData).incognito === true,
 					});
 				},
 			},
@@ -98,9 +103,14 @@ export function usePersistentWebview({
 				{
 					onData: ({ action, url }: { action: string; url: string }) => {
 						if (action === "open-in-split") {
+							const incognito =
+								(ctxRef.current.pane.data as BrowserPaneData).incognito ===
+								true;
 							ctxRef.current.actions.split("right", {
 								kind: "browser",
-								data: { url } as BrowserPaneData,
+								data: (incognito
+									? { url, incognito }
+									: { url }) as BrowserPaneData,
 							});
 						}
 					},

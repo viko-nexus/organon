@@ -36,6 +36,8 @@ export interface TerminalPaneData {
 
 export interface BrowserPaneData {
 	url: string;
+	/** Runs in the in-memory incognito session and keeps no history. */
+	incognito?: boolean;
 	pageTitle?: string;
 	faviconUrl?: string | null;
 }

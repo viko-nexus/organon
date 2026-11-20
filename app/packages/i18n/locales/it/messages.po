@@ -7537,6 +7537,12 @@ msgstr "Includi nel nome del branch l'id del ticket Linear presente nel prompt (
 msgid "Included in Enterprise"
 msgstr "Incluso in Enterprise"
 
+msgid "Incognito"
+msgstr "Incognito"
+
+msgid "Incognito browser"
+msgstr "Browser in incognito"
+
 msgid "Incognito Operator"
 msgstr "Operatore in Incognito"
 
@@ -10775,6 +10781,9 @@ msgstr "Pagine"
 
 msgid "Pages could not be loaded"
 msgstr "Impossibile caricare le pagine"
+
+msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
+msgstr "Le pagine qui non conservano cronologia, cookie o dati dei siti dopo la chiusura dell'ultima scheda in incognito. Le estensioni sono disattivate."
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Le pagine del browser integrato si aprono con questo zoom. Un sito che ingrandisci a mano mantiene il proprio zoom."

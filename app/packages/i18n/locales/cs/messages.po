@@ -7537,6 +7537,12 @@ msgstr "Zahrň do názvu větve id ticketu z Linearu uvedené v promptu (např. 
 msgid "Included in Enterprise"
 msgstr "Zahrnuto v Enterprise"
 
+msgid "Incognito"
+msgstr "Anonymní režim"
+
+msgid "Incognito browser"
+msgstr "Anonymní prohlížeč"
+
 msgid "Incognito Operator"
 msgstr "Operátor v utajení"
 
@@ -10775,6 +10781,9 @@ msgstr "Stránky"
 
 msgid "Pages could not be loaded"
 msgstr "Stránky se nepodařilo načíst"
+
+msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
+msgstr "Stránky zde po zavření poslední anonymní karty neuchovávají historii, soubory cookie ani data webů. Rozšíření jsou vypnutá."
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Stránky v prohlížeči aplikace se otevírají s tímto přiblížením. Web, který přiblížíte ručně, si ponechá vlastní přiblížení."

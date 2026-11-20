@@ -120,4 +120,28 @@ describe("openLinkInNewTab", () => {
 			"https://example.com/t2",
 		]);
 	});
+
+	it("keeps a link from an incognito tab in incognito", () => {
+		const store = storeWithTabs();
+
+		openLinkInNewTab({
+			store,
+			tabId: "t1",
+			url: "https://example.com/private",
+			background: false,
+			incognito: true,
+		});
+
+		const opened = store
+			.getState()
+			.tabs.flatMap((tab) => Object.values(tab.panes))
+			.find(
+				(pane) =>
+					(pane.data as { url: string }).url === "https://example.com/private",
+			);
+		expect(opened?.data).toEqual({
+			url: "https://example.com/private",
+			incognito: true,
+		});
+	});
 });

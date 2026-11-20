@@ -7537,6 +7537,12 @@ msgstr "Sertakan id tiket Linear dari prompt di nama branch (mis. bin-344-fix-lo
 msgid "Included in Enterprise"
 msgstr "Termasuk di Enterprise"
 
+msgid "Incognito"
+msgstr "Samaran"
+
+msgid "Incognito browser"
+msgstr "Browser samaran"
+
 msgid "Incognito Operator"
 msgstr "Operator Samaran"
 
@@ -10775,6 +10781,9 @@ msgstr "Halaman"
 
 msgid "Pages could not be loaded"
 msgstr "Halaman tidak dapat dimuat"
+
+msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
+msgstr "Halaman di sini tidak menyimpan riwayat, cookie, atau data situs setelah tab samaran terakhir ditutup. Ekstensi nonaktif."
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "Halaman di browser dalam aplikasi terbuka dengan zoom ini. Situs yang Anda zoom sendiri tetap memakai zoom-nya."

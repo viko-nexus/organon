@@ -7537,6 +7537,12 @@ msgstr "プロンプトのLinearチケットIDをブランチ名に含める(例
 msgid "Included in Enterprise"
 msgstr "Enterpriseに含まれます"
 
+msgid "Incognito"
+msgstr "シークレット"
+
+msgid "Incognito browser"
+msgstr "シークレット ブラウザ"
+
 msgid "Incognito Operator"
 msgstr "覆面オペレーター"
 
@@ -10775,6 +10781,9 @@ msgstr "ページ"
 
 msgid "Pages could not be loaded"
 msgstr "ページを読み込めませんでした"
+
+msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
+msgstr "最後のシークレット タブを閉じると、ここで開いたページの履歴、Cookie、サイトデータは残りません。拡張機能はオフです。"
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "アプリ内ブラウザのページはこのズームで開きます。手動でズームしたサイトはそのズームを保ちます。"

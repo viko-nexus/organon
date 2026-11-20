@@ -7537,6 +7537,12 @@ msgstr "在分支名中包含提示词里的Linear工单ID（例如bin-344-fix-l
 msgid "Included in Enterprise"
 msgstr "企业版包含"
 
+msgid "Incognito"
+msgstr "无痕模式"
+
+msgid "Incognito browser"
+msgstr "无痕浏览器"
+
 msgid "Incognito Operator"
 msgstr "隐身操作员"
 
@@ -10775,6 +10781,9 @@ msgstr "页面"
 
 msgid "Pages could not be loaded"
 msgstr "无法加载页面"
+
+msgid "Pages here keep no history, cookies or site data after the last incognito tab closes. Extensions are off."
+msgstr "关闭最后一个无痕标签页后，这里打开的页面不会保留历史记录、Cookie 或网站数据。扩展程序已关闭。"
 
 msgid "Pages in the in-app browser open at this zoom. A site you zoom by hand keeps its own zoom."
 msgstr "应用内浏览器中的页面以此缩放比例打开。你手动缩放过的网站会保留自己的缩放比例。"

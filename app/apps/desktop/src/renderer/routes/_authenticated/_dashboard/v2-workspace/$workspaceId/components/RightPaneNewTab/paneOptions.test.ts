@@ -9,6 +9,7 @@ describe("getRightPaneOptions", () => {
 		expect(kinds(true, true)).toEqual([
 			"terminal",
 			"browser",
+			"incognito-browser",
 			"diff",
 			"files",
 			"pages-list",
@@ -33,6 +34,7 @@ describe("createRightPane", () => {
 		expect(panes.map((pane) => pane.kind)).toEqual([
 			"terminal",
 			"browser",
+			"browser",
 			"diff",
 			"files",
 			"pages-list",
@@ -41,6 +43,10 @@ describe("createRightPane", () => {
 		]);
 		expect(panes.find((pane) => pane.kind === "browser")?.data).toEqual({
 			url: "https://example.com",
+		});
+		expect(createRightPane("incognito-browser", deps)).toEqual({
+			kind: "browser",
+			data: { url: "https://example.com", incognito: true },
 		});
 		expect(panes.find((pane) => pane.kind === "terminal")?.data).toEqual({
 			terminalId: "terminal-1",
