@@ -896,6 +896,10 @@ msgstr "{messageCount, plural, one {Copia della conversazione (# messaggio)} man
 msgid "{minimumContrast}:1 contrast"
 msgstr "contrasto {minimumContrast}:1"
 
+#. A number of minutes
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
 msgid "{minutes}m"
 msgstr "{minutes}m"
 
@@ -919,6 +923,9 @@ msgstr "{name} chiede"
 
 msgid "{name} can't be messaged"
 msgstr "Impossibile inviare messaggi a {name}"
+
+msgid "{name} could not be loaded."
+msgstr "Impossibile caricare {name}."
 
 msgid "{name} failed"
 msgstr "{name} non è riuscito"
@@ -955,6 +962,9 @@ msgstr "{name} è stato interrotto"
 
 msgid "{name} wants more access"
 msgstr "{name} chiede più accesso"
+
+msgid "{name}, {unread} unread"
+msgstr "{name}, {unread} da leggere"
 
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {Specifica almeno una persona, oppure scegli {choice}.} sender {Specifica almeno un mittente, oppure scegli {choice}.} other {Specifica almeno una voce, oppure scegli {choice}.}}"
@@ -1422,6 +1432,9 @@ msgstr "È necessaria un'organizzazione attiva per creare una chiave API"
 msgid "Active sessions"
 msgstr "Sessioni attive"
 
+msgid "Active, {memoryMb} MB"
+msgstr "Attivo, {memoryMb} MB"
+
 msgid "Activities"
 msgstr "Attività"
 
@@ -1444,6 +1457,9 @@ msgstr "Aggiungi {0} al workspace"
 
 msgid "Add {localizedName}?"
 msgstr "Aggiungere {localizedName}?"
+
+msgid "Add {name}"
+msgstr "Aggiungi {name}"
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Aggiungi prima {repositoryName} come progetto su {computer}"
@@ -1471,6 +1487,9 @@ msgstr "Aggiungi un progetto per vedere le issue GitHub."
 
 msgid "Add a project to see pull requests."
 msgstr "Aggiungi un progetto per vedere le pull request."
+
+msgid "Add a service"
+msgstr "Aggiungi un servizio"
 
 msgid "Add a short summary…"
 msgstr "Aggiungi un breve riepilogo…"
@@ -1652,6 +1671,9 @@ msgstr "Aggiungi al workspace"
 
 msgid "Add what it does"
 msgstr "Aggiungi cosa fa"
+
+msgid "Add WhatsApp, Telegram or Google Chat. Each opens its web version, and you sign in once, as in a browser."
+msgstr "Aggiungi WhatsApp, Telegram o Google Chat. Ognuno apre la sua versione web e accedi una sola volta, come in un browser."
 
 msgid "Add your first project"
 msgstr "Aggiungi il tuo primo progetto"
@@ -1976,6 +1998,9 @@ msgstr "Inoltre, {user} ha lasciato il canale."
 
 msgid "Also, {user} rejoined."
 msgstr "Inoltre, {user} ha raggiunto di nuovo il canale."
+
+msgid "Always on"
+msgstr "Sempre attivo"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Un agente sta ancora lavorando qui. Riprova per fermarlo e spostare."
@@ -3033,6 +3058,9 @@ msgstr "grafici"
 msgid "Chat"
 msgstr "Chat"
 
+msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
+msgstr "App di chat dentro Organon. Ogni servizio apre la sua versione web in una sessione separata."
+
 msgid "Chat closed"
 msgstr "Chat chiusa"
 
@@ -3041,6 +3069,9 @@ msgstr "Cronologia chat"
 
 msgid "Chat name"
 msgstr "Nome della chat"
+
+msgid "Chat services"
+msgstr "Servizi di chat"
 
 msgid "Chat session not found"
 msgstr "Sessione di chat non trovata"
@@ -4157,6 +4188,9 @@ msgstr "Importazione dal browser non riuscita"
 
 msgid "Could not list directory"
 msgstr "Impossibile elencare la directory"
+
+msgid "Could not load"
+msgstr "Impossibile caricare"
 
 msgid "Could not load environments"
 msgstr "Impossibile caricare gli ambienti"
@@ -5351,6 +5385,12 @@ msgstr "diff in una nuova scheda"
 msgid "Diff opens when the workspace wakes up"
 msgstr "Il diff si apre quando il workspace si riattiva"
 
+msgid "Direct chats and groups"
+msgstr "Chat dirette e gruppi"
+
+msgid "Direct chats only"
+msgstr "Solo chat dirette"
+
 msgid "Direct messages"
 msgstr "Messaggi diretti"
 
@@ -5556,6 +5596,9 @@ msgstr "Bozza"
 
 msgid "Draft opened"
 msgstr "Bozza aperta"
+
+msgid "Drag a service to change its place in the list."
+msgstr "Trascina un servizio per cambiarne la posizione nell'elenco."
 
 msgid "Drag to reorder"
 msgstr "Trascina per riordinare"
@@ -7525,6 +7568,9 @@ msgstr "In corso"
 msgid "In review"
 msgstr "In revisione"
 
+msgid "In saver mode, a service sleeps when unused and wakes up on a schedule to fetch new messages."
+msgstr "In modalità risparmio, un servizio va in sospensione quando non è usato e si riattiva a intervalli per scaricare i nuovi messaggi."
+
 msgid "In the merge queue"
 msgstr "Nella coda di unione"
 
@@ -8367,6 +8413,9 @@ msgstr "Caricamento..."
 msgid "Loading…"
 msgstr "Caricamento…"
 
+msgid "Loads when you open it and stays until you put it to sleep."
+msgstr "Si carica quando lo apri e resta attivo finché non lo sospendi."
+
 msgctxt "MCP server scope"
 msgid "local"
 msgstr "locale"
@@ -8401,6 +8450,12 @@ msgstr "Livelli di log"
 
 msgid "Log out"
 msgstr "Esci"
+
+msgid "Log out and delete data"
+msgstr "Esci ed elimina i dati"
+
+msgid "Log out of {defaultName}?"
+msgstr "Uscire da {defaultName}?"
 
 msgid "Login unverified"
 msgstr "Accesso non verificato"
@@ -8657,6 +8712,9 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Memoria"
 
+msgid "Memory saver"
+msgstr "Risparmio memoria"
+
 msgid "Memory share"
 msgstr "Quota di memoria"
 
@@ -8746,8 +8804,20 @@ msgstr "Messaggio..."
 msgid "Messages"
 msgstr "Messaggi"
 
+msgid "Messages is open in another Organon window."
+msgstr "Messaggi è aperto in un'altra finestra di Organon."
+
+msgid "Messages services"
+msgstr "Servizi di messaggistica"
+
+msgid "Messages settings"
+msgstr "Impostazioni messaggi"
+
 msgid "Messages with these words notify you like a mention. Separate them with commas."
 msgstr "I messaggi con queste parole ti notificano come una menzione. Separale con virgole."
+
+msgid "Messages, {messagesUnread} unread"
+msgstr "Messaggi, {messagesUnread} da leggere"
 
 msgid "Microphone"
 msgstr "Microfono"
@@ -8879,6 +8949,9 @@ msgstr "Più di una connessione {connector} corrisponde; scollega quella che non
 msgid "Move {count} to Group"
 msgstr "Sposta {count} in un gruppo"
 
+msgid "Move {defaultName}"
+msgstr "Sposta {defaultName}"
+
 msgid "Move {name} to background"
 msgstr "Sposta {name} in background"
 
@@ -8965,6 +9038,9 @@ msgstr "Nome e uno slug adatto agli URL. Entrambi possono essere modificati in s
 
 msgid "Name contains..."
 msgstr "Il nome contiene..."
+
+msgid "Name for {defaultName}"
+msgstr "Nome per {defaultName}"
 
 msgid "Name it, then write its persona and pick its skills on its page."
 msgstr "Dagli un nome, poi scrivi la persona e scegli le skill nella sua pagina."
@@ -9105,6 +9181,9 @@ msgstr "Nuovo gruppo…"
 
 msgid "New issue"
 msgstr "Nuova issue"
+
+msgid "New message"
+msgstr "Nuovo messaggio"
 
 msgid "New messages"
 msgstr "Nuovi messaggi"
@@ -10517,6 +10596,9 @@ msgstr "OpenAI ha rifiutato questa chiave API."
 msgid "Opened"
 msgstr "Aperta"
 
+msgid "Opening {name}…"
+msgstr "Apertura di {name}…"
+
 msgid "Opening files"
 msgstr "Apertura dei file"
 
@@ -11862,6 +11944,9 @@ msgstr "Rimuovi dai preferiti"
 msgid "Remove from group"
 msgstr "Rimuovi dal gruppo"
 
+msgid "Remove from Messages"
+msgstr "Rimuovi da Messaggi"
+
 msgid "Remove from queue"
 msgstr "Rimuovi dalla coda"
 
@@ -12765,6 +12850,9 @@ msgstr "{name} salvato, ma non è stato possibile avviare il workspace di config
 msgid "Saved to Downloads"
 msgstr "Salvata in Download"
 
+msgid "Saver"
+msgstr "Risparmio"
+
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Salva questo workspace così com’è ora, con tutto ciò che vi è installato. I nuovi workspace da {name} partiranno da questo checkpoint. Il workspace si ferma per un momento durante il salvataggio."
 
@@ -13501,6 +13589,9 @@ msgstr "Mostra menu del link"
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Mostrami cosa sa fare la CLI di Organon. Esegui `organon --help` e `organon schema` per vedere i suoi comandi, poi prova alcuni comandi di sola lettura sul mio account: `organon workspaces list`, `organon tasks list`, `organon automations list` e `organon hosts list`. Riassumi cosa hai trovato e suggerisci tre modi in cui potrei usare o automatizzare la CLI nel mio flusso di lavoro. Non creare, modificare o eliminare nulla."
 
+msgid "Show Messages in the sidebar"
+msgstr "Mostra Messaggi nella barra laterale"
+
 msgid "Show more"
 msgstr "Mostra altro"
 
@@ -13533,6 +13624,9 @@ msgstr "Mostra gli agenti in esecuzione sotto ogni workspace nella barra lateral
 
 msgid "Show Scripts Bar"
 msgstr "Mostra la barra degli script"
+
+msgid "Show sender and message text"
+msgstr "Mostra mittente e testo del messaggio"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Mostra lo stato e invia notifiche per questo agente."
@@ -13569,6 +13663,9 @@ msgstr "Mostrata nei launcher e in questo elenco."
 
 msgid "Shown publicly alongside your name."
 msgstr "Mostrato pubblicamente accanto al tuo nome."
+
+msgid "Shows the Messages entry with its unread count."
+msgstr "Mostra la voce Messaggi con il numero di messaggi da leggere."
 
 #. placeholder {0}: selected.name
 msgid "Shut down {0}"
@@ -13713,6 +13810,18 @@ msgstr "Integrazione Slack"
 
 msgid "Slate"
 msgstr "Ardesia"
+
+msgid "Sleep after"
+msgstr "Sospendi dopo"
+
+msgid "Sleep now"
+msgstr "Sospendi ora"
+
+msgid "Sleeping"
+msgstr "In sospensione"
+
+msgid "Sleeps after {sleepAfterMinutes} min unused and wakes every {wakeEveryMinutes} min. Uses the least memory."
+msgstr "Va in sospensione dopo {sleepAfterMinutes} min di inattività e si riattiva ogni {wakeEveryMinutes} min. Usa meno memoria."
 
 msgid "slicers"
 msgstr "filtri dati"
@@ -14048,6 +14157,9 @@ msgstr "Stato cambiato"
 #. placeholder {0}: i18n._(BOARD_COLUMN_LABELS[column])
 msgid "Status is {0}"
 msgstr "Stato: {0}"
+
+msgid "Stays loaded, so messages arrive at once. Uses the most memory."
+msgstr "Resta caricato, così i messaggi arrivano subito. Usa più memoria."
 
 msgid "Steer"
 msgstr "Interrompi e invia"
@@ -14940,6 +15052,9 @@ msgstr "Questa conversazione è troppo lunga per il modello"
 msgid "This deletes the session's folder and everything in it from disk."
 msgstr "Questo elimina dal disco la cartella della sessione e tutto il suo contenuto."
 
+msgid "This deletes the sign-in, cookies and cached data of this service from Organon and turns it off. Your chats stay on your phone and your account."
+msgstr "Questa azione elimina da Organon l'accesso, i cookie e i dati nella cache di questo servizio e lo disattiva. Le tue chat restano sul telefono e nel tuo account."
+
 msgid "this device"
 msgstr "questo dispositivo"
 
@@ -15678,6 +15793,9 @@ msgstr "Pubblicazione annullata"
 msgid "Unpushed"
 msgstr "Non pushato"
 
+msgid "Unread count"
+msgstr "Conteggio da leggere"
+
 msgid "Unresolve"
 msgstr "Riapri"
 
@@ -15875,6 +15993,9 @@ msgstr "Uso: /{name} {hint}"
 #. placeholder {0}: search.trim()
 msgid "Use “{0}”"
 msgstr "Usa “{0}”"
+
+msgid "Use {defaultName}"
+msgstr "Usa {defaultName}"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Usa un percorso relativo al workspace o una cartella assoluta."
@@ -16135,6 +16256,12 @@ msgstr "In attesa del tuo input"
 msgid "Waiting on background work"
 msgstr "In attesa del lavoro in background"
 
+msgid "Wake every"
+msgstr "Riattiva ogni"
+
+msgid "Wake up"
+msgstr "Riattiva"
+
 msgid "Waking up workspace"
 msgstr "Riattivazione del workspace"
 
@@ -16260,6 +16387,9 @@ msgstr "Cosa costruiamo adesso?"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "Ciò che il ruolo impara viene conservato tra le sessioni. La memoria local e project si trova nella cartella .claude di ogni progetto."
+
+msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
+msgstr "Cosa contano la barra laterale e il Dock. WhatsApp conta le chat silenziate come gruppi."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Ciò a cui si riferivano non è più nella pagina, quindi non hanno un segnaposto."
@@ -16636,6 +16766,9 @@ msgstr "Le tue modifiche andranno perse se non le salvi."
 
 msgid "Your chat history stays. Only the agent restarts."
 msgstr "La cronologia della chat resta. Si riavvia solo l'agente."
+
+msgid "Your chats, next to your work"
+msgstr "Le tue chat, accanto al tuo lavoro"
 
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "I tuoi workspace cloud non potranno più raggiungere questo host."

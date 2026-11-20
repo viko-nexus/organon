@@ -6,6 +6,7 @@ import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { useQuickCreateWorkspace } from "renderer/hooks/useQuickCreateWorkspace";
 import { useHotkey } from "renderer/hotkeys";
+import { messagesWebviews } from "renderer/lib/messages";
 import { DashboardSidebar } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar";
 import { DashboardSidebarPortsProvider } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/providers/DashboardSidebarPortsProvider";
 import { PortForwardsProvider } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/providers/PortForwardsProvider";
@@ -41,7 +42,10 @@ export const Route = createFileRoute("/_authenticated/_dashboard")({
 	component: DashboardLayout,
 });
 
-const relayoutBrowserPanes = () => browserRuntimeRegistry.relayout();
+const relayoutWebviews = () => {
+	browserRuntimeRegistry.relayout();
+	messagesWebviews.relayout();
+};
 
 function DashboardLayout() {
 	const navigate = useNavigate();
@@ -198,7 +202,7 @@ function DashboardLayout() {
 									<WorkspaceSidebarPanel
 										collapsedWidth={0}
 										slides
-										onLayoutFrame={relayoutBrowserPanes}
+										onLayoutFrame={relayoutWebviews}
 										className="mb-1.5 h-auto self-stretch rounded-l-[10px] border-y border-l border-r-0 bg-sidebar [--sidebar:var(--shell-sidebar)]"
 									>
 										<DashboardSidebar />

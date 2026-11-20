@@ -8,6 +8,7 @@ export type SettingsSection =
 	| "teams"
 	| "appearance"
 	| "ringtones"
+	| "messages"
 	| "usage"
 	| "keyboard"
 	| "behavior"

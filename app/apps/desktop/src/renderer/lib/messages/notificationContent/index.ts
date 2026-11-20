@@ -1,0 +1,1 @@
+export { notificationContent } from "./notificationContent";

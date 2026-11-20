@@ -1,0 +1,36 @@
+import type { MessagesInstanceRuntime } from "renderer/stores/messages-runtime";
+import type { MessagesInstanceKey } from "shared/messages/catalog";
+import {
+	decideMessagesRuntime,
+	type RuntimeAction,
+} from "shared/messages/runtime-policy";
+import { type MessagesSettings, serviceKey } from "shared/messages/settings";
+
+const MINUTE = 60_000;
+
+export function planRuntimeActions(input: {
+	settings: MessagesSettings;
+	instances: Record<MessagesInstanceKey, MessagesInstanceRuntime | undefined>;
+	loadedKeys: ReadonlySet<MessagesInstanceKey>;
+	shownKey: MessagesInstanceKey | null;
+	now: number;
+}): { key: MessagesInstanceKey; action: Exclude<RuntimeAction, null> }[] {
+	const plan: { key: MessagesInstanceKey; action: "load" | "sleep" }[] = [];
+	for (const service of input.settings.services) {
+		const key = serviceKey(service);
+		const runtime = input.instances[key];
+		const action = decideMessagesRuntime({
+			enabled: service.enabled,
+			mode: service.mode,
+			loaded: input.loadedKeys.has(key),
+			shown: input.shownKey === key,
+			now: input.now,
+			activeSince: runtime?.activeSince ?? null,
+			sleptAt: runtime?.sleptAt ?? null,
+			sleepAfterMs: input.settings.sleepAfterMinutes * MINUTE,
+			wakeEveryMs: input.settings.wakeEveryMinutes * MINUTE,
+		});
+		if (action) plan.push({ key, action });
+	}
+	return plan;
+}

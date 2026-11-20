@@ -1,0 +1,1 @@
+export { MessagesServiceStrip } from "./MessagesServiceStrip";

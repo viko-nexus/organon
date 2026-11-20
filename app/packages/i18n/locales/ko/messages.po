@@ -896,6 +896,10 @@ msgstr "{messageCount, plural, one {대화를 복사하는 중 (메시지 #개)}
 msgid "{minimumContrast}:1 contrast"
 msgstr "대비 {minimumContrast}:1"
 
+#. A number of minutes
+msgid "{minutes} min"
+msgstr "{minutes}분"
+
 msgid "{minutes}m"
 msgstr "{minutes}분"
 
@@ -919,6 +923,9 @@ msgstr "{name}이(가) 요청함"
 
 msgid "{name} can't be messaged"
 msgstr "{name}에게 메시지를 보낼 수 없습니다"
+
+msgid "{name} could not be loaded."
+msgstr "{name}을(를) 불러올 수 없습니다."
 
 msgid "{name} failed"
 msgstr "{name} 실패"
@@ -955,6 +962,9 @@ msgstr "{name} 중지됨"
 
 msgid "{name} wants more access"
 msgstr "{name}에서 더 많은 접근 권한을 요청합니다"
+
+msgid "{name}, {unread} unread"
+msgstr "{name}, 읽지 않음 {unread}개"
 
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {사람을 한 명 이상 지정하거나 {choice} 옵션을 선택하세요.} sender {발신자를 한 명 이상 지정하거나 {choice} 옵션을 선택하세요.} other {항목을 하나 이상 지정하거나 {choice} 옵션을 선택하세요.}}"
@@ -1422,6 +1432,9 @@ msgstr "API 키를 만들려면 활성 조직이 필요합니다"
 msgid "Active sessions"
 msgstr "활성 세션"
 
+msgid "Active, {memoryMb} MB"
+msgstr "활성, {memoryMb}MB"
+
 msgid "Activities"
 msgstr "활동"
 
@@ -1444,6 +1457,9 @@ msgstr "{0}을(를) 워크스페이스에 추가"
 
 msgid "Add {localizedName}?"
 msgstr "{localizedName}을(를) 추가하시겠습니까?"
+
+msgid "Add {name}"
+msgstr "{name} 추가"
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "먼저 {computer}에 {repositoryName}을(를) 프로젝트로 추가하세요"
@@ -1471,6 +1487,9 @@ msgstr "GitHub 이슈를 보려면 프로젝트를 추가하세요."
 
 msgid "Add a project to see pull requests."
 msgstr "풀 리퀘스트를 보려면 프로젝트를 추가하세요."
+
+msgid "Add a service"
+msgstr "서비스 추가"
 
 msgid "Add a short summary…"
 msgstr "짧은 요약 추가…"
@@ -1652,6 +1671,9 @@ msgstr "워크스페이스에 추가"
 
 msgid "Add what it does"
 msgstr "하는 일 추가"
+
+msgid "Add WhatsApp, Telegram or Google Chat. Each opens its web version, and you sign in once, as in a browser."
+msgstr "WhatsApp, Telegram 또는 Google Chat을 추가하세요. 각각 웹 버전을 열며, 브라우저처럼 한 번만 로그인하면 됩니다."
 
 msgid "Add your first project"
 msgstr "첫 프로젝트 추가"
@@ -1976,6 +1998,9 @@ msgstr "또한 {user}님이 나갔습니다."
 
 msgid "Also, {user} rejoined."
 msgstr "또한 {user}님이 다시 참여했습니다."
+
+msgid "Always on"
+msgstr "항상 켜짐"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "여기서 에이전트가 아직 작업 중입니다. 다시 시도하면 중지하고 이동합니다."
@@ -3033,6 +3058,9 @@ msgstr "차트"
 msgid "Chat"
 msgstr "채팅"
 
+msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
+msgstr "Organon 안에서 쓰는 채팅 앱입니다. 각 서비스는 자체 세션에서 웹 버전을 엽니다."
+
 msgid "Chat closed"
 msgstr "채팅을 닫았습니다"
 
@@ -3041,6 +3069,9 @@ msgstr "채팅 기록"
 
 msgid "Chat name"
 msgstr "채팅 이름"
+
+msgid "Chat services"
+msgstr "채팅 서비스"
 
 msgid "Chat session not found"
 msgstr "채팅 세션을 찾을 수 없습니다"
@@ -4157,6 +4188,9 @@ msgstr "브라우저에서 가져오지 못했습니다"
 
 msgid "Could not list directory"
 msgstr "디렉터리를 나열할 수 없습니다"
+
+msgid "Could not load"
+msgstr "불러올 수 없음"
 
 msgid "Could not load environments"
 msgstr "환경을 불러오지 못했습니다"
@@ -5351,6 +5385,12 @@ msgstr "새 탭에서 차이"
 msgid "Diff opens when the workspace wakes up"
 msgstr "워크스페이스가 깨어나면 차이를 엽니다"
 
+msgid "Direct chats and groups"
+msgstr "1:1 채팅 및 그룹"
+
+msgid "Direct chats only"
+msgstr "1:1 채팅만"
+
 msgid "Direct messages"
 msgstr "다이렉트 메시지"
 
@@ -5556,6 +5596,9 @@ msgstr "초안"
 
 msgid "Draft opened"
 msgstr "초안 열림"
+
+msgid "Drag a service to change its place in the list."
+msgstr "서비스를 드래그하여 목록에서 순서를 바꾸세요."
 
 msgid "Drag to reorder"
 msgstr "끌어서 순서 변경"
@@ -7525,6 +7568,9 @@ msgstr "진행 중"
 msgid "In review"
 msgstr "리뷰 중"
 
+msgid "In saver mode, a service sleeps when unused and wakes up on a schedule to fetch new messages."
+msgstr "절약 모드에서는 사용하지 않는 서비스가 절전 상태가 되고, 일정 간격으로 깨어나 새 메시지를 가져옵니다."
+
 msgid "In the merge queue"
 msgstr "머지 대기열에 있음"
 
@@ -8367,6 +8413,9 @@ msgstr "불러오는 중..."
 msgid "Loading…"
 msgstr "불러오는 중…"
 
+msgid "Loads when you open it and stays until you put it to sleep."
+msgstr "열 때 불러오며, 절전 상태로 전환할 때까지 유지됩니다."
+
 msgctxt "MCP server scope"
 msgid "local"
 msgstr "로컬"
@@ -8401,6 +8450,12 @@ msgstr "로그 레벨"
 
 msgid "Log out"
 msgstr "로그아웃"
+
+msgid "Log out and delete data"
+msgstr "로그아웃하고 데이터 삭제"
+
+msgid "Log out of {defaultName}?"
+msgstr "{defaultName}에서 로그아웃할까요?"
 
 msgid "Login unverified"
 msgstr "로그인 미확인"
@@ -8657,6 +8712,9 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "기억"
 
+msgid "Memory saver"
+msgstr "메모리 절약"
+
 msgid "Memory share"
 msgstr "메모리 점유율"
 
@@ -8746,8 +8804,20 @@ msgstr "메시지..."
 msgid "Messages"
 msgstr "메시지"
 
+msgid "Messages is open in another Organon window."
+msgstr "메시지가 다른 Organon 창에서 열려 있습니다."
+
+msgid "Messages services"
+msgstr "메시지 서비스"
+
+msgid "Messages settings"
+msgstr "메시지 설정"
+
 msgid "Messages with these words notify you like a mention. Separate them with commas."
 msgstr "이 단어가 포함된 메시지는 멘션처럼 알림을 보냅니다. 쉼표로 구분하세요."
+
+msgid "Messages, {messagesUnread} unread"
+msgstr "메시지, 읽지 않음 {messagesUnread}개"
 
 msgid "Microphone"
 msgstr "마이크"
@@ -8879,6 +8949,9 @@ msgstr "{connector} 연결이 두 개 이상 일치합니다. 원하지 않는 �
 msgid "Move {count} to Group"
 msgstr "{count}개를 그룹으로 이동"
 
+msgid "Move {defaultName}"
+msgstr "{defaultName} 이동"
+
 msgid "Move {name} to background"
 msgstr "{name}을(를) 백그라운드로 이동"
 
@@ -8965,6 +9038,9 @@ msgstr "이름과 URL에 쓰기 좋은 슬러그를 정하세요. 둘 다 나중
 
 msgid "Name contains..."
 msgstr "이름에 포함..."
+
+msgid "Name for {defaultName}"
+msgstr "{defaultName} 이름"
 
 msgid "Name it, then write its persona and pick its skills on its page."
 msgstr "이름을 정한 뒤, 해당 페이지에서 페르소나를 작성하고 스킬을 고르세요."
@@ -9105,6 +9181,9 @@ msgstr "새 그룹…"
 
 msgid "New issue"
 msgstr "새 이슈"
+
+msgid "New message"
+msgstr "새 메시지"
 
 msgid "New messages"
 msgstr "새 메시지"
@@ -10517,6 +10596,9 @@ msgstr "OpenAI가 이 API 키를 거부했습니다."
 msgid "Opened"
 msgstr "열림"
 
+msgid "Opening {name}…"
+msgstr "{name} 여는 중…"
+
 msgid "Opening files"
 msgstr "파일 열기"
 
@@ -11862,6 +11944,9 @@ msgstr "즐겨찾기에서 제거"
 msgid "Remove from group"
 msgstr "그룹에서 제거"
 
+msgid "Remove from Messages"
+msgstr "메시지에서 제거"
+
 msgid "Remove from queue"
 msgstr "대기열에서 빼기"
 
@@ -12765,6 +12850,9 @@ msgstr "{name}을(를) 저장했지만 설정용 워크스페이스를 시작할
 msgid "Saved to Downloads"
 msgstr "다운로드 폴더에 저장했습니다"
 
+msgid "Saver"
+msgstr "절약"
+
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "설치된 모든 것을 포함해 이 워크스페이스의 현재 상태를 저장합니다. {name}에서 만드는 새 워크스페이스는 이 체크포인트에서 시작합니다. 저장하는 동안 워크스페이스가 잠시 멈춥니다."
 
@@ -13501,6 +13589,9 @@ msgstr "링크 메뉴 표시"
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Organon CLI로 무엇을 할 수 있는지 보여 주세요. `organon --help`와 `organon schema`를 실행해 명령을 확인한 다음, 내 계정에서 읽기 전용 명령 몇 가지를 실행해 보세요: `organon workspaces list`, `organon tasks list`, `organon automations list`, `organon hosts list`. 알게 된 내용을 요약하고 내 워크플로에서 CLI를 사용하거나 스크립트로 활용할 수 있는 방법 세 가지를 제안해 주세요. 아무것도 만들거나 바꾸거나 삭제하지 마세요."
 
+msgid "Show Messages in the sidebar"
+msgstr "사이드바에 메시지 표시"
+
 msgid "Show more"
 msgstr "더 보기"
 
@@ -13533,6 +13624,9 @@ msgstr "사이드바의 워크스페이스마다 실행 중인 에이전트와 �
 
 msgid "Show Scripts Bar"
 msgstr "스크립트 바 표시"
+
+msgid "Show sender and message text"
+msgstr "보낸 사람과 메시지 내용 표시"
 
 msgid "Show status and send notifications for this agent."
 msgstr "이 에이전트의 상태를 표시하고 알림을 보냅니다."
@@ -13569,6 +13663,9 @@ msgstr "실행기와 이 목록에 표시됩니다."
 
 msgid "Shown publicly alongside your name."
 msgstr "이름과 함께 공개적으로 표시됩니다."
+
+msgid "Shows the Messages entry with its unread count."
+msgstr "읽지 않은 수와 함께 메시지 항목을 표시합니다."
 
 #. placeholder {0}: selected.name
 msgid "Shut down {0}"
@@ -13713,6 +13810,18 @@ msgstr "Slack 연동"
 
 msgid "Slate"
 msgstr "슬레이트"
+
+msgid "Sleep after"
+msgstr "절전 전환"
+
+msgid "Sleep now"
+msgstr "지금 절전"
+
+msgid "Sleeping"
+msgstr "절전 중"
+
+msgid "Sleeps after {sleepAfterMinutes} min unused and wakes every {wakeEveryMinutes} min. Uses the least memory."
+msgstr "{sleepAfterMinutes}분 동안 사용하지 않으면 절전 상태가 되고 {wakeEveryMinutes}분마다 깨어납니다. 메모리를 가장 적게 씁니다."
 
 msgid "slicers"
 msgstr "슬라이서"
@@ -14048,6 +14157,9 @@ msgstr "상태 변경됨"
 #. placeholder {0}: i18n._(BOARD_COLUMN_LABELS[column])
 msgid "Status is {0}"
 msgstr "상태: {0}"
+
+msgid "Stays loaded, so messages arrive at once. Uses the most memory."
+msgstr "계속 불러온 상태로 유지되어 메시지가 바로 도착합니다. 메모리를 가장 많이 씁니다."
 
 msgid "Steer"
 msgstr "방향 전환"
@@ -14940,6 +15052,9 @@ msgstr "이 대화는 모델이 처리하기에 너무 깁니다"
 msgid "This deletes the session's folder and everything in it from disk."
 msgstr "세션 폴더와 그 안의 모든 항목을 디스크에서 삭제합니다."
 
+msgid "This deletes the sign-in, cookies and cached data of this service from Organon and turns it off. Your chats stay on your phone and your account."
+msgstr "이 서비스의 로그인 정보, 쿠키, 캐시된 데이터를 Organon에서 삭제하고 서비스를 끕니다. 채팅은 휴대폰과 계정에 그대로 남습니다."
+
 msgid "this device"
 msgstr "이 기기"
 
@@ -15678,6 +15793,9 @@ msgstr "게시 취소됨"
 msgid "Unpushed"
 msgstr "푸시 안 됨"
 
+msgid "Unread count"
+msgstr "읽지 않은 수"
+
 msgid "Unresolve"
 msgstr "해결 취소"
 
@@ -15875,6 +15993,9 @@ msgstr "사용법: /{name} {hint}"
 #. placeholder {0}: search.trim()
 msgid "Use “{0}”"
 msgstr "“{0}” 사용"
+
+msgid "Use {defaultName}"
+msgstr "{defaultName} 사용"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "워크스페이스 기준 상대 경로나 절대 경로 폴더를 사용하세요."
@@ -16135,6 +16256,12 @@ msgstr "입력을 기다리는 중"
 msgid "Waiting on background work"
 msgstr "백그라운드 작업을 기다리는 중"
 
+msgid "Wake every"
+msgstr "깨우기 간격"
+
+msgid "Wake up"
+msgstr "깨우기"
+
 msgid "Waking up workspace"
 msgstr "워크스페이스 깨우는 중"
 
@@ -16260,6 +16387,9 @@ msgstr "다음으로 무엇을 만들까요?"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "역할이 배운 내용은 세션 간에 유지됩니다. local 및 project 기억은 각 프로젝트의 .claude 폴더에 있습니다."
+
+msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
+msgstr "사이드바와 Dock에 표시할 개수입니다. WhatsApp은 음소거한 채팅을 그룹으로 셉니다."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "작성 기준이 된 대상이 페이지에 더 이상 없어 핀이 없습니다."
@@ -16636,6 +16766,9 @@ msgstr "저장하지 않으면 변경 사항이 사라집니다."
 
 msgid "Your chat history stays. Only the agent restarts."
 msgstr "채팅 기록은 유지됩니다. 에이전트만 다시 시작됩니다."
+
+msgid "Your chats, next to your work"
+msgstr "작업 바로 옆에서 채팅"
 
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "클라우드 워크스페이스가 더 이상 이 호스트에 접근할 수 없습니다."

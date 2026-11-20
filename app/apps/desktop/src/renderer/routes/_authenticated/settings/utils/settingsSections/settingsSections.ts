@@ -7,6 +7,7 @@ import {
 	HiOutlineBell,
 	HiOutlineBuildingOffice2,
 	HiOutlineChartBar,
+	HiOutlineChatBubbleLeftRight,
 	HiOutlineCommandLine,
 	HiOutlineComputerDesktop,
 	HiOutlineCpuChip,
@@ -36,6 +37,7 @@ export type SettingsRoute =
 	| "/settings/teams"
 	| "/settings/appearance"
 	| "/settings/ringtones"
+	| "/settings/messages"
 	| "/settings/usage"
 	| "/settings/keyboard"
 	| "/settings/behavior"
@@ -113,6 +115,15 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				}),
 				icon: HiOutlineBell,
 				keywords: ["ringtones", "sounds"],
+			},
+			{
+				id: "/settings/messages",
+				section: "messages",
+				label: msg({
+					message: "Messages",
+				}),
+				icon: HiOutlineChatBubbleLeftRight,
+				keywords: ["whatsapp", "telegram", "google chat", "chat"],
 			},
 			{
 				id: "/settings/usage",

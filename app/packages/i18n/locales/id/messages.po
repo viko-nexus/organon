@@ -896,6 +896,10 @@ msgstr "{messageCount, plural, one {Menyalin percakapan (# pesan)} other {Menyal
 msgid "{minimumContrast}:1 contrast"
 msgstr "kontras {minimumContrast}:1"
 
+#. A number of minutes
+msgid "{minutes} min"
+msgstr "{minutes} mnt"
+
 msgid "{minutes}m"
 msgstr "{minutes}m"
 
@@ -919,6 +923,9 @@ msgstr "{name} bertanya"
 
 msgid "{name} can't be messaged"
 msgstr "{name} tidak bisa dikirimi pesan"
+
+msgid "{name} could not be loaded."
+msgstr "{name} tidak dapat dimuat."
 
 msgid "{name} failed"
 msgstr "{name} gagal"
@@ -955,6 +962,9 @@ msgstr "{name} dihentikan"
 
 msgid "{name} wants more access"
 msgstr "{name} meminta akses lebih"
+
+msgid "{name}, {unread} unread"
+msgstr "{name}, {unread} belum dibaca"
 
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {Tentukan minimal satu orang, atau pilih {choice}.} sender {Tentukan minimal satu pengirim, atau pilih {choice}.} other {Tentukan minimal satu entri, atau pilih {choice}.}}"
@@ -1422,6 +1432,9 @@ msgstr "Organisasi aktif diperlukan untuk membuat kunci API"
 msgid "Active sessions"
 msgstr "Sesi aktif"
 
+msgid "Active, {memoryMb} MB"
+msgstr "Aktif, {memoryMb} MB"
+
 msgid "Activities"
 msgstr "Aktivitas"
 
@@ -1444,6 +1457,9 @@ msgstr "Tambahkan {0} ke workspace"
 
 msgid "Add {localizedName}?"
 msgstr "Tambahkan {localizedName}?"
+
+msgid "Add {name}"
+msgstr "Tambahkan {name}"
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Tambahkan {repositoryName} sebagai proyek di {computer} terlebih dahulu"
@@ -1471,6 +1487,9 @@ msgstr "Tambahkan proyek untuk melihat issue GitHub."
 
 msgid "Add a project to see pull requests."
 msgstr "Tambahkan proyek untuk melihat pull request."
+
+msgid "Add a service"
+msgstr "Tambahkan layanan"
 
 msgid "Add a short summary…"
 msgstr "Tambahkan ringkasan singkat…"
@@ -1652,6 +1671,9 @@ msgstr "Tambahkan ke workspace"
 
 msgid "Add what it does"
 msgstr "Tambahkan apa yang dilakukannya"
+
+msgid "Add WhatsApp, Telegram or Google Chat. Each opens its web version, and you sign in once, as in a browser."
+msgstr "Tambahkan WhatsApp, Telegram, atau Google Chat. Masing-masing membuka versi web-nya, dan Anda cukup masuk sekali, seperti di browser."
 
 msgid "Add your first project"
 msgstr "Tambahkan proyek pertama Anda"
@@ -1976,6 +1998,9 @@ msgstr "Selain itu, {user} keluar."
 
 msgid "Also, {user} rejoined."
 msgstr "Selain itu, {user} bergabung kembali."
+
+msgid "Always on"
+msgstr "Selalu aktif"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Seorang agen masih bekerja di sini. Coba lagi untuk menghentikannya dan memindahkan."
@@ -3033,6 +3058,9 @@ msgstr "grafik"
 msgid "Chat"
 msgstr "Chat"
 
+msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
+msgstr "Aplikasi chat di dalam Organon. Setiap layanan membuka versi web-nya dalam sesinya sendiri."
+
 msgid "Chat closed"
 msgstr "Chat ditutup"
 
@@ -3041,6 +3069,9 @@ msgstr "Riwayat obrolan"
 
 msgid "Chat name"
 msgstr "Nama obrolan"
+
+msgid "Chat services"
+msgstr "Layanan chat"
 
 msgid "Chat session not found"
 msgstr "Sesi chat tidak ditemukan"
@@ -4157,6 +4188,9 @@ msgstr "Tidak bisa mengimpor dari browser"
 
 msgid "Could not list directory"
 msgstr "Tidak bisa menampilkan isi direktori"
+
+msgid "Could not load"
+msgstr "Gagal dimuat"
 
 msgid "Could not load environments"
 msgstr "Tidak dapat memuat environment"
@@ -5351,6 +5385,12 @@ msgstr "diff di tab baru"
 msgid "Diff opens when the workspace wakes up"
 msgstr "Diff terbuka saat workspace bangun"
 
+msgid "Direct chats and groups"
+msgstr "Chat pribadi dan grup"
+
+msgid "Direct chats only"
+msgstr "Hanya chat pribadi"
+
 msgid "Direct messages"
 msgstr "Pesan langsung"
 
@@ -5556,6 +5596,9 @@ msgstr "Draf"
 
 msgid "Draft opened"
 msgstr "Draf dibuka"
+
+msgid "Drag a service to change its place in the list."
+msgstr "Seret layanan untuk mengubah urutannya di daftar."
 
 msgid "Drag to reorder"
 msgstr "Seret untuk mengurutkan ulang"
@@ -7525,6 +7568,9 @@ msgstr "Sedang berjalan"
 msgid "In review"
 msgstr "Dalam review"
 
+msgid "In saver mode, a service sleeps when unused and wakes up on a schedule to fetch new messages."
+msgstr "Dalam mode hemat, layanan tidur saat tidak dipakai dan bangun sesuai jadwal untuk mengambil pesan baru."
+
 msgid "In the merge queue"
 msgstr "Di antrean merge"
 
@@ -8367,6 +8413,9 @@ msgstr "Memuat..."
 msgid "Loading…"
 msgstr "Memuat…"
 
+msgid "Loads when you open it and stays until you put it to sleep."
+msgstr "Dimuat saat Anda membukanya dan tetap aktif sampai Anda menidurkannya."
+
 msgctxt "MCP server scope"
 msgid "local"
 msgstr "lokal"
@@ -8401,6 +8450,12 @@ msgstr "Level log"
 
 msgid "Log out"
 msgstr "Keluar"
+
+msgid "Log out and delete data"
+msgstr "Keluar & hapus data"
+
+msgid "Log out of {defaultName}?"
+msgstr "Keluar dari {defaultName}?"
 
 msgid "Login unverified"
 msgstr "Login belum diverifikasi"
@@ -8657,6 +8712,9 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Ingatan"
 
+msgid "Memory saver"
+msgstr "Hemat memori"
+
 msgid "Memory share"
 msgstr "Porsi memori"
 
@@ -8746,8 +8804,20 @@ msgstr "Pesan..."
 msgid "Messages"
 msgstr "Pesan"
 
+msgid "Messages is open in another Organon window."
+msgstr "Pesan sedang terbuka di jendela Organon lain."
+
+msgid "Messages services"
+msgstr "Layanan pesan"
+
+msgid "Messages settings"
+msgstr "Pengaturan pesan"
+
 msgid "Messages with these words notify you like a mention. Separate them with commas."
 msgstr "Pesan dengan kata-kata ini memberi notifikasi seperti sebutan. Pisahkan dengan koma."
+
+msgid "Messages, {messagesUnread} unread"
+msgstr "Pesan, {messagesUnread} belum dibaca"
 
 msgid "Microphone"
 msgstr "Mikrofon"
@@ -8879,6 +8949,9 @@ msgstr "Lebih dari satu koneksi {connector} cocok; putuskan yang tidak Anda ingi
 msgid "Move {count} to Group"
 msgstr "Pindahkan {count} ke Grup"
 
+msgid "Move {defaultName}"
+msgstr "Pindahkan {defaultName}"
+
 msgid "Move {name} to background"
 msgstr "Pindahkan {name} ke latar belakang"
 
@@ -8965,6 +9038,9 @@ msgstr "Nama dan slug yang ramah URL. Keduanya bisa diubah nanti."
 
 msgid "Name contains..."
 msgstr "Nama mengandung..."
+
+msgid "Name for {defaultName}"
+msgstr "Nama untuk {defaultName}"
 
 msgid "Name it, then write its persona and pick its skills on its page."
 msgstr "Beri nama, lalu tulis persona dan pilih skill-nya di halaman agen itu."
@@ -9105,6 +9181,9 @@ msgstr "Grup baru…"
 
 msgid "New issue"
 msgstr "Issue baru"
+
+msgid "New message"
+msgstr "Pesan baru"
 
 msgid "New messages"
 msgstr "Pesan baru"
@@ -10517,6 +10596,9 @@ msgstr "OpenAI menolak kunci API ini."
 msgid "Opened"
 msgstr "Dibuka"
 
+msgid "Opening {name}…"
+msgstr "Membuka {name}…"
+
 msgid "Opening files"
 msgstr "Membuka file"
 
@@ -11862,6 +11944,9 @@ msgstr "Hapus dari favorit"
 msgid "Remove from group"
 msgstr "Keluarkan dari grup"
 
+msgid "Remove from Messages"
+msgstr "Hapus dari Pesan"
+
 msgid "Remove from queue"
 msgstr "Keluarkan dari antrean"
 
@@ -12765,6 +12850,9 @@ msgstr "{name} disimpan, tetapi workspace penyiapannya tidak dapat dimulai: {rea
 msgid "Saved to Downloads"
 msgstr "Disimpan ke Downloads"
 
+msgid "Saver"
+msgstr "Hemat"
+
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Menyimpan workspace ini seperti sekarang, dengan semua yang terpasang di dalamnya. Workspace baru dari {name} akan dimulai dari checkpoint ini. Workspace berhenti sebentar saat menyimpan."
 
@@ -13501,6 +13589,9 @@ msgstr "Tampilkan menu tautan"
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Tunjukkan apa yang bisa dilakukan CLI Organon. Jalankan `organon --help` dan `organon schema` untuk melihat perintahnya, lalu coba beberapa perintah baca-saja di akun saya: `organon workspaces list`, `organon tasks list`, `organon automations list`, dan `organon hosts list`. Rangkum hasilnya dan sarankan tiga cara saya bisa memakai atau membuat skrip CLI dalam alur kerja saya. Jangan membuat, mengubah, atau menghapus apa pun."
 
+msgid "Show Messages in the sidebar"
+msgstr "Tampilkan Pesan di sidebar"
+
 msgid "Show more"
 msgstr "Tampilkan selengkapnya"
 
@@ -13533,6 +13624,9 @@ msgstr "Tampilkan agen yang berjalan di bawah tiap workspace di sidebar, lengkap
 
 msgid "Show Scripts Bar"
 msgstr "Tampilkan Bilah Skrip"
+
+msgid "Show sender and message text"
+msgstr "Tampilkan pengirim dan isi pesan"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Tampilkan status dan kirim notifikasi untuk agen ini."
@@ -13569,6 +13663,9 @@ msgstr "Ditampilkan di peluncur dan daftar ini."
 
 msgid "Shown publicly alongside your name."
 msgstr "Ditampilkan secara publik di samping nama Anda."
+
+msgid "Shows the Messages entry with its unread count."
+msgstr "Menampilkan menu Pesan beserta jumlah pesan belum dibaca."
 
 #. placeholder {0}: selected.name
 msgid "Shut down {0}"
@@ -13713,6 +13810,18 @@ msgstr "Integrasi Slack"
 
 msgid "Slate"
 msgstr "Batu tulis"
+
+msgid "Sleep after"
+msgstr "Tidur setelah"
+
+msgid "Sleep now"
+msgstr "Tidurkan sekarang"
+
+msgid "Sleeping"
+msgstr "Tidur"
+
+msgid "Sleeps after {sleepAfterMinutes} min unused and wakes every {wakeEveryMinutes} min. Uses the least memory."
+msgstr "Tidur setelah {sleepAfterMinutes} mnt tidak dipakai dan bangun tiap {wakeEveryMinutes} mnt. Paling hemat memori."
 
 msgid "slicers"
 msgstr "slicer"
@@ -14048,6 +14157,9 @@ msgstr "Status berubah"
 #. placeholder {0}: i18n._(BOARD_COLUMN_LABELS[column])
 msgid "Status is {0}"
 msgstr "Status: {0}"
+
+msgid "Stays loaded, so messages arrive at once. Uses the most memory."
+msgstr "Tetap dimuat, jadi pesan langsung masuk. Paling banyak memakai memori."
 
 msgid "Steer"
 msgstr "Arahkan"
@@ -14940,6 +15052,9 @@ msgstr "Percakapan ini terlalu panjang untuk model"
 msgid "This deletes the session's folder and everything in it from disk."
 msgstr "Ini menghapus folder sesi beserta seluruh isinya dari disk."
 
+msgid "This deletes the sign-in, cookies and cached data of this service from Organon and turns it off. Your chats stay on your phone and your account."
+msgstr "Ini menghapus data masuk, cookie, dan cache layanan ini dari Organon lalu menonaktifkannya. Chat Anda tetap ada di ponsel dan akun Anda."
+
 msgid "this device"
 msgstr "perangkat ini"
 
@@ -15678,6 +15793,9 @@ msgstr "Publikasi dibatalkan"
 msgid "Unpushed"
 msgstr "Belum di-push"
 
+msgid "Unread count"
+msgstr "Jumlah belum dibaca"
+
 msgid "Unresolve"
 msgstr "Buka lagi"
 
@@ -15875,6 +15993,9 @@ msgstr "Penggunaan: /{name} {hint}"
 #. placeholder {0}: search.trim()
 msgid "Use “{0}”"
 msgstr "Pakai “{0}”"
+
+msgid "Use {defaultName}"
+msgstr "Gunakan {defaultName}"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Pakai path relatif terhadap workspace atau folder absolut."
@@ -16135,6 +16256,12 @@ msgstr "Menunggu masukan Anda"
 msgid "Waiting on background work"
 msgstr "Menunggu pekerjaan latar belakang"
 
+msgid "Wake every"
+msgstr "Bangun tiap"
+
+msgid "Wake up"
+msgstr "Bangunkan"
+
 msgid "Waking up workspace"
 msgstr "Membangunkan workspace"
 
@@ -16260,6 +16387,9 @@ msgstr "Apa yang harus kita bangun berikutnya?"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "Hal yang dipelajari peran disimpan antarsesi. Ingatan local dan project ada di folder .claude tiap project."
+
+msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
+msgstr "Yang dihitung sidebar dan Dock. WhatsApp menghitung chat yang dibisukan sebagai grup."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Yang menjadi acuannya sudah tidak ada di halaman, jadi tidak punya penanda."
@@ -16636,6 +16766,9 @@ msgstr "Perubahan Anda akan hilang kalau tidak disimpan."
 
 msgid "Your chat history stays. Only the agent restarts."
 msgstr "Riwayat obrolan Anda tetap ada. Hanya agen yang dimulai ulang."
+
+msgid "Your chats, next to your work"
+msgstr "Chat Anda, di samping pekerjaan"
 
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Workspace cloud Anda tidak akan bisa lagi menjangkau host ini."

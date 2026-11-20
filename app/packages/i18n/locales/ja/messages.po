@@ -896,6 +896,10 @@ msgstr "{messageCount, plural, one {会話をコピーしています（#件の�
 msgid "{minimumContrast}:1 contrast"
 msgstr "コントラスト {minimumContrast}:1"
 
+#. A number of minutes
+msgid "{minutes} min"
+msgstr "{minutes} 分"
+
 msgid "{minutes}m"
 msgstr "{minutes}分"
 
@@ -919,6 +923,9 @@ msgstr "{name} が確認を求めています"
 
 msgid "{name} can't be messaged"
 msgstr "{name} にはメッセージを送れません"
+
+msgid "{name} could not be loaded."
+msgstr "{name} を読み込めませんでした。"
 
 msgid "{name} failed"
 msgstr "{name} が失敗しました"
@@ -955,6 +962,9 @@ msgstr "{name} が停止しました"
 
 msgid "{name} wants more access"
 msgstr "{name} がより多くのアクセスを求めています"
+
+msgid "{name}, {unread} unread"
+msgstr "{name}、未読 {unread} 件"
 
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {人を1人以上指定するか、{choice}を選択してください。} sender {送信者を1人以上指定するか、{choice}を選択してください。} other {項目を1つ以上指定するか、{choice}を選択してください。}}"
@@ -1422,6 +1432,9 @@ msgstr "APIキーの作成にはアクティブな組織が必要です"
 msgid "Active sessions"
 msgstr "アクティブなセッション"
 
+msgid "Active, {memoryMb} MB"
+msgstr "アクティブ、{memoryMb} MB"
+
 msgid "Activities"
 msgstr "アクティビティ"
 
@@ -1444,6 +1457,9 @@ msgstr "{0} をワークスペースに追加"
 
 msgid "Add {localizedName}?"
 msgstr "{localizedName} を追加しますか？"
+
+msgid "Add {name}"
+msgstr "{name} を追加"
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "先に {computer} で {repositoryName} をプロジェクトとして追加してください"
@@ -1471,6 +1487,9 @@ msgstr "プロジェクトを追加するとGitHub issueが表示されます。
 
 msgid "Add a project to see pull requests."
 msgstr "プロジェクトを追加するとプルリクエストが表示されます。"
+
+msgid "Add a service"
+msgstr "サービスを追加"
 
 msgid "Add a short summary…"
 msgstr "短い概要を追加…"
@@ -1652,6 +1671,9 @@ msgstr "ワークスペースに追加"
 
 msgid "Add what it does"
 msgstr "役割を追加"
+
+msgid "Add WhatsApp, Telegram or Google Chat. Each opens its web version, and you sign in once, as in a browser."
+msgstr "WhatsApp、Telegram、Google Chat を追加できます。それぞれウェブ版を開き、ブラウザと同じように一度ログインするだけです。"
 
 msgid "Add your first project"
 msgstr "最初のプロジェクトを追加"
@@ -1976,6 +1998,9 @@ msgstr "また、{user} が退出しました。"
 
 msgid "Also, {user} rejoined."
 msgstr "また、{user} が再参加しました。"
+
+msgid "Always on"
+msgstr "常にオン"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "ここではエージェントがまだ作業中です。もう一度試すと、停止して移動します。"
@@ -3033,6 +3058,9 @@ msgstr "グラフ"
 msgid "Chat"
 msgstr "チャット"
 
+msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
+msgstr "Organon の中で使えるチャットアプリです。各サービスはウェブ版を専用のセッションで開きます。"
+
 msgid "Chat closed"
 msgstr "チャットを閉じました"
 
@@ -3041,6 +3069,9 @@ msgstr "チャット履歴"
 
 msgid "Chat name"
 msgstr "チャット名"
+
+msgid "Chat services"
+msgstr "チャットサービス"
 
 msgid "Chat session not found"
 msgstr "チャットセッションが見つかりません"
@@ -4157,6 +4188,9 @@ msgstr "ブラウザからインポートできませんでした"
 
 msgid "Could not list directory"
 msgstr "ディレクトリを一覧表示できませんでした"
+
+msgid "Could not load"
+msgstr "読み込めませんでした"
 
 msgid "Could not load environments"
 msgstr "環境を読み込めませんでした"
@@ -5351,6 +5385,12 @@ msgstr "新しいタブで差分"
 msgid "Diff opens when the workspace wakes up"
 msgstr "ワークスペースが起動すると差分が開きます"
 
+msgid "Direct chats and groups"
+msgstr "個別チャットとグループ"
+
+msgid "Direct chats only"
+msgstr "個別チャットのみ"
+
 msgid "Direct messages"
 msgstr "ダイレクトメッセージ"
 
@@ -5556,6 +5596,9 @@ msgstr "ドラフト"
 
 msgid "Draft opened"
 msgstr "ドラフト作成"
+
+msgid "Drag a service to change its place in the list."
+msgstr "サービスをドラッグすると、リスト内の順番を変更できます。"
 
 msgid "Drag to reorder"
 msgstr "ドラッグして並べ替え"
@@ -7525,6 +7568,9 @@ msgstr "進行中"
 msgid "In review"
 msgstr "レビュー中"
 
+msgid "In saver mode, a service sleeps when unused and wakes up on a schedule to fetch new messages."
+msgstr "節約モードでは、使っていないサービスはスリープし、決まった間隔で起動して新しいメッセージを取得します。"
+
 msgid "In the merge queue"
 msgstr "マージキュー内"
 
@@ -8367,6 +8413,9 @@ msgstr "読み込み中..."
 msgid "Loading…"
 msgstr "読み込み中…"
 
+msgid "Loads when you open it and stays until you put it to sleep."
+msgstr "開いたときに読み込まれ、スリープさせるまで動作し続けます。"
+
 msgctxt "MCP server scope"
 msgid "local"
 msgstr "ローカル"
@@ -8401,6 +8450,12 @@ msgstr "ログレベル"
 
 msgid "Log out"
 msgstr "ログアウト"
+
+msgid "Log out and delete data"
+msgstr "ログアウトしてデータを削除"
+
+msgid "Log out of {defaultName}?"
+msgstr "{defaultName} からログアウトしますか？"
 
 msgid "Login unverified"
 msgstr "ログイン未確認"
@@ -8657,6 +8712,9 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "記憶"
 
+msgid "Memory saver"
+msgstr "メモリ節約"
+
 msgid "Memory share"
 msgstr "メモリシェア"
 
@@ -8746,8 +8804,20 @@ msgstr "メッセージ..."
 msgid "Messages"
 msgstr "メッセージ"
 
+msgid "Messages is open in another Organon window."
+msgstr "メッセージは別の Organon ウィンドウで開いています。"
+
+msgid "Messages services"
+msgstr "メッセージサービス"
+
+msgid "Messages settings"
+msgstr "メッセージの設定"
+
 msgid "Messages with these words notify you like a mention. Separate them with commas."
 msgstr "これらの語句を含むメッセージはメンションと同様に通知されます。カンマで区切って入力してください。"
+
+msgid "Messages, {messagesUnread} unread"
+msgstr "メッセージ、未読 {messagesUnread} 件"
 
 msgid "Microphone"
 msgstr "マイク"
@@ -8879,6 +8949,9 @@ msgstr "{connector} の接続が複数一致します。不要なほうの接続
 msgid "Move {count} to Group"
 msgstr "{count}件をグループへ移動"
 
+msgid "Move {defaultName}"
+msgstr "{defaultName} を移動"
+
 msgid "Move {name} to background"
 msgstr "{name} をバックグラウンドに移動"
 
@@ -8965,6 +9038,9 @@ msgstr "名前とURLフレンドリーなスラッグ。どちらも後で変更
 
 msgid "Name contains..."
 msgstr "名前に含む..."
+
+msgid "Name for {defaultName}"
+msgstr "{defaultName} の名前"
 
 msgid "Name it, then write its persona and pick its skills on its page."
 msgstr "名前を付けてから、そのページでペルソナを書き、スキルを選びます。"
@@ -9105,6 +9181,9 @@ msgstr "新しいグループ…"
 
 msgid "New issue"
 msgstr "新規issue"
+
+msgid "New message"
+msgstr "新しいメッセージ"
 
 msgid "New messages"
 msgstr "新着メッセージ"
@@ -10517,6 +10596,9 @@ msgstr "OpenAIがこのAPIキーを拒否しました。"
 msgid "Opened"
 msgstr "オープン"
 
+msgid "Opening {name}…"
+msgstr "{name} を開いています…"
+
 msgid "Opening files"
 msgstr "ファイルを開く"
 
@@ -11862,6 +11944,9 @@ msgstr "お気に入りから削除"
 msgid "Remove from group"
 msgstr "グループから外す"
 
+msgid "Remove from Messages"
+msgstr "メッセージから削除"
+
 msgid "Remove from queue"
 msgstr "キューから外す"
 
@@ -12765,6 +12850,9 @@ msgstr "{name} を保存しましたが、セットアップ用ワークスペ�
 msgid "Saved to Downloads"
 msgstr "ダウンロードフォルダに保存しました"
 
+msgid "Saver"
+msgstr "節約"
+
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "このワークスペースを、インストール済みのものも含めて現在の状態で保存します。{name} から作成する新しいワークスペースはこのチェックポイントから始まります。保存中、ワークスペースは少しの間停止します。"
 
@@ -13501,6 +13589,9 @@ msgstr "リンクメニューを表示"
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Organon CLI で何ができるか見せてください。`organon --help` と `organon schema` を実行してコマンドを確認し、次に私のアカウントで読み取り専用のコマンドをいくつか試してください: `organon workspaces list`、`organon tasks list`、`organon automations list`、`organon hosts list`。わかったことをまとめ、私のワークフローで CLI を使ったりスクリプト化したりする方法を 3 つ提案してください。何も作成、変更、削除しないでください。"
 
+msgid "Show Messages in the sidebar"
+msgstr "サイドバーにメッセージを表示"
+
 msgid "Show more"
 msgstr "もっと見る"
 
@@ -13533,6 +13624,9 @@ msgstr "サイドバーの各ワークスペースの下に、実行中のエー
 
 msgid "Show Scripts Bar"
 msgstr "スクリプトバーを表示"
+
+msgid "Show sender and message text"
+msgstr "送信者とメッセージ本文を表示"
 
 msgid "Show status and send notifications for this agent."
 msgstr "このエージェントのステータス表示と通知を有効にします。"
@@ -13569,6 +13663,9 @@ msgstr "ランチャーとこの一覧に表示されます。"
 
 msgid "Shown publicly alongside your name."
 msgstr "名前と一緒に公開されます。"
+
+msgid "Shows the Messages entry with its unread count."
+msgstr "メッセージの項目を未読数とともに表示します。"
 
 #. placeholder {0}: selected.name
 msgid "Shut down {0}"
@@ -13713,6 +13810,18 @@ msgstr "Slack連携"
 
 msgid "Slate"
 msgstr "スレート"
+
+msgid "Sleep after"
+msgstr "スリープまで"
+
+msgid "Sleep now"
+msgstr "今すぐスリープ"
+
+msgid "Sleeping"
+msgstr "スリープ中"
+
+msgid "Sleeps after {sleepAfterMinutes} min unused and wakes every {wakeEveryMinutes} min. Uses the least memory."
+msgstr "{sleepAfterMinutes} 分使わないとスリープし、{wakeEveryMinutes} 分ごとに起動します。メモリ使用量が最も少なくなります。"
 
 msgid "slicers"
 msgstr "スライサー"
@@ -14048,6 +14157,9 @@ msgstr "ステータス変更"
 #. placeholder {0}: i18n._(BOARD_COLUMN_LABELS[column])
 msgid "Status is {0}"
 msgstr "ステータス: {0}"
+
+msgid "Stays loaded, so messages arrive at once. Uses the most memory."
+msgstr "読み込んだままにするため、メッセージがすぐに届きます。メモリ使用量が最も多くなります。"
 
 msgid "Steer"
 msgstr "軌道修正"
@@ -14940,6 +15052,9 @@ msgstr "この会話はモデルには長すぎます"
 msgid "This deletes the session's folder and everything in it from disk."
 msgstr "セッションのフォルダとその中身すべてをディスクから削除します。"
 
+msgid "This deletes the sign-in, cookies and cached data of this service from Organon and turns it off. Your chats stay on your phone and your account."
+msgstr "このサービスのログイン情報、Cookie、キャッシュデータを Organon から削除し、サービスをオフにします。チャットはスマートフォンとアカウントに残ります。"
+
 msgid "this device"
 msgstr "このデバイス"
 
@@ -15678,6 +15793,9 @@ msgstr "非公開化"
 msgid "Unpushed"
 msgstr "未プッシュ"
 
+msgid "Unread count"
+msgstr "未読数"
+
 msgid "Unresolve"
 msgstr "解決を取り消す"
 
@@ -15875,6 +15993,9 @@ msgstr "使い方: /{name} {hint}"
 #. placeholder {0}: search.trim()
 msgid "Use “{0}”"
 msgstr "「{0}」を使用"
+
+msgid "Use {defaultName}"
+msgstr "{defaultName} を使う"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "ワークスペースからの相対パスか絶対パスのフォルダを指定します。"
@@ -16135,6 +16256,12 @@ msgstr "入力を待っています"
 msgid "Waiting on background work"
 msgstr "バックグラウンド処理を待っています"
 
+msgid "Wake every"
+msgstr "起動間隔"
+
+msgid "Wake up"
+msgstr "起動する"
+
 msgid "Waking up workspace"
 msgstr "ワークスペースを起動中"
 
@@ -16260,6 +16387,9 @@ msgstr "次は何を作りますか?"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "ロールが学んだことはセッションをまたいで保持されます。local と project の記憶は各プロジェクトの .claude フォルダーにあります。"
+
+msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
+msgstr "サイドバーと Dock に表示する件数です。WhatsApp ではミュートしたチャットをグループとして数えます。"
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "これらが書かれた対象はページ上に存在しないため、ピンがありません。"
@@ -16636,6 +16766,9 @@ msgstr "保存しないと変更は失われます。"
 
 msgid "Your chat history stays. Only the agent restarts."
 msgstr "チャット履歴は残ります。再起動するのはエージェントだけです。"
+
+msgid "Your chats, next to your work"
+msgstr "チャットを作業のすぐそばに"
 
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "クラウドワークスペースからこのホストにアクセスできなくなります。"

@@ -63,6 +63,7 @@ import { GitInitConfirmDialog } from "./components/GitInitConfirmDialog";
 import { GlobalBrowserLifecycle } from "./components/GlobalBrowserLifecycle";
 import { GlobalPaneLayoutRequests } from "./components/GlobalPaneLayoutRequests";
 import { InviteMemberDialog } from "./components/InviteMemberDialog";
+import { MessagesController } from "./components/MessagesController";
 import { ResizeMachineConfirmDialog } from "./components/ResizeMachineConfirmDialog";
 import { V2NotificationController } from "./components/V2NotificationController";
 import { WindowTitle } from "./components/WindowTitle";
@@ -299,6 +300,7 @@ function AuthenticatedLayout() {
 									<FileMenuListener />
 									<V2NotificationController />
 									<DockBadgeController />
+									<MessagesController />
 									<StarNagObserver />
 									<LeaderboardAutoPublish />
 									<OrganizationPluginSync />

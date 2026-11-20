@@ -1,0 +1,107 @@
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { LuRotateCw } from "react-icons/lu";
+import { MessagesServiceIcon } from "renderer/components/MessagesServiceIcon";
+import { useMessagesSettings } from "renderer/hooks/useMessagesSettings";
+import { messagesServiceActions } from "renderer/lib/messages";
+import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
+import { useMessagesRuntimeStore } from "renderer/stores/messages-runtime";
+import type { MessagesInstanceKey } from "shared/messages/catalog";
+import { serviceDisplayName, serviceKey } from "shared/messages/settings";
+import { selectMessagesService } from "../../utils/selectMessagesService";
+import { MessagesEmptyState } from "../MessagesEmptyState";
+import { MessagesServiceFrame } from "../MessagesServiceFrame";
+import { MessagesServiceStrip } from "../MessagesServiceStrip";
+
+let lastSelectedKey: MessagesInstanceKey | null = null;
+
+export function MessagesView({
+	requestedKey,
+}: {
+	requestedKey: MessagesInstanceKey | null;
+}) {
+	const { t } = useLingui();
+	const navigate = useNavigate();
+	const { settings, isLoaded, updateService } = useMessagesSettings();
+	const isOwner = useMessagesRuntimeStore((state) => state.isOwner);
+	const selectedKey = selectMessagesService(
+		settings.services,
+		requestedKey,
+		lastSelectedKey,
+	);
+	const selected =
+		settings.services.find((service) => serviceKey(service) === selectedKey) ??
+		null;
+
+	useEffect(() => {
+		if (selectedKey) lastSelectedKey = selectedKey;
+	}, [selectedKey]);
+
+	const select = (key: MessagesInstanceKey) =>
+		void navigate({ to: "/messages", search: { service: key } });
+	const enable = (key: MessagesInstanceKey) => {
+		updateService(key, { enabled: true });
+		select(key);
+	};
+
+	return (
+		<div className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-background">
+			<PageHeader
+				start={
+					<div className="flex min-w-0 items-center gap-2 text-sm font-medium">
+						{selected && isOwner ? (
+							<>
+								<MessagesServiceIcon service={selected.id} className="size-4" />
+								<span className="truncate">{serviceDisplayName(selected)}</span>
+							</>
+						) : (
+							<Trans>Messages</Trans>
+						)}
+					</div>
+				}
+				end={
+					selected &&
+					isOwner && (
+						<Tooltip delayDuration={300}>
+							<TooltipTrigger asChild>
+								<button
+									type="button"
+									aria-label={t({ message: "Reload" })}
+									onClick={() =>
+										messagesServiceActions.reload(serviceKey(selected))
+									}
+									className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover"
+								>
+									<LuRotateCw className="size-3.5" strokeWidth={1.5} />
+								</button>
+							</TooltipTrigger>
+							<TooltipContent>
+								<Trans>Reload</Trans>
+							</TooltipContent>
+						</Tooltip>
+					)
+				}
+			/>
+			{!isLoaded ? null : !isOwner ? (
+				<div className="flex flex-1 items-center justify-center p-8 text-sm text-muted-foreground">
+					<Trans>Messages is open in another Organon window.</Trans>
+				</div>
+			) : !selected || !selectedKey ? (
+				<MessagesEmptyState services={settings.services} onEnable={enable} />
+			) : (
+				<div className="flex min-h-0 flex-1 border-t border-border">
+					<MessagesServiceStrip
+						services={settings.services}
+						selectedKey={selectedKey}
+						badgeScope={settings.badgeScope}
+						onSelect={select}
+						onEnable={enable}
+					/>
+					<MessagesServiceFrame key={selectedKey} service={selected} />
+				</div>
+			)}
+		</div>
+	);
+}

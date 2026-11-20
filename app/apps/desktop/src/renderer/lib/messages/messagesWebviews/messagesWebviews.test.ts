@@ -1,0 +1,174 @@
+import { afterEach, describe, expect, mock, test } from "bun:test";
+import { MESSAGES_CHANNELS } from "shared/messages/channels";
+import {
+	MessagesWebviews,
+	type MessagesWebviewsHandlers,
+} from "./messagesWebviews";
+
+type FakeWebview = HTMLElement & {
+	send: ReturnType<typeof mock>;
+	getWebContentsId: () => number;
+	reload: ReturnType<typeof mock>;
+};
+
+function makeHandlers(): MessagesWebviewsHandlers {
+	return {
+		onStatus: mock(() => {}),
+		onBadge: mock(() => {}),
+		onNotification: mock(() => {}),
+		onWebContents: mock(() => {}),
+	};
+}
+
+function makeRegistry(handlers = makeHandlers()) {
+	const prepare = mock(async (_partition: string) => {});
+	const registry = new MessagesWebviews(prepare, () => {
+		const element = document.createElement("webview") as unknown as FakeWebview;
+		element.send = mock(() => {});
+		element.getWebContentsId = () => 42;
+		element.reload = mock(() => {});
+		return element as unknown as Electron.WebviewTag;
+	});
+	registry.setHandlers(handlers);
+	return { registry, prepare, handlers };
+}
+
+function dispatch(webview: Element, type: string, props: object = {}) {
+	webview.dispatchEvent(Object.assign(new Event(type), props));
+}
+
+const webviewOf = () => document.querySelector("webview") as FakeWebview;
+
+afterEach(() => {
+	document.body.innerHTML = "";
+});
+
+describe("MessagesWebviews", () => {
+	test("prepares the session, then loads the service in its own partition", async () => {
+		const { registry, prepare, handlers } = makeRegistry();
+		await registry.load(
+			"whatsapp-1",
+			"persist:messages-whatsapp-1",
+			"https://web.whatsapp.com/",
+		);
+		const webview = webviewOf();
+		expect(prepare).toHaveBeenCalledWith("persist:messages-whatsapp-1");
+		expect(webview.getAttribute("partition")).toBe(
+			"persist:messages-whatsapp-1",
+		);
+		expect(webview.getAttribute("src")).toBe("https://web.whatsapp.com/");
+		expect(webview.hasAttribute("allowpopups")).toBe(true);
+		expect(webview.style.visibility).toBe("hidden");
+		expect(handlers.onStatus).toHaveBeenCalledWith("whatsapp-1", "loading");
+		expect(registry.isLoaded("whatsapp-1")).toBe(true);
+	});
+
+	test("forwards badges and notifications from the page", async () => {
+		const { registry, handlers } = makeRegistry();
+		await registry.load(
+			"telegram-1",
+			"persist:messages-telegram-1",
+			"https://web.telegram.org/",
+		);
+		const webview = webviewOf();
+		dispatch(webview, "dom-ready");
+		expect(handlers.onStatus).toHaveBeenCalledWith("telegram-1", "ready");
+		expect(handlers.onWebContents).toHaveBeenCalledWith("telegram-1", 42);
+		const badge = { direct: 1, indirect: 2, signedIn: true };
+		dispatch(webview, "ipc-message", {
+			channel: MESSAGES_CHANNELS.badge,
+			args: [badge],
+		});
+		expect(handlers.onBadge).toHaveBeenCalledWith("telegram-1", badge);
+		const note = { id: 3, title: "Ana", body: "Hi" };
+		dispatch(webview, "ipc-message", {
+			channel: MESSAGES_CHANNELS.notification,
+			args: [note],
+		});
+		expect(handlers.onNotification).toHaveBeenCalledWith("telegram-1", note);
+	});
+
+	test("counts a page as ready once its preload reports in", async () => {
+		const { registry, handlers } = makeRegistry();
+		await registry.load(
+			"whatsapp-1",
+			"persist:messages-whatsapp-1",
+			"https://web.whatsapp.com/",
+		);
+		const webview = webviewOf();
+		dispatch(webview, "ipc-message", {
+			channel: MESSAGES_CHANNELS.ready,
+			args: [],
+		});
+		expect(handlers.onStatus).toHaveBeenLastCalledWith("whatsapp-1", "ready");
+		registry.pollAll();
+		expect(webview.send).toHaveBeenCalledWith(MESSAGES_CHANNELS.poll);
+	});
+
+	test("polls only pages that are ready", async () => {
+		const { registry } = makeRegistry();
+		await registry.load(
+			"telegram-1",
+			"persist:messages-telegram-1",
+			"https://web.telegram.org/",
+		);
+		const webview = webviewOf();
+		registry.pollAll();
+		expect(webview.send).not.toHaveBeenCalled();
+		dispatch(webview, "dom-ready");
+		registry.pollAll();
+		expect(webview.send).toHaveBeenCalledWith(MESSAGES_CHANNELS.poll);
+	});
+
+	test("shows the webview over its placeholder and hides it on detach", async () => {
+		const { registry } = makeRegistry();
+		await registry.load(
+			"googlechat-1",
+			"persist:messages-googlechat-1",
+			"https://chat.google.com/",
+		);
+		const placeholder = document.createElement("div");
+		placeholder.getBoundingClientRect = () =>
+			({ top: 48, left: 300, width: 800, height: 600 }) as DOMRect;
+		document.body.appendChild(placeholder);
+		registry.attach("googlechat-1", placeholder);
+		const webview = webviewOf();
+		expect(webview.style.visibility).toBe("visible");
+		expect(webview.style.top).toBe("48px");
+		expect(webview.style.left).toBe("300px");
+		expect(webview.style.width).toBe("800px");
+		registry.setCovered("googlechat-1", true);
+		expect(webview.style.visibility).toBe("hidden");
+		registry.setCovered("googlechat-1", false);
+		expect(webview.style.visibility).toBe("visible");
+		registry.detach("googlechat-1");
+		expect(webview.style.visibility).toBe("hidden");
+	});
+
+	test("removes the page when the service sleeps", async () => {
+		const { registry, handlers } = makeRegistry();
+		await registry.load(
+			"whatsapp-1",
+			"persist:messages-whatsapp-1",
+			"https://web.whatsapp.com/",
+		);
+		registry.unload("whatsapp-1");
+		expect(document.querySelector("webview")).toBeNull();
+		expect(registry.isLoaded("whatsapp-1")).toBe(false);
+		expect(handlers.onStatus).toHaveBeenLastCalledWith(
+			"whatsapp-1",
+			"sleeping",
+		);
+	});
+
+	test("marks a crashed page as failed", async () => {
+		const { registry, handlers } = makeRegistry();
+		await registry.load(
+			"whatsapp-1",
+			"persist:messages-whatsapp-1",
+			"https://web.whatsapp.com/",
+		);
+		dispatch(webviewOf(), "render-process-gone");
+		expect(handlers.onStatus).toHaveBeenLastCalledWith("whatsapp-1", "failed");
+	});
+});

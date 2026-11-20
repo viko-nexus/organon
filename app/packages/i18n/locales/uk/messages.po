@@ -890,6 +890,10 @@ msgstr "{messageCount, plural, one {Копіювання розмови (# по�
 msgid "{minimumContrast}:1 contrast"
 msgstr "контраст {minimumContrast}:1"
 
+#. A number of minutes
+msgid "{minutes} min"
+msgstr "{minutes} хв"
+
 msgid "{minutes}m"
 msgstr "{minutes} хв"
 
@@ -913,6 +917,9 @@ msgstr "{name} запитує"
 
 msgid "{name} can't be messaged"
 msgstr "{name} не може отримувати повідомлення"
+
+msgid "{name} could not be loaded."
+msgstr "Не вдалося завантажити {name}."
 
 msgid "{name} failed"
 msgstr "{name}: помилка"
@@ -949,6 +956,9 @@ msgstr "{name}: зупинено"
 
 msgid "{name} wants more access"
 msgstr "{name} запитує більше доступу"
+
+msgid "{name}, {unread} unread"
+msgstr "{name}, непрочитаних: {unread}"
 
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {Укажіть принаймні одну людину або виберіть {choice}.} sender {Укажіть принаймні одного відправника або виберіть {choice}.} other {Укажіть принаймні одне значення або виберіть {choice}.}}"
@@ -1416,6 +1426,9 @@ msgstr "Щоб створити ключ API, потрібна активна о
 msgid "Active sessions"
 msgstr "Активні сеанси"
 
+msgid "Active, {memoryMb} MB"
+msgstr "Активний, {memoryMb} МБ"
+
 msgid "Activities"
 msgstr "Події"
 
@@ -1438,6 +1451,9 @@ msgstr "Додати {0} до робочого простору"
 
 msgid "Add {localizedName}?"
 msgstr "Додати {localizedName}?"
+
+msgid "Add {name}"
+msgstr "Додати {name}"
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Спершу додайте {repositoryName} як проєкт на комп’ютері {computer}"
@@ -1465,6 +1481,9 @@ msgstr "Додайте проєкт, щоб бачити issues з GitHub."
 
 msgid "Add a project to see pull requests."
 msgstr "Додайте проєкт, щоб бачити пул-реквести."
+
+msgid "Add a service"
+msgstr "Додати сервіс"
 
 msgid "Add a short summary…"
 msgstr "Додайте короткий опис…"
@@ -1646,6 +1665,9 @@ msgstr "Додати до робочого простору"
 
 msgid "Add what it does"
 msgstr "Опишіть, що він робить"
+
+msgid "Add WhatsApp, Telegram or Google Chat. Each opens its web version, and you sign in once, as in a browser."
+msgstr "Додайте WhatsApp, Telegram або Google Chat. Кожен сервіс відкриває свою вебверсію, а входите ви один раз, як у браузері."
 
 msgid "Add your first project"
 msgstr "Додайте свій перший проєкт"
@@ -1970,6 +1992,9 @@ msgstr "Також {user} вийшов(-ла)."
 
 msgid "Also, {user} rejoined."
 msgstr "Також {user} знову приєднався(-лася)."
+
+msgid "Always on"
+msgstr "Завжди ввімкнено"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Тут ще працює агент. Повторіть, щоб зупинити його й перенести."
@@ -3027,6 +3052,9 @@ msgstr "діаграми"
 msgid "Chat"
 msgstr "Чат"
 
+msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
+msgstr "Чати просто в Organon. Кожен сервіс відкриває свою вебверсію в окремому сеансі."
+
 msgid "Chat closed"
 msgstr "Чат закрито"
 
@@ -3035,6 +3063,9 @@ msgstr "Історія чату"
 
 msgid "Chat name"
 msgstr "Назва чату"
+
+msgid "Chat services"
+msgstr "Сервіси чатів"
 
 msgid "Chat session not found"
 msgstr "Сеанс чату не знайдено"
@@ -4151,6 +4182,9 @@ msgstr "Не вдалося імпортувати з браузера"
 
 msgid "Could not list directory"
 msgstr "Не вдалося отримати вміст папки"
+
+msgid "Could not load"
+msgstr "Не вдалося завантажити"
 
 msgid "Could not load environments"
 msgstr "Не вдалося завантажити середовища"
@@ -5345,6 +5379,12 @@ msgstr "diff у новій вкладці"
 msgid "Diff opens when the workspace wakes up"
 msgstr "Diff відкриється, коли робочий простір прокинеться"
 
+msgid "Direct chats and groups"
+msgstr "Особисті чати й групи"
+
+msgid "Direct chats only"
+msgstr "Лише особисті чати"
+
 msgid "Direct messages"
 msgstr "Особисті повідомлення"
 
@@ -5550,6 +5590,9 @@ msgstr "Чернетка"
 
 msgid "Draft opened"
 msgstr "Відкрито чернетку"
+
+msgid "Drag a service to change its place in the list."
+msgstr "Перетягніть сервіс, щоб змінити його місце в списку."
 
 msgid "Drag to reorder"
 msgstr "Перетягніть, щоб змінити порядок"
@@ -7519,6 +7562,9 @@ msgstr "У роботі"
 msgid "In review"
 msgstr "На рев'ю"
 
+msgid "In saver mode, a service sleeps when unused and wakes up on a schedule to fetch new messages."
+msgstr "У режимі економії сервіс, яким не користуються, засинає і за розкладом прокидається, щоб отримати нові повідомлення."
+
 msgid "In the merge queue"
 msgstr "У черзі злиття"
 
@@ -8361,6 +8407,9 @@ msgstr "Завантаження..."
 msgid "Loading…"
 msgstr "Завантаження…"
 
+msgid "Loads when you open it and stays until you put it to sleep."
+msgstr "Завантажується, коли ви його відкриваєте, і працює, доки ви його не приспите."
+
 msgctxt "MCP server scope"
 msgid "local"
 msgstr "локальний"
@@ -8395,6 +8444,12 @@ msgstr "Рівні логування"
 
 msgid "Log out"
 msgstr "Вийти"
+
+msgid "Log out and delete data"
+msgstr "Вийти й видалити дані"
+
+msgid "Log out of {defaultName}?"
+msgstr "Вийти з {defaultName}?"
 
 msgid "Login unverified"
 msgstr "Вхід не підтверджено"
@@ -8651,6 +8706,9 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Пам'ять"
 
+msgid "Memory saver"
+msgstr "Економія пам'яті"
+
 msgid "Memory share"
 msgstr "Частка пам'яті"
 
@@ -8740,8 +8798,20 @@ msgstr "Повідомлення..."
 msgid "Messages"
 msgstr "Повідомлення"
 
+msgid "Messages is open in another Organon window."
+msgstr "«Повідомлення» відкрито в іншому вікні Organon."
+
+msgid "Messages services"
+msgstr "Сервіси повідомлень"
+
+msgid "Messages settings"
+msgstr "Налаштування повідомлень"
+
 msgid "Messages with these words notify you like a mention. Separate them with commas."
 msgstr "Повідомлення з цими словами сповіщатимуть вас так само, як згадки. Розділяйте їх комами."
+
+msgid "Messages, {messagesUnread} unread"
+msgstr "Повідомлення, непрочитаних: {messagesUnread}"
 
 msgid "Microphone"
 msgstr "Мікрофон"
@@ -8873,6 +8943,9 @@ msgstr "Підходить кілька підключень {connector}; від
 msgid "Move {count} to Group"
 msgstr "Перемістити {count} до групи"
 
+msgid "Move {defaultName}"
+msgstr "Перемістити {defaultName}"
+
 msgid "Move {name} to background"
 msgstr "Перевести {name} у фоновий режим"
 
@@ -8959,6 +9032,9 @@ msgstr "Назва й slug для URL. Обидва можна змінити п
 
 msgid "Name contains..."
 msgstr "Назва містить..."
+
+msgid "Name for {defaultName}"
+msgstr "Назва для {defaultName}"
 
 msgid "Name it, then write its persona and pick its skills on its page."
 msgstr "Дайте йому назву, потім на його сторінці напишіть персону й виберіть навички."
@@ -9099,6 +9175,9 @@ msgstr "Нова група…"
 
 msgid "New issue"
 msgstr "Нове issue"
+
+msgid "New message"
+msgstr "Нове повідомлення"
 
 msgid "New messages"
 msgstr "Нові повідомлення"
@@ -10511,6 +10590,9 @@ msgstr "OpenAI відхилив цей ключ API."
 msgid "Opened"
 msgstr "Відкрито"
 
+msgid "Opening {name}…"
+msgstr "Відкриття {name}…"
+
 msgid "Opening files"
 msgstr "Відкриття файлів"
 
@@ -11856,6 +11938,9 @@ msgstr "Прибрати з вибраного"
 msgid "Remove from group"
 msgstr "Прибрати з групи"
 
+msgid "Remove from Messages"
+msgstr "Прибрати з «Повідомлень»"
+
 msgid "Remove from queue"
 msgstr "Прибрати з черги"
 
@@ -12759,6 +12844,9 @@ msgstr "{name} збережено, але не вдалося запустити
 msgid "Saved to Downloads"
 msgstr "Збережено в «Завантаження»"
 
+msgid "Saver"
+msgstr "Економія"
+
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Зберігає цей робочий простір у поточному стані з усім, що в ньому встановлено. Нові робочі простори з {name} починатимуться з цієї контрольної точки. Під час збереження робочий простір ненадовго зупиниться."
 
@@ -13495,6 +13583,9 @@ msgstr "Показати меню посилання"
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Покажи, що вміє Organon CLI. Запусти `organon --help` і `organon schema`, щоб побачити команди, потім спробуй кілька команд лише для читання в моєму обліковому записі: `organon workspaces list`, `organon tasks list`, `organon automations list` і `organon hosts list`. Коротко опиши результати й запропонуй три способи використовувати CLI або писати з ним скрипти в моїй роботі. Нічого не створюй, не змінюй і не видаляй."
 
+msgid "Show Messages in the sidebar"
+msgstr "Показувати «Повідомлення» на бічній панелі"
+
 msgid "Show more"
 msgstr "Показати більше"
 
@@ -13527,6 +13618,9 @@ msgstr "Показувати запущених агентів під кожни
 
 msgid "Show Scripts Bar"
 msgstr "Показати панель скриптів"
+
+msgid "Show sender and message text"
+msgstr "Показувати відправника й текст повідомлення"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Показувати стан і надсилати сповіщення для цього агента."
@@ -13563,6 +13657,9 @@ msgstr "Відображається в засобах запуску й у ць
 
 msgid "Shown publicly alongside your name."
 msgstr "Відображається публічно поруч із вашим ім'ям."
+
+msgid "Shows the Messages entry with its unread count."
+msgstr "Показує пункт «Повідомлення» з кількістю непрочитаних."
 
 #. placeholder {0}: selected.name
 msgid "Shut down {0}"
@@ -13707,6 +13804,18 @@ msgstr "Інтеграція зі Slack"
 
 msgid "Slate"
 msgstr "Сланцевий"
+
+msgid "Sleep after"
+msgstr "Приспати через"
+
+msgid "Sleep now"
+msgstr "Приспати зараз"
+
+msgid "Sleeping"
+msgstr "Спить"
+
+msgid "Sleeps after {sleepAfterMinutes} min unused and wakes every {wakeEveryMinutes} min. Uses the least memory."
+msgstr "Засинає після {sleepAfterMinutes} хв без використання і прокидається кожні {wakeEveryMinutes} хв. Використовує найменше пам'яті."
 
 msgid "slicers"
 msgstr "зрізи"
@@ -14042,6 +14151,9 @@ msgstr "Статус змінено"
 #. placeholder {0}: i18n._(BOARD_COLUMN_LABELS[column])
 msgid "Status is {0}"
 msgstr "Статус: {0}"
+
+msgid "Stays loaded, so messages arrive at once. Uses the most memory."
+msgstr "Лишається завантаженим, тож повідомлення надходять одразу. Використовує найбільше пам'яті."
 
 msgid "Steer"
 msgstr "Скерувати"
@@ -14934,6 +15046,9 @@ msgstr "Ця розмова задовга для моделі"
 msgid "This deletes the session's folder and everything in it from disk."
 msgstr "Буде видалено з диска папку сеансу й усе, що в ній є."
 
+msgid "This deletes the sign-in, cookies and cached data of this service from Organon and turns it off. Your chats stay on your phone and your account."
+msgstr "Це видалить з Organon вхід, файли cookie та кешовані дані цього сервісу і вимкне його. Ваші чати залишаться в телефоні та у вашому обліковому записі."
+
 msgid "this device"
 msgstr "цей пристрій"
 
@@ -15672,6 +15787,9 @@ msgstr "Знято з публікації"
 msgid "Unpushed"
 msgstr "Незапушено"
 
+msgid "Unread count"
+msgstr "Кількість непрочитаних"
+
 msgid "Unresolve"
 msgstr "Позначити як невирішене"
 
@@ -15869,6 +15987,9 @@ msgstr "Використання: /{name} {hint}"
 #. placeholder {0}: search.trim()
 msgid "Use “{0}”"
 msgstr "Використати «{0}»"
+
+msgid "Use {defaultName}"
+msgstr "Використовувати {defaultName}"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Використовуйте шлях відносно робочого простору або абсолютний шлях до папки."
@@ -16129,6 +16250,12 @@ msgstr "Чекає на вашу відповідь"
 msgid "Waiting on background work"
 msgstr "Очікування фонових завдань"
 
+msgid "Wake every"
+msgstr "Будити кожні"
+
+msgid "Wake up"
+msgstr "Розбудити"
+
 msgid "Waking up workspace"
 msgstr "Пробудження робочого простору"
 
@@ -16254,6 +16381,9 @@ msgstr "Що нам створити далі?"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "Те, чого навчилася роль, зберігається між сеансами. Пам'ять local і project зберігається в теці .claude кожного проєкту."
+
+msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
+msgstr "Що враховують бічна панель і Dock. WhatsApp вважає чати без звуку групами."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Того, до чого їх було написано, більше немає на сторінці, тому вони не мають прив'язки."
@@ -16630,6 +16760,9 @@ msgstr "Якщо не зберегти зміни, їх буде втрачен�
 
 msgid "Your chat history stays. Only the agent restarts."
 msgstr "Історія чату збережеться. Перезапуститься лише агент."
+
+msgid "Your chats, next to your work"
+msgstr "Ваші чати поруч із роботою"
 
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Ваші хмарні робочі простори більше не матимуть доступу до цього хоста."
