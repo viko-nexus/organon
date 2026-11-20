@@ -12,6 +12,7 @@ interface Settings {
 	changesOpenTarget: ChangesOpenTarget;
 	dictationEnabled: boolean;
 	showOrganonAnywhereButton: boolean;
+	showQuotaRings: boolean;
 }
 
 interface SettingsStore extends Settings {
@@ -27,6 +28,7 @@ export const useSettings = create<SettingsStore>()(
 			changesOpenTarget: "pane",
 			dictationEnabled: true,
 			showOrganonAnywhereButton: true,
+			showQuotaRings: true,
 			update: (key, value) => set({ [key]: value }),
 		}),
 		{ name: "settings" },

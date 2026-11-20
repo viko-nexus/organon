@@ -25,6 +25,7 @@ import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { useHotkeyDisplay } from "renderer/hotkeys";
 import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
+import { QuotaRings } from "renderer/routes/_authenticated/_dashboard/components/QuotaRings";
 import { OrganizationDropdown } from "renderer/routes/_authenticated/_dashboard/components/TopBar/components/OrganizationDropdown";
 import { useIsChatSection } from "renderer/routes/_authenticated/_dashboard/hooks/useIsChatSection";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
@@ -678,6 +679,11 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 											{workspaceList}
 										</OverflowFadeContainer>
 										{cardSlot}
+										{!isCollapsed && (
+											<div className="flex flex-wrap items-center gap-0.5 px-2">
+												<QuotaRings hoverCardSide="top" />
+											</div>
+										)}
 										{!isCollapsed && <SidebarSystemUsage />}
 										<div
 											ref={footerRef}
@@ -687,6 +693,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 													: "flex items-center gap-1 p-2",
 											)}
 										>
+											{isCollapsed && <QuotaRings hoverCardSide="right" />}
 											{isCollapsed ? (
 												<OrganizationDropdown variant="collapsed" />
 											) : (

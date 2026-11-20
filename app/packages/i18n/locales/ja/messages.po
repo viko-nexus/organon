@@ -873,6 +873,9 @@ msgstr "{label} は有効です"
 msgid "{label} is set to manual"
 msgstr "{label} を手動サインインに設定しました"
 
+msgid "{label} quota used: {summary}. Open usage settings"
+msgstr "{label} の使用済みクォータ: {summary}。使用量の設定を開く"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# 行}}"
 
@@ -1386,9 +1389,6 @@ msgstr "アカウントは削除待ちです。"
 
 msgid "Account name"
 msgstr "アカウント名"
-
-msgid "Account usage"
-msgstr "アカウントの使用状況"
 
 msgid "Account usage: {percent} used"
 msgstr "アカウントの使用状況: {percent} 使用済み"
@@ -9206,7 +9206,7 @@ msgstr "よくできました"
 msgid "No"
 msgstr "いいえ"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "No {0} logins on this host. Sign in and usage appears here."
 msgstr "このホストに{0}のログインがありません。サインインすると使用量が表示されます。"
 
@@ -12143,9 +12143,6 @@ msgstr "場所をリセット"
 msgid "Reset terminal"
 msgstr "ターミナルをリセット"
 
-msgid "Reset time unavailable"
-msgstr "リセット時刻を取得できません"
-
 msgid "Reset to default"
 msgstr "デフォルトに戻す"
 
@@ -13349,9 +13346,6 @@ msgstr "ワークスペースを共有"
 msgid "Shared"
 msgstr "共有"
 
-msgid "Shared across sessions using this login."
-msgstr "このログインを使用するセッション間で共有されます。"
-
 msgid "Shared version"
 msgstr "共有バージョン"
 
@@ -13450,6 +13444,9 @@ msgstr "表示するファイルを減らす"
 msgid "Show file tree"
 msgstr "ファイルツリーを表示"
 
+msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgstr "各モデルプロバイダーが使用したクォータをサイドバーの下部に表示します"
+
 msgid "Show in bar"
 msgstr "バーに表示"
 
@@ -13494,6 +13491,9 @@ msgstr "プルリクエスト一覧を表示"
 
 msgid "Show pull request preview"
 msgstr "プルリクエストのプレビューを表示"
+
+msgid "Show quota rings on sidebar"
+msgstr "サイドバーにクォータリングを表示"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "解決済みを表示 ({resolvedCount})"
@@ -15764,9 +15764,6 @@ msgstr "更新済み"
 #. placeholder {0}: formatRelativeTime(new Date(item.updatedAt), now)
 msgid "Updated {0}"
 msgstr "更新: {0}"
-
-msgid "Updated {date}"
-msgstr "{date}に更新"
 
 msgid "Updated {key}"
 msgstr "{key} を更新しました"

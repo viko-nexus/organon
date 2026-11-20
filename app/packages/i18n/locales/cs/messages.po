@@ -873,6 +873,9 @@ msgstr "{label} je aktivní"
 msgid "{label} is set to manual"
 msgstr "{label} nyní používá ruční přihlášení"
 
+msgid "{label} quota used: {summary}. Open usage settings"
+msgstr "Využitá kvóta {label}: {summary}. Otevřít nastavení využití"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# řádek} few {# řádky} many {# řádku} other {# řádků}}"
 
@@ -1386,9 +1389,6 @@ msgstr "Účet čeká na smazání."
 
 msgid "Account name"
 msgstr "Název účtu"
-
-msgid "Account usage"
-msgstr "Využití účtu"
 
 msgid "Account usage: {percent} used"
 msgstr "Využití účtu: využito {percent}"
@@ -9206,7 +9206,7 @@ msgstr "Skvělá práce"
 msgid "No"
 msgstr "Ne"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "No {0} logins on this host. Sign in and usage appears here."
 msgstr "Na tomto hostu nejsou žádná přihlášení {0}. Přihlaste se a využití se objeví tady."
 
@@ -12143,9 +12143,6 @@ msgstr "Obnovit umístění"
 msgid "Reset terminal"
 msgstr "Obnovit terminál"
 
-msgid "Reset time unavailable"
-msgstr "Čas resetu není k dispozici"
-
 msgid "Reset to default"
 msgstr "Obnovit výchozí"
 
@@ -13349,9 +13346,6 @@ msgstr "Sdílet pracovní prostor"
 msgid "Shared"
 msgstr "Sdílené"
 
-msgid "Shared across sessions using this login."
-msgstr "Sdíleno mezi relacemi používajícími toto přihlášení."
-
 msgid "Shared version"
 msgstr "Sdílená verze"
 
@@ -13450,6 +13444,9 @@ msgstr "Zobrazit méně souborů"
 msgid "Show file tree"
 msgstr "Zobrazit strom souborů"
 
+msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgstr "Zobrazit dole v postranním panelu, kolik kvóty každý poskytovatel modelů využil"
+
 msgid "Show in bar"
 msgstr "Zobrazit v liště"
 
@@ -13494,6 +13491,9 @@ msgstr "Zobrazit seznam pull requestů"
 
 msgid "Show pull request preview"
 msgstr "Zobrazit náhled pull requestu"
+
+msgid "Show quota rings on sidebar"
+msgstr "Zobrazit kroužky kvót v postranním panelu"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Zobrazit vyřešené ({resolvedCount})"
@@ -15764,9 +15764,6 @@ msgstr "Aktualizováno"
 #. placeholder {0}: formatRelativeTime(new Date(item.updatedAt), now)
 msgid "Updated {0}"
 msgstr "Aktualizováno {0}"
-
-msgid "Updated {date}"
-msgstr "Aktualizováno {date}"
 
 msgid "Updated {key}"
 msgstr "{key} aktualizováno"

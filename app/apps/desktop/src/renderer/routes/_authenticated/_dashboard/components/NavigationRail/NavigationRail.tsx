@@ -6,6 +6,7 @@ import { VscExtensions } from "react-icons/vsc";
 import { UpdatesPill } from "renderer/components/UpdatesPill";
 import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { OrganonAnywhereButton } from "renderer/routes/_authenticated/_dashboard/components/OrganonAnywhereButton";
+import { QuotaRings } from "renderer/routes/_authenticated/_dashboard/components/QuotaRings";
 import { RailButton } from "renderer/routes/_authenticated/_dashboard/components/RailButton";
 import { OrganizationDropdown } from "renderer/routes/_authenticated/_dashboard/components/TopBar/components/OrganizationDropdown";
 import { useDashboardNavigation } from "renderer/routes/_authenticated/_dashboard/hooks/useDashboardNavigation";
@@ -97,6 +98,7 @@ export function NavigationRail() {
 			/>
 			<RailMoreMenu />
 			<div className="mt-auto flex flex-col items-center gap-1.5">
+				<QuotaRings hoverCardSide="right" />
 				<OrganonAnywhereButton variant="rail" />
 				<UpdatesPill isCollapsed />
 				<OrganizationDropdown variant="rail" />
