@@ -5,7 +5,11 @@ import { basename, extname, join } from "node:path";
 import { downloads } from "@organon/local-db";
 import { desc, eq, ne } from "drizzle-orm";
 import { app, session, shell } from "electron";
-import { APP_PARTITION, BROWSER_PARTITION } from "shared/constants";
+import {
+	APP_PARTITION,
+	BROWSER_PARTITION,
+	INCOGNITO_BROWSER_PARTITION,
+} from "shared/constants";
 import { localDb } from "../local-db";
 
 const MAX_TRACKED_DOWNLOADS = 200;
@@ -113,6 +117,16 @@ class DownloadManager extends EventEmitter {
 			ses.setDownloadPath(downloadDir);
 			ses.on("will-download", onWillDownload);
 		}
+
+		// An incognito download still lands in Downloads, but stays out of the
+		// list, which outlives the incognito session.
+		const incognito = session.fromPartition(INCOGNITO_BROWSER_PARTITION);
+		incognito.setDownloadPath(downloadDir);
+		incognito.on("will-download", (_event, item) => {
+			const savePath = this.reserveSavePath(downloadDir, item.getFilename());
+			item.setSavePath(savePath);
+			item.once("done", () => this.reservedPaths.delete(savePath));
+		});
 	}
 
 	list() {

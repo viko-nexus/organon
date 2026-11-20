@@ -17,6 +17,8 @@ export const TITLE_BAR_OVERLAY_HEIGHT = 40;
 // Separate sessions keep browser-pane extensions away from the app's own requests.
 export const APP_PARTITION = "persist:organon";
 export const BROWSER_PARTITION = "persist:browser";
+/** No `persist:` prefix: Electron keeps this session in memory only. */
+export const INCOGNITO_BROWSER_PARTITION = "browser-incognito";
 
 export const NOTIFICATION_EVENTS = {
 	FOCUS_V2_NOTIFICATION_SOURCE: "focus-v2-notification-source",

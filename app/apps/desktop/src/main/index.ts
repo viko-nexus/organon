@@ -59,6 +59,7 @@ import {
 	initBrowserExtensionHost,
 	userExtensions,
 } from "./lib/browser/extension-host";
+import { initIncognitoSession } from "./lib/browser/incognito-session";
 import {
 	clearMovedPaneSitesOnce,
 	movePaneSitesOnce,
@@ -586,6 +587,7 @@ if (!gotTheLock) {
 		sweepDevAppProfiles();
 
 		preparePaneSessions();
+		initIncognitoSession();
 		await loadWebviewBrowserExtension();
 		initBrowserExtensionHost();
 
