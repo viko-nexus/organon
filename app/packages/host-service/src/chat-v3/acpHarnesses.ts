@@ -42,8 +42,8 @@ export function acpHarnessFactory(
 			cwd: options.cwd,
 			resolveAttachment,
 			storeImage: storeAgentImage,
-			...(entry.fullAccessModeId
-				? { defaultModeId: entry.fullAccessModeId }
+			...((entry.fullAccessModeId ?? entry.startModeId)
+				? { defaultModeId: entry.fullAccessModeId ?? entry.startModeId }
 				: {}),
 			...(entry.clientApprovalModes ? { clientApprovalModes: true } : {}),
 			...(entry.forkAtMessage ? { forkAtMessage: true } : {}),

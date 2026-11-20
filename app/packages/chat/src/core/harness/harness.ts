@@ -13,6 +13,7 @@ const ACP_HARNESS_BY_PRESET: Record<string, string> = {
 	opencode: "opencode-acp",
 	pi: "pi-acp",
 	pdev: "pdev-acp",
+	agy: "agy-acp",
 };
 
 export type AcpStartMode = { id: string; label: string };
@@ -47,6 +48,15 @@ const ACP_START_MODES: Record<
 			{ id: "bypassPermissions", label: "Full access" },
 		],
 		defaultModeId: "bypassPermissions",
+	},
+	"agy-acp": {
+		modes: [
+			{ id: "default", label: "Ask for approval" },
+			{ id: "accept-edits", label: "Approve edits" },
+			{ id: "auto", label: "Approve for me" },
+			{ id: "plan", label: "Plan" },
+		],
+		defaultModeId: "accept-edits",
 	},
 };
 

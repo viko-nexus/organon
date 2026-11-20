@@ -573,3 +573,17 @@ ported on `fix/port-upstream-group-3`.
   that never runs. In the classic sidebar it only changes the Workspaces icon.
 - Revisit if Organon turns on the redesigned shell; that is its own project.
 - The owner chose this on 2026-11-20.
+
+## D-33 · 2026-11-20 · Antigravity chats start in accept-edits
+
+Antigravity (`agy`) runs as a chat agent through its own ACP server, `agy acp`
+([392b7f42c](https://github.com/viko-nexus/organon/commit/392b7f42c)). A new chat starts in agy's
+`accept-edits` mode: file edits run without asking, commands still ask in the chat.
+
+- Reason: agy offers no unrestricted mode over ACP (its modes are default, accept-edits, auto and
+  plan, checked on agy 1.5.13), so it cannot start in full access as Claude and Codex chats do.
+  `accept-edits` is what Organon's Antigravity terminal preset already uses
+  ([builtin-terminal-agents.ts L244](https://github.com/viko-nexus/organon/blob/392b7f42c/app/packages/shared/src/builtin-terminal-agents.ts#L244)).
+- The owner subscribes to Google AI, which Google moved from Gemini CLI to Antigravity CLI on
+  2026-06-18 ([Gemini CLI README](https://github.com/google-gemini/gemini-cli)).
+- The mode picker still offers the other three modes.

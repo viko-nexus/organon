@@ -26,6 +26,16 @@ describe("ACP_HARNESSES", () => {
 		expect(ACP_HARNESSES["pdev-acp"]?.adapter).toBeUndefined();
 	});
 
+	it("runs Antigravity as its own ACP server, starting in accept-edits", () => {
+		expect(acpHarnessForPreset("agy")).toBe("agy-acp");
+		expect(ACP_HARNESSES["agy-acp"]).toMatchObject({
+			binary: "agy",
+			args: ["acp"],
+			startModeId: "accept-edits",
+		});
+		expect(ACP_HARNESSES["agy-acp"]?.adapter).toBeUndefined();
+	});
+
 	it.each(entries)("%s names a binary and a usable floor", (_id, entry) => {
 		expect(entry.binary).not.toBe("");
 		expect(valid(entry.minVersion)).not.toBeNull();
