@@ -18,6 +18,7 @@ import { useHostServiceInfo } from "renderer/hooks/host-service/useHostServiceIn
 import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceEvent } from "renderer/hooks/host-service/useWorkspaceEvent";
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
+import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import { StoredChatTranscript } from "../../../../../../components/StoredChatTranscript";
@@ -60,6 +61,7 @@ import {
 	sharedChatCreate,
 	watchChatCreate,
 } from "./utils/sharedChatCreate";
+import { switchableChatPresets } from "./utils/switchableChatPresets";
 import { warmTranscript } from "./utils/warmTranscript";
 
 /**
@@ -369,11 +371,29 @@ export function AcpChatPane({
 		return started;
 	}, [harness, sessionId, start, wiring.transport]);
 
+	const { data: installedPresetIds } = useQuery({
+		queryKey: ["chat-installed-agents", hostUrl],
+		queryFn: async () =>
+			(
+				await getHostServiceClientByUrl(
+					hostUrl,
+				).sessions.installedAgents.query()
+			).presetIds,
+		enabled: !!hostUrl,
+		staleTime: 60_000,
+		refetchOnWindowFocus: "always",
+		retry: false,
+	});
+
 	const agentSwitch = useMemo(() => {
 		if (!agent || !onSwitchAgent) return undefined;
-		const presetIds = [
-			...new Set((agentConfigs ?? []).map((config) => config.presetId)),
-		].filter((presetId) => acpHarnessForPreset(presetId));
+		const presetIds = switchableChatPresets(
+			[
+				...new Set((agentConfigs ?? []).map((config) => config.presetId)),
+			].filter((presetId) => acpHarnessForPreset(presetId)),
+			installedPresetIds,
+			agent.id,
+		);
 		if (!presetIds.includes(agent.id)) return undefined;
 		return {
 			currentPresetId: agent.id,
@@ -453,6 +473,7 @@ export function AcpChatPane({
 	}, [
 		agent,
 		agentConfigs,
+		installedPresetIds,
 		onSwitchAgent,
 		onOpenAgentChat,
 		sessionId,

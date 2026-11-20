@@ -1,0 +1,1 @@
+export { mainAreaHoldsWindowChrome } from "./mainAreaHoldsWindowChrome";

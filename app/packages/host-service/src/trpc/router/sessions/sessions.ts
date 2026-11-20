@@ -2,6 +2,11 @@ import { presetForAcpHarness } from "@organon/chat/core";
 import { cursorSchema } from "@organon/chat/protocol";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { installedChatPresets } from "../../../chat-v3/installedChatAgents";
+import {
+	getTerminalBaseEnv,
+	waitForTerminalBaseEnv,
+} from "../../../terminal/env";
 import { protectedProcedure, queryProcedure, router } from "../../index";
 import { chatLaunchTarget, storedChatConfig } from "../agents/agents";
 import { seedDefaultsIfEmpty } from "../settings/agent-configs";
@@ -45,6 +50,10 @@ export const sessionsRouter = router({
 					!!target && !!ctx.runtime.chat?.()?.live.supports(target.harness),
 			};
 		}),
+	installedAgents: protectedProcedure.query(async () => {
+		await waitForTerminalBaseEnv();
+		return { presetIds: installedChatPresets(getTerminalBaseEnv()) };
+	}),
 	create: protectedProcedure
 		.input(createChatSessionSchema)
 		.mutation(({ ctx, input }) => createChatSessionInWorkspace(ctx, input)),
