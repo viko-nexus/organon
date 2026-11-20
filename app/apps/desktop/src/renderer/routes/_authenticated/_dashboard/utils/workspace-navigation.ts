@@ -3,9 +3,12 @@ import {
 	type AgentIdentityId,
 } from "@organon/shared/agent-catalog";
 import type {
+	AnyRouter,
+	HistoryLocation,
 	NavigateOptions,
 	UseNavigateResult,
 } from "@tanstack/react-router";
+import { reportRendererError } from "renderer/lib/report-renderer-error";
 
 /**
  * Deep link into a subagent's transcript pane. The sidebar cannot reach a
@@ -82,15 +85,20 @@ export interface V2WorkspaceSearchParams extends SubagentLinkSearchParams {
 	openUrlRequestId?: string;
 }
 
+type V2WorkspaceNavigationOptions = Omit<
+	NavigateOptions,
+	"to" | "params" | "search"
+> & {
+	search?: V2WorkspaceSearchParams;
+};
+
 /**
  * Navigate to a V2 workspace route.
  */
 export function navigateToV2Workspace(
 	workspaceId: string,
 	navigate: UseNavigateResult<string>,
-	options?: Omit<NavigateOptions, "to" | "params" | "search"> & {
-		search?: V2WorkspaceSearchParams;
-	},
+	options?: V2WorkspaceNavigationOptions,
 ): Promise<void> {
 	const { search, ...rest } = options ?? {};
 	return navigate({
@@ -98,5 +106,62 @@ export function navigateToV2Workspace(
 		params: { workspaceId },
 		search: search ?? {},
 		...rest,
+	});
+}
+
+/**
+ * Navigate first, then run follow-up work (unread state, analytics) once the
+ * workspace has painted, and skip it if the user has moved on.
+ */
+export async function navigateToV2WorkspaceAndThen(
+	workspaceId: string,
+	router: AnyRouter,
+	afterNavigate: () => void | Promise<void>,
+	options?: V2WorkspaceNavigationOptions,
+): Promise<void> {
+	const destination = router
+		.buildLocation({
+			to: "/v2-workspace/$workspaceId",
+			params: { workspaceId },
+		})
+		.pathname.replace(/\/$/, "");
+	let cancelled = false;
+	const unsubscribe = router.history.subscribe(
+		({ location }: { location: HistoryLocation }) => {
+			if (location.pathname.replace(/\/$/, "") !== destination) {
+				cancelled = true;
+				unsubscribe();
+			}
+		},
+	);
+	try {
+		await navigateToV2Workspace(workspaceId, router.navigate, options);
+	} catch (error) {
+		unsubscribe();
+		throw error;
+	}
+	const isCurrent = () =>
+		!cancelled &&
+		!router.state.isLoading &&
+		router.state.matches.every((match) => match.status === "success") &&
+		router.state.matches.some(
+			(match) =>
+				"workspaceId" in match.params &&
+				match.params.workspaceId === workspaceId,
+		);
+	if (!isCurrent()) {
+		unsubscribe();
+		return;
+	}
+	// Animation-frame callbacks run before paint; a task gives paint a turn first.
+	requestAnimationFrame(() => {
+		setTimeout(async () => {
+			unsubscribe();
+			try {
+				if (isCurrent()) await afterNavigate();
+			} catch (error) {
+				reportRendererError(error);
+			}
+		}, 0);
 	});
 }
