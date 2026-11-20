@@ -873,6 +873,9 @@ msgstr "{label} đang bật"
 msgid "{label} is set to manual"
 msgstr "{label} đã chuyển sang đăng nhập thủ công"
 
+msgid "{label} quota used: {summary}. Open usage settings"
+msgstr "Hạn mức đã dùng của {label}: {summary}. Mở cài đặt mức dùng"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# dòng}}"
 
@@ -1386,9 +1389,6 @@ msgstr "Tài khoản đang chờ xóa."
 
 msgid "Account name"
 msgstr "Tên tài khoản"
-
-msgid "Account usage"
-msgstr "Mức sử dụng tài khoản"
 
 msgid "Account usage: {percent} used"
 msgstr "Mức sử dụng tài khoản: đã dùng {percent}"
@@ -9206,7 +9206,7 @@ msgstr "Làm tốt lắm"
 msgid "No"
 msgstr "Không"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "No {0} logins on this host. Sign in and usage appears here."
 msgstr "Chưa có lần đăng nhập {0} nào trên host này. Hãy đăng nhập và mức sử dụng sẽ hiện ở đây."
 
@@ -12143,9 +12143,6 @@ msgstr "Đặt lại vị trí"
 msgid "Reset terminal"
 msgstr "Đặt lại terminal"
 
-msgid "Reset time unavailable"
-msgstr "Không có thời gian đặt lại"
-
 msgid "Reset to default"
 msgstr "Đặt lại về mặc định"
 
@@ -13349,9 +13346,6 @@ msgstr "Chia sẻ workspace"
 msgid "Shared"
 msgstr "Dùng chung"
 
-msgid "Shared across sessions using this login."
-msgstr "Dùng chung giữa các phiên sử dụng tài khoản đăng nhập này."
-
 msgid "Shared version"
 msgstr "Phiên bản được chia sẻ"
 
@@ -13450,6 +13444,9 @@ msgstr "Hiện ít tệp hơn"
 msgid "Show file tree"
 msgstr "Hiện cây tệp"
 
+msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgstr "Hiện ở cuối thanh bên mỗi nhà cung cấp mô hình đã dùng bao nhiêu hạn mức"
+
 msgid "Show in bar"
 msgstr "Hiện trên thanh"
 
@@ -13494,6 +13491,9 @@ msgstr "Hiện danh sách pull request"
 
 msgid "Show pull request preview"
 msgstr "Hiện xem trước pull request"
+
+msgid "Show quota rings on sidebar"
+msgstr "Hiện vòng hạn mức trên thanh bên"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Hiện các mục đã xử lý ({resolvedCount})"
@@ -15764,9 +15764,6 @@ msgstr "Đã cập nhật"
 #. placeholder {0}: formatRelativeTime(new Date(item.updatedAt), now)
 msgid "Updated {0}"
 msgstr "Đã cập nhật {0}"
-
-msgid "Updated {date}"
-msgstr "Cập nhật {date}"
 
 msgid "Updated {key}"
 msgstr "Đã cập nhật {key}"

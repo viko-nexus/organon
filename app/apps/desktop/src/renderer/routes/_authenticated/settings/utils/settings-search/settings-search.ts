@@ -47,6 +47,7 @@ export const SETTING_ITEM_ID = {
 	BEHAVIOR_DICTATION: "behavior-dictation",
 	BEHAVIOR_ORGANON_ANYWHERE: "behavior-organon-anywhere",
 	USAGE_IN_SIDEBAR: "usage-in-sidebar",
+	USAGE_RAIL_RINGS: "usage-rail-rings",
 	BEHAVIOR_STAR_GITHUB: "behavior-star-github",
 
 	BROWSER_HOMEPAGE: "browser-homepage",
@@ -840,6 +841,25 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"memory",
 			"disk",
 			"storage",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.USAGE_RAIL_RINGS,
+		section: "usage",
+		title: "Show quota rings on sidebar",
+		description:
+			"Show how much quota each model provider has used, at the bottom of the sidebar",
+		keywords: [
+			"sidebar",
+			"rail",
+			"quota",
+			"rate limit",
+			"usage",
+			"ring",
+			"claude",
+			"codex",
+			"hide",
+			"show",
 		],
 	},
 	{

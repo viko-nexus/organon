@@ -873,6 +873,9 @@ msgstr "{label} etkin"
 msgid "{label} is set to manual"
 msgstr "{label} artık manuel oturum açma kullanıyor"
 
+msgid "{label} quota used: {summary}. Open usage settings"
+msgstr "{label} kullanılan kota: {summary}. Kullanım ayarlarını aç"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# satır} other {# satır}}"
 
@@ -1386,9 +1389,6 @@ msgstr "Hesap silinmeyi bekliyor."
 
 msgid "Account name"
 msgstr "Hesap adı"
-
-msgid "Account usage"
-msgstr "Hesap kullanımı"
 
 msgid "Account usage: {percent} used"
 msgstr "Hesap kullanımı: {percent} kullanıldı"
@@ -9206,7 +9206,7 @@ msgstr "Harika iş"
 msgid "No"
 msgstr "Hayır"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "No {0} logins on this host. Sign in and usage appears here."
 msgstr "Bu host'ta {0} oturumu yok. Oturum açın, kullanım burada görünsün."
 
@@ -12143,9 +12143,6 @@ msgstr "Konumu sıfırla"
 msgid "Reset terminal"
 msgstr "Terminali sıfırla"
 
-msgid "Reset time unavailable"
-msgstr "Sıfırlama zamanı kullanılamıyor"
-
 msgid "Reset to default"
 msgstr "Varsayılana sıfırla"
 
@@ -13349,9 +13346,6 @@ msgstr "Çalışma alanını paylaş"
 msgid "Shared"
 msgstr "Paylaşılan"
 
-msgid "Shared across sessions using this login."
-msgstr "Bu hesabı kullanan oturumlar arasında paylaşılır."
-
 msgid "Shared version"
 msgstr "Paylaşılan sürüm"
 
@@ -13450,6 +13444,9 @@ msgstr "Daha az dosya göster"
 msgid "Show file tree"
 msgstr "Dosya ağacını göster"
 
+msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgstr "Her model sağlayıcısının ne kadar kota kullandığını kenar çubuğunun altında göster"
+
 msgid "Show in bar"
 msgstr "Çubukta göster"
 
@@ -13494,6 +13491,9 @@ msgstr "Pull request listesini göster"
 
 msgid "Show pull request preview"
 msgstr "Pull request önizlemesini göster"
+
+msgid "Show quota rings on sidebar"
+msgstr "Kota halkalarını kenar çubuğunda göster"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Çözülenleri göster ({resolvedCount})"
@@ -15764,9 +15764,6 @@ msgstr "Güncellendi"
 #. placeholder {0}: formatRelativeTime(new Date(item.updatedAt), now)
 msgid "Updated {0}"
 msgstr "{0} güncellendi"
-
-msgid "Updated {date}"
-msgstr "Güncelleme: {date}"
 
 msgid "Updated {key}"
 msgstr "{key} güncellendi"

@@ -873,6 +873,9 @@ msgstr "{label} jest aktywny"
 msgid "{label} is set to manual"
 msgstr "{label} używa teraz logowania ręcznego"
 
+msgid "{label} quota used: {summary}. Open usage settings"
+msgstr "Wykorzystany limit {label}: {summary}. Otwórz ustawienia użycia"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}"
 
@@ -1386,9 +1389,6 @@ msgstr "Konto oczekuje na usunięcie."
 
 msgid "Account name"
 msgstr "Nazwa konta"
-
-msgid "Account usage"
-msgstr "Wykorzystanie konta"
 
 msgid "Account usage: {percent} used"
 msgstr "Użycie konta: wykorzystano {percent}"
@@ -9206,7 +9206,7 @@ msgstr "Świetna robota"
 msgid "No"
 msgstr "Nie"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "No {0} logins on this host. Sign in and usage appears here."
 msgstr "Brak logowań {0} na tym hoście. Zaloguj się, a zużycie pojawi się tutaj."
 
@@ -12143,9 +12143,6 @@ msgstr "Zresetuj lokalizację"
 msgid "Reset terminal"
 msgstr "Zresetuj terminal"
 
-msgid "Reset time unavailable"
-msgstr "Czas resetowania jest niedostępny"
-
 msgid "Reset to default"
 msgstr "Przywróć domyślną"
 
@@ -13349,9 +13346,6 @@ msgstr "Udostępnij obszar roboczy"
 msgid "Shared"
 msgstr "Wspólny"
 
-msgid "Shared across sessions using this login."
-msgstr "Współdzielone przez sesje korzystające z tego logowania."
-
 msgid "Shared version"
 msgstr "Udostępniona wersja"
 
@@ -13450,6 +13444,9 @@ msgstr "Pokaż mniej plików"
 msgid "Show file tree"
 msgstr "Pokaż drzewo plików"
 
+msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgstr "Pokaż na dole paska bocznego, ile limitu wykorzystał każdy dostawca modeli"
+
 msgid "Show in bar"
 msgstr "Pokaż na pasku"
 
@@ -13494,6 +13491,9 @@ msgstr "Pokaż listę pull requestów"
 
 msgid "Show pull request preview"
 msgstr "Pokaż podgląd pull requesta"
+
+msgid "Show quota rings on sidebar"
+msgstr "Pokaż pierścienie limitów na pasku bocznym"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Pokaż rozwiązane ({resolvedCount})"
@@ -15764,9 +15764,6 @@ msgstr "Zaktualizowano"
 #. placeholder {0}: formatRelativeTime(new Date(item.updatedAt), now)
 msgid "Updated {0}"
 msgstr "Zaktualizowano {0}"
-
-msgid "Updated {date}"
-msgstr "Zaktualizowano {date}"
 
 msgid "Updated {key}"
 msgstr "Zaktualizowano {key}"

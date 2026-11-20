@@ -873,6 +873,9 @@ msgstr "{label} 已啟用"
 msgid "{label} is set to manual"
 msgstr "{label} 已設為手動登入"
 
+msgid "{label} quota used: {summary}. Open usage settings"
+msgstr "{label} 已用配額：{summary}。開啟用量設定"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# 行}}"
 
@@ -1386,9 +1389,6 @@ msgstr "帳戶正在等待刪除。"
 
 msgid "Account name"
 msgstr "帳戶名稱"
-
-msgid "Account usage"
-msgstr "帳戶用量"
 
 msgid "Account usage: {percent} used"
 msgstr "帳戶用量：已使用 {percent}"
@@ -9206,7 +9206,7 @@ msgstr "做得好"
 msgid "No"
 msgstr "否"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "No {0} logins on this host. Sign in and usage appears here."
 msgstr "此主機上沒有{0}登入。登入後用量會顯示在這裡。"
 
@@ -12143,9 +12143,6 @@ msgstr "重置位置"
 msgid "Reset terminal"
 msgstr "重置終端"
 
-msgid "Reset time unavailable"
-msgstr "無法取得重設時間"
-
 msgid "Reset to default"
 msgstr "恢復預設"
 
@@ -13349,9 +13346,6 @@ msgstr "共用工作區"
 msgid "Shared"
 msgstr "共享"
 
-msgid "Shared across sessions using this login."
-msgstr "使用此登入的所有工作階段共用此額度。"
-
 msgid "Shared version"
 msgstr "分享的版本"
 
@@ -13450,6 +13444,9 @@ msgstr "顯示較少檔案"
 msgid "Show file tree"
 msgstr "顯示檔案樹"
 
+msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgstr "在側邊欄底部顯示每個模型供應商已用的配額"
+
 msgid "Show in bar"
 msgstr "在工具列顯示"
 
@@ -13494,6 +13491,9 @@ msgstr "顯示拉取請求列表"
 
 msgid "Show pull request preview"
 msgstr "顯示拉取請求預覽"
+
+msgid "Show quota rings on sidebar"
+msgstr "在側邊欄顯示配額圓環"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "顯示已解決 ({resolvedCount})"
@@ -15764,9 +15764,6 @@ msgstr "已更新"
 #. placeholder {0}: formatRelativeTime(new Date(item.updatedAt), now)
 msgid "Updated {0}"
 msgstr "更新於{0}"
-
-msgid "Updated {date}"
-msgstr "更新於{date}"
 
 msgid "Updated {key}"
 msgstr "已更新 {key}"

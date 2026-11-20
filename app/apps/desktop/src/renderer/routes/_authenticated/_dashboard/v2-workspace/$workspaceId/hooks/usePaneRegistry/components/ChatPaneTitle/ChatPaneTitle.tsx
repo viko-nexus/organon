@@ -29,7 +29,6 @@ import {
 	useChatSubagentStore,
 } from "../../stores/chatSubagentStore";
 import { onOpenChatHistory } from "../../utils/chatHistoryOpen";
-import { AccountUsageMenuSection } from "../AccountUsageMenuSection";
 import { ForkMenuItems } from "../ForkMenuItems";
 import { StopHeaderEvents } from "../StopHeaderEvents";
 import { UsageWarningDot } from "../UsageWarningDot";
@@ -207,10 +206,6 @@ export function ChatPaneTitle({
 								<Search />
 								<Trans>Search all chats…</Trans>
 							</DropdownMenuItem>
-							<AccountUsageMenuSection
-								workspaceId={workspaceId}
-								terminalId={chatKey}
-							/>
 							{(forkSource || forkIntoChat) && (
 								<>
 									<DropdownMenuSeparator />

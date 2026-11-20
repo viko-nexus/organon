@@ -537,3 +537,24 @@ watcher reloads the document and the preview converts the new version.
 - Limits: editing happens in a separate LibreOffice window. Saving a docx there shows
   LibreOffice's own "keep format" prompt.
 
+
+## D-31 · 2026-11-20 · Quota rings sit in the classic sidebar, beside Organon's own usage switch
+
+Upstream's quota rings ([#9942](https://github.com/paradevai/paradev/pull/9942)) are ported, but
+they render at the bottom of the classic sidebar: a row when it is expanded, a column when it is
+collapsed. Settings → Usage always shows the "Show quota rings on sidebar" switch, and keeps
+Organon's "Show usage in sidebar" switch, which upstream removed.
+
+- Reason:
+  - Upstream puts the rings on the navigation rail of its redesigned shell. Organon never shows
+    that shell: [`useOrganonShell`](https://github.com/viko-nexus/organon/blob/04d9dd57f/app/apps/desktop/src/renderer/hooks/useOrganonShell/useOrganonShell.ts)
+    reads a PostHog flag, and Organon's
+    [PostHog client](https://github.com/viko-nexus/organon/blob/04d9dd57f/app/apps/desktop/src/renderer/lib/posthog.ts)
+    returns false for every flag. On the rail alone the rings would never be seen.
+  - Organon's "Show usage in sidebar" switch also controls the CPU, RAM and disk meters
+    ([SidebarSystemUsage](https://github.com/viko-nexus/organon/blob/04d9dd57f/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/components/SidebarSystemUsage/SidebarSystemUsage.tsx)),
+    which upstream does not have.
+- As upstream, the chat and terminal title menus no longer show the account usage card; the
+  rings and their hover card replace it.
+- Built 2026-11-20 on `feat/quota-rings`
+  ([04d9dd57f](https://github.com/viko-nexus/organon/commit/04d9dd57f)).

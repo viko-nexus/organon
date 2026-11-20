@@ -867,6 +867,9 @@ msgstr "{label} активний"
 msgid "{label} is set to manual"
 msgstr "Для {label} увімкнено ручний вхід"
 
+msgid "{label} quota used: {summary}. Open usage settings"
+msgstr "Використано ліміту {label}: {summary}. Відкрити налаштування використання"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# рядок} few {# рядки} many {# рядків} other {# рядка}}"
 
@@ -1380,9 +1383,6 @@ msgstr "Обліковий запис очікує на видалення."
 
 msgid "Account name"
 msgstr "Назва облікового запису"
-
-msgid "Account usage"
-msgstr "Використання облікового запису"
 
 msgid "Account usage: {percent} used"
 msgstr "Використання облікового запису: використано {percent}"
@@ -9200,7 +9200,7 @@ msgstr "Чудова робота"
 msgid "No"
 msgstr "Ні"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "No {0} logins on this host. Sign in and usage appears here."
 msgstr "На цьому хості немає входів у {0}. Увійдіть, і тут з'являться дані про використання."
 
@@ -12137,9 +12137,6 @@ msgstr "Скинути розташування"
 msgid "Reset terminal"
 msgstr "Скинути термінал"
 
-msgid "Reset time unavailable"
-msgstr "Час скидання недоступний"
-
 msgid "Reset to default"
 msgstr "Скинути до значення за замовчуванням"
 
@@ -13343,9 +13340,6 @@ msgstr "Поділитися робочим простором"
 msgid "Shared"
 msgstr "Спільний"
 
-msgid "Shared across sessions using this login."
-msgstr "Спільний ліміт для сеансів із цим обліковим записом."
-
 msgid "Shared version"
 msgstr "Спільна версія"
 
@@ -13444,6 +13438,9 @@ msgstr "Показати менше файлів"
 msgid "Show file tree"
 msgstr "Показати дерево файлів"
 
+msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgstr "Показувати внизу бічної панелі, скільки ліміту використав кожен постачальник моделей"
+
 msgid "Show in bar"
 msgstr "Показати на панелі"
 
@@ -13488,6 +13485,9 @@ msgstr "Показати список пул-реквестів"
 
 msgid "Show pull request preview"
 msgstr "Показати попередній перегляд пул-реквесту"
+
+msgid "Show quota rings on sidebar"
+msgstr "Показувати кільця лімітів на бічній панелі"
 
 msgid "Show resolved ({resolvedCount})"
 msgstr "Показати вирішені ({resolvedCount})"
@@ -15758,9 +15758,6 @@ msgstr "Оновлено"
 #. placeholder {0}: formatRelativeTime(new Date(item.updatedAt), now)
 msgid "Updated {0}"
 msgstr "Оновлено {0}"
-
-msgid "Updated {date}"
-msgstr "Оновлено {date}"
 
 msgid "Updated {key}"
 msgstr "{key} оновлено"
