@@ -1009,6 +1009,9 @@ msgstr "{presetName} (bawaan)"
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · tinggi baris {0}"
 
+msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
+msgstr "{providerLabel} belum bisa menjalankan agen. Organon hanya menjalankan agen di provider yang mempertahankan persona, skill, dan aturan persetujuannya."
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · ke {base}"
 
@@ -4241,6 +4244,9 @@ msgstr "Tidak bisa mengirim ulang undangan"
 
 msgid "Could not restart the host service"
 msgstr "Tidak dapat memulai ulang layanan host"
+
+msgid "Could not run the agents here"
+msgstr "Gagal menjalankan agen di sini"
 
 msgid "Could not save the change."
 msgstr "Tidak dapat menyimpan perubahan."
@@ -12564,6 +12570,9 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Jalankan lagi"
+
+msgid "Run all active agents here"
+msgstr "Jalankan semua agen aktif di sini"
 
 #. placeholder {0}: role.label
 msgid "Run as {0}"

@@ -1003,6 +1003,9 @@ msgstr "{presetName} (типово)"
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · висота рядка {0}"
 
+msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
+msgstr "{providerLabel} поки не може запускати агентів. Organon запускає агента лише в провайдера, який зберігає його персону, навички та правила підтвердження."
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · у {base}"
 
@@ -4235,6 +4238,9 @@ msgstr "Не вдалося повторно надіслати запрошен
 
 msgid "Could not restart the host service"
 msgstr "Не вдалося перезапустити службу хоста"
+
+msgid "Could not run the agents here"
+msgstr "Не вдалося запустити агентів тут"
 
 msgid "Could not save the change."
 msgstr "Не вдалося зберегти зміну."
@@ -12558,6 +12564,9 @@ msgstr "Запуск 01"
 
 msgid "Run again"
 msgstr "Запустити знову"
+
+msgid "Run all active agents here"
+msgstr "Запустити тут усіх активних агентів"
 
 #. placeholder {0}: role.label
 msgid "Run as {0}"

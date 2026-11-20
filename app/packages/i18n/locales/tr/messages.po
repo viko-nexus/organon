@@ -1009,6 +1009,9 @@ msgstr "{presetName} (varsayılan)"
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · {0} satır yüksekliği"
 
+msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
+msgstr "{providerLabel} henüz ajan çalıştıramıyor. Organon bir ajanı yalnızca kişiliğini, becerilerini ve onay kurallarını koruyan bir sağlayıcıda çalıştırır."
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · hedef {base}"
 
@@ -4241,6 +4244,9 @@ msgstr "Davet yeniden gönderilemedi"
 
 msgid "Could not restart the host service"
 msgstr "Ana makine hizmeti yeniden başlatılamadı"
+
+msgid "Could not run the agents here"
+msgstr "Ajanlar burada çalıştırılamadı"
 
 msgid "Could not save the change."
 msgstr "Değişiklik kaydedilemedi."
@@ -12564,6 +12570,9 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Yeniden çalıştır"
+
+msgid "Run all active agents here"
+msgstr "Tüm etkin ajanları burada çalıştır"
 
 #. placeholder {0}: role.label
 msgid "Run as {0}"

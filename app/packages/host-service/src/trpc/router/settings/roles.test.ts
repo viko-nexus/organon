@@ -140,4 +140,43 @@ describe("settings.roles", () => {
 		expect(after.roles).toEqual([]);
 		expect((await agents.list()).some((c) => c.roleKey === key)).toBe(false);
 	});
+
+	it("runs every active agent on a provider at once, skipping inactive and present ones", async () => {
+		const { roles, agents } = setup();
+		const claude = await providerId(agents, "claude");
+		const codex = await providerId(agents, "codex");
+		const { key: developer } = await roles.create({ label: "Developer" });
+		const { key: tester } = await roles.create({ label: "Tester" });
+		const { key: deployer } = await roles.create({ label: "Deployer" });
+		await roles.setProvider({
+			key: developer,
+			providerId: claude,
+			enabled: false,
+		});
+		await roles.setProvider({
+			key: deployer,
+			providerId: claude,
+			enabled: false,
+		});
+		await roles.update({ key: deployer, enabled: false });
+
+		const after = await roles.runAllOnProvider({ providerId: claude });
+
+		const runsOnClaude = (key: string) =>
+			after.roles
+				.find((role) => role.key === key)
+				?.providers.some((p) => p.providerId === claude);
+		expect(runsOnClaude(developer)).toBe(true);
+		expect(runsOnClaude(tester)).toBe(true);
+		expect(runsOnClaude(deployer)).toBe(false);
+		expect(
+			(await agents.list()).filter(
+				(c) => c.roleKey === tester && c.parentId === claude,
+			),
+		).toHaveLength(1);
+
+		await expect(roles.runAllOnProvider({ providerId: codex })).rejects.toThrow(
+			"cannot run agents yet",
+		);
+	});
 });

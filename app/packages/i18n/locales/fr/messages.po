@@ -1009,6 +1009,9 @@ msgstr "{presetName} (par défaut)"
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize} px · interligne {0}"
 
+msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
+msgstr "{providerLabel} ne peut pas encore exécuter d'agents. Organon n'exécute un agent que sur un fournisseur qui conserve son persona, ses compétences et ses règles d'approbation."
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · cible {base}"
 
@@ -4241,6 +4244,9 @@ msgstr "Impossible de renvoyer l’invitation"
 
 msgid "Could not restart the host service"
 msgstr "Impossible de redémarrer le service d'hôte"
+
+msgid "Could not run the agents here"
+msgstr "Impossible d'exécuter les agents ici"
 
 msgid "Could not save the change."
 msgstr "Impossible d’enregistrer la modification."
@@ -12564,6 +12570,9 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Relancer"
+
+msgid "Run all active agents here"
+msgstr "Exécuter ici tous les agents actifs"
 
 #. placeholder {0}: role.label
 msgid "Run as {0}"

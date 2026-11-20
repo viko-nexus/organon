@@ -1009,6 +1009,9 @@ msgstr "{presetName} (výchozí)"
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize} px · výška řádku {0}"
 
+msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
+msgstr "{providerLabel} zatím nemůže spouštět agenty. Organon spouští agenta jen u poskytovatele, který zachová jeho personu, dovednosti a pravidla schvalování."
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · cíl {base}"
 
@@ -4241,6 +4244,9 @@ msgstr "Pozvánku se nepodařilo znovu odeslat"
 
 msgid "Could not restart the host service"
 msgstr "Službu hostitele se nepodařilo restartovat"
+
+msgid "Could not run the agents here"
+msgstr "Agenty zde nelze spustit"
 
 msgid "Could not save the change."
 msgstr "Změnu se nepodařilo uložit."
@@ -12564,6 +12570,9 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Spustit znovu"
+
+msgid "Run all active agents here"
+msgstr "Spustit zde všechny aktivní agenty"
 
 #. placeholder {0}: role.label
 msgid "Run as {0}"

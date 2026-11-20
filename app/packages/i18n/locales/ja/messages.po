@@ -1009,6 +1009,9 @@ msgstr "{presetName}（デフォルト）"
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · 行の高さ {0}"
 
+msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
+msgstr "{providerLabel} ではまだエージェントを動かせません。Organon は、ペルソナ、スキル、承認ルールを保てるプロバイダーでのみエージェントを動かします。"
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · {base} 向け"
 
@@ -4241,6 +4244,9 @@ msgstr "招待を再送信できませんでした"
 
 msgid "Could not restart the host service"
 msgstr "ホストサービスを再起動できませんでした"
+
+msgid "Could not run the agents here"
+msgstr "ここでエージェントを動かせませんでした"
 
 msgid "Could not save the change."
 msgstr "変更を保存できませんでした。"
@@ -12564,6 +12570,9 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "再実行"
+
+msgid "Run all active agents here"
+msgstr "有効なエージェントをすべてここで動かす"
 
 #. placeholder {0}: role.label
 msgid "Run as {0}"

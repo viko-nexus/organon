@@ -1009,6 +1009,9 @@ msgstr "{presetName}（默认）"
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · 行高{0}"
 
+msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
+msgstr "{providerLabel} 暂时无法运行代理。Organon 只在能保留代理的角色设定、技能和审批规则的提供方上运行代理。"
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · 目标 {base}"
 
@@ -4241,6 +4244,9 @@ msgstr "无法重新发送邀请"
 
 msgid "Could not restart the host service"
 msgstr "无法重启主机服务"
+
+msgid "Could not run the agents here"
+msgstr "无法在这里运行代理"
 
 msgid "Could not save the change."
 msgstr "无法保存更改。"
@@ -12564,6 +12570,9 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "重新运行"
+
+msgid "Run all active agents here"
+msgstr "在这里运行所有已启用的代理"
 
 #. placeholder {0}: role.label
 msgid "Run as {0}"

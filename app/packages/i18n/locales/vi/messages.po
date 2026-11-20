@@ -1009,6 +1009,9 @@ msgstr "{presetName} (mặc định)"
 msgid "{previewSize}px · {0} line height"
 msgstr "{previewSize}px · chiều cao dòng {0}"
 
+msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
+msgstr "{providerLabel} chưa thể chạy agent. Organon chỉ chạy agent trên nhà cung cấp giữ được persona, kỹ năng và quy tắc phê duyệt của agent đó."
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · vào {base}"
 
@@ -4241,6 +4244,9 @@ msgstr "Không thể gửi lại lời mời"
 
 msgid "Could not restart the host service"
 msgstr "Không thể khởi động lại dịch vụ máy chủ"
+
+msgid "Could not run the agents here"
+msgstr "Không thể chạy agent ở đây"
 
 msgid "Could not save the change."
 msgstr "Không thể lưu thay đổi."
@@ -12564,6 +12570,9 @@ msgstr "Run 01"
 
 msgid "Run again"
 msgstr "Chạy lại"
+
+msgid "Run all active agents here"
+msgstr "Chạy tất cả agent đang bật ở đây"
 
 #. placeholder {0}: role.label
 msgid "Run as {0}"

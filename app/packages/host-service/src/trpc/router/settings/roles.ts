@@ -225,6 +225,22 @@ export const rolesRouter = router({
 			return listRoles(ctx.db);
 		}),
 
+	/** Runs every active agent on a provider; agents already there are left. */
+	runAllOnProvider: protectedProcedure
+		.input(z.object({ providerId: z.string().min(1) }))
+		.mutation(async ({ ctx, input }) => {
+			const active = ctx.db
+				.select()
+				.from(hostRoles)
+				.where(eq(hostRoles.enabled, true))
+				.orderBy(asc(hostRoles.displayOrder))
+				.all();
+			for (const role of active) {
+				await runOnProvider(ctx.db, role, input.providerId);
+			}
+			return listRoles(ctx.db);
+		}),
+
 	/** Deletes the agent and its rows on every provider. Its files stay. */
 	remove: protectedProcedure
 		.input(z.object({ key: keySchema }))
