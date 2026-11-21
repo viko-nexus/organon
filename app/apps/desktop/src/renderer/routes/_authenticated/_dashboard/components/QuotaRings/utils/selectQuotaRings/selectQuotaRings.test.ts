@@ -74,15 +74,31 @@ describe("selectQuotaRings", () => {
 		]);
 	});
 
-	it("caps the rings at two providers in a fixed order", () => {
+	it("shows one ring group per provider with a readable login, in a fixed order", () => {
 		const entries = selectQuotaRings([
-			account({ agent: "grok", windows: [quotaWindow("weekly", 5)] }),
+			account({ agent: "agy", windows: [quotaWindow("weekly", 0)] }),
 			account({ agent: "codex", windows: [quotaWindow("primary", 5)] }),
 			account({}),
 		]);
 		expect(entries.map((entry) => entry.account.agent)).toEqual([
 			"claude",
 			"codex",
+			"agy",
+		]);
+	});
+
+	it("has room for every provider Organon reads quota from", () => {
+		const entries = selectQuotaRings(
+			(["opencode", "agy", "grok", "codex", "claude"] as const).map((agent) =>
+				account({ agent, windows: [quotaWindow("weekly", 1)] }),
+			),
+		);
+		expect(entries.map((entry) => entry.account.agent)).toEqual([
+			"claude",
+			"codex",
+			"grok",
+			"agy",
+			"opencode",
 		]);
 	});
 });

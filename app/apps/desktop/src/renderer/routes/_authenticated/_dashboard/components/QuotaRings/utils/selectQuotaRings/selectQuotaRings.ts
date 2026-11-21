@@ -12,7 +12,12 @@ const QUOTA_RING_AGENT_ORDER: UsageAccount["agent"][] = [
 	"opencode",
 ];
 
-export const MAX_QUOTA_RING_ACCOUNTS = 2;
+/**
+ * One ring group per provider: there are at most five, and both the sidebar
+ * row (wraps) and the collapsed rail (a column) have room for them. Two hid
+ * the third provider as soon as a Codex login joined Claude and Antigravity.
+ */
+export const MAX_QUOTA_RING_ACCOUNTS = QUOTA_RING_AGENT_ORDER.length;
 const MAX_RINGS_PER_ACCOUNT = 2;
 
 export interface QuotaRingEntry {
