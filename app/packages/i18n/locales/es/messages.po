@@ -3485,6 +3485,9 @@ msgstr "Cerrar la pestaña {label}"
 msgid "Close #{0}?"
 msgstr "¿Cerrar #{0}?"
 
+msgid "Close AI"
+msgstr "Cerrar IA"
+
 msgid "Close all"
 msgstr "Cerrar todos"
 
@@ -9699,6 +9702,9 @@ msgstr "Aún no hay comentarios. Activa el modo de comentarios y haz clic en cua
 msgid "No commits to open a pull request from"
 msgstr "No hay commits desde los que abrir un pull request"
 
+msgid "No container matches."
+msgstr "Ningún contenedor coincide."
+
 msgid "No contributors found."
 msgstr "No se encontraron colaboradores."
 
@@ -13317,6 +13323,12 @@ msgstr "Buscar archivos modificados"
 
 msgid "Search chats..."
 msgstr "Buscar chats..."
+
+msgid "Search containers"
+msgstr "Buscar contenedores"
+
+msgid "Search containers by name or image"
+msgstr "Buscar contenedores por nombre o imagen"
 
 msgid "Search environments..."
 msgstr "Buscar entornos..."

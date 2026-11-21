@@ -469,3 +469,33 @@ sidebar", and from Settings. Decision [D-49](../product/decisions.md).
     on a server with 55 containers, no console errors.
 - **Not yet:** alerts (notifications) for containers, and nginx/Traefik checks.
 
+## Ask AI beside the server, container search and server size (2026-11-22)
+
+Asked by the owner: "ask ai di halaman server bisakah tampil di sebelah kanan seperti ketika klik
+terminal. perlu di carikan solusi juga ketika klik keduanya", "perlu search container name juga",
+"bisakah ditampilkan spec server spt total cpu, ram, storage".
+
+- **Ask AI opens on the right**, like the terminal, instead of leaving the page. It runs Claude
+  Code (`claude '<prompt>'`) in Organon's terminal, so the chat is the CLI itself. The prompt is
+  the same as before (alias, last reading, containers, read-only first) and is sent when the panel
+  opens. The button turns into **Close AI**; closing the panel ends that Claude Code process.
+  - It starts in its own empty folder, `~/.organon/server-chats` (0700), not in the home folder.
+  - The prompt is passed as one shell word: `'` is escaped and newlines become spaces.
+- **Both open:** the right side splits top and bottom, terminal above and AI below, with a handle
+  to drag between them. Closing one gives the other the full height. The side's width is still
+  dragged against the server view.
+- **Container search:** a box above the list filters by name or image, in any case, and shows
+  every match.
+- **Server size:** the header and each card show the CPU count, total RAM and the sum of the real
+  disks, for example "8 CPU · 23 GB RAM · 394 GB disk".
+- **Checked:**
+  - Unit tests: the chat command's quoting, the container filter, the size line.
+  - On a real server, the size matched `nproc`, `/proc/meminfo` and `df` run by hand.
+  - In the dev app over CDP: terminal and AI open together split top and bottom; the AI panel
+    started in its folder (checked with `lsof`); closing it ended the Claude Code process while
+    ssh kept running; closing the terminal ended ssh; "redis" filtered the list to 3; no console
+    errors.
+  - **Not run to the end:** a full AI answer. Claude Code stopped at a trust question that comes
+    from the dev app's folder being inside this repo; the panel was closed there, before the
+    prompt was sent.
+

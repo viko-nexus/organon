@@ -3485,6 +3485,9 @@ msgstr "Tutup tab {label}"
 msgid "Close #{0}?"
 msgstr "Tutup #{0}?"
 
+msgid "Close AI"
+msgstr "Tutup AI"
+
 msgid "Close all"
 msgstr "Tutup semua"
 
@@ -9699,6 +9702,9 @@ msgstr "Belum ada komentar. Aktifkan mode komentar lalu klik apa pun di halaman 
 msgid "No commits to open a pull request from"
 msgstr "Tidak ada commit untuk membuka pull request"
 
+msgid "No container matches."
+msgstr "Tidak ada container yang cocok."
+
 msgid "No contributors found."
 msgstr "Tidak ada kontributor ditemukan."
 
@@ -13317,6 +13323,12 @@ msgstr "Cari file yang berubah"
 
 msgid "Search chats..."
 msgstr "Cari obrolan..."
+
+msgid "Search containers"
+msgstr "Cari container"
+
+msgid "Search containers by name or image"
+msgstr "Cari container berdasarkan nama atau image"
 
 msgid "Search environments..."
 msgstr "Cari environment..."

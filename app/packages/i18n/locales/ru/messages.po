@@ -3485,6 +3485,9 @@ msgstr "Закрыть вкладку {label}"
 msgid "Close #{0}?"
 msgstr "Закрыть #{0}?"
 
+msgid "Close AI"
+msgstr "Закрыть ИИ"
+
 msgid "Close all"
 msgstr "Закрыть все"
 
@@ -9699,6 +9702,9 @@ msgstr "Комментариев пока нет. Включите режим к
 msgid "No commits to open a pull request from"
 msgstr "Нет коммитов, из которых можно открыть пул-реквест"
 
+msgid "No container matches."
+msgstr "Нет подходящих контейнеров."
+
 msgid "No contributors found."
 msgstr "Контрибьюторы не найдены."
 
@@ -13317,6 +13323,12 @@ msgstr "Поиск изменённых файлов"
 
 msgid "Search chats..."
 msgstr "Поиск чатов..."
+
+msgid "Search containers"
+msgstr "Поиск контейнеров"
+
+msgid "Search containers by name or image"
+msgstr "Поиск контейнеров по имени или образу"
 
 msgid "Search environments..."
 msgstr "Поиск окружений..."

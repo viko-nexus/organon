@@ -3485,6 +3485,9 @@ msgstr "{label} タブを閉じる"
 msgid "Close #{0}?"
 msgstr "#{0}をクローズしますか?"
 
+msgid "Close AI"
+msgstr "AI を閉じる"
+
 msgid "Close all"
 msgstr "すべて閉じる"
 
@@ -9699,6 +9702,9 @@ msgstr "まだコメントはありません。コメントモードをオンに
 msgid "No commits to open a pull request from"
 msgstr "プルリクエストを作成できるコミットがありません"
 
+msgid "No container matches."
+msgstr "一致するコンテナはありません。"
+
 msgid "No contributors found."
 msgstr "コントリビューターが見つかりません。"
 
@@ -13317,6 +13323,12 @@ msgstr "変更されたファイルを検索"
 
 msgid "Search chats..."
 msgstr "チャットを検索..."
+
+msgid "Search containers"
+msgstr "コンテナを検索"
+
+msgid "Search containers by name or image"
+msgstr "名前またはイメージでコンテナを検索"
 
 msgid "Search environments..."
 msgstr "環境を検索..."

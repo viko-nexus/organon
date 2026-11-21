@@ -3485,6 +3485,9 @@ msgstr "Close {label} tab"
 msgid "Close #{0}?"
 msgstr "Close #{0}?"
 
+msgid "Close AI"
+msgstr "Close AI"
+
 msgid "Close all"
 msgstr "Close all"
 
@@ -9699,6 +9702,9 @@ msgstr "No comments yet. Turn on comment mode and click anything on the page to 
 msgid "No commits to open a pull request from"
 msgstr "No commits to open a pull request from"
 
+msgid "No container matches."
+msgstr "No container matches."
+
 msgid "No contributors found."
 msgstr "No contributors found."
 
@@ -13317,6 +13323,12 @@ msgstr "Search changed files"
 
 msgid "Search chats..."
 msgstr "Search chats..."
+
+msgid "Search containers"
+msgstr "Search containers"
+
+msgid "Search containers by name or image"
+msgstr "Search containers by name or image"
 
 msgid "Search environments..."
 msgstr "Search environments..."

@@ -3485,6 +3485,9 @@ msgstr "{label} sekmesini kapat"
 msgid "Close #{0}?"
 msgstr "#{0} kapatılsın mı?"
 
+msgid "Close AI"
+msgstr "Yapay zekâyı kapat"
+
 msgid "Close all"
 msgstr "Tümünü kapat"
 
@@ -9699,6 +9702,9 @@ msgstr "Henüz yorum yok. Yorum modunu açıp sayfadaki herhangi bir öğeye tı
 msgid "No commits to open a pull request from"
 msgstr "Pull request açılabilecek commit yok"
 
+msgid "No container matches."
+msgstr "Eşleşen kapsayıcı yok."
+
 msgid "No contributors found."
 msgstr "Katkıda bulunan bulunamadı."
 
@@ -13317,6 +13323,12 @@ msgstr "Değişen dosyaları ara"
 
 msgid "Search chats..."
 msgstr "Sohbetlerde ara..."
+
+msgid "Search containers"
+msgstr "Kapsayıcı ara"
+
+msgid "Search containers by name or image"
+msgstr "Kapsayıcıları ada veya imaja göre ara"
 
 msgid "Search environments..."
 msgstr "Ortamlarda ara..."

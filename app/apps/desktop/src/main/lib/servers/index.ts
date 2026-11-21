@@ -38,6 +38,13 @@ function controlDir(): string {
 	);
 }
 
+/** Where Claude Code starts for a server chat: an empty folder of Organon's. */
+export function serverChatDir(): string {
+	return privateDir(
+		join(ORGANON_HOME_DIR ?? join(homedir(), ".organon"), "server-chats"),
+	);
+}
+
 function expandHome(path: string): string {
 	return path.startsWith("~/") ? join(homedir(), path.slice(2)) : path;
 }

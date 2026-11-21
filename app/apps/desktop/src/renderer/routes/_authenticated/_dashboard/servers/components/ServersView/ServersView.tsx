@@ -18,13 +18,12 @@ import {
 	LuSparkles,
 	LuTerminal,
 } from "react-icons/lu";
-import { useOpenNewSession } from "renderer/hooks/useOpenNewWorkspace";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useServersHealth } from "renderer/routes/_authenticated/_dashboard/stores/serversHealthStore";
 import { AddServerDialog } from "renderer/routes/_authenticated/components/AddServerDialog";
-import { useNewWorkspaceDraftStore } from "renderer/stores/new-workspace-draft";
 import {
 	type ServerReadResult,
+	serverChatCommand,
 	sshCopyIdCommand,
 	sshTerminalCommand,
 } from "shared/servers";
@@ -36,6 +35,7 @@ import { formatUptime, readingFacts } from "./utils/readingFacts";
 import { readingSummary } from "./utils/readingSummary";
 import { type ServerHealth, serverHealth } from "./utils/serverHealth";
 import { useServerHistory } from "./utils/serverHistory";
+import { serverSpec } from "./utils/serverSpec";
 import { stripLabels } from "./utils/stripLabels";
 
 /** Readings are taken only while this page is open (the MVP default). */
@@ -486,6 +486,11 @@ function ServerCard({ alias, onOpen }: { alias: string; onOpen: () => void }) {
 						/>
 					</div>
 					<Sparkline label="CPU" values={history.map((point) => point.cpu)} />
+					{serverSpec(reading) && (
+						<div className="text-[10px] tabular-nums text-muted-foreground">
+							{serverSpec(reading)}
+						</div>
+					)}
 					{reading.containers?.state === "ok" &&
 						reading.containers.items.length > 0 && (
 							<ContainerSummary items={reading.containers.items} />
@@ -537,8 +542,19 @@ function ServerDetail({
 	const reading = data?.status === "ok" ? data.reading : null;
 	const health = serverHealth(data);
 	const statusTexts = useStatusTexts();
-	const openNewSession = useOpenNewSession();
+	const { data: chatFolder } = electronTrpc.servers.chatFolder.useQuery(
+		undefined,
+		{ staleTime: Number.POSITIVE_INFINITY },
+	);
+	// The prompt is taken when the chat opens; null closes it.
+	const [chatPrompt, setChatPrompt] = useState<string | null>(null);
+	const chatCommand = chatPrompt ? serverChatCommand(chatPrompt) : null;
+	const shellCommand = terminal ? panelCommand : null;
 	const askAi = () => {
+		if (chatPrompt !== null) {
+			setChatPrompt(null);
+			return;
+		}
 		const facts = !data
 			? t({ message: "not read yet" })
 			: data.status === "ok"
@@ -547,11 +563,7 @@ function ServerDetail({
 		const text = t({
 			message: `Look at the server ${alias} over SSH (ssh ${alias}). Organon's last reading: ${facts}. Find the cause of any problem with read-only commands first, and ask me before you change anything on the server.`,
 		});
-		// Seeded before the navigation: the create surface mounts with it.
-		useNewWorkspaceDraftStore
-			.getState()
-			.updateDraft({ promptDraft: [{ type: "text", text }] });
-		openNewSession();
+		setChatPrompt(text);
 	};
 	return (
 		<ResizablePanelGroup direction="horizontal">
@@ -568,6 +580,11 @@ function ServerDetail({
 								<span className="text-xs text-muted-foreground">
 									{reading.hostname}
 									{reading.os ? ` · ${reading.os}` : ""}
+								</span>
+							)}
+							{reading && serverSpec(reading) && (
+								<span className="rounded bg-muted px-1.5 py-0.5 text-[11px] tabular-nums text-muted-foreground">
+									{serverSpec(reading)}
 								</span>
 							)}
 							<div className="ml-auto flex items-center gap-1">
@@ -588,12 +605,18 @@ function ServerDetail({
 								</Button>
 								<Button
 									size="sm"
-									variant="outline"
+									variant={chatPrompt !== null ? "secondary" : "outline"}
 									className="gap-1.5"
+									disabled={!chatFolder}
+									aria-pressed={chatPrompt !== null}
 									onClick={askAi}
 								>
 									<LuSparkles className="size-3.5" />
-									<Trans>Ask AI</Trans>
+									{chatPrompt !== null ? (
+										<Trans>Close AI</Trans>
+									) : (
+										<Trans>Ask AI</Trans>
+									)}
 								</Button>
 								<Button
 									size="icon"
@@ -727,25 +750,45 @@ function ServerDetail({
 					</div>
 				</div>
 			</ResizablePanel>
-			{terminal && panelCommand && (
+			{(shellCommand || chatCommand) && (
 				<>
 					<ResizableHandle withHandle />
 					<ResizablePanel
-						id="server-terminal"
+						id="server-side"
 						order={2}
 						defaultSize={terminalSize}
 						minSize={25}
 						maxSize={70}
 						onResize={onTerminalResize}
 					>
-						<ServerTerminalPanel
-							key={terminal}
-							command={panelCommand}
-							onClose={() => setTerminal(null)}
-							onEnded={(code) => {
-								if (terminal === "install-key" && code === 0) void refetch();
-							}}
-						/>
+						<ResizablePanelGroup direction="vertical">
+							{shellCommand && (
+								<ResizablePanel id="server-shell" order={1} minSize={20}>
+									<ServerTerminalPanel
+										key={terminal}
+										command={shellCommand}
+										onClose={() => setTerminal(null)}
+										onEnded={(code) => {
+											if (terminal === "install-key" && code === 0) {
+												void refetch();
+											}
+										}}
+									/>
+								</ResizablePanel>
+							)}
+							{shellCommand && chatCommand && <ResizableHandle withHandle />}
+							{chatCommand && (
+								<ResizablePanel id="server-chat" order={2} minSize={20}>
+									<ServerTerminalPanel
+										command={chatCommand}
+										title={`Claude Code · ${alias}`}
+										icon={<LuSparkles className="size-3.5 shrink-0" />}
+										cwd={chatFolder}
+										onClose={() => setChatPrompt(null)}
+									/>
+								</ResizablePanel>
+							)}
+						</ResizablePanelGroup>
 					</ResizablePanel>
 				</>
 			)}

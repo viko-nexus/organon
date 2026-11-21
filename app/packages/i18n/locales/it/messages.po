@@ -3485,6 +3485,9 @@ msgstr "Chiudi la scheda {label}"
 msgid "Close #{0}?"
 msgstr "Chiudere #{0}?"
 
+msgid "Close AI"
+msgstr "Chiudi IA"
+
 msgid "Close all"
 msgstr "Chiudi tutte"
 
@@ -9699,6 +9702,9 @@ msgstr "Ancora nessun commento. Attiva la modalità commento e fai clic su un el
 msgid "No commits to open a pull request from"
 msgstr "Nessun commit da cui aprire una pull request"
 
+msgid "No container matches."
+msgstr "Nessun container corrisponde."
+
 msgid "No contributors found."
 msgstr "Nessun contributore trovato."
 
@@ -13317,6 +13323,12 @@ msgstr "Cerca file modificati"
 
 msgid "Search chats..."
 msgstr "Cerca chat..."
+
+msgid "Search containers"
+msgstr "Cerca container"
+
+msgid "Search containers by name or image"
+msgstr "Cerca container per nome o immagine"
 
 msgid "Search environments..."
 msgstr "Cerca ambienti..."

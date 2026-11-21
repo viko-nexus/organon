@@ -4,6 +4,7 @@ import { shell } from "electron";
 import { appState } from "main/lib/app-state";
 import {
 	ServerConfigError,
+	serverChatDir,
 	serversService,
 	sshConfigWriter,
 } from "main/lib/servers";
@@ -70,6 +71,9 @@ export const createServersRouter = () =>
 
 		/** The host aliases of ~/.ssh/config (and its Include files). */
 		list: publicProcedure.query(() => serversService.list()),
+
+		/** The folder a server chat starts in, created when missing. */
+		chatFolder: publicProcedure.query(() => serverChatDir()),
 
 		/** Servers added in Organon, in ~/.ssh/config.d/organon. */
 		managed: publicProcedure.query(() => sshConfigWriter.managed()),

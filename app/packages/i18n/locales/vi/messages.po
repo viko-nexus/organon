@@ -3485,6 +3485,9 @@ msgstr "Đóng tab {label}"
 msgid "Close #{0}?"
 msgstr "Đóng #{0}?"
 
+msgid "Close AI"
+msgstr "Đóng AI"
+
 msgid "Close all"
 msgstr "Đóng tất cả"
 
@@ -9699,6 +9702,9 @@ msgstr "Chưa có bình luận nào. Bật chế độ bình luận rồi nhấp
 msgid "No commits to open a pull request from"
 msgstr "Không có commit nào để mở pull request"
 
+msgid "No container matches."
+msgstr "Không có container nào khớp."
+
 msgid "No contributors found."
 msgstr "Không tìm thấy người đóng góp nào."
 
@@ -13317,6 +13323,12 @@ msgstr "Tìm tệp đã thay đổi"
 
 msgid "Search chats..."
 msgstr "Tìm cuộc trò chuyện..."
+
+msgid "Search containers"
+msgstr "Tìm container"
+
+msgid "Search containers by name or image"
+msgstr "Tìm container theo tên hoặc image"
 
 msgid "Search environments..."
 msgstr "Tìm environment..."
