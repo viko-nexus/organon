@@ -13940,6 +13940,9 @@ msgstr "Reconnectez-vous pour utiliser la dictée"
 msgid "Sign in to {label}"
 msgstr "Se connecter à {label}"
 
+msgid "Sign in to {serverUrl} to see its accounts' quota."
+msgstr "Connectez-vous à {serverUrl} pour voir le quota de ses comptes."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "Connectez-vous pour modifier les plugins de votre organisation."
 
@@ -13954,6 +13957,9 @@ msgstr "Connectez-vous à l'agent dans un terminal, puis continuez."
 
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Connectez-vous avec {browserProviderLabel}, puis revenez ici."
+
+msgid "Sign in with SSO"
+msgstr "Se connecter avec le SSO"
 
 msgid "Sign out"
 msgstr "Se déconnecter"
@@ -15190,6 +15196,9 @@ msgstr "Le serveur a refusé ce mot de passe."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "Le lien de connexion était incomplet. Veuillez réessayer."
+
+msgid "The sign-in to {serverUrl} has ended. Sign in again to see its accounts' quota."
+msgstr "La connexion à {serverUrl} a expiré. Reconnectez-vous pour voir le quota de ses comptes."
 
 msgid "The site's certificate authority is not trusted"
 msgstr "L'autorité de certification du site n'est pas approuvée"

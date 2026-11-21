@@ -13940,6 +13940,9 @@ msgstr "Pro diktování se znovu přihlaste"
 msgid "Sign in to {label}"
 msgstr "Přihlásit se do {label}"
 
+msgid "Sign in to {serverUrl} to see its accounts' quota."
+msgstr "Přihlaste se k {serverUrl}, abyste viděli kvóty jeho účtů."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "Pro změnu pluginů organizace se přihlaste."
 
@@ -13954,6 +13957,9 @@ msgstr "Přihlaste se k agentovi v terminálu a pak pokračujte."
 
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Přihlaste se přes {browserProviderLabel} a pak se sem vraťte."
+
+msgid "Sign in with SSO"
+msgstr "Přihlásit se přes SSO"
 
 msgid "Sign out"
 msgstr "Odhlásit se"
@@ -15190,6 +15196,9 @@ msgstr "Server toto heslo odmítl."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "Přihlašovací odkaz byl neúplný. Zkuste to prosím znovu."
+
+msgid "The sign-in to {serverUrl} has ended. Sign in again to see its accounts' quota."
+msgstr "Přihlášení k {serverUrl} vypršelo. Přihlaste se znovu, abyste viděli kvóty jeho účtů."
 
 msgid "The site's certificate authority is not trusted"
 msgstr "Certifikační autorita webu není důvěryhodná"

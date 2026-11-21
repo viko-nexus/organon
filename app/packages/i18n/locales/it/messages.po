@@ -13940,6 +13940,9 @@ msgstr "Accedi di nuovo per usare la dettatura"
 msgid "Sign in to {label}"
 msgstr "Accedi a {label}"
 
+msgid "Sign in to {serverUrl} to see its accounts' quota."
+msgstr "Accedi a {serverUrl} per vedere la quota dei suoi account."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "Accedi per modificare i plugin della tua organizzazione."
 
@@ -13954,6 +13957,9 @@ msgstr "Accedi all'agente da un terminale, poi continua."
 
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Accedi con {browserProviderLabel}, poi torna qui."
+
+msgid "Sign in with SSO"
+msgstr "Accedi con SSO"
 
 msgid "Sign out"
 msgstr "Esci"
@@ -15190,6 +15196,9 @@ msgstr "Il server ha rifiutato questa password."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "Il link di accesso era incompleto. Riprova."
+
+msgid "The sign-in to {serverUrl} has ended. Sign in again to see its accounts' quota."
+msgstr "L'accesso a {serverUrl} è scaduto. Accedi di nuovo per vedere la quota dei suoi account."
 
 msgid "The site's certificate authority is not trusted"
 msgstr "L'autorità di certificazione del sito non è attendibile"

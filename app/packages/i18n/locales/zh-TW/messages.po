@@ -13940,6 +13940,9 @@ msgstr "請重新登入以使用語音輸入"
 msgid "Sign in to {label}"
 msgstr "登入 {label}"
 
+msgid "Sign in to {serverUrl} to see its accounts' quota."
+msgstr "登入 {serverUrl} 以查看其帳號配額。"
+
 msgid "Sign in to change your organization's plugins."
 msgstr "登入後才能變更組織的外掛。"
 
@@ -13954,6 +13957,9 @@ msgstr "在終端機中登入代理，然後繼續。"
 
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "使用 {browserProviderLabel} 登入後，再回到這裡。"
+
+msgid "Sign in with SSO"
+msgstr "使用 SSO 登入"
 
 msgid "Sign out"
 msgstr "登出"
@@ -15190,6 +15196,9 @@ msgstr "伺服器拒絕了此密碼。"
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "登入連結不完整。請重試。"
+
+msgid "The sign-in to {serverUrl} has ended. Sign in again to see its accounts' quota."
+msgstr "{serverUrl} 的登入已結束。請重新登入以查看其帳號配額。"
 
 msgid "The site's certificate authority is not trusted"
 msgstr "該站點的證書頒發機構不受信任"

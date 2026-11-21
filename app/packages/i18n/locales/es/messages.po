@@ -13940,6 +13940,9 @@ msgstr "Vuelve a iniciar sesión para usar el dictado"
 msgid "Sign in to {label}"
 msgstr "Iniciar sesión en {label}"
 
+msgid "Sign in to {serverUrl} to see its accounts' quota."
+msgstr "Inicia sesión en {serverUrl} para ver la cuota de sus cuentas."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "Inicia sesión para cambiar los plugins de tu organización."
 
@@ -13954,6 +13957,9 @@ msgstr "Inicia sesión en el agente desde una terminal y luego continúa."
 
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Inicia sesión con {browserProviderLabel} y vuelve aquí."
+
+msgid "Sign in with SSO"
+msgstr "Iniciar sesión con SSO"
 
 msgid "Sign out"
 msgstr "Cerrar sesión"
@@ -15190,6 +15196,9 @@ msgstr "El servidor rechazó esta contraseña."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "El enlace de inicio de sesión estaba incompleto. Inténtalo de nuevo."
+
+msgid "The sign-in to {serverUrl} has ended. Sign in again to see its accounts' quota."
+msgstr "La sesión en {serverUrl} ha terminado. Vuelve a iniciar sesión para ver la cuota de sus cuentas."
 
 msgid "The site's certificate authority is not trusted"
 msgstr "La autoridad de certificación del sitio no es de confianza"

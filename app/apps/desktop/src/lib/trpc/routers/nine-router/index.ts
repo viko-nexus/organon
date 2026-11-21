@@ -4,12 +4,14 @@ import {
 	nineRouter,
 	nineRouterPasswords,
 	nineRouterUsage,
+	signInToNineRouter,
 } from "main/lib/nine-router";
 import {
 	chosenServerUrl,
 	type NineRouterSettings,
 	normalizeNineRouterServerUrl,
 	normalizeNineRouterSettings,
+	parseNineRouterAuthStatus,
 	resolveNineRouterServerUrl,
 } from "shared/nine-router";
 import { z } from "zod";
@@ -33,11 +35,30 @@ function effectiveServer(agentUrl: string | null) {
 	);
 }
 
+/** How the server lets people in; its status page needs no login. */
+async function authStatus(serverUrl: string) {
+	try {
+		const response = await fetch(`${serverUrl}/api/auth/status`, {
+			signal: AbortSignal.timeout(5_000),
+		});
+		return parseNineRouterAuthStatus(await response.json());
+	} catch {
+		return parseNineRouterAuthStatus(null);
+	}
+}
+
+/** The owner has this long to finish an SSO sign-in in its window. */
+const SIGN_IN_WINDOW_MS = 5 * 60_000;
+
 async function serverInfo(agentUrl: string | null) {
 	const server = effectiveServer(agentUrl);
 	return {
 		...server,
 		hasPassword: (await nineRouterPasswords.get(server.url)) !== null,
+		...(await authStatus(server.url)),
+		ssoSignedIn: appState.data.nineRouterState.ssoServerUrls.includes(
+			server.url,
+		),
 	};
 }
 
@@ -95,6 +116,25 @@ export const createNineRouterRouter = () =>
 				});
 				nineRouterUsage.reset();
 				return serverInfo(input.agentUrl);
+			}),
+
+		/** Signs in to the server's dashboard with its SSO, in a window. */
+		signIn: publicProcedure
+			.input(z.object({ agentUrl: agentUrlInput }))
+			.mutation(async ({ ctx, input }) => {
+				const { url } = effectiveServer(input.agentUrl);
+				const signedIn = await signInToNineRouter(url, {
+					visible: true,
+					timeoutMs: SIGN_IN_WINDOW_MS,
+					parent: ctx.senderWindow,
+				});
+				if (signedIn) {
+					const known = appState.data.nineRouterState.ssoServerUrls;
+					if (!known.includes(url))
+						await save({ ssoServerUrls: [...known, url] });
+					nineRouterUsage.reset();
+				}
+				return { signedIn };
 			}),
 
 		/** Quota of each account logged in to the 9Router server. */

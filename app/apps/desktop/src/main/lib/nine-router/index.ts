@@ -7,6 +7,10 @@ import { NINE_ROUTER_URL } from "shared/nine-router";
 import { appState } from "../app-state";
 import { createMailSecrets } from "../mail/mail-secrets";
 import { createNineRouterService } from "./nine-router-service";
+import {
+	nineRouterSessionCookie,
+	signInToNineRouter,
+} from "./nine-router-signin";
 import { createNineRouterUsageReader } from "./nine-router-usage";
 
 export type {
@@ -81,7 +85,23 @@ export const nineRouterPasswords = createMailSecrets({
 	decrypt: (data) => safeStorage.decryptString(data),
 });
 
+export { signInToNineRouter } from "./nine-router-signin";
+
+/** A quiet SSO renewal gets this long before the owner is asked to sign in. */
+const QUIET_RENEWAL_MS = 20_000;
+
 export const nineRouterUsage = createNineRouterUsageReader({
 	fetch: (url, init) => fetch(url, init),
 	password: (serverUrl) => nineRouterPasswords.get(serverUrl),
+	sessionCookie: nineRouterSessionCookie,
+	renewSession: async (serverUrl) => {
+		if (!appState.data.nineRouterState.ssoServerUrls.includes(serverUrl)) {
+			return "unavailable";
+		}
+		const renewed = await signInToNineRouter(serverUrl, {
+			visible: false,
+			timeoutMs: QUIET_RENEWAL_MS,
+		});
+		return renewed ? "renewed" : "failed";
+	},
 });

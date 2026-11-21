@@ -13940,6 +13940,9 @@ msgstr "Đăng nhập lại để dùng đọc chính tả"
 msgid "Sign in to {label}"
 msgstr "Đăng nhập vào {label}"
 
+msgid "Sign in to {serverUrl} to see its accounts' quota."
+msgstr "Đăng nhập vào {serverUrl} để xem hạn mức các tài khoản."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "Đăng nhập để thay đổi plugin của tổ chức."
 
@@ -13954,6 +13957,9 @@ msgstr "Hãy đăng nhập vào agent trong terminal rồi tiếp tục."
 
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Đăng nhập bằng {browserProviderLabel}, rồi quay lại đây."
+
+msgid "Sign in with SSO"
+msgstr "Đăng nhập bằng SSO"
 
 msgid "Sign out"
 msgstr "Đăng xuất"
@@ -15190,6 +15196,9 @@ msgstr "Máy chủ đã từ chối mật khẩu này."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "Liên kết đăng nhập không đầy đủ. Vui lòng thử lại."
+
+msgid "The sign-in to {serverUrl} has ended. Sign in again to see its accounts' quota."
+msgstr "Phiên đăng nhập vào {serverUrl} đã hết. Đăng nhập lại để xem hạn mức các tài khoản."
 
 msgid "The site's certificate authority is not trusted"
 msgstr "Tổ chức cấp chứng chỉ của trang không được tin cậy"

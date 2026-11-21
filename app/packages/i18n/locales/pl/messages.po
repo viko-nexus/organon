@@ -13940,6 +13940,9 @@ msgstr "Zaloguj się ponownie, aby korzystać z dyktowania"
 msgid "Sign in to {label}"
 msgstr "Zaloguj się do {label}"
 
+msgid "Sign in to {serverUrl} to see its accounts' quota."
+msgstr "Zaloguj się do {serverUrl}, aby zobaczyć limity jego kont."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "Zaloguj się, aby zmienić wtyczki organizacji."
 
@@ -13954,6 +13957,9 @@ msgstr "Zaloguj się do agenta w terminalu, a potem kontynuuj."
 
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Zaloguj się przez {browserProviderLabel}, a potem wróć tutaj."
+
+msgid "Sign in with SSO"
+msgstr "Zaloguj się przez SSO"
 
 msgid "Sign out"
 msgstr "Wyloguj się"
@@ -15190,6 +15196,9 @@ msgstr "Serwer odrzucił to hasło."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "Link logowania był niepełny. Spróbuj ponownie."
+
+msgid "The sign-in to {serverUrl} has ended. Sign in again to see its accounts' quota."
+msgstr "Logowanie do {serverUrl} wygasło. Zaloguj się ponownie, aby zobaczyć limity jego kont."
 
 msgid "The site's certificate authority is not trusted"
 msgstr "Urząd certyfikacji witryny nie jest zaufany"

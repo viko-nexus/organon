@@ -13940,6 +13940,9 @@ msgstr "Войдите снова, чтобы пользоваться дикт�
 msgid "Sign in to {label}"
 msgstr "Войти в {label}"
 
+msgid "Sign in to {serverUrl} to see its accounts' quota."
+msgstr "Войдите в {serverUrl}, чтобы увидеть квоты его аккаунтов."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "Войдите, чтобы изменить плагины организации."
 
@@ -13954,6 +13957,9 @@ msgstr "Войдите в агент в терминале, затем прод�
 
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Войдите через {browserProviderLabel} и вернитесь сюда."
+
+msgid "Sign in with SSO"
+msgstr "Войти через SSO"
 
 msgid "Sign out"
 msgstr "Выйти"
@@ -15190,6 +15196,9 @@ msgstr "Сервер отклонил этот пароль."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "Ссылка для входа была неполной. Попробуйте ещё раз."
+
+msgid "The sign-in to {serverUrl} has ended. Sign in again to see its accounts' quota."
+msgstr "Вход в {serverUrl} истёк. Войдите снова, чтобы увидеть квоты его аккаунтов."
 
 msgid "The site's certificate authority is not trusted"
 msgstr "Удостоверяющий центр сайта не является доверенным"

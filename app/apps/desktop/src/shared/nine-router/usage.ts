@@ -154,9 +154,28 @@ export type NineRouterUsageResult =
 	| { state: "ok"; accounts: NineRouterAccountUsage[]; readAt: number }
 	/** The server needs a dashboard login and no password is saved. */
 	| { state: "no_password" }
+	/** The SSO session ended and could not be renewed without the owner. */
+	| { state: "signed_out" }
 	| { state: "wrong_password" }
 	/** 9Router locked logins after failed attempts. */
 	| { state: "locked"; retryAfterSeconds: number }
 	/** The server refused a password login (SSO only, or a default password). */
 	| { state: "login_refused"; message: string }
 	| { state: "unreachable"; message: string };
+
+/**
+ * How a 9Router dashboard lets people in, from its public GET /api/auth/status.
+ * Only OIDC (for example Google) is offered: its start address is known.
+ */
+export function parseNineRouterAuthStatus(body: unknown): {
+	sso: boolean;
+	ssoLabel: string | null;
+} {
+	const data = record(body);
+	const sso =
+		!!data &&
+		data.authMode !== "password" &&
+		(text(data.ssoType) ?? "oidc") === "oidc" &&
+		data.oidcConfigured === true;
+	return { sso, ssoLabel: sso ? text(data?.oidcLoginLabel) : null };
+}

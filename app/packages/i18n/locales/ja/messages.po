@@ -13940,6 +13940,9 @@ msgstr "音声入力を使うには再度サインインしてください"
 msgid "Sign in to {label}"
 msgstr "{label}にサインイン"
 
+msgid "Sign in to {serverUrl} to see its accounts' quota."
+msgstr "{serverUrl} にサインインすると、アカウントのクォータを確認できます。"
+
 msgid "Sign in to change your organization's plugins."
 msgstr "組織のプラグインを変更するにはサインインしてください。"
 
@@ -13954,6 +13957,9 @@ msgstr "ターミナルでエージェントにサインインしてから続行
 
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "{browserProviderLabel} でサインインしてから、ここに戻ってください。"
+
+msgid "Sign in with SSO"
+msgstr "SSO でサインイン"
 
 msgid "Sign out"
 msgstr "サインアウト"
@@ -15190,6 +15196,9 @@ msgstr "サーバーがこのパスワードを拒否しました。"
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "サインインリンクが不完全でした。もう一度お試しください。"
+
+msgid "The sign-in to {serverUrl} has ended. Sign in again to see its accounts' quota."
+msgstr "{serverUrl} へのサインインが終了しました。もう一度サインインすると、アカウントのクォータを確認できます。"
 
 msgid "The site's certificate authority is not trusted"
 msgstr "サイトの認証局が信頼されていません"
