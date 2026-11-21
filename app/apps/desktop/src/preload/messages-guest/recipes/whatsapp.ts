@@ -3,8 +3,8 @@
  * webview-unsafe.js and service.css), https://github.com/ferdium/ferdium-recipes,
  * MIT, Copyright (c) 2022 Ferdium Contributors.
  * Changes for Organon: TypeScript, a pure count function, a missing
- * muteExpiration counts as not muted, and the dialog title and dark mode
- * hooks are left out.
+ * muteExpiration counts as not muted, the account photo is reported, and the
+ * dialog title and dark mode hooks are left out.
  */
 import type { Recipe } from "../recipe-runtime";
 
@@ -58,6 +58,14 @@ export function throttlePushState(): void {
 	};
 }
 
+/** The photo on the profile button at the foot of WhatsApp's navigation rail. */
+export function findWhatsAppAvatar(): string | null {
+	const images = document.querySelectorAll<HTMLImageElement>(
+		'[data-testid="navbar-footer-section"] button[data-navbar-item] img[src^="https://"]',
+	);
+	return images[images.length - 1]?.src ?? null;
+}
+
 export const whatsappRecipe: Recipe = (api) => {
 	let db: IDBDatabase | null = null;
 	let opening = false;
@@ -98,5 +106,6 @@ export const whatsappRecipe: Recipe = (api) => {
 	api.loop(() => {
 		if (db) readCounts();
 		else void openDatabase();
+		api.setAvatar(findWhatsAppAvatar());
 	});
 };

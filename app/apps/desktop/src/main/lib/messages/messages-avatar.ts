@@ -12,7 +12,8 @@ export const MAX_AVATAR_BYTES = 512 * 1024;
 const AVATAR_SIZE = 64;
 
 const PHOTO_HOSTS: Record<MessagesServiceId, (host: string) => boolean> = {
-	whatsapp: (host) => host === "pps.whatsapp.net",
+	whatsapp: (host) =>
+		host === "pps.whatsapp.net" || host.endsWith(".cdn.whatsapp.net"),
 	telegram: () => false,
 	googlechat: (host) =>
 		host.endsWith(".googleusercontent.com") || host.endsWith(".ggpht.com"),

@@ -2,6 +2,18 @@ import { describe, expect, test } from "bun:test";
 import { checkAvatarSource, MAX_AVATAR_BYTES } from "./messages-avatar";
 
 describe("checkAvatarSource", () => {
+	test("accepts WhatsApp's media CDN, where the profile photo comes from", () => {
+		expect(
+			checkAvatarSource(
+				"whatsapp",
+				"https://media-cgk1-2.cdn.whatsapp.net/v/t61.24694-24/p.jpg?oh=1",
+			)?.kind,
+		).toBe("url");
+		expect(
+			checkAvatarSource("whatsapp", "https://cdn.whatsapp.net.evil.example/p.jpg"),
+		).toBeNull();
+	});
+
 	test("accepts the profile photo hosts of each service", () => {
 		expect(
 			checkAvatarSource(
