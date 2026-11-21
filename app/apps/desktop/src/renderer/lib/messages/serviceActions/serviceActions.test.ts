@@ -65,12 +65,14 @@ describe("service actions", () => {
 		store.setShownKey(null);
 		actions.wake("whatsapp-2");
 		expect(
-			useMessagesRuntimeStore.getState().instances["whatsapp-2"]?.backgroundWake,
+			useMessagesRuntimeStore.getState().instances["whatsapp-2"]
+				?.backgroundWake,
 		).toBe(true);
 		store.setShownKey("whatsapp-2");
 		actions.wake("whatsapp-2");
 		expect(
-			useMessagesRuntimeStore.getState().instances["whatsapp-2"]?.backgroundWake,
+			useMessagesRuntimeStore.getState().instances["whatsapp-2"]
+				?.backgroundWake,
 		).toBe(false);
 		store.setShownKey(null);
 		await settle();
