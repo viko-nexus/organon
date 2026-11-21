@@ -1,6 +1,10 @@
 /**
  * UI state schemas (persisted from renderer zustand stores)
  */
+import {
+	DEFAULT_MESSAGES_SETTINGS,
+	type MessagesSettings,
+} from "shared/messages/settings";
 import type { BaseTabsState } from "shared/tabs-types";
 import type { Theme } from "shared/themes";
 
@@ -55,6 +59,7 @@ export interface AppState {
 	v1AgentSessions?: Record<string, V1PaneAgentSession>;
 	/** App version at last launch; a mismatch means an update was just installed */
 	lastRunVersion?: string;
+	messagesState: MessagesSettings;
 }
 
 export const defaultAppState: AppState = {
@@ -75,4 +80,5 @@ export const defaultAppState: AppState = {
 		version: 1,
 		byPlatform: { darwin: {}, win32: {}, linux: {} },
 	},
+	messagesState: DEFAULT_MESSAGES_SETTINGS,
 };

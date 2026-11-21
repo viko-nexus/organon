@@ -620,3 +620,32 @@ in memory only ([cb0c95d7f](https://github.com/viko-nexus/organon/commit/cb0c95d
   are not restored after a restart.
 - Extensions are off in incognito, as Chrome's default is.
 - The owner chose the shared session over one isolated session per pane on 2026-11-21.
+
+## D-36 · 2026-11-21 · Messages: WhatsApp, Telegram and Google Chat as web pages in Organon
+
+Organon gets a "Messages" page that runs the web versions of WhatsApp, Telegram and Google Chat,
+each in a persistent session of its own (`persist:messages-<service>-<account>`), with unread counts
+in the sidebar and the Dock and the pages' notifications shown by macOS
+([71165e226](https://github.com/viko-nexus/organon/commit/71165e226),
+[39b8539cf](https://github.com/viko-nexus/organon/commit/39b8539cf),
+[cee8d68f0](https://github.com/viko-nexus/organon/commit/cee8d68f0),
+[0bb276475](https://github.com/viko-nexus/organon/commit/0bb276475)).
+
+- Reason: the owner wants two-way chat in these three services next to their work, without an AI in
+  between, and chose web pages over native apps on 2026-11-21. WhatsApp for Mac is a Mac Catalyst
+  app with no web UI or window that Organon could embed, so web pages are the only way inside the app.
+- Code: the recipe runtime, the notification shim and the three recipes are adapted from
+  [Ferdium](https://github.com/ferdium/ferdium-app/tree/deabf8308f37cde7d9baba5729f90d885fab3341)
+  (Apache-2.0) and
+  [ferdium-recipes](https://github.com/ferdium/ferdium-recipes/tree/d606edecc575a08a22f05d8f6113e8906e3d1012)
+  (MIT). Each adapted file names its source and changes, and `app/THIRD_PARTY_NOTICES.md` carries
+  both licenses.
+- Memory: measured in the dev app with the three sign-in pages, each page took 175 to 209 MB, and
+  the app went from 999 MB to 1,909 MB. With two services asleep it fell to 1,268 MB after about a
+  minute. So the default mode is "Saver": a service sleeps after 5 minutes unused and wakes every
+  15 minutes to fetch messages. "Always on" and "Manual" are per service.
+- Services start off. Each is turned on from the Messages page or Settings › Messages.
+- One window runs the webviews, so a message never loads or notifies twice.
+- Messages pages write no browser history. Their sessions refuse location, MIDI, USB, serial and HID
+  access.
+- Not in phase 1: more than one account per service, dark mode styles, custom services.

@@ -1,0 +1,1 @@
+export { MessagesServiceCard } from "./MessagesServiceCard";

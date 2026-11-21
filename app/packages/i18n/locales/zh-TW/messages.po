@@ -896,6 +896,10 @@ msgstr "{messageCount, plural, one {正在複製對話（# 則訊息）} other {
 msgid "{minimumContrast}:1 contrast"
 msgstr "{minimumContrast}:1對比度"
 
+#. A number of minutes
+msgid "{minutes} min"
+msgstr "{minutes} 分鐘"
+
 msgid "{minutes}m"
 msgstr "{minutes}分"
 
@@ -919,6 +923,9 @@ msgstr "{name} 請求確認"
 
 msgid "{name} can't be messaged"
 msgstr "無法傳送訊息給 {name}"
+
+msgid "{name} could not be loaded."
+msgstr "無法載入 {name}。"
 
 msgid "{name} failed"
 msgstr "{name} 失敗"
@@ -955,6 +962,9 @@ msgstr "{name} 已停止"
 
 msgid "{name} wants more access"
 msgstr "{name} 要求更多存取權限"
+
+msgid "{name}, {unread} unread"
+msgstr "{name}，{unread} 則未讀"
 
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {請至少指定一個人員，或選擇{choice}。} sender {請至少指定一個寄件者，或選擇{choice}。} other {請至少指定一個項目，或選擇{choice}。}}"
@@ -1422,6 +1432,9 @@ msgstr "建立API金鑰需要有活動組織"
 msgid "Active sessions"
 msgstr "活動會話"
 
+msgid "Active, {memoryMb} MB"
+msgstr "使用中，{memoryMb} MB"
+
 msgid "Activities"
 msgstr "活動"
 
@@ -1444,6 +1457,9 @@ msgstr "將{0}新增到工作區"
 
 msgid "Add {localizedName}?"
 msgstr "要新增「{localizedName}」嗎？"
+
+msgid "Add {name}"
+msgstr "新增 {name}"
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "請先在 {computer} 上將 {repositoryName} 新增為專案"
@@ -1471,6 +1487,9 @@ msgstr "新增專案以檢視GitHub議題。"
 
 msgid "Add a project to see pull requests."
 msgstr "新增一個專案來檢視拉取請求。"
+
+msgid "Add a service"
+msgstr "新增服務"
 
 msgid "Add a short summary…"
 msgstr "新增簡短摘要…"
@@ -1652,6 +1671,9 @@ msgstr "新增到工作區"
 
 msgid "Add what it does"
 msgstr "新增它的用途"
+
+msgid "Add WhatsApp, Telegram or Google Chat. Each opens its web version, and you sign in once, as in a browser."
+msgstr "新增 WhatsApp、Telegram 或 Google Chat。每個服務都會開啟其網頁版，像在瀏覽器中一樣只需登入一次。"
 
 msgid "Add your first project"
 msgstr "新增你的第一個專案"
@@ -1976,6 +1998,9 @@ msgstr "此外，{user} 已離開。"
 
 msgid "Also, {user} rejoined."
 msgstr "此外，{user} 已重新加入。"
+
+msgid "Always on"
+msgstr "一律開啟"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "這裡有代理程式仍在運作。重試即可停止它並移動。"
@@ -3033,6 +3058,9 @@ msgstr "圖表"
 msgid "Chat"
 msgstr "聊天"
 
+msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
+msgstr "在 Organon 中使用聊天應用程式。每個服務都在各自的工作階段中開啟其網頁版。"
+
 msgid "Chat closed"
 msgstr "聊天已關閉"
 
@@ -3041,6 +3069,9 @@ msgstr "聊天記錄"
 
 msgid "Chat name"
 msgstr "聊天名稱"
+
+msgid "Chat services"
+msgstr "聊天服務"
 
 msgid "Chat session not found"
 msgstr "未找到聊天會話"
@@ -4157,6 +4188,9 @@ msgstr "無法從瀏覽器匯入"
 
 msgid "Could not list directory"
 msgstr "無法列出目錄"
+
+msgid "Could not load"
+msgstr "無法載入"
 
 msgid "Could not load environments"
 msgstr "無法載入環境"
@@ -5351,6 +5385,12 @@ msgstr "在新分頁看差異"
 msgid "Diff opens when the workspace wakes up"
 msgstr "工作區喚醒後將開啟差異"
 
+msgid "Direct chats and groups"
+msgstr "私人聊天和群組"
+
+msgid "Direct chats only"
+msgstr "僅私人聊天"
+
 msgid "Direct messages"
 msgstr "私訊"
 
@@ -5556,6 +5596,9 @@ msgstr "草稿"
 
 msgid "Draft opened"
 msgstr "建立了草稿"
+
+msgid "Drag a service to change its place in the list."
+msgstr "拖曳服務以變更其在清單中的位置。"
 
 msgid "Drag to reorder"
 msgstr "拖曳以重新排序"
@@ -7525,6 +7568,9 @@ msgstr "進行中"
 msgid "In review"
 msgstr "審查中"
 
+msgid "In saver mode, a service sleeps when unused and wakes up on a schedule to fetch new messages."
+msgstr "在節省模式下，未使用的服務會休眠，並按排程喚醒以取得新訊息。"
+
 msgid "In the merge queue"
 msgstr "在合併佇列中"
 
@@ -8367,6 +8413,9 @@ msgstr "載入中..."
 msgid "Loading…"
 msgstr "正在載入…"
 
+msgid "Loads when you open it and stays until you put it to sleep."
+msgstr "開啟時載入，並一直保持，直到你讓它休眠。"
+
 msgctxt "MCP server scope"
 msgid "local"
 msgstr "本機"
@@ -8401,6 +8450,12 @@ msgstr "記錄層級"
 
 msgid "Log out"
 msgstr "登出"
+
+msgid "Log out and delete data"
+msgstr "登出並刪除資料"
+
+msgid "Log out of {defaultName}?"
+msgstr "要登出 {defaultName} 嗎？"
 
 msgid "Login unverified"
 msgstr "登入未驗證"
@@ -8657,6 +8712,9 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "記憶"
 
+msgid "Memory saver"
+msgstr "記憶體節省"
+
 msgid "Memory share"
 msgstr "記憶體佔比"
 
@@ -8746,8 +8804,20 @@ msgstr "訊息..."
 msgid "Messages"
 msgstr "訊息"
 
+msgid "Messages is open in another Organon window."
+msgstr "訊息已在另一個 Organon 視窗中開啟。"
+
+msgid "Messages services"
+msgstr "訊息服務"
+
+msgid "Messages settings"
+msgstr "訊息設定"
+
 msgid "Messages with these words notify you like a mention. Separate them with commas."
 msgstr "包含這些字詞的訊息會像提及一樣通知你。請以逗號分隔。"
+
+msgid "Messages, {messagesUnread} unread"
+msgstr "訊息，{messagesUnread} 則未讀"
 
 msgid "Microphone"
 msgstr "麥克風"
@@ -8879,6 +8949,9 @@ msgstr "符合多個 {connector} 連接；請中斷你不需要的那個。"
 msgid "Move {count} to Group"
 msgstr "將{count}個移動到群組"
 
+msgid "Move {defaultName}"
+msgstr "移動 {defaultName}"
+
 msgid "Move {name} to background"
 msgstr "將 {name} 移到背景"
 
@@ -8965,6 +9038,9 @@ msgstr "名稱和一個URL友好的slug。兩者稍後都可以更改。"
 
 msgid "Name contains..."
 msgstr "名稱包含..."
+
+msgid "Name for {defaultName}"
+msgstr "{defaultName} 的名稱"
 
 msgid "Name it, then write its persona and pick its skills on its page."
 msgstr "先命名，然後在它的頁面上撰寫角色設定並選擇技能。"
@@ -9105,6 +9181,9 @@ msgstr "新增群組…"
 
 msgid "New issue"
 msgstr "新建議題"
+
+msgid "New message"
+msgstr "新訊息"
 
 msgid "New messages"
 msgstr "新訊息"
@@ -10517,6 +10596,9 @@ msgstr "OpenAI拒絕了此API金鑰。"
 msgid "Opened"
 msgstr "已建立"
 
+msgid "Opening {name}…"
+msgstr "正在開啟 {name}…"
+
 msgid "Opening files"
 msgstr "開啟檔案"
 
@@ -11862,6 +11944,9 @@ msgstr "從最愛移除"
 msgid "Remove from group"
 msgstr "移出群組"
 
+msgid "Remove from Messages"
+msgstr "從訊息中移除"
+
 msgid "Remove from queue"
 msgstr "移出佇列"
 
@@ -12765,6 +12850,9 @@ msgstr "已儲存 {name}，但其設定工作區無法啟動：{reason}"
 msgid "Saved to Downloads"
 msgstr "已儲存到「下載」資料夾"
 
+msgid "Saver"
+msgstr "節省"
+
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "以目前狀態儲存此工作區，包括其中安裝的所有內容。從 {name} 建立的新工作區將從此檢查點開始。儲存期間工作區會短暫停止。"
 
@@ -13501,6 +13589,9 @@ msgstr "顯示連結選單"
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "向我展示 Organon CLI 能做什麼。執行 `organon --help` 和 `organon schema` 查看它的指令，然後在我的帳號上試幾個唯讀指令：`organon workspaces list`、`organon tasks list`、`organon automations list` 和 `organon hosts list`。總結你的發現，並建議三種在我的工作流程中使用 CLI 或用它撰寫指令碼的方式。不要建立、修改或刪除任何內容。"
 
+msgid "Show Messages in the sidebar"
+msgstr "在側邊欄顯示訊息"
+
 msgid "Show more"
 msgstr "顯示更多"
 
@@ -13533,6 +13624,9 @@ msgstr "在側邊欄每個工作區下顯示正在執行的代理程式及其即
 
 msgid "Show Scripts Bar"
 msgstr "顯示指令碼欄"
+
+msgid "Show sender and message text"
+msgstr "顯示傳送者和訊息內容"
 
 msgid "Show status and send notifications for this agent."
 msgstr "為此代理程式顯示狀態併發送通知。"
@@ -13569,6 +13663,9 @@ msgstr "會顯示在啟動器和此列表中。"
 
 msgid "Shown publicly alongside your name."
 msgstr "會與你的名字一起公開顯示。"
+
+msgid "Shows the Messages entry with its unread count."
+msgstr "顯示訊息入口及其未讀數。"
 
 #. placeholder {0}: selected.name
 msgid "Shut down {0}"
@@ -13713,6 +13810,18 @@ msgstr "Slack整合"
 
 msgid "Slate"
 msgstr "石板灰"
+
+msgid "Sleep after"
+msgstr "休眠前等待"
+
+msgid "Sleep now"
+msgstr "立即休眠"
+
+msgid "Sleeping"
+msgstr "休眠中"
+
+msgid "Sleeps after {sleepAfterMinutes} min unused and wakes every {wakeEveryMinutes} min. Uses the least memory."
+msgstr "未使用 {sleepAfterMinutes} 分鐘後休眠，每 {wakeEveryMinutes} 分鐘喚醒一次。占用記憶體最少。"
 
 msgid "slicers"
 msgstr "交叉分析篩選器"
@@ -14048,6 +14157,9 @@ msgstr "狀態變更"
 #. placeholder {0}: i18n._(BOARD_COLUMN_LABELS[column])
 msgid "Status is {0}"
 msgstr "狀態：{0}"
+
+msgid "Stays loaded, so messages arrive at once. Uses the most memory."
+msgstr "保持載入，訊息會立即送達。占用記憶體最多。"
 
 msgid "Steer"
 msgstr "引導"
@@ -14940,6 +15052,9 @@ msgstr "此對話對模型來說太長了"
 msgid "This deletes the session's folder and everything in it from disk."
 msgstr "這會從磁碟上刪除會話的資料夾和其中的所有內容。"
 
+msgid "This deletes the sign-in, cookies and cached data of this service from Organon and turns it off. Your chats stay on your phone and your account."
+msgstr "這會從 Organon 中刪除此服務的登入資訊、Cookie 和快取資料，並將其關閉。你的聊天記錄仍保留在手機和帳號中。"
+
 msgid "this device"
 msgstr "本裝置"
 
@@ -15678,6 +15793,9 @@ msgstr "已取消發佈"
 msgid "Unpushed"
 msgstr "未推送"
 
+msgid "Unread count"
+msgstr "未讀數"
+
 msgid "Unresolve"
 msgstr "取消解決"
 
@@ -15875,6 +15993,9 @@ msgstr "用法：/{name} {hint}"
 #. placeholder {0}: search.trim()
 msgid "Use “{0}”"
 msgstr "使用「{0}」"
+
+msgid "Use {defaultName}"
+msgstr "使用 {defaultName}"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "使用相對於工作區的路徑或絕對路徑資料夾。"
@@ -16135,6 +16256,12 @@ msgstr "等待你的輸入"
 msgid "Waiting on background work"
 msgstr "正在等待背景工作"
 
+msgid "Wake every"
+msgstr "喚醒間隔"
+
+msgid "Wake up"
+msgstr "喚醒"
+
 msgid "Waking up workspace"
 msgstr "正在喚醒工作區"
 
@@ -16260,6 +16387,9 @@ msgstr "接下來做點什麼？"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "角色學到的內容會在工作階段之間保留。local 和 project 記憶位於每個專案的 .claude 資料夾中。"
+
+msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
+msgstr "側邊欄和 Dock 的計數範圍。WhatsApp 會將已靜音的聊天計為群組。"
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "這些評論所針對的內容已不在頁面上，因此沒有標記。"
@@ -16636,6 +16766,9 @@ msgstr "如果不儲存，你的更改將會丟失。"
 
 msgid "Your chat history stays. Only the agent restarts."
 msgstr "你的聊天記錄會保留。只有代理程式會重新啟動。"
+
+msgid "Your chats, next to your work"
+msgstr "聊天就在工作旁邊"
 
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "你的雲端工作區將無法再存取此主機。"

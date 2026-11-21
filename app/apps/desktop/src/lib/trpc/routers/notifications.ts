@@ -4,7 +4,7 @@ import type {
 	Notification as ElectronNotification,
 } from "electron";
 import { app, Notification } from "electron";
-import { setBadgeCount } from "main/lib/dock-icon";
+import { dockBadge } from "main/lib/dock-badge";
 import { notificationsEmitter } from "main/lib/notifications/server";
 import { NOTIFICATION_EVENTS } from "shared/constants";
 import type { V2NotificationSourceFocusTarget } from "shared/notification-types";
@@ -173,7 +173,7 @@ export const createNotificationsRouter = (
 				}),
 			)
 			.mutation(({ input }) => {
-				setBadgeCount(input.count, input.dot);
+				dockBadge.setBase(input.count, input.dot);
 				return { success: true as const };
 			}),
 

@@ -896,6 +896,10 @@ msgstr "{messageCount, plural, one {Kopírování konverzace (# zpráva)} few {K
 msgid "{minimumContrast}:1 contrast"
 msgstr "kontrast {minimumContrast}:1"
 
+#. A number of minutes
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
 msgid "{minutes}m"
 msgstr "{minutes} m"
 
@@ -919,6 +923,9 @@ msgstr "{name} se ptá"
 
 msgid "{name} can't be messaged"
 msgstr "{name} nemůže přijímat zprávy"
+
+msgid "{name} could not be loaded."
+msgstr "{name} se nepodařilo načíst."
 
 msgid "{name} failed"
 msgstr "{name} selhal"
@@ -955,6 +962,9 @@ msgstr "{name} byl zastaven"
 
 msgid "{name} wants more access"
 msgstr "{name} chce rozšířený přístup"
+
+msgid "{name}, {unread} unread"
+msgstr "{name}, nepřečtené: {unread}"
 
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {Zadejte alespoň jednu osobu, nebo zvolte {choice}.} sender {Zadejte alespoň jednoho odesílatele, nebo zvolte {choice}.} other {Zadejte alespoň jednu položku, nebo zvolte {choice}.}}"
@@ -1422,6 +1432,9 @@ msgstr "K vytvoření API klíče je potřeba aktivní organizace"
 msgid "Active sessions"
 msgstr "Aktivní relace"
 
+msgid "Active, {memoryMb} MB"
+msgstr "Aktivní, {memoryMb} MB"
+
 msgid "Activities"
 msgstr "Aktivity"
 
@@ -1444,6 +1457,9 @@ msgstr "Přidat {0} do pracovního prostoru"
 
 msgid "Add {localizedName}?"
 msgstr "Přidat {localizedName}?"
+
+msgid "Add {name}"
+msgstr "Přidat {name}"
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Nejdřív přidejte {repositoryName} jako projekt na počítači {computer}"
@@ -1471,6 +1487,9 @@ msgstr "Přidejte projekt a uvidíte GitHub issues."
 
 msgid "Add a project to see pull requests."
 msgstr "Přidejte projekt a uvidíte pull requesty."
+
+msgid "Add a service"
+msgstr "Přidat službu"
 
 msgid "Add a short summary…"
 msgstr "Přidejte krátké shrnutí…"
@@ -1652,6 +1671,9 @@ msgstr "Přidat do pracovního prostoru"
 
 msgid "Add what it does"
 msgstr "Přidat, co dělá"
+
+msgid "Add WhatsApp, Telegram or Google Chat. Each opens its web version, and you sign in once, as in a browser."
+msgstr "Přidejte WhatsApp, Telegram nebo Google Chat. Každá služba otevře svou webovou verzi a přihlásíte se jen jednou, stejně jako v prohlížeči."
 
 msgid "Add your first project"
 msgstr "Přidejte svůj první projekt"
@@ -1976,6 +1998,9 @@ msgstr "Také {user} opustil(a) kanál."
 
 msgid "Also, {user} rejoined."
 msgstr "Také {user} se znovu připojil(a)."
+
+msgid "Always on"
+msgstr "Vždy zapnuto"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Agent tady stále pracuje. Zkuste to znovu, zastavíme ho a přesuneme."
@@ -3033,6 +3058,9 @@ msgstr "grafy"
 msgid "Chat"
 msgstr "Chat"
 
+msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
+msgstr "Chatovací aplikace přímo v Organonu. Každá služba otevře svou webovou verzi ve vlastní relaci."
+
 msgid "Chat closed"
 msgstr "Chat zavřen"
 
@@ -3041,6 +3069,9 @@ msgstr "Historie chatů"
 
 msgid "Chat name"
 msgstr "Název chatu"
+
+msgid "Chat services"
+msgstr "Chatovací služby"
 
 msgid "Chat session not found"
 msgstr "Relace chatu nenalezena"
@@ -4157,6 +4188,9 @@ msgstr "Z prohlížeče se nepodařilo importovat"
 
 msgid "Could not list directory"
 msgstr "Nepodařilo se vypsat adresář"
+
+msgid "Could not load"
+msgstr "Nelze načíst"
 
 msgid "Could not load environments"
 msgstr "Nepodařilo se načíst prostředí"
@@ -5351,6 +5385,12 @@ msgstr "rozdíl na nové kartě"
 msgid "Diff opens when the workspace wakes up"
 msgstr "Diff se otevře, až se pracovní prostor probudí"
 
+msgid "Direct chats and groups"
+msgstr "Přímé chaty a skupiny"
+
+msgid "Direct chats only"
+msgstr "Pouze přímé chaty"
+
 msgid "Direct messages"
 msgstr "Přímé zprávy"
 
@@ -5556,6 +5596,9 @@ msgstr "Koncept"
 
 msgid "Draft opened"
 msgstr "Otevřen koncept"
+
+msgid "Drag a service to change its place in the list."
+msgstr "Přetažením služby změníte její pořadí v seznamu."
 
 msgid "Drag to reorder"
 msgstr "Přetažením změníte pořadí"
@@ -7525,6 +7568,9 @@ msgstr "Probíhá"
 msgid "In review"
 msgstr "V revizi"
 
+msgid "In saver mode, a service sleeps when unused and wakes up on a schedule to fetch new messages."
+msgstr "V úsporném režimu služba při nečinnosti usne a podle plánu se probudí, aby stáhla nové zprávy."
+
 msgid "In the merge queue"
 msgstr "Ve frontě slučování"
 
@@ -8367,6 +8413,9 @@ msgstr "Načítám..."
 msgid "Loading…"
 msgstr "Načítání…"
 
+msgid "Loads when you open it and stays until you put it to sleep."
+msgstr "Načte se, když ji otevřete, a zůstane, dokud ji neuspíte."
+
 msgctxt "MCP server scope"
 msgid "local"
 msgstr "místní"
@@ -8401,6 +8450,12 @@ msgstr "Úrovně protokolu"
 
 msgid "Log out"
 msgstr "Odhlásit se"
+
+msgid "Log out and delete data"
+msgstr "Odhlásit se a smazat data"
+
+msgid "Log out of {defaultName}?"
+msgstr "Odhlásit se z {defaultName}?"
 
 msgid "Login unverified"
 msgstr "Přihlášení neověřeno"
@@ -8657,6 +8712,9 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Paměť"
 
+msgid "Memory saver"
+msgstr "Úspora paměti"
+
 msgid "Memory share"
 msgstr "Podíl paměti"
 
@@ -8746,8 +8804,20 @@ msgstr "Zpráva..."
 msgid "Messages"
 msgstr "Zprávy"
 
+msgid "Messages is open in another Organon window."
+msgstr "Zprávy jsou otevřené v jiném okně Organonu."
+
+msgid "Messages services"
+msgstr "Služby zpráv"
+
+msgid "Messages settings"
+msgstr "Nastavení zpráv"
+
 msgid "Messages with these words notify you like a mention. Separate them with commas."
 msgstr "Zprávy s těmito slovy vás upozorní jako zmínka. Oddělte je čárkami."
+
+msgid "Messages, {messagesUnread} unread"
+msgstr "Zprávy, nepřečtené: {messagesUnread}"
 
 msgid "Microphone"
 msgstr "Mikrofon"
@@ -8879,6 +8949,9 @@ msgstr "Odpovídá více připojení {connector}; odpojte to, které nechcete."
 msgid "Move {count} to Group"
 msgstr "Přesunout {count} do skupiny"
 
+msgid "Move {defaultName}"
+msgstr "Přesunout {defaultName}"
+
 msgid "Move {name} to background"
 msgstr "Přesunout {name} na pozadí"
 
@@ -8965,6 +9038,9 @@ msgstr "Název a slug vhodný do URL. Obojí jde později změnit."
 
 msgid "Name contains..."
 msgstr "Jméno obsahuje..."
+
+msgid "Name for {defaultName}"
+msgstr "Název pro {defaultName}"
 
 msgid "Name it, then write its persona and pick its skills on its page."
 msgstr "Pojmenujte ho a pak na jeho stránce napište personu a vyberte skills."
@@ -9105,6 +9181,9 @@ msgstr "Nová skupina…"
 
 msgid "New issue"
 msgstr "Nová issue"
+
+msgid "New message"
+msgstr "Nová zpráva"
 
 msgid "New messages"
 msgstr "Nové zprávy"
@@ -10517,6 +10596,9 @@ msgstr "OpenAI tento API klíč odmítl."
 msgid "Opened"
 msgstr "Otevřen"
 
+msgid "Opening {name}…"
+msgstr "Otevírání {name}…"
+
 msgid "Opening files"
 msgstr "Otevírání souborů"
 
@@ -11862,6 +11944,9 @@ msgstr "Odebrat z oblíbených"
 msgid "Remove from group"
 msgstr "Odebrat ze skupiny"
 
+msgid "Remove from Messages"
+msgstr "Odebrat ze zpráv"
+
 msgid "Remove from queue"
 msgstr "Odebrat z fronty"
 
@@ -12765,6 +12850,9 @@ msgstr "{name} uloženo, ale jeho pracovní prostor pro nastavení se nepodařil
 msgid "Saved to Downloads"
 msgstr "Uloženo do Stažených souborů"
 
+msgid "Saver"
+msgstr "Úsporný"
+
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Uloží tento pracovní prostor tak, jak je teď, se vším, co je v něm nainstalované. Nové pracovní prostory z {name} začnou z tohoto checkpointu. Pracovní prostor se během ukládání na chvíli zastaví."
 
@@ -13501,6 +13589,9 @@ msgstr "Zobrazit nabídku odkazu"
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Ukaž mi, co umí Organon CLI. Spusť `organon --help` a `organon schema` pro přehled příkazů a pak vyzkoušej několik příkazů jen pro čtení na mém účtu: `organon workspaces list`, `organon tasks list`, `organon automations list` a `organon hosts list`. Shrň zjištění a navrhni tři způsoby, jak CLI používat nebo skriptovat v mém pracovním postupu. Nic nevytvářej, neměň ani nemaž."
 
+msgid "Show Messages in the sidebar"
+msgstr "Zobrazit Zprávy v postranním panelu"
+
 msgid "Show more"
 msgstr "Zobrazit více"
 
@@ -13533,6 +13624,9 @@ msgstr "Zobrazovat běžící agenty pod každým pracovním prostorem v postran
 
 msgid "Show Scripts Bar"
 msgstr "Zobrazit lištu skriptů"
+
+msgid "Show sender and message text"
+msgstr "Zobrazit odesílatele a text zprávy"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Zobrazovat stav a posílat oznámení pro tohoto agenta."
@@ -13569,6 +13663,9 @@ msgstr "Zobrazuje se ve spouštěčích a v tomto seznamu."
 
 msgid "Shown publicly alongside your name."
 msgstr "Zobrazuje se veřejně vedle vašeho jména."
+
+msgid "Shows the Messages entry with its unread count."
+msgstr "Zobrazí položku Zprávy s počtem nepřečtených."
 
 #. placeholder {0}: selected.name
 msgid "Shut down {0}"
@@ -13713,6 +13810,18 @@ msgstr "Integrace se Slackem"
 
 msgid "Slate"
 msgstr "Břidlicová"
+
+msgid "Sleep after"
+msgstr "Uspat po"
+
+msgid "Sleep now"
+msgstr "Uspat nyní"
+
+msgid "Sleeping"
+msgstr "Spí"
+
+msgid "Sleeps after {sleepAfterMinutes} min unused and wakes every {wakeEveryMinutes} min. Uses the least memory."
+msgstr "Usne po {sleepAfterMinutes} min nečinnosti a probouzí se každých {wakeEveryMinutes} min. Spotřebuje nejméně paměti."
 
 msgid "slicers"
 msgstr "průřezy"
@@ -14048,6 +14157,9 @@ msgstr "Změna stavu"
 #. placeholder {0}: i18n._(BOARD_COLUMN_LABELS[column])
 msgid "Status is {0}"
 msgstr "Stav: {0}"
+
+msgid "Stays loaded, so messages arrive at once. Uses the most memory."
+msgstr "Zůstává načtená, takže zprávy přicházejí okamžitě. Spotřebuje nejvíce paměti."
 
 msgid "Steer"
 msgstr "Usměrnit"
@@ -14940,6 +15052,9 @@ msgstr "Tato konverzace je pro model příliš dlouhá"
 msgid "This deletes the session's folder and everything in it from disk."
 msgstr "Tímto se z disku smaže složka relace a vše v ní."
 
+msgid "This deletes the sign-in, cookies and cached data of this service from Organon and turns it off. Your chats stay on your phone and your account."
+msgstr "Tímto z Organonu smažete přihlášení, soubory cookie a data v mezipaměti této služby a vypnete ji. Vaše chaty zůstanou v telefonu a ve vašem účtu."
+
 msgid "this device"
 msgstr "tomto zařízení"
 
@@ -15678,6 +15793,9 @@ msgstr "Publikování zrušeno"
 msgid "Unpushed"
 msgstr "Neodesláno"
 
+msgid "Unread count"
+msgstr "Počet nepřečtených"
+
 msgid "Unresolve"
 msgstr "Zrušit vyřešení"
 
@@ -15875,6 +15993,9 @@ msgstr "Použití: /{name} {hint}"
 #. placeholder {0}: search.trim()
 msgid "Use “{0}”"
 msgstr "Použít „{0}“"
+
+msgid "Use {defaultName}"
+msgstr "Používat {defaultName}"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Použijte cestu relativní k pracovnímu prostoru nebo absolutní složku."
@@ -16135,6 +16256,12 @@ msgstr "Čeká na váš vstup"
 msgid "Waiting on background work"
 msgstr "Čeká se na práci na pozadí"
 
+msgid "Wake every"
+msgstr "Probudit každých"
+
+msgid "Wake up"
+msgstr "Probudit"
+
 msgid "Waking up workspace"
 msgstr "Probouzení pracovního prostoru"
 
@@ -16260,6 +16387,9 @@ msgstr "Co postavíme dál?"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "Co se role naučí, zůstává mezi relacemi. Paměť local a project je ve složce .claude každého projektu."
+
+msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
+msgstr "Co se počítá v postranním panelu a v Docku. WhatsApp počítá ztlumené chaty jako skupiny."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "To, k čemu byly napsané, už na stránce není, takže nemají značku."
@@ -16636,6 +16766,9 @@ msgstr "Pokud změny neuložíte, budou ztraceny."
 
 msgid "Your chat history stays. Only the agent restarts."
 msgstr "Historie chatu zůstane. Restartuje se jen agent."
+
+msgid "Your chats, next to your work"
+msgstr "Vaše chaty hned vedle práce"
 
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Vaše cloudové pracovní prostory už k tomuto hostu nebudou mít přístup."

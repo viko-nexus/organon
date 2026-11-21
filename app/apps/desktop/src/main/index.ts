@@ -79,6 +79,7 @@ import { resolveAppLocale } from "./lib/language";
 import { localDb } from "./lib/local-db";
 import { requestLocalNetworkAccess } from "./lib/local-network-permission";
 import { menuEmitter } from "./lib/menu-events";
+import { initMessagesSessions } from "./lib/messages";
 import { allowRendererToReachDeviceHub } from "./lib/mobile-hub-origin";
 
 import {
@@ -588,6 +589,7 @@ if (!gotTheLock) {
 
 		preparePaneSessions();
 		initIncognitoSession();
+		initMessagesSessions();
 		await loadWebviewBrowserExtension();
 		initBrowserExtensionHost();
 

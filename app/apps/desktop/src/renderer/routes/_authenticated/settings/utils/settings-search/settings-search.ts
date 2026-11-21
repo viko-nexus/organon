@@ -50,6 +50,11 @@ export const SETTING_ITEM_ID = {
 	USAGE_RAIL_RINGS: "usage-rail-rings",
 	BEHAVIOR_STAR_GITHUB: "behavior-star-github",
 
+	MESSAGES_SIDEBAR: "messages-sidebar",
+	MESSAGES_BADGE: "messages-badge",
+	MESSAGES_SAVER: "messages-saver",
+	MESSAGES_SERVICES: "messages-services",
+
 	BROWSER_HOMEPAGE: "browser-homepage",
 	BROWSER_DEFAULT_ZOOM: "browser-default-zoom",
 	BROWSER_IMPORT_HISTORY: "browser-import-history",
@@ -900,6 +905,44 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		title: "Default zoom",
 		description: "The zoom in-app browser pages open at",
 		keywords: ["browser", "zoom", "scale", "size", "text size", "percent"],
+	},
+	{
+		id: SETTING_ITEM_ID.MESSAGES_SIDEBAR,
+		section: "messages",
+		title: "Show Messages in the sidebar",
+		description: "Show the Messages entry and its unread count in the sidebar",
+		keywords: ["messages", "chat", "sidebar", "unread"],
+	},
+	{
+		id: SETTING_ITEM_ID.MESSAGES_BADGE,
+		section: "messages",
+		title: "Unread count",
+		description: "Count direct chats only, or groups and spaces as well",
+		keywords: ["messages", "badge", "unread", "dock", "groups", "count"],
+	},
+	{
+		id: SETTING_ITEM_ID.MESSAGES_SAVER,
+		section: "messages",
+		title: "Memory saver",
+		description: "When unused services sleep, and how often they wake up",
+		keywords: ["messages", "sleep", "hibernate", "memory", "ram", "wake"],
+	},
+	{
+		id: SETTING_ITEM_ID.MESSAGES_SERVICES,
+		section: "messages",
+		title: "Chat services",
+		description:
+			"WhatsApp, Telegram and Google Chat: order, names, notifications",
+		keywords: [
+			"messages",
+			"whatsapp",
+			"telegram",
+			"google chat",
+			"notifications",
+			"sound",
+			"log out",
+			"memory",
+		],
 	},
 	{
 		id: SETTING_ITEM_ID.BROWSER_HOMEPAGE,

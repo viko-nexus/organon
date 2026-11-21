@@ -29,7 +29,7 @@ export function preparePaneSessions(): void {
 	}
 }
 
-function presentAsChrome(paneSession: Electron.Session): void {
+export function presentAsChrome(paneSession: Electron.Session): void {
 	const electronUserAgent = paneSession.getUserAgent();
 	paneSession.setUserAgent(chromeUserAgent(electronUserAgent));
 	const googleSignInUserAgent = firefoxUserAgent(electronUserAgent);

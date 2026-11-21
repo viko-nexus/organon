@@ -1,0 +1,1 @@
+export { MessagesStripButton } from "./MessagesStripButton";

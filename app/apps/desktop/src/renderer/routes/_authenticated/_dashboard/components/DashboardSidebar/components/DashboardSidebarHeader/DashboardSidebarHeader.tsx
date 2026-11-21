@@ -14,12 +14,15 @@ import {
 	LuFileText,
 	LuGauge,
 	LuLayers,
+	LuMessagesSquare,
 	LuPlus,
 	LuPuzzle,
 	LuSearch,
 } from "react-icons/lu";
 import { VscFolderOpened, VscNewFolder } from "react-icons/vsc";
 import { ZoomStable } from "renderer/components/ZoomStable";
+import { useMessagesSettings } from "renderer/hooks/useMessagesSettings";
+import { useMessagesUnread } from "renderer/hooks/useMessagesUnread";
 import { useZoomFactor } from "renderer/hooks/useZoomFactor";
 import { useHotkeyDisplay } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
@@ -67,6 +70,13 @@ export function DashboardSidebarHeader({
 	const zoomFactor = useZoomFactor();
 	const isPluginsEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.PLUGINS);
 	const { myFailedCount } = useFailedAutomations();
+	const { settings: messagesSettings } = useMessagesSettings();
+	const messagesUnread = useMessagesUnread();
+	const messagesLabel =
+		messagesUnread > 0
+			? t({ message: `Messages, ${messagesUnread} unread` })
+			: t({ message: "Messages" });
+	const messagesCount = messagesUnread > 99 ? "99+" : String(messagesUnread);
 	const { data: isUsageInSidebarEnabled } =
 		electronTrpc.settings.getShowUsageInSidebar.useQuery();
 
@@ -248,6 +258,36 @@ export function DashboardSidebarHeader({
 							<Trans>Pull requests</Trans>
 						</TooltipContent>
 					</Tooltip>
+
+					{messagesSettings.showInSidebar && (
+						<Tooltip delayDuration={300}>
+							<TooltipTrigger asChild>
+								<button
+									type="button"
+									onClick={navigation.openMessages}
+									aria-label={messagesLabel}
+									aria-current={navigation.isMessagesOpen ? "page" : undefined}
+									className={cn(
+										"relative flex size-7 items-center justify-center rounded-md transition-colors",
+										navigation.isMessagesOpen
+											? "bg-fill-selected text-muted-foreground"
+											: "text-muted-foreground hover:bg-fill-hover",
+									)}
+								>
+									<LuMessagesSquare className="size-3.5" strokeWidth={1.5} />
+									{messagesUnread > 0 && (
+										<span
+											aria-hidden="true"
+											className="absolute -top-0.5 -right-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-red-500 px-0.5 text-[9px] font-semibold tabular-nums text-white"
+										>
+											{messagesCount}
+										</span>
+									)}
+								</button>
+							</TooltipTrigger>
+							<TooltipContent side="right">{messagesLabel}</TooltipContent>
+						</Tooltip>
+					)}
 
 					{isUsageInSidebarEnabled && (
 						<Tooltip delayDuration={300}>
@@ -501,6 +541,37 @@ export function DashboardSidebarHeader({
 					<Trans>Pull requests</Trans>
 				</span>
 			</button>
+
+			{messagesSettings.showInSidebar && (
+				<button
+					type="button"
+					onClick={navigation.openMessages}
+					aria-label={messagesLabel}
+					aria-current={navigation.isMessagesOpen ? "page" : undefined}
+					className={cn(
+						"flex h-7 w-full items-center gap-2 rounded-md px-2 text-[13px] font-medium transition-colors",
+						navigation.isMessagesOpen
+							? "bg-fill-selected text-foreground"
+							: "text-muted-foreground hover:bg-fill-hover hover:text-foreground",
+					)}
+				>
+					<LuMessagesSquare
+						className="size-4 shrink-0 text-muted-foreground"
+						strokeWidth={1.5}
+					/>
+					<span className="flex-1 text-left">
+						<Trans>Messages</Trans>
+					</span>
+					{messagesUnread > 0 && (
+						<span
+							aria-hidden="true"
+							className="flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold tabular-nums text-white"
+						>
+							{messagesCount}
+						</span>
+					)}
+				</button>
+			)}
 
 			{isUsageInSidebarEnabled && (
 				<button

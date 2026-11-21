@@ -1,0 +1,46 @@
+import { describe, expect, test } from "bun:test";
+import { EMPTY_MESSAGES_RUNTIME } from "renderer/stores/messages-runtime";
+import { DEFAULT_MESSAGES_SETTINGS } from "shared/messages/settings";
+import { planRuntimeActions } from "./planRuntimeActions";
+
+const MINUTE = 60_000;
+const settings = {
+	...DEFAULT_MESSAGES_SETTINGS,
+	services: DEFAULT_MESSAGES_SETTINGS.services.map((service) => ({
+		...service,
+		enabled: service.id !== "googlechat",
+		mode: service.id === "telegram" ? ("manual" as const) : service.mode,
+	})),
+};
+
+describe("planRuntimeActions", () => {
+	test("loads saver services at start and leaves manual ones asleep", () => {
+		expect(
+			planRuntimeActions({
+				settings,
+				instances: {},
+				loadedKeys: new Set(),
+				shownKey: null,
+				now: 100 * MINUTE,
+			}),
+		).toEqual([{ key: "whatsapp-1", action: "load" }]);
+	});
+
+	test("loads the shown service and puts an idle one to sleep", () => {
+		expect(
+			planRuntimeActions({
+				settings,
+				instances: {
+					"whatsapp-1": { ...EMPTY_MESSAGES_RUNTIME, activeSince: 90 * MINUTE },
+				},
+				loadedKeys: new Set(["whatsapp-1", "googlechat-1"]),
+				shownKey: "telegram-1",
+				now: 100 * MINUTE,
+			}),
+		).toEqual([
+			{ key: "whatsapp-1", action: "sleep" },
+			{ key: "telegram-1", action: "load" },
+			{ key: "googlechat-1", action: "sleep" },
+		]);
+	});
+});

@@ -896,6 +896,10 @@ msgstr "{messageCount, plural, one {Konuşma kopyalanıyor (# mesaj)} other {Kon
 msgid "{minimumContrast}:1 contrast"
 msgstr "{minimumContrast}:1 kontrast"
 
+#. A number of minutes
+msgid "{minutes} min"
+msgstr "{minutes} dk"
+
 msgid "{minutes}m"
 msgstr "{minutes}dk"
 
@@ -919,6 +923,9 @@ msgstr "{name} soruyor"
 
 msgid "{name} can't be messaged"
 msgstr "{name} mesaj alamıyor"
+
+msgid "{name} could not be loaded."
+msgstr "{name} yüklenemedi."
 
 msgid "{name} failed"
 msgstr "{name} başarısız oldu"
@@ -955,6 +962,9 @@ msgstr "{name} durduruldu"
 
 msgid "{name} wants more access"
 msgstr "{name} daha fazla erişim istiyor"
+
+msgid "{name}, {unread} unread"
+msgstr "{name}, {unread} okunmamış"
 
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {En az bir kişi belirtin veya {choice} seçeneğini seçin.} sender {En az bir gönderen belirtin veya {choice} seçeneğini seçin.} other {En az bir öğe belirtin veya {choice} seçeneğini seçin.}}"
@@ -1422,6 +1432,9 @@ msgstr "API anahtarı oluşturmak için etkin bir kuruluş gerekir"
 msgid "Active sessions"
 msgstr "Etkin oturumlar"
 
+msgid "Active, {memoryMb} MB"
+msgstr "Etkin, {memoryMb} MB"
+
 msgid "Activities"
 msgstr "Etkinlikler"
 
@@ -1444,6 +1457,9 @@ msgstr "{0} öğesini çalışma alanına ekle"
 
 msgid "Add {localizedName}?"
 msgstr "{localizedName} eklensin mi?"
+
+msgid "Add {name}"
+msgstr "{name} ekle"
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Önce {repositoryName} deposunu {computer} üzerinde proje olarak ekleyin"
@@ -1471,6 +1487,9 @@ msgstr "GitHub issue'larını görmek için bir proje ekleyin."
 
 msgid "Add a project to see pull requests."
 msgstr "Pull request'leri görmek için bir proje ekleyin."
+
+msgid "Add a service"
+msgstr "Hizmet ekle"
 
 msgid "Add a short summary…"
 msgstr "Kısa bir özet ekleyin…"
@@ -1652,6 +1671,9 @@ msgstr "Çalışma alanına ekle"
 
 msgid "Add what it does"
 msgstr "Ne yaptığını ekle"
+
+msgid "Add WhatsApp, Telegram or Google Chat. Each opens its web version, and you sign in once, as in a browser."
+msgstr "WhatsApp, Telegram veya Google Chat ekleyin. Her biri web sürümünü açar ve tarayıcıdaki gibi bir kez oturum açarsınız."
 
 msgid "Add your first project"
 msgstr "İlk projeni ekle"
@@ -1976,6 +1998,9 @@ msgstr "Ayrıca {user} ayrıldı."
 
 msgid "Also, {user} rejoined."
 msgstr "Ayrıca {user} yeniden katıldı."
+
+msgid "Always on"
+msgstr "Her zaman açık"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Burada bir ajan hâlâ çalışıyor. Durdurup taşımak için tekrar deneyin."
@@ -3033,6 +3058,9 @@ msgstr "grafikler"
 msgid "Chat"
 msgstr "Sohbet"
 
+msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
+msgstr "Organon içinde sohbet uygulamaları. Her hizmet web sürümünü kendi oturumunda açar."
+
 msgid "Chat closed"
 msgstr "Sohbet kapatıldı"
 
@@ -3041,6 +3069,9 @@ msgstr "Sohbet geçmişi"
 
 msgid "Chat name"
 msgstr "Sohbet adı"
+
+msgid "Chat services"
+msgstr "Sohbet hizmetleri"
 
 msgid "Chat session not found"
 msgstr "Sohbet oturumu bulunamadı"
@@ -4157,6 +4188,9 @@ msgstr "Tarayıcıdan içe aktarılamadı"
 
 msgid "Could not list directory"
 msgstr "Dizin listelenemedi"
+
+msgid "Could not load"
+msgstr "Yüklenemedi"
 
 msgid "Could not load environments"
 msgstr "Ortamlar yüklenemedi"
@@ -5351,6 +5385,12 @@ msgstr "yeni sekmede fark"
 msgid "Diff opens when the workspace wakes up"
 msgstr "Fark, çalışma alanı uyandığında açılır"
 
+msgid "Direct chats and groups"
+msgstr "Doğrudan sohbetler ve gruplar"
+
+msgid "Direct chats only"
+msgstr "Yalnızca doğrudan sohbetler"
+
 msgid "Direct messages"
 msgstr "Doğrudan mesajlar"
 
@@ -5556,6 +5596,9 @@ msgstr "Taslak"
 
 msgid "Draft opened"
 msgstr "Taslak açıldı"
+
+msgid "Drag a service to change its place in the list."
+msgstr "Listedeki yerini değiştirmek için bir hizmeti sürükleyin."
 
 msgid "Drag to reorder"
 msgstr "Sıralamak için sürükleyin"
@@ -7525,6 +7568,9 @@ msgstr "Devam ediyor"
 msgid "In review"
 msgstr "İncelemede"
 
+msgid "In saver mode, a service sleeps when unused and wakes up on a schedule to fetch new messages."
+msgstr "Tasarruf modunda kullanılmayan bir hizmet uyku moduna geçer ve yeni mesajları almak için belirli aralıklarla uyanır."
+
 msgid "In the merge queue"
 msgstr "Birleştirme kuyruğunda"
 
@@ -8367,6 +8413,9 @@ msgstr "Yükleniyor..."
 msgid "Loading…"
 msgstr "Yükleniyor…"
 
+msgid "Loads when you open it and stays until you put it to sleep."
+msgstr "Açtığınızda yüklenir ve siz uyutana kadar açık kalır."
+
 msgctxt "MCP server scope"
 msgid "local"
 msgstr "yerel"
@@ -8401,6 +8450,12 @@ msgstr "Günlük düzeyleri"
 
 msgid "Log out"
 msgstr "Oturumu kapat"
+
+msgid "Log out and delete data"
+msgstr "Oturumu kapat ve verileri sil"
+
+msgid "Log out of {defaultName}?"
+msgstr "{defaultName} oturumu kapatılsın mı?"
 
 msgid "Login unverified"
 msgstr "Oturum açma doğrulanmadı"
@@ -8657,6 +8712,9 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Bellek"
 
+msgid "Memory saver"
+msgstr "Bellek tasarrufu"
+
 msgid "Memory share"
 msgstr "Bellek payı"
 
@@ -8746,8 +8804,20 @@ msgstr "Mesaj..."
 msgid "Messages"
 msgstr "Mesajlar"
 
+msgid "Messages is open in another Organon window."
+msgstr "Mesajlar başka bir Organon penceresinde açık."
+
+msgid "Messages services"
+msgstr "Mesaj hizmetleri"
+
+msgid "Messages settings"
+msgstr "Mesaj ayarları"
+
 msgid "Messages with these words notify you like a mention. Separate them with commas."
 msgstr "Bu kelimeleri içeren mesajlar seni bir bahsetme gibi bilgilendirir. Kelimeleri virgülle ayır."
+
+msgid "Messages, {messagesUnread} unread"
+msgstr "Mesajlar, {messagesUnread} okunmamış"
 
 msgid "Microphone"
 msgstr "Mikrofon"
@@ -8879,6 +8949,9 @@ msgstr "Birden fazla {connector} bağlantısı eşleşiyor; istemediğinizi kald
 msgid "Move {count} to Group"
 msgstr "{count} öğeyi gruba taşı"
 
+msgid "Move {defaultName}"
+msgstr "{defaultName} öğesini taşı"
+
 msgid "Move {name} to background"
 msgstr "{name} öğesini arka plana taşı"
 
@@ -8965,6 +9038,9 @@ msgstr "Bir ad ve URL dostu bir slug. İkisi de sonradan değiştirilebilir."
 
 msgid "Name contains..."
 msgstr "Ad şunu içerir..."
+
+msgid "Name for {defaultName}"
+msgstr "{defaultName} için ad"
 
 msgid "Name it, then write its persona and pick its skills on its page."
 msgstr "Ona bir ad verin, sonra sayfasında personasını yazın ve becerilerini seçin."
@@ -9105,6 +9181,9 @@ msgstr "Yeni grup…"
 
 msgid "New issue"
 msgstr "Yeni issue"
+
+msgid "New message"
+msgstr "Yeni mesaj"
 
 msgid "New messages"
 msgstr "Yeni mesajlar"
@@ -10517,6 +10596,9 @@ msgstr "OpenAI bu API anahtarını reddetti."
 msgid "Opened"
 msgstr "Açıldı"
 
+msgid "Opening {name}…"
+msgstr "{name} açılıyor…"
+
 msgid "Opening files"
 msgstr "Dosyaları açma"
 
@@ -11862,6 +11944,9 @@ msgstr "Favorilerden kaldır"
 msgid "Remove from group"
 msgstr "Gruptan çıkar"
 
+msgid "Remove from Messages"
+msgstr "Mesajlar'dan kaldır"
+
 msgid "Remove from queue"
 msgstr "Kuyruktan çıkar"
 
@@ -12765,6 +12850,9 @@ msgstr "{name} kaydedildi, ancak kurulum çalışma alanı başlatılamadı: {re
 msgid "Saved to Downloads"
 msgstr "İndirilenler klasörüne kaydedildi"
 
+msgid "Saver"
+msgstr "Tasarruf"
+
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Bu çalışma alanını, içine kurulan her şeyle birlikte şu anki haliyle kaydeder. {name} ortamından açılan yeni çalışma alanları bu kontrol noktasından başlar. Kaydederken çalışma alanı kısa bir süre durur."
 
@@ -13501,6 +13589,9 @@ msgstr "Bağlantı menüsünü göster"
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Organon CLI’ın neler yapabildiğini göster. Komutlarını görmek için `organon --help` ve `organon schema` çalıştır, ardından hesabımda birkaç salt okunur komut dene: `organon workspaces list`, `organon tasks list`, `organon automations list` ve `organon hosts list`. Bulduklarını özetle ve CLI’ı iş akışımda kullanmanın veya betiklemenin üç yolunu öner. Hiçbir şey oluşturma, değiştirme veya silme."
 
+msgid "Show Messages in the sidebar"
+msgstr "Mesajlar'ı kenar çubuğunda göster"
+
 msgid "Show more"
 msgstr "Daha fazla göster"
 
@@ -13533,6 +13624,9 @@ msgstr "Kenar çubuğunda her çalışma alanının altında çalışan ajanlar�
 
 msgid "Show Scripts Bar"
 msgstr "Betikler çubuğunu göster"
+
+msgid "Show sender and message text"
+msgstr "Göndereni ve mesaj metnini göster"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Bu ajan için durum göster ve bildirim gönder."
@@ -13569,6 +13663,9 @@ msgstr "Başlatıcılarda ve bu listede gösterilir."
 
 msgid "Shown publicly alongside your name."
 msgstr "Adınızın yanında herkese açık gösterilir."
+
+msgid "Shows the Messages entry with its unread count."
+msgstr "Mesajlar girişini okunmamış sayısıyla gösterir."
 
 #. placeholder {0}: selected.name
 msgid "Shut down {0}"
@@ -13713,6 +13810,18 @@ msgstr "Slack entegrasyonu"
 
 msgid "Slate"
 msgstr "Arduvaz"
+
+msgid "Sleep after"
+msgstr "Şu süreden sonra uyu"
+
+msgid "Sleep now"
+msgstr "Şimdi uyut"
+
+msgid "Sleeping"
+msgstr "Uykuda"
+
+msgid "Sleeps after {sleepAfterMinutes} min unused and wakes every {wakeEveryMinutes} min. Uses the least memory."
+msgstr "{sleepAfterMinutes} dk kullanılmayınca uyur ve her {wakeEveryMinutes} dk'da bir uyanır. En az belleği kullanır."
 
 msgid "slicers"
 msgstr "dilimleyiciler"
@@ -14048,6 +14157,9 @@ msgstr "Durum değişti"
 #. placeholder {0}: i18n._(BOARD_COLUMN_LABELS[column])
 msgid "Status is {0}"
 msgstr "Durum: {0}"
+
+msgid "Stays loaded, so messages arrive at once. Uses the most memory."
+msgstr "Yüklü kalır, böylece mesajlar hemen gelir. En çok belleği kullanır."
 
 msgid "Steer"
 msgstr "Yönlendir"
@@ -14940,6 +15052,9 @@ msgstr "Bu konuşma model için fazla uzun"
 msgid "This deletes the session's folder and everything in it from disk."
 msgstr "Bu işlem, oturumun klasörünü ve içindeki her şeyi diskten siler."
 
+msgid "This deletes the sign-in, cookies and cached data of this service from Organon and turns it off. Your chats stay on your phone and your account."
+msgstr "Bu işlem, bu hizmetin oturum bilgilerini, çerezlerini ve önbelleğe alınmış verilerini Organon'dan siler ve hizmeti kapatır. Sohbetleriniz telefonunuzda ve hesabınızda kalır."
+
 msgid "this device"
 msgstr "bu cihaz"
 
@@ -15678,6 +15793,9 @@ msgstr "Yayından kaldırıldı"
 msgid "Unpushed"
 msgstr "Push edilmemiş"
 
+msgid "Unread count"
+msgstr "Okunmamış sayısı"
+
 msgid "Unresolve"
 msgstr "Çözümü geri al"
 
@@ -15875,6 +15993,9 @@ msgstr "Kullanım: /{name} {hint}"
 #. placeholder {0}: search.trim()
 msgid "Use “{0}”"
 msgstr "“{0}” kullan"
+
+msgid "Use {defaultName}"
+msgstr "{defaultName} kullan"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Çalışma alanına göreli bir yol ya da mutlak bir klasör kullanın."
@@ -16135,6 +16256,12 @@ msgstr "Girdinizi bekliyor"
 msgid "Waiting on background work"
 msgstr "Arka plan işi bekleniyor"
 
+msgid "Wake every"
+msgstr "Uyanma aralığı"
+
+msgid "Wake up"
+msgstr "Uyandır"
+
 msgid "Waking up workspace"
 msgstr "Çalışma alanı uyandırılıyor"
 
@@ -16260,6 +16387,9 @@ msgstr "Sırada ne geliştirelim?"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "Rolün öğrendikleri oturumlar arasında saklanır. local ve project bellek, her projenin .claude klasöründe bulunur."
+
+msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
+msgstr "Kenar çubuğunun ve Dock'un saydığı. WhatsApp, sessize alınan sohbetleri grup olarak sayar."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Yazıldıkları öğe artık sayfada olmadığı için işaretleri yok."
@@ -16636,6 +16766,9 @@ msgstr "Kaydetmezseniz değişiklikleriniz kaybolur."
 
 msgid "Your chat history stays. Only the agent restarts."
 msgstr "Sohbet geçmişiniz korunur. Yalnızca ajan yeniden başlar."
+
+msgid "Your chats, next to your work"
+msgstr "Sohbetleriniz, işinizin yanında"
 
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Bulut çalışma alanlarınız artık bu host'a erişemeyecek."

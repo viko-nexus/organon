@@ -896,6 +896,10 @@ msgstr "{messageCount, plural, one {Đang sao chép cuộc trò chuyện (# tin 
 msgid "{minimumContrast}:1 contrast"
 msgstr "độ tương phản {minimumContrast}:1"
 
+#. A number of minutes
+msgid "{minutes} min"
+msgstr "{minutes} phút"
+
 msgid "{minutes}m"
 msgstr "{minutes} phút"
 
@@ -919,6 +923,9 @@ msgstr "{name} hỏi"
 
 msgid "{name} can't be messaged"
 msgstr "Không thể nhắn tin cho {name}"
+
+msgid "{name} could not be loaded."
+msgstr "Không thể tải {name}."
 
 msgid "{name} failed"
 msgstr "{name} đã thất bại"
@@ -955,6 +962,9 @@ msgstr "{name} đã dừng"
 
 msgid "{name} wants more access"
 msgstr "{name} muốn có thêm quyền truy cập"
+
+msgid "{name}, {unread} unread"
+msgstr "{name}, {unread} chưa đọc"
 
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {Hãy chỉ định ít nhất một người, hoặc chọn {choice}.} sender {Hãy chỉ định ít nhất một người gửi, hoặc chọn {choice}.} other {Hãy chỉ định ít nhất một mục, hoặc chọn {choice}.}}"
@@ -1422,6 +1432,9 @@ msgstr "Cần có tổ chức đang hoạt động để tạo khóa API"
 msgid "Active sessions"
 msgstr "Phiên đang hoạt động"
 
+msgid "Active, {memoryMb} MB"
+msgstr "Đang hoạt động, {memoryMb} MB"
+
 msgid "Activities"
 msgstr "Hoạt động"
 
@@ -1444,6 +1457,9 @@ msgstr "Thêm {0} vào workspace"
 
 msgid "Add {localizedName}?"
 msgstr "Thêm {localizedName}?"
+
+msgid "Add {name}"
+msgstr "Thêm {name}"
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Hãy thêm {repositoryName} làm dự án trên {computer} trước"
@@ -1471,6 +1487,9 @@ msgstr "Thêm một dự án để xem issue GitHub."
 
 msgid "Add a project to see pull requests."
 msgstr "Thêm một dự án để xem pull request."
+
+msgid "Add a service"
+msgstr "Thêm dịch vụ"
 
 msgid "Add a short summary…"
 msgstr "Thêm tóm tắt ngắn…"
@@ -1652,6 +1671,9 @@ msgstr "Thêm vào workspace"
 
 msgid "Add what it does"
 msgstr "Thêm việc nó làm"
+
+msgid "Add WhatsApp, Telegram or Google Chat. Each opens its web version, and you sign in once, as in a browser."
+msgstr "Thêm WhatsApp, Telegram hoặc Google Chat. Mỗi dịch vụ mở phiên bản web của nó và bạn chỉ cần đăng nhập một lần, như trong trình duyệt."
 
 msgid "Add your first project"
 msgstr "Thêm dự án đầu tiên của bạn"
@@ -1976,6 +1998,9 @@ msgstr "Ngoài ra, {user} đã rời đi."
 
 msgid "Also, {user} rejoined."
 msgstr "Ngoài ra, {user} đã tham gia lại."
+
+msgid "Always on"
+msgstr "Luôn bật"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Một agent vẫn đang chạy ở đây. Hãy thử lại để dừng nó và di chuyển."
@@ -3033,6 +3058,9 @@ msgstr "biểu đồ"
 msgid "Chat"
 msgstr "Chat"
 
+msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
+msgstr "Ứng dụng trò chuyện ngay trong Organon. Mỗi dịch vụ mở phiên bản web trong phiên riêng của nó."
+
 msgid "Chat closed"
 msgstr "Đã đóng cuộc trò chuyện"
 
@@ -3041,6 +3069,9 @@ msgstr "Lịch sử trò chuyện"
 
 msgid "Chat name"
 msgstr "Tên cuộc trò chuyện"
+
+msgid "Chat services"
+msgstr "Dịch vụ trò chuyện"
 
 msgid "Chat session not found"
 msgstr "Không tìm thấy phiên chat"
@@ -4157,6 +4188,9 @@ msgstr "Không thể nhập từ trình duyệt"
 
 msgid "Could not list directory"
 msgstr "Không thể liệt kê thư mục"
+
+msgid "Could not load"
+msgstr "Không thể tải"
 
 msgid "Could not load environments"
 msgstr "Không thể tải environment"
@@ -5351,6 +5385,12 @@ msgstr "diff ở tab mới"
 msgid "Diff opens when the workspace wakes up"
 msgstr "Diff sẽ mở khi workspace thức dậy"
 
+msgid "Direct chats and groups"
+msgstr "Trò chuyện riêng và nhóm"
+
+msgid "Direct chats only"
+msgstr "Chỉ trò chuyện riêng"
+
 msgid "Direct messages"
 msgstr "Tin nhắn trực tiếp"
 
@@ -5556,6 +5596,9 @@ msgstr "Nháp"
 
 msgid "Draft opened"
 msgstr "Mở bản nháp"
+
+msgid "Drag a service to change its place in the list."
+msgstr "Kéo một dịch vụ để đổi vị trí của nó trong danh sách."
 
 msgid "Drag to reorder"
 msgstr "Kéo để sắp xếp lại"
@@ -7525,6 +7568,9 @@ msgstr "Đang thực hiện"
 msgid "In review"
 msgstr "Đang xem xét"
 
+msgid "In saver mode, a service sleeps when unused and wakes up on a schedule to fetch new messages."
+msgstr "Ở chế độ tiết kiệm, dịch vụ sẽ ngủ khi không dùng và thức dậy theo lịch để lấy tin nhắn mới."
+
 msgid "In the merge queue"
 msgstr "Trong hàng đợi merge"
 
@@ -8367,6 +8413,9 @@ msgstr "Đang tải..."
 msgid "Loading…"
 msgstr "Đang tải…"
 
+msgid "Loads when you open it and stays until you put it to sleep."
+msgstr "Tải khi bạn mở và giữ nguyên cho đến khi bạn cho nó ngủ."
+
 msgctxt "MCP server scope"
 msgid "local"
 msgstr "cục bộ"
@@ -8401,6 +8450,12 @@ msgstr "Mức nhật ký"
 
 msgid "Log out"
 msgstr "Đăng xuất"
+
+msgid "Log out and delete data"
+msgstr "Đăng xuất và xóa dữ liệu"
+
+msgid "Log out of {defaultName}?"
+msgstr "Đăng xuất khỏi {defaultName}?"
 
 msgid "Login unverified"
 msgstr "Đăng nhập chưa được xác minh"
@@ -8657,6 +8712,9 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Ghi nhớ"
 
+msgid "Memory saver"
+msgstr "Tiết kiệm bộ nhớ"
+
 msgid "Memory share"
 msgstr "Tỷ lệ bộ nhớ"
 
@@ -8746,8 +8804,20 @@ msgstr "Tin nhắn..."
 msgid "Messages"
 msgstr "Tin nhắn"
 
+msgid "Messages is open in another Organon window."
+msgstr "Tin nhắn đang mở trong một cửa sổ Organon khác."
+
+msgid "Messages services"
+msgstr "Dịch vụ tin nhắn"
+
+msgid "Messages settings"
+msgstr "Cài đặt tin nhắn"
+
 msgid "Messages with these words notify you like a mention. Separate them with commas."
 msgstr "Tin nhắn chứa các từ này sẽ thông báo cho bạn như khi được nhắc. Phân tách bằng dấu phẩy."
+
+msgid "Messages, {messagesUnread} unread"
+msgstr "Tin nhắn, {messagesUnread} chưa đọc"
 
 msgid "Microphone"
 msgstr "Micrô"
@@ -8879,6 +8949,9 @@ msgstr "Có nhiều hơn một kết nối {connector} khớp; hãy ngắt kết
 msgid "Move {count} to Group"
 msgstr "Chuyển {count} vào nhóm"
 
+msgid "Move {defaultName}"
+msgstr "Di chuyển {defaultName}"
+
 msgid "Move {name} to background"
 msgstr "Chuyển {name} sang chạy nền"
 
@@ -8965,6 +9038,9 @@ msgstr "Tên và một slug thân thiện với URL. Cả hai đều đổi đư
 
 msgid "Name contains..."
 msgstr "Tên chứa..."
+
+msgid "Name for {defaultName}"
+msgstr "Tên cho {defaultName}"
 
 msgid "Name it, then write its persona and pick its skills on its page."
 msgstr "Đặt tên, sau đó viết persona và chọn skill trên trang của nó."
@@ -9105,6 +9181,9 @@ msgstr "Nhóm mới…"
 
 msgid "New issue"
 msgstr "Issue mới"
+
+msgid "New message"
+msgstr "Tin nhắn mới"
 
 msgid "New messages"
 msgstr "Tin nhắn mới"
@@ -10517,6 +10596,9 @@ msgstr "OpenAI đã từ chối khóa API này."
 msgid "Opened"
 msgstr "Đã mở"
 
+msgid "Opening {name}…"
+msgstr "Đang mở {name}…"
+
 msgid "Opening files"
 msgstr "Mở tệp"
 
@@ -11862,6 +11944,9 @@ msgstr "Xóa khỏi mục yêu thích"
 msgid "Remove from group"
 msgstr "Xóa khỏi nhóm"
 
+msgid "Remove from Messages"
+msgstr "Xóa khỏi Tin nhắn"
+
 msgid "Remove from queue"
 msgstr "Gỡ khỏi hàng đợi"
 
@@ -12765,6 +12850,9 @@ msgstr "Đã lưu {name}, nhưng không thể khởi động workspace thiết l
 msgid "Saved to Downloads"
 msgstr "Đã lưu vào Downloads"
 
+msgid "Saver"
+msgstr "Tiết kiệm"
+
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Lưu workspace này ở trạng thái hiện tại, cùng mọi thứ đã cài trong đó. Các workspace mới từ {name} sẽ bắt đầu từ checkpoint này. Workspace sẽ dừng một lúc trong khi lưu."
 
@@ -13501,6 +13589,9 @@ msgstr "Hiện menu liên kết"
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Cho tôi xem Organon CLI làm được gì. Chạy `organon --help` và `organon schema` để xem các lệnh, rồi thử vài lệnh chỉ đọc trên tài khoản của tôi: `organon workspaces list`, `organon tasks list`, `organon automations list` và `organon hosts list`. Tóm tắt những gì bạn tìm thấy và gợi ý ba cách tôi có thể dùng hoặc viết script với CLI trong quy trình làm việc. Không tạo, sửa hay xóa bất cứ thứ gì."
 
+msgid "Show Messages in the sidebar"
+msgstr "Hiện Tin nhắn trên thanh bên"
+
 msgid "Show more"
 msgstr "Hiện thêm"
 
@@ -13533,6 +13624,9 @@ msgstr "Hiện các agent đang chạy dưới mỗi workspace ở thanh bên, k
 
 msgid "Show Scripts Bar"
 msgstr "Hiện thanh script"
+
+msgid "Show sender and message text"
+msgstr "Hiện người gửi và nội dung tin nhắn"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Hiển thị trạng thái và gửi thông báo cho agent này."
@@ -13569,6 +13663,9 @@ msgstr "Hiển thị trong trình khởi chạy và danh sách này."
 
 msgid "Shown publicly alongside your name."
 msgstr "Hiển thị công khai cùng với tên của bạn."
+
+msgid "Shows the Messages entry with its unread count."
+msgstr "Hiện mục Tin nhắn cùng số tin chưa đọc."
 
 #. placeholder {0}: selected.name
 msgid "Shut down {0}"
@@ -13713,6 +13810,18 @@ msgstr "Tích hợp Slack"
 
 msgid "Slate"
 msgstr "Xám đá"
+
+msgid "Sleep after"
+msgstr "Ngủ sau"
+
+msgid "Sleep now"
+msgstr "Cho ngủ ngay"
+
+msgid "Sleeping"
+msgstr "Đang ngủ"
+
+msgid "Sleeps after {sleepAfterMinutes} min unused and wakes every {wakeEveryMinutes} min. Uses the least memory."
+msgstr "Ngủ sau {sleepAfterMinutes} phút không dùng và thức dậy mỗi {wakeEveryMinutes} phút. Dùng ít bộ nhớ nhất."
 
 msgid "slicers"
 msgstr "slicer"
@@ -14048,6 +14157,9 @@ msgstr "Trạng thái thay đổi"
 #. placeholder {0}: i18n._(BOARD_COLUMN_LABELS[column])
 msgid "Status is {0}"
 msgstr "Trạng thái: {0}"
+
+msgid "Stays loaded, so messages arrive at once. Uses the most memory."
+msgstr "Luôn được tải nên tin nhắn đến ngay. Dùng nhiều bộ nhớ nhất."
 
 msgid "Steer"
 msgstr "Dừng và gửi"
@@ -14940,6 +15052,9 @@ msgstr "Cuộc trò chuyện này quá dài đối với mô hình"
 msgid "This deletes the session's folder and everything in it from disk."
 msgstr "Thao tác này xóa thư mục của phiên và mọi thứ trong đó khỏi đĩa."
 
+msgid "This deletes the sign-in, cookies and cached data of this service from Organon and turns it off. Your chats stay on your phone and your account."
+msgstr "Thao tác này xóa thông tin đăng nhập, cookie và dữ liệu đã lưu của dịch vụ này khỏi Organon rồi tắt nó. Các cuộc trò chuyện vẫn còn trên điện thoại và tài khoản của bạn."
+
 msgid "this device"
 msgstr "thiết bị này"
 
@@ -15678,6 +15793,9 @@ msgstr "Đã hủy xuất bản"
 msgid "Unpushed"
 msgstr "Chưa push"
 
+msgid "Unread count"
+msgstr "Số chưa đọc"
+
 msgid "Unresolve"
 msgstr "Bỏ giải quyết"
 
@@ -15875,6 +15993,9 @@ msgstr "Cách dùng: /{name} {hint}"
 #. placeholder {0}: search.trim()
 msgid "Use “{0}”"
 msgstr "Dùng “{0}”"
+
+msgid "Use {defaultName}"
+msgstr "Dùng {defaultName}"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Dùng đường dẫn tương đối với workspace hoặc một thư mục tuyệt đối."
@@ -16135,6 +16256,12 @@ msgstr "Đang chờ bạn phản hồi"
 msgid "Waiting on background work"
 msgstr "Đang chờ tác vụ nền"
 
+msgid "Wake every"
+msgstr "Thức dậy mỗi"
+
+msgid "Wake up"
+msgstr "Đánh thức"
+
 msgid "Waking up workspace"
 msgstr "Đang đánh thức workspace"
 
@@ -16260,6 +16387,9 @@ msgstr "Chúng ta xây dựng gì tiếp theo?"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "Những gì vai trò học được sẽ được giữ giữa các phiên. Ghi nhớ local và project nằm trong thư mục .claude của từng dự án."
+
+msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
+msgstr "Những gì thanh bên và Dock đếm. WhatsApp tính các cuộc trò chuyện đã tắt tiếng là nhóm."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Nội dung mà chúng được viết cho đã không còn trên trang, nên chúng không có ghim."
@@ -16636,6 +16766,9 @@ msgstr "Thay đổi của bạn sẽ mất nếu không lưu."
 
 msgid "Your chat history stays. Only the agent restarts."
 msgstr "Lịch sử trò chuyện được giữ lại. Chỉ tác tử khởi động lại."
+
+msgid "Your chats, next to your work"
+msgstr "Trò chuyện ngay cạnh công việc"
 
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Workspace cloud của bạn sẽ không thể truy cập host này nữa."
