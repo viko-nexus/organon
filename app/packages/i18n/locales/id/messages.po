@@ -2392,6 +2392,9 @@ msgstr "menaik"
 msgid "Ask a member to add you to this channel"
 msgstr "Minta anggota untuk menambahkan Anda ke kanal ini"
 
+msgid "Ask AI"
+msgstr "Tanya AI"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Tanyakan sebelum menutup terminal, tab, atau port yang masih menjalankan proses"
 
@@ -8690,6 +8693,9 @@ msgstr "Logo diperbarui"
 msgid "Logs"
 msgstr "Log"
 
+msgid "Look at the server {alias} over SSH (ssh {alias}). Organon's last reading: {facts}. Find the cause of any problem with read-only commands first, and ask me before you change anything on the server."
+msgstr "Periksa server {alias} lewat SSH (ssh {alias}). Pembacaan terakhir Organon: {facts}. Cari penyebab masalahnya dulu dengan perintah yang hanya membaca, dan tanya saya sebelum mengubah apa pun di server."
+
 msgid "Looking for a mobile simulator…"
 msgstr "Mencari simulator seluler…"
 
@@ -10191,6 +10197,9 @@ msgstr "Tidak ada di papan peringkat. Ikut serta dulu."
 
 msgid "Not on this version"
 msgstr "Tidak ada di versi ini"
+
+msgid "not read yet"
+msgstr "belum dibaca"
 
 msgid "Not reported yet"
 msgstr "Belum dilaporkan"

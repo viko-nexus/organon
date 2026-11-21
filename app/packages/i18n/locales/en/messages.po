@@ -2392,6 +2392,9 @@ msgstr "ascending"
 msgid "Ask a member to add you to this channel"
 msgstr "Ask a member to add you to this channel"
 
+msgid "Ask AI"
+msgstr "Ask AI"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Ask before you close a terminal, tab, or port that still has a process running in it"
 
@@ -8690,6 +8693,9 @@ msgstr "Logo updated"
 msgid "Logs"
 msgstr "Logs"
 
+msgid "Look at the server {alias} over SSH (ssh {alias}). Organon's last reading: {facts}. Find the cause of any problem with read-only commands first, and ask me before you change anything on the server."
+msgstr "Look at the server {alias} over SSH (ssh {alias}). Organon's last reading: {facts}. Find the cause of any problem with read-only commands first, and ask me before you change anything on the server."
+
 msgid "Looking for a mobile simulator…"
 msgstr "Looking for a mobile simulator…"
 
@@ -10191,6 +10197,9 @@ msgstr "Not on the leaderboard. Opt in first."
 
 msgid "Not on this version"
 msgstr "Not on this version"
+
+msgid "not read yet"
+msgstr "not read yet"
 
 msgid "Not reported yet"
 msgstr "Not reported yet"

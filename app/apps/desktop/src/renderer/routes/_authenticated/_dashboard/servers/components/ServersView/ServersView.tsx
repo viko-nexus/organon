@@ -15,11 +15,14 @@ import {
 	LuPlus,
 	LuRefreshCw,
 	LuSettings,
+	LuSparkles,
 	LuTerminal,
 } from "react-icons/lu";
+import { useOpenNewSession } from "renderer/hooks/useOpenNewWorkspace";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useServersHealth } from "renderer/routes/_authenticated/_dashboard/stores/serversHealthStore";
 import { AddServerDialog } from "renderer/routes/_authenticated/components/AddServerDialog";
+import { useNewWorkspaceDraftStore } from "renderer/stores/new-workspace-draft";
 import {
 	type ServerReadResult,
 	sshCopyIdCommand,
@@ -28,6 +31,7 @@ import {
 import { RingGauge } from "./components/RingGauge";
 import { ServerTerminalPanel } from "./components/ServerTerminalPanel";
 import { Sparkline } from "./components/Sparkline";
+import { formatUptime, readingFacts } from "./utils/readingFacts";
 import { readingSummary } from "./utils/readingSummary";
 import { type ServerHealth, serverHealth } from "./utils/serverHealth";
 import { useServerHistory } from "./utils/serverHistory";
@@ -145,12 +149,6 @@ function formatLoad(load: number): string {
 function formatKb(kb: number): string {
 	const gb = kb / 1024 / 1024;
 	return gb >= 1 ? `${gb.toFixed(1)} GB` : `${Math.round(kb / 1024)} MB`;
-}
-
-function formatUptime(seconds: number): string {
-	const days = Math.floor(seconds / 86_400);
-	const hours = Math.floor((seconds % 86_400) / 3_600);
-	return days > 0 ? `${days} d ${hours} h` : `${hours} h`;
 }
 
 /** Servers: a strip of VPSes like Mail's accounts, an All grid, and one server's health. */
@@ -509,6 +507,23 @@ function ServerDetail({
 				: null;
 	const reading = data?.status === "ok" ? data.reading : null;
 	const health = serverHealth(data);
+	const statusTexts = useStatusTexts();
+	const openNewSession = useOpenNewSession();
+	const askAi = () => {
+		const facts = !data
+			? t({ message: "not read yet" })
+			: data.status === "ok"
+				? readingFacts(data.reading)
+				: [statusTexts[data.status], data.message].filter(Boolean).join(" ");
+		const text = t({
+			message: `Look at the server ${alias} over SSH (ssh ${alias}). Organon's last reading: ${facts}. Find the cause of any problem with read-only commands first, and ask me before you change anything on the server.`,
+		});
+		// Seeded before the navigation: the create surface mounts with it.
+		useNewWorkspaceDraftStore
+			.getState()
+			.updateDraft({ promptDraft: [{ type: "text", text }] });
+		openNewSession();
+	};
 	return (
 		<ResizablePanelGroup direction="horizontal">
 			<ResizablePanel id="server-detail" order={1} minSize={30}>
@@ -541,6 +556,15 @@ function ServerDetail({
 									) : (
 										<Trans>Open terminal</Trans>
 									)}
+								</Button>
+								<Button
+									size="sm"
+									variant="outline"
+									className="gap-1.5"
+									onClick={askAi}
+								>
+									<LuSparkles className="size-3.5" />
+									<Trans>Ask AI</Trans>
 								</Button>
 								<Button
 									size="icon"

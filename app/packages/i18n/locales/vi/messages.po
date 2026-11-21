@@ -2392,6 +2392,9 @@ msgstr "tăng dần"
 msgid "Ask a member to add you to this channel"
 msgstr "Hãy nhờ một thành viên thêm bạn vào kênh này"
 
+msgid "Ask AI"
+msgstr "Hỏi AI"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Hỏi trước khi đóng terminal, tab hoặc cổng vẫn còn tiến trình đang chạy"
 
@@ -8690,6 +8693,9 @@ msgstr "Đã cập nhật logo"
 msgid "Logs"
 msgstr "Nhật ký"
 
+msgid "Look at the server {alias} over SSH (ssh {alias}). Organon's last reading: {facts}. Find the cause of any problem with read-only commands first, and ask me before you change anything on the server."
+msgstr "Hãy kiểm tra máy chủ {alias} qua SSH (ssh {alias}). Lần đọc gần nhất của Organon: {facts}. Hãy tìm nguyên nhân của mọi sự cố trước bằng các lệnh chỉ đọc, và hỏi tôi trước khi thay đổi bất cứ điều gì trên máy chủ."
+
 msgid "Looking for a mobile simulator…"
 msgstr "Đang tìm trình giả lập di động…"
 
@@ -10191,6 +10197,9 @@ msgstr "Chưa có trên bảng xếp hạng. Hãy tham gia trước."
 
 msgid "Not on this version"
 msgstr "Không có trong phiên bản này"
+
+msgid "not read yet"
+msgstr "chưa đọc"
 
 msgid "Not reported yet"
 msgstr "Chưa có báo cáo"

@@ -2392,6 +2392,9 @@ msgstr "升序"
 msgid "Ask a member to add you to this channel"
 msgstr "請讓成員將你加入此頻道"
 
+msgid "Ask AI"
+msgstr "詢問 AI"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "關閉仍有程序在執行的終端機、分頁或連接埠前先詢問"
 
@@ -8690,6 +8693,9 @@ msgstr "Logo已更新"
 msgid "Logs"
 msgstr "記錄"
 
+msgid "Look at the server {alias} over SSH (ssh {alias}). Organon's last reading: {facts}. Find the cause of any problem with read-only commands first, and ask me before you change anything on the server."
+msgstr "請透過 SSH 檢查伺服器 {alias}（ssh {alias}）。Organon 的最新讀數：{facts}。如有問題，請先用唯讀指令找出原因，在伺服器上做任何變更之前先問我。"
+
 msgid "Looking for a mobile simulator…"
 msgstr "正在尋找行動模擬器…"
 
@@ -10191,6 +10197,9 @@ msgstr "不在排行榜中。請先加入。"
 
 msgid "Not on this version"
 msgstr "不在此版本中"
+
+msgid "not read yet"
+msgstr "尚未讀取"
 
 msgid "Not reported yet"
 msgstr "尚未回報"

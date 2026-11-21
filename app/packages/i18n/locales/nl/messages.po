@@ -2392,6 +2392,9 @@ msgstr "oplopend"
 msgid "Ask a member to add you to this channel"
 msgstr "Vraag een lid om je aan dit kanaal toe te voegen"
 
+msgid "Ask AI"
+msgstr "Vraag AI"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Vragen voordat je een terminal, tabblad of poort sluit waarin nog een proces draait"
 
@@ -8690,6 +8693,9 @@ msgstr "Logo bijgewerkt"
 msgid "Logs"
 msgstr "Logs"
 
+msgid "Look at the server {alias} over SSH (ssh {alias}). Organon's last reading: {facts}. Find the cause of any problem with read-only commands first, and ask me before you change anything on the server."
+msgstr "Bekijk de server {alias} via SSH (ssh {alias}). Laatste meting van Organon: {facts}. Zoek de oorzaak van een probleem eerst met alleen-lezen opdrachten en vraag het mij voordat je iets op de server verandert."
+
 msgid "Looking for a mobile simulator…"
 msgstr "Zoeken naar een mobiele simulator…"
 
@@ -10191,6 +10197,9 @@ msgstr "Niet op de ranglijst. Doe eerst mee."
 
 msgid "Not on this version"
 msgstr "Niet in deze versie"
+
+msgid "not read yet"
+msgstr "nog niet gelezen"
 
 msgid "Not reported yet"
 msgstr "Nog niet gemeld"
