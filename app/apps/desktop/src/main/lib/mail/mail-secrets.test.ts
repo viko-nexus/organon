@@ -15,7 +15,7 @@ function store() {
 	dirs.push(dir);
 	const file = path.join(dir, "mail-secrets.json");
 	const secrets = createMailSecrets({
-		file,
+		file: () => file,
 		encrypt: (plain) => Buffer.from(`enc:${plain}`),
 		decrypt: (data) => data.toString().replace(/^enc:/, ""),
 	});

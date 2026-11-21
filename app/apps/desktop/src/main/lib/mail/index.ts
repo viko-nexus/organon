@@ -24,7 +24,7 @@ export const mailSettings = () =>
 	normalizeMailSettings(appState.data.mailState);
 
 export const mailSecrets = createMailSecrets({
-	file: path.join(app.getPath("userData"), "mail-secrets.json"),
+	file: () => path.join(app.getPath("userData"), "mail-secrets.json"),
 	encrypt: (plain) => safeStorage.encryptString(plain),
 	decrypt: (data) => safeStorage.decryptString(data),
 });

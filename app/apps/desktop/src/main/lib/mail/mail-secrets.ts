@@ -3,21 +3,23 @@ import path from "node:path";
 
 /** Mail passwords, each encrypted with the OS keychain key, in one file. */
 export function createMailSecrets(options: {
-	file: string;
+	/** Read on each use: Electron moves userData after this module loads. */
+	file: () => string;
 	encrypt: (plain: string) => Buffer;
 	decrypt: (data: Buffer) => string;
 }) {
 	const read = async (): Promise<Record<string, string>> => {
 		try {
-			const parsed = JSON.parse(await readFile(options.file, "utf8"));
+			const parsed = JSON.parse(await readFile(options.file(), "utf8"));
 			return typeof parsed === "object" && parsed !== null ? parsed : {};
 		} catch {
 			return {};
 		}
 	};
 	const write = async (data: Record<string, string>) => {
-		await mkdir(path.dirname(options.file), { recursive: true });
-		await writeFile(options.file, JSON.stringify(data), { mode: 0o600 });
+		const file = options.file();
+		await mkdir(path.dirname(file), { recursive: true });
+		await writeFile(file, JSON.stringify(data), { mode: 0o600 });
 	};
 	return {
 		async get(accountId: string): Promise<string | null> {
