@@ -6,6 +6,10 @@ import {
 	DEFAULT_MESSAGES_SETTINGS,
 	type MessagesSettings,
 } from "shared/messages/settings";
+import {
+	DEFAULT_NINE_ROUTER_SETTINGS,
+	type NineRouterSettings,
+} from "shared/nine-router";
 import type { BaseTabsState } from "shared/tabs-types";
 import type { Theme } from "shared/themes";
 
@@ -62,6 +66,7 @@ export interface AppState {
 	lastRunVersion?: string;
 	messagesState: MessagesSettings;
 	mailState: MailSettings;
+	nineRouterState: NineRouterSettings;
 }
 
 export const defaultAppState: AppState = {
@@ -84,4 +89,5 @@ export const defaultAppState: AppState = {
 	},
 	messagesState: DEFAULT_MESSAGES_SETTINGS,
 	mailState: DEFAULT_MAIL_SETTINGS,
+	nineRouterState: DEFAULT_NINE_ROUTER_SETTINGS,
 };

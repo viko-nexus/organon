@@ -21,6 +21,7 @@ import { AcpChatSetting } from "./components/AcpChatSetting";
 import { AgentSessionPlacementSetting } from "./components/AgentSessionPlacementSetting";
 import { ChatRetentionSetting } from "./components/ChatRetentionSetting";
 import { GithubStarRow } from "./components/GithubStarRow";
+import { NineRouterSetting } from "./components/NineRouterSetting";
 
 interface BehaviorSettingsProps {
 	visibleItems?: SettingItemId[] | null;
@@ -155,6 +156,10 @@ export function BehaviorSettings({ visibleItems }: BehaviorSettingsProps) {
 					SETTING_ITEM_ID.BEHAVIOR_CHAT_RETENTION,
 					visibleItems,
 				) && <ChatRetentionSetting />}
+
+				{isItemVisible(SETTING_ITEM_ID.BEHAVIOR_NINE_ROUTER, visibleItems) && (
+					<NineRouterSetting />
+				)}
 
 				{showChangesOpenTarget && (
 					<div className="flex items-center justify-between">

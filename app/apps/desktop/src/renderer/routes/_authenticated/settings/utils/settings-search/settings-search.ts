@@ -43,6 +43,7 @@ export const SETTING_ITEM_ID = {
 	BEHAVIOR_AGENT_SESSION_PLACEMENT: "behavior-agent-session-placement",
 	BEHAVIOR_ACP_CHAT: "behavior-acp-chat",
 	BEHAVIOR_CHAT_RETENTION: "behavior-chat-retention",
+	BEHAVIOR_NINE_ROUTER: "behavior-nine-router",
 	BEHAVIOR_CHANGES_OPEN_TARGET: "behavior-changes-open-target",
 	BEHAVIOR_RESOURCE_MONITOR: "behavior-resource-monitor",
 	BEHAVIOR_DICTATION: "behavior-dictation",
@@ -772,6 +773,22 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"storage",
 			"months",
 			"days",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_NINE_ROUTER,
+		section: "behavior",
+		title: "Start 9Router with Organon",
+		description:
+			"The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard.",
+		keywords: [
+			"9router",
+			"router",
+			"provider",
+			"proxy",
+			"models",
+			"login",
+			"start",
 		],
 	},
 	{

@@ -10127,6 +10127,9 @@ msgstr "まだ報告されていません"
 msgid "Not reviewed by you"
 msgstr "自分がレビューしていない"
 
+msgid "Not running."
+msgstr "停止中です。"
+
 msgid "not set up"
 msgstr "未セットアップ"
 
@@ -10522,6 +10525,9 @@ msgstr "コマンドパレットを開く"
 
 msgid "Open comment on GitHub"
 msgstr "GitHubでコメントを開く"
+
+msgid "Open dashboard"
+msgstr "ダッシュボードを開く"
 
 msgid "Open device sign-in"
 msgstr "デバイスのサインインを開く"
@@ -12982,6 +12988,9 @@ msgstr "このプロファイルで実行中のエージェントはアクセス
 msgid "Running now"
 msgstr "実行中"
 
+msgid "Running on this Mac."
+msgstr "このMacで実行中です。"
+
 msgid "Runs a local command on your machine"
 msgstr "マシン上でローカルコマンドを実行します"
 
@@ -14352,6 +14361,9 @@ msgctxt "project date"
 msgid "Start"
 msgstr "開始日"
 
+msgid "Start 9Router with Organon"
+msgstr "Organonと一緒に9Routerを起動"
+
 msgid "Start a conversation to see messages here"
 msgstr "会話を始めるとここにメッセージが表示されます"
 
@@ -14952,6 +14964,9 @@ msgstr "その名前は使用できません。"
 #. js-lingui-explicit-id
 msgid "serverError.plugins.unknownPluginSource"
 msgstr "そのプラグインソースは存在しません"
+
+msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
+msgstr "9Routerプロバイダは、9Routerのダッシュボードでログインしたアカウントを使って、9Router経由でClaude Codeを実行します。"
 
 msgid "the active organization"
 msgstr "アクティブな組織"

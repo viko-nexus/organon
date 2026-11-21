@@ -10127,6 +10127,9 @@ msgstr "Not reported yet"
 msgid "Not reviewed by you"
 msgstr "Not reviewed by you"
 
+msgid "Not running."
+msgstr "Not running."
+
 msgid "not set up"
 msgstr "not set up"
 
@@ -10522,6 +10525,9 @@ msgstr "Open Command Palette"
 
 msgid "Open comment on GitHub"
 msgstr "Open comment on GitHub"
+
+msgid "Open dashboard"
+msgstr "Open dashboard"
 
 msgid "Open device sign-in"
 msgstr "Open device sign-in"
@@ -12982,6 +12988,9 @@ msgstr "Running agents on this profile lose access."
 msgid "Running now"
 msgstr "Running now"
 
+msgid "Running on this Mac."
+msgstr "Running on this Mac."
+
 msgid "Runs a local command on your machine"
 msgstr "Runs a local command on your machine"
 
@@ -14352,6 +14361,9 @@ msgctxt "project date"
 msgid "Start"
 msgstr "Start"
 
+msgid "Start 9Router with Organon"
+msgstr "Start 9Router with Organon"
+
 msgid "Start a conversation to see messages here"
 msgstr "Start a conversation to see messages here"
 
@@ -14952,6 +14964,9 @@ msgstr "That name isn't allowed."
 #. js-lingui-explicit-id
 msgid "serverError.plugins.unknownPluginSource"
 msgstr "That plugin source does not exist"
+
+msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
+msgstr "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 
 msgid "the active organization"
 msgstr "the active organization"

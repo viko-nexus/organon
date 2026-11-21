@@ -10127,6 +10127,9 @@ msgstr "Chưa có báo cáo"
 msgid "Not reviewed by you"
 msgstr "Bạn chưa review"
 
+msgid "Not running."
+msgstr "Không chạy."
+
 msgid "not set up"
 msgstr "chưa thiết lập"
 
@@ -10522,6 +10525,9 @@ msgstr "Mở bảng lệnh"
 
 msgid "Open comment on GitHub"
 msgstr "Mở bình luận trên GitHub"
+
+msgid "Open dashboard"
+msgstr "Mở bảng điều khiển"
 
 msgid "Open device sign-in"
 msgstr "Mở đăng nhập thiết bị"
@@ -12982,6 +12988,9 @@ msgstr "Các agent đang chạy trên hồ sơ này sẽ mất quyền truy cậ
 msgid "Running now"
 msgstr "Đang chạy ngay"
 
+msgid "Running on this Mac."
+msgstr "Đang chạy trên máy Mac này."
+
 msgid "Runs a local command on your machine"
 msgstr "Chạy một lệnh cục bộ trên máy bạn"
 
@@ -14352,6 +14361,9 @@ msgctxt "project date"
 msgid "Start"
 msgstr "Bắt đầu"
 
+msgid "Start 9Router with Organon"
+msgstr "Khởi động 9Router cùng Organon"
+
 msgid "Start a conversation to see messages here"
 msgstr "Bắt đầu một cuộc trò chuyện để thấy tin nhắn ở đây"
 
@@ -14952,6 +14964,9 @@ msgstr "Tên đó không được phép."
 #. js-lingui-explicit-id
 msgid "serverError.plugins.unknownPluginSource"
 msgstr "Nguồn plugin đó không tồn tại"
+
+msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
+msgstr "Nhà cung cấp 9Router chạy Claude Code qua 9Router, với các tài khoản bạn đăng nhập trong bảng điều khiển của nó."
 
 msgid "the active organization"
 msgstr "tổ chức đang hoạt động"

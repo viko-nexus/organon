@@ -10127,6 +10127,9 @@ msgstr "아직 보고되지 않음"
 msgid "Not reviewed by you"
 msgstr "내가 리뷰하지 않음"
 
+msgid "Not running."
+msgstr "실행 중이 아닙니다."
+
 msgid "not set up"
 msgstr "설정 안 됨"
 
@@ -10522,6 +10525,9 @@ msgstr "명령 팔레트 열기"
 
 msgid "Open comment on GitHub"
 msgstr "GitHub에서 코멘트 열기"
+
+msgid "Open dashboard"
+msgstr "대시보드 열기"
 
 msgid "Open device sign-in"
 msgstr "기기 로그인 열기"
@@ -12982,6 +12988,9 @@ msgstr "이 프로필에서 실행 중인 에이전트는 접근 권한을 잃�
 msgid "Running now"
 msgstr "지금 실행 중"
 
+msgid "Running on this Mac."
+msgstr "이 Mac에서 실행 중입니다."
+
 msgid "Runs a local command on your machine"
 msgstr "내 컴퓨터에서 로컬 명령을 실행합니다"
 
@@ -14352,6 +14361,9 @@ msgctxt "project date"
 msgid "Start"
 msgstr "시작일"
 
+msgid "Start 9Router with Organon"
+msgstr "Organon과 함께 9Router 시작"
+
 msgid "Start a conversation to see messages here"
 msgstr "대화를 시작하면 메시지가 여기에 표시됩니다"
 
@@ -14952,6 +14964,9 @@ msgstr "사용할 수 없는 이름입니다."
 #. js-lingui-explicit-id
 msgid "serverError.plugins.unknownPluginSource"
 msgstr "해당 플러그인 소스가 없습니다"
+
+msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
+msgstr "9Router 공급자는 9Router 대시보드에서 로그인한 계정으로 9Router를 거쳐 Claude Code를 실행합니다."
 
 msgid "the active organization"
 msgstr "활성 조직"
