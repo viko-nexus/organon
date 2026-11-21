@@ -643,6 +643,9 @@ msgstr "Les sessions {agents} reprennent quand vous ouvrez leur espace de travai
 msgid "{amount} ({hoursLabel} GB-hours)"
 msgstr "{amount} ({hoursLabel} Go-heures)"
 
+msgid "{appPasswordLength} characters. Spaces do not matter."
+msgstr "{appPasswordLength} caractères. Les espaces ne comptent pas."
+
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {En retard de # commit sur main, rebase nécessaire} other {En retard de # commits sur main, rebase nécessaire}}"
 
@@ -1283,9 +1286,6 @@ msgstr "1 cookie · oublier ce site"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 fichier dépasse {limit} et n’a pas été ajouté"
-
-msgid "16 letters. Spaces do not matter."
-msgstr "16 lettres. Les espaces n'ont pas d'importance."
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -14184,6 +14184,9 @@ msgstr "Source"
 
 msgid "Sources"
 msgstr "Sources"
+
+msgid "Spaces do not matter."
+msgstr "Les espaces ne comptent pas."
 
 msgid "Sparse checkout"
 msgstr "Sparse checkout"

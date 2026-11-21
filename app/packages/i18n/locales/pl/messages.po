@@ -643,6 +643,9 @@ msgstr "Sesje {agents} wznowią się po otwarciu ich obszaru roboczego."
 msgid "{amount} ({hoursLabel} GB-hours)"
 msgstr "{amount} ({hoursLabel} GB-godzin)"
 
+msgid "{appPasswordLength} characters. Spaces do not matter."
+msgstr "{appPasswordLength} znaków. Spacje nie mają znaczenia."
+
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Za main o # commit, wymaga rebase} few {Za main o # commity, wymaga rebase} many {Za main o # commitów, wymaga rebase} other {Za main o # commita, wymaga rebase}}"
 
@@ -1283,9 +1286,6 @@ msgstr "1 cookie · zapomnij tę witrynę"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 plik jest większy niż {limit} i nie został dodany"
-
-msgid "16 letters. Spaces do not matter."
-msgstr "16 liter. Spacje nie mają znaczenia."
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -14184,6 +14184,9 @@ msgstr "Źródło"
 
 msgid "Sources"
 msgstr "Źródła"
+
+msgid "Spaces do not matter."
+msgstr "Spacje nie mają znaczenia."
 
 msgid "Sparse checkout"
 msgstr "Sparse checkout"

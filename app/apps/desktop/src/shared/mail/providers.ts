@@ -23,6 +23,8 @@ export interface MailProvider {
 	needsAppPassword: boolean;
 	/** How to make an app password, from the provider's help. */
 	helpUrl: string;
+	/** Length of an app password, only where the provider's help states it. */
+	appPasswordLength?: number;
 	/** The provider files sent mail itself, so the app must not add a copy. */
 	savesSentCopy: boolean;
 }
@@ -38,6 +40,8 @@ export const MAIL_PROVIDERS: Record<
 		smtp: { host: "smtp.gmail.com", port: 465, secure: true },
 		needsAppPassword: true,
 		helpUrl: "https://support.google.com/mail/answer/185833",
+		// "An app password is a 16-digit passcode" (support.google.com/accounts/answer/185833).
+		appPasswordLength: 16,
 		savesSentCopy: true,
 	},
 	yahoo: {
@@ -108,9 +112,8 @@ export function detectProviderByMx(
 }
 
 /**
- * App passwords are 16 letters that Google and Yahoo show in groups of four;
- * a copy keeps the spaces, which the servers refuse. Other passwords may
- * contain spaces, so they stay as typed.
+ * A copied app password can keep the spaces it is shown with, which the
+ * servers refuse. Other passwords may contain spaces, so they stay as typed.
  */
 export function cleanMailPassword(
 	provider: MailProviderId,

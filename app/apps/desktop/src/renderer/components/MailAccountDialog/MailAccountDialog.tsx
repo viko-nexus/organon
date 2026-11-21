@@ -23,6 +23,7 @@ interface Detected {
 	name: string;
 	needsAppPassword: boolean;
 	helpUrl: string;
+	appPasswordLength: number | null;
 }
 
 const EMPTY_SERVER: MailServer = { host: "", port: 993, secure: true };
@@ -103,6 +104,7 @@ export function MailAccountDialog({
 	};
 
 	const providerName = detected?.name ?? null;
+	const appPasswordLength = detected?.appPasswordLength ?? null;
 
 	const lookUp = () => {
 		const value = email.trim();
@@ -227,7 +229,11 @@ export function MailAccountDialog({
 						/>
 						{detected?.needsAppPassword && (
 							<p className="text-xs text-muted-foreground">
-								<Trans>16 letters. Spaces do not matter.</Trans>
+								{appPasswordLength
+									? t({
+											message: `${appPasswordLength} characters. Spaces do not matter.`,
+										})
+									: t({ message: "Spaces do not matter." })}
 							</p>
 						)}
 					</div>

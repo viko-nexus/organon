@@ -643,6 +643,9 @@ msgstr "{agents}-Sitzungen werden fortgesetzt, wenn du ihren Workspace öffnest.
 msgid "{amount} ({hoursLabel} GB-hours)"
 msgstr "{amount} ({hoursLabel} GB-Stunden)"
 
+msgid "{appPasswordLength} characters. Spaces do not matter."
+msgstr "{appPasswordLength} Zeichen. Leerzeichen spielen keine Rolle."
+
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {# Commit hinter main, Rebase nötig} other {# Commits hinter main, Rebase nötig}}"
 
@@ -1283,9 +1286,6 @@ msgstr "1 Cookie · diese Website vergessen"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 Datei ist größer als {limit} und wurde nicht hinzugefügt"
-
-msgid "16 letters. Spaces do not matter."
-msgstr "16 Buchstaben. Leerzeichen spielen keine Rolle."
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -14184,6 +14184,9 @@ msgstr "Quelle"
 
 msgid "Sources"
 msgstr "Quellen"
+
+msgid "Spaces do not matter."
+msgstr "Leerzeichen spielen keine Rolle."
 
 msgid "Sparse checkout"
 msgstr "Sparse Checkout"

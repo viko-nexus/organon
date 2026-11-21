@@ -138,6 +138,7 @@ export const createMailRouter = () => {
 							smtp: provider.smtp,
 							needsAppPassword: provider.needsAppPassword,
 							helpUrl: provider.helpUrl,
+							appPasswordLength: provider.appPasswordLength ?? null,
 						}
 					: null;
 			}),

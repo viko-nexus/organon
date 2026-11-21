@@ -643,6 +643,9 @@ msgstr "開啟對應工作區時，{agents} 工作階段會恢復。"
 msgid "{amount} ({hoursLabel} GB-hours)"
 msgstr "{amount}（{hoursLabel} GB 小時）"
 
+msgid "{appPasswordLength} characters. Spaces do not matter."
+msgstr "{appPasswordLength} 個字元。空格無關緊要。"
+
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {落後main #個提交，需要變基} other {落後main #個提交，需要變基}}"
 
@@ -1283,9 +1286,6 @@ msgstr "1個cookie · 忘記此站點"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 個檔案超過 {limit}，未新增"
-
-msgid "16 letters. Spaces do not matter."
-msgstr "16 個字母，空格不影響。"
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -14184,6 +14184,9 @@ msgstr "來源"
 
 msgid "Sources"
 msgstr "來源"
+
+msgid "Spaces do not matter."
+msgstr "空格無關緊要。"
 
 msgid "Sparse checkout"
 msgstr "稀疏檢出"

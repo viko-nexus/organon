@@ -643,6 +643,9 @@ msgstr "{agents} oturumları, çalışma alanlarını açtığınızda devam ede
 msgid "{amount} ({hoursLabel} GB-hours)"
 msgstr "{amount} ({hoursLabel} GB-saat)"
 
+msgid "{appPasswordLength} characters. Spaces do not matter."
+msgstr "{appPasswordLength} karakter. Boşluklar önemli değil."
+
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {main dalının # commit gerisinde, rebase gerekiyor} other {main dalının # commit gerisinde, rebase gerekiyor}}"
 
@@ -1283,9 +1286,6 @@ msgstr "1 çerez · bu siteyi unut"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 dosya {limit} sınırını aştığı için eklenmedi"
-
-msgid "16 letters. Spaces do not matter."
-msgstr "16 harf. Boşluklar önemli değil."
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -14184,6 +14184,9 @@ msgstr "Kaynak"
 
 msgid "Sources"
 msgstr "Kaynaklar"
+
+msgid "Spaces do not matter."
+msgstr "Boşluklar önemli değil."
 
 msgid "Sparse checkout"
 msgstr "Seyrek checkout"

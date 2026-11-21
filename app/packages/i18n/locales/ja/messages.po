@@ -643,6 +643,9 @@ msgstr "{agents} のセッションは、そのワークスペースを開くと
 msgid "{amount} ({hoursLabel} GB-hours)"
 msgstr "{amount} ({hoursLabel} GB 時間)"
 
+msgid "{appPasswordLength} characters. Spaces do not matter."
+msgstr "{appPasswordLength} 文字。スペースは無視されます。"
+
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {mainより#コミット遅れています。リベースが必要です} other {mainより#コミット遅れています。リベースが必要です}}"
 
@@ -1283,9 +1286,6 @@ msgstr "1件のCookie · このサイトを削除"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 件のファイルが {limit} を超えているため追加されませんでした"
-
-msgid "16 letters. Spaces do not matter."
-msgstr "16 文字。スペースは無視されます。"
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -14184,6 +14184,9 @@ msgstr "ソース"
 
 msgid "Sources"
 msgstr "Sources"
+
+msgid "Spaces do not matter."
+msgstr "スペースは無視されます。"
 
 msgid "Sparse checkout"
 msgstr "スパースチェックアウト"

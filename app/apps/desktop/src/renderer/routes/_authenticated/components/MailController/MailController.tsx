@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useMailUiStore } from "renderer/stores/mail-ui";
+import { accountsWithChangedUnread } from "./utils/accountsWithChangedUnread";
 
 /** Keeps mail settings, unread counts and lists current, and opens clicked notifications. */
 export function MailController() {
@@ -12,12 +13,22 @@ export function MailController() {
 				case "settings":
 					void utils.mail.getSettings.invalidate();
 					break;
-				case "unread":
+				case "unread": {
+					// A count can move without new mail (read, flagged or deleted
+					// elsewhere); refresh those lists so they match the badge.
+					const changed = accountsWithChangedUnread(
+						utils.mail.unread.getData()?.byAccount,
+						event.byAccount,
+					);
 					utils.mail.unread.setData(undefined, {
 						total: event.total,
 						byAccount: event.byAccount,
 					});
+					for (const accountId of changed) {
+						void utils.mail.messages.invalidate({ accountId });
+					}
 					break;
+				}
 				case "changed":
 					void utils.mail.messages.invalidate({ accountId: event.accountId });
 					break;

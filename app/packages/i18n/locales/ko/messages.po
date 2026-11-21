@@ -643,6 +643,9 @@ msgstr "{agents} 세션은 해당 워크스페이스를 열면 재개됩니다."
 msgid "{amount} ({hoursLabel} GB-hours)"
 msgstr "{amount} ({hoursLabel} GB 시간)"
 
+msgid "{appPasswordLength} characters. Spaces do not matter."
+msgstr "{appPasswordLength}자. 공백은 상관없습니다."
+
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {main보다 커밋 #개 뒤처짐, 리베이스 필요} other {main보다 커밋 #개 뒤처짐, 리베이스 필요}}"
 
@@ -1283,9 +1286,6 @@ msgstr "쿠키 1개 · 이 사이트 잊기"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "파일 1개가 {limit}를 넘어 추가되지 않았습니다"
-
-msgid "16 letters. Spaces do not matter."
-msgstr "16자. 공백은 상관없습니다."
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -14184,6 +14184,9 @@ msgstr "출처"
 
 msgid "Sources"
 msgstr "출처"
+
+msgid "Spaces do not matter."
+msgstr "공백은 상관없습니다."
 
 msgid "Sparse checkout"
 msgstr "스파스 체크아웃"
