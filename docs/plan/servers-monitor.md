@@ -91,6 +91,17 @@ Licenses were read from the GitHub API on 2026-11-21.
 2. Containers and alerts.
 3. Security checks and confirmed maintenance actions.
 
+## Name and settings (agreed 2026-11-21)
+
+- **Name:** the owner chose "Server". The sidebar item and page read **Servers**, plural like
+  Messages and Workspaces. "Hosts" is taken by Settings › Hosts (Organon's own machines).
+- **Settings › Servers:** everything that is configuration.
+  - Turning the feature on or off, showing it in the sidebar, and the reading interval.
+  - The server list: add from `~/.ssh/config` or by hand, edit, remove, group by project, avatar.
+  - Alert thresholds and where alerts go (notification or Mail).
+- **Servers page:** watching and acting only. This is the same split as Settings › Mail and the
+  Mail page.
+
 ## UI (agreed 2026-11-21)
 
 - **Sidebar:** a "Servers" item appears when the feature is on, like Messages and Mail
@@ -123,6 +134,125 @@ Strip      Menu per VPS          Content
 │  +   │  └──────────────────┘  │ [Terminal] [Restart…] [Clean logs…]    │
 └──────┘                        └───────────────────────────────────────┘
 ```
+
+## Research: what to take from existing projects (2026-11-21)
+
+These repositories were read through the GitHub API at fixed commits; nothing was run. Three
+claims were spot-checked against the source afterwards: Termix's `ssh2` dependency, Pulse's
+default thresholds, and Beszel's memory formula. On this Mac, OpenSSH is 10.3p1, the installed
+Organon host-service already has `SSH_AUTH_SOCK`, and a `ControlPath` of
+`~/.organon/ssh/%C` is about 65 characters, under the macOS socket path limit.
+
+### Connection: the system `ssh`, not the `ssh2` library
+
+- **What the others do:**
+  - [Termix](https://github.com/Termix-SSH/Termix/blob/c43f799d72db2253b24568cc581cf95b8a7a18c3/package.json#L90)
+    uses the `ssh2` npm library and keeps its own encrypted credential store and host-key pins.
+  - [Wave](https://github.com/wavetermdev/waveterm/blob/9f1c9670d407be3b93cf090319a63ef30bf54d0e/pkg/remote/sshclient.go#L757-L839)
+    uses Go's ssh library and partly rebuilds `ssh_config` handling.
+- **Our choice:** the OpenSSH binary already handles Include, Match, ProxyJump, ProxyCommand,
+  IdentityAgent (1Password, Secretive), certificates, FIDO keys, hashed `known_hosts` and
+  `StrictHostKeyChecking`. Organon stores no secrets.
+- **Readings:** `ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10
+  -o ServerAliveInterval=15 -o ControlMaster=auto -o ControlPath=~/.organon/ssh/%C
+  -o ControlPersist=120 <alias> sh -s`, with the script sent on stdin.
+  - A host whose key is not known yet fails cleanly, with no prompt. The owner opens its
+    terminal once to trust it.
+- **Server list:** the `Host` aliases of `~/.ssh/config`, following Include. Each host's real
+  settings come from `ssh -G <alias>`.
+- **Ideas to keep:**
+  - Never trigger keyboard-interactive prompts (for example a Duo push) from background readings.
+  - Wave's "stalled" check: a keep-alive with no answer within 10 s
+    ([connmonitor.go](https://github.com/wavetermdev/waveterm/blob/9f1c9670d407be3b93cf090319a63ef30bf54d0e/pkg/remote/conncontroller/connmonitor.go#L133-L192)).
+  - Caps on each command run: a 30 s timeout, at most 256 KB of output
+    ([Termix ctx-ssh-exec.ts](https://github.com/Termix-SSH/Termix/blob/c43f799d72db2253b24568cc581cf95b8a7a18c3/src/backend/plugins/ctx-ssh-exec.ts#L8-L123)).
+
+### Metrics: raw counters on the server, deltas in Organon
+
+The script prints raw counters and the first field of `/proc/uptime` as a steady clock. Organon
+keeps the previous reading per host and computes rates over the poll interval. It resets the
+baseline when uptime or a counter goes down (a reboot or a wrap).
+
+| Metric | Source and formula | From |
+|---|---|---|
+| CPU % | `/proc/stat` line 1. Total = user+nice+system+idle+iowait+irq+softirq+steal; busy = total − idle − iowait; Δbusy/Δtotal | [Beszel cpu.go](https://github.com/henrygd/beszel/blob/6702f013f8ceed0c48d95c1988a58b6d970b5022/agent/cpu.go#L130-L154) (MIT), gopsutil (BSD-3) |
+| Memory | `/proc/meminfo`: used = MemTotal − MemAvailable; buff/cache = Cached + SReclaimable + Buffers − Shmem; subtractions never below 0 | [Beszel system.go](https://github.com/henrygd/beszel/blob/6702f013f8ceed0c48d95c1988a58b6d970b5022/agent/system.go#L354-L385) |
+| Disk | `df -P`: used = (blocks − bfree)·bsize; % = used / (used + bavail·bsize). Only real filesystem types (ext4, xfs, btrfs, zfs …), one mount per device | [Nezha disk.go](https://github.com/nezhahq/agent/blob/93936422dc010aaaf82428c775139b4953b4c9aa/pkg/monitor/disk/disk.go#L25-L129) (WTFPL) |
+| Disk I/O | `/proc/diskstats`, with 512-byte sectors; the 32-bit millisecond fields wrap | [Beszel disk.go](https://github.com/henrygd/beszel/blob/6702f013f8ceed0c48d95c1988a58b6d970b5022/agent/disk.go#L728-L863) |
+| Network | `/proc/net/dev`, summing per-NIC deltas. Skip `lo`, `docker*`, `br-*`, `veth*`, `tun`, `tailscale` … | [Beszel network.go](https://github.com/henrygd/beszel/blob/6702f013f8ceed0c48d95c1988a58b6d970b5022/agent/network.go#L159-L260), [Nezha nic.go](https://github.com/nezhahq/agent/blob/93936422dc010aaaf82428c775139b4953b4c9aa/pkg/monitor/nic/nic.go#L14-L43) |
+| Load, uptime | `/proc/loadavg`, `/proc/uptime` (which is also correct inside LXC) | Beszel |
+| Containers | Docker API through the socket (`/containers/json`, `/containers/{id}/stats?one-shot=1`). CPU = Δcontainer usage / Δsystem usage; memory = usage − `inactive_file` (cgroup v2) or − `cache` (v1). The screen must say which CPU basis it uses | [Beszel docker.go](https://github.com/henrygd/beszel/blob/6702f013f8ceed0c48d95c1988a58b6d970b5022/agent/docker.go#L273-L290) |
+
+- Termix's single-pass `awk` sampler and `df` parser are a ready starting point
+  ([metrics.ts](https://github.com/Termix-SSH/Termix/blob/c43f799d72db2253b24568cc581cf95b8a7a18c3/packages/plugin-sdk/src/host-scripts/metrics.ts),
+  Apache-2.0). Reusing it means keeping a copy of its license and its copyright line.
+- Reading Docker needs the SSH user in the `docker` group, which is effectively root. It is
+  opt-in per server.
+
+### Alerts: Pulse's model with Netdata's thresholds
+
+- **States:** each alert has a raise value and a clear value (hysteresis).
+  - A warning must hold for 5 minutes; a critical alert skips the wait.
+  - An alert clears after 5 minutes below its clear value.
+  - A server is offline after 3 failed readings in a row, and back after 3 good ones.
+  - Source: [Pulse](https://github.com/rcourtman/Pulse/blob/43c7a01e8870fcc1c985b3a25b937b7328fb0825/internal/alerts/default_config.go#L23-L54)
+    (MIT).
+- **Noise control:**
+  - Repeats are spaced by a cooldown, at most 10 notifications per hour per server.
+  - Acknowledging an alert stops its repeats; a rise to critical is notified again unless
+    acknowledged.
+  - A notice goes out when the alert clears.
+  - Flapping (5 changes in 5 minutes) mutes the alert for 15 minutes.
+  - Quiet hours are off by default.
+  - Nezha adds a cooldown that doubles from 15 minutes up to 24 hours.
+- **Default thresholds** (Netdata's defaults; Netdata is GPL, so ideas only, no code):
+
+  | Metric | Rule |
+  |---|---|
+  | CPU, 10-minute average | warning 85, clears 75; critical 95 |
+  | RAM | warning 90, critical 98 |
+  | Swap (if present) | warning 90, critical 98 |
+  | Disk and inodes | warning 90, clears 80; critical 98, or 90 with under 5 GiB free |
+  | Load | 15-minute load above 2× the CPU count: shown only, no notification |
+  | Notify | an OOM kill in 30 minutes, a failed systemd unit, a container exited or unhealthy, 3 restarts in 5 minutes |
+
+  Sources: [disks.conf](https://github.com/netdata/netdata/blob/f29a21c232f62086382c712e41d5c5f5d62083a1/src/health/health.d/disks.conf#L10-L37),
+  [ram.conf](https://github.com/netdata/netdata/blob/f29a21c232f62086382c712e41d5c5f5d62083a1/src/health/health.d/ram.conf#L3-L44),
+  [cpu.conf](https://github.com/netdata/netdata/blob/f29a21c232f62086382c712e41d5c5f5d62083a1/src/health/health.d/cpu.conf#L4-L48).
+
+### Security checks (every 6 hours, no sudo by default)
+
+The ideas come from 1Panel (GPL, ideas only).
+
+- **sshd settings:** 1Panel parses `/etc/ssh/sshd_config` and its Include files itself instead of
+  running `sshd -T`, and treats a missing setting as `yes`
+  ([ssh.go](https://github.com/1Panel-dev/1Panel/blob/0d6a9ad019649d510415a9ac6e9abe5bf3851833/agent/app/service/ssh.go#L287-L311)).
+- **Firewall:** found by which command exists.
+- **fail2ban:** `fail2ban-client status sshd`.
+
+| Check | Command | Bad | Needs sudo |
+|---|---|---|---|
+| SSH config | parse `sshd_config` and `sshd_config.d/*` | root login allowed, password auth, empty passwords | no |
+| Firewall | `systemctl is-active ufw firewalld nftables` | none active | no |
+| Brute-force guard | `systemctl is-active fail2ban crowdsec` | inactive | no |
+| Failed logins | `journalctl -u ssh -u sshd --since -24h` | many failures, or a root password login | adm or journal group |
+| Updates | `apt list --upgradable` / `dnf check-update --security` | security updates waiting | no |
+| Reboot needed | `/var/run/reboot-required` | present | no |
+| Exposed ports | `ss -tulnH`, plus Docker published ports | database ports on 0.0.0.0 | no |
+| Extra root users | `awk -F: '$3==0' /etc/passwd` | a UID 0 other than root | no |
+| Authorized keys | hash of `~/.ssh/authorized_keys` | changed since the last reading | no |
+| Failed units, time sync | `systemctl --failed`, `timedatectl` | a failed unit, clock not synced | no |
+
+- Checks that need sudo are optional and shown as "not checked".
+- Critical: root login with a password, or no firewall while a database is open on 0.0.0.0.
+- The sudo requirements in this table are standard Linux behaviour, not verified per
+  distribution.
+
+### Optional hardening on the server (only if the owner wants it)
+
+A dedicated read-only user whose `authorized_keys` line is
+`restrict,command="<script>"` limits that key to the reading script. This is not checked here
+against the sshd manual, and it is not needed for the MVP.
 
 ## MVP (phase 1) spec, for review
 
