@@ -966,6 +966,9 @@ msgstr "{name} demande plus d'accès"
 msgid "{name}, {unread} unread"
 msgstr "{name}, {unread} non lus"
 
+msgid "{name}, new group messages"
+msgstr "{name}, nouveaux messages de groupe"
+
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {Indiquez au moins une personne, ou choisissez {choice}.} sender {Indiquez au moins un expéditeur, ou choisissez {choice}.} other {Indiquez au moins un élément, ou choisissez {choice}.}}"
 
@@ -2043,6 +2046,9 @@ msgstr "Annuelle le {date} à {time}"
 
 msgid "Anonymous Assembler"
 msgstr "Assembleur anonyme"
+
+msgid "Another {name} account"
+msgstr "Un autre compte {name}"
 
 msgid "Another AI assistant"
 msgstr "Un autre assistant IA"
@@ -5597,8 +5603,8 @@ msgstr "Brouillon"
 msgid "Draft opened"
 msgstr "Brouillon ouvert"
 
-msgid "Drag a service to change its place in the list."
-msgstr "Faites glisser un service pour changer sa place dans la liste."
+msgid "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
+msgstr "Faites glisser un service pour changer sa place dans la liste. Chaque service peut avoir jusqu'à {maxAccounts} comptes."
 
 msgid "Drag to reorder"
 msgstr "Faites glisser pour réorganiser"
@@ -8819,6 +8825,9 @@ msgstr "Les messages contenant ces mots vous notifient comme une mention. Sépar
 msgid "Messages, {messagesUnread} unread"
 msgstr "Messages, {messagesUnread} non lus"
 
+msgid "Messages, new group messages"
+msgstr "Messages, nouveaux messages de groupe"
+
 msgid "Microphone"
 msgstr "Microphone"
 
@@ -11911,6 +11920,9 @@ msgstr "Retirer"
 msgid "Remove {0}"
 msgstr "Retirer {0}"
 
+msgid "Remove {defaultName}?"
+msgstr "Retirer {defaultName} ?"
+
 msgid "Remove {label}"
 msgstr "Retirer {label}"
 
@@ -11928,6 +11940,9 @@ msgstr "Supprimer {repo} ? Tous les plugins synchronisés depuis ce dépôt sont
 
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "Retirer #{prNumber} de la file de fusion ?"
+
+msgid "Remove account"
+msgstr "Retirer le compte"
 
 msgid "Remove attachment"
 msgstr "Retirer la pièce jointe"
@@ -14839,6 +14854,9 @@ msgstr "Le nom s’affiche dans la barre latérale."
 msgid "The network connection changed"
 msgstr "La connexion réseau a changé"
 
+msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
+msgstr "Le nombre affiché dans la barre latérale et le Dock. Si seuls des groupes ont de nouveaux messages, un point s'affiche à la place. WhatsApp compte les discussions en sourdine comme des groupes, sans point."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Le service hôte Organon pour {organization} s'est arrêté de façon inattendue ({cause}) et n'a pas pu être redémarré automatiquement."
 
@@ -15108,6 +15126,9 @@ msgstr "Ceci est le tout début du canal {name}."
 
 msgid "This issue link is invalid."
 msgstr "Ce lien d'issue est invalide."
+
+msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
+msgstr "Cela vous déconnecte de ce compte, supprime d'Organon sa connexion, ses cookies et ses données en cache, et le retire de Messages. Vos discussions restent sur votre téléphone et dans votre compte."
 
 msgid "This looks like a binary file. Opening it as text may show garbled output or freeze the editor for large files."
 msgstr "Ce fichier semble binaire. L'ouvrir comme du texte peut afficher une sortie illisible ou figer l'éditeur pour les gros fichiers."
@@ -16387,9 +16408,6 @@ msgstr "Que construisons-nous ensuite ?"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "Ce que le rôle apprend est conservé d'une session à l'autre. La mémoire local et project se trouve dans le dossier .claude de chaque projet."
-
-msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
-msgstr "Ce que comptent la barre latérale et le Dock. WhatsApp compte les discussions en sourdine comme des groupes."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Ce à quoi ils se rapportaient ne figure plus sur la page, ils n’ont donc pas de repère."

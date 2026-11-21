@@ -2,19 +2,16 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@organon/ui/button";
 import { LuMessagesSquare } from "react-icons/lu";
 import { MessagesServiceIcon } from "renderer/components/MessagesServiceIcon";
-import type { MessagesInstanceKey } from "shared/messages/catalog";
 import {
-	type MessagesServiceSettings,
-	serviceDisplayName,
-	serviceKey,
-} from "shared/messages/settings";
+	MESSAGES_SERVICE_IDS,
+	MESSAGES_SERVICES,
+	type MessagesServiceId,
+} from "shared/messages/catalog";
 
 export function MessagesEmptyState({
-	services,
-	onEnable,
+	onAdd,
 }: {
-	services: MessagesServiceSettings[];
-	onEnable: (key: MessagesInstanceKey) => void;
+	onAdd: (id: MessagesServiceId) => void;
 }) {
 	const { t } = useLingui();
 	return (
@@ -34,16 +31,16 @@ export function MessagesEmptyState({
 					</Trans>
 				</p>
 				<div className="mt-2 flex w-full max-w-60 flex-col gap-2">
-					{services.map((service) => {
-						const name = serviceDisplayName(service);
+					{MESSAGES_SERVICE_IDS.map((id) => {
+						const name = MESSAGES_SERVICES[id].name;
 						return (
 							<Button
-								key={serviceKey(service)}
+								key={id}
 								variant="outline"
 								className="justify-start gap-2"
-								onClick={() => onEnable(serviceKey(service))}
+								onClick={() => onAdd(id)}
 							>
-								<MessagesServiceIcon service={service.id} className="size-4" />
+								<MessagesServiceIcon service={id} className="size-4" />
 								{t({ message: `Add ${name}` })}
 							</Button>
 						);

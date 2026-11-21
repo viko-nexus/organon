@@ -966,6 +966,9 @@ msgstr "{name} chce rozšířený přístup"
 msgid "{name}, {unread} unread"
 msgstr "{name}, nepřečtené: {unread}"
 
+msgid "{name}, new group messages"
+msgstr "{name}, nové zprávy ve skupinách"
+
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {Zadejte alespoň jednu osobu, nebo zvolte {choice}.} sender {Zadejte alespoň jednoho odesílatele, nebo zvolte {choice}.} other {Zadejte alespoň jednu položku, nebo zvolte {choice}.}}"
 
@@ -2043,6 +2046,9 @@ msgstr "Ročně {date} v {time}"
 
 msgid "Anonymous Assembler"
 msgstr "Anonymní montér"
+
+msgid "Another {name} account"
+msgstr "Další účet {name}"
 
 msgid "Another AI assistant"
 msgstr "Jiný AI asistent"
@@ -5597,8 +5603,8 @@ msgstr "Koncept"
 msgid "Draft opened"
 msgstr "Otevřen koncept"
 
-msgid "Drag a service to change its place in the list."
-msgstr "Přetažením služby změníte její pořadí v seznamu."
+msgid "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
+msgstr "Přetažením služby změníte její pořadí v seznamu. Každá služba může mít až {maxAccounts} účtů."
 
 msgid "Drag to reorder"
 msgstr "Přetažením změníte pořadí"
@@ -8819,6 +8825,9 @@ msgstr "Zprávy s těmito slovy vás upozorní jako zmínka. Oddělte je čárka
 msgid "Messages, {messagesUnread} unread"
 msgstr "Zprávy, nepřečtené: {messagesUnread}"
 
+msgid "Messages, new group messages"
+msgstr "Zprávy, nové zprávy ve skupinách"
+
 msgid "Microphone"
 msgstr "Mikrofon"
 
@@ -11911,6 +11920,9 @@ msgstr "Odebrat"
 msgid "Remove {0}"
 msgstr "Odebrat {0}"
 
+msgid "Remove {defaultName}?"
+msgstr "Odebrat {defaultName}?"
+
 msgid "Remove {label}"
 msgstr "Odebrat {label}"
 
@@ -11928,6 +11940,9 @@ msgstr "Odebrat {repo}? Všechny pluginy z něj synchronizované budou odebrány
 
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "Odebrat #{prNumber} z fronty sloučení?"
+
+msgid "Remove account"
+msgstr "Odebrat účet"
 
 msgid "Remove attachment"
 msgstr "Odebrat přílohu"
@@ -14839,6 +14854,9 @@ msgstr "Název se zobrazuje v postranním panelu."
 msgid "The network connection changed"
 msgstr "Síťové připojení se změnilo"
 
+msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
+msgstr "Číslo v postranním panelu a v Docku. Když jsou nové zprávy jen ve skupinách, zobrazí se místo něj tečka. WhatsApp počítá ztlumené chaty jako skupiny, bez tečky."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Host service Organon pro {organization} se nečekaně zastavila ({cause}) a nešlo ji automaticky restartovat."
 
@@ -15108,6 +15126,9 @@ msgstr "Toto je úplný začátek kanálu {name}."
 
 msgid "This issue link is invalid."
 msgstr "Tento odkaz na issue je neplatný."
+
+msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
+msgstr "Tímto se z účtu odhlásíte, z Organonu se smažou jeho přihlášení, soubory cookie a data v mezipaměti a účet se odebere ze Zpráv. Vaše chaty zůstanou v telefonu a ve vašem účtu."
 
 msgid "This looks like a binary file. Opening it as text may show garbled output or freeze the editor for large files."
 msgstr "Vypadá to na binární soubor. Otevření jako text může zobrazit nesmyslný výstup nebo u velkých souborů zamrznout editor."
@@ -16387,9 +16408,6 @@ msgstr "Co postavíme dál?"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "Co se role naučí, zůstává mezi relacemi. Paměť local a project je ve složce .claude každého projektu."
-
-msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
-msgstr "Co se počítá v postranním panelu a v Docku. WhatsApp počítá ztlumené chaty jako skupiny."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "To, k čemu byly napsané, už na stránce není, takže nemají značku."

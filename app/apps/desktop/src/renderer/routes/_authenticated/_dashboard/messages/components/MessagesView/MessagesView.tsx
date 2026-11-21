@@ -8,7 +8,10 @@ import { useMessagesSettings } from "renderer/hooks/useMessagesSettings";
 import { messagesServiceActions } from "renderer/lib/messages";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
 import { useMessagesRuntimeStore } from "renderer/stores/messages-runtime";
-import type { MessagesInstanceKey } from "shared/messages/catalog";
+import type {
+	MessagesInstanceKey,
+	MessagesServiceId,
+} from "shared/messages/catalog";
 import { serviceDisplayName, serviceKey } from "shared/messages/settings";
 import { selectMessagesService } from "../../utils/selectMessagesService";
 import { MessagesEmptyState } from "../MessagesEmptyState";
@@ -24,7 +27,7 @@ export function MessagesView({
 }) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
-	const { settings, isLoaded, updateService } = useMessagesSettings();
+	const { settings, isLoaded, addAccount } = useMessagesSettings();
 	const isOwner = useMessagesRuntimeStore((state) => state.isOwner);
 	const selectedKey = selectMessagesService(
 		settings.services,
@@ -41,9 +44,9 @@ export function MessagesView({
 
 	const select = (key: MessagesInstanceKey) =>
 		void navigate({ to: "/messages", search: { service: key } });
-	const enable = (key: MessagesInstanceKey) => {
-		updateService(key, { enabled: true });
-		select(key);
+	const add = (id: MessagesServiceId) => {
+		const key = addAccount(id);
+		if (key) select(key);
 	};
 
 	return (
@@ -89,7 +92,7 @@ export function MessagesView({
 					<Trans>Messages is open in another Organon window.</Trans>
 				</div>
 			) : !selected || !selectedKey ? (
-				<MessagesEmptyState services={settings.services} onEnable={enable} />
+				<MessagesEmptyState onAdd={add} />
 			) : (
 				<div className="flex min-h-0 flex-1 border-t border-border">
 					<MessagesServiceStrip
@@ -97,7 +100,7 @@ export function MessagesView({
 						selectedKey={selectedKey}
 						badgeScope={settings.badgeScope}
 						onSelect={select}
-						onEnable={enable}
+						onAdd={add}
 					/>
 					<MessagesServiceFrame key={selectedKey} service={selected} />
 				</div>

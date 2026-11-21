@@ -5,11 +5,12 @@ export function notificationContent(
 	service: MessagesServiceSettings,
 	notification: MessagesNotificationReport,
 	labels: { serviceName: string; hiddenBody: string },
-): { title: string; body: string; silent: boolean } | null {
+): { title: string; subtitle?: string; body: string; silent: boolean } | null {
 	if (!service.enabled || !service.notifications) return null;
 	return service.showPreview
 		? {
 				title: notification.title || labels.serviceName,
+				subtitle: labels.serviceName,
 				body: notification.body,
 				silent: !service.sound,
 			}

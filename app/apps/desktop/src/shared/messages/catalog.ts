@@ -10,7 +10,12 @@ export interface MessagesServiceDefinition {
 	id: MessagesServiceId;
 	name: string;
 	url: string;
+	/** Its recipe reports muted chats, not groups, as indirect messages. */
+	mutedAsIndirect: boolean;
 }
+
+/** Signed-in accounts per service; each one is a page in memory while awake. */
+export const MESSAGES_MAX_ACCOUNTS = 5;
 
 export const MESSAGES_SERVICES: Record<
 	MessagesServiceId,
@@ -20,16 +25,19 @@ export const MESSAGES_SERVICES: Record<
 		id: "whatsapp",
 		name: "WhatsApp",
 		url: "https://web.whatsapp.com/",
+		mutedAsIndirect: true,
 	},
 	telegram: {
 		id: "telegram",
 		name: "Telegram",
 		url: "https://web.telegram.org/",
+		mutedAsIndirect: false,
 	},
 	googlechat: {
 		id: "googlechat",
 		name: "Google Chat",
 		url: "https://chat.google.com/",
+		mutedAsIndirect: false,
 	},
 };
 

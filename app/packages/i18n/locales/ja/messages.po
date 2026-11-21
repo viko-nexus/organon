@@ -966,6 +966,9 @@ msgstr "{name} がより多くのアクセスを求めています"
 msgid "{name}, {unread} unread"
 msgstr "{name}、未読 {unread} 件"
 
+msgid "{name}, new group messages"
+msgstr "{name}、グループに新着メッセージ"
+
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {人を1人以上指定するか、{choice}を選択してください。} sender {送信者を1人以上指定するか、{choice}を選択してください。} other {項目を1つ以上指定するか、{choice}を選択してください。}}"
 
@@ -2043,6 +2046,9 @@ msgstr "毎年{date} {time}"
 
 msgid "Anonymous Assembler"
 msgstr "匿名の組立工"
+
+msgid "Another {name} account"
+msgstr "別の {name} アカウント"
 
 msgid "Another AI assistant"
 msgstr "その他の AI アシスタント"
@@ -5597,8 +5603,8 @@ msgstr "ドラフト"
 msgid "Draft opened"
 msgstr "ドラフト作成"
 
-msgid "Drag a service to change its place in the list."
-msgstr "サービスをドラッグすると、リスト内の順番を変更できます。"
+msgid "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
+msgstr "サービスをドラッグすると、リスト内の順番を変更できます。各サービスには最大 {maxAccounts} 個のアカウントを追加できます。"
 
 msgid "Drag to reorder"
 msgstr "ドラッグして並べ替え"
@@ -8819,6 +8825,9 @@ msgstr "これらの語句を含むメッセージはメンションと同様に
 msgid "Messages, {messagesUnread} unread"
 msgstr "メッセージ、未読 {messagesUnread} 件"
 
+msgid "Messages, new group messages"
+msgstr "メッセージ、グループに新着メッセージ"
+
 msgid "Microphone"
 msgstr "マイク"
 
@@ -11911,6 +11920,9 @@ msgstr "削除"
 msgid "Remove {0}"
 msgstr "{0}を削除"
 
+msgid "Remove {defaultName}?"
+msgstr "{defaultName} を削除しますか？"
+
 msgid "Remove {label}"
 msgstr "{label}を削除"
 
@@ -11928,6 +11940,9 @@ msgstr "{repo} を削除しますか？このリポジトリから同期され�
 
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "#{prNumber} をマージキューから外しますか?"
+
+msgid "Remove account"
+msgstr "アカウントを削除"
 
 msgid "Remove attachment"
 msgstr "添付ファイルを削除"
@@ -14839,6 +14854,9 @@ msgstr "この名前はサイドバーに表示されます。"
 msgid "The network connection changed"
 msgstr "ネットワーク接続が変更されました"
 
+msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
+msgstr "サイドバーと Dock に表示する数です。新着がグループだけのときは、代わりに点を表示します。WhatsApp ではミュートしたチャットをグループとして数え、点は表示しません。"
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}のOrganonホストサービスが予期せず停止し ({cause})、自動的に再起動できませんでした。"
 
@@ -15108,6 +15126,9 @@ msgstr "ここが {name} チャンネルの始まりです。"
 
 msgid "This issue link is invalid."
 msgstr "このissueリンクは無効です。"
+
+msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
+msgstr "このアカウントからログアウトし、ログイン情報、Cookie、キャッシュデータを Organon から削除して、メッセージから取り除きます。チャットはスマートフォンとアカウントに残ります。"
 
 msgid "This looks like a binary file. Opening it as text may show garbled output or freeze the editor for large files."
 msgstr "バイナリファイルのようです。テキストとして開くと文字化けしたり、大きなファイルではエディタが固まる可能性があります。"
@@ -16387,9 +16408,6 @@ msgstr "次は何を作りますか?"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "ロールが学んだことはセッションをまたいで保持されます。local と project の記憶は各プロジェクトの .claude フォルダーにあります。"
-
-msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
-msgstr "サイドバーと Dock に表示する件数です。WhatsApp ではミュートしたチャットをグループとして数えます。"
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "これらが書かれた対象はページ上に存在しないため、ピンがありません。"

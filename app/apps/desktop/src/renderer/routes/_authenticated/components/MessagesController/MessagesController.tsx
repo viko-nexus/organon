@@ -12,7 +12,7 @@ import {
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { useMessagesRuntimeStore } from "renderer/stores/messages-runtime";
 import { serviceDisplayName, serviceKey } from "shared/messages/settings";
-import { totalUnread } from "shared/messages/unread";
+import { messagesBadgeState } from "shared/messages/unread";
 
 const TICK_MS = 10_000;
 const POLL_MS = 2_000;
@@ -133,7 +133,7 @@ export function MessagesController() {
 		return () => clearInterval(interval);
 	}, [isOwner, isLoaded, settings, shownKey]);
 
-	const unread = totalUnread(
+	const unread = messagesBadgeState(
 		settings,
 		Object.fromEntries(
 			Object.entries(instances).map(([key, runtime]) => [key, runtime.badge]),
@@ -142,9 +142,9 @@ export function MessagesController() {
 	useEffect(() => {
 		if (!isOwner) return;
 		void electronTrpcClient.messages.reportUnread
-			.mutate({ total: unread })
+			.mutate({ count: unread.count, dot: unread.dot })
 			.catch(() => {});
-	}, [isOwner, unread]);
+	}, [isOwner, unread.count, unread.dot]);
 
 	return null;
 }

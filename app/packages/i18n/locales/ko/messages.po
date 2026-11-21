@@ -966,6 +966,9 @@ msgstr "{name}에서 더 많은 접근 권한을 요청합니다"
 msgid "{name}, {unread} unread"
 msgstr "{name}, 읽지 않음 {unread}개"
 
+msgid "{name}, new group messages"
+msgstr "{name}, 새 그룹 메시지"
+
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {사람을 한 명 이상 지정하거나 {choice} 옵션을 선택하세요.} sender {발신자를 한 명 이상 지정하거나 {choice} 옵션을 선택하세요.} other {항목을 하나 이상 지정하거나 {choice} 옵션을 선택하세요.}}"
 
@@ -2043,6 +2046,9 @@ msgstr "매년 {date} {time}"
 
 msgid "Anonymous Assembler"
 msgstr "익명의 조립공"
+
+msgid "Another {name} account"
+msgstr "다른 {name} 계정"
 
 msgid "Another AI assistant"
 msgstr "다른 AI 어시스턴트"
@@ -5597,8 +5603,8 @@ msgstr "초안"
 msgid "Draft opened"
 msgstr "초안 열림"
 
-msgid "Drag a service to change its place in the list."
-msgstr "서비스를 드래그하여 목록에서 순서를 바꾸세요."
+msgid "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
+msgstr "서비스를 드래그하여 목록에서 순서를 바꾸세요. 서비스마다 계정을 최대 {maxAccounts}개까지 추가할 수 있습니다."
 
 msgid "Drag to reorder"
 msgstr "끌어서 순서 변경"
@@ -8819,6 +8825,9 @@ msgstr "이 단어가 포함된 메시지는 멘션처럼 알림을 보냅니다
 msgid "Messages, {messagesUnread} unread"
 msgstr "메시지, 읽지 않음 {messagesUnread}개"
 
+msgid "Messages, new group messages"
+msgstr "메시지, 새 그룹 메시지"
+
 msgid "Microphone"
 msgstr "마이크"
 
@@ -11911,6 +11920,9 @@ msgstr "제거"
 msgid "Remove {0}"
 msgstr "{0} 제거"
 
+msgid "Remove {defaultName}?"
+msgstr "{defaultName}을(를) 제거할까요?"
+
 msgid "Remove {label}"
 msgstr "{label} 제거"
 
@@ -11928,6 +11940,9 @@ msgstr "{repo}을(를) 제거할까요? 여기서 동기화된 모든 플러그�
 
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "#{prNumber}을(를) 머지 대기열에서 제거할까요?"
+
+msgid "Remove account"
+msgstr "계정 제거"
 
 msgid "Remove attachment"
 msgstr "첨부 파일 제거"
@@ -14839,6 +14854,9 @@ msgstr "이 이름은 사이드바에 표시됩니다."
 msgid "The network connection changed"
 msgstr "네트워크 연결이 바뀌었습니다"
 
+msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
+msgstr "사이드바와 Dock에 표시되는 숫자입니다. 그룹에만 새 메시지가 있으면 대신 점이 표시됩니다. WhatsApp은 음소거한 채팅을 그룹으로 세며 점을 표시하지 않습니다."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}의 Organon 호스트 서비스가 예기치 않게 중지되었으며({cause}) 자동으로 다시 시작하지 못했습니다."
 
@@ -15108,6 +15126,9 @@ msgstr "{name} 채널의 시작입니다."
 
 msgid "This issue link is invalid."
 msgstr "이 이슈 링크가 올바르지 않습니다."
+
+msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
+msgstr "이 계정에서 로그아웃하고, 로그인 정보, 쿠키, 캐시된 데이터를 Organon에서 삭제한 뒤 메시지에서 제거합니다. 채팅은 휴대폰과 계정에 그대로 남습니다."
 
 msgid "This looks like a binary file. Opening it as text may show garbled output or freeze the editor for large files."
 msgstr "바이너리 파일로 보입니다. 텍스트로 열면 깨진 내용이 표시되거나, 파일이 크면 에디터가 멈출 수 있습니다."
@@ -16387,9 +16408,6 @@ msgstr "다음으로 무엇을 만들까요?"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "역할이 배운 내용은 세션 간에 유지됩니다. local 및 project 기억은 각 프로젝트의 .claude 폴더에 있습니다."
-
-msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
-msgstr "사이드바와 Dock에 표시할 개수입니다. WhatsApp은 음소거한 채팅을 그룹으로 셉니다."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "작성 기준이 된 대상이 페이지에 더 이상 없어 핀이 없습니다."

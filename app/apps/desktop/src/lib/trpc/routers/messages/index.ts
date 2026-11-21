@@ -9,7 +9,10 @@ import {
 	prepareMessagesSession,
 	showMessagesNotification,
 } from "main/lib/messages";
-import { MESSAGES_SERVICE_IDS } from "shared/messages/catalog";
+import {
+	MESSAGES_MAX_ACCOUNTS,
+	MESSAGES_SERVICE_IDS,
+} from "shared/messages/catalog";
 import {
 	MESSAGES_MODES,
 	type MessagesSettings,
@@ -20,7 +23,7 @@ import { publicProcedure, router } from "../..";
 
 const serviceSchema = z.object({
 	id: z.enum(MESSAGES_SERVICE_IDS),
-	account: z.number().int().min(1),
+	account: z.number().int().min(1).max(MESSAGES_MAX_ACCOUNTS),
 	enabled: z.boolean(),
 	name: z.string().max(200).nullable(),
 	mode: z.enum(MESSAGES_MODES as [string, ...string[]]),
@@ -95,10 +98,10 @@ export const createMessagesRouter = () => {
 		}),
 
 		reportUnread: publicProcedure
-			.input(z.object({ total: z.number().int().min(0) }))
+			.input(z.object({ count: z.number().int().min(0), dot: z.boolean() }))
 			.mutation(({ ctx, input }) => {
 				if (ctx.senderWindow) {
-					messagesHub.reportUnread(ctx.senderWindow.id, input.total);
+					messagesHub.reportUnread(ctx.senderWindow.id, input);
 				}
 				return { ok: true as const };
 			}),
@@ -111,6 +114,7 @@ export const createMessagesRouter = () => {
 					key: z.string().min(1),
 					notificationId: z.number().int().nullable(),
 					title: z.string().max(300),
+					subtitle: z.string().max(300).optional(),
 					body: z.string().max(2000),
 					silent: z.boolean(),
 				}),

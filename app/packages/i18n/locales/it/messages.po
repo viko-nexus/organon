@@ -966,6 +966,9 @@ msgstr "{name} chiede più accesso"
 msgid "{name}, {unread} unread"
 msgstr "{name}, {unread} da leggere"
 
+msgid "{name}, new group messages"
+msgstr "{name}, nuovi messaggi nei gruppi"
+
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {Specifica almeno una persona, oppure scegli {choice}.} sender {Specifica almeno un mittente, oppure scegli {choice}.} other {Specifica almeno una voce, oppure scegli {choice}.}}"
 
@@ -2043,6 +2046,9 @@ msgstr "Ogni anno il {date} alle {time}"
 
 msgid "Anonymous Assembler"
 msgstr "Assemblatore Anonimo"
+
+msgid "Another {name} account"
+msgstr "Un altro account {name}"
 
 msgid "Another AI assistant"
 msgstr "Un altro assistente IA"
@@ -5597,8 +5603,8 @@ msgstr "Bozza"
 msgid "Draft opened"
 msgstr "Bozza aperta"
 
-msgid "Drag a service to change its place in the list."
-msgstr "Trascina un servizio per cambiarne la posizione nell'elenco."
+msgid "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
+msgstr "Trascina un servizio per cambiarne la posizione nell'elenco. Ogni servizio può avere fino a {maxAccounts} account."
 
 msgid "Drag to reorder"
 msgstr "Trascina per riordinare"
@@ -8819,6 +8825,9 @@ msgstr "I messaggi con queste parole ti notificano come una menzione. Separale c
 msgid "Messages, {messagesUnread} unread"
 msgstr "Messaggi, {messagesUnread} da leggere"
 
+msgid "Messages, new group messages"
+msgstr "Messaggi, nuovi messaggi nei gruppi"
+
 msgid "Microphone"
 msgstr "Microfono"
 
@@ -11911,6 +11920,9 @@ msgstr "Rimuovi"
 msgid "Remove {0}"
 msgstr "Rimuovi {0}"
 
+msgid "Remove {defaultName}?"
+msgstr "Rimuovere {defaultName}?"
+
 msgid "Remove {label}"
 msgstr "Rimuovi {label}"
 
@@ -11928,6 +11940,9 @@ msgstr "Rimuovere {repo}? Tutti i plugin sincronizzati da questo repository veng
 
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "Rimuovere #{prNumber} dalla coda di merge?"
+
+msgid "Remove account"
+msgstr "Rimuovi account"
 
 msgid "Remove attachment"
 msgstr "Rimuovi allegato"
@@ -14839,6 +14854,9 @@ msgstr "Il nome compare nella barra laterale."
 msgid "The network connection changed"
 msgstr "La connessione di rete è cambiata"
 
+msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
+msgstr "Il numero nella barra laterale e nel Dock. Se ci sono nuovi messaggi solo nei gruppi, compare un punto. WhatsApp conta le chat silenziate come gruppi, senza punto."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Il servizio host di Organon per {organization} si è arrestato in modo imprevisto ({cause}) e non è stato possibile riavviarlo automaticamente."
 
@@ -15108,6 +15126,9 @@ msgstr "Questo è l'inizio del canale {name}."
 
 msgid "This issue link is invalid."
 msgstr "Questo link alla issue non è valido."
+
+msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
+msgstr "Questa azione esce da questo account, elimina da Organon accesso, cookie e dati nella cache e lo rimuove da Messaggi. Le tue chat restano sul telefono e nel tuo account."
 
 msgid "This looks like a binary file. Opening it as text may show garbled output or freeze the editor for large files."
 msgstr "Sembra un file binario. Aprirlo come testo può mostrare output illeggibile o bloccare l'editor con file grandi."
@@ -16387,9 +16408,6 @@ msgstr "Cosa costruiamo adesso?"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "Ciò che il ruolo impara viene conservato tra le sessioni. La memoria local e project si trova nella cartella .claude di ogni progetto."
-
-msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
-msgstr "Cosa contano la barra laterale e il Dock. WhatsApp conta le chat silenziate come gruppi."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Ciò a cui si riferivano non è più nella pagina, quindi non hanno un segnaposto."

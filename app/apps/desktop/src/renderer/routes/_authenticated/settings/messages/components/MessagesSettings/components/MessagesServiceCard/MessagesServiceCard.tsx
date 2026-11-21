@@ -31,10 +31,11 @@ import { electronTrpc } from "renderer/lib/electron-trpc";
 import { messagesWebviews } from "renderer/lib/messages";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { useMessagesRuntimeStore } from "renderer/stores/messages-runtime";
-import { MESSAGES_SERVICES, messagesPartition } from "shared/messages/catalog";
+import { messagesPartition } from "shared/messages/catalog";
 import {
 	type MessagesMode,
 	type MessagesServiceSettings,
+	serviceDisplayName,
 	serviceKey,
 } from "shared/messages/settings";
 import { MessagesToggleRow } from "./components/MessagesToggleRow";
@@ -51,9 +52,10 @@ export function MessagesServiceCard({
 	wakeEveryMinutes: number;
 }) {
 	const { t } = useLingui();
-	const { updateService } = useMessagesSettings();
+	const { updateService, removeAccount } = useMessagesSettings();
 	const key = serviceKey(service);
-	const defaultName = MESSAGES_SERVICES[service.id].name;
+	const defaultName = serviceDisplayName({ ...service, name: null });
+	const isExtraAccount = service.account > 1;
 	const status = useMessagesRuntimeStore(
 		(state) => state.instances[key]?.status ?? "sleeping",
 	);
@@ -92,7 +94,8 @@ export function MessagesServiceCard({
 	const signOut = async () => {
 		messagesWebviews.unload(key);
 		useMessagesRuntimeStore.getState().forget(key);
-		updateService(key, { enabled: false });
+		if (isExtraAccount) removeAccount(key);
+		else updateService(key, { enabled: false });
 		await electronTrpcClient.messages.clearData.mutate({
 			partition: messagesPartition(service.id, service.account),
 		});
@@ -121,6 +124,60 @@ export function MessagesServiceCard({
 					: memoryMb !== null
 						? t({ message: `Active, ${memoryMb} MB` })
 						: t({ message: "Active" });
+
+	const signOutRow = (
+		<div className="flex justify-end">
+			<AlertDialog>
+				<AlertDialogTrigger asChild>
+					<Button variant="outline" size="sm">
+						{isExtraAccount ? (
+							<Trans>Remove account</Trans>
+						) : (
+							<Trans>Log out and delete data</Trans>
+						)}
+					</Button>
+				</AlertDialogTrigger>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							{isExtraAccount ? (
+								<Trans>Remove {defaultName}?</Trans>
+							) : (
+								<Trans>Log out of {defaultName}?</Trans>
+							)}
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							{isExtraAccount ? (
+								<Trans>
+									This logs out of this account, deletes its sign-in, cookies
+									and cached data from Organon, and removes it from Messages.
+									Your chats stay on your phone and your account.
+								</Trans>
+							) : (
+								<Trans>
+									This deletes the sign-in, cookies and cached data of this
+									service from Organon and turns it off. Your chats stay on your
+									phone and your account.
+								</Trans>
+							)}
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>
+							<Trans>Cancel</Trans>
+						</AlertDialogCancel>
+						<AlertDialogAction onClick={() => void signOut()}>
+							{isExtraAccount ? (
+								<Trans>Remove account</Trans>
+							) : (
+								<Trans>Log out and delete data</Trans>
+							)}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
+		</div>
+	);
 
 	return (
 		<div
@@ -168,6 +225,11 @@ export function MessagesServiceCard({
 					onCheckedChange={(enabled) => updateService(key, { enabled })}
 				/>
 			</div>
+			{!service.enabled && isExtraAccount && (
+				<div className="border-t border-border px-3 py-3 pl-10">
+					{signOutRow}
+				</div>
+			)}
 			{service.enabled && (
 				<div className="space-y-3 border-t border-border px-3 py-3 pl-10">
 					<div className="flex items-center justify-between gap-4">
@@ -218,37 +280,7 @@ export function MessagesServiceCard({
 						disabled={!service.notifications}
 						onChange={(showPreview) => updateService(key, { showPreview })}
 					/>
-					<div className="flex justify-end">
-						<AlertDialog>
-							<AlertDialogTrigger asChild>
-								<Button variant="outline" size="sm">
-									<Trans>Log out and delete data</Trans>
-								</Button>
-							</AlertDialogTrigger>
-							<AlertDialogContent>
-								<AlertDialogHeader>
-									<AlertDialogTitle>
-										<Trans>Log out of {defaultName}?</Trans>
-									</AlertDialogTitle>
-									<AlertDialogDescription>
-										<Trans>
-											This deletes the sign-in, cookies and cached data of this
-											service from Organon and turns it off. Your chats stay on
-											your phone and your account.
-										</Trans>
-									</AlertDialogDescription>
-								</AlertDialogHeader>
-								<AlertDialogFooter>
-									<AlertDialogCancel>
-										<Trans>Cancel</Trans>
-									</AlertDialogCancel>
-									<AlertDialogAction onClick={() => void signOut()}>
-										<Trans>Log out and delete data</Trans>
-									</AlertDialogAction>
-								</AlertDialogFooter>
-							</AlertDialogContent>
-						</AlertDialog>
-					</div>
+					{signOutRow}
 				</div>
 			)}
 		</div>

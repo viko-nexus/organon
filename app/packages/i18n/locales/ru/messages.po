@@ -966,6 +966,9 @@ msgstr "{name} запрашивает больше доступа"
 msgid "{name}, {unread} unread"
 msgstr "{name}, непрочитанных: {unread}"
 
+msgid "{name}, new group messages"
+msgstr "{name}, новые сообщения в группах"
+
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {Укажите хотя бы одного человека или выберите {choice}.} sender {Укажите хотя бы одного отправителя или выберите {choice}.} other {Укажите хотя бы одно значение или выберите {choice}.}}"
 
@@ -2043,6 +2046,9 @@ msgstr "Ежегодно {date} в {time}"
 
 msgid "Anonymous Assembler"
 msgstr "Анонимный сборщик"
+
+msgid "Another {name} account"
+msgstr "Ещё один аккаунт {name}"
 
 msgid "Another AI assistant"
 msgstr "Другой ИИ-ассистент"
@@ -5597,8 +5603,8 @@ msgstr "Черновик"
 msgid "Draft opened"
 msgstr "Открыт черновик"
 
-msgid "Drag a service to change its place in the list."
-msgstr "Перетащите сервис, чтобы изменить его место в списке."
+msgid "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
+msgstr "Перетащите сервис, чтобы изменить его место в списке. У каждого сервиса может быть до {maxAccounts} аккаунтов."
 
 msgid "Drag to reorder"
 msgstr "Перетащите, чтобы изменить порядок"
@@ -8819,6 +8825,9 @@ msgstr "Сообщения с этими словами уведомляют в�
 msgid "Messages, {messagesUnread} unread"
 msgstr "Сообщения, непрочитанных: {messagesUnread}"
 
+msgid "Messages, new group messages"
+msgstr "Сообщения, новые сообщения в группах"
+
 msgid "Microphone"
 msgstr "Микрофон"
 
@@ -11911,6 +11920,9 @@ msgstr "Удалить"
 msgid "Remove {0}"
 msgstr "Удалить {0}"
 
+msgid "Remove {defaultName}?"
+msgstr "Удалить {defaultName}?"
+
 msgid "Remove {label}"
 msgstr "Удалить {label}"
 
@@ -11928,6 +11940,9 @@ msgstr "Удалить {repo}? Все синхронизированные из 
 
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "Убрать #{prNumber} из очереди слияния?"
+
+msgid "Remove account"
+msgstr "Удалить аккаунт"
 
 msgid "Remove attachment"
 msgstr "Удалить вложение"
@@ -14839,6 +14854,9 @@ msgstr "Это имя отображается на боковой панели.
 msgid "The network connection changed"
 msgstr "Сетевое соединение изменилось"
 
+msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
+msgstr "Число на боковой панели и в Dock. Если новые сообщения есть только в группах, вместо числа появится точка. WhatsApp считает чаты без звука группами, без точки."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Служба хоста Organon для {organization} неожиданно остановилась ({cause}), и её не удалось перезапустить автоматически."
 
@@ -15108,6 +15126,9 @@ msgstr "Это самое начало канала {name}."
 
 msgid "This issue link is invalid."
 msgstr "Эта ссылка на задачу недействительна."
+
+msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
+msgstr "Это выполнит выход из аккаунта, удалит из Organon его вход, файлы cookie и кешированные данные и уберёт его из «Сообщений». Ваши чаты останутся на телефоне и в вашем аккаунте."
 
 msgid "This looks like a binary file. Opening it as text may show garbled output or freeze the editor for large files."
 msgstr "Похоже, это бинарный файл. Открытие его как текста может показать мусор или подвесить редактор на больших файлах."
@@ -16387,9 +16408,6 @@ msgstr "Что будем делать дальше?"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "То, чему научилась роль, сохраняется между сессиями. Память local и project хранится в папке .claude каждого проекта."
-
-msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
-msgstr "Что учитывают боковая панель и Dock. WhatsApp считает чаты без звука группами."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Того, к чему они были написаны, больше нет на странице, поэтому у них нет метки."

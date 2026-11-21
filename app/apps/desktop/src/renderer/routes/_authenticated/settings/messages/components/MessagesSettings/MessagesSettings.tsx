@@ -12,6 +12,13 @@ import {
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { Button } from "@organon/ui/button";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "@organon/ui/dropdown-menu";
 import {
 	Select,
 	SelectContent,
@@ -20,12 +27,20 @@ import {
 	SelectValue,
 } from "@organon/ui/select";
 import { Switch } from "@organon/ui/switch";
+import { LuPlus } from "react-icons/lu";
+import { MessagesServiceIcon } from "renderer/components/MessagesServiceIcon";
 import { useMessagesSettings } from "renderer/hooks/useMessagesSettings";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
 import {
+	MESSAGES_MAX_ACCOUNTS,
+	MESSAGES_SERVICE_IDS,
+	MESSAGES_SERVICES,
+} from "shared/messages/catalog";
+import {
 	type MessagesBadgeScope,
 	moveMessagesService,
+	nextAccountSlot,
 	serviceKey,
 } from "shared/messages/settings";
 import {
@@ -46,7 +61,8 @@ export function MessagesSettings({
 }) {
 	const { t } = useLingui();
 	const searchQuery = useSettingsSearchQuery();
-	const { settings, update } = useMessagesSettings();
+	const { settings, update, addAccount } = useMessagesSettings();
+	const maxAccounts = MESSAGES_MAX_ACCOUNTS;
 	const sensors = useSensors(
 		useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
 		useSensor(KeyboardSensor),
@@ -101,8 +117,9 @@ export function MessagesSettings({
 						title={t({ message: "Unread count" })}
 						description={
 							<Trans>
-								What the sidebar and the Dock count. WhatsApp counts muted chats
-								as groups.
+								The number in the sidebar and the Dock. When only groups have
+								new messages, a dot shows instead. WhatsApp counts muted chats
+								as groups, with no dot.
 							</Trans>
 						}
 					>
@@ -204,7 +221,10 @@ export function MessagesSettings({
 								/>
 							</h3>
 							<p className="text-xs text-muted-foreground">
-								<Trans>Drag a service to change its place in the list.</Trans>
+								<Trans>
+									Drag a service to change its place in the list. Each service
+									can have up to {maxAccounts} accounts.
+								</Trans>
 							</p>
 						</div>
 						<DndContext
@@ -228,6 +248,33 @@ export function MessagesSettings({
 								</div>
 							</SortableContext>
 						</DndContext>
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<Button variant="outline" size="sm" className="gap-1.5">
+									<LuPlus className="size-3.5" />
+									<Trans>Add account</Trans>
+								</Button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="start">
+								{MESSAGES_SERVICE_IDS.map((id) => {
+									const slot = nextAccountSlot(settings.services, id);
+									const name = MESSAGES_SERVICES[id].name;
+									return (
+										<DropdownMenuItem
+											key={id}
+											className="gap-2"
+											disabled={slot === "full"}
+											onSelect={() => addAccount(id)}
+										>
+											<MessagesServiceIcon service={id} className="size-4" />
+											{slot === "first"
+												? name
+												: t({ message: `Another ${name} account` })}
+										</DropdownMenuItem>
+									);
+								})}
+							</DropdownMenuContent>
+						</DropdownMenu>
 					</div>
 				)}
 			</div>

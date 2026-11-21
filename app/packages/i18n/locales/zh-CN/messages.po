@@ -966,6 +966,9 @@ msgstr "{name} 请求更多访问权限"
 msgid "{name}, {unread} unread"
 msgstr "{name}，{unread} 条未读"
 
+msgid "{name}, new group messages"
+msgstr "{name}，群组有新消息"
+
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {请至少指定一个人员，或选择{choice}。} sender {请至少指定一个发件人，或选择{choice}。} other {请至少指定一个条目，或选择{choice}。}}"
 
@@ -2043,6 +2046,9 @@ msgstr "每年{date}{time}"
 
 msgid "Anonymous Assembler"
 msgstr "匿名装配工"
+
+msgid "Another {name} account"
+msgstr "另一个 {name} 账号"
 
 msgid "Another AI assistant"
 msgstr "其他 AI 助手"
@@ -5597,8 +5603,8 @@ msgstr "草稿"
 msgid "Draft opened"
 msgstr "创建了草稿"
 
-msgid "Drag a service to change its place in the list."
-msgstr "拖动服务以更改其在列表中的位置。"
+msgid "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
+msgstr "拖动服务以更改其在列表中的位置。每个服务最多可添加 {maxAccounts} 个账号。"
 
 msgid "Drag to reorder"
 msgstr "拖动以重新排序"
@@ -8819,6 +8825,9 @@ msgstr "包含这些词的消息会像提及一样通知你。用逗号分隔。
 msgid "Messages, {messagesUnread} unread"
 msgstr "消息，{messagesUnread} 条未读"
 
+msgid "Messages, new group messages"
+msgstr "消息，群组有新消息"
+
 msgid "Microphone"
 msgstr "麦克风"
 
@@ -11911,6 +11920,9 @@ msgstr "移除"
 msgid "Remove {0}"
 msgstr "移除{0}"
 
+msgid "Remove {defaultName}?"
+msgstr "要移除 {defaultName} 吗？"
+
 msgid "Remove {label}"
 msgstr "移除 {label}"
 
@@ -11928,6 +11940,9 @@ msgstr "移除 {repo}？从中同步的所有插件都会从你的组织以及�
 
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "将 #{prNumber} 移出合并队列？"
+
+msgid "Remove account"
+msgstr "移除账号"
 
 msgid "Remove attachment"
 msgstr "移除附件"
@@ -14839,6 +14854,9 @@ msgstr "此名称显示在侧边栏中。"
 msgid "The network connection changed"
 msgstr "网络连接已变更"
 
+msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
+msgstr "侧边栏和程序坞中的数字。只有群组有新消息时，改为显示一个圆点。WhatsApp 将已静音的聊天计为群组，不显示圆点。"
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}的Organon主机服务意外停止（{cause}），且无法自动重启。"
 
@@ -15108,6 +15126,9 @@ msgstr "这是 {name} 频道的开端。"
 
 msgid "This issue link is invalid."
 msgstr "此议题链接无效。"
+
+msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
+msgstr "这会退出此账号，从 Organon 中删除它的登录信息、Cookie 和缓存数据，并将其从消息中移除。你的聊天记录仍保留在手机和账号中。"
 
 msgid "This looks like a binary file. Opening it as text may show garbled output or freeze the editor for large files."
 msgstr "这看起来是二进制文件。以文本方式打开可能显示乱码，文件较大时还可能让编辑器卡死。"
@@ -16387,9 +16408,6 @@ msgstr "接下来做点什么？"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "角色学到的内容会在会话之间保留。local 和 project 记忆位于每个项目的 .claude 文件夹中。"
-
-msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
-msgstr "侧边栏和程序坞的计数范围。WhatsApp 会将已静音的聊天计为群组。"
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "这些评论所针对的内容已不在页面上，因此没有标记。"

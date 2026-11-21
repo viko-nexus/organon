@@ -960,6 +960,9 @@ msgstr "{name} запитує більше доступу"
 msgid "{name}, {unread} unread"
 msgstr "{name}, непрочитаних: {unread}"
 
+msgid "{name}, new group messages"
+msgstr "{name}, нові повідомлення в групах"
+
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {Укажіть принаймні одну людину або виберіть {choice}.} sender {Укажіть принаймні одного відправника або виберіть {choice}.} other {Укажіть принаймні одне значення або виберіть {choice}.}}"
 
@@ -2037,6 +2040,9 @@ msgstr "Щороку {date} о {time}"
 
 msgid "Anonymous Assembler"
 msgstr "Анонімний асемблер"
+
+msgid "Another {name} account"
+msgstr "Ще один обліковий запис {name}"
 
 msgid "Another AI assistant"
 msgstr "Інший ШІ-асистент"
@@ -5591,8 +5597,8 @@ msgstr "Чернетка"
 msgid "Draft opened"
 msgstr "Відкрито чернетку"
 
-msgid "Drag a service to change its place in the list."
-msgstr "Перетягніть сервіс, щоб змінити його місце в списку."
+msgid "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
+msgstr "Перетягніть сервіс, щоб змінити його місце в списку. Кожен сервіс може мати до {maxAccounts} облікових записів."
 
 msgid "Drag to reorder"
 msgstr "Перетягніть, щоб змінити порядок"
@@ -8813,6 +8819,9 @@ msgstr "Повідомлення з цими словами сповіщатим
 msgid "Messages, {messagesUnread} unread"
 msgstr "Повідомлення, непрочитаних: {messagesUnread}"
 
+msgid "Messages, new group messages"
+msgstr "Повідомлення, нові повідомлення в групах"
+
 msgid "Microphone"
 msgstr "Мікрофон"
 
@@ -11905,6 +11914,9 @@ msgstr "Видалити"
 msgid "Remove {0}"
 msgstr "Видалити {0}"
 
+msgid "Remove {defaultName}?"
+msgstr "Видалити {defaultName}?"
+
 msgid "Remove {label}"
 msgstr "Видалити {label}"
 
@@ -11922,6 +11934,9 @@ msgstr "Прибрати {repo}? Усі плагіни, синхронізова
 
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "Прибрати #{prNumber} з черги злиття?"
+
+msgid "Remove account"
+msgstr "Видалити обліковий запис"
 
 msgid "Remove attachment"
 msgstr "Прибрати вкладення"
@@ -14833,6 +14848,9 @@ msgstr "Ця назва показується на бічній панелі."
 msgid "The network connection changed"
 msgstr "Мережеве з'єднання змінилося"
 
+msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
+msgstr "Число на бічній панелі та в Dock. Якщо нові повідомлення є лише в групах, замість числа з'являється крапка. WhatsApp вважає чати без звуку групами, без крапки."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Служба хоста Organon для {organization} неочікувано зупинилася ({cause}), і її не вдалося перезапустити автоматично."
 
@@ -15102,6 +15120,9 @@ msgstr "Звідси починається канал {name}."
 
 msgid "This issue link is invalid."
 msgstr "Це посилання на issue недійсне."
+
+msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
+msgstr "Це виконає вихід з облікового запису, видалить з Organon його вхід, файли cookie та кешовані дані й прибере його з «Повідомлень». Ваші чати залишаться в телефоні та у вашому обліковому записі."
 
 msgid "This looks like a binary file. Opening it as text may show garbled output or freeze the editor for large files."
 msgstr "Схоже, це бінарний файл. Якщо відкрити його як текст, вміст може відобразитися некоректно, а великі файли можуть спричинити зависання редактора."
@@ -16381,9 +16402,6 @@ msgstr "Що нам створити далі?"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "Те, чого навчилася роль, зберігається між сеансами. Пам'ять local і project зберігається в теці .claude кожного проєкту."
-
-msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
-msgstr "Що враховують бічна панель і Dock. WhatsApp вважає чати без звуку групами."
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Того, до чого їх було написано, більше немає на сторінці, тому вони не мають прив'язки."

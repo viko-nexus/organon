@@ -966,6 +966,9 @@ msgstr "{name} 要求更多存取權限"
 msgid "{name}, {unread} unread"
 msgstr "{name}，{unread} 則未讀"
 
+msgid "{name}, new group messages"
+msgstr "{name}，群組有新訊息"
+
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {請至少指定一個人員，或選擇{choice}。} sender {請至少指定一個寄件者，或選擇{choice}。} other {請至少指定一個項目，或選擇{choice}。}}"
 
@@ -2043,6 +2046,9 @@ msgstr "每年{date}{time}"
 
 msgid "Anonymous Assembler"
 msgstr "匿名組裝工"
+
+msgid "Another {name} account"
+msgstr "另一個 {name} 帳號"
 
 msgid "Another AI assistant"
 msgstr "其他 AI 助理"
@@ -5597,8 +5603,8 @@ msgstr "草稿"
 msgid "Draft opened"
 msgstr "建立了草稿"
 
-msgid "Drag a service to change its place in the list."
-msgstr "拖曳服務以變更其在清單中的位置。"
+msgid "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
+msgstr "拖曳服務以變更其在清單中的位置。每個服務最多可新增 {maxAccounts} 個帳號。"
 
 msgid "Drag to reorder"
 msgstr "拖曳以重新排序"
@@ -8819,6 +8825,9 @@ msgstr "包含這些字詞的訊息會像提及一樣通知你。請以逗號分
 msgid "Messages, {messagesUnread} unread"
 msgstr "訊息，{messagesUnread} 則未讀"
 
+msgid "Messages, new group messages"
+msgstr "訊息，群組有新訊息"
+
 msgid "Microphone"
 msgstr "麥克風"
 
@@ -11911,6 +11920,9 @@ msgstr "移除"
 msgid "Remove {0}"
 msgstr "移除{0}"
 
+msgid "Remove {defaultName}?"
+msgstr "要移除 {defaultName} 嗎？"
+
 msgid "Remove {label}"
 msgstr "移除 {label}"
 
@@ -11928,6 +11940,9 @@ msgstr "要移除 {repo} 嗎？從中同步的所有外掛都會從你的組織�
 
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "將 #{prNumber} 移出合併佇列？"
+
+msgid "Remove account"
+msgstr "移除帳號"
 
 msgid "Remove attachment"
 msgstr "移除附件"
@@ -14839,6 +14854,9 @@ msgstr "此名稱會顯示在側邊欄中。"
 msgid "The network connection changed"
 msgstr "網路連線已變更"
 
+msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
+msgstr "側邊欄和 Dock 中的數字。只有群組有新訊息時，改為顯示一個圓點。WhatsApp 將已靜音的聊天計為群組，不顯示圓點。"
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}的Organon主機服務意外停止（{cause}），且無法自動重啟。"
 
@@ -15108,6 +15126,9 @@ msgstr "這是 {name} 頻道的開端。"
 
 msgid "This issue link is invalid."
 msgstr "此議題連結無效。"
+
+msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
+msgstr "這會登出此帳號，從 Organon 中刪除它的登入資訊、Cookie 和快取資料，並將其從訊息中移除。你的聊天記錄仍保留在手機和帳號中。"
 
 msgid "This looks like a binary file. Opening it as text may show garbled output or freeze the editor for large files."
 msgstr "這看起來是二進位檔案。以文字方式開啟可能顯示亂碼，檔案較大時還可能讓編輯器卡死。"
@@ -16387,9 +16408,6 @@ msgstr "接下來做點什麼？"
 
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "角色學到的內容會在工作階段之間保留。local 和 project 記憶位於每個專案的 .claude 資料夾中。"
-
-msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
-msgstr "側邊欄和 Dock 的計數範圍。WhatsApp 會將已靜音的聊天計為群組。"
 
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "這些評論所針對的內容已不在頁面上，因此沒有標記。"

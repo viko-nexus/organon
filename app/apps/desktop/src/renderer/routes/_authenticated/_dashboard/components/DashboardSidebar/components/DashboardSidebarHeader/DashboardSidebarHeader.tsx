@@ -71,11 +71,13 @@ export function DashboardSidebarHeader({
 	const isPluginsEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.PLUGINS);
 	const { myFailedCount } = useFailedAutomations();
 	const { settings: messagesSettings } = useMessagesSettings();
-	const messagesUnread = useMessagesUnread();
+	const { count: messagesUnread, dot: messagesDot } = useMessagesUnread();
 	const messagesLabel =
 		messagesUnread > 0
 			? t({ message: `Messages, ${messagesUnread} unread` })
-			: t({ message: "Messages" });
+			: messagesDot
+				? t({ message: "Messages, new group messages" })
+				: t({ message: "Messages" });
 	const messagesCount = messagesUnread > 99 ? "99+" : String(messagesUnread);
 	const { data: isUsageInSidebarEnabled } =
 		electronTrpc.settings.getShowUsageInSidebar.useQuery();
@@ -282,6 +284,12 @@ export function DashboardSidebarHeader({
 										>
 											{messagesCount}
 										</span>
+									)}
+									{messagesUnread === 0 && messagesDot && (
+										<span
+											aria-hidden="true"
+											className="absolute top-1 right-1 size-1.5 rounded-full bg-red-500"
+										/>
 									)}
 								</button>
 							</TooltipTrigger>
@@ -569,6 +577,12 @@ export function DashboardSidebarHeader({
 						>
 							{messagesCount}
 						</span>
+					)}
+					{messagesUnread === 0 && messagesDot && (
+						<span
+							aria-hidden="true"
+							className="mr-1 size-2 rounded-full bg-red-500"
+						/>
 					)}
 				</button>
 			)}
