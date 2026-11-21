@@ -29,11 +29,11 @@ export function MessagesServiceFrame({
 	useEffect(() => {
 		const store = useMessagesRuntimeStore.getState();
 		store.setShownKey(key);
-		store.patch(key, { activeSince: Date.now() });
+		store.patch(key, { activeSince: Date.now(), backgroundWake: false });
 		return () => {
 			const current = useMessagesRuntimeStore.getState();
 			if (current.shownKey === key) current.setShownKey(null);
-			current.patch(key, { activeSince: Date.now() });
+			current.patch(key, { activeSince: Date.now(), backgroundWake: false });
 		};
 	}, [key]);
 

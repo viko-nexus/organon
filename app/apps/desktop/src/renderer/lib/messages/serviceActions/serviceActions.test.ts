@@ -1,4 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
+import { useMessagesRuntimeStore } from "renderer/stores/messages-runtime";
 import type { MessagesWebviews } from "../messagesWebviews";
 import { createServiceActions } from "./serviceActions";
 
@@ -56,5 +57,24 @@ describe("service actions", () => {
 		await actions.cleanCache("telegram-2");
 		await settle();
 		expect(calls).toEqual(["unload", "clean", "load"]);
+	});
+
+	test("a wake while the service is off screen counts as a background wake", async () => {
+		const store = useMessagesRuntimeStore.getState();
+		const { actions } = setup({ cacheBytes: 0, loaded: false });
+		store.setShownKey(null);
+		actions.wake("whatsapp-2");
+		expect(
+			useMessagesRuntimeStore.getState().instances["whatsapp-2"]
+				?.backgroundWake,
+		).toBe(true);
+		store.setShownKey("whatsapp-2");
+		actions.wake("whatsapp-2");
+		expect(
+			useMessagesRuntimeStore.getState().instances["whatsapp-2"]
+				?.backgroundWake,
+		).toBe(false);
+		store.setShownKey(null);
+		await settle();
 	});
 });

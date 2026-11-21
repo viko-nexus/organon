@@ -905,3 +905,42 @@ its star buttons are turned off.
   - Not yet checked: the owner's own server, which needs the owner's password.
 - **Leaderboard card:** removed from Usage. Its collapsed-state key is in `DEAD_KEYS`. The
   leaderboard section in Settings › Account and its auto-publish are unchanged.
+
+## D-47 · 2026-11-21 · Lighter background: Messages wakes briefly, caches, the usage worker and unwatched chat agents are bounded
+
+Asked for by the owner: Organon felt heavy. Measured with macOS `footprint` 10 minutes after start.
+CPU was low (about 1.7%); memory was the cost, about 2.4 GB in all:
+
+| Part | Memory |
+|---|---|
+| 4 Messages pages (3 WhatsApp, 1 Google Chat) | about 1,180 MB |
+| Main window | 311 MB |
+| host-service | 299 MB |
+| Main process | 243 MB |
+| Everything else | about 400 MB |
+
+- **Messages:** saver mode woke each service to check for messages, then kept it loaded for the
+  whole idle time (15 minutes in the owner's settings).
+  - **Fix:** a wake while the service is off screen now sleeps after 3 minutes
+    (`BACKGROUND_WAKE_MS`), or sooner if the idle time is shorter. Showing the service makes it
+    a normal wake again.
+  - The owner also set sleep after 5 minutes, waking every 60 minutes.
+- **Browser cache:** the browser panes' HTTP, code and Cache Storage caches had reached 623 MB
+  with no limit.
+  - **Fix:** they are cleared at start once over 300 MB, as Messages does. Sign-ins, cookies and
+    site data stay.
+- **Open chats:** each open chat kept its agent running until the chat was closed: the adapter
+  (about 65 MB) plus the `claude` process (217–256 MB), with nothing stopping it when idle.
+  - **Fix:** the host checks every minute and stops an agent that has rested for 10 minutes
+    (`UNWATCHED_AGENT_STOP_MS`) while no chat pane showed it. "Rested" means status `idle`, not
+    busy, nothing queued and no background tasks. "Shown" means a pane is subscribed to its
+    stream. The chat stays open.
+  - **Getting it back:** a pane that shows the chat again starts the agent itself, resuming the
+    same agent session. This path is in `AcpChatPane` and is the one used after a restart.
+    "Send to agent" into a stopped chat starts it again first (`continueSession`) and then sends.
+  - **Not tested live, at the owner's choice.** Covered by unit tests only. To check after
+    installing: leave a chat out of view for more than 10 minutes, see its `claude` process
+    end, then open the chat and send a message.
+- **Measured, not a problem:**
+  - **Main window JS:** heap 77 MB after GC in the dev app, localStorage 0.09 MB. These are not
+    the problem.

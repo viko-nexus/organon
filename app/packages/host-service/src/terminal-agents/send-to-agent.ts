@@ -1,5 +1,6 @@
 import type { ChatRuntime } from "@organon/chat-runtime";
 import { promptChatSession } from "../chat-v3/promptChatSession";
+import { createResolveCwd } from "../chat-v3/resolveCwd";
 import {
 	sendAgentMessage,
 	type TerminalSessionError,
@@ -53,6 +54,7 @@ export async function sendToAgent({
 			acquireDelivery:
 				input.acquireDelivery ?? (async () => ({ isValid: () => true })),
 			signal: input.signal ?? new AbortController().signal,
+			resolveCwd: createResolveCwd(input.db),
 		});
 	} catch (error) {
 		return {

@@ -148,6 +148,8 @@ export type ChatV3Mount = {
 	 * chats and those waiting to resume. Returns how many were deleted.
 	 */
 	purgeExpiredChats(now?: number): number;
+	/** Stops agents no chat pane has shown for a while; the chats stay open. */
+	stopUnwatchedAgents(): Promise<string[]>;
 	resumeClosedMidTurn(): Promise<number>;
 	keepClosedMidTurnPaused(): void;
 	dispose(): Promise<void>;
@@ -292,6 +294,9 @@ export function createChatV3Mount(options: {
 				keep: (sessionId) => waiting.has(sessionId),
 			});
 		},
+		// Nothing runs before the runtime is built, so there is nothing to stop.
+		stopUnwatchedAgents: () =>
+			built ? built.stopUnwatchedAgents() : Promise.resolve([]),
 		resumeClosedMidTurn: () => closedChats.resume(),
 		keepClosedMidTurnPaused: () => closedChats.keepPaused(),
 		recordUnfinished: () => {

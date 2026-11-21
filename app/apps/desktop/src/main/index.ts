@@ -53,6 +53,7 @@ import {
 	setupAutoUpdater,
 } from "./lib/auto-updater";
 import { startBrowserBridge } from "./lib/browser/browser-bridge";
+import { trimBrowserCache } from "./lib/browser/browser-cache";
 import { browserManager } from "./lib/browser/browser-manager";
 import { downloadManager } from "./lib/browser/download-manager";
 import {
@@ -592,6 +593,26 @@ if (!gotTheLock) {
 		preparePaneSessions();
 		initIncognitoSession();
 		initMessagesSessions();
+		// Before any browser pane opens: its download caches had grown to
+		// several hundred MB with no limit.
+		void trimBrowserCache({
+			partitionDir: path.join(
+				app.getPath("userData"),
+				"Partitions",
+				BROWSER_PARTITION.replace(/^persist:/, ""),
+			),
+			session: session.fromPartition(BROWSER_PARTITION),
+		})
+			.then(({ cleaned, cacheBytes }) => {
+				if (cleaned) {
+					console.log(
+						`[browser] cleared ${Math.round(cacheBytes / 1e6)} MB of cache`,
+					);
+				}
+			})
+			.catch((error: unknown) =>
+				console.warn("[browser] could not clear its cache", error),
+			);
 		initMail();
 		initNineRouter();
 		await loadWebviewBrowserExtension();

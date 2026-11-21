@@ -114,7 +114,9 @@ export function MessagesController() {
 		const tick = () => {
 			const store = useMessagesRuntimeStore.getState();
 			const now = Date.now();
-			if (shownKey) store.patch(shownKey, { activeSince: now });
+			if (shownKey) {
+				store.patch(shownKey, { activeSince: now, backgroundWake: false });
+			}
 			const plan = planRuntimeActions({
 				settings,
 				instances: useMessagesRuntimeStore.getState().instances,

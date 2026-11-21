@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { decideMessagesRuntime, type RuntimeInput } from "./runtime-policy";
+import {
+	BACKGROUND_WAKE_MS,
+	decideMessagesRuntime,
+	type RuntimeInput,
+} from "./runtime-policy";
 
 const MINUTE = 60_000;
 const base: RuntimeInput = {
@@ -10,6 +14,7 @@ const base: RuntimeInput = {
 	now: 100 * MINUTE,
 	activeSince: null,
 	sleptAt: null,
+	backgroundWake: false,
 	sleepAfterMs: 5 * MINUTE,
 	wakeEveryMs: 15 * MINUTE,
 };
@@ -86,5 +91,44 @@ describe("decideMessagesRuntime", () => {
 		expect(
 			decideMessagesRuntime({ ...sleeping, sleptAt: base.now - 15 * MINUTE }),
 		).toBe("load");
+	});
+
+	test("a background wake sleeps again once the badge is checked", () => {
+		expect(BACKGROUND_WAKE_MS).toBe(3 * MINUTE);
+		const woke = {
+			...base,
+			loaded: true,
+			backgroundWake: true,
+			sleepAfterMs: 15 * MINUTE,
+			activeSince: base.now - 2 * MINUTE,
+		};
+		expect(decideMessagesRuntime(woke)).toBe(null);
+		expect(
+			decideMessagesRuntime({ ...woke, activeSince: base.now - 3 * MINUTE }),
+		).toBe("sleep");
+	});
+
+	test("a shorter idle time still applies to a background wake", () => {
+		expect(
+			decideMessagesRuntime({
+				...base,
+				loaded: true,
+				backgroundWake: true,
+				sleepAfterMs: 1 * MINUTE,
+				activeSince: base.now - 1 * MINUTE,
+			}),
+		).toBe("sleep");
+	});
+
+	test("always-on services stay loaded after a background wake", () => {
+		expect(
+			decideMessagesRuntime({
+				...base,
+				mode: "always",
+				loaded: true,
+				backgroundWake: true,
+				activeSince: base.now - 60 * MINUTE,
+			}),
+		).toBe(null);
 	});
 });

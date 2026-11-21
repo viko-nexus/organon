@@ -47,8 +47,12 @@ export function createServiceActions(
 	) => {
 		const target = partitionOf(key);
 		if (!target) return;
-		const { patch } = useMessagesRuntimeStore.getState();
-		patch(key, { activeSince: Date.now(), sleptAt: null });
+		const { patch, shownKey } = useMessagesRuntimeStore.getState();
+		patch(key, {
+			activeSince: Date.now(),
+			sleptAt: null,
+			backgroundWake: shownKey !== key,
+		});
 		const cleanFirst = async () => {
 			if (autoCleanCacheMb === null || webviews.isLoaded(key)) return;
 			const cacheBytes = await storage.cacheBytes(target.partition);
