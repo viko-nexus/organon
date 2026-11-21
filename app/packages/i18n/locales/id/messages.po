@@ -355,10 +355,6 @@ msgstr "{0} → {1} tertunda"
 msgid "{0} actions"
 msgstr "Aksi {0}"
 
-#. placeholder {0}: formatTokens(belowGap > 0n ? belowGap : 0n)
-msgid "{0} behind you"
-msgstr "{0} di belakang Anda"
-
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "cabang {0}"
@@ -370,10 +366,6 @@ msgstr "{0} belum bisa masuk dengan cara ini."
 #. placeholder {0}: creator.name
 msgid "{0} created this channel on {created}."
 msgstr "{0} membuat saluran ini pada {created}."
-
-#. placeholder {0}: formatNumber(participants)
-msgid "{0} developers are ranked by agent usage. Your last 30 days are already counted, just hidden. Token counts and model names only, no repo names, file paths or prompts."
-msgstr "{0} developer diperingkat berdasarkan penggunaan agen. 30 hari terakhir Anda sudah dihitung, hanya disembunyikan. Hanya jumlah token dan nama model, tanpa nama repo, path file, atau prompt."
 
 #. placeholder {0}: displayName(name)
 #. placeholder {0}: variables.name
@@ -476,15 +468,6 @@ msgstr "{0} dipilih"
 #. placeholder {0}: move.name
 msgid "{0} stays where it was. If an agent was working, it may have been stopped."
 msgstr "{0} tetap di tempat semula. Jika ada agen yang sedang bekerja, agen itu mungkin telah dihentikan."
-
-#. placeholder {0}: formatTokens(aboveGap > 0n ? aboveGap : 0n)
-#. placeholder {1}: formatNumber(above.rank)
-msgid "{0} to pass #{1}"
-msgstr "{0} lagi untuk melewati #{1}"
-
-#. placeholder {0}: formatTokens(tokens)
-msgid "{0} tokens in the last 30 days. Publishing as <0>{handle}</0>."
-msgstr "{0} token dalam 30 hari terakhir. Dipublikasikan sebagai <0>{handle}</0>."
 
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} uninstalled"
@@ -1243,11 +1226,6 @@ msgstr "<0>{primaryFont}</0> tidak terpasang di sistem ini. Beralih ke font beri
 msgid "<0>{who}</0> reacted with {shortcode}"
 msgstr "<0>{who}</0> bereaksi dengan {shortcode}"
 
-#. placeholder {0}: formatNumber(rank)
-#. placeholder {1}: formatNumber(total)
-msgid "<0>#{0}</0> <1>of {1} on the leaderboard</1>"
-msgstr "<0>#{0}</0> <1>dari {1} di papan peringkat</1>"
-
 msgid "<0>~/.claude/.credentials.json</0> or an <1>apiKeyHelper</1>"
 msgstr "<0>~/.claude/.credentials.json</0> atau <1>apiKeyHelper</1>"
 
@@ -1314,6 +1292,15 @@ msgstr "6 bulan"
 
 msgid "7:1 (AAA)"
 msgstr "7:1 (AAA)"
+
+msgid "9Router did not accept the saved password."
+msgstr "9Router tidak menerima kata sandi yang tersimpan."
+
+msgid "9Router paused logins after failed attempts. Try again in {seconds} s."
+msgstr "9Router menjeda login setelah percobaan gagal. Coba lagi dalam {seconds} dtk."
+
+msgid "9Router server"
+msgstr "Server 9Router"
 
 msgid "A channel needs at least one admin"
 msgstr "Kanal memerlukan setidaknya satu admin"
@@ -1768,6 +1755,9 @@ msgstr "Menambahkan ke antrean…"
 msgid "Adding..."
 msgstr "Menambahkan..."
 
+msgid "Address"
+msgstr "Alamat"
+
 msgid "Address Unreachable"
 msgstr "Alamat Tak Terjangkau"
 
@@ -2100,9 +2090,6 @@ msgstr "Tahunan pada {date}"
 
 msgid "Annually on {date} at {time}"
 msgstr "Tahunan pada {date} pukul {time}"
-
-msgid "Anonymous Assembler"
-msgstr "Perakit Anonim"
 
 msgid "Another {name} account"
 msgstr "Akun {name} lain"
@@ -2842,9 +2829,6 @@ msgstr "Disertakan bersama aplikasi Organon di perangkat ini. Diperbarui bersama
 
 msgid "Business plan"
 msgstr "Paket Business"
-
-msgid "Button pusher"
-msgstr "Penekan tombol"
 
 msgid "Buy"
 msgstr "Beli"
@@ -4348,6 +4332,9 @@ msgstr "Tidak bisa menghubungi penyedia. Coba lagi."
 msgid "Could not reach the workspace host"
 msgstr "Tidak dapat menjangkau host workspace"
 
+msgid "Could not read {serverUrl}: {reason}"
+msgstr "Tidak dapat membaca {serverUrl}: {reason}"
+
 msgid "Could not read MCP servers."
 msgstr "Tidak bisa membaca server MCP."
 
@@ -5117,6 +5104,9 @@ msgstr "Gelap"
 
 msgid "Dark theme"
 msgstr "Tema gelap"
+
+msgid "Dashboard password"
+msgstr "Kata sandi dasbor"
 
 msgid "Date"
 msgstr "Tanggal"
@@ -5976,6 +5966,12 @@ msgstr "Masukkan bilangan bulat dari {minHours} sampai {maxHours} GB-jam."
 
 msgid "Enter new value"
 msgstr "Masukkan nilai baru"
+
+msgid "Enter password"
+msgstr "Masukkan kata sandi"
+
+msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
+msgstr "Masukkan kata sandi dasbor {serverUrl} untuk melihat kuota akun-akunnya."
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "Masukkan server dari halaman pengaturan penyedia email Anda."
@@ -7308,9 +7304,6 @@ msgstr "Hati"
 msgid "Help"
 msgstr "Bantuan"
 
-msgid "Henry Ford"
-msgstr "Henry Ford"
-
 #. placeholder {0}: project.name
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "\"{0}\" disembunyikan dari sidebar"
@@ -7320,9 +7313,6 @@ msgstr "Folder tersembunyi"
 
 msgid "Hidden from the sidebar"
 msgstr "Disembunyikan dari sidebar"
-
-msgid "Hidden until you join"
-msgstr "Tersembunyi sampai Anda bergabung"
 
 msgid "Hide"
 msgstr "Sembunyikan"
@@ -7748,9 +7738,6 @@ msgstr "Samaran"
 msgid "Incognito browser"
 msgstr "Browser samaran"
 
-msgid "Incognito Operator"
-msgstr "Operator Samaran"
-
 msgid "Increase Contrast"
 msgstr "Tingkatkan Kontras"
 
@@ -8147,9 +8134,6 @@ msgstr "Besar"
 msgid "Last 3 months"
 msgstr "3 bulan terakhir"
 
-msgid "last 30 days"
-msgstr "30 hari terakhir"
-
 msgid "Last 4 weeks"
 msgstr "4 minggu terakhir"
 
@@ -8235,9 +8219,6 @@ msgstr "Tata letak"
 
 msgid "Lead"
 msgstr "Pemimpin"
-
-msgid "Leaderboard settings"
-msgstr "Pengaturan papan peringkat"
 
 msgid "Leaf"
 msgstr "Daun"
@@ -9215,9 +9196,6 @@ msgstr "Kata kunci saya"
 msgid "My Tasks"
 msgstr "Tugas Saya"
 
-msgid "Mystery Machinist"
-msgstr "Masinis Misterius"
-
 msgid "Name"
 msgstr "Nama"
 
@@ -9245,9 +9223,6 @@ msgstr "Nama diperbarui!"
 
 msgid "Name, email, or team"
 msgstr "Nama, email, atau tim"
-
-msgid "Nameless Foreman"
-msgstr "Mandor Tanpa Nama"
 
 msgid "Namespace new branches for this project. Defaults to the host-wide Git setting."
 msgstr "Beri namespace untuk branch baru di proyek ini. Bawaannya mengikuti pengaturan Git seluruh host."
@@ -9516,6 +9491,9 @@ msgstr "Tidak ada login {0} di host ini. Masuk dan penggunaannya akan muncul di 
 
 msgid "No access to this host"
 msgstr "Tidak ada akses ke host ini"
+
+msgid "No accounts are logged in to this 9Router."
+msgstr "Tidak ada akun yang login ke 9Router ini."
 
 msgid "No active host"
 msgstr "Tidak ada host aktif"
@@ -10175,9 +10153,6 @@ msgstr "Tidak ada apa-apa di sini."
 msgid "Nothing needs a retry"
 msgstr "Tidak ada yang perlu dicoba ulang"
 
-msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
-msgstr "Belum ada yang dipublikasikan dalam 30 hari terakhir. Peringkat Anda muncul setelah penggunaan dari mesin ini tersinkron, dipublikasikan sebagai <0>{handle}</0>."
-
 msgid "Nothing to open yet. Send a message first."
 msgstr "Belum ada yang bisa dibuka. Kirim pesan dulu."
 
@@ -10229,10 +10204,6 @@ msgstr "Daftar bernomor"
 
 msgid "Objects"
 msgstr "Objek"
-
-#. placeholder {0}: formatNumber(participants)
-msgid "of {0}"
-msgstr "dari {0}"
 
 msgid "Off"
 msgstr "Mati"
@@ -10672,9 +10643,6 @@ msgstr "Buka issue di GitHub"
 msgid "Open issue in Linear"
 msgstr "Buka issue di Linear"
 
-msgid "Open leaderboard"
-msgstr "Buka papan peringkat"
-
 msgid "Open link"
 msgstr "Buka tautan"
 
@@ -10839,9 +10807,6 @@ msgstr "Membuka di antarmuka chat…"
 msgid "Opening pages"
 msgstr "Membuka halaman"
 
-msgid "Operator"
-msgstr "Operator"
-
 msgid "Option shortcuts may prevent typing special characters"
 msgstr "Pintasan Option bisa menghalangi pengetikan karakter khusus"
 
@@ -10961,6 +10926,9 @@ msgstr "Organon tidak menyimpan kredensial apa pun untuk {label} dan tidak menam
 
 msgid "Organon hooks"
 msgstr "Hook Organon"
+
+msgid "Organon logs in to this 9Router's dashboard to read the quota of the accounts in it. The password is kept in this Mac's keychain and sent only to this address."
+msgstr "Organon login ke dasbor 9Router ini untuk membaca kuota akun-akun di dalamnya. Kata sandi disimpan di keychain Mac ini dan hanya dikirim ke alamat ini."
 
 msgid "Organon may sign you back in after restart. Please try signing out again."
 msgstr "Organon mungkin memasukkan Anda lagi setelah mulai ulang. Silakan coba keluar sekali lagi."
@@ -11245,9 +11213,6 @@ msgstr "Paket pribadi"
 msgid "Personal to you"
 msgstr "Khusus untuk Anda"
 
-msgid "Phantom Forklift"
-msgstr "Forklift Hantu"
-
 msgid "Pick a different element"
 msgstr "Pilih elemen lain"
 
@@ -11336,9 +11301,6 @@ msgstr "Paket"
 
 msgid "Plant Floor"
 msgstr "Lantai pabrik"
-
-msgid "Plant Manager"
-msgstr "Manajer Pabrik"
 
 msgid "Platform"
 msgstr "Platform"
@@ -12013,9 +11975,6 @@ msgstr "Merah"
 msgid "Red/Green (Protanopia)"
 msgstr "Merah/Hijau (Protanopia)"
 
-msgid "Redacted Riveter"
-msgstr "Tukang Keling Tersensor"
-
 msgid "Redirecting..."
 msgstr "Mengalihkan..."
 
@@ -12030,6 +11989,9 @@ msgstr "Ref {ref} · Path {path}"
 
 msgid "Refresh"
 msgstr "Segarkan"
+
+msgid "Refresh 9Router usage"
+msgstr "Muat ulang pemakaian 9Router"
 
 msgid "Refresh GitHub issues"
 msgstr "Segarkan issue GitHub"
@@ -12774,9 +12736,6 @@ msgstr "Tampilkan di Finder"
 msgid "Reveal in sidebar"
 msgstr "Tampilkan di sidebar"
 
-msgid "Reveal my rank"
-msgstr "Tampilkan peringkat saya"
-
 msgid "Review"
 msgstr "Review"
 
@@ -13112,6 +13071,9 @@ msgstr "Disimpan untuk sesi Claude baru"
 msgid "Saved to Downloads"
 msgstr "Disimpan ke Downloads"
 
+msgid "Saved, leave empty to keep"
+msgstr "Tersimpan, kosongkan untuk mempertahankan"
+
 msgid "Saver"
 msgstr "Hemat"
 
@@ -13365,9 +13327,6 @@ msgstr "Mencari"
 msgid "Seats removed mid-cycle stay active until {0}."
 msgstr "Kursi yang dihapus di tengah siklus tetap aktif hingga {0}."
 
-msgid "Secret Shift Lead"
-msgstr "Ketua Shift Rahasia"
-
 msgid "Sections"
 msgstr "Bagian"
 
@@ -13376,9 +13335,6 @@ msgstr "Keamanan"
 
 msgid "See what it can do"
 msgstr "Lihat apa yang bisa dilakukannya"
-
-msgid "See where your last 30 days land on the public leaderboard. Token counts and model names only, no repo names, file paths or prompts."
-msgstr "Lihat posisi 30 hari terakhir Anda di papan peringkat publik. Hanya jumlah token dan nama model, tanpa nama repo, path file, atau prompt."
 
 #. placeholder {0}: automation.name
 msgid "Select {0}"
@@ -16102,9 +16058,6 @@ msgstr "Proyek Tidak Diketahui"
 msgid "Unknown user"
 msgstr "Pengguna tidak diketahui"
 
-msgid "Unknown Welder"
-msgstr "Tukang Las Tak Dikenal"
-
 msgid "Unknown workspace"
 msgstr "Workspace tidak dikenal"
 
@@ -16770,9 +16723,6 @@ msgstr "Ke mana badge port yang terdeteksi di sidebar terbuka saat diklik."
 msgid "Where did you hear about Organon?"
 msgstr "Di mana Anda tahu tentang Organon?"
 
-msgid "Where do you rank?"
-msgstr "Di peringkat berapa Anda?"
-
 msgid "Where the repository and new worktrees live on this host."
 msgstr "Di mana repositori dan worktree baru berada di host ini."
 
@@ -17092,9 +17042,6 @@ msgstr "Anda akan mengubah peran Anda dari {currentRoleName} menjadi {newRoleNam
 msgid "You're all set!"
 msgstr "Semua siap!"
 
-msgid "You're on the leaderboard, but not ranked yet"
-msgstr "Anda ada di papan peringkat, tetapi belum diperingkat"
-
 msgid "You're one of our most active users. Come help us build it."
 msgstr "Anda salah satu pengguna teraktif kami. Ayo bantu kami membangunnya."
 
@@ -17194,9 +17141,6 @@ msgstr "Paket Anda pindah ke {planName} pada {startDate}. Tidak ada tagihan hari
 msgid "Your prompt"
 msgstr "Prompt Anda"
 
-msgid "Your rank"
-msgstr "Peringkat Anda"
-
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Langganan Anda akan disesuaikan."
 
@@ -17205,9 +17149,6 @@ msgstr "Sesi terminal Anda tidak akan terganggu."
 
 msgid "Your terminals restarted"
 msgstr "Terminal Anda dimulai ulang"
-
-msgid "Your tokens"
-msgstr "Token Anda"
 
 msgid "Your v1 projects and workspaces are moving to the new Organon. They appear in the sidebar as each one is ready."
 msgstr "Proyek dan workspace v1 Anda sedang dipindahkan ke Organon yang baru. Semuanya muncul di sidebar begitu masing-masing siap."

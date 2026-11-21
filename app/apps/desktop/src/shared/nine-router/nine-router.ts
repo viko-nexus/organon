@@ -1,4 +1,5 @@
 import { getPresetById } from "@organon/shared/host-agent-presets";
+import { normalizeNineRouterServerUrl } from "./usage";
 
 /**
  * 9Router (github.com/decolua/9router) is a local proxy that sends Claude
@@ -22,11 +23,14 @@ export interface NineRouterSettings {
 	autoStart: boolean;
 	/** The 9Router provider was added once; a removed one is not added again. */
 	providerAdded: boolean;
+	/** The 9Router whose dashboard and quota Usage shows: this Mac's, or a server. */
+	serverUrl: string;
 }
 
 export const DEFAULT_NINE_ROUTER_SETTINGS: NineRouterSettings = Object.freeze({
 	autoStart: true,
 	providerAdded: false,
+	serverUrl: NINE_ROUTER_URL,
 });
 
 export function normalizeNineRouterSettings(raw: unknown): NineRouterSettings {
@@ -39,6 +43,10 @@ export function normalizeNineRouterSettings(raw: unknown): NineRouterSettings {
 				? value.autoStart
 				: DEFAULT_NINE_ROUTER_SETTINGS.autoStart,
 		providerAdded: value.providerAdded === true,
+		serverUrl:
+			(typeof value.serverUrl === "string" &&
+				normalizeNineRouterServerUrl(value.serverUrl)) ||
+			DEFAULT_NINE_ROUTER_SETTINGS.serverUrl,
 	};
 }
 

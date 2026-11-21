@@ -355,10 +355,6 @@ msgstr "{0} → {1} đang chờ"
 msgid "{0} actions"
 msgstr "Hành động {0}"
 
-#. placeholder {0}: formatTokens(belowGap > 0n ? belowGap : 0n)
-msgid "{0} behind you"
-msgstr "{0} phía sau bạn"
-
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "nhánh {0}"
@@ -370,10 +366,6 @@ msgstr "{0} chưa thể đăng nhập theo cách này."
 #. placeholder {0}: creator.name
 msgid "{0} created this channel on {created}."
 msgstr "{0} đã tạo kênh này vào {created}."
-
-#. placeholder {0}: formatNumber(participants)
-msgid "{0} developers are ranked by agent usage. Your last 30 days are already counted, just hidden. Token counts and model names only, no repo names, file paths or prompts."
-msgstr "{0} nhà phát triển được xếp hạng theo mức dùng agent. 30 ngày qua của bạn đã được tính, chỉ là đang ẩn. Chỉ số lượng token và tên mô hình, không có tên repo, đường dẫn tệp hay prompt."
 
 #. placeholder {0}: displayName(name)
 #. placeholder {0}: variables.name
@@ -476,15 +468,6 @@ msgstr "Đã chọn {0}"
 #. placeholder {0}: move.name
 msgid "{0} stays where it was. If an agent was working, it may have been stopped."
 msgstr "{0} vẫn ở nguyên chỗ cũ. Nếu agent đang làm việc, nó có thể đã bị dừng."
-
-#. placeholder {0}: formatTokens(aboveGap > 0n ? aboveGap : 0n)
-#. placeholder {1}: formatNumber(above.rank)
-msgid "{0} to pass #{1}"
-msgstr "{0} để vượt #{1}"
-
-#. placeholder {0}: formatTokens(tokens)
-msgid "{0} tokens in the last 30 days. Publishing as <0>{handle}</0>."
-msgstr "{0} token trong 30 ngày qua. Đang công khai dưới tên <0>{handle}</0>."
 
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} uninstalled"
@@ -1243,11 +1226,6 @@ msgstr "<0>{primaryFont}</0> chưa được cài trên hệ thống này. Đang 
 msgid "<0>{who}</0> reacted with {shortcode}"
 msgstr "<0>{who}</0> đã bày tỏ cảm xúc {shortcode}"
 
-#. placeholder {0}: formatNumber(rank)
-#. placeholder {1}: formatNumber(total)
-msgid "<0>#{0}</0> <1>of {1} on the leaderboard</1>"
-msgstr "<0>#{0}</0> <1>trên {1} trong bảng xếp hạng</1>"
-
 msgid "<0>~/.claude/.credentials.json</0> or an <1>apiKeyHelper</1>"
 msgstr "<0>~/.claude/.credentials.json</0> hoặc một <1>apiKeyHelper</1>"
 
@@ -1314,6 +1292,15 @@ msgstr "6 tháng"
 
 msgid "7:1 (AAA)"
 msgstr "7:1 (AAA)"
+
+msgid "9Router did not accept the saved password."
+msgstr "9Router không chấp nhận mật khẩu đã lưu."
+
+msgid "9Router paused logins after failed attempts. Try again in {seconds} s."
+msgstr "9Router đã tạm dừng đăng nhập sau các lần thử thất bại. Thử lại sau {seconds} giây."
+
+msgid "9Router server"
+msgstr "Máy chủ 9Router"
 
 msgid "A channel needs at least one admin"
 msgstr "Kênh cần có ít nhất một quản trị viên"
@@ -1768,6 +1755,9 @@ msgstr "Đang thêm vào hàng đợi…"
 msgid "Adding..."
 msgstr "Đang thêm..."
 
+msgid "Address"
+msgstr "Địa chỉ"
+
 msgid "Address Unreachable"
 msgstr "Không tới được địa chỉ"
 
@@ -2100,9 +2090,6 @@ msgstr "Hằng năm vào {date}"
 
 msgid "Annually on {date} at {time}"
 msgstr "Hằng năm vào {date} lúc {time}"
-
-msgid "Anonymous Assembler"
-msgstr "Thợ lắp ráp ẩn danh"
 
 msgid "Another {name} account"
 msgstr "Tài khoản {name} khác"
@@ -2842,9 +2829,6 @@ msgstr "Đi kèm với ứng dụng Organon trên thiết bị này. Cập nhậ
 
 msgid "Business plan"
 msgstr "Gói Business"
-
-msgid "Button pusher"
-msgstr "Người bấm nút"
 
 msgid "Buy"
 msgstr "Mua"
@@ -4348,6 +4332,9 @@ msgstr "Không kết nối được tới nhà cung cấp. Hãy thử lại."
 msgid "Could not reach the workspace host"
 msgstr "Không thể kết nối tới máy chủ workspace"
 
+msgid "Could not read {serverUrl}: {reason}"
+msgstr "Không thể đọc {serverUrl}: {reason}"
+
 msgid "Could not read MCP servers."
 msgstr "Không đọc được các server MCP."
 
@@ -5117,6 +5104,9 @@ msgstr "Tối"
 
 msgid "Dark theme"
 msgstr "Theme tối"
+
+msgid "Dashboard password"
+msgstr "Mật khẩu bảng điều khiển"
 
 msgid "Date"
 msgstr "Ngày"
@@ -5976,6 +5966,12 @@ msgstr "Nhập số nguyên từ {minHours} đến {maxHours} GB-giờ."
 
 msgid "Enter new value"
 msgstr "Nhập giá trị mới"
+
+msgid "Enter password"
+msgstr "Nhập mật khẩu"
+
+msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
+msgstr "Nhập mật khẩu bảng điều khiển của {serverUrl} để xem hạn mức các tài khoản."
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "Nhập các máy chủ từ trang cài đặt của nhà cung cấp email."
@@ -7308,9 +7304,6 @@ msgstr "Trái tim"
 msgid "Help"
 msgstr "Trợ giúp"
 
-msgid "Henry Ford"
-msgstr "Henry Ford"
-
 #. placeholder {0}: project.name
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "Đã ẩn \"{0}\" khỏi thanh bên"
@@ -7320,9 +7313,6 @@ msgstr "Thư mục đã ẩn"
 
 msgid "Hidden from the sidebar"
 msgstr "Đã ẩn khỏi thanh bên"
-
-msgid "Hidden until you join"
-msgstr "Ẩn cho đến khi bạn tham gia"
 
 msgid "Hide"
 msgstr "Ẩn"
@@ -7748,9 +7738,6 @@ msgstr "Ẩn danh"
 msgid "Incognito browser"
 msgstr "Trình duyệt ẩn danh"
 
-msgid "Incognito Operator"
-msgstr "Vận hành viên ẩn danh"
-
 msgid "Increase Contrast"
 msgstr "Tăng độ tương phản"
 
@@ -8147,9 +8134,6 @@ msgstr "Lớn"
 msgid "Last 3 months"
 msgstr "3 tháng qua"
 
-msgid "last 30 days"
-msgstr "30 ngày qua"
-
 msgid "Last 4 weeks"
 msgstr "4 tuần qua"
 
@@ -8235,9 +8219,6 @@ msgstr "Bố cục"
 
 msgid "Lead"
 msgstr "Người phụ trách"
-
-msgid "Leaderboard settings"
-msgstr "Cài đặt bảng xếp hạng"
 
 msgid "Leaf"
 msgstr "Chiếc lá"
@@ -9215,9 +9196,6 @@ msgstr "Từ khóa của tôi"
 msgid "My Tasks"
 msgstr "Tác vụ của tôi"
 
-msgid "Mystery Machinist"
-msgstr "Thợ máy bí ẩn"
-
 msgid "Name"
 msgstr "Tên"
 
@@ -9245,9 +9223,6 @@ msgstr "Đã cập nhật tên!"
 
 msgid "Name, email, or team"
 msgstr "Tên, email hoặc nhóm"
-
-msgid "Nameless Foreman"
-msgstr "Quản đốc vô danh"
 
 msgid "Namespace new branches for this project. Defaults to the host-wide Git setting."
 msgstr "Đặt không gian tên cho nhánh mới của dự án này. Mặc định theo cài đặt Git của toàn host."
@@ -9516,6 +9491,9 @@ msgstr "Chưa có lần đăng nhập {0} nào trên host này. Hãy đăng nh�
 
 msgid "No access to this host"
 msgstr "Không có quyền truy cập host này"
+
+msgid "No accounts are logged in to this 9Router."
+msgstr "Không có tài khoản nào đăng nhập vào 9Router này."
 
 msgid "No active host"
 msgstr "Không có host hoạt động"
@@ -10175,9 +10153,6 @@ msgstr "Không có gì ở đây."
 msgid "Nothing needs a retry"
 msgstr "Không có gì cần chạy lại"
 
-msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
-msgstr "Chưa có gì được công khai trong 30 ngày qua. Thứ hạng của bạn sẽ xuất hiện khi dữ liệu sử dụng từ máy này đồng bộ, công khai dưới tên <0>{handle}</0>."
-
 msgid "Nothing to open yet. Send a message first."
 msgstr "Chưa có gì để mở. Hãy gửi tin nhắn trước."
 
@@ -10229,10 +10204,6 @@ msgstr "Danh sách đánh số"
 
 msgid "Objects"
 msgstr "Đồ vật"
-
-#. placeholder {0}: formatNumber(participants)
-msgid "of {0}"
-msgstr "trên {0}"
 
 msgid "Off"
 msgstr "Tắt"
@@ -10672,9 +10643,6 @@ msgstr "Mở issue trong GitHub"
 msgid "Open issue in Linear"
 msgstr "Mở issue trong Linear"
 
-msgid "Open leaderboard"
-msgstr "Mở bảng xếp hạng"
-
 msgid "Open link"
 msgstr "Mở liên kết"
 
@@ -10839,9 +10807,6 @@ msgstr "Đang mở trong giao diện chat…"
 msgid "Opening pages"
 msgstr "Mở trang"
 
-msgid "Operator"
-msgstr "Người vận hành"
-
 msgid "Option shortcuts may prevent typing special characters"
 msgstr "Phím tắt Option có thể cản trở việc gõ ký tự đặc biệt"
 
@@ -10961,6 +10926,9 @@ msgstr "Organon không giữ thông tin xác thực nào cho {label} và không 
 
 msgid "Organon hooks"
 msgstr "Hook của Organon"
+
+msgid "Organon logs in to this 9Router's dashboard to read the quota of the accounts in it. The password is kept in this Mac's keychain and sent only to this address."
+msgstr "Organon đăng nhập vào bảng điều khiển của 9Router này để đọc hạn mức của các tài khoản. Mật khẩu được giữ trong Keychain của máy Mac này và chỉ gửi đến địa chỉ này."
 
 msgid "Organon may sign you back in after restart. Please try signing out again."
 msgstr "Organon có thể đăng nhập lại cho bạn sau khi khởi động lại. Vui lòng thử đăng xuất lần nữa."
@@ -11245,9 +11213,6 @@ msgstr "Gói cá nhân"
 msgid "Personal to you"
 msgstr "Riêng cho bạn"
 
-msgid "Phantom Forklift"
-msgstr "Xe nâng bóng ma"
-
 msgid "Pick a different element"
 msgstr "Chọn phần tử khác"
 
@@ -11336,9 +11301,6 @@ msgstr "Gói"
 
 msgid "Plant Floor"
 msgstr "Xưởng sản xuất"
-
-msgid "Plant Manager"
-msgstr "Quản đốc nhà máy"
 
 msgid "Platform"
 msgstr "Nền tảng"
@@ -12013,9 +11975,6 @@ msgstr "Đỏ"
 msgid "Red/Green (Protanopia)"
 msgstr "Đỏ/Xanh lục (Protanopia)"
 
-msgid "Redacted Riveter"
-msgstr "Thợ tán đinh giấu tên"
-
 msgid "Redirecting..."
 msgstr "Đang chuyển hướng..."
 
@@ -12030,6 +11989,9 @@ msgstr "Ref {ref} · Đường dẫn {path}"
 
 msgid "Refresh"
 msgstr "Làm mới"
+
+msgid "Refresh 9Router usage"
+msgstr "Làm mới mức sử dụng 9Router"
 
 msgid "Refresh GitHub issues"
 msgstr "Làm mới issue GitHub"
@@ -12774,9 +12736,6 @@ msgstr "Hiện trong Finder"
 msgid "Reveal in sidebar"
 msgstr "Hiện trong thanh bên"
 
-msgid "Reveal my rank"
-msgstr "Hiện thứ hạng của tôi"
-
 msgid "Review"
 msgstr "Review"
 
@@ -13112,6 +13071,9 @@ msgstr "Đã lưu cho các phiên Claude mới"
 msgid "Saved to Downloads"
 msgstr "Đã lưu vào Downloads"
 
+msgid "Saved, leave empty to keep"
+msgstr "Đã lưu, để trống để giữ nguyên"
+
 msgid "Saver"
 msgstr "Tiết kiệm"
 
@@ -13365,9 +13327,6 @@ msgstr "Đang tìm"
 msgid "Seats removed mid-cycle stay active until {0}."
 msgstr "Chỗ ngồi bị gỡ giữa chu kỳ vẫn hoạt động đến {0}."
 
-msgid "Secret Shift Lead"
-msgstr "Trưởng ca bí mật"
-
 msgid "Sections"
 msgstr "Các mục"
 
@@ -13376,9 +13335,6 @@ msgstr "Bảo mật"
 
 msgid "See what it can do"
 msgstr "Xem nó làm được gì"
-
-msgid "See where your last 30 days land on the public leaderboard. Token counts and model names only, no repo names, file paths or prompts."
-msgstr "Xem 30 ngày qua của bạn đứng ở đâu trên bảng xếp hạng công khai. Chỉ số lượng token và tên mô hình, không có tên repo, đường dẫn tệp hay prompt."
 
 #. placeholder {0}: automation.name
 msgid "Select {0}"
@@ -16102,9 +16058,6 @@ msgstr "Dự án không rõ"
 msgid "Unknown user"
 msgstr "Người dùng không xác định"
 
-msgid "Unknown Welder"
-msgstr "Thợ hàn vô danh"
-
 msgid "Unknown workspace"
 msgstr "Workspace không xác định"
 
@@ -16770,9 +16723,6 @@ msgstr "Nơi mở khi nhấp vào huy hiệu cổng phát hiện được ở th
 msgid "Where did you hear about Organon?"
 msgstr "Bạn biết đến Organon ở đâu?"
 
-msgid "Where do you rank?"
-msgstr "Bạn xếp hạng bao nhiêu?"
-
 msgid "Where the repository and new worktrees live on this host."
 msgstr "Nơi repository và các worktree mới nằm trên host này."
 
@@ -17092,9 +17042,6 @@ msgstr "Bạn sắp đổi vai trò của mình từ {currentRoleName} sang {new
 msgid "You're all set!"
 msgstr "Bạn đã sẵn sàng!"
 
-msgid "You're on the leaderboard, but not ranked yet"
-msgstr "Bạn đã có trên bảng xếp hạng, nhưng chưa được xếp hạng"
-
 msgid "You're one of our most active users. Come help us build it."
 msgstr "Bạn là một trong những người dùng tích cực nhất của chúng tôi. Hãy đến cùng xây dựng nó."
 
@@ -17194,9 +17141,6 @@ msgstr "Gói của bạn chuyển sang {planName} vào {startDate}. Hôm nay kh�
 msgid "Your prompt"
 msgstr "Prompt của bạn"
 
-msgid "Your rank"
-msgstr "Thứ hạng của bạn"
-
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Gói đăng ký của bạn sẽ được điều chỉnh tương ứng."
 
@@ -17205,9 +17149,6 @@ msgstr "Các phiên terminal của bạn sẽ không bị gián đoạn."
 
 msgid "Your terminals restarted"
 msgstr "Terminal của bạn đã khởi động lại"
-
-msgid "Your tokens"
-msgstr "Token của bạn"
 
 msgid "Your v1 projects and workspaces are moving to the new Organon. They appear in the sidebar as each one is ready."
 msgstr "Các dự án và workspace v1 của bạn đang được chuyển sang Organon mới. Chúng sẽ xuất hiện trong thanh bên khi từng mục sẵn sàng."

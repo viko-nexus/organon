@@ -36,6 +36,7 @@ import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { useRemoveUsageAccount } from "../../hooks/useRemoveUsageAccount";
 import { useRestartAgentSessions } from "../../hooks/useRestartAgentSessions";
 import { useSetDefaultUsageAccount } from "../../hooks/useSetDefaultUsageAccount";
+import { NineRouterUsageSection } from "../NineRouterUsageSection";
 import { UsageHistorySection } from "../UsageHistorySection";
 import type { SwitchSignInTarget } from "./components/AddAccountDialog";
 import { AddAccountDialog } from "./components/AddAccountDialog";
@@ -601,6 +602,8 @@ export function UsageView({
 					</section>
 				);
 			})}
+
+			<NineRouterUsageSection hideEmails={hideEmails} />
 
 			<RemoveAccountDialog
 				account={removeTarget}

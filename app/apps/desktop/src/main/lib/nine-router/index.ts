@@ -1,11 +1,18 @@
 import { spawn } from "node:child_process";
 import { accessSync, constants, mkdirSync, openSync } from "node:fs";
 import { delimiter, join } from "node:path";
-import { app } from "electron";
+import { app, safeStorage } from "electron";
 import { getShellEnvironment } from "lib/trpc/routers/utils/shell-env";
 import { NINE_ROUTER_URL } from "shared/nine-router";
 import { appState } from "../app-state";
+import { createMailSecrets } from "../mail/mail-secrets";
 import { createNineRouterService } from "./nine-router-service";
+import { createNineRouterUsageReader } from "./nine-router-usage";
+
+export type {
+	NineRouterAccountUsage,
+	NineRouterUsageResult,
+} from "./nine-router-usage";
 
 function findOnPath(name: string, path: string | undefined): string | null {
 	for (const dir of (path ?? "").split(delimiter)) {
@@ -62,3 +69,21 @@ export function initNineRouter(): void {
 	});
 	app.on("before-quit", () => nineRouter.stop());
 }
+
+/**
+ * 9Router dashboard passwords, encrypted with the OS keychain key and kept
+ * per server address, so a password is only ever sent to the server it was
+ * saved for.
+ */
+export const nineRouterPasswords = createMailSecrets({
+	file: () => join(app.getPath("userData"), "nine-router-secrets.json"),
+	encrypt: (plain) => safeStorage.encryptString(plain),
+	decrypt: (data) => safeStorage.decryptString(data),
+});
+
+export const nineRouterUsage = createNineRouterUsageReader({
+	fetch: (url, init) => fetch(url, init),
+	serverUrl: () => appState.data.nineRouterState.serverUrl,
+	password: () =>
+		nineRouterPasswords.get(appState.data.nineRouterState.serverUrl),
+});
