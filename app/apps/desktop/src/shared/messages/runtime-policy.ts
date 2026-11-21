@@ -12,11 +12,20 @@ export interface RuntimeInput {
 	activeSince: number | null;
 	/** When the service went to sleep in this run; null when it never slept. */
 	sleptAt: number | null;
+	/** It woke on its own, to check for messages, and was not shown since. */
+	backgroundWake: boolean;
 	sleepAfterMs: number;
 	wakeEveryMs: number;
 }
 
 export type RuntimeAction = "load" | "sleep" | null;
+
+/**
+ * How long a service that woke only to check for messages stays loaded: long
+ * enough to sync its unread count, without holding a few hundred MB for the
+ * whole idle time.
+ */
+export const BACKGROUND_WAKE_MS = 3 * 60_000;
 
 /** Port of Ferdium's ServicesStore._serviceMaintenance hibernation rules. */
 export function decideMessagesRuntime(input: RuntimeInput): RuntimeAction {
@@ -30,7 +39,10 @@ export function decideMessagesRuntime(input: RuntimeInput): RuntimeAction {
 		case "saver": {
 			if (input.loaded) {
 				const idleFor = input.now - (input.activeSince ?? input.now);
-				return idleFor >= input.sleepAfterMs ? "sleep" : null;
+				const stayFor = input.backgroundWake
+					? Math.min(input.sleepAfterMs, BACKGROUND_WAKE_MS)
+					: input.sleepAfterMs;
+				return idleFor >= stayFor ? "sleep" : null;
 			}
 			if (input.sleptAt === null) return "load";
 			return input.now - input.sleptAt >= input.wakeEveryMs ? "load" : null;

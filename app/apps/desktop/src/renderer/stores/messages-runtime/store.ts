@@ -16,6 +16,8 @@ export interface MessagesInstanceRuntime {
 	activeSince: number | null;
 	/** When it went to sleep in this run. */
 	sleptAt: number | null;
+	/** It woke on its own to check for messages and was not shown since. */
+	backgroundWake: boolean;
 	webContentsId: number | null;
 	/** The account's own photo as a small data URL. */
 	avatar: string | null;
@@ -27,6 +29,7 @@ export const EMPTY_MESSAGES_RUNTIME: MessagesInstanceRuntime = Object.freeze({
 	signedIn: null,
 	activeSince: null,
 	sleptAt: null,
+	backgroundWake: false,
 	webContentsId: null,
 	avatar: null,
 }) as MessagesInstanceRuntime;

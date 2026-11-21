@@ -27,6 +27,7 @@ export function planRuntimeActions(input: {
 			now: input.now,
 			activeSince: runtime?.activeSince ?? null,
 			sleptAt: runtime?.sleptAt ?? null,
+			backgroundWake: runtime?.backgroundWake ?? false,
 			sleepAfterMs: input.settings.sleepAfterMinutes * MINUTE,
 			wakeEveryMs: input.settings.wakeEveryMinutes * MINUTE,
 		});
