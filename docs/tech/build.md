@@ -24,6 +24,21 @@ bun run build:organon --install   # also copies it to /Applications/Organon.app
 - Your projects, workspaces and settings live in `~/.organon` and survive a rebuild. On first start
   after a build, new local database migrations run by themselves.
 
+## No build-machine paths in the app
+
+A build must not carry this Mac's home folder or user name to another machine.
+
+- Native modules ship without node-gyp's build files (Makefiles, `.mk`, `config.gypi`,
+  `gyp-mac-tool`, object files), set in
+  [runtime-dependencies.ts](../../app/apps/desktop/runtime-dependencies.ts).
+- After packing and before signing, every Mach-O file in `app.asar.unpacked` is stripped of
+  debug symbols (`strip -S`), whose debug map names source and object files by absolute path
+  ([scripts/strip-native-debug-info.ts](../../app/apps/desktop/scripts/strip-native-debug-info.ts)).
+- The bundled CLI names its generated commands module `commands/index.ts`, not its absolute path.
+- Check a build outside the repo, where no ignore rules apply:
+  `grep -r -a -l "$HOME" /Applications/Organon.app` must print nothing. Inside the repo, `rg`
+  skips git-ignored folders, so use `rg -uuu` or `grep`.
+
 ## Code signing
 
 Organon keeps secrets such as mail passwords encrypted with Electron's `safeStorage`, whose key is
