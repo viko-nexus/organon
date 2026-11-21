@@ -9,7 +9,12 @@ export interface ProjectFolder<P> {
 	key: string;
 	label: string;
 	isCollapsed: boolean;
+	/** Projects directly in this folder. */
 	projects: P[];
+	/** Subfolders, as on disk. */
+	folders: ProjectFolder<P>[];
+	/** 0 for a top-level folder. */
+	depth: number;
 }
 
 /** The directory that holds the repository, with `/` separators. */
@@ -30,10 +35,80 @@ export function folderLabel(key: string, displayName?: string | null): string {
 	return slash < 0 || slash === key.length - 1 ? key : key.slice(slash + 1);
 }
 
+const segmentsOf = (key: string): string[] =>
+	key === "/" ? [""] : key.split("/");
+
+const keyOf = (segments: string[]): string =>
+	segments.length === 1 && segments[0] === "" ? "/" : segments.join("/");
+
+const parentKey = (key: string): string | null => {
+	const segments = segmentsOf(key);
+	return segments.length > 1 ? keyOf(segments.slice(0, -1)) : null;
+};
+
+const isUnder = (key: string, base: string): boolean =>
+	base === "/"
+		? key !== "/" && key.startsWith("/")
+		: key.startsWith(`${base}/`);
+
 /**
- * Groups projects by the folder that holds their repository (decision D-16).
- * A project moved by hand goes to its assigned folder. Folders sort by label;
- * projects keep the order they were given. Projects with no path stay ungrouped.
+ * The folder the tree starts below. It is the deepest folder that holds every
+ * project folder, unless everything sits in one subfolder of it: then that
+ * subfolder is shown as the top folder, with the rest inside.
+ */
+function treeBase(keys: string[]): string | null {
+	if (keys.length === 0) return null;
+	const [first, ...rest] = keys.map(segmentsOf);
+	let common = first ?? [];
+	for (const segments of rest) {
+		let length = 0;
+		while (
+			length < common.length &&
+			length < segments.length &&
+			common[length] === segments[length]
+		) {
+			length++;
+		}
+		common = common.slice(0, length);
+	}
+	const base = keyOf(common.length > 0 ? common : [""]);
+	const topNames = new Set(
+		keys
+			.filter((key) => isUnder(key, base))
+			.map((key) => segmentsOf(key)[common.length]),
+	);
+	if (topNames.size >= 2) return base;
+	return parentKey(base) ?? base;
+}
+
+/**
+ * The area a folder belongs to: a top folder of a home directory
+ * (`/Users/me/Projects`, `/home/me/code`, `C:/Users/me/dev`), else the first
+ * folder of the path. Each area gets its own tree, so a project outside the
+ * projects folder does not push every other folder down a level.
+ */
+function areaOf(key: string): string {
+	const segments = segmentsOf(key);
+	const start = /^[A-Za-z]:$/.test(segments[0] ?? "") ? 1 : 0;
+	const named = segments.slice(start).filter((segment) => segment !== "");
+	const lead =
+		segments.length -
+		segments.slice(start).length +
+		(segments[start] === "" ? 1 : 0);
+	const isHome = /^(users|home)$/i.test(named[0] ?? "");
+	return keyOf(segments.slice(0, lead + (isHome ? 3 : 1)));
+}
+
+const byLabel = <P>(a: ProjectFolder<P>, b: ProjectFolder<P>) =>
+	a.label.localeCompare(b.label, undefined, { sensitivity: "base" }) ||
+	a.key.localeCompare(b.key);
+
+/**
+ * Groups projects into a tree of the folders that hold their repositories, as
+ * on disk (decisions D-16 and D-40). A project moved by hand goes to its
+ * assigned folder. Folders sort by label, subfolders come before projects, and
+ * projects keep the order they were given. Projects with no path stay
+ * ungrouped.
  */
 export function groupProjectsIntoFolders<
 	P extends { id: string; repoPath?: string | null },
@@ -46,32 +121,84 @@ export function groupProjectsIntoFolders<
 ): { folders: ProjectFolder<P>[]; ungrouped: P[] } {
 	const assignments = options.assignments ?? {};
 	const settings = options.settings ?? {};
-	const byKey = new Map<string, ProjectFolder<P>>();
 	const ungrouped: P[] = [];
+	const placed: Array<{ key: string; project: P }> = [];
 	for (const project of projects) {
 		const key =
 			assignments[project.id] ?? folderKeyForRepoPath(project.repoPath);
-		if (!key) {
-			ungrouped.push(project);
-			continue;
-		}
-		let folder = byKey.get(key);
-		if (!folder) {
-			const setting = settings[key];
-			folder = {
-				key,
-				label: folderLabel(key, setting?.displayName),
-				isCollapsed: setting?.isCollapsed ?? false,
-				projects: [],
-			};
-			byKey.set(key, folder);
-		}
-		folder.projects.push(project);
+		if (key) placed.push({ key, project });
+		else ungrouped.push(project);
 	}
-	const folders = [...byKey.values()].sort(
-		(a, b) =>
-			a.label.localeCompare(b.label, undefined, { sensitivity: "base" }) ||
-			a.key.localeCompare(b.key),
+
+	const keysByArea = new Map<string, string[]>();
+	for (const key of new Set(placed.map((item) => item.key))) {
+		const area = areaOf(key);
+		keysByArea.set(area, [...(keysByArea.get(area) ?? []), key]);
+	}
+	const bases = new Map(
+		[...keysByArea].map(([area, keys]) => [area, treeBase(keys)]),
 	);
-	return { folders, ungrouped };
+	const byKey = new Map<string, ProjectFolder<P>>();
+	const top: ProjectFolder<P>[] = [];
+	const folderFor = (key: string): ProjectFolder<P> => {
+		const existing = byKey.get(key);
+		if (existing) return existing;
+		const setting = settings[key];
+		const folder: ProjectFolder<P> = {
+			key,
+			label: folderLabel(key, setting?.displayName),
+			isCollapsed: setting?.isCollapsed ?? false,
+			projects: [],
+			folders: [],
+			depth: 0,
+		};
+		byKey.set(key, folder);
+		const parent = parentKey(key);
+		const base = bases.get(areaOf(key)) ?? null;
+		if (
+			base !== null &&
+			key !== base &&
+			parent !== null &&
+			parent !== base &&
+			isUnder(key, base)
+		) {
+			folderFor(parent).folders.push(folder);
+		} else {
+			top.push(folder);
+		}
+		return folder;
+	};
+	for (const { key, project } of placed) folderFor(key).projects.push(project);
+
+	const settle = (folders: ProjectFolder<P>[], depth: number) => {
+		folders.sort(byLabel);
+		for (const folder of folders) {
+			folder.depth = depth;
+			settle(folder.folders, depth + 1);
+		}
+	};
+	settle(top, 0);
+	return { folders: top, ungrouped };
+}
+
+/** Every folder in tree order, with its depth and the labels from the top. */
+export function flattenProjectFolders<P>(
+	folders: readonly ProjectFolder<P>[],
+	path: string[] = [],
+): Array<{ folder: ProjectFolder<P>; depth: number; path: string[] }> {
+	return folders.flatMap((folder) => {
+		const own = [...path, folder.label];
+		return [
+			{ folder, depth: folder.depth, path: own },
+			...flattenProjectFolders(folder.folders, own),
+		];
+	});
+}
+
+/** Projects of a folder and its subfolders, subfolders first. */
+export function projectsInFolderTree<P>(folder: ProjectFolder<P>): P[] {
+	return [
+		...folder.folders.flatMap((child) => projectsInFolderTree(child)),
+		...folder.projects,
+	];
 }

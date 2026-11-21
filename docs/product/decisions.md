@@ -724,3 +724,24 @@ Organon gets a "Mail" page for Gmail, Yahoo and email on the owner's own domain 
   folder list stacked every folder of both. The Mail page now has a strip like Messages (all
   inboxes, one avatar per account with its unread count, add account, settings), and the folder list
   shows only the chosen account.
+
+## D-40 · 2026-11-21 · Sidebar project folders nest as on disk; the icon rail shows one button per folder
+
+Changes D-16. Folders were named after each repository's direct parent, so `doa-sas/flowdealing`,
+`doa-sas/siprodev` and the others sat beside `doa-sas` instead of inside it
+([fd9108257](https://github.com/viko-nexus/organon/commit/fd9108257)).
+
+- Reason: the owner wants the tree to read like VS Code's explorer, and the many identical project
+  icons in the collapsed sidebar told the projects apart poorly. Chosen by the owner on 2026-11-21
+  over moving projects into one flat folder by hand.
+- Tree: folders follow the disk from the common projects folder down, with the folders in between
+  even when they hold no repository; subfolders come before projects. The common folder is worked
+  out per home area (`/Users/me/Projects`), so a project outside it, such as
+  `~/.organon/projects/demo`, does not push every other folder down a level
+  ([901a02870](https://github.com/viko-nexus/organon/commit/901a02870)). Saved names, collapsed
+  state and "Move to folder" keep working, because they are keyed by the folder's path.
+- With the owner's projects (read-only preview on 2026-11-21): Doa SAS holds Flowdealing,
+  Inventaset, Mankop and Siprodev, and ForecastInn holds Luxso Dashboard.
+- Icon rail: one button per top-level folder, with its initials, a colour from its path, and the
+  strongest agent status inside. Hovering shows its subfolders, projects and workspaces; a click on
+  a workspace opens it.

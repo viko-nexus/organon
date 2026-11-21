@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import {
+	flattenProjectFolders,
 	folderKeyForRepoPath,
 	folderLabel,
 	groupProjectsIntoFolders,
+	type ProjectFolder,
 } from "./groupProjectsIntoFolders";
 
 const project = (id: string, repoPath?: string) => ({ id, repoPath });
@@ -80,5 +82,115 @@ describe("groupProjectsIntoFolders", () => {
 		expect(folders.find((f) => f.key === "/p/doa-sas")?.isCollapsed).toBe(
 			false,
 		);
+	});
+});
+
+type Node = [string, string[], Node[]];
+const tree = <P extends { id: string }>(folders: ProjectFolder<P>[]): Node[] =>
+	folders.map((f) => [f.label, f.projects.map((p) => p.id), tree(f.folders)]);
+
+describe("groupProjectsIntoFolders as a tree", () => {
+	const disk = [
+		project("bali", "/p/doa-sas/perizinan-bali"),
+		project("flow", "/p/doa-sas/flowdealing/app"),
+		project("sipro-app", "/p/doa-sas/siprodev/siprodev-app"),
+		project("sipro-web", "/p/doa-sas/siprodev/siprodev-web"),
+		project("crm", "/p/forecastinn/forecast-crm"),
+		project("luxso", "/p/forecastinn/clients/luxso"),
+		project("rparfume", "/p/rparfume"),
+		project("organon", "/p/viko-nexus/organon"),
+	];
+
+	test("nests folders as they are on disk, subfolders before projects", () => {
+		const { folders } = groupProjectsIntoFolders(disk);
+		expect(tree(folders)).toEqual([
+			[
+				"doa-sas",
+				["bali"],
+				[
+					["flowdealing", ["flow"], []],
+					["siprodev", ["sipro-app", "sipro-web"], []],
+				],
+			],
+			["forecastinn", ["crm"], [["clients", ["luxso"], []]]],
+			["p", ["rparfume"], []],
+			["viko-nexus", ["organon"], []],
+		]);
+		const doaSas = folders[0];
+		expect(doaSas?.depth).toBe(0);
+		expect(doaSas?.folders[0]?.depth).toBe(1);
+	});
+
+	test("keeps names and collapsed state of nested folders", () => {
+		const { folders } = groupProjectsIntoFolders(disk, {
+			settings: {
+				"/p/forecastinn/clients": {
+					folderKey: "/p/forecastinn/clients",
+					displayName: "Luxso Dashboard",
+					isCollapsed: true,
+				},
+				"/p": { folderKey: "/p", displayName: "R Parfume", isCollapsed: false },
+			},
+		});
+		const forecast = folders.find((f) => f.key === "/p/forecastinn");
+		expect(forecast?.folders[0]?.label).toBe("Luxso Dashboard");
+		expect(forecast?.folders[0]?.isCollapsed).toBe(true);
+		expect(folders.map((f) => f.label)).toContain("R Parfume");
+	});
+
+	test("adds the folders in between that hold no project themselves", () => {
+		const { folders } = groupProjectsIntoFolders([
+			project("repo", "/p/acme/team/repo"),
+			project("x", "/p/other/x"),
+		]);
+		expect(tree(folders)).toEqual([
+			["acme", [], [["team", ["repo"], []]]],
+			["other", ["x"], []],
+		]);
+	});
+
+	test("with one organisation, its folder holds the others", () => {
+		const { folders } = groupProjectsIntoFolders([
+			project("bali", "/p/doa-sas/perizinan-bali"),
+			project("flow", "/p/doa-sas/flowdealing/app"),
+		]);
+		expect(tree(folders)).toEqual([
+			["doa-sas", ["bali"], [["flowdealing", ["flow"], []]]],
+		]);
+	});
+
+	test("a project outside the projects folder does not move the others", () => {
+		const { folders } = groupProjectsIntoFolders([
+			project("bali", "/Users/me/Projects/doa-sas/perizinan-bali"),
+			project("flow", "/Users/me/Projects/doa-sas/flowdealing/app"),
+			project("organon", "/Users/me/Projects/viko-nexus/organon"),
+			project("rparfume", "/Users/me/Projects/rparfume"),
+			project("demo", "/Users/me/.organon/projects/demo"),
+		]);
+		expect(tree(folders)).toEqual([
+			["doa-sas", ["bali"], [["flowdealing", ["flow"], []]]],
+			["projects", ["demo"], []],
+			["Projects", ["rparfume"], []],
+			["viko-nexus", ["organon"], []],
+		]);
+	});
+
+	test("lists every folder in tree order with its path, for menus", () => {
+		const { folders } = groupProjectsIntoFolders(disk);
+		expect(
+			flattenProjectFolders(folders).map(({ folder, depth, path }) => [
+				folder.key,
+				depth,
+				path.join(" / "),
+			]),
+		).toEqual([
+			["/p/doa-sas", 0, "doa-sas"],
+			["/p/doa-sas/flowdealing", 1, "doa-sas / flowdealing"],
+			["/p/doa-sas/siprodev", 1, "doa-sas / siprodev"],
+			["/p/forecastinn", 0, "forecastinn"],
+			["/p/forecastinn/clients", 1, "forecastinn / clients"],
+			["/p", 0, "p"],
+			["/p/viko-nexus", 0, "viko-nexus"],
+		]);
 	});
 });

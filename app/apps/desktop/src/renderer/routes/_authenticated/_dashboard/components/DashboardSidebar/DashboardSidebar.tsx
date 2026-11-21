@@ -36,6 +36,7 @@ import { useV2NotificationStore } from "renderer/stores/v2-notifications";
 import { DashboardSidebarBulkActions } from "./components/DashboardSidebarBulkActions";
 import { DashboardSidebarBulkDeleteMount } from "./components/DashboardSidebarBulkDeleteMount";
 import { DashboardSidebarChannelsSection } from "./components/DashboardSidebarChannelsSection";
+import { DashboardSidebarCollapsedFolder } from "./components/DashboardSidebarCollapsedFolder";
 import { DashboardSidebarDevsSection } from "./components/DashboardSidebarDevsSection";
 import { DashboardSidebarGithubNotice } from "./components/DashboardSidebarGithubNotice";
 import { DashboardSidebarHeader } from "./components/DashboardSidebarHeader";
@@ -81,11 +82,15 @@ import {
 	matchesHostFilter,
 } from "./utils/filterDashboardSidebarProjectsByHost";
 import {
+	flattenProjectFolders,
 	groupProjectsIntoFolders,
 	type ProjectFolder,
+	projectsInFolderTree,
 } from "./utils/groupProjectsIntoFolders";
 import { getProjectChildrenWorkspaces } from "./utils/projectChildren";
 import { sortDashboardSidebarProjects } from "./utils/sortDashboardSidebarProjects";
+
+const FOLDER_INDENT_PX = 12;
 
 interface DashboardSidebarProps {
 	isCollapsed?: boolean;
@@ -246,8 +251,8 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			.filter((g): g is DashboardSidebarProject => g != null);
 	}, [groups, projectOrder]);
 
-	// Projects grouped by the folder that holds their repository (D-16):
-	// folders by name, projects inside a folder in drag order.
+	// Projects in a tree of the folders that hold their repositories (D-16,
+	// D-40): folders by name, projects inside a folder in drag order.
 	const projectFolders = useProjectFolders();
 	const folderGrouping = useMemo(
 		() =>
@@ -259,14 +264,16 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	);
 	const folderedGroups = useMemo(
 		() => [
-			...folderGrouping.folders.flatMap((folder) => folder.projects),
+			...folderGrouping.folders.flatMap((folder) =>
+				projectsInFolderTree(folder),
+			),
 			...folderGrouping.ungrouped,
 		],
 		[folderGrouping],
 	);
 	const folderByProjectId = useMemo(() => {
 		const byId = new Map<string, ProjectFolder<DashboardSidebarProject>>();
-		for (const folder of folderGrouping.folders) {
+		for (const { folder } of flattenProjectFolders(folderGrouping.folders)) {
 			for (const project of folder.projects) byId.set(project.id, folder);
 		}
 		return byId;
@@ -274,10 +281,9 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 
 	const projectFoldersMenu = useMemo<ProjectFoldersMenu>(
 		() => ({
-			folders: folderGrouping.folders.map((folder) => ({
-				key: folder.key,
-				label: folder.label,
-			})),
+			folders: flattenProjectFolders(folderGrouping.folders).map(
+				({ folder, path }) => ({ key: folder.key, label: path.join(" / ") }),
+			),
 			folderKeyOf: (projectId) => folderByProjectId.get(projectId)?.key ?? null,
 			isMovedByHand: (projectId) => projectId in projectFolders.assignments,
 			assignProject: projectFolders.assignProject,
@@ -332,31 +338,60 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	// is still the manual order and stays draggable; only a filter, which
 	// hides projects outright, makes a project drop unsafe to commit.
 	const isProjectDragDisabled = isFilterActive;
-	// Folder headers between projects; a collapsed folder hides its projects
-	// unless a filter is showing matches. The icon rail shows no folders.
+	// Folder headers with their subfolders and projects; a collapsed folder
+	// hides what it holds unless a filter is showing matches. The icon rail
+	// shows one button per top-level folder instead.
 	const renderedRows = useMemo(() => {
-		const rows: Array<
-			| { type: "folder"; folder: ProjectFolder<DashboardSidebarProject> }
+		type Row =
 			| {
-					type: "project";
-					project: DashboardSidebarProject;
-					inFolder: boolean;
+					type: "folder";
+					folder: ProjectFolder<DashboardSidebarProject>;
+					depth: number;
 			  }
-		> = [];
-		let currentFolderKey: string | null = null;
-		for (const project of displayedGroups) {
-			const folder = isCollapsed
-				? null
-				: (folderByProjectId.get(project.id) ?? null);
-			if (folder && folder.key !== currentFolderKey) {
-				rows.push({ type: "folder", folder });
-			}
-			currentFolderKey = folder?.key ?? null;
-			if (folder?.isCollapsed && !isFilterActive) continue;
-			rows.push({ type: "project", project, inFolder: folder !== null });
+			| { type: "railFolder"; folder: ProjectFolder<DashboardSidebarProject> }
+			| { type: "project"; project: DashboardSidebarProject; depth: number };
+		const order = new Map(
+			displayedGroups.map((project, index) => [project.id, index]),
+		);
+		const shown = (projects: readonly DashboardSidebarProject[]) =>
+			projects
+				.filter((project) => order.has(project.id))
+				.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+		const ungrouped: Row[] = shown(folderGrouping.ungrouped).map((project) => ({
+			type: "project",
+			project,
+			depth: 0,
+		}));
+		if (isCollapsed) {
+			return [
+				...folderGrouping.folders.flatMap((folder): Row[] =>
+					shown(projectsInFolderTree(folder)).length > 0
+						? [{ type: "railFolder", folder }]
+						: [],
+				),
+				...ungrouped,
+			];
 		}
-		return rows;
-	}, [displayedGroups, folderByProjectId, isCollapsed, isFilterActive]);
+		const walk = (folder: ProjectFolder<DashboardSidebarProject>): Row[] => {
+			const inner = folder.folders.flatMap(walk);
+			const own = shown(folder.projects);
+			if (inner.length === 0 && own.length === 0) return [];
+			const header: Row = { type: "folder", folder, depth: folder.depth };
+			if (folder.isCollapsed && !isFilterActive) return [header];
+			return [
+				header,
+				...inner,
+				...own.map(
+					(project): Row => ({
+						type: "project",
+						project,
+						depth: folder.depth + 1,
+					}),
+				),
+			];
+		};
+		return [...folderGrouping.folders.flatMap(walk), ...ungrouped];
+	}, [displayedGroups, folderGrouping, isCollapsed, isFilterActive]);
 	const renderedProjectIds = useMemo(
 		() =>
 			renderedRows.flatMap((row) =>
@@ -546,18 +581,29 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 					>
 						{renderedRows.map((row) =>
 							row.type === "folder" ? (
-								<DashboardSidebarProjectFolderHeader
+								<div
 									key={`folder:${row.folder.key}`}
-									folderKey={row.folder.key}
-									label={row.folder.label}
-									isCollapsed={row.folder.isCollapsed && !isFilterActive}
-									onToggleCollapse={projectFolders.toggleFolderCollapsed}
-									onRename={projectFolders.renameFolder}
+									style={{ paddingLeft: row.depth * FOLDER_INDENT_PX }}
+								>
+									<DashboardSidebarProjectFolderHeader
+										folderKey={row.folder.key}
+										label={row.folder.label}
+										isCollapsed={row.folder.isCollapsed && !isFilterActive}
+										onToggleCollapse={projectFolders.toggleFolderCollapsed}
+										onRename={projectFolders.renameFolder}
+									/>
+								</div>
+							) : row.type === "railFolder" ? (
+								<DashboardSidebarCollapsedFolder
+									key={`rail:${row.folder.key}`}
+									folder={row.folder}
+									workspaceShortcutLabels={workspaceShortcutLabels}
+									onWorkspaceHover={refreshWorkspacePullRequest}
 								/>
 							) : (
 								<div
 									key={row.project.id}
-									className={row.inFolder ? "ml-3" : undefined}
+									style={{ paddingLeft: row.depth * FOLDER_INDENT_PX }}
 								>
 									<SortableProjectWrapper
 										project={row.project}
