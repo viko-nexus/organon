@@ -94,3 +94,8 @@ export function signInToNineRouter(
 		});
 	});
 }
+
+/** Forgets the SSO dashboard session for this server. */
+export async function signOutOfNineRouter(serverUrl: string): Promise<void> {
+	await signInSession().cookies.remove(serverUrl, DASHBOARD_SESSION_COOKIE);
+}

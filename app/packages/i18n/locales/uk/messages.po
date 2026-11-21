@@ -976,6 +976,9 @@ msgstr "{noun, select, repository {Укажіть принаймні один р
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {Також змінено в цьому робочому просторі: # файл} few {Також змінено в цьому робочому просторі: # файли} many {Також змінено в цьому робочому просторі: # файлів} other {Також змінено в цьому робочому просторі: # файлу}}"
 
+msgid "{ownLabel} has no sign-in on this Mac yet, so this account becomes its own sign-in, used wherever {ownLabel} runs. Accounts added after it get their own profiles."
+msgstr "На цьому Mac ще немає входу в {ownLabel}, тож цей обліковий запис стане його власним входом, який використовується всюди, де працює {ownLabel}. Наступні облікові записи отримають власні профілі."
+
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} може від вашого імені читати й змінювати дані у вашому обліковому записі {pluginLabel}, зокрема в майбутніх версіях цієї сторінки. Прочитане вона може надсилати на інші сайти. Дозволяйте лише сторінкам, яким довіряєте."
 
@@ -10915,6 +10918,9 @@ msgstr "CPU Organon · останні 5 хв"
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon не має дозволу на читання «{name}»."
 
+msgid "Organon forgets its sign-in and saved password for this 9Router. The accounts in 9Router are not changed."
+msgstr "Organon забуде свій вхід і збережений пароль для цього 9Router. Облікові записи в 9Router не зміняться."
+
 msgid "Organon forgets this account and its saved password. Your email stays on the server."
 msgstr "Organon забуде цей обліковий запис і збережений пароль. Листи залишаться на сервері."
 
@@ -10956,6 +10962,9 @@ msgstr "Organon читає його через підключений облік
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon використовує GitHub CLI, щоб клонувати репозиторії й відкривати пул-реквести. Це також можна зробити пізніше."
+
+msgid "Organon's sign-in"
+msgstr "Вхід Organon"
 
 msgid "Other"
 msgstr "Інше"
@@ -13967,6 +13976,9 @@ msgstr "Вийти"
 msgid "Sign Out"
 msgstr "Вийти"
 
+msgid "Sign out of {serverUrl}?"
+msgstr "Вийти з {serverUrl}?"
+
 msgid "Sign out of this device"
 msgstr "Вийти на цьому пристрої"
 
@@ -14269,6 +14281,9 @@ msgstr "Squash і злити"
 
 msgid "SSH destination"
 msgstr "Адреса SSH"
+
+msgid "SSO"
+msgstr "SSO"
 
 msgid "SSO/SAML"
 msgstr "SSO/SAML"

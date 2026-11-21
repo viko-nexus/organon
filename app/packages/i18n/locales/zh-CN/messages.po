@@ -982,6 +982,9 @@ msgstr "{noun, select, repository {请至少指定一个仓库。} channel {请�
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {此工作区中还有更改：# 个文件} other {此工作区中还有更改：# 个文件}}"
 
+msgid "{ownLabel} has no sign-in on this Mac yet, so this account becomes its own sign-in, used wherever {ownLabel} runs. Accounts added after it get their own profiles."
+msgstr "这台 Mac 上的 {ownLabel} 还没有登录，因此此账号将成为它自己的登录，在 {ownLabel} 运行的任何地方使用。之后添加的账号会有各自的配置文件。"
+
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} 可以以你的身份读取和更改你的 {pluginLabel} 账户中的数据，包括此页面的未来版本。它可以把读取的内容发送到其他网站。只允许你信任的页面。"
 
@@ -10921,6 +10924,9 @@ msgstr "Organon CPU · 最近5分钟"
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon 没有读取“{name}”的权限。"
 
+msgid "Organon forgets its sign-in and saved password for this 9Router. The accounts in 9Router are not changed."
+msgstr "Organon 会忘记此 9Router 的登录和已保存的密码。9Router 中的账号不会改变。"
+
 msgid "Organon forgets this account and its saved password. Your email stays on the server."
 msgstr "Organon 会移除此账号及其保存的密码。你的邮件仍保留在服务器上。"
 
@@ -10962,6 +10968,9 @@ msgstr "Organon 使用你已连接的 GitHub 账号读取它。如果还没有�
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon 使用 GitHub CLI 克隆仓库并创建拉取请求。你也可以稍后再设置。"
+
+msgid "Organon's sign-in"
+msgstr "Organon 的登录"
 
 msgid "Other"
 msgstr "其他"
@@ -13973,6 +13982,9 @@ msgstr "退出登录"
 msgid "Sign Out"
 msgstr "退出登录"
 
+msgid "Sign out of {serverUrl}?"
+msgstr "要退出 {serverUrl} 吗？"
+
 msgid "Sign out of this device"
 msgstr "在此设备上退出登录"
 
@@ -14275,6 +14287,9 @@ msgstr "压缩并合并"
 
 msgid "SSH destination"
 msgstr "SSH 目标"
+
+msgid "SSO"
+msgstr "SSO"
 
 msgid "SSO/SAML"
 msgstr "SSO/SAML"

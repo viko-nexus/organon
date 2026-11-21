@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { accountActions, addAccountAction } from "./accountActions";
+import {
+	accountActions,
+	addAccountAction,
+	addsOwnLogin,
+} from "./accountActions";
 
 describe("accountActions", () => {
 	test("an account Organon added can be switched and removed", () => {
@@ -43,5 +47,23 @@ describe("addAccountAction", () => {
 			enabled: false,
 			reason: "signs_in_elsewhere",
 		});
+	});
+});
+
+describe("addsOwnLogin", () => {
+	test("the first account of an agent becomes its own sign-in", () => {
+		expect(
+			addsOwnLogin(
+				[{ agent: "codex", selection: "/Users/me/.codex-work" }],
+				"codex",
+			),
+		).toBe(true);
+		expect(addsOwnLogin([], "claude")).toBe(true);
+	});
+
+	test("once the agent has its own sign-in, more accounts get profiles", () => {
+		expect(addsOwnLogin([{ agent: "claude", selection: null }], "claude")).toBe(
+			false,
+		);
 	});
 });

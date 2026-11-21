@@ -982,6 +982,9 @@ msgstr "{noun, select, repository {리포지토리를 하나 이상 지정하세
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {이 워크스페이스에서 함께 변경됨: 파일 #개} other {이 워크스페이스에서 함께 변경됨: 파일 #개}}"
 
+msgid "{ownLabel} has no sign-in on this Mac yet, so this account becomes its own sign-in, used wherever {ownLabel} runs. Accounts added after it get their own profiles."
+msgstr "이 Mac에는 아직 {ownLabel} 로그인이 없어서 이 계정이 {ownLabel} 자체 로그인이 되며, {ownLabel}이(가) 실행되는 모든 곳에서 사용됩니다. 이후 추가하는 계정은 별도 프로필이 됩니다."
+
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle}은(는) 사용자 본인으로서 {pluginLabel} 계정의 데이터를 읽고 변경할 수 있으며, 이 페이지의 향후 버전에도 적용됩니다. 읽은 내용을 다른 웹사이트로 보낼 수 있습니다. 신뢰하는 페이지만 허용하세요."
 
@@ -10921,6 +10924,9 @@ msgstr "Organon CPU · 최근 5분"
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon에 \"{name}\"을(를) 읽을 권한이 없습니다."
 
+msgid "Organon forgets its sign-in and saved password for this 9Router. The accounts in 9Router are not changed."
+msgstr "Organon이 이 9Router의 로그인과 저장된 비밀번호를 지웁니다. 9Router의 계정은 바뀌지 않습니다."
+
 msgid "Organon forgets this account and its saved password. Your email stays on the server."
 msgstr "Organon이 이 계정과 저장된 비밀번호를 삭제합니다. 이메일은 서버에 그대로 남습니다."
 
@@ -10962,6 +10968,9 @@ msgstr "Organon는 연결된 GitHub 계정으로 이 저장소를 읽습니다. 
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon는 GitHub CLI로 저장소를 클론하고 풀 리퀘스트를 엽니다. 나중에 설정해도 됩니다."
+
+msgid "Organon's sign-in"
+msgstr "Organon 로그인"
 
 msgid "Other"
 msgstr "기타"
@@ -13973,6 +13982,9 @@ msgstr "로그아웃"
 msgid "Sign Out"
 msgstr "로그아웃"
 
+msgid "Sign out of {serverUrl}?"
+msgstr "{serverUrl}에서 로그아웃할까요?"
+
 msgid "Sign out of this device"
 msgstr "이 기기에서 로그아웃"
 
@@ -14275,6 +14287,9 @@ msgstr "스쿼시 후 머지"
 
 msgid "SSH destination"
 msgstr "SSH 대상"
+
+msgid "SSO"
+msgstr "SSO"
 
 msgid "SSO/SAML"
 msgstr "SSO/SAML"

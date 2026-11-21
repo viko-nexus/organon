@@ -42,3 +42,17 @@ export function accountActions(
 				: ENABLED,
 	};
 }
+
+/**
+ * An agent with no sign-in of its own yet gets the new account as its own
+ * (system-default) sign-in, the one it uses wherever it runs, as Claude Code's
+ * Keychain login is. Only further accounts become separate Organon profiles.
+ */
+export function addsOwnLogin(
+	accounts: ReadonlyArray<Pick<UsageAccount, "agent" | "selection">>,
+	agent: QuotaAgent,
+): boolean {
+	return !accounts.some(
+		(account) => account.agent === agent && account.selection === null,
+	);
+}

@@ -85,7 +85,7 @@ export const nineRouterPasswords = createMailSecrets({
 	decrypt: (data) => safeStorage.decryptString(data),
 });
 
-export { signInToNineRouter } from "./nine-router-signin";
+export { signInToNineRouter, signOutOfNineRouter } from "./nine-router-signin";
 
 /** A quiet SSO renewal gets this long before the owner is asked to sign in. */
 const QUIET_RENEWAL_MS = 20_000;

@@ -12,6 +12,7 @@ import { Input } from "@organon/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { RadioGroup, RadioGroupItem } from "@organon/ui/radio-group";
 import { toast } from "@organon/ui/sonner";
+import { cn } from "@organon/ui/utils";
 import { useEffect, useId, useRef, useState } from "react";
 import {
 	LuArrowLeft,
@@ -75,6 +76,9 @@ interface AddAccountDialogProps {
 	/** When set, the dialog re-signs this existing login instead of adding a
 	 * separate profile. */
 	switchTarget?: SwitchSignInTarget | null;
+	/** The agent has no sign-in of its own yet: a subscription account becomes
+	 * that own (system-default) sign-in instead of a separate profile. */
+	ownLogin?: boolean;
 }
 
 /**
@@ -94,6 +98,7 @@ export function AddAccountDialog({
 	onAccountAdded,
 	onDefaultSwitched,
 	switchTarget = null,
+	ownLogin = false,
 }: AddAccountDialogProps) {
 	const { t } = useLingui();
 	const { activeHostUrl } = useLocalHostService();
@@ -111,6 +116,11 @@ export function AddAccountDialog({
 	const [found, setFound] = useState<FoundLogin | null>(null);
 	const baselineRef = useRef<UsageLogins | null>(null);
 	const slug = slugify(name);
+	// The default Claude dir is never API-billed (discovery skips ~/.claude),
+	// so only a subscription can become the agent's own sign-in.
+	const ownLabel = AGENT_LABELS[agent];
+	const ownTarget =
+		!switchTarget && ownLogin && credentialKind === "subscription";
 
 	const loginsQuery = useHostUsageLogins(hostUrl, open && !found);
 	const setDefault = useSetDefaultUsageAccount(hostUrl);
@@ -149,7 +159,9 @@ export function AddAccountDialog({
 
 		const selection = switchTarget
 			? switchTarget.selection
-			: `${logins.homeDir}/.${agent}-${slug}`;
+			: ownTarget
+				? null
+				: `${logins.homeDir}/.${agent}-${slug}`;
 		const fresh = findCompletedLogin({
 			agent,
 			credentialKind: switchTarget?.credentialKind ?? credentialKind,
@@ -175,11 +187,14 @@ export function AddAccountDialog({
 		terminalAttempt,
 		commandSucceeded,
 		slug,
+		ownTarget,
 	]);
 
 	const command = switchTarget
 		? switchSignInCommand(switchTarget)
-		: addAccountCommand(agent, slug, credentialKind);
+		: ownTarget
+			? switchSignInCommand({ agent, credentialKind, selection: null })
+			: addAccountCommand(agent, slug, credentialKind);
 	// Codex's API login takes the key at a terminal prompt; every other flow
 	// finishes in the browser.
 	const promptsForKey =
@@ -291,7 +306,13 @@ export function AddAccountDialog({
 						className={terminalAttempt > 0 ? "sr-only" : undefined}
 					>
 						{switchDescription ??
-							(credentialKind === "api_key" ? (
+							(ownTarget ? (
+								<Trans>
+									{ownLabel} has no sign-in on this Mac yet, so this account
+									becomes its own sign-in, used wherever {ownLabel} runs.
+									Accounts added after it get their own profiles.
+								</Trans>
+							) : credentialKind === "api_key" ? (
 								<Trans>
 									A separate pay-per-token profile. The key stays in the{" "}
 									{AGENT_LABELS[agent]} CLI.
@@ -344,7 +365,12 @@ export function AddAccountDialog({
 					<div className="flex min-w-0 flex-col gap-3">
 						{!switchTarget && terminalAttempt === 0 && (
 							<div className="flex flex-col gap-4 py-2">
-								<div className="flex items-center gap-2">
+								<div
+									className={cn(
+										"flex items-center gap-2",
+										ownTarget && "hidden",
+									)}
+								>
 									<label
 										htmlFor={nameId}
 										className="w-24 shrink-0 text-sm text-muted-foreground"
