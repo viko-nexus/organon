@@ -737,7 +737,8 @@ Changes D-16. Folders were named after each repository's direct parent, so `doa-
 - Tree: folders follow the disk from the common projects folder down, with the folders in between
   even when they hold no repository; subfolders come before projects. The common folder is worked
   out per home area (`/Users/me/Projects`), so a project outside it, such as
-  `~/.organon/projects/demo`, does not push every other folder down a level. Saved names, collapsed
+  `~/.organon/projects/demo`, does not push every other folder down a level
+  ([901a02870](https://github.com/viko-nexus/organon/commit/901a02870)). Saved names, collapsed
   state and "Move to folder" keep working, because they are keyed by the folder's path.
 - With the owner's projects (read-only preview on 2026-11-21): Doa SAS holds Flowdealing,
   Inventaset, Mankop and Siprodev, and ForecastInn holds Luxso Dashboard.
