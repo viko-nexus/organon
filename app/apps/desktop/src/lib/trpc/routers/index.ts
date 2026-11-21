@@ -14,6 +14,7 @@ import { createExternalRouter } from "./external";
 import { createGithubStarRouter } from "./github-star";
 import { createHostServiceCoordinatorRouter } from "./host-service-coordinator";
 import { createKeyboardLayoutRouter } from "./keyboardLayout";
+import { createMailRouter } from "./mail";
 import { createMenuRouter } from "./menu";
 import { createMessagesRouter } from "./messages";
 import { createMigrationRouter } from "./migration";
@@ -55,6 +56,7 @@ export const createAppRouter = (getWindow: () => BrowserWindow | null) => {
 		portForwards: createPortForwardsRouter(),
 		remoteAccess: createRemoteAccessRouter(),
 		resourceMetrics: createResourceMetricsRouter(),
+		mail: createMailRouter(),
 		menu: createMenuRouter(),
 		messages: createMessagesRouter(),
 		external: createExternalRouter(),

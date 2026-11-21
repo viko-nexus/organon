@@ -69,6 +69,9 @@ msgstr "(змінено)"
 msgid "(no output)"
 msgstr "(немає виводу)"
 
+msgid "(no subject)"
+msgstr "(без теми)"
+
 msgid "(you)"
 msgstr "(ви)"
 
@@ -867,8 +870,17 @@ msgstr "{label} активний"
 msgid "{label} is set to manual"
 msgstr "Для {label} увімкнено ручний вхід"
 
+msgid "{label} port"
+msgstr "Порт {label}"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Використано ліміту {label}: {summary}. Відкрити налаштування використання"
+
+msgid "{label} server"
+msgstr "Сервер {label}"
+
+msgid "{label} uses SSL"
+msgstr "{label} використовує SSL"
 
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# рядок} few {# рядки} many {# рядків} other {# рядка}}"
@@ -1019,6 +1031,9 @@ msgstr "{previewSize}px · висота рядка {0}"
 msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
 msgstr "{providerLabel} поки не може запускати агентів. Organon запускає агента лише в провайдера, який зберігає його персону, навички та правила підтвердження."
 
+msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
+msgstr "{providerName} потребує пароль застосунку, а не ваш звичайний пароль. <0>Як його створити</0>"
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · у {base}"
 
@@ -1064,6 +1079,9 @@ msgstr "{started, plural, one {Запущено # автоматизацію} fe
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {Працює # субагент} few {Працюють # субагенти} many {Працює # субагентів} other {Працює # субагента}}"
+
+msgid "{subject} (and {more} more)"
+msgstr "{subject} (і ще {more})"
 
 msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
 msgstr "{teardownFailureCount, plural, =1 {«Усе одно видалити» пропустить скрипт очищення для цього робочого простору.} one {«Усе одно видалити» пропустить скрипт очищення для цих робочих просторів.} few {«Усе одно видалити» пропустить скрипт очищення для цих робочих просторів.} many {«Усе одно видалити» пропустить скрипт очищення для цих робочих просторів.} other {«Усе одно видалити» пропустить скрипт очищення для цих робочих просторів.}}"
@@ -1512,6 +1530,9 @@ msgstr "Додайте обліковий запис у налаштування
 msgid "add an agent"
 msgstr "додати агента"
 
+msgid "Add an email account"
+msgstr "Додати поштовий обліковий запис"
+
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "Перш ніж створювати хмарний робочий простір, додайте середовище в налаштуваннях"
 
@@ -1550,6 +1571,9 @@ msgstr "Додати файли, застосунки тощо"
 
 msgid "Add files, apps, and more (@)"
 msgstr "Додати файли, застосунки тощо (@)"
+
+msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
+msgstr "Додайте Gmail, Yahoo або пошту на власному домені. Organon перевіряє нову пошту у фоні, не тримаючи відкритою вебсторінку."
 
 msgid "Add instructions"
 msgstr "Додати інструкції"
@@ -1857,6 +1881,9 @@ msgstr "Усе в поточній вкладці"
 
 msgid "All in current tab (split panes)"
 msgstr "Усе в поточній вкладці (розділені панелі)"
+
+msgid "All inboxes"
+msgstr "Усі вхідні"
 
 msgid "All labels"
 msgstr "Усі мітки"
@@ -2187,6 +2214,9 @@ msgstr "Мова інтерфейсу застосунку"
 msgid "App display language. Auto follows your system language."
 msgstr "Мова інтерфейсу застосунку. «Авто» відповідає мові системи."
 
+msgid "App password"
+msgstr "Пароль застосунку"
+
 msgid "App path"
 msgstr "Шлях до застосунку"
 
@@ -2365,6 +2395,9 @@ msgstr "Виконавець"
 
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "Не більше ніж {AUTO_TOPUP_MONTHLY_LIMIT} поповнень на місяць, тобто до {monthlyMax} на місяць."
+
+msgid "Attach"
+msgstr "Прикріпити"
 
 msgid "Attach files"
 msgstr "Прикріпити файли"
@@ -2927,6 +2960,12 @@ msgstr "Категорія"
 msgid "Caution"
 msgstr "Обережно"
 
+msgid "Cc"
+msgstr "Копія"
+
+msgid "Cc:"
+msgstr "Копія:"
+
 msgid "Certificate Authority Invalid"
 msgstr "Недійсний центр сертифікації"
 
@@ -2966,6 +3005,9 @@ msgstr "Змінити логотип організації"
 msgid "Change organization slug"
 msgstr "Змінити slug організації"
 
+msgid "Change password"
+msgstr "Змінити пароль"
+
 msgid "Change preview"
 msgstr "Попередній перегляд змін"
 
@@ -2980,6 +3022,9 @@ msgstr "Змінити розташування проєкту"
 
 msgid "Change role"
 msgstr "Змінити роль"
+
+msgid "Change servers"
+msgstr "Змінити сервери"
 
 msgid "Change state"
 msgstr "Змінити стан"
@@ -4248,6 +4293,9 @@ msgstr "Не вдалося зв'язатися з десктопним заст
 
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Не вдалося зв'язатися з хостом, щоб почати оновлення. Перевірте, чи він у мережі, і спробуйте ще раз."
+
+msgid "Could not reach the mail server: {reason}"
+msgstr "Не вдалося зв'язатися з поштовим сервером: {reason}"
 
 msgid "Could not reach the provider. Try again."
 msgstr "Не вдалося зв'язатися з провайдером. Спробуйте ще раз."
@@ -5800,8 +5848,17 @@ msgstr "Підвищене використання"
 msgid "Email"
 msgstr "Електронна пошта"
 
+msgid "Email accounts"
+msgstr "Поштові облікові записи"
+
+msgid "Email address"
+msgstr "Адреса ел. пошти"
+
 msgid "Email hidden"
 msgstr "Електронну пошту приховано"
+
+msgid "Email over IMAP and SMTP. Gmail and Yahoo need an app password; email on your own domain uses its usual password."
+msgstr "Пошта через IMAP і SMTP. Для Gmail і Yahoo потрібен пароль застосунку, пошта на власному домені використовує звичайний пароль."
 
 msgid "Email received in Gmail"
 msgstr "Отримано лист у Gmail"
@@ -5865,6 +5922,9 @@ msgstr "Введіть ціле число від {minHours} до {maxHours} Г�
 
 msgid "Enter new value"
 msgstr "Введіть нове значення"
+
+msgid "Enter the servers from your email provider's settings page."
+msgstr "Вкажіть сервери зі сторінки налаштувань вашого поштового провайдера."
 
 msgid "Enter this code on the page we opened:"
 msgstr "Введіть цей код на сторінці, яку ми відкрили:"
@@ -6849,6 +6909,9 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Переадресувати"
 
+msgid "Found {providerName}."
+msgstr "Знайдено: {providerName}."
+
 msgid "Free"
 msgstr "Безкоштовно"
 
@@ -7064,6 +7127,9 @@ msgstr "Додайте своїй організації власні плагі
 
 msgid "Globe"
 msgstr "Глобус"
+
+msgid "Gmail, Yahoo and email on your own domain work with your email address and a password."
+msgstr "Gmail, Yahoo і пошта на власному домені працюють з адресою ел. пошти та паролем."
 
 msgid "Go back home"
 msgstr "Повернутися на головну"
@@ -7452,6 +7518,9 @@ msgstr "Попередній перегляд зображення {0}. Масш
 msgid "Images"
 msgstr "Зображення"
 
+msgid "Images from the internet are hidden, so the sender cannot see that you opened this."
+msgstr "Зображення з інтернету приховано, тож відправник не побачить, що ви відкрили лист."
+
 msgid "Import"
 msgstr "Імпортувати"
 
@@ -7591,6 +7660,9 @@ msgstr "У черзі злиття. GitHub зіллє його, коли нас�
 
 msgid "In your next chat"
 msgstr "У наступному чаті"
+
+msgid "Inbox"
+msgstr "Вхідні"
 
 msgid "Include a preview of the message"
 msgstr "Показувати фрагмент повідомлення"
@@ -8329,6 +8401,9 @@ msgstr "завантажити налаштування агента"
 msgid "Load diff"
 msgstr "Завантажити diff"
 
+msgid "Load images in emails"
+msgstr "Завантажувати зображення в листах"
+
 msgid "Load more"
 msgstr "Завантажити ще"
 
@@ -8511,6 +8586,15 @@ msgstr "Розмір машини"
 msgid "macros"
 msgstr "макроси"
 
+msgid "Mail"
+msgstr "Пошта"
+
+msgid "Mail folders"
+msgstr "Поштові теки"
+
+msgid "Mail, {mailUnread} unread"
+msgstr "Пошта, непрочитаних: {mailUnread}"
+
 msgid "Main"
 msgstr "Основний"
 
@@ -8615,6 +8699,9 @@ msgstr "Позначити як прочитане"
 
 msgid "Mark as Read"
 msgstr "Позначити як прочитане"
+
+msgid "Mark as unread"
+msgstr "Позначити як непрочитане"
 
 msgid "Mark as Unread"
 msgstr "Позначити як непрочитане"
@@ -8793,6 +8880,9 @@ msgstr "Злиття стека…"
 
 msgid "Merging…"
 msgstr "Злиття…"
+
+msgid "Message"
+msgstr "Повідомлення"
 
 msgid "Message {name}"
 msgstr "Повідомлення для {name}"
@@ -9155,6 +9245,9 @@ msgstr "Нові сеанси агентів"
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Нові сесії агентів запускаються в чаті замість термінала. Будь-яку сесію можна перемкнути з її меню."
 
+msgid "New app password"
+msgstr "Новий пароль застосунку"
+
 msgid "New automation"
 msgstr "Нова автоматизація"
 
@@ -9169,6 +9262,9 @@ msgstr "Новий чат"
 
 msgid "New Chat"
 msgstr "Новий чат"
+
+msgid "New email"
+msgstr "Новий лист"
 
 msgid "New environment"
 msgstr "Нове середовище"
@@ -9200,6 +9296,9 @@ msgstr "Нова група…"
 msgid "New issue"
 msgstr "Нове issue"
 
+msgid "New mail notifications"
+msgstr "Сповіщення про нову пошту"
+
 msgid "New message"
 msgstr "Нове повідомлення"
 
@@ -9208,6 +9307,9 @@ msgstr "Нові повідомлення"
 
 msgid "New page"
 msgstr "Нова сторінка"
+
+msgid "New password"
+msgstr "Новий пароль"
 
 msgid "New people get an email invite to {organizationName}. They see this once they join."
 msgstr "Нові люди отримають запрошення до {organizationName} електронною поштою. Вони побачать це після приєднання."
@@ -9327,6 +9429,9 @@ msgstr "На цьому хості немає входів у {0}. Увійді�
 
 msgid "No access to this host"
 msgstr "Немає доступу до цього хоста"
+
+msgid "No accounts yet."
+msgstr "Облікових записів ще немає."
 
 msgid "No active host"
 msgstr "Немає активного хоста"
@@ -9561,6 +9666,12 @@ msgstr "немає входів"
 
 msgid "No longer in source"
 msgstr "Більше немає в джерелі"
+
+msgid "No mail here."
+msgstr "Листів немає."
+
+msgid "No mail matches."
+msgstr "Відповідних листів немає."
 
 msgid "No match"
 msgstr "Немає збігу"
@@ -10039,6 +10150,9 @@ msgstr "з {0}"
 msgid "Off"
 msgstr "Вимкнено"
 
+msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
+msgstr "Типово вимкнено: зображення з інтернету можуть повідомити відправнику, що ви відкрили лист. Їх можна показати в окремому листі."
+
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Вимкнено. Докуповує ГБ-години, коли вони закінчуються."
 
@@ -10059,6 +10173,9 @@ msgstr "Увімкнено"
 
 msgid "on {offScopeHostName}, won't run here"
 msgstr "на {offScopeHostName}, тут не запуститься"
+
+msgid "On {when}, {sender} wrote:"
+msgstr "{when} {sender} написав(-ла):"
 
 msgid "On a date"
 msgstr "У певну дату"
@@ -10737,6 +10854,9 @@ msgstr "CPU Organon · останні 5 хв"
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon не має дозволу на читання «{name}»."
 
+msgid "Organon forgets this account and its saved password. Your email stays on the server."
+msgstr "Organon забуде цей обліковий запис і збережений пароль. Листи залишаться на сервері."
+
 msgid "Organon GitHub App"
 msgstr "Organon GitHub App"
 
@@ -10920,6 +11040,9 @@ msgstr "Передайте розклад усередині triggers як тр�
 
 msgid "Passed"
 msgstr "Пройдено"
+
+msgid "Password"
+msgstr "Пароль"
 
 msgid "Paste"
 msgstr "Вставити"
@@ -11927,6 +12050,7 @@ msgstr "Віддалений робочий простір: пристрій о�
 msgid "Remove"
 msgstr "Видалити"
 
+#. placeholder {0}: attachment.filename
 #. placeholder {0}: member.name
 #. placeholder {0}: source.repo
 msgid "Remove {0}"
@@ -11934,6 +12058,9 @@ msgstr "Видалити {0}"
 
 msgid "Remove {defaultName}?"
 msgstr "Видалити {defaultName}?"
+
+msgid "Remove {email}?"
+msgstr "Видалити {email}?"
 
 msgid "Remove {label}"
 msgstr "Видалити {label}"
@@ -12176,6 +12303,9 @@ msgstr "Відповів(-ла) на ваше особисте повідомл�
 
 msgid "Reply"
 msgstr "Відповісти"
+
+msgid "Reply all"
+msgstr "Відповісти всім"
 
 msgid "Reply in thread"
 msgstr "Відповісти в треді"
@@ -13022,6 +13152,9 @@ msgstr "Пошук у Linear"
 msgid "Search Linear…"
 msgstr "Пошук у Linear…"
 
+msgid "Search mail"
+msgstr "Пошук у пошті"
+
 msgid "Search MCP servers…"
 msgstr "Пошук серверів MCP…"
 
@@ -13182,6 +13315,9 @@ msgstr "Виберіть агента"
 msgid "Select an editor from the dropdown"
 msgstr "Виберіть редактор зі списку"
 
+msgid "Select an email to read it here."
+msgstr "Виберіть лист, щоб прочитати його тут."
+
 msgid "Select base branch…"
 msgstr "Виберіть базову гілку…"
 
@@ -13301,6 +13437,12 @@ msgstr "Надіслати відповідь"
 
 msgid "Send to agent"
 msgstr "Надіслати агенту"
+
+msgid "Sender name"
+msgstr "Ім'я відправника"
+
+msgid "Sender name for {email}"
+msgstr "Ім'я відправника для {email}"
 
 msgid "Sending..."
 msgstr "Надсилання..."
@@ -13589,6 +13731,9 @@ msgstr "Показати дерево файлів"
 msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
 msgstr "Показувати внизу бічної панелі, скільки ліміту використав кожен постачальник моделей"
 
+msgid "Show images"
+msgstr "Показати зображення"
+
 msgid "Show in bar"
 msgstr "Показати на панелі"
 
@@ -13612,6 +13757,9 @@ msgstr "Показати менше"
 
 msgid "Show link menu"
 msgstr "Показати меню посилання"
+
+msgid "Show Mail in the sidebar"
+msgstr "Показувати «Пошту» на бічній панелі"
 
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Покажи, що вміє Organon CLI. Запусти `organon --help` і `organon schema`, щоб побачити команди, потім спробуй кілька команд лише для читання в моєму обліковому записі: `organon workspaces list`, `organon tasks list`, `organon automations list` і `organon hosts list`. Коротко опиши результати й запропонуй три способи використовувати CLI або писати з ним скрипти в моїй роботі. Нічого не створюй, не змінюй і не видаляй."
@@ -13654,6 +13802,9 @@ msgstr "Показати панель скриптів"
 
 msgid "Show sender and message text"
 msgstr "Показувати відправника й текст повідомлення"
+
+msgid "Show sender and subject"
+msgstr "Показувати відправника й тему"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Показувати стан і надсилати сповіщення для цього агента."
@@ -14279,6 +14430,9 @@ msgstr "Субагенти"
 msgid "Subagents · {count}"
 msgstr "Субагенти · {count}"
 
+msgid "Subject"
+msgstr "Тема"
+
 msgid "Subject contains..."
 msgstr "Тема містить..."
 
@@ -14845,6 +14999,9 @@ msgstr "Локальна служба хоста не працює, тож ні�
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Локальна служба хоста щойно запустилася. Під'єднуємося до неї."
 
+msgid "The mail server refused the saved password. Update it in Settings › Mail."
+msgstr "Поштовий сервер відхилив збережений пароль. Оновіть його в Налаштуваннях › Пошта."
+
 msgid "The model declined to continue"
 msgstr "Модель відмовилася продовжувати"
 
@@ -14927,6 +15084,15 @@ msgstr "Контекст вибраного елемента завеликий 
 
 msgid "The server could not be found"
 msgstr "Не вдалося знайти сервер"
+
+msgid "The server refused the email or password."
+msgstr "Сервер відхилив адресу або пароль."
+
+msgid "The server refused the password. This provider needs an app password, not your usual password."
+msgstr "Сервер відхилив пароль. Цьому провайдеру потрібен пароль застосунку, а не ваш звичайний пароль."
+
+msgid "The server refused this password."
+msgstr "Сервер відхилив цей пароль."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "Посилання для входу неповне. Спробуйте ще раз."
@@ -15102,6 +15268,9 @@ msgstr "Хост цього пристрою не запущено"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Цієї папки не існує. Скрипт термінала використає корінь робочого простору."
+
+msgid "This email is no longer there."
+msgstr "Цього листа більше немає."
 
 msgid "This environment has no repositories. Create an environment with repositories in Settings, then start the workspace from it"
 msgstr "У цьому середовищі немає репозиторіїв. Створіть середовище з репозиторіями в налаштуваннях, а потім запустіть робочий простір із нього"
@@ -15418,6 +15587,9 @@ msgstr "Щоб відновити розмову з агентом, викона
 
 msgid "To resume another agent conversation, run this in its folder:"
 msgstr "Щоб відновити іншу розмову з агентом, виконайте це в її папці:"
+
+msgid "To:"
+msgstr "Кому:"
 
 msgid "Today"
 msgstr "Сьогодні"
@@ -16809,6 +16981,9 @@ msgstr "Ваші чати поруч із роботою"
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Ваші хмарні робочі простори більше не матимуть доступу до цього хоста."
 
+msgid "Your email, next to your work"
+msgstr "Ваша пошта поруч із роботою"
+
 msgid "Your GitHub account"
 msgstr "Ваш обліковий запис GitHub"
 
@@ -16827,6 +17002,9 @@ msgstr "Постачальник моделі зупинив цей запит, 
 
 msgid "Your name"
 msgstr "Ваше ім'я"
+
+msgid "Your name (optional)"
+msgstr "Ваше ім'я (необов'язково)"
 
 msgid "Your name <0>(if we use your prompt, we'll credit you in the changelog)</0>"
 msgstr "Ваше ім'я <0>(якщо ми використаємо ваш промпт, то згадаємо вас у журналі змін)</0>"

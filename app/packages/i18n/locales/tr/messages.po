@@ -75,6 +75,9 @@ msgstr "(düzenlendi)"
 msgid "(no output)"
 msgstr "(çıktı yok)"
 
+msgid "(no subject)"
+msgstr "(konu yok)"
+
 msgid "(you)"
 msgstr "(siz)"
 
@@ -873,8 +876,17 @@ msgstr "{label} etkin"
 msgid "{label} is set to manual"
 msgstr "{label} artık manuel oturum açma kullanıyor"
 
+msgid "{label} port"
+msgstr "{label} bağlantı noktası"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} kullanılan kota: {summary}. Kullanım ayarlarını aç"
+
+msgid "{label} server"
+msgstr "{label} sunucusu"
+
+msgid "{label} uses SSL"
+msgstr "{label} SSL kullanır"
 
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# satır} other {# satır}}"
@@ -1025,6 +1037,9 @@ msgstr "{previewSize}px · {0} satır yüksekliği"
 msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
 msgstr "{providerLabel} henüz ajan çalıştıramıyor. Organon bir ajanı yalnızca kişiliğini, becerilerini ve onay kurallarını koruyan bir sağlayıcıda çalıştırır."
 
+msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
+msgstr "{providerName} normal parolanızı değil, bir uygulama parolası ister. <0>Nasıl oluşturulur</0>"
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · hedef {base}"
 
@@ -1070,6 +1085,9 @@ msgstr "{started, plural, one {# otomasyon başlatıldı} other {# otomasyon ba�
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# alt ajan çalışıyor} other {# alt ajan çalışıyor}}"
+
+msgid "{subject} (and {more} more)"
+msgstr "{subject} (ve {more} tane daha)"
 
 msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
 msgstr "{teardownFailureCount, plural, one {Yine de sil, etkilenen çalışma alanı için kapatma betiğini atlar.} other {Yine de sil, etkilenen çalışma alanları için kapatma betiğini atlar.}}"
@@ -1518,6 +1536,9 @@ msgstr "Kullanım ayarlarından hesap ekle"
 msgid "add an agent"
 msgstr "ajan ekleme"
 
+msgid "Add an email account"
+msgstr "E-posta hesabı ekle"
+
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "Bulut çalışma alanı oluşturmadan önce Ayarlar'da bir ortam ekleyin"
 
@@ -1556,6 +1577,9 @@ msgstr "Dosya, uygulama ve daha fazlasını ekleyin"
 
 msgid "Add files, apps, and more (@)"
 msgstr "Dosya, uygulama ve daha fazlasını ekleyin (@)"
+
+msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
+msgstr "Gmail, Yahoo veya kendi alan adınızdaki e-postayı ekleyin. Organon, bir web sayfasını açık tutmadan yeni postaları arka planda denetler."
 
 msgid "Add instructions"
 msgstr "Talimat ekle"
@@ -1863,6 +1887,9 @@ msgstr "Tümü geçerli sekmede"
 
 msgid "All in current tab (split panes)"
 msgstr "Tümü geçerli sekmede (bölünmüş bölmeler)"
+
+msgid "All inboxes"
+msgstr "Tüm gelen kutuları"
 
 msgid "All labels"
 msgstr "Tüm etiketler"
@@ -2193,6 +2220,9 @@ msgstr "Uygulama görüntüleme dili"
 msgid "App display language. Auto follows your system language."
 msgstr "Uygulama görüntüleme dili. Otomatik, sistem dilinizi izler."
 
+msgid "App password"
+msgstr "Uygulama parolası"
+
 msgid "App path"
 msgstr "Uygulama yolu"
 
@@ -2371,6 +2401,9 @@ msgstr "Atanan"
 
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "Ayda en fazla {AUTO_TOPUP_MONTHLY_LIMIT} yükleme, yani ayda en fazla {monthlyMax}."
+
+msgid "Attach"
+msgstr "Ekle"
 
 msgid "Attach files"
 msgstr "Dosya ekle"
@@ -2933,6 +2966,12 @@ msgstr "Kategori"
 msgid "Caution"
 msgstr "Dikkat"
 
+msgid "Cc"
+msgstr "Bilgi"
+
+msgid "Cc:"
+msgstr "Bilgi:"
+
 msgid "Certificate Authority Invalid"
 msgstr "Sertifika yetkilisi geçersiz"
 
@@ -2972,6 +3011,9 @@ msgstr "Kuruluş logosunu değiştir"
 msgid "Change organization slug"
 msgstr "Kuruluş slug'ını değiştir"
 
+msgid "Change password"
+msgstr "Parolayı değiştir"
+
 msgid "Change preview"
 msgstr "Değişiklik önizlemesi"
 
@@ -2986,6 +3028,9 @@ msgstr "Proje konumunu değiştir"
 
 msgid "Change role"
 msgstr "Rolü değiştir"
+
+msgid "Change servers"
+msgstr "Sunucuları değiştir"
 
 msgid "Change state"
 msgstr "Durumu değiştir"
@@ -4254,6 +4299,9 @@ msgstr "Masaüstüne ulaşılamadı."
 
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Güncellemeyi başlatmak için ana makineye ulaşılamadı. Çevrimiçi olduğundan emin olup tekrar deneyin."
+
+msgid "Could not reach the mail server: {reason}"
+msgstr "Posta sunucusuna ulaşılamadı: {reason}"
 
 msgid "Could not reach the provider. Try again."
 msgstr "Sağlayıcıya ulaşılamadı. Yeniden deneyin."
@@ -5806,8 +5854,17 @@ msgstr "Yükselmiş kullanım"
 msgid "Email"
 msgstr "E-posta"
 
+msgid "Email accounts"
+msgstr "E-posta hesapları"
+
+msgid "Email address"
+msgstr "E-posta adresi"
+
 msgid "Email hidden"
 msgstr "E-posta gizli"
+
+msgid "Email over IMAP and SMTP. Gmail and Yahoo need an app password; email on your own domain uses its usual password."
+msgstr "IMAP ve SMTP üzerinden e-posta. Gmail ve Yahoo uygulama parolası ister; kendi alan adınızdaki e-posta normal parolasını kullanır."
 
 msgid "Email received in Gmail"
 msgstr "Gmail'de e-posta alındı"
@@ -5871,6 +5928,9 @@ msgstr "{minHours} ile {maxHours} GB-saat arasında tam sayı girin."
 
 msgid "Enter new value"
 msgstr "Yeni değer girin"
+
+msgid "Enter the servers from your email provider's settings page."
+msgstr "E-posta sağlayıcınızın ayarlar sayfasındaki sunucuları girin."
 
 msgid "Enter this code on the page we opened:"
 msgstr "Bu kodu açtığımız sayfaya girin:"
@@ -6855,6 +6915,9 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Yönlendir"
 
+msgid "Found {providerName}."
+msgstr "{providerName} bulundu."
+
 msgid "Free"
 msgstr "Ücretsiz"
 
@@ -7070,6 +7133,9 @@ msgstr "Kuruluşunuza bir GitHub deposundan kendi eklentilerini verin. Her birin
 
 msgid "Globe"
 msgstr "Küre"
+
+msgid "Gmail, Yahoo and email on your own domain work with your email address and a password."
+msgstr "Gmail, Yahoo ve kendi alan adınızdaki e-posta, e-posta adresiniz ve bir parolayla çalışır."
 
 msgid "Go back home"
 msgstr "Ana sayfaya dön"
@@ -7458,6 +7524,9 @@ msgstr "{0} görsel önizlemesi. Artı ve eksi ile yakınlaştırın, ok tuşlar
 msgid "Images"
 msgstr "Görseller"
 
+msgid "Images from the internet are hidden, so the sender cannot see that you opened this."
+msgstr "İnternetteki görseller gizli, böylece gönderen bunu açtığınızı göremez."
+
 msgid "Import"
 msgstr "İçe aktar"
 
@@ -7597,6 +7666,9 @@ msgstr "Birleştirme kuyruğunda. Sırası geldiğinde GitHub onu birleştirir."
 
 msgid "In your next chat"
 msgstr "Sonraki sohbetinizde"
+
+msgid "Inbox"
+msgstr "Gelen kutusu"
 
 msgid "Include a preview of the message"
 msgstr "Mesajın önizlemesini göster"
@@ -8335,6 +8407,9 @@ msgstr "ajan ayarlarını yükleme"
 msgid "Load diff"
 msgstr "Farkı yükle"
 
+msgid "Load images in emails"
+msgstr "E-postalardaki görselleri yükle"
+
 msgid "Load more"
 msgstr "Daha fazla yükle"
 
@@ -8517,6 +8592,15 @@ msgstr "Makine boyutu"
 msgid "macros"
 msgstr "makrolar"
 
+msgid "Mail"
+msgstr "Posta"
+
+msgid "Mail folders"
+msgstr "Posta klasörleri"
+
+msgid "Mail, {mailUnread} unread"
+msgstr "Posta, {mailUnread} okunmamış"
+
 msgid "Main"
 msgstr "Ana"
 
@@ -8621,6 +8705,9 @@ msgstr "Okundu olarak işaretle"
 
 msgid "Mark as Read"
 msgstr "Okundu olarak işaretle"
+
+msgid "Mark as unread"
+msgstr "Okunmadı olarak işaretle"
 
 msgid "Mark as Unread"
 msgstr "Okunmadı olarak işaretle"
@@ -8799,6 +8886,9 @@ msgstr "Yığın birleştiriliyor…"
 
 msgid "Merging…"
 msgstr "Birleştiriliyor…"
+
+msgid "Message"
+msgstr "Mesaj"
 
 msgid "Message {name}"
 msgstr "{name} adlı kişiye mesaj gönder"
@@ -9161,6 +9251,9 @@ msgstr "Yeni ajan oturumları"
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Yeni ajan oturumları terminal yerine sohbette başlar. Herhangi bir oturumu menüsünden değiştirebilirsiniz."
 
+msgid "New app password"
+msgstr "Yeni uygulama parolası"
+
 msgid "New automation"
 msgstr "Yeni otomasyon"
 
@@ -9175,6 +9268,9 @@ msgstr "Yeni sohbet"
 
 msgid "New Chat"
 msgstr "Yeni sohbet"
+
+msgid "New email"
+msgstr "Yeni e-posta"
 
 msgid "New environment"
 msgstr "Yeni ortam"
@@ -9206,6 +9302,9 @@ msgstr "Yeni grup…"
 msgid "New issue"
 msgstr "Yeni issue"
 
+msgid "New mail notifications"
+msgstr "Yeni posta bildirimleri"
+
 msgid "New message"
 msgstr "Yeni mesaj"
 
@@ -9214,6 +9313,9 @@ msgstr "Yeni mesajlar"
 
 msgid "New page"
 msgstr "Yeni sayfa"
+
+msgid "New password"
+msgstr "Yeni parola"
 
 msgid "New people get an email invite to {organizationName}. They see this once they join."
 msgstr "Yeni kişiler {organizationName} kuruluşuna katılmak için e-posta daveti alır. Katıldıklarında bunu görürler."
@@ -9333,6 +9435,9 @@ msgstr "Bu host'ta {0} oturumu yok. Oturum açın, kullanım burada görünsün.
 
 msgid "No access to this host"
 msgstr "Bu host'a erişim yok"
+
+msgid "No accounts yet."
+msgstr "Henüz hesap yok."
 
 msgid "No active host"
 msgstr "Etkin host yok"
@@ -9567,6 +9672,12 @@ msgstr "oturum bilgisi yok"
 
 msgid "No longer in source"
 msgstr "Artık kaynakta yok"
+
+msgid "No mail here."
+msgstr "Burada posta yok."
+
+msgid "No mail matches."
+msgstr "Eşleşen posta yok."
 
 msgid "No match"
 msgstr "Eşleşme yok"
@@ -10045,6 +10156,9 @@ msgstr "{0} içinde"
 msgid "Off"
 msgstr "Kapalı"
 
+msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
+msgstr "Varsayılan olarak kapalı: internetteki görseller, e-postayı açtığınızı gönderene bildirebilir. Yine de her e-postada gösterebilirsiniz."
+
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Kapalı. Azaldığında daha fazla GB-saat satın alır."
 
@@ -10065,6 +10179,9 @@ msgstr "Açık"
 
 msgid "on {offScopeHostName}, won't run here"
 msgstr "{offScopeHostName} üzerinde, burada çalışmaz"
+
+msgid "On {when}, {sender} wrote:"
+msgstr "{when} tarihinde {sender} yazdı:"
 
 msgid "On a date"
 msgstr "Bir tarihte"
@@ -10743,6 +10860,9 @@ msgstr "Organon CPU · son 5 dk"
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon'in \"{name}\" dosyasını okuma izni yok."
 
+msgid "Organon forgets this account and its saved password. Your email stays on the server."
+msgstr "Organon bu hesabı ve kayıtlı parolasını unutur. E-postalarınız sunucuda kalır."
+
 msgid "Organon GitHub App"
 msgstr "Organon GitHub App"
 
@@ -10926,6 +11046,9 @@ msgstr "Zamanlamayı triggers içinde schedule tetikleyicisi olarak gönderin, y
 
 msgid "Passed"
 msgstr "Geçti"
+
+msgid "Password"
+msgstr "Parola"
 
 msgid "Paste"
 msgstr "Yapıştır"
@@ -11933,6 +12056,7 @@ msgstr "Uzak çalışma alanı: cihaz çevrimdışı"
 msgid "Remove"
 msgstr "Kaldır"
 
+#. placeholder {0}: attachment.filename
 #. placeholder {0}: member.name
 #. placeholder {0}: source.repo
 msgid "Remove {0}"
@@ -11940,6 +12064,9 @@ msgstr "{0} kişisini kaldır"
 
 msgid "Remove {defaultName}?"
 msgstr "{defaultName} kaldırılsın mı?"
+
+msgid "Remove {email}?"
+msgstr "{email} kaldırılsın mı?"
 
 msgid "Remove {label}"
 msgstr "{label} kaldır"
@@ -12182,6 +12309,9 @@ msgstr "Doğrudan mesajınızı yanıtladı"
 
 msgid "Reply"
 msgstr "Yanıtla"
+
+msgid "Reply all"
+msgstr "Tümünü yanıtla"
 
 msgid "Reply in thread"
 msgstr "Konu içinde yanıtla"
@@ -13028,6 +13158,9 @@ msgstr "Linear'da ara"
 msgid "Search Linear…"
 msgstr "Linear'da ara…"
 
+msgid "Search mail"
+msgstr "Postada ara"
+
 msgid "Search MCP servers…"
 msgstr "MCP sunucularında ara…"
 
@@ -13188,6 +13321,9 @@ msgstr "Bir ajan seçin"
 msgid "Select an editor from the dropdown"
 msgstr "Açılır menüden bir düzenleyici seçin"
 
+msgid "Select an email to read it here."
+msgstr "Burada okumak için bir e-posta seçin."
+
 msgid "Select base branch…"
 msgstr "Temel dal seçin…"
 
@@ -13307,6 +13443,12 @@ msgstr "Yanıt gönder"
 
 msgid "Send to agent"
 msgstr "Ajana gönder"
+
+msgid "Sender name"
+msgstr "Gönderen adı"
+
+msgid "Sender name for {email}"
+msgstr "{email} için gönderen adı"
 
 msgid "Sending..."
 msgstr "Gönderiliyor..."
@@ -13595,6 +13737,9 @@ msgstr "Dosya ağacını göster"
 msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
 msgstr "Her model sağlayıcısının ne kadar kota kullandığını kenar çubuğunun altında göster"
 
+msgid "Show images"
+msgstr "Görselleri göster"
+
 msgid "Show in bar"
 msgstr "Çubukta göster"
 
@@ -13618,6 +13763,9 @@ msgstr "Daha az göster"
 
 msgid "Show link menu"
 msgstr "Bağlantı menüsünü göster"
+
+msgid "Show Mail in the sidebar"
+msgstr "Posta'yı kenar çubuğunda göster"
 
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Organon CLI’ın neler yapabildiğini göster. Komutlarını görmek için `organon --help` ve `organon schema` çalıştır, ardından hesabımda birkaç salt okunur komut dene: `organon workspaces list`, `organon tasks list`, `organon automations list` ve `organon hosts list`. Bulduklarını özetle ve CLI’ı iş akışımda kullanmanın veya betiklemenin üç yolunu öner. Hiçbir şey oluşturma, değiştirme veya silme."
@@ -13660,6 +13808,9 @@ msgstr "Betikler çubuğunu göster"
 
 msgid "Show sender and message text"
 msgstr "Göndereni ve mesaj metnini göster"
+
+msgid "Show sender and subject"
+msgstr "Göndereni ve konuyu göster"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Bu ajan için durum göster ve bildirim gönder."
@@ -14285,6 +14436,9 @@ msgstr "Alt ajanlar"
 msgid "Subagents · {count}"
 msgstr "Alt ajanlar · {count}"
 
+msgid "Subject"
+msgstr "Konu"
+
 msgid "Subject contains..."
 msgstr "Konu şunu içerir..."
 
@@ -14851,6 +15005,9 @@ msgstr "Yerel host hizmeti çalışmıyor, bu yüzden bu cihazda hiçbir şey ç
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Yerel host hizmeti yeni açıldı. Şimdi ona yeniden bağlanılıyor."
 
+msgid "The mail server refused the saved password. Update it in Settings › Mail."
+msgstr "Posta sunucusu kayıtlı parolayı reddetti. Ayarlar › Posta bölümünden güncelleyin."
+
 msgid "The model declined to continue"
 msgstr "Model devam etmeyi reddetti"
 
@@ -14933,6 +15090,15 @@ msgstr "Seçilen öğenin bağlamı gönderilemeyecek kadar büyük"
 
 msgid "The server could not be found"
 msgstr "Sunucu bulunamadı"
+
+msgid "The server refused the email or password."
+msgstr "Sunucu e-postayı veya parolayı reddetti."
+
+msgid "The server refused the password. This provider needs an app password, not your usual password."
+msgstr "Sunucu parolayı reddetti. Bu sağlayıcı normal parolanızı değil, bir uygulama parolası ister."
+
+msgid "The server refused this password."
+msgstr "Sunucu bu parolayı reddetti."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "Oturum açma bağlantısı eksikti. Lütfen yeniden deneyin."
@@ -15108,6 +15274,9 @@ msgstr "Bu cihazın host hizmeti çalışmıyor"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Bu dizin mevcut değil. Terminal betiği çalışma alanı köküne geri dönecek."
+
+msgid "This email is no longer there."
+msgstr "Bu e-posta artık yok."
 
 msgid "This environment has no repositories. Create an environment with repositories in Settings, then start the workspace from it"
 msgstr "Bu ortamda depo yok. Ayarlar'da depoları olan bir ortam oluşturun, ardından çalışma alanını o ortamdan başlatın"
@@ -15424,6 +15593,9 @@ msgstr "Bir ajan konuşmasını sürdürmek için klasöründe şunu çalıştı
 
 msgid "To resume another agent conversation, run this in its folder:"
 msgstr "Başka bir ajan konuşmasını sürdürmek için klasöründe şunu çalıştırın:"
+
+msgid "To:"
+msgstr "Kime:"
 
 msgid "Today"
 msgstr "Bugün"
@@ -16815,6 +16987,9 @@ msgstr "Sohbetleriniz, işinizin yanında"
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Bulut çalışma alanlarınız artık bu host'a erişemeyecek."
 
+msgid "Your email, next to your work"
+msgstr "E-postanız, işinizin yanında"
+
 msgid "Your GitHub account"
 msgstr "GitHub hesabınız"
 
@@ -16833,6 +17008,9 @@ msgstr "Hesap kullanım veya harcama sınırına ulaştığı için model sağla
 
 msgid "Your name"
 msgstr "Adınız"
+
+msgid "Your name (optional)"
+msgstr "Adınız (isteğe bağlı)"
 
 msgid "Your name <0>(if we use your prompt, we'll credit you in the changelog)</0>"
 msgstr "Adınız <0>(isteminizi kullanırsak değişiklik günlüğünde size teşekkür ederiz)</0>"

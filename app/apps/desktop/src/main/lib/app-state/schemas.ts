@@ -1,6 +1,7 @@
 /**
  * UI state schemas (persisted from renderer zustand stores)
  */
+import { DEFAULT_MAIL_SETTINGS, type MailSettings } from "shared/mail/settings";
 import {
 	DEFAULT_MESSAGES_SETTINGS,
 	type MessagesSettings,
@@ -60,6 +61,7 @@ export interface AppState {
 	/** App version at last launch; a mismatch means an update was just installed */
 	lastRunVersion?: string;
 	messagesState: MessagesSettings;
+	mailState: MailSettings;
 }
 
 export const defaultAppState: AppState = {
@@ -81,4 +83,5 @@ export const defaultAppState: AppState = {
 		byPlatform: { darwin: {}, win32: {}, linux: {} },
 	},
 	messagesState: DEFAULT_MESSAGES_SETTINGS,
+	mailState: DEFAULT_MAIL_SETTINGS,
 };

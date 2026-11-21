@@ -55,6 +55,9 @@ export const SETTING_ITEM_ID = {
 	MESSAGES_SAVER: "messages-saver",
 	MESSAGES_SERVICES: "messages-services",
 	MESSAGES_STORAGE: "messages-storage",
+	MAIL_ACCOUNTS: "mail-accounts",
+	MAIL_NOTIFICATIONS: "mail-notifications",
+	MAIL_IMAGES: "mail-images",
 
 	BROWSER_HOMEPAGE: "browser-homepage",
 	BROWSER_DEFAULT_ZOOM: "browser-default-zoom",
@@ -927,6 +930,39 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		title: "Memory saver",
 		description: "When unused services sleep, and how often they wake up",
 		keywords: ["messages", "sleep", "hibernate", "memory", "ram", "wake"],
+	},
+	{
+		id: SETTING_ITEM_ID.MAIL_ACCOUNTS,
+		section: "mail",
+		title: "Email accounts",
+		description:
+			"Add Gmail, Yahoo or your own domain's email, change passwords",
+		keywords: [
+			"mail",
+			"email",
+			"gmail",
+			"yahoo",
+			"hostinger",
+			"imap",
+			"smtp",
+			"app password",
+			"account",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.MAIL_NOTIFICATIONS,
+		section: "mail",
+		title: "New mail notifications",
+		description: "Notify about new email, with sound and sender",
+		keywords: ["mail", "email", "notifications", "sound", "badge", "sidebar"],
+	},
+	{
+		id: SETTING_ITEM_ID.MAIL_IMAGES,
+		section: "mail",
+		title: "Load images in emails",
+		description:
+			"Images from the internet can tell the sender you opened their email",
+		keywords: ["mail", "email", "images", "tracking", "privacy", "remote"],
 	},
 	{
 		id: SETTING_ITEM_ID.MESSAGES_STORAGE,

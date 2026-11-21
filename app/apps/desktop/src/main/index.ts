@@ -78,6 +78,7 @@ import { htmlPreviewProtocolHandler } from "./lib/html-preview-protocol";
 import { resolveAppLocale } from "./lib/language";
 import { localDb } from "./lib/local-db";
 import { requestLocalNetworkAccess } from "./lib/local-network-permission";
+import { initMail } from "./lib/mail";
 import { menuEmitter } from "./lib/menu-events";
 import { initMessagesSessions } from "./lib/messages";
 import { allowRendererToReachDeviceHub } from "./lib/mobile-hub-origin";
@@ -590,6 +591,7 @@ if (!gotTheLock) {
 		preparePaneSessions();
 		initIncognitoSession();
 		initMessagesSessions();
+		initMail();
 		await loadWebviewBrowserExtension();
 		initBrowserExtensionHost();
 

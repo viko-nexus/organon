@@ -75,6 +75,9 @@ msgstr "(edytowano)"
 msgid "(no output)"
 msgstr "(brak wyniku)"
 
+msgid "(no subject)"
+msgstr "(bez tematu)"
+
 msgid "(you)"
 msgstr "(Ty)"
 
@@ -873,8 +876,17 @@ msgstr "{label} jest aktywny"
 msgid "{label} is set to manual"
 msgstr "{label} używa teraz logowania ręcznego"
 
+msgid "{label} port"
+msgstr "Port {label}"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Wykorzystany limit {label}: {summary}. Otwórz ustawienia użycia"
+
+msgid "{label} server"
+msgstr "Serwer {label}"
+
+msgid "{label} uses SSL"
+msgstr "{label} używa SSL"
 
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}"
@@ -1025,6 +1037,9 @@ msgstr "{previewSize} px · interlinia {0}"
 msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
 msgstr "{providerLabel} nie może jeszcze uruchamiać agentów. Organon uruchamia agenta tylko u dostawcy, który zachowuje jego personę, umiejętności i reguły zatwierdzania."
 
+msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
+msgstr "{providerName} wymaga hasła do aplikacji, a nie zwykłego hasła. <0>Jak je utworzyć</0>"
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · do {base}"
 
@@ -1070,6 +1085,9 @@ msgstr "{started, plural, one {Uruchomiono # automatyzację} few {Uruchomiono # 
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# subagent działa} few {# subagenty działają} many {# subagentów działa} other {# subagenta działa}}"
+
+msgid "{subject} (and {more} more)"
+msgstr "{subject} (i {more} więcej)"
 
 msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
 msgstr "{teardownFailureCount, plural, one {„Usuń mimo to” pomija skrypt sprzątający dla danego obszaru roboczego.} few {„Usuń mimo to” pomija skrypt sprzątający dla danych obszarów roboczych.} many {„Usuń mimo to” pomija skrypt sprzątający dla danych obszarów roboczych.} other {„Usuń mimo to” pomija skrypt sprzątający dla danych obszarów roboczych.}}"
@@ -1518,6 +1536,9 @@ msgstr "Dodaj konto w ustawieniach użycia"
 msgid "add an agent"
 msgstr "dodać agenta"
 
+msgid "Add an email account"
+msgstr "Dodaj konto e-mail"
+
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "Dodaj środowisko w Ustawieniach, zanim utworzysz obszar roboczy w chmurze"
 
@@ -1556,6 +1577,9 @@ msgstr "Dodaj pliki, aplikacje i inne"
 
 msgid "Add files, apps, and more (@)"
 msgstr "Dodaj pliki, aplikacje i inne (@)"
+
+msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
+msgstr "Dodaj Gmail, Yahoo lub pocztę we własnej domenie. Organon sprawdza nową pocztę w tle, bez otwartej strony internetowej."
 
 msgid "Add instructions"
 msgstr "Dodaj instrukcje"
@@ -1863,6 +1887,9 @@ msgstr "Wszystkie w bieżącej karcie"
 
 msgid "All in current tab (split panes)"
 msgstr "Wszystkie w bieżącej karcie (podzielone panele)"
+
+msgid "All inboxes"
+msgstr "Wszystkie skrzynki odbiorcze"
 
 msgid "All labels"
 msgstr "Wszystkie etykiety"
@@ -2193,6 +2220,9 @@ msgstr "Język interfejsu aplikacji"
 msgid "App display language. Auto follows your system language."
 msgstr "Język interfejsu aplikacji. Auto podąża za językiem systemu."
 
+msgid "App password"
+msgstr "Hasło do aplikacji"
+
 msgid "App path"
 msgstr "Ścieżka aplikacji"
 
@@ -2371,6 +2401,9 @@ msgstr "Przypisany"
 
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "Najwyżej {AUTO_TOPUP_MONTHLY_LIMIT} doładowań w miesiącu, czyli do {monthlyMax} miesięcznie."
+
+msgid "Attach"
+msgstr "Załącz"
 
 msgid "Attach files"
 msgstr "Załącz pliki"
@@ -2933,6 +2966,12 @@ msgstr "Kategoria"
 msgid "Caution"
 msgstr "Ostrożnie"
 
+msgid "Cc"
+msgstr "DW"
+
+msgid "Cc:"
+msgstr "DW:"
+
 msgid "Certificate Authority Invalid"
 msgstr "Nieprawidłowy urząd certyfikacji"
 
@@ -2972,6 +3011,9 @@ msgstr "Zmień logo organizacji"
 msgid "Change organization slug"
 msgstr "Zmień slug organizacji"
 
+msgid "Change password"
+msgstr "Zmień hasło"
+
 msgid "Change preview"
 msgstr "Podgląd zmian"
 
@@ -2986,6 +3028,9 @@ msgstr "Zmień lokalizację projektu"
 
 msgid "Change role"
 msgstr "Zmień rolę"
+
+msgid "Change servers"
+msgstr "Zmień serwery"
 
 msgid "Change state"
 msgstr "Zmień stan"
@@ -4254,6 +4299,9 @@ msgstr "Nie można połączyć się z pulpitem."
 
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Nie udało się połączyć z hostem, aby rozpocząć aktualizację. Sprawdź, czy jest online, i spróbuj ponownie."
+
+msgid "Could not reach the mail server: {reason}"
+msgstr "Nie można połączyć się z serwerem poczty: {reason}"
 
 msgid "Could not reach the provider. Try again."
 msgstr "Nie udało się połączyć z dostawcą. Spróbuj ponownie."
@@ -5806,8 +5854,17 @@ msgstr "Podwyższone zużycie"
 msgid "Email"
 msgstr "E-mail"
 
+msgid "Email accounts"
+msgstr "Konta e-mail"
+
+msgid "Email address"
+msgstr "Adres e-mail"
+
 msgid "Email hidden"
 msgstr "E-mail ukryty"
+
+msgid "Email over IMAP and SMTP. Gmail and Yahoo need an app password; email on your own domain uses its usual password."
+msgstr "Poczta przez IMAP i SMTP. Gmail i Yahoo wymagają hasła do aplikacji, a poczta we własnej domenie używa zwykłego hasła."
 
 msgid "Email received in Gmail"
 msgstr "Odebrano e-mail w Gmail"
@@ -5871,6 +5928,9 @@ msgstr "Wpisz liczbę całkowitą od {minHours} do {maxHours} GB-godzin."
 
 msgid "Enter new value"
 msgstr "Wpisz nową wartość"
+
+msgid "Enter the servers from your email provider's settings page."
+msgstr "Wpisz serwery ze strony ustawień swojego dostawcy poczty."
 
 msgid "Enter this code on the page we opened:"
 msgstr "Wpisz ten kod na stronie, którą otworzyliśmy:"
@@ -6855,6 +6915,9 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Przekieruj"
 
+msgid "Found {providerName}."
+msgstr "Wykryto {providerName}."
+
 msgid "Free"
 msgstr "Darmowy"
 
@@ -7070,6 +7133,9 @@ msgstr "Daj swojej organizacji własne wtyczki z repozytorium GitHub. Ty wybiera
 
 msgid "Globe"
 msgstr "Kula ziemska"
+
+msgid "Gmail, Yahoo and email on your own domain work with your email address and a password."
+msgstr "Gmail, Yahoo i poczta we własnej domenie działają z adresem e-mail i hasłem."
 
 msgid "Go back home"
 msgstr "Wróć na stronę główną"
@@ -7458,6 +7524,9 @@ msgstr "Podgląd obrazu {0}. Powiększaj plusem i minusem, przesuwaj strzałkami
 msgid "Images"
 msgstr "Obrazy"
 
+msgid "Images from the internet are hidden, so the sender cannot see that you opened this."
+msgstr "Obrazy z internetu są ukryte, więc nadawca nie zobaczy, że otworzono wiadomość."
+
 msgid "Import"
 msgstr "Importuj"
 
@@ -7597,6 +7666,9 @@ msgstr "W kolejce scalania. GitHub scali go, gdy nadejdzie jego kolej."
 
 msgid "In your next chat"
 msgstr "W następnym czacie"
+
+msgid "Inbox"
+msgstr "Odebrane"
 
 msgid "Include a preview of the message"
 msgstr "Dołącz podgląd wiadomości"
@@ -8335,6 +8407,9 @@ msgstr "wczytać ustawień agenta"
 msgid "Load diff"
 msgstr "Wczytaj różnice"
 
+msgid "Load images in emails"
+msgstr "Wczytuj obrazy w wiadomościach"
+
 msgid "Load more"
 msgstr "Wczytaj więcej"
 
@@ -8517,6 +8592,15 @@ msgstr "Rozmiar maszyny"
 msgid "macros"
 msgstr "makra"
 
+msgid "Mail"
+msgstr "Poczta"
+
+msgid "Mail folders"
+msgstr "Foldery poczty"
+
+msgid "Mail, {mailUnread} unread"
+msgstr "Poczta, nieprzeczytane: {mailUnread}"
+
 msgid "Main"
 msgstr "Główny"
 
@@ -8621,6 +8705,9 @@ msgstr "Oznacz jako przeczytane"
 
 msgid "Mark as Read"
 msgstr "Oznacz jako przeczytane"
+
+msgid "Mark as unread"
+msgstr "Oznacz jako nieprzeczytane"
 
 msgid "Mark as Unread"
 msgstr "Oznacz jako nieprzeczytane"
@@ -8799,6 +8886,9 @@ msgstr "Scalanie stosu…"
 
 msgid "Merging…"
 msgstr "Scalanie…"
+
+msgid "Message"
+msgstr "Wiadomość"
 
 msgid "Message {name}"
 msgstr "Napisz do {name}"
@@ -9161,6 +9251,9 @@ msgstr "Nowe sesje agentów"
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Nowe sesje agentów uruchamiają się w czacie zamiast w terminalu. Każdą sesję możesz przełączyć z jej menu."
 
+msgid "New app password"
+msgstr "Nowe hasło do aplikacji"
+
 msgid "New automation"
 msgstr "Nowa automatyzacja"
 
@@ -9175,6 +9268,9 @@ msgstr "Nowy czat"
 
 msgid "New Chat"
 msgstr "Nowy czat"
+
+msgid "New email"
+msgstr "Nowa wiadomość"
 
 msgid "New environment"
 msgstr "Nowe środowisko"
@@ -9206,6 +9302,9 @@ msgstr "Nowa grupa…"
 msgid "New issue"
 msgstr "Nowe zgłoszenie"
 
+msgid "New mail notifications"
+msgstr "Powiadomienia o nowej poczcie"
+
 msgid "New message"
 msgstr "Nowa wiadomość"
 
@@ -9214,6 +9313,9 @@ msgstr "Nowe wiadomości"
 
 msgid "New page"
 msgstr "Nowa strona"
+
+msgid "New password"
+msgstr "Nowe hasło"
 
 msgid "New people get an email invite to {organizationName}. They see this once they join."
 msgstr "Nowe osoby otrzymają e-mailem zaproszenie do {organizationName}. Zobaczą to po dołączeniu."
@@ -9333,6 +9435,9 @@ msgstr "Brak logowań {0} na tym hoście. Zaloguj się, a zużycie pojawi się t
 
 msgid "No access to this host"
 msgstr "Brak dostępu do tego hosta"
+
+msgid "No accounts yet."
+msgstr "Brak kont."
 
 msgid "No active host"
 msgstr "Brak aktywnego hosta"
@@ -9567,6 +9672,12 @@ msgstr "brak danych logowania"
 
 msgid "No longer in source"
 msgstr "Już nie ma w źródle"
+
+msgid "No mail here."
+msgstr "Brak poczty."
+
+msgid "No mail matches."
+msgstr "Brak pasującej poczty."
 
 msgid "No match"
 msgstr "Brak dopasowania"
@@ -10045,6 +10156,9 @@ msgstr "z {0}"
 msgid "Off"
 msgstr "Wył."
 
+msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
+msgstr "Domyślnie wyłączone: obrazy z internetu mogą zdradzić nadawcy, że otwarto wiadomość. Nadal można je pokazać w danej wiadomości."
+
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Wyłączone. Kupuje więcej GB-godzin, gdy się kończą."
 
@@ -10065,6 +10179,9 @@ msgstr "Wł."
 
 msgid "on {offScopeHostName}, won't run here"
 msgstr "na {offScopeHostName}, nie uruchomi się tutaj"
+
+msgid "On {when}, {sender} wrote:"
+msgstr "{when} {sender} napisał(a):"
 
 msgid "On a date"
 msgstr "W dniu"
@@ -10743,6 +10860,9 @@ msgstr "CPU Organon · ostatnie 5 min"
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon nie ma uprawnień do odczytu „{name}”."
 
+msgid "Organon forgets this account and its saved password. Your email stays on the server."
+msgstr "Organon zapomni to konto i zapisane hasło. Poczta pozostanie na serwerze."
+
 msgid "Organon GitHub App"
 msgstr "Organon GitHub App"
 
@@ -10926,6 +11046,9 @@ msgstr "Przekaż harmonogram wewnątrz triggers jako trigger typu schedule, a ni
 
 msgid "Passed"
 msgstr "Zaliczona"
+
+msgid "Password"
+msgstr "Hasło"
 
 msgid "Paste"
 msgstr "Wklej"
@@ -11933,6 +12056,7 @@ msgstr "Zdalny obszar roboczy: urządzenie offline"
 msgid "Remove"
 msgstr "Usuń"
 
+#. placeholder {0}: attachment.filename
 #. placeholder {0}: member.name
 #. placeholder {0}: source.repo
 msgid "Remove {0}"
@@ -11940,6 +12064,9 @@ msgstr "Usuń {0}"
 
 msgid "Remove {defaultName}?"
 msgstr "Usunąć {defaultName}?"
+
+msgid "Remove {email}?"
+msgstr "Usunąć {email}?"
 
 msgid "Remove {label}"
 msgstr "Usuń {label}"
@@ -12182,6 +12309,9 @@ msgstr "Odpowiedział(a) na Twoją wiadomość bezpośrednią"
 
 msgid "Reply"
 msgstr "Odpowiedz"
+
+msgid "Reply all"
+msgstr "Odpowiedz wszystkim"
 
 msgid "Reply in thread"
 msgstr "Odpowiedz w wątku"
@@ -13028,6 +13158,9 @@ msgstr "Szukaj w Linear"
 msgid "Search Linear…"
 msgstr "Szukaj w Linear…"
 
+msgid "Search mail"
+msgstr "Szukaj w poczcie"
+
 msgid "Search MCP servers…"
 msgstr "Szukaj serwerów MCP…"
 
@@ -13188,6 +13321,9 @@ msgstr "Wybierz agenta"
 msgid "Select an editor from the dropdown"
 msgstr "Wybierz edytor z listy"
 
+msgid "Select an email to read it here."
+msgstr "Wybierz wiadomość, aby ją tu przeczytać."
+
 msgid "Select base branch…"
 msgstr "Wybierz gałąź bazową…"
 
@@ -13307,6 +13443,12 @@ msgstr "Wyślij odpowiedź"
 
 msgid "Send to agent"
 msgstr "Wyślij do agenta"
+
+msgid "Sender name"
+msgstr "Nazwa nadawcy"
+
+msgid "Sender name for {email}"
+msgstr "Nazwa nadawcy dla {email}"
 
 msgid "Sending..."
 msgstr "Wysyłanie..."
@@ -13595,6 +13737,9 @@ msgstr "Pokaż drzewo plików"
 msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
 msgstr "Pokaż na dole paska bocznego, ile limitu wykorzystał każdy dostawca modeli"
 
+msgid "Show images"
+msgstr "Pokaż obrazy"
+
 msgid "Show in bar"
 msgstr "Pokaż na pasku"
 
@@ -13618,6 +13763,9 @@ msgstr "Pokaż mniej"
 
 msgid "Show link menu"
 msgstr "Pokaż menu linku"
+
+msgid "Show Mail in the sidebar"
+msgstr "Pokaż Pocztę na pasku bocznym"
 
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Pokaż mi, co potrafi Organon CLI. Uruchom `organon --help` i `organon schema`, aby zobaczyć jego polecenia, a potem wypróbuj kilka poleceń tylko do odczytu na moim koncie: `organon workspaces list`, `organon tasks list`, `organon automations list` i `organon hosts list`. Podsumuj wyniki i zaproponuj trzy sposoby używania lub skryptowania CLI w moim przepływie pracy. Niczego nie twórz, nie zmieniaj ani nie usuwaj."
@@ -13660,6 +13808,9 @@ msgstr "Pokaż pasek skryptów"
 
 msgid "Show sender and message text"
 msgstr "Pokaż nadawcę i treść wiadomości"
+
+msgid "Show sender and subject"
+msgstr "Pokaż nadawcę i temat"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Pokazuj status i wysyłaj powiadomienia dla tego agenta."
@@ -14285,6 +14436,9 @@ msgstr "Subagenci"
 msgid "Subagents · {count}"
 msgstr "Subagenci · {count}"
 
+msgid "Subject"
+msgstr "Temat"
+
 msgid "Subject contains..."
 msgstr "Temat zawiera..."
 
@@ -14851,6 +15005,9 @@ msgstr "Lokalna usługa hosta nie działa, więc nic na tym urządzeniu nie obs�
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Lokalna usługa hosta właśnie wstała. Trwa ponowne łączenie."
 
+msgid "The mail server refused the saved password. Update it in Settings › Mail."
+msgstr "Serwer poczty odrzucił zapisane hasło. Zmień je w Ustawieniach › Poczta."
+
 msgid "The model declined to continue"
 msgstr "Model odmówił kontynuowania"
 
@@ -14933,6 +15090,15 @@ msgstr "Kontekst wybranego elementu jest zbyt duży, aby go wysłać"
 
 msgid "The server could not be found"
 msgstr "Nie znaleziono serwera"
+
+msgid "The server refused the email or password."
+msgstr "Serwer odrzucił adres e-mail lub hasło."
+
+msgid "The server refused the password. This provider needs an app password, not your usual password."
+msgstr "Serwer odrzucił hasło. Ten dostawca wymaga hasła do aplikacji, a nie zwykłego hasła."
+
+msgid "The server refused this password."
+msgstr "Serwer odrzucił to hasło."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "Link logowania był niepełny. Spróbuj ponownie."
@@ -15108,6 +15274,9 @@ msgstr "Host tego urządzenia nie działa"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Ten katalog nie istnieje. Skrypt terminala użyje katalogu głównego obszaru roboczego."
+
+msgid "This email is no longer there."
+msgstr "Tej wiadomości już nie ma."
 
 msgid "This environment has no repositories. Create an environment with repositories in Settings, then start the workspace from it"
 msgstr "To środowisko nie ma repozytoriów. Utwórz w Ustawieniach środowisko z repozytoriami i uruchom z niego obszar roboczy"
@@ -15424,6 +15593,9 @@ msgstr "Aby wznowić rozmowę z agentem, uruchom to w jej folderze:"
 
 msgid "To resume another agent conversation, run this in its folder:"
 msgstr "Aby wznowić inną rozmowę z agentem, uruchom to w jej folderze:"
+
+msgid "To:"
+msgstr "Do:"
 
 msgid "Today"
 msgstr "Dziś"
@@ -16815,6 +16987,9 @@ msgstr "Twoje czaty obok pracy"
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Twoje obszary robocze w chmurze nie będą już miały dostępu do tego hosta."
 
+msgid "Your email, next to your work"
+msgstr "Twoja poczta obok pracy"
+
 msgid "Your GitHub account"
 msgstr "Twoje konto GitHub"
 
@@ -16833,6 +17008,9 @@ msgstr "Dostawca modelu zatrzymał to żądanie, ponieważ konto osiągnęło li
 
 msgid "Your name"
 msgstr "Twoje imię"
+
+msgid "Your name (optional)"
+msgstr "Twoje imię (opcjonalnie)"
 
 msgid "Your name <0>(if we use your prompt, we'll credit you in the changelog)</0>"
 msgstr "Twoje imię <0>(jeśli użyjemy Twojego promptu, wymienimy Cię w changelogu)</0>"

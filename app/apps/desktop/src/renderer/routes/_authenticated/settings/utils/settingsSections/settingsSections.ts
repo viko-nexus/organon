@@ -15,6 +15,7 @@ import {
 	HiOutlineCube,
 	HiOutlineDevicePhoneMobile,
 	HiOutlineDocumentText,
+	HiOutlineEnvelope,
 	HiOutlineFolder,
 	HiOutlineGlobeAlt,
 	HiOutlineKey,
@@ -38,6 +39,7 @@ export type SettingsRoute =
 	| "/settings/appearance"
 	| "/settings/ringtones"
 	| "/settings/messages"
+	| "/settings/mail"
 	| "/settings/usage"
 	| "/settings/keyboard"
 	| "/settings/behavior"
@@ -124,6 +126,15 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				}),
 				icon: HiOutlineChatBubbleLeftRight,
 				keywords: ["whatsapp", "telegram", "google chat", "chat"],
+			},
+			{
+				id: "/settings/mail",
+				section: "mail",
+				label: msg({
+					message: "Mail",
+				}),
+				icon: HiOutlineEnvelope,
+				keywords: ["email", "gmail", "yahoo", "imap", "smtp"],
 			},
 			{
 				id: "/settings/usage",
