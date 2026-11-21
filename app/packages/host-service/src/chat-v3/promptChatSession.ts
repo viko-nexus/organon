@@ -7,12 +7,15 @@ export async function promptChatSession({
 	text,
 	acquireDelivery,
 	signal,
+	resolveCwd,
 }: {
 	runtime: ChatRuntime;
 	chatSessionId: string;
 	text: string;
 	acquireDelivery: () => Promise<{ isValid: () => boolean } | null>;
 	signal: AbortSignal;
+	/** The chat's folder, to start an agent that was stopped while unwatched. */
+	resolveCwd?: (workspaceId: string) => string;
 }): Promise<void> {
 	if (signal.aborted) throw new Error("Delivery was cancelled");
 	const assertRunning = () => {
@@ -24,10 +27,31 @@ export async function promptChatSession({
 	const delivery = await acquireDelivery();
 	if (!delivery?.isValid()) throw new Error("Delivery ownership changed");
 	assertRunning();
+	startStoppedAgent(runtime, chatSessionId, resolveCwd);
 	runtime.commands.prompt({
 		commandId: randomUUID(),
 		sessionId: chatSessionId,
 		clientId: randomUUID(),
 		content: [{ type: "text", text }],
+	});
+}
+
+/**
+ * An open chat whose agent was stopped (no pane showed it for a while) gets it
+ * back, resuming the same agent session; the prompt waits for it to start.
+ * A closed chat stays closed.
+ */
+function startStoppedAgent(
+	runtime: ChatRuntime,
+	chatSessionId: string,
+	resolveCwd: ((workspaceId: string) => string) | undefined,
+): void {
+	if (!resolveCwd || runtime.live.get(chatSessionId)) return;
+	const session = runtime.sessions.get(chatSessionId);
+	if (!session?.harnessSessionId || session.closedAt) return;
+	runtime.commands.continueSession({
+		sessionId: chatSessionId,
+		harnessSessionId: session.harnessSessionId,
+		cwd: resolveCwd(session.scopeId),
 	});
 }

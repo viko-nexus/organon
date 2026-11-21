@@ -10,3 +10,4 @@ export {
 } from "./mount";
 export { promptChatSession } from "./promptChatSession";
 export { ChatWorkspaceNotFoundError, createResolveCwd } from "./resolveCwd";
+export { scheduleUnwatchedAgentStop } from "./unwatchedAgents";

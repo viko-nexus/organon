@@ -221,6 +221,11 @@ export class LiveSessionRegistry {
 		return this.live.get(sessionId) ?? null;
 	}
 
+	/** Every session with an agent running on this host. */
+	list(): LiveSession[] {
+		return [...this.live.values()];
+	}
+
 	require(sessionId: string): LiveSession {
 		const session = this.live.get(sessionId);
 		if (!session) throw new Error(`chat session ${sessionId} is not running`);

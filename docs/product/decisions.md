@@ -906,7 +906,7 @@ its star buttons are turned off.
 - **Leaderboard card:** removed from Usage. Its collapsed-state key is in `DEAD_KEYS`. The
   leaderboard section in Settings › Account and its auto-publish are unchanged.
 
-## D-47 · 2026-11-21 · Lighter background: Messages wakes briefly, caches and the usage worker are bounded
+## D-47 · 2026-11-21 · Lighter background: Messages wakes briefly, caches, the usage worker and unwatched chat agents are bounded
 
 Asked for by the owner: Organon felt heavy. Measured with macOS `footprint` 10 minutes after start.
 CPU was low (about 1.7%); memory was the cost, about 2.4 GB in all:
@@ -929,16 +929,18 @@ CPU was low (about 1.7%); memory was the cost, about 2.4 GB in all:
   with no limit.
   - **Fix:** they are cleared at start once over 300 MB, as Messages does. Sign-ins, cookies and
     site data stay.
-- **Measured, not fixed yet:**
-  - **Open chats:** each open chat keeps its agent running until the chat is closed. That is the
-    adapter (about 65 MB) plus the `claude` process (217–256 MB), and nothing stops it when idle.
-    - Stopping it needs more than a timer: `prompt` requires a live session, and only the client
-      resumes one (`continueSession`, with the agent's session id and folder).
-- **Usage history:** opening Usage scans the transcript logs in a worker thread. In the dev
-  app the host-service went from 66 MB to a 447 MB peak and stayed at 341 MB.
-  - **Cause:** the usage worker was kept alive for 30 minutes after a scan, holding its heap.
-    It keeps no cache between scans, and only Usage pages ask for one.
-  - **Fix:** the worker is let go 60 seconds after its last scan (`USAGE_WORKER_IDLE_MS`).
-    Re-measured in the dev app: the peak was 476 MB, back to 93–105 MB within two minutes.
+- **Open chats:** each open chat kept its agent running until the chat was closed: the adapter
+  (about 65 MB) plus the `claude` process (217–256 MB), with nothing stopping it when idle.
+  - **Fix:** the host checks every minute and stops an agent that has rested for 10 minutes
+    (`UNWATCHED_AGENT_STOP_MS`) while no chat pane showed it. "Rested" means status `idle`, not
+    busy, nothing queued and no background tasks. "Shown" means a pane is subscribed to its
+    stream. The chat stays open.
+  - **Getting it back:** a pane that shows the chat again starts the agent itself, resuming the
+    same agent session. This path is in `AcpChatPane` and is the one used after a restart.
+    "Send to agent" into a stopped chat starts it again first (`continueSession`) and then sends.
+  - **Not tested live, at the owner's choice.** Covered by unit tests only. To check after
+    installing: leave a chat out of view for more than 10 minutes, see its `claude` process
+    end, then open the chat and send a message.
+- **Measured, not a problem:**
   - **Main window JS:** heap 77 MB after GC in the dev app, localStorage 0.09 MB. These are not
     the problem.

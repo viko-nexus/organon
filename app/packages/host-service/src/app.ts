@@ -24,6 +24,7 @@ import {
 	createChatV3Mount,
 	registerChatV3Routes,
 	scheduleChatRetention,
+	scheduleUnwatchedAgentStop,
 } from "./chat-v3";
 import { createDb, type HostDb } from "./db";
 import { EventBus, GitWatcher, registerEventBusRoute } from "./events";
@@ -387,6 +388,11 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	const stopChatRetention = scheduleChatRetention(() =>
 		chatV3.purgeExpiredChats(),
 	);
+	// An open chat's agent holds a few hundred MB; one no pane has shown for
+	// ten minutes is stopped, and its pane starts it again when shown.
+	const stopUnwatchedAgents = scheduleUnwatchedAgentStop(() =>
+		chatV3.stopUnwatchedAgents(),
+	);
 
 	// Startup sweeps run in the background so they don't block server
 	// startup.
@@ -607,6 +613,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	const dispose = async (): Promise<void> => {
 		stopChatSync?.();
 		stopChatRetention();
+		stopUnwatchedAgents();
 		agentJobs.stopAll();
 		if (projectPurgeTimer) clearInterval(projectPurgeTimer);
 		if (attachmentSweepTimer) clearInterval(attachmentSweepTimer);

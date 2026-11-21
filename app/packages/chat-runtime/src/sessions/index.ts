@@ -14,3 +14,8 @@ export type {
 	LiveSessionRegistryOptions,
 } from "./registry";
 export { LiveSessionRegistry } from "./registry";
+export {
+	type AgentView,
+	createUnwatchedAgentReaper,
+	UNWATCHED_AGENT_STOP_MS,
+} from "./unwatchedAgents";

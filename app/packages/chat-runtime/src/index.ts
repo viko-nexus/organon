@@ -9,7 +9,7 @@ import { ChatSessionStore } from "./projection";
 import { type PurgeInactiveOptions, purgeInactiveSessions } from "./retention";
 import { SelectionMemory } from "./selections";
 import type { HarnessRegistry, LiveSessionObserver } from "./sessions";
-import { LiveSessionRegistry } from "./sessions";
+import { createUnwatchedAgentReaper, LiveSessionRegistry } from "./sessions";
 import type { Schedule, Sink, SubscribeOptions, Subscription } from "./stream";
 import { SubagentItems, SubscriptionHub } from "./stream";
 
@@ -55,6 +55,11 @@ export type ChatRuntime = {
 	): Subscription;
 	/** Deletes chats with no activity since `before`; see `purgeInactiveSessions`. */
 	purgeInactive(options: PurgeInactiveOptions): number;
+	/**
+	 * Stops the agents that rested with no chat pane showing them for a while;
+	 * see `createUnwatchedAgentReaper`. Returns the chats whose agent stopped.
+	 */
+	stopUnwatchedAgents(): Promise<string[]>;
 	dispose(): Promise<void>;
 };
 
@@ -83,6 +88,23 @@ export function createChatRuntime(options: ChatRuntimeOptions): ChatRuntime {
 		usageLimitGraceMs: options.usageLimitGraceMs,
 		checkpoints: options.checkpoints,
 	});
+	const unwatchedAgents = createUnwatchedAgentReaper({
+		agents: () =>
+			live.list().map((session) => ({
+				sessionId: session.sessionId,
+				status: session.state.status,
+				busy: session.busy,
+				queuedCount: session.queuedCount,
+				backgroundTasks: session.state.backgroundTasks?.length ?? 0,
+			})),
+		watchers: (sessionId) => subscriptions.subscriberCount(sessionId),
+		// The chat stays open; only its agent stops. Announcing it lets a pane
+		// that opens later see the chat is not live and start the agent again.
+		stop: async (sessionId) => {
+			await live.dispose(sessionId);
+			journal.announce(sessionId);
+		},
+	});
 	const commands = createCommands({
 		journal,
 		db,
@@ -105,6 +127,7 @@ export function createChatRuntime(options: ChatRuntimeOptions): ChatRuntime {
 			subscriptions.subscribe(sessionId, subscribeOptions, sink),
 		purgeInactive: (purgeOptions) =>
 			purgeInactiveSessions({ db, journal, live, subagentItems }, purgeOptions),
+		stopUnwatchedAgents: () => unwatchedAgents.sweep(),
 		dispose: async () => {
 			try {
 				await live.disposeAll();
