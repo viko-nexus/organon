@@ -8738,6 +8738,9 @@ msgstr "머신 리소스"
 msgid "Machine size"
 msgstr "머신 크기"
 
+msgid "macOS is waiting for your approval in System Settings › General › Login Items."
+msgstr "macOS가 시스템 설정 › 일반 › 로그인 항목에서 승인을 기다리고 있습니다."
+
 msgid "macros"
 msgstr "매크로"
 
@@ -10784,6 +10787,9 @@ msgstr "GitHub에서 열기"
 
 msgid "Open OpenAI's device sign-in page."
 msgstr "OpenAI의 기기 로그인 페이지를 여세요."
+
+msgid "Open Organon at login"
+msgstr "로그인 시 Organon 열기"
 
 msgid "Open Page in Default Browser"
 msgstr "기본 브라우저에서 페이지 열기"
@@ -14553,6 +14559,9 @@ msgstr "새 세션 시작"
 
 msgid "Start or stop the workspace run command"
 msgstr "워크스페이스 실행 명령을 시작하거나 중지합니다"
+
+msgid "Start Organon when you log in, also after a restart."
+msgstr "로그인할 때 Organon을 시작합니다. 재시작 후에도 마찬가지입니다."
 
 msgid "Started"
 msgstr "시작"

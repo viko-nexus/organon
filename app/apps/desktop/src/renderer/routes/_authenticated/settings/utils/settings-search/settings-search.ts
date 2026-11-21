@@ -38,6 +38,7 @@ export const SETTING_ITEM_ID = {
 	USAGE_RESOURCES: "usage-resources",
 
 	KEYBOARD_SHORTCUTS: "keyboard-shortcuts",
+	BEHAVIOR_OPEN_AT_LOGIN: "behavior-open-at-login",
 	BEHAVIOR_CONFIRM_QUIT: "behavior-confirm-quit",
 	BEHAVIOR_FILE_AUTO_SAVE: "behavior-file-auto-save",
 	BEHAVIOR_AGENT_SESSION_PLACEMENT: "behavior-agent-session-placement",
@@ -663,6 +664,22 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"cmd",
 			"alt",
 			"customize",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_OPEN_AT_LOGIN,
+		section: "behavior",
+		title: "Open Organon at login",
+		description: "Start Organon when you log in, also after a restart",
+		keywords: [
+			"login",
+			"startup",
+			"start",
+			"boot",
+			"restart",
+			"autostart",
+			"launch",
+			"open at login",
 		],
 	},
 	{

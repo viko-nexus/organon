@@ -8738,6 +8738,9 @@ msgstr "Ресурсы машины"
 msgid "Machine size"
 msgstr "Размер машины"
 
+msgid "macOS is waiting for your approval in System Settings › General › Login Items."
+msgstr "macOS ждёт вашего разрешения в Системных настройках › Основные › Объекты входа."
+
 msgid "macros"
 msgstr "макросы"
 
@@ -10784,6 +10787,9 @@ msgstr "Открыть на GitHub"
 
 msgid "Open OpenAI's device sign-in page."
 msgstr "Откройте страницу входа устройств OpenAI."
+
+msgid "Open Organon at login"
+msgstr "Открывать Organon при входе"
 
 msgid "Open Page in Default Browser"
 msgstr "Открыть страницу в браузере по умолчанию"
@@ -14553,6 +14559,9 @@ msgstr "Начать новую сессию"
 
 msgid "Start or stop the workspace run command"
 msgstr "Запустить или остановить команду запуска рабочей области"
+
+msgid "Start Organon when you log in, also after a restart."
+msgstr "Запускать Organon при входе в систему, в том числе после перезагрузки."
 
 msgid "Started"
 msgstr "Начато"

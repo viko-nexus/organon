@@ -17,6 +17,7 @@ import {
 	SETTING_ITEM_ID,
 	type SettingItemId,
 } from "../../../utils/settings-search";
+import { OpenAtLoginSetting } from "../OpenAtLoginSetting";
 import { AcpChatSetting } from "./components/AcpChatSetting";
 import { AgentSessionPlacementSetting } from "./components/AgentSessionPlacementSetting";
 import { ChatRetentionSetting } from "./components/ChatRetentionSetting";
@@ -120,6 +121,11 @@ export function BehaviorSettings({ visibleItems }: BehaviorSettingsProps) {
 			</div>
 
 			<div className="space-y-6">
+				{isItemVisible(
+					SETTING_ITEM_ID.BEHAVIOR_OPEN_AT_LOGIN,
+					visibleItems,
+				) && <OpenAtLoginSetting searchQuery={searchQuery} />}
+
 				{showConfirmQuit && (
 					<div className="flex items-center justify-between">
 						<div className="space-y-0.5">

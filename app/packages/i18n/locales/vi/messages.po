@@ -8738,6 +8738,9 @@ msgstr "Tài nguyên máy"
 msgid "Machine size"
 msgstr "Kích thước máy"
 
+msgid "macOS is waiting for your approval in System Settings › General › Login Items."
+msgstr "macOS đang chờ bạn chấp thuận trong Cài đặt hệ thống › Cài đặt chung › Mục đăng nhập."
+
 msgid "macros"
 msgstr "macro"
 
@@ -10784,6 +10787,9 @@ msgstr "Mở trên GitHub"
 
 msgid "Open OpenAI's device sign-in page."
 msgstr "Mở trang đăng nhập thiết bị của OpenAI."
+
+msgid "Open Organon at login"
+msgstr "Mở Organon khi đăng nhập"
 
 msgid "Open Page in Default Browser"
 msgstr "Mở trang trong trình duyệt mặc định"
@@ -14553,6 +14559,9 @@ msgstr "Bắt đầu phiên mới"
 
 msgid "Start or stop the workspace run command"
 msgstr "Bắt đầu hoặc dừng lệnh chạy của workspace"
+
+msgid "Start Organon when you log in, also after a restart."
+msgstr "Khởi động Organon khi bạn đăng nhập, cả sau khi khởi động lại."
 
 msgid "Started"
 msgstr "Bắt đầu"

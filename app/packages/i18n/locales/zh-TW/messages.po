@@ -8738,6 +8738,9 @@ msgstr "機器資源"
 msgid "Machine size"
 msgstr "機器規格"
 
+msgid "macOS is waiting for your approval in System Settings › General › Login Items."
+msgstr "macOS 正在「系統設定」›「一般」›「登入項目」中等待你的核准。"
+
 msgid "macros"
 msgstr "巨集"
 
@@ -10784,6 +10787,9 @@ msgstr "在GitHub上開啟"
 
 msgid "Open OpenAI's device sign-in page."
 msgstr "開啟 OpenAI 的裝置登入頁面。"
+
+msgid "Open Organon at login"
+msgstr "登入時開啟 Organon"
 
 msgid "Open Page in Default Browser"
 msgstr "在預設瀏覽器中開啟頁面"
@@ -14553,6 +14559,9 @@ msgstr "開始新會話"
 
 msgid "Start or stop the workspace run command"
 msgstr "啟動或停止工作區執行命令"
+
+msgid "Start Organon when you log in, also after a restart."
+msgstr "登入時啟動 Organon，重新開機後也一樣。"
 
 msgid "Started"
 msgstr "開始時間"

@@ -8738,6 +8738,9 @@ msgstr "マシンリソース"
 msgid "Machine size"
 msgstr "マシンサイズ"
 
+msgid "macOS is waiting for your approval in System Settings › General › Login Items."
+msgstr "macOS は「システム設定」›「一般」›「ログイン項目」で承認を待っています。"
+
 msgid "macros"
 msgstr "マクロ"
 
@@ -10784,6 +10787,9 @@ msgstr "GitHubで開く"
 
 msgid "Open OpenAI's device sign-in page."
 msgstr "OpenAI のデバイスサインインページを開きます。"
+
+msgid "Open Organon at login"
+msgstr "ログイン時に Organon を開く"
 
 msgid "Open Page in Default Browser"
 msgstr "ページを既定のブラウザで開く"
@@ -14553,6 +14559,9 @@ msgstr "新しいセッションを開始"
 
 msgid "Start or stop the workspace run command"
 msgstr "ワークスペースの実行コマンドを開始または停止する"
+
+msgid "Start Organon when you log in, also after a restart."
+msgstr "ログイン時に Organon を起動します。再起動後も同様です。"
 
 msgid "Started"
 msgstr "開始"
