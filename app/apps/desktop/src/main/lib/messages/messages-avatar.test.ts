@@ -10,7 +10,10 @@ describe("checkAvatarSource", () => {
 			)?.kind,
 		).toBe("url");
 		expect(
-			checkAvatarSource("whatsapp", "https://cdn.whatsapp.net.evil.example/p.jpg"),
+			checkAvatarSource(
+				"whatsapp",
+				"https://cdn.whatsapp.net.evil.example/p.jpg",
+			),
 		).toBeNull();
 	});
 

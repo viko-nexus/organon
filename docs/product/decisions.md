@@ -665,3 +665,23 @@ in the sidebar and the Dock and the pages' notifications shown by macOS
   instead, in the sidebar, the service strip and the Dock. "Direct chats and groups" still counts
   groups in the number. Muted WhatsApp chats give no dot, since muting means no reminders. The owner
   agreed on 2026-11-21 after seeing Google Chat spaces with unread messages and no badge.
+
+## D-38 · 2026-11-21 · Messages: clean caches, keep sign-in; show the account photo
+
+([59eb683c4](https://github.com/viko-nexus/organon/commit/59eb683c4),
+[83864fbc0](https://github.com/viko-nexus/organon/commit/83864fbc0))
+
+- **Storage:** the owner's installed WhatsApp session held 485 MB on 2026-11-21: HTTP cache 187 MB,
+  CacheStorage 134 MB, `blob_storage` 104 MB, IndexedDB 32 MB. Settings › Messages shows each
+  account's disk use and cache.
+- **Clean cache** clears the HTTP, code, GPU and CacheStorage caches only. IndexedDB, localStorage and
+  cookies hold the sign-in and chats, so they stay. Checked in the dev app with a signed-in WhatsApp:
+  86 MB became 62 MB and WhatsApp stayed signed in without a new QR scan.
+- By default an account whose cache is over 500 MB is cleaned when it wakes, before its page loads.
+  Reason: the owner's disk often fills up.
+- `blob_storage` is not cleaned: Electron has no API for it.
+- **Photo:** a recipe reports the account's own photo. Main takes it only from the service's photo
+  hosts (WhatsApp's `*.cdn.whatsapp.net` and `pps.whatsapp.net`, Google's `*.googleusercontent.com`)
+  or as image data of at most 512 KB, stores it at 64 px, and deletes it on log out. Phase 1 reads
+  the photo for WhatsApp only. Telegram and Google Chat keep their logo, as the owner chose on
+  2026-11-21.
