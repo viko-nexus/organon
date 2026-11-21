@@ -15,6 +15,7 @@ import {
 } from "./runtime-dependencies";
 import { signWithLocalIdentity } from "./scripts/local-signing";
 import { localizeMacDisplayName } from "./scripts/localize-display-name";
+import { stripNativeDebugInfo } from "./scripts/strip-native-debug-info";
 
 const currentYear = new Date().getFullYear();
 const productName = pkg.productName;
@@ -50,7 +51,10 @@ const macElectronLanguages = SUPPORTED_LOCALES.flatMap((locale) => {
 const config: Configuration = {
 	appId: "com.vikonexus.organon",
 	productName,
-	afterPack: localizeMacDisplayName(displayName),
+	afterPack: async (context) => {
+		await localizeMacDisplayName(displayName)(context);
+		await stripNativeDebugInfo(context);
+	},
 	copyright: `Copyright © ${currentYear} viko-nexus`,
 	electronVersion: pkg.devDependencies.electron.replace(/^\^/, ""),
 
