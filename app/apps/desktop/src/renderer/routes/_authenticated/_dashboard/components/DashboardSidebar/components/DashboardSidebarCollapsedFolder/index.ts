@@ -1,0 +1,1 @@
+export { DashboardSidebarCollapsedFolder } from "./DashboardSidebarCollapsedFolder";
