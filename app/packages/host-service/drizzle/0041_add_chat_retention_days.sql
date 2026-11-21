@@ -1,0 +1,1 @@
+ALTER TABLE `host_settings` ADD `chat_retention_days` integer;

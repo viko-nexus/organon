@@ -6,6 +6,7 @@ import { createChatDb } from "./db";
 import type { ChatJournalOptions } from "./journal";
 import { ChatJournal } from "./journal";
 import { ChatSessionStore } from "./projection";
+import { type PurgeInactiveOptions, purgeInactiveSessions } from "./retention";
 import { SelectionMemory } from "./selections";
 import type { HarnessRegistry, LiveSessionObserver } from "./sessions";
 import { LiveSessionRegistry } from "./sessions";
@@ -19,6 +20,7 @@ export * from "./harness";
 export * from "./journal";
 export * from "./projection";
 export * from "./replay";
+export * from "./retention";
 export * from "./router";
 export * from "./selections";
 export * from "./sessions";
@@ -51,6 +53,8 @@ export type ChatRuntime = {
 		options: SubscribeOptions,
 		sink: Sink,
 	): Subscription;
+	/** Deletes chats with no activity since `before`; see `purgeInactiveSessions`. */
+	purgeInactive(options: PurgeInactiveOptions): number;
 	dispose(): Promise<void>;
 };
 
@@ -99,6 +103,8 @@ export function createChatRuntime(options: ChatRuntimeOptions): ChatRuntime {
 		commands,
 		subscribe: (sessionId, subscribeOptions, sink) =>
 			subscriptions.subscribe(sessionId, subscribeOptions, sink),
+		purgeInactive: (purgeOptions) =>
+			purgeInactiveSessions({ db, journal, live, subagentItems }, purgeOptions),
 		dispose: async () => {
 			try {
 				await live.disposeAll();

@@ -1287,9 +1287,18 @@ msgstr "쿠키 1개 · 이 사이트 잊기"
 msgid "1 file is over {limit} and was not added"
 msgstr "파일 1개가 {limit}를 넘어 추가되지 않았습니다"
 
+msgid "1 month"
+msgstr "1개월"
+
+msgid "1 year"
+msgstr "1년"
+
 msgctxt "machine size"
 msgid "2X-Large"
 msgstr "2X-대형"
+
+msgid "3 months"
+msgstr "3개월"
 
 msgid "4.5:1 (AA)"
 msgstr "4.5:1 (AA)"
@@ -1299,6 +1308,9 @@ msgstr "42ms"
 
 msgid "5-hour limit reached"
 msgstr "5시간 한도에 도달했습니다"
+
+msgid "6 months"
+msgstr "6개월"
 
 msgid "7:1 (AAA)"
 msgstr "7:1 (AAA)"
@@ -3145,6 +3157,9 @@ msgstr "채팅 세션을 찾을 수 없습니다"
 msgid "Chats"
 msgstr "채팅"
 
+msgid "Chats with no activity for longer than this are deleted from this Mac once a day. Running chats are kept."
+msgstr "이 기간보다 오래 활동이 없는 채팅은 하루에 한 번 이 Mac에서 삭제됩니다. 실행 중인 채팅은 유지됩니다."
+
 msgid "Check again"
 msgstr "다시 확인"
 
@@ -4738,6 +4753,9 @@ msgstr "스테이징을 해제하지 못했습니다"
 
 msgid "Couldn't unstage file"
 msgstr "파일 스테이징을 해제하지 못했습니다"
+
+msgid "Couldn't update how long chats are kept"
+msgstr "채팅 보관 기간을 변경하지 못했습니다"
 
 msgid "Couldn't update pull request"
 msgstr "풀 리퀘스트를 업데이트하지 못했습니다"
@@ -6917,6 +6935,9 @@ msgstr "강제 업데이트"
 msgid "Force update will close every terminal session{runningCountSuffix} and start a fresh daemon."
 msgstr "강제 업데이트하면 모든 터미널 세션{runningCountSuffix}이 닫히고 새 데몬이 시작됩니다."
 
+msgid "Forever"
+msgstr "영구"
+
 msgid "Forget {domain}"
 msgstr "{domain} 잊기"
 
@@ -8033,6 +8054,9 @@ msgstr "방금"
 
 msgid "Keep {planName}"
 msgstr "{planName} 유지"
+
+msgid "Keep chat history"
+msgstr "채팅 기록 보관"
 
 msgid "Keep current version"
 msgstr "현재 버전 유지"

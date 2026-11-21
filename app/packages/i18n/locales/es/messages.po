@@ -1287,9 +1287,18 @@ msgstr "1 cookie: olvidar este sitio"
 msgid "1 file is over {limit} and was not added"
 msgstr "1 archivo supera {limit} y no se añadió"
 
+msgid "1 month"
+msgstr "1 mes"
+
+msgid "1 year"
+msgstr "1 año"
+
 msgctxt "machine size"
 msgid "2X-Large"
 msgstr "2X-Grande"
+
+msgid "3 months"
+msgstr "3 meses"
 
 msgid "4.5:1 (AA)"
 msgstr "4.5:1 (AA)"
@@ -1299,6 +1308,9 @@ msgstr "42ms"
 
 msgid "5-hour limit reached"
 msgstr "Límite de 5 horas alcanzado"
+
+msgid "6 months"
+msgstr "6 meses"
 
 msgid "7:1 (AAA)"
 msgstr "7:1 (AAA)"
@@ -3145,6 +3157,9 @@ msgstr "Sesión de chat no encontrada"
 msgid "Chats"
 msgstr "Chats"
 
+msgid "Chats with no activity for longer than this are deleted from this Mac once a day. Running chats are kept."
+msgstr "Los chats sin actividad durante más tiempo se eliminan de este Mac una vez al día. Los chats en curso se conservan."
+
 msgid "Check again"
 msgstr "Volver a comprobar"
 
@@ -4738,6 +4753,9 @@ msgstr "No se pudieron quitar los cambios de preparados"
 
 msgid "Couldn't unstage file"
 msgstr "No se pudo quitar el archivo de preparados"
+
+msgid "Couldn't update how long chats are kept"
+msgstr "No se pudo cambiar cuánto tiempo se conservan los chats"
 
 msgid "Couldn't update pull request"
 msgstr "No se pudo actualizar la pull request"
@@ -6917,6 +6935,9 @@ msgstr "Forzar la actualización"
 msgid "Force update will close every terminal session{runningCountSuffix} and start a fresh daemon."
 msgstr "Forzar la actualización cerrará todas las sesiones de terminal{runningCountSuffix} e iniciará un daemon nuevo."
 
+msgid "Forever"
+msgstr "Para siempre"
+
 msgid "Forget {domain}"
 msgstr "Olvidar {domain}"
 
@@ -8033,6 +8054,9 @@ msgstr "ahora mismo"
 
 msgid "Keep {planName}"
 msgstr "Mantener {planName}"
+
+msgid "Keep chat history"
+msgstr "Conservar el historial de chat"
 
 msgid "Keep current version"
 msgstr "Mantener la versión actual"

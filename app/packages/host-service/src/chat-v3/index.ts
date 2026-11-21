@@ -1,5 +1,6 @@
 export type { ChatAgentBridge } from "./chatAgentBridge";
 export { createChatAgentBridge } from "./chatAgentBridge";
+export { scheduleChatRetention } from "./chatRetention";
 export type { ChatV3Mount } from "./mount";
 export {
 	CHAT_V3_STREAM_PATH,

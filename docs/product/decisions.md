@@ -803,3 +803,20 @@ Chosen by the owner the same day, after weighing a later commercial release with
 - A commercial release would need its own decision: `AGENTS.md` says Organon is "never sold or
   distributed", and a release needs an Apple Developer ID signature, since D-41's certificate is
   not trusted by Gatekeeper.
+
+## D-43 · 2026-11-21 · Chats are kept three months after their last activity
+
+`chat.db` held every chat in full: messages, reasoning and tool output, which can include tokens or
+file contents. On 2026-11-21 it was 170 MB with 106 chats on this laptop. The host now deletes a chat
+with no activity for longer than the owner's setting, three months by default.
+
+- Chosen by the owner on 2026-11-21 (default three months).
+- Setting: Settings › General › "Keep chat history": 1 month, 3 months, 6 months, 1 year or
+  forever. Stored in `host_settings.chat_retention_days` (host migration 0041); empty means three
+  months, 0 means forever.
+- When: a minute after the host service starts, then once a day.
+- What is kept: running chats, and chats the last shutdown cut off that wait for the resume
+  prompt.
+- A purge rewrites the file (`VACUUM`), so the deleted text does not stay on disk.
+- Not covered: the agents' own transcripts, such as Claude Code's in `~/.claude/projects`, which
+  each provider keeps itself.

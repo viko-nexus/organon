@@ -1,6 +1,7 @@
 import { router } from "../../index";
 import { agentConfigsRouter } from "./agent-configs";
 import { branchPrefixRouter } from "./branch-prefix";
+import { chatRetentionRouter } from "./chat-retention";
 import { claudeRolesRouter } from "./claude-roles";
 import { rolesRouter } from "./roles";
 import { worktreeLocationRouter } from "./worktree-location";
@@ -8,6 +9,7 @@ import { worktreeLocationRouter } from "./worktree-location";
 export const settingsRouter = router({
 	agentConfigs: agentConfigsRouter,
 	branchPrefix: branchPrefixRouter,
+	chatRetention: chatRetentionRouter,
 	claudeRoles: claudeRolesRouter,
 	roles: rolesRouter,
 	worktreeLocation: worktreeLocationRouter,

@@ -1287,9 +1287,18 @@ msgstr "1 çerez · bu siteyi unut"
 msgid "1 file is over {limit} and was not added"
 msgstr "1 dosya {limit} sınırını aştığı için eklenmedi"
 
+msgid "1 month"
+msgstr "1 ay"
+
+msgid "1 year"
+msgstr "1 yıl"
+
 msgctxt "machine size"
 msgid "2X-Large"
 msgstr "2X-Büyük"
+
+msgid "3 months"
+msgstr "3 ay"
 
 msgid "4.5:1 (AA)"
 msgstr "4.5:1 (AA)"
@@ -1299,6 +1308,9 @@ msgstr "42ms"
 
 msgid "5-hour limit reached"
 msgstr "5 saatlik sınıra ulaşıldı"
+
+msgid "6 months"
+msgstr "6 ay"
 
 msgid "7:1 (AAA)"
 msgstr "7:1 (AAA)"
@@ -3145,6 +3157,9 @@ msgstr "Sohbet oturumu bulunamadı"
 msgid "Chats"
 msgstr "Sohbetler"
 
+msgid "Chats with no activity for longer than this are deleted from this Mac once a day. Running chats are kept."
+msgstr "Bundan daha uzun süre etkinliği olmayan sohbetler günde bir kez bu Mac’ten silinir. Devam eden sohbetler korunur."
+
 msgid "Check again"
 msgstr "Yeniden denetle"
 
@@ -4738,6 +4753,9 @@ msgstr "Değişiklikler hazırlıktan çıkarılamadı"
 
 msgid "Couldn't unstage file"
 msgstr "Dosya hazırlıktan çıkarılamadı"
+
+msgid "Couldn't update how long chats are kept"
+msgstr "Sohbetlerin saklanma süresi değiştirilemedi"
 
 msgid "Couldn't update pull request"
 msgstr "Pull request güncellenemedi"
@@ -6917,6 +6935,9 @@ msgstr "Zorla güncelle"
 msgid "Force update will close every terminal session{runningCountSuffix} and start a fresh daemon."
 msgstr "Zorla güncelleme her terminal oturumunu kapatır{runningCountSuffix} ve yeni bir daemon başlatır."
 
+msgid "Forever"
+msgstr "Süresiz"
+
 msgid "Forget {domain}"
 msgstr "{domain} sitesini unut"
 
@@ -8033,6 +8054,9 @@ msgstr "az önce"
 
 msgid "Keep {planName}"
 msgstr "{planName} planını koru"
+
+msgid "Keep chat history"
+msgstr "Sohbet geçmişini sakla"
 
 msgid "Keep current version"
 msgstr "Mevcut sürümü koru"
