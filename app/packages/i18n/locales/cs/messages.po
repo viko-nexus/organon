@@ -808,6 +808,9 @@ msgstr "{editCount, plural, one {# neuložená úprava} few {# neuložené úpra
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} v tomto workspace je už publikovaný jako stránka v jiné organizaci. Přesuň soubor nebo publikuj s ID té stránky."
 
+msgid "{failing} failing"
+msgstr "{failing} selhává"
+
 msgid "{failing} of {total} check failing"
 msgstr "Selhává {failing} z {total} kontroly"
 
@@ -1060,6 +1063,12 @@ msgstr "Zbývající tokeny: {remaining}"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Změny v # souboru byly vráceny.} few {Změny v # souborech byly vráceny.} many {Změny v # souboru byly vráceny.} other {Změny v # souborech byly vráceny.}}"
+
+msgid "{running} of {total} containers running"
+msgstr "Běží {running} z {total} kontejnerů"
+
+msgid "{running} of {total} running"
+msgstr "Běží {running} z {total}"
 
 msgid "{seconds}s"
 msgstr "{seconds} s"
@@ -3992,6 +4001,9 @@ msgstr "Kontaktní údaje"
 msgid "Contact Us"
 msgstr "Kontaktujte nás"
 
+msgid "Containers"
+msgstr "Kontejnery"
+
 msgid "Contains this text..."
 msgstr "Obsahuje tento text..."
 
@@ -5674,6 +5686,12 @@ msgstr "Chcete uložit změny provedené v {0}?"
 
 msgid "Do you want to save the changes you made to {name}?"
 msgstr "Chcete uložit změny provedené v {name}?"
+
+msgid "Docker did not answer: {message}"
+msgstr "Docker neodpověděl: {message}"
+
+msgid "Docker is installed, with no containers."
+msgstr "Docker je nainstalován, bez kontejnerů."
 
 msgid "Documentation"
 msgstr "Dokumentace"
@@ -13879,6 +13897,9 @@ msgstr "Zobrazit v editoru chatu mikrofon. Řeč přepisuje ChatGPT, pokud je k 
 msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
 msgstr "Zobrazit tlačítko Využití pod Pull requesty a ukazatele CPU, RAM a disku dole v postranním panelu domovské stránky"
 
+msgid "Show all {total}"
+msgstr "Zobrazit všech {total}"
+
 msgid "Show all changes"
 msgstr "Zobrazit všechny změny"
 
@@ -15698,6 +15719,9 @@ msgstr "Tento slug je již obsazený"
 
 msgid "This spreadsheet could not be read."
 msgstr "Tuto tabulku nelze přečíst."
+
+msgid "This SSH user cannot read Docker. Adding it to the docker group gives it root-level access on the server, so that is your choice."
+msgstr "Tento uživatel SSH nemůže číst Docker. Přidání do skupiny docker mu dá na serveru přístup na úrovni roota, takže je to vaše volba."
 
 msgid "This subagent can't move to the background now"
 msgstr "Tento subagent se teď nedá přesunout na pozadí"

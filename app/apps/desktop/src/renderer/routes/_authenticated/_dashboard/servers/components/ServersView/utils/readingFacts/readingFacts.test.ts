@@ -12,6 +12,7 @@ const reading: ServerReading = {
 	swap: null,
 	load: [9.27, 11.3, 12.25],
 	disks: [{ mount: "/", type: "ext4", sizeKb: 10, usedKb: 5, percent: 51 }],
+	containers: null,
 };
 
 describe("readingFacts", () => {
@@ -25,5 +26,49 @@ describe("readingFacts", () => {
 		expect(
 			readingFacts({ ...reading, os: null, load: null, uptimeSeconds: null }),
 		).toBe("CPU 4% · RAM 10% · / 51%");
+	});
+
+	test("adds the containers, naming the failing ones", () => {
+		const item = {
+			name: "api",
+			image: "acme/api",
+			state: "running" as const,
+			health: "healthy" as const,
+			exitCode: null,
+			status: "Up 3 weeks (healthy)",
+		};
+		expect(
+			readingFacts({
+				...reading,
+				os: null,
+				load: null,
+				uptimeSeconds: null,
+				containers: {
+					state: "ok",
+					items: [
+						item,
+						{ ...item, name: "worker", health: "unhealthy" },
+						{
+							...item,
+							name: "job",
+							state: "exited",
+							health: null,
+							exitCode: 0,
+						},
+					],
+				},
+			}),
+		).toBe(
+			"CPU 4% · RAM 10% · / 51% · 3 containers: 2 running, 1 exited, failing: worker",
+		);
+		expect(
+			readingFacts({
+				...reading,
+				os: null,
+				load: null,
+				uptimeSeconds: null,
+				containers: { state: "denied", message: "permission denied" },
+			}),
+		).toBe("CPU 4% · RAM 10% · / 51% · Docker not readable by this SSH user");
 	});
 });

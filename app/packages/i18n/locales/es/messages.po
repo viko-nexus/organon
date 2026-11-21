@@ -808,6 +808,9 @@ msgstr "{editCount, plural, one {# cambio sin guardar} other {# cambios sin guar
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} de este workspace ya está publicado como página en otra organización. Mueve el archivo o publica con el id de esa página."
 
+msgid "{failing} failing"
+msgstr "{failing} con fallos"
+
 msgid "{failing} of {total} check failing"
 msgstr "{failing} de {total} comprobación falla"
 
@@ -1060,6 +1063,12 @@ msgstr "Quedan {remaining} tokens"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Se deshicieron los cambios en # archivo.} other {Se deshicieron los cambios en # archivos.}}"
+
+msgid "{running} of {total} containers running"
+msgstr "{running} de {total} contenedores en ejecución"
+
+msgid "{running} of {total} running"
+msgstr "{running} de {total} en ejecución"
 
 msgid "{seconds}s"
 msgstr "{seconds} s"
@@ -3992,6 +4001,9 @@ msgstr "Información de contacto"
 msgid "Contact Us"
 msgstr "Contáctanos"
 
+msgid "Containers"
+msgstr "Contenedores"
+
 msgid "Contains this text..."
 msgstr "Contiene este texto..."
 
@@ -5674,6 +5686,12 @@ msgstr "¿Quieres guardar los cambios que hiciste en {0}?"
 
 msgid "Do you want to save the changes you made to {name}?"
 msgstr "¿Quieres guardar los cambios que hiciste en {name}?"
+
+msgid "Docker did not answer: {message}"
+msgstr "Docker no respondió: {message}"
+
+msgid "Docker is installed, with no containers."
+msgstr "Docker está instalado, sin contenedores."
 
 msgid "Documentation"
 msgstr "Documentación"
@@ -13879,6 +13897,9 @@ msgstr "Mostrar un micrófono en el editor del chat. ChatGPT transcribe la voz c
 msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
 msgstr "Muestra un botón Uso debajo de Pull requests e indicadores de CPU, RAM y disco al final de la barra lateral de inicio"
 
+msgid "Show all {total}"
+msgstr "Mostrar los {total}"
+
 msgid "Show all changes"
 msgstr "Mostrar todos los cambios"
 
@@ -15698,6 +15719,9 @@ msgstr "Este slug ya está en uso"
 
 msgid "This spreadsheet could not be read."
 msgstr "No se pudo leer esta hoja de cálculo."
+
+msgid "This SSH user cannot read Docker. Adding it to the docker group gives it root-level access on the server, so that is your choice."
+msgstr "Este usuario SSH no puede leer Docker. Añadirlo al grupo docker le da acceso de nivel root en el servidor, así que es tu decisión."
 
 msgid "This subagent can't move to the background now"
 msgstr "Este subagente no se puede mover a segundo plano ahora"

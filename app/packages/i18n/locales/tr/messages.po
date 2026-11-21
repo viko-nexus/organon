@@ -808,6 +808,9 @@ msgstr "{editCount, plural, one {# kaydedilmemiş düzenleme} other {# kaydedilm
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "Bu çalışma alanındaki {entryPath} başka bir organizasyonda zaten sayfa olarak yayımlanmış. Dosyayı taşı ya da o sayfanın kimliğiyle yayımla."
 
+msgid "{failing} failing"
+msgstr "{failing} hatalı"
+
 msgid "{failing} of {total} check failing"
 msgstr "{total} kontrolden {failing} tanesi başarısız"
 
@@ -1060,6 +1063,12 @@ msgstr "{remaining} token kaldı"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {# dosyadaki değişiklikler geri alındı.} other {# dosyadaki değişiklikler geri alındı.}}"
+
+msgid "{running} of {total} containers running"
+msgstr "{total} kapsayıcıdan {running} tanesi çalışıyor"
+
+msgid "{running} of {total} running"
+msgstr "{total} içinden {running} çalışıyor"
 
 msgid "{seconds}s"
 msgstr "{seconds} sn"
@@ -3992,6 +4001,9 @@ msgstr "İletişim bilgileri"
 msgid "Contact Us"
 msgstr "Bize ulaşın"
 
+msgid "Containers"
+msgstr "Kapsayıcılar"
+
 msgid "Contains this text..."
 msgstr "Şu metni içerir..."
 
@@ -5674,6 +5686,12 @@ msgstr "{0} dosyasında yaptığınız değişiklikleri kaydetmek istiyor musunu
 
 msgid "Do you want to save the changes you made to {name}?"
 msgstr "{name} dosyasında yaptığınız değişiklikleri kaydetmek istiyor musunuz?"
+
+msgid "Docker did not answer: {message}"
+msgstr "Docker yanıt vermedi: {message}"
+
+msgid "Docker is installed, with no containers."
+msgstr "Docker kurulu, kapsayıcı yok."
 
 msgid "Documentation"
 msgstr "Belgeler"
@@ -13879,6 +13897,9 @@ msgstr "Sohbet giriş alanında bir mikrofon göster. Codex ChatGPT'de oturum a�
 msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
 msgstr "Ana kenar çubuğunda Pull request'lerin altında bir Kullanım düğmesi ve en altta CPU, RAM ve Disk göstergeleri gösterir"
 
+msgid "Show all {total}"
+msgstr "{total} öğenin tümünü göster"
+
 msgid "Show all changes"
 msgstr "Tüm değişiklikleri göster"
 
@@ -15698,6 +15719,9 @@ msgstr "Bu slug zaten alınmış"
 
 msgid "This spreadsheet could not be read."
 msgstr "Bu elektronik tablo okunamadı."
+
+msgid "This SSH user cannot read Docker. Adding it to the docker group gives it root-level access on the server, so that is your choice."
+msgstr "Bu SSH kullanıcısı Docker'ı okuyamıyor. docker grubuna eklemek ona sunucuda root düzeyinde erişim verir, bu yüzden karar sizin."
 
 msgid "This subagent can't move to the background now"
 msgstr "Bu alt ajan şu anda arka plana taşınamıyor"

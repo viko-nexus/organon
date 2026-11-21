@@ -19,6 +19,14 @@ echo @@loadavg; cat /proc/loadavg
 echo @@df; df -P -k -T 2>/dev/null
 echo @@hostname; hostname
 echo @@os; ( . /etc/os-release 2>/dev/null && echo "$PRETTY_NAME" )
+echo @@docker
+if command -v docker >/dev/null 2>&1; then
+  out=$(timeout 8 docker ps -a --format '{{.Names}}	{{.Image}}	{{.Status}}' 2>&1); code=$?
+  printf '%s\n' "$out" | head -n 300
+  echo @@dockerexit; echo "$code"
+else
+  echo @@nodocker
+fi
 `;
 
 /** Filesystems that hold data; overlay, tmpfs and the like are left out. */
@@ -61,7 +69,39 @@ export interface ServerReading {
 	swap: ServerUsage | null;
 	load: [number, number, number] | null;
 	disks: ServerDisk[];
+	/** Null when the reading had no Docker part. */
+	containers: ServerContainers | null;
 }
+
+export type ContainerState =
+	| "running"
+	| "paused"
+	| "restarting"
+	| "exited"
+	| "created"
+	| "dead"
+	| "other";
+
+export interface ServerContainer {
+	name: string;
+	image: string;
+	state: ContainerState;
+	/** From the container's HEALTHCHECK; null when it has none. */
+	health: "healthy" | "unhealthy" | "starting" | null;
+	exitCode: number | null;
+	/** Docker's own words, for example "Up 3 weeks (healthy)". */
+	status: string;
+}
+
+/**
+ * `docker ps -a` as the SSH user. Reading Docker needs that user in the
+ * docker group or root; Organon never adds either.
+ */
+export type ServerContainers =
+	| { state: "absent" }
+	| { state: "denied"; message: string }
+	| { state: "unavailable"; message: string }
+	| { state: "ok"; items: ServerContainer[] };
 
 function sections(text: string): Map<string, string[]> {
 	const found = new Map<string, string[]>();
@@ -108,6 +148,68 @@ function usage(
 	if (!totalKb || freeKb === undefined) return null;
 	const usedKb = Math.max(0, totalKb - freeKb);
 	return { totalKb, usedKb, percent: percentOf(usedKb, totalKb) };
+}
+
+const DOCKER_TIMEOUT_EXIT = 124;
+
+function containerState(status: string): ContainerState {
+	if (/^Up\b/.test(status)) {
+		return /\(Paused\)/i.test(status) ? "paused" : "running";
+	}
+	if (/^Exited\b/.test(status)) return "exited";
+	if (/^Restarting\b/.test(status)) return "restarting";
+	if (/^Created\b/.test(status)) return "created";
+	if (/^Dead\b/.test(status)) return "dead";
+	return "other";
+}
+
+function containerFrom(line: string): ServerContainer | null {
+	const [name, image, status] = line.split("\t");
+	if (!name || image === undefined || !status) return null;
+	const health = /\((healthy|unhealthy)\)/.exec(status)?.[1] as
+		| "healthy"
+		| "unhealthy"
+		| undefined;
+	const exitCode = /^Exited \((-?\d+)\)/.exec(status)?.[1];
+	return {
+		name,
+		image,
+		state: containerState(status),
+		health: health ?? (/\(health: starting\)/.test(status) ? "starting" : null),
+		exitCode: exitCode === undefined ? null : Number(exitCode),
+		status,
+	};
+}
+
+function parseContainers(
+	parts: Map<string, string[]>,
+): ServerContainers | null {
+	if (parts.has("nodocker")) return { state: "absent" };
+	const lines = parts.get("docker");
+	if (!lines) return null;
+	const exit = Number(parts.get("dockerexit")?.[0]);
+	if (exit === DOCKER_TIMEOUT_EXIT) {
+		return {
+			state: "unavailable",
+			message: "docker ps did not answer in time",
+		};
+	}
+	if (Number.isFinite(exit) && exit !== 0) {
+		const message =
+			lines
+				.filter((line) => !line.includes("\t"))
+				.join(" ")
+				.slice(0, 300) || `docker ps exited with ${exit}`;
+		return /permission denied/i.test(message)
+			? { state: "denied", message }
+			: { state: "unavailable", message };
+	}
+	return {
+		state: "ok",
+		items: lines
+			.map(containerFrom)
+			.filter((item): item is ServerContainer => item !== null),
+	};
 }
 
 export function parseServerReading(text: string): ServerReading {
@@ -166,6 +268,7 @@ export function parseServerReading(text: string): ServerReading {
 		swap: usage(meminfo.get("SwapTotal"), meminfo.get("SwapFree")),
 		load,
 		disks,
+		containers: parseContainers(parts),
 	};
 }
 
