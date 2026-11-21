@@ -16,6 +16,7 @@ import {
 	toMailError,
 } from "main/lib/mail";
 import {
+	cleanMailPassword,
 	detectProviderByDomain,
 	MAIL_PROVIDER_IDS,
 } from "shared/mail/providers";
@@ -153,8 +154,9 @@ export const createMailRouter = () => {
 					imap: input.imap,
 					smtp: input.smtp,
 				};
-				await mailService.test(account, input.password);
-				await mailSecrets.set(account.id, input.password);
+				const password = cleanMailPassword(account.provider, input.password);
+				await mailService.test(account, password);
+				await mailSecrets.set(account.id, password);
 				const settings = mailSettings();
 				await saveSettings({
 					...settings,
@@ -181,8 +183,12 @@ export const createMailRouter = () => {
 					);
 					if (!current) throw new MailError("missing", "Unknown mail account");
 					if (input.password) {
-						await mailService.test(current, input.password);
-						await mailSecrets.set(current.id, input.password);
+						const password = cleanMailPassword(
+							current.provider,
+							input.password,
+						);
+						await mailService.test(current, password);
+						await mailSecrets.set(current.id, password);
 					}
 					await saveSettings({
 						...settings,

@@ -1281,6 +1281,9 @@ msgstr "1 cookie: olvidar este sitio"
 msgid "1 file is over {limit} and was not added"
 msgstr "1 archivo supera {limit} y no se añadió"
 
+msgid "16 letters. Spaces do not matter."
+msgstr "16 letras. Los espacios no importan."
+
 msgctxt "machine size"
 msgid "2X-Large"
 msgstr "2X-Grande"
@@ -13922,6 +13925,12 @@ msgstr "La sesión ha caducado: ejecuta"
 
 msgid "Sign-in failed"
 msgstr "Error al iniciar sesión"
+
+msgid "Sign-in name"
+msgstr "Nombre de inicio de sesión"
+
+msgid "Sign-in name, if it is not the email address"
+msgstr "Nombre de inicio de sesión, si no es la dirección de correo"
 
 msgid "Signed in to ChatGPT"
 msgstr "Sesión iniciada en ChatGPT"

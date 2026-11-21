@@ -1275,6 +1275,9 @@ msgstr "1 файл cookie · забути цей сайт"
 msgid "1 file is over {limit} and was not added"
 msgstr "1 файл більший за {limit} і не був доданий"
 
+msgid "16 letters. Spaces do not matter."
+msgstr "16 літер. Пробіли не мають значення."
+
 msgctxt "machine size"
 msgid "2X-Large"
 msgstr "2X-Велика"
@@ -13916,6 +13919,12 @@ msgstr "Термін дії входу минув. Виконайте"
 
 msgid "Sign-in failed"
 msgstr "Не вдалося увійти"
+
+msgid "Sign-in name"
+msgstr "Ім'я для входу"
+
+msgid "Sign-in name, if it is not the email address"
+msgstr "Ім'я для входу, якщо це не адреса ел. пошти"
 
 msgid "Signed in to ChatGPT"
 msgstr "Вхід у ChatGPT виконано"

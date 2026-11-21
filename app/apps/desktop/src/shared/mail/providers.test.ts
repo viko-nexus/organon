@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+	cleanMailPassword,
 	detectProviderByDomain,
 	detectProviderByMx,
 	MAIL_PROVIDERS,
@@ -34,5 +35,21 @@ describe("mail providers", () => {
 		expect(detectProviderByMx(["mx1.titan.email"])).toBe("titan");
 		expect(detectProviderByMx(["mx.example.net"])).toBeNull();
 		expect(detectProviderByMx(["notgoogle.com.evil"])).toBeNull();
+	});
+});
+
+describe("cleanMailPassword", () => {
+	test("drops the spaces Google and Yahoo show inside app passwords", () => {
+		expect(cleanMailPassword("gmail", " abcd efgh ijkl mnop \n")).toBe(
+			"abcdefghijklmnop",
+		);
+		expect(cleanMailPassword("yahoo", "abcd efgh ijkl mnop")).toBe(
+			"abcdefghijklmnop",
+		);
+	});
+
+	test("keeps other passwords exactly as typed, spaces included", () => {
+		expect(cleanMailPassword("hostinger", " my pass ")).toBe(" my pass ");
+		expect(cleanMailPassword("custom", "a b")).toBe("a b");
 	});
 });

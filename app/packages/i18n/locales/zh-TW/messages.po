@@ -1281,6 +1281,9 @@ msgstr "1個cookie · 忘記此站點"
 msgid "1 file is over {limit} and was not added"
 msgstr "1 個檔案超過 {limit}，未新增"
 
+msgid "16 letters. Spaces do not matter."
+msgstr "16 個字母，空格不影響。"
+
 msgctxt "machine size"
 msgid "2X-Large"
 msgstr "2X-大型"
@@ -13922,6 +13925,12 @@ msgstr "登入已過期。請執行"
 
 msgid "Sign-in failed"
 msgstr "登入失敗"
+
+msgid "Sign-in name"
+msgstr "登入名稱"
+
+msgid "Sign-in name, if it is not the email address"
+msgstr "登入名稱（如果不是電子郵件地址）"
 
 msgid "Signed in to ChatGPT"
 msgstr "已登入 ChatGPT"

@@ -1281,6 +1281,9 @@ msgstr "1 cookie · zapomenout tento web"
 msgid "1 file is over {limit} and was not added"
 msgstr "1 soubor přesahuje {limit} a nebyl přidán"
 
+msgid "16 letters. Spaces do not matter."
+msgstr "16 písmen. Na mezerách nezáleží."
+
 msgctxt "machine size"
 msgid "2X-Large"
 msgstr "2X-Velký"
@@ -13922,6 +13925,12 @@ msgstr "Přihlášení vypršelo. Spusťte"
 
 msgid "Sign-in failed"
 msgstr "Přihlášení selhalo"
+
+msgid "Sign-in name"
+msgstr "Přihlašovací jméno"
+
+msgid "Sign-in name, if it is not the email address"
+msgstr "Přihlašovací jméno, pokud to není e-mailová adresa"
 
 msgid "Signed in to ChatGPT"
 msgstr "Přihlášeno do ChatGPT"

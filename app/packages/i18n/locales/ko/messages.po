@@ -1281,6 +1281,9 @@ msgstr "쿠키 1개 · 이 사이트 잊기"
 msgid "1 file is over {limit} and was not added"
 msgstr "파일 1개가 {limit}를 넘어 추가되지 않았습니다"
 
+msgid "16 letters. Spaces do not matter."
+msgstr "16자. 공백은 상관없습니다."
+
 msgctxt "machine size"
 msgid "2X-Large"
 msgstr "2X-대형"
@@ -13922,6 +13925,12 @@ msgstr "로그인이 만료되었습니다. 다음 명령을 실행하세요:"
 
 msgid "Sign-in failed"
 msgstr "로그인 실패"
+
+msgid "Sign-in name"
+msgstr "로그인 이름"
+
+msgid "Sign-in name, if it is not the email address"
+msgstr "로그인 이름(이메일 주소와 다른 경우)"
 
 msgid "Signed in to ChatGPT"
 msgstr "ChatGPT에 로그인됨"

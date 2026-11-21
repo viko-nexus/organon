@@ -43,6 +43,7 @@ export function MailAccountDialog({
 	emailRef.current = email.trim();
 	const [password, setPassword] = useState("");
 	const [name, setName] = useState("");
+	const [username, setUsername] = useState("");
 	const [detected, setDetected] = useState<Detected | null>(null);
 	const [manual, setManual] = useState(false);
 	const [imap, setImap] = useState<MailServer>(EMPTY_SERVER);
@@ -93,6 +94,7 @@ export function MailAccountDialog({
 		setEmail("");
 		setPassword("");
 		setName("");
+		setUsername("");
 		setDetected(null);
 		setManual(false);
 		setImap(EMPTY_SERVER);
@@ -120,7 +122,7 @@ export function MailAccountDialog({
 			email: email.trim(),
 			password,
 			name: name.trim(),
-			username: email.trim(),
+			username: username.trim() || email.trim(),
 			provider: detected?.provider ?? "custom",
 			imap: { ...imap, host: imap.host.trim() },
 			smtp: { ...smtp, host: smtp.host.trim() },
@@ -223,6 +225,11 @@ export function MailAccountDialog({
 							value={password}
 							onChange={(event) => setPassword(event.target.value)}
 						/>
+						{detected?.needsAppPassword && (
+							<p className="text-xs text-muted-foreground">
+								<Trans>16 letters. Spaces do not matter.</Trans>
+							</p>
+						)}
 					</div>
 					<div className="space-y-1.5">
 						<Label htmlFor="mail-name">
@@ -241,6 +248,14 @@ export function MailAccountDialog({
 									Enter the servers from your email provider's settings page.
 								</Trans>
 							</p>
+							<Input
+								aria-label={t({ message: "Sign-in name" })}
+								placeholder={t({
+									message: "Sign-in name, if it is not the email address",
+								})}
+								value={username}
+								onChange={(event) => setUsername(event.target.value)}
+							/>
 							{serverFields("IMAP", imap, setImap)}
 							{serverFields("SMTP", smtp, setSmtp)}
 						</div>

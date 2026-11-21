@@ -106,3 +106,17 @@ export function detectProviderByMx(
 	}
 	return null;
 }
+
+/**
+ * App passwords are 16 letters that Google and Yahoo show in groups of four;
+ * a copy keeps the spaces, which the servers refuse. Other passwords may
+ * contain spaces, so they stay as typed.
+ */
+export function cleanMailPassword(
+	provider: MailProviderId,
+	password: string,
+): string {
+	return provider !== "custom" && MAIL_PROVIDERS[provider].needsAppPassword
+		? password.replace(/\s+/g, "")
+		: password;
+}
