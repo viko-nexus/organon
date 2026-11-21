@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { Button } from "@organon/ui/button";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useMailSettings } from "renderer/hooks/useMailSettings";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { prepareMailHtml, textToMailHtml } from "../../utils/prepareMailHtml";
 
@@ -17,6 +18,7 @@ export function MailBody({
 	allowRemoteImages: boolean;
 }) {
 	const [showImages, setShowImages] = useState(false);
+	const { setPreference } = useMailSettings();
 	const frameRef = useRef<HTMLIFrameElement>(null);
 	const openUrl = electronTrpc.external.openUrl.useMutation();
 	const { srcdoc, hasRemoteImages } = useMemo(
@@ -51,13 +53,22 @@ export function MailBody({
 						Images from the internet are hidden, so the sender cannot see that
 						you opened this.
 					</Trans>
-					<Button
-						size="sm"
-						variant="outline"
-						onClick={() => setShowImages(true)}
-					>
-						<Trans>Show images</Trans>
-					</Button>
+					<div className="flex shrink-0 gap-1.5">
+						<Button
+							size="sm"
+							variant="outline"
+							onClick={() => setShowImages(true)}
+						>
+							<Trans>Show images</Trans>
+						</Button>
+						<Button
+							size="sm"
+							variant="outline"
+							onClick={() => setPreference({ loadRemoteImages: true })}
+						>
+							<Trans>Always show images</Trans>
+						</Button>
+					</div>
 				</div>
 			)}
 			<iframe

@@ -2044,6 +2044,9 @@ msgstr "Selain itu, {user} bergabung kembali."
 msgid "Always on"
 msgstr "Selalu aktif"
 
+msgid "Always show images"
+msgstr "Selalu tampilkan gambar"
+
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Seorang agen masih bekerja di sini. Coba lagi untuk menghentikannya dan memindahkan."
 
@@ -5088,6 +5091,9 @@ msgstr "Tanggal"
 msgid "Date created"
 msgstr "Tanggal dibuat"
 
+msgid "Date: {when}"
+msgstr "Tanggal: {when}"
+
 msgid "Day"
 msgstr "Hari"
 
@@ -6924,6 +6930,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Teruskan"
 
+msgid "Forwarded email, added below your message"
+msgstr "Email yang diteruskan, ditambahkan di bawah pesan Anda"
+
+msgid "Forwarded message"
+msgstr "Pesan yang diteruskan"
+
 msgid "Found {providerName}."
 msgstr "{providerName} terdeteksi."
 
@@ -6962,6 +6974,9 @@ msgstr "Dari snapshot worktree sebelum dan sesudah giliran ini. Chat lain bekerj
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "Dari snapshot worktree sebelum dan sesudah giliran ini. Chat lain bekerja di sini pada saat yang sama, jadi daftar ini hanya berisi file yang diedit chat ini dengan alat filenya. Perubahan lain dicantumkan terpisah."
+
+msgid "From: {sender}"
+msgstr "Dari: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "Front matter disembunyikan. Beralih ke Markdown untuk mengeditnya"
@@ -11769,6 +11784,9 @@ msgstr "Tutup dulu browser sumbernya agar login-nya tersimpan ke disk. Anda akan
 msgid "Quote"
 msgstr "Kutipan"
 
+msgid "Quoted email, added below your message"
+msgstr "Email yang dikutip, ditambahkan di bawah pesan Anda"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -14475,6 +14493,9 @@ msgstr "Subjek"
 msgid "Subject contains..."
 msgstr "Subjek mengandung..."
 
+msgid "Subject: {subject}"
+msgstr "Subjek: {subject}"
+
 msgid "Submit"
 msgstr "Kirim"
 
@@ -15629,6 +15650,9 @@ msgstr "Untuk melanjutkan percakapan agen lain, jalankan ini di foldernya:"
 
 msgid "To:"
 msgstr "Kepada:"
+
+msgid "To: {toList}"
+msgstr "Kepada: {toList}"
 
 msgid "Today"
 msgstr "Hari ini"

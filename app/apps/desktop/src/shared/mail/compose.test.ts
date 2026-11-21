@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
+	buildQuotedBodies,
 	forwardSubject,
-	quoteBody,
 	replyAllRecipients,
 	replySubject,
 } from "./compose";
@@ -14,11 +14,6 @@ describe("compose helpers", () => {
 		expect(forwardSubject("Fwd: Meeting")).toBe("Fwd: Meeting");
 	});
 
-	test("quotes the original text under a header line", () => {
-		expect(quoteBody("Hi\nsee you", "On 21 Nov, Ana wrote:")).toBe(
-			"\n\nOn 21 Nov, Ana wrote:\n> Hi\n> see you",
-		);
-	});
 
 	test("reply-all keeps everyone but me, once each", () => {
 		expect(
@@ -29,5 +24,43 @@ describe("compose helpers", () => {
 				cc: ["ana@x.com", "cici@x.com"],
 			}),
 		).toEqual({ to: ["ana@x.com", "budi@x.com"], cc: ["cici@x.com"] });
+	});
+});
+
+describe("buildQuotedBodies", () => {
+	const original = {
+		text: "Hello\n\n\n\n\nSee https://x.com",
+		html: '<p>Hello</p><script>steal()</script><p><a href="https://x.com">See</a></p>',
+	};
+
+	test("a reply puts my text first and quotes the original, in text and HTML", () => {
+		const bodies = buildQuotedBodies({
+			text: "Thanks <3",
+			mode: "reply",
+			header: "On 21 Nov, Ana wrote:",
+			original,
+		});
+		expect(bodies.text).toBe(
+			"Thanks <3\n\nOn 21 Nov, Ana wrote:\n> Hello\n>\n> See https://x.com",
+		);
+		expect(bodies.html).toContain("Thanks &lt;3");
+		expect(bodies.html).toContain("<blockquote");
+		expect(bodies.html).toContain('<a href="https://x.com">See</a>');
+		expect(bodies.html).not.toContain("<script");
+	});
+
+	test("a forward keeps the original under the forward header", () => {
+		const bodies = buildQuotedBodies({
+			text: "FYI",
+			mode: "forward",
+			header: "---------- Forwarded message ---------\nFrom: Ana",
+			original: { text: "Hello", html: null },
+		});
+		expect(bodies.text).toBe(
+			"FYI\n\n---------- Forwarded message ---------\nFrom: Ana\n\nHello",
+		);
+		expect(bodies.html).toContain("From: Ana");
+		expect(bodies.html).not.toContain("<blockquote");
+		expect(bodies.html).toContain("Hello");
 	});
 });

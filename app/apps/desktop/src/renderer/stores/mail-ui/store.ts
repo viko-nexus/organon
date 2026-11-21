@@ -14,6 +14,14 @@ export interface MailDraft {
 	text: string;
 	inReplyTo?: string;
 	references?: string[];
+	/** The email replied to or forwarded; main adds it below my text when sending. */
+	quote?: {
+		accountId: string;
+		folder: string;
+		uid: number;
+		mode: "reply" | "forward";
+		header: string;
+	};
 }
 
 export const EMPTY_DRAFT: MailDraft = {

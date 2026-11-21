@@ -2038,6 +2038,9 @@ msgstr "Також {user} знову приєднався(-лася)."
 msgid "Always on"
 msgstr "Завжди ввімкнено"
 
+msgid "Always show images"
+msgstr "Завжди показувати зображення"
+
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Тут ще працює агент. Повторіть, щоб зупинити його й перенести."
 
@@ -5082,6 +5085,9 @@ msgstr "Дата"
 msgid "Date created"
 msgstr "Дата створення"
 
+msgid "Date: {when}"
+msgstr "Дата: {when}"
+
 msgid "Day"
 msgstr "День"
 
@@ -6918,6 +6924,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Переадресувати"
 
+msgid "Forwarded email, added below your message"
+msgstr "Пересланий лист, додається під вашим повідомленням"
+
+msgid "Forwarded message"
+msgstr "Переслане повідомлення"
+
 msgid "Found {providerName}."
 msgstr "Знайдено: {providerName}."
 
@@ -6956,6 +6968,9 @@ msgstr "За знімками worktree до і після цього ходу. �
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "За знімками worktree до і після цього ходу. Одночасно тут працював інший чат, тому в цьому списку лише файли, які цей чат змінив своїми інструментами для файлів. Інші зміни показано окремо."
+
+msgid "From: {sender}"
+msgstr "Від: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "Front matter приховано. Перейдіть у Markdown, щоб його редагувати"
@@ -11763,6 +11778,9 @@ msgstr "Спершу закрийте браузер-джерело, щоб йо
 msgid "Quote"
 msgstr "Цитата"
 
+msgid "Quoted email, added below your message"
+msgstr "Цитований лист, додається під вашим повідомленням"
+
 msgid "RAM"
 msgstr "ОЗП"
 
@@ -14469,6 +14487,9 @@ msgstr "Тема"
 msgid "Subject contains..."
 msgstr "Тема містить..."
 
+msgid "Subject: {subject}"
+msgstr "Тема: {subject}"
+
 msgid "Submit"
 msgstr "Надіслати"
 
@@ -15623,6 +15644,9 @@ msgstr "Щоб відновити іншу розмову з агентом, в�
 
 msgid "To:"
 msgstr "Кому:"
+
+msgid "To: {toList}"
+msgstr "Кому: {toList}"
 
 msgid "Today"
 msgstr "Сьогодні"

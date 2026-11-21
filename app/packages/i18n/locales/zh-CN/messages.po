@@ -2044,6 +2044,9 @@ msgstr "此外，{user} 已重新加入。"
 msgid "Always on"
 msgstr "始终开启"
 
+msgid "Always show images"
+msgstr "始终显示图片"
+
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "这里有智能体仍在工作。重试即可停止它并移动。"
 
@@ -5088,6 +5091,9 @@ msgstr "日期"
 msgid "Date created"
 msgstr "创建日期"
 
+msgid "Date: {when}"
+msgstr "日期：{when}"
+
 msgid "Day"
 msgstr "按天"
 
@@ -6924,6 +6930,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "转发"
 
+msgid "Forwarded email, added below your message"
+msgstr "转发的邮件，将添加在你的消息下方"
+
+msgid "Forwarded message"
+msgstr "转发的邮件"
+
 msgid "Found {providerName}."
 msgstr "已识别为 {providerName}。"
 
@@ -6962,6 +6974,9 @@ msgstr "根据本轮前后的 worktree 快照统计。另一个聊天同时在�
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "根据本轮前后的 worktree 快照统计。另一个聊天同时在此工作，因此此列表只包含本聊天用文件工具编辑过的文件，其他更改单独列出。"
+
+msgid "From: {sender}"
+msgstr "发件人：{sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "已隐藏front matter，切换到Markdown可编辑"
@@ -11769,6 +11784,9 @@ msgstr "请先退出源浏览器，让它把登录信息写入磁盘。系统会
 msgid "Quote"
 msgstr "引用"
 
+msgid "Quoted email, added below your message"
+msgstr "引用的邮件，将添加在你的消息下方"
+
 msgid "RAM"
 msgstr "内存"
 
@@ -14475,6 +14493,9 @@ msgstr "主题"
 msgid "Subject contains..."
 msgstr "主题包含..."
 
+msgid "Subject: {subject}"
+msgstr "主题：{subject}"
+
 msgid "Submit"
 msgstr "提交"
 
@@ -15629,6 +15650,9 @@ msgstr "要恢复其他与智能体的对话，请在其文件夹中运行："
 
 msgid "To:"
 msgstr "收件人："
+
+msgid "To: {toList}"
+msgstr "收件人：{toList}"
 
 msgid "Today"
 msgstr "今天"

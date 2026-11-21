@@ -2044,6 +2044,9 @@ msgstr "Also, {user} rejoined."
 msgid "Always on"
 msgstr "Always on"
 
+msgid "Always show images"
+msgstr "Always show images"
+
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "An agent here is still working. Try again to stop it and move."
 
@@ -5088,6 +5091,9 @@ msgstr "Date"
 msgid "Date created"
 msgstr "Date created"
 
+msgid "Date: {when}"
+msgstr "Date: {when}"
+
 msgid "Day"
 msgstr "Day"
 
@@ -6924,6 +6930,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Forward"
 
+msgid "Forwarded email, added below your message"
+msgstr "Forwarded email, added below your message"
+
+msgid "Forwarded message"
+msgstr "Forwarded message"
+
 msgid "Found {providerName}."
 msgstr "Found {providerName}."
 
@@ -6962,6 +6974,9 @@ msgstr "From snapshots of the worktree before and after this turn. Another chat 
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
+
+msgid "From: {sender}"
+msgstr "From: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "Front matter hidden. Switch to Markdown to edit it"
@@ -11769,6 +11784,9 @@ msgstr "Quit the source browser first so its logins are saved to disk. You'll be
 msgid "Quote"
 msgstr "Quote"
 
+msgid "Quoted email, added below your message"
+msgstr "Quoted email, added below your message"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -14475,6 +14493,9 @@ msgstr "Subject"
 msgid "Subject contains..."
 msgstr "Subject contains..."
 
+msgid "Subject: {subject}"
+msgstr "Subject: {subject}"
+
 msgid "Submit"
 msgstr "Submit"
 
@@ -15629,6 +15650,9 @@ msgstr "To resume another agent conversation, run this in its folder:"
 
 msgid "To:"
 msgstr "To:"
+
+msgid "To: {toList}"
+msgstr "To: {toList}"
 
 msgid "Today"
 msgstr "Today"

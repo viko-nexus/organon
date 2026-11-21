@@ -2044,6 +2044,9 @@ msgstr "Také {user} se znovu připojil(a)."
 msgid "Always on"
 msgstr "Vždy zapnuto"
 
+msgid "Always show images"
+msgstr "Vždy zobrazovat obrázky"
+
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Agent tady stále pracuje. Zkuste to znovu, zastavíme ho a přesuneme."
 
@@ -5088,6 +5091,9 @@ msgstr "Datum"
 msgid "Date created"
 msgstr "Datum vytvoření"
 
+msgid "Date: {when}"
+msgstr "Datum: {when}"
+
 msgid "Day"
 msgstr "Den"
 
@@ -6924,6 +6930,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Přesměrovat"
 
+msgid "Forwarded email, added below your message"
+msgstr "Přeposlaný e-mail, přidá se pod vaši zprávu"
+
+msgid "Forwarded message"
+msgstr "Přeposlaná zpráva"
+
 msgid "Found {providerName}."
 msgstr "Nalezeno: {providerName}."
 
@@ -6962,6 +6974,9 @@ msgstr "Podle snímků worktree před tímto tahem a po něm. Současně tu prac
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "Podle snímků worktree před tímto tahem a po něm. Současně tu pracoval jiný chat, takže tento seznam obsahuje jen soubory, které tento chat upravil svými nástroji pro soubory. Ostatní změny jsou uvedeny zvlášť."
+
+msgid "From: {sender}"
+msgstr "Od: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "Front matter je skrytý. Pro úpravy přepněte na Markdown"
@@ -11769,6 +11784,9 @@ msgstr "Nejprve zdrojový prohlížeč ukončete, aby se jeho přihlášení ulo
 msgid "Quote"
 msgstr "Citace"
 
+msgid "Quoted email, added below your message"
+msgstr "Citovaný e-mail, přidá se pod vaši zprávu"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -14475,6 +14493,9 @@ msgstr "Předmět"
 msgid "Subject contains..."
 msgstr "Předmět obsahuje..."
 
+msgid "Subject: {subject}"
+msgstr "Předmět: {subject}"
+
 msgid "Submit"
 msgstr "Odeslat"
 
@@ -15629,6 +15650,9 @@ msgstr "Chcete-li obnovit jinou konverzaci s agentem, spusťte toto v její slo�
 
 msgid "To:"
 msgstr "Komu:"
+
+msgid "To: {toList}"
+msgstr "Komu: {toList}"
 
 msgid "Today"
 msgstr "Dnes"

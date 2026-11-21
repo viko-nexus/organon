@@ -2044,6 +2044,9 @@ msgstr "此外，{user} 已重新加入。"
 msgid "Always on"
 msgstr "一律開啟"
 
+msgid "Always show images"
+msgstr "一律顯示圖片"
+
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "這裡有代理程式仍在運作。重試即可停止它並移動。"
 
@@ -5088,6 +5091,9 @@ msgstr "日期"
 msgid "Date created"
 msgstr "建立日期"
 
+msgid "Date: {when}"
+msgstr "日期：{when}"
+
 msgid "Day"
 msgstr "按天"
 
@@ -6924,6 +6930,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "轉送"
 
+msgid "Forwarded email, added below your message"
+msgstr "轉寄的郵件，將加在你的訊息下方"
+
+msgid "Forwarded message"
+msgstr "轉寄的郵件"
+
 msgid "Found {providerName}."
 msgstr "已識別為 {providerName}。"
 
@@ -6962,6 +6974,9 @@ msgstr "根據本輪前後的 worktree 快照統計。另一個聊天同時在�
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "根據本輪前後的 worktree 快照統計。另一個聊天同時在此工作，因此此列表只包含本聊天用檔案工具編輯過的檔案，其他更改另外列出。"
+
+msgid "From: {sender}"
+msgstr "寄件者：{sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "已隱藏front matter，切換到Markdown可編輯"
@@ -11769,6 +11784,9 @@ msgstr "請先退出源瀏覽器，讓它把登入資訊寫入磁碟。系統會
 msgid "Quote"
 msgstr "引用"
 
+msgid "Quoted email, added below your message"
+msgstr "引用的郵件，將加在你的訊息下方"
+
 msgid "RAM"
 msgstr "記憶體"
 
@@ -14475,6 +14493,9 @@ msgstr "主旨"
 msgid "Subject contains..."
 msgstr "主題包含..."
 
+msgid "Subject: {subject}"
+msgstr "主旨：{subject}"
+
 msgid "Submit"
 msgstr "提交"
 
@@ -15629,6 +15650,9 @@ msgstr "若要恢復其他與代理的對話，請在其資料夾中執行："
 
 msgid "To:"
 msgstr "收件者："
+
+msgid "To: {toList}"
+msgstr "收件者：{toList}"
 
 msgid "Today"
 msgstr "今天"

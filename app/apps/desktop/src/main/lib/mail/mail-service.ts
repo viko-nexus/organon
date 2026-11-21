@@ -6,6 +6,7 @@ import { ImapFlow } from "imapflow";
 import { simpleParser } from "mailparser";
 import nodemailer from "nodemailer";
 import MailComposer from "nodemailer/lib/mail-composer";
+import { buildQuotedBodies } from "shared/mail/compose";
 import {
 	archiveFolder,
 	folderRole,
@@ -103,14 +104,18 @@ export function createMailService(deps: MailServiceDeps) {
 	const watchers = new Map<string, Watcher>();
 	const commands = new Map<string, CommandConnection>();
 	const unread = new Map<string, number>();
+	type ParsedWithContent = ParsedMail & {
+		attachments?: {
+			content: Buffer;
+			filename?: string;
+			contentType: string;
+			size: number;
+			related?: boolean;
+		}[];
+	};
 	const lastParsed = new Map<
 		string,
-		{
-			key: string;
-			parsed: ParsedMail & {
-				attachments?: { content: Buffer; filename?: string }[];
-			};
-		}
+		{ key: string; parsed: ParsedWithContent }
 	>();
 
 	const emit = (event: MailEvent) => events.emit("event", event);
@@ -328,9 +333,9 @@ export function createMailService(deps: MailServiceDeps) {
 			if (!download || !("content" in download) || !download.content) {
 				return null;
 			}
-			const parsed = (await simpleParser(download.content)) as ParsedMail & {
-				attachments?: { content: Buffer; filename?: string }[];
-			};
+			const parsed = (await simpleParser(
+				download.content,
+			)) as unknown as ParsedWithContent;
 			lastParsed.set(accountId, { key: `${folder}:${uid}`, parsed });
 			const seen = meta.flags?.has("\\Seen") ?? false;
 			if (!seen) {
@@ -347,6 +352,20 @@ export function createMailService(deps: MailServiceDeps) {
 				parsed,
 			);
 		});
+	};
+
+	const parsedMessage = async (
+		accountId: string,
+		folder: string,
+		uid: number,
+	): Promise<ParsedWithContent> => {
+		let cached = lastParsed.get(accountId);
+		if (cached?.key !== `${folder}:${uid}`) {
+			await readMessage(accountId, folder, uid);
+			cached = lastParsed.get(accountId);
+		}
+		if (!cached) throw new MailError("missing", "Email not found");
+		return cached.parsed;
 	};
 
 	const ROLE_ORDER = [
@@ -551,12 +570,8 @@ export function createMailService(deps: MailServiceDeps) {
 			uid: number,
 			index: number,
 		): Promise<string> {
-			let cached = lastParsed.get(accountId);
-			if (cached?.key !== `${folder}:${uid}`) {
-				await readMessage(accountId, folder, uid);
-				cached = lastParsed.get(accountId);
-			}
-			const attachment = cached?.parsed.attachments?.[index];
+			const parsed = await parsedMessage(accountId, folder, uid);
+			const attachment = parsed.attachments?.[index];
 			if (!attachment) throw new MailError("missing", "Attachment not found");
 			const name = path.basename(
 				attachment.filename || `attachment-${index + 1}`,
@@ -580,9 +595,45 @@ export function createMailService(deps: MailServiceDeps) {
 			attachments: { filename: string; path: string }[];
 			inReplyTo?: string;
 			references?: string[];
+			quote?: {
+				accountId: string;
+				folder: string;
+				uid: number;
+				mode: "reply" | "forward";
+				header: string;
+			};
 		}): Promise<void> {
 			const target = account(input.accountId);
 			const pass = await password(input.accountId);
+			let bodies: { text: string; html?: string } = { text: input.text };
+			const forwarded: {
+				filename?: string;
+				content: Buffer;
+				contentType: string;
+			}[] = [];
+			if (input.quote) {
+				const original = await parsedMessage(
+					input.quote.accountId,
+					input.quote.folder,
+					input.quote.uid,
+				);
+				bodies = buildQuotedBodies({
+					text: input.text,
+					mode: input.quote.mode,
+					header: input.quote.header,
+					original: { text: original.text ?? "", html: original.html || null },
+				});
+				if (input.quote.mode === "forward") {
+					for (const attachment of original.attachments ?? []) {
+						if (attachment.related) continue;
+						forwarded.push({
+							filename: attachment.filename,
+							content: attachment.content,
+							contentType: attachment.contentType,
+						});
+					}
+				}
+			}
 			const mail = {
 				from: target.name
 					? { name: target.name, address: target.email }
@@ -590,8 +641,9 @@ export function createMailService(deps: MailServiceDeps) {
 				to: input.to,
 				cc: input.cc.length > 0 ? input.cc : undefined,
 				subject: input.subject,
-				text: input.text,
-				attachments: input.attachments,
+				text: bodies.text,
+				html: bodies.html,
+				attachments: [...input.attachments, ...forwarded],
 				inReplyTo: input.inReplyTo,
 				references: input.references,
 			};

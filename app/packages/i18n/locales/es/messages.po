@@ -2044,6 +2044,9 @@ msgstr "Además, {user} volvió a unirse."
 msgid "Always on"
 msgstr "Siempre activo"
 
+msgid "Always show images"
+msgstr "Mostrar siempre las imágenes"
+
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Un agente sigue trabajando aquí. Inténtalo de nuevo para detenerlo y mover."
 
@@ -5088,6 +5091,9 @@ msgstr "Fecha"
 msgid "Date created"
 msgstr "Fecha de creación"
 
+msgid "Date: {when}"
+msgstr "Fecha: {when}"
+
 msgid "Day"
 msgstr "Día"
 
@@ -6924,6 +6930,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Reenviar"
 
+msgid "Forwarded email, added below your message"
+msgstr "Correo reenviado, se añade bajo tu mensaje"
+
+msgid "Forwarded message"
+msgstr "Mensaje reenviado"
+
 msgid "Found {providerName}."
 msgstr "Detectado: {providerName}."
 
@@ -6962,6 +6974,9 @@ msgstr "A partir de instantáneas del worktree antes y después de este turno. O
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "A partir de instantáneas del worktree antes y después de este turno. Otro chat trabajó aquí al mismo tiempo, así que esta lista solo tiene los archivos que este chat editó con sus herramientas de archivos. Los demás cambios aparecen aparte."
+
+msgid "From: {sender}"
+msgstr "De: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "Front matter oculto. Cambiar a Markdown para editarlo"
@@ -11769,6 +11784,9 @@ msgstr "Cerrar primero el navegador de origen para que sus inicios de sesión se
 msgid "Quote"
 msgstr "Cita"
 
+msgid "Quoted email, added below your message"
+msgstr "Correo citado, se añade bajo tu mensaje"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -14475,6 +14493,9 @@ msgstr "Asunto"
 msgid "Subject contains..."
 msgstr "El asunto contiene..."
 
+msgid "Subject: {subject}"
+msgstr "Asunto: {subject}"
+
 msgid "Submit"
 msgstr "Enviar"
 
@@ -15629,6 +15650,9 @@ msgstr "Para reanudar otra conversación con un agente, ejecuta esto en su carpe
 
 msgid "To:"
 msgstr "Para:"
+
+msgid "To: {toList}"
+msgstr "Para: {toList}"
 
 msgid "Today"
 msgstr "Hoy"

@@ -2044,6 +2044,9 @@ msgstr "Inoltre, {user} ha raggiunto di nuovo il canale."
 msgid "Always on"
 msgstr "Sempre attivo"
 
+msgid "Always show images"
+msgstr "Mostra sempre le immagini"
+
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Un agente sta ancora lavorando qui. Riprova per fermarlo e spostare."
 
@@ -5088,6 +5091,9 @@ msgstr "Data"
 msgid "Date created"
 msgstr "Data di creazione"
 
+msgid "Date: {when}"
+msgstr "Data: {when}"
+
 msgid "Day"
 msgstr "Giorno"
 
@@ -6924,6 +6930,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Inoltra"
 
+msgid "Forwarded email, added below your message"
+msgstr "Email inoltrata, aggiunta sotto il tuo messaggio"
+
+msgid "Forwarded message"
+msgstr "Messaggio inoltrato"
+
 msgid "Found {providerName}."
 msgstr "Rilevato {providerName}."
 
@@ -6962,6 +6974,9 @@ msgstr "Da snapshot del worktree prima e dopo questo turno. Un'altra chat ha lav
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "Da snapshot del worktree prima e dopo questo turno. Un'altra chat ha lavorato qui nello stesso momento, quindi questo elenco contiene solo i file che questa chat ha modificato con i suoi strumenti per i file. Le altre modifiche sono elencate a parte."
+
+msgid "From: {sender}"
+msgstr "Da: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "Front matter nascosto. Passa a Markdown per modificarlo"
@@ -11769,6 +11784,9 @@ msgstr "Chiudi prima il browser di origine, così i suoi accessi vengono salvati
 msgid "Quote"
 msgstr "Citazione"
 
+msgid "Quoted email, added below your message"
+msgstr "Email citata, aggiunta sotto il tuo messaggio"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -14475,6 +14493,9 @@ msgstr "Oggetto"
 msgid "Subject contains..."
 msgstr "L'oggetto contiene..."
 
+msgid "Subject: {subject}"
+msgstr "Oggetto: {subject}"
+
 msgid "Submit"
 msgstr "Invia"
 
@@ -15629,6 +15650,9 @@ msgstr "Per riprendere un’altra conversazione con un agente, esegui questo nel
 
 msgid "To:"
 msgstr "A:"
+
+msgid "To: {toList}"
+msgstr "A: {toList}"
 
 msgid "Today"
 msgstr "Oggi"

@@ -16,12 +16,19 @@ import {
 	SelectValue,
 } from "@organon/ui/select";
 import { Textarea } from "@organon/ui/textarea";
-import { useEffect, useState } from "react";
-import { LuPaperclip, LuX } from "react-icons/lu";
+import { useEffect, useRef, useState } from "react";
+import {
+	LuChevronDown,
+	LuChevronRight,
+	LuPaperclip,
+	LuX,
+} from "react-icons/lu";
 import { mailFailureText } from "renderer/components/MailAccountDialog";
+import { useMailSettings } from "renderer/hooks/useMailSettings";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { type MailDraft, useMailUiStore } from "renderer/stores/mail-ui";
 import type { MailAccount } from "shared/mail/settings";
+import { MailBody } from "../MailBody";
 
 const splitAddresses = (value: string) =>
 	value
@@ -31,6 +38,7 @@ const splitAddresses = (value: string) =>
 
 export function MailComposeDialog({ accounts }: { accounts: MailAccount[] }) {
 	const { t } = useLingui();
+	const { settings } = useMailSettings();
 	const draft = useMailUiStore((state) => state.draft);
 	const closeCompose = useMailUiStore((state) => state.closeCompose);
 	const [form, setForm] = useState<MailDraft | null>(null);
@@ -38,6 +46,9 @@ export function MailComposeDialog({ accounts }: { accounts: MailAccount[] }) {
 		{ id: string; filename: string; size: number }[]
 	>([]);
 	const [error, setError] = useState<string | null>(null);
+	const [showQuote, setShowQuote] = useState(false);
+	const toRef = useRef<HTMLInputElement>(null);
+	const bodyRef = useRef<HTMLTextAreaElement>(null);
 	useEffect(() => {
 		setForm(
 			draft
@@ -46,7 +57,15 @@ export function MailComposeDialog({ accounts }: { accounts: MailAccount[] }) {
 		);
 		setAttachments([]);
 		setError(null);
+		setShowQuote(false);
 	}, [draft, accounts]);
+	const quote = form?.quote ?? null;
+	const { data: original } = electronTrpc.mail.message.useQuery(
+		quote
+			? { accountId: quote.accountId, folder: quote.folder, uid: quote.uid }
+			: { accountId: "", folder: "", uid: 1 },
+		{ enabled: quote !== null, staleTime: 5 * 60_000, retry: false },
+	);
 	const pick = electronTrpc.mail.pickAttachments.useMutation({
 		onSuccess: (picked) => setAttachments((current) => [...current, ...picked]),
 	});
@@ -74,16 +93,28 @@ export function MailComposeDialog({ accounts }: { accounts: MailAccount[] }) {
 		setForm({ ...form, ...changes });
 	const to = splitAddresses(form.to);
 	const canSend = form.accountId !== null && to.length > 0 && !send.isPending;
+	const title =
+		quote?.mode === "reply"
+			? t({ message: "Reply" })
+			: quote?.mode === "forward"
+				? t({ message: "Forward" })
+				: t({ message: "New email" });
+	const forwardedFiles =
+		quote?.mode === "forward" ? (original?.attachments ?? []) : [];
 
 	return (
 		<Dialog open onOpenChange={(open) => !open && closeCompose()}>
-			<DialogContent className="sm:max-w-2xl">
+			<DialogContent
+				className="flex h-[85vh] max-h-[85vh] flex-col sm:max-w-3xl"
+				onOpenAutoFocus={(event) => {
+					event.preventDefault();
+					(quote?.mode === "reply" ? bodyRef : toRef).current?.focus();
+				}}
+			>
 				<DialogHeader>
-					<DialogTitle>
-						<Trans>New email</Trans>
-					</DialogTitle>
+					<DialogTitle>{title}</DialogTitle>
 				</DialogHeader>
-				<div className="space-y-2">
+				<div className="flex min-h-0 flex-1 flex-col gap-2">
 					{accounts.length > 1 && (
 						<Select
 							value={form.accountId ?? undefined}
@@ -104,6 +135,7 @@ export function MailComposeDialog({ accounts }: { accounts: MailAccount[] }) {
 						</Select>
 					)}
 					<Input
+						ref={toRef}
 						aria-label={t({ message: "To" })}
 						placeholder={t({ message: "To" })}
 						value={form.to}
@@ -122,13 +154,54 @@ export function MailComposeDialog({ accounts }: { accounts: MailAccount[] }) {
 						onChange={(event) => update({ subject: event.target.value })}
 					/>
 					<Textarea
+						ref={bodyRef}
 						aria-label={t({ message: "Message" })}
-						className="min-h-56 font-sans"
+						className="min-h-32 flex-1 resize-none font-sans [overflow-wrap:anywhere]"
 						value={form.text}
 						onChange={(event) => update({ text: event.target.value })}
 					/>
-					{attachments.length > 0 && (
+					{quote && (
+						<div className="flex min-h-0 flex-col rounded-md border border-border">
+							<button
+								type="button"
+								onClick={() => setShowQuote((shown) => !shown)}
+								className="flex items-center gap-1.5 px-3 py-2 text-left text-xs text-muted-foreground hover:text-foreground"
+							>
+								{showQuote ? (
+									<LuChevronDown className="size-3.5" />
+								) : (
+									<LuChevronRight className="size-3.5" />
+								)}
+								<span className="truncate">
+									{quote.mode === "reply" ? (
+										<Trans>Quoted email, added below your message</Trans>
+									) : (
+										<Trans>Forwarded email, added below your message</Trans>
+									)}
+								</span>
+							</button>
+							{showQuote && original && (
+								<div className="flex h-64 min-h-0 flex-col border-t border-border">
+									<MailBody
+										html={original.html}
+										text={original.text}
+										allowRemoteImages={settings.loadRemoteImages}
+									/>
+								</div>
+							)}
+						</div>
+					)}
+					{(attachments.length > 0 || forwardedFiles.length > 0) && (
 						<div className="flex flex-wrap gap-1.5">
+							{forwardedFiles.map((file) => (
+								<span
+									key={`forwarded-${file.index}`}
+									className="flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground"
+								>
+									<LuPaperclip className="size-3" />
+									<span className="max-w-48 truncate">{file.filename}</span>
+								</span>
+							))}
 							{attachments.map((attachment) => (
 								<span
 									key={attachment.id}
@@ -177,6 +250,7 @@ export function MailComposeDialog({ accounts }: { accounts: MailAccount[] }) {
 								attachmentIds: attachments.map((attachment) => attachment.id),
 								inReplyTo: form.inReplyTo,
 								references: form.references,
+								quote: form.quote,
 							})
 						}
 					>

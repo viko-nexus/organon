@@ -2044,6 +2044,9 @@ msgstr "Także {user} ponownie dołączył(a)."
 msgid "Always on"
 msgstr "Zawsze włączony"
 
+msgid "Always show images"
+msgstr "Zawsze pokazuj obrazy"
+
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Agent nadal tu pracuje. Spróbuj ponownie, aby go zatrzymać i przenieść."
 
@@ -5088,6 +5091,9 @@ msgstr "Data"
 msgid "Date created"
 msgstr "Data utworzenia"
 
+msgid "Date: {when}"
+msgstr "Data: {when}"
+
 msgid "Day"
 msgstr "Dzień"
 
@@ -6924,6 +6930,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Przekieruj"
 
+msgid "Forwarded email, added below your message"
+msgstr "Przekazywana wiadomość, dodana pod Twoją treścią"
+
+msgid "Forwarded message"
+msgstr "Przekazana wiadomość"
+
 msgid "Found {providerName}."
 msgstr "Wykryto {providerName}."
 
@@ -6962,6 +6974,9 @@ msgstr "Na podstawie migawek worktree przed tą turą i po niej. W tym samym cza
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "Na podstawie migawek worktree przed tą turą i po niej. W tym samym czasie pracował tu inny czat, więc ta lista zawiera tylko pliki, które ten czat edytował swoimi narzędziami do plików. Pozostałe zmiany są wymienione osobno."
+
+msgid "From: {sender}"
+msgstr "Od: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "Front matter ukryty. Przełącz na Markdown, aby go edytować"
@@ -11769,6 +11784,9 @@ msgstr "Najpierw zamknij źródłową przeglądarkę, aby jej dane logowania zap
 msgid "Quote"
 msgstr "Cytat"
 
+msgid "Quoted email, added below your message"
+msgstr "Cytowana wiadomość, dodana pod Twoją treścią"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -14475,6 +14493,9 @@ msgstr "Temat"
 msgid "Subject contains..."
 msgstr "Temat zawiera..."
 
+msgid "Subject: {subject}"
+msgstr "Temat: {subject}"
+
 msgid "Submit"
 msgstr "Wyślij"
 
@@ -15629,6 +15650,9 @@ msgstr "Aby wznowić inną rozmowę z agentem, uruchom to w jej folderze:"
 
 msgid "To:"
 msgstr "Do:"
+
+msgid "To: {toList}"
+msgstr "Do: {toList}"
 
 msgid "Today"
 msgstr "Dziś"

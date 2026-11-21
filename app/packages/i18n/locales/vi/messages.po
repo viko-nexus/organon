@@ -2044,6 +2044,9 @@ msgstr "Ngoài ra, {user} đã tham gia lại."
 msgid "Always on"
 msgstr "Luôn bật"
 
+msgid "Always show images"
+msgstr "Luôn hiện hình ảnh"
+
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Một agent vẫn đang chạy ở đây. Hãy thử lại để dừng nó và di chuyển."
 
@@ -5088,6 +5091,9 @@ msgstr "Ngày"
 msgid "Date created"
 msgstr "Ngày tạo"
 
+msgid "Date: {when}"
+msgstr "Ngày: {when}"
+
 msgid "Day"
 msgstr "Ngày"
 
@@ -6924,6 +6930,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Chuyển tiếp"
 
+msgid "Forwarded email, added below your message"
+msgstr "Email được chuyển tiếp, thêm bên dưới thư của bạn"
+
+msgid "Forwarded message"
+msgstr "Thư được chuyển tiếp"
+
 msgid "Found {providerName}."
 msgstr "Đã tìm thấy {providerName}."
 
@@ -6962,6 +6974,9 @@ msgstr "Lấy từ ảnh chụp worktree trước và sau lượt này. Một ch
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "Lấy từ ảnh chụp worktree trước và sau lượt này. Một chat khác đã làm việc ở đây cùng lúc, nên danh sách này chỉ có các tệp mà chat này đã sửa bằng công cụ tệp của nó. Các thay đổi khác được liệt kê riêng."
+
+msgid "From: {sender}"
+msgstr "Từ: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "Front matter đang ẩn. Chuyển sang Markdown để sửa"
@@ -11769,6 +11784,9 @@ msgstr "Thoát trình duyệt nguồn trước để thông tin đăng nhập đ
 msgid "Quote"
 msgstr "Trích dẫn"
 
+msgid "Quoted email, added below your message"
+msgstr "Email được trích dẫn, thêm bên dưới thư của bạn"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -14475,6 +14493,9 @@ msgstr "Tiêu đề"
 msgid "Subject contains..."
 msgstr "Tiêu đề chứa..."
 
+msgid "Subject: {subject}"
+msgstr "Tiêu đề: {subject}"
+
 msgid "Submit"
 msgstr "Gửi"
 
@@ -15629,6 +15650,9 @@ msgstr "Để tiếp tục một cuộc trò chuyện khác với agent, hãy ch
 
 msgid "To:"
 msgstr "Đến:"
+
+msgid "To: {toList}"
+msgstr "Đến: {toList}"
 
 msgid "Today"
 msgstr "Hôm nay"

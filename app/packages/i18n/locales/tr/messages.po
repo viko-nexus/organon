@@ -2044,6 +2044,9 @@ msgstr "Ayrıca {user} yeniden katıldı."
 msgid "Always on"
 msgstr "Her zaman açık"
 
+msgid "Always show images"
+msgstr "Görselleri her zaman göster"
+
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Burada bir ajan hâlâ çalışıyor. Durdurup taşımak için tekrar deneyin."
 
@@ -5088,6 +5091,9 @@ msgstr "Tarih"
 msgid "Date created"
 msgstr "Oluşturulma tarihi"
 
+msgid "Date: {when}"
+msgstr "Tarih: {when}"
+
 msgid "Day"
 msgstr "Gün"
 
@@ -6924,6 +6930,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Yönlendir"
 
+msgid "Forwarded email, added below your message"
+msgstr "İletilen e-posta, mesajınızın altına eklenir"
+
+msgid "Forwarded message"
+msgstr "İletilen ileti"
+
 msgid "Found {providerName}."
 msgstr "{providerName} bulundu."
 
@@ -6962,6 +6974,9 @@ msgstr "Bu turdan önceki ve sonraki worktree anlık görüntülerinden alındı
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "Bu turdan önceki ve sonraki worktree anlık görüntülerinden alındı. Aynı anda burada başka bir sohbet çalıştı, bu yüzden bu liste yalnızca bu sohbetin dosya araçlarıyla düzenlediği dosyaları içerir. Diğer değişiklikler ayrı listelenir."
+
+msgid "From: {sender}"
+msgstr "Kimden: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "Front matter gizli. Düzenlemek için Markdown'a geçin"
@@ -11769,6 +11784,9 @@ msgstr "Oturum bilgilerinin diske kaydedilmesi için önce kaynak tarayıcıdan 
 msgid "Quote"
 msgstr "Alıntı"
 
+msgid "Quoted email, added below your message"
+msgstr "Alıntılanan e-posta, mesajınızın altına eklenir"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -14475,6 +14493,9 @@ msgstr "Konu"
 msgid "Subject contains..."
 msgstr "Konu şunu içerir..."
 
+msgid "Subject: {subject}"
+msgstr "Konu: {subject}"
+
 msgid "Submit"
 msgstr "Gönder"
 
@@ -15629,6 +15650,9 @@ msgstr "Başka bir ajan konuşmasını sürdürmek için klasöründe şunu çal
 
 msgid "To:"
 msgstr "Kime:"
+
+msgid "To: {toList}"
+msgstr "Kime: {toList}"
 
 msgid "Today"
 msgstr "Bugün"

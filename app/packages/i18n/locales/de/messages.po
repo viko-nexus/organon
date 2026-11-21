@@ -2044,6 +2044,9 @@ msgstr "Außerdem ist {user} wieder beigetreten."
 msgid "Always on"
 msgstr "Immer aktiv"
 
+msgid "Always show images"
+msgstr "Bilder immer anzeigen"
+
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Ein Agent arbeitet hier noch. Versuche es erneut, um ihn zu stoppen und zu verschieben."
 
@@ -5088,6 +5091,9 @@ msgstr "Datum"
 msgid "Date created"
 msgstr "Erstellungsdatum"
 
+msgid "Date: {when}"
+msgstr "Datum: {when}"
+
 msgid "Day"
 msgstr "Tag"
 
@@ -6924,6 +6930,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Weiterleiten"
 
+msgid "Forwarded email, added below your message"
+msgstr "Weitergeleitete E-Mail, wird unter Ihrer Nachricht angefügt"
+
+msgid "Forwarded message"
+msgstr "Weitergeleitete Nachricht"
+
 msgid "Found {providerName}."
 msgstr "{providerName} erkannt."
 
@@ -6962,6 +6974,9 @@ msgstr "Aus Snapshots des Worktrees vor und nach diesem Durchlauf. Ein anderer C
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "Aus Snapshots des Worktrees vor und nach diesem Durchlauf. Ein anderer Chat hat gleichzeitig hier gearbeitet, daher enthält diese Liste nur die Dateien, die dieser Chat mit seinen Datei-Tools bearbeitet hat. Andere Änderungen stehen gesondert."
+
+msgid "From: {sender}"
+msgstr "Von: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "Front Matter ausgeblendet. Wechsle zu Markdown, um es zu bearbeiten"
@@ -11769,6 +11784,9 @@ msgstr "Beende zuerst den Quellbrowser, damit seine Logins auf die Festplatte ge
 msgid "Quote"
 msgstr "Zitat"
 
+msgid "Quoted email, added below your message"
+msgstr "Zitierte E-Mail, wird unter Ihrer Nachricht angefügt"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -14475,6 +14493,9 @@ msgstr "Betreff"
 msgid "Subject contains..."
 msgstr "Betreff enthält..."
 
+msgid "Subject: {subject}"
+msgstr "Betreff: {subject}"
+
 msgid "Submit"
 msgstr "Absenden"
 
@@ -15629,6 +15650,9 @@ msgstr "Um eine andere Agent-Unterhaltung fortzusetzen, führe dies in ihrem Ord
 
 msgid "To:"
 msgstr "An:"
+
+msgid "To: {toList}"
+msgstr "An: {toList}"
 
 msgid "Today"
 msgstr "Heute"

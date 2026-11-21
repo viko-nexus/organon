@@ -323,6 +323,15 @@ export const createMailRouter = () => {
 					attachmentIds: z.array(z.string()).max(20),
 					inReplyTo: z.string().max(1000).optional(),
 					references: z.array(z.string().max(1000)).max(100).optional(),
+					quote: z
+						.object({
+							accountId: z.string().min(1),
+							folder: z.string().min(1).max(500),
+							uid: z.number().int().positive(),
+							mode: z.enum(["reply", "forward"]),
+							header: z.string().max(5000),
+						})
+						.optional(),
 				}),
 			)
 			.mutation(({ input }) =>
@@ -349,6 +358,7 @@ export const createMailRouter = () => {
 						attachments,
 						inReplyTo: input.inReplyTo,
 						references: input.references,
+						quote: input.quote,
 					});
 					for (const id of input.attachmentIds) pickedAttachments.delete(id);
 					return { ok: true as const };

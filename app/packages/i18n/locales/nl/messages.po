@@ -2044,6 +2044,9 @@ msgstr "Ook {user} is opnieuw erbij gekomen."
 msgid "Always on"
 msgstr "Altijd aan"
 
+msgid "Always show images"
+msgstr "Afbeeldingen altijd tonen"
+
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Een agent is hier nog aan het werk. Probeer opnieuw om hem te stoppen en te verplaatsen."
 
@@ -5088,6 +5091,9 @@ msgstr "Datum"
 msgid "Date created"
 msgstr "Aanmaakdatum"
 
+msgid "Date: {when}"
+msgstr "Datum: {when}"
+
 msgid "Day"
 msgstr "Dag"
 
@@ -6924,6 +6930,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Doorsturen"
 
+msgid "Forwarded email, added below your message"
+msgstr "Doorgestuurde e-mail, wordt onder je bericht toegevoegd"
+
+msgid "Forwarded message"
+msgstr "Doorgestuurd bericht"
+
 msgid "Found {providerName}."
 msgstr "{providerName} gevonden."
 
@@ -6962,6 +6974,9 @@ msgstr "Uit snapshots van de worktree voor en na deze beurt. Een andere chat wer
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "Uit snapshots van de worktree voor en na deze beurt. Een andere chat werkte hier tegelijk, dus deze lijst bevat alleen de bestanden die deze chat met zijn bestandstools heeft bewerkt. Andere wijzigingen staan apart."
+
+msgid "From: {sender}"
+msgstr "Van: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "Front matter verborgen. Schakel over naar Markdown om die te bewerken"
@@ -11769,6 +11784,9 @@ msgstr "Sluit eerst de bronbrowser af zodat de logins naar schijf worden weggesc
 msgid "Quote"
 msgstr "Citaat"
 
+msgid "Quoted email, added below your message"
+msgstr "Geciteerde e-mail, wordt onder je bericht toegevoegd"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -14475,6 +14493,9 @@ msgstr "Onderwerp"
 msgid "Subject contains..."
 msgstr "Onderwerp bevat..."
 
+msgid "Subject: {subject}"
+msgstr "Onderwerp: {subject}"
+
 msgid "Submit"
 msgstr "Versturen"
 
@@ -15629,6 +15650,9 @@ msgstr "Voer dit uit in de map om een ander agentgesprek te hervatten:"
 
 msgid "To:"
 msgstr "Aan:"
+
+msgid "To: {toList}"
+msgstr "Aan: {toList}"
 
 msgid "Today"
 msgstr "Vandaag"

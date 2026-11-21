@@ -15,7 +15,6 @@ import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useMailUiStore } from "renderer/stores/mail-ui";
 import {
 	forwardSubject,
-	quoteBody,
 	replyAllRecipients,
 	replySubject,
 } from "shared/mail/compose";
@@ -91,6 +90,15 @@ export function MailReader({ accounts }: { accounts: MailAccount[] }) {
 	const when = message.date ? formatDateTime(new Date(message.date)) : "";
 	const sender = message.from ? formatAddress(message.from) : "";
 	const header = t({ message: `On ${when}, ${sender} wrote:` });
+	const subject = message.subject;
+	const toList = message.to.map(formatAddress).join(", ");
+	const forwardHeader = [
+		`---------- ${t({ message: "Forwarded message" })} ---------`,
+		t({ message: `From: ${sender}` }),
+		t({ message: `Date: ${when}` }),
+		t({ message: `Subject: ${subject}` }),
+		t({ message: `To: ${toList}` }),
+	].join("\n");
 	const threading = {
 		inReplyTo: message.messageId ?? undefined,
 		references: [
@@ -119,8 +127,9 @@ export function MailReader({ accounts }: { accounts: MailAccount[] }) {
 			to: recipients.to.join(", "),
 			cc: recipients.cc.join(", "),
 			subject: replySubject(message.subject),
-			text: quoteBody(message.text, header),
+			text: "",
 			...threading,
+			quote: { ...selected, mode: "reply", header },
 		});
 	};
 
@@ -151,7 +160,12 @@ export function MailReader({ accounts }: { accounts: MailAccount[] }) {
 									to: "",
 									cc: "",
 									subject: forwardSubject(message.subject),
-									text: quoteBody(message.text, header),
+									text: "",
+									quote: {
+										...selected,
+										mode: "forward",
+										header: forwardHeader,
+									},
 								})
 							}
 						/>

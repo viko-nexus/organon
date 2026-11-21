@@ -2044,6 +2044,9 @@ msgstr "また、{user} が再参加しました。"
 msgid "Always on"
 msgstr "常にオン"
 
+msgid "Always show images"
+msgstr "常に画像を表示"
+
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "ここではエージェントがまだ作業中です。もう一度試すと、停止して移動します。"
 
@@ -5088,6 +5091,9 @@ msgstr "日付"
 msgid "Date created"
 msgstr "作成日"
 
+msgid "Date: {when}"
+msgstr "日付: {when}"
+
 msgid "Day"
 msgstr "日"
 
@@ -6924,6 +6930,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "転送"
 
+msgid "Forwarded email, added below your message"
+msgstr "転送するメール（本文の下に追加されます）"
+
+msgid "Forwarded message"
+msgstr "転送メッセージ"
+
 msgid "Found {providerName}."
 msgstr "{providerName} が見つかりました。"
 
@@ -6962,6 +6974,9 @@ msgstr "このターンの前後のワークツリーのスナップショット
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "このターンの前後のワークツリーのスナップショットから集計しています。同時に別のチャットがここで作業していたため、この一覧にはこのチャットがファイルツールで編集したファイルだけを表示します。その他の変更は別に表示されます。"
+
+msgid "From: {sender}"
+msgstr "差出人: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "フロントマターは非表示です。編集するにはMarkdownに切り替えてください"
@@ -11769,6 +11784,9 @@ msgstr "ログイン情報をディスクに保存させるため、先に元の
 msgid "Quote"
 msgstr "引用"
 
+msgid "Quoted email, added below your message"
+msgstr "引用するメール（本文の下に追加されます）"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -14475,6 +14493,9 @@ msgstr "件名"
 msgid "Subject contains..."
 msgstr "件名に含む..."
 
+msgid "Subject: {subject}"
+msgstr "件名: {subject}"
+
 msgid "Submit"
 msgstr "送信"
 
@@ -15629,6 +15650,9 @@ msgstr "別のエージェントとの会話を再開するには、そのフォ
 
 msgid "To:"
 msgstr "宛先:"
+
+msgid "To: {toList}"
+msgstr "宛先: {toList}"
 
 msgid "Today"
 msgstr "今日"
