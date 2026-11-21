@@ -81,6 +81,24 @@ function treeBase(keys: string[]): string | null {
 	return parentKey(base) ?? base;
 }
 
+/**
+ * The area a folder belongs to: a top folder of a home directory
+ * (`/Users/me/Projects`, `/home/me/code`, `C:/Users/me/dev`), else the first
+ * folder of the path. Each area gets its own tree, so a project outside the
+ * projects folder does not push every other folder down a level.
+ */
+function areaOf(key: string): string {
+	const segments = segmentsOf(key);
+	const start = /^[A-Za-z]:$/.test(segments[0] ?? "") ? 1 : 0;
+	const named = segments.slice(start).filter((segment) => segment !== "");
+	const lead =
+		segments.length -
+		segments.slice(start).length +
+		(segments[start] === "" ? 1 : 0);
+	const isHome = /^(users|home)$/i.test(named[0] ?? "");
+	return keyOf(segments.slice(0, lead + (isHome ? 3 : 1)));
+}
+
 const byLabel = <P>(a: ProjectFolder<P>, b: ProjectFolder<P>) =>
 	a.label.localeCompare(b.label, undefined, { sensitivity: "base" }) ||
 	a.key.localeCompare(b.key);
@@ -112,7 +130,14 @@ export function groupProjectsIntoFolders<
 		else ungrouped.push(project);
 	}
 
-	const base = treeBase([...new Set(placed.map(({ key }) => key))]);
+	const keysByArea = new Map<string, string[]>();
+	for (const key of new Set(placed.map((item) => item.key))) {
+		const area = areaOf(key);
+		keysByArea.set(area, [...(keysByArea.get(area) ?? []), key]);
+	}
+	const bases = new Map(
+		[...keysByArea].map(([area, keys]) => [area, treeBase(keys)]),
+	);
 	const byKey = new Map<string, ProjectFolder<P>>();
 	const top: ProjectFolder<P>[] = [];
 	const folderFor = (key: string): ProjectFolder<P> => {
@@ -129,6 +154,7 @@ export function groupProjectsIntoFolders<
 		};
 		byKey.set(key, folder);
 		const parent = parentKey(key);
+		const base = bases.get(areaOf(key)) ?? null;
 		if (
 			base !== null &&
 			key !== base &&

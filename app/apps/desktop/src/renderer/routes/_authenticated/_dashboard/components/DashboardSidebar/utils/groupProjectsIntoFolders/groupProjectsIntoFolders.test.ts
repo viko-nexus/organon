@@ -159,6 +159,22 @@ describe("groupProjectsIntoFolders as a tree", () => {
 		]);
 	});
 
+	test("a project outside the projects folder does not move the others", () => {
+		const { folders } = groupProjectsIntoFolders([
+			project("bali", "/Users/me/Projects/doa-sas/perizinan-bali"),
+			project("flow", "/Users/me/Projects/doa-sas/flowdealing/app"),
+			project("organon", "/Users/me/Projects/viko-nexus/organon"),
+			project("rparfume", "/Users/me/Projects/rparfume"),
+			project("demo", "/Users/me/.organon/projects/demo"),
+		]);
+		expect(tree(folders)).toEqual([
+			["doa-sas", ["bali"], [["flowdealing", ["flow"], []]]],
+			["projects", ["demo"], []],
+			["Projects", ["rparfume"], []],
+			["viko-nexus", ["organon"], []],
+		]);
+	});
+
 	test("lists every folder in tree order with its path, for menus", () => {
 		const { folders } = groupProjectsIntoFolders(disk);
 		expect(
