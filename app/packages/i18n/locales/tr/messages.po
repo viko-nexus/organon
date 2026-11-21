@@ -10127,6 +10127,9 @@ msgstr "Henüz bildirilmedi"
 msgid "Not reviewed by you"
 msgstr "Sizin incelemediğiniz"
 
+msgid "Not running."
+msgstr "Çalışmıyor."
+
 msgid "not set up"
 msgstr "kurulu değil"
 
@@ -10522,6 +10525,9 @@ msgstr "Komut paletini aç"
 
 msgid "Open comment on GitHub"
 msgstr "Yorumu GitHub'da aç"
+
+msgid "Open dashboard"
+msgstr "Paneli aç"
 
 msgid "Open device sign-in"
 msgstr "Cihaz girişini aç"
@@ -12982,6 +12988,9 @@ msgstr "Bu profildeki çalışan ajanlar erişimini kaybeder."
 msgid "Running now"
 msgstr "Şimdi çalıştırılıyor"
 
+msgid "Running on this Mac."
+msgstr "Bu Mac’te çalışıyor."
+
 msgid "Runs a local command on your machine"
 msgstr "Makinenizde yerel bir komut çalıştırır"
 
@@ -14352,6 +14361,9 @@ msgctxt "project date"
 msgid "Start"
 msgstr "Başlangıç"
 
+msgid "Start 9Router with Organon"
+msgstr "9Router’ı Organon ile başlat"
+
 msgid "Start a conversation to see messages here"
 msgstr "Mesajları burada görmek için bir konuşma başlatın"
 
@@ -14952,6 +14964,9 @@ msgstr "Bu ada izin verilmiyor."
 #. js-lingui-explicit-id
 msgid "serverError.plugins.unknownPluginSource"
 msgstr "Bu eklenti kaynağı yok"
+
+msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
+msgstr "9Router sağlayıcısı, panelinde oturum açtığınız hesaplarla Claude Code’u 9Router üzerinden çalıştırır."
 
 msgid "the active organization"
 msgstr "etkin kuruluş"

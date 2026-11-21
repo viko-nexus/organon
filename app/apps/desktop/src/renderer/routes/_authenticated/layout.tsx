@@ -65,6 +65,7 @@ import { GlobalPaneLayoutRequests } from "./components/GlobalPaneLayoutRequests"
 import { InviteMemberDialog } from "./components/InviteMemberDialog";
 import { MailController } from "./components/MailController";
 import { MessagesController } from "./components/MessagesController";
+import { NineRouterController } from "./components/NineRouterController";
 import { ResizeMachineConfirmDialog } from "./components/ResizeMachineConfirmDialog";
 import { V2NotificationController } from "./components/V2NotificationController";
 import { WindowTitle } from "./components/WindowTitle";
@@ -303,6 +304,7 @@ function AuthenticatedLayout() {
 									<DockBadgeController />
 									<MessagesController />
 									<MailController />
+									<NineRouterController />
 									<StarNagObserver />
 									<LeaderboardAutoPublish />
 									<OrganizationPluginSync />

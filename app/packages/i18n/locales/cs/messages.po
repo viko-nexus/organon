@@ -10127,6 +10127,9 @@ msgstr "Zatím nenahlášeno"
 msgid "Not reviewed by you"
 msgstr "Bez vaší revize"
 
+msgid "Not running."
+msgstr "Neběží."
+
 msgid "not set up"
 msgstr "není nastaveno"
 
@@ -10522,6 +10525,9 @@ msgstr "Otevřít paletu příkazů"
 
 msgid "Open comment on GitHub"
 msgstr "Otevřít komentář na GitHubu"
+
+msgid "Open dashboard"
+msgstr "Otevřít přehled"
 
 msgid "Open device sign-in"
 msgstr "Otevřít přihlášení zařízení"
@@ -12982,6 +12988,9 @@ msgstr "Běžící agenti na tomto profilu ztratí přístup."
 msgid "Running now"
 msgstr "Spouštím"
 
+msgid "Running on this Mac."
+msgstr "Běží na tomto Macu."
+
 msgid "Runs a local command on your machine"
 msgstr "Spouští lokální příkaz na vašem počítači"
 
@@ -14352,6 +14361,9 @@ msgctxt "project date"
 msgid "Start"
 msgstr "Začátek"
 
+msgid "Start 9Router with Organon"
+msgstr "Spouštět 9Router s Organonem"
+
 msgid "Start a conversation to see messages here"
 msgstr "Začněte konverzaci a zprávy se objeví tady"
 
@@ -14952,6 +14964,9 @@ msgstr "Takový název není povolený."
 #. js-lingui-explicit-id
 msgid "serverError.plugins.unknownPluginSource"
 msgstr "Tento zdroj pluginů neexistuje"
+
+msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
+msgstr "Poskytovatel 9Router spouští Claude Code přes 9Router s účty, ke kterým se přihlásíte v jeho přehledu."
 
 msgid "the active organization"
 msgstr "aktivní organizaci"

@@ -10127,6 +10127,9 @@ msgstr "Belum dilaporkan"
 msgid "Not reviewed by you"
 msgstr "Belum Anda review"
 
+msgid "Not running."
+msgstr "Tidak berjalan."
+
 msgid "not set up"
 msgstr "belum disiapkan"
 
@@ -10522,6 +10525,9 @@ msgstr "Buka Command Palette"
 
 msgid "Open comment on GitHub"
 msgstr "Buka komentar di GitHub"
+
+msgid "Open dashboard"
+msgstr "Buka dashboard"
 
 msgid "Open device sign-in"
 msgstr "Buka masuk perangkat"
@@ -12982,6 +12988,9 @@ msgstr "Agen yang berjalan di profil ini kehilangan akses."
 msgid "Running now"
 msgstr "Berjalan sekarang"
 
+msgid "Running on this Mac."
+msgstr "Berjalan di Mac ini."
+
 msgid "Runs a local command on your machine"
 msgstr "Menjalankan perintah lokal di mesin Anda"
 
@@ -14352,6 +14361,9 @@ msgctxt "project date"
 msgid "Start"
 msgstr "Mulai"
 
+msgid "Start 9Router with Organon"
+msgstr "Jalankan 9Router bersama Organon"
+
 msgid "Start a conversation to see messages here"
 msgstr "Mulai percakapan untuk melihat pesan di sini"
 
@@ -14952,6 +14964,9 @@ msgstr "Nama itu tidak diizinkan."
 #. js-lingui-explicit-id
 msgid "serverError.plugins.unknownPluginSource"
 msgstr "Sumber plugin itu tidak ada"
+
+msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
+msgstr "Provider 9Router menjalankan Claude Code lewat 9Router, dengan akun yang Anda login-kan di dashboard-nya."
 
 msgid "the active organization"
 msgstr "organisasi aktif"

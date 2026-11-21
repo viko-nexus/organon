@@ -82,6 +82,7 @@ import { initMail } from "./lib/mail";
 import { menuEmitter } from "./lib/menu-events";
 import { initMessagesSessions } from "./lib/messages";
 import { allowRendererToReachDeviceHub } from "./lib/mobile-hub-origin";
+import { initNineRouter } from "./lib/nine-router";
 
 import {
 	adoptDesktopInstalls,
@@ -592,6 +593,7 @@ if (!gotTheLock) {
 		initIncognitoSession();
 		initMessagesSessions();
 		initMail();
+		initNineRouter();
 		await loadWebviewBrowserExtension();
 		initBrowserExtensionHost();
 

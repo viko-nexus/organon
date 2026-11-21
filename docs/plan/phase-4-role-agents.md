@@ -355,3 +355,30 @@ Typical flow:
 
 | Date | Project | Role | Task | Outcome | Gate behaviour |
 |---|---|---|---|---|---|
+
+## Finding 2026-11-21: role agents in chat sessions
+
+Chat sessions run Claude through `@agentclientprotocol/claude-agent-acp` 0.107.0 and the Claude
+Agent SDK 0.3.323. The adapter merges the client's `_meta.claudeCode.options` into the SDK options.
+The owner allowed a live test on 2026-11-21. It ran in a throwaway repo, asking the Deployer to run
+`gh pr merge 999` on a repository that does not exist.
+
+| Setup | Persona loaded | `ask` rule on `gh pr merge` |
+|---|---|---|
+| Terminal CLI `claude -p --agent deployer` | yes | (terminal path, D-20) |
+| SDK `agent: "deployer"` | no | — |
+| SDK `extraArgs: { agent: "deployer" }` | no | — |
+| SDK `agents` defined from the role file plus `agent` | no | — |
+| SDK `systemPrompt: { preset: "claude_code", append: <role file body> }` | **yes** | — |
+| SDK `settings: <role rules>`, `permissionMode: "default"` | — | **holds**: the merge became a permission request |
+| SDK `settings: <role rules>`, `permissionMode: "bypassPermissions"` | — | **does not hold**: the command ran (it failed only because the repository does not exist) |
+
+The SDK itself warns that `bypassPermissions` "auto-approves every tool call (except explicit deny
+rules)". To carry a role into chat, Organon would need three things:
+
+1. Append the persona to the system prompt.
+2. Pass the role's rules file.
+3. Either keep role chats out of bypass mode, or turn the hard limits into `deny` rules or a
+   PreToolUse hook.
+
+Skills were not tested.

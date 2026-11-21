@@ -18,6 +18,7 @@ import { createMailRouter } from "./mail";
 import { createMenuRouter } from "./menu";
 import { createMessagesRouter } from "./messages";
 import { createMigrationRouter } from "./migration";
+import { createNineRouterRouter } from "./nine-router";
 import { createNotificationsRouter } from "./notifications";
 import { createPaneLayoutRouter } from "./pane-layout/pane-layout";
 import { createPermissionsRouter } from "./permissions";
@@ -57,6 +58,7 @@ export const createAppRouter = (getWindow: () => BrowserWindow | null) => {
 		remoteAccess: createRemoteAccessRouter(),
 		resourceMetrics: createResourceMetricsRouter(),
 		mail: createMailRouter(),
+		nineRouter: createNineRouterRouter(),
 		menu: createMenuRouter(),
 		messages: createMessagesRouter(),
 		external: createExternalRouter(),

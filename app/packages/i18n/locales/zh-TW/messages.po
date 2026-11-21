@@ -10127,6 +10127,9 @@ msgstr "尚未回報"
 msgid "Not reviewed by you"
 msgstr "你還沒有審查"
 
+msgid "Not running."
+msgstr "未執行。"
+
 msgid "not set up"
 msgstr "未設定"
 
@@ -10522,6 +10525,9 @@ msgstr "開啟命令面板"
 
 msgid "Open comment on GitHub"
 msgstr "在GitHub上開啟評論"
+
+msgid "Open dashboard"
+msgstr "開啟控制台"
 
 msgid "Open device sign-in"
 msgstr "開啟裝置登入"
@@ -12982,6 +12988,9 @@ msgstr "使用此配置檔案執行中的代理程式將失去存取權限。"
 msgid "Running now"
 msgstr "正在執行"
 
+msgid "Running on this Mac."
+msgstr "正在這台 Mac 上執行。"
+
 msgid "Runs a local command on your machine"
 msgstr "在你的機器上執行本地命令"
 
@@ -14352,6 +14361,9 @@ msgctxt "project date"
 msgid "Start"
 msgstr "開始日期"
 
+msgid "Start 9Router with Organon"
+msgstr "隨 Organon 啟動 9Router"
+
 msgid "Start a conversation to see messages here"
 msgstr "開始一段對話，訊息會顯示在這裡"
 
@@ -14952,6 +14964,9 @@ msgstr "該名稱不被允許。"
 #. js-lingui-explicit-id
 msgid "serverError.plugins.unknownPluginSource"
 msgstr "該外掛來源不存在"
+
+msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
+msgstr "9Router 提供者透過 9Router 執行 Claude Code，使用你在其控制台中登入的帳號。"
 
 msgid "the active organization"
 msgstr "目前組織"

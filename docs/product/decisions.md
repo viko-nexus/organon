@@ -820,3 +820,31 @@ with no activity for longer than the owner's setting, three months by default.
 - A purge rewrites the file (`VACUUM`), so the deleted text does not stay on disk.
 - Not covered: the agents' own transcripts, such as Claude Code's in `~/.claude/projects`, which
   each provider keeps itself.
+
+## D-44 · 2026-11-21 · 9Router is a Claude-based provider, started with Organon on this Mac
+
+The owner asked for 9Router ([decolua/9router](https://github.com/decolua/9Router), 0.5.15
+installed with npm) as a provider "like Claude or Antigravity", using the accounts they log in to,
+and connected when Organon opens.
+
+- **What it is:** 9Router is a local proxy, not a coding agent. It answers Claude Code's
+  `/v1/messages` on `http://127.0.0.1:20128` and sends each request to an account logged in in its
+  dashboard.
+  - Checked on 2026-11-21: with no account logged in it answered
+    "No active credentials for provider", without asking the client for a key.
+- **Provider:** the "9Router" provider is a row on the Claude preset (`presetId: "claude"`), with
+  `ANTHROPIC_BASE_URL` set to 9Router. So Claude's hooks, resume, fork and chat apply.
+  `ANTHROPIC_AUTH_TOKEN` is a placeholder, so Claude Code does not send the owner's own Claude
+  login to 9Router. Organon adds the row once when 9Router is installed, and does not add it again
+  after the owner removes it.
+- **Start and stop:** Organon starts `9router --no-browser --skip-update --host 127.0.0.1` when it
+  opens. It never binds to the network (9Router's default is `0.0.0.0`), and it does not start a
+  second one when one already answers. On quit it stops only the one it started.
+  - Logs go to `logs/9router.log` in the app's data folder.
+  - Settings › General › "Start 9Router with Organon" turns this off, and "Open dashboard" opens the
+    page where accounts are logged in.
+- **Not checked:**
+  - Which 9Router model Claude Code's own model names map to once accounts are logged in.
+  - Whether using a subscription login through a third-party proxy fits Anthropic's or OpenAI's
+    terms.
+  - 9Router sees every prompt and file that passes through it.
