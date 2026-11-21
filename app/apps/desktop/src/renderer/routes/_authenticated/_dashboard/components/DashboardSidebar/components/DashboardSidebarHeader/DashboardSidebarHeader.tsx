@@ -45,6 +45,10 @@ import {
 import { useDashboardNavigation } from "renderer/routes/_authenticated/_dashboard/hooks/useDashboardNavigation";
 import { useFailedAutomations } from "renderer/routes/_authenticated/_dashboard/hooks/useFailedAutomations";
 import { useOpenNewWorkspaceInViewedProject } from "renderer/routes/_authenticated/_dashboard/hooks/useOpenNewWorkspaceInViewedProject";
+import {
+	serversAttention,
+	useServersHealth,
+} from "renderer/routes/_authenticated/_dashboard/stores/serversHealthStore";
 import { STROKE_WIDTH_THICK } from "renderer/screens/main/components/WorkspaceSidebar/constants";
 import { COLLAPSED_WORKSPACE_SIDEBAR_WIDTH } from "renderer/stores/workspace-sidebar-state";
 import { useCommandPaletteToggle } from "../../hooks/useCommandPaletteToggle";
@@ -87,6 +91,16 @@ export function DashboardSidebarHeader({
 	const { data: serversSettings } = electronTrpc.servers.settings.useQuery();
 	const showServers =
 		!!serversSettings?.enabled && serversSettings.showInSidebar;
+	const serversHealth = useServersHealth((state) => state.byAlias);
+	const serversAlert = serversAttention(serversHealth);
+	const serversNeedingYou = serversAlert.count;
+	const serversLabel =
+		serversNeedingYou > 0
+			? t({ message: `Servers, ${serversNeedingYou} need attention` })
+			: t({ message: "Servers" });
+	const serversBadgeColor = serversAlert.critical
+		? "bg-red-500"
+		: "bg-amber-500";
 	const { total: mailUnread } = useMailUnread();
 	const mailLabel =
 		mailUnread > 0
@@ -347,7 +361,7 @@ export function DashboardSidebarHeader({
 								<button
 									type="button"
 									onClick={navigation.openServers}
-									aria-label={t({ message: "Servers" })}
+									aria-label={serversLabel}
 									aria-current={navigation.isServersOpen ? "page" : undefined}
 									className={cn(
 										"relative flex size-7 items-center justify-center rounded-md transition-colors",
@@ -357,11 +371,20 @@ export function DashboardSidebarHeader({
 									)}
 								>
 									<LuServer className="size-3.5" strokeWidth={1.5} />
+									{serversNeedingYou > 0 && (
+										<span
+											aria-hidden="true"
+											className={cn(
+												"absolute -top-0.5 -right-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-0.5 text-[9px] font-semibold tabular-nums text-white",
+												serversBadgeColor,
+											)}
+										>
+											{serversNeedingYou}
+										</span>
+									)}
 								</button>
 							</TooltipTrigger>
-							<TooltipContent side="right">
-								<Trans>Servers</Trans>
-							</TooltipContent>
+							<TooltipContent side="right">{serversLabel}</TooltipContent>
 						</Tooltip>
 					)}
 
@@ -690,6 +713,7 @@ export function DashboardSidebarHeader({
 				<button
 					type="button"
 					onClick={navigation.openServers}
+					aria-label={serversLabel}
 					aria-current={navigation.isServersOpen ? "page" : undefined}
 					className={cn(
 						"flex h-7 w-full items-center gap-2 rounded-md px-2 text-[13px] font-medium transition-colors",
@@ -705,6 +729,17 @@ export function DashboardSidebarHeader({
 					<span className="flex-1 text-left">
 						<Trans>Servers</Trans>
 					</span>
+					{serversNeedingYou > 0 && (
+						<span
+							aria-hidden="true"
+							className={cn(
+								"flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold tabular-nums text-white",
+								serversBadgeColor,
+							)}
+						>
+							{serversNeedingYou}
+						</span>
+					)}
 				</button>
 			)}
 

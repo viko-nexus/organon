@@ -13614,6 +13614,9 @@ msgstr "Сервери з вашої конфігурації SSH"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "Сервери вимкнено. Увімкніть у Налаштування › Сервери."
 
+msgid "Servers, {serversNeedingYou} need attention"
+msgstr "Сервери, потребують уваги: {serversNeedingYou}"
+
 msgid "Session"
 msgstr "Сеанс"
 

@@ -13620,6 +13620,9 @@ msgstr "SSH 설정의 서버"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "서버가 꺼져 있습니다. 설정 › 서버에서 켜세요."
 
+msgid "Servers, {serversNeedingYou} need attention"
+msgstr "서버, {serversNeedingYou}대 확인 필요"
+
 msgid "Session"
 msgstr "세션"
 

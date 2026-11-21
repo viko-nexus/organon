@@ -1,20 +1,32 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@organon/ui/button";
+import {
+	ResizableHandle,
+	ResizablePanel,
+	ResizablePanelGroup,
+} from "@organon/ui/resizable";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { LuLayoutGrid, LuRefreshCw, LuTerminal } from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-import type { ServerReadResult } from "shared/servers";
+import { useServersHealth } from "renderer/routes/_authenticated/_dashboard/stores/serversHealthStore";
+import { type ServerReadResult, sshTerminalCommand } from "shared/servers";
 import { RingGauge } from "./components/RingGauge";
+import { ServerTerminalPanel } from "./components/ServerTerminalPanel";
 import { Sparkline } from "./components/Sparkline";
+import { readingSummary } from "./utils/readingSummary";
 import { type ServerHealth, serverHealth } from "./utils/serverHealth";
 import { useServerHistory } from "./utils/serverHistory";
+import { stripLabels } from "./utils/stripLabels";
 
 /** Readings are taken only while this page is open (the MVP default). */
 const READING_INTERVAL_MS = 60_000;
 /** The server on screen is read more often, for its live charts. */
 const DETAIL_INTERVAL_MS = 15_000;
+/** The terminal's share of the page width, in percent, until it is dragged. */
+const TERMINAL_DEFAULT_SIZE = 45;
 
 const HEALTH_DOT: Record<ServerHealth, string> = {
 	ok: "bg-green-500",
@@ -30,8 +42,10 @@ function useServerReading(alias: string, intervalMs = READING_INTERVAL_MS) {
 		{ refetchInterval: intervalMs, staleTime: intervalMs / 2 },
 	);
 	const add = useServerHistory((state) => state.add);
+	const setHealth = useServersHealth((state) => state.set);
 	const data = query.data;
 	useEffect(() => {
+		setHealth(alias, serverHealth(data));
 		if (data?.status !== "ok") return;
 		const { reading } = data;
 		add(alias, {
@@ -42,7 +56,7 @@ function useServerReading(alias: string, intervalMs = READING_INTERVAL_MS) {
 				? Math.max(...reading.disks.map((disk) => disk.percent))
 				: null,
 		});
-	}, [alias, data, add]);
+	}, [alias, data, add, setHealth]);
 	return query;
 }
 
@@ -58,15 +72,42 @@ const HEALTH_PILL: Record<ServerHealth, string> = {
 	unknown: "bg-muted text-muted-foreground",
 };
 
-function HealthPill({ health }: { health: ServerHealth }) {
+function useHealthLabels(): Record<ServerHealth, string> {
 	const { t } = useLingui();
-	const label: Record<ServerHealth, string> = {
+	return {
 		ok: t({ message: "Healthy" }),
 		warning: t({ message: "Warning" }),
 		attention: t({ message: "Needs you" }),
 		critical: t({ message: "Critical" }),
 		unknown: t({ message: "Reading…" }),
 	};
+}
+
+function useStatusTexts(): Record<
+	Exclude<ServerReadResult, { status: "ok" }>["status"],
+	string
+> {
+	const { t } = useLingui();
+	return {
+		needs_key: t({
+			message:
+				"No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config.",
+		}),
+		host_key_unknown: t({
+			message:
+				"This server's host key is not trusted yet. Open its terminal once and accept the key.",
+		}),
+		host_key_changed: t({
+			message:
+				"This server's host key changed. That can be a rebuilt server or an attack; check before trusting it.",
+		}),
+		unreachable: t({ message: "Could not reach this server." }),
+		error: t({ message: "The reading failed." }),
+	};
+}
+
+function HealthPill({ health }: { health: ServerHealth }) {
+	const labels = useHealthLabels();
 	return (
 		<span
 			className={cn(
@@ -74,7 +115,7 @@ function HealthPill({ health }: { health: ServerHealth }) {
 				HEALTH_PILL[health],
 			)}
 		>
-			{label[health]}
+			{labels[health]}
 		</span>
 	);
 }
@@ -82,13 +123,6 @@ function HealthPill({ health }: { health: ServerHealth }) {
 /** Load against the core count: 100% means one waiting task per core. */
 function loadPercent(load: number, cores: number | null): number {
 	return Math.round((load / Math.max(1, cores ?? 1)) * 100);
-}
-
-function initials(alias: string): string {
-	const parts = alias.split(/[-_.]/).filter(Boolean);
-	return (
-		(parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? parts[0]?.[1] ?? "")
-	).toUpperCase();
 }
 
 function formatKb(kb: number): string {
@@ -108,10 +142,22 @@ export function ServersView({ selected }: { selected: string | null }) {
 	const navigate = useNavigate();
 	const { data: settings } = electronTrpc.servers.settings.useQuery();
 	const { data: hosts } = electronTrpc.servers.list.useQuery();
+	const retainHealth = useServersHealth((state) => state.retain);
+	const [terminalSize, setTerminalSize] = useState(TERMINAL_DEFAULT_SIZE);
+	const visible =
+		settings?.enabled && hosts
+			? hosts.filter((alias) => !settings.hidden.includes(alias))
+			: null;
+	const visibleKey = visible?.join("\n") ?? null;
+	useEffect(() => {
+		if (visibleKey !== null) {
+			retainHealth(visibleKey ? visibleKey.split("\n") : []);
+		}
+	}, [visibleKey, retainHealth]);
 	if (!settings) return null;
 	if (!settings.enabled) {
 		return (
-			<div className="flex h-full items-center justify-center p-6">
+			<div className="flex h-full flex-1 items-center justify-center p-6">
 				<div className="max-w-sm text-center text-sm text-muted-foreground">
 					<Trans>
 						Servers is turned off. Turn it on in Settings › Servers.
@@ -128,50 +174,58 @@ export function ServersView({ selected }: { selected: string | null }) {
 			</div>
 		);
 	}
-	const visible = (hosts ?? []).filter(
-		(alias) => !settings.hidden.includes(alias),
-	);
+	const shown = visible ?? [];
+	const labels = stripLabels(shown);
 	const open = (server: string | null) =>
 		navigate({ to: "/servers", search: server ? { server } : {} });
 
 	return (
-		<div className="flex h-full min-h-0">
+		<div className="flex h-full min-h-0 min-w-0 flex-1">
 			<nav className="flex w-14 shrink-0 flex-col items-center gap-2 overflow-y-auto border-r py-3">
 				<StripButton
 					label={t({ message: "All servers" })}
+					tooltip={<Trans>All servers</Trans>}
 					active={selected === null}
 					onClick={() => open(null)}
 					icon={<LuLayoutGrid className="size-4" />}
 				/>
 				<div className="h-px w-6 bg-border" />
-				{visible.map((alias) => (
+				{shown.map((alias) => (
 					<ServerStripButton
 						key={alias}
 						alias={alias}
+						label={labels[alias] ?? alias}
 						active={selected === alias}
 						onClick={() => open(alias)}
 					/>
 				))}
 			</nav>
-			<main className="min-w-0 flex-1 overflow-y-auto p-6">
-				{visible.length === 0 ? (
-					<p className="text-sm text-muted-foreground">
+			<main className="min-h-0 min-w-0 flex-1">
+				{shown.length === 0 ? (
+					<p className="p-6 text-sm text-muted-foreground">
 						<Trans>
 							No servers yet. Add a Host with its key to ~/.ssh/config and it
 							appears here.
 						</Trans>
 					</p>
-				) : selected && visible.includes(selected) ? (
-					<ServerDetail alias={selected} />
+				) : selected && shown.includes(selected) ? (
+					<ServerDetail
+						key={selected}
+						alias={selected}
+						terminalSize={terminalSize}
+						onTerminalResize={setTerminalSize}
+					/>
 				) : (
-					<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-						{visible.map((alias) => (
-							<ServerCard
-								key={alias}
-								alias={alias}
-								onOpen={() => open(alias)}
-							/>
-						))}
+					<div className="h-full overflow-y-auto p-6">
+						<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+							{shown.map((alias) => (
+								<ServerCard
+									key={alias}
+									alias={alias}
+									onOpen={() => open(alias)}
+								/>
+							))}
+						</div>
 					</div>
 				)}
 			</main>
@@ -181,66 +235,92 @@ export function ServersView({ selected }: { selected: string | null }) {
 
 function StripButton({
 	label,
+	tooltip,
 	active,
 	onClick,
 	icon,
 	dot,
 }: {
 	label: string;
+	tooltip: React.ReactNode;
 	active: boolean;
 	onClick: () => void;
 	icon: React.ReactNode;
 	dot?: string;
 }) {
 	return (
-		<button
-			type="button"
-			title={label}
-			aria-label={label}
-			aria-current={active ? "page" : undefined}
-			onClick={onClick}
-			className={cn(
-				"relative flex size-9 items-center justify-center rounded-lg text-xs font-semibold transition-colors",
-				active
-					? "bg-fill-selected text-foreground"
-					: "text-muted-foreground hover:bg-fill-hover",
-			)}
-		>
-			{icon}
-			{dot && (
-				<span
-					aria-hidden
+		<Tooltip delayDuration={300}>
+			<TooltipTrigger asChild>
+				<button
+					type="button"
+					aria-label={label}
+					aria-current={active ? "page" : undefined}
+					onClick={onClick}
 					className={cn(
-						"absolute right-0.5 bottom-0.5 size-2 rounded-full ring-2 ring-background",
-						dot,
+						"relative flex size-9 items-center justify-center rounded-lg text-xs font-semibold transition-colors",
+						active
+							? "bg-fill-selected text-foreground"
+							: "text-muted-foreground hover:bg-fill-hover",
 					)}
-				/>
-			)}
-		</button>
+				>
+					{icon}
+					{dot && (
+						<span
+							aria-hidden
+							className={cn(
+								"absolute right-0.5 bottom-0.5 size-2 rounded-full ring-2 ring-background",
+								dot,
+							)}
+						/>
+					)}
+				</button>
+			</TooltipTrigger>
+			<TooltipContent side="right" className="max-w-64">
+				{tooltip}
+			</TooltipContent>
+		</Tooltip>
 	);
 }
 
 function ServerStripButton({
 	alias,
+	label,
 	active,
 	onClick,
 }: {
 	alias: string;
+	label: string;
 	active: boolean;
 	onClick: () => void;
 }) {
 	const { data } = useServerReading(alias);
+	const healthLabels = useHealthLabels();
+	const statusTexts = useStatusTexts();
+	const health = serverHealth(data);
+	const detail = !data
+		? null
+		: data.status === "ok"
+			? readingSummary(data.reading)
+			: statusTexts[data.status];
 	return (
 		<StripButton
-			label={alias}
+			label={`${alias}, ${healthLabels[health]}`}
+			tooltip={
+				<div className="flex flex-col gap-0.5">
+					<span className="font-medium">
+						{alias} · {healthLabels[health]}
+					</span>
+					{detail && <span className="opacity-80">{detail}</span>}
+				</div>
+			}
 			active={active}
 			onClick={onClick}
 			icon={
-				<span className="rounded-md bg-muted px-1.5 py-1">
-					{initials(alias)}
+				<span className="rounded-md bg-muted px-1.5 py-1 text-[10px]">
+					{label}
 				</span>
 			}
-			dot={HEALTH_DOT[serverHealth(data)]}
+			dot={HEALTH_DOT[health]}
 		/>
 	);
 }
@@ -250,23 +330,7 @@ function StatusNote({
 }: {
 	result: Exclude<ServerReadResult, { status: "ok" }>;
 }) {
-	const { t } = useLingui();
-	const text: Record<typeof result.status, string> = {
-		needs_key: t({
-			message:
-				"No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config.",
-		}),
-		host_key_unknown: t({
-			message:
-				"This server's host key is not trusted yet. Open its terminal once and accept the key.",
-		}),
-		host_key_changed: t({
-			message:
-				"This server's host key changed. That can be a rebuilt server or an attack; check before trusting it.",
-		}),
-		unreachable: t({ message: "Could not reach this server." }),
-		error: t({ message: "The reading failed." }),
-	};
+	const text = useStatusTexts();
 	return (
 		<div className="rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">
 			<p>{text[result.status]}</p>
@@ -368,137 +432,183 @@ function ServerCard({ alias, onOpen }: { alias: string; onOpen: () => void }) {
 	);
 }
 
-function ServerDetail({ alias }: { alias: string }) {
+function ServerDetail({
+	alias,
+	terminalSize,
+	onTerminalResize,
+}: {
+	alias: string;
+	terminalSize: number;
+	onTerminalResize: (size: number) => void;
+}) {
 	const { t } = useLingui();
 	const { data, refetch, isFetching } = useServerReading(
 		alias,
 		DETAIL_INTERVAL_MS,
 	);
 	const history = useHistory(alias);
-	const openTerminal = electronTrpc.servers.openTerminal.useMutation();
+	const [terminalOpen, setTerminalOpen] = useState(false);
+	const terminalCommand = sshTerminalCommand(alias);
 	const reading = data?.status === "ok" ? data.reading : null;
 	const health = serverHealth(data);
 	return (
-		<div className="flex max-w-4xl flex-col gap-4">
-			<div className="flex flex-wrap items-center gap-2">
-				<span className={cn("size-2.5 rounded-full", HEALTH_DOT[health])} />
-				<h2 className="text-lg font-semibold">{alias}</h2>
-				<HealthPill health={health} />
-				{reading?.hostname && (
-					<span className="text-xs text-muted-foreground">
-						{reading.hostname}
-						{reading.os ? ` · ${reading.os}` : ""}
-					</span>
-				)}
-				<div className="ml-auto flex items-center gap-1">
-					<Button
-						size="sm"
-						variant="outline"
-						className="gap-1.5"
-						onClick={() => openTerminal.mutate({ alias })}
-					>
-						<LuTerminal className="size-3.5" />
-						<Trans>Open terminal</Trans>
-					</Button>
-					<Button
-						size="icon"
-						variant="ghost"
-						className="size-8"
-						aria-label={t({ message: "Refresh" })}
-						disabled={isFetching}
-						onClick={() => void refetch()}
-					>
-						<LuRefreshCw
-							className={cn("size-3.5", isFetching && "animate-spin")}
-						/>
-					</Button>
-				</div>
-			</div>
-			{!data ? (
-				<p className="text-sm text-muted-foreground">
-					<Trans>Reading…</Trans>
-				</p>
-			) : data.status !== "ok" ? (
-				<StatusNote result={data} />
-			) : (
-				reading && (
-					<>
-						<div className="flex flex-wrap justify-around gap-4 rounded-xl border bg-card/40 p-4">
-							<RingGauge
-								size={96}
-								label={`CPU${reading.cpuCount ? ` · ${reading.cpuCount}` : ""}`}
-								percent={reading.cpuPercent}
+		<ResizablePanelGroup direction="horizontal">
+			<ResizablePanel id="server-detail" order={1} minSize={30}>
+				<div className="h-full overflow-y-auto p-6">
+					<div className="flex max-w-4xl flex-col gap-4">
+						<div className="flex flex-wrap items-center gap-2">
+							<span
+								className={cn("size-2.5 rounded-full", HEALTH_DOT[health])}
 							/>
-							<RingGauge
-								size={96}
-								label="RAM"
-								percent={reading.memory?.percent ?? null}
-								detail={
-									reading.memory
-										? `${formatKb(reading.memory.usedKb)} / ${formatKb(reading.memory.totalKb)}`
-										: undefined
-								}
-							/>
-							{reading.swap && (
-								<RingGauge
-									size={96}
-									label="Swap"
-									percent={reading.swap.percent}
-									detail={`${formatKb(reading.swap.usedKb)} / ${formatKb(reading.swap.totalKb)}`}
-								/>
+							<h2 className="text-lg font-semibold">{alias}</h2>
+							<HealthPill health={health} />
+							{reading?.hostname && (
+								<span className="text-xs text-muted-foreground">
+									{reading.hostname}
+									{reading.os ? ` · ${reading.os}` : ""}
+								</span>
 							)}
-							{reading.load && (
-								<RingGauge
-									size={96}
-									label={t({ message: "Load (15 min)" })}
-									percent={loadPercent(reading.load[2], reading.cpuCount)}
-									detail={reading.load.map((n) => n.toFixed(2)).join(" · ")}
-								/>
-							)}
-						</div>
-						<div className="grid gap-4 rounded-xl border bg-card/40 p-4 sm:grid-cols-3">
-							<Sparkline
-								label="CPU"
-								values={history.map((point) => point.cpu)}
-							/>
-							<Sparkline
-								label="RAM"
-								values={history.map((point) => point.memory)}
-							/>
-							<Sparkline
-								label={t({ message: "Fullest disk" })}
-								values={history.map((point) => point.disk)}
-							/>
-						</div>
-						<div className="flex flex-col gap-2 rounded-xl border bg-card/40 p-4">
-							{reading.disks.map((disk) => (
-								<Meter
-									key={disk.mount}
-									label={disk.mount}
-									percent={disk.percent}
-									detail={`${formatKb(disk.usedKb)} / ${formatKb(disk.sizeKb)} · ${disk.type}`}
-								/>
-							))}
-							<div className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
-								{reading.load && (
-									<span>
-										<Trans>Load</Trans>{" "}
-										{reading.load.map((n) => n.toFixed(2)).join(" · ")}
-									</span>
-								)}
-								{reading.uptimeSeconds !== null && (
-									<span>
-										<Trans>Up</Trans> {formatUptime(reading.uptimeSeconds)}
-									</span>
-								)}
+							<div className="ml-auto flex items-center gap-1">
+								<Button
+									size="sm"
+									variant={terminalOpen ? "secondary" : "outline"}
+									className="gap-1.5"
+									disabled={!terminalCommand}
+									aria-pressed={terminalOpen}
+									onClick={() => setTerminalOpen((current) => !current)}
+								>
+									<LuTerminal className="size-3.5" />
+									{terminalOpen ? (
+										<Trans>Close terminal</Trans>
+									) : (
+										<Trans>Open terminal</Trans>
+									)}
+								</Button>
+								<Button
+									size="icon"
+									variant="ghost"
+									className="size-8"
+									aria-label={t({ message: "Refresh" })}
+									disabled={isFetching}
+									onClick={() => void refetch()}
+								>
+									<LuRefreshCw
+										className={cn("size-3.5", isFetching && "animate-spin")}
+									/>
+								</Button>
 							</div>
 						</div>
-						<p className="text-[10px] text-muted-foreground">
-							<Trans>Charts cover this session, while the page is open.</Trans>
-						</p>
-					</>
-				)
+						{!data ? (
+							<p className="text-sm text-muted-foreground">
+								<Trans>Reading…</Trans>
+							</p>
+						) : data.status !== "ok" ? (
+							<StatusNote result={data} />
+						) : (
+							reading && (
+								<>
+									<div className="flex flex-wrap justify-around gap-4 rounded-xl border bg-card/40 p-4">
+										<RingGauge
+											size={96}
+											label={`CPU${reading.cpuCount ? ` · ${reading.cpuCount}` : ""}`}
+											percent={reading.cpuPercent}
+										/>
+										<RingGauge
+											size={96}
+											label="RAM"
+											percent={reading.memory?.percent ?? null}
+											detail={
+												reading.memory
+													? `${formatKb(reading.memory.usedKb)} / ${formatKb(reading.memory.totalKb)}`
+													: undefined
+											}
+										/>
+										{reading.swap && (
+											<RingGauge
+												size={96}
+												label="Swap"
+												percent={reading.swap.percent}
+												detail={`${formatKb(reading.swap.usedKb)} / ${formatKb(reading.swap.totalKb)}`}
+											/>
+										)}
+										{reading.load && (
+											<RingGauge
+												size={96}
+												label={t({ message: "Load (15 min)" })}
+												percent={loadPercent(reading.load[2], reading.cpuCount)}
+												detail={reading.load
+													.map((n) => n.toFixed(2))
+													.join(" · ")}
+											/>
+										)}
+									</div>
+									<div className="grid gap-4 rounded-xl border bg-card/40 p-4 sm:grid-cols-3">
+										<Sparkline
+											label="CPU"
+											values={history.map((point) => point.cpu)}
+										/>
+										<Sparkline
+											label="RAM"
+											values={history.map((point) => point.memory)}
+										/>
+										<Sparkline
+											label={t({ message: "Fullest disk" })}
+											values={history.map((point) => point.disk)}
+										/>
+									</div>
+									<div className="flex flex-col gap-2 rounded-xl border bg-card/40 p-4">
+										{reading.disks.map((disk) => (
+											<Meter
+												key={disk.mount}
+												label={disk.mount}
+												percent={disk.percent}
+												detail={`${formatKb(disk.usedKb)} / ${formatKb(disk.sizeKb)} · ${disk.type}`}
+											/>
+										))}
+										<div className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
+											{reading.load && (
+												<span>
+													<Trans>Load</Trans>{" "}
+													{reading.load.map((n) => n.toFixed(2)).join(" · ")}
+												</span>
+											)}
+											{reading.uptimeSeconds !== null && (
+												<span>
+													<Trans>Up</Trans>{" "}
+													{formatUptime(reading.uptimeSeconds)}
+												</span>
+											)}
+										</div>
+									</div>
+									<p className="text-[10px] text-muted-foreground">
+										<Trans>
+											Charts cover this session, while the page is open.
+										</Trans>
+									</p>
+								</>
+							)
+						)}
+					</div>
+				</div>
+			</ResizablePanel>
+			{terminalOpen && terminalCommand && (
+				<>
+					<ResizableHandle withHandle />
+					<ResizablePanel
+						id="server-terminal"
+						order={2}
+						defaultSize={terminalSize}
+						minSize={25}
+						maxSize={70}
+						onResize={onTerminalResize}
+					>
+						<ServerTerminalPanel
+							command={terminalCommand}
+							onClose={() => setTerminalOpen(false)}
+						/>
+					</ResizablePanel>
+				</>
 			)}
-		</div>
+		</ResizablePanelGroup>
 	);
 }

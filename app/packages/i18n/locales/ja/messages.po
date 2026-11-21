@@ -13620,6 +13620,9 @@ msgstr "SSH 設定のサーバー"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "サーバーはオフです。設定 › サーバー でオンにしてください。"
 
+msgid "Servers, {serversNeedingYou} need attention"
+msgstr "サーバー、{serversNeedingYou} 台に要対応"
+
 msgid "Session"
 msgstr "セッション"
 

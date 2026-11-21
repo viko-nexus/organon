@@ -13620,6 +13620,9 @@ msgstr "来自你的 SSH 配置的服务器"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "服务器已关闭。请在 设置 › 服务器 中开启。"
 
+msgid "Servers, {serversNeedingYou} need attention"
+msgstr "服务器，{serversNeedingYou} 台需要关注"
+
 msgid "Session"
 msgstr "会话"
 

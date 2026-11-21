@@ -4,6 +4,7 @@ import type {
 } from "node:child_process";
 import {
 	classifySshFailure,
+	isSafeSshAlias,
 	parseServerReading,
 	parseSshConfigHosts,
 	SERVER_READING_SCRIPT,
@@ -23,11 +24,6 @@ const GIT_HOSTS = new Set([
 
 const READ_TIMEOUT_MS = 30_000;
 const MAX_OUTPUT_BYTES = 256 * 1024;
-
-/** Host aliases only: ssh must never read one as an option or a command. */
-export function isSafeSshAlias(alias: string): boolean {
-	return /^[A-Za-z0-9_][A-Za-z0-9._@-]*$/.test(alias);
-}
 
 /**
  * The system ssh, so the owner's own config, agent, ProxyJump and
@@ -124,3 +120,5 @@ export function createServersService(deps: {
 		},
 	};
 }
+
+export { isSafeSshAlias } from "shared/servers";

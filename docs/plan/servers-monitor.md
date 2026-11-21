@@ -337,6 +337,7 @@ beyond the current session.
     on screen.
 - **Page:**
   - The strip has All plus one avatar per server, with a status dot.
+    (Changed 2026-11-22, see "Terminal and badges" below.)
   - The All grid has a card per server: CPU, RAM and fullest-disk ring gauges, a CPU sparkline,
     the OS and the uptime.
   - The detail view has larger gauges (CPU, RAM, swap, 15-minute load per core), CPU, RAM and
@@ -345,7 +346,7 @@ beyond the current session.
     Netdata.
 - **Terminal:** "Open terminal" writes a one-line `.command` file (`exec ssh -- '<alias>'`) and
   opens it in the Mac's default terminal app. There, ssh may ask to trust a host key, which
-  readings never do.
+  readings never do. (Replaced 2026-11-22: the terminal now opens inside Organon.)
 - **Checked:**
   - Unit tests cover ssh config parsing, reading parsing, failure classes, settings, the service,
     health and history.
@@ -354,3 +355,38 @@ beyond the current session.
   - A reading of `forecastinn` matched `free -k`, `df -P`, `uptime` and `nproc` run by hand.
   - **Not tested live:** "Open terminal", because it would open a real shell on the owner's
     server.
+
+## Terminal and badges (2026-11-22)
+
+Asked by the owner after phase 1: "terminal terbuka di organon jangan open external terminal",
+then "kl terminal di buat di samping gimana? dan bisa di geser lebarnya", and "badges perlu
+dicarikan solusi".
+
+- **Terminal inside Organon:** "Open terminal" opens a panel on the right of the server's detail
+  view. It runs `ssh -- '<alias>'` in Organon's own terminal (xterm and node-pty, the same
+  `CommandTerminal` the app uses for other commands).
+  - The alias must pass `isSafeSshAlias` first, so a host name cannot add ssh options or shell
+    text.
+  - Drag the handle between the panels to change the width: 25% to 70% of the page, 45% at first.
+    The width is kept while the page is open.
+  - Closing the panel, pressing the button again, or opening another server ends the ssh
+    session. When ssh exits, the panel shows "Session ended" and a Reconnect button.
+  - The `.command` file and the main-process route that wrote it are removed.
+- **Strip labels:** two letters per server, unique on screen. Servers with the same initials get a
+  longer form: `doasas`, `doasas4`, `doasas6` and `doasas-deploy` show DO, D4, D6 and DD;
+  `chronicle-hermes-pm` and `-pnc` show CPM and CPN. A number is added only as the last resort.
+- **Dots explained:** hovering a server in the strip shows its name, its status and why: CPU, RAM
+  and the fullest disk when healthy, or the failure ("Could not reach this server.", "No SSH key
+  this server accepts…").
+- **Sidebar badge:** the Servers item shows how many servers are not healthy (Warning, Needs you
+  or Critical). The badge is red when one is critical, else amber. It counts the last readings
+  of this session, so it is filled only after the Servers page has been open.
+- **Checked:**
+  - Unit tests for the strip labels, the tooltip summary and the badge count.
+  - In the dev app over CDP, with real clicks and drags: the panel opens on the right, the ssh
+    prompt of `forecastinn` appears, a drag widens it to the 70% limit and xterm follows,
+    the width is kept after closing and opening again, and closing ends the ssh process.
+  - With all ten hosts shown: labels MA, IA, FO, DO, D4, D6, DD, TR, CPM, CPN; badge "3"
+    (two unreachable, one without a key); the tooltip of `doasas` reads "doasas · Critical,
+    Could not reach this server."
+  - No console errors after a reload.

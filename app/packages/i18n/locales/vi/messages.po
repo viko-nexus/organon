@@ -13620,6 +13620,9 @@ msgstr "Máy chủ trong cấu hình SSH của bạn"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "Máy chủ đang tắt. Hãy bật trong Cài đặt › Máy chủ."
 
+msgid "Servers, {serversNeedingYou} need attention"
+msgstr "Máy chủ, {serversNeedingYou} cần chú ý"
+
 msgid "Session"
 msgstr "Phiên"
 

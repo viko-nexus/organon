@@ -25,7 +25,9 @@ export function Sparkline({
 	const line = points
 		.map((point) => `${point.index * step},${y(point.value)}`)
 		.join(" ");
-	const last = points.at(-1)?.value;
+	const first = points[0];
+	const lastPoint = points.at(-1);
+	const last = lastPoint?.value;
 	return (
 		<div className={cn("flex flex-col gap-1", className)}>
 			<div className="flex items-baseline justify-between text-[10px] text-muted-foreground">
@@ -49,10 +51,10 @@ export function Sparkline({
 					strokeDasharray="3 3"
 					strokeWidth={1}
 				/>
-				{points.length > 1 ? (
+				{first && lastPoint && points.length > 1 ? (
 					<>
 						<polygon
-							points={`${points[0]!.index * step},${height} ${line} ${points.at(-1)!.index * step},${height}`}
+							points={`${first.index * step},${height} ${line} ${lastPoint.index * step},${height}`}
 							className="fill-sky-500/15"
 						/>
 						<polyline

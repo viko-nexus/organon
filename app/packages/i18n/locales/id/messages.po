@@ -13620,6 +13620,9 @@ msgstr "Server dari konfigurasi SSH Anda"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "Server sedang mati. Nyalakan di Settings › Servers."
 
+msgid "Servers, {serversNeedingYou} need attention"
+msgstr "Server, {serversNeedingYou} perlu perhatian"
+
 msgid "Session"
 msgstr "Sesi"
 

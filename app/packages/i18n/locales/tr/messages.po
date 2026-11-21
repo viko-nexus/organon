@@ -13620,6 +13620,9 @@ msgstr "SSH yapılandırmanızdaki sunucular"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "Sunucular kapalı. Ayarlar › Sunucular bölümünden açın."
 
+msgid "Servers, {serversNeedingYou} need attention"
+msgstr "Sunucular, {serversNeedingYou} dikkat gerektiriyor"
+
 msgid "Session"
 msgstr "Oturum"
 
