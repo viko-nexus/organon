@@ -745,3 +745,21 @@ Changes D-16. Folders were named after each repository's direct parent, so `doa-
 - Icon rail: one button per top-level folder, with its initials, a colour from its path, and the
   strongest agent status inside. Hovering shows its subfolders, projects and workspaces; a click on
   a workspace opens it.
+
+## D-41 · 2026-11-21 · Builds are signed with a local self-signed certificate, not trusted system-wide
+
+macOS asked for the login keychain password on the first start after every install, to reach the
+"Organon Safe Storage" key that encrypts mail passwords. An ad-hoc signature makes each build a
+different app to the keychain; a stable certificate makes them one
+([docs/tech/build.md](../tech/build.md#code-signing)).
+
+- Chosen by the owner on 2026-11-21 over marking the certificate trusted for code signing (option
+  1) and over keeping ad-hoc builds and clicking "Always Allow" after each install (option 3).
+  Marking it trusted was also refused by Claude Code's safety check as weakening security.
+- How: the certificate "Organon Local Signing" lives in the login keychain, usable by
+  `/usr/bin/codesign` only. electron-builder's custom `mac.sign` hook signs with it by SHA-1
+  through `@electron/osx-sign`, with identity validation off, so no trust setting changes.
+- Checked on a build: `Authority=Organon Local Signing`, designated requirement
+  `identifier "com.vikonexus.organon" and certificate leaf = H"6df5…3e54"`, and `codesign --verify
+  --deep --strict` passes. Hardened runtime and entitlements are kept for the app and its helpers.
+- Not for distribution: Gatekeeper does not trust a self-signed certificate.

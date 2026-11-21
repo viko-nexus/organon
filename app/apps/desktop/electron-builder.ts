@@ -13,6 +13,7 @@ import {
 	packagedNodeModuleCopies,
 	packagedNodeModuleExclusions,
 } from "./runtime-dependencies";
+import { signWithLocalIdentity } from "./scripts/local-signing";
 import { localizeMacDisplayName } from "./scripts/localize-display-name";
 
 const currentYear = new Date().getFullYear();
@@ -140,6 +141,9 @@ const config: Configuration = {
 			pkg.resources,
 			"build/entitlements.mac.inherit.plist",
 		),
+		// Organon builds sign with a local certificate when it is in the keychain
+		// (docs/tech/build.md), else ad-hoc.
+		sign: signWithLocalIdentity,
 		extendInfo: {
 			// Electron finds "<CFBundleName> Helper.app" by this name and aborts at
 			// launch when it is not productName. The shown name is localized in
