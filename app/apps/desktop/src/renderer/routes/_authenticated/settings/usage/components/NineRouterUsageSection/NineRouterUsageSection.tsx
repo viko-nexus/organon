@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@organon/ui/button";
 import { cn } from "@organon/ui/utils";
 import { useState } from "react";
-import { LuRefreshCw, LuSettings2 } from "react-icons/lu";
+import { LuPlus, LuRefreshCw, LuSettings2 } from "react-icons/lu";
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
@@ -12,6 +12,7 @@ import {
 	nineRouterDashboardUrl,
 } from "shared/nine-router";
 import { NineRouterAccountCard } from "./components/NineRouterAccountCard";
+import { NineRouterLoginCard } from "./components/NineRouterLoginCard";
 import { NineRouterServerDialog } from "./components/NineRouterServerDialog";
 import { showNineRouterUsage } from "./utils/showNineRouterUsage";
 
@@ -57,7 +58,25 @@ export function NineRouterUsageSection({
 			void utils.nineRouter.usage.invalidate();
 		},
 	});
+	const signOut = electronTrpc.nineRouter.signOut.useMutation({
+		onSuccess: () => {
+			void utils.nineRouter.server.invalidate();
+			void utils.nineRouter.usage.invalidate();
+		},
+	});
 	if (!visible || !server) return null;
+
+	// Adding or switching the sign-in uses the server's SSO when it has one,
+	// else its dashboard password.
+	const startSignIn = () => {
+		if (server.sso) signIn.mutate({ agentUrl });
+		else setIsDialogOpen(true);
+	};
+	const loginMethod = server.ssoSignedIn
+		? "sso"
+		: server.hasPassword
+			? "password"
+			: null;
 
 	const refresh = () => {
 		setIsRefreshing(true);
@@ -82,6 +101,16 @@ export function NineRouterUsageSection({
 					)}
 				</span>
 				<div className="ml-auto flex items-center gap-0.5">
+					<Button
+						variant="ghost"
+						size="sm"
+						className="h-5 gap-1 px-1.5 text-[10px] text-muted-foreground"
+						disabled={signIn.isPending}
+						onClick={startSignIn}
+					>
+						<LuPlus className="size-3" />
+						<Trans>Add account</Trans>
+					</Button>
 					<Button
 						variant="ghost"
 						size="sm"
@@ -116,6 +145,15 @@ export function NineRouterUsageSection({
 					</Button>
 				</div>
 			</div>
+			{loginMethod && (
+				<NineRouterLoginCard
+					serverUrl={server.url}
+					method={loginMethod}
+					onSwitchSignIn={startSignIn}
+					onRemove={() => signOut.mutate({ agentUrl })}
+					removing={signOut.isPending}
+				/>
+			)}
 			<NineRouterUsageBody
 				result={usage.data}
 				serverUrl={server.url}

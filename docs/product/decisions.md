@@ -966,3 +966,27 @@ CPU was low (about 1.7%); memory was the cost, about 2.4 GB in all:
 - **Measured, not a problem:**
   - **Main window JS:** heap 77 MB after GC in the dev app, localStorage 0.09 MB. These are not
     the problem.
+
+## D-48 · 2026-11-21 · Every provider reads the same in Usage, and a first account is the agent's own sign-in
+
+Asked for by the owner: Claude Code, Codex, Antigravity and 9Router offered different account
+actions, and Codex showed a separate profile while Claude Code and Antigravity showed their own
+sign-ins. The owner asked for one consistent set across every provider, including 9Router and
+providers not signed in.
+
+- **Same sections:** every quota provider (Claude Code, Codex, Grok, Antigravity, OpenCode) has a
+  section, signed in or not. An empty one shows its empty state.
+- **Same actions:** each section has **Add account**, and each account has the same menu,
+  **Switch sign-in…** and **Remove…**. An action that cannot run is shown disabled with its
+  reason:
+  - Remove on an agent's own sign-in (Claude Code's Keychain login): that sign-in is used outside
+    Organon too.
+  - Antigravity, Grok and OpenCode sign in from their own app or CLI. `agy help` lists no login
+    command, and grok and opencode are not installed here.
+- **First account = own sign-in:** when an agent has no sign-in of its own, Add account signs in
+  to that own (system-default) login, for example `codex login` with no `CODEX_HOME`. Only later
+  accounts become separate Organon profiles. Checked: `codex login status` said "Not logged in"
+  for `~/.codex` and "Logged in using ChatGPT" for the Organon profile `~/.codex-eksant-gmail-com`.
+- **9Router:** the section has Add account (SSO when the server has it, else the password
+  dialog). Organon's own sign-in shows as a card with Switch sign-in… and Remove…; Remove signs
+  out (the SSO session, the saved password and the SSO mark) without changing 9Router.

@@ -1,55 +1,16 @@
 import { describe, expect, it } from "bun:test";
-import { visibleQuotaAgents } from "./visibleQuotaAgents";
+import { type QuotaAgent, visibleQuotaAgents } from "./visibleQuotaAgents";
+
+const ALL: QuotaAgent[] = ["claude", "codex", "grok", "agy", "opencode"];
 
 describe("visibleQuotaAgents", () => {
-	it("keeps the managed agents when the host has no logins at all", () => {
-		expect(visibleQuotaAgents([])).toEqual(["claude", "codex"]);
+	it("shows every provider even when the host has no logins, so they read the same", () => {
+		expect(visibleQuotaAgents([])).toEqual(ALL);
 	});
 
-	it("keeps Claude Code beside a lone Codex login so Add account stays reachable", () => {
-		expect(visibleQuotaAgents([{ agent: "codex" }])).toEqual([
-			"claude",
-			"codex",
-		]);
-	});
-
-	it("hides Grok and Antigravity while neither has a login", () => {
-		expect(visibleQuotaAgents([{ agent: "claude" }])).toEqual([
-			"claude",
-			"codex",
-		]);
-	});
-
-	it("shows Grok once it has a login", () => {
-		expect(visibleQuotaAgents([{ agent: "grok" }])).toEqual([
-			"claude",
-			"codex",
-			"grok",
-		]);
-	});
-
-	it("shows Antigravity once it has a login", () => {
-		expect(visibleQuotaAgents([{ agent: "agy" }, { agent: "claude" }])).toEqual(
-			["claude", "codex", "agy"],
-		);
-	});
-
-	it("shows OpenCode once one of its provider logins exists", () => {
-		expect(visibleQuotaAgents([{ agent: "opencode" }])).toEqual([
-			"claude",
-			"codex",
-			"opencode",
-		]);
-	});
-
-	it("orders every section by display order, not by account order", () => {
+	it("keeps the same order whatever is signed in", () => {
 		expect(
-			visibleQuotaAgents([
-				{ agent: "opencode" },
-				{ agent: "agy" },
-				{ agent: "grok" },
-				{ agent: "codex" },
-			]),
-		).toEqual(["claude", "codex", "grok", "agy", "opencode"]);
+			visibleQuotaAgents([{ agent: "opencode" }, { agent: "agy" }]),
+		).toEqual(ALL);
 	});
 });

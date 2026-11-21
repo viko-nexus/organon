@@ -48,6 +48,7 @@ import {
 	type AccountAction,
 	accountActions,
 	addAccountAction,
+	addsOwnLogin,
 } from "./utils/accountActions";
 import { API_BILLING_LINKS } from "./utils/apiBilling";
 import { dedupeUsageAccounts } from "./utils/dedupeUsageAccounts";
@@ -169,9 +170,7 @@ function AddAccountButton({
 		<Tooltip>
 			<TooltipTrigger asChild>
 				{/* A disabled button gets no pointer events; the span shows the tip. */}
-				<span className="ml-auto">
-					{button}
-				</span>
+				<span className="ml-auto">{button}</span>
 			</TooltipTrigger>
 			<TooltipContent className="max-w-64">{reason}</TooltipContent>
 		</Tooltip>
@@ -732,6 +731,7 @@ export function UsageView({
 			/>
 
 			<AddAccountDialog
+				ownLogin={addsOwnLogin(accounts, dialogAgent)}
 				open={isDialogOpen}
 				onOpenChange={(open) => {
 					setIsDialogOpen(open);

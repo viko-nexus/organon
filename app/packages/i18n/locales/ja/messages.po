@@ -982,6 +982,9 @@ msgstr "{noun, select, repository {リポジトリを1つ以上指定してく�
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {このワークスペースで他にも変更: #件のファイル} other {このワークスペースで他にも変更: #件のファイル}}"
 
+msgid "{ownLabel} has no sign-in on this Mac yet, so this account becomes its own sign-in, used wherever {ownLabel} runs. Accounts added after it get their own profiles."
+msgstr "この Mac ではまだ {ownLabel} にサインインしていないため、このアカウントが {ownLabel} 自身のサインインになり、{ownLabel} を実行するすべての場所で使われます。以降に追加するアカウントは個別のプロファイルになります。"
+
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle} は、あなたとして {pluginLabel} アカウントのデータを読み取り、変更できます。このページの今後のバージョンも含みます。読み取った内容を他のウェブサイトに送信できます。信頼できるページだけを許可してください。"
 
@@ -10921,6 +10924,9 @@ msgstr "Organon CPU · 直近5分"
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon には「{name}」を読み取る権限がありません。"
 
+msgid "Organon forgets its sign-in and saved password for this 9Router. The accounts in 9Router are not changed."
+msgstr "Organon はこの 9Router へのサインインと保存したパスワードを削除します。9Router 内のアカウントは変更されません。"
+
 msgid "Organon forgets this account and its saved password. Your email stays on the server."
 msgstr "Organon はこのアカウントと保存したパスワードを削除します。メールはサーバーに残ります。"
 
@@ -10962,6 +10968,9 @@ msgstr "Organon は接続済みの GitHub アカウントで読み取ります�
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon は GitHub CLI を使ってリポジトリのクローンやプルリクエストの作成を行います。この設定は後からでもできます。"
+
+msgid "Organon's sign-in"
+msgstr "Organon のサインイン"
 
 msgid "Other"
 msgstr "その他"
@@ -13973,6 +13982,9 @@ msgstr "サインアウト"
 msgid "Sign Out"
 msgstr "サインアウト"
 
+msgid "Sign out of {serverUrl}?"
+msgstr "{serverUrl} からサインアウトしますか？"
+
 msgid "Sign out of this device"
 msgstr "このデバイスからサインアウト"
 
@@ -14275,6 +14287,9 @@ msgstr "スカッシュしてマージ"
 
 msgid "SSH destination"
 msgstr "SSH の接続先"
+
+msgid "SSO"
+msgstr "SSO"
 
 msgid "SSO/SAML"
 msgstr "SSO/SAML"

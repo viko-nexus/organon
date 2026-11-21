@@ -18,18 +18,12 @@ export function isManagedAgent(agent: QuotaAgent): agent is ManagedAgent {
 }
 
 /**
- * The quota panel's agent sections, in display order. Managed agents keep
- * their section with no login on the host — that is where Add account
- * lives, so hiding it would leave no way to sign in. Grok, Antigravity, and
- * OpenCode have no add flow, so an empty section would be a dead end; they
- * appear once a login exists.
+ * The quota panel's agent sections, in display order: every provider, signed
+ * in or not, so the sections read the same. One with no login shows its empty
+ * state and an Add account that says how it signs in.
  */
 export function visibleQuotaAgents(
-	accounts: ReadonlyArray<Pick<UsageAccount, "agent">>,
+	_accounts: ReadonlyArray<Pick<UsageAccount, "agent">>,
 ): QuotaAgent[] {
-	return AGENT_ORDER.filter(
-		(agent) =>
-			isManagedAgent(agent) ||
-			accounts.some((account) => account.agent === agent),
-	);
+	return [...AGENT_ORDER];
 }

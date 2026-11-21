@@ -5,6 +5,7 @@ import {
 	nineRouterPasswords,
 	nineRouterUsage,
 	signInToNineRouter,
+	signOutOfNineRouter,
 } from "main/lib/nine-router";
 import {
 	chosenServerUrl,
@@ -135,6 +136,25 @@ export const createNineRouterRouter = () =>
 					nineRouterUsage.reset();
 				}
 				return { signedIn };
+			}),
+
+		/**
+		 * Forgets how Organon signs in to the server: its SSO session, the saved
+		 * password and the SSO mark. The 9Router server itself is not changed.
+		 */
+		signOut: publicProcedure
+			.input(z.object({ agentUrl: agentUrlInput }))
+			.mutation(async ({ input }) => {
+				const { url } = effectiveServer(input.agentUrl);
+				await signOutOfNineRouter(url);
+				await nineRouterPasswords.delete(url);
+				await save({
+					ssoServerUrls: appState.data.nineRouterState.ssoServerUrls.filter(
+						(known) => known !== url,
+					),
+				});
+				nineRouterUsage.reset();
+				return serverInfo(input.agentUrl);
 			}),
 
 		/** Quota of each account logged in to the 9Router server. */
