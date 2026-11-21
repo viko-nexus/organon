@@ -808,6 +808,9 @@ msgstr "{editCount, plural, one {# несохранённое изменение
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} в этом рабочем пространстве уже опубликован как страница в другой организации. Переместите файл или опубликуйте с идентификатором той страницы."
 
+msgid "{failing} failing"
+msgstr "{failing} со сбоем"
+
 msgid "{failing} of {total} check failing"
 msgstr "{failing} из {total} проверки не пройдена"
 
@@ -1060,6 +1063,12 @@ msgstr "Осталось токенов: {remaining}"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Изменения в # файле отменены.} few {Изменения в # файлах отменены.} many {Изменения в # файлах отменены.} other {Изменения в # файла отменены.}}"
+
+msgid "{running} of {total} containers running"
+msgstr "Работает {running} из {total} контейнеров"
+
+msgid "{running} of {total} running"
+msgstr "Работает {running} из {total}"
 
 msgid "{seconds}s"
 msgstr "{seconds} с"
@@ -3992,6 +4001,9 @@ msgstr "Контактная информация"
 msgid "Contact Us"
 msgstr "Связаться с нами"
 
+msgid "Containers"
+msgstr "Контейнеры"
+
 msgid "Contains this text..."
 msgstr "Содержит этот текст..."
 
@@ -5674,6 +5686,12 @@ msgstr "Сохранить изменения, внесённые в {0}?"
 
 msgid "Do you want to save the changes you made to {name}?"
 msgstr "Сохранить изменения, внесённые в {name}?"
+
+msgid "Docker did not answer: {message}"
+msgstr "Docker не ответил: {message}"
+
+msgid "Docker is installed, with no containers."
+msgstr "Docker установлен, контейнеров нет."
 
 msgid "Documentation"
 msgstr "Документация"
@@ -13879,6 +13897,9 @@ msgstr "Показывать микрофон в поле ввода чата. �
 msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
 msgstr "Показывает кнопку «Использование» под пул-реквестами и индикаторы ЦП, ОЗУ и диска внизу боковой панели главной страницы"
 
+msgid "Show all {total}"
+msgstr "Показать все {total}"
+
 msgid "Show all changes"
 msgstr "Показать все изменения"
 
@@ -15698,6 +15719,9 @@ msgstr "Этот slug уже занят"
 
 msgid "This spreadsheet could not be read."
 msgstr "Не удалось прочитать эту таблицу."
+
+msgid "This SSH user cannot read Docker. Adding it to the docker group gives it root-level access on the server, so that is your choice."
+msgstr "Этот пользователь SSH не может читать Docker. Добавление в группу docker даёт ему права уровня root на сервере, поэтому решать вам."
 
 msgid "This subagent can't move to the background now"
 msgstr "Этого субагента сейчас нельзя перевести в фон"

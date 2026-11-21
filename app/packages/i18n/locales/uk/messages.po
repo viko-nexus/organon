@@ -802,6 +802,9 @@ msgstr "{editCount, plural, one {# незбережена зміна} few {# н�
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} у цьому робочому просторі вже опубліковано як сторінку в іншій організації. Перемістіть файл або опублікуйте його з ідентифікатором тієї сторінки."
 
+msgid "{failing} failing"
+msgstr "{failing} зі збоєм"
+
 msgid "{failing} of {total} check failing"
 msgstr "Не пройдено {failing} з {total} перевірки"
 
@@ -1054,6 +1057,12 @@ msgstr "Залишилося токенів: {remaining}"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Скасовано зміни в # файлі.} few {Скасовано зміни в # файлах.} many {Скасовано зміни в # файлах.} other {Скасовано зміни в # файла.}}"
+
+msgid "{running} of {total} containers running"
+msgstr "Працює {running} з {total} контейнерів"
+
+msgid "{running} of {total} running"
+msgstr "Працює {running} з {total}"
 
 msgid "{seconds}s"
 msgstr "{seconds} с"
@@ -3986,6 +3995,9 @@ msgstr "Контактна інформація"
 msgid "Contact Us"
 msgstr "Зв'яжіться з нами"
 
+msgid "Containers"
+msgstr "Контейнери"
+
 msgid "Contains this text..."
 msgstr "Містить цей текст..."
 
@@ -5668,6 +5680,12 @@ msgstr "Зберегти зміни, внесені в {0}?"
 
 msgid "Do you want to save the changes you made to {name}?"
 msgstr "Зберегти зміни, внесені в {name}?"
+
+msgid "Docker did not answer: {message}"
+msgstr "Docker не відповів: {message}"
+
+msgid "Docker is installed, with no containers."
+msgstr "Docker встановлено, контейнерів немає."
 
 msgid "Documentation"
 msgstr "Документація"
@@ -13873,6 +13891,9 @@ msgstr "Показувати мікрофон у полі введення ча�
 msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
 msgstr "Показує кнопку «Використання» під пул-реквестами та індикатори ЦП, ОЗП і диска внизу бічної панелі головної сторінки"
 
+msgid "Show all {total}"
+msgstr "Показати всі {total}"
+
 msgid "Show all changes"
 msgstr "Показати всі зміни"
 
@@ -15692,6 +15713,9 @@ msgstr "Цей slug уже зайнятий"
 
 msgid "This spreadsheet could not be read."
 msgstr "Не вдалося прочитати цю електронну таблицю."
+
+msgid "This SSH user cannot read Docker. Adding it to the docker group gives it root-level access on the server, so that is your choice."
+msgstr "Цей користувач SSH не може читати Docker. Додавання до групи docker дає йому доступ рівня root на сервері, тож вирішувати вам."
 
 msgid "This subagent can't move to the background now"
 msgstr "Цей субагент зараз не може перейти у фоновий режим"

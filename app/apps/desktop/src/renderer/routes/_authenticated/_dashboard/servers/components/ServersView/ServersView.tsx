@@ -28,6 +28,7 @@ import {
 	sshCopyIdCommand,
 	sshTerminalCommand,
 } from "shared/servers";
+import { ContainerList } from "./components/ContainerList";
 import { RingGauge } from "./components/RingGauge";
 import { ServerTerminalPanel } from "./components/ServerTerminalPanel";
 import { Sparkline } from "./components/Sparkline";
@@ -420,6 +421,30 @@ function Meter({
 	);
 }
 
+function ContainerSummary({
+	items,
+}: {
+	items: { state: string; health: string | null }[];
+}) {
+	const total = items.length;
+	const running = items.filter((item) => item.state === "running").length;
+	const failing = items.filter(
+		(item) => item.health === "unhealthy" || item.state === "restarting",
+	).length;
+	return (
+		<div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+			<Trans>
+				{running} of {total} containers running
+			</Trans>
+			{failing > 0 && (
+				<span className="text-red-600 dark:text-red-400">
+					<Trans>{failing} failing</Trans>
+				</span>
+			)}
+		</div>
+	);
+}
+
 function ServerCard({ alias, onOpen }: { alias: string; onOpen: () => void }) {
 	const { data } = useServerReading(alias);
 	const history = useHistory(alias);
@@ -461,6 +486,10 @@ function ServerCard({ alias, onOpen }: { alias: string; onOpen: () => void }) {
 						/>
 					</div>
 					<Sparkline label="CPU" values={history.map((point) => point.cpu)} />
+					{reading.containers?.state === "ok" &&
+						reading.containers.items.length > 0 && (
+							<ContainerSummary items={reading.containers.items} />
+						)}
 					<div className="flex justify-between gap-2 text-[10px] text-muted-foreground">
 						<span className="truncate">{reading.os ?? reading.hostname}</span>
 						{reading.uptimeSeconds !== null && (
@@ -684,6 +713,9 @@ function ServerDetail({
 											)}
 										</div>
 									</div>
+									{reading.containers && (
+										<ContainerList containers={reading.containers} />
+									)}
 									<p className="text-[10px] text-muted-foreground">
 										<Trans>
 											Charts cover this session, while the page is open.

@@ -808,6 +808,9 @@ msgstr "{editCount, plural, other {저장되지 않은 편집 #개}}"
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "이 워크스페이스의 {entryPath}는 다른 조직에서 이미 페이지로 게시되었습니다. 파일을 옮기거나 해당 페이지 ID로 게시하세요."
 
+msgid "{failing} failing"
+msgstr "{failing}개 오류"
+
 msgid "{failing} of {total} check failing"
 msgstr "검사 {total}개 중 {failing}개 실패"
 
@@ -1060,6 +1063,12 @@ msgstr "{remaining} 토큰 남음"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {파일 #개의 변경을 취소했습니다.} other {파일 #개의 변경을 취소했습니다.}}"
+
+msgid "{running} of {total} containers running"
+msgstr "컨테이너 {total}개 중 {running}개 실행 중"
+
+msgid "{running} of {total} running"
+msgstr "{total}개 중 {running}개 실행 중"
 
 msgid "{seconds}s"
 msgstr "{seconds}초"
@@ -3992,6 +4001,9 @@ msgstr "연락처 정보"
 msgid "Contact Us"
 msgstr "문의하기"
 
+msgid "Containers"
+msgstr "컨테이너"
+
 msgid "Contains this text..."
 msgstr "이 텍스트를 포함..."
 
@@ -5674,6 +5686,12 @@ msgstr "{0}에 대한 변경 사항을 저장할까요?"
 
 msgid "Do you want to save the changes you made to {name}?"
 msgstr "{name}에 대한 변경 사항을 저장할까요?"
+
+msgid "Docker did not answer: {message}"
+msgstr "Docker가 응답하지 않았습니다: {message}"
+
+msgid "Docker is installed, with no containers."
+msgstr "Docker가 설치되어 있지만 컨테이너가 없습니다."
 
 msgid "Documentation"
 msgstr "문서"
@@ -13879,6 +13897,9 @@ msgstr "채팅 입력창에 마이크를 표시합니다. Codex가 ChatGPT에 �
 msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
 msgstr "홈 사이드바에서 풀 리퀘스트 아래에 사용량 버튼을, 맨 아래에 CPU, RAM, 디스크 미터를 표시합니다"
 
+msgid "Show all {total}"
+msgstr "{total}개 모두 보기"
+
 msgid "Show all changes"
 msgstr "모든 변경 보기"
 
@@ -15698,6 +15719,9 @@ msgstr "이미 사용 중인 슬러그입니다"
 
 msgid "This spreadsheet could not be read."
 msgstr "이 스프레드시트를 읽을 수 없습니다."
+
+msgid "This SSH user cannot read Docker. Adding it to the docker group gives it root-level access on the server, so that is your choice."
+msgstr "이 SSH 사용자는 Docker를 읽을 수 없습니다. docker 그룹에 추가하면 서버에서 root 수준 권한을 갖게 되므로 판단은 사용자에게 맡깁니다."
 
 msgid "This subagent can't move to the background now"
 msgstr "이 서브 에이전트는 지금 백그라운드로 옮길 수 없습니다"

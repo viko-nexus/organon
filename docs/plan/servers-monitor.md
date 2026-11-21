@@ -443,3 +443,29 @@ sidebar", and from Settings. Decision [D-49](../product/decisions.md).
 - A right-side Session panel on Servers, Mail and Messages was studied and deferred:
   [right-panel-spike.md](../research/right-panel-spike.md).
 
+## Phase 2, part 1: container health (2026-11-22)
+
+- **Reading:** the read-only script now ends with
+  `timeout 8 docker ps -a --format '{{.Names}}<tab>{{.Image}}<tab>{{.Status}}'`, run as the SSH
+  user, at most 300 lines, and its exit code. Only the name, image and status are read; labels,
+  mounts and environment are not. Without Docker the script says so.
+- **States:** running, paused, restarting, exited (with its exit code), created, dead, and the
+  HEALTHCHECK result (healthy, unhealthy, starting), all from Docker's own status text.
+- **Access:** reading Docker needs the SSH user in the `docker` group, or root. Organon never adds
+  either. A user without access shows "This SSH user cannot read Docker", with the warning that
+  the docker group is root-level access. A daemon that does not answer, or `docker ps` taking
+  over 8 s, shows "Docker did not answer".
+- **Health:** an unhealthy or restarting container makes the server **Warning**. An exited
+  container does not, because it can be a finished job.
+- **Screen:** each card has "N of M containers running" and a count of failing ones. The detail
+  view lists the containers, failing ones first, 12 at a time with "Show all".
+- **Ask AI:** the prompt also gets the container count and the names of failing containers.
+- **Checked:**
+  - Unit tests: parsing (states, health, exit codes, empty list, no Docker, no permission, daemon
+    down, timeout), the server health rule, and the Ask AI line.
+  - The real script over SSH on the six servers: Docker readable on five with the configured
+    users, absent on one, counts matching `docker ps` run by hand.
+  - In the dev app over CDP: card summaries on every server with Docker, the list and Show all
+    on a server with 55 containers, no console errors.
+- **Not yet:** alerts (notifications) for containers, and nginx/Traefik checks.
+

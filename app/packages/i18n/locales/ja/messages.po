@@ -808,6 +808,9 @@ msgstr "{editCount, plural, other {未保存の編集 # 件}}"
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "このワークスペースの {entryPath} は、別の組織のページとしてすでに公開されています。ファイルを移動するか、そのページの ID を指定して公開してください。"
 
+msgid "{failing} failing"
+msgstr "{failing} 件が異常"
+
 msgid "{failing} of {total} check failing"
 msgstr "{total}件中{failing}件のチェックが失敗"
 
@@ -1060,6 +1063,12 @@ msgstr "残り {remaining} トークン"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {#件のファイルの変更を取り消しました。} other {#件のファイルの変更を取り消しました。}}"
+
+msgid "{running} of {total} containers running"
+msgstr "{total} 個中 {running} 個のコンテナが稼働中"
+
+msgid "{running} of {total} running"
+msgstr "{total} 個中 {running} 個が稼働中"
 
 msgid "{seconds}s"
 msgstr "{seconds}秒"
@@ -3992,6 +4001,9 @@ msgstr "連絡先"
 msgid "Contact Us"
 msgstr "お問い合わせ"
 
+msgid "Containers"
+msgstr "コンテナ"
+
 msgid "Contains this text..."
 msgstr "このテキストを含む..."
 
@@ -5674,6 +5686,12 @@ msgstr "{0}への変更を保存しますか?"
 
 msgid "Do you want to save the changes you made to {name}?"
 msgstr "{name}への変更を保存しますか?"
+
+msgid "Docker did not answer: {message}"
+msgstr "Docker が応答しませんでした: {message}"
+
+msgid "Docker is installed, with no containers."
+msgstr "Docker はインストール済みで、コンテナはありません。"
 
 msgid "Documentation"
 msgstr "ドキュメント"
@@ -13879,6 +13897,9 @@ msgstr "チャットの入力欄にマイクを表示します。Codex が ChatG
 msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
 msgstr "ホームのサイドバーで、プルリクエストの下に使用状況ボタンを、最下部に CPU・RAM・ディスクのメーターを表示します"
 
+msgid "Show all {total}"
+msgstr "{total} 件すべて表示"
+
 msgid "Show all changes"
 msgstr "すべての変更を表示"
 
@@ -15698,6 +15719,9 @@ msgstr "このスラッグは使用済みです"
 
 msgid "This spreadsheet could not be read."
 msgstr "このスプレッドシートを読み込めませんでした。"
+
+msgid "This SSH user cannot read Docker. Adding it to the docker group gives it root-level access on the server, so that is your choice."
+msgstr "この SSH ユーザーは Docker を読み取れません。docker グループに追加するとサーバーで root 相当の権限を持つため、判断はお任せします。"
 
 msgid "This subagent can't move to the background now"
 msgstr "このサブエージェントは今はバックグラウンドに移動できません"

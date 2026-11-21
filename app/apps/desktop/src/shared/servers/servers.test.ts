@@ -168,3 +168,122 @@ describe("sshTerminalCommand", () => {
 		expect(sshTerminalCommand("a'; rm -rf ~")).toBeNull();
 	});
 });
+
+describe("containers in a reading", () => {
+	const withDocker = (body: string) => `${READING}@@docker\n${body}`;
+
+	test("reads each container's state and health from docker ps", () => {
+		const reading = parseServerReading(
+			withDocker(
+				[
+					"api\tghcr.io/acme/api:1.2\tUp 3 weeks (healthy)",
+					"worker\tacme/worker\tUp 2 days (unhealthy)",
+					"web\tnginx:1.27\tUp 5 hours",
+					"migrate\tacme/api:1.2\tExited (0) 2 weeks ago",
+					"cron\tacme/cron\tExited (137) 3 days ago",
+					"queue\tredis:7\tRestarting (1) 4 seconds ago",
+					"boot\tacme/boot\tUp About a minute (health: starting)",
+					"@@dockerexit",
+					"0",
+				].join("\n"),
+			),
+		);
+		expect(reading.containers).toEqual({
+			state: "ok",
+			items: [
+				{
+					name: "api",
+					image: "ghcr.io/acme/api:1.2",
+					state: "running",
+					health: "healthy",
+					exitCode: null,
+					status: "Up 3 weeks (healthy)",
+				},
+				{
+					name: "worker",
+					image: "acme/worker",
+					state: "running",
+					health: "unhealthy",
+					exitCode: null,
+					status: "Up 2 days (unhealthy)",
+				},
+				{
+					name: "web",
+					image: "nginx:1.27",
+					state: "running",
+					health: null,
+					exitCode: null,
+					status: "Up 5 hours",
+				},
+				{
+					name: "migrate",
+					image: "acme/api:1.2",
+					state: "exited",
+					health: null,
+					exitCode: 0,
+					status: "Exited (0) 2 weeks ago",
+				},
+				{
+					name: "cron",
+					image: "acme/cron",
+					state: "exited",
+					health: null,
+					exitCode: 137,
+					status: "Exited (137) 3 days ago",
+				},
+				{
+					name: "queue",
+					image: "redis:7",
+					state: "restarting",
+					health: null,
+					exitCode: null,
+					status: "Restarting (1) 4 seconds ago",
+				},
+				{
+					name: "boot",
+					image: "acme/boot",
+					state: "running",
+					health: "starting",
+					exitCode: null,
+					status: "Up About a minute (health: starting)",
+				},
+			],
+		});
+	});
+
+	test("an empty list is no containers", () => {
+		expect(
+			parseServerReading(withDocker("@@dockerexit\n0")).containers,
+		).toEqual({ state: "ok", items: [] });
+	});
+
+	test("tells apart no Docker, no permission and no answer", () => {
+		expect(
+			parseServerReading(`${READING}@@docker\n@@nodocker\n`).containers,
+		).toEqual({ state: "absent" });
+		expect(
+			parseServerReading(
+				withDocker(
+					"permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock\n@@dockerexit\n1",
+				),
+			).containers,
+		).toMatchObject({ state: "denied" });
+		expect(
+			parseServerReading(
+				withDocker(
+					"Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?\n@@dockerexit\n1",
+				),
+			).containers,
+		).toMatchObject({ state: "unavailable" });
+		expect(
+			parseServerReading(withDocker("@@dockerexit\n124")).containers,
+		).toEqual({
+			state: "unavailable",
+			message: "docker ps did not answer in time",
+		});
+	});
+
+	test("a reading without the Docker part has no container data", () => {
+		expect(parseServerReading(READING).containers).toBeNull();
+	});
+});

@@ -808,6 +808,9 @@ msgstr "{editCount, plural, other {# editan belum disimpan}}"
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} di workspace ini sudah diterbitkan sebagai halaman di organisasi lain. Pindahkan berkasnya atau terbitkan dengan id halaman tersebut."
 
+msgid "{failing} failing"
+msgstr "{failing} bermasalah"
+
 msgid "{failing} of {total} check failing"
 msgstr "{failing} dari {total} check gagal"
 
@@ -1060,6 +1063,12 @@ msgstr "Sisa {remaining} token"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Perubahan pada # file dibatalkan.} other {Perubahan pada # file dibatalkan.}}"
+
+msgid "{running} of {total} containers running"
+msgstr "{running} dari {total} container berjalan"
+
+msgid "{running} of {total} running"
+msgstr "{running} dari {total} berjalan"
 
 msgid "{seconds}s"
 msgstr "{seconds} dtk"
@@ -3992,6 +4001,9 @@ msgstr "Informasi kontak"
 msgid "Contact Us"
 msgstr "Hubungi Kami"
 
+msgid "Containers"
+msgstr "Container"
+
 msgid "Contains this text..."
 msgstr "Mengandung teks ini..."
 
@@ -5674,6 +5686,12 @@ msgstr "Ingin menyimpan perubahan yang Anda buat pada {0}?"
 
 msgid "Do you want to save the changes you made to {name}?"
 msgstr "Ingin menyimpan perubahan yang Anda buat pada {name}?"
+
+msgid "Docker did not answer: {message}"
+msgstr "Docker tidak merespons: {message}"
+
+msgid "Docker is installed, with no containers."
+msgstr "Docker terpasang, tanpa container."
 
 msgid "Documentation"
 msgstr "Dokumentasi"
@@ -13879,6 +13897,9 @@ msgstr "Tampilkan mikrofon di kolom chat. Ucapan ditranskripsi oleh ChatGPT jika
 msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
 msgstr "Tampilkan tombol Penggunaan di bawah Pull request dan meter CPU, RAM, dan Disk di bagian bawah sidebar beranda"
 
+msgid "Show all {total}"
+msgstr "Tampilkan semua {total}"
+
 msgid "Show all changes"
 msgstr "Tampilkan semua perubahan"
 
@@ -15698,6 +15719,9 @@ msgstr "Slug ini sudah dipakai"
 
 msgid "This spreadsheet could not be read."
 msgstr "Spreadsheet ini tidak dapat dibaca."
+
+msgid "This SSH user cannot read Docker. Adding it to the docker group gives it root-level access on the server, so that is your choice."
+msgstr "User SSH ini tidak dapat membaca Docker. Menambahkannya ke grup docker memberinya akses setara root di server, jadi itu keputusan Anda."
 
 msgid "This subagent can't move to the background now"
 msgstr "Subagen ini tidak bisa dipindahkan ke latar belakang sekarang"

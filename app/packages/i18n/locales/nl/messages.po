@@ -808,6 +808,9 @@ msgstr "{editCount, plural, one {# niet-opgeslagen wijziging} other {# niet-opge
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} in deze workspace is al gepubliceerd als pagina in een andere organisatie. Verplaats het bestand of publiceer met het id van die pagina."
 
+msgid "{failing} failing"
+msgstr "{failing} met fouten"
+
 msgid "{failing} of {total} check failing"
 msgstr "{failing} van {total} check mislukt"
 
@@ -1060,6 +1063,12 @@ msgstr "Nog {remaining} tokens over"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Wijzigingen in # bestand ongedaan gemaakt.} other {Wijzigingen in # bestanden ongedaan gemaakt.}}"
+
+msgid "{running} of {total} containers running"
+msgstr "{running} van {total} containers draaien"
+
+msgid "{running} of {total} running"
+msgstr "{running} van {total} draaien"
 
 msgid "{seconds}s"
 msgstr "{seconds} s"
@@ -3992,6 +4001,9 @@ msgstr "Contactgegevens"
 msgid "Contact Us"
 msgstr "Contact opnemen"
 
+msgid "Containers"
+msgstr "Containers"
+
 msgid "Contains this text..."
 msgstr "Bevat deze tekst..."
 
@@ -5674,6 +5686,12 @@ msgstr "Wil je de wijzigingen in {0} opslaan?"
 
 msgid "Do you want to save the changes you made to {name}?"
 msgstr "Wil je de wijzigingen in {name} opslaan?"
+
+msgid "Docker did not answer: {message}"
+msgstr "Docker gaf geen antwoord: {message}"
+
+msgid "Docker is installed, with no containers."
+msgstr "Docker is geïnstalleerd, zonder containers."
 
 msgid "Documentation"
 msgstr "Documentatie"
@@ -13879,6 +13897,9 @@ msgstr "Een microfoon in het chatinvoerveld tonen. Spraak wordt getranscribeerd 
 msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
 msgstr "Toont een knop Gebruik onder Pull requests en meters voor CPU, RAM en schijf onderaan de zijbalk van de startpagina"
 
+msgid "Show all {total}"
+msgstr "Alle {total} tonen"
+
 msgid "Show all changes"
 msgstr "Alle wijzigingen tonen"
 
@@ -15698,6 +15719,9 @@ msgstr "Deze slug is al bezet"
 
 msgid "This spreadsheet could not be read."
 msgstr "Dit spreadsheet kan niet worden gelezen."
+
+msgid "This SSH user cannot read Docker. Adding it to the docker group gives it root-level access on the server, so that is your choice."
+msgstr "Deze SSH-gebruiker kan Docker niet lezen. Toevoegen aan de groep docker geeft root-toegang op de server, dus dat is jouw keuze."
 
 msgid "This subagent can't move to the background now"
 msgstr "Deze subagent kan nu niet naar de achtergrond"

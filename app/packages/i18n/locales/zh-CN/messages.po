@@ -808,6 +808,9 @@ msgstr "{editCount, plural, other {# 处未保存的编辑}}"
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "该工作区中的 {entryPath} 已在另一个组织中发布为页面。请移动该文件，或使用那个页面的 id 发布。"
 
+msgid "{failing} failing"
+msgstr "{failing} 个异常"
+
 msgid "{failing} of {total} check failing"
 msgstr "{total}项检查中有{failing}项失败"
 
@@ -1060,6 +1063,12 @@ msgstr "剩余 {remaining} 个 token"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {已撤销 # 个文件的更改。} other {已撤销 # 个文件的更改。}}"
+
+msgid "{running} of {total} containers running"
+msgstr "{total} 个容器中 {running} 个在运行"
+
+msgid "{running} of {total} running"
+msgstr "{total} 个中 {running} 个在运行"
 
 msgid "{seconds}s"
 msgstr "{seconds} 秒"
@@ -3992,6 +4001,9 @@ msgstr "联系信息"
 msgid "Contact Us"
 msgstr "联系我们"
 
+msgid "Containers"
+msgstr "容器"
+
 msgid "Contains this text..."
 msgstr "包含此文本..."
 
@@ -5674,6 +5686,12 @@ msgstr "是否保存对{0}所做的更改？"
 
 msgid "Do you want to save the changes you made to {name}?"
 msgstr "是否保存对{name}所做的更改？"
+
+msgid "Docker did not answer: {message}"
+msgstr "Docker 没有响应：{message}"
+
+msgid "Docker is installed, with no containers."
+msgstr "已安装 Docker，没有容器。"
 
 msgid "Documentation"
 msgstr "文档"
@@ -13879,6 +13897,9 @@ msgstr "在聊天输入框中显示麦克风。如果 Codex 已登录 ChatGPT，
 msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
 msgstr "在主页侧边栏的拉取请求下方显示“使用情况”按钮，并在底部显示 CPU、内存和磁盘指示条"
 
+msgid "Show all {total}"
+msgstr "显示全部 {total} 个"
+
 msgid "Show all changes"
 msgstr "显示所有更改"
 
@@ -15698,6 +15719,9 @@ msgstr "此slug已被占用"
 
 msgid "This spreadsheet could not be read."
 msgstr "无法读取此电子表格。"
+
+msgid "This SSH user cannot read Docker. Adding it to the docker group gives it root-level access on the server, so that is your choice."
+msgstr "此 SSH 用户无法读取 Docker。将其加入 docker 组会让它在服务器上拥有等同 root 的权限，所以由你决定。"
 
 msgid "This subagent can't move to the background now"
 msgstr "此子智能体现在无法移到后台"

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import type { ServerContainer } from "shared/servers";
 import { serverHealth } from "./serverHealth";
 
 const reading = {
@@ -11,6 +12,16 @@ const reading = {
 	swap: null,
 	load: [0.1, 0.1, 0.1] as [number, number, number],
 	disks: [{ mount: "/", type: "ext4", sizeKb: 100, usedKb: 40, percent: 40 }],
+	containers: null,
+};
+
+const container: ServerContainer = {
+	name: "api",
+	image: "acme/api",
+	state: "running",
+	health: "healthy",
+	exitCode: null,
+	status: "Up 3 weeks (healthy)",
 };
 
 describe("serverHealth", () => {
@@ -57,5 +68,29 @@ describe("serverHealth", () => {
 			"critical",
 		);
 		expect(serverHealth(undefined)).toBe("unknown");
+	});
+
+	test("warns when a container is unhealthy or restarting, not when one has exited", () => {
+		const withContainers = (items: ServerContainer[]) => ({
+			status: "ok" as const,
+			readAt: 0,
+			reading: { ...reading, containers: { state: "ok" as const, items } },
+		});
+		expect(
+			serverHealth(
+				withContainers([
+					container,
+					{ ...container, state: "exited", health: null, exitCode: 137 },
+				]),
+			),
+		).toBe("ok");
+		expect(
+			serverHealth(withContainers([{ ...container, health: "unhealthy" }])),
+		).toBe("warning");
+		expect(
+			serverHealth(
+				withContainers([{ ...container, state: "restarting", health: null }]),
+			),
+		).toBe("warning");
 	});
 });

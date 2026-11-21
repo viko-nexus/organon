@@ -808,6 +808,9 @@ msgstr "{editCount, plural, one {# unsaved edit} other {# unsaved edits}}"
 msgid "serverError.page.entryPathHeldByAnotherOrganization"
 msgstr "{entryPath} in this workspace is already published as a page in another organization. Move the file, or publish with that page's id."
 
+msgid "{failing} failing"
+msgstr "{failing} failing"
+
 msgid "{failing} of {total} check failing"
 msgstr "{failing} of {total} check failing"
 
@@ -1060,6 +1063,12 @@ msgstr "{remaining} tokens left"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
+
+msgid "{running} of {total} containers running"
+msgstr "{running} of {total} containers running"
+
+msgid "{running} of {total} running"
+msgstr "{running} of {total} running"
 
 msgid "{seconds}s"
 msgstr "{seconds}s"
@@ -3992,6 +4001,9 @@ msgstr "Contact information"
 msgid "Contact Us"
 msgstr "Contact Us"
 
+msgid "Containers"
+msgstr "Containers"
+
 msgid "Contains this text..."
 msgstr "Contains this text..."
 
@@ -5674,6 +5686,12 @@ msgstr "Do you want to save the changes you made to {0}?"
 
 msgid "Do you want to save the changes you made to {name}?"
 msgstr "Do you want to save the changes you made to {name}?"
+
+msgid "Docker did not answer: {message}"
+msgstr "Docker did not answer: {message}"
+
+msgid "Docker is installed, with no containers."
+msgstr "Docker is installed, with no containers."
 
 msgid "Documentation"
 msgstr "Documentation"
@@ -13879,6 +13897,9 @@ msgstr "Show a microphone in the chat composer. Speech is transcribed by ChatGPT
 msgid "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
 msgstr "Show a Usage button under Pull requests and CPU, RAM and Disk meters at the bottom of the home sidebar"
 
+msgid "Show all {total}"
+msgstr "Show all {total}"
+
 msgid "Show all changes"
 msgstr "Show all changes"
 
@@ -15698,6 +15719,9 @@ msgstr "This slug is already taken"
 
 msgid "This spreadsheet could not be read."
 msgstr "This spreadsheet could not be read."
+
+msgid "This SSH user cannot read Docker. Adding it to the docker group gives it root-level access on the server, so that is your choice."
+msgstr "This SSH user cannot read Docker. Adding it to the docker group gives it root-level access on the server, so that is your choice."
 
 msgid "This subagent can't move to the background now"
 msgstr "This subagent can't move to the background now"
