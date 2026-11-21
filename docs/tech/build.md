@@ -1,7 +1,8 @@
 # Building and installing Organon
 
-Organon is built from this checkout on the Mac that runs it. The build is unsigned (ad-hoc), for
-our own use only.
+Organon is built from this checkout on the Mac that runs it, for our own use only. It is signed
+with a local, self-signed certificate when one is in the keychain (see "Code signing" below), else
+ad-hoc.
 
 ```bash
 cd app
@@ -22,3 +23,32 @@ bun run build:organon --install   # also copies it to /Applications/Organon.app
   `apps/desktop/release-next/` instead, which lets a new build finish while the old one runs.
 - Your projects, workspaces and settings live in `~/.organon` and survive a rebuild. On first start
   after a build, new local database migrations run by themselves.
+
+## Code signing
+
+Organon keeps secrets such as mail passwords encrypted with Electron's `safeStorage`, whose key is
+the "Organon Safe Storage" item in the login keychain. The keychain recognises an app by its
+designated requirement. An ad-hoc signature "identifies exactly and only the one program being
+signed" ([Apple](https://developer.apple.com/library/archive/documentation/Security/Conceptual/CodeSigningGuide/RequirementLang/RequirementLang.html)),
+so every new build looked like another app and macOS asked for the keychain password after each
+install.
+
+- The build signs with the "Organon Local Signing" certificate from the login keychain, through
+  the custom `mac.sign` hook in
+  [scripts/local-signing.ts](../../app/apps/desktop/scripts/local-signing.ts). Every build then has
+  the same requirement, `identifier "com.vikonexus.organon" and certificate leaf = H"…"`, so one
+  "Always Allow" lasts across builds. Self-signed identities "work by default" for the keychain
+  ([Apple](https://developer.apple.com/library/archive/documentation/Security/Conceptual/CodeSigningGuide/AboutCS/AboutCS.html)).
+- The certificate is not marked as trusted. electron-builder only looks up trusted identities, so
+  the hook passes the certificate's SHA-1 to `@electron/osx-sign` with identity validation off.
+  The entitlements for each file still come from electron-builder.
+- Without the certificate the build falls back to ad-hoc, as before, and logs it.
+- Check a build: `codesign -d -r- Organon.app` must show `certificate leaf`, and
+  `codesign --verify --deep --strict Organon.app` must pass.
+- The certificate was made on 2026-11-21 and is valid until 2036-11-18. It is a 2048-bit RSA
+  self-signed certificate with the code signing extended key usage, imported with access for
+  `/usr/bin/codesign` only. To make it again: create the key and certificate with `openssl req -x509`
+  (`extendedKeyUsage = critical, codeSigning`), bundle them with `openssl pkcs12 -export`, run
+  `security import … -T /usr/bin/codesign` into the login keychain, and delete the key file. A new
+  certificate changes the requirement once, so macOS asks one more time.
+- It is not trusted by Gatekeeper, so it is not for sharing builds with anyone else.
