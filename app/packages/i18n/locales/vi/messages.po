@@ -8634,8 +8634,14 @@ msgstr "macro"
 msgid "Mail"
 msgstr "Thư"
 
+msgid "Mail accounts"
+msgstr "Tài khoản thư"
+
 msgid "Mail folders"
 msgstr "Thư mục thư"
+
+msgid "Mail settings"
+msgstr "Cài đặt thư"
 
 msgid "Mail, {mailUnread} unread"
 msgstr "Thư, {mailUnread} chưa đọc"
@@ -9477,9 +9483,6 @@ msgstr "Chưa có lần đăng nhập {0} nào trên host này. Hãy đăng nh�
 
 msgid "No access to this host"
 msgstr "Không có quyền truy cập host này"
-
-msgid "No accounts yet."
-msgstr "Chưa có tài khoản."
 
 msgid "No active host"
 msgstr "Không có host hoạt động"

@@ -1,0 +1,1 @@
+export { MailInboxShortcuts } from "./MailInboxShortcuts";

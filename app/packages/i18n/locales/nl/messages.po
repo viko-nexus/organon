@@ -8634,8 +8634,14 @@ msgstr "macro's"
 msgid "Mail"
 msgstr "Mail"
 
+msgid "Mail accounts"
+msgstr "Mailaccounts"
+
 msgid "Mail folders"
 msgstr "Mailmappen"
+
+msgid "Mail settings"
+msgstr "Instellingen voor mail"
 
 msgid "Mail, {mailUnread} unread"
 msgstr "Mail, {mailUnread} ongelezen"
@@ -9477,9 +9483,6 @@ msgstr "Geen {0}-logins op deze host. Log in en het gebruik verschijnt hier."
 
 msgid "No access to this host"
 msgstr "Geen toegang tot deze host"
-
-msgid "No accounts yet."
-msgstr "Nog geen accounts."
 
 msgid "No active host"
 msgstr "Geen actieve host"

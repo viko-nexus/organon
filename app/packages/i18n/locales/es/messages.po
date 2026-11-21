@@ -8634,8 +8634,14 @@ msgstr "macros"
 msgid "Mail"
 msgstr "Correo"
 
+msgid "Mail accounts"
+msgstr "Cuentas de correo"
+
 msgid "Mail folders"
 msgstr "Carpetas de correo"
+
+msgid "Mail settings"
+msgstr "Ajustes de correo"
 
 msgid "Mail, {mailUnread} unread"
 msgstr "Correo, {mailUnread} sin leer"
@@ -9477,9 +9483,6 @@ msgstr "No hay sesiones de {0} en este host: inicia sesión y el uso aparecerá 
 
 msgid "No access to this host"
 msgstr "Sin acceso a este host"
-
-msgid "No accounts yet."
-msgstr "Aún no hay cuentas."
 
 msgid "No active host"
 msgstr "Sin host activo"

@@ -8634,8 +8634,14 @@ msgstr "宏"
 msgid "Mail"
 msgstr "邮件"
 
+msgid "Mail accounts"
+msgstr "邮件账户"
+
 msgid "Mail folders"
 msgstr "邮件文件夹"
+
+msgid "Mail settings"
+msgstr "邮件设置"
 
 msgid "Mail, {mailUnread} unread"
 msgstr "邮件，{mailUnread} 封未读"
@@ -9477,9 +9483,6 @@ msgstr "此主机上没有{0}登录。登录后用量会显示在这里。"
 
 msgid "No access to this host"
 msgstr "没有此主机的访问权限"
-
-msgid "No accounts yet."
-msgstr "还没有账号。"
 
 msgid "No active host"
 msgstr "没有活动主机"

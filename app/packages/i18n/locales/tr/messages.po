@@ -8634,8 +8634,14 @@ msgstr "makrolar"
 msgid "Mail"
 msgstr "Posta"
 
+msgid "Mail accounts"
+msgstr "Posta hesapları"
+
 msgid "Mail folders"
 msgstr "Posta klasörleri"
+
+msgid "Mail settings"
+msgstr "Posta ayarları"
 
 msgid "Mail, {mailUnread} unread"
 msgstr "Posta, {mailUnread} okunmamış"
@@ -9477,9 +9483,6 @@ msgstr "Bu host'ta {0} oturumu yok. Oturum açın, kullanım burada görünsün.
 
 msgid "No access to this host"
 msgstr "Bu host'a erişim yok"
-
-msgid "No accounts yet."
-msgstr "Henüz hesap yok."
 
 msgid "No active host"
 msgstr "Etkin host yok"

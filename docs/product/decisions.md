@@ -719,3 +719,8 @@ Organon gets a "Mail" page for Gmail, Yahoo and email on the owner's own domain 
 - Checked against the owner's Google Workspace account on 2026-11-21: sign-in with an app
   password, new mail through IDLE (unread and Dock badge), a formatted send and reply, bulk mark
   and delete, and removal of every test email.
+- Account strip, added 2026-11-21 at the owner's request
+  ([b0009d8f9](https://github.com/viko-nexus/organon/commit/b0009d8f9)): with two accounts the
+  folder list stacked every folder of both. The Mail page now has a strip like Messages (all
+  inboxes, one avatar per account with its unread count, add account, settings), and the folder list
+  shows only the chosen account.
