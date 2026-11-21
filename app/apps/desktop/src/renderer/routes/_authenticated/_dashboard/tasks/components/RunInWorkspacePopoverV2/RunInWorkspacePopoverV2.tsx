@@ -24,6 +24,10 @@ import { useRecentProjects } from "renderer/hooks/host-projects/useRecentProject
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useCloudAgentChoices } from "renderer/hooks/useCloudAgentChoices";
+import {
+	projectOptionValue,
+	useProjectOptionGroups,
+} from "renderer/hooks/useProjectOptionGroups";
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
 import { useV2AgentChoices } from "renderer/hooks/useV2AgentChoices";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
@@ -124,6 +128,10 @@ export function RunInWorkspacePopoverV2({
 					setUpProjectIds === null ? null : !setUpProjectIds.has(project.id),
 			})),
 		[hostRecentProjects, setUpProjectIds],
+	);
+	const projectGroups = useProjectOptionGroups(
+		recentProjects,
+		(project) => project.repoPath,
 	);
 
 	const seededProjectId =
@@ -522,36 +530,41 @@ export function RunInWorkspacePopoverV2({
 										<CommandEmpty>
 											<Trans>No projects found.</Trans>
 										</CommandEmpty>
-										<CommandGroup>
-											{recentProjects.map((project) => (
-												<CommandItem
-													key={project.id}
-													value={project.name}
-													onSelect={() => {
-														setSelectedProjectId(project.id);
-														setLastProjectId(project.id);
-														setProjectPickerOpen(false);
-													}}
-												>
-													<ProjectThumbnail
-														projectName={project.name}
-														iconUrl={project.iconUrl}
-														className="size-4"
-													/>
-													<span className="flex-1 truncate">
-														{project.name}
-													</span>
-													{project.needsSetup === true && (
-														<span className="text-[10px] text-amber-500">
-															<Trans>not set up</Trans>
+										{projectGroups.map((group) => (
+											<CommandGroup
+												key={group.key}
+												heading={group.heading ?? undefined}
+											>
+												{group.projects.map((project) => (
+													<CommandItem
+														key={project.id}
+														value={projectOptionValue(group, project)}
+														onSelect={() => {
+															setSelectedProjectId(project.id);
+															setLastProjectId(project.id);
+															setProjectPickerOpen(false);
+														}}
+													>
+														<ProjectThumbnail
+															projectName={project.name}
+															iconUrl={project.iconUrl}
+															className="size-4"
+														/>
+														<span className="flex-1 truncate">
+															{project.name}
 														</span>
-													)}
-													{project.id === selectedProjectId && (
-														<HiCheck className="size-3.5 shrink-0" />
-													)}
-												</CommandItem>
-											))}
-										</CommandGroup>
+														{project.needsSetup === true && (
+															<span className="text-[10px] text-amber-500">
+																<Trans>not set up</Trans>
+															</span>
+														)}
+														{project.id === selectedProjectId && (
+															<HiCheck className="size-3.5 shrink-0" />
+														)}
+													</CommandItem>
+												))}
+											</CommandGroup>
+										))}
 									</CommandList>
 								</Command>
 							</PopoverContent>

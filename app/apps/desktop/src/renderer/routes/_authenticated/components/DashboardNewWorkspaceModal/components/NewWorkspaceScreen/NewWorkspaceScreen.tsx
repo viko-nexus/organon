@@ -239,6 +239,7 @@ export function NewWorkspaceScreen({
 						setUpProjectIds === null
 							? null
 							: !setUpProjectIds.has(project.projectKey),
+					repoPath: project.repoPath ?? null,
 				})),
 		[hostProjects, setUpProjectIds],
 	);

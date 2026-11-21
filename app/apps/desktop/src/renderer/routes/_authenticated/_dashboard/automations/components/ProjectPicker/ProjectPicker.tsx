@@ -12,6 +12,10 @@ import { useState } from "react";
 import { HiCheck } from "react-icons/hi2";
 import { LuBox, LuFolder } from "react-icons/lu";
 import { PickerTrigger } from "renderer/components/PickerTrigger";
+import {
+	projectOptionValue,
+	useProjectOptionGroups,
+} from "renderer/hooks/useProjectOptionGroups";
 import type { ProjectOption } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/PromptGroup/types";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
 
@@ -36,6 +40,10 @@ export function ProjectPicker({
 }: ProjectPickerProps) {
 	const { t } = useLingui();
 	const [open, setOpen] = useState(false);
+	const groups = useProjectOptionGroups(
+		recentProjects,
+		(project) => project.repoPath,
+	);
 
 	return (
 		// Guard the open state, not just the trigger: Radix opens on pointerdown,
@@ -96,26 +104,33 @@ export function ProjectPicker({
 								</Trans>
 								{sessionSelected && <HiCheck className="ml-auto size-4" />}
 							</CommandItem>
-							{recentProjects.map((project) => (
-								<CommandItem
-									key={project.id}
-									value={project.name}
-									onSelect={() => {
-										onSelectProject(project.id);
-										setOpen(false);
-									}}
-								>
-									<ProjectThumbnail
-										projectName={project.name}
-										iconUrl={project.iconUrl}
-									/>
-									{project.name}
-									{project.id === selectedProject?.id && (
-										<HiCheck className="ml-auto size-4" />
-									)}
-								</CommandItem>
-							))}
 						</CommandGroup>
+						{groups.map((group) => (
+							<CommandGroup
+								key={group.key}
+								heading={group.heading ?? undefined}
+							>
+								{group.projects.map((project) => (
+									<CommandItem
+										key={project.id}
+										value={projectOptionValue(group, project)}
+										onSelect={() => {
+											onSelectProject(project.id);
+											setOpen(false);
+										}}
+									>
+										<ProjectThumbnail
+											projectName={project.name}
+											iconUrl={project.iconUrl}
+										/>
+										<span className="truncate">{project.name}</span>
+										{project.id === selectedProject?.id && (
+											<HiCheck className="ml-auto size-4" />
+										)}
+									</CommandItem>
+								))}
+							</CommandGroup>
+						))}
 					</CommandList>
 				</Command>
 			</PopoverContent>

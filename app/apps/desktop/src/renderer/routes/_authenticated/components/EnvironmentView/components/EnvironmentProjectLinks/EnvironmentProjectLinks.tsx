@@ -14,6 +14,10 @@ import { useState } from "react";
 import { HiMiniXMark } from "react-icons/hi2";
 import { LuLink } from "react-icons/lu";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
+import {
+	projectOptionValue,
+	useProjectOptionGroups,
+} from "renderer/hooks/useProjectOptionGroups";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { cloudRepoProjectId } from "renderer/lib/github/cloudRepoProjectId";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
@@ -66,6 +70,10 @@ export function EnvironmentProjectLinks({
 	});
 	const linkable = projects.filter(
 		(project) => !projectIds.includes(project.projectKey),
+	);
+	const linkableGroups = useProjectOptionGroups(
+		linkable,
+		(project) => project.repoPath,
 	);
 
 	return (
@@ -120,30 +128,35 @@ export function EnvironmentProjectLinks({
 							<CommandEmpty className="px-3 py-3 text-center text-xs text-muted-foreground">
 								<Trans>No projects to link.</Trans>
 							</CommandEmpty>
-							<CommandGroup>
-								{linkable.map((project) => (
-									<CommandItem
-										className="rounded-md text-xs"
-										key={project.projectKey}
-										onSelect={() => {
-											setOpen(false);
-											link.mutate({
-												environmentId,
-												projectId: project.projectKey,
-											});
-										}}
-										value={`${project.name} ${project.projectKey}`}
-									>
-										<ProjectThumbnail
-											className="size-4"
-											projectName={project.name}
-											iconUrl={projectIconUrl(project)}
-											color={project.color}
-										/>
-										<span className="flex-1 truncate">{project.name}</span>
-									</CommandItem>
-								))}
-							</CommandGroup>
+							{linkableGroups.map((group) => (
+								<CommandGroup
+									key={group.key}
+									heading={group.heading ?? undefined}
+								>
+									{group.projects.map((project) => (
+										<CommandItem
+											className="rounded-md text-xs"
+											key={project.projectKey}
+											onSelect={() => {
+												setOpen(false);
+												link.mutate({
+													environmentId,
+													projectId: project.projectKey,
+												});
+											}}
+											value={projectOptionValue(group, project)}
+										>
+											<ProjectThumbnail
+												className="size-4"
+												projectName={project.name}
+												iconUrl={projectIconUrl(project)}
+												color={project.color}
+											/>
+											<span className="flex-1 truncate">{project.name}</span>
+										</CommandItem>
+									))}
+								</CommandGroup>
+							))}
 						</CommandList>
 					</Command>
 				</PopoverContent>

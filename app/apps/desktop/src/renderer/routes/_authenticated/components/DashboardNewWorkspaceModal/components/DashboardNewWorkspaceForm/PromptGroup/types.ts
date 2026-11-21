@@ -23,6 +23,8 @@ export interface ProjectOption {
 	// True when the currently-selected host doesn't yet have this project
 	// set up. null when we couldn't check (offline / unreachable host).
 	needsSetup: boolean | null;
+	/** The repository on disk, which places the project in a sidebar folder. */
+	repoPath?: string | null;
 }
 
 /** A repository the organization's GitHub App can see that no project checks out yet. */
