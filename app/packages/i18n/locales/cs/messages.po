@@ -355,10 +355,6 @@ msgstr "čeká {0} → {1}"
 msgid "{0} actions"
 msgstr "Akce {0}"
 
-#. placeholder {0}: formatTokens(belowGap > 0n ? belowGap : 0n)
-msgid "{0} behind you"
-msgstr "{0} za vámi"
-
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "{0} větev"
@@ -370,10 +366,6 @@ msgstr "{0} se zatím nedá přihlásit tímto způsobem."
 #. placeholder {0}: creator.name
 msgid "{0} created this channel on {created}."
 msgstr "{0} vytvořil(a) tento kanál {created}."
-
-#. placeholder {0}: formatNumber(participants)
-msgid "{0} developers are ranked by agent usage. Your last 30 days are already counted, just hidden. Token counts and model names only, no repo names, file paths or prompts."
-msgstr "Počet vývojářů v žebříčku podle využití agentů: {0}. Vašich posledních 30 dní se už počítá, jen je skryto. Pouze počty tokenů a názvy modelů, žádné názvy repozitářů, cesty k souborům ani prompty."
 
 #. placeholder {0}: displayName(name)
 #. placeholder {0}: variables.name
@@ -476,15 +468,6 @@ msgstr "Vybráno: {0}"
 #. placeholder {0}: move.name
 msgid "{0} stays where it was. If an agent was working, it may have been stopped."
 msgstr "{0} zůstává tam, kde byl. Pokud pracoval agent, mohl být zastaven."
-
-#. placeholder {0}: formatTokens(aboveGap > 0n ? aboveGap : 0n)
-#. placeholder {1}: formatNumber(above.rank)
-msgid "{0} to pass #{1}"
-msgstr "{0} k předstižení #{1}"
-
-#. placeholder {0}: formatTokens(tokens)
-msgid "{0} tokens in the last 30 days. Publishing as <0>{handle}</0>."
-msgstr "{0} tokenů za posledních 30 dní. Publikuje se jako <0>{handle}</0>."
 
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} uninstalled"
@@ -1243,11 +1226,6 @@ msgstr "<0>{primaryFont}</0> není v tomto systému nainstalovaný. Použije se 
 msgid "<0>{who}</0> reacted with {shortcode}"
 msgstr "<0>{who}</0> reaguje pomocí {shortcode}"
 
-#. placeholder {0}: formatNumber(rank)
-#. placeholder {1}: formatNumber(total)
-msgid "<0>#{0}</0> <1>of {1} on the leaderboard</1>"
-msgstr "<0>#{0}</0> <1>z {1} v žebříčku</1>"
-
 msgid "<0>~/.claude/.credentials.json</0> or an <1>apiKeyHelper</1>"
 msgstr "<0>~/.claude/.credentials.json</0> nebo <1>apiKeyHelper</1>"
 
@@ -1314,6 +1292,15 @@ msgstr "6 měsíců"
 
 msgid "7:1 (AAA)"
 msgstr "7:1 (AAA)"
+
+msgid "9Router did not accept the saved password."
+msgstr "9Router nepřijal uložené heslo."
+
+msgid "9Router paused logins after failed attempts. Try again in {seconds} s."
+msgstr "9Router po neúspěšných pokusech pozastavil přihlašování. Zkuste to znovu za {seconds} s."
+
+msgid "9Router server"
+msgstr "Server 9Router"
 
 msgid "A channel needs at least one admin"
 msgstr "Kanál musí mít alespoň jednoho správce"
@@ -1768,6 +1755,9 @@ msgstr "Přidávání do fronty…"
 msgid "Adding..."
 msgstr "Přidávání..."
 
+msgid "Address"
+msgstr "Adresa"
+
 msgid "Address Unreachable"
 msgstr "Adresa je nedostupná"
 
@@ -2100,9 +2090,6 @@ msgstr "Ročně {date}"
 
 msgid "Annually on {date} at {time}"
 msgstr "Ročně {date} v {time}"
-
-msgid "Anonymous Assembler"
-msgstr "Anonymní montér"
 
 msgid "Another {name} account"
 msgstr "Další účet {name}"
@@ -2842,9 +2829,6 @@ msgstr "Součást aplikace Organon na tomto zařízení. Aktualizuje se spolu s 
 
 msgid "Business plan"
 msgstr "Firemní plán"
-
-msgid "Button pusher"
-msgstr "Mačkač tlačítek"
 
 msgid "Buy"
 msgstr "Koupit"
@@ -4348,6 +4332,9 @@ msgstr "Poskytovatele se nepodařilo kontaktovat. Zkuste to znovu."
 msgid "Could not reach the workspace host"
 msgstr "Nelze se spojit s hostitelem pracovního prostoru"
 
+msgid "Could not read {serverUrl}: {reason}"
+msgstr "Nelze načíst {serverUrl}: {reason}"
+
 msgid "Could not read MCP servers."
 msgstr "MCP servery se nepodařilo načíst."
 
@@ -5117,6 +5104,9 @@ msgstr "Tmavý"
 
 msgid "Dark theme"
 msgstr "Tmavý motiv"
+
+msgid "Dashboard password"
+msgstr "Heslo k nástěnce"
 
 msgid "Date"
 msgstr "Datum"
@@ -5976,6 +5966,12 @@ msgstr "Zadejte celé číslo od {minHours} do {maxHours} GB-hodin."
 
 msgid "Enter new value"
 msgstr "Zadejte novou hodnotu"
+
+msgid "Enter password"
+msgstr "Zadat heslo"
+
+msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
+msgstr "Zadejte heslo k nástěnce {serverUrl}, abyste viděli kvóty jeho účtů."
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "Zadejte servery ze stránky nastavení vašeho poskytovatele e-mailu."
@@ -7308,9 +7304,6 @@ msgstr "Srdce"
 msgid "Help"
 msgstr "Nápověda"
 
-msgid "Henry Ford"
-msgstr "Henry Ford"
-
 #. placeholder {0}: project.name
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "„{0}“ skryto z postranního panelu"
@@ -7320,9 +7313,6 @@ msgstr "Skryté složky"
 
 msgid "Hidden from the sidebar"
 msgstr "Skryto z postranního panelu"
-
-msgid "Hidden until you join"
-msgstr "Skryto, dokud se nepřidáte"
 
 msgid "Hide"
 msgstr "Skrýt"
@@ -7748,9 +7738,6 @@ msgstr "Anonymní režim"
 msgid "Incognito browser"
 msgstr "Anonymní prohlížeč"
 
-msgid "Incognito Operator"
-msgstr "Operátor v utajení"
-
 msgid "Increase Contrast"
 msgstr "Zvýšit kontrast"
 
@@ -8147,9 +8134,6 @@ msgstr "Velký"
 msgid "Last 3 months"
 msgstr "Poslední 3 měsíce"
 
-msgid "last 30 days"
-msgstr "posledních 30 dní"
-
 msgid "Last 4 weeks"
 msgstr "Poslední 4 týdny"
 
@@ -8235,9 +8219,6 @@ msgstr "Rozložení"
 
 msgid "Lead"
 msgstr "Vedoucí"
-
-msgid "Leaderboard settings"
-msgstr "Nastavení žebříčku"
 
 msgid "Leaf"
 msgstr "List"
@@ -9215,9 +9196,6 @@ msgstr "Moje klíčová slova"
 msgid "My Tasks"
 msgstr "Moje úkoly"
 
-msgid "Mystery Machinist"
-msgstr "Záhadný strojník"
-
 msgid "Name"
 msgstr "Název"
 
@@ -9245,9 +9223,6 @@ msgstr "Jméno aktualizováno!"
 
 msgid "Name, email, or team"
 msgstr "Jméno, e-mail nebo tým"
-
-msgid "Nameless Foreman"
-msgstr "Bezejmenný mistr"
 
 msgid "Namespace new branches for this project. Defaults to the host-wide Git setting."
 msgstr "Zařaďte nové větve tohoto projektu pod jmenný prostor. Ve výchozím stavu se použije nastavení Gitu pro celého hosta."
@@ -9516,6 +9491,9 @@ msgstr "Na tomto hostu nejsou žádná přihlášení {0}. Přihlaste se a využ
 
 msgid "No access to this host"
 msgstr "K tomuto hostu nemáte přístup"
+
+msgid "No accounts are logged in to this 9Router."
+msgstr "V tomto 9Routeru nejsou přihlášeny žádné účty."
 
 msgid "No active host"
 msgstr "Žádný aktivní host"
@@ -10175,9 +10153,6 @@ msgstr "Nic tu není."
 msgid "Nothing needs a retry"
 msgstr "Není co opakovat"
 
-msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
-msgstr "Za posledních 30 dní zatím nebylo nic publikováno. Vaše pozice se objeví, jakmile se synchronizuje využití z tohoto počítače; publikujete jako <0>{handle}</0>."
-
 msgid "Nothing to open yet. Send a message first."
 msgstr "Zatím není co otevřít. Nejdřív pošlete zprávu."
 
@@ -10229,10 +10204,6 @@ msgstr "Číslovaný seznam"
 
 msgid "Objects"
 msgstr "Předměty"
-
-#. placeholder {0}: formatNumber(participants)
-msgid "of {0}"
-msgstr "z {0}"
 
 msgid "Off"
 msgstr "Vypnuto"
@@ -10672,9 +10643,6 @@ msgstr "Otevřít issue na GitHubu"
 msgid "Open issue in Linear"
 msgstr "Otevřít issue v Linearu"
 
-msgid "Open leaderboard"
-msgstr "Otevřít žebříček"
-
 msgid "Open link"
 msgstr "Otevřít odkaz"
 
@@ -10839,9 +10807,6 @@ msgstr "Otevírání v rozhraní chatu…"
 msgid "Opening pages"
 msgstr "Otevírání stránek"
 
-msgid "Operator"
-msgstr "Operátor"
-
 msgid "Option shortcuts may prevent typing special characters"
 msgstr "Zkratky s Option mohou bránit psaní speciálních znaků"
 
@@ -10961,6 +10926,9 @@ msgstr "Organon pro {label} neuchovává žádné přihlašovací údaje a nepř
 
 msgid "Organon hooks"
 msgstr "Organon hooky"
+
+msgid "Organon logs in to this 9Router's dashboard to read the quota of the accounts in it. The password is kept in this Mac's keychain and sent only to this address."
+msgstr "Organon se přihlásí k nástěnce tohoto 9Routeru a načte kvóty jeho účtů. Heslo je uloženo v klíčence tohoto Macu a odesílá se jen na tuto adresu."
 
 msgid "Organon may sign you back in after restart. Please try signing out again."
 msgstr "Organon vás po restartu možná znovu přihlásí. Zkuste se prosím odhlásit znovu."
@@ -11245,9 +11213,6 @@ msgstr "Osobní plán"
 msgid "Personal to you"
 msgstr "Jen pro vás"
 
-msgid "Phantom Forklift"
-msgstr "Fantomový vysokozdvih"
-
 msgid "Pick a different element"
 msgstr "Vybrat jiný prvek"
 
@@ -11336,9 +11301,6 @@ msgstr "Tarify"
 
 msgid "Plant Floor"
 msgstr "Výrobní hala"
-
-msgid "Plant Manager"
-msgstr "Vedoucí provozu"
 
 msgid "Platform"
 msgstr "Platforma"
@@ -12013,9 +11975,6 @@ msgstr "Červená"
 msgid "Red/Green (Protanopia)"
 msgstr "Červená/zelená (protanopie)"
 
-msgid "Redacted Riveter"
-msgstr "Utajený nýtař"
-
 msgid "Redirecting..."
 msgstr "Přesměrovávám..."
 
@@ -12030,6 +11989,9 @@ msgstr "Ref {ref} · Cesta {path}"
 
 msgid "Refresh"
 msgstr "Obnovit"
+
+msgid "Refresh 9Router usage"
+msgstr "Obnovit využití 9Routeru"
 
 msgid "Refresh GitHub issues"
 msgstr "Obnovit GitHub issues"
@@ -12774,9 +12736,6 @@ msgstr "Zobrazit ve Finderu"
 msgid "Reveal in sidebar"
 msgstr "Zobrazit v postranním panelu"
 
-msgid "Reveal my rank"
-msgstr "Odhalit mou pozici"
-
 msgid "Review"
 msgstr "Revize"
 
@@ -13112,6 +13071,9 @@ msgstr "Uloženo pro nové relace Claude"
 msgid "Saved to Downloads"
 msgstr "Uloženo do Stažených souborů"
 
+msgid "Saved, leave empty to keep"
+msgstr "Uloženo, ponechte prázdné pro zachování"
+
 msgid "Saver"
 msgstr "Úsporný"
 
@@ -13365,9 +13327,6 @@ msgstr "Hledání"
 msgid "Seats removed mid-cycle stay active until {0}."
 msgstr "Místa odebraná v průběhu období zůstanou aktivní do {0}."
 
-msgid "Secret Shift Lead"
-msgstr "Tajný vedoucí směny"
-
 msgid "Sections"
 msgstr "Sekce"
 
@@ -13376,9 +13335,6 @@ msgstr "Bezpečnost"
 
 msgid "See what it can do"
 msgstr "Podívejte se, co umí"
-
-msgid "See where your last 30 days land on the public leaderboard. Token counts and model names only, no repo names, file paths or prompts."
-msgstr "Podívejte se, kde se vašich posledních 30 dní umístí ve veřejném žebříčku. Pouze počty tokenů a názvy modelů, žádné názvy repozitářů, cesty k souborům ani prompty."
 
 #. placeholder {0}: automation.name
 msgid "Select {0}"
@@ -16102,9 +16058,6 @@ msgstr "Neznámý projekt"
 msgid "Unknown user"
 msgstr "Neznámý uživatel"
 
-msgid "Unknown Welder"
-msgstr "Neznámý svářeč"
-
 msgid "Unknown workspace"
 msgstr "Neznámý pracovní prostor"
 
@@ -16770,9 +16723,6 @@ msgstr "Kam vedou odznaky rozpoznaných portů v postranním panelu po kliknutí
 msgid "Where did you hear about Organon?"
 msgstr "Kde jste se o Organon dozvěděli?"
 
-msgid "Where do you rank?"
-msgstr "Jak si stojíte?"
-
 msgid "Where the repository and new worktrees live on this host."
 msgstr "Kde na tomto hostu leží repozitář a nové worktree."
 
@@ -17092,9 +17042,6 @@ msgstr "Chystáte se změnit svou roli z {currentRoleName} na {newRoleName}. Va�
 msgid "You're all set!"
 msgstr "Vše je připraveno!"
 
-msgid "You're on the leaderboard, but not ranked yet"
-msgstr "Jste v žebříčku, ale zatím bez pozice"
-
 msgid "You're one of our most active users. Come help us build it."
 msgstr "Patříte k našim nejaktivnějším uživatelům. Pojďte nám ho pomoct stavět."
 
@@ -17194,9 +17141,6 @@ msgstr "Váš plán se změní na {planName} dne {startDate}. Dnes se nic neúč
 msgid "Your prompt"
 msgstr "Váš prompt"
 
-msgid "Your rank"
-msgstr "Vaše pozice"
-
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Vaše předplatné se odpovídajícím způsobem upraví."
 
@@ -17205,9 +17149,6 @@ msgstr "Vaše relace v terminálu nebudou přerušeny."
 
 msgid "Your terminals restarted"
 msgstr "Vaše terminály se restartovaly"
-
-msgid "Your tokens"
-msgstr "Vaše tokeny"
 
 msgid "Your v1 projects and workspaces are moving to the new Organon. They appear in the sidebar as each one is ready."
 msgstr "Vaše projekty a pracovní prostory z v1 se přenášejí do nového Organonu. V postranním panelu se zobrazí, jakmile bude každá položka připravena."

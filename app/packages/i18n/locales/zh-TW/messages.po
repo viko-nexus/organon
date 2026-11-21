@@ -355,10 +355,6 @@ msgstr "{0} → {1}待更新"
 msgid "{0} actions"
 msgstr "{0}的操作"
 
-#. placeholder {0}: formatTokens(belowGap > 0n ? belowGap : 0n)
-msgid "{0} behind you"
-msgstr "落後你 {0}"
-
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "{0} 分支"
@@ -370,10 +366,6 @@ msgstr "{0}還不能用這種方式登入。"
 #. placeholder {0}: creator.name
 msgid "{0} created this channel on {created}."
 msgstr "{0} 於 {created} 建立了此頻道。"
-
-#. placeholder {0}: formatNumber(participants)
-msgid "{0} developers are ranked by agent usage. Your last 30 days are already counted, just hidden. Token counts and model names only, no repo names, file paths or prompts."
-msgstr "已有 {0} 位開發者依 agent 用量排名。你最近 30 天的資料已計入，只是尚未公開。僅包含 token 數量與模型名稱，不含儲存庫名稱、檔案路徑或提示詞。"
 
 #. placeholder {0}: displayName(name)
 #. placeholder {0}: variables.name
@@ -476,15 +468,6 @@ msgstr "已選取 {0} 個"
 #. placeholder {0}: move.name
 msgid "{0} stays where it was. If an agent was working, it may have been stopped."
 msgstr "{0} 保持原樣。如果代理程式正在工作，它可能已被停止。"
-
-#. placeholder {0}: formatTokens(aboveGap > 0n ? aboveGap : 0n)
-#. placeholder {1}: formatNumber(above.rank)
-msgid "{0} to pass #{1}"
-msgstr "再 {0} 即可超越 #{1}"
-
-#. placeholder {0}: formatTokens(tokens)
-msgid "{0} tokens in the last 30 days. Publishing as <0>{handle}</0>."
-msgstr "最近30天 {0} 個 tokens。以 <0>{handle}</0> 身分發布。"
 
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} uninstalled"
@@ -1243,11 +1226,6 @@ msgstr "此係統未安裝<0>{primaryFont}</0>。將回退到下一個可用字�
 msgid "<0>{who}</0> reacted with {shortcode}"
 msgstr "<0>{who}</0> 以 {shortcode} 回應"
 
-#. placeholder {0}: formatNumber(rank)
-#. placeholder {1}: formatNumber(total)
-msgid "<0>#{0}</0> <1>of {1} on the leaderboard</1>"
-msgstr "<0>#{0}</0> <1>／排行榜 {1} 人中</1>"
-
 msgid "<0>~/.claude/.credentials.json</0> or an <1>apiKeyHelper</1>"
 msgstr "<0>~/.claude/.credentials.json</0> 或 <1>apiKeyHelper</1>"
 
@@ -1314,6 +1292,15 @@ msgstr "6 個月"
 
 msgid "7:1 (AAA)"
 msgstr "7:1 (AAA)"
+
+msgid "9Router did not accept the saved password."
+msgstr "9Router 未接受已儲存的密碼。"
+
+msgid "9Router paused logins after failed attempts. Try again in {seconds} s."
+msgstr "多次嘗試失敗後，9Router 已暫停登入。請在 {seconds} 秒後重試。"
+
+msgid "9Router server"
+msgstr "9Router 伺服器"
 
 msgid "A channel needs at least one admin"
 msgstr "頻道至少需要一位管理員"
@@ -1768,6 +1755,9 @@ msgstr "正在加入佇列…"
 msgid "Adding..."
 msgstr "正在新增..."
 
+msgid "Address"
+msgstr "位址"
+
 msgid "Address Unreachable"
 msgstr "地址無法存取"
 
@@ -2100,9 +2090,6 @@ msgstr "每年{date}"
 
 msgid "Annually on {date} at {time}"
 msgstr "每年{date}{time}"
-
-msgid "Anonymous Assembler"
-msgstr "匿名組裝工"
 
 msgid "Another {name} account"
 msgstr "另一個 {name} 帳號"
@@ -2842,9 +2829,6 @@ msgstr "隨此裝置上的 Organon 應用程式一起提供，並隨應用程式
 
 msgid "Business plan"
 msgstr "Business 方案"
-
-msgid "Button pusher"
-msgstr "按鈕工"
 
 msgid "Buy"
 msgstr "購買"
@@ -4348,6 +4332,9 @@ msgstr "無法連線到提供商，請重試。"
 msgid "Could not reach the workspace host"
 msgstr "無法連線到工作區主機"
 
+msgid "Could not read {serverUrl}: {reason}"
+msgstr "無法讀取 {serverUrl}：{reason}"
+
 msgid "Could not read MCP servers."
 msgstr "無法讀取MCP伺服器。"
 
@@ -5117,6 +5104,9 @@ msgstr "深色"
 
 msgid "Dark theme"
 msgstr "深色主題"
+
+msgid "Dashboard password"
+msgstr "控制台密碼"
 
 msgid "Date"
 msgstr "日期"
@@ -5976,6 +5966,12 @@ msgstr "請輸入 {minHours} 到 {maxHours} 之間的整數 GB 小時。"
 
 msgid "Enter new value"
 msgstr "輸入新值"
+
+msgid "Enter password"
+msgstr "輸入密碼"
+
+msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
+msgstr "輸入 {serverUrl} 的控制台密碼以查看其帳號配額。"
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "請輸入電子郵件服務商設定頁面上的伺服器。"
@@ -7308,9 +7304,6 @@ msgstr "心形"
 msgid "Help"
 msgstr "幫助"
 
-msgid "Henry Ford"
-msgstr "Henry Ford"
-
 #. placeholder {0}: project.name
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "已從側邊欄隱藏「{0}」"
@@ -7320,9 +7313,6 @@ msgstr "已隱藏的資料夾"
 
 msgid "Hidden from the sidebar"
 msgstr "已從側邊欄隱藏"
-
-msgid "Hidden until you join"
-msgstr "加入後才會顯示"
 
 msgid "Hide"
 msgstr "隱藏"
@@ -7748,9 +7738,6 @@ msgstr "無痕模式"
 msgid "Incognito browser"
 msgstr "無痕瀏覽器"
 
-msgid "Incognito Operator"
-msgstr "隱身操作員"
-
 msgid "Increase Contrast"
 msgstr "增加對比"
 
@@ -8147,9 +8134,6 @@ msgstr "大型"
 msgid "Last 3 months"
 msgstr "最近3個月"
 
-msgid "last 30 days"
-msgstr "最近 30 天"
-
 msgid "Last 4 weeks"
 msgstr "最近4週"
 
@@ -8235,9 +8219,6 @@ msgstr "佈局"
 
 msgid "Lead"
 msgstr "負責人"
-
-msgid "Leaderboard settings"
-msgstr "排行榜設定"
 
 msgid "Leaf"
 msgstr "葉子"
@@ -9215,9 +9196,6 @@ msgstr "我的關鍵字"
 msgid "My Tasks"
 msgstr "我的任務"
 
-msgid "Mystery Machinist"
-msgstr "神秘機械師"
-
 msgid "Name"
 msgstr "名稱"
 
@@ -9245,9 +9223,6 @@ msgstr "姓名已更新！"
 
 msgid "Name, email, or team"
 msgstr "姓名、電子郵件或團隊"
-
-msgid "Nameless Foreman"
-msgstr "無名工頭"
 
 msgid "Namespace new branches for this project. Defaults to the host-wide Git setting."
 msgstr "為此專案的新分支設定名稱空間。預設使用主機全域性的Git設定。"
@@ -9516,6 +9491,9 @@ msgstr "此主機上沒有{0}登入。登入後用量會顯示在這裡。"
 
 msgid "No access to this host"
 msgstr "沒有此主機的存取權限"
+
+msgid "No accounts are logged in to this 9Router."
+msgstr "此 9Router 中沒有已登入的帳號。"
 
 msgid "No active host"
 msgstr "沒有活動主機"
@@ -10175,9 +10153,6 @@ msgstr "這裡沒有內容。"
 msgid "Nothing needs a retry"
 msgstr "沒有需要重試的執行"
 
-msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
-msgstr "最近 30 天尚未發佈任何資料。這台機器的用量同步後即會顯示你的排名，將以 <0>{handle}</0> 發佈。"
-
 msgid "Nothing to open yet. Send a message first."
 msgstr "目前沒有可開啟的內容。請先傳送一則訊息。"
 
@@ -10229,10 +10204,6 @@ msgstr "編號列表"
 
 msgid "Objects"
 msgstr "物品"
-
-#. placeholder {0}: formatNumber(participants)
-msgid "of {0}"
-msgstr "／共 {0} 人"
 
 msgid "Off"
 msgstr "關閉"
@@ -10672,9 +10643,6 @@ msgstr "在GitHub中開啟議題"
 msgid "Open issue in Linear"
 msgstr "在Linear中開啟議題"
 
-msgid "Open leaderboard"
-msgstr "開啟排行榜"
-
 msgid "Open link"
 msgstr "開啟連結"
 
@@ -10839,9 +10807,6 @@ msgstr "正在聊天介面中開啟…"
 msgid "Opening pages"
 msgstr "開啟頁面"
 
-msgid "Operator"
-msgstr "操作員"
-
 msgid "Option shortcuts may prevent typing special characters"
 msgstr "Option快速鍵可能會影響特殊字元的輸入"
 
@@ -10961,6 +10926,9 @@ msgstr "Organon 不保存 {label} 的任何憑證，也不會在雲端工作區�
 
 msgid "Organon hooks"
 msgstr "Organon鉤子"
+
+msgid "Organon logs in to this 9Router's dashboard to read the quota of the accounts in it. The password is kept in this Mac's keychain and sent only to this address."
+msgstr "Organon 會登入此 9Router 的控制台以讀取其中帳號的配額。密碼保存在這台 Mac 的鑰匙圈中，只傳送到此位址。"
 
 msgid "Organon may sign you back in after restart. Please try signing out again."
 msgstr "重啟後Organon可能會重新登入。請再次嘗試登出。"
@@ -11245,9 +11213,6 @@ msgstr "個人方案"
 msgid "Personal to you"
 msgstr "僅限你使用"
 
-msgid "Phantom Forklift"
-msgstr "幽靈堆高機"
-
 msgid "Pick a different element"
 msgstr "選擇其他元素"
 
@@ -11336,9 +11301,6 @@ msgstr "方案"
 
 msgid "Plant Floor"
 msgstr "廠房"
-
-msgid "Plant Manager"
-msgstr "廠長"
 
 msgid "Platform"
 msgstr "平臺"
@@ -12013,9 +11975,6 @@ msgstr "紅色"
 msgid "Red/Green (Protanopia)"
 msgstr "紅/綠（紅色盲）"
 
-msgid "Redacted Riveter"
-msgstr "保密鉚接工"
-
 msgid "Redirecting..."
 msgstr "正在跳轉..."
 
@@ -12030,6 +11989,9 @@ msgstr "參照 {ref} · 路徑 {path}"
 
 msgid "Refresh"
 msgstr "重新整理"
+
+msgid "Refresh 9Router usage"
+msgstr "重新整理 9Router 用量"
 
 msgid "Refresh GitHub issues"
 msgstr "重新整理GitHub議題"
@@ -12774,9 +12736,6 @@ msgstr "在Finder中顯示"
 msgid "Reveal in sidebar"
 msgstr "在側邊欄中顯示"
 
-msgid "Reveal my rank"
-msgstr "顯示我的排名"
-
 msgid "Review"
 msgstr "審查"
 
@@ -13112,6 +13071,9 @@ msgstr "已為新的 Claude 工作階段儲存"
 msgid "Saved to Downloads"
 msgstr "已儲存到「下載」資料夾"
 
+msgid "Saved, leave empty to keep"
+msgstr "已儲存，留空則保留"
+
 msgid "Saver"
 msgstr "節省"
 
@@ -13365,9 +13327,6 @@ msgstr "搜尋中"
 msgid "Seats removed mid-cycle stay active until {0}."
 msgstr "週期中途移除的席位在 {0} 前仍然有效。"
 
-msgid "Secret Shift Lead"
-msgstr "秘密班長"
-
 msgid "Sections"
 msgstr "分區"
 
@@ -13376,9 +13335,6 @@ msgstr "安全"
 
 msgid "See what it can do"
 msgstr "看看它能做什麼"
-
-msgid "See where your last 30 days land on the public leaderboard. Token counts and model names only, no repo names, file paths or prompts."
-msgstr "看看你最近 30 天的表現在公開排行榜上的位置。僅包含 token 數量與模型名稱，不含儲存庫名稱、檔案路徑或提示詞。"
 
 #. placeholder {0}: automation.name
 msgid "Select {0}"
@@ -16102,9 +16058,6 @@ msgstr "未知專案"
 msgid "Unknown user"
 msgstr "未知使用者"
 
-msgid "Unknown Welder"
-msgstr "未知焊接工"
-
 msgid "Unknown workspace"
 msgstr "未知工作區"
 
@@ -16770,9 +16723,6 @@ msgstr "點選側邊欄中檢測到的埠標記時開啟的位置。"
 msgid "Where did you hear about Organon?"
 msgstr "你是在哪裡得知 Organon 的？"
 
-msgid "Where do you rank?"
-msgstr "你排第幾？"
-
 msgid "Where the repository and new worktrees live on this host."
 msgstr "儲存庫和新建worktree在此主機上的位置。"
 
@@ -17092,9 +17042,6 @@ msgstr "你即將把自己的角色從{currentRoleName}改為{newRoleName}。恢
 msgid "You're all set!"
 msgstr "一切就緒！"
 
-msgid "You're on the leaderboard, but not ranked yet"
-msgstr "你已加入排行榜，但尚未取得排名"
-
 msgid "You're one of our most active users. Come help us build it."
 msgstr "你是我們最活躍的使用者之一。來和我們一起打造它吧。"
 
@@ -17194,9 +17141,6 @@ msgstr "您的方案將於 {startDate} 切換到 {planName}。今天不扣款。
 msgid "Your prompt"
 msgstr "你的提示詞"
 
-msgid "Your rank"
-msgstr "你的排名"
-
 msgid "Your subscription will be adjusted accordingly."
 msgstr "你的訂閱將相應調整。"
 
@@ -17205,9 +17149,6 @@ msgstr "你的終端會話不會被中斷。"
 
 msgid "Your terminals restarted"
 msgstr "你的終端機已重新啟動"
-
-msgid "Your tokens"
-msgstr "你的 token 數"
 
 msgid "Your v1 projects and workspaces are moving to the new Organon. They appear in the sidebar as each one is ready."
 msgstr "你的 v1 專案和工作區正在移轉到新版 Organon。每一項準備好後就會出現在側邊欄中。"

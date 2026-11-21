@@ -36,7 +36,7 @@ import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { useRemoveUsageAccount } from "../../hooks/useRemoveUsageAccount";
 import { useRestartAgentSessions } from "../../hooks/useRestartAgentSessions";
 import { useSetDefaultUsageAccount } from "../../hooks/useSetDefaultUsageAccount";
-import { LeaderboardCard } from "../LeaderboardCard";
+import { NineRouterUsageSection } from "../NineRouterUsageSection";
 import { UsageHistorySection } from "../UsageHistorySection";
 import type { SwitchSignInTarget } from "./components/AddAccountDialog";
 import { AddAccountDialog } from "./components/AddAccountDialog";
@@ -477,7 +477,6 @@ export function UsageView({
 
 	return (
 		<div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-3 px-6 py-4">
-			<LeaderboardCard hostUrl={hostUrl} />
 			<div className="flex items-center gap-2">
 				<span className="ml-auto text-[10px] text-muted-foreground">
 					<Trans>Official quota · refreshes every 5 min</Trans>
@@ -603,6 +602,8 @@ export function UsageView({
 					</section>
 				);
 			})}
+
+			<NineRouterUsageSection hideEmails={hideEmails} />
 
 			<RemoveAccountDialog
 				account={removeTarget}

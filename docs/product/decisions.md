@@ -870,3 +870,34 @@ Code or a plain terminal is unchanged.
   - Checked through Organon's own `AcpAdapter` and the adapter: YES with the instructions, NO
     without.
 - **Not covered:** chats on the older pre-ACP `claude-code` harness, which new chats no longer use.
+
+## D-46 · 2026-11-21 · Usage shows 9Router's accounts and quota; the leaderboard card is removed
+
+Asked for by the owner: the owner's 9Router runs on a server, and Organon's Usage page showed
+nothing for it. The owner chose both a dashboard link (A) and the quota itself (B), and chose to
+remove the leaderboard card rather than point it at a GitHub repo, since Organon is private and
+its star buttons are turned off.
+
+- **Server:** Usage › 9Router has a server setting: an address (default this Mac's
+  `http://127.0.0.1:20128`) and the dashboard password.
+  - The password is encrypted with the OS keychain key (`nine-router-secrets.json`, the same
+    scheme as mail passwords). It is stored per address, so it is only sent to the server it was
+    saved for.
+  - The 9Router provider itself still runs Claude Code through this Mac's 9Router; the setting only
+    covers the dashboard and quota.
+- **A, dashboard link:** "Open dashboard" opens `<address>/dashboard`.
+- **B, quota:** Organon logs in with `POST /api/auth/login`, lists accounts with
+  `GET /api/providers` (9Router strips their keys and tokens), then reads each account with
+  `GET /api/usage/:id`. It reads at most every 5 minutes, like the other providers.
+  - These are the dashboard's own endpoints, read from the
+    [v0.5.104 source](https://github.com/decolua/9router/tree/v0.5.104/src/app/api), not a
+    documented API, so a 9Router update can change them.
+  - 9Router locks logins after failed attempts. Organon never retries a password the server
+    rejected, and waits out a lockout before logging in again.
+- **Checked on 2026-11-21:**
+  - Unit tests cover the parsing and the login, lockout and session-expiry cases.
+  - The dev app was run against a stand-in server with the v0.5.104 response shapes. Three
+    accounts showed: Claude Code and GLM with their quota bars, and Codex with its message.
+  - Not yet checked: the owner's own server, which needs the owner's password.
+- **Leaderboard card:** removed from Usage. Its collapsed-state key is in `DEAD_KEYS`. The
+  leaderboard section in Settings › Account and its auto-publish are unchanged.

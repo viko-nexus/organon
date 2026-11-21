@@ -355,10 +355,6 @@ msgstr "{0} → {1} ожидается"
 msgid "{0} actions"
 msgstr "Действия {0}"
 
-#. placeholder {0}: formatTokens(belowGap > 0n ? belowGap : 0n)
-msgid "{0} behind you"
-msgstr "{0} позади вас"
-
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "ветвь {0}"
@@ -370,10 +366,6 @@ msgstr "{0} пока нельзя подключить таким способо
 #. placeholder {0}: creator.name
 msgid "{0} created this channel on {created}."
 msgstr "{0} создал(а) этот канал {created}."
-
-#. placeholder {0}: formatNumber(participants)
-msgid "{0} developers are ranked by agent usage. Your last 30 days are already counted, just hidden. Token counts and model names only, no repo names, file paths or prompts."
-msgstr "Разработчиков в рейтинге по использованию агентов: {0}. Ваши последние 30 дней уже учтены — просто скрыты. Только количество токенов и названия моделей, без имён репозиториев, путей к файлам и промптов."
 
 #. placeholder {0}: displayName(name)
 #. placeholder {0}: variables.name
@@ -476,15 +468,6 @@ msgstr "Выбрано: {0}"
 #. placeholder {0}: move.name
 msgid "{0} stays where it was. If an agent was working, it may have been stopped."
 msgstr "{0} остаётся на прежнем месте. Если агент работал, он мог быть остановлен."
-
-#. placeholder {0}: formatTokens(aboveGap > 0n ? aboveGap : 0n)
-#. placeholder {1}: formatNumber(above.rank)
-msgid "{0} to pass #{1}"
-msgstr "{0} чтобы обогнать #{1}"
-
-#. placeholder {0}: formatTokens(tokens)
-msgid "{0} tokens in the last 30 days. Publishing as <0>{handle}</0>."
-msgstr "{0} токенов за последние 30 дней. Публикация как <0>{handle}</0>."
 
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} uninstalled"
@@ -1243,11 +1226,6 @@ msgstr "<0>{primaryFont}</0> не установлен в системе. Исп
 msgid "<0>{who}</0> reacted with {shortcode}"
 msgstr "<0>{who}</0> отреагировал(а) {shortcode}"
 
-#. placeholder {0}: formatNumber(rank)
-#. placeholder {1}: formatNumber(total)
-msgid "<0>#{0}</0> <1>of {1} on the leaderboard</1>"
-msgstr "<0>#{0}</0> <1>из {1} в рейтинге</1>"
-
 msgid "<0>~/.claude/.credentials.json</0> or an <1>apiKeyHelper</1>"
 msgstr "<0>~/.claude/.credentials.json</0> или <1>apiKeyHelper</1>"
 
@@ -1314,6 +1292,15 @@ msgstr "6 месяцев"
 
 msgid "7:1 (AAA)"
 msgstr "7:1 (AAA)"
+
+msgid "9Router did not accept the saved password."
+msgstr "9Router не принял сохранённый пароль."
+
+msgid "9Router paused logins after failed attempts. Try again in {seconds} s."
+msgstr "9Router приостановил вход после неудачных попыток. Повторите через {seconds} с."
+
+msgid "9Router server"
+msgstr "Сервер 9Router"
 
 msgid "A channel needs at least one admin"
 msgstr "У канала должен быть хотя бы один администратор"
@@ -1768,6 +1755,9 @@ msgstr "Добавление в очередь…"
 msgid "Adding..."
 msgstr "Добавление..."
 
+msgid "Address"
+msgstr "Адрес"
+
 msgid "Address Unreachable"
 msgstr "Адрес недоступен"
 
@@ -2100,9 +2090,6 @@ msgstr "Ежегодно {date}"
 
 msgid "Annually on {date} at {time}"
 msgstr "Ежегодно {date} в {time}"
-
-msgid "Anonymous Assembler"
-msgstr "Анонимный сборщик"
 
 msgid "Another {name} account"
 msgstr "Ещё один аккаунт {name}"
@@ -2842,9 +2829,6 @@ msgstr "Поставляется вместе с приложением Organon 
 
 msgid "Business plan"
 msgstr "Тариф Business"
-
-msgid "Button pusher"
-msgstr "Нажиматель кнопок"
 
 msgid "Buy"
 msgstr "Купить"
@@ -4348,6 +4332,9 @@ msgstr "Не удалось связаться с провайдером. Пов
 msgid "Could not reach the workspace host"
 msgstr "Не удалось связаться с хостом рабочего пространства"
 
+msgid "Could not read {serverUrl}: {reason}"
+msgstr "Не удалось прочитать {serverUrl}: {reason}"
+
 msgid "Could not read MCP servers."
 msgstr "Не удалось прочитать серверы MCP."
 
@@ -5117,6 +5104,9 @@ msgstr "Тёмная"
 
 msgid "Dark theme"
 msgstr "Тёмная тема"
+
+msgid "Dashboard password"
+msgstr "Пароль панели"
 
 msgid "Date"
 msgstr "Дата"
@@ -5976,6 +5966,12 @@ msgstr "Введите целое число от {minHours} до {maxHours} Г�
 
 msgid "Enter new value"
 msgstr "Введите новое значение"
+
+msgid "Enter password"
+msgstr "Ввести пароль"
+
+msgid "Enter the dashboard password of {serverUrl} to see its accounts' quota."
+msgstr "Введите пароль панели {serverUrl}, чтобы увидеть квоты его аккаунтов."
 
 msgid "Enter the servers from your email provider's settings page."
 msgstr "Укажите серверы со страницы настроек вашего почтового провайдера."
@@ -7308,9 +7304,6 @@ msgstr "Сердце"
 msgid "Help"
 msgstr "Помощь"
 
-msgid "Henry Ford"
-msgstr "Генри Форд"
-
 #. placeholder {0}: project.name
 msgid "Hid \"{0}\" from the sidebar"
 msgstr "«{0}» скрыт с боковой панели"
@@ -7320,9 +7313,6 @@ msgstr "Скрытые папки"
 
 msgid "Hidden from the sidebar"
 msgstr "Скрыто из боковой панели"
-
-msgid "Hidden until you join"
-msgstr "Скрыто, пока вы не присоединитесь"
 
 msgid "Hide"
 msgstr "Скрыть"
@@ -7748,9 +7738,6 @@ msgstr "Инкогнито"
 msgid "Incognito browser"
 msgstr "Браузер в режиме инкогнито"
 
-msgid "Incognito Operator"
-msgstr "Оператор инкогнито"
-
 msgid "Increase Contrast"
 msgstr "Увеличить контраст"
 
@@ -8147,9 +8134,6 @@ msgstr "Большая"
 msgid "Last 3 months"
 msgstr "Последние 3 месяца"
 
-msgid "last 30 days"
-msgstr "за последние 30 дней"
-
 msgid "Last 4 weeks"
 msgstr "Последние 4 недели"
 
@@ -8235,9 +8219,6 @@ msgstr "Раскладка"
 
 msgid "Lead"
 msgstr "Руководитель"
-
-msgid "Leaderboard settings"
-msgstr "Настройки рейтинга"
 
 msgid "Leaf"
 msgstr "Лист"
@@ -9215,9 +9196,6 @@ msgstr "Мои ключевые слова"
 msgid "My Tasks"
 msgstr "Мои задачи"
 
-msgid "Mystery Machinist"
-msgstr "Загадочный станочник"
-
 msgid "Name"
 msgstr "Название"
 
@@ -9245,9 +9223,6 @@ msgstr "Имя обновлено!"
 
 msgid "Name, email, or team"
 msgstr "Имя, email или команда"
-
-msgid "Nameless Foreman"
-msgstr "Безымянный бригадир"
 
 msgid "Namespace new branches for this project. Defaults to the host-wide Git setting."
 msgstr "Пространство имён для новых веток этого проекта. По умолчанию берётся общая настройка Git на хосте."
@@ -9516,6 +9491,9 @@ msgstr "На этом хосте нет входов {0}. Войдите, и д�
 
 msgid "No access to this host"
 msgstr "Нет доступа к этому хосту"
+
+msgid "No accounts are logged in to this 9Router."
+msgstr "В этом 9Router нет вошедших аккаунтов."
 
 msgid "No active host"
 msgstr "Нет активного хоста"
@@ -10175,9 +10153,6 @@ msgstr "Здесь пусто."
 msgid "Nothing needs a retry"
 msgstr "Повторять нечего"
 
-msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
-msgstr "За последние 30 дней ещё ничего не опубликовано. Ваше место появится, как только синхронизируется использование с этой машины; публикация как <0>{handle}</0>."
-
 msgid "Nothing to open yet. Send a message first."
 msgstr "Пока нечего открывать. Сначала отправьте сообщение."
 
@@ -10229,10 +10204,6 @@ msgstr "Нумерованный список"
 
 msgid "Objects"
 msgstr "Предметы"
-
-#. placeholder {0}: formatNumber(participants)
-msgid "of {0}"
-msgstr "из {0}"
 
 msgid "Off"
 msgstr "Выкл."
@@ -10672,9 +10643,6 @@ msgstr "Открыть задачу на GitHub"
 msgid "Open issue in Linear"
 msgstr "Открыть задачу в Linear"
 
-msgid "Open leaderboard"
-msgstr "Открыть рейтинг"
-
 msgid "Open link"
 msgstr "Открыть ссылку"
 
@@ -10839,9 +10807,6 @@ msgstr "Открытие в интерфейсе чата…"
 msgid "Opening pages"
 msgstr "Открытие страниц"
 
-msgid "Operator"
-msgstr "Оператор"
-
 msgid "Option shortcuts may prevent typing special characters"
 msgstr "Сочетания с Option могут мешать вводу специальных символов"
 
@@ -10961,6 +10926,9 @@ msgstr "Organon не хранит учётные данные {label} и не д
 
 msgid "Organon hooks"
 msgstr "Хуки Organon"
+
+msgid "Organon logs in to this 9Router's dashboard to read the quota of the accounts in it. The password is kept in this Mac's keychain and sent only to this address."
+msgstr "Organon входит в панель этого 9Router, чтобы прочитать квоты его аккаунтов. Пароль хранится в связке ключей этого Mac и отправляется только на этот адрес."
 
 msgid "Organon may sign you back in after restart. Please try signing out again."
 msgstr "Organon может снова выполнить вход после перезапуска. Попробуйте выйти ещё раз."
@@ -11245,9 +11213,6 @@ msgstr "Личный тариф"
 msgid "Personal to you"
 msgstr "Только для вас"
 
-msgid "Phantom Forklift"
-msgstr "Призрачный погрузчик"
-
 msgid "Pick a different element"
 msgstr "Выбрать другой элемент"
 
@@ -11336,9 +11301,6 @@ msgstr "Тарифы"
 
 msgid "Plant Floor"
 msgstr "Цех"
-
-msgid "Plant Manager"
-msgstr "Начальник цеха"
 
 msgid "Platform"
 msgstr "Платформа"
@@ -12013,9 +11975,6 @@ msgstr "Красный"
 msgid "Red/Green (Protanopia)"
 msgstr "Красный/зелёный (протанопия)"
 
-msgid "Redacted Riveter"
-msgstr "Засекреченный клепальщик"
-
 msgid "Redirecting..."
 msgstr "Перенаправление..."
 
@@ -12030,6 +11989,9 @@ msgstr "Ref {ref} · Путь {path}"
 
 msgid "Refresh"
 msgstr "Обновить"
+
+msgid "Refresh 9Router usage"
+msgstr "Обновить использование 9Router"
 
 msgid "Refresh GitHub issues"
 msgstr "Обновить задачи GitHub"
@@ -12774,9 +12736,6 @@ msgstr "Показать в Finder"
 msgid "Reveal in sidebar"
 msgstr "Показать в боковой панели"
 
-msgid "Reveal my rank"
-msgstr "Показать моё место"
-
 msgid "Review"
 msgstr "Ревью"
 
@@ -13112,6 +13071,9 @@ msgstr "Сохранено для новых сессий Claude"
 msgid "Saved to Downloads"
 msgstr "Сохранено в «Загрузки»"
 
+msgid "Saved, leave empty to keep"
+msgstr "Сохранён, оставьте пустым, чтобы не менять"
+
 msgid "Saver"
 msgstr "Экономия"
 
@@ -13365,9 +13327,6 @@ msgstr "Поиск"
 msgid "Seats removed mid-cycle stay active until {0}."
 msgstr "Места, удалённые в середине периода, остаются активными до {0}."
 
-msgid "Secret Shift Lead"
-msgstr "Тайный начальник смены"
-
 msgid "Sections"
 msgstr "Разделы"
 
@@ -13376,9 +13335,6 @@ msgstr "Безопасность"
 
 msgid "See what it can do"
 msgstr "Посмотрите, что он умеет"
-
-msgid "See where your last 30 days land on the public leaderboard. Token counts and model names only, no repo names, file paths or prompts."
-msgstr "Посмотрите, какое место ваши последние 30 дней занимают в публичном рейтинге. Только количество токенов и названия моделей — без имён репозиториев, путей к файлам и промптов."
 
 #. placeholder {0}: automation.name
 msgid "Select {0}"
@@ -16102,9 +16058,6 @@ msgstr "Неизвестный проект"
 msgid "Unknown user"
 msgstr "Неизвестный пользователь"
 
-msgid "Unknown Welder"
-msgstr "Неизвестный сварщик"
-
 msgid "Unknown workspace"
 msgstr "Неизвестная рабочая область"
 
@@ -16770,9 +16723,6 @@ msgstr "Куда ведут значки обнаруженных портов �
 msgid "Where did you hear about Organon?"
 msgstr "Где вы узнали о Organon?"
 
-msgid "Where do you rank?"
-msgstr "Какое у вас место?"
-
 msgid "Where the repository and new worktrees live on this host."
 msgstr "Где на этом хосте находятся репозиторий и новые worktree."
 
@@ -17092,9 +17042,6 @@ msgstr "Вы собираетесь сменить свою роль с {current
 msgid "You're all set!"
 msgstr "Всё готово!"
 
-msgid "You're on the leaderboard, but not ranked yet"
-msgstr "Вы в рейтинге, но место пока не определено"
-
 msgid "You're one of our most active users. Come help us build it."
 msgstr "Вы один из самых активных пользователей. Приходите строить его вместе с нами."
 
@@ -17194,9 +17141,6 @@ msgstr "Ваш план перейдёт на {planName} {startDate}. Сегод
 msgid "Your prompt"
 msgstr "Ваш промпт"
 
-msgid "Your rank"
-msgstr "Ваше место"
-
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Подписка будет пересчитана соответственно."
 
@@ -17205,9 +17149,6 @@ msgstr "Сессии терминала не будут прерваны."
 
 msgid "Your terminals restarted"
 msgstr "Ваши терминалы перезапущены"
-
-msgid "Your tokens"
-msgstr "Ваши токены"
 
 msgid "Your v1 projects and workspaces are moving to the new Organon. They appear in the sidebar as each one is ready."
 msgstr "Ваши проекты и рабочие пространства из v1 переносятся в новый Organon. Они появляются на боковой панели по мере готовности."

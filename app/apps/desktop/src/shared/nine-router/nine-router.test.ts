@@ -45,13 +45,25 @@ describe("9Router", () => {
 		expect(normalizeNineRouterSettings(undefined)).toEqual({
 			autoStart: true,
 			providerAdded: false,
+			serverUrl: "http://127.0.0.1:20128",
 		});
 		expect(
-			normalizeNineRouterSettings({ autoStart: false, providerAdded: true }),
-		).toEqual({ autoStart: false, providerAdded: true });
-		expect(normalizeNineRouterSettings({ autoStart: "yes" })).toEqual({
+			normalizeNineRouterSettings({
+				autoStart: false,
+				providerAdded: true,
+				serverUrl: "https://9r.example.com/",
+			}),
+		).toEqual({
+			autoStart: false,
+			providerAdded: true,
+			serverUrl: "https://9r.example.com",
+		});
+		expect(
+			normalizeNineRouterSettings({ autoStart: "yes", serverUrl: "ftp://x" }),
+		).toEqual({
 			autoStart: true,
 			providerAdded: false,
+			serverUrl: "http://127.0.0.1:20128",
 		});
 	});
 });
