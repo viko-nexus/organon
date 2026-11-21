@@ -75,6 +75,9 @@ msgstr "(upraveno)"
 msgid "(no output)"
 msgstr "(žádný výstup)"
 
+msgid "(no subject)"
+msgstr "(bez předmětu)"
+
 msgid "(you)"
 msgstr "(vy)"
 
@@ -646,6 +649,9 @@ msgstr "{behindCount, plural, one {Zaostává za main o # commit, je potřeba re
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {Změny · # soubor} few {Změny · # soubory} many {Změny · # souboru} other {Změny · # souborů}}"
 
+msgid "{checkedCount} selected"
+msgstr "Vybráno: {checkedCount}"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {Zavřen # port} few {Zavřeny # porty} many {Zavřeno # portu} other {Zavřeno # portů}}"
 
@@ -873,8 +879,17 @@ msgstr "{label} je aktivní"
 msgid "{label} is set to manual"
 msgstr "{label} nyní používá ruční přihlášení"
 
+msgid "{label} port"
+msgstr "Port {label}"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Využitá kvóta {label}: {summary}. Otevřít nastavení využití"
+
+msgid "{label} server"
+msgstr "Server {label}"
+
+msgid "{label} uses SSL"
+msgstr "{label} používá SSL"
 
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# řádek} few {# řádky} many {# řádku} other {# řádků}}"
@@ -1025,6 +1040,9 @@ msgstr "{previewSize} px · výška řádku {0}"
 msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
 msgstr "{providerLabel} zatím nemůže spouštět agenty. Organon spouští agenta jen u poskytovatele, který zachová jeho personu, dovednosti a pravidla schvalování."
 
+msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
+msgstr "{providerName} vyžaduje heslo aplikace, ne vaše běžné heslo. <0>Jak ho vytvořit</0>"
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · cíl {base}"
 
@@ -1070,6 +1088,9 @@ msgstr "{started, plural, one {Spuštěna # automatizace} few {Spuštěny # auto
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# subagent běží} few {# subagenti běží} many {# subagenta běží} other {# subagentů běží}}"
+
+msgid "{subject} (and {more} more)"
+msgstr "{subject} (a dalších {more})"
 
 msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
 msgstr "{teardownFailureCount, plural, one {„Přesto smazat“ přeskočí teardown skript u dotčeného pracovního prostoru.} few {„Přesto smazat“ přeskočí teardown skript u dotčených pracovních prostorů.} many {„Přesto smazat“ přeskočí teardown skript u dotčených pracovních prostorů.} other {„Přesto smazat“ přeskočí teardown skript u dotčených pracovních prostorů.}}"
@@ -1262,6 +1283,9 @@ msgstr "1 cookie · zapomenout tento web"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 soubor přesahuje {limit} a nebyl přidán"
+
+msgid "16 letters. Spaces do not matter."
+msgstr "16 písmen. Na mezerách nezáleží."
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -1518,6 +1542,9 @@ msgstr "Přidat účet v nastavení využití"
 msgid "add an agent"
 msgstr "přidat agenta"
 
+msgid "Add an email account"
+msgstr "Přidat e-mailový účet"
+
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "Před vytvořením cloudového pracovního prostoru přidejte prostředí v Nastavení"
 
@@ -1556,6 +1583,9 @@ msgstr "Přidat soubory, aplikace a další"
 
 msgid "Add files, apps, and more (@)"
 msgstr "Přidat soubory, aplikace a další (@)"
+
+msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
+msgstr "Přidejte Gmail, Yahoo nebo e-mail na vlastní doméně. Organon kontroluje novou poštu na pozadí, aniž by držel otevřenou webovou stránku."
 
 msgid "Add instructions"
 msgstr "Přidat pokyny"
@@ -1864,8 +1894,14 @@ msgstr "Vše v aktuální kartě"
 msgid "All in current tab (split panes)"
 msgstr "Vše v aktuální kartě (rozdělené panely)"
 
+msgid "All inboxes"
+msgstr "Všechny doručené"
+
 msgid "All labels"
 msgstr "Všechny štítky"
+
+msgid "All mail"
+msgstr "Všechna pošta"
 
 msgid "All messages"
 msgstr "Všechny zprávy"
@@ -2007,6 +2043,9 @@ msgstr "Také {user} se znovu připojil(a)."
 
 msgid "Always on"
 msgstr "Vždy zapnuto"
+
+msgid "Always show images"
+msgstr "Vždy zobrazovat obrázky"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Agent tady stále pracuje. Zkuste to znovu, zastavíme ho a přesuneme."
@@ -2193,6 +2232,9 @@ msgstr "Jazyk aplikace"
 msgid "App display language. Auto follows your system language."
 msgstr "Jazyk aplikace. Automatický režim se řídí jazykem systému."
 
+msgid "App password"
+msgstr "Heslo aplikace"
+
 msgid "App path"
 msgstr "Cesta k aplikaci"
 
@@ -2371,6 +2413,9 @@ msgstr "Řešitel"
 
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "Nejvýše {AUTO_TOPUP_MONTHLY_LIMIT} dobití měsíčně, tedy až {monthlyMax} měsíčně."
+
+msgid "Attach"
+msgstr "Připojit"
 
 msgid "Attach files"
 msgstr "Přiložit soubory"
@@ -2933,6 +2978,12 @@ msgstr "Kategorie"
 msgid "Caution"
 msgstr "Pozor"
 
+msgid "Cc"
+msgstr "Kopie"
+
+msgid "Cc:"
+msgstr "Kopie:"
+
 msgid "Certificate Authority Invalid"
 msgstr "Neplatná certifikační autorita"
 
@@ -2972,6 +3023,9 @@ msgstr "Změnit logo organizace"
 msgid "Change organization slug"
 msgstr "Změnit slug organizace"
 
+msgid "Change password"
+msgstr "Změnit heslo"
+
 msgid "Change preview"
 msgstr "Náhled změn"
 
@@ -2986,6 +3040,9 @@ msgstr "Změnit umístění projektu"
 
 msgid "Change role"
 msgstr "Změnit roli"
+
+msgid "Change servers"
+msgstr "Změnit servery"
 
 msgid "Change state"
 msgstr "Změnit stav"
@@ -3186,6 +3243,9 @@ msgstr "Vyberte složku"
 msgid "Choose a parent directory"
 msgstr "Vyberte nadřazený adresář"
 
+msgid "Choose a photo for {email}"
+msgstr "Vybrat fotku pro {email}"
+
 msgid "Choose a project from GitHub issues before opening an issue."
 msgstr "Než otevřete issue, vyberte projekt v sekci GitHub issues."
 
@@ -3212,6 +3272,9 @@ msgstr "Vyberte MCP servery pro tuto zprávu"
 
 msgid "Choose one"
 msgstr "Vyberte"
+
+msgid "Choose photo"
+msgstr "Vybrat fotku"
 
 msgid "Choose the model"
 msgstr "Vybrat model"
@@ -3276,6 +3339,9 @@ msgstr "Zrušit filtr"
 
 msgid "Clear filters"
 msgstr "Zrušit filtry"
+
+msgid "Clear formatting"
+msgstr "Vymazat formátování"
 
 msgid "Clear history"
 msgstr "Vymazat historii"
@@ -4255,6 +4321,9 @@ msgstr "K ploše se nepodařilo připojit."
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Nepodařilo se spojit s hostitelem a zahájit aktualizaci. Zkontrolujte, že je online, a zkuste to znovu."
 
+msgid "Could not reach the mail server."
+msgstr "Poštovní server je nedostupný."
+
 msgid "Could not reach the provider. Try again."
 msgstr "Poskytovatele se nepodařilo kontaktovat. Zkuste to znovu."
 
@@ -5031,6 +5100,9 @@ msgstr "Datum"
 msgid "Date created"
 msgstr "Datum vytvoření"
 
+msgid "Date: {when}"
+msgstr "Datum: {when}"
+
 msgid "Day"
 msgstr "Den"
 
@@ -5806,8 +5878,17 @@ msgstr "Zvýšené využití"
 msgid "Email"
 msgstr "E-mail"
 
+msgid "Email accounts"
+msgstr "E-mailové účty"
+
+msgid "Email address"
+msgstr "E-mailová adresa"
+
 msgid "Email hidden"
 msgstr "E-mail skrytý"
+
+msgid "Email over IMAP and SMTP. Gmail and Yahoo need an app password; email on your own domain uses its usual password."
+msgstr "E-mail přes IMAP a SMTP. Gmail a Yahoo vyžadují heslo aplikace, e-mail na vlastní doméně používá běžné heslo."
 
 msgid "Email received in Gmail"
 msgstr "Přijat e-mail v Gmailu"
@@ -5871,6 +5952,9 @@ msgstr "Zadejte celé číslo od {minHours} do {maxHours} GB-hodin."
 
 msgid "Enter new value"
 msgstr "Zadejte novou hodnotu"
+
+msgid "Enter the servers from your email provider's settings page."
+msgstr "Zadejte servery ze stránky nastavení vašeho poskytovatele e-mailu."
 
 msgid "Enter this code on the page we opened:"
 msgstr "Zadejte tento kód na stránce, kterou jsme otevřeli:"
@@ -6855,6 +6939,15 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Přesměrovat"
 
+msgid "Forwarded email, added below your message"
+msgstr "Přeposlaný e-mail, přidá se pod vaši zprávu"
+
+msgid "Forwarded message"
+msgstr "Přeposlaná zpráva"
+
+msgid "Found {providerName}."
+msgstr "Nalezeno: {providerName}."
+
 msgid "Free"
 msgstr "Free"
 
@@ -6890,6 +6983,9 @@ msgstr "Podle snímků worktree před tímto tahem a po něm. Současně tu prac
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "Podle snímků worktree před tímto tahem a po něm. Současně tu pracoval jiný chat, takže tento seznam obsahuje jen soubory, které tento chat upravil svými nástroji pro soubory. Ostatní změny jsou uvedeny zvlášť."
+
+msgid "From: {sender}"
+msgstr "Od: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "Front matter je skrytý. Pro úpravy přepněte na Markdown"
@@ -7071,6 +7167,9 @@ msgstr "Dejte své organizaci vlastní pluginy z repozitáře na GitHubu. U kaž
 msgid "Globe"
 msgstr "Zeměkoule"
 
+msgid "Gmail, Yahoo and email on your own domain work with your email address and a password."
+msgstr "Gmail, Yahoo a e-mail na vlastní doméně fungují s vaší e-mailovou adresou a heslem."
+
 msgid "Go back home"
 msgstr "Zpět na úvod"
 
@@ -7239,6 +7338,9 @@ msgstr "Skrýt log"
 
 msgid "Hide panel"
 msgstr "Skrýt panel"
+
+msgid "Hide password"
+msgstr "Skrýt heslo"
 
 msgid "Hide pull request list"
 msgstr "Skrýt seznam pull requestů"
@@ -7458,6 +7560,9 @@ msgstr "Náhled obrázku {0}. Přibližujte klávesami plus a minus, posouvejte 
 msgid "Images"
 msgstr "Obrázky"
 
+msgid "Images from the internet are hidden, so the sender cannot see that you opened this."
+msgstr "Obrázky z internetu jsou skryté, takže odesílatel nevidí, že jste zprávu otevřeli."
+
 msgid "Import"
 msgstr "Importovat"
 
@@ -7597,6 +7702,9 @@ msgstr "Ve frontě slučování. GitHub ho sloučí, až přijde na řadu."
 
 msgid "In your next chat"
 msgstr "V příštím chatu"
+
+msgid "Inbox"
+msgstr "Doručené"
 
 msgid "Include a preview of the message"
 msgstr "Zobrazit náhled zprávy"
@@ -8273,6 +8381,9 @@ msgstr "Odkaz"
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "Klonování zapnete tím, že k projektu nejprve propojíte GitHub repozitář."
 
+msgid "Link address"
+msgstr "Adresa odkazu"
+
 msgid "Link by Stripe"
 msgstr "Link by Stripe"
 
@@ -8334,6 +8445,9 @@ msgstr "načíst nastavení agenta"
 
 msgid "Load diff"
 msgstr "Načíst diff"
+
+msgid "Load images in emails"
+msgstr "Načítat obrázky v e-mailech"
 
 msgid "Load more"
 msgstr "Načíst další"
@@ -8517,6 +8631,15 @@ msgstr "Velikost stroje"
 msgid "macros"
 msgstr "makra"
 
+msgid "Mail"
+msgstr "Pošta"
+
+msgid "Mail folders"
+msgstr "Poštovní složky"
+
+msgid "Mail, {mailUnread} unread"
+msgstr "Pošta, nepřečtené: {mailUnread}"
+
 msgid "Main"
 msgstr "Hlavní"
 
@@ -8621,6 +8744,9 @@ msgstr "Označit jako přečtené"
 
 msgid "Mark as Read"
 msgstr "Označit jako přečtené"
+
+msgid "Mark as unread"
+msgstr "Označit jako nepřečtené"
 
 msgid "Mark as Unread"
 msgstr "Označit jako nepřečtené"
@@ -8799,6 +8925,9 @@ msgstr "Slučování stacku…"
 
 msgid "Merging…"
 msgstr "Slučování…"
+
+msgid "Message"
+msgstr "Zpráva"
 
 msgid "Message {name}"
 msgstr "Napsat {name}"
@@ -9161,6 +9290,9 @@ msgstr "Nové relace agentů"
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Nové relace agentů se spustí v chatu místo v terminálu. Každou relaci můžete přepnout v jejím menu."
 
+msgid "New app password"
+msgstr "Nové heslo aplikace"
+
 msgid "New automation"
 msgstr "Nová automatizace"
 
@@ -9175,6 +9307,9 @@ msgstr "Nový chat"
 
 msgid "New Chat"
 msgstr "Nový chat"
+
+msgid "New email"
+msgstr "Nový e-mail"
 
 msgid "New environment"
 msgstr "Nové prostředí"
@@ -9206,6 +9341,9 @@ msgstr "Nová skupina…"
 msgid "New issue"
 msgstr "Nová issue"
 
+msgid "New mail notifications"
+msgstr "Oznámení o nové poště"
+
 msgid "New message"
 msgstr "Nová zpráva"
 
@@ -9214,6 +9352,9 @@ msgstr "Nové zprávy"
 
 msgid "New page"
 msgstr "Nová stránka"
+
+msgid "New password"
+msgstr "Nové heslo"
 
 msgid "New people get an email invite to {organizationName}. They see this once they join."
 msgstr "Noví lidé dostanou e-mailem pozvánku do {organizationName}. Uvidí to, jakmile se připojí."
@@ -9278,6 +9419,9 @@ msgstr "Novější než tato aplikace"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "Novější než tato aplikace. Vše funguje; aktualizujte aplikaci, aby verze odpovídaly."
 
+msgid "Newest first"
+msgstr "Nejnovější první"
+
 msgid "Next"
 msgstr "Další"
 
@@ -9333,6 +9477,9 @@ msgstr "Na tomto hostu nejsou žádná přihlášení {0}. Přihlaste se a využ
 
 msgid "No access to this host"
 msgstr "K tomuto hostu nemáte přístup"
+
+msgid "No accounts yet."
+msgstr "Zatím žádné účty."
 
 msgid "No active host"
 msgstr "Žádný aktivní host"
@@ -9567,6 +9714,12 @@ msgstr "žádná přihlášení"
 
 msgid "No longer in source"
 msgstr "Už není ve zdroji"
+
+msgid "No mail here."
+msgstr "Žádná pošta."
+
+msgid "No mail matches."
+msgstr "Žádná pošta neodpovídá."
 
 msgid "No match"
 msgstr "Žádná shoda"
@@ -10045,6 +10198,9 @@ msgstr "z {0}"
 msgid "Off"
 msgstr "Vypnuto"
 
+msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
+msgstr "Ve výchozím stavu vypnuto: obrázky z internetu mohou odesílateli prozradit, že jste e-mail otevřeli. U každého e-mailu je můžete zobrazit."
+
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Vypnuto. Koupí další GB-hodiny, když docházejí."
 
@@ -10060,11 +10216,17 @@ msgstr "offline"
 msgid "Offline"
 msgstr "Offline"
 
+msgid "Oldest first"
+msgstr "Nejstarší první"
+
 msgid "On"
 msgstr "Zapnuto"
 
 msgid "on {offScopeHostName}, won't run here"
 msgstr "na {offScopeHostName}, tady nepoběží"
+
+msgid "On {when}, {sender} wrote:"
+msgstr "Dne {when} napsal(a) {sender}:"
 
 msgid "On a date"
 msgstr "K datu"
@@ -10743,6 +10905,9 @@ msgstr "CPU Organon · posledních 5 min"
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon nemá oprávnění ke čtení „{name}“."
 
+msgid "Organon forgets this account and its saved password. Your email stays on the server."
+msgstr "Organon zapomene tento účet a jeho uložené heslo. Vaše pošta zůstane na serveru."
+
 msgid "Organon GitHub App"
 msgstr "Organon GitHub App"
 
@@ -10926,6 +11091,9 @@ msgstr "Předejte rozvrh uvnitř triggers jako trigger typu schedule, ne jako rr
 
 msgid "Passed"
 msgstr "Prošlo"
+
+msgid "Password"
+msgstr "Heslo"
 
 msgid "Paste"
 msgstr "Vložit"
@@ -11628,6 +11796,9 @@ msgstr "Nejprve zdrojový prohlížeč ukončete, aby se jeho přihlášení ulo
 msgid "Quote"
 msgstr "Citace"
 
+msgid "Quoted email, added below your message"
+msgstr "Citovaný e-mail, přidá se pod vaši zprávu"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -11933,6 +12104,7 @@ msgstr "Vzdálený pracovní prostor: zařízení offline"
 msgid "Remove"
 msgstr "Odebrat"
 
+#. placeholder {0}: attachment.filename
 #. placeholder {0}: member.name
 #. placeholder {0}: source.repo
 msgid "Remove {0}"
@@ -11940,6 +12112,9 @@ msgstr "Odebrat {0}"
 
 msgid "Remove {defaultName}?"
 msgstr "Odebrat {defaultName}?"
+
+msgid "Remove {email}?"
+msgstr "Odebrat {email}?"
 
 msgid "Remove {label}"
 msgstr "Odebrat {label}"
@@ -12012,6 +12187,9 @@ msgstr "Odebrat zmínku {path}"
 
 msgid "Remove pasted text"
 msgstr "Odebrat vložený text"
+
+msgid "Remove photo"
+msgstr "Odebrat fotku"
 
 msgid "Remove PR Link"
 msgstr "Odebrat propojení s PR"
@@ -12182,6 +12360,9 @@ msgstr "Odpověděl(a) na vaši přímou zprávu"
 
 msgid "Reply"
 msgstr "Odpovědět"
+
+msgid "Reply all"
+msgstr "Odpovědět všem"
 
 msgid "Reply in thread"
 msgstr "Odpovědět ve vlákně"
@@ -13028,6 +13209,9 @@ msgstr "Hledat v Linearu"
 msgid "Search Linear…"
 msgstr "Hledat v Linearu…"
 
+msgid "Search mail"
+msgstr "Hledat v poště"
+
 msgid "Search MCP servers…"
 msgstr "Hledat MCP servery…"
 
@@ -13188,6 +13372,9 @@ msgstr "Vyberte agenta"
 msgid "Select an editor from the dropdown"
 msgstr "Vyberte editor z nabídky"
 
+msgid "Select an email to read it here."
+msgstr "Vyberte e-mail, který si zde chcete přečíst."
+
 msgid "Select base branch…"
 msgstr "Vyberte základní větev…"
 
@@ -13205,6 +13392,9 @@ msgstr "Vyberte výchozí umístění worktree"
 
 msgid "Select Directory"
 msgstr "Vyberte adresář"
+
+msgid "Select email from {sender}"
+msgstr "Vybrat e-mail od {sender}"
 
 msgid "Select environment"
 msgstr "Vybrat prostředí"
@@ -13307,6 +13497,15 @@ msgstr "Odeslat odpověď"
 
 msgid "Send to agent"
 msgstr "Odeslat agentovi"
+
+msgid "Sender A–Z"
+msgstr "Odesílatel A–Z"
+
+msgid "Sender name"
+msgstr "Jméno odesílatele"
+
+msgid "Sender name for {email}"
+msgstr "Jméno odesílatele pro {email}"
 
 msgid "Sending..."
 msgstr "Odesílám..."
@@ -13595,6 +13794,9 @@ msgstr "Zobrazit strom souborů"
 msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
 msgstr "Zobrazit dole v postranním panelu, kolik kvóty každý poskytovatel modelů využil"
 
+msgid "Show images"
+msgstr "Zobrazit obrázky"
+
 msgid "Show in bar"
 msgstr "Zobrazit v liště"
 
@@ -13619,6 +13821,9 @@ msgstr "Zobrazit méně"
 msgid "Show link menu"
 msgstr "Zobrazit nabídku odkazu"
 
+msgid "Show Mail in the sidebar"
+msgstr "Zobrazit Poštu v postranním panelu"
+
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Ukaž mi, co umí Organon CLI. Spusť `organon --help` a `organon schema` pro přehled příkazů a pak vyzkoušej několik příkazů jen pro čtení na mém účtu: `organon workspaces list`, `organon tasks list`, `organon automations list` a `organon hosts list`. Shrň zjištění a navrhni tři způsoby, jak CLI používat nebo skriptovat v mém pracovním postupu. Nic nevytvářej, neměň ani nemaž."
 
@@ -13636,6 +13841,9 @@ msgstr "Zobrazit na postranním panelu"
 
 msgid "Show open items"
 msgstr "Zobrazit otevřené položky"
+
+msgid "Show password"
+msgstr "Zobrazit heslo"
 
 msgid "Show pull request list"
 msgstr "Zobrazit seznam pull requestů"
@@ -13660,6 +13868,9 @@ msgstr "Zobrazit lištu skriptů"
 
 msgid "Show sender and message text"
 msgstr "Zobrazit odesílatele a text zprávy"
+
+msgid "Show sender and subject"
+msgstr "Zobrazit odesílatele a předmět"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Zobrazovat stav a posílat oznámení pro tohoto agenta."
@@ -13765,6 +13976,12 @@ msgstr "Přihlášení vypršelo. Spusťte"
 
 msgid "Sign-in failed"
 msgstr "Přihlášení selhalo"
+
+msgid "Sign-in name"
+msgstr "Přihlašovací jméno"
+
+msgid "Sign-in name, if it is not the email address"
+msgstr "Přihlašovací jméno, pokud to není e-mailová adresa"
 
 msgid "Signed in to ChatGPT"
 msgstr "Přihlášeno do ChatGPT"
@@ -14285,8 +14502,14 @@ msgstr "Subagenti"
 msgid "Subagents · {count}"
 msgstr "Subagenti · {count}"
 
+msgid "Subject"
+msgstr "Předmět"
+
 msgid "Subject contains..."
 msgstr "Předmět obsahuje..."
+
+msgid "Subject: {subject}"
+msgstr "Předmět: {subject}"
 
 msgid "Submit"
 msgstr "Odeslat"
@@ -14657,6 +14880,9 @@ msgstr "Terminály restartovány"
 msgid "Text"
 msgstr "Text"
 
+msgid "Text color"
+msgstr "Barva textu"
+
 msgid "Text Size"
 msgstr "Velikost textu"
 
@@ -14851,6 +15077,9 @@ msgstr "Místní host service neběží, takže pracovní prostor nemá na tomto
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Místní host service právě naběhla. Připojuji se k ní."
 
+msgid "The mail server refused the saved password. Update it in Settings › Mail."
+msgstr "Poštovní server odmítl uložené heslo. Změňte ho v Nastavení › Pošta."
+
 msgid "The model declined to continue"
 msgstr "Model odmítl pokračovat"
 
@@ -14933,6 +15162,15 @@ msgstr "Kontext vybraného prvku je příliš velký na odeslání"
 
 msgid "The server could not be found"
 msgstr "Server se nepodařilo najít"
+
+msgid "The server refused the email or password."
+msgstr "Server odmítl e-mail nebo heslo."
+
+msgid "The server refused the password. This provider needs an app password, not your usual password."
+msgstr "Server odmítl heslo. Tento poskytovatel vyžaduje heslo aplikace, ne vaše běžné heslo."
+
+msgid "The server refused this password."
+msgstr "Server toto heslo odmítl."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "Přihlašovací odkaz byl neúplný. Zkuste to prosím znovu."
@@ -15108,6 +15346,9 @@ msgstr "Hostitel tohoto zařízení neběží"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Tento adresář neexistuje. Terminálový skript se vrátí ke kořeni pracovního prostoru."
+
+msgid "This email is no longer there."
+msgstr "Tento e-mail už neexistuje."
 
 msgid "This environment has no repositories. Create an environment with repositories in Settings, then start the workspace from it"
 msgstr "Toto prostředí nemá žádné repozitáře. V Nastavení vytvořte prostředí s repozitáři a pracovní prostor spusťte z něj"
@@ -15424,6 +15665,12 @@ msgstr "Chcete-li obnovit konverzaci s agentem, spusťte toto v její složce:"
 
 msgid "To resume another agent conversation, run this in its folder:"
 msgstr "Chcete-li obnovit jinou konverzaci s agentem, spusťte toto v její složce:"
+
+msgid "To:"
+msgstr "Komu:"
+
+msgid "To: {toList}"
+msgstr "Komu: {toList}"
 
 msgid "Today"
 msgstr "Dnes"
@@ -15835,8 +16082,14 @@ msgstr "Publikování zrušeno"
 msgid "Unpushed"
 msgstr "Neodesláno"
 
+msgid "Unread"
+msgstr "Nepřečtené"
+
 msgid "Unread count"
 msgstr "Počet nepřečtených"
+
+msgid "Unread first"
+msgstr "Nepřečtené první"
 
 msgid "Unresolve"
 msgstr "Zrušit vyřešení"
@@ -16633,6 +16886,9 @@ msgstr "Napište odpověď…"
 msgid "Write docs for the part everyone asks about…"
 msgstr "Napiš dokumentaci k části, na kterou se všichni ptají…"
 
+msgid "Write your message"
+msgstr "Napište zprávu"
+
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "Zápis"
@@ -16815,6 +17071,9 @@ msgstr "Vaše chaty hned vedle práce"
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Vaše cloudové pracovní prostory už k tomuto hostu nebudou mít přístup."
 
+msgid "Your email, next to your work"
+msgstr "Vaše pošta hned vedle práce"
+
 msgid "Your GitHub account"
 msgstr "Váš účet na GitHubu"
 
@@ -16833,6 +17092,9 @@ msgstr "Poskytovatel modelu zastavil tento požadavek, protože účet dosáhl l
 
 msgid "Your name"
 msgstr "Vaše jméno"
+
+msgid "Your name (optional)"
+msgstr "Vaše jméno (nepovinné)"
 
 msgid "Your name <0>(if we use your prompt, we'll credit you in the changelog)</0>"
 msgstr "Vaše jméno <0>(pokud váš prompt použijeme, uvedeme vás v changelogu)</0>"

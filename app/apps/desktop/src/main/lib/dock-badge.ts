@@ -1,18 +1,27 @@
 import { setBadgeCount } from "./dock-icon";
 
-/** The dock badge shows the app's own count plus unread Messages. */
+export type DockBadgeSource = "messages" | "mail";
+
+/** The dock badge shows the app's own count plus Messages and Mail. */
 export function createDockBadge(apply: (count: number, dot: boolean) => void) {
 	let base = { count: 0, dot: false };
-	let messages = { count: 0, dot: false };
-	const flush = () =>
-		apply(base.count + messages.count, base.dot || messages.dot);
+	const sources = new Map<DockBadgeSource, { count: number; dot: boolean }>();
+	const flush = () => {
+		let count = base.count;
+		let dot = base.dot;
+		for (const source of sources.values()) {
+			count += source.count;
+			dot ||= source.dot;
+		}
+		apply(count, dot);
+	};
 	return {
 		setBase(count: number, dot = false) {
 			base = { count, dot };
 			flush();
 		},
-		setMessages(count: number, dot: boolean) {
-			messages = { count, dot };
+		setSource(source: DockBadgeSource, count: number, dot: boolean) {
+			sources.set(source, { count, dot });
 			flush();
 		},
 	};

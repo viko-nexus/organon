@@ -75,6 +75,9 @@ msgstr "(diedit)"
 msgid "(no output)"
 msgstr "(tidak ada keluaran)"
 
+msgid "(no subject)"
+msgstr "(tanpa subjek)"
+
 msgid "(you)"
 msgstr "(Anda)"
 
@@ -646,6 +649,9 @@ msgstr "{behindCount, plural, one {Tertinggal # commit dari main, perlu rebase} 
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {Perubahan · # file} other {Perubahan · # file}}"
 
+msgid "{checkedCount} selected"
+msgstr "{checkedCount} dipilih"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {Menutup # port} other {Menutup # port}}"
 
@@ -873,8 +879,17 @@ msgstr "{label} aktif"
 msgid "{label} is set to manual"
 msgstr "{label} kini memakai login manual"
 
+msgid "{label} port"
+msgstr "Port {label}"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Kuota {label} terpakai: {summary}. Buka pengaturan penggunaan"
+
+msgid "{label} server"
+msgstr "Server {label}"
+
+msgid "{label} uses SSL"
+msgstr "{label} memakai SSL"
 
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# baris}}"
@@ -1025,6 +1040,9 @@ msgstr "{previewSize}px · tinggi baris {0}"
 msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
 msgstr "{providerLabel} belum bisa menjalankan agen. Organon hanya menjalankan agen di provider yang mempertahankan persona, skill, dan aturan persetujuannya."
 
+msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
+msgstr "{providerName} memerlukan app password, bukan password biasa Anda. <0>Cara membuatnya</0>"
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · ke {base}"
 
@@ -1070,6 +1088,9 @@ msgstr "{started, plural, one {# otomatisasi dimulai} other {# otomatisasi dimul
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, other {# subagen berjalan}}"
+
+msgid "{subject} (and {more} more)"
+msgstr "{subject} (dan {more} lainnya)"
 
 msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
 msgstr "{teardownFailureCount, plural, one {Tetap hapus akan melewati skrip teardown untuk workspace yang terdampak.} other {Tetap hapus akan melewati skrip teardown untuk workspace yang terdampak.}}"
@@ -1262,6 +1283,9 @@ msgstr "1 cookie · lupakan situs ini"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 file melebihi {limit} dan tidak ditambahkan"
+
+msgid "16 letters. Spaces do not matter."
+msgstr "16 huruf. Spasi tidak berpengaruh."
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -1518,6 +1542,9 @@ msgstr "Tambahkan akun di pengaturan penggunaan"
 msgid "add an agent"
 msgstr "menambah agen"
 
+msgid "Add an email account"
+msgstr "Tambahkan akun email"
+
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "Tambahkan environment di Pengaturan sebelum membuat workspace cloud"
 
@@ -1556,6 +1583,9 @@ msgstr "Tambah file, aplikasi, dan lainnya"
 
 msgid "Add files, apps, and more (@)"
 msgstr "Tambah file, aplikasi, dan lainnya (@)"
+
+msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
+msgstr "Tambahkan Gmail, Yahoo, atau email domain Anda sendiri. Organon memeriksa email baru di latar belakang tanpa membuka halaman web."
 
 msgid "Add instructions"
 msgstr "Tambahkan instruksi"
@@ -1864,8 +1894,14 @@ msgstr "Semua di tab saat ini"
 msgid "All in current tab (split panes)"
 msgstr "Semua di tab saat ini (panel terbagi)"
 
+msgid "All inboxes"
+msgstr "Semua kotak masuk"
+
 msgid "All labels"
 msgstr "Semua label"
+
+msgid "All mail"
+msgstr "Semua email"
 
 msgid "All messages"
 msgstr "Semua pesan"
@@ -2007,6 +2043,9 @@ msgstr "Selain itu, {user} bergabung kembali."
 
 msgid "Always on"
 msgstr "Selalu aktif"
+
+msgid "Always show images"
+msgstr "Selalu tampilkan gambar"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Seorang agen masih bekerja di sini. Coba lagi untuk menghentikannya dan memindahkan."
@@ -2193,6 +2232,9 @@ msgstr "Bahasa tampilan aplikasi"
 msgid "App display language. Auto follows your system language."
 msgstr "Bahasa tampilan aplikasi. Otomatis mengikuti bahasa sistem Anda."
 
+msgid "App password"
+msgstr "App password"
+
 msgid "App path"
 msgstr "Jalur aplikasi"
 
@@ -2371,6 +2413,9 @@ msgstr "Penerima tugas"
 
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "Paling banyak {AUTO_TOPUP_MONTHLY_LIMIT} kali isi ulang per bulan, jadi hingga {monthlyMax} per bulan."
+
+msgid "Attach"
+msgstr "Lampirkan"
 
 msgid "Attach files"
 msgstr "Lampirkan file"
@@ -2933,6 +2978,12 @@ msgstr "Kategori"
 msgid "Caution"
 msgstr "Perhatian"
 
+msgid "Cc"
+msgstr "Cc"
+
+msgid "Cc:"
+msgstr "Cc:"
+
 msgid "Certificate Authority Invalid"
 msgstr "Certificate Authority Tidak Valid"
 
@@ -2972,6 +3023,9 @@ msgstr "Ganti logo organisasi"
 msgid "Change organization slug"
 msgstr "Ubah slug organisasi"
 
+msgid "Change password"
+msgstr "Ganti password"
+
 msgid "Change preview"
 msgstr "Pratinjau perubahan"
 
@@ -2986,6 +3040,9 @@ msgstr "Ubah lokasi proyek"
 
 msgid "Change role"
 msgstr "Ubah peran"
+
+msgid "Change servers"
+msgstr "Ubah server"
 
 msgid "Change state"
 msgstr "Ubah status"
@@ -3186,6 +3243,9 @@ msgstr "Pilih folder"
 msgid "Choose a parent directory"
 msgstr "Pilih direktori induk"
 
+msgid "Choose a photo for {email}"
+msgstr "Pilih foto untuk {email}"
+
 msgid "Choose a project from GitHub issues before opening an issue."
 msgstr "Pilih proyek dari issue GitHub sebelum membuka sebuah issue."
 
@@ -3212,6 +3272,9 @@ msgstr "Pilih server MCP untuk pesan ini"
 
 msgid "Choose one"
 msgstr "Pilih salah satu"
+
+msgid "Choose photo"
+msgstr "Pilih foto"
 
 msgid "Choose the model"
 msgstr "Pilih model"
@@ -3276,6 +3339,9 @@ msgstr "Hapus filter"
 
 msgid "Clear filters"
 msgstr "Bersihkan filter"
+
+msgid "Clear formatting"
+msgstr "Hapus format"
 
 msgid "Clear history"
 msgstr "Bersihkan riwayat"
@@ -4255,6 +4321,9 @@ msgstr "Tidak dapat menjangkau desktop."
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Tidak dapat menjangkau host untuk memulai pembaruan. Pastikan host online lalu coba lagi."
 
+msgid "Could not reach the mail server."
+msgstr "Tidak dapat menghubungi server email."
+
 msgid "Could not reach the provider. Try again."
 msgstr "Tidak bisa menghubungi penyedia. Coba lagi."
 
@@ -5031,6 +5100,9 @@ msgstr "Tanggal"
 msgid "Date created"
 msgstr "Tanggal dibuat"
 
+msgid "Date: {when}"
+msgstr "Tanggal: {when}"
+
 msgid "Day"
 msgstr "Hari"
 
@@ -5806,8 +5878,17 @@ msgstr "Penggunaan meningkat"
 msgid "Email"
 msgstr "Email"
 
+msgid "Email accounts"
+msgstr "Akun email"
+
+msgid "Email address"
+msgstr "Alamat email"
+
 msgid "Email hidden"
 msgstr "Email disembunyikan"
+
+msgid "Email over IMAP and SMTP. Gmail and Yahoo need an app password; email on your own domain uses its usual password."
+msgstr "Email lewat IMAP dan SMTP. Gmail dan Yahoo memerlukan app password; email domain sendiri memakai password biasanya."
 
 msgid "Email received in Gmail"
 msgstr "Email diterima di Gmail"
@@ -5871,6 +5952,9 @@ msgstr "Masukkan bilangan bulat dari {minHours} sampai {maxHours} GB-jam."
 
 msgid "Enter new value"
 msgstr "Masukkan nilai baru"
+
+msgid "Enter the servers from your email provider's settings page."
+msgstr "Masukkan server dari halaman pengaturan penyedia email Anda."
 
 msgid "Enter this code on the page we opened:"
 msgstr "Masukkan kode ini di halaman yang kami buka:"
@@ -6855,6 +6939,15 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Teruskan"
 
+msgid "Forwarded email, added below your message"
+msgstr "Email yang diteruskan, ditambahkan di bawah pesan Anda"
+
+msgid "Forwarded message"
+msgstr "Pesan yang diteruskan"
+
+msgid "Found {providerName}."
+msgstr "{providerName} terdeteksi."
+
 msgid "Free"
 msgstr "Gratis"
 
@@ -6890,6 +6983,9 @@ msgstr "Dari snapshot worktree sebelum dan sesudah giliran ini. Chat lain bekerj
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "Dari snapshot worktree sebelum dan sesudah giliran ini. Chat lain bekerja di sini pada saat yang sama, jadi daftar ini hanya berisi file yang diedit chat ini dengan alat filenya. Perubahan lain dicantumkan terpisah."
+
+msgid "From: {sender}"
+msgstr "Dari: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "Front matter disembunyikan. Beralih ke Markdown untuk mengeditnya"
@@ -7071,6 +7167,9 @@ msgstr "Berikan organisasi Anda plugin sendiri dari repositori GitHub. Anda memi
 msgid "Globe"
 msgstr "Globe"
 
+msgid "Gmail, Yahoo and email on your own domain work with your email address and a password."
+msgstr "Gmail, Yahoo, dan email domain sendiri cukup dengan alamat email dan password."
+
 msgid "Go back home"
 msgstr "Kembali ke beranda"
 
@@ -7239,6 +7338,9 @@ msgstr "Sembunyikan log"
 
 msgid "Hide panel"
 msgstr "Sembunyikan panel"
+
+msgid "Hide password"
+msgstr "Sembunyikan password"
 
 msgid "Hide pull request list"
 msgstr "Sembunyikan daftar pull request"
@@ -7458,6 +7560,9 @@ msgstr "Pratinjau gambar {0}. Zoom dengan plus dan minus, geser dengan tombol pa
 msgid "Images"
 msgstr "Gambar"
 
+msgid "Images from the internet are hidden, so the sender cannot see that you opened this."
+msgstr "Gambar dari internet disembunyikan, jadi pengirim tidak tahu Anda membuka email ini."
+
 msgid "Import"
 msgstr "Impor"
 
@@ -7597,6 +7702,9 @@ msgstr "Di antrean merge. GitHub me-merge-nya saat gilirannya tiba."
 
 msgid "In your next chat"
 msgstr "Di chat berikutnya"
+
+msgid "Inbox"
+msgstr "Kotak masuk"
 
 msgid "Include a preview of the message"
 msgstr "Sertakan pratinjau pesan"
@@ -8273,6 +8381,9 @@ msgstr "Tautan"
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "Tautkan dulu repositori GitHub ke proyeknya agar bisa di-clone."
 
+msgid "Link address"
+msgstr "Alamat tautan"
+
 msgid "Link by Stripe"
 msgstr "Link by Stripe"
 
@@ -8334,6 +8445,9 @@ msgstr "memuat pengaturan agen"
 
 msgid "Load diff"
 msgstr "Muat diff"
+
+msgid "Load images in emails"
+msgstr "Muat gambar di email"
 
 msgid "Load more"
 msgstr "Muat lagi"
@@ -8517,6 +8631,15 @@ msgstr "Ukuran mesin"
 msgid "macros"
 msgstr "makro"
 
+msgid "Mail"
+msgstr "Mail"
+
+msgid "Mail folders"
+msgstr "Folder email"
+
+msgid "Mail, {mailUnread} unread"
+msgstr "Mail, {mailUnread} belum dibaca"
+
 msgid "Main"
 msgstr "Main"
 
@@ -8621,6 +8744,9 @@ msgstr "Tandai sudah dibaca"
 
 msgid "Mark as Read"
 msgstr "Tandai Sudah Dibaca"
+
+msgid "Mark as unread"
+msgstr "Tandai belum dibaca"
 
 msgid "Mark as Unread"
 msgstr "Tandai Belum Dibaca"
@@ -8799,6 +8925,9 @@ msgstr "Me-merge stack…"
 
 msgid "Merging…"
 msgstr "Melakukan merge…"
+
+msgid "Message"
+msgstr "Pesan"
 
 msgid "Message {name}"
 msgstr "Kirim pesan ke {name}"
@@ -9161,6 +9290,9 @@ msgstr "Sesi agen baru"
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Sesi agen baru dimulai di chat, bukan di terminal. Anda bisa memindahkan sesi mana pun dari menunya."
 
+msgid "New app password"
+msgstr "App password baru"
+
 msgid "New automation"
 msgstr "Otomatisasi baru"
 
@@ -9175,6 +9307,9 @@ msgstr "Obrolan baru"
 
 msgid "New Chat"
 msgstr "Chat Baru"
+
+msgid "New email"
+msgstr "Email baru"
 
 msgid "New environment"
 msgstr "Environment baru"
@@ -9206,6 +9341,9 @@ msgstr "Grup baru…"
 msgid "New issue"
 msgstr "Issue baru"
 
+msgid "New mail notifications"
+msgstr "Notifikasi email baru"
+
 msgid "New message"
 msgstr "Pesan baru"
 
@@ -9214,6 +9352,9 @@ msgstr "Pesan baru"
 
 msgid "New page"
 msgstr "Halaman baru"
+
+msgid "New password"
+msgstr "Password baru"
 
 msgid "New people get an email invite to {organizationName}. They see this once they join."
 msgstr "Orang baru akan menerima undangan email untuk bergabung ke {organizationName}. Mereka akan melihatnya setelah bergabung."
@@ -9278,6 +9419,9 @@ msgstr "Lebih baru dari aplikasi ini"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "Lebih baru dari aplikasi ini. Semua berfungsi; perbarui aplikasi agar sesuai."
 
+msgid "Newest first"
+msgstr "Terbaru dulu"
+
 msgid "Next"
 msgstr "Berikutnya"
 
@@ -9333,6 +9477,9 @@ msgstr "Tidak ada login {0} di host ini. Masuk dan penggunaannya akan muncul di 
 
 msgid "No access to this host"
 msgstr "Tidak ada akses ke host ini"
+
+msgid "No accounts yet."
+msgstr "Belum ada akun."
 
 msgid "No active host"
 msgstr "Tidak ada host aktif"
@@ -9567,6 +9714,12 @@ msgstr "tanpa login"
 
 msgid "No longer in source"
 msgstr "Tidak lagi ada di sumber"
+
+msgid "No mail here."
+msgstr "Tidak ada email di sini."
+
+msgid "No mail matches."
+msgstr "Tidak ada email yang cocok."
 
 msgid "No match"
 msgstr "Tidak ada yang cocok"
@@ -10045,6 +10198,9 @@ msgstr "dari {0}"
 msgid "Off"
 msgstr "Mati"
 
+msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
+msgstr "Mati secara bawaan: gambar dari internet bisa memberi tahu pengirim bahwa Anda membuka emailnya. Anda tetap bisa menampilkannya per email."
+
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Nonaktif. Membeli GB-jam lagi saat hampir habis."
 
@@ -10060,11 +10216,17 @@ msgstr "offline"
 msgid "Offline"
 msgstr "Offline"
 
+msgid "Oldest first"
+msgstr "Terlama dulu"
+
 msgid "On"
 msgstr "Nyala"
 
 msgid "on {offScopeHostName}, won't run here"
 msgstr "di {offScopeHostName}, tidak akan berjalan di sini"
+
+msgid "On {when}, {sender} wrote:"
+msgstr "Pada {when}, {sender} menulis:"
 
 msgid "On a date"
 msgstr "Pada tanggal"
@@ -10743,6 +10905,9 @@ msgstr "CPU Organon · 5 menit terakhir"
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon tidak memiliki izin untuk membaca \"{name}\"."
 
+msgid "Organon forgets this account and its saved password. Your email stays on the server."
+msgstr "Organon melupakan akun ini dan password tersimpannya. Email Anda tetap ada di server."
+
 msgid "Organon GitHub App"
 msgstr "Organon GitHub App"
 
@@ -10926,6 +11091,9 @@ msgstr "Kirim jadwal di dalam triggers sebagai trigger schedule, bukan sebagai r
 
 msgid "Passed"
 msgstr "Lulus"
+
+msgid "Password"
+msgstr "Password"
 
 msgid "Paste"
 msgstr "Tempel"
@@ -11628,6 +11796,9 @@ msgstr "Tutup dulu browser sumbernya agar login-nya tersimpan ke disk. Anda akan
 msgid "Quote"
 msgstr "Kutipan"
 
+msgid "Quoted email, added below your message"
+msgstr "Email yang dikutip, ditambahkan di bawah pesan Anda"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -11933,6 +12104,7 @@ msgstr "Workspace jarak jauh: perangkat offline"
 msgid "Remove"
 msgstr "Hapus"
 
+#. placeholder {0}: attachment.filename
 #. placeholder {0}: member.name
 #. placeholder {0}: source.repo
 msgid "Remove {0}"
@@ -11940,6 +12112,9 @@ msgstr "Hapus {0}"
 
 msgid "Remove {defaultName}?"
 msgstr "Hapus {defaultName}?"
+
+msgid "Remove {email}?"
+msgstr "Hapus {email}?"
 
 msgid "Remove {label}"
 msgstr "Hapus {label}"
@@ -12012,6 +12187,9 @@ msgstr "Hapus mention {path}"
 
 msgid "Remove pasted text"
 msgstr "Hapus teks yang ditempel"
+
+msgid "Remove photo"
+msgstr "Hapus foto"
 
 msgid "Remove PR Link"
 msgstr "Hapus Tautan PR"
@@ -12182,6 +12360,9 @@ msgstr "Membalas pesan langsung Anda"
 
 msgid "Reply"
 msgstr "Balas"
+
+msgid "Reply all"
+msgstr "Balas semua"
 
 msgid "Reply in thread"
 msgstr "Balas di utas"
@@ -13028,6 +13209,9 @@ msgstr "Cari di Linear"
 msgid "Search Linear…"
 msgstr "Cari di Linear…"
 
+msgid "Search mail"
+msgstr "Cari email"
+
 msgid "Search MCP servers…"
 msgstr "Cari server MCP…"
 
@@ -13188,6 +13372,9 @@ msgstr "Pilih agen"
 msgid "Select an editor from the dropdown"
 msgstr "Pilih editor dari dropdown"
 
+msgid "Select an email to read it here."
+msgstr "Pilih email untuk membacanya di sini."
+
 msgid "Select base branch…"
 msgstr "Pilih branch dasar…"
 
@@ -13205,6 +13392,9 @@ msgstr "Pilih lokasi worktree bawaan"
 
 msgid "Select Directory"
 msgstr "Pilih Direktori"
+
+msgid "Select email from {sender}"
+msgstr "Pilih email dari {sender}"
 
 msgid "Select environment"
 msgstr "Pilih environment"
@@ -13307,6 +13497,15 @@ msgstr "Kirim balasan"
 
 msgid "Send to agent"
 msgstr "Kirim ke agen"
+
+msgid "Sender A–Z"
+msgstr "Pengirim A–Z"
+
+msgid "Sender name"
+msgstr "Nama pengirim"
+
+msgid "Sender name for {email}"
+msgstr "Nama pengirim untuk {email}"
 
 msgid "Sending..."
 msgstr "Mengirim..."
@@ -13595,6 +13794,9 @@ msgstr "Tampilkan pohon file"
 msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
 msgstr "Tampilkan berapa banyak kuota yang telah dipakai setiap penyedia model, di bagian bawah bilah samping"
 
+msgid "Show images"
+msgstr "Tampilkan gambar"
+
 msgid "Show in bar"
 msgstr "Tampilkan di bilah"
 
@@ -13619,6 +13821,9 @@ msgstr "Tampilkan lebih sedikit"
 msgid "Show link menu"
 msgstr "Tampilkan menu tautan"
 
+msgid "Show Mail in the sidebar"
+msgstr "Tampilkan Mail di sidebar"
+
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Tunjukkan apa yang bisa dilakukan CLI Organon. Jalankan `organon --help` dan `organon schema` untuk melihat perintahnya, lalu coba beberapa perintah baca-saja di akun saya: `organon workspaces list`, `organon tasks list`, `organon automations list`, dan `organon hosts list`. Rangkum hasilnya dan sarankan tiga cara saya bisa memakai atau membuat skrip CLI dalam alur kerja saya. Jangan membuat, mengubah, atau menghapus apa pun."
 
@@ -13636,6 +13841,9 @@ msgstr "Tampilkan di Sidebar"
 
 msgid "Show open items"
 msgstr "Tampilkan item yang terbuka"
+
+msgid "Show password"
+msgstr "Tampilkan password"
 
 msgid "Show pull request list"
 msgstr "Tampilkan daftar pull request"
@@ -13660,6 +13868,9 @@ msgstr "Tampilkan Bilah Skrip"
 
 msgid "Show sender and message text"
 msgstr "Tampilkan pengirim dan isi pesan"
+
+msgid "Show sender and subject"
+msgstr "Tampilkan pengirim dan subjek"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Tampilkan status dan kirim notifikasi untuk agen ini."
@@ -13765,6 +13976,12 @@ msgstr "Sesi masuk kedaluwarsa. Jalankan"
 
 msgid "Sign-in failed"
 msgstr "Gagal masuk"
+
+msgid "Sign-in name"
+msgstr "Nama login"
+
+msgid "Sign-in name, if it is not the email address"
+msgstr "Nama login, jika bukan alamat email"
 
 msgid "Signed in to ChatGPT"
 msgstr "Masuk ke ChatGPT"
@@ -14285,8 +14502,14 @@ msgstr "Subagen"
 msgid "Subagents · {count}"
 msgstr "Subagen · {count}"
 
+msgid "Subject"
+msgstr "Subjek"
+
 msgid "Subject contains..."
 msgstr "Subjek mengandung..."
+
+msgid "Subject: {subject}"
+msgstr "Subjek: {subject}"
 
 msgid "Submit"
 msgstr "Kirim"
@@ -14657,6 +14880,9 @@ msgstr "Terminal dimulai ulang"
 msgid "Text"
 msgstr "Teks"
 
+msgid "Text color"
+msgstr "Warna teks"
+
 msgid "Text Size"
 msgstr "Ukuran Teks"
 
@@ -14851,6 +15077,9 @@ msgstr "Layanan host lokal tidak berjalan, jadi tidak ada yang bisa melayani wor
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Layanan host lokal baru saja aktif. Menyambungkan kembali sekarang."
 
+msgid "The mail server refused the saved password. Update it in Settings › Mail."
+msgstr "Server email menolak password tersimpan. Perbarui di Pengaturan › Mail."
+
 msgid "The model declined to continue"
 msgstr "Model menolak untuk melanjutkan"
 
@@ -14933,6 +15162,15 @@ msgstr "Konteks elemen yang dipilih terlalu besar untuk dikirim"
 
 msgid "The server could not be found"
 msgstr "Servernya tidak ditemukan"
+
+msgid "The server refused the email or password."
+msgstr "Server menolak email atau password."
+
+msgid "The server refused the password. This provider needs an app password, not your usual password."
+msgstr "Server menolak password. Penyedia ini memerlukan app password, bukan password biasa Anda."
+
+msgid "The server refused this password."
+msgstr "Server menolak password ini."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "Tautan masuk tidak lengkap. Silakan coba lagi."
@@ -15108,6 +15346,9 @@ msgstr "Host perangkat ini tidak berjalan"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Direktori ini tidak ada. Skrip terminal akan memakai root workspace."
+
+msgid "This email is no longer there."
+msgstr "Email ini sudah tidak ada."
 
 msgid "This environment has no repositories. Create an environment with repositories in Settings, then start the workspace from it"
 msgstr "Environment ini tidak memiliki repositori. Buat environment dengan repositori di Pengaturan, lalu mulai workspace dari environment tersebut"
@@ -15424,6 +15665,12 @@ msgstr "Untuk melanjutkan percakapan agen, jalankan ini di foldernya:"
 
 msgid "To resume another agent conversation, run this in its folder:"
 msgstr "Untuk melanjutkan percakapan agen lain, jalankan ini di foldernya:"
+
+msgid "To:"
+msgstr "Kepada:"
+
+msgid "To: {toList}"
+msgstr "Kepada: {toList}"
 
 msgid "Today"
 msgstr "Hari ini"
@@ -15835,8 +16082,14 @@ msgstr "Publikasi dibatalkan"
 msgid "Unpushed"
 msgstr "Belum di-push"
 
+msgid "Unread"
+msgstr "Belum dibaca"
+
 msgid "Unread count"
 msgstr "Jumlah belum dibaca"
+
+msgid "Unread first"
+msgstr "Belum dibaca dulu"
 
 msgid "Unresolve"
 msgstr "Buka lagi"
@@ -16633,6 +16886,9 @@ msgstr "Tulis balasan…"
 msgid "Write docs for the part everyone asks about…"
 msgstr "Tulis dokumentasi untuk bagian yang selalu ditanyakan…"
 
+msgid "Write your message"
+msgstr "Tulis pesan Anda"
+
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "Menulis"
@@ -16815,6 +17071,9 @@ msgstr "Chat Anda, di samping pekerjaan"
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Workspace cloud Anda tidak akan bisa lagi menjangkau host ini."
 
+msgid "Your email, next to your work"
+msgstr "Email Anda, di samping pekerjaan"
+
 msgid "Your GitHub account"
 msgstr "Akun GitHub Anda"
 
@@ -16833,6 +17092,9 @@ msgstr "Penyedia model menghentikan permintaan ini karena akun telah mencapai ba
 
 msgid "Your name"
 msgstr "Nama Anda"
+
+msgid "Your name (optional)"
+msgstr "Nama Anda (opsional)"
 
 msgid "Your name <0>(if we use your prompt, we'll credit you in the changelog)</0>"
 msgstr "Nama Anda <0>(kalau prompt Anda kami pakai, kami akan mencantumkan Anda di changelog)</0>"

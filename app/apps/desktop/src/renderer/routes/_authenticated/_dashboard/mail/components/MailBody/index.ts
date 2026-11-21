@@ -1,0 +1,1 @@
+export { MailBody } from "./MailBody";

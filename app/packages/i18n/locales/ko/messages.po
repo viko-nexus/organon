@@ -75,6 +75,9 @@ msgstr "(수정됨)"
 msgid "(no output)"
 msgstr "(출력 없음)"
 
+msgid "(no subject)"
+msgstr "(제목 없음)"
+
 msgid "(you)"
 msgstr "(나)"
 
@@ -646,6 +649,9 @@ msgstr "{behindCount, plural, one {main보다 커밋 #개 뒤처짐, 리베이�
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {변경 · 파일 #개} other {변경 · 파일 #개}}"
 
+msgid "{checkedCount} selected"
+msgstr "{checkedCount}개 선택됨"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {포트 #개를 닫았습니다} other {포트 #개를 닫았습니다}}"
 
@@ -873,8 +879,17 @@ msgstr "{label} 활성"
 msgid "{label} is set to manual"
 msgstr "{label}이(가) 수동 로그인으로 설정되었습니다"
 
+msgid "{label} port"
+msgstr "{label} 포트"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} 사용한 할당량: {summary}. 사용량 설정 열기"
+
+msgid "{label} server"
+msgstr "{label} 서버"
+
+msgid "{label} uses SSL"
+msgstr "{label}에 SSL 사용"
 
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {#줄}}"
@@ -1025,6 +1040,9 @@ msgstr "{previewSize}px · 줄 높이 {0}"
 msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
 msgstr "{providerLabel}에서는 아직 에이전트를 실행할 수 없습니다. Organon은 에이전트의 페르소나, 스킬, 승인 규칙을 유지하는 프로바이더에서만 에이전트를 실행합니다."
 
+msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
+msgstr "{providerName}에는 평소 비밀번호가 아니라 앱 비밀번호가 필요합니다. <0>만드는 방법</0>"
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · 대상 {base}"
 
@@ -1070,6 +1088,9 @@ msgstr "{started, plural, one {자동화 #개를 시작했습니다} other {자�
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, other {서브 에이전트 #개 실행 중}}"
+
+msgid "{subject} (and {more} more)"
+msgstr "{subject} (외 {more}개)"
 
 msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
 msgstr "{teardownFailureCount, plural, one {그래도 삭제하면 해당 워크스페이스의 정리 스크립트를 건너뜁니다.} other {그래도 삭제하면 해당 워크스페이스의 정리 스크립트를 건너뜁니다.}}"
@@ -1262,6 +1283,9 @@ msgstr "쿠키 1개 · 이 사이트 잊기"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "파일 1개가 {limit}를 넘어 추가되지 않았습니다"
+
+msgid "16 letters. Spaces do not matter."
+msgstr "16자. 공백은 상관없습니다."
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -1518,6 +1542,9 @@ msgstr "사용량 설정에서 계정 추가"
 msgid "add an agent"
 msgstr "에이전트를 추가할"
 
+msgid "Add an email account"
+msgstr "이메일 계정 추가"
+
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "클라우드 워크스페이스를 만들기 전에 설정에서 환경을 추가하세요"
 
@@ -1556,6 +1583,9 @@ msgstr "파일, 앱 등 추가"
 
 msgid "Add files, apps, and more (@)"
 msgstr "파일, 앱 등 추가 (@)"
+
+msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
+msgstr "Gmail, Yahoo 또는 자체 도메인 이메일을 추가하세요. Organon은 웹 페이지를 열어 두지 않고 백그라운드에서 새 메일을 확인합니다."
 
 msgid "Add instructions"
 msgstr "지침 추가"
@@ -1864,8 +1894,14 @@ msgstr "모두 현재 탭에서"
 msgid "All in current tab (split panes)"
 msgstr "모두 현재 탭에서 (분할 패널)"
 
+msgid "All inboxes"
+msgstr "모든 받은편지함"
+
 msgid "All labels"
 msgstr "모든 레이블"
+
+msgid "All mail"
+msgstr "모든 메일"
 
 msgid "All messages"
 msgstr "모든 메시지"
@@ -2007,6 +2043,9 @@ msgstr "또한 {user}님이 다시 참여했습니다."
 
 msgid "Always on"
 msgstr "항상 켜짐"
+
+msgid "Always show images"
+msgstr "항상 이미지 표시"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "여기서 에이전트가 아직 작업 중입니다. 다시 시도하면 중지하고 이동합니다."
@@ -2193,6 +2232,9 @@ msgstr "앱 표시 언어"
 msgid "App display language. Auto follows your system language."
 msgstr "앱 표시 언어입니다. 자동은 시스템 언어를 따릅니다."
 
+msgid "App password"
+msgstr "앱 비밀번호"
+
 msgid "App path"
 msgstr "앱 경로"
 
@@ -2371,6 +2413,9 @@ msgstr "담당자"
 
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "한 달에 최대 {AUTO_TOPUP_MONTHLY_LIMIT}회, 즉 월 최대 {monthlyMax}입니다."
+
+msgid "Attach"
+msgstr "첨부"
 
 msgid "Attach files"
 msgstr "파일 첨부"
@@ -2933,6 +2978,12 @@ msgstr "카테고리"
 msgid "Caution"
 msgstr "주의"
 
+msgid "Cc"
+msgstr "참조"
+
+msgid "Cc:"
+msgstr "참조:"
+
 msgid "Certificate Authority Invalid"
 msgstr "인증 기관이 올바르지 않음"
 
@@ -2972,6 +3023,9 @@ msgstr "조직 로고 변경"
 msgid "Change organization slug"
 msgstr "조직 슬러그 변경"
 
+msgid "Change password"
+msgstr "비밀번호 변경"
+
 msgid "Change preview"
 msgstr "변경 미리보기"
 
@@ -2986,6 +3040,9 @@ msgstr "프로젝트 위치 변경"
 
 msgid "Change role"
 msgstr "역할 변경"
+
+msgid "Change servers"
+msgstr "서버 변경"
 
 msgid "Change state"
 msgstr "상태 변경"
@@ -3186,6 +3243,9 @@ msgstr "폴더 선택"
 msgid "Choose a parent directory"
 msgstr "상위 디렉터리 선택"
 
+msgid "Choose a photo for {email}"
+msgstr "{email}의 사진 선택"
+
 msgid "Choose a project from GitHub issues before opening an issue."
 msgstr "이슈를 열기 전에 GitHub 이슈 화면에서 프로젝트를 선택하세요."
 
@@ -3212,6 +3272,9 @@ msgstr "이 메시지에 사용할 MCP 서버 선택"
 
 msgid "Choose one"
 msgstr "선택하세요"
+
+msgid "Choose photo"
+msgstr "사진 선택"
 
 msgid "Choose the model"
 msgstr "모델 선택"
@@ -3276,6 +3339,9 @@ msgstr "필터 지우기"
 
 msgid "Clear filters"
 msgstr "필터 지우기"
+
+msgid "Clear formatting"
+msgstr "서식 지우기"
 
 msgid "Clear history"
 msgstr "기록 지우기"
@@ -4255,6 +4321,9 @@ msgstr "데스크톱에 연결할 수 없습니다."
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "업데이트를 시작하기 위해 호스트에 연결할 수 없습니다. 온라인 상태인지 확인한 후 다시 시도하세요."
 
+msgid "Could not reach the mail server."
+msgstr "메일 서버에 연결할 수 없습니다."
+
 msgid "Could not reach the provider. Try again."
 msgstr "제공사에 연결하지 못했습니다. 다시 시도하세요."
 
@@ -5031,6 +5100,9 @@ msgstr "날짜"
 msgid "Date created"
 msgstr "생성일"
 
+msgid "Date: {when}"
+msgstr "날짜: {when}"
+
 msgid "Day"
 msgstr "일"
 
@@ -5806,8 +5878,17 @@ msgstr "사용량 다소 높음"
 msgid "Email"
 msgstr "이메일"
 
+msgid "Email accounts"
+msgstr "이메일 계정"
+
+msgid "Email address"
+msgstr "이메일 주소"
+
 msgid "Email hidden"
 msgstr "이메일 숨김"
+
+msgid "Email over IMAP and SMTP. Gmail and Yahoo need an app password; email on your own domain uses its usual password."
+msgstr "IMAP 및 SMTP를 통한 이메일입니다. Gmail과 Yahoo에는 앱 비밀번호가 필요하고, 자체 도메인 이메일은 평소 비밀번호를 사용합니다."
 
 msgid "Email received in Gmail"
 msgstr "Gmail에서 이메일 수신"
@@ -5871,6 +5952,9 @@ msgstr "{minHours}에서 {maxHours} GB 시간 사이의 정수를 입력하세�
 
 msgid "Enter new value"
 msgstr "새 값 입력"
+
+msgid "Enter the servers from your email provider's settings page."
+msgstr "이메일 제공업체의 설정 페이지에 있는 서버를 입력하세요."
 
 msgid "Enter this code on the page we opened:"
 msgstr "열린 페이지에 이 코드를 입력하세요:"
@@ -6855,6 +6939,15 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "전달"
 
+msgid "Forwarded email, added below your message"
+msgstr "전달할 이메일, 메시지 아래에 추가됩니다"
+
+msgid "Forwarded message"
+msgstr "전달된 메시지"
+
+msgid "Found {providerName}."
+msgstr "{providerName}을(를) 찾았습니다."
+
 msgid "Free"
 msgstr "무료"
 
@@ -6890,6 +6983,9 @@ msgstr "이 턴 전후의 worktree 스냅샷을 기준으로 합니다. 같은 �
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "이 턴 전후의 worktree 스냅샷을 기준으로 합니다. 같은 시간에 다른 채팅이 여기서 작업했으므로, 이 목록에는 이 채팅이 파일 도구로 편집한 파일만 표시됩니다. 다른 변경은 따로 표시됩니다."
+
+msgid "From: {sender}"
+msgstr "보낸 사람: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "프런트매터 숨김. 편집하려면 Markdown으로 전환하세요"
@@ -7071,6 +7167,9 @@ msgstr "GitHub 저장소에서 조직만의 플러그인을 추가하세요. 각
 msgid "Globe"
 msgstr "지구본"
 
+msgid "Gmail, Yahoo and email on your own domain work with your email address and a password."
+msgstr "Gmail, Yahoo, 자체 도메인 이메일은 이메일 주소와 비밀번호로 사용할 수 있습니다."
+
 msgid "Go back home"
 msgstr "홈으로 돌아가기"
 
@@ -7239,6 +7338,9 @@ msgstr "로그 숨기기"
 
 msgid "Hide panel"
 msgstr "패널 숨기기"
+
+msgid "Hide password"
+msgstr "비밀번호 숨기기"
 
 msgid "Hide pull request list"
 msgstr "풀 리퀘스트 목록 숨기기"
@@ -7458,6 +7560,9 @@ msgstr "{0}의 이미지 미리 보기입니다. 플러스와 마이너스로 �
 msgid "Images"
 msgstr "이미지"
 
+msgid "Images from the internet are hidden, so the sender cannot see that you opened this."
+msgstr "인터넷 이미지가 숨겨져 있어 보낸 사람이 열람 여부를 알 수 없습니다."
+
 msgid "Import"
 msgstr "가져오기"
 
@@ -7597,6 +7702,9 @@ msgstr "머지 대기열에 있습니다. 차례가 되면 GitHub가 머지합�
 
 msgid "In your next chat"
 msgstr "다음 채팅부터"
+
+msgid "Inbox"
+msgstr "받은편지함"
 
 msgid "Include a preview of the message"
 msgstr "메시지 미리보기 포함"
@@ -8273,6 +8381,9 @@ msgstr "링크"
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "클론하려면 먼저 프로젝트에 GitHub 리포지토리를 연결하세요."
 
+msgid "Link address"
+msgstr "링크 주소"
+
 msgid "Link by Stripe"
 msgstr "Link by Stripe"
 
@@ -8334,6 +8445,9 @@ msgstr "에이전트 설정을 불러올"
 
 msgid "Load diff"
 msgstr "차이 불러오기"
+
+msgid "Load images in emails"
+msgstr "이메일 이미지 불러오기"
 
 msgid "Load more"
 msgstr "더 보기"
@@ -8517,6 +8631,15 @@ msgstr "머신 크기"
 msgid "macros"
 msgstr "매크로"
 
+msgid "Mail"
+msgstr "메일"
+
+msgid "Mail folders"
+msgstr "메일 폴더"
+
+msgid "Mail, {mailUnread} unread"
+msgstr "메일, 읽지 않음 {mailUnread}개"
+
 msgid "Main"
 msgstr "메인"
 
@@ -8621,6 +8744,9 @@ msgstr "읽음으로 표시"
 
 msgid "Mark as Read"
 msgstr "읽음으로 표시"
+
+msgid "Mark as unread"
+msgstr "읽지 않음으로 표시"
 
 msgid "Mark as Unread"
 msgstr "읽지 않음으로 표시"
@@ -8799,6 +8925,9 @@ msgstr "스택 머지 중…"
 
 msgid "Merging…"
 msgstr "머지 중…"
+
+msgid "Message"
+msgstr "메시지"
 
 msgid "Message {name}"
 msgstr "{name}에게 메시지 보내기"
@@ -9161,6 +9290,9 @@ msgstr "새 에이전트 세션"
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "새 에이전트 세션이 터미널 대신 채팅에서 시작됩니다. 각 세션은 메뉴에서 전환할 수 있습니다."
 
+msgid "New app password"
+msgstr "새 앱 비밀번호"
+
 msgid "New automation"
 msgstr "새 자동화"
 
@@ -9175,6 +9307,9 @@ msgstr "새 채팅"
 
 msgid "New Chat"
 msgstr "새 채팅"
+
+msgid "New email"
+msgstr "새 이메일"
 
 msgid "New environment"
 msgstr "새 환경"
@@ -9206,6 +9341,9 @@ msgstr "새 그룹…"
 msgid "New issue"
 msgstr "새 이슈"
 
+msgid "New mail notifications"
+msgstr "새 메일 알림"
+
 msgid "New message"
 msgstr "새 메시지"
 
@@ -9214,6 +9352,9 @@ msgstr "새 메시지"
 
 msgid "New page"
 msgstr "새 페이지"
+
+msgid "New password"
+msgstr "새 비밀번호"
 
 msgid "New people get an email invite to {organizationName}. They see this once they join."
 msgstr "새로운 사람은 {organizationName} 가입 초대 이메일을 받습니다. 가입하면 볼 수 있습니다."
@@ -9278,6 +9419,9 @@ msgstr "이 앱보다 최신"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "이 앱보다 최신입니다. 모두 정상 작동하며, 앱을 업데이트하여 맞춰 주세요."
 
+msgid "Newest first"
+msgstr "최신순"
+
 msgid "Next"
 msgstr "다음"
 
@@ -9333,6 +9477,9 @@ msgstr "이 호스트에 {0} 로그인이 없습니다. 로그인하면 사용�
 
 msgid "No access to this host"
 msgstr "이 호스트에 접근할 수 없습니다"
+
+msgid "No accounts yet."
+msgstr "아직 계정이 없습니다."
 
 msgid "No active host"
 msgstr "활성 호스트 없음"
@@ -9567,6 +9714,12 @@ msgstr "로그인 없음"
 
 msgid "No longer in source"
 msgstr "소스에 더 이상 없음"
+
+msgid "No mail here."
+msgstr "메일이 없습니다."
+
+msgid "No mail matches."
+msgstr "일치하는 메일이 없습니다."
 
 msgid "No match"
 msgstr "일치 항목 없음"
@@ -10045,6 +10198,9 @@ msgstr "{0} 중"
 msgid "Off"
 msgstr "끔"
 
+msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
+msgstr "기본적으로 꺼짐: 인터넷 이미지는 보낸 사람에게 메일을 열었다는 사실을 알릴 수 있습니다. 메일마다 표시할 수도 있습니다."
+
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "꺼짐. 부족해지면 GB 시간을 더 구매합니다."
 
@@ -10060,11 +10216,17 @@ msgstr "오프라인"
 msgid "Offline"
 msgstr "오프라인"
 
+msgid "Oldest first"
+msgstr "오래된 순"
+
 msgid "On"
 msgstr "켬"
 
 msgid "on {offScopeHostName}, won't run here"
 msgstr "{offScopeHostName}에 있음, 여기서는 실행되지 않습니다"
+
+msgid "On {when}, {sender} wrote:"
+msgstr "{when}에 {sender} 님이 작성:"
 
 msgid "On a date"
 msgstr "특정 날짜"
@@ -10743,6 +10905,9 @@ msgstr "Organon CPU · 최근 5분"
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon에 \"{name}\"을(를) 읽을 권한이 없습니다."
 
+msgid "Organon forgets this account and its saved password. Your email stays on the server."
+msgstr "Organon이 이 계정과 저장된 비밀번호를 삭제합니다. 이메일은 서버에 그대로 남습니다."
+
 msgid "Organon GitHub App"
 msgstr "Organon GitHub App"
 
@@ -10926,6 +11091,9 @@ msgstr "일정은 triggers 안의 schedule 트리거로 전달하세요. trigger
 
 msgid "Passed"
 msgstr "통과"
+
+msgid "Password"
+msgstr "비밀번호"
 
 msgid "Paste"
 msgstr "붙여넣기"
@@ -11628,6 +11796,9 @@ msgstr "로그인 정보가 디스크에 저장되도록 원본 브라우저를 
 msgid "Quote"
 msgstr "인용"
 
+msgid "Quoted email, added below your message"
+msgstr "인용된 이메일, 메시지 아래에 추가됩니다"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -11933,6 +12104,7 @@ msgstr "원격 워크스페이스: 기기 오프라인"
 msgid "Remove"
 msgstr "제거"
 
+#. placeholder {0}: attachment.filename
 #. placeholder {0}: member.name
 #. placeholder {0}: source.repo
 msgid "Remove {0}"
@@ -11940,6 +12112,9 @@ msgstr "{0} 제거"
 
 msgid "Remove {defaultName}?"
 msgstr "{defaultName}을(를) 제거할까요?"
+
+msgid "Remove {email}?"
+msgstr "{email}을(를) 제거할까요?"
 
 msgid "Remove {label}"
 msgstr "{label} 제거"
@@ -12012,6 +12187,9 @@ msgstr "{path} 멘션 제거"
 
 msgid "Remove pasted text"
 msgstr "붙여넣은 텍스트 제거"
+
+msgid "Remove photo"
+msgstr "사진 제거"
 
 msgid "Remove PR Link"
 msgstr "PR 링크 제거"
@@ -12182,6 +12360,9 @@ msgstr "내 다이렉트 메시지에 답장함"
 
 msgid "Reply"
 msgstr "답글"
+
+msgid "Reply all"
+msgstr "전체 답장"
 
 msgid "Reply in thread"
 msgstr "스레드에서 답글"
@@ -13028,6 +13209,9 @@ msgstr "Linear 검색"
 msgid "Search Linear…"
 msgstr "Linear 검색…"
 
+msgid "Search mail"
+msgstr "메일 검색"
+
 msgid "Search MCP servers…"
 msgstr "MCP 서버 검색…"
 
@@ -13188,6 +13372,9 @@ msgstr "에이전트 선택"
 msgid "Select an editor from the dropdown"
 msgstr "드롭다운에서 편집기를 선택하세요"
 
+msgid "Select an email to read it here."
+msgstr "이메일을 선택하면 여기서 읽을 수 있습니다."
+
 msgid "Select base branch…"
 msgstr "기준 브랜치 선택…"
 
@@ -13205,6 +13392,9 @@ msgstr "기본 worktree 위치 선택"
 
 msgid "Select Directory"
 msgstr "디렉터리 선택"
+
+msgid "Select email from {sender}"
+msgstr "{sender}의 이메일 선택"
 
 msgid "Select environment"
 msgstr "환경 선택"
@@ -13307,6 +13497,15 @@ msgstr "답글 보내기"
 
 msgid "Send to agent"
 msgstr "에이전트에 보내기"
+
+msgid "Sender A–Z"
+msgstr "보낸 사람 A–Z"
+
+msgid "Sender name"
+msgstr "보낸 사람 이름"
+
+msgid "Sender name for {email}"
+msgstr "{email}의 보낸 사람 이름"
 
 msgid "Sending..."
 msgstr "보내는 중..."
@@ -13595,6 +13794,9 @@ msgstr "파일 트리 표시"
 msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
 msgstr "각 모델 제공자가 사용한 할당량을 사이드바 하단에 표시합니다"
 
+msgid "Show images"
+msgstr "이미지 표시"
+
 msgid "Show in bar"
 msgstr "바에 표시"
 
@@ -13619,6 +13821,9 @@ msgstr "간단히 보기"
 msgid "Show link menu"
 msgstr "링크 메뉴 표시"
 
+msgid "Show Mail in the sidebar"
+msgstr "사이드바에 메일 표시"
+
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Organon CLI로 무엇을 할 수 있는지 보여 주세요. `organon --help`와 `organon schema`를 실행해 명령을 확인한 다음, 내 계정에서 읽기 전용 명령 몇 가지를 실행해 보세요: `organon workspaces list`, `organon tasks list`, `organon automations list`, `organon hosts list`. 알게 된 내용을 요약하고 내 워크플로에서 CLI를 사용하거나 스크립트로 활용할 수 있는 방법 세 가지를 제안해 주세요. 아무것도 만들거나 바꾸거나 삭제하지 마세요."
 
@@ -13636,6 +13841,9 @@ msgstr "사이드바에 표시"
 
 msgid "Show open items"
 msgstr "열린 항목 표시"
+
+msgid "Show password"
+msgstr "비밀번호 표시"
 
 msgid "Show pull request list"
 msgstr "풀 리퀘스트 목록 표시"
@@ -13660,6 +13868,9 @@ msgstr "스크립트 바 표시"
 
 msgid "Show sender and message text"
 msgstr "보낸 사람과 메시지 내용 표시"
+
+msgid "Show sender and subject"
+msgstr "보낸 사람과 제목 표시"
 
 msgid "Show status and send notifications for this agent."
 msgstr "이 에이전트의 상태를 표시하고 알림을 보냅니다."
@@ -13765,6 +13976,12 @@ msgstr "로그인이 만료되었습니다. 다음 명령을 실행하세요:"
 
 msgid "Sign-in failed"
 msgstr "로그인 실패"
+
+msgid "Sign-in name"
+msgstr "로그인 이름"
+
+msgid "Sign-in name, if it is not the email address"
+msgstr "로그인 이름(이메일 주소와 다른 경우)"
 
 msgid "Signed in to ChatGPT"
 msgstr "ChatGPT에 로그인됨"
@@ -14285,8 +14502,14 @@ msgstr "서브 에이전트"
 msgid "Subagents · {count}"
 msgstr "서브 에이전트 · {count}"
 
+msgid "Subject"
+msgstr "제목"
+
 msgid "Subject contains..."
 msgstr "제목에 포함..."
+
+msgid "Subject: {subject}"
+msgstr "제목: {subject}"
 
 msgid "Submit"
 msgstr "보내기"
@@ -14657,6 +14880,9 @@ msgstr "터미널을 다시 시작했습니다"
 msgid "Text"
 msgstr "텍스트"
 
+msgid "Text color"
+msgstr "텍스트 색상"
+
 msgid "Text Size"
 msgstr "텍스트 크기"
 
@@ -14851,6 +15077,9 @@ msgstr "로컬 호스트 서비스가 실행 중이 아니어서 이 기기에�
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "로컬 호스트 서비스가 방금 올라왔습니다. 지금 다시 연결하는 중입니다."
 
+msgid "The mail server refused the saved password. Update it in Settings › Mail."
+msgstr "메일 서버가 저장된 비밀번호를 거부했습니다. 설정 › 메일에서 업데이트하세요."
+
 msgid "The model declined to continue"
 msgstr "모델이 계속하기를 거부했습니다"
 
@@ -14933,6 +15162,15 @@ msgstr "선택한 요소의 컨텍스트가 너무 커서 보낼 수 없습니�
 
 msgid "The server could not be found"
 msgstr "서버를 찾을 수 없습니다"
+
+msgid "The server refused the email or password."
+msgstr "서버가 이메일 또는 비밀번호를 거부했습니다."
+
+msgid "The server refused the password. This provider needs an app password, not your usual password."
+msgstr "서버가 비밀번호를 거부했습니다. 이 제공업체에는 평소 비밀번호가 아니라 앱 비밀번호가 필요합니다."
+
+msgid "The server refused this password."
+msgstr "서버가 이 비밀번호를 거부했습니다."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "로그인 링크가 완전하지 않습니다. 다시 시도해 주세요."
@@ -15108,6 +15346,9 @@ msgstr "이 기기의 호스트가 실행되고 있지 않습니다"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "이 디렉터리가 없습니다. 터미널 스크립트는 워크스페이스 루트에서 실행됩니다."
+
+msgid "This email is no longer there."
+msgstr "이 이메일은 더 이상 없습니다."
 
 msgid "This environment has no repositories. Create an environment with repositories in Settings, then start the workspace from it"
 msgstr "이 환경에는 저장소가 없습니다. 설정에서 저장소가 있는 환경을 만든 다음 그 환경에서 워크스페이스를 시작하세요"
@@ -15424,6 +15665,12 @@ msgstr "에이전트 대화를 재개하려면 해당 폴더에서 다음을 실
 
 msgid "To resume another agent conversation, run this in its folder:"
 msgstr "다른 에이전트 대화를 재개하려면 해당 폴더에서 다음을 실행하세요:"
+
+msgid "To:"
+msgstr "받는 사람:"
+
+msgid "To: {toList}"
+msgstr "받는 사람: {toList}"
 
 msgid "Today"
 msgstr "오늘"
@@ -15835,8 +16082,14 @@ msgstr "게시 취소됨"
 msgid "Unpushed"
 msgstr "푸시 안 됨"
 
+msgid "Unread"
+msgstr "읽지 않음"
+
 msgid "Unread count"
 msgstr "읽지 않은 수"
+
+msgid "Unread first"
+msgstr "읽지 않은 메일 먼저"
 
 msgid "Unresolve"
 msgstr "해결 취소"
@@ -16633,6 +16886,9 @@ msgstr "답글 작성…"
 msgid "Write docs for the part everyone asks about…"
 msgstr "모두가 궁금해하는 부분에 문서 작성…"
 
+msgid "Write your message"
+msgstr "메시지를 작성하세요"
+
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "쓰는 중"
@@ -16815,6 +17071,9 @@ msgstr "작업 바로 옆에서 채팅"
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "클라우드 워크스페이스가 더 이상 이 호스트에 접근할 수 없습니다."
 
+msgid "Your email, next to your work"
+msgstr "작업 바로 옆에서 이메일"
+
 msgid "Your GitHub account"
 msgstr "내 GitHub 계정"
 
@@ -16833,6 +17092,9 @@ msgstr "계정이 사용량 또는 지출 한도에 도달하여 모델 제공�
 
 msgid "Your name"
 msgstr "이름"
+
+msgid "Your name (optional)"
+msgstr "이름(선택 사항)"
 
 msgid "Your name <0>(if we use your prompt, we'll credit you in the changelog)</0>"
 msgstr "이름 <0>(프롬프트를 채택하면 변경 로그에 이름을 남겨 드립니다)</0>"

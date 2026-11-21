@@ -1,0 +1,83 @@
+import { Trans } from "@lingui/react/macro";
+import { Button } from "@organon/ui/button";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useMailSettings } from "renderer/hooks/useMailSettings";
+import { electronTrpc } from "renderer/lib/electron-trpc";
+import { prepareMailHtml, textToMailHtml } from "../../utils/prepareMailHtml";
+
+const OPENABLE = /^(https?:|mailto:)/i;
+
+/** Shows mail HTML in a frame that runs no scripts and loads nothing remote unless allowed. */
+export function MailBody({
+	html,
+	text,
+	allowRemoteImages,
+}: {
+	html: string | null;
+	text: string;
+	allowRemoteImages: boolean;
+}) {
+	const [showImages, setShowImages] = useState(false);
+	const { setPreference } = useMailSettings();
+	const frameRef = useRef<HTMLIFrameElement>(null);
+	const openUrl = electronTrpc.external.openUrl.useMutation();
+	const { srcdoc, hasRemoteImages } = useMemo(
+		() =>
+			prepareMailHtml(html ?? textToMailHtml(text), {
+				allowRemoteImages: allowRemoteImages || showImages,
+			}),
+		[html, text, allowRemoteImages, showImages],
+	);
+
+	useEffect(() => {
+		const frame = frameRef.current;
+		if (!frame) return;
+		const onLoad = () => {
+			frame.contentDocument?.addEventListener("click", (event) => {
+				const link = (event.target as Element | null)?.closest?.("a[href]");
+				if (!link) return;
+				event.preventDefault();
+				const href = link.getAttribute("href") ?? "";
+				if (OPENABLE.test(href)) openUrl.mutate(href);
+			});
+		};
+		frame.addEventListener("load", onLoad);
+		return () => frame.removeEventListener("load", onLoad);
+	}, [openUrl]);
+
+	return (
+		<div className="flex min-h-0 flex-1 flex-col">
+			{hasRemoteImages && !allowRemoteImages && !showImages && (
+				<div className="flex items-center justify-between gap-3 border-b border-border bg-muted/40 px-4 py-2 text-xs text-muted-foreground">
+					<Trans>
+						Images from the internet are hidden, so the sender cannot see that
+						you opened this.
+					</Trans>
+					<div className="flex shrink-0 gap-1.5">
+						<Button
+							size="sm"
+							variant="outline"
+							onClick={() => setShowImages(true)}
+						>
+							<Trans>Show images</Trans>
+						</Button>
+						<Button
+							size="sm"
+							variant="outline"
+							onClick={() => setPreference({ loadRemoteImages: true })}
+						>
+							<Trans>Always show images</Trans>
+						</Button>
+					</div>
+				</div>
+			)}
+			<iframe
+				ref={frameRef}
+				title="mail"
+				sandbox="allow-same-origin"
+				srcDoc={srcdoc}
+				className="min-h-0 w-full flex-1 bg-white"
+			/>
+		</div>
+	);
+}

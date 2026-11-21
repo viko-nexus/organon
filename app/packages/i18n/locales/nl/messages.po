@@ -75,6 +75,9 @@ msgstr "(bewerkt)"
 msgid "(no output)"
 msgstr "(geen uitvoer)"
 
+msgid "(no subject)"
+msgstr "(geen onderwerp)"
+
 msgid "(you)"
 msgstr "(jij)"
 
@@ -646,6 +649,9 @@ msgstr "{behindCount, plural, one {# commit achter op main, rebase nodig} other 
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {Wijzigingen · # bestand} other {Wijzigingen · # bestanden}}"
 
+msgid "{checkedCount} selected"
+msgstr "{checkedCount} geselecteerd"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {# poort gesloten} other {# poorten gesloten}}"
 
@@ -873,8 +879,17 @@ msgstr "{label} is actief"
 msgid "{label} is set to manual"
 msgstr "{label} gebruikt nu handmatig inloggen"
 
+msgid "{label} port"
+msgstr "{label}-poort"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Gebruikt quotum van {label}: {summary}. Gebruiksinstellingen openen"
+
+msgid "{label} server"
+msgstr "{label}-server"
+
+msgid "{label} uses SSL"
+msgstr "{label} gebruikt SSL"
 
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# regel} other {# regels}}"
@@ -1025,6 +1040,9 @@ msgstr "{previewSize}px · regelhoogte {0}"
 msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
 msgstr "{providerLabel} kan nog geen agents uitvoeren. Organon voert een agent alleen uit bij een provider die zijn persona, vaardigheden en goedkeuringsregels behoudt."
 
+msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
+msgstr "{providerName} vraagt een app-wachtwoord, niet je gewone wachtwoord. <0>Zo maak je er een</0>"
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · naar {base}"
 
@@ -1070,6 +1088,9 @@ msgstr "{started, plural, one {# automatisering gestart} other {# automatisering
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# subagent actief} other {# subagents actief}}"
+
+msgid "{subject} (and {more} more)"
+msgstr "{subject} (en nog {more})"
 
 msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
 msgstr "{teardownFailureCount, plural, one {Toch verwijderen slaat het teardown-script voor de betreffende werkruimte over.} other {Toch verwijderen slaat het teardown-script voor de betreffende werkruimtes over.}}"
@@ -1262,6 +1283,9 @@ msgstr "1 cookie · deze site vergeten"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 bestand is groter dan {limit} en is niet toegevoegd"
+
+msgid "16 letters. Spaces do not matter."
+msgstr "16 letters. Spaties maken niet uit."
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -1518,6 +1542,9 @@ msgstr "Een account toevoegen in de gebruiksinstellingen"
 msgid "add an agent"
 msgstr "een agent toevoegen"
 
+msgid "Add an email account"
+msgstr "E-mailaccount toevoegen"
+
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "Voeg een omgeving toe in Instellingen voordat je een cloudwerkruimte aanmaakt"
 
@@ -1556,6 +1583,9 @@ msgstr "Bestanden, apps en meer toevoegen"
 
 msgid "Add files, apps, and more (@)"
 msgstr "Bestanden, apps en meer toevoegen (@)"
+
+msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
+msgstr "Voeg Gmail, Yahoo of e-mail op je eigen domein toe. Organon controleert op de achtergrond op nieuwe mail zonder een webpagina open te houden."
 
 msgid "Add instructions"
 msgstr "Instructies toevoegen"
@@ -1864,8 +1894,14 @@ msgstr "Alles in huidig tabblad"
 msgid "All in current tab (split panes)"
 msgstr "Alles in huidig tabblad (gesplitste panelen)"
 
+msgid "All inboxes"
+msgstr "Alle inboxen"
+
 msgid "All labels"
 msgstr "Alle labels"
+
+msgid "All mail"
+msgstr "Alle mail"
 
 msgid "All messages"
 msgstr "Alle berichten"
@@ -2007,6 +2043,9 @@ msgstr "Ook {user} is opnieuw erbij gekomen."
 
 msgid "Always on"
 msgstr "Altijd aan"
+
+msgid "Always show images"
+msgstr "Afbeeldingen altijd tonen"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Een agent is hier nog aan het werk. Probeer opnieuw om hem te stoppen en te verplaatsen."
@@ -2193,6 +2232,9 @@ msgstr "Weergavetaal van de app"
 msgid "App display language. Auto follows your system language."
 msgstr "Weergavetaal van de app. Automatisch volgt je systeemtaal."
 
+msgid "App password"
+msgstr "App-wachtwoord"
+
 msgid "App path"
 msgstr "App-pad"
 
@@ -2371,6 +2413,9 @@ msgstr "Toegewezen persoon"
 
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "Maximaal {AUTO_TOPUP_MONTHLY_LIMIT} keer per maand, dus tot {monthlyMax} per maand."
+
+msgid "Attach"
+msgstr "Bijvoegen"
 
 msgid "Attach files"
 msgstr "Bestanden bijvoegen"
@@ -2933,6 +2978,12 @@ msgstr "Categorie"
 msgid "Caution"
 msgstr "Let op"
 
+msgid "Cc"
+msgstr "Cc"
+
+msgid "Cc:"
+msgstr "Cc:"
+
 msgid "Certificate Authority Invalid"
 msgstr "Certificaatautoriteit ongeldig"
 
@@ -2972,6 +3023,9 @@ msgstr "Logo van organisatie wijzigen"
 msgid "Change organization slug"
 msgstr "Slug van organisatie wijzigen"
 
+msgid "Change password"
+msgstr "Wachtwoord wijzigen"
+
 msgid "Change preview"
 msgstr "Wijzigingsvoorbeeld"
 
@@ -2986,6 +3040,9 @@ msgstr "Projectlocatie wijzigen"
 
 msgid "Change role"
 msgstr "Rol wijzigen"
+
+msgid "Change servers"
+msgstr "Servers wijzigen"
 
 msgid "Change state"
 msgstr "Status wijzigen"
@@ -3186,6 +3243,9 @@ msgstr "Kies een map"
 msgid "Choose a parent directory"
 msgstr "Kies een bovenliggende map"
 
+msgid "Choose a photo for {email}"
+msgstr "Kies een foto voor {email}"
+
 msgid "Choose a project from GitHub issues before opening an issue."
 msgstr "Kies een project bij GitHub-issues voordat je een issue opent."
 
@@ -3212,6 +3272,9 @@ msgstr "Kies MCP-servers voor dit bericht"
 
 msgid "Choose one"
 msgstr "Kies er een"
+
+msgid "Choose photo"
+msgstr "Foto kiezen"
 
 msgid "Choose the model"
 msgstr "Model kiezen"
@@ -3276,6 +3339,9 @@ msgstr "Filter wissen"
 
 msgid "Clear filters"
 msgstr "Filters wissen"
+
+msgid "Clear formatting"
+msgstr "Opmaak wissen"
 
 msgid "Clear history"
 msgstr "Geschiedenis wissen"
@@ -4255,6 +4321,9 @@ msgstr "Kan het bureaublad niet bereiken."
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Kon de host niet bereiken om de update te starten. Controleer of hij online is en probeer het opnieuw."
 
+msgid "Could not reach the mail server."
+msgstr "Kan de mailserver niet bereiken."
+
 msgid "Could not reach the provider. Try again."
 msgstr "Kon de provider niet bereiken. Probeer het opnieuw."
 
@@ -5031,6 +5100,9 @@ msgstr "Datum"
 msgid "Date created"
 msgstr "Aanmaakdatum"
 
+msgid "Date: {when}"
+msgstr "Datum: {when}"
+
 msgid "Day"
 msgstr "Dag"
 
@@ -5806,8 +5878,17 @@ msgstr "Verhoogd gebruik"
 msgid "Email"
 msgstr "E-mail"
 
+msgid "Email accounts"
+msgstr "E-mailaccounts"
+
+msgid "Email address"
+msgstr "E-mailadres"
+
 msgid "Email hidden"
 msgstr "E-mail verborgen"
+
+msgid "Email over IMAP and SMTP. Gmail and Yahoo need an app password; email on your own domain uses its usual password."
+msgstr "E-mail via IMAP en SMTP. Gmail en Yahoo vragen een app-wachtwoord; e-mail op je eigen domein gebruikt het gewone wachtwoord."
 
 msgid "Email received in Gmail"
 msgstr "E-mail ontvangen in Gmail"
@@ -5871,6 +5952,9 @@ msgstr "Voer een heel getal in van {minHours} tot {maxHours} GB-uren."
 
 msgid "Enter new value"
 msgstr "Nieuwe waarde invoeren"
+
+msgid "Enter the servers from your email provider's settings page."
+msgstr "Vul de servers in van de instellingenpagina van je e-mailprovider."
 
 msgid "Enter this code on the page we opened:"
 msgstr "Voer deze code in op de pagina die we hebben geopend:"
@@ -6855,6 +6939,15 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Doorsturen"
 
+msgid "Forwarded email, added below your message"
+msgstr "Doorgestuurde e-mail, wordt onder je bericht toegevoegd"
+
+msgid "Forwarded message"
+msgstr "Doorgestuurd bericht"
+
+msgid "Found {providerName}."
+msgstr "{providerName} gevonden."
+
 msgid "Free"
 msgstr "Free"
 
@@ -6890,6 +6983,9 @@ msgstr "Uit snapshots van de worktree voor en na deze beurt. Een andere chat wer
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "Uit snapshots van de worktree voor en na deze beurt. Een andere chat werkte hier tegelijk, dus deze lijst bevat alleen de bestanden die deze chat met zijn bestandstools heeft bewerkt. Andere wijzigingen staan apart."
+
+msgid "From: {sender}"
+msgstr "Van: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "Front matter verborgen. Schakel over naar Markdown om die te bewerken"
@@ -7071,6 +7167,9 @@ msgstr "Geef je organisatie eigen plugins uit een GitHub-repository. Jij kiest w
 msgid "Globe"
 msgstr "Wereldbol"
 
+msgid "Gmail, Yahoo and email on your own domain work with your email address and a password."
+msgstr "Gmail, Yahoo en e-mail op je eigen domein werken met je e-mailadres en een wachtwoord."
+
 msgid "Go back home"
 msgstr "Terug naar home"
 
@@ -7239,6 +7338,9 @@ msgstr "Log verbergen"
 
 msgid "Hide panel"
 msgstr "Paneel verbergen"
+
+msgid "Hide password"
+msgstr "Wachtwoord verbergen"
 
 msgid "Hide pull request list"
 msgstr "Lijst met pull requests verbergen"
@@ -7458,6 +7560,9 @@ msgstr "Voorbeeld van afbeelding {0}. Zoom met plus en min, verschuif met de pij
 msgid "Images"
 msgstr "Afbeeldingen"
 
+msgid "Images from the internet are hidden, so the sender cannot see that you opened this."
+msgstr "Afbeeldingen van internet zijn verborgen, zodat de afzender niet ziet dat je dit hebt geopend."
+
 msgid "Import"
 msgstr "Importeren"
 
@@ -7597,6 +7702,9 @@ msgstr "In de mergewachtrij. GitHub merget hem als hij aan de beurt is."
 
 msgid "In your next chat"
 msgstr "In je volgende chat"
+
+msgid "Inbox"
+msgstr "Inbox"
 
 msgid "Include a preview of the message"
 msgstr "Voorbeeld van het bericht tonen"
@@ -8273,6 +8381,9 @@ msgstr "Link"
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "Koppel eerst een GitHub-repository aan het project om te kunnen klonen."
 
+msgid "Link address"
+msgstr "Linkadres"
+
 msgid "Link by Stripe"
 msgstr "Link by Stripe"
 
@@ -8334,6 +8445,9 @@ msgstr "agentinstellingen laden"
 
 msgid "Load diff"
 msgstr "Diff laden"
+
+msgid "Load images in emails"
+msgstr "Afbeeldingen in e-mails laden"
 
 msgid "Load more"
 msgstr "Meer laden"
@@ -8517,6 +8631,15 @@ msgstr "Machinegrootte"
 msgid "macros"
 msgstr "macro's"
 
+msgid "Mail"
+msgstr "Mail"
+
+msgid "Mail folders"
+msgstr "Mailmappen"
+
+msgid "Mail, {mailUnread} unread"
+msgstr "Mail, {mailUnread} ongelezen"
+
 msgid "Main"
 msgstr "Main"
 
@@ -8621,6 +8744,9 @@ msgstr "Markeren als gelezen"
 
 msgid "Mark as Read"
 msgstr "Markeren als gelezen"
+
+msgid "Mark as unread"
+msgstr "Markeren als ongelezen"
 
 msgid "Mark as Unread"
 msgstr "Markeren als ongelezen"
@@ -8799,6 +8925,9 @@ msgstr "Stack wordt gemerged…"
 
 msgid "Merging…"
 msgstr "Bezig met mergen…"
+
+msgid "Message"
+msgstr "Bericht"
 
 msgid "Message {name}"
 msgstr "Bericht aan {name}"
@@ -9161,6 +9290,9 @@ msgstr "Nieuwe agentsessies"
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Nieuwe agentsessies starten in de chat in plaats van in de terminal. Je kunt elke sessie wisselen via het menu."
 
+msgid "New app password"
+msgstr "Nieuw app-wachtwoord"
+
 msgid "New automation"
 msgstr "Nieuwe automatisering"
 
@@ -9175,6 +9307,9 @@ msgstr "Nieuwe chat"
 
 msgid "New Chat"
 msgstr "Nieuwe chat"
+
+msgid "New email"
+msgstr "Nieuwe e-mail"
 
 msgid "New environment"
 msgstr "Nieuwe omgeving"
@@ -9206,6 +9341,9 @@ msgstr "Nieuwe groep…"
 msgid "New issue"
 msgstr "Nieuwe issue"
 
+msgid "New mail notifications"
+msgstr "Meldingen voor nieuwe mail"
+
 msgid "New message"
 msgstr "Nieuw bericht"
 
@@ -9214,6 +9352,9 @@ msgstr "Nieuwe berichten"
 
 msgid "New page"
 msgstr "Nieuwe pagina"
+
+msgid "New password"
+msgstr "Nieuw wachtwoord"
 
 msgid "New people get an email invite to {organizationName}. They see this once they join."
 msgstr "Nieuwe personen krijgen een uitnodiging per e-mail voor {organizationName}. Ze zien dit zodra ze lid zijn."
@@ -9278,6 +9419,9 @@ msgstr "Nieuwer dan deze app"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "Nieuwer dan deze app. Alles werkt; werk de app bij om gelijk te trekken."
 
+msgid "Newest first"
+msgstr "Nieuwste eerst"
+
 msgid "Next"
 msgstr "Volgende"
 
@@ -9333,6 +9477,9 @@ msgstr "Geen {0}-logins op deze host. Log in en het gebruik verschijnt hier."
 
 msgid "No access to this host"
 msgstr "Geen toegang tot deze host"
+
+msgid "No accounts yet."
+msgstr "Nog geen accounts."
 
 msgid "No active host"
 msgstr "Geen actieve host"
@@ -9567,6 +9714,12 @@ msgstr "geen logins"
 
 msgid "No longer in source"
 msgstr "Niet meer in de bron"
+
+msgid "No mail here."
+msgstr "Geen mail hier."
+
+msgid "No mail matches."
+msgstr "Geen mail gevonden."
 
 msgid "No match"
 msgstr "Geen overeenkomst"
@@ -10045,6 +10198,9 @@ msgstr "van {0}"
 msgid "Off"
 msgstr "Uit"
 
+msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
+msgstr "Standaard uit: afbeeldingen van internet kunnen de afzender laten weten dat je de e-mail hebt geopend. Je kunt ze per e-mail alsnog tonen."
+
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Uit. Koopt meer GB-uren wanneer ze opraken."
 
@@ -10060,11 +10216,17 @@ msgstr "offline"
 msgid "Offline"
 msgstr "Offline"
 
+msgid "Oldest first"
+msgstr "Oudste eerst"
+
 msgid "On"
 msgstr "Aan"
 
 msgid "on {offScopeHostName}, won't run here"
 msgstr "op {offScopeHostName}, draait hier niet"
+
+msgid "On {when}, {sender} wrote:"
+msgstr "Op {when} schreef {sender}:"
 
 msgid "On a date"
 msgstr "Op een datum"
@@ -10743,6 +10905,9 @@ msgstr "CPU van Organon · laatste 5 min"
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon heeft geen toestemming om \"{name}\" te lezen."
 
+msgid "Organon forgets this account and its saved password. Your email stays on the server."
+msgstr "Organon vergeet dit account en het opgeslagen wachtwoord. Je e-mail blijft op de server."
+
 msgid "Organon GitHub App"
 msgstr "Organon GitHub App"
 
@@ -10926,6 +11091,9 @@ msgstr "Geef het schema binnen triggers door als schedule-trigger, niet als rrul
 
 msgid "Passed"
 msgstr "Geslaagd"
+
+msgid "Password"
+msgstr "Wachtwoord"
 
 msgid "Paste"
 msgstr "Plakken"
@@ -11628,6 +11796,9 @@ msgstr "Sluit eerst de bronbrowser af zodat de logins naar schijf worden weggesc
 msgid "Quote"
 msgstr "Citaat"
 
+msgid "Quoted email, added below your message"
+msgstr "Geciteerde e-mail, wordt onder je bericht toegevoegd"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -11933,6 +12104,7 @@ msgstr "Externe werkruimte: apparaat offline"
 msgid "Remove"
 msgstr "Verwijderen"
 
+#. placeholder {0}: attachment.filename
 #. placeholder {0}: member.name
 #. placeholder {0}: source.repo
 msgid "Remove {0}"
@@ -11940,6 +12112,9 @@ msgstr "{0} verwijderen"
 
 msgid "Remove {defaultName}?"
 msgstr "{defaultName} verwijderen?"
+
+msgid "Remove {email}?"
+msgstr "{email} verwijderen?"
 
 msgid "Remove {label}"
 msgstr "{label} verwijderen"
@@ -12012,6 +12187,9 @@ msgstr "Vermelding {path} verwijderen"
 
 msgid "Remove pasted text"
 msgstr "Geplakte tekst verwijderen"
+
+msgid "Remove photo"
+msgstr "Foto verwijderen"
 
 msgid "Remove PR Link"
 msgstr "PR-koppeling verwijderen"
@@ -12182,6 +12360,9 @@ msgstr "Heeft gereageerd op je direct bericht"
 
 msgid "Reply"
 msgstr "Antwoorden"
+
+msgid "Reply all"
+msgstr "Allen beantwoorden"
 
 msgid "Reply in thread"
 msgstr "Reageren in thread"
@@ -13028,6 +13209,9 @@ msgstr "Linear doorzoeken"
 msgid "Search Linear…"
 msgstr "Linear doorzoeken…"
 
+msgid "Search mail"
+msgstr "Mail zoeken"
+
 msgid "Search MCP servers…"
 msgstr "MCP-servers zoeken…"
 
@@ -13188,6 +13372,9 @@ msgstr "Kies een agent"
 msgid "Select an editor from the dropdown"
 msgstr "Kies een editor in het dropdownmenu"
 
+msgid "Select an email to read it here."
+msgstr "Selecteer een e-mail om die hier te lezen."
+
 msgid "Select base branch…"
 msgstr "Kies basisbranch…"
 
@@ -13205,6 +13392,9 @@ msgstr "Standaardlocatie voor worktrees kiezen"
 
 msgid "Select Directory"
 msgstr "Kies map"
+
+msgid "Select email from {sender}"
+msgstr "E-mail van {sender} selecteren"
 
 msgid "Select environment"
 msgstr "Omgeving selecteren"
@@ -13307,6 +13497,15 @@ msgstr "Antwoord versturen"
 
 msgid "Send to agent"
 msgstr "Naar agent sturen"
+
+msgid "Sender A–Z"
+msgstr "Afzender A–Z"
+
+msgid "Sender name"
+msgstr "Afzendernaam"
+
+msgid "Sender name for {email}"
+msgstr "Afzendernaam voor {email}"
 
 msgid "Sending..."
 msgstr "Versturen..."
@@ -13595,6 +13794,9 @@ msgstr "Bestandsboom tonen"
 msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
 msgstr "Onder in de zijbalk tonen hoeveel quotum elke modelaanbieder heeft gebruikt"
 
+msgid "Show images"
+msgstr "Afbeeldingen tonen"
+
 msgid "Show in bar"
 msgstr "Tonen in balk"
 
@@ -13619,6 +13821,9 @@ msgstr "Minder tonen"
 msgid "Show link menu"
 msgstr "Linkmenu tonen"
 
+msgid "Show Mail in the sidebar"
+msgstr "Mail in de zijbalk tonen"
+
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Laat me zien wat de Organon-CLI kan. Voer `organon --help` en `organon schema` uit om de commando's te zien en probeer daarna een paar alleen-lezen commando's op mijn account: `organon workspaces list`, `organon tasks list`, `organon automations list` en `organon hosts list`. Vat samen wat je hebt gevonden en stel drie manieren voor waarop ik de CLI in mijn workflow kan gebruiken of scripten. Maak, wijzig of verwijder niets."
 
@@ -13636,6 +13841,9 @@ msgstr "In de zijbalk tonen"
 
 msgid "Show open items"
 msgstr "Open items tonen"
+
+msgid "Show password"
+msgstr "Wachtwoord tonen"
 
 msgid "Show pull request list"
 msgstr "Lijst met pull requests tonen"
@@ -13660,6 +13868,9 @@ msgstr "Scriptsbalk tonen"
 
 msgid "Show sender and message text"
 msgstr "Afzender en berichttekst tonen"
+
+msgid "Show sender and subject"
+msgstr "Afzender en onderwerp tonen"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Status tonen en meldingen sturen voor deze agent."
@@ -13765,6 +13976,12 @@ msgstr "Login verlopen. Voer"
 
 msgid "Sign-in failed"
 msgstr "Inloggen mislukt"
+
+msgid "Sign-in name"
+msgstr "Inlognaam"
+
+msgid "Sign-in name, if it is not the email address"
+msgstr "Inlognaam, als dat niet het e-mailadres is"
 
 msgid "Signed in to ChatGPT"
 msgstr "Aangemeld bij ChatGPT"
@@ -14285,8 +14502,14 @@ msgstr "Subagents"
 msgid "Subagents · {count}"
 msgstr "Subagents · {count}"
 
+msgid "Subject"
+msgstr "Onderwerp"
+
 msgid "Subject contains..."
 msgstr "Onderwerp bevat..."
+
+msgid "Subject: {subject}"
+msgstr "Onderwerp: {subject}"
 
 msgid "Submit"
 msgstr "Versturen"
@@ -14657,6 +14880,9 @@ msgstr "Terminals herstart"
 msgid "Text"
 msgstr "Tekst"
 
+msgid "Text color"
+msgstr "Tekstkleur"
+
 msgid "Text Size"
 msgstr "Tekstgrootte"
 
@@ -14851,6 +15077,9 @@ msgstr "De lokale hostservice draait niet, dus niets op dit apparaat kan de werk
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "De lokale hostservice is net gestart. Er wordt nu opnieuw verbinding mee gemaakt."
 
+msgid "The mail server refused the saved password. Update it in Settings › Mail."
+msgstr "De mailserver weigerde het opgeslagen wachtwoord. Werk het bij in Instellingen › Mail."
+
 msgid "The model declined to continue"
 msgstr "Het model weigerde verder te gaan"
 
@@ -14933,6 +15162,15 @@ msgstr "De context van het geselecteerde element is te groot om te verzenden"
 
 msgid "The server could not be found"
 msgstr "De server is niet gevonden"
+
+msgid "The server refused the email or password."
+msgstr "De server weigerde het e-mailadres of wachtwoord."
+
+msgid "The server refused the password. This provider needs an app password, not your usual password."
+msgstr "De server weigerde het wachtwoord. Deze provider vraagt een app-wachtwoord, niet je gewone wachtwoord."
+
+msgid "The server refused this password."
+msgstr "De server weigerde dit wachtwoord."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "De inloglink was onvolledig. Probeer het opnieuw."
@@ -15108,6 +15346,9 @@ msgstr "De host van dit apparaat draait niet"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Deze map bestaat niet. Het terminalscript valt terug op de root van de werkruimte."
+
+msgid "This email is no longer there."
+msgstr "Deze e-mail bestaat niet meer."
 
 msgid "This environment has no repositories. Create an environment with repositories in Settings, then start the workspace from it"
 msgstr "Deze omgeving heeft geen repository's. Maak in Instellingen een omgeving met repository's en start de werkruimte daarvandaan"
@@ -15424,6 +15665,12 @@ msgstr "Voer dit uit in de map om een agentgesprek te hervatten:"
 
 msgid "To resume another agent conversation, run this in its folder:"
 msgstr "Voer dit uit in de map om een ander agentgesprek te hervatten:"
+
+msgid "To:"
+msgstr "Aan:"
+
+msgid "To: {toList}"
+msgstr "Aan: {toList}"
 
 msgid "Today"
 msgstr "Vandaag"
@@ -15835,8 +16082,14 @@ msgstr "Publicatie ingetrokken"
 msgid "Unpushed"
 msgstr "Niet gepusht"
 
+msgid "Unread"
+msgstr "Ongelezen"
+
 msgid "Unread count"
 msgstr "Aantal ongelezen"
+
+msgid "Unread first"
+msgstr "Ongelezen eerst"
 
 msgid "Unresolve"
 msgstr "Heropenen"
@@ -16633,6 +16886,9 @@ msgstr "Schrijf een antwoord…"
 msgid "Write docs for the part everyone asks about…"
 msgstr "Schrijf docs voor het onderdeel waar iedereen naar vraagt…"
 
+msgid "Write your message"
+msgstr "Schrijf je bericht"
+
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "Schrijven"
@@ -16815,6 +17071,9 @@ msgstr "Je chats, naast je werk"
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Je cloudwerkruimtes hebben geen toegang meer tot deze host."
 
+msgid "Your email, next to your work"
+msgstr "Je e-mail, naast je werk"
+
 msgid "Your GitHub account"
 msgstr "Je GitHub-account"
 
@@ -16833,6 +17092,9 @@ msgstr "Je modelprovider heeft dit verzoek gestopt omdat het account de gebruiks
 
 msgid "Your name"
 msgstr "Je naam"
+
+msgid "Your name (optional)"
+msgstr "Je naam (optioneel)"
 
 msgid "Your name <0>(if we use your prompt, we'll credit you in the changelog)</0>"
 msgstr "Je naam <0>(als we je prompt gebruiken, vermelden we je in de changelog)</0>"

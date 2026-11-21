@@ -24,7 +24,7 @@ export const messagesHub = createMessagesHub({
 	},
 });
 messagesHub.onUnreadChanged((total) =>
-	dockBadge.setMessages(total.count, total.dot),
+	dockBadge.setSource("messages", total.count, total.dot),
 );
 
 export type MessagesEvent =

@@ -9,6 +9,7 @@ export type SettingsSection =
 	| "appearance"
 	| "ringtones"
 	| "messages"
+	| "mail"
 	| "usage"
 	| "keyboard"
 	| "behavior"

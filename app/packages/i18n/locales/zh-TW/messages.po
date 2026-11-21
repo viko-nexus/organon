@@ -75,6 +75,9 @@ msgstr "（已編輯）"
 msgid "(no output)"
 msgstr "（無輸出）"
 
+msgid "(no subject)"
+msgstr "（無主旨）"
+
 msgid "(you)"
 msgstr "（你）"
 
@@ -646,6 +649,9 @@ msgstr "{behindCount, plural, one {落後main #個提交，需要變基} other {
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {更改 · # 個檔案} other {更改 · # 個檔案}}"
 
+msgid "{checkedCount} selected"
+msgstr "已選取 {checkedCount} 封"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {已關閉#個埠} other {已關閉#個埠}}"
 
@@ -873,8 +879,17 @@ msgstr "{label} 已啟用"
 msgid "{label} is set to manual"
 msgstr "{label} 已設為手動登入"
 
+msgid "{label} port"
+msgstr "{label} 連接埠"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} 已用配額：{summary}。開啟用量設定"
+
+msgid "{label} server"
+msgstr "{label} 伺服器"
+
+msgid "{label} uses SSL"
+msgstr "{label} 使用 SSL"
 
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# 行}}"
@@ -1025,6 +1040,9 @@ msgstr "{previewSize}px · 行高{0}"
 msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
 msgstr "{providerLabel} 暫時無法執行代理。Organon 只在能保留代理的角色設定、技能與核准規則的提供者上執行代理。"
 
+msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
+msgstr "{providerName} 需要應用程式密碼，而不是你的一般密碼。<0>如何建立</0>"
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · 目標 {base}"
 
@@ -1070,6 +1088,9 @@ msgstr "{started, plural, one {已啟動 # 個自動化} other {已啟動 # 個�
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, other {# 個子代理程式執行中}}"
+
+msgid "{subject} (and {more} more)"
+msgstr "{subject}（另有 {more} 封）"
 
 msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
 msgstr "{teardownFailureCount, plural, one {「仍然刪除」會跳過受影響工作區的清理指令碼。} other {「仍然刪除」會跳過受影響工作區的清理指令碼。}}"
@@ -1262,6 +1283,9 @@ msgstr "1個cookie · 忘記此站點"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 個檔案超過 {limit}，未新增"
+
+msgid "16 letters. Spaces do not matter."
+msgstr "16 個字母，空格不影響。"
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -1518,6 +1542,9 @@ msgstr "在用量設定中新增帳號"
 msgid "add an agent"
 msgstr "新增代理程式"
 
+msgid "Add an email account"
+msgstr "新增電子郵件帳號"
+
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "建立雲端工作區前，請先在設定中新增環境"
 
@@ -1556,6 +1583,9 @@ msgstr "新增檔案、應用等"
 
 msgid "Add files, apps, and more (@)"
 msgstr "新增檔案、應用等（@）"
+
+msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
+msgstr "新增 Gmail、Yahoo 或你自有網域的電子郵件。Organon 會在背景檢查新郵件，不必一直開著網頁。"
 
 msgid "Add instructions"
 msgstr "新增指示"
@@ -1864,8 +1894,14 @@ msgstr "全部在目前分頁"
 msgid "All in current tab (split panes)"
 msgstr "全部在目前分頁（分屏窗格）"
 
+msgid "All inboxes"
+msgstr "所有收件匣"
+
 msgid "All labels"
 msgstr "所有標籤"
+
+msgid "All mail"
+msgstr "所有郵件"
 
 msgid "All messages"
 msgstr "所有訊息"
@@ -2007,6 +2043,9 @@ msgstr "此外，{user} 已重新加入。"
 
 msgid "Always on"
 msgstr "一律開啟"
+
+msgid "Always show images"
+msgstr "一律顯示圖片"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "這裡有代理程式仍在運作。重試即可停止它並移動。"
@@ -2193,6 +2232,9 @@ msgstr "應用顯示語言"
 msgid "App display language. Auto follows your system language."
 msgstr "應用顯示語言。自動模式會跟隨你的系統語言。"
 
+msgid "App password"
+msgstr "應用程式密碼"
+
 msgid "App path"
 msgstr "App 路徑"
 
@@ -2371,6 +2413,9 @@ msgstr "負責人"
 
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "每月最多加值 {AUTO_TOPUP_MONTHLY_LIMIT} 次，即每月最多 {monthlyMax}。"
+
+msgid "Attach"
+msgstr "附加"
 
 msgid "Attach files"
 msgstr "附加檔案"
@@ -2933,6 +2978,12 @@ msgstr "分類"
 msgid "Caution"
 msgstr "當心"
 
+msgid "Cc"
+msgstr "副本"
+
+msgid "Cc:"
+msgstr "副本："
+
 msgid "Certificate Authority Invalid"
 msgstr "證書頒發機構無效"
 
@@ -2972,6 +3023,9 @@ msgstr "更改組織logo"
 msgid "Change organization slug"
 msgstr "更改組織slug"
 
+msgid "Change password"
+msgstr "變更密碼"
+
 msgid "Change preview"
 msgstr "變更預覽"
 
@@ -2986,6 +3040,9 @@ msgstr "更改專案位置"
 
 msgid "Change role"
 msgstr "更改角色"
+
+msgid "Change servers"
+msgstr "變更伺服器"
 
 msgid "Change state"
 msgstr "變更狀態"
@@ -3186,6 +3243,9 @@ msgstr "選擇資料夾"
 msgid "Choose a parent directory"
 msgstr "選擇父目錄"
 
+msgid "Choose a photo for {email}"
+msgstr "為 {email} 選擇相片"
+
 msgid "Choose a project from GitHub issues before opening an issue."
 msgstr "開啟議題前，請先在GitHub議題中選擇一個專案。"
 
@@ -3212,6 +3272,9 @@ msgstr "為這則訊息選擇MCP伺服器"
 
 msgid "Choose one"
 msgstr "請選擇"
+
+msgid "Choose photo"
+msgstr "選擇相片"
 
 msgid "Choose the model"
 msgstr "選擇模型"
@@ -3276,6 +3339,9 @@ msgstr "清除篩選"
 
 msgid "Clear filters"
 msgstr "清除篩選"
+
+msgid "Clear formatting"
+msgstr "清除格式"
 
 msgid "Clear history"
 msgstr "清除歷史"
@@ -4255,6 +4321,9 @@ msgstr "無法連線至桌面。"
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "無法連線主機以開始更新。請確認主機在線上後重試。"
 
+msgid "Could not reach the mail server."
+msgstr "無法連線到郵件伺服器。"
+
 msgid "Could not reach the provider. Try again."
 msgstr "無法連線到提供商，請重試。"
 
@@ -5031,6 +5100,9 @@ msgstr "日期"
 msgid "Date created"
 msgstr "建立日期"
 
+msgid "Date: {when}"
+msgstr "日期：{when}"
+
 msgid "Day"
 msgstr "按天"
 
@@ -5806,8 +5878,17 @@ msgstr "用量偏高"
 msgid "Email"
 msgstr "電子郵件"
 
+msgid "Email accounts"
+msgstr "電子郵件帳號"
+
+msgid "Email address"
+msgstr "電子郵件地址"
+
 msgid "Email hidden"
 msgstr "電子郵件已隱藏"
+
+msgid "Email over IMAP and SMTP. Gmail and Yahoo need an app password; email on your own domain uses its usual password."
+msgstr "透過 IMAP 與 SMTP 收發郵件。Gmail 和 Yahoo 需要應用程式密碼；自有網域的郵件使用一般密碼。"
 
 msgid "Email received in Gmail"
 msgstr "在Gmail中收到郵件"
@@ -5871,6 +5952,9 @@ msgstr "請輸入 {minHours} 到 {maxHours} 之間的整數 GB 小時。"
 
 msgid "Enter new value"
 msgstr "輸入新值"
+
+msgid "Enter the servers from your email provider's settings page."
+msgstr "請輸入電子郵件服務商設定頁面上的伺服器。"
 
 msgid "Enter this code on the page we opened:"
 msgstr "在我們開啟的頁面上輸入此代碼："
@@ -6855,6 +6939,15 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "轉送"
 
+msgid "Forwarded email, added below your message"
+msgstr "轉寄的郵件，將加在你的訊息下方"
+
+msgid "Forwarded message"
+msgstr "轉寄的郵件"
+
+msgid "Found {providerName}."
+msgstr "已識別為 {providerName}。"
+
 msgid "Free"
 msgstr "免費版"
 
@@ -6890,6 +6983,9 @@ msgstr "根據本輪前後的 worktree 快照統計。另一個聊天同時在�
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "根據本輪前後的 worktree 快照統計。另一個聊天同時在此工作，因此此列表只包含本聊天用檔案工具編輯過的檔案，其他更改另外列出。"
+
+msgid "From: {sender}"
+msgstr "寄件者：{sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "已隱藏front matter，切換到Markdown可編輯"
@@ -7071,6 +7167,9 @@ msgstr "從 GitHub 儲存庫為你的組織加入專屬外掛。由你決定每�
 msgid "Globe"
 msgstr "地球"
 
+msgid "Gmail, Yahoo and email on your own domain work with your email address and a password."
+msgstr "Gmail、Yahoo 與自有網域郵件只需電子郵件地址和密碼即可使用。"
+
 msgid "Go back home"
 msgstr "返回首頁"
 
@@ -7239,6 +7338,9 @@ msgstr "隱藏日誌"
 
 msgid "Hide panel"
 msgstr "隱藏面板"
+
+msgid "Hide password"
+msgstr "隱藏密碼"
 
 msgid "Hide pull request list"
 msgstr "隱藏拉取請求列表"
@@ -7458,6 +7560,9 @@ msgstr "{0}的圖片預覽。用加號和減號縮放，用方向鍵平移，按
 msgid "Images"
 msgstr "圖片"
 
+msgid "Images from the internet are hidden, so the sender cannot see that you opened this."
+msgstr "已隱藏來自網路的圖片，寄件人無法得知你已開啟此郵件。"
+
 msgid "Import"
 msgstr "匯入"
 
@@ -7597,6 +7702,9 @@ msgstr "在合併佇列中。輪到它時 GitHub 會合併它。"
 
 msgid "In your next chat"
 msgstr "下一次聊天中"
+
+msgid "Inbox"
+msgstr "收件匣"
 
 msgid "Include a preview of the message"
 msgstr "包含訊息預覽"
@@ -8273,6 +8381,9 @@ msgstr "連結"
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "請先為專案關聯GitHub儲存庫才能克隆。"
 
+msgid "Link address"
+msgstr "連結網址"
+
 msgid "Link by Stripe"
 msgstr "Link by Stripe"
 
@@ -8334,6 +8445,9 @@ msgstr "載入代理程式設定"
 
 msgid "Load diff"
 msgstr "載入差異"
+
+msgid "Load images in emails"
+msgstr "載入郵件中的圖片"
 
 msgid "Load more"
 msgstr "載入更多"
@@ -8517,6 +8631,15 @@ msgstr "機器規格"
 msgid "macros"
 msgstr "巨集"
 
+msgid "Mail"
+msgstr "郵件"
+
+msgid "Mail folders"
+msgstr "郵件資料夾"
+
+msgid "Mail, {mailUnread} unread"
+msgstr "郵件，{mailUnread} 封未讀"
+
 msgid "Main"
 msgstr "主處理程序"
 
@@ -8621,6 +8744,9 @@ msgstr "標示為已讀"
 
 msgid "Mark as Read"
 msgstr "標為已讀"
+
+msgid "Mark as unread"
+msgstr "標示為未讀"
 
 msgid "Mark as Unread"
 msgstr "標為未讀"
@@ -8799,6 +8925,9 @@ msgstr "正在合併堆疊…"
 
 msgid "Merging…"
 msgstr "正在合併…"
+
+msgid "Message"
+msgstr "內容"
 
 msgid "Message {name}"
 msgstr "傳訊息給 {name}"
@@ -9161,6 +9290,9 @@ msgstr "新的代理程式工作階段"
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "新的代理程式會話會在聊天中啟動，而不是在終端中。你可以從會話選單切換任何會話。"
 
+msgid "New app password"
+msgstr "新的應用程式密碼"
+
 msgid "New automation"
 msgstr "新建自動化"
 
@@ -9175,6 +9307,9 @@ msgstr "新聊天"
 
 msgid "New Chat"
 msgstr "新建聊天"
+
+msgid "New email"
+msgstr "新郵件"
 
 msgid "New environment"
 msgstr "新增環境"
@@ -9206,6 +9341,9 @@ msgstr "新增群組…"
 msgid "New issue"
 msgstr "新建議題"
 
+msgid "New mail notifications"
+msgstr "新郵件通知"
+
 msgid "New message"
 msgstr "新訊息"
 
@@ -9214,6 +9352,9 @@ msgstr "新訊息"
 
 msgid "New page"
 msgstr "新增頁面"
+
+msgid "New password"
+msgstr "新密碼"
 
 msgid "New people get an email invite to {organizationName}. They see this once they join."
 msgstr "新成員會收到加入 {organizationName} 的電子郵件邀請，加入後即可看到。"
@@ -9278,6 +9419,9 @@ msgstr "比此應用程式新"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "比此應用程式新。一切正常；請更新應用程式以匹配。"
 
+msgid "Newest first"
+msgstr "最新的在前"
+
 msgid "Next"
 msgstr "下一頁"
 
@@ -9333,6 +9477,9 @@ msgstr "此主機上沒有{0}登入。登入後用量會顯示在這裡。"
 
 msgid "No access to this host"
 msgstr "沒有此主機的存取權限"
+
+msgid "No accounts yet."
+msgstr "尚無帳號。"
 
 msgid "No active host"
 msgstr "沒有活動主機"
@@ -9567,6 +9714,12 @@ msgstr "無登入資訊"
 
 msgid "No longer in source"
 msgstr "已不在來源中"
+
+msgid "No mail here."
+msgstr "這裡沒有郵件。"
+
+msgid "No mail matches."
+msgstr "沒有符合的郵件。"
 
 msgid "No match"
 msgstr "無匹配項"
@@ -10045,6 +10198,9 @@ msgstr "／共 {0} 人"
 msgid "Off"
 msgstr "關閉"
 
+msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
+msgstr "預設關閉：來自網路的圖片可能會讓寄件人知道你已開啟郵件。你仍可在單封郵件中顯示圖片。"
+
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "已關閉。不足時購買更多 GB 小時。"
 
@@ -10060,11 +10216,17 @@ msgstr "離線"
 msgid "Offline"
 msgstr "離線"
 
+msgid "Oldest first"
+msgstr "最舊的在前"
+
 msgid "On"
 msgstr "開啟"
 
 msgid "on {offScopeHostName}, won't run here"
 msgstr "在{offScopeHostName}上，不會在這裡執行"
+
+msgid "On {when}, {sender} wrote:"
+msgstr "{when}，{sender} 寫道："
 
 msgid "On a date"
 msgstr "指定日期"
@@ -10743,6 +10905,9 @@ msgstr "Organon CPU · 最近5分鐘"
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon 沒有讀取「{name}」的權限。"
 
+msgid "Organon forgets this account and its saved password. Your email stays on the server."
+msgstr "Organon 會移除此帳號及其儲存的密碼。你的郵件仍保留在伺服器上。"
+
 msgid "Organon GitHub App"
 msgstr "Organon GitHub App"
 
@@ -10926,6 +11091,9 @@ msgstr "請將排程作為 triggers 中的 schedule 觸發器傳入，而不是�
 
 msgid "Passed"
 msgstr "通過"
+
+msgid "Password"
+msgstr "密碼"
 
 msgid "Paste"
 msgstr "貼上"
@@ -11628,6 +11796,9 @@ msgstr "請先退出源瀏覽器，讓它把登入資訊寫入磁碟。系統會
 msgid "Quote"
 msgstr "引用"
 
+msgid "Quoted email, added below your message"
+msgstr "引用的郵件，將加在你的訊息下方"
+
 msgid "RAM"
 msgstr "記憶體"
 
@@ -11933,6 +12104,7 @@ msgstr "遠端工作區，裝置離線"
 msgid "Remove"
 msgstr "移除"
 
+#. placeholder {0}: attachment.filename
 #. placeholder {0}: member.name
 #. placeholder {0}: source.repo
 msgid "Remove {0}"
@@ -11940,6 +12112,9 @@ msgstr "移除{0}"
 
 msgid "Remove {defaultName}?"
 msgstr "要移除 {defaultName} 嗎？"
+
+msgid "Remove {email}?"
+msgstr "要移除 {email} 嗎？"
 
 msgid "Remove {label}"
 msgstr "移除 {label}"
@@ -12012,6 +12187,9 @@ msgstr "移除提及{path}"
 
 msgid "Remove pasted text"
 msgstr "移除貼上的文字"
+
+msgid "Remove photo"
+msgstr "移除相片"
 
 msgid "Remove PR Link"
 msgstr "移除PR連結"
@@ -12182,6 +12360,9 @@ msgstr "回覆了你的私訊"
 
 msgid "Reply"
 msgstr "回覆"
+
+msgid "Reply all"
+msgstr "全部回覆"
 
 msgid "Reply in thread"
 msgstr "在討論串中回覆"
@@ -13028,6 +13209,9 @@ msgstr "搜尋Linear"
 msgid "Search Linear…"
 msgstr "搜尋Linear…"
 
+msgid "Search mail"
+msgstr "搜尋郵件"
+
 msgid "Search MCP servers…"
 msgstr "搜尋MCP伺服器…"
 
@@ -13188,6 +13372,9 @@ msgstr "選擇代理程式"
 msgid "Select an editor from the dropdown"
 msgstr "從下拉選單中選擇編輯器"
 
+msgid "Select an email to read it here."
+msgstr "選取一封郵件即可在此閱讀。"
+
 msgid "Select base branch…"
 msgstr "選擇基礎分支…"
 
@@ -13205,6 +13392,9 @@ msgstr "選擇預設worktree位置"
 
 msgid "Select Directory"
 msgstr "選擇目錄"
+
+msgid "Select email from {sender}"
+msgstr "選取來自 {sender} 的郵件"
 
 msgid "Select environment"
 msgstr "選擇環境"
@@ -13307,6 +13497,15 @@ msgstr "傳送回覆"
 
 msgid "Send to agent"
 msgstr "傳送給代理程式"
+
+msgid "Sender A–Z"
+msgstr "寄件人 A–Z"
+
+msgid "Sender name"
+msgstr "寄件人名稱"
+
+msgid "Sender name for {email}"
+msgstr "{email} 的寄件人名稱"
 
 msgid "Sending..."
 msgstr "正在傳送..."
@@ -13595,6 +13794,9 @@ msgstr "顯示檔案樹"
 msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
 msgstr "在側邊欄底部顯示每個模型供應商已用的配額"
 
+msgid "Show images"
+msgstr "顯示圖片"
+
 msgid "Show in bar"
 msgstr "在工具列顯示"
 
@@ -13619,6 +13821,9 @@ msgstr "收起"
 msgid "Show link menu"
 msgstr "顯示連結選單"
 
+msgid "Show Mail in the sidebar"
+msgstr "在側邊欄顯示郵件"
+
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "向我展示 Organon CLI 能做什麼。執行 `organon --help` 和 `organon schema` 查看它的指令，然後在我的帳號上試幾個唯讀指令：`organon workspaces list`、`organon tasks list`、`organon automations list` 和 `organon hosts list`。總結你的發現，並建議三種在我的工作流程中使用 CLI 或用它撰寫指令碼的方式。不要建立、修改或刪除任何內容。"
 
@@ -13636,6 +13841,9 @@ msgstr "顯示於側邊欄"
 
 msgid "Show open items"
 msgstr "只顯示開啟的條目"
+
+msgid "Show password"
+msgstr "顯示密碼"
 
 msgid "Show pull request list"
 msgstr "顯示拉取請求列表"
@@ -13660,6 +13868,9 @@ msgstr "顯示指令碼欄"
 
 msgid "Show sender and message text"
 msgstr "顯示傳送者和訊息內容"
+
+msgid "Show sender and subject"
+msgstr "顯示寄件人和主旨"
 
 msgid "Show status and send notifications for this agent."
 msgstr "為此代理程式顯示狀態併發送通知。"
@@ -13765,6 +13976,12 @@ msgstr "登入已過期。請執行"
 
 msgid "Sign-in failed"
 msgstr "登入失敗"
+
+msgid "Sign-in name"
+msgstr "登入名稱"
+
+msgid "Sign-in name, if it is not the email address"
+msgstr "登入名稱（如果不是電子郵件地址）"
 
 msgid "Signed in to ChatGPT"
 msgstr "已登入 ChatGPT"
@@ -14285,8 +14502,14 @@ msgstr "子代理程式"
 msgid "Subagents · {count}"
 msgstr "子代理程式 · {count}"
 
+msgid "Subject"
+msgstr "主旨"
+
 msgid "Subject contains..."
 msgstr "主題包含..."
+
+msgid "Subject: {subject}"
+msgstr "主旨：{subject}"
 
 msgid "Submit"
 msgstr "提交"
@@ -14657,6 +14880,9 @@ msgstr "終端已重啟"
 msgid "Text"
 msgstr "正文"
 
+msgid "Text color"
+msgstr "文字顏色"
+
 msgid "Text Size"
 msgstr "文字大小"
 
@@ -14851,6 +15077,9 @@ msgstr "本地主機服務未執行，因此此裝置上沒有任何服務能提
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "本地主機服務剛剛啟動。正在重新連線。"
 
+msgid "The mail server refused the saved password. Update it in Settings › Mail."
+msgstr "郵件伺服器拒絕了儲存的密碼。請在設定 › 郵件中更新。"
+
 msgid "The model declined to continue"
 msgstr "模型拒絕繼續"
 
@@ -14933,6 +15162,15 @@ msgstr "所選元素的內容脈絡太大，無法傳送"
 
 msgid "The server could not be found"
 msgstr "找不到伺服器"
+
+msgid "The server refused the email or password."
+msgstr "伺服器拒絕了電子郵件或密碼。"
+
+msgid "The server refused the password. This provider needs an app password, not your usual password."
+msgstr "伺服器拒絕了密碼。此服務商需要應用程式密碼，而不是你的一般密碼。"
+
+msgid "The server refused this password."
+msgstr "伺服器拒絕了此密碼。"
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "登入連結不完整。請重試。"
@@ -15108,6 +15346,9 @@ msgstr "本裝置的主機服務未執行"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "此目錄不存在。終端指令碼將回退到工作區根目錄。"
+
+msgid "This email is no longer there."
+msgstr "這封郵件已不存在。"
 
 msgid "This environment has no repositories. Create an environment with repositories in Settings, then start the workspace from it"
 msgstr "此環境沒有儲存庫。請先在設定中建立包含儲存庫的環境，再從該環境啟動工作區"
@@ -15424,6 +15665,12 @@ msgstr "若要恢復與代理的對話，請在其資料夾中執行："
 
 msgid "To resume another agent conversation, run this in its folder:"
 msgstr "若要恢復其他與代理的對話，請在其資料夾中執行："
+
+msgid "To:"
+msgstr "收件者："
+
+msgid "To: {toList}"
+msgstr "收件者：{toList}"
 
 msgid "Today"
 msgstr "今天"
@@ -15835,8 +16082,14 @@ msgstr "已取消發佈"
 msgid "Unpushed"
 msgstr "未推送"
 
+msgid "Unread"
+msgstr "未讀"
+
 msgid "Unread count"
 msgstr "未讀數"
+
+msgid "Unread first"
+msgstr "未讀的在前"
 
 msgid "Unresolve"
 msgstr "取消解決"
@@ -16633,6 +16886,9 @@ msgstr "寫一條回覆…"
 msgid "Write docs for the part everyone asks about…"
 msgstr "給大家最常問的那部分寫文件…"
 
+msgid "Write your message"
+msgstr "撰寫郵件"
+
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "寫入中"
@@ -16815,6 +17071,9 @@ msgstr "聊天就在工作旁邊"
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "你的雲端工作區將無法再存取此主機。"
 
+msgid "Your email, next to your work"
+msgstr "郵件就在工作旁邊"
+
 msgid "Your GitHub account"
 msgstr "你的 GitHub 帳號"
 
@@ -16833,6 +17092,9 @@ msgstr "由於此帳戶已達到用量或支出上限，模型供應商停止了
 
 msgid "Your name"
 msgstr "你的姓名"
+
+msgid "Your name (optional)"
+msgstr "你的名字（選填）"
 
 msgid "Your name <0>(if we use your prompt, we'll credit you in the changelog)</0>"
 msgstr "你的名字 <0>（若我們採用你的提示詞，會在更新日誌中署名致謝）</0>"

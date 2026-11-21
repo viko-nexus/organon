@@ -75,6 +75,9 @@ msgstr "（編集済み）"
 msgid "(no output)"
 msgstr "（出力なし）"
 
+msgid "(no subject)"
+msgstr "（件名なし）"
+
 msgid "(you)"
 msgstr "（自分）"
 
@@ -646,6 +649,9 @@ msgstr "{behindCount, plural, one {mainより#コミット遅れています。�
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {変更 · #件のファイル} other {変更 · #件のファイル}}"
 
+msgid "{checkedCount} selected"
+msgstr "{checkedCount} 件を選択"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {#個のポートを閉じました} other {#個のポートを閉じました}}"
 
@@ -873,8 +879,17 @@ msgstr "{label} は有効です"
 msgid "{label} is set to manual"
 msgstr "{label} を手動サインインに設定しました"
 
+msgid "{label} port"
+msgstr "{label} ポート"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} の使用済みクォータ: {summary}。使用量の設定を開く"
+
+msgid "{label} server"
+msgstr "{label} サーバー"
+
+msgid "{label} uses SSL"
+msgstr "{label} で SSL を使用"
 
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# 行}}"
@@ -1025,6 +1040,9 @@ msgstr "{previewSize}px · 行の高さ {0}"
 msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
 msgstr "{providerLabel} ではまだエージェントを動かせません。Organon は、ペルソナ、スキル、承認ルールを保てるプロバイダーでのみエージェントを動かします。"
 
+msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
+msgstr "{providerName} では通常のパスワードではなく、アプリ パスワードが必要です。<0>作成方法</0>"
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · {base} 向け"
 
@@ -1070,6 +1088,9 @@ msgstr "{started, plural, one {#件のオートメーションを開始しまし
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, other {# 件のサブエージェントが実行中}}"
+
+msgid "{subject} (and {more} more)"
+msgstr "{subject}（ほか {more} 件）"
 
 msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
 msgstr "{teardownFailureCount, plural, one {「それでも削除」は該当ワークスペースのティアダウンスクリプトをスキップします。} other {「それでも削除」は該当ワークスペースのティアダウンスクリプトをスキップします。}}"
@@ -1262,6 +1283,9 @@ msgstr "1件のCookie · このサイトを削除"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 件のファイルが {limit} を超えているため追加されませんでした"
+
+msgid "16 letters. Spaces do not matter."
+msgstr "16 文字。スペースは無視されます。"
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -1518,6 +1542,9 @@ msgstr "使用量の設定でアカウントを追加"
 msgid "add an agent"
 msgstr "エージェントを追加する"
 
+msgid "Add an email account"
+msgstr "メール アカウントを追加"
+
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "クラウドワークスペースを作成する前に、設定で環境を追加してください"
 
@@ -1556,6 +1583,9 @@ msgstr "ファイルやアプリなどを追加"
 
 msgid "Add files, apps, and more (@)"
 msgstr "ファイルやアプリなどを追加(@)"
+
+msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
+msgstr "Gmail、Yahoo、独自ドメインのメールを追加できます。Organon はウェブページを開いたままにせず、バックグラウンドで新着メールを確認します。"
 
 msgid "Add instructions"
 msgstr "指示を追加"
@@ -1864,8 +1894,14 @@ msgstr "すべて現在のタブで"
 msgid "All in current tab (split panes)"
 msgstr "すべて現在のタブで(ペイン分割)"
 
+msgid "All inboxes"
+msgstr "すべての受信トレイ"
+
 msgid "All labels"
 msgstr "すべてのラベル"
+
+msgid "All mail"
+msgstr "すべてのメール"
 
 msgid "All messages"
 msgstr "すべてのメッセージ"
@@ -2007,6 +2043,9 @@ msgstr "また、{user} が再参加しました。"
 
 msgid "Always on"
 msgstr "常にオン"
+
+msgid "Always show images"
+msgstr "常に画像を表示"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "ここではエージェントがまだ作業中です。もう一度試すと、停止して移動します。"
@@ -2193,6 +2232,9 @@ msgstr "アプリの表示言語"
 msgid "App display language. Auto follows your system language."
 msgstr "アプリの表示言語。自動ではシステムの言語に従います。"
 
+msgid "App password"
+msgstr "アプリ パスワード"
+
 msgid "App path"
 msgstr "アプリのパス"
 
@@ -2371,6 +2413,9 @@ msgstr "担当者"
 
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "チャージは月 {AUTO_TOPUP_MONTHLY_LIMIT} 回まで、つまり月に最大 {monthlyMax} です。"
+
+msgid "Attach"
+msgstr "添付"
 
 msgid "Attach files"
 msgstr "ファイルを添付"
@@ -2933,6 +2978,12 @@ msgstr "カテゴリ"
 msgid "Caution"
 msgstr "警告"
 
+msgid "Cc"
+msgstr "Cc"
+
+msgid "Cc:"
+msgstr "Cc:"
+
 msgid "Certificate Authority Invalid"
 msgstr "認証局が無効です"
 
@@ -2972,6 +3023,9 @@ msgstr "組織のロゴを変更"
 msgid "Change organization slug"
 msgstr "組織スラッグを変更"
 
+msgid "Change password"
+msgstr "パスワードを変更"
+
 msgid "Change preview"
 msgstr "変更のプレビュー"
 
@@ -2986,6 +3040,9 @@ msgstr "プロジェクトの場所を変更"
 
 msgid "Change role"
 msgstr "ロールを変更"
+
+msgid "Change servers"
+msgstr "サーバーを変更"
 
 msgid "Change state"
 msgstr "状態を変更"
@@ -3186,6 +3243,9 @@ msgstr "フォルダを選択"
 msgid "Choose a parent directory"
 msgstr "親ディレクトリを選択"
 
+msgid "Choose a photo for {email}"
+msgstr "{email} の写真を選択"
+
 msgid "Choose a project from GitHub issues before opening an issue."
 msgstr "issueを開く前に、GitHub issueでプロジェクトを選択してください。"
 
@@ -3212,6 +3272,9 @@ msgstr "このメッセージで使うMCPサーバーを選択"
 
 msgid "Choose one"
 msgstr "選択してください"
+
+msgid "Choose photo"
+msgstr "写真を選択"
 
 msgid "Choose the model"
 msgstr "モデルを選択"
@@ -3276,6 +3339,9 @@ msgstr "フィルターをクリア"
 
 msgid "Clear filters"
 msgstr "フィルターをクリア"
+
+msgid "Clear formatting"
+msgstr "書式をクリア"
 
 msgid "Clear history"
 msgstr "履歴をクリア"
@@ -4255,6 +4321,9 @@ msgstr "デスクトップに接続できませんでした。"
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "更新を開始するためにホストに接続できませんでした。オンラインであることを確認して、もう一度お試しください。"
 
+msgid "Could not reach the mail server."
+msgstr "メール サーバーに接続できませんでした。"
+
 msgid "Could not reach the provider. Try again."
 msgstr "プロバイダーに接続できませんでした。再試行してください。"
 
@@ -5031,6 +5100,9 @@ msgstr "日付"
 msgid "Date created"
 msgstr "作成日"
 
+msgid "Date: {when}"
+msgstr "日付: {when}"
+
 msgid "Day"
 msgstr "日"
 
@@ -5806,8 +5878,17 @@ msgstr "使用量やや高"
 msgid "Email"
 msgstr "メール"
 
+msgid "Email accounts"
+msgstr "メール アカウント"
+
+msgid "Email address"
+msgstr "メール アドレス"
+
 msgid "Email hidden"
 msgstr "メール非表示"
+
+msgid "Email over IMAP and SMTP. Gmail and Yahoo need an app password; email on your own domain uses its usual password."
+msgstr "IMAP と SMTP でメールを使います。Gmail と Yahoo にはアプリ パスワードが必要で、独自ドメインのメールは通常のパスワードを使います。"
 
 msgid "Email received in Gmail"
 msgstr "Gmailでメール受信"
@@ -5871,6 +5952,9 @@ msgstr "{minHours} から {maxHours} GB 時間までの整数を入力してく�
 
 msgid "Enter new value"
 msgstr "新しい値を入力"
+
+msgid "Enter the servers from your email provider's settings page."
+msgstr "メール プロバイダーの設定ページに記載されたサーバーを入力してください。"
 
 msgid "Enter this code on the page we opened:"
 msgstr "開いたページでこのコードを入力してください："
@@ -6855,6 +6939,15 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "転送"
 
+msgid "Forwarded email, added below your message"
+msgstr "転送するメール（本文の下に追加されます）"
+
+msgid "Forwarded message"
+msgstr "転送メッセージ"
+
+msgid "Found {providerName}."
+msgstr "{providerName} が見つかりました。"
+
 msgid "Free"
 msgstr "Free"
 
@@ -6890,6 +6983,9 @@ msgstr "このターンの前後のワークツリーのスナップショット
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "このターンの前後のワークツリーのスナップショットから集計しています。同時に別のチャットがここで作業していたため、この一覧にはこのチャットがファイルツールで編集したファイルだけを表示します。その他の変更は別に表示されます。"
+
+msgid "From: {sender}"
+msgstr "差出人: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "フロントマターは非表示です。編集するにはMarkdownに切り替えてください"
@@ -7071,6 +7167,9 @@ msgstr "GitHub リポジトリから組織独自のプラグインを追加で�
 msgid "Globe"
 msgstr "地球"
 
+msgid "Gmail, Yahoo and email on your own domain work with your email address and a password."
+msgstr "Gmail、Yahoo、独自ドメインのメールは、メール アドレスとパスワードで使えます。"
+
 msgid "Go back home"
 msgstr "ホームに戻る"
 
@@ -7239,6 +7338,9 @@ msgstr "ログを隠す"
 
 msgid "Hide panel"
 msgstr "パネルを隠す"
+
+msgid "Hide password"
+msgstr "パスワードを隠す"
 
 msgid "Hide pull request list"
 msgstr "プルリクエスト一覧を隠す"
@@ -7458,6 +7560,9 @@ msgstr "{0}の画像プレビュー。プラスとマイナスでズーム、矢
 msgid "Images"
 msgstr "画像"
 
+msgid "Images from the internet are hidden, so the sender cannot see that you opened this."
+msgstr "インターネット上の画像は非表示です。送信者にメールを開いたことが伝わりません。"
+
 msgid "Import"
 msgstr "インポート"
 
@@ -7597,6 +7702,9 @@ msgstr "マージキュー内です。順番が来ると GitHub がマージし�
 
 msgid "In your next chat"
 msgstr "次のチャットから"
+
+msgid "Inbox"
+msgstr "受信トレイ"
 
 msgid "Include a preview of the message"
 msgstr "メッセージのプレビューを表示"
@@ -8273,6 +8381,9 @@ msgstr "リンク"
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "クローンを有効にするには、先にプロジェクトにGitHubリポジトリをリンクしてください。"
 
+msgid "Link address"
+msgstr "リンク先"
+
 msgid "Link by Stripe"
 msgstr "Link by Stripe"
 
@@ -8334,6 +8445,9 @@ msgstr "エージェント設定を読み込む"
 
 msgid "Load diff"
 msgstr "差分を読み込む"
+
+msgid "Load images in emails"
+msgstr "メール内の画像を読み込む"
 
 msgid "Load more"
 msgstr "もっと見る"
@@ -8517,6 +8631,15 @@ msgstr "マシンサイズ"
 msgid "macros"
 msgstr "マクロ"
 
+msgid "Mail"
+msgstr "メール"
+
+msgid "Mail folders"
+msgstr "メール フォルダー"
+
+msgid "Mail, {mailUnread} unread"
+msgstr "メール、未読 {mailUnread} 件"
+
 msgid "Main"
 msgstr "メイン"
 
@@ -8621,6 +8744,9 @@ msgstr "既読にする"
 
 msgid "Mark as Read"
 msgstr "既読にする"
+
+msgid "Mark as unread"
+msgstr "未読にする"
 
 msgid "Mark as Unread"
 msgstr "未読にする"
@@ -8799,6 +8925,9 @@ msgstr "スタックをマージ中…"
 
 msgid "Merging…"
 msgstr "マージ中…"
+
+msgid "Message"
+msgstr "メッセージ"
 
 msgid "Message {name}"
 msgstr "{name} にメッセージを送信"
@@ -9161,6 +9290,9 @@ msgstr "新しいエージェントセッション"
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "新しいエージェントセッションはターミナルではなくチャットで開始します。各セッションはメニューから切り替えられます。"
 
+msgid "New app password"
+msgstr "新しいアプリ パスワード"
+
 msgid "New automation"
 msgstr "新規オートメーション"
 
@@ -9175,6 +9307,9 @@ msgstr "新しいチャット"
 
 msgid "New Chat"
 msgstr "新規チャット"
+
+msgid "New email"
+msgstr "新規メール"
 
 msgid "New environment"
 msgstr "新しい環境"
@@ -9206,6 +9341,9 @@ msgstr "新しいグループ…"
 msgid "New issue"
 msgstr "新規issue"
 
+msgid "New mail notifications"
+msgstr "新着メールの通知"
+
 msgid "New message"
 msgstr "新しいメッセージ"
 
@@ -9214,6 +9352,9 @@ msgstr "新着メッセージ"
 
 msgid "New page"
 msgstr "新しいページ"
+
+msgid "New password"
+msgstr "新しいパスワード"
 
 msgid "New people get an email invite to {organizationName}. They see this once they join."
 msgstr "新しいユーザーには{organizationName}への招待メールが届きます。参加後に表示されます。"
@@ -9278,6 +9419,9 @@ msgstr "このアプリより新しい"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "このアプリより新しいバージョンです。動作に問題はありません。アプリを更新して合わせてください。"
 
+msgid "Newest first"
+msgstr "新しい順"
+
 msgid "Next"
 msgstr "次へ"
 
@@ -9333,6 +9477,9 @@ msgstr "このホストに{0}のログインがありません。サインイン
 
 msgid "No access to this host"
 msgstr "このホストへのアクセス権がありません"
+
+msgid "No accounts yet."
+msgstr "アカウントはまだありません。"
 
 msgid "No active host"
 msgstr "アクティブなホストがありません"
@@ -9567,6 +9714,12 @@ msgstr "ログイン情報なし"
 
 msgid "No longer in source"
 msgstr "ソースから削除済み"
+
+msgid "No mail here."
+msgstr "メールはありません。"
+
+msgid "No mail matches."
+msgstr "一致するメールはありません。"
 
 msgid "No match"
 msgstr "一致なし"
@@ -10045,6 +10198,9 @@ msgstr "{0}人中"
 msgid "Off"
 msgstr "オフ"
 
+msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
+msgstr "既定ではオフ: インターネット上の画像は、メールを開いたことを送信者に伝える場合があります。メールごとに表示することもできます。"
+
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "オフ。少なくなると GB 時間を追加購入します。"
 
@@ -10060,11 +10216,17 @@ msgstr "オフライン"
 msgid "Offline"
 msgstr "オフライン"
 
+msgid "Oldest first"
+msgstr "古い順"
+
 msgid "On"
 msgstr "オン"
 
 msgid "on {offScopeHostName}, won't run here"
 msgstr "{offScopeHostName}上、ここでは実行されません"
+
+msgid "On {when}, {sender} wrote:"
+msgstr "{when}、{sender} さんが書きました:"
 
 msgid "On a date"
 msgstr "指定日"
@@ -10743,6 +10905,9 @@ msgstr "Organon CPU · 直近5分"
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon には「{name}」を読み取る権限がありません。"
 
+msgid "Organon forgets this account and its saved password. Your email stays on the server."
+msgstr "Organon はこのアカウントと保存したパスワードを削除します。メールはサーバーに残ります。"
+
 msgid "Organon GitHub App"
 msgstr "Organon GitHub App"
 
@@ -10926,6 +11091,9 @@ msgstr "スケジュールは triggers 内の schedule トリガーとして渡�
 
 msgid "Passed"
 msgstr "成功"
+
+msgid "Password"
+msgstr "パスワード"
 
 msgid "Paste"
 msgstr "貼り付け"
@@ -11628,6 +11796,9 @@ msgstr "ログイン情報をディスクに保存させるため、先に元の
 msgid "Quote"
 msgstr "引用"
 
+msgid "Quoted email, added below your message"
+msgstr "引用するメール（本文の下に追加されます）"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -11933,6 +12104,7 @@ msgstr "リモートワークスペース：デバイスがオフライン"
 msgid "Remove"
 msgstr "削除"
 
+#. placeholder {0}: attachment.filename
 #. placeholder {0}: member.name
 #. placeholder {0}: source.repo
 msgid "Remove {0}"
@@ -11940,6 +12112,9 @@ msgstr "{0}を削除"
 
 msgid "Remove {defaultName}?"
 msgstr "{defaultName} を削除しますか？"
+
+msgid "Remove {email}?"
+msgstr "{email} を削除しますか？"
 
 msgid "Remove {label}"
 msgstr "{label}を削除"
@@ -12012,6 +12187,9 @@ msgstr "メンション{path}を削除"
 
 msgid "Remove pasted text"
 msgstr "貼り付けたテキストを削除"
+
+msgid "Remove photo"
+msgstr "写真を削除"
 
 msgid "Remove PR Link"
 msgstr "PRリンクを解除"
@@ -12182,6 +12360,9 @@ msgstr "あなたのダイレクトメッセージに返信しました"
 
 msgid "Reply"
 msgstr "返信"
+
+msgid "Reply all"
+msgstr "全員に返信"
 
 msgid "Reply in thread"
 msgstr "スレッドで返信"
@@ -13028,6 +13209,9 @@ msgstr "Linearを検索"
 msgid "Search Linear…"
 msgstr "Linearを検索…"
 
+msgid "Search mail"
+msgstr "メールを検索"
+
 msgid "Search MCP servers…"
 msgstr "MCPサーバーを検索…"
 
@@ -13188,6 +13372,9 @@ msgstr "エージェントを選択"
 msgid "Select an editor from the dropdown"
 msgstr "ドロップダウンからエディタを選択してください"
 
+msgid "Select an email to read it here."
+msgstr "メールを選択すると、ここで読めます。"
+
 msgid "Select base branch…"
 msgstr "ベースブランチを選択…"
 
@@ -13205,6 +13392,9 @@ msgstr "既定のワークツリーの場所を選択"
 
 msgid "Select Directory"
 msgstr "ディレクトリを選択"
+
+msgid "Select email from {sender}"
+msgstr "{sender} からのメールを選択"
 
 msgid "Select environment"
 msgstr "環境を選択"
@@ -13307,6 +13497,15 @@ msgstr "返信を送信"
 
 msgid "Send to agent"
 msgstr "エージェントに送信"
+
+msgid "Sender A–Z"
+msgstr "送信者 A–Z"
+
+msgid "Sender name"
+msgstr "送信者名"
+
+msgid "Sender name for {email}"
+msgstr "{email} の送信者名"
 
 msgid "Sending..."
 msgstr "送信中..."
@@ -13595,6 +13794,9 @@ msgstr "ファイルツリーを表示"
 msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
 msgstr "各モデルプロバイダーが使用したクォータをサイドバーの下部に表示します"
 
+msgid "Show images"
+msgstr "画像を表示"
+
 msgid "Show in bar"
 msgstr "バーに表示"
 
@@ -13619,6 +13821,9 @@ msgstr "表示を減らす"
 msgid "Show link menu"
 msgstr "リンクメニューを表示"
 
+msgid "Show Mail in the sidebar"
+msgstr "サイドバーにメールを表示"
+
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Organon CLI で何ができるか見せてください。`organon --help` と `organon schema` を実行してコマンドを確認し、次に私のアカウントで読み取り専用のコマンドをいくつか試してください: `organon workspaces list`、`organon tasks list`、`organon automations list`、`organon hosts list`。わかったことをまとめ、私のワークフローで CLI を使ったりスクリプト化したりする方法を 3 つ提案してください。何も作成、変更、削除しないでください。"
 
@@ -13636,6 +13841,9 @@ msgstr "サイドバーに表示"
 
 msgid "Show open items"
 msgstr "オープンな項目を表示"
+
+msgid "Show password"
+msgstr "パスワードを表示"
 
 msgid "Show pull request list"
 msgstr "プルリクエスト一覧を表示"
@@ -13660,6 +13868,9 @@ msgstr "スクリプトバーを表示"
 
 msgid "Show sender and message text"
 msgstr "送信者とメッセージ本文を表示"
+
+msgid "Show sender and subject"
+msgstr "送信者と件名を表示"
 
 msgid "Show status and send notifications for this agent."
 msgstr "このエージェントのステータス表示と通知を有効にします。"
@@ -13765,6 +13976,12 @@ msgstr "サインインの期限切れ。次を実行:"
 
 msgid "Sign-in failed"
 msgstr "サインインに失敗しました"
+
+msgid "Sign-in name"
+msgstr "サインイン名"
+
+msgid "Sign-in name, if it is not the email address"
+msgstr "サインイン名（メール アドレスと異なる場合）"
 
 msgid "Signed in to ChatGPT"
 msgstr "ChatGPT にサインインしました"
@@ -14285,8 +14502,14 @@ msgstr "サブエージェント"
 msgid "Subagents · {count}"
 msgstr "サブエージェント · {count}"
 
+msgid "Subject"
+msgstr "件名"
+
 msgid "Subject contains..."
 msgstr "件名に含む..."
+
+msgid "Subject: {subject}"
+msgstr "件名: {subject}"
 
 msgid "Submit"
 msgstr "送信"
@@ -14657,6 +14880,9 @@ msgstr "ターミナルを再起動しました"
 msgid "Text"
 msgstr "テキスト"
 
+msgid "Text color"
+msgstr "文字の色"
+
 msgid "Text Size"
 msgstr "文字サイズ"
 
@@ -14851,6 +15077,9 @@ msgstr "ローカルのホストサービスが実行されていないため、
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "ローカルのホストサービスが起動しました。今すぐ再接続します。"
 
+msgid "The mail server refused the saved password. Update it in Settings › Mail."
+msgstr "メール サーバーが保存済みのパスワードを拒否しました。設定 › メールで更新してください。"
+
 msgid "The model declined to continue"
 msgstr "モデルが続行を拒否しました"
 
@@ -14933,6 +15162,15 @@ msgstr "選択した要素のコンテキストが大きすぎるため送信で
 
 msgid "The server could not be found"
 msgstr "サーバーが見つかりませんでした"
+
+msgid "The server refused the email or password."
+msgstr "サーバーがメール アドレスまたはパスワードを拒否しました。"
+
+msgid "The server refused the password. This provider needs an app password, not your usual password."
+msgstr "サーバーがパスワードを拒否しました。このプロバイダーでは通常のパスワードではなく、アプリ パスワードが必要です。"
+
+msgid "The server refused this password."
+msgstr "サーバーがこのパスワードを拒否しました。"
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "サインインリンクが不完全でした。もう一度お試しください。"
@@ -15108,6 +15346,9 @@ msgstr "このデバイスのホストが実行されていません"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "このディレクトリは存在しません。ターミナルスクリプトはワークスペースルートにフォールバックします。"
+
+msgid "This email is no longer there."
+msgstr "このメールはもうありません。"
 
 msgid "This environment has no repositories. Create an environment with repositories in Settings, then start the workspace from it"
 msgstr "この環境にはリポジトリがありません。設定でリポジトリを含む環境を作成し、その環境からワークスペースを開始してください"
@@ -15424,6 +15665,12 @@ msgstr "エージェントとの会話を再開するには、そのフォルダ
 
 msgid "To resume another agent conversation, run this in its folder:"
 msgstr "別のエージェントとの会話を再開するには、そのフォルダで次を実行します:"
+
+msgid "To:"
+msgstr "宛先:"
+
+msgid "To: {toList}"
+msgstr "宛先: {toList}"
 
 msgid "Today"
 msgstr "今日"
@@ -15835,8 +16082,14 @@ msgstr "非公開化"
 msgid "Unpushed"
 msgstr "未プッシュ"
 
+msgid "Unread"
+msgstr "未読"
+
 msgid "Unread count"
 msgstr "未読数"
+
+msgid "Unread first"
+msgstr "未読を先頭に"
 
 msgid "Unresolve"
 msgstr "解決を取り消す"
@@ -16633,6 +16886,9 @@ msgstr "返信を入力…"
 msgid "Write docs for the part everyone asks about…"
 msgstr "よく質問される部分のドキュメントを書く…"
 
+msgid "Write your message"
+msgstr "メッセージを入力"
+
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "書き込み中"
@@ -16815,6 +17071,9 @@ msgstr "チャットを作業のすぐそばに"
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "クラウドワークスペースからこのホストにアクセスできなくなります。"
 
+msgid "Your email, next to your work"
+msgstr "メールを作業のすぐそばに"
+
 msgid "Your GitHub account"
 msgstr "あなたの GitHub アカウント"
 
@@ -16833,6 +17092,9 @@ msgstr "モデルプロバイダーは、アカウントが使用量または支
 
 msgid "Your name"
 msgstr "あなたの名前"
+
+msgid "Your name (optional)"
+msgstr "名前（任意）"
 
 msgid "Your name <0>(if we use your prompt, we'll credit you in the changelog)</0>"
 msgstr "お名前 <0>(プロンプトを採用した場合、changelogでクレジットします)</0>"

@@ -75,6 +75,9 @@ msgstr "(изменено)"
 msgid "(no output)"
 msgstr "(нет вывода)"
 
+msgid "(no subject)"
+msgstr "(без темы)"
+
 msgid "(you)"
 msgstr "(вы)"
 
@@ -646,6 +649,9 @@ msgstr "{behindCount, plural, one {Отстаёт от main на # коммит,
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {Изменения · # файл} few {Изменения · # файла} many {Изменения · # файлов} other {Изменения · # файла}}"
 
+msgid "{checkedCount} selected"
+msgstr "Выбрано: {checkedCount}"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {Закрыт # порт} few {Закрыто # порта} many {Закрыто # портов} other {Закрыто # порта}}"
 
@@ -873,8 +879,17 @@ msgstr "{label} активен"
 msgid "{label} is set to manual"
 msgstr "Для {label} включён ручной вход"
 
+msgid "{label} port"
+msgstr "Порт {label}"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Использовано лимита {label}: {summary}. Открыть настройки использования"
+
+msgid "{label} server"
+msgstr "Сервер {label}"
+
+msgid "{label} uses SSL"
+msgstr "{label} использует SSL"
 
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# строка} few {# строки} many {# строк} other {# строки}}"
@@ -1025,6 +1040,9 @@ msgstr "{previewSize}px · высота строки {0}"
 msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
 msgstr "{providerLabel} пока не может запускать агентов. Organon запускает агента только у провайдера, который сохраняет его персону, навыки и правила подтверждения."
 
+msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
+msgstr "{providerName} требуется пароль приложения, а не ваш обычный пароль. <0>Как его создать</0>"
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · в {base}"
 
@@ -1070,6 +1088,9 @@ msgstr "{started, plural, one {Запущена # автоматизация} fe
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# субагент выполняется} few {# субагента выполняются} many {# субагентов выполняются} other {# субагента выполняются}}"
+
+msgid "{subject} (and {more} more)"
+msgstr "{subject} (и ещё {more})"
 
 msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
 msgstr "{teardownFailureCount, plural, one {«Всё равно удалить» пропустит скрипт очистки для затронутой рабочей области.} few {«Всё равно удалить» пропустит скрипт очистки для затронутых рабочих областей.} many {«Всё равно удалить» пропустит скрипт очистки для затронутых рабочих областей.} other {«Всё равно удалить» пропустит скрипт очистки для затронутых рабочих областей.}}"
@@ -1262,6 +1283,9 @@ msgstr "1 cookie · забыть этот сайт"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 файл больше {limit} и не был добавлен"
+
+msgid "16 letters. Spaces do not matter."
+msgstr "16 букв. Пробелы не важны."
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -1518,6 +1542,9 @@ msgstr "Добавить аккаунт в настройках использо
 msgid "add an agent"
 msgstr "добавить агента"
 
+msgid "Add an email account"
+msgstr "Добавить почтовый аккаунт"
+
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "Добавьте окружение в Настройках, прежде чем создавать облачную рабочую область"
 
@@ -1556,6 +1583,9 @@ msgstr "Добавить файлы, приложения и другое"
 
 msgid "Add files, apps, and more (@)"
 msgstr "Добавить файлы, приложения и другое (@)"
+
+msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
+msgstr "Добавьте Gmail, Yahoo или почту на своём домене. Organon проверяет новую почту в фоне, не держа открытой веб-страницу."
 
 msgid "Add instructions"
 msgstr "Добавить инструкции"
@@ -1864,8 +1894,14 @@ msgstr "Все в текущей вкладке"
 msgid "All in current tab (split panes)"
 msgstr "Все в текущей вкладке (разделённые панели)"
 
+msgid "All inboxes"
+msgstr "Все входящие"
+
 msgid "All labels"
 msgstr "Все метки"
+
+msgid "All mail"
+msgstr "Все письма"
 
 msgid "All messages"
 msgstr "Все сообщения"
@@ -2007,6 +2043,9 @@ msgstr "Также {user} снова присоединился(-ась)."
 
 msgid "Always on"
 msgstr "Всегда включён"
+
+msgid "Always show images"
+msgstr "Всегда показывать изображения"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Здесь ещё работает агент. Повторите, чтобы остановить его и перенести."
@@ -2193,6 +2232,9 @@ msgstr "Язык интерфейса приложения"
 msgid "App display language. Auto follows your system language."
 msgstr "Язык интерфейса приложения. Авто следует языку системы."
 
+msgid "App password"
+msgstr "Пароль приложения"
+
 msgid "App path"
 msgstr "Путь к приложению"
 
@@ -2371,6 +2413,9 @@ msgstr "Исполнитель"
 
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "Не более {AUTO_TOPUP_MONTHLY_LIMIT} пополнений в месяц, то есть до {monthlyMax} в месяц."
+
+msgid "Attach"
+msgstr "Прикрепить"
 
 msgid "Attach files"
 msgstr "Прикрепить файлы"
@@ -2933,6 +2978,12 @@ msgstr "Категория"
 msgid "Caution"
 msgstr "Осторожно"
 
+msgid "Cc"
+msgstr "Копия"
+
+msgid "Cc:"
+msgstr "Копия:"
+
 msgid "Certificate Authority Invalid"
 msgstr "Недействительный удостоверяющий центр"
 
@@ -2972,6 +3023,9 @@ msgstr "Сменить логотип организации"
 msgid "Change organization slug"
 msgstr "Изменить slug организации"
 
+msgid "Change password"
+msgstr "Изменить пароль"
+
 msgid "Change preview"
 msgstr "Предпросмотр изменений"
 
@@ -2986,6 +3040,9 @@ msgstr "Изменить расположение проекта"
 
 msgid "Change role"
 msgstr "Сменить роль"
+
+msgid "Change servers"
+msgstr "Изменить серверы"
 
 msgid "Change state"
 msgstr "Изменить состояние"
@@ -3186,6 +3243,9 @@ msgstr "Выберите папку"
 msgid "Choose a parent directory"
 msgstr "Выберите родительскую папку"
 
+msgid "Choose a photo for {email}"
+msgstr "Выбрать фото для {email}"
+
 msgid "Choose a project from GitHub issues before opening an issue."
 msgstr "Выберите проект в разделе задач GitHub, прежде чем открывать задачу."
 
@@ -3212,6 +3272,9 @@ msgstr "Выбрать серверы MCP для этого сообщения"
 
 msgid "Choose one"
 msgstr "Выберите"
+
+msgid "Choose photo"
+msgstr "Выбрать фото"
 
 msgid "Choose the model"
 msgstr "Выбрать модель"
@@ -3276,6 +3339,9 @@ msgstr "Очистить фильтр"
 
 msgid "Clear filters"
 msgstr "Сбросить фильтры"
+
+msgid "Clear formatting"
+msgstr "Очистить форматирование"
 
 msgid "Clear history"
 msgstr "Очистить историю"
@@ -4255,6 +4321,9 @@ msgstr "Не удалось подключиться к рабочему сто�
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Не удалось связаться с хостом, чтобы начать обновление. Убедитесь, что он в сети, и попробуйте снова."
 
+msgid "Could not reach the mail server."
+msgstr "Не удалось связаться с почтовым сервером."
+
 msgid "Could not reach the provider. Try again."
 msgstr "Не удалось связаться с провайдером. Повторите попытку."
 
@@ -5031,6 +5100,9 @@ msgstr "Дата"
 msgid "Date created"
 msgstr "Дате создания"
 
+msgid "Date: {when}"
+msgstr "Дата: {when}"
+
 msgid "Day"
 msgstr "День"
 
@@ -5806,8 +5878,17 @@ msgstr "Повышенное потребление"
 msgid "Email"
 msgstr "Email"
 
+msgid "Email accounts"
+msgstr "Почтовые аккаунты"
+
+msgid "Email address"
+msgstr "Адрес эл. почты"
+
 msgid "Email hidden"
 msgstr "Email скрыт"
+
+msgid "Email over IMAP and SMTP. Gmail and Yahoo need an app password; email on your own domain uses its usual password."
+msgstr "Почта через IMAP и SMTP. Для Gmail и Yahoo нужен пароль приложения, почта на своём домене использует обычный пароль."
 
 msgid "Email received in Gmail"
 msgstr "Получено письмо в Gmail"
@@ -5871,6 +5952,9 @@ msgstr "Введите целое число от {minHours} до {maxHours} Г�
 
 msgid "Enter new value"
 msgstr "Введите новое значение"
+
+msgid "Enter the servers from your email provider's settings page."
+msgstr "Укажите серверы со страницы настроек вашего почтового провайдера."
 
 msgid "Enter this code on the page we opened:"
 msgstr "Введите этот код на открытой странице:"
@@ -6855,6 +6939,15 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Перенаправить"
 
+msgid "Forwarded email, added below your message"
+msgstr "Пересылаемое письмо, добавится под вашим сообщением"
+
+msgid "Forwarded message"
+msgstr "Пересланное сообщение"
+
+msgid "Found {providerName}."
+msgstr "Найдено: {providerName}."
+
 msgid "Free"
 msgstr "Бесплатно"
 
@@ -6890,6 +6983,9 @@ msgstr "По снимкам worktree до и после этого хода. О�
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "По снимкам worktree до и после этого хода. Одновременно здесь работал другой чат, поэтому в этом списке только файлы, которые этот чат изменил своими инструментами для файлов. Остальные изменения показаны отдельно."
+
+msgid "From: {sender}"
+msgstr "От: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "Front matter скрыт. Переключитесь на Markdown, чтобы его изменить"
@@ -7071,6 +7167,9 @@ msgstr "Добавьте своей организации собственны�
 msgid "Globe"
 msgstr "Глобус"
 
+msgid "Gmail, Yahoo and email on your own domain work with your email address and a password."
+msgstr "Gmail, Yahoo и почта на своём домене работают с адресом эл. почты и паролем."
+
 msgid "Go back home"
 msgstr "Вернуться на главную"
 
@@ -7239,6 +7338,9 @@ msgstr "Скрыть лог"
 
 msgid "Hide panel"
 msgstr "Скрыть панель"
+
+msgid "Hide password"
+msgstr "Скрыть пароль"
 
 msgid "Hide pull request list"
 msgstr "Скрыть список пул-реквестов"
@@ -7458,6 +7560,9 @@ msgstr "Предпросмотр изображения {0}. Масштаб — 
 msgid "Images"
 msgstr "Изображения"
 
+msgid "Images from the internet are hidden, so the sender cannot see that you opened this."
+msgstr "Изображения из интернета скрыты, чтобы отправитель не узнал, что вы открыли письмо."
+
 msgid "Import"
 msgstr "Импортировать"
 
@@ -7597,6 +7702,9 @@ msgstr "В очереди объединения. GitHub объединит ег
 
 msgid "In your next chat"
 msgstr "В следующем чате"
+
+msgid "Inbox"
+msgstr "Входящие"
 
 msgid "Include a preview of the message"
 msgstr "Показывать текст сообщения"
@@ -8273,6 +8381,9 @@ msgstr "Ссылка"
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "Сначала свяжите проект с репозиторием GitHub, чтобы включить клонирование."
 
+msgid "Link address"
+msgstr "Адрес ссылки"
+
 msgid "Link by Stripe"
 msgstr "Link от Stripe"
 
@@ -8334,6 +8445,9 @@ msgstr "загрузить настройки агента"
 
 msgid "Load diff"
 msgstr "Загрузить diff"
+
+msgid "Load images in emails"
+msgstr "Загружать изображения в письмах"
 
 msgid "Load more"
 msgstr "Показать ещё"
@@ -8517,6 +8631,15 @@ msgstr "Размер машины"
 msgid "macros"
 msgstr "макросы"
 
+msgid "Mail"
+msgstr "Почта"
+
+msgid "Mail folders"
+msgstr "Почтовые папки"
+
+msgid "Mail, {mailUnread} unread"
+msgstr "Почта, непрочитанных: {mailUnread}"
+
 msgid "Main"
 msgstr "Основной"
 
@@ -8621,6 +8744,9 @@ msgstr "Отметить как прочитанное"
 
 msgid "Mark as Read"
 msgstr "Отметить как прочитанное"
+
+msgid "Mark as unread"
+msgstr "Пометить как непрочитанное"
 
 msgid "Mark as Unread"
 msgstr "Отметить как непрочитанное"
@@ -8799,6 +8925,9 @@ msgstr "Объединение стека…"
 
 msgid "Merging…"
 msgstr "Объединение…"
+
+msgid "Message"
+msgstr "Сообщение"
 
 msgid "Message {name}"
 msgstr "Написать {name}"
@@ -9161,6 +9290,9 @@ msgstr "Новые сеансы агентов"
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Новые сеансы агентов запускаются в чате, а не в терминале. Любой сеанс можно переключить из его меню."
 
+msgid "New app password"
+msgstr "Новый пароль приложения"
+
 msgid "New automation"
 msgstr "Новая автоматизация"
 
@@ -9175,6 +9307,9 @@ msgstr "Новый чат"
 
 msgid "New Chat"
 msgstr "Новый чат"
+
+msgid "New email"
+msgstr "Новое письмо"
 
 msgid "New environment"
 msgstr "Новое окружение"
@@ -9206,6 +9341,9 @@ msgstr "Новая группа…"
 msgid "New issue"
 msgstr "Новая задача"
 
+msgid "New mail notifications"
+msgstr "Уведомления о новой почте"
+
 msgid "New message"
 msgstr "Новое сообщение"
 
@@ -9214,6 +9352,9 @@ msgstr "Новые сообщения"
 
 msgid "New page"
 msgstr "Новая страница"
+
+msgid "New password"
+msgstr "Новый пароль"
 
 msgid "New people get an email invite to {organizationName}. They see this once they join."
 msgstr "Новые люди получат приглашение в {organizationName} по email. Они увидят это после того, как присоединятся."
@@ -9278,6 +9419,9 @@ msgstr "Новее этого приложения"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "Новее этого приложения. Всё работает; обновите приложение, чтобы версии совпали."
 
+msgid "Newest first"
+msgstr "Сначала новые"
+
 msgid "Next"
 msgstr "Далее"
 
@@ -9333,6 +9477,9 @@ msgstr "На этом хосте нет входов {0}. Войдите, и д�
 
 msgid "No access to this host"
 msgstr "Нет доступа к этому хосту"
+
+msgid "No accounts yet."
+msgstr "Аккаунтов пока нет."
 
 msgid "No active host"
 msgstr "Нет активного хоста"
@@ -9567,6 +9714,12 @@ msgstr "нет логинов"
 
 msgid "No longer in source"
 msgstr "Больше нет в источнике"
+
+msgid "No mail here."
+msgstr "Писем нет."
+
+msgid "No mail matches."
+msgstr "Подходящих писем нет."
 
 msgid "No match"
 msgstr "Нет совпадений"
@@ -10045,6 +10198,9 @@ msgstr "из {0}"
 msgid "Off"
 msgstr "Выкл."
 
+msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
+msgstr "По умолчанию выключено: изображения из интернета могут сообщить отправителю, что вы открыли письмо. Их можно показать в отдельном письме."
+
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Выключено. Докупает ГБ-часы, когда они заканчиваются."
 
@@ -10060,11 +10216,17 @@ msgstr "офлайн"
 msgid "Offline"
 msgstr "Офлайн"
 
+msgid "Oldest first"
+msgstr "Сначала старые"
+
 msgid "On"
 msgstr "Вкл."
 
 msgid "on {offScopeHostName}, won't run here"
 msgstr "на {offScopeHostName}, здесь не запустится"
+
+msgid "On {when}, {sender} wrote:"
+msgstr "{when} {sender} написал(а):"
 
 msgid "On a date"
 msgstr "В дату"
@@ -10743,6 +10905,9 @@ msgstr "CPU Organon · последние 5 мин"
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "У Organon нет разрешения на чтение «{name}»."
 
+msgid "Organon forgets this account and its saved password. Your email stays on the server."
+msgstr "Organon забудет этот аккаунт и сохранённый пароль. Письма останутся на сервере."
+
 msgid "Organon GitHub App"
 msgstr "Organon GitHub App"
 
@@ -10926,6 +11091,9 @@ msgstr "Передайте расписание внутри triggers как т�
 
 msgid "Passed"
 msgstr "Пройдена"
+
+msgid "Password"
+msgstr "Пароль"
 
 msgid "Paste"
 msgstr "Вставить"
@@ -11628,6 +11796,9 @@ msgstr "Сначала закройте исходный браузер, что�
 msgid "Quote"
 msgstr "Цитата"
 
+msgid "Quoted email, added below your message"
+msgstr "Цитируемое письмо, добавится под вашим сообщением"
+
 msgid "RAM"
 msgstr "ОЗУ"
 
@@ -11933,6 +12104,7 @@ msgstr "Удалённая рабочая область: устройство �
 msgid "Remove"
 msgstr "Удалить"
 
+#. placeholder {0}: attachment.filename
 #. placeholder {0}: member.name
 #. placeholder {0}: source.repo
 msgid "Remove {0}"
@@ -11940,6 +12112,9 @@ msgstr "Удалить {0}"
 
 msgid "Remove {defaultName}?"
 msgstr "Удалить {defaultName}?"
+
+msgid "Remove {email}?"
+msgstr "Удалить {email}?"
 
 msgid "Remove {label}"
 msgstr "Удалить {label}"
@@ -12012,6 +12187,9 @@ msgstr "Удалить упоминание {path}"
 
 msgid "Remove pasted text"
 msgstr "Удалить вставленный текст"
+
+msgid "Remove photo"
+msgstr "Удалить фото"
 
 msgid "Remove PR Link"
 msgstr "Отвязать PR"
@@ -12182,6 +12360,9 @@ msgstr "Ответил(а) на ваше личное сообщение"
 
 msgid "Reply"
 msgstr "Ответить"
+
+msgid "Reply all"
+msgstr "Ответить всем"
 
 msgid "Reply in thread"
 msgstr "Ответить в ветке"
@@ -13028,6 +13209,9 @@ msgstr "Поиск в Linear"
 msgid "Search Linear…"
 msgstr "Поиск в Linear…"
 
+msgid "Search mail"
+msgstr "Поиск по почте"
+
 msgid "Search MCP servers…"
 msgstr "Поиск серверов MCP…"
 
@@ -13188,6 +13372,9 @@ msgstr "Выберите агента"
 msgid "Select an editor from the dropdown"
 msgstr "Выберите редактор из списка"
 
+msgid "Select an email to read it here."
+msgstr "Выберите письмо, чтобы прочитать его здесь."
+
 msgid "Select base branch…"
 msgstr "Выберите базовую ветку…"
 
@@ -13205,6 +13392,9 @@ msgstr "Выберите расположение worktree по умолчани
 
 msgid "Select Directory"
 msgstr "Выберите папку"
+
+msgid "Select email from {sender}"
+msgstr "Выбрать письмо от {sender}"
 
 msgid "Select environment"
 msgstr "Выберите окружение"
@@ -13307,6 +13497,15 @@ msgstr "Отправить ответ"
 
 msgid "Send to agent"
 msgstr "Отправить агенту"
+
+msgid "Sender A–Z"
+msgstr "Отправитель А–Я"
+
+msgid "Sender name"
+msgstr "Имя отправителя"
+
+msgid "Sender name for {email}"
+msgstr "Имя отправителя для {email}"
 
 msgid "Sending..."
 msgstr "Отправка..."
@@ -13595,6 +13794,9 @@ msgstr "Показать дерево файлов"
 msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
 msgstr "Показывать внизу боковой панели, сколько лимита израсходовал каждый провайдер моделей"
 
+msgid "Show images"
+msgstr "Показать изображения"
+
 msgid "Show in bar"
 msgstr "Показать на панели"
 
@@ -13619,6 +13821,9 @@ msgstr "Показать меньше"
 msgid "Show link menu"
 msgstr "Показать меню ссылки"
 
+msgid "Show Mail in the sidebar"
+msgstr "Показывать «Почту» на боковой панели"
+
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Покажи, что умеет Organon CLI. Запусти `organon --help` и `organon schema`, чтобы увидеть команды, затем попробуй несколько команд только для чтения в моём аккаунте: `organon workspaces list`, `organon tasks list`, `organon automations list` и `organon hosts list`. Кратко опиши результаты и предложи три способа использовать CLI или писать с ним скрипты в моей работе. Ничего не создавай, не меняй и не удаляй."
 
@@ -13636,6 +13841,9 @@ msgstr "Показать на боковой панели"
 
 msgid "Show open items"
 msgstr "Показывать только открытые"
+
+msgid "Show password"
+msgstr "Показать пароль"
 
 msgid "Show pull request list"
 msgstr "Показать список пул-реквестов"
@@ -13660,6 +13868,9 @@ msgstr "Показать панель скриптов"
 
 msgid "Show sender and message text"
 msgstr "Показывать отправителя и текст сообщения"
+
+msgid "Show sender and subject"
+msgstr "Показывать отправителя и тему"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Показывать статус и отправлять уведомления для этого агента."
@@ -13765,6 +13976,12 @@ msgstr "Срок входа истёк. Выполните"
 
 msgid "Sign-in failed"
 msgstr "Не удалось войти"
+
+msgid "Sign-in name"
+msgstr "Имя для входа"
+
+msgid "Sign-in name, if it is not the email address"
+msgstr "Имя для входа, если это не адрес эл. почты"
 
 msgid "Signed in to ChatGPT"
 msgstr "Вход в ChatGPT выполнен"
@@ -14285,8 +14502,14 @@ msgstr "Субагенты"
 msgid "Subagents · {count}"
 msgstr "Субагенты · {count}"
 
+msgid "Subject"
+msgstr "Тема"
+
 msgid "Subject contains..."
 msgstr "Тема содержит..."
+
+msgid "Subject: {subject}"
+msgstr "Тема: {subject}"
 
 msgid "Submit"
 msgstr "Отправить"
@@ -14657,6 +14880,9 @@ msgstr "Терминалы перезапущены"
 msgid "Text"
 msgstr "Текст"
 
+msgid "Text color"
+msgstr "Цвет текста"
+
 msgid "Text Size"
 msgstr "Размер текста"
 
@@ -14851,6 +15077,9 @@ msgstr "Локальная служба хоста не запущена, поэ
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Локальная служба хоста только что поднялась. Подключаемся к ней."
 
+msgid "The mail server refused the saved password. Update it in Settings › Mail."
+msgstr "Почтовый сервер отклонил сохранённый пароль. Обновите его в Настройках › Почта."
+
 msgid "The model declined to continue"
 msgstr "Модель отказалась продолжать"
 
@@ -14933,6 +15162,15 @@ msgstr "Контекст выбранного элемента слишком в
 
 msgid "The server could not be found"
 msgstr "Не удалось найти сервер"
+
+msgid "The server refused the email or password."
+msgstr "Сервер отклонил адрес или пароль."
+
+msgid "The server refused the password. This provider needs an app password, not your usual password."
+msgstr "Сервер отклонил пароль. Этому провайдеру нужен пароль приложения, а не ваш обычный пароль."
+
+msgid "The server refused this password."
+msgstr "Сервер отклонил этот пароль."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "Ссылка для входа была неполной. Попробуйте ещё раз."
@@ -15108,6 +15346,9 @@ msgstr "Хост этого устройства не запущен"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Такой папки не существует. Скрипт терминала запустится в корне рабочей области."
+
+msgid "This email is no longer there."
+msgstr "Этого письма больше нет."
 
 msgid "This environment has no repositories. Create an environment with repositories in Settings, then start the workspace from it"
 msgstr "В этом окружении нет репозиториев. Создайте окружение с репозиториями в Настройках и запустите рабочую область из него"
@@ -15424,6 +15665,12 @@ msgstr "Чтобы возобновить разговор с агентом, в
 
 msgid "To resume another agent conversation, run this in its folder:"
 msgstr "Чтобы возобновить другой разговор с агентом, выполните это в его папке:"
+
+msgid "To:"
+msgstr "Кому:"
+
+msgid "To: {toList}"
+msgstr "Кому: {toList}"
 
 msgid "Today"
 msgstr "Сегодня"
@@ -15835,8 +16082,14 @@ msgstr "Снят с публикации"
 msgid "Unpushed"
 msgstr "Неотправленное"
 
+msgid "Unread"
+msgstr "Непрочитанные"
+
 msgid "Unread count"
 msgstr "Число непрочитанных"
+
+msgid "Unread first"
+msgstr "Сначала непрочитанные"
 
 msgid "Unresolve"
 msgstr "Снова открыть"
@@ -16633,6 +16886,9 @@ msgstr "Напишите ответ…"
 msgid "Write docs for the part everyone asks about…"
 msgstr "Напиши документацию по той части, о которой все спрашивают…"
 
+msgid "Write your message"
+msgstr "Напишите сообщение"
+
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "Запись"
@@ -16815,6 +17071,9 @@ msgstr "Ваши чаты рядом с работой"
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Ваши облачные рабочие области больше не смогут получить доступ к этому хосту."
 
+msgid "Your email, next to your work"
+msgstr "Ваша почта рядом с работой"
+
 msgid "Your GitHub account"
 msgstr "Ваш аккаунт GitHub"
 
@@ -16833,6 +17092,9 @@ msgstr "Поставщик модели остановил этот запрос
 
 msgid "Your name"
 msgstr "Ваше имя"
+
+msgid "Your name (optional)"
+msgstr "Ваше имя (необязательно)"
 
 msgid "Your name <0>(if we use your prompt, we'll credit you in the changelog)</0>"
 msgstr "Ваше имя <0>(если возьмём ваш промпт, укажем вас в changelog)</0>"

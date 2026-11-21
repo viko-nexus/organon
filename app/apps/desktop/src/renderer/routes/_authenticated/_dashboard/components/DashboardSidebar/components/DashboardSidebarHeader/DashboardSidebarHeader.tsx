@@ -14,6 +14,7 @@ import {
 	LuFileText,
 	LuGauge,
 	LuLayers,
+	LuMail,
 	LuMessagesSquare,
 	LuPlus,
 	LuPuzzle,
@@ -21,6 +22,8 @@ import {
 } from "react-icons/lu";
 import { VscFolderOpened, VscNewFolder } from "react-icons/vsc";
 import { ZoomStable } from "renderer/components/ZoomStable";
+import { useMailSettings } from "renderer/hooks/useMailSettings";
+import { useMailUnread } from "renderer/hooks/useMailUnread";
 import { useMessagesSettings } from "renderer/hooks/useMessagesSettings";
 import { useMessagesUnread } from "renderer/hooks/useMessagesUnread";
 import { useZoomFactor } from "renderer/hooks/useZoomFactor";
@@ -79,6 +82,13 @@ export function DashboardSidebarHeader({
 				? t({ message: "Messages, new group messages" })
 				: t({ message: "Messages" });
 	const messagesCount = messagesUnread > 99 ? "99+" : String(messagesUnread);
+	const { settings: mailSettings } = useMailSettings();
+	const { total: mailUnread } = useMailUnread();
+	const mailLabel =
+		mailUnread > 0
+			? t({ message: `Mail, ${mailUnread} unread` })
+			: t({ message: "Mail" });
+	const mailCount = mailUnread > 99 ? "99+" : String(mailUnread);
 	const { data: isUsageInSidebarEnabled } =
 		electronTrpc.settings.getShowUsageInSidebar.useQuery();
 
@@ -294,6 +304,36 @@ export function DashboardSidebarHeader({
 								</button>
 							</TooltipTrigger>
 							<TooltipContent side="right">{messagesLabel}</TooltipContent>
+						</Tooltip>
+					)}
+
+					{mailSettings.showInSidebar && (
+						<Tooltip delayDuration={300}>
+							<TooltipTrigger asChild>
+								<button
+									type="button"
+									onClick={navigation.openMail}
+									aria-label={mailLabel}
+									aria-current={navigation.isMailOpen ? "page" : undefined}
+									className={cn(
+										"relative flex size-7 items-center justify-center rounded-md transition-colors",
+										navigation.isMailOpen
+											? "bg-fill-selected text-muted-foreground"
+											: "text-muted-foreground hover:bg-fill-hover",
+									)}
+								>
+									<LuMail className="size-3.5" strokeWidth={1.5} />
+									{mailUnread > 0 && (
+										<span
+											aria-hidden="true"
+											className="absolute -top-0.5 -right-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-red-500 px-0.5 text-[9px] font-semibold tabular-nums text-white"
+										>
+											{mailCount}
+										</span>
+									)}
+								</button>
+							</TooltipTrigger>
+							<TooltipContent side="right">{mailLabel}</TooltipContent>
 						</Tooltip>
 					)}
 
@@ -583,6 +623,37 @@ export function DashboardSidebarHeader({
 							aria-hidden="true"
 							className="mr-1 size-2 rounded-full bg-red-500"
 						/>
+					)}
+				</button>
+			)}
+
+			{mailSettings.showInSidebar && (
+				<button
+					type="button"
+					onClick={navigation.openMail}
+					aria-label={mailLabel}
+					aria-current={navigation.isMailOpen ? "page" : undefined}
+					className={cn(
+						"flex h-7 w-full items-center gap-2 rounded-md px-2 text-[13px] font-medium transition-colors",
+						navigation.isMailOpen
+							? "bg-fill-selected text-foreground"
+							: "text-muted-foreground hover:bg-fill-hover hover:text-foreground",
+					)}
+				>
+					<LuMail
+						className="size-4 shrink-0 text-muted-foreground"
+						strokeWidth={1.5}
+					/>
+					<span className="flex-1 text-left">
+						<Trans>Mail</Trans>
+					</span>
+					{mailUnread > 0 && (
+						<span
+							aria-hidden="true"
+							className="flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold tabular-nums text-white"
+						>
+							{mailCount}
+						</span>
 					)}
 				</button>
 			)}

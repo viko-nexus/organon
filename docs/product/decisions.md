@@ -685,3 +685,33 @@ in the sidebar and the Dock and the pages' notifications shown by macOS
   or as image data of at most 512 KB, stores it at 64 px, and deletes it on log out. Phase 1 reads
   the photo for WhatsApp only. Telegram and Google Chat keep their logo, as the owner chose on
   2026-11-21.
+
+## D-39 · 2026-11-21 · Mail: a light IMAP/SMTP client, signed in with email and password
+
+Organon gets a "Mail" page for Gmail, Yahoo and email on the owner's own domain at Hostinger
+([67f47533e](https://github.com/viko-nexus/organon/commit/67f47533e) and the commits after it on
+`feat/mail`).
+
+- Reason: the owner wants email next to their work, light, and signed in with an address and a
+  password. A native client over IMAP/SMTP needs no web page per account, unlike Messages.
+- Sign-in: Hostinger mail takes its mailbox password
+  ([Hostinger](https://support.hostinger.com/en/articles/1575756-how-to-get-email-account-configuration-details-for-hostinger-email)).
+  Gmail and Google Workspace refuse a password alone since Google ended "less secure apps"
+  ([Google Workspace Updates](https://workspaceupdates.googleblog.com/2023/09/winding-down-google-sync-and-less-secure-apps-support.html)),
+  so they take an app password ([Google](https://support.google.com/mail/answer/185833)); Yahoo
+  likewise ([Yahoo](https://help.yahoo.com/kb/SLN15241.html)). Outlook needs OAuth
+  ([Microsoft](https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/deprecation-of-basic-authentication-exchange-online))
+  and is left for later.
+- The provider is found from the domain, or from the domain's MX records for a custom domain, with
+  no third-party lookup. Passwords are kept encrypted with the OS keychain key (`safeStorage`).
+- Light: one IMAP connection per inbox idles for the unread count and new-mail notifications; a
+  second one opens only while the user reads or acts and closes after two idle minutes. An email is
+  parsed only when opened, and no mailbox is copied to disk. This runs in the main process rather
+  than a separate one, to avoid another Node process.
+- Safety: an email is shown in a frame that runs no scripts, under a Content-Security-Policy that
+  loads nothing from the internet until the user shows images, so tracking pixels stay off.
+- Libraries: `imapflow` 2.11.0, `mailparser` 3.14.2 and `nodemailer` 10.3.1, MIT-style licences,
+  each at least two weeks old when added. The editor reuses TipTap, already in the app.
+- Checked against the owner's Google Workspace account on 2026-11-21: sign-in with an app
+  password, new mail through IDLE (unread and Dock badge), a formatted send and reply, bulk mark
+  and delete, and removal of every test email.

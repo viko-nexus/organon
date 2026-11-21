@@ -75,6 +75,9 @@ msgstr "(đã sửa)"
 msgid "(no output)"
 msgstr "(không có đầu ra)"
 
+msgid "(no subject)"
+msgstr "(không có tiêu đề)"
+
 msgid "(you)"
 msgstr "(bạn)"
 
@@ -646,6 +649,9 @@ msgstr "{behindCount, plural, one {Chậm hơn main # commit, cần rebase} othe
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {Thay đổi · # tệp} other {Thay đổi · # tệp}}"
 
+msgid "{checkedCount} selected"
+msgstr "Đã chọn {checkedCount}"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {Đã đóng # cổng} other {Đã đóng # cổng}}"
 
@@ -873,8 +879,17 @@ msgstr "{label} đang bật"
 msgid "{label} is set to manual"
 msgstr "{label} đã chuyển sang đăng nhập thủ công"
 
+msgid "{label} port"
+msgstr "Cổng {label}"
+
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Hạn mức đã dùng của {label}: {summary}. Mở cài đặt mức dùng"
+
+msgid "{label} server"
+msgstr "Máy chủ {label}"
+
+msgid "{label} uses SSL"
+msgstr "{label} dùng SSL"
 
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# dòng}}"
@@ -1025,6 +1040,9 @@ msgstr "{previewSize}px · chiều cao dòng {0}"
 msgid "{providerLabel} cannot run agents yet. Organon runs an agent only on a provider that keeps its persona, skills and approval rules."
 msgstr "{providerLabel} chưa thể chạy agent. Organon chỉ chạy agent trên nhà cung cấp giữ được persona, kỹ năng và quy tắc phê duyệt của agent đó."
 
+msgid "{providerName} needs an app password, not your usual password. <0>How to make one</0>"
+msgstr "{providerName} cần mật khẩu ứng dụng, không phải mật khẩu thường của bạn. <0>Cách tạo</0>"
+
 msgid "{pullRequests} · targets {base}"
 msgstr "{pullRequests} · vào {base}"
 
@@ -1070,6 +1088,9 @@ msgstr "{started, plural, one {Đã khởi chạy # tự động hóa} other {Đ
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, other {# agent con đang chạy}}"
+
+msgid "{subject} (and {more} more)"
+msgstr "{subject} (và {more} thư khác)"
 
 msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
 msgstr "{teardownFailureCount, plural, one {Vẫn xóa sẽ bỏ qua script teardown của workspace liên quan.} other {Vẫn xóa sẽ bỏ qua script teardown của các workspace liên quan.}}"
@@ -1262,6 +1283,9 @@ msgstr "1 cookie · quên trang này"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 tệp vượt quá {limit} và không được thêm"
+
+msgid "16 letters. Spaces do not matter."
+msgstr "16 chữ cái. Dấu cách không ảnh hưởng."
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -1518,6 +1542,9 @@ msgstr "Thêm tài khoản trong cài đặt sử dụng"
 msgid "add an agent"
 msgstr "thêm một agent"
 
+msgid "Add an email account"
+msgstr "Thêm tài khoản email"
+
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "Thêm một environment trong Settings trước khi tạo workspace cloud"
 
@@ -1556,6 +1583,9 @@ msgstr "Thêm tệp, ứng dụng và hơn thế"
 
 msgid "Add files, apps, and more (@)"
 msgstr "Thêm tệp, ứng dụng và hơn thế (@)"
+
+msgid "Add Gmail, Yahoo or email on your own domain. Organon checks for new mail in the background without keeping a web page open."
+msgstr "Thêm Gmail, Yahoo hoặc email trên tên miền riêng. Organon kiểm tra thư mới ở chế độ nền mà không cần mở trang web."
 
 msgid "Add instructions"
 msgstr "Thêm hướng dẫn"
@@ -1864,8 +1894,14 @@ msgstr "Tất cả trong tab hiện tại"
 msgid "All in current tab (split panes)"
 msgstr "Tất cả trong tab hiện tại (chia khung)"
 
+msgid "All inboxes"
+msgstr "Tất cả hộp thư đến"
+
 msgid "All labels"
 msgstr "Tất cả nhãn"
+
+msgid "All mail"
+msgstr "Tất cả thư"
 
 msgid "All messages"
 msgstr "Tất cả tin nhắn"
@@ -2007,6 +2043,9 @@ msgstr "Ngoài ra, {user} đã tham gia lại."
 
 msgid "Always on"
 msgstr "Luôn bật"
+
+msgid "Always show images"
+msgstr "Luôn hiện hình ảnh"
 
 msgid "An agent here is still working. Try again to stop it and move."
 msgstr "Một agent vẫn đang chạy ở đây. Hãy thử lại để dừng nó và di chuyển."
@@ -2193,6 +2232,9 @@ msgstr "Ngôn ngữ hiển thị của ứng dụng"
 msgid "App display language. Auto follows your system language."
 msgstr "Ngôn ngữ hiển thị của ứng dụng. Tự động sẽ theo ngôn ngữ hệ thống."
 
+msgid "App password"
+msgstr "Mật khẩu ứng dụng"
+
 msgid "App path"
 msgstr "Đường dẫn ứng dụng"
 
@@ -2371,6 +2413,9 @@ msgstr "Người phụ trách"
 
 msgid "At most {AUTO_TOPUP_MONTHLY_LIMIT} top-ups a month, so up to {monthlyMax} a month."
 msgstr "Tối đa {AUTO_TOPUP_MONTHLY_LIMIT} lần nạp mỗi tháng, tức là tối đa {monthlyMax} mỗi tháng."
+
+msgid "Attach"
+msgstr "Đính kèm"
 
 msgid "Attach files"
 msgstr "Đính kèm tệp"
@@ -2933,6 +2978,12 @@ msgstr "Danh mục"
 msgid "Caution"
 msgstr "Thận trọng"
 
+msgid "Cc"
+msgstr "Cc"
+
+msgid "Cc:"
+msgstr "Cc:"
+
 msgid "Certificate Authority Invalid"
 msgstr "Tổ chức cấp chứng chỉ không hợp lệ"
 
@@ -2972,6 +3023,9 @@ msgstr "Đổi logo tổ chức"
 msgid "Change organization slug"
 msgstr "Đổi slug tổ chức"
 
+msgid "Change password"
+msgstr "Đổi mật khẩu"
+
 msgid "Change preview"
 msgstr "Xem trước thay đổi"
 
@@ -2986,6 +3040,9 @@ msgstr "Đổi vị trí dự án"
 
 msgid "Change role"
 msgstr "Đổi vai trò"
+
+msgid "Change servers"
+msgstr "Đổi máy chủ"
 
 msgid "Change state"
 msgstr "Đổi trạng thái"
@@ -3186,6 +3243,9 @@ msgstr "Chọn thư mục"
 msgid "Choose a parent directory"
 msgstr "Chọn một thư mục cha"
 
+msgid "Choose a photo for {email}"
+msgstr "Chọn ảnh cho {email}"
+
 msgid "Choose a project from GitHub issues before opening an issue."
 msgstr "Chọn một dự án trong mục Issue GitHub trước khi mở một issue."
 
@@ -3212,6 +3272,9 @@ msgstr "Chọn server MCP cho tin nhắn này"
 
 msgid "Choose one"
 msgstr "Chọn một"
+
+msgid "Choose photo"
+msgstr "Chọn ảnh"
 
 msgid "Choose the model"
 msgstr "Chọn mô hình"
@@ -3276,6 +3339,9 @@ msgstr "Xóa bộ lọc"
 
 msgid "Clear filters"
 msgstr "Xóa bộ lọc"
+
+msgid "Clear formatting"
+msgstr "Xóa định dạng"
 
 msgid "Clear history"
 msgstr "Xóa lịch sử"
@@ -4255,6 +4321,9 @@ msgstr "Không thể kết nối tới màn hình nền."
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Không thể kết nối tới máy chủ để bắt đầu cập nhật. Hãy kiểm tra máy chủ đang trực tuyến rồi thử lại."
 
+msgid "Could not reach the mail server."
+msgstr "Không thể kết nối máy chủ thư."
+
 msgid "Could not reach the provider. Try again."
 msgstr "Không kết nối được tới nhà cung cấp. Hãy thử lại."
 
@@ -5031,6 +5100,9 @@ msgstr "Ngày"
 msgid "Date created"
 msgstr "Ngày tạo"
 
+msgid "Date: {when}"
+msgstr "Ngày: {when}"
+
 msgid "Day"
 msgstr "Ngày"
 
@@ -5806,8 +5878,17 @@ msgstr "Mức sử dụng cao"
 msgid "Email"
 msgstr "Email"
 
+msgid "Email accounts"
+msgstr "Tài khoản email"
+
+msgid "Email address"
+msgstr "Địa chỉ email"
+
 msgid "Email hidden"
 msgstr "Đã ẩn email"
+
+msgid "Email over IMAP and SMTP. Gmail and Yahoo need an app password; email on your own domain uses its usual password."
+msgstr "Email qua IMAP và SMTP. Gmail và Yahoo cần mật khẩu ứng dụng; email trên tên miền riêng dùng mật khẩu thường."
 
 msgid "Email received in Gmail"
 msgstr "Nhận email trong Gmail"
@@ -5871,6 +5952,9 @@ msgstr "Nhập số nguyên từ {minHours} đến {maxHours} GB-giờ."
 
 msgid "Enter new value"
 msgstr "Nhập giá trị mới"
+
+msgid "Enter the servers from your email provider's settings page."
+msgstr "Nhập các máy chủ từ trang cài đặt của nhà cung cấp email."
 
 msgid "Enter this code on the page we opened:"
 msgstr "Nhập mã này trên trang chúng tôi đã mở:"
@@ -6855,6 +6939,15 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Chuyển tiếp"
 
+msgid "Forwarded email, added below your message"
+msgstr "Email được chuyển tiếp, thêm bên dưới thư của bạn"
+
+msgid "Forwarded message"
+msgstr "Thư được chuyển tiếp"
+
+msgid "Found {providerName}."
+msgstr "Đã tìm thấy {providerName}."
+
 msgid "Free"
 msgstr "Free"
 
@@ -6890,6 +6983,9 @@ msgstr "Lấy từ ảnh chụp worktree trước và sau lượt này. Một ch
 
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "Lấy từ ảnh chụp worktree trước và sau lượt này. Một chat khác đã làm việc ở đây cùng lúc, nên danh sách này chỉ có các tệp mà chat này đã sửa bằng công cụ tệp của nó. Các thay đổi khác được liệt kê riêng."
+
+msgid "From: {sender}"
+msgstr "Từ: {sender}"
 
 msgid "Front matter hidden. Switch to Markdown to edit it"
 msgstr "Front matter đang ẩn. Chuyển sang Markdown để sửa"
@@ -7071,6 +7167,9 @@ msgstr "Cung cấp cho tổ chức của bạn các plugin riêng từ một kho
 msgid "Globe"
 msgstr "Quả địa cầu"
 
+msgid "Gmail, Yahoo and email on your own domain work with your email address and a password."
+msgstr "Gmail, Yahoo và email tên miền riêng dùng địa chỉ email và mật khẩu."
+
 msgid "Go back home"
 msgstr "Quay về trang chủ"
 
@@ -7239,6 +7338,9 @@ msgstr "Ẩn log"
 
 msgid "Hide panel"
 msgstr "Ẩn bảng"
+
+msgid "Hide password"
+msgstr "Ẩn mật khẩu"
 
 msgid "Hide pull request list"
 msgstr "Ẩn danh sách pull request"
@@ -7458,6 +7560,9 @@ msgstr "Xem trước ảnh của {0}. Thu phóng bằng phím cộng và trừ, 
 msgid "Images"
 msgstr "Hình ảnh"
 
+msgid "Images from the internet are hidden, so the sender cannot see that you opened this."
+msgstr "Hình ảnh từ internet đã bị ẩn để người gửi không biết bạn đã mở thư."
+
 msgid "Import"
 msgstr "Nhập"
 
@@ -7597,6 +7702,9 @@ msgstr "Trong hàng đợi merge. GitHub sẽ merge khi đến lượt."
 
 msgid "In your next chat"
 msgstr "Trong cuộc trò chuyện sau"
+
+msgid "Inbox"
+msgstr "Hộp thư đến"
 
 msgid "Include a preview of the message"
 msgstr "Hiển thị bản xem trước tin nhắn"
@@ -8273,6 +8381,9 @@ msgstr "Liên kết"
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "Hãy liên kết một repository GitHub với dự án trước để có thể clone."
 
+msgid "Link address"
+msgstr "Địa chỉ liên kết"
+
 msgid "Link by Stripe"
 msgstr "Link by Stripe"
 
@@ -8334,6 +8445,9 @@ msgstr "tải cài đặt agent"
 
 msgid "Load diff"
 msgstr "Tải diff"
+
+msgid "Load images in emails"
+msgstr "Tải hình ảnh trong email"
 
 msgid "Load more"
 msgstr "Tải thêm"
@@ -8517,6 +8631,15 @@ msgstr "Kích thước máy"
 msgid "macros"
 msgstr "macro"
 
+msgid "Mail"
+msgstr "Thư"
+
+msgid "Mail folders"
+msgstr "Thư mục thư"
+
+msgid "Mail, {mailUnread} unread"
+msgstr "Thư, {mailUnread} chưa đọc"
+
 msgid "Main"
 msgstr "Main"
 
@@ -8621,6 +8744,9 @@ msgstr "Đánh dấu đã đọc"
 
 msgid "Mark as Read"
 msgstr "Đánh dấu đã đọc"
+
+msgid "Mark as unread"
+msgstr "Đánh dấu chưa đọc"
 
 msgid "Mark as Unread"
 msgstr "Đánh dấu chưa đọc"
@@ -8799,6 +8925,9 @@ msgstr "Đang merge stack…"
 
 msgid "Merging…"
 msgstr "Đang merge…"
+
+msgid "Message"
+msgstr "Nội dung"
 
 msgid "Message {name}"
 msgstr "Nhắn tin cho {name}"
@@ -9161,6 +9290,9 @@ msgstr "Phiên tác nhân mới"
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Các phiên agent mới bắt đầu trong chat thay vì terminal. Bạn có thể chuyển bất kỳ phiên nào từ menu của nó."
 
+msgid "New app password"
+msgstr "Mật khẩu ứng dụng mới"
+
 msgid "New automation"
 msgstr "Tự động hóa mới"
 
@@ -9175,6 +9307,9 @@ msgstr "Cuộc trò chuyện mới"
 
 msgid "New Chat"
 msgstr "Chat mới"
+
+msgid "New email"
+msgstr "Email mới"
 
 msgid "New environment"
 msgstr "Environment mới"
@@ -9206,6 +9341,9 @@ msgstr "Nhóm mới…"
 msgid "New issue"
 msgstr "Issue mới"
 
+msgid "New mail notifications"
+msgstr "Thông báo thư mới"
+
 msgid "New message"
 msgstr "Tin nhắn mới"
 
@@ -9214,6 +9352,9 @@ msgstr "Tin nhắn mới"
 
 msgid "New page"
 msgstr "Trang mới"
+
+msgid "New password"
+msgstr "Mật khẩu mới"
 
 msgid "New people get an email invite to {organizationName}. They see this once they join."
 msgstr "Người mới sẽ nhận email mời tham gia {organizationName}. Họ sẽ thấy nội dung này sau khi tham gia."
@@ -9278,6 +9419,9 @@ msgstr "Mới hơn ứng dụng này"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "Mới hơn ứng dụng này. Mọi thứ vẫn hoạt động; hãy cập nhật ứng dụng cho khớp."
 
+msgid "Newest first"
+msgstr "Mới nhất trước"
+
 msgid "Next"
 msgstr "Tiếp"
 
@@ -9333,6 +9477,9 @@ msgstr "Chưa có lần đăng nhập {0} nào trên host này. Hãy đăng nh�
 
 msgid "No access to this host"
 msgstr "Không có quyền truy cập host này"
+
+msgid "No accounts yet."
+msgstr "Chưa có tài khoản."
 
 msgid "No active host"
 msgstr "Không có host hoạt động"
@@ -9567,6 +9714,12 @@ msgstr "không có đăng nhập"
 
 msgid "No longer in source"
 msgstr "Không còn trong nguồn"
+
+msgid "No mail here."
+msgstr "Không có thư nào."
+
+msgid "No mail matches."
+msgstr "Không có thư phù hợp."
 
 msgid "No match"
 msgstr "Không khớp"
@@ -10045,6 +10198,9 @@ msgstr "trên {0}"
 msgid "Off"
 msgstr "Tắt"
 
+msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
+msgstr "Mặc định tắt: hình ảnh từ internet có thể cho người gửi biết bạn đã mở thư. Bạn vẫn có thể hiện chúng cho từng thư."
+
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Tắt. Mua thêm GB-giờ khi sắp hết."
 
@@ -10060,11 +10216,17 @@ msgstr "ngoại tuyến"
 msgid "Offline"
 msgstr "Ngoại tuyến"
 
+msgid "Oldest first"
+msgstr "Cũ nhất trước"
+
 msgid "On"
 msgstr "Bật"
 
 msgid "on {offScopeHostName}, won't run here"
 msgstr "trên {offScopeHostName}, sẽ không chạy ở đây"
+
+msgid "On {when}, {sender} wrote:"
+msgstr "Vào {when}, {sender} đã viết:"
 
 msgid "On a date"
 msgstr "Vào một ngày"
@@ -10743,6 +10905,9 @@ msgstr "CPU của Organon · 5 phút gần nhất"
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon không có quyền đọc \"{name}\"."
 
+msgid "Organon forgets this account and its saved password. Your email stays on the server."
+msgstr "Organon sẽ quên tài khoản này và mật khẩu đã lưu. Thư của bạn vẫn còn trên máy chủ."
+
 msgid "Organon GitHub App"
 msgstr "Organon GitHub App"
 
@@ -10926,6 +11091,9 @@ msgstr "Hãy truyền lịch bên trong triggers dưới dạng trigger schedule
 
 msgid "Passed"
 msgstr "Đã qua"
+
+msgid "Password"
+msgstr "Mật khẩu"
 
 msgid "Paste"
 msgstr "Dán"
@@ -11628,6 +11796,9 @@ msgstr "Thoát trình duyệt nguồn trước để thông tin đăng nhập đ
 msgid "Quote"
 msgstr "Trích dẫn"
 
+msgid "Quoted email, added below your message"
+msgstr "Email được trích dẫn, thêm bên dưới thư của bạn"
+
 msgid "RAM"
 msgstr "RAM"
 
@@ -11933,6 +12104,7 @@ msgstr "Workspace từ xa: thiết bị ngoại tuyến"
 msgid "Remove"
 msgstr "Gỡ"
 
+#. placeholder {0}: attachment.filename
 #. placeholder {0}: member.name
 #. placeholder {0}: source.repo
 msgid "Remove {0}"
@@ -11940,6 +12112,9 @@ msgstr "Gỡ {0}"
 
 msgid "Remove {defaultName}?"
 msgstr "Xóa {defaultName}?"
+
+msgid "Remove {email}?"
+msgstr "Xóa {email}?"
 
 msgid "Remove {label}"
 msgstr "Gỡ {label}"
@@ -12012,6 +12187,9 @@ msgstr "Xóa nhắc đến {path}"
 
 msgid "Remove pasted text"
 msgstr "Xóa văn bản đã dán"
+
+msgid "Remove photo"
+msgstr "Xóa ảnh"
 
 msgid "Remove PR Link"
 msgstr "Gỡ liên kết PR"
@@ -12182,6 +12360,9 @@ msgstr "Đã trả lời tin nhắn trực tiếp của bạn"
 
 msgid "Reply"
 msgstr "Trả lời"
+
+msgid "Reply all"
+msgstr "Trả lời tất cả"
 
 msgid "Reply in thread"
 msgstr "Trả lời trong chuỗi"
@@ -13028,6 +13209,9 @@ msgstr "Tìm trong Linear"
 msgid "Search Linear…"
 msgstr "Tìm trong Linear…"
 
+msgid "Search mail"
+msgstr "Tìm thư"
+
 msgid "Search MCP servers…"
 msgstr "Tìm server MCP…"
 
@@ -13188,6 +13372,9 @@ msgstr "Chọn một agent"
 msgid "Select an editor from the dropdown"
 msgstr "Chọn một editor từ danh sách thả xuống"
 
+msgid "Select an email to read it here."
+msgstr "Chọn một thư để đọc tại đây."
+
 msgid "Select base branch…"
 msgstr "Chọn nhánh gốc…"
 
@@ -13205,6 +13392,9 @@ msgstr "Chọn vị trí worktree mặc định"
 
 msgid "Select Directory"
 msgstr "Chọn thư mục"
+
+msgid "Select email from {sender}"
+msgstr "Chọn thư từ {sender}"
 
 msgid "Select environment"
 msgstr "Chọn environment"
@@ -13307,6 +13497,15 @@ msgstr "Gửi trả lời"
 
 msgid "Send to agent"
 msgstr "Gửi cho agent"
+
+msgid "Sender A–Z"
+msgstr "Người gửi A–Z"
+
+msgid "Sender name"
+msgstr "Tên người gửi"
+
+msgid "Sender name for {email}"
+msgstr "Tên người gửi cho {email}"
 
 msgid "Sending..."
 msgstr "Đang gửi..."
@@ -13595,6 +13794,9 @@ msgstr "Hiện cây tệp"
 msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
 msgstr "Hiện ở cuối thanh bên mỗi nhà cung cấp mô hình đã dùng bao nhiêu hạn mức"
 
+msgid "Show images"
+msgstr "Hiện hình ảnh"
+
 msgid "Show in bar"
 msgstr "Hiện trên thanh"
 
@@ -13619,6 +13821,9 @@ msgstr "Hiện ít hơn"
 msgid "Show link menu"
 msgstr "Hiện menu liên kết"
 
+msgid "Show Mail in the sidebar"
+msgstr "Hiện Thư trên thanh bên"
+
 msgid "Show me what the Organon CLI can do. Run `organon --help` and `organon schema` to see its commands, then try a few read-only ones on my account: `organon workspaces list`, `organon tasks list`, `organon automations list` and `organon hosts list`. Summarize what you found and suggest three ways I could use or script the CLI in my workflow. Do not create, change or delete anything."
 msgstr "Cho tôi xem Organon CLI làm được gì. Chạy `organon --help` và `organon schema` để xem các lệnh, rồi thử vài lệnh chỉ đọc trên tài khoản của tôi: `organon workspaces list`, `organon tasks list`, `organon automations list` và `organon hosts list`. Tóm tắt những gì bạn tìm thấy và gợi ý ba cách tôi có thể dùng hoặc viết script với CLI trong quy trình làm việc. Không tạo, sửa hay xóa bất cứ thứ gì."
 
@@ -13636,6 +13841,9 @@ msgstr "Hiển thị trên thanh bên"
 
 msgid "Show open items"
 msgstr "Chỉ hiện mục đang mở"
+
+msgid "Show password"
+msgstr "Hiện mật khẩu"
 
 msgid "Show pull request list"
 msgstr "Hiện danh sách pull request"
@@ -13660,6 +13868,9 @@ msgstr "Hiện thanh script"
 
 msgid "Show sender and message text"
 msgstr "Hiện người gửi và nội dung tin nhắn"
+
+msgid "Show sender and subject"
+msgstr "Hiện người gửi và tiêu đề"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Hiển thị trạng thái và gửi thông báo cho agent này."
@@ -13765,6 +13976,12 @@ msgstr "Đăng nhập đã hết hạn. Hãy chạy"
 
 msgid "Sign-in failed"
 msgstr "Đăng nhập thất bại"
+
+msgid "Sign-in name"
+msgstr "Tên đăng nhập"
+
+msgid "Sign-in name, if it is not the email address"
+msgstr "Tên đăng nhập, nếu không phải địa chỉ email"
 
 msgid "Signed in to ChatGPT"
 msgstr "Đã đăng nhập ChatGPT"
@@ -14285,8 +14502,14 @@ msgstr "Agent con"
 msgid "Subagents · {count}"
 msgstr "Agent con · {count}"
 
+msgid "Subject"
+msgstr "Tiêu đề"
+
 msgid "Subject contains..."
 msgstr "Tiêu đề chứa..."
+
+msgid "Subject: {subject}"
+msgstr "Tiêu đề: {subject}"
 
 msgid "Submit"
 msgstr "Gửi"
@@ -14657,6 +14880,9 @@ msgstr "Đã khởi động lại terminal"
 msgid "Text"
 msgstr "Văn bản"
 
+msgid "Text color"
+msgstr "Màu chữ"
+
 msgid "Text Size"
 msgstr "Cỡ chữ"
 
@@ -14851,6 +15077,9 @@ msgstr "Dịch vụ host cục bộ không chạy nên không có gì trên thi�
 msgid "The local host service just came up. Reconnecting to it now."
 msgstr "Dịch vụ host cục bộ vừa khởi động. Đang kết nối lại tới nó."
 
+msgid "The mail server refused the saved password. Update it in Settings › Mail."
+msgstr "Máy chủ thư đã từ chối mật khẩu đã lưu. Hãy cập nhật trong Cài đặt › Thư."
+
 msgid "The model declined to continue"
 msgstr "Mô hình đã từ chối tiếp tục"
 
@@ -14933,6 +15162,15 @@ msgstr "Ngữ cảnh của phần tử đã chọn quá lớn để gửi"
 
 msgid "The server could not be found"
 msgstr "Không tìm thấy server"
+
+msgid "The server refused the email or password."
+msgstr "Máy chủ đã từ chối email hoặc mật khẩu."
+
+msgid "The server refused the password. This provider needs an app password, not your usual password."
+msgstr "Máy chủ đã từ chối mật khẩu. Nhà cung cấp này cần mật khẩu ứng dụng, không phải mật khẩu thường."
+
+msgid "The server refused this password."
+msgstr "Máy chủ đã từ chối mật khẩu này."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "Liên kết đăng nhập không đầy đủ. Vui lòng thử lại."
@@ -15108,6 +15346,9 @@ msgstr "Máy chủ của thiết bị này không chạy"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Thư mục này không tồn tại. Script terminal sẽ quay về thư mục gốc của workspace."
+
+msgid "This email is no longer there."
+msgstr "Thư này không còn nữa."
 
 msgid "This environment has no repositories. Create an environment with repositories in Settings, then start the workspace from it"
 msgstr "Environment này không có repository nào. Hãy tạo một environment có repository trong Settings, rồi khởi động workspace từ environment đó"
@@ -15424,6 +15665,12 @@ msgstr "Để tiếp tục một cuộc trò chuyện với agent, hãy chạy l
 
 msgid "To resume another agent conversation, run this in its folder:"
 msgstr "Để tiếp tục một cuộc trò chuyện khác với agent, hãy chạy lệnh này trong thư mục của nó:"
+
+msgid "To:"
+msgstr "Đến:"
+
+msgid "To: {toList}"
+msgstr "Đến: {toList}"
 
 msgid "Today"
 msgstr "Hôm nay"
@@ -15835,8 +16082,14 @@ msgstr "Đã hủy xuất bản"
 msgid "Unpushed"
 msgstr "Chưa push"
 
+msgid "Unread"
+msgstr "Chưa đọc"
+
 msgid "Unread count"
 msgstr "Số chưa đọc"
+
+msgid "Unread first"
+msgstr "Chưa đọc trước"
 
 msgid "Unresolve"
 msgstr "Bỏ giải quyết"
@@ -16633,6 +16886,9 @@ msgstr "Viết trả lời…"
 msgid "Write docs for the part everyone asks about…"
 msgstr "Viết tài liệu cho phần ai cũng hỏi…"
 
+msgid "Write your message"
+msgstr "Viết thư của bạn"
+
 msgctxt "shell intent"
 msgid "Writing"
 msgstr "Đang ghi"
@@ -16815,6 +17071,9 @@ msgstr "Trò chuyện ngay cạnh công việc"
 msgid "Your cloud workspaces will no longer be able to reach this host."
 msgstr "Workspace cloud của bạn sẽ không thể truy cập host này nữa."
 
+msgid "Your email, next to your work"
+msgstr "Email ngay cạnh công việc"
+
 msgid "Your GitHub account"
 msgstr "Tài khoản GitHub của bạn"
 
@@ -16833,6 +17092,9 @@ msgstr "Nhà cung cấp mô hình đã dừng yêu cầu này vì tài khoản �
 
 msgid "Your name"
 msgstr "Tên của bạn"
+
+msgid "Your name (optional)"
+msgstr "Tên của bạn (không bắt buộc)"
 
 msgid "Your name <0>(if we use your prompt, we'll credit you in the changelog)</0>"
 msgstr "Tên của bạn <0>(nếu dùng prompt của bạn, chúng tôi sẽ ghi công trong changelog)</0>"
