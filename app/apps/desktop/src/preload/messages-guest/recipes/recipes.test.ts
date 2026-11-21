@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createRecipeRuntime } from "../recipe-runtime";
-import { googleChatLoginRedirect, googleChatRecipe } from "./googlechat";
+import {
+	findGoogleChatAvatar,
+	googleChatLoginRedirect,
+	googleChatRecipe,
+} from "./googlechat";
 import { recipeForHost } from "./index";
 import { telegramRecipe } from "./telegram";
 import { countWhatsAppChats, findWhatsAppAvatar } from "./whatsapp";
@@ -97,6 +101,25 @@ describe("Telegram", () => {
 			indirect: 6,
 			signedIn: true,
 		});
+	});
+});
+
+describe("Google Chat photo", () => {
+	test("reads the account photo from the Google bar, in a sharper size", () => {
+		document.body.innerHTML = `
+			<header>
+				<a role="button" tabindex="0" aria-label="Google Account: Eko">
+					<span><img class="gb_4 gbii" src="https://lh3.googleusercontent.com/ogw/AF2bZ=s32-c-mo" srcset="https://lh3.googleusercontent.com/ogw/AF2bZ=s32-c-mo 1x, https://lh3.googleusercontent.com/ogw/AF2bZ=s64-c-mo 2x"></span>
+				</a>
+			</header>`;
+		expect(findGoogleChatAvatar()).toBe(
+			"https://lh3.googleusercontent.com/ogw/AF2bZ=s96-c-mo",
+		);
+	});
+
+	test("ignores other pictures and returns null without a Google bar photo", () => {
+		document.body.innerHTML = `<img src="https://lh3.googleusercontent.com/a/someone-else=s40">`;
+		expect(findGoogleChatAvatar()).toBeNull();
 	});
 });
 
