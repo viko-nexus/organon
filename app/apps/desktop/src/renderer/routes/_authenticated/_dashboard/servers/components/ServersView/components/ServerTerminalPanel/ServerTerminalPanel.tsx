@@ -7,10 +7,17 @@ import { CommandTerminal } from "renderer/routes/_authenticated/components/Comma
 /** An ssh session to one server inside Organon; closing the panel ends it. */
 export function ServerTerminalPanel({
 	command,
+	title,
+	icon,
+	cwd,
 	onClose,
 	onEnded,
 }: {
 	command: string;
+	/** Shown in the header instead of the command. */
+	title?: string;
+	icon?: React.ReactNode;
+	cwd?: string;
 	onClose: () => void;
 	onEnded?: (exitCode: number | null) => void;
 }) {
@@ -21,8 +28,10 @@ export function ServerTerminalPanel({
 	return (
 		<div className="flex h-full min-w-0 flex-col bg-black/90">
 			<div className="flex items-center gap-2 border-b border-white/10 px-3 py-1.5 text-xs text-white/70">
-				<LuTerminal className="size-3.5 shrink-0" />
-				<span className="truncate font-mono">{command}</span>
+				{icon ?? <LuTerminal className="size-3.5 shrink-0" />}
+				<span className="truncate font-mono" title={command}>
+					{title ?? command}
+				</span>
 				{ended && (
 					<>
 						<span className="shrink-0 text-white/50">
@@ -55,6 +64,7 @@ export function ServerTerminalPanel({
 				<CommandTerminal
 					key={run}
 					command={command}
+					cwd={cwd}
 					onExit={(code) => {
 						setEnded(true);
 						onEnded?.(code);

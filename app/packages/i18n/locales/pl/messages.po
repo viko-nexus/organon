@@ -3485,6 +3485,9 @@ msgstr "Zamknij kartę {label}"
 msgid "Close #{0}?"
 msgstr "Zamknąć #{0}?"
 
+msgid "Close AI"
+msgstr "Zamknij AI"
+
 msgid "Close all"
 msgstr "Zamknij wszystkie"
 
@@ -9699,6 +9702,9 @@ msgstr "Nie ma jeszcze komentarzy. Włącz tryb komentowania i kliknij dowolny e
 msgid "No commits to open a pull request from"
 msgstr "Brak commitów, z których można otworzyć pull request"
 
+msgid "No container matches."
+msgstr "Brak pasujących kontenerów."
+
 msgid "No contributors found."
 msgstr "Nie znaleziono współtwórców."
 
@@ -13317,6 +13323,12 @@ msgstr "Szukaj zmienionych plików"
 
 msgid "Search chats..."
 msgstr "Szukaj czatów..."
+
+msgid "Search containers"
+msgstr "Szukaj kontenerów"
+
+msgid "Search containers by name or image"
+msgstr "Szukaj kontenerów po nazwie lub obrazie"
 
 msgid "Search environments..."
 msgstr "Szukaj środowisk..."

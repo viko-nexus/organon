@@ -3485,6 +3485,9 @@ msgstr "{label} 탭 닫기"
 msgid "Close #{0}?"
 msgstr "#{0}을(를) 닫을까요?"
 
+msgid "Close AI"
+msgstr "AI 닫기"
+
 msgid "Close all"
 msgstr "모두 닫기"
 
@@ -9699,6 +9702,9 @@ msgstr "아직 댓글이 없습니다. 댓글 모드를 켜고 페이지의 아�
 msgid "No commits to open a pull request from"
 msgstr "풀 리퀘스트를 만들 커밋이 없습니다"
 
+msgid "No container matches."
+msgstr "일치하는 컨테이너가 없습니다."
+
 msgid "No contributors found."
 msgstr "기여자를 찾을 수 없습니다."
 
@@ -13317,6 +13323,12 @@ msgstr "변경된 파일 검색"
 
 msgid "Search chats..."
 msgstr "채팅 검색..."
+
+msgid "Search containers"
+msgstr "컨테이너 검색"
+
+msgid "Search containers by name or image"
+msgstr "이름 또는 이미지로 컨테이너 검색"
 
 msgid "Search environments..."
 msgstr "환경 검색..."

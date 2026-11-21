@@ -3485,6 +3485,9 @@ msgstr "Fermer l'onglet {label}"
 msgid "Close #{0}?"
 msgstr "Fermer #{0} ?"
 
+msgid "Close AI"
+msgstr "Fermer l’IA"
+
 msgid "Close all"
 msgstr "Tout fermer"
 
@@ -9699,6 +9702,9 @@ msgstr "Aucun commentaire pour l’instant. Activez le mode commentaire et cliqu
 msgid "No commits to open a pull request from"
 msgstr "Aucun commit à partir duquel ouvrir une pull request"
 
+msgid "No container matches."
+msgstr "Aucun conteneur ne correspond."
+
 msgid "No contributors found."
 msgstr "Aucun contributeur trouvé."
 
@@ -13317,6 +13323,12 @@ msgstr "Rechercher les fichiers modifiés"
 
 msgid "Search chats..."
 msgstr "Rechercher des discussions..."
+
+msgid "Search containers"
+msgstr "Rechercher des conteneurs"
+
+msgid "Search containers by name or image"
+msgstr "Rechercher des conteneurs par nom ou image"
 
 msgid "Search environments..."
 msgstr "Rechercher des environnements..."

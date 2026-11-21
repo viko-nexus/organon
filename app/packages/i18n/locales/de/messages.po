@@ -3485,6 +3485,9 @@ msgstr "Tab {label} schließen"
 msgid "Close #{0}?"
 msgstr "#{0} schließen?"
 
+msgid "Close AI"
+msgstr "KI schließen"
+
 msgid "Close all"
 msgstr "Alle schließen"
 
@@ -9699,6 +9702,9 @@ msgstr "Noch keine Kommentare. Aktiviere den Kommentarmodus und klicke auf ein b
 msgid "No commits to open a pull request from"
 msgstr "Keine Commits, aus denen ein Pull Request erstellt werden kann"
 
+msgid "No container matches."
+msgstr "Kein Container passt."
+
 msgid "No contributors found."
 msgstr "Keine Mitwirkenden gefunden."
 
@@ -13317,6 +13323,12 @@ msgstr "Geänderte Dateien suchen"
 
 msgid "Search chats..."
 msgstr "Chats suchen..."
+
+msgid "Search containers"
+msgstr "Container suchen"
+
+msgid "Search containers by name or image"
+msgstr "Container nach Name oder Image suchen"
 
 msgid "Search environments..."
 msgstr "Umgebungen suchen..."

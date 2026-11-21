@@ -1,7 +1,9 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Input } from "@organon/ui/input";
 import { cn } from "@organon/ui/utils";
 import { useState } from "react";
 import type { ServerContainer, ServerContainers } from "shared/servers";
+import { filterContainers } from "../../utils/filterContainers";
 
 const FIRST_ROWS = 12;
 
@@ -31,7 +33,9 @@ export function ContainerList({
 }: {
 	containers: ServerContainers;
 }) {
+	const { t } = useLingui();
 	const [showAll, setShowAll] = useState(false);
+	const [query, setQuery] = useState("");
 	if (containers.state === "absent") return null;
 	if (containers.state !== "ok") {
 		const message = containers.message;
@@ -57,7 +61,9 @@ export function ContainerList({
 	const total = items.length;
 	const running = items.filter((item) => item.state === "running").length;
 	const failing = items.filter(isFailing).length;
-	const shown = showAll ? items : items.slice(0, FIRST_ROWS);
+	const matches = filterContainers(items, query);
+	const searching = query.trim().length > 0;
+	const shown = showAll || searching ? matches : matches.slice(0, FIRST_ROWS);
 	return (
 		<div className="flex flex-col gap-2 rounded-xl border bg-card/40 p-4">
 			<div className="flex items-baseline gap-2">
@@ -75,9 +81,23 @@ export function ContainerList({
 					)}
 				</span>
 			</div>
+			{total > 0 && (
+				<Input
+					value={query}
+					onChange={(event) => setQuery(event.target.value)}
+					placeholder={t({ message: "Search containers by name or image" })}
+					aria-label={t({ message: "Search containers" })}
+					className="h-8 text-xs"
+					spellCheck={false}
+				/>
+			)}
 			{total === 0 ? (
 				<p className="text-xs text-muted-foreground">
 					<Trans>Docker is installed, with no containers.</Trans>
+				</p>
+			) : matches.length === 0 ? (
+				<p className="text-xs text-muted-foreground">
+					<Trans>No container matches.</Trans>
 				</p>
 			) : (
 				<div className="flex flex-col divide-y">
@@ -110,7 +130,7 @@ export function ContainerList({
 					))}
 				</div>
 			)}
-			{total > FIRST_ROWS && (
+			{!searching && total > FIRST_ROWS && (
 				<button
 					type="button"
 					className="self-start text-xs text-muted-foreground hover:text-foreground"

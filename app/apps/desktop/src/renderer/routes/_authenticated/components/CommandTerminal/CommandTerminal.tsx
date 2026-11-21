@@ -14,6 +14,8 @@ import { installCommandTerminalLinks } from "./utils/installCommandTerminalLinks
 
 interface CommandTerminalProps {
 	command: string;
+	/** Folder the command starts in; the home folder when not given. */
+	cwd?: string;
 	onExit: (exitCode: number | null) => void;
 	onOutput?: (data: string) => void;
 	/** Receives a writer for sending input to the pty (queued until it exists). */
@@ -22,6 +24,7 @@ interface CommandTerminalProps {
 
 export function CommandTerminal({
 	command,
+	cwd,
 	onExit,
 	onOutput,
 	onWriterReady,
@@ -30,11 +33,19 @@ export function CommandTerminal({
 	const latest = useRef({
 		appearance,
 		command,
+		cwd,
 		onExit,
 		onOutput,
 		onWriterReady,
 	});
-	latest.current = { appearance, command, onExit, onOutput, onWriterReady };
+	latest.current = {
+		appearance,
+		command,
+		cwd,
+		onExit,
+		onOutput,
+		onWriterReady,
+	};
 	const containerRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
@@ -64,6 +75,7 @@ export function CommandTerminal({
 						tabId: paneId,
 						workspaceId: paneId,
 						command: latest.current.command,
+						cwd: latest.current.cwd,
 						...size,
 						skipColdRestore: true,
 					}),

@@ -3485,6 +3485,9 @@ msgstr "Tabblad {label} sluiten"
 msgid "Close #{0}?"
 msgstr "#{0} sluiten?"
 
+msgid "Close AI"
+msgstr "AI sluiten"
+
 msgid "Close all"
 msgstr "Alles sluiten"
 
@@ -9699,6 +9702,9 @@ msgstr "Nog geen opmerkingen. Zet de opmerkingsmodus aan en klik op iets op de p
 msgid "No commits to open a pull request from"
 msgstr "Geen commits om een pull request van te openen"
 
+msgid "No container matches."
+msgstr "Geen container komt overeen."
+
 msgid "No contributors found."
 msgstr "Geen contributors gevonden."
 
@@ -13317,6 +13323,12 @@ msgstr "Gewijzigde bestanden zoeken"
 
 msgid "Search chats..."
 msgstr "Chats zoeken..."
+
+msgid "Search containers"
+msgstr "Containers zoeken"
+
+msgid "Search containers by name or image"
+msgstr "Containers zoeken op naam of image"
 
 msgid "Search environments..."
 msgstr "Omgevingen zoeken..."

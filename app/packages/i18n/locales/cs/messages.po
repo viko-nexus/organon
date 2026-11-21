@@ -3485,6 +3485,9 @@ msgstr "Zavřít kartu {label}"
 msgid "Close #{0}?"
 msgstr "Zavřít #{0}?"
 
+msgid "Close AI"
+msgstr "Zavřít AI"
+
 msgid "Close all"
 msgstr "Zavřít vše"
 
@@ -9699,6 +9702,9 @@ msgstr "Zatím žádné komentáře. Zapněte režim komentářů a kliknutím n
 msgid "No commits to open a pull request from"
 msgstr "Žádné commity, ze kterých by šel otevřít pull request"
 
+msgid "No container matches."
+msgstr "Žádný kontejner neodpovídá."
+
 msgid "No contributors found."
 msgstr "Nenalezeni žádní přispěvatelé."
 
@@ -13317,6 +13323,12 @@ msgstr "Hledat změněné soubory"
 
 msgid "Search chats..."
 msgstr "Hledat chaty..."
+
+msgid "Search containers"
+msgstr "Hledat kontejnery"
+
+msgid "Search containers by name or image"
+msgstr "Hledat kontejnery podle názvu nebo image"
 
 msgid "Search environments..."
 msgstr "Hledat prostředí..."

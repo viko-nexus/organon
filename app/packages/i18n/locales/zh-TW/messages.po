@@ -3485,6 +3485,9 @@ msgstr "關閉 {label} 分頁"
 msgid "Close #{0}?"
 msgstr "關閉#{0}？"
 
+msgid "Close AI"
+msgstr "關閉 AI"
+
 msgid "Close all"
 msgstr "全部關閉"
 
@@ -9699,6 +9702,9 @@ msgstr "還沒有評論。開啟評論模式，點擊頁面上的任何元素即
 msgid "No commits to open a pull request from"
 msgstr "沒有可用於建立拉取請求的提交"
 
+msgid "No container matches."
+msgstr "沒有符合的容器。"
+
 msgid "No contributors found."
 msgstr "未找到貢獻者。"
 
@@ -13317,6 +13323,12 @@ msgstr "搜尋更改的檔案"
 
 msgid "Search chats..."
 msgstr "搜尋聊天..."
+
+msgid "Search containers"
+msgstr "搜尋容器"
+
+msgid "Search containers by name or image"
+msgstr "依名稱或映像搜尋容器"
 
 msgid "Search environments..."
 msgstr "搜尋環境..."
