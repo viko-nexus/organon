@@ -1354,6 +1354,9 @@ msgstr "Ruang kerja baru dari cabang ini, dengan percakapan diserahkan ke agen b
 msgid "A newsletter or blog"
 msgstr "Newsletter atau blog"
 
+msgid "A port is a number from 1 to 65535."
+msgstr "Port adalah angka dari 1 sampai 65535."
+
 msgid "A process is still running in this tab"
 msgstr "Masih ada proses yang berjalan di tab ini"
 
@@ -1656,6 +1659,9 @@ msgstr "Tambah repositori"
 msgid "Add script"
 msgstr "Tambah skrip"
 
+msgid "Add server"
+msgstr "Tambah server"
+
 msgid "Add stack to merge queue"
 msgstr "Tambahkan stack ke antrean merge"
 
@@ -1745,6 +1751,9 @@ msgstr "{key} ditambahkan"
 
 msgid "Added 1 file to {where}"
 msgstr "Menambahkan 1 file ke {where}"
+
+msgid "Added in Organon"
+msgstr "Ditambahkan di Organon"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Ditambahkan hanya saat menjalankan dengan prompt, mis. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -4311,6 +4320,9 @@ msgstr "Tidak dapat memuat plugin. Periksa koneksi Anda dan coba lagi."
 msgid "Could not open {name}"
 msgstr "Tidak bisa membuka {name}"
 
+msgid "Could not open ~/.ssh/config"
+msgstr "Tidak dapat membuka ~/.ssh/config"
+
 msgid "Could not open LibreOffice"
 msgstr "Tidak dapat membuka LibreOffice"
 
@@ -4379,6 +4391,9 @@ msgstr "Tidak bisa menghapus akses"
 
 msgid "Could not remove repository"
 msgstr "Tidak dapat menghapus repositori"
+
+msgid "Could not remove the server"
+msgstr "Tidak dapat menghapus server"
 
 msgid "Could not rename this page"
 msgstr "Tidak dapat mengganti nama halaman ini"
@@ -5985,6 +6000,9 @@ msgstr "Masukkan bilangan bulat"
 msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
 msgstr "Masukkan bilangan bulat dari {minHours} sampai {maxHours} GB-jam."
 
+msgid "Enter an IP address or a domain name."
+msgstr "Masukkan alamat IP atau nama domain."
+
 msgid "Enter new value"
 msgstr "Masukkan nilai baru"
 
@@ -7506,8 +7524,8 @@ msgstr "Host tidak tersedia: {hostName}"
 msgid "Hosts"
 msgstr "Host"
 
-msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
-msgstr "Host dari ~/.ssh/config. Tambahkan server di sana beserta key-nya, maka akan muncul di sini."
+msgid "Hosts of ~/.ssh/config and its Include files. Servers you add here go to ~/.ssh/config.d/organon."
+msgstr "Host dari ~/.ssh/config dan file Include-nya. Server yang Anda tambahkan di sini ditulis ke ~/.ssh/config.d/organon."
 
 msgid "Hourly"
 msgstr "Tiap jam"
@@ -7832,6 +7850,9 @@ msgstr "Instal Git, lalu kembali ke sini."
 msgid "Install GitHub CLI"
 msgstr "Pasang GitHub CLI"
 
+msgid "Install key"
+msgstr "Pasang key"
+
 msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
 msgstr "Pasang LibreOffice untuk melihat pratinjau file ini di sini. Sementara itu, buka dengan Lihat Cepat atau aplikasi bawaannya."
 
@@ -7843,6 +7864,9 @@ msgstr "Instal plugin"
 
 msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
 msgstr "Pasang Tailscale di kedua komputer dan masuk ke tailnet yang sama. Paket gratisnya untuk pemakaian pribadi, non-komersial."
+
+msgid "Install your public key on this server once. ssh-copy-id asks for the server's password in the terminal; Organon does not keep it."
+msgstr "Pasang public key Anda di server ini sekali. ssh-copy-id meminta password server di terminal; Organon tidak menyimpannya."
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -7926,6 +7950,9 @@ msgstr "Diundang Oleh"
 
 msgid "iOS Simulator"
 msgstr "Simulator iOS"
+
+msgid "IP address or domain"
+msgstr "Alamat IP atau domain"
 
 msgid "IP restrictions"
 msgstr "Pembatasan IP"
@@ -9973,8 +10000,8 @@ msgstr "Belum ada run"
 msgid "No screenshots yet"
 msgstr "Belum ada tangkapan layar"
 
-msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
-msgstr "Belum ada server. Tambahkan Host beserta key-nya ke ~/.ssh/config, maka akan muncul di sini."
+msgid "No servers yet. Add one here, or add a Host to ~/.ssh/config."
+msgstr "Belum ada server. Tambahkan di sini, atau tambahkan Host ke ~/.ssh/config."
 
 msgid "No sessions running"
 msgstr "Tidak ada sesi yang berjalan"
@@ -10104,6 +10131,9 @@ msgstr "Tidak ada yang dipilih"
 
 msgid "Not a member of this organization"
 msgstr "Bukan anggota organisasi ini"
+
+msgid "Not a valid Linux user name."
+msgstr "Bukan nama user Linux yang valid."
 
 msgid "Not authenticated. Please sign in."
 msgstr "Belum terautentikasi. Silakan masuk."
@@ -10765,6 +10795,9 @@ msgstr "Buka pengaturan Berbagi"
 msgid "Open ship options"
 msgstr "Buka opsi pengiriman"
 
+msgid "Open SSH config"
+msgstr "Buka config SSH"
+
 msgid "Open System Settings"
 msgstr "Buka System Settings"
 
@@ -10966,6 +10999,9 @@ msgstr "CPU Organon"
 msgid "Organon CPU · last 5 min"
 msgstr "CPU Organon · 5 menit terakhir"
 
+msgid "Organon deletes its Host block from ~/.ssh/config.d/organon. Nothing changes on the server, and its key stays installed."
+msgstr "Organon menghapus blok Host-nya dari ~/.ssh/config.d/organon. Tidak ada yang berubah di server, dan key-nya tetap terpasang."
+
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon tidak memiliki izin untuk membaca \"{name}\"."
 
@@ -11013,6 +11049,9 @@ msgstr "Organon membacanya dengan akun GitHub yang terhubung. Jika belum, hubung
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon menggunakan GitHub CLI untuk mengklon repositori dan membuka pull request. Anda juga bisa melakukannya nanti."
+
+msgid "Organon writes it to ~/.ssh/config.d/organon and includes that file at the top of ~/.ssh/config, after a backup. The same name then works in any terminal: ssh name."
+msgstr "Organon menulisnya ke ~/.ssh/config.d/organon dan meng-include file itu di baris teratas ~/.ssh/config, setelah backup. Nama yang sama lalu bisa dipakai di terminal mana pun: ssh nama."
 
 msgid "Organon's sign-in"
 msgstr "Login Organon"
@@ -11406,6 +11445,9 @@ msgstr "Plugin {plugin} tidak terpasang"
 
 msgid "Plugins"
 msgstr "Plugin"
+
+msgid "Port"
+msgstr "Port"
 
 msgid "Ports"
 msgstr "Port"
@@ -12180,6 +12222,9 @@ msgstr "Hapus"
 msgid "Remove {0}"
 msgstr "Hapus {0}"
 
+msgid "Remove {alias}"
+msgstr "Hapus {alias}"
+
 msgid "Remove {defaultName}?"
 msgstr "Hapus {defaultName}?"
 
@@ -12197,6 +12242,9 @@ msgstr "Hapus {name}"
 
 msgid "Remove {name}?"
 msgstr "Hapus {name}?"
+
+msgid "Remove {removingAlias}?"
+msgstr "Hapus {removingAlias}?"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Hapus {repo}? Semua plugin yang disinkronkan darinya dihapus dari organisasi Anda dan dari setiap anggota yang memasangnya."
@@ -13620,6 +13668,9 @@ msgstr "Server dari konfigurasi SSH Anda"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "Server sedang mati. Nyalakan di Settings › Servers."
 
+msgid "Servers settings"
+msgstr "Pengaturan server"
+
 msgid "Servers, {serversNeedingYou} need attention"
 msgstr "Server, {serversNeedingYou} perlu perhatian"
 
@@ -14353,6 +14404,9 @@ msgstr "Squash dan merge"
 
 msgid "SSH destination"
 msgstr "Tujuan SSH"
+
+msgid "ssh-agent and the default keys"
+msgstr "ssh-agent dan key bawaan"
 
 msgid "SSO"
 msgstr "SSO"
@@ -15507,6 +15561,9 @@ msgstr "Ini adalah awal dari saluran {name}."
 msgid "This issue link is invalid."
 msgstr "Tautan issue ini tidak valid."
 
+msgid "This key is not in ~/.ssh."
+msgstr "Key ini tidak ada di ~/.ssh."
+
 msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
 msgstr "Ini mengeluarkan akun ini, menghapus data masuk, cookie, dan cache-nya dari Organon, lalu menghapusnya dari Pesan. Chat Anda tetap ada di ponsel dan akun Anda."
 
@@ -16434,6 +16491,9 @@ msgstr "Pakai untuk agen baru"
 msgid "Use global default"
 msgstr "Pakai bawaan global"
 
+msgid "Use letters, digits, dot, dash or underscore, without spaces."
+msgstr "Gunakan huruf, angka, titik, tanda hubung, atau garis bawah, tanpa spasi."
+
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "Gunakan huruf kecil, angka, tanda hubung, dan garis bawah"
 
@@ -16497,6 +16557,9 @@ msgstr "Dipakai saat sistem Anda dalam mode terang."
 msgctxt "MCP server scope"
 msgid "user"
 msgstr "pengguna"
+
+msgid "User"
+msgstr "User"
 
 msgid "User already has access to this host"
 msgstr "Pengguna sudah punya akses ke host ini"
@@ -17257,6 +17320,9 @@ msgstr "Paket Anda pindah ke {planName} pada {startDate}. Tidak ada tagihan hari
 
 msgid "Your prompt"
 msgstr "Prompt Anda"
+
+msgid "Your SSH config already has this name."
+msgstr "Config SSH Anda sudah memiliki nama ini."
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Langganan Anda akan disesuaikan."

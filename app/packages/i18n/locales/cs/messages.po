@@ -1354,6 +1354,9 @@ msgstr "Nový pracovní prostor z této větve; konverzace se předá novému ag
 msgid "A newsletter or blog"
 msgstr "Newsletter nebo blog"
 
+msgid "A port is a number from 1 to 65535."
+msgstr "Port je číslo od 1 do 65535."
+
 msgid "A process is still running in this tab"
 msgstr "V této kartě pořád běží proces"
 
@@ -1656,6 +1659,9 @@ msgstr "Přidat repozitář"
 msgid "Add script"
 msgstr "Přidat skript"
 
+msgid "Add server"
+msgstr "Přidat server"
+
 msgid "Add stack to merge queue"
 msgstr "Přidat stack do fronty slučování"
 
@@ -1745,6 +1751,9 @@ msgstr "{key} přidáno"
 
 msgid "Added 1 file to {where}"
 msgstr "Přidán 1 soubor do {where}"
+
+msgid "Added in Organon"
+msgstr "Přidáno v Organonu"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Přidá se jen při spuštění s promptem, např. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -4311,6 +4320,9 @@ msgstr "Pluginy se nepodařilo načíst. Zkontrolujte připojení a zkuste to zn
 msgid "Could not open {name}"
 msgstr "{name} se nepodařilo otevřít"
 
+msgid "Could not open ~/.ssh/config"
+msgstr "Soubor ~/.ssh/config nelze otevřít"
+
 msgid "Could not open LibreOffice"
 msgstr "LibreOffice nelze otevřít"
 
@@ -4379,6 +4391,9 @@ msgstr "Přístup se nepodařilo odebrat"
 
 msgid "Could not remove repository"
 msgstr "Repozitář se nepodařilo odebrat"
+
+msgid "Could not remove the server"
+msgstr "Server nelze odebrat"
 
 msgid "Could not rename this page"
 msgstr "Tuto stránku se nepodařilo přejmenovat"
@@ -5985,6 +6000,9 @@ msgstr "Zadejte celé číslo"
 msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
 msgstr "Zadejte celé číslo od {minHours} do {maxHours} GB-hodin."
 
+msgid "Enter an IP address or a domain name."
+msgstr "Zadejte IP adresu nebo název domény."
+
 msgid "Enter new value"
 msgstr "Zadejte novou hodnotu"
 
@@ -7506,8 +7524,8 @@ msgstr "Host není dostupný: {hostName}"
 msgid "Hosts"
 msgstr "Hosty"
 
-msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
-msgstr "Hosty z ~/.ssh/config. Přidejte tam server s jeho klíčem a objeví se zde."
+msgid "Hosts of ~/.ssh/config and its Include files. Servers you add here go to ~/.ssh/config.d/organon."
+msgstr "Hostitelé z ~/.ssh/config a jeho souborů Include. Servery přidané zde se zapíší do ~/.ssh/config.d/organon."
 
 msgid "Hourly"
 msgstr "Každou hodinu"
@@ -7832,6 +7850,9 @@ msgstr "Nainstalujte Git a pak se sem vraťte."
 msgid "Install GitHub CLI"
 msgstr "Nainstalovat GitHub CLI"
 
+msgid "Install key"
+msgstr "Nainstalovat klíč"
+
 msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
 msgstr "Nainstalujte LibreOffice, abyste mohli zobrazit náhled tohoto souboru zde. Do té doby jej otevřete v Rychlém náhledu nebo ve výchozí aplikaci."
 
@@ -7843,6 +7864,9 @@ msgstr "Nainstalovat plugin"
 
 msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
 msgstr "Nainstalujte Tailscale na oba počítače a přihlaste se do stejného tailnetu. Jeho bezplatný tarif je pro osobní, nekomerční použití."
+
+msgid "Install your public key on this server once. ssh-copy-id asks for the server's password in the terminal; Organon does not keep it."
+msgstr "Nainstalujte na tento server jednou svůj veřejný klíč. ssh-copy-id se v terminálu zeptá na heslo serveru; Organon ho neukládá."
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -7926,6 +7950,9 @@ msgstr "Pozval"
 
 msgid "iOS Simulator"
 msgstr "Simulátor iOS"
+
+msgid "IP address or domain"
+msgstr "IP adresa nebo doména"
 
 msgid "IP restrictions"
 msgstr "Omezení podle IP"
@@ -9973,8 +10000,8 @@ msgstr "Zatím žádné běhy"
 msgid "No screenshots yet"
 msgstr "Zatím žádné snímky obrazovky"
 
-msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
-msgstr "Zatím žádné servery. Přidejte Host s klíčem do ~/.ssh/config a objeví se zde."
+msgid "No servers yet. Add one here, or add a Host to ~/.ssh/config."
+msgstr "Zatím žádné servery. Přidejte jeden zde nebo přidejte Host do ~/.ssh/config."
 
 msgid "No sessions running"
 msgstr "Neběží žádné relace"
@@ -10104,6 +10131,9 @@ msgstr "Nic nevybráno"
 
 msgid "Not a member of this organization"
 msgstr "Nejste členem této organizace"
+
+msgid "Not a valid Linux user name."
+msgstr "Neplatné uživatelské jméno Linuxu."
 
 msgid "Not authenticated. Please sign in."
 msgstr "Nejste přihlášeni. Přihlaste se prosím."
@@ -10765,6 +10795,9 @@ msgstr "Otevřít nastavení sdílení"
 msgid "Open ship options"
 msgstr "Otevřít možnosti odeslání"
 
+msgid "Open SSH config"
+msgstr "Otevřít konfiguraci SSH"
+
 msgid "Open System Settings"
 msgstr "Otevřít Nastavení systému"
 
@@ -10966,6 +10999,9 @@ msgstr "CPU Organon"
 msgid "Organon CPU · last 5 min"
 msgstr "CPU Organon · posledních 5 min"
 
+msgid "Organon deletes its Host block from ~/.ssh/config.d/organon. Nothing changes on the server, and its key stays installed."
+msgstr "Organon odstraní jeho blok Host z ~/.ssh/config.d/organon. Na serveru se nic nezmění a klíč zůstane nainstalovaný."
+
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon nemá oprávnění ke čtení „{name}“."
 
@@ -11013,6 +11049,9 @@ msgstr "Organon jej čte pomocí připojeného účtu GitHub. Pokud jste účet 
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon používá GitHub CLI ke klonování repozitářů a otevírání pull requestů. Můžete to udělat i později."
+
+msgid "Organon writes it to ~/.ssh/config.d/organon and includes that file at the top of ~/.ssh/config, after a backup. The same name then works in any terminal: ssh name."
+msgstr "Organon jej zapíše do ~/.ssh/config.d/organon a tento soubor vloží na začátek ~/.ssh/config, po vytvoření zálohy. Stejný název pak funguje v každém terminálu: ssh název."
 
 msgid "Organon's sign-in"
 msgstr "Přihlášení Organonu"
@@ -11406,6 +11445,9 @@ msgstr "Plugin {plugin} není nainstalován"
 
 msgid "Plugins"
 msgstr "Pluginy"
+
+msgid "Port"
+msgstr "Port"
 
 msgid "Ports"
 msgstr "Porty"
@@ -12180,6 +12222,9 @@ msgstr "Odebrat"
 msgid "Remove {0}"
 msgstr "Odebrat {0}"
 
+msgid "Remove {alias}"
+msgstr "Odebrat {alias}"
+
 msgid "Remove {defaultName}?"
 msgstr "Odebrat {defaultName}?"
 
@@ -12197,6 +12242,9 @@ msgstr "Odebrat {name}"
 
 msgid "Remove {name}?"
 msgstr "Odebrat {name}?"
+
+msgid "Remove {removingAlias}?"
+msgstr "Odebrat {removingAlias}?"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Odebrat {repo}? Všechny pluginy z něj synchronizované budou odebrány z vaší organizace i všem členům, kteří je mají nainstalované."
@@ -13620,6 +13668,9 @@ msgstr "Servery z vaší konfigurace SSH"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "Servery jsou vypnuté. Zapněte je v Nastavení › Servery."
 
+msgid "Servers settings"
+msgstr "Nastavení serverů"
+
 msgid "Servers, {serversNeedingYou} need attention"
 msgstr "Servery, {serversNeedingYou} vyžaduje pozornost"
 
@@ -14353,6 +14404,9 @@ msgstr "Squash a sloučit"
 
 msgid "SSH destination"
 msgstr "Cíl SSH"
+
+msgid "ssh-agent and the default keys"
+msgstr "ssh-agent a výchozí klíče"
 
 msgid "SSO"
 msgstr "SSO"
@@ -15507,6 +15561,9 @@ msgstr "Toto je úplný začátek kanálu {name}."
 msgid "This issue link is invalid."
 msgstr "Tento odkaz na issue je neplatný."
 
+msgid "This key is not in ~/.ssh."
+msgstr "Tento klíč není v ~/.ssh."
+
 msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
 msgstr "Tímto se z účtu odhlásíte, z Organonu se smažou jeho přihlášení, soubory cookie a data v mezipaměti a účet se odebere ze Zpráv. Vaše chaty zůstanou v telefonu a ve vašem účtu."
 
@@ -16434,6 +16491,9 @@ msgstr "Použít pro nové agenty"
 msgid "Use global default"
 msgstr "Použít globální výchozí"
 
+msgid "Use letters, digits, dot, dash or underscore, without spaces."
+msgstr "Použijte písmena, číslice, tečku, pomlčku nebo podtržítko, bez mezer."
+
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "Použijte malá písmena, číslice, pomlčky a podtržítka"
 
@@ -16497,6 +16557,9 @@ msgstr "Použije se, když je systém ve světlém režimu."
 msgctxt "MCP server scope"
 msgid "user"
 msgstr "uživatel"
+
+msgid "User"
+msgstr "Uživatel"
 
 msgid "User already has access to this host"
 msgstr "Uživatel už k tomuto hostu má přístup"
@@ -17257,6 +17320,9 @@ msgstr "Váš plán se změní na {planName} dne {startDate}. Dnes se nic neúč
 
 msgid "Your prompt"
 msgstr "Váš prompt"
+
+msgid "Your SSH config already has this name."
+msgstr "Vaše konfigurace SSH už tento název obsahuje."
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Vaše předplatné se odpovídajícím způsobem upraví."

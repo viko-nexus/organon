@@ -390,3 +390,43 @@ dicarikan solusi".
     (two unreachable, one without a key); the tooltip of `doasas` reads "doasas · Critical,
     Could not reach this server."
   - No console errors after a reload.
+
+## Adding servers in Organon (2026-11-22)
+
+Asked by the owner: add a server from the Servers page, "seperti nambah email atau chat di
+sidebar", and from Settings. Decision [D-49](../product/decisions.md).
+
+- **Servers page:** the strip ends with **+** (Add server) and, at the bottom, a gear that opens
+  Settings › Servers, like Mail's account strip. An empty page has an Add server button.
+- **Settings › Servers:** Add server, **Open SSH config** (opens `~/.ssh/config` in the default
+  text editor, created empty if missing) and **Refresh**. Servers added in Organon are tagged
+  "Added in Organon" and have a Remove button with a confirmation.
+- **The form:** Name, Address (IP or domain), User, Port (22) and Key (ssh-agent and the default
+  keys, or a key pair found in `~/.ssh`). Each field is checked before anything is written: no
+  spaces, newlines or leading dash that could add ssh options or config lines, a port from 1 to
+  65535, a key that exists in `~/.ssh`, and a name not already in the config. Main checks again.
+- **Written to:** `~/.ssh/config.d/organon`, included from the first line of `~/.ssh/config`
+  after a one-time backup. The same name then works in any terminal.
+- **Install key:** on a server that is "Needs you" (no key accepted, or host key not trusted yet),
+  a card offers Install key. It runs `ssh-copy-id [-i <key>.pub] -- '<name>'` in the terminal
+  panel; a successful run reads the server again.
+- **Load gauge:** the middle of the gauge shows the 15-minute load itself (for example 12.3), not
+  a percentage capped at 100%. The ring still fills by load per core, and the tooltip shows the
+  1, 5 and 15-minute loads and the CPU count.
+- **Checked:**
+  - Unit tests: validation, Host block, Include line, removal, `ssh-copy-id` command, and the
+    writer against a temporary `~/.ssh` (backup made once, files 0600, key must exist, only
+    Organon's own servers removable).
+  - Dev app over CDP with real clicks and typing:
+    - wrong values show their errors and write nothing;
+    - "+" in the strip added `organon-e2e` (192.0.2.10, a documentation address) and the page
+      opened on it, unreachable as expected;
+    - the file had the right block (0600), `~/.ssh/config` started with the Include line, the
+      backup matched the original byte for byte, and `ssh -G organon-e2e` gave the right user,
+      port and key;
+    - Remove from Settings emptied Organon's file.
+  - After the run, `~/.ssh/config` was restored and its SHA-256 matched the original; the
+    backup and `config.d` were removed.
+  - **Not run live:** Install key (it would try to log in to a real server) and Open SSH config
+    (it opens an editor window). Both are covered by unit tests of their commands only.
+

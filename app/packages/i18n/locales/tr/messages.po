@@ -1354,6 +1354,9 @@ msgstr "Bu daldan yeni bir çalışma alanı; konuşma yeni bir aracıya devredi
 msgid "A newsletter or blog"
 msgstr "Bir bülten veya blog"
 
+msgid "A port is a number from 1 to 65535."
+msgstr "Bağlantı noktası 1 ile 65535 arasında bir sayıdır."
+
 msgid "A process is still running in this tab"
 msgstr "Bu sekmede hâlâ bir süreç çalışıyor"
 
@@ -1656,6 +1659,9 @@ msgstr "Depo ekle"
 msgid "Add script"
 msgstr "Betik ekle"
 
+msgid "Add server"
+msgstr "Sunucu ekle"
+
 msgid "Add stack to merge queue"
 msgstr "Yığını birleştirme kuyruğuna ekle"
 
@@ -1745,6 +1751,9 @@ msgstr "{key} eklendi"
 
 msgid "Added 1 file to {where}"
 msgstr "{where} konumuna 1 dosya eklendi"
+
+msgid "Added in Organon"
+msgstr "Organon'da eklendi"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Yalnızca istemle başlatılırken eklenir, örn. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -4311,6 +4320,9 @@ msgstr "Eklentiler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."
 msgid "Could not open {name}"
 msgstr "{name} açılamadı"
 
+msgid "Could not open ~/.ssh/config"
+msgstr "~/.ssh/config açılamadı"
+
 msgid "Could not open LibreOffice"
 msgstr "LibreOffice açılamadı"
 
@@ -4379,6 +4391,9 @@ msgstr "Erişim kaldırılamadı"
 
 msgid "Could not remove repository"
 msgstr "Depo kaldırılamadı"
+
+msgid "Could not remove the server"
+msgstr "Sunucu kaldırılamadı"
 
 msgid "Could not rename this page"
 msgstr "Bu sayfa yeniden adlandırılamadı"
@@ -5985,6 +6000,9 @@ msgstr "Bir tam sayı girin"
 msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
 msgstr "{minHours} ile {maxHours} GB-saat arasında tam sayı girin."
 
+msgid "Enter an IP address or a domain name."
+msgstr "Bir IP adresi veya alan adı girin."
+
 msgid "Enter new value"
 msgstr "Yeni değer girin"
 
@@ -7506,8 +7524,8 @@ msgstr "Host kullanılamıyor: {hostName}"
 msgid "Hosts"
 msgstr "Host'lar"
 
-msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
-msgstr "~/.ssh/config içindeki host'lar. Oraya anahtarıyla bir sunucu ekleyin, burada görünür."
+msgid "Hosts of ~/.ssh/config and its Include files. Servers you add here go to ~/.ssh/config.d/organon."
+msgstr "~/.ssh/config ve Include dosyalarındaki sunucular. Burada eklediğiniz sunucular ~/.ssh/config.d/organon dosyasına yazılır."
 
 msgid "Hourly"
 msgstr "Saatlik"
@@ -7832,6 +7850,9 @@ msgstr "Git'i yükle, sonra buraya geri dön."
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI'yi yükle"
 
+msgid "Install key"
+msgstr "Anahtarı yükle"
+
 msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
 msgstr "Bu dosyayı burada önizlemek için LibreOffice’i yükleyin. O zamana kadar Hızlı Bakış’ta veya varsayılan uygulamasında açın."
 
@@ -7843,6 +7864,9 @@ msgstr "Eklenti kur"
 
 msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
 msgstr "Tailscale'i iki bilgisayara da kurun ve aynı tailnet'e giriş yapın. Ücretsiz planı kişisel, ticari olmayan kullanım içindir."
+
+msgid "Install your public key on this server once. ssh-copy-id asks for the server's password in the terminal; Organon does not keep it."
+msgstr "Ortak anahtarınızı bu sunucuya bir kez yükleyin. ssh-copy-id terminalde sunucu parolasını sorar; Organon onu saklamaz."
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -7926,6 +7950,9 @@ msgstr "Davet eden"
 
 msgid "iOS Simulator"
 msgstr "iOS Simülatörü"
+
+msgid "IP address or domain"
+msgstr "IP adresi veya alan adı"
 
 msgid "IP restrictions"
 msgstr "IP kısıtlamaları"
@@ -9973,8 +10000,8 @@ msgstr "Henüz çalıştırma yok"
 msgid "No screenshots yet"
 msgstr "Henüz ekran görüntüsü yok"
 
-msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
-msgstr "Henüz sunucu yok. ~/.ssh/config dosyasına anahtarıyla bir Host ekleyin, burada görünür."
+msgid "No servers yet. Add one here, or add a Host to ~/.ssh/config."
+msgstr "Henüz sunucu yok. Buradan ekleyin veya ~/.ssh/config dosyasına bir Host ekleyin."
 
 msgid "No sessions running"
 msgstr "Çalışan oturum yok"
@@ -10104,6 +10131,9 @@ msgstr "Hiçbiri seçilmedi"
 
 msgid "Not a member of this organization"
 msgstr "Bu kuruluşun üyesi değilsiniz"
+
+msgid "Not a valid Linux user name."
+msgstr "Geçerli bir Linux kullanıcı adı değil."
 
 msgid "Not authenticated. Please sign in."
 msgstr "Kimlik doğrulanmadı. Lütfen oturum açın."
@@ -10765,6 +10795,9 @@ msgstr "Paylaşma ayarlarını aç"
 msgid "Open ship options"
 msgstr "Gönderim seçeneklerini aç"
 
+msgid "Open SSH config"
+msgstr "SSH yapılandırmasını aç"
+
 msgid "Open System Settings"
 msgstr "Sistem Ayarları'nı aç"
 
@@ -10966,6 +10999,9 @@ msgstr "Organon CPU"
 msgid "Organon CPU · last 5 min"
 msgstr "Organon CPU · son 5 dk"
 
+msgid "Organon deletes its Host block from ~/.ssh/config.d/organon. Nothing changes on the server, and its key stays installed."
+msgstr "Organon, Host bloğunu ~/.ssh/config.d/organon dosyasından siler. Sunucuda hiçbir şey değişmez ve anahtar yüklü kalır."
+
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon'in \"{name}\" dosyasını okuma izni yok."
 
@@ -11013,6 +11049,9 @@ msgstr "Organon bunu bağlı GitHub hesabınızla okur. Henüz bağlamadıysanı
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon, depoları klonlamak ve pull request açmak için GitHub CLI'yi kullanır. Bunu daha sonra da yapabilirsin."
+
+msgid "Organon writes it to ~/.ssh/config.d/organon and includes that file at the top of ~/.ssh/config, after a backup. The same name then works in any terminal: ssh name."
+msgstr "Organon onu ~/.ssh/config.d/organon dosyasına yazar ve bir yedekten sonra bu dosyayı ~/.ssh/config'in en üstüne Include eder. Aynı ad her terminalde çalışır: ssh ad."
 
 msgid "Organon's sign-in"
 msgstr "Organon oturumu"
@@ -11406,6 +11445,9 @@ msgstr "{plugin} eklentisi kurulu değil"
 
 msgid "Plugins"
 msgstr "Eklentiler"
+
+msgid "Port"
+msgstr "Bağlantı noktası"
 
 msgid "Ports"
 msgstr "Portlar"
@@ -12180,6 +12222,9 @@ msgstr "Kaldır"
 msgid "Remove {0}"
 msgstr "{0} kişisini kaldır"
 
+msgid "Remove {alias}"
+msgstr "{alias} kaldır"
+
 msgid "Remove {defaultName}?"
 msgstr "{defaultName} kaldırılsın mı?"
 
@@ -12197,6 +12242,9 @@ msgstr "{name} kaldır"
 
 msgid "Remove {name}?"
 msgstr "{name} kaldırılsın mı?"
+
+msgid "Remove {removingAlias}?"
+msgstr "{removingAlias} kaldırılsın mı?"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "{repo} kaldırılsın mı? Ondan eşitlenen tüm eklentiler kuruluşunuzdan ve onları yüklemiş her üyeden kaldırılır."
@@ -13620,6 +13668,9 @@ msgstr "SSH yapılandırmanızdaki sunucular"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "Sunucular kapalı. Ayarlar › Sunucular bölümünden açın."
 
+msgid "Servers settings"
+msgstr "Sunucu ayarları"
+
 msgid "Servers, {serversNeedingYou} need attention"
 msgstr "Sunucular, {serversNeedingYou} dikkat gerektiriyor"
 
@@ -14353,6 +14404,9 @@ msgstr "Squash ve birleştir"
 
 msgid "SSH destination"
 msgstr "SSH hedefi"
+
+msgid "ssh-agent and the default keys"
+msgstr "ssh-agent ve varsayılan anahtarlar"
 
 msgid "SSO"
 msgstr "SSO"
@@ -15507,6 +15561,9 @@ msgstr "Bu, {name} kanalının en başı."
 msgid "This issue link is invalid."
 msgstr "Bu issue bağlantısı geçersiz."
 
+msgid "This key is not in ~/.ssh."
+msgstr "Bu anahtar ~/.ssh içinde değil."
+
 msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
 msgstr "Bu işlem bu hesaptan çıkış yapar, oturum bilgilerini, çerezlerini ve önbelleğe alınmış verilerini Organon'dan siler ve hesabı Mesajlar'dan kaldırır. Sohbetleriniz telefonunuzda ve hesabınızda kalır."
 
@@ -16434,6 +16491,9 @@ msgstr "Yeni ajanlar için kullan"
 msgid "Use global default"
 msgstr "Genel varsayılanı kullan"
 
+msgid "Use letters, digits, dot, dash or underscore, without spaces."
+msgstr "Boşluk olmadan harf, rakam, nokta, tire veya alt çizgi kullanın."
+
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "Küçük harf, rakam, tire ve alt çizgi kullanın"
 
@@ -16497,6 +16557,9 @@ msgstr "Sisteminiz açık moddayken kullanılır."
 msgctxt "MCP server scope"
 msgid "user"
 msgstr "kullanıcı"
+
+msgid "User"
+msgstr "Kullanıcı"
 
 msgid "User already has access to this host"
 msgstr "Kullanıcının bu host'a zaten erişimi var"
@@ -17257,6 +17320,9 @@ msgstr "Planınız {startDate} tarihinde {planName} olarak değişir. Bugün üc
 
 msgid "Your prompt"
 msgstr "İsteminiz"
+
+msgid "Your SSH config already has this name."
+msgstr "SSH yapılandırmanızda bu ad zaten var."
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Aboneliğiniz buna göre düzenlenecek."

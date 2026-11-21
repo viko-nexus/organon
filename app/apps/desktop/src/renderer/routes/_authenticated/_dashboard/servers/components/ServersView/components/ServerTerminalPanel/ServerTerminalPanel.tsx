@@ -8,9 +8,11 @@ import { CommandTerminal } from "renderer/routes/_authenticated/components/Comma
 export function ServerTerminalPanel({
 	command,
 	onClose,
+	onEnded,
 }: {
 	command: string;
 	onClose: () => void;
+	onEnded?: (exitCode: number | null) => void;
 }) {
 	const { t } = useLingui();
 	// A key per run: a new key starts a fresh ssh.
@@ -53,7 +55,10 @@ export function ServerTerminalPanel({
 				<CommandTerminal
 					key={run}
 					command={command}
-					onExit={() => setEnded(true)}
+					onExit={(code) => {
+						setEnded(true);
+						onEnded?.(code);
+					}}
 				/>
 			</div>
 		</div>

@@ -1354,6 +1354,9 @@ msgstr "このブランチから新しいワークスペースを作り、会話
 msgid "A newsletter or blog"
 msgstr "ニュースレター・ブログ"
 
+msgid "A port is a number from 1 to 65535."
+msgstr "ポートは 1〜65535 の数値です。"
+
 msgid "A process is still running in this tab"
 msgstr "このタブではプロセスがまだ実行中です"
 
@@ -1656,6 +1659,9 @@ msgstr "リポジトリを追加"
 msgid "Add script"
 msgstr "スクリプトを追加"
 
+msgid "Add server"
+msgstr "サーバーを追加"
+
 msgid "Add stack to merge queue"
 msgstr "スタックをマージキューに追加"
 
@@ -1745,6 +1751,9 @@ msgstr "{key} を追加しました"
 
 msgid "Added 1 file to {where}"
 msgstr "1件のファイルを{where}に追加しました"
+
+msgid "Added in Organon"
+msgstr "Organon で追加"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "プロンプト付きで起動するときのみ追加されます、例: <0>--</0>、<1>--prompt</1>、<2>-i</2>。"
@@ -4311,6 +4320,9 @@ msgstr "プラグインを読み込めませんでした。接続を確認して
 msgid "Could not open {name}"
 msgstr "{name} を開けませんでした"
 
+msgid "Could not open ~/.ssh/config"
+msgstr "~/.ssh/config を開けませんでした"
+
 msgid "Could not open LibreOffice"
 msgstr "LibreOffice を開けませんでした"
 
@@ -4379,6 +4391,9 @@ msgstr "アクセスを削除できませんでした"
 
 msgid "Could not remove repository"
 msgstr "リポジトリを削除できませんでした"
+
+msgid "Could not remove the server"
+msgstr "サーバーを削除できませんでした"
 
 msgid "Could not rename this page"
 msgstr "このページの名前を変更できませんでした"
@@ -5985,6 +6000,9 @@ msgstr "整数を入力"
 msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
 msgstr "{minHours} から {maxHours} GB 時間までの整数を入力してください。"
 
+msgid "Enter an IP address or a domain name."
+msgstr "IP アドレスまたはドメイン名を入力してください。"
+
 msgid "Enter new value"
 msgstr "新しい値を入力"
 
@@ -7506,8 +7524,8 @@ msgstr "ホストが利用できません: {hostName}"
 msgid "Hosts"
 msgstr "ホスト"
 
-msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
-msgstr "~/.ssh/config のホストです。そこにサーバーと鍵を追加すると、ここに表示されます。"
+msgid "Hosts of ~/.ssh/config and its Include files. Servers you add here go to ~/.ssh/config.d/organon."
+msgstr "~/.ssh/config とその Include ファイルのホストです。ここで追加したサーバーは ~/.ssh/config.d/organon に書き込まれます。"
 
 msgid "Hourly"
 msgstr "毎時"
@@ -7832,6 +7850,9 @@ msgstr "Gitをインストールしてから、ここに戻ってきてくださ
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI をインストール"
 
+msgid "Install key"
+msgstr "鍵をインストール"
+
 msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
 msgstr "ここでこのファイルをプレビューするには LibreOffice をインストールしてください。それまではクイックルックまたは既定のアプリで開いてください。"
 
@@ -7843,6 +7864,9 @@ msgstr "プラグインをインストール"
 
 msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
 msgstr "両方のコンピュータに Tailscale をインストールし、同じ tailnet にサインインしてください。無料プランは個人の非商用利用向けです。"
+
+msgid "Install your public key on this server once. ssh-copy-id asks for the server's password in the terminal; Organon does not keep it."
+msgstr "このサーバーに公開鍵を一度インストールしてください。ssh-copy-id がターミナルでサーバーのパスワードを尋ねます。Organon はそれを保存しません。"
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -7926,6 +7950,9 @@ msgstr "招待者"
 
 msgid "iOS Simulator"
 msgstr "iOSシミュレータ"
+
+msgid "IP address or domain"
+msgstr "IP アドレスまたはドメイン"
 
 msgid "IP restrictions"
 msgstr "IP制限"
@@ -9973,8 +10000,8 @@ msgstr "実行はまだありません"
 msgid "No screenshots yet"
 msgstr "スクリーンショットはまだありません"
 
-msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
-msgstr "サーバーはまだありません。~/.ssh/config に Host と鍵を追加すると、ここに表示されます。"
+msgid "No servers yet. Add one here, or add a Host to ~/.ssh/config."
+msgstr "まだサーバーがありません。ここで追加するか、~/.ssh/config に Host を追加してください。"
 
 msgid "No sessions running"
 msgstr "実行中のセッションはありません"
@@ -10104,6 +10131,9 @@ msgstr "未選択"
 
 msgid "Not a member of this organization"
 msgstr "この組織のメンバーではありません"
+
+msgid "Not a valid Linux user name."
+msgstr "有効な Linux ユーザー名ではありません。"
 
 msgid "Not authenticated. Please sign in."
 msgstr "認証されていません。サインインしてください。"
@@ -10765,6 +10795,9 @@ msgstr "共有設定を開く"
 msgid "Open ship options"
 msgstr "送信オプションを開く"
 
+msgid "Open SSH config"
+msgstr "SSH 設定を開く"
+
 msgid "Open System Settings"
 msgstr "システム設定を開く"
 
@@ -10966,6 +10999,9 @@ msgstr "Organon CPU"
 msgid "Organon CPU · last 5 min"
 msgstr "Organon CPU · 直近5分"
 
+msgid "Organon deletes its Host block from ~/.ssh/config.d/organon. Nothing changes on the server, and its key stays installed."
+msgstr "Organon は ~/.ssh/config.d/organon からその Host ブロックを削除します。サーバーは何も変わらず、鍵はインストールされたままです。"
+
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon には「{name}」を読み取る権限がありません。"
 
@@ -11013,6 +11049,9 @@ msgstr "Organon は接続済みの GitHub アカウントで読み取ります�
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon は GitHub CLI を使ってリポジトリのクローンやプルリクエストの作成を行います。この設定は後からでもできます。"
+
+msgid "Organon writes it to ~/.ssh/config.d/organon and includes that file at the top of ~/.ssh/config, after a backup. The same name then works in any terminal: ssh name."
+msgstr "Organon は ~/.ssh/config.d/organon に書き込み、バックアップ後にそのファイルを ~/.ssh/config の先頭で Include します。同じ名前がどのターミナルでも使えます: ssh 名前。"
 
 msgid "Organon's sign-in"
 msgstr "Organon のサインイン"
@@ -11406,6 +11445,9 @@ msgstr "プラグイン {plugin} はインストールされていません"
 
 msgid "Plugins"
 msgstr "プラグイン"
+
+msgid "Port"
+msgstr "ポート"
 
 msgid "Ports"
 msgstr "ポート"
@@ -12180,6 +12222,9 @@ msgstr "削除"
 msgid "Remove {0}"
 msgstr "{0}を削除"
 
+msgid "Remove {alias}"
+msgstr "{alias} を削除"
+
 msgid "Remove {defaultName}?"
 msgstr "{defaultName} を削除しますか？"
 
@@ -12197,6 +12242,9 @@ msgstr "{name} を削除"
 
 msgid "Remove {name}?"
 msgstr "{name} を削除しますか?"
+
+msgid "Remove {removingAlias}?"
+msgstr "{removingAlias} を削除しますか?"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "{repo} を削除しますか？このリポジトリから同期されたプラグインはすべて、組織からも、インストール済みのすべてのメンバーからも削除されます。"
@@ -13620,6 +13668,9 @@ msgstr "SSH 設定のサーバー"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "サーバーはオフです。設定 › サーバー でオンにしてください。"
 
+msgid "Servers settings"
+msgstr "サーバーの設定"
+
 msgid "Servers, {serversNeedingYou} need attention"
 msgstr "サーバー、{serversNeedingYou} 台に要対応"
 
@@ -14353,6 +14404,9 @@ msgstr "スカッシュしてマージ"
 
 msgid "SSH destination"
 msgstr "SSH の接続先"
+
+msgid "ssh-agent and the default keys"
+msgstr "ssh-agent と既定の鍵"
 
 msgid "SSO"
 msgstr "SSO"
@@ -15507,6 +15561,9 @@ msgstr "ここが {name} チャンネルの始まりです。"
 msgid "This issue link is invalid."
 msgstr "このissueリンクは無効です。"
 
+msgid "This key is not in ~/.ssh."
+msgstr "この鍵は ~/.ssh にありません。"
+
 msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
 msgstr "このアカウントからログアウトし、ログイン情報、Cookie、キャッシュデータを Organon から削除して、メッセージから取り除きます。チャットはスマートフォンとアカウントに残ります。"
 
@@ -16434,6 +16491,9 @@ msgstr "新規エージェントに使用"
 msgid "Use global default"
 msgstr "グローバルのデフォルトを使用"
 
+msgid "Use letters, digits, dot, dash or underscore, without spaces."
+msgstr "英字、数字、ドット、ハイフン、アンダースコアを使い、スペースは使わないでください。"
+
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "小文字、数字、ハイフン、アンダースコアを使用してください"
 
@@ -16496,6 +16556,9 @@ msgstr "システムがライトモードのときに使用します。"
 
 msgctxt "MCP server scope"
 msgid "user"
+msgstr "ユーザー"
+
+msgid "User"
 msgstr "ユーザー"
 
 msgid "User already has access to this host"
@@ -17257,6 +17320,9 @@ msgstr "{startDate} にプランが {planName} に変わります。本日の請
 
 msgid "Your prompt"
 msgstr "入力したプロンプト"
+
+msgid "Your SSH config already has this name."
+msgstr "SSH 設定にこの名前はすでにあります。"
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "サブスクリプションはそれに応じて調整されます。"

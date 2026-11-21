@@ -1354,6 +1354,9 @@ msgstr "Nowy obszar roboczy z tej gałęzi, z rozmową przekazaną nowemu agento
 msgid "A newsletter or blog"
 msgstr "Newsletter lub blog"
 
+msgid "A port is a number from 1 to 65535."
+msgstr "Port to liczba od 1 do 65535."
+
 msgid "A process is still running in this tab"
 msgstr "W tej karcie wciąż działa proces"
 
@@ -1656,6 +1659,9 @@ msgstr "Dodaj repozytorium"
 msgid "Add script"
 msgstr "Dodaj skrypt"
 
+msgid "Add server"
+msgstr "Dodaj serwer"
+
 msgid "Add stack to merge queue"
 msgstr "Dodaj stos do kolejki scalania"
 
@@ -1745,6 +1751,9 @@ msgstr "Dodano {key}"
 
 msgid "Added 1 file to {where}"
 msgstr "Dodano 1 plik do {where}"
+
+msgid "Added in Organon"
+msgstr "Dodano w Organonie"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Dodawane tylko przy uruchamianiu z promptem, np. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -4311,6 +4320,9 @@ msgstr "Nie udało się wczytać wtyczek. Sprawdź połączenie i spróbuj ponow
 msgid "Could not open {name}"
 msgstr "Nie udało się otworzyć {name}"
 
+msgid "Could not open ~/.ssh/config"
+msgstr "Nie można otworzyć ~/.ssh/config"
+
 msgid "Could not open LibreOffice"
 msgstr "Nie można otworzyć LibreOffice"
 
@@ -4379,6 +4391,9 @@ msgstr "Nie udało się usunąć dostępu"
 
 msgid "Could not remove repository"
 msgstr "Nie udało się usunąć repozytorium"
+
+msgid "Could not remove the server"
+msgstr "Nie można usunąć serwera"
 
 msgid "Could not rename this page"
 msgstr "Nie udało się zmienić nazwy tej strony"
@@ -5985,6 +6000,9 @@ msgstr "Wpisz liczbę całkowitą"
 msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
 msgstr "Wpisz liczbę całkowitą od {minHours} do {maxHours} GB-godzin."
 
+msgid "Enter an IP address or a domain name."
+msgstr "Wpisz adres IP lub nazwę domeny."
+
 msgid "Enter new value"
 msgstr "Wpisz nową wartość"
 
@@ -7506,8 +7524,8 @@ msgstr "Host niedostępny: {hostName}"
 msgid "Hosts"
 msgstr "Hosty"
 
-msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
-msgstr "Hosty z ~/.ssh/config. Dodaj tam serwer z jego kluczem, a pojawi się tutaj."
+msgid "Hosts of ~/.ssh/config and its Include files. Servers you add here go to ~/.ssh/config.d/organon."
+msgstr "Hosty z ~/.ssh/config i jego plików Include. Serwery dodane tutaj trafiają do ~/.ssh/config.d/organon."
 
 msgid "Hourly"
 msgstr "Co godzinę"
@@ -7832,6 +7850,9 @@ msgstr "Zainstaluj Git, a potem wróć tutaj."
 msgid "Install GitHub CLI"
 msgstr "Zainstaluj GitHub CLI"
 
+msgid "Install key"
+msgstr "Zainstaluj klucz"
+
 msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
 msgstr "Zainstaluj LibreOffice, aby wyświetlić tutaj podgląd tego pliku. Do tego czasu otwórz go w Szybkim podglądzie lub w domyślnej aplikacji."
 
@@ -7843,6 +7864,9 @@ msgstr "Zainstaluj wtyczkę"
 
 msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
 msgstr "Zainstaluj Tailscale na obu komputerach i zaloguj się do tego samego tailnetu. Bezpłatny plan jest przeznaczony do użytku osobistego, niekomercyjnego."
+
+msgid "Install your public key on this server once. ssh-copy-id asks for the server's password in the terminal; Organon does not keep it."
+msgstr "Zainstaluj raz swój klucz publiczny na tym serwerze. ssh-copy-id poprosi w terminalu o hasło serwera; Organon go nie przechowuje."
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -7926,6 +7950,9 @@ msgstr "Zapraszający"
 
 msgid "iOS Simulator"
 msgstr "Symulator iOS"
+
+msgid "IP address or domain"
+msgstr "Adres IP lub domena"
 
 msgid "IP restrictions"
 msgstr "Ograniczenia IP"
@@ -9973,8 +10000,8 @@ msgstr "Brak uruchomień"
 msgid "No screenshots yet"
 msgstr "Brak zrzutów ekranu"
 
-msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
-msgstr "Brak serwerów. Dodaj Host z kluczem do ~/.ssh/config, a pojawi się tutaj."
+msgid "No servers yet. Add one here, or add a Host to ~/.ssh/config."
+msgstr "Brak serwerów. Dodaj jeden tutaj albo dodaj Host do ~/.ssh/config."
 
 msgid "No sessions running"
 msgstr "Brak działających sesji"
@@ -10104,6 +10131,9 @@ msgstr "Nic nie wybrano"
 
 msgid "Not a member of this organization"
 msgstr "Nie jesteś członkiem tej organizacji"
+
+msgid "Not a valid Linux user name."
+msgstr "Nieprawidłowa nazwa użytkownika Linux."
 
 msgid "Not authenticated. Please sign in."
 msgstr "Brak uwierzytelnienia. Zaloguj się."
@@ -10765,6 +10795,9 @@ msgstr "Otwórz ustawienia udostępniania"
 msgid "Open ship options"
 msgstr "Otwórz opcje wysyłki"
 
+msgid "Open SSH config"
+msgstr "Otwórz konfigurację SSH"
+
 msgid "Open System Settings"
 msgstr "Otwórz Ustawienia systemowe"
 
@@ -10966,6 +10999,9 @@ msgstr "CPU Organon"
 msgid "Organon CPU · last 5 min"
 msgstr "CPU Organon · ostatnie 5 min"
 
+msgid "Organon deletes its Host block from ~/.ssh/config.d/organon. Nothing changes on the server, and its key stays installed."
+msgstr "Organon usuwa jego blok Host z ~/.ssh/config.d/organon. Na serwerze nic się nie zmienia, a klucz pozostaje zainstalowany."
+
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon nie ma uprawnień do odczytu „{name}”."
 
@@ -11013,6 +11049,9 @@ msgstr "Organon odczytuje je przez połączone konto GitHub. Jeśli jeszcze go n
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon używa GitHub CLI do klonowania repozytoriów i otwierania pull requestów. Możesz to zrobić także później."
+
+msgid "Organon writes it to ~/.ssh/config.d/organon and includes that file at the top of ~/.ssh/config, after a backup. The same name then works in any terminal: ssh name."
+msgstr "Organon zapisuje go w ~/.ssh/config.d/organon i dołącza ten plik na początku ~/.ssh/config, po utworzeniu kopii zapasowej. Ta sama nazwa działa potem w każdym terminalu: ssh nazwa."
 
 msgid "Organon's sign-in"
 msgstr "Logowanie Organonu"
@@ -11406,6 +11445,9 @@ msgstr "Wtyczka {plugin} nie jest zainstalowana"
 
 msgid "Plugins"
 msgstr "Wtyczki"
+
+msgid "Port"
+msgstr "Port"
 
 msgid "Ports"
 msgstr "Porty"
@@ -12180,6 +12222,9 @@ msgstr "Usuń"
 msgid "Remove {0}"
 msgstr "Usuń {0}"
 
+msgid "Remove {alias}"
+msgstr "Usuń {alias}"
+
 msgid "Remove {defaultName}?"
 msgstr "Usunąć {defaultName}?"
 
@@ -12197,6 +12242,9 @@ msgstr "Usuń {name}"
 
 msgid "Remove {name}?"
 msgstr "Usunąć {name}?"
+
+msgid "Remove {removingAlias}?"
+msgstr "Usunąć {removingAlias}?"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Usunąć {repo}? Wszystkie zsynchronizowane z niego wtyczki zostaną usunięte z Twojej organizacji i u każdego członka, który je zainstalował."
@@ -13620,6 +13668,9 @@ msgstr "Serwery z konfiguracji SSH"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "Serwery są wyłączone. Włącz je w Ustawienia › Serwery."
 
+msgid "Servers settings"
+msgstr "Ustawienia serwerów"
+
 msgid "Servers, {serversNeedingYou} need attention"
 msgstr "Serwery, {serversNeedingYou} wymaga uwagi"
 
@@ -14353,6 +14404,9 @@ msgstr "Squash i scal"
 
 msgid "SSH destination"
 msgstr "Cel SSH"
+
+msgid "ssh-agent and the default keys"
+msgstr "ssh-agent i klucze domyślne"
 
 msgid "SSO"
 msgstr "SSO"
@@ -15507,6 +15561,9 @@ msgstr "To jest sam początek kanału {name}."
 msgid "This issue link is invalid."
 msgstr "Ten link do zgłoszenia jest nieprawidłowy."
 
+msgid "This key is not in ~/.ssh."
+msgstr "Tego klucza nie ma w ~/.ssh."
+
 msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
 msgstr "Spowoduje to wylogowanie z tego konta, usunięcie z Organonu jego logowania, plików cookie i danych w pamięci podręcznej oraz usunięcie go z Wiadomości. Twoje czaty pozostaną w telefonie i na koncie."
 
@@ -16434,6 +16491,9 @@ msgstr "Używaj dla nowych agentów"
 msgid "Use global default"
 msgstr "Użyj domyślnego globalnego"
 
+msgid "Use letters, digits, dot, dash or underscore, without spaces."
+msgstr "Użyj liter, cyfr, kropki, myślnika lub podkreślenia, bez spacji."
+
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "Używaj małych liter, cyfr, myślników i podkreśleń"
 
@@ -16497,6 +16557,9 @@ msgstr "Używany, gdy system jest w trybie jasnym."
 msgctxt "MCP server scope"
 msgid "user"
 msgstr "użytkownik"
+
+msgid "User"
+msgstr "Użytkownik"
 
 msgid "User already has access to this host"
 msgstr "Użytkownik ma już dostęp do tego hosta"
@@ -17257,6 +17320,9 @@ msgstr "Twój plan zmieni się na {planName} dnia {startDate}. Dziś nic nie zos
 
 msgid "Your prompt"
 msgstr "Twój prompt"
+
+msgid "Your SSH config already has this name."
+msgstr "Twoja konfiguracja SSH ma już tę nazwę."
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Twoja subskrypcja zostanie odpowiednio skorygowana."

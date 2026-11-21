@@ -9,10 +9,22 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LuLayoutGrid, LuRefreshCw, LuTerminal } from "react-icons/lu";
+import {
+	LuKeyRound,
+	LuLayoutGrid,
+	LuPlus,
+	LuRefreshCw,
+	LuSettings,
+	LuTerminal,
+} from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useServersHealth } from "renderer/routes/_authenticated/_dashboard/stores/serversHealthStore";
-import { type ServerReadResult, sshTerminalCommand } from "shared/servers";
+import { AddServerDialog } from "renderer/routes/_authenticated/components/AddServerDialog";
+import {
+	type ServerReadResult,
+	sshCopyIdCommand,
+	sshTerminalCommand,
+} from "shared/servers";
 import { RingGauge } from "./components/RingGauge";
 import { ServerTerminalPanel } from "./components/ServerTerminalPanel";
 import { Sparkline } from "./components/Sparkline";
@@ -125,6 +137,11 @@ function loadPercent(load: number, cores: number | null): number {
 	return Math.round((load / Math.max(1, cores ?? 1)) * 100);
 }
 
+/** The load as ssh's `uptime` shows it, not capped like the ring. */
+function formatLoad(load: number): string {
+	return load.toFixed(load >= 10 ? 1 : 2);
+}
+
 function formatKb(kb: number): string {
 	const gb = kb / 1024 / 1024;
 	return gb >= 1 ? `${gb.toFixed(1)} GB` : `${Math.round(kb / 1024)} MB`;
@@ -144,6 +161,7 @@ export function ServersView({ selected }: { selected: string | null }) {
 	const { data: hosts } = electronTrpc.servers.list.useQuery();
 	const retainHealth = useServersHealth((state) => state.retain);
 	const [terminalSize, setTerminalSize] = useState(TERMINAL_DEFAULT_SIZE);
+	const [isAddOpen, setIsAddOpen] = useState(false);
 	const visible =
 		settings?.enabled && hosts
 			? hosts.filter((alias) => !settings.hidden.includes(alias))
@@ -199,15 +217,44 @@ export function ServersView({ selected }: { selected: string | null }) {
 						onClick={() => open(alias)}
 					/>
 				))}
+				<StripButton
+					label={t({ message: "Add server" })}
+					tooltip={<Trans>Add server</Trans>}
+					active={false}
+					onClick={() => setIsAddOpen(true)}
+					icon={<LuPlus className="size-4" />}
+				/>
+				<div className="flex-1" />
+				<StripButton
+					label={t({ message: "Servers settings" })}
+					tooltip={<Trans>Servers settings</Trans>}
+					active={false}
+					onClick={() => navigate({ to: "/settings/servers" })}
+					icon={<LuSettings className="size-4" strokeWidth={1.5} />}
+				/>
 			</nav>
+			<AddServerDialog
+				open={isAddOpen}
+				onOpenChange={setIsAddOpen}
+				onAdded={(alias) => open(alias)}
+			/>
 			<main className="min-h-0 min-w-0 flex-1">
 				{shown.length === 0 ? (
-					<p className="p-6 text-sm text-muted-foreground">
-						<Trans>
-							No servers yet. Add a Host with its key to ~/.ssh/config and it
-							appears here.
-						</Trans>
-					</p>
+					<div className="flex flex-col items-start gap-3 p-6 text-sm text-muted-foreground">
+						<p>
+							<Trans>
+								No servers yet. Add one here, or add a Host to ~/.ssh/config.
+							</Trans>
+						</p>
+						<Button
+							size="sm"
+							className="gap-1.5"
+							onClick={() => setIsAddOpen(true)}
+						>
+							<LuPlus className="size-3.5" />
+							<Trans>Add server</Trans>
+						</Button>
+					</div>
 				) : selected && shown.includes(selected) ? (
 					<ServerDetail
 						key={selected}
@@ -447,8 +494,19 @@ function ServerDetail({
 		DETAIL_INTERVAL_MS,
 	);
 	const history = useHistory(alias);
-	const [terminalOpen, setTerminalOpen] = useState(false);
+	const [terminal, setTerminal] = useState<"ssh" | "install-key" | null>(null);
+	const { data: managed } = electronTrpc.servers.managed.useQuery();
+	const identityFile =
+		managed?.find((host) => host.alias === alias)?.identityFile ?? null;
+	const terminalOpen = terminal === "ssh";
 	const terminalCommand = sshTerminalCommand(alias);
+	const installKeyCommand = sshCopyIdCommand(alias, identityFile);
+	const panelCommand =
+		terminal === "ssh"
+			? terminalCommand
+			: terminal === "install-key"
+				? installKeyCommand
+				: null;
 	const reading = data?.status === "ok" ? data.reading : null;
 	const health = serverHealth(data);
 	return (
@@ -475,7 +533,7 @@ function ServerDetail({
 									className="gap-1.5"
 									disabled={!terminalCommand}
 									aria-pressed={terminalOpen}
-									onClick={() => setTerminalOpen((current) => !current)}
+									onClick={() => setTerminal(terminalOpen ? null : "ssh")}
 								>
 									<LuTerminal className="size-3.5" />
 									{terminalOpen ? (
@@ -503,7 +561,30 @@ function ServerDetail({
 								<Trans>Reading…</Trans>
 							</p>
 						) : data.status !== "ok" ? (
-							<StatusNote result={data} />
+							<>
+								<StatusNote result={data} />
+								{(data.status === "needs_key" ||
+									data.status === "host_key_unknown") &&
+									installKeyCommand && (
+										<div className="flex flex-col items-start gap-2 rounded-xl border bg-card/40 p-4 text-xs text-muted-foreground">
+											<p>
+												<Trans>
+													Install your public key on this server once.
+													ssh-copy-id asks for the server's password in the
+													terminal; Organon does not keep it.
+												</Trans>
+											</p>
+											<Button
+												size="sm"
+												className="gap-1.5"
+												onClick={() => setTerminal("install-key")}
+											>
+												<LuKeyRound className="size-3.5" />
+												<Trans>Install key</Trans>
+											</Button>
+										</div>
+									)}
+							</>
 						) : (
 							reading && (
 								<>
@@ -536,9 +617,8 @@ function ServerDetail({
 												size={96}
 												label={t({ message: "Load (15 min)" })}
 												percent={loadPercent(reading.load[2], reading.cpuCount)}
-												detail={reading.load
-													.map((n) => n.toFixed(2))
-													.join(" · ")}
+												text={formatLoad(reading.load[2])}
+												detail={`${reading.load.map((n) => n.toFixed(2)).join(" · ")} / ${reading.cpuCount ?? "?"} CPU`}
 											/>
 										)}
 									</div>
@@ -591,7 +671,7 @@ function ServerDetail({
 					</div>
 				</div>
 			</ResizablePanel>
-			{terminalOpen && terminalCommand && (
+			{terminal && panelCommand && (
 				<>
 					<ResizableHandle withHandle />
 					<ResizablePanel
@@ -603,8 +683,12 @@ function ServerDetail({
 						onResize={onTerminalResize}
 					>
 						<ServerTerminalPanel
-							command={terminalCommand}
-							onClose={() => setTerminalOpen(false)}
+							key={terminal}
+							command={panelCommand}
+							onClose={() => setTerminal(null)}
+							onEnded={(code) => {
+								if (terminal === "install-key" && code === 0) void refetch();
+							}}
 						/>
 					</ResizablePanel>
 				</>
