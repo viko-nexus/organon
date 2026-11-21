@@ -1287,9 +1287,18 @@ msgstr "1 cookie · забыть этот сайт"
 msgid "1 file is over {limit} and was not added"
 msgstr "1 файл больше {limit} и не был добавлен"
 
+msgid "1 month"
+msgstr "1 месяц"
+
+msgid "1 year"
+msgstr "1 год"
+
 msgctxt "machine size"
 msgid "2X-Large"
 msgstr "2X-Большой"
+
+msgid "3 months"
+msgstr "3 месяца"
 
 msgid "4.5:1 (AA)"
 msgstr "4.5:1 (AA)"
@@ -1299,6 +1308,9 @@ msgstr "42ms"
 
 msgid "5-hour limit reached"
 msgstr "Достигнут 5-часовой лимит"
+
+msgid "6 months"
+msgstr "6 месяцев"
 
 msgid "7:1 (AAA)"
 msgstr "7:1 (AAA)"
@@ -3145,6 +3157,9 @@ msgstr "Сессия чата не найдена"
 msgid "Chats"
 msgstr "Чаты"
 
+msgid "Chats with no activity for longer than this are deleted from this Mac once a day. Running chats are kept."
+msgstr "Чаты без активности дольше этого срока удаляются с этого Mac раз в день. Активные чаты сохраняются."
+
 msgid "Check again"
 msgstr "Проверить снова"
 
@@ -4738,6 +4753,9 @@ msgstr "Не удалось снять индексацию"
 
 msgid "Couldn't unstage file"
 msgstr "Не удалось снять индексацию с файла"
+
+msgid "Couldn't update how long chats are kept"
+msgstr "Не удалось изменить срок хранения чатов"
 
 msgid "Couldn't update pull request"
 msgstr "Не удалось обновить пул-реквест"
@@ -6917,6 +6935,9 @@ msgstr "Принудительно обновить"
 msgid "Force update will close every terminal session{runningCountSuffix} and start a fresh daemon."
 msgstr "Принудительное обновление закроет все сессии терминала{runningCountSuffix} и запустит новый демон."
 
+msgid "Forever"
+msgstr "Всегда"
+
 msgid "Forget {domain}"
 msgstr "Забыть {domain}"
 
@@ -8033,6 +8054,9 @@ msgstr "только что"
 
 msgid "Keep {planName}"
 msgstr "Оставить {planName}"
+
+msgid "Keep chat history"
+msgstr "Хранить историю чатов"
 
 msgid "Keep current version"
 msgstr "Оставить текущую версию"

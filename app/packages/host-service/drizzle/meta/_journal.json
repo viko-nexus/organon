@@ -288,6 +288,13 @@
       "when": 1795023741256,
       "tag": "0040_add_host_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1795253765120,
+      "tag": "0041_add_chat_retention_days",
+      "breakpoints": true
     }
   ]
 }

@@ -23,6 +23,7 @@ import {
 	createChatAgentBridge,
 	createChatV3Mount,
 	registerChatV3Routes,
+	scheduleChatRetention,
 } from "./chat-v3";
 import { createDb, type HostDb } from "./db";
 import { EventBus, GitWatcher, registerEventBusRoute } from "./events";
@@ -381,6 +382,11 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	} catch (error) {
 		console.warn("[host-service] chat resume after update failed:", error);
 	}
+	// Chats with no activity past the owner's retention (default three
+	// months) are deleted from chat.db.
+	const stopChatRetention = scheduleChatRetention(() =>
+		chatV3.purgeExpiredChats(),
+	);
 
 	// Startup sweeps run in the background so they don't block server
 	// startup.
@@ -600,6 +606,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	const ownsDb = options.db === undefined;
 	const dispose = async (): Promise<void> => {
 		stopChatSync?.();
+		stopChatRetention();
 		agentJobs.stopAll();
 		if (projectPurgeTimer) clearInterval(projectPurgeTimer);
 		if (attachmentSweepTimer) clearInterval(attachmentSweepTimer);

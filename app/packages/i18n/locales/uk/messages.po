@@ -1281,9 +1281,18 @@ msgstr "1 файл cookie · забути цей сайт"
 msgid "1 file is over {limit} and was not added"
 msgstr "1 файл більший за {limit} і не був доданий"
 
+msgid "1 month"
+msgstr "1 місяць"
+
+msgid "1 year"
+msgstr "1 рік"
+
 msgctxt "machine size"
 msgid "2X-Large"
 msgstr "2X-Велика"
+
+msgid "3 months"
+msgstr "3 місяці"
 
 msgid "4.5:1 (AA)"
 msgstr "4.5:1 (AA)"
@@ -1293,6 +1302,9 @@ msgstr "42 мс"
 
 msgid "5-hour limit reached"
 msgstr "Досягнуто 5-годинного ліміту"
+
+msgid "6 months"
+msgstr "6 місяців"
 
 msgid "7:1 (AAA)"
 msgstr "7:1 (AAA)"
@@ -3139,6 +3151,9 @@ msgstr "Сеанс чату не знайдено"
 msgid "Chats"
 msgstr "Чати"
 
+msgid "Chats with no activity for longer than this are deleted from this Mac once a day. Running chats are kept."
+msgstr "Чати без активності довше за цей термін видаляються з цього Mac раз на день. Активні чати зберігаються."
+
 msgid "Check again"
 msgstr "Перевірити знову"
 
@@ -4732,6 +4747,9 @@ msgstr "Не вдалося зняти зміни з індексу"
 
 msgid "Couldn't unstage file"
 msgstr "Не вдалося зняти файл з індексу"
+
+msgid "Couldn't update how long chats are kept"
+msgstr "Не вдалося змінити термін зберігання чатів"
 
 msgid "Couldn't update pull request"
 msgstr "Не вдалося оновити пул-реквест"
@@ -6911,6 +6929,9 @@ msgstr "Примусово оновити"
 msgid "Force update will close every terminal session{runningCountSuffix} and start a fresh daemon."
 msgstr "Примусове оновлення закриє всі сеанси термінала{runningCountSuffix} і запустить новий демон."
 
+msgid "Forever"
+msgstr "Завжди"
+
 msgid "Forget {domain}"
 msgstr "Забути {domain}"
 
@@ -8027,6 +8048,9 @@ msgstr "щойно"
 
 msgid "Keep {planName}"
 msgstr "Залишити {planName}"
+
+msgid "Keep chat history"
+msgstr "Зберігати історію чатів"
 
 msgid "Keep current version"
 msgstr "Залишити поточну версію"

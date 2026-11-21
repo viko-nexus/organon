@@ -1287,9 +1287,18 @@ msgstr "1 cookie · deze site vergeten"
 msgid "1 file is over {limit} and was not added"
 msgstr "1 bestand is groter dan {limit} en is niet toegevoegd"
 
+msgid "1 month"
+msgstr "1 maand"
+
+msgid "1 year"
+msgstr "1 jaar"
+
 msgctxt "machine size"
 msgid "2X-Large"
 msgstr "2X-Groot"
+
+msgid "3 months"
+msgstr "3 maanden"
 
 msgid "4.5:1 (AA)"
 msgstr "4,5:1 (AA)"
@@ -1299,6 +1308,9 @@ msgstr "42ms"
 
 msgid "5-hour limit reached"
 msgstr "5-uurslimiet bereikt"
+
+msgid "6 months"
+msgstr "6 maanden"
 
 msgid "7:1 (AAA)"
 msgstr "7:1 (AAA)"
@@ -3145,6 +3157,9 @@ msgstr "Chatsessie niet gevonden"
 msgid "Chats"
 msgstr "Chats"
 
+msgid "Chats with no activity for longer than this are deleted from this Mac once a day. Running chats are kept."
+msgstr "Chats zonder activiteit langer dan deze periode worden eenmaal per dag van deze Mac verwijderd. Lopende chats blijven bewaard."
+
 msgid "Check again"
 msgstr "Opnieuw controleren"
 
@@ -4738,6 +4753,9 @@ msgstr "Kan wijzigingen niet unstagen"
 
 msgid "Couldn't unstage file"
 msgstr "Kan bestand niet unstagen"
+
+msgid "Couldn't update how long chats are kept"
+msgstr "Kon niet wijzigen hoe lang chats worden bewaard"
 
 msgid "Couldn't update pull request"
 msgstr "Kan pull request niet bijwerken"
@@ -6917,6 +6935,9 @@ msgstr "Geforceerd bijwerken"
 msgid "Force update will close every terminal session{runningCountSuffix} and start a fresh daemon."
 msgstr "Geforceerd bijwerken sluit elke terminalsessie{runningCountSuffix} en start een verse daemon."
 
+msgid "Forever"
+msgstr "Voor altijd"
+
 msgid "Forget {domain}"
 msgstr "{domain} vergeten"
 
@@ -8033,6 +8054,9 @@ msgstr "zojuist"
 
 msgid "Keep {planName}"
 msgstr "{planName} behouden"
+
+msgid "Keep chat history"
+msgstr "Chatgeschiedenis bewaren"
 
 msgid "Keep current version"
 msgstr "Huidige versie behouden"

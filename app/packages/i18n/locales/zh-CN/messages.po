@@ -1287,9 +1287,18 @@ msgstr "1个cookie · 忘记此站点"
 msgid "1 file is over {limit} and was not added"
 msgstr "1 个文件超过 {limit}，未添加"
 
+msgid "1 month"
+msgstr "1 个月"
+
+msgid "1 year"
+msgstr "1 年"
+
 msgctxt "machine size"
 msgid "2X-Large"
 msgstr "2X-大型"
+
+msgid "3 months"
+msgstr "3 个月"
 
 msgid "4.5:1 (AA)"
 msgstr "4.5:1 (AA)"
@@ -1299,6 +1308,9 @@ msgstr "42ms"
 
 msgid "5-hour limit reached"
 msgstr "已达到 5 小时上限"
+
+msgid "6 months"
+msgstr "6 个月"
 
 msgid "7:1 (AAA)"
 msgstr "7:1 (AAA)"
@@ -3145,6 +3157,9 @@ msgstr "未找到聊天会话"
 msgid "Chats"
 msgstr "聊天"
 
+msgid "Chats with no activity for longer than this are deleted from this Mac once a day. Running chats are kept."
+msgstr "超过此时长没有活动的聊天每天会从这台 Mac 上删除一次。正在运行的聊天会保留。"
+
 msgid "Check again"
 msgstr "重新检查"
 
@@ -4738,6 +4753,9 @@ msgstr "无法取消暂存更改"
 
 msgid "Couldn't unstage file"
 msgstr "无法取消暂存文件"
+
+msgid "Couldn't update how long chats are kept"
+msgstr "无法更改聊天的保留时长"
 
 msgid "Couldn't update pull request"
 msgstr "无法更新拉取请求"
@@ -6917,6 +6935,9 @@ msgstr "强制更新"
 msgid "Force update will close every terminal session{runningCountSuffix} and start a fresh daemon."
 msgstr "强制更新会关闭所有终端会话{runningCountSuffix}并启动全新的守护进程。"
 
+msgid "Forever"
+msgstr "永久"
+
 msgid "Forget {domain}"
 msgstr "忘记{domain}"
 
@@ -8033,6 +8054,9 @@ msgstr "刚刚"
 
 msgid "Keep {planName}"
 msgstr "保留 {planName}"
+
+msgid "Keep chat history"
+msgstr "保留聊天记录"
 
 msgid "Keep current version"
 msgstr "保留当前版本"

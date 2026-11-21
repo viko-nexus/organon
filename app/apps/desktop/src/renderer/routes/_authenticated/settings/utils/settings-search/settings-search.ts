@@ -42,6 +42,7 @@ export const SETTING_ITEM_ID = {
 	BEHAVIOR_FILE_AUTO_SAVE: "behavior-file-auto-save",
 	BEHAVIOR_AGENT_SESSION_PLACEMENT: "behavior-agent-session-placement",
 	BEHAVIOR_ACP_CHAT: "behavior-acp-chat",
+	BEHAVIOR_CHAT_RETENTION: "behavior-chat-retention",
 	BEHAVIOR_CHANGES_OPEN_TARGET: "behavior-changes-open-target",
 	BEHAVIOR_RESOURCE_MONITOR: "behavior-resource-monitor",
 	BEHAVIOR_DICTATION: "behavior-dictation",
@@ -753,6 +754,24 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"pane",
 			"toggle",
 			"switch",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_CHAT_RETENTION,
+		section: "behavior",
+		title: "Keep chat history",
+		description:
+			"Chats with no activity for longer than this are deleted from this Mac once a day. Running chats are kept.",
+		keywords: [
+			"chat",
+			"history",
+			"retention",
+			"keep",
+			"delete",
+			"privacy",
+			"storage",
+			"months",
+			"days",
 		],
 	},
 	{

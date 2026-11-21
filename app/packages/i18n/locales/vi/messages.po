@@ -1287,9 +1287,18 @@ msgstr "1 cookie · quên trang này"
 msgid "1 file is over {limit} and was not added"
 msgstr "1 tệp vượt quá {limit} và không được thêm"
 
+msgid "1 month"
+msgstr "1 tháng"
+
+msgid "1 year"
+msgstr "1 năm"
+
 msgctxt "machine size"
 msgid "2X-Large"
 msgstr "2X-Lớn"
+
+msgid "3 months"
+msgstr "3 tháng"
 
 msgid "4.5:1 (AA)"
 msgstr "4.5:1 (AA)"
@@ -1299,6 +1308,9 @@ msgstr "42ms"
 
 msgid "5-hour limit reached"
 msgstr "Đã đạt giới hạn 5 giờ"
+
+msgid "6 months"
+msgstr "6 tháng"
 
 msgid "7:1 (AAA)"
 msgstr "7:1 (AAA)"
@@ -3145,6 +3157,9 @@ msgstr "Không tìm thấy phiên chat"
 msgid "Chats"
 msgstr "Cuộc trò chuyện"
 
+msgid "Chats with no activity for longer than this are deleted from this Mac once a day. Running chats are kept."
+msgstr "Các cuộc trò chuyện không hoạt động lâu hơn thời gian này sẽ bị xóa khỏi máy Mac này mỗi ngày một lần. Các cuộc trò chuyện đang chạy được giữ lại."
+
 msgid "Check again"
 msgstr "Kiểm tra lại"
 
@@ -4738,6 +4753,9 @@ msgstr "Không thể bỏ stage các thay đổi"
 
 msgid "Couldn't unstage file"
 msgstr "Không thể bỏ stage tệp"
+
+msgid "Couldn't update how long chats are kept"
+msgstr "Không thể thay đổi thời gian giữ cuộc trò chuyện"
 
 msgid "Couldn't update pull request"
 msgstr "Không thể cập nhật pull request"
@@ -6917,6 +6935,9 @@ msgstr "Buộc cập nhật"
 msgid "Force update will close every terminal session{runningCountSuffix} and start a fresh daemon."
 msgstr "Buộc cập nhật sẽ đóng mọi phiên terminal{runningCountSuffix} và khởi động một daemon mới."
 
+msgid "Forever"
+msgstr "Vĩnh viễn"
+
 msgid "Forget {domain}"
 msgstr "Quên {domain}"
 
@@ -8033,6 +8054,9 @@ msgstr "vừa xong"
 
 msgid "Keep {planName}"
 msgstr "Giữ {planName}"
+
+msgid "Keep chat history"
+msgstr "Giữ lịch sử trò chuyện"
 
 msgid "Keep current version"
 msgstr "Giữ phiên bản hiện tại"

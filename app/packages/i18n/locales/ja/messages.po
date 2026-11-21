@@ -1287,9 +1287,18 @@ msgstr "1件のCookie · このサイトを削除"
 msgid "1 file is over {limit} and was not added"
 msgstr "1 件のファイルが {limit} を超えているため追加されませんでした"
 
+msgid "1 month"
+msgstr "1か月"
+
+msgid "1 year"
+msgstr "1年"
+
 msgctxt "machine size"
 msgid "2X-Large"
 msgstr "2X-大"
+
+msgid "3 months"
+msgstr "3か月"
 
 msgid "4.5:1 (AA)"
 msgstr "4.5:1 (AA)"
@@ -1299,6 +1308,9 @@ msgstr "42ms"
 
 msgid "5-hour limit reached"
 msgstr "5時間の上限に達しました"
+
+msgid "6 months"
+msgstr "6か月"
 
 msgid "7:1 (AAA)"
 msgstr "7:1 (AAA)"
@@ -3145,6 +3157,9 @@ msgstr "チャットセッションが見つかりません"
 msgid "Chats"
 msgstr "チャット"
 
+msgid "Chats with no activity for longer than this are deleted from this Mac once a day. Running chats are kept."
+msgstr "これより長く操作のないチャットは、1日1回このMacから削除されます。実行中のチャットは残ります。"
+
 msgid "Check again"
 msgstr "再確認"
 
@@ -4738,6 +4753,9 @@ msgstr "変更をステージ解除できませんでした"
 
 msgid "Couldn't unstage file"
 msgstr "ファイルをステージ解除できませんでした"
+
+msgid "Couldn't update how long chats are kept"
+msgstr "チャットの保存期間を変更できませんでした"
 
 msgid "Couldn't update pull request"
 msgstr "プルリクエストを更新できませんでした"
@@ -6917,6 +6935,9 @@ msgstr "強制更新"
 msgid "Force update will close every terminal session{runningCountSuffix} and start a fresh daemon."
 msgstr "強制更新はすべてのターミナルセッション{runningCountSuffix}を閉じ、新しいデーモンを起動します。"
 
+msgid "Forever"
+msgstr "無期限"
+
 msgid "Forget {domain}"
 msgstr "{domain}を削除"
 
@@ -8033,6 +8054,9 @@ msgstr "たった今"
 
 msgid "Keep {planName}"
 msgstr "{planName} を維持"
+
+msgid "Keep chat history"
+msgstr "チャット履歴の保存期間"
 
 msgid "Keep current version"
 msgstr "現在のバージョンを維持"

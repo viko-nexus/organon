@@ -1287,9 +1287,18 @@ msgstr "1 cookie · zapomenout tento web"
 msgid "1 file is over {limit} and was not added"
 msgstr "1 soubor přesahuje {limit} a nebyl přidán"
 
+msgid "1 month"
+msgstr "1 měsíc"
+
+msgid "1 year"
+msgstr "1 rok"
+
 msgctxt "machine size"
 msgid "2X-Large"
 msgstr "2X-Velký"
+
+msgid "3 months"
+msgstr "3 měsíce"
 
 msgid "4.5:1 (AA)"
 msgstr "4,5:1 (AA)"
@@ -1299,6 +1308,9 @@ msgstr "42ms"
 
 msgid "5-hour limit reached"
 msgstr "Dosažen 5hodinový limit"
+
+msgid "6 months"
+msgstr "6 měsíců"
 
 msgid "7:1 (AAA)"
 msgstr "7:1 (AAA)"
@@ -3145,6 +3157,9 @@ msgstr "Relace chatu nenalezena"
 msgid "Chats"
 msgstr "Chaty"
 
+msgid "Chats with no activity for longer than this are deleted from this Mac once a day. Running chats are kept."
+msgstr "Chaty bez aktivity déle než tuto dobu se z tohoto Macu jednou denně smažou. Běžící chaty zůstanou."
+
 msgid "Check again"
 msgstr "Zkontrolovat znovu"
 
@@ -4738,6 +4753,9 @@ msgstr "Nepodařilo se zrušit přípravu změn"
 
 msgid "Couldn't unstage file"
 msgstr "Nepodařilo se zrušit přípravu souboru"
+
+msgid "Couldn't update how long chats are kept"
+msgstr "Nepodařilo se změnit, jak dlouho se chaty uchovávají"
 
 msgid "Couldn't update pull request"
 msgstr "Pull request se nepodařilo aktualizovat"
@@ -6917,6 +6935,9 @@ msgstr "Vynutit aktualizaci"
 msgid "Force update will close every terminal session{runningCountSuffix} and start a fresh daemon."
 msgstr "Vynucená aktualizace zavře každou relaci terminálu{runningCountSuffix} a spustí čerstvého démona."
 
+msgid "Forever"
+msgstr "Navždy"
+
 msgid "Forget {domain}"
 msgstr "Zapomenout {domain}"
 
@@ -8033,6 +8054,9 @@ msgstr "právě teď"
 
 msgid "Keep {planName}"
 msgstr "Ponechat {planName}"
+
+msgid "Keep chat history"
+msgstr "Uchovávat historii chatu"
 
 msgid "Keep current version"
 msgstr "Ponechat aktuální verzi"

@@ -29,6 +29,10 @@ import type { HostDb } from "../db";
 import { reportAttachmentResolveFailure } from "../error-log";
 import { storedChatConfig } from "../trpc/router/agents/agents";
 import { importCloudAttachments } from "../trpc/router/attachments/attachments";
+import {
+	chatRetentionCutoff,
+	getChatRetentionDays,
+} from "../trpc/router/settings/chat-retention";
 import type { ApiClient } from "../types";
 import { cliFloor } from "./acpCatalogue";
 import { acpHarnessEntries } from "./acpHarnesses";
@@ -139,6 +143,11 @@ export type ChatV3Mount = {
 	recordUnfinished(): void;
 	resumeAfterUpdate(): void;
 	closedMidTurn(): ClosedMidTurnChat[];
+	/**
+	 * Deletes chats past the retention set in host settings, keeping running
+	 * chats and those waiting to resume. Returns how many were deleted.
+	 */
+	purgeExpiredChats(now?: number): number;
 	resumeClosedMidTurn(): Promise<number>;
 	keepClosedMidTurnPaused(): void;
 	dispose(): Promise<void>;
@@ -269,6 +278,20 @@ export function createChatV3Mount(options: {
 			recordClosed();
 		},
 		closedMidTurn: () => closedChats.list(),
+		purgeExpiredChats: (now = Date.now()) => {
+			const before = chatRetentionCutoff(getChatRetentionDays(options.db), now);
+			const current =
+				built ??
+				(existsSync(join(dirname(options.dbPath), CHAT_DB_FILENAME))
+					? runtime()
+					: null);
+			if (before === null || !current) return 0;
+			const waiting = new Set(closedChats.list().map((chat) => chat.sessionId));
+			return current.purgeInactive({
+				before,
+				keep: (sessionId) => waiting.has(sessionId),
+			});
+		},
 		resumeClosedMidTurn: () => closedChats.resume(),
 		keepClosedMidTurnPaused: () => closedChats.keepPaused(),
 		recordUnfinished: () => {
