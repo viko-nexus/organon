@@ -4300,8 +4300,8 @@ msgstr "Der Desktop konnte nicht erreicht werden."
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Der Host konnte nicht erreicht werden, um das Update zu starten. Prüfe, ob er online ist, und versuche es erneut."
 
-msgid "Could not reach the mail server: {reason}"
-msgstr "Mailserver nicht erreichbar: {reason}"
+msgid "Could not reach the mail server."
+msgstr "Mailserver nicht erreichbar."
 
 msgid "Could not reach the provider. Try again."
 msgstr "Der Anbieter war nicht erreichbar. Versuche es erneut."
@@ -7305,6 +7305,9 @@ msgstr "Log ausblenden"
 
 msgid "Hide panel"
 msgstr "Bereich ausblenden"
+
+msgid "Hide password"
+msgstr "Passwort verbergen"
 
 msgid "Hide pull request list"
 msgstr "Pull-Request-Liste ausblenden"
@@ -13784,6 +13787,9 @@ msgstr "In der Seitenleiste anzeigen"
 
 msgid "Show open items"
 msgstr "Offene Einträge anzeigen"
+
+msgid "Show password"
+msgstr "Passwort anzeigen"
 
 msgid "Show pull request list"
 msgstr "Pull-Request-Liste anzeigen"

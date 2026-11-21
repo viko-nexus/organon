@@ -4,7 +4,6 @@ import { Input } from "@organon/ui/input";
 import { Spinner } from "@organon/ui/spinner";
 import { cn } from "@organon/ui/utils";
 import { useEffect, useState } from "react";
-import { mailErrorKind } from "renderer/components/MailAccountDialog";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useMailUiStore } from "renderer/stores/mail-ui";
 import type { MailAccount } from "shared/mail/settings";
@@ -82,16 +81,7 @@ export function MailMessageList({
 						<Spinner className="size-5" />
 					</div>
 				) : failure && messages.length === 0 ? (
-					<p className="p-4 text-sm text-muted-foreground">
-						{mailErrorKind(failure) === "auth" ? (
-							<Trans>
-								The mail server refused the saved password. Update it in
-								Settings › Mail.
-							</Trans>
-						) : (
-							failure.message
-						)}
-					</p>
+					<p className="p-4 text-sm text-muted-foreground">{failure.message}</p>
 				) : messages.length === 0 ? (
 					<p className="p-4 text-sm text-muted-foreground">
 						{query ? (

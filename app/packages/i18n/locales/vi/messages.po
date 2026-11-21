@@ -4300,8 +4300,8 @@ msgstr "Không thể kết nối tới màn hình nền."
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Không thể kết nối tới máy chủ để bắt đầu cập nhật. Hãy kiểm tra máy chủ đang trực tuyến rồi thử lại."
 
-msgid "Could not reach the mail server: {reason}"
-msgstr "Không thể kết nối máy chủ thư: {reason}"
+msgid "Could not reach the mail server."
+msgstr "Không thể kết nối máy chủ thư."
 
 msgid "Could not reach the provider. Try again."
 msgstr "Không kết nối được tới nhà cung cấp. Hãy thử lại."
@@ -7305,6 +7305,9 @@ msgstr "Ẩn log"
 
 msgid "Hide panel"
 msgstr "Ẩn bảng"
+
+msgid "Hide password"
+msgstr "Ẩn mật khẩu"
 
 msgid "Hide pull request list"
 msgstr "Ẩn danh sách pull request"
@@ -13784,6 +13787,9 @@ msgstr "Hiển thị trên thanh bên"
 
 msgid "Show open items"
 msgstr "Chỉ hiện mục đang mở"
+
+msgid "Show password"
+msgstr "Hiện mật khẩu"
 
 msgid "Show pull request list"
 msgstr "Hiện danh sách pull request"

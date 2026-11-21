@@ -4294,8 +4294,8 @@ msgstr "Не вдалося зв'язатися з десктопним заст
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Не вдалося зв'язатися з хостом, щоб почати оновлення. Перевірте, чи він у мережі, і спробуйте ще раз."
 
-msgid "Could not reach the mail server: {reason}"
-msgstr "Не вдалося зв'язатися з поштовим сервером: {reason}"
+msgid "Could not reach the mail server."
+msgstr "Не вдалося зв'язатися з поштовим сервером."
 
 msgid "Could not reach the provider. Try again."
 msgstr "Не вдалося зв'язатися з провайдером. Спробуйте ще раз."
@@ -7299,6 +7299,9 @@ msgstr "Приховати лог"
 
 msgid "Hide panel"
 msgstr "Приховати панель"
+
+msgid "Hide password"
+msgstr "Сховати пароль"
 
 msgid "Hide pull request list"
 msgstr "Приховати список пул-реквестів"
@@ -13778,6 +13781,9 @@ msgstr "Показати на бічній панелі"
 
 msgid "Show open items"
 msgstr "Показувати відкриті елементи"
+
+msgid "Show password"
+msgstr "Показати пароль"
 
 msgid "Show pull request list"
 msgstr "Показати список пул-реквестів"

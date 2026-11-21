@@ -4300,8 +4300,8 @@ msgstr "데스크톱에 연결할 수 없습니다."
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "업데이트를 시작하기 위해 호스트에 연결할 수 없습니다. 온라인 상태인지 확인한 후 다시 시도하세요."
 
-msgid "Could not reach the mail server: {reason}"
-msgstr "메일 서버에 연결할 수 없습니다: {reason}"
+msgid "Could not reach the mail server."
+msgstr "메일 서버에 연결할 수 없습니다."
 
 msgid "Could not reach the provider. Try again."
 msgstr "제공사에 연결하지 못했습니다. 다시 시도하세요."
@@ -7305,6 +7305,9 @@ msgstr "로그 숨기기"
 
 msgid "Hide panel"
 msgstr "패널 숨기기"
+
+msgid "Hide password"
+msgstr "비밀번호 숨기기"
 
 msgid "Hide pull request list"
 msgstr "풀 리퀘스트 목록 숨기기"
@@ -13784,6 +13787,9 @@ msgstr "사이드바에 표시"
 
 msgid "Show open items"
 msgstr "열린 항목 표시"
+
+msgid "Show password"
+msgstr "비밀번호 표시"
 
 msgid "Show pull request list"
 msgstr "풀 리퀘스트 목록 표시"

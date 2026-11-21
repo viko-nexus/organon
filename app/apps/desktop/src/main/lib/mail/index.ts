@@ -13,7 +13,7 @@ import { createMailSecrets } from "./mail-secrets";
 import { createMailService } from "./mail-service";
 
 export { detectMailProvider } from "./mail-detect";
-export { MailError } from "./mail-service";
+export { MailError, toMailError } from "./mail-service";
 
 export const mailSettings = () =>
 	normalizeMailSettings(appState.data.mailState);

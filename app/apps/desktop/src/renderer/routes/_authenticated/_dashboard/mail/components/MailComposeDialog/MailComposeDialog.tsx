@@ -18,7 +18,7 @@ import {
 import { Textarea } from "@organon/ui/textarea";
 import { useEffect, useState } from "react";
 import { LuPaperclip, LuX } from "react-icons/lu";
-import { mailErrorKind } from "renderer/components/MailAccountDialog";
+import { mailFailureText } from "renderer/components/MailAccountDialog";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { type MailDraft, useMailUiStore } from "renderer/stores/mail-ui";
 import type { MailAccount } from "shared/mail/settings";
@@ -51,16 +51,22 @@ export function MailComposeDialog({ accounts }: { accounts: MailAccount[] }) {
 		onSuccess: (picked) => setAttachments((current) => [...current, ...picked]),
 	});
 	const send = electronTrpc.mail.send.useMutation({
-		onSuccess: () => closeCompose(),
-		onError: (failure) =>
+		onSuccess: (result) => {
+			if (result.ok) {
+				closeCompose();
+				return;
+			}
 			setError(
-				mailErrorKind(failure) === "auth"
-					? t({
-							message:
-								"The mail server refused the saved password. Update it in Settings › Mail.",
-						})
-					: failure.message,
-			),
+				mailFailureText(result, {
+					refused: t({
+						message:
+							"The mail server refused the saved password. Update it in Settings › Mail.",
+					}),
+					unreachable: t({ message: "Could not reach the mail server." }),
+				}),
+			);
+		},
+		onError: (failure) => setError(failure.message),
 	});
 
 	if (!form) return null;
@@ -147,7 +153,11 @@ export function MailComposeDialog({ accounts }: { accounts: MailAccount[] }) {
 							))}
 						</div>
 					)}
-					{error && <p className="text-xs text-destructive">{error}</p>}
+					{error && (
+						<p className="whitespace-pre-wrap text-xs text-destructive">
+							{error}
+						</p>
+					)}
 				</div>
 				<DialogFooter className="sm:justify-between">
 					<Button variant="outline" onClick={() => pick.mutate()}>

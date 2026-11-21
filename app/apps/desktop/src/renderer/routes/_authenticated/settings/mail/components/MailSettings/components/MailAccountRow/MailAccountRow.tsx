@@ -13,7 +13,8 @@ import {
 import { Button } from "@organon/ui/button";
 import { Input } from "@organon/ui/input";
 import { useEffect, useState } from "react";
-import { mailErrorKind } from "renderer/components/MailAccountDialog";
+import { mailFailureText } from "renderer/components/MailAccountDialog";
+import { PasswordInput } from "renderer/components/PasswordInput";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useMailUiStore } from "renderer/stores/mail-ui";
 import { MAIL_PROVIDERS } from "shared/mail/providers";
@@ -29,18 +30,22 @@ export function MailAccountRow({ account }: { account: MailAccount }) {
 	const [passwordError, setPasswordError] = useState<string | null>(null);
 	useEffect(() => setName(account.name), [account.name]);
 	const update = electronTrpc.mail.updateAccount.useMutation({
-		onSuccess: () => {
+		onSuccess: (result) => {
+			if (!result.ok) {
+				setPasswordError(
+					mailFailureText(result, {
+						refused: t({ message: "The server refused this password." }),
+						unreachable: t({ message: "Could not reach the mail server." }),
+					}),
+				);
+				return;
+			}
 			void utils.mail.getSettings.invalidate();
 			setIsChanging(false);
 			setPassword("");
 			setPasswordError(null);
 		},
-		onError: (failure) =>
-			setPasswordError(
-				mailErrorKind(failure) === "auth"
-					? t({ message: "The server refused this password." })
-					: failure.message,
-			),
+		onError: (failure) => setPasswordError(failure.message),
 	});
 	const remove = electronTrpc.mail.removeAccount.useMutation({
 		onSuccess: () => void utils.mail.getSettings.invalidate(),
@@ -74,9 +79,7 @@ export function MailAccountRow({ account }: { account: MailAccount }) {
 			</div>
 			{isChanging ? (
 				<div className="flex items-center gap-2">
-					<Input
-						type="password"
-						autoComplete="off"
+					<PasswordInput
 						aria-label={t({ message: "New password" })}
 						placeholder={
 							provider?.needsAppPassword

@@ -4300,8 +4300,8 @@ msgstr "No se pudo acceder al escritorio."
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "No se pudo contactar con el host para iniciar la actualización. Comprueba que está en línea y vuelve a intentarlo."
 
-msgid "Could not reach the mail server: {reason}"
-msgstr "No se pudo conectar con el servidor de correo: {reason}"
+msgid "Could not reach the mail server."
+msgstr "No se pudo conectar con el servidor de correo."
 
 msgid "Could not reach the provider. Try again."
 msgstr "No se pudo contactar con el proveedor. Inténtalo de nuevo."
@@ -7305,6 +7305,9 @@ msgstr "Ocultar el log"
 
 msgid "Hide panel"
 msgstr "Ocultar panel"
+
+msgid "Hide password"
+msgstr "Ocultar contraseña"
 
 msgid "Hide pull request list"
 msgstr "Ocultar la lista de pull requests"
@@ -13784,6 +13787,9 @@ msgstr "Mostrar en la barra lateral"
 
 msgid "Show open items"
 msgstr "Mostrar elementos abiertos"
+
+msgid "Show password"
+msgstr "Mostrar contraseña"
 
 msgid "Show pull request list"
 msgstr "Mostrar la lista de pull requests"

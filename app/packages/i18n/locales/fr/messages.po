@@ -4300,8 +4300,8 @@ msgstr "Impossible de joindre le bureau."
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Impossible de joindre l'hôte pour lancer la mise à jour. Vérifiez qu'il est en ligne et réessayez."
 
-msgid "Could not reach the mail server: {reason}"
-msgstr "Impossible de joindre le serveur de messagerie : {reason}"
+msgid "Could not reach the mail server."
+msgstr "Impossible de joindre le serveur de messagerie."
 
 msgid "Could not reach the provider. Try again."
 msgstr "Impossible de joindre le fournisseur. Réessayez."
@@ -7305,6 +7305,9 @@ msgstr "Masquer le journal"
 
 msgid "Hide panel"
 msgstr "Masquer le panneau"
+
+msgid "Hide password"
+msgstr "Masquer le mot de passe"
 
 msgid "Hide pull request list"
 msgstr "Masquer la liste des pull requests"
@@ -13784,6 +13787,9 @@ msgstr "Afficher dans la barre latérale"
 
 msgid "Show open items"
 msgstr "Afficher les éléments ouverts"
+
+msgid "Show password"
+msgstr "Afficher le mot de passe"
 
 msgid "Show pull request list"
 msgstr "Afficher la liste des pull requests"

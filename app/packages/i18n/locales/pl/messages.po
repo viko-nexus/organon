@@ -4300,8 +4300,8 @@ msgstr "Nie można połączyć się z pulpitem."
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Nie udało się połączyć z hostem, aby rozpocząć aktualizację. Sprawdź, czy jest online, i spróbuj ponownie."
 
-msgid "Could not reach the mail server: {reason}"
-msgstr "Nie można połączyć się z serwerem poczty: {reason}"
+msgid "Could not reach the mail server."
+msgstr "Nie można połączyć się z serwerem poczty."
 
 msgid "Could not reach the provider. Try again."
 msgstr "Nie udało się połączyć z dostawcą. Spróbuj ponownie."
@@ -7305,6 +7305,9 @@ msgstr "Ukryj log"
 
 msgid "Hide panel"
 msgstr "Ukryj panel"
+
+msgid "Hide password"
+msgstr "Ukryj hasło"
 
 msgid "Hide pull request list"
 msgstr "Ukryj listę pull requestów"
@@ -13784,6 +13787,9 @@ msgstr "Pokaż na pasku bocznym"
 
 msgid "Show open items"
 msgstr "Pokaż otwarte elementy"
+
+msgid "Show password"
+msgstr "Pokaż hasło"
 
 msgid "Show pull request list"
 msgstr "Pokaż listę pull requestów"

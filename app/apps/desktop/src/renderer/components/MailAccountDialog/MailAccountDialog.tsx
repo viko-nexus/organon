@@ -11,11 +11,12 @@ import {
 import { Input } from "@organon/ui/input";
 import { Label } from "@organon/ui/label";
 import { Switch } from "@organon/ui/switch";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { PasswordInput } from "renderer/components/PasswordInput";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import type { MailProviderId, MailServer } from "shared/mail/providers";
 import { isEmailAddress } from "shared/mail/settings";
-import { mailErrorKind } from "./mailErrorKind";
+import { mailFailureText } from "./mailFailureText";
 
 interface Detected {
 	provider: Exclude<MailProviderId, "custom">;
@@ -38,6 +39,8 @@ export function MailAccountDialog({
 	const { t } = useLingui();
 	const utils = electronTrpc.useUtils();
 	const [email, setEmail] = useState("");
+	const emailRef = useRef("");
+	emailRef.current = email.trim();
 	const [password, setPassword] = useState("");
 	const [name, setName] = useState("");
 	const [detected, setDetected] = useState<Detected | null>(null);
@@ -47,7 +50,8 @@ export function MailAccountDialog({
 	const [error, setError] = useState<string | null>(null);
 	const openUrl = electronTrpc.external.openUrl.useMutation();
 	const detect = electronTrpc.mail.detect.useMutation({
-		onSuccess: (result) => {
+		onSuccess: (result, variables) => {
+			if (variables.email !== emailRef.current) return;
 			if (result) {
 				setDetected(result);
 				setImap(result.imap);
@@ -55,33 +59,34 @@ export function MailAccountDialog({
 				setManual(false);
 			} else {
 				setDetected(null);
+				setImap(EMPTY_SERVER);
+				setSmtp({ ...EMPTY_SERVER, port: 465 });
 				setManual(true);
 			}
 		},
 	});
 	const add = electronTrpc.mail.addAccount.useMutation({
-		onSuccess: (account) => {
+		onSuccess: (result) => {
+			if (!result.ok) {
+				setError(
+					mailFailureText(result, {
+						refused: detected?.needsAppPassword
+							? t({
+									message:
+										"The server refused the password. This provider needs an app password, not your usual password.",
+								})
+							: t({ message: "The server refused the email or password." }),
+						unreachable: t({ message: "Could not reach the mail server." }),
+					}),
+				);
+				return;
+			}
 			void utils.mail.getSettings.invalidate();
-			onAdded?.(account.id);
+			onAdded?.(result.value.id);
 			reset();
 			onOpenChange(false);
 		},
-		onError: (failure) => {
-			const kind = mailErrorKind(failure);
-			const reason = failure.message;
-			setError(
-				kind === "auth"
-					? detected?.needsAppPassword
-						? t({
-								message:
-									"The server refused the password. This provider needs an app password, not your usual password.",
-							})
-						: t({ message: "The server refused the email or password." })
-					: kind === "connect"
-						? t({ message: `Could not reach the mail server: ${reason}` })
-						: failure.message,
-			);
-		},
+		onError: (failure) => setError(failure.message),
 	});
 
 	const reset = () => {
@@ -213,10 +218,8 @@ export function MailAccountDialog({
 								<Trans>Password</Trans>
 							)}
 						</Label>
-						<Input
+						<PasswordInput
 							id="mail-password"
-							type="password"
-							autoComplete="off"
 							value={password}
 							onChange={(event) => setPassword(event.target.value)}
 						/>
@@ -252,10 +255,20 @@ export function MailAccountDialog({
 							</button>
 						)
 					)}
-					{error && <p className="text-xs text-destructive">{error}</p>}
+					{error && (
+						<p className="whitespace-pre-wrap text-xs text-destructive">
+							{error}
+						</p>
+					)}
 				</div>
 				<DialogFooter>
-					<Button variant="outline" onClick={() => onOpenChange(false)}>
+					<Button
+						variant="outline"
+						onClick={() => {
+							reset();
+							onOpenChange(false);
+						}}
+					>
 						<Trans>Cancel</Trans>
 					</Button>
 					<Button disabled={!canAdd} onClick={submit}>

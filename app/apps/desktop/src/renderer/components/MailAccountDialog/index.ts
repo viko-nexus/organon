@@ -1,2 +1,2 @@
 export { MailAccountDialog } from "./MailAccountDialog";
-export { mailErrorKind } from "./mailErrorKind";
+export { mailFailureText } from "./mailFailureText";

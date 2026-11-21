@@ -4300,8 +4300,8 @@ msgstr "Kan het bureaublad niet bereiken."
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Kon de host niet bereiken om de update te starten. Controleer of hij online is en probeer het opnieuw."
 
-msgid "Could not reach the mail server: {reason}"
-msgstr "Kan de mailserver niet bereiken: {reason}"
+msgid "Could not reach the mail server."
+msgstr "Kan de mailserver niet bereiken."
 
 msgid "Could not reach the provider. Try again."
 msgstr "Kon de provider niet bereiken. Probeer het opnieuw."
@@ -7305,6 +7305,9 @@ msgstr "Log verbergen"
 
 msgid "Hide panel"
 msgstr "Paneel verbergen"
+
+msgid "Hide password"
+msgstr "Wachtwoord verbergen"
 
 msgid "Hide pull request list"
 msgstr "Lijst met pull requests verbergen"
@@ -13784,6 +13787,9 @@ msgstr "In de zijbalk tonen"
 
 msgid "Show open items"
 msgstr "Open items tonen"
+
+msgid "Show password"
+msgstr "Wachtwoord tonen"
 
 msgid "Show pull request list"
 msgstr "Lijst met pull requests tonen"

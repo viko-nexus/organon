@@ -4300,8 +4300,8 @@ msgstr "Не удалось подключиться к рабочему сто�
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Не удалось связаться с хостом, чтобы начать обновление. Убедитесь, что он в сети, и попробуйте снова."
 
-msgid "Could not reach the mail server: {reason}"
-msgstr "Не удалось связаться с почтовым сервером: {reason}"
+msgid "Could not reach the mail server."
+msgstr "Не удалось связаться с почтовым сервером."
 
 msgid "Could not reach the provider. Try again."
 msgstr "Не удалось связаться с провайдером. Повторите попытку."
@@ -7305,6 +7305,9 @@ msgstr "Скрыть лог"
 
 msgid "Hide panel"
 msgstr "Скрыть панель"
+
+msgid "Hide password"
+msgstr "Скрыть пароль"
 
 msgid "Hide pull request list"
 msgstr "Скрыть список пул-реквестов"
@@ -13784,6 +13787,9 @@ msgstr "Показать на боковой панели"
 
 msgid "Show open items"
 msgstr "Показывать только открытые"
+
+msgid "Show password"
+msgstr "Показать пароль"
 
 msgid "Show pull request list"
 msgstr "Показать список пул-реквестов"

@@ -75,12 +75,25 @@ function imapClient(account: MailAccount, password: string): ImapFlow {
 	});
 }
 
-function toMailError(error: unknown): MailError {
+/** imapflow says "Command failed"; the server's own text is in `response`. */
+export function toMailError(error: unknown): MailError {
 	if (error instanceof MailError) return error;
-	const failed = (error as { authenticationFailed?: boolean })
-		?.authenticationFailed;
-	const message = error instanceof Error ? error.message : String(error);
-	return new MailError(failed ? "auth" : "connect", message);
+	const details = error as {
+		authenticationFailed?: boolean;
+		response?: unknown;
+		responseText?: unknown;
+	} | null;
+	const serverText = [details?.responseText, details?.response].find(
+		(value): value is string =>
+			typeof value === "string" && value.trim() !== "",
+	);
+	const message =
+		serverText?.trim() ||
+		(error instanceof Error ? error.message : String(error));
+	return new MailError(
+		details?.authenticationFailed ? "auth" : "connect",
+		message,
+	);
 }
 
 export function createMailService(deps: MailServiceDeps) {

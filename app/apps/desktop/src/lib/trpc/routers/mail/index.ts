@@ -13,8 +13,12 @@ import {
 	mailSecrets,
 	mailService,
 	mailSettings,
+	toMailError,
 } from "main/lib/mail";
-import { MAIL_PROVIDER_IDS } from "shared/mail/providers";
+import {
+	detectProviderByDomain,
+	MAIL_PROVIDER_IDS,
+} from "shared/mail/providers";
 import {
 	isEmailAddress,
 	type MailAccount,
@@ -75,6 +79,20 @@ async function mailCall<T>(run: () => Promise<T>): Promise<T> {
 	}
 }
 
+export type MailResult<T> =
+	| { ok: true; value: T }
+	| { ok: false; kind: MailError["kind"]; message: string };
+
+/** Expected failures come back as data: errors lose their kind over IPC. */
+async function mailResult<T>(run: () => Promise<T>): Promise<MailResult<T>> {
+	try {
+		return { ok: true, value: await run() };
+	} catch (error) {
+		const mailError = toMailError(error);
+		return { ok: false, kind: mailError.kind, message: mailError.message };
+	}
+}
+
 async function saveSettings(settings: MailSettings) {
 	appState.data.mailState = normalizeMailSettings(settings);
 	await appState.write();
@@ -107,7 +125,11 @@ export const createMailRouter = () => {
 				return provider
 					? {
 							provider: provider.id,
-							name: provider.name,
+							name:
+								provider.id === "gmail" &&
+								!detectProviderByDomain(input.email.split("@")[1] ?? "")
+									? "Google Workspace"
+									: provider.name,
 							imap: provider.imap,
 							smtp: provider.smtp,
 							needsAppPassword: provider.needsAppPassword,
@@ -117,7 +139,7 @@ export const createMailRouter = () => {
 			}),
 
 		addAccount: publicProcedure.input(accountInput).mutation(({ input }) =>
-			mailCall(async () => {
+			mailResult(async () => {
 				const email = input.email.trim().toLowerCase();
 				if (!isEmailAddress(email)) {
 					throw new MailError("missing", "Not an email address");
@@ -152,7 +174,7 @@ export const createMailRouter = () => {
 				}),
 			)
 			.mutation(({ input }) =>
-				mailCall(async () => {
+				mailResult(async () => {
 					const settings = mailSettings();
 					const current = settings.accounts.find(
 						(item) => item.id === input.id,
@@ -278,7 +300,7 @@ export const createMailRouter = () => {
 				}),
 			)
 			.mutation(({ input }) =>
-				mailCall(async () => {
+				mailResult(async () => {
 					for (const address of [...input.to, ...input.cc]) {
 						if (!isEmailAddress(address.trim())) {
 							throw new MailError(

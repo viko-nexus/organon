@@ -4300,8 +4300,8 @@ msgstr "Masaüstüne ulaşılamadı."
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Güncellemeyi başlatmak için ana makineye ulaşılamadı. Çevrimiçi olduğundan emin olup tekrar deneyin."
 
-msgid "Could not reach the mail server: {reason}"
-msgstr "Posta sunucusuna ulaşılamadı: {reason}"
+msgid "Could not reach the mail server."
+msgstr "Posta sunucusuna ulaşılamadı."
 
 msgid "Could not reach the provider. Try again."
 msgstr "Sağlayıcıya ulaşılamadı. Yeniden deneyin."
@@ -7305,6 +7305,9 @@ msgstr "Günlüğü gizle"
 
 msgid "Hide panel"
 msgstr "Paneli gizle"
+
+msgid "Hide password"
+msgstr "Parolayı gizle"
 
 msgid "Hide pull request list"
 msgstr "Pull request listesini gizle"
@@ -13784,6 +13787,9 @@ msgstr "Kenar çubuğunda göster"
 
 msgid "Show open items"
 msgstr "Açık öğeleri göster"
+
+msgid "Show password"
+msgstr "Parolayı göster"
 
 msgid "Show pull request list"
 msgstr "Pull request listesini göster"

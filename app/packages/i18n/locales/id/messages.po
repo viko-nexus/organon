@@ -4300,8 +4300,8 @@ msgstr "Tidak dapat menjangkau desktop."
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Tidak dapat menjangkau host untuk memulai pembaruan. Pastikan host online lalu coba lagi."
 
-msgid "Could not reach the mail server: {reason}"
-msgstr "Tidak dapat menghubungi server email: {reason}"
+msgid "Could not reach the mail server."
+msgstr "Tidak dapat menghubungi server email."
 
 msgid "Could not reach the provider. Try again."
 msgstr "Tidak bisa menghubungi penyedia. Coba lagi."
@@ -7305,6 +7305,9 @@ msgstr "Sembunyikan log"
 
 msgid "Hide panel"
 msgstr "Sembunyikan panel"
+
+msgid "Hide password"
+msgstr "Sembunyikan password"
 
 msgid "Hide pull request list"
 msgstr "Sembunyikan daftar pull request"
@@ -13784,6 +13787,9 @@ msgstr "Tampilkan di Sidebar"
 
 msgid "Show open items"
 msgstr "Tampilkan item yang terbuka"
+
+msgid "Show password"
+msgstr "Tampilkan password"
 
 msgid "Show pull request list"
 msgstr "Tampilkan daftar pull request"

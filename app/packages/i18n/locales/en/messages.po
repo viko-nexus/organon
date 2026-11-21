@@ -4300,8 +4300,8 @@ msgstr "Could not reach the desktop."
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Could not reach the host to start the update. Check that it is online and try again."
 
-msgid "Could not reach the mail server: {reason}"
-msgstr "Could not reach the mail server: {reason}"
+msgid "Could not reach the mail server."
+msgstr "Could not reach the mail server."
 
 msgid "Could not reach the provider. Try again."
 msgstr "Could not reach the provider. Try again."
@@ -7305,6 +7305,9 @@ msgstr "Hide log"
 
 msgid "Hide panel"
 msgstr "Hide panel"
+
+msgid "Hide password"
+msgstr "Hide password"
 
 msgid "Hide pull request list"
 msgstr "Hide pull request list"
@@ -13784,6 +13787,9 @@ msgstr "Show on Sidebar"
 
 msgid "Show open items"
 msgstr "Show open items"
+
+msgid "Show password"
+msgstr "Show password"
 
 msgid "Show pull request list"
 msgstr "Show pull request list"

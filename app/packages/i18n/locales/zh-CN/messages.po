@@ -4300,8 +4300,8 @@ msgstr "无法连接到桌面。"
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "无法连接主机以开始更新。请确认主机在线后重试。"
 
-msgid "Could not reach the mail server: {reason}"
-msgstr "无法连接邮件服务器：{reason}"
+msgid "Could not reach the mail server."
+msgstr "无法连接邮件服务器。"
 
 msgid "Could not reach the provider. Try again."
 msgstr "无法连接到提供商，请重试。"
@@ -7305,6 +7305,9 @@ msgstr "隐藏日志"
 
 msgid "Hide panel"
 msgstr "隐藏面板"
+
+msgid "Hide password"
+msgstr "隐藏密码"
 
 msgid "Hide pull request list"
 msgstr "隐藏拉取请求列表"
@@ -13784,6 +13787,9 @@ msgstr "在侧边栏中显示"
 
 msgid "Show open items"
 msgstr "只显示打开的条目"
+
+msgid "Show password"
+msgstr "显示密码"
 
 msgid "Show pull request list"
 msgstr "显示拉取请求列表"

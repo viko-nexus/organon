@@ -4300,8 +4300,8 @@ msgstr "デスクトップに接続できませんでした。"
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "更新を開始するためにホストに接続できませんでした。オンラインであることを確認して、もう一度お試しください。"
 
-msgid "Could not reach the mail server: {reason}"
-msgstr "メール サーバーに接続できませんでした: {reason}"
+msgid "Could not reach the mail server."
+msgstr "メール サーバーに接続できませんでした。"
 
 msgid "Could not reach the provider. Try again."
 msgstr "プロバイダーに接続できませんでした。再試行してください。"
@@ -7305,6 +7305,9 @@ msgstr "ログを隠す"
 
 msgid "Hide panel"
 msgstr "パネルを隠す"
+
+msgid "Hide password"
+msgstr "パスワードを隠す"
 
 msgid "Hide pull request list"
 msgstr "プルリクエスト一覧を隠す"
@@ -13784,6 +13787,9 @@ msgstr "サイドバーに表示"
 
 msgid "Show open items"
 msgstr "オープンな項目を表示"
+
+msgid "Show password"
+msgstr "パスワードを表示"
 
 msgid "Show pull request list"
 msgstr "プルリクエスト一覧を表示"

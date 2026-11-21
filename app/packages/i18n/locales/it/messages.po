@@ -4300,8 +4300,8 @@ msgstr "Impossibile raggiungere il desktop."
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Impossibile raggiungere l'host per avviare l'aggiornamento. Verifica che sia online e riprova."
 
-msgid "Could not reach the mail server: {reason}"
-msgstr "Impossibile raggiungere il server di posta: {reason}"
+msgid "Could not reach the mail server."
+msgstr "Impossibile raggiungere il server di posta."
 
 msgid "Could not reach the provider. Try again."
 msgstr "Impossibile raggiungere il provider. Riprova."
@@ -7305,6 +7305,9 @@ msgstr "Nascondi il log"
 
 msgid "Hide panel"
 msgstr "Nascondi pannello"
+
+msgid "Hide password"
+msgstr "Nascondi password"
 
 msgid "Hide pull request list"
 msgstr "Nascondi l'elenco delle pull request"
@@ -13784,6 +13787,9 @@ msgstr "Mostra nella barra laterale"
 
 msgid "Show open items"
 msgstr "Mostra gli elementi aperti"
+
+msgid "Show password"
+msgstr "Mostra password"
 
 msgid "Show pull request list"
 msgstr "Mostra l'elenco delle pull request"
