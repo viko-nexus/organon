@@ -19,6 +19,11 @@ echo @@loadavg; cat /proc/loadavg
 echo @@df; df -P -k -T 2>/dev/null
 echo @@hostname; hostname
 echo @@os; ( . /etc/os-release 2>/dev/null && echo "$PRETTY_NAME" )
+echo @@web
+for u in nginx apache2 httpd caddy traefik haproxy; do
+  l=$(systemctl show -p LoadState --value "$u.service" 2>/dev/null)
+  [ "$l" = loaded ] && echo "$u $(systemctl show -p ActiveState --value "$u.service" 2>/dev/null)"
+done
 echo @@docker
 if command -v docker >/dev/null 2>&1; then
   out=$(timeout 8 docker ps -a --format '{{.Names}}	{{.Image}}	{{.Status}}' 2>&1); code=$?
@@ -71,6 +76,15 @@ export interface ServerReading {
 	disks: ServerDisk[];
 	/** Null when the reading had no Docker part. */
 	containers: ServerContainers | null;
+	/** Web server units systemd has loaded; null when the reading had no web part. */
+	webServices: ServerWebService[] | null;
+}
+
+export interface ServerWebService {
+	/** nginx, apache2, httpd, caddy, traefik or haproxy. */
+	name: string;
+	/** systemd's ActiveState: active, inactive, failed, activating… */
+	state: string;
 }
 
 export type ContainerState =
@@ -269,6 +283,11 @@ export function parseServerReading(text: string): ServerReading {
 		load,
 		disks,
 		containers: parseContainers(parts),
+		webServices:
+			parts.get("web")?.flatMap((line) => {
+				const [name, state] = line.split(/\s+/);
+				return name && state ? [{ name, state }] : [];
+			}) ?? null,
 	};
 }
 

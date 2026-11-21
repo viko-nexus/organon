@@ -67,6 +67,7 @@ import { MailController } from "./components/MailController";
 import { MessagesController } from "./components/MessagesController";
 import { NineRouterController } from "./components/NineRouterController";
 import { ResizeMachineConfirmDialog } from "./components/ResizeMachineConfirmDialog";
+import { ServersController } from "./components/ServersController";
 import { V2NotificationController } from "./components/V2NotificationController";
 import { WindowTitle } from "./components/WindowTitle";
 import { createPierreWorker } from "./lib/pierreWorker";
@@ -304,6 +305,7 @@ function AuthenticatedLayout() {
 									<DockBadgeController />
 									<MessagesController />
 									<MailController />
+									<ServersController />
 									<NineRouterController />
 									<StarNagObserver />
 									<LeaderboardAutoPublish />

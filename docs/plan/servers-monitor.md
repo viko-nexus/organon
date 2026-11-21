@@ -499,3 +499,21 @@ terminal. perlu di carikan solusi juga ketika klik keduanya", "perlu search cont
     from the dev app's folder being inside this repo; the panel was closed there, before the
     prompt was sent.
 
+## Phase 2, part 2: alerts and web servers (2026-11-22)
+
+Decision [D-50](../product/decisions.md). In short:
+
+- **Alerts:** background readings every 5 minutes while Servers and "Notify me about server
+  problems" are on. Notifications on change only: offline (3 failed readings) and back, a
+  container unhealthy/restarting and recovered, a running container stopped, a web server unit
+  down and back. One notification per server and reading, at most four lines; clicking it opens
+  the server. The background readings also feed the page and the sidebar badge.
+- **Web servers:** systemd units nginx, apache2, httpd, caddy, traefik, haproxy, plus proxy
+  containers by image. A failed unit makes the server Warning. Shown only when present.
+- **Checked:** unit tests (alert rules, monitor, parsing, health); in the dev app the badge
+  updated from a background reading with the Servers page closed; the Web servers card on four
+  real servers (nginx units, a Traefik container, a proxy container).
+- **Not run live:** a real alert notification, because nothing changed on the servers during
+  the run. The rules are covered by unit tests.
+- **Still open:** TLS certificate expiry checked from the Mac, and disk/RAM threshold alerts.
+

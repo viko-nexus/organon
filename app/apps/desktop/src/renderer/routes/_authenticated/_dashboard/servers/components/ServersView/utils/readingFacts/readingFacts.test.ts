@@ -13,6 +13,7 @@ const reading: ServerReading = {
 	load: [9.27, 11.3, 12.25],
 	disks: [{ mount: "/", type: "ext4", sizeKb: 10, usedKb: 5, percent: 51 }],
 	containers: null,
+	webServices: null,
 };
 
 describe("readingFacts", () => {

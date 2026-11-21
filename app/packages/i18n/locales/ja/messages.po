@@ -940,6 +940,9 @@ msgstr "{name} が失敗しました"
 msgid "{name} finished"
 msgstr "{name} が完了しました"
 
+msgid "{name} is {detail}"
+msgstr "{name} は {detail} です"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} は組み込みのため削除できません"
@@ -951,6 +954,9 @@ msgstr "{name} は組み込みのため置き換えられません"
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} は追加されていません"
+
+msgid "{name} is running again"
+msgstr "{name} が再び稼働しています"
 
 msgid "{name} is unchanged. If an agent was working, it may have been stopped."
 msgstr "{name} は変更されていません。エージェントが作業中だった場合は、停止された可能性があります。"
@@ -2102,6 +2108,9 @@ msgstr "OpenAIのAPIキー。"
 
 msgid "An update is ready to install."
 msgstr "アップデートをインストールする準備ができました。"
+
+msgid "and {more} more"
+msgstr "ほか {more} 件"
 
 msgid "Animals & Nature"
 msgstr "動物と自然"
@@ -4003,6 +4012,15 @@ msgstr "連絡先"
 
 msgid "Contact Us"
 msgstr "お問い合わせ"
+
+msgid "Container {name} is {detail}"
+msgstr "コンテナ {name} は {detail} です"
+
+msgid "Container {name} is healthy again"
+msgstr "コンテナ {name} は正常に戻りました"
+
+msgid "Container {name} stopped (exit {detail})"
+msgstr "コンテナ {name} が停止しました (終了コード {detail})"
 
 msgid "Containers"
 msgstr "コンテナ"
@@ -10306,6 +10324,9 @@ msgstr "このチャンネルの全員に通知"
 msgid "Notify me about"
 msgstr "通知の対象"
 
+msgid "Notify me about server problems"
+msgstr "サーバーの問題を通知する"
+
 msgid "now"
 msgstr "今"
 
@@ -11085,6 +11106,9 @@ msgstr "Organon はこのコネクタが要求する権限のみを受け取り�
 
 msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Organon は接続済みの GitHub アカウントで読み取ります。まだの場合は<0>設定 › 連携</0>で接続してください。"
+
+msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
+msgstr "Organon は表示中のサーバーをバックグラウンドで 5 分ごとに読み取り、オフラインになったとき、コンテナが異常・停止したとき、Web サーバーが停止したとき、そして回復したときに通知します。"
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon は GitHub CLI を使ってリポジトリのクローンやプルリクエストの作成を行います。この設定は後からでもできます。"
@@ -11970,6 +11994,9 @@ msgstr "プライベートネットワーク経由の画面共有で、別のコ
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Organonリレー経由でどこからでもこのMacに接続でき、クラウドワークスペースも起動できます。どのクライアントからでも接続できます。"
+
+msgid "Reachable again"
+msgstr "再び接続できます"
 
 msgid "React Native"
 msgstr "React Native"
@@ -16317,6 +16344,9 @@ msgstr "非公開化"
 msgid "Unpushed"
 msgstr "未プッシュ"
 
+msgid "Unreachable: {reason}"
+msgstr "接続できません: {reason}"
+
 msgid "Unread"
 msgstr "未読"
 
@@ -16854,6 +16884,9 @@ msgstr "ウェブ取得"
 
 msgid "Web Search"
 msgstr "ウェブ検索"
+
+msgid "Web servers"
+msgstr "Web サーバー"
 
 msgid "Webhook trigger not found"
 msgstr "Webhookトリガーが見つかりません"

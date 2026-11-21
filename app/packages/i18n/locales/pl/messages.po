@@ -940,6 +940,9 @@ msgstr "{name} — błąd"
 msgid "{name} finished"
 msgstr "{name} skończył"
 
+msgid "{name} is {detail}"
+msgstr "{name} jest {detail}"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} jest wbudowany i nie można go usunąć"
@@ -951,6 +954,9 @@ msgstr "{name} jest wbudowany i nie można go zastąpić"
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} nie został dodany"
+
+msgid "{name} is running again"
+msgstr "{name} znów działa"
 
 msgid "{name} is unchanged. If an agent was working, it may have been stopped."
 msgstr "{name} pozostaje bez zmian. Jeśli agent pracował, mógł zostać zatrzymany."
@@ -2102,6 +2108,9 @@ msgstr "Klucz API OpenAI."
 
 msgid "An update is ready to install."
 msgstr "Aktualizacja jest gotowa do zainstalowania."
+
+msgid "and {more} more"
+msgstr "i {more} więcej"
 
 msgid "Animals & Nature"
 msgstr "Zwierzęta i przyroda"
@@ -4003,6 +4012,15 @@ msgstr "Dane kontaktowe"
 
 msgid "Contact Us"
 msgstr "Kontakt"
+
+msgid "Container {name} is {detail}"
+msgstr "Kontener {name} jest {detail}"
+
+msgid "Container {name} is healthy again"
+msgstr "Kontener {name} znów działa poprawnie"
+
+msgid "Container {name} stopped (exit {detail})"
+msgstr "Kontener {name} zatrzymał się (kod {detail})"
 
 msgid "Containers"
 msgstr "Kontenery"
@@ -10306,6 +10324,9 @@ msgstr "Powiadom wszystkich w tym kanale"
 msgid "Notify me about"
 msgstr "Powiadamiaj mnie o"
 
+msgid "Notify me about server problems"
+msgstr "Powiadamiaj o problemach z serwerami"
+
 msgid "now"
 msgstr "teraz"
 
@@ -11085,6 +11106,9 @@ msgstr "Organon otrzymuje tylko uprawnienia, o które prosi ten konektor. Odłą
 
 msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Organon odczytuje je przez połączone konto GitHub. Jeśli jeszcze go nie połączono, zrób to w <0>Ustawienia › Integracje</0>."
+
+msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
+msgstr "Organon odczytuje wtedy pokazane serwery co 5 minut w tle i powiadamia, gdy któryś przestanie odpowiadać, kontener ulegnie awarii lub zatrzyma się albo zatrzyma się serwer WWW, a także gdy wszystko wróci do normy."
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon używa GitHub CLI do klonowania repozytoriów i otwierania pull requestów. Możesz to zrobić także później."
@@ -11970,6 +11994,9 @@ msgstr "Łącz się z tym Makiem z innego komputera przez udostępnianie ekranu 
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Sięgnij po tego Maca z dowolnego miejsca przez przekaźnik Organon albo uruchom obszary robocze w chmurze. Połącz się z dowolnego klienta."
+
+msgid "Reachable again"
+msgstr "Znów osiągalny"
 
 msgid "React Native"
 msgstr "React Native"
@@ -16317,6 +16344,9 @@ msgstr "Cofnięto publikację"
 msgid "Unpushed"
 msgstr "Niewypchnięte"
 
+msgid "Unreachable: {reason}"
+msgstr "Nieosiągalny: {reason}"
+
 msgid "Unread"
 msgstr "Nieprzeczytane"
 
@@ -16854,6 +16884,9 @@ msgstr "Pobieranie z sieci"
 
 msgid "Web Search"
 msgstr "Wyszukiwanie w sieci"
+
+msgid "Web servers"
+msgstr "Serwery WWW"
 
 msgid "Webhook trigger not found"
 msgstr "Nie znaleziono wyzwalacza webhooka"

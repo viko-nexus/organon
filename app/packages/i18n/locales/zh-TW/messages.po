@@ -940,6 +940,9 @@ msgstr "{name} 失敗"
 msgid "{name} finished"
 msgstr "{name} 已完成"
 
+msgid "{name} is {detail}"
+msgstr "{name} 狀態：{detail}"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} 是內建的，無法移除"
@@ -951,6 +954,9 @@ msgstr "{name} 是內建的，無法取代"
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} 尚未新增"
+
+msgid "{name} is running again"
+msgstr "{name} 已恢復執行"
 
 msgid "{name} is unchanged. If an agent was working, it may have been stopped."
 msgstr "{name} 未變更。如果代理程式正在工作，它可能已被停止。"
@@ -2102,6 +2108,9 @@ msgstr "OpenAI API 金鑰。"
 
 msgid "An update is ready to install."
 msgstr "更新已準備好安裝。"
+
+msgid "and {more} more"
+msgstr "以及另外 {more} 項"
 
 msgid "Animals & Nature"
 msgstr "動物與自然"
@@ -4003,6 +4012,15 @@ msgstr "聯絡資訊"
 
 msgid "Contact Us"
 msgstr "聯絡我們"
+
+msgid "Container {name} is {detail}"
+msgstr "容器 {name} 狀態：{detail}"
+
+msgid "Container {name} is healthy again"
+msgstr "容器 {name} 已恢復正常"
+
+msgid "Container {name} stopped (exit {detail})"
+msgstr "容器 {name} 已停止（結束碼 {detail}）"
 
 msgid "Containers"
 msgstr "容器"
@@ -10306,6 +10324,9 @@ msgstr "通知此頻道中的所有人"
 msgid "Notify me about"
 msgstr "通知我"
 
+msgid "Notify me about server problems"
+msgstr "伺服器出問題時通知我"
+
 msgid "now"
 msgstr "剛剛"
 
@@ -11085,6 +11106,9 @@ msgstr "Organon 只取得此連接器請求的權限。你可以隨時中斷連�
 
 msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Organon 會使用你已連結的 GitHub 帳號讀取它。如果尚未連結，請在<0>設定 › 整合</0>中連結。"
+
+msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
+msgstr "Organon 會在背景每 5 分鐘讀取一次顯示的伺服器，並在伺服器離線、容器異常或停止、網頁伺服器停止以及恢復時通知你。"
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon 使用 GitHub CLI 複製儲存庫並建立拉取請求。你也可以稍後再設定。"
@@ -11970,6 +11994,9 @@ msgstr "透過私人網路上的螢幕共享，從另一台電腦存取這台 Ma
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "通過Organon中繼從任何地方連上這臺Mac，或啟動雲端工作區。可從任意客戶端連線。"
+
+msgid "Reachable again"
+msgstr "已恢復連線"
 
 msgid "React Native"
 msgstr "React Native"
@@ -16317,6 +16344,9 @@ msgstr "已取消發佈"
 msgid "Unpushed"
 msgstr "未推送"
 
+msgid "Unreachable: {reason}"
+msgstr "無法連線：{reason}"
+
 msgid "Unread"
 msgstr "未讀"
 
@@ -16854,6 +16884,9 @@ msgstr "網頁擷取"
 
 msgid "Web Search"
 msgstr "網頁搜尋"
+
+msgid "Web servers"
+msgstr "網頁伺服器"
 
 msgid "Webhook trigger not found"
 msgstr "未找到Webhook觸發器"

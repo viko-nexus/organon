@@ -940,6 +940,9 @@ msgstr "{name} đã thất bại"
 msgid "{name} finished"
 msgstr "{name} đã xong"
 
+msgid "{name} is {detail}"
+msgstr "{name} đang {detail}"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} là tích hợp sẵn nên không thể gỡ"
@@ -951,6 +954,9 @@ msgstr "{name} là tích hợp sẵn nên không thể thay thế"
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} chưa được thêm"
+
+msgid "{name} is running again"
+msgstr "{name} đã chạy lại"
 
 msgid "{name} is unchanged. If an agent was working, it may have been stopped."
 msgstr "{name} không thay đổi. Nếu agent đang làm việc, nó có thể đã bị dừng."
@@ -2102,6 +2108,9 @@ msgstr "Một khóa API OpenAI."
 
 msgid "An update is ready to install."
 msgstr "Đã có bản cập nhật sẵn sàng để cài đặt."
+
+msgid "and {more} more"
+msgstr "và {more} mục khác"
 
 msgid "Animals & Nature"
 msgstr "Động vật & Thiên nhiên"
@@ -4003,6 +4012,15 @@ msgstr "Thông tin liên hệ"
 
 msgid "Contact Us"
 msgstr "Liên hệ"
+
+msgid "Container {name} is {detail}"
+msgstr "Container {name} đang {detail}"
+
+msgid "Container {name} is healthy again"
+msgstr "Container {name} đã khỏe lại"
+
+msgid "Container {name} stopped (exit {detail})"
+msgstr "Container {name} đã dừng (mã thoát {detail})"
 
 msgid "Containers"
 msgstr "Container"
@@ -10306,6 +10324,9 @@ msgstr "Thông báo cho mọi người trong kênh này"
 msgid "Notify me about"
 msgstr "Thông báo cho tôi về"
 
+msgid "Notify me about server problems"
+msgstr "Thông báo cho tôi khi máy chủ gặp sự cố"
+
 msgid "now"
 msgstr "vừa xong"
 
@@ -11085,6 +11106,9 @@ msgstr "Organon chỉ nhận các quyền mà trình kết nối này yêu cầu
 
 msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Organon đọc kho này bằng tài khoản GitHub bạn đã kết nối. Nếu chưa kết nối, hãy kết nối trong <0>Cài đặt › Tích hợp</0>."
+
+msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
+msgstr "Organon sẽ đọc các máy chủ đang hiển thị mỗi 5 phút ở nền và thông báo cho bạn khi một máy chủ mất kết nối, một container lỗi hoặc dừng, hay một web server dừng, và khi nó hồi phục."
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon dùng GitHub CLI để sao chép kho mã và mở pull request. Bạn cũng có thể làm việc này sau."
@@ -11970,6 +11994,9 @@ msgstr "Truy cập máy Mac này từ máy tính khác bằng Chia sẻ màn hì
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Truy cập chiếc Mac này từ bất cứ đâu qua relay của Organon, hoặc khởi tạo workspace trên cloud. Kết nối từ mọi thiết bị."
+
+msgid "Reachable again"
+msgstr "Đã kết nối lại"
 
 msgid "React Native"
 msgstr "React Native"
@@ -16317,6 +16344,9 @@ msgstr "Đã hủy xuất bản"
 msgid "Unpushed"
 msgstr "Chưa push"
 
+msgid "Unreachable: {reason}"
+msgstr "Không kết nối được: {reason}"
+
 msgid "Unread"
 msgstr "Chưa đọc"
 
@@ -16854,6 +16884,9 @@ msgstr "Tải nội dung web"
 
 msgid "Web Search"
 msgstr "Tìm kiếm web"
+
+msgid "Web servers"
+msgstr "Web server"
 
 msgid "Webhook trigger not found"
 msgstr "Không tìm thấy webhook trigger"

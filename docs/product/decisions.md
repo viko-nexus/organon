@@ -1020,3 +1020,29 @@ di sidebar". Until now a server had to be typed into `~/.ssh/config` by hand.
 - **Evidence:** unit tests for the validation, the Host block, the Include line, removal and the
   file writer (in a temporary folder); a dev-app run that added and removed a test server on the
   real `~/.ssh`, after which the config was restored byte for byte.
+
+## D-50 · 2026-11-22 · Servers read in the background for alerts; Organon can open at login
+
+Asked for by the owner: "lanjut keduanya [alerts and nginx/Traefik] lalu tambahkan auto run /
+start saat OS start / restart di halaman setting".
+
+- **Background readings (changes the MVP rule "readings only while the page is open"):** while
+  Servers and **Notify me about server problems** are on (the latter on by default), the main
+  process reads the shown servers every 5 minutes, the first time 60 s after start. Each reading
+  also updates the page's data and the sidebar badge.
+- **Alerts on change only:** the first reading is a baseline. Then one notification per server
+  and reading lists what changed: offline after 3 failed readings in a row and back online, a
+  container that turns unhealthy or restarting and recovers, a running container that stops (with
+  its exit code), a web server unit that leaves or returns to active. Clicking it opens the
+  server. A state that holds raises nothing again.
+- **Web servers:** the reading asks systemd for nginx, apache2, httpd, caddy, traefik and haproxy
+  units (`systemctl show`, no sudo) and the page also lists containers whose image is a proxy
+  (traefik, nginx, caddy, haproxy, envoy, openresty, nginx-proxy-manager). A `failed` unit makes
+  the server Warning. The card shows only when the server has one.
+- **Open at login:** Settings › General › Open Organon at login uses Electron's
+  `app.setLoginItemSettings`; macOS is the source of truth (`getLoginItemSettings`), and a
+  "requires approval" status points the owner to System Settings › Login Items.
+- **Evidence:** unit tests for the alert rules, the monitor, the web parsing and the login-item
+  state; a dev-app run where the sidebar badge changed from a background reading without the
+  Servers page open, the Web servers card listed nginx or proxy containers on four real servers,
+  and Open at login switched on and off.

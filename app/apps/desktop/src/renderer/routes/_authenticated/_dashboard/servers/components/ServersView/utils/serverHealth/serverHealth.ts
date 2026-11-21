@@ -26,6 +26,9 @@ export function serverHealth(
 	);
 	if (highest >= CRITICAL_PERCENT) return "critical";
 	if (highest >= WARNING_PERCENT) return "warning";
+	if (result.reading.webServices?.some((unit) => unit.state === "failed")) {
+		return "warning";
+	}
 	// An exited container can be a finished job; only a failing one warns.
 	const containers = result.reading.containers;
 	if (

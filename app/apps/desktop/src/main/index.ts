@@ -84,7 +84,6 @@ import { menuEmitter } from "./lib/menu-events";
 import { initMessagesSessions } from "./lib/messages";
 import { allowRendererToReachDeviceHub } from "./lib/mobile-hub-origin";
 import { initNineRouter } from "./lib/nine-router";
-
 import {
 	adoptDesktopInstalls,
 	finishPendingOrganizationForget,
@@ -95,6 +94,7 @@ import { ensureProjectIconsDir, getProjectIconPath } from "./lib/project-icons";
 import { runQuitCleanup } from "./lib/quit-sequence";
 import { getKeepAwake } from "./lib/remote-access";
 import { startResourceJournal } from "./lib/resource-metrics/resource-journal";
+import { initServers } from "./lib/servers";
 import { stopPtyDaemons } from "./lib/stop-pty-daemons";
 import { stopMigratedV1SessionsOnBoot } from "./lib/terminal";
 import { readMigratedV1WorkspaceIds } from "./lib/terminal/stop-v1-sessions/migrated-v1-workspaces";
@@ -614,6 +614,7 @@ if (!gotTheLock) {
 				console.warn("[browser] could not clear its cache", error),
 			);
 		initMail();
+		initServers();
 		initNineRouter();
 		await loadWebviewBrowserExtension();
 		initBrowserExtensionHost();

@@ -16,6 +16,7 @@ const base: ServerReading = {
 		{ mount: "/data", type: "xfs", sizeKb: 10, usedKb: 9, percent: 91 },
 	],
 	containers: null,
+	webServices: null,
 };
 
 describe("readingSummary", () => {

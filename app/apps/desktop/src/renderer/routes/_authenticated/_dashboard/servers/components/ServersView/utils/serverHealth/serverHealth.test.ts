@@ -13,6 +13,7 @@ const reading = {
 	load: [0.1, 0.1, 0.1] as [number, number, number],
 	disks: [{ mount: "/", type: "ext4", sizeKb: 100, usedKb: 40, percent: 40 }],
 	containers: null,
+	webServices: null,
 };
 
 const container: ServerContainer = {
@@ -92,5 +93,16 @@ describe("serverHealth", () => {
 				withContainers([{ ...container, state: "restarting", health: null }]),
 			),
 		).toBe("warning");
+	});
+
+	test("warns when a web server unit has failed", () => {
+		const withWeb = (state: string) => ({
+			status: "ok" as const,
+			readAt: 0,
+			reading: { ...reading, webServices: [{ name: "nginx", state }] },
+		});
+		expect(serverHealth(withWeb("active"))).toBe("ok");
+		expect(serverHealth(withWeb("inactive"))).toBe("ok");
+		expect(serverHealth(withWeb("failed"))).toBe("warning");
 	});
 });
