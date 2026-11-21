@@ -20,6 +20,7 @@ import {
 import { AcpChatSetting } from "./components/AcpChatSetting";
 import { AgentSessionPlacementSetting } from "./components/AgentSessionPlacementSetting";
 import { ChatRetentionSetting } from "./components/ChatRetentionSetting";
+import { ClaudeInstructionsSetting } from "./components/ClaudeInstructionsSetting";
 import { GithubStarRow } from "./components/GithubStarRow";
 import { NineRouterSetting } from "./components/NineRouterSetting";
 
@@ -156,6 +157,11 @@ export function BehaviorSettings({ visibleItems }: BehaviorSettingsProps) {
 					SETTING_ITEM_ID.BEHAVIOR_CHAT_RETENTION,
 					visibleItems,
 				) && <ChatRetentionSetting />}
+
+				{isItemVisible(
+					SETTING_ITEM_ID.BEHAVIOR_CLAUDE_INSTRUCTIONS,
+					visibleItems,
+				) && <ClaudeInstructionsSetting />}
 
 				{isItemVisible(SETTING_ITEM_ID.BEHAVIOR_NINE_ROUTER, visibleItems) && (
 					<NineRouterSetting />

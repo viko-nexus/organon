@@ -41,6 +41,7 @@ import {
 	type ResolvedHostAgentConfig,
 	resolveHostAgentConfig,
 } from "../../../terminal-agents/agent-config";
+import { claudeInstructionArgs } from "../../../terminal-agents/claude-instructions";
 import { hasHarnessSession } from "../../../terminal-agents/harness-sessions";
 import { sendToAgent } from "../../../terminal-agents/send-to-agent";
 import type { HostServiceContext } from "../../../types";
@@ -467,10 +468,11 @@ export function buildTerminalAgentLaunch(
 		input.model,
 	);
 	const modeArgs = buildAgentModeArgs(launchPresetId, input.mode);
+	const instructionArgs = claudeInstructionArgs(db, launchPresetId);
 	const command = buildAgentCommandString(
 		config,
 		prompt,
-		[...modelArgs, ...effortArgs, ...modeArgs],
+		[...modelArgs, ...effortArgs, ...modeArgs, ...instructionArgs],
 		{
 			resumeSessionId: input.resumeSessionId,
 			forkSessionId: input.forkSessionId,

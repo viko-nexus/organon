@@ -146,6 +146,9 @@ export const hostSettings = sqliteTable("host_settings", {
 	// Days a chat with no activity is kept in chat.db. Null = the default
 	// (CHAT_RETENTION_DEFAULT_DAYS); 0 = keep forever.
 	chatRetentionDays: integer("chat_retention_days"),
+	// Text added to every Claude session Organon starts. Null = the default
+	// (DEFAULT_CLAUDE_INSTRUCTIONS); "" = none.
+	claudeInstructions: text("claude_instructions"),
 });
 
 export const pullRequests = sqliteTable(

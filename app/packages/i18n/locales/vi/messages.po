@@ -1756,6 +1756,9 @@ msgstr "Chỉ thêm vào khi khởi chạy kèm prompt, ví dụ <0>--</0>, <1>-
 msgid "Added to agent input"
 msgstr "Đã thêm vào ô nhập của agent"
 
+msgid "Added to every Claude session Organon starts, in a terminal or a chat, including 9Router and role agents. Claude outside Organon is not changed. Leave empty for none."
+msgstr "Được thêm vào mọi phiên Claude mà Organon khởi động, trong terminal hoặc chat, kể cả 9Router và các agent vai trò. Claude bên ngoài Organon không thay đổi. Để trống nếu không muốn thêm."
+
 msgid "Added to merge queue"
 msgstr "Đã thêm vào hàng đợi merge"
 
@@ -4666,6 +4669,9 @@ msgstr "Không thể lưu thay đổi"
 
 msgid "Couldn't save the Dev"
 msgstr "Không thể lưu Dev"
+
+msgid "Couldn't save the instructions for Claude"
+msgstr "Không thể lưu hướng dẫn cho Claude"
 
 msgid "Couldn't save the routine"
 msgstr "Không thể lưu quy trình"
@@ -7840,6 +7846,9 @@ msgstr "Cài Organon lên một máy bạn truy cập được bằng ssh, đăn
 
 msgid "Instructions"
 msgstr "Hướng dẫn"
+
+msgid "Instructions for Claude"
+msgstr "Hướng dẫn cho Claude"
 
 msgid "Integrations"
 msgstr "Tích hợp"
@@ -13096,6 +13105,9 @@ msgstr "Đã lưu {name}"
 
 msgid "Saved {name}, but its setup workspace could not start: {reason}"
 msgstr "Đã lưu {name}, nhưng không thể khởi động workspace thiết lập: {reason}"
+
+msgid "Saved for new Claude sessions"
+msgstr "Đã lưu cho các phiên Claude mới"
 
 msgid "Saved to Downloads"
 msgstr "Đã lưu vào Downloads"

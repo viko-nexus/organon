@@ -1756,6 +1756,9 @@ msgstr "Nur beim Start mit Prompt ergänzt, z. B. <0>--</0>, <1>--prompt</1>, <2
 msgid "Added to agent input"
 msgstr "Zur Agenten-Eingabe hinzugefügt"
 
+msgid "Added to every Claude session Organon starts, in a terminal or a chat, including 9Router and role agents. Claude outside Organon is not changed. Leave empty for none."
+msgstr "Wird jeder Claude-Sitzung hinzugefügt, die Organon startet, im Terminal oder im Chat, auch 9Router und Rollen-Agenten. Claude außerhalb von Organon bleibt unverändert. Leer lassen für keine."
+
 msgid "Added to merge queue"
 msgstr "Zur Merge-Warteschlange hinzugefügt"
 
@@ -4666,6 +4669,9 @@ msgstr "Die Änderung konnte nicht gespeichert werden"
 
 msgid "Couldn't save the Dev"
 msgstr "Der Dev konnte nicht gespeichert werden"
+
+msgid "Couldn't save the instructions for Claude"
+msgstr "Die Anweisungen für Claude konnten nicht gespeichert werden"
 
 msgid "Couldn't save the routine"
 msgstr "Die Routine konnte nicht gespeichert werden"
@@ -7840,6 +7846,9 @@ msgstr "Installiert Organon auf einem Rechner, den du per ssh erreichst, meldet 
 
 msgid "Instructions"
 msgstr "Anweisungen"
+
+msgid "Instructions for Claude"
+msgstr "Anweisungen für Claude"
 
 msgid "Integrations"
 msgstr "Integrationen"
@@ -13096,6 +13105,9 @@ msgstr "{name} gespeichert"
 
 msgid "Saved {name}, but its setup workspace could not start: {reason}"
 msgstr "{name} gespeichert, aber der Setup-Workspace konnte nicht starten: {reason}"
+
+msgid "Saved for new Claude sessions"
+msgstr "Für neue Claude-Sitzungen gespeichert"
 
 msgid "Saved to Downloads"
 msgstr "In Downloads gespeichert"

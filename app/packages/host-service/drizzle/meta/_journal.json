@@ -295,6 +295,13 @@
       "when": 1795253765120,
       "tag": "0041_add_chat_retention_days",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "6",
+      "when": 1795257350702,
+      "tag": "0042_add_claude_instructions",
+      "breakpoints": true
     }
   ]
 }

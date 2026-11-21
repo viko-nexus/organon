@@ -1756,6 +1756,9 @@ msgstr "Добавляются только при запуске с промп�
 msgid "Added to agent input"
 msgstr "Добавлено в поле ввода агента"
 
+msgid "Added to every Claude session Organon starts, in a terminal or a chat, including 9Router and role agents. Claude outside Organon is not changed. Leave empty for none."
+msgstr "Добавляется в каждую сессию Claude, которую запускает Organon, в терминале или чате, включая 9Router и агентов с ролями. Claude вне Organon не меняется. Оставьте пустым, чтобы ничего не добавлять."
+
 msgid "Added to merge queue"
 msgstr "Добавлено в очередь объединения"
 
@@ -4666,6 +4669,9 @@ msgstr "Не удалось сохранить изменение"
 
 msgid "Couldn't save the Dev"
 msgstr "Не удалось сохранить Dev"
+
+msgid "Couldn't save the instructions for Claude"
+msgstr "Не удалось сохранить инструкции для Claude"
 
 msgid "Couldn't save the routine"
 msgstr "Не удалось сохранить рутину"
@@ -7840,6 +7846,9 @@ msgstr "Устанавливает Organon на машину, доступную
 
 msgid "Instructions"
 msgstr "Инструкции"
+
+msgid "Instructions for Claude"
+msgstr "Инструкции для Claude"
 
 msgid "Integrations"
 msgstr "Интеграции"
@@ -13096,6 +13105,9 @@ msgstr "{name} сохранено"
 
 msgid "Saved {name}, but its setup workspace could not start: {reason}"
 msgstr "{name} сохранено, но не удалось запустить рабочее пространство для настройки: {reason}"
+
+msgid "Saved for new Claude sessions"
+msgstr "Сохранено для новых сессий Claude"
 
 msgid "Saved to Downloads"
 msgstr "Сохранено в «Загрузки»"

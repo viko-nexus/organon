@@ -1756,6 +1756,9 @@ msgstr "Yalnızca istemle başlatılırken eklenir, örn. <0>--</0>, <1>--prompt
 msgid "Added to agent input"
 msgstr "Ajan girişine eklendi"
 
+msgid "Added to every Claude session Organon starts, in a terminal or a chat, including 9Router and role agents. Claude outside Organon is not changed. Leave empty for none."
+msgstr "Organon’un başlattığı her Claude oturumuna, terminalde veya sohbette, 9Router ve rol ajanları dahil eklenir. Organon dışındaki Claude değişmez. Hiçbiri için boş bırakın."
+
 msgid "Added to merge queue"
 msgstr "Birleştirme kuyruğuna eklendi"
 
@@ -4666,6 +4669,9 @@ msgstr "Değişiklik kaydedilemedi"
 
 msgid "Couldn't save the Dev"
 msgstr "Dev kaydedilemedi"
+
+msgid "Couldn't save the instructions for Claude"
+msgstr "Claude talimatları kaydedilemedi"
 
 msgid "Couldn't save the routine"
 msgstr "Rutin kaydedilemedi"
@@ -7840,6 +7846,9 @@ msgstr "ssh ile erişebildiğin bir makineye Organon'i kurar, Organon'de hesabı
 
 msgid "Instructions"
 msgstr "Yönergeler"
+
+msgid "Instructions for Claude"
+msgstr "Claude için talimatlar"
 
 msgid "Integrations"
 msgstr "Entegrasyonlar"
@@ -13096,6 +13105,9 @@ msgstr "{name} kaydedildi"
 
 msgid "Saved {name}, but its setup workspace could not start: {reason}"
 msgstr "{name} kaydedildi, ancak kurulum çalışma alanı başlatılamadı: {reason}"
+
+msgid "Saved for new Claude sessions"
+msgstr "Yeni Claude oturumları için kaydedildi"
 
 msgid "Saved to Downloads"
 msgstr "İndirilenler klasörüne kaydedildi"

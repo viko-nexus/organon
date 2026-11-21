@@ -44,6 +44,7 @@ export const SETTING_ITEM_ID = {
 	BEHAVIOR_ACP_CHAT: "behavior-acp-chat",
 	BEHAVIOR_CHAT_RETENTION: "behavior-chat-retention",
 	BEHAVIOR_NINE_ROUTER: "behavior-nine-router",
+	BEHAVIOR_CLAUDE_INSTRUCTIONS: "behavior-claude-instructions",
 	BEHAVIOR_CHANGES_OPEN_TARGET: "behavior-changes-open-target",
 	BEHAVIOR_RESOURCE_MONITOR: "behavior-resource-monitor",
 	BEHAVIOR_DICTATION: "behavior-dictation",
@@ -773,6 +774,22 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"storage",
 			"months",
 			"days",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_CLAUDE_INSTRUCTIONS,
+		section: "behavior",
+		title: "Instructions for Claude",
+		description:
+			"Added to every Claude session Organon starts, in a terminal or a chat, including 9Router and role agents. Claude outside Organon is not changed. Leave empty for none.",
+		keywords: [
+			"claude",
+			"persona",
+			"instructions",
+			"system prompt",
+			"style",
+			"answers",
+			"rules",
 		],
 	},
 	{

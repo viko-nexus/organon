@@ -1756,6 +1756,9 @@ msgstr "プロンプト付きで起動するときのみ追加されます、例
 msgid "Added to agent input"
 msgstr "エージェントの入力欄に追加しました"
 
+msgid "Added to every Claude session Organon starts, in a terminal or a chat, including 9Router and role agents. Claude outside Organon is not changed. Leave empty for none."
+msgstr "Organonが起動するすべてのClaudeセッション（ターミナルとチャット、9Routerとロールエージェントを含む）に追加されます。Organon外のClaudeは変わりません。不要なら空のままにします。"
+
 msgid "Added to merge queue"
 msgstr "マージキューに追加しました"
 
@@ -4666,6 +4669,9 @@ msgstr "変更を保存できませんでした"
 
 msgid "Couldn't save the Dev"
 msgstr "Devを保存できませんでした"
+
+msgid "Couldn't save the instructions for Claude"
+msgstr "Claudeへの指示を保存できませんでした"
 
 msgid "Couldn't save the routine"
 msgstr "ルーティンを保存できませんでした"
@@ -7840,6 +7846,9 @@ msgstr "ssh で接続できるマシンに Organon をインストールし、Or
 
 msgid "Instructions"
 msgstr "指示"
+
+msgid "Instructions for Claude"
+msgstr "Claudeへの指示"
 
 msgid "Integrations"
 msgstr "連携"
@@ -13096,6 +13105,9 @@ msgstr "{name} を保存しました"
 
 msgid "Saved {name}, but its setup workspace could not start: {reason}"
 msgstr "{name} を保存しましたが、セットアップ用ワークスペースを開始できませんでした: {reason}"
+
+msgid "Saved for new Claude sessions"
+msgstr "新しいClaudeセッション用に保存しました"
 
 msgid "Saved to Downloads"
 msgstr "ダウンロードフォルダに保存しました"

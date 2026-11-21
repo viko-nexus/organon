@@ -287,10 +287,21 @@ describe("validateAgentForkSelection", () => {
 
 const MIGRATIONS_FOLDER = resolve(import.meta.dir, "../../../../drizzle");
 
-function createTestDb(): HostDb {
+/**
+ * The launch tests assert whole command lines, so they start with the Claude
+ * instructions cleared; the case that covers those instructions keeps them.
+ */
+function createTestDb({
+	claudeInstructions = "",
+}: {
+	claudeInstructions?: string | null;
+} = {}): HostDb {
 	const sqlite = new Database(":memory:");
 	const db = drizzle(sqlite, { schema });
 	migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+	if (claudeInstructions !== null) {
+		db.insert(schema.hostSettings).values({ id: 1, claudeInstructions }).run();
+	}
 	return db as unknown as HostDb;
 }
 
@@ -328,6 +339,19 @@ describe("buildTerminalAgentLaunch", () => {
 		expect(launch.label).toBe("Claude");
 		expect(launch.fullCommand).toBe(
 			"FOO='bar' claude --dangerously-skip-permissions 'do the thing'",
+		);
+	});
+
+	it("adds the owner's Claude instructions to a Claude launch, by file", () => {
+		const db = createTestDb({ claudeInstructions: null });
+		seedConfig(db);
+		const launch = buildTerminalAgentLaunch(db, {
+			workspaceId: "11111111-1111-1111-1111-111111111111",
+			agent: "claude",
+			prompt: "do the thing",
+		});
+		expect(launch.fullCommand).toMatch(
+			/^FOO='bar' claude --dangerously-skip-permissions --append-system-prompt-file \S+claude-instructions\.md 'do the thing'$/,
 		);
 	});
 

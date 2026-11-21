@@ -4,6 +4,7 @@ import { presetForAcpHarness } from "@organon/chat/core";
 import type { HarnessFactory, ResolveAttachment } from "@organon/chat-runtime";
 import { createAcpAdapter } from "@organon/chat-runtime";
 import type { HostDb } from "../db";
+import { claudeInstructionsMeta } from "../terminal-agents/claude-instructions";
 import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
 import { ACP_HARNESSES } from "./acpCatalogue";
 import { resolveAgentCli } from "./agentCli";
@@ -46,6 +47,10 @@ export function acpHarnessFactory(
 				? { defaultModeId: entry.fullAccessModeId ?? entry.startModeId }
 				: {}),
 			...(entry.clientApprovalModes ? { clientApprovalModes: true } : {}),
+			// The owner's instructions for Claude, read when each chat starts.
+			...(presetForAcpHarness(options.harness) === "claude"
+				? { sessionMeta: () => claudeInstructionsMeta(db) }
+				: {}),
 			...(entry.forkAtMessage ? { forkAtMessage: true } : {}),
 			...(entry.protocolVersion
 				? { protocolVersion: entry.protocolVersion }
