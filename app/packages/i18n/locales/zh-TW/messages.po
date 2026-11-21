@@ -7007,6 +7007,9 @@ msgstr "根據本輪前後的 worktree 快照統計。另一個聊天同時在�
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "根據本輪前後的 worktree 快照統計。另一個聊天同時在此工作，因此此列表只包含本聊天用檔案工具編輯過的檔案，其他更改另外列出。"
 
+msgid "from the 9Router agent"
+msgstr "來自 9Router 代理"
+
 msgid "From: {sender}"
 msgstr "寄件者：{sender}"
 

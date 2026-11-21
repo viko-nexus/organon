@@ -878,8 +878,12 @@ nothing for it. The owner chose both a dashboard link (A) and the quota itself (
 remove the leaderboard card rather than point it at a GitHub repo, since Organon is private and
 its star buttons are turned off.
 
-- **Server:** Usage › 9Router has a server setting: an address (default this Mac's
-  `http://127.0.0.1:20128`) and the dashboard password.
+- **Server:** Usage › 9Router has a server setting: an address and the dashboard password.
+  - The address follows the `ANTHROPIC_BASE_URL` in the 9Router agent's command, so the server
+    is set in one place. Without that agent it is this Mac's `http://127.0.0.1:20128`.
+  - An address typed in the dialog wins over the agent's. Saving the agent's own address, or this
+    Mac's, keeps Usage following the agent. Changed the same day after the owner found Usage
+    still on `127.0.0.1` while the agent used the server.
   - The password is encrypted with the OS keychain key (`nine-router-secrets.json`, the same
     scheme as mail passwords). It is stored per address, so it is only sent to the server it was
     saved for.

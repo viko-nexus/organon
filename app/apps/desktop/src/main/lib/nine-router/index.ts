@@ -83,7 +83,5 @@ export const nineRouterPasswords = createMailSecrets({
 
 export const nineRouterUsage = createNineRouterUsageReader({
 	fetch: (url, init) => fetch(url, init),
-	serverUrl: () => appState.data.nineRouterState.serverUrl,
-	password: () =>
-		nineRouterPasswords.get(appState.data.nineRouterState.serverUrl),
+	password: (serverUrl) => nineRouterPasswords.get(serverUrl),
 });

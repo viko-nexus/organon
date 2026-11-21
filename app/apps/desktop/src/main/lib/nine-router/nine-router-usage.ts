@@ -35,11 +35,12 @@ function needsLogin(reply: Reply): boolean {
 
 export function createNineRouterUsageReader(options: {
 	fetch: (url: string, init?: RequestInit) => Promise<Response>;
-	serverUrl: () => string;
-	password: () => Promise<string | null>;
+	/** The password saved for this address only, or null. */
+	password: (serverUrl: string) => Promise<string | null>;
 	now?: () => number;
 }) {
 	const now = options.now ?? Date.now;
+	let serverUrl = "";
 	let cookie: string | null = null;
 	let rejectedPassword: string | null = null;
 	let lockedUntil = 0;
@@ -52,7 +53,7 @@ export function createNineRouterUsageReader(options: {
 		const headers: Record<string, string> = {};
 		if (cookie) headers.cookie = cookie;
 		if (init.body !== undefined) headers["content-type"] = "application/json";
-		const response = await options.fetch(`${options.serverUrl()}${path}`, {
+		const response = await options.fetch(`${serverUrl}${path}`, {
 			method: init.method ?? "GET",
 			headers,
 			body: init.body === undefined ? undefined : JSON.stringify(init.body),
@@ -81,7 +82,7 @@ export function createNineRouterUsageReader(options: {
 	async function login(): Promise<NineRouterUsageResult | null> {
 		const locked = lockout();
 		if (locked) return locked;
-		const password = await options.password();
+		const password = await options.password(serverUrl);
 		if (!password) return { state: "no_password" };
 		if (password === rejectedPassword) return { state: "wrong_password" };
 		const reply = await request("/api/auth/login", {
@@ -146,9 +147,23 @@ export function createNineRouterUsageReader(options: {
 		return { state: "ok", accounts, readAt: now() };
 	}
 
+	function reset() {
+		cookie = null;
+		rejectedPassword = null;
+		lockedUntil = 0;
+		cached = null;
+	}
+
 	return {
-		async read({ force = false }: { force?: boolean } = {}) {
-			if (cached && !force && now() - cached.readAt < CACHE_MS) return cached;
+		async read(input: { serverUrl: string; force?: boolean }) {
+			// A session, a rejected password and a lockout belong to one server.
+			if (input.serverUrl !== serverUrl) {
+				reset();
+				serverUrl = input.serverUrl;
+			}
+			if (cached && !input.force && now() - cached.readAt < CACHE_MS) {
+				return cached;
+			}
 			let result: NineRouterUsageResult;
 			try {
 				result = await readAccounts();
@@ -163,11 +178,6 @@ export function createNineRouterUsageReader(options: {
 		},
 
 		/** Forget the session and past failures after the settings change. */
-		reset() {
-			cookie = null;
-			rejectedPassword = null;
-			lockedUntil = 0;
-			cached = null;
-		},
+		reset,
 	};
 }

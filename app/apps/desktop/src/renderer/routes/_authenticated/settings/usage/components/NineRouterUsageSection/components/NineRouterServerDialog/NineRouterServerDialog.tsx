@@ -19,10 +19,13 @@ export function NineRouterServerDialog({
 	open,
 	onOpenChange,
 	server,
+	agentUrl,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	server: { url: string; hasPassword: boolean } | undefined;
+	/** The 9Router agent's address; saving it keeps Usage following the agent. */
+	agentUrl: string | null;
 }) {
 	const { t } = useLingui();
 	const utils = electronTrpc.useUtils();
@@ -53,7 +56,7 @@ export function NineRouterServerDialog({
 					className="flex flex-col gap-4"
 					onSubmit={(event) => {
 						event.preventDefault();
-						setServer.mutate({ url, password });
+						setServer.mutate({ url, password, agentUrl });
 					}}
 				>
 					<DialogHeader>

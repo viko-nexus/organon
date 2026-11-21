@@ -126,6 +126,23 @@ export function normalizeNineRouterServerUrl(raw: string): string | null {
 	}
 }
 
+/**
+ * The 9Router server the "9Router" agent sends Claude Code to, from the
+ * ANTHROPIC_BASE_URL in its command.
+ */
+export function nineRouterAgentServerUrl(
+	configs: ReadonlyArray<{ label: string; env: Record<string, string> }>,
+): string | null {
+	for (const config of configs) {
+		if (!/9\s*router/i.test(config.label)) continue;
+		const url = normalizeNineRouterServerUrl(
+			config.env.ANTHROPIC_BASE_URL ?? "",
+		);
+		if (url) return url;
+	}
+	return null;
+}
+
 export function nineRouterDashboardUrl(serverUrl: string): string {
 	return `${serverUrl}/dashboard`;
 }

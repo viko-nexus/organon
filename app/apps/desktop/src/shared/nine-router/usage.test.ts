@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+	nineRouterAgentServerUrl,
 	nineRouterDashboardUrl,
 	normalizeNineRouterServerUrl,
 	parseNineRouterConnections,
@@ -148,5 +149,35 @@ describe("9Router server address", () => {
 		expect(nineRouterDashboardUrl("https://9r.example.com")).toBe(
 			"https://9r.example.com/dashboard",
 		);
+	});
+});
+
+describe("nineRouterAgentServerUrl", () => {
+	test("reads the address the 9Router agent sends Claude Code to", () => {
+		expect(
+			nineRouterAgentServerUrl([
+				{ label: "Claude", env: {} },
+				{
+					label: "9Router",
+					env: {
+						ANTHROPIC_BASE_URL: "https://9r.example.com/",
+						ANTHROPIC_AUTH_TOKEN: "sk-test",
+					},
+				},
+			]),
+		).toBe("https://9r.example.com");
+	});
+
+	test("ignores other agents and addresses that are not web addresses", () => {
+		expect(
+			nineRouterAgentServerUrl([
+				{
+					label: "Claude",
+					env: { ANTHROPIC_BASE_URL: "https://proxy.example.com" },
+				},
+				{ label: "9Router", env: { ANTHROPIC_BASE_URL: "not a url" } },
+			]),
+		).toBeNull();
+		expect(nineRouterAgentServerUrl([])).toBeNull();
 	});
 });

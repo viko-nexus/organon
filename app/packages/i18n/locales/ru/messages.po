@@ -7007,6 +7007,9 @@ msgstr "По снимкам worktree до и после этого хода. О�
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "По снимкам worktree до и после этого хода. Одновременно здесь работал другой чат, поэтому в этом списке только файлы, которые этот чат изменил своими инструментами для файлов. Остальные изменения показаны отдельно."
 
+msgid "from the 9Router agent"
+msgstr "из агента 9Router"
+
 msgid "From: {sender}"
 msgstr "От: {sender}"
 

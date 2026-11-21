@@ -23,14 +23,17 @@ export interface NineRouterSettings {
 	autoStart: boolean;
 	/** The 9Router provider was added once; a removed one is not added again. */
 	providerAdded: boolean;
-	/** The 9Router whose dashboard and quota Usage shows: this Mac's, or a server. */
-	serverUrl: string;
+	/**
+	 * The 9Router server Usage reads, when the owner chose one. Null follows
+	 * the 9Router agent's address, else this Mac's 9Router.
+	 */
+	serverUrl: string | null;
 }
 
 export const DEFAULT_NINE_ROUTER_SETTINGS: NineRouterSettings = Object.freeze({
 	autoStart: true,
 	providerAdded: false,
-	serverUrl: NINE_ROUTER_URL,
+	serverUrl: null,
 });
 
 export function normalizeNineRouterSettings(raw: unknown): NineRouterSettings {
@@ -43,11 +46,24 @@ export function normalizeNineRouterSettings(raw: unknown): NineRouterSettings {
 				? value.autoStart
 				: DEFAULT_NINE_ROUTER_SETTINGS.autoStart,
 		providerAdded: value.providerAdded === true,
-		serverUrl:
-			(typeof value.serverUrl === "string" &&
-				normalizeNineRouterServerUrl(value.serverUrl)) ||
-			DEFAULT_NINE_ROUTER_SETTINGS.serverUrl,
+		serverUrl: chosenServerUrl(value.serverUrl),
 	};
+}
+
+/** A chosen address; this Mac's own is the same as none chosen. */
+export function chosenServerUrl(raw: unknown): string | null {
+	const url =
+		typeof raw === "string" ? normalizeNineRouterServerUrl(raw) : null;
+	return url && url !== NINE_ROUTER_URL ? url : null;
+}
+
+export function resolveNineRouterServerUrl(
+	saved: string | null,
+	agentUrl: string | null,
+): { url: string; source: "saved" | "agent" | "local" } {
+	if (saved) return { url: saved, source: "saved" };
+	if (agentUrl) return { url: agentUrl, source: "agent" };
+	return { url: NINE_ROUTER_URL, source: "local" };
 }
 
 /**
