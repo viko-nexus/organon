@@ -1,3 +1,5 @@
+import { AGENT_CLI_INSTALL_COMMANDS } from "@organon/shared/agent-cli-install";
+
 type AcpTranslator =
 	| {
 			adapter: string;
@@ -38,7 +40,7 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		// supported and turns end differently. Chat is built and tested on v1.
 		adapterEnv: { CLAUDE_AGENT_ACP_PROTOCOL: "v1" },
 		protocolVersion: 1,
-		upgrade: "npm i -g @anthropic-ai/claude-code@latest",
+		upgrade: AGENT_CLI_INSTALL_COMMANDS.claude,
 		fullAccessModeId: "bypassPermissions",
 		forkAtMessage: true,
 		note: "2.1.226 verified against adapter 0.85.0: session/new returns the same modes and configOptions as 2.1.286. Adapter 0.107.0 verified with 2.1.226 and 2.1.311: a background subagent ends the turn at its reply, the follow-up arrives as a `turn` async task, and steering is advertised.",
@@ -50,7 +52,7 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		minVersion: "0.160.0",
 		adapter: "@agentclientprotocol/codex-acp",
 		executableEnv: "CODEX_PATH",
-		upgrade: "npm i -g @openai/codex@latest",
+		upgrade: AGENT_CLI_INSTALL_COMMANDS.codex,
 		fullAccessModeId: "agent-full-access",
 		forkAtMessage: true,
 		note: "Conservative: the adapter drives `codex app-server`, and the release that introduced it is not pinned. The native codex adapter's MIN_CODEX_VERSION is 0.143.0, so this floor is probably lowerable once app-server is verified against an older build.",
@@ -60,7 +62,7 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		binary: "gemini",
 		args: ["--acp"],
 		minVersion: "0.62.0",
-		upgrade: "npm i -g @google/gemini-cli@latest",
+		upgrade: AGENT_CLI_INSTALL_COMMANDS.gemini,
 		note: "Conservative. `--acp` replaced `--experimental-acp`, and the rename release is not pinned beyond being above 0.20.0, which defined only the experimental spelling. Sending `--acp` to a CLI that predates it prints usage and exits 0, which reads as a crash, so the floor errs high.",
 	},
 	"opencode-acp": {
@@ -68,7 +70,7 @@ export const ACP_HARNESSES: Record<string, AcpHarness> = {
 		binary: "opencode",
 		args: ["acp"],
 		minVersion: "1.15.5",
-		upgrade: "npm i -g opencode-ai@latest",
+		upgrade: AGENT_CLI_INSTALL_COMMANDS.opencode,
 		note: "1.15.5 verified: initialize reports OpenCode 1.15.5 and session/new returns a session with model options.",
 	},
 	"pi-acp": {
