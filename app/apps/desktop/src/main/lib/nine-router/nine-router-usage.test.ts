@@ -106,12 +106,16 @@ function reader(
 	password: string | null,
 	now = { value: 0 },
 ) {
-	return createNineRouterUsageReader({
+	const usage = createNineRouterUsageReader({
 		fetch: server.fetch,
-		serverUrl: () => SERVER,
 		password: async () => password,
 		now: () => now.value,
 	});
+	return {
+		read: (options: { force?: boolean } = {}) =>
+			usage.read({ ...options, serverUrl: SERVER }),
+		reset: usage.reset,
+	};
 }
 
 describe("9Router usage reader", () => {
@@ -245,13 +249,37 @@ describe("9Router usage reader", () => {
 		let password = "wrong";
 		const usage = createNineRouterUsageReader({
 			fetch: server.fetch,
-			serverUrl: () => SERVER,
 			password: async () => password,
 			now: () => 0,
 		});
-		expect((await usage.read()).state).toBe("wrong_password");
+		expect((await usage.read({ serverUrl: SERVER })).state).toBe(
+			"wrong_password",
+		);
 		password = "secret";
 		usage.reset();
-		expect((await usage.read()).state).toBe("ok");
+		expect((await usage.read({ serverUrl: SERVER })).state).toBe("ok");
+	});
+
+	test("sends each address only the password saved for it", async () => {
+		const server = fakeServer({ password: "secret" });
+		const asked: string[] = [];
+		const usage = createNineRouterUsageReader({
+			fetch: server.fetch,
+			password: async (url) => {
+				asked.push(url);
+				return url === SERVER ? "secret" : null;
+			},
+			now: () => 0,
+		});
+		expect((await usage.read({ serverUrl: SERVER })).state).toBe("ok");
+		const other = "https://other.example.com";
+		expect(await usage.read({ serverUrl: other })).toEqual({
+			state: "no_password",
+		});
+		expect(asked).toEqual([SERVER, other]);
+		const logins = server.calls.filter(
+			(call) => call.path === "/api/auth/login",
+		);
+		expect(logins).toHaveLength(1);
 	});
 });

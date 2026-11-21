@@ -7007,6 +7007,9 @@ msgstr "Da snapshot del worktree prima e dopo questo turno. Un'altra chat ha lav
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "Da snapshot del worktree prima e dopo questo turno. Un'altra chat ha lavorato qui nello stesso momento, quindi questo elenco contiene solo i file che questa chat ha modificato con i suoi strumenti per i file. Le altre modifiche sono elencate a parte."
 
+msgid "from the 9Router agent"
+msgstr "dall'agente 9Router"
+
 msgid "From: {sender}"
 msgstr "Da: {sender}"
 

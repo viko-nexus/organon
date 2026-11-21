@@ -3,9 +3,12 @@ import { Button } from "@organon/ui/button";
 import { cn } from "@organon/ui/utils";
 import { useState } from "react";
 import { LuRefreshCw, LuSettings2 } from "react-icons/lu";
+import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import {
 	type NineRouterUsageResult,
+	nineRouterAgentServerUrl,
 	nineRouterDashboardUrl,
 } from "shared/nine-router";
 import { NineRouterAccountCard } from "./components/NineRouterAccountCard";
@@ -24,8 +27,14 @@ export function NineRouterUsageSection({
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const [isRefreshing, setIsRefreshing] = useState(false);
 	const utils = electronTrpc.useUtils();
+	const { activeHostUrl } = useLocalHostService();
+	const { data: agentConfigs } = useV2AgentConfigs(activeHostUrl);
+	// Usage follows the 9Router agent's address until another is chosen.
+	const agentUrl = nineRouterAgentServerUrl(agentConfigs ?? []);
 	const { data: status } = electronTrpc.nineRouter.status.useQuery();
-	const { data: server } = electronTrpc.nineRouter.server.useQuery();
+	const { data: server } = electronTrpc.nineRouter.server.useQuery({
+		agentUrl,
+	});
 	const visible = showNineRouterUsage(
 		status && {
 			installed: status.installed,
@@ -33,18 +42,21 @@ export function NineRouterUsageSection({
 		},
 		server,
 	);
-	const usage = electronTrpc.nineRouter.usage.useQuery(undefined, {
-		enabled: visible,
-		refetchInterval: USAGE_REFETCH_INTERVAL_MS,
-	});
+	const usage = electronTrpc.nineRouter.usage.useQuery(
+		{ agentUrl },
+		{
+			enabled: visible,
+			refetchInterval: USAGE_REFETCH_INTERVAL_MS,
+		},
+	);
 	const openUrl = electronTrpc.external.openUrl.useMutation();
 	if (!visible || !server) return null;
 
 	const refresh = () => {
 		setIsRefreshing(true);
 		void utils.nineRouter.usage
-			.fetch({ force: true })
-			.then((result) => utils.nineRouter.usage.setData(undefined, result))
+			.fetch({ agentUrl, force: true })
+			.then((result) => utils.nineRouter.usage.setData({ agentUrl }, result))
 			.catch(() => {})
 			.finally(() => setIsRefreshing(false));
 	};
@@ -55,6 +67,12 @@ export function NineRouterUsageSection({
 				<span className="text-xs font-medium">9Router</span>
 				<span className="truncate text-[10px] text-muted-foreground">
 					{server.url}
+					{server.source === "agent" && (
+						<>
+							{" · "}
+							<Trans>from the 9Router agent</Trans>
+						</>
+					)}
 				</span>
 				<div className="ml-auto flex items-center gap-0.5">
 					<Button
@@ -101,6 +119,7 @@ export function NineRouterUsageSection({
 				open={isDialogOpen}
 				onOpenChange={setIsDialogOpen}
 				server={server}
+				agentUrl={agentUrl}
 			/>
 		</section>
 	);

@@ -7007,6 +7007,9 @@ msgstr "Na podstawie migawek worktree przed tą turą i po niej. W tym samym cza
 msgid "From snapshots of the worktree before and after this turn. Another chat worked here at the same time, so this list has only the files this chat edited with its file tools. Other changes are listed apart."
 msgstr "Na podstawie migawek worktree przed tą turą i po niej. W tym samym czasie pracował tu inny czat, więc ta lista zawiera tylko pliki, które ten czat edytował swoimi narzędziami do plików. Pozostałe zmiany są wymienione osobno."
 
+msgid "from the 9Router agent"
+msgstr "z agenta 9Router"
+
 msgid "From: {sender}"
 msgstr "Od: {sender}"
 

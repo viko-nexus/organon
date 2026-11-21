@@ -6,6 +6,7 @@ import {
 	NINE_ROUTER_URL,
 	nineRouterProviderConfig,
 	normalizeNineRouterSettings,
+	resolveNineRouterServerUrl,
 } from "./nine-router";
 
 describe("9Router", () => {
@@ -45,7 +46,7 @@ describe("9Router", () => {
 		expect(normalizeNineRouterSettings(undefined)).toEqual({
 			autoStart: true,
 			providerAdded: false,
-			serverUrl: "http://127.0.0.1:20128",
+			serverUrl: null,
 		});
 		expect(
 			normalizeNineRouterSettings({
@@ -63,7 +64,31 @@ describe("9Router", () => {
 		).toEqual({
 			autoStart: true,
 			providerAdded: false,
-			serverUrl: "http://127.0.0.1:20128",
+			serverUrl: null,
+		});
+		// The local address is what "not chosen" was saved as before.
+		expect(
+			normalizeNineRouterSettings({ serverUrl: "http://127.0.0.1:20128" })
+				.serverUrl,
+		).toBeNull();
+	});
+
+	test("Usage reads the chosen server, else the 9Router agent's, else this Mac's", () => {
+		expect(
+			resolveNineRouterServerUrl(
+				"https://chosen.example.com",
+				"https://agent.example.com",
+			),
+		).toEqual({ url: "https://chosen.example.com", source: "saved" });
+		expect(
+			resolveNineRouterServerUrl(null, "https://agent.example.com"),
+		).toEqual({
+			url: "https://agent.example.com",
+			source: "agent",
+		});
+		expect(resolveNineRouterServerUrl(null, null)).toEqual({
+			url: "http://127.0.0.1:20128",
+			source: "local",
 		});
 	});
 });
