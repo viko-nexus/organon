@@ -7,6 +7,7 @@
 | [plan/phase-3-remote-access.md](plan/phase-3-remote-access.md) | Phase 3, built 2026-11-18 in [#8](https://github.com/viko-nexus/organon/pull/8): Screen Sharing over Cloudflare Mesh or Tailscale (D-19). |
 | [plan/phase-2-local-automations.md](plan/phase-2-local-automations.md) | Phase 2, done 2026-11-18: scheduled agent runs stored and run on this laptop (D-18). |
 | [plan/phase-4-role-agents.md](plan/phase-4-role-agents.md) | Phase 4, set up 2026-11-18 in [#9](https://github.com/viko-nexus/organon/pull/9): five Claude Code role agents with per-role permission rules (D-20), in a one-week trial. |
+| [plan/servers-monitor.md](plan/servers-monitor.md) | Proposed 2026-11-21, not started: agentless VPS and container monitoring over this Mac's SSH. |
 | [product/decisions.md](product/decisions.md) | Decision log with date, reason and evidence. |
 | [product/naming.md](product/naming.md) | Why "Organon", the names we checked, and the risk that comes with it. |
 | [brand/README.md](brand/README.md) | The lyre logo: SVG sources, macOS icon, stamp, colours and rules. |
