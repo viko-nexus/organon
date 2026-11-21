@@ -5074,6 +5074,9 @@ msgstr "创建者：{0}"
 msgid "Credentials stay on the server"
 msgstr "凭据保留在服务器上"
 
+msgid "critical"
+msgstr "严重"
+
 msgid "Critical"
 msgstr "严重"
 
@@ -5648,6 +5651,12 @@ msgstr "发现并连接你网络中的开发服务器。"
 
 msgid "Disk"
 msgstr "磁盘"
+
+msgid "Disk {name} at {percent}% ({level})"
+msgstr "磁盘 {name} 已达 {percent}%（{level}）"
+
+msgid "Disk {name} back to {percent}%"
+msgstr "磁盘 {name} 已回落到 {percent}%"
 
 msgid "Disk version"
 msgstr "磁盘版本"
@@ -11974,6 +11983,12 @@ msgstr "引用的邮件，将添加在你的消息下方"
 msgid "RAM"
 msgstr "内存"
 
+msgid "RAM at {percent}% ({level})"
+msgstr "内存已达 {percent}%（{level}）"
+
+msgid "RAM back to {percent}%"
+msgstr "内存已回落到 {percent}%"
+
 msgid "Random icon"
 msgstr "随机图标"
 
@@ -16836,6 +16851,9 @@ msgstr "正在唤醒工作区"
 
 msgid "Warn before closing a running terminal"
 msgstr "关闭正在运行的终端前发出警告"
+
+msgid "warning"
+msgstr "警告"
 
 msgid "Warning"
 msgstr "警告"

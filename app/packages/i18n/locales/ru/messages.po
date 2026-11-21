@@ -5074,6 +5074,9 @@ msgstr "Автор: {0}"
 msgid "Credentials stay on the server"
 msgstr "Учётные данные остаются на сервере"
 
+msgid "critical"
+msgstr "критично"
+
 msgid "Critical"
 msgstr "Критично"
 
@@ -5648,6 +5651,12 @@ msgstr "Находить серверы разработки в вашей се�
 
 msgid "Disk"
 msgstr "Диск"
+
+msgid "Disk {name} at {percent}% ({level})"
+msgstr "Диск {name}: {percent}% ({level})"
+
+msgid "Disk {name} back to {percent}%"
+msgstr "Диск {name} снова {percent}%"
 
 msgid "Disk version"
 msgstr "Версия на диске"
@@ -11974,6 +11983,12 @@ msgstr "Цитируемое письмо, добавится под вашим 
 msgid "RAM"
 msgstr "ОЗУ"
 
+msgid "RAM at {percent}% ({level})"
+msgstr "ОЗУ: {percent}% ({level})"
+
+msgid "RAM back to {percent}%"
+msgstr "ОЗУ снова {percent}%"
+
 msgid "Random icon"
 msgstr "Случайный значок"
 
@@ -16836,6 +16851,9 @@ msgstr "Пробуждение рабочей области"
 
 msgid "Warn before closing a running terminal"
 msgstr "Предупреждать перед закрытием работающего терминала"
+
+msgid "warning"
+msgstr "предупреждение"
 
 msgid "Warning"
 msgstr "Предупреждение"

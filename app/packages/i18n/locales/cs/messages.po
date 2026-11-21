@@ -5074,6 +5074,9 @@ msgstr "Autor: {0}"
 msgid "Credentials stay on the server"
 msgstr "Přihlašovací údaje zůstávají na serveru"
 
+msgid "critical"
+msgstr "kritické"
+
 msgid "Critical"
 msgstr "Kritické"
 
@@ -5648,6 +5651,12 @@ msgstr "Najít vývojové servery ve vaší síti a připojit se k nim."
 
 msgid "Disk"
 msgstr "Disk"
+
+msgid "Disk {name} at {percent}% ({level})"
+msgstr "Disk {name} na {percent} % ({level})"
+
+msgid "Disk {name} back to {percent}%"
+msgstr "Disk {name} zpět na {percent} %"
 
 msgid "Disk version"
 msgstr "Verze na disku"
@@ -11974,6 +11983,12 @@ msgstr "Citovaný e-mail, přidá se pod vaši zprávu"
 msgid "RAM"
 msgstr "RAM"
 
+msgid "RAM at {percent}% ({level})"
+msgstr "RAM na {percent} % ({level})"
+
+msgid "RAM back to {percent}%"
+msgstr "RAM zpět na {percent} %"
+
 msgid "Random icon"
 msgstr "Náhodná ikona"
 
@@ -16836,6 +16851,9 @@ msgstr "Probouzení pracovního prostoru"
 
 msgid "Warn before closing a running terminal"
 msgstr "Upozornit před zavřením běžícího terminálu"
+
+msgid "warning"
+msgstr "varování"
 
 msgid "Warning"
 msgstr "Varování"

@@ -144,3 +144,75 @@ describe("serverAlerts", () => {
 		expect(alerts.at(-1)).toEqual([{ kind: "offline", detail: "timed out" }]);
 	});
 });
+
+describe("serverAlerts for RAM and disk", () => {
+	const usage = (
+		ram: number,
+		disks: Record<string, number>,
+	): ServerReadResult => {
+		const base = reading([]);
+		if (base.status !== "ok") throw new Error("expected ok");
+		return {
+			...base,
+			reading: {
+				...base.reading,
+				memory: { totalKb: 100, usedKb: ram, percent: ram },
+				disks: Object.entries(disks).map(([mount, percent]) => ({
+					mount,
+					type: "ext4",
+					sizeKb: 100,
+					usedKb: percent,
+					percent,
+				})),
+			},
+		};
+	};
+
+	test("warns at 90%, is critical at 98%, and says so once per rise", () => {
+		expect(
+			run([
+				usage(50, { "/": 50 }),
+				usage(91, { "/": 50 }),
+				usage(93, { "/": 50 }),
+				usage(99, { "/": 99 }),
+			]),
+		).toEqual([
+			[],
+			[{ kind: "usage_high", name: "RAM", level: "warning", percent: 91 }],
+			[],
+			[
+				{ kind: "usage_high", name: "RAM", level: "critical", percent: 99 },
+				{ kind: "usage_high", name: "/", level: "critical", percent: 99 },
+			],
+		]);
+	});
+
+	test("recovers only below the clear line, so a value near the line does not flap", () => {
+		expect(
+			run([
+				usage(50, { "/data": 50 }),
+				usage(50, { "/data": 92 }),
+				usage(50, { "/data": 85 }),
+				usage(50, { "/data": 91 }),
+				usage(50, { "/data": 79 }),
+			]),
+		).toEqual([
+			[],
+			[{ kind: "usage_high", name: "/data", level: "warning", percent: 92 }],
+			[],
+			[],
+			[{ kind: "usage_ok", name: "/data", percent: 79 }],
+		]);
+	});
+
+	test("RAM clears below 85%", () => {
+		expect(
+			run([usage(50, {}), usage(95, {}), usage(86, {}), usage(84, {})]),
+		).toEqual([
+			[],
+			[{ kind: "usage_high", name: "RAM", level: "warning", percent: 95 }],
+			[],
+			[{ kind: "usage_ok", name: "RAM", percent: 84 }],
+		]);
+	});
+});

@@ -5074,6 +5074,9 @@ msgstr "작성자: {0}"
 msgid "Credentials stay on the server"
 msgstr "자격 증명은 서버에 보관됩니다"
 
+msgid "critical"
+msgstr "심각"
+
 msgid "Critical"
 msgstr "심각"
 
@@ -5648,6 +5651,12 @@ msgstr "네트워크에 있는 개발 서버를 찾아 연결합니다."
 
 msgid "Disk"
 msgstr "디스크"
+
+msgid "Disk {name} at {percent}% ({level})"
+msgstr "디스크 {name} {percent}% ({level})"
+
+msgid "Disk {name} back to {percent}%"
+msgstr "디스크 {name} {percent}%로 회복"
 
 msgid "Disk version"
 msgstr "디스크 버전"
@@ -11974,6 +11983,12 @@ msgstr "인용된 이메일, 메시지 아래에 추가됩니다"
 msgid "RAM"
 msgstr "RAM"
 
+msgid "RAM at {percent}% ({level})"
+msgstr "RAM {percent}% ({level})"
+
+msgid "RAM back to {percent}%"
+msgstr "RAM {percent}%로 회복"
+
 msgid "Random icon"
 msgstr "무작위 아이콘"
 
@@ -16836,6 +16851,9 @@ msgstr "워크스페이스 깨우는 중"
 
 msgid "Warn before closing a running terminal"
 msgstr "실행 중인 터미널을 닫기 전에 경고"
+
+msgid "warning"
+msgstr "경고"
 
 msgid "Warning"
 msgstr "경고"

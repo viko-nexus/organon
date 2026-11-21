@@ -5074,6 +5074,9 @@ msgstr "Người tạo: {0}"
 msgid "Credentials stay on the server"
 msgstr "Thông tin xác thực được giữ trên máy chủ"
 
+msgid "critical"
+msgstr "nghiêm trọng"
+
 msgid "Critical"
 msgstr "Nghiêm trọng"
 
@@ -5648,6 +5651,12 @@ msgstr "Phát hiện và kết nối tới các server phát triển trong mạn
 
 msgid "Disk"
 msgstr "Ổ đĩa"
+
+msgid "Disk {name} at {percent}% ({level})"
+msgstr "Ổ đĩa {name} ở mức {percent}% ({level})"
+
+msgid "Disk {name} back to {percent}%"
+msgstr "Ổ đĩa {name} đã về {percent}%"
 
 msgid "Disk version"
 msgstr "Phiên bản trên đĩa"
@@ -11974,6 +11983,12 @@ msgstr "Email được trích dẫn, thêm bên dưới thư của bạn"
 msgid "RAM"
 msgstr "RAM"
 
+msgid "RAM at {percent}% ({level})"
+msgstr "RAM ở mức {percent}% ({level})"
+
+msgid "RAM back to {percent}%"
+msgstr "RAM đã về {percent}%"
+
 msgid "Random icon"
 msgstr "Biểu tượng ngẫu nhiên"
 
@@ -16836,6 +16851,9 @@ msgstr "Đang đánh thức workspace"
 
 msgid "Warn before closing a running terminal"
 msgstr "Cảnh báo trước khi đóng terminal đang chạy"
+
+msgid "warning"
+msgstr "cảnh báo"
 
 msgid "Warning"
 msgstr "Cảnh báo"

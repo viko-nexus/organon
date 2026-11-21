@@ -515,5 +515,22 @@ Decision [D-50](../product/decisions.md). In short:
   real servers (nginx units, a Traefik container, a proxy container).
 - **Not run live:** a real alert notification, because nothing changed on the servers during
   the run. The rules are covered by unit tests.
-- **Still open:** TLS certificate expiry checked from the Mac, and disk/RAM threshold alerts.
+- **Still open:** TLS certificate expiry checked from the Mac.
+
+## Phase 2, part 3: RAM and disk alerts (2026-11-22)
+
+Asked by the owner: "lanjut alert ambang disk/ram hingga proses deploy".
+
+- **Levels** for RAM and each disk mount, with Netdata's lines: warning from 90%, critical from
+  98%. A level clears only below its clear line, 85% for RAM and 80% for a disk, so a value that
+  hovers near 90% does not notify again and again.
+- **Notifications** join the background alerts: one when a level rises (ok to warning, warning
+  to critical, ok to critical), for example "Disk / at 99% (critical)", and one when it is back
+  to ok, for example "RAM back to 70%". Falling from critical to warning stays quiet.
+- **Baseline:** as for the other alerts, the first reading after Organon starts only records the
+  levels. A disk that is already full at start shows on the page and in the badge, without a
+  notification.
+- **Checked:** unit tests (rise, critical, no repeat, clear lines for RAM and disk); in the dev
+  app the background reading still updated the sidebar badge with no errors.
+- **Not run live:** a real threshold notification, since no server crossed a line.
 

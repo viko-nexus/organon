@@ -3,8 +3,37 @@ import type { ServerReadResult } from "./reading";
 /** Failed readings in a row before a server counts as offline. */
 export const OFFLINE_AFTER_FAILURES = 3;
 
+export type UsageLevel = "ok" | "warning" | "critical";
+
+/** Netdata's RAM and disk lines; a level clears only below its clear line. */
+const WARNING_PERCENT = 90;
+const CRITICAL_PERCENT = 98;
+const RAM_CLEAR_PERCENT = 85;
+const DISK_CLEAR_PERCENT = 80;
+const RAM = "RAM";
+
+const RANK: Record<UsageLevel, number> = { ok: 0, warning: 1, critical: 2 };
+
+function usageLevel(
+	before: UsageLevel | undefined,
+	percent: number,
+	clearPercent: number,
+): UsageLevel {
+	if (percent >= CRITICAL_PERCENT) return "critical";
+	if (before && before !== "ok" && percent >= clearPercent) return "warning";
+	return percent >= WARNING_PERCENT ? "warning" : "ok";
+}
+
 export type ServerAlert =
 	| { kind: "offline"; detail: string }
+	| {
+			kind: "usage_high";
+			/** "RAM", or a disk's mount point. */
+			name: string;
+			level: Exclude<UsageLevel, "ok">;
+			percent: number;
+	  }
+	| { kind: "usage_ok"; name: string; percent: number }
 	| { kind: "online" }
 	| { kind: "container_failing"; name: string; detail: string }
 	| { kind: "container_recovered"; name: string }
@@ -19,6 +48,8 @@ export interface ServerSnapshot {
 	/** Null until a reading has listed them. */
 	containers: Map<string, { running: boolean; failing: boolean }> | null;
 	web: Map<string, string> | null;
+	/** RAM and each mount; null until a reading has listed them. */
+	usage: Map<string, UsageLevel> | null;
 }
 
 /**
@@ -42,13 +73,41 @@ export function serverAlerts(
 				offline,
 				containers: previous?.containers ?? null,
 				web: previous?.web ?? null,
+				usage: previous?.usage ?? null,
 			},
 			alerts,
 		};
 	}
 	if (previous?.offline) alerts.push({ kind: "online" });
 
-	const { containers, webServices } = result.reading;
+	const { containers, webServices, memory, disks } = result.reading;
+
+	const usageBefore = previous?.usage ?? null;
+	const usage = new Map<string, UsageLevel>();
+	const measured: Array<[string, number, number]> = [
+		...(memory
+			? [[RAM, memory.percent, RAM_CLEAR_PERCENT] as [string, number, number]]
+			: []),
+		...disks.map(
+			(disk) =>
+				[disk.mount, disk.percent, DISK_CLEAR_PERCENT] as [
+					string,
+					number,
+					number,
+				],
+		),
+	];
+	for (const [name, percent, clearPercent] of measured) {
+		const before = usageBefore?.get(name);
+		const level = usageLevel(before, percent, clearPercent);
+		usage.set(name, level);
+		if (!before) continue;
+		if (level !== "ok" && RANK[level] > RANK[before]) {
+			alerts.push({ kind: "usage_high", name, level, percent });
+		} else if (level === "ok" && before !== "ok") {
+			alerts.push({ kind: "usage_ok", name, percent });
+		}
+	}
 	let containerMap = previous?.containers ?? null;
 	if (containers?.state === "ok") {
 		const next = new Map<string, { running: boolean; failing: boolean }>();
@@ -108,6 +167,7 @@ export function serverAlerts(
 			offline: false,
 			containers: containerMap,
 			web: webMap,
+			usage,
 		},
 		alerts,
 	};
