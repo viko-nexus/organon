@@ -1,5 +1,6 @@
 import { BrowserWindow, session as electronSession } from "electron";
 import { presentAsChrome } from "../browser/pane-session";
+import { allowInPlaceNavigation } from "../browser/popup-window";
 import {
 	DASHBOARD_SESSION_COOKIE,
 	isDashboardSessionCookie,
@@ -84,6 +85,9 @@ export function signInToNineRouter(
 		}
 		ses.cookies.on("changed", onChanged);
 		win.on("closed", () => finish(false));
+		// Google's steps after its 2-step check navigate from the page; the
+		// app-wide guard would hand them to the system browser otherwise.
+		allowInPlaceNavigation(win.webContents);
 		win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
 		win.loadURL(`${serverUrl}/api/auth/oidc/start`).catch(() => {
 			if (!options.visible) finish(false);

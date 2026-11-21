@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+	allowInPlaceNavigation,
 	isBrowserPanePopup,
 	isOAuthAuthorizationUrl,
 	isPopupDisposition,
@@ -191,5 +192,16 @@ describe("isOAuthAuthorizationUrl: response_type value space", () => {
 				"file:///tmp/x?client_id=a&redirect_uri=b&response_type=code",
 			),
 		).toBe(false);
+	});
+});
+
+describe("sign-in windows Organon opens itself", () => {
+	test("navigate in place, like a pane's sign-in popup", () => {
+		// The 9Router SSO window: after Google's 2-step check the page moves on
+		// with a renderer navigation, which the guard would send to Chrome.
+		const wc = {} as unknown as Electron.WebContents;
+		expect(isBrowserPanePopup(wc)).toBe(false);
+		allowInPlaceNavigation(wc);
+		expect(isBrowserPanePopup(wc)).toBe(true);
 	});
 });

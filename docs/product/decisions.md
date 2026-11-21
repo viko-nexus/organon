@@ -915,9 +915,16 @@ its star buttons are turned off.
   - **Renewal:** when the session ends, Organon tries once to renew it in a hidden window, which
     works only if Google still remembers the owner without input. If that fails, Usage asks to
     "Sign in again". A failed renewal is not retried on every poll.
-  - **Checked:** in the dev app the button opened Google's sign-in page ("Sign in to continue to
-    Chronicle Internal Auth"). Closing the window left Usage as it was. The owner's own Google
-    sign-in, and whether the quiet renewal works, are not verified.
+  - **First release bug:** after Google's 2-step check, the window stayed "loading". A trace of
+    the sign-in in the dev app showed the document load after the check cancelled
+    (`net::ERR_ABORTED`). The app-wide `will-navigate` guard sends any page-started http(s)
+    navigation in a non-webview window to the system browser.
+  - **Fix:** the sign-in window is marked like a pane's sign-in popup
+    (`allowInPlaceNavigation`), so it navigates in place.
+  - **Checked after the fix (dev app):** with the owner's Google session from the first attempt,
+    the sign-in finished on its own. Usage then listed the 9dev accounts (Claude Code, OpenAI
+    Codex, Zai GLM, Xiaomi) with their quota. Whether the quiet renewal after 24 hours works is
+    still not verified.
 - **Leaderboard card:** removed from Usage. Its collapsed-state key is in `DEAD_KEYS`. The
   leaderboard section in Settings › Account and its auto-publish are unchanged.
 
