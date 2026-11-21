@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { agentCliInstallCommand } from "@organon/shared/agent-cli-install";
 import { ORGANON_MANAGED_BINARIES } from "./agent-setup-targets";
 import { ARTIFACT_GUARD_SCRIPT_NAME } from "./artifact-guard-hook";
 import { NOTIFY_SCRIPT_NAME } from "./notify-hook";
@@ -178,7 +179,15 @@ fi
 }
 
 function getMissingBinaryMessage(name: string): string {
-	return `Organon: ${name} not found in PATH. Install it and ensure it is on PATH, then retry.`;
+	const install = agentCliInstallCommand(name);
+	return install
+		? `Organon: ${name} not found in PATH. Install it with: ${install}, then retry.`
+		: `Organon: ${name} not found in PATH. Install it and ensure it is on PATH, then retry.`;
+}
+
+/** Single-quoted for the shell, so the text is printed and never run. */
+function shellQuote(text: string): string {
+	return `'${text.replaceAll("'", `'\\''`)}'`;
 }
 
 export function getWrapperPath(binaryName: string): string {
@@ -262,7 +271,7 @@ ${WRAPPER_MARKER}
 ${buildRealBinaryResolver()}
 REAL_BIN="$(find_real_binary "${binaryName}")"
 if [ -z "$REAL_BIN" ]; then
-  echo "${getMissingBinaryMessage(binaryName)}" >&2
+  printf '%s\\n' ${shellQuote(getMissingBinaryMessage(binaryName))} >&2
   exit 127
 fi
 
