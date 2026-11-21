@@ -8,10 +8,9 @@ import {
 	SelectValue,
 } from "@organon/ui/select";
 import { LuArchive, LuMail, LuMailOpen, LuTrash2 } from "react-icons/lu";
-import type { MailSortOrder } from "shared/mail/selection";
+import type { MailListFilter, MailSortOrder } from "shared/mail/selection";
 import { MailBulkButton } from "./components/MailBulkButton";
 
-export type MailListFilter = "all" | "unread" | "flagged";
 export type MailBulkAction = "read" | "unread" | "archive" | "trash";
 
 export function MailListToolbar({
