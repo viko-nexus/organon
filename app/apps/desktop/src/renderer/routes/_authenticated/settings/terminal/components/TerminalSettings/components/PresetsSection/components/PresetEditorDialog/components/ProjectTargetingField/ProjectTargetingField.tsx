@@ -12,6 +12,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
 import { cn } from "@organon/ui/utils";
 import { CheckIcon, ChevronsUpDownIcon } from "lucide-react";
 import { useMemo, useState } from "react";
+import {
+	projectOptionValue,
+	useProjectOptionGroups,
+} from "renderer/hooks/useProjectOptionGroups";
 import { normalizePresetProjectIds } from "shared/preset-project-targeting";
 import {
 	getPresetProjectTargetLabel,
@@ -36,6 +40,10 @@ export function ProjectTargetingField({
 }: ProjectTargetingFieldProps) {
 	const { t } = useLingui();
 	const [open, setOpen] = useState(false);
+	const projectGroups = useProjectOptionGroups(
+		projects,
+		(project) => project.mainRepoPath,
+	);
 	const projectOptionsById = useMemo(
 		() => new Map(projects.map((project) => [project.id, project])),
 		[projects],
@@ -143,36 +151,38 @@ export function ProjectTargetingField({
 									<CommandEmpty>
 										<Trans>No projects found.</Trans>
 									</CommandEmpty>
-									<CommandGroup>
-										{projects.map((project) => {
-											const isSelected =
-												normalizedProjectIds?.includes(project.id) ?? false;
-											return (
-												<CommandItem
-													key={project.id}
-													value={`${project.name} ${project.mainRepoPath}`}
-													onSelect={() => toggleProject(project.id)}
-												>
-													<div
-														className="size-2 rounded-full shrink-0"
-														style={{ backgroundColor: project.color }}
-													/>
-													<div className="min-w-0 flex-1">
-														<div className="truncate">{project.name}</div>
-														<div className="truncate text-xs text-muted-foreground">
-															{project.mainRepoPath}
+									{projectGroups.map((group) => (
+										<CommandGroup
+											key={group.key}
+											heading={group.heading ?? undefined}
+										>
+											{group.projects.map((project) => {
+												const isSelected =
+													normalizedProjectIds?.includes(project.id) ?? false;
+												return (
+													<CommandItem
+														key={project.id}
+														value={projectOptionValue(group, project)}
+														onSelect={() => toggleProject(project.id)}
+													>
+														<div
+															className="size-2 rounded-full shrink-0"
+															style={{ backgroundColor: project.color }}
+														/>
+														<div className="min-w-0 flex-1 truncate">
+															{project.name}
 														</div>
-													</div>
-													<CheckIcon
-														className={cn(
-															"size-4",
-															isSelected ? "opacity-100" : "opacity-0",
-														)}
-													/>
-												</CommandItem>
-											);
-										})}
-									</CommandGroup>
+														<CheckIcon
+															className={cn(
+																"size-4",
+																isSelected ? "opacity-100" : "opacity-0",
+															)}
+														/>
+													</CommandItem>
+												);
+											})}
+										</CommandGroup>
+									))}
 								</CommandList>
 							</Command>
 						</PopoverContent>

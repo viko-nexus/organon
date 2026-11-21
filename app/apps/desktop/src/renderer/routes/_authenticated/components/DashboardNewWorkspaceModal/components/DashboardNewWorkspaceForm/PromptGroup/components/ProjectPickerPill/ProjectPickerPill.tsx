@@ -23,6 +23,10 @@ import {
 	LuTriangleAlert,
 } from "react-icons/lu";
 import { useOrganonShell } from "renderer/hooks/useOrganonShell";
+import {
+	projectOptionValue,
+	useProjectOptionGroups,
+} from "renderer/hooks/useProjectOptionGroups";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useFolderFirstImport } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useFolderFirstImport";
 import {
@@ -70,6 +74,10 @@ export function ProjectPickerPill({
 	const { t } = useLingui();
 	const isOrganonShell = useOrganonShell();
 	const [open, setOpen] = useState(false);
+	const groups = useProjectOptionGroups(
+		projects,
+		(project) => project.repoPath,
+	);
 	const openEmptyProject = useOpenEmptyProjectModal();
 	const openNewProject = useOpenNewProjectModal();
 	const navigate = useNavigate();
@@ -199,36 +207,43 @@ export function ProjectPickerPill({
 								</span>
 								{isSessionSelected && <HiCheck className="size-4 shrink-0" />}
 							</CommandItem>
-							{projects.map((project) => (
-								<CommandItem
-									key={project.id}
-									value={project.name}
-									onSelect={() => {
-										onSelectProject(project.id);
-										setOpen(false);
-									}}
-								>
-									<ProjectThumbnail
-										projectName={project.name}
-										iconUrl={project.iconUrl}
-									/>
-									<span className="flex-1 truncate">{project.name}</span>
-									{project.needsSetup === true && (
-										<Tooltip>
-											<TooltipTrigger asChild>
-												<LuTriangleAlert className="size-3.5 shrink-0 text-amber-500" />
-											</TooltipTrigger>
-											<TooltipContent>
-												<Trans>Not set up on this host</Trans>
-											</TooltipContent>
-										</Tooltip>
-									)}
-									{project.id === selectedProject?.id && (
-										<HiCheck className="size-4 shrink-0" />
-									)}
-								</CommandItem>
-							))}
 						</CommandGroup>
+						{groups.map((group) => (
+							<CommandGroup
+								key={group.key}
+								heading={group.heading ?? undefined}
+							>
+								{group.projects.map((project) => (
+									<CommandItem
+										key={project.id}
+										value={projectOptionValue(group, project)}
+										onSelect={() => {
+											onSelectProject(project.id);
+											setOpen(false);
+										}}
+									>
+										<ProjectThumbnail
+											projectName={project.name}
+											iconUrl={project.iconUrl}
+										/>
+										<span className="flex-1 truncate">{project.name}</span>
+										{project.needsSetup === true && (
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<LuTriangleAlert className="size-3.5 shrink-0 text-amber-500" />
+												</TooltipTrigger>
+												<TooltipContent>
+													<Trans>Not set up on this host</Trans>
+												</TooltipContent>
+											</Tooltip>
+										)}
+										{project.id === selectedProject?.id && (
+											<HiCheck className="size-4 shrink-0" />
+										)}
+									</CommandItem>
+								))}
+							</CommandGroup>
+						))}
 						{githubRepositories.length > 0 && (
 							<CommandGroup heading={t({ message: "From GitHub" })}>
 								{githubRepositories.map((repository) => (

@@ -745,6 +745,10 @@ Changes D-16. Folders were named after each repository's direct parent, so `doa-
 - Icon rail: one button per top-level folder, with its initials, a colour from its path, and the
   strongest agent status inside. Hovering shows its subfolders, projects and workspaces; a click on
   a workspace opens it.
+- Project dropdowns follow the same tree (added 2026-11-21 at the owner's request): the new
+  workspace and session composer, automations, task runs, the project filter, environment links
+  and terminal preset targeting. Each folder is a group headed by its path, such as "Doa SAS /
+  Flowdealing"; names are sorted inside a group, and a folder name finds its projects in search.
 
 ## D-41 · 2026-11-21 · Builds are signed with a local self-signed certificate, not trusted system-wide
 

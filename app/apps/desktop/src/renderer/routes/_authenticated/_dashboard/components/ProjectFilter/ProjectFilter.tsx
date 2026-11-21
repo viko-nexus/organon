@@ -20,6 +20,10 @@ import {
 } from "react-icons/hi2";
 import { resolveProjectIconUrl } from "renderer/hooks/host-projects/resolveProjectIconUrl";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
+import {
+	projectOptionValue,
+	useProjectOptionGroups,
+} from "renderer/hooks/useProjectOptionGroups";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
 
 interface ProjectFilterProps {
@@ -48,6 +52,7 @@ export function ProjectFilter({
 				id: project.projectKey,
 				name: project.name,
 				iconUrl: resolveProjectIconUrl(project),
+				repoPath: project.repoPath ?? null,
 			})),
 		[hostProjects],
 	);
@@ -57,11 +62,24 @@ export function ProjectFilter({
 		[value, projects],
 	);
 
-	const filtered = useMemo(() => {
+	const groups = useProjectOptionGroups(
+		projects,
+		(project) => project.repoPath,
+	);
+	// A folder name matches all of its projects, as in the sidebar.
+	const filteredGroups = useMemo(() => {
 		const q = search.trim().toLowerCase();
-		if (!q) return projects;
-		return projects.filter((p) => p.name.toLowerCase().includes(q));
-	}, [projects, search]);
+		if (!q) return groups;
+		return groups
+			.map((group) => ({
+				...group,
+				projects: group.heading?.toLowerCase().includes(q)
+					? group.projects
+					: group.projects.filter((p) => p.name.toLowerCase().includes(q)),
+			}))
+			.filter((group) => group.projects.length > 0);
+	}, [groups, search]);
+	const hasMatches = filteredGroups.length > 0;
 
 	const handleSelect = (id: string) => {
 		onChange(
@@ -141,7 +159,7 @@ export function ProjectFilter({
 						onValueChange={setSearch}
 					/>
 					<CommandList className="max-h-80">
-						{filtered.length === 0 && (
+						{!hasMatches && (
 							<CommandEmpty>
 								{isReady || projects.length > 0 ? (
 									search ? (
@@ -154,22 +172,28 @@ export function ProjectFilter({
 								)}
 							</CommandEmpty>
 						)}
-						{filtered.length > 0 && (
+						{hasMatches && !search && (
 							<CommandGroup>
-								{!search && (
-									<CommandItem onSelect={() => onChange([])}>
-										<HiOutlineSquares2X2 className="size-4 shrink-0" />
-										<span className="text-sm">
-											<Trans>All repositories</Trans>
-										</span>
-										{isAllSelected && (
-											<HiCheck className="ml-auto size-3.5 shrink-0" />
-										)}
-									</CommandItem>
-								)}
-								{filtered.map((project) => (
+								<CommandItem onSelect={() => onChange([])}>
+									<HiOutlineSquares2X2 className="size-4 shrink-0" />
+									<span className="text-sm">
+										<Trans>All repositories</Trans>
+									</span>
+									{isAllSelected && (
+										<HiCheck className="ml-auto size-3.5 shrink-0" />
+									)}
+								</CommandItem>
+							</CommandGroup>
+						)}
+						{filteredGroups.map((group) => (
+							<CommandGroup
+								key={group.key}
+								heading={group.heading ?? undefined}
+							>
+								{group.projects.map((project) => (
 									<CommandItem
 										key={project.id}
+										value={projectOptionValue(group, project)}
 										onSelect={() => handleSelect(project.id)}
 									>
 										<ProjectThumbnail
@@ -184,7 +208,7 @@ export function ProjectFilter({
 									</CommandItem>
 								))}
 							</CommandGroup>
-						)}
+						))}
 					</CommandList>
 				</Command>
 			</PopoverContent>

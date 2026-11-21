@@ -17,6 +17,7 @@ export function useRecentProjects(): ProjectOption[] {
 				githubRepoName: project.repoName,
 				iconUrl: resolveProjectIconUrl(project),
 				needsSetup: null,
+				repoPath: project.repoPath ?? null,
 			})),
 		[hostProjects],
 	);
