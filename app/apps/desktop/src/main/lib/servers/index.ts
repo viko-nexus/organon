@@ -3,11 +3,13 @@ import { chmodSync, lstatSync, mkdirSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join } from "node:path";
-import { parseSshConfigIncludes } from "shared/servers";
+import { parseSshConfigHosts, parseSshConfigIncludes } from "shared/servers";
 import { ORGANON_HOME_DIR } from "../app-environment";
 import { createServersService } from "./servers-service";
+import { createSshConfigWriter } from "./ssh-config-writer";
 
 export type { ServerReadResult } from "shared/servers";
+export { ServerConfigError } from "./ssh-config-writer";
 
 /** macOS socket paths stop at 104 bytes; %C adds 40. */
 const MAX_CONTROL_DIR_LENGTH = 60;
@@ -75,4 +77,9 @@ export const serversService = createServersService({
 	spawn,
 	controlDir,
 	readConfig: readSshConfig,
+});
+
+export const sshConfigWriter = createSshConfigWriter({
+	sshDir: join(homedir(), ".ssh"),
+	listAliases: async () => parseSshConfigHosts(await readSshConfig()),
 });

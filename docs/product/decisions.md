@@ -995,3 +995,28 @@ providers not signed in.
 - **9Router:** the section has Add account (SSO when the server has it, else the password
   dialog). Organon's own sign-in shows as a card with Switch sign-in… and Remove…; Remove signs
   out (the SSO session, the saved password and the SSO mark) without changing 9Router.
+
+## D-49 · 2026-11-22 · Servers can be added in Organon; they go to an included file, not into ~/.ssh/config itself
+
+Asked for by the owner: "nambah server jg bisa di halaman server. seperti nambah email atau chat
+di sidebar". Until now a server had to be typed into `~/.ssh/config` by hand.
+
+- **Where it is written:** Organon writes each server as a Host block to `~/.ssh/config.d/organon`
+  (0600) and, the first time only, backs up `~/.ssh/config` to
+  `~/.ssh/config.organon-backup-<date>` and puts one line at its top:
+  `Include ~/.ssh/config.d/organon`. The rest of the owner's config is not changed.
+- **Why at the top, in its own file:** ssh keeps the first value it reads. Checked with `ssh -G`
+  (OpenSSH_10.3p1) on test configs:
+  - a block appended after `Host *` with `User root` connected as `root`, not the user typed in
+    the form;
+  - the same block in an Include on the first line kept its own user and port, still got the
+    `Host *` defaults it does not set, and changed nothing for the other hosts;
+  - an Include of a file that does not exist is ignored.
+- **What Organon may remove:** only the servers in its own file. Hosts the owner wrote stay
+  hide-only.
+- **Keys and passwords:** the form picks a key pair already in `~/.ssh` or leaves ssh's defaults.
+  "Install key" runs `ssh-copy-id` in Organon's terminal panel; the password is typed there and
+  goes to ssh, and Organon does not keep it.
+- **Evidence:** unit tests for the validation, the Host block, the Include line, removal and the
+  file writer (in a temporary folder); a dev-app run that added and removed a test server on the
+  real `~/.ssh`, after which the config was restored byte for byte.

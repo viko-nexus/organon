@@ -1354,6 +1354,9 @@ msgstr "Một workspace mới từ nhánh này, hội thoại được bàn giao
 msgid "A newsletter or blog"
 msgstr "Bản tin hoặc blog"
 
+msgid "A port is a number from 1 to 65535."
+msgstr "Cổng là một số từ 1 đến 65535."
+
 msgid "A process is still running in this tab"
 msgstr "Vẫn còn một tiến trình đang chạy trong tab này"
 
@@ -1656,6 +1659,9 @@ msgstr "Thêm repository"
 msgid "Add script"
 msgstr "Thêm script"
 
+msgid "Add server"
+msgstr "Thêm máy chủ"
+
 msgid "Add stack to merge queue"
 msgstr "Thêm stack vào hàng đợi merge"
 
@@ -1745,6 +1751,9 @@ msgstr "Đã thêm {key}"
 
 msgid "Added 1 file to {where}"
 msgstr "Đã thêm 1 tệp vào {where}"
+
+msgid "Added in Organon"
+msgstr "Đã thêm trong Organon"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Chỉ thêm vào khi khởi chạy kèm prompt, ví dụ <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -4311,6 +4320,9 @@ msgstr "Không tải được plugin. Hãy kiểm tra kết nối và thử lạ
 msgid "Could not open {name}"
 msgstr "Không thể mở {name}"
 
+msgid "Could not open ~/.ssh/config"
+msgstr "Không thể mở ~/.ssh/config"
+
 msgid "Could not open LibreOffice"
 msgstr "Không thể mở LibreOffice"
 
@@ -4379,6 +4391,9 @@ msgstr "Không thể gỡ quyền truy cập"
 
 msgid "Could not remove repository"
 msgstr "Không thể gỡ repository"
+
+msgid "Could not remove the server"
+msgstr "Không thể xóa máy chủ"
 
 msgid "Could not rename this page"
 msgstr "Không thể đổi tên trang này"
@@ -5985,6 +6000,9 @@ msgstr "Nhập một số nguyên"
 msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
 msgstr "Nhập số nguyên từ {minHours} đến {maxHours} GB-giờ."
 
+msgid "Enter an IP address or a domain name."
+msgstr "Nhập địa chỉ IP hoặc tên miền."
+
 msgid "Enter new value"
 msgstr "Nhập giá trị mới"
 
@@ -7506,8 +7524,8 @@ msgstr "Host không khả dụng: {hostName}"
 msgid "Hosts"
 msgstr "Host"
 
-msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
-msgstr "Các host trong ~/.ssh/config. Thêm máy chủ cùng khóa vào đó, nó sẽ xuất hiện ở đây."
+msgid "Hosts of ~/.ssh/config and its Include files. Servers you add here go to ~/.ssh/config.d/organon."
+msgstr "Các host trong ~/.ssh/config và các tệp Include. Máy chủ bạn thêm ở đây được ghi vào ~/.ssh/config.d/organon."
 
 msgid "Hourly"
 msgstr "Hằng giờ"
@@ -7832,6 +7850,9 @@ msgstr "Hãy cài đặt Git, rồi quay lại đây."
 msgid "Install GitHub CLI"
 msgstr "Cài đặt GitHub CLI"
 
+msgid "Install key"
+msgstr "Cài khóa"
+
 msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
 msgstr "Cài đặt LibreOffice để xem trước tệp này tại đây. Trong lúc chờ, hãy mở tệp bằng Xem nhanh hoặc ứng dụng mặc định."
 
@@ -7843,6 +7864,9 @@ msgstr "Cài đặt plugin"
 
 msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
 msgstr "Cài Tailscale trên cả hai máy tính và đăng nhập cùng một tailnet. Gói miễn phí dành cho mục đích cá nhân, phi thương mại."
+
+msgid "Install your public key on this server once. ssh-copy-id asks for the server's password in the terminal; Organon does not keep it."
+msgstr "Cài khóa công khai của bạn lên máy chủ này một lần. ssh-copy-id hỏi mật khẩu máy chủ trong terminal; Organon không lưu nó."
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -7926,6 +7950,9 @@ msgstr "Người mời"
 
 msgid "iOS Simulator"
 msgstr "Trình mô phỏng iOS"
+
+msgid "IP address or domain"
+msgstr "Địa chỉ IP hoặc tên miền"
 
 msgid "IP restrictions"
 msgstr "Giới hạn IP"
@@ -9973,8 +10000,8 @@ msgstr "Chưa có lần chạy nào"
 msgid "No screenshots yet"
 msgstr "Chưa có ảnh chụp màn hình nào"
 
-msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
-msgstr "Chưa có máy chủ nào. Thêm Host cùng khóa vào ~/.ssh/config, nó sẽ xuất hiện ở đây."
+msgid "No servers yet. Add one here, or add a Host to ~/.ssh/config."
+msgstr "Chưa có máy chủ nào. Thêm ở đây, hoặc thêm một Host vào ~/.ssh/config."
 
 msgid "No sessions running"
 msgstr "Không có phiên nào đang chạy"
@@ -10104,6 +10131,9 @@ msgstr "Chưa chọn gì"
 
 msgid "Not a member of this organization"
 msgstr "Không phải thành viên của tổ chức này"
+
+msgid "Not a valid Linux user name."
+msgstr "Không phải tên người dùng Linux hợp lệ."
 
 msgid "Not authenticated. Please sign in."
 msgstr "Chưa xác thực. Vui lòng đăng nhập."
@@ -10765,6 +10795,9 @@ msgstr "Mở cài đặt Chia sẻ"
 msgid "Open ship options"
 msgstr "Mở tùy chọn gửi"
 
+msgid "Open SSH config"
+msgstr "Mở cấu hình SSH"
+
 msgid "Open System Settings"
 msgstr "Mở System Settings"
 
@@ -10966,6 +10999,9 @@ msgstr "CPU của Organon"
 msgid "Organon CPU · last 5 min"
 msgstr "CPU của Organon · 5 phút gần nhất"
 
+msgid "Organon deletes its Host block from ~/.ssh/config.d/organon. Nothing changes on the server, and its key stays installed."
+msgstr "Organon xóa khối Host của nó khỏi ~/.ssh/config.d/organon. Không có gì thay đổi trên máy chủ và khóa vẫn được cài."
+
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon không có quyền đọc \"{name}\"."
 
@@ -11013,6 +11049,9 @@ msgstr "Organon đọc kho này bằng tài khoản GitHub bạn đã kết nố
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon dùng GitHub CLI để sao chép kho mã và mở pull request. Bạn cũng có thể làm việc này sau."
+
+msgid "Organon writes it to ~/.ssh/config.d/organon and includes that file at the top of ~/.ssh/config, after a backup. The same name then works in any terminal: ssh name."
+msgstr "Organon ghi vào ~/.ssh/config.d/organon và Include tệp đó ở đầu ~/.ssh/config, sau khi sao lưu. Cùng tên đó dùng được trong mọi terminal: ssh tên."
 
 msgid "Organon's sign-in"
 msgstr "Đăng nhập của Organon"
@@ -11406,6 +11445,9 @@ msgstr "Plugin {plugin} chưa được cài"
 
 msgid "Plugins"
 msgstr "Plugin"
+
+msgid "Port"
+msgstr "Cổng"
 
 msgid "Ports"
 msgstr "Cổng"
@@ -12180,6 +12222,9 @@ msgstr "Gỡ"
 msgid "Remove {0}"
 msgstr "Gỡ {0}"
 
+msgid "Remove {alias}"
+msgstr "Xóa {alias}"
+
 msgid "Remove {defaultName}?"
 msgstr "Xóa {defaultName}?"
 
@@ -12197,6 +12242,9 @@ msgstr "Xóa {name}"
 
 msgid "Remove {name}?"
 msgstr "Gỡ {name}?"
+
+msgid "Remove {removingAlias}?"
+msgstr "Xóa {removingAlias}?"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Gỡ {repo}? Mọi plugin được đồng bộ từ đó sẽ bị gỡ khỏi tổ chức của bạn và khỏi mọi thành viên đã cài."
@@ -13620,6 +13668,9 @@ msgstr "Máy chủ trong cấu hình SSH của bạn"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "Máy chủ đang tắt. Hãy bật trong Cài đặt › Máy chủ."
 
+msgid "Servers settings"
+msgstr "Cài đặt máy chủ"
+
 msgid "Servers, {serversNeedingYou} need attention"
 msgstr "Máy chủ, {serversNeedingYou} cần chú ý"
 
@@ -14353,6 +14404,9 @@ msgstr "Squash và merge"
 
 msgid "SSH destination"
 msgstr "Đích SSH"
+
+msgid "ssh-agent and the default keys"
+msgstr "ssh-agent và các khóa mặc định"
 
 msgid "SSO"
 msgstr "SSO"
@@ -15507,6 +15561,9 @@ msgstr "Đây là khởi đầu của kênh {name}."
 msgid "This issue link is invalid."
 msgstr "Liên kết issue này không hợp lệ."
 
+msgid "This key is not in ~/.ssh."
+msgstr "Khóa này không có trong ~/.ssh."
+
 msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
 msgstr "Thao tác này đăng xuất khỏi tài khoản, xóa thông tin đăng nhập, cookie và dữ liệu đã lưu của nó khỏi Organon rồi gỡ nó khỏi Tin nhắn. Các cuộc trò chuyện vẫn còn trên điện thoại và tài khoản của bạn."
 
@@ -16434,6 +16491,9 @@ msgstr "Dùng cho agent mới"
 msgid "Use global default"
 msgstr "Dùng mặc định toàn cục"
 
+msgid "Use letters, digits, dot, dash or underscore, without spaces."
+msgstr "Dùng chữ cái, chữ số, dấu chấm, gạch ngang hoặc gạch dưới, không có khoảng trắng."
+
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "Dùng chữ thường, số, dấu gạch ngang và gạch dưới"
 
@@ -16497,6 +16557,9 @@ msgstr "Dùng khi hệ thống ở chế độ sáng."
 msgctxt "MCP server scope"
 msgid "user"
 msgstr "người dùng"
+
+msgid "User"
+msgstr "Người dùng"
 
 msgid "User already has access to this host"
 msgstr "Người dùng đã có quyền truy cập host này"
@@ -17257,6 +17320,9 @@ msgstr "Gói của bạn chuyển sang {planName} vào {startDate}. Hôm nay kh�
 
 msgid "Your prompt"
 msgstr "Prompt của bạn"
+
+msgid "Your SSH config already has this name."
+msgstr "Cấu hình SSH của bạn đã có tên này."
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Gói đăng ký của bạn sẽ được điều chỉnh tương ứng."

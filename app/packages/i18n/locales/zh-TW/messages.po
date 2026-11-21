@@ -1354,6 +1354,9 @@ msgstr "以該分支建立新工作區，並將對話交給新的代理"
 msgid "A newsletter or blog"
 msgstr "電子報或部落格"
 
+msgid "A port is a number from 1 to 65535."
+msgstr "連接埠是 1 到 65535 之間的數字。"
+
 msgid "A process is still running in this tab"
 msgstr "此分頁中仍有處理程序在執行"
 
@@ -1656,6 +1659,9 @@ msgstr "新增儲存庫"
 msgid "Add script"
 msgstr "新增指令碼"
 
+msgid "Add server"
+msgstr "新增伺服器"
+
 msgid "Add stack to merge queue"
 msgstr "將堆疊加入合併佇列"
 
@@ -1745,6 +1751,9 @@ msgstr "已新增 {key}"
 
 msgid "Added 1 file to {where}"
 msgstr "已向{where}新增1個檔案"
+
+msgid "Added in Organon"
+msgstr "在 Organon 中新增"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "僅在帶提示詞啟動時新增，例如<0>--</0>、<1>--prompt</1>、<2>-i</2>。"
@@ -4311,6 +4320,9 @@ msgstr "無法載入外掛。請檢查連線後再試一次。"
 msgid "Could not open {name}"
 msgstr "無法開啟 {name}"
 
+msgid "Could not open ~/.ssh/config"
+msgstr "無法開啟 ~/.ssh/config"
+
 msgid "Could not open LibreOffice"
 msgstr "無法開啟 LibreOffice"
 
@@ -4379,6 +4391,9 @@ msgstr "無法移除存取權限"
 
 msgid "Could not remove repository"
 msgstr "無法移除儲存庫"
+
+msgid "Could not remove the server"
+msgstr "無法移除伺服器"
 
 msgid "Could not rename this page"
 msgstr "無法重新命名此頁面"
@@ -5985,6 +6000,9 @@ msgstr "輸入整數"
 msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
 msgstr "請輸入 {minHours} 到 {maxHours} 之間的整數 GB 小時。"
 
+msgid "Enter an IP address or a domain name."
+msgstr "請輸入 IP 位址或網域名稱。"
+
 msgid "Enter new value"
 msgstr "輸入新值"
 
@@ -7506,8 +7524,8 @@ msgstr "主機不可用：{hostName}"
 msgid "Hosts"
 msgstr "主機"
 
-msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
-msgstr "來自 ~/.ssh/config 的主機。在那裡新增伺服器及其金鑰，它就會出現在這裡。"
+msgid "Hosts of ~/.ssh/config and its Include files. Servers you add here go to ~/.ssh/config.d/organon."
+msgstr "~/.ssh/config 及其 Include 檔案中的主機。在此新增的伺服器會寫入 ~/.ssh/config.d/organon。"
 
 msgid "Hourly"
 msgstr "每小時"
@@ -7832,6 +7850,9 @@ msgstr "請先安裝 Git，然後回到這裡。"
 msgid "Install GitHub CLI"
 msgstr "安裝 GitHub CLI"
 
+msgid "Install key"
+msgstr "安裝金鑰"
+
 msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
 msgstr "安裝 LibreOffice 後即可在此預覽此檔案。在此之前，請用快速查看或預設 App 開啟。"
 
@@ -7843,6 +7864,9 @@ msgstr "安裝外掛"
 
 msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
 msgstr "在兩台電腦上安裝 Tailscale 並登入同一個 tailnet。其免費方案僅限個人非商業用途。"
+
+msgid "Install your public key on this server once. ssh-copy-id asks for the server's password in the terminal; Organon does not keep it."
+msgstr "請在此伺服器上安裝一次你的公開金鑰。ssh-copy-id 會在終端機中詢問伺服器密碼；Organon 不會保存它。"
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -7926,6 +7950,9 @@ msgstr "邀請人"
 
 msgid "iOS Simulator"
 msgstr "iOS 模擬器"
+
+msgid "IP address or domain"
+msgstr "IP 位址或網域"
 
 msgid "IP restrictions"
 msgstr "IP限制"
@@ -9973,8 +10000,8 @@ msgstr "還沒有執行過"
 msgid "No screenshots yet"
 msgstr "暫無截圖"
 
-msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
-msgstr "還沒有伺服器。在 ~/.ssh/config 中新增帶金鑰的 Host，它就會出現在這裡。"
+msgid "No servers yet. Add one here, or add a Host to ~/.ssh/config."
+msgstr "還沒有伺服器。在此新增，或在 ~/.ssh/config 中新增 Host。"
 
 msgid "No sessions running"
 msgstr "沒有執行中的會話"
@@ -10104,6 +10131,9 @@ msgstr "未選取"
 
 msgid "Not a member of this organization"
 msgstr "不是此組織的成員"
+
+msgid "Not a valid Linux user name."
+msgstr "不是有效的 Linux 使用者名稱。"
 
 msgid "Not authenticated. Please sign in."
 msgstr "未通過身份驗證。請登入。"
@@ -10765,6 +10795,9 @@ msgstr "打開共享設定"
 msgid "Open ship options"
 msgstr "開啟發布選項"
 
+msgid "Open SSH config"
+msgstr "開啟 SSH 設定"
+
 msgid "Open System Settings"
 msgstr "開啟系統設定"
 
@@ -10966,6 +10999,9 @@ msgstr "Organon CPU"
 msgid "Organon CPU · last 5 min"
 msgstr "Organon CPU · 最近5分鐘"
 
+msgid "Organon deletes its Host block from ~/.ssh/config.d/organon. Nothing changes on the server, and its key stays installed."
+msgstr "Organon 會從 ~/.ssh/config.d/organon 中刪除其 Host 區塊。伺服器上沒有任何變化，金鑰仍保持安裝。"
+
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon 沒有讀取「{name}」的權限。"
 
@@ -11013,6 +11049,9 @@ msgstr "Organon 會使用你已連結的 GitHub 帳號讀取它。如果尚未�
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon 使用 GitHub CLI 複製儲存庫並建立拉取請求。你也可以稍後再設定。"
+
+msgid "Organon writes it to ~/.ssh/config.d/organon and includes that file at the top of ~/.ssh/config, after a backup. The same name then works in any terminal: ssh name."
+msgstr "Organon 會寫入 ~/.ssh/config.d/organon，並在備份後於 ~/.ssh/config 頂端 Include 該檔案。之後同一名稱在任何終端機都可用：ssh 名稱。"
 
 msgid "Organon's sign-in"
 msgstr "Organon 的登入"
@@ -11406,6 +11445,9 @@ msgstr "外掛 {plugin} 未安裝"
 
 msgid "Plugins"
 msgstr "外掛"
+
+msgid "Port"
+msgstr "連接埠"
 
 msgid "Ports"
 msgstr "埠"
@@ -12180,6 +12222,9 @@ msgstr "移除"
 msgid "Remove {0}"
 msgstr "移除{0}"
 
+msgid "Remove {alias}"
+msgstr "移除 {alias}"
+
 msgid "Remove {defaultName}?"
 msgstr "要移除 {defaultName} 嗎？"
 
@@ -12197,6 +12242,9 @@ msgstr "移除 {name}"
 
 msgid "Remove {name}?"
 msgstr "移除 {name}？"
+
+msgid "Remove {removingAlias}?"
+msgstr "移除 {removingAlias}？"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "要移除 {repo} 嗎？從中同步的所有外掛都會從你的組織以及所有已安裝的成員那裡移除。"
@@ -13620,6 +13668,9 @@ msgstr "來自你的 SSH 設定的伺服器"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "伺服器已關閉。請在 設定 › 伺服器 中開啟。"
 
+msgid "Servers settings"
+msgstr "伺服器設定"
+
 msgid "Servers, {serversNeedingYou} need attention"
 msgstr "伺服器，{serversNeedingYou} 台需要注意"
 
@@ -14353,6 +14404,9 @@ msgstr "壓縮併合併"
 
 msgid "SSH destination"
 msgstr "SSH 目的地"
+
+msgid "ssh-agent and the default keys"
+msgstr "ssh-agent 和預設金鑰"
 
 msgid "SSO"
 msgstr "SSO"
@@ -15507,6 +15561,9 @@ msgstr "這是 {name} 頻道的開端。"
 msgid "This issue link is invalid."
 msgstr "此議題連結無效。"
 
+msgid "This key is not in ~/.ssh."
+msgstr "此金鑰不在 ~/.ssh 中。"
+
 msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
 msgstr "這會登出此帳號，從 Organon 中刪除它的登入資訊、Cookie 和快取資料，並將其從訊息中移除。你的聊天記錄仍保留在手機和帳號中。"
 
@@ -16434,6 +16491,9 @@ msgstr "用於新代理程式"
 msgid "Use global default"
 msgstr "使用全域性預設值"
 
+msgid "Use letters, digits, dot, dash or underscore, without spaces."
+msgstr "請使用字母、數字、點、連字號或底線，不要有空格。"
+
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "請使用小寫字母、數字、連字號和底線"
 
@@ -16496,6 +16556,9 @@ msgstr "在系統處於淺色模式時使用。"
 
 msgctxt "MCP server scope"
 msgid "user"
+msgstr "使用者"
+
+msgid "User"
 msgstr "使用者"
 
 msgid "User already has access to this host"
@@ -17257,6 +17320,9 @@ msgstr "您的方案將於 {startDate} 切換到 {planName}。今天不扣款。
 
 msgid "Your prompt"
 msgstr "你的提示詞"
+
+msgid "Your SSH config already has this name."
+msgstr "你的 SSH 設定中已有此名稱。"
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "你的訂閱將相應調整。"

@@ -1354,6 +1354,9 @@ msgstr "이 브랜치에서 새 워크스페이스를 만들고 대화를 새 �
 msgid "A newsletter or blog"
 msgstr "뉴스레터 또는 블로그"
 
+msgid "A port is a number from 1 to 65535."
+msgstr "포트는 1부터 65535 사이의 숫자입니다."
+
 msgid "A process is still running in this tab"
 msgstr "이 탭에서 프로세스가 아직 실행 중입니다"
 
@@ -1656,6 +1659,9 @@ msgstr "저장소 추가"
 msgid "Add script"
 msgstr "스크립트 추가"
 
+msgid "Add server"
+msgstr "서버 추가"
+
 msgid "Add stack to merge queue"
 msgstr "스택을 머지 대기열에 추가"
 
@@ -1745,6 +1751,9 @@ msgstr "{key} 추가됨"
 
 msgid "Added 1 file to {where}"
 msgstr "{where}에 파일 1개를 추가했습니다"
+
+msgid "Added in Organon"
+msgstr "Organon에서 추가됨"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "프롬프트와 함께 실행할 때만 추가됩니다, 예: <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -4311,6 +4320,9 @@ msgstr "플러그인을 불러오지 못했습니다. 연결을 확인하고 다
 msgid "Could not open {name}"
 msgstr "{name}을(를) 열 수 없습니다"
 
+msgid "Could not open ~/.ssh/config"
+msgstr "~/.ssh/config를 열 수 없습니다"
+
 msgid "Could not open LibreOffice"
 msgstr "LibreOffice를 열 수 없습니다"
 
@@ -4379,6 +4391,9 @@ msgstr "접근 권한을 제거할 수 없습니다"
 
 msgid "Could not remove repository"
 msgstr "리포지토리를 제거할 수 없습니다"
+
+msgid "Could not remove the server"
+msgstr "서버를 제거할 수 없습니다"
 
 msgid "Could not rename this page"
 msgstr "이 페이지의 이름을 변경할 수 없습니다"
@@ -5985,6 +6000,9 @@ msgstr "정수 입력"
 msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
 msgstr "{minHours}에서 {maxHours} GB 시간 사이의 정수를 입력하세요."
 
+msgid "Enter an IP address or a domain name."
+msgstr "IP 주소 또는 도메인 이름을 입력하세요."
+
 msgid "Enter new value"
 msgstr "새 값 입력"
 
@@ -7506,8 +7524,8 @@ msgstr "호스트를 사용할 수 없음: {hostName}"
 msgid "Hosts"
 msgstr "호스트"
 
-msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
-msgstr "~/.ssh/config의 호스트입니다. 거기에 서버와 키를 추가하면 여기에 표시됩니다."
+msgid "Hosts of ~/.ssh/config and its Include files. Servers you add here go to ~/.ssh/config.d/organon."
+msgstr "~/.ssh/config와 Include 파일의 호스트입니다. 여기서 추가한 서버는 ~/.ssh/config.d/organon에 저장됩니다."
 
 msgid "Hourly"
 msgstr "매시간"
@@ -7832,6 +7850,9 @@ msgstr "Git을 설치한 후 이곳으로 돌아오세요."
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI 설치"
 
+msgid "Install key"
+msgstr "키 설치"
+
 msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
 msgstr "여기에서 이 파일을 미리 보려면 LibreOffice를 설치하세요. 그 전까지는 훑어보기나 기본 앱으로 여세요."
 
@@ -7843,6 +7864,9 @@ msgstr "플러그인 설치"
 
 msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
 msgstr "두 컴퓨터에 Tailscale을 설치하고 같은 tailnet에 로그인하세요. 무료 요금제는 개인적인 비상업적 용도용입니다."
+
+msgid "Install your public key on this server once. ssh-copy-id asks for the server's password in the terminal; Organon does not keep it."
+msgstr "이 서버에 공개 키를 한 번 설치하세요. ssh-copy-id가 터미널에서 서버 비밀번호를 묻습니다. Organon은 이를 저장하지 않습니다."
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -7926,6 +7950,9 @@ msgstr "초대한 사람"
 
 msgid "iOS Simulator"
 msgstr "iOS 시뮬레이터"
+
+msgid "IP address or domain"
+msgstr "IP 주소 또는 도메인"
 
 msgid "IP restrictions"
 msgstr "IP 제한"
@@ -9973,8 +10000,8 @@ msgstr "아직 실행 기록이 없습니다"
 msgid "No screenshots yet"
 msgstr "아직 스크린샷이 없습니다"
 
-msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
-msgstr "아직 서버가 없습니다. ~/.ssh/config에 Host와 키를 추가하면 여기에 표시됩니다."
+msgid "No servers yet. Add one here, or add a Host to ~/.ssh/config."
+msgstr "아직 서버가 없습니다. 여기서 추가하거나 ~/.ssh/config에 Host를 추가하세요."
 
 msgid "No sessions running"
 msgstr "실행 중인 세션 없음"
@@ -10104,6 +10131,9 @@ msgstr "선택 안 됨"
 
 msgid "Not a member of this organization"
 msgstr "이 조직의 멤버가 아닙니다"
+
+msgid "Not a valid Linux user name."
+msgstr "올바른 Linux 사용자 이름이 아닙니다."
 
 msgid "Not authenticated. Please sign in."
 msgstr "인증되지 않았습니다. 로그인해 주세요."
@@ -10765,6 +10795,9 @@ msgstr "공유 설정 열기"
 msgid "Open ship options"
 msgstr "배포 옵션 열기"
 
+msgid "Open SSH config"
+msgstr "SSH 설정 열기"
+
 msgid "Open System Settings"
 msgstr "시스템 설정 열기"
 
@@ -10966,6 +10999,9 @@ msgstr "Organon CPU"
 msgid "Organon CPU · last 5 min"
 msgstr "Organon CPU · 최근 5분"
 
+msgid "Organon deletes its Host block from ~/.ssh/config.d/organon. Nothing changes on the server, and its key stays installed."
+msgstr "Organon이 ~/.ssh/config.d/organon에서 해당 Host 블록을 삭제합니다. 서버에는 아무 변화가 없으며 키는 설치된 상태로 남습니다."
+
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon에 \"{name}\"을(를) 읽을 권한이 없습니다."
 
@@ -11013,6 +11049,9 @@ msgstr "Organon는 연결된 GitHub 계정으로 이 저장소를 읽습니다. 
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon는 GitHub CLI로 저장소를 클론하고 풀 리퀘스트를 엽니다. 나중에 설정해도 됩니다."
+
+msgid "Organon writes it to ~/.ssh/config.d/organon and includes that file at the top of ~/.ssh/config, after a backup. The same name then works in any terminal: ssh name."
+msgstr "Organon이 ~/.ssh/config.d/organon에 기록하고, 백업 후 ~/.ssh/config 맨 위에서 그 파일을 Include합니다. 같은 이름을 어느 터미널에서나 쓸 수 있습니다: ssh 이름."
 
 msgid "Organon's sign-in"
 msgstr "Organon 로그인"
@@ -11406,6 +11445,9 @@ msgstr "플러그인 {plugin}이(가) 설치되지 않았습니다"
 
 msgid "Plugins"
 msgstr "플러그인"
+
+msgid "Port"
+msgstr "포트"
 
 msgid "Ports"
 msgstr "포트"
@@ -12180,6 +12222,9 @@ msgstr "제거"
 msgid "Remove {0}"
 msgstr "{0} 제거"
 
+msgid "Remove {alias}"
+msgstr "{alias} 제거"
+
 msgid "Remove {defaultName}?"
 msgstr "{defaultName}을(를) 제거할까요?"
 
@@ -12197,6 +12242,9 @@ msgstr "{name} 제거"
 
 msgid "Remove {name}?"
 msgstr "{name}을(를) 제거할까요?"
+
+msgid "Remove {removingAlias}?"
+msgstr "{removingAlias}을(를) 제거할까요?"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "{repo}을(를) 제거할까요? 여기서 동기화된 모든 플러그인이 조직과 설치한 모든 구성원에게서 제거됩니다."
@@ -13620,6 +13668,9 @@ msgstr "SSH 설정의 서버"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "서버가 꺼져 있습니다. 설정 › 서버에서 켜세요."
 
+msgid "Servers settings"
+msgstr "서버 설정"
+
 msgid "Servers, {serversNeedingYou} need attention"
 msgstr "서버, {serversNeedingYou}대 확인 필요"
 
@@ -14353,6 +14404,9 @@ msgstr "스쿼시 후 머지"
 
 msgid "SSH destination"
 msgstr "SSH 대상"
+
+msgid "ssh-agent and the default keys"
+msgstr "ssh-agent 및 기본 키"
 
 msgid "SSO"
 msgstr "SSO"
@@ -15507,6 +15561,9 @@ msgstr "{name} 채널의 시작입니다."
 msgid "This issue link is invalid."
 msgstr "이 이슈 링크가 올바르지 않습니다."
 
+msgid "This key is not in ~/.ssh."
+msgstr "이 키는 ~/.ssh에 없습니다."
+
 msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
 msgstr "이 계정에서 로그아웃하고, 로그인 정보, 쿠키, 캐시된 데이터를 Organon에서 삭제한 뒤 메시지에서 제거합니다. 채팅은 휴대폰과 계정에 그대로 남습니다."
 
@@ -16434,6 +16491,9 @@ msgstr "새 에이전트에 사용"
 msgid "Use global default"
 msgstr "전역 기본값 사용"
 
+msgid "Use letters, digits, dot, dash or underscore, without spaces."
+msgstr "공백 없이 문자, 숫자, 점, 하이픈 또는 밑줄을 사용하세요."
+
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "소문자, 숫자, 하이픈, 밑줄을 사용하세요"
 
@@ -16496,6 +16556,9 @@ msgstr "시스템이 라이트 모드일 때 사용합니다."
 
 msgctxt "MCP server scope"
 msgid "user"
+msgstr "사용자"
+
+msgid "User"
 msgstr "사용자"
 
 msgid "User already has access to this host"
@@ -17257,6 +17320,9 @@ msgstr "{startDate}에 플랜이 {planName}(으)로 바뀝니다. 오늘은 결�
 
 msgid "Your prompt"
 msgstr "입력한 프롬프트"
+
+msgid "Your SSH config already has this name."
+msgstr "SSH 설정에 이미 이 이름이 있습니다."
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "구독 요금이 그에 맞게 조정됩니다."

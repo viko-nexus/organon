@@ -13,11 +13,14 @@ export function RingGauge({
 	percent,
 	label,
 	detail,
+	text,
 	size = 72,
 }: {
 	percent: number | null;
 	label: string;
 	detail?: string;
+	/** Shown in the middle instead of the percentage. */
+	text?: string;
 	size?: number;
 }) {
 	const stroke = Math.max(4, Math.round(size / 11));
@@ -63,7 +66,7 @@ export function RingGauge({
 					className="absolute inset-0 flex items-center justify-center font-semibold tabular-nums"
 					style={{ fontSize: Math.max(10, Math.round(size / 4.5)) }}
 				>
-					{percent === null ? "—" : `${Math.round(value)}%`}
+					{percent === null ? "—" : (text ?? `${Math.round(value)}%`)}
 				</span>
 			</div>
 			<span className="max-w-[6rem] truncate text-[10px] text-muted-foreground">

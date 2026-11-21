@@ -1354,6 +1354,9 @@ msgstr "Новое рабочее пространство от этой вет�
 msgid "A newsletter or blog"
 msgstr "Рассылка или блог"
 
+msgid "A port is a number from 1 to 65535."
+msgstr "Порт — это число от 1 до 65535."
+
 msgid "A process is still running in this tab"
 msgstr "В этой вкладке ещё работает процесс"
 
@@ -1656,6 +1659,9 @@ msgstr "Добавить репозиторий"
 msgid "Add script"
 msgstr "Добавить скрипт"
 
+msgid "Add server"
+msgstr "Добавить сервер"
+
 msgid "Add stack to merge queue"
 msgstr "Добавить стек в очередь объединения"
 
@@ -1745,6 +1751,9 @@ msgstr "{key} добавлено"
 
 msgid "Added 1 file to {where}"
 msgstr "В {where} добавлен 1 файл"
+
+msgid "Added in Organon"
+msgstr "Добавлен в Organon"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Добавляются только при запуске с промптом, например, <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -4311,6 +4320,9 @@ msgstr "Не удалось загрузить плагины. Проверьт�
 msgid "Could not open {name}"
 msgstr "Не удалось открыть {name}"
 
+msgid "Could not open ~/.ssh/config"
+msgstr "Не удалось открыть ~/.ssh/config"
+
 msgid "Could not open LibreOffice"
 msgstr "Не удалось открыть LibreOffice"
 
@@ -4379,6 +4391,9 @@ msgstr "Не удалось закрыть доступ"
 
 msgid "Could not remove repository"
 msgstr "Не удалось удалить репозиторий"
+
+msgid "Could not remove the server"
+msgstr "Не удалось удалить сервер"
 
 msgid "Could not rename this page"
 msgstr "Не удалось переименовать эту страницу"
@@ -5985,6 +6000,9 @@ msgstr "Введите целое число"
 msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
 msgstr "Введите целое число от {minHours} до {maxHours} ГБ-часов."
 
+msgid "Enter an IP address or a domain name."
+msgstr "Введите IP-адрес или доменное имя."
+
 msgid "Enter new value"
 msgstr "Введите новое значение"
 
@@ -7506,8 +7524,8 @@ msgstr "Хост недоступен: {hostName}"
 msgid "Hosts"
 msgstr "Хосты"
 
-msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
-msgstr "Хосты из ~/.ssh/config. Добавьте туда сервер с его ключом, и он появится здесь."
+msgid "Hosts of ~/.ssh/config and its Include files. Servers you add here go to ~/.ssh/config.d/organon."
+msgstr "Хосты из ~/.ssh/config и его файлов Include. Серверы, добавленные здесь, записываются в ~/.ssh/config.d/organon."
 
 msgid "Hourly"
 msgstr "Ежечасно"
@@ -7832,6 +7850,9 @@ msgstr "Установите Git и вернитесь сюда."
 msgid "Install GitHub CLI"
 msgstr "Установить GitHub CLI"
 
+msgid "Install key"
+msgstr "Установить ключ"
+
 msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
 msgstr "Установите LibreOffice, чтобы просматривать этот файл здесь. А пока откройте его в Быстром просмотре или в приложении по умолчанию."
 
@@ -7843,6 +7864,9 @@ msgstr "Установить плагин"
 
 msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
 msgstr "Установите Tailscale на оба компьютера и войдите в один и тот же tailnet. Бесплатный тариф предназначен для личного некоммерческого использования."
+
+msgid "Install your public key on this server once. ssh-copy-id asks for the server's password in the terminal; Organon does not keep it."
+msgstr "Установите свой открытый ключ на этот сервер один раз. ssh-copy-id запросит пароль сервера в терминале; Organon его не хранит."
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -7926,6 +7950,9 @@ msgstr "Пригласил"
 
 msgid "iOS Simulator"
 msgstr "Симулятор iOS"
+
+msgid "IP address or domain"
+msgstr "IP-адрес или домен"
 
 msgid "IP restrictions"
 msgstr "Ограничения по IP"
@@ -9973,8 +10000,8 @@ msgstr "Запусков пока нет"
 msgid "No screenshots yet"
 msgstr "Скриншотов пока нет"
 
-msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
-msgstr "Серверов пока нет. Добавьте Host с ключом в ~/.ssh/config, и он появится здесь."
+msgid "No servers yet. Add one here, or add a Host to ~/.ssh/config."
+msgstr "Серверов пока нет. Добавьте сервер здесь или добавьте Host в ~/.ssh/config."
 
 msgid "No sessions running"
 msgstr "Нет работающих сессий"
@@ -10104,6 +10131,9 @@ msgstr "Ничего не выбрано"
 
 msgid "Not a member of this organization"
 msgstr "Не участник этой организации"
+
+msgid "Not a valid Linux user name."
+msgstr "Недопустимое имя пользователя Linux."
 
 msgid "Not authenticated. Please sign in."
 msgstr "Не выполнен вход. Войдите в аккаунт."
@@ -10765,6 +10795,9 @@ msgstr "Открыть настройки общего доступа"
 msgid "Open ship options"
 msgstr "Открыть параметры отправки"
 
+msgid "Open SSH config"
+msgstr "Открыть конфигурацию SSH"
+
 msgid "Open System Settings"
 msgstr "Открыть Системные настройки"
 
@@ -10966,6 +10999,9 @@ msgstr "CPU Organon"
 msgid "Organon CPU · last 5 min"
 msgstr "CPU Organon · последние 5 мин"
 
+msgid "Organon deletes its Host block from ~/.ssh/config.d/organon. Nothing changes on the server, and its key stays installed."
+msgstr "Organon удалит его блок Host из ~/.ssh/config.d/organon. На сервере ничего не изменится, ключ останется установленным."
+
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "У Organon нет разрешения на чтение «{name}»."
 
@@ -11013,6 +11049,9 @@ msgstr "Organon читает его через подключённый акка
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon использует GitHub CLI, чтобы клонировать репозитории и открывать пул-реквесты. Это можно сделать и позже."
+
+msgid "Organon writes it to ~/.ssh/config.d/organon and includes that file at the top of ~/.ssh/config, after a backup. The same name then works in any terminal: ssh name."
+msgstr "Organon записывает его в ~/.ssh/config.d/organon и подключает этот файл в начале ~/.ssh/config, предварительно сделав резервную копию. Это же имя работает в любом терминале: ssh имя."
 
 msgid "Organon's sign-in"
 msgstr "Вход Organon"
@@ -11406,6 +11445,9 @@ msgstr "Плагин {plugin} не установлен"
 
 msgid "Plugins"
 msgstr "Плагины"
+
+msgid "Port"
+msgstr "Порт"
 
 msgid "Ports"
 msgstr "Порты"
@@ -12180,6 +12222,9 @@ msgstr "Удалить"
 msgid "Remove {0}"
 msgstr "Удалить {0}"
 
+msgid "Remove {alias}"
+msgstr "Удалить {alias}"
+
 msgid "Remove {defaultName}?"
 msgstr "Удалить {defaultName}?"
 
@@ -12197,6 +12242,9 @@ msgstr "Удалить {name}"
 
 msgid "Remove {name}?"
 msgstr "Удалить {name}?"
+
+msgid "Remove {removingAlias}?"
+msgstr "Удалить {removingAlias}?"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Удалить {repo}? Все синхронизированные из него плагины будут удалены из вашей организации и у всех участников, которые их установили."
@@ -13620,6 +13668,9 @@ msgstr "Серверы из вашей конфигурации SSH"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "Серверы выключены. Включите их в Настройки › Серверы."
 
+msgid "Servers settings"
+msgstr "Настройки серверов"
+
 msgid "Servers, {serversNeedingYou} need attention"
 msgstr "Серверы, требуют внимания: {serversNeedingYou}"
 
@@ -14353,6 +14404,9 @@ msgstr "Сжать и объединить"
 
 msgid "SSH destination"
 msgstr "Адрес SSH"
+
+msgid "ssh-agent and the default keys"
+msgstr "ssh-agent и ключи по умолчанию"
 
 msgid "SSO"
 msgstr "SSO"
@@ -15507,6 +15561,9 @@ msgstr "Это самое начало канала {name}."
 msgid "This issue link is invalid."
 msgstr "Эта ссылка на задачу недействительна."
 
+msgid "This key is not in ~/.ssh."
+msgstr "Этого ключа нет в ~/.ssh."
+
 msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
 msgstr "Это выполнит выход из аккаунта, удалит из Organon его вход, файлы cookie и кешированные данные и уберёт его из «Сообщений». Ваши чаты останутся на телефоне и в вашем аккаунте."
 
@@ -16434,6 +16491,9 @@ msgstr "Использовать для новых агентов"
 msgid "Use global default"
 msgstr "Использовать общий по умолчанию"
 
+msgid "Use letters, digits, dot, dash or underscore, without spaces."
+msgstr "Используйте буквы, цифры, точку, дефис или подчёркивание, без пробелов."
+
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "Используйте строчные буквы, цифры, дефисы и подчёркивания"
 
@@ -16497,6 +16557,9 @@ msgstr "Используется, когда система в светлом р
 msgctxt "MCP server scope"
 msgid "user"
 msgstr "пользователь"
+
+msgid "User"
+msgstr "Пользователь"
 
 msgid "User already has access to this host"
 msgstr "У пользователя уже есть доступ к этому хосту"
@@ -17257,6 +17320,9 @@ msgstr "Ваш план перейдёт на {planName} {startDate}. Сегод
 
 msgid "Your prompt"
 msgstr "Ваш промпт"
+
+msgid "Your SSH config already has this name."
+msgstr "В вашей конфигурации SSH уже есть это имя."
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Подписка будет пересчитана соответственно."

@@ -1354,6 +1354,9 @@ msgstr "Een nieuwe workspace vanaf deze branch, met het gesprek overgedragen aan
 msgid "A newsletter or blog"
 msgstr "Een nieuwsbrief of blog"
 
+msgid "A port is a number from 1 to 65535."
+msgstr "Een poort is een getal van 1 tot 65535."
+
 msgid "A process is still running in this tab"
 msgstr "Er draait nog een proces in dit tabblad"
 
@@ -1656,6 +1659,9 @@ msgstr "Repository toevoegen"
 msgid "Add script"
 msgstr "Script toevoegen"
 
+msgid "Add server"
+msgstr "Server toevoegen"
+
 msgid "Add stack to merge queue"
 msgstr "Stack toevoegen aan mergewachtrij"
 
@@ -1745,6 +1751,9 @@ msgstr "{key} toegevoegd"
 
 msgid "Added 1 file to {where}"
 msgstr "1 bestand toegevoegd aan {where}"
+
+msgid "Added in Organon"
+msgstr "Toegevoegd in Organon"
 
 msgid "Added only when launching with a prompt, e.g. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
 msgstr "Alleen toegevoegd bij starten met een prompt, bijv. <0>--</0>, <1>--prompt</1>, <2>-i</2>."
@@ -4311,6 +4320,9 @@ msgstr "Plugins konden niet worden geladen. Controleer je verbinding en probeer 
 msgid "Could not open {name}"
 msgstr "Kan {name} niet openen"
 
+msgid "Could not open ~/.ssh/config"
+msgstr "Kan ~/.ssh/config niet openen"
+
 msgid "Could not open LibreOffice"
 msgstr "Kan LibreOffice niet openen"
 
@@ -4379,6 +4391,9 @@ msgstr "Kan toegang niet verwijderen"
 
 msgid "Could not remove repository"
 msgstr "Kan repository niet verwijderen"
+
+msgid "Could not remove the server"
+msgstr "Kan de server niet verwijderen"
 
 msgid "Could not rename this page"
 msgstr "Kan deze pagina niet hernoemen"
@@ -5985,6 +6000,9 @@ msgstr "Voer een geheel getal in"
 msgid "Enter a whole number from {minHours} to {maxHours} GB-hours."
 msgstr "Voer een heel getal in van {minHours} tot {maxHours} GB-uren."
 
+msgid "Enter an IP address or a domain name."
+msgstr "Voer een IP-adres of domeinnaam in."
+
 msgid "Enter new value"
 msgstr "Nieuwe waarde invoeren"
 
@@ -7506,8 +7524,8 @@ msgstr "Host niet beschikbaar: {hostName}"
 msgid "Hosts"
 msgstr "Hosts"
 
-msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
-msgstr "Hosts uit ~/.ssh/config. Voeg daar een server met zijn sleutel toe en hij verschijnt hier."
+msgid "Hosts of ~/.ssh/config and its Include files. Servers you add here go to ~/.ssh/config.d/organon."
+msgstr "Hosts uit ~/.ssh/config en de Include-bestanden. Servers die je hier toevoegt, komen in ~/.ssh/config.d/organon."
 
 msgid "Hourly"
 msgstr "Elk uur"
@@ -7832,6 +7850,9 @@ msgstr "Installeer Git en kom dan terug."
 msgid "Install GitHub CLI"
 msgstr "GitHub CLI installeren"
 
+msgid "Install key"
+msgstr "Sleutel installeren"
+
 msgid "Install LibreOffice to preview this file here. Until then, open it in Quick Look or its default app."
 msgstr "Installeer LibreOffice om dit bestand hier te bekijken. Open het tot die tijd met Snelle weergave of de standaardapp."
 
@@ -7843,6 +7864,9 @@ msgstr "Plugin installeren"
 
 msgid "Install Tailscale on both computers and sign in to the same tailnet. Its free plan is for personal, non-commercial use."
 msgstr "Installeer Tailscale op beide computers en meld je aan bij hetzelfde tailnet. Het gratis abonnement is voor persoonlijk, niet-commercieel gebruik."
+
+msgid "Install your public key on this server once. ssh-copy-id asks for the server's password in the terminal; Organon does not keep it."
+msgstr "Installeer je publieke sleutel eenmaal op deze server. ssh-copy-id vraagt in de terminal om het serverwachtwoord; Organon bewaart het niet."
 
 msgctxt "plugin access"
 msgid "Installed"
@@ -7926,6 +7950,9 @@ msgstr "Uitgenodigd door"
 
 msgid "iOS Simulator"
 msgstr "iOS-simulator"
+
+msgid "IP address or domain"
+msgstr "IP-adres of domein"
 
 msgid "IP restrictions"
 msgstr "IP-beperkingen"
@@ -9973,8 +10000,8 @@ msgstr "Nog geen runs"
 msgid "No screenshots yet"
 msgstr "Nog geen screenshots"
 
-msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
-msgstr "Nog geen servers. Voeg een Host met sleutel toe aan ~/.ssh/config en hij verschijnt hier."
+msgid "No servers yet. Add one here, or add a Host to ~/.ssh/config."
+msgstr "Nog geen servers. Voeg er hier een toe, of voeg een Host toe aan ~/.ssh/config."
 
 msgid "No sessions running"
 msgstr "Geen sessies actief"
@@ -10104,6 +10131,9 @@ msgstr "Niets geselecteerd"
 
 msgid "Not a member of this organization"
 msgstr "Geen lid van deze organisatie"
+
+msgid "Not a valid Linux user name."
+msgstr "Geen geldige Linux-gebruikersnaam."
 
 msgid "Not authenticated. Please sign in."
 msgstr "Niet geauthenticeerd. Log in."
@@ -10765,6 +10795,9 @@ msgstr "Instellingen voor delen openen"
 msgid "Open ship options"
 msgstr "Verzendopties openen"
 
+msgid "Open SSH config"
+msgstr "SSH-configuratie openen"
+
 msgid "Open System Settings"
 msgstr "Systeeminstellingen openen"
 
@@ -10966,6 +10999,9 @@ msgstr "CPU van Organon"
 msgid "Organon CPU · last 5 min"
 msgstr "CPU van Organon · laatste 5 min"
 
+msgid "Organon deletes its Host block from ~/.ssh/config.d/organon. Nothing changes on the server, and its key stays installed."
+msgstr "Organon verwijdert het Host-blok uit ~/.ssh/config.d/organon. Op de server verandert niets en de sleutel blijft geïnstalleerd."
+
 msgid "Organon doesn't have permission to read \"{name}\"."
 msgstr "Organon heeft geen toestemming om \"{name}\" te lezen."
 
@@ -11013,6 +11049,9 @@ msgstr "Organon leest het met je gekoppelde GitHub-account. Koppel er een in <0>
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon gebruikt de GitHub CLI om repository's te klonen en pull requests te openen. Je kunt dit ook later doen."
+
+msgid "Organon writes it to ~/.ssh/config.d/organon and includes that file at the top of ~/.ssh/config, after a backup. The same name then works in any terminal: ssh name."
+msgstr "Organon schrijft hem naar ~/.ssh/config.d/organon en neemt dat bestand na een back-up bovenaan ~/.ssh/config op. Dezelfde naam werkt dan in elke terminal: ssh naam."
 
 msgid "Organon's sign-in"
 msgstr "Aanmelding van Organon"
@@ -11406,6 +11445,9 @@ msgstr "Plugin {plugin} is niet geïnstalleerd"
 
 msgid "Plugins"
 msgstr "Plugins"
+
+msgid "Port"
+msgstr "Poort"
 
 msgid "Ports"
 msgstr "Poorten"
@@ -12180,6 +12222,9 @@ msgstr "Verwijderen"
 msgid "Remove {0}"
 msgstr "{0} verwijderen"
 
+msgid "Remove {alias}"
+msgstr "{alias} verwijderen"
+
 msgid "Remove {defaultName}?"
 msgstr "{defaultName} verwijderen?"
 
@@ -12197,6 +12242,9 @@ msgstr "{name} verwijderen"
 
 msgid "Remove {name}?"
 msgstr "{name} verwijderen?"
+
+msgid "Remove {removingAlias}?"
+msgstr "{removingAlias} verwijderen?"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "{repo} verwijderen? Alle plugins die eruit zijn gesynchroniseerd, worden uit je organisatie en bij elk lid dat ze heeft geïnstalleerd verwijderd."
@@ -13620,6 +13668,9 @@ msgstr "Servers uit je SSH-configuratie"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "Servers staat uit. Zet het aan in Instellingen › Servers."
 
+msgid "Servers settings"
+msgstr "Serverinstellingen"
+
 msgid "Servers, {serversNeedingYou} need attention"
 msgstr "Servers, {serversNeedingYou} vragen aandacht"
 
@@ -14353,6 +14404,9 @@ msgstr "Squashen en mergen"
 
 msgid "SSH destination"
 msgstr "SSH-bestemming"
+
+msgid "ssh-agent and the default keys"
+msgstr "ssh-agent en de standaardsleutels"
 
 msgid "SSO"
 msgstr "SSO"
@@ -15507,6 +15561,9 @@ msgstr "Dit is het allereerste begin van het kanaal {name}."
 msgid "This issue link is invalid."
 msgstr "Deze link naar een issue is ongeldig."
 
+msgid "This key is not in ~/.ssh."
+msgstr "Deze sleutel staat niet in ~/.ssh."
+
 msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
 msgstr "Hiermee meld je je af bij dit account, worden de aanmelding, cookies en gecachte gegevens uit Organon verwijderd en wordt het account uit Berichten gehaald. Je chats blijven op je telefoon en in je account."
 
@@ -16434,6 +16491,9 @@ msgstr "Gebruiken voor nieuwe agents"
 msgid "Use global default"
 msgstr "Globale standaard gebruiken"
 
+msgid "Use letters, digits, dot, dash or underscore, without spaces."
+msgstr "Gebruik letters, cijfers, punt, streepje of underscore, zonder spaties."
+
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "Gebruik kleine letters, cijfers, streepjes en underscores"
 
@@ -16497,6 +16557,9 @@ msgstr "Gebruikt wanneer je systeem in lichte modus staat."
 msgctxt "MCP server scope"
 msgid "user"
 msgstr "gebruiker"
+
+msgid "User"
+msgstr "Gebruiker"
 
 msgid "User already has access to this host"
 msgstr "Gebruiker heeft al toegang tot deze host"
@@ -17257,6 +17320,9 @@ msgstr "Je abonnement gaat op {startDate} over naar {planName}. Vandaag wordt ni
 
 msgid "Your prompt"
 msgstr "Je prompt"
+
+msgid "Your SSH config already has this name."
+msgstr "Je SSH-configuratie heeft deze naam al."
 
 msgid "Your subscription will be adjusted accordingly."
 msgstr "Je abonnement wordt hierop aangepast."
