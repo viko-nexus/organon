@@ -254,6 +254,30 @@ A dedicated read-only user whose `authorized_keys` line is
 `restrict,command="<script>"` limits that key to the reading script. This is not checked here
 against the sshd manual, and it is not needed for the MVP.
 
+## Out of scope for now: an office-grade security stack (noted 2026-11-21)
+
+The owner asked whether an office security stack like the one in a shared Instagram post
+(EDR, SIEM, SOAR, threat intel, phishing simulation, BAS) is complex. It is: each block is
+usually its own product and needs agents or central infrastructure, which goals 4 and 5 rule
+out. Servers covers only the small slice that fits:
+
+| Block | Meaning | Needs | In Servers (agentless)? |
+|---|---|---|---|
+| EDR | A guard on every laptop and server (malware, odd processes) | An agent on every device | No: goal 5 rules out agents |
+| SIEM | Central log collection and analysis | A central log pipeline and storage | A small part: failed SSH logins, failed units, open ports (in the plan) |
+| SOAR | Automated response (block an IP, isolate a host) | Playbooks and write access | A small version: maintenance actions the owner confirms, never automatic |
+| Threat intel | Feeds of bad IPs and domains, new CVEs | A feed subscription | Maybe later: match brute-force IPs against public block lists |
+| Phishing simulation | Testing staff with fake phishing mail | A mail server and campaigns | No: outside what Organon does |
+| BAS | Simulated attacks to test the defences | Controlled attack tools and permission | No: risky; only on one's own systems, with written permission |
+
+- **If an office-grade setup is ever needed:** run a dedicated product on its own server (for
+  example Wazuh, which covers EDR and SIEM). Organon would then only show its alerts on the
+  Servers page, through a read-only integration.
+- **Not verified:** the tool names here are examples from general knowledge, not checked in this
+  session.
+- **Phishing simulation and BAS:** only for the owner's own systems with written permission, and
+  never inside Organon.
+
 ## MVP (phase 1) spec, for review
 
 **In scope:**
