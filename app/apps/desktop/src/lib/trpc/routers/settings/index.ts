@@ -39,6 +39,7 @@ import {
 	MAX_TERMINAL_PARKED_RUNTIME_CAP,
 	MIN_TERMINAL_PARKED_RUNTIME_CAP,
 } from "shared/constants";
+import { openAtLoginState } from "shared/open-at-login";
 import {
 	CUSTOM_RINGTONE_ID,
 	DEFAULT_RINGTONE_ID,
@@ -275,6 +276,18 @@ export const createSettingsRouter = () => {
 					.run();
 
 				return { success: true };
+			}),
+
+		/** Whether macOS opens Organon when the owner logs in. */
+		getOpenAtLogin: publicProcedure.query(() =>
+			openAtLoginState(app.getLoginItemSettings()),
+		),
+
+		setOpenAtLogin: publicProcedure
+			.input(z.object({ enabled: z.boolean() }))
+			.mutation(({ input }) => {
+				app.setLoginItemSettings({ openAtLogin: input.enabled });
+				return openAtLoginState(app.getLoginItemSettings());
 			}),
 
 		getConfirmOnQuit: publicProcedure.query(() => {

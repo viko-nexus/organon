@@ -940,6 +940,9 @@ msgstr "{name} falhou"
 msgid "{name} finished"
 msgstr "{name} terminou"
 
+msgid "{name} is {detail}"
+msgstr "{name} está {detail}"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} é integrado e não pode ser removido"
@@ -951,6 +954,9 @@ msgstr "{name} é integrado e não pode ser substituído"
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} não foi adicionado"
+
+msgid "{name} is running again"
+msgstr "{name} voltou a funcionar"
 
 msgid "{name} is unchanged. If an agent was working, it may have been stopped."
 msgstr "{name} não foi alterada. Se um agente estava trabalhando, ele pode ter sido interrompido."
@@ -2102,6 +2108,9 @@ msgstr "Uma chave de API da OpenAI."
 
 msgid "An update is ready to install."
 msgstr "Há uma atualização pronta para instalar."
+
+msgid "and {more} more"
+msgstr "e mais {more}"
 
 msgid "Animals & Nature"
 msgstr "Animais e natureza"
@@ -4003,6 +4012,15 @@ msgstr "Informações de contato"
 
 msgid "Contact Us"
 msgstr "Fale conosco"
+
+msgid "Container {name} is {detail}"
+msgstr "O contêiner {name} está {detail}"
+
+msgid "Container {name} is healthy again"
+msgstr "O contêiner {name} voltou a ficar saudável"
+
+msgid "Container {name} stopped (exit {detail})"
+msgstr "O contêiner {name} parou (saída {detail})"
 
 msgid "Containers"
 msgstr "Contêineres"
@@ -8738,6 +8756,9 @@ msgstr "Recursos da máquina"
 msgid "Machine size"
 msgstr "Tamanho da máquina"
 
+msgid "macOS is waiting for your approval in System Settings › General › Login Items."
+msgstr "O macOS aguarda sua aprovação em Ajustes do Sistema › Geral › Itens de Início."
+
 msgid "macros"
 msgstr "macros"
 
@@ -10303,6 +10324,9 @@ msgstr "Notificar todos neste canal"
 msgid "Notify me about"
 msgstr "Notificar sobre"
 
+msgid "Notify me about server problems"
+msgstr "Avisar sobre problemas nos servidores"
+
 msgid "now"
 msgstr "agora"
 
@@ -10785,6 +10809,9 @@ msgstr "Abrir no GitHub"
 msgid "Open OpenAI's device sign-in page."
 msgstr "Abra a página de login de dispositivos do OpenAI."
 
+msgid "Open Organon at login"
+msgstr "Abrir o Organon ao iniciar sessão"
+
 msgid "Open Page in Default Browser"
 msgstr "Abrir a página no navegador padrão"
 
@@ -11079,6 +11106,9 @@ msgstr "O Organon recebe apenas as permissões que este conector solicita. Desco
 
 msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "O Organon lê o repositório com sua conta do GitHub conectada. Se ainda não conectou, conecte uma em <0>Configurações › Integrações</0>."
+
+msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
+msgstr "O Organon passa a ler os servidores exibidos a cada 5 minutos em segundo plano e avisa quando um fica offline, um contêiner falha ou para, ou um servidor web para, e quando se recupera."
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "O Organon usa o GitHub CLI para clonar repositórios e abrir pull requests. Você também pode fazer isso depois."
@@ -11964,6 +11994,9 @@ msgstr "Acesse este Mac de outro computador com o Compartilhamento de Tela por u
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Acesse este Mac de qualquer lugar pelo relay do Organon ou crie áreas de trabalho na nuvem. Conecte-se de qualquer cliente."
+
+msgid "Reachable again"
+msgstr "Acessível novamente"
 
 msgid "React Native"
 msgstr "React Native"
@@ -14554,6 +14587,9 @@ msgstr "Iniciar nova sessão"
 msgid "Start or stop the workspace run command"
 msgstr "Iniciar ou parar o comando de execução da área de trabalho"
 
+msgid "Start Organon when you log in, also after a restart."
+msgstr "Inicia o Organon ao entrar na sessão, também após reiniciar."
+
 msgid "Started"
 msgstr "Iniciada"
 
@@ -16308,6 +16344,9 @@ msgstr "Publicação removida"
 msgid "Unpushed"
 msgstr "Sem push"
 
+msgid "Unreachable: {reason}"
+msgstr "Inacessível: {reason}"
+
 msgid "Unread"
 msgstr "Não lidos"
 
@@ -16845,6 +16884,9 @@ msgstr "Busca de conteúdo web"
 
 msgid "Web Search"
 msgstr "Pesquisa web"
+
+msgid "Web servers"
+msgstr "Servidores web"
 
 msgid "Webhook trigger not found"
 msgstr "Gatilho de webhook não encontrado"

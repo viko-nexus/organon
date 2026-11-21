@@ -940,6 +940,9 @@ msgstr "{name} başarısız oldu"
 msgid "{name} finished"
 msgstr "{name} bitti"
 
+msgid "{name} is {detail}"
+msgstr "{name} durumu: {detail}"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} yerleşiktir ve kaldırılamaz"
@@ -951,6 +954,9 @@ msgstr "{name} yerleşiktir ve değiştirilemez"
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} eklenmedi"
+
+msgid "{name} is running again"
+msgstr "{name} yeniden çalışıyor"
 
 msgid "{name} is unchanged. If an agent was working, it may have been stopped."
 msgstr "{name} değişmedi. Bir ajan çalışıyorduysa durdurulmuş olabilir."
@@ -2102,6 +2108,9 @@ msgstr "Bir OpenAI API anahtarı."
 
 msgid "An update is ready to install."
 msgstr "Yüklenmeye hazır bir güncelleme var."
+
+msgid "and {more} more"
+msgstr "ve {more} tane daha"
 
 msgid "Animals & Nature"
 msgstr "Hayvanlar ve Doğa"
@@ -4003,6 +4012,15 @@ msgstr "İletişim bilgileri"
 
 msgid "Contact Us"
 msgstr "Bize ulaşın"
+
+msgid "Container {name} is {detail}"
+msgstr "{name} kapsayıcısı: {detail}"
+
+msgid "Container {name} is healthy again"
+msgstr "{name} kapsayıcısı yeniden sağlıklı"
+
+msgid "Container {name} stopped (exit {detail})"
+msgstr "{name} kapsayıcısı durdu (çıkış {detail})"
 
 msgid "Containers"
 msgstr "Kapsayıcılar"
@@ -8738,6 +8756,9 @@ msgstr "Makine kaynakları"
 msgid "Machine size"
 msgstr "Makine boyutu"
 
+msgid "macOS is waiting for your approval in System Settings › General › Login Items."
+msgstr "macOS, Sistem Ayarları › Genel › Giriş Öğeleri'nde onayınızı bekliyor."
+
 msgid "macros"
 msgstr "makrolar"
 
@@ -10303,6 +10324,9 @@ msgstr "Bu kanaldaki herkesi bilgilendir"
 msgid "Notify me about"
 msgstr "Bana şunlar için bildir"
 
+msgid "Notify me about server problems"
+msgstr "Sunucu sorunlarında bana bildir"
+
 msgid "now"
 msgstr "şimdi"
 
@@ -10785,6 +10809,9 @@ msgstr "GitHub'da aç"
 msgid "Open OpenAI's device sign-in page."
 msgstr "OpenAI'ın cihaz giriş sayfasını açın."
 
+msgid "Open Organon at login"
+msgstr "Oturum açılınca Organon'u aç"
+
 msgid "Open Page in Default Browser"
 msgstr "Sayfayı varsayılan tarayıcıda aç"
 
@@ -11079,6 +11106,9 @@ msgstr "Organon yalnızca bu bağlayıcının istediği izinleri alır. İzinler
 
 msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Organon bunu bağlı GitHub hesabınızla okur. Henüz bağlamadıysanız <0>Ayarlar › Entegrasyonlar</0> bölümünden bir hesap bağlayın."
+
+msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
+msgstr "Organon bundan sonra gösterilen sunucuları arka planda 5 dakikada bir okur; biri çevrimdışı olduğunda, bir kapsayıcı hata verdiğinde veya durduğunda ya da bir web sunucusu durduğunda ve düzeldiğinde size bildirir."
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon, depoları klonlamak ve pull request açmak için GitHub CLI'yi kullanır. Bunu daha sonra da yapabilirsin."
@@ -11964,6 +11994,9 @@ msgstr "Özel bir ağ üzerinden Ekran Paylaşma ile bu Mac'e başka bir bilgisa
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Organon rölesi üzerinden bu Mac'e her yerden erişin veya bulut çalışma alanları başlatın. Herhangi bir istemciden bağlanın."
+
+msgid "Reachable again"
+msgstr "Yeniden erişilebilir"
 
 msgid "React Native"
 msgstr "React Native"
@@ -14554,6 +14587,9 @@ msgstr "Yeni oturum başlat"
 msgid "Start or stop the workspace run command"
 msgstr "Çalışma alanı çalıştırma komutunu başlat veya durdur"
 
+msgid "Start Organon when you log in, also after a restart."
+msgstr "Oturum açtığınızda, yeniden başlatmadan sonra da Organon'u başlatır."
+
 msgid "Started"
 msgstr "Başladı"
 
@@ -16308,6 +16344,9 @@ msgstr "Yayından kaldırıldı"
 msgid "Unpushed"
 msgstr "Push edilmemiş"
 
+msgid "Unreachable: {reason}"
+msgstr "Erişilemiyor: {reason}"
+
 msgid "Unread"
 msgstr "Okunmamış"
 
@@ -16845,6 +16884,9 @@ msgstr "Web getirme"
 
 msgid "Web Search"
 msgstr "Web araması"
+
+msgid "Web servers"
+msgstr "Web sunucuları"
 
 msgid "Webhook trigger not found"
 msgstr "Webhook tetikleyicisi bulunamadı"

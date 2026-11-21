@@ -4,12 +4,15 @@ export interface ServersSettings {
 	showInSidebar: boolean;
 	/** `~/.ssh/config` aliases left out of the Servers page. */
 	hidden: string[];
+	/** Read the shown servers in the background and notify on problems. */
+	alerts: boolean;
 }
 
 export const DEFAULT_SERVERS_SETTINGS: ServersSettings = Object.freeze({
 	enabled: false,
 	showInSidebar: true,
 	hidden: [],
+	alerts: true,
 });
 
 export function normalizeServersSettings(raw: unknown): ServersSettings {
@@ -29,5 +32,9 @@ export function normalizeServersSettings(raw: unknown): ServersSettings {
 					),
 				]
 			: [],
+		alerts:
+			typeof value.alerts === "boolean"
+				? value.alerts
+				: DEFAULT_SERVERS_SETTINGS.alerts,
 	};
 }

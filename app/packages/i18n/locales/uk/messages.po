@@ -934,6 +934,9 @@ msgstr "{name}: помилка"
 msgid "{name} finished"
 msgstr "{name}: роботу завершено"
 
+msgid "{name} is {detail}"
+msgstr "{name}: {detail}"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} вбудовано, тому його не можна видалити"
@@ -945,6 +948,9 @@ msgstr "{name} вбудовано, тому його не можна замін�
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} не додано"
+
+msgid "{name} is running again"
+msgstr "{name} знову працює"
 
 msgid "{name} is unchanged. If an agent was working, it may have been stopped."
 msgstr "{name} без змін. Якщо агент працював, його могло бути зупинено."
@@ -2096,6 +2102,9 @@ msgstr "Ключ API OpenAI."
 
 msgid "An update is ready to install."
 msgstr "Оновлення готове до встановлення."
+
+msgid "and {more} more"
+msgstr "і ще {more}"
 
 msgid "Animals & Nature"
 msgstr "Тварини й природа"
@@ -3997,6 +4006,15 @@ msgstr "Контактна інформація"
 
 msgid "Contact Us"
 msgstr "Зв'яжіться з нами"
+
+msgid "Container {name} is {detail}"
+msgstr "Контейнер {name}: {detail}"
+
+msgid "Container {name} is healthy again"
+msgstr "Контейнер {name} знову справний"
+
+msgid "Container {name} stopped (exit {detail})"
+msgstr "Контейнер {name} зупинився (код {detail})"
 
 msgid "Containers"
 msgstr "Контейнери"
@@ -8732,6 +8750,9 @@ msgstr "Ресурси машини"
 msgid "Machine size"
 msgstr "Розмір машини"
 
+msgid "macOS is waiting for your approval in System Settings › General › Login Items."
+msgstr "macOS чекає на ваш дозвіл у Системних параметрах › Загальні › Об’єкти входу."
+
 msgid "macros"
 msgstr "макроси"
 
@@ -10297,6 +10318,9 @@ msgstr "Сповістити всіх у цьому каналі"
 msgid "Notify me about"
 msgstr "Сповіщати мене про"
 
+msgid "Notify me about server problems"
+msgstr "Повідомляти про проблеми серверів"
+
 msgid "now"
 msgstr "зараз"
 
@@ -10779,6 +10803,9 @@ msgstr "Відкрити на GitHub"
 msgid "Open OpenAI's device sign-in page."
 msgstr "Відкрийте сторінку входу з пристрою OpenAI."
 
+msgid "Open Organon at login"
+msgstr "Відкривати Organon під час входу"
+
 msgid "Open Page in Default Browser"
 msgstr "Відкрити сторінку в браузері за замовчуванням"
 
@@ -11073,6 +11100,9 @@ msgstr "Organon отримує лише ті дозволи, які запиту
 
 msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Organon читає його через підключений обліковий запис GitHub. Якщо ви ще цього не зробили, підключіть його в розділі <0>Налаштування › Інтеграції</0>."
+
+msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
+msgstr "Organon читатиме показані сервери кожні 5 хвилин у фоні й повідомлятиме, коли сервер недоступний, контейнер збоїть або зупиняється, вебсервер зупиняється, а також коли все відновлюється."
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon використовує GitHub CLI, щоб клонувати репозиторії й відкривати пул-реквести. Це також можна зробити пізніше."
@@ -11958,6 +11988,9 @@ msgstr "Під’єднуйтеся до цього Mac з іншого комп
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Під'єднуйтеся до цього Mac звідусіль через релей Organon або запускайте хмарні робочі простори. Підключайтеся з будь-якого клієнта."
+
+msgid "Reachable again"
+msgstr "Знову доступний"
 
 msgid "React Native"
 msgstr "React Native"
@@ -14548,6 +14581,9 @@ msgstr "Почати новий сеанс"
 msgid "Start or stop the workspace run command"
 msgstr "Запустити або зупинити команду запуску робочого простору"
 
+msgid "Start Organon when you log in, also after a restart."
+msgstr "Запускати Organon під час входу, також після перезавантаження."
+
 msgid "Started"
 msgstr "Розпочато"
 
@@ -16302,6 +16338,9 @@ msgstr "Знято з публікації"
 msgid "Unpushed"
 msgstr "Незапушено"
 
+msgid "Unreachable: {reason}"
+msgstr "Недоступний: {reason}"
+
 msgid "Unread"
 msgstr "Непрочитані"
 
@@ -16839,6 +16878,9 @@ msgstr "Завантаження вебсторінки"
 
 msgid "Web Search"
 msgstr "Пошук в інтернеті"
+
+msgid "Web servers"
+msgstr "Вебсервери"
 
 msgid "Webhook trigger not found"
 msgstr "Тригер вебхука не знайдено"

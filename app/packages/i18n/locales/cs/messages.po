@@ -940,6 +940,9 @@ msgstr "{name} selhal"
 msgid "{name} finished"
 msgstr "{name} skončil"
 
+msgid "{name} is {detail}"
+msgstr "{name} je {detail}"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} je vestavěný a nelze jej odebrat"
@@ -951,6 +954,9 @@ msgstr "{name} je vestavěný a nelze jej nahradit"
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} není přidán"
+
+msgid "{name} is running again"
+msgstr "{name} opět běží"
 
 msgid "{name} is unchanged. If an agent was working, it may have been stopped."
 msgstr "{name} zůstává beze změny. Pokud pracoval agent, mohl být zastaven."
@@ -2102,6 +2108,9 @@ msgstr "Klíč API od OpenAI."
 
 msgid "An update is ready to install."
 msgstr "Aktualizace je připravena k instalaci."
+
+msgid "and {more} more"
+msgstr "a dalších {more}"
 
 msgid "Animals & Nature"
 msgstr "Zvířata a příroda"
@@ -4003,6 +4012,15 @@ msgstr "Kontaktní údaje"
 
 msgid "Contact Us"
 msgstr "Kontaktujte nás"
+
+msgid "Container {name} is {detail}"
+msgstr "Kontejner {name} je {detail}"
+
+msgid "Container {name} is healthy again"
+msgstr "Kontejner {name} je opět v pořádku"
+
+msgid "Container {name} stopped (exit {detail})"
+msgstr "Kontejner {name} se zastavil (kód {detail})"
 
 msgid "Containers"
 msgstr "Kontejnery"
@@ -8738,6 +8756,9 @@ msgstr "Prostředky počítače"
 msgid "Machine size"
 msgstr "Velikost stroje"
 
+msgid "macOS is waiting for your approval in System Settings › General › Login Items."
+msgstr "macOS čeká na vaše schválení v Nastavení systému › Obecné › Položky po přihlášení."
+
 msgid "macros"
 msgstr "makra"
 
@@ -10303,6 +10324,9 @@ msgstr "Upozornit všechny v tomto kanálu"
 msgid "Notify me about"
 msgstr "Upozorňovat mě na"
 
+msgid "Notify me about server problems"
+msgstr "Upozorňovat na problémy serverů"
+
 msgid "now"
 msgstr "teď"
 
@@ -10785,6 +10809,9 @@ msgstr "Otevřít na GitHubu"
 msgid "Open OpenAI's device sign-in page."
 msgstr "Otevřete stránku OpenAI pro přihlášení zařízení."
 
+msgid "Open Organon at login"
+msgstr "Otevřít Organon po přihlášení"
+
 msgid "Open Page in Default Browser"
 msgstr "Otevřít stránku ve výchozím prohlížeči"
 
@@ -11079,6 +11106,9 @@ msgstr "Organon získá pouze oprávnění, o která tento konektor žádá. Kdy
 
 msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Organon jej čte pomocí připojeného účtu GitHub. Pokud jste účet ještě nepřipojili, připojte jej v <0>Nastavení › Integrace</0>."
+
+msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
+msgstr "Organon pak čte zobrazené servery na pozadí každých 5 minut a upozorní vás, když některý přestane odpovídat, kontejner selže nebo se zastaví nebo se zastaví webový server, a také když se obnoví."
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon používá GitHub CLI ke klonování repozitářů a otevírání pull requestů. Můžete to udělat i později."
@@ -11964,6 +11994,9 @@ msgstr "Připojte se k tomuto Macu z jiného počítače pomocí sdílení obraz
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Dosáhněte na tento Mac odkudkoli přes Organon relay nebo spusťte cloudové pracovní prostory. Připojte se z libovolného klienta."
+
+msgid "Reachable again"
+msgstr "Opět dostupný"
 
 msgid "React Native"
 msgstr "React Native"
@@ -14554,6 +14587,9 @@ msgstr "Spustit novou relaci"
 msgid "Start or stop the workspace run command"
 msgstr "Spustit nebo zastavit spouštěcí příkaz pracovního prostoru"
 
+msgid "Start Organon when you log in, also after a restart."
+msgstr "Spustit Organon při přihlášení, i po restartu."
+
 msgid "Started"
 msgstr "Zahájeno"
 
@@ -16308,6 +16344,9 @@ msgstr "Publikování zrušeno"
 msgid "Unpushed"
 msgstr "Neodesláno"
 
+msgid "Unreachable: {reason}"
+msgstr "Nedostupný: {reason}"
+
 msgid "Unread"
 msgstr "Nepřečtené"
 
@@ -16845,6 +16884,9 @@ msgstr "Načtení webu"
 
 msgid "Web Search"
 msgstr "Vyhledávání na webu"
+
+msgid "Web servers"
+msgstr "Webové servery"
 
 msgid "Webhook trigger not found"
 msgstr "Webhook spouštěč nenalezen"

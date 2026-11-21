@@ -940,6 +940,9 @@ msgstr "{name} is mislukt"
 msgid "{name} finished"
 msgstr "{name} is klaar"
 
+msgid "{name} is {detail}"
+msgstr "{name} is {detail}"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} is ingebouwd en kan niet worden verwijderd"
@@ -951,6 +954,9 @@ msgstr "{name} is ingebouwd en kan niet worden vervangen"
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} is niet toegevoegd"
+
+msgid "{name} is running again"
+msgstr "{name} draait weer"
 
 msgid "{name} is unchanged. If an agent was working, it may have been stopped."
 msgstr "{name} is ongewijzigd. Als een agent aan het werk was, is die mogelijk gestopt."
@@ -2102,6 +2108,9 @@ msgstr "Een OpenAI-API-sleutel."
 
 msgid "An update is ready to install."
 msgstr "Er staat een update klaar om te installeren."
+
+msgid "and {more} more"
+msgstr "en nog {more}"
 
 msgid "Animals & Nature"
 msgstr "Dieren en natuur"
@@ -4003,6 +4012,15 @@ msgstr "Contactgegevens"
 
 msgid "Contact Us"
 msgstr "Contact opnemen"
+
+msgid "Container {name} is {detail}"
+msgstr "Container {name} is {detail}"
+
+msgid "Container {name} is healthy again"
+msgstr "Container {name} is weer gezond"
+
+msgid "Container {name} stopped (exit {detail})"
+msgstr "Container {name} is gestopt (exit {detail})"
 
 msgid "Containers"
 msgstr "Containers"
@@ -8738,6 +8756,9 @@ msgstr "Machineresources"
 msgid "Machine size"
 msgstr "Machinegrootte"
 
+msgid "macOS is waiting for your approval in System Settings › General › Login Items."
+msgstr "macOS wacht op je toestemming in Systeeminstellingen › Algemeen › Inlogonderdelen."
+
 msgid "macros"
 msgstr "macro's"
 
@@ -10303,6 +10324,9 @@ msgstr "Iedereen in dit kanaal melden"
 msgid "Notify me about"
 msgstr "Meld me bij"
 
+msgid "Notify me about server problems"
+msgstr "Meld serverproblemen"
+
 msgid "now"
 msgstr "nu"
 
@@ -10785,6 +10809,9 @@ msgstr "Openen op GitHub"
 msgid "Open OpenAI's device sign-in page."
 msgstr "Open de apparaataanmeldingspagina van OpenAI."
 
+msgid "Open Organon at login"
+msgstr "Organon openen bij inloggen"
+
 msgid "Open Page in Default Browser"
 msgstr "Pagina openen in standaardbrowser"
 
@@ -11079,6 +11106,9 @@ msgstr "Organon ontvangt alleen de rechten die deze connector vraagt. Verbreek d
 
 msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Organon leest het met je gekoppelde GitHub-account. Koppel er een in <0>Instellingen › Integraties</0> als je dat nog niet hebt gedaan."
+
+msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
+msgstr "Organon leest de getoonde servers dan elke 5 minuten op de achtergrond en meldt het als er een offline gaat, een container faalt of stopt, of een webserver stopt, en wanneer het herstelt."
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon gebruikt de GitHub CLI om repository's te klonen en pull requests te openen. Je kunt dit ook later doen."
@@ -11964,6 +11994,9 @@ msgstr "Bereik deze Mac vanaf een andere computer met scherm delen via een priv�
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Bereik deze Mac van overal via de Organon-relay, of start cloudwerkruimtes. Verbind vanaf elke client."
+
+msgid "Reachable again"
+msgstr "Weer bereikbaar"
 
 msgid "React Native"
 msgstr "React Native"
@@ -14554,6 +14587,9 @@ msgstr "Nieuwe sessie starten"
 msgid "Start or stop the workspace run command"
 msgstr "Het run-commando van de werkruimte starten of stoppen"
 
+msgid "Start Organon when you log in, also after a restart."
+msgstr "Start Organon wanneer je inlogt, ook na een herstart."
+
 msgid "Started"
 msgstr "Gestart"
 
@@ -16308,6 +16344,9 @@ msgstr "Publicatie ingetrokken"
 msgid "Unpushed"
 msgstr "Niet gepusht"
 
+msgid "Unreachable: {reason}"
+msgstr "Onbereikbaar: {reason}"
+
 msgid "Unread"
 msgstr "Ongelezen"
 
@@ -16845,6 +16884,9 @@ msgstr "Webinhoud ophalen"
 
 msgid "Web Search"
 msgstr "Zoeken op het web"
+
+msgid "Web servers"
+msgstr "Webservers"
 
 msgid "Webhook trigger not found"
 msgstr "Webhook-trigger niet gevonden"

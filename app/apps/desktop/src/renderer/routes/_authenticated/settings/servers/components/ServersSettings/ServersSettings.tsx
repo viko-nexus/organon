@@ -111,6 +111,20 @@ export function ServersSettings({
 						(showInSidebar) => setSettings.mutate({ showInSidebar }),
 						!settings.enabled,
 					)}
+					{toggle(
+						"servers-alerts",
+						t({ message: "Notify me about server problems" }),
+						settings.alerts,
+						(alerts) => setSettings.mutate({ alerts }),
+						!settings.enabled,
+					)}
+					<p className="-mt-1 text-xs text-muted-foreground">
+						<Trans>
+							Organon then reads the shown servers every 5 minutes in the
+							background and notifies you when one goes offline, a container
+							fails or stops, or a web server stops, and when it recovers.
+						</Trans>
+					</p>
 				</div>
 			)}
 

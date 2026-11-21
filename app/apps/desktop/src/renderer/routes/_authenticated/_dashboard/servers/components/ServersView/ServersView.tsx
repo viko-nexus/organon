@@ -31,6 +31,7 @@ import { ContainerList } from "./components/ContainerList";
 import { RingGauge } from "./components/RingGauge";
 import { ServerTerminalPanel } from "./components/ServerTerminalPanel";
 import { Sparkline } from "./components/Sparkline";
+import { WebServerList } from "./components/WebServerList";
 import { formatUptime, readingFacts } from "./utils/readingFacts";
 import { readingSummary } from "./utils/readingSummary";
 import { type ServerHealth, serverHealth } from "./utils/serverHealth";
@@ -736,6 +737,7 @@ function ServerDetail({
 											)}
 										</div>
 									</div>
+									<WebServerList reading={reading} />
 									{reading.containers && (
 										<ContainerList containers={reading.containers} />
 									)}

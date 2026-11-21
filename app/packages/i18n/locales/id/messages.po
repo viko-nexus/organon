@@ -940,6 +940,9 @@ msgstr "{name} gagal"
 msgid "{name} finished"
 msgstr "{name} selesai"
 
+msgid "{name} is {detail}"
+msgstr "{name} berstatus {detail}"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} bawaan dan tidak dapat dihapus"
@@ -951,6 +954,9 @@ msgstr "{name} bawaan dan tidak dapat diganti"
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} belum ditambahkan"
+
+msgid "{name} is running again"
+msgstr "{name} berjalan lagi"
 
 msgid "{name} is unchanged. If an agent was working, it may have been stopped."
 msgstr "{name} tidak berubah. Jika ada agen yang sedang bekerja, agen itu mungkin telah dihentikan."
@@ -2102,6 +2108,9 @@ msgstr "Kunci API OpenAI."
 
 msgid "An update is ready to install."
 msgstr "Pembaruan siap dipasang."
+
+msgid "and {more} more"
+msgstr "dan {more} lainnya"
 
 msgid "Animals & Nature"
 msgstr "Hewan & Alam"
@@ -4003,6 +4012,15 @@ msgstr "Informasi kontak"
 
 msgid "Contact Us"
 msgstr "Hubungi Kami"
+
+msgid "Container {name} is {detail}"
+msgstr "Container {name} berstatus {detail}"
+
+msgid "Container {name} is healthy again"
+msgstr "Container {name} sehat lagi"
+
+msgid "Container {name} stopped (exit {detail})"
+msgstr "Container {name} berhenti (exit {detail})"
 
 msgid "Containers"
 msgstr "Container"
@@ -8738,6 +8756,9 @@ msgstr "Sumber daya mesin"
 msgid "Machine size"
 msgstr "Ukuran mesin"
 
+msgid "macOS is waiting for your approval in System Settings › General › Login Items."
+msgstr "macOS menunggu persetujuan Anda di System Settings › General › Login Items."
+
 msgid "macros"
 msgstr "makro"
 
@@ -10303,6 +10324,9 @@ msgstr "Beri tahu semua orang di kanal ini"
 msgid "Notify me about"
 msgstr "Beri tahu saya tentang"
 
+msgid "Notify me about server problems"
+msgstr "Beri tahu saya jika server bermasalah"
+
 msgid "now"
 msgstr "sekarang"
 
@@ -10785,6 +10809,9 @@ msgstr "Buka di GitHub"
 msgid "Open OpenAI's device sign-in page."
 msgstr "Buka halaman masuk perangkat OpenAI."
 
+msgid "Open Organon at login"
+msgstr "Buka Organon saat login"
+
 msgid "Open Page in Default Browser"
 msgstr "Buka Halaman di Browser Bawaan"
 
@@ -11079,6 +11106,9 @@ msgstr "Organon hanya menerima izin yang diminta konektor ini. Putuskan koneksi 
 
 msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Organon membacanya dengan akun GitHub yang terhubung. Jika belum, hubungkan akun di <0>Pengaturan › Integrasi</0>."
+
+msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
+msgstr "Organon lalu membaca server yang ditampilkan setiap 5 menit di latar belakang dan memberi tahu Anda saat salah satunya offline, container gagal atau berhenti, atau web server berhenti, serta saat pulih kembali."
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon menggunakan GitHub CLI untuk mengklon repositori dan membuka pull request. Anda juga bisa melakukannya nanti."
@@ -11964,6 +11994,9 @@ msgstr "Jangkau Mac ini dari komputer lain dengan Berbagi Layar lewat jaringan p
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Jangkau Mac ini dari mana saja lewat relay Organon, atau jalankan workspace cloud. Hubungkan dari klien mana pun."
+
+msgid "Reachable again"
+msgstr "Dapat dijangkau lagi"
 
 msgid "React Native"
 msgstr "React Native"
@@ -14554,6 +14587,9 @@ msgstr "Mulai sesi baru"
 msgid "Start or stop the workspace run command"
 msgstr "Mulai atau hentikan perintah run workspace"
 
+msgid "Start Organon when you log in, also after a restart."
+msgstr "Jalankan Organon saat Anda login, juga setelah restart."
+
 msgid "Started"
 msgstr "Dimulai"
 
@@ -16308,6 +16344,9 @@ msgstr "Publikasi dibatalkan"
 msgid "Unpushed"
 msgstr "Belum di-push"
 
+msgid "Unreachable: {reason}"
+msgstr "Tidak dapat dijangkau: {reason}"
+
 msgid "Unread"
 msgstr "Belum dibaca"
 
@@ -16845,6 +16884,9 @@ msgstr "Pengambilan web"
 
 msgid "Web Search"
 msgstr "Pencarian web"
+
+msgid "Web servers"
+msgstr "Web server"
 
 msgid "Webhook trigger not found"
 msgstr "Pemicu webhook tidak ditemukan"

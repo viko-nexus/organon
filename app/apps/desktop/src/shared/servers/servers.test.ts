@@ -150,14 +150,21 @@ describe("normalizeServersSettings", () => {
 			enabled: false,
 			showInSidebar: true,
 			hidden: [],
+			alerts: true,
 		});
 		expect(
 			normalizeServersSettings({
 				enabled: true,
 				showInSidebar: false,
 				hidden: ["a", 3, "a"],
+				alerts: false,
 			}),
-		).toEqual({ enabled: true, showInSidebar: false, hidden: ["a"] });
+		).toEqual({
+			enabled: true,
+			showInSidebar: false,
+			hidden: ["a"],
+			alerts: false,
+		});
 	});
 });
 
@@ -285,5 +292,22 @@ describe("containers in a reading", () => {
 
 	test("a reading without the Docker part has no container data", () => {
 		expect(parseServerReading(READING).containers).toBeNull();
+	});
+});
+
+describe("web servers in a reading", () => {
+	test("lists the loaded web server units with their state", () => {
+		const reading = parseServerReading(
+			`${READING}@@web\nnginx active\ncaddy failed\n`,
+		);
+		expect(reading.webServices).toEqual([
+			{ name: "nginx", state: "active" },
+			{ name: "caddy", state: "failed" },
+		]);
+	});
+
+	test("an empty part is no web server unit; a missing part is unknown", () => {
+		expect(parseServerReading(`${READING}@@web\n`).webServices).toEqual([]);
+		expect(parseServerReading(READING).webServices).toBeNull();
 	});
 });

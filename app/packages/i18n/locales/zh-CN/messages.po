@@ -940,6 +940,9 @@ msgstr "{name} 失败"
 msgid "{name} finished"
 msgstr "{name} 已完成"
 
+msgid "{name} is {detail}"
+msgstr "{name} 状态：{detail}"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} 是内置的，无法移除"
@@ -951,6 +954,9 @@ msgstr "{name} 是内置的，无法替换"
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name} 尚未添加"
+
+msgid "{name} is running again"
+msgstr "{name} 已恢复运行"
 
 msgid "{name} is unchanged. If an agent was working, it may have been stopped."
 msgstr "{name} 未改变。如果智能体正在工作，它可能已被停止。"
@@ -2102,6 +2108,9 @@ msgstr "OpenAI API 密钥。"
 
 msgid "An update is ready to install."
 msgstr "更新已准备好安装。"
+
+msgid "and {more} more"
+msgstr "以及另外 {more} 项"
 
 msgid "Animals & Nature"
 msgstr "动物与自然"
@@ -4003,6 +4012,15 @@ msgstr "联系信息"
 
 msgid "Contact Us"
 msgstr "联系我们"
+
+msgid "Container {name} is {detail}"
+msgstr "容器 {name} 状态：{detail}"
+
+msgid "Container {name} is healthy again"
+msgstr "容器 {name} 已恢复正常"
+
+msgid "Container {name} stopped (exit {detail})"
+msgstr "容器 {name} 已停止（退出码 {detail}）"
 
 msgid "Containers"
 msgstr "容器"
@@ -8738,6 +8756,9 @@ msgstr "机器资源"
 msgid "Machine size"
 msgstr "机器规格"
 
+msgid "macOS is waiting for your approval in System Settings › General › Login Items."
+msgstr "macOS 正在“系统设置”›“通用”›“登录项”中等待你的批准。"
+
 msgid "macros"
 msgstr "宏"
 
@@ -10303,6 +10324,9 @@ msgstr "通知此频道中的所有人"
 msgid "Notify me about"
 msgstr "通知我"
 
+msgid "Notify me about server problems"
+msgstr "服务器出问题时通知我"
+
 msgid "now"
 msgstr "刚刚"
 
@@ -10785,6 +10809,9 @@ msgstr "在GitHub上打开"
 msgid "Open OpenAI's device sign-in page."
 msgstr "打开 OpenAI 的设备登录页面。"
 
+msgid "Open Organon at login"
+msgstr "登录时打开 Organon"
+
 msgid "Open Page in Default Browser"
 msgstr "在默认浏览器中打开页面"
 
@@ -11079,6 +11106,9 @@ msgstr "Organon 只获得此连接器请求的权限。你可以随时断开连�
 
 msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Organon 使用你已连接的 GitHub 账号读取它。如果还没有连接，请在<0>设置 › 集成</0>中连接。"
+
+msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
+msgstr "Organon 会在后台每 5 分钟读取一次显示的服务器，并在服务器离线、容器异常或停止、Web 服务器停止以及恢复时通知你。"
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon 使用 GitHub CLI 克隆仓库并创建拉取请求。你也可以稍后再设置。"
@@ -11964,6 +11994,9 @@ msgstr "通过专用网络上的屏幕共享，从另一台电脑访问这台 Ma
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "通过Organon中继从任何地方连接这台Mac，或启动云工作区。可以从任何客户端连接。"
+
+msgid "Reachable again"
+msgstr "已恢复连接"
 
 msgid "React Native"
 msgstr "React Native"
@@ -14554,6 +14587,9 @@ msgstr "开始新会话"
 msgid "Start or stop the workspace run command"
 msgstr "启动或停止工作区运行命令"
 
+msgid "Start Organon when you log in, also after a restart."
+msgstr "登录时启动 Organon，重启后也一样。"
+
 msgid "Started"
 msgstr "开始时间"
 
@@ -16308,6 +16344,9 @@ msgstr "已取消发布"
 msgid "Unpushed"
 msgstr "未推送"
 
+msgid "Unreachable: {reason}"
+msgstr "无法连接：{reason}"
+
 msgid "Unread"
 msgstr "未读"
 
@@ -16845,6 +16884,9 @@ msgstr "网页获取"
 
 msgid "Web Search"
 msgstr "网页搜索"
+
+msgid "Web servers"
+msgstr "Web 服务器"
 
 msgid "Webhook trigger not found"
 msgstr "未找到Webhook触发器"

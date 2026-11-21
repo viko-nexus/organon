@@ -28,6 +28,7 @@ const reading: ServerReading = {
 		},
 	],
 	containers: null,
+	webServices: null,
 };
 
 describe("serverSpec", () => {

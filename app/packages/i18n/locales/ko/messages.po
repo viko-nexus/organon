@@ -940,6 +940,9 @@ msgstr "{name} 실패"
 msgid "{name} finished"
 msgstr "{name} 완료"
 
+msgid "{name} is {detail}"
+msgstr "{name} 상태: {detail}"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name}은(는) 기본 제공이라 제거할 수 없습니다"
@@ -951,6 +954,9 @@ msgstr "{name}은(는) 기본 제공이라 교체할 수 없습니다"
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotAdded"
 msgstr "{name}이(가) 추가되지 않았습니다"
+
+msgid "{name} is running again"
+msgstr "{name}이(가) 다시 실행 중입니다"
 
 msgid "{name} is unchanged. If an agent was working, it may have been stopped."
 msgstr "{name}은(는) 변경되지 않았습니다. 에이전트가 작업 중이었다면 중지되었을 수 있습니다."
@@ -2102,6 +2108,9 @@ msgstr "OpenAI API 키."
 
 msgid "An update is ready to install."
 msgstr "설치할 업데이트가 준비되었습니다."
+
+msgid "and {more} more"
+msgstr "외 {more}건"
 
 msgid "Animals & Nature"
 msgstr "동물 및 자연"
@@ -4003,6 +4012,15 @@ msgstr "연락처 정보"
 
 msgid "Contact Us"
 msgstr "문의하기"
+
+msgid "Container {name} is {detail}"
+msgstr "컨테이너 {name} 상태: {detail}"
+
+msgid "Container {name} is healthy again"
+msgstr "컨테이너 {name}이(가) 다시 정상입니다"
+
+msgid "Container {name} stopped (exit {detail})"
+msgstr "컨테이너 {name}이(가) 중지되었습니다 (종료 {detail})"
 
 msgid "Containers"
 msgstr "컨테이너"
@@ -8738,6 +8756,9 @@ msgstr "머신 리소스"
 msgid "Machine size"
 msgstr "머신 크기"
 
+msgid "macOS is waiting for your approval in System Settings › General › Login Items."
+msgstr "macOS가 시스템 설정 › 일반 › 로그인 항목에서 승인을 기다리고 있습니다."
+
 msgid "macros"
 msgstr "매크로"
 
@@ -10303,6 +10324,9 @@ msgstr "이 채널의 모든 사람에게 알림"
 msgid "Notify me about"
 msgstr "알림 받을 항목"
 
+msgid "Notify me about server problems"
+msgstr "서버 문제 알림 받기"
+
 msgid "now"
 msgstr "방금"
 
@@ -10785,6 +10809,9 @@ msgstr "GitHub에서 열기"
 msgid "Open OpenAI's device sign-in page."
 msgstr "OpenAI의 기기 로그인 페이지를 여세요."
 
+msgid "Open Organon at login"
+msgstr "로그인 시 Organon 열기"
+
 msgid "Open Page in Default Browser"
 msgstr "기본 브라우저에서 페이지 열기"
 
@@ -11079,6 +11106,9 @@ msgstr "Organon는 이 커넥터가 요청한 권한만 받습니다. 언제든�
 
 msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Organon는 연결된 GitHub 계정으로 이 저장소를 읽습니다. 아직 연결하지 않았다면 <0>설정 › 연동</0>에서 연결하세요."
+
+msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
+msgstr "Organon이 표시된 서버를 백그라운드에서 5분마다 읽고, 서버가 오프라인이 되거나 컨테이너가 실패·중지되거나 웹 서버가 중지될 때, 그리고 복구될 때 알려 줍니다."
 
 msgid "Organon uses the GitHub CLI to clone repos and open pull requests. You can also do this later."
 msgstr "Organon는 GitHub CLI로 저장소를 클론하고 풀 리퀘스트를 엽니다. 나중에 설정해도 됩니다."
@@ -11964,6 +11994,9 @@ msgstr "사설 네트워크를 통한 화면 공유로 다른 컴퓨터에서 �
 
 msgid "Reach this Mac from anywhere via the Organon relay, or spin up cloud workspaces. Connect from any client."
 msgstr "Organon 릴레이를 통해 어디서든 이 Mac에 접속하거나 클라우드 워크스페이스를 띄우세요. 어떤 클라이언트에서도 연결할 수 있습니다."
+
+msgid "Reachable again"
+msgstr "다시 연결됨"
 
 msgid "React Native"
 msgstr "React Native"
@@ -14554,6 +14587,9 @@ msgstr "새 세션 시작"
 msgid "Start or stop the workspace run command"
 msgstr "워크스페이스 실행 명령을 시작하거나 중지합니다"
 
+msgid "Start Organon when you log in, also after a restart."
+msgstr "로그인할 때 Organon을 시작합니다. 재시작 후에도 마찬가지입니다."
+
 msgid "Started"
 msgstr "시작"
 
@@ -16308,6 +16344,9 @@ msgstr "게시 취소됨"
 msgid "Unpushed"
 msgstr "푸시 안 됨"
 
+msgid "Unreachable: {reason}"
+msgstr "연결할 수 없음: {reason}"
+
 msgid "Unread"
 msgstr "읽지 않음"
 
@@ -16845,6 +16884,9 @@ msgstr "웹 가져오기"
 
 msgid "Web Search"
 msgstr "웹 검색"
+
+msgid "Web servers"
+msgstr "웹 서버"
 
 msgid "Webhook trigger not found"
 msgstr "웹훅 트리거를 찾을 수 없습니다"

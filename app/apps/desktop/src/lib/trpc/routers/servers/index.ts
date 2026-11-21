@@ -1,10 +1,14 @@
 import { execFile } from "node:child_process";
 import { TRPCError } from "@trpc/server";
+import { observable } from "@trpc/server/observable";
 import { shell } from "electron";
 import { appState } from "main/lib/app-state";
 import {
 	ServerConfigError,
+	type ServersEvent,
 	serverChatDir,
+	serversEvents,
+	serversMonitor,
 	serversService,
 	sshConfigWriter,
 } from "main/lib/servers";
@@ -18,6 +22,7 @@ async function save(patch: Partial<ServersSettings>) {
 		...patch,
 	});
 	await appState.write();
+	serversMonitor.sync();
 	return appState.data.serversState;
 }
 
@@ -65,12 +70,24 @@ export const createServersRouter = () =>
 					enabled: z.boolean().optional(),
 					showInSidebar: z.boolean().optional(),
 					hidden: z.array(z.string().max(255)).max(500).optional(),
+					alerts: z.boolean().optional(),
 				}),
 			)
 			.mutation(({ input }) => save(input)),
 
 		/** The host aliases of ~/.ssh/config (and its Include files). */
 		list: publicProcedure.query(() => serversService.list()),
+
+		/** Background readings and notification clicks. */
+		events: publicProcedure.subscription(() =>
+			observable<ServersEvent>((emit) => {
+				const onEvent = (event: ServersEvent) => emit.next(event);
+				serversEvents.on("event", onEvent);
+				return () => {
+					serversEvents.off("event", onEvent);
+				};
+			}),
+		),
 
 		/** The folder a server chat starts in, created when missing. */
 		chatFolder: publicProcedure.query(() => serverChatDir()),
