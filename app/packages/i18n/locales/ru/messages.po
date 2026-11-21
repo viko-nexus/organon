@@ -643,6 +643,9 @@ msgstr "Сеансы {agents} возобновятся, когда вы откр
 msgid "{amount} ({hoursLabel} GB-hours)"
 msgstr "{amount} ({hoursLabel} ГБ-часов)"
 
+msgid "{appPasswordLength} characters. Spaces do not matter."
+msgstr "{appPasswordLength} символов. Пробелы не важны."
+
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Отстаёт от main на # коммит, нужен rebase} few {Отстаёт от main на # коммита, нужен rebase} many {Отстаёт от main на # коммитов, нужен rebase} other {Отстаёт от main на # коммитов, нужен rebase}}"
 
@@ -1283,9 +1286,6 @@ msgstr "1 cookie · забыть этот сайт"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 файл больше {limit} и не был добавлен"
-
-msgid "16 letters. Spaces do not matter."
-msgstr "16 букв. Пробелы не важны."
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -14184,6 +14184,9 @@ msgstr "Источник"
 
 msgid "Sources"
 msgstr "Источники"
+
+msgid "Spaces do not matter."
+msgstr "Пробелы не важны."
 
 msgid "Sparse checkout"
 msgstr "Частичная выгрузка"

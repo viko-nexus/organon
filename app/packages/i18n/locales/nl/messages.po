@@ -643,6 +643,9 @@ msgstr "{agents}-sessies worden hervat wanneer je hun workspace opent."
 msgid "{amount} ({hoursLabel} GB-hours)"
 msgstr "{amount} ({hoursLabel} GB-uren)"
 
+msgid "{appPasswordLength} characters. Spaces do not matter."
+msgstr "{appPasswordLength} tekens. Spaties maken niet uit."
+
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {# commit achter op main, rebase nodig} other {# commits achter op main, rebase nodig}}"
 
@@ -1283,9 +1286,6 @@ msgstr "1 cookie · deze site vergeten"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 bestand is groter dan {limit} en is niet toegevoegd"
-
-msgid "16 letters. Spaces do not matter."
-msgstr "16 letters. Spaties maken niet uit."
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -14184,6 +14184,9 @@ msgstr "Bron"
 
 msgid "Sources"
 msgstr "Bronnen"
+
+msgid "Spaces do not matter."
+msgstr "Spaties maken niet uit."
 
 msgid "Sparse checkout"
 msgstr "Sparse checkout"

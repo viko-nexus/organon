@@ -19,6 +19,11 @@ describe("mail providers", () => {
 		expect(MAIL_PROVIDERS.hostinger.needsAppPassword).toBe(false);
 	});
 
+	test("states an app password's length only where the provider documents it", () => {
+		expect(MAIL_PROVIDERS.gmail.appPasswordLength).toBe(16);
+		expect(MAIL_PROVIDERS.yahoo.appPasswordLength).toBeUndefined();
+	});
+
 	test("finds the provider from a public mail domain", () => {
 		expect(detectProviderByDomain("Gmail.com")).toBe("gmail");
 		expect(detectProviderByDomain("googlemail.com")).toBe("gmail");

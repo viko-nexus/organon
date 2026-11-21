@@ -637,6 +637,9 @@ msgstr "Сеанси {agents} відновляться, коли ви відкр
 msgid "{amount} ({hoursLabel} GB-hours)"
 msgstr "{amount} ({hoursLabel} ГБ-год)"
 
+msgid "{appPasswordLength} characters. Spaces do not matter."
+msgstr "{appPasswordLength} символів. Пробіли не мають значення."
+
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Відстає від main на # коміт, потрібен ребейз} few {Відстає від main на # коміти, потрібен ребейз} many {Відстає від main на # комітів, потрібен ребейз} other {Відстає від main на # коміту, потрібен ребейз}}"
 
@@ -1277,9 +1280,6 @@ msgstr "1 файл cookie · забути цей сайт"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 файл більший за {limit} і не був доданий"
-
-msgid "16 letters. Spaces do not matter."
-msgstr "16 літер. Пробіли не мають значення."
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -14178,6 +14178,9 @@ msgstr "Джерело"
 
 msgid "Sources"
 msgstr "Джерела"
+
+msgid "Spaces do not matter."
+msgstr "Пробіли не мають значення."
 
 msgid "Sparse checkout"
 msgstr "Частковий checkout"

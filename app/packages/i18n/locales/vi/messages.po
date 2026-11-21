@@ -643,6 +643,9 @@ msgstr "Các phiên {agents} sẽ tiếp tục khi bạn mở workspace của ch
 msgid "{amount} ({hoursLabel} GB-hours)"
 msgstr "{amount} ({hoursLabel} GB-giờ)"
 
+msgid "{appPasswordLength} characters. Spaces do not matter."
+msgstr "{appPasswordLength} ký tự. Khoảng trắng không quan trọng."
+
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Chậm hơn main # commit, cần rebase} other {Chậm hơn main # commit, cần rebase}}"
 
@@ -1283,9 +1286,6 @@ msgstr "1 cookie · quên trang này"
 
 msgid "1 file is over {limit} and was not added"
 msgstr "1 tệp vượt quá {limit} và không được thêm"
-
-msgid "16 letters. Spaces do not matter."
-msgstr "16 chữ cái. Dấu cách không ảnh hưởng."
 
 msgctxt "machine size"
 msgid "2X-Large"
@@ -14184,6 +14184,9 @@ msgstr "Nguồn"
 
 msgid "Sources"
 msgstr "Nguồn"
+
+msgid "Spaces do not matter."
+msgstr "Khoảng trắng không quan trọng."
 
 msgid "Sparse checkout"
 msgstr "Sparse checkout"
