@@ -874,6 +874,9 @@ msgstr "Использовано лимита {label}: {summary}. Открыть
 msgid "{label} server"
 msgstr "Сервер {label}"
 
+msgid "{label} signs in from its own app or CLI, not from Organon."
+msgstr "{label} входит через собственное приложение или CLI, а не через Organon."
+
 msgid "{label} uses SSL"
 msgstr "{label} использует SSL"
 
@@ -1421,6 +1424,9 @@ msgstr "Универсальный доступ"
 
 msgid "Account"
 msgstr "Аккаунт"
+
+msgid "Account actions"
+msgstr "Действия с аккаунтом"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotResolvable"
@@ -15398,6 +15404,9 @@ msgstr "Этот хост ещё не сообщил версию."
 
 msgid "This host is behind the app you are using. Workspaces still open, but newer features may fail on it."
 msgstr "Этот хост отстаёт от используемого приложения. Рабочие пространства открываются, но новые функции могут не работать."
+
+msgid "This is {label}'s own sign-in, which it also uses outside Organon. Sign out in {label} itself."
+msgstr "Это собственный вход {label}, который используется и вне Organon. Выйдите в самом {label}."
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "Это занимает больше времени, чем обычно. Возможно, песочница ещё скачивает образ. Процесс идёт, открыто это окно или нет."

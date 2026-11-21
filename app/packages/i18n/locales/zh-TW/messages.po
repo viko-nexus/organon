@@ -874,6 +874,9 @@ msgstr "{label} 已用配額：{summary}。開啟用量設定"
 msgid "{label} server"
 msgstr "{label} 伺服器"
 
+msgid "{label} signs in from its own app or CLI, not from Organon."
+msgstr "{label} 在自己的應用程式或 CLI 中登入，而不是在 Organon 中。"
+
 msgid "{label} uses SSL"
 msgstr "{label} 使用 SSL"
 
@@ -1421,6 +1424,9 @@ msgstr "輔助功能"
 
 msgid "Account"
 msgstr "帳戶"
+
+msgid "Account actions"
+msgstr "帳號操作"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotResolvable"
@@ -15398,6 +15404,9 @@ msgstr "此主機尚未回報版本。"
 
 msgid "This host is behind the app you are using. Workspaces still open, but newer features may fail on it."
 msgstr "此主機落後於你正在使用的應用程式。工作區仍可開啟，但較新的功能可能無法使用。"
+
+msgid "This is {label}'s own sign-in, which it also uses outside Organon. Sign out in {label} itself."
+msgstr "這是 {label} 自己的登入，在 Organon 之外也會使用。請在 {label} 中登出。"
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "這比平時耗時更久。沙箱可能仍在拉取映象。無論此視窗是否開啟，它都會繼續。"

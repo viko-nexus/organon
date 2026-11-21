@@ -874,6 +874,9 @@ msgstr "Cota usada de {label}: {summary}. Abrir configurações de uso"
 msgid "{label} server"
 msgstr "Servidor {label}"
 
+msgid "{label} signs in from its own app or CLI, not from Organon."
+msgstr "{label} entra pelo próprio app ou CLI, não pelo Organon."
+
 msgid "{label} uses SSL"
 msgstr "{label} usa SSL"
 
@@ -1421,6 +1424,9 @@ msgstr "Acessibilidade"
 
 msgid "Account"
 msgstr "Conta"
+
+msgid "Account actions"
+msgstr "Ações da conta"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotResolvable"
@@ -15398,6 +15404,9 @@ msgstr "Este host ainda não informou uma versão."
 
 msgid "This host is behind the app you are using. Workspaces still open, but newer features may fail on it."
 msgstr "Este host está atrás do app que você usa. Os workspaces ainda abrem, mas recursos mais novos podem falhar nele."
+
+msgid "This is {label}'s own sign-in, which it also uses outside Organon. Sign out in {label} itself."
+msgstr "Este é o login do próprio {label}, usado também fora do Organon. Saia no próprio {label}."
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "Está demorando mais que o normal. O sandbox pode ainda estar baixando a imagem. Ele continua com esta janela aberta ou não."

@@ -874,6 +874,9 @@ msgstr "Kuota {label} terpakai: {summary}. Buka pengaturan penggunaan"
 msgid "{label} server"
 msgstr "Server {label}"
 
+msgid "{label} signs in from its own app or CLI, not from Organon."
+msgstr "{label} login dari aplikasi atau CLI-nya sendiri, bukan dari Organon."
+
 msgid "{label} uses SSL"
 msgstr "{label} memakai SSL"
 
@@ -1421,6 +1424,9 @@ msgstr "Accessibility"
 
 msgid "Account"
 msgstr "Akun"
+
+msgid "Account actions"
+msgstr "Tindakan akun"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotResolvable"
@@ -15398,6 +15404,9 @@ msgstr "Host ini belum melaporkan versi."
 
 msgid "This host is behind the app you are using. Workspaces still open, but newer features may fail on it."
 msgstr "Host ini tertinggal dari aplikasi yang Anda gunakan. Workspace masih terbuka, tetapi fitur baru mungkin gagal di sana."
+
+msgid "This is {label}'s own sign-in, which it also uses outside Organon. Sign out in {label} itself."
+msgstr "Ini login milik {label} sendiri, yang juga dipakai di luar Organon. Keluar langsung dari {label}."
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "Ini lebih lama dari biasanya. Sandbox-nya mungkin masih menarik image-nya. Prosesnya tetap jalan baik jendela ini terbuka atau tidak."

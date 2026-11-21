@@ -874,6 +874,9 @@ msgstr "{label} の使用済みクォータ: {summary}。使用量の設定を�
 msgid "{label} server"
 msgstr "{label} サーバー"
 
+msgid "{label} signs in from its own app or CLI, not from Organon."
+msgstr "{label} は自身のアプリまたは CLI でサインインします。Organon からはできません。"
+
 msgid "{label} uses SSL"
 msgstr "{label} で SSL を使用"
 
@@ -1421,6 +1424,9 @@ msgstr "アクセシビリティ"
 
 msgid "Account"
 msgstr "アカウント"
+
+msgid "Account actions"
+msgstr "アカウントの操作"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotResolvable"
@@ -15398,6 +15404,9 @@ msgstr "このホストはまだバージョンを報告していません。"
 
 msgid "This host is behind the app you are using. Workspaces still open, but newer features may fail on it."
 msgstr "このホストは使用中のアプリより古いバージョンです。ワークスペースは開けますが、新しい機能は動作しない可能性があります。"
+
+msgid "This is {label}'s own sign-in, which it also uses outside Organon. Sign out in {label} itself."
+msgstr "これは {label} 自身のサインインで、Organon の外でも使われます。サインアウトは {label} 側で行ってください。"
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "通常より時間がかかっています。サンドボックスはまだイメージを取得中かもしれません。このウィンドウを閉じても処理は続きます。"
