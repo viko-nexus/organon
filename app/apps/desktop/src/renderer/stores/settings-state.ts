@@ -10,6 +10,7 @@ export type SettingsSection =
 	| "ringtones"
 	| "messages"
 	| "mail"
+	| "servers"
 	| "usage"
 	| "keyboard"
 	| "behavior"

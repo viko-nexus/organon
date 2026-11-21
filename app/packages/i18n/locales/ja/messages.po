@@ -1962,6 +1962,9 @@ msgstr "すべてのレビュー"
 msgid "All runs"
 msgstr "すべての実行"
 
+msgid "All servers"
+msgstr "すべてのサーバー"
+
 msgid "All sessions preserved across the upgrade."
 msgstr "アップグレード後もすべてのセッションが維持されました。"
 
@@ -3128,6 +3131,9 @@ msgstr "購入した GB 時間が少なくなると、保存済みのカード�
 
 msgid "charts"
 msgstr "グラフ"
+
+msgid "Charts cover this session, while the page is open."
+msgstr "グラフはページを開いている間のこのセッションの分です。"
 
 msgid "Chat"
 msgstr "チャット"
@@ -4341,6 +4347,9 @@ msgstr "プロバイダーに接続できませんでした。再試行してく
 msgid "Could not reach the workspace host"
 msgstr "ワークスペースのホストに接続できません"
 
+msgid "Could not reach this server."
+msgstr "このサーバーに接続できませんでした。"
+
 msgid "Could not read {serverUrl}: {reason}"
 msgstr "{serverUrl} を読み取れませんでした: {reason}"
 
@@ -5013,6 +5022,9 @@ msgstr "作成者: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "認証情報はサーバー上に保持されます"
+
+msgid "Critical"
+msgstr "重大"
 
 msgid "Ctrl+click"
 msgstr "Ctrl+クリック"
@@ -7040,6 +7052,9 @@ msgstr "フルディスクアクセス"
 msgid "Full screen"
 msgstr "フルスクリーン"
 
+msgid "Fullest disk"
+msgstr "最も使用率の高いディスク"
+
 msgid "GB-hours"
 msgstr "GB 時間"
 
@@ -7310,6 +7325,12 @@ msgstr "見出し2"
 msgid "Heading 3"
 msgstr "見出し3"
 
+msgid "Health of your VPSes, read over your own SSH while the Servers page is open. Nothing is installed on the servers, and Organon keeps no keys or passwords: it uses your SSH config and agent."
+msgstr "サーバーページを開いている間、あなた自身の SSH で VPS の状態を読み取ります。サーバーには何もインストールせず、Organon は鍵やパスワードを保存しません。SSH 設定とエージェントを使います。"
+
+msgid "Healthy"
+msgstr "正常"
+
 msgid "Heart"
 msgstr "ハート"
 
@@ -7484,6 +7505,9 @@ msgstr "ホストが利用できません: {hostName}"
 
 msgid "Hosts"
 msgstr "ホスト"
+
+msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
+msgstr "~/.ssh/config のホストです。そこにサーバーと鍵を追加すると、ここに表示されます。"
 
 msgid "Hourly"
 msgstr "毎時"
@@ -8463,8 +8487,14 @@ msgstr "ライブ · ローカルマシン · 2秒ごと"
 msgid "Live preview"
 msgstr "ライブプレビュー"
 
+msgid "Load"
+msgstr "負荷"
+
 msgid "Load (1 m)"
 msgstr "負荷 (1分)"
+
+msgid "Load (15 min)"
+msgstr "負荷（15 分）"
 
 msgid "load agent settings"
 msgstr "エージェント設定を読み込む"
@@ -9278,6 +9308,9 @@ msgstr "要更新"
 msgid "Needs update"
 msgstr "要更新"
 
+msgid "Needs you"
+msgstr "対応が必要"
+
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
@@ -9690,6 +9723,9 @@ msgstr "履歴はまだありません"
 msgid "No host is available for this port"
 msgstr "このポートに利用できるホストがありません"
 
+msgid "No hosts in ~/.ssh/config."
+msgstr "~/.ssh/config にホストがありません。"
+
 msgid "No hosts match \"{q}\"."
 msgstr "「{q}」に一致するホストはありません。"
 
@@ -9937,6 +9973,9 @@ msgstr "実行はまだありません"
 msgid "No screenshots yet"
 msgstr "スクリーンショットはまだありません"
 
+msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
+msgstr "サーバーはまだありません。~/.ssh/config に Host と鍵を追加すると、ここに表示されます。"
+
 msgid "No sessions running"
 msgstr "実行中のセッションはありません"
 
@@ -9951,6 +9990,9 @@ msgstr "サインイン中のサイトはありません"
 
 msgid "No skills match."
 msgstr "一致するスキルはありません。"
+
+msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
+msgstr "このサーバーが受け付ける SSH 鍵がありません。Organon はパスワードを求めません。鍵を ssh-agent か ~/.ssh/config に追加してください。"
 
 msgid "No stars in this range."
 msgstr "この期間にスターはありません。"
@@ -10725,6 +10767,9 @@ msgstr "送信オプションを開く"
 
 msgid "Open System Settings"
 msgstr "システム設定を開く"
+
+msgid "Open terminal"
+msgstr "ターミナルを開く"
 
 msgid "Open Terminal"
 msgstr "ターミナルを開く"
@@ -11909,6 +11954,9 @@ msgstr "使用量を取得中…"
 
 msgid "Reading your local usage…"
 msgstr "ローカルの使用量を読み取り中…"
+
+msgid "Reading…"
+msgstr "読み取り中…"
 
 msgid "Reads and posts"
 msgstr "閲覧・投稿"
@@ -13563,6 +13611,15 @@ msgstr "プルリクエストのワークスペースに送信しました"
 msgid "Sentry rejected the token"
 msgstr "Sentryがトークンを拒否しました"
 
+msgid "Servers"
+msgstr "サーバー"
+
+msgid "Servers from your SSH config"
+msgstr "SSH 設定のサーバー"
+
+msgid "Servers is turned off. Turn it on in Settings › Servers."
+msgstr "サーバーはオフです。設定 › サーバー でオンにしてください。"
+
 msgid "Session"
 msgstr "セッション"
 
@@ -13747,6 +13804,9 @@ msgstr "{0} をワークスペースバーに表示"
 msgid "Show {0} more"
 msgstr "さらに {0} 件を表示"
 
+msgid "Show {alias}"
+msgstr "{alias} を表示"
+
 msgid "Show a confirmation dialog when quitting the app"
 msgstr "アプリ終了時に確認ダイアログを表示"
 
@@ -13893,6 +13953,9 @@ msgstr "送信者とメッセージ本文を表示"
 
 msgid "Show sender and subject"
 msgstr "送信者と件名を表示"
+
+msgid "Show Servers in the sidebar"
+msgstr "サイドバーにサーバーを表示"
 
 msgid "Show status and send notifications for this agent."
 msgstr "このエージェントのステータス表示と通知を有効にします。"
@@ -15194,6 +15257,9 @@ msgstr "プロバイダーが{0}を返しました。"
 msgid "The provider refused it."
 msgstr "プロバイダーに拒否されました。"
 
+msgid "The reading failed."
+msgstr "読み取りに失敗しました。"
+
 msgid "The recovery period has ended. Contact owner@organon.localhost."
 msgstr "復元期間は終了しました。owner@organon.localhostまでご連絡ください。"
 
@@ -15548,6 +15614,12 @@ msgstr "このスケジュールには残りの実行がありません。"
 
 msgid "This schedule isn't valid."
 msgstr "このスケジュールは無効です。"
+
+msgid "This server's host key changed. That can be a rebuilt server or an attack; check before trusting it."
+msgstr "このサーバーのホスト鍵が変わりました。再構築されたサーバーか攻撃の可能性があります。信頼する前に確認してください。"
+
+msgid "This server's host key is not trusted yet. Open its terminal once and accept the key."
+msgstr "このサーバーのホスト鍵はまだ信頼されていません。一度ターミナルを開いて鍵を承認してください。"
 
 msgid "This sheet is empty."
 msgstr "このシートは空です。"
@@ -15907,6 +15979,9 @@ msgstr "{label} の手動モードをオフにしますか？"
 msgid "Turn on device code sign-in for Codex."
 msgstr "Codex のデバイスコードによるサインインを有効にします。"
 
+msgid "Turn on Servers"
+msgstr "サーバーをオンにする"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slackの会話をタスクに変え、ワークスペースからエージェントを実行し、仕事が始まる場所でチームと共有できます。"
 
@@ -16182,6 +16257,9 @@ msgstr "無題のワークスペース"
 
 msgid "Untrusted themes may put your data at risk."
 msgstr "信頼できないテーマは、データを危険にさらすおそれがあります。"
+
+msgid "Up"
+msgstr "稼働"
 
 msgid "Up next"
 msgstr "次の実行"

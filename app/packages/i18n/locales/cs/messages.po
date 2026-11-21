@@ -1962,6 +1962,9 @@ msgstr "Všechny revize"
 msgid "All runs"
 msgstr "Všechny běhy"
 
+msgid "All servers"
+msgstr "Všechny servery"
+
 msgid "All sessions preserved across the upgrade."
 msgstr "Všechny relace přežily aktualizaci."
 
@@ -3128,6 +3131,9 @@ msgstr "Strhne z uložené karty další GB-hodiny, když koupené GB-hodiny doc
 
 msgid "charts"
 msgstr "grafy"
+
+msgid "Charts cover this session, while the page is open."
+msgstr "Grafy pokrývají tuto relaci, dokud je stránka otevřená."
 
 msgid "Chat"
 msgstr "Chat"
@@ -4341,6 +4347,9 @@ msgstr "Poskytovatele se nepodařilo kontaktovat. Zkuste to znovu."
 msgid "Could not reach the workspace host"
 msgstr "Nelze se spojit s hostitelem pracovního prostoru"
 
+msgid "Could not reach this server."
+msgstr "Server se nepodařilo zastihnout."
+
 msgid "Could not read {serverUrl}: {reason}"
 msgstr "Nelze načíst {serverUrl}: {reason}"
 
@@ -5013,6 +5022,9 @@ msgstr "Autor: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "Přihlašovací údaje zůstávají na serveru"
+
+msgid "Critical"
+msgstr "Kritické"
 
 msgid "Ctrl+click"
 msgstr "Ctrl+kliknutí"
@@ -7040,6 +7052,9 @@ msgstr "Plný přístup k disku"
 msgid "Full screen"
 msgstr "Celá obrazovka"
 
+msgid "Fullest disk"
+msgstr "Nejplnější disk"
+
 msgid "GB-hours"
 msgstr "GB-hodiny"
 
@@ -7310,6 +7325,12 @@ msgstr "Nadpis 2"
 msgid "Heading 3"
 msgstr "Nadpis 3"
 
+msgid "Health of your VPSes, read over your own SSH while the Servers page is open. Nothing is installed on the servers, and Organon keeps no keys or passwords: it uses your SSH config and agent."
+msgstr "Stav vašich VPS, čtený přes vaše vlastní SSH, když je stránka Servery otevřená. Na servery se nic neinstaluje a Organon neuchovává žádné klíče ani hesla: používá vaši konfiguraci SSH a agenta."
+
+msgid "Healthy"
+msgstr "V pořádku"
+
 msgid "Heart"
 msgstr "Srdce"
 
@@ -7484,6 +7505,9 @@ msgstr "Host není dostupný: {hostName}"
 
 msgid "Hosts"
 msgstr "Hosty"
+
+msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
+msgstr "Hosty z ~/.ssh/config. Přidejte tam server s jeho klíčem a objeví se zde."
 
 msgid "Hourly"
 msgstr "Každou hodinu"
@@ -8463,8 +8487,14 @@ msgstr "Živě · tento počítač · každé 2 s"
 msgid "Live preview"
 msgstr "Živý náhled"
 
+msgid "Load"
+msgstr "Zátěž"
+
 msgid "Load (1 m)"
 msgstr "Zátěž (1 m)"
+
+msgid "Load (15 min)"
+msgstr "Zátěž (15 min)"
 
 msgid "load agent settings"
 msgstr "načíst nastavení agenta"
@@ -9278,6 +9308,9 @@ msgstr "vyžaduje aktualizaci"
 msgid "Needs update"
 msgstr "Vyžaduje aktualizaci"
 
+msgid "Needs you"
+msgstr "Vyžaduje vás"
+
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
@@ -9690,6 +9723,9 @@ msgstr "Zatím žádná historie"
 msgid "No host is available for this port"
 msgstr "Pro tento port není dostupný žádný host"
 
+msgid "No hosts in ~/.ssh/config."
+msgstr "V ~/.ssh/config nejsou žádné hosty."
+
 msgid "No hosts match \"{q}\"."
 msgstr "Žádný host neodpovídá „{q}“."
 
@@ -9937,6 +9973,9 @@ msgstr "Zatím žádné běhy"
 msgid "No screenshots yet"
 msgstr "Zatím žádné snímky obrazovky"
 
+msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
+msgstr "Zatím žádné servery. Přidejte Host s klíčem do ~/.ssh/config a objeví se zde."
+
 msgid "No sessions running"
 msgstr "Neběží žádné relace"
 
@@ -9951,6 +9990,9 @@ msgstr "Nikde nejste přihlášeni"
 
 msgid "No skills match."
 msgstr "Žádné odpovídající skills."
+
+msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
+msgstr "Server nepřijímá žádný SSH klíč. Organon nikdy nežádá heslo; přidejte svůj klíč do ssh-agent nebo ~/.ssh/config."
 
 msgid "No stars in this range."
 msgstr "V tomto období žádné hvězdy."
@@ -10725,6 +10767,9 @@ msgstr "Otevřít možnosti odeslání"
 
 msgid "Open System Settings"
 msgstr "Otevřít Nastavení systému"
+
+msgid "Open terminal"
+msgstr "Otevřít terminál"
 
 msgid "Open Terminal"
 msgstr "Otevřít terminál"
@@ -11909,6 +11954,9 @@ msgstr "Načítání využití…"
 
 msgid "Reading your local usage…"
 msgstr "Načítám vaše lokální využití…"
+
+msgid "Reading…"
+msgstr "Načítání…"
 
 msgid "Reads and posts"
 msgstr "Čte a píše"
@@ -13563,6 +13611,15 @@ msgstr "Odesláno do pracovního prostoru pull requestu"
 msgid "Sentry rejected the token"
 msgstr "Sentry token odmítl"
 
+msgid "Servers"
+msgstr "Servery"
+
+msgid "Servers from your SSH config"
+msgstr "Servery z vaší konfigurace SSH"
+
+msgid "Servers is turned off. Turn it on in Settings › Servers."
+msgstr "Servery jsou vypnuté. Zapněte je v Nastavení › Servery."
+
 msgid "Session"
 msgstr "Relace"
 
@@ -13747,6 +13804,9 @@ msgstr "Zobrazit {0} na liště pracovního prostoru"
 msgid "Show {0} more"
 msgstr "Zobrazit další ({0})"
 
+msgid "Show {alias}"
+msgstr "Zobrazit {alias}"
+
 msgid "Show a confirmation dialog when quitting the app"
 msgstr "Zobrazit před ukončením aplikace potvrzovací dialog"
 
@@ -13893,6 +13953,9 @@ msgstr "Zobrazit odesílatele a text zprávy"
 
 msgid "Show sender and subject"
 msgstr "Zobrazit odesílatele a předmět"
+
+msgid "Show Servers in the sidebar"
+msgstr "Zobrazit servery v postranním panelu"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Zobrazovat stav a posílat oznámení pro tohoto agenta."
@@ -15194,6 +15257,9 @@ msgstr "Poskytovatel odpověděl {0}."
 msgid "The provider refused it."
 msgstr "Poskytovatel jej odmítl."
 
+msgid "The reading failed."
+msgstr "Načtení selhalo."
+
 msgid "The recovery period has ended. Contact owner@organon.localhost."
 msgstr "Lhůta pro obnovení skončila. Napište na owner@organon.localhost."
 
@@ -15548,6 +15614,12 @@ msgstr "Tento plán už nemá žádná další spuštění."
 
 msgid "This schedule isn't valid."
 msgstr "Tento plán není platný."
+
+msgid "This server's host key changed. That can be a rebuilt server or an attack; check before trusting it."
+msgstr "Host klíč tohoto serveru se změnil. Může jít o přestavěný server nebo útok; před důvěřováním to ověřte."
+
+msgid "This server's host key is not trusted yet. Open its terminal once and accept the key."
+msgstr "Host klíč tohoto serveru zatím není důvěryhodný. Jednou otevřete jeho terminál a klíč přijměte."
 
 msgid "This sheet is empty."
 msgstr "Tento list je prázdný."
@@ -15907,6 +15979,9 @@ msgstr "Vypnout ruční režim pro {label}?"
 msgid "Turn on device code sign-in for Codex."
 msgstr "Zapněte pro Codex přihlášení kódem zařízení."
 
+msgid "Turn on Servers"
+msgstr "Zapnout servery"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Proměňte konverzace ve Slacku v úkoly, spouštějte agenty ze svého pracovního prostoru a držte kolegy v obraze tam, kde práce začíná."
 
@@ -16182,6 +16257,9 @@ msgstr "Pracovní prostor bez názvu"
 
 msgid "Untrusted themes may put your data at risk."
 msgstr "Nedůvěryhodné motivy mohou ohrozit vaše data."
+
+msgid "Up"
+msgstr "Běží"
 
 msgid "Up next"
 msgstr "Další na řadě"

@@ -19,6 +19,7 @@ import {
 	LuPlus,
 	LuPuzzle,
 	LuSearch,
+	LuServer,
 } from "react-icons/lu";
 import { VscFolderOpened, VscNewFolder } from "react-icons/vsc";
 import { ZoomStable } from "renderer/components/ZoomStable";
@@ -83,6 +84,9 @@ export function DashboardSidebarHeader({
 				: t({ message: "Messages" });
 	const messagesCount = messagesUnread > 99 ? "99+" : String(messagesUnread);
 	const { settings: mailSettings } = useMailSettings();
+	const { data: serversSettings } = electronTrpc.servers.settings.useQuery();
+	const showServers =
+		!!serversSettings?.enabled && serversSettings.showInSidebar;
 	const { total: mailUnread } = useMailUnread();
 	const mailLabel =
 		mailUnread > 0
@@ -334,6 +338,30 @@ export function DashboardSidebarHeader({
 								</button>
 							</TooltipTrigger>
 							<TooltipContent side="right">{mailLabel}</TooltipContent>
+						</Tooltip>
+					)}
+
+					{showServers && (
+						<Tooltip delayDuration={300}>
+							<TooltipTrigger asChild>
+								<button
+									type="button"
+									onClick={navigation.openServers}
+									aria-label={t({ message: "Servers" })}
+									aria-current={navigation.isServersOpen ? "page" : undefined}
+									className={cn(
+										"relative flex size-7 items-center justify-center rounded-md transition-colors",
+										navigation.isServersOpen
+											? "bg-fill-selected text-muted-foreground"
+											: "text-muted-foreground hover:bg-fill-hover",
+									)}
+								>
+									<LuServer className="size-3.5" strokeWidth={1.5} />
+								</button>
+							</TooltipTrigger>
+							<TooltipContent side="right">
+								<Trans>Servers</Trans>
+							</TooltipContent>
 						</Tooltip>
 					)}
 
@@ -655,6 +683,28 @@ export function DashboardSidebarHeader({
 							{mailCount}
 						</span>
 					)}
+				</button>
+			)}
+
+			{showServers && (
+				<button
+					type="button"
+					onClick={navigation.openServers}
+					aria-current={navigation.isServersOpen ? "page" : undefined}
+					className={cn(
+						"flex h-7 w-full items-center gap-2 rounded-md px-2 text-[13px] font-medium transition-colors",
+						navigation.isServersOpen
+							? "bg-fill-selected text-foreground"
+							: "text-muted-foreground hover:bg-fill-hover hover:text-foreground",
+					)}
+				>
+					<LuServer
+						className="size-4 shrink-0 text-muted-foreground"
+						strokeWidth={1.5}
+					/>
+					<span className="flex-1 text-left">
+						<Trans>Servers</Trans>
+					</span>
 				</button>
 			)}
 

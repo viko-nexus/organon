@@ -1962,6 +1962,9 @@ msgstr "Tüm incelemeler"
 msgid "All runs"
 msgstr "Tüm çalıştırmalar"
 
+msgid "All servers"
+msgstr "Tüm sunucular"
+
 msgid "All sessions preserved across the upgrade."
 msgstr "Yükseltme boyunca tüm oturumlar korundu."
 
@@ -3128,6 +3131,9 @@ msgstr "Satın alınan GB-saatler azaldığında kayıtlı kartınızdan daha fa
 
 msgid "charts"
 msgstr "grafikler"
+
+msgid "Charts cover this session, while the page is open."
+msgstr "Grafikler, sayfa açıkken bu oturumu kapsar."
 
 msgid "Chat"
 msgstr "Sohbet"
@@ -4341,6 +4347,9 @@ msgstr "Sağlayıcıya ulaşılamadı. Yeniden deneyin."
 msgid "Could not reach the workspace host"
 msgstr "Çalışma alanı sunucusuna ulaşılamadı"
 
+msgid "Could not reach this server."
+msgstr "Bu sunucuya ulaşılamadı."
+
 msgid "Could not read {serverUrl}: {reason}"
 msgstr "{serverUrl} okunamadı: {reason}"
 
@@ -5013,6 +5022,9 @@ msgstr "Oluşturan: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "Kimlik bilgileri sunucuda kalır"
+
+msgid "Critical"
+msgstr "Kritik"
 
 msgid "Ctrl+click"
 msgstr "Ctrl+tık"
@@ -7040,6 +7052,9 @@ msgstr "Tam Disk Erişimi"
 msgid "Full screen"
 msgstr "Tam ekran"
 
+msgid "Fullest disk"
+msgstr "En dolu disk"
+
 msgid "GB-hours"
 msgstr "GB-saat"
 
@@ -7310,6 +7325,12 @@ msgstr "Başlık 2"
 msgid "Heading 3"
 msgstr "Başlık 3"
 
+msgid "Health of your VPSes, read over your own SSH while the Servers page is open. Nothing is installed on the servers, and Organon keeps no keys or passwords: it uses your SSH config and agent."
+msgstr "VPS'lerinizin durumu, Sunucular sayfası açıkken kendi SSH'iniz üzerinden okunur. Sunuculara hiçbir şey kurulmaz ve Organon anahtar ya da parola saklamaz: SSH yapılandırmanızı ve agent'ınızı kullanır."
+
+msgid "Healthy"
+msgstr "Sağlıklı"
+
 msgid "Heart"
 msgstr "Kalp"
 
@@ -7484,6 +7505,9 @@ msgstr "Host kullanılamıyor: {hostName}"
 
 msgid "Hosts"
 msgstr "Host'lar"
+
+msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
+msgstr "~/.ssh/config içindeki host'lar. Oraya anahtarıyla bir sunucu ekleyin, burada görünür."
 
 msgid "Hourly"
 msgstr "Saatlik"
@@ -8463,8 +8487,14 @@ msgstr "Canlı · yerel makine · her 2 sn"
 msgid "Live preview"
 msgstr "Canlı önizleme"
 
+msgid "Load"
+msgstr "Yük"
+
 msgid "Load (1 m)"
 msgstr "Yük (1 dk)"
+
+msgid "Load (15 min)"
+msgstr "Yük (15 dk)"
 
 msgid "load agent settings"
 msgstr "ajan ayarlarını yükleme"
@@ -9278,6 +9308,9 @@ msgstr "güncelleme gerekli"
 msgid "Needs update"
 msgstr "Güncelleme gerekli"
 
+msgid "Needs you"
+msgstr "Size ihtiyaç var"
+
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
@@ -9690,6 +9723,9 @@ msgstr "Henüz geçmiş yok"
 msgid "No host is available for this port"
 msgstr "Bu port için kullanılabilir host yok"
 
+msgid "No hosts in ~/.ssh/config."
+msgstr "~/.ssh/config içinde host yok."
+
 msgid "No hosts match \"{q}\"."
 msgstr "\"{q}\" ile eşleşen host yok."
 
@@ -9937,6 +9973,9 @@ msgstr "Henüz çalıştırma yok"
 msgid "No screenshots yet"
 msgstr "Henüz ekran görüntüsü yok"
 
+msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
+msgstr "Henüz sunucu yok. ~/.ssh/config dosyasına anahtarıyla bir Host ekleyin, burada görünür."
+
 msgid "No sessions running"
 msgstr "Çalışan oturum yok"
 
@@ -9951,6 +9990,9 @@ msgstr "Oturum açılmış site yok"
 
 msgid "No skills match."
 msgstr "Eşleşen beceri yok."
+
+msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
+msgstr "Bu sunucunun kabul ettiği bir SSH anahtarı yok. Organon asla parola sormaz; anahtarınızı ssh-agent'a veya ~/.ssh/config dosyasına ekleyin."
 
 msgid "No stars in this range."
 msgstr "Bu aralıkta yıldız yok."
@@ -10725,6 +10767,9 @@ msgstr "Gönderim seçeneklerini aç"
 
 msgid "Open System Settings"
 msgstr "Sistem Ayarları'nı aç"
+
+msgid "Open terminal"
+msgstr "Terminali aç"
 
 msgid "Open Terminal"
 msgstr "Terminali aç"
@@ -11909,6 +11954,9 @@ msgstr "Kullanım okunuyor…"
 
 msgid "Reading your local usage…"
 msgstr "Yerel kullanımınız okunuyor…"
+
+msgid "Reading…"
+msgstr "Okunuyor…"
 
 msgid "Reads and posts"
 msgstr "Okur ve paylaşır"
@@ -13563,6 +13611,15 @@ msgstr "Pull request'in çalışma alanına gönderildi"
 msgid "Sentry rejected the token"
 msgstr "Sentry token'ı reddetti"
 
+msgid "Servers"
+msgstr "Sunucular"
+
+msgid "Servers from your SSH config"
+msgstr "SSH yapılandırmanızdaki sunucular"
+
+msgid "Servers is turned off. Turn it on in Settings › Servers."
+msgstr "Sunucular kapalı. Ayarlar › Sunucular bölümünden açın."
+
 msgid "Session"
 msgstr "Oturum"
 
@@ -13747,6 +13804,9 @@ msgstr "{0} öğesini çalışma alanı çubuğunda göster"
 msgid "Show {0} more"
 msgstr "{0} tane daha göster"
 
+msgid "Show {alias}"
+msgstr "{alias} göster"
+
 msgid "Show a confirmation dialog when quitting the app"
 msgstr "Uygulamadan çıkarken onay penceresi göster"
 
@@ -13893,6 +13953,9 @@ msgstr "Göndereni ve mesaj metnini göster"
 
 msgid "Show sender and subject"
 msgstr "Göndereni ve konuyu göster"
+
+msgid "Show Servers in the sidebar"
+msgstr "Sunucuları kenar çubuğunda göster"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Bu ajan için durum göster ve bildirim gönder."
@@ -15194,6 +15257,9 @@ msgstr "Sağlayıcı {0} yanıtı verdi."
 msgid "The provider refused it."
 msgstr "Sağlayıcı kabul etmedi."
 
+msgid "The reading failed."
+msgstr "Okuma başarısız oldu."
+
 msgid "The recovery period has ended. Contact owner@organon.localhost."
 msgstr "Kurtarma süresi sona erdi. owner@organon.localhost adresine yazın."
 
@@ -15548,6 +15614,12 @@ msgstr "Bu zamanlamanın kalan çalıştırması yok."
 
 msgid "This schedule isn't valid."
 msgstr "Bu zamanlama geçerli değil."
+
+msgid "This server's host key changed. That can be a rebuilt server or an attack; check before trusting it."
+msgstr "Bu sunucunun host anahtarı değişti. Yeniden kurulmuş bir sunucu ya da saldırı olabilir; güvenmeden önce kontrol edin."
+
+msgid "This server's host key is not trusted yet. Open its terminal once and accept the key."
+msgstr "Bu sunucunun host anahtarına henüz güvenilmiyor. Terminalini bir kez açıp anahtarı kabul edin."
 
 msgid "This sheet is empty."
 msgstr "Bu sayfa boş."
@@ -15907,6 +15979,9 @@ msgstr "{label} için manuel mod kapatılsın mı?"
 msgid "Turn on device code sign-in for Codex."
 msgstr "Codex için cihaz koduyla girişi açın."
 
+msgid "Turn on Servers"
+msgstr "Sunucuları aç"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slack konuşmalarını göreve dönüştürün, çalışma alanınızdan ajan çalıştırın ve takım arkadaşlarınızı işin başladığı yerde haberdar edin."
 
@@ -16182,6 +16257,9 @@ msgstr "Adsız çalışma alanı"
 
 msgid "Untrusted themes may put your data at risk."
 msgstr "Güvenilir olmayan temalar verilerinizi riske atabilir."
+
+msgid "Up"
+msgstr "Açık"
 
 msgid "Up next"
 msgstr "Sırada"

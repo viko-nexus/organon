@@ -22,6 +22,7 @@ import {
 	HiOutlineLockClosed,
 	HiOutlinePaintBrush,
 	HiOutlinePuzzlePiece,
+	HiOutlineServerStack,
 	HiOutlineShieldCheck,
 	HiOutlineSquares2X2,
 	HiOutlineUser,
@@ -40,6 +41,7 @@ export type SettingsRoute =
 	| "/settings/ringtones"
 	| "/settings/messages"
 	| "/settings/mail"
+	| "/settings/servers"
 	| "/settings/usage"
 	| "/settings/keyboard"
 	| "/settings/behavior"
@@ -135,6 +137,15 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				}),
 				icon: HiOutlineEnvelope,
 				keywords: ["email", "gmail", "yahoo", "imap", "smtp"],
+			},
+			{
+				id: "/settings/servers",
+				section: "servers",
+				label: msg({
+					message: "Servers",
+				}),
+				icon: HiOutlineServerStack,
+				keywords: ["server", "vps", "ssh", "monitor"],
 			},
 			{
 				id: "/settings/usage",

@@ -3,6 +3,7 @@ import { JSONFilePreset } from "lowdb/node";
 import { normalizeMailSettings } from "shared/mail/settings";
 import { normalizeMessagesSettings } from "shared/messages/settings";
 import { normalizeNineRouterSettings } from "shared/nine-router";
+import { normalizeServersSettings } from "shared/servers";
 import { APP_STATE_PATH } from "../app-environment";
 import { pruneV1AgentSessions } from "./prune-v1-agent-sessions";
 import type { AppState } from "./schemas";
@@ -53,6 +54,7 @@ function ensureValidShape(data: Partial<AppState>): AppState {
 		messagesState: normalizeMessagesSettings(data.messagesState),
 		mailState: normalizeMailSettings(data.mailState),
 		nineRouterState: normalizeNineRouterSettings(data.nineRouterState),
+		serversState: normalizeServersSettings(data.serversState),
 	};
 }
 

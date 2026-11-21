@@ -1,7 +1,8 @@
 # Servers: monitor and maintain VPSes and containers (proposal)
 
-Status: **proposed 2026-11-21, not started.** It needs the owner's review of this proposal before
-any code is written.
+Status: **phase 1 (MVP) built 2026-11-21**, with ring gauges, session sparklines and health
+pills added at the owner's request. Phases 2 (containers, alerts) and 3 (security checks,
+actions) are not started.
 
 ## Goals (from the owner)
 
@@ -319,3 +320,37 @@ beyond the current session.
 - Unit tests: `ssh_config` parsing, the reading script's JSON parser, the status mapping.
 - In the dev app over CDP: the page against a local SSH target.
 - On a real VPS: compare with `free`, `df -h` and `uptime`, and with the owner's own SSH setup.
+
+## Phase 1 as built (2026-11-21)
+
+- **Settings › Servers:** a switch, off by default, and "Show Servers in the sidebar". Below them,
+  the hosts of `~/.ssh/config` and its Include files, each with a show switch. Git hosting
+  (github.com, gitlab.com and similar) is left out.
+- **Readings:** the system `ssh` with `BatchMode`, `StrictHostKeyChecking=yes`, `ConnectTimeout=10`
+  and `ControlMaster` + `ControlPersist=120`. The socket folder is private to the user (0700, owner
+  checked) and short enough for macOS: `~/.organon/ssh`, or `/tmp/organon-ssh-<uid>` when that is
+  too long.
+  - The script is read-only and sent on stdin. CPU comes from two `/proc/stat` samples one second
+    apart.
+  - Each run has a 30 s timeout and keeps at most 256 KB of output.
+  - Readings are taken only while the page is open: every 60 s, and every 15 s for the server
+    on screen.
+- **Page:**
+  - The strip has All plus one avatar per server, with a status dot.
+  - The All grid has a card per server: CPU, RAM and fullest-disk ring gauges, a CPU sparkline,
+    the OS and the uptime.
+  - The detail view has larger gauges (CPU, RAM, swap, 15-minute load per core), CPU, RAM and
+    disk sparklines for this session, and disk bars per mount.
+  - Status pills: Healthy, Warning, Needs you, Critical. Warning is 90% and critical 98%, as in
+    Netdata.
+- **Terminal:** "Open terminal" writes a one-line `.command` file (`exec ssh -- '<alias>'`) and
+  opens it in the Mac's default terminal app. There, ssh may ask to trust a host key, which
+  readings never do.
+- **Checked:**
+  - Unit tests cover ssh config parsing, reading parsing, failure classes, settings, the service,
+    health and history.
+  - In the dev app over CDP: the switch, the sidebar item, the hidden hosts, the All grid and the
+    detail view, against two real VPSes.
+  - A reading of `forecastinn` matched `free -k`, `df -P`, `uptime` and `nproc` run by hand.
+  - **Not tested live:** "Open terminal", because it would open a real shell on the owner's
+    server.

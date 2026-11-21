@@ -1962,6 +1962,9 @@ msgstr "Alle reviews"
 msgid "All runs"
 msgstr "Alle runs"
 
+msgid "All servers"
+msgstr "Alle servers"
+
 msgid "All sessions preserved across the upgrade."
 msgstr "Alle sessies zijn behouden bij de upgrade."
 
@@ -3128,6 +3131,9 @@ msgstr "Schrijft meer GB-uren af van je opgeslagen kaart wanneer gekochte GB-ure
 
 msgid "charts"
 msgstr "grafieken"
+
+msgid "Charts cover this session, while the page is open."
+msgstr "De grafieken tonen deze sessie, zolang de pagina open is."
 
 msgid "Chat"
 msgstr "Chat"
@@ -4341,6 +4347,9 @@ msgstr "Kon de provider niet bereiken. Probeer het opnieuw."
 msgid "Could not reach the workspace host"
 msgstr "Kan de werkruimte-host niet bereiken"
 
+msgid "Could not reach this server."
+msgstr "Deze server is niet bereikbaar."
+
 msgid "Could not read {serverUrl}: {reason}"
 msgstr "Kan {serverUrl} niet lezen: {reason}"
 
@@ -5013,6 +5022,9 @@ msgstr "Maker: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "Inloggegevens blijven op de server"
+
+msgid "Critical"
+msgstr "Kritiek"
 
 msgid "Ctrl+click"
 msgstr "Ctrl+klik"
@@ -7040,6 +7052,9 @@ msgstr "Volledige Schijftoegang"
 msgid "Full screen"
 msgstr "Volledig scherm"
 
+msgid "Fullest disk"
+msgstr "Volste schijf"
+
 msgid "GB-hours"
 msgstr "GB-uren"
 
@@ -7310,6 +7325,12 @@ msgstr "Kop 2"
 msgid "Heading 3"
 msgstr "Kop 3"
 
+msgid "Health of your VPSes, read over your own SSH while the Servers page is open. Nothing is installed on the servers, and Organon keeps no keys or passwords: it uses your SSH config and agent."
+msgstr "De gezondheid van je VPS'en, gelezen via je eigen SSH zolang de pagina Servers open is. Er wordt niets op de servers geïnstalleerd en Organon bewaart geen sleutels of wachtwoorden: het gebruikt je SSH-configuratie en agent."
+
+msgid "Healthy"
+msgstr "Gezond"
+
 msgid "Heart"
 msgstr "Hart"
 
@@ -7484,6 +7505,9 @@ msgstr "Host niet beschikbaar: {hostName}"
 
 msgid "Hosts"
 msgstr "Hosts"
+
+msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
+msgstr "Hosts uit ~/.ssh/config. Voeg daar een server met zijn sleutel toe en hij verschijnt hier."
 
 msgid "Hourly"
 msgstr "Elk uur"
@@ -8463,8 +8487,14 @@ msgstr "Live · lokale machine · elke 2 s"
 msgid "Live preview"
 msgstr "Live preview"
 
+msgid "Load"
+msgstr "Belasting"
+
 msgid "Load (1 m)"
 msgstr "Belasting (1 m)"
+
+msgid "Load (15 min)"
+msgstr "Belasting (15 min)"
 
 msgid "load agent settings"
 msgstr "agentinstellingen laden"
@@ -9278,6 +9308,9 @@ msgstr "update nodig"
 msgid "Needs update"
 msgstr "Update nodig"
 
+msgid "Needs you"
+msgstr "Heeft je nodig"
+
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
@@ -9690,6 +9723,9 @@ msgstr "Nog geen geschiedenis"
 msgid "No host is available for this port"
 msgstr "Er is geen host beschikbaar voor deze poort"
 
+msgid "No hosts in ~/.ssh/config."
+msgstr "Geen hosts in ~/.ssh/config."
+
 msgid "No hosts match \"{q}\"."
 msgstr "Geen hosts komen overeen met \"{q}\"."
 
@@ -9937,6 +9973,9 @@ msgstr "Nog geen runs"
 msgid "No screenshots yet"
 msgstr "Nog geen screenshots"
 
+msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
+msgstr "Nog geen servers. Voeg een Host met sleutel toe aan ~/.ssh/config en hij verschijnt hier."
+
 msgid "No sessions running"
 msgstr "Geen sessies actief"
 
@@ -9951,6 +9990,9 @@ msgstr "Je bent op geen enkele site ingelogd"
 
 msgid "No skills match."
 msgstr "Geen overeenkomende skills."
+
+msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
+msgstr "Deze server accepteert geen SSH-sleutel. Organon vraagt nooit om een wachtwoord; voeg je sleutel toe aan ssh-agent of ~/.ssh/config."
 
 msgid "No stars in this range."
 msgstr "Geen sterren in dit bereik."
@@ -10725,6 +10767,9 @@ msgstr "Verzendopties openen"
 
 msgid "Open System Settings"
 msgstr "Systeeminstellingen openen"
+
+msgid "Open terminal"
+msgstr "Terminal openen"
 
 msgid "Open Terminal"
 msgstr "Terminal openen"
@@ -11909,6 +11954,9 @@ msgstr "Gebruik wordt gelezen…"
 
 msgid "Reading your local usage…"
 msgstr "Je lokale gebruik wordt gelezen…"
+
+msgid "Reading…"
+msgstr "Bezig met lezen…"
 
 msgid "Reads and posts"
 msgstr "Leest en plaatst"
@@ -13563,6 +13611,15 @@ msgstr "Verzonden naar de werkruimte van de pull request"
 msgid "Sentry rejected the token"
 msgstr "Sentry heeft het token geweigerd"
 
+msgid "Servers"
+msgstr "Servers"
+
+msgid "Servers from your SSH config"
+msgstr "Servers uit je SSH-configuratie"
+
+msgid "Servers is turned off. Turn it on in Settings › Servers."
+msgstr "Servers staat uit. Zet het aan in Instellingen › Servers."
+
 msgid "Session"
 msgstr "Sessie"
 
@@ -13747,6 +13804,9 @@ msgstr "{0} tonen in de werkruimtebalk"
 msgid "Show {0} more"
 msgstr "Nog {0} tonen"
 
+msgid "Show {alias}"
+msgstr "{alias} tonen"
+
 msgid "Show a confirmation dialog when quitting the app"
 msgstr "Toon een bevestiging bij het afsluiten van de app"
 
@@ -13893,6 +13953,9 @@ msgstr "Afzender en berichttekst tonen"
 
 msgid "Show sender and subject"
 msgstr "Afzender en onderwerp tonen"
+
+msgid "Show Servers in the sidebar"
+msgstr "Servers in de zijbalk tonen"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Status tonen en meldingen sturen voor deze agent."
@@ -15194,6 +15257,9 @@ msgstr "De provider antwoordde {0}."
 msgid "The provider refused it."
 msgstr "De provider heeft het geweigerd."
 
+msgid "The reading failed."
+msgstr "Het lezen is mislukt."
+
 msgid "The recovery period has ended. Contact owner@organon.localhost."
 msgstr "De herstelperiode is voorbij. Neem contact op via owner@organon.localhost."
 
@@ -15548,6 +15614,12 @@ msgstr "Dit schema heeft geen uitvoeringen meer."
 
 msgid "This schedule isn't valid."
 msgstr "Dit schema is niet geldig."
+
+msgid "This server's host key changed. That can be a rebuilt server or an attack; check before trusting it."
+msgstr "De hostsleutel van deze server is gewijzigd. Dat kan een opnieuw opgebouwde server of een aanval zijn; controleer het voordat je hem vertrouwt."
+
+msgid "This server's host key is not trusted yet. Open its terminal once and accept the key."
+msgstr "De hostsleutel van deze server wordt nog niet vertrouwd. Open één keer de terminal en accepteer de sleutel."
 
 msgid "This sheet is empty."
 msgstr "Dit blad is leeg."
@@ -15907,6 +15979,9 @@ msgstr "Handmatige modus uitzetten voor {label}?"
 msgid "Turn on device code sign-in for Codex."
 msgstr "Zet aanmelden met apparaatcode aan voor Codex."
 
+msgid "Turn on Servers"
+msgstr "Servers aanzetten"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Zet Slack-gesprekken om in taken, laat agents draaien vanuit je werkruimte en houd teamgenoten op de hoogte waar het werk begint."
 
@@ -16182,6 +16257,9 @@ msgstr "Naamloze werkruimte"
 
 msgid "Untrusted themes may put your data at risk."
 msgstr "Onbetrouwbare thema’s kunnen je gegevens in gevaar brengen."
+
+msgid "Up"
+msgstr "Actief"
 
 msgid "Up next"
 msgstr "Straks aan de beurt"

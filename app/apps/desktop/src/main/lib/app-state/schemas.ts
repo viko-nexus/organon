@@ -10,6 +10,7 @@ import {
 	DEFAULT_NINE_ROUTER_SETTINGS,
 	type NineRouterSettings,
 } from "shared/nine-router";
+import { DEFAULT_SERVERS_SETTINGS, type ServersSettings } from "shared/servers";
 import type { BaseTabsState } from "shared/tabs-types";
 import type { Theme } from "shared/themes";
 
@@ -67,6 +68,7 @@ export interface AppState {
 	messagesState: MessagesSettings;
 	mailState: MailSettings;
 	nineRouterState: NineRouterSettings;
+	serversState: ServersSettings;
 }
 
 export const defaultAppState: AppState = {
@@ -90,4 +92,5 @@ export const defaultAppState: AppState = {
 	messagesState: DEFAULT_MESSAGES_SETTINGS,
 	mailState: DEFAULT_MAIL_SETTINGS,
 	nineRouterState: DEFAULT_NINE_ROUTER_SETTINGS,
+	serversState: DEFAULT_SERVERS_SETTINGS,
 };

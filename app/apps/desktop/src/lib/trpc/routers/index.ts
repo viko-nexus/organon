@@ -29,6 +29,7 @@ import { createRemoteAccessRouter } from "./remote-access";
 import { createResourceMetricsRouter } from "./resource-metrics";
 import { createRingtoneRouter } from "./ringtone";
 import { createScreenshotsRouter } from "./screenshots";
+import { createServersRouter } from "./servers";
 import { createSettingsRouter } from "./settings";
 import { createSystemRouter } from "./system";
 import { createTerminalRouter } from "./terminal";
@@ -59,6 +60,7 @@ export const createAppRouter = (getWindow: () => BrowserWindow | null) => {
 		resourceMetrics: createResourceMetricsRouter(),
 		mail: createMailRouter(),
 		nineRouter: createNineRouterRouter(),
+		servers: createServersRouter(),
 		menu: createMenuRouter(),
 		messages: createMessagesRouter(),
 		external: createExternalRouter(),
