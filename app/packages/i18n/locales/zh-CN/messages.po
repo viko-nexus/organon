@@ -1962,6 +1962,9 @@ msgstr "所有审查"
 msgid "All runs"
 msgstr "所有运行"
 
+msgid "All servers"
+msgstr "所有服务器"
+
 msgid "All sessions preserved across the upgrade."
 msgstr "升级过程中所有会话都已保留。"
 
@@ -3128,6 +3131,9 @@ msgstr "当购买的 GB 小时不足时，从已保存的卡扣款购买更多 G
 
 msgid "charts"
 msgstr "图表"
+
+msgid "Charts cover this session, while the page is open."
+msgstr "图表显示页面打开期间的本次会话。"
 
 msgid "Chat"
 msgstr "聊天"
@@ -4341,6 +4347,9 @@ msgstr "无法连接到提供商，请重试。"
 msgid "Could not reach the workspace host"
 msgstr "无法连接到工作区主机"
 
+msgid "Could not reach this server."
+msgstr "无法连接到此服务器。"
+
 msgid "Could not read {serverUrl}: {reason}"
 msgstr "无法读取 {serverUrl}：{reason}"
 
@@ -5013,6 +5022,9 @@ msgstr "创建者：{0}"
 
 msgid "Credentials stay on the server"
 msgstr "凭据保留在服务器上"
+
+msgid "Critical"
+msgstr "严重"
 
 msgid "Ctrl+click"
 msgstr "Ctrl+点击"
@@ -7040,6 +7052,9 @@ msgstr "完全磁盘访问权限"
 msgid "Full screen"
 msgstr "全屏"
 
+msgid "Fullest disk"
+msgstr "最满的磁盘"
+
 msgid "GB-hours"
 msgstr "GB 小时"
 
@@ -7310,6 +7325,12 @@ msgstr "标题2"
 msgid "Heading 3"
 msgstr "标题3"
 
+msgid "Health of your VPSes, read over your own SSH while the Servers page is open. Nothing is installed on the servers, and Organon keeps no keys or passwords: it uses your SSH config and agent."
+msgstr "在服务器页面打开时，通过你自己的 SSH 读取 VPS 状态。服务器上不安装任何东西，Organon 也不保存密钥或密码：它使用你的 SSH 配置和代理。"
+
+msgid "Healthy"
+msgstr "健康"
+
 msgid "Heart"
 msgstr "心形"
 
@@ -7484,6 +7505,9 @@ msgstr "主机不可用：{hostName}"
 
 msgid "Hosts"
 msgstr "主机"
+
+msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
+msgstr "来自 ~/.ssh/config 的主机。在那里添加服务器及其密钥，它就会出现在这里。"
 
 msgid "Hourly"
 msgstr "每小时"
@@ -8463,8 +8487,14 @@ msgstr "实时 · 本机 · 每2秒"
 msgid "Live preview"
 msgstr "实时预览"
 
+msgid "Load"
+msgstr "负载"
+
 msgid "Load (1 m)"
 msgstr "负载（1分钟）"
+
+msgid "Load (15 min)"
+msgstr "负载（15 分钟）"
 
 msgid "load agent settings"
 msgstr "加载智能体设置"
@@ -9278,6 +9308,9 @@ msgstr "需要更新"
 msgid "Needs update"
 msgstr "需要更新"
 
+msgid "Needs you"
+msgstr "需要你处理"
+
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
@@ -9690,6 +9723,9 @@ msgstr "暂无历史"
 msgid "No host is available for this port"
 msgstr "此端口没有可用的主机"
 
+msgid "No hosts in ~/.ssh/config."
+msgstr "~/.ssh/config 中没有主机。"
+
 msgid "No hosts match \"{q}\"."
 msgstr "没有与“{q}”匹配的主机。"
 
@@ -9937,6 +9973,9 @@ msgstr "还没有运行过"
 msgid "No screenshots yet"
 msgstr "暂无截图"
 
+msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
+msgstr "还没有服务器。在 ~/.ssh/config 中添加带密钥的 Host，它就会出现在这里。"
+
 msgid "No sessions running"
 msgstr "没有运行中的会话"
 
@@ -9951,6 +9990,9 @@ msgstr "没有已登录的站点"
 
 msgid "No skills match."
 msgstr "没有匹配的技能。"
+
+msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
+msgstr "此服务器不接受任何 SSH 密钥。Organon 从不询问密码；请将密钥添加到 ssh-agent 或 ~/.ssh/config。"
 
 msgid "No stars in this range."
 msgstr "此区间内没有星标。"
@@ -10725,6 +10767,9 @@ msgstr "打开发布选项"
 
 msgid "Open System Settings"
 msgstr "打开系统设置"
+
+msgid "Open terminal"
+msgstr "打开终端"
 
 msgid "Open Terminal"
 msgstr "打开终端"
@@ -11909,6 +11954,9 @@ msgstr "正在读取用量…"
 
 msgid "Reading your local usage…"
 msgstr "正在读取本地用量…"
+
+msgid "Reading…"
+msgstr "读取中…"
 
 msgid "Reads and posts"
 msgstr "可读可发"
@@ -13563,6 +13611,15 @@ msgstr "已发送到拉取请求的工作区"
 msgid "Sentry rejected the token"
 msgstr "Sentry拒绝了该令牌"
 
+msgid "Servers"
+msgstr "服务器"
+
+msgid "Servers from your SSH config"
+msgstr "来自你的 SSH 配置的服务器"
+
+msgid "Servers is turned off. Turn it on in Settings › Servers."
+msgstr "服务器已关闭。请在 设置 › 服务器 中开启。"
+
 msgid "Session"
 msgstr "会话"
 
@@ -13747,6 +13804,9 @@ msgstr "在工作区栏中显示 {0}"
 msgid "Show {0} more"
 msgstr "再显示 {0} 个"
 
+msgid "Show {alias}"
+msgstr "显示 {alias}"
+
 msgid "Show a confirmation dialog when quitting the app"
 msgstr "退出应用时显示确认对话框"
 
@@ -13893,6 +13953,9 @@ msgstr "显示发送者和消息内容"
 
 msgid "Show sender and subject"
 msgstr "显示发件人和主题"
+
+msgid "Show Servers in the sidebar"
+msgstr "在侧边栏显示服务器"
 
 msgid "Show status and send notifications for this agent."
 msgstr "为此智能体显示状态并发送通知。"
@@ -15194,6 +15257,9 @@ msgstr "提供商返回了{0}。"
 msgid "The provider refused it."
 msgstr "提供商拒绝了它。"
 
+msgid "The reading failed."
+msgstr "读取失败。"
+
 msgid "The recovery period has ended. Contact owner@organon.localhost."
 msgstr "恢复期已结束。请联系owner@organon.localhost。"
 
@@ -15548,6 +15614,12 @@ msgstr "此计划已没有剩余的运行。"
 
 msgid "This schedule isn't valid."
 msgstr "此计划无效。"
+
+msgid "This server's host key changed. That can be a rebuilt server or an attack; check before trusting it."
+msgstr "此服务器的主机密钥已更改。可能是服务器重建，也可能是攻击；信任前请先核实。"
+
+msgid "This server's host key is not trusted yet. Open its terminal once and accept the key."
+msgstr "此服务器的主机密钥尚未受信任。请打开一次它的终端并接受密钥。"
 
 msgid "This sheet is empty."
 msgstr "此工作表为空。"
@@ -15907,6 +15979,9 @@ msgstr "要关闭 {label} 的手动模式吗？"
 msgid "Turn on device code sign-in for Codex."
 msgstr "为 Codex 开启设备代码登录。"
 
+msgid "Turn on Servers"
+msgstr "开启服务器"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "把Slack对话变成任务，从工作区运行智能体，让队友在工作开始的地方保持同步。"
 
@@ -16182,6 +16257,9 @@ msgstr "未命名工作区"
 
 msgid "Untrusted themes may put your data at risk."
 msgstr "不可信的主题可能危及你的数据安全。"
+
+msgid "Up"
+msgstr "运行"
 
 msgid "Up next"
 msgstr "即将运行"

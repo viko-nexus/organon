@@ -115,6 +115,8 @@ export function useDashboardNavigation() {
 
 		isMailOpen: !!matchRoute({ to: "/mail", fuzzy: true }),
 		openMail: () => navigate({ to: "/mail" }),
+		isServersOpen: !!matchRoute({ to: "/servers", fuzzy: true }),
+		openServers: () => navigate({ to: "/servers" }),
 
 		isMessagesOpen: !!matchRoute({ to: "/messages", fuzzy: true }),
 		openMessages: () => navigate({ to: "/messages" }),

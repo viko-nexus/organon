@@ -1962,6 +1962,9 @@ msgstr "Alle Reviews"
 msgid "All runs"
 msgstr "Alle Ausführungen"
 
+msgid "All servers"
+msgstr "Alle Server"
+
 msgid "All sessions preserved across the upgrade."
 msgstr "Alle Sitzungen wurden über das Upgrade hinweg erhalten."
 
@@ -3128,6 +3131,9 @@ msgstr "Belastet Ihre gespeicherte Karte für weitere GB-Stunden, wenn gekaufte 
 
 msgid "charts"
 msgstr "Diagramme"
+
+msgid "Charts cover this session, while the page is open."
+msgstr "Die Diagramme zeigen diese Sitzung, solange die Seite offen ist."
 
 msgid "Chat"
 msgstr "Chat"
@@ -4341,6 +4347,9 @@ msgstr "Der Anbieter war nicht erreichbar. Versuche es erneut."
 msgid "Could not reach the workspace host"
 msgstr "Arbeitsbereich-Host nicht erreichbar"
 
+msgid "Could not reach this server."
+msgstr "Dieser Server war nicht erreichbar."
+
 msgid "Could not read {serverUrl}: {reason}"
 msgstr "{serverUrl} konnte nicht gelesen werden: {reason}"
 
@@ -5013,6 +5022,9 @@ msgstr "Ersteller: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "Zugangsdaten bleiben auf dem Server"
+
+msgid "Critical"
+msgstr "Kritisch"
 
 msgid "Ctrl+click"
 msgstr "Strg+Klick"
@@ -7040,6 +7052,9 @@ msgstr "Vollständiger Festplattenzugriff"
 msgid "Full screen"
 msgstr "Vollbild"
 
+msgid "Fullest disk"
+msgstr "Vollste Festplatte"
+
 msgid "GB-hours"
 msgstr "GB-Stunden"
 
@@ -7310,6 +7325,12 @@ msgstr "Überschrift 2"
 msgid "Heading 3"
 msgstr "Überschrift 3"
 
+msgid "Health of your VPSes, read over your own SSH while the Servers page is open. Nothing is installed on the servers, and Organon keeps no keys or passwords: it uses your SSH config and agent."
+msgstr "Zustand deiner VPS, über dein eigenes SSH gelesen, solange die Seite Server offen ist. Auf den Servern wird nichts installiert, und Organon speichert keine Schlüssel oder Passwörter: Es nutzt deine SSH-Konfiguration und deinen Agenten."
+
+msgid "Healthy"
+msgstr "Gesund"
+
 msgid "Heart"
 msgstr "Herz"
 
@@ -7484,6 +7505,9 @@ msgstr "Host nicht verfügbar: {hostName}"
 
 msgid "Hosts"
 msgstr "Hosts"
+
+msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
+msgstr "Hosts aus ~/.ssh/config. Füge dort einen Server mit seinem Schlüssel hinzu, dann erscheint er hier."
 
 msgid "Hourly"
 msgstr "Stündlich"
@@ -8463,8 +8487,14 @@ msgstr "Live · lokaler Rechner · alle 2 s"
 msgid "Live preview"
 msgstr "Live-Vorschau"
 
+msgid "Load"
+msgstr "Last"
+
 msgid "Load (1 m)"
 msgstr "Last (1 Min.)"
+
+msgid "Load (15 min)"
+msgstr "Last (15 Min.)"
 
 msgid "load agent settings"
 msgstr "die Agenten-Einstellungen laden"
@@ -9278,6 +9308,9 @@ msgstr "Update nötig"
 msgid "Needs update"
 msgstr "Update nötig"
 
+msgid "Needs you"
+msgstr "Braucht dich"
+
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
@@ -9690,6 +9723,9 @@ msgstr "Noch kein Verlauf"
 msgid "No host is available for this port"
 msgstr "Für diesen Port ist kein Host verfügbar"
 
+msgid "No hosts in ~/.ssh/config."
+msgstr "Keine Hosts in ~/.ssh/config."
+
 msgid "No hosts match \"{q}\"."
 msgstr "Keine Hosts passen zu \"{q}\"."
 
@@ -9937,6 +9973,9 @@ msgstr "Noch keine Läufe"
 msgid "No screenshots yet"
 msgstr "Noch keine Screenshots"
 
+msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
+msgstr "Noch keine Server. Füge einen Host mit Schlüssel zu ~/.ssh/config hinzu, dann erscheint er hier."
+
 msgid "No sessions running"
 msgstr "Keine Sitzungen aktiv"
 
@@ -9951,6 +9990,9 @@ msgstr "Auf keiner Website angemeldet"
 
 msgid "No skills match."
 msgstr "Keine passenden Skills."
+
+msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
+msgstr "Dieser Server akzeptiert keinen SSH-Schlüssel. Organon fragt nie nach einem Passwort; füge deinen Schlüssel zu ssh-agent oder ~/.ssh/config hinzu."
 
 msgid "No stars in this range."
 msgstr "Keine Stars in diesem Zeitraum."
@@ -10725,6 +10767,9 @@ msgstr "Versandoptionen öffnen"
 
 msgid "Open System Settings"
 msgstr "Systemeinstellungen öffnen"
+
+msgid "Open terminal"
+msgstr "Terminal öffnen"
 
 msgid "Open Terminal"
 msgstr "Terminal öffnen"
@@ -11909,6 +11954,9 @@ msgstr "Nutzung wird gelesen …"
 
 msgid "Reading your local usage…"
 msgstr "Lokale Nutzungsdaten werden gelesen…"
+
+msgid "Reading…"
+msgstr "Wird gelesen…"
 
 msgid "Reads and posts"
 msgstr "Liest und postet"
@@ -13563,6 +13611,15 @@ msgstr "An den Arbeitsbereich des Pull Requests gesendet"
 msgid "Sentry rejected the token"
 msgstr "Sentry hat den Token abgelehnt"
 
+msgid "Servers"
+msgstr "Server"
+
+msgid "Servers from your SSH config"
+msgstr "Server aus deiner SSH-Konfiguration"
+
+msgid "Servers is turned off. Turn it on in Settings › Servers."
+msgstr "Server ist ausgeschaltet. Schalte es unter Einstellungen › Server ein."
+
 msgid "Session"
 msgstr "Sitzung"
 
@@ -13747,6 +13804,9 @@ msgstr "{0} in der Arbeitsbereich-Leiste anzeigen"
 msgid "Show {0} more"
 msgstr "{0} weitere anzeigen"
 
+msgid "Show {alias}"
+msgstr "{alias} anzeigen"
+
 msgid "Show a confirmation dialog when quitting the app"
 msgstr "Beim Beenden der App einen Bestätigungsdialog anzeigen"
 
@@ -13893,6 +13953,9 @@ msgstr "Absender und Nachrichtentext anzeigen"
 
 msgid "Show sender and subject"
 msgstr "Absender und Betreff anzeigen"
+
+msgid "Show Servers in the sidebar"
+msgstr "Server in der Seitenleiste anzeigen"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Status anzeigen und Benachrichtigungen für diesen Agenten senden."
@@ -15194,6 +15257,9 @@ msgstr "Der Anbieter hat mit {0} geantwortet."
 msgid "The provider refused it."
 msgstr "Der Anbieter hat sie abgelehnt."
 
+msgid "The reading failed."
+msgstr "Das Lesen ist fehlgeschlagen."
+
 msgid "The recovery period has ended. Contact owner@organon.localhost."
 msgstr "Die Wiederherstellungsfrist ist abgelaufen. Wende dich an owner@organon.localhost."
 
@@ -15548,6 +15614,12 @@ msgstr "Dieser Zeitplan hat keine weiteren Durchläufe."
 
 msgid "This schedule isn't valid."
 msgstr "Dieser Zeitplan ist ungültig."
+
+msgid "This server's host key changed. That can be a rebuilt server or an attack; check before trusting it."
+msgstr "Der Host-Schlüssel dieses Servers hat sich geändert. Das kann ein neu aufgesetzter Server oder ein Angriff sein; prüfe es, bevor du ihm vertraust."
+
+msgid "This server's host key is not trusted yet. Open its terminal once and accept the key."
+msgstr "Der Host-Schlüssel dieses Servers ist noch nicht vertrauenswürdig. Öffne einmal sein Terminal und akzeptiere den Schlüssel."
 
 msgid "This sheet is empty."
 msgstr "Diese Tabelle ist leer."
@@ -15907,6 +15979,9 @@ msgstr "Manuellen Modus für {label} ausschalten?"
 msgid "Turn on device code sign-in for Codex."
 msgstr "Aktiviere die Anmeldung per Gerätecode für Codex."
 
+msgid "Turn on Servers"
+msgstr "Server einschalten"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Mach aus Slack-Unterhaltungen Aufgaben, starte Agenten aus deinem Arbeitsbereich und halte dein Team dort auf dem Laufenden, wo die Arbeit beginnt."
 
@@ -16182,6 +16257,9 @@ msgstr "Unbenannter Arbeitsbereich"
 
 msgid "Untrusted themes may put your data at risk."
 msgstr "Nicht vertrauenswürdige Themes können deine Daten gefährden."
+
+msgid "Up"
+msgstr "Läuft seit"
 
 msgid "Up next"
 msgstr "Als Nächstes"

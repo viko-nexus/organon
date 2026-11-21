@@ -1962,6 +1962,9 @@ msgstr "Semua review"
 msgid "All runs"
 msgstr "Semua run"
 
+msgid "All servers"
+msgstr "Semua server"
+
 msgid "All sessions preserved across the upgrade."
 msgstr "Semua sesi dipertahankan sepanjang upgrade."
 
@@ -3128,6 +3131,9 @@ msgstr "Menagih kartu tersimpan untuk GB-jam tambahan saat GB-jam yang dibeli ha
 
 msgid "charts"
 msgstr "grafik"
+
+msgid "Charts cover this session, while the page is open."
+msgstr "Grafik mencakup sesi ini, selama halaman terbuka."
 
 msgid "Chat"
 msgstr "Chat"
@@ -4341,6 +4347,9 @@ msgstr "Tidak bisa menghubungi penyedia. Coba lagi."
 msgid "Could not reach the workspace host"
 msgstr "Tidak dapat menjangkau host workspace"
 
+msgid "Could not reach this server."
+msgstr "Server ini tidak bisa dihubungi."
+
 msgid "Could not read {serverUrl}: {reason}"
 msgstr "Tidak dapat membaca {serverUrl}: {reason}"
 
@@ -5013,6 +5022,9 @@ msgstr "Pembuat: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "Kredensial tetap di server"
+
+msgid "Critical"
+msgstr "Kritis"
 
 msgid "Ctrl+click"
 msgstr "Ctrl+klik"
@@ -7040,6 +7052,9 @@ msgstr "Full Disk Access"
 msgid "Full screen"
 msgstr "Layar penuh"
 
+msgid "Fullest disk"
+msgstr "Disk terpenuh"
+
 msgid "GB-hours"
 msgstr "GB-jam"
 
@@ -7310,6 +7325,12 @@ msgstr "Judul 2"
 msgid "Heading 3"
 msgstr "Judul 3"
 
+msgid "Health of your VPSes, read over your own SSH while the Servers page is open. Nothing is installed on the servers, and Organon keeps no keys or passwords: it uses your SSH config and agent."
+msgstr "Kesehatan VPS Anda, dibaca lewat SSH milik Anda selama halaman Server terbuka. Tidak ada yang dipasang di server, dan Organon tidak menyimpan key maupun password: ia memakai konfigurasi SSH dan agent Anda."
+
+msgid "Healthy"
+msgstr "Sehat"
+
 msgid "Heart"
 msgstr "Hati"
 
@@ -7484,6 +7505,9 @@ msgstr "Host tidak tersedia: {hostName}"
 
 msgid "Hosts"
 msgstr "Host"
+
+msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
+msgstr "Host dari ~/.ssh/config. Tambahkan server di sana beserta key-nya, maka akan muncul di sini."
 
 msgid "Hourly"
 msgstr "Tiap jam"
@@ -8463,8 +8487,14 @@ msgstr "Langsung · mesin lokal · tiap 2 dtk"
 msgid "Live preview"
 msgstr "Pratinjau langsung"
 
+msgid "Load"
+msgstr "Beban"
+
 msgid "Load (1 m)"
 msgstr "Beban (1 mnt)"
+
+msgid "Load (15 min)"
+msgstr "Beban (15 mnt)"
 
 msgid "load agent settings"
 msgstr "memuat pengaturan agen"
@@ -9278,6 +9308,9 @@ msgstr "perlu diperbarui"
 msgid "Needs update"
 msgstr "Perlu diperbarui"
 
+msgid "Needs you"
+msgstr "Perlu Anda"
+
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
@@ -9690,6 +9723,9 @@ msgstr "Belum ada riwayat"
 msgid "No host is available for this port"
 msgstr "Tidak ada host yang tersedia untuk port ini"
 
+msgid "No hosts in ~/.ssh/config."
+msgstr "Tidak ada host di ~/.ssh/config."
+
 msgid "No hosts match \"{q}\"."
 msgstr "Tidak ada host yang cocok dengan \"{q}\"."
 
@@ -9937,6 +9973,9 @@ msgstr "Belum ada run"
 msgid "No screenshots yet"
 msgstr "Belum ada tangkapan layar"
 
+msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
+msgstr "Belum ada server. Tambahkan Host beserta key-nya ke ~/.ssh/config, maka akan muncul di sini."
+
 msgid "No sessions running"
 msgstr "Tidak ada sesi yang berjalan"
 
@@ -9951,6 +9990,9 @@ msgstr "Tidak ada situs yang sedang masuk"
 
 msgid "No skills match."
 msgstr "Tidak ada skill yang cocok."
+
+msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
+msgstr "Tidak ada key SSH yang diterima server ini. Organon tidak pernah meminta password; tambahkan key Anda ke ssh-agent atau ~/.ssh/config."
 
 msgid "No stars in this range."
 msgstr "Tidak ada star di rentang ini."
@@ -10725,6 +10767,9 @@ msgstr "Buka opsi pengiriman"
 
 msgid "Open System Settings"
 msgstr "Buka System Settings"
+
+msgid "Open terminal"
+msgstr "Buka terminal"
 
 msgid "Open Terminal"
 msgstr "Buka Terminal"
@@ -11909,6 +11954,9 @@ msgstr "Membaca penggunaan…"
 
 msgid "Reading your local usage…"
 msgstr "Membaca penggunaan lokal Anda…"
+
+msgid "Reading…"
+msgstr "Membaca…"
 
 msgid "Reads and posts"
 msgstr "Membaca dan memposting"
@@ -13563,6 +13611,15 @@ msgstr "Dikirim ke workspace pull request"
 msgid "Sentry rejected the token"
 msgstr "Sentry menolak tokennya"
 
+msgid "Servers"
+msgstr "Server"
+
+msgid "Servers from your SSH config"
+msgstr "Server dari konfigurasi SSH Anda"
+
+msgid "Servers is turned off. Turn it on in Settings › Servers."
+msgstr "Server sedang mati. Nyalakan di Settings › Servers."
+
 msgid "Session"
 msgstr "Sesi"
 
@@ -13747,6 +13804,9 @@ msgstr "Tampilkan {0} di bilah workspace"
 msgid "Show {0} more"
 msgstr "Tampilkan {0} lagi"
 
+msgid "Show {alias}"
+msgstr "Tampilkan {alias}"
+
 msgid "Show a confirmation dialog when quitting the app"
 msgstr "Tampilkan dialog konfirmasi saat keluar dari aplikasi"
 
@@ -13893,6 +13953,9 @@ msgstr "Tampilkan pengirim dan isi pesan"
 
 msgid "Show sender and subject"
 msgstr "Tampilkan pengirim dan subjek"
+
+msgid "Show Servers in the sidebar"
+msgstr "Tampilkan Server di sidebar"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Tampilkan status dan kirim notifikasi untuk agen ini."
@@ -15194,6 +15257,9 @@ msgstr "Penyedia menjawab {0}."
 msgid "The provider refused it."
 msgstr "Penyedia menolaknya."
 
+msgid "The reading failed."
+msgstr "Pembacaan gagal."
+
 msgid "The recovery period has ended. Contact owner@organon.localhost."
 msgstr "Masa pemulihan sudah berakhir. Hubungi owner@organon.localhost."
 
@@ -15548,6 +15614,12 @@ msgstr "Jadwal ini tidak lagi memiliki eksekusi tersisa."
 
 msgid "This schedule isn't valid."
 msgstr "Jadwal ini tidak valid."
+
+msgid "This server's host key changed. That can be a rebuilt server or an attack; check before trusting it."
+msgstr "Host key server ini berubah. Bisa karena server dibangun ulang atau serangan; periksa dulu sebelum memercayainya."
+
+msgid "This server's host key is not trusted yet. Open its terminal once and accept the key."
+msgstr "Host key server ini belum dipercaya. Buka terminalnya sekali dan terima key-nya."
 
 msgid "This sheet is empty."
 msgstr "Lembar ini kosong."
@@ -15907,6 +15979,9 @@ msgstr "Matikan mode manual untuk {label}?"
 msgid "Turn on device code sign-in for Codex."
 msgstr "Aktifkan masuk dengan kode perangkat untuk Codex."
 
+msgid "Turn on Servers"
+msgstr "Nyalakan Server"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Ubah percakapan Slack menjadi tugas, jalankan agen dari workspace Anda, dan libatkan rekan tim di tempat pekerjaan dimulai."
 
@@ -16182,6 +16257,9 @@ msgstr "Workspace tanpa judul"
 
 msgid "Untrusted themes may put your data at risk."
 msgstr "Tema yang tidak tepercaya dapat membahayakan data Anda."
+
+msgid "Up"
+msgstr "Aktif"
 
 msgid "Up next"
 msgstr "Berikutnya"

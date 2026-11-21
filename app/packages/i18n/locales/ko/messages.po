@@ -1962,6 +1962,9 @@ msgstr "모든 리뷰"
 msgid "All runs"
 msgstr "모든 실행"
 
+msgid "All servers"
+msgstr "모든 서버"
+
 msgid "All sessions preserved across the upgrade."
 msgstr "업그레이드 과정에서 모든 세션이 유지되었습니다."
 
@@ -3128,6 +3131,9 @@ msgstr "구매한 GB 시간이 부족해지면 저장된 카드로 GB 시간을 
 
 msgid "charts"
 msgstr "차트"
+
+msgid "Charts cover this session, while the page is open."
+msgstr "차트는 페이지가 열려 있는 동안의 이번 세션을 보여 줍니다."
 
 msgid "Chat"
 msgstr "채팅"
@@ -4341,6 +4347,9 @@ msgstr "제공사에 연결하지 못했습니다. 다시 시도하세요."
 msgid "Could not reach the workspace host"
 msgstr "워크스페이스 호스트에 연결할 수 없습니다"
 
+msgid "Could not reach this server."
+msgstr "이 서버에 연결할 수 없습니다."
+
 msgid "Could not read {serverUrl}: {reason}"
 msgstr "{serverUrl}을(를) 읽을 수 없습니다: {reason}"
 
@@ -5013,6 +5022,9 @@ msgstr "작성자: {0}"
 
 msgid "Credentials stay on the server"
 msgstr "자격 증명은 서버에 보관됩니다"
+
+msgid "Critical"
+msgstr "심각"
 
 msgid "Ctrl+click"
 msgstr "Ctrl+클릭"
@@ -7040,6 +7052,9 @@ msgstr "전체 디스크 접근 권한"
 msgid "Full screen"
 msgstr "전체 화면"
 
+msgid "Fullest disk"
+msgstr "가장 찬 디스크"
+
 msgid "GB-hours"
 msgstr "GB 시간"
 
@@ -7310,6 +7325,12 @@ msgstr "제목 2"
 msgid "Heading 3"
 msgstr "제목 3"
 
+msgid "Health of your VPSes, read over your own SSH while the Servers page is open. Nothing is installed on the servers, and Organon keeps no keys or passwords: it uses your SSH config and agent."
+msgstr "서버 페이지가 열려 있는 동안 본인의 SSH로 VPS 상태를 읽습니다. 서버에는 아무것도 설치하지 않으며 Organon은 키나 비밀번호를 저장하지 않고 SSH 설정과 에이전트를 사용합니다."
+
+msgid "Healthy"
+msgstr "정상"
+
 msgid "Heart"
 msgstr "하트"
 
@@ -7484,6 +7505,9 @@ msgstr "호스트를 사용할 수 없음: {hostName}"
 
 msgid "Hosts"
 msgstr "호스트"
+
+msgid "Hosts of ~/.ssh/config. Add a server there, with its key, and it appears here."
+msgstr "~/.ssh/config의 호스트입니다. 거기에 서버와 키를 추가하면 여기에 표시됩니다."
 
 msgid "Hourly"
 msgstr "매시간"
@@ -8463,8 +8487,14 @@ msgstr "실시간 · 로컬 머신 · 2초마다"
 msgid "Live preview"
 msgstr "실시간 미리보기"
 
+msgid "Load"
+msgstr "부하"
+
 msgid "Load (1 m)"
 msgstr "부하 (1분)"
+
+msgid "Load (15 min)"
+msgstr "부하(15분)"
 
 msgid "load agent settings"
 msgstr "에이전트 설정을 불러올"
@@ -9278,6 +9308,9 @@ msgstr "업데이트 필요"
 msgid "Needs update"
 msgstr "업데이트 필요"
 
+msgid "Needs you"
+msgstr "확인 필요"
+
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
@@ -9690,6 +9723,9 @@ msgstr "아직 기록이 없습니다"
 msgid "No host is available for this port"
 msgstr "이 포트에 사용할 수 있는 호스트가 없습니다"
 
+msgid "No hosts in ~/.ssh/config."
+msgstr "~/.ssh/config에 호스트가 없습니다."
+
 msgid "No hosts match \"{q}\"."
 msgstr "\"{q}\"과(와) 일치하는 호스트가 없습니다."
 
@@ -9937,6 +9973,9 @@ msgstr "아직 실행 기록이 없습니다"
 msgid "No screenshots yet"
 msgstr "아직 스크린샷이 없습니다"
 
+msgid "No servers yet. Add a Host with its key to ~/.ssh/config and it appears here."
+msgstr "아직 서버가 없습니다. ~/.ssh/config에 Host와 키를 추가하면 여기에 표시됩니다."
+
 msgid "No sessions running"
 msgstr "실행 중인 세션 없음"
 
@@ -9951,6 +9990,9 @@ msgstr "로그인한 사이트가 없습니다"
 
 msgid "No skills match."
 msgstr "일치하는 스킬이 없습니다."
+
+msgid "No SSH key this server accepts. Organon never asks for a password; add your key to ssh-agent or ~/.ssh/config."
+msgstr "이 서버가 받는 SSH 키가 없습니다. Organon은 비밀번호를 묻지 않습니다. 키를 ssh-agent 또는 ~/.ssh/config에 추가하세요."
 
 msgid "No stars in this range."
 msgstr "이 기간에는 스타가 없습니다."
@@ -10725,6 +10767,9 @@ msgstr "배포 옵션 열기"
 
 msgid "Open System Settings"
 msgstr "시스템 설정 열기"
+
+msgid "Open terminal"
+msgstr "터미널 열기"
 
 msgid "Open Terminal"
 msgstr "터미널 열기"
@@ -11909,6 +11954,9 @@ msgstr "사용량 읽는 중…"
 
 msgid "Reading your local usage…"
 msgstr "로컬 사용량을 읽는 중…"
+
+msgid "Reading…"
+msgstr "읽는 중…"
 
 msgid "Reads and posts"
 msgstr "읽기 및 게시"
@@ -13563,6 +13611,15 @@ msgstr "풀 리퀘스트의 워크스페이스로 보냈습니다"
 msgid "Sentry rejected the token"
 msgstr "Sentry가 토큰을 거부했습니다"
 
+msgid "Servers"
+msgstr "서버"
+
+msgid "Servers from your SSH config"
+msgstr "SSH 설정의 서버"
+
+msgid "Servers is turned off. Turn it on in Settings › Servers."
+msgstr "서버가 꺼져 있습니다. 설정 › 서버에서 켜세요."
+
 msgid "Session"
 msgstr "세션"
 
@@ -13747,6 +13804,9 @@ msgstr "워크스페이스 바에 {0} 표시"
 msgid "Show {0} more"
 msgstr "{0}개 더 보기"
 
+msgid "Show {alias}"
+msgstr "{alias} 표시"
+
 msgid "Show a confirmation dialog when quitting the app"
 msgstr "앱을 종료할 때 확인 대화 상자를 표시합니다"
 
@@ -13893,6 +13953,9 @@ msgstr "보낸 사람과 메시지 내용 표시"
 
 msgid "Show sender and subject"
 msgstr "보낸 사람과 제목 표시"
+
+msgid "Show Servers in the sidebar"
+msgstr "사이드바에 서버 표시"
 
 msgid "Show status and send notifications for this agent."
 msgstr "이 에이전트의 상태를 표시하고 알림을 보냅니다."
@@ -15194,6 +15257,9 @@ msgstr "제공사가 {0}을(를) 반환했습니다."
 msgid "The provider refused it."
 msgstr "제공사가 거부했습니다."
 
+msgid "The reading failed."
+msgstr "읽기에 실패했습니다."
+
 msgid "The recovery period has ended. Contact owner@organon.localhost."
 msgstr "복구 기간이 끝났습니다. owner@organon.localhost로 문의하세요."
 
@@ -15548,6 +15614,12 @@ msgstr "이 일정에는 남은 실행이 없습니다."
 
 msgid "This schedule isn't valid."
 msgstr "이 일정은 유효하지 않습니다."
+
+msgid "This server's host key changed. That can be a rebuilt server or an attack; check before trusting it."
+msgstr "이 서버의 호스트 키가 바뀌었습니다. 서버를 다시 만들었거나 공격일 수 있으니 신뢰하기 전에 확인하세요."
+
+msgid "This server's host key is not trusted yet. Open its terminal once and accept the key."
+msgstr "이 서버의 호스트 키를 아직 신뢰하지 않았습니다. 터미널을 한 번 열어 키를 승인하세요."
 
 msgid "This sheet is empty."
 msgstr "이 시트는 비어 있습니다."
@@ -15907,6 +15979,9 @@ msgstr "{label}의 수동 모드를 끌까요?"
 msgid "Turn on device code sign-in for Codex."
 msgstr "Codex의 기기 코드 로그인을 켜세요."
 
+msgid "Turn on Servers"
+msgstr "서버 켜기"
+
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slack 대화를 작업으로 바꾸고, 워크스페이스에서 에이전트를 실행하고, 일이 시작되는 곳에서 팀원과 상황을 공유하세요."
 
@@ -16182,6 +16257,9 @@ msgstr "제목 없는 워크스페이스"
 
 msgid "Untrusted themes may put your data at risk."
 msgstr "신뢰할 수 없는 테마는 데이터를 위험에 노출할 수 있습니다."
+
+msgid "Up"
+msgstr "가동"
 
 msgid "Up next"
 msgstr "다음 실행"

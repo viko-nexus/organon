@@ -61,6 +61,8 @@ export const SETTING_ITEM_ID = {
 	MAIL_ACCOUNTS: "mail-accounts",
 	MAIL_NOTIFICATIONS: "mail-notifications",
 	MAIL_IMAGES: "mail-images",
+	SERVERS_ENABLE: "servers-enable",
+	SERVERS_LIST: "servers-list",
 
 	BROWSER_HOMEPAGE: "browser-homepage",
 	BROWSER_DEFAULT_ZOOM: "browser-default-zoom",
@@ -1016,6 +1018,21 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		description:
 			"Images from the internet can tell the sender you opened their email",
 		keywords: ["mail", "email", "images", "tracking", "privacy", "remote"],
+	},
+	{
+		id: SETTING_ITEM_ID.SERVERS_ENABLE,
+		section: "servers",
+		title: "Servers",
+		description:
+			"Watch your VPSes over your own SSH, with nothing installed on them",
+		keywords: ["server", "vps", "ssh", "monitor", "health", "sidebar"],
+	},
+	{
+		id: SETTING_ITEM_ID.SERVERS_LIST,
+		section: "servers",
+		title: "Servers from your SSH config",
+		description: "Choose which hosts of ~/.ssh/config the Servers page shows",
+		keywords: ["server", "vps", "ssh", "config", "hosts"],
 	},
 	{
 		id: SETTING_ITEM_ID.MESSAGES_STORAGE,
