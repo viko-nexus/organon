@@ -2392,6 +2392,9 @@ msgstr "artan"
 msgid "Ask a member to add you to this channel"
 msgstr "Bir üyeden sizi bu kanala eklemesini isteyin"
 
+msgid "Ask AI"
+msgstr "Yapay zekâya sor"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "İçinde hâlâ çalışan bir işlem olan bir terminali, sekmeyi veya portu kapatmadan önce sor"
 
@@ -8690,6 +8693,9 @@ msgstr "Logo güncellendi"
 msgid "Logs"
 msgstr "Günlükler"
 
+msgid "Look at the server {alias} over SSH (ssh {alias}). Organon's last reading: {facts}. Find the cause of any problem with read-only commands first, and ask me before you change anything on the server."
+msgstr "{alias} sunucusuna SSH ile bak (ssh {alias}). Organon'un son ölçümü: {facts}. Bir sorun varsa nedenini önce yalnızca okuyan komutlarla bul ve sunucuda bir şeyi değiştirmeden önce bana sor."
+
 msgid "Looking for a mobile simulator…"
 msgstr "Mobil simülatör aranıyor…"
 
@@ -10191,6 +10197,9 @@ msgstr "Lider tablosunda değilsiniz. Önce katılın."
 
 msgid "Not on this version"
 msgstr "Bu sürümde yok"
+
+msgid "not read yet"
+msgstr "henüz okunmadı"
 
 msgid "Not reported yet"
 msgstr "Henüz bildirilmedi"

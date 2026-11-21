@@ -2392,6 +2392,9 @@ msgstr "vzestupně"
 msgid "Ask a member to add you to this channel"
 msgstr "Požádejte člena, aby vás do kanálu přidal"
 
+msgid "Ask AI"
+msgstr "Zeptat se AI"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Zeptat se před zavřením terminálu, karty nebo portu, ve kterém stále běží proces"
 
@@ -8690,6 +8693,9 @@ msgstr "Logo aktualizováno"
 msgid "Logs"
 msgstr "Protokoly"
 
+msgid "Look at the server {alias} over SSH (ssh {alias}). Organon's last reading: {facts}. Find the cause of any problem with read-only commands first, and ask me before you change anything on the server."
+msgstr "Podívej se na server {alias} přes SSH (ssh {alias}). Poslední měření Organonu: {facts}. Najdi příčinu případného problému nejdřív příkazy jen pro čtení a než na serveru cokoli změníš, zeptej se mě."
+
 msgid "Looking for a mobile simulator…"
 msgstr "Hledám mobilní simulátor…"
 
@@ -10191,6 +10197,9 @@ msgstr "Nejste v žebříčku. Nejprve se zapojte."
 
 msgid "Not on this version"
 msgstr "Není v této verzi"
+
+msgid "not read yet"
+msgstr "zatím nenačteno"
 
 msgid "Not reported yet"
 msgstr "Zatím nenahlášeno"

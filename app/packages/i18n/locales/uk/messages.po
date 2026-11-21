@@ -2386,6 +2386,9 @@ msgstr "за зростанням"
 msgid "Ask a member to add you to this channel"
 msgstr "Попросіть учасника додати вас до цього каналу"
 
+msgid "Ask AI"
+msgstr "Запитати ШІ"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Запитувати перед закриттям термінала, вкладки або порту, у якому ще працює процес"
 
@@ -8684,6 +8687,9 @@ msgstr "Логотип оновлено"
 msgid "Logs"
 msgstr "Логи"
 
+msgid "Look at the server {alias} over SSH (ssh {alias}). Organon's last reading: {facts}. Find the cause of any problem with read-only commands first, and ask me before you change anything on the server."
+msgstr "Перевір сервер {alias} через SSH (ssh {alias}). Останнє вимірювання Organon: {facts}. Знайди причину проблеми спочатку командами лише для читання і запитай мене, перш ніж щось змінювати на сервері."
+
 msgid "Looking for a mobile simulator…"
 msgstr "Шукаємо мобільний симулятор…"
 
@@ -10185,6 +10191,9 @@ msgstr "Вас немає в таблиці лідерів. Спершу пог�
 
 msgid "Not on this version"
 msgstr "Немає в цій версії"
+
+msgid "not read yet"
+msgstr "ще не прочитано"
 
 msgid "Not reported yet"
 msgstr "Поки немає даних"

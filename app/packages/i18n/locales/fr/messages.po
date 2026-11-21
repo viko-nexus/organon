@@ -2392,6 +2392,9 @@ msgstr "croissant"
 msgid "Ask a member to add you to this channel"
 msgstr "Demandez à un membre de vous ajouter à ce canal"
 
+msgid "Ask AI"
+msgstr "Demander à l’IA"
+
 msgid "Ask before you close a terminal, tab, or port that still has a process running in it"
 msgstr "Demander avant de fermer un terminal, un onglet ou un port dans lequel un processus est encore en cours"
 
@@ -8690,6 +8693,9 @@ msgstr "Logo mis à jour"
 msgid "Logs"
 msgstr "Journaux"
 
+msgid "Look at the server {alias} over SSH (ssh {alias}). Organon's last reading: {facts}. Find the cause of any problem with read-only commands first, and ask me before you change anything on the server."
+msgstr "Examine le serveur {alias} via SSH (ssh {alias}). Dernière mesure d’Organon : {facts}. Trouve la cause d’un éventuel problème d’abord avec des commandes en lecture seule, et demande-moi avant de modifier quoi que ce soit sur le serveur."
+
 msgid "Looking for a mobile simulator…"
 msgstr "Recherche d’un simulateur mobile…"
 
@@ -10191,6 +10197,9 @@ msgstr "Absent du classement. Inscrivez-vous d'abord."
 
 msgid "Not on this version"
 msgstr "Absent de cette version"
+
+msgid "not read yet"
+msgstr "pas encore lue"
 
 msgid "Not reported yet"
 msgstr "Pas encore signalé"
