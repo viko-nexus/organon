@@ -3340,6 +3340,9 @@ msgstr "필터 지우기"
 msgid "Clear filters"
 msgstr "필터 지우기"
 
+msgid "Clear formatting"
+msgstr "서식 지우기"
+
 msgid "Clear history"
 msgstr "기록 지우기"
 
@@ -8377,6 +8380,9 @@ msgstr "링크"
 
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "클론하려면 먼저 프로젝트에 GitHub 리포지토리를 연결하세요."
+
+msgid "Link address"
+msgstr "링크 주소"
 
 msgid "Link by Stripe"
 msgstr "Link by Stripe"
@@ -14874,6 +14880,9 @@ msgstr "터미널을 다시 시작했습니다"
 msgid "Text"
 msgstr "텍스트"
 
+msgid "Text color"
+msgstr "텍스트 색상"
+
 msgid "Text Size"
 msgstr "텍스트 크기"
 
@@ -16876,6 +16885,9 @@ msgstr "답글 작성…"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "모두가 궁금해하는 부분에 문서 작성…"
+
+msgid "Write your message"
+msgstr "메시지를 작성하세요"
 
 msgctxt "shell intent"
 msgid "Writing"

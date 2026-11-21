@@ -3340,6 +3340,9 @@ msgstr "Clear filter"
 msgid "Clear filters"
 msgstr "Clear filters"
 
+msgid "Clear formatting"
+msgstr "Clear formatting"
+
 msgid "Clear history"
 msgstr "Clear history"
 
@@ -8377,6 +8380,9 @@ msgstr "Link"
 
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "Link a GitHub repository on the project first to enable cloning."
+
+msgid "Link address"
+msgstr "Link address"
 
 msgid "Link by Stripe"
 msgstr "Link by Stripe"
@@ -14874,6 +14880,9 @@ msgstr "Terminals restarted"
 msgid "Text"
 msgstr "Text"
 
+msgid "Text color"
+msgstr "Text color"
+
 msgid "Text Size"
 msgstr "Text Size"
 
@@ -16876,6 +16885,9 @@ msgstr "Write a reply…"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "Write docs for the part everyone asks about…"
+
+msgid "Write your message"
+msgstr "Write your message"
 
 msgctxt "shell intent"
 msgid "Writing"

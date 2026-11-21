@@ -12,6 +12,8 @@ export interface MailDraft {
 	cc: string;
 	subject: string;
 	text: string;
+	/** The message as the editor formats it. */
+	html?: string;
 	inReplyTo?: string;
 	references?: string[];
 	/** The email replied to or forwarded; main adds it below my text when sending. */

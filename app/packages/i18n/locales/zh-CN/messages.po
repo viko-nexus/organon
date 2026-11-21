@@ -3340,6 +3340,9 @@ msgstr "清除筛选"
 msgid "Clear filters"
 msgstr "清除筛选"
 
+msgid "Clear formatting"
+msgstr "清除格式"
+
 msgid "Clear history"
 msgstr "清除历史"
 
@@ -8377,6 +8380,9 @@ msgstr "链接"
 
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "请先为项目关联GitHub仓库才能克隆。"
+
+msgid "Link address"
+msgstr "链接地址"
 
 msgid "Link by Stripe"
 msgstr "Link by Stripe"
@@ -14874,6 +14880,9 @@ msgstr "终端已重启"
 msgid "Text"
 msgstr "正文"
 
+msgid "Text color"
+msgstr "文字颜色"
+
 msgid "Text Size"
 msgstr "文字大小"
 
@@ -16876,6 +16885,9 @@ msgstr "写一条回复…"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "给大家最常问的那部分写文档…"
+
+msgid "Write your message"
+msgstr "撰写邮件"
 
 msgctxt "shell intent"
 msgid "Writing"

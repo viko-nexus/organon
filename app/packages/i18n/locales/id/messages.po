@@ -3340,6 +3340,9 @@ msgstr "Hapus filter"
 msgid "Clear filters"
 msgstr "Bersihkan filter"
 
+msgid "Clear formatting"
+msgstr "Hapus format"
+
 msgid "Clear history"
 msgstr "Bersihkan riwayat"
 
@@ -8377,6 +8380,9 @@ msgstr "Tautan"
 
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "Tautkan dulu repositori GitHub ke proyeknya agar bisa di-clone."
+
+msgid "Link address"
+msgstr "Alamat tautan"
 
 msgid "Link by Stripe"
 msgstr "Link by Stripe"
@@ -14874,6 +14880,9 @@ msgstr "Terminal dimulai ulang"
 msgid "Text"
 msgstr "Teks"
 
+msgid "Text color"
+msgstr "Warna teks"
+
 msgid "Text Size"
 msgstr "Ukuran Teks"
 
@@ -16876,6 +16885,9 @@ msgstr "Tulis balasan…"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "Tulis dokumentasi untuk bagian yang selalu ditanyakan…"
+
+msgid "Write your message"
+msgstr "Tulis pesan Anda"
 
 msgctxt "shell intent"
 msgid "Writing"

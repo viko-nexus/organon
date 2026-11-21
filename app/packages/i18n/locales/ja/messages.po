@@ -3340,6 +3340,9 @@ msgstr "フィルターをクリア"
 msgid "Clear filters"
 msgstr "フィルターをクリア"
 
+msgid "Clear formatting"
+msgstr "書式をクリア"
+
 msgid "Clear history"
 msgstr "履歴をクリア"
 
@@ -8377,6 +8380,9 @@ msgstr "リンク"
 
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "クローンを有効にするには、先にプロジェクトにGitHubリポジトリをリンクしてください。"
+
+msgid "Link address"
+msgstr "リンク先"
 
 msgid "Link by Stripe"
 msgstr "Link by Stripe"
@@ -14874,6 +14880,9 @@ msgstr "ターミナルを再起動しました"
 msgid "Text"
 msgstr "テキスト"
 
+msgid "Text color"
+msgstr "文字の色"
+
 msgid "Text Size"
 msgstr "文字サイズ"
 
@@ -16876,6 +16885,9 @@ msgstr "返信を入力…"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "よく質問される部分のドキュメントを書く…"
+
+msgid "Write your message"
+msgstr "メッセージを入力"
 
 msgctxt "shell intent"
 msgid "Writing"

@@ -3340,6 +3340,9 @@ msgstr "Xóa bộ lọc"
 msgid "Clear filters"
 msgstr "Xóa bộ lọc"
 
+msgid "Clear formatting"
+msgstr "Xóa định dạng"
+
 msgid "Clear history"
 msgstr "Xóa lịch sử"
 
@@ -8377,6 +8380,9 @@ msgstr "Liên kết"
 
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "Hãy liên kết một repository GitHub với dự án trước để có thể clone."
+
+msgid "Link address"
+msgstr "Địa chỉ liên kết"
 
 msgid "Link by Stripe"
 msgstr "Link by Stripe"
@@ -14874,6 +14880,9 @@ msgstr "Đã khởi động lại terminal"
 msgid "Text"
 msgstr "Văn bản"
 
+msgid "Text color"
+msgstr "Màu chữ"
+
 msgid "Text Size"
 msgstr "Cỡ chữ"
 
@@ -16876,6 +16885,9 @@ msgstr "Viết trả lời…"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "Viết tài liệu cho phần ai cũng hỏi…"
+
+msgid "Write your message"
+msgstr "Viết thư của bạn"
 
 msgctxt "shell intent"
 msgid "Writing"

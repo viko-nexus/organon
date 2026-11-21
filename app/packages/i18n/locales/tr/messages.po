@@ -3340,6 +3340,9 @@ msgstr "Filtreyi temizle"
 msgid "Clear filters"
 msgstr "Filtreleri temizle"
 
+msgid "Clear formatting"
+msgstr "Biçimlendirmeyi temizle"
+
 msgid "Clear history"
 msgstr "Geçmişi temizle"
 
@@ -8377,6 +8380,9 @@ msgstr "Bağlantı"
 
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "Klonlamayı etkinleştirmek için önce projeye bir GitHub deposu bağlayın."
+
+msgid "Link address"
+msgstr "Bağlantı adresi"
 
 msgid "Link by Stripe"
 msgstr "Link by Stripe"
@@ -14874,6 +14880,9 @@ msgstr "Terminaller yeniden başlatıldı"
 msgid "Text"
 msgstr "Metin"
 
+msgid "Text color"
+msgstr "Metin rengi"
+
 msgid "Text Size"
 msgstr "Metin Boyutu"
 
@@ -16876,6 +16885,9 @@ msgstr "Bir yanıt yazın…"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "Herkesin sorduğu bölüm için belge yaz…"
+
+msgid "Write your message"
+msgstr "Mesajınızı yazın"
 
 msgctxt "shell intent"
 msgid "Writing"

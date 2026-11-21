@@ -57,6 +57,8 @@ const QUOTE_STYLE =
  */
 export function buildQuotedBodies(input: {
 	text: string;
+	/** My message as formatted by the editor; plain text is used without it. */
+	html?: string;
 	mode: "reply" | "forward";
 	header: string;
 	original: { text: string; html: string | null };
@@ -66,6 +68,7 @@ export function buildQuotedBodies(input: {
 		? withoutScripts(input.original.html)
 		: textAsHtml(originalText);
 	const header = `<div>${textAsHtml(input.header)}</div>`;
+	const mine = input.html ?? `<div>${textAsHtml(input.text)}</div>`;
 	if (input.mode === "reply") {
 		const quoted = originalText
 			.split("\n")
@@ -73,11 +76,11 @@ export function buildQuotedBodies(input: {
 			.join("\n");
 		return {
 			text: `${input.text}\n\n${input.header}\n${quoted}`,
-			html: `<div>${textAsHtml(input.text)}</div><br>${header}<blockquote style="${QUOTE_STYLE}">${originalHtml}</blockquote>`,
+			html: `${mine}<br>${header}<blockquote style="${QUOTE_STYLE}">${originalHtml}</blockquote>`,
 		};
 	}
 	return {
 		text: `${input.text}\n\n${input.header}\n\n${originalText}`,
-		html: `<div>${textAsHtml(input.text)}</div><br>${header}<br>${originalHtml}`,
+		html: `${mine}<br>${header}<br>${originalHtml}`,
 	};
 }

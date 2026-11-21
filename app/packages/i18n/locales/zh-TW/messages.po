@@ -3340,6 +3340,9 @@ msgstr "清除篩選"
 msgid "Clear filters"
 msgstr "清除篩選"
 
+msgid "Clear formatting"
+msgstr "清除格式"
+
 msgid "Clear history"
 msgstr "清除歷史"
 
@@ -8377,6 +8380,9 @@ msgstr "連結"
 
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "請先為專案關聯GitHub儲存庫才能克隆。"
+
+msgid "Link address"
+msgstr "連結網址"
 
 msgid "Link by Stripe"
 msgstr "Link by Stripe"
@@ -14874,6 +14880,9 @@ msgstr "終端已重啟"
 msgid "Text"
 msgstr "正文"
 
+msgid "Text color"
+msgstr "文字顏色"
+
 msgid "Text Size"
 msgstr "文字大小"
 
@@ -16876,6 +16885,9 @@ msgstr "寫一條回覆…"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "給大家最常問的那部分寫文件…"
+
+msgid "Write your message"
+msgstr "撰寫郵件"
 
 msgctxt "shell intent"
 msgid "Writing"

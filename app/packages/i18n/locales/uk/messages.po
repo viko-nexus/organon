@@ -3334,6 +3334,9 @@ msgstr "Скинути фільтр"
 msgid "Clear filters"
 msgstr "Скинути фільтри"
 
+msgid "Clear formatting"
+msgstr "Очистити форматування"
+
 msgid "Clear history"
 msgstr "Очистити історію"
 
@@ -8371,6 +8374,9 @@ msgstr "Посилання"
 
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "Спершу прив'яжіть до проєкту репозиторій GitHub, щоб увімкнути клонування."
+
+msgid "Link address"
+msgstr "Адреса посилання"
 
 msgid "Link by Stripe"
 msgstr "Link від Stripe"
@@ -14868,6 +14874,9 @@ msgstr "Термінали перезапущено"
 msgid "Text"
 msgstr "Текст"
 
+msgid "Text color"
+msgstr "Колір тексту"
+
 msgid "Text Size"
 msgstr "Розмір тексту"
 
@@ -16870,6 +16879,9 @@ msgstr "Напишіть відповідь…"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "Напиши документацію для тієї частини, про яку всі питають…"
+
+msgid "Write your message"
+msgstr "Напишіть повідомлення"
 
 msgctxt "shell intent"
 msgid "Writing"

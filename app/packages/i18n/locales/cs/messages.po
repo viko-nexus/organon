@@ -3340,6 +3340,9 @@ msgstr "Zrušit filtr"
 msgid "Clear filters"
 msgstr "Zrušit filtry"
 
+msgid "Clear formatting"
+msgstr "Vymazat formátování"
+
 msgid "Clear history"
 msgstr "Vymazat historii"
 
@@ -8377,6 +8380,9 @@ msgstr "Odkaz"
 
 msgid "Link a GitHub repository on the project first to enable cloning."
 msgstr "Klonování zapnete tím, že k projektu nejprve propojíte GitHub repozitář."
+
+msgid "Link address"
+msgstr "Adresa odkazu"
 
 msgid "Link by Stripe"
 msgstr "Link by Stripe"
@@ -14874,6 +14880,9 @@ msgstr "Terminály restartovány"
 msgid "Text"
 msgstr "Text"
 
+msgid "Text color"
+msgstr "Barva textu"
+
 msgid "Text Size"
 msgstr "Velikost textu"
 
@@ -16876,6 +16885,9 @@ msgstr "Napište odpověď…"
 
 msgid "Write docs for the part everyone asks about…"
 msgstr "Napiš dokumentaci k části, na kterou se všichni ptají…"
+
+msgid "Write your message"
+msgstr "Napište zprávu"
 
 msgctxt "shell intent"
 msgid "Writing"

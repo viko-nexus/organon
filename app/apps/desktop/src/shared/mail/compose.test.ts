@@ -14,7 +14,6 @@ describe("compose helpers", () => {
 		expect(forwardSubject("Fwd: Meeting")).toBe("Fwd: Meeting");
 	});
 
-
 	test("reply-all keeps everyone but me, once each", () => {
 		expect(
 			replyAllRecipients({
@@ -62,5 +61,19 @@ describe("buildQuotedBodies", () => {
 		expect(bodies.html).toContain("From: Ana");
 		expect(bodies.html).not.toContain("<blockquote");
 		expect(bodies.html).toContain("Hello");
+	});
+
+	test("uses my formatted HTML when the editor gives one", () => {
+		const bodies = buildQuotedBodies({
+			text: "Hi there",
+			html: "<p><strong>Hi</strong> there</p>",
+			mode: "reply",
+			header: "On 21 Nov, Ana wrote:",
+			original: { text: "Hello", html: null },
+		});
+		expect(bodies.html.startsWith("<p><strong>Hi</strong> there</p>")).toBe(
+			true,
+		);
+		expect(bodies.text.startsWith("Hi there")).toBe(true);
 	});
 });

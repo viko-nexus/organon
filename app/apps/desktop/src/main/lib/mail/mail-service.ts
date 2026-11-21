@@ -592,6 +592,8 @@ export function createMailService(deps: MailServiceDeps) {
 			cc: string[];
 			subject: string;
 			text: string;
+			/** My message as formatted HTML, when written in the editor. */
+			html?: string;
 			attachments: { filename: string; path: string }[];
 			inReplyTo?: string;
 			references?: string[];
@@ -605,7 +607,10 @@ export function createMailService(deps: MailServiceDeps) {
 		}): Promise<void> {
 			const target = account(input.accountId);
 			const pass = await password(input.accountId);
-			let bodies: { text: string; html?: string } = { text: input.text };
+			let bodies: { text: string; html?: string } = {
+				text: input.text,
+				html: input.html,
+			};
 			const forwarded: {
 				filename?: string;
 				content: Buffer;
@@ -619,6 +624,7 @@ export function createMailService(deps: MailServiceDeps) {
 				);
 				bodies = buildQuotedBodies({
 					text: input.text,
+					html: input.html,
 					mode: input.quote.mode,
 					header: input.quote.header,
 					original: { text: original.text ?? "", html: original.html || null },

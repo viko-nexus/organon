@@ -15,7 +15,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@organon/ui/select";
-import { Textarea } from "@organon/ui/textarea";
+import type { Editor } from "@tiptap/react";
 import { useEffect, useRef, useState } from "react";
 import {
 	LuChevronDown,
@@ -29,6 +29,7 @@ import { electronTrpc } from "renderer/lib/electron-trpc";
 import { type MailDraft, useMailUiStore } from "renderer/stores/mail-ui";
 import type { MailAccount } from "shared/mail/settings";
 import { MailBody } from "../MailBody";
+import { MailEditor } from "./components/MailEditor";
 
 const splitAddresses = (value: string) =>
 	value
@@ -48,7 +49,7 @@ export function MailComposeDialog({ accounts }: { accounts: MailAccount[] }) {
 	const [error, setError] = useState<string | null>(null);
 	const [showQuote, setShowQuote] = useState(false);
 	const toRef = useRef<HTMLInputElement>(null);
-	const bodyRef = useRef<HTMLTextAreaElement>(null);
+	const editorRef = useRef<Editor | null>(null);
 	useEffect(() => {
 		setForm(
 			draft
@@ -90,7 +91,7 @@ export function MailComposeDialog({ accounts }: { accounts: MailAccount[] }) {
 
 	if (!form) return null;
 	const update = (changes: Partial<MailDraft>) =>
-		setForm({ ...form, ...changes });
+		setForm((current) => (current ? { ...current, ...changes } : current));
 	const to = splitAddresses(form.to);
 	const canSend = form.accountId !== null && to.length > 0 && !send.isPending;
 	const title =
@@ -108,7 +109,9 @@ export function MailComposeDialog({ accounts }: { accounts: MailAccount[] }) {
 				className="flex h-[85vh] max-h-[85vh] flex-col sm:max-w-3xl"
 				onOpenAutoFocus={(event) => {
 					event.preventDefault();
-					(quote?.mode === "reply" ? bodyRef : toRef).current?.focus();
+					if (quote?.mode === "reply")
+						editorRef.current?.commands.focus("start");
+					else toRef.current?.focus();
 				}}
 			>
 				<DialogHeader>
@@ -153,12 +156,18 @@ export function MailComposeDialog({ accounts }: { accounts: MailAccount[] }) {
 						value={form.subject}
 						onChange={(event) => update({ subject: event.target.value })}
 					/>
-					<Textarea
-						ref={bodyRef}
-						aria-label={t({ message: "Message" })}
-						className="min-h-32 flex-1 resize-none font-sans [overflow-wrap:anywhere]"
-						value={form.text}
-						onChange={(event) => update({ text: event.target.value })}
+					<MailEditor
+						key={
+							draft ? `${draft.subject}:${draft.quote?.uid ?? "new"}` : "none"
+						}
+						initialHtml={form.html ?? ""}
+						autoFocus={false}
+						onReady={(editor) => {
+							editorRef.current = editor;
+							if (quote?.mode === "reply") editor.commands.focus("start");
+						}}
+						onChange={({ html, text }) => update({ html, text })}
+						className="min-h-40 flex-1"
 					/>
 					{quote && (
 						<div className="flex min-h-0 flex-col rounded-md border border-border">
@@ -247,6 +256,7 @@ export function MailComposeDialog({ accounts }: { accounts: MailAccount[] }) {
 								cc: splitAddresses(form.cc),
 								subject: form.subject,
 								text: form.text,
+								html: form.text.trim() ? form.html : undefined,
 								attachmentIds: attachments.map((attachment) => attachment.id),
 								inReplyTo: form.inReplyTo,
 								references: form.references,
