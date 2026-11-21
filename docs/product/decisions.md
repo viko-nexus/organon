@@ -649,3 +649,19 @@ in the sidebar and the Dock and the pages' notifications shown by macOS
 - Messages pages write no browser history. Their sessions refuse location, MIDI, USB, serial and HID
   access.
 - Not in phase 1: more than one account per service, dark mode styles, custom services.
+
+## D-37 · 2026-11-21 · Messages: several accounts per service, and a dot for group messages
+
+([ae1810adb](https://github.com/viko-nexus/organon/commit/ae1810adb))
+
+- **Accounts:** WhatsApp, Telegram and Google Chat can each have up to five accounts, each in its own
+  session (`persist:messages-whatsapp-2`, …). Reason: the owner uses more than one WhatsApp number.
+  The limit keeps memory bounded: a page took 141 to 209 MB in the dev app, and seven pages brought
+  the dev app to 2,224 MB.
+- Extra accounts are named "WhatsApp 2", "WhatsApp 3" until renamed. Removing one logs it out and
+  deletes its data. The first account of a service is only switched off. A notification shows the
+  account name as its subtitle.
+- **Badge:** the number counts direct chats; when only groups or spaces have new messages, a dot shows
+  instead, in the sidebar, the service strip and the Dock. "Direct chats and groups" still counts
+  groups in the number. Muted WhatsApp chats give no dot, since muting means no reminders. The owner
+  agreed on 2026-11-21 after seeing Google Chat spaces with unread messages and no badge.
