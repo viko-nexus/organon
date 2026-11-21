@@ -282,4 +282,87 @@ describe("9Router usage reader", () => {
 		);
 		expect(logins).toHaveLength(1);
 	});
+
+	test("reads with the SSO session of the sign-in window, without a password", async () => {
+		const server = fakeServer({ password: "secret" });
+		// A session the server issued after a Google sign-in.
+		await server.fetch(`${SERVER}/api/auth/login`, {
+			method: "POST",
+			body: JSON.stringify({ password: "secret" }),
+		});
+		const usage = createNineRouterUsageReader({
+			fetch: server.fetch,
+			password: async () => null,
+			sessionCookie: async () => "auth_token=t1",
+			now: () => 0,
+		});
+		expect((await usage.read({ serverUrl: SERVER })).state).toBe("ok");
+		const providers = server.calls.filter(
+			(call) => call.path === "/api/providers",
+		);
+		expect(providers.at(-1)?.cookie).toBe("auth_token=t1");
+	});
+
+	test("renews an ended SSO session quietly, then reads", async () => {
+		const server = fakeServer({ password: "secret" });
+		let jar: string | null = "auth_token=expired";
+		const renewals: string[] = [];
+		const usage = createNineRouterUsageReader({
+			fetch: server.fetch,
+			password: async () => null,
+			sessionCookie: async () => jar,
+			renewSession: async (url) => {
+				renewals.push(url);
+				await server.fetch(`${SERVER}/api/auth/login`, {
+					method: "POST",
+					body: JSON.stringify({ password: "secret" }),
+				});
+				jar = "auth_token=t1";
+				return "renewed";
+			},
+			now: () => 0,
+		});
+		expect((await usage.read({ serverUrl: SERVER })).state).toBe("ok");
+		expect(renewals).toEqual([SERVER]);
+	});
+
+	test("asks to sign in again when the SSO session cannot be renewed quietly", async () => {
+		const server = fakeServer({ password: "secret" });
+		let renewals = 0;
+		const usage = createNineRouterUsageReader({
+			fetch: server.fetch,
+			password: async () => null,
+			sessionCookie: async () => null,
+			renewSession: async () => {
+				renewals += 1;
+				return "failed";
+			},
+			now: () => 0,
+		});
+		expect(await usage.read({ serverUrl: SERVER })).toEqual({
+			state: "signed_out",
+		});
+		// Not retried on every poll: only after the owner signs in or settings change.
+		expect(await usage.read({ serverUrl: SERVER, force: true })).toEqual({
+			state: "signed_out",
+		});
+		expect(renewals).toBe(1);
+		usage.reset();
+		await usage.read({ serverUrl: SERVER });
+		expect(renewals).toBe(2);
+	});
+
+	test("a server never signed in to with SSO still asks for a password", async () => {
+		const server = fakeServer({ password: "secret" });
+		const usage = createNineRouterUsageReader({
+			fetch: server.fetch,
+			password: async () => null,
+			sessionCookie: async () => null,
+			renewSession: async () => "unavailable",
+			now: () => 0,
+		});
+		expect(await usage.read({ serverUrl: SERVER })).toEqual({
+			state: "no_password",
+		});
+	});
 });

@@ -37,6 +37,15 @@ export function createNineRouterUsageReader(options: {
 	fetch: (url: string, init?: RequestInit) => Promise<Response>;
 	/** The password saved for this address only, or null. */
 	password: (serverUrl: string) => Promise<string | null>;
+	/** The dashboard session an SSO (Google) sign-in left for this address. */
+	sessionCookie?: (serverUrl: string) => Promise<string | null>;
+	/**
+	 * Renews an ended SSO session without the owner, when the address was
+	 * signed in to with SSO before ("unavailable" when it was not).
+	 */
+	renewSession?: (
+		serverUrl: string,
+	) => Promise<"renewed" | "failed" | "unavailable">;
 	now?: () => number;
 }) {
 	const now = options.now ?? Date.now;
@@ -44,6 +53,8 @@ export function createNineRouterUsageReader(options: {
 	let cookie: string | null = null;
 	let rejectedPassword: string | null = null;
 	let lockedUntil = 0;
+	// A quiet renewal that failed is not tried again on every poll.
+	let ssoFailed = false;
 	let cached: Extract<NineRouterUsageResult, { state: "ok" }> | null = null;
 
 	async function request(
@@ -110,15 +121,38 @@ export function createNineRouterUsageReader(options: {
 			: { state: "unreachable", message };
 	}
 
+	async function renewSso(): Promise<"renewed" | "failed" | "unavailable"> {
+		if (!options.renewSession) return "unavailable";
+		if (ssoFailed) return "failed";
+		const result = await options.renewSession(serverUrl);
+		if (result === "failed") ssoFailed = true;
+		return result;
+	}
+
 	async function readAccounts(): Promise<NineRouterUsageResult> {
+		if (!cookie && options.sessionCookie) {
+			cookie = await options.sessionCookie(serverUrl);
+		}
 		let list = await request("/api/providers");
 		if (needsLogin(list)) {
 			cookie = null;
-			const failed = await login();
-			if (failed) return failed;
-			list = await request("/api/providers");
+			const sso = await renewSso();
+			if (sso === "renewed") {
+				cookie = (await options.sessionCookie?.(serverUrl)) ?? null;
+				list = await request("/api/providers");
+			}
 			if (needsLogin(list)) {
-				return { state: "login_refused", message: "Dashboard login refused" };
+				cookie = null;
+				const failed = await login();
+				if (failed) {
+					return failed.state === "no_password" && sso === "failed"
+						? { state: "signed_out" }
+						: failed;
+				}
+				list = await request("/api/providers");
+				if (needsLogin(list)) {
+					return { state: "login_refused", message: "Dashboard login refused" };
+				}
 			}
 		}
 		if (list.status !== 200) {
@@ -151,6 +185,7 @@ export function createNineRouterUsageReader(options: {
 		cookie = null;
 		rejectedPassword = null;
 		lockedUntil = 0;
+		ssoFailed = false;
 		cached = null;
 	}
 

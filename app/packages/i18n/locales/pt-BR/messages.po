@@ -13940,6 +13940,9 @@ msgstr "Entre novamente para usar o ditado"
 msgid "Sign in to {label}"
 msgstr "Entrar no {label}"
 
+msgid "Sign in to {serverUrl} to see its accounts' quota."
+msgstr "Entre em {serverUrl} para ver a cota das contas."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "Entre para alterar os plugins da sua organização."
 
@@ -13954,6 +13957,9 @@ msgstr "Entre no agente por um terminal e depois continue."
 
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Entre com {browserProviderLabel} e depois volte aqui."
+
+msgid "Sign in with SSO"
+msgstr "Entrar com SSO"
 
 msgid "Sign out"
 msgstr "Sair"
@@ -15190,6 +15196,9 @@ msgstr "O servidor recusou esta senha."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "O link de login estava incompleto. Tente novamente."
+
+msgid "The sign-in to {serverUrl} has ended. Sign in again to see its accounts' quota."
+msgstr "A sessão em {serverUrl} terminou. Entre novamente para ver a cota das contas."
 
 msgid "The site's certificate authority is not trusted"
 msgstr "A autoridade certificadora do site não é confiável"

@@ -47,6 +47,7 @@ describe("9Router", () => {
 			autoStart: true,
 			providerAdded: false,
 			serverUrl: null,
+			ssoServerUrls: [],
 		});
 		expect(
 			normalizeNineRouterSettings({
@@ -58,6 +59,7 @@ describe("9Router", () => {
 			autoStart: false,
 			providerAdded: true,
 			serverUrl: "https://9r.example.com",
+			ssoServerUrls: [],
 		});
 		expect(
 			normalizeNineRouterSettings({ autoStart: "yes", serverUrl: "ftp://x" }),
@@ -65,12 +67,26 @@ describe("9Router", () => {
 			autoStart: true,
 			providerAdded: false,
 			serverUrl: null,
+			ssoServerUrls: [],
 		});
 		// The local address is what "not chosen" was saved as before.
 		expect(
 			normalizeNineRouterSettings({ serverUrl: "http://127.0.0.1:20128" })
 				.serverUrl,
 		).toBeNull();
+	});
+
+	test("remembers the servers signed in to with SSO, as clean addresses", () => {
+		expect(
+			normalizeNineRouterSettings({
+				ssoServerUrls: [
+					"https://9r.example.com/",
+					"https://9r.example.com",
+					"ftp://bad",
+					42,
+				],
+			}).ssoServerUrls,
+		).toEqual(["https://9r.example.com"]);
 	});
 
 	test("Usage reads the chosen server, else the 9Router agent's, else this Mac's", () => {

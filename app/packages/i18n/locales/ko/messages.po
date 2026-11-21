@@ -13940,6 +13940,9 @@ msgstr "받아쓰기를 사용하려면 다시 로그인하세요"
 msgid "Sign in to {label}"
 msgstr "{label}에 로그인"
 
+msgid "Sign in to {serverUrl} to see its accounts' quota."
+msgstr "{serverUrl}에 로그인하면 계정 할당량을 볼 수 있습니다."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "조직 플러그인을 변경하려면 로그인하세요."
 
@@ -13954,6 +13957,9 @@ msgstr "터미널에서 에이전트에 로그인한 후 계속하세요."
 
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "{browserProviderLabel}(으)로 로그인한 후 여기로 돌아오세요."
+
+msgid "Sign in with SSO"
+msgstr "SSO로 로그인"
 
 msgid "Sign out"
 msgstr "로그아웃"
@@ -15190,6 +15196,9 @@ msgstr "서버가 이 비밀번호를 거부했습니다."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "로그인 링크가 완전하지 않습니다. 다시 시도해 주세요."
+
+msgid "The sign-in to {serverUrl} has ended. Sign in again to see its accounts' quota."
+msgstr "{serverUrl} 로그인이 만료되었습니다. 다시 로그인하면 계정 할당량을 볼 수 있습니다."
 
 msgid "The site's certificate authority is not trusted"
 msgstr "사이트의 인증 기관을 신뢰할 수 없습니다"

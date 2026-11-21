@@ -13940,6 +13940,9 @@ msgstr "请重新登录以使用语音输入"
 msgid "Sign in to {label}"
 msgstr "登录 {label}"
 
+msgid "Sign in to {serverUrl} to see its accounts' quota."
+msgstr "登录 {serverUrl} 以查看其账号配额。"
+
 msgid "Sign in to change your organization's plugins."
 msgstr "登录后才能更改组织的插件。"
 
@@ -13954,6 +13957,9 @@ msgstr "在终端中登录智能体，然后继续。"
 
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "使用 {browserProviderLabel} 登录后，再回到这里。"
+
+msgid "Sign in with SSO"
+msgstr "使用 SSO 登录"
 
 msgid "Sign out"
 msgstr "退出登录"
@@ -15190,6 +15196,9 @@ msgstr "服务器拒绝了此密码。"
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "登录链接不完整。请重试。"
+
+msgid "The sign-in to {serverUrl} has ended. Sign in again to see its accounts' quota."
+msgstr "{serverUrl} 的登录已结束。请重新登录以查看其账号配额。"
 
 msgid "The site's certificate authority is not trusted"
 msgstr "该站点的证书颁发机构不受信任"

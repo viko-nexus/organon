@@ -28,12 +28,15 @@ export interface NineRouterSettings {
 	 * the 9Router agent's address, else this Mac's 9Router.
 	 */
 	serverUrl: string | null;
+	/** Servers signed in to with their SSO (Google), whose session Organon renews. */
+	ssoServerUrls: string[];
 }
 
 export const DEFAULT_NINE_ROUTER_SETTINGS: NineRouterSettings = Object.freeze({
 	autoStart: true,
 	providerAdded: false,
 	serverUrl: null,
+	ssoServerUrls: [],
 });
 
 export function normalizeNineRouterSettings(raw: unknown): NineRouterSettings {
@@ -47,6 +50,19 @@ export function normalizeNineRouterSettings(raw: unknown): NineRouterSettings {
 				: DEFAULT_NINE_ROUTER_SETTINGS.autoStart,
 		providerAdded: value.providerAdded === true,
 		serverUrl: chosenServerUrl(value.serverUrl),
+		ssoServerUrls: Array.isArray(value.ssoServerUrls)
+			? [
+					...new Set(
+						value.ssoServerUrls.flatMap((raw) => {
+							const url =
+								typeof raw === "string"
+									? normalizeNineRouterServerUrl(raw)
+									: null;
+							return url ? [url] : [];
+						}),
+					),
+				]
+			: [],
 	};
 }
 

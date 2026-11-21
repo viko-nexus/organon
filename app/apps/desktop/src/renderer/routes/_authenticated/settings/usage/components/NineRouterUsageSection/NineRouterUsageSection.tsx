@@ -50,6 +50,13 @@ export function NineRouterUsageSection({
 		},
 	);
 	const openUrl = electronTrpc.external.openUrl.useMutation();
+	const signIn = electronTrpc.nineRouter.signIn.useMutation({
+		onSuccess: ({ signedIn }) => {
+			if (!signedIn) return;
+			void utils.nineRouter.server.invalidate();
+			void utils.nineRouter.usage.invalidate();
+		},
+	});
 	if (!visible || !server) return null;
 
 	const refresh = () => {
@@ -114,6 +121,15 @@ export function NineRouterUsageSection({
 				serverUrl={server.url}
 				hideEmails={hideEmails}
 				onOpenServer={() => setIsDialogOpen(true)}
+				sso={
+					server.sso
+						? {
+								label: server.ssoLabel ?? t({ message: "Sign in with SSO" }),
+								pending: signIn.isPending,
+								start: () => signIn.mutate({ agentUrl }),
+							}
+						: null
+				}
 			/>
 			<NineRouterServerDialog
 				open={isDialogOpen}
@@ -145,12 +161,25 @@ function NineRouterUsageBody({
 	serverUrl,
 	hideEmails,
 	onOpenServer,
+	sso,
 }: {
 	result: NineRouterUsageResult | undefined;
 	serverUrl: string;
 	hideEmails: boolean;
 	onOpenServer: () => void;
+	/** The server's SSO (for example Google), when it has one. */
+	sso: { label: string; pending: boolean; start: () => void } | null;
 }) {
+	const ssoButton = sso && (
+		<Button
+			size="sm"
+			className="h-6 text-[11px]"
+			disabled={sso.pending}
+			onClick={sso.start}
+		>
+			{sso.pending ? <Trans>Signing in…</Trans> : sso.label}
+		</Button>
+	);
 	const passwordButton = (
 		<Button
 			size="sm"
@@ -170,11 +199,31 @@ function NineRouterUsageBody({
 	}
 	switch (result.state) {
 		case "no_password":
-			return (
+			return sso ? (
+				<Notice
+					action={
+						<div className="flex shrink-0 items-center gap-1.5">
+							{ssoButton}
+							{passwordButton}
+						</div>
+					}
+				>
+					<Trans>Sign in to {serverUrl} to see its accounts' quota.</Trans>
+				</Notice>
+			) : (
 				<Notice action={passwordButton}>
 					<Trans>
 						Enter the dashboard password of {serverUrl} to see its accounts'
 						quota.
+					</Trans>
+				</Notice>
+			);
+		case "signed_out":
+			return (
+				<Notice action={ssoButton ?? passwordButton}>
+					<Trans>
+						The sign-in to {serverUrl} has ended. Sign in again to see its
+						accounts' quota.
 					</Trans>
 				</Notice>
 			);

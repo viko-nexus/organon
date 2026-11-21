@@ -13940,6 +13940,9 @@ msgstr "Masuk lagi untuk menggunakan dikte"
 msgid "Sign in to {label}"
 msgstr "Masuk ke {label}"
 
+msgid "Sign in to {serverUrl} to see its accounts' quota."
+msgstr "Masuk ke {serverUrl} untuk melihat kuota akun-akunnya."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "Masuk untuk mengubah plugin organisasi Anda."
 
@@ -13954,6 +13957,9 @@ msgstr "Masuk ke agen di terminal, lalu lanjutkan."
 
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Masuk dengan {browserProviderLabel}, lalu kembali ke sini."
+
+msgid "Sign in with SSO"
+msgstr "Masuk dengan SSO"
 
 msgid "Sign out"
 msgstr "Keluar"
@@ -15190,6 +15196,9 @@ msgstr "Server menolak password ini."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "Tautan masuk tidak lengkap. Silakan coba lagi."
+
+msgid "The sign-in to {serverUrl} has ended. Sign in again to see its accounts' quota."
+msgstr "Sesi masuk ke {serverUrl} sudah berakhir. Masuk lagi untuk melihat kuota akun-akunnya."
 
 msgid "The site's certificate authority is not trusted"
 msgstr "Certificate authority situs ini tidak tepercaya"

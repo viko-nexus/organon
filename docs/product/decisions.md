@@ -903,6 +903,21 @@ its star buttons are turned off.
   - The dev app was run against a stand-in server with the v0.5.104 response shapes. Three
     accounts showed: Claude Code and GLM with their quota bars, and Codex with its message.
   - Not yet checked: the owner's own server, which needs the owner's password.
+- **SSO sign-in (added 2026-11-21):** the owner's 9dev server is shared and run by DevOps, so
+  its dashboard password is not available. Its login is Google SSO, with password and SSO both
+  enabled (`GET /api/auth/status`).
+  - **Sign-in:** when the server offers OIDC, Usage shows its own button (here "Sign in with
+    Google"). The button opens `<server>/api/auth/oidc/start` in an Organon window. The window
+    uses its own session (`persist:nine-router-signin`) and presents itself the way the browser
+    panes and Messages do (`presentAsChrome`), so Google accepts the sign-in.
+  - **Session:** Organon keeps the dashboard's `auth_token` from that session. It lasts 24 hours
+    (`setExpirationTime("24h")` in 9Router's `dashboardSession.js`).
+  - **Renewal:** when the session ends, Organon tries once to renew it in a hidden window, which
+    works only if Google still remembers the owner without input. If that fails, Usage asks to
+    "Sign in again". A failed renewal is not retried on every poll.
+  - **Checked:** in the dev app the button opened Google's sign-in page ("Sign in to continue to
+    Chronicle Internal Auth"). Closing the window left Usage as it was. The owner's own Google
+    sign-in, and whether the quiet renewal works, are not verified.
 - **Leaderboard card:** removed from Usage. Its collapsed-state key is in `DEAD_KEYS`. The
   leaderboard section in Settings › Account and its auto-publish are unchanged.
 

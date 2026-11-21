@@ -13940,6 +13940,9 @@ msgstr "Melde dich erneut an, um zu diktieren"
 msgid "Sign in to {label}"
 msgstr "Bei {label} anmelden"
 
+msgid "Sign in to {serverUrl} to see its accounts' quota."
+msgstr "Melde dich bei {serverUrl} an, um das Kontingent seiner Konten zu sehen."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "Melde dich an, um die Plugins deiner Organisation zu ändern."
 
@@ -13954,6 +13957,9 @@ msgstr "Melde dich in einem Terminal beim Agenten an und mach dann weiter."
 
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Melde dich mit {browserProviderLabel} an und kehre dann hierher zurück."
+
+msgid "Sign in with SSO"
+msgstr "Mit SSO anmelden"
 
 msgid "Sign out"
 msgstr "Abmelden"
@@ -15190,6 +15196,9 @@ msgstr "Der Server hat dieses Passwort abgelehnt."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "Der Anmeldelink war unvollständig. Bitte versuche es erneut."
+
+msgid "The sign-in to {serverUrl} has ended. Sign in again to see its accounts' quota."
+msgstr "Die Anmeldung bei {serverUrl} ist abgelaufen. Melde dich erneut an, um das Kontingent seiner Konten zu sehen."
 
 msgid "The site's certificate authority is not trusted"
 msgstr "Der Zertifizierungsstelle der Website wird nicht vertraut"

@@ -13940,6 +13940,9 @@ msgstr "Sesle yazmayı kullanmak için yeniden oturum açın"
 msgid "Sign in to {label}"
 msgstr "{label} ile oturum aç"
 
+msgid "Sign in to {serverUrl} to see its accounts' quota."
+msgstr "Hesaplarının kotasını görmek için {serverUrl} adresinde oturum açın."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "Kuruluşunuzun eklentilerini değiştirmek için oturum açın."
 
@@ -13954,6 +13957,9 @@ msgstr "Bir terminalde ajana oturum açın, ardından devam edin."
 
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "{browserProviderLabel} ile giriş yapın, ardından buraya dönün."
+
+msgid "Sign in with SSO"
+msgstr "SSO ile oturum aç"
 
 msgid "Sign out"
 msgstr "Oturumu kapat"
@@ -15190,6 +15196,9 @@ msgstr "Sunucu bu parolayı reddetti."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "Oturum açma bağlantısı eksikti. Lütfen yeniden deneyin."
+
+msgid "The sign-in to {serverUrl} has ended. Sign in again to see its accounts' quota."
+msgstr "{serverUrl} oturumu sona erdi. Hesaplarının kotasını görmek için yeniden oturum açın."
 
 msgid "The site's certificate authority is not trusted"
 msgstr "Sitenin sertifika yetkilisine güvenilmiyor"

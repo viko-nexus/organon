@@ -3,6 +3,7 @@ import {
 	nineRouterAgentServerUrl,
 	nineRouterDashboardUrl,
 	normalizeNineRouterServerUrl,
+	parseNineRouterAuthStatus,
 	parseNineRouterConnections,
 	parseNineRouterUsage,
 } from "./usage";
@@ -179,5 +180,37 @@ describe("nineRouterAgentServerUrl", () => {
 			]),
 		).toBeNull();
 		expect(nineRouterAgentServerUrl([])).toBeNull();
+	});
+});
+
+describe("parseNineRouterAuthStatus", () => {
+	test("offers Google sign-in when the server has OIDC set up", () => {
+		expect(
+			parseNineRouterAuthStatus({
+				requireLogin: true,
+				authMode: "both",
+				ssoType: "oidc",
+				oidcConfigured: true,
+				oidcLoginLabel: "Sign in with Google",
+				hasPassword: true,
+			}),
+		).toEqual({ sso: true, ssoLabel: "Sign in with Google" });
+	});
+
+	test("offers no SSO for password-only servers, SAML or a bad body", () => {
+		expect(
+			parseNineRouterAuthStatus({ authMode: "password", oidcConfigured: true }),
+		).toEqual({ sso: false, ssoLabel: null });
+		expect(
+			parseNineRouterAuthStatus({
+				authMode: "both",
+				ssoType: "saml",
+				samlConfigured: true,
+			}),
+		).toEqual({ sso: false, ssoLabel: null });
+		expect(parseNineRouterAuthStatus(null)).toEqual({
+			sso: false,
+			ssoLabel: null,
+		});
 	});
 });

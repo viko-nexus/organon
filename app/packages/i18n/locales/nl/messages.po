@@ -13940,6 +13940,9 @@ msgstr "Log opnieuw in om te dicteren"
 msgid "Sign in to {label}"
 msgstr "Inloggen bij {label}"
 
+msgid "Sign in to {serverUrl} to see its accounts' quota."
+msgstr "Meld je aan bij {serverUrl} om het quotum van de accounts te zien."
+
 msgid "Sign in to change your organization's plugins."
 msgstr "Log in om de plugins van je organisatie te wijzigen."
 
@@ -13954,6 +13957,9 @@ msgstr "Log in een terminal in bij de agent en ga dan verder."
 
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Log in met {browserProviderLabel} en kom dan hier terug."
+
+msgid "Sign in with SSO"
+msgstr "Aanmelden met SSO"
 
 msgid "Sign out"
 msgstr "Uitloggen"
@@ -15190,6 +15196,9 @@ msgstr "De server weigerde dit wachtwoord."
 
 msgid "The sign-in link was incomplete. Please try again."
 msgstr "De inloglink was onvolledig. Probeer het opnieuw."
+
+msgid "The sign-in to {serverUrl} has ended. Sign in again to see its accounts' quota."
+msgstr "De aanmelding bij {serverUrl} is verlopen. Meld je opnieuw aan om het quotum van de accounts te zien."
 
 msgid "The site's certificate authority is not trusted"
 msgstr "De certificaatautoriteit van de site wordt niet vertrouwd"
