@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { formatDateTime } from "@organon/i18n/format";
 import { Spinner } from "@organon/ui/spinner";
+import { useEffect } from "react";
 import {
 	LuArchive,
 	LuForward,
@@ -45,6 +46,14 @@ export function MailReader({ accounts }: { accounts: MailAccount[] }) {
 			retry: false,
 		},
 	);
+	const openedAccount = message?.accountId ?? null;
+	const openedUid = message?.uid ?? null;
+	useEffect(() => {
+		// Opening marks the email read on the server; refresh the list to match.
+		if (openedAccount && openedUid !== null) {
+			void utils.mail.messages.invalidate({ accountId: openedAccount });
+		}
+	}, [openedAccount, openedUid, utils]);
 	const refreshList = () => {
 		if (selected)
 			void utils.mail.messages.invalidate({ accountId: selected.accountId });
