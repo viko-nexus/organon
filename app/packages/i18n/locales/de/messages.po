@@ -13620,6 +13620,9 @@ msgstr "Server aus deiner SSH-Konfiguration"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "Server ist ausgeschaltet. Schalte es unter Einstellungen › Server ein."
 
+msgid "Servers, {serversNeedingYou} need attention"
+msgstr "Server, {serversNeedingYou} brauchen Aufmerksamkeit"
+
 msgid "Session"
 msgstr "Sitzung"
 

@@ -13620,6 +13620,9 @@ msgstr "Servers uit je SSH-configuratie"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "Servers staat uit. Zet het aan in Instellingen › Servers."
 
+msgid "Servers, {serversNeedingYou} need attention"
+msgstr "Servers, {serversNeedingYou} vragen aandacht"
+
 msgid "Session"
 msgstr "Sessie"
 

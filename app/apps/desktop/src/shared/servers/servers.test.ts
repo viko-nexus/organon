@@ -5,6 +5,7 @@ import {
 	parseServerReading,
 	parseSshConfigHosts,
 	parseSshConfigIncludes,
+	sshTerminalCommand,
 } from "./index";
 
 describe("parseSshConfigHosts", () => {
@@ -157,5 +158,13 @@ describe("normalizeServersSettings", () => {
 				hidden: ["a", 3, "a"],
 			}),
 		).toEqual({ enabled: true, showInSidebar: false, hidden: ["a"] });
+	});
+});
+
+describe("sshTerminalCommand", () => {
+	test("opens the host alias in Organon's terminal, and nothing else", () => {
+		expect(sshTerminalCommand("vps-prod")).toBe("ssh -- 'vps-prod'");
+		expect(sshTerminalCommand("-oProxyCommand=sh")).toBeNull();
+		expect(sshTerminalCommand("a'; rm -rf ~")).toBeNull();
 	});
 });

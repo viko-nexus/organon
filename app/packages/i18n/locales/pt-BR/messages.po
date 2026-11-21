@@ -13620,6 +13620,9 @@ msgstr "Servidores da sua configuração SSH"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "Servidores está desativado. Ative em Configurações › Servidores."
 
+msgid "Servers, {serversNeedingYou} need attention"
+msgstr "Servidores, {serversNeedingYou} precisam de atenção"
+
 msgid "Session"
 msgstr "Sessão"
 

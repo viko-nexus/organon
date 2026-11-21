@@ -1,12 +1,11 @@
 import { spawn } from "node:child_process";
 import { chmodSync, lstatSync, mkdirSync } from "node:fs";
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join } from "node:path";
-import { shell } from "electron";
 import { parseSshConfigIncludes } from "shared/servers";
 import { ORGANON_HOME_DIR } from "../app-environment";
-import { createServersService, isSafeSshAlias } from "./servers-service";
+import { createServersService } from "./servers-service";
 
 export type { ServerReadResult } from "shared/servers";
 
@@ -77,16 +76,3 @@ export const serversService = createServersService({
 	controlDir,
 	readConfig: readSshConfig,
 });
-
-/**
- * Opens `ssh <alias>` in the Mac's default terminal app. There, ssh may ask
- * the owner to trust a new host key or for a passphrase, which readings never do.
- */
-export async function openServerTerminal(alias: string): Promise<void> {
-	if (!isSafeSshAlias(alias)) throw new Error("Not a host alias");
-	const dir = privateDir(join(controlDir(), "terminal"));
-	const file = join(dir, `${alias}.command`);
-	await writeFile(file, `#!/bin/sh\nexec ssh -- '${alias}'\n`, { mode: 0o700 });
-	const error = await shell.openPath(file);
-	if (error) throw new Error(error);
-}

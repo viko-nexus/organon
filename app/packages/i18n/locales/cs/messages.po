@@ -13620,6 +13620,9 @@ msgstr "Servery z vaší konfigurace SSH"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "Servery jsou vypnuté. Zapněte je v Nastavení › Servery."
 
+msgid "Servers, {serversNeedingYou} need attention"
+msgstr "Servery, {serversNeedingYou} vyžaduje pozornost"
+
 msgid "Session"
 msgstr "Relace"
 

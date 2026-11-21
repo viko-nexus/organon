@@ -1,5 +1,5 @@
 import { appState } from "main/lib/app-state";
-import { openServerTerminal, serversService } from "main/lib/servers";
+import { serversService } from "main/lib/servers";
 import { normalizeServersSettings, type ServersSettings } from "shared/servers";
 import { z } from "zod";
 import { publicProcedure, router } from "../..";
@@ -40,8 +40,4 @@ export const createServersRouter = () =>
 			}
 			return serversService.read(input.alias);
 		}),
-
-		openTerminal: publicProcedure
-			.input(aliasInput)
-			.mutation(({ input }) => openServerTerminal(input.alias)),
 	});

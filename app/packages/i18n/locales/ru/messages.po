@@ -13620,6 +13620,9 @@ msgstr "Серверы из вашей конфигурации SSH"
 msgid "Servers is turned off. Turn it on in Settings › Servers."
 msgstr "Серверы выключены. Включите их в Настройки › Серверы."
 
+msgid "Servers, {serversNeedingYou} need attention"
+msgstr "Серверы, требуют внимания: {serversNeedingYou}"
+
 msgid "Session"
 msgstr "Сессия"
 

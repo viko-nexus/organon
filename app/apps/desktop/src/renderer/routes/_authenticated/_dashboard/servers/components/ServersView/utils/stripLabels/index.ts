@@ -1,0 +1,1 @@
+export { stripLabels } from "./stripLabels";

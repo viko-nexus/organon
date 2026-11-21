@@ -25,3 +25,16 @@ export function parseSshConfigIncludes(text: string): string[] {
 	}
 	return includes;
 }
+
+/** Host aliases only: ssh must never read one as an option or a command. */
+export function isSafeSshAlias(alias: string): boolean {
+	return /^[A-Za-z0-9_][A-Za-z0-9._@-]*$/.test(alias);
+}
+
+/**
+ * The interactive ssh for Organon's own terminal: the owner's config, agent
+ * and known_hosts apply, and ssh may ask to trust a new host key there.
+ */
+export function sshTerminalCommand(alias: string): string | null {
+	return isSafeSshAlias(alias) ? `ssh -- '${alias}'` : null;
+}
