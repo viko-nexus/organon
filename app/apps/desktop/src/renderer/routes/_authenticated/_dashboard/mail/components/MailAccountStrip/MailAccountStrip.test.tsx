@@ -14,8 +14,8 @@ const account = (id: string, email: string): MailAccount => ({
 	smtp: server,
 });
 const accounts = [
-	account("work", "eko@chronicle.rip"),
-	account("home", "eksant@gmail.com"),
+	account("work", "ana@example.com"),
+	account("home", "budi@example.org"),
 ];
 
 function renderStrip(
@@ -43,10 +43,10 @@ describe("MailAccountStrip", () => {
 			screen.getByRole("button", { name: "All inboxes, 9 unread" }),
 		).toBeTruthy();
 		expect(
-			screen.getByRole("button", { name: "eko@chronicle.rip, 2 unread" }),
+			screen.getByRole("button", { name: "ana@example.com, 2 unread" }),
 		).toBeTruthy();
 		const home = screen.getByRole("button", {
-			name: "eksant@gmail.com, 7 unread",
+			name: "budi@example.org, 7 unread",
 		});
 		expect(home.getAttribute("aria-current")).toBe("page");
 	});
@@ -54,7 +54,7 @@ describe("MailAccountStrip", () => {
 	test("selects an account, all inboxes, adds an account and opens settings", () => {
 		const props = renderStrip();
 		fireEvent.click(
-			screen.getByRole("button", { name: "eko@chronicle.rip, 2 unread" }),
+			screen.getByRole("button", { name: "ana@example.com, 2 unread" }),
 		);
 		expect(props.onSelect).toHaveBeenLastCalledWith("work");
 		fireEvent.click(
@@ -72,11 +72,11 @@ describe("MailAccountStrip", () => {
 			unread: { total: 0, byAccount: {} },
 			problems: { work: "Invalid credentials" },
 		});
-		const work = screen.getByRole("button", { name: "eko@chronicle.rip" });
+		const work = screen.getByRole("button", { name: "ana@example.com" });
 		expect(work.querySelector("[data-problem]")).toBeTruthy();
 		expect(
 			screen
-				.getByRole("button", { name: "eksant@gmail.com" })
+				.getByRole("button", { name: "budi@example.org" })
 				.querySelector("[data-problem]"),
 		).toBeNull();
 	});

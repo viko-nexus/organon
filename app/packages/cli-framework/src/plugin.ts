@@ -33,8 +33,10 @@ export function createCommandsPlugin(opts: CommandsPluginOptions): BunPlugin {
 	return {
 		name: "cli-commands",
 		setup(build) {
+			// The bundle names each module in a comment; an absolute path here
+			// would ship the build machine's home folder in the CLI binary.
 			build.onResolve({ filter: resolveFilter }, () => ({
-				path: virtualPath,
+				path: "commands/index.ts",
 				namespace: NAMESPACE,
 			}));
 

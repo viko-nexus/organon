@@ -168,7 +168,7 @@ Owner, in Settings › Agents › Add agent, one entry per role:
 | Field | Value |
 |---|---|
 | Label | `Developer`, `Product`, `Business Analyst`, `Tester`, `Deployer` |
-| Command | `claude --dangerously-skip-permissions --agent <role> --settings /Users/eksa/.claude/roles/<role>.settings.json` |
+| Command | `claude --dangerously-skip-permissions --agent <role> --settings <home>/.claude/roles/<role>.settings.json` (`<home>` is the full path of the home folder) |
 | Resume args | `--resume` |
 | Fork args | `--resume {sessionId} --fork-session` |
 
@@ -330,7 +330,7 @@ Typical flow:
         so CDP was not used and that guard was left alone.
       - A read-only query of the host database (`host_agent_configs`) shows all five rows with
         command `claude`, args `--dangerously-skip-permissions --agent <role> --settings
-        /Users/eksa/.claude/roles/<role>.settings.json`, resume args `--resume` and fork args
+        <home>/.claude/roles/<role>.settings.json`, resume args `--resume` and fork args
         `--resume {sessionId} --fork-session`.
       - The same command, run interactively in a terminal (tmux) in a throwaway repo, shows
         `@developer`, `@product`, `@analyst`, `@tester` and `@deployer` in the header with "bypass

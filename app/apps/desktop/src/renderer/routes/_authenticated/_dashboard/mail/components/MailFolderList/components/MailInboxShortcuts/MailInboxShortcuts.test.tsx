@@ -20,18 +20,18 @@ describe("MailInboxShortcuts", () => {
 		render(
 			<MailInboxShortcuts
 				accounts={[
-					account("work", "eko@chronicle.rip"),
-					account("home", "eksant@gmail.com"),
+					account("work", "ana@example.com"),
+					account("home", "budi@example.org"),
 				]}
 				avatars={{}}
 				unread={{ work: 2 }}
 				onSelect={onSelect}
 			/>,
 		);
-		const work = screen.getByRole("button", { name: /eko@chronicle\.rip/ });
+		const work = screen.getByRole("button", { name: /ana@example\.com/ });
 		expect(work.textContent).toContain("2");
 		expect(
-			screen.getByRole("button", { name: /eksant@gmail\.com/ }).textContent,
+			screen.getByRole("button", { name: /budi@example\.org/ }).textContent,
 		).not.toMatch(/\d/);
 		fireEvent.click(work);
 		expect(onSelect).toHaveBeenCalledWith("work", "INBOX");

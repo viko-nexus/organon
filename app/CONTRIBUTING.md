@@ -1,6 +1,6 @@
 # Contributing to Organon
 
-Thanks for contributing! Please follow our [code of conduct](./CODE_OF_CONDUCT.md).
+Thanks for contributing!
 
 ## Before you start
 

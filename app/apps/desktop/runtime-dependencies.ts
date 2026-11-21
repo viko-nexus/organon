@@ -39,19 +39,29 @@ function copyModuleSubtree(
 	};
 }
 
+/** Files node-gyp writes while building; they record the build machine's paths. */
+const nodeGypLeftovers = [
+	"build/**/Makefile",
+	"build/**/*.Makefile",
+	"build/**/*.mk",
+	"build/config.gypi",
+	"build/gyp-mac-tool",
+	"build/Release/obj.target/**/*",
+	"build/Release/.deps/**/*",
+];
+
 const betterSqliteLeftovers = [
+	...nodeGypLeftovers,
 	"deps/**/*",
 	"src/**/*",
 	"build/Release/obj/**/*",
-	"build/Release/obj.target/**/*",
 	"build/Release/*.a",
 	"build/Release/test_extension.node",
 ];
 const nodePtyLeftovers = [
+	...nodeGypLeftovers,
 	"src/**/*",
 	"scripts/**/*",
-	"build/Release/obj.target/**/*",
-	"build/Release/.deps/**/*",
 	`prebuilds/!(\${platform}-\${arch})/**/*`,
 ];
 const parcelWatcherLeftovers = ["src/**/*", "build/Release/obj.target/**/*"];
@@ -74,13 +84,17 @@ const externalizedRuntimeModules: ExternalizedRuntimeModule[] = [
 	{
 		specifier: "native-keymap",
 		materialize: ["native-keymap"],
-		packagedCopies: [copyWholeModule("native-keymap")],
+		buildLeftovers: nodeGypLeftovers,
+		packagedCopies: [copyWholeModule("native-keymap", nodeGypLeftovers)],
 		asarUnpackGlobs: ["**/node_modules/native-keymap/**/*"],
 	},
 	{
 		specifier: "@organon/macos-process-metrics",
 		materialize: ["@organon/macos-process-metrics"],
-		packagedCopies: [copyWholeModule("@organon/macos-process-metrics")],
+		buildLeftovers: nodeGypLeftovers,
+		packagedCopies: [
+			copyWholeModule("@organon/macos-process-metrics", nodeGypLeftovers),
+		],
 		asarUnpackGlobs: ["**/node_modules/@organon/macos-process-metrics/**/*"],
 	},
 	{
