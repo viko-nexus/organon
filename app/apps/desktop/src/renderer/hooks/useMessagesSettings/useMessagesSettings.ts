@@ -1,10 +1,15 @@
 import { useCallback } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-import type { MessagesInstanceKey } from "shared/messages/catalog";
+import type {
+	MessagesInstanceKey,
+	MessagesServiceId,
+} from "shared/messages/catalog";
 import {
+	addMessagesAccount,
 	DEFAULT_MESSAGES_SETTINGS,
 	type MessagesServiceSettings,
 	type MessagesSettings,
+	removeMessagesAccount,
 	serviceKey,
 } from "shared/messages/settings";
 
@@ -40,10 +45,31 @@ export function useMessagesSettings() {
 		[update],
 	);
 
+	/** Returns the key of the account turned on, or null when there is no room. */
+	const addAccount = useCallback(
+		(id: MessagesServiceId): MessagesInstanceKey | null => {
+			const current =
+				utils.messages.getSettings.getData() ?? DEFAULT_MESSAGES_SETTINGS;
+			const result = addMessagesAccount(current, id);
+			if (!result) return null;
+			update(() => result.settings);
+			return result.key;
+		},
+		[update, utils],
+	);
+
+	const removeAccount = useCallback(
+		(key: MessagesInstanceKey) =>
+			update((current) => removeMessagesAccount(current, key)),
+		[update],
+	);
+
 	return {
 		settings: data ?? DEFAULT_MESSAGES_SETTINGS,
 		isLoaded: data !== undefined,
 		update,
 		updateService,
+		addAccount,
+		removeAccount,
 	};
 }

@@ -966,6 +966,9 @@ msgstr "{name} meminta akses lebih"
 msgid "{name}, {unread} unread"
 msgstr "{name}, {unread} belum dibaca"
 
+msgid "{name}, new group messages"
+msgstr "{name}, pesan grup baru"
+
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {Tentukan minimal satu orang, atau pilih {choice}.} sender {Tentukan minimal satu pengirim, atau pilih {choice}.} other {Tentukan minimal satu entri, atau pilih {choice}.}}"
 
@@ -1094,6 +1097,9 @@ msgstr "{totalPortCount, plural, one {# port aktif} other {# port aktif}}"
 
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalPortCount, plural, one {# port} other {# port}} di {workspaceCount, plural, one {# workspace} other {# workspace}}"
+
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "{totalSize} di disk, {cacheSize} di antaranya cache"
 
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {# workspace} other {# workspace}}"
@@ -2043,6 +2049,9 @@ msgstr "Tahunan pada {date} pukul {time}"
 
 msgid "Anonymous Assembler"
 msgstr "Perakit Anonim"
+
+msgid "Another {name} account"
+msgstr "Akun {name} lain"
 
 msgid "Another AI assistant"
 msgstr "Asisten AI lain"
@@ -3228,8 +3237,17 @@ msgstr "Perjelas ini"
 msgid "Claude agent"
 msgstr "Agen Claude"
 
+msgid "Clean cache"
+msgstr "Bersihkan cache"
+
+msgid "Clean the cache automatically"
+msgstr "Bersihkan cache otomatis"
+
 msgid "Clean up stale TODOs…"
 msgstr "Bereskan TODO yang basi…"
+
+msgid "Cleaning…"
+msgstr "Membersihkan…"
 
 msgid "Clear"
 msgstr "Bening"
@@ -5597,8 +5615,8 @@ msgstr "Draf"
 msgid "Draft opened"
 msgstr "Draf dibuka"
 
-msgid "Drag a service to change its place in the list."
-msgstr "Seret layanan untuk mengubah urutannya di daftar."
+msgid "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
+msgstr "Seret layanan untuk mengubah urutannya di daftar. Setiap layanan bisa punya hingga {maxAccounts} akun."
 
 msgid "Drag to reorder"
 msgstr "Seret untuk mengurutkan ulang"
@@ -8807,6 +8825,9 @@ msgstr "Pesan"
 msgid "Messages is open in another Organon window."
 msgstr "Pesan sedang terbuka di jendela Organon lain."
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "Pesan saat ini memakai {totalSize} di disk."
+
 msgid "Messages services"
 msgstr "Layanan pesan"
 
@@ -8818,6 +8839,9 @@ msgstr "Pesan dengan kata-kata ini memberi notifikasi seperti sebutan. Pisahkan 
 
 msgid "Messages, {messagesUnread} unread"
 msgstr "Pesan, {messagesUnread} belum dibaca"
+
+msgid "Messages, new group messages"
+msgstr "Pesan, pesan grup baru"
 
 msgid "Microphone"
 msgstr "Mikrofon"
@@ -10803,6 +10827,9 @@ msgstr "Output dipotong"
 msgid "Outside these hours, channels do not notify you."
 msgstr "Di luar jam ini, kanal tidak memberi Anda notifikasi."
 
+msgid "Over {limit}"
+msgstr "Lebih dari {limit}"
+
 msgid "Overview"
 msgstr "Ikhtisar"
 
@@ -11911,6 +11938,9 @@ msgstr "Hapus"
 msgid "Remove {0}"
 msgstr "Hapus {0}"
 
+msgid "Remove {defaultName}?"
+msgstr "Hapus {defaultName}?"
+
 msgid "Remove {label}"
 msgstr "Hapus {label}"
 
@@ -11928,6 +11958,9 @@ msgstr "Hapus {repo}? Semua plugin yang disinkronkan darinya dihapus dari organi
 
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "Hapus #{prNumber} dari antrean merge?"
+
+msgid "Remove account"
+msgstr "Hapus akun"
 
 msgid "Remove attachment"
 msgstr "Hapus lampiran"
@@ -14234,6 +14267,9 @@ msgstr "Dihentikan oleh batas penggunaan"
 msgid "Stopped moving {name}"
 msgstr "Pemindahan {name} dihentikan"
 
+msgid "Storage"
+msgstr "Penyimpanan"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "Penyimpanan: {storageUsed} dari {storageTotal} terpakai"
 
@@ -14839,6 +14875,9 @@ msgstr "Nama ini ditampilkan di bilah samping."
 msgid "The network connection changed"
 msgstr "Koneksi jaringan berubah"
 
+msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
+msgstr "Angka di sidebar dan Dock. Jika pesan baru hanya ada di grup, yang muncul titik. WhatsApp menghitung chat yang dibisukan sebagai grup, tanpa titik."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Layanan host Organon untuk {organization} berhenti tak terduga ({cause}) dan tidak bisa dimulai ulang otomatis."
 
@@ -15108,6 +15147,9 @@ msgstr "Ini adalah awal dari saluran {name}."
 
 msgid "This issue link is invalid."
 msgstr "Tautan issue ini tidak valid."
+
+msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
+msgstr "Ini mengeluarkan akun ini, menghapus data masuk, cookie, dan cache-nya dari Organon, lalu menghapusnya dari Pesan. Chat Anda tetap ada di ponsel dan akun Anda."
 
 msgid "This looks like a binary file. Opening it as text may show garbled output or freeze the editor for large files."
 msgstr "Ini tampak seperti file biner. Membukanya sebagai teks bisa menampilkan output kacau atau membekukan editor untuk file besar."
@@ -16388,9 +16430,6 @@ msgstr "Apa yang harus kita bangun berikutnya?"
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "Hal yang dipelajari peran disimpan antarsesi. Ingatan local dan project ada di folder .claude tiap project."
 
-msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
-msgstr "Yang dihitung sidebar dan Dock. WhatsApp menghitung chat yang dibisukan sebagai grup."
-
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Yang menjadi acuannya sudah tidak ada di halaman, jadi tidak punya penanda."
 
@@ -16399,6 +16438,9 @@ msgstr "Apa yang ingin Anda ketahui?"
 
 msgid "When a channel notifies you"
 msgstr "Saat kanal memberi Anda notifikasi"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "Saat akun bangun dengan cache lebih dari ini, cache-nya dibersihkan dulu. Login dan chat tetap ada."
 
 msgid "When bought GB-hours fall below"
 msgstr "Saat GB-jam yang dibeli turun di bawah"

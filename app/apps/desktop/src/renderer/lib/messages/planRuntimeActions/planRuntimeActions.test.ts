@@ -43,4 +43,16 @@ describe("planRuntimeActions", () => {
 			{ key: "googlechat-1", action: "sleep" },
 		]);
 	});
+
+	test("unloads an account that is no longer in the settings", () => {
+		expect(
+			planRuntimeActions({
+				settings,
+				instances: {},
+				loadedKeys: new Set(["whatsapp-1", "whatsapp-3"]),
+				shownKey: null,
+				now: 100 * MINUTE,
+			}),
+		).toEqual([{ key: "whatsapp-3", action: "sleep" }]);
+	});
 });

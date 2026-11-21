@@ -3,7 +3,7 @@ import { createRecipeRuntime } from "../recipe-runtime";
 import { googleChatLoginRedirect, googleChatRecipe } from "./googlechat";
 import { recipeForHost } from "./index";
 import { telegramRecipe } from "./telegram";
-import { countWhatsAppChats } from "./whatsapp";
+import { countWhatsAppChats, findWhatsAppAvatar } from "./whatsapp";
 
 function runRecipe(
 	recipe: (api: ReturnType<typeof createRecipeRuntime>["api"]) => void,
@@ -13,6 +13,7 @@ function runRecipe(
 		sendToHost: (_channel, payload) => sent.push(payload),
 		insertCSS: () => {},
 		runInMainWorld: () => {},
+		blobToDataUrl: async () => null,
 	});
 	recipe(runtime.api);
 	runtime.poll();
@@ -48,6 +49,23 @@ describe("WhatsApp", () => {
 				{ unreadCount: 1 },
 			]),
 		).toEqual({ direct: 3, indirect: 7 });
+	});
+});
+
+describe("WhatsApp photo", () => {
+	test("reports the photo on the profile button in the navigation footer", () => {
+		document.body.innerHTML = `
+			<div data-testid="navbar-footer-section">
+				<button data-navbar-item="true" aria-label="Media"><span></span></button>
+				<button data-navbar-item="true" aria-label="Anda">
+					<div><img src="https://media-cgk1-2.cdn.whatsapp.net/v/p.jpg?oh=1"></div>
+				</button>
+			</div>`;
+		expect(findWhatsAppAvatar()).toBe(
+			"https://media-cgk1-2.cdn.whatsapp.net/v/p.jpg?oh=1",
+		);
+		document.body.innerHTML = "";
+		expect(findWhatsAppAvatar()).toBeNull();
 	});
 });
 

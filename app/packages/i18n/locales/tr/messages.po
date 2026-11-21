@@ -966,6 +966,9 @@ msgstr "{name} daha fazla erişim istiyor"
 msgid "{name}, {unread} unread"
 msgstr "{name}, {unread} okunmamış"
 
+msgid "{name}, new group messages"
+msgstr "{name}, yeni grup mesajları"
+
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {En az bir kişi belirtin veya {choice} seçeneğini seçin.} sender {En az bir gönderen belirtin veya {choice} seçeneğini seçin.} other {En az bir öğe belirtin veya {choice} seçeneğini seçin.}}"
 
@@ -1094,6 +1097,9 @@ msgstr "{totalPortCount, plural, one {# canlı port} other {# canlı port}}"
 
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{workspaceCount, plural, one {# çalışma alanı} other {# çalışma alanı}} genelinde {totalPortCount, plural, one {# port} other {# port}}"
+
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "Diskte {totalSize}, bunun {cacheSize} kadarı önbellek"
 
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {# çalışma alanı} other {# çalışma alanı}}"
@@ -2043,6 +2049,9 @@ msgstr "Her yıl {date}, saat {time}"
 
 msgid "Anonymous Assembler"
 msgstr "Anonim Montajcı"
+
+msgid "Another {name} account"
+msgstr "Başka bir {name} hesabı"
 
 msgid "Another AI assistant"
 msgstr "Başka bir yapay zekâ asistanı"
@@ -3228,8 +3237,17 @@ msgstr "Bunu netleştir"
 msgid "Claude agent"
 msgstr "Claude ajanı"
 
+msgid "Clean cache"
+msgstr "Önbelleği temizle"
+
+msgid "Clean the cache automatically"
+msgstr "Önbelleği otomatik temizle"
+
 msgid "Clean up stale TODOs…"
 msgstr "Eskimiş TODO'ları temizle…"
+
+msgid "Cleaning…"
+msgstr "Temizleniyor…"
 
 msgid "Clear"
 msgstr "Şeffaf"
@@ -5597,8 +5615,8 @@ msgstr "Taslak"
 msgid "Draft opened"
 msgstr "Taslak açıldı"
 
-msgid "Drag a service to change its place in the list."
-msgstr "Listedeki yerini değiştirmek için bir hizmeti sürükleyin."
+msgid "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
+msgstr "Listedeki yerini değiştirmek için bir hizmeti sürükleyin. Her hizmette en fazla {maxAccounts} hesap olabilir."
 
 msgid "Drag to reorder"
 msgstr "Sıralamak için sürükleyin"
@@ -8807,6 +8825,9 @@ msgstr "Mesajlar"
 msgid "Messages is open in another Organon window."
 msgstr "Mesajlar başka bir Organon penceresinde açık."
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "Mesajlar şu anda diskte {totalSize} kullanıyor."
+
 msgid "Messages services"
 msgstr "Mesaj hizmetleri"
 
@@ -8818,6 +8839,9 @@ msgstr "Bu kelimeleri içeren mesajlar seni bir bahsetme gibi bilgilendirir. Kel
 
 msgid "Messages, {messagesUnread} unread"
 msgstr "Mesajlar, {messagesUnread} okunmamış"
+
+msgid "Messages, new group messages"
+msgstr "Mesajlar, yeni grup mesajları"
 
 msgid "Microphone"
 msgstr "Mikrofon"
@@ -10803,6 +10827,9 @@ msgstr "Çıktı kısaltıldı"
 msgid "Outside these hours, channels do not notify you."
 msgstr "Bu saatlerin dışında kanallar sana bildirim göndermez."
 
+msgid "Over {limit}"
+msgstr "{limit} üzeri"
+
 msgid "Overview"
 msgstr "Genel bakış"
 
@@ -11911,6 +11938,9 @@ msgstr "Kaldır"
 msgid "Remove {0}"
 msgstr "{0} kişisini kaldır"
 
+msgid "Remove {defaultName}?"
+msgstr "{defaultName} kaldırılsın mı?"
+
 msgid "Remove {label}"
 msgstr "{label} kaldır"
 
@@ -11928,6 +11958,9 @@ msgstr "{repo} kaldırılsın mı? Ondan eşitlenen tüm eklentiler kuruluşunuz
 
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "#{prNumber} birleştirme kuyruğundan çıkarılsın mı?"
+
+msgid "Remove account"
+msgstr "Hesabı kaldır"
 
 msgid "Remove attachment"
 msgstr "Eki kaldır"
@@ -14234,6 +14267,9 @@ msgstr "Kullanım sınırı nedeniyle durduruldu"
 msgid "Stopped moving {name}"
 msgstr "{name} taşınması durduruldu"
 
+msgid "Storage"
+msgstr "Depolama"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "Depolama: {storageTotal} içinden {storageUsed} kullanımda"
 
@@ -14839,6 +14875,9 @@ msgstr "Ad kenar çubuğunda görünür."
 msgid "The network connection changed"
 msgstr "Ağ bağlantısı değişti"
 
+msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
+msgstr "Kenar çubuğundaki ve Dock'taki sayı. Yeni mesajlar yalnızca gruplardaysa onun yerine bir nokta görünür. WhatsApp, sessize alınan sohbetleri nokta olmadan grup olarak sayar."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization} için Organon host hizmeti beklenmedik şekilde durdu ({cause}) ve otomatik olarak yeniden başlatılamadı."
 
@@ -15108,6 +15147,9 @@ msgstr "Bu, {name} kanalının en başı."
 
 msgid "This issue link is invalid."
 msgstr "Bu issue bağlantısı geçersiz."
+
+msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
+msgstr "Bu işlem bu hesaptan çıkış yapar, oturum bilgilerini, çerezlerini ve önbelleğe alınmış verilerini Organon'dan siler ve hesabı Mesajlar'dan kaldırır. Sohbetleriniz telefonunuzda ve hesabınızda kalır."
 
 msgid "This looks like a binary file. Opening it as text may show garbled output or freeze the editor for large files."
 msgstr "Bu bir ikili dosyaya benziyor. Metin olarak açmak bozuk çıktı gösterebilir veya büyük dosyalarda düzenleyiciyi dondurabilir."
@@ -16388,9 +16430,6 @@ msgstr "Sırada ne geliştirelim?"
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "Rolün öğrendikleri oturumlar arasında saklanır. local ve project bellek, her projenin .claude klasöründe bulunur."
 
-msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
-msgstr "Kenar çubuğunun ve Dock'un saydığı. WhatsApp, sessize alınan sohbetleri grup olarak sayar."
-
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Yazıldıkları öğe artık sayfada olmadığı için işaretleri yok."
 
@@ -16399,6 +16438,9 @@ msgstr "Ne öğrenmek istersiniz?"
 
 msgid "When a channel notifies you"
 msgstr "Bir kanal seni bilgilendirdiğinde"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "Bir hesap bundan fazla önbellekle uyandığında önce önbelleği temizlenir. Oturum ve sohbetler kalır."
 
 msgid "When bought GB-hours fall below"
 msgstr "Satın alınan GB-saat şunun altına düştüğünde"

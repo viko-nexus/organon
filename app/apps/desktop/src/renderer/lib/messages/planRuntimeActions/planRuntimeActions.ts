@@ -32,5 +32,9 @@ export function planRuntimeActions(input: {
 		});
 		if (action) plan.push({ key, action });
 	}
+	const known = new Set(input.settings.services.map(serviceKey));
+	for (const key of input.loadedKeys) {
+		if (!known.has(key)) plan.push({ key, action: "sleep" });
+	}
 	return plan;
 }

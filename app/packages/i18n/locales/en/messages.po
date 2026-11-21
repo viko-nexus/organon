@@ -966,6 +966,9 @@ msgstr "{name} wants more access"
 msgid "{name}, {unread} unread"
 msgstr "{name}, {unread} unread"
 
+msgid "{name}, new group messages"
+msgstr "{name}, new group messages"
+
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 
@@ -1094,6 +1097,9 @@ msgstr "{totalPortCount, plural, one {# live port} other {# live ports}}"
 
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
+
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "{totalSize} on disk, {cacheSize} of it cache"
 
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
@@ -2043,6 +2049,9 @@ msgstr "Annually on {date} at {time}"
 
 msgid "Anonymous Assembler"
 msgstr "Anonymous Assembler"
+
+msgid "Another {name} account"
+msgstr "Another {name} account"
 
 msgid "Another AI assistant"
 msgstr "Another AI assistant"
@@ -3228,8 +3237,17 @@ msgstr "Clarify this"
 msgid "Claude agent"
 msgstr "Claude agent"
 
+msgid "Clean cache"
+msgstr "Clean cache"
+
+msgid "Clean the cache automatically"
+msgstr "Clean the cache automatically"
+
 msgid "Clean up stale TODOs…"
 msgstr "Clean up stale TODOs…"
+
+msgid "Cleaning…"
+msgstr "Cleaning…"
 
 msgid "Clear"
 msgstr "Clear"
@@ -5597,8 +5615,8 @@ msgstr "Draft"
 msgid "Draft opened"
 msgstr "Draft opened"
 
-msgid "Drag a service to change its place in the list."
-msgstr "Drag a service to change its place in the list."
+msgid "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
+msgstr "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
 
 msgid "Drag to reorder"
 msgstr "Drag to reorder"
@@ -8807,6 +8825,9 @@ msgstr "Messages"
 msgid "Messages is open in another Organon window."
 msgstr "Messages is open in another Organon window."
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "Messages now uses {totalSize} on disk."
+
 msgid "Messages services"
 msgstr "Messages services"
 
@@ -8818,6 +8839,9 @@ msgstr "Messages with these words notify you like a mention. Separate them with 
 
 msgid "Messages, {messagesUnread} unread"
 msgstr "Messages, {messagesUnread} unread"
+
+msgid "Messages, new group messages"
+msgstr "Messages, new group messages"
 
 msgid "Microphone"
 msgstr "Microphone"
@@ -10803,6 +10827,9 @@ msgstr "Output truncated"
 msgid "Outside these hours, channels do not notify you."
 msgstr "Outside these hours, channels do not notify you."
 
+msgid "Over {limit}"
+msgstr "Over {limit}"
+
 msgid "Overview"
 msgstr "Overview"
 
@@ -11911,6 +11938,9 @@ msgstr "Remove"
 msgid "Remove {0}"
 msgstr "Remove {0}"
 
+msgid "Remove {defaultName}?"
+msgstr "Remove {defaultName}?"
+
 msgid "Remove {label}"
 msgstr "Remove {label}"
 
@@ -11928,6 +11958,9 @@ msgstr "Remove {repo}? Every plugin synced from it is removed from your organiza
 
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "Remove #{prNumber} from the merge queue?"
+
+msgid "Remove account"
+msgstr "Remove account"
 
 msgid "Remove attachment"
 msgstr "Remove attachment"
@@ -14234,6 +14267,9 @@ msgstr "Stopped by the usage limit"
 msgid "Stopped moving {name}"
 msgstr "Stopped moving {name}"
 
+msgid "Storage"
+msgstr "Storage"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "Storage: {storageUsed} of {storageTotal} in use"
 
@@ -14839,6 +14875,9 @@ msgstr "The name shows in the sidebar."
 msgid "The network connection changed"
 msgstr "The network connection changed"
 
+msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
+msgstr "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 
@@ -15108,6 +15147,9 @@ msgstr "This is the very beginning of the {name} channel."
 
 msgid "This issue link is invalid."
 msgstr "This issue link is invalid."
+
+msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
+msgstr "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
 
 msgid "This looks like a binary file. Opening it as text may show garbled output or freeze the editor for large files."
 msgstr "This looks like a binary file. Opening it as text may show garbled output or freeze the editor for large files."
@@ -16388,9 +16430,6 @@ msgstr "What should we build next?"
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 
-msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
-msgstr "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
-
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "What these were written against is no longer on the page, so they have no pin."
 
@@ -16399,6 +16438,9 @@ msgstr "What would you like to know?"
 
 msgid "When a channel notifies you"
 msgstr "When a channel notifies you"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 
 msgid "When bought GB-hours fall below"
 msgstr "When bought GB-hours fall below"

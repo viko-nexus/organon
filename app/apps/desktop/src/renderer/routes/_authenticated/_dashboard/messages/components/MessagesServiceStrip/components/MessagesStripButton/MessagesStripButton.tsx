@@ -10,7 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { LuMoon } from "react-icons/lu";
-import { MessagesServiceIcon } from "renderer/components/MessagesServiceIcon";
+import { MessagesAccountIcon } from "renderer/components/MessagesAccountIcon";
 import { useMessagesSettings } from "renderer/hooks/useMessagesSettings";
 import { messagesServiceActions } from "renderer/lib/messages";
 import { useMessagesRuntimeStore } from "renderer/stores/messages-runtime";
@@ -20,7 +20,7 @@ import {
 	serviceDisplayName,
 	serviceKey,
 } from "shared/messages/settings";
-import { serviceUnread } from "shared/messages/unread";
+import { serviceBadge } from "shared/messages/unread";
 
 export function MessagesStripButton({
 	service,
@@ -35,12 +35,16 @@ export function MessagesStripButton({
 }) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
-	const { updateService } = useMessagesSettings();
+	const { settings, updateService } = useMessagesSettings();
 	const key = serviceKey(service);
 	const name = serviceDisplayName(service);
 	const runtime = useMessagesRuntimeStore((state) => state.instances[key]);
 	const status = runtime?.status ?? "sleeping";
-	const unread = serviceUnread(runtime?.badge, badgeScope);
+	const { count: unread, dot } = serviceBadge(
+		runtime?.badge,
+		badgeScope,
+		service,
+	);
 	const isAsleep = status === "sleeping";
 
 	const statusText =
@@ -51,7 +55,12 @@ export function MessagesStripButton({
 				: runtime?.signedIn === false
 					? t({ message: "Not signed in" })
 					: null;
-	const label = unread > 0 ? t({ message: `${name}, ${unread} unread` }) : name;
+	const label =
+		unread > 0
+			? t({ message: `${name}, ${unread} unread` })
+			: dot
+				? t({ message: `${name}, new group messages` })
+				: name;
 
 	return (
 		<ContextMenu>
@@ -68,13 +77,22 @@ export function MessagesStripButton({
 								isSelected ? "bg-fill-selected" : "hover:bg-fill-hover",
 							)}
 						>
-							<MessagesServiceIcon
+							<MessagesAccountIcon
 								service={service.id}
-								className={cn("size-5", isAsleep && "opacity-40 grayscale")}
+								avatar={runtime?.avatar ?? null}
+								className={cn("size-6", isAsleep && "opacity-40 grayscale")}
 							/>
 							{unread > 0 && (
 								<span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold tabular-nums text-white">
 									{unread > 99 ? "99+" : unread}
+								</span>
+							)}
+							{unread === 0 && dot && (
+								<span className="absolute top-0.5 right-0.5 size-2 rounded-full bg-red-500" />
+							)}
+							{service.account > 1 && !runtime?.avatar && (
+								<span className="absolute bottom-0 left-0 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-muted px-0.5 text-[9px] font-semibold tabular-nums text-muted-foreground">
+									{service.account}
 								</span>
 							)}
 							{isAsleep && (
@@ -103,7 +121,11 @@ export function MessagesStripButton({
 					<Trans>Reload</Trans>
 				</ContextMenuItem>
 				{isAsleep ? (
-					<ContextMenuItem onSelect={() => messagesServiceActions.wake(key)}>
+					<ContextMenuItem
+						onSelect={() =>
+							messagesServiceActions.wake(key, settings.autoCleanCacheMb)
+						}
+					>
 						<Trans>Wake up</Trans>
 					</ContextMenuItem>
 				) : (

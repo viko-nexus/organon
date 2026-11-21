@@ -12,6 +12,13 @@ import {
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { Button } from "@organon/ui/button";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "@organon/ui/dropdown-menu";
 import {
 	Select,
 	SelectContent,
@@ -20,12 +27,23 @@ import {
 	SelectValue,
 } from "@organon/ui/select";
 import { Switch } from "@organon/ui/switch";
+import { LuPlus } from "react-icons/lu";
+import { MessagesServiceIcon } from "renderer/components/MessagesServiceIcon";
 import { useMessagesSettings } from "renderer/hooks/useMessagesSettings";
+import { electronTrpc } from "renderer/lib/electron-trpc";
+import { formatDiskSize } from "renderer/lib/messages/formatDiskSize";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
 import {
+	MESSAGES_MAX_ACCOUNTS,
+	MESSAGES_SERVICE_IDS,
+	MESSAGES_SERVICES,
+	messagesPartition,
+} from "shared/messages/catalog";
+import {
 	type MessagesBadgeScope,
 	moveMessagesService,
+	nextAccountSlot,
 	serviceKey,
 } from "shared/messages/settings";
 import {
@@ -37,6 +55,8 @@ import { MessagesServiceCard } from "./components/MessagesServiceCard";
 import { MessagesSettingRow } from "./components/MessagesSettingRow";
 
 const SLEEP_AFTER_OPTIONS = [1, 5, 10, 15, 30, 60];
+const AUTO_CLEAN_OPTIONS_MB = [300, 500, 1000, 2000];
+const STORAGE_REFRESH_MS = 10_000;
 const WAKE_EVERY_OPTIONS = [5, 15, 30, 60, 120];
 
 export function MessagesSettings({
@@ -46,7 +66,22 @@ export function MessagesSettings({
 }) {
 	const { t } = useLingui();
 	const searchQuery = useSettingsSearchQuery();
-	const { settings, update } = useMessagesSettings();
+	const { settings, update, addAccount } = useMessagesSettings();
+	const maxAccounts = MESSAGES_MAX_ACCOUNTS;
+	const partitions = settings.services.map((service) =>
+		messagesPartition(service.id, service.account),
+	);
+	const { data: storage, refetch: refetchStorage } =
+		electronTrpc.messages.storage.useQuery(
+			{ partitions },
+			{ refetchInterval: STORAGE_REFRESH_MS },
+		);
+	const totalSize = formatDiskSize(
+		Object.values(storage ?? {}).reduce(
+			(sum, item) => sum + item.totalBytes,
+			0,
+		),
+	);
 	const sensors = useSensors(
 		useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
 		useSensor(KeyboardSensor),
@@ -101,8 +136,9 @@ export function MessagesSettings({
 						title={t({ message: "Unread count" })}
 						description={
 							<Trans>
-								What the sidebar and the Dock count. WhatsApp counts muted chats
-								as groups.
+								The number in the sidebar and the Dock. When only groups have
+								new messages, a dot shows instead. WhatsApp counts muted chats
+								as groups, with no dot.
 							</Trans>
 						}
 					>
@@ -194,6 +230,58 @@ export function MessagesSettings({
 					</MessagesSettingRow>
 				)}
 
+				{show(SETTING_ITEM_ID.MESSAGES_STORAGE) && (
+					<MessagesSettingRow
+						id="messages-auto-clean"
+						title={t({ message: "Clean the cache automatically" })}
+						description={
+							<>
+								<Trans>
+									When an account wakes up with more cache than this, its cache
+									is cleaned first. Sign-in and chats stay.
+								</Trans>{" "}
+								{storage && (
+									<Trans>Messages now uses {totalSize} on disk.</Trans>
+								)}
+							</>
+						}
+					>
+						<Select
+							value={
+								settings.autoCleanCacheMb === null
+									? "off"
+									: String(settings.autoCleanCacheMb)
+							}
+							onValueChange={(value) =>
+								update((current) => ({
+									...current,
+									autoCleanCacheMb: value === "off" ? null : Number(value),
+								}))
+							}
+						>
+							<SelectTrigger id="messages-auto-clean" className="w-[150px]">
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value="off">
+									<Trans>Off</Trans>
+								</SelectItem>
+								{withCurrent(
+									AUTO_CLEAN_OPTIONS_MB,
+									settings.autoCleanCacheMb ?? AUTO_CLEAN_OPTIONS_MB[1] ?? 500,
+								).map((mb) => {
+									const limit = formatDiskSize(mb * 1000 ** 2);
+									return (
+										<SelectItem key={mb} value={String(mb)}>
+											{t({ message: `Over ${limit}` })}
+										</SelectItem>
+									);
+								})}
+							</SelectContent>
+						</Select>
+					</MessagesSettingRow>
+				)}
+
 				{show(SETTING_ITEM_ID.MESSAGES_SERVICES) && (
 					<div className="space-y-3 pt-2">
 						<div className="space-y-0.5">
@@ -204,7 +292,10 @@ export function MessagesSettings({
 								/>
 							</h3>
 							<p className="text-xs text-muted-foreground">
-								<Trans>Drag a service to change its place in the list.</Trans>
+								<Trans>
+									Drag a service to change its place in the list. Each service
+									can have up to {maxAccounts} accounts.
+								</Trans>
 							</p>
 						</div>
 						<DndContext
@@ -223,11 +314,44 @@ export function MessagesSettings({
 											service={service}
 											sleepAfterMinutes={settings.sleepAfterMinutes}
 											wakeEveryMinutes={settings.wakeEveryMinutes}
+											storage={
+												storage?.[
+													messagesPartition(service.id, service.account)
+												]
+											}
+											onCleaned={() => void refetchStorage()}
 										/>
 									))}
 								</div>
 							</SortableContext>
 						</DndContext>
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<Button variant="outline" size="sm" className="gap-1.5">
+									<LuPlus className="size-3.5" />
+									<Trans>Add account</Trans>
+								</Button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="start">
+								{MESSAGES_SERVICE_IDS.map((id) => {
+									const slot = nextAccountSlot(settings.services, id);
+									const name = MESSAGES_SERVICES[id].name;
+									return (
+										<DropdownMenuItem
+											key={id}
+											className="gap-2"
+											disabled={slot === "full"}
+											onSelect={() => addAccount(id)}
+										>
+											<MessagesServiceIcon service={id} className="size-4" />
+											{slot === "first"
+												? name
+												: t({ message: `Another ${name} account` })}
+										</DropdownMenuItem>
+									);
+								})}
+							</DropdownMenuContent>
+						</DropdownMenu>
 					</div>
 				)}
 			</div>

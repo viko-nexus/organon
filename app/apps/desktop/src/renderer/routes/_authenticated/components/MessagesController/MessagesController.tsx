@@ -12,7 +12,7 @@ import {
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { useMessagesRuntimeStore } from "renderer/stores/messages-runtime";
 import { serviceDisplayName, serviceKey } from "shared/messages/settings";
-import { totalUnread } from "shared/messages/unread";
+import { messagesBadgeState } from "shared/messages/unread";
 
 const TICK_MS = 10_000;
 const POLL_MS = 2_000;
@@ -73,6 +73,14 @@ export function MessagesController() {
 		messagesWebviews.setHandlers({
 			onStatus: (key, status) => patch(key, { status }),
 			onWebContents: (key, webContentsId) => patch(key, { webContentsId }),
+			onAvatar: (key, source) => {
+				void electronTrpcClient.messages.saveAvatar
+					.mutate({ key, source })
+					.then((avatar) => {
+						if (avatar) patch(key, { avatar });
+					})
+					.catch(() => {});
+			},
 			onBadge: (key, badge) =>
 				patch(key, {
 					badge: { direct: badge.direct, indirect: badge.indirect },
@@ -119,7 +127,7 @@ export function MessagesController() {
 					(service) => serviceKey(service) === key && service.enabled,
 				);
 				if (action === "load") {
-					messagesServiceActions.wake(key);
+					messagesServiceActions.wake(key, settings.autoCleanCacheMb);
 				} else if (enabled) {
 					messagesServiceActions.sleep(key);
 				} else {
@@ -133,7 +141,29 @@ export function MessagesController() {
 		return () => clearInterval(interval);
 	}, [isOwner, isLoaded, settings, shownKey]);
 
-	const unread = totalUnread(
+	const accountKeys = settings.services
+		.filter((service) => service.enabled)
+		.map(serviceKey)
+		.join(",");
+	useEffect(() => {
+		if (!isOwner || !accountKeys) return;
+		let cancelled = false;
+		void electronTrpcClient.messages.avatars
+			.query({ keys: accountKeys.split(",") })
+			.then((avatars) => {
+				if (cancelled) return;
+				const store = useMessagesRuntimeStore.getState();
+				for (const [key, avatar] of Object.entries(avatars)) {
+					if (!store.instances[key]?.avatar) store.patch(key, { avatar });
+				}
+			})
+			.catch(() => {});
+		return () => {
+			cancelled = true;
+		};
+	}, [isOwner, accountKeys]);
+
+	const unread = messagesBadgeState(
 		settings,
 		Object.fromEntries(
 			Object.entries(instances).map(([key, runtime]) => [key, runtime.badge]),
@@ -142,9 +172,9 @@ export function MessagesController() {
 	useEffect(() => {
 		if (!isOwner) return;
 		void electronTrpcClient.messages.reportUnread
-			.mutate({ total: unread })
+			.mutate({ count: unread.count, dot: unread.dot })
 			.catch(() => {});
-	}, [isOwner, unread]);
+	}, [isOwner, unread.count, unread.dot]);
 
 	return null;
 }

@@ -17,6 +17,8 @@ export interface MessagesInstanceRuntime {
 	/** When it went to sleep in this run. */
 	sleptAt: number | null;
 	webContentsId: number | null;
+	/** The account's own photo as a small data URL. */
+	avatar: string | null;
 }
 
 export const EMPTY_MESSAGES_RUNTIME: MessagesInstanceRuntime = Object.freeze({
@@ -26,6 +28,7 @@ export const EMPTY_MESSAGES_RUNTIME: MessagesInstanceRuntime = Object.freeze({
 	activeSince: null,
 	sleptAt: null,
 	webContentsId: null,
+	avatar: null,
 }) as MessagesInstanceRuntime;
 
 export interface MessagesRuntimeState {

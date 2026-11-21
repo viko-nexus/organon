@@ -1,4 +1,7 @@
 import { EventEmitter } from "node:events";
+import type { MessagesBadgeState } from "shared/messages/unread";
+
+const NONE: MessagesBadgeState = { count: 0, dot: false };
 
 /**
  * Only one window runs the Messages webviews, so a service is never loaded
@@ -10,11 +13,11 @@ export function createMessagesHub(options: {
 }) {
 	const events = new EventEmitter();
 	let owner: number | null = null;
-	let total = 0;
+	let total = NONE;
 
-	const setTotal = (next: number) => {
-		if (next === total) return;
-		total = next;
+	const setTotal = (next: MessagesBadgeState) => {
+		if (next.count === total.count && next.dot === total.dot) return;
+		total = { count: next.count, dot: next.dot };
 		events.emit("unread", total);
 	};
 
@@ -29,16 +32,16 @@ export function createMessagesHub(options: {
 			}
 			if (owner !== windowId) {
 				owner = windowId;
-				setTotal(0);
+				setTotal(NONE);
 			}
 			return true;
 		},
 		ownerId: () => owner,
-		reportUnread(windowId: number, next: number): void {
+		reportUnread(windowId: number, next: MessagesBadgeState): void {
 			if (windowId === owner) setTotal(next);
 		},
 		unread: () => total,
-		onUnreadChanged(listener: (total: number) => void): () => void {
+		onUnreadChanged(listener: (total: MessagesBadgeState) => void): () => void {
 			events.on("unread", listener);
 			return () => events.off("unread", listener);
 		},

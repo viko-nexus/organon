@@ -966,6 +966,9 @@ msgstr "{name} muốn có thêm quyền truy cập"
 msgid "{name}, {unread} unread"
 msgstr "{name}, {unread} chưa đọc"
 
+msgid "{name}, new group messages"
+msgstr "{name}, tin nhắn nhóm mới"
+
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {Hãy chỉ định ít nhất một người, hoặc chọn {choice}.} sender {Hãy chỉ định ít nhất một người gửi, hoặc chọn {choice}.} other {Hãy chỉ định ít nhất một mục, hoặc chọn {choice}.}}"
 
@@ -1094,6 +1097,9 @@ msgstr "{totalPortCount, plural, one {# cổng đang mở} other {# cổng đang
 
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalPortCount, plural, one {# cổng} other {# cổng}} trên {workspaceCount, plural, one {# workspace} other {# workspace}}"
+
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "{totalSize} trên ổ đĩa, trong đó {cacheSize} là bộ nhớ đệm"
 
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {# workspace} other {# workspace}}"
@@ -2043,6 +2049,9 @@ msgstr "Hằng năm vào {date} lúc {time}"
 
 msgid "Anonymous Assembler"
 msgstr "Thợ lắp ráp ẩn danh"
+
+msgid "Another {name} account"
+msgstr "Tài khoản {name} khác"
 
 msgid "Another AI assistant"
 msgstr "Trợ lý AI khác"
@@ -3228,8 +3237,17 @@ msgstr "Làm rõ điều này"
 msgid "Claude agent"
 msgstr "Agent Claude"
 
+msgid "Clean cache"
+msgstr "Dọn bộ nhớ đệm"
+
+msgid "Clean the cache automatically"
+msgstr "Tự động dọn bộ nhớ đệm"
+
 msgid "Clean up stale TODOs…"
 msgstr "Dọn các TODO cũ…"
+
+msgid "Cleaning…"
+msgstr "Đang dọn…"
 
 msgid "Clear"
 msgstr "Trong suốt"
@@ -5597,8 +5615,8 @@ msgstr "Nháp"
 msgid "Draft opened"
 msgstr "Mở bản nháp"
 
-msgid "Drag a service to change its place in the list."
-msgstr "Kéo một dịch vụ để đổi vị trí của nó trong danh sách."
+msgid "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
+msgstr "Kéo một dịch vụ để đổi vị trí của nó trong danh sách. Mỗi dịch vụ có tối đa {maxAccounts} tài khoản."
 
 msgid "Drag to reorder"
 msgstr "Kéo để sắp xếp lại"
@@ -8807,6 +8825,9 @@ msgstr "Tin nhắn"
 msgid "Messages is open in another Organon window."
 msgstr "Tin nhắn đang mở trong một cửa sổ Organon khác."
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "Tin nhắn hiện dùng {totalSize} trên ổ đĩa."
+
 msgid "Messages services"
 msgstr "Dịch vụ tin nhắn"
 
@@ -8818,6 +8839,9 @@ msgstr "Tin nhắn chứa các từ này sẽ thông báo cho bạn như khi đ�
 
 msgid "Messages, {messagesUnread} unread"
 msgstr "Tin nhắn, {messagesUnread} chưa đọc"
+
+msgid "Messages, new group messages"
+msgstr "Tin nhắn, tin nhắn nhóm mới"
 
 msgid "Microphone"
 msgstr "Micrô"
@@ -10803,6 +10827,9 @@ msgstr "Kết quả đã bị cắt bớt"
 msgid "Outside these hours, channels do not notify you."
 msgstr "Ngoài khung giờ này, các kênh sẽ không thông báo cho bạn."
 
+msgid "Over {limit}"
+msgstr "Trên {limit}"
+
 msgid "Overview"
 msgstr "Tổng quan"
 
@@ -11911,6 +11938,9 @@ msgstr "Gỡ"
 msgid "Remove {0}"
 msgstr "Gỡ {0}"
 
+msgid "Remove {defaultName}?"
+msgstr "Xóa {defaultName}?"
+
 msgid "Remove {label}"
 msgstr "Gỡ {label}"
 
@@ -11928,6 +11958,9 @@ msgstr "Gỡ {repo}? Mọi plugin được đồng bộ từ đó sẽ bị gỡ
 
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "Xóa #{prNumber} khỏi hàng đợi merge?"
+
+msgid "Remove account"
+msgstr "Xóa tài khoản"
 
 msgid "Remove attachment"
 msgstr "Xóa tệp đính kèm"
@@ -14234,6 +14267,9 @@ msgstr "Đã dừng do giới hạn sử dụng"
 msgid "Stopped moving {name}"
 msgstr "Đã dừng chuyển {name}"
 
+msgid "Storage"
+msgstr "Bộ nhớ"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "Lưu trữ: đang dùng {storageUsed} / {storageTotal}"
 
@@ -14839,6 +14875,9 @@ msgstr "Tên này hiển thị trên thanh bên."
 msgid "The network connection changed"
 msgstr "Kết nối mạng đã thay đổi"
 
+msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
+msgstr "Con số trên thanh bên và Dock. Khi chỉ nhóm có tin nhắn mới, một dấu chấm sẽ hiện thay thế. WhatsApp tính các cuộc trò chuyện đã tắt tiếng là nhóm, không hiện dấu chấm."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Dịch vụ host Organon cho {organization} đã dừng bất ngờ ({cause}) và không tự khởi động lại được."
 
@@ -15108,6 +15147,9 @@ msgstr "Đây là khởi đầu của kênh {name}."
 
 msgid "This issue link is invalid."
 msgstr "Liên kết issue này không hợp lệ."
+
+msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
+msgstr "Thao tác này đăng xuất khỏi tài khoản, xóa thông tin đăng nhập, cookie và dữ liệu đã lưu của nó khỏi Organon rồi gỡ nó khỏi Tin nhắn. Các cuộc trò chuyện vẫn còn trên điện thoại và tài khoản của bạn."
 
 msgid "This looks like a binary file. Opening it as text may show garbled output or freeze the editor for large files."
 msgstr "Đây có vẻ là tệp nhị phân. Mở dưới dạng văn bản có thể hiện ra ký tự lỗi hoặc làm treo trình soạn thảo với tệp lớn."
@@ -16388,9 +16430,6 @@ msgstr "Chúng ta xây dựng gì tiếp theo?"
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "Những gì vai trò học được sẽ được giữ giữa các phiên. Ghi nhớ local và project nằm trong thư mục .claude của từng dự án."
 
-msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
-msgstr "Những gì thanh bên và Dock đếm. WhatsApp tính các cuộc trò chuyện đã tắt tiếng là nhóm."
-
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "Nội dung mà chúng được viết cho đã không còn trên trang, nên chúng không có ghim."
 
@@ -16399,6 +16438,9 @@ msgstr "Bạn muốn biết điều gì?"
 
 msgid "When a channel notifies you"
 msgstr "Khi một kênh thông báo cho bạn"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "Khi một tài khoản thức dậy với bộ nhớ đệm lớn hơn mức này, bộ nhớ đệm sẽ được dọn trước. Đăng nhập và trò chuyện vẫn giữ nguyên."
 
 msgid "When bought GB-hours fall below"
 msgstr "Khi số GB-giờ đã mua xuống dưới"

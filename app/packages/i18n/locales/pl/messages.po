@@ -966,6 +966,9 @@ msgstr "{name} chce szerszego dostępu"
 msgid "{name}, {unread} unread"
 msgstr "{name}, nieprzeczytane: {unread}"
 
+msgid "{name}, new group messages"
+msgstr "{name}, nowe wiadomości w grupach"
+
 msgid "{noun, select, person {Specify at least one person, or choose {choice}.} sender {Specify at least one sender, or choose {choice}.} other {Specify at least one entry, or choose {choice}.}}"
 msgstr "{noun, select, person {Podaj co najmniej jedną osobę lub wybierz {choice}.} sender {Podaj co najmniej jednego nadawcę lub wybierz {choice}.} other {Podaj co najmniej jedną pozycję lub wybierz {choice}.}}"
 
@@ -1094,6 +1097,9 @@ msgstr "{totalPortCount, plural, one {# aktywny port} few {# aktywne porty} many
 
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalPortCount, plural, one {# port} few {# porty} many {# portów} other {# portu}} w {workspaceCount, plural, one {# obszarze roboczym} few {# obszarach roboczych} many {# obszarach roboczych} other {# obszarze roboczym}}"
+
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "{totalSize} na dysku, w tym {cacheSize} pamięci podręcznej"
 
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {# obszar roboczy} few {# obszary robocze} many {# obszarów roboczych} other {# obszaru roboczego}}"
@@ -2043,6 +2049,9 @@ msgstr "Co roku {date} o {time}"
 
 msgid "Anonymous Assembler"
 msgstr "Anonimowy Monter"
+
+msgid "Another {name} account"
+msgstr "Kolejne konto {name}"
 
 msgid "Another AI assistant"
 msgstr "Inny asystent AI"
@@ -3228,8 +3237,17 @@ msgstr "Wyjaśnij to"
 msgid "Claude agent"
 msgstr "Agent Claude"
 
+msgid "Clean cache"
+msgstr "Wyczyść pamięć podręczną"
+
+msgid "Clean the cache automatically"
+msgstr "Automatycznie czyść pamięć podręczną"
+
 msgid "Clean up stale TODOs…"
 msgstr "Uporządkuj nieaktualne TODO…"
+
+msgid "Cleaning…"
+msgstr "Czyszczenie…"
 
 msgid "Clear"
 msgstr "Przezroczysty"
@@ -5597,8 +5615,8 @@ msgstr "Szkic"
 msgid "Draft opened"
 msgstr "Otwarto szkic"
 
-msgid "Drag a service to change its place in the list."
-msgstr "Przeciągnij usługę, aby zmienić jej miejsce na liście."
+msgid "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
+msgstr "Przeciągnij usługę, aby zmienić jej miejsce na liście. Każda usługa może mieć do {maxAccounts} kont."
 
 msgid "Drag to reorder"
 msgstr "Przeciągnij, aby zmienić kolejność"
@@ -8807,6 +8825,9 @@ msgstr "Wiadomości"
 msgid "Messages is open in another Organon window."
 msgstr "Wiadomości są otwarte w innym oknie Organonu."
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "Wiadomości zajmują teraz {totalSize} na dysku."
+
 msgid "Messages services"
 msgstr "Usługi wiadomości"
 
@@ -8818,6 +8839,9 @@ msgstr "Wiadomości z tymi słowami powiadamiają cię jak wzmianka. Oddziel je 
 
 msgid "Messages, {messagesUnread} unread"
 msgstr "Wiadomości, nieprzeczytane: {messagesUnread}"
+
+msgid "Messages, new group messages"
+msgstr "Wiadomości, nowe wiadomości w grupach"
 
 msgid "Microphone"
 msgstr "Mikrofon"
@@ -10803,6 +10827,9 @@ msgstr "Wyjście skrócone"
 msgid "Outside these hours, channels do not notify you."
 msgstr "Poza tymi godzinami kanały nie wysyłają ci powiadomień."
 
+msgid "Over {limit}"
+msgstr "Powyżej {limit}"
+
 msgid "Overview"
 msgstr "Przegląd"
 
@@ -11911,6 +11938,9 @@ msgstr "Usuń"
 msgid "Remove {0}"
 msgstr "Usuń {0}"
 
+msgid "Remove {defaultName}?"
+msgstr "Usunąć {defaultName}?"
+
 msgid "Remove {label}"
 msgstr "Usuń {label}"
 
@@ -11928,6 +11958,9 @@ msgstr "Usunąć {repo}? Wszystkie zsynchronizowane z niego wtyczki zostaną usu
 
 msgid "Remove #{prNumber} from the merge queue?"
 msgstr "Usunąć #{prNumber} z kolejki scalania?"
+
+msgid "Remove account"
+msgstr "Usuń konto"
 
 msgid "Remove attachment"
 msgstr "Usuń załącznik"
@@ -14234,6 +14267,9 @@ msgstr "Zatrzymano przez limit użycia"
 msgid "Stopped moving {name}"
 msgstr "Zatrzymano przenoszenie {name}"
 
+msgid "Storage"
+msgstr "Pamięć"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "Pamięć masowa: użyto {storageUsed} z {storageTotal}"
 
@@ -14839,6 +14875,9 @@ msgstr "Nazwa jest widoczna na pasku bocznym."
 msgid "The network connection changed"
 msgstr "Połączenie sieciowe się zmieniło"
 
+msgid "The number in the sidebar and the Dock. When only groups have new messages, a dot shows instead. WhatsApp counts muted chats as groups, with no dot."
+msgstr "Liczba na pasku bocznym i w Docku. Gdy nowe wiadomości są tylko w grupach, zamiast niej pojawia się kropka. WhatsApp liczy wyciszone czaty jako grupy, bez kropki."
+
 msgid "The Organon host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Usługa hosta Organon dla {organization} zatrzymała się nieoczekiwanie ({cause}) i nie udało się jej automatycznie uruchomić ponownie."
 
@@ -15108,6 +15147,9 @@ msgstr "To jest sam początek kanału {name}."
 
 msgid "This issue link is invalid."
 msgstr "Ten link do zgłoszenia jest nieprawidłowy."
+
+msgid "This logs out of this account, deletes its sign-in, cookies and cached data from Organon, and removes it from Messages. Your chats stay on your phone and your account."
+msgstr "Spowoduje to wylogowanie z tego konta, usunięcie z Organonu jego logowania, plików cookie i danych w pamięci podręcznej oraz usunięcie go z Wiadomości. Twoje czaty pozostaną w telefonie i na koncie."
 
 msgid "This looks like a binary file. Opening it as text may show garbled output or freeze the editor for large files."
 msgstr "To wygląda na plik binarny. Otwarcie go jako tekst może pokazać śmieci albo zawiesić edytor przy dużych plikach."
@@ -16388,9 +16430,6 @@ msgstr "Co budujemy dalej?"
 msgid "What the role learns is kept between sessions. Local and project memory live in each project's .claude folder."
 msgstr "To, czego rola się nauczy, jest zachowywane między sesjami. Pamięć local i project znajduje się w folderze .claude każdego projektu."
 
-msgid "What the sidebar and the Dock count. WhatsApp counts muted chats as groups."
-msgstr "Co liczą pasek boczny i Dock. WhatsApp liczy wyciszone czaty jako grupy."
-
 msgid "What these were written against is no longer on the page, so they have no pin."
 msgstr "To, czego dotyczyły, nie znajduje się już na stronie, więc nie mają znacznika."
 
@@ -16399,6 +16438,9 @@ msgstr "Czego chcesz się dowiedzieć?"
 
 msgid "When a channel notifies you"
 msgstr "Gdy kanał cię powiadamia"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "Gdy konto budzi się z większą pamięcią podręczną, najpierw zostaje ona wyczyszczona. Logowanie i czaty pozostają."
 
 msgid "When bought GB-hours fall below"
 msgstr "Gdy kupione GB-godziny spadną poniżej"

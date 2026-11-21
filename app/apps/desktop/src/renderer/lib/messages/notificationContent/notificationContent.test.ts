@@ -8,13 +8,18 @@ const whatsapp = { ...firstService, enabled: true };
 const note = { id: 1, title: "Ana", body: "See you at 5" };
 
 describe("notificationContent", () => {
-	test("shows the sender and text, with sound", () => {
+	test("shows the sender and text under the account name, with sound", () => {
 		expect(
 			notificationContent(whatsapp, note, {
-				serviceName: "WhatsApp",
+				serviceName: "WA Kantor",
 				hiddenBody: "New message",
 			}),
-		).toEqual({ title: "Ana", body: "See you at 5", silent: false });
+		).toEqual({
+			title: "Ana",
+			subtitle: "WA Kantor",
+			body: "See you at 5",
+			silent: false,
+		});
 	});
 
 	test("hides the sender and text when previews are off", () => {

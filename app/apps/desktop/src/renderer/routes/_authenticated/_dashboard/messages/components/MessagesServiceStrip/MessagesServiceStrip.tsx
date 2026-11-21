@@ -9,11 +9,16 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
 import { LuPlus, LuSettings } from "react-icons/lu";
 import { MessagesServiceIcon } from "renderer/components/MessagesServiceIcon";
-import type { MessagesInstanceKey } from "shared/messages/catalog";
+import {
+	MESSAGES_SERVICE_IDS,
+	MESSAGES_SERVICES,
+	type MessagesInstanceKey,
+	type MessagesServiceId,
+} from "shared/messages/catalog";
 import {
 	type MessagesBadgeScope,
 	type MessagesServiceSettings,
-	serviceDisplayName,
+	nextAccountSlot,
 	serviceKey,
 } from "shared/messages/settings";
 import { MessagesStripButton } from "./components/MessagesStripButton";
@@ -23,18 +28,21 @@ export function MessagesServiceStrip({
 	selectedKey,
 	badgeScope,
 	onSelect,
-	onEnable,
+	onAdd,
 }: {
 	services: MessagesServiceSettings[];
 	selectedKey: MessagesInstanceKey;
 	badgeScope: MessagesBadgeScope;
 	onSelect: (key: MessagesInstanceKey) => void;
-	onEnable: (key: MessagesInstanceKey) => void;
+	onAdd: (id: MessagesServiceId) => void;
 }) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
 	const enabled = services.filter((service) => service.enabled);
-	const disabled = services.filter((service) => !service.enabled);
+	const slots = MESSAGES_SERVICE_IDS.map((id) => ({
+		id,
+		slot: nextAccountSlot(services, id),
+	}));
 
 	return (
 		<nav
@@ -50,7 +58,7 @@ export function MessagesServiceStrip({
 					onSelect={() => onSelect(serviceKey(service))}
 				/>
 			))}
-			{disabled.length > 0 && (
+			{slots.some(({ slot }) => slot !== "full") && (
 				<DropdownMenu>
 					<Tooltip delayDuration={300}>
 						<TooltipTrigger asChild>
@@ -69,16 +77,22 @@ export function MessagesServiceStrip({
 						</TooltipContent>
 					</Tooltip>
 					<DropdownMenuContent side="right" align="start">
-						{disabled.map((service) => (
-							<DropdownMenuItem
-								key={serviceKey(service)}
-								className="gap-2"
-								onSelect={() => onEnable(serviceKey(service))}
-							>
-								<MessagesServiceIcon service={service.id} className="size-4" />
-								{serviceDisplayName(service)}
-							</DropdownMenuItem>
-						))}
+						{slots.map(({ id, slot }) => {
+							const name = MESSAGES_SERVICES[id].name;
+							return (
+								<DropdownMenuItem
+									key={id}
+									className="gap-2"
+									disabled={slot === "full"}
+									onSelect={() => onAdd(id)}
+								>
+									<MessagesServiceIcon service={id} className="size-4" />
+									{slot === "first"
+										? name
+										: t({ message: `Another ${name} account` })}
+								</DropdownMenuItem>
+							);
+						})}
 					</DropdownMenuContent>
 				</DropdownMenu>
 			)}

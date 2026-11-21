@@ -54,6 +54,7 @@ export const SETTING_ITEM_ID = {
 	MESSAGES_BADGE: "messages-badge",
 	MESSAGES_SAVER: "messages-saver",
 	MESSAGES_SERVICES: "messages-services",
+	MESSAGES_STORAGE: "messages-storage",
 
 	BROWSER_HOMEPAGE: "browser-homepage",
 	BROWSER_DEFAULT_ZOOM: "browser-default-zoom",
@@ -926,6 +927,22 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		title: "Memory saver",
 		description: "When unused services sleep, and how often they wake up",
 		keywords: ["messages", "sleep", "hibernate", "memory", "ram", "wake"],
+	},
+	{
+		id: SETTING_ITEM_ID.MESSAGES_STORAGE,
+		section: "messages",
+		title: "Clean the cache automatically",
+		description:
+			"Storage used by WhatsApp, Telegram and Google Chat, and cache cleaning",
+		keywords: [
+			"messages",
+			"storage",
+			"cache",
+			"clean",
+			"disk",
+			"space",
+			"full",
+		],
 	},
 	{
 		id: SETTING_ITEM_ID.MESSAGES_SERVICES,
