@@ -874,6 +874,9 @@ msgstr "Wykorzystany limit {label}: {summary}. Otwórz ustawienia użycia"
 msgid "{label} server"
 msgstr "Serwer {label}"
 
+msgid "{label} signs in from its own app or CLI, not from Organon."
+msgstr "{label} loguje się we własnej aplikacji lub CLI, nie z Organonu."
+
 msgid "{label} uses SSL"
 msgstr "{label} używa SSL"
 
@@ -1421,6 +1424,9 @@ msgstr "Dostępność"
 
 msgid "Account"
 msgstr "Konto"
+
+msgid "Account actions"
+msgstr "Działania konta"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotResolvable"
@@ -15398,6 +15404,9 @@ msgstr "Ten host nie zgłosił jeszcze wersji."
 
 msgid "This host is behind the app you are using. Workspaces still open, but newer features may fail on it."
 msgstr "Ten host jest starszy niż używana aplikacja. Przestrzenie robocze nadal się otwierają, ale nowsze funkcje mogą na nim zawodzić."
+
+msgid "This is {label}'s own sign-in, which it also uses outside Organon. Sign out in {label} itself."
+msgstr "To jest własne logowanie {label}, używane także poza Organonem. Wyloguj się bezpośrednio w {label}."
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "Trwa to dłużej niż zwykle. Piaskownica może wciąż pobierać obraz. Działa dalej niezależnie od tego, czy to okno jest otwarte."

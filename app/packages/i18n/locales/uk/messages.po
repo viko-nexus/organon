@@ -868,6 +868,9 @@ msgstr "Використано ліміту {label}: {summary}. Відкрити
 msgid "{label} server"
 msgstr "Сервер {label}"
 
+msgid "{label} signs in from its own app or CLI, not from Organon."
+msgstr "{label} входить через власний застосунок або CLI, а не через Organon."
+
 msgid "{label} uses SSL"
 msgstr "{label} використовує SSL"
 
@@ -1415,6 +1418,9 @@ msgstr "Спеціальні можливості"
 
 msgid "Account"
 msgstr "Обліковий запис"
+
+msgid "Account actions"
+msgstr "Дії з обліковим записом"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotResolvable"
@@ -15392,6 +15398,9 @@ msgstr "Цей хост ще не повідомив свою версію."
 
 msgid "This host is behind the app you are using. Workspaces still open, but newer features may fail on it."
 msgstr "Цей хост відстає від застосунку, яким ви користуєтеся. Робочі простори все ще відкриваються, але новіші функції можуть на ньому не працювати."
+
+msgid "This is {label}'s own sign-in, which it also uses outside Organon. Sign out in {label} itself."
+msgstr "Це власний вхід {label}, який використовується й поза Organon. Вийдіть безпосередньо в {label}."
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "Це триває довше, ніж зазвичай. Можливо, пісочниця ще завантажує свій образ. Процес триває незалежно від того, чи відкрите це вікно."

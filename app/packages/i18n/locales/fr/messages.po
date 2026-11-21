@@ -874,6 +874,9 @@ msgstr "Quota utilisé de {label} : {summary}. Ouvrir les réglages d’utilisat
 msgid "{label} server"
 msgstr "Serveur {label}"
 
+msgid "{label} signs in from its own app or CLI, not from Organon."
+msgstr "{label} se connecte depuis sa propre app ou CLI, pas depuis Organon."
+
 msgid "{label} uses SSL"
 msgstr "{label} utilise SSL"
 
@@ -1421,6 +1424,9 @@ msgstr "Accessibilité"
 
 msgid "Account"
 msgstr "Compte"
+
+msgid "Account actions"
+msgstr "Actions du compte"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotResolvable"
@@ -15398,6 +15404,9 @@ msgstr "Cet hôte n'a pas encore signalé de version."
 
 msgid "This host is behind the app you are using. Workspaces still open, but newer features may fail on it."
 msgstr "Cet hôte est en retard sur l'application que vous utilisez. Les espaces de travail s'ouvrent toujours, mais les fonctionnalités récentes peuvent échouer."
+
+msgid "This is {label}'s own sign-in, which it also uses outside Organon. Sign out in {label} itself."
+msgstr "Il s'agit de la connexion propre à {label}, utilisée aussi hors d'Organon. Déconnectez-vous dans {label} lui-même."
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "Cela prend plus de temps que d'habitude. Le bac à sable est peut-être encore en train de télécharger son image. Cela continue que cette fenêtre soit ouverte ou non."

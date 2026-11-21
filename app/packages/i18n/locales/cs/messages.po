@@ -874,6 +874,9 @@ msgstr "Využitá kvóta {label}: {summary}. Otevřít nastavení využití"
 msgid "{label} server"
 msgstr "Server {label}"
 
+msgid "{label} signs in from its own app or CLI, not from Organon."
+msgstr "{label} se přihlašuje ve vlastní aplikaci nebo CLI, ne z Organonu."
+
 msgid "{label} uses SSL"
 msgstr "{label} používá SSL"
 
@@ -1421,6 +1424,9 @@ msgstr "Zpřístupnění"
 
 msgid "Account"
 msgstr "Účet"
+
+msgid "Account actions"
+msgstr "Akce účtu"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotResolvable"
@@ -15398,6 +15404,9 @@ msgstr "Tento hostitel zatím nenahlásil verzi."
 
 msgid "This host is behind the app you are using. Workspaces still open, but newer features may fail on it."
 msgstr "Tento hostitel zaostává za aplikací, kterou používáte. Pracovní prostory se stále otevřou, ale novější funkce na něm mohou selhat."
+
+msgid "This is {label}'s own sign-in, which it also uses outside Organon. Sign out in {label} itself."
+msgstr "Toto je vlastní přihlášení {label}, které používá i mimo Organon. Odhlaste se přímo v {label}."
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "Trvá to déle než obvykle. Sandbox možná pořád stahuje svůj image. Pokračuje, ať je toto okno otevřené, nebo ne."

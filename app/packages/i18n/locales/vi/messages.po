@@ -874,6 +874,9 @@ msgstr "Hạn mức đã dùng của {label}: {summary}. Mở cài đặt mức 
 msgid "{label} server"
 msgstr "Máy chủ {label}"
 
+msgid "{label} signs in from its own app or CLI, not from Organon."
+msgstr "{label} đăng nhập từ ứng dụng hoặc CLI riêng, không phải từ Organon."
+
 msgid "{label} uses SSL"
 msgstr "{label} dùng SSL"
 
@@ -1421,6 +1424,9 @@ msgstr "Trợ năng"
 
 msgid "Account"
 msgstr "Tài khoản"
+
+msgid "Account actions"
+msgstr "Thao tác tài khoản"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotResolvable"
@@ -15398,6 +15404,9 @@ msgstr "Máy chủ này chưa báo cáo phiên bản."
 
 msgid "This host is behind the app you are using. Workspaces still open, but newer features may fail on it."
 msgstr "Máy chủ này cũ hơn ứng dụng bạn đang dùng. Workspace vẫn mở được nhưng các tính năng mới có thể lỗi."
+
+msgid "This is {label}'s own sign-in, which it also uses outside Organon. Sign out in {label} itself."
+msgstr "Đây là đăng nhập riêng của {label}, cũng được dùng ngoài Organon. Hãy đăng xuất ngay trong {label}."
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "Việc này lâu hơn bình thường. Sandbox có thể vẫn đang tải image. Nó tiếp tục chạy dù cửa sổ này có mở hay không."

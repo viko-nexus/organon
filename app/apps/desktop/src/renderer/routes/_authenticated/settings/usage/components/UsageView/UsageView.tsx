@@ -10,6 +10,7 @@ import {
 	DropdownMenuTrigger,
 } from "@organon/ui/dropdown-menu";
 import { toast } from "@organon/ui/sonner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -43,6 +44,11 @@ import { AddAccountDialog } from "./components/AddAccountDialog";
 import { RemoveAccountDialog } from "./components/RemoveAccountDialog";
 import type { RestartSessionsPrompt } from "./components/RestartSessionsDialog";
 import { RestartSessionsDialog } from "./components/RestartSessionsDialog";
+import {
+	type AccountAction,
+	accountActions,
+	addAccountAction,
+} from "./utils/accountActions";
 import { API_BILLING_LINKS } from "./utils/apiBilling";
 import { dedupeUsageAccounts } from "./utils/dedupeUsageAccounts";
 import { switchSignInCommand } from "./utils/switchSignInCommand";
@@ -85,6 +91,93 @@ const DEFAULT_TITLE = msg({
 		"New agent launches use this account. Relaunch a running agent to switch it.",
 });
 
+/** Why an account action cannot run from Organon, for its provider. */
+function useActionReason() {
+	const { t } = useLingui();
+	return (action: AccountAction, agent: QuotaAgent): string | null => {
+		if (action.enabled) return null;
+		const label = QUOTA_AGENT_LABELS[agent];
+		return action.reason === "agent_own_login"
+			? t({
+					message: `This is ${label}'s own sign-in, which it also uses outside Organon. Sign out in ${label} itself.`,
+				})
+			: t({
+					message: `${label} signs in from its own app or CLI, not from Organon.`,
+				});
+	};
+}
+
+function AccountMenuItem({
+	action,
+	agent,
+	onSelect,
+	destructive = false,
+	children,
+}: {
+	action: AccountAction;
+	agent: QuotaAgent;
+	onSelect: () => void;
+	destructive?: boolean;
+	children: React.ReactNode;
+}) {
+	const reasonFor = useActionReason();
+	const reason = reasonFor(action, agent);
+	return (
+		<DropdownMenuItem
+			variant={destructive ? "destructive" : "default"}
+			disabled={!action.enabled}
+			onClick={action.enabled ? onSelect : undefined}
+			className="flex-col items-start gap-0.5"
+		>
+			<span>{children}</span>
+			{reason && (
+				<span className="text-[10px] leading-snug text-muted-foreground">
+					{reason}
+				</span>
+			)}
+		</DropdownMenuItem>
+	);
+}
+
+/** "Add account" sits on every provider; one that cannot add here says why. */
+function AddAccountButton({
+	agent,
+	disabled,
+	onAdd,
+}: {
+	agent: QuotaAgent;
+	disabled: boolean;
+	onAdd: () => void;
+}) {
+	const reasonFor = useActionReason();
+	const action = addAccountAction(agent);
+	const reason = reasonFor(action, agent);
+	const button = (
+		<Button
+			variant="ghost"
+			size="sm"
+			className="h-5 gap-1 px-1.5 text-[10px] text-muted-foreground"
+			disabled={disabled || !action.enabled}
+			onClick={onAdd}
+		>
+			<LuPlus className="size-3" />
+			<Trans>Add account</Trans>
+		</Button>
+	);
+	if (!reason) return <div className="ml-auto">{button}</div>;
+	return (
+		<Tooltip>
+			<TooltipTrigger asChild>
+				{/* A disabled button gets no pointer events; the span shows the tip. */}
+				<span className="ml-auto">
+					{button}
+				</span>
+			</TooltipTrigger>
+			<TooltipContent className="max-w-64">{reason}</TooltipContent>
+		</Tooltip>
+	);
+}
+
 function AccountCard({
 	account,
 	onMakeDefault,
@@ -96,9 +189,8 @@ function AccountCard({
 }: {
 	account: UsageAccount;
 	onMakeDefault: (() => void) | null;
-	onSwitchSignIn: (() => void) | null;
-	/** Null on the system-default card — the main login is never removable. */
-	onRemove: (() => void) | null;
+	onSwitchSignIn: () => void;
+	onRemove: () => void;
 	isSwitching: boolean;
 	/** True when the agent has several accounts, so the cards read as a
 	 * radio group: the default gets a check + accent border, the rest get a
@@ -108,6 +200,7 @@ function AccountCard({
 	hideEmails: boolean;
 }) {
 	const { t } = useLingui();
+	const actions = accountActions(account);
 	const credits = creditsLine(account);
 	const { copyToClipboard, copied } = useCopyToClipboard();
 	const expiredCommand =
@@ -186,31 +279,37 @@ function AccountCard({
 					    profiles of the same account apart. */}
 					{account.sourceLabel}
 				</span>
-				{(onSwitchSignIn || onRemove) && (
-					<DropdownMenu modal={false}>
-						<DropdownMenuTrigger asChild>
-							<Button
-								variant="ghost"
-								size="icon"
-								className="size-4 shrink-0 self-center text-muted-foreground"
-							>
-								<LuEllipsis className="size-3" />
-							</Button>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end">
-							{onSwitchSignIn && (
-								<DropdownMenuItem onClick={onSwitchSignIn}>
-									<Trans>Switch sign-in…</Trans>
-								</DropdownMenuItem>
-							)}
-							{onRemove && (
-								<DropdownMenuItem variant="destructive" onClick={onRemove}>
-									<Trans>Remove…</Trans>
-								</DropdownMenuItem>
-							)}
-						</DropdownMenuContent>
-					</DropdownMenu>
-				)}
+				{/* The same menu on every card; an action that cannot run here is
+				    shown disabled with why, instead of disappearing. */}
+				<DropdownMenu modal={false}>
+					<DropdownMenuTrigger asChild>
+						<Button
+							variant="ghost"
+							size="icon"
+							className="size-4 shrink-0 self-center text-muted-foreground"
+							aria-label={t({ message: "Account actions" })}
+						>
+							<LuEllipsis className="size-3" />
+						</Button>
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="end" className="max-w-64">
+						<AccountMenuItem
+							action={actions.switchSignIn}
+							agent={account.agent}
+							onSelect={onSwitchSignIn}
+						>
+							<Trans>Switch sign-in…</Trans>
+						</AccountMenuItem>
+						<AccountMenuItem
+							action={actions.remove}
+							agent={account.agent}
+							onSelect={onRemove}
+							destructive
+						>
+							<Trans>Remove…</Trans>
+						</AccountMenuItem>
+					</DropdownMenuContent>
+				</DropdownMenu>
 			</div>
 			{account.credentialKind === "api_key" ? (
 				// Pay-per-token billing has no quota windows; point at the
@@ -527,18 +626,13 @@ export function UsageView({
 							<span className="text-xs font-medium">
 								{QUOTA_AGENT_LABELS[agent]}
 							</span>
-							{isManagedAgent(agent) && (
-								<Button
-									variant="ghost"
-									size="sm"
-									className="ml-auto h-5 gap-1 px-1.5 text-[10px] text-muted-foreground"
-									disabled={!hostUrl}
-									onClick={() => openAddAgentAccount(agent)}
-								>
-									<LuPlus className="size-3" />
-									<Trans>Add account</Trans>
-								</Button>
-							)}
+							<AddAccountButton
+								agent={agent}
+								disabled={!hostUrl}
+								onAdd={() => {
+									if (isManagedAgent(agent)) openAddAgentAccount(agent);
+								}}
+							/>
 						</div>
 						{quotaQuery.isPending ? (
 							<div className="flex items-center gap-1.5 rounded-lg border border-dashed px-3 py-2 text-[11px] text-muted-foreground">
@@ -578,17 +672,8 @@ export function UsageView({
 													? () => makeDefaultAccount(account)
 													: null
 											}
-											onSwitchSignIn={
-												isManagedAgent(account.agent)
-													? () => openSwitchSignIn(account)
-													: null
-											}
-											onRemove={
-												isManagedAgent(account.agent) &&
-												account.selection !== null
-													? () => setRemoveTarget(account)
-													: null
-											}
+											onSwitchSignIn={() => openSwitchSignIn(account)}
+											onRemove={() => setRemoveTarget(account)}
 											isSwitching={setDefault.isPending}
 											selectable={
 												isManagedAgent(agent) && agentAccounts.length > 1

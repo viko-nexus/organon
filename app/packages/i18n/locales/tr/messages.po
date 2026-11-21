@@ -874,6 +874,9 @@ msgstr "{label} kullanılan kota: {summary}. Kullanım ayarlarını aç"
 msgid "{label} server"
 msgstr "{label} sunucusu"
 
+msgid "{label} signs in from its own app or CLI, not from Organon."
+msgstr "{label} kendi uygulaması veya CLI'si üzerinden oturum açar, Organon'dan değil."
+
 msgid "{label} uses SSL"
 msgstr "{label} SSL kullanır"
 
@@ -1421,6 +1424,9 @@ msgstr "Erişilebilirlik"
 
 msgid "Account"
 msgstr "Hesap"
+
+msgid "Account actions"
+msgstr "Hesap işlemleri"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotResolvable"
@@ -15398,6 +15404,9 @@ msgstr "Bu ana makine henüz bir sürüm bildirmedi."
 
 msgid "This host is behind the app you are using. Workspaces still open, but newer features may fail on it."
 msgstr "Bu ana makine kullandığınız uygulamanın gerisinde. Çalışma alanları hâlâ açılıyor ama yeni özellikler üzerinde çalışmayabilir."
+
+msgid "This is {label}'s own sign-in, which it also uses outside Organon. Sign out in {label} itself."
+msgstr "Bu, {label} uygulamasının Organon dışında da kullandığı kendi oturumudur. Oturumu {label} içinden kapatın."
 
 msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
 msgstr "Bu normalden uzun sürüyor. Sandbox hâlâ imajını çekiyor olabilir. Bu pencere açık olsa da olmasa da devam eder."
