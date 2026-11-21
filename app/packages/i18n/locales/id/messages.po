@@ -649,6 +649,9 @@ msgstr "{behindCount, plural, one {Tertinggal # commit dari main, perlu rebase} 
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {Perubahan · # file} other {Perubahan · # file}}"
 
+msgid "{checkedCount} selected"
+msgstr "{checkedCount} dipilih"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {Menutup # port} other {Menutup # port}}"
 
@@ -1896,6 +1899,9 @@ msgstr "Semua kotak masuk"
 
 msgid "All labels"
 msgstr "Semua label"
+
+msgid "All mail"
+msgstr "Semua email"
 
 msgid "All messages"
 msgstr "Semua pesan"
@@ -9386,6 +9392,9 @@ msgstr "Lebih baru dari aplikasi ini"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "Lebih baru dari aplikasi ini. Semua berfungsi; perbarui aplikasi agar sesuai."
 
+msgid "Newest first"
+msgstr "Terbaru dulu"
+
 msgid "Next"
 msgstr "Berikutnya"
 
@@ -10179,6 +10188,9 @@ msgstr "offline"
 
 msgid "Offline"
 msgstr "Offline"
+
+msgid "Oldest first"
+msgstr "Terlama dulu"
 
 msgid "On"
 msgstr "Nyala"
@@ -13348,6 +13360,9 @@ msgstr "Pilih lokasi worktree bawaan"
 msgid "Select Directory"
 msgstr "Pilih Direktori"
 
+msgid "Select email from {sender}"
+msgstr "Pilih email dari {sender}"
+
 msgid "Select environment"
 msgstr "Pilih environment"
 
@@ -13449,6 +13464,9 @@ msgstr "Kirim balasan"
 
 msgid "Send to agent"
 msgstr "Kirim ke agen"
+
+msgid "Sender A–Z"
+msgstr "Pengirim A–Z"
 
 msgid "Sender name"
 msgstr "Nama pengirim"
@@ -16022,8 +16040,14 @@ msgstr "Publikasi dibatalkan"
 msgid "Unpushed"
 msgstr "Belum di-push"
 
+msgid "Unread"
+msgstr "Belum dibaca"
+
 msgid "Unread count"
 msgstr "Jumlah belum dibaca"
+
+msgid "Unread first"
+msgstr "Belum dibaca dulu"
 
 msgid "Unresolve"
 msgstr "Buka lagi"

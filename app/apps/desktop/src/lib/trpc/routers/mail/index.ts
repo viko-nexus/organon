@@ -223,10 +223,20 @@ export const createMailRouter = () => {
 			),
 
 		messages: publicProcedure
-			.input(mailboxInput.extend({ query: z.string().max(500).optional() }))
+			.input(
+				mailboxInput.extend({
+					query: z.string().max(500).optional(),
+					filter: z.enum(["all", "unread", "flagged"]).optional(),
+					limit: z.number().int().min(1).max(500).optional(),
+				}),
+			)
 			.query(({ input }) =>
 				mailCall(() =>
-					mailService.messages(input.accountId, input.folder, input.query),
+					mailService.messages(input.accountId, input.folder, {
+						query: input.query,
+						filter: input.filter,
+						limit: input.limit,
+					}),
 				),
 			),
 
@@ -239,23 +249,33 @@ export const createMailRouter = () => {
 			),
 
 		setSeen: publicProcedure
-			.input(messageInput.extend({ seen: z.boolean() }))
+			.input(
+				mailboxInput.extend({
+					uids: z.array(z.number().int().positive()).min(1).max(500),
+					seen: z.boolean(),
+				}),
+			)
 			.mutation(({ input }) =>
 				mailCall(() =>
 					mailService.setSeen(
 						input.accountId,
 						input.folder,
-						input.uid,
+						input.uids,
 						input.seen,
 					),
 				),
 			),
 
 		move: publicProcedure
-			.input(messageInput.extend({ to: z.enum(["archive", "trash"]) }))
+			.input(
+				mailboxInput.extend({
+					uids: z.array(z.number().int().positive()).min(1).max(500),
+					to: z.enum(["archive", "trash"]),
+				}),
+			)
 			.mutation(({ input }) =>
 				mailCall(() =>
-					mailService.move(input.accountId, input.folder, input.uid, input.to),
+					mailService.move(input.accountId, input.folder, input.uids, input.to),
 				),
 			),
 

@@ -649,6 +649,9 @@ msgstr "{behindCount, plural, one {mainより#コミット遅れています。�
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {変更 · #件のファイル} other {変更 · #件のファイル}}"
 
+msgid "{checkedCount} selected"
+msgstr "{checkedCount} 件を選択"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {#個のポートを閉じました} other {#個のポートを閉じました}}"
 
@@ -1896,6 +1899,9 @@ msgstr "すべての受信トレイ"
 
 msgid "All labels"
 msgstr "すべてのラベル"
+
+msgid "All mail"
+msgstr "すべてのメール"
 
 msgid "All messages"
 msgstr "すべてのメッセージ"
@@ -9386,6 +9392,9 @@ msgstr "このアプリより新しい"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "このアプリより新しいバージョンです。動作に問題はありません。アプリを更新して合わせてください。"
 
+msgid "Newest first"
+msgstr "新しい順"
+
 msgid "Next"
 msgstr "次へ"
 
@@ -10179,6 +10188,9 @@ msgstr "オフライン"
 
 msgid "Offline"
 msgstr "オフライン"
+
+msgid "Oldest first"
+msgstr "古い順"
 
 msgid "On"
 msgstr "オン"
@@ -13348,6 +13360,9 @@ msgstr "既定のワークツリーの場所を選択"
 msgid "Select Directory"
 msgstr "ディレクトリを選択"
 
+msgid "Select email from {sender}"
+msgstr "{sender} からのメールを選択"
+
 msgid "Select environment"
 msgstr "環境を選択"
 
@@ -13449,6 +13464,9 @@ msgstr "返信を送信"
 
 msgid "Send to agent"
 msgstr "エージェントに送信"
+
+msgid "Sender A–Z"
+msgstr "送信者 A–Z"
 
 msgid "Sender name"
 msgstr "送信者名"
@@ -16022,8 +16040,14 @@ msgstr "非公開化"
 msgid "Unpushed"
 msgstr "未プッシュ"
 
+msgid "Unread"
+msgstr "未読"
+
 msgid "Unread count"
 msgstr "未読数"
+
+msgid "Unread first"
+msgstr "未読を先頭に"
 
 msgid "Unresolve"
 msgstr "解決を取り消す"

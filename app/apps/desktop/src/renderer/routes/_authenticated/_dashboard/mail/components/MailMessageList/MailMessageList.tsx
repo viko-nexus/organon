@@ -1,26 +1,39 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { formatClockTime, formatDateTime } from "@organon/i18n/format";
+import { Button } from "@organon/ui/button";
 import { Input } from "@organon/ui/input";
 import { Spinner } from "@organon/ui/spinner";
-import { cn } from "@organon/ui/utils";
-import { useEffect, useState } from "react";
+import {
+	type KeyboardEvent,
+	type MouseEvent,
+	useEffect,
+	useState,
+} from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useMailUiStore } from "renderer/stores/mail-ui";
+import {
+	clickSelection,
+	groupByMailbox,
+	type MailSelectionState,
+	type MailSortOrder,
+	mailKey,
+	parseMailKey,
+	sortMailSummaries,
+} from "shared/mail/selection";
 import type { MailAccount } from "shared/mail/settings";
 import type { MailSummary } from "shared/mail/types";
-import { mergeInboxes } from "shared/mail/unified";
+import { MailListRow } from "./components/MailListRow";
+import {
+	type MailBulkAction,
+	type MailListFilter,
+	MailListToolbar,
+} from "./components/MailListToolbar";
 
-const LIST_LIMIT = 50;
+const PAGE = 50;
 const SEARCH_DELAY_MS = 400;
-
-function formatWhen(iso: string | null): string {
-	if (!iso) return "";
-	const date = new Date(iso);
-	const sameDay = date.toDateString() === new Date().toDateString();
-	return sameDay
-		? formatClockTime(date)
-		: formatDateTime(date, { day: "numeric", month: "short" });
-}
+const EMPTY_SELECTION: MailSelectionState = {
+	selected: new Set(),
+	anchor: null,
+};
 
 export function MailMessageList({
 	accounts,
@@ -32,10 +45,17 @@ export function MailMessageList({
 	folder: string;
 }) {
 	const { t } = useLingui();
-	const selected = useMailUiStore((state) => state.selected);
-	const select = useMailUiStore((state) => state.select);
+	const utils = electronTrpc.useUtils();
+	const opened = useMailUiStore((state) => state.selected);
+	const open = useMailUiStore((state) => state.select);
 	const [draftQuery, setDraftQuery] = useState("");
 	const [query, setQuery] = useState("");
+	const [filter, setFilter] = useState<MailListFilter>("all");
+	const [sort, setSort] = useState<MailSortOrder>("newest");
+	const [limit, setLimit] = useState(PAGE);
+	const [selection, setSelection] = useState(EMPTY_SELECTION);
+	const [isBusy, setIsBusy] = useState(false);
+	const [actionError, setActionError] = useState<string | null>(null);
 	useEffect(() => {
 		const timer = setTimeout(
 			() => setQuery(draftQuery.trim()),
@@ -50,22 +70,106 @@ export function MailMessageList({
 	const results = electronTrpc.useQueries((trpc) =>
 		boxes.map((box) =>
 			trpc.mail.messages(
-				{ ...box, query: query || undefined },
+				{ ...box, query: query || undefined, filter, limit },
 				{ staleTime: 30_000, retry: false },
 			),
 		),
 	);
 	const isLoading = results.some((result) => result.isLoading);
 	const failure = results.find((result) => result.error)?.error ?? null;
-	const messages: MailSummary[] = mergeInboxes(
-		results.map((result) => result.data ?? []),
-		LIST_LIMIT,
+	const hasMore = results.some((result) => result.data?.hasMore);
+	const messages: MailSummary[] = sortMailSummaries(
+		results.flatMap((result) => result.data?.messages ?? []),
+		sort,
 	);
+	const keys = messages.map(mailKey);
+	const checked = new Set(keys.filter((key) => selection.selected.has(key)));
 	const emailOf = (id: string) =>
-		accounts.find((account) => account.id === id)?.email ?? "";
+		accounts.find((account) => account.id === id)?.email ?? null;
+
+	const setSeen = electronTrpc.mail.setSeen.useMutation();
+	const move = electronTrpc.mail.move.useMutation();
+
+	const runBulk = async (action: MailBulkAction) => {
+		if (checked.size === 0) return;
+		setIsBusy(true);
+		setActionError(null);
+		try {
+			for (const group of groupByMailbox(checked)) {
+				if (action === "read" || action === "unread") {
+					await setSeen.mutateAsync({ ...group, seen: action === "read" });
+				} else {
+					await move.mutateAsync({ ...group, to: action });
+				}
+			}
+			if (
+				(action === "archive" || action === "trash") &&
+				opened &&
+				checked.has(mailKey(opened))
+			) {
+				open(null);
+			}
+			setSelection(EMPTY_SELECTION);
+		} catch (error) {
+			setActionError(error instanceof Error ? error.message : String(error));
+		} finally {
+			setIsBusy(false);
+			void utils.mail.messages.invalidate();
+		}
+	};
+
+	const onRowClick = (key: string, event: MouseEvent) => {
+		if (event.metaKey || event.ctrlKey) {
+			setSelection((state) => clickSelection(state, keys, key, "toggle"));
+		} else if (event.shiftKey) {
+			setSelection((state) => clickSelection(state, keys, key, "range"));
+		} else {
+			setSelection({ selected: new Set(), anchor: key });
+			open(parseMailKey(key));
+		}
+	};
+
+	const onCheck = (key: string, event: MouseEvent) => {
+		event.preventDefault();
+		setSelection((state) =>
+			clickSelection(state, keys, key, event.shiftKey ? "range" : "toggle"),
+		);
+	};
+
+	const toggleAll = () =>
+		setSelection((state) =>
+			checked.size === keys.length
+				? EMPTY_SELECTION
+				: { selected: new Set(keys), anchor: state.anchor },
+		);
+
+	const onKeyDown = (event: KeyboardEvent) => {
+		const target = event.target as HTMLElement;
+		if (target.tagName === "INPUT") return;
+		if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "a") {
+			event.preventDefault();
+			setSelection((state) => ({
+				selected: new Set(keys),
+				anchor: state.anchor,
+			}));
+		} else if (
+			(event.key === "Delete" || event.key === "Backspace") &&
+			checked.size > 0
+		) {
+			event.preventDefault();
+			void runBulk("trash");
+		} else if (event.key === "Escape" && checked.size > 0) {
+			setSelection(EMPTY_SELECTION);
+		}
+	};
 
 	return (
-		<div className="flex w-[360px] shrink-0 flex-col border-r border-border">
+		// biome-ignore lint/a11y/noStaticElementInteractions: keyboard shortcuts for the list
+		<div
+			className="flex h-full min-h-0 flex-col outline-none"
+			tabIndex={-1}
+			onKeyDown={onKeyDown}
+		>
 			<div className="border-b border-border p-2">
 				<Input
 					aria-label={t({ message: "Search mail" })}
@@ -75,82 +179,84 @@ export function MailMessageList({
 					className="h-8"
 				/>
 			</div>
+			<MailListToolbar
+				checkedCount={checked.size}
+				visibleCount={keys.length}
+				filter={filter}
+				sort={sort}
+				isBusy={isBusy}
+				onToggleAll={toggleAll}
+				onFilter={(next) => {
+					setFilter(next);
+					setLimit(PAGE);
+					setSelection(EMPTY_SELECTION);
+				}}
+				onSort={setSort}
+				onBulk={(action) => void runBulk(action)}
+			/>
+			{actionError && (
+				<p className="border-b border-border px-3 py-2 text-xs text-destructive">
+					{actionError}
+				</p>
+			)}
 			<div className="min-h-0 flex-1 overflow-y-auto">
 				{isLoading && messages.length === 0 ? (
 					<div className="flex justify-center p-6">
 						<Spinner className="size-5" />
 					</div>
 				) : failure && messages.length === 0 ? (
-					<p className="p-4 text-sm text-muted-foreground">{failure.message}</p>
+					<p className="whitespace-pre-wrap p-4 text-sm text-muted-foreground">
+						{failure.message}
+					</p>
 				) : messages.length === 0 ? (
 					<p className="p-4 text-sm text-muted-foreground">
-						{query ? (
+						{query || filter !== "all" ? (
 							<Trans>No mail matches.</Trans>
 						) : (
 							<Trans>No mail here.</Trans>
 						)}
 					</p>
 				) : (
-					<ul>
-						{messages.map((message) => {
-							const isSelected =
-								selected?.accountId === message.accountId &&
-								selected.folder === message.folder &&
-								selected.uid === message.uid;
-							return (
-								<li
-									key={`${message.accountId}:${message.folder}:${message.uid}`}
-								>
-									<button
-										type="button"
-										onClick={() =>
-											select({
-												accountId: message.accountId,
-												folder: message.folder,
-												uid: message.uid,
-											})
+					<>
+						<ul>
+							{messages.map((message) => {
+								const key = mailKey(message);
+								return (
+									<MailListRow
+										key={key}
+										message={message}
+										accountEmail={
+											!accountId && accounts.length > 1
+												? emailOf(message.accountId)
+												: null
 										}
-										className={cn(
-											"flex w-full flex-col gap-0.5 border-b border-border px-3 py-2 text-left transition-colors",
-											isSelected ? "bg-fill-selected" : "hover:bg-fill-hover",
-										)}
-									>
-										<span className="flex items-center gap-2">
-											{!message.seen && (
-												<span className="size-2 shrink-0 rounded-full bg-blue-500" />
-											)}
-											<span
-												className={cn(
-													"flex-1 truncate text-[13px]",
-													message.seen
-														? "text-muted-foreground"
-														: "font-semibold",
-												)}
-											>
-												{message.from?.name || message.from?.address || "—"}
-											</span>
-											<span className="shrink-0 text-[11px] text-muted-foreground">
-												{formatWhen(message.date)}
-											</span>
-										</span>
-										<span
-											className={cn(
-												"truncate text-[13px]",
-												!message.seen && "font-medium",
-											)}
-										>
-											{message.subject || t({ message: "(no subject)" })}
-										</span>
-										{!accountId && accounts.length > 1 && (
-											<span className="truncate text-[11px] text-muted-foreground">
-												{emailOf(message.accountId)}
-											</span>
-										)}
-									</button>
-								</li>
-							);
-						})}
-					</ul>
+										isOpen={opened !== null && mailKey(opened) === key}
+										isChecked={checked.has(key)}
+										onClick={(event) => onRowClick(key, event)}
+										onCheck={(event) => onCheck(key, event)}
+									/>
+								);
+							})}
+						</ul>
+						{hasMore && (
+							<div className="flex justify-center p-3">
+								<Button
+									size="sm"
+									variant="outline"
+									disabled={isLoading}
+									onClick={() =>
+										setLimit((current) => Math.min(current + PAGE, 500))
+									}
+								>
+									{isLoading ? (
+										<Trans>Loading…</Trans>
+									) : (
+										<Trans>Load more</Trans>
+									)}
+								</Button>
+							</div>
+						)}
+					</>
 				)}
 			</div>
 		</div>

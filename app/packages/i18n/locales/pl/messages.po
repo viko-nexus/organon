@@ -649,6 +649,9 @@ msgstr "{behindCount, plural, one {Za main o # commit, wymaga rebase} few {Za ma
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {Zmiany · # plik} few {Zmiany · # pliki} many {Zmiany · # plików} other {Zmiany · # pliku}}"
 
+msgid "{checkedCount} selected"
+msgstr "Zaznaczono: {checkedCount}"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {Zamknięto # port} few {Zamknięto # porty} many {Zamknięto # portów} other {Zamknięto # portu}}"
 
@@ -1896,6 +1899,9 @@ msgstr "Wszystkie skrzynki odbiorcze"
 
 msgid "All labels"
 msgstr "Wszystkie etykiety"
+
+msgid "All mail"
+msgstr "Cała poczta"
 
 msgid "All messages"
 msgstr "Wszystkie wiadomości"
@@ -9386,6 +9392,9 @@ msgstr "Nowszy niż ta aplikacja"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "Nowszy niż ta aplikacja. Wszystko działa; zaktualizuj aplikację, aby je wyrównać."
 
+msgid "Newest first"
+msgstr "Od najnowszych"
+
 msgid "Next"
 msgstr "Dalej"
 
@@ -10179,6 +10188,9 @@ msgstr "offline"
 
 msgid "Offline"
 msgstr "Offline"
+
+msgid "Oldest first"
+msgstr "Od najstarszych"
 
 msgid "On"
 msgstr "Wł."
@@ -13348,6 +13360,9 @@ msgstr "Wybierz domyślną lokalizację worktree"
 msgid "Select Directory"
 msgstr "Wybierz katalog"
 
+msgid "Select email from {sender}"
+msgstr "Zaznacz wiadomość od {sender}"
+
 msgid "Select environment"
 msgstr "Wybierz środowisko"
 
@@ -13449,6 +13464,9 @@ msgstr "Wyślij odpowiedź"
 
 msgid "Send to agent"
 msgstr "Wyślij do agenta"
+
+msgid "Sender A–Z"
+msgstr "Nadawca A–Z"
 
 msgid "Sender name"
 msgstr "Nazwa nadawcy"
@@ -16022,8 +16040,14 @@ msgstr "Cofnięto publikację"
 msgid "Unpushed"
 msgstr "Niewypchnięte"
 
+msgid "Unread"
+msgstr "Nieprzeczytane"
+
 msgid "Unread count"
 msgstr "Liczba nieprzeczytanych"
+
+msgid "Unread first"
+msgstr "Najpierw nieprzeczytane"
 
 msgid "Unresolve"
 msgstr "Cofnij rozwiązanie"

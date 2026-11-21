@@ -649,6 +649,9 @@ msgstr "{behindCount, plural, one {Zaostává za main o # commit, je potřeba re
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {Změny · # soubor} few {Změny · # soubory} many {Změny · # souboru} other {Změny · # souborů}}"
 
+msgid "{checkedCount} selected"
+msgstr "Vybráno: {checkedCount}"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {Zavřen # port} few {Zavřeny # porty} many {Zavřeno # portu} other {Zavřeno # portů}}"
 
@@ -1896,6 +1899,9 @@ msgstr "Všechny doručené"
 
 msgid "All labels"
 msgstr "Všechny štítky"
+
+msgid "All mail"
+msgstr "Všechna pošta"
 
 msgid "All messages"
 msgstr "Všechny zprávy"
@@ -9386,6 +9392,9 @@ msgstr "Novější než tato aplikace"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "Novější než tato aplikace. Vše funguje; aktualizujte aplikaci, aby verze odpovídaly."
 
+msgid "Newest first"
+msgstr "Nejnovější první"
+
 msgid "Next"
 msgstr "Další"
 
@@ -10179,6 +10188,9 @@ msgstr "offline"
 
 msgid "Offline"
 msgstr "Offline"
+
+msgid "Oldest first"
+msgstr "Nejstarší první"
 
 msgid "On"
 msgstr "Zapnuto"
@@ -13348,6 +13360,9 @@ msgstr "Vyberte výchozí umístění worktree"
 msgid "Select Directory"
 msgstr "Vyberte adresář"
 
+msgid "Select email from {sender}"
+msgstr "Vybrat e-mail od {sender}"
+
 msgid "Select environment"
 msgstr "Vybrat prostředí"
 
@@ -13449,6 +13464,9 @@ msgstr "Odeslat odpověď"
 
 msgid "Send to agent"
 msgstr "Odeslat agentovi"
+
+msgid "Sender A–Z"
+msgstr "Odesílatel A–Z"
 
 msgid "Sender name"
 msgstr "Jméno odesílatele"
@@ -16022,8 +16040,14 @@ msgstr "Publikování zrušeno"
 msgid "Unpushed"
 msgstr "Neodesláno"
 
+msgid "Unread"
+msgstr "Nepřečtené"
+
 msgid "Unread count"
 msgstr "Počet nepřečtených"
+
+msgid "Unread first"
+msgstr "Nepřečtené první"
 
 msgid "Unresolve"
 msgstr "Zrušit vyřešení"

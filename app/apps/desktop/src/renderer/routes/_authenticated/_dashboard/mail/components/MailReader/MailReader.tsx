@@ -159,18 +159,39 @@ export function MailReader({ accounts }: { accounts: MailAccount[] }) {
 							label={t({ message: "Archive" })}
 							icon={LuArchive}
 							disabled={move.isPending}
-							onClick={() => move.mutate({ ...selected, to: "archive" })}
+							onClick={() =>
+								move.mutate({
+									accountId: selected.accountId,
+									folder: selected.folder,
+									uids: [selected.uid],
+									to: "archive",
+								})
+							}
 						/>
 						<MailActionButton
 							label={t({ message: "Delete" })}
 							icon={LuTrash2}
 							disabled={move.isPending}
-							onClick={() => move.mutate({ ...selected, to: "trash" })}
+							onClick={() =>
+								move.mutate({
+									accountId: selected.accountId,
+									folder: selected.folder,
+									uids: [selected.uid],
+									to: "trash",
+								})
+							}
 						/>
 						<MailActionButton
 							label={t({ message: "Mark as unread" })}
 							icon={LuMailOpen}
-							onClick={() => setSeen.mutate({ ...selected, seen: false })}
+							onClick={() =>
+								setSeen.mutate({
+									accountId: selected.accountId,
+									folder: selected.folder,
+									uids: [selected.uid],
+									seen: false,
+								})
+							}
 						/>
 					</div>
 				</div>

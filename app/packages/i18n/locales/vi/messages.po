@@ -649,6 +649,9 @@ msgstr "{behindCount, plural, one {Chậm hơn main # commit, cần rebase} othe
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {Thay đổi · # tệp} other {Thay đổi · # tệp}}"
 
+msgid "{checkedCount} selected"
+msgstr "Đã chọn {checkedCount}"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {Đã đóng # cổng} other {Đã đóng # cổng}}"
 
@@ -1896,6 +1899,9 @@ msgstr "Tất cả hộp thư đến"
 
 msgid "All labels"
 msgstr "Tất cả nhãn"
+
+msgid "All mail"
+msgstr "Tất cả thư"
 
 msgid "All messages"
 msgstr "Tất cả tin nhắn"
@@ -9386,6 +9392,9 @@ msgstr "Mới hơn ứng dụng này"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "Mới hơn ứng dụng này. Mọi thứ vẫn hoạt động; hãy cập nhật ứng dụng cho khớp."
 
+msgid "Newest first"
+msgstr "Mới nhất trước"
+
 msgid "Next"
 msgstr "Tiếp"
 
@@ -10179,6 +10188,9 @@ msgstr "ngoại tuyến"
 
 msgid "Offline"
 msgstr "Ngoại tuyến"
+
+msgid "Oldest first"
+msgstr "Cũ nhất trước"
 
 msgid "On"
 msgstr "Bật"
@@ -13348,6 +13360,9 @@ msgstr "Chọn vị trí worktree mặc định"
 msgid "Select Directory"
 msgstr "Chọn thư mục"
 
+msgid "Select email from {sender}"
+msgstr "Chọn thư từ {sender}"
+
 msgid "Select environment"
 msgstr "Chọn environment"
 
@@ -13449,6 +13464,9 @@ msgstr "Gửi trả lời"
 
 msgid "Send to agent"
 msgstr "Gửi cho agent"
+
+msgid "Sender A–Z"
+msgstr "Người gửi A–Z"
 
 msgid "Sender name"
 msgstr "Tên người gửi"
@@ -16022,8 +16040,14 @@ msgstr "Đã hủy xuất bản"
 msgid "Unpushed"
 msgstr "Chưa push"
 
+msgid "Unread"
+msgstr "Chưa đọc"
+
 msgid "Unread count"
 msgstr "Số chưa đọc"
+
+msgid "Unread first"
+msgstr "Chưa đọc trước"
 
 msgid "Unresolve"
 msgstr "Bỏ giải quyết"

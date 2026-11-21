@@ -649,6 +649,9 @@ msgstr "{behindCount, plural, one {# commit por detrás de main, necesita rebase
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {Cambios · # archivo} other {Cambios · # archivos}}"
 
+msgid "{checkedCount} selected"
+msgstr "{checkedCount} seleccionados"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {# puerto cerrado} other {# puertos cerrados}}"
 
@@ -1896,6 +1899,9 @@ msgstr "Todas las bandejas de entrada"
 
 msgid "All labels"
 msgstr "Todas las etiquetas"
+
+msgid "All mail"
+msgstr "Todo el correo"
 
 msgid "All messages"
 msgstr "Todos los mensajes"
@@ -9386,6 +9392,9 @@ msgstr "Más reciente que esta app"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "Más reciente que esta app. Todo funciona; actualiza la app para igualarlo."
 
+msgid "Newest first"
+msgstr "Más recientes primero"
+
 msgid "Next"
 msgstr "Siguiente"
 
@@ -10179,6 +10188,9 @@ msgstr "sin conexión"
 
 msgid "Offline"
 msgstr "Sin conexión"
+
+msgid "Oldest first"
+msgstr "Más antiguos primero"
 
 msgid "On"
 msgstr "Activado"
@@ -13348,6 +13360,9 @@ msgstr "Seleccionar la ubicación predeterminada del worktree"
 msgid "Select Directory"
 msgstr "Seleccionar directorio"
 
+msgid "Select email from {sender}"
+msgstr "Seleccionar correo de {sender}"
+
 msgid "Select environment"
 msgstr "Seleccionar entorno"
 
@@ -13449,6 +13464,9 @@ msgstr "Enviar la respuesta"
 
 msgid "Send to agent"
 msgstr "Enviar al agente"
+
+msgid "Sender A–Z"
+msgstr "Remitente A–Z"
 
 msgid "Sender name"
 msgstr "Nombre del remitente"
@@ -16022,8 +16040,14 @@ msgstr "Despublicada"
 msgid "Unpushed"
 msgstr "Sin push"
 
+msgid "Unread"
+msgstr "No leídos"
+
 msgid "Unread count"
 msgstr "Número de no leídos"
+
+msgid "Unread first"
+msgstr "No leídos primero"
 
 msgid "Unresolve"
 msgstr "Reabrir"

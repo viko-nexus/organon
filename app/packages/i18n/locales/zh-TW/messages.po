@@ -649,6 +649,9 @@ msgstr "{behindCount, plural, one {落後main #個提交，需要變基} other {
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {更改 · # 個檔案} other {更改 · # 個檔案}}"
 
+msgid "{checkedCount} selected"
+msgstr "已選取 {checkedCount} 封"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {已關閉#個埠} other {已關閉#個埠}}"
 
@@ -1896,6 +1899,9 @@ msgstr "所有收件匣"
 
 msgid "All labels"
 msgstr "所有標籤"
+
+msgid "All mail"
+msgstr "所有郵件"
 
 msgid "All messages"
 msgstr "所有訊息"
@@ -9386,6 +9392,9 @@ msgstr "比此應用程式新"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "比此應用程式新。一切正常；請更新應用程式以匹配。"
 
+msgid "Newest first"
+msgstr "最新的在前"
+
 msgid "Next"
 msgstr "下一頁"
 
@@ -10179,6 +10188,9 @@ msgstr "離線"
 
 msgid "Offline"
 msgstr "離線"
+
+msgid "Oldest first"
+msgstr "最舊的在前"
 
 msgid "On"
 msgstr "開啟"
@@ -13348,6 +13360,9 @@ msgstr "選擇預設worktree位置"
 msgid "Select Directory"
 msgstr "選擇目錄"
 
+msgid "Select email from {sender}"
+msgstr "選取來自 {sender} 的郵件"
+
 msgid "Select environment"
 msgstr "選擇環境"
 
@@ -13449,6 +13464,9 @@ msgstr "傳送回覆"
 
 msgid "Send to agent"
 msgstr "傳送給代理程式"
+
+msgid "Sender A–Z"
+msgstr "寄件人 A–Z"
 
 msgid "Sender name"
 msgstr "寄件人名稱"
@@ -16022,8 +16040,14 @@ msgstr "已取消發佈"
 msgid "Unpushed"
 msgstr "未推送"
 
+msgid "Unread"
+msgstr "未讀"
+
 msgid "Unread count"
 msgstr "未讀數"
+
+msgid "Unread first"
+msgstr "未讀的在前"
 
 msgid "Unresolve"
 msgstr "取消解決"

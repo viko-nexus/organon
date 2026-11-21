@@ -649,6 +649,9 @@ msgstr "{behindCount, plural, one {main보다 커밋 #개 뒤처짐, 리베이�
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {변경 · 파일 #개} other {변경 · 파일 #개}}"
 
+msgid "{checkedCount} selected"
+msgstr "{checkedCount}개 선택됨"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {포트 #개를 닫았습니다} other {포트 #개를 닫았습니다}}"
 
@@ -1896,6 +1899,9 @@ msgstr "모든 받은편지함"
 
 msgid "All labels"
 msgstr "모든 레이블"
+
+msgid "All mail"
+msgstr "모든 메일"
 
 msgid "All messages"
 msgstr "모든 메시지"
@@ -9386,6 +9392,9 @@ msgstr "이 앱보다 최신"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "이 앱보다 최신입니다. 모두 정상 작동하며, 앱을 업데이트하여 맞춰 주세요."
 
+msgid "Newest first"
+msgstr "최신순"
+
 msgid "Next"
 msgstr "다음"
 
@@ -10179,6 +10188,9 @@ msgstr "오프라인"
 
 msgid "Offline"
 msgstr "오프라인"
+
+msgid "Oldest first"
+msgstr "오래된 순"
 
 msgid "On"
 msgstr "켬"
@@ -13348,6 +13360,9 @@ msgstr "기본 worktree 위치 선택"
 msgid "Select Directory"
 msgstr "디렉터리 선택"
 
+msgid "Select email from {sender}"
+msgstr "{sender}의 이메일 선택"
+
 msgid "Select environment"
 msgstr "환경 선택"
 
@@ -13449,6 +13464,9 @@ msgstr "답글 보내기"
 
 msgid "Send to agent"
 msgstr "에이전트에 보내기"
+
+msgid "Sender A–Z"
+msgstr "보낸 사람 A–Z"
 
 msgid "Sender name"
 msgstr "보낸 사람 이름"
@@ -16022,8 +16040,14 @@ msgstr "게시 취소됨"
 msgid "Unpushed"
 msgstr "푸시 안 됨"
 
+msgid "Unread"
+msgstr "읽지 않음"
+
 msgid "Unread count"
 msgstr "읽지 않은 수"
+
+msgid "Unread first"
+msgstr "읽지 않은 메일 먼저"
 
 msgid "Unresolve"
 msgstr "해결 취소"

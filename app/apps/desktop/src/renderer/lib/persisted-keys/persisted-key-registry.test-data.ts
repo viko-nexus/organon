@@ -179,6 +179,10 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["pull-requests-split-view-state"],
 	],
 	[
+		"src/renderer/routes/_authenticated/_dashboard/mail/stores/mailLayoutStore/mailLayoutStore.ts",
+		["mail-layout"],
+	],
+	[
 		"src/renderer/components/PostHogUserIdentifier/PostHogUserIdentifier.tsx",
 		["active_organization_id"],
 	],

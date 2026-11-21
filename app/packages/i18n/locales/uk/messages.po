@@ -643,6 +643,9 @@ msgstr "{behindCount, plural, one {Відстає від main на # коміт,
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {Зміни · # файл} few {Зміни · # файли} many {Зміни · # файлів} other {Зміни · # файлу}}"
 
+msgid "{checkedCount} selected"
+msgstr "Вибрано: {checkedCount}"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {Закрито # порт} few {Закрито # порти} many {Закрито # портів} other {Закрито # порту}}"
 
@@ -1890,6 +1893,9 @@ msgstr "Усі вхідні"
 
 msgid "All labels"
 msgstr "Усі мітки"
+
+msgid "All mail"
+msgstr "Усі листи"
 
 msgid "All messages"
 msgstr "Усі повідомлення"
@@ -9380,6 +9386,9 @@ msgstr "Новіша за цей застосунок"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "Новіша за цей застосунок. Усе працює; оновіть застосунок до відповідної версії."
 
+msgid "Newest first"
+msgstr "Спочатку нові"
+
 msgid "Next"
 msgstr "Далі"
 
@@ -10173,6 +10182,9 @@ msgstr "офлайн"
 
 msgid "Offline"
 msgstr "Офлайн"
+
+msgid "Oldest first"
+msgstr "Спочатку старі"
 
 msgid "On"
 msgstr "Увімкнено"
@@ -13342,6 +13354,9 @@ msgstr "Виберіть розташування worktree за замовчув
 msgid "Select Directory"
 msgstr "Виберіть папку"
 
+msgid "Select email from {sender}"
+msgstr "Вибрати лист від {sender}"
+
 msgid "Select environment"
 msgstr "Виберіть середовище"
 
@@ -13443,6 +13458,9 @@ msgstr "Надіслати відповідь"
 
 msgid "Send to agent"
 msgstr "Надіслати агенту"
+
+msgid "Sender A–Z"
+msgstr "Відправник А–Я"
 
 msgid "Sender name"
 msgstr "Ім'я відправника"
@@ -16016,8 +16034,14 @@ msgstr "Знято з публікації"
 msgid "Unpushed"
 msgstr "Незапушено"
 
+msgid "Unread"
+msgstr "Непрочитані"
+
 msgid "Unread count"
 msgstr "Кількість непрочитаних"
+
+msgid "Unread first"
+msgstr "Спочатку непрочитані"
 
 msgid "Unresolve"
 msgstr "Позначити як невирішене"

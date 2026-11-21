@@ -19,7 +19,7 @@ export function MailFolderList({
 	return (
 		<nav
 			aria-label={t({ message: "Mail folders" })}
-			className="w-56 shrink-0 overflow-y-auto border-r border-border p-2"
+			className="h-full overflow-y-auto p-2"
 		>
 			<MailFolderButton
 				label={t({ message: "All inboxes" })}

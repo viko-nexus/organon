@@ -649,6 +649,9 @@ msgstr "{behindCount, plural, one {Behind main by # commit, needs rebase} other 
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 
+msgid "{checkedCount} selected"
+msgstr "{checkedCount} selected"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 
@@ -1896,6 +1899,9 @@ msgstr "All inboxes"
 
 msgid "All labels"
 msgstr "All labels"
+
+msgid "All mail"
+msgstr "All mail"
 
 msgid "All messages"
 msgstr "All messages"
@@ -9386,6 +9392,9 @@ msgstr "Newer than this app"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "Newer than this app. Everything works; update the app to match."
 
+msgid "Newest first"
+msgstr "Newest first"
+
 msgid "Next"
 msgstr "Next"
 
@@ -10179,6 +10188,9 @@ msgstr "offline"
 
 msgid "Offline"
 msgstr "Offline"
+
+msgid "Oldest first"
+msgstr "Oldest first"
 
 msgid "On"
 msgstr "On"
@@ -13348,6 +13360,9 @@ msgstr "Select default worktree location"
 msgid "Select Directory"
 msgstr "Select Directory"
 
+msgid "Select email from {sender}"
+msgstr "Select email from {sender}"
+
 msgid "Select environment"
 msgstr "Select environment"
 
@@ -13449,6 +13464,9 @@ msgstr "Send reply"
 
 msgid "Send to agent"
 msgstr "Send to agent"
+
+msgid "Sender A–Z"
+msgstr "Sender A–Z"
 
 msgid "Sender name"
 msgstr "Sender name"
@@ -16022,8 +16040,14 @@ msgstr "Unpublished"
 msgid "Unpushed"
 msgstr "Unpushed"
 
+msgid "Unread"
+msgstr "Unread"
+
 msgid "Unread count"
 msgstr "Unread count"
+
+msgid "Unread first"
+msgstr "Unread first"
 
 msgid "Unresolve"
 msgstr "Unresolve"

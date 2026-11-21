@@ -28,6 +28,8 @@ import {
 } from "./mail-mappers";
 
 export const MAIL_LIST_LIMIT = 50;
+/** "Load more" stops here, so one list never fetches a whole mailbox. */
+export const MAIL_MAX_LIST = 500;
 const COMMAND_IDLE_MS = 2 * 60_000;
 const RECONNECT_MIN_MS = 30_000;
 const RECONNECT_MAX_MS = 5 * 60_000;
@@ -430,54 +432,72 @@ export function createMailService(deps: MailServiceDeps) {
 				.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
 		},
 
+		/** The newest `limit` emails of a folder, optionally only unread, starred or matching a search. */
 		async messages(
 			accountId: string,
 			folder: string,
-			query?: string,
-		): Promise<MailSummary[]> {
+			options: {
+				query?: string;
+				filter?: "all" | "unread" | "flagged";
+				limit?: number;
+			} = {},
+		): Promise<{ messages: MailSummary[]; hasMore: boolean }> {
 			const target = account(accountId);
+			const limit = Math.min(
+				Math.max(options.limit ?? MAIL_LIST_LIMIT, 1),
+				MAIL_MAX_LIST,
+			);
+			const query = options.query?.trim();
+			const filter = options.filter ?? "all";
+			const fields = {
+				uid: true,
+				envelope: true,
+				flags: true,
+				internalDate: true,
+			};
 			return withMailbox(accountId, folder, async (client) => {
 				let fetched: FetchedMessage[];
-				if (query?.trim()) {
-					const search =
-						target.provider === "gmail"
-							? { gmraw: query.trim() }
-							: {
-									or: [
-										{ subject: query.trim() },
-										{ from: query.trim() },
-										{ to: query.trim() },
-										{ body: query.trim() },
-									],
-								};
-					const uids = await client.search(search, { uid: true });
-					const latest = (Array.isArray(uids) ? uids : []).slice(
-						-MAIL_LIST_LIMIT,
-					);
+				let hasMore: boolean;
+				if (!query && filter === "all") {
+					const exists = client.mailbox ? client.mailbox.exists : 0;
+					if (exists === 0) return { messages: [], hasMore: false };
+					fetched = (await client.fetchAll(
+						`${Math.max(1, exists - limit + 1)}:*`,
+						fields,
+					)) as FetchedMessage[];
+					hasMore = exists > limit;
+				} else {
+					const criteria: Record<string, unknown> = {};
+					if (filter === "unread") criteria.seen = false;
+					if (filter === "flagged") criteria.flagged = true;
+					if (query) {
+						if (target.provider === "gmail") criteria.gmraw = query;
+						else
+							criteria.or = [
+								{ subject: query },
+								{ from: query },
+								{ to: query },
+								{ body: query },
+							];
+					}
+					if (Object.keys(criteria).length === 0) criteria.all = true;
+					const found = await client.search(criteria, { uid: true });
+					const uids = Array.isArray(found) ? found : [];
+					const latest = uids.slice(-limit);
+					hasMore = uids.length > limit;
 					fetched =
 						latest.length === 0
 							? []
-							: ((await client.fetchAll(
-									latest.join(","),
-									{
-										uid: true,
-										envelope: true,
-										flags: true,
-										internalDate: true,
-									},
-									{ uid: true },
-								)) as FetchedMessage[]);
-				} else {
-					const exists = client.mailbox ? client.mailbox.exists : 0;
-					if (exists === 0) return [];
-					fetched = (await client.fetchAll(
-						`${Math.max(1, exists - MAIL_LIST_LIMIT + 1)}:*`,
-						{ uid: true, envelope: true, flags: true, internalDate: true },
-					)) as FetchedMessage[];
+							: ((await client.fetchAll(latest.join(","), fields, {
+									uid: true,
+								})) as FetchedMessage[]);
 				}
-				return fetched
-					.map((message) => toMailSummary(accountId, folder, message))
-					.sort((a, b) => b.uid - a.uid);
+				return {
+					messages: fetched
+						.map((message) => toMailSummary(accountId, folder, message))
+						.sort((a, b) => b.uid - a.uid),
+					hasMore,
+				};
 			});
 		},
 
@@ -486,16 +506,16 @@ export function createMailService(deps: MailServiceDeps) {
 		async setSeen(
 			accountId: string,
 			folder: string,
-			uid: number,
+			uids: number[],
 			seen: boolean,
 		) {
+			const range = uids.join(",");
 			await withMailbox(accountId, folder, async (client) => {
-				if (seen)
-					await client.messageFlagsAdd(String(uid), ["\\Seen"], { uid: true });
-				else
-					await client.messageFlagsRemove(String(uid), ["\\Seen"], {
-						uid: true,
-					});
+				if (seen) {
+					await client.messageFlagsAdd(range, ["\\Seen"], { uid: true });
+				} else {
+					await client.messageFlagsRemove(range, ["\\Seen"], { uid: true });
+				}
 			});
 			emit({ type: "changed", accountId, folder });
 		},
@@ -503,9 +523,10 @@ export function createMailService(deps: MailServiceDeps) {
 		async move(
 			accountId: string,
 			folder: string,
-			uid: number,
+			uids: number[],
 			to: "archive" | "trash",
 		): Promise<void> {
+			const range = uids.join(",");
 			const target = account(accountId);
 			const folders = await listFolders(accountId);
 			const destination =
@@ -514,9 +535,9 @@ export function createMailService(deps: MailServiceDeps) {
 					: trashFolder(folders);
 			await withMailbox(accountId, folder, async (client) => {
 				if (destination && destination !== folder) {
-					await client.messageMove(String(uid), destination, { uid: true });
+					await client.messageMove(range, destination, { uid: true });
 				} else if (to === "trash") {
-					await client.messageDelete(String(uid), { uid: true });
+					await client.messageDelete(range, { uid: true });
 				} else {
 					throw new MailError("missing", "This account has no archive folder");
 				}

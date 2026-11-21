@@ -649,6 +649,9 @@ msgstr "{behindCount, plural, one {main dalının # commit gerisinde, rebase ger
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {Değişiklikler · # dosya} other {Değişiklikler · # dosya}}"
 
+msgid "{checkedCount} selected"
+msgstr "{checkedCount} seçildi"
+
 msgid "{closedCount, plural, one {Closed # port} other {Closed # ports}}"
 msgstr "{closedCount, plural, one {# port kapatıldı} other {# port kapatıldı}}"
 
@@ -1896,6 +1899,9 @@ msgstr "Tüm gelen kutuları"
 
 msgid "All labels"
 msgstr "Tüm etiketler"
+
+msgid "All mail"
+msgstr "Tüm postalar"
 
 msgid "All messages"
 msgstr "Tüm mesajlar"
@@ -9386,6 +9392,9 @@ msgstr "Bu uygulamadan daha yeni"
 msgid "Newer than this app. Everything works; update the app to match."
 msgstr "Bu uygulamadan daha yeni. Her şey çalışıyor; eşitlemek için uygulamayı güncelleyin."
 
+msgid "Newest first"
+msgstr "Önce en yeni"
+
 msgid "Next"
 msgstr "Sonraki"
 
@@ -10179,6 +10188,9 @@ msgstr "çevrimdışı"
 
 msgid "Offline"
 msgstr "Çevrimdışı"
+
+msgid "Oldest first"
+msgstr "Önce en eski"
 
 msgid "On"
 msgstr "Açık"
@@ -13348,6 +13360,9 @@ msgstr "Varsayılan worktree konumunu seçin"
 msgid "Select Directory"
 msgstr "Dizin seçin"
 
+msgid "Select email from {sender}"
+msgstr "{sender} gönderen e-postayı seç"
+
 msgid "Select environment"
 msgstr "Ortam seç"
 
@@ -13449,6 +13464,9 @@ msgstr "Yanıt gönder"
 
 msgid "Send to agent"
 msgstr "Ajana gönder"
+
+msgid "Sender A–Z"
+msgstr "Gönderen A–Z"
 
 msgid "Sender name"
 msgstr "Gönderen adı"
@@ -16022,8 +16040,14 @@ msgstr "Yayından kaldırıldı"
 msgid "Unpushed"
 msgstr "Push edilmemiş"
 
+msgid "Unread"
+msgstr "Okunmamış"
+
 msgid "Unread count"
 msgstr "Okunmamış sayısı"
+
+msgid "Unread first"
+msgstr "Önce okunmamış"
 
 msgid "Unresolve"
 msgstr "Çözümü geri al"

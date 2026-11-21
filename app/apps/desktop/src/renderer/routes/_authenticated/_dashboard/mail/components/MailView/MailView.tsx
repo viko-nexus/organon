@@ -7,7 +7,13 @@ import { MailAccountDialog } from "renderer/components/MailAccountDialog";
 import { useMailSettings } from "renderer/hooks/useMailSettings";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
+import { ResizablePanel } from "renderer/screens/main/components/ResizablePanel";
 import { EMPTY_DRAFT, useMailUiStore } from "renderer/stores/mail-ui";
+import {
+	MAIL_FOLDERS_WIDTH,
+	MAIL_LIST_WIDTH,
+	useMailLayoutStore,
+} from "../../stores/mailLayoutStore";
 import { MailComposeDialog } from "../MailComposeDialog";
 import { MailEmptyState } from "../MailEmptyState";
 import { MailFolderList } from "../MailFolderList";
@@ -28,6 +34,10 @@ export function MailView({
 	const [isAdding, setIsAdding] = useState(false);
 	const compose = useMailUiStore((state) => state.compose);
 	const accounts = settings.accounts;
+	const foldersWidth = useMailLayoutStore((state) => state.foldersWidth);
+	const listWidth = useMailLayoutStore((state) => state.listWidth);
+	const setFoldersWidth = useMailLayoutStore((state) => state.setFoldersWidth);
+	const setListWidth = useMailLayoutStore((state) => state.setListWidth);
 	const knownAccount = accounts.some((account) => account.id === accountId)
 		? accountId
 		: null;
@@ -82,17 +92,39 @@ export function MailView({
 				<MailEmptyState onAdd={() => setIsAdding(true)} />
 			) : (
 				<div className="flex min-h-0 flex-1 border-t border-border">
-					<MailFolderList
-						accounts={accounts}
-						selected={{ accountId: knownAccount, folder }}
-						onSelect={selectBox}
-					/>
-					<MailMessageList
-						key={`${knownAccount ?? "all"}:${folder}`}
-						accounts={accounts}
-						accountId={knownAccount}
-						folder={knownAccount ? folder : "INBOX"}
-					/>
+					<ResizablePanel
+						width={foldersWidth}
+						onWidthChange={setFoldersWidth}
+						minWidth={MAIL_FOLDERS_WIDTH.min}
+						maxWidth={MAIL_FOLDERS_WIDTH.max}
+						handleSide="right"
+						onDoubleClickHandle={() =>
+							setFoldersWidth(MAIL_FOLDERS_WIDTH.default)
+						}
+						className="border-r border-border"
+					>
+						<MailFolderList
+							accounts={accounts}
+							selected={{ accountId: knownAccount, folder }}
+							onSelect={selectBox}
+						/>
+					</ResizablePanel>
+					<ResizablePanel
+						width={listWidth}
+						onWidthChange={setListWidth}
+						minWidth={MAIL_LIST_WIDTH.min}
+						maxWidth={MAIL_LIST_WIDTH.max}
+						handleSide="right"
+						onDoubleClickHandle={() => setListWidth(MAIL_LIST_WIDTH.default)}
+						className="border-r border-border"
+					>
+						<MailMessageList
+							key={`${knownAccount ?? "all"}:${folder}`}
+							accounts={accounts}
+							accountId={knownAccount}
+							folder={knownAccount ? folder : "INBOX"}
+						/>
+					</ResizablePanel>
 					<MailReader accounts={accounts} />
 				</div>
 			)}
