@@ -5068,6 +5068,9 @@ msgstr "Автор: {0}"
 msgid "Credentials stay on the server"
 msgstr "Облікові дані залишаються на сервері"
 
+msgid "critical"
+msgstr "критично"
+
 msgid "Critical"
 msgstr "Критично"
 
@@ -5642,6 +5645,12 @@ msgstr "Знаходьте dev-сервери у вашій мережі та п
 
 msgid "Disk"
 msgstr "Диск"
+
+msgid "Disk {name} at {percent}% ({level})"
+msgstr "Диск {name}: {percent}% ({level})"
+
+msgid "Disk {name} back to {percent}%"
+msgstr "Диск {name} знову {percent}%"
 
 msgid "Disk version"
 msgstr "Версія на диску"
@@ -11968,6 +11977,12 @@ msgstr "Цитований лист, додається під вашим пов
 msgid "RAM"
 msgstr "ОЗП"
 
+msgid "RAM at {percent}% ({level})"
+msgstr "ОЗП: {percent}% ({level})"
+
+msgid "RAM back to {percent}%"
+msgstr "ОЗП знову {percent}%"
+
 msgid "Random icon"
 msgstr "Випадковий значок"
 
@@ -16830,6 +16845,9 @@ msgstr "Пробудження робочого простору"
 
 msgid "Warn before closing a running terminal"
 msgstr "Попереджати перед закриттям запущеного термінала"
+
+msgid "warning"
+msgstr "попередження"
 
 msgid "Warning"
 msgstr "Попередження"

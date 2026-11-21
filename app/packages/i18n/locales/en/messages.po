@@ -5074,6 +5074,9 @@ msgstr "Creator is {0}"
 msgid "Credentials stay on the server"
 msgstr "Credentials stay on the server"
 
+msgid "critical"
+msgstr "critical"
+
 msgid "Critical"
 msgstr "Critical"
 
@@ -5648,6 +5651,12 @@ msgstr "Discover and connect to development servers on your network."
 
 msgid "Disk"
 msgstr "Disk"
+
+msgid "Disk {name} at {percent}% ({level})"
+msgstr "Disk {name} at {percent}% ({level})"
+
+msgid "Disk {name} back to {percent}%"
+msgstr "Disk {name} back to {percent}%"
 
 msgid "Disk version"
 msgstr "Disk version"
@@ -11974,6 +11983,12 @@ msgstr "Quoted email, added below your message"
 msgid "RAM"
 msgstr "RAM"
 
+msgid "RAM at {percent}% ({level})"
+msgstr "RAM at {percent}% ({level})"
+
+msgid "RAM back to {percent}%"
+msgstr "RAM back to {percent}%"
+
 msgid "Random icon"
 msgstr "Random icon"
 
@@ -16836,6 +16851,9 @@ msgstr "Waking up workspace"
 
 msgid "Warn before closing a running terminal"
 msgstr "Warn before closing a running terminal"
+
+msgid "warning"
+msgstr "warning"
 
 msgid "Warning"
 msgstr "Warning"

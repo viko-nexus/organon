@@ -5074,6 +5074,9 @@ msgstr "Créateur : {0}"
 msgid "Credentials stay on the server"
 msgstr "Les identifiants restent sur le serveur"
 
+msgid "critical"
+msgstr "critique"
+
 msgid "Critical"
 msgstr "Critique"
 
@@ -5648,6 +5651,12 @@ msgstr "Découvrir les serveurs de développement de votre réseau et s'y connec
 
 msgid "Disk"
 msgstr "Disque"
+
+msgid "Disk {name} at {percent}% ({level})"
+msgstr "Disque {name} à {percent} % ({level})"
+
+msgid "Disk {name} back to {percent}%"
+msgstr "Disque {name} revenu à {percent} %"
 
 msgid "Disk version"
 msgstr "Version sur le disque"
@@ -11974,6 +11983,12 @@ msgstr "E-mail cité, ajouté sous votre message"
 msgid "RAM"
 msgstr "RAM"
 
+msgid "RAM at {percent}% ({level})"
+msgstr "RAM à {percent} % ({level})"
+
+msgid "RAM back to {percent}%"
+msgstr "RAM revenue à {percent} %"
+
 msgid "Random icon"
 msgstr "Icône aléatoire"
 
@@ -16836,6 +16851,9 @@ msgstr "Réveil de l’espace de travail"
 
 msgid "Warn before closing a running terminal"
 msgstr "Avertir avant de fermer un terminal en cours d'exécution"
+
+msgid "warning"
+msgstr "avertissement"
 
 msgid "Warning"
 msgstr "Avertissement"

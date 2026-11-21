@@ -135,6 +135,22 @@ function alertText(alert: ServerAlert): string {
 			const { name, detail } = alert;
 			return i18n._(msg({ message: `${name} is ${detail}` }));
 		}
+		case "usage_high": {
+			const { name, percent } = alert;
+			const level =
+				alert.level === "critical"
+					? i18n._(msg({ message: "critical" }))
+					: i18n._(msg({ message: "warning" }));
+			return name === "RAM"
+				? i18n._(msg({ message: `RAM at ${percent}% (${level})` }))
+				: i18n._(msg({ message: `Disk ${name} at ${percent}% (${level})` }));
+		}
+		case "usage_ok": {
+			const { name, percent } = alert;
+			return name === "RAM"
+				? i18n._(msg({ message: `RAM back to ${percent}%` }))
+				: i18n._(msg({ message: `Disk ${name} back to ${percent}%` }));
+		}
 		case "web_up": {
 			const { name } = alert;
 			return i18n._(msg({ message: `${name} is running again` }));

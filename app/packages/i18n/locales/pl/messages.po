@@ -5074,6 +5074,9 @@ msgstr "Autor: {0}"
 msgid "Credentials stay on the server"
 msgstr "Poświadczenia pozostają na serwerze"
 
+msgid "critical"
+msgstr "krytyczny"
+
 msgid "Critical"
 msgstr "Krytyczny"
 
@@ -5648,6 +5651,12 @@ msgstr "Wykrywanie serwerów deweloperskich w sieci i łączenie się z nimi."
 
 msgid "Disk"
 msgstr "Dysk"
+
+msgid "Disk {name} at {percent}% ({level})"
+msgstr "Dysk {name}: {percent}% ({level})"
+
+msgid "Disk {name} back to {percent}%"
+msgstr "Dysk {name} wrócił do {percent}%"
 
 msgid "Disk version"
 msgstr "Wersja na dysku"
@@ -11974,6 +11983,12 @@ msgstr "Cytowana wiadomość, dodana pod Twoją treścią"
 msgid "RAM"
 msgstr "RAM"
 
+msgid "RAM at {percent}% ({level})"
+msgstr "RAM: {percent}% ({level})"
+
+msgid "RAM back to {percent}%"
+msgstr "RAM wróciła do {percent}%"
+
 msgid "Random icon"
 msgstr "Losowa ikona"
 
@@ -16836,6 +16851,9 @@ msgstr "Wybudzanie obszaru roboczego"
 
 msgid "Warn before closing a running terminal"
 msgstr "Ostrzegaj przed zamknięciem działającego terminala"
+
+msgid "warning"
+msgstr "ostrzeżenie"
 
 msgid "Warning"
 msgstr "Ostrzeżenie"

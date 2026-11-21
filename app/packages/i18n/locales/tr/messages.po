@@ -5074,6 +5074,9 @@ msgstr "Oluşturan: {0}"
 msgid "Credentials stay on the server"
 msgstr "Kimlik bilgileri sunucuda kalır"
 
+msgid "critical"
+msgstr "kritik"
+
 msgid "Critical"
 msgstr "Kritik"
 
@@ -5648,6 +5651,12 @@ msgstr "Ağınızdaki geliştirme sunucularını bulun ve bağlanın."
 
 msgid "Disk"
 msgstr "Disk"
+
+msgid "Disk {name} at {percent}% ({level})"
+msgstr "Disk {name} %{percent} ({level})"
+
+msgid "Disk {name} back to {percent}%"
+msgstr "Disk {name} yeniden %{percent}"
 
 msgid "Disk version"
 msgstr "Diskteki sürüm"
@@ -11974,6 +11983,12 @@ msgstr "Alıntılanan e-posta, mesajınızın altına eklenir"
 msgid "RAM"
 msgstr "RAM"
 
+msgid "RAM at {percent}% ({level})"
+msgstr "RAM %{percent} ({level})"
+
+msgid "RAM back to {percent}%"
+msgstr "RAM yeniden %{percent}"
+
 msgid "Random icon"
 msgstr "Rastgele simge"
 
@@ -16836,6 +16851,9 @@ msgstr "Çalışma alanı uyandırılıyor"
 
 msgid "Warn before closing a running terminal"
 msgstr "Çalışan bir terminali kapatmadan önce uyar"
+
+msgid "warning"
+msgstr "uyarı"
 
 msgid "Warning"
 msgstr "Uyarı"

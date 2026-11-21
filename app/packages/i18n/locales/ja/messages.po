@@ -5074,6 +5074,9 @@ msgstr "作成者: {0}"
 msgid "Credentials stay on the server"
 msgstr "認証情報はサーバー上に保持されます"
 
+msgid "critical"
+msgstr "重大"
+
 msgid "Critical"
 msgstr "重大"
 
@@ -5648,6 +5651,12 @@ msgstr "ネットワーク上の開発サーバーを検出して接続します
 
 msgid "Disk"
 msgstr "ディスク"
+
+msgid "Disk {name} at {percent}% ({level})"
+msgstr "ディスク {name} が {percent}% ({level})"
+
+msgid "Disk {name} back to {percent}%"
+msgstr "ディスク {name} は {percent}% に戻りました"
 
 msgid "Disk version"
 msgstr "ディスク上のバージョン"
@@ -11974,6 +11983,12 @@ msgstr "引用するメール（本文の下に追加されます）"
 msgid "RAM"
 msgstr "RAM"
 
+msgid "RAM at {percent}% ({level})"
+msgstr "RAM が {percent}% ({level})"
+
+msgid "RAM back to {percent}%"
+msgstr "RAM は {percent}% に戻りました"
+
 msgid "Random icon"
 msgstr "ランダムなアイコン"
 
@@ -16836,6 +16851,9 @@ msgstr "ワークスペースを起動中"
 
 msgid "Warn before closing a running terminal"
 msgstr "実行中のターミナルを閉じる前に警告"
+
+msgid "warning"
+msgstr "警告"
 
 msgid "Warning"
 msgstr "警告"

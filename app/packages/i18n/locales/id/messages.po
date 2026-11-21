@@ -5074,6 +5074,9 @@ msgstr "Pembuat: {0}"
 msgid "Credentials stay on the server"
 msgstr "Kredensial tetap di server"
 
+msgid "critical"
+msgstr "kritis"
+
 msgid "Critical"
 msgstr "Kritis"
 
@@ -5648,6 +5651,12 @@ msgstr "Menemukan dan terhubung ke server pengembangan di jaringan Anda."
 
 msgid "Disk"
 msgstr "Disk"
+
+msgid "Disk {name} at {percent}% ({level})"
+msgstr "Disk {name} {percent}% ({level})"
+
+msgid "Disk {name} back to {percent}%"
+msgstr "Disk {name} kembali ke {percent}%"
 
 msgid "Disk version"
 msgstr "Versi di disk"
@@ -11974,6 +11983,12 @@ msgstr "Email yang dikutip, ditambahkan di bawah pesan Anda"
 msgid "RAM"
 msgstr "RAM"
 
+msgid "RAM at {percent}% ({level})"
+msgstr "RAM {percent}% ({level})"
+
+msgid "RAM back to {percent}%"
+msgstr "RAM kembali ke {percent}%"
+
 msgid "Random icon"
 msgstr "Ikon acak"
 
@@ -16836,6 +16851,9 @@ msgstr "Membangunkan workspace"
 
 msgid "Warn before closing a running terminal"
 msgstr "Peringatkan sebelum menutup terminal yang sedang berjalan"
+
+msgid "warning"
+msgstr "peringatan"
 
 msgid "Warning"
 msgstr "Warning"

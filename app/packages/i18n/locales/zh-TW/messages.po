@@ -5074,6 +5074,9 @@ msgstr "建立者：{0}"
 msgid "Credentials stay on the server"
 msgstr "憑證保留在伺服器上"
 
+msgid "critical"
+msgstr "嚴重"
+
 msgid "Critical"
 msgstr "嚴重"
 
@@ -5648,6 +5651,12 @@ msgstr "發現並連線你網路中的開發伺服器。"
 
 msgid "Disk"
 msgstr "磁碟"
+
+msgid "Disk {name} at {percent}% ({level})"
+msgstr "磁碟 {name} 已達 {percent}%（{level}）"
+
+msgid "Disk {name} back to {percent}%"
+msgstr "磁碟 {name} 已回落到 {percent}%"
 
 msgid "Disk version"
 msgstr "磁碟版本"
@@ -11974,6 +11983,12 @@ msgstr "引用的郵件，將加在你的訊息下方"
 msgid "RAM"
 msgstr "記憶體"
 
+msgid "RAM at {percent}% ({level})"
+msgstr "記憶體已達 {percent}%（{level}）"
+
+msgid "RAM back to {percent}%"
+msgstr "記憶體已回落到 {percent}%"
+
 msgid "Random icon"
 msgstr "隨機圖示"
 
@@ -16836,6 +16851,9 @@ msgstr "正在喚醒工作區"
 
 msgid "Warn before closing a running terminal"
 msgstr "關閉正在執行的終端機前發出警告"
+
+msgid "warning"
+msgstr "警告"
 
 msgid "Warning"
 msgstr "警告"

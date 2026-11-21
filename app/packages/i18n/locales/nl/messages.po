@@ -5074,6 +5074,9 @@ msgstr "Maker: {0}"
 msgid "Credentials stay on the server"
 msgstr "Inloggegevens blijven op de server"
 
+msgid "critical"
+msgstr "kritiek"
+
 msgid "Critical"
 msgstr "Kritiek"
 
@@ -5648,6 +5651,12 @@ msgstr "Ontwikkelservers op je netwerk vinden en ermee verbinden."
 
 msgid "Disk"
 msgstr "Schijf"
+
+msgid "Disk {name} at {percent}% ({level})"
+msgstr "Schijf {name} op {percent}% ({level})"
+
+msgid "Disk {name} back to {percent}%"
+msgstr "Schijf {name} terug op {percent}%"
 
 msgid "Disk version"
 msgstr "Versie op schijf"
@@ -11974,6 +11983,12 @@ msgstr "Geciteerde e-mail, wordt onder je bericht toegevoegd"
 msgid "RAM"
 msgstr "RAM"
 
+msgid "RAM at {percent}% ({level})"
+msgstr "RAM op {percent}% ({level})"
+
+msgid "RAM back to {percent}%"
+msgstr "RAM terug op {percent}%"
+
 msgid "Random icon"
 msgstr "Willekeurig pictogram"
 
@@ -16836,6 +16851,9 @@ msgstr "Werkruimte wordt gewekt"
 
 msgid "Warn before closing a running terminal"
 msgstr "Waarschuwen voordat je een actieve terminal sluit"
+
+msgid "warning"
+msgstr "waarschuwing"
 
 msgid "Warning"
 msgstr "Warning"
