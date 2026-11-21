@@ -763,3 +763,39 @@ different app to the keychain; a stable certificate makes them one
   `identifier "com.vikonexus.organon" and certificate leaf = H"6df5…3e54"`, and `codesign --verify
   --deep --strict` passes. Hardened runtime and entitlements are kept for the app and its helpers.
 - Not for distribution: Gatekeeper does not trust a self-signed certificate.
+
+## D-42 · 2026-11-21 · Upstream operations docs are removed; server and billing code is kept for now
+
+An audit on 2026-11-21 found "paradev" 255 times in 34 tracked files. The installed app has none.
+Chosen by the owner the same day, after weighing a later commercial release with our own servers.
+
+- Removed, because they describe upstream's own hosted service and would be rewritten for ours
+  anyway:
+  - `app/plans/20261026-app-domain-move.md`;
+  - `app/docs/organon-staging.md` and `app/docs/deploy-workflows.md`;
+  - `app/docs/runbooks/incidents.md` and the `incident-triage` skill;
+  - the `refresh-compare-pages` command;
+  - `app/docs/pages/review-pane-ui/`;
+  - `app/SECURITY.md` and `app/CODE_OF_CONDUCT.md`.
+  The references to them in `app/AGENTS.md`, `CONTRIBUTING.md`, `docs/environment-variables.md`
+  and the `db-migrations` skill were dropped.
+- Kept findable: the tag
+  [`upstream-cloud-reference`](https://github.com/viko-nexus/organon/tree/upstream-cloud-reference)
+  points at [e24180f76](https://github.com/viko-nexus/organon/commit/e24180f76), the last commit
+  with them ([docs/tech/upstream-sync.md](../tech/upstream-sync.md)).
+- Sample hosts in `origin-list.ts`, its test and `chrome-cookie-import.test.ts` are now
+  `example.com`.
+- Kept as guards:
+  - `app-identity.test.ts`, `own-domains.test.ts` and `cli/src/lib/auth.test.ts`. They check that
+    upstream hosts are not ours, and that an upstream root domain does not change the local
+    redirect.
+  - The fork's history in `AGENTS.md`, `README.md` and `docs/`.
+- Held until there is a decision on running our own servers, since billing, email and cloud
+  sandboxes may come back with our domains:
+  - `app/packages/email`;
+  - the billing test in `app/packages/trpc`;
+  - `app/packages/db/src/seed-desktop-notices.ts`;
+  - `app/packages/sandbox`.
+- A commercial release would need its own decision: `AGENTS.md` says Organon is "never sold or
+  distributed", and a release needs an Apple Developer ID signature, since D-41's certificate is
+  not trusted by Gatekeeper.

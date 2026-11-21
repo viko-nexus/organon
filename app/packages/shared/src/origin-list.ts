@@ -1,6 +1,6 @@
 /**
  * Exact origins from a comma-separated list, such as
- * `https://m.paradev.com,https://m.superset.sh`. Throws on a wildcard, a path
+ * `https://m.example.com,https://m.example.org`. Throws on a wildcard, a path
  * or anything else that is not a bare origin.
  */
 export function parseOriginList(value: string | undefined): string[] {

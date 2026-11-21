@@ -3,6 +3,13 @@
 
 # Upstream sync
 
+> **Removed upstream operations material (D-42, 2026-11-21).** Upstream's docs and tools for its
+> own hosted service (status page, staging, deploy previews, domain move, incident triage, compare
+> pages, contact files) were deleted from `app/`. The tag
+> [`upstream-cloud-reference`](https://github.com/viko-nexus/organon/tree/upstream-cloud-reference)
+> marks the last commit that has them; read one with
+> `git show upstream-cloud-reference:app/docs/deploy-workflows.md`.
+
 Upstream Paradev lives at the root of its repo; ours lives in `app/`. Merges therefore use the
 `subtree` option, which maps upstream's root onto `app/`.
 

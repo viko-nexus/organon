@@ -243,8 +243,6 @@ earns its place by catching a regression quickly.
   contract, the credential proxy, and which files are generated.
 - `docs/environment-variables.md`: read before adding an environment variable. Five places,
   and missing one fails silently.
-- `docs/deploy-workflows.md`: read before writing or testing a deploy workflow step. `run:` has
-  no `pipefail` by default, and production secrets exist only in GitHub.
 - `packages/trpc/AGENTS.md`: read before changing any tRPC procedure, in `packages/trpc` or
   `packages/host-service`. Released desktop, mobile, and CLI builds still call it.
 - `apps/desktop/AGENTS.md`: desktop specifics (notices, persisted renderer state).

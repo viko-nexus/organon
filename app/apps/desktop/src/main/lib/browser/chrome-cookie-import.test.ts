@@ -40,7 +40,7 @@ describe("isProtectedCookieHost", () => {
 	it("protects only Organon's local domain by default", () => {
 		expect(PROTECTED_COOKIE_DOMAINS).toEqual(["organon.localhost"]);
 		expect(isProtectedCookieHost("app.organon.localhost")).toBe(true);
-		expect(isProtectedCookieHost("app.paradev.com")).toBe(false);
+		expect(isProtectedCookieHost("app.example.com")).toBe(false);
 	});
 
 	it("protects both the configured and the legacy domain after a change", () => {
