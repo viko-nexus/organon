@@ -430,3 +430,16 @@ sidebar", and from Settings. Decision [D-49](../product/decisions.md).
   - **Not run live:** Install key (it would try to log in to a real server) and Open SSH config
     (it opens an editor window). Both are covered by unit tests of their commands only.
 
+## Ask AI (2026-11-22)
+
+- **Ask AI** in a server's header opens the new-Session screen with "No project" chosen and the
+  prompt filled in: the server's alias, how to reach it (`ssh <alias>`), Organon's last reading
+  (OS, CPU, RAM, fullest disk, 1/5/15-minute load per CPU count, uptime) or its failure, and the
+  instruction to use read-only commands first and ask before changing anything. Nothing is sent
+  until the owner presses send.
+- **Checked:** unit tests for the reading line; in the dev app over CDP, Ask AI on `hermes-pm`
+  opened the new-Session screen with the prompt filled in and "No project" chosen. The prompt was
+  not sent.
+- A right-side Session panel on Servers, Mail and Messages was studied and deferred:
+  [right-panel-spike.md](../research/right-panel-spike.md).
+
