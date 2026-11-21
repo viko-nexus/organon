@@ -963,6 +963,11 @@ CPU was low (about 1.7%); memory was the cost, about 2.4 GB in all:
   - **Not tested live, at the owner's choice.** Covered by unit tests only. To check after
     installing: leave a chat out of view for more than 10 minutes, see its `claude` process
     end, then open the chat and send a message.
+- **Re-measured after the fixes (installed build, 26 minutes after start, no open chat agents):**
+  every Organon process together came to about 1,170 MB, against about 2,400 MB before. The
+  largest were a renderer (305 MB), the main process (221 MB) and the main window (196 MB);
+  host-service was 68 MB. The moment and the use differ from the first measurement, so the
+  comparison is indicative, not exact.
 - **Measured, not a problem:**
   - **Main window JS:** heap 77 MB after GC in the dev app, localStorage 0.09 MB. These are not
     the problem.

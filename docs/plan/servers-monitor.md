@@ -91,7 +91,77 @@ Licenses were read from the GitHub API on 2026-11-21.
 2. Containers and alerts.
 3. Security checks and confirmed maintenance actions.
 
-## Open questions
+## UI (agreed 2026-11-21)
 
-- **Where it lives in the UI:** a sidebar item shown when the feature is on, or a separate layout.
-  See the discussion of 2026-11-21.
+- **Sidebar:** a "Servers" item appears when the feature is on, like Messages and Mail
+  (`showInSidebar`). Its badge counts open alerts. There is no separate layout switch: server
+  work and coding run side by side, and a second navigation would cost upkeep and context.
+- **Page:** built like Mail and Messages, reusing their strip pattern (`MailAccountStrip`,
+  `MessagesServiceStrip`).
+  - **Strip:** one avatar per VPS (initials, or an image of the owner's choosing), a status dot
+    (green OK, yellow warning, red alert) and an alert badge.
+    - **All** at the top opens a grid of every server.
+    - **+** at the bottom adds a server from `~/.ssh/config` or by hand.
+    - Right-click gives Terminal, Edit and Remove.
+    - The strip scrolls, and servers can be grouped by project, like the sidebar folders.
+  - **Menu per VPS**, like Mail's folder list: Overview, Containers, Security, Logs, Terminal,
+    each with a badge.
+  - **Content:** charts and lists, plus actions (Terminal, Restart…, Clean logs…), each confirmed.
+- **Load:** only the open VPS reads details (containers, logs). The others take a short summary
+  every 30–60 s.
+
+```
+Strip      Menu per VPS          Content
+┌──────┐  ┌──────────────────┐  ┌───────────────────────────────────────┐
+│ [∑]  │  │ vps-prod   ● OK  │  │ Overview                              │
+│ All  │  │──────────────────│  │  CPU ▁▃▂▅▃ 23%   RAM 61%   Disk 42%    │
+│──────│  │ ▸ Overview       │  │  Load 0.4 · up 41 d                   │
+│ (VP) │◄─│ ▸ Containers  1✗ │  │───────────────────────────────────────│
+│ ●    │  │ ▸ Security    2▲ │  │ Containers: api ✓  web ✓  worker ✗    │
+│ (DB) │  │ ▸ Logs           │  │ Security: 2 updates · 143 failed SSH  │
+│ ▲ 1  │  │ ▸ Terminal       │  │───────────────────────────────────────│
+│  +   │  └──────────────────┘  │ [Terminal] [Restart…] [Clean logs…]    │
+└──────┘                        └───────────────────────────────────────┘
+```
+
+## MVP (phase 1) spec, for review
+
+**In scope:**
+
+- **Setting:** Settings › Servers lets the owner turn the feature on or off, show it in the
+  sidebar, and choose the reading interval (30, 60 or 300 s). The default is on demand: readings
+  are taken only while the page is open.
+- **Server list:** the `Host` entries of `~/.ssh/config`, skipping wildcard patterns (`*`, `?`),
+  plus servers added by hand as an alias, host, user and port. Organon stores no keys or
+  passwords.
+- **Page:** the strip, "All" grid and Overview described above. The Overview shows CPU, RAM,
+  disk per mount, load and uptime, read from `/proc` and `df`.
+- **Terminal:** opens `ssh <alias>` in an Organon terminal pane.
+- **SSH options for readings:**
+  - `BatchMode=yes`: key login only; never prompt for a password.
+  - `StrictHostKeyChecking=yes`: an unknown or changed host key stops the reading and says so.
+  - `ConnectTimeout=10`.
+  - A shared connection: `ControlMaster=auto`, `ControlPersist=300`, with `ControlPath` under
+    Organon's home.
+- **Reading script:** fixed and read-only. It is sent on stdin and returns JSON. No `sudo`.
+
+**Out of scope for the MVP:** containers, alerts, security checks, maintenance actions, history
+beyond the current session.
+
+**Acceptance criteria:**
+
+1. With the feature off, no SSH process runs and the sidebar shows no Servers item.
+2. The strip lists the `~/.ssh/config` hosts, and each shows OK, unreachable, needs a key, or
+   host key changed.
+3. The Overview matches `free`, `df -h` and `uptime` run by hand on the same server, within a
+   reading interval.
+4. A server with no usable key shows "needs a key" and never opens a password prompt.
+5. Terminal opens an interactive `ssh <alias>` that works like one typed by hand.
+6. Cost while open with 3 servers at 60 s: host-service under 50 MB more and under 1% CPU on
+   average, measured with `footprint` and `ps`.
+
+**Tests:**
+
+- Unit tests: `ssh_config` parsing, the reading script's JSON parser, the status mapping.
+- In the dev app over CDP: the page against a local SSH target.
+- On a real VPS: compare with `free`, `df -h` and `uptime`, and with the owner's own SSH setup.
