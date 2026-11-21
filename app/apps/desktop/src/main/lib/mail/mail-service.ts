@@ -51,6 +51,8 @@ export interface MailServiceDeps {
 	getPassword(accountId: string): Promise<string | null>;
 	onNewMail(account: MailAccount, message: MailSummary, more: number): void;
 	downloadsDir(): string;
+	/** Opens an IMAP client; tests pass a fake. */
+	createClient?: (account: MailAccount, password: string) => ImapFlow;
 }
 
 interface Watcher {
@@ -100,6 +102,7 @@ export function toMailError(error: unknown): MailError {
 }
 
 export function createMailService(deps: MailServiceDeps) {
+	const newClient = deps.createClient ?? imapClient;
 	const events = new EventEmitter();
 	const watchers = new Map<string, Watcher>();
 	const commands = new Map<string, CommandConnection>();
@@ -145,7 +148,7 @@ export function createMailService(deps: MailServiceDeps) {
 		if (!connection) {
 			const target = account(accountId);
 			const client = password(accountId).then(async (pass) => {
-				const created = imapClient(target, pass);
+				const created = newClient(target, pass);
 				created.on("error", () => {});
 				created.on("close", () => {
 					if (commands.get(accountId)?.client === connection?.client) {
@@ -192,6 +195,15 @@ export function createMailService(deps: MailServiceDeps) {
 	// Watchers: one connection per account kept on the inbox, idling for new mail.
 	const refreshUnread = async (accountId: string, client: ImapFlow) => {
 		const unseen = await client.search({ seen: false }, { uid: true });
+		unread.set(accountId, Array.isArray(unseen) ? unseen.length : 0);
+		emitUnread();
+	};
+
+	/** After Organon's own change, count now instead of waiting for the server's push. */
+	const recountUnread = async (accountId: string) => {
+		const unseen = await withMailbox(accountId, "INBOX", (client) =>
+			client.search({ seen: false }, { uid: true }),
+		);
 		unread.set(accountId, Array.isArray(unseen) ? unseen.length : 0);
 		emitUnread();
 	};
@@ -257,7 +269,7 @@ export function createMailService(deps: MailServiceDeps) {
 			if (watcher.stopped) return;
 			try {
 				const target = account(accountId);
-				const client = imapClient(target, await password(accountId));
+				const client = newClient(target, await password(accountId));
 				client.on("error", () => {});
 				client.on("close", () => {
 					if (watcher.client === client) watcher.client = null;
@@ -409,7 +421,7 @@ export function createMailService(deps: MailServiceDeps) {
 
 		/** Signs in to IMAP and SMTP; throws a MailError when either fails. */
 		async test(target: MailAccount, pass: string): Promise<void> {
-			const client = imapClient(target, pass);
+			const client = newClient(target, pass);
 			client.on("error", () => {});
 			try {
 				await client.connect();
@@ -537,6 +549,7 @@ export function createMailService(deps: MailServiceDeps) {
 				}
 			});
 			emit({ type: "changed", accountId, folder });
+			await recountUnread(accountId).catch(() => {});
 		},
 
 		async move(
@@ -562,6 +575,7 @@ export function createMailService(deps: MailServiceDeps) {
 				}
 			});
 			emit({ type: "changed", accountId, folder });
+			await recountUnread(accountId).catch(() => {});
 		},
 
 		async saveAttachment(
