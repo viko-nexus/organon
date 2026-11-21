@@ -1098,6 +1098,9 @@ msgstr "{totalPortCount, plural, one {# puerto activo} other {# puertos activos}
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalPortCount, plural, one {# puerto} other {# puertos}} en {workspaceCount, plural, one {# espacio de trabajo} other {# espacios de trabajo}}"
 
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "{totalSize} en disco, {cacheSize} de caché"
+
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {# espacio de trabajo} other {# espacios de trabajo}}"
 
@@ -3234,8 +3237,17 @@ msgstr "Aclara esto"
 msgid "Claude agent"
 msgstr "Agente de Claude"
 
+msgid "Clean cache"
+msgstr "Limpiar caché"
+
+msgid "Clean the cache automatically"
+msgstr "Limpiar la caché automáticamente"
+
 msgid "Clean up stale TODOs…"
 msgstr "Limpiar los TODO obsoletos…"
+
+msgid "Cleaning…"
+msgstr "Limpiando…"
 
 msgid "Clear"
 msgstr "Transparente"
@@ -8813,6 +8825,9 @@ msgstr "Mensajes"
 msgid "Messages is open in another Organon window."
 msgstr "Mensajes está abierto en otra ventana de Organon."
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "Mensajes ocupa ahora {totalSize} en disco."
+
 msgid "Messages services"
 msgstr "Servicios de mensajes"
 
@@ -10811,6 +10826,9 @@ msgstr "Salida truncada"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Fuera de este horario, los canales no te notifican."
+
+msgid "Over {limit}"
+msgstr "Más de {limit}"
 
 msgid "Overview"
 msgstr "Resumen"
@@ -14249,6 +14267,9 @@ msgstr "Detenido por el límite de uso"
 msgid "Stopped moving {name}"
 msgstr "Se detuvo el traslado de {name}"
 
+msgid "Storage"
+msgstr "Almacenamiento"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "Almacenamiento: {storageUsed} de {storageTotal} en uso"
 
@@ -16417,6 +16438,9 @@ msgstr "¿Qué te gustaría saber?"
 
 msgid "When a channel notifies you"
 msgstr "Cuando un canal te notifica"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "Cuando una cuenta se activa con más caché que esto, primero se limpia su caché. El inicio de sesión y los chats se conservan."
 
 msgid "When bought GB-hours fall below"
 msgstr "Cuando las GB-horas compradas bajen de"

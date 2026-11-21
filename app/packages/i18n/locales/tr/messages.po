@@ -1098,6 +1098,9 @@ msgstr "{totalPortCount, plural, one {# canlı port} other {# canlı port}}"
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{workspaceCount, plural, one {# çalışma alanı} other {# çalışma alanı}} genelinde {totalPortCount, plural, one {# port} other {# port}}"
 
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "Diskte {totalSize}, bunun {cacheSize} kadarı önbellek"
+
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {# çalışma alanı} other {# çalışma alanı}}"
 
@@ -3234,8 +3237,17 @@ msgstr "Bunu netleştir"
 msgid "Claude agent"
 msgstr "Claude ajanı"
 
+msgid "Clean cache"
+msgstr "Önbelleği temizle"
+
+msgid "Clean the cache automatically"
+msgstr "Önbelleği otomatik temizle"
+
 msgid "Clean up stale TODOs…"
 msgstr "Eskimiş TODO'ları temizle…"
+
+msgid "Cleaning…"
+msgstr "Temizleniyor…"
 
 msgid "Clear"
 msgstr "Şeffaf"
@@ -8813,6 +8825,9 @@ msgstr "Mesajlar"
 msgid "Messages is open in another Organon window."
 msgstr "Mesajlar başka bir Organon penceresinde açık."
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "Mesajlar şu anda diskte {totalSize} kullanıyor."
+
 msgid "Messages services"
 msgstr "Mesaj hizmetleri"
 
@@ -10811,6 +10826,9 @@ msgstr "Çıktı kısaltıldı"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Bu saatlerin dışında kanallar sana bildirim göndermez."
+
+msgid "Over {limit}"
+msgstr "{limit} üzeri"
 
 msgid "Overview"
 msgstr "Genel bakış"
@@ -14249,6 +14267,9 @@ msgstr "Kullanım sınırı nedeniyle durduruldu"
 msgid "Stopped moving {name}"
 msgstr "{name} taşınması durduruldu"
 
+msgid "Storage"
+msgstr "Depolama"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "Depolama: {storageTotal} içinden {storageUsed} kullanımda"
 
@@ -16417,6 +16438,9 @@ msgstr "Ne öğrenmek istersiniz?"
 
 msgid "When a channel notifies you"
 msgstr "Bir kanal seni bilgilendirdiğinde"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "Bir hesap bundan fazla önbellekle uyandığında önce önbelleği temizlenir. Oturum ve sohbetler kalır."
 
 msgid "When bought GB-hours fall below"
 msgstr "Satın alınan GB-saat şunun altına düştüğünde"

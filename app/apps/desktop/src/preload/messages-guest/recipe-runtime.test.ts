@@ -6,6 +6,7 @@ function makeHost() {
 		sendToHost: mock((_channel: string, _payload: unknown) => {}),
 		insertCSS: mock((_css: string) => {}),
 		runInMainWorld: mock((_func: () => void) => {}),
+		blobToDataUrl: mock(async (_url: string) => "data:image/png;base64,AAAA"),
 	};
 }
 
@@ -75,5 +76,34 @@ describe("createRecipeRuntime", () => {
 		runtime.api.injectMainWorld(script);
 		expect(host.insertCSS).toHaveBeenCalledWith("body{}");
 		expect(host.runInMainWorld).toHaveBeenCalledWith(script);
+	});
+
+	test("sends the account photo once per change", async () => {
+		const host = makeHost();
+		const runtime = createRecipeRuntime(host);
+		runtime.api.setAvatar("https://pps.whatsapp.net/p.jpg");
+		runtime.api.setAvatar("https://pps.whatsapp.net/p.jpg");
+		runtime.api.setAvatar(null);
+		await Promise.resolve();
+		expect(
+			host.sendToHost.mock.calls.filter(
+				([channel]) => channel === "messages-avatar",
+			),
+		).toEqual([
+			["messages-avatar", { source: "https://pps.whatsapp.net/p.jpg" }],
+		]);
+	});
+
+	test("turns a blob photo into data before sending it", async () => {
+		const host = makeHost();
+		const runtime = createRecipeRuntime(host);
+		runtime.api.setAvatar("blob:https://web.telegram.org/1234");
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		expect(host.blobToDataUrl).toHaveBeenCalledWith(
+			"blob:https://web.telegram.org/1234",
+		);
+		expect(host.sendToHost).toHaveBeenLastCalledWith("messages-avatar", {
+			source: "data:image/png;base64,AAAA",
+		});
 	});
 });

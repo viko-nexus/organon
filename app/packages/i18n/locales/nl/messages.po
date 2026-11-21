@@ -1098,6 +1098,9 @@ msgstr "{totalPortCount, plural, one {# actieve poort} other {# actieve poorten}
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalPortCount, plural, one {# poort} other {# poorten}} in {workspaceCount, plural, one {# werkruimte} other {# werkruimtes}}"
 
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "{totalSize} op schijf, waarvan {cacheSize} cache"
+
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {# werkruimte} other {# werkruimtes}}"
 
@@ -3234,8 +3237,17 @@ msgstr "Verduidelijk dit"
 msgid "Claude agent"
 msgstr "Claude-agent"
 
+msgid "Clean cache"
+msgstr "Cache wissen"
+
+msgid "Clean the cache automatically"
+msgstr "Cache automatisch wissen"
+
 msgid "Clean up stale TODOs…"
 msgstr "Ruim verouderde TODO's op…"
+
+msgid "Cleaning…"
+msgstr "Wissen…"
 
 msgid "Clear"
 msgstr "Helder"
@@ -8813,6 +8825,9 @@ msgstr "Berichten"
 msgid "Messages is open in another Organon window."
 msgstr "Berichten is geopend in een ander Organon-venster."
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "Berichten gebruikt nu {totalSize} op schijf."
+
 msgid "Messages services"
 msgstr "Berichtendiensten"
 
@@ -10811,6 +10826,9 @@ msgstr "Uitvoer afgekapt"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Buiten deze uren krijg je geen meldingen van kanalen."
+
+msgid "Over {limit}"
+msgstr "Boven {limit}"
 
 msgid "Overview"
 msgstr "Overzicht"
@@ -14249,6 +14267,9 @@ msgstr "Gestopt door de gebruikslimiet"
 msgid "Stopped moving {name}"
 msgstr "Verplaatsen van {name} gestopt"
 
+msgid "Storage"
+msgstr "Opslag"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "Opslag: {storageUsed} van {storageTotal} in gebruik"
 
@@ -16417,6 +16438,9 @@ msgstr "Wat wil je weten?"
 
 msgid "When a channel notifies you"
 msgstr "Als een kanaal je een melding geeft"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "Als een account wakker wordt met meer cache dan dit, wordt de cache eerst gewist. Aanmelding en chats blijven."
 
 msgid "When bought GB-hours fall below"
 msgstr "Wanneer gekochte GB-uren dalen onder"

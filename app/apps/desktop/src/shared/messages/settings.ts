@@ -35,11 +35,14 @@ export interface MessagesSettings {
 	badgeScope: MessagesBadgeScope;
 	sleepAfterMinutes: number;
 	wakeEveryMinutes: number;
+	/** Clean an account's cache when it wakes with more than this; null is off. */
+	autoCleanCacheMb: number | null;
 	/** In the order of the service strip. */
 	services: MessagesServiceSettings[];
 }
 
 export const MESSAGES_MINUTES_RANGE = { min: 1, max: 1440 } as const;
+export const MESSAGES_AUTO_CLEAN_RANGE = { min: 100, max: 100_000 } as const;
 
 function defaultService(id: MessagesServiceId): MessagesServiceSettings {
 	return {
@@ -59,6 +62,7 @@ export const DEFAULT_MESSAGES_SETTINGS: MessagesSettings = Object.freeze({
 	badgeScope: "direct",
 	sleepAfterMinutes: 5,
 	wakeEveryMinutes: 15,
+	autoCleanCacheMb: 500,
 	services: MESSAGES_SERVICE_IDS.map(defaultService),
 }) as MessagesSettings;
 
@@ -85,6 +89,17 @@ function minutes(value: unknown, fallback: number): number {
 	return Math.min(
 		MESSAGES_MINUTES_RANGE.max,
 		Math.max(MESSAGES_MINUTES_RANGE.min, Math.round(value)),
+	);
+}
+
+function autoCleanCacheMb(value: unknown): number | null {
+	if (value === null) return null;
+	if (typeof value !== "number" || !Number.isFinite(value)) {
+		return DEFAULT_MESSAGES_SETTINGS.autoCleanCacheMb;
+	}
+	return Math.min(
+		MESSAGES_AUTO_CLEAN_RANGE.max,
+		Math.max(MESSAGES_AUTO_CLEAN_RANGE.min, Math.round(value)),
 	);
 }
 
@@ -147,6 +162,7 @@ export function normalizeMessagesSettings(raw: unknown): MessagesSettings {
 			defaults.sleepAfterMinutes,
 		),
 		wakeEveryMinutes: minutes(raw.wakeEveryMinutes, defaults.wakeEveryMinutes),
+		autoCleanCacheMb: autoCleanCacheMb(raw.autoCleanCacheMb),
 		services,
 	};
 }

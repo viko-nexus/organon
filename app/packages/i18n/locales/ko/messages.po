@@ -1098,6 +1098,9 @@ msgstr "{totalPortCount, plural, one {활성 포트 #개} other {활성 포트 #
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{workspaceCount, plural, one {워크스페이스 #개} other {워크스페이스 #개}}에서 {totalPortCount, plural, one {포트 #개} other {포트 #개}}"
 
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "디스크 {totalSize}, 그중 캐시 {cacheSize}"
+
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {워크스페이스 #개} other {워크스페이스 #개}}"
 
@@ -3234,8 +3237,17 @@ msgstr "이것을 명확히 해 주세요"
 msgid "Claude agent"
 msgstr "Claude 에이전트"
 
+msgid "Clean cache"
+msgstr "캐시 지우기"
+
+msgid "Clean the cache automatically"
+msgstr "캐시 자동으로 지우기"
+
 msgid "Clean up stale TODOs…"
 msgstr "오래된 TODO 정리…"
+
+msgid "Cleaning…"
+msgstr "지우는 중…"
 
 msgid "Clear"
 msgstr "투명"
@@ -8813,6 +8825,9 @@ msgstr "메시지"
 msgid "Messages is open in another Organon window."
 msgstr "메시지가 다른 Organon 창에서 열려 있습니다."
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "메시지가 현재 디스크를 {totalSize} 사용합니다."
+
 msgid "Messages services"
 msgstr "메시지 서비스"
 
@@ -10811,6 +10826,9 @@ msgstr "출력이 잘렸습니다"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "이 시간 외에는 채널 알림을 받지 않습니다."
+
+msgid "Over {limit}"
+msgstr "{limit} 초과"
 
 msgid "Overview"
 msgstr "개요"
@@ -14249,6 +14267,9 @@ msgstr "사용량 한도로 중단됨"
 msgid "Stopped moving {name}"
 msgstr "{name} 옮기기를 중지했습니다"
 
+msgid "Storage"
+msgstr "저장 공간"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "저장 공간: {storageTotal} 중 {storageUsed} 사용 중"
 
@@ -16417,6 +16438,9 @@ msgstr "무엇을 알고 싶으신가요?"
 
 msgid "When a channel notifies you"
 msgstr "채널에서 알림을 보낼 때"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "계정이 깨어날 때 캐시가 이보다 크면 먼저 캐시를 지웁니다. 로그인과 채팅은 그대로 유지됩니다."
 
 msgid "When bought GB-hours fall below"
 msgstr "구매한 GB 시간이 다음보다 적어지면"

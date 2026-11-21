@@ -1098,6 +1098,9 @@ msgstr "{totalPortCount, plural, one {# aktivní port} few {# aktivní porty} ma
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalPortCount, plural, one {# port} few {# porty} many {# portu} other {# portů}} napříč {workspaceCount, plural, one {# pracovním prostorem} few {# pracovními prostory} many {# pracovními prostory} other {# pracovními prostory}}"
 
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "{totalSize} na disku, z toho {cacheSize} mezipaměť"
+
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {# pracovní prostor} few {# pracovní prostory} many {# pracovního prostoru} other {# pracovních prostorů}}"
 
@@ -3234,8 +3237,17 @@ msgstr "Vyjasni to"
 msgid "Claude agent"
 msgstr "Agent Claude"
 
+msgid "Clean cache"
+msgstr "Vyčistit mezipaměť"
+
+msgid "Clean the cache automatically"
+msgstr "Automaticky čistit mezipaměť"
+
 msgid "Clean up stale TODOs…"
 msgstr "Ukliď zastaralé TODO…"
+
+msgid "Cleaning…"
+msgstr "Čištění…"
 
 msgid "Clear"
 msgstr "Čirý"
@@ -8813,6 +8825,9 @@ msgstr "Zprávy"
 msgid "Messages is open in another Organon window."
 msgstr "Zprávy jsou otevřené v jiném okně Organonu."
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "Zprávy teď zabírají na disku {totalSize}."
+
 msgid "Messages services"
 msgstr "Služby zpráv"
 
@@ -10811,6 +10826,9 @@ msgstr "Výstup zkrácen"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Mimo tyto hodiny vás kanály neupozorňují."
+
+msgid "Over {limit}"
+msgstr "Nad {limit}"
 
 msgid "Overview"
 msgstr "Přehled"
@@ -14249,6 +14267,9 @@ msgstr "Zastaveno limitem využití"
 msgid "Stopped moving {name}"
 msgstr "Přesun {name} byl zastaven"
 
+msgid "Storage"
+msgstr "Úložiště"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "Úložiště: využito {storageUsed} z {storageTotal}"
 
@@ -16417,6 +16438,9 @@ msgstr "Co byste chtěli vědět?"
 
 msgid "When a channel notifies you"
 msgstr "Když vás kanál upozorní"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "Když se účet probudí s větší mezipamětí, nejdřív se vyčistí. Přihlášení a chaty zůstanou."
 
 msgid "When bought GB-hours fall below"
 msgstr "Když koupené GB-hodiny klesnou pod"

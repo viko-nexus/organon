@@ -25,10 +25,14 @@ import { Switch } from "@organon/ui/switch";
 import { cn } from "@organon/ui/utils";
 import { useEffect, useState } from "react";
 import { LuGripVertical } from "react-icons/lu";
-import { MessagesServiceIcon } from "renderer/components/MessagesServiceIcon";
+import { MessagesAccountIcon } from "renderer/components/MessagesAccountIcon";
 import { useMessagesSettings } from "renderer/hooks/useMessagesSettings";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-import { messagesWebviews } from "renderer/lib/messages";
+import {
+	messagesServiceActions,
+	messagesWebviews,
+} from "renderer/lib/messages";
+import { formatDiskSize } from "renderer/lib/messages/formatDiskSize";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { useMessagesRuntimeStore } from "renderer/stores/messages-runtime";
 import { messagesPartition } from "shared/messages/catalog";
@@ -46,16 +50,35 @@ export function MessagesServiceCard({
 	service,
 	sleepAfterMinutes,
 	wakeEveryMinutes,
+	storage,
+	onCleaned,
 }: {
 	service: MessagesServiceSettings;
 	sleepAfterMinutes: number;
 	wakeEveryMinutes: number;
+	storage: { totalBytes: number; cacheBytes: number } | undefined;
+	onCleaned: () => void;
 }) {
 	const { t } = useLingui();
 	const { updateService, removeAccount } = useMessagesSettings();
 	const key = serviceKey(service);
 	const defaultName = serviceDisplayName({ ...service, name: null });
 	const isExtraAccount = service.account > 1;
+	const avatar = useMessagesRuntimeStore(
+		(state) => state.instances[key]?.avatar ?? null,
+	);
+	const [isCleaning, setIsCleaning] = useState(false);
+	const totalSize = formatDiskSize(storage?.totalBytes ?? 0);
+	const cacheSize = formatDiskSize(storage?.cacheBytes ?? 0);
+	const cleanCache = async () => {
+		setIsCleaning(true);
+		try {
+			await messagesServiceActions.cleanCache(key);
+		} finally {
+			setIsCleaning(false);
+			onCleaned();
+		}
+	};
 	const status = useMessagesRuntimeStore(
 		(state) => state.instances[key]?.status ?? "sleeping",
 	);
@@ -203,7 +226,11 @@ export function MessagesServiceCard({
 				>
 					<LuGripVertical className="size-4" />
 				</button>
-				<MessagesServiceIcon service={service.id} className="size-5 shrink-0" />
+				<MessagesAccountIcon
+					service={service.id}
+					avatar={avatar}
+					className="size-6 shrink-0"
+				/>
 				<Input
 					aria-label={t({ message: `Name for ${defaultName}` })}
 					className="h-8 w-[200px]"
@@ -280,6 +307,32 @@ export function MessagesServiceCard({
 						disabled={!service.notifications}
 						onChange={(showPreview) => updateService(key, { showPreview })}
 					/>
+					<div className="flex items-center justify-between gap-4">
+						<div className="space-y-0.5">
+							<span className="text-sm">
+								<Trans>Storage</Trans>
+							</span>
+							<p className="text-xs text-muted-foreground">
+								{storage
+									? t({
+											message: `${totalSize} on disk, ${cacheSize} of it cache`,
+										})
+									: "…"}
+							</p>
+						</div>
+						<Button
+							variant="outline"
+							size="sm"
+							disabled={isCleaning || !storage || storage.cacheBytes === 0}
+							onClick={() => void cleanCache()}
+						>
+							{isCleaning ? (
+								<Trans>Cleaning…</Trans>
+							) : (
+								<Trans>Clean cache</Trans>
+							)}
+						</Button>
+					</div>
 					{signOutRow}
 				</div>
 			)}

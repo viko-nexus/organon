@@ -1098,6 +1098,9 @@ msgstr "{totalPortCount, plural, one {# cổng đang mở} other {# cổng đang
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalPortCount, plural, one {# cổng} other {# cổng}} trên {workspaceCount, plural, one {# workspace} other {# workspace}}"
 
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "{totalSize} trên ổ đĩa, trong đó {cacheSize} là bộ nhớ đệm"
+
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {# workspace} other {# workspace}}"
 
@@ -3234,8 +3237,17 @@ msgstr "Làm rõ điều này"
 msgid "Claude agent"
 msgstr "Agent Claude"
 
+msgid "Clean cache"
+msgstr "Dọn bộ nhớ đệm"
+
+msgid "Clean the cache automatically"
+msgstr "Tự động dọn bộ nhớ đệm"
+
 msgid "Clean up stale TODOs…"
 msgstr "Dọn các TODO cũ…"
+
+msgid "Cleaning…"
+msgstr "Đang dọn…"
 
 msgid "Clear"
 msgstr "Trong suốt"
@@ -8813,6 +8825,9 @@ msgstr "Tin nhắn"
 msgid "Messages is open in another Organon window."
 msgstr "Tin nhắn đang mở trong một cửa sổ Organon khác."
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "Tin nhắn hiện dùng {totalSize} trên ổ đĩa."
+
 msgid "Messages services"
 msgstr "Dịch vụ tin nhắn"
 
@@ -10811,6 +10826,9 @@ msgstr "Kết quả đã bị cắt bớt"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Ngoài khung giờ này, các kênh sẽ không thông báo cho bạn."
+
+msgid "Over {limit}"
+msgstr "Trên {limit}"
 
 msgid "Overview"
 msgstr "Tổng quan"
@@ -14249,6 +14267,9 @@ msgstr "Đã dừng do giới hạn sử dụng"
 msgid "Stopped moving {name}"
 msgstr "Đã dừng chuyển {name}"
 
+msgid "Storage"
+msgstr "Bộ nhớ"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "Lưu trữ: đang dùng {storageUsed} / {storageTotal}"
 
@@ -16417,6 +16438,9 @@ msgstr "Bạn muốn biết điều gì?"
 
 msgid "When a channel notifies you"
 msgstr "Khi một kênh thông báo cho bạn"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "Khi một tài khoản thức dậy với bộ nhớ đệm lớn hơn mức này, bộ nhớ đệm sẽ được dọn trước. Đăng nhập và trò chuyện vẫn giữ nguyên."
 
 msgid "When bought GB-hours fall below"
 msgstr "Khi số GB-giờ đã mua xuống dưới"

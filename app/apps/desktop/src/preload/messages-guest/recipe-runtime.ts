@@ -12,12 +12,15 @@ export interface RecipeHost {
 	sendToHost(channel: string, payload: unknown): void;
 	insertCSS(css: string): void;
 	runInMainWorld(func: () => void): void;
+	blobToDataUrl(url: string): Promise<string | null>;
 }
 
 export interface RecipeApi {
 	loop(fn: () => void): void;
 	setBadge(direct?: unknown, indirect?: unknown): void;
 	setSignedIn(signedIn: boolean): void;
+	/** The signed-in account's own photo: an https, blob or data URL. */
+	setAvatar(source: string | null | undefined): void;
 	safeParseInt(text: unknown): number;
 	injectCSS(css: string): void;
 	/** Runs a self-contained function in the page's own JavaScript world. */
@@ -41,6 +44,7 @@ export function createRecipeRuntime(host: RecipeHost): {
 	let signedIn: boolean | null = null;
 	let lastSent: string | null = null;
 	let warned = false;
+	let avatar: string | null = null;
 
 	const report = () => {
 		const payload = { ...badge, signedIn };
@@ -64,6 +68,20 @@ export function createRecipeRuntime(host: RecipeHost): {
 		setSignedIn: (value) => {
 			signedIn = value;
 			report();
+		},
+		setAvatar: (source) => {
+			if (!source || source === avatar) return;
+			avatar = source;
+			const send = (value: string | null) => {
+				if (value && avatar === source) {
+					host.sendToHost(MESSAGES_CHANNELS.avatar, { source: value });
+				}
+			};
+			if (source.startsWith("blob:")) {
+				void host.blobToDataUrl(source).then(send, () => {});
+			} else {
+				send(source);
+			}
 		},
 		safeParseInt,
 		injectCSS: (css) => host.insertCSS(css),

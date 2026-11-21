@@ -13,6 +13,7 @@ function runRecipe(
 		sendToHost: (_channel, payload) => sent.push(payload),
 		insertCSS: () => {},
 		runInMainWorld: () => {},
+		blobToDataUrl: async () => null,
 	});
 	recipe(runtime.api);
 	runtime.poll();

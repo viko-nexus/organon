@@ -214,3 +214,19 @@ describe("nextAccountSlot", () => {
 		expect(nextAccountSlot(full.services, "whatsapp")).toBe("full");
 	});
 });
+
+describe("autoCleanCacheMb", () => {
+	test("defaults to 500 MB, keeps off as null, and bounds other values", () => {
+		expect(DEFAULT_MESSAGES_SETTINGS.autoCleanCacheMb).toBe(500);
+		expect(normalizeMessagesSettings({}).autoCleanCacheMb).toBe(500);
+		expect(
+			normalizeMessagesSettings({ autoCleanCacheMb: null }).autoCleanCacheMb,
+		).toBeNull();
+		expect(
+			normalizeMessagesSettings({ autoCleanCacheMb: 5 }).autoCleanCacheMb,
+		).toBe(100);
+		expect(
+			normalizeMessagesSettings({ autoCleanCacheMb: "lots" }).autoCleanCacheMb,
+		).toBe(500);
+	});
+});

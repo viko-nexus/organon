@@ -1,0 +1,1 @@
+export { MessagesAccountIcon } from "./MessagesAccountIcon";

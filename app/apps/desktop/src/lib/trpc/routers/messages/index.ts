@@ -2,11 +2,15 @@ import { observable } from "@trpc/server/observable";
 import { app, BrowserWindow, webContents } from "electron";
 import { appState } from "main/lib/app-state";
 import {
+	cleanMessagesSessionCache,
 	clearMessagesSession,
 	type MessagesEvent,
 	messagesEvents,
 	messagesHub,
+	messagesStorage,
 	prepareMessagesSession,
+	readMessagesAvatars,
+	saveMessagesAvatar,
 	showMessagesNotification,
 } from "main/lib/messages";
 import {
@@ -37,6 +41,7 @@ const settingsSchema = z.object({
 	badgeScope: z.enum(["direct", "all"]),
 	sleepAfterMinutes: z.number(),
 	wakeEveryMinutes: z.number(),
+	autoCleanCacheMb: z.number().nullable(),
 	services: z.array(serviceSchema).max(30),
 });
 
@@ -134,6 +139,39 @@ export const createMessagesRouter = () => {
 		memory: publicProcedure
 			.input(z.object({ webContentsIds: z.array(z.number().int()).max(30) }))
 			.query(({ input }) => memoryByWebContents(input.webContentsIds)),
+
+		storage: publicProcedure
+			.input(z.object({ partitions: z.array(z.string()).max(30) }))
+			.query(async ({ input }) => {
+				const result: Record<
+					string,
+					{ totalBytes: number; cacheBytes: number }
+				> = {};
+				for (const partition of input.partitions) {
+					result[partition] = await messagesStorage(partition);
+				}
+				return result;
+			}),
+
+		cleanCache: publicProcedure
+			.input(partitionInput)
+			.mutation(async ({ input }) => {
+				await cleanMessagesSessionCache(input.partition);
+				return messagesStorage(input.partition);
+			}),
+
+		avatars: publicProcedure
+			.input(z.object({ keys: z.array(z.string()).max(30) }))
+			.query(({ input }) => readMessagesAvatars(input.keys)),
+
+		saveAvatar: publicProcedure
+			.input(
+				z.object({
+					key: z.string().min(1),
+					source: z.string().max(1_000_000),
+				}),
+			)
+			.mutation(({ input }) => saveMessagesAvatar(input.key, input.source)),
 
 		clearData: publicProcedure
 			.input(partitionInput)

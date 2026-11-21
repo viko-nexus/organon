@@ -4,15 +4,19 @@ import { downloadManager } from "main/lib/browser/download-manager";
 import { presentAsChrome } from "main/lib/browser/pane-session";
 import { safeOpenExternal } from "main/lib/safe-url";
 import { isMessagesPartition } from "shared/messages/catalog";
+import { deleteMessagesAvatar } from "./messages-avatar";
 import { isMessagesPermissionAllowed } from "./messages-permissions";
+import {
+	cleanMessagesCache,
+	type MessagesStorage,
+	measureMessagesStorage,
+} from "./messages-storage";
 
 const preparedSessions = new Set<Electron.Session>();
 
 /** Readies the session of one Messages account before its webview loads. */
 export function prepareMessagesSession(partition: string): void {
-	if (!isMessagesPartition(partition)) {
-		throw new Error(`Not a Messages partition: ${partition}`);
-	}
+	assertMessagesPartition(partition);
 	const messagesSession = session.fromPartition(partition);
 	if (preparedSessions.has(messagesSession)) return;
 	preparedSessions.add(messagesSession);
@@ -43,13 +47,44 @@ export function initMessagesSessions(): void {
 	});
 }
 
-export async function clearMessagesSession(partition: string): Promise<void> {
+function assertMessagesPartition(partition: string): void {
 	if (!isMessagesPartition(partition)) {
 		throw new Error(`Not a Messages partition: ${partition}`);
 	}
+}
+
+const PERSIST_PREFIX = "persist:";
+
+function partitionDir(partition: string): string {
+	return path.join(
+		app.getPath("userData"),
+		"Partitions",
+		partition.slice(PERSIST_PREFIX.length),
+	);
+}
+
+export async function messagesStorage(
+	partition: string,
+): Promise<MessagesStorage> {
+	assertMessagesPartition(partition);
+	return measureMessagesStorage(partitionDir(partition));
+}
+
+export async function cleanMessagesSessionCache(
+	partition: string,
+): Promise<void> {
+	assertMessagesPartition(partition);
+	await cleanMessagesCache(session.fromPartition(partition));
+}
+
+export async function clearMessagesSession(partition: string): Promise<void> {
+	assertMessagesPartition(partition);
 	const messagesSession = session.fromPartition(partition);
 	await messagesSession.clearStorageData();
 	await messagesSession.clearCache();
 	await messagesSession.clearCodeCaches({});
 	await messagesSession.clearAuthCache();
+	await deleteMessagesAvatar(
+		partition.slice(`${PERSIST_PREFIX}messages-`.length),
+	);
 }

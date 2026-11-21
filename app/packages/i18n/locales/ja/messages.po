@@ -1098,6 +1098,9 @@ msgstr "{totalPortCount, plural, one {#個のライブポート} other {#個の�
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{workspaceCount, plural, one {#件のワークスペース} other {#件のワークスペース}}で{totalPortCount, plural, one {#個のポート} other {#個のポート}}"
 
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "ディスク使用量 {totalSize}（うちキャッシュ {cacheSize}）"
+
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {#件のワークスペース} other {#件のワークスペース}}"
 
@@ -3234,8 +3237,17 @@ msgstr "これを明確にして"
 msgid "Claude agent"
 msgstr "Claude エージェント"
 
+msgid "Clean cache"
+msgstr "キャッシュを消去"
+
+msgid "Clean the cache automatically"
+msgstr "キャッシュを自動で消去"
+
 msgid "Clean up stale TODOs…"
 msgstr "古いTODOを整理…"
+
+msgid "Cleaning…"
+msgstr "消去中…"
 
 msgid "Clear"
 msgstr "クリア"
@@ -8813,6 +8825,9 @@ msgstr "メッセージ"
 msgid "Messages is open in another Organon window."
 msgstr "メッセージは別の Organon ウィンドウで開いています。"
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "メッセージは現在ディスクを {totalSize} 使用しています。"
+
 msgid "Messages services"
 msgstr "メッセージサービス"
 
@@ -10811,6 +10826,9 @@ msgstr "出力は省略されました"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "この時間外はチャンネルから通知されません。"
+
+msgid "Over {limit}"
+msgstr "{limit} 超"
 
 msgid "Overview"
 msgstr "概要"
@@ -14249,6 +14267,9 @@ msgstr "使用量の上限により停止"
 msgid "Stopped moving {name}"
 msgstr "{name} の移動を停止しました"
 
+msgid "Storage"
+msgstr "ストレージ"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "ストレージ: {storageTotal} 中 {storageUsed} 使用中"
 
@@ -16417,6 +16438,9 @@ msgstr "何を知りたいですか?"
 
 msgid "When a channel notifies you"
 msgstr "チャンネルから通知されるとき"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "アカウントの起動時にキャッシュがこれを超えていると、先にキャッシュを消去します。ログインとチャットはそのままです。"
 
 msgid "When bought GB-hours fall below"
 msgstr "購入した GB 時間がこれを下回ったとき"

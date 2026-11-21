@@ -5,8 +5,14 @@ import type { MessagesBadgeState } from "shared/messages/unread";
 import { createMessagesHub } from "./messages-hub";
 
 export {
+	readMessagesAvatars,
+	saveMessagesAvatar,
+} from "./messages-avatar";
+export {
+	cleanMessagesSessionCache,
 	clearMessagesSession,
 	initMessagesSessions,
+	messagesStorage,
 	prepareMessagesSession,
 } from "./messages-sessions";
 export { showMessagesNotification } from "./show-messages-notification";

@@ -1098,6 +1098,9 @@ msgstr "{totalPortCount, plural, one {# live port} other {# live ports}}"
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "{totalSize} on disk, {cacheSize} of it cache"
+
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 
@@ -3234,8 +3237,17 @@ msgstr "Clarify this"
 msgid "Claude agent"
 msgstr "Claude agent"
 
+msgid "Clean cache"
+msgstr "Clean cache"
+
+msgid "Clean the cache automatically"
+msgstr "Clean the cache automatically"
+
 msgid "Clean up stale TODOs…"
 msgstr "Clean up stale TODOs…"
+
+msgid "Cleaning…"
+msgstr "Cleaning…"
 
 msgid "Clear"
 msgstr "Clear"
@@ -8813,6 +8825,9 @@ msgstr "Messages"
 msgid "Messages is open in another Organon window."
 msgstr "Messages is open in another Organon window."
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "Messages now uses {totalSize} on disk."
+
 msgid "Messages services"
 msgstr "Messages services"
 
@@ -10811,6 +10826,9 @@ msgstr "Output truncated"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Outside these hours, channels do not notify you."
+
+msgid "Over {limit}"
+msgstr "Over {limit}"
 
 msgid "Overview"
 msgstr "Overview"
@@ -14249,6 +14267,9 @@ msgstr "Stopped by the usage limit"
 msgid "Stopped moving {name}"
 msgstr "Stopped moving {name}"
 
+msgid "Storage"
+msgstr "Storage"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "Storage: {storageUsed} of {storageTotal} in use"
 
@@ -16417,6 +16438,9 @@ msgstr "What would you like to know?"
 
 msgid "When a channel notifies you"
 msgstr "When a channel notifies you"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
 
 msgid "When bought GB-hours fall below"
 msgstr "When bought GB-hours fall below"

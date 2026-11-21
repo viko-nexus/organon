@@ -1098,6 +1098,9 @@ msgstr "{totalPortCount, plural, one {#个活动端口} other {#个活动端口}
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalPortCount, plural, one {#个端口} other {#个端口}}，分布于{workspaceCount, plural, one {#个工作区} other {#个工作区}}"
 
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "磁盘占用 {totalSize}，其中缓存 {cacheSize}"
+
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {#个工作区} other {#个工作区}}"
 
@@ -3234,8 +3237,17 @@ msgstr "阐明这里"
 msgid "Claude agent"
 msgstr "Claude 代理"
 
+msgid "Clean cache"
+msgstr "清理缓存"
+
+msgid "Clean the cache automatically"
+msgstr "自动清理缓存"
+
 msgid "Clean up stale TODOs…"
 msgstr "清理过期的TODO…"
+
+msgid "Cleaning…"
+msgstr "正在清理…"
 
 msgid "Clear"
 msgstr "透明"
@@ -8813,6 +8825,9 @@ msgstr "消息"
 msgid "Messages is open in another Organon window."
 msgstr "消息已在另一个 Organon 窗口中打开。"
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "消息当前占用磁盘 {totalSize}。"
+
 msgid "Messages services"
 msgstr "消息服务"
 
@@ -10811,6 +10826,9 @@ msgstr "输出已截断"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "在这些时间以外，频道不会通知你。"
+
+msgid "Over {limit}"
+msgstr "超过 {limit}"
 
 msgid "Overview"
 msgstr "概览"
@@ -14249,6 +14267,9 @@ msgstr "因使用上限而停止"
 msgid "Stopped moving {name}"
 msgstr "已停止移动 {name}"
 
+msgid "Storage"
+msgstr "存储空间"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "存储：已使用 {storageUsed}，共 {storageTotal}"
 
@@ -16417,6 +16438,9 @@ msgstr "你想了解什么？"
 
 msgid "When a channel notifies you"
 msgstr "当频道通知你时"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "账号唤醒时如果缓存超过此值，会先清理缓存。登录和聊天记录保持不变。"
 
 msgid "When bought GB-hours fall below"
 msgstr "当购买的 GB 小时低于"

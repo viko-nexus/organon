@@ -28,6 +28,7 @@ export interface MessagesWebviewsHandlers {
 		notification: MessagesNotificationReport,
 	): void;
 	onWebContents(key: MessagesInstanceKey, webContentsId: number): void;
+	onAvatar(key: MessagesInstanceKey, source: string): void;
 }
 
 interface Entry {
@@ -237,6 +238,9 @@ export class MessagesWebviews {
 			if (channel === MESSAGES_CHANNELS.badge) {
 				const badge = asBadge(args[0]);
 				if (badge) this.handlers?.onBadge(key, badge);
+			} else if (channel === MESSAGES_CHANNELS.avatar) {
+				const source = isRecord(args[0]) ? args[0].source : undefined;
+				if (typeof source === "string") this.handlers?.onAvatar(key, source);
 			} else if (channel === MESSAGES_CHANNELS.notification) {
 				const notification = asNotification(args[0]);
 				if (notification) this.handlers?.onNotification(key, notification);

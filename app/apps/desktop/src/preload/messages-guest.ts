@@ -7,6 +7,22 @@ import { recipeForHost } from "./messages-guest/recipes";
 
 const BRIDGE_NAME = "organonMessages";
 
+const MAX_AVATAR_BYTES = 512 * 1024;
+
+async function blobToDataUrl(url: string): Promise<string | null> {
+	const blob = await (await fetch(url)).blob();
+	if (!blob.type.startsWith("image/") || blob.size > MAX_AVATAR_BYTES) {
+		return null;
+	}
+	return new Promise((resolve) => {
+		const reader = new FileReader();
+		reader.onload = () =>
+			resolve(typeof reader.result === "string" ? reader.result : null);
+		reader.onerror = () => resolve(null);
+		reader.readAsDataURL(blob);
+	});
+}
+
 function start(): void {
 	const recipe = recipeForHost(location.hostname);
 	if (!recipe) return;
@@ -30,6 +46,7 @@ function start(): void {
 		sendToHost: (channel, payload) => ipcRenderer.sendToHost(channel, payload),
 		insertCSS: (css) => webFrame.insertCSS(css),
 		runInMainWorld: (func) => contextBridge.executeInMainWorld({ func }),
+		blobToDataUrl,
 	});
 	ipcRenderer.on(MESSAGES_CHANNELS.poll, () => runtime.poll());
 

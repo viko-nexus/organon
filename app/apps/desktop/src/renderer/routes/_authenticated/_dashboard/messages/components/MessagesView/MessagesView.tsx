@@ -3,7 +3,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { LuRotateCw } from "react-icons/lu";
-import { MessagesServiceIcon } from "renderer/components/MessagesServiceIcon";
+import { MessagesAccountIcon } from "renderer/components/MessagesAccountIcon";
 import { useMessagesSettings } from "renderer/hooks/useMessagesSettings";
 import { messagesServiceActions } from "renderer/lib/messages";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
@@ -29,6 +29,7 @@ export function MessagesView({
 	const navigate = useNavigate();
 	const { settings, isLoaded, addAccount } = useMessagesSettings();
 	const isOwner = useMessagesRuntimeStore((state) => state.isOwner);
+	const instances = useMessagesRuntimeStore((state) => state.instances);
 	const selectedKey = selectMessagesService(
 		settings.services,
 		requestedKey,
@@ -56,7 +57,11 @@ export function MessagesView({
 					<div className="flex min-w-0 items-center gap-2 text-sm font-medium">
 						{selected && isOwner ? (
 							<>
-								<MessagesServiceIcon service={selected.id} className="size-4" />
+								<MessagesAccountIcon
+									service={selected.id}
+									avatar={instances[serviceKey(selected)]?.avatar ?? null}
+									className="size-5"
+								/>
 								<span className="truncate">{serviceDisplayName(selected)}</span>
 							</>
 						) : (

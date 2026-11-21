@@ -1098,6 +1098,9 @@ msgstr "{totalPortCount, plural, one {# aktywny port} few {# aktywne porty} many
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalPortCount, plural, one {# port} few {# porty} many {# portów} other {# portu}} w {workspaceCount, plural, one {# obszarze roboczym} few {# obszarach roboczych} many {# obszarach roboczych} other {# obszarze roboczym}}"
 
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "{totalSize} na dysku, w tym {cacheSize} pamięci podręcznej"
+
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {# obszar roboczy} few {# obszary robocze} many {# obszarów roboczych} other {# obszaru roboczego}}"
 
@@ -3234,8 +3237,17 @@ msgstr "Wyjaśnij to"
 msgid "Claude agent"
 msgstr "Agent Claude"
 
+msgid "Clean cache"
+msgstr "Wyczyść pamięć podręczną"
+
+msgid "Clean the cache automatically"
+msgstr "Automatycznie czyść pamięć podręczną"
+
 msgid "Clean up stale TODOs…"
 msgstr "Uporządkuj nieaktualne TODO…"
+
+msgid "Cleaning…"
+msgstr "Czyszczenie…"
 
 msgid "Clear"
 msgstr "Przezroczysty"
@@ -8813,6 +8825,9 @@ msgstr "Wiadomości"
 msgid "Messages is open in another Organon window."
 msgstr "Wiadomości są otwarte w innym oknie Organonu."
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "Wiadomości zajmują teraz {totalSize} na dysku."
+
 msgid "Messages services"
 msgstr "Usługi wiadomości"
 
@@ -10811,6 +10826,9 @@ msgstr "Wyjście skrócone"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Poza tymi godzinami kanały nie wysyłają ci powiadomień."
+
+msgid "Over {limit}"
+msgstr "Powyżej {limit}"
 
 msgid "Overview"
 msgstr "Przegląd"
@@ -14249,6 +14267,9 @@ msgstr "Zatrzymano przez limit użycia"
 msgid "Stopped moving {name}"
 msgstr "Zatrzymano przenoszenie {name}"
 
+msgid "Storage"
+msgstr "Pamięć"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "Pamięć masowa: użyto {storageUsed} z {storageTotal}"
 
@@ -16417,6 +16438,9 @@ msgstr "Czego chcesz się dowiedzieć?"
 
 msgid "When a channel notifies you"
 msgstr "Gdy kanał cię powiadamia"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "Gdy konto budzi się z większą pamięcią podręczną, najpierw zostaje ona wyczyszczona. Logowanie i czaty pozostają."
 
 msgid "When bought GB-hours fall below"
 msgstr "Gdy kupione GB-godziny spadną poniżej"

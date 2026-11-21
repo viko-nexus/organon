@@ -1098,6 +1098,9 @@ msgstr "{totalPortCount, plural, one {# port aktif} other {# port aktif}}"
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalPortCount, plural, one {# port} other {# port}} di {workspaceCount, plural, one {# workspace} other {# workspace}}"
 
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "{totalSize} di disk, {cacheSize} di antaranya cache"
+
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {# workspace} other {# workspace}}"
 
@@ -3234,8 +3237,17 @@ msgstr "Perjelas ini"
 msgid "Claude agent"
 msgstr "Agen Claude"
 
+msgid "Clean cache"
+msgstr "Bersihkan cache"
+
+msgid "Clean the cache automatically"
+msgstr "Bersihkan cache otomatis"
+
 msgid "Clean up stale TODOs…"
 msgstr "Bereskan TODO yang basi…"
+
+msgid "Cleaning…"
+msgstr "Membersihkan…"
 
 msgid "Clear"
 msgstr "Bening"
@@ -8813,6 +8825,9 @@ msgstr "Pesan"
 msgid "Messages is open in another Organon window."
 msgstr "Pesan sedang terbuka di jendela Organon lain."
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "Pesan saat ini memakai {totalSize} di disk."
+
 msgid "Messages services"
 msgstr "Layanan pesan"
 
@@ -10811,6 +10826,9 @@ msgstr "Output dipotong"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Di luar jam ini, kanal tidak memberi Anda notifikasi."
+
+msgid "Over {limit}"
+msgstr "Lebih dari {limit}"
 
 msgid "Overview"
 msgstr "Ikhtisar"
@@ -14249,6 +14267,9 @@ msgstr "Dihentikan oleh batas penggunaan"
 msgid "Stopped moving {name}"
 msgstr "Pemindahan {name} dihentikan"
 
+msgid "Storage"
+msgstr "Penyimpanan"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "Penyimpanan: {storageUsed} dari {storageTotal} terpakai"
 
@@ -16417,6 +16438,9 @@ msgstr "Apa yang ingin Anda ketahui?"
 
 msgid "When a channel notifies you"
 msgstr "Saat kanal memberi Anda notifikasi"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "Saat akun bangun dengan cache lebih dari ini, cache-nya dibersihkan dulu. Login dan chat tetap ada."
 
 msgid "When bought GB-hours fall below"
 msgstr "Saat GB-jam yang dibeli turun di bawah"

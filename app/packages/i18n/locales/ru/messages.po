@@ -1098,6 +1098,9 @@ msgstr "{totalPortCount, plural, one {# активный порт} few {# акт
 msgid "{totalPortCount, plural, one {# port} other {# ports}} across {workspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalPortCount, plural, one {# порт} few {# порта} many {# портов} other {# порта}} в {workspaceCount, plural, one {# рабочей области} few {# рабочих областях} many {# рабочих областях} other {# рабочих областях}}"
 
+msgid "{totalSize} on disk, {cacheSize} of it cache"
+msgstr "{totalSize} на диске, из них {cacheSize} кеш"
+
 msgid "{totalWorkspaceCount, plural, one {# workspace} other {# workspaces}}"
 msgstr "{totalWorkspaceCount, plural, one {# рабочая область} few {# рабочие области} many {# рабочих областей} other {# рабочей области}}"
 
@@ -3234,8 +3237,17 @@ msgstr "Уточнить это"
 msgid "Claude agent"
 msgstr "Агент Claude"
 
+msgid "Clean cache"
+msgstr "Очистить кеш"
+
+msgid "Clean the cache automatically"
+msgstr "Очищать кеш автоматически"
+
 msgid "Clean up stale TODOs…"
 msgstr "Разберись со старыми TODO…"
+
+msgid "Cleaning…"
+msgstr "Очистка…"
 
 msgid "Clear"
 msgstr "Прозрачный"
@@ -8813,6 +8825,9 @@ msgstr "Сообщения"
 msgid "Messages is open in another Organon window."
 msgstr "«Сообщения» открыты в другом окне Organon."
 
+msgid "Messages now uses {totalSize} on disk."
+msgstr "«Сообщения» сейчас занимают {totalSize} на диске."
+
 msgid "Messages services"
 msgstr "Сервисы сообщений"
 
@@ -10811,6 +10826,9 @@ msgstr "Вывод обрезан"
 
 msgid "Outside these hours, channels do not notify you."
 msgstr "Вне этих часов каналы вас не уведомляют."
+
+msgid "Over {limit}"
+msgstr "Больше {limit}"
 
 msgid "Overview"
 msgstr "Обзор"
@@ -14249,6 +14267,9 @@ msgstr "Остановлено лимитом использования"
 msgid "Stopped moving {name}"
 msgstr "Перенос {name} остановлен"
 
+msgid "Storage"
+msgstr "Хранилище"
+
 msgid "Storage: {storageUsed} of {storageTotal} in use"
 msgstr "Хранилище: занято {storageUsed} из {storageTotal}"
 
@@ -16417,6 +16438,9 @@ msgstr "Что вы хотите узнать?"
 
 msgid "When a channel notifies you"
 msgstr "Когда канал вас уведомляет"
+
+msgid "When an account wakes up with more cache than this, its cache is cleaned first. Sign-in and chats stay."
+msgstr "Если при пробуждении у аккаунта кеша больше этого, сначала очищается кеш. Вход и чаты сохраняются."
 
 msgid "When bought GB-hours fall below"
 msgstr "Когда купленных ГБ-часов меньше"

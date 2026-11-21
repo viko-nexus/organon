@@ -17,6 +17,7 @@ function makeHandlers(): MessagesWebviewsHandlers {
 		onBadge: mock(() => {}),
 		onNotification: mock(() => {}),
 		onWebContents: mock(() => {}),
+		onAvatar: mock(() => {}),
 	};
 }
 
@@ -103,6 +104,28 @@ describe("MessagesWebviews", () => {
 		expect(handlers.onStatus).toHaveBeenLastCalledWith("whatsapp-1", "ready");
 		registry.pollAll();
 		expect(webview.send).toHaveBeenCalledWith(MESSAGES_CHANNELS.poll);
+	});
+
+	test("forwards the account photo from the page", async () => {
+		const { registry, handlers } = makeRegistry();
+		await registry.load(
+			"whatsapp-2",
+			"persist:messages-whatsapp-2",
+			"https://web.whatsapp.com/",
+		);
+		dispatch(webviewOf(), "ipc-message", {
+			channel: MESSAGES_CHANNELS.avatar,
+			args: [{ source: "https://pps.whatsapp.net/p.jpg" }],
+		});
+		dispatch(webviewOf(), "ipc-message", {
+			channel: MESSAGES_CHANNELS.avatar,
+			args: [{ source: 42 }],
+		});
+		expect(handlers.onAvatar).toHaveBeenCalledTimes(1);
+		expect(handlers.onAvatar).toHaveBeenCalledWith(
+			"whatsapp-2",
+			"https://pps.whatsapp.net/p.jpg",
+		);
 	});
 
 	test("polls only pages that are ready", async () => {
