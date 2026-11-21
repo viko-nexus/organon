@@ -563,6 +563,7 @@ function startAdapter(
 		| "startOptionsGraceMs"
 		| "launch"
 		| "protocolVersion"
+		| "sessionMeta"
 	> = {},
 ): { adapter: AcpAdapter; events: AdapterEvent[] } {
 	let counter = 0;
@@ -776,6 +777,49 @@ describe("AcpAdapter", () => {
 			"session/prompt",
 		]);
 
+		await adapter.dispose();
+	});
+
+	it("sends the caller's session _meta when it starts and when it resumes a chat", async () => {
+		const meta = { systemPrompt: { append: "Answer in short sentences." } };
+		const fresh = new FakeAcpAgent();
+		const started = startAdapter(
+			fresh,
+			undefined,
+			{},
+			{ sessionMeta: () => meta },
+		);
+		await flush();
+		expect(
+			fresh.sent.find((f) => f.method === "session/new")?.params,
+		).toMatchObject({
+			_meta: meta,
+		});
+		await started.adapter.dispose();
+
+		const again = new FakeAcpAgent();
+		const resumed = startAdapter(
+			again,
+			"sess-1",
+			{},
+			{ sessionMeta: () => meta },
+		);
+		await flush();
+		const resume = again.sent.find(
+			(f) => f.method === "session/load" || f.method === "session/resume",
+		);
+		expect(resume?.params).toMatchObject({ _meta: meta });
+		await resumed.adapter.dispose();
+	});
+
+	it("sends no _meta when the caller has none", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter } = startAdapter(agent);
+		await flush();
+		const params = agent.sent.find((f) => f.method === "session/new")?.params as
+			| Record<string, unknown>
+			| undefined;
+		expect(params && "_meta" in params).toBe(false);
 		await adapter.dispose();
 	});
 

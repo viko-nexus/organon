@@ -1756,6 +1756,9 @@ msgstr "Ditambahkan hanya saat menjalankan dengan prompt, mis. <0>--</0>, <1>--p
 msgid "Added to agent input"
 msgstr "Ditambahkan ke input agen"
 
+msgid "Added to every Claude session Organon starts, in a terminal or a chat, including 9Router and role agents. Claude outside Organon is not changed. Leave empty for none."
+msgstr "Ditambahkan ke setiap sesi Claude yang dijalankan Organon, di terminal maupun chat, termasuk 9Router dan agent peran. Claude di luar Organon tidak berubah. Kosongkan jika tidak ingin ada."
+
 msgid "Added to merge queue"
 msgstr "Ditambahkan ke antrean merge"
 
@@ -4666,6 +4669,9 @@ msgstr "Tidak dapat menyimpan perubahan"
 
 msgid "Couldn't save the Dev"
 msgstr "Tidak dapat menyimpan Dev"
+
+msgid "Couldn't save the instructions for Claude"
+msgstr "Gagal menyimpan instruksi untuk Claude"
 
 msgid "Couldn't save the routine"
 msgstr "Tidak dapat menyimpan rutinitas"
@@ -7840,6 +7846,9 @@ msgstr "Memasang Organon di mesin yang bisa Anda jangkau dengan ssh, menghubungk
 
 msgid "Instructions"
 msgstr "Instruksi"
+
+msgid "Instructions for Claude"
+msgstr "Instruksi untuk Claude"
 
 msgid "Integrations"
 msgstr "Integrasi"
@@ -13096,6 +13105,9 @@ msgstr "{name} disimpan"
 
 msgid "Saved {name}, but its setup workspace could not start: {reason}"
 msgstr "{name} disimpan, tetapi workspace penyiapannya tidak dapat dimulai: {reason}"
+
+msgid "Saved for new Claude sessions"
+msgstr "Disimpan untuk sesi Claude baru"
 
 msgid "Saved to Downloads"
 msgstr "Disimpan ke Downloads"

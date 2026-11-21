@@ -1,3 +1,4 @@
+import { claudeInstructionsRouter } from "../../../terminal-agents/claude-instructions";
 import { router } from "../../index";
 import { agentConfigsRouter } from "./agent-configs";
 import { branchPrefixRouter } from "./branch-prefix";
@@ -10,6 +11,7 @@ export const settingsRouter = router({
 	agentConfigs: agentConfigsRouter,
 	branchPrefix: branchPrefixRouter,
 	chatRetention: chatRetentionRouter,
+	claudeInstructions: claudeInstructionsRouter,
 	claudeRoles: claudeRolesRouter,
 	roles: rolesRouter,
 	worktreeLocation: worktreeLocationRouter,

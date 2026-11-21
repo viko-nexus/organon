@@ -1756,6 +1756,9 @@ msgstr "仅在带提示词启动时添加，例如<0>--</0>、<1>--prompt</1>、
 msgid "Added to agent input"
 msgstr "已添加到智能体输入框"
 
+msgid "Added to every Claude session Organon starts, in a terminal or a chat, including 9Router and role agents. Claude outside Organon is not changed. Leave empty for none."
+msgstr "会添加到 Organon 启动的每个 Claude 会话（终端或聊天，包括 9Router 和角色代理）。Organon 之外的 Claude 不受影响。留空表示不添加。"
+
 msgid "Added to merge queue"
 msgstr "已加入合并队列"
 
@@ -4666,6 +4669,9 @@ msgstr "无法保存更改"
 
 msgid "Couldn't save the Dev"
 msgstr "无法保存 Dev"
+
+msgid "Couldn't save the instructions for Claude"
+msgstr "无法保存给 Claude 的指示"
 
 msgid "Couldn't save the routine"
 msgstr "无法保存例行任务"
@@ -7840,6 +7846,9 @@ msgstr "在可通过 ssh 访问的机器上安装 Organon，将 Organon 登录�
 
 msgid "Instructions"
 msgstr "说明"
+
+msgid "Instructions for Claude"
+msgstr "给 Claude 的指示"
 
 msgid "Integrations"
 msgstr "集成"
@@ -13096,6 +13105,9 @@ msgstr "已保存 {name}"
 
 msgid "Saved {name}, but its setup workspace could not start: {reason}"
 msgstr "已保存 {name}，但其设置工作区无法启动：{reason}"
+
+msgid "Saved for new Claude sessions"
+msgstr "已为新的 Claude 会话保存"
 
 msgid "Saved to Downloads"
 msgstr "已保存到“下载”文件夹"

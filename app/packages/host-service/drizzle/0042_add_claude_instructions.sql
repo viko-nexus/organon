@@ -1,0 +1,1 @@
+ALTER TABLE `host_settings` ADD `claude_instructions` text;

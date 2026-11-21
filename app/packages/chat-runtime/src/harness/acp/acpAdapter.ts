@@ -251,6 +251,11 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	>;
 	/** Selected for a new session that asks for no mode, when the agent offers it. */
 	defaultModeId?: string;
+	/**
+	 * `_meta` for `session/new` and the resume request, read at each start.
+	 * claude-agent-acp reads `systemPrompt.append` from it.
+	 */
+	sessionMeta?: () => Record<string, unknown> | undefined;
 	clientApprovalModes?: boolean;
 	forkAtMessage?: boolean;
 	protocolVersion?: number;
@@ -1064,6 +1069,8 @@ export class AcpAdapter implements HarnessAdapter {
 				this.options.startupTimeoutMs ?? STARTUP_TIMEOUT_MS;
 
 			let response: unknown;
+			const meta = this.options.sessionMeta?.();
+			const sessionMeta = meta ? { _meta: meta } : {};
 			let resumed = false;
 			if (startOptions.resume) {
 				this.replaying = true;
@@ -1078,6 +1085,7 @@ export class AcpAdapter implements HarnessAdapter {
 							sessionId: startOptions.resume.harnessSessionId,
 							cwd: startOptions.cwd,
 							mcpServers: [],
+							...sessionMeta,
 							...(this.negotiatedVersion >= 2
 								? { replayFrom: { type: "start" } }
 								: {}),
@@ -1101,7 +1109,7 @@ export class AcpAdapter implements HarnessAdapter {
 					console.warn(`[acp] ${resumeMethod} failed`, loadError);
 					response = await client.request(
 						"session/new",
-						{ cwd: startOptions.cwd, mcpServers: [] },
+						{ cwd: startOptions.cwd, mcpServers: [], ...sessionMeta },
 						startupTimeoutMs,
 					);
 				} finally {
@@ -1116,7 +1124,7 @@ export class AcpAdapter implements HarnessAdapter {
 			} else {
 				response = await client.request(
 					"session/new",
-					{ cwd: startOptions.cwd, mcpServers: [] },
+					{ cwd: startOptions.cwd, mcpServers: [], ...sessionMeta },
 					startupTimeoutMs,
 				);
 			}

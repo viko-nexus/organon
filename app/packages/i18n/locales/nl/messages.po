@@ -1756,6 +1756,9 @@ msgstr "Alleen toegevoegd bij starten met een prompt, bijv. <0>--</0>, <1>--prom
 msgid "Added to agent input"
 msgstr "Toegevoegd aan de invoer van de agent"
 
+msgid "Added to every Claude session Organon starts, in a terminal or a chat, including 9Router and role agents. Claude outside Organon is not changed. Leave empty for none."
+msgstr "Toegevoegd aan elke Claude-sessie die Organon start, in een terminal of chat, inclusief 9Router en rol-agents. Claude buiten Organon verandert niet. Laat leeg voor geen."
+
 msgid "Added to merge queue"
 msgstr "Toegevoegd aan mergewachtrij"
 
@@ -4666,6 +4669,9 @@ msgstr "Kon de wijziging niet opslaan"
 
 msgid "Couldn't save the Dev"
 msgstr "Kan de Dev niet opslaan"
+
+msgid "Couldn't save the instructions for Claude"
+msgstr "Kon de instructies voor Claude niet opslaan"
 
 msgid "Couldn't save the routine"
 msgstr "Kan de routine niet opslaan"
@@ -7840,6 +7846,9 @@ msgstr "Installeert Organon op een machine die je via ssh bereikt, meldt Organon
 
 msgid "Instructions"
 msgstr "Instructies"
+
+msgid "Instructions for Claude"
+msgstr "Instructies voor Claude"
 
 msgid "Integrations"
 msgstr "Integraties"
@@ -13096,6 +13105,9 @@ msgstr "{name} opgeslagen"
 
 msgid "Saved {name}, but its setup workspace could not start: {reason}"
 msgstr "{name} opgeslagen, maar de setup-workspace kon niet starten: {reason}"
+
+msgid "Saved for new Claude sessions"
+msgstr "Opgeslagen voor nieuwe Claude-sessies"
 
 msgid "Saved to Downloads"
 msgstr "Opgeslagen in Downloads"

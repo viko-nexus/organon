@@ -848,3 +848,25 @@ and connected when Organon opens.
   - Whether using a subscription login through a third-party proxy fits Anthropic's or OpenAI's
     terms.
   - 9Router sees every prompt and file that passes through it.
+
+## D-45 · 2026-11-21 · Organon adds the owner's answer rules to every Claude session it starts
+
+Asked for by the owner: Claude must answer in short sentences, give an overview and a
+recommendation, back claims with facts, and not over-promise. Scope chosen by the owner the same
+day: Claude sessions started by Organon only. `~/.claude/CLAUDE.md` is left alone, so Claude in VS
+Code or a plain terminal is unchanged.
+
+- **Text:** Settings › General › "Instructions for Claude". The default is the rule set above.
+  - Stored in `host_settings.claude_instructions` (host migration 0042). Empty means the default; an
+    empty string means none.
+  - "Restore default" brings the default back.
+- **Terminal:** every Claude-preset launch (Claude, 9Router and the role agents) gets
+  `--append-system-prompt-file <host data>/claude-instructions.md`. The file is written at each
+  launch.
+  - Checked with `claude -p` on 2026-11-21: asked whether its instructions contain "Never
+    over-promise", it answered YES with the file and NO without.
+- **Chat:** `claude-acp` chats send `_meta.systemPrompt.append`, which claude-agent-acp 0.107.0
+  turns into the `claude_code` preset plus the text. This applies on new and resumed sessions.
+  - Checked through Organon's own `AcpAdapter` and the adapter: YES with the instructions, NO
+    without.
+- **Not covered:** chats on the older pre-ACP `claude-code` harness, which new chats no longer use.

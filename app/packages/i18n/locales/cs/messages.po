@@ -1756,6 +1756,9 @@ msgstr "Přidá se jen při spuštění s promptem, např. <0>--</0>, <1>--promp
 msgid "Added to agent input"
 msgstr "Přidáno do vstupu agenta"
 
+msgid "Added to every Claude session Organon starts, in a terminal or a chat, including 9Router and role agents. Claude outside Organon is not changed. Leave empty for none."
+msgstr "Přidává se do každé relace Claude, kterou Organon spustí, v terminálu i v chatu, včetně 9Routeru a rolí. Claude mimo Organon se nemění. Ponechte prázdné, pokud nechcete žádné."
+
 msgid "Added to merge queue"
 msgstr "Přidáno do fronty slučování"
 
@@ -4666,6 +4669,9 @@ msgstr "Změnu se nepodařilo uložit"
 
 msgid "Couldn't save the Dev"
 msgstr "Dev se nepodařilo uložit"
+
+msgid "Couldn't save the instructions for Claude"
+msgstr "Pokyny pro Claude se nepodařilo uložit"
 
 msgid "Couldn't save the routine"
 msgstr "Rutinu se nepodařilo uložit"
@@ -7840,6 +7846,9 @@ msgstr "Nainstaluje Organon na počítač dostupný přes ssh, přihlásí Organ
 
 msgid "Instructions"
 msgstr "Instrukce"
+
+msgid "Instructions for Claude"
+msgstr "Pokyny pro Claude"
 
 msgid "Integrations"
 msgstr "Integrace"
@@ -13096,6 +13105,9 @@ msgstr "Uloženo: {name}"
 
 msgid "Saved {name}, but its setup workspace could not start: {reason}"
 msgstr "{name} uloženo, ale jeho pracovní prostor pro nastavení se nepodařilo spustit: {reason}"
+
+msgid "Saved for new Claude sessions"
+msgstr "Uloženo pro nové relace Claude"
 
 msgid "Saved to Downloads"
 msgstr "Uloženo do Stažených souborů"
