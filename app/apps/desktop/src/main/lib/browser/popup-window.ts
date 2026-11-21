@@ -127,6 +127,16 @@ export function markBrowserPanePopup(contents: Electron.WebContents): void {
 	panePopupContents.add(contents);
 }
 
+/**
+ * A sign-in window Organon opens itself (the 9Router SSO window) is treated
+ * like a pane's sign-in popup: after Google's 2-step check the page moves on
+ * with a renderer navigation, and sending that to the system browser strands
+ * the sign-in there. Mark it before its first load.
+ */
+export function allowInPlaceNavigation(contents: Electron.WebContents): void {
+	panePopupContents.add(contents);
+}
+
 export function isBrowserPanePopup(contents: Electron.WebContents): boolean {
 	return panePopupContents.has(contents);
 }
