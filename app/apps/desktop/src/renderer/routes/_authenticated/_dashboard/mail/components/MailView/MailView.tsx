@@ -107,6 +107,7 @@ export function MailView({
 							accounts={accounts}
 							selected={{ accountId: knownAccount, folder }}
 							onSelect={selectBox}
+							onAddAccount={() => setIsAdding(true)}
 						/>
 					</ResizablePanel>
 					<ResizablePanel

@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { LuInbox } from "react-icons/lu";
+import { LuInbox, LuPlus } from "react-icons/lu";
 import { useMailUnread } from "renderer/hooks/useMailUnread";
 import type { MailAccount } from "shared/mail/settings";
 import { MailAccountFolders } from "./components/MailAccountFolders";
@@ -9,10 +9,12 @@ export function MailFolderList({
 	accounts,
 	selected,
 	onSelect,
+	onAddAccount,
 }: {
 	accounts: MailAccount[];
 	selected: { accountId: string | null; folder: string };
 	onSelect: (accountId: string | null, folder: string) => void;
+	onAddAccount: () => void;
 }) {
 	const { t } = useLingui();
 	const unread = useMailUnread();
@@ -41,6 +43,14 @@ export function MailFolderList({
 					<Trans>No accounts yet.</Trans>
 				</p>
 			)}
+			<div className="mt-2 border-t border-border pt-2">
+				<MailFolderButton
+					label={t({ message: "Add account" })}
+					icon={LuPlus}
+					isSelected={false}
+					onClick={onAddAccount}
+				/>
+			</div>
 		</nav>
 	);
 }
