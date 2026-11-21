@@ -685,6 +685,10 @@ in the sidebar and the Dock and the pages' notifications shown by macOS
   or as image data of at most 512 KB, stores it at 64 px, and deletes it on log out. Phase 1 reads
   the photo for WhatsApp only. Telegram and Google Chat keep their logo, as the owner chose on
   2026-11-21.
+- **Google Chat photo, added 2026-11-21** at the owner's request
+  ([3efcd75b5](https://github.com/viko-nexus/organon/commit/3efcd75b5)): read from the Google bar's
+  account image (`img.gbii`). In Google Chat that account button has no link, so the image class is
+  the hook; checked on the owner's signed-in page in the dev app. Telegram keeps its logo.
 
 ## D-39 · 2026-11-21 · Mail: a light IMAP/SMTP client, signed in with email and password
 
