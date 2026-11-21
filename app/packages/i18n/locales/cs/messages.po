@@ -3243,6 +3243,9 @@ msgstr "Vyberte složku"
 msgid "Choose a parent directory"
 msgstr "Vyberte nadřazený adresář"
 
+msgid "Choose a photo for {email}"
+msgstr "Vybrat fotku pro {email}"
+
 msgid "Choose a project from GitHub issues before opening an issue."
 msgstr "Než otevřete issue, vyberte projekt v sekci GitHub issues."
 
@@ -3269,6 +3272,9 @@ msgstr "Vyberte MCP servery pro tuto zprávu"
 
 msgid "Choose one"
 msgstr "Vyberte"
+
+msgid "Choose photo"
+msgstr "Vybrat fotku"
 
 msgid "Choose the model"
 msgstr "Vybrat model"
@@ -12175,6 +12181,9 @@ msgstr "Odebrat zmínku {path}"
 
 msgid "Remove pasted text"
 msgstr "Odebrat vložený text"
+
+msgid "Remove photo"
+msgstr "Odebrat fotku"
 
 msgid "Remove PR Link"
 msgstr "Odebrat propojení s PR"

@@ -1,3 +1,4 @@
+export * from "./avatar";
 export * from "./compose";
 export * from "./folders";
 export * from "./providers";

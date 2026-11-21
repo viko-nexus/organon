@@ -3243,6 +3243,9 @@ msgstr "Choose a folder"
 msgid "Choose a parent directory"
 msgstr "Choose a parent directory"
 
+msgid "Choose a photo for {email}"
+msgstr "Choose a photo for {email}"
+
 msgid "Choose a project from GitHub issues before opening an issue."
 msgstr "Choose a project from GitHub issues before opening an issue."
 
@@ -3269,6 +3272,9 @@ msgstr "Choose MCP servers for this message"
 
 msgid "Choose one"
 msgstr "Choose one"
+
+msgid "Choose photo"
+msgstr "Choose photo"
 
 msgid "Choose the model"
 msgstr "Choose the model"
@@ -12175,6 +12181,9 @@ msgstr "Remove mention {path}"
 
 msgid "Remove pasted text"
 msgstr "Remove pasted text"
+
+msgid "Remove photo"
+msgstr "Remove photo"
 
 msgid "Remove PR Link"
 msgstr "Remove PR Link"

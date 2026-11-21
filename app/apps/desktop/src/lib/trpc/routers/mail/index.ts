@@ -6,6 +6,7 @@ import { observable } from "@trpc/server/observable";
 import { dialog } from "electron";
 import { appState } from "main/lib/app-state";
 import {
+	deleteMailAvatar,
 	detectMailProvider,
 	emitMailEvent,
 	MailError,
@@ -13,6 +14,8 @@ import {
 	mailSecrets,
 	mailService,
 	mailSettings,
+	readMailAvatars,
+	saveMailAvatar,
 	toMailError,
 } from "main/lib/mail";
 import {
@@ -212,7 +215,39 @@ export const createMailRouter = () => {
 					accounts: settings.accounts.filter((item) => item.id !== input.id),
 				});
 				await mailSecrets.delete(input.id);
+				await deleteMailAvatar(input.id);
 				mailService.sync();
+				return { ok: true as const };
+			}),
+
+		avatars: publicProcedure
+			.input(z.object({ accountIds: z.array(z.string()).max(50) }))
+			.query(({ input }) => readMailAvatars(input.accountIds)),
+
+		pickAvatar: publicProcedure
+			.input(z.object({ accountId: z.string().min(1) }))
+			.mutation(async ({ ctx, input }) => {
+				const options = {
+					properties: ["openFile" as const],
+					filters: [
+						{
+							name: "Images",
+							extensions: ["png", "jpg", "jpeg", "heic", "gif", "webp"],
+						},
+					],
+				};
+				const result = ctx.senderWindow
+					? await dialog.showOpenDialog(ctx.senderWindow, options)
+					: await dialog.showOpenDialog(options);
+				const file = result.filePaths[0];
+				if (result.canceled || !file) return { avatar: null };
+				return { avatar: await saveMailAvatar(input.accountId, file) };
+			}),
+
+		removeAvatar: publicProcedure
+			.input(z.object({ accountId: z.string().min(1) }))
+			.mutation(async ({ input }) => {
+				await deleteMailAvatar(input.accountId);
 				return { ok: true as const };
 			}),
 

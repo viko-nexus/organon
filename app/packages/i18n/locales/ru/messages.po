@@ -3243,6 +3243,9 @@ msgstr "Выберите папку"
 msgid "Choose a parent directory"
 msgstr "Выберите родительскую папку"
 
+msgid "Choose a photo for {email}"
+msgstr "Выбрать фото для {email}"
+
 msgid "Choose a project from GitHub issues before opening an issue."
 msgstr "Выберите проект в разделе задач GitHub, прежде чем открывать задачу."
 
@@ -3269,6 +3272,9 @@ msgstr "Выбрать серверы MCP для этого сообщения"
 
 msgid "Choose one"
 msgstr "Выберите"
+
+msgid "Choose photo"
+msgstr "Выбрать фото"
 
 msgid "Choose the model"
 msgstr "Выбрать модель"
@@ -12175,6 +12181,9 @@ msgstr "Удалить упоминание {path}"
 
 msgid "Remove pasted text"
 msgstr "Удалить вставленный текст"
+
+msgid "Remove photo"
+msgstr "Удалить фото"
 
 msgid "Remove PR Link"
 msgstr "Отвязать PR"

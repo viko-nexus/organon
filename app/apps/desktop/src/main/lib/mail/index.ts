@@ -12,6 +12,11 @@ import type { MailEvent } from "shared/mail/types";
 import { createMailSecrets } from "./mail-secrets";
 import { createMailService } from "./mail-service";
 
+export {
+	deleteMailAvatar,
+	readMailAvatars,
+	saveMailAvatar,
+} from "./mail-avatars";
 export { detectMailProvider } from "./mail-detect";
 export { MailError, toMailError } from "./mail-service";
 

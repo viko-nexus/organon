@@ -3243,6 +3243,9 @@ msgstr "Kies een map"
 msgid "Choose a parent directory"
 msgstr "Kies een bovenliggende map"
 
+msgid "Choose a photo for {email}"
+msgstr "Kies een foto voor {email}"
+
 msgid "Choose a project from GitHub issues before opening an issue."
 msgstr "Kies een project bij GitHub-issues voordat je een issue opent."
 
@@ -3269,6 +3272,9 @@ msgstr "Kies MCP-servers voor dit bericht"
 
 msgid "Choose one"
 msgstr "Kies er een"
+
+msgid "Choose photo"
+msgstr "Foto kiezen"
 
 msgid "Choose the model"
 msgstr "Model kiezen"
@@ -12175,6 +12181,9 @@ msgstr "Vermelding {path} verwijderen"
 
 msgid "Remove pasted text"
 msgstr "Geplakte tekst verwijderen"
+
+msgid "Remove photo"
+msgstr "Foto verwijderen"
 
 msgid "Remove PR Link"
 msgstr "PR-koppeling verwijderen"

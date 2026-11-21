@@ -12,6 +12,8 @@ import {
 	LuTrash2,
 	LuTriangleAlert,
 } from "react-icons/lu";
+import { MailAccountAvatar } from "renderer/components/MailAccountAvatar";
+import { useMailAvatars } from "renderer/hooks/useMailAvatars";
 import { useMailUnread } from "renderer/hooks/useMailUnread";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useMailUiStore } from "renderer/stores/mail-ui";
@@ -43,6 +45,7 @@ export function MailAccountFolders({
 }) {
 	const { t } = useLingui();
 	const unread = useMailUnread();
+	const avatar = useMailAvatars([account])[account.id] ?? null;
 	const error = useMailUiStore((state) => state.errors[account.id] ?? null);
 	const { data: folders, error: listError } =
 		electronTrpc.mail.folders.useQuery(
@@ -53,6 +56,12 @@ export function MailAccountFolders({
 	return (
 		<div className="space-y-0.5">
 			<div className="flex items-center gap-1.5 px-2 pt-3 pb-1 text-[11px] font-medium text-muted-foreground">
+				<MailAccountAvatar
+					email={account.email}
+					name={account.name}
+					avatar={avatar}
+					className="size-5 text-[9px]"
+				/>
 				<span className="truncate">{account.email}</span>
 				{problem && (
 					<Tooltip delayDuration={200}>

@@ -3243,6 +3243,9 @@ msgstr "フォルダを選択"
 msgid "Choose a parent directory"
 msgstr "親ディレクトリを選択"
 
+msgid "Choose a photo for {email}"
+msgstr "{email} の写真を選択"
+
 msgid "Choose a project from GitHub issues before opening an issue."
 msgstr "issueを開く前に、GitHub issueでプロジェクトを選択してください。"
 
@@ -3269,6 +3272,9 @@ msgstr "このメッセージで使うMCPサーバーを選択"
 
 msgid "Choose one"
 msgstr "選択してください"
+
+msgid "Choose photo"
+msgstr "写真を選択"
 
 msgid "Choose the model"
 msgstr "モデルを選択"
@@ -12175,6 +12181,9 @@ msgstr "メンション{path}を削除"
 
 msgid "Remove pasted text"
 msgstr "貼り付けたテキストを削除"
+
+msgid "Remove photo"
+msgstr "写真を削除"
 
 msgid "Remove PR Link"
 msgstr "PRリンクを解除"

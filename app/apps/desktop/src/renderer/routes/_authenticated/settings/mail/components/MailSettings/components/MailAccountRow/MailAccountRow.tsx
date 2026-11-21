@@ -13,8 +13,10 @@ import {
 import { Button } from "@organon/ui/button";
 import { Input } from "@organon/ui/input";
 import { useEffect, useState } from "react";
+import { MailAccountAvatar } from "renderer/components/MailAccountAvatar";
 import { mailFailureText } from "renderer/components/MailAccountDialog";
 import { PasswordInput } from "renderer/components/PasswordInput";
+import { useMailAvatars } from "renderer/hooks/useMailAvatars";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useMailUiStore } from "renderer/stores/mail-ui";
 import { MAIL_PROVIDERS } from "shared/mail/providers";
@@ -47,6 +49,14 @@ export function MailAccountRow({ account }: { account: MailAccount }) {
 		},
 		onError: (failure) => setPasswordError(failure.message),
 	});
+	const avatar = useMailAvatars([account])[account.id] ?? null;
+	const refreshAvatars = () => void utils.mail.avatars.invalidate();
+	const pickAvatar = electronTrpc.mail.pickAvatar.useMutation({
+		onSuccess: refreshAvatars,
+	});
+	const removeAvatar = electronTrpc.mail.removeAvatar.useMutation({
+		onSuccess: refreshAvatars,
+	});
 	const remove = electronTrpc.mail.removeAccount.useMutation({
 		onSuccess: () => void utils.mail.getSettings.invalidate(),
 	});
@@ -57,6 +67,19 @@ export function MailAccountRow({ account }: { account: MailAccount }) {
 	return (
 		<div className="space-y-3 rounded-lg border border-border px-3 py-3">
 			<div className="flex items-center gap-3">
+				<button
+					type="button"
+					aria-label={t({ message: `Choose a photo for ${email}` })}
+					onClick={() => pickAvatar.mutate({ accountId: account.id })}
+					className="rounded-full focus-visible:ring-2 focus-visible:ring-ring"
+				>
+					<MailAccountAvatar
+						email={account.email}
+						name={account.name}
+						avatar={avatar}
+						className="size-9 text-sm"
+					/>
+				</button>
 				<div className="min-w-0 flex-1">
 					<div className="truncate text-sm font-medium">{account.email}</div>
 					<div className="truncate text-xs text-muted-foreground">
@@ -109,6 +132,22 @@ export function MailAccountRow({ account }: { account: MailAccount }) {
 				</div>
 			) : (
 				<div className="flex justify-end gap-2">
+					<Button
+						size="sm"
+						variant="outline"
+						onClick={() => pickAvatar.mutate({ accountId: account.id })}
+					>
+						<Trans>Choose photo</Trans>
+					</Button>
+					{avatar && (
+						<Button
+							size="sm"
+							variant="outline"
+							onClick={() => removeAvatar.mutate({ accountId: account.id })}
+						>
+							<Trans>Remove photo</Trans>
+						</Button>
+					)}
 					<Button
 						size="sm"
 						variant="outline"

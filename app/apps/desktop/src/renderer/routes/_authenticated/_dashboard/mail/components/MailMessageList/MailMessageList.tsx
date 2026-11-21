@@ -8,6 +8,7 @@ import {
 	useEffect,
 	useState,
 } from "react";
+import { useMailAvatars } from "renderer/hooks/useMailAvatars";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useMailUiStore } from "renderer/stores/mail-ui";
 import {
@@ -84,8 +85,17 @@ export function MailMessageList({
 	);
 	const keys = messages.map(mailKey);
 	const checked = new Set(keys.filter((key) => selection.selected.has(key)));
-	const emailOf = (id: string) =>
-		accounts.find((account) => account.id === id)?.email ?? null;
+	const avatars = useMailAvatars(accounts);
+	const accountOf = (id: string) => {
+		const account = accounts.find((item) => item.id === id);
+		return account
+			? {
+					email: account.email,
+					name: account.name,
+					avatar: avatars[id] ?? null,
+				}
+			: null;
+	};
 
 	const setSeen = electronTrpc.mail.setSeen.useMutation();
 	const move = electronTrpc.mail.move.useMutation();
@@ -225,9 +235,9 @@ export function MailMessageList({
 									<MailListRow
 										key={key}
 										message={message}
-										accountEmail={
+										account={
 											!accountId && accounts.length > 1
-												? emailOf(message.accountId)
+												? accountOf(message.accountId)
 												: null
 										}
 										isOpen={opened !== null && mailKey(opened) === key}

@@ -3243,6 +3243,9 @@ msgstr "选择文件夹"
 msgid "Choose a parent directory"
 msgstr "选择父目录"
 
+msgid "Choose a photo for {email}"
+msgstr "为 {email} 选择照片"
+
 msgid "Choose a project from GitHub issues before opening an issue."
 msgstr "打开议题前，请先在GitHub议题中选择一个项目。"
 
@@ -3269,6 +3272,9 @@ msgstr "为这条消息选择MCP服务器"
 
 msgid "Choose one"
 msgstr "请选择"
+
+msgid "Choose photo"
+msgstr "选择照片"
 
 msgid "Choose the model"
 msgstr "选择模型"
@@ -12175,6 +12181,9 @@ msgstr "移除提及{path}"
 
 msgid "Remove pasted text"
 msgstr "移除粘贴的文本"
+
+msgid "Remove photo"
+msgstr "移除照片"
 
 msgid "Remove PR Link"
 msgstr "移除PR链接"

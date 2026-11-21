@@ -4,6 +4,7 @@ import { Checkbox } from "@organon/ui/checkbox";
 import { cn } from "@organon/ui/utils";
 import type { MouseEvent } from "react";
 import { LuStar } from "react-icons/lu";
+import { MailAccountAvatar } from "renderer/components/MailAccountAvatar";
 import type { MailSummary } from "shared/mail/types";
 
 function formatWhen(iso: string | null): string {
@@ -16,14 +17,14 @@ function formatWhen(iso: string | null): string {
 
 export function MailListRow({
 	message,
-	accountEmail,
+	account,
 	isOpen,
 	isChecked,
 	onClick,
 	onCheck,
 }: {
 	message: MailSummary;
-	accountEmail: string | null;
+	account: { email: string; name: string; avatar: string | null } | null;
 	isOpen: boolean;
 	isChecked: boolean;
 	onClick: (event: MouseEvent) => void;
@@ -80,9 +81,15 @@ export function MailListRow({
 				>
 					{message.subject || t({ message: "(no subject)" })}
 				</span>
-				{accountEmail && (
-					<span className="truncate text-[11px] text-muted-foreground">
-						{accountEmail}
+				{account && (
+					<span className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
+						<MailAccountAvatar
+							email={account.email}
+							name={account.name}
+							avatar={account.avatar}
+							className="size-3.5 text-[6px]"
+						/>
+						<span className="truncate">{account.email}</span>
 					</span>
 				)}
 			</button>

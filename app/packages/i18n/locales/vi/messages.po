@@ -3243,6 +3243,9 @@ msgstr "Chọn thư mục"
 msgid "Choose a parent directory"
 msgstr "Chọn một thư mục cha"
 
+msgid "Choose a photo for {email}"
+msgstr "Chọn ảnh cho {email}"
+
 msgid "Choose a project from GitHub issues before opening an issue."
 msgstr "Chọn một dự án trong mục Issue GitHub trước khi mở một issue."
 
@@ -3269,6 +3272,9 @@ msgstr "Chọn server MCP cho tin nhắn này"
 
 msgid "Choose one"
 msgstr "Chọn một"
+
+msgid "Choose photo"
+msgstr "Chọn ảnh"
 
 msgid "Choose the model"
 msgstr "Chọn mô hình"
@@ -12175,6 +12181,9 @@ msgstr "Xóa nhắc đến {path}"
 
 msgid "Remove pasted text"
 msgstr "Xóa văn bản đã dán"
+
+msgid "Remove photo"
+msgstr "Xóa ảnh"
 
 msgid "Remove PR Link"
 msgstr "Gỡ liên kết PR"

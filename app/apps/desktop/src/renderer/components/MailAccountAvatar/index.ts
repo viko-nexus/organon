@@ -1,0 +1,1 @@
+export { MailAccountAvatar } from "./MailAccountAvatar";

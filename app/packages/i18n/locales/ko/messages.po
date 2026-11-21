@@ -3243,6 +3243,9 @@ msgstr "폴더 선택"
 msgid "Choose a parent directory"
 msgstr "상위 디렉터리 선택"
 
+msgid "Choose a photo for {email}"
+msgstr "{email}의 사진 선택"
+
 msgid "Choose a project from GitHub issues before opening an issue."
 msgstr "이슈를 열기 전에 GitHub 이슈 화면에서 프로젝트를 선택하세요."
 
@@ -3269,6 +3272,9 @@ msgstr "이 메시지에 사용할 MCP 서버 선택"
 
 msgid "Choose one"
 msgstr "선택하세요"
+
+msgid "Choose photo"
+msgstr "사진 선택"
 
 msgid "Choose the model"
 msgstr "모델 선택"
@@ -12175,6 +12181,9 @@ msgstr "{path} 멘션 제거"
 
 msgid "Remove pasted text"
 msgstr "붙여넣은 텍스트 제거"
+
+msgid "Remove photo"
+msgstr "사진 제거"
 
 msgid "Remove PR Link"
 msgstr "PR 링크 제거"
