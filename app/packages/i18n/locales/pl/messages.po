@@ -8634,8 +8634,14 @@ msgstr "makra"
 msgid "Mail"
 msgstr "Poczta"
 
+msgid "Mail accounts"
+msgstr "Konta pocztowe"
+
 msgid "Mail folders"
 msgstr "Foldery poczty"
+
+msgid "Mail settings"
+msgstr "Ustawienia poczty"
 
 msgid "Mail, {mailUnread} unread"
 msgstr "Poczta, nieprzeczytane: {mailUnread}"
@@ -9477,9 +9483,6 @@ msgstr "Brak logowań {0} na tym hoście. Zaloguj się, a zużycie pojawi się t
 
 msgid "No access to this host"
 msgstr "Brak dostępu do tego hosta"
-
-msgid "No accounts yet."
-msgstr "Brak kont."
 
 msgid "No active host"
 msgstr "Brak aktywnego hosta"

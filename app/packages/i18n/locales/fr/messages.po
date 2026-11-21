@@ -8634,8 +8634,14 @@ msgstr "macros"
 msgid "Mail"
 msgstr "Mail"
 
+msgid "Mail accounts"
+msgstr "Comptes Mail"
+
 msgid "Mail folders"
 msgstr "Dossiers de messagerie"
+
+msgid "Mail settings"
+msgstr "Paramètres de Mail"
 
 msgid "Mail, {mailUnread} unread"
 msgstr "Mail, {mailUnread} non lus"
@@ -9477,9 +9483,6 @@ msgstr "Aucune connexion {0} sur cet hôte. Connectez-vous et l'utilisation appa
 
 msgid "No access to this host"
 msgstr "Aucun accès à cet hôte"
-
-msgid "No accounts yet."
-msgstr "Aucun compte pour l'instant."
 
 msgid "No active host"
 msgstr "Aucun hôte actif"

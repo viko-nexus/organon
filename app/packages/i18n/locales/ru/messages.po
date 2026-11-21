@@ -8634,8 +8634,14 @@ msgstr "макросы"
 msgid "Mail"
 msgstr "Почта"
 
+msgid "Mail accounts"
+msgstr "Почтовые аккаунты"
+
 msgid "Mail folders"
 msgstr "Почтовые папки"
+
+msgid "Mail settings"
+msgstr "Настройки почты"
 
 msgid "Mail, {mailUnread} unread"
 msgstr "Почта, непрочитанных: {mailUnread}"
@@ -9477,9 +9483,6 @@ msgstr "На этом хосте нет входов {0}. Войдите, и д�
 
 msgid "No access to this host"
 msgstr "Нет доступа к этому хосту"
-
-msgid "No accounts yet."
-msgstr "Аккаунтов пока нет."
 
 msgid "No active host"
 msgstr "Нет активного хоста"

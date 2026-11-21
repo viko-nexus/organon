@@ -8634,8 +8634,14 @@ msgstr "巨集"
 msgid "Mail"
 msgstr "郵件"
 
+msgid "Mail accounts"
+msgstr "郵件帳號"
+
 msgid "Mail folders"
 msgstr "郵件資料夾"
+
+msgid "Mail settings"
+msgstr "郵件設定"
 
 msgid "Mail, {mailUnread} unread"
 msgstr "郵件，{mailUnread} 封未讀"
@@ -9477,9 +9483,6 @@ msgstr "此主機上沒有{0}登入。登入後用量會顯示在這裡。"
 
 msgid "No access to this host"
 msgstr "沒有此主機的存取權限"
-
-msgid "No accounts yet."
-msgstr "尚無帳號。"
 
 msgid "No active host"
 msgstr "沒有活動主機"

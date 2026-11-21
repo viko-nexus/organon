@@ -8634,8 +8634,14 @@ msgstr "매크로"
 msgid "Mail"
 msgstr "메일"
 
+msgid "Mail accounts"
+msgstr "메일 계정"
+
 msgid "Mail folders"
 msgstr "메일 폴더"
+
+msgid "Mail settings"
+msgstr "메일 설정"
 
 msgid "Mail, {mailUnread} unread"
 msgstr "메일, 읽지 않음 {mailUnread}개"
@@ -9477,9 +9483,6 @@ msgstr "이 호스트에 {0} 로그인이 없습니다. 로그인하면 사용�
 
 msgid "No access to this host"
 msgstr "이 호스트에 접근할 수 없습니다"
-
-msgid "No accounts yet."
-msgstr "아직 계정이 없습니다."
 
 msgid "No active host"
 msgstr "활성 호스트 없음"

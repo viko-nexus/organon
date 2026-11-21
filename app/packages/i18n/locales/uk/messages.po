@@ -8628,8 +8628,14 @@ msgstr "макроси"
 msgid "Mail"
 msgstr "Пошта"
 
+msgid "Mail accounts"
+msgstr "Поштові акаунти"
+
 msgid "Mail folders"
 msgstr "Поштові теки"
+
+msgid "Mail settings"
+msgstr "Налаштування пошти"
 
 msgid "Mail, {mailUnread} unread"
 msgstr "Пошта, непрочитаних: {mailUnread}"
@@ -9471,9 +9477,6 @@ msgstr "На цьому хості немає входів у {0}. Увійді�
 
 msgid "No access to this host"
 msgstr "Немає доступу до цього хоста"
-
-msgid "No accounts yet."
-msgstr "Облікових записів ще немає."
 
 msgid "No active host"
 msgstr "Немає активного хоста"

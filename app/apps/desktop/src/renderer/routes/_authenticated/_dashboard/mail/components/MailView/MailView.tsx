@@ -4,7 +4,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { LuPencil, LuRotateCw } from "react-icons/lu";
 import { MailAccountDialog } from "renderer/components/MailAccountDialog";
+import { useMailAvatars } from "renderer/hooks/useMailAvatars";
 import { useMailSettings } from "renderer/hooks/useMailSettings";
+import { useMailUnread } from "renderer/hooks/useMailUnread";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
 import { ResizablePanel } from "renderer/screens/main/components/ResizablePanel";
@@ -14,6 +16,7 @@ import {
 	MAIL_LIST_WIDTH,
 	useMailLayoutStore,
 } from "../../stores/mailLayoutStore";
+import { MailAccountStrip } from "../MailAccountStrip";
 import { MailComposeDialog } from "../MailComposeDialog";
 import { MailEmptyState } from "../MailEmptyState";
 import { MailFolderList } from "../MailFolderList";
@@ -34,6 +37,9 @@ export function MailView({
 	const [isAdding, setIsAdding] = useState(false);
 	const compose = useMailUiStore((state) => state.compose);
 	const accounts = settings.accounts;
+	const avatars = useMailAvatars(accounts);
+	const unread = useMailUnread();
+	const problems = useMailUiStore((state) => state.errors);
 	const foldersWidth = useMailLayoutStore((state) => state.foldersWidth);
 	const listWidth = useMailLayoutStore((state) => state.listWidth);
 	const setFoldersWidth = useMailLayoutStore((state) => state.setFoldersWidth);
@@ -92,6 +98,16 @@ export function MailView({
 				<MailEmptyState onAdd={() => setIsAdding(true)} />
 			) : (
 				<div className="flex min-h-0 flex-1 border-t border-border">
+					<MailAccountStrip
+						accounts={accounts}
+						avatars={avatars}
+						unread={unread}
+						problems={problems}
+						selectedAccountId={knownAccount}
+						onSelect={(nextAccount) => selectBox(nextAccount, "INBOX")}
+						onAdd={() => setIsAdding(true)}
+						onSettings={() => void navigate({ to: "/settings/mail" })}
+					/>
 					<ResizablePanel
 						width={foldersWidth}
 						onWidthChange={setFoldersWidth}
@@ -107,7 +123,6 @@ export function MailView({
 							accounts={accounts}
 							selected={{ accountId: knownAccount, folder }}
 							onSelect={selectBox}
-							onAddAccount={() => setIsAdding(true)}
 						/>
 					</ResizablePanel>
 					<ResizablePanel

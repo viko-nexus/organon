@@ -8634,8 +8634,14 @@ msgstr "makro"
 msgid "Mail"
 msgstr "Mail"
 
+msgid "Mail accounts"
+msgstr "Akun mail"
+
 msgid "Mail folders"
 msgstr "Folder email"
+
+msgid "Mail settings"
+msgstr "Pengaturan mail"
 
 msgid "Mail, {mailUnread} unread"
 msgstr "Mail, {mailUnread} belum dibaca"
@@ -9477,9 +9483,6 @@ msgstr "Tidak ada login {0} di host ini. Masuk dan penggunaannya akan muncul di 
 
 msgid "No access to this host"
 msgstr "Tidak ada akses ke host ini"
-
-msgid "No accounts yet."
-msgstr "Belum ada akun."
 
 msgid "No active host"
 msgstr "Tidak ada host aktif"
