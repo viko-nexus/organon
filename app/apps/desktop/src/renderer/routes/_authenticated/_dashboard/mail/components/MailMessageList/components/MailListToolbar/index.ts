@@ -1,5 +1,1 @@
-export {
-	type MailBulkAction,
-	type MailListFilter,
-	MailListToolbar,
-} from "./MailListToolbar";
+export { type MailBulkAction, MailListToolbar } from "./MailListToolbar";

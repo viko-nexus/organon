@@ -15,17 +15,16 @@ import {
 	clickSelection,
 	groupByMailbox,
 	type MailSelectionState,
-	type MailSortOrder,
 	mailKey,
 	parseMailKey,
 	sortMailSummaries,
 } from "shared/mail/selection";
 import type { MailAccount } from "shared/mail/settings";
 import type { MailSummary } from "shared/mail/types";
+import { useMailLayoutStore } from "../../stores/mailLayoutStore";
 import { MailListRow } from "./components/MailListRow";
 import {
 	type MailBulkAction,
-	type MailListFilter,
 	MailListToolbar,
 } from "./components/MailListToolbar";
 
@@ -51,8 +50,10 @@ export function MailMessageList({
 	const open = useMailUiStore((state) => state.select);
 	const [draftQuery, setDraftQuery] = useState("");
 	const [query, setQuery] = useState("");
-	const [filter, setFilter] = useState<MailListFilter>("all");
-	const [sort, setSort] = useState<MailSortOrder>("newest");
+	const filter = useMailLayoutStore((state) => state.filter);
+	const setFilter = useMailLayoutStore((state) => state.setFilter);
+	const sort = useMailLayoutStore((state) => state.sort);
+	const setSort = useMailLayoutStore((state) => state.setSort);
 	const [limit, setLimit] = useState(PAGE);
 	const [selection, setSelection] = useState(EMPTY_SELECTION);
 	const [isBusy, setIsBusy] = useState(false);

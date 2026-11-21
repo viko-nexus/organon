@@ -75,7 +75,16 @@ export function groupByMailbox(
 	return [...groups.values()];
 }
 
-export type MailSortOrder = "newest" | "oldest" | "sender" | "unread";
+export const MAIL_SORT_ORDERS = [
+	"newest",
+	"oldest",
+	"sender",
+	"unread",
+] as const;
+export type MailSortOrder = (typeof MAIL_SORT_ORDERS)[number];
+
+export const MAIL_LIST_FILTERS = ["all", "unread", "flagged"] as const;
+export type MailListFilter = (typeof MAIL_LIST_FILTERS)[number];
 
 const time = (date: string | null) => Date.parse(date ?? "") || 0;
 const senderName = (from: MailAddress | null) =>
