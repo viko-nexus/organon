@@ -1109,3 +1109,27 @@ seperti codex atau claude?".
   `retrieveUserQuotaSummary` answered with one group only, "Claude and GPT models" (`3p-weekly`).
   No Gemini bucket came back for this account, so Organon has no Gemini number to show.
 
+
+## D-53 · 2026-11-22 · Cloud account settings are hidden; servers count a recent restart as failing
+
+Asked for by the owner: "lanjut perbaiki F-1 sampai F-5, F-7 dan F-8 lalu prosedur deploy", and
+during the round "perbaiki juga change foto profile failed". Findings:
+[qa-findings-2026-11-22.md](../plan/qa-findings-2026-11-22.md).
+
+- **Hidden, not deleted:** Settings › Mobile, Organization, Teams, Integrations, Billing and
+  API Keys need the upstream cloud account, which Organon does not have (hard rule 1). They are
+  no longer offered in the settings sidebar, search or command palette, and a visit to any of
+  their routes goes to Account before the page loads, so none of their cloud calls runs. The page
+  code stays: removing it would touch the paywall, sidebar cards and onboarding, which still link
+  to these routes. Those links now land on Account; removing them is an open item (F-10).
+- **Recent restart = failing:** a running container counts as failing when Docker shows it started
+  less than two minutes ago, at least two minutes after it was created and after the server
+  booted. A crash loop therefore stays "failing" between its restarts. A container counts as
+  recovered only after two readings in a row without a failure. A manual `docker restart` or a
+  Docker upgrade can still raise one "restarting" alert; reading Docker's `RestartCount` between
+  readings would tell them apart and is an open item (F-11).
+- **Profile name and picture are local:** the local API keeps them in the identity file. The
+  picture is scaled to 256 pixels and stored as a data URL; the JWT keeps no picture, so
+  host-service requests stay small.
+- **Evidence:** unit tests per finding; the dev-app run and the installed build in the round
+  document.
