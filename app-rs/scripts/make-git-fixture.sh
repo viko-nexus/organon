@@ -53,6 +53,19 @@ q "$G/tracking" fetch origin
 git init -q -b trunk "$G/unborn"; printf 'x\n' > "$G/unborn/x.txt"
 git clone -q "$G/origin.git" "$G/detached"; q "$G/detached" checkout --detach HEAD
 
+# Files for resolveFileReference: duplicate names, ignored and dot-named folders, a symlink.
+mkdir -p "$G/refs" && cd "$G/refs" && git init -q -b main
+mkdir -p src/deep/util lib packages/a/src packages/b/src docs dist node_modules/x .hidden a b
+for f in src/index.ts lib/index.ts src/deep/util/index.ts packages/a/src/util.ts packages/b/src/util.ts \
+  docs/readme.md dist/index.ts node_modules/x/index.ts .hidden/index.ts app.tsbuildinfo a/Ä.ts b/a.ts a/a.ts; do
+  printf 'x\n' > "$f"
+done
+ln -s src/index.ts link.ts
+mkdir -p .organon && printf '[setup]\n' > .organon/config.toml && printf '# local\n' > .organon/config.local.toml
+cd - >/dev/null
+mkdir -p "$G/json-config/.organon" && printf '{"setup":["echo hi"]}' > "$G/json-config/.organon/config.json"
+mkdir -p "$G/no-config"
+
 sqlite3 "$S/data/host.db" <<SQL
 insert into workspaces (id, project_id, worktree_path, branch, name, type, created_at, updated_at) values
   ('gitfix-main', null, '$G/main', 'feature', 'gitfix main', 'session', 1789000000001, 0),
@@ -60,6 +73,12 @@ insert into workspaces (id, project_id, worktree_path, branch, name, type, creat
   ('gitfix-unborn', null, '$G/unborn', 'trunk', 'gitfix unborn', 'session', 1789000000003, 0),
   ('gitfix-detached', null, '$G/detached', 'main', 'gitfix detached', 'session', 1789000000004, 0),
   ('gitfix-gone', null, '$G/does-not-exist', 'main', 'gitfix gone', 'session', 1789000000005, 0),
-  ('gitfix-tracking', null, '$G/tracking', 'main', 'gitfix tracking', 'session', 1789000000006, 0);
+  ('gitfix-tracking', null, '$G/tracking', 'main', 'gitfix tracking', 'session', 1789000000006, 0),
+  ('gitfix-refs', null, '$G/refs', 'main', 'gitfix refs', 'session', 1789000000007, 0);
+insert into projects (id, repo_path, name, created_at, updated_at, deleted_at) values
+  ('11111111-1111-4111-8111-111111111111', '$G/refs', 'toml config', 1, 1, null),
+  ('22222222-2222-4222-8222-222222222222', '$G/json-config', 'json config', 1, 1, null),
+  ('33333333-3333-4333-8333-333333333333', '$G/no-config', 'no config', 1, 1, null),
+  ('44444444-4444-4444-8444-444444444444', '$G/refs', 'deleted', 1, 1, 1789000000000);
 SQL
-echo "export RENAME_COMMIT=$RENAME_COMMIT ROOT_COMMIT=$ROOT_COMMIT"
+echo "export RENAME_COMMIT=$RENAME_COMMIT ROOT_COMMIT=$ROOT_COMMIT GITFIX=$G"

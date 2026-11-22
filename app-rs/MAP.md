@@ -13,11 +13,13 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 0 | `health` | `check` | done 2026-11-22, replay 2/2 |
 | 4 | `system.updateStatus` | | moves with the self-updater: its state lives in the original |
 | 5 | `host.info` | | moves with the API client: it asks the API for the organization |
-| 1 | `config` (reads) | | open |
+| 1d | `config` (reads) | `getConfigContent`, `getConfigFiles` | done 2026-11-23, replay 12/12 |
+| 2 | `config.shouldShowSetupCard`, `config.getWorkspaceRunDefinition` | | open: they parse the project config, which moves with the config writes |
 | 1a | `workspace` (reads) | `get`, `repositories`, `list` | done 2026-11-22, replay 15/15 |
 | 1c | `workspace.gitStatus` | `gitStatus` | done 2026-11-23, replay 7/7 |
 | 1b | `filesystem` (reads) | `listDirectory`, `readFile`, `getMetadata`, `statPath`, `browseHost` | done 2026-11-22, replay 44/44 |
-| 1d | `filesystem` (search) | | open: `resolveFileReference`, `searchFiles`, `searchContent` |
+| 1d | `filesystem` (search) | `resolveFileReference` | done 2026-11-23, replay 24/24 |
+| 1e | `filesystem` (search) | | open: `searchFiles` (VS Code's fuzzy scorer), `searchContent` (ripgrep) |
 | 1c | `git` (reads) | `listBranches`, `getBaseBranch`, `listCommits`, `getCommitFiles` | done 2026-11-23, replay 23/23 |
 | 1c | `git` (reads, part 2) | `getBranchSyncStatus`, `getDiff` | done 2026-11-23, replay 23/23 |
 | 1c | `git` (reads, part 3) | `getDiffBulk`, `readDiffSideFile`, `getDiffPatch` | done 2026-11-23, replay 28/28 |

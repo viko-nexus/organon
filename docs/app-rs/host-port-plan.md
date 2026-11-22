@@ -1,6 +1,6 @@
 # Porting host-service to Rust
 
-Status: waves 0, 1a, 1b and 1c done 2026-11-23; the `config` reads and 1d (file search) are what is left of wave 1. Decision:
+Status: waves 0, 1a to 1d done 2026-11-23; 1e (`searchFiles`, `searchContent`) is what is left of wave 1. Decision:
 [D-58](../product/decisions.md#d-58--2026-11-22--host-service-moves-to-rust-behind-a-front-door).
 Progress per procedure: [app-rs/MAP.md](../../app-rs/MAP.md).
 
@@ -252,4 +252,26 @@ Wave 1 is large (about 35 queries), so it lands in parts. 1a is the database rea
   after the other and now does both at once too. On the 8,303-file workspace, median of 20:
   `listCommits` 132 ms original, 78 ms Rust; `getDiffPatch` 96 ms original, 108 ms Rust. Why
   `getDiffPatch` is about 10 ms slower in Rust is not found yet.
+
+## Wave 1d
+
+`config.getConfigContent`, `config.getConfigFiles` and `filesystem.resolveFileReference`
+([config.rs](https://github.com/viko-nexus/organon/blob/15e45e3b37f7b0e68fab5859e7ea8ea55e25d0cc/app-rs/crates/host/src/procedures/config.rs),
+[filesystem.rs](https://github.com/viko-nexus/organon/blob/15e45e3b37f7b0e68fab5859e7ea8ea55e25d0cc/app-rs/crates/host/src/procedures/filesystem.rs)).
+
+- The config reads return the project's `.organon/config.toml`, `config.local.toml` and legacy
+  `config.json` as they are on disk. `shouldShowSetupCard` and `getWorkspaceRunDefinition` parse
+  the project config, so they move with the config writes in wave 2, where that parser is needed
+  anyway.
+- `resolveFileReference` picks a file from workspace-fs's search index, rebuilt in Rust: files
+  under the root, with dot-named entries, symlinks, the ignored folders (`node_modules`, `dist`,
+  `build`, ...) and `*.tsbuildinfo` left out. Two cases go to the original: a root that is not a
+  git repository (fast-glob then stops at a depth Rust does not copy) and an index past 200,000
+  files (the original keeps the first 200,000 in fast-glob's walk order).
+- 36 new cases: duplicate names with ties broken by length and ICU order, preferred paths, paths
+  inside and outside the root, `~/`, backslashes, ignored folders, a symlink, and projects with
+  TOML, JSON or no config, deleted, unknown, or not a UUID. All seven waves, recorded fresh:
+  185 of 185 against the original and against the front door. Rust answered 136.
+- Left for 1e: `searchFiles` (VS Code's fuzzy scorer, ported score for score) and
+  `searchContent` (ripgrep).
 
