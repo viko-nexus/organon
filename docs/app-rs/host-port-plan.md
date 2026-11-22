@@ -1,6 +1,6 @@
 # Porting host-service to Rust
 
-Status: waves 0, 1a, 1b and parts 1 and 2 of 1c done 2026-11-23; part 3 (the remaining diff reads) next. Decision:
+Status: waves 0, 1a, 1b and 1c done 2026-11-23; the `config` reads and 1d (file search) are what is left of wave 1. Decision:
 [D-58](../product/decisions.md#d-58--2026-11-22--host-service-moves-to-rust-behind-a-front-door).
 Progress per procedure: [app-rs/MAP.md](../../app-rs/MAP.md).
 
@@ -233,4 +233,23 @@ Wave 1 is large (about 35 queries), so it lands in parts. 1a is the database rea
   Rust cannot broadcast on the original's bus, so answering the status here would drop that
   refresh. Both procedures share the same snapshot ([L340](https://github.com/viko-nexus/organon/blob/691098ba8175f3fab351f4438306603b53e09352/app/packages/host-service/src/trpc/router/git/git.ts#L340), [L387](https://github.com/viko-nexus/organon/blob/691098ba8175f3fab351f4438306603b53e09352/app/packages/host-service/src/trpc/router/git/git.ts#L387)).
 - Left for part 3: `readDiffSideFile`, `getDiffBulk` and `getDiffPatch`.
+
+## Wave 1c, third part
+
+`git.getDiffBulk`, `git.readDiffSideFile` and `git.getDiffPatch`
+([git.rs](https://github.com/viko-nexus/organon/blob/1021eba6d9acb369a8d493832cae55bd5ab934f5/app-rs/crates/host/src/procedures/git.rs)).
+
+- `getDiffBulk` reads many files' old and new contents with the refs resolved once, 8 at a time,
+  in the order asked. `readDiffSideFile` reads one side as bytes, with the 10 MB limit and
+  `maxBytes`. `getDiffPatch` builds the patch with host-service's `git -c` settings, diff
+  options and one `--no-index` patch per untracked file.
+- A patch past 32 MB goes to the original: host-service cuts it at a file boundary at a point
+  that depends on how its pipe chunked git's output, which Rust cannot reproduce byte for byte.
+- 28 new cases, including a commit's deleted side, a size limit hit, a merge conflict's combined
+  diff, a missing base branch and unsafe paths. All six waves, recorded fresh: 149 of 149
+  against the original and against the front door. Rust answered 108 of them.
+- `resolveUpstream` reads its two config values at once (`Promise.all`); Rust read them one
+  after the other and now does both at once too. On the 8,303-file workspace, median of 20:
+  `listCommits` 132 ms original, 78 ms Rust; `getDiffPatch` 96 ms original, 108 ms Rust. Why
+  `getDiffPatch` is about 10 ms slower in Rust is not found yet.
 
