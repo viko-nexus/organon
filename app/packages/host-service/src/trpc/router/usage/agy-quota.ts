@@ -21,6 +21,7 @@ const BUCKETS: Record<string, string> = {
 interface AgyAuth {
 	token?: {
 		access_token?: string;
+		refresh_token?: string;
 		expiry?: string | number;
 	};
 	email?: string;
@@ -36,6 +37,27 @@ function expiryMs(value: string | number | undefined): number {
 	}
 	return Number.POSITIVE_INFINITY;
 }
+
+const STALE_DETAIL = "Refreshes when Antigravity next runs.";
+const EXPIRED_DETAIL = "Antigravity sign-in expired — run `agy` to refresh it.";
+
+/**
+ * Antigravity's access token lives about an hour and the app renews it from
+ * the refresh token when it next runs, so a lapsed access token alone is not
+ * a lost sign-in (as for Claude Code). Organon does not renew it itself: that
+ * would mean using Antigravity's own OAuth client.
+ */
+export function classifyAgyToken(
+	auth: AgyAuth,
+	now = Date.now(),
+): "live" | "token_stale" | "token_expired" {
+	const expiry = expiryMs(auth.token?.expiry);
+	if (!Number.isFinite(expiry) || expiry > now) return "live";
+	return auth.token?.refresh_token ? "token_stale" : "token_expired";
+}
+
+/** The last quota read while the token was live, shown while it is stale. */
+let lastGood: { windows: UsageQuotaWindow[]; fetchedAt: Date } | null = null;
 
 async function readAgyAuth(): Promise<AgyAuth | null> {
 	if (platform() !== "darwin") return null;
@@ -114,17 +136,20 @@ export async function fetchAgyAccounts(): Promise<UsageAccount[]> {
 		isDefault: false,
 		fetchedAt: new Date(),
 	};
-	const expiry = expiryMs(auth?.token?.expiry);
-	if (Number.isFinite(expiry) && expiry <= Date.now()) {
-		return [
-			{
-				...base,
-				status: "token_expired",
-				statusDetail: "Antigravity sign-in expired — run `agy` to refresh it.",
-				windows: [],
-			},
-		];
-	}
+	const lapsedAccount = (
+		lapsed: "token_stale" | "token_expired",
+	): UsageAccount => ({
+		...base,
+		status: lapsed,
+		statusDetail: lapsed === "token_stale" ? STALE_DETAIL : EXPIRED_DETAIL,
+		windows: lapsed === "token_stale" ? (lastGood?.windows ?? []) : [],
+		fetchedAt:
+			lapsed === "token_stale" && lastGood
+				? lastGood.fetchedAt
+				: base.fetchedAt,
+	});
+	const lapsed = auth ? classifyAgyToken(auth) : "live";
+	if (lapsed !== "live") return [lapsedAccount(lapsed)];
 	try {
 		let lastStatus = 0;
 		for (const baseUrl of BASE_URLS) {
@@ -144,19 +169,17 @@ export async function fetchAgyAccounts(): Promise<UsageAccount[]> {
 			lastStatus = response.status;
 			if (response.status === 401 || response.status === 403) {
 				return [
-					{
-						...base,
-						status: "token_expired",
-						statusDetail:
-							"Antigravity sign-in expired — run `agy` to refresh it.",
-						windows: [],
-					},
+					lapsedAccount(
+						auth?.token?.refresh_token ? "token_stale" : "token_expired",
+					),
 				];
 			}
 			if (!response.ok) continue;
 			const windows = mapAgyQuotaWindows(await response.json());
-			if (windows.length > 0)
+			if (windows.length > 0) {
+				lastGood = { windows, fetchedAt: base.fetchedAt };
 				return [{ ...base, status: "ok", statusDetail: null, windows }];
+			}
 		}
 		throw new Error(`Usage endpoint returned ${lastStatus || "no data"}.`);
 	} catch (error) {
