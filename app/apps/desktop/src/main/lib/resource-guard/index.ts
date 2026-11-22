@@ -1,7 +1,10 @@
 import { EventEmitter } from "node:events";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { msg } from "@lingui/core/macro";
 import { i18n } from "@organon/i18n";
 import { app, Notification } from "electron";
+import { ORGANON_HOME_DIR } from "main/lib/app-environment";
 import { appState } from "main/lib/app-state";
 import { messagesEvents } from "main/lib/messages";
 import type {
@@ -43,7 +46,22 @@ export function guardAutomations(scheduler: Holdable): void {
 	automations = scheduler;
 }
 
+const LEVELS = new Set<PressureLevel>(["normal", "warn", "critical"]);
+
+/** Dev builds only: simulating real pressure (`memory_pressure -S`) needs root. */
+async function readTestLevel(): Promise<PressureLevel | null> {
+	if (app.isPackaged) return null;
+	const text = await readFile(
+		join(ORGANON_HOME_DIR, "resource-guard-test-level"),
+		"utf8",
+	).catch(() => "");
+	const level = text.trim() as PressureLevel;
+	return LEVELS.has(level) ? level : null;
+}
+
 async function readLevel(): Promise<PressureLevel | null> {
+	const forced = await readTestLevel();
+	if (forced) return forced;
 	if (process.platform !== "darwin") return null;
 	return (await readMemoryPressure()).level ?? null;
 }
