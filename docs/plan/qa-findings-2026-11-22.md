@@ -50,6 +50,9 @@ round. Decision: [D-53](../product/decisions.md).
 | F-8 | fixed | `~/Library/Logs/Superset (organon-dev)` moved to the Trash. `~/Library/Logs/Superset` (official app) untouched. | `ls ~/Library/Logs` |
 | F-9 | fixed | The local API serves `user.updateProfile` and `user.uploadAvatar`. The picture is scaled to 256 pixels with NativeImage and kept as a data URL; the session, member list and organization show the current name and picture. [d90f0fc](https://github.com/viko-nexus/organon/commit/d90f0fc75f83f1a7c39cf08780792589eb5e8e69) | `profile.test.ts`, `shrink-avatar.test.ts`, `server.test.ts` |
 | F-11 | fixed (follow-up, 2026-11-22) | Found after the round: a manual `docker restart` could raise one "restarting" alert, and a container crashing every 3 to 5 minutes could read as recovered between readings. The reading now also reads Docker's `RestartCount` and start time. Only the restart policy raises the count; a manual start or restart, a daemon restart or a reboot sets it to 0. A recent start with a count of 0 is not failing; the monitor counts a container as failing when its count went up since the last reading or it started again at two readings in a row (restarts from outside Docker, such as autoheal). Review fixes: a reading without a count does not count toward recovery, an exited container is not called restarting, and the inspect runs only after a good `docker ps`, on its names. [51630b5](https://github.com/viko-nexus/organon/commit/51630b57d127d1afe4a9b6829ceecce8a2f7833d) | `servers.test.ts` (including the script's exit code with nothing to inspect or a failing inspect), `alerts.test.ts`; real read-only run of the script: chronicle 55/55 containers with count and start time, only `elastic-logstash-1` failing; doa-sas 28/28, none failing |
+| F-10 | fixed (follow-up, 2026-11-22) | Links outside Settings that led to the hidden pages are gone where Organon shows them: "Manage members" in the organization menu. Also removed, though Organon never shows them: the Mobile and Cloud tiles of "Use Organon anywhere" (rail layout only, which is off) and the "Use Organon on mobile" step of the getting-started card (the card is not mounted). The remaining links sit in cloud-only flows; `hidden-links.test.ts` lists each with why a local Organon never shows it and fails on any new link or stale entry. [7f59fa4](https://github.com/viko-nexus/organon/commit/7f59fa439c8ae7ac60d4d2cf39ffd3a6d39fb084) | `hidden-links.test.ts`, getting-started fixture; dev app: organization menu shows Switch organization, New window, Help, Log out |
+| F-12 | fixed (follow-up, 2026-11-22) | The image picker (profile picture, agent icon, logo) is titled "Select an image", also as the macOS panel message, in every locale. [226c9e5](https://github.com/viko-nexus/organon/commit/226c9e53154d592038679e579d4727293c6a5c2b), [866e011](https://github.com/viko-nexus/organon/commit/866e011714d30bb3f8f784b4178ce0957f36059c) | `image-picker-options.test.ts`; dev app: Account › Change avatar opened a panel whose text reads "Select an image" (macOS accessibility), then cancelled |
+| F-13 | fixed (follow-up, 2026-11-22) | Found while fixing F-10: the organization switcher offered "Create organization", whose page calls the cloud API. Removed; the guard redirect for a session without an organization stays. [7474a5f](https://github.com/viko-nexus/organon/commit/7474a5f684e19651bd50f71528296e84579bec1a) | `hidden-links.test.ts`; dev app: the switcher lists only "Organon" |
 
 ### Review
 
@@ -86,9 +89,4 @@ two containers failing together (for example Logstash and Kibana when Elasticsea
 
 ### Open after this round
 
-- **F-10 (low):** links outside Settings still point to the hidden pages and now land on Account:
-  "Manage members" in the organization menu, the Mobile and Cloud tiles, the "Use Organon on
-  mobile" setup step, the Linear prompt in Tasks, the GitHub link in the project picker and in
-  "Add plugin source", the paywall and the payment-failed card.
-- **F-12 (low):** the image picker's title says "Select Organization Logo" for the profile
-  picture and agent icons too.
+None from this round.
