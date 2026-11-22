@@ -11,15 +11,17 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | Wave | Router | Rust | State |
 |---|---|---|---|
 | 0 | `health` | `check` | done 2026-11-22, replay 2/2 |
-| 1 | `system` | | open |
-| 1 | `host` | | open |
+| 4 | `system.updateStatus` | | moves with the self-updater: its state lives in the original |
+| 5 | `host.info` | | moves with the API client: it asks the API for the organization |
 | 1 | `config` (reads) | | open |
 | 1a | `workspace` (reads) | `get`, `repositories`, `list` | done 2026-11-22, replay 15/15 |
-| 1 | `workspace.gitStatus`, `workspaces` (reads) | | open |
-| 1 | `filesystem` (reads) | | open |
-| 1 | `git` (reads) | | open |
+| 1c | `workspace.gitStatus` | | open, with the `git` reads |
+| 1b | `filesystem` (reads) | `listDirectory`, `readFile`, `getMetadata`, `statPath`, `browseHost` | done 2026-11-22, replay 44/44 |
+| 1d | `filesystem` (search) | | open: `resolveFileReference`, `searchFiles`, `searchContent` |
+| 1c | `git` (reads) | | open |
 | 1a | `tagFolders` (reads) | `list` | done 2026-11-22, replay 4/4 |
-| 1 | `ports`, `issues`, `pageWatch` (reads) | | open |
+| 4 | `ports.getAll`, `pageWatch.getAll` | | move with the port scanner and page watch: their state lives in the original |
+| 5 | `issues.getContent` | | moves with the GitHub and tracker calls |
 | 2 | `settings`, `tagFolders`, `panes`, `filesystem`, `workspaces` (writes) | | open |
 | 2 | `attachments`, `notifications`, `sessions` | | open |
 | 3 | `git` (writes), `workspaceCreation`, `workspaceCleanup`, `project` | | open |

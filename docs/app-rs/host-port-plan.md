@@ -1,6 +1,6 @@
 # Porting host-service to Rust
 
-Status: wave 0 and wave 1a done 2026-11-22; the rest of wave 1 next. Decision:
+Status: waves 0, 1a and 1b done 2026-11-22; 1c (git reads) next. Decision:
 [D-58](../product/decisions.md#d-58--2026-11-22--host-service-moves-to-rust-behind-a-front-door).
 Progress per procedure: [app-rs/MAP.md](../../app-rs/MAP.md).
 
@@ -56,6 +56,11 @@ normalized, and exactly the same error messages and codes.
   a scratch `HOME`, so the agent hooks it writes at start do not touch the real `~/.claude`; a
   read-only copy of the host database; and an API URL on a closed port. Calls that change
   something run against scratch git repositories only.
+- **Setup.** [prepare-recording.sh](../../app-rs/scripts/prepare-recording.sh) copies the host
+  database read-only, seeds the copy with tags, tag folders and an archived workspace, builds a
+  filesystem fixture, and prints the environment the call files name (`${WORKSPACE_ID}`,
+  `${FIXTURE}`, ...). Recorded cases stay on the machine: they hold its workspaces, and they go
+  stale as soon as the original writes to its database. Only the calls are committed.
 - **Replay.** `organon-next-host replay` sends the same calls to a target and compares. A pointer
   is skipped only if it is in the case's noise list or in `cases/normalize.json`, each with a
   reason. Replaying against the original itself must match every case before it counts.
@@ -133,4 +138,36 @@ Wave 1 is large (about 35 queries), so it lands in parts. 1a is the database rea
   `trim` set, worktree checks off the async threads, a panicking procedure still answering), and
   1 point kept with evidence: errors carry no `stack` field, as the recorded production errors
   show.
+
+## Wave 1b results
+
+`filesystem.listDirectory`, `readFile`, `getMetadata`, `statPath` and `browseHost`
+([filesystem.rs](https://github.com/viko-nexus/organon/blob/8e61e9050fceda65e5e96ad1bc38facc70662b01/app-rs/crates/host/src/procedures/filesystem.rs)).
+
+- Rust rebuilds only the answers. Every error, and every input it does not check itself (another
+  encoding than UTF-8, a negative `maxBytes`, a relative path), goes to the original, so Node's
+  own messages, errno text included, reach the client.
+- 44 cases on a fixture with names that sort differently in ICU than in bytes, invalid UTF-8, a
+  byte-order mark, binary data, symlinks to a directory, a file and nowhere, offsets and limits
+  around the file's size, `~` paths, and paths that are missing or are files. Replayed against
+  the original and the front door: 44 of 44. Rust answered 31; the original answered the 13
+  errors and unchecked inputs.
+- Recorded from scratch with `prepare-recording.sh` on a fresh copy, all waves together: 68 of 68
+  against the original and against the front door.
+- Node's `path.posix` (`normalize`, `join`, `resolve`, `dirname`) is rebuilt in
+  [node_path.rs](https://github.com/viko-nexus/organon/blob/8e61e9050fceda65e5e96ad1bc38facc70662b01/app-rs/crates/host/src/node_path.rs),
+  with the stat numbers: `mtimeMs` is `sec * 1e3 + nsec / 1e6`, and Node builds dates from the
+  *rounded* milliseconds (a file at `…560.5903` ms shows `.561Z`). Expected values in the tests
+  are what Electron printed.
+- A difference left on purpose: host-service's `queryProcedure` stops a query after 5 seconds
+  (30 for `readFile`); Rust has no such limit yet. A slow listing that the original would fail
+  with a timeout succeeds in Rust.
+- Five wave 1 procedures read state that lives inside the original's process, so they move with
+  that part instead: `system.updateStatus` (the self-updater), `ports.getAll` and
+  `pageWatch.getAll` (the port scanner and page watch, wave 4), and `host.info` and
+  `issues.getContent` (API and GitHub calls, wave 5). [MAP.md](../../app-rs/MAP.md) says where
+  each one went.
+- Memory: the front door used 4.5 MB after all runs.
+- No independent review this time: the replay covers the new paths, and the rules allow at most
+  one review per task.
 
