@@ -4,6 +4,7 @@
 //! it does not validate itself, or a case it does not cover, so the original's own answer,
 //! errors included, is what the client gets.
 
+mod filesystem;
 mod tag_folders;
 mod workspace;
 
@@ -29,6 +30,8 @@ pub struct Ctx {
     pub db_path: Option<PathBuf>,
     host_client_id: Option<String>,
     host_id: Arc<OnceLock<String>>,
+    /// `HOME`, which `statPath` and `browseHost` read.
+    pub home: Option<String>,
 }
 
 impl Ctx {
@@ -46,6 +49,7 @@ impl Ctx {
             db_path: get("HOST_DB_PATH").map(PathBuf::from),
             host_client_id: get("HOST_CLIENT_ID"),
             host_id: Arc::default(),
+            home: get("HOME"),
         }
     }
 
@@ -164,6 +168,26 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
         "workspace.list" if with_db && ctx.organization_id.is_some() => Some(Procedure {
             protected: true,
             run: |ctx, call, caller| Box::pin(workspace::list(ctx, call, caller)),
+        }),
+        "filesystem.listDirectory" if with_db => Some(Procedure {
+            protected: true,
+            run: |ctx, call, _| Box::pin(filesystem::list_directory(ctx, call)),
+        }),
+        "filesystem.readFile" if with_db => Some(Procedure {
+            protected: true,
+            run: |ctx, call, _| Box::pin(filesystem::read_file(ctx, call)),
+        }),
+        "filesystem.getMetadata" if with_db => Some(Procedure {
+            protected: true,
+            run: |ctx, call, _| Box::pin(filesystem::get_metadata(ctx, call)),
+        }),
+        "filesystem.statPath" if with_db => Some(Procedure {
+            protected: true,
+            run: |ctx, call, _| Box::pin(filesystem::stat_path(ctx, call)),
+        }),
+        "filesystem.browseHost" if ctx.home.is_some() => Some(Procedure {
+            protected: true,
+            run: |ctx, call, _| Box::pin(filesystem::browse_host(ctx, call)),
         }),
         "tagFolders.list" if with_db => Some(Procedure {
             protected: true,

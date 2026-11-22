@@ -74,7 +74,7 @@ fn read_rows(
     rows.collect()
 }
 
-fn find_workspace(conn: &Connection, id: &str) -> rusqlite::Result<Option<Row>> {
+pub(super) fn find_workspace(conn: &Connection, id: &str) -> rusqlite::Result<Option<Row>> {
     let sql = format!(
         "select {} from \"workspaces\" where \"workspaces\".\"id\" = ?1 limit 1",
         select_columns()
@@ -82,11 +82,11 @@ fn find_workspace(conn: &Connection, id: &str) -> rusqlite::Result<Option<Row>> 
     Ok(read_rows(conn, &sql, &[&id])?.into_iter().next())
 }
 
-fn input_string(call: &Call, key: &str) -> Option<String> {
+pub(super) fn input_string(call: &Call, key: &str) -> Option<String> {
     call.input_json()?.get(key)?.as_str().map(str::to_owned)
 }
 
-fn text<'a>(row: &'a Row, key: &str) -> Option<&'a str> {
+pub(super) fn text<'a>(row: &'a Row, key: &str) -> Option<&'a str> {
     row.get(key).and_then(Value::as_str)
 }
 
