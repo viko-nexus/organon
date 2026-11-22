@@ -82,7 +82,7 @@ import { localDb } from "./lib/local-db";
 import { requestLocalNetworkAccess } from "./lib/local-network-permission";
 import { initMail } from "./lib/mail";
 import { menuEmitter } from "./lib/menu-events";
-import { initMessagesSessions } from "./lib/messages";
+import { initMessagesSessions, watchMessagesReturns } from "./lib/messages";
 import { allowRendererToReachDeviceHub } from "./lib/mobile-hub-origin";
 import { initNineRouter } from "./lib/nine-router";
 import {
@@ -594,6 +594,7 @@ if (!gotTheLock) {
 		preparePaneSessions();
 		initIncognitoSession();
 		initMessagesSessions();
+		watchMessagesReturns();
 		initLinkBrowser();
 		// Before any browser pane opens: its download caches had grown to
 		// several hundred MB with no limit.
