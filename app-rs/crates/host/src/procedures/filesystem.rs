@@ -335,6 +335,194 @@ pub async fn browse_host(ctx: Ctx, call: Call) -> Answer {
     })))
 }
 
+/// workspace-fs `DEFAULT_IGNORE_PATTERNS`, as the directory names and file suffix they match.
+/// Every dot-named pattern is also covered by `dot: false`.
+const IGNORED_DIRS: [&str; 9] = [
+    "node_modules",
+    "dist",
+    "build",
+    "coverage",
+    "target",
+    "out",
+    "vendor",
+    ".git",
+    ".next",
+];
+const MAX_SEARCH_INDEX_ENTRIES: usize = 200_000;
+
+/// One search-index file: (relative path with `/`, name).
+type IndexEntry = (String, String);
+
+/// The search index `resolveFileReference` reads (workspace-fs `buildSearchIndex`): every file
+/// under the root, symlinks and dot-named entries left out, ignored directories not entered.
+/// `None` when the original's index would differ in a way not rebuilt here: a root that is not
+/// a git repository (fast-glob's depth limit), or more files than the index holds.
+fn search_index(root: &str) -> Option<Vec<IndexEntry>> {
+    std::fs::metadata(format!("{root}/.git")).ok()?;
+    let mut out = Vec::new();
+    let mut pending = vec![String::new()];
+    while let Some(dir) = pending.pop() {
+        let absolute = if dir.is_empty() {
+            root.to_owned()
+        } else {
+            format!("{root}/{dir}")
+        };
+        let Ok(entries) = std::fs::read_dir(&absolute) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if name.starts_with('.') {
+                continue;
+            }
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
+            let relative = if dir.is_empty() {
+                name.clone()
+            } else {
+                format!("{dir}/{name}")
+            };
+            if kind.is_dir() {
+                if !IGNORED_DIRS.contains(&name.as_str()) {
+                    pending.push(relative);
+                }
+            } else if kind.is_file() && !name.ends_with(".tsbuildinfo") {
+                out.push((relative, name));
+                if out.len() > MAX_SEARCH_INDEX_ENTRIES {
+                    return None;
+                }
+            }
+        }
+    }
+    Some(out)
+}
+
+/// `pickFileReference` (workspace-fs `resolve-file-reference.ts`); returns the relative path.
+fn pick_file_reference(
+    files: &[IndexEntry],
+    reference: &str,
+    root: &str,
+    preferred: &[String],
+) -> Option<String> {
+    let mut value = js::trim(reference).replace('\\', "/");
+    let mut foreign = value.starts_with("~/");
+    if node_path::is_absolute(&value) {
+        let abs = node_path::normalize(&value);
+        let root_norm = node_path::normalize(root);
+        let root_norm = root_norm.trim_end_matches('/');
+        let inside = abs == root_norm
+            || abs
+                .strip_prefix(root_norm)
+                .is_some_and(|rest| rest.starts_with('/'));
+        if inside {
+            value = abs
+                .strip_prefix(root_norm)
+                .unwrap_or_default()
+                .trim_start_matches('/')
+                .to_owned();
+        } else {
+            foreign = true;
+        }
+    }
+    let segments: Vec<&str> = value
+        .split('/')
+        .enumerate()
+        .filter(|(i, s)| !s.is_empty() && !(*i == 0 && *s == "~"))
+        .map(|(_, s)| s)
+        .filter(|s| *s != "." && *s != "..")
+        .collect();
+    let name = *segments.last()?;
+    let exact = segments.join("/");
+    let mut best: Vec<&IndexEntry> = Vec::new();
+    let mut best_shared = 0;
+    for file in files {
+        if file.1 != name {
+            continue;
+        }
+        if !foreign && file.0 == exact {
+            return Some(file.0.clone());
+        }
+        let parts: Vec<&str> = file.0.split('/').collect();
+        let shared = segments
+            .iter()
+            .rev()
+            .zip(parts.iter().rev())
+            .take_while(|(a, b)| a == b)
+            .count();
+        if foreign && shared < parts.len() {
+            continue;
+        }
+        if shared > best_shared {
+            best = vec![file];
+            best_shared = shared;
+        } else if shared == best_shared {
+            best.push(file);
+        }
+    }
+    if best.len() <= 1 {
+        return best.first().map(|f| f.0.clone());
+    }
+    if let Some(found) = preferred.iter().find(|p| best.iter().any(|f| &f.0 == *p)) {
+        return Some(found.clone());
+    }
+    best.sort_by(|a, b| {
+        a.0.encode_utf16()
+            .count()
+            .cmp(&b.0.encode_utf16().count())
+            .then_with(|| js::locale_compare(&a.0, &b.0))
+    });
+    best.first().map(|f| f.0.clone())
+}
+
+pub async fn resolve_file_reference(ctx: Ctx, call: Call) -> Answer {
+    let (Some(id), Some(reference)) = (
+        input_string(&call, "workspaceId"),
+        input_string(&call, "reference"),
+    ) else {
+        return Answer::Original;
+    };
+    let preferred: Vec<String> = match call
+        .input_json()
+        .and_then(|i| i.get("preferredRelativePaths"))
+    {
+        None => Vec::new(),
+        Some(Value::Array(items)) => match items
+            .iter()
+            .map(|v| v.as_str().map(str::to_owned))
+            .collect()
+        {
+            Some(list) => list,
+            None => return Answer::Original,
+        },
+        Some(_) => return Answer::Original,
+    };
+    let Some(root) = workspace_root(&ctx, id).await else {
+        return Answer::Original;
+    };
+    let Some(root) = normalize_absolute(&root) else {
+        return Answer::Original;
+    };
+    let picked = blocking({
+        let root = root.clone();
+        move || {
+            Some(
+                search_index(&root)
+                    .map(|files| pick_file_reference(&files, &reference, &root, &preferred)),
+            )
+        }
+    })
+    .await
+    .flatten();
+    match picked {
+        None => Answer::Original,
+        Some(None) => Answer::Value(Output::json(Value::Null)),
+        Some(Some(relative)) => Answer::Value(Output::json(json!({
+            "resolvedPath": node_path::normalize(&node_path::join(&[&root, &relative])),
+        }))),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -343,5 +531,43 @@ mod tests {
     fn only_absolute_paths_are_normalized_here() {
         assert_eq!(normalize_absolute("/a/./b/../c/").as_deref(), Some("/a/c"));
         assert_eq!(normalize_absolute("relative/x"), None);
+    }
+
+    #[test]
+    fn picks_references_like_workspace_fs() {
+        let files: Vec<IndexEntry> = [
+            "src/index.ts",
+            "lib/index.ts",
+            "src/deep/util/index.ts",
+            "packages/a/src/util.ts",
+            "packages/b/src/util.ts",
+        ]
+        .iter()
+        .map(|p| {
+            (
+                (*p).to_owned(),
+                p.rsplit('/').next().unwrap_or(p).to_owned(),
+            )
+        })
+        .collect();
+        let pick = |r: &str, pref: &[&str]| {
+            let pref: Vec<String> = pref.iter().map(|s| (*s).to_owned()).collect();
+            pick_file_reference(&files, r, "/root", &pref)
+        };
+        assert_eq!(pick("src/index.ts", &[]).as_deref(), Some("src/index.ts"));
+        assert_eq!(pick("index.ts", &[]).as_deref(), Some("lib/index.ts"));
+        assert_eq!(
+            pick("deep/util/index.ts", &[]).as_deref(),
+            Some("src/deep/util/index.ts")
+        );
+        assert_eq!(
+            pick("util.ts", &["packages/b/src/util.ts"]).as_deref(),
+            Some("packages/b/src/util.ts")
+        );
+        assert_eq!(
+            pick("/root/./src/index.ts", &[]).as_deref(),
+            Some("src/index.ts")
+        );
+        assert_eq!(pick("missing.ts", &[]), None);
     }
 }

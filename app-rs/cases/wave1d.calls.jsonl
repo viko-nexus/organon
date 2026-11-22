@@ -1,0 +1,36 @@
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "index.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "src/index.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "deep/util/index.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "util.ts", "preferredRelativePaths": ["packages/b/src/util.ts"]}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "util.ts", "preferredRelativePaths": ["nowhere.ts"]}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "util.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "${GITFIX}/refs/src/index.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "~/elsewhere/index.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "/other/root/src/index.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "./src/./index.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "..\\src\\index.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "missing.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "dist/index.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "link.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "app.tsbuildinfo"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "  src/index.ts  "}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": ""}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "a.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "Ä.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": ".hidden/index.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "readme.md"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-refs", "reference": "index.ts", "preferredRelativePaths": "src/index.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-unborn", "reference": "x.txt"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "no-such", "reference": "x.txt"}}}
+{"path": "config.getConfigContent", "input": {"json": {"projectId": "11111111-1111-4111-8111-111111111111"}}}
+{"path": "config.getConfigFiles", "input": {"json": {"projectId": "11111111-1111-4111-8111-111111111111"}}}
+{"path": "config.getConfigContent", "input": {"json": {"projectId": "22222222-2222-4222-8222-222222222222"}}}
+{"path": "config.getConfigFiles", "input": {"json": {"projectId": "22222222-2222-4222-8222-222222222222"}}}
+{"path": "config.getConfigContent", "input": {"json": {"projectId": "33333333-3333-4333-8333-333333333333"}}}
+{"path": "config.getConfigFiles", "input": {"json": {"projectId": "33333333-3333-4333-8333-333333333333"}}}
+{"path": "config.getConfigContent", "input": {"json": {"projectId": "44444444-4444-4444-8444-444444444444"}}}
+{"path": "config.getConfigFiles", "input": {"json": {"projectId": "44444444-4444-4444-8444-444444444444"}}}
+{"path": "config.getConfigContent", "input": {"json": {"projectId": "not-a-uuid"}}}
+{"path": "config.getConfigFiles", "input": {"json": {"projectId": "not-a-uuid"}}}
+{"path": "config.getConfigContent", "input": {"json": {"projectId": "55555555-5555-4555-8555-555555555555"}}}
+{"path": "config.getConfigFiles", "input": {"json": {"projectId": "55555555-5555-4555-8555-555555555555"}}}

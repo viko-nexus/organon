@@ -4,6 +4,7 @@
 //! it does not validate itself, or a case it does not cover, so the original's own answer,
 //! errors included, is what the client gets.
 
+mod config;
 mod filesystem;
 mod git;
 mod tag_folders;
@@ -274,6 +275,21 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: Some(60_000),
             run: |ctx, call, _| Box::pin(git::get_diff_patch(ctx, call)),
+        }),
+        "config.getConfigContent" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(config::get_config_content(ctx, call)),
+        }),
+        "config.getConfigFiles" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(config::get_config_files(ctx, call)),
+        }),
+        "filesystem.resolveFileReference" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(30_000),
+            run: |ctx, call, _| Box::pin(filesystem::resolve_file_reference(ctx, call)),
         }),
         "tagFolders.list" if with_db => Some(Procedure {
             protected: true,
