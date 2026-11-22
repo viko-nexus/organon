@@ -5,7 +5,7 @@ use std::time::Duration;
 use futures_util::StreamExt;
 use organon_next_host::db::Workspace;
 use organon_next_host::git::{WorkspaceRefs, WorkspaceUpstream, read_workspace_refs};
-use organon_next_host::host::{Host, router, start_watching};
+use organon_next_host::host::{Host, router, start_watching, sweep_interval};
 
 fn sh_git(dir: &Path, args: &[&str]) {
     let status = Command::new("git")
@@ -138,7 +138,7 @@ async fn serves_health_openly_and_the_rest_behind_the_secret() {
 async fn a_file_change_reaches_websocket_clients() {
     let repo = repo_with_upstream();
     let host = Host::new(vec![workspace("w1", repo.path())], "s3cret".into());
-    let _watcher = start_watching(host.clone()).expect("watch");
+    let _watcher = start_watching(host.clone()).await.expect("watch");
     let addr = serve(host).await;
 
     assert!(
@@ -161,4 +161,112 @@ async fn a_file_change_reaches_websocket_clients() {
         .expect("message");
     let text = message.into_text().expect("text");
     assert!(text.contains("\"workspaceId\":\"w1\""), "{text}");
+}
+
+async fn next_event_for(
+    socket: &mut tokio_tungstenite::WebSocketStream<
+        tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>,
+    >,
+    workspace_id: &str,
+    within: Duration,
+) -> Option<Duration> {
+    let started = std::time::Instant::now();
+    let needle = format!("\"workspaceId\":\"{workspace_id}\"");
+    while let Ok(Some(Ok(message))) =
+        tokio::time::timeout(within.saturating_sub(started.elapsed()), socket.next()).await
+    {
+        if message.into_text().is_ok_and(|text| text.contains(&needle)) {
+            return Some(started.elapsed());
+        }
+    }
+    None
+}
+
+#[tokio::test]
+async fn a_branch_switch_in_a_linked_worktree_reaches_websocket_clients() {
+    let repo = repo_with_upstream();
+    let linked_parent = tempfile::tempdir().expect("tempdir");
+    let linked = linked_parent.path().join("linked");
+    sh_git(
+        repo.path(),
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "-b",
+            "side",
+            linked.to_str().expect("utf8"),
+        ],
+    );
+
+    let host = Host::new(vec![workspace("linked", &linked)], "s3cret".into());
+    let _watcher = start_watching(host.clone()).await.expect("watch");
+    let addr = serve(host).await;
+    let (mut socket, _) =
+        tokio_tungstenite::connect_async(format!("ws://{addr}/events?token=s3cret"))
+            .await
+            .expect("ws connect");
+    tokio::time::sleep(Duration::from_millis(500)).await;
+
+    // Only the worktree's git dir (in the main repo) changes: no file in the worktree does.
+    sh_git(&linked, &["switch", "-q", "-c", "other"]);
+
+    assert!(
+        next_event_for(&mut socket, "linked", Duration::from_secs(10))
+            .await
+            .is_some(),
+        "no git:changed for a branch switch in a linked worktree"
+    );
+}
+
+#[tokio::test]
+async fn a_busy_workspace_does_not_hold_back_another() {
+    let busy = repo_with_upstream();
+    let quiet = repo_with_upstream();
+    let host = Host::new(
+        vec![
+            workspace("busy", busy.path()),
+            workspace("quiet", quiet.path()),
+        ],
+        "s3cret".into(),
+    );
+    let _watcher = start_watching(host.clone()).await.expect("watch");
+    let addr = serve(host).await;
+    let (mut socket, _) =
+        tokio_tungstenite::connect_async(format!("ws://{addr}/events?token=s3cret"))
+            .await
+            .expect("ws connect");
+    tokio::time::sleep(Duration::from_millis(500)).await;
+
+    // The busy workspace changes every 100 ms for 4 s, faster than the 300 ms debounce.
+    let busy_path = busy.path().to_path_buf();
+    let churn = tokio::spawn(async move {
+        for i in 0..40 {
+            std::fs::write(busy_path.join("churn.txt"), i.to_string()).expect("write");
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+    });
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    std::fs::write(quiet.path().join("q.txt"), "q").expect("write");
+
+    let waited = next_event_for(&mut socket, "quiet", Duration::from_secs(3)).await;
+    churn.abort();
+    assert!(
+        waited.is_some(),
+        "the quiet workspace's change was held back by the busy one"
+    );
+}
+
+#[test]
+fn a_zero_sweep_interval_is_refused() {
+    assert!(sweep_interval(Some("0")).is_err());
+    assert!(sweep_interval(Some("abc")).is_err());
+    assert_eq!(
+        sweep_interval(None).expect("default"),
+        Duration::from_secs(300)
+    );
+    assert_eq!(
+        sweep_interval(Some("30")).expect("30"),
+        Duration::from_secs(30)
+    );
 }

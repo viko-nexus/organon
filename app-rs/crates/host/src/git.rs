@@ -162,6 +162,13 @@ pub async fn read_workspace_refs(worktree: &Path) -> Result<WorkspaceRefs> {
     })
 }
 
+/// The worktree's git directory; for a linked worktree, the one inside the main repository.
+pub async fn absolute_git_dir(worktree: &Path) -> Result<std::path::PathBuf> {
+    let out = git(worktree, &["rev-parse", "--absolute-git-dir"]).await?;
+    let dir = std::path::PathBuf::from(out.trim());
+    Ok(std::fs::canonicalize(&dir).unwrap_or(dir))
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct StatusSummary {
     pub branch: Option<String>,

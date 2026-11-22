@@ -1,11 +1,11 @@
 //! The host: watchers, the refs sweep, and the HTTP and WebSocket server.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use anyhow::Result;
+use anyhow::{Context, Result, bail};
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::extract::{Path as UrlPath, Query, Request, State};
 use axum::http::{StatusCode, header};
@@ -17,18 +17,25 @@ use notify::{RecommendedWatcher, RecursiveMode, Watcher};
 use serde::Deserialize;
 use serde_json::json;
 use tokio::sync::{RwLock, broadcast, mpsc};
+use tokio::time::Instant;
 
 use crate::db::Workspace;
 use crate::git::{self, StatusSummary, WorkspaceRefs};
 
-/// Matches GitWatcher's per-workspace debounce in host-service.
-const DEBOUNCE: Duration = Duration::from_millis(300);
+/// Batches with worktree edits; each new event restarts the window (`DEBOUNCE_MS` in git-watcher.ts).
+const WORKTREE_DEBOUNCE: Duration = Duration::from_millis(300);
+/// `.git/`-only batches; armed by the first event, not restarted (`GIT_DIR_DEBOUNCE_MS`).
+const GIT_DIR_DEBOUNCE: Duration = Duration::from_millis(1_000);
+/// The PR runtime's safety-net sweep (`SAFETY_NET_INTERVAL_MS` in pull-requests.ts).
+const DEFAULT_SWEEP: Duration = Duration::from_secs(300);
 
 pub struct Host {
     workspaces: Vec<Workspace>,
     secret: String,
     refs: RwLock<HashMap<String, WorkspaceRefs>>,
     status: RwLock<HashMap<String, StatusSummary>>,
+    /// Bumped on every change, so a read that started before it does not cache stale data.
+    generations: Mutex<HashMap<String, u64>>,
     events: broadcast::Sender<String>,
 }
 
@@ -40,6 +47,7 @@ impl Host {
             secret,
             refs: RwLock::default(),
             status: RwLock::default(),
+            generations: Mutex::default(),
             events,
         })
     }
@@ -48,18 +56,26 @@ impl Host {
         self.workspaces.iter().find(|w| w.id == id)
     }
 
-    /// The workspace whose worktree holds `path`, longest match first.
-    fn owner_of(&self, path: &Path) -> Option<&Workspace> {
-        self.workspaces
-            .iter()
-            .filter(|w| path.starts_with(&w.worktree_path))
-            .max_by_key(|w| w.worktree_path.as_os_str().len())
+    fn generation(&self, id: &str) -> u64 {
+        self.generations
+            .lock()
+            .map_or(0, |map| map.get(id).copied().unwrap_or(0))
+    }
+
+    fn bump_generation(&self, id: &str) {
+        if let Ok(mut map) = self.generations.lock() {
+            *map.entry(id.to_owned()).or_default() += 1;
+        }
     }
 
     async fn sync_refs(&self, workspace: &Workspace) {
+        let started = self.generation(&workspace.id);
         match git::read_workspace_refs(&workspace.worktree_path).await {
             Ok(refs) => {
-                self.refs.write().await.insert(workspace.id.clone(), refs);
+                let mut cache = self.refs.write().await;
+                if self.generation(&workspace.id) == started {
+                    cache.insert(workspace.id.clone(), refs);
+                }
             }
             Err(error) => eprintln!("[host] refs failed for {}: {error:#}", workspace.id),
         }
@@ -73,6 +89,7 @@ impl Host {
     }
 
     async fn on_changed(&self, workspace_id: &str) {
+        self.bump_generation(workspace_id);
         self.status.write().await.remove(workspace_id);
         if let Some(workspace) = self.workspace(workspace_id)
             && !workspace.is_session()
@@ -90,55 +107,253 @@ impl Host {
     }
 }
 
-/// Paths whose changes cannot affect `git status`.
-fn is_noise(path: &Path) -> bool {
-    path.components().any(|c| c.as_os_str() == "node_modules")
-        || path
-            .to_str()
-            .is_some_and(|p| p.contains("/.git/objects/") || p.ends_with(".git/index.lock"))
+/// `ORGANON_NEXT_SWEEP_SECS`: unset means 5 minutes; zero or garbage is refused.
+pub fn sweep_interval(value: Option<&str>) -> Result<Duration> {
+    let Some(value) = value else {
+        return Ok(DEFAULT_SWEEP);
+    };
+    let secs: u64 = value
+        .parse()
+        .with_context(|| format!("sweep interval {value:?} is not a number of seconds"))?;
+    if secs == 0 {
+        bail!("sweep interval must be at least 1 second");
+    }
+    Ok(Duration::from_secs(secs))
 }
 
-/// Watches every workspace (FSEvents on macOS) and debounces changes per workspace.
-pub fn start_watching(host: Arc<Host>) -> Result<RecommendedWatcher> {
-    let (tx, mut rx) = mpsc::unbounded_channel::<PathBuf>();
-    let mut watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
-        if let Ok(event) = event {
-            for path in event.paths {
-                let _ = tx.send(path);
-            }
+/// Port of `isStatusRelevantGitDirEvent`: `.git/`-relative paths whose change can affect status.
+fn is_status_relevant_git_dir_path(relative: &Path) -> bool {
+    let Some(first) = relative.components().next() else {
+        return true;
+    };
+    if relative.as_os_str() == "FETCH_HEAD" {
+        return false;
+    }
+    !matches!(first.as_os_str().to_str(), Some("objects" | "lfs" | "logs"))
+}
+
+enum Change {
+    Worktree,
+    GitDir,
+}
+
+/// What the watcher knows about one workspace.
+struct Watched {
+    id: String,
+    worktree: PathBuf,
+    git_dir: Option<PathBuf>,
+}
+
+/// Which workspace a path belongs to, and whether it is a worktree or a `.git/` change.
+/// The longest matching root wins, so a linked worktree's git dir inside the main
+/// repository belongs to the linked worktree, not to the main one. Paths that cannot
+/// change `git status` under the winning root are dropped.
+fn classify<'a>(watched: &'a [Watched], path: &Path) -> Option<(&'a str, Change)> {
+    let mut best: Option<(&Watched, &Path, bool)> = None;
+    let longer = |root: &Path, best: &Option<(&Watched, &Path, bool)>| {
+        best.is_none_or(|(_, b, _)| root.as_os_str().len() > b.as_os_str().len())
+    };
+    for w in watched {
+        if let Some(git_dir) = &w.git_dir
+            && path.starts_with(git_dir)
+            && longer(git_dir, &best)
+        {
+            best = Some((w, git_dir, true));
         }
-    })?;
-    for workspace in &host.workspaces {
-        if let Err(error) = watcher.watch(&workspace.worktree_path, RecursiveMode::Recursive) {
-            eprintln!(
-                "[host] cannot watch {}: {error}",
-                workspace.worktree_path.display()
-            );
+        if path.starts_with(&w.worktree) && longer(&w.worktree, &best) {
+            best = Some((w, &w.worktree, false));
+        }
+    }
+    let (w, root, is_git_dir) = best?;
+    let relative = path.strip_prefix(root).ok()?;
+    if is_git_dir {
+        is_status_relevant_git_dir_path(relative).then_some((w.id.as_str(), Change::GitDir))
+    } else {
+        let noise = relative
+            .components()
+            .any(|c| c.as_os_str() == "node_modules");
+        (!noise).then_some((w.id.as_str(), Change::Worktree))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn watched(id: &str, worktree: &str, git_dir: &str) -> Watched {
+        Watched {
+            id: id.into(),
+            worktree: worktree.into(),
+            git_dir: Some(git_dir.into()),
         }
     }
 
+    #[test]
+    fn classifies_by_the_longest_root_in_any_order() {
+        let main = watched("main", "/r", "/r/.git");
+        let linked = watched("linked", "/w/l", "/r/.git/worktrees/l");
+        for list in [
+            [main, linked],
+            [
+                watched("linked", "/w/l", "/r/.git/worktrees/l"),
+                watched("main", "/r", "/r/.git"),
+            ],
+        ] {
+            let id = |p: &str| {
+                classify(&list, Path::new(p)).map(|(id, c)| (id, matches!(c, Change::GitDir)))
+            };
+            assert_eq!(id("/r/.git/worktrees/l/HEAD"), Some(("linked", true)));
+            assert_eq!(id("/r/.git/worktrees/l/logs/HEAD"), None);
+            assert_eq!(id("/r/.git/index"), Some(("main", true)));
+            assert_eq!(id("/r/.git/objects/ab/cdef"), None);
+            assert_eq!(id("/r/.git/FETCH_HEAD"), None);
+            assert_eq!(id("/r/src/a.rs"), Some(("main", false)));
+            assert_eq!(id("/r/node_modules/x/index.js"), None);
+            assert_eq!(id("/w/l/b.rs"), Some(("linked", false)));
+            assert_eq!(id("/elsewhere/c.rs"), None);
+        }
+    }
+
+    #[test]
+    fn git_dir_batches_are_anchored_and_worktree_batches_restart() {
+        let now = Instant::now();
+        let mut batches = HashMap::new();
+        schedule(&mut batches, "w", Change::GitDir, now);
+        schedule(
+            &mut batches,
+            "w",
+            Change::GitDir,
+            now + Duration::from_millis(900),
+        );
+        assert_eq!(batches["w"].deadline, now + GIT_DIR_DEBOUNCE);
+        schedule(
+            &mut batches,
+            "w",
+            Change::Worktree,
+            now + Duration::from_millis(950),
+        );
+        assert!(!batches["w"].git_dir_only);
+        assert_eq!(
+            batches["w"].deadline,
+            now + Duration::from_millis(950) + WORKTREE_DEBOUNCE
+        );
+    }
+}
+
+struct Batch {
+    git_dir_only: bool,
+    deadline: Instant,
+}
+
+/// Per-workspace debounce, as `scheduleFlush` in git-watcher.ts.
+fn schedule(batches: &mut HashMap<String, Batch>, id: &str, change: Change, now: Instant) {
+    match (batches.get_mut(id), change) {
+        (Some(batch), Change::GitDir) if batch.git_dir_only => {}
+        (Some(batch), _) => {
+            batch.git_dir_only = false;
+            batch.deadline = now + WORKTREE_DEBOUNCE;
+        }
+        (None, Change::GitDir) => {
+            batches.insert(
+                id.to_owned(),
+                Batch {
+                    git_dir_only: true,
+                    deadline: now + GIT_DIR_DEBOUNCE,
+                },
+            );
+        }
+        (None, Change::Worktree) => {
+            batches.insert(
+                id.to_owned(),
+                Batch {
+                    git_dir_only: false,
+                    deadline: now + WORKTREE_DEBOUNCE,
+                },
+            );
+        }
+    }
+}
+
+enum Signal {
+    Path(PathBuf),
+    /// The OS dropped events: everything may have changed.
+    Rescan,
+}
+
+/// Watches every workspace's worktree and git dir (FSEvents on macOS).
+pub async fn start_watching(host: Arc<Host>) -> Result<RecommendedWatcher> {
+    let (tx, mut rx) = mpsc::unbounded_channel::<Signal>();
+    let mut watcher =
+        notify::recommended_watcher(move |event: notify::Result<notify::Event>| match event {
+            Ok(event) if event.need_rescan() => {
+                let _ = tx.send(Signal::Rescan);
+            }
+            Ok(event) => {
+                for path in event.paths {
+                    let _ = tx.send(Signal::Path(path));
+                }
+            }
+            Err(error) => {
+                eprintln!("[host] watcher error, rescanning: {error}");
+                let _ = tx.send(Signal::Rescan);
+            }
+        })?;
+
+    let mut watched = Vec::with_capacity(host.workspaces.len());
+    for workspace in &host.workspaces {
+        let worktree = workspace.worktree_path.clone();
+        if let Err(error) = watcher.watch(&worktree, RecursiveMode::Recursive) {
+            eprintln!("[host] cannot watch {}: {error}", worktree.display());
+        }
+        let git_dir = git::absolute_git_dir(&worktree).await.ok();
+        if let Some(dir) = git_dir.as_ref().filter(|dir| !dir.starts_with(&worktree))
+            && let Err(error) = watcher.watch(dir, RecursiveMode::Recursive)
+        {
+            eprintln!("[host] cannot watch {}: {error}", dir.display());
+        }
+        watched.push(Watched {
+            id: workspace.id.clone(),
+            worktree,
+            git_dir,
+        });
+    }
+
     tokio::spawn(async move {
-        let mut pending: HashSet<String> = HashSet::new();
+        let mut batches: HashMap<String, Batch> = HashMap::new();
         loop {
-            let next = if pending.is_empty() {
-                rx.recv().await
-            } else {
-                match tokio::time::timeout(DEBOUNCE, rx.recv()).await {
-                    Ok(path) => path,
+            let earliest = batches.values().map(|b| b.deadline).min();
+            let signal = match earliest {
+                None => rx.recv().await,
+                Some(deadline) => match tokio::time::timeout_at(deadline, rx.recv()).await {
+                    Ok(signal) => signal,
                     Err(_) => {
-                        for id in pending.drain() {
+                        let now = Instant::now();
+                        let due: Vec<String> = batches
+                            .iter()
+                            .filter(|(_, b)| b.deadline <= now)
+                            .map(|(id, _)| id.clone())
+                            .collect();
+                        for id in due {
+                            batches.remove(&id);
                             host.on_changed(&id).await;
                         }
                         continue;
                     }
-                }
+                },
             };
-            let Some(path) = next else { break };
-            if is_noise(&path) {
-                continue;
-            }
-            if let Some(workspace) = host.owner_of(&path) {
-                pending.insert(workspace.id.clone());
+            let now = Instant::now();
+            match signal {
+                None => break,
+                Some(Signal::Rescan) => {
+                    for w in &watched {
+                        schedule(&mut batches, &w.id, Change::Worktree, now);
+                    }
+                }
+                Some(Signal::Path(path)) => {
+                    if let Some((id, change)) = classify(&watched, &path) {
+                        schedule(&mut batches, id, change, now);
+                    }
+                }
             }
         }
     });
@@ -198,9 +413,13 @@ async fn workspace_status(State(host): State<Arc<Host>>, UrlPath(id): UrlPath<St
     if let Some(cached) = host.status.read().await.get(&id) {
         return Json(cached.clone()).into_response();
     }
+    let started = host.generation(&id);
     match git::read_status(&workspace.worktree_path).await {
         Ok(summary) => {
-            host.status.write().await.insert(id, summary.clone());
+            let mut cache = host.status.write().await;
+            if host.generation(&id) == started {
+                cache.insert(id, summary.clone());
+            }
             Json(summary).into_response()
         }
         Err(error) => (StatusCode::INTERNAL_SERVER_ERROR, format!("{error:#}")).into_response(),
@@ -233,7 +452,13 @@ async fn forward_events(mut socket: WebSocket, mut receiver: broadcast::Receiver
                         break;
                     }
                 }
-                Err(broadcast::error::RecvError::Lagged(_)) => continue,
+                // Missed events: tell the client to refetch everything.
+                Err(broadcast::error::RecvError::Lagged(_)) => {
+                    let resync = json!({ "type": "resync" }).to_string();
+                    if socket.send(Message::Text(resync.into())).await.is_err() {
+                        break;
+                    }
+                }
                 Err(broadcast::error::RecvError::Closed) => break,
             },
             incoming = socket.recv() => if !matches!(incoming, Some(Ok(_))) { break },

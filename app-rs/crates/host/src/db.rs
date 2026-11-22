@@ -36,6 +36,11 @@ pub fn open_read_only(path: &Path) -> Result<Connection> {
     .with_context(|| format!("could not open {}", path.display()))
 }
 
+/// FSEvents reports real paths, so a stored path through a symlink would never match.
+fn resolve(path: PathBuf) -> PathBuf {
+    std::fs::canonicalize(&path).unwrap_or(path)
+}
+
 /// Workspaces that are not archived, as the host sees them.
 pub fn live_workspaces(conn: &Connection) -> Result<Vec<Workspace>> {
     let mut statement = conn.prepare(
@@ -61,7 +66,7 @@ pub fn live_workspaces(conn: &Connection) -> Result<Vec<Workspace>> {
         Ok(Workspace {
             id: row.get(0)?,
             project_id: row.get(1)?,
-            worktree_path: PathBuf::from(row.get::<_, String>(2)?),
+            worktree_path: resolve(PathBuf::from(row.get::<_, String>(2)?)),
             name: row.get(3)?,
             kind: row.get(4)?,
             stored_refs: WorkspaceRefs {
@@ -111,6 +116,36 @@ mod tests {
                 branch: "main".into()
             })
         );
+        Ok(())
+    }
+
+    #[test]
+    fn worktree_paths_are_resolved_through_symlinks() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let real = dir.path().join("real");
+        std::fs::create_dir(&real)?;
+        let link = dir.path().join("link");
+        std::os::unix::fs::symlink(&real, &link)?;
+        let path = dir.path().join("host.db");
+        {
+            let conn = Connection::open(&path)?;
+            conn.execute_batch(
+                "create table workspaces (
+                    id text primary key, project_id text, worktree_path text not null,
+                    branch text not null, head_sha text, upstream_owner text,
+                    upstream_repo text, upstream_branch text, name text not null default '',
+                    type text not null default 'worktree', created_at integer not null,
+                    archived_at integer);",
+            )?;
+            conn.execute(
+                "insert into workspaces (id, project_id, worktree_path, branch, created_at)
+                 values ('a', 'p', ?1, 'main', 1), ('gone', 'p', '/no/such/dir', 'main', 2)",
+                [link.to_str().unwrap_or_default()],
+            )?;
+        }
+        let workspaces = live_workspaces(&open_read_only(&path)?)?;
+        assert_eq!(workspaces[0].worktree_path, real.canonicalize()?);
+        assert_eq!(workspaces[1].worktree_path, PathBuf::from("/no/such/dir"));
         Ok(())
     }
 }

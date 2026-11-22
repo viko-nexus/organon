@@ -1,5 +1,4 @@
 use std::path::PathBuf;
-use std::time::Duration;
 
 use anyhow::{Context, Result};
 use organon_next_host::{db, git, host};
@@ -52,11 +51,11 @@ async fn run() -> Result<()> {
 
     let secret = env("HOST_SERVICE_SECRET").context("HOST_SERVICE_SECRET is required")?;
     let port: u16 = env("ORGANON_NEXT_HOST_PORT").map_or(Ok(0), |p| p.parse())?;
-    let sweep_secs: u64 = env("ORGANON_NEXT_SWEEP_SECS").map_or(Ok(300), |s| s.parse())?;
+    let sweep = host::sweep_interval(env("ORGANON_NEXT_SWEEP_SECS").as_deref())?;
 
     let host = host::Host::new(workspaces, secret);
-    let _watcher = host::start_watching(host.clone())?;
-    host::start_sweep(host.clone(), Duration::from_secs(sweep_secs));
+    let _watcher = host::start_watching(host.clone()).await?;
+    host::start_sweep(host.clone(), sweep);
 
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
     println!("[host] listening on {}", listener.local_addr()?);
