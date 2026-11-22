@@ -1,0 +1,28 @@
+{"path": "git.getDiffBulk", "input": {"json": {"workspaceId": "gitfix-main", "category": "against-base", "paths": ["a.txt", "ünïcode file.txt", "new-name.txt"]}}}
+{"path": "git.getDiffBulk", "input": {"json": {"workspaceId": "gitfix-main", "category": "staged", "paths": ["staged.txt", "renamed-again.txt", "new-name.txt"]}}}
+{"path": "git.getDiffBulk", "input": {"json": {"workspaceId": "gitfix-main", "category": "unstaged", "paths": ["a.txt", "new dir/untracked.txt"]}}}
+{"path": "git.getDiffBulk", "input": {"json": {"workspaceId": "gitfix-main", "category": "commit", "commitHash": "${RENAME_COMMIT}", "paths": ["a.txt", "new-name.txt", "blob.bin", "added.txt"]}}}
+{"path": "git.getDiffBulk", "input": {"json": {"workspaceId": "gitfix-main", "category": "commit", "commitHash": "${RENAME_COMMIT}", "fromHash": "${ROOT_COMMIT}", "paths": ["a.txt"]}}}
+{"path": "git.getDiffBulk", "input": {"json": {"workspaceId": "gitfix-main", "category": "unstaged", "paths": []}}}
+{"path": "git.getDiffBulk", "input": {"json": {"workspaceId": "gitfix-main", "category": "unstaged", "paths": ["../x"]}}}
+{"path": "git.getDiffBulk", "input": {"json": {"workspaceId": "gitfix-main", "category": "commit", "paths": ["a.txt"]}}}
+{"path": "git.readDiffSideFile", "input": {"json": {"workspaceId": "gitfix-main", "category": "against-base", "side": "old", "path": "a.txt"}}}
+{"path": "git.readDiffSideFile", "input": {"json": {"workspaceId": "gitfix-main", "category": "against-base", "side": "new", "path": "a.txt"}}}
+{"path": "git.readDiffSideFile", "input": {"json": {"workspaceId": "gitfix-main", "category": "commit", "commitHash": "${RENAME_COMMIT}", "side": "old", "path": "blob.bin"}}}
+{"path": "git.readDiffSideFile", "input": {"json": {"workspaceId": "gitfix-main", "category": "commit", "commitHash": "${RENAME_COMMIT}", "side": "new", "path": "blob.bin"}}}
+{"path": "git.readDiffSideFile", "input": {"json": {"workspaceId": "gitfix-main", "category": "commit", "commitHash": "${RENAME_COMMIT}", "side": "old", "path": "blob.bin", "maxBytes": 100}}}
+{"path": "git.readDiffSideFile", "input": {"json": {"workspaceId": "gitfix-main", "category": "staged", "side": "new", "path": "staged.txt"}}}
+{"path": "git.readDiffSideFile", "input": {"json": {"workspaceId": "gitfix-main", "category": "unstaged", "side": "old", "path": "a.txt"}}}
+{"path": "git.readDiffSideFile", "input": {"json": {"workspaceId": "gitfix-main", "category": "unstaged", "side": "new", "path": "a.txt"}}}
+{"path": "git.readDiffSideFile", "input": {"json": {"workspaceId": "gitfix-main", "category": "staged", "side": "old", "path": "nope.txt"}}}
+{"path": "git.readDiffSideFile", "input": {"json": {"workspaceId": "gitfix-main", "category": "staged", "side": "old", "path": "a.txt", "maxBytes": 0}}}
+{"path": "git.readDiffSideFile", "input": {"json": {"workspaceId": "gitfix-main", "category": "staged", "side": "old", "path": "a.txt", "maxBytes": 20971520}}}
+{"path": "git.getDiffPatch", "input": {"json": {"workspaceId": "gitfix-main", "category": "against-base"}}}
+{"path": "git.getDiffPatch", "input": {"json": {"workspaceId": "gitfix-main", "category": "staged"}}}
+{"path": "git.getDiffPatch", "input": {"json": {"workspaceId": "gitfix-main", "category": "unstaged", "untrackedPaths": ["new dir/untracked.txt"]}}}
+{"path": "git.getDiffPatch", "input": {"json": {"workspaceId": "gitfix-main", "category": "commit", "commitHash": "${RENAME_COMMIT}"}}}
+{"path": "git.getDiffPatch", "input": {"json": {"workspaceId": "gitfix-main", "category": "against-base", "paths": ["a.txt"]}}}
+{"path": "git.getDiffPatch", "input": {"json": {"workspaceId": "gitfix-main", "category": "against-base", "baseBranch": "no-such-branch"}}}
+{"path": "git.getDiffPatch", "input": {"json": {"workspaceId": "gitfix-conflict", "category": "unstaged"}}}
+{"path": "git.getDiffPatch", "input": {"json": {"workspaceId": "gitfix-tracking", "category": "against-base"}}}
+{"path": "git.getDiffPatch", "input": {"json": {"workspaceId": "gitfix-main", "category": "unstaged", "paths": ["/etc/hosts"]}}}
