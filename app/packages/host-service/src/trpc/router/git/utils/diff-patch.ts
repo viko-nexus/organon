@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { gitLaunch } from "../../../../runtime/git/git-binary";
 import {
 	type DiffCategory,
 	type DiffCategoryRefs,
@@ -181,8 +182,10 @@ function runDiff(
 	if (budget.exhausted) return Promise.resolve({ patch: "", truncated: true });
 
 	return new Promise<DiffSection>((resolve, reject) => {
-		const child = spawn("git", [...CONFIG_ARGS, ...args], {
+		const git = gitLaunch(options.env);
+		const child = spawn(git.command, [...CONFIG_ARGS, ...args], {
 			...options,
+			env: git.env,
 			windowsHide: true,
 		});
 		const chunks: Buffer[] = [];

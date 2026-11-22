@@ -6,6 +6,7 @@ import {
 	type FindNestedRepoRootsResult,
 	findNestedRepoRoots,
 } from "@organon/workspace-fs/watch-scan";
+import { gitLaunch } from "../../runtime/git/git-binary";
 import { listGitIgnoredDirs } from "../../runtime/git/ignored-dirs.ts";
 import { defineWorkerTask } from "../define-worker-task.ts";
 
@@ -35,10 +36,11 @@ export const gitDirectoryTask = defineWorkerTask<
 	type: "watcher/git-directory",
 	handler: async ({ rootPath }) => {
 		try {
+			const git = gitLaunch();
 			const { stdout } = await promisify(execFile)(
-				"git",
+				git.command,
 				["rev-parse", "--git-dir"],
-				{ cwd: rootPath, timeout: 3_000 },
+				{ cwd: rootPath, timeout: 3_000, env: git.env },
 			);
 			return resolve(rootPath, stdout.trim());
 		} catch {
