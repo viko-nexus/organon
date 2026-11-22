@@ -358,6 +358,11 @@ the same database copy. Medians of three alternating rounds of 15
   - A `?` pattern over a path with a character beyond U+FFFF. JavaScript can match `??` against
     such a character.
   - A comparator that is not a total order, where Rust's sort panics and V8's carries on.
+  - Two files the comparator cannot tell apart (`app/README.md`, `lib/readme.md` for `.md`)
+    inside the answer or at its edge. They keep index order, and Rust's walk is not fast-glob's.
+  - A file or folder name with a backslash. The original turns it into a folder separator
+    (`foo\bar.ts` becomes `bar.ts` in `foo`). This also applies to `resolveFileReference`.
+  - A root that does not resolve to an absolute path.
   - A preview cut through a surrogate pair.
   - Ripgrep failing to start, exiting with an error or printing more than 10 MB. The original
     then scans the files itself.
@@ -365,17 +370,18 @@ the same database copy. Medians of three alternating rounds of 15
 - Ripgrep searches folders on several threads, so its match order varies between runs. The
   recording gives it one thread through `RIPGREP_CONFIG_PATH`. Both hosts read that file, so they
   still run ripgrep the same way.
-- 76 new cases:
+- 83 new cases:
   - queries with paths, backslashes, Unicode and astral names;
   - hidden and ignored files, include and exclude patterns with `!`, `?` and empty entries;
   - limits of 0, negative, fractional and above 500;
   - case-sensitive and case-insensitive matches, a leading `-`;
   - CRLF, long and indented lines, binary and oversized files;
-  - projects deleted or unknown, and invalid input.
+  - projects deleted or unknown, and invalid input;
+  - names that differ only in case, and a backslash in a name.
 
-  All eight waves, recorded fresh: 261 of 261 against the original and against the front door.
-  Rust answered 61 of the 76 wave 1e calls. The other 15 are invalid input, an unknown or
-  missing root, and the astral `?` case.
+  All eight waves, recorded fresh: 268 of 268 against the original and against the front door.
+  Rust answered 62 of the 83 wave 1e calls. The other 21 are invalid input, an unknown or
+  missing root, the astral `?` case, the case tie and the backslash name.
 - On the 8,303-file workspace, release build, median of 15:
 
   | Call | Original | Rust |
@@ -387,3 +393,13 @@ the same database copy. Medians of three alternating rounds of 15
 
   The original keeps its index in a cache, patched by the file watcher. Rust walks the tree on
   every call and is still level. The cache moves with the watcher in wave 4.
+- One known difference until then. The original's cached index lives up to 30 minutes, kept
+  current only by watcher events. When the watcher misses an event, the original searches a stale
+  list and Rust searches the disk. With the watcher working, the two lists are the same. The
+  replays above show this.
+- From the review:
+  - the git lookup no longer runs inside the first git call: it runs on a thread of its own, plain
+    git is used until it finishes, and each step is killed after 5 s, as in Organon's
+    `git-binary.ts`;
+  - a failed thread start no longer stops later rechecks
+  ([e065500d7](https://github.com/viko-nexus/organon/commit/e065500d75d80379c7198993c6cc3c603e3681db)).
