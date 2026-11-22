@@ -72,7 +72,8 @@ Agents with their own role, tools and skills: developer, tester, deployer, analy
 
 ## Not planned
 
-- Rewriting in Rust (decision D-06).
+- Migrating Organon to Rust in place (D-06). A separate Rust + TypeScript rebuild beside it is
+  allowed (D-55); its analysis is [research/rust-rebuild-analysis.md](../research/rust-rebuild-analysis.md).
 - Our own iPhone app.
 - Cloud workspaces, pages, channels, billing, leaderboard.
 - Selling or publishing Organon. If that ever changes, rename first (decision D-05).

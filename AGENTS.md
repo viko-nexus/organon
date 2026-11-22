@@ -52,7 +52,12 @@ roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md) and decisions are logged
    (`/Applications/Superset.app`, data in `~/.paradev`, its Claude Code hooks in
    `~/.claude/settings.json`). An Organon build must not share its app id, URL protocol, home
    directory or host-service port. Never read, copy or delete `~/.paradev`.
-7. **TypeScript, no Rust rewrite** (decision D-06).
+7. **Organon stays TypeScript; a Rust + TypeScript rebuild may be built beside it** (D-55,
+   which relaxes D-06). The rebuild is a separate app with a Rust core and a React + Vite
+   TypeScript UI, built to match Organon feature for feature. It is not a migration: `app/` is not
+   switched to Rust in place, and Organon stays the app in use until the rebuild matches it. Rules
+   1 to 6 apply to the rebuild as well. Analysis:
+   [docs/research/rust-rebuild-analysis.md](docs/research/rust-rebuild-analysis.md).
 
 ## Working in `app/`
 
