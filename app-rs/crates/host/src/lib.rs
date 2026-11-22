@@ -1,9 +1,13 @@
-//! Organon Next host: the Rust core that replaces host-service, one part at a time.
+//! Organon Next host: the Rust core that replaces host-service, one procedure at a time.
 //!
-//! Spike scope (docs/app-rs/spike-host-service.md): the work host-service does
-//! while idle — read workspaces, watch them, sweep their refs, serve them.
+//! `front_door` owns the host port: procedures in `procedures` are answered here, the rest go
+//! to the original host-service behind it. `record` checks both answer the same.
 
 pub mod db;
+pub mod front_door;
 pub mod git;
 pub mod github_remote;
 pub mod host;
+pub mod procedures;
+pub mod record;
+pub mod trpc;

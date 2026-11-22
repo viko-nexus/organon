@@ -1235,3 +1235,21 @@ semua, spike host-service rust"; and the name "Organon Next".
   [`7353a63`](https://github.com/viko-nexus/organon/tree/7353a637bb7095648facc5d3d87c4206e2a8f88b/app-rs/crates/host)
   and the measurement in the spike doc.
 
+## D-58 · 2026-11-22 · host-service moves to Rust behind a front door
+
+The owner's answers on how to move the rest of host-service, all four as recommended.
+
+- **Front door:** the Rust host owns the host port from the start. Procedures ported to Rust are
+  answered there; the rest go to the original host-service behind it. The app works at every
+  step, and the share answered by the original only goes down.
+- **"The same":** the same tRPC output once random ids, timestamps and durations are normalized,
+  and exactly the same error messages and codes. Proved by recording the original and replaying
+  the cases against Rust; each skipped pointer is written down with a reason.
+- **Scope:** everything Organon's UI can reach is ported. Code that looks cloud-only (`sandbox`,
+  `teleport`, `mobile`, `/desktop`) is checked, listed with evidence, and left out only with the
+  owner's yes.
+- **Protocol:** the Rust host speaks the UI's protocol, tRPC 11 `httpBatchStreamLink` with
+  superjson, so the UI does not change and fast answers do not wait for slow ones.
+- **Checkpoints:** the owner's go-ahead after each wave.
+- **Evidence:** [host-port-plan.md](../app-rs/host-port-plan.md), with wave 0's results.
+

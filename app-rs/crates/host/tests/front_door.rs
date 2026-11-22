@@ -1,0 +1,220 @@
+use axum::Router;
+use axum::body::Body;
+use axum::extract::ws::{Message, WebSocketUpgrade};
+use axum::extract::{Path, Request};
+use axum::http::HeaderMap;
+use axum::http::StatusCode;
+use axum::response::IntoResponse;
+use axum::response::Response;
+use axum::routing::{any, get};
+use futures_util::{SinkExt, StreamExt};
+use organon_next_host::front_door::{FrontDoor, router};
+use organon_next_host::procedures::Ctx;
+use organon_next_host::trpc::{Outcome, Output, decode_stream};
+use serde_json::{Value, json};
+
+/// Stands in for the original host-service: answers every call with `{"path", "input", "auth"}`,
+/// using chunk ids far from the front door's so renumbering is exercised.
+async fn fake_trpc(Path(paths): Path<String>, headers: HeaderMap, request: Request) -> Response {
+    if paths.contains("fail.me") {
+        return (StatusCode::INTERNAL_SERVER_ERROR, "boom").into_response();
+    }
+    let body = axum::body::to_bytes(request.into_body(), 1 << 20)
+        .await
+        .unwrap_or_default();
+    let inputs: Value = serde_json::from_slice(&body).unwrap_or(json!({}));
+    let auth = headers.get("authorization").is_some();
+    let paths: Vec<&str> = paths.split(',').collect();
+    let head: serde_json::Map<String, Value> = (0..paths.len())
+        .map(|i| (i.to_string(), json!([[0], [null, 0, 100 + i]])))
+        .collect();
+    let mut text = format!("{}\n", json!({ "json": head }));
+    for (i, path) in paths.iter().enumerate() {
+        let (result, data) = (200 + 2 * i, 201 + 2 * i);
+        text.push_str(&format!(
+            "{}\n",
+            json!({ "json": [100 + i, 0, [[{"result": 0}], ["result", 0, result]]] })
+        ));
+        text.push_str(&format!(
+            "{}\n",
+            json!({ "json": [result, 0, [[{"data": 0}], ["data", 0, data]]] })
+        ));
+        let value = json!({ "path": path, "input": inputs.get(i.to_string()), "auth": auth, "name": "café" });
+        text.push_str(&format!("{}\n", json!({ "json": [data, 0, [[value]]] })));
+    }
+    // Split the stream inside the multi-byte "é", as a network chunk boundary can.
+    let bytes = text.into_bytes();
+    let cut = bytes
+        .iter()
+        .position(|&b| b == 0xC3)
+        .map_or(bytes.len() / 2, |i| i + 1);
+    let (first, second) = (bytes[..cut].to_vec(), bytes[cut..].to_vec());
+    let chunks = futures_util::stream::iter([Ok::<_, std::convert::Infallible>(first), Ok(second)]);
+    (
+        [("content-type", "application/json")],
+        Body::from_stream(chunks),
+    )
+        .into_response()
+}
+
+async fn spawn(app: Router) -> String {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind");
+    let addr = listener.local_addr().expect("addr");
+    tokio::spawn(async move { axum::serve(listener, app).await });
+    format!("127.0.0.1:{}", addr.port())
+}
+
+async fn front_door() -> String {
+    front_door_with_version(Some("9.9.9")).await
+}
+
+async fn front_door_with_version(version: Option<&str>) -> String {
+    let original = Router::new()
+        .route("/trpc/{*paths}", any(fake_trpc))
+        .route("/plain", get(|| async { "from the original" }))
+        .route(
+            "/echo",
+            get(|ws: WebSocketUpgrade| async move {
+                ws.on_upgrade(|mut socket| async move {
+                    while let Some(Ok(Message::Text(text))) = socket.recv().await {
+                        let _ = socket
+                            .send(Message::Text(format!("echo {text}").into()))
+                            .await;
+                    }
+                })
+            }),
+        );
+    let upstream = spawn(original).await;
+    let ctx = Ctx::from_env(|_: &str| None);
+    if let Some(version) = version {
+        ctx.set_original_version(version.to_owned());
+    }
+    let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
+    spawn(router(door)).await
+}
+
+async fn batch(addr: &str, paths: &str, body: Value) -> Vec<Outcome> {
+    let text = reqwest::Client::new()
+        .post(format!("http://{addr}/trpc/{paths}?batch=1"))
+        .header("trpc-accept", "application/jsonl")
+        .bearer_auth("s3cret")
+        .body(body.to_string())
+        .send()
+        .await
+        .expect("send")
+        .text()
+        .await
+        .expect("body");
+    decode_stream(&text).expect("decode")
+}
+
+fn json_of(outcome: &Outcome) -> Value {
+    match outcome {
+        Outcome::Result(Output::Value { json, .. }) => json.clone(),
+        other => panic!("not a value: {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn a_mixed_batch_is_answered_by_both_in_one_stream() {
+    let addr = front_door().await;
+    let outcomes = batch(
+        &addr,
+        "git.status,health.check,workspace.get",
+        json!({ "0": {"json": {"id": "a"}}, "2": {"json": {"id": "c"}} }),
+    )
+    .await;
+    assert_eq!(outcomes.len(), 3);
+    assert_eq!(
+        json_of(&outcomes[0]),
+        json!({"path": "git.status", "input": {"json": {"id": "a"}}, "auth": true, "name": "café"})
+    );
+    assert_eq!(json_of(&outcomes[1])["status"], "ok");
+    assert_eq!(json_of(&outcomes[1])["pid"], std::process::id());
+    assert_eq!(
+        json_of(&outcomes[2]),
+        json!({"path": "workspace.get", "input": {"json": {"id": "c"}}, "auth": true, "name": "café"})
+    );
+}
+
+#[tokio::test]
+async fn a_batch_rust_does_not_answer_passes_through() {
+    let addr = front_door().await;
+    let outcomes = batch(&addr, "git.status", json!({})).await;
+    assert_eq!(json_of(&outcomes[0])["path"], "git.status");
+    let stats = reqwest::Client::new()
+        .get(format!("http://{addr}/next/stats"))
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .expect("stats")
+        .text()
+        .await
+        .expect("text");
+    let stats: Value = serde_json::from_str(&stats).expect("json");
+    assert_eq!(stats["originalCalls"], 1);
+    assert_eq!(stats["rustCalls"], 0);
+}
+
+#[tokio::test]
+async fn other_requests_and_websockets_reach_the_original() {
+    let addr = front_door().await;
+    let text = reqwest::get(format!("http://{addr}/plain"))
+        .await
+        .expect("get")
+        .text()
+        .await
+        .expect("text");
+    assert_eq!(text, "from the original");
+
+    let (mut socket, _) = tokio_tungstenite::connect_async(format!("ws://{addr}/echo"))
+        .await
+        .expect("ws");
+    socket
+        .send(tokio_tungstenite::tungstenite::Message::text("hi"))
+        .await
+        .expect("send");
+    let reply = socket
+        .next()
+        .await
+        .expect("reply")
+        .expect("ok")
+        .into_text()
+        .expect("text");
+    assert_eq!(reply.as_str(), "echo hi");
+}
+
+#[tokio::test]
+async fn health_check_goes_to_the_original_until_its_version_is_known() {
+    let addr = front_door_with_version(None).await;
+    let outcomes = batch(&addr, "health.check", json!({})).await;
+    assert_eq!(json_of(&outcomes[0])["path"], "health.check");
+}
+
+#[tokio::test]
+async fn health_check_in_rust_reports_the_original_version() {
+    let addr = front_door().await;
+    let outcomes = batch(&addr, "health.check,git.status", json!({})).await;
+    assert_eq!(json_of(&outcomes[0])["version"], "9.9.9");
+}
+
+#[tokio::test]
+async fn text_split_inside_a_character_arrives_whole() {
+    let addr = front_door().await;
+    let outcomes = batch(&addr, "health.check,git.status", json!({})).await;
+    assert_eq!(json_of(&outcomes[1])["name"], "café");
+}
+
+#[tokio::test]
+async fn a_failing_original_fails_only_its_calls() {
+    let addr = front_door().await;
+    let outcomes = batch(&addr, "health.check,fail.me", json!({})).await;
+    assert_eq!(json_of(&outcomes[0])["status"], "ok");
+    assert!(
+        matches!(&outcomes[1], Outcome::Error(shape, _) if shape["data"]["code"] == "INTERNAL_SERVER_ERROR"),
+        "{:?}",
+        outcomes[1]
+    );
+}

@@ -1,0 +1,5 @@
+{"path":"health.check","auth":false}
+{"path":"health.check"}
+{"path":"system.updateStatus"}
+{"path":"system.updateStatus","auth":false}
+{"path":"nope.missing"}

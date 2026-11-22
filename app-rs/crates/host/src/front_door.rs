@@ -1,0 +1,518 @@
+//! The front door: owns the host port, answers ported procedures in Rust and hands the rest,
+//! HTTP and WebSocket alike, to the original host-service behind it.
+
+use std::convert::Infallible;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+
+use axum::Router;
+use axum::body::{Body, Bytes};
+use axum::extract::ws::{self, WebSocket, WebSocketUpgrade};
+use axum::extract::{FromRequestParts, Request, State};
+use axum::http::{HeaderMap, HeaderName, HeaderValue, Method, StatusCode, header};
+use axum::response::{IntoResponse, Response};
+use axum::routing::{any, get};
+use futures_util::{SinkExt, StreamExt};
+use serde_json::{Map, Value, json};
+use tokio::sync::mpsc;
+use tokio_tungstenite::tungstenite;
+use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+
+use crate::procedures::{self, Ctx};
+use crate::trpc::{self, Call, ChunkIds, Renumber};
+
+pub struct FrontDoor {
+    upstream: String,
+    client: reqwest::Client,
+    ctx: Ctx,
+    secret: String,
+    allowed_origins: Vec<String>,
+    rust_calls: AtomicU64,
+    original_calls: AtomicU64,
+}
+
+impl FrontDoor {
+    pub fn new(
+        upstream: String,
+        secret: String,
+        ctx: Ctx,
+        allowed_origins: Vec<String>,
+    ) -> Arc<Self> {
+        let client = reqwest::Client::builder()
+            .connect_timeout(std::time::Duration::from_secs(5))
+            .build()
+            .unwrap_or_default();
+        Arc::new(Self {
+            upstream: upstream.trim_end_matches('/').to_owned(),
+            client,
+            ctx,
+            secret,
+            allowed_origins,
+            rust_calls: AtomicU64::new(0),
+            original_calls: AtomicU64::new(0),
+        })
+    }
+
+    fn authenticated(&self, headers: &HeaderMap) -> bool {
+        let token = headers
+            .get(header::AUTHORIZATION)
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| v.strip_prefix("Bearer "));
+        token.is_some_and(|t| {
+            let (a, b) = (self.secret.as_bytes(), t.as_bytes());
+            a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
+        })
+    }
+
+    /// `["*"]` is host-service's sandbox setting: every origin.
+    fn any_origin(&self) -> bool {
+        self.allowed_origins.iter().any(|o| o == "*")
+    }
+
+    /// Hono's `cors()` as host-service configures it: a list of origins, or `*` in a sandbox.
+    fn cors_headers(&self, request: &HeaderMap, response: &mut HeaderMap) {
+        if self.any_origin() {
+            response.insert(
+                header::ACCESS_CONTROL_ALLOW_ORIGIN,
+                HeaderValue::from_static("*"),
+            );
+            return;
+        }
+        let origin = request
+            .get(header::ORIGIN)
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("");
+        if self.allowed_origins.iter().any(|o| o == origin)
+            && let Ok(value) = HeaderValue::from_str(origin)
+        {
+            response.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, value);
+        }
+    }
+
+    /// Keeps `health.check`'s version the original's: the desktop waits for it to equal the
+    /// version it installed. Every 30 s, or every second while it is unknown.
+    pub fn track_original_version(self: &Arc<Self>) {
+        let door = self.clone();
+        tokio::spawn(async move {
+            loop {
+                let known = door.ctx.original_version().is_some();
+                if let Some(version) = door.read_original_version().await {
+                    door.ctx.set_original_version(version);
+                } else {
+                    door.ctx.forget_original_version();
+                }
+                let wait = if known { 30 } else { 1 };
+                tokio::time::sleep(std::time::Duration::from_secs(wait)).await;
+            }
+        });
+    }
+
+    async fn read_original_version(&self) -> Option<String> {
+        let text = self
+            .client
+            .post(format!("{}/trpc/health.check?batch=1", self.upstream))
+            .header("trpc-accept", "application/jsonl")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body("{}")
+            .send()
+            .await
+            .ok()?
+            .text()
+            .await
+            .ok()?;
+        match trpc::decode_stream(&text).ok()?.first()? {
+            trpc::Outcome::Result(trpc::Output::Value { json, .. }) => {
+                json.get("version")?.as_str().map(str::to_owned)
+            }
+            _ => None,
+        }
+    }
+}
+
+pub fn router(door: Arc<FrontDoor>) -> Router {
+    Router::new()
+        .route("/next/stats", get(stats))
+        .route("/trpc/{*paths}", any(trpc_route))
+        .fallback(any(fallback))
+        .with_state(door)
+}
+
+async fn stats(State(door): State<Arc<FrontDoor>>, headers: HeaderMap) -> Response {
+    if !door.authenticated(&headers) {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    let rust = door.rust_calls.load(Ordering::Relaxed);
+    let original = door.original_calls.load(Ordering::Relaxed);
+    let total = rust + original;
+    axum::Json(json!({
+        "rustCalls": rust,
+        "originalCalls": original,
+        "fallbackRate": if total == 0 { 0.0 } else { original as f64 / total as f64 },
+    }))
+    .into_response()
+}
+
+const HOP_BY_HOP: [&str; 8] = [
+    "connection",
+    "keep-alive",
+    "proxy-authenticate",
+    "proxy-authorization",
+    "te",
+    "trailer",
+    "transfer-encoding",
+    "upgrade",
+];
+
+fn forwardable(name: &HeaderName) -> bool {
+    name != header::HOST && name != header::CONTENT_LENGTH && !HOP_BY_HOP.contains(&name.as_str())
+}
+
+async fn proxy_http(
+    door: &FrontDoor,
+    method: Method,
+    path_and_query: &str,
+    headers: &HeaderMap,
+    body: Bytes,
+) -> Response {
+    let url = format!("{}{}", door.upstream, path_and_query);
+    let mut request = door.client.request(method, url).body(body);
+    for (name, value) in headers.iter().filter(|(n, _)| forwardable(n)) {
+        request = request.header(name, value);
+    }
+    match request.send().await {
+        Ok(upstream) => {
+            let mut response = Response::builder().status(upstream.status());
+            for (name, value) in upstream
+                .headers()
+                .iter()
+                .filter(|(n, _)| !HOP_BY_HOP.contains(&n.as_str()))
+            {
+                response = response.header(name, value);
+            }
+            response
+                .body(Body::from_stream(upstream.bytes_stream()))
+                .unwrap_or_else(|_| StatusCode::BAD_GATEWAY.into_response())
+        }
+        Err(error) => (
+            StatusCode::BAD_GATEWAY,
+            format!("original host-service: {error}"),
+        )
+            .into_response(),
+    }
+}
+
+async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
+    if is_websocket(request.headers()) {
+        return fallback(State(door), request).await;
+    }
+    let (parts, body) = request.into_parts();
+    let Ok(body) = axum::body::to_bytes(body, 64 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let path_and_query = parts
+        .uri
+        .path_and_query()
+        .map_or("/", |p| p.as_str())
+        .to_owned();
+    let wants_stream = parts
+        .headers
+        .get("trpc-accept")
+        .is_some_and(|v| v.as_bytes() == b"application/jsonl");
+    let calls = parts
+        .uri
+        .path()
+        .strip_prefix("/trpc/")
+        .and_then(|paths| trpc::parse_calls(paths, parts.uri.query(), &body).ok());
+    let (Some(calls), true, false) = (calls, wants_stream, parts.method == Method::OPTIONS) else {
+        return proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await;
+    };
+
+    let authenticated = door.authenticated(&parts.headers);
+    let answered_here: Vec<Option<procedures::Procedure>> = calls
+        .iter()
+        .map(|call| {
+            procedures::lookup(&call.path, &door.ctx).filter(|p| !p.protected || authenticated)
+        })
+        .collect();
+    let here = answered_here.iter().filter(|p| p.is_some()).count() as u64;
+    door.rust_calls.fetch_add(here, Ordering::Relaxed);
+    door.original_calls
+        .fetch_add(calls.len() as u64 - here, Ordering::Relaxed);
+    if here == 0 {
+        return proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await;
+    }
+
+    let (tx, rx) = mpsc::unbounded_channel::<Bytes>();
+    let ids = Arc::new(Mutex::new(ChunkIds::after_head(calls.len())));
+    let _ = tx.send(Bytes::from(trpc::head_line(calls.len())));
+
+    let mut elsewhere: Vec<(usize, Call)> = Vec::new();
+    for (index, (call, procedure)) in calls.into_iter().zip(answered_here).enumerate() {
+        match procedure {
+            Some(procedure) => {
+                let (tx, ids, ctx) = (tx.clone(), ids.clone(), door.ctx.clone());
+                tokio::spawn(async move {
+                    let path = call.path.clone();
+                    let lines = match (procedure.run)(ctx, call).await {
+                        Ok(output) => match ids.lock() {
+                            Ok(mut ids) => trpc::result_lines(index, &output, &mut ids),
+                            Err(_) => vec![trpc::error_line(
+                                index,
+                                &trpc::internal_error(&path, "chunk ids poisoned"),
+                            )],
+                        },
+                        Err(shape) => vec![trpc::error_line(index, &shape)],
+                    };
+                    for line in lines {
+                        let _ = tx.send(Bytes::from(line));
+                    }
+                });
+            }
+            None => elsewhere.push((index, call)),
+        }
+    }
+    if !elsewhere.is_empty() {
+        let (door, tx, ids, headers) =
+            (door.clone(), tx.clone(), ids.clone(), parts.headers.clone());
+        tokio::spawn(async move { forward_calls(&door, &headers, elsewhere, &tx, &ids).await });
+    }
+    drop(tx);
+
+    let mut response_headers = HeaderMap::new();
+    response_headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("application/json"),
+    );
+    response_headers.insert(
+        header::VARY,
+        HeaderValue::from_static(if door.any_origin() {
+            "trpc-accept, accept"
+        } else {
+            "trpc-accept, accept, Origin"
+        }),
+    );
+    door.cors_headers(&parts.headers, &mut response_headers);
+    let stream = futures_util::stream::unfold(rx, |mut rx| async move {
+        rx.recv()
+            .await
+            .map(|bytes| (Ok::<_, Infallible>(bytes), rx))
+    });
+    (response_headers, Body::from_stream(stream)).into_response()
+}
+
+/// Sends the calls Rust does not answer to the original as one batch, and splices its
+/// stream into ours.
+async fn forward_calls(
+    door: &FrontDoor,
+    headers: &HeaderMap,
+    calls: Vec<(usize, Call)>,
+    tx: &mpsc::UnboundedSender<Bytes>,
+    ids: &Mutex<ChunkIds>,
+) {
+    let paths: Vec<&str> = calls.iter().map(|(_, c)| c.path.as_str()).collect();
+    let body: Map<String, Value> = calls
+        .iter()
+        .enumerate()
+        .filter_map(|(i, (_, c))| c.input.clone().map(|input| (i.to_string(), input)))
+        .collect();
+    let url = format!("{}/trpc/{}?batch=1", door.upstream, paths.join(","));
+    let mut request = door.client.post(url).body(Value::Object(body).to_string());
+    for (name, value) in headers.iter().filter(|(n, _)| forwardable(n)) {
+        request = request.header(name, value);
+    }
+    request = request.header(header::CONTENT_TYPE, "application/json");
+
+    let fail_all = |message: String| {
+        for (index, call) in &calls {
+            let _ = tx.send(Bytes::from(trpc::error_line(
+                *index,
+                &trpc::internal_error(&call.path, &message),
+            )));
+        }
+    };
+    let upstream = match request.send().await {
+        Ok(upstream) if upstream.status().is_success() => upstream,
+        Ok(upstream) => {
+            return fail_all(format!(
+                "original host-service answered {}",
+                upstream.status()
+            ));
+        }
+        Err(error) => {
+            if error.is_connect() {
+                door.ctx.forget_original_version();
+            }
+            return fail_all(format!("original host-service: {error}"));
+        }
+    };
+    let mut renumber = Renumber::new(calls.iter().map(|(i, _)| *i).collect());
+    // Bytes, not text: a UTF-8 character can be split across two network chunks.
+    let mut pending: Vec<u8> = Vec::new();
+    let mut body = upstream.bytes_stream();
+    while let Some(chunk) = body.next().await {
+        let Ok(chunk) = chunk else { break };
+        pending.extend_from_slice(&chunk);
+        while let Some(end) = pending.iter().position(|&b| b == b'\n') {
+            let raw: Vec<u8> = pending.drain(..=end).collect();
+            let rewritten = match (std::str::from_utf8(&raw), ids.lock()) {
+                (Ok(raw), Ok(mut ids)) => renumber.line(raw, &mut ids),
+                (Err(error), _) => Err(error.to_string()),
+                (_, Err(_)) => Err("chunk ids poisoned".into()),
+            };
+            match rewritten {
+                Ok(Some(line)) => {
+                    let _ = tx.send(Bytes::from(line));
+                }
+                Ok(None) => {}
+                Err(error) => eprintln!("[front-door] dropped a line from the original: {error}"),
+            }
+        }
+    }
+    for index in renumber.unsettled() {
+        let path = calls
+            .iter()
+            .find(|(i, _)| *i == index)
+            .map_or("", |(_, c)| c.path.as_str());
+        let message = "original host-service closed the stream before answering";
+        let _ = tx.send(Bytes::from(trpc::error_line(
+            index,
+            &trpc::internal_error(path, message),
+        )));
+    }
+}
+
+fn is_websocket(headers: &HeaderMap) -> bool {
+    headers
+        .get(header::UPGRADE)
+        .is_some_and(|v| v.as_bytes().eq_ignore_ascii_case(b"websocket"))
+}
+
+async fn fallback(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
+    let is_websocket = is_websocket(request.headers());
+    let (mut parts, body) = request.into_parts();
+    let path_and_query = parts
+        .uri
+        .path_and_query()
+        .map_or("/", |p| p.as_str())
+        .to_owned();
+    if is_websocket {
+        return match WebSocketUpgrade::from_request_parts(&mut parts, &door).await {
+            Ok(upgrade) => proxy_ws(&door, &path_and_query, &parts.headers, upgrade).await,
+            Err(rejection) => rejection.into_response(),
+        };
+    }
+    let Ok(body) = axum::body::to_bytes(body, 64 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await
+}
+
+const WS_FORWARDED: [&str; 4] = [
+    "authorization",
+    "sec-websocket-protocol",
+    "origin",
+    "cookie",
+];
+
+async fn proxy_ws(
+    door: &FrontDoor,
+    path_and_query: &str,
+    headers: &HeaderMap,
+    upgrade: WebSocketUpgrade,
+) -> Response {
+    let url = format!(
+        "{}{}",
+        door.upstream.replacen("http", "ws", 1),
+        path_and_query
+    );
+    let Ok(mut request) = url.into_client_request() else {
+        return StatusCode::BAD_GATEWAY.into_response();
+    };
+    for (name, value) in headers.iter() {
+        if WS_FORWARDED.contains(&name.as_str()) || name.as_str().starts_with("x-organon-") {
+            request.headers_mut().insert(name.clone(), value.clone());
+        }
+    }
+    match tokio_tungstenite::connect_async(request).await {
+        Ok((upstream, response)) => {
+            let protocol = response
+                .headers()
+                .get(header::SEC_WEBSOCKET_PROTOCOL)
+                .and_then(|v| v.to_str().ok())
+                .map(str::to_owned);
+            let upgrade = match protocol {
+                Some(protocol) => upgrade.protocols([protocol]),
+                None => upgrade,
+            };
+            upgrade.on_upgrade(move |client| pump(client, upstream))
+        }
+        Err(tungstenite::Error::Http(response)) => StatusCode::from_u16(response.status().as_u16())
+            .unwrap_or(StatusCode::BAD_GATEWAY)
+            .into_response(),
+        Err(error) => (
+            StatusCode::BAD_GATEWAY,
+            format!("original host-service: {error}"),
+        )
+            .into_response(),
+    }
+}
+
+type Upstream =
+    tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
+
+/// Copies messages both ways, close frames with their code and reason included. When one side
+/// closes, the other is closed too.
+async fn pump(client: WebSocket, upstream: Upstream) {
+    use tungstenite::protocol::CloseFrame as UpstreamClose;
+    let (mut client_tx, mut client_rx) = client.split();
+    let (mut upstream_tx, mut upstream_rx) = upstream.split();
+    let to_upstream = async {
+        while let Some(Ok(message)) = client_rx.next().await {
+            let (message, closing) = match message {
+                ws::Message::Text(text) => (tungstenite::Message::text(text.as_str()), false),
+                ws::Message::Binary(data) => (tungstenite::Message::binary(data), false),
+                ws::Message::Ping(data) => (tungstenite::Message::Ping(data), false),
+                ws::Message::Pong(data) => (tungstenite::Message::Pong(data), false),
+                ws::Message::Close(frame) => (
+                    tungstenite::Message::Close(frame.map(|f| UpstreamClose {
+                        code: f.code.into(),
+                        reason: f.reason.as_str().into(),
+                    })),
+                    true,
+                ),
+            };
+            if upstream_tx.send(message).await.is_err() || closing {
+                break;
+            }
+        }
+        let _ = upstream_tx.close().await;
+    };
+    let to_client = async {
+        while let Some(Ok(message)) = upstream_rx.next().await {
+            let (message, closing) = match message {
+                tungstenite::Message::Text(text) => {
+                    (ws::Message::Text(text.as_str().into()), false)
+                }
+                tungstenite::Message::Binary(data) => (ws::Message::Binary(data), false),
+                tungstenite::Message::Ping(data) => (ws::Message::Ping(data), false),
+                tungstenite::Message::Pong(data) => (ws::Message::Pong(data), false),
+                tungstenite::Message::Close(frame) => (
+                    ws::Message::Close(frame.map(|f| ws::CloseFrame {
+                        code: f.code.into(),
+                        reason: f.reason.as_str().into(),
+                    })),
+                    true,
+                ),
+                tungstenite::Message::Frame(_) => continue,
+            };
+            if client_tx.send(message).await.is_err() || closing {
+                break;
+            }
+        }
+        let _ = client_tx.close().await;
+    };
+    tokio::select! {
+        () = to_upstream => {}
+        () = to_client => {}
+    }
+}

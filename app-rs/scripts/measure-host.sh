@@ -17,7 +17,7 @@ fp() { footprint "$1" 2>/dev/null | awk '/phys_footprint:/{v=$2" "$3} /phys_foot
 threads() { ps -M -p "$1" | tail -n +2 | wc -l | tr -d ' '; }
 sample() { echo "$1 $(date +%T) rust: $(fp "$RUST_PID") || node: $(fp "$NODE_PID") || threads rust: $(threads "$RUST_PID") node: $(threads "$NODE_PID")"; }
 
-HOST_DB_PATH=$DB HOST_SERVICE_SECRET=$SECRET ORGANON_NEXT_HOST_PORT=$PORT ORGANON_NEXT_SWEEP_SECS=30 "$BIN" &
+HOST_DB_PATH=$DB HOST_SERVICE_SECRET=$SECRET ORGANON_NEXT_HOST_PORT=$PORT ORGANON_NEXT_SWEEP_SECS=30 "$BIN" spike &
 RUST_PID=$!
 sleep 3
 IDS=$(sqlite3 "$DB" "select id from workspaces where archived_at is null")

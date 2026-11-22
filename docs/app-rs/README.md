@@ -10,12 +10,14 @@ host-service in Rust, is done; nothing else is built.
 | Doc | What it holds |
 |---|---|
 | [analysis.md](analysis.md) | What the code is made of, measured with rust-anything, and which features are safe in Rust, need a spike, or have no equivalent in WebKit. |
+| [host-port-plan.md](host-port-plan.md) | How host-service moves to Rust behind a front door, wave by wave, each wave proved by recording the original and replaying against Rust. Wave 0 is done. |
 | [spike-host-service.md](spike-host-service.md) | The first spike: workspaces, refs, watchers and events in Rust, measured beside Organon's host-service (about 4.4 MB against 195 to 267 MB, for a slice of the work). |
 | [browser-engine.md](browser-engine.md) | How Chromium stays inside the app with the browser pane, agent control and extensions: Tauri, CEF and Electron compared. Recommends a thin Electron shell with a Rust core. |
 
 Decisions: [D-55](../product/decisions.md#d-55--2026-11-22--a-rust--typescript-rebuild-may-be-built-beside-organon),
 [D-56](../product/decisions.md#d-56--2026-11-22--the-rebuild-keeps-chromium-in-the-app-and-lives-in-app-rs)
-and [D-57](../product/decisions.md#d-57--2026-11-22--organon-next-is-an-electron-shell-with-a-rust-core).
+[D-57](../product/decisions.md#d-57--2026-11-22--organon-next-is-an-electron-shell-with-a-rust-core)
+and [D-58](../product/decisions.md#d-58--2026-11-22--host-service-moves-to-rust-behind-a-front-door).
 
 ## Name and ids
 
