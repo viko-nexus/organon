@@ -12,8 +12,8 @@ owner has used the earlier one and still wants the next.
 
 ## Phase 1 · Rename and disconnect (done 2026-11-18)
 
-Organon builds with its own name and identity, runs beside the official Paradev, and makes no
-request to any Paradev or Superset server. Core works: add a local project, create a workspace,
+Organon builds with its own name and identity, runs beside the official upstream app, and makes no
+request to any upstream server. Core works: add a local project, create a workspace,
 run Claude Code in it, review the diff.
 
 Task list: [phase-1-rename-and-disconnect.md](phase-1-rename-and-disconnect.md).

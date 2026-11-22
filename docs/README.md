@@ -8,11 +8,10 @@
 | [plan/phase-2-local-automations.md](plan/phase-2-local-automations.md) | Phase 2, done 2026-11-18: scheduled agent runs stored and run on this laptop (D-18). |
 | [plan/phase-4-role-agents.md](plan/phase-4-role-agents.md) | Phase 4, set up 2026-11-18 in [#9](https://github.com/viko-nexus/organon/pull/9): five Claude Code role agents with per-role permission rules (D-20), in a one-week trial. |
 | [plan/servers-monitor.md](plan/servers-monitor.md) | Proposed 2026-11-21, not started: agentless VPS and container monitoring over this Mac's SSH. |
+| [plan/qa-findings-2026-11-22.md](plan/qa-findings-2026-11-22.md) | Findings from testing every feature after the cleanup, with a proposed fix for each. |
 | [product/decisions.md](product/decisions.md) | Decision log with date, reason and evidence. |
 | [product/naming.md](product/naming.md) | Why "Organon", the names we checked, and the risk that comes with it. |
 | [brand/README.md](brand/README.md) | The lyre logo: SVG sources, macOS icon, stamp, colours and rules. |
-| [research/paradev-analysis.md](research/paradev-analysis.md) | What we learned about Paradev before forking: architecture, cloud ties, telemetry, terms. |
-| [research/phase-1-baseline.md](research/phase-1-baseline.md) | Which cloud calls the desktop app really makes in one smoke session (step 1 of phase 1). |
 | [research/right-panel-spike.md](research/right-panel-spike.md) | Whether Servers, Mail and Messages can get a right-side Session panel; deferred, with what it would take. |
 | [tech/build.md](tech/build.md) | How to build Organon.app and install it in /Applications. |
 | [tech/dev-run.md](tech/dev-run.md) | How to run Organon in development: no database, Docker or account. |

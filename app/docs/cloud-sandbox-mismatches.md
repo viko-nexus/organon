@@ -1,5 +1,8 @@
 # Where cloud sandboxes don't fit the app
 
+> **Organon note (2026-11-22):** `packages/sandbox`, `packages/sdk` and `packages/mcp` were removed
+> from Organon; cloud sandboxes are not used here. Paths to them below refer to upstream.
+
 **Tickets live in the Linear "Sandboxes" project** (https://linear.app/organon-sh/project/sandboxes-a52055bc936e). This file is the reasoning — what a sandbox is and why it differs from a machine someone owns — and stays the thing to read before changing this code. When you find something new, write it here and file the ticket there; when an item is fixed, say so here rather than deleting it, so the next person can see the shape of the trap.
 
 A cloud workspace runs host-service inside a provider sandbox, which lets it

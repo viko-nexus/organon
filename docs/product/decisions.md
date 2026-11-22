@@ -71,7 +71,7 @@ the app already creates on install.
   tasks) is already in local SQLite
   ([packages/local-db](https://github.com/paradevai/paradev/tree/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/local-db)).
   The cost is in sign-in and in the cloud calls the desktop makes; see
-  [research/paradev-analysis.md](../research/paradev-analysis.md).
+  [research/paradev-analysis.md, removed 2026-11-22](https://github.com/viko-nexus/organon/blob/6b27e444f8f5f43eeecf60add011abaa5ce25646/docs/research/paradev-analysis.md).
 
 ## D-08 · 2026-11-17 · GitHub Actions disabled on the repo
 

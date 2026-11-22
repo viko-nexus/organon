@@ -1,5 +1,8 @@
 # Cloud sandboxes: acceptance suite (Vercel port)
 
+> **Organon note (2026-11-22):** `packages/sandbox`, `packages/sdk` and `packages/mcp` were removed
+> from Organon; cloud sandboxes are not used here. Paths to them below refer to upstream.
+
 The checks a change to the sandbox stack has to pass before it ships. Written
 for the Blaxel → Vercel port and kept because every one of these is a place
 the stack broke before. Each entry names the thing under test, how to run it,

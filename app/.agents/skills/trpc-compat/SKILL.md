@@ -29,8 +29,6 @@ done
   every tag you can; old installs stay in use.
 - **Mobile**: no tags, and `MINIMUM_MOBILE_VERSION` is `1.0.0`. If `apps/mobile` on main calls it,
   or `git log -S` shows it ever did, treat it as called by a live build.
-- **SDK**: `packages/sdk` calls procedures by string (`/api/trpc/<procedure>`). Search main and
-  `git log -S` the same way.
 - **host-service** procedures: callers are desktop, CLI, and mobile, and the host can be older or
   newer than the client. See `packages/host-service/AGENTS.md`.
 

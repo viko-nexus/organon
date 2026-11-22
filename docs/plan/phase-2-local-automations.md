@@ -12,7 +12,7 @@
    with the prompt, the same way the cloud dispatcher did.
 3. Every run is recorded with its result. A run missed while the laptop slept or Organon was closed
    is shown as missed. It is not run later in a burst.
-4. No request goes to a Paradev or Superset host (hard rule 1).
+4. No request goes to an upstream host (hard rule 1).
 
 Not in this phase: event triggers (GitHub, Slack, Linear, Sentry, webhook, Gmail, Notion, Teams,
 Calendar), because they need a public address or their cloud integrations; cloud hosts,

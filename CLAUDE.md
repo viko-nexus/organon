@@ -12,5 +12,5 @@ It is imported here in full and is binding.
 - Code inside `app/` also comes with upstream's `app/CLAUDE.md`. Where it conflicts with
   `AGENTS.md`, `AGENTS.md` wins.
 - Do not use the Playwright MCP unless the user asks for testing or a browser-only error shows up.
-- The official Paradev app on this laptop installs its own hooks into `~/.claude/settings.json`
+- The official upstream app on this laptop (hard rule 6 in `AGENTS.md`) installs its own hooks into `~/.claude/settings.json`
   (`notify.sh`, `artifact-guard.sh`). Leave them alone unless the owner asks.

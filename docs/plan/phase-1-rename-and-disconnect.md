@@ -6,8 +6,8 @@ to the same file upstream.
 ## Goal
 
 1. Organon builds from `app/` under its own name and identity, and runs **at the same time as** the
-   official Paradev on this laptop without sharing data, keychain entries, URL protocol or ports.
-2. Organon makes **no request** to any Paradev or Superset host.
+   official upstream app on this laptop without sharing data, keychain entries, URL protocol or ports.
+2. Organon makes **no request** to any upstream host.
 3. The core still works with no account: add a local project, create a workspace (worktree), run
    Claude Code in its terminal, review the diff.
 
@@ -20,14 +20,14 @@ that sign in through their servers).
 - [x] Read `DEVELOPMENT.md` and `scripts/postinstall.sh` before installing (`package.json` runs it
       as `postinstall`). Done 2026-11-18; findings below.
 - [x] `bun install` with the Bun version in `.bun-version`, start the desktop app in dev mode, and
-      note what breaks with no Paradev sign-in. Done 2026-11-18: with no API the app stops at
+      note what breaks with no upstream sign-in. Done 2026-11-18: with no API the app stops at
       `/sign-in`; the baseline ran against upstream's local Docker stack instead. Report:
-      [research/phase-1-baseline.md](../research/phase-1-baseline.md).
+      [research/phase-1-baseline.md](https://github.com/viko-nexus/organon/blob/6b27e444f8f5f43eeecf60add011abaa5ce25646/docs/research/phase-1-baseline.md).
 
 Findings of 2026-11-18, before any install:
 
 - **Bun:** `.bun-version` asks for 1.4.3; this laptop has 1.3.14.
-- **Install scripts contact no Paradev host.** `scripts/postinstall.sh` runs `sherif` (workspace
+- **Install scripts contact no upstream host.** `scripts/postinstall.sh` runs `sherif` (workspace
   lint), compiles the Lingui catalogs, downloads the Electron binary (`install-electron`) and rebuilds
   native modules (`electron-builder install-app-deps`). Two packages add their own:
   `apps/docs` runs `fumadocs-mdx`, `packages/macos-process-metrics` runs `node-gyp rebuild`.
@@ -54,7 +54,7 @@ Findings of 2026-11-18, before any install:
 - [x] Log every cloud tRPC procedure the app calls during a short smoke run (open app, add project,
       create workspace, run Claude, view diff). This list decides the size of step 4. Done
       2026-11-18: 18 of 248 procedures plus the auth routes, listed in
-      [research/phase-1-baseline.md](../research/phase-1-baseline.md).
+      [research/phase-1-baseline.md](https://github.com/viko-nexus/organon/blob/6b27e444f8f5f43eeecf60add011abaa5ce25646/docs/research/phase-1-baseline.md).
 
 ## Step 2 · Rename (identity)
 
@@ -72,7 +72,7 @@ Values are in [naming.md](../product/naming.md).
 | Per-project config folder | `.paradev` (legacy `.superset`) inside each project | [packages/shared/src/project-config/constants.ts L1–3](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/shared/src/project-config/constants.ts#L1-L3) |
 | Host-service port | `4879` | [packages/host-service/src/env.ts L25](https://github.com/paradevai/paradev/blob/0f39bae78889d2d3f23510190b01d7fe67a979b9/packages/host-service/src/env.ts#L25) |
 | CLI command | `superset` | find the CLI entry during this step |
-| Icons, logo, window title, About, menus, help and docs links | Paradev and Superset | find during this step |
+| Icons, logo, window title, About, menus, help and docs links | upstream and Superset | find during this step |
 
 - [x] Change every row above. Done 2026-11-18 in `ef5fca5`: `Organon`, `com.vikonexus.organon`,
       `organon://`, `~/.organon`, port 4889, CLI `organon`; package scope `@organon/*` and every
@@ -144,7 +144,7 @@ Also found and fixed in step 3:
 Checked 2026-11-18 with the dev app over CDP, a watcher on every process of the dev run started
 before `predev`: sign in, add project, workspace with Claude, diff, all working. The only
 connection outside the laptop went to Anthropic (`2607:6bc0::10`, whois `Anthropic, PBC`), from
-the host service naming the workspace. The dev build output has no Paradev or Superset host.
+the host service naming the workspace. The dev build output has no upstream host.
 
 ## Step 4 · Local account and local server stub
 
@@ -177,19 +177,19 @@ Claude, and diff all work; the only connection off the laptop was to Anthropic.
 - [x] Typecheck, lint and the specific tests of the touched packages pass. 2026-11-18: typecheck
       32 of 32 workspaces, biome, sherif, plugin and i18n checks clean; local-api tests 7 of 7.
 - [x] The built app contains none of the hostnames from step 3 (grep the build output; licence text
-      may mention them). 2026-11-18: `electron-vite build` output, 5,376 files, no Paradev or
+      may mention them). 2026-11-18: `electron-vite build` output, 5,376 files, no upstream or
       Superset host, PostHog analytics or Sentry. The one `posthog.com` string is PostHog's own MCP
       server in the plugin catalog (`mcp.posthog.com/mcp`), a third-party integration.
 - [x] A session of add project, create workspace, run Claude, view diff works while connections are
       watched (for example `lsof -i -nP` on the Organon processes), and no connection goes to a
-      Paradev or Superset host. 2026-11-18: dev build driven over CDP, and the packaged
+      upstream host. 2026-11-18: dev build driven over CDP, and the packaged
       `Organon.app` used by the owner (project `chronicle-labs`). The production build drops the
       remote-debugging switch (`setup.ts`), so the owner clicked through it. No connection went to
-      an address of a Paradev or Superset host. The packaged app's Chromium network service did
+      an address of an upstream host. The packaged app's Chromium network service did
       reach Google, Notion, Meta, Microsoft, GitHub, Cloudflare, Amazon and Fastly addresses,
       which matches the owner's use of the in-app browser; the main process and host service
       reached only Anthropic. Checked by IP and whois, not by hostname.
-- [x] Organon and the official Paradev run at the same time without clashing. 2026-11-18: both ran
+- [x] Organon and the official upstream app run at the same time without clashing. 2026-11-18: both ran
       together; ids `com.vikonexus.organon` and `com.superset.desktop`, schemes `organon` and
       `superset`, homes `~/.organon` and `~/.paradev` (Organon held no file under `~/.paradev`),
       separate ports; the official app's Claude Code hooks stayed byte-identical.
@@ -200,7 +200,7 @@ Claude, and diff all work; the only connection off the laptop was to Anthropic.
 
 - How many of the 248 cloud procedures the kept features really call. The size of step 4, and so the
   effort of this phase, depends on it. **Answered 2026-11-18: 18**, plus the auth routes
-  ([baseline](../research/phase-1-baseline.md)).
+  ([baseline](https://github.com/viko-nexus/organon/blob/6b27e444f8f5f43eeecf60add011abaa5ce25646/docs/research/phase-1-baseline.md)).
 - Whether terminals or diffs need the streams or realtime services in local mode. **Answered
   2026-11-18: not for this journey**; the renderer made no request to the streams, relay or
   realtime servers. Whether the host service opened a socket to the local relay was not recorded.

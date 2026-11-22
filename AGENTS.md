@@ -1,15 +1,15 @@
 # AGENTS.md — Organon
 
 Organon is our own multi-agent coding workspace: a desktop app that runs several coding agents
-(Claude Code first) side by side, each in its own git worktree, on this laptop. It starts as a
-private copy of [Paradev](https://github.com/paradevai/paradev) (MIT, formerly Superset). It is for
-our own use only and is never sold or distributed.
+(Claude Code first) side by side, each in its own git worktree, on this laptop. It began as a hard
+fork of an MIT-licensed open-source project, whose copyright notice stays in `app/LICENSE.md`. It is
+for our own use only and is never sold or distributed.
 
 This file is the working procedure for every coding agent and for people. `CLAUDE.md` imports it.
 
 **Status (2026-11-18): phase 1 done.** Organon builds and runs under its own name beside the
-official Paradev, signs in locally and calls no Paradev or Superset server. It is a hard fork
-(D-14); the code lives in `app/`.
+official upstream app, signs in locally and calls no upstream server (hard rules 1 and 6). It is a
+hard fork (D-14); the code lives in `app/`.
 
 **Phase 2, local automations, done 2026-11-18** in [#4](https://github.com/viko-nexus/organon/pull/4) (D-18).
 **Phase 3, remote access (D-19), merged 2026-11-18** in [#8](https://github.com/viko-nexus/organon/pull/8):
@@ -19,9 +19,8 @@ tested. **Phase 4, role agents (D-20), in trial**: five roles merged in
 ([docs/plan/phase-4-role-agents.md](docs/plan/phase-4-role-agents.md)). Project folders in the sidebar
 are done (D-16). Phase 1's record
 is [docs/plan/phase-1-rename-and-disconnect.md](docs/plan/phase-1-rename-and-disconnect.md). The
-roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md), decisions are logged in
-[docs/product/decisions.md](docs/product/decisions.md), and the research behind them is
-[docs/research/paradev-analysis.md](docs/research/paradev-analysis.md).
+roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md) and decisions are logged in
+[docs/product/decisions.md](docs/product/decisions.md).
 
 ---
 
@@ -29,7 +28,7 @@ roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md), decisions are logged in
 
 | Path | What |
 |---|---|
-| `app/` | Application source: the upstream Paradev monorepo (Electron desktop, host service, CLI, packages). Bun + Turborepo. |
+| `app/` | Application source: a Bun + Turborepo monorepo (Electron desktop, host service, CLI, packages). |
 | `app/AGENTS.md`, `app/CLAUDE.md` | Code conventions for inside `app/`, inherited from upstream. |
 | `docs/` | Plans, decisions, research, technical notes. Index: [docs/README.md](docs/README.md). |
 
