@@ -1,4 +1,5 @@
 import type { Server } from "node:http";
+import { nativeImage } from "electron";
 import {
 	loadToken,
 	saveOrganizationIds,
@@ -7,7 +8,9 @@ import {
 import { createLocalAutomations } from "../automations";
 import { loadOrCreateLocalIdentity, saveLocalIdentity } from "./identity";
 import { attachNudgeSocket } from "./nudges";
+import { createProfileProcedures } from "./profile";
 import { startLocalApiServer } from "./server";
+import { createAvatarShrinker } from "./shrink-avatar";
 
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const SESSION_DAYS = 3650;
@@ -59,12 +62,15 @@ export async function startLocalApi({
 		const automations = createLocalAutomations(identity, {
 			onRunsChanged: () => nudge(["automation_runs"]),
 		});
-		const server = await startLocalApiServer(
-			identity,
-			apiUrl,
-			() => saveLocalIdentity(homeDir, identity),
-			automations.procedures,
-		);
+		const persist = () => saveLocalIdentity(homeDir, identity);
+		const server = await startLocalApiServer(identity, apiUrl, persist, {
+			...automations.procedures,
+			...createProfileProcedures(
+				identity,
+				persist,
+				createAvatarShrinker((image) => nativeImage.createFromBuffer(image)),
+			),
+		});
 		nudge = attachNudgeSocket(server, identity).nudge;
 		console.log(`[local-api] serving ${url.origin}`);
 		automations.scheduler.start();

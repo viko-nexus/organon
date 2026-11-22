@@ -13,6 +13,7 @@ import {
 	getPathState,
 	isMissingPath,
 	isPermissionDenied,
+	isWorktreeRepositoryMissing,
 	permissionDeniedPath,
 } from "./path-state";
 
@@ -131,5 +132,30 @@ describe("isPermissionDenied", () => {
 				Object.assign(new Error("kill EPERM"), { code: "EPERM" }),
 			),
 		).toBe(false);
+	});
+});
+
+describe("isWorktreeRepositoryMissing", () => {
+	test("is true when a worktree's .git file points to a git dir that is gone", () => {
+		const worktree = join(root, "wt");
+		mkdirSync(worktree);
+		writeFileSync(
+			join(worktree, ".git"),
+			`gitdir: ${join(root, "repo", ".git", "worktrees", "wt")}\n`,
+		);
+		expect(isWorktreeRepositoryMissing(worktree)).toBe(true);
+
+		mkdirSync(join(root, "repo", ".git", "worktrees", "wt"), {
+			recursive: true,
+		});
+		expect(isWorktreeRepositoryMissing(worktree)).toBe(false);
+	});
+
+	test("is false for a main checkout, a plain folder or a missing one", () => {
+		mkdirSync(join(root, "checkout", ".git"), { recursive: true });
+		mkdirSync(join(root, "plain"));
+		expect(isWorktreeRepositoryMissing(join(root, "checkout"))).toBe(false);
+		expect(isWorktreeRepositoryMissing(join(root, "plain"))).toBe(false);
+		expect(isWorktreeRepositoryMissing(join(root, "gone"))).toBe(false);
 	});
 });

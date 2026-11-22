@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
 	classifySshFailure,
+	isContainerFailing,
 	normalizeServersSettings,
 	parseServerReading,
 	parseSshConfigHosts,
@@ -205,6 +206,7 @@ describe("containers in a reading", () => {
 					health: "healthy",
 					exitCode: null,
 					status: "Up 3 weeks (healthy)",
+					restartedRecently: false,
 				},
 				{
 					name: "worker",
@@ -213,6 +215,7 @@ describe("containers in a reading", () => {
 					health: "unhealthy",
 					exitCode: null,
 					status: "Up 2 days (unhealthy)",
+					restartedRecently: false,
 				},
 				{
 					name: "web",
@@ -221,6 +224,7 @@ describe("containers in a reading", () => {
 					health: null,
 					exitCode: null,
 					status: "Up 5 hours",
+					restartedRecently: false,
 				},
 				{
 					name: "migrate",
@@ -229,6 +233,7 @@ describe("containers in a reading", () => {
 					health: null,
 					exitCode: 0,
 					status: "Exited (0) 2 weeks ago",
+					restartedRecently: false,
 				},
 				{
 					name: "cron",
@@ -237,6 +242,7 @@ describe("containers in a reading", () => {
 					health: null,
 					exitCode: 137,
 					status: "Exited (137) 3 days ago",
+					restartedRecently: false,
 				},
 				{
 					name: "queue",
@@ -245,6 +251,7 @@ describe("containers in a reading", () => {
 					health: null,
 					exitCode: null,
 					status: "Restarting (1) 4 seconds ago",
+					restartedRecently: false,
 				},
 				{
 					name: "boot",
@@ -253,9 +260,66 @@ describe("containers in a reading", () => {
 					health: "starting",
 					exitCode: null,
 					status: "Up About a minute (health: starting)",
+					restartedRecently: false,
 				},
 			],
 		});
+	});
+
+	test("marks a running container that restarted in the last two minutes", () => {
+		const items = parseServerReading(
+			withDocker(
+				[
+					"logstash\telastic/logstash\tUp 10 seconds (health: starting)\t3 weeks ago",
+					"boot\tacme/boot\tUp About a minute (health: starting)\t2 hours ago",
+					"fresh\tacme/app\tUp 30 seconds\t31 seconds ago",
+					"steady\tacme/app\tUp 3 weeks\t3 weeks ago",
+					"done\tacme/job\tExited (1) 5 seconds ago\t2 days ago",
+					"legacy\tacme/app\tUp 2 seconds",
+					"held\tacme/app\tUp 5 seconds (Paused)\t2 days ago",
+					"@@dockerexit",
+					"0",
+				].join("\n"),
+			),
+		).containers;
+		if (items?.state !== "ok") throw new Error("no containers");
+		expect(
+			items.items.map((item) => [item.name, item.restartedRecently]),
+		).toEqual([
+			["logstash", true],
+			["boot", true],
+			["fresh", false],
+			["steady", false],
+			["done", false],
+			["legacy", false],
+			["held", false],
+		]);
+	});
+
+	test("does not mark containers that started with the server", () => {
+		const items = parseServerReading(
+			READING.replace("3542.21 6800.11", "40.5 70.2") +
+				"@@docker\napi\tacme/api\tUp 20 seconds\t3 weeks ago\n@@dockerexit\n0",
+		).containers;
+		if (items?.state !== "ok") throw new Error("no containers");
+		expect(items.items[0]?.restartedRecently).toBe(false);
+	});
+
+	test("counts unhealthy, restarting and just restarted containers as failing", () => {
+		const base = {
+			name: "api",
+			image: "acme/api",
+			state: "running",
+			health: null,
+			exitCode: null,
+			status: "Up 3 weeks",
+			restartedRecently: false,
+		} as const;
+		expect(isContainerFailing(base)).toBe(false);
+		expect(isContainerFailing({ ...base, health: "starting" })).toBe(false);
+		expect(isContainerFailing({ ...base, health: "unhealthy" })).toBe(true);
+		expect(isContainerFailing({ ...base, state: "restarting" })).toBe(true);
+		expect(isContainerFailing({ ...base, restartedRecently: true })).toBe(true);
 	});
 
 	test("an empty list is no containers", () => {

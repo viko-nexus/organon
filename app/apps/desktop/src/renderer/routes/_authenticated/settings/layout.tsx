@@ -2,6 +2,7 @@ import { FEATURE_FLAGS } from "@organon/shared/constants";
 import {
 	createFileRoute,
 	Outlet,
+	redirect,
 	useLocation,
 	useNavigate,
 } from "@tanstack/react-router";
@@ -23,9 +24,17 @@ import { SearchResultsBanner } from "./components/SearchResultsBanner";
 import { SettingsSidebar } from "./components/SettingsSidebar";
 import { useScrollReset } from "./hooks/useScrollReset";
 import { getVisibleMatchCountBySection } from "./utils/settings-search";
-import { FULL_WIDTH_SECTION_PATHS } from "./utils/settingsSections";
+import {
+	FULL_WIDTH_SECTION_PATHS,
+	isCloudAccountSettingsPath,
+} from "./utils/settingsSections";
 
 export const Route = createFileRoute("/_authenticated/settings")({
+	beforeLoad: ({ location }) => {
+		if (isCloudAccountSettingsPath(location.pathname)) {
+			throw redirect({ to: "/settings/account", replace: true });
+		}
+	},
 	component: SettingsLayout,
 });
 

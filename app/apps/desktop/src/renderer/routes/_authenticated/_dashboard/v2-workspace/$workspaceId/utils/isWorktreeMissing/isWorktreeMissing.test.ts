@@ -21,3 +21,18 @@ test("a stale cached answer from before this mount does not show the error scree
 	).toBe(false);
 	expect(isWorktreeMissing(missing, true)).toBe(false);
 });
+
+test("a worktree whose repository is gone shows the error screen too", () => {
+	expect(
+		isWorktreeMissing(
+			{ ...missing, data: { worktreeExists: true, repositoryMissing: true } },
+			false,
+		),
+	).toBe(true);
+	expect(
+		isWorktreeMissing(
+			{ ...missing, data: { worktreeExists: true, repositoryMissing: false } },
+			false,
+		),
+	).toBe(false);
+});

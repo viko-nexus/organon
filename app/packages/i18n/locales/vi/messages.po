@@ -12629,6 +12629,9 @@ msgstr "Repository: {label}"
 msgid "Repository"
 msgstr "Repository"
 
+msgid "Repository missing"
+msgstr "Thiếu repository"
+
 msgid "Repository removed"
 msgstr "Đã gỡ repository"
 
@@ -15906,6 +15909,9 @@ msgstr "Không gian làm việc này đã được chuyển"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Bản ghi workspace này vẫn còn, nhưng thư mục worktree của nó không còn trên host này. Terminal và các thao tác với tệp không dùng được."
+
+msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or move the repository back to where it was and refresh."
+msgstr "Thư mục của workspace này vẫn còn, nhưng repository tạo ra nó đã bị di chuyển hoặc xóa, nên git không còn hoạt động trong đó. Hãy xóa workspace, hoặc chuyển repository về lại vị trí cũ rồi làm mới."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Máy chủ của workspace này chưa thể hoàn tác thay đổi tệp."

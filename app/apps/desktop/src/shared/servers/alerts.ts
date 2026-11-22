@@ -1,4 +1,4 @@
-import type { ServerReadResult } from "./reading";
+import { isContainerFailing, type ServerReadResult } from "./reading";
 
 /** Failed readings in a row before a server counts as offline. */
 export const OFFLINE_AFTER_FAILURES = 3;
@@ -41,12 +41,22 @@ export type ServerAlert =
 	| { kind: "web_down"; name: string; detail: string }
 	| { kind: "web_up"; name: string };
 
+/** Readings in a row without a failure before a container counts as recovered. */
+export const CONTAINER_CLEAR_READINGS = 2;
+
+interface ContainerSnapshot {
+	running: boolean;
+	failing: boolean;
+	/** Readings in a row without a failure while still counted as failing. */
+	calm: number;
+}
+
 /** What the last readings left behind, to compare the next one with. */
 export interface ServerSnapshot {
 	failures: number;
 	offline: boolean;
 	/** Null until a reading has listed them. */
-	containers: Map<string, { running: boolean; failing: boolean }> | null;
+	containers: Map<string, ContainerSnapshot> | null;
 	web: Map<string, string> | null;
 	/** RAM and each mount; null until a reading has listed them. */
 	usage: Map<string, UsageLevel> | null;
@@ -110,21 +120,28 @@ export function serverAlerts(
 	}
 	let containerMap = previous?.containers ?? null;
 	if (containers?.state === "ok") {
-		const next = new Map<string, { running: boolean; failing: boolean }>();
+		const next = new Map<string, ContainerSnapshot>();
 		for (const item of containers.items) {
-			const failing =
-				item.health === "unhealthy" || item.state === "restarting";
+			const failingNow = isContainerFailing(item);
+			let failing = failingNow;
+			let calm = 0;
 			const running = item.state === "running";
 			const before = containerMap?.get(item.name);
 			if (before) {
-				if (failing && !before.failing) {
+				if (failingNow && !before.failing) {
 					alerts.push({
 						kind: "container_failing",
 						name: item.name,
-						detail: item.state === "restarting" ? "restarting" : "unhealthy",
+						detail: item.health === "unhealthy" ? "unhealthy" : "restarting",
 					});
-				} else if (!failing && before.failing) {
-					alerts.push({ kind: "container_recovered", name: item.name });
+				} else if (!failingNow && before.failing) {
+					calm = before.calm + 1;
+					if (calm >= CONTAINER_CLEAR_READINGS) {
+						alerts.push({ kind: "container_recovered", name: item.name });
+						calm = 0;
+					} else {
+						failing = true;
+					}
 				}
 				if (
 					before.running &&
@@ -137,7 +154,7 @@ export function serverAlerts(
 					});
 				}
 			}
-			next.set(item.name, { running, failing });
+			next.set(item.name, { running, failing, calm });
 		}
 		containerMap = next;
 	}

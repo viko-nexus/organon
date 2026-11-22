@@ -2183,10 +2183,21 @@ const CLOUD_WORKSPACE_SECTIONS: ReadonlySet<SettingsSection> = new Set([
 	"connections",
 ]);
 
+/** Sections that need the upstream cloud account, which Organon has no use for. */
+export const CLOUD_ACCOUNT_SECTIONS: ReadonlySet<SettingsSection> = new Set([
+	"mobile",
+	"organization",
+	"teams",
+	"integrations",
+	"billing",
+	"apikeys",
+]);
+
 function isItemOffered(
 	item: { section: SettingsSection },
 	cloudWorkspaces: boolean,
 ): boolean {
+	if (CLOUD_ACCOUNT_SECTIONS.has(item.section)) return false;
 	return cloudWorkspaces || !CLOUD_WORKSPACE_SECTIONS.has(item.section);
 }
 

@@ -9,6 +9,8 @@ interface WorkspaceMissingWorktreeStateProps {
 	workspaceName: string;
 	branch: string;
 	worktreePath?: string;
+	/** The folder is there, but the repository it was made from is gone. */
+	repositoryMissing?: boolean;
 	onRefresh: () => void;
 	isRefreshing?: boolean;
 }
@@ -18,6 +20,7 @@ export function WorkspaceMissingWorktreeState({
 	workspaceName,
 	branch,
 	worktreePath,
+	repositoryMissing = false,
 	onRefresh,
 	isRefreshing = false,
 }: WorkspaceMissingWorktreeStateProps) {
@@ -36,13 +39,27 @@ export function WorkspaceMissingWorktreeState({
 
 				<div className="flex flex-col gap-1.5">
 					<h1 className="select-text cursor-text text-[15px] font-medium tracking-tight text-foreground">
-						<Trans>Worktree missing</Trans>
+						{repositoryMissing ? (
+							<Trans>Repository missing</Trans>
+						) : (
+							<Trans>Worktree missing</Trans>
+						)}
 					</h1>
 					<p className="select-text cursor-text text-[13px] leading-relaxed text-muted-foreground">
-						<Trans>
-							This workspace record still exists, but its worktree folder is no
-							longer on this host. Terminals and file actions are unavailable.
-						</Trans>
+						{repositoryMissing ? (
+							<Trans>
+								This workspace's folder is still here, but the repository it was
+								made from has been moved or deleted, so git no longer works in
+								it. Delete the workspace, or move the repository back to where
+								it was and refresh.
+							</Trans>
+						) : (
+							<Trans>
+								This workspace record still exists, but its worktree folder is
+								no longer on this host. Terminals and file actions are
+								unavailable.
+							</Trans>
+						)}
 					</p>
 				</div>
 

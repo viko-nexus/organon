@@ -12629,6 +12629,9 @@ msgstr "Repositori: {label}"
 msgid "Repository"
 msgstr "Repositori"
 
+msgid "Repository missing"
+msgstr "Repositori hilang"
+
 msgid "Repository removed"
 msgstr "Repositori dihapus"
 
@@ -15906,6 +15909,9 @@ msgstr "Workspace ini telah dipindahkan"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Catatan workspace ini masih ada, tapi folder worktree-nya sudah tidak ada di host ini. Terminal dan aksi file tidak tersedia."
+
+msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or move the repository back to where it was and refresh."
+msgstr "Folder workspace ini masih ada, tapi repositori asalnya sudah dipindahkan atau dihapus, jadi git tidak lagi berjalan di dalamnya. Hapus workspace ini, atau pindahkan repositorinya kembali ke lokasi semula lalu muat ulang."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Host workspace ini belum bisa membatalkan perubahan file."

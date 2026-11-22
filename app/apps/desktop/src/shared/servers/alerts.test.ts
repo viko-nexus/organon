@@ -20,6 +20,7 @@ const container = (
 	health: "healthy",
 	exitCode: null,
 	status: "Up 1 day (healthy)",
+	restartedRecently: false,
 	...patch,
 });
 
@@ -73,6 +74,7 @@ describe("serverAlerts", () => {
 					container("q", { state: "restarting", health: null }),
 				]),
 				reading([container("api"), container("q")]),
+				reading([container("api"), container("q")]),
 			]),
 		).toEqual([
 			[],
@@ -80,10 +82,37 @@ describe("serverAlerts", () => {
 				{ kind: "container_failing", name: "api", detail: "unhealthy" },
 				{ kind: "container_failing", name: "q", detail: "restarting" },
 			],
+			[],
 			[
 				{ kind: "container_recovered", name: "api" },
 				{ kind: "container_recovered", name: "q" },
 			],
+		]);
+	});
+
+	test("a container in a restart loop stays failing between restarts", () => {
+		const restarting = container("ls", { state: "restarting", health: null });
+		const justUp = container("ls", {
+			health: "starting",
+			status: "Up 10 seconds (health: starting)",
+			restartedRecently: true,
+		});
+		expect(
+			run([
+				reading([container("ls")]),
+				reading([justUp]),
+				reading([restarting]),
+				reading([justUp]),
+				reading([container("ls")]),
+				reading([restarting]),
+			]),
+		).toEqual([
+			[],
+			[{ kind: "container_failing", name: "ls", detail: "restarting" }],
+			[],
+			[],
+			[],
+			[],
 		]);
 	});
 

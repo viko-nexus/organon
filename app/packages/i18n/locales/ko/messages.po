@@ -12629,6 +12629,9 @@ msgstr "리포지토리: {label}"
 msgid "Repository"
 msgstr "리포지토리"
 
+msgid "Repository missing"
+msgstr "리포지토리 없음"
+
 msgid "Repository removed"
 msgstr "리포지토리를 제거했습니다"
 
@@ -15906,6 +15909,9 @@ msgstr "이 워크스페이스를 옮겼습니다"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "이 워크스페이스 기록은 남아 있지만, worktree 폴더가 이 호스트에 더 이상 없습니다. 터미널과 파일 작업을 사용할 수 없습니다."
+
+msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or move the repository back to where it was and refresh."
+msgstr "이 워크스페이스의 폴더는 아직 있지만, 원래 리포지토리가 이동되거나 삭제되어 더 이상 git이 작동하지 않습니다. 워크스페이스를 삭제하거나 리포지토리를 원래 위치로 되돌린 뒤 새로 고치세요."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "이 워크스페이스의 호스트는 아직 파일 변경을 실행 취소할 수 없습니다."

@@ -1,4 +1,4 @@
-import type { ServerReadResult } from "shared/servers";
+import { isContainerFailing, type ServerReadResult } from "shared/servers";
 
 export type ServerHealth =
 	| "ok"
@@ -31,12 +31,7 @@ export function serverHealth(
 	}
 	// An exited container can be a finished job; only a failing one warns.
 	const containers = result.reading.containers;
-	if (
-		containers?.state === "ok" &&
-		containers.items.some(
-			(item) => item.health === "unhealthy" || item.state === "restarting",
-		)
-	) {
+	if (containers?.state === "ok" && containers.items.some(isContainerFailing)) {
 		return "warning";
 	}
 	return "ok";

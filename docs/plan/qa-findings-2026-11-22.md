@@ -1,8 +1,8 @@
 # QA findings, 2026-11-22
 
 Asked by the owner after the cleanup of unused packages and docs: "jalankan dev dan testing
-masing2 fitur lalu catat temuan utk rencana perbaikan". Nothing here is fixed yet; this is the
-list to plan from. Severity: **high** breaks a feature, **medium** wrong or misleading, **low**
+masing2 fitur lalu catat temuan utk rencana perbaikan". The fix round below covers F-1 to F-5,
+F-7, F-8 and a new finding, F-9. Severity: **high** breaks a feature, **medium** wrong or misleading, **low**
 cosmetic or dev-only.
 
 ## How it was tested
@@ -28,9 +28,72 @@ cosmetic or dev-only.
 | F-6 | chronicle server (ops) | medium | `elastic-logstash-1` keeps restarting. | Same readings as F-5. | Check its logs on the server (`docker logs elastic-logstash-1`); outside Organon's code. |
 | F-7 | Workspaces | low (dev data) | The dev workspace "Add divide function to math.js" points to a folder that no longer exists (it was in a cleaned temp folder); the page shows "Unable to load git status". | Dev host-service log: `fatal: not a git repository`. | Check that a missing folder shows a clear "folder missing" state with a way to remove or relink the workspace; clean the dev data. |
 | F-8 | Logs folder | low | `~/Library/Logs/Superset (organon-dev)` is a leftover from dev builds before the rename (last written 18 Nov 00:41). No current code writes it. | `ls -la ~/Library/Logs`; no "Superset" in `apps/desktop/src/main`. | The owner may delete it by hand; `~/Library/Logs/Superset` belongs to the official app and stays. |
+| F-9 | Settings › Account | medium | Changing the profile picture fails with "Failed to update avatar"; changing the name fails too. Reported by the owner during the fix round ("perbaiki juga change foto profile failed"). | The page calls `user.uploadAvatar` and `user.updateProfile`, which the local API did not serve. | Serve both from the local API and keep them in the identity file. |
 
 ## Not covered in this pass
 
 - Sending chat prompts to agents (it spends quota) and running automations.
 - Mail with a real account (the dev app has none) and Messages signed in.
 - Remote access from a second device.
+
+## Fix round, 2026-11-22
+
+Branch `fix/qa-round-2026-11-22`. One commit and one test per finding, then one independent review
+round. Decision: [D-53](../product/decisions.md).
+
+| # | Status | Change | Test |
+|---|---|---|---|
+| F-1 | fixed | The test was wrong, not the recurrence: Intl wrote "Oct 29, 2026 at 8:00 PM" where the test expected "Oct 29, 2026, 8:00 PM", and the seconds come from DTSTART. It now compares instants. [c05b1fd](https://github.com/viko-nexus/organon/commit/c05b1fd87c82daaa6766eb086035123ea8cf4d99), [a49bd0a](https://github.com/viko-nexus/organon/commit/a49bd0ab84bb03ed65a72bbeb025956668b579d1) | `rrule.test.ts`: 53 pass |
+| F-2 | fixed (dev data) | Migration 0064 was regenerated on 18 Nov, so the dev database recorded an older timestamp and ran it again. The row's `created_at` now matches the journal (1795003641761). The installed database already had the right value; no code change. Backup of the dev database kept in the session scratchpad. | Dev start: `[local-db] Migrations complete`, no duplicate column error |
+| F-3, F-4 | fixed | Mobile, Organization, Teams, Integrations, Billing and API Keys are no longer offered in Settings, search or the command palette; a visit to their routes goes to Account before the page loads. [3bec335](https://github.com/viko-nexus/organon/commit/3bec33510aee1cf7239a896f505d6e08b4f1bc67) | `settings-search.test.ts`, `settingsSections.test.ts` |
+| F-5 | fixed | `docker ps` also reads RunningFor. A running container that started less than two minutes ago, at least two minutes after it was created and after the server booted, counts as failing; one predicate replaces five copies. A container counts as recovered after two readings in a row without a failure. A paused container is not counted. [5e9aaf9](https://github.com/viko-nexus/organon/commit/5e9aaf973bf4ee657a537d0c439e29b5c3d0e6ef), [43875a7](https://github.com/viko-nexus/organon/commit/43875a7828f85a49d3374708b587150f8ac5f324) | `servers.test.ts`, `alerts.test.ts`, `serverHealth.test.ts`; chronicle read: `elastic-logstash-1  Up Less than a second (health: starting)  13 months ago` |
+| F-7 | fixed | `workspace.get` reports `repositoryMissing` when a worktree's `.git` file points to a git dir that is gone; the page shows "Repository missing" with Delete and Refresh. [6639037](https://github.com/viko-nexus/organon/commit/66390377a9a8dc4efdcbdd5c46d52087fd1b8e6c), [8e4f7b5](https://github.com/viko-nexus/organon/commit/8e4f7b5d678dfec42e5e15166c0eb490b5ae17fd) | `path-state.test.ts`, `isWorktreeMissing.test.ts`; dev app showed the screen for "Add divide function to math.js" |
+| F-8 | fixed | `~/Library/Logs/Superset (organon-dev)` moved to the Trash. `~/Library/Logs/Superset` (official app) untouched. | `ls ~/Library/Logs` |
+| F-9 | fixed | The local API serves `user.updateProfile` and `user.uploadAvatar`. The picture is scaled to 256 pixels with NativeImage and kept as a data URL; the session, member list and organization show the current name and picture. [d90f0fc](https://github.com/viko-nexus/organon/commit/d90f0fc75f83f1a7c39cf08780792589eb5e8e69) | `profile.test.ts`, `shrink-avatar.test.ts`, `server.test.ts` |
+
+### Review
+
+One independent review round. Conceded and fixed: a paused container counted as restarted; the
+"put the repository back" advice did not work after a fresh clone; Korean and Vietnamese used a
+less common word for repository; a comment repeated the test data. Kept: the two-minute rule
+stays without a guard for "every container restarted at once", because that guard would also hide
+two containers failing together (for example Logstash and Kibana when Elasticsearch is down).
+
+### End-to-end in the dev app
+
+- **Passed:** F-2 (the dev app started with `Migrations complete` and no duplicate column error)
+  and F-7 (the broken dev workspace opened on the "Repository missing" screen with its path,
+  Delete and Refresh).
+- **Passed after the Mac recovered (16:20 WITA):**
+  - F-3/F-4: Settings opened from its sidebar button lists 20 sections, none of Mobile,
+    Organization, Teams, Integrations, Billing or API Keys. Searching "subscription" gives
+    "No results". Router navigation to `/settings/integrations` (as the Linear prompt and project
+    picker do) and the "Settings › Integrations" link in "Add repository" both end on Account,
+    with no `No procedure found` error in the console. Editing the URL hash by hand shows Account
+    but leaves the old hash in the address; nobody can type a URL in the app, so this stays.
+  - F-5: chronicle read eight times, 20 s apart, while `elastic-logstash-1` went "Up 5 seconds",
+    "Up 9 seconds", "Up 4 seconds", "Up Less than a second", "Up 8 seconds"… (health: starting).
+    The server stayed Warning with "1 failing" at every reading.
+  - F-9: the name field saved "Eko QA" with the "Name updated!" toast, and `local-identity.json`
+    held it. A 1024×1024 PNG sent through the app's own API client came back as a 256×256 PNG
+    (44 KB data URL) and showed as the avatar after a reload. The native file dialog was not
+    driven; the picture went in through the same mutation the dialog's result feeds.
+  - F-7 cleanup: "Delete workspace" on the broken dev workspace removed its folder and archived the
+    record; it left the sidebar.
+- **Data put back:** Servers turned off again in dev settings; `local-identity.json` restored from
+  its backup (SHA-256 prefix `ca9dec7a3026e6cd` before and after).
+- **Not driven:** the macOS file dialog for the picture (CDP cannot reach native dialogs).
+
+### Open after this round
+
+- **F-6 (ops):** `elastic-logstash-1` on chronicle still crash-loops; its logs need checking on the
+  server.
+- **F-10 (low):** links outside Settings still point to the hidden pages and now land on Account:
+  "Manage members" in the organization menu, the Mobile and Cloud tiles, the "Use Organon on
+  mobile" setup step, the Linear prompt in Tasks, the GitHub link in the project picker and in
+  "Add plugin source", the paywall and the payment-failed card.
+- **F-11 (low):** a manual `docker restart` or a Docker upgrade can raise one "restarting" alert,
+  and a container that crashes every 3 to 5 minutes can still read as recovered now and then.
+  Comparing Docker's `RestartCount` between readings would fix both.
+- **F-12 (low):** the image picker's title says "Select Organization Logo" for the profile
+  picture and agent icons too.

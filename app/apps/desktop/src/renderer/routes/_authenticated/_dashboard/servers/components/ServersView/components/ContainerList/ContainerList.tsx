@@ -2,17 +2,17 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Input } from "@organon/ui/input";
 import { cn } from "@organon/ui/utils";
 import { useState } from "react";
-import type { ServerContainer, ServerContainers } from "shared/servers";
+import {
+	isContainerFailing,
+	type ServerContainer,
+	type ServerContainers,
+} from "shared/servers";
 import { filterContainers } from "../../utils/filterContainers";
 
 const FIRST_ROWS = 12;
 
-function isFailing(item: ServerContainer): boolean {
-	return item.health === "unhealthy" || item.state === "restarting";
-}
-
 function rank(item: ServerContainer): number {
-	if (isFailing(item)) return 0;
+	if (isContainerFailing(item)) return 0;
 	if (item.health === "starting") return 1;
 	if (item.state === "running") return 2;
 	return 3;
@@ -20,7 +20,7 @@ function rank(item: ServerContainer): number {
 
 function dot(item: ServerContainer): string {
 	if (item.health === "unhealthy") return "bg-red-500";
-	if (item.state === "restarting" || item.health === "starting") {
+	if (isContainerFailing(item) || item.health === "starting") {
 		return "bg-amber-500";
 	}
 	if (item.state === "running") return "bg-green-500";
@@ -60,7 +60,7 @@ export function ContainerList({
 	);
 	const total = items.length;
 	const running = items.filter((item) => item.state === "running").length;
-	const failing = items.filter(isFailing).length;
+	const failing = items.filter(isContainerFailing).length;
 	const matches = filterContainers(items, query);
 	const searching = query.trim().length > 0;
 	const shown = showAll || searching ? matches : matches.slice(0, FIRST_ROWS);
@@ -119,7 +119,7 @@ export function ContainerList({
 							<span
 								className={cn(
 									"text-right tabular-nums",
-									isFailing(item)
+									isContainerFailing(item)
 										? "text-red-600 dark:text-red-400"
 										: "text-muted-foreground",
 								)}
