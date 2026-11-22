@@ -1144,10 +1144,13 @@ Organon masih counted yg lama".
   While it sleeps its last badge stays
   ([serviceActions.ts L34](https://github.com/viko-nexus/organon/blob/ed26e4e82d865ad7945c3fcc55549a898306307d/app/apps/desktop/src/renderer/lib/messages/serviceActions/serviceActions.ts#L34)),
   so a chat read on the phone kept its count for up to 15 minutes.
-- **Change:** a sleeping service whose badge shows unread wakes every 5 minutes instead of the
-  configured interval, and also when the user comes back to the Organon window, once it has slept
-  at least one minute. It wakes as a background check, so it sleeps again after 3 minutes.
-  Services with no unread keep the configured interval, so memory use only grows while there is
-  something to clear.
+- **Change:** a sleeping service whose badge shows a count or a dot wakes every 5 minutes instead
+  of the configured interval. It also wakes when the owner comes back to Organon after at least a
+  minute in another app, if it had slept at least a minute before that return. It wakes as a
+  background check, so it sleeps again after 3 minutes. Unread the badge does not show (muted
+  WhatsApp chats under the "direct" scope) does not count, so a service only wakes sooner while
+  there is a number or dot to clear.
+- **Return, not focus:** the main process watches window focus across all Organon windows. Moving
+  focus between a page and a web view inside Organon does not count as a return.
 - **Not changed:** the badge of a sleeping service is not hidden or dimmed; a service in Manual
   mode never wakes on its own.

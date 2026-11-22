@@ -183,4 +183,15 @@ describe("decideMessagesRuntime", () => {
 			}),
 		).toBe(null);
 	});
+
+	test("does not wake on a return that came less than a minute after the sleep", () => {
+		expect(
+			decideMessagesRuntime({
+				...base,
+				hasUnread: true,
+				sleptAt: base.now - 90_000,
+				returnedAt: base.now - 80_000,
+			}),
+		).toBe(null);
+	});
 });

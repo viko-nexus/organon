@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMessagesSettings } from "renderer/hooks/useMessagesSettings";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import {
@@ -33,6 +33,7 @@ export function MessagesController() {
 	const settingsRef = useRef(settings);
 	settingsRef.current = settings;
 	const returnedAtRef = useRef<number | null>(null);
+	const [returns, setReturns] = useState(0);
 	const hiddenBodyRef = useRef("");
 	hiddenBodyRef.current = t({ message: "New message" });
 
@@ -59,6 +60,9 @@ export function MessagesController() {
 				void utils.messages.getSettings.invalidate();
 			} else if (event.type === "unread") {
 				utils.messages.unread.setData(undefined, event.total);
+			} else if (event.type === "returned") {
+				returnedAtRef.current = Date.now();
+				setReturns((count) => count + 1);
 			} else if (useMessagesRuntimeStore.getState().isOwner) {
 				void navigate({ to: "/messages", search: { service: event.key } });
 				if (event.notificationId !== null) {
@@ -140,18 +144,10 @@ export function MessagesController() {
 				}
 			}
 		};
-		const onReturn = () => {
-			returnedAtRef.current = Date.now();
-			tick();
-		};
 		tick();
 		const interval = setInterval(tick, TICK_MS);
-		window.addEventListener("focus", onReturn);
-		return () => {
-			clearInterval(interval);
-			window.removeEventListener("focus", onReturn);
-		};
-	}, [isOwner, isLoaded, settings, shownKey]);
+		return () => clearInterval(interval);
+	}, [isOwner, isLoaded, settings, shownKey, returns]);
 
 	const accountKeys = settings.services
 		.filter((service) => service.enabled)

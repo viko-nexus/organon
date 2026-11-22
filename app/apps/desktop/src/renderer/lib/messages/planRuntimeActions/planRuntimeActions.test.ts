@@ -75,4 +75,22 @@ describe("planRuntimeActions", () => {
 		expect(plan(99 * MINUTE)).toEqual([{ key: "whatsapp-1", action: "load" }]);
 		expect(plan(99 * MINUTE, { direct: 0, indirect: 0 })).toEqual([]);
 	});
+
+	test("counts only the unread the badge shows", () => {
+		const mutedOnly = {
+			...EMPTY_MESSAGES_RUNTIME,
+			sleptAt: 94 * MINUTE,
+			badge: { direct: 0, indirect: 4 },
+		};
+		expect(
+			planRuntimeActions({
+				settings: { ...settings, badgeScope: "direct" },
+				instances: { "whatsapp-1": mutedOnly },
+				loadedKeys: new Set(),
+				shownKey: null,
+				now: 100 * MINUTE,
+				returnedAt: 99 * MINUTE,
+			}),
+		).toEqual([]);
+	});
 });

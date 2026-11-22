@@ -5,8 +5,12 @@ import {
 	type RuntimeAction,
 } from "shared/messages/runtime-policy";
 import { type MessagesSettings, serviceKey } from "shared/messages/settings";
+import { type MessagesBadgeState, serviceBadge } from "shared/messages/unread";
 
 const MINUTE = 60_000;
+
+const hasVisibleUnread = (badge: MessagesBadgeState) =>
+	badge.count > 0 || badge.dot;
 
 export function planRuntimeActions(input: {
 	settings: MessagesSettings;
@@ -14,7 +18,6 @@ export function planRuntimeActions(input: {
 	loadedKeys: ReadonlySet<MessagesInstanceKey>;
 	shownKey: MessagesInstanceKey | null;
 	now: number;
-	/** Last time the user came back to the app. */
 	returnedAt?: number | null;
 }): { key: MessagesInstanceKey; action: Exclude<RuntimeAction, null> }[] {
 	const plan: { key: MessagesInstanceKey; action: "load" | "sleep" }[] = [];
@@ -32,8 +35,9 @@ export function planRuntimeActions(input: {
 			backgroundWake: runtime?.backgroundWake ?? false,
 			sleepAfterMs: input.settings.sleepAfterMinutes * MINUTE,
 			wakeEveryMs: input.settings.wakeEveryMinutes * MINUTE,
-			hasUnread:
-				(runtime?.badge.direct ?? 0) + (runtime?.badge.indirect ?? 0) > 0,
+			hasUnread: hasVisibleUnread(
+				serviceBadge(runtime?.badge, input.settings.badgeScope, service),
+			),
 			returnedAt: input.returnedAt ?? null,
 		});
 		if (action) plan.push({ key, action });
