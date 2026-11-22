@@ -1046,3 +1046,29 @@ start saat OS start / restart di halaman setting".
   state; a dev-app run where the sidebar badge changed from a background reading without the
   Servers page open, the Web servers card listed nginx or proxy containers on four real servers,
   and Open at login switched on and off.
+
+## D-51 · 2026-11-22 · Links in Mail and Messages open in a panel in Organon
+
+Asked for by the owner: "review halaman email dan message: carikan solusi kl klik link maka buka
+browser dari organon bukan external browser". The owner chose a panel beside the page, like the
+Servers terminal, over a separate window or a workspace tab.
+
+- **Before:** Mail sent a clicked link to the default browser
+  ([MailBody.tsx L36-41](https://github.com/viko-nexus/organon/blob/c3fd33b28/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/mail/components/MailBody/MailBody.tsx#L36-L41)),
+  and so did a Messages page opening a link in a new window
+  ([messages-sessions.ts L40-47](https://github.com/viko-nexus/organon/blob/c3fd33b28/app/apps/desktop/src/main/lib/messages/messages-sessions.ts#L40-L47)).
+- **Now:** both go through one main-process function. A web link (http or https) opens in a panel
+  on the right of the Mail or Messages page: back, forward, reload, the page title and address,
+  "Open in your browser", and close; its width can be dragged. A second link replaces the page;
+  a popup inside the panel opens in the panel. `mailto:` and other schemes keep going to the OS.
+- **Isolation:** the panel uses its own session, `persist:organon-links`, so sign-ins made there
+  persist but stay apart from WhatsApp, Telegram and Google Chat. It refuses every permission
+  except full screen and clipboard writes, and its downloads go through the usual download
+  manager.
+- **Choice:** Settings › Browser › Links in Mail and Messages: "Panel beside the page" (default)
+  or "Default browser". With no window open to show the panel, a link goes to the default
+  browser.
+- **Evidence:** unit tests for the link check and the setting; a dev-app run where a page in a
+  Messages webview called `window.open`, the link loaded in the panel and not in the default
+  browser, in-panel navigation and Back worked, a second link replaced the page, the Mail path
+  opened its link in the panel, Close removed the webview, and the setting saved both ways.

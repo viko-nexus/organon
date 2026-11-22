@@ -5222,6 +5222,9 @@ msgstr "デフォルト ({fallback})"
 msgid "Default branch"
 msgstr "デフォルトブランチ"
 
+msgid "Default browser"
+msgstr "デフォルトのブラウザ"
+
 msgid "Default for new agents"
 msgstr "新規エージェントのデフォルト"
 
@@ -8527,6 +8530,9 @@ msgstr "このタスクをリンク"
 msgid "Linked {slug} to workspace"
 msgstr "{slug}をワークスペースにリンクしました"
 
+msgid "Links in Mail and Messages"
+msgstr "メールとメッセージのリンク"
+
 msgid "links to other workbooks"
 msgstr "他のブックへのリンク"
 
@@ -10780,6 +10786,9 @@ msgstr "タブで開く"
 msgid "Open in Tasks"
 msgstr "タスクで開く"
 
+msgid "Open in your browser"
+msgstr "ブラウザで開く"
+
 msgid "Open in…"
 msgstr "アプリで開く…"
 
@@ -11260,6 +11269,9 @@ msgstr "ページネーション"
 
 msgid "Pane in current tab"
 msgstr "現在のタブ内のペイン"
+
+msgid "Panel beside the page"
+msgstr "ページ横のパネル"
 
 msgid "Paragraph"
 msgstr "段落"
@@ -16998,6 +17010,9 @@ msgstr "残りが {topupThreshold} GB 時間を下回ると、{topupPrice} を�
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "オフにすると、このデバイスのファイルやツールに外部からアクセスできなくなります。ここからリモートサンドボックスへの接続は引き続き可能です。<0>詳細<1/></0>"
+
+msgid "Where a link in an email or a chat opens when clicked."
+msgstr "メールやチャットのリンクをクリックしたときに開く場所。"
 
 msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
 msgstr "ワークスペースでターミナルとチャットを表示する側です。ファイル、変更、ブラウザは反対側に表示されます。"

@@ -7,6 +7,8 @@ import { MessagesAccountIcon } from "renderer/components/MessagesAccountIcon";
 import { useMessagesSettings } from "renderer/hooks/useMessagesSettings";
 import { messagesServiceActions } from "renderer/lib/messages";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
+import { LinkBrowserPanel } from "renderer/routes/_authenticated/components/LinkBrowserPanel";
+import { useLinkBrowserStore } from "renderer/stores/link-browser";
 import { useMessagesRuntimeStore } from "renderer/stores/messages-runtime";
 import type {
 	MessagesInstanceKey,
@@ -30,6 +32,7 @@ export function MessagesView({
 	const { settings, isLoaded, addAccount } = useMessagesSettings();
 	const isOwner = useMessagesRuntimeStore((state) => state.isOwner);
 	const instances = useMessagesRuntimeStore((state) => state.instances);
+	const linkOpen = useLinkBrowserStore((state) => state.url !== null);
 	const selectedKey = selectMessagesService(
 		settings.services,
 		requestedKey,
@@ -108,6 +111,7 @@ export function MessagesView({
 						onAdd={add}
 					/>
 					<MessagesServiceFrame key={selectedKey} service={selected} />
+					{linkOpen && <LinkBrowserPanel />}
 				</div>
 			)}
 		</div>

@@ -3,6 +3,7 @@ import { Button } from "@organon/ui/button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMailSettings } from "renderer/hooks/useMailSettings";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { isWebLink } from "shared/link-browser";
 import { prepareMailHtml, textToMailHtml } from "../../utils/prepareMailHtml";
 
 const OPENABLE = /^(https?:|mailto:)/i;
@@ -21,6 +22,7 @@ export function MailBody({
 	const { setPreference } = useMailSettings();
 	const frameRef = useRef<HTMLIFrameElement>(null);
 	const openUrl = electronTrpc.external.openUrl.useMutation();
+	const openLink = electronTrpc.linkBrowser.open.useMutation();
 	const { srcdoc, hasRemoteImages } = useMemo(
 		() =>
 			prepareMailHtml(html ?? textToMailHtml(text), {
@@ -38,12 +40,13 @@ export function MailBody({
 				if (!link) return;
 				event.preventDefault();
 				const href = link.getAttribute("href") ?? "";
-				if (OPENABLE.test(href)) openUrl.mutate(href);
+				if (isWebLink(href)) openLink.mutate({ url: href, source: "mail" });
+				else if (OPENABLE.test(href)) openUrl.mutate(href);
 			});
 		};
 		frame.addEventListener("load", onLoad);
 		return () => frame.removeEventListener("load", onLoad);
-	}, [openUrl]);
+	}, [openUrl, openLink]);
 
 	return (
 		<div className="flex min-h-0 flex-1 flex-col">

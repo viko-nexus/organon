@@ -5222,6 +5222,9 @@ msgstr "Standaard ({fallback})"
 msgid "Default branch"
 msgstr "Standaardbranch"
 
+msgid "Default browser"
+msgstr "Standaardbrowser"
+
 msgid "Default for new agents"
 msgstr "Standaard voor nieuwe agents"
 
@@ -8527,6 +8530,9 @@ msgstr "Deze taak koppelen"
 msgid "Linked {slug} to workspace"
 msgstr "{slug} gekoppeld aan werkruimte"
 
+msgid "Links in Mail and Messages"
+msgstr "Links in Mail en Berichten"
+
 msgid "links to other workbooks"
 msgstr "koppelingen naar andere werkmappen"
 
@@ -10780,6 +10786,9 @@ msgstr "Openen in tabblad"
 msgid "Open in Tasks"
 msgstr "Openen in Taken"
 
+msgid "Open in your browser"
+msgstr "Openen in je browser"
+
 msgid "Open in…"
 msgstr "Openen in…"
 
@@ -11260,6 +11269,9 @@ msgstr "paginering"
 
 msgid "Pane in current tab"
 msgstr "Deelvenster in huidig tabblad"
+
+msgid "Panel beside the page"
+msgstr "Paneel naast de pagina"
 
 msgid "Paragraph"
 msgstr "Alinea"
@@ -16998,6 +17010,9 @@ msgstr "Wanneer er minder dan {topupThreshold} GB-uren over zijn, {topupPrice} b
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Als dit uitstaat, kan niets anders bij de bestanden en tools op dit apparaat. Je kunt vanaf hier nog steeds verbinden met externe sandboxes. <0>Meer informatie<1/></0>"
+
+msgid "Where a link in an email or a chat opens when clicked."
+msgstr "Waar een link uit een e-mail of chat opent als je erop klikt."
 
 msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
 msgstr "Waar een werkruimte zijn terminals en chats toont. Bestanden, wijzigingen en de browser staan aan de andere kant."

@@ -5222,6 +5222,9 @@ msgstr "預設（{fallback}）"
 msgid "Default branch"
 msgstr "預設分支"
 
+msgid "Default browser"
+msgstr "預設瀏覽器"
+
 msgid "Default for new agents"
 msgstr "新代理程式的預設帳戶"
 
@@ -8527,6 +8530,9 @@ msgstr "連結此任務"
 msgid "Linked {slug} to workspace"
 msgstr "已將{slug}關聯到工作區"
 
+msgid "Links in Mail and Messages"
+msgstr "郵件和訊息中的連結"
+
 msgid "links to other workbooks"
 msgstr "連結到其他活頁簿"
 
@@ -10780,6 +10786,9 @@ msgstr "在分頁中開啟"
 msgid "Open in Tasks"
 msgstr "在任務中開啟"
 
+msgid "Open in your browser"
+msgstr "在瀏覽器中開啟"
+
 msgid "Open in…"
 msgstr "開啟方式…"
 
@@ -11260,6 +11269,9 @@ msgstr "分頁"
 
 msgid "Pane in current tab"
 msgstr "目前分頁中的窗格"
+
+msgid "Panel beside the page"
+msgstr "頁面旁的面板"
 
 msgid "Paragraph"
 msgstr "段落"
@@ -16998,6 +17010,9 @@ msgstr "剩餘不足 {topupThreshold} GB 小時時，加值 {topupPrice}（{topu
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "關閉後，任何其他來源都無法存取此裝置上的檔案和工具。你仍可從這裡連線到遠端沙箱。<0>瞭解更多<1/></0>"
+
+msgid "Where a link in an email or a chat opens when clicked."
+msgstr "點擊郵件或聊天中的連結時在哪裡開啟。"
 
 msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
 msgstr "工作區顯示終端機和聊天的一側。檔案、變更和瀏覽器位於另一側。"

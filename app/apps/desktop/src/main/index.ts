@@ -77,6 +77,7 @@ import { loadWebviewBrowserExtension } from "./lib/extensions";
 import { getHostServiceCoordinator } from "./lib/host-service-coordinator";
 import { htmlPreviewProtocolHandler } from "./lib/html-preview-protocol";
 import { resolveAppLocale } from "./lib/language";
+import { initLinkBrowser } from "./lib/link-browser";
 import { localDb } from "./lib/local-db";
 import { requestLocalNetworkAccess } from "./lib/local-network-permission";
 import { initMail } from "./lib/mail";
@@ -593,6 +594,7 @@ if (!gotTheLock) {
 		preparePaneSessions();
 		initIncognitoSession();
 		initMessagesSessions();
+		initLinkBrowser();
 		// Before any browser pane opens: its download caches had grown to
 		// several hundred MB with no limit.
 		void trimBrowserCache({

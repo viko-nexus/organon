@@ -15,6 +15,7 @@ import {
 	type LinkAction,
 	type LinkTierMap,
 } from "renderer/lib/clickPolicy";
+import { electronTrpc } from "renderer/lib/electron-trpc";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
 import { LinkTierMapper } from "../../../../../components/LinkTierMapper";
@@ -39,6 +40,18 @@ export function BrowserLinkSettings({
 		useV2UserPreferences();
 	const showUrl = isItemVisible(SETTING_ITEM_ID.LINKS_URL, visibleItems);
 	const showPort = isItemVisible(SETTING_ITEM_ID.LINKS_PORT, visibleItems);
+	const showMailMessages = isItemVisible(
+		SETTING_ITEM_ID.LINKS_MAIL_MESSAGES,
+		visibleItems,
+	);
+	const utils = electronTrpc.useUtils();
+	const { data: linksSettings } = electronTrpc.linkBrowser.settings.useQuery();
+	const setLinksSettings = electronTrpc.linkBrowser.setSettings.useMutation({
+		onSuccess: (next) => {
+			utils.linkBrowser.settings.setData(undefined, next);
+			toast.success(t({ message: "Changes saved" }));
+		},
+	});
 
 	const handleUrlChange = useCallback(
 		(next: LinkTierMap) => {
@@ -109,6 +122,52 @@ export function BrowserLinkSettings({
 										{actionLabel(action, "url")}
 									</SelectItem>
 								))}
+							</SelectContent>
+						</Select>
+					</div>
+				</div>
+			)}
+			{showMailMessages && linksSettings && (
+				<div className="rounded-lg border border-border overflow-hidden">
+					<div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
+						<div className="min-w-0 flex-1 basis-64 space-y-1">
+							<Label
+								htmlFor="links-mail-messages"
+								className="text-sm font-medium"
+							>
+								<HighlightText
+									text={t({ message: "Links in Mail and Messages" })}
+									query={searchQuery}
+								/>
+							</Label>
+							<p className="text-xs text-muted-foreground">
+								<Trans>
+									Where a link in an email or a chat opens when clicked.
+								</Trans>
+							</p>
+						</div>
+						<Select
+							value={linksSettings.mailAndMessages}
+							onValueChange={(value) =>
+								setLinksSettings.mutate({
+									mailAndMessages: value as "organon" | "external",
+								})
+							}
+						>
+							<SelectTrigger
+								id="links-mail-messages"
+								size="sm"
+								className="w-60 max-w-full shrink-0"
+							>
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value="organon">
+									<Trans>Panel beside the page</Trans>
+								</SelectItem>
+								<SelectItem value="external">
+									<Trans>Default browser</Trans>
+								</SelectItem>
 							</SelectContent>
 						</Select>
 					</div>
