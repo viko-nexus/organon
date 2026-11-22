@@ -60,6 +60,8 @@ roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md) and decisions are logged
   its parts about their infrastructure, deploys, releases, CLA and PRs to their repo.
 - Where `app/AGENTS.md` or `app/CLAUDE.md` conflicts with this file, this file wins.
 - Run commands from `app/`. Run a specific test file or test name, not the whole suite.
+- Run one typecheck at a time, in the package that changed. `apps/desktop`'s `tsc` peaks near
+  5 GB; three in parallel hung the owner's 16 GB Mac on 2026-11-22.
 - Organon is a hard fork (D-14): upstream changes are no longer merged. Upstream fixes worth having
   are read on the `upstream` remote and ported by hand.
 
