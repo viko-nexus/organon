@@ -11143,9 +11143,6 @@ msgstr "Organon 需要 Git 才能添加项目。"
 msgid "Organon only receives the permissions this connector asks for. Disconnect at any time to revoke them."
 msgstr "Organon 只获得此连接器请求的权限。你可以随时断开连接以撤销。"
 
-msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
-msgstr "Organon 使用你已连接的 GitHub 账号读取它。如果还没有连接，请在<0>设置 › 集成</0>中连接。"
-
 msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
 msgstr "Organon 会在后台每 5 分钟读取一次显示的服务器，并在服务器离线、容器异常或停止、Web 服务器停止以及恢复时通知你。"
 

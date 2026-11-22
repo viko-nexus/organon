@@ -11143,9 +11143,6 @@ msgstr "Organon potřebuje Git, aby mohl přidat projekt."
 msgid "Organon only receives the permissions this connector asks for. Disconnect at any time to revoke them."
 msgstr "Organon získá pouze oprávnění, o která tento konektor žádá. Kdykoli je můžete odvolat odpojením."
 
-msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
-msgstr "Organon jej čte pomocí připojeného účtu GitHub. Pokud jste účet ještě nepřipojili, připojte jej v <0>Nastavení › Integrace</0>."
-
 msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
 msgstr "Organon pak čte zobrazené servery na pozadí každých 5 minut a upozorní vás, když některý přestane odpovídat, kontejner selže nebo se zastaví nebo se zastaví webový server, a také když se obnoví."
 

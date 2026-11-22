@@ -199,7 +199,7 @@ export function OrganizationDropdown({
 						</>
 					)}
 
-					{organizations && organizations.length > 0 && (
+					{organizations && organizations.length > 1 && (
 						<DropdownMenuSub>
 							<DropdownMenuSubTrigger className="gap-2">
 								<HiOutlineArrowsRightLeft className="h-4 w-4" />

@@ -11143,9 +11143,6 @@ msgstr "프로젝트를 추가하려면 Organon에 Git이 필요합니다."
 msgid "Organon only receives the permissions this connector asks for. Disconnect at any time to revoke them."
 msgstr "Organon는 이 커넥터가 요청한 권한만 받습니다. 언제든지 연결을 해제해 취소할 수 있습니다."
 
-msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
-msgstr "Organon는 연결된 GitHub 계정으로 이 저장소를 읽습니다. 아직 연결하지 않았다면 <0>설정 › 연동</0>에서 연결하세요."
-
 msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
 msgstr "Organon이 표시된 서버를 백그라운드에서 5분마다 읽고, 서버가 오프라인이 되거나 컨테이너가 실패·중지되거나 웹 서버가 중지될 때, 그리고 복구될 때 알려 줍니다."
 

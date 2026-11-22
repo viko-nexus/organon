@@ -133,7 +133,6 @@ describe("Pro getting-started card", () => {
 		dismissed = false;
 		remoteEnabled = true;
 		automations = [{ id: "automation" }];
-		tried = 1;
 		renderToStaticMarkup(<Probe />);
 		expect(card).not.toBeNull();
 	});

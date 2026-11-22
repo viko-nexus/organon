@@ -12,7 +12,6 @@ import {
 import { Input } from "@organon/ui/input";
 import { Label } from "@organon/ui/label";
 import { toast } from "@organon/ui/sonner";
-import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 
@@ -105,20 +104,6 @@ export function AddPluginSourceDialog({
 							value={typedRepo}
 							onChange={(event) => setTypedRepo(event.target.value)}
 						/>
-						<p className="text-xs text-muted-foreground">
-							<Trans>
-								Organon reads it with your connected GitHub account. Connect one
-								in{" "}
-								<Link
-									to="/settings/integrations"
-									className="text-primary hover:underline"
-									onClick={() => onOpenChange(false)}
-								>
-									Settings › Integrations
-								</Link>{" "}
-								if you have not yet.
-							</Trans>
-						</p>
 					</div>
 					<div className="space-y-2">
 						<Label htmlFor="plugin-source-ref">

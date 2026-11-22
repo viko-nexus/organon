@@ -1,6 +1,6 @@
 Pro onboarding stores a fixed-size, machine-local UI singleton: a bounded bit mask
-and two booleans for dismissal and first completion. Only the mobile bit is used, set when the user explicitly
-confirms signing in on their phone. Remote access and automation completion come
+and two booleans for dismissal and first completion. The mask's mobile bit is no longer read:
+Organon has no mobile app, so its step is gone. Remote access and automation completion come
 from their live queries. No account, workspace, or entity IDs are stored.
 
 The key is `pro-getting-started-v1`; persist version 1 clears the earlier

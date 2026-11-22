@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
+// biome-ignore lint/style/noRestrictedImports: test file needs fs/path for source verification
 import { readdirSync, readFileSync, statSync } from "node:fs";
+// biome-ignore lint/style/noRestrictedImports: test file needs fs/path for source verification
 import { join, relative } from "node:path";
 
 const RENDERER = join(import.meta.dir, "../../../../..");
@@ -38,10 +40,8 @@ const CLOUD_ONLY: Record<string, string> = {
 		"the cloud workspace refusal toast",
 	"routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/PromptGroup/components/ProjectPickerPill/ProjectPickerPill.tsx":
 		"Connect GitHub is offered for the cloud host only",
-	"routes/_authenticated/components/AddPluginSourceDialog/AddPluginSourceDialog.tsx":
-		"organization plugin sources are cloud-only and shown in dev builds only",
 	"routes/_authenticated/_dashboard/tasks/components/TasksView/components/LinearCTA/LinearCTA.tsx":
-		"Linear shows when the task tracker is Linear; Organon's is its own",
+		"Linear shows when the task tracker is Linear (Organon's is its own) or a channel has a Linear project, which only the cloud API answers",
 };
 
 function sourceFiles(dir: string): string[] {
@@ -52,13 +52,16 @@ function sourceFiles(dir: string): string[] {
 	});
 }
 
+const sources = sourceFiles(RENDERER).map((path) => ({
+	path: relative(RENDERER, path),
+	text: readFileSync(path, "utf8"),
+}));
+
 describe("links to the hidden cloud account pages", () => {
-	const linking = sourceFiles(RENDERER)
-		.map((path) => relative(RENDERER, path))
-		.filter((path) => !OWNERS.some((owner) => owner.test(path)))
-		.filter((path) =>
-			HIDDEN_LINK.test(readFileSync(join(RENDERER, path), "utf8")),
-		)
+	const linking = sources
+		.filter(({ path }) => !OWNERS.some((owner) => owner.test(path)))
+		.filter(({ text }) => HIDDEN_LINK.test(text))
+		.map(({ path }) => path)
 		.sort();
 
 	test("appear only where a local Organon never shows them", () => {
@@ -74,8 +77,8 @@ describe("links to the hidden cloud account pages", () => {
 
 describe("Create organization", () => {
 	test("is not offered: it calls the cloud API, and Organon has one local organization", () => {
-		const linking = sourceFiles(RENDERER)
-			.map((path) => relative(RENDERER, path))
+		const linking = sources
+			.map(({ path }) => path)
 			.filter(
 				(path) =>
 					!/^routes\/create-organization\//.test(path) &&
@@ -86,7 +89,7 @@ describe("Create organization", () => {
 			)
 			.filter((path) =>
 				/["'`]\/create-organization\b/.test(
-					readFileSync(join(RENDERER, path), "utf8"),
+					sources.find((source) => source.path === path)?.text ?? "",
 				),
 			);
 		expect(linking).toEqual([]);
