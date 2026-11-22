@@ -1,1 +1,0 @@
-export { MobileScene } from "./MobileScene";

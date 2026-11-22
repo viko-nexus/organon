@@ -1861,9 +1861,6 @@ msgstr "Агенти не мають доступу до інструменті�
 msgid "Agents in your cloud workspaces can then use <0>--host</0> to run commands on this host. The host must be reachable through the relay."
 msgstr "Агенти у ваших хмарних робочих просторах зможуть за допомогою <0>--host</0> запускати команди на цьому хості. Хост має бути доступним через релей."
 
-msgid "Agents in your pocket"
-msgstr "Агенти в кишені"
-
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "Агенти, що працюють у {providerLabel}; вибираються стрілкою поруч із {providerLabel} на панелі робочого простору. Де працює агент, вибирається на його сторінці."
 
@@ -4919,9 +4916,6 @@ msgstr "Створити новий проєкт"
 
 msgid "Create one to start a cloud workspace from it."
 msgstr "Створіть середовище, щоб запустити з нього хмарний робочий простір."
-
-msgid "Create organization"
-msgstr "Створити організацію"
 
 msgid "Create Organization"
 msgstr "Створити організацію"
@@ -8840,9 +8834,6 @@ msgstr "Керуйте інтеграціями у вебзастосунку, �
 msgid "Manage keys for MCP server access and external integrations like Claude Desktop or Claude Code. <0>Learn more<1/></0>"
 msgstr "Керуйте ключами для доступу до MCP-сервера та зовнішніх інтеграцій, як-от Claude Desktop або Claude Code. <0>Докладніше<1/></0>"
 
-msgid "Manage members"
-msgstr "Керувати учасниками"
-
 msgid "Manage plugins…"
 msgstr "Керувати плагінами…"
 
@@ -11146,9 +11137,6 @@ msgstr "Organon потрібен Git, щоб додати проєкт."
 msgid "Organon only receives the permissions this connector asks for. Disconnect at any time to revoke them."
 msgstr "Organon отримує лише ті дозволи, які запитує цей конектор. Від'єднайте його будь-коли, щоб відкликати їх."
 
-msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
-msgstr "Organon читає його через підключений обліковий запис GitHub. Якщо ви ще цього не зробили, підключіть його в розділі <0>Налаштування › Інтеграції</0>."
-
 msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
 msgstr "Organon читатиме показані сервери кожні 5 хвилин у фоні й повідомлятиме, коли сервер недоступний, контейнер збоїть або зупиняється, вебсервер зупиняється, а також коли все відновлюється."
 
@@ -13229,9 +13217,6 @@ msgstr "Запуски, які не знайшли хоста в мережі"
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Запуски, які запустили свій робочий простір за останні 7 днів"
 
-msgid "Runs while you sleep"
-msgstr "Працює, поки ви спите"
-
 msgid "Same as Switch Workspace"
 msgstr "Те саме, що «Змінити робочий простір»"
 
@@ -13631,6 +13616,9 @@ msgstr "Виберіть редактор зі списку"
 msgid "Select an email to read it here."
 msgstr "Виберіть лист, щоб прочитати його тут."
 
+msgid "Select an image"
+msgstr "Виберіть зображення"
+
 msgid "Select base branch…"
 msgstr "Виберіть базову гілку…"
 
@@ -13669,9 +13657,6 @@ msgstr "Виберіть нове розташування проєкту"
 
 msgid "Select Notification Sound"
 msgstr "Виберіть звук сповіщення"
-
-msgid "Select Organization Logo"
-msgstr "Виберіть логотип організації"
 
 msgid "Select parent directory to clone into"
 msgstr "Виберіть батьківську папку для клонування"
@@ -16664,9 +16649,6 @@ msgstr "Використовуйте Organon будь-де"
 
 msgid "Use Organon anywhere button"
 msgstr "Кнопка «Використовуйте Organon будь-де»"
-
-msgid "Use Organon on mobile"
-msgstr "Використовуйте Organon на мобільних пристроях"
 
 msgid "Use Organon on your phone with Pro."
 msgstr "Користуйтеся Organon на телефоні з Pro."

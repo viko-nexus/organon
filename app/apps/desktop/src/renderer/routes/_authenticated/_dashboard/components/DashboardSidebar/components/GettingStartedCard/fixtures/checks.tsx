@@ -96,7 +96,6 @@ describe("Pro getting-started card", () => {
 		renderToStaticMarkup(<Probe />);
 		for (const [index, feature] of [
 			GATED_FEATURES.REMOTE_ACCESS,
-			GATED_FEATURES.MOBILE_APP,
 			GATED_FEATURES.AUTOMATIONS,
 		].entries()) {
 			props().onStart(index);
@@ -105,33 +104,24 @@ describe("Pro getting-started card", () => {
 				expect.any(Function),
 			);
 			expect(navigate).toHaveBeenLastCalledWith({
-				to: ["/settings/security", "/settings/mobile", "/automations"][index],
+				to: ["/settings/security", "/automations"][index],
 			});
 		}
 		expect(props().completed).toBe(0);
 	});
-	test("tracks live remote and automation state independently of old stored progress", () => {
-		tried = 6;
+	test("tracks live remote and automation state, not old stored progress", () => {
+		tried = 7;
 		renderToStaticMarkup(<Probe />);
 		expect(props().completed).toBe(0);
 		remoteEnabled = true;
-		automations = [{ id: "automation" }];
 		renderToStaticMarkup(<Probe />);
-		expect(props().completed).toBe(6);
-		tried = 1;
-		renderToStaticMarkup(<Probe />);
-		expect(card).toBeNull();
-		remoteEnabled = false;
-		automations = [];
-		renderToStaticMarkup(<Probe />);
-		expect(props().completed).toBe(1);
+		expect(props().completed).toBe(2);
 	});
 	test("hides on first completion of every step", () => {
 		remoteEnabled = true;
-		automations = [{ id: "automation" }];
 		renderToStaticMarkup(<Probe />);
 		expect(card).not.toBeNull();
-		tried = 1;
+		automations = [{ id: "automation" }];
 		renderToStaticMarkup(<Probe />);
 		expect(card).toBeNull();
 	});
@@ -143,7 +133,6 @@ describe("Pro getting-started card", () => {
 		dismissed = false;
 		remoteEnabled = true;
 		automations = [{ id: "automation" }];
-		tried = 1;
 		renderToStaticMarkup(<Probe />);
 		expect(card).not.toBeNull();
 	});

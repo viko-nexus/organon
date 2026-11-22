@@ -1867,9 +1867,6 @@ msgstr "代理程式無法存取 {0} 的工具"
 msgid "Agents in your cloud workspaces can then use <0>--host</0> to run commands on this host. The host must be reachable through the relay."
 msgstr "之後，你的雲端工作區中的代理程式就能使用 <0>--host</0> 參數在此主機上執行指令。此主機必須能透過中繼存取。"
 
-msgid "Agents in your pocket"
-msgstr "代理程式隨身帶"
-
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "在 {providerLabel} 上執行的代理，可在工作區列中 {providerLabel} 旁的箭頭選擇。在代理自己的頁面上選擇它在哪裡執行。"
 
@@ -4925,9 +4922,6 @@ msgstr "新建專案"
 
 msgid "Create one to start a cloud workspace from it."
 msgstr "建立一個環境，即可從中啟動雲端工作區。"
-
-msgid "Create organization"
-msgstr "建立組織"
 
 msgid "Create Organization"
 msgstr "建立組織"
@@ -8846,9 +8840,6 @@ msgstr "在網頁應用中管理整合，以連線和配置服務。"
 msgid "Manage keys for MCP server access and external integrations like Claude Desktop or Claude Code. <0>Learn more<1/></0>"
 msgstr "管理用於MCP伺服器存取以及Claude Desktop、Claude Code等外部整合的金鑰。<0>瞭解更多<1/></0>"
 
-msgid "Manage members"
-msgstr "管理成員"
-
 msgid "Manage plugins…"
 msgstr "管理外掛程式…"
 
@@ -11152,9 +11143,6 @@ msgstr "Organon 需要 Git 才能新增專案。"
 msgid "Organon only receives the permissions this connector asks for. Disconnect at any time to revoke them."
 msgstr "Organon 只取得此連接器請求的權限。你可以隨時中斷連線以撤銷。"
 
-msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
-msgstr "Organon 會使用你已連結的 GitHub 帳號讀取它。如果尚未連結，請在<0>設定 › 整合</0>中連結。"
-
 msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
 msgstr "Organon 會在背景每 5 分鐘讀取一次顯示的伺服器，並在伺服器離線、容器異常或停止、網頁伺服器停止以及恢復時通知你。"
 
@@ -13235,9 +13223,6 @@ msgstr "未找到線上主機的執行"
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "過去 7 天內啟動了工作區的執行"
 
-msgid "Runs while you sleep"
-msgstr "你睡覺時也在執行"
-
 msgid "Same as Switch Workspace"
 msgstr "與「切換工作區」相同"
 
@@ -13637,6 +13622,9 @@ msgstr "從下拉選單中選擇編輯器"
 msgid "Select an email to read it here."
 msgstr "選取一封郵件即可在此閱讀。"
 
+msgid "Select an image"
+msgstr "選擇圖片"
+
 msgid "Select base branch…"
 msgstr "選擇基礎分支…"
 
@@ -13675,9 +13663,6 @@ msgstr "選擇新的專案位置"
 
 msgid "Select Notification Sound"
 msgstr "選擇通知提示音"
-
-msgid "Select Organization Logo"
-msgstr "選擇組織標誌"
 
 msgid "Select parent directory to clone into"
 msgstr "選擇克隆到的父目錄"
@@ -16670,9 +16655,6 @@ msgstr "隨處使用 Organon"
 
 msgid "Use Organon anywhere button"
 msgstr "「隨處使用 Organon」按鈕"
-
-msgid "Use Organon on mobile"
-msgstr "在手機上使用 Organon"
 
 msgid "Use Organon on your phone with Pro."
 msgstr "透過 Pro 在手機上使用 Organon。"

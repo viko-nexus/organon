@@ -1867,9 +1867,6 @@ msgstr "Agents cannot reach {0}'s tools"
 msgid "Agents in your cloud workspaces can then use <0>--host</0> to run commands on this host. The host must be reachable through the relay."
 msgstr "Agents in your cloud workspaces can then use <0>--host</0> to run commands on this host. The host must be reachable through the relay."
 
-msgid "Agents in your pocket"
-msgstr "Agents in your pocket"
-
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 
@@ -4925,9 +4922,6 @@ msgstr "Create new project"
 
 msgid "Create one to start a cloud workspace from it."
 msgstr "Create one to start a cloud workspace from it."
-
-msgid "Create organization"
-msgstr "Create organization"
 
 msgid "Create Organization"
 msgstr "Create Organization"
@@ -8846,9 +8840,6 @@ msgstr "Manage integrations in the web app to connect and configure services."
 msgid "Manage keys for MCP server access and external integrations like Claude Desktop or Claude Code. <0>Learn more<1/></0>"
 msgstr "Manage keys for MCP server access and external integrations like Claude Desktop or Claude Code. <0>Learn more<1/></0>"
 
-msgid "Manage members"
-msgstr "Manage members"
-
 msgid "Manage plugins…"
 msgstr "Manage plugins…"
 
@@ -11152,9 +11143,6 @@ msgstr "Organon needs Git to add a project."
 msgid "Organon only receives the permissions this connector asks for. Disconnect at any time to revoke them."
 msgstr "Organon only receives the permissions this connector asks for. Disconnect at any time to revoke them."
 
-msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
-msgstr "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
-
 msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
 msgstr "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
 
@@ -13235,9 +13223,6 @@ msgstr "Runs that found no host online"
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Runs that started their workspace in the last 7 days"
 
-msgid "Runs while you sleep"
-msgstr "Runs while you sleep"
-
 msgid "Same as Switch Workspace"
 msgstr "Same as Switch Workspace"
 
@@ -13637,6 +13622,9 @@ msgstr "Select an editor from the dropdown"
 msgid "Select an email to read it here."
 msgstr "Select an email to read it here."
 
+msgid "Select an image"
+msgstr "Select an image"
+
 msgid "Select base branch…"
 msgstr "Select base branch…"
 
@@ -13675,9 +13663,6 @@ msgstr "Select new project location"
 
 msgid "Select Notification Sound"
 msgstr "Select Notification Sound"
-
-msgid "Select Organization Logo"
-msgstr "Select Organization Logo"
 
 msgid "Select parent directory to clone into"
 msgstr "Select parent directory to clone into"
@@ -16670,9 +16655,6 @@ msgstr "Use Organon anywhere"
 
 msgid "Use Organon anywhere button"
 msgstr "Use Organon anywhere button"
-
-msgid "Use Organon on mobile"
-msgstr "Use Organon on mobile"
 
 msgid "Use Organon on your phone with Pro."
 msgstr "Use Organon on your phone with Pro."

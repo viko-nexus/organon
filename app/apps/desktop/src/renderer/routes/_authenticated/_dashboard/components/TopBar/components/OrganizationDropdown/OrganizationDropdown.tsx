@@ -16,14 +16,12 @@ import {
 import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { FiUsers } from "react-icons/fi";
 import {
 	HiCheck,
 	HiChevronUpDown,
 	HiOutlineArrowRightOnRectangle,
 	HiOutlineArrowsRightLeft,
 	HiOutlineCog6Tooth,
-	HiOutlinePlus,
 	HiOutlineWindow,
 } from "react-icons/hi2";
 import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
@@ -201,16 +199,7 @@ export function OrganizationDropdown({
 						</>
 					)}
 
-					{/* Organization */}
-					<DropdownMenuItem
-						onSelect={() => navigate({ to: "/settings/organization" })}
-					>
-						<FiUsers className="h-4 w-4" />
-						<span>
-							<Trans>Manage members</Trans>
-						</span>
-					</DropdownMenuItem>
-					{organizations && organizations.length > 0 && (
+					{organizations && organizations.length > 1 && (
 						<DropdownMenuSub>
 							<DropdownMenuSubTrigger className="gap-2">
 								<HiOutlineArrowsRightLeft className="h-4 w-4" />
@@ -244,15 +233,6 @@ export function OrganizationDropdown({
 										)}
 									</DropdownMenuItem>
 								))}
-								<DropdownMenuSeparator />
-								<DropdownMenuItem
-									onSelect={() => navigate({ to: "/create-organization" })}
-								>
-									<HiOutlinePlus className="h-4 w-4" />
-									<span>
-										<Trans>Create organization</Trans>
-									</span>
-								</DropdownMenuItem>
 							</DropdownMenuSubContent>
 						</DropdownMenuSub>
 					)}

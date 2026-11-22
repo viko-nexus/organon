@@ -1867,9 +1867,6 @@ msgstr "Agenti nemají přístup k nástrojům {0}"
 msgid "Agents in your cloud workspaces can then use <0>--host</0> to run commands on this host. The host must be reachable through the relay."
 msgstr "Agenti ve vašich cloudových pracovních prostorech pak mohou pomocí <0>--host</0> spouštět příkazy na tomto hostu. Host musí být dostupný přes relay."
 
-msgid "Agents in your pocket"
-msgstr "Agenti v kapse"
-
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "Agenti, kteří běží na {providerLabel}; vybírají se šipkou vedle {providerLabel} v liště pracovního prostoru. Kde agent běží, zvolíte na jeho stránce."
 
@@ -4925,9 +4922,6 @@ msgstr "Vytvořit nový projekt"
 
 msgid "Create one to start a cloud workspace from it."
 msgstr "Vytvořte jedno, abyste z něj mohli spustit cloudový pracovní prostor."
-
-msgid "Create organization"
-msgstr "Vytvořit organizaci"
 
 msgid "Create Organization"
 msgstr "Vytvořit organizaci"
@@ -8846,9 +8840,6 @@ msgstr "Integrace spravujte ve webové aplikaci, kde služby připojíte a nasta
 msgid "Manage keys for MCP server access and external integrations like Claude Desktop or Claude Code. <0>Learn more<1/></0>"
 msgstr "Spravujte klíče pro přístup k MCP serveru a externí integrace, jako je Claude Desktop nebo Claude Code. <0>Zjistit více<1/></0>"
 
-msgid "Manage members"
-msgstr "Spravovat členy"
-
 msgid "Manage plugins…"
 msgstr "Spravovat pluginy…"
 
@@ -11152,9 +11143,6 @@ msgstr "Organon potřebuje Git, aby mohl přidat projekt."
 msgid "Organon only receives the permissions this connector asks for. Disconnect at any time to revoke them."
 msgstr "Organon získá pouze oprávnění, o která tento konektor žádá. Kdykoli je můžete odvolat odpojením."
 
-msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
-msgstr "Organon jej čte pomocí připojeného účtu GitHub. Pokud jste účet ještě nepřipojili, připojte jej v <0>Nastavení › Integrace</0>."
-
 msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
 msgstr "Organon pak čte zobrazené servery na pozadí každých 5 minut a upozorní vás, když některý přestane odpovídat, kontejner selže nebo se zastaví nebo se zastaví webový server, a také když se obnoví."
 
@@ -13235,9 +13223,6 @@ msgstr "Běhy, které nenašly hostitele online"
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Spuštění, která v posledních 7 dnech spustila svůj workspace"
 
-msgid "Runs while you sleep"
-msgstr "Běží, i když spíte"
-
 msgid "Same as Switch Workspace"
 msgstr "Stejné jako „Přepnout pracovní prostor“"
 
@@ -13637,6 +13622,9 @@ msgstr "Vyberte editor z nabídky"
 msgid "Select an email to read it here."
 msgstr "Vyberte e-mail, který si zde chcete přečíst."
 
+msgid "Select an image"
+msgstr "Vyberte obrázek"
+
 msgid "Select base branch…"
 msgstr "Vyberte základní větev…"
 
@@ -13675,9 +13663,6 @@ msgstr "Vyberte nové umístění projektu"
 
 msgid "Select Notification Sound"
 msgstr "Vyberte zvuk oznámení"
-
-msgid "Select Organization Logo"
-msgstr "Vyberte logo organizace"
 
 msgid "Select parent directory to clone into"
 msgstr "Vyberte nadřazený adresář pro naklonování"
@@ -16670,9 +16655,6 @@ msgstr "Používejte Organon kdekoli"
 
 msgid "Use Organon anywhere button"
 msgstr "Tlačítko „Používejte Organon kdekoli“"
-
-msgid "Use Organon on mobile"
-msgstr "Používejte Organon na mobilu"
 
 msgid "Use Organon on your phone with Pro."
 msgstr "Používejte Organon na telefonu s Pro."

@@ -1867,9 +1867,6 @@ msgstr "エージェントは {0} のツールにアクセスできません"
 msgid "Agents in your cloud workspaces can then use <0>--host</0> to run commands on this host. The host must be reachable through the relay."
 msgstr "クラウドワークスペースのエージェントが <0>--host</0> を使って、このホストでコマンドを実行できるようになります。ホストにリレー経由で接続できる必要があります。"
 
-msgid "Agents in your pocket"
-msgstr "エージェントをポケットに"
-
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "{providerLabel} で動くエージェントです。ワークスペースバーの {providerLabel} の横の矢印から選びます。エージェントをどこで動かすかは、そのエージェントのページで選びます。"
 
@@ -4925,9 +4922,6 @@ msgstr "新規プロジェクトを作成"
 
 msgid "Create one to start a cloud workspace from it."
 msgstr "クラウドワークスペースを開始するには、環境を作成してください。"
-
-msgid "Create organization"
-msgstr "組織を作成"
 
 msgid "Create Organization"
 msgstr "組織を作成"
@@ -8846,9 +8840,6 @@ msgstr "Webアプリで連携を管理し、サービスを接続・設定しま
 msgid "Manage keys for MCP server access and external integrations like Claude Desktop or Claude Code. <0>Learn more<1/></0>"
 msgstr "MCPサーバーアクセスやClaude Desktop・Claude Codeなどの外部連携用のキーを管理します。<0>詳細<1/></0>"
 
-msgid "Manage members"
-msgstr "メンバーを管理"
-
 msgid "Manage plugins…"
 msgstr "プラグインを管理…"
 
@@ -11152,9 +11143,6 @@ msgstr "プロジェクトを追加するには、OrganonにGitが必要です�
 msgid "Organon only receives the permissions this connector asks for. Disconnect at any time to revoke them."
 msgstr "Organon はこのコネクタが要求する権限のみを受け取ります。接続を解除すればいつでも取り消せます。"
 
-msgid "Organon reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
-msgstr "Organon は接続済みの GitHub アカウントで読み取ります。まだの場合は<0>設定 › 連携</0>で接続してください。"
-
 msgid "Organon then reads the shown servers every 5 minutes in the background and notifies you when one goes offline, a container fails or stops, or a web server stops, and when it recovers."
 msgstr "Organon は表示中のサーバーをバックグラウンドで 5 分ごとに読み取り、オフラインになったとき、コンテナが異常・停止したとき、Web サーバーが停止したとき、そして回復したときに通知します。"
 
@@ -13235,9 +13223,6 @@ msgstr "オンラインのホストが見つからなかった実行"
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "過去 7 日間にワークスペースを開始した実行"
 
-msgid "Runs while you sleep"
-msgstr "寝ている間も動く"
-
 msgid "Same as Switch Workspace"
 msgstr "「ワークスペースを切り替え」と同じ"
 
@@ -13637,6 +13622,9 @@ msgstr "ドロップダウンからエディタを選択してください"
 msgid "Select an email to read it here."
 msgstr "メールを選択すると、ここで読めます。"
 
+msgid "Select an image"
+msgstr "画像を選択"
+
 msgid "Select base branch…"
 msgstr "ベースブランチを選択…"
 
@@ -13675,9 +13663,6 @@ msgstr "新しいプロジェクトの場所を選択"
 
 msgid "Select Notification Sound"
 msgstr "通知音を選択"
-
-msgid "Select Organization Logo"
-msgstr "組織のロゴを選択"
 
 msgid "Select parent directory to clone into"
 msgstr "クローン先の親ディレクトリを選択"
@@ -16670,9 +16655,6 @@ msgstr "どこでもOrganonを使う"
 
 msgid "Use Organon anywhere button"
 msgstr "「どこでもOrganonを使う」ボタン"
-
-msgid "Use Organon on mobile"
-msgstr "モバイルでOrganonを使う"
 
 msgid "Use Organon on your phone with Pro."
 msgstr "Pro でスマートフォンから Organon を使えます。"
