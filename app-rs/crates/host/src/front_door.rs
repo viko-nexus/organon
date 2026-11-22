@@ -264,15 +264,9 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
                 tokio::spawn(async move {
                     let path = call.path.clone();
                     // A panic in a procedure must still settle its call.
-                    let run = tokio::spawn((procedure.run)(door.ctx.clone(), call.clone(), caller));
-                    let answer = run.await.unwrap_or_else(|_| {
-                        let (shape, meta) = trpc::procedure_error(
-                            "INTERNAL_SERVER_ERROR",
-                            "Internal server error",
-                            &path,
-                        );
-                        Answer::Error(shape, meta)
-                    });
+                    let answer =
+                        procedures::settle(&procedure, door.ctx.clone(), call.clone(), caller)
+                            .await;
                     let lines = match answer {
                         Answer::Value(output) => match ids.lock() {
                             Ok(mut ids) => trpc::result_lines(index, &output, &mut ids),
