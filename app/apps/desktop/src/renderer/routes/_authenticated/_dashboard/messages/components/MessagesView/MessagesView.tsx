@@ -8,6 +8,8 @@ import { useMessagesSettings } from "renderer/hooks/useMessagesSettings";
 import { messagesServiceActions } from "renderer/lib/messages";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
 import { LinkBrowserPanel } from "renderer/routes/_authenticated/components/LinkBrowserPanel";
+import { LinkTabsBar } from "renderer/routes/_authenticated/components/LinkTabsBar";
+import { LinkTabsView } from "renderer/routes/_authenticated/components/LinkTabsView";
 import { useLinkBrowserStore } from "renderer/stores/link-browser";
 import { useMessagesRuntimeStore } from "renderer/stores/messages-runtime";
 import type {
@@ -32,7 +34,9 @@ export function MessagesView({
 	const { settings, isLoaded, addAccount } = useMessagesSettings();
 	const isOwner = useMessagesRuntimeStore((state) => state.isOwner);
 	const instances = useMessagesRuntimeStore((state) => state.instances);
-	const linkOpen = useLinkBrowserStore((state) => state.url !== null);
+	const linkTabShown = useLinkBrowserStore(
+		(state) => state.tabs.messages.active !== null,
+	);
 	const selectedKey = selectMessagesService(
 		settings.services,
 		requestedKey,
@@ -57,20 +61,27 @@ export function MessagesView({
 		<div className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-background">
 			<PageHeader
 				start={
-					<div className="flex min-w-0 items-center gap-2 text-sm font-medium">
-						{selected && isOwner ? (
-							<>
-								<MessagesAccountIcon
-									service={selected.id}
-									avatar={instances[serviceKey(selected)]?.avatar ?? null}
-									className="size-5"
-								/>
-								<span className="truncate">{serviceDisplayName(selected)}</span>
-							</>
-						) : (
-							<Trans>Messages</Trans>
-						)}
-					</div>
+					<LinkTabsBar
+						source="messages"
+						home={
+							<div className="flex min-w-0 items-center gap-2 text-sm font-medium">
+								{selected && isOwner ? (
+									<>
+										<MessagesAccountIcon
+											service={selected.id}
+											avatar={instances[serviceKey(selected)]?.avatar ?? null}
+											className="size-5"
+										/>
+										<span className="truncate">
+											{serviceDisplayName(selected)}
+										</span>
+									</>
+								) : (
+									<Trans>Messages</Trans>
+								)}
+							</div>
+						}
+					/>
 				}
 				end={
 					selected &&
@@ -110,8 +121,15 @@ export function MessagesView({
 						onSelect={select}
 						onAdd={add}
 					/>
-					<MessagesServiceFrame key={selectedKey} service={selected} />
-					{linkOpen && <LinkBrowserPanel />}
+					<div className="relative flex min-h-0 min-w-0 flex-1">
+						<MessagesServiceFrame
+							key={selectedKey}
+							service={selected}
+							covered={linkTabShown}
+						/>
+						<LinkTabsView source="messages" />
+					</div>
+					<LinkBrowserPanel />
 				</div>
 			)}
 		</div>

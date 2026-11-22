@@ -1,0 +1,1 @@
+export { LinkTabsBar } from "./LinkTabsBar";

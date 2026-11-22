@@ -15,8 +15,11 @@ import {
 
 export function MessagesServiceFrame({
 	service,
+	covered = false,
 }: {
 	service: MessagesServiceSettings;
+	/** A link tab is in front of the page, so its webview stays hidden. */
+	covered?: boolean;
 }) {
 	const key = serviceKey(service);
 	const name = serviceDisplayName(service);
@@ -45,8 +48,8 @@ export function MessagesServiceFrame({
 	}, [key]);
 
 	useLayoutEffect(() => {
-		messagesWebviews.setCovered(key, !showsPage);
-	}, [key, showsPage]);
+		messagesWebviews.setCovered(key, covered || !showsPage);
+	}, [key, showsPage, covered]);
 
 	return (
 		<div className="relative min-h-0 min-w-0 flex-1">

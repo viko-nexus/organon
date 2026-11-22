@@ -3487,6 +3487,9 @@ msgstr "Kapat (Esc)"
 msgid "Close {displayName}"
 msgstr "{displayName}'i kapat"
 
+msgid "Close {label}"
+msgstr "{label} kapat"
+
 msgid "Close {label} tab"
 msgstr "{label} sekmesini kapat"
 
@@ -8279,6 +8282,9 @@ msgstr "Her ayın son günü saat {time}"
 msgid "Last month"
 msgstr "Geçen ay"
 
+msgid "Last reading. Refreshes when Antigravity next runs."
+msgstr "Son okuma. Antigravity bir sonraki çalıştığında yenilenir."
+
 #. placeholder {0}: formatRelativeTime( Math.min(message.lastReplyAt.getTime(), now.getTime()), now, )
 msgid "Last reply {0}"
 msgstr "Son yanıt {0}"
@@ -12209,6 +12215,9 @@ msgstr "Pull request'i yenile"
 msgid "Refresh pull requests"
 msgstr "Pull request'leri yenile"
 
+msgid "Refreshes when Antigravity next runs."
+msgstr "Antigravity bir sonraki çalıştığında yenilenir."
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "Claude Code bir sonraki çalıştığında yenilenir."
 
@@ -14972,6 +14981,9 @@ msgstr "Sistem kullanımı"
 
 msgid "Tab"
 msgstr "Sekme"
+
+msgid "Tab in the page"
+msgstr "Sayfada sekme"
 
 msgid "Tab per command"
 msgstr "Komut başına sekme"

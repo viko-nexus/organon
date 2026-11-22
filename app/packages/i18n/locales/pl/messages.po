@@ -3487,6 +3487,9 @@ msgstr "Zamknij (Esc)"
 msgid "Close {displayName}"
 msgstr "Zamknij {displayName}"
 
+msgid "Close {label}"
+msgstr "Zamknij {label}"
+
 msgid "Close {label} tab"
 msgstr "Zamknij kartę {label}"
 
@@ -8279,6 +8282,9 @@ msgstr "Ostatni dzień każdego miesiąca o {time}"
 msgid "Last month"
 msgstr "Ostatni miesiąc"
 
+msgid "Last reading. Refreshes when Antigravity next runs."
+msgstr "Ostatni odczyt. Odświeży się przy następnym uruchomieniu Antigravity."
+
 #. placeholder {0}: formatRelativeTime( Math.min(message.lastReplyAt.getTime(), now.getTime()), now, )
 msgid "Last reply {0}"
 msgstr "Ostatnia odpowiedź {0}"
@@ -12209,6 +12215,9 @@ msgstr "Odśwież pull request"
 msgid "Refresh pull requests"
 msgstr "Odśwież pull requesty"
 
+msgid "Refreshes when Antigravity next runs."
+msgstr "Odświeży się przy następnym uruchomieniu Antigravity."
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "Odświeży się przy następnym uruchomieniu Claude Code."
 
@@ -14972,6 +14981,9 @@ msgstr "Użycie systemu"
 
 msgid "Tab"
 msgstr "Karta"
+
+msgid "Tab in the page"
+msgstr "Karta na stronie"
 
 msgid "Tab per command"
 msgstr "Karta na polecenie"

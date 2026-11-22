@@ -3487,6 +3487,9 @@ msgstr "Fermer (Esc)"
 msgid "Close {displayName}"
 msgstr "Fermer {displayName}"
 
+msgid "Close {label}"
+msgstr "Fermer {label}"
+
 msgid "Close {label} tab"
 msgstr "Fermer l'onglet {label}"
 
@@ -8279,6 +8282,9 @@ msgstr "Dernier jour de chaque mois à {time}"
 msgid "Last month"
 msgstr "Le mois dernier"
 
+msgid "Last reading. Refreshes when Antigravity next runs."
+msgstr "Dernière mesure. Se met à jour au prochain lancement d’Antigravity."
+
 #. placeholder {0}: formatRelativeTime( Math.min(message.lastReplyAt.getTime(), now.getTime()), now, )
 msgid "Last reply {0}"
 msgstr "Dernière réponse {0}"
@@ -12209,6 +12215,9 @@ msgstr "Actualiser la pull request"
 msgid "Refresh pull requests"
 msgstr "Actualiser les pull requests"
 
+msgid "Refreshes when Antigravity next runs."
+msgstr "Se met à jour au prochain lancement d’Antigravity."
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "Actualisé au prochain lancement de Claude Code."
 
@@ -14972,6 +14981,9 @@ msgstr "Utilisation du système"
 
 msgid "Tab"
 msgstr "Onglet"
+
+msgid "Tab in the page"
+msgstr "Onglet dans la page"
 
 msgid "Tab per command"
 msgstr "Un onglet par commande"

@@ -12,6 +12,8 @@ export interface LinkBrowserEvent {
 	type: "open";
 	url: string;
 	source: LinkSource;
+	/** How the page shows it: a header tab or a side panel. */
+	mode: "tab" | "panel";
 }
 
 export const linkBrowserEvents = new EventEmitter();
@@ -50,14 +52,13 @@ export function initLinkBrowser(): void {
  */
 export function openLinkFrom(source: LinkSource, url: string): void {
 	if (!isWebLink(url)) return;
-	if (
-		appState.data.linksState.mailAndMessages === "organon" &&
-		linkBrowserEvents.listenerCount("event") > 0
-	) {
+	const target = appState.data.linksState.mailAndMessages;
+	if (target !== "external" && linkBrowserEvents.listenerCount("event") > 0) {
 		linkBrowserEvents.emit("event", {
 			type: "open",
 			url,
 			source,
+			mode: target,
 		} satisfies LinkBrowserEvent);
 		return;
 	}

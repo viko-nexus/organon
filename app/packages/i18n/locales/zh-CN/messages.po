@@ -3487,6 +3487,9 @@ msgstr "关闭（Esc）"
 msgid "Close {displayName}"
 msgstr "关闭{displayName}"
 
+msgid "Close {label}"
+msgstr "关闭 {label}"
+
 msgid "Close {label} tab"
 msgstr "关闭 {label} 标签页"
 
@@ -8279,6 +8282,9 @@ msgstr "每月最后一天{time}"
 msgid "Last month"
 msgstr "上个月"
 
+msgid "Last reading. Refreshes when Antigravity next runs."
+msgstr "上次读数。Antigravity 下次运行时刷新。"
+
 #. placeholder {0}: formatRelativeTime( Math.min(message.lastReplyAt.getTime(), now.getTime()), now, )
 msgid "Last reply {0}"
 msgstr "最后回复 {0}"
@@ -12209,6 +12215,9 @@ msgstr "刷新拉取请求"
 msgid "Refresh pull requests"
 msgstr "刷新拉取请求"
 
+msgid "Refreshes when Antigravity next runs."
+msgstr "Antigravity 下次运行时刷新。"
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "下次运行 Claude Code 时刷新。"
 
@@ -14972,6 +14981,9 @@ msgstr "系统使用情况"
 
 msgid "Tab"
 msgstr "标签页"
+
+msgid "Tab in the page"
+msgstr "页面内的标签页"
 
 msgid "Tab per command"
 msgstr "每条命令一个标签页"

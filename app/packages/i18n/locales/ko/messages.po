@@ -3487,6 +3487,9 @@ msgstr "닫기 (Esc)"
 msgid "Close {displayName}"
 msgstr "{displayName} 닫기"
 
+msgid "Close {label}"
+msgstr "{label} 닫기"
+
 msgid "Close {label} tab"
 msgstr "{label} 탭 닫기"
 
@@ -8279,6 +8282,9 @@ msgstr "매월 마지막 날 {time}"
 msgid "Last month"
 msgstr "지난달"
 
+msgid "Last reading. Refreshes when Antigravity next runs."
+msgstr "마지막 측정값입니다. 다음에 Antigravity를 실행하면 갱신됩니다."
+
 #. placeholder {0}: formatRelativeTime( Math.min(message.lastReplyAt.getTime(), now.getTime()), now, )
 msgid "Last reply {0}"
 msgstr "마지막 답글 {0}"
@@ -12209,6 +12215,9 @@ msgstr "풀 리퀘스트 새로 고침"
 msgid "Refresh pull requests"
 msgstr "풀 리퀘스트 새로 고침"
 
+msgid "Refreshes when Antigravity next runs."
+msgstr "다음에 Antigravity를 실행하면 갱신됩니다."
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "다음에 Claude Code를 실행하면 갱신됩니다."
 
@@ -14972,6 +14981,9 @@ msgstr "시스템 사용량"
 
 msgid "Tab"
 msgstr "탭"
+
+msgid "Tab in the page"
+msgstr "페이지 안의 탭"
 
 msgid "Tab per command"
 msgstr "명령마다 탭"

@@ -3487,6 +3487,9 @@ msgstr "Chiudi (Esc)"
 msgid "Close {displayName}"
 msgstr "Chiudi {displayName}"
 
+msgid "Close {label}"
+msgstr "Chiudi {label}"
+
 msgid "Close {label} tab"
 msgstr "Chiudi la scheda {label}"
 
@@ -8279,6 +8282,9 @@ msgstr "L'ultimo giorno di ogni mese alle {time}"
 msgid "Last month"
 msgstr "Il mese scorso"
 
+msgid "Last reading. Refreshes when Antigravity next runs."
+msgstr "Ultima lettura. Si aggiorna al prossimo avvio di Antigravity."
+
 #. placeholder {0}: formatRelativeTime( Math.min(message.lastReplyAt.getTime(), now.getTime()), now, )
 msgid "Last reply {0}"
 msgstr "Ultima risposta {0}"
@@ -12209,6 +12215,9 @@ msgstr "Aggiorna la pull request"
 msgid "Refresh pull requests"
 msgstr "Aggiorna le pull request"
 
+msgid "Refreshes when Antigravity next runs."
+msgstr "Si aggiorna al prossimo avvio di Antigravity."
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "Si aggiorna alla prossima esecuzione di Claude Code."
 
@@ -14972,6 +14981,9 @@ msgstr "Utilizzo del sistema"
 
 msgid "Tab"
 msgstr "Scheda"
+
+msgid "Tab in the page"
+msgstr "Scheda nella pagina"
 
 msgid "Tab per command"
 msgstr "Una scheda per comando"
