@@ -1,0 +1,76 @@
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "index"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "util"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "src/index"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "./src\\index"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "/index"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "Ä"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "a"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "ts"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "readme"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "IDX"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "packages b util"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "link"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "tsbuildinfo"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "node_modules"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "index", "includeHidden": true}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "config", "includeHidden": true}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "index", "includePattern": "packages/**, src/"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "util", "excludePattern": "**/b/**"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "ts", "includePattern": "!a/**", "excludePattern": "a/a.ts"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "ts", "includePattern": "?.ts"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "ts", "includePattern": "*/?.ts"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "index", "includePattern": "*.md"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "index", "includePattern": " , "}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "ts", "limit": 1}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "ts", "limit": 2.7}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "ts", "limit": 0}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "ts", "limit": -1}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "ts", "limit": 1000}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "ts", "limit": 0.5}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "   "}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "/"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "zzzzqqq"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"projectId": "11111111-1111-4111-8111-111111111111", "query": "util"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"projectId": "55555555-5555-4555-8555-555555555555", "query": "needle"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"projectId": "44444444-4444-4444-8444-444444444444", "query": "util"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"projectId": "no-such-project", "query": "util"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "projectId": "11111111-1111-4111-8111-111111111111", "query": "util"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"query": "util"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "", "projectId": "11111111-1111-4111-8111-111111111111", "query": "util"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "no-such", "query": "util"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-gone", "query": "util"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs", "query": "util", "limit": "3"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-refs"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-search", "query": "needle"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-search", "query": "ts", "includePattern": "src/??.ts"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-search", "query": "ts", "includePattern": "src/?.ts"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-search", "query": "😀"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "needle"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "Needle"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "NEEDLE"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "needle with"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "astral"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "long line"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "haystack"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "nothing-here-at-all"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "  needle  "}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "-needle"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "in"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "needle", "includeHidden": false}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "needle", "includePattern": "src/**"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "needle", "excludePattern": "**/*.md, src/deep/"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "needle", "includePattern": "!docs/**"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "needle", "includePattern": "./src\\deep/**"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "needle", "limit": 1}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "needle", "limit": 2.5}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "needle", "limit": 0}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "needle", "limit": -3}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "needle", "limit": 0.3}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "needle", "limit": 600}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "   "}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "no-such", "query": "needle"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-gone", "query": "needle"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "no-such", "query": "  "}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "needle", "includeHidden": "yes"}}}
+{"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-refs", "query": "x"}}}

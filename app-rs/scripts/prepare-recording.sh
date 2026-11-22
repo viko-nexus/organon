@@ -45,11 +45,15 @@ ln -s "dir a" "$F/link-to-dir"; ln -s text.txt "$F/link-to-file"; ln -s nowhere 
 printf 'meta file\n' > "$F/meta/file.txt"; ln -s file.txt "$F/meta/link"; ln -s gone "$F/meta/dangling"
 
 GIT_ENV=$("$(dirname "$0")/make-git-fixture.sh" "$S")
+# ripgrep walks folders on several threads, so the order of its matches varies between runs.
+# One thread keeps it stable; both hosts read this file, so they still run rg the same way.
+printf -- '--threads=1\n' > "$S/ripgreprc"
 
 cat <<ENV
 $GIT_ENV
 export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID
 export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
+export RIPGREP_CONFIG_PATH=$S/ripgreprc
 # The front door needs HOME=$S/home too, the same HOME as the original.
 ENV
