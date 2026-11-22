@@ -63,6 +63,31 @@ done
 ln -s src/index.ts link.ts
 mkdir -p .organon && printf '[setup]\n' > .organon/config.toml && printf '# local\n' > .organon/config.local.toml
 cd - >/dev/null
+# Files for searchFiles and searchContent: matches by case, column and line, long and indented
+# lines, CRLF, an astral name, hidden, git-ignored, oversized and ignored-folder files.
+mkdir -p "$G/search" && cd "$G/search" && git init -q -b main
+mkdir -p src/deep docs .hidden node_modules/x dist
+printf 'const needle = 1;\n// needle needle\nno match\nlast needle\nfourth needle\n' > src/alpha.ts
+printf 'export const Needle = 2;\n' > src/beta.ts
+printf '   indented needle with spaces   \r\nsecond\tneedle\r\n' > src/crlf.txt
+printf 'na\xc3\xafve \xf0\x9f\x98\x80 needle after astral\n' > src/deep/unicode.txt
+printf '%0200d needle at the end of a long line\n' 0 > src/deep/long.txt
+printf '# Needle docs\n\nNEEDLE upper\n' > docs/Needle.md
+printf 'needle in hidden\n' > .hidden/secret.txt
+printf 'needle in ignored\n' > ignored.log && printf 'ignored.log\n' > .gitignore
+printf 'needle in node_modules\n' > node_modules/x/needle.js
+printf 'needle in dist\n' > dist/needle.js
+printf 'needle\0binary\n' > src/blob.bin
+head -c 1100000 /dev/zero | tr '\0' 'a' > big.txt && printf '\nneedle\n' >> big.txt
+printf 'x\n' > $'src/\xf0\x9f\x98\x80.ts'
+for f in z.ts zz.ts src/needle_util.ts src/deep/needle.test.ts; do printf 'haystack\n' > "$f"; done
+cd - >/dev/null
+# Names the comparator cannot tell apart (case only), and a backslash in a file name, which the
+# original turns into a folder.
+mkdir -p "$G/case-tie/app" "$G/case-tie/lib" && git -C "$G/case-tie" init -q -b main
+printf 'x\n' > "$G/case-tie/app/README.md" && printf 'x\n' > "$G/case-tie/lib/readme.md"
+mkdir -p "$G/backslash/foo" && git -C "$G/backslash" init -q -b main
+printf 'x\n' > "$G/backslash/foo\\bar.ts" && printf 'x\n' > "$G/backslash/foo/baz.ts"
 mkdir -p "$G/json-config/.organon" && printf '{"setup":["echo hi"]}' > "$G/json-config/.organon/config.json"
 mkdir -p "$G/no-config"
 
@@ -74,11 +99,15 @@ insert into workspaces (id, project_id, worktree_path, branch, name, type, creat
   ('gitfix-detached', null, '$G/detached', 'main', 'gitfix detached', 'session', 1789000000004, 0),
   ('gitfix-gone', null, '$G/does-not-exist', 'main', 'gitfix gone', 'session', 1789000000005, 0),
   ('gitfix-tracking', null, '$G/tracking', 'main', 'gitfix tracking', 'session', 1789000000006, 0),
-  ('gitfix-refs', null, '$G/refs', 'main', 'gitfix refs', 'session', 1789000000007, 0);
+  ('gitfix-refs', null, '$G/refs', 'main', 'gitfix refs', 'session', 1789000000007, 0),
+  ('gitfix-search', null, '$G/search', 'main', 'gitfix search', 'session', 1789000000008, 0),
+  ('gitfix-case-tie', null, '$G/case-tie', 'main', 'gitfix case tie', 'session', 1789000000009, 0),
+  ('gitfix-backslash', null, '$G/backslash', 'main', 'gitfix backslash', 'session', 1789000000010, 0);
 insert into projects (id, repo_path, name, created_at, updated_at, deleted_at) values
   ('11111111-1111-4111-8111-111111111111', '$G/refs', 'toml config', 1, 1, null),
   ('22222222-2222-4222-8222-222222222222', '$G/json-config', 'json config', 1, 1, null),
   ('33333333-3333-4333-8333-333333333333', '$G/no-config', 'no config', 1, 1, null),
-  ('44444444-4444-4444-8444-444444444444', '$G/refs', 'deleted', 1, 1, 1789000000000);
+  ('44444444-4444-4444-8444-444444444444', '$G/refs', 'deleted', 1, 1, 1789000000000),
+  ('55555555-5555-4555-8555-555555555555', '$G/search', 'search', 1, 1, null);
 SQL
 echo "export RENAME_COMMIT=$RENAME_COMMIT ROOT_COMMIT=$ROOT_COMMIT GITFIX=$G"

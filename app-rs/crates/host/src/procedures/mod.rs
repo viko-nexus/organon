@@ -7,6 +7,7 @@
 mod config;
 mod filesystem;
 mod git;
+mod search;
 mod tag_folders;
 mod workspace;
 
@@ -290,6 +291,16 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: Some(30_000),
             run: |ctx, call, _| Box::pin(filesystem::resolve_file_reference(ctx, call)),
+        }),
+        "filesystem.searchFiles" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(30_000),
+            run: |ctx, call, _| Box::pin(search::search_files(ctx, call)),
+        }),
+        "filesystem.searchContent" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(60_000),
+            run: |ctx, call, _| Box::pin(search::search_content(ctx, call)),
         }),
         "tagFolders.list" if with_db => Some(Procedure {
             protected: true,

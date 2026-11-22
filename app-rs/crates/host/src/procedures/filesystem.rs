@@ -20,17 +20,17 @@ use crate::trpc::{Call, Output};
 const MAX_READ_BYTES: u64 = 536_870_888;
 
 /// The workspace's root, or `None` when it does not exist (the original's NOT_FOUND).
-async fn workspace_root(ctx: &Ctx, id: String) -> Option<String> {
+pub(super) async fn workspace_root(ctx: &Ctx, id: String) -> Option<String> {
     let row = read_db(ctx, move |conn| find_workspace(conn, &id)).await??;
     text(&row, "worktreePath").map(str::to_owned)
 }
 
 /// `normalizeAbsolutePath`: `normalize(resolve(path))`, for absolute input only.
-fn normalize_absolute(path: &str) -> Option<String> {
+pub(super) fn normalize_absolute(path: &str) -> Option<String> {
     node_path::resolve(&[path]).map(|p| node_path::normalize(&p))
 }
 
-async fn blocking<T: Send + 'static>(
+pub(super) async fn blocking<T: Send + 'static>(
     work: impl FnOnce() -> Option<T> + Send + 'static,
 ) -> Option<T> {
     tokio::task::spawn_blocking(work).await.ok().flatten()
@@ -335,9 +335,9 @@ pub async fn browse_host(ctx: Ctx, call: Call) -> Answer {
     })))
 }
 
-/// workspace-fs `DEFAULT_IGNORE_PATTERNS`, as the directory names and file suffix they match.
-/// Every dot-named pattern is also covered by `dot: false`.
-const IGNORED_DIRS: [&str; 9] = [
+/// workspace-fs `DEFAULT_IGNORE_PATTERNS` (`**/<name>/**`), as the directory names they match,
+/// plus `**/.claude/worktrees/**` and `**/*.tsbuildinfo`, checked in `search_index`.
+const IGNORED_DIRS: [&str; 21] = [
     "node_modules",
     "dist",
     "build",
@@ -347,17 +347,29 @@ const IGNORED_DIRS: [&str; 9] = [
     "vendor",
     ".git",
     ".next",
+    ".turbo",
+    ".cache",
+    ".parcel-cache",
+    ".vite",
+    ".svelte-kit",
+    ".vercel",
+    ".venv",
+    ".gradle",
+    ".pnpm-store",
+    ".yarn",
+    ".worktrees",
+    ".conductor",
 ];
 const MAX_SEARCH_INDEX_ENTRIES: usize = 200_000;
 
 /// One search-index file: (relative path with `/`, name).
-type IndexEntry = (String, String);
+pub(super) type IndexEntry = (String, String);
 
-/// The search index `resolveFileReference` reads (workspace-fs `buildSearchIndex`): every file
-/// under the root, symlinks and dot-named entries left out, ignored directories not entered.
+/// workspace-fs's search index (`buildSearchIndex`): every file under the root, symlinks left
+/// out, ignored directories not entered, dot-named entries only with `includeHidden`.
 /// `None` when the original's index would differ in a way not rebuilt here: a root that is not
 /// a git repository (fast-glob's depth limit), or more files than the index holds.
-fn search_index(root: &str) -> Option<Vec<IndexEntry>> {
+pub(super) fn search_index(root: &str, include_hidden: bool) -> Option<Vec<IndexEntry>> {
     std::fs::metadata(format!("{root}/.git")).ok()?;
     let mut out = Vec::new();
     let mut pending = vec![String::new()];
@@ -372,7 +384,12 @@ fn search_index(root: &str) -> Option<Vec<IndexEntry>> {
         };
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();
-            if name.starts_with('.') {
+            // The original turns `\` into `/` in every indexed path (`normalizePathForGlob`), so
+            // `a\b.ts` becomes the file `b.ts` in folder `a`; leave such trees to it.
+            if name.contains('\\') {
+                return None;
+            }
+            if name.starts_with('.') && !include_hidden {
                 continue;
             }
             let Ok(kind) = entry.file_type() else {
@@ -384,7 +401,9 @@ fn search_index(root: &str) -> Option<Vec<IndexEntry>> {
                 format!("{dir}/{name}")
             };
             if kind.is_dir() {
-                if !IGNORED_DIRS.contains(&name.as_str()) {
+                let claude_worktrees =
+                    name == "worktrees" && (dir == ".claude" || dir.ends_with("/.claude"));
+                if !IGNORED_DIRS.contains(&name.as_str()) && !claude_worktrees {
                     pending.push(relative);
                 }
             } else if kind.is_file() && !name.ends_with(".tsbuildinfo") {
@@ -507,7 +526,7 @@ pub async fn resolve_file_reference(ctx: Ctx, call: Call) -> Answer {
         let root = root.clone();
         move || {
             Some(
-                search_index(&root)
+                search_index(&root, false)
                     .map(|files| pick_file_reference(&files, &reference, &root, &preferred)),
             )
         }

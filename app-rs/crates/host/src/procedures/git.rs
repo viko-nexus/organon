@@ -16,7 +16,7 @@ use crate::trpc::{Call, Output};
 
 /// Runs `git <args>` in `cwd`; `Err` for a failed spawn or a non-zero exit, as simple-git rejects.
 async fn git(cwd: &str, args: &[&str]) -> Result<String, ()> {
-    let output = tokio::process::Command::new(crate::git_binary::path())
+    let output = crate::git_binary::command()
         .args(args)
         .current_dir(cwd)
         .env("LC_ALL", "C")
@@ -752,7 +752,7 @@ pub async fn read_diff_side_file(ctx: Ctx, call: Call) -> Answer {
 
 /// `git <args>` with its output as bytes (simple-git's `binaryCatFile`).
 async fn git_bytes(cwd: &str, args: &[&str]) -> Result<Vec<u8>, ()> {
-    let output = tokio::process::Command::new(crate::git_binary::path())
+    let output = crate::git_binary::command()
         .args(args)
         .current_dir(cwd)
         .env("LC_ALL", "C")
@@ -793,7 +793,7 @@ const PATCH_BASE: [&str; 5] = [
 
 /// One `runDiff` (diff-patch.ts): stdout, or `Err` when git exits non-zero with stderr.
 async fn run_patch(cwd: &str, args: &[String]) -> Result<Vec<u8>, ()> {
-    let output = tokio::process::Command::new(crate::git_binary::path())
+    let output = crate::git_binary::command()
         .args(PATCH_CONFIG)
         .args(args)
         .current_dir(cwd)

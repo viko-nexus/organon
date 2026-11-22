@@ -1,6 +1,7 @@
 # Porting host-service to Rust
 
-Status: waves 0, 1a to 1d done 2026-11-23; 1e (`searchFiles`, `searchContent`) is what is left of wave 1. Decision:
+Status: wave 0 and wave 1 (1a to 1e) done 2026-11-23: every read the front door can answer without
+the original's state. Decision:
 [D-58](../product/decisions.md#d-58--2026-11-22--host-service-moves-to-rust-behind-a-front-door).
 Progress per procedure: [app-rs/MAP.md](../../app-rs/MAP.md).
 
@@ -75,7 +76,7 @@ report to the owner before the next wave starts.
 | Wave | What | Why this order |
 |---|---|---|
 | 0 | tRPC stream codec, front door, record and replay, `health.check` | The ground every later wave stands on. **Done.** |
-| 1 | Read-only queries with no side effects: `health`, `system`, `host`, `config`, `workspace` and `workspaces` reads, `filesystem` reads, `git` reads, `ports`, `issues`, `tagFolders` and `pageWatch` reads | Recorded and replayed without changing anything. |
+| 1 | Read-only queries with no side effects: `health`, `system`, `host`, `config`, `workspace` and `workspaces` reads, `filesystem` reads, `git` reads, `ports`, `issues`, `tagFolders` and `pageWatch` reads | Recorded and replayed without changing anything. **Done** (1a to 1e); the reads that need the original's state moved to waves 2, 4 and 5 ([MAP.md](../../app-rs/MAP.md)). |
 | 2 | Local writes: `settings`, `tagFolders`, `panes`, `filesystem` and `workspaces` writes, `attachments`, `notifications`, `sessions` | Writes to the database and files only; recorded against copies. |
 | 3 | Git writes and workspaces: stage, commit, push, checkout, `workspaceCreation`, `workspaceCleanup`, `project` | Writes to repositories; recorded against scratch repositories. |
 | 4 | Live parts: `/events`, terminals and the pty daemon, the `ports` subscription, `/fwd`, the browser bridge | Streams and processes; needs the runtime from waves 1 to 3. |
@@ -298,6 +299,107 @@ On the 8,303-file workspace, median of 20:
 | `git.getBranchSyncStatus` | 184 ms | 98 ms |
 | `workspace.gitStatus` | 95 ms | 75 ms |
 
-Organon itself pays the same shim cost on every git call. The same change in `app/` would speed
-it up too; that is a change to Organon, not to the rebuild, so it is the owner's call.
+Organon itself paid the same shim cost on every git call. The owner asked for the same change
+there: [#91](https://github.com/viko-nexus/organon/pull/91).
 
+Its review found what the first version missed: the shim also changes git's environment. Through
+the shim, git and everything it starts (hooks, filters, aliases, credential helpers) see
+`SDKROOT`, `CPATH`, `LIBRARY_PATH` and `MANPATH`; run directly, they do not. Both hosts now copy
+that environment
+([git_binary.rs](https://github.com/viko-nexus/organon/blob/e9ded1148c0f582f7d17822dbd0b40f738c02a11/app-rs/crates/host/src/git_binary.rs),
+[git-binary.ts](https://github.com/viko-nexus/organon/blob/31f8998e746f834dfeb9561370c80f40823f3fea/app/packages/host-service/src/runtime/git/git-binary.ts)):
+
+- Once, they run an alias that prints git's environment (`!/usr/bin/env -0`) through the shim and
+  directly, and add what differs to every direct call.
+- Plain `git` stays when the two runs cannot be made the same: the shim writes a warning, or it
+  drops a variable.
+- Plain `git` also stays when the developer tools are missing. `xcode-select -p` is asked before
+  `xcrun`, so Apple's install prompt cannot open.
+- Plain `git` also stays when an empty or relative `PATH` entry comes first: spawn resolves those
+  in the child's working directory.
+- Plain `git` also stays when xcrun logging is on, since xcrun then writes to git's stderr.
+- The answer is checked against the active developer directory every minute.
+
+Organon with #91, installed 2026-11-23: same workspace, old bundle against new, both isolated on
+the same database copy. Medians of three alternating rounds of 15
+([PR comment](https://github.com/viko-nexus/organon/pull/91#issuecomment-7083726744)):
+
+| Procedure | Before | After |
+|---|---|---|
+| `git.getDiffPatch` | 98 ms | 30 ms |
+| `git.listCommits` | 126 ms | 73 ms |
+| `git.getBranchSyncStatus` | 190 ms | 105 ms |
+| `git.getBaseBranch` | 100 ms | 67 ms |
+| `git.listBranches` | 27 ms | 11 ms |
+| `workspace.gitStatus` | 93 ms | 77 ms |
+
+
+## Wave 1e
+
+`filesystem.searchFiles` and `filesystem.searchContent`
+([search.rs](https://github.com/viko-nexus/organon/blob/e9ded1148c0f582f7d17822dbd0b40f738c02a11/app-rs/crates/host/src/procedures/search.rs),
+[fuzzy.rs](https://github.com/viko-nexus/organon/blob/e9ded1148c0f582f7d17822dbd0b40f738c02a11/app-rs/crates/host/src/fuzzy.rs)).
+
+- `searchFiles` ranks the search index from 1d with VS Code's fuzzy scorer, ported score for
+  score. A generator runs the TypeScript scorer over 419 paths (this repo's files plus made-up
+  ones with Unicode and punctuation) and writes what it answers: 3,000 `scoreFuzzy` cases,
+  93,018 item scores, 222 full sorted orders, `prepareQuery`, `toLowerCase` and `localeCompare`
+  orders ([fuzzy-vectors.ts](https://github.com/viko-nexus/organon/blob/e9ded1148c0f582f7d17822dbd0b40f738c02a11/app-rs/scripts/fuzzy-vectors.ts)). The Rust port matches every one of
+  them ([tests/fuzzy.rs](https://github.com/viko-nexus/organon/blob/e9ded1148c0f582f7d17822dbd0b40f738c02a11/app-rs/crates/host/tests/fuzzy.rs)).
+- Path filters follow search.ts's `globToRegExp` with JavaScript's regex rules: `.` stops at the
+  four JavaScript line terminators, and `?` matches one UTF-16 unit.
+- `searchContent` runs ripgrep with the original's arguments, reads its JSON the same way and
+  ranks by `scoreFuzzy`. Columns stay ripgrep's byte offsets plus one, as in the original.
+  Previews are cut at 157 UTF-16 units.
+- Calls go to the original where Rust cannot be sure to match it:
+  - Two files whose name and folder run together the same (`src/foo`, `rc/foos`). The original's
+    scorer cache keys on that text, so they share the score of whichever it scored first, in an
+    index order Rust does not copy.
+  - A `?` pattern over a path with a character beyond U+FFFF. JavaScript can match `??` against
+    such a character.
+  - A comparator that is not a total order, where Rust's sort panics and V8's carries on.
+  - Two files the comparator cannot tell apart (`app/README.md`, `lib/readme.md` for `.md`)
+    inside the answer or at its edge. They keep index order, and Rust's walk is not fast-glob's.
+  - A file or folder name with a backslash. The original turns it into a folder separator
+    (`foo\bar.ts` becomes `bar.ts` in `foo`). This also applies to `resolveFileReference`.
+  - A root that does not resolve to an absolute path.
+  - A preview cut through a surrogate pair.
+  - Ripgrep failing to start, exiting with an error or printing more than 10 MB. The original
+    then scans the files itself.
+  - A root that is not a git repository.
+- Ripgrep searches folders on several threads, so its match order varies between runs. The
+  recording gives it one thread through `RIPGREP_CONFIG_PATH`. Both hosts read that file, so they
+  still run ripgrep the same way.
+- 83 new cases:
+  - queries with paths, backslashes, Unicode and astral names;
+  - hidden and ignored files, include and exclude patterns with `!`, `?` and empty entries;
+  - limits of 0, negative, fractional and above 500;
+  - case-sensitive and case-insensitive matches, a leading `-`;
+  - CRLF, long and indented lines, binary and oversized files;
+  - projects deleted or unknown, and invalid input;
+  - names that differ only in case, and a backslash in a name.
+
+  All eight waves, recorded fresh: 268 of 268 against the original and against the front door.
+  Rust answered 62 of the 83 wave 1e calls. The other 21 are invalid input, an unknown or
+  missing root, the astral `?` case, the case tie and the backslash name.
+- On the 8,303-file workspace, release build, median of 15:
+
+  | Call | Original | Rust |
+  |---|---|---|
+  | `searchFiles` `index` | 77 ms | 82 ms |
+  | `searchFiles` `src/comp butt` | 79 ms | 67 ms |
+  | `searchContent` `useState` | 332 ms | 331 ms |
+  | `searchContent` `export default`, limit 50 | 448 ms | 341 ms |
+
+  The original keeps its index in a cache, patched by the file watcher. Rust walks the tree on
+  every call and is still level. The cache moves with the watcher in wave 4.
+- One known difference until then. The original's cached index lives up to 30 minutes, kept
+  current only by watcher events. When the watcher misses an event, the original searches a stale
+  list and Rust searches the disk. With the watcher working, the two lists are the same. The
+  replays above show this.
+- From the review:
+  - the git lookup no longer runs inside the first git call: it runs on a thread of its own, plain
+    git is used until it finishes, and each step is killed after 5 s, as in Organon's
+    `git-binary.ts`;
+  - a failed thread start no longer stops later rechecks
+  ([e065500d7](https://github.com/viko-nexus/organon/commit/e065500d75d80379c7198993c6cc3c603e3681db)).

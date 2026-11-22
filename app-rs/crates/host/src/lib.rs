@@ -5,6 +5,7 @@
 
 pub mod db;
 pub mod front_door;
+pub mod fuzzy;
 pub mod git;
 pub mod git_binary;
 pub mod github_remote;

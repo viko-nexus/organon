@@ -8,7 +8,6 @@ use std::path::Path;
 
 use anyhow::{Context, Result, bail};
 use serde::Serialize;
-use tokio::process::Command;
 
 use crate::github_remote::parse_github_remote;
 
@@ -36,7 +35,7 @@ pub struct WorkspaceRefs {
 
 /// Runs git in `cwd`. Err carries stderr, as simple-git's rejection does.
 async fn git(cwd: &Path, args: &[&str]) -> Result<String> {
-    let output = Command::new(crate::git_binary::path())
+    let output = crate::git_binary::command()
         .arg("--no-optional-locks")
         .args(args)
         .current_dir(cwd)
