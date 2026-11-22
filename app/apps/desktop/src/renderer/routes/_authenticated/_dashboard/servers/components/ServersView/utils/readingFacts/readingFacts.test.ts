@@ -37,6 +37,7 @@ describe("readingFacts", () => {
 			health: "healthy" as const,
 			exitCode: null,
 			status: "Up 3 weeks (healthy)",
+			restartedRecently: false,
 		};
 		expect(
 			readingFacts({

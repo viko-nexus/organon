@@ -1,4 +1,8 @@
-import type { ServerContainers, ServerReading } from "shared/servers";
+import {
+	isContainerFailing,
+	type ServerContainers,
+	type ServerReading,
+} from "shared/servers";
 import { readingSummary } from "../readingSummary";
 
 export function formatUptime(seconds: number): string {
@@ -17,11 +21,7 @@ function containerFacts(containers: ServerContainers | null): string | null {
 	const { items } = containers;
 	const running = items.filter((item) => item.state === "running").length;
 	const exited = items.filter((item) => item.state === "exited").length;
-	const failing = items
-		.filter(
-			(item) => item.health === "unhealthy" || item.state === "restarting",
-		)
-		.map((item) => item.name);
+	const failing = items.filter(isContainerFailing).map((item) => item.name);
 	return `${items.length} containers: ${running} running, ${exited} exited${failing.length ? `, failing: ${failing.join(", ")}` : ""}`;
 }
 

@@ -26,7 +26,7 @@ for u in nginx apache2 httpd caddy traefik haproxy; do
 done
 echo @@docker
 if command -v docker >/dev/null 2>&1; then
-  out=$(timeout 8 docker ps -a --format '{{.Names}}	{{.Image}}	{{.Status}}' 2>&1); code=$?
+  out=$(timeout 8 docker ps -a --format '{{.Names}}	{{.Image}}	{{.Status}}	{{.RunningFor}}' 2>&1); code=$?
   printf '%s\n' "$out" | head -n 300
   echo @@dockerexit; echo "$code"
 else
@@ -105,6 +105,16 @@ export interface ServerContainer {
 	exitCode: number | null;
 	/** Docker's own words, for example "Up 3 weeks (healthy)". */
 	status: string;
+	/** Running, but started again long after it was created and the server booted. */
+	restartedRecently: boolean;
+}
+
+export function isContainerFailing(item: ServerContainer): boolean {
+	return (
+		item.health === "unhealthy" ||
+		item.state === "restarting" ||
+		item.restartedRecently
+	);
 }
 
 /**
@@ -177,8 +187,52 @@ function containerState(status: string): ContainerState {
 	return "other";
 }
 
-function containerFrom(line: string): ServerContainer | null {
-	const [name, image, status] = line.split("\t");
+const RECENT_START_SECONDS = 120;
+const UNITS: Record<string, number> = {
+	second: 1,
+	minute: 60,
+	hour: 3600,
+	day: 86_400,
+	week: 604_800,
+	month: 2_592_000,
+	year: 31_536_000,
+};
+
+/** Seconds in Docker's rounded durations, such as "About a minute" or "3 weeks". */
+function humanSeconds(text: string): number | null {
+	if (/^Less than a second\b/.test(text)) return 0;
+	const about = /^About an? (minute|hour)\b/.exec(text)?.[1];
+	if (about) return UNITS[about] ?? null;
+	const match = /^(\d+) (second|minute|hour|day|week|month|year)s?\b/.exec(
+		text,
+	);
+	const unit = match?.[2] && UNITS[match[2]];
+	return match?.[1] && unit ? Number(match[1]) * unit : null;
+}
+
+function restartedRecently(
+	status: string,
+	createdAgo: string | undefined,
+	hostUptimeSeconds: number | null,
+): boolean {
+	const up = /^Up (.+)$/.exec(status)?.[1];
+	const upSeconds = up === undefined ? null : humanSeconds(up);
+	const createdSeconds =
+		createdAgo === undefined ? null : humanSeconds(createdAgo);
+	if (upSeconds === null || createdSeconds === null) return false;
+	return (
+		upSeconds < RECENT_START_SECONDS &&
+		createdSeconds - upSeconds >= RECENT_START_SECONDS &&
+		(hostUptimeSeconds === null ||
+			hostUptimeSeconds - upSeconds >= RECENT_START_SECONDS)
+	);
+}
+
+function containerFrom(
+	line: string,
+	hostUptimeSeconds: number | null,
+): ServerContainer | null {
+	const [name, image, status, createdAgo] = line.split("\t");
 	if (!name || image === undefined || !status) return null;
 	const health = /\((healthy|unhealthy)\)/.exec(status)?.[1] as
 		| "healthy"
@@ -192,11 +246,13 @@ function containerFrom(line: string): ServerContainer | null {
 		health: health ?? (/\(health: starting\)/.test(status) ? "starting" : null),
 		exitCode: exitCode === undefined ? null : Number(exitCode),
 		status,
+		restartedRecently: restartedRecently(status, createdAgo, hostUptimeSeconds),
 	};
 }
 
 function parseContainers(
 	parts: Map<string, string[]>,
+	hostUptimeSeconds: number | null,
 ): ServerContainers | null {
 	if (parts.has("nodocker")) return { state: "absent" };
 	const lines = parts.get("docker");
@@ -221,7 +277,7 @@ function parseContainers(
 	return {
 		state: "ok",
 		items: lines
-			.map(containerFrom)
+			.map((line) => containerFrom(line, hostUptimeSeconds))
 			.filter((item): item is ServerContainer => item !== null),
 	};
 }
@@ -271,18 +327,19 @@ export function parseServerReading(text: string): ServerReading {
 	}
 
 	const uptime = Number(first("uptime")?.split(/\s+/)[0]);
+	const uptimeSeconds = Number.isFinite(uptime) ? Math.floor(uptime) : null;
 	const cpuCount = Number(first("cpus"));
 	return {
 		hostname: first("hostname") ?? null,
 		os: first("os") ?? null,
-		uptimeSeconds: Number.isFinite(uptime) ? Math.floor(uptime) : null,
+		uptimeSeconds,
 		cpuCount: Number.isFinite(cpuCount) && cpuCount > 0 ? cpuCount : null,
 		cpuPercent,
 		memory: usage(meminfo.get("MemTotal"), meminfo.get("MemAvailable")),
 		swap: usage(meminfo.get("SwapTotal"), meminfo.get("SwapFree")),
 		load,
 		disks,
-		containers: parseContainers(parts),
+		containers: parseContainers(parts, uptimeSeconds),
 		webServices:
 			parts.get("web")?.flatMap((line) => {
 				const [name, state] = line.split(/\s+/);

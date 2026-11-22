@@ -22,6 +22,8 @@ import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useServersHealth } from "renderer/routes/_authenticated/_dashboard/stores/serversHealthStore";
 import { AddServerDialog } from "renderer/routes/_authenticated/components/AddServerDialog";
 import {
+	isContainerFailing,
+	type ServerContainer,
 	type ServerReadResult,
 	serverChatCommand,
 	sshCopyIdCommand,
@@ -422,16 +424,10 @@ function Meter({
 	);
 }
 
-function ContainerSummary({
-	items,
-}: {
-	items: { state: string; health: string | null }[];
-}) {
+function ContainerSummary({ items }: { items: ServerContainer[] }) {
 	const total = items.length;
 	const running = items.filter((item) => item.state === "running").length;
-	const failing = items.filter(
-		(item) => item.health === "unhealthy" || item.state === "restarting",
-	).length;
+	const failing = items.filter(isContainerFailing).length;
 	return (
 		<div className="flex items-center gap-2 text-[10px] text-muted-foreground">
 			<Trans>

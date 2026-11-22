@@ -9,6 +9,7 @@ const item = (name: string, image: string): ServerContainer => ({
 	health: null,
 	exitCode: null,
 	status: "Up 1 day",
+	restartedRecently: false,
 });
 
 const items = [

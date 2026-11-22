@@ -31,6 +31,7 @@ function ok(running: boolean): ServerReadResult {
 						health: null,
 						exitCode: running ? null : 1,
 						status: "",
+						restartedRecently: false,
 					},
 				],
 			},

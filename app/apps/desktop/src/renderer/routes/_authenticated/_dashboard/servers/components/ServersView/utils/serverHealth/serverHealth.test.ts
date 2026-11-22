@@ -23,6 +23,7 @@ const container: ServerContainer = {
 	health: "healthy",
 	exitCode: null,
 	status: "Up 3 weeks (healthy)",
+	restartedRecently: false,
 };
 
 describe("serverHealth", () => {
@@ -91,6 +92,18 @@ describe("serverHealth", () => {
 		expect(
 			serverHealth(
 				withContainers([{ ...container, state: "restarting", health: null }]),
+			),
+		).toBe("warning");
+		expect(
+			serverHealth(
+				withContainers([
+					{
+						...container,
+						health: "starting",
+						status: "Up 10 seconds (health: starting)",
+						restartedRecently: true,
+					},
+				]),
 			),
 		).toBe("warning");
 	});
