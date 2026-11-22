@@ -8,6 +8,7 @@ import { getOrg, setOrg } from "main/lib/window-registry/window-registry";
 import { getImageMimeType } from "shared/file-types";
 import { z } from "zod";
 import { publicProcedure, router } from "..";
+import { imagePickerOptions } from "./image-picker-options";
 
 // Chromium renders zoom factors 0.25–5 (level = log1.2(factor)); stepping
 // past that would only bank presses that do nothing until the level walks back.
@@ -172,24 +173,7 @@ export const createWindowRouter = () => {
 				return { canceled: true, dataUrl: null };
 			}
 
-			const result = await dialog.showOpenDialog(window, {
-				properties: ["openFile"],
-				title: i18n._(
-					msg({
-						message: "Select Organization Logo",
-					}),
-				),
-				filters: [
-					{
-						name: i18n._(
-							msg({
-								message: "Images",
-							}),
-						),
-						extensions: ["png", "jpg", "jpeg", "webp"],
-					},
-				],
-			});
+			const result = await dialog.showOpenDialog(window, imagePickerOptions());
 
 			if (result.canceled || result.filePaths.length === 0) {
 				return { canceled: true, dataUrl: null };

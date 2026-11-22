@@ -1867,9 +1867,6 @@ msgstr "에이전트가 {0}의 도구에 접근할 수 없습니다"
 msgid "Agents in your cloud workspaces can then use <0>--host</0> to run commands on this host. The host must be reachable through the relay."
 msgstr "이후 클라우드 워크스페이스의 에이전트가 <0>--host</0>를 사용해 이 호스트에서 명령을 실행할 수 있습니다. 호스트는 릴레이를 통해 접근할 수 있어야 합니다."
 
-msgid "Agents in your pocket"
-msgstr "주머니 속 에이전트"
-
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "{providerLabel}에서 실행되는 에이전트로, 워크스페이스 바에서 {providerLabel} 옆 화살표로 선택합니다. 에이전트를 어디서 실행할지는 해당 에이전트 페이지에서 정합니다."
 
@@ -4925,9 +4922,6 @@ msgstr "새 프로젝트 만들기"
 
 msgid "Create one to start a cloud workspace from it."
 msgstr "환경을 만들면 이를 기반으로 클라우드 워크스페이스를 시작할 수 있습니다."
-
-msgid "Create organization"
-msgstr "조직 만들기"
 
 msgid "Create Organization"
 msgstr "조직 만들기"
@@ -8845,9 +8839,6 @@ msgstr "웹 앱에서 연동을 관리하며 서비스를 연결하고 설정할
 
 msgid "Manage keys for MCP server access and external integrations like Claude Desktop or Claude Code. <0>Learn more<1/></0>"
 msgstr "MCP 서버 접근과 Claude Desktop, Claude Code 같은 외부 연동에 쓰는 키를 관리합니다. <0>자세히 알아보기<1/></0>"
-
-msgid "Manage members"
-msgstr "멤버 관리"
 
 msgid "Manage plugins…"
 msgstr "플러그인 관리…"
@@ -13235,9 +13226,6 @@ msgstr "온라인 호스트를 찾지 못한 실행"
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "지난 7일 동안 워크스페이스를 시작한 실행"
 
-msgid "Runs while you sleep"
-msgstr "잠든 사이에도 실행"
-
 msgid "Same as Switch Workspace"
 msgstr "‘워크스페이스 전환’과(와) 동일"
 
@@ -13637,6 +13625,9 @@ msgstr "드롭다운에서 편집기를 선택하세요"
 msgid "Select an email to read it here."
 msgstr "이메일을 선택하면 여기서 읽을 수 있습니다."
 
+msgid "Select an image"
+msgstr "이미지 선택"
+
 msgid "Select base branch…"
 msgstr "기준 브랜치 선택…"
 
@@ -13675,9 +13666,6 @@ msgstr "새 프로젝트 위치 선택"
 
 msgid "Select Notification Sound"
 msgstr "알림 소리 선택"
-
-msgid "Select Organization Logo"
-msgstr "조직 로고 선택"
 
 msgid "Select parent directory to clone into"
 msgstr "클론할 상위 디렉터리 선택"
@@ -16670,9 +16658,6 @@ msgstr "어디서나 Organon 사용하기"
 
 msgid "Use Organon anywhere button"
 msgstr "\"어디서나 Organon 사용하기\" 버튼"
-
-msgid "Use Organon on mobile"
-msgstr "모바일에서 Organon 사용하기"
 
 msgid "Use Organon on your phone with Pro."
 msgstr "Pro로 휴대폰에서 Organon를 사용하세요."

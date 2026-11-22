@@ -1867,9 +1867,6 @@ msgstr "智能体无法访问 {0} 的工具"
 msgid "Agents in your cloud workspaces can then use <0>--host</0> to run commands on this host. The host must be reachable through the relay."
 msgstr "之后，你的云端工作区中的智能体就可以使用 <0>--host</0> 参数在此主机上运行命令。该主机必须能通过中继访问。"
 
-msgid "Agents in your pocket"
-msgstr "智能体随身带"
-
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "在 {providerLabel} 上运行的代理，可在工作区栏中 {providerLabel} 旁的箭头里选择。在代理自己的页面上选择它在哪里运行。"
 
@@ -4925,9 +4922,6 @@ msgstr "新建项目"
 
 msgid "Create one to start a cloud workspace from it."
 msgstr "创建一个环境即可基于它启动云端工作区。"
-
-msgid "Create organization"
-msgstr "创建组织"
 
 msgid "Create Organization"
 msgstr "创建组织"
@@ -8845,9 +8839,6 @@ msgstr "在网页应用中管理集成，以连接和配置服务。"
 
 msgid "Manage keys for MCP server access and external integrations like Claude Desktop or Claude Code. <0>Learn more<1/></0>"
 msgstr "管理用于MCP服务器访问以及Claude Desktop、Claude Code等外部集成的密钥。<0>了解更多<1/></0>"
-
-msgid "Manage members"
-msgstr "管理成员"
 
 msgid "Manage plugins…"
 msgstr "管理插件…"
@@ -13235,9 +13226,6 @@ msgstr "未找到在线主机的运行"
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "过去 7 天内启动了工作区的运行"
 
-msgid "Runs while you sleep"
-msgstr "你睡觉时也在运行"
-
 msgid "Same as Switch Workspace"
 msgstr "与“切换工作区”相同"
 
@@ -13637,6 +13625,9 @@ msgstr "从下拉菜单中选择编辑器"
 msgid "Select an email to read it here."
 msgstr "选择一封邮件即可在此阅读。"
 
+msgid "Select an image"
+msgstr "选择图片"
+
 msgid "Select base branch…"
 msgstr "选择基础分支…"
 
@@ -13675,9 +13666,6 @@ msgstr "选择新的项目位置"
 
 msgid "Select Notification Sound"
 msgstr "选择通知提示音"
-
-msgid "Select Organization Logo"
-msgstr "选择组织标志"
 
 msgid "Select parent directory to clone into"
 msgstr "选择克隆到的父目录"
@@ -16670,9 +16658,6 @@ msgstr "随处使用 Organon"
 
 msgid "Use Organon anywhere button"
 msgstr "“随处使用 Organon”按钮"
-
-msgid "Use Organon on mobile"
-msgstr "在手机上使用 Organon"
 
 msgid "Use Organon on your phone with Pro."
 msgstr "通过 Pro 在手机上使用 Organon。"

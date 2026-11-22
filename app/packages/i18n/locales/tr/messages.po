@@ -1867,9 +1867,6 @@ msgstr "Ajanlar {0} araçlarına erişemiyor"
 msgid "Agents in your cloud workspaces can then use <0>--host</0> to run commands on this host. The host must be reachable through the relay."
 msgstr "Bulut çalışma alanlarındaki ajanlar <0>--host</0> ile bu host üzerinde komut çalıştırabilir. Host'a röle üzerinden erişilebilmesi gerekir."
 
-msgid "Agents in your pocket"
-msgstr "Ajanlar cebinizde"
-
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "{providerLabel} üzerinde çalışan ajanlar; çalışma alanı çubuğunda {providerLabel} yanındaki oktan seçilir. Bir ajanın nerede çalışacağını kendi sayfasında seçin."
 
@@ -4925,9 +4922,6 @@ msgstr "Yeni proje oluştur"
 
 msgid "Create one to start a cloud workspace from it."
 msgstr "Ondan bir bulut çalışma alanı başlatmak için bir tane oluşturun."
-
-msgid "Create organization"
-msgstr "Kuruluş oluştur"
 
 msgid "Create Organization"
 msgstr "Kuruluş oluştur"
@@ -8845,9 +8839,6 @@ msgstr "Hizmetleri bağlamak ve yapılandırmak için entegrasyonları web uygul
 
 msgid "Manage keys for MCP server access and external integrations like Claude Desktop or Claude Code. <0>Learn more<1/></0>"
 msgstr "MCP sunucusu erişimi ve Claude Desktop veya Claude Code gibi harici entegrasyonlar için anahtarları yönetin. <0>Daha fazla bilgi<1/></0>"
-
-msgid "Manage members"
-msgstr "Üyeleri yönet"
 
 msgid "Manage plugins…"
 msgstr "Eklentileri yönet…"
@@ -13235,9 +13226,6 @@ msgstr "Çevrimiçi ana makine bulamayan çalıştırmalar"
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Son 7 günde workspace'ini başlatan çalıştırmalar"
 
-msgid "Runs while you sleep"
-msgstr "Siz uyurken çalışır"
-
 msgid "Same as Switch Workspace"
 msgstr "“Çalışma alanı değiştir” ile aynı"
 
@@ -13637,6 +13625,9 @@ msgstr "Açılır menüden bir düzenleyici seçin"
 msgid "Select an email to read it here."
 msgstr "Burada okumak için bir e-posta seçin."
 
+msgid "Select an image"
+msgstr "Bir görsel seçin"
+
 msgid "Select base branch…"
 msgstr "Temel dal seçin…"
 
@@ -13675,9 +13666,6 @@ msgstr "Yeni proje konumunu seçin"
 
 msgid "Select Notification Sound"
 msgstr "Bildirim sesi seçin"
-
-msgid "Select Organization Logo"
-msgstr "Kuruluş logosu seçin"
 
 msgid "Select parent directory to clone into"
 msgstr "Klonlanacak üst dizini seçin"
@@ -16670,9 +16658,6 @@ msgstr "Organon’i her yerde kullanın"
 
 msgid "Use Organon anywhere button"
 msgstr "\"Organon’i her yerde kullanın\" düğmesi"
-
-msgid "Use Organon on mobile"
-msgstr "Organon’i mobilde kullanın"
 
 msgid "Use Organon on your phone with Pro."
 msgstr "Pro ile Organon’i telefonunuzda kullanın."

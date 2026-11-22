@@ -1867,9 +1867,6 @@ msgstr "Gli agenti non possono raggiungere gli strumenti di {0}"
 msgid "Agents in your cloud workspaces can then use <0>--host</0> to run commands on this host. The host must be reachable through the relay."
 msgstr "Gli agenti nei tuoi workspace cloud potranno usare <0>--host</0> per eseguire comandi su questo host. L'host deve essere raggiungibile tramite il relay."
 
-msgid "Agents in your pocket"
-msgstr "I tuoi agenti in tasca"
-
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "Agenti eseguiti su {providerLabel}, scelti dalla freccia accanto a {providerLabel} nella barra dell'area di lavoro. Scegli dove viene eseguito un agente nella sua pagina."
 
@@ -4925,9 +4922,6 @@ msgstr "Crea un nuovo progetto"
 
 msgid "Create one to start a cloud workspace from it."
 msgstr "Creane uno per avviare un workspace cloud da esso."
-
-msgid "Create organization"
-msgstr "Crea un'organizzazione"
 
 msgid "Create Organization"
 msgstr "Crea organizzazione"
@@ -8845,9 +8839,6 @@ msgstr "Gestisci le integrazioni nell'app web per collegare e configurare i serv
 
 msgid "Manage keys for MCP server access and external integrations like Claude Desktop or Claude Code. <0>Learn more<1/></0>"
 msgstr "Gestisci le chiavi per l'accesso ai server MCP e per le integrazioni esterne come Claude Desktop o Claude Code. <0>Scopri di più<1/></0>"
-
-msgid "Manage members"
-msgstr "Gestisci i membri"
 
 msgid "Manage plugins…"
 msgstr "Gestisci i plugin…"
@@ -13235,9 +13226,6 @@ msgstr "Esecuzioni che non hanno trovato un host online"
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Esecuzioni che hanno avviato il loro workspace negli ultimi 7 giorni"
 
-msgid "Runs while you sleep"
-msgstr "Lavora mentre dormi"
-
 msgid "Same as Switch Workspace"
 msgstr "Come “Cambia workspace”"
 
@@ -13637,6 +13625,9 @@ msgstr "Seleziona un editor dal menu a discesa"
 msgid "Select an email to read it here."
 msgstr "Seleziona un'email per leggerla qui."
 
+msgid "Select an image"
+msgstr "Seleziona un'immagine"
+
 msgid "Select base branch…"
 msgstr "Seleziona il branch di base…"
 
@@ -13675,9 +13666,6 @@ msgstr "Seleziona la nuova posizione del progetto"
 
 msgid "Select Notification Sound"
 msgstr "Seleziona il suono di notifica"
-
-msgid "Select Organization Logo"
-msgstr "Seleziona il logo dell'organizzazione"
 
 msgid "Select parent directory to clone into"
 msgstr "Seleziona la directory padre in cui clonare"
@@ -16670,9 +16658,6 @@ msgstr "Usa Organon ovunque"
 
 msgid "Use Organon anywhere button"
 msgstr "Pulsante \"Usa Organon ovunque\""
-
-msgid "Use Organon on mobile"
-msgstr "Usa Organon sul cellulare"
 
 msgid "Use Organon on your phone with Pro."
 msgstr "Usa Organon sul telefono con Pro."
