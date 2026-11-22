@@ -1,0 +1,106 @@
+# Porting host-service to Rust
+
+Status: wave 0 done 2026-11-22; wave 1 next. Decision:
+[D-58](../product/decisions.md#d-58--2026-11-22--host-service-moves-to-rust-behind-a-front-door).
+Progress per procedure: [app-rs/MAP.md](../../app-rs/MAP.md).
+
+## What host-service is
+
+Counted in `app/packages/host-service/src` at
+[`95f4f35`](https://github.com/viko-nexus/organon/tree/95f4f3553acc79875b3b7a1105cab269cbe6bba3/app/packages/host-service/src)
+with grep, so the numbers are close, not exact:
+
+- 33 tRPC routers with about 140 queries, 200 mutations and 1 subscription
+  ([router.ts](https://github.com/viko-nexus/organon/blob/95f4f3553acc79875b3b7a1105cab269cbe6bba3/app/packages/host-service/src/trpc/router/router.ts)).
+  The largest are `usage` (7,027 lines), `workspace-creation` (6,868) and `git` (4,107).
+- WebSocket routes: `/events`, `/terminal/*`, `/chat-v3/*`, `/browser/*`, `/fwd`, and
+  `/desktop/*`, which serves cloud sandboxes only
+  ([app.ts L487-L492](https://github.com/viko-nexus/organon/blob/95f4f3553acc79875b3b7a1105cab269cbe6bba3/app/packages/host-service/src/app.ts#L487-L492)).
+- Runtime behind the routes: the git watcher, the PR runtime, the filesystem manager, a worker
+  pool, the pty daemon, and the chat runtime.
+
+The UI calls it with tRPC 11.16 `httpBatchStreamLink`, superjson, and every call sent as POST
+([hostServiceLinks.ts L71-L89](https://github.com/viko-nexus/organon/blob/95f4f3553acc79875b3b7a1105cab269cbe6bba3/app/packages/workspace-client/src/lib/hostServiceLinks/hostServiceLinks.ts#L71-L89)).
+The answer is a JSONL stream: one head line, then one line per settled chunk
+([resolveResponse.ts](https://github.com/trpc/trpc/blob/v11.16.0/packages/server/src/unstable-core-do-not-import/http/resolveResponse.ts),
+`jsonlStreamProducer` in
+[jsonl.ts](https://github.com/trpc/trpc/blob/v11.16.0/packages/server/src/unstable-core-do-not-import/stream/jsonl.ts)).
+
+## How: a front door
+
+The Rust host owns the host port from the start
+([front_door.rs](https://github.com/viko-nexus/organon/blob/4973574c0a759ff9dab318dc3e357b639bcef70f/app-rs/crates/host/src/front_door.rs)).
+
+- A tRPC batch is split. Procedures ported to Rust are answered in Rust. The rest go to the
+  original host-service as one sub-batch, and its stream is renumbered into ours
+  ([Renumber](https://github.com/viko-nexus/organon/blob/4973574c0a759ff9dab318dc3e357b639bcef70f/app-rs/crates/host/src/trpc.rs#L218)),
+  so the UI still reads one stream in its own protocol.
+- Every other HTTP request and every WebSocket goes to the original as it is.
+- `/next/stats` counts the calls answered in Rust and by the original. The share answered by
+  the original is the fallback rate. It only goes down, wave by wave, and reaches zero at the
+  end.
+- The original runs behind the front door with the same secret. Until Organon Next has its own
+  shell, the front door is pointed at it with `ORGANON_NEXT_UPSTREAM`.
+
+## Proof of "the same"
+
+The owner's bar: the same tRPC output once random ids, timestamps and durations are
+normalized, and exactly the same error messages and codes.
+
+- **Record.** `organon-next-host record` sends each call in a call file to the original twice,
+  decodes the stream, and writes a case: the input, the outcome (value and superjson meta, or
+  error shape and meta), and the JSON pointers that differed between the two runs.
+- **The original.** Recordings come from the installed Organon's own host-service bundle, run
+  the way Organon runs it but isolated
+  ([run-original-host.sh](https://github.com/viko-nexus/organon/blob/4973574c0a759ff9dab318dc3e357b639bcef70f/app-rs/scripts/run-original-host.sh)):
+  a scratch `HOME`, so the agent hooks it writes at start do not touch the real `~/.claude`; a
+  read-only copy of the host database; and an API URL on a closed port. Calls that change
+  something run against scratch git repositories only.
+- **Replay.** `organon-next-host replay` sends the same calls to a target and compares. A pointer
+  is skipped only if it is in the case's noise list or in `cases/normalize.json`, each with a
+  reason. Replaying against the original itself must match every case before it counts.
+- **Bun cannot run it.** `better-sqlite3` does not load in Bun ("not yet supported in Bun"), so
+  host-service runs only on Electron's Node (`ELECTRON_RUN_AS_NODE`), as Organon runs it.
+
+## Waves
+
+Each wave ends with the tests, a replay that matches every case, memory measured again, and a
+report to the owner before the next wave starts.
+
+| Wave | What | Why this order |
+|---|---|---|
+| 0 | tRPC stream codec, front door, record and replay, `health.check` | The ground every later wave stands on. **Done.** |
+| 1 | Read-only queries with no side effects: `health`, `system`, `host`, `config`, `workspace` and `workspaces` reads, `filesystem` reads, `git` reads, `ports`, `issues`, `tagFolders` and `pageWatch` reads | Recorded and replayed without changing anything. |
+| 2 | Local writes: `settings`, `tagFolders`, `panes`, `filesystem` and `workspaces` writes, `attachments`, `notifications`, `sessions` | Writes to the database and files only; recorded against copies. |
+| 3 | Git writes and workspaces: stage, commit, push, checkout, `workspaceCreation`, `workspaceCleanup`, `project` | Writes to repositories; recorded against scratch repositories. |
+| 4 | Live parts: `/events`, terminals and the pty daemon, the `ports` subscription, `/fwd`, the browser bridge | Streams and processes; needs the runtime from waves 1 to 3. |
+| 5 | GitHub and pull requests: `pullRequests`, `github`, the PR runtime | Calls `gh` and GitHub; recorded with care for rate limits. |
+| 6 | Agents: `/chat-v3`, `agents`, `sessions`, `agentJobs`, `terminalAgents`, `agentTooling`, `usage` | The agent runtime stays TypeScript (D-56); Rust drives it. |
+
+**Checked before porting, owner decides:** `sandbox`, `teleport`, `mobile` and `/desktop`. They
+are ported only if Organon's UI reaches them; anything unreachable is listed with evidence and
+left out only with the owner's yes.
+
+## Wave 0 results
+
+- 35 tests pass; clippy with warnings as errors and rustfmt are clean.
+- The stream writer and reader are checked against a stream recorded from Organon 2.0.9: three
+  calls, one of them an error. Async iterables, a UTF-8 character split across network chunks,
+  and an original that fails or ends early have their own tests.
+- `health.check` in Rust reports the original's version, read from it every 30 seconds: the
+  desktop waits for that version to equal the one it installed
+  ([useHostServiceUpdate.utils.ts L13-L17](https://github.com/viko-nexus/organon/blob/95f4f3553acc79875b3b7a1105cab269cbe6bba3/app/apps/desktop/src/renderer/hooks/host-service/useHostServiceUpdate/useHostServiceUpdate.utils.ts#L13-L17)).
+  Until the version is known, or while the original restarts, `health.check` goes to the
+  original.
+- 5 cases recorded from the original: `health.check` with and without the secret,
+  `system.updateStatus` with and without the secret (the second is `UNAUTHORIZED`), and an
+  unknown procedure (`NOT_FOUND`). Each case keeps the HTTP status and content type. Replayed
+  against the original: 5 of 5. Replayed against the front door: 5 of 5, with `health.check`
+  answered in Rust and the rest by the original. Only `pid` is skipped, because no caller reads it.
+- `/events` through the front door opens with `101 Switching Protocols`, as on the original,
+  and a wrong token gets `401`.
+- Memory, `phys_footprint`: the front door used 2.5 MB at start and 3.0 MB after 200 mixed
+  batches. The isolated original, with no window open and no chat, used 75 to 102 MB across
+  runs.
+- One independent review found 2 bugs (the version, and UTF-8 split across chunks) and 8 risks.
+  All are fixed.

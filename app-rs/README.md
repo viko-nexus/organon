@@ -8,8 +8,10 @@ Organon Next: a thin Electron shell, a Rust core and the React + Vite UI (D-57).
 
 | Path | What |
 |---|---|
-| `crates/host` | The Rust host. Today: the spike slice of host-service ([spike-host-service.md](../docs/app-rs/spike-host-service.md)). |
-| `scripts/` | Measurement scripts used by the spikes. |
+| `crates/host` | The Rust host: the front door in front of host-service, and the procedures ported so far ([host-port-plan.md](../docs/app-rs/host-port-plan.md)). |
+| `MAP.md` | What is answered in Rust and what still goes to the original, per router. |
+| `cases/` | Calls, recorded cases and normalization rules for `record` and `replay`. |
+| `scripts/` | The isolated original host-service to record from, and the measurement scripts. |
 
 Run from `app-rs/`, with `cargo` from Homebrew's `rustup` (`/opt/homebrew/opt/rustup/bin`):
 
@@ -17,8 +19,18 @@ Run from `app-rs/`, with `cargo` from Homebrew's `rustup` (`/opt/homebrew/opt/ru
 cargo test -j 4
 cargo clippy -j 4 --all-targets -- -D warnings
 cargo build -j 4 --release
-HOST_DB_PATH=/path/to/copy/host.db target/release/organon-next-host --check-refs
+HOST_DB_PATH=/path/to/copy/host.db target/release/organon-next-host check-refs
 ```
+
+The host's commands:
+
+| Command | What |
+|---|---|
+| `serve` | The front door. Needs `ORGANON_NEXT_UPSTREAM` (the original) and `HOST_SERVICE_SECRET`. |
+| `record --calls F --out F` | Records the original's answers to the calls in `F`. |
+| `replay --cases F [--normalize F]` | Replays recorded cases against `ORGANON_NEXT_TARGET`. |
+| `spike` | The first spike's server, kept for re-measuring. |
+| `check-refs` | Compares refs read in Rust with what Organon stored. |
 
 Point the host at a read-only copy of Organon's `host.db`, never at the live file.
 
