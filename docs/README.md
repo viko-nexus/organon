@@ -12,7 +12,7 @@
 | [product/decisions.md](product/decisions.md) | Decision log with date, reason and evidence. |
 | [product/naming.md](product/naming.md) | Why "Organon", the names we checked, and the risk that comes with it. |
 | [brand/README.md](brand/README.md) | The lyre logo: SVG sources, macOS icon, stamp, colours and rules. |
-| [research/rust-rebuild-analysis.md](research/rust-rebuild-analysis.md) | 2026-11-22, analysis only: rebuilding Organon beside itself with a Rust core and a React + Vite UI (D-55); what is safe, what needs a spike, what has no equivalent. |
+| [app-rs/README.md](app-rs/README.md) | The Rust + TypeScript rebuild beside Organon (D-55, D-56): analysis, browser engine, name and ids. Research only. |
 | [research/right-panel-spike.md](research/right-panel-spike.md) | Whether Servers, Mail and Messages can get a right-side Session panel; deferred, with what it would take. |
 | [tech/build.md](tech/build.md) | How to build Organon.app and install it in /Applications. |
 | [tech/dev-run.md](tech/dev-run.md) | How to run Organon in development: no database, Docker or account. |

@@ -1,0 +1,43 @@
+# app-rs docs
+
+Docs for the Rust + TypeScript rebuild of Organon, built in [`app-rs/`](../../app-rs/README.md)
+beside `app/`. It is not a migration: Organon in `app/` stays TypeScript and stays the app in use
+until the rebuild matches it (D-55).
+
+Status, 2026-11-22: research only. Nothing is built.
+
+| Doc | What it holds |
+|---|---|
+| [analysis.md](analysis.md) | What the code is made of, measured with rust-anything, and which features are safe in Rust, need a spike, or have no equivalent in WebKit. |
+| [browser-engine.md](browser-engine.md) | How Chromium stays inside the app with the browser pane, agent control and extensions: Tauri, CEF and Electron compared. Recommends a thin Electron shell with a Rust core. |
+
+Decisions: [D-55](../product/decisions.md#d-55--2026-11-22--a-rust--typescript-rebuild-may-be-built-beside-organon)
+and [D-56](../product/decisions.md#d-56--2026-11-22--the-rebuild-keeps-chromium-in-the-app-and-lives-in-app-rs).
+
+## Name and ids
+
+Proposed, waiting for the owner's yes.
+
+The owner wants to keep "Organon". The rebuild is the next version of the same app, not a new
+product, so in the end it should carry the name and ids alone. Until then it has to run beside
+Organon (hard rule 6 applies to it as well), so the two cannot share ids.
+
+**While both run, the rebuild is "Organon Next".** This follows the Canary build that already
+exists: "Organon Canary" with `com.vikonexus.organon.canary`
+([electron-builder.canary.ts L20-L28](https://github.com/viko-nexus/organon/blob/973612f2d884aa500b713ff49446387b3888aa56/app/apps/desktop/electron-builder.canary.ts#L20-L28)).
+
+| | Organon today | Organon Next |
+|---|---|---|
+| Name | Organon | Organon Next |
+| App id | `com.vikonexus.organon` ([electron-builder.ts L52](https://github.com/viko-nexus/organon/blob/973612f2d884aa500b713ff49446387b3888aa56/app/apps/desktop/electron-builder.ts#L52)) | `com.vikonexus.organon.next` |
+| URL protocol | `organon` ([electron-builder.ts L178](https://github.com/viko-nexus/organon/blob/973612f2d884aa500b713ff49446387b3888aa56/app/apps/desktop/electron-builder.ts#L178)) | `organon-next` |
+| Home folder | `~/.organon` ([paths.ts L5](https://github.com/viko-nexus/organon/blob/973612f2d884aa500b713ff49446387b3888aa56/app/packages/agent-setup/src/paths.ts#L5)) | `~/.organon-next` |
+| Local API | `127.0.0.1:4890` ([env.main.ts L21](https://github.com/viko-nexus/organon/blob/973612f2d884aa500b713ff49446387b3888aa56/app/apps/desktop/src/main/env.main.ts#L21)) | Another port, picked in the first step |
+
+**When the rebuild matches Organon and the owner says yes,** it takes the plain name and ids:
+"Organon", `com.vikonexus.organon`, `organon://` and `~/.organon`. The TypeScript build is retired
+then. The rebuild imports Organon's data into its own format once, and keeps a backup of the old
+folder. macOS ties permissions such as Accessibility and Screen Recording, and Keychain entries, to
+the app's id and signature, so expect to grant some of them again at that switch (not checked).
+
+The code folder stays `app-rs/` either way: it names what is in it, not what the user sees.

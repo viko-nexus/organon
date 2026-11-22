@@ -1,12 +1,19 @@
 # Rust + TypeScript rebuild: analysis
 
-Status: analysis only, 2026-11-22. Nothing is built yet. Decision:
-[D-55](../product/decisions.md#d-55--2026-11-22--a-rust--typescript-rebuild-may-be-built-beside-organon).
+Status: analysis only, 2026-11-22. Nothing is built yet. Decisions:
+[D-55](../product/decisions.md#d-55--2026-11-22--a-rust--typescript-rebuild-may-be-built-beside-organon)
+and [D-56](../product/decisions.md#d-56--2026-11-22--the-rebuild-keeps-chromium-in-the-app-and-lives-in-app-rs).
+
+This analysis was written for a Tauri shell with WKWebView. The owner then required Chromium
+inside the app (D-56), and [browser-engine.md](browser-engine.md) recommends a thin Electron shell
+with a Rust core. With that shell, the rows below that depend on WKWebView need no work, and the
+"Not safe" features keep working as they do in Organon.
 
 ## What this is, and what it is not
 
 - **It is** a second app, built beside Organon, that does the same things and looks the same. Its
-  core is Rust; its UI is TypeScript (React + Vite), running inside a Tauri window.
+  core is Rust; its UI is TypeScript (React + Vite). The shell is chosen in
+  [browser-engine.md](browser-engine.md).
 - **It is not** a migration. `app/` stays TypeScript and Organon stays the app in use until the
   rebuild matches it feature for feature. Nothing in `app/` is switched to Rust in place.
 - "The same" means the same features and behaviour, not the same code. Where a feature cannot be
@@ -108,11 +115,11 @@ is not: it is Electron APIs behind tRPC.
 
 | Layer | Organon today | Rebuild |
 |---|---|---|
-| Window and OS | Electron 44 main process | Tauri 2, Rust |
-| UI | React 19 + Vite in Electron's Chromium | The same React + Vite code, in WKWebView |
-| UI ↔ core | `trpc-electron` | Tauri commands and events, behind a client with the same shape |
+| Window and OS | Electron 44 main process | Thin Electron shell, recommended in [browser-engine.md](browser-engine.md); first written for Tauri 2 |
+| UI | React 19 + Vite in Electron's Chromium | The same React + Vite code, in Chromium |
+| UI ↔ core | `trpc-electron` | Shell calls stay on Electron IPC; core calls go to the Rust core over HTTP and WebSocket, behind clients with the same shape |
 | Workspaces, git, terminals, files | host-service on Node | Rust (tokio, axum) |
-| Agents (Claude, Codex, Pi) | `chat-runtime` inside host-service, on Node | ACP agents started from Rust; the Claude SDK path as a Node or Bun sidecar |
+| Agents (Claude, Codex, Pi) | `chat-runtime` inside host-service, on Node | `chat-runtime` unchanged, in its own TypeScript process ([browser-engine.md](browser-engine.md#recommendation-option-5)) |
 | Local database | SQLite through `better-sqlite3` + Drizzle | SQLite through `rusqlite`, a new schema layer |
 
 ## Feature by feature
@@ -158,14 +165,8 @@ These have a mature Rust route and no tie to Chromium.
 | Chrome extensions and the Web Store | `electron-chrome-extensions` and `electron-chrome-web-store` ([package.json L56-L57](https://github.com/viko-nexus/organon/blob/0233ef133f48b8c8ceec329c5ca24a34cd48b261/app/apps/desktop/package.json#L56-L57), [load-user-extensions.ts L148](https://github.com/viko-nexus/organon/blob/0233ef133f48b8c8ceec329c5ca24a34cd48b261/app/apps/desktop/src/main/lib/browser/extension-host/load-user-extensions.ts#L148)) | Tauri marks browser extensions "Unsupported" on macOS. |
 | A browser pane that renders like Chrome | Chromium inside Electron | WKWebView renders like Safari. Sites that only support Chrome behave differently. |
 
-Ways out, to decide before building the browser pane:
-
-1. Drop agent control of the browser pane and extensions in the rebuild, and keep using Organon
-   for that work.
-2. Run a separate Chromium (for example Chrome with its own profile and a debugging port) next to
-   the app, not inside it. Agents get the DevTools Protocol; the pane is no longer embedded.
-3. Embed Chromium through CEF. Not researched. It brings a Chromium engine back into the app; how
-   that compares with Electron in size and memory is not known.
+The owner chose to keep all three, with Chromium inside the app (D-56). The options, CEF among
+them, and the recommendation are in [browser-engine.md](browser-engine.md).
 
 ## Other things that matter
 
@@ -174,9 +175,9 @@ Ways out, to decide before building the browser pane:
   beside both the official app and Organon: its own app id, URL protocol, data folder and ports.
 - **Memory.** D-06 measured about 450 MB for the official app and about 1,169 MB for one Claude
   process.
-  The agents stay the same processes in the rebuild, so most of the memory stays too. What a
-  Tauri window with WKWebView saves against Electron has not been measured here; measure it in
-  spike 1 before counting on it.
+  The agents stay the same processes in the rebuild, so most of the memory stays too. With the
+  recommended Electron shell, the shell's memory stays as well; what the Rust core saves in the
+  backend has not been measured.
 - **The UI is the largest part.** "Keep" lines alone are 246,590 in `apps/desktop` and 31,315 in
   the UI packages, 43% of all lines. The rebuild reuses them only if the Electron calls under them
   are replaced by something with the same shape.
@@ -190,21 +191,21 @@ Ways out, to decide before building the browser pane:
 
 ## Order of work, if it goes ahead
 
-Each spike ends with a short written result before the next starts.
+Each step ends with a short written result before the next starts. This order assumes the
+recommended Electron shell.
 
-1. **Spike 1, shell.** A Tauri window loads the existing renderer build with a stub client.
-   Measure RAM against Organon on the same screen.
-2. **Spike 2, Messages.** WhatsApp, Telegram and Google Chat each sign in, in their own data store,
-   as child webviews, and show their badge.
-3. **Spike 3, terminals.** Ten xterm panes with WebGL in WKWebView, against Organon.
-4. **Decide the browser pane** (one of the three ways out above).
-5. **host-service in Rust,** checked against recordings of Organon's host-service.
-6. **Agents:** ACP agents from Rust, Claude through the TypeScript sidecar.
-7. **The remaining main-process features,** from the safe list first.
+1. **Shell.** A thin Electron shell in `app-rs/` with its own ids, loading the existing renderer,
+   with a Rust core that answers one host-service route. Measure RAM against Organon.
+2. **host-service in Rust,** route by route, each checked against recordings of Organon's
+   host-service.
+3. **Agents:** `chat-runtime` in its own TypeScript process, driven by the Rust core.
+4. **The remaining main-process features,** from the safe list first.
 
-## Open questions for the owner
+## Owner's answers, 2026-11-22 (D-56)
 
-- The browser pane and extensions: which of the three ways out.
-- A Node or Bun sidecar for agents: acceptable in a "Rust" app?
-- Where the code lives: a new folder in this repo, or a new private repo.
-- The app's name and ids.
+- **Browser pane and extensions:** keep them, with agent control, and with Chromium inside the
+  app; CEF is allowed. See [browser-engine.md](browser-engine.md).
+- **A Node or Bun process for the Claude SDK:** allowed, or whatever is best without losing a
+  feature.
+- **Code:** in `app-rs/`, next to `app/`. Docs in `docs/app-rs/`.
+- **Name and ids:** keep "Organon"; see [README.md](README.md#name-and-ids).
