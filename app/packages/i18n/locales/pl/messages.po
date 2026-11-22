@@ -12629,6 +12629,9 @@ msgstr "Repozytoria: {label}"
 msgid "Repository"
 msgstr "Repozytorium"
 
+msgid "Repository missing"
+msgstr "Brak repozytorium"
+
 msgid "Repository removed"
 msgstr "Usunięto repozytorium"
 
@@ -15906,6 +15909,9 @@ msgstr "Ten obszar roboczy został przeniesiony"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Wpis tego obszaru roboczego wciąż istnieje, ale jego folderu worktree nie ma już na tym hoście. Terminale i operacje na plikach są niedostępne."
+
+msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or put the repository back and refresh."
+msgstr "Folder tego obszaru roboczego nadal istnieje, ale repozytorium, z którego powstał, zostało przeniesione lub usunięte, więc git już w nim nie działa. Usuń obszar roboczy albo przywróć repozytorium i odśwież."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Host tego obszaru roboczego nie potrafi jeszcze cofać zmian w plikach."

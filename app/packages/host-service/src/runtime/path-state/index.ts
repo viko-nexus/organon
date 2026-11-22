@@ -4,6 +4,7 @@ export {
 	isMissingPath,
 	isPermissionDenied,
 	isUnreadable,
+	isWorktreeRepositoryMissing,
 	type PathState,
 	permissionDeniedPath,
 } from "./path-state";

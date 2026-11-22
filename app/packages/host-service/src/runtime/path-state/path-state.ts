@@ -1,4 +1,11 @@
-import { closeSync, lstatSync, openSync, statSync } from "node:fs";
+import {
+	closeSync,
+	lstatSync,
+	openSync,
+	readFileSync,
+	statSync,
+} from "node:fs";
+import { isAbsolute, join, resolve } from "node:path";
 
 export type PathState = "missing" | "directory" | "file" | "inaccessible";
 
@@ -55,6 +62,24 @@ export function isMissingPath(
 	{ followSymlinks = true }: { followSymlinks?: boolean } = {},
 ): boolean {
 	return statState(path, followSymlinks) === "missing";
+}
+
+/**
+ * True when `worktreePath` is a linked worktree whose `.git` file points to a
+ * git dir that is gone, as after its main repository was deleted or moved.
+ */
+export function isWorktreeRepositoryMissing(worktreePath: string): boolean {
+	let pointer: string;
+	try {
+		pointer = readFileSync(join(worktreePath, ".git"), "utf8");
+	} catch {
+		return false;
+	}
+	const gitDir = /^gitdir:\s*(.+)$/m.exec(pointer)?.[1]?.trim();
+	if (!gitDir) return false;
+	return isMissingPath(
+		isAbsolute(gitDir) ? gitDir : resolve(worktreePath, gitDir),
+	);
 }
 
 /** True when `path` exists but this process may not open it. */

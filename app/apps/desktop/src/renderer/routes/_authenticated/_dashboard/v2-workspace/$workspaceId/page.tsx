@@ -187,6 +187,7 @@ function V2WorkspacePage() {
 					workspaceName={workspace.name}
 					branch={workspace.branch}
 					worktreePath={workspaceStatusQuery.data?.worktreePath}
+					repositoryMissing={workspaceStatusQuery.data?.repositoryMissing}
 					onRefresh={() => {
 						void workspaceStatusQuery.refetch();
 					}}

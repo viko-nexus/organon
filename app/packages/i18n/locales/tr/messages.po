@@ -12629,6 +12629,9 @@ msgstr "Depolar: {label}"
 msgid "Repository"
 msgstr "Depo"
 
+msgid "Repository missing"
+msgstr "Depo eksik"
+
 msgid "Repository removed"
 msgstr "Depo kaldırıldı"
 
@@ -15906,6 +15909,9 @@ msgstr "Bu çalışma alanı taşındı"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Bu çalışma alanı kaydı hâlâ var, ancak worktree klasörü artık bu host'ta değil. Terminaller ve dosya eylemleri kullanılamıyor."
+
+msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or put the repository back and refresh."
+msgstr "Bu çalışma alanının klasörü hâlâ burada, ancak oluşturulduğu depo taşındı veya silindi, bu yüzden git artık içinde çalışmıyor. Çalışma alanını silin ya da depoyu geri koyup yenileyin."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Bu çalışma alanının ana makinesi henüz dosya değişikliklerini geri alamıyor."

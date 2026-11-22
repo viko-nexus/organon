@@ -12629,6 +12629,9 @@ msgstr "儲存庫：{label}"
 msgid "Repository"
 msgstr "儲存庫"
 
+msgid "Repository missing"
+msgstr "儲存庫遺失"
+
 msgid "Repository removed"
 msgstr "已移除儲存庫"
 
@@ -15906,6 +15909,9 @@ msgstr "此工作區已移動"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "此工作區記錄仍然存在，但它的worktree資料夾已不在此主機上。終端和檔案操作不可用。"
+
+msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or put the repository back and refresh."
+msgstr "此工作區的資料夾仍在，但建立它的儲存庫已被移動或刪除，因此 git 已無法在其中運作。請刪除該工作區，或將儲存庫放回原處後重新整理。"
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "此工作區的主機尚無法撤銷檔案更改。"
