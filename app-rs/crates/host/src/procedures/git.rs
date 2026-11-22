@@ -436,6 +436,145 @@ pub async fn get_commit_files(ctx: Ctx, call: Call) -> Answer {
     })
 }
 
+/// `getDefaultBranchName` (git-helpers.ts): `origin/HEAD`'s branch, `None` when unset.
+async fn default_branch(cwd: &str) -> Option<String> {
+    let out = git(
+        cwd,
+        &["symbolic-ref", "refs/remotes/origin/HEAD", "--short"],
+    )
+    .await
+    .ok()?;
+    let out = js::trim(&out);
+    Some(out.strip_prefix("origin/").unwrap_or(out).to_owned())
+}
+
+pub async fn get_branch_sync_status(ctx: Ctx, call: Call) -> Answer {
+    let Some(path) = worktree(&ctx, &call, "workspaceId").await else {
+        return Answer::Original;
+    };
+    let current = git(&path, &["rev-parse", "--abbrev-ref", "HEAD"])
+        .await
+        .unwrap_or_default();
+    let current = js::trim(&current).to_owned();
+    let detached = current.is_empty() || current == "HEAD";
+    let default = default_branch(&path).await;
+    let is_default = !detached
+        && default
+            .as_deref()
+            .is_some_and(|d| !d.is_empty() && d == current);
+    // simple-git's `getRemotes(false)`: the names `git remote` prints, one per line.
+    let has_repo = git(&path, &["remote"])
+        .await
+        .is_ok_and(|out| out.lines().any(|line| !js::trim(line).is_empty()));
+    let (mut has_upstream, mut push, mut pull) = (false, 0i64, 0i64);
+    if git(&path, &["rev-parse", "--abbrev-ref", "@{upstream}"])
+        .await
+        .is_ok()
+    {
+        has_upstream = true;
+        if let Ok(tracking) = git(
+            &path,
+            &["rev-list", "--left-right", "--count", "@{upstream}...HEAD"],
+        )
+        .await
+        {
+            let mut counts = js::trim(&tracking).split_whitespace();
+            pull = parse_int(counts.next().unwrap_or("0"));
+            push = parse_int(counts.next().unwrap_or("0"));
+        }
+    }
+    let uncommitted = git(&path, &["status", "--porcelain", "-b", "-u", "--null"])
+        .await
+        .is_ok_and(|raw| !parse_status(&raw).files.is_empty());
+    Answer::Value(Output::json(json!({
+        "hasRepo": has_repo,
+        "hasUpstream": has_upstream,
+        "pushCount": push,
+        "pullCount": pull,
+        "isDefaultBranch": is_default,
+        "isDetached": detached,
+        "hasUncommitted": uncommitted,
+        "currentBranch": if detached { Value::Null } else { json!(current) },
+        "defaultBranch": default,
+    })))
+}
+
+/// `assertSafeRelativePath` (git-helpers.ts): relative, no `..`, not the root.
+fn safe_relative_path(path: &str) -> bool {
+    if crate::node_path::is_absolute(path) {
+        return false;
+    }
+    let normalized = crate::node_path::normalize(path);
+    !(normalized.split('/').any(|part| part == "..") || normalized.is_empty() || normalized == ".")
+}
+
+/// `git show <spec>`, or `""` when it fails, as `loadFileDiffContent` reads each side.
+async fn show(cwd: &str, spec: String) -> String {
+    git(cwd, &["show", &spec]).await.unwrap_or_default()
+}
+
+pub async fn get_diff(ctx: Ctx, call: Call) -> Answer {
+    let (Some(file), Some(category)) =
+        (input_string(&call, "path"), input_string(&call, "category"))
+    else {
+        return Answer::Original;
+    };
+    let (Ok(base), Ok(commit), Ok(from)) = (
+        optional_string(&call, "baseBranch"),
+        optional_string(&call, "commitHash"),
+        optional_string(&call, "fromHash"),
+    ) else {
+        return Answer::Original;
+    };
+    let known = matches!(
+        category.as_str(),
+        "against-base" | "staged" | "unstaged" | "commit"
+    );
+    if !known || !safe_relative_path(&file) || (category == "commit" && commit.is_none()) {
+        return Answer::Original;
+    }
+    let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
+        return Answer::Original;
+    };
+    let (old, new) = match category.as_str() {
+        "against-base" => {
+            let base = base_ref(&root, base).await.unwrap_or_else(|| "HEAD".into());
+            let origin = match git(&root, &["merge-base", &base, "HEAD"]).await {
+                Ok(out) => js::trim(&out).to_owned(),
+                Err(()) => base,
+            };
+            (
+                show(&root, format!("{origin}:{file}")).await,
+                show(&root, format!("HEAD:{file}")).await,
+            )
+        }
+        "staged" => (
+            show(&root, format!("HEAD:{file}")).await,
+            show(&root, format!(":0:{file}")).await,
+        ),
+        "commit" => {
+            let commit = commit.unwrap_or_default();
+            // `??`: an empty fromHash is kept, unlike getCommitFiles' `||`.
+            let from = from.unwrap_or_else(|| format!("{commit}^"));
+            (
+                show(&root, format!("{from}:{file}")).await,
+                show(&root, format!("{commit}:{file}")).await,
+            )
+        }
+        _ => {
+            let on_disk = std::fs::read(format!("{root}/{file}"))
+                .map(|b| String::from_utf8_lossy(&b).into_owned())
+                .unwrap_or_default();
+            (show(&root, format!(":0:{file}")).await, on_disk)
+        }
+    };
+    let name = file.rsplit('/').next().unwrap_or(&file).to_owned();
+    Answer::Value(Output::json(json!({
+        "oldFile": { "name": name, "contents": old },
+        "newFile": { "name": name, "contents": new },
+    })))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -485,5 +624,14 @@ mod tests {
         let renamed = parse_numstat("3\t0\t\0old.rs\0new.rs\0");
         assert_eq!(renamed["new.rs"].additions, 3);
         assert_eq!(renamed["old.rs"].additions, 3);
+    }
+
+    #[test]
+    fn safe_paths_follow_assert_safe_relative_path() {
+        assert!(safe_relative_path("src/a.rs"));
+        assert!(safe_relative_path("a/./b"));
+        for unsafe_path in ["/etc/passwd", "../x", "a/../../x", ".", "", "a/.."] {
+            assert!(!safe_relative_path(unsafe_path), "{unsafe_path:?}");
+        }
     }
 }

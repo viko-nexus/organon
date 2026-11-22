@@ -1,0 +1,23 @@
+{"path":"git.getBranchSyncStatus","input":{"json":{"workspaceId":"gitfix-main"}}}
+{"path":"git.getBranchSyncStatus","input":{"json":{"workspaceId":"gitfix-tracking"}}}
+{"path":"git.getBranchSyncStatus","input":{"json":{"workspaceId":"gitfix-conflict"}}}
+{"path":"git.getBranchSyncStatus","input":{"json":{"workspaceId":"gitfix-unborn"}}}
+{"path":"git.getBranchSyncStatus","input":{"json":{"workspaceId":"gitfix-detached"}}}
+{"path":"git.getBranchSyncStatus","input":{"json":{"workspaceId":"gitfix-gone"}}}
+{"path":"git.getBranchSyncStatus","input":{"json":{"workspaceId":"${WORKSPACE_ID}"}}}
+{"path":"git.getDiff","input":{"json":{"workspaceId":"gitfix-main","path":"a.txt","category":"against-base"}}}
+{"path":"git.getDiff","input":{"json":{"workspaceId":"gitfix-main","path":"a.txt","category":"against-base","baseBranch":"main"}}}
+{"path":"git.getDiff","input":{"json":{"workspaceId":"gitfix-main","path":"a.txt","category":"unstaged"}}}
+{"path":"git.getDiff","input":{"json":{"workspaceId":"gitfix-main","path":"staged.txt","category":"staged"}}}
+{"path":"git.getDiff","input":{"json":{"workspaceId":"gitfix-main","path":"new dir/untracked.txt","category":"unstaged"}}}
+{"path":"git.getDiff","input":{"json":{"workspaceId":"gitfix-main","path":"new-name.txt","category":"commit","commitHash":"${RENAME_COMMIT}"}}}
+{"path":"git.getDiff","input":{"json":{"workspaceId":"gitfix-main","path":"a.txt","category":"commit","commitHash":"${RENAME_COMMIT}","fromHash":""}}}
+{"path":"git.getDiff","input":{"json":{"workspaceId":"gitfix-main","path":"blob.bin","category":"commit","commitHash":"${RENAME_COMMIT}","fromHash":"${ROOT_COMMIT}"}}}
+{"path":"git.getDiff","input":{"json":{"workspaceId":"gitfix-main","path":"ünïcode file.txt","category":"against-base"}}}
+{"path":"git.getDiff","input":{"json":{"workspaceId":"gitfix-main","path":"nope.txt","category":"staged"}}}
+{"path":"git.getDiff","input":{"json":{"workspaceId":"gitfix-main","path":"a.txt","category":"commit"}}}
+{"path":"git.getDiff","input":{"json":{"workspaceId":"gitfix-main","path":"../escape","category":"unstaged"}}}
+{"path":"git.getDiff","input":{"json":{"workspaceId":"gitfix-main","path":"/etc/hosts","category":"unstaged"}}}
+{"path":"git.getDiff","input":{"json":{"workspaceId":"gitfix-main","path":"a.txt","category":"sideways"}}}
+{"path":"git.getDiff","input":{"json":{"workspaceId":"gitfix-conflict","path":"c.txt","category":"unstaged"}}}
+{"path":"git.getDiff","input":{"json":{"workspaceId":"gitfix-gone","path":"a.txt","category":"unstaged"}}}

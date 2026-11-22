@@ -43,6 +43,12 @@ q "$G/conflict" checkout -b other; printf 'other\n' > "$G/conflict/c.txt"; q "$G
 q "$G/conflict" checkout main; printf 'mine\n' > "$G/conflict/c.txt"; q "$G/conflict" commit -am mine
 q "$G/conflict" merge other || true
 
+# A branch that tracks origin, one commit ahead and one behind.
+git clone -q "$G/origin.git" "$G/tracking"
+printf 'local\n' > "$G/tracking/local.txt"; q "$G/tracking" add -A; q "$G/tracking" commit -m "local ahead"
+printf 'remote\n' > "$G/seed/remote.txt"; q "$G/seed" add -A; q "$G/seed" commit -m "remote ahead"; q "$G/seed" push origin main
+q "$G/tracking" fetch origin
+
 # No commits yet, and a detached HEAD.
 git init -q -b trunk "$G/unborn"; printf 'x\n' > "$G/unborn/x.txt"
 git clone -q "$G/origin.git" "$G/detached"; q "$G/detached" checkout --detach HEAD
@@ -53,6 +59,7 @@ insert into workspaces (id, project_id, worktree_path, branch, name, type, creat
   ('gitfix-conflict', null, '$G/conflict', 'main', 'gitfix conflict', 'session', 1789000000002, 0),
   ('gitfix-unborn', null, '$G/unborn', 'trunk', 'gitfix unborn', 'session', 1789000000003, 0),
   ('gitfix-detached', null, '$G/detached', 'main', 'gitfix detached', 'session', 1789000000004, 0),
-  ('gitfix-gone', null, '$G/does-not-exist', 'main', 'gitfix gone', 'session', 1789000000005, 0);
+  ('gitfix-gone', null, '$G/does-not-exist', 'main', 'gitfix gone', 'session', 1789000000005, 0),
+  ('gitfix-tracking', null, '$G/tracking', 'main', 'gitfix tracking', 'session', 1789000000006, 0);
 SQL
 echo "export RENAME_COMMIT=$RENAME_COMMIT ROOT_COMMIT=$ROOT_COMMIT"
