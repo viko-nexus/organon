@@ -36,14 +36,14 @@ export function createLocalProcedures(
 		name: identity.userName,
 		email: identity.userEmail,
 		emailVerified: true,
-		image: null,
+		image: identity.userImage ?? null,
 		createdAt,
 		updatedAt: createdAt,
 		onboardedAt: identity.onboardedAt ? new Date(identity.onboardedAt) : null,
 		deletionRequestedAt: null,
 		locale: identity.locale ?? null,
 	});
-	const member = {
+	const member = () => ({
 		id: identity.memberId,
 		role: "owner",
 		createdAt,
@@ -52,10 +52,10 @@ export function createLocalProcedures(
 			id: identity.userId,
 			name: identity.userName,
 			email: identity.userEmail,
-			image: null,
+			image: identity.userImage ?? null,
 			deletionRequestedAt: null,
 		},
-	};
+	});
 	const query = (resolve: (input: unknown) => unknown): LocalProcedure => ({
 		type: "query",
 		resolve,
@@ -84,7 +84,7 @@ export function createLocalProcedures(
 			slug: organization.slug,
 			taskTracker: organization.taskTracker,
 		})),
-		"organization.listMembers": query(() => [member]),
+		"organization.listMembers": query(() => [member()]),
 		"userSettings.get": query(() => ({
 			experimentalChat: identity.experimentalChat ?? false,
 		})),

@@ -100,7 +100,7 @@ export function createLocalApiHandler(
 		name: identity.userName,
 		email: identity.userEmail,
 		emailVerified: true,
-		image: null,
+		image: identity.userImage ?? null,
 		createdAt,
 		updatedAt: createdAt,
 		onboardedAt: identity.onboardedAt ?? null,
@@ -122,7 +122,7 @@ export function createLocalApiHandler(
 		role: "owner",
 		plan: "pro",
 	};
-	const fullOrganization = {
+	const fullOrganization = () => ({
 		id: identity.organizationId,
 		name: identity.organizationName,
 		slug: identity.organizationSlug,
@@ -140,7 +140,7 @@ export function createLocalApiHandler(
 					id: identity.userId,
 					name: identity.userName,
 					email: identity.userEmail,
-					image: null,
+					image: identity.userImage ?? null,
 				},
 			},
 		],
@@ -154,7 +154,7 @@ export function createLocalApiHandler(
 				updatedAt: createdAt,
 			},
 		],
-	};
+	});
 
 	const json = (body: unknown, status = 200) =>
 		new Response(JSON.stringify(body), {
@@ -207,9 +207,9 @@ export function createLocalApiHandler(
 				route === "/organization/get-full-organization" ||
 				route === "/organization/set-active"
 			) {
-				return json(fullOrganization);
+				return json(fullOrganization());
 			}
-			if (route === "/organization/list") return json([fullOrganization]);
+			if (route === "/organization/list") return json([fullOrganization()]);
 			if (route === "/sign-out") return json({ success: true });
 			return json({ message: "Not available in Organon" }, 404);
 		}

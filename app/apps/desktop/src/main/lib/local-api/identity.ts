@@ -25,6 +25,8 @@ export interface LocalIdentity {
 	onboardedAt?: string | null;
 	experimentalChat?: boolean;
 	locale?: string | null;
+	/** The user's picture as a small data URL; null until one is chosen. */
+	userImage?: string | null;
 }
 
 const IDENTITY_FILE = "local-identity.json";

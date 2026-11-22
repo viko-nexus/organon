@@ -11,6 +11,7 @@ import type { AnyRouter } from "@trpc/server";
 import superjson from "superjson";
 import { createLocalIdentity } from "./identity";
 import { verifyJwt } from "./jwt";
+import { createProfileProcedures } from "./profile";
 import { startLocalApiServer } from "./server";
 
 const identity = createLocalIdentity();
@@ -19,9 +20,19 @@ let server: Server;
 let base: string;
 
 beforeAll(async () => {
-	server = await startLocalApiServer(identity, "http://127.0.0.1:0", () => {
+	const persist = () => {
 		saves++;
-	});
+	};
+	server = await startLocalApiServer(
+		identity,
+		"http://127.0.0.1:0",
+		persist,
+		createProfileProcedures(identity, persist, (image, mimeType) =>
+			image.length > 0
+				? `data:${mimeType};base64,${image.toString("base64")}`
+				: null,
+		),
+	);
 	base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 
@@ -129,6 +140,33 @@ describe("local API tRPC", () => {
 		expect(session.user.onboardedAt).toBeTruthy();
 		expect(session.user.locale).toBe("id");
 		expect(saves).toBe(3);
+	});
+
+	test("a new name and picture show in the session and the member list", async () => {
+		const trpc = client("batch", auth());
+		await trpc.user.updateProfile.mutate({ name: "Eko" });
+		const picture = `data:image/png;base64,${Buffer.from("p").toString("base64")}`;
+		const { url } = await trpc.user.uploadAvatar.mutate({
+			fileData: picture,
+			fileName: "avatar.png",
+			mimeType: "image/png",
+		});
+		const session = await (
+			await fetch(`${base}/api/auth/get-session`, { headers: auth() })
+		).json();
+		expect(session.user.name).toBe("Eko");
+		expect(session.user.image).toBe(url);
+		const [member] = await trpc.organization.listMembers.query();
+		expect(member.user).toMatchObject({ name: "Eko", image: url });
+		const organization = await (
+			await fetch(`${base}/api/auth/organization/get-full-organization`, {
+				headers: auth(),
+			})
+		).json();
+		expect(organization.members[0].user).toMatchObject({
+			name: "Eko",
+			image: url,
+		});
 	});
 
 	test("no integration is connected, so the automation editor stops asking", async () => {
