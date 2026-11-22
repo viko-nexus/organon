@@ -30,8 +30,10 @@ if command -v docker >/dev/null 2>&1; then
   printf '%s\n' "$out" | head -n 300
   echo @@dockerexit; echo "$code"
   echo @@dockerrestarts
-  ids=$(timeout 8 docker ps -aq 2>/dev/null | head -n 300)
-  [ -z "$ids" ] || timeout 8 docker inspect --format '{{.Name}}	{{.RestartCount}}' $ids 2>/dev/null || true
+  if [ "$code" = 0 ]; then
+    names=$(printf '%s\n' "$out" | head -n 300 | cut -f1)
+    [ -z "$names" ] || timeout 8 docker inspect --type container --format '{{.Name}}	{{.RestartCount}}	{{.State.StartedAt}}' $names 2>/dev/null || true
+  fi
 else
   echo @@nodocker
 fi
@@ -111,10 +113,12 @@ export interface ServerContainer {
 	/** Running, but started again long after it was created and the server booted. */
 	restartedRecently: boolean;
 	/**
-	 * Restarts Docker made by the restart policy; a manual `docker restart`
-	 * does not count. Null when it could not be read.
+	 * Restarts made by the restart policy. A manual start or restart, a
+	 * daemon restart and a reboot set it back to 0. Null when not read.
 	 */
 	restartCount: number | null;
+	/** When Docker last started it; null when not read. */
+	startedAt: string | null;
 }
 
 export function isContainerFailing(item: ServerContainer): boolean {
@@ -259,18 +263,24 @@ function containerFrom(
 			state === "running" &&
 			restartedRecently(status, createdAgo, hostUptimeSeconds),
 		restartCount: null,
+		startedAt: null,
 	};
 }
 
-function restartCounts(lines: string[] | undefined): Map<string, number> {
-	const counts = new Map<string, number>();
+function restartInfo(
+	lines: string[] | undefined,
+): Map<string, { restartCount: number; startedAt: string | null }> {
+	const info = new Map<string, { restartCount: number; startedAt: string | null }>();
 	for (const line of lines ?? []) {
-		const [name, count] = line.split("\t");
+		const [name, count, startedAt] = line.split("\t");
 		if (name && count && /^\d+$/.test(count)) {
-			counts.set(name.replace(/^\//, ""), Number(count));
+			info.set(name.replace(/^\//, ""), {
+				restartCount: Number(count),
+				startedAt: startedAt || null,
+			});
 		}
 	}
-	return counts;
+	return info;
 }
 
 function parseContainers(
@@ -297,17 +307,19 @@ function parseContainers(
 			? { state: "denied", message }
 			: { state: "unavailable", message };
 	}
-	const counts = restartCounts(parts.get("dockerrestarts"));
+	const restarts = restartInfo(parts.get("dockerrestarts"));
 	return {
 		state: "ok",
 		items: lines
 			.map((line) => containerFrom(line, hostUptimeSeconds))
 			.filter((item): item is ServerContainer => item !== null)
 			.map((item) => {
-				const restartCount = counts.get(item.name) ?? null;
+				const known = restarts.get(item.name);
+				const restartCount = known?.restartCount ?? null;
 				return {
 					...item,
 					restartCount,
+					startedAt: known?.startedAt ?? null,
 					restartedRecently: item.restartedRecently && restartCount !== 0,
 				};
 			}),

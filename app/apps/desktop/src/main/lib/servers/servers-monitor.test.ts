@@ -33,6 +33,7 @@ function ok(running: boolean): ServerReadResult {
 						status: "",
 						restartedRecently: false,
 						restartCount: null,
+						startedAt: null,
 					},
 				],
 			},

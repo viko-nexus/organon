@@ -39,6 +39,7 @@ describe("readingFacts", () => {
 			status: "Up 3 weeks (healthy)",
 			restartedRecently: false,
 			restartCount: null,
+			startedAt: null,
 		};
 		expect(
 			readingFacts({

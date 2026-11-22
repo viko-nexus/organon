@@ -48,6 +48,9 @@ interface ContainerSnapshot {
 	running: boolean;
 	failing: boolean;
 	restartCount: number | null;
+	startedAt: string | null;
+	/** Readings in a row at which the container had started again. */
+	startsInRow: number;
 	/** Readings in a row without a failure while still counted as failing. */
 	calm: number;
 }
@@ -124,14 +127,26 @@ export function serverAlerts(
 		const next = new Map<string, ContainerSnapshot>();
 		for (const item of containers.items) {
 			const before = containerMap?.get(item.name);
+			const live = item.state === "running" || item.state === "restarting";
 			const restartedSince =
+				live &&
 				item.restartCount !== null &&
 				before?.restartCount != null &&
 				item.restartCount > before.restartCount;
-			const failingNow = isContainerFailing(item) || restartedSince;
+			const startedAgain =
+				item.startedAt !== null &&
+				before?.startedAt != null &&
+				item.startedAt !== before.startedAt;
+			const startsInRow = startedAgain ? (before?.startsInRow ?? 0) + 1 : 0;
+			const failingNow =
+				isContainerFailing(item) ||
+				restartedSince ||
+				(live && startsInRow >= 2);
 			let failing = failingNow;
 			let calm = 0;
 			const running = item.state === "running";
+			const countUnknown =
+				item.restartCount === null && before?.restartCount != null;
 			if (before) {
 				if (failingNow && !before.failing) {
 					alerts.push({
@@ -139,6 +154,9 @@ export function serverAlerts(
 						name: item.name,
 						detail: item.health === "unhealthy" ? "unhealthy" : "restarting",
 					});
+				} else if (!failingNow && before.failing && countUnknown) {
+					calm = before.calm;
+					failing = true;
 				} else if (!failingNow && before.failing) {
 					calm = before.calm + 1;
 					if (calm >= CONTAINER_CLEAR_READINGS) {
@@ -163,7 +181,9 @@ export function serverAlerts(
 				running,
 				failing,
 				calm,
-				restartCount: item.restartCount,
+				restartCount: item.restartCount ?? before?.restartCount ?? null,
+				startedAt: item.startedAt ?? before?.startedAt ?? null,
+				startsInRow,
 			});
 		}
 		containerMap = next;

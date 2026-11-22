@@ -213,6 +213,7 @@ describe("containers in a reading", () => {
 					status: "Up 3 weeks (healthy)",
 					restartedRecently: false,
 					restartCount: null,
+					startedAt: null,
 				},
 				{
 					name: "worker",
@@ -223,6 +224,7 @@ describe("containers in a reading", () => {
 					status: "Up 2 days (unhealthy)",
 					restartedRecently: false,
 					restartCount: null,
+					startedAt: null,
 				},
 				{
 					name: "web",
@@ -233,6 +235,7 @@ describe("containers in a reading", () => {
 					status: "Up 5 hours",
 					restartedRecently: false,
 					restartCount: null,
+					startedAt: null,
 				},
 				{
 					name: "migrate",
@@ -243,6 +246,7 @@ describe("containers in a reading", () => {
 					status: "Exited (0) 2 weeks ago",
 					restartedRecently: false,
 					restartCount: null,
+					startedAt: null,
 				},
 				{
 					name: "cron",
@@ -253,6 +257,7 @@ describe("containers in a reading", () => {
 					status: "Exited (137) 3 days ago",
 					restartedRecently: false,
 					restartCount: null,
+					startedAt: null,
 				},
 				{
 					name: "queue",
@@ -263,6 +268,7 @@ describe("containers in a reading", () => {
 					status: "Restarting (1) 4 seconds ago",
 					restartedRecently: false,
 					restartCount: null,
+					startedAt: null,
 				},
 				{
 					name: "boot",
@@ -273,6 +279,7 @@ describe("containers in a reading", () => {
 					status: "Up About a minute (health: starting)",
 					restartedRecently: false,
 					restartCount: null,
+					startedAt: null,
 				},
 			],
 		});
@@ -318,9 +325,9 @@ describe("containers in a reading", () => {
 					"@@dockerexit",
 					"0",
 					"@@dockerrestarts",
-					"/api\t0",
-					"/ls\t41",
-					"/old\t3",
+					"/api\t0\t2026-11-22T10:00:00.1Z",
+					"/ls\t41\t2026-11-22T10:01:00.2Z",
+					"/old\t3\t2026-11-20T10:00:00.3Z",
 				].join("\n"),
 			),
 		).containers;
@@ -329,12 +336,13 @@ describe("containers in a reading", () => {
 			items.items.map((item) => [
 				item.name,
 				item.restartCount,
+				item.startedAt,
 				item.restartedRecently,
 			]),
 		).toEqual([
-			["api", 0, false],
-			["ls", 41, true],
-			["old", 3, false],
+			["api", 0, "2026-11-22T10:00:00.1Z", false],
+			["ls", 41, "2026-11-22T10:01:00.2Z", true],
+			["old", 3, "2026-11-20T10:00:00.3Z", false],
 		]);
 	});
 
@@ -346,15 +354,15 @@ describe("containers in a reading", () => {
 			});
 			for (const [ids, inspectExit] of [
 				["", 0],
-				["abc123", 1],
+				["api\\tacme/api\\tUp 1 day\\t2 days ago\\n", 1],
 			] as const) {
 				writeFileSync(
 					join(bin, "docker"),
-					`#!/bin/sh\ncase "$1 $2" in\n"ps -aq") printf '%s' "${ids}" ;;\n"ps -a") echo "api\tacme/api\tUp 1 day\t2 days ago" ;;\ninspect*) exit ${inspectExit} ;;\nesac\n`,
+					`#!/bin/sh\ncase "$1 $2" in\n"ps -a") printf "${ids}" ;;\ninspect*) exit ${inspectExit} ;;\nesac\n`,
 					{ mode: 0o755 },
 				);
 				const result = spawnSync("sh", ["-s"], {
-					input: SERVER_READING_SCRIPT,
+					input: SERVER_READING_SCRIPT.replace("sleep 1", ""),
 					env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
 					encoding: "utf8",
 				});
@@ -385,6 +393,7 @@ describe("containers in a reading", () => {
 			status: "Up 3 weeks",
 			restartedRecently: false,
 			restartCount: null,
+			startedAt: null,
 		} as const;
 		expect(isContainerFailing(base)).toBe(false);
 		expect(isContainerFailing({ ...base, health: "starting" })).toBe(false);
