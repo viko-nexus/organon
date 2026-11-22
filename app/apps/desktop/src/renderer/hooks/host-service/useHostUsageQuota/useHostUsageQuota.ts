@@ -10,6 +10,19 @@ export type UsageQuotaWindow = UsageAccount["windows"][number];
 
 export const HOST_USAGE_QUOTA_QUERY_KEY = ["host-usage-quota"] as const;
 const USAGE_REFETCH_INTERVAL_MS = 5 * 60_000;
+/** While Antigravity waits for a renewed token, ask again sooner; the host
+ * reads only Antigravity again, so the other providers' limits are kept. */
+const LAPSED_AGY_REFETCH_MS = 60_000;
+
+function refetchIntervalFor(accounts: UsageAccount[] | undefined): number {
+	return accounts?.some(
+		(account) =>
+			account.agent === "agy" &&
+			(account.status === "token_stale" || account.status === "token_expired"),
+	)
+		? LAPSED_AGY_REFETCH_MS
+		: USAGE_REFETCH_INTERVAL_MS;
+}
 const USAGE_CACHE_MS = 24 * 60 * 60_000;
 
 /**
@@ -29,7 +42,7 @@ export function useHostUsageQuota(hostUrl: string | null) {
 			if (!hostUrl) return [] as UsageAccount[];
 			return getHostServiceClientByUrl(hostUrl).usage.quota.query();
 		},
-		refetchInterval: USAGE_REFETCH_INTERVAL_MS,
+		refetchInterval: (query) => refetchIntervalFor(query.state.data),
 		staleTime: USAGE_REFETCH_INTERVAL_MS,
 		// Keep the last accounts visible when returning after a long absence.
 		gcTime: USAGE_CACHE_MS,

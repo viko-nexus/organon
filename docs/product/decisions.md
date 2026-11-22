@@ -1099,3 +1099,13 @@ seperti codex atau claude?".
   where two links from a Messages page opened as header tabs, the page's webview hid behind them
   and came back, a closed tab went back to the page, the panel mode still worked, and the
   Antigravity card read "Refreshes when Antigravity next runs".
+- **Follow-up (same day):** after a chat with Antigravity renewed its token, the card kept "Refreshes
+  when Antigravity next runs" for up to ten minutes: the host caches every provider's quota for
+  5 minutes and the page asked every 5 minutes. Now, while the cached Antigravity account is
+  lapsed, the host reads Antigravity alone again at most every 30 s (a Keychain read, and the quota
+  call only once the token is live), and the page asks every minute. Claude and the others keep
+  the 5-minute cache, so Anthropic's endpoint is not polled more often.
+- **Gemini has no ring because Google sends none:** with a live token,
+  `retrieveUserQuotaSummary` answered with one group only, "Claude and GPT models" (`3p-weekly`).
+  No Gemini bucket came back for this account, so Organon has no Gemini number to show.
+
