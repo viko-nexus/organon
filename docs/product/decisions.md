@@ -49,6 +49,9 @@ Details and the names we rejected: [naming.md](naming.md).
 
 ## D-06 · 2026-11-17 · Stay in TypeScript, no Rust rewrite
 
+Relaxed by D-55 (2026-11-22): Organon itself stays TypeScript, and a separate Rust + TypeScript
+rebuild may be built beside it.
+
 - The codebase is about 33.6 MB of TypeScript
   ([languages API](https://api.github.com/repos/paradevai/paradev/languages)).
 - The shell is not what is heavy. Measured with `ps` on this laptop on 2026-11-17: the Paradev app
@@ -1154,3 +1157,25 @@ Organon masih counted yg lama".
   focus between a page and a web view inside Organon does not count as a return.
 - **Not changed:** the badge of a sleeping service is not hidden or dimmed; a service in Manual
   mode never wakes on its own.
+
+## D-55 · 2026-11-22 · A Rust + TypeScript rebuild may be built beside Organon
+
+Asked for by the owner: "aturan 7 di agents.md di longgarkan, kita ga memindahkan tp membuat yg
+sama dgn rust" and "kita bukan memindahkan tp buat sama persis dgn rust + typescript (atau
+react-vite TS)".
+
+- **Change:** hard rule 7 in `AGENTS.md` no longer forbids Rust. A second app with a Rust core and
+  a React + Vite TypeScript UI may be built to match Organon feature for feature.
+- **Not changed:** Organon is not migrated. `app/` stays TypeScript and Organon stays the app in
+  use until the rebuild matches it. Hard rules 1 to 6 apply to the rebuild: no Paradev servers or
+  branding, the MIT notice kept for copied code, private, and its own app id, URL protocol, data
+  folder and ports.
+- **Still true from D-06:** the agents, not the shell, use most of the memory, and a Rust shell
+  still needs a web engine. On macOS Tauri uses WebKit, not Chromium
+  ([webview versions](https://v2.tauri.app/reference/webview-versions/)), so the browser pane's
+  DevTools Protocol control and Chrome extensions have no equivalent there.
+- **Evidence:** [research/rust-rebuild-analysis.md](../research/rust-rebuild-analysis.md), with a
+  `rust-anything analyze` run on `app/` at `0233ef1` and the vendor docs it cites.
+- **Next:** nothing is built until the owner answers the open questions in that analysis; then
+  the spikes it lists come first.
+
