@@ -29,17 +29,24 @@ process list (`ps`) only while the level is not normal.
 | critical for 20 s | Pauses (SIGSTOP) the heaviest agent process of at least 1 GB, one at a time, 30 s apart. Notifies. |
 | normal for 30 s | Resumes (SIGCONT) every process it paused, ends the automation hold, and says so. |
 
-An **agent process** runs below a direct child of an Organon host service or terminal daemon: a
-chat agent's tool run, or a command started from an Organon terminal's shell. The guard never
-pauses Organon's own processes (desktop, host service, terminal daemon), their direct children
-(chat agents, terminal shells), or any process outside Organon. For a heavy process outside Organon (for example `tsc` from VS Code) it only notifies.
+An **agent process** is at depth 3 or more below an Organon host service or terminal daemon: a chat
+agent's tool run (host → adapter → agent → tool) or a child of a terminal command (daemon → shell →
+command → child). The guard never pauses Organon's own processes, the chat agent or adapter, a
+terminal shell, or a shell's own job: pausing that would hand the terminal back to the shell and
+leave the job in the background. A root counts only while it runs Organon's own executable, so a
+stale manifest pid reused by another app is ignored. For a heavy process outside Organon (for
+example `tsc` from VS Code) the guard only names it.
 
 ## The owner stays in control
 
-- A banner on the dashboard lists paused processes with **Resume** and **Stop** (SIGTERM).
+- A notice lists paused processes with **Resume** and **Stop** (SIGTERM).
 - A process the owner resumed by hand is not paused again for 10 minutes.
 - Settings › General › "Resource guard" turns the whole guard off; turning it off resumes what it
   paused and ends the hold. It is on by default.
+- Each paused process is written to `resource-guard-paused.json` in the app home with its start
+  time and name. If Organon quits, crashes or is killed, the next launch resumes every one that is
+  still the same process. No signal is sent to a pid whose start time or name changed.
+- One notification per episode: low memory, then critical once, then back to normal.
 
 ## Limits
 
@@ -49,6 +56,10 @@ pauses Organon's own processes (desktop, host service, terminal daemon), their d
 - macOS reports pressure late on a fast spike. The guard acts within 5 to 25 seconds; a process
   that grows faster than that can still reach critical first.
 - Linux and Windows: the guard does nothing (no pressure level is read there yet).
+- A process macOS has swapped out shows a small footprint and is not paused: it is not using RAM.
+- A Messages account in Saver mode can wake again on its own schedule while memory stays low.
+- If the Mac sleeps during a hold, a run that fell due before the sleep can start late instead of
+  counting as missed.
 - Mail is not put to sleep: it is a light IMAP client in the main process with no web page to
   unload (option c named it; there is nothing in it to free).
 

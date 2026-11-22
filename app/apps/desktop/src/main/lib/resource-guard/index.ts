@@ -1,6 +1,9 @@
+import { execFile } from "node:child_process";
 import { EventEmitter } from "node:events";
+import { readFileSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { promisify } from "node:util";
 import { msg } from "@lingui/core/macro";
 import { i18n } from "@organon/i18n";
 import { app, Notification } from "electron";
@@ -20,12 +23,15 @@ import {
 	readMemoryPressure,
 	readRoots,
 } from "../resource-metrics/resource-journal";
-import { classifyProcesses } from "./guard-processes";
+import { agentPids, classifyProcesses } from "./guard-processes";
 import {
 	createResourceGuard,
 	type GuardSignal,
+	type PausedRecord,
 	type ResourceGuardView,
 } from "./resource-guard";
+
+const execFileAsync = promisify(execFile);
 
 const CHECK_INTERVAL_MS = 5_000;
 const FOOTPRINT_CANDIDATES = 30;
@@ -40,10 +46,22 @@ interface Holdable {
 }
 
 let automations: Holdable | null = null;
+let automationsHeld = false;
 
 /** The automation scheduler the guard holds while memory is short. */
 export function guardAutomations(scheduler: Holdable): void {
 	automations = scheduler;
+	if (automationsHeld) scheduler.hold();
+}
+
+function holdAutomations(): void {
+	automationsHeld = true;
+	automations?.hold();
+}
+
+function releaseAutomations(): void {
+	automationsHeld = false;
+	automations?.release();
 }
 
 const LEVELS = new Set<PressureLevel>(["normal", "warn", "critical"]);
@@ -68,25 +86,65 @@ async function readLevel(): Promise<PressureLevel | null> {
 
 async function readProcesses(): Promise<GuardProcess[]> {
 	const snapshot = await captureProcessSnapshot();
-	const roots = await readRoots();
+	const found = await readRoots();
+	const roots = {
+		desktopPid: process.pid,
+		hostServicePids: found.hostServicePids.map(({ pid }) => pid),
+		ptyDaemonPids: found.ptyDaemonPids.map(({ pid }) => pid),
+	};
+	// Under pressure macOS compresses memory, so RSS alone can miss a big process.
 	const heaviest = [...snapshot.byPid.values()]
 		.sort((a, b) => b.memory - a.memory)
 		.slice(0, FOOTPRINT_CANDIDATES)
 		.map((info) => info.pid);
-	enrichWithPhysFootprint(snapshot, heaviest);
-	return classifyProcesses(snapshot, {
-		desktopPid: process.pid,
-		hostServicePids: roots.hostServicePids.map(({ pid }) => pid),
-		ptyDaemonPids: roots.ptyDaemonPids.map(({ pid }) => pid),
-	});
+	enrichWithPhysFootprint(snapshot, [
+		...new Set([...heaviest, ...agentPids(snapshot, roots)]),
+	]);
+	return classifyProcesses(snapshot, roots);
 }
 
-function signal(pid: number, name: GuardSignal): boolean {
+function signal(pid: number, name: GuardSignal): void {
 	try {
 		process.kill(pid, name);
-		return true;
 	} catch {
-		return false;
+		// The process ended on its own.
+	}
+}
+
+async function identify(pid: number): Promise<string | null> {
+	const { stdout } = await execFileAsync(
+		"ps",
+		["-o", "lstart=,comm=", "-p", String(pid)],
+		{
+			timeout: 5_000,
+		},
+	).catch(() => ({ stdout: "" }));
+	return stdout.trim() || null;
+}
+
+const PAUSED_PATH = join(ORGANON_HOME_DIR, "resource-guard-paused.json");
+
+function loadPaused(): PausedRecord[] {
+	try {
+		const records: unknown = JSON.parse(readFileSync(PAUSED_PATH, "utf8"));
+		return Array.isArray(records)
+			? records.filter(
+					(record): record is PausedRecord =>
+						Number.isInteger(record?.pid) &&
+						record.pid > 0 &&
+						typeof record?.identity === "string",
+				)
+			: [];
+	} catch {
+		return [];
+	}
+}
+
+function savePaused(records: PausedRecord[]): void {
+	try {
+		writeFileSync(PAUSED_PATH, JSON.stringify(records), { mode: 0o600 });
+	} catch (error) {
+		console.warn("[resource-guard] could not save paused processes:", error);
 	}
 }
 
@@ -156,15 +214,25 @@ export const resourceGuard = createResourceGuard({
 	enabled: () => appState.data.resourceGuardState.enabled,
 	readLevel,
 	readProcesses,
+	identify,
 	signal,
+	loadPaused,
+	savePaused,
 	sleepMessages: () => messagesEvents.emit("event", { type: "pressure" }),
-	holdAutomations: () => automations?.hold(),
-	releaseAutomations: () => automations?.release(),
+	holdAutomations,
+	releaseAutomations,
 	notify,
 	onState: (view: ResourceGuardView) => resourceGuardEvents.emit("state", view),
 });
 
 export function initResourceGuard(): void {
-	resourceGuard.start(CHECK_INTERVAL_MS);
-	app.on("before-quit", () => resourceGuard.stopTimer());
+	void resourceGuard
+		.recover()
+		.catch((error: unknown) => {
+			console.warn("[resource-guard] could not resume earlier pauses:", error);
+		})
+		.then(() => resourceGuard.start(CHECK_INTERVAL_MS));
+	app.on("will-quit", () => {
+		void resourceGuard.stop();
+	});
 }

@@ -27,6 +27,9 @@ export interface GuardState {
 	/** Processes the owner resumed by hand, with the time. */
 	spared: Record<number, number>;
 	holding: boolean;
+	/** Low memory was reported and has not cleared yet. */
+	episode: boolean;
+	criticalReported: boolean;
 }
 
 export type GuardAction =
@@ -56,6 +59,8 @@ function initialState(at: number): GuardState {
 		lastPauseAt: null,
 		spared: {},
 		holding: false,
+		episode: false,
+		criticalReported: false,
 	};
 }
 
@@ -97,13 +102,17 @@ export function guardStep(
 				state.holding = true;
 			}
 		}
-		const escalating = before.level === "warn" && reading.level === "critical";
-		if (before.level === "normal" || escalating) {
+		const report =
+			!state.episode ||
+			(reading.level === "critical" && !state.criticalReported);
+		if (report) {
 			actions.push({
 				kind: "pressure",
 				level: reading.level,
 				heaviest: heaviestOf(reading.processes),
 			});
+			state.episode = true;
+			state.criticalReported ||= reading.level === "critical";
 		}
 	}
 
@@ -148,6 +157,8 @@ export function guardStep(
 		state.paused = [];
 		state.lastPauseAt = null;
 		state.holding = false;
+		state.episode = false;
+		state.criticalReported = false;
 	}
 
 	return { state, actions };

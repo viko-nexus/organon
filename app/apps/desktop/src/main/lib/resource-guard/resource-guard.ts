@@ -17,13 +17,23 @@ export interface ResourceGuardView {
 	paused: PausedProcess[];
 }
 
+/** A paused process, kept on disk so a later launch can resume it. */
+export interface PausedRecord {
+	pid: number;
+	/** Start time and name, so a reused pid is never signalled. */
+	identity: string;
+}
+
 export interface ResourceGuardDeps {
 	enabled: () => boolean;
 	/** Null where the platform gives no pressure level. */
 	readLevel: () => Promise<PressureLevel | null>;
 	readProcesses: () => Promise<GuardProcess[]>;
-	/** False when the process is gone. */
-	signal: (pid: number, signal: GuardSignal) => boolean;
+	/** Null when the process is gone. */
+	identify: (pid: number) => Promise<string | null>;
+	signal: (pid: number, signal: GuardSignal) => void;
+	loadPaused: () => PausedRecord[];
+	savePaused: (records: PausedRecord[]) => void;
 	sleepMessages: () => void;
 	holdAutomations: () => void;
 	releaseAutomations: () => void;
@@ -40,8 +50,10 @@ export interface ResourceGuardDeps {
 export function createResourceGuard(deps: ResourceGuardDeps) {
 	const now = deps.now ?? Date.now;
 	let state: GuardState | undefined;
+	const identities = new Map<number, string>();
 	let timer: ReturnType<typeof setInterval> | null = null;
 	let checking = false;
+	let stopped = false;
 
 	const view = (): ResourceGuardView => ({
 		enabled: deps.enabled(),
@@ -49,15 +61,49 @@ export function createResourceGuard(deps: ResourceGuardDeps) {
 		paused: state?.paused ?? [],
 	});
 	const publish = () => deps.onState(view());
+	const save = () =>
+		deps.savePaused(
+			[...identities].map(([pid, identity]) => ({ pid, identity })),
+		);
 
-	const letGo = () => {
+	const forget = (pid: number) => {
+		identities.delete(pid);
+		if (state) state = forgetProcess(state, pid);
+	};
+
+	/** Signals `pid` only while it is still the process that was paused. */
+	const signalSame = async (pid: number, signal: GuardSignal) => {
+		const expected = identities.get(pid);
+		if (expected === undefined || (await deps.identify(pid)) !== expected) {
+			return false;
+		}
+		deps.signal(pid, signal);
+		return true;
+	};
+
+	const resumeAll = async () => {
+		for (const pid of [...identities.keys()]) {
+			await signalSame(pid, "SIGCONT");
+			identities.delete(pid);
+		}
+		save();
+	};
+
+	const letGo = async () => {
 		if (!state) return;
-		for (const process of state.paused) deps.signal(process.pid, "SIGCONT");
-		if (state.holding) deps.releaseAutomations();
+		const holding = state.holding;
+		await resumeAll();
+		if (holding) deps.releaseAutomations();
 		state = undefined;
 	};
 
-	const apply = (actions: GuardAction[]) => {
+	const dropGone = async () => {
+		for (const [pid, identity] of [...identities]) {
+			if ((await deps.identify(pid)) !== identity) forget(pid);
+		}
+	};
+
+	const apply = async (actions: GuardAction[]) => {
 		for (const action of actions) {
 			switch (action.kind) {
 				case "sleep_messages":
@@ -69,15 +115,21 @@ export function createResourceGuard(deps: ResourceGuardDeps) {
 				case "release_automations":
 					deps.releaseAutomations();
 					break;
-				case "pause":
-					if (!deps.signal(action.process.pid, "SIGSTOP")) {
-						if (state) state = forgetProcess(state, action.process.pid);
-						continue;
+				case "pause": {
+					const { pid } = action.process;
+					const identity = await deps.identify(pid);
+					if (!identity) {
+						forget(pid);
+						break;
 					}
+					identities.set(pid, identity);
+					save();
+					deps.signal(pid, "SIGSTOP");
 					deps.notify(action);
 					break;
+				}
 				case "resume":
-					for (const pid of action.pids) deps.signal(pid, "SIGCONT");
+					await resumeAll();
 					break;
 				case "pressure":
 				case "recovered":
@@ -88,12 +140,12 @@ export function createResourceGuard(deps: ResourceGuardDeps) {
 	};
 
 	const check = async (): Promise<void> => {
-		if (checking) return;
+		if (checking || stopped) return;
 		checking = true;
 		try {
 			if (!deps.enabled()) {
 				if (state) {
-					letGo();
+					await letGo();
 					publish();
 				}
 				return;
@@ -101,9 +153,11 @@ export function createResourceGuard(deps: ResourceGuardDeps) {
 			const level = await deps.readLevel();
 			if (!level) return;
 			const processes = level === "normal" ? [] : await deps.readProcesses();
+			await dropGone();
+			if (!deps.enabled() || stopped) return;
 			const step = guardStep(state, { at: now(), level, processes });
 			state = step.state;
-			apply(step.actions);
+			await apply(step.actions);
 			if (step.actions.length > 0 || level !== "normal") publish();
 		} finally {
 			checking = false;
@@ -113,8 +167,18 @@ export function createResourceGuard(deps: ResourceGuardDeps) {
 	return {
 		check,
 		view,
+		/** Resumes what an earlier run paused and did not get to resume. */
+		async recover(): Promise<void> {
+			for (const record of deps.loadPaused()) {
+				if ((await deps.identify(record.pid)) === record.identity) {
+					deps.signal(record.pid, "SIGCONT");
+				}
+			}
+			deps.savePaused([]);
+		},
 		start(intervalMs: number): void {
 			if (timer) return;
+			stopped = false;
 			timer = setInterval(() => {
 				void check().catch((error: unknown) => {
 					console.warn("[resource-guard] check failed:", error);
@@ -122,27 +186,33 @@ export function createResourceGuard(deps: ResourceGuardDeps) {
 			}, intervalMs);
 			timer.unref?.();
 		},
-		stopTimer(): void {
+		async stop(): Promise<void> {
+			stopped = true;
 			if (timer) clearInterval(timer);
 			timer = null;
-			letGo();
+			await letGo();
 		},
 		/** The owner resumed a paused process; it is not paused again for a while. */
-		resume(pid: number): boolean {
+		async resumeProcess(pid: number): Promise<boolean> {
 			if (!state?.paused.some((process) => process.pid === pid)) return false;
-			deps.signal(pid, "SIGCONT");
-			state = spareProcess(state, pid, now());
+			const done = await signalSame(pid, "SIGCONT");
+			identities.delete(pid);
+			save();
+			state = done
+				? spareProcess(state, pid, now())
+				: forgetProcess(state, pid);
 			publish();
-			return true;
+			return done;
 		},
 		/** The owner stopped a paused process. */
-		stop(pid: number): boolean {
+		async stopProcess(pid: number): Promise<boolean> {
 			if (!state?.paused.some((process) => process.pid === pid)) return false;
-			deps.signal(pid, "SIGTERM");
-			deps.signal(pid, "SIGCONT");
-			state = forgetProcess(state, pid);
+			const done = await signalSame(pid, "SIGTERM");
+			if (done) deps.signal(pid, "SIGCONT");
+			forget(pid);
+			save();
 			publish();
-			return true;
+			return done;
 		},
 	};
 }

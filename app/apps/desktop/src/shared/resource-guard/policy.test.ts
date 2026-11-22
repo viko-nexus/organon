@@ -136,4 +136,33 @@ describe("guardStep", () => {
 		expect(later.actions[1]).toEqual([]);
 		expect(later.actions[2]).toEqual([{ kind: "pause", process: tsc }]);
 	});
+
+	test("notifies once per episode, even when the level flaps", () => {
+		const { actions } = run([
+			at(0, "warn"),
+			at(10, "normal"),
+			at(15, "warn"),
+			at(20, "critical"),
+			at(25, "warn"),
+			at(30, "critical"),
+			at(35, "normal"),
+			at(70, "normal"),
+			at(75, "warn"),
+		]);
+		const notices = actions.map((step) =>
+			step.flatMap((action) => (action.kind === "pressure" ? [action.level] : [])),
+		);
+		expect(notices).toEqual([
+			["warn"],
+			[],
+			[],
+			["critical"],
+			[],
+			[],
+			[],
+			[],
+			["warn"],
+		]);
+		expect(actions[2]).toEqual([{ kind: "sleep_messages" }]);
+	});
 });

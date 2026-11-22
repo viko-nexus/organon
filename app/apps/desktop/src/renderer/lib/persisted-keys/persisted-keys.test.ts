@@ -36,7 +36,7 @@ describe("sweepDeadPersistedKeys", () => {
 			"v2-section-local-meta": "{}",
 			"v2-workspace-local-state-org-a": "{}",
 			"prompt-history": "[]",
-			ph_project_posthog: "{}",
+			ph_phc_project_posthog: "{}",
 			outlit_session: "{}",
 		});
 
@@ -50,7 +50,7 @@ describe("sweepDeadPersistedKeys", () => {
 		expect(storage.getItem("v2-section-local-meta")).toBeNull();
 		expect(storage.getItem("v2-workspace-local-state-org-a")).toBe("{}");
 		expect(storage.getItem("prompt-history")).toBe("[]");
-		expect(storage.getItem("ph_project_posthog")).toBeNull();
+		expect(storage.getItem("ph_phc_project_posthog")).toBeNull();
 		expect(storage.getItem("outlit_session")).toBeNull();
 	});
 

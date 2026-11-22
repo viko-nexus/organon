@@ -27,11 +27,11 @@ export const createResourceGuardRouter = () =>
 
 		resume: publicProcedure
 			.input(pidInput)
-			.mutation(({ input }) => resourceGuard.resume(input.pid)),
+			.mutation(({ input }) => resourceGuard.resumeProcess(input.pid)),
 
 		stop: publicProcedure
 			.input(pidInput)
-			.mutation(({ input }) => resourceGuard.stop(input.pid)),
+			.mutation(({ input }) => resourceGuard.stopProcess(input.pid)),
 
 		events: publicProcedure.subscription(() =>
 			observable<ResourceGuardView>((emit) => {
