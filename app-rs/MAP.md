@@ -15,10 +15,11 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 5 | `host.info` | | moves with the API client: it asks the API for the organization |
 | 1 | `config` (reads) | | open |
 | 1a | `workspace` (reads) | `get`, `repositories`, `list` | done 2026-11-22, replay 15/15 |
-| 1c | `workspace.gitStatus` | | open, with the `git` reads |
+| 1c | `workspace.gitStatus` | `gitStatus` | done 2026-11-23, replay 7/7 |
 | 1b | `filesystem` (reads) | `listDirectory`, `readFile`, `getMetadata`, `statPath`, `browseHost` | done 2026-11-22, replay 44/44 |
 | 1d | `filesystem` (search) | | open: `resolveFileReference`, `searchFiles`, `searchContent` |
-| 1c | `git` (reads) | | open |
+| 1c | `git` (reads) | `listBranches`, `getBaseBranch`, `listCommits`, `getCommitFiles` | done 2026-11-23, replay 23/23 |
+| 1c | `git` (reads, rest) | | open: `getStatus`, `getDiffStatsByWorkspaces`, `getDiff`, `readDiffSideFile`, `getDiffBulk`, `getDiffPatch`, `getBranchSyncStatus` |
 | 1a | `tagFolders` (reads) | `list` | done 2026-11-22, replay 4/4 |
 | 4 | `ports.getAll`, `pageWatch.getAll` | | move with the port scanner and page watch: their state lives in the original |
 | 5 | `issues.getContent` | | moves with the GitHub and tracker calls |
