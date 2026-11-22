@@ -19,7 +19,9 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 1b | `filesystem` (reads) | `listDirectory`, `readFile`, `getMetadata`, `statPath`, `browseHost` | done 2026-11-22, replay 44/44 |
 | 1d | `filesystem` (search) | | open: `resolveFileReference`, `searchFiles`, `searchContent` |
 | 1c | `git` (reads) | `listBranches`, `getBaseBranch`, `listCommits`, `getCommitFiles` | done 2026-11-23, replay 23/23 |
-| 1c | `git` (reads, rest) | | open: `getStatus`, `getDiffStatsByWorkspaces`, `getDiff`, `readDiffSideFile`, `getDiffBulk`, `getDiffPatch`, `getBranchSyncStatus` |
+| 1c | `git` (reads, part 2) | `getBranchSyncStatus`, `getDiff` | done 2026-11-23, replay 23/23 |
+| 1c | `git` (reads, part 3) | | open: `readDiffSideFile`, `getDiffBulk`, `getDiffPatch` |
+| 4 | `git.getStatus`, `git.getDiffStatsByWorkspaces` | | move with the event bus: each status read can start a base-ref fetch that ends in a `git:changed` broadcast from the original |
 | 1a | `tagFolders` (reads) | `list` | done 2026-11-22, replay 4/4 |
 | 4 | `ports.getAll`, `pageWatch.getAll` | | move with the port scanner and page watch: their state lives in the original |
 | 5 | `issues.getContent` | | moves with the GitHub and tracker calls |

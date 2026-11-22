@@ -250,6 +250,16 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             timeout_ms: Some(15_000),
             run: |ctx, call, _| Box::pin(git::get_commit_files(ctx, call)),
         }),
+        "git.getBranchSyncStatus" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(30_000),
+            run: |ctx, call, _| Box::pin(git::get_branch_sync_status(ctx, call)),
+        }),
+        "git.getDiff" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(30_000),
+            run: |ctx, call, _| Box::pin(git::get_diff(ctx, call)),
+        }),
         "tagFolders.list" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: None,
