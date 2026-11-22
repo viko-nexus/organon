@@ -108,7 +108,8 @@
 		{
 			"includes": [
 				"apps/desktop/src/renderer/**",
-				"!apps/desktop/src/renderer/components/RendererLayout/renderer-safety.test.ts"
+				"!apps/desktop/src/renderer/components/RendererLayout/renderer-safety.test.ts",
+				"!apps/desktop/src/renderer/routes/_authenticated/settings/utils/settingsSections/hidden-links.test.ts"
 			],
 			"linter": {
 				"rules": {

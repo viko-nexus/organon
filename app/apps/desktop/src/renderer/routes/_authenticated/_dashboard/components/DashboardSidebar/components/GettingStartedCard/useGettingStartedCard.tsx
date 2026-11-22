@@ -11,7 +11,7 @@ import { GETTING_STARTED_STEPS } from "./constants";
 
 export function useGettingStartedCard(): SidebarCardEntry | null {
 	const { t } = useLingui();
-	const { tried, dismissed, dismiss, hasCompleted, complete } =
+	const { dismissed, dismiss, hasCompleted, complete } =
 		useGettingStartedStore();
 	const navigate = useNavigate();
 	const { gateFeature, hasAccess, isReady } = usePaywall();
@@ -24,8 +24,7 @@ export function useGettingStartedCard(): SidebarCardEntry | null {
 	const { data: automations } = cloudTrpc.automation.list.useQuery(undefined, {
 		enabled: visible,
 	});
-	const completed =
-		(tried & 1) | (remoteEnabled ? 2 : 0) | (automations?.length ? 4 : 0);
+	const completed = (remoteEnabled ? 2 : 0) | (automations?.length ? 4 : 0);
 	const allCompleted = GETTING_STARTED_STEPS.every(
 		(step) => (completed & (1 << step.progressIndex)) !== 0,
 	);

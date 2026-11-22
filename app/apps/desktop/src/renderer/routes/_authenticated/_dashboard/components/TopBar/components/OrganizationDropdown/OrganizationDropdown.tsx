@@ -16,7 +16,6 @@ import {
 import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { FiUsers } from "react-icons/fi";
 import {
 	HiCheck,
 	HiChevronUpDown,
@@ -201,15 +200,6 @@ export function OrganizationDropdown({
 						</>
 					)}
 
-					{/* Organization */}
-					<DropdownMenuItem
-						onSelect={() => navigate({ to: "/settings/organization" })}
-					>
-						<FiUsers className="h-4 w-4" />
-						<span>
-							<Trans>Manage members</Trans>
-						</span>
-					</DropdownMenuItem>
 					{organizations && organizations.length > 0 && (
 						<DropdownMenuSub>
 							<DropdownMenuSubTrigger className="gap-2">

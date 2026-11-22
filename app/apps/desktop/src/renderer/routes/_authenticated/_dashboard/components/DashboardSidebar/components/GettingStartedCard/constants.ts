@@ -9,12 +9,6 @@ export const GETTING_STARTED_STEPS = [
 		to: "/settings/security",
 	},
 	{
-		progressIndex: 0,
-		label: msg({ message: "Use Organon on mobile" }),
-		feature: GATED_FEATURES.MOBILE_APP,
-		to: "/settings/mobile",
-	},
-	{
 		progressIndex: 2,
 		label: msg({ message: "Set up an automation" }),
 		feature: GATED_FEATURES.AUTOMATIONS,
