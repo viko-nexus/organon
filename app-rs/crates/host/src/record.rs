@@ -45,12 +45,14 @@ pub fn outcome_json(outcome: &Outcome) -> Value {
         Outcome::Result(Output::Value { json, meta }) => {
             json!({ "result": { "json": json, "meta": meta } })
         }
+        Outcome::Iterable(yields) => json!({ "iterable": yields }),
         Outcome::Error(shape, meta) if meta.is_empty() => json!({ "error": shape }),
         Outcome::Error(shape, meta) => json!({ "error": shape, "errorMeta": meta }),
     }
 }
 
-/// Calls one procedure as `httpBatchStreamLink` does and decodes the stream.
+/// Calls one procedure as `httpBatchStreamLink` does and decodes the stream. The HTTP status and
+/// content type are part of the outcome, so a failing server cannot match by accident.
 pub async fn call(
     client: &reqwest::Client,
     base: &str,
@@ -73,10 +75,19 @@ pub async fn call(
     if spec.auth {
         request = request.bearer_auth(secret);
     }
-    let text = request.send().await?.text().await?;
+    let response = request.send().await?;
+    let http = json!({
+        "status": response.status().as_u16(),
+        "contentType": response.headers().get("content-type").and_then(|v| v.to_str().ok()),
+    });
+    let text = response.text().await?;
     let outcomes = trpc::decode_stream(&text).map_err(|e| anyhow::anyhow!("{e}: {text}"))?;
     let outcome = outcomes.first().context("no outcome in the stream")?;
-    Ok(outcome_json(outcome))
+    let mut value = outcome_json(outcome);
+    if let Value::Object(map) = &mut value {
+        map.insert("http".into(), http);
+    }
+    Ok(value)
 }
 
 /// JSON pointers where `a` and `b` differ.
@@ -148,6 +159,13 @@ pub async fn replay(
         Some(path) => serde_json::from_str(&std::fs::read_to_string(path)?)?,
         None => Normalize::new(),
     };
+    if let Some(path) = normalize
+        .iter()
+        .find(|(_, pointers)| pointers.keys().any(|p| p.is_empty() || p == "/"))
+        .map(|(path, _)| path)
+    {
+        bail!("normalize for {path} skips the whole result; name the fields instead");
+    }
     let cases = read_lines::<Case>(cases)?;
     let mut matched = 0;
     for case in &cases {
@@ -165,11 +183,7 @@ pub async fn replay(
             .collect();
         let left: Vec<String> = differences(&case.outcome, &actual)
             .into_iter()
-            .filter(|d| {
-                !ignored
-                    .iter()
-                    .any(|i| d == i || d.starts_with(&format!("{i}/")))
-            })
+            .filter(|d| !skipped(d, &ignored, &case.outcome, &actual))
             .collect();
         if left.is_empty() {
             matched += 1;
@@ -188,9 +202,44 @@ pub async fn replay(
     Ok(matched)
 }
 
+/// A difference at a skipped pointer still counts when the kind of value changed: a number that
+/// became a string, or a field that appeared or went away.
+fn skipped(at: &str, ignored: &[String], expected: &Value, actual: &Value) -> bool {
+    let kind = |v: Option<&Value>| match v {
+        None => "missing",
+        Some(Value::Null) => "null",
+        Some(Value::Bool(_)) => "bool",
+        Some(Value::Number(_)) => "number",
+        Some(Value::String(_)) => "string",
+        Some(Value::Array(_)) => "array",
+        Some(Value::Object(_)) => "object",
+    };
+    ignored
+        .iter()
+        .any(|i| at == i || at.starts_with(&format!("{i}/")))
+        && kind(expected.pointer(at)) == kind(actual.pointer(at))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_skipped_pointer_still_catches_a_change_of_kind() {
+        let expected = json!({"result": {"json": {"pid": 1}}});
+        let ignored = vec!["/result/json/pid".to_owned()];
+        let same_kind = json!({"result": {"json": {"pid": 2}}});
+        let other_kind = json!({"result": {"json": {"pid": "2"}}});
+        let missing = json!({"result": {"json": {}}});
+        assert!(skipped("/result/json/pid", &ignored, &expected, &same_kind));
+        assert!(!skipped(
+            "/result/json/pid",
+            &ignored,
+            &expected,
+            &other_kind
+        ));
+        assert!(!skipped("/result/json/pid", &ignored, &expected, &missing));
+    }
 
     #[test]
     fn finds_the_pointers_that_differ() {

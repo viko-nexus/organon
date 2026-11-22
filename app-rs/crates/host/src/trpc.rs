@@ -10,6 +10,9 @@ use percent_encoding::percent_decode_str;
 use serde_json::{Map, Value, json};
 
 const PROMISE: u64 = 0;
+const ITERABLE: u64 = 1;
+const ITERABLE_YIELD: u64 = 1;
+const ITERABLE_ERROR: u64 = 2;
 const FULFILLED: u64 = 0;
 const REJECTED: u64 = 1;
 /// Where a chunk's value sits in `[chunkId, status, [[value], ...defs]]`, for superjson meta paths.
@@ -92,6 +95,14 @@ impl Output {
         Self::Value {
             json,
             meta: BTreeMap::new(),
+        }
+    }
+
+    /// The JSON value, `null` for `undefined`.
+    pub fn json_value(&self) -> Value {
+        match self {
+            Self::Undefined => Value::Null,
+            Self::Value { json, .. } => json.clone(),
         }
     }
 
@@ -193,11 +204,23 @@ pub fn internal_error(path: &str, message: &str) -> Value {
     })
 }
 
+/// Whether a chunk line carries an encoded value (and so may define more chunks) or an error.
+/// Promises: 0 fulfilled, 1 rejected. Async iterables: 0 return, 1 yield, 2 error.
+fn carries_value(kind: u64, status: u64) -> bool {
+    match kind {
+        ITERABLE => status != ITERABLE_ERROR,
+        _ => status != REJECTED,
+    }
+}
+
 /// Renumbers the chunk ids of another server's stream into this stream's id space.
 /// `calls` maps the other stream's call index to this stream's call index.
 pub struct Renumber {
     calls: Vec<usize>,
     ids: HashMap<u64, u64>,
+    /// Chunk kind (promise or async iterable) by our id.
+    kinds: HashMap<u64, u64>,
+    settled: std::collections::HashSet<usize>,
 }
 
 impl Renumber {
@@ -205,7 +228,18 @@ impl Renumber {
         Self {
             calls,
             ids: HashMap::new(),
+            kinds: HashMap::new(),
+            settled: std::collections::HashSet::new(),
         }
+    }
+
+    /// Our call indexes whose call chunk has not arrived, for failing them when the stream ends.
+    pub fn unsettled(&self) -> Vec<usize> {
+        self.calls
+            .iter()
+            .copied()
+            .filter(|i| !self.settled.contains(i))
+            .collect()
     }
 
     /// Rewrites one line. The head maps the other server's call chunks onto ours and
@@ -227,6 +261,7 @@ impl Renumber {
                     .and_then(Value::as_u64)
                     .ok_or("head without chunk id")?;
                 self.ids.insert(their_id, ours as u64);
+                self.kinds.insert(ours as u64, PROMISE);
             }
             return Ok(None);
         }
@@ -237,15 +272,21 @@ impl Renumber {
             .ok_or("chunk without id")?;
         let ours = *self.ids.get(&their_id).ok_or("chunk id not announced")?;
         parts[0] = json!(ours);
+        if let Some(call) = self.calls.iter().find(|&&c| c as u64 == ours) {
+            self.settled.insert(*call);
+        }
+        let kind = self.kinds.get(&ours).copied().unwrap_or(PROMISE);
         let status = parts.get(1).and_then(Value::as_u64).unwrap_or(FULFILLED);
-        if status != REJECTED
+        if carries_value(kind, status)
             && let Some(Value::Array(encoded)) = parts.get_mut(2)
         {
             for def in encoded.iter_mut().skip(1) {
+                let def_kind = def.get(1).and_then(Value::as_u64).unwrap_or(PROMISE);
                 if let Some(slot) = def.get_mut(2)
                     && let Some(id) = slot.as_u64()
                 {
                     let mapped = *self.ids.entry(id).or_insert_with(|| ids.take());
+                    self.kinds.insert(mapped, def_kind);
                     *slot = json!(mapped);
                 }
             }
@@ -258,9 +299,13 @@ impl Renumber {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Outcome {
     Result(Output),
+    /// A procedure that returned an async iterable: every yielded value, in order.
+    Iterable(Vec<Value>),
     /// The error shape, with superjson meta keyed from the shape's root.
     Error(Value, BTreeMap<String, Value>),
 }
+
+type ChunkLine = (u64, Value, BTreeMap<String, Value>);
 
 /// Decodes a complete JSONL stream into one outcome per call.
 pub fn decode_stream(text: &str) -> Result<Vec<Outcome>, String> {
@@ -271,7 +316,8 @@ pub fn decode_stream(text: &str) -> Result<Vec<Outcome>, String> {
         .get("json")
         .and_then(Value::as_object)
         .ok_or("bad head")?;
-    let mut chunks: HashMap<u64, (u64, Value, BTreeMap<String, Value>)> = HashMap::new();
+    let mut kinds: HashMap<u64, u64> = HashMap::new();
+    let mut chunks: HashMap<u64, Vec<ChunkLine>> = HashMap::new();
     for raw in lines {
         let envelope: Value = serde_json::from_str(raw).map_err(|e| e.to_string())?;
         let chunk = envelope
@@ -283,16 +329,27 @@ pub fn decode_stream(text: &str) -> Result<Vec<Outcome>, String> {
             .and_then(Value::as_u64)
             .ok_or("chunk without id")?;
         let status = chunk.get(1).and_then(Value::as_u64).unwrap_or(FULFILLED);
+        let payload = chunk.get(2).cloned().unwrap_or(Value::Null);
+        if carries_value(kinds.get(&id).copied().unwrap_or(PROMISE), status)
+            && let Some(defs) = payload.as_array()
+        {
+            for def in defs.iter().skip(1) {
+                if let (Some(kind), Some(child)) = (
+                    def.get(1).and_then(Value::as_u64),
+                    def.get(2).and_then(Value::as_u64),
+                ) {
+                    kinds.insert(child, kind);
+                }
+            }
+        }
         let meta = envelope
             .pointer("/meta/values")
             .and_then(Value::as_object)
             .map(|m| m.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
             .unwrap_or_default();
-        chunks.insert(
-            id,
-            (status, chunk.get(2).cloned().unwrap_or(Value::Null), meta),
-        );
+        chunks.entry(id).or_default().push((status, payload, meta));
     }
+    let first = |id: u64| chunks.get(&id).and_then(|lines| lines.first());
     let mut out = Vec::with_capacity(head.len());
     for index in 0..head.len() {
         let encoded = head.get(&index.to_string()).ok_or("head index missing")?;
@@ -300,7 +357,7 @@ pub fn decode_stream(text: &str) -> Result<Vec<Outcome>, String> {
             .pointer("/1/2")
             .and_then(Value::as_u64)
             .ok_or("head without id")?;
-        let (status, payload, call_meta) = chunks.get(&id).ok_or("call never settled")?;
+        let (status, payload, call_meta) = first(id).ok_or("call never settled")?;
         if *status == REJECTED {
             out.push(Outcome::Error(payload.clone(), BTreeMap::new()));
             continue;
@@ -314,9 +371,20 @@ pub fn decode_stream(text: &str) -> Result<Vec<Outcome>, String> {
             continue;
         }
         let result_id = chunk_ref(payload, "result").ok_or("result not deferred")?;
-        let (_, result_payload, _) = chunks.get(&result_id).ok_or("result never settled")?;
+        let (_, result_payload, _) = first(result_id).ok_or("result never settled")?;
         let data_id = chunk_ref(result_payload, "data").ok_or("data not deferred")?;
-        let (_, data_payload, data_meta) = chunks.get(&data_id).ok_or("data never settled")?;
+        if kinds.get(&data_id) == Some(&ITERABLE) {
+            let yields = chunks
+                .get(&data_id)
+                .into_iter()
+                .flatten()
+                .filter(|(status, _, _)| *status == ITERABLE_YIELD)
+                .filter_map(|(_, payload, _)| payload.pointer("/0/0").cloned())
+                .collect();
+            out.push(Outcome::Iterable(yields));
+            continue;
+        }
+        let (_, data_payload, data_meta) = first(data_id).ok_or("data never settled")?;
         let output = match data_payload.pointer("/0/0") {
             None => Output::Undefined,
             Some(json) => Output::Value {
@@ -457,6 +525,31 @@ mod tests {
         assert!(
             matches!(&outcomes[2], Outcome::Result(Output::Value { json, .. }) if json["phase"] == "idle")
         );
+    }
+
+    #[test]
+    fn renumbers_and_decodes_async_iterables() {
+        // The other server's call 0 returns an async iterable (chunk 7) that yields twice.
+        let theirs = [
+            r#"{"json":{"0":[[0],[null,0,0]]}}"#,
+            r#"{"json":[0,0,[[{"result":0}],["result",0,5]]]}"#,
+            r#"{"json":[5,0,[[{"data":0}],["data",1,7]]]}"#,
+            r#"{"json":[7,1,[["a"]]]}"#,
+            r#"{"json":[7,1,[["b"]]]}"#,
+            r#"{"json":[7,0,[[]]]}"#,
+        ];
+        let mut ids = ChunkIds::after_head(2);
+        let mut text = head_line(2);
+        text.extend(result_lines(0, &Output::json(json!(1)), &mut ids));
+        let mut renumber = Renumber::new(vec![1]);
+        for raw in theirs {
+            if let Some(line) = renumber.line(raw, &mut ids).expect("rewrite") {
+                text.push_str(&line);
+            }
+        }
+        assert!(renumber.unsettled().is_empty());
+        let outcomes = decode_stream(&text).expect("decode");
+        assert_eq!(outcomes[1], Outcome::Iterable(vec![json!("a"), json!("b")]));
     }
 
     /// The recorded stream cut to its first `calls` calls, as a server answering only those would send.

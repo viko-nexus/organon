@@ -38,9 +38,13 @@ impl FrontDoor {
         ctx: Ctx,
         allowed_origins: Vec<String>,
     ) -> Arc<Self> {
+        let client = reqwest::Client::builder()
+            .connect_timeout(std::time::Duration::from_secs(5))
+            .build()
+            .unwrap_or_default();
         Arc::new(Self {
             upstream: upstream.trim_end_matches('/').to_owned(),
-            client: reqwest::Client::new(),
+            client,
             ctx,
             secret,
             allowed_origins,
@@ -60,8 +64,20 @@ impl FrontDoor {
         })
     }
 
-    /// Hono's `cors()` with a list of origins, as host-service configures it.
+    /// `["*"]` is host-service's sandbox setting: every origin.
+    fn any_origin(&self) -> bool {
+        self.allowed_origins.iter().any(|o| o == "*")
+    }
+
+    /// Hono's `cors()` as host-service configures it: a list of origins, or `*` in a sandbox.
     fn cors_headers(&self, request: &HeaderMap, response: &mut HeaderMap) {
+        if self.any_origin() {
+            response.insert(
+                header::ACCESS_CONTROL_ALLOW_ORIGIN,
+                HeaderValue::from_static("*"),
+            );
+            return;
+        }
         let origin = request
             .get(header::ORIGIN)
             .and_then(|v| v.to_str().ok())
@@ -70,6 +86,45 @@ impl FrontDoor {
             && let Ok(value) = HeaderValue::from_str(origin)
         {
             response.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, value);
+        }
+    }
+
+    /// Keeps `health.check`'s version the original's: the desktop waits for it to equal the
+    /// version it installed. Every 30 s, or every second while it is unknown.
+    pub fn track_original_version(self: &Arc<Self>) {
+        let door = self.clone();
+        tokio::spawn(async move {
+            loop {
+                let known = door.ctx.original_version().is_some();
+                if let Some(version) = door.read_original_version().await {
+                    door.ctx.set_original_version(version);
+                } else {
+                    door.ctx.forget_original_version();
+                }
+                let wait = if known { 30 } else { 1 };
+                tokio::time::sleep(std::time::Duration::from_secs(wait)).await;
+            }
+        });
+    }
+
+    async fn read_original_version(&self) -> Option<String> {
+        let text = self
+            .client
+            .post(format!("{}/trpc/health.check?batch=1", self.upstream))
+            .header("trpc-accept", "application/jsonl")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body("{}")
+            .send()
+            .await
+            .ok()?
+            .text()
+            .await
+            .ok()?;
+        match trpc::decode_stream(&text).ok()?.first()? {
+            trpc::Outcome::Result(trpc::Output::Value { json, .. }) => {
+                json.get("version")?.as_str().map(str::to_owned)
+            }
+            _ => None,
         }
     }
 }
@@ -147,6 +202,9 @@ async fn proxy_http(
 }
 
 async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
+    if is_websocket(request.headers()) {
+        return fallback(State(door), request).await;
+    }
     let (parts, body) = request.into_parts();
     let Ok(body) = axum::body::to_bytes(body, 64 * 1024 * 1024).await else {
         return StatusCode::PAYLOAD_TOO_LARGE.into_response();
@@ -227,7 +285,11 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     );
     response_headers.insert(
         header::VARY,
-        HeaderValue::from_static("trpc-accept, accept, Origin"),
+        HeaderValue::from_static(if door.any_origin() {
+            "trpc-accept, accept"
+        } else {
+            "trpc-accept, accept, Origin"
+        }),
     );
     door.cors_headers(&parts.headers, &mut response_headers);
     let stream = futures_util::stream::unfold(rx, |mut rx| async move {
@@ -269,20 +331,33 @@ async fn forward_calls(
         }
     };
     let upstream = match request.send().await {
-        Ok(upstream) => upstream,
-        Err(error) => return fail_all(format!("original host-service: {error}")),
+        Ok(upstream) if upstream.status().is_success() => upstream,
+        Ok(upstream) => {
+            return fail_all(format!(
+                "original host-service answered {}",
+                upstream.status()
+            ));
+        }
+        Err(error) => {
+            if error.is_connect() {
+                door.ctx.forget_original_version();
+            }
+            return fail_all(format!("original host-service: {error}"));
+        }
     };
     let mut renumber = Renumber::new(calls.iter().map(|(i, _)| *i).collect());
-    let mut pending = String::new();
+    // Bytes, not text: a UTF-8 character can be split across two network chunks.
+    let mut pending: Vec<u8> = Vec::new();
     let mut body = upstream.bytes_stream();
     while let Some(chunk) = body.next().await {
         let Ok(chunk) = chunk else { break };
-        pending.push_str(&String::from_utf8_lossy(&chunk));
-        while let Some(end) = pending.find('\n') {
-            let raw: String = pending.drain(..=end).collect();
-            let rewritten = match ids.lock() {
-                Ok(mut ids) => renumber.line(&raw, &mut ids),
-                Err(_) => Err("chunk ids poisoned".into()),
+        pending.extend_from_slice(&chunk);
+        while let Some(end) = pending.iter().position(|&b| b == b'\n') {
+            let raw: Vec<u8> = pending.drain(..=end).collect();
+            let rewritten = match (std::str::from_utf8(&raw), ids.lock()) {
+                (Ok(raw), Ok(mut ids)) => renumber.line(raw, &mut ids),
+                (Err(error), _) => Err(error.to_string()),
+                (_, Err(_)) => Err("chunk ids poisoned".into()),
             };
             match rewritten {
                 Ok(Some(line)) => {
@@ -293,13 +368,27 @@ async fn forward_calls(
             }
         }
     }
+    for index in renumber.unsettled() {
+        let path = calls
+            .iter()
+            .find(|(i, _)| *i == index)
+            .map_or("", |(_, c)| c.path.as_str());
+        let message = "original host-service closed the stream before answering";
+        let _ = tx.send(Bytes::from(trpc::error_line(
+            index,
+            &trpc::internal_error(path, message),
+        )));
+    }
+}
+
+fn is_websocket(headers: &HeaderMap) -> bool {
+    headers
+        .get(header::UPGRADE)
+        .is_some_and(|v| v.as_bytes().eq_ignore_ascii_case(b"websocket"))
 }
 
 async fn fallback(State(door): State<Arc<FrontDoor>>, request: Request) -> Response {
-    let is_websocket = request
-        .headers()
-        .get(header::UPGRADE)
-        .is_some_and(|v| v.as_bytes().eq_ignore_ascii_case(b"websocket"));
+    let is_websocket = is_websocket(request.headers());
     let (mut parts, body) = request.into_parts();
     let path_and_query = parts
         .uri
@@ -371,19 +460,28 @@ async fn proxy_ws(
 type Upstream =
     tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
 
+/// Copies messages both ways, close frames with their code and reason included. When one side
+/// closes, the other is closed too.
 async fn pump(client: WebSocket, upstream: Upstream) {
+    use tungstenite::protocol::CloseFrame as UpstreamClose;
     let (mut client_tx, mut client_rx) = client.split();
     let (mut upstream_tx, mut upstream_rx) = upstream.split();
     let to_upstream = async {
         while let Some(Ok(message)) = client_rx.next().await {
-            let message = match message {
-                ws::Message::Text(text) => tungstenite::Message::text(text.as_str()),
-                ws::Message::Binary(data) => tungstenite::Message::binary(data),
-                ws::Message::Ping(data) => tungstenite::Message::Ping(data),
-                ws::Message::Pong(data) => tungstenite::Message::Pong(data),
-                ws::Message::Close(_) => break,
+            let (message, closing) = match message {
+                ws::Message::Text(text) => (tungstenite::Message::text(text.as_str()), false),
+                ws::Message::Binary(data) => (tungstenite::Message::binary(data), false),
+                ws::Message::Ping(data) => (tungstenite::Message::Ping(data), false),
+                ws::Message::Pong(data) => (tungstenite::Message::Pong(data), false),
+                ws::Message::Close(frame) => (
+                    tungstenite::Message::Close(frame.map(|f| UpstreamClose {
+                        code: f.code.into(),
+                        reason: f.reason.as_str().into(),
+                    })),
+                    true,
+                ),
             };
-            if upstream_tx.send(message).await.is_err() {
+            if upstream_tx.send(message).await.is_err() || closing {
                 break;
             }
         }
@@ -391,19 +489,30 @@ async fn pump(client: WebSocket, upstream: Upstream) {
     };
     let to_client = async {
         while let Some(Ok(message)) = upstream_rx.next().await {
-            let message = match message {
-                tungstenite::Message::Text(text) => ws::Message::Text(text.as_str().into()),
-                tungstenite::Message::Binary(data) => ws::Message::Binary(data),
-                tungstenite::Message::Ping(data) => ws::Message::Ping(data),
-                tungstenite::Message::Pong(data) => ws::Message::Pong(data),
-                tungstenite::Message::Close(_) => break,
+            let (message, closing) = match message {
+                tungstenite::Message::Text(text) => {
+                    (ws::Message::Text(text.as_str().into()), false)
+                }
+                tungstenite::Message::Binary(data) => (ws::Message::Binary(data), false),
+                tungstenite::Message::Ping(data) => (ws::Message::Ping(data), false),
+                tungstenite::Message::Pong(data) => (ws::Message::Pong(data), false),
+                tungstenite::Message::Close(frame) => (
+                    ws::Message::Close(frame.map(|f| ws::CloseFrame {
+                        code: f.code.into(),
+                        reason: f.reason.as_str().into(),
+                    })),
+                    true,
+                ),
                 tungstenite::Message::Frame(_) => continue,
             };
-            if client_tx.send(message).await.is_err() {
+            if client_tx.send(message).await.is_err() || closing {
                 break;
             }
         }
         let _ = client_tx.close().await;
     };
-    tokio::join!(to_upstream, to_client);
+    tokio::select! {
+        () = to_upstream => {}
+        () = to_client => {}
+    }
 }

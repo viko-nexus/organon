@@ -1,8 +1,11 @@
 use axum::Router;
+use axum::body::Body;
 use axum::extract::ws::{Message, WebSocketUpgrade};
 use axum::extract::{Path, Request};
 use axum::http::HeaderMap;
+use axum::http::StatusCode;
 use axum::response::IntoResponse;
+use axum::response::Response;
 use axum::routing::{any, get};
 use futures_util::{SinkExt, StreamExt};
 use organon_next_host::front_door::{FrontDoor, router};
@@ -12,11 +15,10 @@ use serde_json::{Value, json};
 
 /// Stands in for the original host-service: answers every call with `{"path", "input", "auth"}`,
 /// using chunk ids far from the front door's so renumbering is exercised.
-async fn fake_trpc(
-    Path(paths): Path<String>,
-    headers: HeaderMap,
-    request: Request,
-) -> impl IntoResponse {
+async fn fake_trpc(Path(paths): Path<String>, headers: HeaderMap, request: Request) -> Response {
+    if paths.contains("fail.me") {
+        return (StatusCode::INTERNAL_SERVER_ERROR, "boom").into_response();
+    }
     let body = axum::body::to_bytes(request.into_body(), 1 << 20)
         .await
         .unwrap_or_default();
@@ -37,10 +39,22 @@ async fn fake_trpc(
             "{}\n",
             json!({ "json": [result, 0, [[{"data": 0}], ["data", 0, data]]] })
         ));
-        let value = json!({ "path": path, "input": inputs.get(i.to_string()), "auth": auth });
+        let value = json!({ "path": path, "input": inputs.get(i.to_string()), "auth": auth, "name": "café" });
         text.push_str(&format!("{}\n", json!({ "json": [data, 0, [[value]]] })));
     }
-    ([("content-type", "application/json")], text)
+    // Split the stream inside the multi-byte "é", as a network chunk boundary can.
+    let bytes = text.into_bytes();
+    let cut = bytes
+        .iter()
+        .position(|&b| b == 0xC3)
+        .map_or(bytes.len() / 2, |i| i + 1);
+    let (first, second) = (bytes[..cut].to_vec(), bytes[cut..].to_vec());
+    let chunks = futures_util::stream::iter([Ok::<_, std::convert::Infallible>(first), Ok(second)]);
+    (
+        [("content-type", "application/json")],
+        Body::from_stream(chunks),
+    )
+        .into_response()
 }
 
 async fn spawn(app: Router) -> String {
@@ -53,6 +67,10 @@ async fn spawn(app: Router) -> String {
 }
 
 async fn front_door() -> String {
+    front_door_with_version(Some("9.9.9")).await
+}
+
+async fn front_door_with_version(version: Option<&str>) -> String {
     let original = Router::new()
         .route("/trpc/{*paths}", any(fake_trpc))
         .route("/plain", get(|| async { "from the original" }))
@@ -70,6 +88,9 @@ async fn front_door() -> String {
         );
     let upstream = spawn(original).await;
     let ctx = Ctx::from_env(|_: &str| None);
+    if let Some(version) = version {
+        ctx.set_original_version(version.to_owned());
+    }
     let door = FrontDoor::new(format!("http://{upstream}"), "s3cret".into(), ctx, vec![]);
     spawn(router(door)).await
 }
@@ -108,13 +129,13 @@ async fn a_mixed_batch_is_answered_by_both_in_one_stream() {
     assert_eq!(outcomes.len(), 3);
     assert_eq!(
         json_of(&outcomes[0]),
-        json!({"path": "git.status", "input": {"json": {"id": "a"}}, "auth": true})
+        json!({"path": "git.status", "input": {"json": {"id": "a"}}, "auth": true, "name": "café"})
     );
     assert_eq!(json_of(&outcomes[1])["status"], "ok");
     assert_eq!(json_of(&outcomes[1])["pid"], std::process::id());
     assert_eq!(
         json_of(&outcomes[2]),
-        json!({"path": "workspace.get", "input": {"json": {"id": "c"}}, "auth": true})
+        json!({"path": "workspace.get", "input": {"json": {"id": "c"}}, "auth": true, "name": "café"})
     );
 }
 
@@ -163,4 +184,37 @@ async fn other_requests_and_websockets_reach_the_original() {
         .into_text()
         .expect("text");
     assert_eq!(reply.as_str(), "echo hi");
+}
+
+#[tokio::test]
+async fn health_check_goes_to_the_original_until_its_version_is_known() {
+    let addr = front_door_with_version(None).await;
+    let outcomes = batch(&addr, "health.check", json!({})).await;
+    assert_eq!(json_of(&outcomes[0])["path"], "health.check");
+}
+
+#[tokio::test]
+async fn health_check_in_rust_reports_the_original_version() {
+    let addr = front_door().await;
+    let outcomes = batch(&addr, "health.check,git.status", json!({})).await;
+    assert_eq!(json_of(&outcomes[0])["version"], "9.9.9");
+}
+
+#[tokio::test]
+async fn text_split_inside_a_character_arrives_whole() {
+    let addr = front_door().await;
+    let outcomes = batch(&addr, "health.check,git.status", json!({})).await;
+    assert_eq!(json_of(&outcomes[1])["name"], "café");
+}
+
+#[tokio::test]
+async fn a_failing_original_fails_only_its_calls() {
+    let addr = front_door().await;
+    let outcomes = batch(&addr, "health.check,fail.me", json!({})).await;
+    assert_eq!(json_of(&outcomes[0])["status"], "ok");
+    assert!(
+        matches!(&outcomes[1], Outcome::Error(shape, _) if shape["data"]["code"] == "INTERNAL_SERVER_ERROR"),
+        "{:?}",
+        outcomes[1]
+    );
 }

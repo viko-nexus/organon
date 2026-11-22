@@ -60,16 +60,21 @@ async fn serve() -> Result<()> {
     let upstream = env("ORGANON_NEXT_UPSTREAM").context("ORGANON_NEXT_UPSTREAM is required")?;
     let secret = env("HOST_SERVICE_SECRET").context("HOST_SERVICE_SECRET is required")?;
     let port: u16 = env("ORGANON_NEXT_HOST_PORT").map_or(Ok(0), |p| p.parse())?;
-    let origins = env("DESKTOP_VITE_PORT")
-        .map(|p| {
-            vec![
-                format!("http://localhost:{p}"),
-                format!("http://127.0.0.1:{p}"),
-            ]
-        })
-        .unwrap_or_default();
+    let origins = if env("ORGANON_HOST_RUN_MODE").as_deref() == Some("sandbox") {
+        vec!["*".to_owned()]
+    } else {
+        env("DESKTOP_VITE_PORT")
+            .map(|p| {
+                vec![
+                    format!("http://localhost:{p}"),
+                    format!("http://127.0.0.1:{p}"),
+                ]
+            })
+            .unwrap_or_default()
+    };
     let door =
         front_door::FrontDoor::new(upstream, secret, procedures::Ctx::from_env(env), origins);
+    door.track_original_version();
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
     println!("[front-door] listening on {}", listener.local_addr()?);
     axum::serve(listener, front_door::router(door))

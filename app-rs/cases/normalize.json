@@ -1,6 +1,5 @@
 {
   "health.check": {
-    "/pid": "the process id of whichever host answers",
-    "/version": "the build's version: Organon's host-service or Organon Next's host"
+    "/pid": "the process id of whichever process answers; no caller reads it (host-service-utils.ts uses only res.ok)"
   }
 }

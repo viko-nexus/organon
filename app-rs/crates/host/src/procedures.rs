@@ -1,5 +1,7 @@
 //! host-service procedures answered in Rust. Everything else goes to the original.
 
+use std::sync::{Arc, RwLock};
+
 use futures_util::future::BoxFuture;
 use serde_json::{Value, json};
 
@@ -8,7 +10,8 @@ use crate::trpc::{Call, Output};
 /// What the procedures read about this host.
 #[derive(Debug, Clone)]
 pub struct Ctx {
-    pub version: String,
+    /// The original host-service's version, read from it; `None` until known.
+    original_version: Arc<RwLock<Option<String>>>,
     pub install_source: String,
     /// A relay or sandbox host registers with the cloud; the original keeps that state.
     pub registers_with_cloud: bool,
@@ -21,11 +24,27 @@ impl Ctx {
             .filter(|v| INSTALL_SOURCES.contains(&v.as_str()))
             .unwrap_or_else(|| "unknown".into());
         Self {
-            version: get("ORGANON_NEXT_HOST_VERSION")
-                .unwrap_or_else(|| env!("CARGO_PKG_VERSION").into()),
+            original_version: Arc::default(),
             install_source,
             registers_with_cloud: get("RELAY_URL").is_some()
                 || get("ORGANON_HOST_RUN_MODE").as_deref() == Some("sandbox"),
+        }
+    }
+
+    pub fn original_version(&self) -> Option<String> {
+        self.original_version.read().ok().and_then(|v| v.clone())
+    }
+
+    pub fn set_original_version(&self, version: String) {
+        if let Ok(mut slot) = self.original_version.write() {
+            *slot = Some(version);
+        }
+    }
+
+    /// The original is restarting or gone: its next version is not known yet.
+    pub fn forget_original_version(&self) {
+        if let Ok(mut slot) = self.original_version.write() {
+            *slot = None;
         }
     }
 }
@@ -41,20 +60,23 @@ pub struct Procedure {
 /// The Rust procedure for `path`, if this host answers it.
 pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
     match path {
-        "health.check" if !ctx.registers_with_cloud => Some(Procedure {
-            protected: false,
-            run: |ctx, _| Box::pin(async move { Ok(health_check(&ctx)) }),
-        }),
+        "health.check" if !ctx.registers_with_cloud && ctx.original_version().is_some() => {
+            Some(Procedure {
+                protected: false,
+                run: |ctx, _| Box::pin(async move { Ok(health_check(&ctx)) }),
+            })
+        }
         _ => None,
     }
 }
 
 /// `health.check` (health.ts): on a laptop host there is no cloud registration and no sandbox boot.
+/// The version is the original's, which the desktop compares with the one it installed.
 fn health_check(ctx: &Ctx) -> Output {
     Output::json(json!({
         "status": "ok",
         "pid": std::process::id(),
-        "version": ctx.version,
+        "version": ctx.original_version(),
         "installSource": ctx.install_source,
         "cloudRegistered": false,
         "registrationError": null,
@@ -89,7 +111,23 @@ mod tests {
     }
 
     #[test]
+    fn health_check_stays_with_the_original_until_its_version_is_known() {
+        let ctx = ctx(&[]);
+        assert!(lookup("health.check", &ctx).is_none());
+        ctx.set_original_version("2.0.9".into());
+        assert!(lookup("health.check", &ctx).is_some());
+        assert_eq!(health_check(&ctx).json_value()["version"], "2.0.9");
+        ctx.forget_original_version();
+        assert!(lookup("health.check", &ctx).is_none());
+    }
+
+    #[test]
     fn health_check_stays_with_the_original_when_it_registers_with_the_cloud() {
+        let ctx = |pairs: &[(&str, &str)]| {
+            let ctx = super::tests::ctx(pairs);
+            ctx.set_original_version("2.0.9".into());
+            ctx
+        };
         assert!(lookup("health.check", &ctx(&[])).is_some());
         assert!(lookup("health.check", &ctx(&[("RELAY_URL", "https://relay")])).is_none());
         assert!(
