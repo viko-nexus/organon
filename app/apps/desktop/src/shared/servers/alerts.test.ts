@@ -21,6 +21,8 @@ const container = (
 	exitCode: null,
 	status: "Up 1 day (healthy)",
 	restartedRecently: false,
+	restartCount: null,
+	startedAt: null,
 	...patch,
 });
 
@@ -243,5 +245,94 @@ describe("serverAlerts for RAM and disk", () => {
 			[],
 			[{ kind: "usage_ok", name: "RAM", percent: 84 }],
 		]);
+	});
+
+	test("a restart Docker made since the last reading is failing, even when up for minutes", () => {
+		const up = (restartCount: number) =>
+			container("ls", { restartCount, status: "Up 3 minutes (healthy)" });
+		expect(
+			run([
+				reading([up(5)]),
+				reading([up(6)]),
+				reading([up(7)]),
+				reading([up(7)]),
+				reading([up(7)]),
+			]),
+		).toEqual([
+			[],
+			[{ kind: "container_failing", name: "ls", detail: "restarting" }],
+			[],
+			[],
+			[{ kind: "container_recovered", name: "ls" }],
+		]);
+	});
+
+	test("a manual restart, which Docker does not count, raises nothing", () => {
+		expect(
+			run([
+				reading([container("api", { restartCount: 0 })]),
+				reading([
+					container("api", {
+						restartCount: 0,
+						status: "Up 10 seconds (healthy)",
+					}),
+				]),
+			]),
+		).toEqual([[], []]);
+	});
+
+	test("a reading without a count neither clears nor hides a crash loop", () => {
+		const up = (restartCount: number | null) =>
+			container("ls", { restartCount, status: "Up 3 minutes (healthy)" });
+		expect(
+			run([
+				reading([up(5)]),
+				reading([up(6)]),
+				reading([up(null)]),
+				reading([up(8)]),
+				reading([up(8)]),
+				reading([up(8)]),
+			]),
+		).toEqual([
+			[],
+			[{ kind: "container_failing", name: "ls", detail: "restarting" }],
+			[],
+			[],
+			[],
+			[{ kind: "container_recovered", name: "ls" }],
+		]);
+	});
+
+	test("a container started again at two readings in a row is failing, whoever restarts it", () => {
+		const started = (at: string) =>
+			container("app", { restartCount: 0, startedAt: at });
+		expect(
+			run([
+				reading([started("2026-11-22T10:00:00Z")]),
+				reading([started("2026-11-22T10:04:00Z")]),
+				reading([started("2026-11-22T10:09:00Z")]),
+			]),
+		).toEqual([
+			[],
+			[],
+			[{ kind: "container_failing", name: "app", detail: "restarting" }],
+		]);
+	});
+
+	test("an exited container whose count went up is stopped, not restarting", () => {
+		expect(
+			run([
+				reading([container("job", { restartCount: 2 })]),
+				reading([
+					container("job", {
+						restartCount: 3,
+						state: "exited",
+						health: null,
+						exitCode: 1,
+						status: "Exited (1) 1 minute ago",
+					}),
+				]),
+			]),
+		).toEqual([[], [{ kind: "container_stopped", name: "job", detail: "1" }]]);
 	});
 });

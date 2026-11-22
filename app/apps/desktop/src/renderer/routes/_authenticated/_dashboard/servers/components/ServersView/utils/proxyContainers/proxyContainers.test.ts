@@ -10,6 +10,8 @@ const item = (name: string, image: string): ServerContainer => ({
 	exitCode: null,
 	status: "Up 1 day",
 	restartedRecently: false,
+	restartCount: null,
+	startedAt: null,
 });
 
 describe("proxyContainers", () => {

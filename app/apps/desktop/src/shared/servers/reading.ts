@@ -29,6 +29,11 @@ if command -v docker >/dev/null 2>&1; then
   out=$(timeout 8 docker ps -a --format '{{.Names}}	{{.Image}}	{{.Status}}	{{.RunningFor}}' 2>&1); code=$?
   printf '%s\n' "$out" | head -n 300
   echo @@dockerexit; echo "$code"
+  echo @@dockerrestarts
+  if [ "$code" = 0 ]; then
+    names=$(printf '%s\n' "$out" | head -n 300 | cut -f1)
+    [ -z "$names" ] || timeout 8 docker inspect --type container --format '{{.Name}}	{{.RestartCount}}	{{.State.StartedAt}}' $names 2>/dev/null || true
+  fi
 else
   echo @@nodocker
 fi
@@ -107,6 +112,13 @@ export interface ServerContainer {
 	status: string;
 	/** Running, but started again long after it was created and the server booted. */
 	restartedRecently: boolean;
+	/**
+	 * Restarts made by the restart policy. A manual start or restart, a
+	 * daemon restart and a reboot set it back to 0. Null when not read.
+	 */
+	restartCount: number | null;
+	/** When Docker last started it; null when not read. */
+	startedAt: string | null;
 }
 
 export function isContainerFailing(item: ServerContainer): boolean {
@@ -250,7 +262,28 @@ function containerFrom(
 		restartedRecently:
 			state === "running" &&
 			restartedRecently(status, createdAgo, hostUptimeSeconds),
+		restartCount: null,
+		startedAt: null,
 	};
+}
+
+function restartInfo(
+	lines: string[] | undefined,
+): Map<string, { restartCount: number; startedAt: string | null }> {
+	const info = new Map<
+		string,
+		{ restartCount: number; startedAt: string | null }
+	>();
+	for (const line of lines ?? []) {
+		const [name, count, startedAt] = line.split("\t");
+		if (name && count && /^\d+$/.test(count)) {
+			info.set(name.replace(/^\//, ""), {
+				restartCount: Number(count),
+				startedAt: startedAt || null,
+			});
+		}
+	}
+	return info;
 }
 
 function parseContainers(
@@ -277,11 +310,22 @@ function parseContainers(
 			? { state: "denied", message }
 			: { state: "unavailable", message };
 	}
+	const restarts = restartInfo(parts.get("dockerrestarts"));
 	return {
 		state: "ok",
 		items: lines
 			.map((line) => containerFrom(line, hostUptimeSeconds))
-			.filter((item): item is ServerContainer => item !== null),
+			.filter((item): item is ServerContainer => item !== null)
+			.map((item) => {
+				const known = restarts.get(item.name);
+				const restartCount = known?.restartCount ?? null;
+				return {
+					...item,
+					restartCount,
+					startedAt: known?.startedAt ?? null,
+					restartedRecently: item.restartedRecently && restartCount !== 0,
+				};
+			}),
 	};
 }
 

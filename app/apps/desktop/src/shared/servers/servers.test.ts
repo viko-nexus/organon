@@ -1,4 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
 	classifySshFailure,
 	isContainerFailing,
@@ -6,6 +10,7 @@ import {
 	parseServerReading,
 	parseSshConfigHosts,
 	parseSshConfigIncludes,
+	SERVER_READING_SCRIPT,
 	sshTerminalCommand,
 } from "./index";
 
@@ -207,6 +212,8 @@ describe("containers in a reading", () => {
 					exitCode: null,
 					status: "Up 3 weeks (healthy)",
 					restartedRecently: false,
+					restartCount: null,
+					startedAt: null,
 				},
 				{
 					name: "worker",
@@ -216,6 +223,8 @@ describe("containers in a reading", () => {
 					exitCode: null,
 					status: "Up 2 days (unhealthy)",
 					restartedRecently: false,
+					restartCount: null,
+					startedAt: null,
 				},
 				{
 					name: "web",
@@ -225,6 +234,8 @@ describe("containers in a reading", () => {
 					exitCode: null,
 					status: "Up 5 hours",
 					restartedRecently: false,
+					restartCount: null,
+					startedAt: null,
 				},
 				{
 					name: "migrate",
@@ -234,6 +245,8 @@ describe("containers in a reading", () => {
 					exitCode: 0,
 					status: "Exited (0) 2 weeks ago",
 					restartedRecently: false,
+					restartCount: null,
+					startedAt: null,
 				},
 				{
 					name: "cron",
@@ -243,6 +256,8 @@ describe("containers in a reading", () => {
 					exitCode: 137,
 					status: "Exited (137) 3 days ago",
 					restartedRecently: false,
+					restartCount: null,
+					startedAt: null,
 				},
 				{
 					name: "queue",
@@ -252,6 +267,8 @@ describe("containers in a reading", () => {
 					exitCode: null,
 					status: "Restarting (1) 4 seconds ago",
 					restartedRecently: false,
+					restartCount: null,
+					startedAt: null,
 				},
 				{
 					name: "boot",
@@ -261,6 +278,8 @@ describe("containers in a reading", () => {
 					exitCode: null,
 					status: "Up About a minute (health: starting)",
 					restartedRecently: false,
+					restartCount: null,
+					startedAt: null,
 				},
 			],
 		});
@@ -296,6 +315,65 @@ describe("containers in a reading", () => {
 		]);
 	});
 
+	test("reads Docker's restart count, and a fresh start with none is a manual restart", () => {
+		const items = parseServerReading(
+			withDocker(
+				[
+					"api\tacme/api\tUp 10 seconds\t3 weeks ago",
+					"ls\telastic/logstash\tUp 10 seconds (health: starting)\t13 months ago",
+					"old\tacme/old\tUp 2 days\t2 weeks ago",
+					"@@dockerexit",
+					"0",
+					"@@dockerrestarts",
+					"/api\t0\t2026-11-22T10:00:00.1Z",
+					"/ls\t41\t2026-11-22T10:01:00.2Z",
+					"/old\t3\t2026-11-20T10:00:00.3Z",
+				].join("\n"),
+			),
+		).containers;
+		if (items?.state !== "ok") throw new Error("no containers");
+		expect(
+			items.items.map((item) => [
+				item.name,
+				item.restartCount,
+				item.startedAt,
+				item.restartedRecently,
+			]),
+		).toEqual([
+			["api", 0, "2026-11-22T10:00:00.1Z", false],
+			["ls", 41, "2026-11-22T10:01:00.2Z", true],
+			["old", 3, "2026-11-20T10:00:00.3Z", false],
+		]);
+	});
+
+	test("the reading script ends with success when there is nothing to inspect or inspect fails", () => {
+		const bin = mkdtempSync(join(tmpdir(), "organon-reading-"));
+		try {
+			writeFileSync(join(bin, "timeout"), '#!/bin/sh\nshift\nexec "$@"\n', {
+				mode: 0o755,
+			});
+			for (const [ids, inspectExit] of [
+				["", 0],
+				["api\\tacme/api\\tUp 1 day\\t2 days ago\\n", 1],
+			] as const) {
+				writeFileSync(
+					join(bin, "docker"),
+					`#!/bin/sh\ncase "$1 $2" in\n"ps -a") printf "${ids}" ;;\ninspect*) exit ${inspectExit} ;;\nesac\n`,
+					{ mode: 0o755 },
+				);
+				const result = spawnSync("sh", ["-s"], {
+					input: SERVER_READING_SCRIPT.replace("sleep 1", ""),
+					env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+					encoding: "utf8",
+				});
+				expect(result.status).toBe(0);
+				expect(result.stdout).toContain("@@dockerrestarts");
+			}
+		} finally {
+			rmSync(bin, { recursive: true, force: true });
+		}
+	});
+
 	test("does not mark containers that started with the server", () => {
 		const items = parseServerReading(
 			READING.replace("3542.21 6800.11", "40.5 70.2") +
@@ -314,6 +392,8 @@ describe("containers in a reading", () => {
 			exitCode: null,
 			status: "Up 3 weeks",
 			restartedRecently: false,
+			restartCount: null,
+			startedAt: null,
 		} as const;
 		expect(isContainerFailing(base)).toBe(false);
 		expect(isContainerFailing({ ...base, health: "starting" })).toBe(false);
