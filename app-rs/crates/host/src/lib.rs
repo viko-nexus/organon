@@ -8,6 +8,7 @@ pub mod front_door;
 pub mod git;
 pub mod github_remote;
 pub mod host;
+pub mod js;
 pub mod procedures;
 pub mod record;
 pub mod trpc;

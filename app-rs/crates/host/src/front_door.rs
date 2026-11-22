@@ -1,6 +1,7 @@
 //! The front door: owns the host port, answers ported procedures in Rust and hands the rest,
 //! HTTP and WebSocket alike, to the original host-service behind it.
 
+use std::collections::BTreeMap;
 use std::convert::Infallible;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -18,7 +19,7 @@ use tokio::sync::mpsc;
 use tokio_tungstenite::tungstenite;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 
-use crate::procedures::{self, Ctx};
+use crate::procedures::{self, Answer, Caller, Ctx};
 use crate::trpc::{self, Call, ChunkIds, Renumber};
 
 pub struct FrontDoor {
@@ -228,6 +229,14 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     };
 
     let authenticated = door.authenticated(&parts.headers);
+    let caller = Caller {
+        user_id: parts
+            .headers
+            .get("x-organon-user-id")
+            .and_then(|v| v.to_str().ok())
+            .map(|v| crate::js::trim(v).to_owned())
+            .filter(|v| !v.is_empty()),
+    };
     let answered_here: Vec<Option<procedures::Procedure>> = calls
         .iter()
         .map(|call| {
@@ -250,18 +259,36 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     for (index, (call, procedure)) in calls.into_iter().zip(answered_here).enumerate() {
         match procedure {
             Some(procedure) => {
-                let (tx, ids, ctx) = (tx.clone(), ids.clone(), door.ctx.clone());
+                let (door, tx, ids) = (door.clone(), tx.clone(), ids.clone());
+                let (headers, caller) = (parts.headers.clone(), caller.clone());
                 tokio::spawn(async move {
                     let path = call.path.clone();
-                    let lines = match (procedure.run)(ctx, call).await {
-                        Ok(output) => match ids.lock() {
+                    // A panic in a procedure must still settle its call.
+                    let run = tokio::spawn((procedure.run)(door.ctx.clone(), call.clone(), caller));
+                    let answer = run.await.unwrap_or_else(|_| {
+                        let (shape, meta) = trpc::procedure_error(
+                            "INTERNAL_SERVER_ERROR",
+                            "Internal server error",
+                            &path,
+                        );
+                        Answer::Error(shape, meta)
+                    });
+                    let lines = match answer {
+                        Answer::Value(output) => match ids.lock() {
                             Ok(mut ids) => trpc::result_lines(index, &output, &mut ids),
                             Err(_) => vec![trpc::error_line(
                                 index,
                                 &trpc::internal_error(&path, "chunk ids poisoned"),
+                                &BTreeMap::new(),
                             )],
                         },
-                        Err(shape) => vec![trpc::error_line(index, &shape)],
+                        Answer::Error(shape, meta) => vec![trpc::error_line(index, &shape, &meta)],
+                        Answer::Original => {
+                            door.rust_calls.fetch_sub(1, Ordering::Relaxed);
+                            door.original_calls.fetch_add(1, Ordering::Relaxed);
+                            forward_calls(&door, &headers, vec![(index, call)], &tx, &ids).await;
+                            return;
+                        }
                     };
                     for line in lines {
                         let _ = tx.send(Bytes::from(line));
@@ -327,6 +354,7 @@ async fn forward_calls(
             let _ = tx.send(Bytes::from(trpc::error_line(
                 *index,
                 &trpc::internal_error(&call.path, &message),
+                &BTreeMap::new(),
             )));
         }
     };
@@ -377,6 +405,7 @@ async fn forward_calls(
         let _ = tx.send(Bytes::from(trpc::error_line(
             index,
             &trpc::internal_error(path, message),
+            &BTreeMap::new(),
         )));
     }
 }

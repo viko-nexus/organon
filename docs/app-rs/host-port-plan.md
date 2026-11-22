@@ -1,6 +1,6 @@
 # Porting host-service to Rust
 
-Status: wave 0 done 2026-11-22; wave 1 next. Decision:
+Status: wave 0 and wave 1a done 2026-11-22; the rest of wave 1 next. Decision:
 [D-58](../product/decisions.md#d-58--2026-11-22--host-service-moves-to-rust-behind-a-front-door).
 Progress per procedure: [app-rs/MAP.md](../../app-rs/MAP.md).
 
@@ -104,3 +104,33 @@ left out only with the owner's yes.
   runs.
 - One independent review found 2 bugs (the version, and UTF-8 split across chunks) and 8 risks.
   All are fixed.
+
+## Wave 1a results
+
+Wave 1 is large (about 35 queries), so it lands in parts. 1a is the database reads:
+`workspace.get`, `workspace.repositories`, `workspace.list` and `tagFolders.list`
+([procedures](https://github.com/viko-nexus/organon/tree/dd1f778de068b99a2a7324bd55c04566e6271b68/app-rs/crates/host/src/procedures)).
+
+- 19 cases recorded from the original, on a copy of the host database with tags, tag folders and
+  an archived workspace added for the test: rows that exist and do not, input the original
+  rejects, `includeArchived`, tags and folders as seen by no user, `user-1` and `  user-2  `,
+  and calls without the secret. Replayed against the original and against the front door:
+  19 of 19 both times, together with wave 0's 5 of 5.
+- Rust answers 14 of the 19 itself. The other 5 go to the original on purpose: 3 with input
+  Rust does not validate itself (the original's validation error is the answer) and 2 without
+  the secret (the original's `UNAUTHORIZED` is the answer).
+- Things JavaScript does that Rust had to copy, each with a test: `Date#toISOString` for the
+  superjson dates in `workspace.list`; `localeCompare` (ICU root collation, the same order Node
+  and Electron print) for tag folders; Node's `path.basename`; `String#trim`; the machine id
+  (`HOST_CLIENT_ID`, or the HMAC of the IOPlatformUUID, checked against Node's HMAC).
+- The front door reads the host database read-only, the same file the original writes. Worktree
+  checks run off the async threads.
+- Memory: the front door used 4.0 MB after the runs.
+- Known limits, accepted: `localeCompare` follows the ICU root order, which is what Node gives
+  in the `en-US` locale the host runs in; a `.git` pointer containing U+2028 would be read
+  differently.
+- One independent review: no bug, 4 risks fixed (Node's `basename` for `.` and `..`, JavaScript's
+  `trim` set, worktree checks off the async threads, a panicking procedure still answering), and
+  1 point kept with evidence: errors carry no `stack` field, as the recorded production errors
+  show.
+
