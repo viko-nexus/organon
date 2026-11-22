@@ -3,6 +3,7 @@ import {
 	BACKGROUND_WAKE_MS,
 	decideMessagesRuntime,
 	type RuntimeInput,
+	UNREAD_WAKE_MS,
 } from "./runtime-policy";
 
 const MINUTE = 60_000;
@@ -17,6 +18,8 @@ const base: RuntimeInput = {
 	backgroundWake: false,
 	sleepAfterMs: 5 * MINUTE,
 	wakeEveryMs: 15 * MINUTE,
+	hasUnread: false,
+	returnedAt: null,
 };
 
 describe("decideMessagesRuntime", () => {
@@ -128,6 +131,55 @@ describe("decideMessagesRuntime", () => {
 				loaded: true,
 				backgroundWake: true,
 				activeSince: base.now - 60 * MINUTE,
+			}),
+		).toBe(null);
+	});
+
+	test("checks a sleeping service with unread messages more often", () => {
+		const asleep = { ...base, sleptAt: base.now - UNREAD_WAKE_MS };
+		expect(decideMessagesRuntime(asleep)).toBe(null);
+		expect(decideMessagesRuntime({ ...asleep, hasUnread: true })).toBe("load");
+		expect(
+			decideMessagesRuntime({
+				...asleep,
+				hasUnread: true,
+				sleptAt: base.now - UNREAD_WAKE_MS + 1,
+			}),
+		).toBe(null);
+	});
+
+	test("checks a sleeping service with unread messages when the user comes back", () => {
+		const asleep = {
+			...base,
+			hasUnread: true,
+			sleptAt: base.now - 2 * MINUTE,
+		};
+		expect(decideMessagesRuntime(asleep)).toBe(null);
+		expect(
+			decideMessagesRuntime({ ...asleep, returnedAt: base.now - MINUTE }),
+		).toBe("load");
+		expect(
+			decideMessagesRuntime({ ...asleep, returnedAt: base.now - 3 * MINUTE }),
+		).toBe(null);
+		expect(
+			decideMessagesRuntime({
+				...asleep,
+				hasUnread: false,
+				returnedAt: base.now - MINUTE,
+			}),
+		).toBe(null);
+		expect(
+			decideMessagesRuntime({
+				...asleep,
+				sleptAt: base.now - 30_000,
+				returnedAt: base.now - 1_000,
+			}),
+		).toBe(null);
+		expect(
+			decideMessagesRuntime({
+				...asleep,
+				mode: "manual",
+				returnedAt: base.now - MINUTE,
 			}),
 		).toBe(null);
 	});

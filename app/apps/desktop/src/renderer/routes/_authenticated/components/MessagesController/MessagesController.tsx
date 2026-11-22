@@ -32,6 +32,7 @@ export function MessagesController() {
 	const instances = useMessagesRuntimeStore((state) => state.instances);
 	const settingsRef = useRef(settings);
 	settingsRef.current = settings;
+	const returnedAtRef = useRef<number | null>(null);
 	const hiddenBodyRef = useRef("");
 	hiddenBodyRef.current = t({ message: "New message" });
 
@@ -123,6 +124,7 @@ export function MessagesController() {
 				loadedKeys: messagesWebviews.loadedKeys(),
 				shownKey,
 				now,
+				returnedAt: returnedAtRef.current,
 			});
 			for (const { key, action } of plan) {
 				const enabled = settings.services.some(
@@ -138,9 +140,17 @@ export function MessagesController() {
 				}
 			}
 		};
+		const onReturn = () => {
+			returnedAtRef.current = Date.now();
+			tick();
+		};
 		tick();
 		const interval = setInterval(tick, TICK_MS);
-		return () => clearInterval(interval);
+		window.addEventListener("focus", onReturn);
+		return () => {
+			clearInterval(interval);
+			window.removeEventListener("focus", onReturn);
+		};
 	}, [isOwner, isLoaded, settings, shownKey]);
 
 	const accountKeys = settings.services

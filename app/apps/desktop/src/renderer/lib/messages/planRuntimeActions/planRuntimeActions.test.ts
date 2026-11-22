@@ -55,4 +55,24 @@ describe("planRuntimeActions", () => {
 			}),
 		).toEqual([{ key: "whatsapp-3", action: "sleep" }]);
 	});
+
+	test("wakes a sleeping service whose badge shows unread when the user comes back", () => {
+		const asleep = {
+			...EMPTY_MESSAGES_RUNTIME,
+			sleptAt: 98 * MINUTE,
+			badge: { direct: 2, indirect: 0 },
+		};
+		const plan = (returnedAt: number | null, badge = asleep.badge) =>
+			planRuntimeActions({
+				settings,
+				instances: { "whatsapp-1": { ...asleep, badge } },
+				loadedKeys: new Set(),
+				shownKey: null,
+				now: 100 * MINUTE,
+				returnedAt,
+			});
+		expect(plan(null)).toEqual([]);
+		expect(plan(99 * MINUTE)).toEqual([{ key: "whatsapp-1", action: "load" }]);
+		expect(plan(99 * MINUTE, { direct: 0, indirect: 0 })).toEqual([]);
+	});
 });

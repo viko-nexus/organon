@@ -14,6 +14,8 @@ export function planRuntimeActions(input: {
 	loadedKeys: ReadonlySet<MessagesInstanceKey>;
 	shownKey: MessagesInstanceKey | null;
 	now: number;
+	/** Last time the user came back to the app. */
+	returnedAt?: number | null;
 }): { key: MessagesInstanceKey; action: Exclude<RuntimeAction, null> }[] {
 	const plan: { key: MessagesInstanceKey; action: "load" | "sleep" }[] = [];
 	for (const service of input.settings.services) {
@@ -30,6 +32,9 @@ export function planRuntimeActions(input: {
 			backgroundWake: runtime?.backgroundWake ?? false,
 			sleepAfterMs: input.settings.sleepAfterMinutes * MINUTE,
 			wakeEveryMs: input.settings.wakeEveryMinutes * MINUTE,
+			hasUnread:
+				(runtime?.badge.direct ?? 0) + (runtime?.badge.indirect ?? 0) > 0,
+			returnedAt: input.returnedAt ?? null,
 		});
 		if (action) plan.push({ key, action });
 	}
