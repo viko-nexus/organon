@@ -150,7 +150,9 @@ describe("guardStep", () => {
 			at(75, "warn"),
 		]);
 		const notices = actions.map((step) =>
-			step.flatMap((action) => (action.kind === "pressure" ? [action.level] : [])),
+			step.flatMap((action) =>
+				action.kind === "pressure" ? [action.level] : [],
+			),
 		);
 		expect(notices).toEqual([
 			["warn"],

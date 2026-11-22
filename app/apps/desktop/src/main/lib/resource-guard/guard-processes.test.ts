@@ -74,7 +74,11 @@ describe("classifyProcesses", () => {
 			[503, 502, "tsc", 7_000],
 		]);
 		expect(
-			agentPids(reused, { desktopPid: 100, hostServicePids: [500], ptyDaemonPids: [] }),
+			agentPids(reused, {
+				desktopPid: 100,
+				hostServicePids: [500],
+				ptyDaemonPids: [],
+			}),
 		).toEqual([]);
 	});
 });
