@@ -25,7 +25,6 @@ cosmetic or dev-only.
 | F-3 | Settings › Integrations | medium | The page calls the removed cloud API and logs `No procedure found on path "integration.github.listInstallations"`. | Crawler console error. | Hide the cloud integrations page, or show only integrations that work locally. |
 | F-4 | Settings | medium | Cloud-only sections remain and mean nothing in a local app: **Billing** ("Pro plan · For teams that need more power · contact us"), **Teams** ("No teams yet"), **Organization**, **API Keys**, **Mobile**. | Screenshots of each page. | Decide per section: hide or remove (log it as a decision), keeping anything Organon really uses. |
 | F-5 | Servers | medium | A crash-looping container makes the server flip between Warning and Healthy at every reading, so alerts would say "failing" and "healthy again" every 5 minutes. Seen on chronicle: `elastic-logstash-1` showed "Up 2 seconds (health: starting)" and "Up 10 seconds (health: starting)" and, between them, Restarting. | Strip showed `chronicle, Warning`, the detail a moment later `Healthy`. | Count a container that restarted within the last few minutes as still failing (Docker's `RestartCount` via `docker inspect`, or "Up < 1 minute" after Restarting), and mute flapping alerts (5 changes in 5 minutes → quiet for 15 minutes, as planned from Pulse). |
-| F-6 | chronicle server (ops) | medium | `elastic-logstash-1` keeps restarting. | Same readings as F-5. | Check its logs on the server (`docker logs elastic-logstash-1`); outside Organon's code. |
 | F-7 | Workspaces | low (dev data) | The dev workspace "Add divide function to math.js" points to a folder that no longer exists (it was in a cleaned temp folder); the page shows "Unable to load git status". | Dev host-service log: `fatal: not a git repository`. | Check that a missing folder shows a clear "folder missing" state with a way to remove or relink the workspace; clean the dev data. |
 | F-8 | Logs folder | low | `~/Library/Logs/Superset (organon-dev)` is a leftover from dev builds before the rename (last written 18 Nov 00:41). No current code writes it. | `ls -la ~/Library/Logs`; no "Superset" in `apps/desktop/src/main`. | The owner may delete it by hand; `~/Library/Logs/Superset` belongs to the official app and stays. |
 | F-9 | Settings › Account | medium | Changing the profile picture fails with "Failed to update avatar"; changing the name fails too. Reported by the owner during the fix round ("perbaiki juga change foto profile failed"). | The page calls `user.uploadAvatar` and `user.updateProfile`, which the local API did not serve. | Serve both from the local API and keep them in the identity file. |
@@ -50,6 +49,7 @@ round. Decision: [D-53](../product/decisions.md).
 | F-7 | fixed | `workspace.get` reports `repositoryMissing` when a worktree's `.git` file points to a git dir that is gone; the page shows "Repository missing" with Delete and Refresh. [6639037](https://github.com/viko-nexus/organon/commit/66390377a9a8dc4efdcbdd5c46d52087fd1b8e6c), [8e4f7b5](https://github.com/viko-nexus/organon/commit/8e4f7b5d678dfec42e5e15166c0eb490b5ae17fd) | `path-state.test.ts`, `isWorktreeMissing.test.ts`; dev app showed the screen for "Add divide function to math.js" |
 | F-8 | fixed | `~/Library/Logs/Superset (organon-dev)` moved to the Trash. `~/Library/Logs/Superset` (official app) untouched. | `ls ~/Library/Logs` |
 | F-9 | fixed | The local API serves `user.updateProfile` and `user.uploadAvatar`. The picture is scaled to 256 pixels with NativeImage and kept as a data URL; the session, member list and organization show the current name and picture. [d90f0fc](https://github.com/viko-nexus/organon/commit/d90f0fc75f83f1a7c39cf08780792589eb5e8e69) | `profile.test.ts`, `shrink-avatar.test.ts`, `server.test.ts` |
+| F-11 | fixed (follow-up, 2026-11-22) | Found after the round: a manual `docker restart` could raise one "restarting" alert, and a container crashing every 3 to 5 minutes could read as recovered between readings. The reading now also reads Docker's `RestartCount`, which only the restart policy raises: a recent start with a count of 0 is a manual restart, and a count that went up since the last reading is failing. [51630b5](https://github.com/viko-nexus/organon/commit/51630b57d127d1afe4a9b6829ceecce8a2f7833d) | `servers.test.ts` (including the script's exit code with nothing to inspect), `alerts.test.ts`; chronicle: `elastic-logstash-1` RestartCount 229475, the others 0 |
 
 ### Review
 
@@ -86,14 +86,9 @@ two containers failing together (for example Logstash and Kibana when Elasticsea
 
 ### Open after this round
 
-- **F-6 (ops):** `elastic-logstash-1` on chronicle still crash-loops; its logs need checking on the
-  server.
 - **F-10 (low):** links outside Settings still point to the hidden pages and now land on Account:
   "Manage members" in the organization menu, the Mobile and Cloud tiles, the "Use Organon on
   mobile" setup step, the Linear prompt in Tasks, the GitHub link in the project picker and in
   "Add plugin source", the paywall and the payment-failed card.
-- **F-11 (low):** a manual `docker restart` or a Docker upgrade can raise one "restarting" alert,
-  and a container that crashes every 3 to 5 minutes can still read as recovered now and then.
-  Comparing Docker's `RestartCount` between readings would fix both.
 - **F-12 (low):** the image picker's title says "Select Organization Logo" for the profile
   picture and agent icons too.

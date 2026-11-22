@@ -1125,9 +1125,10 @@ during the round "perbaiki juga change foto profile failed". Findings:
 - **Recent restart = failing:** a running container counts as failing when Docker shows it started
   less than two minutes ago, at least two minutes after it was created and after the server
   booted. A crash loop therefore stays "failing" between its restarts. A container counts as
-  recovered only after two readings in a row without a failure. A manual `docker restart` or a
-  Docker upgrade can still raise one "restarting" alert; reading Docker's `RestartCount` between
-  readings would tell them apart and is an open item (F-11).
+  recovered only after two readings in a row without a failure. Docker's `RestartCount`, which
+  only the restart policy raises, tells a crash from a manual `docker restart`: a recent start
+  with a count of 0 is not failing, and a count that went up since the last reading is (F-11,
+  added later the same day).
 - **Profile name and picture are local:** the local API keeps them in the identity file. The
   picture is scaled to 256 pixels and stored as a data URL; the JWT keeps no picture, so
   host-service requests stay small.
