@@ -32,6 +32,7 @@ import { ChatTabs } from "./components/ChatTabs";
 import { ContentCard } from "./components/ContentCard";
 import { NavigationRail } from "./components/NavigationRail";
 import { RemotePortForwarder } from "./components/RemotePortForwarder";
+import { ResourceGuardNotice } from "./components/ResourceGuardNotice";
 import { RestoreCloudWorkspaceMount } from "./components/RestoreCloudWorkspaceMount";
 import { SaveAsEnvironmentMount } from "./components/SaveAsEnvironmentMount";
 import { TitleBar } from "./components/TitleBar";
@@ -168,6 +169,7 @@ function DashboardLayout() {
 			<AddRepositoryModals />
 			<SaveAsEnvironmentMount />
 			<RestoreCloudWorkspaceMount />
+			<ResourceGuardNotice />
 		</>
 	);
 

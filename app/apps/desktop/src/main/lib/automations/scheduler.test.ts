@@ -189,4 +189,28 @@ describe("automation scheduler", () => {
 		instance.stop();
 		expect(removed).toBe(true);
 	});
+
+	test("a hold delays due runs and its time does not count toward missed", async () => {
+		hourly();
+		const instance = scheduler();
+		clock = Date.parse("2026-11-18T00:29:00.000Z");
+		instance.hold();
+		clock = Date.parse("2026-11-18T00:30:20.000Z");
+		expect(await instance.tick()).toEqual({ dispatched: [], missed: 0 });
+		clock = Date.parse("2026-11-18T00:55:00.000Z");
+		instance.release();
+		const result = await instance.tick();
+		expect(result.missed).toBe(0);
+		expect(dispatched).toHaveLength(1);
+	});
+
+	test("a run already late before the hold still counts as missed", async () => {
+		hourly();
+		const instance = scheduler();
+		clock = Date.parse("2026-11-18T00:45:00.000Z");
+		instance.hold();
+		clock = Date.parse("2026-11-18T00:50:00.000Z");
+		instance.release();
+		expect((await instance.tick()).missed).toBe(1);
+	});
 });

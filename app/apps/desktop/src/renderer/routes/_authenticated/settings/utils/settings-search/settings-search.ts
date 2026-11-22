@@ -39,6 +39,7 @@ export const SETTING_ITEM_ID = {
 
 	KEYBOARD_SHORTCUTS: "keyboard-shortcuts",
 	BEHAVIOR_OPEN_AT_LOGIN: "behavior-open-at-login",
+	BEHAVIOR_RESOURCE_GUARD: "behavior-resource-guard",
 	BEHAVIOR_CONFIRM_QUIT: "behavior-confirm-quit",
 	BEHAVIOR_FILE_AUTO_SAVE: "behavior-file-auto-save",
 	BEHAVIOR_AGENT_SESSION_PLACEMENT: "behavior-agent-session-placement",
@@ -682,6 +683,14 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"launch",
 			"open at login",
 		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_RESOURCE_GUARD,
+		section: "behavior",
+		title: "Resource guard",
+		description:
+			"When memory runs low, sleep Messages, hold automations and pause heavy agent processes",
+		keywords: ["memory", "ram", "pressure", "pause", "guard", "hang", "slow"],
 	},
 	{
 		id: SETTING_ITEM_ID.BEHAVIOR_CONFIRM_QUIT,

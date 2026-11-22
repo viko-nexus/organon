@@ -32,7 +32,8 @@ export type MessagesEvent =
 	| { type: "settings" }
 	| { type: "open"; key: string; notificationId: number | null }
 	| { type: "unread"; total: MessagesBadgeState }
-	| { type: "returned" };
+	| { type: "returned" }
+	| { type: "pressure" };
 
 export const messagesEvents = new EventEmitter();
 messagesHub.onUnreadChanged((total) =>

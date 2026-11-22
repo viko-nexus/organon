@@ -922,6 +922,9 @@ msgstr "每位使用者每月 {monthlyPrice}。行動裝置、自動化、優先
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "你有{myFailedCount}個自動化上次執行失敗"
 
+msgid "{name} · {size} GB"
+msgstr "{name} · {size} GB"
+
 msgid "{name} accounts"
 msgstr "{name} 帳號"
 
@@ -9014,6 +9017,27 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "記憶"
 
+msgid "Memory is back to normal."
+msgstr "記憶體已恢復正常。"
+
+msgid "Memory is back to normal. Paused processes resumed."
+msgstr "記憶體已恢復正常。已暫停的程序已繼續執行。"
+
+msgid "Memory is critically low."
+msgstr "記憶體嚴重不足。"
+
+msgid "Memory is critically low. Heaviest: {name} ({size} GB)."
+msgstr "記憶體嚴重不足。占用最多：{name}（{size} GB）。"
+
+msgid "Memory is low. These resume when memory is free."
+msgstr "記憶體不足。記憶體空出後這些程序會繼續執行。"
+
+msgid "Memory is running low. Messages went to sleep and automations wait."
+msgstr "記憶體即將不足。訊息已休眠，自動化正在等待。"
+
+msgid "Memory is running low. Messages went to sleep and automations wait. Heaviest: {name} ({size} GB)."
+msgstr "記憶體即將不足。訊息已休眠，自動化正在等待。占用最多：{name}（{size} GB）。"
+
 msgid "Memory saver"
 msgstr "記憶體節省"
 
@@ -11337,6 +11361,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "已暫停"
 
+msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
+msgstr "已暫停 {name}（{size} GB）以保持 Mac 可用。記憶體空出後會繼續執行。"
+
+msgid "Paused to keep the Mac usable"
+msgstr "已暫停以保持 Mac 可用"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "已暫停至 {0}"
@@ -12743,6 +12773,9 @@ msgstr "解決討論串"
 
 msgid "Resolved"
 msgstr "已解決"
+
+msgid "Resource guard"
+msgstr "資源守護"
 
 msgid "Resource monitor"
 msgstr "資源監視器"
@@ -17025,6 +17058,9 @@ msgstr "當購買的 GB 小時低於"
 
 msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
 msgstr "剩餘不足 {topupThreshold} GB 小時時，加值 {topupPrice}（{topupGbHours} GB 小時）。"
+
+msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
+msgstr "記憶體不足時，讓訊息休眠、暫緩自動化，並暫停占用大的代理程式程序，直到記憶體空出。"
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "關閉後，任何其他來源都無法存取此裝置上的檔案和工具。你仍可從這裡連線到遠端沙箱。<0>瞭解更多<1/></0>"

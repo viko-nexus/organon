@@ -49,7 +49,6 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		"src/renderer/routes/_authenticated/components/V1FlipNotice/V1TerminalsNotice/V1TerminalsNotice.tsx",
 		["v1-terminals-notice-*"],
 	],
-	["src/renderer/lib/posthog.ts", ["ph_*_posthog", "__ph_opt_in_out_*"]],
 	[
 		"src/renderer/lib/persistent-hash-history/persistent-hash-history.ts",
 		["router-history"],

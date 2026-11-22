@@ -94,6 +94,7 @@ import { portForwardManager } from "./lib/port-forward";
 import { ensureProjectIconsDir, getProjectIconPath } from "./lib/project-icons";
 import { runQuitCleanup } from "./lib/quit-sequence";
 import { getKeepAwake } from "./lib/remote-access";
+import { initResourceGuard } from "./lib/resource-guard";
 import { startResourceJournal } from "./lib/resource-metrics/resource-journal";
 import { initServers } from "./lib/servers";
 import { stopPtyDaemons } from "./lib/stop-pty-daemons";
@@ -618,6 +619,7 @@ if (!gotTheLock) {
 			);
 		initMail();
 		initServers();
+		initResourceGuard();
 		initNineRouter();
 		await loadWebviewBrowserExtension();
 		initBrowserExtensionHost();

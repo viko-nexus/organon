@@ -922,6 +922,9 @@ msgstr "1ユーザーあたり月額 {monthlyPrice}。モバイル、オート�
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "自分のオートメーションのうち{myFailedCount}件が前回の実行に失敗しました"
 
+msgid "{name} · {size} GB"
+msgstr "{name} · {size} GB"
+
 msgid "{name} accounts"
 msgstr "{name} のアカウント"
 
@@ -9014,6 +9017,27 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "記憶"
 
+msgid "Memory is back to normal."
+msgstr "メモリが通常に戻りました。"
+
+msgid "Memory is back to normal. Paused processes resumed."
+msgstr "メモリが通常に戻りました。一時停止したプロセスを再開しました。"
+
+msgid "Memory is critically low."
+msgstr "メモリが極めて不足しています。"
+
+msgid "Memory is critically low. Heaviest: {name} ({size} GB)."
+msgstr "メモリが極めて不足しています。最大: {name}（{size} GB）。"
+
+msgid "Memory is low. These resume when memory is free."
+msgstr "メモリが不足しています。メモリが空くと再開します。"
+
+msgid "Memory is running low. Messages went to sleep and automations wait."
+msgstr "メモリが少なくなっています。メッセージをスリープし、オートメーションを待機させました。"
+
+msgid "Memory is running low. Messages went to sleep and automations wait. Heaviest: {name} ({size} GB)."
+msgstr "メモリが少なくなっています。メッセージをスリープし、オートメーションを待機させました。最大: {name}（{size} GB）。"
+
 msgid "Memory saver"
 msgstr "メモリ節約"
 
@@ -11337,6 +11361,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "一時停止"
 
+msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
+msgstr "Mac を使える状態に保つため {name}（{size} GB）を一時停止しました。メモリが空くと再開します。"
+
+msgid "Paused to keep the Mac usable"
+msgstr "Mac を使える状態に保つため一時停止中"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "{0}まで一時停止中"
@@ -12743,6 +12773,9 @@ msgstr "スレッドを解決"
 
 msgid "Resolved"
 msgstr "解決済み"
+
+msgid "Resource guard"
+msgstr "リソースガード"
 
 msgid "Resource monitor"
 msgstr "リソースモニター"
@@ -17025,6 +17058,9 @@ msgstr "購入した GB 時間がこれを下回ったとき"
 
 msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
 msgstr "残りが {topupThreshold} GB 時間を下回ると、{topupPrice} をチャージします ({topupGbHours} GB 時間)。"
+
+msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
+msgstr "メモリが少なくなったら、メッセージをスリープし、オートメーションを保留し、重いエージェントのプロセスをメモリが空くまで一時停止します。"
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "オフにすると、このデバイスのファイルやツールに外部からアクセスできなくなります。ここからリモートサンドボックスへの接続は引き続き可能です。<0>詳細<1/></0>"

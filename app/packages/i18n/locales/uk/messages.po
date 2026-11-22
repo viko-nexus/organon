@@ -916,6 +916,9 @@ msgstr "{monthlyPrice} за користувача на місяць. Мобіл
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Ваших автоматизацій з помилкою під час останнього запуску: {myFailedCount}"
 
+msgid "{name} · {size} GB"
+msgstr "{name} · {size} ГБ"
+
 msgid "{name} accounts"
 msgstr "Облікові записи {name}"
 
@@ -9008,6 +9011,27 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Пам'ять"
 
+msgid "Memory is back to normal."
+msgstr "Пам'ять знову в нормі."
+
+msgid "Memory is back to normal. Paused processes resumed."
+msgstr "Пам'ять знову в нормі. Призупинені процеси продовжили роботу."
+
+msgid "Memory is critically low."
+msgstr "Пам'яті критично мало."
+
+msgid "Memory is critically low. Heaviest: {name} ({size} GB)."
+msgstr "Пам'яті критично мало. Найважчий: {name} ({size} ГБ)."
+
+msgid "Memory is low. These resume when memory is free."
+msgstr "Пам'яті мало. Ці процеси продовжать роботу, коли пам'ять звільниться."
+
+msgid "Memory is running low. Messages went to sleep and automations wait."
+msgstr "Пам'ять закінчується. Повідомлення приспано, автоматизації чекають."
+
+msgid "Memory is running low. Messages went to sleep and automations wait. Heaviest: {name} ({size} GB)."
+msgstr "Пам'ять закінчується. Повідомлення приспано, автоматизації чекають. Найважчий: {name} ({size} ГБ)."
+
 msgid "Memory saver"
 msgstr "Економія пам'яті"
 
@@ -11331,6 +11355,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Призупинено"
 
+msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
+msgstr "{name} ({size} ГБ) призупинено, щоб Mac лишався робочим. Продовжить, коли пам'ять звільниться."
+
+msgid "Paused to keep the Mac usable"
+msgstr "Призупинено, щоб Mac лишався робочим"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "Призупинено до {0}"
@@ -12737,6 +12767,9 @@ msgstr "Вирішити тред"
 
 msgid "Resolved"
 msgstr "Вирішено"
+
+msgid "Resource guard"
+msgstr "Охоронець ресурсів"
 
 msgid "Resource monitor"
 msgstr "Монітор ресурсів"
@@ -17019,6 +17052,9 @@ msgstr "Коли куплених ГБ-годин залишається мен�
 
 msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
 msgstr "Коли залишається менше ніж {topupThreshold} ГБ-годин, додавати {topupPrice} ({topupGbHours} ГБ-годин)."
+
+msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
+msgstr "Коли пам'яті мало, присипляти Повідомлення, затримувати автоматизації та призупиняти важкі процеси агентів, доки пам'ять не звільниться."
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Якщо вимкнено, ніщо інше не матиме доступу до файлів та інструментів на цьому пристрої. Звідси ви все одно можете під'єднуватися до віддалених пісочниць. <0>Докладніше<1/></0>"

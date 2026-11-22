@@ -1,0 +1,1 @@
+export { ResourceGuardNotice } from "./ResourceGuardNotice";

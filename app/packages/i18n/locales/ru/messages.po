@@ -922,6 +922,9 @@ msgstr "{monthlyPrice} за пользователя в месяц. Мобиль
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Ваши автоматизации с ошибкой при последнем запуске: {myFailedCount}"
 
+msgid "{name} · {size} GB"
+msgstr "{name} · {size} ГБ"
+
 msgid "{name} accounts"
 msgstr "Аккаунты {name}"
 
@@ -9014,6 +9017,27 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Память"
 
+msgid "Memory is back to normal."
+msgstr "Память снова в норме."
+
+msgid "Memory is back to normal. Paused processes resumed."
+msgstr "Память снова в норме. Приостановленные процессы продолжили работу."
+
+msgid "Memory is critically low."
+msgstr "Памяти критически мало."
+
+msgid "Memory is critically low. Heaviest: {name} ({size} GB)."
+msgstr "Памяти критически мало. Самый тяжёлый: {name} ({size} ГБ)."
+
+msgid "Memory is low. These resume when memory is free."
+msgstr "Памяти мало. Эти процессы продолжат работу, когда память освободится."
+
+msgid "Memory is running low. Messages went to sleep and automations wait."
+msgstr "Память заканчивается. Сообщения усыплены, автоматизации ждут."
+
+msgid "Memory is running low. Messages went to sleep and automations wait. Heaviest: {name} ({size} GB)."
+msgstr "Память заканчивается. Сообщения усыплены, автоматизации ждут. Самый тяжёлый: {name} ({size} ГБ)."
+
 msgid "Memory saver"
 msgstr "Экономия памяти"
 
@@ -11337,6 +11361,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Приостановлен"
 
+msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
+msgstr "{name} ({size} ГБ) приостановлен, чтобы Mac оставался рабочим. Продолжит, когда память освободится."
+
+msgid "Paused to keep the Mac usable"
+msgstr "Приостановлено, чтобы Mac оставался рабочим"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "Приостановлено до {0}"
@@ -12743,6 +12773,9 @@ msgstr "Закрыть ветку"
 
 msgid "Resolved"
 msgstr "Решено"
+
+msgid "Resource guard"
+msgstr "Страж ресурсов"
 
 msgid "Resource monitor"
 msgstr "Монитор ресурсов"
@@ -17025,6 +17058,9 @@ msgstr "Когда купленных ГБ-часов меньше"
 
 msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
 msgstr "Когда остаётся меньше {topupThreshold} ГБ-часов, пополнить на {topupPrice} ({topupGbHours} ГБ-часов)."
+
+msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
+msgstr "Когда памяти мало, усыплять Сообщения, задерживать автоматизации и приостанавливать тяжёлые процессы агентов, пока память не освободится."
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Если выключено, ничто извне не может получить доступ к файлам и инструментам на этом устройстве. Отсюда по-прежнему можно подключаться к удалённым песочницам. <0>Подробнее<1/></0>"

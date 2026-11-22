@@ -27,6 +27,7 @@ import { createPluginsRouter } from "./plugins";
 import { createPortForwardsRouter } from "./port-forwards";
 import { createProjectFoldersRouter } from "./project-folders";
 import { createRemoteAccessRouter } from "./remote-access";
+import { createResourceGuardRouter } from "./resource-guard";
 import { createResourceMetricsRouter } from "./resource-metrics";
 import { createRingtoneRouter } from "./ringtone";
 import { createScreenshotsRouter } from "./screenshots";
@@ -62,6 +63,7 @@ export const createAppRouter = (getWindow: () => BrowserWindow | null) => {
 		mail: createMailRouter(),
 		nineRouter: createNineRouterRouter(),
 		servers: createServersRouter(),
+		resourceGuard: createResourceGuardRouter(),
 		linkBrowser: createLinkBrowserRouter(),
 		menu: createMenuRouter(),
 		messages: createMessagesRouter(),

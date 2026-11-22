@@ -922,6 +922,9 @@ msgstr "Kullanıcı başına aylık {monthlyPrice}. Mobil, otomasyonlar, önceli
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Otomasyonlarınızdan {myFailedCount} tanesi son çalıştırmasında başarısız oldu"
 
+msgid "{name} · {size} GB"
+msgstr "{name} · {size} GB"
+
 msgid "{name} accounts"
 msgstr "{name} hesapları"
 
@@ -9014,6 +9017,27 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Bellek"
 
+msgid "Memory is back to normal."
+msgstr "Bellek yeniden normal."
+
+msgid "Memory is back to normal. Paused processes resumed."
+msgstr "Bellek yeniden normal. Duraklatılan işlemler devam etti."
+
+msgid "Memory is critically low."
+msgstr "Bellek kritik düzeyde az."
+
+msgid "Memory is critically low. Heaviest: {name} ({size} GB)."
+msgstr "Bellek kritik düzeyde az. En ağır: {name} ({size} GB)."
+
+msgid "Memory is low. These resume when memory is free."
+msgstr "Bellek az. Bunlar bellek boşalınca devam eder."
+
+msgid "Memory is running low. Messages went to sleep and automations wait."
+msgstr "Bellek azalıyor. Mesajlar uykuya alındı ve otomasyonlar bekliyor."
+
+msgid "Memory is running low. Messages went to sleep and automations wait. Heaviest: {name} ({size} GB)."
+msgstr "Bellek azalıyor. Mesajlar uykuya alındı ve otomasyonlar bekliyor. En ağır: {name} ({size} GB)."
+
 msgid "Memory saver"
 msgstr "Bellek tasarrufu"
 
@@ -11337,6 +11361,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Duraklatıldı"
 
+msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
+msgstr "Mac kullanılabilir kalsın diye {name} ({size} GB) duraklatıldı. Bellek boşalınca devam eder."
+
+msgid "Paused to keep the Mac usable"
+msgstr "Mac kullanılabilir kalsın diye duraklatıldı"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "{0} saatine kadar duraklatıldı"
@@ -12743,6 +12773,9 @@ msgstr "Konuyu çöz"
 
 msgid "Resolved"
 msgstr "Çözüldü"
+
+msgid "Resource guard"
+msgstr "Kaynak koruyucu"
 
 msgid "Resource monitor"
 msgstr "Kaynak izleyici"
@@ -17025,6 +17058,9 @@ msgstr "Satın alınan GB-saat şunun altına düştüğünde"
 
 msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
 msgstr "{topupThreshold} GB-saatten az kaldığında {topupPrice} ekle ({topupGbHours} GB-saat)."
+
+msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
+msgstr "Bellek azaldığında Mesajlar'ı uykuya al, otomasyonları beklet ve ağır ajan işlemlerini bellek boşalana kadar duraklat."
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Kapalıyken başka hiçbir şey bu cihazdaki dosya ve araçlara erişemez. Buradan uzak sandbox'lara yine de bağlanabilirsiniz. <0>Daha fazla bilgi<1/></0>"
