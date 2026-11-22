@@ -922,6 +922,9 @@ msgstr "{monthlyPrice} mỗi người dùng/tháng. Di động, tự động hó
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "{myFailedCount} tự động hóa của bạn thất bại ở lần chạy gần nhất"
 
+msgid "{name} · {size} GB"
+msgstr "{name} · {size} GB"
+
 msgid "{name} accounts"
 msgstr "Tài khoản {name}"
 
@@ -9014,6 +9017,27 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Ghi nhớ"
 
+msgid "Memory is back to normal."
+msgstr "Bộ nhớ đã trở lại bình thường."
+
+msgid "Memory is back to normal. Paused processes resumed."
+msgstr "Bộ nhớ đã trở lại bình thường. Các tiến trình bị tạm dừng đã chạy lại."
+
+msgid "Memory is critically low."
+msgstr "Bộ nhớ ở mức nguy cấp."
+
+msgid "Memory is critically low. Heaviest: {name} ({size} GB)."
+msgstr "Bộ nhớ ở mức nguy cấp. Nặng nhất: {name} ({size} GB)."
+
+msgid "Memory is low. These resume when memory is free."
+msgstr "Bộ nhớ thấp. Các tiến trình này chạy lại khi bộ nhớ trống."
+
+msgid "Memory is running low. Messages went to sleep and automations wait."
+msgstr "Bộ nhớ sắp hết. Tin nhắn đã ngủ và các tự động hóa đang chờ."
+
+msgid "Memory is running low. Messages went to sleep and automations wait. Heaviest: {name} ({size} GB)."
+msgstr "Bộ nhớ sắp hết. Tin nhắn đã ngủ và các tự động hóa đang chờ. Nặng nhất: {name} ({size} GB)."
+
 msgid "Memory saver"
 msgstr "Tiết kiệm bộ nhớ"
 
@@ -11337,6 +11361,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Tạm dừng"
 
+msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
+msgstr "Đã tạm dừng {name} ({size} GB) để Mac vẫn dùng được. Sẽ chạy lại khi bộ nhớ trống."
+
+msgid "Paused to keep the Mac usable"
+msgstr "Đã tạm dừng để Mac vẫn dùng được"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "Tạm dừng đến {0}"
@@ -12743,6 +12773,9 @@ msgstr "Đánh dấu luồng đã xử lý"
 
 msgid "Resolved"
 msgstr "Đã giải quyết"
+
+msgid "Resource guard"
+msgstr "Bảo vệ tài nguyên"
 
 msgid "Resource monitor"
 msgstr "Giám sát tài nguyên"
@@ -17025,6 +17058,9 @@ msgstr "Khi số GB-giờ đã mua xuống dưới"
 
 msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
 msgstr "Khi còn ít hơn {topupThreshold} GB-giờ, nạp thêm {topupPrice} ({topupGbHours} GB-giờ)."
+
+msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
+msgstr "Khi bộ nhớ thấp, cho Tin nhắn ngủ, giữ các tự động hóa và tạm dừng các tiến trình agent nặng cho đến khi bộ nhớ trống."
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Khi tắt, không gì khác có thể truy cập tệp và công cụ trên thiết bị này. Bạn vẫn có thể kết nối tới sandbox từ xa từ đây. <0>Tìm hiểu thêm<1/></0>"

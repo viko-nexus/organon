@@ -922,6 +922,9 @@ msgstr "{monthlyPrice} per user/mo. Mobile, automations, priority support."
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "{myFailedCount} of your automations failed their last run"
 
+msgid "{name} · {size} GB"
+msgstr "{name} · {size} GB"
+
 msgid "{name} accounts"
 msgstr "{name} accounts"
 
@@ -9014,6 +9017,27 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Memory"
 
+msgid "Memory is back to normal."
+msgstr "Memory is back to normal."
+
+msgid "Memory is back to normal. Paused processes resumed."
+msgstr "Memory is back to normal. Paused processes resumed."
+
+msgid "Memory is critically low."
+msgstr "Memory is critically low."
+
+msgid "Memory is critically low. Heaviest: {name} ({size} GB)."
+msgstr "Memory is critically low. Heaviest: {name} ({size} GB)."
+
+msgid "Memory is low. These resume when memory is free."
+msgstr "Memory is low. These resume when memory is free."
+
+msgid "Memory is running low. Messages went to sleep and automations wait."
+msgstr "Memory is running low. Messages went to sleep and automations wait."
+
+msgid "Memory is running low. Messages went to sleep and automations wait. Heaviest: {name} ({size} GB)."
+msgstr "Memory is running low. Messages went to sleep and automations wait. Heaviest: {name} ({size} GB)."
+
 msgid "Memory saver"
 msgstr "Memory saver"
 
@@ -11337,6 +11361,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Paused"
 
+msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
+msgstr "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
+
+msgid "Paused to keep the Mac usable"
+msgstr "Paused to keep the Mac usable"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "Paused until {0}"
@@ -12743,6 +12773,9 @@ msgstr "Resolve thread"
 
 msgid "Resolved"
 msgstr "Resolved"
+
+msgid "Resource guard"
+msgstr "Resource guard"
 
 msgid "Resource monitor"
 msgstr "Resource monitor"
@@ -17025,6 +17058,9 @@ msgstr "When bought GB-hours fall below"
 
 msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
 msgstr "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
+
+msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
+msgstr "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"

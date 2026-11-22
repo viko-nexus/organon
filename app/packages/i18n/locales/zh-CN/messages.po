@@ -922,6 +922,9 @@ msgstr "每用户每月 {monthlyPrice}。移动端、自动化、优先支持。
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "你有{myFailedCount}个自动化上次运行失败"
 
+msgid "{name} · {size} GB"
+msgstr "{name} · {size} GB"
+
 msgid "{name} accounts"
 msgstr "{name} 账号"
 
@@ -9014,6 +9017,27 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "记忆"
 
+msgid "Memory is back to normal."
+msgstr "内存已恢复正常。"
+
+msgid "Memory is back to normal. Paused processes resumed."
+msgstr "内存已恢复正常。已暂停的进程已继续运行。"
+
+msgid "Memory is critically low."
+msgstr "内存严重不足。"
+
+msgid "Memory is critically low. Heaviest: {name} ({size} GB)."
+msgstr "内存严重不足。占用最多：{name}（{size} GB）。"
+
+msgid "Memory is low. These resume when memory is free."
+msgstr "内存不足。内存空闲后这些进程会继续运行。"
+
+msgid "Memory is running low. Messages went to sleep and automations wait."
+msgstr "内存即将不足。消息已休眠，自动化正在等待。"
+
+msgid "Memory is running low. Messages went to sleep and automations wait. Heaviest: {name} ({size} GB)."
+msgstr "内存即将不足。消息已休眠，自动化正在等待。占用最多：{name}（{size} GB）。"
+
 msgid "Memory saver"
 msgstr "内存节省"
 
@@ -11337,6 +11361,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "已暂停"
 
+msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
+msgstr "已暂停 {name}（{size} GB）以保持 Mac 可用。内存空闲后会继续运行。"
+
+msgid "Paused to keep the Mac usable"
+msgstr "已暂停以保持 Mac 可用"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "已暂停至 {0}"
@@ -12743,6 +12773,9 @@ msgstr "解决讨论串"
 
 msgid "Resolved"
 msgstr "已解决"
+
+msgid "Resource guard"
+msgstr "资源守护"
 
 msgid "Resource monitor"
 msgstr "资源监视器"
@@ -17025,6 +17058,9 @@ msgstr "当购买的 GB 小时低于"
 
 msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
 msgstr "剩余不足 {topupThreshold} GB 小时时，充值 {topupPrice}（{topupGbHours} GB 小时）。"
+
+msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
+msgstr "内存不足时，让消息休眠、暂缓自动化，并暂停占用大的智能体进程，直到内存空闲。"
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "关闭后，其他设备无法访问本设备上的文件和工具。你仍可以从这里连接到远程沙箱。<0>了解更多<1/></0>"

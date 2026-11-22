@@ -922,6 +922,9 @@ msgstr "{monthlyPrice} per pengguna/bulan. Seluler, otomatisasi, dukungan priori
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "{myFailedCount} otomatisasi Anda gagal pada run terakhirnya"
 
+msgid "{name} · {size} GB"
+msgstr "{name} · {size} GB"
+
 msgid "{name} accounts"
 msgstr "Akun {name}"
 
@@ -9014,6 +9017,27 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Ingatan"
 
+msgid "Memory is back to normal."
+msgstr "Memori sudah normal lagi."
+
+msgid "Memory is back to normal. Paused processes resumed."
+msgstr "Memori sudah normal lagi. Proses yang dijeda berjalan lagi."
+
+msgid "Memory is critically low."
+msgstr "Memori kritis."
+
+msgid "Memory is critically low. Heaviest: {name} ({size} GB)."
+msgstr "Memori kritis. Paling berat: {name} ({size} GB)."
+
+msgid "Memory is low. These resume when memory is free."
+msgstr "Memori menipis. Proses ini berjalan lagi saat memori lega."
+
+msgid "Memory is running low. Messages went to sleep and automations wait."
+msgstr "Memori menipis. Pesan ditidurkan dan otomatisasi menunggu."
+
+msgid "Memory is running low. Messages went to sleep and automations wait. Heaviest: {name} ({size} GB)."
+msgstr "Memori menipis. Pesan ditidurkan dan otomatisasi menunggu. Paling berat: {name} ({size} GB)."
+
 msgid "Memory saver"
 msgstr "Hemat memori"
 
@@ -11337,6 +11361,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Dijeda"
 
+msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
+msgstr "{name} ({size} GB) dijeda agar Mac tetap bisa dipakai. Berjalan lagi saat memori lega."
+
+msgid "Paused to keep the Mac usable"
+msgstr "Dijeda agar Mac tetap bisa dipakai"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "Dijeda hingga {0}"
@@ -12743,6 +12773,9 @@ msgstr "Selesaikan thread"
 
 msgid "Resolved"
 msgstr "Terselesaikan"
+
+msgid "Resource guard"
+msgstr "Penjaga resource"
 
 msgid "Resource monitor"
 msgstr "Monitor sumber daya"
@@ -17025,6 +17058,9 @@ msgstr "Saat GB-jam yang dibeli turun di bawah"
 
 msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
 msgstr "Saat sisa GB-jam kurang dari {topupThreshold}, tambah {topupPrice} ({topupGbHours} GB-jam)."
+
+msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
+msgstr "Saat memori menipis, tidurkan Pesan, tahan otomatisasi, dan jeda proses agen yang berat sampai memori lega."
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Saat nonaktif, tidak ada yang bisa mengakses file dan alat di perangkat ini. Anda tetap bisa terhubung ke sandbox jarak jauh dari sini. <0>Pelajari lebih lanjut<1/></0>"

@@ -4,6 +4,7 @@ import { normalizeLinksSettings } from "shared/link-browser";
 import { normalizeMailSettings } from "shared/mail/settings";
 import { normalizeMessagesSettings } from "shared/messages/settings";
 import { normalizeNineRouterSettings } from "shared/nine-router";
+import { normalizeResourceGuardSettings } from "shared/resource-guard/settings";
 import { normalizeServersSettings } from "shared/servers";
 import { APP_STATE_PATH } from "../app-environment";
 import { pruneV1AgentSessions } from "./prune-v1-agent-sessions";
@@ -57,6 +58,7 @@ function ensureValidShape(data: Partial<AppState>): AppState {
 		nineRouterState: normalizeNineRouterSettings(data.nineRouterState),
 		serversState: normalizeServersSettings(data.serversState),
 		linksState: normalizeLinksSettings(data.linksState),
+		resourceGuardState: normalizeResourceGuardSettings(data.resourceGuardState),
 	};
 }
 

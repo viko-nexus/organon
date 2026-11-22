@@ -922,6 +922,9 @@ msgstr "{monthlyPrice} per gebruiker/maand. Mobiel, automatiseringen, prioriteit
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Bij {myFailedCount} van je automatiseringen is de laatste run mislukt"
 
+msgid "{name} · {size} GB"
+msgstr "{name} · {size} GB"
+
 msgid "{name} accounts"
 msgstr "{name}-accounts"
 
@@ -9014,6 +9017,27 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Geheugen"
 
+msgid "Memory is back to normal."
+msgstr "Het geheugen is weer normaal."
+
+msgid "Memory is back to normal. Paused processes resumed."
+msgstr "Het geheugen is weer normaal. Gepauzeerde processen gaan verder."
+
+msgid "Memory is critically low."
+msgstr "Het geheugen is kritiek laag."
+
+msgid "Memory is critically low. Heaviest: {name} ({size} GB)."
+msgstr "Het geheugen is kritiek laag. Zwaarste: {name} ({size} GB)."
+
+msgid "Memory is low. These resume when memory is free."
+msgstr "Het geheugen is laag. Deze gaan verder zodra er geheugen vrij is."
+
+msgid "Memory is running low. Messages went to sleep and automations wait."
+msgstr "Het geheugen raakt op. Berichten slaapt en automatiseringen wachten."
+
+msgid "Memory is running low. Messages went to sleep and automations wait. Heaviest: {name} ({size} GB)."
+msgstr "Het geheugen raakt op. Berichten slaapt en automatiseringen wachten. Zwaarste: {name} ({size} GB)."
+
 msgid "Memory saver"
 msgstr "Geheugenbesparing"
 
@@ -11337,6 +11361,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Gepauzeerd"
 
+msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
+msgstr "{name} ({size} GB) gepauzeerd zodat de Mac bruikbaar blijft. Gaat verder zodra er geheugen vrij is."
+
+msgid "Paused to keep the Mac usable"
+msgstr "Gepauzeerd zodat de Mac bruikbaar blijft"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "Gepauzeerd tot {0}"
@@ -12743,6 +12773,9 @@ msgstr "Thread oplossen"
 
 msgid "Resolved"
 msgstr "Opgelost"
+
+msgid "Resource guard"
+msgstr "Resourcebewaker"
 
 msgid "Resource monitor"
 msgstr "Resourcemonitor"
@@ -17025,6 +17058,9 @@ msgstr "Wanneer gekochte GB-uren dalen onder"
 
 msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
 msgstr "Wanneer er minder dan {topupThreshold} GB-uren over zijn, {topupPrice} bijkopen ({topupGbHours} GB-uren)."
+
+msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
+msgstr "Als het geheugen opraakt: Berichten laten slapen, automatiseringen tegenhouden en zware agentprocessen pauzeren tot er geheugen vrij is."
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Als dit uitstaat, kan niets anders bij de bestanden en tools op dit apparaat. Je kunt vanaf hier nog steeds verbinden met externe sandboxes. <0>Meer informatie<1/></0>"

@@ -81,7 +81,7 @@ async function readLinuxPressure(): Promise<MemoryPressure> {
 	};
 }
 
-async function readMemoryPressure(): Promise<MemoryPressure> {
+export async function readMemoryPressure(): Promise<MemoryPressure> {
 	try {
 		if (process.platform === "darwin") return await readMacosPressure();
 		if (process.platform === "linux") return await readLinuxPressure();
@@ -145,7 +145,7 @@ function webContentsKindByPid(): Map<number, string> {
 	return kinds;
 }
 
-async function readRoots() {
+export async function readRoots() {
 	const organizationIds = await readdir(
 		path.join(ORGANON_HOME_DIR, "host"),
 	).catch(() => []);

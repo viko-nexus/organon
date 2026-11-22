@@ -1,3 +1,7 @@
+import {
+	DEFAULT_RESOURCE_GUARD_SETTINGS,
+	type ResourceGuardSettings,
+} from "shared/resource-guard/settings";
 /**
  * UI state schemas (persisted from renderer zustand stores)
  */
@@ -75,6 +79,7 @@ export interface AppState {
 	nineRouterState: NineRouterSettings;
 	serversState: ServersSettings;
 	linksState: LinksSettings;
+	resourceGuardState: ResourceGuardSettings;
 }
 
 export const defaultAppState: AppState = {
@@ -100,4 +105,5 @@ export const defaultAppState: AppState = {
 	nineRouterState: DEFAULT_NINE_ROUTER_SETTINGS,
 	serversState: DEFAULT_SERVERS_SETTINGS,
 	linksState: DEFAULT_LINKS_SETTINGS,
+	resourceGuardState: DEFAULT_RESOURCE_GUARD_SETTINGS,
 };

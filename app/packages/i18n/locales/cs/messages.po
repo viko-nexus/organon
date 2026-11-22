@@ -922,6 +922,9 @@ msgstr "{monthlyPrice} za uživatele/měs. Mobilní aplikace, automatizace, prio
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Vaše automatizace s neúspěšným posledním během: {myFailedCount}"
 
+msgid "{name} · {size} GB"
+msgstr "{name} · {size} GB"
+
 msgid "{name} accounts"
 msgstr "Účty {name}"
 
@@ -9014,6 +9017,27 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Paměť"
 
+msgid "Memory is back to normal."
+msgstr "Paměť je zase v normálu."
+
+msgid "Memory is back to normal. Paused processes resumed."
+msgstr "Paměť je zase v normálu. Pozastavené procesy pokračují."
+
+msgid "Memory is critically low."
+msgstr "Paměti je kriticky málo."
+
+msgid "Memory is critically low. Heaviest: {name} ({size} GB)."
+msgstr "Paměti je kriticky málo. Nejnáročnější: {name} ({size} GB)."
+
+msgid "Memory is low. These resume when memory is free."
+msgstr "Paměti je málo. Tyto procesy pokračují, až se paměť uvolní."
+
+msgid "Memory is running low. Messages went to sleep and automations wait."
+msgstr "Paměti ubývá. Zprávy se uspaly a automatizace čekají."
+
+msgid "Memory is running low. Messages went to sleep and automations wait. Heaviest: {name} ({size} GB)."
+msgstr "Paměti ubývá. Zprávy se uspaly a automatizace čekají. Nejnáročnější: {name} ({size} GB)."
+
 msgid "Memory saver"
 msgstr "Úspora paměti"
 
@@ -11337,6 +11361,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "Pozastaveno"
 
+msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
+msgstr "{name} ({size} GB) je pozastaven, aby Mac zůstal použitelný. Pokračuje, až se paměť uvolní."
+
+msgid "Paused to keep the Mac usable"
+msgstr "Pozastaveno, aby Mac zůstal použitelný"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "Pozastaveno do {0}"
@@ -12743,6 +12773,9 @@ msgstr "Vyřešit vlákno"
 
 msgid "Resolved"
 msgstr "Vyřešeno"
+
+msgid "Resource guard"
+msgstr "Hlídač prostředků"
 
 msgid "Resource monitor"
 msgstr "Monitor prostředků"
@@ -17025,6 +17058,9 @@ msgstr "Když koupené GB-hodiny klesnou pod"
 
 msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
 msgstr "Když zbývá méně než {topupThreshold} GB-hodin, dobít {topupPrice} ({topupGbHours} GB-hodin)."
+
+msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
+msgstr "Když dochází paměť, uspat Zprávy, podržet automatizace a pozastavit náročné procesy agentů, dokud se paměť neuvolní."
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Když je vypnuto, nic jiného se nedostane k souborům a nástrojům na tomto zařízení. Odsud se stále můžete připojovat ke vzdáleným sandboxům. <0>Zjistit více<1/></0>"

@@ -37,10 +37,18 @@ export function createAutomationScheduler({
 	let running: Promise<SchedulerTickResult> | null = null;
 	let timer: ReturnType<typeof setInterval> | null = null;
 	let removeWake: (() => void) | null = null;
+	let heldSince: number | null = null;
+	let lastHold: { from: number; to: number } | null = null;
+
+	const heldDuring = (from: number, to: number) =>
+		lastHold === null
+			? 0
+			: Math.max(0, Math.min(to, lastHold.to) - Math.max(from, lastHold.from));
 
 	const runTick = async (): Promise<SchedulerTickResult> => {
 		const at = now();
 		const result: SchedulerTickResult = { dispatched: [], missed: 0 };
+		if (heldSince !== null) return result;
 		const starts: Promise<DispatchOutcome>[] = [];
 		for (const due of store.dueSchedules(at)) {
 			store.advanceSchedule(due.triggerId, store.nextRunAfter(due.config, at));
@@ -54,7 +62,8 @@ export function createAutomationScheduler({
 				triggerId: due.triggerId,
 				scheduledFor: new Date(floorToMinute(due.nextRunAt)),
 			};
-			if (at - due.nextRunAt > missedAfterMs) {
+			const late = at - due.nextRunAt - heldDuring(due.nextRunAt, at);
+			if (late > missedAfterMs) {
 				dispatcher.recordMissed(automation, cause);
 				result.missed += 1;
 				continue;
@@ -96,6 +105,16 @@ export function createAutomationScheduler({
 			timer = setInterval(safeTick, intervalMs);
 			removeWake = onWake?.(safeTick) ?? null;
 			safeTick();
+		},
+		/** Due runs wait; the time held does not make them missed. */
+		hold(): void {
+			heldSince ??= now();
+		},
+		release(): void {
+			if (heldSince === null) return;
+			lastHold = { from: heldSince, to: now() };
+			heldSince = null;
+			if (timer) safeTick();
 		},
 		stop(): void {
 			if (timer) clearInterval(timer);

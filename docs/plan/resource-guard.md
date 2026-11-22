@@ -25,20 +25,21 @@ process list (`ps`) only while the level is not normal.
 
 | Level | What the guard does |
 |---|---|
-| warn (on entering) | Puts every Messages account that is not on screen to sleep. Holds automations: a run that falls due waits until the hold ends and does not count as missed. Sends one notification naming the heaviest process. |
+| warn (on entering) | Puts every Messages account in Saver mode that is not on screen to sleep (an account set to Always stays loaded by choice). Holds automations: a run that falls due waits until the hold ends and does not count as missed. Sends one notification naming the heaviest process. |
 | critical for 20 s | Pauses (SIGSTOP) the heaviest agent process of at least 1 GB, one at a time, 30 s apart. Notifies. |
 | normal for 30 s | Resumes (SIGCONT) every process it paused, ends the automation hold, and says so. |
 
-An **agent process** is a descendant of an Organon host service or terminal daemon: a chat agent's
-tool run or a command in an Organon terminal. The guard never pauses Organon's own processes
-(desktop, host service, terminal daemon), the chat agent process itself, or any process outside
-Organon. For a heavy process outside Organon (for example `tsc` from VS Code) it only notifies.
+An **agent process** runs below a direct child of an Organon host service or terminal daemon: a
+chat agent's tool run, or a command started from an Organon terminal's shell. The guard never
+pauses Organon's own processes (desktop, host service, terminal daemon), their direct children
+(chat agents, terminal shells), or any process outside Organon. For a heavy process outside Organon (for example `tsc` from VS Code) it only notifies.
 
 ## The owner stays in control
 
 - A banner on the dashboard lists paused processes with **Resume** and **Stop** (SIGTERM).
 - A process the owner resumed by hand is not paused again for 10 minutes.
-- Settings › General › "Resource guard" turns the whole guard off. It is on by default.
+- Settings › General › "Resource guard" turns the whole guard off; turning it off resumes what it
+  paused and ends the hold. It is on by default.
 
 ## Limits
 

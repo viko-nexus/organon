@@ -922,6 +922,9 @@ msgstr "사용자당 월 {monthlyPrice}. 모바일, 자동화, 우선 지원."
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "내 자동화 {myFailedCount}개가 마지막 실행에 실패했습니다"
 
+msgid "{name} · {size} GB"
+msgstr "{name} · {size} GB"
+
 msgid "{name} accounts"
 msgstr "{name} 계정"
 
@@ -9014,6 +9017,27 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "기억"
 
+msgid "Memory is back to normal."
+msgstr "메모리가 정상으로 돌아왔습니다."
+
+msgid "Memory is back to normal. Paused processes resumed."
+msgstr "메모리가 정상으로 돌아왔습니다. 일시 중지된 프로세스를 다시 실행했습니다."
+
+msgid "Memory is critically low."
+msgstr "메모리가 매우 부족합니다."
+
+msgid "Memory is critically low. Heaviest: {name} ({size} GB)."
+msgstr "메모리가 매우 부족합니다. 가장 큰 프로세스: {name} ({size} GB)."
+
+msgid "Memory is low. These resume when memory is free."
+msgstr "메모리가 부족합니다. 메모리가 확보되면 다시 실행됩니다."
+
+msgid "Memory is running low. Messages went to sleep and automations wait."
+msgstr "메모리가 부족해지고 있습니다. 메시지를 절전시키고 자동화를 대기시켰습니다."
+
+msgid "Memory is running low. Messages went to sleep and automations wait. Heaviest: {name} ({size} GB)."
+msgstr "메모리가 부족해지고 있습니다. 메시지를 절전시키고 자동화를 대기시켰습니다. 가장 큰 프로세스: {name} ({size} GB)."
+
 msgid "Memory saver"
 msgstr "메모리 절약"
 
@@ -11337,6 +11361,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "일시 중지됨"
 
+msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
+msgstr "Mac을 계속 쓸 수 있도록 {name} ({size} GB)을 일시 중지했습니다. 메모리가 확보되면 다시 실행됩니다."
+
+msgid "Paused to keep the Mac usable"
+msgstr "Mac을 계속 쓸 수 있도록 일시 중지됨"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "{0}까지 일시 중지됨"
@@ -12743,6 +12773,9 @@ msgstr "스레드 해결"
 
 msgid "Resolved"
 msgstr "해결됨"
+
+msgid "Resource guard"
+msgstr "리소스 가드"
 
 msgid "Resource monitor"
 msgstr "리소스 모니터"
@@ -17025,6 +17058,9 @@ msgstr "구매한 GB 시간이 다음보다 적어지면"
 
 msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
 msgstr "남은 GB 시간이 {topupThreshold}보다 적어지면 {topupPrice}를 충전합니다({topupGbHours} GB 시간)."
+
+msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
+msgstr "메모리가 부족해지면 메시지를 절전시키고, 자동화를 보류하고, 무거운 에이전트 프로세스를 메모리가 확보될 때까지 일시 중지합니다."
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "끄면 이 기기의 파일과 도구에 아무것도 접근할 수 없습니다. 여기에서 원격 샌드박스로 나가는 연결은 계속 사용할 수 있습니다. <0>자세히 알아보기<1/></0>"

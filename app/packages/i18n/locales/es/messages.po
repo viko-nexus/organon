@@ -922,6 +922,9 @@ msgstr "{monthlyPrice} por usuario/mes. Móvil, automatizaciones y soporte prior
 msgid "{myFailedCount} of your automations failed their last run"
 msgstr "Tus automatizaciones con error en su última ejecución: {myFailedCount}"
 
+msgid "{name} · {size} GB"
+msgstr "{name} · {size} GB"
+
 msgid "{name} accounts"
 msgstr "Cuentas de {name}"
 
@@ -9014,6 +9017,27 @@ msgctxt "what a role agent learns"
 msgid "Memory"
 msgstr "Memoria"
 
+msgid "Memory is back to normal."
+msgstr "La memoria vuelve a estar normal."
+
+msgid "Memory is back to normal. Paused processes resumed."
+msgstr "La memoria vuelve a estar normal. Los procesos en pausa continúan."
+
+msgid "Memory is critically low."
+msgstr "La memoria está en nivel crítico."
+
+msgid "Memory is critically low. Heaviest: {name} ({size} GB)."
+msgstr "La memoria está en nivel crítico. El que más usa: {name} ({size} GB)."
+
+msgid "Memory is low. These resume when memory is free."
+msgstr "Queda poca memoria. Estos continúan cuando haya memoria libre."
+
+msgid "Memory is running low. Messages went to sleep and automations wait."
+msgstr "Se está agotando la memoria. Mensajes se durmió y las automatizaciones esperan."
+
+msgid "Memory is running low. Messages went to sleep and automations wait. Heaviest: {name} ({size} GB)."
+msgstr "Se está agotando la memoria. Mensajes se durmió y las automatizaciones esperan. El que más usa: {name} ({size} GB)."
+
 msgid "Memory saver"
 msgstr "Ahorro de memoria"
 
@@ -11337,6 +11361,12 @@ msgctxt "project state"
 msgid "Paused"
 msgstr "En pausa"
 
+msgid "Paused {name} ({size} GB) so the Mac stays usable. It resumes when memory is free."
+msgstr "{name} ({size} GB) en pausa para que el Mac siga usable. Continúa cuando haya memoria libre."
+
+msgid "Paused to keep the Mac usable"
+msgstr "En pausa para que el Mac siga usable"
+
 #. placeholder {0}: formatDateTime(pausedUntil, { timeStyle: "short" })
 msgid "Paused until {0}"
 msgstr "En pausa hasta las {0}"
@@ -12743,6 +12773,9 @@ msgstr "Resolver el hilo"
 
 msgid "Resolved"
 msgstr "Resuelto"
+
+msgid "Resource guard"
+msgstr "Guardián de recursos"
 
 msgid "Resource monitor"
 msgstr "Monitor de recursos"
@@ -17025,6 +17058,9 @@ msgstr "Cuando las GB-horas compradas bajen de"
 
 msgid "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({topupGbHours} GB-hours)."
 msgstr "Cuando queden menos de {topupThreshold} GB-horas, añadir {topupPrice} ({topupGbHours} GB-horas)."
+
+msgid "When memory runs low, put Messages to sleep, hold automations and pause heavy agent processes until memory is free."
+msgstr "Cuando se agote la memoria, dormir Mensajes, retener automatizaciones y pausar procesos pesados de agentes hasta que haya memoria libre."
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Si está desactivado, nada más puede acceder a los archivos y herramientas de este dispositivo. Aún puedes conectarte a sandboxes remotos desde aquí. <0>Más información<1/></0>"
