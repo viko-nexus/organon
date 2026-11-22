@@ -320,6 +320,19 @@ that environment
 - Plain `git` also stays when xcrun logging is on, since xcrun then writes to git's stderr.
 - The answer is checked against the active developer directory every minute.
 
+Organon with #91, installed 2026-11-23: same workspace, old bundle against new, both isolated on
+the same database copy. Medians of three alternating rounds of 15
+([PR comment](https://github.com/viko-nexus/organon/pull/91#issuecomment-7083726744)):
+
+| Procedure | Before | After |
+|---|---|---|
+| `git.getDiffPatch` | 98 ms | 30 ms |
+| `git.listCommits` | 126 ms | 73 ms |
+| `git.getBranchSyncStatus` | 190 ms | 105 ms |
+| `git.getBaseBranch` | 100 ms | 67 ms |
+| `git.listBranches` | 27 ms | 11 ms |
+| `workspace.gitStatus` | 93 ms | 77 ms |
+
 
 ## Wave 1e
 
