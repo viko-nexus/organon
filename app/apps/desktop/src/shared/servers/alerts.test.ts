@@ -21,6 +21,7 @@ const container = (
 	exitCode: null,
 	status: "Up 1 day (healthy)",
 	restartedRecently: false,
+	restartCount: null,
 	...patch,
 });
 
@@ -243,5 +244,39 @@ describe("serverAlerts for RAM and disk", () => {
 			[],
 			[{ kind: "usage_ok", name: "RAM", percent: 84 }],
 		]);
+	});
+
+	test("a restart Docker made since the last reading is failing, even when up for minutes", () => {
+		const up = (restartCount: number) =>
+			container("ls", { restartCount, status: "Up 3 minutes (healthy)" });
+		expect(
+			run([
+				reading([up(5)]),
+				reading([up(6)]),
+				reading([up(7)]),
+				reading([up(7)]),
+				reading([up(7)]),
+			]),
+		).toEqual([
+			[],
+			[{ kind: "container_failing", name: "ls", detail: "restarting" }],
+			[],
+			[],
+			[{ kind: "container_recovered", name: "ls" }],
+		]);
+	});
+
+	test("a manual restart, which Docker does not count, raises nothing", () => {
+		expect(
+			run([
+				reading([container("api", { restartCount: 0 })]),
+				reading([
+					container("api", {
+						restartCount: 0,
+						status: "Up 10 seconds (healthy)",
+					}),
+				]),
+			]),
+		).toEqual([[], []]);
 	});
 });

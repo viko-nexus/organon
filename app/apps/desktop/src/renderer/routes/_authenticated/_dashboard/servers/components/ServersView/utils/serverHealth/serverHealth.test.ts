@@ -24,6 +24,7 @@ const container: ServerContainer = {
 	exitCode: null,
 	status: "Up 3 weeks (healthy)",
 	restartedRecently: false,
+	restartCount: null,
 };
 
 describe("serverHealth", () => {

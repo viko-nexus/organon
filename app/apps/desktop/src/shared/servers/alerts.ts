@@ -47,6 +47,7 @@ export const CONTAINER_CLEAR_READINGS = 2;
 interface ContainerSnapshot {
 	running: boolean;
 	failing: boolean;
+	restartCount: number | null;
 	/** Readings in a row without a failure while still counted as failing. */
 	calm: number;
 }
@@ -122,11 +123,15 @@ export function serverAlerts(
 	if (containers?.state === "ok") {
 		const next = new Map<string, ContainerSnapshot>();
 		for (const item of containers.items) {
-			const failingNow = isContainerFailing(item);
+			const before = containerMap?.get(item.name);
+			const restartedSince =
+				item.restartCount !== null &&
+				before?.restartCount != null &&
+				item.restartCount > before.restartCount;
+			const failingNow = isContainerFailing(item) || restartedSince;
 			let failing = failingNow;
 			let calm = 0;
 			const running = item.state === "running";
-			const before = containerMap?.get(item.name);
 			if (before) {
 				if (failingNow && !before.failing) {
 					alerts.push({
@@ -154,7 +159,12 @@ export function serverAlerts(
 					});
 				}
 			}
-			next.set(item.name, { running, failing, calm });
+			next.set(item.name, {
+				running,
+				failing,
+				calm,
+				restartCount: item.restartCount,
+			});
 		}
 		containerMap = next;
 	}
