@@ -1,0 +1,6 @@
+{
+  "health.check": {
+    "/pid": "the process id of whichever host answers",
+    "/version": "the build's version: Organon's host-service or Organon Next's host"
+  }
+}

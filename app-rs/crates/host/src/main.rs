@@ -1,36 +1,20 @@
 use std::path::PathBuf;
 
-use anyhow::{Context, Result};
-use organon_next_host::{db, git, host};
+use anyhow::{Context, Result, bail};
+use organon_next_host::{db, front_door, git, host, procedures, record};
 use serde_json::json;
+
+const USAGE: &str = "usage: organon-next-host [serve | spike | check-refs | record --calls F --out F | replay --cases F [--normalize F]]";
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.is_empty())
 }
 
-/// Compares the refs this host reads with what Organon stored in the database.
-async fn check_refs(workspaces: &[db::Workspace]) -> Result<()> {
-    let (mut same, mut different) = (0, 0);
-    for workspace in workspaces.iter().filter(|w| !w.is_session()) {
-        let read = git::read_workspace_refs(&workspace.worktree_path).await;
-        let matches = read.as_ref().is_ok_and(|r| *r == workspace.stored_refs);
-        if matches {
-            same += 1;
-        } else {
-            different += 1;
-        }
-        println!(
-            "{}",
-            json!({
-                "id": workspace.id,
-                "match": matches,
-                "stored": workspace.stored_refs,
-                "read": read.map_err(|e| format!("{e:#}")),
-            })
-        );
-    }
-    println!("{}", json!({ "same": same, "different": different }));
-    Ok(())
+fn flag(args: &[String], name: &str) -> Option<PathBuf> {
+    args.iter()
+        .position(|a| a == name)
+        .and_then(|i| args.get(i + 1))
+        .map(PathBuf::from)
 }
 
 fn main() -> Result<()> {
@@ -38,31 +22,99 @@ fn main() -> Result<()> {
         .worker_threads(2)
         .enable_all()
         .build()?;
-    runtime.block_on(run())
+    runtime.block_on(run(std::env::args().skip(1).collect()))
 }
 
-async fn run() -> Result<()> {
-    let db_path = PathBuf::from(env("HOST_DB_PATH").context("HOST_DB_PATH is required")?);
-    let workspaces = db::live_workspaces(&db::open_read_only(&db_path)?)?;
-
-    if std::env::args().any(|arg| arg == "--check-refs") {
-        return check_refs(&workspaces).await;
+async fn run(args: Vec<String>) -> Result<()> {
+    match args.first().map(String::as_str) {
+        None | Some("serve") => serve().await,
+        Some("spike") => spike().await,
+        Some("check-refs" | "--check-refs") => check_refs().await,
+        Some("record") => {
+            let upstream =
+                env("ORGANON_NEXT_UPSTREAM").context("ORGANON_NEXT_UPSTREAM is required")?;
+            let secret = env("HOST_SERVICE_SECRET").context("HOST_SERVICE_SECRET is required")?;
+            let calls = flag(&args, "--calls").context(USAGE)?;
+            let out = flag(&args, "--out").context(USAGE)?;
+            record::record(&upstream, &secret, &calls, &out).await
+        }
+        Some("replay") => {
+            let target = env("ORGANON_NEXT_TARGET").context("ORGANON_NEXT_TARGET is required")?;
+            let secret = env("HOST_SERVICE_SECRET").context("HOST_SERVICE_SECRET is required")?;
+            let cases = flag(&args, "--cases").context(USAGE)?;
+            record::replay(
+                &target,
+                &secret,
+                &cases,
+                flag(&args, "--normalize").as_deref(),
+            )
+            .await
+            .map(|_| ())
+        }
+        Some(other) => bail!("unknown command {other:?}\n{USAGE}"),
     }
+}
 
+/// The front door. The original host-service runs at `ORGANON_NEXT_UPSTREAM` with the same secret.
+async fn serve() -> Result<()> {
+    let upstream = env("ORGANON_NEXT_UPSTREAM").context("ORGANON_NEXT_UPSTREAM is required")?;
     let secret = env("HOST_SERVICE_SECRET").context("HOST_SERVICE_SECRET is required")?;
     let port: u16 = env("ORGANON_NEXT_HOST_PORT").map_or(Ok(0), |p| p.parse())?;
-    let sweep = host::sweep_interval(env("ORGANON_NEXT_SWEEP_SECS").as_deref())?;
-
-    let host = host::Host::new(workspaces, secret);
-    let _watcher = host::start_watching(host.clone()).await?;
-    host::start_sweep(host.clone(), sweep);
-
+    let origins = env("DESKTOP_VITE_PORT")
+        .map(|p| {
+            vec![
+                format!("http://localhost:{p}"),
+                format!("http://127.0.0.1:{p}"),
+            ]
+        })
+        .unwrap_or_default();
+    let door =
+        front_door::FrontDoor::new(upstream, secret, procedures::Ctx::from_env(env), origins);
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
-    println!("[host] listening on {}", listener.local_addr()?);
-    axum::serve(listener, host::router(host))
+    println!("[front-door] listening on {}", listener.local_addr()?);
+    axum::serve(listener, front_door::router(door))
         .with_graceful_shutdown(async {
             let _ = tokio::signal::ctrl_c().await;
         })
         .await?;
+    Ok(())
+}
+
+fn workspaces() -> Result<Vec<db::Workspace>> {
+    let db_path = PathBuf::from(env("HOST_DB_PATH").context("HOST_DB_PATH is required")?);
+    db::live_workspaces(&db::open_read_only(&db_path)?)
+}
+
+/// The first spike's server (docs/app-rs/spike-host-service.md), kept for re-measuring.
+async fn spike() -> Result<()> {
+    let secret = env("HOST_SERVICE_SECRET").context("HOST_SERVICE_SECRET is required")?;
+    let port: u16 = env("ORGANON_NEXT_HOST_PORT").map_or(Ok(0), |p| p.parse())?;
+    let sweep = host::sweep_interval(env("ORGANON_NEXT_SWEEP_SECS").as_deref())?;
+    let host = host::Host::new(workspaces()?, secret);
+    let _watcher = host::start_watching(host.clone()).await?;
+    host::start_sweep(host.clone(), sweep);
+    let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
+    println!("[host] listening on {}", listener.local_addr()?);
+    axum::serve(listener, host::router(host)).await?;
+    Ok(())
+}
+
+/// Compares the refs this host reads with what Organon stored in the database.
+async fn check_refs() -> Result<()> {
+    let (mut same, mut different) = (0, 0);
+    for workspace in workspaces()?.iter().filter(|w| !w.is_session()) {
+        let read = git::read_workspace_refs(&workspace.worktree_path).await;
+        let matches = read.as_ref().is_ok_and(|r| *r == workspace.stored_refs);
+        if matches {
+            same += 1
+        } else {
+            different += 1
+        }
+        println!(
+            "{}",
+            json!({ "id": workspace.id, "match": matches, "stored": workspace.stored_refs, "read": read.map_err(|e| format!("{e:#}")) })
+        );
+    }
+    println!("{}", json!({ "same": same, "different": different }));
     Ok(())
 }
