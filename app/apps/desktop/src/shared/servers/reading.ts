@@ -270,7 +270,10 @@ function containerFrom(
 function restartInfo(
 	lines: string[] | undefined,
 ): Map<string, { restartCount: number; startedAt: string | null }> {
-	const info = new Map<string, { restartCount: number; startedAt: string | null }>();
+	const info = new Map<
+		string,
+		{ restartCount: number; startedAt: string | null }
+	>();
 	for (const line of lines ?? []) {
 		const [name, count, startedAt] = line.split("\t");
 		if (name && count && /^\d+$/.test(count)) {
