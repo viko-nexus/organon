@@ -5,6 +5,7 @@
 //! errors included, is what the client gets.
 
 mod filesystem;
+mod git;
 mod tag_folders;
 mod workspace;
 
@@ -223,6 +224,31 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(filesystem::browse_host(ctx, call)),
+        }),
+        "workspace.gitStatus" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(git::workspace_git_status(ctx, call)),
+        }),
+        "git.listBranches" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(5_000),
+            run: |ctx, call, _| Box::pin(git::list_branches(ctx, call)),
+        }),
+        "git.getBaseBranch" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(5_000),
+            run: |ctx, call, _| Box::pin(git::get_base_branch(ctx, call)),
+        }),
+        "git.listCommits" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(30_000),
+            run: |ctx, call, _| Box::pin(git::list_commits(ctx, call)),
+        }),
+        "git.getCommitFiles" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(15_000),
+            run: |ctx, call, _| Box::pin(git::get_commit_files(ctx, call)),
         }),
         "tagFolders.list" if with_db => Some(Procedure {
             protected: true,

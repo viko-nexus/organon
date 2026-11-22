@@ -224,7 +224,23 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         .path()
         .strip_prefix("/trpc/")
         .and_then(|paths| trpc::parse_calls(paths, parts.uri.query(), &body).ok());
-    let (Some(calls), true, false) = (calls, wants_stream, parts.method == Method::OPTIONS) else {
+    // tRPC reads a JSON body only for `application/json`; GET falls back to JSON. Any other
+    // content type is the original's to answer (UNSUPPORTED_MEDIA_TYPE, or form data).
+    let content_type = parts
+        .headers
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    let json_body = content_type.starts_with("application/json")
+        || (parts.method == Method::GET
+            && !content_type.starts_with("multipart/form-data")
+            && !content_type.starts_with("application/octet-stream"));
+    let (Some(calls), true, false, true) = (
+        calls,
+        wants_stream,
+        parts.method == Method::OPTIONS,
+        json_body,
+    ) else {
         return proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await;
     };
 

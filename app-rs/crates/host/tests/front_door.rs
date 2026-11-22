@@ -99,6 +99,7 @@ async fn batch(addr: &str, paths: &str, body: Value) -> Vec<Outcome> {
     let text = reqwest::Client::new()
         .post(format!("http://{addr}/trpc/{paths}?batch=1"))
         .header("trpc-accept", "application/jsonl")
+        .header("content-type", "application/json")
         .bearer_auth("s3cret")
         .body(body.to_string())
         .send()
@@ -217,4 +218,23 @@ async fn a_failing_original_fails_only_its_calls() {
         "{:?}",
         outcomes[1]
     );
+}
+
+#[tokio::test]
+async fn a_batch_that_is_not_json_goes_to_the_original() {
+    let addr = front_door().await;
+    let text = reqwest::Client::new()
+        .post(format!("http://{addr}/trpc/health.check?batch=1"))
+        .header("trpc-accept", "application/jsonl")
+        .header("content-type", "application/x-www-form-urlencoded")
+        .bearer_auth("s3cret")
+        .body("{}")
+        .send()
+        .await
+        .expect("send")
+        .text()
+        .await
+        .expect("body");
+    let outcomes = decode_stream(&text).expect("decode");
+    assert_eq!(json_of(&outcomes[0])["path"], "health.check");
 }
