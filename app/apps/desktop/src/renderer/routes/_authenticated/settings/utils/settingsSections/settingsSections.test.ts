@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { SettingsSection } from "renderer/stores/settings-state";
 import {
+	isCloudAccountSettingsPath,
 	isSettingsSectionVisible,
 	SETTINGS_SECTION_GROUPS,
 	type SettingsSectionVisibility,
@@ -33,5 +34,17 @@ describe("isSettingsSectionVisible", () => {
 				allowedSections: new Set<SettingsSection>(["account", "billing"]),
 			}),
 		).toEqual(["account", "billing"]);
+	});
+});
+
+describe("isCloudAccountSettingsPath", () => {
+	test("matches the cloud account pages and their subpages only", () => {
+		expect(isCloudAccountSettingsPath("/settings/integrations")).toBe(true);
+		expect(isCloudAccountSettingsPath("/settings/billing/plans")).toBe(true);
+		expect(isCloudAccountSettingsPath("/settings/api-keys")).toBe(true);
+		expect(isCloudAccountSettingsPath("/settings/mobile")).toBe(true);
+		expect(isCloudAccountSettingsPath("/settings/account")).toBe(false);
+		expect(isCloudAccountSettingsPath("/settings/security")).toBe(false);
+		expect(isCloudAccountSettingsPath("/settings/teamspace")).toBe(false);
 	});
 });

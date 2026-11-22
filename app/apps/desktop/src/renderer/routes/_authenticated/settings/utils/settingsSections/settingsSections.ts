@@ -30,6 +30,7 @@ import {
 } from "react-icons/hi2";
 import { LuGitBranch, LuKeyboard, LuKeyRound, LuLink } from "react-icons/lu";
 import type { SettingsSection } from "renderer/stores/settings-state";
+import { CLOUD_ACCOUNT_SECTIONS } from "../settings-search";
 
 export type SettingsRoute =
 	| "/settings/mobile"
@@ -399,5 +400,16 @@ export function isSettingsSectionVisible(
 		(item.section !== "plugins" || visibility.pluginsEnabled) &&
 		(!item.adminOnly || visibility.isAdmin) &&
 		visibility.allowedSections.has(item.section)
+	);
+}
+
+/** A page that needs the upstream cloud account, or one of its subpages. */
+export function isCloudAccountSettingsPath(pathname: string): boolean {
+	return SETTINGS_SECTION_GROUPS.some((group) =>
+		group.items.some(
+			(item) =>
+				CLOUD_ACCOUNT_SECTIONS.has(item.section) &&
+				(pathname === item.id || pathname.startsWith(`${item.id}/`)),
+		),
 	);
 }
