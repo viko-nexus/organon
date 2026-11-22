@@ -1211,3 +1211,27 @@ stays "Organon".
 - **Evidence:** [app-rs/browser-engine.md](../app-rs/browser-engine.md), with CEF, Tauri and
   Electron sources dated 2026-11-22 or earlier.
 
+## D-57 · 2026-11-22 · Organon Next is an Electron shell with a Rust core
+
+The owner's answers after the browser-engine research: the goal is "ringan dan stabil", nothing
+may be dropped, and the browser pane stays as it is today ("ga boleh ada yg lentur"); "setuju
+semua, spike host-service rust"; and the name "Organon Next".
+
+- **Architecture:** a thin Electron shell keeps windows, web views, the browser pane, extensions,
+  the DevTools Protocol bridge and OS hooks in TypeScript. A Rust core takes host-service,
+  terminals, git, files, the database, process control and the local API. The UI stays React +
+  Vite. Agents stay in a TypeScript process started by Electron
+  ([browser-engine.md](../app-rs/browser-engine.md#recommendation-option-5)).
+- **Why not a Rust shell:** on macOS an embedded CEF browser is always Alloy style, without
+  extensions, and stock CEF has no H.264 or AAC. Electron keeps every browser feature as it is.
+- **Name and ids:** "Organon Next", `com.vikonexus.organon.next`, `organon-next://`,
+  `~/.organon-next`, its own ports. It takes the plain "Organon" ids only when it matches Organon
+  and the owner says so ([README.md](../app-rs/README.md#name-and-ids)).
+- **First spike, done the same day:** part of host-service in Rust used 4.1 to 4.5 MB beside the
+  Node host-service's 195 to 267 MB (two runs) on the same 17 workspaces, and read the same refs
+  for all 15 non-session workspaces. It covers a slice of host-service's work, not all of it
+  ([spike-host-service.md](../app-rs/spike-host-service.md)).
+- **Evidence:** the spike's code at
+  [`7353a63`](https://github.com/viko-nexus/organon/tree/7353a637bb7095648facc5d3d87c4206e2a8f88b/app-rs/crates/host)
+  and the measurement in the spike doc.
+

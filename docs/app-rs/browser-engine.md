@@ -1,6 +1,6 @@
 # Browser engine
 
-Status: research done 2026-11-22. The recommendation below waits for the owner's yes.
+Status: research done 2026-11-22. The owner accepted the recommendation the same day (D-57).
 
 The owner's requirement ([D-56](../product/decisions.md#d-56--2026-11-22--the-rebuild-keeps-chromium-in-the-app-and-lives-in-app-rs)):
 Chromium runs inside the app. The browser pane, agents driving it, and Chrome extensions all stay.

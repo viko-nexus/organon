@@ -3,8 +3,24 @@
 The Rust + TypeScript rebuild of Organon: a separate app, built beside `app/` to match it feature
 for feature (D-55). Organon in `app/` stays TypeScript and is not migrated.
 
-Status, 2026-11-22: empty. Nothing is built until the owner approves the plan in
+Organon Next: a thin Electron shell, a Rust core and the React + Vite UI (D-57). Docs:
 [docs/app-rs/](../docs/app-rs/README.md).
+
+| Path | What |
+|---|---|
+| `crates/host` | The Rust host. Today: the spike slice of host-service ([spike-host-service.md](../docs/app-rs/spike-host-service.md)). |
+| `scripts/` | Measurement scripts used by the spikes. |
+
+Run from `app-rs/`, with `cargo` from Homebrew's `rustup` (`/opt/homebrew/opt/rustup/bin`):
+
+```sh
+cargo test -j 4
+cargo clippy -j 4 --all-targets -- -D warnings
+cargo build -j 4 --release
+HOST_DB_PATH=/path/to/copy/host.db target/release/organon-next-host --check-refs
+```
+
+Point the host at a read-only copy of Organon's `host.db`, never at the live file.
 
 Rules for this folder:
 

@@ -4,19 +4,22 @@ Docs for the Rust + TypeScript rebuild of Organon, built in [`app-rs/`](../../ap
 beside `app/`. It is not a migration: Organon in `app/` stays TypeScript and stays the app in use
 until the rebuild matches it (D-55).
 
-Status, 2026-11-22: research only. Nothing is built.
+Status, 2026-11-22: the architecture and the name are decided (D-57). The first spike, part of
+host-service in Rust, is done; nothing else is built.
 
 | Doc | What it holds |
 |---|---|
 | [analysis.md](analysis.md) | What the code is made of, measured with rust-anything, and which features are safe in Rust, need a spike, or have no equivalent in WebKit. |
+| [spike-host-service.md](spike-host-service.md) | The first spike: workspaces, refs, watchers and events in Rust, measured beside Organon's host-service (about 4.4 MB against 195 to 267 MB, for a slice of the work). |
 | [browser-engine.md](browser-engine.md) | How Chromium stays inside the app with the browser pane, agent control and extensions: Tauri, CEF and Electron compared. Recommends a thin Electron shell with a Rust core. |
 
-Decisions: [D-55](../product/decisions.md#d-55--2026-11-22--a-rust--typescript-rebuild-may-be-built-beside-organon)
-and [D-56](../product/decisions.md#d-56--2026-11-22--the-rebuild-keeps-chromium-in-the-app-and-lives-in-app-rs).
+Decisions: [D-55](../product/decisions.md#d-55--2026-11-22--a-rust--typescript-rebuild-may-be-built-beside-organon),
+[D-56](../product/decisions.md#d-56--2026-11-22--the-rebuild-keeps-chromium-in-the-app-and-lives-in-app-rs)
+and [D-57](../product/decisions.md#d-57--2026-11-22--organon-next-is-an-electron-shell-with-a-rust-core).
 
 ## Name and ids
 
-Proposed, waiting for the owner's yes.
+Decided by the owner on 2026-11-22 (D-57): "Organon Next".
 
 The owner wants to keep "Organon". The rebuild is the next version of the same app, not a new
 product, so in the end it should carry the name and ids alone. Until then it has to run beside
