@@ -239,14 +239,17 @@ function containerFrom(
 		| "unhealthy"
 		| undefined;
 	const exitCode = /^Exited \((-?\d+)\)/.exec(status)?.[1];
+	const state = containerState(status);
 	return {
 		name,
 		image,
-		state: containerState(status),
+		state,
 		health: health ?? (/\(health: starting\)/.test(status) ? "starting" : null),
 		exitCode: exitCode === undefined ? null : Number(exitCode),
 		status,
-		restartedRecently: restartedRecently(status, createdAgo, hostUptimeSeconds),
+		restartedRecently:
+			state === "running" &&
+			restartedRecently(status, createdAgo, hostUptimeSeconds),
 	};
 }
 

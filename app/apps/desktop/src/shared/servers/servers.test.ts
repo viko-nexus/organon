@@ -276,6 +276,7 @@ describe("containers in a reading", () => {
 					"steady\tacme/app\tUp 3 weeks\t3 weeks ago",
 					"done\tacme/job\tExited (1) 5 seconds ago\t2 days ago",
 					"legacy\tacme/app\tUp 2 seconds",
+					"held\tacme/app\tUp 5 seconds (Paused)\t2 days ago",
 					"@@dockerexit",
 					"0",
 				].join("\n"),
@@ -291,6 +292,7 @@ describe("containers in a reading", () => {
 			["steady", false],
 			["done", false],
 			["legacy", false],
+			["held", false],
 		]);
 	});
 
