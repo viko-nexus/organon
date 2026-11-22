@@ -74,3 +74,10 @@
 {"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search"}}}
 {"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-search", "query": "needle", "includeHidden": "yes"}}}
 {"path": "filesystem.searchContent", "input": {"json": {"workspaceId": "gitfix-refs", "query": "x"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-case-tie", "query": ".md", "limit": 1}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-case-tie", "query": ".md"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-case-tie", "query": "app"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-backslash", "query": "bar"}}}
+{"path": "filesystem.searchFiles", "input": {"json": {"workspaceId": "gitfix-backslash", "query": "baz"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-backslash", "reference": "bar.ts"}}}
+{"path": "filesystem.resolveFileReference", "input": {"json": {"workspaceId": "gitfix-backslash", "reference": "foo/bar.ts"}}}

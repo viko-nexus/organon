@@ -20,6 +20,65 @@ const DEFAULT_PATH: &str = "/usr/bin:/bin";
 const ENV_PROBE: [&str; 3] = ["-c", "alias.organon-env=!/usr/bin/env -0", "organon-env"];
 /// How often the answer is checked against the active developer directory.
 const RECHECK: Duration = Duration::from_secs(60);
+/// A lookup step that takes longer is given up (git-binary.ts uses the same limit).
+const RUN_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Runs `program` in `/` and collects its output, killing it after `timeout`. Called on the
+/// lookup thread only; the pipes are drained on threads of their own so a child that writes a
+/// lot cannot stall on a full pipe.
+fn run_with_timeout(program: &Path, args: &[&str], timeout: Duration) -> Option<Output> {
+    use std::io::Read;
+    use std::process::Stdio;
+    let mut child = std::process::Command::new(program)
+        .args(args)
+        .current_dir("/")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .ok()?;
+    let drain = |pipe: Option<Box<dyn Read + Send>>| {
+        std::thread::spawn(move || {
+            let mut bytes = Vec::new();
+            if let Some(mut pipe) = pipe {
+                let _ = pipe.read_to_end(&mut bytes);
+            }
+            bytes
+        })
+    };
+    let stdout = drain(
+        child
+            .stdout
+            .take()
+            .map(|p| Box::new(p) as Box<dyn Read + Send>),
+    );
+    let stderr = drain(
+        child
+            .stderr
+            .take()
+            .map(|p| Box::new(p) as Box<dyn Read + Send>),
+    );
+    let started = Instant::now();
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break Some(status),
+            Ok(None) if started.elapsed() < timeout => std::thread::sleep(Duration::from_millis(5)),
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                break None;
+            }
+        }
+    };
+    // After a kill a grandchild may still hold the pipes open: leave the drain threads be.
+    let status = status?;
+    let (stdout, stderr) = (stdout.join().ok()?, stderr.join().ok()?);
+    Some(Output {
+        status,
+        stdout,
+        stderr,
+    })
+}
 
 /// The developer tools' git and what the shim adds to its environment.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -51,11 +110,7 @@ impl System for RealSystem {
     }
 
     fn run(&self, program: &Path, args: &[&str]) -> Option<Output> {
-        std::process::Command::new(program)
-            .args(args)
-            .current_dir("/")
-            .output()
-            .ok()
+        run_with_timeout(program, args, RUN_TIMEOUT)
     }
 
     fn var(&self, name: &str) -> Option<OsString> {
@@ -150,46 +205,67 @@ pub fn find_direct_git(system: &dyn System) -> Option<DirectGit> {
     })
 }
 
+/// The last answer and when it was found; `None` until the first lookup finishes.
+type Slot = Option<(Instant, Option<Arc<DirectGit>>)>;
+
 struct State {
-    direct: RwLock<(Instant, Option<Arc<DirectGit>>)>,
-    rechecking: AtomicBool,
+    direct: RwLock<Slot>,
+    looking_up: AtomicBool,
 }
 
 static STATE: LazyLock<State> = LazyLock::new(|| State {
-    direct: RwLock::new((Instant::now(), find_direct_git(&RealSystem).map(Arc::new))),
-    rechecking: AtomicBool::new(false),
+    direct: RwLock::new(None),
+    looking_up: AtomicBool::new(false),
 });
 
-/// Rechecks in the background: one `xcode-select -p` when the developer directory is unchanged.
-fn recheck(current: Option<Arc<DirectGit>>) {
-    if STATE.rechecking.swap(true, Ordering::AcqRel) {
+/// Looks up on a thread of its own, so no git call waits for it. A recheck costs one
+/// `xcode-select -p` when the developer directory is unchanged.
+fn look_up(current: Option<Arc<DirectGit>>) {
+    if STATE.looking_up.swap(true, Ordering::AcqRel) {
         return;
     }
-    std::thread::spawn(move || {
-        let next = match current {
-            Some(direct) if developer_dir(&RealSystem).as_ref() == Some(&direct.developer_dir) => {
+    let started = std::thread::Builder::new()
+        .name("git-binary".into())
+        .spawn(move || {
+            let next = match current {
                 Some(direct)
+                    if developer_dir(&RealSystem).as_ref() == Some(&direct.developer_dir) =>
+                {
+                    Some(direct)
+                }
+                _ => find_direct_git(&RealSystem).map(Arc::new),
+            };
+            if let Ok(mut slot) = STATE.direct.write() {
+                *slot = Some((Instant::now(), next));
             }
-            _ => find_direct_git(&RealSystem).map(Arc::new),
-        };
-        if let Ok(mut slot) = STATE.direct.write() {
-            *slot = (Instant::now(), next);
-        }
-        STATE.rechecking.store(false, Ordering::Release);
-    });
+            STATE.looking_up.store(false, Ordering::Release);
+        });
+    if started.is_err() {
+        STATE.looking_up.store(false, Ordering::Release);
+    }
 }
 
 /// A `git` command for every git call in the host: the direct git with the shim's
 /// environment, or plain `git`.
+/// Until the first lookup finishes it is plain `git`: the same git through the shim, slower.
 pub fn command() -> tokio::process::Command {
-    let (checked, direct) = STATE
+    let slot = STATE
         .direct
         .read()
         .map(|slot| slot.clone())
-        .unwrap_or((Instant::now(), None));
-    if checked.elapsed() >= RECHECK {
-        recheck(direct.clone());
-    }
+        .unwrap_or_default();
+    let direct = match slot {
+        None => {
+            look_up(None);
+            None
+        }
+        Some((checked, direct)) => {
+            if checked.elapsed() >= RECHECK {
+                look_up(direct.clone());
+            }
+            direct
+        }
+    };
     match direct.filter(|d| RealSystem.is_executable(&d.binary)) {
         Some(direct) => {
             let mut command = tokio::process::Command::new(&direct.binary);
@@ -349,6 +425,17 @@ mod tests {
         };
         assert_eq!(find_direct_git(&fake), None);
         assert_eq!(*fake.calls.borrow(), ["/usr/bin/xcode-select"]);
+    }
+
+    #[test]
+    fn a_hung_lookup_step_is_killed() {
+        let started = Instant::now();
+        let out = run_with_timeout(Path::new("/bin/sleep"), &["10"], Duration::from_millis(100));
+        assert!(out.is_none());
+        assert!(started.elapsed() < Duration::from_secs(2));
+        let out =
+            run_with_timeout(Path::new("/bin/echo"), &["hi"], RUN_TIMEOUT).expect("echo runs");
+        assert_eq!(out.stdout, b"hi\n");
     }
 
     #[test]

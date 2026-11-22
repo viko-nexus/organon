@@ -82,6 +82,12 @@ head -c 1100000 /dev/zero | tr '\0' 'a' > big.txt && printf '\nneedle\n' >> big.
 printf 'x\n' > $'src/\xf0\x9f\x98\x80.ts'
 for f in z.ts zz.ts src/needle_util.ts src/deep/needle.test.ts; do printf 'haystack\n' > "$f"; done
 cd - >/dev/null
+# Names the comparator cannot tell apart (case only), and a backslash in a file name, which the
+# original turns into a folder.
+mkdir -p "$G/case-tie/app" "$G/case-tie/lib" && git -C "$G/case-tie" init -q -b main
+printf 'x\n' > "$G/case-tie/app/README.md" && printf 'x\n' > "$G/case-tie/lib/readme.md"
+mkdir -p "$G/backslash/foo" && git -C "$G/backslash" init -q -b main
+printf 'x\n' > "$G/backslash/foo\\bar.ts" && printf 'x\n' > "$G/backslash/foo/baz.ts"
 mkdir -p "$G/json-config/.organon" && printf '{"setup":["echo hi"]}' > "$G/json-config/.organon/config.json"
 mkdir -p "$G/no-config"
 
@@ -94,7 +100,9 @@ insert into workspaces (id, project_id, worktree_path, branch, name, type, creat
   ('gitfix-gone', null, '$G/does-not-exist', 'main', 'gitfix gone', 'session', 1789000000005, 0),
   ('gitfix-tracking', null, '$G/tracking', 'main', 'gitfix tracking', 'session', 1789000000006, 0),
   ('gitfix-refs', null, '$G/refs', 'main', 'gitfix refs', 'session', 1789000000007, 0),
-  ('gitfix-search', null, '$G/search', 'main', 'gitfix search', 'session', 1789000000008, 0);
+  ('gitfix-search', null, '$G/search', 'main', 'gitfix search', 'session', 1789000000008, 0),
+  ('gitfix-case-tie', null, '$G/case-tie', 'main', 'gitfix case tie', 'session', 1789000000009, 0),
+  ('gitfix-backslash', null, '$G/backslash', 'main', 'gitfix backslash', 'session', 1789000000010, 0);
 insert into projects (id, repo_path, name, created_at, updated_at, deleted_at) values
   ('11111111-1111-4111-8111-111111111111', '$G/refs', 'toml config', 1, 1, null),
   ('22222222-2222-4222-8222-222222222222', '$G/json-config', 'json config', 1, 1, null),

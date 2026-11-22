@@ -213,7 +213,10 @@ pub async fn search_files(ctx: Ctx, call: Call) -> Answer {
     if trimmed.is_empty() {
         return Answer::Value(Output::json(json!({ "matches": [] })));
     }
-    let Some(root) = search_root(&ctx, workspace, project).await else {
+    let Some(root) = search_root(&ctx, workspace, project)
+        .await
+        .and_then(|r| normalize_absolute(&r))
+    else {
         return Answer::Original;
     };
     let query = normalize_for_glob(&trimmed);
@@ -261,7 +264,8 @@ pub async fn search_files(ctx: Ctx, call: Call) -> Answer {
 ///   name and folder run together the same (`src/foo`, `rc/foos`) share the score of whichever
 ///   the original scored first, and its index order (fast-glob, patched by the watcher) is not
 ///   ours;
-/// - `sort_by` panics on a comparator that is not a total order, where V8's sort carries on.
+/// - `sort_by` panics on a comparator that is not a total order, where V8's sort carries on;
+/// - two items in or at the edge of the answer that compare equal (`README.md`, `readme.md`).
 fn rank(
     index: &[IndexEntry],
     filter: &PathFilter,
@@ -291,10 +295,22 @@ fn rank(
             (score.score > 0).then_some((entry, item, score))
         })
         .collect();
-    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        scored.sort_by(|a, b| crate::fuzzy::compare_item_scores(&a.1, &a.2, &b.1, &b.2, &prepared));
-    }))
-    .ok()?;
+    let compare =
+        |a: &(&IndexEntry, crate::fuzzy::Item, crate::fuzzy::ItemScore),
+         b: &(&IndexEntry, crate::fuzzy::Item, crate::fuzzy::ItemScore)| {
+            crate::fuzzy::compare_item_scores(&a.1, &a.2, &b.1, &b.2, &prepared)
+        };
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| scored.sort_by(compare))).ok()?;
+    // Items the comparator cannot tell apart keep index order, and ours is not the original's
+    // (fast-glob's walk, then watcher patches). A tie inside the answer, or across its edge,
+    // goes to the original.
+    if scored
+        .windows(2)
+        .take(limit)
+        .any(|pair| compare(&pair[0], &pair[1]) == std::cmp::Ordering::Equal)
+    {
+        return None;
+    }
     Some(
         scored
             .into_iter()

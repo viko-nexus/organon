@@ -384,6 +384,11 @@ pub(super) fn search_index(root: &str, include_hidden: bool) -> Option<Vec<Index
         };
         for entry in entries.flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();
+            // The original turns `\` into `/` in every indexed path (`normalizePathForGlob`), so
+            // `a\b.ts` becomes the file `b.ts` in folder `a`; leave such trees to it.
+            if name.contains('\\') {
+                return None;
+            }
             if name.starts_with('.') && !include_hidden {
                 continue;
             }
