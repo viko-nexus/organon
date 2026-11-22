@@ -1,0 +1,19 @@
+{"path":"workspace.get","input":{"json":{"id":"11c3022d-c2bc-4ed0-b2a0-5a73601d03c4"}}}
+{"path":"workspace.get","input":{"json":{"id":"48804d81-3a30-48ab-be99-50a2905006f0"}}}
+{"path":"workspace.get","input":{"json":{"id":"no-such-workspace"}}}
+{"path":"workspace.get","input":{"json":{"id":42}}}
+{"path":"workspace.get"}
+{"path":"workspace.get","input":{"json":{"id":"11c3022d-c2bc-4ed0-b2a0-5a73601d03c4"}},"auth":false}
+{"path":"workspace.repositories","input":{"json":{"workspaceId":"11c3022d-c2bc-4ed0-b2a0-5a73601d03c4"}}}
+{"path":"workspace.repositories","input":{"json":{"workspaceId":"b8d166e1-6cdf-479a-a21f-507275d3c324"}}}
+{"path":"workspace.repositories","input":{"json":{"workspaceId":"no-such-workspace"}}}
+{"path":"workspace.list"}
+{"path":"workspace.list","input":{"json":{}}}
+{"path":"workspace.list","input":{"json":{"includeArchived":true}}}
+{"path":"workspace.list","input":{"json":{"includeArchived":"yes"}}}
+{"path":"workspace.list","headers":{"x-organon-user-id":"user-1"}}
+{"path":"workspace.list","headers":{"x-organon-user-id":"  user-2  "}}
+{"path":"tagFolders.list"}
+{"path":"tagFolders.list","headers":{"x-organon-user-id":"user-1"}}
+{"path":"tagFolders.list","headers":{"x-organon-user-id":"user-2"}}
+{"path":"tagFolders.list","auth":false}

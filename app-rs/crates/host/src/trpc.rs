@@ -187,11 +187,50 @@ pub fn result_lines(index: usize, output: &Output, ids: &mut ChunkIds) -> Vec<St
     ]
 }
 
-/// The line that settles call `index` with an error shape.
-pub fn error_line(index: usize, shape: &Value) -> String {
-    line(
-        json!([index, FULFILLED, [[{ "error": shape }]]]),
-        &BTreeMap::new(),
+/// The line that settles call `index` with an error shape and its superjson meta.
+pub fn error_line(index: usize, shape: &Value, meta: &BTreeMap<String, Value>) -> String {
+    let meta: BTreeMap<String, Value> = meta
+        .iter()
+        .map(|(path, kind)| (format!("{VALUE_PATH}.error.{path}"), kind.clone()))
+        .collect();
+    line(json!([index, FULFILLED, [[{ "error": shape }]]]), &meta)
+}
+
+/// The error a host-service procedure throws, shaped by its `errorFormatter`
+/// (trpc/index.ts): the five cause fields are `undefined`, the two i18n fields `null`.
+pub fn procedure_error(code: &str, message: &str, path: &str) -> (Value, BTreeMap<String, Value>) {
+    let (rpc, http) = match code {
+        "BAD_REQUEST" => (-32600, 400),
+        "UNAUTHORIZED" => (-32001, 401),
+        "FORBIDDEN" => (-32003, 403),
+        "NOT_FOUND" => (-32004, 404),
+        "CONFLICT" => (-32009, 409),
+        "PRECONDITION_FAILED" => (-32012, 412),
+        _ => (-32603, 500),
+    };
+    const UNDEFINED: [&str; 5] = [
+        "teardownFailure",
+        "projectNotSetup",
+        "projectDirMissing",
+        "deleteInProgress",
+        "gitEnvironment",
+    ];
+    let mut data = Map::new();
+    data.insert("code".into(), json!(code));
+    data.insert("httpStatus".into(), json!(http));
+    data.insert("path".into(), json!(path));
+    for field in UNDEFINED {
+        data.insert(field.into(), Value::Null);
+    }
+    data.insert("i18nKey".into(), Value::Null);
+    data.insert("i18nParams".into(), Value::Null);
+    let meta = UNDEFINED
+        .iter()
+        .map(|field| (format!("data.{field}"), json!(["undefined"])))
+        .collect();
+    (
+        json!({ "message": message, "code": rpc, "data": data }),
+        meta,
     )
 }
 

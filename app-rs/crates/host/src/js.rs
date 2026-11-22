@@ -1,0 +1,206 @@
+//! What host-service gets from JavaScript and Node, rebuilt where Rust differs:
+//! `Date#toISOString`, `localeCompare`, `path.basename`/`path.resolve`, and the path checks
+//! in `runtime/path-state/path-state.ts`.
+
+use std::cmp::Ordering;
+use std::path::{Component, Path, PathBuf};
+use std::sync::LazyLock;
+
+use icu_collator::options::CollatorOptions;
+use icu_collator::{Collator, CollatorBorrowed};
+
+/// `new Date(ms).toISOString()`: `YYYY-MM-DDTHH:mm:ss.sssZ`, or `±YYYYYY-...` outside 0..=9999.
+pub fn iso_string(ms: i64) -> String {
+    let days = ms.div_euclid(86_400_000);
+    let in_day = ms.rem_euclid(86_400_000);
+    // Howard Hinnant's civil_from_days.
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    let year = if (0..=9999).contains(&year) {
+        format!("{year:04}")
+    } else if year < 0 {
+        format!("-{:06}", -year)
+    } else {
+        format!("+{year:06}")
+    };
+    format!(
+        "{year}-{month:02}-{day:02}T{:02}:{:02}:{:02}.{:03}Z",
+        in_day / 3_600_000,
+        in_day / 60_000 % 60,
+        in_day / 1000 % 60,
+        in_day % 1000
+    )
+}
+
+static COLLATOR: LazyLock<Option<CollatorBorrowed<'static>>> =
+    LazyLock::new(|| Collator::try_new(Default::default(), CollatorOptions::default()).ok());
+
+/// `a.localeCompare(b)` with no locale argument: ICU root collation, as Node runs it.
+pub fn locale_compare(a: &str, b: &str) -> Ordering {
+    match COLLATOR.as_ref() {
+        Some(collator) => collator.compare(a, b),
+        None => a.cmp(b),
+    }
+}
+
+/// `path.basename` (posix): the last segment after trailing slashes are dropped, `.` and `..`
+/// kept as they are; `""` for `/`.
+pub fn basename(path: &str) -> String {
+    path.trim_end_matches('/')
+        .rsplit('/')
+        .next()
+        .unwrap_or_default()
+        .to_owned()
+}
+
+/// `path.resolve(base, path)` without touching the disk: `.` and `..` folded lexically.
+pub fn resolve(base: &Path, path: &str) -> PathBuf {
+    let joined = if Path::new(path).is_absolute() {
+        PathBuf::from(path)
+    } else {
+        base.join(path)
+    };
+    let mut out = PathBuf::new();
+    for component in joined.components() {
+        match component {
+            Component::ParentDir => {
+                out.pop();
+            }
+            Component::CurDir => {}
+            other => out.push(other),
+        }
+    }
+    out
+}
+
+/// `String#trim`: JavaScript's WhiteSpace and LineTerminator characters, which are not quite
+/// Rust's (`char::is_whitespace` also takes U+0085 and leaves U+FEFF).
+pub fn trim(value: &str) -> &str {
+    value.trim_matches(|c: char| {
+        matches!(
+            c,
+            '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
+                ..='\u{200a}'
+                    | '\u{2028}'
+                    | '\u{2029}'
+                    | '\u{202f}'
+                    | '\u{205f}'
+                    | '\u{3000}'
+                    | '\u{feff}'
+        )
+    })
+}
+
+const ENOTDIR: i32 = 20;
+const ELOOP: i32 = 62;
+const ENAMETOOLONG: i32 = 63;
+const EPERM: i32 = 1;
+const EACCES: i32 = 13;
+
+/// `isMissingPath` (path-state.ts): `Some(true)` when `stat` says the path cannot exist,
+/// `Some(false)` when it exists or only refuses access, `None` for any other error, which
+/// host-service throws.
+pub fn is_missing_path(path: &Path) -> Option<bool> {
+    match std::fs::metadata(path) {
+        Ok(_) => Some(false),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Some(true),
+        Err(error) => match error.raw_os_error() {
+            Some(ENOTDIR | ELOOP | ENAMETOOLONG) => Some(true),
+            Some(EPERM | EACCES) => Some(false),
+            _ => None,
+        },
+    }
+}
+
+/// `isWorktreeRepositoryMissing` (path-state.ts): a linked worktree whose `.git` file points at
+/// a git dir that is gone.
+pub fn is_worktree_repository_missing(worktree: &Path) -> Option<bool> {
+    static GITDIR: LazyLock<Option<regex::Regex>> =
+        LazyLock::new(|| regex::Regex::new(r"(?mR)^gitdir:\s*(.+)$").ok());
+    let Ok(pointer) = std::fs::read(worktree.join(".git")) else {
+        return Some(false);
+    };
+    let pointer = String::from_utf8_lossy(&pointer);
+    let Some(git_dir) = GITDIR
+        .as_ref()?
+        .captures(&pointer)
+        .and_then(|c| c.get(1))
+        .map(|m| trim(m.as_str()).to_owned())
+        .filter(|g| !g.is_empty())
+    else {
+        return Some(false);
+    };
+    is_missing_path(&resolve(worktree, &git_dir))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn iso_string_matches_javascript() {
+        assert_eq!(iso_string(0), "1970-01-01T00:00:00.000Z");
+        assert_eq!(iso_string(1_789_000_009_123), "2026-09-10T00:26:49.123Z");
+        assert_eq!(iso_string(951_782_400_000), "2000-02-29T00:00:00.000Z");
+        assert_eq!(iso_string(-1), "1969-12-31T23:59:59.999Z");
+        assert_eq!(
+            iso_string(253_402_300_800_000),
+            "+010000-01-01T00:00:00.000Z"
+        );
+    }
+
+    #[test]
+    /// Expected values printed by Node (`localeCompare`) and Electron 44 run as Node.
+    fn locale_compare_sorts_like_icu() {
+        let mut tags = vec!["b", "a_1", "a1", "a-b", "a b", "B", "ä"];
+        tags.sort_by(|a, b| locale_compare(a, b));
+        assert_eq!(tags, ["ä", "a b", "a_1", "a-b", "a1", "b", "B"]);
+    }
+
+    #[test]
+    fn basename_and_resolve_follow_node() {
+        assert_eq!(basename("/a/b/"), "b");
+        assert_eq!(basename("/"), "");
+        assert_eq!(basename("/a/b/."), ".");
+        assert_eq!(basename("/a/b/.."), "..");
+        assert_eq!(trim("\u{85}x\u{feff} "), "\u{85}x");
+        assert_eq!(
+            resolve(Path::new("/w/x"), "../r/.git/worktrees/x"),
+            PathBuf::from("/w/r/.git/worktrees/x")
+        );
+        assert_eq!(
+            resolve(Path::new("/w/x"), "/abs/./p"),
+            PathBuf::from("/abs/p")
+        );
+    }
+
+    #[test]
+    fn worktree_repository_missing_reads_the_gitdir_pointer() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        assert_eq!(is_worktree_repository_missing(dir.path()), Some(false));
+        std::fs::write(
+            dir.path().join(".git"),
+            "gitdir: ../gone/.git/worktrees/x\n",
+        )
+        .expect("write");
+        assert_eq!(is_worktree_repository_missing(dir.path()), Some(true));
+        std::fs::write(
+            dir.path().join(".git"),
+            format!("gitdir:\n{}\n", dir.path().display()),
+        )
+        .expect("write");
+        assert_eq!(is_worktree_repository_missing(dir.path()), Some(false));
+        assert_eq!(is_missing_path(&dir.path().join("nope")), Some(true));
+        assert_eq!(
+            is_missing_path(&dir.path().join(".git/below-a-file")),
+            Some(true)
+        );
+    }
+}

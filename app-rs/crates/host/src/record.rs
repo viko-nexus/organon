@@ -21,6 +21,9 @@ pub struct CallSpec {
     pub input: Option<Value>,
     #[serde(default = "yes")]
     pub auth: bool,
+    /// Extra request headers, such as `x-organon-user-id`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub headers: BTreeMap<String, String>,
 }
 
 fn yes() -> bool {
@@ -74,6 +77,9 @@ pub async fn call(
         .body(body.to_string());
     if spec.auth {
         request = request.bearer_auth(secret);
+    }
+    for (name, value) in &spec.headers {
+        request = request.header(name, value);
     }
     let response = request.send().await?;
     let http = json!({
