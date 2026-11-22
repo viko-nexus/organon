@@ -42,7 +42,7 @@ describe("sweepDeadPersistedKeys", () => {
 
 		const removed = sweepDeadPersistedKeys(storage);
 
-		expect(removed).toBe(6);
+		expect(removed).toBe(7);
 		expect(storage.getItem("pending-workspaces-org-a")).toBeNull();
 		expect(storage.getItem("pending-workspaces-org-b")).toBeNull();
 		expect(storage.getItem("v1-migration-last-run-at-org-a")).toBeNull();
@@ -50,7 +50,7 @@ describe("sweepDeadPersistedKeys", () => {
 		expect(storage.getItem("v2-section-local-meta")).toBeNull();
 		expect(storage.getItem("v2-workspace-local-state-org-a")).toBe("{}");
 		expect(storage.getItem("prompt-history")).toBe("[]");
-		expect(storage.getItem("ph_project_posthog")).toBe("{}");
+		expect(storage.getItem("ph_project_posthog")).toBeNull();
 		expect(storage.getItem("outlit_session")).toBeNull();
 	});
 

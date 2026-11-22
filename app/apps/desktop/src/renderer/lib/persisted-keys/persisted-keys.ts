@@ -9,6 +9,9 @@ interface DeadKey {
  * the writer.
  */
 export const DEAD_KEYS: DeadKey[] = [
+	// PostHog's own storage; Organon sends no analytics (phase 1)
+	{ key: "ph_", match: "prefix" },
+	{ key: "__ph_opt_in_out_", match: "prefix" },
 	// New workspace composer width; the resize handles were removed
 	{ key: "new-workspace-width", match: "exact" },
 	// The Usage page's leaderboard card; Organon has no public leaderboard
