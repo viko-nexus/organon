@@ -19,7 +19,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 1c | `workspace.gitStatus` | `gitStatus` | done 2026-11-23, replay 7/7 |
 | 1b | `filesystem` (reads) | `listDirectory`, `readFile`, `getMetadata`, `statPath`, `browseHost` | done 2026-11-22, replay 44/44 |
 | 1d | `filesystem` (search) | `resolveFileReference` | done 2026-11-23, replay 24/24 |
-| 1e | `filesystem` (search) | | open: `searchFiles` (VS Code's fuzzy scorer), `searchContent` (ripgrep) |
+| 1e | `filesystem` (search) | `searchFiles`, `searchContent` | done 2026-11-23, replay 76/76 |
 | 1c | `git` (reads) | `listBranches`, `getBaseBranch`, `listCommits`, `getCommitFiles` | done 2026-11-23, replay 23/23 |
 | 1c | `git` (reads, part 2) | `getBranchSyncStatus`, `getDiff` | done 2026-11-23, replay 23/23 |
 | 1c | `git` (reads, part 3) | `getDiffBulk`, `readDiffSideFile`, `getDiffPatch` | done 2026-11-23, replay 28/28 |
