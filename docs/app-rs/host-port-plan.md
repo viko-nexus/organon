@@ -1,6 +1,6 @@
 # Porting host-service to Rust
 
-Status: waves 0, 1a, 1b and the first part of 1c done 2026-11-23; the rest of 1c (status and diffs) next. Decision:
+Status: waves 0, 1a, 1b and parts 1 and 2 of 1c done 2026-11-23; part 3 (the remaining diff reads) next. Decision:
 [D-58](../product/decisions.md#d-58--2026-11-22--host-service-moves-to-rust-behind-a-front-door).
 Progress per procedure: [app-rs/MAP.md](../../app-rs/MAP.md).
 
@@ -209,4 +209,28 @@ Wave 1 is large (about 35 queries), so it lands in parts. 1a is the database rea
   to the original. The UI always sends JSON, so it was never hit in use.
 - Left for the second part of 1c: `git.getStatus` (the status snapshot, with host-service's
   cache and partial updates), `getDiffStatsByWorkspaces`, and the diff reads.
+
+## Wave 1c, second part
+
+`git.getBranchSyncStatus` and `git.getDiff`
+([git.rs](https://github.com/viko-nexus/organon/blob/6e2e20cd6cc1f3de6e9c4c96cb142bb8d40fd381/app-rs/crates/host/src/procedures/git.rs)).
+
+- `getBranchSyncStatus`: upstream, ahead and behind counts, remotes, uncommitted changes, default
+  branch. The fixture gained a branch that tracks origin, one commit ahead and one behind.
+- `getDiff`: the old and new contents of one file for `against-base`, `staged`, `unstaged` and
+  `commit`, read with `git show` as `loadFileDiffContent` does. It keeps host-service's quirk
+  that an empty `fromHash` is used as is (`??`), while `getCommitFiles` falls back to the
+  parent for it (`?:`).
+- 23 new cases, including binary content, a non-ASCII name, a merge conflict, unsafe paths and a
+  missing commit hash. All five waves, recorded fresh: 121 of 121 against the original and
+  against the front door. Rust answered 88 of them.
+- Speed on the 8,303-file workspace, median of 20: `getBranchSyncStatus` 209 ms original,
+  191 ms Rust; `getDiff` 143 ms original, 146 ms Rust.
+- **`git.getStatus` and `getDiffStatsByWorkspaces` move to wave 4**, with the event bus. A status
+  read can start a background fetch of the base branch
+  ([git.ts L199](https://github.com/viko-nexus/organon/blob/691098ba8175f3fab351f4438306603b53e09352/app/packages/host-service/src/trpc/router/git/git.ts#L199)), and when that fetch lands the original invalidates its cache and
+  broadcasts `git:changed` on its own event bus ([L217](https://github.com/viko-nexus/organon/blob/691098ba8175f3fab351f4438306603b53e09352/app/packages/host-service/src/trpc/router/git/git.ts#L217)), which the UI listens to.
+  Rust cannot broadcast on the original's bus, so answering the status here would drop that
+  refresh. Both procedures share the same snapshot ([L340](https://github.com/viko-nexus/organon/blob/691098ba8175f3fab351f4438306603b53e09352/app/packages/host-service/src/trpc/router/git/git.ts#L340), [L387](https://github.com/viko-nexus/organon/blob/691098ba8175f3fab351f4438306603b53e09352/app/packages/host-service/src/trpc/router/git/git.ts#L387)).
+- Left for part 3: `readDiffSideFile`, `getDiffBulk` and `getDiffPatch`.
 
