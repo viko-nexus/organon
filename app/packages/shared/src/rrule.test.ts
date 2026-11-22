@@ -393,8 +393,7 @@ describe("recurrence timezone math", () => {
 			count: 12,
 		});
 
-		// 8 PM EDT on Oct 29 through 6 AM on Oct 30, then 8 PM on Oct 30 (UTC-4);
-		// seconds come from DTSTART, as RFC 5545 says without BYSECOND.
+		// Seconds come from DTSTART, as RFC 5545 says without BYSECOND.
 		// Compared as instants: Intl's wording ("Oct 29, 2026, 8:00 PM" or
 		// "… at 8:00 PM") differs between ICU versions.
 		expect(runs.map((run) => run.toISOString())).toEqual([
