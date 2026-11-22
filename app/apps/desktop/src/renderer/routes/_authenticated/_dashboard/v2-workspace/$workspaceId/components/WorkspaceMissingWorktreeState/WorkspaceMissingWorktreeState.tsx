@@ -50,8 +50,8 @@ export function WorkspaceMissingWorktreeState({
 							<Trans>
 								This workspace's folder is still here, but the repository it was
 								made from has been moved or deleted, so git no longer works in
-								it. Delete the workspace, or put the repository back and
-								refresh.
+								it. Delete the workspace, or move the repository back to where
+								it was and refresh.
 							</Trans>
 						) : (
 							<Trans>

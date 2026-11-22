@@ -15910,8 +15910,8 @@ msgstr "Cet espace de travail a été déplacé"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "L'enregistrement de cet espace de travail existe toujours, mais son dossier worktree n'est plus sur cet hôte. Les terminaux et les actions sur les fichiers sont indisponibles."
 
-msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or put the repository back and refresh."
-msgstr "Le dossier de cet espace de travail est toujours là, mais le dépôt dont il est issu a été déplacé ou supprimé, donc git n'y fonctionne plus. Supprimez l'espace de travail, ou remettez le dépôt en place et actualisez."
+msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or move the repository back to where it was and refresh."
+msgstr "Le dossier de cet espace de travail est toujours là, mais le dépôt dont il est issu a été déplacé ou supprimé, donc git n'y fonctionne plus. Supprimez l'espace de travail, ou remettez le dépôt à son emplacement d'origine et actualisez."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "L'hôte de cet espace de travail ne peut pas encore annuler les modifications de fichiers."

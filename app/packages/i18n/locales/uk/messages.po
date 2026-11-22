@@ -15904,8 +15904,8 @@ msgstr "Цей робочий простір переміщено"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Запис цього робочого простору ще існує, але його папки worktree більше немає на цьому хості. Термінали й дії з файлами недоступні."
 
-msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or put the repository back and refresh."
-msgstr "Папка цього робочого простору досі на місці, але репозиторій, з якого її створено, переміщено або видалено, тому git у ній більше не працює. Видаліть робочий простір або поверніть репозиторій і оновіть."
+msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or move the repository back to where it was and refresh."
+msgstr "Папка цього робочого простору досі на місці, але репозиторій, з якого її створено, переміщено або видалено, тому git у ній більше не працює. Видаліть робочий простір або поверніть репозиторій на попереднє місце й оновіть."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Хост цього робочого простору поки не вміє скасовувати зміни у файлах."

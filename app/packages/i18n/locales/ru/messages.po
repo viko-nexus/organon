@@ -15910,8 +15910,8 @@ msgstr "Эта рабочая область перенесена"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Запись об этой рабочей области ещё существует, но её папки worktree больше нет на этом хосте. Терминалы и действия с файлами недоступны."
 
-msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or put the repository back and refresh."
-msgstr "Папка этой рабочей области всё ещё на месте, но репозиторий, из которого она создана, перемещён или удалён, поэтому git в ней больше не работает. Удалите рабочую область или верните репозиторий и обновите."
+msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or move the repository back to where it was and refresh."
+msgstr "Папка этой рабочей области всё ещё на месте, но репозиторий, из которого она создана, перемещён или удалён, поэтому git в ней больше не работает. Удалите рабочую область или верните репозиторий на прежнее место и обновите."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Хост этой рабочей области пока не умеет отменять изменения файлов."

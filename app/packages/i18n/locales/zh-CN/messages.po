@@ -15910,8 +15910,8 @@ msgstr "此工作区已移动"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "此工作区记录仍然存在，但它的worktree文件夹已不在此主机上。终端和文件操作不可用。"
 
-msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or put the repository back and refresh."
-msgstr "此工作区的文件夹仍在，但创建它的仓库已被移动或删除，因此 git 在其中已无法使用。请删除该工作区，或将仓库放回原处后刷新。"
+msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or move the repository back to where it was and refresh."
+msgstr "此工作区的文件夹仍在，但创建它的仓库已被移动或删除，因此 git 在其中已无法使用。请删除该工作区，或将仓库移回原来的位置后刷新。"
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "此工作区的主机尚不能撤销文件更改。"

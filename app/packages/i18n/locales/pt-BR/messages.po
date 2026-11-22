@@ -15910,8 +15910,8 @@ msgstr "Esta área de trabalho foi movida"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "O registro desta área de trabalho ainda existe, mas a pasta da worktree não está mais neste host. Terminais e ações de arquivo estão indisponíveis."
 
-msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or put the repository back and refresh."
-msgstr "A pasta desta área de trabalho ainda está aqui, mas o repositório de onde ela veio foi movido ou excluído, então o git não funciona mais nela. Exclua a área de trabalho ou restaure o repositório e atualize."
+msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or move the repository back to where it was and refresh."
+msgstr "A pasta desta área de trabalho ainda está aqui, mas o repositório de onde ela veio foi movido ou excluído, então o git não funciona mais nela. Exclua a área de trabalho ou mova o repositório de volta para onde estava e atualize."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "O host desta área de trabalho ainda não consegue desfazer alterações de arquivos."

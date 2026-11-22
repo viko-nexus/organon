@@ -15910,8 +15910,8 @@ msgstr "Tento pracovní prostor byl přesunut"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Záznam tohoto pracovního prostoru pořád existuje, ale jeho složka worktree už na tomto hostu není. Terminály a operace se soubory nejsou k dispozici."
 
-msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or put the repository back and refresh."
-msgstr "Složka tohoto pracovního prostoru tu stále je, ale repozitář, ze kterého vznikla, byl přesunut nebo smazán, takže v ní git už nefunguje. Smažte pracovní prostor, nebo repozitář vraťte zpět a obnovte."
+msgid "This workspace's folder is still here, but the repository it was made from has been moved or deleted, so git no longer works in it. Delete the workspace, or move the repository back to where it was and refresh."
+msgstr "Složka tohoto pracovního prostoru tu stále je, ale repozitář, ze kterého vznikla, byl přesunut nebo smazán, takže v ní git už nefunguje. Smažte pracovní prostor, nebo repozitář přesuňte zpět na původní místo a obnovte."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Hostitel tohoto pracovního prostoru zatím neumí vracet změny souborů."
