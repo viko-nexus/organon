@@ -4,9 +4,12 @@ import type { OpenDialogOptions } from "electron";
 
 /** The open dialog for any picture: a profile picture, an agent icon, a logo. */
 export function imagePickerOptions(): OpenDialogOptions {
+	const prompt = i18n._(msg({ message: "Select an image" }));
 	return {
 		properties: ["openFile"],
-		title: i18n._(msg({ message: "Select an image" })),
+		title: prompt,
+		// macOS shows the message; its open panel has no title.
+		message: prompt,
 		filters: [
 			{
 				name: i18n._(msg({ message: "Images" })),
