@@ -810,7 +810,8 @@ module, which has no `Dispatcher1Wrapper` (checked on Bun 1.4.3, 1.4.4 and the
 2026-11-12 canary), so the SDK fails at import: `Export named
 'Dispatcher1Wrapper' not found in module 'undici'`. Every Bun test that
 reaches `packages/trpc/src/lib/sandbox/vercel.ts` fails, and so do
-`bun run release` and the other `packages/sandbox` scripts. Node is not
+the sandbox release scripts (upstream's `packages/sandbox`, not part of
+Organon). Node is not
 affected.
 
 **What it changes** (`dist/api-client/base-client.js` and `.cjs`): the import

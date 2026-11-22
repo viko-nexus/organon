@@ -61,7 +61,7 @@ export function parseClientHeader(headers: Headers): ApiClientInfo | null {
 
 /**
  * Set when a request arrived over a transport only agents use — today that is
- * the MCP server, which `packages/mcp` marks when it builds its caller.
+ * the cloud MCP server (upstream's `packages/mcp`, not part of Organon).
  * Derived from the transport, never from the request body, so it is safe to
  * attribute a write to an agent on the strength of it.
  *

@@ -6,7 +6,7 @@
 ([SEP: Aristotle's Logic](https://plato.stanford.edu/entries/aristotle-logic/)). Organon is our
 instrument for running many agents: it does not think for us, it organises the work.
 
-Chosen by the owner on 2026-11-17. It replaces "Paradev" and "Superset" everywhere a user or the OS
+Chosen by the owner on 2026-11-17. It replaces the upstream product names everywhere a user or the OS
 sees a name (decision [D-10](decisions.md#d-10--2026-11-17--rename-what-users-and-the-os-see-keep-internal-names)).
 
 Suggested identifiers for phase 1:

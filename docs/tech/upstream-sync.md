@@ -10,7 +10,7 @@
 > marks the last commit that has them; read one with
 > `git show upstream-cloud-reference:app/docs/deploy-workflows.md`.
 
-Upstream Paradev lives at the root of its repo; ours lives in `app/`. Merges therefore use the
+Upstream lives at the root of its repo; ours lives in `app/`. Merges therefore use the
 `subtree` option, which maps upstream's root onto `app/`.
 
 ## Remotes
@@ -54,7 +54,7 @@ git diff --name-only origin/main...HEAD | grep -v '^app/'   # must print nothing
 ## Rules
 
 - Never sync straight onto `main`. Always a `sync/upstream-<date>` branch and a PR.
-- When upstream changes code we have changed, keep our behaviour (no Paradev servers, our naming)
+- When upstream changes code we have changed, keep our behaviour (no upstream servers, our naming)
   and take their fix around it.
 - Log each sync below.
 

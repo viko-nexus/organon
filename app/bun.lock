@@ -660,27 +660,6 @@
         "node-addon-api": "7.1.1",
       },
     },
-    "packages/mcp": {
-      "name": "@organon/mcp",
-      "version": "0.1.0",
-      "dependencies": {
-        "@modelcontextprotocol/sdk": "1.32.0",
-        "@organon/auth": "workspace:*",
-        "@organon/db": "workspace:*",
-        "@organon/shared": "workspace:*",
-        "@organon/trpc": "workspace:*",
-        "better-auth": "1.6.22",
-        "drizzle-orm": "0.45.2",
-        "superjson": "2.2.6",
-        "zod": "4.6.6",
-      },
-      "devDependencies": {
-        "@organon/typescript": "workspace:*",
-        "@types/node": "24.12.0",
-        "bun-types": "1.4.3",
-        "typescript": "7.0.2",
-      },
-    },
     "packages/panes": {
       "name": "@organon/panes",
       "version": "0.1.0",
@@ -730,33 +709,6 @@
         "@organon/typescript": "workspace:*",
         "@types/node": "24.12.0",
         "@xterm/headless": "6.1.0-beta.313",
-        "bun-types": "1.4.3",
-        "typescript": "7.0.2",
-      },
-    },
-    "packages/sandbox": {
-      "name": "@organon/sandbox",
-      "version": "0.1.0",
-      "dependencies": {
-        "@organon/db": "workspace:*",
-        "@organon/shared": "workspace:*",
-        "@organon/trpc": "workspace:*",
-        "@vercel/sandbox": "4.0.0",
-        "aws4fetch": "1.0.20",
-        "drizzle-orm": "0.45.2",
-        "zod": "4.6.6",
-      },
-      "devDependencies": {
-        "@organon/typescript": "workspace:*",
-        "@types/bun": "1.4.3",
-        "typescript": "7.0.2",
-      },
-    },
-    "packages/sdk": {
-      "name": "@organon/sdk",
-      "version": "0.0.1-alpha.13",
-      "devDependencies": {
-        "@organon/typescript": "workspace:*",
         "bun-types": "1.4.3",
         "typescript": "7.0.2",
       },
@@ -1824,17 +1776,11 @@
 
     "@organon/macos-process-metrics": ["@organon/macos-process-metrics@workspace:packages/macos-process-metrics"],
 
-    "@organon/mcp": ["@organon/mcp@workspace:packages/mcp"],
-
     "@organon/panes": ["@organon/panes@workspace:packages/panes"],
 
     "@organon/port-scanner": ["@organon/port-scanner@workspace:packages/port-scanner"],
 
     "@organon/pty-daemon": ["@organon/pty-daemon@workspace:packages/pty-daemon"],
-
-    "@organon/sandbox": ["@organon/sandbox@workspace:packages/sandbox"],
-
-    "@organon/sdk": ["@organon/sdk@workspace:packages/sdk"],
 
     "@organon/shared": ["@organon/shared@workspace:packages/shared"],
 
@@ -2995,8 +2941,6 @@
     "ava": ["ava@5.3.1", "", { "dependencies": { "acorn": "^8.8.2", "acorn-walk": "^8.2.0", "ansi-styles": "^6.2.1", "arrgv": "^1.0.2", "arrify": "^3.0.0", "callsites": "^4.0.0", "cbor": "^8.1.0", "chalk": "^5.2.0", "chokidar": "^3.5.3", "chunkd": "^2.0.1", "ci-info": "^3.8.0", "ci-parallel-vars": "^1.0.1", "clean-yaml-object": "^0.1.0", "cli-truncate": "^3.1.0", "code-excerpt": "^4.0.0", "common-path-prefix": "^3.0.0", "concordance": "^5.0.4", "currently-unhandled": "^0.4.1", "debug": "^4.3.4", "emittery": "^1.0.1", "figures": "^5.0.0", "globby": "^13.1.4", "ignore-by-default": "^2.1.0", "indent-string": "^5.0.0", "is-error": "^2.2.2", "is-plain-object": "^5.0.0", "is-promise": "^4.0.0", "matcher": "^5.0.0", "mem": "^9.0.2", "ms": "^2.1.3", "p-event": "^5.0.1", "p-map": "^5.5.0", "picomatch": "^2.3.1", "pkg-conf": "^4.0.0", "plur": "^5.1.0", "pretty-ms": "^8.0.0", "resolve-cwd": "^3.0.0", "stack-utils": "^2.0.6", "strip-ansi": "^7.0.1", "supertap": "^3.0.1", "temp-dir": "^3.0.0", "write-file-atomic": "^5.0.1", "yargs": "^17.7.2" }, "peerDependencies": { "@ava/typescript": "*" }, "optionalPeers": ["@ava/typescript"], "bin": { "ava": "entrypoints/cli.mjs" } }, "sha512-Scv9a4gMOXB6+ni4toLuhAm9KYWEjsgBglJl+kMGI5+IVDt120CCDZyB5HNU9DjmLI2t4I0GbnxGLmmRfGTJGg=="],
 
     "available-typed-arrays": ["available-typed-arrays@1.0.7", "", { "dependencies": { "possible-typed-array-names": "^1.0.0" } }, "sha512-wvUjBtSGN7+7SjNpq/9M2Tg350UZD3q62IFZLbRAR1bSMlCo1ZaeW+BJ+D090e4hIIZLBcTDWe4Mh4jvUDajzQ=="],
-
-    "aws4fetch": ["aws4fetch@1.0.20", "", {}, "sha512-/djoAN709iY65ETD6LKCtyyEI04XIBP5xVvfmNxsEP0uJB5tyaGBztSryRr4HqMStr9R06PisQE7m9zDTXKu6g=="],
 
     "axios": ["axios@1.18.1", "", { "dependencies": { "follow-redirects": "^1.16.0", "form-data": "^4.0.5", "https-proxy-agent": "^5.0.1", "proxy-from-env": "^2.1.0" } }, "sha512-3nTvFlvpn9Zu/RkHUqtc7/+al4UpRW5az71ap5zccp6e8RAYEzhMTecX8Dz1wWDYrPpUoB1HAQEGEAEvUr7S9g=="],
 

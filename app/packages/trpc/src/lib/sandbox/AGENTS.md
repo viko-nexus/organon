@@ -1,5 +1,8 @@
 # Cloud workspace sandboxes
 
+> **Organon note (2026-11-22):** `packages/sandbox`, `packages/sdk` and `packages/mcp` were removed
+> from Organon; cloud sandboxes are not used here. Paths to them below refer to upstream.
+
 This directory provisions and bootstraps the Vercel sandboxes that back cloud
 workspaces, and mints the tickets clients present at the sandbox gate
 (`access.ts`). The gate itself is the Worker in `apps/gate`; the desktop half

@@ -16,7 +16,6 @@
 			"!**/*.generated.ts",
 			// Lingui catalogs: .po plus compiled messages.ts (lingui compile output).
 			"!packages/i18n/locales",
-			"!packages/sdk/src",
 			// Vendored Vale style packages (synced by `vale sync`); don't reformat.
 			// Written by the CLA bot on every signature; reformatting it would fight the bot.
 			"!signatures"

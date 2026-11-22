@@ -3,16 +3,15 @@ import { MAX_ATTACHMENTS } from "./attachment-limits";
 import { HOST_AGENT_PRESETS } from "./host-agent-presets";
 
 /**
- * The presets a sandbox can actually run: the CLIs the bundle installs
- * (`packages/sandbox/bundle/steps.json`, install-agent-clis). Adding one there
- * is what makes it launchable here.
+ * The presets a cloud sandbox can actually run: the CLIs its bundle installs.
+ * The bundle (upstream's `packages/sandbox`) is not part of Organon.
  */
 const INSTALLED_IN_SANDBOX = new Set(["claude", "codex", "pdev"]);
 
 /**
  * The installed presets that can run as a chat in the sandbox: claude and codex
- * through the ACP adapters `packages/sandbox/src/assets/produce.ts` bundles,
- * pdev through `pdev acp`, its own ACP server.
+ * through the ACP adapters the bundle ships, pdev through `pdev acp`, its own
+ * ACP server.
  */
 const CHAT_IN_SANDBOX = new Set(["claude", "codex", "pdev"]);
 
