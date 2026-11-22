@@ -30,7 +30,7 @@ roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md) and decisions are logged
 |---|---|
 | `app/` | Application source: a Bun + Turborepo monorepo (Electron desktop, host service, CLI, packages). |
 | `app/AGENTS.md`, `app/CLAUDE.md` | Code conventions for inside `app/`, inherited from upstream. |
-| `app-rs/` | The Rust + TypeScript rebuild, a separate app beside `app/` (D-55, D-56). Empty until its plan is approved. |
+| `app-rs/` | Organon Next, the Rust + TypeScript rebuild beside `app/` (D-55 to D-57): a Cargo workspace, starting with the host in `crates/host`. |
 | `docs/` | Plans, decisions, research, technical notes. Index: [docs/README.md](docs/README.md). The rebuild's docs are in `docs/app-rs/`. |
 
 ## Hard rules
