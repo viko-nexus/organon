@@ -64,10 +64,25 @@ two containers failing together (for example Logstash and Kibana when Elasticsea
 - **Passed:** F-2 (the dev app started with `Migrations complete` and no duplicate column error)
   and F-7 (the broken dev workspace opened on the "Repository missing" screen with its path,
   Delete and Refresh).
-- **Not yet run:** F-3/F-4, F-5 and F-9 in the app. After the first run, this Mac stopped
-  resolving uid 501 to a user (`id` printed no user name, `ssh` said "No user exists for uid
-  501"); since then `electron-vite dev --watch` stops after "modules transformed" and Electron
-  exits with code 1. `electron-vite build` still passes. To be run once the Mac is restarted.
+- **Passed after the Mac recovered (16:20 WITA):**
+  - F-3/F-4: Settings opened from its sidebar button lists 20 sections, none of Mobile,
+    Organization, Teams, Integrations, Billing or API Keys. Searching "subscription" gives
+    "No results". Router navigation to `/settings/integrations` (as the Linear prompt and project
+    picker do) and the "Settings › Integrations" link in "Add repository" both end on Account,
+    with no `No procedure found` error in the console. Editing the URL hash by hand shows Account
+    but leaves the old hash in the address; nobody can type a URL in the app, so this stays.
+  - F-5: chronicle read eight times, 20 s apart, while `elastic-logstash-1` went "Up 5 seconds",
+    "Up 9 seconds", "Up 4 seconds", "Up Less than a second", "Up 8 seconds"… (health: starting).
+    The server stayed Warning with "1 failing" at every reading.
+  - F-9: the name field saved "Eko QA" with the "Name updated!" toast, and `local-identity.json`
+    held it. A 1024×1024 PNG sent through the app's own API client came back as a 256×256 PNG
+    (44 KB data URL) and showed as the avatar after a reload. The native file dialog was not
+    driven; the picture went in through the same mutation the dialog's result feeds.
+  - F-7 cleanup: "Delete workspace" on the broken dev workspace removed its folder and archived the
+    record; it left the sidebar.
+- **Data put back:** Servers turned off again in dev settings; `local-identity.json` restored from
+  its backup (SHA-256 prefix `ca9dec7a3026e6cd` before and after).
+- **Not driven:** the macOS file dialog for the picture (CDP cannot reach native dialogs).
 
 ### Open after this round
 
