@@ -58,6 +58,7 @@ const QUOTA_CACHE_TTL_MS = 5 * 60 * 1000;
 
 let cachedQuota: { promise: Promise<UsageAccount[]>; cachedAt: number } | null =
 	null;
+let agyCheckedAt = 0;
 
 function loadAccounts(): Promise<UsageAccount[]> {
 	return Promise.all([
@@ -75,6 +76,15 @@ function getQuota(forceRefresh: boolean): Promise<UsageAccount[]> {
 		cachedQuota &&
 		Date.now() - cachedQuota.cachedAt < QUOTA_CACHE_TTL_MS
 	) {
+		// Only Antigravity is read again early; the others keep their cache.
+		if (Date.now() - agyCheckedAt >= AGY_RECHECK_MS) {
+			agyCheckedAt = Date.now();
+			cachedQuota.promise = cachedQuota.promise.then(async (accounts) => {
+				if (!hasLapsedAgy(accounts)) return accounts;
+				const fresh = await fetchAgyAccounts().catch(() => null);
+				return fresh ? replaceAgentAccounts(accounts, "agy", fresh) : accounts;
+			});
+		}
 		return cachedQuota.promise;
 	}
 
@@ -468,3 +478,9 @@ export type {
 	UsageAgent,
 	UsageQuotaWindow,
 } from "./types";
+
+import {
+	AGY_RECHECK_MS,
+	hasLapsedAgy,
+	replaceAgentAccounts,
+} from "./lapsed-recheck";
