@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { gitLaunch } from "./git-binary";
 
 const execFileAsync = promisify(execFile);
 
@@ -32,8 +33,9 @@ export async function listGitIgnoredDirs(
 	under?: readonly string[],
 ): Promise<string[]> {
 	try {
+		const git = gitLaunch();
 		const { stdout } = await execFileAsync(
-			"git",
+			git.command,
 			[
 				"--literal-pathspecs",
 				"-C",
@@ -46,7 +48,7 @@ export async function listGitIgnoredDirs(
 				"-z",
 				...(under ? ["--", ...under] : []),
 			],
-			{ timeout: TIMEOUT_MS, maxBuffer: MAX_BUFFER_BYTES },
+			{ timeout: TIMEOUT_MS, maxBuffer: MAX_BUFFER_BYTES, env: git.env },
 		);
 		const dirs: string[] = [];
 		for (const entry of stdout.split("\0")) {
