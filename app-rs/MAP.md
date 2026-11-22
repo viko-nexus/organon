@@ -14,10 +14,12 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 1 | `system` | | open |
 | 1 | `host` | | open |
 | 1 | `config` (reads) | | open |
-| 1 | `workspace`, `workspaces` (reads) | | open |
+| 1a | `workspace` (reads) | `get`, `repositories`, `list` | done 2026-11-22, replay 15/15 |
+| 1 | `workspace.gitStatus`, `workspaces` (reads) | | open |
 | 1 | `filesystem` (reads) | | open |
 | 1 | `git` (reads) | | open |
-| 1 | `ports`, `issues`, `tagFolders`, `pageWatch` (reads) | | open |
+| 1a | `tagFolders` (reads) | `list` | done 2026-11-22, replay 4/4 |
+| 1 | `ports`, `issues`, `pageWatch` (reads) | | open |
 | 2 | `settings`, `tagFolders`, `panes`, `filesystem`, `workspaces` (writes) | | open |
 | 2 | `attachments`, `notifications`, `sessions` | | open |
 | 3 | `git` (writes), `workspaceCreation`, `workspaceCleanup`, `project` | | open |
