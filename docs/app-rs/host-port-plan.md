@@ -250,8 +250,8 @@ Wave 1 is large (about 35 queries), so it lands in parts. 1a is the database rea
   against the original and against the front door. Rust answered 108 of them.
 - `resolveUpstream` reads its two config values at once (`Promise.all`); Rust read them one
   after the other and now does both at once too. On the 8,303-file workspace, median of 20:
-  `listCommits` 132 ms original, 78 ms Rust; `getDiffPatch` 96 ms original, 108 ms Rust. Why
-  `getDiffPatch` is about 10 ms slower in Rust is not found yet.
+  `listCommits` 132 ms original, 78 ms Rust; `getDiffPatch` 96 ms original, 108 ms Rust. The
+  cause of that gap was found after 1d (see "git through the shim").
 
 ## Wave 1d
 
@@ -274,4 +274,30 @@ Wave 1 is large (about 35 queries), so it lands in parts. 1a is the database rea
   185 of 185 against the original and against the front door. Rust answered 136.
 - Left for 1e: `searchFiles` (VS Code's fuzzy scorer, ported score for score) and
   `searchContent` (ripgrep).
+
+## git through the shim
+
+Why `getDiffPatch` was about 10 ms slower in Rust: on macOS `/usr/bin/git` is a shim that asks
+`xcrun` for the developer tools' git on every call. On this Mac one `git symbolic-ref` took
+26.6 ms through the shim and 9.3 ms run directly (10 runs each), so every git call pays about
+17 ms. Both hosts paid it; Rust also ran its two upstream config reads one after the other.
+
+The Rust host now looks up, once, the git the shim would run (`xcrun --find git`) and runs it
+directly when `PATH` leads to the shim
+([git_binary.rs](https://github.com/viko-nexus/organon/blob/af99b8d2a91e66e9f8d8af4be4a3eb904eaf35f6/app-rs/crates/host/src/git_binary.rs)).
+It is the same binary, so the output is the same: all seven waves still replay 185 of 185.
+
+On the 8,303-file workspace, median of 20:
+
+| Procedure | Original | Rust |
+|---|---|---|
+| `git.getDiffPatch` | 98 ms | 29 ms |
+| `git.listCommits` | 125 ms | 20 ms |
+| `git.getBaseBranch` | 46 ms | 13 ms |
+| `git.listBranches` | 29 ms | 11 ms |
+| `git.getBranchSyncStatus` | 184 ms | 98 ms |
+| `workspace.gitStatus` | 95 ms | 75 ms |
+
+Organon itself pays the same shim cost on every git call. The same change in `app/` would speed
+it up too; that is a change to Organon, not to the rebuild, so it is the owner's call.
 
