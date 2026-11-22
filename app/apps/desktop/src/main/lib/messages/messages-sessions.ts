@@ -2,7 +2,7 @@ import path from "node:path";
 import { app, session } from "electron";
 import { downloadManager } from "main/lib/browser/download-manager";
 import { presentAsChrome } from "main/lib/browser/pane-session";
-import { safeOpenExternal } from "main/lib/safe-url";
+import { openLinkFrom } from "main/lib/link-browser";
 import { isMessagesPartition } from "shared/messages/catalog";
 import { deleteMessagesAvatar } from "./messages-avatar";
 import { isMessagesPermissionAllowed } from "./messages-permissions";
@@ -36,12 +36,12 @@ export function prepareMessagesSession(partition: string): void {
 	downloadManager.watchSession(messagesSession);
 }
 
-/** Links a Messages page opens in a new window go to the default browser. */
+/** Links a Messages page opens in a new window go to the link panel or the default browser. */
 export function initMessagesSessions(): void {
 	app.on("web-contents-created", (_event, contents) => {
 		if (!preparedSessions.has(contents.session)) return;
 		contents.setWindowOpenHandler(({ url }) => {
-			if (/^https?:\/\//i.test(url)) void safeOpenExternal(url);
+			openLinkFrom("messages", url);
 			return { action: "deny" };
 		});
 	});

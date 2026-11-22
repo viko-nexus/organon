@@ -5222,6 +5222,9 @@ msgstr "Default ({fallback})"
 msgid "Default branch"
 msgstr "Default branch"
 
+msgid "Default browser"
+msgstr "Default browser"
+
 msgid "Default for new agents"
 msgstr "Default for new agents"
 
@@ -8527,6 +8530,9 @@ msgstr "Link this task"
 msgid "Linked {slug} to workspace"
 msgstr "Linked {slug} to workspace"
 
+msgid "Links in Mail and Messages"
+msgstr "Links in Mail and Messages"
+
 msgid "links to other workbooks"
 msgstr "links to other workbooks"
 
@@ -10780,6 +10786,9 @@ msgstr "Open in tab"
 msgid "Open in Tasks"
 msgstr "Open in Tasks"
 
+msgid "Open in your browser"
+msgstr "Open in your browser"
+
 msgid "Open in…"
 msgstr "Open in…"
 
@@ -11260,6 +11269,9 @@ msgstr "pagination"
 
 msgid "Pane in current tab"
 msgstr "Pane in current tab"
+
+msgid "Panel beside the page"
+msgstr "Panel beside the page"
 
 msgid "Paragraph"
 msgstr "Paragraph"
@@ -16998,6 +17010,9 @@ msgstr "When fewer than {topupThreshold} GB-hours remain, add {topupPrice} ({top
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
+
+msgid "Where a link in an email or a chat opens when clicked."
+msgstr "Where a link in an email or a chat opens when clicked."
 
 msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
 msgstr "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."

@@ -5222,6 +5222,9 @@ msgstr "Standard ({fallback})"
 msgid "Default branch"
 msgstr "Standard-Branch"
 
+msgid "Default browser"
+msgstr "Standardbrowser"
+
 msgid "Default for new agents"
 msgstr "Standard für neue Agenten"
 
@@ -8527,6 +8530,9 @@ msgstr "Diese Aufgabe verknüpfen"
 msgid "Linked {slug} to workspace"
 msgstr "{slug} mit Arbeitsbereich verknüpft"
 
+msgid "Links in Mail and Messages"
+msgstr "Links in Mail und Nachrichten"
+
 msgid "links to other workbooks"
 msgstr "Verknüpfungen zu anderen Arbeitsmappen"
 
@@ -10780,6 +10786,9 @@ msgstr "In Tab öffnen"
 msgid "Open in Tasks"
 msgstr "In Aufgaben öffnen"
 
+msgid "Open in your browser"
+msgstr "Im Browser öffnen"
+
 msgid "Open in…"
 msgstr "Öffnen in…"
 
@@ -11260,6 +11269,9 @@ msgstr "Seitennavigation"
 
 msgid "Pane in current tab"
 msgstr "Bereich im aktuellen Tab"
+
+msgid "Panel beside the page"
+msgstr "Bereich neben der Seite"
 
 msgid "Paragraph"
 msgstr "Absatz"
@@ -16998,6 +17010,9 @@ msgstr "Wenn weniger als {topupThreshold} GB-Stunden übrig sind, {topupPrice} a
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Wenn deaktiviert, kann nichts anderes auf die Dateien und Tools dieses Geräts zugreifen. Du kannst dich von hier aus weiterhin mit Remote-Sandboxes verbinden. <0>Mehr erfahren<1/></0>"
+
+msgid "Where a link in an email or a chat opens when clicked."
+msgstr "Wo sich ein Link aus einer E-Mail oder einem Chat beim Klicken öffnet."
 
 msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
 msgstr "Wo ein Arbeitsbereich seine Terminals und Chats zeigt. Dateien, Änderungen und der Browser liegen auf der anderen Seite."

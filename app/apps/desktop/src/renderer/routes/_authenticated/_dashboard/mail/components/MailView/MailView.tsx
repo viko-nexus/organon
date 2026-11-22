@@ -9,7 +9,9 @@ import { useMailSettings } from "renderer/hooks/useMailSettings";
 import { useMailUnread } from "renderer/hooks/useMailUnread";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
+import { LinkBrowserPanel } from "renderer/routes/_authenticated/components/LinkBrowserPanel";
 import { ResizablePanel } from "renderer/screens/main/components/ResizablePanel";
+import { useLinkBrowserStore } from "renderer/stores/link-browser";
 import { EMPTY_DRAFT, useMailUiStore } from "renderer/stores/mail-ui";
 import {
 	MAIL_FOLDERS_WIDTH,
@@ -40,6 +42,7 @@ export function MailView({
 	const avatars = useMailAvatars(accounts);
 	const unread = useMailUnread();
 	const problems = useMailUiStore((state) => state.errors);
+	const linkOpen = useLinkBrowserStore((state) => state.url !== null);
 	const foldersWidth = useMailLayoutStore((state) => state.foldersWidth);
 	const listWidth = useMailLayoutStore((state) => state.listWidth);
 	const setFoldersWidth = useMailLayoutStore((state) => state.setFoldersWidth);
@@ -142,6 +145,7 @@ export function MailView({
 						/>
 					</ResizablePanel>
 					<MailReader accounts={accounts} />
+					{linkOpen && <LinkBrowserPanel />}
 				</div>
 			)}
 			<MailComposeDialog accounts={accounts} />

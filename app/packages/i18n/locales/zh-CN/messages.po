@@ -5222,6 +5222,9 @@ msgstr "默认（{fallback}）"
 msgid "Default branch"
 msgstr "默认分支"
 
+msgid "Default browser"
+msgstr "默认浏览器"
+
 msgid "Default for new agents"
 msgstr "新智能体的默认账户"
 
@@ -8527,6 +8530,9 @@ msgstr "关联此任务"
 msgid "Linked {slug} to workspace"
 msgstr "已将{slug}关联到工作区"
 
+msgid "Links in Mail and Messages"
+msgstr "邮件和消息中的链接"
+
 msgid "links to other workbooks"
 msgstr "指向其他工作簿的链接"
 
@@ -10780,6 +10786,9 @@ msgstr "在标签页中打开"
 msgid "Open in Tasks"
 msgstr "在任务中打开"
 
+msgid "Open in your browser"
+msgstr "在浏览器中打开"
+
 msgid "Open in…"
 msgstr "打开方式…"
 
@@ -11260,6 +11269,9 @@ msgstr "分页"
 
 msgid "Pane in current tab"
 msgstr "当前标签页中的窗格"
+
+msgid "Panel beside the page"
+msgstr "页面旁的面板"
 
 msgid "Paragraph"
 msgstr "段落"
@@ -16998,6 +17010,9 @@ msgstr "剩余不足 {topupThreshold} GB 小时时，充值 {topupPrice}（{topu
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "关闭后，其他设备无法访问本设备上的文件和工具。你仍可以从这里连接到远程沙箱。<0>了解更多<1/></0>"
+
+msgid "Where a link in an email or a chat opens when clicked."
+msgstr "点击邮件或聊天中的链接时在哪里打开。"
 
 msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
 msgstr "工作区显示终端和聊天的一侧。文件、更改和浏览器位于另一侧。"

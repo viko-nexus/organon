@@ -5222,6 +5222,9 @@ msgstr "Mặc định ({fallback})"
 msgid "Default branch"
 msgstr "Nhánh mặc định"
 
+msgid "Default browser"
+msgstr "Trình duyệt mặc định"
+
 msgid "Default for new agents"
 msgstr "Mặc định cho agent mới"
 
@@ -8527,6 +8530,9 @@ msgstr "Liên kết tác vụ này"
 msgid "Linked {slug} to workspace"
 msgstr "Đã liên kết {slug} với workspace"
 
+msgid "Links in Mail and Messages"
+msgstr "Liên kết trong Mail và Tin nhắn"
+
 msgid "links to other workbooks"
 msgstr "liên kết tới sổ làm việc khác"
 
@@ -10780,6 +10786,9 @@ msgstr "Mở trong tab"
 msgid "Open in Tasks"
 msgstr "Mở trong Tác vụ"
 
+msgid "Open in your browser"
+msgstr "Mở trong trình duyệt"
+
 msgid "Open in…"
 msgstr "Mở trong…"
 
@@ -11260,6 +11269,9 @@ msgstr "phân trang"
 
 msgid "Pane in current tab"
 msgstr "Ngăn trong thẻ hiện tại"
+
+msgid "Panel beside the page"
+msgstr "Bảng bên cạnh trang"
 
 msgid "Paragraph"
 msgstr "Đoạn văn"
@@ -16998,6 +17010,9 @@ msgstr "Khi còn ít hơn {topupThreshold} GB-giờ, nạp thêm {topupPrice} ({
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "Khi tắt, không gì khác có thể truy cập tệp và công cụ trên thiết bị này. Bạn vẫn có thể kết nối tới sandbox từ xa từ đây. <0>Tìm hiểu thêm<1/></0>"
+
+msgid "Where a link in an email or a chat opens when clicked."
+msgstr "Nơi liên kết trong email hoặc cuộc trò chuyện mở ra khi được bấm."
 
 msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
 msgstr "Nơi workspace hiển thị terminal và chat. Tệp, thay đổi và trình duyệt nằm ở phía còn lại."

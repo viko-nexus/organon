@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { JSONFilePreset } from "lowdb/node";
+import { normalizeLinksSettings } from "shared/link-browser";
 import { normalizeMailSettings } from "shared/mail/settings";
 import { normalizeMessagesSettings } from "shared/messages/settings";
 import { normalizeNineRouterSettings } from "shared/nine-router";
@@ -55,6 +56,7 @@ function ensureValidShape(data: Partial<AppState>): AppState {
 		mailState: normalizeMailSettings(data.mailState),
 		nineRouterState: normalizeNineRouterSettings(data.nineRouterState),
 		serversState: normalizeServersSettings(data.serversState),
+		linksState: normalizeLinksSettings(data.linksState),
 	};
 }
 

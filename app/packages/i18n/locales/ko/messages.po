@@ -5222,6 +5222,9 @@ msgstr "기본값 ({fallback})"
 msgid "Default branch"
 msgstr "기본 브랜치"
 
+msgid "Default browser"
+msgstr "기본 브라우저"
+
 msgid "Default for new agents"
 msgstr "새 에이전트 기본값"
 
@@ -8527,6 +8530,9 @@ msgstr "이 작업 연결"
 msgid "Linked {slug} to workspace"
 msgstr "{slug}을(를) 워크스페이스에 연결했습니다"
 
+msgid "Links in Mail and Messages"
+msgstr "메일과 메시지의 링크"
+
 msgid "links to other workbooks"
 msgstr "다른 통합 문서에 대한 링크"
 
@@ -10780,6 +10786,9 @@ msgstr "탭에서 열기"
 msgid "Open in Tasks"
 msgstr "작업에서 열기"
 
+msgid "Open in your browser"
+msgstr "브라우저에서 열기"
+
 msgid "Open in…"
 msgstr "다음으로 열기…"
 
@@ -11260,6 +11269,9 @@ msgstr "페이지 매김"
 
 msgid "Pane in current tab"
 msgstr "현재 탭의 패널"
+
+msgid "Panel beside the page"
+msgstr "페이지 옆 패널"
 
 msgid "Paragraph"
 msgstr "본문"
@@ -16998,6 +17010,9 @@ msgstr "남은 GB 시간이 {topupThreshold}보다 적어지면 {topupPrice}를 
 
 msgid "When off, nothing else can reach the files and tools on this device. You can still connect out to remote sandboxes from here. <0>Learn more<1/></0>"
 msgstr "끄면 이 기기의 파일과 도구에 아무것도 접근할 수 없습니다. 여기에서 원격 샌드박스로 나가는 연결은 계속 사용할 수 있습니다. <0>자세히 알아보기<1/></0>"
+
+msgid "Where a link in an email or a chat opens when clicked."
+msgstr "이메일이나 채팅의 링크를 클릭했을 때 열리는 위치입니다."
 
 msgid "Where a workspace shows its terminals and chats. Files, changes and the browser take the other side."
 msgstr "워크스페이스에서 터미널과 채팅을 표시하는 쪽입니다. 파일, 변경 사항, 브라우저는 반대쪽에 표시됩니다."

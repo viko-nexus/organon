@@ -88,6 +88,7 @@ export const SETTING_ITEM_ID = {
 	LINKS_URL: "links-url",
 	LINKS_SIDEBAR_FILE: "links-sidebar-file",
 	LINKS_PORT: "links-port",
+	LINKS_MAIL_MESSAGES: "links-mail-messages",
 	LINKS_PAGE: "links-page",
 
 	EXPERIMENTAL_V1_MIGRATION: "experimental-v1-migration",
@@ -1430,6 +1431,24 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"open",
 			"select",
 			"behavior",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.LINKS_MAIL_MESSAGES,
+		section: "browser",
+		title: "Links in Mail and Messages",
+		description:
+			"Open links from emails and chats in a panel beside them, or in your default browser",
+		keywords: [
+			"links",
+			"mail",
+			"email",
+			"messages",
+			"whatsapp",
+			"telegram",
+			"open",
+			"browser",
+			"external",
 		],
 	},
 	{

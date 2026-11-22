@@ -1,6 +1,11 @@
 /**
  * UI state schemas (persisted from renderer zustand stores)
  */
+
+import {
+	DEFAULT_LINKS_SETTINGS,
+	type LinksSettings,
+} from "shared/link-browser";
 import { DEFAULT_MAIL_SETTINGS, type MailSettings } from "shared/mail/settings";
 import {
 	DEFAULT_MESSAGES_SETTINGS,
@@ -69,6 +74,7 @@ export interface AppState {
 	mailState: MailSettings;
 	nineRouterState: NineRouterSettings;
 	serversState: ServersSettings;
+	linksState: LinksSettings;
 }
 
 export const defaultAppState: AppState = {
@@ -93,4 +99,5 @@ export const defaultAppState: AppState = {
 	mailState: DEFAULT_MAIL_SETTINGS,
 	nineRouterState: DEFAULT_NINE_ROUTER_SETTINGS,
 	serversState: DEFAULT_SERVERS_SETTINGS,
+	linksState: DEFAULT_LINKS_SETTINGS,
 };
