@@ -3487,6 +3487,9 @@ msgstr "Zavřít (Esc)"
 msgid "Close {displayName}"
 msgstr "Zavřít {displayName}"
 
+msgid "Close {label}"
+msgstr "Zavřít {label}"
+
 msgid "Close {label} tab"
 msgstr "Zavřít kartu {label}"
 
@@ -8279,6 +8282,9 @@ msgstr "Poslední den v měsíci v {time}"
 msgid "Last month"
 msgstr "Minulý měsíc"
 
+msgid "Last reading. Refreshes when Antigravity next runs."
+msgstr "Poslední měření. Obnoví se při dalším spuštění Antigravity."
+
 #. placeholder {0}: formatRelativeTime( Math.min(message.lastReplyAt.getTime(), now.getTime()), now, )
 msgid "Last reply {0}"
 msgstr "Poslední odpověď {0}"
@@ -12209,6 +12215,9 @@ msgstr "Obnovit pull request"
 msgid "Refresh pull requests"
 msgstr "Obnovit pull requesty"
 
+msgid "Refreshes when Antigravity next runs."
+msgstr "Obnoví se při dalším spuštění Antigravity."
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "Obnoví se při příštím spuštění Claude Code."
 
@@ -14972,6 +14981,9 @@ msgstr "Využití systému"
 
 msgid "Tab"
 msgstr "Karta"
+
+msgid "Tab in the page"
+msgstr "Karta na stránce"
 
 msgid "Tab per command"
 msgstr "Karta na příkaz"

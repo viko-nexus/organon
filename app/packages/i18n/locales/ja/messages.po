@@ -3487,6 +3487,9 @@ msgstr "閉じる (Esc)"
 msgid "Close {displayName}"
 msgstr "{displayName}を閉じる"
 
+msgid "Close {label}"
+msgstr "{label} を閉じる"
+
 msgid "Close {label} tab"
 msgstr "{label} タブを閉じる"
 
@@ -8279,6 +8282,9 @@ msgstr "毎月末日 {time}"
 msgid "Last month"
 msgstr "先月"
 
+msgid "Last reading. Refreshes when Antigravity next runs."
+msgstr "最後の読み取り。次回 Antigravity の実行時に更新されます。"
+
 #. placeholder {0}: formatRelativeTime( Math.min(message.lastReplyAt.getTime(), now.getTime()), now, )
 msgid "Last reply {0}"
 msgstr "最後の返信 {0}"
@@ -12209,6 +12215,9 @@ msgstr "プルリクエストを更新"
 msgid "Refresh pull requests"
 msgstr "プルリクエストを更新"
 
+msgid "Refreshes when Antigravity next runs."
+msgstr "次回 Antigravity の実行時に更新されます。"
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "次に Claude Code を実行すると更新されます。"
 
@@ -14972,6 +14981,9 @@ msgstr "システム使用状況"
 
 msgid "Tab"
 msgstr "タブ"
+
+msgid "Tab in the page"
+msgstr "ページ内のタブ"
 
 msgid "Tab per command"
 msgstr "コマンドごとにタブ"

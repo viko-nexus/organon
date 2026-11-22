@@ -150,7 +150,7 @@ export function BrowserLinkSettings({
 							value={linksSettings.mailAndMessages}
 							onValueChange={(value) =>
 								setLinksSettings.mutate({
-									mailAndMessages: value as "organon" | "external",
+									mailAndMessages: value as "tab" | "panel" | "external",
 								})
 							}
 						>
@@ -162,7 +162,10 @@ export function BrowserLinkSettings({
 								<SelectValue />
 							</SelectTrigger>
 							<SelectContent>
-								<SelectItem value="organon">
+								<SelectItem value="tab">
+									<Trans>Tab in the page</Trans>
+								</SelectItem>
+								<SelectItem value="panel">
 									<Trans>Panel beside the page</Trans>
 								</SelectItem>
 								<SelectItem value="external">

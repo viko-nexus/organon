@@ -3487,6 +3487,9 @@ msgstr "Close (Esc)"
 msgid "Close {displayName}"
 msgstr "Close {displayName}"
 
+msgid "Close {label}"
+msgstr "Close {label}"
+
 msgid "Close {label} tab"
 msgstr "Close {label} tab"
 
@@ -8279,6 +8282,9 @@ msgstr "Last day of each month at {time}"
 msgid "Last month"
 msgstr "Last month"
 
+msgid "Last reading. Refreshes when Antigravity next runs."
+msgstr "Last reading. Refreshes when Antigravity next runs."
+
 #. placeholder {0}: formatRelativeTime( Math.min(message.lastReplyAt.getTime(), now.getTime()), now, )
 msgid "Last reply {0}"
 msgstr "Last reply {0}"
@@ -12209,6 +12215,9 @@ msgstr "Refresh pull request"
 msgid "Refresh pull requests"
 msgstr "Refresh pull requests"
 
+msgid "Refreshes when Antigravity next runs."
+msgstr "Refreshes when Antigravity next runs."
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "Refreshes when Claude Code next runs."
 
@@ -14972,6 +14981,9 @@ msgstr "System usage"
 
 msgid "Tab"
 msgstr "Tab"
+
+msgid "Tab in the page"
+msgstr "Tab in the page"
 
 msgid "Tab per command"
 msgstr "Tab per command"

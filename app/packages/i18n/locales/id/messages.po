@@ -3487,6 +3487,9 @@ msgstr "Tutup (Esc)"
 msgid "Close {displayName}"
 msgstr "Tutup {displayName}"
 
+msgid "Close {label}"
+msgstr "Tutup {label}"
+
 msgid "Close {label} tab"
 msgstr "Tutup tab {label}"
 
@@ -8279,6 +8282,9 @@ msgstr "Hari terakhir tiap bulan pukul {time}"
 msgid "Last month"
 msgstr "Bulan lalu"
 
+msgid "Last reading. Refreshes when Antigravity next runs."
+msgstr "Pembacaan terakhir. Diperbarui saat Antigravity dijalankan lagi."
+
 #. placeholder {0}: formatRelativeTime( Math.min(message.lastReplyAt.getTime(), now.getTime()), now, )
 msgid "Last reply {0}"
 msgstr "Balasan terakhir {0}"
@@ -12209,6 +12215,9 @@ msgstr "Segarkan pull request"
 msgid "Refresh pull requests"
 msgstr "Segarkan pull request"
 
+msgid "Refreshes when Antigravity next runs."
+msgstr "Diperbarui saat Antigravity dijalankan lagi."
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "Diperbarui saat Claude Code berikutnya dijalankan."
 
@@ -14972,6 +14981,9 @@ msgstr "Penggunaan sistem"
 
 msgid "Tab"
 msgstr "Tab"
+
+msgid "Tab in the page"
+msgstr "Tab di halaman"
 
 msgid "Tab per command"
 msgstr "Satu tab per perintah"

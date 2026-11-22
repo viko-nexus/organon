@@ -3487,6 +3487,9 @@ msgstr "Đóng (Esc)"
 msgid "Close {displayName}"
 msgstr "Đóng {displayName}"
 
+msgid "Close {label}"
+msgstr "Đóng {label}"
+
 msgid "Close {label} tab"
 msgstr "Đóng tab {label}"
 
@@ -8279,6 +8282,9 @@ msgstr "Ngày cuối mỗi tháng lúc {time}"
 msgid "Last month"
 msgstr "Tháng trước"
 
+msgid "Last reading. Refreshes when Antigravity next runs."
+msgstr "Lần đọc gần nhất. Sẽ làm mới khi Antigravity chạy lần tới."
+
 #. placeholder {0}: formatRelativeTime( Math.min(message.lastReplyAt.getTime(), now.getTime()), now, )
 msgid "Last reply {0}"
 msgstr "Trả lời gần nhất {0}"
@@ -12209,6 +12215,9 @@ msgstr "Làm mới pull request"
 msgid "Refresh pull requests"
 msgstr "Làm mới pull request"
 
+msgid "Refreshes when Antigravity next runs."
+msgstr "Sẽ làm mới khi Antigravity chạy lần tới."
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "Làm mới khi Claude Code chạy lần tiếp theo."
 
@@ -14972,6 +14981,9 @@ msgstr "Mức sử dụng hệ thống"
 
 msgid "Tab"
 msgstr "Tab"
+
+msgid "Tab in the page"
+msgstr "Tab trong trang"
 
 msgid "Tab per command"
 msgstr "Mỗi lệnh một tab"

@@ -1,7 +1,8 @@
 /** Links opened from Mail and Messages keep their own cookies and sign-ins. */
 export const LINK_BROWSER_PARTITION = "persist:organon-links";
 
-export type LinkOpenTarget = "organon" | "external";
+/** A tab in the page's header, a panel beside the page, or the OS browser. */
+export type LinkOpenTarget = "tab" | "panel" | "external";
 
 export interface LinksSettings {
 	/** Where a link clicked in Mail or Messages opens. */
@@ -9,14 +10,15 @@ export interface LinksSettings {
 }
 
 export const DEFAULT_LINKS_SETTINGS: LinksSettings = Object.freeze({
-	mailAndMessages: "organon",
+	mailAndMessages: "tab",
 });
 
 export function normalizeLinksSettings(raw: unknown): LinksSettings {
 	const value = (raw ?? {}) as Partial<Record<keyof LinksSettings, unknown>>;
+	const target = value.mailAndMessages;
 	return {
 		mailAndMessages:
-			value.mailAndMessages === "external" ? "external" : "organon",
+			target === "panel" || target === "external" ? target : "tab",
 	};
 }
 

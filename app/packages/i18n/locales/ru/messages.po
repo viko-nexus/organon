@@ -3487,6 +3487,9 @@ msgstr "Закрыть (Esc)"
 msgid "Close {displayName}"
 msgstr "Закрыть {displayName}"
 
+msgid "Close {label}"
+msgstr "Закрыть {label}"
+
 msgid "Close {label} tab"
 msgstr "Закрыть вкладку {label}"
 
@@ -8279,6 +8282,9 @@ msgstr "В последний день каждого месяца в {time}"
 msgid "Last month"
 msgstr "Прошлый месяц"
 
+msgid "Last reading. Refreshes when Antigravity next runs."
+msgstr "Последнее измерение. Обновится при следующем запуске Antigravity."
+
 #. placeholder {0}: formatRelativeTime( Math.min(message.lastReplyAt.getTime(), now.getTime()), now, )
 msgid "Last reply {0}"
 msgstr "Последний ответ {0}"
@@ -12209,6 +12215,9 @@ msgstr "Обновить пул-реквест"
 msgid "Refresh pull requests"
 msgstr "Обновить пул-реквесты"
 
+msgid "Refreshes when Antigravity next runs."
+msgstr "Обновится при следующем запуске Antigravity."
+
 msgid "Refreshes when Claude Code next runs."
 msgstr "Обновится при следующем запуске Claude Code."
 
@@ -14972,6 +14981,9 @@ msgstr "Использование системы"
 
 msgid "Tab"
 msgstr "Вкладка"
+
+msgid "Tab in the page"
+msgstr "Вкладка на странице"
 
 msgid "Tab per command"
 msgstr "Вкладка на команду"

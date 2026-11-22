@@ -13,15 +13,24 @@ describe("isWebLink", () => {
 });
 
 describe("normalizeLinksSettings", () => {
-	test("opens Mail and Messages links in Organon unless the owner chose the default browser", () => {
+	test("opens Mail and Messages links in a tab unless the owner chose otherwise", () => {
 		expect(normalizeLinksSettings(undefined)).toEqual({
-			mailAndMessages: "organon",
+			mailAndMessages: "tab",
+		});
+		expect(normalizeLinksSettings({ mailAndMessages: "panel" })).toEqual({
+			mailAndMessages: "panel",
 		});
 		expect(normalizeLinksSettings({ mailAndMessages: "external" })).toEqual({
 			mailAndMessages: "external",
 		});
 		expect(normalizeLinksSettings({ mailAndMessages: "elsewhere" })).toEqual({
-			mailAndMessages: "organon",
+			mailAndMessages: "tab",
+		});
+	});
+
+	test("the first version's in-Organon choice becomes a tab", () => {
+		expect(normalizeLinksSettings({ mailAndMessages: "organon" })).toEqual({
+			mailAndMessages: "tab",
 		});
 	});
 });

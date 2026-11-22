@@ -1,0 +1,1 @@
+export { LinkTabsView } from "./LinkTabsView";

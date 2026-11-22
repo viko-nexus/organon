@@ -1,5 +1,5 @@
-import { describe, expect, it } from "bun:test";
-import { mapAgyQuotaWindows } from "./agy-quota";
+import { describe, expect, it, test } from "bun:test";
+import { classifyAgyToken, mapAgyQuotaWindows } from "./agy-quota";
 
 describe("mapAgyQuotaWindows", () => {
 	it("maps the four stable session and weekly buckets", () => {
@@ -33,5 +33,32 @@ describe("mapAgyQuotaWindows", () => {
 			["3p-5h", 50],
 			["3p-weekly", 25],
 		]);
+	});
+});
+
+describe("classifyAgyToken", () => {
+	const now = Date.parse("2026-11-22T10:30:00+08:00");
+	test("an access token that has not lapsed is live", () => {
+		expect(
+			classifyAgyToken(
+				{ token: { expiry: "2026-11-22T11:00:00+08:00", refresh_token: "r" } },
+				now,
+			),
+		).toBe("live");
+	});
+
+	test("a lapsed access token with a refresh token renews when Antigravity next runs", () => {
+		expect(
+			classifyAgyToken(
+				{ token: { expiry: "2026-11-22T10:23:41+08:00", refresh_token: "r" } },
+				now,
+			),
+		).toBe("token_stale");
+	});
+
+	test("without a refresh token the sign-in is gone", () => {
+		expect(
+			classifyAgyToken({ token: { expiry: "2026-11-22T10:23:41+08:00" } }, now),
+		).toBe("token_expired");
 	});
 });

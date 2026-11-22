@@ -1072,3 +1072,30 @@ Servers terminal, over a separate window or a workspace tab.
   Messages webview called `window.open`, the link loaded in the panel and not in the default
   browser, in-panel navigation and Back worked, a second link replaced the page, the Mail path
   opened its link in the panel, Close removed the webview, and the setting saved both ways.
+
+## D-52 · 2026-11-22 · Links open as tabs in the page header; Antigravity's lapsed token is stale, not expired
+
+Asked for by the owner after D-51: "kl browser pas diklik muncul di tab gimana menurutmu? kl
+disamping kurang enak liatnya", and "cek kenapa antigrafity perlu sign-in, ada solusi biar aktif
+seperti codex atau claude?".
+
+- **Tabs (the new default):** a link from Mail or Messages opens as a tab in the page header,
+  after the page's own tab (the Messages account name, or Mail). The page shows full width with
+  the same toolbar as the panel. Switching back to the page's tab shows it again; every tab stays
+  loaded until closed, at most six per page (the oldest closes first). Closing the tab on screen
+  shows its left neighbour, which for the first link tab is the page. On Messages the service
+  strip stays visible and the service's webview is hidden while a link tab is in front of it.
+- **Choice:** Settings › Browser › Links in Mail and Messages now offers "Tab in the page"
+  (default), "Panel beside the page" and "Default browser". The first version's saved choice
+  (`organon`) reads as a tab.
+- **Antigravity:** Organon reads Antigravity's token from the Keychain and treated an access
+  token past its expiry as a lost sign-in. Google access tokens last about an hour; Antigravity
+  renews it from its refresh token when it next runs, as Claude Code does. With a refresh token
+  present the card now says "Refreshes when Antigravity next runs" and keeps the last quota it
+  read. Organon does not renew the token itself: that needs Antigravity's own OAuth client ID and
+  secret, which would mean acting as Antigravity. Claude Code and Codex look active because their
+  CLIs run often, not because Organon refreshes them.
+- **Evidence:** unit tests for the tab rules, the setting and the token classes; a dev-app run
+  where two links from a Messages page opened as header tabs, the page's webview hid behind them
+  and came back, a closed tab went back to the page, the panel mode still worked, and the
+  Antigravity card read "Refreshes when Antigravity next runs".

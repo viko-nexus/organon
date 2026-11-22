@@ -15,7 +15,9 @@ export const createLinkBrowserRouter = () =>
 		settings: publicProcedure.query(() => appState.data.linksState),
 
 		setSettings: publicProcedure
-			.input(z.object({ mailAndMessages: z.enum(["organon", "external"]) }))
+			.input(
+				z.object({ mailAndMessages: z.enum(["tab", "panel", "external"]) }),
+			)
 			.mutation(async ({ input }) => {
 				appState.data.linksState = normalizeLinksSettings(input);
 				await appState.write();

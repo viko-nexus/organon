@@ -336,12 +336,25 @@ function AccountCard({
 					))}
 				</div>
 			) : account.status === "token_stale" ? (
-				<div className="mt-1.5 text-[11px] text-muted-foreground">
-					{account.agent === "opencode" ? (
-						<Trans>Refreshes when OpenCode next runs.</Trans>
-					) : (
-						<Trans>Refreshes when Claude Code next runs.</Trans>
-					)}
+				<div className="mt-1.5 flex flex-col gap-1.5">
+					{account.windows.map((window) => (
+						<QuotaWindowRow key={window.id} window={window} />
+					))}
+					<div className="text-[11px] text-muted-foreground">
+						{account.agent === "opencode" ? (
+							<Trans>Refreshes when OpenCode next runs.</Trans>
+						) : account.agent === "agy" ? (
+							account.windows.length > 0 ? (
+								<Trans>
+									Last reading. Refreshes when Antigravity next runs.
+								</Trans>
+							) : (
+								<Trans>Refreshes when Antigravity next runs.</Trans>
+							)
+						) : (
+							<Trans>Refreshes when Claude Code next runs.</Trans>
+						)}
+					</div>
 				</div>
 			) : expiredCommand !== null ? (
 				<div className="mt-1.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[11px] text-muted-foreground">
