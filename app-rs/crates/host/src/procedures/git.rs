@@ -227,12 +227,12 @@ async fn base_ref(cwd: &str, explicit: Option<String>) -> Option<String> {
     if branch.is_empty() {
         return None;
     }
-    let remote = git(
-        cwd,
-        &["config", "--get", &format!("branch.{branch}.remote")],
-    )
-    .await;
-    let merge = git(cwd, &["config", "--get", &format!("branch.{branch}.merge")]).await;
+    // Both reads at once, as resolveUpstream's Promise.all runs them.
+    let remote_key = format!("branch.{branch}.remote");
+    let merge_key = format!("branch.{branch}.merge");
+    let remote_args = ["config", "--get", remote_key.as_str()];
+    let merge_args = ["config", "--get", merge_key.as_str()];
+    let (remote, merge) = tokio::join!(git(cwd, &remote_args), git(cwd, &merge_args));
     if let (Ok(remote), Ok(merge)) = (remote, merge) {
         let merge = js::trim(&merge);
         let remote_branch = merge.strip_prefix("refs/heads/").unwrap_or(merge);
@@ -513,66 +513,357 @@ async fn show(cwd: &str, spec: String) -> String {
     git(cwd, &["show", &spec]).await.unwrap_or_default()
 }
 
+/// The category and refs every diff read shares (`getDiffInputShape`, `resolveDiffCategoryRefs`).
+struct DiffQuery {
+    category: String,
+    base: Option<String>,
+    commit: Option<String>,
+    from: Option<String>,
+}
+
+impl DiffQuery {
+    /// The checks host-service makes before reading; `None` hands the call to the original.
+    fn parse(call: &Call) -> Option<Self> {
+        let category = input_string(call, "category")?;
+        let (Ok(base), Ok(commit), Ok(from)) = (
+            optional_string(call, "baseBranch"),
+            optional_string(call, "commitHash"),
+            optional_string(call, "fromHash"),
+        ) else {
+            return None;
+        };
+        let known = matches!(
+            category.as_str(),
+            "against-base" | "staged" | "unstaged" | "commit"
+        );
+        if !known || (category == "commit" && commit.is_none()) {
+            return None;
+        }
+        Some(Self {
+            category,
+            base,
+            commit,
+            from,
+        })
+    }
+}
+
+/// The refs `resolveDiffCategoryRefs` picks: (old side, new side) for against-base and commit.
+#[derive(Clone)]
+enum Refs {
+    AgainstBase { origin: String },
+    Commit { from: String, to: String },
+    Index,
+}
+
+async fn diff_refs(root: &str, query: DiffQuery) -> Refs {
+    match query.category.as_str() {
+        "against-base" => {
+            let base = base_ref(root, query.base)
+                .await
+                .unwrap_or_else(|| "HEAD".into());
+            let origin = match git(root, &["merge-base", &base, "HEAD"]).await {
+                Ok(out) => js::trim(&out).to_owned(),
+                Err(()) => base,
+            };
+            Refs::AgainstBase { origin }
+        }
+        "commit" => {
+            let to = query.commit.unwrap_or_default();
+            // `??`: an empty fromHash is kept, unlike getCommitFiles' `||`.
+            let from = query.from.unwrap_or_else(|| format!("{to}^"));
+            Refs::Commit { from, to }
+        }
+        _ => Refs::Index,
+    }
+}
+
+/// `loadFileDiffContent` (git-helpers.ts).
+async fn load_file_diff(root: &str, category: &str, refs: &Refs, file: &str) -> Value {
+    let (old, new) = match (category, refs) {
+        ("against-base", Refs::AgainstBase { origin }) => (
+            show(root, format!("{origin}:{file}")).await,
+            show(root, format!("HEAD:{file}")).await,
+        ),
+        ("commit", Refs::Commit { from, to }) => (
+            show(root, format!("{from}:{file}")).await,
+            show(root, format!("{to}:{file}")).await,
+        ),
+        ("staged", _) => (
+            show(root, format!("HEAD:{file}")).await,
+            show(root, format!(":0:{file}")).await,
+        ),
+        _ => {
+            let on_disk = std::fs::read(format!("{root}/{file}"))
+                .map(|b| String::from_utf8_lossy(&b).into_owned())
+                .unwrap_or_default();
+            (show(root, format!(":0:{file}")).await, on_disk)
+        }
+    };
+    let name = file.rsplit('/').next().unwrap_or(file);
+    json!({
+        "oldFile": { "name": name, "contents": old },
+        "newFile": { "name": name, "contents": new },
+    })
+}
+
 pub async fn get_diff(ctx: Ctx, call: Call) -> Answer {
-    let (Some(file), Some(category)) =
-        (input_string(&call, "path"), input_string(&call, "category"))
-    else {
+    let (Some(file), Some(query)) = (input_string(&call, "path"), DiffQuery::parse(&call)) else {
         return Answer::Original;
     };
-    let (Ok(base), Ok(commit), Ok(from)) = (
-        optional_string(&call, "baseBranch"),
-        optional_string(&call, "commitHash"),
-        optional_string(&call, "fromHash"),
-    ) else {
-        return Answer::Original;
-    };
-    let known = matches!(
-        category.as_str(),
-        "against-base" | "staged" | "unstaged" | "commit"
-    );
-    if !known || !safe_relative_path(&file) || (category == "commit" && commit.is_none()) {
+    if !safe_relative_path(&file) {
         return Answer::Original;
     }
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
         return Answer::Original;
     };
-    let (old, new) = match category.as_str() {
-        "against-base" => {
-            let base = base_ref(&root, base).await.unwrap_or_else(|| "HEAD".into());
-            let origin = match git(&root, &["merge-base", &base, "HEAD"]).await {
-                Ok(out) => js::trim(&out).to_owned(),
-                Err(()) => base,
-            };
-            (
-                show(&root, format!("{origin}:{file}")).await,
-                show(&root, format!("HEAD:{file}")).await,
-            )
-        }
-        "staged" => (
-            show(&root, format!("HEAD:{file}")).await,
-            show(&root, format!(":0:{file}")).await,
-        ),
-        "commit" => {
-            let commit = commit.unwrap_or_default();
-            // `??`: an empty fromHash is kept, unlike getCommitFiles' `||`.
-            let from = from.unwrap_or_else(|| format!("{commit}^"));
-            (
-                show(&root, format!("{from}:{file}")).await,
-                show(&root, format!("{commit}:{file}")).await,
-            )
-        }
-        _ => {
-            let on_disk = std::fs::read(format!("{root}/{file}"))
-                .map(|b| String::from_utf8_lossy(&b).into_owned())
-                .unwrap_or_default();
-            (show(&root, format!(":0:{file}")).await, on_disk)
-        }
+    let category = query.category.clone();
+    let refs = diff_refs(&root, query).await;
+    Answer::Value(Output::json(
+        load_file_diff(&root, &category, &refs, &file).await,
+    ))
+}
+
+/// A string array input of at most `max` items, all safe relative paths; `Err` otherwise.
+fn path_list(call: &Call, key: &str, min: usize, max: usize) -> Result<Option<Vec<String>>, ()> {
+    let Some(value) = call.input_json().and_then(|i| i.get(key)) else {
+        return if min == 0 { Ok(None) } else { Err(()) };
     };
-    let name = file.rsplit('/').next().unwrap_or(&file).to_owned();
+    let items = value.as_array().ok_or(())?;
+    if items.len() < min || items.len() > max {
+        return Err(());
+    }
+    let paths: Vec<String> = items
+        .iter()
+        .map(|v| v.as_str().map(str::to_owned).ok_or(()))
+        .collect::<Result<_, _>>()?;
+    if paths.iter().all(|p| safe_relative_path(p)) {
+        Ok(Some(paths))
+    } else {
+        Err(())
+    }
+}
+
+/// `MAX_DIFF_BULK_PATHS` (git.ts).
+const MAX_DIFF_BULK_PATHS: usize = 2000;
+/// `DIFF_BULK_CONCURRENCY` (workers/tasks/git.ts).
+const DIFF_BULK_CONCURRENCY: usize = 8;
+
+pub async fn get_diff_bulk(ctx: Ctx, call: Call) -> Answer {
+    let (Ok(Some(paths)), Some(query)) = (
+        path_list(&call, "paths", 1, MAX_DIFF_BULK_PATHS),
+        DiffQuery::parse(&call),
+    ) else {
+        return Answer::Original;
+    };
+    let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
+        return Answer::Original;
+    };
+    let category = query.category.clone();
+    let refs = diff_refs(&root, query).await;
+    use futures_util::StreamExt;
+    let diffs: Vec<Value> = futures_util::stream::iter(paths)
+        .map(|file| {
+            let (root, category, refs) = (root.clone(), category.clone(), refs.clone());
+            async move {
+                let mut diff = load_file_diff(&root, &category, &refs, &file).await;
+                let mut entry = serde_json::Map::new();
+                entry.insert("path".into(), json!(file));
+                if let Value::Object(sides) = diff.take() {
+                    entry.extend(sides);
+                }
+                Value::Object(entry)
+            }
+        })
+        .buffered(DIFF_BULK_CONCURRENCY)
+        .collect()
+        .await;
+    Answer::Value(Output::json(json!({ "diffs": diffs })))
+}
+
+/// `DIFF_SIDE_FILE_MAX_BYTES` (git.ts).
+const DIFF_SIDE_FILE_MAX_BYTES: u64 = 10 * 1024 * 1024;
+
+pub async fn read_diff_side_file(ctx: Ctx, call: Call) -> Answer {
+    let (Some(file), Some(side), Some(query)) = (
+        input_string(&call, "path"),
+        input_string(&call, "side"),
+        DiffQuery::parse(&call),
+    ) else {
+        return Answer::Original;
+    };
+    let max_bytes = match call.input_json().and_then(|i| i.get("maxBytes")) {
+        None => DIFF_SIDE_FILE_MAX_BYTES,
+        Some(v) => match v.as_u64() {
+            Some(n) if (1..=DIFF_SIDE_FILE_MAX_BYTES).contains(&n) => n,
+            _ => return Answer::Original,
+        },
+    };
+    let side_ok = side == "old" || side == "new";
+    if !side_ok || !safe_relative_path(&file) || (query.category == "unstaged" && side == "new") {
+        return Answer::Original;
+    }
+    let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
+        return Answer::Original;
+    };
+    let category = query.category.clone();
+    let refs = diff_refs(&root, query).await;
+    // `diffSideObjectSpec` (diff-side-blob.ts).
+    let spec = match (category.as_str(), side.as_str(), &refs) {
+        ("against-base", "old", Refs::AgainstBase { origin }) => format!("{origin}:{file}"),
+        ("against-base", _, _) => format!("HEAD:{file}"),
+        ("commit", "old", Refs::Commit { from, .. }) => format!("{from}:{file}"),
+        ("commit", _, Refs::Commit { to, .. }) => format!("{to}:{file}"),
+        ("staged", "old", _) => format!("HEAD:{file}"),
+        ("staged", _, _) => format!(":0:{file}"),
+        _ => format!(":0:{file}"),
+    };
+    let missing = || Answer::Value(Output::json(json!({ "kind": "missing" })));
+    // `readDiffSideBlob`: resolve the object, check its size, then read it as bytes.
+    let Ok(oid) = git(&root, &["rev-parse", "--verify", "--quiet", &spec]).await else {
+        return missing();
+    };
+    let oid = js::trim(&oid).to_owned();
+    if oid.is_empty() {
+        return missing();
+    }
+    let Ok(size) = git(&root, &["cat-file", "-s", &oid]).await else {
+        return Answer::Original;
+    };
+    let Ok(size) = js::trim(&size).parse::<u64>() else {
+        return Answer::Original;
+    };
+    if size > max_bytes {
+        return Answer::Value(Output::json(json!({
+            "kind": "bytes", "content": null, "byteLength": size, "exceededLimit": true,
+        })));
+    }
+    let Ok(bytes) = git_bytes(&root, &["cat-file", "-p", &oid]).await else {
+        return Answer::Original;
+    };
+    use base64::Engine;
     Answer::Value(Output::json(json!({
-        "oldFile": { "name": name, "contents": old },
-        "newFile": { "name": name, "contents": new },
+        "kind": "bytes",
+        "content": base64::engine::general_purpose::STANDARD.encode(&bytes),
+        "byteLength": bytes.len(),
+        "exceededLimit": false,
     })))
+}
+
+/// `git <args>` with its output as bytes (simple-git's `binaryCatFile`).
+async fn git_bytes(cwd: &str, args: &[&str]) -> Result<Vec<u8>, ()> {
+    let output = tokio::process::Command::new("git")
+        .args(args)
+        .current_dir(cwd)
+        .env("LC_ALL", "C")
+        .env("GIT_OPTIONAL_LOCKS", "0")
+        .kill_on_drop(true)
+        .output()
+        .await
+        .map_err(|_| ())?;
+    if output.status.success() {
+        Ok(output.stdout)
+    } else {
+        Err(())
+    }
+}
+
+/// `MAX_PATCH_BYTES` (diff-patch.ts): beyond it host-service cuts the patch at a file boundary,
+/// at a point that depends on how the pipe chunked the output, so such patches go to the original.
+const MAX_PATCH_BYTES: usize = 32 * 1024 * 1024;
+const PATCH_CONFIG: [&str; 10] = [
+    "-c",
+    "diff.mnemonicPrefix=false",
+    "-c",
+    "diff.noprefix=false",
+    "-c",
+    "diff.srcPrefix=a/",
+    "-c",
+    "diff.dstPrefix=b/",
+    "-c",
+    "core.quotePath=false",
+];
+const PATCH_BASE: [&str; 5] = [
+    "--no-color",
+    "--no-ext-diff",
+    "--no-textconv",
+    "--find-renames",
+    "--unified=3",
+];
+
+/// One `runDiff` (diff-patch.ts): stdout, or `Err` when git exits non-zero with stderr.
+async fn run_patch(cwd: &str, args: &[String]) -> Result<Vec<u8>, ()> {
+    let output = tokio::process::Command::new("git")
+        .args(PATCH_CONFIG)
+        .args(args)
+        .current_dir(cwd)
+        .env("LC_ALL", "C")
+        .env("GIT_OPTIONAL_LOCKS", "0")
+        .kill_on_drop(true)
+        .output()
+        .await
+        .map_err(|_| ())?;
+    if !output.status.success() && !output.stderr.is_empty() {
+        return Err(());
+    }
+    Ok(output.stdout)
+}
+
+pub async fn get_diff_patch(ctx: Ctx, call: Call) -> Answer {
+    let (Ok(paths), Ok(untracked), Some(query)) = (
+        path_list(&call, "paths", 0, MAX_DIFF_BULK_PATHS),
+        path_list(&call, "untrackedPaths", 0, MAX_DIFF_BULK_PATHS),
+        DiffQuery::parse(&call),
+    ) else {
+        return Answer::Original;
+    };
+    let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
+        return Answer::Original;
+    };
+    let category = query.category.clone();
+    let refs = diff_refs(&root, query).await;
+    let mut args: Vec<String> = vec!["diff".into()];
+    args.extend(PATCH_BASE.iter().map(|a| (*a).to_owned()));
+    match (category.as_str(), &refs) {
+        ("against-base", Refs::AgainstBase { origin }) => {
+            args.extend([origin.clone(), "HEAD".into()])
+        }
+        ("commit", Refs::Commit { from, to }) => args.extend([from.clone(), to.clone()]),
+        ("staged", _) => args.push("--cached".into()),
+        _ => {}
+    }
+    if let Some(paths) = paths.filter(|p| !p.is_empty()) {
+        args.push("--".into());
+        args.extend(paths);
+    }
+    let Ok(mut patch) = run_patch(&root, &args).await else {
+        return Answer::Original;
+    };
+    if let Some(untracked) = untracked.filter(|u| !u.is_empty()) {
+        use futures_util::StreamExt;
+        let sections: Vec<Vec<u8>> = futures_util::stream::iter(untracked)
+            .map(|file| {
+                let root = root.clone();
+                async move {
+                    let mut args: Vec<String> = vec!["diff".into()];
+                    args.extend(PATCH_BASE.iter().map(|a| (*a).to_owned()));
+                    args.extend(["--no-index".into(), "--".into(), "/dev/null".into(), file]);
+                    run_patch(&root, &args).await.unwrap_or_default()
+                }
+            })
+            .buffered(8)
+            .collect()
+            .await;
+        for section in sections {
+            patch.extend(section);
+        }
+    }
+    if patch.len() > MAX_PATCH_BYTES {
+        return Answer::Original;
+    }
+    Answer::Value(Output::json(
+        json!({ "patch": String::from_utf8_lossy(&patch) }),
+    ))
 }
 
 #[cfg(test)]

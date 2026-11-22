@@ -260,6 +260,21 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             timeout_ms: Some(30_000),
             run: |ctx, call, _| Box::pin(git::get_diff(ctx, call)),
         }),
+        "git.getDiffBulk" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(60_000),
+            run: |ctx, call, _| Box::pin(git::get_diff_bulk(ctx, call)),
+        }),
+        "git.readDiffSideFile" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(30_000),
+            run: |ctx, call, _| Box::pin(git::read_diff_side_file(ctx, call)),
+        }),
+        "git.getDiffPatch" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(60_000),
+            run: |ctx, call, _| Box::pin(git::get_diff_patch(ctx, call)),
+        }),
         "tagFolders.list" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: None,
