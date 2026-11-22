@@ -44,7 +44,10 @@ for name in "a b" a_1 a1 B .dotfile; do printf 'x' > "$F/$name"; done
 ln -s "dir a" "$F/link-to-dir"; ln -s text.txt "$F/link-to-file"; ln -s nowhere "$F/dangling"
 printf 'meta file\n' > "$F/meta/file.txt"; ln -s file.txt "$F/meta/link"; ln -s gone "$F/meta/dangling"
 
+GIT_ENV=$("$(dirname "$0")/make-git-fixture.sh" "$S")
+
 cat <<ENV
+$GIT_ENV
 export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID
 export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db

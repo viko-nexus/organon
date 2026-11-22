@@ -5,6 +5,7 @@
 //! errors included, is what the client gets.
 
 mod filesystem;
+mod git;
 mod tag_folders;
 mod workspace;
 
@@ -144,7 +145,33 @@ impl Answer {
 pub struct Procedure {
     /// `protectedProcedure` in host-service: needs the pre-shared secret.
     pub protected: bool,
+    /// `queryProcedure`'s limit (`meta.timeoutMs`, default 5 s); `None` for other procedures.
+    pub timeout_ms: Option<u64>,
     pub run: fn(Ctx, Call, Caller) -> BoxFuture<'static, Answer>,
+}
+
+/// Runs a procedure to its answer: a panic answers like an uncaught error, and a query past its
+/// limit answers `TIMEOUT` as `timeoutMiddleware` (trpc/index.ts) does.
+pub async fn settle(procedure: &Procedure, ctx: Ctx, call: Call, caller: Caller) -> Answer {
+    let path = call.path.clone();
+    let run = tokio::spawn((procedure.run)(ctx, call, caller));
+    let finished = match procedure.timeout_ms {
+        None => Ok(run.await),
+        Some(ms) => tokio::time::timeout(std::time::Duration::from_millis(ms), run).await,
+    };
+    let (code, message) = match finished {
+        Ok(Ok(answer)) => return answer,
+        Ok(Err(_)) => ("INTERNAL_SERVER_ERROR", "Internal server error".to_owned()),
+        Err(_) => (
+            "TIMEOUT",
+            format!(
+                "{path} timed out after {}ms",
+                procedure.timeout_ms.unwrap_or_default()
+            ),
+        ),
+    };
+    let (shape, meta) = crate::trpc::procedure_error(code, &message, &path);
+    Answer::Error(shape, meta)
 }
 
 /// The Rust procedure for `path`, if this host answers it.
@@ -154,43 +181,78 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
         "health.check" if !ctx.registers_with_cloud && ctx.original_version().is_some() => {
             Some(Procedure {
                 protected: false,
+                timeout_ms: None,
                 run: |ctx, _, _| Box::pin(async move { Answer::Value(health_check(&ctx)) }),
             })
         }
         "workspace.get" if with_db => Some(Procedure {
             protected: true,
+            timeout_ms: None,
             run: |ctx, call, _| Box::pin(workspace::get(ctx, call)),
         }),
         "workspace.repositories" if with_db => Some(Procedure {
             protected: true,
+            timeout_ms: None,
             run: |ctx, call, _| Box::pin(workspace::repositories(ctx, call)),
         }),
         "workspace.list" if with_db && ctx.organization_id.is_some() => Some(Procedure {
             protected: true,
+            timeout_ms: None,
             run: |ctx, call, caller| Box::pin(workspace::list(ctx, call, caller)),
         }),
         "filesystem.listDirectory" if with_db => Some(Procedure {
             protected: true,
+            timeout_ms: Some(5_000),
             run: |ctx, call, _| Box::pin(filesystem::list_directory(ctx, call)),
         }),
         "filesystem.readFile" if with_db => Some(Procedure {
             protected: true,
+            timeout_ms: Some(30_000),
             run: |ctx, call, _| Box::pin(filesystem::read_file(ctx, call)),
         }),
         "filesystem.getMetadata" if with_db => Some(Procedure {
             protected: true,
+            timeout_ms: Some(5_000),
             run: |ctx, call, _| Box::pin(filesystem::get_metadata(ctx, call)),
         }),
         "filesystem.statPath" if with_db => Some(Procedure {
             protected: true,
+            timeout_ms: None,
             run: |ctx, call, _| Box::pin(filesystem::stat_path(ctx, call)),
         }),
         "filesystem.browseHost" if ctx.home.is_some() => Some(Procedure {
             protected: true,
+            timeout_ms: None,
             run: |ctx, call, _| Box::pin(filesystem::browse_host(ctx, call)),
+        }),
+        "workspace.gitStatus" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(git::workspace_git_status(ctx, call)),
+        }),
+        "git.listBranches" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(5_000),
+            run: |ctx, call, _| Box::pin(git::list_branches(ctx, call)),
+        }),
+        "git.getBaseBranch" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(5_000),
+            run: |ctx, call, _| Box::pin(git::get_base_branch(ctx, call)),
+        }),
+        "git.listCommits" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(30_000),
+            run: |ctx, call, _| Box::pin(git::list_commits(ctx, call)),
+        }),
+        "git.getCommitFiles" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(15_000),
+            run: |ctx, call, _| Box::pin(git::get_commit_files(ctx, call)),
         }),
         "tagFolders.list" if with_db => Some(Procedure {
             protected: true,
+            timeout_ms: None,
             run: |ctx, _, caller| Box::pin(tag_folders::list(ctx, caller)),
         }),
         _ => None,
@@ -205,9 +267,27 @@ pub(crate) async fn read_db<T: Send + 'static>(
 ) -> Option<T> {
     let path = ctx.db_path.clone()?;
     tokio::task::spawn_blocking(move || {
-        let conn = crate::db::open_read_only(&path).ok()?;
-        conn.busy_timeout(std::time::Duration::from_secs(5)).ok()?;
-        read(&conn).ok()
+        // One read-only connection per blocking thread, reused across calls. In WAL mode
+        // each read still sees the latest commit the original made.
+        thread_local! {
+            static CONNECTION: std::cell::RefCell<Option<(PathBuf, rusqlite::Connection)>> =
+                const { std::cell::RefCell::new(None) };
+        }
+        CONNECTION.with(|slot| {
+            let mut slot = slot.borrow_mut();
+            if slot.as_ref().is_none_or(|(p, _)| *p != path) {
+                let conn = crate::db::open_read_only(&path).ok()?;
+                conn.busy_timeout(std::time::Duration::from_secs(5)).ok()?;
+                *slot = Some((path.clone(), conn));
+            }
+            let (_, conn) = slot.as_ref()?;
+            let result = read(conn);
+            if result.is_err() {
+                // A broken connection is not kept for the next call.
+                *slot = None;
+            }
+            result.ok()
+        })
     })
     .await
     .ok()
@@ -290,6 +370,34 @@ mod tests {
         // Value printed by Node: createHmac("sha256", salt).update("ABC").digest("hex").slice(0, 32)
         assert_eq!(host_id_from_machine_id("ABC"), HOST_ID_OF_ABC);
         assert_eq!(ctx(&[("HOST_CLIENT_ID", " given ")]).host_id(), "given");
+    }
+
+    #[tokio::test]
+    async fn a_query_past_its_limit_answers_timeout() {
+        let slow = Procedure {
+            protected: true,
+            timeout_ms: Some(20),
+            run: |_, _, _| {
+                Box::pin(async {
+                    tokio::time::sleep(std::time::Duration::from_secs(5)).await;
+                    Answer::Original
+                })
+            },
+        };
+        let call = Call {
+            path: "filesystem.listDirectory".into(),
+            input: None,
+        };
+        let Answer::Error(shape, _) = settle(&slow, ctx(&[]), call, Caller::default()).await else {
+            panic!("expected an error");
+        };
+        assert_eq!(
+            shape["message"],
+            "filesystem.listDirectory timed out after 20ms"
+        );
+        assert_eq!(shape["code"], -32008);
+        assert_eq!(shape["data"]["code"], "TIMEOUT");
+        assert_eq!(shape["data"]["httpStatus"], 408);
     }
 
     const HOST_ID_OF_ABC: &str = "a6f3aa9842871747486ab35a3777a556";

@@ -1,6 +1,6 @@
 # Porting host-service to Rust
 
-Status: waves 0, 1a and 1b done 2026-11-22; 1c (git reads) next. Decision:
+Status: waves 0, 1a, 1b and the first part of 1c done 2026-11-23; the rest of 1c (status and diffs) next. Decision:
 [D-58](../product/decisions.md#d-58--2026-11-22--host-service-moves-to-rust-behind-a-front-door).
 Progress per procedure: [app-rs/MAP.md](../../app-rs/MAP.md).
 
@@ -159,9 +159,8 @@ Wave 1 is large (about 35 queries), so it lands in parts. 1a is the database rea
   with the stat numbers: `mtimeMs` is `sec * 1e3 + nsec / 1e6`, and Node builds dates from the
   *rounded* milliseconds (a file at `…560.5903` ms shows `.561Z`). Expected values in the tests
   are what Electron printed.
-- A difference left on purpose: host-service's `queryProcedure` stops a query after 5 seconds
-  (30 for `readFile`); Rust has no such limit yet. A slow listing that the original would fail
-  with a timeout succeeds in Rust.
+- Query limits: fixed after 1b. Rust procedures built on `queryProcedure` now stop at the same
+  limit and answer `TIMEOUT` with the same message ("`<path>` timed out after `<n>`ms").
 - Five wave 1 procedures read state that lives inside the original's process, so they move with
   that part instead: `system.updateStatus` (the self-updater), `ports.getAll` and
   `pageWatch.getAll` (the port scanner and page watch, wave 4), and `host.info` and
@@ -170,4 +169,44 @@ Wave 1 is large (about 35 queries), so it lands in parts. 1a is the database rea
 - Memory: the front door used 4.5 MB after all runs.
 - No independent review this time: the replay covers the new paths, and the rules allow at most
   one review per task.
+
+## Before 1c: two fixes
+
+- **Query limits** as host-service has them: `meta.timeoutMs`, 5 seconds by default, with
+  `timeoutMiddleware`'s `TIMEOUT` error and message.
+- **Database connections** reused: one read-only connection per worker thread instead of one per
+  call. In WAL mode each read still sees what the original last committed.
+
+## Wave 1c, first part
+
+`workspace.gitStatus`, `git.listBranches`, `git.getBaseBranch`, `git.listCommits` and
+`git.getCommitFiles`
+([git.rs](https://github.com/viko-nexus/organon/blob/f003722820487c3e5952554a4f638e117ba1a0ac/app-rs/crates/host/src/procedures/git.rs)).
+
+- git runs with host-service's arguments and environment (`LC_ALL=C`, `GIT_OPTIONAL_LOCKS=0`).
+  Where host-service swallows a git failure (an empty list), Rust does the same; where it lets
+  one escape, the call goes to the original. simple-git's `status()` parser and git-helpers'
+  `--name-status -z` and `--numstat -z` parsers are rebuilt.
+- [make-git-fixture.sh](../../app-rs/scripts/make-git-fixture.sh) builds the repositories the
+  cases need: staged, unstaged, renamed and untracked files, a non-ASCII name, a merge
+  conflict, no commits yet, a detached HEAD, a missing worktree, an origin with `origin/HEAD`, a
+  configured base branch, and a commit subject with a tab.
+- 30 new cases. All four waves, recorded fresh: 98 of 98 against the original and against the
+  front door. Rust answered 71 of them.
+- Speed on the largest workspace (8,303 files), 30 calls each, median:
+
+  | Procedure | Original | Rust |
+  |---|---|---|
+  | `workspace.gitStatus` | 96 ms | 94 ms |
+  | `git.listCommits` | 125 ms | 103 ms |
+  | `git.listBranches` | 30 ms | 27 ms |
+  | `git.getBaseBranch` | 49 ms | 50 ms |
+
+  The time is git's; Rust adds nothing measurable. The front door used 4.5 MB.
+- **A bug found while measuring, fixed:** a batch whose body was sent as a form
+  (`application/x-www-form-urlencoded`) was answered in Rust, while tRPC answers
+  `UNSUPPORTED_MEDIA_TYPE`. Rust now answers only JSON batches, as tRPC reads them; the rest go
+  to the original. The UI always sends JSON, so it was never hit in use.
+- Left for the second part of 1c: `git.getStatus` (the status snapshot, with host-service's
+  cache and partial updates), `getDiffStatsByWorkspaces`, and the diff reads.
 

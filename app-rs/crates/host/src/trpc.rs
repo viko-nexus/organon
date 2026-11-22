@@ -203,6 +203,7 @@ pub fn procedure_error(code: &str, message: &str, path: &str) -> (Value, BTreeMa
         "BAD_REQUEST" => (-32600, 400),
         "UNAUTHORIZED" => (-32001, 401),
         "FORBIDDEN" => (-32003, 403),
+        "TIMEOUT" => (-32008, 408),
         "NOT_FOUND" => (-32004, 404),
         "CONFLICT" => (-32009, 409),
         "PRECONDITION_FAILED" => (-32012, 412),
