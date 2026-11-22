@@ -9,6 +9,7 @@ pub mod git;
 pub mod github_remote;
 pub mod host;
 pub mod js;
+pub mod node_path;
 pub mod procedures;
 pub mod record;
 pub mod trpc;

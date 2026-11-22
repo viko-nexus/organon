@@ -1,0 +1,347 @@
+//! `filesystem` reads (trpc/router/filesystem, workspace-fs `fs.ts`): `listDirectory`,
+//! `readFile`, `getMetadata`, `statPath` and `browseHost`.
+//!
+//! Only answers are rebuilt here. Every error, and every input Rust does not check itself,
+//! goes to the original, so its own messages (Node's errno text included) reach the client.
+
+use std::cmp::Ordering;
+use std::os::unix::fs::{FileExt, MetadataExt};
+
+use base64::Engine;
+use serde_json::{Value, json};
+
+use super::workspace::{find_workspace, input_string, text};
+use super::{Answer, Ctx, read_db};
+use crate::js;
+use crate::node_path;
+use crate::trpc::{Call, Output};
+
+/// `buffer.constants.MAX_STRING_LENGTH` in Electron 44's V8.
+const MAX_READ_BYTES: u64 = 536_870_888;
+
+/// The workspace's root, or `None` when it does not exist (the original's NOT_FOUND).
+async fn workspace_root(ctx: &Ctx, id: String) -> Option<String> {
+    let row = read_db(ctx, move |conn| find_workspace(conn, &id)).await??;
+    text(&row, "worktreePath").map(str::to_owned)
+}
+
+/// `normalizeAbsolutePath`: `normalize(resolve(path))`, for absolute input only.
+fn normalize_absolute(path: &str) -> Option<String> {
+    node_path::resolve(&[path]).map(|p| node_path::normalize(&p))
+}
+
+async fn blocking<T: Send + 'static>(
+    work: impl FnOnce() -> Option<T> + Send + 'static,
+) -> Option<T> {
+    tokio::task::spawn_blocking(work).await.ok().flatten()
+}
+
+fn kind_of(file_type: std::fs::FileType) -> &'static str {
+    if file_type.is_dir() {
+        "directory"
+    } else if file_type.is_symlink() {
+        "symlink"
+    } else if file_type.is_file() {
+        "file"
+    } else {
+        "other"
+    }
+}
+
+pub async fn list_directory(ctx: Ctx, call: Call) -> Answer {
+    let (Some(id), Some(path)) = (
+        input_string(&call, "workspaceId"),
+        input_string(&call, "absolutePath"),
+    ) else {
+        return Answer::Original;
+    };
+    if workspace_root(&ctx, id).await.is_none() {
+        return Answer::Original;
+    }
+    let Some(target) = normalize_absolute(&path) else {
+        return Answer::Original;
+    };
+    let listed = blocking(move || {
+        let mut entries = Vec::new();
+        for entry in std::fs::read_dir(&target).ok()? {
+            let entry = entry.ok()?;
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let absolute = node_path::join(&[&target, &name]);
+            let mut kind = kind_of(entry.file_type().ok()?);
+            if kind == "symlink"
+                && let Ok(meta) = std::fs::metadata(&absolute)
+            {
+                if meta.is_dir() {
+                    kind = "directory";
+                } else if meta.is_file() {
+                    kind = "file";
+                }
+            }
+            entries.push((absolute, name, kind));
+        }
+        entries.sort_by(|a, b| match (a.2 == "directory", b.2 == "directory") {
+            (true, false) => Ordering::Less,
+            (false, true) => Ordering::Greater,
+            _ => js::locale_compare(&a.1, &b.1),
+        });
+        Some(entries)
+    })
+    .await;
+    let Some(entries) = listed else {
+        return Answer::Original;
+    };
+    let entries: Vec<Value> = entries
+        .into_iter()
+        .map(|(absolute, name, kind)| json!({ "absolutePath": absolute, "name": name, "kind": kind }))
+        .collect();
+    Answer::Value(Output::json(json!({ "entries": entries })))
+}
+
+/// A non-negative whole number in the input, or `Err` for anything else.
+fn optional_count(call: &Call, key: &str) -> Result<Option<u64>, ()> {
+    match call.input_json().and_then(|i| i.get(key)) {
+        None => Ok(None),
+        Some(v) => v.as_u64().map(Some).ok_or(()),
+    }
+}
+
+pub async fn read_file(ctx: Ctx, call: Call) -> Answer {
+    let (Some(id), Some(path)) = (
+        input_string(&call, "workspaceId"),
+        input_string(&call, "absolutePath"),
+    ) else {
+        return Answer::Original;
+    };
+    let (Ok(offset), Ok(max_bytes)) = (
+        optional_count(&call, "offset"),
+        optional_count(&call, "maxBytes"),
+    ) else {
+        return Answer::Original;
+    };
+    let as_text = match call.input_json().and_then(|i| i.get("encoding")) {
+        None => false,
+        Some(Value::String(e)) if matches!(e.to_ascii_lowercase().as_str(), "utf8" | "utf-8") => {
+            true
+        }
+        Some(_) => return Answer::Original,
+    };
+    if workspace_root(&ctx, id).await.is_none() {
+        return Answer::Original;
+    }
+    let Some(target) = normalize_absolute(&path) else {
+        return Answer::Original;
+    };
+    let read = blocking(move || {
+        let file = std::fs::File::open(&target).ok()?;
+        let meta = file.metadata().ok()?;
+        let revision = node_path::revision(&meta);
+        let start = offset.unwrap_or(0);
+        let remaining = meta.len().saturating_sub(start);
+        let limit = max_bytes.unwrap_or(MAX_READ_BYTES).min(MAX_READ_BYTES);
+        let attempt = (limit + 1).min(remaining);
+        let mut buffer = vec![0u8; usize::try_from(attempt).ok()?];
+        let read = file.read_at(&mut buffer, start).ok()? as u64;
+        let actual = read.min(limit);
+        buffer.truncate(usize::try_from(actual).ok()?);
+        Some((buffer, actual, read > limit, revision))
+    })
+    .await;
+    let Some((bytes, byte_length, exceeded, revision)) = read else {
+        return Answer::Original;
+    };
+    let (kind, content) = if as_text {
+        ("text", String::from_utf8_lossy(&bytes).into_owned())
+    } else {
+        (
+            "bytes",
+            base64::engine::general_purpose::STANDARD.encode(&bytes),
+        )
+    };
+    Answer::Value(Output::json(json!({
+        "kind": kind,
+        "content": content,
+        "byteLength": byte_length,
+        "exceededLimit": exceeded,
+        "revision": revision,
+    })))
+}
+
+pub async fn get_metadata(ctx: Ctx, call: Call) -> Answer {
+    let (Some(id), Some(path)) = (
+        input_string(&call, "workspaceId"),
+        input_string(&call, "absolutePath"),
+    ) else {
+        return Answer::Original;
+    };
+    if workspace_root(&ctx, id).await.is_none() {
+        return Answer::Original;
+    }
+    let Some(target) = normalize_absolute(&path) else {
+        return Answer::Original;
+    };
+    let read = blocking(move || {
+        let meta = match std::fs::symlink_metadata(&target) {
+            Ok(meta) => meta,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Some(None),
+            Err(_) => return None,
+        };
+        let link = if meta.file_type().is_symlink() {
+            std::fs::read_link(&target)
+                .ok()
+                .map(|t| t.to_string_lossy().into_owned())
+        } else {
+            None
+        };
+        let birth = node_path::birthtime_ms(&meta)?;
+        Some(Some(json!({
+            "absolutePath": target,
+            "kind": kind_of(meta.file_type()),
+            "size": meta.len(),
+            "createdAt": node_path::iso_of_ms(birth),
+            "modifiedAt": node_path::iso_of_ms(node_path::mtime_ms(&meta)),
+            "accessedAt": node_path::iso_of_ms(node_path::atime_ms(&meta)),
+            "mode": meta.mode(),
+            "revision": node_path::revision(&meta),
+            "symlinkTarget": link,
+        })))
+    })
+    .await;
+    match read {
+        None => Answer::Original,
+        Some(None) => Answer::Value(Output::json(Value::Null)),
+        Some(Some(json)) => {
+            let undefined_link = json["symlinkTarget"].is_null();
+            let output = Output::json(json);
+            Answer::Value(if undefined_link {
+                output.with_undefined("symlinkTarget")
+            } else {
+                output
+            })
+        }
+    }
+}
+
+/// `statPath` (a mutation that only reads): `~` against `HOME`, absolute as given, relative
+/// against the workspace root. Any stat failure answers `null`.
+pub async fn stat_path(ctx: Ctx, call: Call) -> Answer {
+    let (Some(id), Some(path)) = (
+        input_string(&call, "workspaceId"),
+        input_string(&call, "path"),
+    ) else {
+        return Answer::Original;
+    };
+    let Some(root) = workspace_root(&ctx, id).await else {
+        return Answer::Original;
+    };
+    let target = if let Some(rest) = path.strip_prefix('~') {
+        match ctx.home.as_deref() {
+            Some(home) => node_path::join(&[home, rest]),
+            None => return Answer::Value(Output::json(Value::Null)),
+        }
+    } else if node_path::is_absolute(&path) {
+        node_path::normalize(&path)
+    } else {
+        match node_path::resolve(&[&root, &path]) {
+            Some(resolved) => resolved,
+            None => return Answer::Original,
+        }
+    };
+    let stat = blocking({
+        let target = target.clone();
+        move || Some(std::fs::metadata(&target).ok().map(|m| m.is_dir()))
+    })
+    .await;
+    match stat {
+        Some(Some(is_directory)) => Answer::Value(Output::json(json!({
+            "resolvedPath": target,
+            "isDirectory": is_directory,
+        }))),
+        Some(None) => Answer::Value(Output::json(Value::Null)),
+        None => Answer::Original,
+    }
+}
+
+/// `browseHost`: a directory anywhere on the host, hidden entries last, directories first.
+pub async fn browse_host(ctx: Ctx, call: Call) -> Answer {
+    let Some(home) = ctx.home.clone() else {
+        return Answer::Original;
+    };
+    let input = call.input_json().cloned().unwrap_or(json!({}));
+    let Some(input) = input.as_object() else {
+        return Answer::Original;
+    };
+    let include_hidden = match input.get("includeHidden") {
+        None => false,
+        Some(Value::Bool(b)) => *b,
+        Some(_) => return Answer::Original,
+    };
+    let target = match input.get("path") {
+        None => home.clone(),
+        Some(Value::String(p)) if p.is_empty() => home.clone(),
+        Some(Value::String(p)) => {
+            let trimmed = js::trim(p);
+            match trimmed.strip_prefix('~') {
+                Some(rest)
+                    if rest.is_empty() || rest.starts_with('/') || rest.starts_with('\\') =>
+                {
+                    node_path::normalize(&node_path::join(&[&home, rest]))
+                }
+                _ if node_path::is_absolute(trimmed) => node_path::normalize(trimmed),
+                _ => return Answer::Original,
+            }
+        }
+        Some(_) => return Answer::Original,
+    };
+    let listed = blocking({
+        let target = target.clone();
+        move || {
+            if !std::fs::metadata(&target).ok()?.is_dir() {
+                return None;
+            }
+            let mut entries = Vec::new();
+            for entry in std::fs::read_dir(&target).ok()? {
+                let entry = entry.ok()?;
+                let file_type = entry.file_type().ok()?;
+                let name = entry.file_name().to_string_lossy().into_owned();
+                entries.push((name, file_type.is_dir(), file_type.is_symlink()));
+            }
+            Some(entries)
+        }
+    })
+    .await;
+    let Some(mut entries) = listed else {
+        return Answer::Original;
+    };
+    entries.retain(|(name, _, _)| include_hidden || !name.starts_with('.'));
+    entries.sort_by(|a, b| {
+        let (a_hidden, b_hidden) = (a.0.starts_with('.'), b.0.starts_with('.'));
+        a_hidden
+            .cmp(&b_hidden)
+            .then_with(|| b.1.cmp(&a.1))
+            .then_with(|| js::locale_compare(&a.0, &b.0))
+    });
+    let parent = node_path::dirname(&target);
+    let entries: Vec<Value> = entries
+        .into_iter()
+        .map(|(name, is_directory, is_symlink)| {
+            json!({ "name": name, "isDirectory": is_directory, "isSymlink": is_symlink })
+        })
+        .collect();
+    Answer::Value(Output::json(json!({
+        "path": target,
+        "parentPath": if parent == target { Value::Null } else { json!(parent) },
+        "homePath": home,
+        "entries": entries,
+    })))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_absolute_paths_are_normalized_here() {
+        assert_eq!(normalize_absolute("/a/./b/../c/").as_deref(), Some("/a/c"));
+        assert_eq!(normalize_absolute("relative/x"), None);
+    }
+}

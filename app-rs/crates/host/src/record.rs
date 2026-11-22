@@ -132,10 +132,32 @@ fn read_lines<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<Vec<T>> {
         .collect()
 }
 
+/// Replaces `${NAME}` in every string of a call with the environment variable `NAME`, so a
+/// call file can name machine-specific paths and ids without holding them.
+fn expand(value: &mut Value) -> Result<()> {
+    match value {
+        Value::String(text) => {
+            while let Some(start) = text.find("${") {
+                let end = text[start..].find('}').context("unclosed ${ in a call")? + start;
+                let name = &text[start + 2..end];
+                let with = std::env::var(name).with_context(|| format!("{name} is not set"))?;
+                text.replace_range(start..=end, &with);
+            }
+        }
+        Value::Array(items) => items.iter_mut().try_for_each(expand)?,
+        Value::Object(map) => map.values_mut().try_for_each(expand)?,
+        _ => {}
+    }
+    Ok(())
+}
+
 pub async fn record(base: &str, secret: &str, calls: &Path, out: &Path) -> Result<()> {
     let client = reqwest::Client::new();
     let mut lines = String::new();
-    for spec in read_lines::<CallSpec>(calls)? {
+    for mut spec in read_lines::<CallSpec>(calls)? {
+        if let Some(input) = spec.input.as_mut() {
+            expand(input)?;
+        }
         let first = call(&client, base, secret, &spec).await?;
         let second = call(&client, base, secret, &spec).await?;
         let noise = differences(&first, &second);

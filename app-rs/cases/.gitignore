@@ -1,0 +1,3 @@
+# Recorded cases hold this machine's workspaces and go stale as the
+# original writes its database. Record them locally; commit only the calls.
+*.cases.jsonl

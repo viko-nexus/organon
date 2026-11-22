@@ -1,0 +1,44 @@
+{"path": "filesystem.listDirectory", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}"}}}
+{"path": "filesystem.listDirectory", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/"}}}
+{"path": "filesystem.listDirectory", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/./dir a/../"}}}
+{"path": "filesystem.listDirectory", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/meta"}}}
+{"path": "filesystem.listDirectory", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/missing"}}}
+{"path": "filesystem.listDirectory", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/text.txt"}}}
+{"path": "filesystem.listDirectory", "input": {"json": {"workspaceId": "no-such", "absolutePath": "${FIXTURE}"}}}
+{"path": "filesystem.listDirectory", "input": {"json": {"workspaceId": "${WORKSPACE_ID}"}}}
+{"path": "filesystem.readFile", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/text.txt", "encoding": "utf8"}}}
+{"path": "filesystem.readFile", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/text.txt"}}}
+{"path": "filesystem.readFile", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/bad-utf8.txt", "encoding": "utf-8"}}}
+{"path": "filesystem.readFile", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/blob.bin", "offset": 100, "maxBytes": 64}}}
+{"path": "filesystem.readFile", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/blob.bin", "maxBytes": 2999}}}
+{"path": "filesystem.readFile", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/blob.bin", "maxBytes": 3000}}}
+{"path": "filesystem.readFile", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/blob.bin", "offset": 5000}}}
+{"path": "filesystem.readFile", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/empty", "encoding": "utf8"}}}
+{"path": "filesystem.readFile", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/link-to-file", "encoding": "UTF8"}}}
+{"path": "filesystem.readFile", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/text.txt", "encoding": "latin1"}}}
+{"path": "filesystem.readFile", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/text.txt", "maxBytes": -1}}}
+{"path": "filesystem.readFile", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/missing"}}}
+{"path": "filesystem.readFile", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/dir a"}}}
+{"path": "filesystem.getMetadata", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/meta/file.txt"}}}
+{"path": "filesystem.getMetadata", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/meta/link"}}}
+{"path": "filesystem.getMetadata", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/meta/dangling"}}}
+{"path": "filesystem.getMetadata", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/meta"}}}
+{"path": "filesystem.getMetadata", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/meta/none"}}}
+{"path": "filesystem.statPath", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "path": "package.json"}}}
+{"path": "filesystem.statPath", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "path": "../"}}}
+{"path": "filesystem.statPath", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "path": "nope/missing.ts"}}}
+{"path": "filesystem.statPath", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "path": "${FIXTURE}/dir a/"}}}
+{"path": "filesystem.statPath", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "path": "~/.organon"}}}
+{"path": "filesystem.statPath", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "path": "~"}}}
+{"path": "filesystem.statPath", "input": {"json": {"workspaceId": "no-such", "path": "x"}}}
+{"path": "filesystem.browseHost", "input": {"json": {}}}
+{"path": "filesystem.browseHost", "input": {"json": {"path": "${FIXTURE}"}}}
+{"path": "filesystem.browseHost", "input": {"json": {"path": "  ${FIXTURE}/  ", "includeHidden": true}}}
+{"path": "filesystem.browseHost", "input": {"json": {"path": "~"}}}
+{"path": "filesystem.browseHost", "input": {"json": {"path": "~/.organon/", "includeHidden": true}}}
+{"path": "filesystem.browseHost", "input": {"json": {"path": ""}}}
+{"path": "filesystem.browseHost", "input": {"json": {"path": "relative/path"}}}
+{"path": "filesystem.browseHost", "input": {"json": {"path": "${FIXTURE}/text.txt"}}}
+{"path": "filesystem.browseHost", "input": {"json": {"path": "${FIXTURE}/missing"}}}
+{"path": "filesystem.browseHost", "input": {"json": {"path": "/"}}}
+{"path": "filesystem.readFile", "input": {"json": {"workspaceId": "${WORKSPACE_ID}", "absolutePath": "${FIXTURE}/text.txt", "encoding": "utf8"}}, "auth": false}
