@@ -30,7 +30,8 @@ roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md) and decisions are logged
 |---|---|
 | `app/` | Application source: a Bun + Turborepo monorepo (Electron desktop, host service, CLI, packages). |
 | `app/AGENTS.md`, `app/CLAUDE.md` | Code conventions for inside `app/`, inherited from upstream. |
-| `docs/` | Plans, decisions, research, technical notes. Index: [docs/README.md](docs/README.md). |
+| `app-rs/` | The Rust + TypeScript rebuild, a separate app beside `app/` (D-55, D-56). Empty until its plan is approved. |
+| `docs/` | Plans, decisions, research, technical notes. Index: [docs/README.md](docs/README.md). The rebuild's docs are in `docs/app-rs/`. |
 
 ## Hard rules
 
@@ -57,7 +58,7 @@ roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md) and decisions are logged
    TypeScript UI, built to match Organon feature for feature. It is not a migration: `app/` is not
    switched to Rust in place, and Organon stays the app in use until the rebuild matches it. Rules
    1 to 6 apply to the rebuild as well. Analysis:
-   [docs/research/rust-rebuild-analysis.md](docs/research/rust-rebuild-analysis.md).
+   [docs/app-rs/](docs/app-rs/README.md). Its code goes in `app-rs/` (D-56).
 
 ## Working in `app/`
 

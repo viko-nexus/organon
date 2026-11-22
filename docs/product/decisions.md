@@ -1180,8 +1180,34 @@ react-vite TS)".
   still needs a web engine. On macOS Tauri uses WebKit, not Chromium
   ([webview versions](https://v2.tauri.app/reference/webview-versions/)), so the browser pane's
   DevTools Protocol control and Chrome extensions have no equivalent there.
-- **Evidence:** [research/rust-rebuild-analysis.md](../research/rust-rebuild-analysis.md), with a
+- **Evidence:** [app-rs/analysis.md](../app-rs/analysis.md), with a
   `rust-anything analyze` run on `app/` at `0233ef1` and the vendor docs it cites.
 - **Next:** nothing is built until the owner answers the open questions in that analysis; then
   the spikes it lists come first.
+
+## D-56 · 2026-11-22 · The rebuild keeps Chromium in the app and lives in app-rs
+
+The owner's answers to the open questions of D-55: "browser pane jangan dihilangkan. fitur
+kendali agent dan ekstensi tetap ada. Chromium wajib jalan di aplikasi termasuk CEF", a Node or
+Bun process for the Claude SDK is allowed "atau menurut kamu yg terbaik dan ga menghilangkan
+fitur", code in a folder next to `app/`, docs in their own folder under `docs/`, and the name
+stays "Organon".
+
+- **Decided:** Chromium runs inside the rebuild, and the browser pane, agents driving it over the
+  DevTools Protocol, and Chrome extensions all stay. CEF is allowed. Code goes in `app-rs/`, docs
+  in `docs/app-rs/`.
+- **Proposed, waiting for the owner's yes:**
+  - A thin Electron shell with a Rust core
+    ([browser-engine.md](../app-rs/browser-engine.md#recommendation-option-5)). It is the only
+    option that keeps extensions in the browser pane today: an embedded CEF browser is always
+    Alloy style, and Alloy supports only the extension APIs the PDF viewer needs. Stock CEF builds
+    also have no H.264 or AAC, which Electron ships.
+  - `chat-runtime` stays TypeScript in its own process, started by Electron as host-service is
+    today, so no agent feature is lost and no separate Node or Bun binary ships.
+  - The name "Organon Next" and ids ending in `next` while both apps run, then the plain
+    "Organon" ids once the rebuild matches Organon ([README.md](../app-rs/README.md#name-and-ids)).
+- **CEF later:** re-checked when Tauri's CEF runtime is stable, CEF supports extensions in an
+  embedded pane, and the codecs are solved.
+- **Evidence:** [app-rs/browser-engine.md](../app-rs/browser-engine.md), with CEF, Tauri and
+  Electron sources dated 2026-11-22 or earlier.
 
