@@ -36,7 +36,7 @@ pub struct WorkspaceRefs {
 
 /// Runs git in `cwd`. Err carries stderr, as simple-git's rejection does.
 async fn git(cwd: &Path, args: &[&str]) -> Result<String> {
-    let output = Command::new("git")
+    let output = Command::new(crate::git_binary::path())
         .arg("--no-optional-locks")
         .args(args)
         .current_dir(cwd)

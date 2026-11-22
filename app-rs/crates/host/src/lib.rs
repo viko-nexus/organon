@@ -6,6 +6,7 @@
 pub mod db;
 pub mod front_door;
 pub mod git;
+pub mod git_binary;
 pub mod github_remote;
 pub mod host;
 pub mod js;
