@@ -71,3 +71,24 @@ describe("links to the hidden cloud account pages", () => {
 		).toEqual([]);
 	});
 });
+
+describe("Create organization", () => {
+	test("is not offered: it calls the cloud API, and Organon has one local organization", () => {
+		const linking = sourceFiles(RENDERER)
+			.map((path) => relative(RENDERER, path))
+			.filter(
+				(path) =>
+					!/^routes\/create-organization\//.test(path) &&
+					!/\.test\.tsx?$/.test(path) &&
+					path !== "routeTree.gen.ts" &&
+					// The guard for a session with no organization; the local API always has one.
+					path !== "routes/_authenticated/layout.tsx",
+			)
+			.filter((path) =>
+				/["'`]\/create-organization\b/.test(
+					readFileSync(join(RENDERER, path), "utf8"),
+				),
+			);
+		expect(linking).toEqual([]);
+	});
+});

@@ -22,7 +22,6 @@ import {
 	HiOutlineArrowRightOnRectangle,
 	HiOutlineArrowsRightLeft,
 	HiOutlineCog6Tooth,
-	HiOutlinePlus,
 	HiOutlineWindow,
 } from "react-icons/hi2";
 import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
@@ -234,15 +233,6 @@ export function OrganizationDropdown({
 										)}
 									</DropdownMenuItem>
 								))}
-								<DropdownMenuSeparator />
-								<DropdownMenuItem
-									onSelect={() => navigate({ to: "/create-organization" })}
-								>
-									<HiOutlinePlus className="h-4 w-4" />
-									<span>
-										<Trans>Create organization</Trans>
-									</span>
-								</DropdownMenuItem>
 							</DropdownMenuSubContent>
 						</DropdownMenuSub>
 					)}
