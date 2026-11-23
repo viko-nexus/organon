@@ -45,13 +45,14 @@ pub fn open_read_write(path: &Path) -> Result<Connection> {
         OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX,
     )
     .with_context(|| format!("could not open {} for writing", path.display()))?;
+    // The busy timeout first: switching to WAL may wait for another connection.
+    conn.busy_timeout(std::time::Duration::from_millis(5000))?;
     let mode: String =
         conn.pragma_update_and_check(None, "journal_mode", "WAL", |row| row.get(0))?;
     anyhow::ensure!(
         mode.eq_ignore_ascii_case("wal"),
         "journal_mode is {mode}, not wal"
     );
-    conn.busy_timeout(std::time::Duration::from_millis(5000))?;
     conn.pragma_update(None, "foreign_keys", true)?;
     Ok(conn)
 }

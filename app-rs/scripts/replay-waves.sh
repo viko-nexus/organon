@@ -12,13 +12,25 @@ set -uo pipefail
 S=$(mkdir -p "$1" && cd "$1" && pwd)
 R=$(cd "$(dirname "$0")/.." && pwd)
 BIN=${BIN:-$R/target/debug/organon-next-host}
+for port in 48941 48942; do
+  # A host left from an earlier run would answer for the new one, on a deleted database.
+  if lsof -ti tcp:$port -sTCP:LISTEN > /dev/null; then
+    echo "port $port is in use: stop the host listening there first"; exit 1
+  fi
+done
 "$R/scripts/prepare-recording.sh" "$S" > "$S/recording.env" || exit 1
 source "$S/recording.env"
 export ORGANIZATION_ID=face9a1a-5559-491f-92bf-21e41cc4a5d5 ORGANON_NEXT_UPSTREAM=http://127.0.0.1:48941
 "$R/scripts/run-original-host.sh" "$S" 48941 > "$S/original.log" 2>&1 &
-for _ in $(seq 1 120); do curl -s -o /dev/null http://127.0.0.1:48941/ && break; sleep 0.5; done
+ORIGINAL=$!
 HOME=$S/home ORGANON_NEXT_HOST_PORT=48942 DESKTOP_VITE_PORT=5999 "$BIN" serve > "$S/front-door.log" 2>&1 &
+DOOR=$!
+[ -n "${KEEP:-}" ] || trap 'kill $ORIGINAL $DOOR 2> /dev/null' EXIT
+for _ in $(seq 1 120); do curl -s -o /dev/null http://127.0.0.1:48941/ && break; sleep 0.5; done
 for _ in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:48942/ && break; sleep 0.5; done
+if ! kill -0 $ORIGINAL 2> /dev/null || ! kill -0 $DOOR 2> /dev/null; then
+  echo "a host did not start: see $S/original.log and $S/front-door.log"; exit 1
+fi
 cd "$R"
 failed=0
 for w in ${WAVES:-$(ls cases/*.calls.jsonl | sed 's|cases/||; s|\.calls\.jsonl||')}; do
@@ -33,5 +45,4 @@ for w in ${WAVES:-$(ls cases/*.calls.jsonl | sed 's|cases/||; s|\.calls\.jsonl||
   echo "$w | original: $(grep '"matched"' "$S/$w.original.log") | front door: $(grep '"matched"' "$S/$w.front-door.log")"
 done
 curl -s -H "authorization: Bearer $HOST_SERVICE_SECRET" http://127.0.0.1:48942/next/stats; echo
-[ -n "${KEEP:-}" ] || kill $(lsof -ti tcp:48942 -sTCP:LISTEN) $(lsof -ti tcp:48941 -sTCP:LISTEN) 2>/dev/null
 exit $failed

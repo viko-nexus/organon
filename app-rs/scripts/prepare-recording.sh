@@ -7,7 +7,7 @@
 # - copies Organon's host database read-only (sqlite3 .backup) and seeds the copy with tags,
 #   tag folders and one archived workspace, so the cases reach those paths;
 # - builds a filesystem fixture: odd names for sorting, invalid UTF-8, binary data, symlinks;
-# - writes a random secret.
+# - writes a random secret, and marks the folder as a scratch folder for the write harness.
 # Nothing outside <scratch-dir> is written. Run run-original-host.sh next.
 set -euo pipefail
 S=$(mkdir -p "$1" && cd "$1" && pwd)
@@ -16,6 +16,8 @@ mkdir -p "$S/data" "$S/home"
 rm -f "$S/data/host.db" "$S/data/host.db-wal" "$S/data/host.db-shm"
 sqlite3 "file:$LIVE?mode=ro" ".backup $S/data/host.db"
 openssl rand -hex 16 > "$S/secret"
+# The write harness (record/replay --effects) restores only folders marked this way.
+printf 'organon-next recording scratch folder\n' > "$S/.organon-next-scratch"
 
 pick() { sqlite3 "$S/data/host.db" "$1"; }
 WORKSPACE_ID=$(pick "select id from workspaces where archived_at is null and project_id is not null order by created_at limit 1")

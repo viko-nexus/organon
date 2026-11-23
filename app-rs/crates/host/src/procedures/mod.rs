@@ -352,7 +352,9 @@ pub(crate) async fn read_db<T: Send + 'static>(
 ///
 /// The transaction commits only when `write` returns `Ok`. On any error nothing is committed,
 /// so handing the call back to the original (`None`) runs it from the same state: a procedure
-/// the original writes in several steps either commits all of its steps here or none.
+/// the original writes in several steps either commits all of its steps here or none. Once
+/// this returns `Some`, the write is done: the procedure must not hand the call back. A write
+/// procedure keeps `timeout_ms: None`: a timeout answers while the write may still commit.
 #[cfg_attr(
     not(test),
     expect(dead_code, reason = "the first write procedures come in wave 2a")

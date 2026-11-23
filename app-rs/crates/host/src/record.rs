@@ -43,6 +43,12 @@ pub struct Case {
     /// What the call changed (`--effects`): `{"db", "files", "events"}`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub effects: Option<Value>,
+    /// Ids both recording runs wrote: constants, compared as written, not renumbered.
+    #[serde(default, rename = "stableIds", skip_serializing_if = "Vec::is_empty")]
+    pub stable_ids: Vec<String>,
+    /// A hash of the starting state the case was recorded from (`--effects`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub baseline: Option<String>,
     #[serde(default)]
     pub noise: Vec<String>,
 }
@@ -56,13 +62,46 @@ pub struct Effects {
 impl Effects {
     pub async fn start(config: &Path, base: &str, secret: &str) -> Result<Self> {
         let harness = Harness::start(effects::Config::load(config)?)?;
-        let events = EventTap::connect(base, secret).await?;
-        Ok(Self { harness, events })
+        match EventTap::connect(base, secret).await {
+            Ok(events) => Ok(Self { harness, events }),
+            Err(e) => {
+                // Nothing ran yet: only the starting copies to remove.
+                harness.finish()?;
+                Err(e)
+            }
+        }
     }
 
     /// Restores the starting state and removes the harness's copies.
     pub fn finish(self) -> Result<()> {
         self.harness.finish()
+    }
+}
+
+/// One call as sent, before ids and times are normalized.
+struct Observed {
+    outcome: Value,
+    changes: Option<Value>,
+    window: (f64, f64),
+}
+
+impl Observed {
+    fn normalize(
+        &mut self,
+        fx: Option<&Effects>,
+        spec: &CallSpec,
+        stable_ids: &[String],
+    ) -> Result<()> {
+        if let (Some(fx), Some(changes)) = (fx, self.changes.as_mut()) {
+            fx.harness.normalize(
+                &mut self.outcome,
+                changes,
+                spec.input.as_ref(),
+                stable_ids,
+                self.window,
+            )?;
+        }
+        Ok(())
     }
 }
 
@@ -73,22 +112,32 @@ async fn observe(
     secret: &str,
     spec: &CallSpec,
     effects: Option<&mut Effects>,
-) -> Result<(Value, Option<Value>)> {
+) -> Result<Observed> {
     let Some(fx) = effects else {
-        return Ok((call(client, base, secret, spec).await?, None));
+        let outcome = call(client, base, secret, spec).await?;
+        return Ok(Observed {
+            outcome,
+            changes: None,
+            window: (0.0, 0.0),
+        });
     };
     fx.harness.restore()?;
     tokio::time::sleep(fx.harness.settle).await;
+    // A write with no call would be taken for the call's.
+    fx.harness
+        .ensure_unchanged("the database or a folder changed with no call")?;
     fx.events.take()?;
     let from = effects::now_ms();
-    let mut outcome = call(client, base, secret, spec).await?;
+    let outcome = call(client, base, secret, spec).await?;
     tokio::time::sleep(fx.harness.settle).await;
     let to = effects::now_ms();
     let mut changes = fx.harness.capture()?;
     changes["events"] = fx.harness.events(fx.events.take()?);
-    fx.harness
-        .normalize(&mut outcome, &mut changes, spec.input.as_ref(), from, to);
-    Ok((outcome, Some(changes)))
+    Ok(Observed {
+        outcome,
+        changes: Some(changes),
+        window: (from, to),
+    })
 }
 
 pub fn outcome_json(outcome: &Outcome) -> Value {
@@ -234,10 +283,27 @@ async fn record_all(
         if let Some(input) = spec.input.as_mut() {
             expand(input)?;
         }
-        let (first, first_fx) = observe(&client, base, secret, &spec, fx.as_deref_mut()).await?;
-        let (second, second_fx) = observe(&client, base, secret, &spec, fx.as_deref_mut()).await?;
-        let mut noise = differences(&first, &second);
-        if let (Some(a), Some(b)) = (&first_fx, &second_fx) {
+        let mut first = observe(&client, base, secret, &spec, fx.as_deref_mut()).await?;
+        let mut second = observe(&client, base, secret, &spec, fx.as_deref_mut()).await?;
+        let fx_ref = fx.as_deref();
+        let stable_ids: Vec<String> = match (fx_ref, &first.changes, &second.changes) {
+            (Some(fx), Some(a), Some(b)) => {
+                let one = effects::uuids_of(&[&first.outcome, a]);
+                let two = effects::uuids_of(&[&second.outcome, b]);
+                let mut ids: Vec<String> = one
+                    .intersection(&two)
+                    .filter(|id| !fx.harness.is_known(id))
+                    .cloned()
+                    .collect();
+                ids.sort();
+                ids
+            }
+            _ => Vec::new(),
+        };
+        first.normalize(fx_ref, &spec, &stable_ids)?;
+        second.normalize(fx_ref, &spec, &stable_ids)?;
+        let mut noise = differences(&first.outcome, &second.outcome);
+        if let (Some(a), Some(b)) = (&first.changes, &second.changes) {
             noise.extend(
                 differences(a, b)
                     .into_iter()
@@ -246,8 +312,10 @@ async fn record_all(
         }
         let case = Case {
             call: spec,
-            outcome: first,
-            effects: first_fx,
+            outcome: first.outcome,
+            effects: first.changes,
+            stable_ids,
+            baseline: fx_ref.map(|fx| fx.harness.fingerprint()),
             noise,
         };
         lines.push_str(&serde_json::to_string(&case)?);
@@ -305,10 +373,23 @@ async fn replay_all(
     mut fx: Option<&mut Effects>,
 ) -> Result<usize> {
     let client = reqwest::Client::new();
+    if let Some(fx) = fx.as_deref() {
+        let now = fx.harness.fingerprint();
+        if let Some(case) = cases
+            .iter()
+            .find(|c| c.baseline.as_deref().is_some_and(|b| b != now))
+        {
+            bail!(
+                "{} was recorded from another starting state: record again",
+                case.call.path
+            );
+        }
+    }
     let mut matched = 0;
     for case in cases {
-        let (actual, actual_fx) =
-            observe(&client, base, secret, &case.call, fx.as_deref_mut()).await?;
+        let mut observed = observe(&client, base, secret, &case.call, fx.as_deref_mut()).await?;
+        observed.normalize(fx.as_deref(), &case.call, &case.stable_ids)?;
+        let (actual, actual_fx) = (observed.outcome, observed.changes);
         let ignored: Vec<String> = case
             .noise
             .iter()

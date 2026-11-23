@@ -3,8 +3,9 @@
 //! harness restores the database and the folders before each call.
 //!
 //! Ids from `randomUUID` and times from `Date.now()` differ on every run. They are written as
-//! `<uuid-N>`, numbered by first appearance across the answer and the changes, so an id the
-//! answer returns must be the id the row holds, and as `<now>`.
+//! `<uuid-N>`, numbered by first appearance across the answer and the changes (objects in key
+//! order), so an id the answer returns must be the id the row holds; and as `<now:int>`,
+//! `<now:real>` or `<now:text>` by how the time is stored, `<now>` inside longer text.
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::os::unix::fs::PermissionsExt;
@@ -362,7 +363,8 @@ fn diff_tree(
     }
 }
 
-/// Copies `from` to `to` with modes and modification times, symlinks as symlinks.
+/// Copies `from` to `to` with modes and modification times, symlinks as symlinks. Anything
+/// else (a FIFO, a socket) is an error: copying it would block or fail halfway.
 fn copy_tree(from: &Path, to: &Path) -> Result<()> {
     let meta = std::fs::symlink_metadata(from)?;
     let kind = meta.file_type();
@@ -376,15 +378,18 @@ fn copy_tree(from: &Path, to: &Path) -> Result<()> {
             let child = child?;
             copy_tree(&child.path(), &to.join(child.file_name()))?;
         }
-    } else {
+    } else if kind.is_file() {
         std::fs::copy(from, to)?;
+    } else {
+        bail!("{} is not a file, folder or symlink", from.display());
     }
-    // Last, so a read-only folder still takes its children first.
-    std::fs::set_permissions(to, meta.permissions())?;
+    // Times first: a folder without read permission cannot be opened once its mode is set.
+    // The mode last, so a read-only folder still takes its children first.
     let times = std::fs::FileTimes::new()
         .set_accessed(meta.accessed()?)
         .set_modified(meta.modified()?);
     std::fs::File::open(to)?.set_times(times)?;
+    std::fs::set_permissions(to, meta.permissions())?;
     Ok(())
 }
 
@@ -440,13 +445,23 @@ fn strings_uuids(text: &str, out: &mut HashSet<String>) {
     }
 }
 
-/// Rewrites fresh ids and current times. `numbers` is `None` while sorting (every fresh id
-/// reads `<uuid>`), and numbers them by first appearance otherwise.
+/// Every id written in `values`.
+pub fn uuids_of(values: &[&Value]) -> HashSet<String> {
+    let mut out = HashSet::new();
+    values.iter().for_each(|v| uuids_in(v, &mut out));
+    out
+}
+
+/// Rewrites fresh ids and current times. While `assign` is off, an id with no number yet reads
+/// `<uuid>`: lists are sorted that way, before their own ids are numbered.
 struct Fresh<'a> {
     known: &'a HashSet<String>,
     from_ms: f64,
     to_ms: f64,
-    numbers: Option<BTreeMap<String, usize>>,
+    numbers: BTreeMap<String, usize>,
+    assign: bool,
+    /// Keys two different keys became: one of the two entries would be lost.
+    collisions: Vec<String>,
 }
 
 impl Fresh<'_> {
@@ -454,38 +469,49 @@ impl Fresh<'_> {
         n >= self.from_ms && n <= self.to_ms
     }
 
+    /// `Date.now()` written as text: 13 digits before any fraction, inside the call.
+    fn now_text(&self, digits: &str) -> bool {
+        let whole = digits.split('.').next().unwrap_or_default();
+        whole.len() == 13 && digits.parse().is_ok_and(|n| self.now(n))
+    }
+
+    fn id(&mut self, id: &str) -> String {
+        if self.known.contains(id) {
+            return id.to_owned();
+        }
+        if let Some(n) = self.numbers.get(id) {
+            return format!("<uuid-{n}>");
+        }
+        if !self.assign {
+            return "<uuid>".to_owned();
+        }
+        let n = self.numbers.len() + 1;
+        self.numbers.insert(id.to_owned(), n);
+        format!("<uuid-{n}>")
+    }
+
     fn text(&mut self, text: &str) -> String {
-        let known = self.known;
-        let numbers = &mut self.numbers;
+        let whole = NUMBER
+            .as_ref()
+            .and_then(|re| re.find(text))
+            .is_some_and(|m| m.len() == text.len());
+        if whole && self.now_text(text) {
+            // A time stored as text keeps its kind apart from a number.
+            return "<now:text>".to_owned();
+        }
         let text = match UUID.as_ref() {
             Some(re) => re
-                .replace_all(text, |c: &regex::Captures<'_>| {
-                    let id = &c[0];
-                    if known.contains(id) {
-                        return id.to_owned();
-                    }
-                    match numbers {
-                        None => "<uuid>".to_owned(),
-                        Some(map) => {
-                            let next = map.len() + 1;
-                            format!("<uuid-{}>", map.entry(id.to_owned()).or_insert(next))
-                        }
-                    }
-                })
+                .replace_all(text, |c: &regex::Captures<'_>| self.id(&c[0]))
                 .into_owned(),
             None => text.to_owned(),
         };
-        // `Date.now()` inside a string: 13 digits before any fraction.
         match NUMBER.as_ref() {
             Some(re) => re
                 .replace_all(&text, |c: &regex::Captures<'_>| {
-                    let digits = &c[0];
-                    let whole = digits.split('.').next().unwrap_or_default();
-                    let is_now = whole.len() == 13 && digits.parse().is_ok_and(|n| self.now(n));
-                    if is_now {
+                    if self.now_text(&c[0]) {
                         "<now>".to_owned()
                     } else {
-                        digits.to_owned()
+                        c[0].to_owned()
                     }
                 })
                 .into_owned(),
@@ -494,17 +520,35 @@ impl Fresh<'_> {
     }
 
     fn value(&mut self, value: &mut Value) {
+        if let Value::Number(n) = value
+            && n.as_f64().is_some_and(|f| self.now(f))
+        {
+            // INTEGER and REAL stay apart: a port storing the other kind must not match.
+            let kind = if n.is_f64() {
+                "<now:real>"
+            } else {
+                "<now:int>"
+            };
+            *value = json!(kind);
+            return;
+        }
         match value {
             Value::String(text) => *text = self.text(text),
-            Value::Number(n) if n.as_f64().is_some_and(|f| self.now(f)) => {
-                *value = json!("<now>");
-            }
             Value::Array(items) => items.iter_mut().for_each(|v| self.value(v)),
             Value::Object(map) => {
-                let old = std::mem::take(map);
-                for (key, mut item) in old {
-                    let key = self.text(&key);
-                    self.value(&mut item);
+                let mut entries: Vec<(String, Value)> = std::mem::take(map).into_iter().collect();
+                // Numbered in key order, whatever order the host wrote the keys in.
+                let mut order: Vec<usize> = (0..entries.len()).collect();
+                order.sort_by(|a, b| entries[*a].0.cmp(&entries[*b].0));
+                for i in order {
+                    let (key, item) = &mut entries[i];
+                    *key = self.text(key);
+                    self.value(item);
+                }
+                for (key, item) in entries {
+                    if map.contains_key(&key) {
+                        self.collisions.push(key.clone());
+                    }
                     map.insert(key, item);
                 }
             }
@@ -513,28 +557,85 @@ impl Fresh<'_> {
     }
 }
 
-/// Lists in the changes have no order of their own: rows by key, files by path. They are
-/// sorted by their content with fresh ids and times masked, which reads the same every run.
-fn sort_lists(changes: &mut Value, fresh: &mut Fresh<'_>) {
-    let mut sort = |list: &mut Value| {
-        if let Value::Array(items) = list {
-            items.sort_by_cached_key(|item| {
-                let mut masked = item.clone();
-                fresh.value(&mut masked);
-                masked.to_string()
-            });
-        }
+/// Sorts one list of changes (rows by key and files by path have no order of their own) by
+/// its content as `fresh` reads it. Two items that still read the same would take their
+/// order from random ids: that is an error, not noise.
+fn sort_list(list: &mut Value, fresh: &mut Fresh<'_>) -> Result<()> {
+    let Value::Array(items) = list else {
+        return Ok(());
     };
+    let mut keyed: Vec<(String, Value)> = items
+        .drain(..)
+        .map(|item| {
+            let mut masked = item.clone();
+            fresh.value(&mut masked);
+            (masked.to_string(), item)
+        })
+        .collect();
+    keyed.sort_by(|a, b| a.0.cmp(&b.0));
+    if let Some(pair) = keyed
+        .windows(2)
+        .find(|w| w[0].0 == w[1].0 && w[0].1 != w[1].1)
+    {
+        bail!(
+            "two changes read the same once fresh ids are masked, so their order is random: {}",
+            pair[0].0
+        );
+    }
+    items.extend(keyed.into_iter().map(|(_, item)| item));
+    Ok(())
+}
+
+fn sort_lists(changes: &mut Value, fresh: &mut Fresh<'_>) -> Result<()> {
     if let Some(Value::Object(tables)) = changes.get_mut("db") {
         for table in tables.values_mut() {
             if let Value::Object(lists) = table {
-                lists.values_mut().for_each(&mut sort);
+                for list in lists.values_mut() {
+                    sort_list(list, fresh)?;
+                }
             }
         }
     }
     if let Some(Value::Object(lists)) = changes.get_mut("files") {
-        lists.values_mut().for_each(&mut sort);
+        for list in lists.values_mut() {
+            sort_list(list, fresh)?;
+        }
     }
+    Ok(())
+}
+
+/// Rewrites fresh ids and current times in the answer and the changes, and sorts the changes'
+/// lists. The answer is numbered first; its ids then help order the rows.
+fn normalize_with(
+    known: &HashSet<String>,
+    from_ms: f64,
+    to_ms: f64,
+    outcome: &mut Value,
+    changes: &mut Value,
+) -> Result<()> {
+    let mut fresh = Fresh {
+        known,
+        from_ms: from_ms.floor(),
+        to_ms: to_ms.ceil(),
+        numbers: BTreeMap::new(),
+        assign: true,
+        collisions: Vec::new(),
+    };
+    fresh.value(outcome);
+    let collisions = std::mem::take(&mut fresh.collisions);
+    fresh.assign = false;
+    sort_lists(changes, &mut fresh)?;
+    // Masked ids all read `<uuid>`: keys that meet there are not lost in the numbered pass.
+    fresh.collisions = collisions;
+    fresh.assign = true;
+    fresh.value(changes);
+    if !fresh.collisions.is_empty() {
+        bail!(
+            "keys that read the same once normalized: {:?}",
+            fresh.collisions
+        );
+    }
+    Ok(())
 }
 
 pub fn now_ms() -> f64 {
@@ -607,6 +708,9 @@ impl Drop for EventTap {
 
 // ── The harness ──────────────────────────────────────────────────────
 
+/// The file prepare-recording.sh leaves in a scratch folder. The harness takes no other.
+pub const SCRATCH_MARKER: &str = ".organon-next-scratch";
+
 struct Tree {
     label: String,
     root: PathBuf,
@@ -615,24 +719,50 @@ struct Tree {
     baseline: BTreeMap<String, Entry>,
 }
 
-/// The harness deletes and rewrites what it watches, so it only takes a scratch copy: the
-/// database must not be Organon's own, and each folder must sit in the scratch folder that
-/// holds the database's folder (`<scratch>/data/host.db`), never at or above the database.
+fn named(path: &Path, names: &[&str]) -> bool {
+    path.components()
+        .any(|c| c.as_os_str().to_str().is_some_and(|s| names.contains(&s)))
+}
+
+/// The harness deletes and rewrites what it watches, so it takes only a scratch copy made by
+/// prepare-recording.sh (`<scratch>/data/host.db`, with `<scratch>/.organon-next-scratch`):
+/// - the database is under no `.organon` or `.paradev` folder;
+/// - the scratch folder is not a home folder;
+/// - each watched folder is inside the scratch folder, outside `data/`, under no `.paradev`
+///   folder, and apart from the other watched folders; its name is plain.
 fn guard(config: &Config) -> Result<()> {
     let db = config
         .db
         .canonicalize()
         .with_context(|| format!("no database at {}", config.db.display()))?;
-    if let Some(home) = std::env::var_os("HOME")
-        && db.starts_with(PathBuf::from(home).join(".organon"))
-    {
-        bail!("{} is Organon's own database: use a copy", db.display());
+    if named(&db, &[".organon", ".paradev"]) {
+        bail!(
+            "{} is under .organon or .paradev: use a scratch copy",
+            db.display()
+        );
     }
     let data = db.parent().context("the database has no folder")?;
     let scratch = data
         .parent()
         .context("the database's folder has no folder")?;
+    if !scratch.join(SCRATCH_MARKER).is_file() {
+        bail!(
+            "{} has no {SCRATCH_MARKER}: only prepare-recording.sh's scratch folders are taken",
+            scratch.display()
+        );
+    }
+    if [".organon", ".paradev", ".claude"]
+        .iter()
+        .any(|n| std::fs::symlink_metadata(scratch.join(n)).is_ok())
+    {
+        bail!("{} looks like a home folder", scratch.display());
+    }
+    let mut taken: Vec<PathBuf> = Vec::new();
     for (label, root) in &config.trees {
+        let plain_label = !label.is_empty()
+            && label
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
         let plain = root.is_absolute()
             && root
                 .components()
@@ -642,16 +772,31 @@ fn guard(config: &Config) -> Result<()> {
             let rest = root.strip_prefix(existing).ok()?;
             Some(existing.canonicalize().ok()?.join(rest))
         });
-        let inside = real
-            .as_deref()
-            .is_some_and(|r| r.starts_with(scratch) && r != scratch && !data.starts_with(r));
-        if !plain || !inside {
+        let Some(real) = real.filter(|r| {
+            plain_label
+                && plain
+                && r.starts_with(scratch)
+                && r != scratch
+                && !r.starts_with(data)
+                && !data.starts_with(r)
+                && !named(r, &[".paradev"])
+        }) else {
             bail!(
-                "folder {label} ({}) is not inside {} next to the database",
+                "folder {label} ({}) is not a plain folder inside {}, outside its data folder",
                 root.display(),
                 scratch.display()
             );
+        };
+        if taken
+            .iter()
+            .any(|t| t.starts_with(&real) || real.starts_with(t))
+        {
+            bail!(
+                "folder {label} ({}) overlaps another folder",
+                root.display()
+            );
         }
+        taken.push(real);
     }
     Ok(())
 }
@@ -677,6 +822,14 @@ impl Harness {
             .context("the database has no folder")?
             .join(format!("effects-baseline-{}", std::process::id()));
         remove_any(&work)?;
+        let started = Self::take(config, &work);
+        if started.is_err() {
+            let _ = remove_any(&work);
+        }
+        started
+    }
+
+    fn take(config: Config, work: &Path) -> Result<Self> {
         std::fs::create_dir_all(work.join("trees"))?;
         let copy = work.join("host.db");
         let conn = Connection::open_with_flags(
@@ -685,6 +838,10 @@ impl Harness {
         )
         .with_context(|| format!("open {}", config.db.display()))?;
         conn.busy_timeout(Duration::from_secs(5))?;
+        // The bundled SQLite starts with foreign keys on. Restoring deletes and inserts whole
+        // tables: with them on, a cascade would empty the child tables, and a child restored
+        // before its parent would fail.
+        conn.pragma_update(None, "foreign_keys", false)?;
         conn.execute("vacuum into ?1", [copy.to_string_lossy()])?;
         conn.execute("attach database ?1 as baseline", [copy.to_string_lossy()])?;
         let baseline = dump(&conn, "baseline")?;
@@ -717,7 +874,7 @@ impl Harness {
         }
         Ok(Self {
             conn,
-            work,
+            work: work.to_owned(),
             baseline,
             trees,
             known,
@@ -742,46 +899,80 @@ impl Harness {
         Ok(json!({ "db": diff_db(&self.baseline, &now), "files": files }))
     }
 
-    /// Back to the starting state: the tables that differ, and every folder.
-    pub fn restore(&mut self) -> Result<()> {
-        let now = dump(&self.conn, "main")?;
-        let changed: Vec<String> = diff_db(&self.baseline, &now).keys().cloned().collect();
-        if !changed.is_empty() {
-            restore_tables(&mut self.conn, &changed, &self.baseline)?;
-        }
-        for tree in &self.trees {
-            remove_any(&tree.root)?;
-            if let Some(pristine) = &tree.pristine {
-                copy_tree(pristine, &tree.root)?;
-            }
+    /// An error naming what changed when the state is not the starting one.
+    pub fn ensure_unchanged(&self, when: &str) -> Result<()> {
+        let changes = self.capture()?;
+        if changes != json!({ "db": {}, "files": {} }) {
+            bail!("{when}: {changes}");
         }
         Ok(())
     }
 
+    /// Back to the starting state: the tables that differ, and every folder, even when one
+    /// of them fails. Checked afterwards: the next call must start from the same place.
+    pub fn restore(&mut self) -> Result<()> {
+        let db = dump(&self.conn, "main").and_then(|now| {
+            let changed: Vec<String> = diff_db(&self.baseline, &now).keys().cloned().collect();
+            if changed.is_empty() {
+                return Ok(());
+            }
+            restore_tables(&mut self.conn, &changed, &self.baseline)
+        });
+        let mut trees = Ok(());
+        for tree in &self.trees {
+            let restored = remove_any(&tree.root).and_then(|()| match &tree.pristine {
+                Some(pristine) => copy_tree(pristine, &tree.root),
+                None => Ok(()),
+            });
+            if trees.is_ok() {
+                trees = restored;
+            }
+        }
+        db.context("restore the database")?;
+        trees.context("restore the folders")?;
+        self.ensure_unchanged("the starting state did not come back")
+    }
+
+    /// A hash of the starting state. A replay must start where its recording started.
+    pub fn fingerprint(&self) -> String {
+        use sha2::Digest;
+        let mut hash = sha2::Sha256::new();
+        for (name, table) in &self.baseline {
+            hash.update(json!([name, table.columns]).to_string());
+            for (key, row) in &table.rows {
+                hash.update(json!([key, row]).to_string());
+            }
+        }
+        for tree in &self.trees {
+            for (rel, e) in &tree.baseline {
+                hash.update(json!([tree.label, rel, e.json]).to_string());
+            }
+        }
+        hash.finalize().iter().map(|b| format!("{b:02x}")).collect()
+    }
+
+    /// Ids in the starting state are not fresh.
+    pub fn is_known(&self, id: &str) -> bool {
+        self.known.contains(id)
+    }
+
     /// Rewrites fresh ids and current times in the answer and the changes, and puts the
-    /// changes' lists in a stable order. `input` is the call's: ids it names are not fresh.
+    /// changes' lists in a stable order. Ids in the starting state, in the call's input and in
+    /// `also_known` (ids both recording runs wrote) are not fresh.
     pub fn normalize(
         &self,
         outcome: &mut Value,
         changes: &mut Value,
         input: Option<&Value>,
-        from_ms: f64,
-        to_ms: f64,
-    ) {
+        also_known: &[String],
+        window: (f64, f64),
+    ) -> Result<()> {
         let mut known = self.known.clone();
+        known.extend(also_known.iter().cloned());
         if let Some(input) = input {
             uuids_in(input, &mut known);
         }
-        let mut fresh = Fresh {
-            known: &known,
-            from_ms: from_ms.floor(),
-            to_ms: to_ms.ceil(),
-            numbers: None,
-        };
-        sort_lists(changes, &mut fresh);
-        fresh.numbers = Some(BTreeMap::new());
-        fresh.value(outcome);
-        fresh.value(changes);
+        normalize_with(&known, window.0, window.1, outcome, changes)
     }
 
     /// The events a call may have caused: every type but the ignored ones.
@@ -798,9 +989,11 @@ impl Harness {
         )
     }
 
-    /// Restores the starting state and removes the copies.
+    /// Restores the starting state and removes the copies. When the restore fails, the copies
+    /// stay, to restore by hand.
     pub fn finish(mut self) -> Result<()> {
-        self.restore()?;
+        self.restore()
+            .with_context(|| format!("the starting copies are kept in {}", self.work.display()))?;
         self.conn.execute("detach database baseline", [])?;
         remove_any(&self.work)
     }
@@ -813,6 +1006,7 @@ mod tests {
     fn setup() -> Result<(tempfile::TempDir, Config)> {
         let dir = tempfile::tempdir()?;
         std::fs::create_dir(dir.path().join("data"))?;
+        std::fs::write(dir.path().join(SCRATCH_MARKER), "")?;
         let db = dir.path().join("data/host.db");
         Connection::open(&db)?.execute_batch(
             "pragma journal_mode = wal;
@@ -820,9 +1014,12 @@ mod tests {
              create table tags (scope text not null, tag text not null, color text,
                  primary key (scope, tag));
              create table things (id text primary key, label text, created_at integer);
+             create table children (id integer primary key,
+                 thing_id text not null references things(id) on delete cascade);
              insert into settings values (1, 'none', 1);
              insert into tags values ('s', 'b', null), ('s', 'a', 'red');
-             insert into things values ('0b0e3f4c-1111-4222-8333-944455556666', 'old', 1);",
+             insert into things values ('0b0e3f4c-1111-4222-8333-944455556666', 'old', 1);
+             insert into children values (1, '0b0e3f4c-1111-4222-8333-944455556666');",
         )?;
         let tree = dir.path().join("tree");
         std::fs::create_dir_all(tree.join("sub"))?;
@@ -847,6 +1044,13 @@ mod tests {
         Ok(out)
     }
 
+    /// Another connection with foreign keys on, as the hosts have.
+    fn host(db: &Path) -> Result<Connection> {
+        let conn = Connection::open(db)?;
+        conn.pragma_update(None, "foreign_keys", true)?;
+        Ok(conn)
+    }
+
     #[test]
     fn captures_rows_and_files_a_call_changed_then_restores_them() -> Result<()> {
         let (dir, config) = setup()?;
@@ -856,14 +1060,11 @@ mod tests {
         assert_eq!(harness.capture()?, json!({ "db": {}, "files": {} }));
 
         let order_before = rows(&db, "select tag from tags order by rowid")?;
-        {
-            let other = Connection::open(&db)?;
-            other.execute_batch(
-                "update settings set mode = 'custom', updated_at = 2 where id = 1;
-                 delete from tags where tag = 'b'; insert into tags values ('s', 'b', null);
-                 insert into things values ('fresh', 'new', 3);",
-            )?;
-        }
+        host(&db)?.execute_batch(
+            "update settings set mode = 'custom', updated_at = 2 where id = 1;
+             delete from tags where tag = 'b'; insert into tags values ('s', 'b', null);
+             insert into things values ('fresh', 'new', 3);",
+        )?;
         std::fs::write(tree.join("a.txt"), "two")?;
         std::fs::write(tree.join("new.txt"), "x")?;
         std::fs::remove_file(tree.join("sub/bin"))?;
@@ -905,28 +1106,111 @@ mod tests {
     }
 
     #[test]
-    fn only_folders_next_to_a_scratch_database_are_taken() -> Result<()> {
+    fn restoring_a_parent_keeps_its_children() -> Result<()> {
+        let (_dir, config) = setup()?;
+        let db = config.db.clone();
+        let mut harness = Harness::start(config)?;
+        // A changed parent: restoring deletes and inserts it again, which must not cascade.
+        host(&db)?.execute("update things set label = 'renamed'", [])?;
+        harness.restore()?;
+        assert_eq!(rows(&db, "select thing_id from children")?.len(), 1);
+        // A cascade the call made: the child comes back although it sorts before its parent.
+        host(&db)?.execute("delete from things", [])?;
+        assert!(rows(&db, "select thing_id from children")?.is_empty());
+        harness.restore()?;
+        assert_eq!(rows(&db, "select thing_id from children")?.len(), 1);
+        harness.finish()
+    }
+
+    #[test]
+    fn only_folders_in_a_marked_scratch_folder_are_taken() -> Result<()> {
         let dir = tempfile::tempdir()?;
-        let data = dir.path().join("scratch/data");
-        std::fs::create_dir_all(&data)?;
-        Connection::open(data.join("host.db"))?.execute_batch("create table t (id integer)")?;
         let scratch = dir.path().join("scratch");
-        let config = |root: PathBuf| Config {
+        let data = scratch.join("data");
+        std::fs::create_dir_all(&data)?;
+        std::fs::create_dir_all(dir.path().join("elsewhere"))?;
+        Connection::open(data.join("host.db"))?.execute_batch("create table t (id integer)")?;
+        let config = |trees: &[(&str, PathBuf)]| Config {
             db: data.join("host.db"),
-            trees: BTreeMap::from([("t".to_owned(), root)]),
+            trees: trees
+                .iter()
+                .map(|(l, p)| ((*l).to_owned(), p.clone()))
+                .collect(),
             settle_ms: 0,
             ignore_events: BTreeSet::new(),
         };
-        assert!(guard(&config(scratch.join("home/.claude"))).is_ok());
+        let claude = scratch.join("home/.claude");
+        assert!(
+            guard(&config(&[("claude", claude.clone())])).is_err(),
+            "no marker"
+        );
+        std::fs::write(scratch.join(SCRATCH_MARKER), "")?;
+        assert!(guard(&config(&[("claude", claude.clone())])).is_ok());
         for outside in [
             dir.path().join("elsewhere"),
             scratch.clone(),
             data.clone(),
+            data.join("inside"),
             scratch.join("home/../../elsewhere"),
+            scratch.join("home/.paradev"),
             PathBuf::from("relative"),
         ] {
-            assert!(guard(&config(outside.clone())).is_err(), "{outside:?}");
+            assert!(
+                guard(&config(&[("t", outside.clone())])).is_err(),
+                "{outside:?}"
+            );
         }
+        for label in ["", "../up", "/abs", "a b"] {
+            assert!(
+                guard(&config(&[(label, claude.clone())])).is_err(),
+                "{label:?}"
+            );
+        }
+        let nested = [("a", scratch.join("home")), ("b", claude.clone())];
+        assert!(guard(&config(&nested)).is_err(), "nested folders");
+        // A home folder is never a scratch folder, marker or not.
+        std::fs::create_dir(scratch.join(".claude"))?;
+        assert!(
+            guard(&config(&[("claude", claude)])).is_err(),
+            "home folder"
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn a_database_under_organon_or_paradev_is_refused() -> Result<()> {
+        for name in [".organon", ".paradev"] {
+            let dir = tempfile::tempdir()?;
+            let scratch = dir.path().join(name).join("scratch");
+            std::fs::create_dir_all(scratch.join("data"))?;
+            std::fs::write(scratch.join(SCRATCH_MARKER), "")?;
+            let db = scratch.join("data/host.db");
+            Connection::open(&db)?.execute_batch("create table t (id integer)")?;
+            let config = Config {
+                db,
+                trees: BTreeMap::new(),
+                settle_ms: 0,
+                ignore_events: BTreeSet::new(),
+            };
+            assert!(guard(&config).is_err(), "{name}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn a_fifo_in_a_folder_is_an_error_not_a_hang() -> Result<()> {
+        let (dir, config) = setup()?;
+        let made = std::process::Command::new("mkfifo")
+            .arg(dir.path().join("tree/pipe"))
+            .status()?;
+        assert!(made.success());
+        assert!(Harness::start(config).is_err());
+        assert!(
+            !dir.path()
+                .join(format!("data/effects-baseline-{}", std::process::id()))
+                .exists(),
+            "a failed start leaves no copy behind"
+        );
         Ok(())
     }
 
@@ -976,65 +1260,103 @@ mod tests {
         harness.finish()
     }
 
-    #[test]
-    fn fresh_ids_are_numbered_across_the_answer_and_the_rows() {
-        let known = HashSet::from(["0b0e3f4c-1111-4222-8333-944455556666".to_owned()]);
-        let id = "7d1f8a2e-5b3c-4d6e-8f90-a1b2c3d4e5f6";
-        let other = "11111111-2222-4333-8444-555555555555";
-        let mut outcome = json!({ "id": id, "parent": known.iter().next() });
-        let mut changes = json!({
-            "db": { "things": { "added": [
-                { "id": other, "label": "b", "created_at": 1_789_000_000_500_i64 },
-                { "id": id, "label": "a", "created_at": 1_789_000_000_400_i64 },
-            ] } },
-            "files": { "added": [{ "path": format!("fix/{id}.png") }] },
-            "events": [],
-        });
-        let mut fresh = Fresh {
-            known: &known,
-            from_ms: 1_789_000_000_000.0,
-            to_ms: 1_789_000_001_000.0,
-            numbers: None,
-        };
-        sort_lists(&mut changes, &mut fresh);
-        fresh.numbers = Some(BTreeMap::new());
-        fresh.value(&mut outcome);
-        fresh.value(&mut changes);
-        assert_eq!(outcome["id"], "<uuid-1>");
-        assert_eq!(outcome["parent"], "0b0e3f4c-1111-4222-8333-944455556666");
-        let added = &changes["db"]["things"]["added"];
-        assert_eq!(added[0]["id"], "<uuid-1>");
-        assert_eq!(added[1]["id"], "<uuid-2>");
-        assert_eq!(added[0]["created_at"], "<now>");
-        assert_eq!(changes["files"]["added"][0]["path"], "fix/<uuid-1>.png");
+    const FROM: f64 = 1_789_000_000_000.0;
+    const TO: f64 = 1_789_000_001_000.0;
+    const KNOWN: &str = "0b0e3f4c-1111-4222-8333-944455556666";
+    const ID: &str = "7d1f8a2e-5b3c-4d6e-8f90-a1b2c3d4e5f6";
+    const OTHER: &str = "11111111-2222-4333-8444-555555555555";
+
+    fn normalized(outcome: Value, changes: Value) -> Result<(Value, Value)> {
+        let known = HashSet::from([KNOWN.to_owned()]);
+        let (mut outcome, mut changes) = (outcome, changes);
+        normalize_with(&known, FROM, TO, &mut outcome, &mut changes)?;
+        Ok((outcome, changes))
     }
 
     #[test]
-    fn times_outside_the_call_stay() {
-        let known = HashSet::new();
-        let mut fresh = Fresh {
-            known: &known,
-            from_ms: 1_789_000_000_000.0,
-            to_ms: 1_789_000_001_000.0,
-            numbers: Some(BTreeMap::new()),
-        };
-        let mut value = json!({
-            "at": 1_788_000_000_000_i64,
-            "now": 1_789_000_000_001_i64,
-            "revision": "1789000000999.25:12",
-            "old": "1788000000000:12",
-            "order": 3,
-        });
-        fresh.value(&mut value);
+    fn fresh_ids_are_numbered_across_the_answer_and_the_rows() -> Result<()> {
+        let (outcome, changes) = normalized(
+            json!({ "id": ID, "parent": KNOWN }),
+            json!({
+                "db": { "things": { "added": [
+                    { "id": OTHER, "label": "b", "created_at": 1_789_000_000_500_i64 },
+                    { "id": ID, "label": "a", "created_at": 1_789_000_000_400_i64 },
+                ] } },
+                "files": { "added": [{ "path": format!("fix/{ID}.png") }] },
+                "events": [],
+            }),
+        )?;
+        assert_eq!(outcome["id"], "<uuid-1>");
+        assert_eq!(outcome["parent"], KNOWN);
+        let added = &changes["db"]["things"]["added"];
+        assert_eq!(added[0]["id"], "<uuid-1>");
+        assert_eq!(added[1]["id"], "<uuid-2>");
+        assert_eq!(added[0]["created_at"], "<now:int>");
+        assert_eq!(changes["files"]["added"][0]["path"], "fix/<uuid-1>.png");
+        Ok(())
+    }
+
+    #[test]
+    fn ids_are_numbered_in_key_order() -> Result<()> {
+        let a = normalized(json!({ "id": ID, "parentId": OTHER }), json!({}))?;
+        let b = normalized(json!({ "parentId": OTHER, "id": ID }), json!({}))?;
+        assert_eq!(a.0, b.0);
+        assert_eq!(a.0["id"], "<uuid-1>");
+        Ok(())
+    }
+
+    #[test]
+    fn rows_the_answer_tells_apart_are_ordered_by_it() -> Result<()> {
+        // Equal but for their ids; the answer numbered those ids first.
+        let (_, changes) = normalized(
+            json!({ "ids": [OTHER, ID] }),
+            json!({ "db": { "t": { "added": [{ "id": ID }, { "id": OTHER }] } } }),
+        )?;
         assert_eq!(
-            value,
+            changes["db"]["t"]["added"],
+            json!([{ "id": "<uuid-1>" }, { "id": "<uuid-2>" }])
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn rows_that_differ_only_by_fresh_ids_are_an_error() {
+        let changes = json!({ "db": { "t": { "added": [{ "id": ID }, { "id": OTHER }] } } });
+        assert!(normalized(json!(null), changes).is_err());
+    }
+
+    #[test]
+    fn keys_that_meet_once_normalized_are_an_error() {
+        let outcome = json!({ "1789000000100": 1, "1789000000200": 2 });
+        assert!(normalized(outcome, json!({})).is_err());
+    }
+
+    #[test]
+    fn times_keep_how_they_are_stored() -> Result<()> {
+        let (outcome, _) = normalized(
             json!({
                 "at": 1_788_000_000_000_i64,
-                "now": "<now>",
+                "int": 1_789_000_000_001_i64,
+                "real": 1_789_000_000_001.5,
+                "text": "1789000000999",
+                "revision": "1789000000999.25:12",
+                "old": "1788000000000:12",
+                "order": 3,
+            }),
+            json!({}),
+        )?;
+        assert_eq!(
+            outcome,
+            json!({
+                "at": 1_788_000_000_000_i64,
+                "int": "<now:int>",
+                "real": "<now:real>",
+                "text": "<now:text>",
                 "revision": "<now>:12",
                 "old": "1788000000000:12",
                 "order": 3,
             })
         );
+        Ok(())
     }
 }

@@ -480,13 +480,22 @@ What shapes the port:
     rewritten with the same bytes reads as `touched`;
   - the messages on `/events`, minus the types the config lists in `ignoreEvents`. The port
     scanner's `port:changed` fires on its own, for terminals the copied database names.
-- **Ids and times.** An id that the input, the copied database and the folders do not hold is
-  written `<uuid-N>`, numbered in order of first appearance across the answer and the changes: an
-  id the answer returns must be the id the row holds. A number, or 13 digits in a string, that
-  falls inside the call's time window is written `<now>`. Lists of rows and files are sorted by
-  their content with those masked, so they read the same on every run.
-- **Only scratch copies.** The harness refuses Organon's own database (`~/.organon`) and any
-  folder outside the scratch folder that holds the database copy.
+- **Ids and times.** An id is fresh unless the input, the copied database, the folders or both
+  recording runs hold it (an id both runs wrote is a constant, compared as written). A fresh id
+  is written `<uuid-N>`, numbered in order of first appearance, the answer first and objects in
+  key order: an id the answer returns must be the id the row holds. A time inside the call's
+  window is written `<now:int>`, `<now:real>` or `<now:text>` by how it is stored, and `<now>`
+  inside longer text. Lists of rows and files are sorted by their content as normalized; two
+  items that differ only by ids nothing else numbers are an error, since their order would be
+  random.
+- **Checked on every call.** The restore is checked: the database and the folders must read as
+  the starting state, or the run stops. After the settle time they are checked again, so a
+  background write is never taken for the call's. Each case keeps a hash of the starting state,
+  and a replay from another state stops.
+- **Only scratch copies.** The harness takes only a scratch folder that prepare-recording.sh
+  marked (`.organon-next-scratch`). It refuses a database under `.organon` or `.paradev`, a
+  scratch folder that looks like a home folder, and any watched folder outside the scratch
+  folder, inside its `data/`, under `.paradev`, or overlapping another.
 - **Running it.** [replay-waves.sh](../../app-rs/scripts/replay-waves.sh) prepares a scratch
   folder, starts the isolated original and the front door, records every wave and replays it
   against both; a wave with an effects file runs with `--effects`.
@@ -497,6 +506,20 @@ What shapes the port:
   original and against the front door. A copy of the cases with four planted differences (a
   wrong value written, an answer id that is not the row's, a missing event, a missing file)
   fails on exactly those four. Every wave, recorded fresh: 275 of 275 against both hosts.
+- **From the review** (one round):
+  - the restore ran with foreign keys on, which the bundled SQLite turns on by default: a
+    restored parent emptied its child tables through `on delete cascade`. It now runs with them
+    off and is checked afterwards;
+  - the folder guard trusted any folder next to the database and `$HOME` as written; it now
+    needs the marker;
+  - times kept their storage kind, ids are numbered in key order, ties and key collisions are
+    errors, constant ids are kept;
+  - replay-waves.sh refuses a port still in use and stops its hosts on exit;
+  - a failed start or restore no longer leaves copies or skips the folders.
+
+  After the fixes, again 275 of 275 against both hosts. Planted differences, a time stored as
+  text in place of a number among them, all fail; so does a replay from another starting state
+  and a second run while a host is still up.
 - **Found on the way.** `tagFolders.upsert` deletes the row and inserts it again in one
   transaction ([tag-folder-store.ts L170-L182](https://github.com/viko-nexus/organon/blob/3ddf3cd9c4ae55043f049dea4a23eaaa23438a72/app/packages/host-service/src/tag-folders/tag-folder-store.ts#L170-L182)),
   so an edited folder moves to the end of the scan order. Its port in wave 4 must do the same.
