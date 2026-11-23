@@ -179,6 +179,95 @@ pub fn random_uuid() -> Option<String> {
     ))
 }
 
+/// `Number.prototype.toString()`: the shortest digits that read back as `x`, laid out as
+/// ECMAScript's `Number::toString` lays them out (an exponent from 1e21 and below 1e-6).
+pub fn number_to_string(x: f64) -> String {
+    if x.is_nan() {
+        return "NaN".into();
+    }
+    if x == 0.0 {
+        return "0".into();
+    }
+    if x.is_infinite() {
+        return if x > 0.0 { "Infinity" } else { "-Infinity" }.into();
+    }
+    if x < 0.0 {
+        return format!("-{}", number_to_string(-x));
+    }
+    // Rust's `{:e}` gives the same shortest round-trip digits.
+    let sci = format!("{x:e}");
+    let (mantissa, exp) = sci.split_once('e').unwrap_or((&sci, "0"));
+    let digits = mantissa.replace('.', "");
+    let k = digits.len() as i64;
+    let n = exp.parse::<i64>().unwrap_or(0) + 1;
+    if k <= n && n <= 21 {
+        format!("{digits}{}", "0".repeat((n - k) as usize))
+    } else if 0 < n && n <= 21 {
+        format!("{}.{}", &digits[..n as usize], &digits[n as usize..])
+    } else if -6 < n && n <= 0 {
+        format!("0.{}{digits}", "0".repeat((-n) as usize))
+    } else {
+        let e = n - 1;
+        let sign = if e >= 0 { '+' } else { '-' };
+        if k == 1 {
+            format!("{digits}e{sign}{}", e.abs())
+        } else {
+            format!("{}.{}e{sign}{}", &digits[..1], &digits[1..], e.abs())
+        }
+    }
+}
+
+/// `JSON.stringify(value, null, 2)` for a value `JSON.parse` made: numbers as JavaScript
+/// writes them, object keys in JavaScript's order.
+pub fn stringify_pretty(value: &serde_json::Value) -> String {
+    fn write(v: &serde_json::Value, level: usize, out: &mut String) {
+        use serde_json::Value;
+        let pad = |n: usize| "  ".repeat(n);
+        match v {
+            Value::Null => out.push_str("null"),
+            Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
+            Value::Number(n) => match n.as_f64().filter(|f| f.is_finite()) {
+                Some(f) => out.push_str(&number_to_string(f)),
+                None => out.push_str("null"),
+            },
+            Value::String(s) => out.push_str(&Value::String(s.clone()).to_string()),
+            Value::Array(items) if items.is_empty() => out.push_str("[]"),
+            Value::Array(items) => {
+                out.push_str("[\n");
+                for (i, item) in items.iter().enumerate() {
+                    if i > 0 {
+                        out.push_str(",\n");
+                    }
+                    out.push_str(&pad(level + 1));
+                    write(item, level + 1, out);
+                }
+                out.push('\n');
+                out.push_str(&pad(level));
+                out.push(']');
+            }
+            Value::Object(map) if map.is_empty() => out.push_str("{}"),
+            Value::Object(map) => {
+                out.push_str("{\n");
+                for (i, (key, item)) in property_order(map.clone()).iter().enumerate() {
+                    if i > 0 {
+                        out.push_str(",\n");
+                    }
+                    out.push_str(&pad(level + 1));
+                    out.push_str(&Value::String(key.clone()).to_string());
+                    out.push_str(": ");
+                    write(item, level + 1, out);
+                }
+                out.push('\n');
+                out.push_str(&pad(level));
+                out.push('}');
+            }
+        }
+    }
+    let mut out = String::new();
+    write(value, 0, &mut out);
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

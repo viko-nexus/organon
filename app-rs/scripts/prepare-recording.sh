@@ -65,6 +65,34 @@ printf '{"plugins": {"pa@mk": [{"installPath": "%s"}], "pb@mk": [{"installPath":
 printf -- '---\nname: analyst\ndescription: Changed by hand\ncolor: green\nmemory: local\n---\n\nA customized analyst.\n' > "$C/agents/analyst.md"
 printf -- '---\nlead line\nname: custom-a\ndescription: "Quoted: yes"\nskills:\n  - alpha\n  -Beta\n  - '"'"'plugin:one'"'"'\nmemory: "project"\nextra:\n  nested: 1\n---\n\nPersona line\n\n<!-- organon:skills -->\n## Skills\nold\n<!-- /organon:skills -->\n\nTail\n' > "$C/agents/custom-a.md"
 
+# Project config folders for wave 2b: a call points a project at one of them.
+K="$S/cfgfix"
+rm -rf "$K"
+mk() { mkdir -p "$K/$1/.organon"; printf '%s' "$3" > "$K/$1/.organon/$2"; }
+mk toml config.toml $'[terminals.dev]\nrun = "bun dev"\ndefault = true\ncwd = " web "\n\n[terminals.api]\nrun = ["bun api", "  "]\n\n[ports.web]\ndefault = 3000.0\n'
+mk toml config.local.toml $'[terminals.dev]\ndefault = false\n[terminals.api]\ndefault = true\n'
+mk toml-only config.toml $'[setup]\nrun = "bun install"\n'
+mk toml-syntax config.toml $'[terminals.dev\nrun = "x"\n'
+mk toml-schema config.toml $'[terminals.Dev]\nrun = "x"\ndefault = true\n'
+mk toml-date config.toml $'[terminals.dev]\nrun = 1979-05-27\n'
+mk toml-local-bad config.toml $'[terminals.dev]\nrun = "x"\ndefault = true\n'
+mk toml-local-bad config.local.toml $'oops = 1\n'
+mk v1 config.json '{"setup": ["bun i"], "run": ["bun dev"], "cwd": " app ", "extra": 1}'
+mk v1 config.local.json '{"run": {"before": ["echo before"], "after": ["echo after"]}, "setup": ["local setup"]}'
+mk v1-multi config.json '{"run": ["a", "b"], "teardown": ["t"]}'
+mk v1-bad-cwd config.json '{"run": ["x"], "cwd": "   "}'
+mk v1-bad-json config.json '{"run": ["x"],'
+mk v1-numbers config.json $'{"b": 1.0, "2": "two", "a": 1e21, "c": 0.000001, "d": [1, {"e": null}], "1": true}'
+mkdir -p "$K/scripts/.organon"
+printf 'echo setup\n' > "$K/scripts/.organon/setup.sh"; printf "echo run\n" > "$K/scripts/.organon/run.sh"
+mkdir -p "$K/scripts/.organon" && cp "$K/scripts/.organon/run.sh" "$K/scripts/.organon/it's.sh"
+mkdir -p "$K/empty" "$K/git-repo/.git/info" "$K/git-file"
+printf '# existing\n/.organon/other' > "$K/git-repo/.git/info/exclude"
+printf 'gitdir: /nowhere\n' > "$K/git-file/.git"
+mkdir -p "$K/override/.organon" "$S/home/.organon/projects$K/override"
+printf '{"run": ["from repo"]}' > "$K/override/.organon/config.json"
+printf '{"run": ["from user override"], "setup": ["s"]}' > "$S/home/.organon/projects$K/override/config.json"
+
 GIT_ENV=$("$(dirname "$0")/make-git-fixture.sh" "$S")
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.
 # One thread keeps it stable; both hosts read this file, so they still run rg the same way.
@@ -75,6 +103,6 @@ $GIT_ENV
 export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID
 export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
-export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home
+export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home CONFIG_FIXTURE=$K
 # The front door needs HOME=$S/home too, the same HOME as the original.
 ENV

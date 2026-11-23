@@ -20,7 +20,7 @@ regex = "1.13.2"
 reqwest = { version = "0.13.5", default-features = false, features = ["stream", "http2"] }
 rusqlite = { version = "0.43.0", features = ["bundled"] }
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = { version = "1.0.154", features = ["preserve_order"] }
+serde_json = { version = "1.0.154", features = ["preserve_order", "float_roundtrip"] }
 sha2 = "0.11.1"
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "process", "time", "sync", "signal", "net", "io-util"] }
 tokio-tungstenite = "0.30.0"

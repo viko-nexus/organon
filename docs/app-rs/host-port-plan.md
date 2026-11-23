@@ -443,7 +443,7 @@ What shapes the port:
 |---|---|---|
 | 2-0 | none: the write connection and the write harness | **Done 2026-11-23**, below. |
 | 2a | `settings`, in three parts: the `host_settings` row (`branchPrefix` get and set, `chatRetention`, `claudeInstructions`, `worktreeLocation`; **done 2026-11-23**, below), `agentConfigs` (7; **done 2026-11-23**, below), then `roles` (6) and `claudeRoles` (4; **done 2026-11-23**, below) | `roles` and `claudeRoles` also write files in the Claude config folder; recorded in a scratch `HOME`. |
-| 2b | `config`: `updateConfig`, `writeConfigFile`, `shouldShowSetupCard`, `getWorkspaceRunDefinition` | The config parser is checked against the original's on its own before the procedures move. |
+| 2b | `config`: `updateConfig`, `writeConfigFile`, `shouldShowSetupCard`, `getWorkspaceRunDefinition` | **Done 2026-11-23**, below. The config parser was checked against the original's on its own before the procedures moved. |
 | 2c | `filesystem` writes: `writeFile`, `createDirectory`, `createUniqueEntry`, `removeEmptyDirectory`, `removeFileIfUnchanged`, `deletePath`, `movePath`, `copyPath` | The riskiest: a wrong write loses data. Recorded on fixtures only, with the same lock folder and revision format. |
 | 2d | `attachments` upload, read, delete | The file extension comes from the same `mime-types` data the original uses. |
 
@@ -685,4 +685,46 @@ What shapes the port:
   - Rust answered 34; the other 10 are refused input and the `""` parent case.
 
   Every wave recorded fresh: 441 of 441 against both hosts.
+
+### 2b: the project config
+
+- **The parser first.** host-service reads `.organon/config.toml` with smol-toml 1.9.1, which
+  implements TOML 1.1 (`\e` and `\x` escapes, inline tables over several lines). Rust's TOML
+  crates follow other versions and give other messages, so
+  [project_config.rs](../../app-rs/crates/host/src/project_config.rs) follows smol-toml's
+  parser step by step, on UTF-16 units as JavaScript reads them. It is checked against
+  [project_config_vectors.json](../../app-rs/crates/host/tests/project_config_vectors.json),
+  written by [project-config-vectors.ts](../../app-rs/scripts/project-config-vectors.ts) from the
+  installed smol-toml and `shared/project-config`:
+  - 132 TOML documents: values, and for refused ones the message, line and column;
+  - 30 configs through the zod schema, each resolved for the local and the cloud environment;
+  - 3 configs with a personal `config.local.toml`;
+  - 9 v1 `config.json` conversions;
+  - 18 `JSON.stringify(_, null, 2)` outputs: numbers as JavaScript writes them (`1e+21`,
+    `0.000001`, `1e-7`), keys in JavaScript's order.
+
+  The script resolves smol-toml through the shared package, so it reads the version
+  host-service runs. Run it in a checkout whose `app/` has `node_modules`.
+- **Ported** ([config.rs](../../app-rs/crates/host/src/procedures/config.rs)):
+  `shouldShowSetupCard`, `getWorkspaceRunDefinition`, `updateConfig` and `writeConfigFile`,
+  with the v1 files (`config.json`, the user override in the app folder, `config.local.json`
+  and its before/after lists, the `<key>.sh` fallbacks).
+- **Left to the original:**
+  - a config the original refuses or that holds a date or time: its messages (smol-toml's,
+    zod's, `JSON.parse`'s) and its `null` answers come from it;
+  - a `__proto__` key: zod skips it in a record and reports it in a strict object;
+  - a JSON file serde cannot parse, which `JSON.parse` may read: before `updateConfig` would
+    overwrite it, and wherever v1 files are read;
+  - a write that fails, before anything is written in its place;
+  - a project id zod's `uuid()` refuses, a missing project, one without a repository path.
+  This last rule now also covers `getConfigContent` and `getConfigFiles` from wave 1d.
+- **serde_json** now parses floats exactly (`float_roundtrip`), so a number read and written
+  back by `updateConfig` keeps its value.
+- **Results.** [wave2b.calls.jsonl](../../app-rs/cases/wave2b.calls.jsonl), 56 calls on 15 config
+  folders that prepare-recording.sh builds (TOML, TOML with a personal file, broken TOML, v1 JSON
+  with overlays and odd numbers, `.sh` fallbacks, a user override, git folders for the local
+  file's exclude entry):
+  - recorded twice with no noise;
+  - 56 of 56 against the original and against the front door;
+  - Rust answered 36. The other 20 are the cases above.
 

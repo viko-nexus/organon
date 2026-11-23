@@ -1,0 +1,3064 @@
+{
+	"toml": [
+		{
+			"text": "",
+			"ok": {
+				"table": []
+			}
+		},
+		{
+			"text": "﻿a = 1",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"number": "1"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "# only a comment\n",
+			"ok": {
+				"table": []
+			}
+		},
+		{
+			"text": "a = 1\r\nb = 2\r\n",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"number": "1"
+						}
+					],
+					[
+						"b",
+						{
+							"number": "2"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = 1\rb = 2",
+			"error": "Invalid TOML document: each key-value declaration must be followed by an end-of-line",
+			"line": 1,
+			"column": 6
+		},
+		{
+			"text": "a = \"x\" # trailing",
+			"ok": {
+				"table": [
+					[
+						"a",
+						"x"
+					]
+				]
+			}
+		},
+		{
+			"text": "a = 1 b = 2",
+			"error": "Invalid TOML document: each key-value declaration must be followed by an end-of-line",
+			"line": 1,
+			"column": 7
+		},
+		{
+			"text": "a=1\nb =2\nc= 3",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"number": "1"
+						}
+					],
+					[
+						"b",
+						{
+							"number": "2"
+						}
+					],
+					[
+						"c",
+						{
+							"number": "3"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = \"tab\there\"",
+			"ok": {
+				"table": [
+					[
+						"a",
+						"tab\there"
+					]
+				]
+			}
+		},
+		{
+			"text": "a = \"ctl\u0001\"",
+			"error": "Invalid TOML document: control characters are not allowed in strings",
+			"line": 1,
+			"column": 9
+		},
+		{
+			"text": "# ctl \u0001\n",
+			"error": "Invalid TOML document: control characters are not allowed in comments",
+			"line": 1,
+			"column": 7
+		},
+		{
+			"text": "a = \"del\"",
+			"error": "Invalid TOML document: control characters are not allowed in strings",
+			"line": 1,
+			"column": 9
+		},
+		{
+			"text": "a = \"\\b\\t\\n\\f\\r\\\"\\\\\\e\\x41\\u00e9\\U0001F600\"",
+			"ok": {
+				"table": [
+					[
+						"a",
+						"\b\t\n\f\r\"\\\u001bAé😀"
+					]
+				]
+			}
+		},
+		{
+			"text": "a = \"\\uD800\"",
+			"error": "Invalid TOML document: invalid unicode escape",
+			"line": 1,
+			"column": 6
+		},
+		{
+			"text": "a = \"\\u00G0\"",
+			"error": "Invalid TOML document: invalid non-hex character in unicode escape",
+			"line": 1,
+			"column": 10
+		},
+		{
+			"text": "a = \"\\q\"",
+			"error": "Invalid TOML document: unrecognised escape sequence",
+			"line": 1,
+			"column": 7
+		},
+		{
+			"text": "a = \"\\x4\"",
+			"error": "Invalid TOML document: invalid non-hex character in unicode escape",
+			"line": 1,
+			"column": 9
+		},
+		{
+			"text": "a = 'literal \\n kept'",
+			"ok": {
+				"table": [
+					[
+						"a",
+						"literal \\n kept"
+					]
+				]
+			}
+		},
+		{
+			"text": "a = \"\"\"\nfirst\nsecond\"\"\"",
+			"ok": {
+				"table": [
+					[
+						"a",
+						"first\nsecond"
+					]
+				]
+			}
+		},
+		{
+			"text": "a = \"\"\"\r\nfirst\r\n\"\"\"",
+			"ok": {
+				"table": [
+					[
+						"a",
+						"first\r\n"
+					]
+				]
+			}
+		},
+		{
+			"text": "a = \"\"\"one \\\n    two \\\n\n   three\"\"\"",
+			"ok": {
+				"table": [
+					[
+						"a",
+						"one two three"
+					]
+				]
+			}
+		},
+		{
+			"text": "a = \"\"\"trailing \\   x\"\"\"",
+			"error": "Invalid TOML document: invalid escape: only line-ending whitespace may be escaped",
+			"line": 1,
+			"column": 17
+		},
+		{
+			"text": "a = \"\"\"quotes \"\"inside\"\" ok\"\"\"\"\"",
+			"ok": {
+				"table": [
+					[
+						"a",
+						"quotes \"\"inside\"\" ok\"\""
+					]
+				]
+			}
+		},
+		{
+			"text": "a = '''\nliteral\n''''",
+			"ok": {
+				"table": [
+					[
+						"a",
+						"literal\n'"
+					]
+				]
+			}
+		},
+		{
+			"text": "a = \"\"\"\u0001\"\"\"",
+			"error": "Invalid TOML document: control characters are not allowed in strings",
+			"line": 1,
+			"column": 8
+		},
+		{
+			"text": "a = \"unfinished",
+			"error": "Invalid TOML document: unfinished string",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "a = \"\"\"unfinished",
+			"error": "Invalid TOML document: unfinished string",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "\"quoted key\" = 1",
+			"ok": {
+				"table": [
+					[
+						"quoted key",
+						{
+							"number": "1"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "'literal key' = 2",
+			"ok": {
+				"table": [
+					[
+						"literal key",
+						{
+							"number": "2"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "\"\" = 3",
+			"ok": {
+				"table": [
+					[
+						"",
+						{
+							"number": "3"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a.\"b c\".d = 4",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"table": [
+								[
+									"b c",
+									{
+										"table": [
+											[
+												"d",
+												{
+													"number": "4"
+												}
+											]
+										]
+									}
+								]
+							]
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a . b . c = 5",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"table": [
+								[
+									"b",
+									{
+										"table": [
+											[
+												"c",
+												{
+													"number": "5"
+												}
+											]
+										]
+									}
+								]
+							]
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a.b = 1\na.c = 2",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"table": [
+								[
+									"b",
+									{
+										"number": "1"
+									}
+								],
+								[
+									"c",
+									{
+										"number": "2"
+									}
+								]
+							]
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a.b = 1\na = 2",
+			"error": "Invalid TOML document: trying to redefine an already defined table or value",
+			"line": 2,
+			"column": 1
+		},
+		{
+			"text": "a = 1\na = 2",
+			"error": "Invalid TOML document: trying to redefine an already defined table or value",
+			"line": 2,
+			"column": 1
+		},
+		{
+			"text": "a = 1\na.b = 2",
+			"error": "Invalid TOML document: trying to redefine an already defined table or value",
+			"line": 2,
+			"column": 1
+		},
+		{
+			"text": "café = 1",
+			"error": "Invalid TOML document: illegal character in key",
+			"line": 1,
+			"column": 4
+		},
+		{
+			"text": "a-b_c = 1",
+			"ok": {
+				"table": [
+					[
+						"a-b_c",
+						{
+							"number": "1"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "1234 = 'numeric key'",
+			"ok": {
+				"table": [
+					[
+						"1234",
+						"numeric key"
+					]
+				]
+			}
+		},
+		{
+			"text": "a. = 1",
+			"error": "Invalid TOML document: unexpected end of key",
+			"line": 1,
+			"column": 4
+		},
+		{
+			"text": ".a = 1",
+			"error": "Invalid TOML document: illegal empty bare key",
+			"line": 1,
+			"column": 1
+		},
+		{
+			"text": "a..b = 1",
+			"error": "Invalid TOML document: illegal empty bare key",
+			"line": 1,
+			"column": 3
+		},
+		{
+			"text": "\"\"\"a\"\"\" = 1",
+			"error": "Invalid TOML document: illegal quoted key: multiline strings are not allowed",
+			"line": 1,
+			"column": 1
+		},
+		{
+			"text": "= 1",
+			"error": "Invalid TOML document: unexpected end of key",
+			"line": 1,
+			"column": 1
+		},
+		{
+			"text": "a",
+			"error": "Invalid TOML document: incomplete key-value: cannot find end of key",
+			"line": 1,
+			"column": 1
+		},
+		{
+			"text": "a =",
+			"error": "Invalid TOML document: invalid value",
+			"line": 1,
+			"column": 4
+		},
+		{
+			"text": "a = # nothing",
+			"error": "Invalid TOML document: invalid value",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "[t]\na = 1\n[t.u]\nb = 2",
+			"ok": {
+				"table": [
+					[
+						"t",
+						{
+							"table": [
+								[
+									"a",
+									{
+										"number": "1"
+									}
+								],
+								[
+									"u",
+									{
+										"table": [
+											[
+												"b",
+												{
+													"number": "2"
+												}
+											]
+										]
+									}
+								]
+							]
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "[t]\n[t]",
+			"error": "Invalid TOML document: trying to redefine an already defined table or value",
+			"line": 2,
+			"column": 2
+		},
+		{
+			"text": "[t.u]\n[t]\n",
+			"ok": {
+				"table": [
+					[
+						"t",
+						{
+							"table": [
+								[
+									"u",
+									{
+										"table": []
+									}
+								]
+							]
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "[t.u]\n[t]\n[t]",
+			"error": "Invalid TOML document: trying to redefine an already defined table or value",
+			"line": 3,
+			"column": 2
+		},
+		{
+			"text": "[ t . u ]\nx = 1",
+			"ok": {
+				"table": [
+					[
+						"t",
+						{
+							"table": [
+								[
+									"u",
+									{
+										"table": [
+											[
+												"x",
+												{
+													"number": "1"
+												}
+											]
+										]
+									}
+								]
+							]
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "[t]\nu.v = 1\n[t.u]",
+			"error": "Invalid TOML document: trying to redefine an already defined table or value",
+			"line": 3,
+			"column": 2
+		},
+		{
+			"text": "[t]\nu.v = 1\n[t.u.w]",
+			"ok": {
+				"table": [
+					[
+						"t",
+						{
+							"table": [
+								[
+									"u",
+									{
+										"table": [
+											[
+												"v",
+												{
+													"number": "1"
+												}
+											],
+											[
+												"w",
+												{
+													"table": []
+												}
+											]
+										]
+									}
+								]
+							]
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a.b.c = 1\n[a]",
+			"error": "Invalid TOML document: trying to redefine an already defined table or value",
+			"line": 2,
+			"column": 2
+		},
+		{
+			"text": "a.b.c = 1\n[a.b]",
+			"error": "Invalid TOML document: trying to redefine an already defined table or value",
+			"line": 2,
+			"column": 2
+		},
+		{
+			"text": "a.b.c = 1\n[a.x]",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"table": [
+								[
+									"b",
+									{
+										"table": [
+											[
+												"c",
+												{
+													"number": "1"
+												}
+											]
+										]
+									}
+								],
+								[
+									"x",
+									{
+										"table": []
+									}
+								]
+							]
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = {}\n[a]",
+			"error": "Invalid TOML document: trying to redefine an already defined table or value",
+			"line": 2,
+			"column": 2
+		},
+		{
+			"text": "a = {}\n[a.b]",
+			"error": "Invalid TOML document: trying to redefine an already defined table or value",
+			"line": 2,
+			"column": 2
+		},
+		{
+			"text": "[[arr]]\nx = 1\n[[arr]]\nx = 2\n[arr.sub]\ny = 3",
+			"ok": {
+				"table": [
+					[
+						"arr",
+						[
+							{
+								"table": [
+									[
+										"x",
+										{
+											"number": "1"
+										}
+									]
+								]
+							},
+							{
+								"table": [
+									[
+										"x",
+										{
+											"number": "2"
+										}
+									],
+									[
+										"sub",
+										{
+											"table": [
+												[
+													"y",
+													{
+														"number": "3"
+													}
+												]
+											]
+										}
+									]
+								]
+							}
+						]
+					]
+				]
+			}
+		},
+		{
+			"text": "[[arr]]\n[arr]",
+			"error": "Invalid TOML document: trying to redefine an already defined table or value",
+			"line": 2,
+			"column": 2
+		},
+		{
+			"text": "[arr]\n[[arr]]",
+			"error": "Invalid TOML document: trying to redefine an already defined table or value",
+			"line": 2,
+			"column": 3
+		},
+		{
+			"text": "arr = []\n[[arr]]",
+			"error": "Invalid TOML document: trying to redefine an already defined table or value",
+			"line": 2,
+			"column": 3
+		},
+		{
+			"text": "[[a.b]]\n[a]\nc = 1",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"table": [
+								[
+									"b",
+									[
+										{
+											"table": []
+										}
+									]
+								],
+								[
+									"c",
+									{
+										"number": "1"
+									}
+								]
+							]
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "[[a.b]]\n[[a]]",
+			"error": "Invalid TOML document: trying to redefine an already defined table or value",
+			"line": 2,
+			"column": 3
+		},
+		{
+			"text": "[[a]\n",
+			"error": "Invalid TOML document: expected end of table array declaration",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "[a]]",
+			"error": "Invalid TOML document: each key-value declaration must be followed by an end-of-line",
+			"line": 1,
+			"column": 4
+		},
+		{
+			"text": "[]",
+			"error": "Invalid TOML document: unexpected end of key",
+			"line": 1,
+			"column": 2
+		},
+		{
+			"text": "[a",
+			"error": "Invalid TOML document: incomplete key-value: cannot find end of key",
+			"line": 1,
+			"column": 2
+		},
+		{
+			"text": "t = { a = 1, b.c = 2, 'd' = \"x\" }",
+			"ok": {
+				"table": [
+					[
+						"t",
+						{
+							"table": [
+								[
+									"a",
+									{
+										"number": "1"
+									}
+								],
+								[
+									"b",
+									{
+										"table": [
+											[
+												"c",
+												{
+													"number": "2"
+												}
+											]
+										]
+									}
+								],
+								[
+									"d",
+									"x"
+								]
+							]
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "t = { a = 1, }",
+			"ok": {
+				"table": [
+					[
+						"t",
+						{
+							"table": [
+								[
+									"a",
+									{
+										"number": "1"
+									}
+								]
+							]
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "t = {\n  a = 1,\n  b = 2\n}",
+			"ok": {
+				"table": [
+					[
+						"t",
+						{
+							"table": [
+								[
+									"a",
+									{
+										"number": "1"
+									}
+								],
+								[
+									"b",
+									{
+										"number": "2"
+									}
+								]
+							]
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "t = { a = 1 b = 2 }",
+			"error": "Invalid TOML document: expected comma or end of structure",
+			"line": 1,
+			"column": 13
+		},
+		{
+			"text": "t = { a = 1, a = 2 }",
+			"error": "Invalid TOML document: trying to redefine an already defined value",
+			"line": 1,
+			"column": 14
+		},
+		{
+			"text": "t = { a.b = 1, a.c = 2 }",
+			"ok": {
+				"table": [
+					[
+						"t",
+						{
+							"table": [
+								[
+									"a",
+									{
+										"table": [
+											[
+												"b",
+												{
+													"number": "1"
+												}
+											],
+											[
+												"c",
+												{
+													"number": "2"
+												}
+											]
+										]
+									}
+								]
+							]
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "t = { a = {b = 1}, a.c = 2 }",
+			"error": "Invalid TOML document: trying to redefine an already defined value",
+			"line": 1,
+			"column": 20
+		},
+		{
+			"text": "t = { a = [1], a.b = 2 }",
+			"error": "Invalid TOML document: trying to redefine an already defined value",
+			"line": 1,
+			"column": 16
+		},
+		{
+			"text": "t = { a = 1, a.b = 2 }",
+			"error": "Invalid TOML document: trying to redefine an already defined value",
+			"line": 1,
+			"column": 14
+		},
+		{
+			"text": "t = { a = 1",
+			"error": "Invalid TOML document: expected comma or end of structure",
+			"line": 1,
+			"column": 12
+		},
+		{
+			"text": "t = { # comment\n a = 1 }",
+			"ok": {
+				"table": [
+					[
+						"t",
+						{
+							"table": [
+								[
+									"a",
+									{
+										"number": "1"
+									}
+								]
+							]
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = [1, 2, 3]",
+			"ok": {
+				"table": [
+					[
+						"a",
+						[
+							{
+								"number": "1"
+							},
+							{
+								"number": "2"
+							},
+							{
+								"number": "3"
+							}
+						]
+					]
+				]
+			}
+		},
+		{
+			"text": "a = [\n  1,\n  2, # c\n]",
+			"ok": {
+				"table": [
+					[
+						"a",
+						[
+							{
+								"number": "1"
+							},
+							{
+								"number": "2"
+							}
+						]
+					]
+				]
+			}
+		},
+		{
+			"text": "a = [1 2]",
+			"error": "Invalid TOML document: expected comma or end of structure",
+			"line": 1,
+			"column": 8
+		},
+		{
+			"text": "a = [1,,2]",
+			"error": "Invalid TOML document: invalid value",
+			"line": 1,
+			"column": 8
+		},
+		{
+			"text": "a = [,]",
+			"error": "Invalid TOML document: invalid value",
+			"line": 1,
+			"column": 6
+		},
+		{
+			"text": "a = [[1, 2], ['x'], [{ b = true }]]",
+			"ok": {
+				"table": [
+					[
+						"a",
+						[
+							[
+								{
+									"number": "1"
+								},
+								{
+									"number": "2"
+								}
+							],
+							[
+								"x"
+							],
+							[
+								{
+									"table": [
+										[
+											"b",
+											true
+										]
+									]
+								}
+							]
+						]
+					]
+				]
+			}
+		},
+		{
+			"text": "a = [1, 'mixed', 2.5, true]",
+			"ok": {
+				"table": [
+					[
+						"a",
+						[
+							{
+								"number": "1"
+							},
+							"mixed",
+							{
+								"number": "2.5"
+							},
+							true
+						]
+					]
+				]
+			}
+		},
+		{
+			"text": "a = [1",
+			"error": "Invalid TOML document: expected comma or end of structure",
+			"line": 1,
+			"column": 7
+		},
+		{
+			"text": "a = [[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]",
+			"ok": {
+				"table": [
+					[
+						"a",
+						[
+							[
+								[
+									[
+										[
+											[
+												[
+													[
+														[
+															[
+																[
+																	[
+																		[
+																			[
+																				[
+																					[
+																						[
+																							[
+																								[
+																									[
+																										[]
+																									]
+																								]
+																							]
+																						]
+																					]
+																				]
+																			]
+																		]
+																	]
+																]
+															]
+														]
+													]
+												]
+											]
+										]
+									]
+								]
+							]
+						]
+					]
+				]
+			}
+		},
+		{
+			"text": "a = 0\nb = +0\nc = -0\nd = 7\ne = -7\nf = +7",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"number": "0"
+						}
+					],
+					[
+						"b",
+						{
+							"number": "0"
+						}
+					],
+					[
+						"c",
+						{
+							"number": "0"
+						}
+					],
+					[
+						"d",
+						{
+							"number": "7"
+						}
+					],
+					[
+						"e",
+						{
+							"number": "-7"
+						}
+					],
+					[
+						"f",
+						{
+							"number": "7"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = 1_000\nb = 1__000",
+			"error": "Invalid TOML document: illegal underscore",
+			"line": 2,
+			"column": 7
+		},
+		{
+			"text": "a = _1",
+			"error": "Invalid TOML document: invalid value",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "a = 1_",
+			"error": "Invalid TOML document: unfinished numeric value",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "a = 01",
+			"error": "Invalid TOML document: illegal leading zero",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "a = 0x_1",
+			"error": "Invalid TOML document: illegal underscore",
+			"line": 1,
+			"column": 7
+		},
+		{
+			"text": "a = 0xDEAD_beef\nb = 0o755\nc = 0b1101",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"number": "3735928559"
+						}
+					],
+					[
+						"b",
+						{
+							"number": "493"
+						}
+					],
+					[
+						"c",
+						{
+							"number": "13"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = 0xG",
+			"error": "Invalid TOML document: illegal character in numeric literal",
+			"line": 1,
+			"column": 7
+		},
+		{
+			"text": "a = -0x1",
+			"error": "Invalid TOML document: illegal leading zero",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "a = 9007199254740991",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"number": "9007199254740991"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = 9007199254740992",
+			"error": "Invalid TOML document: integer value cannot be represented losslessly",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "a = -9007199254740991",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"number": "-9007199254740991"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = 0x1FFFFFFFFFFFFF",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"number": "9007199254740991"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = 0x20000000000000",
+			"error": "Invalid TOML document: integer value cannot be represented losslessly",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "a = 3.14\nb = -0.01\nc = 5e+22\nd = 1e06\ne = -2E-2\nf = 6.626e-34\ng = 224_617.445_991",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"number": "3.14"
+						}
+					],
+					[
+						"b",
+						{
+							"number": "-0.01"
+						}
+					],
+					[
+						"c",
+						{
+							"number": "5e+22"
+						}
+					],
+					[
+						"d",
+						{
+							"number": "1000000"
+						}
+					],
+					[
+						"e",
+						{
+							"number": "-0.02"
+						}
+					],
+					[
+						"f",
+						{
+							"number": "6.626e-34"
+						}
+					],
+					[
+						"g",
+						{
+							"number": "224617.445991"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = 1.\n",
+			"error": "Invalid TOML document: unfinished numeric value",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "a = .5",
+			"error": "Invalid TOML document: invalid value",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "a = 1e",
+			"error": "Invalid TOML document: unfinished numeric value",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "a = 1.e5",
+			"error": "Invalid TOML document: illegal character in numeric literal",
+			"line": 1,
+			"column": 7
+		},
+		{
+			"text": "a = 1e5.5",
+			"error": "Invalid TOML document: illegal character in numeric literal",
+			"line": 1,
+			"column": 8
+		},
+		{
+			"text": "a = 1_.5",
+			"error": "Invalid TOML document: illegal character in numeric literal",
+			"line": 1,
+			"column": 7
+		},
+		{
+			"text": "a = 3000.0",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"number": "3000"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = 1e400",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"number": "Infinity"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = -0.0",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"number": "-0"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = inf\nb = +inf\nc = -inf\nd = nan\ne = +nan",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"number": "Infinity"
+						}
+					],
+					[
+						"b",
+						{
+							"number": "Infinity"
+						}
+					],
+					[
+						"c",
+						{
+							"number": "-Infinity"
+						}
+					],
+					[
+						"d",
+						{
+							"number": "NaN"
+						}
+					],
+					[
+						"e",
+						{
+							"number": "NaN"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = infinity",
+			"error": "Invalid TOML document: each key-value declaration must be followed by an end-of-line",
+			"line": 1,
+			"column": 8
+		},
+		{
+			"text": "a = true\nb = false",
+			"ok": {
+				"table": [
+					[
+						"a",
+						true
+					],
+					[
+						"b",
+						false
+					]
+				]
+			}
+		},
+		{
+			"text": "a = truee",
+			"error": "Invalid TOML document: each key-value declaration must be followed by an end-of-line",
+			"line": 1,
+			"column": 9
+		},
+		{
+			"text": "a = TRUE",
+			"error": "Invalid TOML document: invalid value",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "a = 1979-05-27T07:32:00Z",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"date": "1979-05-27T07:32:00.000Z"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = 1979-05-27 07:32:00",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"date": "1979-05-27T07:32:00.000"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = 1979-05-27",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"date": "1979-05-27"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = 07:32:00",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"date": "07:32:00.000"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = 07:32",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"date": "07:32:00.000"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = 1979-13-27",
+			"error": "Invalid TOML document: invalid date",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "a = 25:00:00",
+			"error": "Invalid TOML document: invalid date",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "a = 12345-01-01",
+			"error": "Invalid TOML document: illegal character in numeric literal",
+			"line": 1,
+			"column": 10
+		},
+		{
+			"text": "key = 'value'\n\n\n[table]\n\n\nother = 2\n",
+			"ok": {
+				"table": [
+					[
+						"key",
+						"value"
+					],
+					[
+						"table",
+						{
+							"table": [
+								[
+									"other",
+									{
+										"number": "2"
+									}
+								]
+							]
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "a = 1\n\t# indented comment\n  b = 2",
+			"ok": {
+				"table": [
+					[
+						"a",
+						{
+							"number": "1"
+						}
+					],
+					[
+						"b",
+						{
+							"number": "2"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "[t] # comment\na = 1",
+			"ok": {
+				"table": [
+					[
+						"t",
+						{
+							"table": [
+								[
+									"a",
+									{
+										"number": "1"
+									}
+								]
+							]
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "[t] a = 1",
+			"error": "Invalid TOML document: each key-value declaration must be followed by an end-of-line",
+			"line": 1,
+			"column": 5
+		},
+		{
+			"text": "__proto__ = 1\nconstructor = 2",
+			"ok": {
+				"table": [
+					[
+						"__proto__",
+						{
+							"number": "1"
+						}
+					],
+					[
+						"constructor",
+						{
+							"number": "2"
+						}
+					]
+				]
+			}
+		},
+		{
+			"text": "[__proto__]\na = 1",
+			"ok": {
+				"table": [
+					[
+						"__proto__",
+						{
+							"table": [
+								[
+									"a",
+									{
+										"number": "1"
+									}
+								]
+							]
+						}
+					]
+				]
+			}
+		}
+	],
+	"configs": [
+		{
+			"text": "",
+			"ok": {},
+			"resolved": {
+				"local": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [],
+						"ports": []
+					},
+					"defaultTerminal": null
+				},
+				"cloud": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [],
+						"ports": []
+					},
+					"defaultTerminal": null
+				}
+			}
+		},
+		{
+			"text": "[setup]\nrun = \"bun install\"",
+			"ok": {
+				"setup": {
+					"run": "bun install"
+				}
+			},
+			"resolved": {
+				"local": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": [
+								"bun install"
+							]
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [],
+						"ports": []
+					},
+					"defaultTerminal": null
+				},
+				"cloud": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": [
+								"bun install"
+							]
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [],
+						"ports": []
+					},
+					"defaultTerminal": null
+				}
+			}
+		},
+		{
+			"text": "[setup]\nrun = [\"a\", \"b\", \"  \"]\ncwd = \"  sub  \"\n[setup.cloud]\nrun = []\n[setup.local]\ncwd = \"local\"",
+			"ok": {
+				"setup": {
+					"run": [
+						"a",
+						"b",
+						"  "
+					],
+					"cwd": "sub",
+					"cloud": {
+						"run": []
+					},
+					"local": {
+						"cwd": "local"
+					}
+				}
+			},
+			"resolved": {
+				"local": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": [
+								"a",
+								"b"
+							],
+							"cwd": "local"
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [],
+						"ports": []
+					},
+					"defaultTerminal": null
+				},
+				"cloud": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": [],
+							"cwd": "sub"
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [],
+						"ports": []
+					},
+					"defaultTerminal": null
+				}
+			}
+		},
+		{
+			"text": "[install]\nrun = \"i\"\n[archive]\nrun = [\"x\"]",
+			"ok": {
+				"install": {
+					"run": "i"
+				},
+				"archive": {
+					"run": [
+						"x"
+					]
+				}
+			},
+			"resolved": {
+				"local": {
+					"resolved": {
+						"install": {
+							"commands": [
+								"i"
+							]
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": [
+								"x"
+							]
+						},
+						"terminals": [],
+						"ports": []
+					},
+					"defaultTerminal": null
+				},
+				"cloud": {
+					"resolved": {
+						"install": {
+							"commands": [
+								"i"
+							]
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": [
+								"x"
+							]
+						},
+						"terminals": [],
+						"ports": []
+					},
+					"defaultTerminal": null
+				}
+			}
+		},
+		{
+			"text": "[terminals.dev]\nrun = \"bun dev\"\ndefault = true\n[terminals.web]\nrun = [\"a\", \"b\"]\ndefault = true",
+			"ok": {
+				"terminals": {
+					"dev": {
+						"run": "bun dev",
+						"default": true
+					},
+					"web": {
+						"run": [
+							"a",
+							"b"
+						],
+						"default": true
+					}
+				}
+			},
+			"resolved": {
+				"local": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [
+							{
+								"name": "dev",
+								"commands": [
+									"bun dev"
+								],
+								"default": true
+							},
+							{
+								"name": "web",
+								"commands": [
+									"a",
+									"b"
+								],
+								"default": true
+							}
+						],
+						"ports": []
+					},
+					"defaultTerminal": {
+						"name": "dev",
+						"commands": [
+							"bun dev"
+						],
+						"default": true
+					}
+				},
+				"cloud": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [
+							{
+								"name": "dev",
+								"commands": [
+									"bun dev"
+								],
+								"default": true
+							},
+							{
+								"name": "web",
+								"commands": [
+									"a",
+									"b"
+								],
+								"default": true
+							}
+						],
+						"ports": []
+					},
+					"defaultTerminal": {
+						"name": "dev",
+						"commands": [
+							"bun dev"
+						],
+						"default": true
+					}
+				}
+			}
+		},
+		{
+			"text": "[terminals.dev]\nrun = \"bun dev\"\ndefault = true\n[terminals.dev.cloud]\ndefault = false",
+			"ok": {
+				"terminals": {
+					"dev": {
+						"run": "bun dev",
+						"default": true,
+						"cloud": {
+							"default": false
+						}
+					}
+				}
+			},
+			"resolved": {
+				"local": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [
+							{
+								"name": "dev",
+								"commands": [
+									"bun dev"
+								],
+								"default": true
+							}
+						],
+						"ports": []
+					},
+					"defaultTerminal": {
+						"name": "dev",
+						"commands": [
+							"bun dev"
+						],
+						"default": true
+					}
+				},
+				"cloud": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [
+							{
+								"name": "dev",
+								"commands": [
+									"bun dev"
+								],
+								"default": false
+							}
+						],
+						"ports": []
+					},
+					"defaultTerminal": null
+				}
+			}
+		},
+		{
+			"text": "[terminals.dev]\nrun = \"\"\ndefault = true\n[terminals.api]\nrun = \"x\"\ndefault = true\ncwd = \" api \"",
+			"ok": {
+				"terminals": {
+					"dev": {
+						"run": "",
+						"default": true
+					},
+					"api": {
+						"run": "x",
+						"default": true,
+						"cwd": "api"
+					}
+				}
+			},
+			"resolved": {
+				"local": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [
+							{
+								"name": "dev",
+								"commands": [],
+								"default": true
+							},
+							{
+								"name": "api",
+								"commands": [
+									"x"
+								],
+								"default": true,
+								"cwd": "api"
+							}
+						],
+						"ports": []
+					},
+					"defaultTerminal": {
+						"name": "api",
+						"commands": [
+							"x"
+						],
+						"default": true,
+						"cwd": "api"
+					}
+				},
+				"cloud": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [
+							{
+								"name": "dev",
+								"commands": [],
+								"default": true
+							},
+							{
+								"name": "api",
+								"commands": [
+									"x"
+								],
+								"default": true,
+								"cwd": "api"
+							}
+						],
+						"ports": []
+					},
+					"defaultTerminal": {
+						"name": "api",
+						"commands": [
+							"x"
+						],
+						"default": true,
+						"cwd": "api"
+					}
+				}
+			}
+		},
+		{
+			"text": "[ports.web]\ndefault = 3000\nlabel = 'Web'\npreview = true\n[ports.api]\ndefault = 3000.0",
+			"ok": {
+				"ports": {
+					"web": {
+						"default": 3000,
+						"label": "Web",
+						"preview": true
+					},
+					"api": {
+						"default": 3000
+					}
+				}
+			},
+			"resolved": {
+				"local": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [],
+						"ports": [
+							{
+								"name": "web",
+								"default": 3000,
+								"label": "Web",
+								"preview": true
+							},
+							{
+								"name": "api",
+								"default": 3000,
+								"label": "api",
+								"preview": false
+							}
+						]
+					},
+					"defaultTerminal": null
+				},
+				"cloud": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [],
+						"ports": [
+							{
+								"name": "web",
+								"default": 3000,
+								"label": "Web",
+								"preview": true
+							},
+							{
+								"name": "api",
+								"default": 3000,
+								"label": "api",
+								"preview": false
+							}
+						]
+					},
+					"defaultTerminal": null
+				}
+			}
+		},
+		{
+			"text": "[ports.web]\ndefault = 0",
+			"errors": [
+				{
+					"message": "ports.web.default: Too small: expected number to be >=1",
+					"line": 2
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "[ports.web]\ndefault = 65536",
+			"errors": [
+				{
+					"message": "ports.web.default: Too big: expected number to be <=65535",
+					"line": 2
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "[ports.web]\ndefault = 3000.5",
+			"errors": [
+				{
+					"message": "ports.web.default: Invalid input: expected int, received number",
+					"line": 2
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "[ports.web]\ndefault = inf",
+			"errors": [
+				{
+					"message": "ports.web.default: Invalid input: expected number, received Infinity",
+					"line": 2
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "[ports.web]\nlabel = 'no default'",
+			"errors": [
+				{
+					"message": "ports.web.default: Invalid input: expected number, received undefined",
+					"line": 1
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "[ports.Web]\ndefault = 1",
+			"errors": [
+				{
+					"message": "ports.Web: Names use lowercase letters, digits and underscores, and start with a letter",
+					"line": 1
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "[terminals.1dev]\nrun = 'x'",
+			"errors": [
+				{
+					"message": "terminals.1dev: Names use lowercase letters, digits and underscores, and start with a letter",
+					"line": 1
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "[terminals.dev]\nrun = 5",
+			"errors": [
+				{
+					"message": "terminals.dev.run: Invalid input",
+					"line": 2
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "[terminals.dev]\nrun = ['a', 1]",
+			"errors": [
+				{
+					"message": "terminals.dev.run: Invalid input",
+					"line": 2
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "[terminals.dev]\ndefault = 'yes'",
+			"errors": [
+				{
+					"message": "terminals.dev.default: Invalid input: expected boolean, received string",
+					"line": 2
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "[terminals.dev]\ncwd = '   '",
+			"errors": [
+				{
+					"message": "terminals.dev.cwd: Too small: expected string to have >=1 characters",
+					"line": 2
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "[terminals.dev]\nunknown = 1",
+			"errors": [
+				{
+					"message": "terminals.dev.unknown: unknown key unknown",
+					"line": 2
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "[terminals.dev.local]\ndefault = true\nrun = 'l'\n[terminals.dev.local.deeper]\nx = 1",
+			"errors": [
+				{
+					"message": "terminals.dev.local.deeper: unknown key deeper",
+					"line": 4
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "unknown = 1",
+			"errors": [
+				{
+					"message": "unknown: unknown key unknown"
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "[setup]\nrun = 1979-05-27",
+			"errors": [
+				{
+					"message": "setup.run: Invalid input",
+					"line": 2
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "setup = 'not a table'",
+			"errors": [
+				{
+					"message": "setup: Invalid input: expected object, received string"
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "terminals = []",
+			"errors": [
+				{
+					"message": "terminals: Invalid input: expected record, received array"
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "[setup.cloud]\ncloud = {}",
+			"errors": [
+				{
+					"message": "setup.cloud.cloud: unknown key cloud",
+					"line": 2
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "[ports.p0]\ndefault = 3000\npreview = true\n[ports.p1]\ndefault = 3001\npreview = true\n[ports.p2]\ndefault = 3002\npreview = true\n[ports.p3]\ndefault = 3003\npreview = true\n[ports.p4]\ndefault = 3004\npreview = true\n[ports.p5]\ndefault = 3005\npreview = true\n[ports.p6]\ndefault = 3006\npreview = true\n[ports.p7]\ndefault = 3007\npreview = true\n[ports.p8]\ndefault = 3008\npreview = true\n[ports.p9]\ndefault = 3009\npreview = true\n[ports.p10]\ndefault = 3010\npreview = true\n[ports.p11]\ndefault = 3011\npreview = true\n[ports.p12]\ndefault = 3012\npreview = true\n[ports.p13]\ndefault = 3013\npreview = true",
+			"errors": [
+				{
+					"message": "ports: At most 13 ports can have preview = true"
+				}
+			],
+			"resolved": null
+		},
+		{
+			"text": "[ports.p0]\ndefault = 3000\npreview = true\n[ports.p1]\ndefault = 3001\npreview = true\n[ports.p2]\ndefault = 3002\npreview = true\n[ports.p3]\ndefault = 3003\npreview = true\n[ports.p4]\ndefault = 3004\npreview = true\n[ports.p5]\ndefault = 3005\npreview = true\n[ports.p6]\ndefault = 3006\npreview = true\n[ports.p7]\ndefault = 3007\npreview = true\n[ports.p8]\ndefault = 3008\npreview = true\n[ports.p9]\ndefault = 3009\npreview = true\n[ports.p10]\ndefault = 3010\npreview = true\n[ports.p11]\ndefault = 3011\npreview = true\n[ports.p12]\ndefault = 3012\npreview = true",
+			"ok": {
+				"ports": {
+					"p0": {
+						"default": 3000,
+						"preview": true
+					},
+					"p1": {
+						"default": 3001,
+						"preview": true
+					},
+					"p2": {
+						"default": 3002,
+						"preview": true
+					},
+					"p3": {
+						"default": 3003,
+						"preview": true
+					},
+					"p4": {
+						"default": 3004,
+						"preview": true
+					},
+					"p5": {
+						"default": 3005,
+						"preview": true
+					},
+					"p6": {
+						"default": 3006,
+						"preview": true
+					},
+					"p7": {
+						"default": 3007,
+						"preview": true
+					},
+					"p8": {
+						"default": 3008,
+						"preview": true
+					},
+					"p9": {
+						"default": 3009,
+						"preview": true
+					},
+					"p10": {
+						"default": 3010,
+						"preview": true
+					},
+					"p11": {
+						"default": 3011,
+						"preview": true
+					},
+					"p12": {
+						"default": 3012,
+						"preview": true
+					}
+				}
+			},
+			"resolved": {
+				"local": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [],
+						"ports": [
+							{
+								"name": "p0",
+								"default": 3000,
+								"label": "p0",
+								"preview": true
+							},
+							{
+								"name": "p1",
+								"default": 3001,
+								"label": "p1",
+								"preview": true
+							},
+							{
+								"name": "p2",
+								"default": 3002,
+								"label": "p2",
+								"preview": true
+							},
+							{
+								"name": "p3",
+								"default": 3003,
+								"label": "p3",
+								"preview": true
+							},
+							{
+								"name": "p4",
+								"default": 3004,
+								"label": "p4",
+								"preview": true
+							},
+							{
+								"name": "p5",
+								"default": 3005,
+								"label": "p5",
+								"preview": true
+							},
+							{
+								"name": "p6",
+								"default": 3006,
+								"label": "p6",
+								"preview": true
+							},
+							{
+								"name": "p7",
+								"default": 3007,
+								"label": "p7",
+								"preview": true
+							},
+							{
+								"name": "p8",
+								"default": 3008,
+								"label": "p8",
+								"preview": true
+							},
+							{
+								"name": "p9",
+								"default": 3009,
+								"label": "p9",
+								"preview": true
+							},
+							{
+								"name": "p10",
+								"default": 3010,
+								"label": "p10",
+								"preview": true
+							},
+							{
+								"name": "p11",
+								"default": 3011,
+								"label": "p11",
+								"preview": true
+							},
+							{
+								"name": "p12",
+								"default": 3012,
+								"label": "p12",
+								"preview": true
+							}
+						]
+					},
+					"defaultTerminal": null
+				},
+				"cloud": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [],
+						"ports": [
+							{
+								"name": "p0",
+								"default": 3000,
+								"label": "p0",
+								"preview": true
+							},
+							{
+								"name": "p1",
+								"default": 3001,
+								"label": "p1",
+								"preview": true
+							},
+							{
+								"name": "p2",
+								"default": 3002,
+								"label": "p2",
+								"preview": true
+							},
+							{
+								"name": "p3",
+								"default": 3003,
+								"label": "p3",
+								"preview": true
+							},
+							{
+								"name": "p4",
+								"default": 3004,
+								"label": "p4",
+								"preview": true
+							},
+							{
+								"name": "p5",
+								"default": 3005,
+								"label": "p5",
+								"preview": true
+							},
+							{
+								"name": "p6",
+								"default": 3006,
+								"label": "p6",
+								"preview": true
+							},
+							{
+								"name": "p7",
+								"default": 3007,
+								"label": "p7",
+								"preview": true
+							},
+							{
+								"name": "p8",
+								"default": 3008,
+								"label": "p8",
+								"preview": true
+							},
+							{
+								"name": "p9",
+								"default": 3009,
+								"label": "p9",
+								"preview": true
+							},
+							{
+								"name": "p10",
+								"default": 3010,
+								"label": "p10",
+								"preview": true
+							},
+							{
+								"name": "p11",
+								"default": 3011,
+								"label": "p11",
+								"preview": true
+							},
+							{
+								"name": "p12",
+								"default": 3012,
+								"label": "p12",
+								"preview": true
+							}
+						]
+					},
+					"defaultTerminal": null
+				}
+			}
+		},
+		{
+			"text": "[terminals.__proto__]\nrun = 'x'",
+			"ok": {
+				"terminals": {}
+			},
+			"resolved": {
+				"local": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [],
+						"ports": []
+					},
+					"defaultTerminal": null
+				},
+				"cloud": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [],
+						"ports": []
+					},
+					"defaultTerminal": null
+				}
+			}
+		},
+		{
+			"text": "[setup\n",
+			"errors": [
+				{
+					"message": "Invalid TOML document: illegal character in key",
+					"line": 1,
+					"column": 7
+				}
+			],
+			"resolved": null
+		}
+	],
+	"locals": [
+		{
+			"base": "[terminals.dev]\nrun = \"bun dev\"\ndefault = true\n[terminals.web]\nrun = [\"a\", \"b\"]\ndefault = true",
+			"local": "[terminals.dev]\ndefault = false\n[terminals.extra]\nrun = \"e\"\ndefault = true",
+			"resolved": {
+				"local": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [
+							{
+								"name": "dev",
+								"commands": [
+									"bun dev"
+								],
+								"default": false
+							},
+							{
+								"name": "web",
+								"commands": [
+									"a",
+									"b"
+								],
+								"default": true
+							},
+							{
+								"name": "extra",
+								"commands": [
+									"e"
+								],
+								"default": true
+							}
+						],
+						"ports": []
+					},
+					"defaultTerminal": {
+						"name": "web",
+						"commands": [
+							"a",
+							"b"
+						],
+						"default": true
+					}
+				},
+				"cloud": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": []
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [
+							{
+								"name": "dev",
+								"commands": [
+									"bun dev"
+								],
+								"default": true
+							},
+							{
+								"name": "web",
+								"commands": [
+									"a",
+									"b"
+								],
+								"default": true
+							}
+						],
+						"ports": []
+					},
+					"defaultTerminal": {
+						"name": "dev",
+						"commands": [
+							"bun dev"
+						],
+						"default": true
+					}
+				}
+			}
+		},
+		{
+			"base": "[setup]\nrun = [\"a\", \"b\", \"  \"]\ncwd = \"  sub  \"\n[setup.cloud]\nrun = []\n[setup.local]\ncwd = \"local\"",
+			"local": "[setup]\nrun = \"local only\"\n[setup.local]\nrun = \"local env\"",
+			"resolved": {
+				"local": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": [
+								"local env"
+							],
+							"cwd": "local"
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [],
+						"ports": []
+					},
+					"defaultTerminal": null
+				},
+				"cloud": {
+					"resolved": {
+						"install": {
+							"commands": []
+						},
+						"setup": {
+							"commands": [],
+							"cwd": "sub"
+						},
+						"archive": {
+							"commands": []
+						},
+						"terminals": [],
+						"ports": []
+					},
+					"defaultTerminal": null
+				}
+			}
+		},
+		{
+			"base": "[ports.web]\ndefault = 3000\nlabel = 'Web'\npreview = true\n[ports.api]\ndefault = 3000.0",
+			"local": "[ports.web]\nlabel = 'Local'\n[ports.new]\ndefault = 9000",
+			"resolved": null
+		}
+	],
+	"v1": [
+		{
+			"json": null,
+			"config": {}
+		},
+		{
+			"json": [],
+			"config": {}
+		},
+		{
+			"json": {},
+			"config": {}
+		},
+		{
+			"json": {
+				"setup": [
+					"a"
+				],
+				"teardown": [
+					"t"
+				],
+				"run": [
+					"r"
+				],
+				"cwd": " c "
+			},
+			"config": {
+				"setup": {
+					"run": [
+						"a"
+					],
+					"cloud": {
+						"run": []
+					},
+					"cwd": "c"
+				},
+				"archive": {
+					"run": [
+						"t"
+					],
+					"cloud": {
+						"run": []
+					},
+					"cwd": "c"
+				},
+				"terminals": {
+					"dev": {
+						"run": "r",
+						"default": true,
+						"cloud": {
+							"default": false
+						},
+						"cwd": "c"
+					}
+				}
+			}
+		},
+		{
+			"json": {
+				"start": [
+					"s"
+				]
+			},
+			"config": {
+				"setup": {
+					"cloud": {
+						"run": [
+							"s"
+						]
+					}
+				}
+			}
+		},
+		{
+			"json": {
+				"setup": [],
+				"run": [
+					"one"
+				]
+			},
+			"config": {
+				"terminals": {
+					"dev": {
+						"run": "one",
+						"default": true,
+						"cloud": {
+							"default": false
+						}
+					}
+				}
+			}
+		},
+		{
+			"json": {
+				"run": [
+					"a",
+					"b"
+				],
+				"ports": [
+					3000,
+					0,
+					70000,
+					3000.5,
+					"x",
+					4000
+				]
+			},
+			"config": {
+				"terminals": {
+					"dev": {
+						"run": [
+							"a",
+							"b"
+						],
+						"default": true,
+						"cloud": {
+							"default": false
+						}
+					}
+				},
+				"ports": {
+					"p3000": {
+						"default": 3000,
+						"preview": true
+					},
+					"p4000": {
+						"default": 4000,
+						"preview": true
+					}
+				}
+			}
+		},
+		{
+			"json": {
+				"setup": [
+					"a",
+					1,
+					"b"
+				],
+				"cwd": "   "
+			},
+			"config": {
+				"setup": {
+					"run": [
+						"a",
+						"b"
+					],
+					"cloud": {
+						"run": []
+					}
+				}
+			}
+		},
+		{
+			"json": {
+				"run": []
+			},
+			"config": {}
+		}
+	],
+	"stringify": [
+		{
+			"value": 0,
+			"json": "0"
+		},
+		{
+			"value": 0,
+			"json": "0"
+		},
+		{
+			"value": 1,
+			"json": "1"
+		},
+		{
+			"value": -1,
+			"json": "-1"
+		},
+		{
+			"value": 0.1,
+			"json": "0.1"
+		},
+		{
+			"value": 1e+21,
+			"json": "1e+21"
+		},
+		{
+			"value": 1e-7,
+			"json": "1e-7"
+		},
+		{
+			"value": 0.000001,
+			"json": "0.000001"
+		},
+		{
+			"value": 123456789012345680000,
+			"json": "123456789012345680000"
+		},
+		{
+			"value": 5e-324,
+			"json": "5e-324"
+		},
+		{
+			"value": 1.7976931348623157e+308,
+			"json": "1.7976931348623157e+308"
+		},
+		{
+			"value": 1.5e+300,
+			"json": "1.5e+300"
+		},
+		{
+			"value": 9007199254740992,
+			"json": "9007199254740992"
+		},
+		{
+			"value": 9007199254740992,
+			"json": "9007199254740992"
+		},
+		{
+			"value": 0.000001234,
+			"json": "0.000001234"
+		},
+		{
+			"value": 1234.5678,
+			"json": "1234.5678"
+		},
+		{
+			"value": 100,
+			"json": "100"
+		},
+		{
+			"value": {
+				"1": "one",
+				"2": {},
+				"b": [
+					1,
+					{
+						"c": "x"
+					},
+					[]
+				],
+				"a": null,
+				"t": true
+			},
+			"json": "{\n  \"1\": \"one\",\n  \"2\": {},\n  \"b\": [\n    1,\n    {\n      \"c\": \"x\"\n    },\n    []\n  ],\n  \"a\": null,\n  \"t\": true\n}"
+		}
+	]
+}

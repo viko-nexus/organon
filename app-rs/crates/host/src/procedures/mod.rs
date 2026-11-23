@@ -33,6 +33,8 @@ pub struct Ctx {
     pub install_source: String,
     /// A relay or sandbox host registers with the cloud; the original keeps that state.
     pub registers_with_cloud: bool,
+    /// `ORGANON_HOST_RUN_MODE=sandbox`: the project config resolves for the cloud there.
+    pub sandbox: bool,
     pub organization_id: Option<String>,
     /// The host database, read-only here: the original still writes it.
     pub db_path: Option<PathBuf>,
@@ -55,6 +57,7 @@ impl Ctx {
         Self {
             original_version: Arc::default(),
             install_source,
+            sandbox: get("ORGANON_HOST_RUN_MODE").as_deref() == Some("sandbox"),
             registers_with_cloud: get("RELAY_URL").is_some()
                 || get("ORGANON_HOST_RUN_MODE").as_deref() == Some("sandbox"),
             organization_id: get("ORGANIZATION_ID"),
@@ -314,6 +317,28 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(config::get_config_content(ctx, call)),
+        }),
+        "config.shouldShowSetupCard" if with_db && ctx.app_home().is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(config::should_show_setup_card(ctx, call)),
+        }),
+        "config.getWorkspaceRunDefinition" if with_db && ctx.app_home().is_some() => {
+            Some(Procedure {
+                protected: true,
+                timeout_ms: None,
+                run: |ctx, call, _| Box::pin(config::get_workspace_run_definition(ctx, call)),
+            })
+        }
+        "config.updateConfig" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(config::update_config(ctx, call)),
+        }),
+        "config.writeConfigFile" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(config::write_config_file(ctx, call)),
         }),
         "config.getConfigFiles" if with_db => Some(Procedure {
             protected: true,
