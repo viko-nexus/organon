@@ -1253,3 +1253,23 @@ The owner's answers on how to move the rest of host-service, all four as recomme
 - **Checkpoints:** the owner's go-ahead after each wave.
 - **Evidence:** [host-port-plan.md](../app-rs/host-port-plan.md), with wave 0's results.
 
+
+## D-59 · 2026-11-23 · How wave 2 writes are ported and proved
+
+The owner approved the wave 2 plan and its three open points ("setuju semua").
+
+- **Proof for a write:** each call runs from the same starting database and folders, restored
+  before every call. A case keeps the answer and what the call changed: rows per table (rowid
+  included), files per folder, and messages on `/events`. Fresh ids read `<uuid-N>`, numbered
+  across the answer and the changes, and times inside the call read `<now>`. Rust must match all
+  of it, on scratch copies only.
+- **Atomic, then the original:** a Rust write procedure commits its database writes in one
+  transaction. On any error nothing is committed and the call goes back to the original, so a
+  failure behaves exactly as the original's, partial writes included.
+- **Kept as the original does it:** `filesystem.deletePath` with `permanent: false` deletes for
+  good, as the original does. Fixing it in Organon is a separate task.
+- **Later waves:** the writes that send events (`tagFolders.upsert`, `tagFolders.delete`,
+  `workspace.update`) wait for `/events` in wave 4; terminals, workspaces, agents, cloud and `gh`
+  calls wait for waves 3 to 6.
+- **Evidence:** the survey and the harness in
+  [host-port-plan.md](../app-rs/host-port-plan.md#wave-2-local-writes).

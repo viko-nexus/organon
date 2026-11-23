@@ -14,7 +14,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 4 | `system.updateStatus` | | moves with the self-updater: its state lives in the original |
 | 5 | `host.info` | | moves with the API client: it asks the API for the organization |
 | 1d | `config` (reads) | `getConfigContent`, `getConfigFiles` | done 2026-11-23, replay 12/12 |
-| 2 | `config.shouldShowSetupCard`, `config.getWorkspaceRunDefinition` | | open: they parse the project config, which moves with the config writes |
+| 2b | `config.shouldShowSetupCard`, `config.getWorkspaceRunDefinition` | | open: they parse the project config, which moves with the config writes |
 | 1a | `workspace` (reads) | `get`, `repositories`, `list` | done 2026-11-22, replay 15/15 |
 | 1c | `workspace.gitStatus` | `gitStatus` | done 2026-11-23, replay 7/7 |
 | 1b | `filesystem` (reads) | `listDirectory`, `readFile`, `getMetadata`, `statPath`, `browseHost` | done 2026-11-22, replay 44/44 |
@@ -27,8 +27,16 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 1a | `tagFolders` (reads) | `list` | done 2026-11-22, replay 4/4 |
 | 4 | `ports.getAll`, `pageWatch.getAll` | | move with the port scanner and page watch: their state lives in the original |
 | 5 | `issues.getContent` | | moves with the GitHub and tracker calls |
-| 2 | `settings`, `tagFolders`, `panes`, `filesystem`, `workspaces` (writes) | | open |
-| 2 | `attachments`, `notifications`, `sessions` | | open |
+| 2-0 | the write connection and the write harness (`--effects`) | `db::open_read_write`, `write_db`, `effects` | done 2026-11-23, replay 7/7 (writes still answered by the original) |
+| 2a | `settings` (writes, and the queries that write) | | open |
+| 2b | `config.updateConfig`, `config.writeConfigFile` | | open |
+| 2c | `filesystem` (writes) | | open |
+| 2d | `attachments.upload`, `read`, `delete` | | open |
+| 4 | `tagFolders.upsert`, `tagFolders.delete`, `workspace.update` | | move with the event bus: each sends an event from the original |
+| 4 | `panes`, `notifications` | | move with terminals and the desktop bridge |
+| 3 | `workspaces` (writes), `workspace.delete` | | move with the git writes and workspaces |
+| 5 | `attachments.importFromCloud`, `attachments.materializeIntoWorkspace`, `settings.branchPrefix.gitInfo` | | move with the cloud and `gh` calls; check the server first (hard rule 1) |
+| 6 | `sessions` | | moves with the chat runtime |
 | 3 | `git` (writes), `workspaceCreation`, `workspaceCleanup`, `project` | | open |
 | 5 | `pullRequests`, `github` | | open |
 | 6 | `agents`, `agentJobs`, `terminalAgents`, `agentTooling`, `usage`, `linkPreview` | | open |

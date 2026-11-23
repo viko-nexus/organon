@@ -1,7 +1,7 @@
 # Porting host-service to Rust
 
 Status: wave 0 and wave 1 (1a to 1e) done 2026-11-23: every read the front door can answer without
-the original's state. Decision:
+the original's state. Wave 2 (local writes) started: its ground, 2-0, done 2026-11-23. Decision:
 [D-58](../product/decisions.md#d-58--2026-11-22--host-service-moves-to-rust-behind-a-front-door).
 Progress per procedure: [app-rs/MAP.md](../../app-rs/MAP.md).
 
@@ -77,7 +77,7 @@ report to the owner before the next wave starts.
 |---|---|---|
 | 0 | tRPC stream codec, front door, record and replay, `health.check` | The ground every later wave stands on. **Done.** |
 | 1 | Read-only queries with no side effects: `health`, `system`, `host`, `config`, `workspace` and `workspaces` reads, `filesystem` reads, `git` reads, `ports`, `issues`, `tagFolders` and `pageWatch` reads | Recorded and replayed without changing anything. **Done** (1a to 1e); the reads that need the original's state moved to waves 2, 4 and 5 ([MAP.md](../../app-rs/MAP.md)). |
-| 2 | Local writes: `settings`, `tagFolders`, `panes`, `filesystem` and `workspaces` writes, `attachments`, `notifications`, `sessions` | Writes to the database and files only; recorded against copies. |
+| 2 | Local writes: `settings`, `config`, `filesystem` writes, `attachments` | Writes to the database and files only; recorded against copies. **In progress** ([below](#wave-2-local-writes)): 2-0 done; the writes that send events or need terminals, agents or the cloud moved to waves 3 to 6. |
 | 3 | Git writes and workspaces: stage, commit, push, checkout, `workspaceCreation`, `workspaceCleanup`, `project` | Writes to repositories; recorded against scratch repositories. |
 | 4 | Live parts: `/events`, terminals and the pty daemon, the `ports` subscription, `/fwd`, the browser bridge | Streams and processes; needs the runtime from waves 1 to 3. |
 | 5 | GitHub and pull requests: `pullRequests`, `github`, the PR runtime | Calls `gh` and GitHub; recorded with care for rate limits. |
@@ -403,3 +403,101 @@ the same database copy. Medians of three alternating rounds of 15
     `git-binary.ts`;
   - a failed thread start no longer stops later rechecks
   ([e065500d7](https://github.com/viko-nexus/organon/commit/e065500d75d80379c7198993c6cc3c603e3681db)).
+
+## Wave 2: local writes
+
+### What the survey found (2026-11-23)
+
+The wave 2 routers hold about 81 procedures. Each was traced for the tables and files it
+writes, the events it sends, the network it calls and the state it keeps in memory:
+
+| Class | Procedures | Where they go |
+|---|---|---|
+| A: database and local files only | about 41: `settings` (26), `config` (4), `filesystem` writes (8), `attachments` upload, read and delete (3) | 2a to 2d below |
+| B: send an event | `tagFolders.upsert` and `delete` (`tag-folders:changed`), `workspace.update` (`workspace:changed`) | wave 4, with `/events` |
+| C: terminals, agents, the desktop bridge, the cloud or `gh` | about 37: `panes` (12), `workspaces` (7), `sessions` (12), `notifications` (2), `workspace.delete`, `attachments.importFromCloud` and `materializeIntoWorkspace`, `settings.branchPrefix.gitInfo` | waves 3 to 6 ([MAP.md](../../app-rs/MAP.md)) |
+
+What shapes the port:
+
+- No settings cache: every call reads SQLite, so a row Rust commits is what the original reads
+  next (WAL).
+- Some queries write: `settings.agentConfigs.list` and `settings.roles.list` seed and adopt rows,
+  `settings.worktreeLocation.get` inserts the settings row when it is missing, and
+  `attachments.read` moves `lastUsedAt`. Rust makes the same writes.
+- Ids come from `randomUUID()`
+  ([agent-configs.ts L434](https://github.com/viko-nexus/organon/blob/3ddf3cd9c4ae55043f049dea4a23eaaa23438a72/app/packages/host-service/src/trpc/router/settings/agent-configs.ts#L434))
+  and times from `Date.now()`
+  ([schema.ts L34](https://github.com/viko-nexus/organon/blob/3ddf3cd9c4ae55043f049dea4a23eaaa23438a72/app/packages/host-service/src/db/schema.ts#L34)) in the application, not
+  from SQLite.
+- Some output must match to the byte: `JSON.stringify(_, null, 2)` config files, role files, and
+  the `${mtimeMs}:${size}` file revision.
+- `filesystem.writeFile` with `ifMatch` takes a lock that holds across processes: a folder under
+  `os.tmpdir()/organon-workspace-fs-locks/`
+  ([fs.ts L282-L293](https://github.com/viko-nexus/organon/blob/3ddf3cd9c4ae55043f049dea4a23eaaa23438a72/app/packages/workspace-fs/src/fs.ts#L282-L293)). Rust takes the same
+  folder, so the two hosts never write one file at once.
+
+### Parts
+
+| Part | Procedures | Notes |
+|---|---|---|
+| 2-0 | none: the write connection and the write harness | **Done 2026-11-23**, below. |
+| 2a | `settings`: `agentConfigs` (7), `branchPrefix` get and set, `chatRetention`, `claudeInstructions`, `worktreeLocation`, `roles` (6), `claudeRoles` (4) | `roles` and `claudeRoles` also write files in the Claude config folder; recorded in a scratch `HOME`. |
+| 2b | `config`: `updateConfig`, `writeConfigFile`, `shouldShowSetupCard`, `getWorkspaceRunDefinition` | The config parser is checked against the original's on its own before the procedures move. |
+| 2c | `filesystem` writes: `writeFile`, `createDirectory`, `createUniqueEntry`, `removeEmptyDirectory`, `removeFileIfUnchanged`, `deletePath`, `movePath`, `copyPath` | The riskiest: a wrong write loses data. Recorded on fixtures only, with the same lock folder and revision format. |
+| 2d | `attachments` upload, read, delete | The file extension comes from the same `mime-types` data the original uses. |
+
+### The owner's answers (2026-11-23)
+
+1. `filesystem.deletePath` with `permanent: false` still deletes for good: the trash is never
+   wired ([fs.ts L878](https://github.com/viko-nexus/organon/blob/3ddf3cd9c4ae55043f049dea4a23eaaa23438a72/app/packages/workspace-fs/src/fs.ts#L878)). Rust does the same;
+   fixing it in Organon is a separate task.
+2. `settings.roles.create` and `setProvider` write in several steps, not in one transaction.
+   Rust behaves as the original: its database writes for one call go in one transaction, and on
+   any error nothing is committed and the call goes back to the original, which then runs it as
+   it always does, partial writes included. Files written before such an error are handled in 2a.
+3. Classes B and C wait for their waves. `attachments.importFromCloud` and
+   `materializeIntoWorkspace` call a cloud API: which server they reach is checked before wave 5
+   (hard rule 1).
+
+### 2-0: writing, and proving a write
+
+- **The write connection.** `db::open_read_write` opens the database with the pragmas
+  host-service sets (WAL, `busy_timeout` 5000, `foreign_keys` on) and never creates a file.
+  `procedures::write_db` runs a write on the one write connection the front door keeps, in a
+  `BEGIN IMMEDIATE` transaction, so it waits for the original's write lock instead of failing on
+  a stale snapshot. It commits only when the write succeeds; on any error, a panic included,
+  nothing is committed and the call goes back to the original.
+- **The write harness.** `record` and `replay` take `--effects cases/<wave>.effects.json`
+  ([effects.rs](../../app-rs/crates/host/src/effects.rs)). At the start it copies the database
+  (`VACUUM INTO`) and the named folders. Before each call it puts both back: the tables that
+  differ, deleted and inserted again from the copy in one transaction with their rowids, and the
+  folders, copied back with modes and modification times. After the call it keeps, beside the
+  answer:
+  - the rows each table gained, lost and changed, by primary key. The rowid counts: a row
+    deleted and inserted again moves to the end of the table's scan order, which callers such as
+    `tagFolders.list` show;
+  - the files each folder gained, lost and changed: content, mode, symlink target. A file
+    rewritten with the same bytes reads as `touched`;
+  - the messages on `/events`, minus the types the config lists in `ignoreEvents`. The port
+    scanner's `port:changed` fires on its own, for terminals the copied database names.
+- **Ids and times.** An id that the input, the copied database and the folders do not hold is
+  written `<uuid-N>`, numbered in order of first appearance across the answer and the changes: an
+  id the answer returns must be the id the row holds. A number, or 13 digits in a string, that
+  falls inside the call's time window is written `<now>`. Lists of rows and files are sorted by
+  their content with those masked, so they read the same on every run.
+- **Only scratch copies.** The harness refuses Organon's own database (`~/.organon`) and any
+  folder outside the scratch folder that holds the database copy.
+- **Running it.** [replay-waves.sh](../../app-rs/scripts/replay-waves.sh) prepares a scratch
+  folder, starts the isolated original and the front door, records every wave and replays it
+  against both; a wave with an effects file runs with `--effects`.
+- **Results.** [wave2-0.calls.jsonl](../../app-rs/cases/wave2-0.calls.jsonl) holds 7 writes,
+  all still answered by the original: a settings row, two refused inputs, an agent config with
+  a fresh id, a query that may write, a tag folder with its event, and an agent whose role files
+  land in the scratch Claude folder. Recorded twice, no noise. Replayed: 7 of 7 against the
+  original and against the front door. A copy of the cases with four planted differences (a
+  wrong value written, an answer id that is not the row's, a missing event, a missing file)
+  fails on exactly those four. Every wave, recorded fresh: 275 of 275 against both hosts.
+- **Found on the way.** `tagFolders.upsert` deletes the row and inserts it again in one
+  transaction ([tag-folder-store.ts L170-L182](https://github.com/viko-nexus/organon/blob/3ddf3cd9c4ae55043f049dea4a23eaaa23438a72/app/packages/host-service/src/tag-folders/tag-folder-store.ts#L170-L182)),
+  so an edited folder moves to the end of the scan order. Its port in wave 4 must do the same.
+
