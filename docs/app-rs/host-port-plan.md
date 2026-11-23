@@ -583,9 +583,9 @@ What shapes the port:
   - moves legacy `--agent` agents under their provider;
   - gives role rows an agent.
 
-  Rust reads first and takes the write lock only when one of these has work. It then runs all
-  four in one transaction: the original runs them as separate statements, and ends in the same
-  state.
+  Rust reads first, in one snapshot, and takes the write lock only when one of these has work.
+  It then runs them in one transaction: the original runs them as separate statements, and ends
+  in the same state. Seeding stays with the original (below).
 - **The presets** come from
   [host_agent_presets.json](../../app-rs/crates/host/src/procedures/host_agent_presets.json),
   written by [host-agent-presets.ts](../../app-rs/scripts/host-agent-presets.ts) from the
@@ -599,15 +599,36 @@ What shapes the port:
     applied first;
   - stored JSON with an escaped lone surrogate, which JavaScript reads and a Rust `String`
     cannot hold. The harness cannot record such an answer either (serde refuses it), so this
-    fallback is covered by a unit test only.
-- **Results.** [wave2a2.calls.jsonl](../../app-rs/cases/wave2a2.calls.jsonl), 45 calls; `setup`
+    fallback is covered by a unit test only;
+  - an empty `host_agent_configs` table, for `list`, `add` and `resetToDefaults`. The original
+    seeds an empty table from several procedures (`sessions.capabilities`, `roles.list`), each
+    reading and then inserting. Seeding here as well could interleave with one of those and
+    seed twice; the original's one thread cannot race itself;
+  - `env` with a key `__proto__`, `constructor` or `prototype`, stored or sent: superjson
+    refuses to send an answer holding one, and the original breaks off its stream (after the
+    write, for `add`);
+  - an `undefined` annotation on a key inside `env`: superjson puts the key back as
+    `undefined`, which `z.record` refuses;
+  - a stored `display_order` past 2^53, which JavaScript rounds.
+- **The front door breaks its stream when the original breaks its own.** Before, it answered
+  the calls left open with its own `INTERNAL_SERVER_ERROR` ("closed the stream before
+  answering"). Now the client fails the same way it fails against the original. A refused
+  connection or an error status from the original still gets that error.
+- **Harness:** a broken stream is recorded as an outcome of its own (`brokenStream`).
+- **Still open** (listed for when the front door answers for Organon):
+  - the original's `runOnProvider` reads the highest order, then inserts outside a
+    transaction, so a Rust `add` between the two can give two agents the same order;
+  - `adoptRoleKeys` can fail once with `SQLITE_BUSY_SNAPSHOT` if Rust commits between its read
+    and its write. That is a one-off error, not bad data.
+- **Results.** [wave2a2.calls.jsonl](../../app-rs/cases/wave2a2.calls.jsonl), 50 calls; `setup`
   SQL builds each case: an empty table, an untouched preset without fork args, a legacy agent,
   a role without an agent, a disabled agent, a missing provider, odd stored JSON.
   - recorded twice with no noise;
-  - 45 of 45 against the original and against the front door;
-  - Rust answered 39; the other 6 are refused input.
+  - 50 of 50 against the original and against the front door;
+  - Rust answered 36. The other 14 are refused input, the empty table, and the prototype,
+    record and large-order cases above.
 
-  Every wave recorded fresh: 392 of 392 against both hosts.
+  Every wave recorded fresh: 397 of 397 against both hosts.
 - **Recorded cases hold the machine's agent configs, `env` values included** (API tokens among
   them). They stay in the scratch folder and in `cases/*.cases.jsonl`, which git ignores; only
   the calls are committed.

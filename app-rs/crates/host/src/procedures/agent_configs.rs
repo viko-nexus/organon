@@ -98,7 +98,12 @@ fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Row> {
         resume_args_json: r.get(8)?,
         fork_args_json: r.get(9)?,
         env_json: r.get(10)?,
-        display_order: r.get(11)?,
+        // JavaScript rounds an order past 2^53; this would not.
+        display_order: r
+            .get::<_, i64>(11)
+            .ok()
+            .filter(|o| o.unsigned_abs() <= 1 << 53)
+            .ok_or_else(unheld)?,
         parent_id: r.get(12)?,
         role_key: r.get(13)?,
     })
@@ -177,9 +182,17 @@ fn parse_argv(text: &str) -> Result<Vec<String>, Unheld> {
         .unwrap_or_default())
 }
 
+/// Keys superjson refuses to send ("Detected property constructor. This is a prototype
+/// pollution risk").
+const PROTOTYPE_KEYS: [&str; 3] = ["__proto__", "constructor", "prototype"];
+
 /// `parseEnv`: a stored object of strings in JavaScript's key order, `{}` for anything else.
+/// A prototype key is `Unheld`: the original's answer with it is superjson's error.
 fn parse_env(text: &str) -> Result<Map<String, Value>, Unheld> {
     match parse(text)? {
+        Some(Value::Object(map)) if PROTOTYPE_KEYS.iter().any(|k| map.contains_key(*k)) => {
+            Err(Unheld)
+        }
         Some(Value::Object(map)) if map.values().all(Value::is_string) => {
             Ok(js::property_order(map))
         }
@@ -441,9 +454,6 @@ fn role_key_plan(rows: &[Row]) -> Result<Vec<(String, String, String)>, Unheld> 
 
 /// Whether `prepareAgentRows` would write anything for these rows.
 fn needs_preparing(rows: &[Row]) -> Result<bool, Unheld> {
-    if rows.is_empty() {
-        return Ok(true);
-    }
     if !backfill_plan(rows)?.is_empty() || !legacy_plan(rows)?.is_empty() {
         return Ok(true);
     }
@@ -452,18 +462,10 @@ fn needs_preparing(rows: &[Row]) -> Result<bool, Unheld> {
 
 /// `prepareAgentRows`: seeds the defaults into an empty table, gives untouched presets their
 /// fork args, moves legacy `--agent` agents under their provider, and gives role rows an agent.
+/// An empty table is left to the original (`refuse_empty`), so seeding is not here.
 fn prepare(conn: &Connection) -> rusqlite::Result<Vec<Row>> {
     let mut rows = list_ordered(conn)?;
-    if rows.is_empty() {
-        let now = now_ms();
-        let seeds = default_seeds().ok_or(rusqlite::Error::InvalidQuery)?;
-        for (index, preset) in seeds.iter().enumerate() {
-            insert_preset(conn, preset, index as i64, now)?;
-        }
-        if !seeds.is_empty() {
-            rows = list_ordered(conn)?;
-        }
-    }
+    refuse_empty(&rows)?;
     let backfill = backfill_plan(&rows).map_err(|_| unheld())?;
     for (id, fork_args) in &backfill {
         conn.execute(
@@ -522,15 +524,31 @@ fn error(code: &str, message: &str, path: &str) -> Answer {
     Answer::Error(shape, meta)
 }
 
+/// The original seeds an empty table from several procedures, each reading then inserting.
+/// Seeding here too could interleave with one of those and seed twice, so an empty table is
+/// left to the original, whose single thread cannot race itself.
+fn refuse_empty(rows: &[Row]) -> rusqlite::Result<()> {
+    if rows.is_empty() {
+        return Err(unheld());
+    }
+    Ok(())
+}
+
 pub async fn list(ctx: Ctx) -> Answer {
-    // Most lists write nothing: read first, and take the write lock only when there is work.
+    if PRESETS.is_none() {
+        return Answer::Original;
+    }
+    // Most lists write nothing: read first, in one snapshot, and take the write lock only when
+    // there is work.
     let read = read_db(&ctx, |conn| {
-        let rows = list_ordered(conn)?;
+        let snapshot = conn.unchecked_transaction()?;
+        let rows = list_ordered(&snapshot)?;
+        refuse_empty(&rows)?;
         match needs_preparing(&rows) {
             Err(Unheld) => Err(unheld()),
             Ok(true) => Ok(None),
             Ok(false) => {
-                let disabled = disabled_role_keys(conn)?;
+                let disabled = disabled_role_keys(&snapshot)?;
                 outputs(&rows, &disabled).map(Some).map_err(|_| unheld())
             }
         }
@@ -579,11 +597,12 @@ fn optional<T>(
     }
 }
 
-/// `z.record(z.string(), z.string())`: values strings; `__proto__` is left to the original,
-/// where assigning it does not make a key.
+/// `z.record(z.string(), z.string())`: values strings. A prototype key is left to the
+/// original: zod drops `__proto__`, and superjson refuses to send back an answer that holds
+/// any of them, after the original has written it.
 fn env(value: Option<&Value>) -> Option<Map<String, Value>> {
     let map = value?.as_object()?;
-    if map.contains_key("__proto__") || !map.values().all(Value::is_string) {
+    if PROTOTYPE_KEYS.iter().any(|k| map.contains_key(*k)) || !map.values().all(Value::is_string) {
         return None;
     }
     Some(js::property_order(map.clone()))
@@ -622,7 +641,7 @@ struct Add {
 }
 
 fn add_input(call: &Call) -> Option<Add> {
-    let input = super::input::object(call)?;
+    let input = super::input::object_with_records(call, &["env"])?;
     Some(Add {
         label: trimmed(input.get("label"), 1, NO_LIMIT)?,
         command: trimmed(input.get("command"), 1, NO_LIMIT)?,
@@ -658,6 +677,7 @@ pub async fn add(ctx: Ctx, call: Call) -> Answer {
     };
     let written = write_db(&ctx, move |tx| {
         let existing = list_ordered(tx)?;
+        refuse_empty(&existing)?;
         let next = existing
             .iter()
             .map(|r| r.display_order)
@@ -726,7 +746,7 @@ struct Patch {
 }
 
 fn update_input(call: &Call) -> Option<(String, Patch)> {
-    let input = super::input::object(call)?;
+    let input = super::input::object_with_records(call, &["patch.env"])?;
     let id = id(input.get("id"))?;
     let p = input.get("patch")?.as_object()?;
     let patch = Patch {
@@ -839,7 +859,8 @@ fn id_input(call: &Call) -> Option<String> {
 }
 
 pub async fn restore_default(ctx: Ctx, call: Call) -> Answer {
-    let Some(id) = id_input(&call) else {
+    // Without the presets every id would read as having no bundled default.
+    let (Some(id), Some(_)) = (id_input(&call), PRESETS.as_ref()) else {
         return Answer::Original;
     };
     let written = write_db(&ctx, move |tx| {
@@ -940,7 +961,11 @@ pub async fn reorder(ctx: Ctx, call: Call) -> Answer {
 }
 
 pub async fn reset_to_defaults(ctx: Ctx) -> Answer {
+    if PRESETS.is_none() {
+        return Answer::Original;
+    }
     let written = write_db(&ctx, |tx| {
+        refuse_empty(&list_ordered(tx)?)?;
         tx.execute("delete from \"host_agent_configs\"", [])?;
         let now = now_ms();
         let seeds = default_seeds().ok_or(rusqlite::Error::InvalidQuery)?;
@@ -1016,6 +1041,15 @@ mod tests {
             Some(vec!["1".to_owned(), "b".to_owned()])
         );
         assert_eq!(parse_env(r#"{"a":1}"#).ok(), Some(Map::new()));
+    }
+
+    #[test]
+    fn a_prototype_key_in_env_goes_to_the_original() {
+        for key in PROTOTYPE_KEYS {
+            assert!(parse_env(&format!(r#"{{"{key}":"x"}}"#)).is_err(), "{key}");
+            assert!(env(Some(&json!({ key: "x" }))).is_none(), "{key}");
+        }
+        assert!(env(Some(&json!({ "PATH": "x" }))).is_some());
     }
 
     #[test]

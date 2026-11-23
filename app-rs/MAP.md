@@ -29,7 +29,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 5 | `issues.getContent` | | moves with the GitHub and tracker calls |
 | 2-0 | the write connection and the write harness (`--effects`) | `db::open_read_write`, `write_db`, `effects` | done 2026-11-23, replay 7/7 (writes still answered by the original) |
 | 2a | `settings` (the `host_settings` row) | `branchPrefix.get`, `branchPrefix.set`, `chatRetention.get`, `chatRetention.set`, `claudeInstructions.get`, `claudeInstructions.set`, `claudeInstructions.reset`, `worktreeLocation.get`, `worktreeLocation.set` | done 2026-11-23, replay 60/60 |
-| 2a | `settings.agentConfigs` | `list`, `add`, `update`, `restoreDefault`, `remove`, `reorder`, `resetToDefaults` | done 2026-11-23, replay 45/45 |
+| 2a | `settings.agentConfigs` | `list`, `add`, `update`, `restoreDefault`, `remove`, `reorder`, `resetToDefaults` | done 2026-11-23, replay 50/50 |
 | 2a | `settings.roles`, `settings.claudeRoles` | | open (2a, third part: they also write role files) |
 | 2b | `config.updateConfig`, `config.writeConfigFile` | | open |
 | 2c | `filesystem` (writes) | | open |

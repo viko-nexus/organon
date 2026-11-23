@@ -15,6 +15,14 @@ const PROTOTYPE_KEYS: [&str; 3] = ["__proto__", "constructor", "prototype"];
 /// expected reads as a string here, and zod refuses it there. So does an annotation path into
 /// an array, an escaped one, or one through a prototype key.
 pub(super) fn object(call: &Call) -> Option<Map<String, Value>> {
+    object_with_records(call, &[])
+}
+
+/// As `object`, for input that holds `z.record` fields at the dotted paths in `records`. An
+/// `undefined` annotation on a key inside a record goes to the original: superjson writes the
+/// key back with `undefined`, and the record refuses that value; removing the key would accept
+/// it.
+pub(super) fn object_with_records(call: &Call, records: &[&str]) -> Option<Map<String, Value>> {
     let mut value = call.input_json()?.clone();
     value.as_object()?;
     if let Some(meta) = call.input.as_ref().and_then(|i| i.get("meta")) {
@@ -34,6 +42,9 @@ pub(super) fn object(call: &Call) -> Option<Map<String, Value>> {
                 return None;
             }
             let (last, parents) = parts.split_last()?;
+            if records.contains(&parents.join(".").as_str()) {
+                return None;
+            }
             let mut at = &mut value;
             for part in parents {
                 at = at.as_object_mut()?.get_mut(*part)?;
@@ -77,6 +88,27 @@ mod tests {
                 .as_object()
                 .cloned()
         );
+    }
+
+    #[test]
+    fn an_undefined_key_inside_a_record_goes_to_the_original() {
+        // As superjson 2.2.6 writes `{ env: { A: undefined, B: "x" } }`.
+        let record = call(json!({
+            "json": { "env": { "A": null, "B": "x" }, "patch": { "env": { "A": null } } },
+            "meta": { "values": { "env.A": ["undefined"] }, "v": 1 },
+        }));
+        assert!(object(&record).is_some());
+        assert!(object_with_records(&record, &["env", "patch.env"]).is_none());
+        let nested = call(json!({
+            "json": { "patch": { "env": { "A": null } } },
+            "meta": { "values": { "patch.env.A": ["undefined"] }, "v": 1 },
+        }));
+        assert!(object_with_records(&nested, &["env", "patch.env"]).is_none());
+        let beside = call(json!({
+            "json": { "label": null, "env": {} },
+            "meta": { "values": { "label": ["undefined"] }, "v": 1 },
+        }));
+        assert!(object_with_records(&beside, &["env"]).is_some());
     }
 
     #[test]
