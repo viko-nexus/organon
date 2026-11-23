@@ -129,6 +129,15 @@ const toml: string[] = [
 	"a = [1, 'mixed', 2.5, true]",
 	"a = [1",
 	"a = [" + "[".repeat(20) + "]".repeat(21),
+	"a = " + "[".repeat(64) + "]".repeat(64),
+	"a = " + "[".repeat(65) + "]".repeat(65),
+	"a = " + "[".repeat(1000) + "]".repeat(1000),
+	"a = " + "[".repeat(1001) + "]".repeat(1001),
+	"a = " + "{b=".repeat(1000) + "1" + "}".repeat(1000),
+	"a = " + "{b=".repeat(1001) + "1" + "}".repeat(1001),
+	"a = -9223372036854775808",
+	"a = 9223372036854775808",
+	"a = -9007199254740991\nb = -9007199254740992",
 	"a = 0\nb = +0\nc = -0\nd = 7\ne = -7\nf = +7",
 	"a = 1_000\nb = 1__000",
 	"a = _1",
@@ -230,9 +239,23 @@ const numbers = [
 	1.7976931348623157e308, 1.5e300, 9007199254740993, 2 ** 53, 0.000001234, 1234.5678, 100,
 ];
 
+/** Deeper than serde_json reads by default: the value is left out, only that it parsed. */
+const DEEP = 100;
+
+function nesting(text: string): number {
+	let depth = 0;
+	let max = 0;
+	for (const c of text) {
+		if (c === "[" || c === "{") max = Math.max(max, ++depth);
+		else if (c === "]" || c === "}") depth = Math.max(0, depth - 1);
+	}
+	return max;
+}
+
 function result(text: string) {
 	try {
-		return { ok: tag(parse(text)) };
+		const value = parse(text);
+		return { ok: nesting(text) > DEEP ? "deep" : tag(value) };
 	} catch (error) {
 		const e = error as { message: string; line?: number; column?: number };
 		return { error: e.message.split("\n")[0], line: e.line, column: e.column };

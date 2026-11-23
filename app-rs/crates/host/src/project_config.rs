@@ -80,7 +80,14 @@ pub enum Fail {
     Toml { message: &'static str, ptr: usize },
     /// A date or time, valid or not: the original's to answer.
     Date,
+    /// Values nested deeper than any config takes (`MAX_NESTING`): the original's to answer,
+    /// so this parser never recurses far enough to run out of stack.
+    TooDeep,
 }
+
+/// No valid config nests values more than a few levels (a list of commands in a table);
+/// smol-toml itself stops at 1000.
+const MAX_NESTING: i32 = 64;
 
 type R<T> = Result<T, Fail>;
 
@@ -472,6 +479,9 @@ impl Parser<'_> {
                     self.p,
                 );
             }
+            if self.depth <= 1000 - MAX_NESTING {
+                return Err(Fail::TooDeep);
+            }
             self.depth -= 1;
             let value = if is(c, b'[') {
                 self.parse_array()?
@@ -671,7 +681,7 @@ impl Parser<'_> {
     fn parse_integer(&self, digits: &str, base: u32, start: usize) -> R<Toml> {
         const SAFE: i64 = (1 << 53) - 1;
         match i64::from_str_radix(digits, base) {
-            Ok(v) if v.abs() <= SAFE => Ok(Toml::Int(v)),
+            Ok(v) if v.unsigned_abs() <= SAFE.unsigned_abs() => Ok(Toml::Int(v)),
             _ => fail("integer value cannot be represented losslessly", start),
         }
     }

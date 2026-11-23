@@ -558,7 +558,12 @@ pub async fn write_config_file(ctx: Ctx, call: Call) -> Answer {
         return bad_request("config.local.toml must be TOML");
     }
     if format == "toml" {
-        if pc::parse_project_config(content).is_none() {
+        // Up to 200,000 characters: parsed off the async threads.
+        let text = content.to_owned();
+        let valid = tokio::task::spawn_blocking(move || pc::parse_project_config(&text).is_some())
+            .await
+            .unwrap_or(false);
+        if !valid {
             return Answer::Original;
         }
     } else {

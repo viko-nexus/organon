@@ -696,7 +696,7 @@ What shapes the port:
   [project_config_vectors.json](../../app-rs/crates/host/tests/project_config_vectors.json),
   written by [project-config-vectors.ts](../../app-rs/scripts/project-config-vectors.ts) from the
   installed smol-toml and `shared/project-config`:
-  - 132 TOML documents: values, and for refused ones the message, line and column;
+  - 141 TOML documents: values, and for refused ones the message, line and column;
   - 30 configs through the zod schema, each resolved for the local and the cloud environment;
   - 3 configs with a personal `config.local.toml`;
   - 9 v1 `config.json` conversions;
@@ -713,6 +713,8 @@ What shapes the port:
   - a config the original refuses or that holds a date or time: its messages (smol-toml's,
     zod's, `JSON.parse`'s) and its `null` answers come from it;
   - a `__proto__` key: zod skips it in a record and reports it in a strict object;
+  - values nested more than 64 levels deep: no config takes them, and the parser then never
+    recurses deep enough to run out of stack (smol-toml itself stops at 1000);
   - a JSON file serde cannot parse, which `JSON.parse` may read: before `updateConfig` would
     overwrite it, and wherever v1 files are read;
   - a write that fails, before anything is written in its place;
@@ -720,6 +722,10 @@ What shapes the port:
   This last rule now also covers `getConfigContent` and `getConfigFiles` from wave 1d.
 - **serde_json** now parses floats exactly (`float_roundtrip`), so a number read and written
   back by `updateConfig` keeps its value.
+- **From the review** (one round, no input found that the original refuses and Rust accepts):
+  `-9223372036854775808` no longer overflows the safe-integer check; nesting is capped as above
+  and tested at 64, 65, 1000 and 1001 levels; `writeConfigFile` parses up to 200,000 characters
+  off the async threads.
 - **Results.** [wave2b.calls.jsonl](../../app-rs/cases/wave2b.calls.jsonl), 56 calls on 15 config
   folders that prepare-recording.sh builds (TOML, TOML with a personal file, broken TOML, v1 JSON
   with overlays and odd numbers, `.sh` fallbacks, a user override, git folders for the local

@@ -43,6 +43,21 @@ fn tag_table(t: &Tab) -> Value {
     json!({ "table": entries })
 }
 
+fn nesting(text: &str) -> usize {
+    let (mut depth, mut max) = (0usize, 0usize);
+    for c in text.chars() {
+        match c {
+            '[' | '{' => {
+                depth += 1;
+                max = max.max(depth);
+            }
+            ']' | '}' => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+    }
+    max
+}
+
 fn has_date(v: &Value) -> bool {
     match v {
         Value::Object(m) => m.contains_key("date") || m.values().any(has_date),
@@ -77,6 +92,8 @@ fn toml_parses_as_smol_toml_parses_it() {
                 case.get("error").is_some() || has_date(&case["ok"]),
                 "{text:?}: {case}"
             ),
+            // Deep nesting stops it too, wherever the original stops.
+            Err(Fail::TooDeep) => assert!(nesting(text) > 64, "{text:?}"),
         }
     }
 }
