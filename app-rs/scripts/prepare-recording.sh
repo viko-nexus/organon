@@ -13,7 +13,7 @@ set -euo pipefail
 S=$(mkdir -p "$1" && cd "$1" && pwd)
 LIVE=$(ls "$HOME"/.organon/host/*/host.db | head -1)
 mkdir -p "$S/data" "$S/home"
-rm -f "$S/data/host.db"
+rm -f "$S/data/host.db" "$S/data/host.db-wal" "$S/data/host.db-shm"
 sqlite3 "file:$LIVE?mode=ro" ".backup $S/data/host.db"
 openssl rand -hex 16 > "$S/secret"
 
@@ -54,6 +54,6 @@ $GIT_ENV
 export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID
 export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
-export RIPGREP_CONFIG_PATH=$S/ripgreprc
+export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home
 # The front door needs HOME=$S/home too, the same HOME as the original.
 ENV

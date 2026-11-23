@@ -1,0 +1,37 @@
+#!/bin/bash
+# Records every wave from the isolated original host-service, then replays it against the
+# original and against the front door. A wave with cases/<wave>.effects.json runs with
+# --effects: each call starts from the same state and what it changed is compared too.
+#
+#   app-rs/scripts/replay-waves.sh <scratch-dir>
+#
+# BIN picks the host binary (default target/debug/organon-next-host), WAVES the waves
+# (default: every cases/*.calls.jsonl), KEEP=1 leaves both hosts running. Nothing outside
+# <scratch-dir> is written except cases/*.cases.jsonl, which git ignores.
+set -uo pipefail
+S=$(mkdir -p "$1" && cd "$1" && pwd)
+R=$(cd "$(dirname "$0")/.." && pwd)
+BIN=${BIN:-$R/target/debug/organon-next-host}
+"$R/scripts/prepare-recording.sh" "$S" > "$S/recording.env" || exit 1
+source "$S/recording.env"
+export ORGANIZATION_ID=face9a1a-5559-491f-92bf-21e41cc4a5d5 ORGANON_NEXT_UPSTREAM=http://127.0.0.1:48941
+"$R/scripts/run-original-host.sh" "$S" 48941 > "$S/original.log" 2>&1 &
+for _ in $(seq 1 120); do curl -s -o /dev/null http://127.0.0.1:48941/ && break; sleep 0.5; done
+HOME=$S/home ORGANON_NEXT_HOST_PORT=48942 DESKTOP_VITE_PORT=5999 "$BIN" serve > "$S/front-door.log" 2>&1 &
+for _ in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:48942/ && break; sleep 0.5; done
+cd "$R"
+failed=0
+for w in ${WAVES:-$(ls cases/*.calls.jsonl | sed 's|cases/||; s|\.calls\.jsonl||')}; do
+  fx=(); [ -f "cases/$w.effects.json" ] && fx=(--effects "cases/$w.effects.json")
+  if ! "$BIN" record --calls "cases/$w.calls.jsonl" --out "cases/$w.cases.jsonl" ${fx[@]+"${fx[@]}"} > "$S/$w.record.log" 2>&1; then
+    echo "$w | record failed: $(tail -1 "$S/$w.record.log")"; failed=1; continue
+  fi
+  for side in original:48941 front-door:48942; do
+    ORGANON_NEXT_TARGET=http://127.0.0.1:${side#*:} "$BIN" replay --cases "cases/$w.cases.jsonl" \
+      --normalize cases/normalize.json ${fx[@]+"${fx[@]}"} > "$S/$w.${side%:*}.log" 2>&1 || failed=1
+  done
+  echo "$w | original: $(grep '"matched"' "$S/$w.original.log") | front door: $(grep '"matched"' "$S/$w.front-door.log")"
+done
+curl -s -H "authorization: Bearer $HOST_SERVICE_SECRET" http://127.0.0.1:48942/next/stats; echo
+[ -n "${KEEP:-}" ] || kill $(lsof -ti tcp:48942 -sTCP:LISTEN) $(lsof -ti tcp:48941 -sTCP:LISTEN) 2>/dev/null
+exit $failed

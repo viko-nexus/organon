@@ -346,6 +346,52 @@ pub(crate) async fn read_db<T: Send + 'static>(
     .flatten()
 }
 
+/// Runs a write against the host database off the async threads, on the one write connection
+/// this process keeps, in one `BEGIN IMMEDIATE` transaction: it waits for the original's
+/// write lock (5 s, as host-service waits) instead of failing on a stale read snapshot.
+///
+/// The transaction commits only when `write` returns `Ok`. On any error nothing is committed,
+/// so handing the call back to the original (`None`) runs it from the same state: a procedure
+/// the original writes in several steps either commits all of its steps here or none.
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "the first write procedures come in wave 2a")
+)]
+pub(crate) async fn write_db<T: Send + 'static>(
+    ctx: &Ctx,
+    write: impl FnOnce(&rusqlite::Transaction<'_>) -> rusqlite::Result<T> + Send + 'static,
+) -> Option<T> {
+    static WRITER: std::sync::Mutex<Option<(PathBuf, rusqlite::Connection)>> =
+        std::sync::Mutex::new(None);
+    let path = ctx.db_path.clone()?;
+    tokio::task::spawn_blocking(move || {
+        // A panic inside `write` rolls its transaction back while unwinding; the connection
+        // is still sound, so a poisoned lock is taken as is.
+        let mut slot = WRITER
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if slot.as_ref().is_none_or(|(p, _)| *p != path) {
+            *slot = Some((path.clone(), crate::db::open_read_write(&path).ok()?));
+        }
+        let (_, conn) = slot.as_mut()?;
+        let result = conn
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+            .and_then(|tx| {
+                let value = write(&tx)?;
+                tx.commit()?;
+                Ok(value)
+            });
+        if result.is_err() {
+            // Not kept for the next call: it may be broken.
+            *slot = None;
+        }
+        result.ok()
+    })
+    .await
+    .ok()
+    .flatten()
+}
+
 /// `health.check` (health.ts): on a laptop host there is no cloud registration and no sandbox boot.
 /// The version is the original's, which the desktop compares with the one it installed.
 fn health_check(ctx: &Ctx) -> Output {
@@ -450,6 +496,94 @@ mod tests {
         assert_eq!(shape["code"], -32008);
         assert_eq!(shape["data"]["code"], "TIMEOUT");
         assert_eq!(shape["data"]["httpStatus"], 408);
+    }
+
+    fn write_test_db() -> (tempfile::TempDir, Ctx) {
+        let dir = tempfile::tempdir().unwrap_or_else(|e| panic!("{e}"));
+        let path = dir.path().join("host.db");
+        let created = rusqlite::Connection::open(&path).and_then(|c| {
+            c.execute_batch(
+                "pragma journal_mode = wal;
+                 create table parent (id integer primary key);
+                 create table child (id integer primary key,
+                     parent_id integer not null references parent(id));
+                 insert into parent values (1);",
+            )
+        });
+        assert!(created.is_ok());
+        let ctx = ctx(&[("HOST_DB_PATH", path.to_str().unwrap_or_default())]);
+        (dir, ctx)
+    }
+
+    fn count(ctx: &Ctx, table: &str) -> i64 {
+        let path = ctx.db_path.clone().unwrap_or_default();
+        rusqlite::Connection::open(path)
+            .and_then(|c| c.query_row(&format!("select count(*) from {table}"), [], |r| r.get(0)))
+            .unwrap_or(-1)
+    }
+
+    #[tokio::test]
+    async fn a_write_commits_when_it_succeeds_and_the_reads_see_it() {
+        let (_dir, ctx) = write_test_db();
+        let written = write_db(&ctx, |tx| tx.execute("insert into child values (1, 1)", [])).await;
+        assert_eq!(written, Some(1));
+        let read = read_db(&ctx, |c| {
+            c.query_row("select count(*) from child", [], |r| r.get::<_, i64>(0))
+        })
+        .await;
+        assert_eq!(read, Some(1));
+    }
+
+    #[tokio::test]
+    async fn a_failed_write_commits_nothing() {
+        let (_dir, ctx) = write_test_db();
+        // The first insert succeeds, the second breaks the foreign key: neither is kept.
+        let written = write_db(&ctx, |tx| {
+            tx.execute("insert into child values (1, 1)", [])?;
+            tx.execute("insert into child values (2, 99)", [])
+        })
+        .await;
+        assert_eq!(written, None);
+        assert_eq!(count(&ctx, "child"), 0);
+    }
+
+    #[tokio::test]
+    async fn a_write_waits_for_the_other_writer() {
+        let (_dir, ctx) = write_test_db();
+        let path = ctx.db_path.clone().unwrap_or_default();
+        let (locked_tx, locked_rx) = std::sync::mpsc::channel();
+        let other = std::thread::spawn(move || {
+            let conn = rusqlite::Connection::open(path)?;
+            conn.execute_batch("begin immediate; insert into parent values (2);")?;
+            let _ = locked_tx.send(());
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            conn.execute_batch("commit")
+        });
+        let _ = locked_rx.recv();
+        let written = write_db(&ctx, |tx| tx.execute("insert into child values (1, 2)", [])).await;
+        assert!(matches!(other.join(), Ok(Ok(()))));
+        assert_eq!(written, Some(1));
+    }
+
+    #[tokio::test]
+    async fn a_panicking_write_commits_nothing_and_the_next_write_works() {
+        let (_dir, ctx) = write_test_db();
+        let panicked = write_db(&ctx, |tx| -> rusqlite::Result<()> {
+            tx.execute("insert into child values (1, 1)", [])?;
+            panic!("boom")
+        })
+        .await;
+        assert_eq!(panicked, None);
+        assert_eq!(count(&ctx, "child"), 0);
+        let written = write_db(&ctx, |tx| tx.execute("insert into child values (2, 1)", [])).await;
+        assert_eq!(written, Some(1));
+    }
+
+    #[tokio::test]
+    async fn no_write_without_a_database() {
+        assert_eq!(write_db(&ctx(&[]), |_| Ok(())).await, None);
+        let missing = ctx(&[("HOST_DB_PATH", "/no/such/dir/host.db")]);
+        assert_eq!(write_db(&missing, |_| Ok(())).await, None);
     }
 
     const HOST_ID_OF_ABC: &str = "a6f3aa9842871747486ab35a3777a556";

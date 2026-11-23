@@ -4,6 +4,10 @@
 //! the original twice and writes a case with the outcome and the JSON pointers that differed
 //! between the two runs (`noise`). `replay` sends the same calls to a target and compares,
 //! skipping noise and the pointers in a normalization file (`{"<path>": {"<pointer>": "why"}}`).
+//!
+//! With `--effects F` (the write waves), each call also runs from the same starting state and
+//! the case keeps what it changed: rows, files and events (`effects.rs`). Its noise pointers
+//! for those start with `/effects`.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -12,6 +16,7 @@ use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::effects::{self, EventTap, Harness};
 use crate::trpc::{self, Outcome, Output};
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -35,8 +40,55 @@ pub struct Case {
     #[serde(flatten)]
     pub call: CallSpec,
     pub outcome: Value,
+    /// What the call changed (`--effects`): `{"db", "files", "events"}`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effects: Option<Value>,
     #[serde(default)]
     pub noise: Vec<String>,
+}
+
+/// The write waves' harness: the starting state and a client of `/events` on the target.
+pub struct Effects {
+    harness: Harness,
+    events: EventTap,
+}
+
+impl Effects {
+    pub async fn start(config: &Path, base: &str, secret: &str) -> Result<Self> {
+        let harness = Harness::start(effects::Config::load(config)?)?;
+        let events = EventTap::connect(base, secret).await?;
+        Ok(Self { harness, events })
+    }
+
+    /// Restores the starting state and removes the harness's copies.
+    pub fn finish(self) -> Result<()> {
+        self.harness.finish()
+    }
+}
+
+/// Runs one call: with effects, from the starting state, and returns what it changed.
+async fn observe(
+    client: &reqwest::Client,
+    base: &str,
+    secret: &str,
+    spec: &CallSpec,
+    effects: Option<&mut Effects>,
+) -> Result<(Value, Option<Value>)> {
+    let Some(fx) = effects else {
+        return Ok((call(client, base, secret, spec).await?, None));
+    };
+    fx.harness.restore()?;
+    tokio::time::sleep(fx.harness.settle).await;
+    fx.events.take()?;
+    let from = effects::now_ms();
+    let mut outcome = call(client, base, secret, spec).await?;
+    tokio::time::sleep(fx.harness.settle).await;
+    let to = effects::now_ms();
+    let mut changes = fx.harness.capture()?;
+    changes["events"] = fx.harness.events(fx.events.take()?);
+    fx.harness
+        .normalize(&mut outcome, &mut changes, spec.input.as_ref(), from, to);
+    Ok((outcome, Some(changes)))
 }
 
 pub fn outcome_json(outcome: &Outcome) -> Value {
@@ -134,7 +186,7 @@ fn read_lines<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<Vec<T>> {
 
 /// Replaces `${NAME}` in every string of a call with the environment variable `NAME`, so a
 /// call file can name machine-specific paths and ids without holding them.
-fn expand(value: &mut Value) -> Result<()> {
+pub(crate) fn expand(value: &mut Value) -> Result<()> {
     match value {
         Value::String(text) => {
             while let Some(start) = text.find("${") {
@@ -151,26 +203,57 @@ fn expand(value: &mut Value) -> Result<()> {
     Ok(())
 }
 
-pub async fn record(base: &str, secret: &str, calls: &Path, out: &Path) -> Result<()> {
+pub async fn record(
+    base: &str,
+    secret: &str,
+    calls: &Path,
+    out: &Path,
+    effects: Option<&Path>,
+) -> Result<()> {
+    let mut fx = match effects {
+        Some(config) => Some(Effects::start(config, base, secret).await?),
+        None => None,
+    };
+    let recorded = record_all(base, secret, calls, fx.as_mut()).await;
+    if let Some(fx) = fx {
+        fx.finish()?;
+    }
+    std::fs::write(out, recorded?)?;
+    Ok(())
+}
+
+async fn record_all(
+    base: &str,
+    secret: &str,
+    calls: &Path,
+    mut fx: Option<&mut Effects>,
+) -> Result<String> {
     let client = reqwest::Client::new();
     let mut lines = String::new();
     for mut spec in read_lines::<CallSpec>(calls)? {
         if let Some(input) = spec.input.as_mut() {
             expand(input)?;
         }
-        let first = call(&client, base, secret, &spec).await?;
-        let second = call(&client, base, secret, &spec).await?;
-        let noise = differences(&first, &second);
+        let (first, first_fx) = observe(&client, base, secret, &spec, fx.as_deref_mut()).await?;
+        let (second, second_fx) = observe(&client, base, secret, &spec, fx.as_deref_mut()).await?;
+        let mut noise = differences(&first, &second);
+        if let (Some(a), Some(b)) = (&first_fx, &second_fx) {
+            noise.extend(
+                differences(a, b)
+                    .into_iter()
+                    .map(|p| format!("/effects{p}")),
+            );
+        }
         let case = Case {
             call: spec,
             outcome: first,
+            effects: first_fx,
             noise,
         };
         lines.push_str(&serde_json::to_string(&case)?);
         lines.push('\n');
     }
-    std::fs::write(out, lines)?;
-    Ok(())
+    Ok(lines)
 }
 
 pub type Normalize = BTreeMap<String, BTreeMap<String, String>>;
@@ -181,8 +264,8 @@ pub async fn replay(
     secret: &str,
     cases: &Path,
     normalize: Option<&Path>,
+    effects: Option<&Path>,
 ) -> Result<usize> {
-    let client = reqwest::Client::new();
     let normalize: Normalize = match normalize {
         Some(path) => serde_json::from_str(&std::fs::read_to_string(path)?)?,
         None => Normalize::new(),
@@ -195,9 +278,37 @@ pub async fn replay(
         bail!("normalize for {path} skips the whole result; name the fields instead");
     }
     let cases = read_lines::<Case>(cases)?;
+    if effects.is_none() && cases.iter().any(|c| c.effects.is_some()) {
+        bail!("these cases hold what each call changed: replay them with --effects");
+    }
+    let mut fx = match effects {
+        Some(config) => Some(Effects::start(config, base, secret).await?),
+        None => None,
+    };
+    let matched = replay_all(base, secret, &cases, &normalize, fx.as_mut()).await;
+    if let Some(fx) = fx {
+        fx.finish()?;
+    }
+    let matched = matched?;
+    println!("{}", json!({ "matched": matched, "cases": cases.len() }));
+    if matched != cases.len() {
+        bail!("{} of {} cases differ", cases.len() - matched, cases.len());
+    }
+    Ok(matched)
+}
+
+async fn replay_all(
+    base: &str,
+    secret: &str,
+    cases: &[Case],
+    normalize: &Normalize,
+    mut fx: Option<&mut Effects>,
+) -> Result<usize> {
+    let client = reqwest::Client::new();
     let mut matched = 0;
-    for case in &cases {
-        let actual = call(&client, base, secret, &case.call).await?;
+    for case in cases {
+        let (actual, actual_fx) =
+            observe(&client, base, secret, &case.call, fx.as_deref_mut()).await?;
         let ignored: Vec<String> = case
             .noise
             .iter()
@@ -209,23 +320,27 @@ pub async fn replay(
                     .flat_map(|m| m.keys().map(|p| format!("/result/json{p}"))),
             )
             .collect();
-        let left: Vec<String> = differences(&case.outcome, &actual)
+        let mut left: Vec<String> = differences(&case.outcome, &actual)
             .into_iter()
             .filter(|d| !skipped(d, &ignored, &case.outcome, &actual))
             .collect();
+        // Effects pointers start with `/effects`, as their noise does.
+        let expected_fx = json!({ "effects": case.effects });
+        let actual_fx = json!({ "effects": actual_fx.filter(|_| case.effects.is_some()) });
+        left.extend(
+            differences(&expected_fx, &actual_fx)
+                .into_iter()
+                .filter(|d| !skipped(d, &case.noise, &expected_fx, &actual_fx)),
+        );
         if left.is_empty() {
             matched += 1;
             println!("{}", json!({ "path": case.call.path, "match": true }));
         } else {
             println!(
                 "{}",
-                json!({ "path": case.call.path, "match": false, "differences": left, "expected": case.outcome, "actual": actual })
+                json!({ "path": case.call.path, "match": false, "differences": left, "expected": case.outcome, "actual": actual, "expectedEffects": expected_fx["effects"], "actualEffects": actual_fx["effects"] })
             );
         }
-    }
-    println!("{}", json!({ "matched": matched, "cases": cases.len() }));
-    if matched != cases.len() {
-        bail!("{} of {} cases differ", cases.len() - matched, cases.len());
     }
     Ok(matched)
 }

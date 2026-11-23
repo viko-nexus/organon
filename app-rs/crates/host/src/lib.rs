@@ -1,9 +1,11 @@
 //! Organon Next host: the Rust core that replaces host-service, one procedure at a time.
 //!
 //! `front_door` owns the host port: procedures in `procedures` are answered here, the rest go
-//! to the original host-service behind it. `record` checks both answer the same.
+//! to the original host-service behind it. `record` checks both answer the same, and `effects`
+//! that both change the same rows, files and events.
 
 pub mod db;
+pub mod effects;
 pub mod front_door;
 pub mod fuzzy;
 pub mod git;

@@ -1,6 +1,6 @@
-//! Read-only access to the host database (`workspaces` table).
-//!
-//! The spike never writes: it is pointed at a copy of Organon's `host.db`.
+//! Access to the host database: read-only connections, and the write connection the ported
+//! write procedures use (wave 2). Point the host at a copy of Organon's `host.db`, never the
+//! live file.
 
 use std::path::{Path, PathBuf};
 
@@ -34,6 +34,26 @@ pub fn open_read_only(path: &Path) -> Result<Connection> {
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
     )
     .with_context(|| format!("could not open {}", path.display()))
+}
+
+/// Opens the host database for writing with the pragmas host-service sets (db/db.ts): WAL, a
+/// 5 s busy timeout, and foreign keys on. The file must exist: the original creates and
+/// migrates it, so a missing file is an error here, not a new empty database.
+pub fn open_read_write(path: &Path) -> Result<Connection> {
+    let conn = Connection::open_with_flags(
+        path,
+        OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+    )
+    .with_context(|| format!("could not open {} for writing", path.display()))?;
+    let mode: String =
+        conn.pragma_update_and_check(None, "journal_mode", "WAL", |row| row.get(0))?;
+    anyhow::ensure!(
+        mode.eq_ignore_ascii_case("wal"),
+        "journal_mode is {mode}, not wal"
+    );
+    conn.busy_timeout(std::time::Duration::from_millis(5000))?;
+    conn.pragma_update(None, "foreign_keys", true)?;
+    Ok(conn)
 }
 
 /// FSEvents reports real paths, so a stored path through a symlink would never match.
@@ -117,6 +137,27 @@ mod tests {
             })
         );
         Ok(())
+    }
+
+    #[test]
+    fn the_write_connection_sets_the_pragmas_host_service_sets() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("host.db");
+        Connection::open(&path)?.execute_batch("create table t (id integer primary key)")?;
+        let conn = open_read_write(&path)?;
+        let mode: String = conn.query_row("pragma journal_mode", [], |r| r.get(0))?;
+        let busy: i64 = conn.query_row("pragma busy_timeout", [], |r| r.get(0))?;
+        let keys: i64 = conn.query_row("pragma foreign_keys", [], |r| r.get(0))?;
+        assert_eq!((mode.as_str(), busy, keys), ("wal", 5000, 1));
+        Ok(())
+    }
+
+    #[test]
+    fn the_write_connection_never_creates_a_database() {
+        let dir = tempfile::tempdir().ok();
+        let path = dir.as_ref().map(|d| d.path().join("missing.db"));
+        assert!(path.as_deref().is_some_and(|p| open_read_write(p).is_err()));
+        assert!(path.is_some_and(|p| !p.exists()));
     }
 
     #[test]
