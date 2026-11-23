@@ -77,7 +77,9 @@ fn cell(value: ValueRef<'_>) -> Value {
     match value {
         ValueRef::Null => Value::Null,
         ValueRef::Integer(i) => json!(i),
-        ValueRef::Real(f) => serde_json::Number::from_f64(f).map_or(Value::Null, Value::Number),
+        // JSON has no Infinity or NaN: kept as text, so they never read as NULL.
+        ValueRef::Real(f) => serde_json::Number::from_f64(f)
+            .map_or_else(|| json!({ "real": f.to_string() }), Value::Number),
         ValueRef::Text(bytes) => match std::str::from_utf8(bytes) {
             Ok(text) => json!(text),
             Err(_) => json!({ "textBytes": b64(bytes) }),
@@ -1117,6 +1119,16 @@ mod tests {
                 .exists()
         );
         Ok(())
+    }
+
+    #[test]
+    fn a_real_that_is_not_finite_is_not_null() {
+        assert_eq!(
+            cell(ValueRef::Real(f64::INFINITY)),
+            json!({ "real": "inf" })
+        );
+        assert_eq!(cell(ValueRef::Real(f64::NAN)), json!({ "real": "NaN" }));
+        assert_eq!(cell(ValueRef::Real(1.5)), json!(1.5));
     }
 
     #[test]

@@ -544,11 +544,27 @@ What shapes the port:
   (`$ZodCheckMaxLength` in the installed `zod@4.6.6`, `v4/core/checks.js` lines 271-274; no
   public link checked): 4,001 emoji pass `max(8_000)` and 8,001 do not. Rust counts
   the same way; the recording showed it before the code did.
+- **From the review** (one round):
+  - superjson's `undefined` annotation now makes its key absent, whatever the JSON holds there:
+    `mutate({ path: undefined })` arrives as `{"path": null}` with that annotation, and zod
+    refuses it. Rust had read the `null` and written it;
+  - `branchPrefix.get` reads both columns in one statement, as the original does;
+  - a stored value better-sqlite3 hands over differently goes to the original: a BLOB (a
+    `Buffer`), a REAL that is not finite, an INTEGER past 2^53.
+- **Before the front door answers for Organon** (not today; it only runs in replays):
+  - start it with the original's `HOME` and `ORGANON_HOME_DIR`. `worktreeLocation` builds its
+    paths from them, and nothing checks that the two hosts match;
+  - make the original's first-run insert in `getHostWorktreeBaseDir` tolerate a row that
+    appeared since its select (`onConflictDoNothing`, then select again). Until now one thread
+    wrote that row; with Rust writing it too, an empty `host_settings` can race;
+  - calls in one batch are written in the order they finish here, not in the order sent.
+  - wave 1's reads take input without superjson's `undefined` annotations: a call that marks a
+    required key `undefined` gets Rust's answer, not zod's refusal. No write follows.
 - **Harness:** a call can name `setup` SQL, run on the restored database before the call, for a
   state such as a missing settings row or a stored value. Its changes show in the case's
   effects on both sides. The front door now gets the original's `ORGANON_HOME_DIR` and
   `HOST_MANIFEST_DIR` in replay-waves.sh.
-- **Results.** [wave2a1.calls.jsonl](../../app-rs/cases/wave2a1.calls.jsonl), 60 calls:
+- **Results.** [wave2a1.calls.jsonl](../../app-rs/cases/wave2a1.calls.jsonl), 72 calls:
   - recorded twice with no noise;
   - 60 of 60 against the original and against the front door;
   - Rust answered 45. The other 15 are refused input (14) and the get with no row (1).

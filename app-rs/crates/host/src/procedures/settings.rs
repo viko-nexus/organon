@@ -39,44 +39,89 @@ fn answer(value: Value) -> Answer {
     Answer::Value(Output::json(value))
 }
 
-/// The input object, or `None`: not an object, or superjson meta beyond `undefined` values (a
-/// `Date` where a string is expected reads as a string here, and zod refuses it there).
-fn input(call: &Call) -> Option<&Map<String, Value>> {
-    let only_undefined = match call.input.as_ref().and_then(|i| i.get("meta")) {
-        None => true,
-        // superjson 2.2 writes `{"values": …, "v": 1}`.
-        Some(meta) => {
-            meta.get("values").is_some_and(|values| {
-                values
-                    .as_object()
-                    .is_some_and(|v| v.values().all(|t| *t == json!(["undefined"])))
-            }) && meta
-                .as_object()
-                .is_some_and(|m| m.keys().all(|k| k == "values" || k == "v"))
+/// The input object as zod sees it, or `None` for the original to answer. superjson's
+/// `undefined` annotations (`{"values": {"key": ["undefined"]}, "v": 1}`) make their key absent,
+/// whatever the JSON holds there. Other meta goes to the original: a `Date` sent where a string
+/// is expected reads as a string here, and zod refuses it there. So does an annotation path
+/// superjson treats specially (nested, escaped, or a prototype key it refuses).
+fn input(call: &Call) -> Option<Map<String, Value>> {
+    let mut object = call.input_json()?.as_object()?.clone();
+    if let Some(meta) = call.input.as_ref().and_then(|i| i.get("meta")) {
+        let meta = meta.as_object()?;
+        if meta.keys().any(|k| k != "values" && k != "v") {
+            return None;
         }
-    };
-    if !only_undefined {
-        return None;
+        for (path, kind) in meta.get("values")?.as_object()? {
+            let plain = !path.is_empty()
+                && !path.contains(['.', '\\'])
+                && !["__proto__", "constructor", "prototype"].contains(&path.as_str());
+            if !plain || *kind != json!(["undefined"]) {
+                return None;
+            }
+            object.remove(path);
+        }
     }
-    call.input_json()?.as_object()
+    Some(object)
 }
 
-/// One column of the settings row: `None` when the read failed, `Some(None)` when there is no
-/// row. `scan_first` reads the first row as drizzle's `select().from(hostSettings).get()` does;
-/// otherwise the row with `id = 1`.
-async fn column(ctx: &Ctx, name: &'static str, scan_first: bool) -> Option<Option<Value>> {
-    let sql = if scan_first {
-        format!("select \"{name}\" from \"host_settings\" limit 1")
+/// A stored value as better-sqlite3 hands it to JavaScript, or `None` where that differs from
+/// plain JSON: a BLOB (a `Buffer`), a REAL that is not finite, an INTEGER past 2^53 (rounded
+/// to a double there).
+fn stored(value: rusqlite::types::ValueRef<'_>) -> Option<Value> {
+    use rusqlite::types::ValueRef;
+    match value {
+        ValueRef::Blob(_) => None,
+        ValueRef::Real(f) if !f.is_finite() => None,
+        ValueRef::Integer(i) if i.unsigned_abs() > 1 << 53 => None,
+        other => Some(json_value(other)),
+    }
+}
+
+/// Columns of the settings row, read in one statement: `None` when the read failed or a value
+/// is one `stored` leaves to the original, `Some(None)` when there is no row. `scan_first`
+/// reads the first row as drizzle's `select().from(hostSettings).get()` does; otherwise the
+/// row with `id = 1`.
+async fn columns(
+    ctx: &Ctx,
+    names: &'static [&'static str],
+    scan_first: bool,
+) -> Option<Option<Vec<Value>>> {
+    let list = names
+        .iter()
+        .map(|n| format!("\"{n}\""))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let filter = if scan_first {
+        ""
     } else {
-        format!(
-            "select \"{name}\" from \"host_settings\" where \"host_settings\".\"id\" = 1 limit 1"
-        )
+        " where \"host_settings\".\"id\" = 1"
     };
-    read_db(ctx, move |conn| {
-        conn.query_row(&sql, [], |r| Ok(json_value(r.get_ref(0)?)))
-            .optional()
+    let sql = format!("select {list} from \"host_settings\"{filter} limit 1");
+    let row = read_db(ctx, move |conn| {
+        conn.query_row(&sql, [], |r| {
+            (0..names.len())
+                .map(|i| Ok(stored(r.get_ref(i)?)))
+                .collect::<rusqlite::Result<Vec<Option<Value>>>>()
+        })
+        .optional()
     })
-    .await
+    .await?;
+    match row {
+        None => Some(None),
+        Some(values) => values.into_iter().collect::<Option<Vec<_>>>().map(Some),
+    }
+}
+
+/// One column of the settings row; see `columns`.
+async fn column(ctx: &Ctx, name: &'static str, scan_first: bool) -> Option<Option<Value>> {
+    let names: &'static [&'static str] = match name {
+        "chat_retention_days" => &["chat_retention_days"],
+        "claude_instructions" => &["claude_instructions"],
+        "worktree_base_dir" => &["worktree_base_dir"],
+        _ => return None,
+    };
+    let row = columns(ctx, names, scan_first).await?;
+    Some(row.and_then(|mut values| values.pop()))
 }
 
 /// Upserts columns of the settings row as the original does: insert row 1 with them, or set
@@ -126,14 +171,18 @@ fn sql_value(value: &Value) -> rusqlite::types::Value {
 // ── branchPrefix ─────────────────────────────────────────────────────
 
 pub async fn branch_prefix_get(ctx: Ctx) -> Answer {
-    let (Some(mode), Some(custom)) = (
-        column(&ctx, "branch_prefix_mode", true).await,
-        column(&ctx, "branch_prefix_custom", true).await,
-    ) else {
+    // One read, as the original's: a write between two reads would mix two rows.
+    let names = &["branch_prefix_mode", "branch_prefix_custom"];
+    let Some(row) = columns(&ctx, names, true).await else {
         return Answer::Original;
     };
-    let mode = mode.filter(|m| !m.is_null()).unwrap_or(json!("none"));
-    answer(json!({ "mode": mode, "customPrefix": custom.unwrap_or(Value::Null) }))
+    let mut values = row.unwrap_or_default().into_iter();
+    let mode = values
+        .next()
+        .filter(|m| !m.is_null())
+        .unwrap_or(json!("none"));
+    let custom = values.next().unwrap_or(Value::Null);
+    answer(json!({ "mode": mode, "customPrefix": custom }))
 }
 
 pub async fn branch_prefix_set(ctx: Ctx, call: Call) -> Answer {
@@ -328,6 +377,19 @@ mod tests {
     }
 
     #[test]
+    fn values_better_sqlite3_reads_differently_go_to_the_original() {
+        use rusqlite::types::ValueRef;
+        assert_eq!(stored(ValueRef::Integer(30)), Some(json!(30)));
+        assert_eq!(stored(ValueRef::Real(30.0)), Some(json!(30)));
+        assert_eq!(stored(ValueRef::Text(b"x")), Some(json!("x")));
+        assert_eq!(stored(ValueRef::Null), Some(Value::Null));
+        assert_eq!(stored(ValueRef::Integer(1 << 53)), Some(json!(1_i64 << 53)));
+        assert_eq!(stored(ValueRef::Integer((1 << 53) + 1)), None);
+        assert_eq!(stored(ValueRef::Real(f64::INFINITY)), None);
+        assert_eq!(stored(ValueRef::Blob(b"ab")), None);
+    }
+
+    #[test]
     fn input_with_typed_meta_goes_to_the_original() {
         let call = |input: Value| Call {
             path: "settings.claudeInstructions.set".into(),
@@ -335,11 +397,24 @@ mod tests {
         };
         let plain = call(json!({ "json": { "text": "x" } }));
         assert!(input(&plain).is_some());
+        // An `undefined` annotation makes its key absent, whatever the JSON holds there.
         let undefined = call(json!({
-            "json": { "mode": "none" },
+            "json": { "mode": "none", "customPrefix": "abc" },
             "meta": { "values": { "customPrefix": ["undefined"] }, "v": 1 },
         }));
-        assert!(input(&undefined).is_some());
+        assert_eq!(
+            input(&undefined),
+            json!({ "mode": "none" }).as_object().cloned()
+        );
+        for path in ["constructor", "__proto__", "a.b", "", "a\\.b"] {
+            let odd = call(json!({
+                "json": { "mode": "none" },
+                "meta": { "values": { path: ["undefined"] }, "v": 1 },
+            }));
+            assert!(input(&odd).is_none(), "{path:?}");
+        }
+        let root = call(json!({ "json": null, "meta": { "values": ["undefined"], "v": 1 } }));
+        assert!(input(&root).is_none());
         let date = call(json!({
             "json": { "text": "2026-11-23T00:00:00.000Z" },
             "meta": { "values": { "text": ["Date"] }, "v": 1 },

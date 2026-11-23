@@ -58,3 +58,15 @@
 {"path":"settings.worktreeLocation.set","input":{"json":{"path":"/new/row"}},"setup":["delete from host_settings"]}
 {"path":"settings.worktreeLocation.set","input":{"json":{}}}
 {"path":"settings.worktreeLocation.set","input":{"json":{"path":3}}}
+{"path":"settings.worktreeLocation.set","input":{"json":{"path":null},"meta":{"values":{"path":["undefined"]},"v":1}}}
+{"path":"settings.branchPrefix.set","input":{"json":{"mode":"none"},"meta":{"values":{"mode":["undefined"]},"v":1}}}
+{"path":"settings.branchPrefix.set","input":{"json":{"mode":"none","customPrefix":"abc"},"meta":{"values":{"customPrefix":["undefined"]},"v":1}}}
+{"path":"settings.branchPrefix.set","input":{"json":{"mode":"none"},"meta":{"values":{"constructor":["undefined"]},"v":1}}}
+{"path":"settings.chatRetention.set","input":{"json":{"days":30},"meta":{"values":{"days":["undefined"]},"v":1}}}
+{"path":"settings.claudeInstructions.set","input":{"json":{"text":"abc"},"meta":{"values":{"text":["undefined"]},"v":1}}}
+{"path":"settings.branchPrefix.get","setup":["insert into host_settings (id, branch_prefix_mode, branch_prefix_custom) values (0, 'author', 'zero')"]}
+{"path":"settings.chatRetention.get","setup":["update host_settings set chat_retention_days = x'6162'"]}
+{"path":"settings.chatRetention.get","setup":["update host_settings set chat_retention_days = 9e999"]}
+{"path":"settings.chatRetention.get","setup":["update host_settings set chat_retention_days = 9007199254740993"]}
+{"path":"settings.chatRetention.get","setup":["update host_settings set chat_retention_days = 30.0"]}
+{"path":"settings.claudeInstructions.get","setup":["update host_settings set claude_instructions = x'6162'"]}
