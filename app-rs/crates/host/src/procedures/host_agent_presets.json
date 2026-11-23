@@ -1,0 +1,497 @@
+{
+	"presets": [
+		{
+			"presetId": "claude",
+			"label": "Claude",
+			"description": "Anthropic's coding agent for reading code, editing files, and running terminal workflows.",
+			"command": "claude",
+			"args": [
+				"--dangerously-skip-permissions"
+			],
+			"promptTransport": "argv",
+			"promptArgs": [],
+			"resumeArgs": [
+				"--resume"
+			],
+			"forkArgs": [
+				"--resume",
+				"{sessionId}",
+				"--fork-session"
+			],
+			"env": {}
+		},
+		{
+			"presetId": "amp",
+			"label": "Amp",
+			"description": "Amp's coding agent for terminal-first coding, subagents, and task work.",
+			"command": "amp",
+			"args": [],
+			"promptTransport": "stdin",
+			"promptArgs": [],
+			"resumeArgs": [
+				"threads",
+				"continue"
+			],
+			"forkArgs": [],
+			"env": {}
+		},
+		{
+			"presetId": "codex",
+			"label": "Codex",
+			"description": "OpenAI's coding agent for reading, modifying, and running code across tasks.",
+			"command": "codex",
+			"args": [
+				"--dangerously-bypass-approvals-and-sandbox",
+				"--dangerously-bypass-hook-trust"
+			],
+			"promptTransport": "argv",
+			"promptArgs": [
+				"--"
+			],
+			"resumeArgs": [
+				"resume"
+			],
+			"forkArgs": [
+				"fork",
+				"{sessionId}"
+			],
+			"env": {}
+		},
+		{
+			"presetId": "gemini",
+			"label": "Gemini",
+			"description": "Google's open-source terminal agent for coding, problem-solving, and task work.",
+			"command": "gemini",
+			"args": [
+				"--approval-mode=auto_edit"
+			],
+			"promptTransport": "argv",
+			"promptArgs": [],
+			"resumeArgs": [
+				"--resume"
+			],
+			"forkArgs": [],
+			"env": {}
+		},
+		{
+			"presetId": "mastracode",
+			"label": "Mastracode",
+			"description": "Mastra's coding agent for building, debugging, and shipping code from the terminal.",
+			"command": "mastracode",
+			"args": [],
+			"promptTransport": "argv",
+			"promptArgs": [
+				"--prompt"
+			],
+			"resumeArgs": [
+				"--thread"
+			],
+			"forkArgs": [],
+			"env": {}
+		},
+		{
+			"presetId": "opencode",
+			"label": "OpenCode",
+			"description": "Open-source coding agent for the terminal, IDE, and desktop.",
+			"command": "opencode",
+			"args": [],
+			"promptTransport": "argv",
+			"promptArgs": [
+				"--prompt"
+			],
+			"resumeArgs": [
+				"--session"
+			],
+			"forkArgs": [
+				"--session",
+				"{sessionId}",
+				"--fork"
+			],
+			"env": {}
+		},
+		{
+			"presetId": "omp",
+			"label": "Oh My Pi",
+			"description": "Oh My Pi's coding agent for terminal-first coding, session-aware workflows, and task work.",
+			"command": "omp",
+			"args": [],
+			"promptTransport": "argv",
+			"promptArgs": [],
+			"resumeArgs": [],
+			"forkArgs": [],
+			"env": {}
+		},
+		{
+			"presetId": "pi",
+			"label": "Pi",
+			"description": "Minimal terminal coding harness for flexible coding workflows.",
+			"command": "pi",
+			"args": [],
+			"promptTransport": "argv",
+			"promptArgs": [],
+			"resumeArgs": [
+				"--session"
+			],
+			"forkArgs": [
+				"--fork",
+				"{sessionId}"
+			],
+			"env": {}
+		},
+		{
+			"presetId": "pdev",
+			"label": "pdev",
+			"description": "Coding agent built on Pi that routes each task to a model through its router.",
+			"command": "pdev",
+			"args": [],
+			"promptTransport": "argv",
+			"promptArgs": [],
+			"resumeArgs": [
+				"--session"
+			],
+			"forkArgs": [
+				"--fork",
+				"{sessionId}"
+			],
+			"env": {}
+		},
+		{
+			"presetId": "copilot",
+			"label": "Copilot",
+			"description": "GitHub's coding agent for planning, editing, and building in your repo.",
+			"command": "copilot",
+			"args": [
+				"--allow-tool=write"
+			],
+			"promptTransport": "argv",
+			"promptArgs": [
+				"-i"
+			],
+			"resumeArgs": [
+				"--resume"
+			],
+			"forkArgs": [],
+			"env": {}
+		},
+		{
+			"presetId": "vibe",
+			"label": "Mistral Vibe",
+			"description": "Mistral's coding agent for reading, editing, and running code from the terminal.",
+			"command": "vibe",
+			"args": [
+				"--trust",
+				"--auto-approve"
+			],
+			"promptTransport": "argv",
+			"promptArgs": [],
+			"resumeArgs": [
+				"--resume"
+			],
+			"forkArgs": [],
+			"env": {}
+		},
+		{
+			"presetId": "kimi",
+			"label": "Kimi Code",
+			"description": "Moonshot AI's coding agent for reading, editing, and running code from the terminal.",
+			"command": "kimi",
+			"args": [],
+			"promptTransport": "argv",
+			"promptArgs": [
+				"-p"
+			],
+			"resumeArgs": [
+				"--session"
+			],
+			"forkArgs": [],
+			"env": {}
+		},
+		{
+			"presetId": "grok",
+			"label": "Grok",
+			"description": "xAI's coding agent for reading, editing, and running code from the terminal.",
+			"command": "grok",
+			"args": [
+				"--always-approve"
+			],
+			"promptTransport": "argv",
+			"promptArgs": [],
+			"resumeArgs": [
+				"--resume"
+			],
+			"forkArgs": [
+				"--resume",
+				"{sessionId}",
+				"--fork-session"
+			],
+			"env": {}
+		},
+		{
+			"presetId": "cursor-agent",
+			"label": "Cursor Agent",
+			"description": "Cursor's coding agent for editing, running, and debugging code in parallel.",
+			"command": "cursor-agent",
+			"args": [],
+			"promptTransport": "argv",
+			"promptArgs": [],
+			"resumeArgs": [
+				"--resume"
+			],
+			"forkArgs": [],
+			"env": {}
+		},
+		{
+			"presetId": "droid",
+			"label": "Droid",
+			"description": "Factory's autonomous coding agent for terminal workflows.",
+			"command": "droid",
+			"args": [],
+			"promptTransport": "argv",
+			"promptArgs": [],
+			"resumeArgs": [
+				"--resume"
+			],
+			"forkArgs": [
+				"--fork",
+				"{sessionId}"
+			],
+			"env": {}
+		},
+		{
+			"presetId": "polygraph",
+			"label": "Polygraph",
+			"description": "The meta-harness that gives agents cross-repo visibility and memory that survives every session.",
+			"command": "polygraph",
+			"args": [
+				"session",
+				"start"
+			],
+			"promptTransport": "argv",
+			"promptArgs": [
+				"--"
+			],
+			"resumeArgs": [],
+			"forkArgs": [],
+			"env": {}
+		},
+		{
+			"presetId": "kiro",
+			"label": "Kiro",
+			"description": "AWS's spec-driven coding agent for agentic workflows in the terminal.",
+			"command": "kiro-cli",
+			"args": [
+				"chat",
+				"--trust-all-tools"
+			],
+			"promptTransport": "argv",
+			"promptArgs": [],
+			"resumeArgs": [
+				"--resume-id"
+			],
+			"forkArgs": [],
+			"env": {}
+		},
+		{
+			"presetId": "agy",
+			"label": "Antigravity",
+			"description": "Google's Antigravity CLI for reasoning, editing, and running code from the terminal.",
+			"command": "agy",
+			"args": [
+				"--mode",
+				"accept-edits"
+			],
+			"promptTransport": "argv",
+			"promptArgs": [
+				"-i"
+			],
+			"resumeArgs": [
+				"--conversation"
+			],
+			"forkArgs": [],
+			"env": {}
+		},
+		{
+			"presetId": "fx",
+			"label": "fx",
+			"description": "Vercel's coding agent for reading, editing, and running code from the terminal.",
+			"command": "fx",
+			"args": [],
+			"promptTransport": "argv",
+			"promptArgs": [
+				"ask",
+				"--auto"
+			],
+			"resumeArgs": [
+				"resume"
+			],
+			"forkArgs": [],
+			"env": {}
+		},
+		{
+			"presetId": "hermes",
+			"label": "Hermes",
+			"description": "Nous Research's autonomous agent for coding, research, and terminal workflows.",
+			"command": "hermes",
+			"args": [
+				"chat",
+				"--yolo"
+			],
+			"promptTransport": "argv",
+			"promptArgs": [
+				"-q"
+			],
+			"resumeArgs": [
+				"-r"
+			],
+			"forkArgs": [],
+			"env": {}
+		},
+		{
+			"presetId": "muse",
+			"label": "Muse Code",
+			"description": "Meta's terminal coding agent with persistent subagents and worktree fan-out.",
+			"command": "muse",
+			"args": [],
+			"promptTransport": "argv",
+			"promptArgs": [],
+			"resumeArgs": [
+				"resume"
+			],
+			"forkArgs": [],
+			"env": {}
+		},
+		{
+			"presetId": "devin",
+			"label": "Devin",
+			"description": "Cognition's Devin agent in the terminal, with handoff to Devin Cloud.",
+			"command": "devin",
+			"args": [
+				"--permission-mode",
+				"dangerous"
+			],
+			"promptTransport": "argv",
+			"promptArgs": [
+				"--"
+			],
+			"resumeArgs": [
+				"--resume"
+			],
+			"forkArgs": [],
+			"env": {}
+		},
+		{
+			"presetId": "ufo",
+			"label": "UFO",
+			"description": "UFO's workspace assistant for local and remote terminal workflows.",
+			"command": "ufo",
+			"args": [],
+			"promptTransport": "argv",
+			"promptArgs": [],
+			"resumeArgs": [
+				"--resume"
+			],
+			"forkArgs": [],
+			"env": {}
+		}
+	],
+	"defaultSeedIds": [
+		"claude",
+		"amp",
+		"codex",
+		"gemini",
+		"mastracode",
+		"opencode",
+		"omp",
+		"pi",
+		"copilot",
+		"vibe",
+		"kimi",
+		"grok",
+		"cursor-agent",
+		"droid",
+		"polygraph",
+		"kiro",
+		"agy",
+		"fx",
+		"hermes",
+		"muse",
+		"devin",
+		"ufo"
+	],
+	"stringify": [
+		{
+			"value": "",
+			"json": "[\"\"]"
+		},
+		{
+			"value": "plain",
+			"json": "[\"plain\"]"
+		},
+		{
+			"value": "\u0000\u0007\b\t\n\u000b\f\r\u001f",
+			"json": "[\"\\u0000\\u0007\\b\\t\\n\\u000b\\f\\r\\u001f\"]"
+		},
+		{
+			"value": "\"quote\" \\back/slash",
+			"json": "[\"\\\"quote\\\" \\\\back/slash\"]"
+		},
+		{
+			"value": "é 😀    ﻿",
+			"json": "[\"é 😀    ﻿\"]"
+		},
+		{
+			"entries": [
+				[
+					"b",
+					"x"
+				],
+				[
+					"1",
+					"y"
+				],
+				[
+					"0",
+					"z"
+				],
+				[
+					"01",
+					"w"
+				],
+				[
+					"4294967295",
+					"v"
+				],
+				[
+					"4294967294",
+					"u"
+				]
+			],
+			"json": "{\"0\":\"z\",\"1\":\"y\",\"4294967294\":\"u\",\"b\":\"x\",\"01\":\"w\",\"4294967295\":\"v\"}"
+		},
+		{
+			"entries": [
+				[
+					"",
+					"empty"
+				],
+				[
+					" ",
+					"space"
+				],
+				[
+					"-1",
+					"minus"
+				],
+				[
+					"1.5",
+					"dot"
+				],
+				[
+					"7",
+					"seven"
+				]
+			],
+			"json": "{\"7\":\"seven\",\"\":\"empty\",\" \":\"space\",\"-1\":\"minus\",\"1.5\":\"dot\"}"
+		}
+	]
+}

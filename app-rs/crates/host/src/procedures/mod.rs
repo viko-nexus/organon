@@ -4,9 +4,11 @@
 //! it does not validate itself, or a case it does not cover, so the original's own answer,
 //! errors included, is what the client gets.
 
+mod agent_configs;
 mod config;
 mod filesystem;
 mod git;
+mod input;
 mod search;
 mod settings;
 mod tag_folders;
@@ -316,6 +318,41 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: Some(60_000),
             run: |ctx, call, _| Box::pin(search::search_content(ctx, call)),
+        }),
+        "settings.agentConfigs.list" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, _, _| Box::pin(agent_configs::list(ctx)),
+        }),
+        "settings.agentConfigs.add" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(agent_configs::add(ctx, call)),
+        }),
+        "settings.agentConfigs.update" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(agent_configs::update(ctx, call)),
+        }),
+        "settings.agentConfigs.restoreDefault" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(agent_configs::restore_default(ctx, call)),
+        }),
+        "settings.agentConfigs.remove" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(agent_configs::remove(ctx, call)),
+        }),
+        "settings.agentConfigs.reorder" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(agent_configs::reorder(ctx, call)),
+        }),
+        "settings.agentConfigs.resetToDefaults" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, _, _| Box::pin(agent_configs::reset_to_defaults(ctx)),
         }),
         "settings.branchPrefix.get" if with_db => Some(Procedure {
             protected: true,

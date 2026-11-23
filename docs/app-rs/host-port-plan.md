@@ -1,8 +1,8 @@
 # Porting host-service to Rust
 
 Status: wave 0 and wave 1 (1a to 1e) done 2026-11-23: every read the front door can answer without
-the original's state. Wave 2 (local writes) started: its ground, 2-0, and the first part of 2a
-(the settings row), done 2026-11-23. Decision:
+the original's state. Wave 2 (local writes) started: its ground, 2-0, and the first two parts of
+2a (the settings row, the agent configs), done 2026-11-23. Decision:
 [D-58](../product/decisions.md#d-58--2026-11-22--host-service-moves-to-rust-behind-a-front-door).
 Progress per procedure: [app-rs/MAP.md](../../app-rs/MAP.md).
 
@@ -442,7 +442,7 @@ What shapes the port:
 | Part | Procedures | Notes |
 |---|---|---|
 | 2-0 | none: the write connection and the write harness | **Done 2026-11-23**, below. |
-| 2a | `settings`, in three parts: the `host_settings` row (`branchPrefix` get and set, `chatRetention`, `claudeInstructions`, `worktreeLocation`; **done 2026-11-23**, below), `agentConfigs` (7), then `roles` (6) and `claudeRoles` (4) | `roles` and `claudeRoles` also write files in the Claude config folder; recorded in a scratch `HOME`. |
+| 2a | `settings`, in three parts: the `host_settings` row (`branchPrefix` get and set, `chatRetention`, `claudeInstructions`, `worktreeLocation`; **done 2026-11-23**, below), `agentConfigs` (7; **done 2026-11-23**, below), then `roles` (6) and `claudeRoles` (4) | `roles` and `claudeRoles` also write files in the Claude config folder; recorded in a scratch `HOME`. |
 | 2b | `config`: `updateConfig`, `writeConfigFile`, `shouldShowSetupCard`, `getWorkspaceRunDefinition` | The config parser is checked against the original's on its own before the procedures move. |
 | 2c | `filesystem` writes: `writeFile`, `createDirectory`, `createUniqueEntry`, `removeEmptyDirectory`, `removeFileIfUnchanged`, `deletePath`, `movePath`, `copyPath` | The riskiest: a wrong write loses data. Recorded on fixtures only, with the same lock folder and revision format. |
 | 2d | `attachments` upload, read, delete | The file extension comes from the same `mime-types` data the original uses. |
@@ -570,4 +570,66 @@ What shapes the port:
   - Rust answered 45. The other 15 are refused input (14) and the get with no row (1).
 
   Every wave recorded fresh: 335 of 335 against both hosts.
+
+### 2a, second part: the agent configs
+
+- **Ported** ([agent_configs.rs](../../app-rs/crates/host/src/procedures/agent_configs.rs)):
+  `settings.agentConfigs` `list`, `add`, `update`, `restoreDefault`, `remove`, `reorder` and
+  `resetToDefaults`, with the role helpers from `terminal-agents/agent-roles.ts` and
+  `role-providers.ts`.
+- **`list` writes too.** On the way to its answer it:
+  - seeds the defaults into an empty table;
+  - gives untouched presets their fork args;
+  - moves legacy `--agent` agents under their provider;
+  - gives role rows an agent.
+
+  Rust reads first, in one snapshot, and takes the write lock only when one of these has work.
+  It then runs them in one transaction: the original runs them as separate statements, and ends
+  in the same state. Seeding stays with the original (below).
+- **The presets** come from
+  [host_agent_presets.json](../../app-rs/crates/host/src/procedures/host_agent_presets.json),
+  written by [host-agent-presets.ts](../../app-rs/scripts/host-agent-presets.ts) from the
+  TypeScript. Run it again when `builtin-terminal-agents.ts` changes. The same file holds
+  `JSON.stringify` vectors (control characters, quotes, astral characters, U+2028, key order),
+  and a test checks that Rust writes stored JSON the same way.
+- **JavaScript key order:** an object lists array-index keys first, ascending. `env` objects are
+  stored and answered in that order (`js::property_order`).
+- **Left to the original:**
+  - input zod refuses, now with superjson's nested `undefined` annotations (`patch.label`)
+    applied first;
+  - stored JSON with an escaped lone surrogate, which JavaScript reads and a Rust `String`
+    cannot hold. The harness cannot record such an answer either (serde refuses it), so this
+    fallback is covered by a unit test only;
+  - an empty `host_agent_configs` table, for `list`, `add` and `resetToDefaults`. The original
+    seeds an empty table from several procedures (`sessions.capabilities`, `roles.list`), each
+    reading and then inserting. Seeding here as well could interleave with one of those and
+    seed twice; the original's one thread cannot race itself;
+  - `env` with a key `__proto__`, `constructor` or `prototype`, stored or sent: superjson
+    refuses to send an answer holding one, and the original breaks off its stream (after the
+    write, for `add`);
+  - an `undefined` annotation on a key inside `env`: superjson puts the key back as
+    `undefined`, which `z.record` refuses;
+  - a stored `display_order` past 2^53, which JavaScript rounds.
+- **The front door breaks its stream when the original breaks its own.** Before, it answered
+  the calls left open with its own `INTERNAL_SERVER_ERROR` ("closed the stream before
+  answering"). Now the client fails the same way it fails against the original. A refused
+  connection or an error status from the original still gets that error.
+- **Harness:** a broken stream is recorded as an outcome of its own (`brokenStream`).
+- **Still open** (listed for when the front door answers for Organon):
+  - the original's `runOnProvider` reads the highest order, then inserts outside a
+    transaction, so a Rust `add` between the two can give two agents the same order;
+  - `adoptRoleKeys` can fail once with `SQLITE_BUSY_SNAPSHOT` if Rust commits between its read
+    and its write. That is a one-off error, not bad data.
+- **Results.** [wave2a2.calls.jsonl](../../app-rs/cases/wave2a2.calls.jsonl), 50 calls; `setup`
+  SQL builds each case: an empty table, an untouched preset without fork args, a legacy agent,
+  a role without an agent, a disabled agent, a missing provider, odd stored JSON.
+  - recorded twice with no noise;
+  - 50 of 50 against the original and against the front door;
+  - Rust answered 36. The other 14 are refused input, the empty table, and the prototype,
+    record and large-order cases above.
+
+  Every wave recorded fresh: 397 of 397 against both hosts.
+- **Recorded cases hold the machine's agent configs, `env` values included** (API tokens among
+  them). They stay in the scratch folder and in `cases/*.cases.jsonl`, which git ignores; only
+  the calls are committed.
 

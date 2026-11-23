@@ -19,6 +19,22 @@ async fn fake_trpc(Path(paths): Path<String>, headers: HeaderMap, request: Reque
     if paths.contains("fail.me") {
         return (StatusCode::INTERNAL_SERVER_ERROR, "boom").into_response();
     }
+    if paths.contains("break.me") {
+        // The head, then the connection breaks, as when superjson throws mid-answer.
+        let head = format!("{}\n", json!({ "json": { "0": [[0], [null, 0, 100]] } }));
+        // The error comes after a pause, so the status and head are sent first.
+        let chunks = futures_util::stream::iter([Ok(head.into_bytes())]).chain(
+            futures_util::stream::once(async {
+                tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+                Err(std::io::Error::other("superjson threw"))
+            }),
+        );
+        return (
+            [("content-type", "application/json")],
+            Body::from_stream(chunks),
+        )
+            .into_response();
+    }
     let body = axum::body::to_bytes(request.into_body(), 1 << 20)
         .await
         .unwrap_or_default();
@@ -218,6 +234,22 @@ async fn a_failing_original_fails_only_its_calls() {
         "{:?}",
         outcomes[1]
     );
+}
+
+#[tokio::test]
+async fn a_broken_answer_from_the_original_breaks_ours() {
+    let addr = front_door().await;
+    let response = reqwest::Client::new()
+        .post(format!("http://{addr}/trpc/health.check,break.me?batch=1"))
+        .header("trpc-accept", "application/jsonl")
+        .header("content-type", "application/json")
+        .bearer_auth("s3cret")
+        .body("{}")
+        .send()
+        .await
+        .expect("send");
+    let text = response.text().await;
+    assert!(text.is_err(), "the stream must break, not end: {text:?}");
 }
 
 #[tokio::test]

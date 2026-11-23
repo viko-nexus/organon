@@ -2,7 +2,6 @@
 //! HTTP and WebSocket alike, to the original host-service behind it.
 
 use std::collections::BTreeMap;
-use std::convert::Infallible;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -330,12 +329,20 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     );
     door.cors_headers(&parts.headers, &mut response_headers);
     let stream = futures_util::stream::unfold(rx, |mut rx| async move {
-        rx.recv()
-            .await
-            .map(|bytes| (Ok::<_, Infallible>(bytes), rx))
+        let bytes = rx.recv().await?;
+        if bytes.is_empty() {
+            let broken = std::io::Error::other("the original host-service broke off its answer");
+            // Nothing follows a broken stream.
+            rx.close();
+            return Some((Err(broken), rx));
+        }
+        Some((Ok(bytes), rx))
     });
     (response_headers, Body::from_stream(stream)).into_response()
 }
+
+/// Sent in place of a line to break the response off. Lines are never empty.
+const BREAK: Bytes = Bytes::new();
 
 /// Sends the calls Rust does not answer to the original as one batch, and splices its
 /// stream into ours.
@@ -388,7 +395,12 @@ async fn forward_calls(
     let mut pending: Vec<u8> = Vec::new();
     let mut body = upstream.bytes_stream();
     while let Some(chunk) = body.next().await {
-        let Ok(chunk) = chunk else { break };
+        let Ok(chunk) = chunk else {
+            // The original broke off its answer, as it does when superjson throws while
+            // writing one: break ours too, so the client fails the same way.
+            let _ = tx.send(BREAK);
+            return;
+        };
         pending.extend_from_slice(&chunk);
         while let Some(end) = pending.iter().position(|&b| b == b'\n') {
             let raw: Vec<u8> = pending.drain(..=end).collect();

@@ -195,7 +195,11 @@ pub async fn call(
         "status": response.status().as_u16(),
         "contentType": response.headers().get("content-type").and_then(|v| v.to_str().ok()),
     });
-    let text = response.text().await?;
+    // A stream the server breaks off (superjson throwing while it writes the answer) is an
+    // outcome of its own: the client sees a failed request.
+    let Ok(text) = response.text().await else {
+        return Ok(json!({ "brokenStream": true, "http": http }));
+    };
     let outcomes = trpc::decode_stream(&text).map_err(|e| anyhow::anyhow!("{e}: {text}"))?;
     let outcome = outcomes.first().context("no outcome in the stream")?;
     let mut value = outcome_json(outcome);
