@@ -659,6 +659,11 @@ What shapes the port:
   - a skill or plugin path the original would trip on: a plain file among the skill folders, a
     relative or non-string `installPath`, `plugins` that is not an object;
   - two skill names `localeCompare` calls equal;
+  - a plugins file serde cannot parse though `JSON.parse` can, and a `null` plugin entry;
+  - a relative Claude config folder, which would resolve against each process's own folder;
+  - a role key in the database that `assertRoleName` refuses;
+  - a `save` whose later read would fail: checked before the write, so a call handed back finds
+    the file as it was;
   - a role created while a Claude provider row has `""` as its parent: the original inserts the
     role, then fails to find that provider;
   - `host_roles.enabled` stored as text or a blob;

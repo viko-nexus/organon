@@ -344,8 +344,10 @@ fn plain_label(label: &str) -> Option<String> {
 // ── Files ────────────────────────────────────────────────────────────
 
 /// `claudeConfigDir()`: `CLAUDE_CONFIG_DIR`, else `$HOME/.claude`.
+/// Only an absolute one: a relative one resolves against each process's working folder.
 pub(super) fn config_dir(ctx: &Ctx) -> Option<String> {
     ctx.claude_config_dir()
+        .filter(|dir| node_path::is_absolute(dir))
 }
 
 fn agent_path(dir: &str, name: &str) -> String {
@@ -374,16 +376,19 @@ fn write_text_atomic(path: &str, text: &str) -> Result<(), ()> {
     std::fs::create_dir_all(dir).map_err(|_| ())?;
     let name = target.file_name().ok_or(())?.to_string_lossy();
     let temp = dir.join(format!(".{name}.{}.tmp", std::process::id()));
-    let mut file = std::fs::OpenOptions::new()
+    let written = std::fs::OpenOptions::new()
         .write(true)
         .create(true)
         .truncate(true)
         .mode(0o644)
         .open(&temp)
-        .map_err(|_| ())?;
-    file.write_all(text.as_bytes()).map_err(|_| ())?;
-    drop(file);
-    std::fs::rename(&temp, target).map_err(|_| ())
+        .and_then(|mut file| file.write_all(text.as_bytes()))
+        .and_then(|()| std::fs::rename(&temp, target));
+    if written.is_err() {
+        // The original then leaves its own temporary file; this one would be one more.
+        let _ = std::fs::remove_file(&temp);
+    }
+    written.map_err(|_| ())
 }
 
 fn new_role_settings_text() -> String {
@@ -393,6 +398,10 @@ fn new_role_settings_text() -> String {
 /// `ensureClaudeRoleFiles`: the files `claude --agent <name> --settings <rules>` needs, written
 /// only when missing.
 pub(super) fn ensure_role_files(dir: &str, name: &str, label: &str) -> Result<(), ()> {
+    // `assertRoleName`: a key edited into the database by hand is the original's to refuse.
+    if !is_role_name(name) {
+        return Err(());
+    }
     let agent = agent_path(dir, name);
     let rules = settings_path(dir, name);
     let default = shipped(name);
@@ -464,6 +473,11 @@ fn read_role(dir: &str, name: &str) -> Result<Value, ()> {
 
 /// `saveClaudeRole`: persona, skills and memory saved; other frontmatter keys kept.
 fn save_role(dir: &str, name: &str, fields: &Fields) -> Result<Value, ()> {
+    // The read after the write also reads a shipped role's rules file. Fail before writing,
+    // so a call handed back finds the file as it was.
+    if shipped(name).is_some() {
+        read_text(&settings_path(dir, name))?;
+    }
     let path = agent_path(dir, name);
     let entries = read_text(&path)?
         .map(|text| parse_role_file(&text).entries)
@@ -510,13 +524,14 @@ fn skill_dirs(root: &str) -> Result<Vec<String>, ()> {
     Ok(found)
 }
 
-/// `readJson`: any failure is `null`.
-fn read_json(path: &str) -> Value {
-    read_text(path)
-        .ok()
-        .flatten()
-        .and_then(|text| serde_json::from_str(&text).ok())
-        .unwrap_or(Value::Null)
+/// `readJson`: a file that cannot be read is `null`. A file serde cannot parse is `Err`:
+/// `JSON.parse` takes some text serde refuses (an escaped lone surrogate, `1e400`, deep
+/// nesting), so that one is left to the original.
+fn read_json(path: &str) -> Result<Value, ()> {
+    match read_text(path).ok().flatten() {
+        None => Ok(Value::Null),
+        Some(text) => serde_json::from_str(&text).map_err(|_| ()),
+    }
 }
 
 /// `listClaudeSkills`: user skills, then the skills of enabled plugins, by `localeCompare`.
@@ -525,13 +540,19 @@ fn list_skills(dir: &str) -> Result<Value, ()> {
         .into_iter()
         .map(|name| (name, "user"))
         .collect();
-    let settings = read_json(&node_path::join(&[dir, "settings.json"]));
+    let settings = read_json(&node_path::join(&[dir, "settings.json"]))?;
     let installed = read_json(&node_path::join(&[
         dir,
         "plugins",
         "installed_plugins.json",
-    ]));
-    if let Some(plugins) = installed.get("plugins").and_then(Value::as_object) {
+    ]))?;
+    // `Object.entries` of anything but an object or nothing is the original's to answer.
+    let plugins = match installed.get("plugins") {
+        None | Some(Value::Null) => None,
+        Some(Value::Object(map)) => Some(map),
+        Some(_) => return Err(()),
+    };
+    if let Some(plugins) = plugins {
         for (id, installs) in js::property_order(plugins.clone()) {
             if settings["enabledPlugins"][&id] != json!(true) {
                 continue;
@@ -540,10 +561,14 @@ fn list_skills(dir: &str) -> Result<Value, ()> {
             let install = match &installs {
                 Value::Array(items) => items.first().cloned(),
                 Value::Object(map) => map.get("0").cloned(),
+                // `null[0]` throws there.
+                Value::Null => return Err(()),
                 _ => None,
             };
             let path = match install.as_ref().and_then(|i| i.get("installPath")) {
                 None | Some(Value::Null | Value::Bool(false)) => continue,
+                // `0` is falsy too.
+                Some(Value::Number(n)) if n.as_f64() == Some(0.0) => continue,
                 Some(Value::String(p)) if p.is_empty() => continue,
                 // A relative path resolves against the original's working folder.
                 Some(Value::String(p)) if node_path::is_absolute(p) => p.clone(),
@@ -801,6 +826,47 @@ mod tests {
         std::fs::write(Path::new(&root).join(".DS_Store"), "x").map_err(|_| ())?;
         assert_eq!(skill_dirs(&root), Err(()));
         assert_eq!(skill_dirs("/no/such/dir"), Ok(vec![]));
+        Ok(())
+    }
+
+    #[test]
+    fn odd_plugin_files_go_to_the_original() -> Result<(), ()> {
+        let dir = tempfile::tempdir().map_err(|_| ())?;
+        let root = dir.path().to_string_lossy().into_owned();
+        std::fs::create_dir_all(dir.path().join("plugins")).map_err(|_| ())?;
+        std::fs::write(
+            dir.path().join("settings.json"),
+            r#"{"enabledPlugins":{"x@m":true}}"#,
+        )
+        .map_err(|_| ())?;
+        let installed = dir.path().join("plugins/installed_plugins.json");
+        for (text, ok) in [
+            (r#"{"plugins":{"x@m":[]}}"#, true),
+            (r#"{"plugins":{"x@m":null}}"#, false),
+            (r#"{"plugins":["x"]}"#, false),
+            (r#"{"plugins":{"x@m":[{"installPath":"rel/path"}]}}"#, false),
+            (r#"{"plugins":{"x@m":[{"installPath":0}]}}"#, true),
+            ("not json", false),
+            (r#"{"plugins":{"x@m":[{"installPath":"\ud800"}]}}"#, false),
+        ] {
+            std::fs::write(&installed, text).map_err(|_| ())?;
+            assert_eq!(list_skills(&root).is_ok(), ok, "{text}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn a_role_key_the_original_refuses_writes_nothing() -> Result<(), ()> {
+        let dir = tempfile::tempdir().map_err(|_| ())?;
+        let root = dir.path().to_string_lossy().into_owned();
+        assert_eq!(ensure_role_files(&root, "../x", "X"), Err(()));
+        assert_eq!(ensure_role_files(&root, "Ops", "X"), Err(()));
+        assert!(
+            std::fs::read_dir(dir.path())
+                .map_err(|_| ())?
+                .next()
+                .is_none()
+        );
         Ok(())
     }
 

@@ -383,17 +383,20 @@ pub async fn run_all_on_provider(ctx: Ctx, call: Call) -> Answer {
     };
     let written = write_db(&ctx, move |tx| {
         refuse_empty(&list_ordered(tx)?)?;
-        let active: Vec<Role> = roles_by_order(tx)?
-            .into_iter()
-            .filter(|r| r.enabled)
-            .collect();
+        // As the original queries them: enabled = 1, by display order.
+        let active: Vec<(String, String)> = tx
+            .prepare(
+                "select \"key\", \"label\" from \"host_roles\" where \"host_roles\".\"enabled\" = 1 order by \"host_roles\".\"display_order\" asc",
+            )?
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?;
         if !active.is_empty()
             && let Some(error) = provider_error(tx, &provider)?
         {
             return Ok(error);
         }
-        for role in &active {
-            run_on_provider(tx, &dir, &role.key, &role.label, &provider)?;
+        for (key, label) in &active {
+            run_on_provider(tx, &dir, key, label, &provider)?;
         }
         list_roles(tx).map(Done::Value)
     })
