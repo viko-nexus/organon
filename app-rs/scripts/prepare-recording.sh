@@ -7,6 +7,7 @@
 # - copies Organon's host database read-only (sqlite3 .backup) and seeds the copy with tags,
 #   tag folders and one archived workspace, so the cases reach those paths;
 # - builds a filesystem fixture: odd names for sorting, invalid UTF-8, binary data, symlinks;
+# - adds a workspace whose root is a write fixture, with a folder outside it (wave 2c);
 # - writes a random secret, and marks the folder as a scratch folder for the write harness.
 # Nothing outside <scratch-dir> is written. Run run-original-host.sh next.
 set -euo pipefail
@@ -93,6 +94,22 @@ mkdir -p "$K/override/.organon" "$S/home/.organon/projects$K/override"
 printf '{"run": ["from repo"]}' > "$K/override/.organon/config.json"
 printf '{"run": ["from user override"], "setup": ["s"]}' > "$S/home/.organon/projects$K/override/config.json"
 
+# The write fixture for wave 2c: a workspace rooted at $W, symlinks into and out of it, and a
+# folder outside it. a.txt has a fixed time, so its revision is known before a call.
+W="$S/wfix"; O="$S/wfix-outside"
+WRITE_WORKSPACE_ID=44444444-4444-4444-8444-444444444444
+rm -rf "$W" "$O"
+mkdir -p "$W/dir/sub" "$W/empty-dir" "$W/nonempty-dir" "$W/busy-dir" "$O/inner"
+printf 'hello' > "$W/a.txt"; touch -t 202601020304.05 "$W/a.txt"
+printf '#!/bin/sh\n' > "$W/exec.sh"; chmod 755 "$W/exec.sh"
+printf 'foo' > "$W/Foo.txt"; printf 'x' > "$W/nonempty-dir/x"; printf 'outside' > "$O/file.txt"
+: > "$W/busy-dir/busy"; for n in $(seq 2 100); do : > "$W/busy-dir/busy-$n"; done
+ln -s a.txt "$W/link-in"; ln -s "$O/file.txt" "$W/link-out"; ln -s "$O" "$W/linkdir-out"
+ln -s missing "$W/dangling-in"; ln -s "$O/missing" "$W/dangling-out"
+A_REVISION="$(stat -f %m "$W/a.txt")000:5"
+sqlite3 "$S/data/host.db" "insert into workspaces (id, project_id, worktree_path, branch, name, created_at)
+  values ('$WRITE_WORKSPACE_ID', null, '$W', 'main', 'write fixture', 1789000000000);"
+
 GIT_ENV=$("$(dirname "$0")/make-git-fixture.sh" "$S")
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.
 # One thread keeps it stable; both hosts read this file, so they still run rg the same way.
@@ -104,5 +121,6 @@ export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID
 export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
 export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home CONFIG_FIXTURE=$K
+export WRITE_WORKSPACE_ID=$WRITE_WORKSPACE_ID WRITE_FIXTURE=$W WRITE_OUTSIDE=$O A_REVISION=$A_REVISION
 # The front door needs HOME=$S/home too, the same HOME as the original.
 ENV

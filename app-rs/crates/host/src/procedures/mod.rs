@@ -8,6 +8,7 @@ mod agent_configs;
 mod claude_roles;
 mod config;
 mod filesystem;
+mod fs_write;
 mod git;
 mod input;
 mod roles;
@@ -46,6 +47,9 @@ pub struct Ctx {
     organon_home_dir: Option<String>,
     /// `CLAUDE_CONFIG_DIR`, trimmed; `claudeConfigDir()` falls back to `$HOME/.claude`.
     claude_config_dir: Option<String>,
+    /// `os.tmpdir()`, where workspace-fs keeps the path locks both hosts share; `None` when it
+    /// cannot be the original's (an environment value that is not UTF-8).
+    pub tmpdir: Option<String>,
 }
 
 impl Ctx {
@@ -71,6 +75,7 @@ impl Ctx {
             claude_config_dir: get("CLAUDE_CONFIG_DIR")
                 .map(|v| crate::js::trim(&v).to_owned())
                 .filter(|v| !v.is_empty()),
+            tmpdir: Some(tmpdir(&get)),
         }
     }
 
@@ -120,6 +125,19 @@ impl Ctx {
                 .map(str::to_owned)
                 .unwrap_or_else(|| host_id_from_machine_id(&machine_id()))
         })
+    }
+}
+
+/// `os.tmpdir()` on POSIX: `TMPDIR`, `TMP` or `TEMP`, the first one set and not empty, else
+/// `/tmp`, with one trailing slash dropped.
+fn tmpdir(get: &impl Fn(&str) -> Option<String>) -> String {
+    let dir = ["TMPDIR", "TMP", "TEMP"]
+        .iter()
+        .find_map(|key| get(key).filter(|v| !v.is_empty()))
+        .unwrap_or_else(|| "/tmp".into());
+    match dir.strip_suffix('/') {
+        Some(stripped) if dir.len() > 1 => stripped.to_owned(),
+        _ => dir,
     }
 }
 
@@ -359,6 +377,41 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: Some(60_000),
             run: |ctx, call, _| Box::pin(search::search_content(ctx, call)),
+        }),
+        "filesystem.writeFile" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(fs_write::write_file(ctx, call)),
+        }),
+        "filesystem.createDirectory" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(fs_write::create_directory(ctx, call)),
+        }),
+        "filesystem.createUniqueEntry" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(fs_write::create_unique_entry(ctx, call)),
+        }),
+        "filesystem.removeEmptyDirectory" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(fs_write::remove_empty_directory(ctx, call)),
+        }),
+        "filesystem.removeFileIfUnchanged" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(fs_write::remove_file_if_unchanged(ctx, call)),
+        }),
+        "filesystem.deletePath" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(fs_write::delete_path(ctx, call)),
+        }),
+        "filesystem.movePath" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(fs_write::move_path(ctx, call)),
         }),
         "settings.agentConfigs.list" if with_db => Some(Procedure {
             protected: true,

@@ -74,8 +74,16 @@ async fn serve() -> Result<()> {
             })
             .unwrap_or_default()
     };
-    let door =
-        front_door::FrontDoor::new(upstream, secret, procedures::Ctx::from_env(env), origins);
+    let mut ctx = procedures::Ctx::from_env(env);
+    // Node reads these as bytes; Rust's `env` skips one that is not UTF-8 and would pick
+    // another folder for the path locks than the original.
+    if ["TMPDIR", "TMP", "TEMP"]
+        .iter()
+        .any(|k| matches!(std::env::var(k), Err(std::env::VarError::NotUnicode(_))))
+    {
+        ctx.tmpdir = None;
+    }
+    let door = front_door::FrontDoor::new(upstream, secret, ctx, origins);
     door.track_original_version();
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
     println!("[front-door] listening on {}", listener.local_addr()?);

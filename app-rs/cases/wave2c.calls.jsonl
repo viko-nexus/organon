@@ -1,0 +1,81 @@
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/new.txt", "content": "héllo\n"}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/a.txt", "content": "replaced"}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/exec.sh", "content": "#!/bin/sh\necho hi\n"}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/created.txt", "content": "c", "options": {"create": true, "overwrite": false}}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/a.txt", "content": "c", "options": {"create": true, "overwrite": false}}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/missing.txt", "content": "o", "options": {"create": false, "overwrite": true}}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/a.txt", "content": "o", "options": {"create": false, "overwrite": true}}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/a.txt", "content": "x", "options": {"create": false, "overwrite": false}}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/a.txt", "content": "if-match", "precondition": {"ifMatch": "${A_REVISION}"}}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/a.txt", "content": "stale", "precondition": {"ifMatch": "1:5"}}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/nothing.txt", "content": "stale", "precondition": {"ifMatch": "${A_REVISION}"}}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/bytes.bin", "content": {"kind": "base64", "data": "AAEC/w=="}}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/loose.bin", "content": {"kind": "base64", "data": "AAEC/w"}}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/latin.txt", "content": "é", "encoding": "latin1"}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/upper.txt", "content": "é", "encoding": "UTF-8"}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/hex.bin", "content": {"kind": "base64", "data": "aGk="}, "encoding": "hex"}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/link-in", "content": "through the link"}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/link-out", "content": "out through the link"}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/dangling-in", "content": "over a dangling link"}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/missing-dir/x.txt", "content": "x"}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/dir", "content": "onto a folder"}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_OUTSIDE}/new.txt", "content": "outside the root"}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/x.txt", "content": 5}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "00000000-0000-4000-8000-000000000000", "absolutePath": "${WRITE_FIXTURE}/x.txt", "content": "x"}}}
+{"path": "filesystem.writeFile", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/undef.txt", "content": "u", "options": null}, "meta": {"values": {"options": ["undefined"]}, "v": 1}}}
+{"path": "filesystem.createDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/newdir"}}}
+{"path": "filesystem.createDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/deep/a/b", "recursive": true}}}
+{"path": "filesystem.createDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/deep2/a"}}}
+{"path": "filesystem.createDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/dir"}}}
+{"path": "filesystem.createDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/dir", "recursive": true}}}
+{"path": "filesystem.createDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/a.txt"}}}
+{"path": "filesystem.createDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/linkdir-out/sub"}}}
+{"path": "filesystem.createDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_OUTSIDE}/x"}}}
+{"path": "filesystem.createDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/link-in", "recursive": true}}}
+{"path": "filesystem.createDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}", "recursive": true}}}
+{"path": "filesystem.createDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/dir/../dir/sub/../new"}}}
+{"path": "filesystem.createUniqueEntry", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "parentAbsolutePath": "${WRITE_FIXTURE}", "baseName": "Untitled", "kind": "file"}}}
+{"path": "filesystem.createUniqueEntry", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "parentAbsolutePath": "${WRITE_FIXTURE}", "baseName": "dir", "kind": "directory"}}}
+{"path": "filesystem.createUniqueEntry", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "parentAbsolutePath": "${WRITE_FIXTURE}", "baseName": "a.txt", "kind": "file"}}}
+{"path": "filesystem.createUniqueEntry", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "parentAbsolutePath": "${WRITE_FIXTURE}", "baseName": "a/b", "kind": "file"}}}
+{"path": "filesystem.createUniqueEntry", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "parentAbsolutePath": "${WRITE_FIXTURE}", "baseName": "  ", "kind": "directory"}}}
+{"path": "filesystem.createUniqueEntry", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "parentAbsolutePath": "${WRITE_FIXTURE}", "baseName": "..", "kind": "file"}}}
+{"path": "filesystem.createUniqueEntry", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "parentAbsolutePath": "${WRITE_OUTSIDE}", "baseName": "x", "kind": "file"}}}
+{"path": "filesystem.createUniqueEntry", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "parentAbsolutePath": "${WRITE_FIXTURE}/linkdir-out", "baseName": "x", "kind": "directory"}}}
+{"path": "filesystem.createUniqueEntry", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "parentAbsolutePath": "${WRITE_FIXTURE}/nope", "baseName": "Untitled", "kind": "file"}}}
+{"path": "filesystem.createUniqueEntry", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "parentAbsolutePath": "${WRITE_FIXTURE}/busy-dir", "baseName": "busy", "kind": "file"}}}
+{"path": "filesystem.createUniqueEntry", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "parentAbsolutePath": "${WRITE_FIXTURE}", "baseName": "x", "kind": "symlink"}}}
+{"path": "filesystem.removeEmptyDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/empty-dir"}}}
+{"path": "filesystem.removeEmptyDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/nonempty-dir"}}}
+{"path": "filesystem.removeEmptyDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/a.txt"}}}
+{"path": "filesystem.removeEmptyDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/gone"}}}
+{"path": "filesystem.removeEmptyDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}"}}}
+{"path": "filesystem.removeEmptyDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/"}}}
+{"path": "filesystem.removeEmptyDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_OUTSIDE}"}}}
+{"path": "filesystem.removeEmptyDirectory", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/linkdir-out"}}}
+{"path": "filesystem.removeFileIfUnchanged", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/a.txt", "revision": "${A_REVISION}"}}}
+{"path": "filesystem.removeFileIfUnchanged", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/a.txt", "revision": "1:5"}}}
+{"path": "filesystem.removeFileIfUnchanged", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/dir", "revision": "1:5"}}}
+{"path": "filesystem.removeFileIfUnchanged", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/gone", "revision": "1:5"}}}
+{"path": "filesystem.removeFileIfUnchanged", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/link-in", "revision": "${A_REVISION}"}}}
+{"path": "filesystem.removeFileIfUnchanged", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}", "revision": "${A_REVISION}"}}}
+{"path": "filesystem.deletePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/a.txt"}}}
+{"path": "filesystem.deletePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/nonempty-dir"}}}
+{"path": "filesystem.deletePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/link-out"}}}
+{"path": "filesystem.deletePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/linkdir-out"}}}
+{"path": "filesystem.deletePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/gone"}}}
+{"path": "filesystem.deletePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}"}}}
+{"path": "filesystem.deletePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_OUTSIDE}/file.txt"}}}
+{"path": "filesystem.deletePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/dir", "permanent": true}}}
+{"path": "filesystem.deletePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/dir/../.."}}}
+{"path": "filesystem.deletePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "absolutePath": "${WRITE_FIXTURE}/dangling-out"}}}
+{"path": "filesystem.movePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "sourceAbsolutePath": "${WRITE_FIXTURE}/a.txt", "destinationAbsolutePath": "${WRITE_FIXTURE}/b.txt"}}}
+{"path": "filesystem.movePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "sourceAbsolutePath": "${WRITE_FIXTURE}/a.txt", "destinationAbsolutePath": "${WRITE_FIXTURE}/dir/a.txt"}}}
+{"path": "filesystem.movePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "sourceAbsolutePath": "${WRITE_FIXTURE}/a.txt", "destinationAbsolutePath": "${WRITE_FIXTURE}/Foo.txt"}}}
+{"path": "filesystem.movePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "sourceAbsolutePath": "${WRITE_FIXTURE}/Foo.txt", "destinationAbsolutePath": "${WRITE_FIXTURE}/foo.txt"}}}
+{"path": "filesystem.movePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "sourceAbsolutePath": "${WRITE_FIXTURE}/gone", "destinationAbsolutePath": "${WRITE_FIXTURE}/b.txt"}}}
+{"path": "filesystem.movePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "sourceAbsolutePath": "${WRITE_FIXTURE}/a.txt", "destinationAbsolutePath": "${WRITE_OUTSIDE}/a.txt"}}}
+{"path": "filesystem.movePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "sourceAbsolutePath": "${WRITE_FIXTURE}/a.txt", "destinationAbsolutePath": "${WRITE_FIXTURE}/dangling-in"}}}
+{"path": "filesystem.movePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "sourceAbsolutePath": "${WRITE_FIXTURE}/dir", "destinationAbsolutePath": "${WRITE_FIXTURE}/dir/sub/x"}}}
+{"path": "filesystem.movePath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "sourceAbsolutePath": "${WRITE_FIXTURE}/a.txt", "destinationAbsolutePath": "${WRITE_FIXTURE}/a.txt"}}}
+{"path": "filesystem.copyPath", "input": {"json": {"workspaceId": "${WRITE_WORKSPACE_ID}", "sourceAbsolutePath": "${WRITE_FIXTURE}/a.txt", "destinationAbsolutePath": "${WRITE_FIXTURE}/copy.txt"}}}
