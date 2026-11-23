@@ -560,6 +560,9 @@ What shapes the port:
   - calls in one batch are written in the order they finish here, not in the order sent.
   - wave 1's reads take input without superjson's `undefined` annotations: a call that marks a
     required key `undefined` gets Rust's answer, not zod's refusal. No write follows.
+  - start it with the original's `TMPDIR` (and `TMP`, `TEMP`): the filesystem writes of 2c take
+    their path locks in `os.tmpdir()`, and the two hosts only exclude each other when they use
+    the same folder.
 - **Harness:** a call can name `setup` SQL, run on the restored database before the call, for a
   state such as a missing settings row or a stored value. Its changes show in the case's
   effects on both sides. The front door now gets the original's `ORGANON_HOME_DIR` and
@@ -734,3 +737,51 @@ What shapes the port:
   - 56 of 56 against the original and against the front door;
   - Rust answered 36. The other 20 are the cases above.
 
+### 2c: filesystem writes
+
+- **Ported** ([fs_write.rs](../../app-rs/crates/host/src/procedures/fs_write.rs)): `writeFile`,
+  `createDirectory`, `createUniqueEntry`, `removeEmptyDirectory`, `removeFileIfUnchanged`,
+  `deletePath` and `movePath`, following workspace-fs `fs.ts` step by step:
+  - the root checks: lexical containment by whole path components (`isPathWithinRoot`), then the
+    realpath, dangling-symlink and ancestry checks (`assertRealpathWithinRoot` and the two it
+    calls);
+  - the path lock: the same folder, `os.tmpdir()/organon-workspace-fs-locks/<sha256 of the
+    path>`, with 50 ms retries, a 5 s timeout and takeover after 30 s. Both hosts take the same
+    lock for the same file;
+  - the atomic write: a temporary file beside the real target, the target's mode copied onto
+    it, then a rename;
+  - the revision, `${mtimeMs}:${size}`, with the number written as Node writes it.
+- **Kept as the original does it.** These are the original's behaviour today, ported as they
+  are; changing them is a separate decision:
+  - `writeFile` is not confined to the workspace root. host-service passes it no root, so it
+    writes wherever the path points, through symlinks too (cases 18 and 22 write outside);
+  - `deletePath` always deletes for good. host-service passes no `trashItem`, so
+    `permanent: false` deletes too.
+- **Left to the original:**
+  - every error: Node's errno messages, `WorkspaceFsPathError`'s, zod's. Each check that can
+    fail runs before anything is written, so a call handed back has changed nothing;
+  - base64 content that is not canonical, and text with an encoding other than UTF-8: Node
+    reads them its own way;
+  - a case-only rename (`Foo.txt` to `foo.txt`) of a path that is not ASCII: JavaScript's
+    `toLowerCase` and Rust's may follow different Unicode versions;
+  - `copyPath`: the desktop never calls it (in `app/apps` only the clipboard's
+    `external.copyPath` has that name), and `fs.cp` has rules of its own.
+- **When a write fails halfway**, a call cannot be handed back unchanged:
+  - a new file (`create` without `overwrite`) that fails while its bytes are written is removed
+    again, then handed back;
+  - a folder delete that fails partway is handed back: the original deletes what is left and
+    reports the error, as it would have alone;
+  - if the lock folder cannot be removed after the work, Rust answers and the lock goes stale
+    after 30 s; the original would throw there.
+- **The fixture.** prepare-recording.sh builds `wfix`, a workspace root with a file of fixed
+  time (its revision is known before a call), an executable, empty and full folders, 100
+  `busy` names for `exhausted`, symlinks into and out of the root, dangling ones both ways,
+  `Foo.txt` for the case-only rename, and `wfix-outside` beside it. A workspace row points at
+  `wfix`. The harness compares both folders after each call, modes and symlink targets
+  included.
+- **Results.** [wave2c.calls.jsonl](../../app-rs/cases/wave2c.calls.jsonl), 81 calls:
+  - 81 of 81 against the original and against the front door;
+  - Rust answered 52. The other 29 are 26 errors, the loose base64, the `latin1` text and
+    `copyPath`.
+
+  Every wave recorded fresh: 578 of 578 against both hosts; Rust answered 411 of them.

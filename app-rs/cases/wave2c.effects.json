@@ -1,0 +1,14 @@
+{
+  "db": "${HOST_DB_PATH}",
+  "trees": {
+    "wfix": "${WRITE_FIXTURE}",
+    "outside": "${WRITE_OUTSIDE}"
+  },
+  "settleMs": 300,
+  "ignoreEvents": [
+    "port:changed"
+  ],
+  "ignoreTables": [
+    "workspaces"
+  ]
+}

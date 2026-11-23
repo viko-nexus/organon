@@ -32,7 +32,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 2a | `settings.agentConfigs` | `list`, `add`, `update`, `restoreDefault`, `remove`, `reorder`, `resetToDefaults` | done 2026-11-23, replay 50/50 |
 | 2a | `settings.roles`, `settings.claudeRoles` | `roles.list`, `create`, `update`, `setProvider`, `runAllOnProvider`, `remove`; `claudeRoles.get`, `save`, `reset`, `skills` | done 2026-11-23, replay 44/44 |
 | 2b | `config.updateConfig`, `config.writeConfigFile` | `updateConfig`, `writeConfigFile` | done 2026-11-23, replay 56/56 |
-| 2c | `filesystem` (writes) | | open |
+| 2c | `filesystem` (writes) | `writeFile`, `createDirectory`, `createUniqueEntry`, `removeEmptyDirectory`, `removeFileIfUnchanged`, `deletePath`, `movePath` (`copyPath` stays with the original) | done 2026-11-23, replay 81/81 |
 | 2d | `attachments.upload`, `read`, `delete` | | open |
 | 4 | `tagFolders.upsert`, `tagFolders.delete`, `workspace.update` | | move with the event bus: each sends an event from the original |
 | 4 | `panes`, `notifications` | | move with terminals and the desktop bridge |
