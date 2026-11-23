@@ -195,7 +195,11 @@ export function createMailService(deps: MailServiceDeps) {
 	// Watchers: one connection per account kept on the inbox, idling for new mail.
 	const refreshUnread = async (accountId: string, client: ImapFlow) => {
 		const unseen = await client.search({ seen: false }, { uid: true });
-		unread.set(accountId, Array.isArray(unseen) ? unseen.length : 0);
+		// A closed client answers undefined; a stopped or replaced one no longer counts.
+		if (!Array.isArray(unseen) || watchers.get(accountId)?.client !== client) {
+			return;
+		}
+		unread.set(accountId, unseen.length);
 		emitUnread();
 	};
 
@@ -258,41 +262,61 @@ export function createMailService(deps: MailServiceDeps) {
 		};
 		watchers.set(accountId, watcher);
 
+		// A failed attempt both closes and throws: one retry may be pending at a time, or each
+		// failure doubles the connections.
 		const retry = (error: string | null) => {
-			if (watcher.stopped) return;
+			if (watcher.stopped || watcher.retryTimer) return;
 			emit({ type: "status", accountId, error });
-			watcher.retryTimer = setTimeout(connect, watcher.retryMs);
+			watcher.retryTimer = setTimeout(() => {
+				watcher.retryTimer = null;
+				void connect();
+			}, watcher.retryMs);
 			watcher.retryMs = Math.min(watcher.retryMs * 2, RECONNECT_MAX_MS);
 		};
 
 		const connect = async () => {
 			if (watcher.stopped) return;
+			let client: ImapFlow | null = null;
 			try {
 				const target = account(accountId);
-				const client = newClient(target, await password(accountId));
-				client.on("error", () => {});
-				client.on("close", () => {
-					if (watcher.client === client) watcher.client = null;
+				const pass = await password(accountId);
+				if (watcher.stopped) return;
+				const created = newClient(target, pass);
+				client = created;
+				created.on("error", () => {});
+				created.on("close", () => {
+					if (watcher.client !== created) return;
+					watcher.client = null;
 					retry(null);
 				});
-				await client.connect();
+				await created.connect();
 				if (watcher.stopped) {
-					await client.logout().catch(() => {});
+					await created.logout().catch(() => {});
 					return;
 				}
-				const mailbox = await client.mailboxOpen("INBOX");
-				watcher.client = client;
+				const mailbox = await created.mailboxOpen("INBOX");
+				if (watcher.stopped) {
+					await created.logout().catch(() => {});
+					return;
+				}
+				// Closed before it became the watcher's client, so 'close' did not retry.
+				if (!created.usable)
+					throw new MailError("connect", "Connection closed");
+				watcher.client = created;
 				watcher.lastUid = Math.max(watcher.lastUid, mailbox.uidNext - 1);
 				watcher.retryMs = RECONNECT_MIN_MS;
 				emit({ type: "status", accountId, error: null });
-				client.on("exists", () => {
-					void announceNew(accountId, client).catch(() => {});
+				created.on("exists", () => {
+					void announceNew(accountId, created).catch(() => {});
 					scheduleUnread(accountId);
 				});
-				client.on("expunge", () => scheduleUnread(accountId));
-				client.on("flags", () => scheduleUnread(accountId));
-				await refreshUnread(accountId, client);
+				created.on("expunge", () => scheduleUnread(accountId));
+				created.on("flags", () => scheduleUnread(accountId));
+				await refreshUnread(accountId, created);
 			} catch (error) {
+				// The failed client is closed here, or it stays open beside the next one.
+				if (client && watcher.client === client) watcher.client = null;
+				void client?.logout().catch(() => {});
 				retry(toMailError(error).message);
 			}
 		};
