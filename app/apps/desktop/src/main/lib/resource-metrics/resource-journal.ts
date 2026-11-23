@@ -8,6 +8,7 @@ import { rotateLogIfOversized } from "@organon/shared/rotating-log";
 import { app, webContents } from "electron";
 import { ORGANON_HOME_DIR } from "../app-environment";
 import { readManifest } from "../host-service-manifest";
+import { mainHeapSnapshotTrigger } from "./heap-snapshot";
 import {
 	captureProcessSnapshot,
 	enrichWithPhysFootprint,
@@ -275,10 +276,12 @@ async function sample(): Promise<string> {
  * memory, then every Organon process by role (desktop main, renderers,
  * helpers, each host-service, each pty-daemon and its terminals), then the
  * heaviest other processes, so a slow or leaking host can be diagnosed from
- * the file after the fact.
+ * the file after the fact. A main-process heap far above normal also gets one
+ * heap snapshot in ~/.organon/diagnostics.
  */
 export function startResourceJournal(): void {
 	let sampling = false;
+	const checkHeap = mainHeapSnapshotTrigger();
 	const timer = setInterval(async () => {
 		if (sampling) return;
 		sampling = true;
@@ -288,6 +291,12 @@ export function startResourceJournal(): void {
 			await appendFile(JOURNAL_PATH, `${line}\n`, { mode: 0o600 });
 		} catch (error) {
 			console.warn("[resource-journal] sample failed:", error);
+		}
+		// Apart from the sample: `ps` can fail under the very memory pressure this is for.
+		try {
+			await checkHeap(process.memoryUsage().heapUsed);
+		} catch (error) {
+			console.warn("[heap-snapshot] failed:", error);
 		} finally {
 			sampling = false;
 		}
