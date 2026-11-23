@@ -1,4 +1,13 @@
-import { describe, expect, test } from "bun:test";
+import {
+	afterAll,
+	beforeAll,
+	beforeEach,
+	describe,
+	expect,
+	spyOn,
+	test,
+} from "bun:test";
+import { EventEmitter } from "node:events";
 import type { ImapFlow } from "imapflow";
 import type { MailAccount, MailEvent } from "shared/mail";
 import { createMailService } from "./mail-service";
@@ -105,5 +114,106 @@ describe("unread count after Organon's own changes", () => {
 			total: 1,
 			byAccount: { a1: 1 },
 		});
+	});
+});
+
+/** A watcher's client: connects, or fails the way imapflow does (closes, then rejects). */
+function watchedImap(fails: "connect" | "search" | null) {
+	const emitter = new EventEmitter();
+	let closed = false;
+	const close = () => {
+		if (closed) return;
+		closed = true;
+		emitter.emit("close");
+	};
+	const fake = {
+		logouts: 0,
+		on: (event: string, listener: () => void) => {
+			emitter.on(event, listener);
+			return fake;
+		},
+		connect: async () => {
+			if (fails === "connect") {
+				close();
+				throw new Error("Connection not available");
+			}
+		},
+		mailboxOpen: async () => ({ uidNext: 1 }),
+		search: async () => {
+			if (fails === "search") throw new Error("Command failed");
+			return [];
+		},
+		logout: async () => {
+			fake.logouts++;
+			close();
+		},
+		dropConnection: close,
+	};
+	return fake;
+}
+
+describe("inbox watcher reconnects", () => {
+	const retries: (() => void)[] = [];
+	let timers: ReturnType<typeof spyOn> | null = null;
+	beforeAll(() => {
+		timers = spyOn(globalThis, "setTimeout").mockImplementation(((
+			run: () => void,
+		) => {
+			retries.push(run);
+			return 0 as unknown as ReturnType<typeof setTimeout>;
+		}) as unknown as typeof setTimeout);
+	});
+	beforeEach(() => {
+		retries.length = 0;
+	});
+	afterAll(() => {
+		timers?.mockRestore();
+	});
+
+	const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+	function watching(fails: ("connect" | "search" | null)[]) {
+		const clients: ReturnType<typeof watchedImap>[] = [];
+		const mail = createMailService({
+			getAccounts: () => [account],
+			getPassword: async () => "secret",
+			onNewMail: () => {},
+			downloadsDir: () => "/tmp",
+			createClient: () => {
+				const client = watchedImap(fails[clients.length] ?? null);
+				clients.push(client);
+				return client as unknown as ImapFlow;
+			},
+		});
+		mail.sync();
+		return { mail, clients };
+	}
+
+	test("a connection that fails schedules one retry, not one per signal", async () => {
+		const { mail, clients } = watching(["connect", "connect"]);
+		await settle();
+		expect(retries).toHaveLength(1);
+		retries.shift()?.();
+		await settle();
+		expect(clients).toHaveLength(2);
+		expect(retries).toHaveLength(1);
+		mail.stopAll();
+	});
+
+	test("a client that fails after it connected is logged out and retried once", async () => {
+		const { mail, clients } = watching(["search"]);
+		await settle();
+		expect(clients[0]?.logouts).toBe(1);
+		expect(retries).toHaveLength(1);
+		mail.stopAll();
+	});
+
+	test("a live connection that drops is retried once", async () => {
+		const { mail, clients } = watching([null]);
+		await settle();
+		expect(retries).toHaveLength(0);
+		clients[0]?.dropConnection();
+		expect(retries).toHaveLength(1);
+		mail.stopAll();
 	});
 });
