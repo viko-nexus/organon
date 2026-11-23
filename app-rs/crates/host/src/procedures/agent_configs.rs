@@ -41,6 +41,11 @@ struct Presets {
 static PRESETS: LazyLock<Option<Presets>> =
     LazyLock::new(|| serde_json::from_str(include_str!("host_agent_presets.json")).ok());
 
+/// Whether the bundled presets loaded.
+pub(super) fn ready() -> bool {
+    PRESETS.is_some()
+}
+
 /// `getPresetById`.
 fn preset(id: &str) -> Option<&'static Preset> {
     PRESETS.as_ref()?.presets.iter().find(|p| p.preset_id == id)
@@ -59,26 +64,26 @@ fn default_seeds() -> Option<Vec<&'static Preset>> {
 // ── Rows ─────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone)]
-struct Row {
-    id: String,
-    preset_id: String,
+pub(super) struct Row {
+    pub(super) id: String,
+    pub(super) preset_id: String,
     icon_id: Option<String>,
     label: String,
-    command: String,
+    pub(super) command: String,
     args_json: String,
-    prompt_transport: String,
+    pub(super) prompt_transport: String,
     prompt_args_json: String,
     resume_args_json: String,
     fork_args_json: String,
     env_json: String,
-    display_order: i64,
-    parent_id: Option<String>,
-    role_key: Option<String>,
+    pub(super) display_order: i64,
+    pub(super) parent_id: Option<String>,
+    pub(super) role_key: Option<String>,
 }
 
 impl Row {
     /// JavaScript truthiness: an empty string is no parent.
-    fn parent(&self) -> Option<&str> {
+    pub(super) fn parent(&self) -> Option<&str> {
         self.parent_id.as_deref().filter(|p| !p.is_empty())
     }
 }
@@ -110,7 +115,7 @@ fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Row> {
 }
 
 /// `listOrdered`.
-fn list_ordered(conn: &Connection) -> rusqlite::Result<Vec<Row>> {
+pub(super) fn list_ordered(conn: &Connection) -> rusqlite::Result<Vec<Row>> {
     conn.prepare(&format!(
         "select {COLUMNS} from \"host_agent_configs\" order by \"host_agent_configs\".\"display_order\" asc"
     ))?
@@ -119,7 +124,7 @@ fn list_ordered(conn: &Connection) -> rusqlite::Result<Vec<Row>> {
 }
 
 /// `getRow`.
-fn get_row(conn: &Connection, id: &str) -> rusqlite::Result<Option<Row>> {
+pub(super) fn get_row(conn: &Connection, id: &str) -> rusqlite::Result<Option<Row>> {
     conn.query_row(
         &format!(
             "select {COLUMNS} from \"host_agent_configs\" where \"host_agent_configs\".\"id\" = ?1 limit 1"
@@ -141,7 +146,7 @@ fn disabled_role_keys(conn: &Connection) -> rusqlite::Result<BTreeSet<String>> {
 
 /// A stored value JavaScript reads and Rust cannot hold: an escaped lone surrogate.
 #[derive(Debug)]
-struct Unheld;
+pub(super) struct Unheld;
 
 impl std::fmt::Display for Unheld {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -151,7 +156,7 @@ impl std::fmt::Display for Unheld {
 
 impl std::error::Error for Unheld {}
 
-fn unheld() -> rusqlite::Error {
+pub(super) fn unheld() -> rusqlite::Error {
     rusqlite::Error::ToSqlConversionFailure(Box::new(Unheld))
 }
 
@@ -286,7 +291,7 @@ fn output_for(conn: &Connection, row: &Row) -> rusqlite::Result<Value> {
 
 // ── list: defaults seeded, older roles adopted ───────────────────────
 
-fn now_ms() -> i64 {
+pub(super) fn now_ms() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX))
@@ -391,7 +396,7 @@ fn legacy_plan(rows: &[Row]) -> Result<Vec<LegacyPlan>, Unheld> {
 }
 
 /// `slugifyRoleKey`.
-fn slugify_role_key(label: &str) -> String {
+pub(super) fn slugify_role_key(label: &str) -> String {
     let lower = label.to_lowercase();
     let mut slug = String::new();
     let mut gap = false;
@@ -424,7 +429,7 @@ fn claude_agent_name(args: &[String]) -> Option<String> {
         .find_map(|a| a.strip_prefix("--agent=").map(str::to_owned))
 }
 
-fn is_role_key(name: &str) -> bool {
+pub(super) fn is_role_key(name: &str) -> bool {
     let mut chars = name.chars();
     chars
         .next()
@@ -453,7 +458,7 @@ fn role_key_plan(rows: &[Row]) -> Result<Vec<(String, String, String)>, Unheld> 
 }
 
 /// Whether `prepareAgentRows` would write anything for these rows.
-fn needs_preparing(rows: &[Row]) -> Result<bool, Unheld> {
+pub(super) fn needs_preparing(rows: &[Row]) -> Result<bool, Unheld> {
     if !backfill_plan(rows)?.is_empty() || !legacy_plan(rows)?.is_empty() {
         return Ok(true);
     }
@@ -463,7 +468,7 @@ fn needs_preparing(rows: &[Row]) -> Result<bool, Unheld> {
 /// `prepareAgentRows`: seeds the defaults into an empty table, gives untouched presets their
 /// fork args, moves legacy `--agent` agents under their provider, and gives role rows an agent.
 /// An empty table is left to the original (`refuse_empty`), so seeding is not here.
-fn prepare(conn: &Connection) -> rusqlite::Result<Vec<Row>> {
+pub(super) fn prepare(conn: &Connection) -> rusqlite::Result<Vec<Row>> {
     let mut rows = list_ordered(conn)?;
     refuse_empty(&rows)?;
     let backfill = backfill_plan(&rows).map_err(|_| unheld())?;
@@ -527,7 +532,7 @@ fn error(code: &str, message: &str, path: &str) -> Answer {
 /// The original seeds an empty table from several procedures, each reading then inserting.
 /// Seeding here too could interleave with one of those and seed twice, so an empty table is
 /// left to the original, whose single thread cannot race itself.
-fn refuse_empty(rows: &[Row]) -> rusqlite::Result<()> {
+pub(super) fn refuse_empty(rows: &[Row]) -> rusqlite::Result<()> {
     if rows.is_empty() {
         return Err(unheld());
     }
