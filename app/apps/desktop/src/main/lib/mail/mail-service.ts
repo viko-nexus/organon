@@ -195,7 +195,11 @@ export function createMailService(deps: MailServiceDeps) {
 	// Watchers: one connection per account kept on the inbox, idling for new mail.
 	const refreshUnread = async (accountId: string, client: ImapFlow) => {
 		const unseen = await client.search({ seen: false }, { uid: true });
-		unread.set(accountId, Array.isArray(unseen) ? unseen.length : 0);
+		// A closed client answers undefined; a stopped or replaced one no longer counts.
+		if (!Array.isArray(unseen) || watchers.get(accountId)?.client !== client) {
+			return;
+		}
+		unread.set(accountId, unseen.length);
 		emitUnread();
 	};
 
@@ -275,7 +279,9 @@ export function createMailService(deps: MailServiceDeps) {
 			let client: ImapFlow | null = null;
 			try {
 				const target = account(accountId);
-				const created = newClient(target, await password(accountId));
+				const pass = await password(accountId);
+				if (watcher.stopped) return;
+				const created = newClient(target, pass);
 				client = created;
 				created.on("error", () => {});
 				created.on("close", () => {
@@ -289,6 +295,13 @@ export function createMailService(deps: MailServiceDeps) {
 					return;
 				}
 				const mailbox = await created.mailboxOpen("INBOX");
+				if (watcher.stopped) {
+					await created.logout().catch(() => {});
+					return;
+				}
+				// Closed before it became the watcher's client, so 'close' did not retry.
+				if (!created.usable)
+					throw new MailError("connect", "Connection closed");
 				watcher.client = created;
 				watcher.lastUid = Math.max(watcher.lastUid, mailbox.uidNext - 1);
 				watcher.retryMs = RECONNECT_MIN_MS;
