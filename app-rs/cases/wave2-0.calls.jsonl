@@ -1,0 +1,7 @@
+{"path":"settings.branchPrefix.set","input":{"json":{"mode":"custom","customPrefix":"wave2"}}}
+{"path":"settings.branchPrefix.set","input":{"json":{"mode":"bogus"}}}
+{"path":"settings.agentConfigs.list"}
+{"path":"settings.agentConfigs.add","input":{"json":{"label":"Wave Two","command":"echo","args":["a"],"promptTransport":"argv","promptArgs":[],"env":{}}}}
+{"path":"settings.agentConfigs.add","input":{"json":{"label":"Orphan","command":"echo","args":[],"promptTransport":"argv","promptArgs":[],"env":{},"parentId":"nope"}}}
+{"path":"tagFolders.upsert","input":{"json":{"scope":"sessions","tag":"a b","color":"#00ff00"}}}
+{"path":"settings.roles.create","input":{"json":{"label":"Wave Two"}}}

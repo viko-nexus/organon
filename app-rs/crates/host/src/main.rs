@@ -4,7 +4,7 @@ use anyhow::{Context, Result, bail};
 use organon_next_host::{db, front_door, git, host, procedures, record};
 use serde_json::json;
 
-const USAGE: &str = "usage: organon-next-host [serve | spike | check-refs | record --calls F --out F | replay --cases F [--normalize F]]";
+const USAGE: &str = "usage: organon-next-host [serve | spike | check-refs | record --calls F --out F [--effects F] | replay --cases F [--normalize F] [--effects F]]";
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.is_empty())
@@ -36,7 +36,8 @@ async fn run(args: Vec<String>) -> Result<()> {
             let secret = env("HOST_SERVICE_SECRET").context("HOST_SERVICE_SECRET is required")?;
             let calls = flag(&args, "--calls").context(USAGE)?;
             let out = flag(&args, "--out").context(USAGE)?;
-            record::record(&upstream, &secret, &calls, &out).await
+            let effects = flag(&args, "--effects");
+            record::record(&upstream, &secret, &calls, &out, effects.as_deref()).await
         }
         Some("replay") => {
             let target = env("ORGANON_NEXT_TARGET").context("ORGANON_NEXT_TARGET is required")?;
@@ -47,6 +48,7 @@ async fn run(args: Vec<String>) -> Result<()> {
                 &secret,
                 &cases,
                 flag(&args, "--normalize").as_deref(),
+                flag(&args, "--effects").as_deref(),
             )
             .await
             .map(|_| ())

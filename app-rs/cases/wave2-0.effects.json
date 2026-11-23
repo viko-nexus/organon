@@ -1,0 +1,6 @@
+{
+  "db": "${HOST_DB_PATH}",
+  "trees": { "claude": "${RECORD_HOME}/.claude" },
+  "settleMs": 300,
+  "ignoreEvents": ["port:changed"]
+}
