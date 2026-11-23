@@ -29,6 +29,10 @@ pub struct CallSpec {
     /// Extra request headers, such as `x-organon-user-id`.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub headers: BTreeMap<String, String>,
+    /// SQL the write harness runs on the restored database before the call (`--effects`
+    /// only): the state this call starts from. Its changes show in the case's effects.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub setup: Vec<String>,
 }
 
 fn yes() -> bool {
@@ -114,6 +118,9 @@ async fn observe(
     effects: Option<&mut Effects>,
 ) -> Result<Observed> {
     let Some(fx) = effects else {
+        if !spec.setup.is_empty() {
+            bail!("{} has setup SQL: run it with --effects", spec.path);
+        }
         let outcome = call(client, base, secret, spec).await?;
         return Ok(Observed {
             outcome,
@@ -126,6 +133,7 @@ async fn observe(
     // A write with no call would be taken for the call's.
     fx.harness
         .ensure_unchanged("the database or a folder changed with no call")?;
+    fx.harness.setup(&spec.setup)?;
     fx.events.take()?;
     let from = effects::now_ms();
     let outcome = call(client, base, secret, spec).await?;
@@ -282,6 +290,11 @@ async fn record_all(
     for mut spec in read_lines::<CallSpec>(calls)? {
         if let Some(input) = spec.input.as_mut() {
             expand(input)?;
+        }
+        for statement in &mut spec.setup {
+            let mut value = Value::String(std::mem::take(statement));
+            expand(&mut value)?;
+            *statement = value.as_str().unwrap_or_default().to_owned();
         }
         let mut first = observe(&client, base, secret, &spec, fx.as_deref_mut()).await?;
         let mut second = observe(&client, base, secret, &spec, fx.as_deref_mut()).await?;

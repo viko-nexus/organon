@@ -37,7 +37,8 @@ Point the host at a read-only copy of Organon's `host.db`, never at the live fil
 `scripts/replay-waves.sh <scratch-dir>` records every wave from the isolated original and replays
 it against the original and the front door. A wave with `cases/<wave>.effects.json` is a write
 wave: each call starts from the same database and folders, and the rows, files and events it
-changed are compared too. The harness only takes a database copy and folders next to it.
+changed are compared too. A call there can name `setup` SQL, run on the restored database
+before it. The harness only takes a database copy and folders next to it.
 
 Rules for this folder:
 

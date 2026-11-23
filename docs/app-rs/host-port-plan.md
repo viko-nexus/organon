@@ -1,7 +1,8 @@
 # Porting host-service to Rust
 
 Status: wave 0 and wave 1 (1a to 1e) done 2026-11-23: every read the front door can answer without
-the original's state. Wave 2 (local writes) started: its ground, 2-0, done 2026-11-23. Decision:
+the original's state. Wave 2 (local writes) started: its ground, 2-0, and the first part of 2a
+(the settings row), done 2026-11-23. Decision:
 [D-58](../product/decisions.md#d-58--2026-11-22--host-service-moves-to-rust-behind-a-front-door).
 Progress per procedure: [app-rs/MAP.md](../../app-rs/MAP.md).
 
@@ -441,7 +442,7 @@ What shapes the port:
 | Part | Procedures | Notes |
 |---|---|---|
 | 2-0 | none: the write connection and the write harness | **Done 2026-11-23**, below. |
-| 2a | `settings`: `agentConfigs` (7), `branchPrefix` get and set, `chatRetention`, `claudeInstructions`, `worktreeLocation`, `roles` (6), `claudeRoles` (4) | `roles` and `claudeRoles` also write files in the Claude config folder; recorded in a scratch `HOME`. |
+| 2a | `settings`, in three parts: the `host_settings` row (`branchPrefix` get and set, `chatRetention`, `claudeInstructions`, `worktreeLocation`; **done 2026-11-23**, below), `agentConfigs` (7), then `roles` (6) and `claudeRoles` (4) | `roles` and `claudeRoles` also write files in the Claude config folder; recorded in a scratch `HOME`. |
 | 2b | `config`: `updateConfig`, `writeConfigFile`, `shouldShowSetupCard`, `getWorkspaceRunDefinition` | The config parser is checked against the original's on its own before the procedures move. |
 | 2c | `filesystem` writes: `writeFile`, `createDirectory`, `createUniqueEntry`, `removeEmptyDirectory`, `removeFileIfUnchanged`, `deletePath`, `movePath`, `copyPath` | The riskiest: a wrong write loses data. Recorded on fixtures only, with the same lock folder and revision format. |
 | 2d | `attachments` upload, read, delete | The file extension comes from the same `mime-types` data the original uses. |
@@ -523,4 +524,50 @@ What shapes the port:
 - **Found on the way.** `tagFolders.upsert` deletes the row and inserts it again in one
   transaction ([tag-folder-store.ts L170-L182](https://github.com/viko-nexus/organon/blob/3ddf3cd9c4ae55043f049dea4a23eaaa23438a72/app/packages/host-service/src/tag-folders/tag-folder-store.ts#L170-L182)),
   so an edited folder moves to the end of the scan order. Its port in wave 4 must do the same.
+
+### 2a, first part: the settings row
+
+- **Ported** ([settings.rs](../../app-rs/crates/host/src/procedures/settings.rs)): the nine
+  procedures on `host_settings` row 1. `branchPrefix.get`, `chatRetention.get`,
+  `claudeInstructions.get` and `worktreeLocation.get` read it; the setters upsert it as drizzle
+  does (insert row 1, or set the columns on the row there) through `write_db`, the first Rust
+  writes. `branchPrefix.gitInfo` asks git and `gh` and moves in wave 5.
+- **Left to the original:**
+  - input its zod schema would refuse, so its error message is the answer. Nothing is written
+    before that check;
+  - superjson meta other than `undefined` values, such as a `Date` sent where a string is
+    expected;
+  - `worktreeLocation.get` with no settings row: the original inserts one from a legacy
+    setting in its own environment;
+  - `chatRetention.set` with `-0`.
+- **Found on the way:** zod 4.6 measures `z.string().max()` in code points, not UTF-16 units
+  (`$ZodCheckMaxLength` in the installed `zod@4.6.6`, `v4/core/checks.js` lines 271-274; no
+  public link checked): 4,001 emoji pass `max(8_000)` and 8,001 do not. Rust counts
+  the same way; the recording showed it before the code did.
+- **From the review** (one round):
+  - superjson's `undefined` annotation now makes its key absent, whatever the JSON holds there:
+    `mutate({ path: undefined })` arrives as `{"path": null}` with that annotation, and zod
+    refuses it. Rust had read the `null` and written it;
+  - `branchPrefix.get` reads both columns in one statement, as the original does;
+  - a stored value better-sqlite3 hands over differently goes to the original: a BLOB (a
+    `Buffer`), a REAL that is not finite, an INTEGER past 2^53.
+- **Before the front door answers for Organon** (not today; it only runs in replays):
+  - start it with the original's `HOME` and `ORGANON_HOME_DIR`. `worktreeLocation` builds its
+    paths from them, and nothing checks that the two hosts match;
+  - make the original's first-run insert in `getHostWorktreeBaseDir` tolerate a row that
+    appeared since its select (`onConflictDoNothing`, then select again). Until now one thread
+    wrote that row; with Rust writing it too, an empty `host_settings` can race;
+  - calls in one batch are written in the order they finish here, not in the order sent.
+  - wave 1's reads take input without superjson's `undefined` annotations: a call that marks a
+    required key `undefined` gets Rust's answer, not zod's refusal. No write follows.
+- **Harness:** a call can name `setup` SQL, run on the restored database before the call, for a
+  state such as a missing settings row or a stored value. Its changes show in the case's
+  effects on both sides. The front door now gets the original's `ORGANON_HOME_DIR` and
+  `HOST_MANIFEST_DIR` in replay-waves.sh.
+- **Results.** [wave2a1.calls.jsonl](../../app-rs/cases/wave2a1.calls.jsonl), 72 calls:
+  - recorded twice with no noise;
+  - 60 of 60 against the original and against the front door;
+  - Rust answered 45. The other 15 are refused input (14) and the get with no row (1).
+
+  Every wave recorded fresh: 335 of 335 against both hosts.
 

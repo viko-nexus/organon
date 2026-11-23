@@ -77,7 +77,9 @@ fn cell(value: ValueRef<'_>) -> Value {
     match value {
         ValueRef::Null => Value::Null,
         ValueRef::Integer(i) => json!(i),
-        ValueRef::Real(f) => serde_json::Number::from_f64(f).map_or(Value::Null, Value::Number),
+        // JSON has no Infinity or NaN: kept as text, so they never read as NULL.
+        ValueRef::Real(f) => serde_json::Number::from_f64(f)
+            .map_or_else(|| json!({ "real": f.to_string() }), Value::Number),
         ValueRef::Text(bytes) => match std::str::from_utf8(bytes) {
             Ok(text) => json!(text),
             Err(_) => json!({ "textBytes": b64(bytes) }),
@@ -933,6 +935,20 @@ impl Harness {
         self.ensure_unchanged("the starting state did not come back")
     }
 
+    /// Runs a call's setup SQL on the restored database, in one transaction.
+    pub fn setup(&mut self, statements: &[String]) -> Result<()> {
+        if statements.is_empty() {
+            return Ok(());
+        }
+        let tx = self.conn.transaction()?;
+        for statement in statements {
+            tx.execute_batch(statement)
+                .with_context(|| format!("setup: {statement}"))?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
     /// A hash of the starting state. A replay must start where its recording started.
     pub fn fingerprint(&self) -> String {
         use sha2::Digest;
@@ -1103,6 +1119,29 @@ mod tests {
                 .exists()
         );
         Ok(())
+    }
+
+    #[test]
+    fn a_real_that_is_not_finite_is_not_null() {
+        assert_eq!(
+            cell(ValueRef::Real(f64::INFINITY)),
+            json!({ "real": "inf" })
+        );
+        assert_eq!(cell(ValueRef::Real(f64::NAN)), json!({ "real": "NaN" }));
+        assert_eq!(cell(ValueRef::Real(1.5)), json!(1.5));
+    }
+
+    #[test]
+    fn setup_sql_runs_and_the_restore_undoes_it() -> Result<()> {
+        let (_dir, config) = setup()?;
+        let db = config.db.clone();
+        let mut harness = Harness::start(config)?;
+        harness.setup(&["update settings set mode = 'set up'".to_owned()])?;
+        assert_eq!(rows(&db, "select mode from settings")?, ["set up"]);
+        assert!(harness.setup(&["not sql".to_owned()]).is_err());
+        harness.restore()?;
+        assert_eq!(rows(&db, "select mode from settings")?, ["none"]);
+        harness.finish()
     }
 
     #[test]
