@@ -289,9 +289,14 @@ export function startResourceJournal(): void {
 			const line = await sample();
 			rotateLogIfOversized(JOURNAL_PATH, MAX_JOURNAL_BYTES);
 			await appendFile(JOURNAL_PATH, `${line}\n`, { mode: 0o600 });
-			await checkHeap(process.memoryUsage().heapUsed);
 		} catch (error) {
 			console.warn("[resource-journal] sample failed:", error);
+		}
+		// Apart from the sample: `ps` can fail under the very memory pressure this is for.
+		try {
+			await checkHeap(process.memoryUsage().heapUsed);
+		} catch (error) {
+			console.warn("[heap-snapshot] failed:", error);
 		} finally {
 			sampling = false;
 		}
