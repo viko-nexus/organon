@@ -23,7 +23,9 @@ source "$S/recording.env"
 export ORGANIZATION_ID=face9a1a-5559-491f-92bf-21e41cc4a5d5 ORGANON_NEXT_UPSTREAM=http://127.0.0.1:48941
 "$R/scripts/run-original-host.sh" "$S" 48941 > "$S/original.log" 2>&1 &
 ORIGINAL=$!
-HOME=$S/home ORGANON_NEXT_HOST_PORT=48942 DESKTOP_VITE_PORT=5999 "$BIN" serve > "$S/front-door.log" 2>&1 &
+# The same home and app folders as the original (run-original-host.sh).
+HOME=$S/home ORGANON_HOME_DIR=$S/home/.organon HOST_MANIFEST_DIR=$S/home/.organon/host \
+  ORGANON_NEXT_HOST_PORT=48942 DESKTOP_VITE_PORT=5999 "$BIN" serve > "$S/front-door.log" 2>&1 &
 DOOR=$!
 [ -n "${KEEP:-}" ] || trap 'kill $ORIGINAL $DOOR 2> /dev/null' EXIT
 for _ in $(seq 1 120); do curl -s -o /dev/null http://127.0.0.1:48941/ && break; sleep 0.5; done

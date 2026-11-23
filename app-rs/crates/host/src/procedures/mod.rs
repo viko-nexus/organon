@@ -8,6 +8,7 @@ mod config;
 mod filesystem;
 mod git;
 mod search;
+mod settings;
 mod tag_folders;
 mod workspace;
 
@@ -35,6 +36,8 @@ pub struct Ctx {
     host_id: Arc<OnceLock<String>>,
     /// `HOME`, which `statPath` and `browseHost` read.
     pub home: Option<String>,
+    /// `ORGANON_HOME_DIR`, trimmed; `resolveAppHomeDir()` falls back to `$HOME/.organon`.
+    organon_home_dir: Option<String>,
 }
 
 impl Ctx {
@@ -53,7 +56,19 @@ impl Ctx {
             host_client_id: get("HOST_CLIENT_ID"),
             host_id: Arc::default(),
             home: get("HOME"),
+            organon_home_dir: get("ORGANON_HOME_DIR")
+                .map(|v| crate::js::trim(&v).to_owned())
+                .filter(|v| !v.is_empty()),
         }
+    }
+
+    /// `resolveAppHomeDir()` (agent-setup/paths.ts): `ORGANON_HOME_DIR`, else `$HOME/.organon`.
+    pub fn app_home(&self) -> Option<String> {
+        self.organon_home_dir.clone().or_else(|| {
+            self.home
+                .as_deref()
+                .map(|home| crate::node_path::join(&[home, ".organon"]))
+        })
     }
 
     pub fn original_version(&self) -> Option<String> {
@@ -302,6 +317,51 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             timeout_ms: Some(60_000),
             run: |ctx, call, _| Box::pin(search::search_content(ctx, call)),
         }),
+        "settings.branchPrefix.get" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, _, _| Box::pin(settings::branch_prefix_get(ctx)),
+        }),
+        "settings.branchPrefix.set" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(settings::branch_prefix_set(ctx, call)),
+        }),
+        "settings.chatRetention.get" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, _, _| Box::pin(settings::chat_retention_get(ctx)),
+        }),
+        "settings.chatRetention.set" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(settings::chat_retention_set(ctx, call)),
+        }),
+        "settings.claudeInstructions.get" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, _, _| Box::pin(settings::claude_instructions_get(ctx)),
+        }),
+        "settings.claudeInstructions.set" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(settings::claude_instructions_set(ctx, call)),
+        }),
+        "settings.claudeInstructions.reset" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, _, _| Box::pin(settings::claude_instructions_reset(ctx)),
+        }),
+        "settings.worktreeLocation.get" if with_db && ctx.app_home().is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, _, _| Box::pin(settings::worktree_location_get(ctx)),
+        }),
+        "settings.worktreeLocation.set" if with_db && ctx.app_home().is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(settings::worktree_location_set(ctx, call)),
+        }),
         "tagFolders.list" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: None,
@@ -355,10 +415,6 @@ pub(crate) async fn read_db<T: Send + 'static>(
 /// the original writes in several steps either commits all of its steps here or none. Once
 /// this returns `Some`, the write is done: the procedure must not hand the call back. A write
 /// procedure keeps `timeout_ms: None`: a timeout answers while the write may still commit.
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "the first write procedures come in wave 2a")
-)]
 pub(crate) async fn write_db<T: Send + 'static>(
     ctx: &Ctx,
     write: impl FnOnce(&rusqlite::Transaction<'_>) -> rusqlite::Result<T> + Send + 'static,
@@ -463,6 +519,19 @@ mod tests {
         assert!(lookup("workspace.get", &ctx(&[("HOST_DB_PATH", "/x")])).is_some());
         assert!(lookup("workspace.list", &ctx(&[("HOST_DB_PATH", "/x")])).is_none());
         assert!(lookup("git.status", &ctx(&[("HOST_DB_PATH", "/x")])).is_none());
+    }
+
+    #[test]
+    fn the_app_home_is_organon_home_dir_or_home_dot_organon() {
+        assert_eq!(
+            ctx(&[("ORGANON_HOME_DIR", " /x/app "), ("HOME", "/h")]).app_home(),
+            Some("/x/app".into())
+        );
+        assert_eq!(
+            ctx(&[("ORGANON_HOME_DIR", " "), ("HOME", "/h/")]).app_home(),
+            Some("/h/.organon".into())
+        );
+        assert_eq!(ctx(&[]).app_home(), None);
     }
 
     #[test]
