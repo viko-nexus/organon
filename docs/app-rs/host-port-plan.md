@@ -746,8 +746,9 @@ What shapes the port:
     realpath, dangling-symlink and ancestry checks (`assertRealpathWithinRoot` and the two it
     calls);
   - the path lock: the same folder, `os.tmpdir()/organon-workspace-fs-locks/<sha256 of the
-    path>`, with 50 ms retries, a 5 s timeout and takeover after 30 s. Both hosts take the same
-    lock for the same file;
+    path>`, taken over after 30 s. Both hosts take the same lock for the same file. Rust never
+    waits for a lock someone holds: it hands the call back, and the original waits on its own
+    5 s clock, as it would alone;
   - the atomic write: a temporary file beside the real target, the target's mode copied onto
     it, then a rename;
   - the revision, `${mtimeMs}:${size}`, with the number written as Node writes it.
@@ -772,7 +773,11 @@ What shapes the port:
   - a folder delete that fails partway is handed back: the original deletes what is left and
     reports the error, as it would have alone;
   - if the lock folder cannot be removed after the work, Rust answers and the lock goes stale
-    after 30 s; the original would throw there.
+    after 30 s; the original would throw there;
+  - if the file is removed between Rust's write and the `stat` after it (another process, in
+    that instant), Rust hands back with the write done. The original then answers `exists`
+    (create-only), `conflict` (`ifMatch`) or makes `Untitled-2` beside the `Untitled` left
+    behind, where alone it would have thrown the `stat` error.
 - **The fixture.** prepare-recording.sh builds `wfix`, a workspace root with a file of fixed
   time (its revision is known before a call), an executable, empty and full folders, 100
   `busy` names for `exhausted`, symlinks into and out of the root, dangling ones both ways,
@@ -785,3 +790,12 @@ What shapes the port:
     `copyPath`.
 
   Every wave recorded fresh: 578 of 578 against both hosts; Rust answered 411 of them.
+- **From the review** (one round):
+  - the path lock no longer waits (above). Waiting in both hosts doubled the timeout, and a
+    call Rust gave up on could still succeed in the original's second wait;
+  - a lock path that is a dangling symlink no longer spins: Rust hands back after three tries.
+    The original spins there with no sleep and no deadline
+    ([fs.ts L318-L327](https://github.com/viko-nexus/organon/blob/14ab33c44c414b79f8bdb90dfc1488f02f45ef9f/app/packages/workspace-fs/src/fs.ts#L318-L327)):
+    a bug of Organon's own, left for a separate fix;
+  - a `TMPDIR` that is relative, or that is not UTF-8, makes Rust hand back the calls that need
+    the lock: the original's folder cannot be known for sure then.

@@ -11,7 +11,6 @@
 use std::io::ErrorKind;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
-use std::time::{Duration, Instant};
 
 use base64::Engine;
 use serde_json::{Value, json};
@@ -173,36 +172,40 @@ fn revision(meta: &std::fs::Metadata) -> String {
 }
 
 /// `withPathLock`: the folder lock in `os.tmpdir()` that every host shares for one path.
-fn with_path_lock<T>(tmpdir: &str, target: &str, work: impl FnOnce() -> R<T>) -> R<T> {
+///
+/// Rust never waits for a lock someone holds: it hands the call back, and the original waits
+/// on its own 5 s clock as it would alone. Waiting here too would let a call time out here,
+/// then succeed in the original's second wait. A lock that keeps vanishing (a dangling
+/// symlink in its place makes the original spin) is handed back after a few tries.
+fn with_path_lock<T>(tmpdir: Option<&str>, target: &str, work: impl FnOnce() -> R<T>) -> R<T> {
     use sha2::Digest;
     const STALE_MS: f64 = 30_000.0;
+    const TRIES: usize = 3;
+    // A relative folder would resolve against each host's own working folder.
+    let tmpdir = tmpdir.filter(|t| node_path::is_absolute(t)).ok_or(Hand)?;
     let hash: String = sha2::Sha256::digest(normalized(target)?.as_bytes())
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect();
     let dir = node_path::join(&[tmpdir, "organon-workspace-fs-locks", &hash]);
     std::fs::create_dir_all(node_path::dirname(&dir)).map_err(|_| Hand)?;
-    let deadline = Instant::now() + Duration::from_millis(5_000);
+    let mut tries = 0;
     loop {
         match std::fs::create_dir(&dir) {
             Ok(()) => break,
             Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
             Err(_) => return Err(Hand),
         }
-        match std::fs::metadata(&dir) {
-            Ok(meta) => {
-                if js_now_ms() - node_path::mtime_ms(&meta) > STALE_MS {
-                    remove_all(&dir)?;
-                    continue;
-                }
-            }
-            Err(e) if not_found(&e) => continue,
-            Err(_) => return Err(Hand),
-        }
-        if Instant::now() >= deadline {
+        tries += 1;
+        if tries >= TRIES {
             return Err(Hand);
         }
-        std::thread::sleep(Duration::from_millis(50));
+        match std::fs::metadata(&dir) {
+            Ok(meta) if js_now_ms() - node_path::mtime_ms(&meta) > STALE_MS => remove_all(&dir)?,
+            Ok(_) => return Err(Hand),
+            Err(e) if not_found(&e) => {}
+            Err(_) => return Err(Hand),
+        }
     }
     let result = work();
     // The original throws when this fails; by then the work is done and cannot be handed
@@ -302,7 +305,7 @@ fn write_atomically(target: &str, bytes: &[u8]) -> R<()> {
 }
 
 fn write_file_at(
-    tmpdir: &str,
+    tmpdir: Option<&str>,
     target: &str,
     bytes: &[u8],
     create: bool,
@@ -401,7 +404,7 @@ pub async fn write_file(ctx: Ctx, call: Call) -> Answer {
         blocking(move || {
             let target = normalized(&path).ok()?;
             write_file_at(
-                &tmpdir,
+                tmpdir.as_deref(),
                 &target,
                 &bytes,
                 create,
@@ -585,7 +588,7 @@ pub async fn remove_file_if_unchanged(ctx: Ctx, call: Call) -> Answer {
         blocking(move || {
             let run = || -> R<Value> {
                 let target = removal_target(&root, &path)?;
-                with_path_lock(&tmpdir, &target, || {
+                with_path_lock(tmpdir.as_deref(), &target, || {
                     let meta = match std::fs::symlink_metadata(&target) {
                         Ok(meta) => meta,
                         Err(e) if not_found(&e) => return Ok(json!({ "ok": true })),
@@ -711,6 +714,7 @@ pub async fn move_path(ctx: Ctx, call: Call) -> Answer {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::{Duration, Instant};
 
     #[test]
     fn paths_are_within_a_root_by_whole_components() {
@@ -744,41 +748,47 @@ mod tests {
     }
 
     #[test]
-    fn a_held_lock_waits_then_a_stale_one_is_taken() -> Result<(), String> {
+    fn a_held_lock_is_handed_back_and_a_stale_one_taken() -> Result<(), String> {
         let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
         let tmp = dir.path().to_string_lossy().into_owned();
         let target = "/some/file.txt";
         let held = lock_dir(dir.path(), target);
 
-        // Held by someone else: wait until they let go.
-        std::fs::create_dir_all(&held).map_err(|e| e.to_string())?;
-        let release = held.clone();
-        let other = std::thread::spawn(move || {
-            std::thread::sleep(Duration::from_millis(200));
-            std::fs::remove_dir(release)
-        });
-        let started = Instant::now();
-        let ran = with_path_lock(&tmp, target, || Ok(held.exists()))
-            .map_err(|_| "held lock".to_owned())?;
+        // Free: taken, held while the work runs, released after.
+        let ran = with_path_lock(Some(&tmp), target, || Ok(held.exists()))
+            .map_err(|_| "free lock".to_owned())?;
         assert!(ran, "the lock is held while the work runs");
-        assert!(started.elapsed() >= Duration::from_millis(150));
-        other
-            .join()
-            .map_err(|_| "thread".to_owned())?
-            .map_err(|e| e.to_string())?;
         assert!(!held.exists(), "released after the work");
 
-        // Left behind over 30 s ago: taken over at once.
+        // Held by someone else: handed back at once, the work not run, the lock left alone.
         std::fs::create_dir_all(&held).map_err(|e| e.to_string())?;
+        let started = Instant::now();
+        let mut ran = false;
+        let taken = with_path_lock(Some(&tmp), target, || {
+            ran = true;
+            Ok(())
+        });
+        assert!(taken.is_err() && !ran);
+        assert!(started.elapsed() < Duration::from_millis(500));
+        assert!(held.exists());
+
+        // Left behind over 30 s ago: taken over.
         let old = std::time::SystemTime::now() - Duration::from_secs(60);
         std::fs::File::open(&held)
             .and_then(|f| f.set_modified(old))
             .map_err(|e| e.to_string())?;
-        let started = Instant::now();
-        let ran = with_path_lock(&tmp, target, || Ok(1)).map_err(|_| "stale lock".to_owned())?;
+        let ran =
+            with_path_lock(Some(&tmp), target, || Ok(1)).map_err(|_| "stale lock".to_owned())?;
         assert_eq!(ran, 1);
-        assert!(started.elapsed() < Duration::from_millis(500));
         assert!(!held.exists());
+
+        // A dangling symlink in its place: handed back, not a busy loop.
+        std::os::unix::fs::symlink("/nowhere/at/all", &held).map_err(|e| e.to_string())?;
+        assert!(with_path_lock(Some(&tmp), target, || Ok(())).is_err());
+
+        // No usable temporary folder: handed back.
+        assert!(with_path_lock(None, target, || Ok(())).is_err());
+        assert!(with_path_lock(Some("rel"), target, || Ok(())).is_err());
         Ok(())
     }
 
@@ -824,10 +834,14 @@ mod tests {
             }
         };
         let tmp = |pairs| super::super::Ctx::from_env(env(pairs)).tmpdir;
-        assert_eq!(tmp(&[("TMPDIR", "/var/folders/x/T/")]), "/var/folders/x/T");
-        assert_eq!(tmp(&[("TMPDIR", ""), ("TMP", "/t//")]), "/t/");
-        assert_eq!(tmp(&[("TEMP", "/")]), "/");
-        assert_eq!(tmp(&[]), "/tmp");
+        let some = |s: &str| Some(s.to_owned());
+        assert_eq!(
+            tmp(&[("TMPDIR", "/var/folders/x/T/")]),
+            some("/var/folders/x/T")
+        );
+        assert_eq!(tmp(&[("TMPDIR", ""), ("TMP", "/t//")]), some("/t/"));
+        assert_eq!(tmp(&[("TEMP", "/")]), some("/"));
+        assert_eq!(tmp(&[]), some("/tmp"));
     }
 
     #[test]

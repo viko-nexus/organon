@@ -47,8 +47,9 @@ pub struct Ctx {
     organon_home_dir: Option<String>,
     /// `CLAUDE_CONFIG_DIR`, trimmed; `claudeConfigDir()` falls back to `$HOME/.claude`.
     claude_config_dir: Option<String>,
-    /// `os.tmpdir()`, where workspace-fs keeps the path locks both hosts share.
-    pub tmpdir: String,
+    /// `os.tmpdir()`, where workspace-fs keeps the path locks both hosts share; `None` when it
+    /// cannot be the original's (an environment value that is not UTF-8).
+    pub tmpdir: Option<String>,
 }
 
 impl Ctx {
@@ -74,7 +75,7 @@ impl Ctx {
             claude_config_dir: get("CLAUDE_CONFIG_DIR")
                 .map(|v| crate::js::trim(&v).to_owned())
                 .filter(|v| !v.is_empty()),
-            tmpdir: tmpdir(&get),
+            tmpdir: Some(tmpdir(&get)),
         }
     }
 
