@@ -39,29 +39,8 @@ fn answer(value: Value) -> Answer {
     Answer::Value(Output::json(value))
 }
 
-/// The input object as zod sees it, or `None` for the original to answer. superjson's
-/// `undefined` annotations (`{"values": {"key": ["undefined"]}, "v": 1}`) make their key absent,
-/// whatever the JSON holds there. Other meta goes to the original: a `Date` sent where a string
-/// is expected reads as a string here, and zod refuses it there. So does an annotation path
-/// superjson treats specially (nested, escaped, or a prototype key it refuses).
 fn input(call: &Call) -> Option<Map<String, Value>> {
-    let mut object = call.input_json()?.as_object()?.clone();
-    if let Some(meta) = call.input.as_ref().and_then(|i| i.get("meta")) {
-        let meta = meta.as_object()?;
-        if meta.keys().any(|k| k != "values" && k != "v") {
-            return None;
-        }
-        for (path, kind) in meta.get("values")?.as_object()? {
-            let plain = !path.is_empty()
-                && !path.contains(['.', '\\'])
-                && !["__proto__", "constructor", "prototype"].contains(&path.as_str());
-            if !plain || *kind != json!(["undefined"]) {
-                return None;
-            }
-            object.remove(path);
-        }
-    }
-    Some(object)
+    super::input::object(call)
 }
 
 /// A stored value as better-sqlite3 hands it to JavaScript, or `None` where that differs from
@@ -387,39 +366,5 @@ mod tests {
         assert_eq!(stored(ValueRef::Integer((1 << 53) + 1)), None);
         assert_eq!(stored(ValueRef::Real(f64::INFINITY)), None);
         assert_eq!(stored(ValueRef::Blob(b"ab")), None);
-    }
-
-    #[test]
-    fn input_with_typed_meta_goes_to_the_original() {
-        let call = |input: Value| Call {
-            path: "settings.claudeInstructions.set".into(),
-            input: Some(input),
-        };
-        let plain = call(json!({ "json": { "text": "x" } }));
-        assert!(input(&plain).is_some());
-        // An `undefined` annotation makes its key absent, whatever the JSON holds there.
-        let undefined = call(json!({
-            "json": { "mode": "none", "customPrefix": "abc" },
-            "meta": { "values": { "customPrefix": ["undefined"] }, "v": 1 },
-        }));
-        assert_eq!(
-            input(&undefined),
-            json!({ "mode": "none" }).as_object().cloned()
-        );
-        for path in ["constructor", "__proto__", "a.b", "", "a\\.b"] {
-            let odd = call(json!({
-                "json": { "mode": "none" },
-                "meta": { "values": { path: ["undefined"] }, "v": 1 },
-            }));
-            assert!(input(&odd).is_none(), "{path:?}");
-        }
-        let root = call(json!({ "json": null, "meta": { "values": ["undefined"], "v": 1 } }));
-        assert!(input(&root).is_none());
-        let date = call(json!({
-            "json": { "text": "2026-11-23T00:00:00.000Z" },
-            "meta": { "values": { "text": ["Date"] }, "v": 1 },
-        }));
-        assert!(input(&date).is_none());
-        assert!(input(&call(json!({ "json": "text" }))).is_none());
     }
 }

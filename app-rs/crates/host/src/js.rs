@@ -140,6 +140,45 @@ pub fn is_worktree_repository_missing(worktree: &Path) -> Option<bool> {
     is_missing_path(&resolve(worktree, &git_dir))
 }
 
+/// Whether `key` is an array index, which a JavaScript object lists first: `0` to
+/// `4294967294`, written without a sign or leading zeros.
+fn is_array_index(key: &str) -> bool {
+    (key == "0" || (!key.starts_with('0') && !key.is_empty()))
+        && key.bytes().all(|b| b.is_ascii_digit())
+        && key.parse::<u64>().is_ok_and(|n| n < 4_294_967_295)
+}
+
+/// The keys of `map` in a JavaScript object's own order: array indexes first, ascending, then
+/// every other key in the order it arrived.
+pub fn property_order(
+    map: serde_json::Map<String, serde_json::Value>,
+) -> serde_json::Map<String, serde_json::Value> {
+    let (mut indexes, others): (Vec<_>, Vec<_>) =
+        map.into_iter().partition(|(k, _)| is_array_index(k));
+    indexes.sort_by_key(|(k, _)| k.parse::<u64>().unwrap_or_default());
+    indexes.into_iter().chain(others).collect()
+}
+
+/// `crypto.randomUUID()`: a version 4 UUID from the system's random source.
+pub fn random_uuid() -> Option<String> {
+    use std::io::Read;
+    let mut bytes = [0u8; 16];
+    std::fs::File::open("/dev/urandom")
+        .and_then(|mut f| f.read_exact(&mut bytes))
+        .ok()?;
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
+    Some(format!(
+        "{}-{}-{}-{}-{}",
+        &hex[0..8],
+        &hex[8..12],
+        &hex[12..16],
+        &hex[16..20],
+        &hex[20..32]
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
