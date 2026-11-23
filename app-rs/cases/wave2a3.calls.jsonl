@@ -1,0 +1,44 @@
+{"path":"settings.claudeRoles.get","input":{"json":{"name":"developer"}}}
+{"path":"settings.claudeRoles.get","input":{"json":{"name":"analyst"}}}
+{"path":"settings.claudeRoles.get","input":{"json":{"name":"custom-a"}}}
+{"path":"settings.claudeRoles.get","input":{"json":{"name":"ghost"}}}
+{"path":"settings.claudeRoles.get","input":{"json":{"name":"Bad"}}}
+{"path":"settings.claudeRoles.skills"}
+{"path":"settings.claudeRoles.save","input":{"json":{"name":"developer","persona":"  New persona \n","skills":["superpowers:tdd","alpha","alpha"],"memory":"project"}}}
+{"path":"settings.claudeRoles.save","input":{"json":{"name":"custom-a","persona":"Changed","skills":[],"memory":null}}}
+{"path":"settings.claudeRoles.save","input":{"json":{"name":"w2-new","persona":"","skills":["x.y_z-1"],"memory":"user"}}}
+{"path":"settings.claudeRoles.save","input":{"json":{"name":"developer","persona":"p","skills":["bad name"],"memory":null}}}
+{"path":"settings.claudeRoles.save","input":{"json":{"name":"developer","persona":"p","skills":[]}}}
+{"path":"settings.claudeRoles.save","input":{"json":{"name":"developer","persona":"p","skills":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9","s10","s11","s12","s13","s14","s15","s16","s17","s18","s19","s20","s21","s22","s23","s24","s25","s26","s27","s28","s29","s30","s31","s32"],"memory":null}}}
+{"path":"settings.claudeRoles.reset","input":{"json":{"name":"analyst"}}}
+{"path":"settings.claudeRoles.reset","input":{"json":{"name":"developer"}}}
+{"path":"settings.claudeRoles.reset","input":{"json":{"name":"ghost"}}}
+{"path":"settings.claudeRoles.reset","input":{"json":{"name":"custom-a"}}}
+{"path":"settings.roles.list"}
+{"path":"settings.roles.list","setup":["update host_roles set enabled = 0 where key = 'tester'"]}
+{"path":"settings.roles.create","input":{"json":{"label":"Wave Two"}}}
+{"path":"settings.roles.create","input":{"json":{"label":" Developer "}}}
+{"path":"settings.roles.create","input":{"json":{"label":"Ops: Lead #1 😀"}}}
+{"path":"settings.roles.create","input":{"json":{"label":"  "}}}
+{"path":"settings.roles.create","input":{"json":{"label":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}}}
+{"path":"settings.roles.create","input":{"json":{"label":"Empty Parent"}},"setup":["insert into host_agent_configs (id, preset_id, icon_id, label, command, args_json, prompt_transport, prompt_args_json, resume_args_json, fork_args_json, env_json, display_order, created_at, updated_at, parent_id, role_key) values ('w2-empty-parent', 'claude', null, 'Claude 2', 'claude', '[\"--dangerously-skip-permissions\"]', 'argv', '[]', '[\"--resume\"]', '[\"--resume\",\"{sessionId}\",\"--fork-session\"]', '{}', 100, 1, 1, '', null)"]}
+{"path":"settings.roles.update","input":{"json":{"key":"developer","label":" Dev "}}}
+{"path":"settings.roles.update","input":{"json":{"key":"tester","enabled":false}}}
+{"path":"settings.roles.update","input":{"json":{"key":"tester"}}}
+{"path":"settings.roles.update","input":{"json":{"key":"ghost","label":"x"}}}
+{"path":"settings.roles.update","input":{"json":{"key":"Bad"}}}
+{"path":"settings.roles.update","input":{"json":{"key":"tester","enabled":"no"}}}
+{"path":"settings.roles.setProvider","input":{"json":{"key":"developer","providerId":"w2-claude","enabled":true}},"setup":["insert into host_agent_configs (id, preset_id, icon_id, label, command, args_json, prompt_transport, prompt_args_json, resume_args_json, fork_args_json, env_json, display_order, created_at, updated_at, parent_id, role_key) values ('w2-claude', 'claude', null, 'Claude 2', 'claude', '[\"--dangerously-skip-permissions\"]', 'argv', '[]', '[\"--resume\"]', '[\"--resume\",\"{sessionId}\",\"--fork-session\"]', '{}', 100, 1, 1, null, null)"]}
+{"path":"settings.roles.setProvider","input":{"json":{"key":"w2-solo","providerId":"w2-claude","enabled":true}},"setup":["insert into host_agent_configs (id, preset_id, icon_id, label, command, args_json, prompt_transport, prompt_args_json, resume_args_json, fork_args_json, env_json, display_order, created_at, updated_at, parent_id, role_key) values ('w2-claude', 'claude', null, 'Claude 2', 'claude', '[\"--dangerously-skip-permissions\"]', 'argv', '[]', '[\"--resume\"]', '[\"--resume\",\"{sessionId}\",\"--fork-session\"]', '{}', 100, 1, 1, null, null)","insert into host_roles (key, label, enabled, display_order, created_at, updated_at) values ('w2-solo', 'Solo: #1', 1, 50, 1, 1)"]}
+{"path":"settings.roles.setProvider","input":{"json":{"key":"developer","providerId":"w2-claude","enabled":false}},"setup":["insert into host_agent_configs (id, preset_id, icon_id, label, command, args_json, prompt_transport, prompt_args_json, resume_args_json, fork_args_json, env_json, display_order, created_at, updated_at, parent_id, role_key) values ('w2-claude', 'claude', null, 'Claude 2', 'claude', '[\"--dangerously-skip-permissions\"]', 'argv', '[]', '[\"--resume\"]', '[\"--resume\",\"{sessionId}\",\"--fork-session\"]', '{}', 100, 1, 1, null, null)","insert into host_agent_configs (id, preset_id, icon_id, label, command, args_json, prompt_transport, prompt_args_json, resume_args_json, fork_args_json, env_json, display_order, created_at, updated_at, parent_id, role_key) values ('w2-dev-role', 'claude', null, 'Developer', 'claude', '[\"--agent\",\"developer\"]', 'argv', '[]', '[\"--resume\"]', '[\"--resume\",\"{sessionId}\",\"--fork-session\"]', '{}', 102, 1, 1, 'w2-claude', 'developer')"]}
+{"path":"settings.roles.setProvider","input":{"json":{"key":"developer","providerId":"w2-amp","enabled":true}},"setup":["insert into host_agent_configs (id, preset_id, icon_id, label, command, args_json, prompt_transport, prompt_args_json, resume_args_json, fork_args_json, env_json, display_order, created_at, updated_at, parent_id, role_key) values ('w2-amp', 'amp', null, 'Amp 2', 'amp', '[]', 'argv', '[]', '[\"--resume\"]', '[\"--resume\",\"{sessionId}\",\"--fork-session\"]', '{}', 101, 1, 1, null, null)"]}
+{"path":"settings.roles.setProvider","input":{"json":{"key":"developer","providerId":"nope","enabled":true}}}
+{"path":"settings.roles.setProvider","input":{"json":{"key":"ghost","providerId":"nope","enabled":true}}}
+{"path":"settings.roles.setProvider","input":{"json":{"key":"developer","providerId":"w2-claude"}},"setup":["insert into host_agent_configs (id, preset_id, icon_id, label, command, args_json, prompt_transport, prompt_args_json, resume_args_json, fork_args_json, env_json, display_order, created_at, updated_at, parent_id, role_key) values ('w2-claude', 'claude', null, 'Claude 2', 'claude', '[\"--dangerously-skip-permissions\"]', 'argv', '[]', '[\"--resume\"]', '[\"--resume\",\"{sessionId}\",\"--fork-session\"]', '{}', 100, 1, 1, null, null)"]}
+{"path":"settings.roles.runAllOnProvider","input":{"json":{"providerId":"w2-claude"}},"setup":["insert into host_agent_configs (id, preset_id, icon_id, label, command, args_json, prompt_transport, prompt_args_json, resume_args_json, fork_args_json, env_json, display_order, created_at, updated_at, parent_id, role_key) values ('w2-claude', 'claude', null, 'Claude 2', 'claude', '[\"--dangerously-skip-permissions\"]', 'argv', '[]', '[\"--resume\"]', '[\"--resume\",\"{sessionId}\",\"--fork-session\"]', '{}', 100, 1, 1, null, null)"]}
+{"path":"settings.roles.runAllOnProvider","input":{"json":{"providerId":"w2-claude"}},"setup":["insert into host_agent_configs (id, preset_id, icon_id, label, command, args_json, prompt_transport, prompt_args_json, resume_args_json, fork_args_json, env_json, display_order, created_at, updated_at, parent_id, role_key) values ('w2-claude', 'claude', null, 'Claude 2', 'claude', '[\"--dangerously-skip-permissions\"]', 'argv', '[]', '[\"--resume\"]', '[\"--resume\",\"{sessionId}\",\"--fork-session\"]', '{}', 100, 1, 1, null, null)","update host_roles set enabled = 0 where key in ('product','analyst')","insert into host_roles (key, label, enabled, display_order, created_at, updated_at) values ('w2-solo', 'Solo: #1', 1, 50, 1, 1)"]}
+{"path":"settings.roles.runAllOnProvider","input":{"json":{"providerId":"nope"}}}
+{"path":"settings.roles.runAllOnProvider","input":{"json":{"providerId":"w2-amp"}},"setup":["insert into host_agent_configs (id, preset_id, icon_id, label, command, args_json, prompt_transport, prompt_args_json, resume_args_json, fork_args_json, env_json, display_order, created_at, updated_at, parent_id, role_key) values ('w2-amp', 'amp', null, 'Amp 2', 'amp', '[]', 'argv', '[]', '[\"--resume\"]', '[\"--resume\",\"{sessionId}\",\"--fork-session\"]', '{}', 101, 1, 1, null, null)"]}
+{"path":"settings.roles.runAllOnProvider","input":{"json":{"providerId":"nope"}},"setup":["update host_roles set enabled = 0"]}
+{"path":"settings.roles.remove","input":{"json":{"key":"tester"}}}
+{"path":"settings.roles.remove","input":{"json":{"key":"ghost"}}}

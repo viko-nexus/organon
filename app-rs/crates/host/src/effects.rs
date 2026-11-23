@@ -38,6 +38,11 @@ pub struct Config {
     /// Event types no call causes, such as the port scanner's `port:changed`.
     #[serde(default)]
     pub ignore_events: BTreeSet<String>,
+    /// Tables the original writes on its own, such as `workspaces` when it syncs the refs of a
+    /// real worktree the copied database names. They are still restored, but their changes are
+    /// not compared. A wave whose procedures write one of them must not list it.
+    #[serde(default)]
+    pub ignore_tables: BTreeSet<String>,
 }
 
 fn default_settle_ms() -> u64 {
@@ -812,6 +817,7 @@ pub struct Harness {
     known: HashSet<String>,
     pub settle: Duration,
     ignore_events: BTreeSet<String>,
+    ignore_tables: BTreeSet<String>,
 }
 
 impl Harness {
@@ -882,6 +888,7 @@ impl Harness {
             known,
             settle: Duration::from_millis(config.settle_ms),
             ignore_events: config.ignore_events,
+            ignore_tables: config.ignore_tables,
         })
     }
 
@@ -898,7 +905,9 @@ impl Harness {
                 files.insert(label.into(), Value::Array(list));
             }
         }
-        Ok(json!({ "db": diff_db(&self.baseline, &now), "files": files }))
+        let mut db = diff_db(&self.baseline, &now);
+        db.retain(|table, _| !self.ignore_tables.contains(table));
+        Ok(json!({ "db": db, "files": files }))
     }
 
     /// An error naming what changed when the state is not the starting one.
@@ -1047,6 +1056,7 @@ mod tests {
             trees: BTreeMap::from([("fix".to_owned(), tree)]),
             settle_ms: 0,
             ignore_events: BTreeSet::from(["port:changed".to_owned()]),
+            ignore_tables: BTreeSet::new(),
         };
         Ok((dir, config))
     }
@@ -1132,6 +1142,22 @@ mod tests {
     }
 
     #[test]
+    fn ignored_tables_are_restored_but_not_compared() -> Result<()> {
+        let (_dir, mut config) = setup()?;
+        config.ignore_tables = BTreeSet::from(["tags".to_owned()]);
+        let db = config.db.clone();
+        let mut harness = Harness::start(config)?;
+        host(&db)?.execute("update tags set color = 'blue'", [])?;
+        assert_eq!(harness.capture()?, json!({ "db": {}, "files": {} }));
+        harness.restore()?;
+        assert_eq!(
+            rows(&db, "select coalesce(color, '-') from tags order by rowid")?,
+            ["-", "red"]
+        );
+        harness.finish()
+    }
+
+    #[test]
     fn setup_sql_runs_and_the_restore_undoes_it() -> Result<()> {
         let (_dir, config) = setup()?;
         let db = config.db.clone();
@@ -1177,6 +1203,7 @@ mod tests {
                 .collect(),
             settle_ms: 0,
             ignore_events: BTreeSet::new(),
+            ignore_tables: BTreeSet::new(),
         };
         let claude = scratch.join("home/.claude");
         assert!(
@@ -1230,6 +1257,7 @@ mod tests {
                 trees: BTreeMap::new(),
                 settle_ms: 0,
                 ignore_events: BTreeSet::new(),
+                ignore_tables: BTreeSet::new(),
             };
             assert!(guard(&config).is_err(), "{name}");
         }

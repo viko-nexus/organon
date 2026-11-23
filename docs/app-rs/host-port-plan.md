@@ -1,8 +1,8 @@
 # Porting host-service to Rust
 
 Status: wave 0 and wave 1 (1a to 1e) done 2026-11-23: every read the front door can answer without
-the original's state. Wave 2 (local writes) started: its ground, 2-0, and the first two parts of
-2a (the settings row, the agent configs), done 2026-11-23. Decision:
+the original's state. Wave 2 (local writes) started: its ground, 2-0, and all of 2a (the settings
+row, the agent configs, the roles and their Claude files), done 2026-11-23. Decision:
 [D-58](../product/decisions.md#d-58--2026-11-22--host-service-moves-to-rust-behind-a-front-door).
 Progress per procedure: [app-rs/MAP.md](../../app-rs/MAP.md).
 
@@ -442,7 +442,7 @@ What shapes the port:
 | Part | Procedures | Notes |
 |---|---|---|
 | 2-0 | none: the write connection and the write harness | **Done 2026-11-23**, below. |
-| 2a | `settings`, in three parts: the `host_settings` row (`branchPrefix` get and set, `chatRetention`, `claudeInstructions`, `worktreeLocation`; **done 2026-11-23**, below), `agentConfigs` (7; **done 2026-11-23**, below), then `roles` (6) and `claudeRoles` (4) | `roles` and `claudeRoles` also write files in the Claude config folder; recorded in a scratch `HOME`. |
+| 2a | `settings`, in three parts: the `host_settings` row (`branchPrefix` get and set, `chatRetention`, `claudeInstructions`, `worktreeLocation`; **done 2026-11-23**, below), `agentConfigs` (7; **done 2026-11-23**, below), then `roles` (6) and `claudeRoles` (4; **done 2026-11-23**, below) | `roles` and `claudeRoles` also write files in the Claude config folder; recorded in a scratch `HOME`. |
 | 2b | `config`: `updateConfig`, `writeConfigFile`, `shouldShowSetupCard`, `getWorkspaceRunDefinition` | The config parser is checked against the original's on its own before the procedures move. |
 | 2c | `filesystem` writes: `writeFile`, `createDirectory`, `createUniqueEntry`, `removeEmptyDirectory`, `removeFileIfUnchanged`, `deletePath`, `movePath`, `copyPath` | The riskiest: a wrong write loses data. Recorded on fixtures only, with the same lock folder and revision format. |
 | 2d | `attachments` upload, read, delete | The file extension comes from the same `mime-types` data the original uses. |
@@ -632,4 +632,52 @@ What shapes the port:
 - **Recorded cases hold the machine's agent configs, `env` values included** (API tokens among
   them). They stay in the scratch folder and in `cases/*.cases.jsonl`, which git ignores; only
   the calls are committed.
+
+### 2a, third part: roles and their Claude files
+
+- **Ported:**
+  - [roles.rs](../../app-rs/crates/host/src/procedures/roles.rs): `settings.roles` `list`,
+    `create`, `update`, `setProvider`, `runAllOnProvider` and `remove`;
+  - [claude_roles.rs](../../app-rs/crates/host/src/procedures/claude_roles.rs):
+    `settings.claudeRoles` `get`, `save`, `reset` and `skills`, with the agent-file format
+    (`role-file.ts`) and the file helpers (`claude-roles.ts`).
+- **Files.** A role run on Claude needs `<config>/agents/<key>.md` and
+  `<config>/roles/<key>.settings.json`. Rust writes them as the original does: only when
+  missing, through a temporary file and a rename. The database writes of a call commit in one
+  transaction after the files. A call that fails and goes back to the original finds the same
+  files and leaves them, so it ends the same way.
+- **The shipped roles and test vectors** come from
+  [claude_roles.json](../../app-rs/crates/host/src/procedures/claude_roles.json), written by
+  [claude-roles-vectors.ts](../../app-rs/scripts/claude-roles-vectors.ts) from the TypeScript.
+  The file holds the five shipped files, 11 agent files parsed and 44 rendered by the original
+  (CRLF, unclosed frontmatter, all three `skills` forms, quoted values, skill sections, line
+  separators), and the files `ensureClaudeRoleFiles` writes for odd labels. Rust matches every
+  one. Run the script again when the role files or their defaults change.
+- **Left to the original:**
+  - input zod refuses;
+  - a file read that fails other than for a missing file;
+  - a skill or plugin path the original would trip on: a plain file among the skill folders, a
+    relative or non-string `installPath`, `plugins` that is not an object;
+  - two skill names `localeCompare` calls equal;
+  - a role created while a Claude provider row has `""` as its parent: the original inserts the
+    role, then fails to find that provider;
+  - `host_roles.enabled` stored as text or a blob;
+  - an empty agent table, as in part 2.
+- **Found in the original** (not changed here): `settings.claudeRoles.skills` fails for every
+  call when `<config>/skills` holds a plain file, such as a `.DS_Store` Finder leaves. It reads
+  `<name>/SKILL.md` for each entry, and a file gives `ENOTDIR`, which it does not catch
+  ([claude-roles.ts L254-L267](https://github.com/viko-nexus/organon/blob/830412225a2c312ea1e7ca5888fbb3baa6beddad/app/packages/host-service/src/terminal-agents/claude-roles/claude-roles.ts#L254-L267)).
+  The real `~/.claude/skills` holds no plain file today.
+- **Harness:**
+  - prepare-recording.sh builds a Claude folder for the isolated original: user skills, two
+    plugins (one enabled), a customized shipped role, and an agent file with odd frontmatter;
+  - the write waves now list `ignoreTables: ["workspaces"]`. While recording 2a3, the isolated
+    original synced the refs of a real worktree the copied database names, inside a call's
+    window. That table is still restored, but not compared. No wave 2 procedure writes it.
+- **Results.** [wave2a3.calls.jsonl](../../app-rs/cases/wave2a3.calls.jsonl), 44 calls:
+  - recorded twice with no noise;
+  - 44 of 44 against the original and against the front door;
+  - Rust answered 34; the other 10 are refused input and the `""` parent case.
+
+  Every wave recorded fresh: 441 of 441 against both hosts.
 

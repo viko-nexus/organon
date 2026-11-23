@@ -5,10 +5,12 @@
 //! errors included, is what the client gets.
 
 mod agent_configs;
+mod claude_roles;
 mod config;
 mod filesystem;
 mod git;
 mod input;
+mod roles;
 mod search;
 mod settings;
 mod tag_folders;
@@ -40,6 +42,8 @@ pub struct Ctx {
     pub home: Option<String>,
     /// `ORGANON_HOME_DIR`, trimmed; `resolveAppHomeDir()` falls back to `$HOME/.organon`.
     organon_home_dir: Option<String>,
+    /// `CLAUDE_CONFIG_DIR`, trimmed; `claudeConfigDir()` falls back to `$HOME/.claude`.
+    claude_config_dir: Option<String>,
 }
 
 impl Ctx {
@@ -61,7 +65,19 @@ impl Ctx {
             organon_home_dir: get("ORGANON_HOME_DIR")
                 .map(|v| crate::js::trim(&v).to_owned())
                 .filter(|v| !v.is_empty()),
+            claude_config_dir: get("CLAUDE_CONFIG_DIR")
+                .map(|v| crate::js::trim(&v).to_owned())
+                .filter(|v| !v.is_empty()),
         }
+    }
+
+    /// `claudeConfigDir()` (claude-roles.ts): `CLAUDE_CONFIG_DIR`, else `$HOME/.claude`.
+    pub fn claude_config_dir(&self) -> Option<String> {
+        self.claude_config_dir.clone().or_else(|| {
+            self.home
+                .as_deref()
+                .map(|home| crate::node_path::join(&[home, ".claude"]))
+        })
     }
 
     /// `resolveAppHomeDir()` (agent-setup/paths.ts): `ORGANON_HOME_DIR`, else `$HOME/.organon`.
@@ -353,6 +369,66 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, _, _| Box::pin(agent_configs::reset_to_defaults(ctx)),
+        }),
+        "settings.roles.list" if with_db && ctx.claude_config_dir().is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, _, _| Box::pin(roles::list(ctx)),
+        }),
+        "settings.roles.create" if with_db && ctx.claude_config_dir().is_some() => {
+            Some(Procedure {
+                protected: true,
+                timeout_ms: None,
+                run: |ctx, call, _| Box::pin(roles::create(ctx, call)),
+            })
+        }
+        "settings.roles.update" if with_db && ctx.claude_config_dir().is_some() => {
+            Some(Procedure {
+                protected: true,
+                timeout_ms: None,
+                run: |ctx, call, _| Box::pin(roles::update(ctx, call)),
+            })
+        }
+        "settings.roles.setProvider" if with_db && ctx.claude_config_dir().is_some() => {
+            Some(Procedure {
+                protected: true,
+                timeout_ms: None,
+                run: |ctx, call, _| Box::pin(roles::set_provider(ctx, call)),
+            })
+        }
+        "settings.roles.runAllOnProvider" if with_db && ctx.claude_config_dir().is_some() => {
+            Some(Procedure {
+                protected: true,
+                timeout_ms: None,
+                run: |ctx, call, _| Box::pin(roles::run_all_on_provider(ctx, call)),
+            })
+        }
+        "settings.roles.remove" if with_db && ctx.claude_config_dir().is_some() => {
+            Some(Procedure {
+                protected: true,
+                timeout_ms: None,
+                run: |ctx, call, _| Box::pin(roles::remove(ctx, call)),
+            })
+        }
+        "settings.claudeRoles.get" if ctx.claude_config_dir().is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(claude_roles::get(ctx, call)),
+        }),
+        "settings.claudeRoles.save" if ctx.claude_config_dir().is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(claude_roles::save(ctx, call)),
+        }),
+        "settings.claudeRoles.reset" if ctx.claude_config_dir().is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(claude_roles::reset(ctx, call)),
+        }),
+        "settings.claudeRoles.skills" if ctx.claude_config_dir().is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, _, _| Box::pin(claude_roles::skills(ctx)),
         }),
         "settings.branchPrefix.get" if with_db => Some(Procedure {
             protected: true,

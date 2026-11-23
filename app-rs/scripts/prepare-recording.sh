@@ -46,6 +46,25 @@ for name in "a b" a_1 a1 B .dotfile; do printf 'x' > "$F/$name"; done
 ln -s "dir a" "$F/link-to-dir"; ln -s text.txt "$F/link-to-file"; ln -s nowhere "$F/dangling"
 printf 'meta file\n' > "$F/meta/file.txt"; ln -s file.txt "$F/meta/link"; ln -s gone "$F/meta/dangling"
 
+# The Claude config folder the isolated host reads (HOME=$S/home): user skills, two plugins
+# (one enabled), a customized shipped role and an agent file with odd frontmatter. The host
+# seeds the shipped roles that are missing when it starts.
+C="$S/home/.claude"
+rm -rf "$C" "$S/plugins"
+mkdir -p "$C/agents" "$C/skills/no-skill-md" "$C/plugins"
+for skill in alpha Beta éclair zeta; do
+  mkdir -p "$C/skills/$skill"; printf '# %s\n' "$skill" > "$C/skills/$skill/SKILL.md"
+done
+for skill in one two; do
+  mkdir -p "$S/plugins/pa/skills/$skill"; printf 'x\n' > "$S/plugins/pa/skills/$skill/SKILL.md"
+done
+mkdir -p "$S/plugins/pb/skills/three"; printf 'x\n' > "$S/plugins/pb/skills/three/SKILL.md"
+printf '{"enabledPlugins": {"pa@mk": true, "pb@mk": false, "pc@mk": true}}\n' > "$C/settings.json"
+printf '{"plugins": {"pa@mk": [{"installPath": "%s"}], "pb@mk": [{"installPath": "%s"}], "pc@mk": [{"installPath": ""}]}}\n' \
+  "$S/plugins/pa" "$S/plugins/pb" > "$C/plugins/installed_plugins.json"
+printf -- '---\nname: analyst\ndescription: Changed by hand\ncolor: green\nmemory: local\n---\n\nA customized analyst.\n' > "$C/agents/analyst.md"
+printf -- '---\nlead line\nname: custom-a\ndescription: "Quoted: yes"\nskills:\n  - alpha\n  -Beta\n  - '"'"'plugin:one'"'"'\nmemory: "project"\nextra:\n  nested: 1\n---\n\nPersona line\n\n<!-- organon:skills -->\n## Skills\nold\n<!-- /organon:skills -->\n\nTail\n' > "$C/agents/custom-a.md"
+
 GIT_ENV=$("$(dirname "$0")/make-git-fixture.sh" "$S")
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.
 # One thread keeps it stable; both hosts read this file, so they still run rg the same way.
