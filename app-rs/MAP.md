@@ -14,7 +14,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 4 | `system.updateStatus` | | moves with the self-updater: its state lives in the original |
 | 5 | `host.info` | | moves with the API client: it asks the API for the organization |
 | 1d | `config` (reads) | `getConfigContent`, `getConfigFiles` | done 2026-11-23, replay 12/12 |
-| 2b | `config.shouldShowSetupCard`, `config.getWorkspaceRunDefinition` | | open: they parse the project config, which moves with the config writes |
+| 2b | `config.shouldShowSetupCard`, `config.getWorkspaceRunDefinition` | `shouldShowSetupCard`, `getWorkspaceRunDefinition` | done 2026-11-23, replay 56/56 (with the writes below) |
 | 1a | `workspace` (reads) | `get`, `repositories`, `list` | done 2026-11-22, replay 15/15 |
 | 1c | `workspace.gitStatus` | `gitStatus` | done 2026-11-23, replay 7/7 |
 | 1b | `filesystem` (reads) | `listDirectory`, `readFile`, `getMetadata`, `statPath`, `browseHost` | done 2026-11-22, replay 44/44 |
@@ -31,7 +31,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 2a | `settings` (the `host_settings` row) | `branchPrefix.get`, `branchPrefix.set`, `chatRetention.get`, `chatRetention.set`, `claudeInstructions.get`, `claudeInstructions.set`, `claudeInstructions.reset`, `worktreeLocation.get`, `worktreeLocation.set` | done 2026-11-23, replay 60/60 |
 | 2a | `settings.agentConfigs` | `list`, `add`, `update`, `restoreDefault`, `remove`, `reorder`, `resetToDefaults` | done 2026-11-23, replay 50/50 |
 | 2a | `settings.roles`, `settings.claudeRoles` | `roles.list`, `create`, `update`, `setProvider`, `runAllOnProvider`, `remove`; `claudeRoles.get`, `save`, `reset`, `skills` | done 2026-11-23, replay 44/44 |
-| 2b | `config.updateConfig`, `config.writeConfigFile` | | open |
+| 2b | `config.updateConfig`, `config.writeConfigFile` | `updateConfig`, `writeConfigFile` | done 2026-11-23, replay 56/56 |
 | 2c | `filesystem` (writes) | | open |
 | 2d | `attachments.upload`, `read`, `delete` | | open |
 | 4 | `tagFolders.upsert`, `tagFolders.delete`, `workspace.update` | | move with the event bus: each sends an event from the original |

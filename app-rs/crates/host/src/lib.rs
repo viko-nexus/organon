@@ -15,5 +15,6 @@ pub mod host;
 pub mod js;
 pub mod node_path;
 pub mod procedures;
+pub mod project_config;
 pub mod record;
 pub mod trpc;

@@ -1,0 +1,14 @@
+{
+  "db": "${HOST_DB_PATH}",
+  "trees": {
+    "claude": "${RECORD_HOME}/.claude",
+    "cfg": "${CONFIG_FIXTURE}"
+  },
+  "settleMs": 300,
+  "ignoreEvents": [
+    "port:changed"
+  ],
+  "ignoreTables": [
+    "workspaces"
+  ]
+}
