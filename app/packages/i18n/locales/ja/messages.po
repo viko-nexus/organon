@@ -8802,6 +8802,9 @@ msgstr "メール、未読 {mailUnread} 件"
 msgid "Main"
 msgstr "メイン"
 
+msgid "Main folder"
+msgstr "メインフォルダー"
+
 msgid "Make all panes equal size"
 msgstr "すべてのペインを同じサイズにする"
 

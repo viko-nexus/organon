@@ -8802,6 +8802,9 @@ msgstr "Почта, непрочитанных: {mailUnread}"
 msgid "Main"
 msgstr "Основной"
 
+msgid "Main folder"
+msgstr "Основная папка"
+
 msgid "Make all panes equal size"
 msgstr "Сделать все панели одинакового размера"
 

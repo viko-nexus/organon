@@ -9,6 +9,7 @@ import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dash
 import { workspaceActivityAt } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/utils/sortWorkspaces";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import { PRIcon } from "renderer/screens/main/components/PRIcon/PRIcon";
+import { workspaceTitle } from "renderer/utils/workspaceTitle";
 import { MatchedText } from "../../../MatchedText";
 import { WorkspaceSwitcherRowLead } from "./components/WorkspaceSwitcherRowLead";
 
@@ -32,9 +33,13 @@ export function WorkspaceSwitcherRow({
 		workspace.agentStatus === "review" ||
 		workspace.agentStatus === "failed" ||
 		workspace.agentStatus === "permission";
+	const isMainFolder = workspace.type === "local";
+	// A main folder's title is its project, so the detail says what it is.
+	const detail = isMainFolder ? t({ message: "Main folder" }) : projectName;
 	const showsBranch =
-		workspace.type !== "session" &&
-		workspace.branch.toLowerCase() !== workspace.name.toLowerCase();
+		isMainFolder ||
+		(workspace.type !== "session" &&
+			workspace.branch.toLowerCase() !== workspace.name.toLowerCase());
 	const isDeviceOffline =
 		workspace.hostType === "remote-device" && !workspace.hostIsOnline;
 
@@ -57,7 +62,7 @@ export function WorkspaceSwitcherRow({
 						isUnread && "font-semibold",
 					)}
 				>
-					<MatchedText text={workspace.name} query={query} />
+					<MatchedText text={workspaceTitle(workspace)} query={query} />
 				</span>
 				{/* Clips rather than overlapping the right cluster when the name takes the room. */}
 				<span className="flex max-w-[55%] min-w-0 flex-[0_1_auto] items-center gap-1.5 overflow-hidden text-[11.5px] text-muted-foreground">
@@ -68,7 +73,7 @@ export function WorkspaceSwitcherRow({
 						className="size-3.5 rounded-[3px] text-[8px]"
 					/>
 					<span className="truncate">
-						{projectName}
+						{detail}
 						{showsBranch ? (
 							<>
 								{" · "}

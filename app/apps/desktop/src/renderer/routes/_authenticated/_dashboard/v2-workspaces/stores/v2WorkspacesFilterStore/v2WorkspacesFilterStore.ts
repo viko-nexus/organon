@@ -222,13 +222,30 @@ interface V2WorkspacesFilterState extends V2WorkspacesViewFilters {
 	reset: () => void;
 }
 
+/**
+ * Version 1 groups the list by project by default. A layout stored by an
+ * older build still holds the old default, "none", so it moves over once.
+ */
+export function migrateWorkspacesView(
+	persisted: unknown,
+	version: number,
+): Record<string, unknown> {
+	const stored =
+		typeof persisted === "object" && persisted !== null
+			? (persisted as Record<string, unknown>)
+			: {};
+	return version < 1 && stored.groupBy === "none"
+		? { ...stored, groupBy: "project" }
+		: stored;
+}
+
 export const useV2WorkspacesFilterStore = create<V2WorkspacesFilterState>()(
 	persist(
 		(set, get) => ({
 			searchQuery: "",
 			...EMPTY_VIEW_FILTERS,
 			viewMode: "list",
-			groupBy: "none",
+			groupBy: "project",
 			orderBy: "activity",
 			activeViewId: BUILT_IN_VIEW_ALL,
 			savedViews: [],
@@ -304,6 +321,8 @@ export const useV2WorkspacesFilterStore = create<V2WorkspacesFilterState>()(
 		}),
 		{
 			name: "v2-workspaces-view",
+			version: 1,
+			migrate: migrateWorkspacesView,
 			// Bounded: three enums plus at most MAX_SAVED_VIEWS small filter
 			// sets. Filters and search stay per-visit (a deep link still wins —
 			// the page hydrates URL params over the rehydrated value on mount).

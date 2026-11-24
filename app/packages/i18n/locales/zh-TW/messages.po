@@ -8802,6 +8802,9 @@ msgstr "郵件，{mailUnread} 封未讀"
 msgid "Main"
 msgstr "主處理程序"
 
+msgid "Main folder"
+msgstr "主資料夾"
+
 msgid "Make all panes equal size"
 msgstr "使所有窗格大小相同"
 

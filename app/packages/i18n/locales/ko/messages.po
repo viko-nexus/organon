@@ -8802,6 +8802,9 @@ msgstr "메일, 읽지 않음 {mailUnread}개"
 msgid "Main"
 msgstr "메인"
 
+msgid "Main folder"
+msgstr "기본 폴더"
+
 msgid "Make all panes equal size"
 msgstr "모든 패널을 같은 크기로 맞춥니다"
 

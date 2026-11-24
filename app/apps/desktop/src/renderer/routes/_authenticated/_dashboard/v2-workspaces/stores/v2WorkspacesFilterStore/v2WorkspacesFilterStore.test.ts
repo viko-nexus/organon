@@ -5,6 +5,7 @@ import {
 	BUILT_IN_VIEW_NEEDS_ME,
 	getViewFilters,
 	MAX_SAVED_VIEWS,
+	migrateWorkspacesView,
 	sameViewFilters,
 	sanitizeViewFilters,
 	useV2WorkspacesFilterStore,
@@ -33,12 +34,12 @@ function resetStore() {
 beforeEach(resetStore);
 afterAll(resetStore);
 
-test("defaults workspaces to the list with archived workspaces hidden", () => {
+test("defaults workspaces to the list grouped by project, archived hidden", () => {
 	const state = useV2WorkspacesFilterStore.getState();
 
 	expect(state.viewMode).toBe("list");
 	expect(state.showArchived).toBe(false);
-	expect(state.groupBy).toBe("none");
+	expect(state.groupBy).toBe("project");
 	expect(state.orderBy).toBe("activity");
 	expect(state.activeViewId).toBe(BUILT_IN_VIEW_ALL);
 });
@@ -186,4 +187,17 @@ test("sanitizeViewFilters drops unknown buckets and malformed shapes", () => {
 		statusFilters: ["working"],
 		showArchived: false,
 	});
+});
+
+test("a layout saved before project grouping became the default moves to it once", () => {
+	expect(
+		migrateWorkspacesView({ groupBy: "none", orderBy: "name" }, 0),
+	).toEqual({ groupBy: "project", orderBy: "name" });
+	expect(migrateWorkspacesView({ groupBy: "status" }, 0)).toEqual({
+		groupBy: "status",
+	});
+	expect(migrateWorkspacesView({ groupBy: "none" }, 1)).toEqual({
+		groupBy: "none",
+	});
+	expect(migrateWorkspacesView(undefined, 0)).toEqual({});
 });

@@ -8802,6 +8802,9 @@ msgstr "Thư, {mailUnread} chưa đọc"
 msgid "Main"
 msgstr "Main"
 
+msgid "Main folder"
+msgstr "Thư mục chính"
+
 msgid "Make all panes equal size"
 msgstr "Làm mọi khung bằng nhau"
 
