@@ -502,6 +502,11 @@ msgstr "{0}. Hãy thử menu khay Organon > Dịch vụ host > Khởi động l�
 msgid "{0}/{1}. Links are stripped."
 msgstr "{0}/{1}. Liên kết sẽ bị loại bỏ."
 
+#. placeholder {0}: formatTokens( Math.round( session.contextTokens / session.steps, ), )
+#. placeholder {1}: session.steps
+msgid "{0}/step · {1} steps"
+msgstr "{0}/bước · {1} bước"
+
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -2601,6 +2606,9 @@ msgstr "Ảnh đại diện"
 msgid "Avatar updated!"
 msgstr "Đã cập nhật ảnh đại diện!"
 
+msgid "Average context read per model call, by day below"
+msgstr "Ngữ cảnh trung bình được đọc mỗi lần gọi mô hình, theo ngày bên dưới"
+
 #. placeholder {0}: requestedReviewers.join(", ")
 msgid "Awaiting {0}"
 msgstr "Đang chờ {0}"
@@ -2900,6 +2908,9 @@ msgstr "Cache"
 
 msgid "Cache savings"
 msgstr "Tiết kiệm nhờ cache"
+
+msgid "Cache writes, share of cost"
+msgstr "Ghi bộ nhớ đệm, tỷ lệ trong chi phí"
 
 msgid "cached files"
 msgstr "tệp đã cache"
@@ -4034,6 +4045,9 @@ msgstr "Container"
 
 msgid "Contains this text..."
 msgstr "Chứa văn bản này..."
+
+msgid "Context per step"
+msgstr "Ngữ cảnh mỗi bước"
 
 msgid "Context window"
 msgstr "Cửa sổ ngữ cảnh"
@@ -14733,6 +14747,9 @@ msgstr "Bước 1/2"
 
 msgid "Step 2 of 2"
 msgstr "Bước 2/2"
+
+msgid "Steps per prompt"
+msgstr "Số bước mỗi prompt"
 
 msgid "Still asks in Full access mode"
 msgstr "Vẫn hỏi ở chế độ Toàn quyền truy cập"

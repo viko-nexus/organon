@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { formatPercent } from "@organon/i18n/format";
 import { useFormat } from "@organon/i18n/react";
 import type { ChartConfig } from "@organon/ui/chart";
 import {
@@ -12,6 +13,7 @@ import { useMemo, useRef, useState } from "react";
 import { LuArrowLeft, LuCheck, LuCopy } from "react-icons/lu";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { useHostUsageHistory } from "../../hooks/useHostUsageHistory";
+import { contextMetrics } from "../../utils/contextMetrics";
 import type { HistoryMetric } from "../UsageHistorySection/constants";
 import {
 	AGENT_CHART_CONFIG,
@@ -24,6 +26,8 @@ import {
 } from "../UsageHistorySection/utils/formatUsage";
 
 type DrilldownKind = "workspace" | "model";
+/** A workspace page can also chart its average context per model call. */
+type DrilldownMetric = HistoryMetric | "contextPerStep";
 
 /**
  * One entity's page — a workspace or a model — with its own daily series
@@ -43,7 +47,12 @@ export function UsageDrilldownPage({
 
 	const { t } = useLingui();
 	const [days, setDays] = useState<number>(30);
-	const [metric, setMetric] = useState<HistoryMetric>("usd");
+	const [chosenMetric, setMetric] = useState<DrilldownMetric>("usd");
+	// A model page has no context-per-step series.
+	const metric: DrilldownMetric =
+		kind === "model" && chosenMetric === "contextPerStep"
+			? "usd"
+			: chosenMetric;
 	const [copiedSessionId, setCopiedSessionId] = useState<string | null>(null);
 	const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const copySessionId = (id: string) => {
@@ -89,11 +98,21 @@ export function UsageDrilldownPage({
 		const byDay = new Map(detail.days.map((slice) => [slice.day, slice]));
 		return history.buckets.map((bucket) => ({
 			day: bucket.day,
-			value: byDay.get(bucket.day)?.[metric] ?? 0,
+			value: (() => {
+				const slice = byDay.get(bucket.day);
+				if (!slice) return 0;
+				if (metric !== "contextPerStep") return slice[metric];
+				return slice.steps
+					? Math.round((slice.contextTokens ?? 0) / slice.steps)
+					: 0;
+			})(),
 		}));
 	}, [history, detail, metric]);
 
 	const formatValue = metric === "usd" ? formatUsd : formatTokens;
+	const steps =
+		detail?.stepStats && detail.stepStats.steps > 0 ? detail.stepStats : null;
+	const metrics = steps ? contextMetrics(steps) : null;
 	const ticks =
 		data.length >= 3
 			? [
@@ -142,7 +161,7 @@ export function UsageDrilldownPage({
 				<div className="ml-auto flex items-center gap-1.5">
 					<Tabs
 						value={metric}
-						onValueChange={(value) => setMetric(value as HistoryMetric)}
+						onValueChange={(value) => setMetric(value as DrilldownMetric)}
 					>
 						<TabsList className="h-6">
 							<TabsTrigger value="usd" className="h-4 px-1.5 text-[10px]">
@@ -151,6 +170,14 @@ export function UsageDrilldownPage({
 							<TabsTrigger value="tokens" className="h-4 px-1.5 text-[10px]">
 								<Trans>Tokens</Trans>
 							</TabsTrigger>
+							{kind === "workspace" && (
+								<TabsTrigger
+									value="contextPerStep"
+									className="h-4 px-1.5 text-[10px]"
+								>
+									<Trans>Context per step</Trans>
+								</TabsTrigger>
+							)}
 						</TabsList>
 					</Tabs>
 					<Tabs
@@ -194,10 +221,16 @@ export function UsageDrilldownPage({
 						<span className="text-2xl font-semibold tabular-nums">
 							{metric === "usd"
 								? `${formatUsd(detail.usd)}*`
-								: formatTokens(detail.tokens)}
+								: metric === "contextPerStep"
+									? metrics?.contextPerStep != null
+										? formatTokens(metrics.contextPerStep)
+										: "–"
+									: formatTokens(detail.tokens)}
 						</span>
 						<span className="text-[11px] text-muted-foreground">
-							{metric === "usd" ? (
+							{metric === "contextPerStep" ? (
+								<Trans>Average context read per model call, by day below</Trans>
+							) : metric === "usd" ? (
 								<Trans>
 									{Math.round(100 * shareOfTotal)}% of total cost ·{" "}
 									{formatTokens(detail.tokens)} tokens · * at API list rates
@@ -210,6 +243,41 @@ export function UsageDrilldownPage({
 							)}
 						</span>
 					</div>
+
+					{metrics && (
+						<div className="grid grid-cols-3 gap-2 text-[11px]">
+							<div className="rounded-md border px-2.5 py-1.5">
+								<div className="text-muted-foreground">
+									<Trans>Context per step</Trans>
+								</div>
+								<div className="text-sm font-medium tabular-nums">
+									{metrics.contextPerStep === null
+										? "–"
+										: formatTokens(metrics.contextPerStep)}
+								</div>
+							</div>
+							<div className="rounded-md border px-2.5 py-1.5">
+								<div className="text-muted-foreground">
+									<Trans>Steps per prompt</Trans>
+								</div>
+								<div className="text-sm font-medium tabular-nums">
+									{metrics.stepsPerPrompt ?? "–"}
+								</div>
+							</div>
+							<div className="rounded-md border px-2.5 py-1.5">
+								<div className="text-muted-foreground">
+									<Trans>Cache writes, share of cost</Trans>
+								</div>
+								<div className="text-sm font-medium tabular-nums">
+									{metrics.cacheWriteShare === null
+										? "–"
+										: formatPercent(metrics.cacheWriteShare, {
+												maximumFractionDigits: 0,
+											})}
+								</div>
+							</div>
+						</div>
+					)}
 
 					<ChartContainer
 						config={chartConfig}
@@ -398,6 +466,18 @@ export function UsageDrilldownPage({
 													)}
 												</span>
 												<span className="flex shrink-0 items-baseline gap-2 tabular-nums">
+													{session.steps > 0 && (
+														<span className="text-muted-foreground">
+															<Trans>
+																{formatTokens(
+																	Math.round(
+																		session.contextTokens / session.steps,
+																	),
+																)}
+																/step · {session.steps} steps
+															</Trans>
+														</span>
+													)}
 													<span className="text-muted-foreground">
 														{formatTokens(session.tokens)}
 													</span>

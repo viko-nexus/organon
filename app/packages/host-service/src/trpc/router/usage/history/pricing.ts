@@ -253,6 +253,17 @@ export function costUsd(rate: ModelRate, tokens: TokenCounts): number {
 	);
 }
 
+/** The part of costUsd spent writing the context to the cache. */
+export function cacheWriteUsd(
+	rate: ModelRate,
+	tokens: Pick<TokenCounts, "cacheWrite5m" | "cacheWrite1h">,
+): number {
+	return (
+		(tokens.cacheWrite5m / 1e6) * rate.inputPerM * CACHE_WRITE_5M_MULTIPLIER +
+		(tokens.cacheWrite1h / 1e6) * rate.inputPerM * CACHE_WRITE_1H_MULTIPLIER
+	);
+}
+
 /** Dollars saved by cache reads vs paying full input price for them. */
 export function cacheSavingsUsd(rate: ModelRate, tokens: TokenCounts): number {
 	return (tokens.cachedInput / 1e6) * (rate.inputPerM - cacheReadPerM(rate));

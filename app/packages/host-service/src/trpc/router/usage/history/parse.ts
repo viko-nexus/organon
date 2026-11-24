@@ -63,6 +63,17 @@ export function toSessionLabel(text: unknown): string | null {
 		: line;
 }
 
+/** A prompt the owner typed: not a command wrapper, reminder or caveat line. */
+export function isTypedPrompt(text: unknown): boolean {
+	if (typeof text !== "string") return false;
+	const trimmed = text.trim();
+	return (
+		trimmed.length > 0 &&
+		!trimmed.startsWith("<") &&
+		!trimmed.startsWith("Caveat:")
+	);
+}
+
 /** Longest line handed to a parser. Real transcript lines top out in the
  * single-digit MB (5.8 MB was the largest across 90 days of heavy Claude and
  * Codex use), so anything past this is a corrupt or foreign file, not usage.
@@ -142,6 +153,7 @@ export function entryTimestamp(
 
 interface ClaudeLine {
 	type?: string;
+	uuid?: string;
 	requestId?: string;
 	isSidechain?: boolean;
 	isMeta?: boolean;
@@ -181,13 +193,22 @@ export async function parseClaudeLogFile(
 	cutoffMs: number,
 	out: UsageLogEntry[],
 	sessionLabels?: Map<string, string>,
+	/** Prompts the owner typed per session, inside the range. `seen` holds
+	 * line uuids across files: a resumed session copies earlier lines. */
+	prompts?: { counts: Map<string, number>; seen: Set<string> },
 ): Promise<void> {
 	const sessionId = sessionIdForFile(file.path);
 	await forEachLine(file.path, (line) => {
 		const wantLabel = sessionLabels ? !sessionLabels.has(sessionId) : false;
+		// Tool results are user lines too, and the largest ones: never parsed.
+		const promptLine =
+			prompts !== undefined &&
+			line.includes('"type":"user"') &&
+			!line.includes('"type":"tool_result"');
 		if (
 			!line.includes('"assistant"') &&
-			!(wantLabel && line.includes('"user"'))
+			!(wantLabel && line.includes('"user"')) &&
+			!promptLine
 		) {
 			return;
 		}
@@ -205,6 +226,27 @@ export async function parseClaudeLogFile(
 					: content?.find((block) => block.type === "text")?.text;
 			const label = toSessionLabel(text);
 			if (label) sessionLabels?.set(sessionId, label);
+		}
+		if (
+			prompts &&
+			parsed.type === "user" &&
+			!parsed.isMeta &&
+			!parsed.isSidechain
+		) {
+			const content = parsed.message?.content;
+			const text =
+				typeof content === "string"
+					? content
+					: content?.find((block) => block.type === "text")?.text;
+			const key = parsed.uuid ?? null;
+			if (
+				isTypedPrompt(text) &&
+				entryTimestamp(parsed.timestamp, file.mtimeMs) >= cutoffMs &&
+				!(key && prompts.seen.has(key))
+			) {
+				if (key) prompts.seen.add(key);
+				prompts.counts.set(sessionId, (prompts.counts.get(sessionId) ?? 0) + 1);
+			}
 		}
 		if (parsed.type !== "assistant") return;
 		const usage = parsed.message?.usage;
