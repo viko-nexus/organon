@@ -142,7 +142,8 @@ async function main(): Promise<void> {
 			if (env.ORGANIZATION_ID) {
 				const manifest: HostServiceManifest = {
 					pid: process.pid,
-					endpoint: `http://127.0.0.1:${info.port}`,
+					endpoint:
+						env.HOST_SERVICE_PUBLIC_ENDPOINT ?? `http://127.0.0.1:${info.port}`,
 					authToken: env.HOST_SERVICE_SECRET,
 					startedAt,
 					organizationId: env.ORGANIZATION_ID,

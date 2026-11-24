@@ -1,0 +1,48 @@
+import { describe, expect, it } from "bun:test";
+import { frontDoorEnv, resolveFrontDoor } from "./next-front-door";
+
+const binary = "/App/Contents/Resources/resources/bin/organon-next-host";
+
+function resolve(files: string[], isPackaged = true) {
+	return resolveFrontDoor({
+		isPackaged,
+		resourcesPath: "/App/Contents/Resources",
+		homeDir: "/home/.organon",
+		exists: (file) => files.includes(file),
+	});
+}
+
+describe("resolveFrontDoor", () => {
+	it("starts the shipped binary in a packaged build", () => {
+		expect(resolve([binary])).toBe(binary);
+	});
+
+	it("runs host-service alone without the binary, in dev, or when turned off", () => {
+		expect(resolve([])).toBeNull();
+		expect(resolve([binary], false)).toBeNull();
+		expect(resolve([binary, "/home/.organon/next-front-door-off"])).toBeNull();
+	});
+});
+
+describe("frontDoorEnv", () => {
+	it("keeps host-service's environment and points the front door at it", () => {
+		const env = frontDoorEnv(
+			{
+				ELECTRON_RUN_AS_NODE: "1",
+				HOME: "/Users/me",
+				TMPDIR: "/var/folders/x/T/",
+				HOST_SERVICE_PORT: "5001",
+				HOST_SERVICE_SECRET: "s",
+			},
+			{ publicPort: 5000, hostPort: 5001 },
+		);
+		expect(env).toEqual({
+			HOME: "/Users/me",
+			TMPDIR: "/var/folders/x/T/",
+			HOST_SERVICE_PORT: "5001",
+			HOST_SERVICE_SECRET: "s",
+			ORGANON_NEXT_HOST_PORT: "5000",
+			ORGANON_NEXT_UPSTREAM: "http://127.0.0.1:5001",
+		});
+	});
+});
