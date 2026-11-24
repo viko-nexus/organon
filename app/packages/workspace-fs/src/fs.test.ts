@@ -9,6 +9,7 @@ import {
 	readFile,
 	removeEmptyDirectory,
 	removeFileIfUnchanged,
+	withPathLock,
 	writeFile,
 } from "./fs";
 
@@ -800,5 +801,49 @@ describe("movePath", () => {
 			"Beta.txt",
 			"beta.txt",
 		]);
+	});
+});
+
+describe("withPathLock", () => {
+	async function lockPathOf(lockRoot: string, target: string) {
+		const { createHash } = await import("node:crypto");
+		const hash = createHash("sha256").update(target).digest("hex");
+		return path.join(lockRoot, "organon-workspace-fs-locks", hash);
+	}
+
+	it("times out when a dangling symlink sits where the lock belongs", async () => {
+		const lockRoot = await createTempRoot();
+		const target = "/some/file.txt";
+		const lockPath = await lockPathOf(lockRoot, target);
+		await fs.mkdir(path.dirname(lockPath), { recursive: true });
+		await fs.symlink(path.join(lockRoot, "missing"), lockPath);
+
+		let ran = false;
+		await expect(
+			withPathLock(
+				target,
+				async () => {
+					ran = true;
+				},
+				{ timeoutMs: 100, retryMs: 5, lockRoot },
+			),
+		).rejects.toThrow("Timed out waiting for filesystem path lock");
+		expect(ran).toBe(false);
+	});
+
+	it("takes the lock once its holder lets go", async () => {
+		const lockRoot = await createTempRoot();
+		const target = "/some/file.txt";
+		const lockPath = await lockPathOf(lockRoot, target);
+		await fs.mkdir(lockPath, { recursive: true });
+		setTimeout(() => void fs.rm(lockPath, { recursive: true }), 20);
+
+		const result = await withPathLock(target, async () => "done", {
+			timeoutMs: 1_000,
+			retryMs: 5,
+			lockRoot,
+		});
+		expect(result).toBe("done");
+		await expect(fs.stat(lockPath)).rejects.toThrow();
 	});
 });
