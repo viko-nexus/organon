@@ -41,7 +41,9 @@ review added a case with the input the desktop really sends for a query with no 
 
 ## Trial
 
-Three working days with the front door on. Each day:
+Three working days with the front door on. Each day, run
+[front-door-check.sh](../../app-rs/scripts/front-door-check.sh) with the trial's start
+(`app-rs/scripts/front-door-check.sh 2026-11-24T03:32`). It reads, without printing the token:
 - `/next/stats` for the fallback rate;
 - the front door's log for errors and panics;
 - `~/.organon/resources.jsonl` for memory and any freeze.
