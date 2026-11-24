@@ -290,6 +290,10 @@ async function sleep(delayMs: number): Promise<void> {
 	await new Promise((resolve) => setTimeout(resolve, delayMs));
 }
 
+/**
+ * @internal Exported for tests. Callers keep the defaults: a different `lockRoot` stops
+ * excluding every other holder, the Rust host included.
+ */
 export async function withPathLock<T>(
 	absolutePath: string,
 	callback: () => Promise<T>,
