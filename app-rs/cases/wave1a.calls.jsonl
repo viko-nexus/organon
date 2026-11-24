@@ -17,3 +17,4 @@
 {"path":"tagFolders.list","headers":{"x-organon-user-id":"user-1"}}
 {"path":"tagFolders.list","headers":{"x-organon-user-id":"user-2"}}
 {"path":"tagFolders.list","auth":false}
+{"path":"workspace.list","input":{"json":null,"meta":{"values":["undefined"],"v":1}}}

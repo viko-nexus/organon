@@ -272,7 +272,10 @@ pub async fn browse_host(ctx: Ctx, call: Call) -> Answer {
     let Ok(input) = super::input::plain(&call) else {
         return Answer::Original;
     };
-    let input = input.unwrap_or(json!({}));
+    // `z.object(...)`, not optional: no input is zod's refusal.
+    let Some(input) = input else {
+        return Answer::Original;
+    };
     let Some(input) = input.as_object() else {
         return Answer::Original;
     };

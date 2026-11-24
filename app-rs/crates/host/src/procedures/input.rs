@@ -11,8 +11,18 @@ const PROTOTYPE_KEYS: [&str; 3] = ["__proto__", "constructor", "prototype"];
 /// annotations applied as `object` applies them: `Ok(None)` when there is no input, `Err` when
 /// the meta is the original's to read.
 pub(super) fn plain(call: &Call) -> Result<Option<Value>, ()> {
-    if call.input.as_ref().and_then(|i| i.get("meta")).is_none() {
+    let Some(meta) = call.input.as_ref().and_then(|i| i.get("meta")) else {
         return Ok(call.input_json().cloned());
+    };
+    // `query()` with no argument: tRPC still sends it, and superjson writes the `undefined`
+    // as `null` with a root annotation.
+    if call.input_json() == Some(&Value::Null)
+        && meta.get("values") == Some(&json!(["undefined"]))
+        && meta
+            .as_object()
+            .is_some_and(|m| m.keys().all(|k| k == "values" || k == "v"))
+    {
+        return Ok(None);
     }
     object(call).map(|map| Some(Value::Object(map))).ok_or(())
 }
@@ -90,6 +100,9 @@ mod tests {
             input: None,
         };
         assert_eq!(plain(&missing), Ok(None));
+        // As superjson 2.2.6 writes `client.workspace.list.query()`.
+        let no_argument = call(json!({"json": null, "meta": {"values": ["undefined"], "v": 1}}));
+        assert_eq!(plain(&no_argument), Ok(None));
     }
 
     fn call(input: Value) -> Call {

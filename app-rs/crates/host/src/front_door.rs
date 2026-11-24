@@ -107,6 +107,14 @@ impl FrontDoor {
         });
     }
 
+    /// Counts the calls of a `/trpc/` request the original answers whole.
+    fn count_whole(&self, path: &str) {
+        let calls = path
+            .strip_prefix("/trpc/")
+            .map_or(0, |paths| paths.split(',').count()) as u64;
+        self.original_calls.fetch_add(calls, Ordering::Relaxed);
+    }
+
     async fn read_original_version(&self) -> Option<String> {
         let text = self
             .client
@@ -293,6 +301,7 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     let body = match read_body(body, BATCH_BODY_LIMIT).await {
         Ok(Read::Whole(body)) => body,
         Ok(Read::TooLarge(body)) => {
+            door.count_whole(parts.uri.path());
             return proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await;
         }
         Err(_) => return StatusCode::BAD_REQUEST.into_response(),
@@ -317,12 +326,23 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         || (parts.method == Method::GET
             && !content_type.starts_with("multipart/form-data")
             && !content_type.starts_with("application/octet-stream"));
-    let (Some(calls), true, false, true) = (
+    // tRPC answers a streaming request only as a batch, and only by GET or POST; a mutation
+    // only by POST. Anything else is the original's to refuse.
+    let method_ok = parts.method == Method::POST
+        || (parts.method == Method::GET
+            && calls
+                .as_ref()
+                .is_some_and(|c| !c.iter().any(|c| procedures::is_mutation(&c.path))));
+    let (Some(calls), true, true, true, true) = (
         calls,
         wants_stream,
-        parts.method == Method::OPTIONS,
+        method_ok,
+        trpc::is_batch(parts.uri.query()),
         json_body,
     ) else {
+        if parts.method != Method::OPTIONS {
+            door.count_whole(parts.uri.path());
+        }
         return proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await;
     };
 
@@ -342,9 +362,9 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         })
         .collect();
     let mut here = answered_here.iter().filter(|p| p.is_some()).count() as u64;
-    // A batch of mutations writes in the order it was sent. Split between two hosts that order
-    // is lost, so such a batch goes to the original whole; one Rust answers runs its calls one
-    // after another.
+    // A batch of mutations: tRPC starts its calls together, and the ones that write without
+    // waiting write in the order sent. Split between two hosts not even that holds, so such a
+    // batch goes to the original whole; one Rust answers runs its calls one after another.
     let in_order = calls.len() > 1 && calls.iter().any(|c| procedures::is_mutation(&c.path));
     if in_order && here < calls.len() as u64 {
         here = 0;

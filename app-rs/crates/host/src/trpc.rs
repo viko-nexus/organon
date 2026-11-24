@@ -65,6 +65,13 @@ pub fn parse_calls(paths: &str, query: Option<&str>, body: &[u8]) -> Result<Vec<
         .collect())
 }
 
+/// Whether the query asks for a batch (`batch=1` or `batch=true`), as tRPC reads it.
+pub fn is_batch(query: Option<&str>) -> bool {
+    parse_query(query.unwrap_or_default())
+        .get("batch")
+        .is_some_and(|v| v == "1" || v == "true")
+}
+
 fn parse_query(query: &str) -> HashMap<String, String> {
     query
         .split('&')

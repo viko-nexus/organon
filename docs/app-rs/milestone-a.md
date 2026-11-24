@@ -35,7 +35,9 @@ From [host-port-plan.md](host-port-plan.md):
 | A Rust `read` can stamp an attachment inside the daily sweep's window; a Rust `delete` during `agents.run`'s hand-out can give ENOENT. | 2d | Accepted: windows of one synchronous block, documented. |
 | A file removed between a Rust write and its `stat`. | 2c | Accepted: only another process acting in that instant. |
 
-The Rust fixes were replayed against every wave recorded fresh: 621 of 621 on both hosts.
+The Rust fixes were replayed against every wave recorded fresh: 622 of 622 on both hosts. The
+review added a case with the input the desktop really sends for a query with no argument
+(`null` with a root `undefined` annotation), which replays had not covered.
 
 ## Trial
 
