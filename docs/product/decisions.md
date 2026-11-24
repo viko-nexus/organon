@@ -1349,3 +1349,21 @@ go. These are the owner's choices for when it is sold; the plan and its prerequi
 - **Repo and brand (added 2026-11-24):** this repo stays for research and testing until Organon is
   stable. The product is then made in a new repo under an organisation of its own, with a brand name
   not yet in use, chosen after the features are done.
+
+## D-64 · 2026-11-25 · Token savings come from Organon's own features first, not bundled outside tools
+
+The owner asked whether Organon should ship tools such as rtk and codegraph, so that agents save
+tokens on any laptop. The owner's concern: depending on outside tools whose saving has not been
+measured.
+
+- **Measured on this Mac.** rtk reports 610.9K tokens saved over 7,669 commands, all time
+  (`rtk gain`). In the last 7 days alone, the agents on this Mac processed 7,179M tokens, 98.7% of
+  them cache reads of the chat context. One chat made 2,828 model calls at about 490K tokens each.
+  The cost comes from context size times steps, not from command output.
+- **Decision.** Bundle neither tool for now. rtk is Apache-2.0 and codegraph is MIT, so either could
+  be bundled later. codegraph's process used about 865 MB here, against the performance-first rule.
+  Organon's own answer to the main cost is the token hint and "Continue in a new chat"
+  ([#118](https://github.com/viko-nexus/organon/pull/118)). Per-project usage
+  ([#117](https://github.com/viko-nexus/organon/pull/117)) lets us measure the effect.
+- **Revisit** when the usage pages show a saving we can attribute to a tool, measured before and
+  after on comparable work.
