@@ -32,7 +32,9 @@ charges for commercial use of the app itself.
 
 ## Proposed model
 
-1. **Free:** the local app for one developer, with the core features.
+1. **Free:** the local app for one developer, with the core features. It works out of the box
+   with a free agent (OpenCode's free models, see the note under item 6 of
+   [openbot-ideas.md](openbot-ideas.md)), so a developer can try it without any AI account.
 2. **Pro (paid, monthly or yearly):** features unlocked by a licence. Candidates, to decide later:
    the workflow canvas, chat bots, several servers, team use. Automations and remote access, which
    were Pro in Paradev, are already free in Organon.
