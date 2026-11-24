@@ -88,9 +88,11 @@ Licenses were read from the GitHub API on 2026-11-21.
 
 ## Phases
 
-1. **MVP:** the server list from `~/.ssh/config`, health cards and the Terminal button.
-2. Containers and alerts.
-3. Security checks and confirmed maintenance actions.
+- [x] 1. **MVP:** the server list from `~/.ssh/config`, health cards and the Terminal button (built
+      2026-11-21: [#61](https://github.com/viko-nexus/organon/pull/61), terminal in the app [#62](https://github.com/viko-nexus/organon/pull/62), adding servers [#63](https://github.com/viko-nexus/organon/pull/63)).
+- [x] 2. Containers and alerts ([#66](https://github.com/viko-nexus/organon/pull/66), [#68](https://github.com/viko-nexus/organon/pull/68), [#69](https://github.com/viko-nexus/organon/pull/69), restart counts
+      [#78](https://github.com/viko-nexus/organon/pull/78)).
+- [ ] 3. Security checks and confirmed maintenance actions.
 
 ## Name and settings (agreed 2026-11-21)
 

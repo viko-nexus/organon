@@ -16,10 +16,10 @@ hard fork (D-14); the code lives in `app/`.
 Screen Sharing over Cloudflare Mesh or Tailscale; a session from a second device is still to be
 tested. **Phase 4, role agents (D-20), in trial**: five roles merged in
 [#9](https://github.com/viko-nexus/organon/pull/9), tried on real work 2026-11-19 to 2026-11-26
-([docs/plan/phase-4-role-agents.md](docs/plan/phase-4-role-agents.md)). Project folders in the sidebar
+([docs/plan/phase-04-role-agents.md](docs/plan/phase-04-role-agents.md)). Project folders in the sidebar
 are done (D-16). Phase 1's record
-is [docs/plan/phase-1-rename-and-disconnect.md](docs/plan/phase-1-rename-and-disconnect.md). The
-roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md) and decisions are logged in
+is [docs/plan/phase-01-rename-and-disconnect.md](docs/plan/phase-01-rename-and-disconnect.md). The
+roadmap is [docs/plan/phase-00-roadmap.md](docs/plan/phase-00-roadmap.md) and decisions are logged in
 [docs/product/decisions.md](docs/product/decisions.md).
 
 ---
@@ -83,6 +83,9 @@ roadmap is [docs/plan/roadmap.md](docs/plan/roadmap.md) and decisions are logged
 ## Docs
 
 - When a task in a phase file is done, tick it and add the date and the commit or PR link.
+- Every plan in `docs/plan/` is a phase file named `phase-NN-<name>.md` (two digits), numbered in
+  development order. A new plan takes the next number, and [phase-00-roadmap.md](docs/plan/phase-00-roadmap.md)
+  lists every phase with its status.
 - Every decision goes into [docs/product/decisions.md](docs/product/decisions.md) with its date,
   reason and evidence link.
 - Docs, file names and code are in English. Replies to the owner in chat are in Indonesian.

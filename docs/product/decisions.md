@@ -240,7 +240,7 @@ through the relay. Only schedule triggers are offered.
 - Open windows refresh run lists through a nudge socket the local API now serves, the job their
   realtime service did.
 - Built 2026-11-18 on `feat/local-automations` ([#4](https://github.com/viko-nexus/organon/pull/4)): steps in
-  [phase-2-local-automations.md](../plan/phase-2-local-automations.md), last commits `f41797f`
+  [phase-02-local-automations.md](../plan/phase-02-local-automations.md), last commits `f41797f`
   (UI) and `5b3c6d8` (nudges). Checked end to end in the dev app: "Run now", a due schedule and a
   missed run.
 
@@ -265,7 +265,7 @@ host service is not exposed.
 - Address clash: Tailscale holds `100.64.0.0/10` on this laptop, which contains Mesh's default
   `100.96.0.0/12`, so the Mesh device range moves to `10.250.0.0/24` and the device profile includes
   only that range.
-- Plan: [phase-3-remote-access.md](../plan/phase-3-remote-access.md).
+- Plan: [phase-03-remote-access.md](../plan/phase-03-remote-access.md).
 
 ## D-20 · 2026-11-18 · Role agents are Claude Code agents with per-role permission rules
 
@@ -291,7 +291,7 @@ and gitleaks on the PR's own commits.
 - Limit: Bash rules match command text, so the same program run another way can slip past. The gate
   guards against mistakes; it is not a sandbox.
 - All five roles are tried on real work for a week, and the result decides roadmap step 2.
-- Plan: [phase-4-role-agents.md](../plan/phase-4-role-agents.md).
+- Plan: [phase-04-role-agents.md](../plan/phase-04-role-agents.md).
 
 ## D-21 · 2026-11-19 · Organon ships the role agents and edits their persona, skills and memory
 
@@ -308,7 +308,7 @@ rules included, to the shipped default. Every default role keeps memory per proj
   no agent of its own; Hermes Agent is not installed.
 - Skills are also written into a generated section of the persona, because Claude Code does not
   preload `skills` for an agent run with `--agent` (finding in
-  [phase-4-role-agents.md](../plan/phase-4-role-agents.md)).
+  [phase-04-role-agents.md](../plan/phase-04-role-agents.md)).
 - `roles/agents`, `roles/settings` and `roles/install.sh` are removed; the defaults live in
   [role-defaults.ts](https://github.com/viko-nexus/organon/blob/7d345962b/app/packages/host-service/src/terminal-agents/claude-roles/role-defaults.ts#L24).
 - Git does not ignore `.claude/agent-memory-local/` by itself. On this laptop the owner's global
@@ -1117,7 +1117,7 @@ seperti codex atau claude?".
 
 Asked for by the owner: "lanjut perbaiki F-1 sampai F-5, F-7 dan F-8 lalu prosedur deploy", and
 during the round "perbaiki juga change foto profile failed". Findings:
-[qa-findings-2026-11-22.md](../plan/qa-findings-2026-11-22.md).
+[phase-06-qa-findings-2026-11-22.md](../plan/phase-06-qa-findings-2026-11-22.md).
 
 - **Hidden, not deleted:** Settings › Mobile, Organization, Teams, Integrations, Billing and
   API Keys need the upstream cloud account, which Organon does not have (hard rule 1). They are
@@ -1292,7 +1292,7 @@ front door", "3 hari kerja").
 ## D-61 · 2026-11-24 · Take ideas from OpenBot, not its code
 
 The owner and Claude went through eleven OpenBot features one at a time, against Organon's current
-state. What was agreed for each is in [openbot-ideas.md](../plan/openbot-ideas.md).
+state. What was agreed for each is in [phase-10-openbot-ideas.md](../plan/phase-10-openbot-ideas.md).
 
 - **Ideas, not code.** OpenBot is licensed under PolyForm Noncommercial 1.0.0
   ([LICENSE](https://github.com/nightly-labs/openbot/blob/5464e5743b411ab076ad36225adcd72d2e61d4fd/LICENSE)),
@@ -1333,7 +1333,7 @@ This changes D-36 for bots only. The Messages pages stay as they are, without an
 
 Selling is not decided yet, and AGENTS.md's "never sold or distributed" stays until the owner says
 go. These are the owner's choices for when it is sold; the plan and its prerequisites are in
-[commercial-release.md](../plan/commercial-release.md).
+[phase-11-commercial-release.md](../plan/phase-11-commercial-release.md).
 
 - **Buyers:** developers worldwide.
 - **What is sold:** the application. Buyers bring their own AI accounts or keys; Organon resells no
