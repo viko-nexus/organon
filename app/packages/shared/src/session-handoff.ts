@@ -172,6 +172,25 @@ ${fence}`;
 }
 
 /**
+ * Asked of a chat whose context has grown large, before its work moves to a
+ * new chat: the reply becomes the new chat's handoff
+ * (buildChatSessionHandoffPrompt), so each step there re-reads far less.
+ */
+export const NEW_CHAT_HANDOFF_REQUEST = `This chat has grown large, so the work continues in a new chat that starts from your reply. Write that handoff now, as your whole reply, in Markdown. Do not use any tools and do not start new work.
+
+Use these headings:
+
+## Goal
+## Decisions and why
+## Current state
+## Files changed
+## Commands that work
+## Open problems
+## Next steps
+
+Keep what the new chat cannot find in the code or the git history: the user's requests and corrections, decisions and their reasons, what was tried and failed, and what is still unverified. Leave out what it can read for itself.`;
+
+/**
  * A chat rewound to an earlier message continues in a fresh agent session, so
  * the conversation before that message has to be told to it. It travels with
  * the user's edited message, which follows it in the same prompt.

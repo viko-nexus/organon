@@ -4048,6 +4048,9 @@ msgctxt "automation session mode"
 msgid "Continue"
 msgstr "이어서 하기"
 
+msgid "Continue in a new chat"
+msgstr "새 채팅에서 계속"
+
 msgid "Continue in your browser"
 msgstr "브라우저에서 계속하세요"
 
@@ -5869,6 +5872,9 @@ msgstr "실행마다 에이전트와 새 대화를 시작합니다"
 
 msgid "Each session resumes where it left off."
 msgstr "각 세션은 중단된 지점부터 이어집니다."
+
+msgid "Each step re-reads {used} tokens."
+msgstr "단계마다 토큰 {used}개를 다시 읽습니다."
 
 msgid "Each surface has its own typography. Changes appear immediately in the live previews."
 msgstr "각 화면마다 타이포그래피를 따로 설정합니다. 변경 사항은 실시간 미리보기에 바로 반영됩니다."
@@ -14846,6 +14852,9 @@ msgstr "성공"
 msgid "Successful runs <0>· 7d</0>"
 msgstr "성공한 실행 <0>· 7일</0>"
 
+msgid "Suggest a new chat above"
+msgstr "새 채팅 제안 기준"
+
 msgid "Suggested"
 msgstr "추천"
 
@@ -15267,6 +15276,9 @@ msgstr "대화를 재개하는 중에 에이전트가 중지되었습니다."
 msgid "The agent this automation was set to run no longer exists on its host. The host's agents may have been reset or removed. Re-select an agent in the automation's settings."
 msgstr "이 자동화가 실행하도록 설정된 에이전트가 해당 호스트에 더 이상 존재하지 않습니다. 호스트의 에이전트가 초기화되었거나 제거되었을 수 있습니다. 자동화 설정에서 에이전트를 다시 선택하세요."
 
+msgid "The agent writes a summary, then a new chat starts from it."
+msgstr "에이전트가 요약을 작성한 뒤 그 요약으로 새 채팅이 시작됩니다."
+
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Organon build. Restarting replaces it with this app's copy."
 msgstr "앱은 {appVersion}이지만 다른 것(오래된 CLI나 다른 Organon 빌드일 가능성)이 시작한 호스트 서비스에 연결되어 있습니다. 다시 시작하면 이 앱의 복사본으로 교체됩니다."
 
@@ -15512,6 +15524,9 @@ msgstr "그 위에 쌓인 풀 리퀘스트도 대기열에서 빠집니다. 각�
 
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "클라우드 워크스페이스가 부팅되는 시작점입니다 — 베이스 이미지이거나, 직접 구성해 두고 포크하려는 샌드박스입니다."
+
+msgid "The summary for a new chat did not finish. Try again when the agent is idle."
+msgstr "새 채팅용 요약이 완료되지 않았습니다. 에이전트가 유휴 상태일 때 다시 시도하세요."
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "제목은 이 페이지가 표시되는 모든 곳과 링크 미리보기에 나타납니다."

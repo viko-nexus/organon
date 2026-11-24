@@ -4048,6 +4048,9 @@ msgctxt "automation session mode"
 msgid "Continue"
 msgstr "Tiếp tục"
 
+msgid "Continue in a new chat"
+msgstr "Tiếp tục trong cuộc trò chuyện mới"
+
 msgid "Continue in your browser"
 msgstr "Tiếp tục trong trình duyệt"
 
@@ -5869,6 +5872,9 @@ msgstr "Mỗi lần chạy bắt đầu một cuộc trò chuyện mới với a
 
 msgid "Each session resumes where it left off."
 msgstr "Mỗi phiên sẽ tiếp tục từ chỗ đang dở."
+
+msgid "Each step re-reads {used} tokens."
+msgstr "Mỗi bước đọc lại {used} token."
 
 msgid "Each surface has its own typography. Changes appear immediately in the live previews."
 msgstr "Mỗi bề mặt có kiểu chữ riêng. Thay đổi hiện ra ngay trong phần xem trước trực tiếp."
@@ -14846,6 +14852,9 @@ msgstr "Thành công"
 msgid "Successful runs <0>· 7d</0>"
 msgstr "Lần chạy thành công <0>· 7 ngày</0>"
 
+msgid "Suggest a new chat above"
+msgstr "Gợi ý cuộc trò chuyện mới khi vượt"
+
 msgid "Suggested"
 msgstr "Gợi ý"
 
@@ -15267,6 +15276,9 @@ msgstr "Tác tử đã dừng khi đang tiếp tục cuộc trò chuyện."
 msgid "The agent this automation was set to run no longer exists on its host. The host's agents may have been reset or removed. Re-select an agent in the automation's settings."
 msgstr "Agent mà tự động hóa này được đặt để chạy không còn tồn tại trên host của nó. Agent của host có thể đã bị đặt lại hoặc gỡ bỏ. Hãy chọn lại agent trong cài đặt của tự động hóa."
 
+msgid "The agent writes a summary, then a new chat starts from it."
+msgstr "Agent viết bản tóm tắt, rồi cuộc trò chuyện mới bắt đầu từ đó."
+
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Organon build. Restarting replaces it with this app's copy."
 msgstr "Ứng dụng đang ở {appVersion} nhưng kết nối với dịch vụ máy chủ do thứ khác khởi động, có thể là CLI cũ hoặc bản dựng Organon khác. Khởi động lại sẽ thay thế nó bằng bản của ứng dụng này."
 
@@ -15512,6 +15524,9 @@ msgstr "Các pull request xếp chồng phía trên cũng rời hàng đợi. M�
 
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "Điểm khởi đầu mà một workspace cloud boot lên — một base image, hoặc một sandbox bạn đã cấu hình và muốn fork."
+
+msgid "The summary for a new chat did not finish. Try again when the agent is idle."
+msgstr "Bản tóm tắt cho cuộc trò chuyện mới chưa hoàn tất. Hãy thử lại khi agent đang rảnh."
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Tiêu đề hiển thị ở mọi nơi trang này được liệt kê và trong bản xem trước liên kết."

@@ -17,14 +17,25 @@ function formatTokens(tokens: number): string {
 	return formatCompactNumber(tokens, { maximumFractionDigits: 1 });
 }
 
-export function contextWindow(usage: SessionUsage) {
+/**
+ * `newChatHintTokens`: past this many tokens, every step re-reads a large
+ * context whatever the window's size, so the ring suggests a new chat.
+ */
+export function contextWindow(
+	usage: SessionUsage,
+	newChatHintTokens: number | null = null,
+) {
 	const usedPercent = Math.min(
 		100,
 		(usage.contextUsed / usage.contextSize) * 100,
 	);
+	const suggestsNewChat =
+		newChatHintTokens !== null && usage.contextUsed >= newChatHintTokens;
+	const level = contextWindowLevel(usedPercent);
 	return {
 		usedPercent,
-		level: contextWindowLevel(usedPercent),
+		suggestsNewChat,
+		level: suggestsNewChat && level === "normal" ? "warning" : level,
 		percent: formatPercent(usedPercent / 100, { maximumFractionDigits: 0 }),
 		used: formatTokens(usage.contextUsed),
 		size: formatTokens(usage.contextSize),

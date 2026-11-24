@@ -17,6 +17,8 @@ interface Settings {
 	usageCurrency: "USD" | "IDR";
 	/** Rupiah per dollar; null until the owner enters it. */
 	usdToIdr: number | null;
+	/** Past this many context tokens a chat suggests a new chat; null is off. */
+	newChatHintTokens: number | null;
 }
 
 interface SettingsStore extends Settings {
@@ -35,6 +37,7 @@ export const useSettings = create<SettingsStore>()(
 			showQuotaRings: true,
 			usageCurrency: "USD",
 			usdToIdr: null,
+			newChatHintTokens: 300_000,
 			update: (key, value) => set({ [key]: value }),
 		}),
 		{ name: "settings" },
