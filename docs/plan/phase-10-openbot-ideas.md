@@ -112,7 +112,7 @@ grouped as New, Improved and Fixed, and nothing is downloaded
 
 **Organon today:** the mobile app was removed in the hard fork (D-14). The roadmap sends phone use to
 Claude Code Remote Control and does not plan an iPhone app of our own
-([roadmap.md L55-L77](https://github.com/viko-nexus/organon/blob/2394b86fff8502cfc5ca90c79846c5ba41e6acfb/docs/plan/roadmap.md#L55-L77)).
+([phase-00-roadmap.md L55-L77](https://github.com/viko-nexus/organon/blob/2394b86fff8502cfc5ca90c79846c5ba41e6acfb/docs/plan/roadmap.md#L55-L77)).
 Phase 3 gives Screen Sharing over Tailscale.
 
 **Agreed (2026-11-24): postponed.**
@@ -256,7 +256,7 @@ free models first and labels them "Free"
 **Organon today:** Automations with schedule triggers only
 ([scheduler.ts](https://github.com/viko-nexus/organon/blob/2394b86fff8502cfc5ca90c79846c5ba41e6acfb/app/apps/desktop/src/main/lib/automations/scheduler.ts)).
 Hand-offs between agents and an approval gate are planned in phase 4 step 2 and not built
-([phase-4-role-agents.md](https://github.com/viko-nexus/organon/blob/2394b86fff8502cfc5ca90c79846c5ba41e6acfb/docs/plan/phase-4-role-agents.md)).
+([phase-04-role-agents.md](https://github.com/viko-nexus/organon/blob/2394b86fff8502cfc5ca90c79846c5ba41e6acfb/docs/plan/phase-4-role-agents.md)).
 
 **Agreed (2026-11-24):**
 - **The visual workflow canvas is what the owner needs.** It is the goal, not an optional later
@@ -412,21 +412,27 @@ Organon Next (waves 3–6) continues alongside; performance work keeps priority.
 (storage scan, workflow runs, bot connections) is weighed for the Rust host first, so that it is not
 written twice; the WhatsApp client is the exception, as its library is JavaScript.
 
+Related work done since the review: per-project usage and costs in rupiah
+([#117](https://github.com/viko-nexus/organon/pull/117)), the new-chat hint
+([#118](https://github.com/viko-nexus/organon/pull/118)) and the token measures
+([#120](https://github.com/viko-nexus/organon/pull/120)), all in [phase 9](phase-09-token-methodology.md).
+None of the items below is started yet.
+
 **Stage A — light, mostly screen work** (after the Milestone A trial ends):
-1. Status pill (item 1) and the "Needs you" sidebar group (item 7).
-2. Avatars and job titles (item 9).
-3. Interface size slider and app font (item 5).
-4. Skills tab with GitHub import (item 10).
-5. Release notes and version display (item 2); the first release waits for the trial decision.
+- [ ] 1. Status pill (item 1) and the "Needs you" sidebar group (item 7).
+- [ ] 2. Avatars and job titles (item 9).
+- [ ] 3. Interface size slider and app font (item 5).
+- [ ] 4. Skills tab with GitHub import (item 10).
+- [ ] 5. Release notes and version display (item 2); the first release waits for the trial decision.
 
 **Stage B — bigger features:**
-1. Workflow canvas, first version (item 7) — the owner's main need.
-2. Telegram bot, then the WhatsApp bot with its risk notice (item 11).
-3. Marketplace per provider (item 8).
-4. Personality, memory setting and Storage page (item 6).
-5. Bundled Computer Use (item 5).
-6. Our own agent prompts for the templates (item 9).
+- [ ] 1. Workflow canvas, first version (item 7) — the owner's main need.
+- [ ] 2. Telegram bot, then the WhatsApp bot with its risk notice (item 11).
+- [ ] 3. Marketplace per provider (item 8).
+- [ ] 4. Personality, memory setting and Storage page (item 6).
+- [ ] 5. Bundled Computer Use (item 5).
+- [ ] 6. Our own agent prompts for the templates (item 9).
 
 **Stage C — after Organon Next:**
-1. Servers that keep agents running (item 4).
-2. A mobile web page served by the host (item 3).
+- [ ] 1. Servers that keep agents running (item 4).
+- [ ] 2. A mobile web page served by the host (item 3).

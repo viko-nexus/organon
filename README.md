@@ -32,7 +32,7 @@ The name comes from Aristotle's *Organon*, "the instrument": the collected works
 ## Status
 
 Phases 1 to 3 are done and phase 4 (role agents) is in trial; see
-[docs/plan/roadmap.md](docs/plan/roadmap.md). Decisions, with their reasons and evidence, are logged
+[docs/plan/phase-00-roadmap.md](docs/plan/phase-00-roadmap.md). Decisions, with their reasons and evidence, are logged
 in [docs/product/decisions.md](docs/product/decisions.md).
 
 ## License

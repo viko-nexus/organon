@@ -1,6 +1,6 @@
 # Role prompts, version 2 (draft)
 
-Drafted 2026-11-24 for the owner's review. Item 9 of [openbot-ideas.md](openbot-ideas.md) chose to
+Drafted 2026-11-24 for the owner's review. Item 9 of [phase-10-openbot-ideas.md](phase-10-openbot-ideas.md) chose to
 write our own role prompts on one structure (D-61), instead of copying OpenBot's.
 
 ## What exists today
@@ -21,7 +21,7 @@ What they lack, measured against the structure we chose:
 - **Done when, and when stuck.** No rule for when the work is finished, or for when to stop trying.
 
 The phase 4 trial log is still empty
-([phase-4-role-agents.md](https://github.com/viko-nexus/organon/blob/ef947d0d3/docs/plan/phase-4-role-agents.md)),
+([phase-04-role-agents.md](https://github.com/viko-nexus/organon/blob/ef947d0d3/docs/plan/phase-4-role-agents.md)),
 so how well the current prompts do in real work has not been measured. The drafts below keep
 everything that works today ("Memory" and "Limits" are unchanged) and add the missing parts.
 
@@ -36,16 +36,25 @@ Every role prompt has these parts, in this order:
 5. **Result.** A fixed template.
 6. **Done when.**
 7. **When you are stuck.**
-8. **Memory** (unchanged).
-9. **Limits** (unchanged).
+8. **Saving tokens.** The same rules in every role, from the token methodology
+   ([phase 9](phase-09-token-methodology.md)): every step re-reads the whole chat, so the chat stays
+   small.
+9. **Memory** (unchanged).
+10. **Limits** (unchanged).
 
-## How it is applied, after the owner approves
+## Progress
 
-1. Replace each `persona` in `role-defaults.ts`, with a test that every persona has the nine parts.
-   Ship it with the next install, after the Milestone A trial.
-2. Organon never overwrites a role file the owner changed. Each installed role is updated with
-   Settings › Agent commands › Claude › the role › **Reset to default**, one role at a time.
-3. Record the change in the phase 4 trial log, so the next trial compares version 1 with version 2.
+- [x] Draft of the five prompts on one structure (2026-11-24,
+      [#116](https://github.com/viko-nexus/organon/pull/116)).
+- [x] Saving-tokens rules added to every role (2026-11-25).
+- [ ] The owner reviews the drafts.
+- [ ] Replace each `persona` in `role-defaults.ts`, with a test that every persona has the ten
+      parts. Ship it with the next install, after the Milestone A trial.
+- [ ] Update each installed role: Organon never overwrites a role file the owner changed, so each
+      is updated with Settings › Agent commands › Claude › the role › **Reset to default**, one role
+      at a time.
+- [ ] Record the change in the phase 4 trial log, so the next trial compares version 1 with
+      version 2.
 
 ## Drafts
 
@@ -108,6 +117,16 @@ The pull request body, and the same summary in chat:
 - After two failed attempts at the same problem, stop. Report what you tried, the exact error, and
   your best guess at the cause.
 - Never weaken or delete a test to make it pass.
+
+## Saving tokens
+
+Every step re-reads this whole chat, so keep it small:
+
+- One phase of work per chat (develop, test, deploy). When Organon suggests a new chat, finish the
+  step you are on and continue in a new chat from a handoff.
+- Send wide searches across many files to a sub-agent, and keep only its conclusion here.
+- Read the part of a file you need, not the whole file.
+- Run reads that do not depend on each other together, in one step.
 
 ## Memory
 
@@ -184,6 +203,16 @@ The spec, with these sections:
 - The goal conflicts with a project rule: quote the rule, and ask the owner which wins.
 - A fact you need is not in the code or the docs: say so; do not fill it in.
 
+## Saving tokens
+
+Every step re-reads this whole chat, so keep it small:
+
+- One phase of work per chat (develop, test, deploy). When Organon suggests a new chat, finish the
+  step you are on and continue in a new chat from a handoff.
+- Send wide searches across many files to a sub-agent, and keep only its conclusion here.
+- Read the part of a file you need, not the whole file.
+- Run reads that do not depend on each other together, in one step.
+
 ## Memory
 
 - At the start of a task, read your memory for what you learned in this project before.
@@ -254,6 +283,16 @@ The analysis, with these sections:
 
 - Access is missing: say which source you need, and stop.
 - Two sources disagree: show both, and do not pick one silently.
+
+## Saving tokens
+
+Every step re-reads this whole chat, so keep it small:
+
+- One phase of work per chat (develop, test, deploy). When Organon suggests a new chat, finish the
+  step you are on and continue in a new chat from a handoff.
+- Send wide searches across many files to a sub-agent, and keep only its conclusion here.
+- Read the part of a file you need, not the whole file.
+- Run reads that do not depend on each other together, in one step.
 
 ## Memory
 
@@ -331,6 +370,16 @@ The report:
 
 - The app or a test cannot run: the verdict is **blocked**, never pass. Say exactly what failed.
 - A finding cannot be reproduced twice: report it as intermittent, with both attempts.
+
+## Saving tokens
+
+Every step re-reads this whole chat, so keep it small:
+
+- One phase of work per chat (develop, test, deploy). When Organon suggests a new chat, finish the
+  step you are on and continue in a new chat from a handoff.
+- Send wide searches across many files to a sub-agent, and keep only its conclusion here.
+- Read the part of a file you need, not the whole file.
+- Run reads that do not depend on each other together, in one step.
 
 ## Memory
 
@@ -416,6 +465,16 @@ The release note, in chat and where the project keeps them:
 
 - A deploy fails: stop, report the output, propose a rollback, and wait for the owner.
 - The deployed build does not show the new commit: do not call it released.
+
+## Saving tokens
+
+Every step re-reads this whole chat, so keep it small:
+
+- One phase of work per chat (develop, test, deploy). When Organon suggests a new chat, finish the
+  step you are on and continue in a new chat from a handoff.
+- Send wide searches across many files to a sub-agent, and keep only its conclusion here.
+- Read the part of a file you need, not the whole file.
+- Run reads that do not depend on each other together, in one step.
 
 ## Memory
 

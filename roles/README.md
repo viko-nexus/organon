@@ -2,7 +2,7 @@
 
 Five Claude Code roles started from Organon as custom agents (decision D-20): Developer, Product,
 Business Analyst (`analyst`), Tester, Deployer. Design, rules and trial log:
-[docs/plan/phase-4-role-agents.md](../docs/plan/phase-4-role-agents.md).
+[docs/plan/phase-04-role-agents.md](../docs/plan/phase-04-role-agents.md).
 
 Since 2026-11-19 (decision D-21) Organon ships the roles itself; this folder no longer holds them.
 

@@ -1,5 +1,7 @@
 # Resource guard
 
+**Status:** built 2026-11-22 in [#77](https://github.com/viko-nexus/organon/pull/77) (decision D-47).
+
 Asked for by the owner on 2026-11-22, after the Mac hung: "menurutmu kita bisa buat semacam service
 atau backend process yg mengecek ram, cpu dan mengatur agent atau organon agar tetap stabil ketika
 ada proses dari agent atau yg lain". The owner chose option (c): notify, put Messages and Mail to

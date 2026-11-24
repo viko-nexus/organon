@@ -38,26 +38,30 @@ The base of everything else. Without these numbers no saving can be shown.
 - A daily **context-per-step** series on a project's page, to see the trend week by week.
 - All from the transcripts Organon already reads for usage; no new tool, no background work.
 
-**Status:** in progress (step 1).
+- [x] Context per step, steps per prompt and cache-write share per workspace, with a daily trend
+      and per-session figures (2026-11-25, [#120](https://github.com/viko-nexus/organon/pull/120)). Installed after the Milestone A trial.
 
 ## 2. Slim the context
 
-- **Token hint and "Continue in a new chat":** done in
-  [#118](https://github.com/viko-nexus/organon/pull/118), installed after the Milestone A trial.
-- **Cache guard:** a large chat left idle near cache expiry is offered a compact or a new chat
-  before the cache expires (an idea from OpenBot). This comes after step 1 shows how much cache
-  writes cost.
-- **Output trimming** built into the Rust host, only for commands that step 1 shows produce large
-  output. Low priority by today's data.
+- [x] **Token hint and "Continue in a new chat"** (2026-11-25, [#118](https://github.com/viko-nexus/organon/pull/118)). Installed after
+      the Milestone A trial.
+- [ ] **Cache guard:** a large chat left idle near cache expiry is offered a compact or a new chat
+      before the cache expires (an idea from OpenBot). Step 1 already shows cache writes at 17–34%
+      of the priced cost per workspace (7 days to 2026-11-25), so this is next once installed.
+- [ ] **Output trimming** built into the Rust host, only for commands that step 1 shows produce
+      large output. Low priority by today's data.
 
 ## 3. Guide the agents
 
-Rules for the role prompts (version 2, [role-prompts.md](role-prompts.md)):
+Rules for the role prompts (version 2, [phase-08-role-prompts-v2.md](phase-08-role-prompts-v2.md)):
 
 - one phase of work per chat (develop, test, deploy);
 - wide searches go to a sub-agent, so their output stays out of the main context;
 - read the relevant part of a file, not the whole file;
 - run independent reads together in one step, so a task takes fewer steps.
+
+- [x] Added to every role's draft as "Saving tokens" (2026-11-25).
+- [ ] In use once the role prompts version 2 are applied (phase 8).
 
 ## Targets
 
@@ -67,3 +71,12 @@ On comparable long tasks, per project, before and after:
 - fewer steps per prompt than today's ~94.
 
 They are checked on the Usage pages once step 1 is installed.
+
+Baseline, 7 days to 2026-11-25, from step 1 run read-only on this Mac:
+
+| Workspace | Context per step | Steps per prompt | Cache writes, share of priced cost |
+|---|---|---|---|
+| organon | 430K | 26 | 17% |
+| app-inventaset | 390K | 43 | 19% |
+| akun-pajak | 395K | 20 | 24% |
+| My KPI | 428K | 18 | 34% |

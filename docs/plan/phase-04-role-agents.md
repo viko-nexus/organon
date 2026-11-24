@@ -2,7 +2,7 @@
 
 **Status:** steps 1–3 done 2026-11-18 in [#9](https://github.com/viko-nexus/organon/pull/9)
 (decision D-20); the one-week trial (step 4) runs 2026-11-19 to 2026-11-26. Step 1 of the
-[roadmap](roadmap.md#phase-4--role-agents): role agents without changing Organon's code.
+[roadmap](phase-00-roadmap.md#phase-4--role-agents): role agents without changing Organon's code.
 
 ## Goal
 
