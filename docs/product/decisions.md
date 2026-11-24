@@ -1346,3 +1346,6 @@ go. These are the owner's choices for when it is sold; the plan and its prerequi
 - **Payments, proposed:** a Merchant of Record (Polar first, Lemon Squeezy second), because Stripe
   accounts in Indonesia process no cross-border transactions
   ([Stripe Indonesia FAQ](https://support.stripe.com/questions/indonesia-faq)).
+- **Repo and brand (added 2026-11-24):** this repo stays for research and testing until Organon is
+  stable. The product is then made in a new repo under an organisation of its own, with a brand name
+  not yet in use, chosen after the features are done.

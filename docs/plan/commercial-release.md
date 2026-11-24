@@ -5,6 +5,13 @@ Proposed 2026-11-24, not started. This is a plan of its own, separate from
 AGENTS.md's rule that Organon is "for our own use only and is never sold or distributed" stays. The
 owner's choices so far are recorded in [D-63](../product/decisions.md).
 
+**Where the product will live (owner, 2026-11-24).** This repo stays for research and testing until
+Organon is stable and its features are done. The product is then made in a new repo, under an
+organisation of its own, with a brand name that is not yet in use. The name is chosen after the
+features are done. Moving to the new repo carries the MIT notice of the upstream app and every
+third-party notice along (hard rule 3), and renames the app id, URL protocol and home folder again,
+with a way to bring the owner's data across.
+
 ## The owner's choices (2026-11-24)
 
 - **Buyers:** developers, worldwide.
@@ -82,8 +89,10 @@ Each item must be done, or decided, before Organon is sold.
 6. **WhatsApp bot (D-62).** Its library depends on GPL-3.0 `libsignal`. Selling the app is
    distribution, so the GPL's conditions apply. Options: write our own replacement, as OpenBot did,
    or leave the WhatsApp bot out of the sold app. The ban risk would also fall on buyers' numbers.
-7. **The name.** "Organon" is also the name of a large pharmaceutical company, Organon & Co.
-   ([organon.com](https://www.organon.com)). Check trademarks in the software class before selling.
+7. **The name.** The product gets a new brand that is not yet in use, chosen after the features are
+   done (see "Where the product will live"). "Organon" is also the name of a large pharmaceutical
+   company, Organon & Co. ([organon.com](https://www.organon.com)). Check trademarks in the software
+   class for the new name before selling.
 8. **Windows and Linux.** Developers worldwide use them; today Organon builds for macOS only. Can
    come after a macOS-only start.
 9. **Terms of service, privacy policy, support channel.** Agents run with wide access to the
@@ -94,14 +103,15 @@ Each item must be done, or decided, before Organon is sold.
 
 ## Order
 
-1. Organon Next, and stages A and B of [openbot-ideas.md](openbot-ideas.md): the app must be light
-   and complete first.
-2. The prerequisites above.
-3. A free beta with a few developers.
-4. Paid plans.
+1. Organon Next, and stages A and B of [openbot-ideas.md](openbot-ideas.md), in this repo: the app
+   must be light, stable and complete first.
+2. Choose the brand, then create the new organisation and repo.
+3. The prerequisites above.
+4. A free beta with a few developers.
+5. Paid plans.
 
 ## Open questions
 
 - Price and plans (monthly, yearly, team).
 - Which features are Pro.
-- Whether to sell under the name Organon.
+- The brand name, after the features are done.
