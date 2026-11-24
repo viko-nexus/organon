@@ -1288,3 +1288,43 @@ front door", "3 hari kerja").
   door, no freeze, the expected fallback rate, and memory measured.
 - **Evidence and steps:** [milestone-a.md](../app-rs/milestone-a.md).
 
+
+## D-61 · 2026-11-24 · Take ideas from OpenBot, not its code
+
+The owner and Claude went through eleven OpenBot features one at a time, against Organon's current
+state. What was agreed for each is in [openbot-ideas.md](../plan/openbot-ideas.md).
+
+- **Ideas, not code.** OpenBot is licensed under PolyForm Noncommercial 1.0.0
+  ([LICENSE](https://github.com/nightly-labs/openbot/blob/5464e5743b411ab076ad36225adcd72d2e61d4fd/LICENSE)),
+  and Organon is used for business work. We copy no OpenBot code, catalog entries, agent prompts
+  or assets, and we write our own code for each idea.
+- **Agent prompts.** Of three options (write our own on the same structure; buy a commercial
+  licence, then copy; start from permissively licensed collections), the owner chose the first.
+- **Performance first.** No new always-on window, timer or connection, except the chat-bot
+  connections the owner turns on (D-62). Each item is measured before and after with the resource
+  journal, and an item that raises idle memory needs the owner's yes.
+- **Not taken:** OpenBot's always-on notch window on every display (Organon shows its pill only
+  when there is news), the agent dock window, OpenBot's cloud services, and the `bloub` avatars
+  (they recreate the x.ai bot avatar). Automatic memory summaries are a setting, off by default.
+
+## D-62 · 2026-11-24 · Agents answer chats: a Telegram bot, then WhatsApp through an unofficial client
+
+This changes D-36 for bots only. The Messages pages stay as they are, without an AI in between.
+
+- **Telegram first**, through the official Bot API ([docs](https://core.telegram.org/bots/api)). The
+  bot is made in Telegram with @BotFather, so the user installs nothing. Only accounts the owner
+  allows can give work.
+- **WhatsApp through an unofficial client**, as Hermes Agent and OpenBot do, not the official Cloud
+  API. Reason: the Cloud API needs a Meta Business account, number verification and a public webhook
+  ([Cloud API](https://developers.facebook.com/docs/whatsapp/cloud-api)), which the owner finds too
+  complex.
+- **Risk:** WhatsApp's terms forbid reverse engineering its services and unauthorised access, also
+  through automated means ([terms](https://www.whatsapp.com/legal/terms-of-service)), so the linked
+  number may be banned. Hermes Agent's docs give the same warning
+  ([whatsapp.md](https://github.com/NousResearch/hermes-agent/blob/20fe5a9bba5cb1cfc9d493e69441596c18eddb86/website/docs/user-guide/messaging/whatsapp.md)).
+- **Guards:** the app explains the risk before a number is linked and the owner confirms once; it
+  advises a dedicated number; the bot never writes first, sends no bulk messages and answers only
+  allowed contacts and groups; a broken link after a WhatsApp protocol change is shown, not hidden.
+- **Licence:** Baileys is MIT and depends on GPL-3.0 `libsignal`. Organon is never distributed, so
+  the GPL's conditions on distribution do not come into play (a reading of the licence, not legal
+  advice).
