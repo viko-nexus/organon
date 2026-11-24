@@ -1,7 +1,7 @@
 /** Antigravity CLI quota from the same read-only Google login used by `agy`. */
 import { execFile } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { platform } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
@@ -63,12 +63,15 @@ export function classifyAgyToken(
 interface AgyQuotaReading {
 	windows: UsageQuotaWindow[];
 	fetchedAt: Date;
+	/** The sign-in it was read for (agyAccountId); another sign-in does not show it. */
+	account: string | null;
 }
 
 /** The last quota read while the token was live, shown while it is stale. */
 let lastGood: AgyQuotaReading | null = null;
+let saving: Promise<void> = Promise.resolve();
 
-/** Next to this host's `host.db`, so the reading outlives a restart. */
+/** In this host's data folder, so the reading outlives a restart. */
 function lastAgyQuotaFile(): string {
 	const base = process.env.HOST_MANIFEST_DIR?.trim();
 	return join(
@@ -85,11 +88,50 @@ export async function saveLastAgyQuota(
 ): Promise<void> {
 	await mkdir(dirname(file), { recursive: true });
 	const temp = `${file}.${randomUUID()}.tmp`;
-	await writeFile(
-		temp,
-		JSON.stringify({ windows: reading.windows, fetchedAt: reading.fetchedAt }),
-	);
-	await rename(temp, file);
+	try {
+		await writeFile(
+			temp,
+			JSON.stringify({
+				windows: reading.windows,
+				fetchedAt: reading.fetchedAt,
+				account: reading.account,
+			}),
+		);
+		await rename(temp, file);
+	} catch (error) {
+		await rm(temp, { force: true });
+		throw error;
+	}
+}
+
+/** Saves one at a time, each the newest reading, so an older one never lands last. */
+function persistLastGood(): void {
+	saving = saving
+		.then(() =>
+			lastGood ? saveLastAgyQuota(lastAgyQuotaFile(), lastGood) : undefined,
+		)
+		.catch(() => {});
+}
+
+/**
+ * Who a reading belongs to: the account's email, else a short fingerprint of
+ * its refresh token (Antigravity's login carries no email). Never the token.
+ */
+export function agyAccountId(auth: AgyAuth | null): string | null {
+	if (auth?.email) return `email:${auth.email}`;
+	const refreshToken = auth?.token?.refresh_token;
+	if (!refreshToken) return null;
+	const digest = createHash("sha256").update(refreshToken).digest("hex");
+	return `refresh:${digest.slice(0, 16)}`;
+}
+
+export function readingFor(
+	reading: AgyQuotaReading | null,
+	account: string | null,
+): AgyQuotaReading | null {
+	return reading && account !== null && reading.account === account
+		? reading
+		: null;
 }
 
 export async function loadLastAgyQuota(
@@ -99,6 +141,7 @@ export async function loadLastAgyQuota(
 		const raw = JSON.parse(await readFile(file, "utf8")) as {
 			windows?: unknown;
 			fetchedAt?: unknown;
+			account?: unknown;
 		};
 		const fetchedAt = new Date(String(raw.fetchedAt));
 		if (!Array.isArray(raw.windows) || Number.isNaN(fetchedAt.getTime())) {
@@ -109,7 +152,8 @@ export async function loadLastAgyQuota(
 			if (
 				typeof item?.id !== "string" ||
 				typeof item.label !== "string" ||
-				typeof item.usedPercent !== "number"
+				typeof item.usedPercent !== "number" ||
+				!Number.isFinite(item.usedPercent)
 			) {
 				return null;
 			}
@@ -118,12 +162,16 @@ export async function loadLastAgyQuota(
 			windows.push({
 				id: item.id,
 				label: item.label,
-				usedPercent: item.usedPercent,
+				usedPercent: Math.max(0, Math.min(100, item.usedPercent)),
 				resetsAt:
 					resetsAt && !Number.isNaN(resetsAt.getTime()) ? resetsAt : null,
 			});
 		}
-		return { windows, fetchedAt };
+		return {
+			windows,
+			fetchedAt,
+			account: typeof raw.account === "string" ? raw.account : null,
+		};
 	} catch {
 		return null;
 	}
@@ -224,7 +272,10 @@ export async function fetchAgyAccounts(): Promise<UsageAccount[]> {
 		if (lapsed === "token_stale" && !lastGood) {
 			lastGood = await loadLastAgyQuota(lastAgyQuotaFile());
 		}
-		const reading = lapsed === "token_stale" ? lastGood : null;
+		const reading =
+			lapsed === "token_stale"
+				? readingFor(lastGood, agyAccountId(auth))
+				: null;
 		return {
 			...base,
 			status: lapsed,
@@ -262,8 +313,12 @@ export async function fetchAgyAccounts(): Promise<UsageAccount[]> {
 			if (!response.ok) continue;
 			const windows = mapAgyQuotaWindows(await response.json());
 			if (windows.length > 0) {
-				lastGood = { windows, fetchedAt: base.fetchedAt };
-				void saveLastAgyQuota(lastAgyQuotaFile(), lastGood).catch(() => {});
+				lastGood = {
+					windows,
+					fetchedAt: base.fetchedAt,
+					account: agyAccountId(auth),
+				};
+				persistLastGood();
 				return [{ ...base, status: "ok", statusDetail: null, windows }];
 			}
 		}
