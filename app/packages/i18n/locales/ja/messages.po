@@ -883,6 +883,9 @@ msgstr "{label} は自身のアプリまたは CLI でサインインします�
 msgid "{label} uses SSL"
 msgstr "{label} で SSL を使用"
 
+msgid "{left}% left"
+msgstr "残り {left}%"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# 行}}"
 

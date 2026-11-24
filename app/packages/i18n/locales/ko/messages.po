@@ -883,6 +883,9 @@ msgstr "{label}은(는) 자체 앱이나 CLI에서 로그인하며, Organon에�
 msgid "{label} uses SSL"
 msgstr "{label}에 SSL 사용"
 
+msgid "{left}% left"
+msgstr "{left}% 남음"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {#줄}}"
 

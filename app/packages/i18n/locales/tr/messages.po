@@ -883,6 +883,9 @@ msgstr "{label} kendi uygulaması veya CLI'si üzerinden oturum açar, Organon'd
 msgid "{label} uses SSL"
 msgstr "{label} SSL kullanır"
 
+msgid "{left}% left"
+msgstr "%{left} kaldı"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# satır} other {# satır}}"
 

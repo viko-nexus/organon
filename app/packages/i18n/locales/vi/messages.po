@@ -883,6 +883,9 @@ msgstr "{label} đăng nhập từ ứng dụng hoặc CLI riêng, không phải
 msgid "{label} uses SSL"
 msgstr "{label} dùng SSL"
 
+msgid "{left}% left"
+msgstr "Còn {left}%"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# dòng}}"
 

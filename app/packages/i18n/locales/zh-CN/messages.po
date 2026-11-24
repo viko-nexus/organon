@@ -883,6 +883,9 @@ msgstr "{label} 在自己的应用或 CLI 中登录，而不是在 Organon 中�
 msgid "{label} uses SSL"
 msgstr "{label} 使用 SSL"
 
+msgid "{left}% left"
+msgstr "剩余 {left}%"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# 行}}"
 

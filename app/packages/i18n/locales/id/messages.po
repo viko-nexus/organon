@@ -883,6 +883,9 @@ msgstr "{label} login dari aplikasi atau CLI-nya sendiri, bukan dari Organon."
 msgid "{label} uses SSL"
 msgstr "{label} memakai SSL"
 
+msgid "{left}% left"
+msgstr "Sisa {left}%"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, other {# baris}}"
 

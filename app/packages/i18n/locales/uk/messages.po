@@ -877,6 +877,9 @@ msgstr "{label} входить через власний застосунок а
 msgid "{label} uses SSL"
 msgstr "{label} використовує SSL"
 
+msgid "{left}% left"
+msgstr "Залишилося {left}%"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# рядок} few {# рядки} many {# рядків} other {# рядка}}"
 

@@ -883,6 +883,9 @@ msgstr "{label} meldet sich in der eigenen App oder CLI an, nicht über Organon.
 msgid "{label} uses SSL"
 msgstr "{label} verwendet SSL"
 
+msgid "{left}% left"
+msgstr "{left} % übrig"
+
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# Zeile} other {# Zeilen}}"
 
