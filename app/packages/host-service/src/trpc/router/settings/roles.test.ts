@@ -131,6 +131,23 @@ describe("settings.roles", () => {
 		);
 	});
 
+	it("running an agent on a provider twice at once adds one row", async () => {
+		const { roles, agents } = setup();
+		const claude = await providerId(agents, "claude");
+		const { key } = await roles.create({ label: "Reviewer" });
+		await roles.setProvider({ key, providerId: claude, enabled: false });
+
+		// Both calls pass the first check while the role files are written.
+		await Promise.all([
+			roles.setProvider({ key, providerId: claude, enabled: true }),
+			roles.setProvider({ key, providerId: claude, enabled: true }),
+		]);
+
+		expect((await agents.list()).filter((c) => c.roleKey === key)).toHaveLength(
+			1,
+		);
+	});
+
 	it("removing an agent deletes its rows on every provider", async () => {
 		const { roles, agents } = setup();
 		const { key } = await roles.create({ label: "Deployer" });

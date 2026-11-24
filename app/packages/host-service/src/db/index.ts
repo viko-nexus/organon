@@ -1,2 +1,2 @@
-export { createDb, type HostDb } from "./db.ts";
+export { createDb, type HostDb, type HostDbOrTx } from "./db.ts";
 export * from "./schema.ts";

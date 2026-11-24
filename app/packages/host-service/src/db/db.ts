@@ -7,6 +7,11 @@ import * as schema from "./schema.ts";
 
 export type HostDb = ReturnType<typeof createDb>;
 
+/** The database, or a transaction on it, for helpers that run inside a caller's lock. */
+export type HostDbOrTx =
+	| HostDb
+	| Parameters<Parameters<HostDb["transaction"]>[0]>[0];
+
 /**
  * `foreign_key_check` rows keyed by `child table → parent table → fk index`,
  * with per-constraint row counts. Rowids are deliberately excluded: a drizzle

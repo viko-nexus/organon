@@ -1,6 +1,8 @@
 import { Database } from "bun:sqlite";
-import { describe, expect, it } from "bun:test";
-import { resolve } from "node:path";
+import { afterEach, describe, expect, it } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import {
 	getDefaultSeedPresets,
 	getPresetById,
@@ -800,5 +802,75 @@ describe("ensurePresetRow", () => {
 			]);
 			expect(adopted?.args).toEqual(legacy.args);
 		});
+	});
+});
+
+describe("writes another process could race", () => {
+	const folders: string[] = [];
+	afterEach(() => {
+		for (const folder of folders.splice(0)) {
+			rmSync(folder, { recursive: true, force: true });
+		}
+	});
+
+	/**
+	 * A caller on a file database whose transactions check, as they start, that
+	 * they already hold the write lock: a second connection cannot take it.
+	 */
+	function lockCheckingCaller() {
+		const folder = mkdtempSync(join(tmpdir(), "agent-configs-lock-"));
+		folders.push(folder);
+		const file = join(folder, "host.db");
+		const sqlite = new Database(file);
+		sqlite.run("PRAGMA journal_mode = WAL");
+		const db = drizzle(sqlite, { schema });
+		migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+		const other = new Database(file);
+		other.run("PRAGMA busy_timeout = 0");
+		const held: boolean[] = [];
+		const checked = new Proxy(db, {
+			get(target, key, receiver) {
+				if (key !== "transaction") return Reflect.get(target, key, receiver);
+				return (run: (tx: unknown) => unknown, config?: unknown) =>
+					target.transaction((tx) => {
+						try {
+							other.run("BEGIN IMMEDIATE");
+							other.run("ROLLBACK");
+							held.push(false);
+						} catch {
+							held.push(true);
+						}
+						return run(tx);
+					}, config as never);
+			},
+		});
+		const ctx = {
+			db: checked,
+			isAuthenticated: true,
+		} as unknown as HostServiceContext;
+		return { caller: agentConfigsRouter.createCaller(ctx), held };
+	}
+
+	it("hold the write lock from their first read", async () => {
+		const { caller, held } = lockCheckingCaller();
+		const rows = await caller.list();
+		const first = rows[0];
+		if (!first) throw new Error("no seeded agents");
+		held.length = 0;
+
+		await caller.update({ id: first.id, patch: { label: "Renamed" } });
+		await caller.reorder({ ids: rows.map((row) => row.id).reverse() });
+		await caller.add({
+			label: "Custom",
+			command: "custom",
+			args: [],
+			promptTransport: "argv",
+			promptArgs: [],
+			env: {},
+		});
+		await caller.restoreDefault({ id: first.id });
+		await caller.resetToDefaults();
+
+		expect(held).toEqual([true, true, true, true, true]);
 	});
 });

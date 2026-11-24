@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { TRPCError } from "@trpc/server";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
-import type { HostDb } from "../../../db";
+import type { HostDb, HostDbOrTx } from "../../../db";
 import { hostAgentConfigs, hostRoles } from "../../../db/schema";
 import {
 	claudeConfigDir,
@@ -58,7 +58,7 @@ function listRoles(db: HostDb): HostRolesList {
 	};
 }
 
-function getRole(db: HostDb, key: string) {
+function getRole(db: HostDbOrTx, key: string) {
 	const role = db.select().from(hostRoles).where(eq(hostRoles.key, key)).get();
 	if (!role) {
 		throw new TRPCError({
@@ -113,25 +113,63 @@ async function runOnProvider(
 	if (provider.presetId === "claude") {
 		await ensureClaudeRoleFiles(configDir, role.key, role.label);
 	}
-	const rows = listOrdered(db);
-	const nextOrder =
-		rows.length === 0
-			? 0
-			: Math.max(...rows.map((row) => row.displayOrder)) + 1;
-	db.insert(hostAgentConfigs)
-		.values({
-			id: randomUUID(),
-			presetId: provider.presetId,
-			iconId: null,
-			label: role.label,
-			command: provider.command,
-			argsJson: JSON.stringify(args),
-			promptTransport: provider.promptTransport,
-			parentId: provider.id,
-			roleKey: role.key,
-			displayOrder: nextOrder,
-		})
-		.run();
+	// The checks run again under the write lock, with the highest order and the
+	// insert: the role files were written in between, and another call here or
+	// the Rust front door may have added the row or removed the provider.
+	db.transaction(
+		(tx) => {
+			const stillThere = tx
+				.select({ id: hostAgentConfigs.id })
+				.from(hostAgentConfigs)
+				.where(
+					and(
+						eq(hostAgentConfigs.id, providerId),
+						isNull(hostAgentConfigs.parentId),
+					),
+				)
+				.get();
+			if (!stillThere) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: `Provider not found: ${providerId}`,
+				});
+			}
+			const added = tx
+				.select({ id: hostAgentConfigs.id })
+				.from(hostAgentConfigs)
+				.where(
+					and(
+						eq(hostAgentConfigs.parentId, providerId),
+						eq(hostAgentConfigs.roleKey, role.key),
+					),
+				)
+				.get();
+			if (added) return;
+			const rows = tx
+				.select({ displayOrder: hostAgentConfigs.displayOrder })
+				.from(hostAgentConfigs)
+				.all();
+			const nextOrder =
+				rows.length === 0
+					? 0
+					: Math.max(...rows.map((row) => row.displayOrder)) + 1;
+			tx.insert(hostAgentConfigs)
+				.values({
+					id: randomUUID(),
+					presetId: provider.presetId,
+					iconId: null,
+					label: role.label,
+					command: provider.command,
+					argsJson: JSON.stringify(args),
+					promptTransport: provider.promptTransport,
+					parentId: provider.id,
+					roleKey: role.key,
+					displayOrder: nextOrder,
+				})
+				.run();
+		},
+		{ behavior: "immediate" },
+	);
 }
 
 /**
@@ -145,19 +183,24 @@ export const rolesRouter = router({
 	create: protectedProcedure
 		.input(z.object({ label: z.string().trim().min(1).max(80) }))
 		.mutation(async ({ ctx, input }) => {
-			const roles = ctx.db.select().from(hostRoles).all();
-			const key = uniqueRoleKey(
-				slugifyRoleKey(input.label),
-				new Set(roles.map((role) => role.key)),
+			const key = ctx.db.transaction(
+				(tx) => {
+					const roles = tx.select().from(hostRoles).all();
+					const key = uniqueRoleKey(
+						slugifyRoleKey(input.label),
+						new Set(roles.map((role) => role.key)),
+					);
+					const order =
+						roles.length === 0
+							? 0
+							: Math.max(...roles.map((role) => role.displayOrder)) + 1;
+					tx.insert(hostRoles)
+						.values({ key, label: input.label, displayOrder: order })
+						.run();
+					return key;
+				},
+				{ behavior: "immediate" },
 			);
-			const order =
-				roles.length === 0
-					? 0
-					: Math.max(...roles.map((role) => role.displayOrder)) + 1;
-			ctx.db
-				.insert(hostRoles)
-				.values({ key, label: input.label, displayOrder: order })
-				.run();
 			const providers = listOrdered(ctx.db).filter(
 				(row) =>
 					!row.parentId && ROLE_SUPPORTED_PRESET_IDS.includes(row.presetId),
@@ -177,24 +220,29 @@ export const rolesRouter = router({
 			}),
 		)
 		.mutation(({ ctx, input }) => {
-			getRole(ctx.db, input.key);
 			const now = Date.now();
-			ctx.db.transaction((tx) => {
-				tx.update(hostRoles)
-					.set({
-						...(input.label !== undefined ? { label: input.label } : {}),
-						...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
-						updatedAt: now,
-					})
-					.where(eq(hostRoles.key, input.key))
-					.run();
-				if (input.label !== undefined) {
-					tx.update(hostAgentConfigs)
-						.set({ label: input.label, updatedAt: now })
-						.where(eq(hostAgentConfigs.roleKey, input.key))
+			ctx.db.transaction(
+				(tx) => {
+					getRole(tx, input.key);
+					tx.update(hostRoles)
+						.set({
+							...(input.label !== undefined ? { label: input.label } : {}),
+							...(input.enabled !== undefined
+								? { enabled: input.enabled }
+								: {}),
+							updatedAt: now,
+						})
+						.where(eq(hostRoles.key, input.key))
 						.run();
-				}
-			});
+					if (input.label !== undefined) {
+						tx.update(hostAgentConfigs)
+							.set({ label: input.label, updatedAt: now })
+							.where(eq(hostAgentConfigs.roleKey, input.key))
+							.run();
+					}
+				},
+				{ behavior: "immediate" },
+			);
 			return listRoles(ctx.db);
 		}),
 
