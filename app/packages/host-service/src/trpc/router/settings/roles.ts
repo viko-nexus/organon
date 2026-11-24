@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { TRPCError } from "@trpc/server";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
-import type { HostDb } from "../../../db";
+import type { HostDb, HostDbOrTx } from "../../../db";
 import { hostAgentConfigs, hostRoles } from "../../../db/schema";
 import {
 	claudeConfigDir,
@@ -58,7 +58,7 @@ function listRoles(db: HostDb): HostRolesList {
 	};
 }
 
-function getRole(db: HostDb, key: string) {
+function getRole(db: HostDbOrTx, key: string) {
 	const role = db.select().from(hostRoles).where(eq(hostRoles.key, key)).get();
 	if (!role) {
 		throw new TRPCError({
@@ -113,10 +113,38 @@ async function runOnProvider(
 	if (provider.presetId === "claude") {
 		await ensureClaudeRoleFiles(configDir, role.key, role.label);
 	}
-	// The highest order and the insert hold the write lock together: another
-	// process (the Rust front door) adds agents too.
+	// The checks run again under the write lock, with the highest order and the
+	// insert: the role files were written in between, and another call here or
+	// the Rust front door may have added the row or removed the provider.
 	db.transaction(
 		(tx) => {
+			const stillThere = tx
+				.select({ id: hostAgentConfigs.id })
+				.from(hostAgentConfigs)
+				.where(
+					and(
+						eq(hostAgentConfigs.id, providerId),
+						isNull(hostAgentConfigs.parentId),
+					),
+				)
+				.get();
+			if (!stillThere) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: `Provider not found: ${providerId}`,
+				});
+			}
+			const added = tx
+				.select({ id: hostAgentConfigs.id })
+				.from(hostAgentConfigs)
+				.where(
+					and(
+						eq(hostAgentConfigs.parentId, providerId),
+						eq(hostAgentConfigs.roleKey, role.key),
+					),
+				)
+				.get();
+			if (added) return;
 			const rows = tx
 				.select({ displayOrder: hostAgentConfigs.displayOrder })
 				.from(hostAgentConfigs)
@@ -192,24 +220,29 @@ export const rolesRouter = router({
 			}),
 		)
 		.mutation(({ ctx, input }) => {
-			getRole(ctx.db, input.key);
 			const now = Date.now();
-			ctx.db.transaction((tx) => {
-				tx.update(hostRoles)
-					.set({
-						...(input.label !== undefined ? { label: input.label } : {}),
-						...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
-						updatedAt: now,
-					})
-					.where(eq(hostRoles.key, input.key))
-					.run();
-				if (input.label !== undefined) {
-					tx.update(hostAgentConfigs)
-						.set({ label: input.label, updatedAt: now })
-						.where(eq(hostAgentConfigs.roleKey, input.key))
+			ctx.db.transaction(
+				(tx) => {
+					getRole(tx, input.key);
+					tx.update(hostRoles)
+						.set({
+							...(input.label !== undefined ? { label: input.label } : {}),
+							...(input.enabled !== undefined
+								? { enabled: input.enabled }
+								: {}),
+							updatedAt: now,
+						})
+						.where(eq(hostRoles.key, input.key))
 						.run();
-				}
-			});
+					if (input.label !== undefined) {
+						tx.update(hostAgentConfigs)
+							.set({ label: input.label, updatedAt: now })
+							.where(eq(hostAgentConfigs.roleKey, input.key))
+							.run();
+					}
+				},
+				{ behavior: "immediate" },
+			);
 			return listRoles(ctx.db);
 		}),
 
