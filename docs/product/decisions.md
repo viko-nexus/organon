@@ -1328,3 +1328,21 @@ This changes D-36 for bots only. The Messages pages stay as they are, without an
 - **Licence:** Baileys is MIT and depends on GPL-3.0 `libsignal`. Organon is never distributed, so
   the GPL's conditions on distribution do not come into play (a reading of the licence, not legal
   advice).
+
+## D-63 · 2026-11-24 · If Organon is sold: developers worldwide, the app and not the AI, no chat data
+
+Selling is not decided yet, and AGENTS.md's "never sold or distributed" stays until the owner says
+go. These are the owner's choices for when it is sold; the plan and its prerequisites are in
+[commercial-release.md](../plan/commercial-release.md).
+
+- **Buyers:** developers worldwide.
+- **What is sold:** the application. Buyers bring their own AI accounts or keys; Organon resells no
+  model access.
+- **Privacy:** Organon records no chats or AI output and uses nothing for training or any other
+  purpose.
+- **Model, proposed:** a free local app, paid features unlocked by a licence, and later paid hosted
+  servers. Paradev and OpenBot both charge for unlocked features and for servers they run; OpenBot
+  also charges for commercial use.
+- **Payments, proposed:** a Merchant of Record (Polar first, Lemon Squeezy second), because Stripe
+  accounts in Indonesia process no cross-border transactions
+  ([Stripe Indonesia FAQ](https://support.stripe.com/questions/indonesia-faq)).
