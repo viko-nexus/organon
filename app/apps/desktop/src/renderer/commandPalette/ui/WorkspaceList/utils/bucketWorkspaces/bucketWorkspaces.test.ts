@@ -10,6 +10,7 @@ function workspace(
 	return {
 		id,
 		name: id,
+		type: "worktree" as const,
 		branch: `${id}-branch`,
 		projectName: "organon",
 		hostName: "Mac",
@@ -117,5 +118,27 @@ describe("rankSwitcherRows", () => {
 		expect(
 			rankSwitcherRows(groups, "#9296").map((row) => row.workspace.id),
 		).toEqual(["review"]);
+	});
+
+	test("a main folder is found by its project's name as its title, and still by its name", () => {
+		const projectGroups = bucketWorkspaces(
+			[
+				workspace("worktree", { name: "Data", projectName: "siprodev-app" }),
+				workspace("main", {
+					name: "local",
+					type: "local",
+					projectName: "siprodev-app",
+				}),
+			],
+			null,
+		);
+		expect(
+			rankSwitcherRows(projectGroups, "siprodev").map(
+				(row) => row.workspace.id,
+			),
+		).toEqual(["main", "worktree"]);
+		expect(
+			rankSwitcherRows(projectGroups, "local").map((row) => row.workspace.id),
+		).toEqual(["main"]);
 	});
 });

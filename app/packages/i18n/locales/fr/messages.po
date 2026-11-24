@@ -8802,6 +8802,9 @@ msgstr "Mail, {mailUnread} non lus"
 msgid "Main"
 msgstr "Principal"
 
+msgid "Main folder"
+msgstr "Dossier principal"
+
 msgid "Make all panes equal size"
 msgstr "Donner la même taille à tous les volets"
 

@@ -33,6 +33,7 @@ import { workspaceActivityAt } from "renderer/routes/_authenticated/_dashboard/v
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import { PRIcon } from "renderer/screens/main/components/PRIcon/PRIcon";
 import { usePullRequestPaneIntent } from "renderer/stores/pull-request-pane-intent";
+import { workspaceTitle } from "renderer/utils/workspaceTitle";
 
 interface V2WorkspaceRowProps {
 	workspace: AccessibleV2Workspace;
@@ -269,7 +270,7 @@ export const V2WorkspaceRow = memo(function V2WorkspaceRow({
 					    instead of drifting to the far end of the flexible cell. */}
 					<span className="flex min-w-0 flex-1 items-center gap-2">
 						<WorkspaceNameMarquee
-							name={workspace.name}
+							name={workspaceTitle(workspace)}
 							forceActive={isFocused}
 							className={cn(
 								"min-w-0 font-medium",
@@ -281,6 +282,18 @@ export const V2WorkspaceRow = memo(function V2WorkspaceRow({
 									: "text-foreground",
 							)}
 						/>
+						{workspace.type === "local" ? (
+							<span className="min-w-0 shrink truncate text-xs text-muted-foreground">
+								<Trans>Main folder</Trans>
+								{` · ${workspace.branch}`}
+							</span>
+						) : workspace.type === "worktree" &&
+							workspace.branch.toLowerCase() !==
+								workspace.name.toLowerCase() ? (
+							<span className="min-w-0 shrink truncate text-xs text-muted-foreground">
+								{workspace.branch}
+							</span>
+						) : null}
 						<WorkspaceOwnerAvatar workspace={workspace} />
 						{/* Place mark, as the old row had it: cloud, or another device
 						    (crossed out while it is offline). This device shows nothing. */}

@@ -8802,6 +8802,9 @@ msgstr "Poczta, nieprzeczytane: {mailUnread}"
 msgid "Main"
 msgstr "Główny"
 
+msgid "Main folder"
+msgstr "Folder główny"
+
 msgid "Make all panes equal size"
 msgstr "Wyrównaj rozmiary wszystkich paneli"
 

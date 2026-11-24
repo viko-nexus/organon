@@ -8796,6 +8796,9 @@ msgstr "Пошта, непрочитаних: {mailUnread}"
 msgid "Main"
 msgstr "Основний"
 
+msgid "Main folder"
+msgstr "Основна тека"
+
 msgid "Make all panes equal size"
 msgstr "Зробити всі панелі однакового розміру"
 

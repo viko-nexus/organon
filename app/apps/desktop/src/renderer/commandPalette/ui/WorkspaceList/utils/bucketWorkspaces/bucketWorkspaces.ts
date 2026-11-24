@@ -1,5 +1,6 @@
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/hooks/useAccessibleV2Workspaces";
 import { compareWorkspaces } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/utils/sortWorkspaces";
+import { workspaceTitle } from "renderer/utils/workspaceTitle";
 import { scoreText } from "../../../../core/rankCommands";
 
 export type SwitcherBucket = "needsInput" | "completed" | "running" | "recent";
@@ -15,6 +16,7 @@ type BucketInputs = Pick<
 	AccessibleV2Workspace,
 	| "id"
 	| "name"
+	| "type"
 	| "branch"
 	| "projectName"
 	| "hostName"
@@ -77,9 +79,11 @@ export function bucketWorkspaces<T extends BucketInputs>(
 }
 
 function searchable(workspace: BucketInputs) {
+	const title = workspaceTitle(workspace);
 	return {
-		title: workspace.name,
+		title,
 		keywords: [
+			title === workspace.name ? "" : workspace.name,
 			workspace.branch,
 			workspace.projectName ?? "",
 			workspace.hostName,

@@ -1,0 +1,1 @@
+export { workspaceTitle } from "./workspaceTitle";

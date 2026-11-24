@@ -8802,6 +8802,9 @@ msgstr "Mail, {mailUnread} ungelesen"
 msgid "Main"
 msgstr "Main"
 
+msgid "Main folder"
+msgstr "Hauptordner"
+
 msgid "Make all panes equal size"
 msgstr "Alle Bereiche gleich groß machen"
 

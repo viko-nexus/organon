@@ -8802,6 +8802,9 @@ msgstr "Posta, {mailUnread} da leggere"
 msgid "Main"
 msgstr "Principale"
 
+msgid "Main folder"
+msgstr "Cartella principale"
+
 msgid "Make all panes equal size"
 msgstr "Rendi tutti i pannelli della stessa dimensione"
 

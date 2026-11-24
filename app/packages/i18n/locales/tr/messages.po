@@ -8802,6 +8802,9 @@ msgstr "Posta, {mailUnread} okunmamış"
 msgid "Main"
 msgstr "Ana"
 
+msgid "Main folder"
+msgstr "Ana klasör"
+
 msgid "Make all panes equal size"
 msgstr "Tüm bölmeleri eşit boyuta getir"
 

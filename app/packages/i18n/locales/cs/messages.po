@@ -8802,6 +8802,9 @@ msgstr "Pošta, nepřečtené: {mailUnread}"
 msgid "Main"
 msgstr "Hlavní"
 
+msgid "Main folder"
+msgstr "Hlavní složka"
+
 msgid "Make all panes equal size"
 msgstr "Nastavit všem panelům stejnou velikost"
 

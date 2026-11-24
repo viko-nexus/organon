@@ -8802,6 +8802,9 @@ msgstr "E-mail, {mailUnread} não lidos"
 msgid "Main"
 msgstr "Main"
 
+msgid "Main folder"
+msgstr "Pasta principal"
+
 msgid "Make all panes equal size"
 msgstr "Deixar todos os painéis do mesmo tamanho"
 
