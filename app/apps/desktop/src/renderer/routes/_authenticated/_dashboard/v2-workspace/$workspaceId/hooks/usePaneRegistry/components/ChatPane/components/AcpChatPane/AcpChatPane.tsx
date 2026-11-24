@@ -356,6 +356,32 @@ export function AcpChatPane({
 		void start(harness);
 	}, [harness, start]);
 
+	const continueInNewChat = useMemo(
+		() =>
+			agent && onOpenAgentChat
+				? (handoff: string) =>
+						onOpenAgentChat({
+							presetId: agent.id,
+							label: agentLabel ?? agent.id,
+							model: modelId
+								? {
+										id: modelId,
+										label:
+											getAgentModelSupport(agent.id)?.models.find(
+												(model) => model.id === modelId,
+											)?.label ?? modelId,
+									}
+								: null,
+							modeId,
+							handoffPrompt: buildChatSessionHandoffPrompt({
+								transcript: handoff,
+								...(agentLabel ? { sourceAgentLabel: agentLabel } : {}),
+							}),
+						})
+				: undefined,
+		[agent, onOpenAgentChat, agentLabel, modelId, modeId],
+	);
+
 	const startNewChat = useCallback(async () => {
 		if (!harness) return false;
 		const previous = sessionId;
@@ -876,6 +902,7 @@ export function AcpChatPane({
 			getOpenFilePaths={getOpenFilePaths}
 			onOpenHistory={onOpenHistory}
 			onNewChat={newChat}
+			onContinueInNewChat={continueInNewChat}
 			onSessionState={(state) => {
 				if (!mounted.current) return;
 				onSessionInfo(sessionInfoFromState(state, agent?.sessionId));

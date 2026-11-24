@@ -21,6 +21,7 @@ import { useApprovals, useChatSession, useTimeline } from "@organon/chat/react";
 import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
 import { MessageScroller } from "@organon/chat-ui/MessageScroller";
 import type { ComposerDraft } from "@organon/chat-ui/PromptInput";
+import { NEW_CHAT_HANDOFF_REQUEST } from "@organon/shared/session-handoff";
 import { ChatHistorySidebarScroller } from "@organon/ui/chat-history-sidebar";
 import { toast } from "@organon/ui/sonner";
 import { workspaceTrpc } from "@organon/workspace-client";
@@ -46,6 +47,12 @@ import { buildChatHandoffTranscript } from "../../utils/chatHandoffTranscript";
 import { heldOutboxEntries } from "../../utils/heldOutboxEntries";
 import { editableMessageIds, rewindTranscript } from "../../utils/messageEdit";
 import { modelDisplayName } from "../../utils/modelDisplayName";
+import {
+	forgetNewChatHandoff,
+	newChatHandoff,
+	pendingNewChatHandoff,
+	rememberNewChatHandoff,
+} from "../../utils/newChatHandoff";
 import { promptHistory } from "../../utils/promptHistory";
 import { railMessages } from "../../utils/railMessages";
 import { splitOutbox } from "../../utils/splitOutbox";
@@ -91,6 +98,8 @@ import { settledToolCalls } from "./utils/settledToolCalls";
 import { setupEnvironmentId } from "./utils/setupEnvironmentLink";
 import { subagentsInTurn } from "./utils/subagentsInTurn";
 
+const HANDOFF_SEND_TIMEOUT_MS = 5 * 60_000;
+
 const RESUME_FOLLOW_PX = 24;
 const NO_COMMANDS: AvailableCommand[] = [];
 const NO_CONFIG_OPTIONS: SessionConfigOption[] = [];
@@ -131,6 +140,7 @@ export function SessionView({
 	onOpenHistory,
 	terminalId,
 	onNewChat,
+	onContinueInNewChat,
 	workspaceId,
 }: {
 	client: SessionClient;
@@ -192,6 +202,8 @@ export function SessionView({
 	/** Opens the pane header's chat history picker, as `/resume` does. */
 	onOpenHistory?: () => void;
 	onNewChat?: () => void;
+	/** Opens a new chat that starts from the handoff this chat wrote. */
+	onContinueInNewChat?: (handoff: string) => void;
 }) {
 	const { t } = useLingui();
 	const snapshotWorktree = useChatTurnSnapshotsEnabled();
@@ -397,6 +409,69 @@ export function SessionView({
 		stopBackgroundTask,
 	} = session;
 	const loaded = session.status === "ready";
+	// The request's clientId while this chat writes the handoff for a new one.
+	// Kept per session outside the view too, so a remount does not lose it.
+	const chatSessionId = client.sessionId;
+	const [handoffClientId, setHandoffClientId] = useState<string | null>(() =>
+		pendingNewChatHandoff(chatSessionId),
+	);
+	const [unsentHandoffId, setUnsentHandoffId] = useState<string | null>(null);
+	const handledHandoffId = useRef<string | null>(null);
+	const continueInNewChat = useMemo(
+		() =>
+			onContinueInNewChat
+				? () => {
+						const entry = sendPrompt([
+							{ type: "text", text: NEW_CHAT_HANDOFF_REQUEST },
+						]);
+						rememberNewChatHandoff(chatSessionId, entry.clientId);
+						setHandoffClientId(entry.clientId);
+					}
+				: undefined,
+		[onContinueInNewChat, sendPrompt, chatSessionId],
+	);
+	useEffect(() => {
+		if (!handoffClientId) return;
+		// A request that never reaches the agent (offline, discarded) gives up.
+		const timer = setTimeout(
+			() => setUnsentHandoffId(handoffClientId),
+			HANDOFF_SEND_TIMEOUT_MS,
+		);
+		return () => clearTimeout(timer);
+	}, [handoffClientId]);
+	useEffect(() => {
+		if (!handoffClientId || !onContinueInNewChat) return;
+		const handoff = newChatHandoff(
+			session.snapshot,
+			handoffClientId,
+			session.outbox,
+		);
+		const gaveUp =
+			handoff.state === "waiting" &&
+			!handoff.started &&
+			unsentHandoffId === handoffClientId;
+		if (handoff.state === "waiting" && !gaveUp) return;
+		if (handledHandoffId.current === handoffClientId) return;
+		handledHandoffId.current = handoffClientId;
+		forgetNewChatHandoff(chatSessionId);
+		setHandoffClientId(null);
+		if (handoff.state === "ready") onContinueInNewChat(handoff.text);
+		else
+			toast.error(
+				t({
+					message:
+						"The summary for a new chat did not finish. Try again when the agent is idle.",
+				}),
+			);
+	}, [
+		handoffClientId,
+		unsentHandoffId,
+		onContinueInNewChat,
+		session.snapshot,
+		session.outbox,
+		chatSessionId,
+		t,
+	]);
 	const onRespond = useCallback(
 		(approvalId: string, decision: Decision) => {
 			if (loaded) void respondToApproval(approvalId, decision);
@@ -819,6 +894,9 @@ export function SessionView({
 					terminalId={terminalId}
 					agentLabel={agentLabel}
 					onNewChat={onNewChat}
+					onContinueInNewChat={
+						handoffClientId === null ? continueInNewChat : undefined
+					}
 					onFork={onFork ? forkWithTranscript : undefined}
 					canForkToWorktree={canForkToWorktree}
 					onOpenFind={focusedSubagentId ? undefined : openFind}

@@ -33,3 +33,32 @@ describe("contextWindow", () => {
 		).toMatchObject({ usedPercent: 100, remaining: "0", cost: null });
 	});
 });
+
+describe("contextWindow with a new-chat hint", () => {
+	const usage = { contextUsed: 320_000, contextSize: 1_000_000 };
+
+	it("suggests a new chat past the hint, warning even with room left", () => {
+		expect(contextWindow(usage, 300_000)).toMatchObject({
+			suggestsNewChat: true,
+			level: "warning",
+		});
+	});
+
+	it("does not suggest one below the hint, or with the hint off", () => {
+		expect(contextWindow(usage, 500_000)).toMatchObject({
+			suggestsNewChat: false,
+			level: "normal",
+		});
+		expect(contextWindow(usage, null)).toMatchObject({
+			suggestsNewChat: false,
+			level: "normal",
+		});
+	});
+
+	it("keeps a critical window critical", () => {
+		expect(
+			contextWindow({ contextUsed: 195_000, contextSize: 200_000 }, 100_000)
+				.level,
+		).toBe("critical");
+	});
+});

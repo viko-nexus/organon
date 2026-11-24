@@ -3,6 +3,7 @@ import {
 	boundTranscriptText,
 	buildBoundedTerminalSessionTranscript,
 	buildTerminalSessionHandoffPrompt,
+	NEW_CHAT_HANDOFF_REQUEST,
 	TERMINAL_HANDOFF_MAX_CHARS,
 } from "./session-handoff";
 
@@ -130,5 +131,22 @@ describe("buildTerminalSessionHandoffPrompt", () => {
 		expect(prompt).toStartWith(
 			"Continue the work from a previous terminal session.",
 		);
+	});
+});
+
+describe("NEW_CHAT_HANDOFF_REQUEST", () => {
+	it("asks for a handoff reply under fixed headings, without tools or new work", () => {
+		for (const heading of [
+			"## Goal",
+			"## Decisions and why",
+			"## Current state",
+			"## Files changed",
+			"## Commands that work",
+			"## Open problems",
+			"## Next steps",
+		]) {
+			expect(NEW_CHAT_HANDOFF_REQUEST).toContain(heading);
+		}
+		expect(NEW_CHAT_HANDOFF_REQUEST).toContain("Do not use any tools");
 	});
 });

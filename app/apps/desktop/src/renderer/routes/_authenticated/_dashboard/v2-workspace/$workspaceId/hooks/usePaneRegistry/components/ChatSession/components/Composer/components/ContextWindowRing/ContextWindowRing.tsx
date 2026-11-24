@@ -1,10 +1,19 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { SessionUsage } from "@organon/chat/protocol";
+import { formatCompactNumber } from "@organon/i18n/format";
 import { Button } from "@organon/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@organon/ui/popover";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@organon/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { useState } from "react";
+import { useSettings } from "renderer/stores/settings";
 import {
 	type ContextWindowLevel,
 	contextWindow,
@@ -16,20 +25,28 @@ const LEVEL_CLASS: Record<ContextWindowLevel, string> = {
 	critical: "text-destructive",
 };
 
+const NEW_CHAT_HINT_CHOICES = [200_000, 300_000, 500_000] as const;
+const HINT_OFF = "off";
+
 export type ContextWindowRingProps = {
 	usage: SessionUsage;
 	onCompact?: () => void;
 	compactDisabled?: boolean;
+	/** Disabled together with Compact: both wait for the agent to be idle. */
+	onContinueInNewChat?: () => void;
 };
 
 export function ContextWindowRing({
 	usage,
 	onCompact,
 	compactDisabled = false,
+	onContinueInNewChat,
 }: ContextWindowRingProps) {
 	const { t } = useLingui();
 	const [open, setOpen] = useState(false);
-	const meter = contextWindow(usage);
+	const newChatHintTokens = useSettings((s) => s.newChatHintTokens);
+	const updateSetting = useSettings((s) => s.update);
+	const meter = contextWindow(usage, newChatHintTokens);
 	const { percent, used, size, remaining, cost } = meter;
 	const label = t({ message: `Context window: ${percent} used` });
 	return (
@@ -106,6 +123,35 @@ export function ContextWindowRing({
 						<Trans>Session cost: {cost}</Trans>
 					</p>
 				)}
+				{meter.suggestsNewChat && onContinueInNewChat && (
+					<div className="mt-3 border-t pt-3">
+						<p className="text-xs leading-snug">
+							<Trans>Each step re-reads {used} tokens.</Trans>
+						</p>
+						<Button
+							type="button"
+							variant="outline"
+							size="xs"
+							className="mt-2"
+							disabled={compactDisabled}
+							onClick={() => {
+								setOpen(false);
+								onContinueInNewChat();
+							}}
+						>
+							<Trans>Continue in a new chat</Trans>
+						</Button>
+						<p className="mt-1.5 text-[11px] text-muted-foreground leading-snug">
+							{compactDisabled ? (
+								<Trans>Available when the agent is idle.</Trans>
+							) : (
+								<Trans>
+									The agent writes a summary, then a new chat starts from it.
+								</Trans>
+							)}
+						</p>
+					</div>
+				)}
 				{onCompact && (
 					<div className="mt-3 border-t pt-3">
 						<Button
@@ -129,6 +175,34 @@ export function ContextWindowRing({
 						</p>
 					</div>
 				)}
+				<div className="mt-3 flex items-center justify-between gap-2 border-t pt-3">
+					<span className="text-[11px] text-muted-foreground leading-snug">
+						<Trans>Suggest a new chat above</Trans>
+					</span>
+					<Select
+						value={
+							newChatHintTokens === null ? HINT_OFF : String(newChatHintTokens)
+						}
+						onValueChange={(value) =>
+							updateSetting(
+								"newChatHintTokens",
+								value === HINT_OFF ? null : Number(value),
+							)
+						}
+					>
+						<SelectTrigger size="sm" className="h-6 w-20 text-xs">
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							{NEW_CHAT_HINT_CHOICES.map((tokens) => (
+								<SelectItem key={tokens} value={String(tokens)}>
+									{formatCompactNumber(tokens)}
+								</SelectItem>
+							))}
+							<SelectItem value={HINT_OFF}>{t({ message: "Off" })}</SelectItem>
+						</SelectContent>
+					</Select>
+				</div>
 			</PopoverContent>
 		</Popover>
 	);

@@ -131,6 +131,8 @@ export type ComposerProps = {
 	onEnterDrawer?: (options: { actionableOnly: boolean }) => boolean;
 	sessionUsage?: SessionUsage | null;
 	turnRunning?: boolean;
+	/** Has the agent write a handoff, then opens a new chat from it. */
+	onContinueInNewChat?: () => void;
 	/** A prompt is on its way: Stop shows, disabled until there is a turn to stop. */
 	promptPending?: boolean;
 	awaitingBackground?: boolean;
@@ -204,6 +206,7 @@ export const Composer = memo(function Composer({
 	sessionUsage,
 	target,
 	turnRunning = false,
+	onContinueInNewChat,
 	promptPending = false,
 	awaitingBackground = false,
 	terminalId,
@@ -709,6 +712,7 @@ export const Composer = memo(function Composer({
 									usage={sessionUsage}
 									onCompact={canCompact ? compact : undefined}
 									compactDisabled={blocked || turnRunning}
+									onContinueInNewChat={onContinueInNewChat}
 								/>
 							)}
 							{configOptions && onSetConfigOption && (

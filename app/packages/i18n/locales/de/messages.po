@@ -4048,6 +4048,9 @@ msgctxt "automation session mode"
 msgid "Continue"
 msgstr "Fortsetzen"
 
+msgid "Continue in a new chat"
+msgstr "In einem neuen Chat fortfahren"
+
 msgid "Continue in your browser"
 msgstr "Im Browser fortfahren"
 
@@ -5869,6 +5872,9 @@ msgstr "Jeder Lauf startet eine neue Unterhaltung mit dem Agenten"
 
 msgid "Each session resumes where it left off."
 msgstr "Jede Sitzung macht dort weiter, wo sie aufgehört hat."
+
+msgid "Each step re-reads {used} tokens."
+msgstr "Jeder Schritt liest {used} Tokens erneut."
 
 msgid "Each surface has its own typography. Changes appear immediately in the live previews."
 msgstr "Jede Oberfläche hat ihre eigene Typografie. Änderungen erscheinen sofort in den Live-Vorschauen."
@@ -14846,6 +14852,9 @@ msgstr "Erfolgreich"
 msgid "Successful runs <0>· 7d</0>"
 msgstr "Erfolgreiche Läufe <0>· 7 T.</0>"
 
+msgid "Suggest a new chat above"
+msgstr "Neuen Chat vorschlagen ab"
+
 msgid "Suggested"
 msgstr "Vorschläge"
 
@@ -15267,6 +15276,9 @@ msgstr "Der Agent wurde beim Fortsetzen der Unterhaltung beendet."
 msgid "The agent this automation was set to run no longer exists on its host. The host's agents may have been reset or removed. Re-select an agent in the automation's settings."
 msgstr "Den Agenten, mit dem diese Automatisierung laufen sollte, gibt es auf seinem Host nicht mehr. Die Agenten des Hosts wurden möglicherweise zurückgesetzt oder entfernt. Wähle in den Einstellungen der Automatisierung erneut einen Agenten aus."
 
+msgid "The agent writes a summary, then a new chat starts from it."
+msgstr "Der Agent schreibt eine Zusammenfassung, dann startet ein neuer Chat damit."
+
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Organon build. Restarting replaces it with this app's copy."
 msgstr "Die App ist auf {appVersion}, hängt aber an einem Host-Dienst, den etwas anderes gestartet hat, vermutlich eine ältere CLI oder ein anderer Organon-Build. Ein Neustart ersetzt ihn durch die Kopie dieser App."
 
@@ -15512,6 +15524,9 @@ msgstr "Die gestapelten Pull Requests darüber verlassen die Queue ebenfalls. Je
 
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "Der Ausgangspunkt, von dem ein Cloud-Arbeitsbereich startet — ein Basis-Image oder eine Sandbox, die du konfiguriert hast und forken möchtest."
+
+msgid "The summary for a new chat did not finish. Try again when the agent is idle."
+msgstr "Die Zusammenfassung für einen neuen Chat wurde nicht fertig. Versuche es erneut, wenn der Agent untätig ist."
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Der Titel erscheint überall dort, wo diese Seite aufgeführt ist, und in ihrer Linkvorschau."

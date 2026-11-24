@@ -4048,6 +4048,9 @@ msgctxt "automation session mode"
 msgid "Continue"
 msgstr "Продолжить"
 
+msgid "Continue in a new chat"
+msgstr "Продолжить в новом чате"
+
 msgid "Continue in your browser"
 msgstr "Продолжите в браузере"
 
@@ -5869,6 +5872,9 @@ msgstr "Каждый запуск начинает новый разговор �
 
 msgid "Each session resumes where it left off."
 msgstr "Каждая сессия продолжит с того места, где остановилась."
+
+msgid "Each step re-reads {used} tokens."
+msgstr "Каждый шаг заново читает {used} токенов."
 
 msgid "Each surface has its own typography. Changes appear immediately in the live previews."
 msgstr "У каждой поверхности своя типографика. Изменения сразу видны в живом предпросмотре."
@@ -14846,6 +14852,9 @@ msgstr "Успех"
 msgid "Successful runs <0>· 7d</0>"
 msgstr "Успешные запуски <0>· 7 дн.</0>"
 
+msgid "Suggest a new chat above"
+msgstr "Предлагать новый чат свыше"
+
 msgid "Suggested"
 msgstr "Предложения"
 
@@ -15267,6 +15276,9 @@ msgstr "Агент остановился при возобновлении ра
 msgid "The agent this automation was set to run no longer exists on its host. The host's agents may have been reset or removed. Re-select an agent in the automation's settings."
 msgstr "Агента, на котором должна была запускаться эта автоматизация, больше нет на его хосте. Возможно, агенты хоста были сброшены или удалены. Выберите агента заново в настройках автоматизации."
 
+msgid "The agent writes a summary, then a new chat starts from it."
+msgstr "Агент пишет сводку, и с неё начинается новый чат."
+
 msgid "The app is on {appVersion} but attached to a host service started by something else, likely an older CLI or another Organon build. Restarting replaces it with this app's copy."
 msgstr "Приложение версии {appVersion}, но подключено к службе хоста, запущенной чем-то другим, вероятно старой CLI или другой сборкой Organon. Перезапуск заменит её копией из этого приложения."
 
@@ -15512,6 +15524,9 @@ msgstr "Пул-реквесты стека выше него тоже покин
 
 msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
 msgstr "Отправная точка, с которой загружается облачная рабочая область, — базовый образ или уже настроенная вами песочница, которую вы хотите форкнуть."
+
+msgid "The summary for a new chat did not finish. Try again when the agent is idle."
+msgstr "Сводка для нового чата не завершилась. Повторите, когда агент будет свободен."
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Заголовок отображается везде, где указана эта страница, и в превью ссылки."
