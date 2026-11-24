@@ -7,7 +7,7 @@
 //! cloud and stay with the original, as does the daily sweep.
 
 use std::collections::HashMap;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::sync::LazyLock;
 
@@ -63,6 +63,9 @@ fn extension(media_type: &str) -> Option<Option<String>> {
 /// `getAttachmentsRoot()`: `HOST_MANIFEST_DIR` or the app folder's `host/standalone`, then
 /// `attachments`. A relative one would resolve against the original's working folder.
 pub(super) fn root(ctx: &Ctx) -> Option<String> {
+    if ctx.paths_not_unicode {
+        return None;
+    }
     let base = ctx
         .host_manifest_dir()
         .or_else(|| Some(node_path::join(&[&ctx.app_home()?, "host", "standalone"])))?;
@@ -85,6 +88,32 @@ fn write_private(path: &str, bytes: &[u8]) -> std::io::Result<()> {
         .mode(0o600)
         .open(path)?
         .write_all(bytes)
+}
+
+/// `writeFileSync` over an existing file, as a rename: the original reads `metadata.json` from
+/// its own process and must never see it half written. The file keeps its mode, as an overwrite
+/// would. A symlink or a file with other links is written through by the original, so it is
+/// handed back.
+fn replace_file(path: &str, bytes: &[u8]) -> Option<()> {
+    use std::os::unix::fs::MetadataExt;
+    let meta = std::fs::symlink_metadata(path).ok()?;
+    if !meta.file_type().is_file() || meta.nlink() != 1 {
+        return None;
+    }
+    let temp = format!("{path}.organon-tmp-{}", js::random_uuid()?);
+    let written = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&temp)
+        .and_then(|mut f| f.write_all(bytes))
+        .and_then(|()| std::fs::set_permissions(&temp, meta.permissions()))
+        .and_then(|()| std::fs::rename(&temp, path));
+    if written.is_err() {
+        let _ = std::fs::remove_file(&temp);
+        return None;
+    }
+    Some(())
 }
 
 /// `rmSync(path, { recursive: true, force: true })`: a symlink or file is unlinked, a folder
@@ -247,10 +276,11 @@ fn store(root: &str, upload: Upload) -> Option<Value> {
 }
 
 pub async fn upload(ctx: Ctx, call: Call) -> Answer {
-    let (Some(root), Some(upload)) = (root(&ctx), upload_input(&call)) else {
+    let Some(root) = root(&ctx) else {
         return Answer::Original;
     };
-    match blocking(move || store(&root, upload)).await {
+    // Up to 25 MiB of base64 is decoded and checked: off the async threads.
+    match blocking(move || store(&root, upload_input(&call)?)).await {
         None => Answer::Original,
         Some(json) => {
             let no_name = json["originalFilename"].is_null();
@@ -282,16 +312,25 @@ fn hand_out(root: &str, id: &str) -> Option<Value> {
     if size > MAX_INLINE_BYTES as f64 {
         return None;
     }
+    // `existsSync`, then bytes Rust can hand out: a regular file within the limit. A device or a
+    // larger file is the original's to read or refuse. The bytes are read before the stamp, so a
+    // failure leaves nothing changed.
     let file = node_path::join(&[root, id, &format!("{id}.{ext}")]);
-    std::fs::metadata(&file).ok()?;
-
-    let text = stamp(metadata, now_ms());
-    write_private(
-        &node_path::join(&[root, id, "metadata.json"]),
-        text.as_bytes(),
-    )
-    .ok()?;
-    let bytes = std::fs::read(&file).ok()?;
+    let found = std::fs::metadata(&file).ok()?;
+    if !found.is_file() || found.len() > MAX_INLINE_BYTES {
+        return None;
+    }
+    let mut bytes = Vec::new();
+    std::fs::File::open(&file)
+        .ok()?
+        .take(MAX_INLINE_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    if bytes.len() as u64 > MAX_INLINE_BYTES {
+        return None;
+    }
+    let path = node_path::join(&[root, id, "metadata.json"]);
+    replace_file(&path, stamp(metadata, now_ms()).as_bytes())?;
     Some(json!({
         "mediaType": media_type,
         "data": base64::engine::general_purpose::STANDARD.encode(bytes),
@@ -398,6 +437,51 @@ mod tests {
             stamp(stamped, 7),
             "{\n  \"10\": 2,\n  \"lastUsedAt\": 7,\n  \"a\": 1\n}"
         );
+        Ok(())
+    }
+
+    #[test]
+    fn a_read_stamps_by_rename_and_leaves_devices_alone() -> Result<(), String> {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
+        let root = dir.path().to_string_lossy().into_owned();
+        let id = "a1a1a1a1-0000-4000-8000-000000000001";
+        let folder = dir.path().join(id);
+        std::fs::create_dir(&folder).map_err(|e| e.to_string())?;
+        let metadata = folder.join("metadata.json");
+        let before = r#"{"mediaType": "image/png", "sizeBytes": 3}"#;
+        std::fs::write(&metadata, before).map_err(|e| e.to_string())?;
+        std::fs::set_permissions(&metadata, std::fs::Permissions::from_mode(0o644))
+            .map_err(|e| e.to_string())?;
+
+        // Bytes that never end: the original's to refuse, and nothing is stamped.
+        let bytes = folder.join(format!("{id}.png"));
+        std::os::unix::fs::symlink("/dev/zero", &bytes).map_err(|e| e.to_string())?;
+        assert!(hand_out(&root, id).is_none());
+        assert_eq!(
+            std::fs::read_to_string(&metadata).map_err(|e| e.to_string())?,
+            before
+        );
+
+        // A plain file: read, then the metadata replaced with its mode kept.
+        std::fs::remove_file(&bytes).map_err(|e| e.to_string())?;
+        std::fs::write(&bytes, "PNG").map_err(|e| e.to_string())?;
+        let answer = hand_out(&root, id).ok_or("no answer")?;
+        assert_eq!(answer, json!({ "mediaType": "image/png", "data": "UE5H" }));
+        let stamped = std::fs::read_to_string(&metadata).map_err(|e| e.to_string())?;
+        assert!(stamped.contains("\"lastUsedAt\": "));
+        let mode = std::fs::metadata(&metadata).map_err(|e| e.to_string())?;
+        assert_eq!(mode.permissions().mode() & 0o777, 0o644);
+        let left = std::fs::read_dir(&folder)
+            .map_err(|e| e.to_string())?
+            .count();
+        assert_eq!(left, 2, "no temporary file left");
+
+        // Metadata reached through a symlink is the original's to write through.
+        let real = dir.path().join("real.json");
+        std::fs::rename(&metadata, &real).map_err(|e| e.to_string())?;
+        std::os::unix::fs::symlink(&real, &metadata).map_err(|e| e.to_string())?;
+        assert!(hand_out(&root, id).is_none());
         Ok(())
     }
 

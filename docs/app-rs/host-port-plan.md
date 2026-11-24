@@ -827,15 +827,29 @@ What shapes the port:
 - **When a write fails halfway:**
   - an upload that fails after its folder exists removes the folder again, then hands back.
     A folder without metadata is invisible to `read`, and the sweep skips it forever;
-  - a `read` whose file cannot be read after the stamp hands back. The original stamps again
-    and gives its error;
+  - a `read` reads the bytes before it stamps, so a file that cannot be read changes nothing.
+    It answers only for a regular file within the 25 MiB limit; a device or a larger file is
+    the original's to read or refuse;
   - a `delete` whose folder cannot be removed after the index entry went hands back. The
     original then finds no index entry and gives the same error.
-- **Before the front door answers for Organon:** the daily sweep stays in the original, and it
-  relies on one JavaScript thread running from the metadata read to the rename. A Rust `read`
-  can stamp an attachment in that window. The sweep then removes an attachment that was just
-  used. The original alone would answer `NOT_FOUND` a moment later instead. The window is one
-  synchronous block, once a day, and only for attachments unused for 30 days.
+- **Two processes on one store.** Inside the original every reader of `metadata.json`
+  (`agents.run`, chat attachments, the sweep) runs on one thread, so a write is never seen half
+  done. Rust stamps through a temporary file and a rename instead. It keeps the file's mode and
+  hands back a `metadata.json` that is a symlink or has other links, which the original writes
+  through. Files that are not UTF-8 in `HOST_MANIFEST_DIR`, `ORGANON_HOME_DIR` or `HOME` turn the
+  attachment procedures off: Node reads such a path with the bad bytes replaced.
+- **Before the front door answers for Organon:**
+  - a Rust `delete` while the original's `agents.run` hands out the same attachment can make
+    `agents.run` fail with ENOENT instead of "not found";
+  - the front door refuses a `/trpc/` body over 64 MiB with a bare 413
+    ([front_door.rs](../../app-rs/crates/host/src/front_door.rs)). The original has no limit.
+    A batch of uploads over 64 MiB in total would fail here, so pass such bodies to the
+    original instead;
+  - the daily sweep stays in the original, and it relies on one JavaScript thread running
+    from the metadata read to the rename. A Rust `read` can stamp an attachment in that window.
+    The sweep then removes an attachment that was just used. The original alone would answer
+    `NOT_FOUND` a moment later instead. The window is one synchronous block, once a day, and
+    only for attachments unused for 30 days.
 - **The file-id index** is unlinked when it names the id the *metadata* holds, not the one asked
   for: deleting a folder reached through a symlink unlinks its target's index entry, as the
   original does. The replay found this.

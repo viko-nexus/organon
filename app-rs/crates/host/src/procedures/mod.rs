@@ -50,6 +50,9 @@ pub struct Ctx {
     claude_config_dir: Option<String>,
     /// `HOST_MANIFEST_DIR`, trimmed: the org's host folder, where attachments are kept.
     host_manifest_dir: Option<String>,
+    /// `HOST_MANIFEST_DIR`, `ORGANON_HOME_DIR` or `HOME` is not UTF-8: Node reads it with the
+    /// bad bytes replaced, so the attachment store cannot be found the same way.
+    pub paths_not_unicode: bool,
     /// `os.tmpdir()`, where workspace-fs keeps the path locks both hosts share; `None` when it
     /// cannot be the original's (an environment value that is not UTF-8).
     pub tmpdir: Option<String>,
@@ -81,6 +84,7 @@ impl Ctx {
             host_manifest_dir: get("HOST_MANIFEST_DIR")
                 .map(|v| crate::js::trim(&v).to_owned())
                 .filter(|v| !v.is_empty()),
+            paths_not_unicode: false,
             tmpdir: Some(tmpdir(&get)),
         }
     }

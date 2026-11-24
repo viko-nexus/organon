@@ -83,6 +83,9 @@ async fn serve() -> Result<()> {
     {
         ctx.tmpdir = None;
     }
+    ctx.paths_not_unicode = ["HOST_MANIFEST_DIR", "ORGANON_HOME_DIR", "HOME"]
+        .iter()
+        .any(|k| matches!(std::env::var(k), Err(std::env::VarError::NotUnicode(_))));
     let door = front_door::FrontDoor::new(upstream, secret, ctx, origins);
     door.track_original_version();
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
