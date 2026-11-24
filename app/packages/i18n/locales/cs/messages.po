@@ -5090,6 +5090,9 @@ msgstr "Ctrl+kliknutí"
 msgid "Ctrl+Shift+click"
 msgstr "Ctrl+Shift+kliknutí"
 
+msgid "Currency"
+msgstr "Měna"
+
 msgid "Current"
 msgstr "Aktuální"
 
@@ -13229,6 +13232,9 @@ msgstr "Běhy, které nenašly hostitele online"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Spuštění, která v posledních 7 dnech spustila svůj workspace"
+
+msgid "Rupiah per US dollar"
+msgstr "Rupie za americký dolar"
 
 msgid "Same as Switch Workspace"
 msgstr "Stejné jako „Přepnout pracovní prostor“"

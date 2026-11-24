@@ -5090,6 +5090,9 @@ msgstr "Ctrl+clic"
 msgid "Ctrl+Shift+click"
 msgstr "Ctrl+Maj+clic"
 
+msgid "Currency"
+msgstr "Devise"
+
 msgid "Current"
 msgstr "Actuelle"
 
@@ -13229,6 +13232,9 @@ msgstr "Exécutions qui n'ont trouvé aucun hôte en ligne"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Exécutions ayant démarré leur espace de travail au cours des 7 derniers jours"
+
+msgid "Rupiah per US dollar"
+msgstr "Roupies par dollar américain"
 
 msgid "Same as Switch Workspace"
 msgstr "Identique à « Changer d'espace de travail »"

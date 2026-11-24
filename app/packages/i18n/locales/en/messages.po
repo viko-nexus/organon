@@ -5090,6 +5090,9 @@ msgstr "Ctrl+click"
 msgid "Ctrl+Shift+click"
 msgstr "Ctrl+Shift+click"
 
+msgid "Currency"
+msgstr "Currency"
+
 msgid "Current"
 msgstr "Current"
 
@@ -13229,6 +13232,9 @@ msgstr "Runs that found no host online"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Runs that started their workspace in the last 7 days"
+
+msgid "Rupiah per US dollar"
+msgstr "Rupiah per US dollar"
 
 msgid "Same as Switch Workspace"
 msgstr "Same as Switch Workspace"

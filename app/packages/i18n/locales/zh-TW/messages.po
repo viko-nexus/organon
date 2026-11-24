@@ -5090,6 +5090,9 @@ msgstr "Ctrl+點選"
 msgid "Ctrl+Shift+click"
 msgstr "Ctrl+Shift+點選"
 
+msgid "Currency"
+msgstr "貨幣"
+
 msgid "Current"
 msgstr "目前"
 
@@ -13229,6 +13232,9 @@ msgstr "未找到線上主機的執行"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "過去 7 天內啟動了工作區的執行"
+
+msgid "Rupiah per US dollar"
+msgstr "每美元兌換的印尼盾"
 
 msgid "Same as Switch Workspace"
 msgstr "與「切換工作區」相同"

@@ -1,5 +1,7 @@
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { useScrollReset } from "renderer/routes/_authenticated/settings/hooks/useScrollReset";
+import { useSettings } from "renderer/stores/settings";
+import { UsageCurrencySetting } from "./components/UsageCurrencySetting";
 import { UsageRingsToggle } from "./components/UsageRingsToggle";
 import { UsageSectionToggle } from "./components/UsageSectionToggle";
 import { UsageSidebarToggle } from "./components/UsageSidebarToggle";
@@ -11,6 +13,10 @@ export const Route = createFileRoute("/_authenticated/settings/usage")({
 function UsageLayout() {
 	const { pathname } = useLocation();
 	const contentRef = useScrollReset<HTMLDivElement>(pathname);
+	// Costs are formatted outside React state; a new currency redraws the page.
+	const currencyKey = useSettings(
+		(s) => `${s.usageCurrency}:${s.usdToIdr ?? ""}`,
+	);
 
 	return (
 		<div className="flex h-full w-full flex-1 flex-col overflow-hidden">
@@ -18,11 +24,16 @@ function UsageLayout() {
 			<div className="mx-auto flex w-full max-w-5xl shrink-0 flex-wrap items-center justify-between gap-4 px-6 pt-4">
 				<UsageSectionToggle />
 				<div className="flex flex-wrap items-center gap-4">
+					<UsageCurrencySetting />
 					<UsageRingsToggle />
 					<UsageSidebarToggle />
 				</div>
 			</div>
-			<div ref={contentRef} className="min-h-0 flex-1 overflow-y-auto">
+			<div
+				key={currencyKey}
+				ref={contentRef}
+				className="min-h-0 flex-1 overflow-y-auto"
+			>
 				<Outlet />
 			</div>
 		</div>

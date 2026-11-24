@@ -13,6 +13,10 @@ interface Settings {
 	dictationEnabled: boolean;
 	showOrganonAnywhereButton: boolean;
 	showQuotaRings: boolean;
+	/** Costs on the Usage pages: dollars, or rupiah at the owner's own rate. */
+	usageCurrency: "USD" | "IDR";
+	/** Rupiah per dollar; null until the owner enters it. */
+	usdToIdr: number | null;
 }
 
 interface SettingsStore extends Settings {
@@ -29,6 +33,8 @@ export const useSettings = create<SettingsStore>()(
 			dictationEnabled: true,
 			showOrganonAnywhereButton: true,
 			showQuotaRings: true,
+			usageCurrency: "USD",
+			usdToIdr: null,
 			update: (key, value) => set({ [key]: value }),
 		}),
 		{ name: "settings" },

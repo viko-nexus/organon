@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { MAX_BACKFILL_DAYS } from "@organon/trpc/leaderboard-periods";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -36,6 +36,7 @@ import {
 } from "./default-account";
 import { fetchGrokAccounts } from "./grok-quota";
 import { countAgentPrsByDay } from "./history/agent-prs";
+import { buildCwdLabels } from "./history/cwd-labels";
 import { fetchOpencodeAccounts } from "./opencode-quota";
 import { removeClaudeProfile, removeCodexHome } from "./profile-remove";
 import {
@@ -384,6 +385,7 @@ export const usageRouter = router({
 						.select({
 							worktreePath: workspaces.worktreePath,
 							name: workspaces.name,
+							type: workspaces.type,
 							projectId: workspaces.projectId,
 						})
 						.from(workspaces)
@@ -396,33 +398,7 @@ export const usageRouter = router({
 						})
 						.from(projects)
 						.all();
-					const projectNameById = new Map(
-						projectRows.map((row) => [
-							row.id,
-							row.name || basename(row.repoPath),
-						]),
-					);
-					const cwdLabels = [
-						...workspaceRows.map((row) => ({
-							prefix: row.worktreePath,
-							label: row.name || basename(row.worktreePath),
-							kind: "workspace" as const,
-							group: row.projectId
-								? (projectNameById.get(row.projectId) ?? null)
-								: null,
-						})),
-						// A repo checkout groups with its own project so the project
-						// rollup includes work done directly in the main checkout.
-						...projectRows.map((row) => {
-							const label = row.name || basename(row.repoPath);
-							return {
-								prefix: row.repoPath,
-								label,
-								kind: "project" as const,
-								group: label,
-							};
-						}),
-					].filter((label) => label.prefix);
+					const cwdLabels = buildCwdLabels(workspaceRows, projectRows);
 					return { days: input.days, cwdLabels };
 				},
 				options: ({ input }) => ({
