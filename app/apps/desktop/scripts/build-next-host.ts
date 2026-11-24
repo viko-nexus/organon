@@ -43,6 +43,8 @@ function main() {
 	// home folder unless they are remapped (docs/tech/build.md).
 	const env = {
 		...process.env,
+		// rustup's cargo runs rustc from its own folder, which may not be on PATH.
+		PATH: [dirname(command), process.env.PATH].filter(Boolean).join(":"),
 		RUSTFLAGS: [process.env.RUSTFLAGS, `--remap-path-prefix=${home}=/home`]
 			.filter(Boolean)
 			.join(" "),
@@ -56,12 +58,12 @@ function main() {
 		["build", "--release", "-j", "2", "-p", binary],
 		{ cwd: workspaceDir, env, stdio: "inherit" },
 	);
+	// With cargo present a failed build stops the app build: shipping without
+	// the front door would turn it off unnoticed.
 	if (result.status !== 0) {
-		const reason =
-			result.error?.message ?? `cargo exited with ${result.status}`;
-		if (process.env.CI) throw new Error(`[next-host] ${reason}`);
-		console.warn(`[next-host] skipped: ${reason}`);
-		return;
+		throw new Error(
+			`[next-host] ${result.error?.message ?? `cargo exited with ${result.status}`}`,
+		);
 	}
 	mkdirSync(dirname(outfile), { recursive: true });
 	copyFileSync(join(workspaceDir, "target/release", binary), outfile);
