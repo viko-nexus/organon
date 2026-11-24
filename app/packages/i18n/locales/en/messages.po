@@ -416,6 +416,10 @@ msgstr "{0} is not running."
 msgid "{0} is set up on this machine, but not on your account"
 msgstr "{0} is set up on this machine, but not on your account"
 
+#. placeholder {0}: formatQuotaPercent(left)
+msgid "{0} left"
+msgstr "{0} left"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "{0} more. Refine your search"
@@ -871,8 +875,8 @@ msgstr "{label} is set to manual"
 msgid "{label} port"
 msgstr "{label} port"
 
-msgid "{label} quota used: {summary}. Open usage settings"
-msgstr "{label} quota used: {summary}. Open usage settings"
+msgid "{label} quota left: {summary}. Open usage settings"
+msgstr "{label} quota left: {summary}. Open usage settings"
 
 msgid "{label} server"
 msgstr "{label} server"
@@ -882,9 +886,6 @@ msgstr "{label} signs in from its own app or CLI, not from Organon."
 
 msgid "{label} uses SSL"
 msgstr "{label} uses SSL"
-
-msgid "{left}% left"
-msgstr "{left}% left"
 
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# line} other {# lines}}"
@@ -14062,8 +14063,8 @@ msgstr "Show fewer files"
 msgid "Show file tree"
 msgstr "Show file tree"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Show how much quota each model provider has used, at the bottom of the sidebar"
+msgid "Show how much quota each model provider has left, at the bottom of the sidebar"
+msgstr "Show how much quota each model provider has left, at the bottom of the sidebar"
 
 msgid "Show images"
 msgstr "Show images"

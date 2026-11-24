@@ -22,6 +22,15 @@ describe("quotaWindowLengthMs", () => {
 		expect(quotaWindowLengthMs(windowOf("primary", "30d"))).toBe(720 * HOUR);
 		expect(quotaWindowLengthMs(windowOf("other", "Weekly"))).toBe(168 * HOUR);
 		expect(quotaWindowLengthMs(windowOf("other", "Credits"))).toBeNull();
+		expect(
+			quotaWindowLengthMs(windowOf("gemini-5h", "Session — Gemini Models")),
+		).toBe(5 * HOUR);
+		expect(
+			quotaWindowLengthMs(windowOf("3p-5h", "Session — Claude and GPT Models")),
+		).toBe(5 * HOUR);
+		expect(
+			quotaWindowLengthMs(windowOf("extra", "Limit · Opus 4h")),
+		).toBeNull();
 	});
 });
 

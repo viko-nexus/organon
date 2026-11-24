@@ -416,6 +416,10 @@ msgstr "{0} çalışmıyor."
 msgid "{0} is set up on this machine, but not on your account"
 msgstr "{0} bu makinede kurulu, ancak hesabınızda değil"
 
+#. placeholder {0}: formatQuotaPercent(left)
+msgid "{0} left"
+msgstr "{0} kaldı"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "{0} tane daha. Aramanızı daraltın"
@@ -871,8 +875,8 @@ msgstr "{label} artık manuel oturum açma kullanıyor"
 msgid "{label} port"
 msgstr "{label} bağlantı noktası"
 
-msgid "{label} quota used: {summary}. Open usage settings"
-msgstr "{label} kullanılan kota: {summary}. Kullanım ayarlarını aç"
+msgid "{label} quota left: {summary}. Open usage settings"
+msgstr "{label} kalan kota: {summary}. Kullanım ayarlarını aç"
 
 msgid "{label} server"
 msgstr "{label} sunucusu"
@@ -882,9 +886,6 @@ msgstr "{label} kendi uygulaması veya CLI'si üzerinden oturum açar, Organon'd
 
 msgid "{label} uses SSL"
 msgstr "{label} SSL kullanır"
-
-msgid "{left}% left"
-msgstr "%{left} kaldı"
 
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# satır} other {# satır}}"
@@ -14062,8 +14063,8 @@ msgstr "Daha az dosya göster"
 msgid "Show file tree"
 msgstr "Dosya ağacını göster"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Her model sağlayıcısının ne kadar kota kullandığını kenar çubuğunun altında göster"
+msgid "Show how much quota each model provider has left, at the bottom of the sidebar"
+msgstr "Her model sağlayıcısının ne kadar kotası kaldığını kenar çubuğunun altında göster"
 
 msgid "Show images"
 msgstr "Görselleri göster"

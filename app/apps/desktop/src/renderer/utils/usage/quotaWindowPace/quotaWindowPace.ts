@@ -14,12 +14,16 @@ export function quotaWindowLengthMs(window: UsageQuotaWindow): number | null {
 		return 7 * DAY_MS;
 	}
 	if (window.id.startsWith("weekly")) return 7 * DAY_MS;
-	const counted = /(\d+)\s*([hd])\b/i.exec(window.label);
+	// Antigravity names the length in the id ("gemini-5h", "3p-5h"), not the label.
+	const fromId = /(?:^|[-_])(\d+)([hd])$/i.exec(window.id);
+	// A bare count or one in brackets: "30d", "Session (5h)"; never a model
+	// name such as "Opus 4h".
+	const counted =
+		fromId ?? /\((\d+)\s*([hd])\)|^(\d+)\s*([hd])$/i.exec(window.label);
 	if (counted) {
-		const amount = Number(counted[1]);
-		if (amount > 0) {
-			return amount * (counted[2]?.toLowerCase() === "h" ? HOUR_MS : DAY_MS);
-		}
+		const amount = Number(counted[1] ?? counted[3]);
+		const unit = (counted[2] ?? counted[4])?.toLowerCase();
+		if (amount > 0) return amount * (unit === "h" ? HOUR_MS : DAY_MS);
 	}
 	if (/\bweekly\b/i.test(window.label)) return 7 * DAY_MS;
 	if (/\bdaily\b/i.test(window.label)) return DAY_MS;

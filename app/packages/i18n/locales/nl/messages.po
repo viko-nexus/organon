@@ -416,6 +416,10 @@ msgstr "{0} is niet gestart."
 msgid "{0} is set up on this machine, but not on your account"
 msgstr "{0} is ingesteld op deze machine, maar niet op je account"
 
+#. placeholder {0}: formatQuotaPercent(left)
+msgid "{0} left"
+msgstr "{0} over"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "Nog {0}. Verfijn je zoekopdracht"
@@ -871,8 +875,8 @@ msgstr "{label} gebruikt nu handmatig inloggen"
 msgid "{label} port"
 msgstr "{label}-poort"
 
-msgid "{label} quota used: {summary}. Open usage settings"
-msgstr "Gebruikt quotum van {label}: {summary}. Gebruiksinstellingen openen"
+msgid "{label} quota left: {summary}. Open usage settings"
+msgstr "Resterend quotum van {label}: {summary}. Gebruiksinstellingen openen"
 
 msgid "{label} server"
 msgstr "{label}-server"
@@ -882,9 +886,6 @@ msgstr "{label} meldt zich aan in de eigen app of CLI, niet via Organon."
 
 msgid "{label} uses SSL"
 msgstr "{label} gebruikt SSL"
-
-msgid "{left}% left"
-msgstr "{left}% over"
 
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# regel} other {# regels}}"
@@ -14062,8 +14063,8 @@ msgstr "Minder bestanden tonen"
 msgid "Show file tree"
 msgstr "Bestandsboom tonen"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Onder in de zijbalk tonen hoeveel quotum elke modelaanbieder heeft gebruikt"
+msgid "Show how much quota each model provider has left, at the bottom of the sidebar"
+msgstr "Onder in de zijbalk tonen hoeveel quotum elke modelaanbieder nog heeft"
 
 msgid "Show images"
 msgstr "Afbeeldingen tonen"

@@ -13,6 +13,7 @@ import {
 import { QuotaWindowRow } from "renderer/components/QuotaWindowRow";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import {
+	formatQuotaPercent,
 	type QuotaMeterTone,
 	quotaLeftPercent,
 	quotaMeterTone,
@@ -26,7 +27,8 @@ const SINGLE_RING = { size: 30, stroke: 3, iconClassName: "size-3.5" };
 const DOUBLE_RING = { size: 34, stroke: 2.5, iconClassName: "size-3" };
 const RING_SPACING = 4.5;
 
-const WINDOW_ROW_CLASS = "grid-cols-[minmax(0,7rem)_1fr_4.5rem_3.5rem] gap-2.5";
+const WINDOW_ROW_CLASS =
+	"grid-cols-[fit-content(7rem)_minmax(2rem,1fr)_auto_auto] gap-2.5";
 
 // The arc is what is left of the window: full when unused, green while there
 // is room, amber and red as it runs out.
@@ -58,7 +60,10 @@ export function QuotaRing({
 	);
 	const scopedWindows = account.windows.filter(isModelScopedWindow);
 	const summary = rings
-		.map((ring) => `${ring.label} ${ring.usedPercent}%`)
+		.map(
+			(ring) =>
+				`${ring.label} ${formatQuotaPercent(quotaLeftPercent(ring.usedPercent))}`,
+		)
 		.join(", ");
 
 	return (
@@ -67,7 +72,7 @@ export function QuotaRing({
 				<button
 					type="button"
 					aria-label={t({
-						message: `${label} quota used: ${summary}. Open usage settings`,
+						message: `${label} quota left: ${summary}. Open usage settings`,
 					})}
 					onClick={onOpen}
 					className="group relative flex size-9 items-center justify-center rounded-[10px] text-muted-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -90,7 +95,12 @@ export function QuotaRing({
 										cy={center}
 										r={radius}
 										strokeWidth={geometry.stroke}
-										className="stroke-current opacity-15"
+										// Used up: the whole track turns red instead of going blank.
+										className={
+											left === 0
+												? "stroke-red-500 opacity-50"
+												: "stroke-current opacity-15"
+										}
 									/>
 									{left > 0 && (
 										<circle

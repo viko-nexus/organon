@@ -7,6 +7,7 @@ import {
 	formatResetLabel,
 } from "renderer/utils/usage/formatResetIn";
 import {
+	formatQuotaPercent,
 	QUOTA_LEFT_FILL_CLASS,
 	QUOTA_LEFT_TEXT_CLASS,
 	quotaLeftPercent,
@@ -25,11 +26,12 @@ export function QuotaWindowRow({
 	const now = useNow(60_000);
 	const left = quotaLeftPercent(window.usedPercent);
 	const tone = quotaMeterTone(window.usedPercent);
-	const timeLeft = quotaTimeLeftPercent(window, now);
+	const timeLeft = quotaTimeLeftPercent(window, now.getTime());
+	const known = Number.isFinite(left);
 	return (
 		<div
 			className={cn(
-				"grid grid-cols-[minmax(0,9rem)_1fr_4.5rem_4rem] items-center gap-2",
+				"grid grid-cols-[fit-content(9rem)_minmax(2rem,1fr)_auto_auto] items-center gap-2",
 				className,
 			)}
 		>
@@ -37,7 +39,7 @@ export function QuotaWindowRow({
 				{window.label}
 			</span>
 			<div className="relative h-1 w-full rounded-full bg-muted">
-				{left > 0 && (
+				{known && left > 0 && (
 					<div
 						className={cn("h-full rounded-full", QUOTA_LEFT_FILL_CLASS[tone])}
 						style={{ width: `${left}%` }}
@@ -55,14 +57,14 @@ export function QuotaWindowRow({
 			</div>
 			<span
 				className={cn(
-					"text-right text-[11px] font-semibold tabular-nums",
+					"whitespace-nowrap text-right text-[11px] font-semibold tabular-nums",
 					QUOTA_LEFT_TEXT_CLASS[tone],
 				)}
 			>
-				{t({ message: `${left}% left` })}
+				{known ? t({ message: `${formatQuotaPercent(left)} left` }) : ""}
 			</span>
 			<span
-				className="text-right text-[11px] text-muted-foreground tabular-nums"
+				className="whitespace-nowrap text-right text-[11px] text-muted-foreground tabular-nums"
 				title={
 					window.resetsAt ? formatResetLabel(window.resetsAt, now) : undefined
 				}

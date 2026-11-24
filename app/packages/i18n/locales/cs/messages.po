@@ -416,6 +416,10 @@ msgstr "{0} neběží."
 msgid "{0} is set up on this machine, but not on your account"
 msgstr "{0} je nastaven na tomto počítači, ale ne ve vašem účtu"
 
+#. placeholder {0}: formatQuotaPercent(left)
+msgid "{0} left"
+msgstr "Zbývá {0}"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "Ještě {0}. Upřesněte hledání"
@@ -871,8 +875,8 @@ msgstr "{label} nyní používá ruční přihlášení"
 msgid "{label} port"
 msgstr "Port {label}"
 
-msgid "{label} quota used: {summary}. Open usage settings"
-msgstr "Využitá kvóta {label}: {summary}. Otevřít nastavení využití"
+msgid "{label} quota left: {summary}. Open usage settings"
+msgstr "Zbývající kvóta {label}: {summary}. Otevřít nastavení využití"
 
 msgid "{label} server"
 msgstr "Server {label}"
@@ -882,9 +886,6 @@ msgstr "{label} se přihlašuje ve vlastní aplikaci nebo CLI, ne z Organonu."
 
 msgid "{label} uses SSL"
 msgstr "{label} používá SSL"
-
-msgid "{left}% left"
-msgstr "Zbývá {left} %"
 
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# řádek} few {# řádky} many {# řádku} other {# řádků}}"
@@ -14062,8 +14063,8 @@ msgstr "Zobrazit méně souborů"
 msgid "Show file tree"
 msgstr "Zobrazit strom souborů"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Zobrazit dole v postranním panelu, kolik kvóty každý poskytovatel modelů využil"
+msgid "Show how much quota each model provider has left, at the bottom of the sidebar"
+msgstr "Zobrazit dole v postranním panelu, kolik kvóty každému poskytovateli modelů zbývá"
 
 msgid "Show images"
 msgstr "Zobrazit obrázky"

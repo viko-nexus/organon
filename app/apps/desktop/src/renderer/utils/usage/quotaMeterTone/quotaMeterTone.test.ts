@@ -1,5 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { quotaLeftPercent, quotaMeterTone } from "./quotaMeterTone";
+import {
+	formatQuotaPercent,
+	quotaLeftPercent,
+	quotaMeterTone,
+} from "./quotaMeterTone";
 
 describe("quotaLeftPercent", () => {
 	it("is what a window has not used, within 0 and 100", () => {
@@ -14,5 +18,12 @@ describe("quotaLeftPercent", () => {
 		expect(quotaMeterTone(69)).toBe("normal");
 		expect(quotaMeterTone(70)).toBe("warning");
 		expect(quotaMeterTone(90)).toBe("danger");
+	});
+});
+
+describe("formatQuotaPercent", () => {
+	it("rounds a fraction a provider reports", () => {
+		expect(formatQuotaPercent(66.70000076293945)).toBe("67%");
+		expect(formatQuotaPercent(100)).toBe("100%");
 	});
 });

@@ -416,6 +416,10 @@ msgstr "{0} n’est pas démarré."
 msgid "{0} is set up on this machine, but not on your account"
 msgstr "{0} est configuré sur cette machine, mais pas sur votre compte"
 
+#. placeholder {0}: formatQuotaPercent(left)
+msgid "{0} left"
+msgstr "{0} restant"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "{0} de plus. Affinez votre recherche"
@@ -871,8 +875,8 @@ msgstr "{label} est en connexion manuelle"
 msgid "{label} port"
 msgstr "Port {label}"
 
-msgid "{label} quota used: {summary}. Open usage settings"
-msgstr "Quota utilisé de {label} : {summary}. Ouvrir les réglages d’utilisation"
+msgid "{label} quota left: {summary}. Open usage settings"
+msgstr "Quota restant de {label} : {summary}. Ouvrir les réglages d’utilisation"
 
 msgid "{label} server"
 msgstr "Serveur {label}"
@@ -882,9 +886,6 @@ msgstr "{label} se connecte depuis sa propre app ou CLI, pas depuis Organon."
 
 msgid "{label} uses SSL"
 msgstr "{label} utilise SSL"
-
-msgid "{left}% left"
-msgstr "{left} % restant"
 
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# ligne} other {# lignes}}"
@@ -14062,8 +14063,8 @@ msgstr "Afficher moins de fichiers"
 msgid "Show file tree"
 msgstr "Afficher l'arborescence des fichiers"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Afficher en bas de la barre latérale le quota utilisé par chaque fournisseur de modèles"
+msgid "Show how much quota each model provider has left, at the bottom of the sidebar"
+msgstr "Afficher en bas de la barre latérale le quota restant de chaque fournisseur de modèles"
 
 msgid "Show images"
 msgstr "Afficher les images"
