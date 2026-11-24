@@ -1,0 +1,43 @@
+{"path": "attachments.upload", "input": {"json": {"data": {"kind": "base64", "data": "iVBORw0KGgo="}, "mediaType": "image/png", "originalFilename": "shot.png"}}}
+{"path": "attachments.upload", "input": {"json": {"data": {"kind": "base64", "data": "aGVsbG8="}, "mediaType": "text/plain"}}}
+{"path": "attachments.upload", "input": {"json": {"data": {"kind": "base64", "data": "AAEC"}, "mediaType": "application/x-unknown", "originalFilename": "x"}}}
+{"path": "attachments.upload", "input": {"json": {"data": {"kind": "base64", "data": "AAEC"}, "mediaType": " IMAGE/JPEG ; q=1"}}}
+{"path": "attachments.upload", "input": {"json": {"data": {"kind": "base64", "data": "AAEC"}, "mediaType": ""}}}
+{"path": "attachments.upload", "input": {"json": {"data": {"kind": "base64", "data": "AAEC"}, "mediaType": "image/png", "originalFilename": "名前 \"q\" .png"}}}
+{"path": "attachments.upload", "input": {"json": {"data": {"kind": "base64", "data": "aGk"}, "mediaType": "text/plain"}}}
+{"path": "attachments.upload", "input": {"json": {"data": {"kind": "base64", "data": "aG k="}, "mediaType": "text/plain"}}}
+{"path": "attachments.upload", "input": {"json": {"data": {"kind": "base64", "data": "===="}, "mediaType": "text/plain"}}}
+{"path": "attachments.upload", "input": {"json": {"data": {"kind": "base64", "data": "AAEC"}, "mediaType": "image/pñg"}}}
+{"path": "attachments.upload", "input": {"json": {"data": {"kind": "base64", "data": "AAEC"}, "mediaType": "image/png", "originalFilename": 5}}}
+{"path": "attachments.upload", "input": {"json": {"data": {"kind": "base64", "data": ""}, "mediaType": "text/plain"}}}
+{"path": "attachments.upload", "input": {"json": {"data": {"kind": "hex", "data": "00"}, "mediaType": "text/plain"}}}
+{"path": "attachments.upload", "input": {"json": {"data": {"kind": "base64", "data": "AAEC"}}}}
+{"path": "attachments.upload", "input": {"json": {"data": {"kind": "base64", "data": "AAEC"}, "mediaType": "text/plain", "originalFilename": null}, "meta": {"values": {"originalFilename": ["undefined"]}, "v": 1}}}
+{"path": "attachments.upload", "input": {"json": {"data": {"kind": "base64", "data": "AAEC"}, "mediaType": "text/plain", "extra": 1}}}
+{"path": "attachments.read", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-000000000001"}}}
+{"path": "attachments.read", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-000000000002"}}}
+{"path": "attachments.read", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-000000000003"}}}
+{"path": "attachments.read", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-000000000004"}}}
+{"path": "attachments.read", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-000000000005"}}}
+{"path": "attachments.read", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-000000000006"}}}
+{"path": "attachments.read", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-000000000009"}}}
+{"path": "attachments.read", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-00000000000a"}}}
+{"path": "attachments.read", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-00000000000b"}}}
+{"path": "attachments.read", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-00000000000c"}}}
+{"path": "attachments.read", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-00000000000d"}}}
+{"path": "attachments.read", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-00000000000e"}}}
+{"path": "attachments.read", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-0000000000ff"}}}
+{"path": "attachments.read", "input": {"json": {"attachmentId": "A1A1A1A1-0000-4000-8000-000000000001"}}}
+{"path": "attachments.read", "input": {"json": {"attachmentId": "not-a-uuid"}}}
+{"path": "attachments.delete", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-000000000001"}}}
+{"path": "attachments.delete", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-000000000007"}}}
+{"path": "attachments.delete", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-000000000008"}}}
+{"path": "attachments.delete", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-000000000004"}}}
+{"path": "attachments.delete", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-00000000000a"}}}
+{"path": "attachments.delete", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-00000000000b"}}}
+{"path": "attachments.delete", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-00000000000d"}}}
+{"path": "attachments.delete", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-00000000000e"}}}
+{"path": "attachments.delete", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-00000000000c"}}}
+{"path": "attachments.delete", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-000000000009"}}}
+{"path": "attachments.delete", "input": {"json": {"attachmentId": "a1a1a1a1-0000-4000-8000-0000000000ff"}}}
+{"path": "attachments.delete", "input": {"json": {"attachmentId": "not-a-uuid"}}}

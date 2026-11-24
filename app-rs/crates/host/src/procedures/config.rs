@@ -21,7 +21,7 @@ const CONFIG_DIR: &str = ".organon";
 
 /// zod 4.6's `z.string().uuid()`: versions 1 to 8 with the RFC variant, or the nil and max
 /// UUIDs.
-fn is_uuid(id: &str) -> bool {
+pub(super) fn is_uuid(id: &str) -> bool {
     if id == "00000000-0000-0000-0000-000000000000" || id == "ffffffff-ffff-ffff-ffff-ffffffffffff"
     {
         return true;

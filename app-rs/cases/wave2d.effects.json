@@ -1,0 +1,13 @@
+{
+  "db": "${HOST_DB_PATH}",
+  "trees": {
+    "attachments": "${RECORD_HOME}/.organon/host/attachments"
+  },
+  "settleMs": 300,
+  "ignoreEvents": [
+    "port:changed"
+  ],
+  "ignoreTables": [
+    "workspaces"
+  ]
+}
