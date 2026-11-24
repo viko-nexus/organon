@@ -99,7 +99,7 @@ pub async fn list_directory(ctx: Ctx, call: Call) -> Answer {
 
 /// A non-negative whole number in the input, or `Err` for anything else.
 fn optional_count(call: &Call, key: &str) -> Result<Option<u64>, ()> {
-    match call.input_json().and_then(|i| i.get(key)) {
+    match super::input::plain(call)?.as_ref().and_then(|i| i.get(key)) {
         None => Ok(None),
         Some(v) => v.as_u64().map(Some).ok_or(()),
     }
@@ -118,7 +118,10 @@ pub async fn read_file(ctx: Ctx, call: Call) -> Answer {
     ) else {
         return Answer::Original;
     };
-    let as_text = match call.input_json().and_then(|i| i.get("encoding")) {
+    let Ok(input) = super::input::plain(&call) else {
+        return Answer::Original;
+    };
+    let as_text = match input.as_ref().and_then(|i| i.get("encoding")) {
         None => false,
         Some(Value::String(e)) if matches!(e.to_ascii_lowercase().as_str(), "utf8" | "utf-8") => {
             true
@@ -266,7 +269,13 @@ pub async fn browse_host(ctx: Ctx, call: Call) -> Answer {
     let Some(home) = ctx.home.clone() else {
         return Answer::Original;
     };
-    let input = call.input_json().cloned().unwrap_or(json!({}));
+    let Ok(input) = super::input::plain(&call) else {
+        return Answer::Original;
+    };
+    // `z.object(...)`, not optional: no input is zod's refusal.
+    let Some(input) = input else {
+        return Answer::Original;
+    };
     let Some(input) = input.as_object() else {
         return Answer::Original;
     };
@@ -501,9 +510,10 @@ pub async fn resolve_file_reference(ctx: Ctx, call: Call) -> Answer {
     ) else {
         return Answer::Original;
     };
-    let preferred: Vec<String> = match call
-        .input_json()
-        .and_then(|i| i.get("preferredRelativePaths"))
+    let Ok(input) = super::input::plain(&call) else {
+        return Answer::Original;
+    };
+    let preferred: Vec<String> = match input.as_ref().and_then(|i| i.get("preferredRelativePaths"))
     {
         None => Vec::new(),
         Some(Value::Array(items)) => match items

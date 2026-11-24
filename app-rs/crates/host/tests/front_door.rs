@@ -35,6 +35,12 @@ async fn fake_trpc(Path(paths): Path<String>, headers: HeaderMap, request: Reque
         )
             .into_response();
     }
+    if paths.contains("count.me") {
+        let body = axum::body::to_bytes(request.into_body(), 1 << 30)
+            .await
+            .unwrap_or_default();
+        return format!("{} bytes", body.len()).into_response();
+    }
     let body = axum::body::to_bytes(request.into_body(), 1 << 20)
         .await
         .unwrap_or_default();
@@ -87,6 +93,10 @@ async fn front_door() -> String {
 }
 
 async fn front_door_with_version(version: Option<&str>) -> String {
+    front_door_with(version, |_: &str| None).await
+}
+
+async fn front_door_with(version: Option<&str>, env: impl Fn(&str) -> Option<String>) -> String {
     let original = Router::new()
         .route("/trpc/{*paths}", any(fake_trpc))
         .route("/plain", get(|| async { "from the original" }))
@@ -103,7 +113,7 @@ async fn front_door_with_version(version: Option<&str>) -> String {
             }),
         );
     let upstream = spawn(original).await;
-    let ctx = Ctx::from_env(|_: &str| None);
+    let ctx = Ctx::from_env(env);
     if let Some(version) = version {
         ctx.set_original_version(version.to_owned());
     }
@@ -269,4 +279,123 @@ async fn a_batch_that_is_not_json_goes_to_the_original() {
         .expect("body");
     let outcomes = decode_stream(&text).expect("decode");
     assert_eq!(json_of(&outcomes[0])["path"], "health.check");
+}
+
+#[tokio::test]
+async fn a_body_larger_than_rust_reads_reaches_the_original_whole() {
+    let addr = front_door().await;
+    let size = 64 * 1024 * 1024 + 1;
+    let text = reqwest::Client::new()
+        .post(format!("http://{addr}/trpc/health.check,count.me?batch=1"))
+        .header("trpc-accept", "application/jsonl")
+        .header("content-type", "application/json")
+        .bearer_auth("s3cret")
+        .body(vec![b' '; size])
+        .send()
+        .await
+        .expect("send")
+        .text()
+        .await
+        .expect("body");
+    assert_eq!(text, format!("{size} bytes"));
+}
+
+#[tokio::test]
+async fn a_batch_of_mutations_split_between_hosts_goes_to_the_original_whole() {
+    let store = tempfile::tempdir().expect("tempdir");
+    let manifest = store.path().to_string_lossy().into_owned();
+    let addr = front_door_with(Some("9.9.9"), move |key: &str| {
+        (key == "HOST_MANIFEST_DIR").then(|| manifest.clone())
+    })
+    .await;
+    let upload =
+        json!({"json": {"data": {"kind": "base64", "data": "aGk="}, "mediaType": "text/plain"}});
+
+    // Both in Rust: answered here, one after the other.
+    let outcomes = batch(
+        &addr,
+        "attachments.upload,attachments.upload",
+        json!({ "0": upload, "1": upload }),
+    )
+    .await;
+    assert!(json_of(&outcomes[0])["attachmentId"].is_string());
+    assert!(json_of(&outcomes[1])["attachmentId"].is_string());
+
+    // One for the original: the whole batch goes there, in its order.
+    let outcomes = batch(
+        &addr,
+        "attachments.upload,git.status",
+        json!({ "0": upload, "1": {"json": {}} }),
+    )
+    .await;
+    assert_eq!(json_of(&outcomes[0])["path"], "attachments.upload");
+    assert_eq!(json_of(&outcomes[1])["path"], "git.status");
+}
+
+async fn stats_of(addr: &str) -> Value {
+    let text = reqwest::Client::new()
+        .get(format!("http://{addr}/next/stats"))
+        .bearer_auth("s3cret")
+        .send()
+        .await
+        .expect("stats")
+        .text()
+        .await
+        .expect("text");
+    serde_json::from_str(&text).expect("json")
+}
+
+#[tokio::test]
+async fn calls_trpc_refuses_are_the_original_to_refuse() {
+    let store = tempfile::tempdir().expect("tempdir");
+    let manifest = store.path().to_string_lossy().into_owned();
+    let addr = front_door_with(Some("9.9.9"), move |key: &str| {
+        (key == "HOST_MANIFEST_DIR").then(|| manifest.clone())
+    })
+    .await;
+    let client = reqwest::Client::new();
+    let send = |request: reqwest::RequestBuilder| async move {
+        let text = request
+            .header("trpc-accept", "application/jsonl")
+            .header("content-type", "application/json")
+            .bearer_auth("s3cret")
+            .send()
+            .await
+            .expect("send")
+            .text()
+            .await
+            .expect("body");
+        decode_stream(&text).expect("decode")
+    };
+
+    // A mutation by GET.
+    let input = r#"{"0":{"json":{"attachmentId":"a1a1a1a1-0000-4000-8000-000000000001"}}}"#;
+    let outcomes = send(client.get(format!(
+        "http://{addr}/trpc/attachments.delete?batch=1&input={}",
+        percent_encoding::utf8_percent_encode(input, percent_encoding::NON_ALPHANUMERIC)
+    )))
+    .await;
+    assert_eq!(json_of(&outcomes[0])["path"], "attachments.delete");
+
+    // Another method.
+    let outcomes = send(
+        client
+            .put(format!("http://{addr}/trpc/health.check?batch=1"))
+            .body("{}"),
+    )
+    .await;
+    assert_eq!(json_of(&outcomes[0])["path"], "health.check");
+
+    // A stream that is not a batch.
+    let outcomes = send(
+        client
+            .post(format!("http://{addr}/trpc/health.check"))
+            .body("{}"),
+    )
+    .await;
+    assert_eq!(json_of(&outcomes[0])["path"], "health.check");
+
+    let stats = stats_of(&addr).await;
+    assert_eq!(stats["rustCalls"], 0);
+    assert_eq!(stats["originalCalls"], 3);
 }

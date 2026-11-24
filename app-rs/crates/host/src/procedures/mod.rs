@@ -245,6 +245,45 @@ pub async fn settle(procedure: &Procedure, ctx: Ctx, call: Call, caller: Caller)
     Answer::Error(shape, meta)
 }
 
+/// The Rust procedures host-service declares with `.mutation(...)`. tRPC batches mutations
+/// apart from queries (both arrive as POST, the client overrides the method), so one of these
+/// in a batch makes it a batch of mutations, which writes in the order it was sent.
+pub fn is_mutation(path: &str) -> bool {
+    matches!(
+        path,
+        "attachments.upload"
+            | "attachments.delete"
+            | "config.updateConfig"
+            | "config.writeConfigFile"
+            | "filesystem.statPath"
+            | "filesystem.writeFile"
+            | "filesystem.createDirectory"
+            | "filesystem.createUniqueEntry"
+            | "filesystem.removeEmptyDirectory"
+            | "filesystem.removeFileIfUnchanged"
+            | "filesystem.deletePath"
+            | "filesystem.movePath"
+            | "settings.agentConfigs.add"
+            | "settings.agentConfigs.update"
+            | "settings.agentConfigs.restoreDefault"
+            | "settings.agentConfigs.remove"
+            | "settings.agentConfigs.reorder"
+            | "settings.agentConfigs.resetToDefaults"
+            | "settings.branchPrefix.set"
+            | "settings.chatRetention.set"
+            | "settings.claudeInstructions.set"
+            | "settings.claudeInstructions.reset"
+            | "settings.worktreeLocation.set"
+            | "settings.claudeRoles.save"
+            | "settings.claudeRoles.reset"
+            | "settings.roles.create"
+            | "settings.roles.update"
+            | "settings.roles.setProvider"
+            | "settings.roles.runAllOnProvider"
+            | "settings.roles.remove"
+    )
+}
+
 /// The Rust procedure for `path`, if this host answers it.
 pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
     let with_db = ctx.db_path.is_some();

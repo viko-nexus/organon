@@ -46,7 +46,7 @@ async fn worktree(ctx: &Ctx, call: &Call, key: &str) -> Option<String> {
 
 /// An optional string input: `Ok(None)` when absent, `Err` for any other type.
 fn optional_string(call: &Call, key: &str) -> Result<Option<String>, ()> {
-    match call.input_json().and_then(|i| i.get(key)) {
+    match super::input::plain(call)?.as_ref().and_then(|i| i.get(key)) {
         None => Ok(None),
         Some(Value::String(s)) => Ok(Some(s.clone())),
         Some(_) => Err(()),
@@ -626,7 +626,8 @@ pub async fn get_diff(ctx: Ctx, call: Call) -> Answer {
 
 /// A string array input of at most `max` items, all safe relative paths; `Err` otherwise.
 fn path_list(call: &Call, key: &str, min: usize, max: usize) -> Result<Option<Vec<String>>, ()> {
-    let Some(value) = call.input_json().and_then(|i| i.get(key)) else {
+    let input = super::input::plain(call)?;
+    let Some(value) = input.as_ref().and_then(|i| i.get(key)) else {
         return if min == 0 { Ok(None) } else { Err(()) };
     };
     let items = value.as_array().ok_or(())?;
@@ -692,7 +693,10 @@ pub async fn read_diff_side_file(ctx: Ctx, call: Call) -> Answer {
     ) else {
         return Answer::Original;
     };
-    let max_bytes = match call.input_json().and_then(|i| i.get("maxBytes")) {
+    let Ok(input) = super::input::plain(&call) else {
+        return Answer::Original;
+    };
+    let max_bytes = match input.as_ref().and_then(|i| i.get("maxBytes")) {
         None => DIFF_SIDE_FILE_MAX_BYTES,
         Some(v) => match v.as_u64() {
             Some(n) if (1..=DIFF_SIDE_FILE_MAX_BYTES).contains(&n) => n,
