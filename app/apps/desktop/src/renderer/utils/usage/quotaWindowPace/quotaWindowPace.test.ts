@@ -5,7 +5,7 @@ import { quotaTimeLeftPercent, quotaWindowLengthMs } from "./quotaWindowPace";
 const HOUR = 60 * 60 * 1000;
 
 function windowOf(id: string, label: string, resetsAt?: string) {
-	return { id, label, usedPercent: 0, resetsAt } as UsageQuotaWindow;
+	return { id, label, usedPercent: 0, resetsAt } as unknown as UsageQuotaWindow;
 }
 
 describe("quotaWindowLengthMs", () => {
