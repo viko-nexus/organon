@@ -83,7 +83,11 @@ pub(super) fn find_workspace(conn: &Connection, id: &str) -> rusqlite::Result<Op
 }
 
 pub(super) fn input_string(call: &Call, key: &str) -> Option<String> {
-    call.input_json()?.get(key)?.as_str().map(str::to_owned)
+    super::input::plain(call)
+        .ok()??
+        .get(key)?
+        .as_str()
+        .map(str::to_owned)
 }
 
 pub(super) fn text<'a>(row: &'a Row, key: &str) -> Option<&'a str> {
@@ -173,7 +177,10 @@ fn utf16_cmp(a: &str, b: &str) -> std::cmp::Ordering {
 }
 
 pub async fn list(ctx: Ctx, call: Call, caller: Caller) -> Answer {
-    let include_archived = match call.input_json() {
+    let Ok(input) = super::input::plain(&call) else {
+        return Answer::Original;
+    };
+    let include_archived = match &input {
         None => false,
         Some(Value::Object(input)) => match input.get("includeArchived") {
             None => false,

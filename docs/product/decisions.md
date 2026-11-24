@@ -1273,3 +1273,18 @@ The owner approved the wave 2 plan and its three open points ("setuju semua").
   calls wait for waves 3 to 6.
 - **Evidence:** the survey and the harness in
   [host-port-plan.md](../app-rs/host-port-plan.md#wave-2-local-writes).
+
+## D-60 · 2026-11-24 · Organon runs on the Rust front door, on by default
+
+The owner chose the three options recommended for Milestone A ("Aktif + saklar file", "Ya, lewat
+front door", "3 hari kerja").
+
+- **On by default.** After the install, the desktop starts the front door in front of
+  host-service. Creating `~/.organon/next-front-door-off` and restarting Organon turns it off. It
+  also falls back to host-service alone when the binary is missing or its health check fails.
+- **The CLI goes through it.** host-service writes the front door's address in its manifest,
+  so `organon` takes the same path as the desktop.
+- **Trial:** three working days of real work. It passes with no 5xx or panic from the front
+  door, no freeze, the expected fallback rate, and memory measured.
+- **Evidence and steps:** [milestone-a.md](../app-rs/milestone-a.md).
+

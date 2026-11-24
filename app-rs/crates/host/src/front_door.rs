@@ -167,12 +167,91 @@ fn forwardable(name: &HeaderName) -> bool {
     name != header::HOST && name != header::CONTENT_LENGTH && !HOP_BY_HOP.contains(&name.as_str())
 }
 
+/// How much of a `/trpc/` body Rust reads to split a batch. The original has no limit, so a
+/// larger body goes to it as it arrives.
+const BATCH_BODY_LIMIT: usize = 64 * 1024 * 1024;
+
+/// A request body read up to `limit`, or the whole body again, as a stream, when it is larger.
+enum Read {
+    Whole(Bytes),
+    TooLarge(reqwest::Body),
+}
+
+async fn read_body(body: Body, limit: usize) -> Result<Read, axum::Error> {
+    let mut stream = body.into_data_stream();
+    let mut chunks: Vec<Bytes> = Vec::new();
+    let mut size = 0;
+    while let Some(chunk) = stream.next().await {
+        let chunk = chunk?;
+        size += chunk.len();
+        chunks.push(chunk);
+        if size > limit {
+            let read = futures_util::stream::iter(chunks.into_iter().map(Ok::<_, axum::Error>));
+            return Ok(Read::TooLarge(reqwest::Body::wrap_stream(
+                read.chain(stream),
+            )));
+        }
+    }
+    Ok(Read::Whole(chunks.concat().into()))
+}
+
+/// What one call of a batch needs to answer into the shared stream.
+struct Turn {
+    door: Arc<FrontDoor>,
+    tx: mpsc::UnboundedSender<Bytes>,
+    ids: Arc<Mutex<ChunkIds>>,
+    headers: HeaderMap,
+    caller: Caller,
+}
+
+impl Turn {
+    /// Answers one call in Rust, or hands it to the original, and waits until it is written.
+    async fn answer(&self, index: usize, call: Call, procedure: procedures::Procedure) {
+        let path = call.path.clone();
+        // A panic in a procedure must still settle its call.
+        let answer = procedures::settle(
+            &procedure,
+            self.door.ctx.clone(),
+            call.clone(),
+            self.caller.clone(),
+        )
+        .await;
+        let lines = match answer {
+            Answer::Value(output) => match self.ids.lock() {
+                Ok(mut ids) => trpc::result_lines(index, &output, &mut ids),
+                Err(_) => vec![trpc::error_line(
+                    index,
+                    &trpc::internal_error(&path, "chunk ids poisoned"),
+                    &BTreeMap::new(),
+                )],
+            },
+            Answer::Error(shape, meta) => vec![trpc::error_line(index, &shape, &meta)],
+            Answer::Original => {
+                self.door.rust_calls.fetch_sub(1, Ordering::Relaxed);
+                self.door.original_calls.fetch_add(1, Ordering::Relaxed);
+                forward_calls(
+                    &self.door,
+                    &self.headers,
+                    vec![(index, call)],
+                    &self.tx,
+                    &self.ids,
+                )
+                .await;
+                return;
+            }
+        };
+        for line in lines {
+            let _ = self.tx.send(Bytes::from(line));
+        }
+    }
+}
+
 async fn proxy_http(
     door: &FrontDoor,
     method: Method,
     path_and_query: &str,
     headers: &HeaderMap,
-    body: Bytes,
+    body: impl Into<reqwest::Body>,
 ) -> Response {
     let url = format!("{}{}", door.upstream, path_and_query);
     let mut request = door.client.request(method, url).body(body);
@@ -206,14 +285,18 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         return fallback(State(door), request).await;
     }
     let (parts, body) = request.into_parts();
-    let Ok(body) = axum::body::to_bytes(body, 64 * 1024 * 1024).await else {
-        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
-    };
     let path_and_query = parts
         .uri
         .path_and_query()
         .map_or("/", |p| p.as_str())
         .to_owned();
+    let body = match read_body(body, BATCH_BODY_LIMIT).await {
+        Ok(Read::Whole(body)) => body,
+        Ok(Read::TooLarge(body)) => {
+            return proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await;
+        }
+        Err(_) => return StatusCode::BAD_REQUEST.into_response(),
+    };
     let wants_stream = parts
         .headers
         .get("trpc-accept")
@@ -258,7 +341,14 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
             procedures::lookup(&call.path, &door.ctx).filter(|p| !p.protected || authenticated)
         })
         .collect();
-    let here = answered_here.iter().filter(|p| p.is_some()).count() as u64;
+    let mut here = answered_here.iter().filter(|p| p.is_some()).count() as u64;
+    // A batch of mutations writes in the order it was sent. Split between two hosts that order
+    // is lost, so such a batch goes to the original whole; one Rust answers runs its calls one
+    // after another.
+    let in_order = calls.len() > 1 && calls.iter().any(|c| procedures::is_mutation(&c.path));
+    if in_order && here < calls.len() as u64 {
+        here = 0;
+    }
     door.rust_calls.fetch_add(here, Ordering::Relaxed);
     door.original_calls
         .fetch_add(calls.len() as u64 - here, Ordering::Relaxed);
@@ -271,41 +361,36 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     let _ = tx.send(Bytes::from(trpc::head_line(calls.len())));
 
     let mut elsewhere: Vec<(usize, Call)> = Vec::new();
+    let mut in_sequence: Vec<(usize, Call, procedures::Procedure)> = Vec::new();
     for (index, (call, procedure)) in calls.into_iter().zip(answered_here).enumerate() {
         match procedure {
+            Some(procedure) if in_order => in_sequence.push((index, call, procedure)),
             Some(procedure) => {
-                let (door, tx, ids) = (door.clone(), tx.clone(), ids.clone());
-                let (headers, caller) = (parts.headers.clone(), caller.clone());
-                tokio::spawn(async move {
-                    let path = call.path.clone();
-                    // A panic in a procedure must still settle its call.
-                    let answer =
-                        procedures::settle(&procedure, door.ctx.clone(), call.clone(), caller)
-                            .await;
-                    let lines = match answer {
-                        Answer::Value(output) => match ids.lock() {
-                            Ok(mut ids) => trpc::result_lines(index, &output, &mut ids),
-                            Err(_) => vec![trpc::error_line(
-                                index,
-                                &trpc::internal_error(&path, "chunk ids poisoned"),
-                                &BTreeMap::new(),
-                            )],
-                        },
-                        Answer::Error(shape, meta) => vec![trpc::error_line(index, &shape, &meta)],
-                        Answer::Original => {
-                            door.rust_calls.fetch_sub(1, Ordering::Relaxed);
-                            door.original_calls.fetch_add(1, Ordering::Relaxed);
-                            forward_calls(&door, &headers, vec![(index, call)], &tx, &ids).await;
-                            return;
-                        }
-                    };
-                    for line in lines {
-                        let _ = tx.send(Bytes::from(line));
-                    }
-                });
+                let turn = Turn {
+                    door: door.clone(),
+                    tx: tx.clone(),
+                    ids: ids.clone(),
+                    headers: parts.headers.clone(),
+                    caller: caller.clone(),
+                };
+                tokio::spawn(async move { turn.answer(index, call, procedure).await });
             }
             None => elsewhere.push((index, call)),
         }
+    }
+    if !in_sequence.is_empty() {
+        let turn = Turn {
+            door: door.clone(),
+            tx: tx.clone(),
+            ids: ids.clone(),
+            headers: parts.headers.clone(),
+            caller: caller.clone(),
+        };
+        tokio::spawn(async move {
+            for (index, call, procedure) in in_sequence {
+                turn.answer(index, call, procedure).await;
+            }
+        });
     }
     if !elsewhere.is_empty() {
         let (door, tx, ids, headers) =
@@ -452,9 +537,7 @@ async fn fallback(State(door): State<Arc<FrontDoor>>, request: Request) -> Respo
             Err(rejection) => rejection.into_response(),
         };
     }
-    let Ok(body) = axum::body::to_bytes(body, 64 * 1024 * 1024).await else {
-        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
-    };
+    let body = reqwest::Body::wrap_stream(body.into_data_stream());
     proxy_http(&door, parts.method, &path_and_query, &parts.headers, body).await
 }
 

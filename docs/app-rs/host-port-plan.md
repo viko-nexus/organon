@@ -551,7 +551,8 @@ What shapes the port:
   - `branchPrefix.get` reads both columns in one statement, as the original does;
   - a stored value better-sqlite3 hands over differently goes to the original: a BLOB (a
     `Buffer`), a REAL that is not finite, an INTEGER past 2^53.
-- **Before the front door answers for Organon** (not today; it only runs in replays):
+- **Before the front door answers for Organon** (not today; it only runs in replays). Each is
+  tracked in [milestone-a.md](milestone-a.md#a0-risks-before-going-live):
   - start it with the original's `HOME` and `ORGANON_HOME_DIR`. `worktreeLocation` builds its
     paths from them, and nothing checks that the two hosts match;
   - make the original's first-run insert in `getHostWorktreeBaseDir` tolerate a row that

@@ -11,6 +11,7 @@ host-service in Rust, is done; nothing else is built.
 |---|---|
 | [analysis.md](analysis.md) | What the code is made of, measured with rust-anything, and which features are safe in Rust, need a spike, or have no equivalent in WebKit. |
 | [host-port-plan.md](host-port-plan.md) | How host-service moves to Rust behind a front door, wave by wave, each wave proved by recording the original and replaying against Rust. Wave 0 is done. |
+| [milestone-a.md](milestone-a.md) | Organon running on the Rust front door: the risks closed before going live, the launcher, and a three-day trial. |
 | [spike-host-service.md](spike-host-service.md) | The first spike: workspaces, refs, watchers and events in Rust, measured beside Organon's host-service (about 4.4 MB against 195 to 267 MB, for a slice of the work). |
 | [browser-engine.md](browser-engine.md) | How Chromium stays inside the app with the browser pane, agent control and extensions: Tauri, CEF and Electron compared. Recommends a thin Electron shell with a Rust core. |
 

@@ -123,15 +123,16 @@ impl PathFilter {
     }
 }
 
-fn optional<'a>(call: &'a Call, key: &str) -> Option<&'a Value> {
-    call.input_json().and_then(|i| i.get(key))
+/// A key of the input: `Ok(None)` when absent, `Err` when the meta is the original's to read.
+fn optional(call: &Call, key: &str) -> Result<Option<Value>, ()> {
+    Ok(super::input::plain(call)?.and_then(|mut i| i.as_object_mut()?.remove(key)))
 }
 
 /// An optional input of one JSON type: `Ok(None)` when absent, `Err` for another type.
 fn optional_str(call: &Call, key: &str) -> Result<Option<String>, ()> {
-    match optional(call, key) {
+    match optional(call, key)? {
         None => Ok(None),
-        Some(Value::String(s)) => Ok(Some(s.clone())),
+        Some(Value::String(s)) => Ok(Some(s)),
         Some(_) => Err(()),
     }
 }
@@ -148,7 +149,7 @@ fn safe_limit(limit: Option<f64>) -> usize {
 
 /// An optional number input: `Ok(None)` when absent, `Err` for anything but a JSON number.
 fn optional_number(call: &Call, key: &str) -> Result<Option<f64>, ()> {
-    match optional(call, key) {
+    match optional(call, key)? {
         None => Ok(None),
         Some(v) => v.as_f64().map(Some).ok_or(()),
     }
@@ -156,9 +157,9 @@ fn optional_number(call: &Call, key: &str) -> Result<Option<f64>, ()> {
 
 /// An optional boolean input, `default` when absent.
 fn optional_bool(call: &Call, key: &str, default: bool) -> Result<bool, ()> {
-    match optional(call, key) {
+    match optional(call, key)? {
         None => Ok(default),
-        Some(Value::Bool(b)) => Ok(*b),
+        Some(Value::Bool(b)) => Ok(b),
         Some(_) => Err(()),
     }
 }
@@ -193,8 +194,9 @@ pub async fn search_files(ctx: Ctx, call: Call) -> Answer {
         return Answer::Original;
     };
     let Some(query) = optional(&call, "query")
-        .and_then(Value::as_str)
-        .map(str::to_owned)
+        .ok()
+        .flatten()
+        .and_then(|v| v.as_str().map(str::to_owned))
     else {
         return Answer::Original;
     };
@@ -565,11 +567,13 @@ pub async fn search_content(ctx: Ctx, call: Call) -> Answer {
     };
     let (Some(workspace), Some(query)) = (
         optional(&call, "workspaceId")
-            .and_then(Value::as_str)
-            .map(str::to_owned),
+            .ok()
+            .flatten()
+            .and_then(|v| v.as_str().map(str::to_owned)),
         optional(&call, "query")
-            .and_then(Value::as_str)
-            .map(str::to_owned),
+            .ok()
+            .flatten()
+            .and_then(|v| v.as_str().map(str::to_owned)),
     ) else {
         return Answer::Original;
     };
