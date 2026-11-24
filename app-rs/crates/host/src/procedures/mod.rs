@@ -5,6 +5,7 @@
 //! errors included, is what the client gets.
 
 mod agent_configs;
+mod attachments;
 mod claude_roles;
 mod config;
 mod filesystem;
@@ -47,6 +48,8 @@ pub struct Ctx {
     organon_home_dir: Option<String>,
     /// `CLAUDE_CONFIG_DIR`, trimmed; `claudeConfigDir()` falls back to `$HOME/.claude`.
     claude_config_dir: Option<String>,
+    /// `HOST_MANIFEST_DIR`, trimmed: the org's host folder, where attachments are kept.
+    host_manifest_dir: Option<String>,
     /// `os.tmpdir()`, where workspace-fs keeps the path locks both hosts share; `None` when it
     /// cannot be the original's (an environment value that is not UTF-8).
     pub tmpdir: Option<String>,
@@ -75,6 +78,9 @@ impl Ctx {
             claude_config_dir: get("CLAUDE_CONFIG_DIR")
                 .map(|v| crate::js::trim(&v).to_owned())
                 .filter(|v| !v.is_empty()),
+            host_manifest_dir: get("HOST_MANIFEST_DIR")
+                .map(|v| crate::js::trim(&v).to_owned())
+                .filter(|v| !v.is_empty()),
             tmpdir: Some(tmpdir(&get)),
         }
     }
@@ -86,6 +92,11 @@ impl Ctx {
                 .as_deref()
                 .map(|home| crate::node_path::join(&[home, ".claude"]))
         })
+    }
+
+    /// `HOST_MANIFEST_DIR`, trimmed, when it is set.
+    pub fn host_manifest_dir(&self) -> Option<String> {
+        self.host_manifest_dir.clone()
     }
 
     /// `resolveAppHomeDir()` (agent-setup/paths.ts): `ORGANON_HOME_DIR`, else `$HOME/.organon`.
@@ -412,6 +423,21 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(fs_write::move_path(ctx, call)),
+        }),
+        "attachments.upload" if attachments::root(ctx).is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(attachments::upload(ctx, call)),
+        }),
+        "attachments.read" if attachments::root(ctx).is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(attachments::read(ctx, call)),
+        }),
+        "attachments.delete" if attachments::root(ctx).is_some() => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(attachments::delete(ctx, call)),
         }),
         "settings.agentConfigs.list" if with_db => Some(Procedure {
             protected: true,

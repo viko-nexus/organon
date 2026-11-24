@@ -8,6 +8,7 @@
 #   tag folders and one archived workspace, so the cases reach those paths;
 # - builds a filesystem fixture: odd names for sorting, invalid UTF-8, binary data, symlinks;
 # - adds a workspace whose root is a write fixture, with a folder outside it (wave 2c);
+# - fills the attachment store with entries good and broken (wave 2d);
 # - writes a random secret, and marks the folder as a scratch folder for the write harness.
 # Nothing outside <scratch-dir> is written. Run run-original-host.sh next.
 set -euo pipefail
@@ -109,6 +110,57 @@ ln -s missing "$W/dangling-in"; ln -s "$O/missing" "$W/dangling-out"
 A_REVISION="$(stat -f %m "$W/a.txt")000:5"
 sqlite3 "$S/data/host.db" "insert into workspaces (id, project_id, worktree_path, branch, name, created_at)
   values ('$WRITE_WORKSPACE_ID', null, '$W', 'main', 'write fixture', 1789000000000);"
+
+# The attachment store for wave 2d (HOST_MANIFEST_DIR=$S/home/.organon/host): entries whose
+# metadata is fine, odd (key order, no lastUsedAt), too large, broken or not an object, a
+# missing file, file-id index entries that do and do not name their attachment, and folders
+# that are a file or a symlink.
+T="$S/home/.organon/host/attachments"
+rm -rf "$T"; mkdir -p "$T/.by-file-id"
+A=a1a1a1a1-0000-4000-8000-0000000000
+# The host sweeps the store when it starts: an entry unused for 30 days is removed, one with no
+# lastUsedAt is stamped. A recent time keeps the entries that need to stay as they are.
+RECENT=$(( $(date +%s) * 1000 - 86400000 ))
+meta() { mkdir -p "$T/$1"; cat > "$T/$1/metadata.json"; }
+meta ${A}01 <<JSON
+{
+  "attachmentId": "${A}01",
+  "mediaType": "image/png",
+  "sizeBytes": 3,
+  "createdAt": 1700000000000,
+  "lastUsedAt": ${RECENT},
+  "fileId": "f1f1f1f1-0000-4000-8000-000000000001"
+}
+JSON
+printf 'PNG' > "$T/${A}01/${A}01.png"
+printf '%s' "${A}01" > "$T/.by-file-id/f1f1f1f1-0000-4000-8000-000000000001"
+meta ${A}02 <<JSON
+{"b": 1, "2": "two", "attachmentId": "${A}02", "mediaType": " IMAGE/PNG ; q=1", "sizeBytes": 3, "extra": {"9": true, "a": [1.0, 1e21, -0, 12345678901234567890]}, "originalFilename": "h\u00e9llo \u2028 \"q\" \u001f.png"}
+JSON
+printf 'abc' > "$T/${A}02/${A}02.png"
+meta ${A}03 <<JSON
+{"attachmentId": "${A}03", "mediaType": "text/plain", "sizeBytes": 26214401, "lastUsedAt": ${RECENT}}
+JSON
+printf 'big' > "$T/${A}03/${A}03.txt"
+printf '{oops' | meta ${A}04
+printf '{"attachmentId": "%s", "mediaType": "image/png", "sizeBytes": 3}' "${A}05" | meta ${A}05
+printf '{"attachmentId": "%s", "mediaType": "application/x-unknown", "sizeBytes": 1}' "${A}06" | meta ${A}06
+printf 'x' > "$T/${A}06/${A}06.bin"
+printf '{"attachmentId": "%s", "mediaType": "image/png", "sizeBytes": 3, "fileId": "f7f7f7f7-0000-4000-8000-000000000007"}' "${A}07" | meta ${A}07
+printf 'PNG' > "$T/${A}07/${A}07.png"
+printf '%s' "${A}01" > "$T/.by-file-id/f7f7f7f7-0000-4000-8000-000000000007"
+printf '{"attachmentId": "%s", "mediaType": "image/png", "sizeBytes": 3, "fileId": 5}' "${A}08" | meta ${A}08
+printf 'PNG' > "$T/${A}08/${A}08.png"
+printf '{"attachmentId": "%s", "mediaType": "image/png", "sizeBytes": 3, "__proto__": {"x": 1}}' "${A}09" | meta ${A}09
+printf 'PNG' > "$T/${A}09/${A}09.png"
+printf 'null' | meta ${A}0a
+printf 'a file, not a folder' > "$T/${A}0b"
+meta ${A}0c <<'JSON'
+{"mediaType": "image/png", "sizeBytes": 3, "originalFilename": "\ud800"}
+JSON
+printf 'PNG' > "$T/${A}0c/${A}0c.png"
+ln -s "${A}01" "$T/${A}0d"
+printf '"just text"' | meta ${A}0e
 
 GIT_ENV=$("$(dirname "$0")/make-git-fixture.sh" "$S")
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.

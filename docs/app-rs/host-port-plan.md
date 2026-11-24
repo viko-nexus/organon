@@ -799,3 +799,61 @@ What shapes the port:
     a bug of Organon's own, left for a separate fix;
   - a `TMPDIR` that is relative, or that is not UTF-8, makes Rust hand back the calls that need
     the lock: the original's folder cannot be known for sure then.
+
+### 2d: attachments
+
+- **Ported** ([attachments.rs](../../app-rs/crates/host/src/procedures/attachments.rs)):
+  `attachments.upload`, `read` and `delete`, with the store of `storage.ts`. The store root is
+  `HOST_MANIFEST_DIR/attachments`, or the app folder's `host/standalone/attachments`. It holds
+  one folder per attachment with its bytes (`<id>.<extension>`, mode 600), a `metadata.json`
+  written last, and the `.by-file-id` index.
+- **Media types.** The extension comes from mime-types' table.
+  [mime_extensions.json](../../app-rs/crates/host/src/procedures/mime_extensions.json) is
+  written by [mime-extensions.ts](../../app-rs/scripts/mime-extensions.ts) from the version
+  host-service resolves (mime-types 3.0.2, mime-db 1.54.0, 1,015 types). Run it again when
+  either changes. A type with no extension becomes `application/octet-stream`, as in
+  `mediaTypeOf`.
+- **`read` stamps `lastUsedAt`** in the metadata before it returns the bytes
+  (`handOutAttachment`). Rust keeps the parsed metadata's key order, JavaScript's included
+  (integer keys first), and writes it back with `JSON.stringify(_, null, 2)`.
+- **Left to the original:**
+  - every error, and each check that ends in one: an unknown or not-ASCII media type, base64
+    that is not canonical, an attachment that is missing, too large or has metadata that is
+    broken or not an object;
+  - metadata `JSON.parse` might read differently from serde: bytes that are not UTF-8, a lone
+    surrogate escape, a number out of range, a `__proto__` key;
+  - a `fileId` that is truthy but not a string, which makes the original throw;
+  - `importFromCloud`, `materializeIntoWorkspace` (both call the cloud) and the daily sweep.
+- **When a write fails halfway:**
+  - an upload that fails after its folder exists removes the folder again, then hands back.
+    A folder without metadata is invisible to `read`, and the sweep skips it forever;
+  - a `read` whose file cannot be read after the stamp hands back. The original stamps again
+    and gives its error;
+  - a `delete` whose folder cannot be removed after the index entry went hands back. The
+    original then finds no index entry and gives the same error.
+- **Before the front door answers for Organon:** the daily sweep stays in the original, and it
+  relies on one JavaScript thread running from the metadata read to the rename. A Rust `read`
+  can stamp an attachment in that window. The sweep then removes an attachment that was just
+  used. The original alone would answer `NOT_FOUND` a moment later instead. The window is one
+  synchronous block, once a day, and only for attachments unused for 30 days.
+- **The file-id index** is unlinked when it names the id the *metadata* holds, not the one asked
+  for: deleting a folder reached through a symlink unlinks its target's index entry, as the
+  original does. The replay found this.
+- **The fixture.** prepare-recording.sh fills the store with 14 entries:
+  - a plain one with a file-id index entry;
+  - metadata in odd key order with odd numbers;
+  - one over the size limit;
+  - broken JSON, `null`, a string, a lone surrogate, a `__proto__` key;
+  - a missing file, an unknown media type, a numeric `fileId`, an index entry naming another
+    attachment;
+  - a folder that is a file, and one that is a symlink.
+
+  The host sweeps the store when it starts. Entries that must stay get a recent `lastUsedAt`;
+  the others are stamped by that sweep. So "no `lastUsedAt` yet" is covered by a unit test
+  against Node's output instead (`a_stamp_keeps_javascripts_key_order_and_numbers`).
+- **Results.** [wave2d.calls.jsonl](../../app-rs/cases/wave2d.calls.jsonl), 43 calls:
+  - 43 of 43 against the original and against the front door;
+  - Rust answered 19. The other 24 are errors (zod, not found, too large, unsupported type,
+    the original's `TypeError`s) and the cases listed above as the original's.
+
+  Every wave recorded fresh: 621 of 621 against both hosts; Rust answered 428 of them.
