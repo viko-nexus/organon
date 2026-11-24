@@ -180,30 +180,35 @@ export function adoptRoleKeys(
 	const plans = planRoleKeyAdoption(rows);
 	if (plans.length === 0) return rows;
 	const now = Date.now();
-	db.transaction((tx) => {
-		const roles = tx.select().from(hostRoles).all();
-		const known = new Set(roles.map((role) => role.key));
-		let nextOrder =
-			roles.length === 0
-				? 0
-				: Math.max(...roles.map((role) => role.displayOrder)) + 1;
-		for (const plan of plans) {
-			if (!known.has(plan.key)) {
-				tx.insert(hostRoles)
-					.values({
-						key: plan.key,
-						label: plan.label,
-						displayOrder: nextOrder++,
-					})
+	// Immediate: a deferred transaction that reads and then writes fails with
+	// SQLITE_BUSY_SNAPSHOT when another process commits in between.
+	db.transaction(
+		(tx) => {
+			const roles = tx.select().from(hostRoles).all();
+			const known = new Set(roles.map((role) => role.key));
+			let nextOrder =
+				roles.length === 0
+					? 0
+					: Math.max(...roles.map((role) => role.displayOrder)) + 1;
+			for (const plan of plans) {
+				if (!known.has(plan.key)) {
+					tx.insert(hostRoles)
+						.values({
+							key: plan.key,
+							label: plan.label,
+							displayOrder: nextOrder++,
+						})
+						.run();
+					known.add(plan.key);
+				}
+				tx.update(hostAgentConfigs)
+					.set({ roleKey: plan.key, updatedAt: now })
+					.where(eq(hostAgentConfigs.id, plan.id))
 					.run();
-				known.add(plan.key);
 			}
-			tx.update(hostAgentConfigs)
-				.set({ roleKey: plan.key, updatedAt: now })
-				.where(eq(hostAgentConfigs.id, plan.id))
-				.run();
-		}
-	});
+		},
+		{ behavior: "immediate" },
+	);
 	return listOrdered(db);
 }
 
@@ -419,11 +424,6 @@ export const agentConfigsRouter = router({
 	 * `presetId` values are allowed — each row gets a fresh `id`.
 	 */
 	add: protectedProcedure.input(addInputSchema).mutation(({ ctx, input }) => {
-		const existing = listOrdered(ctx.db);
-		const nextOrder =
-			existing.length === 0
-				? 0
-				: Math.max(...existing.map((row) => row.displayOrder)) + 1;
 		const parent = input.parentId ? getRow(ctx.db, input.parentId) : undefined;
 		if (input.parentId && (!parent || parent.parentId)) {
 			throw new TRPCError({
@@ -432,28 +432,42 @@ export const agentConfigsRouter = router({
 			});
 		}
 		const id = randomUUID();
-		ctx.db
-			.insert(hostAgentConfigs)
-			.values({
-				id,
-				// A role takes its provider's preset, so account env, hooks and
-				// session lookups treat it as that provider.
-				presetId: parent ? parent.presetId : (input.presetId ?? "custom"),
-				iconId: input.iconId ?? null,
-				label: input.label,
-				command: parent ? parent.command : input.command,
-				argsJson: JSON.stringify(input.args),
-				promptTransport: parent
-					? parent.promptTransport
-					: input.promptTransport,
-				promptArgsJson: JSON.stringify(input.promptArgs),
-				resumeArgsJson: JSON.stringify(input.resumeArgs),
-				forkArgsJson: JSON.stringify(input.forkArgs),
-				envJson: JSON.stringify(input.env),
-				parentId: parent ? parent.id : null,
-				displayOrder: nextOrder,
-			})
-			.run();
+		// The highest order and the insert hold the write lock together: another
+		// process (the Rust front door) adds agents too.
+		ctx.db.transaction(
+			(tx) => {
+				const orders = tx
+					.select({ displayOrder: hostAgentConfigs.displayOrder })
+					.from(hostAgentConfigs)
+					.all();
+				const nextOrder =
+					orders.length === 0
+						? 0
+						: Math.max(...orders.map((row) => row.displayOrder)) + 1;
+				tx.insert(hostAgentConfigs)
+					.values({
+						id,
+						// A role takes its provider's preset, so account env, hooks and
+						// session lookups treat it as that provider.
+						presetId: parent ? parent.presetId : (input.presetId ?? "custom"),
+						iconId: input.iconId ?? null,
+						label: input.label,
+						command: parent ? parent.command : input.command,
+						argsJson: JSON.stringify(input.args),
+						promptTransport: parent
+							? parent.promptTransport
+							: input.promptTransport,
+						promptArgsJson: JSON.stringify(input.promptArgs),
+						resumeArgsJson: JSON.stringify(input.resumeArgs),
+						forkArgsJson: JSON.stringify(input.forkArgs),
+						envJson: JSON.stringify(input.env),
+						parentId: parent ? parent.id : null,
+						displayOrder: nextOrder,
+					})
+					.run();
+			},
+			{ behavior: "immediate" },
+		);
 		const created = getRow(ctx.db, id);
 		if (!created) {
 			throw new TRPCError({

@@ -113,25 +113,35 @@ async function runOnProvider(
 	if (provider.presetId === "claude") {
 		await ensureClaudeRoleFiles(configDir, role.key, role.label);
 	}
-	const rows = listOrdered(db);
-	const nextOrder =
-		rows.length === 0
-			? 0
-			: Math.max(...rows.map((row) => row.displayOrder)) + 1;
-	db.insert(hostAgentConfigs)
-		.values({
-			id: randomUUID(),
-			presetId: provider.presetId,
-			iconId: null,
-			label: role.label,
-			command: provider.command,
-			argsJson: JSON.stringify(args),
-			promptTransport: provider.promptTransport,
-			parentId: provider.id,
-			roleKey: role.key,
-			displayOrder: nextOrder,
-		})
-		.run();
+	// The highest order and the insert hold the write lock together: another
+	// process (the Rust front door) adds agents too.
+	db.transaction(
+		(tx) => {
+			const rows = tx
+				.select({ displayOrder: hostAgentConfigs.displayOrder })
+				.from(hostAgentConfigs)
+				.all();
+			const nextOrder =
+				rows.length === 0
+					? 0
+					: Math.max(...rows.map((row) => row.displayOrder)) + 1;
+			tx.insert(hostAgentConfigs)
+				.values({
+					id: randomUUID(),
+					presetId: provider.presetId,
+					iconId: null,
+					label: role.label,
+					command: provider.command,
+					argsJson: JSON.stringify(args),
+					promptTransport: provider.promptTransport,
+					parentId: provider.id,
+					roleKey: role.key,
+					displayOrder: nextOrder,
+				})
+				.run();
+		},
+		{ behavior: "immediate" },
+	);
 }
 
 /**
@@ -145,19 +155,24 @@ export const rolesRouter = router({
 	create: protectedProcedure
 		.input(z.object({ label: z.string().trim().min(1).max(80) }))
 		.mutation(async ({ ctx, input }) => {
-			const roles = ctx.db.select().from(hostRoles).all();
-			const key = uniqueRoleKey(
-				slugifyRoleKey(input.label),
-				new Set(roles.map((role) => role.key)),
+			const key = ctx.db.transaction(
+				(tx) => {
+					const roles = tx.select().from(hostRoles).all();
+					const key = uniqueRoleKey(
+						slugifyRoleKey(input.label),
+						new Set(roles.map((role) => role.key)),
+					);
+					const order =
+						roles.length === 0
+							? 0
+							: Math.max(...roles.map((role) => role.displayOrder)) + 1;
+					tx.insert(hostRoles)
+						.values({ key, label: input.label, displayOrder: order })
+						.run();
+					return key;
+				},
+				{ behavior: "immediate" },
 			);
-			const order =
-				roles.length === 0
-					? 0
-					: Math.max(...roles.map((role) => role.displayOrder)) + 1;
-			ctx.db
-				.insert(hostRoles)
-				.values({ key, label: input.label, displayOrder: order })
-				.run();
 			const providers = listOrdered(ctx.db).filter(
 				(row) =>
 					!row.parentId && ROLE_SUPPORTED_PRESET_IDS.includes(row.presetId),

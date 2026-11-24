@@ -38,19 +38,32 @@ export function getHostWorktreeBaseDir(
 		.get();
 	if (existing) return existing.worktreeBaseDir ?? null;
 
-	// v1 didn't validate paths, so a malformed legacy value shouldn't brick
-	// the first .get() — treat anything that won't normalize as "no legacy".
-	let legacy: string | null = null;
-	try {
-		legacy = normalizeWorktreeBaseDir(
-			process.env[LEGACY_WORKTREE_BASE_DIR_ENV],
-		);
-	} catch {}
-	ctx.db
-		.insert(hostSettings)
-		.values({ id: HOST_SETTINGS_ID, worktreeBaseDir: legacy })
-		.run();
-	return legacy;
+	// Another process (the Rust front door) writes this row too: look again
+	// under the write lock before the first-run insert.
+	return ctx.db.transaction(
+		(tx) => {
+			const stored = tx
+				.select({ worktreeBaseDir: hostSettings.worktreeBaseDir })
+				.from(hostSettings)
+				.where(eq(hostSettings.id, HOST_SETTINGS_ID))
+				.get();
+			if (stored) return stored.worktreeBaseDir ?? null;
+
+			// v1 didn't validate paths, so a malformed legacy value shouldn't brick
+			// the first .get() — treat anything that won't normalize as "no legacy".
+			let legacy: string | null = null;
+			try {
+				legacy = normalizeWorktreeBaseDir(
+					process.env[LEGACY_WORKTREE_BASE_DIR_ENV],
+				);
+			} catch {}
+			tx.insert(hostSettings)
+				.values({ id: HOST_SETTINGS_ID, worktreeBaseDir: legacy })
+				.run();
+			return legacy;
+		},
+		{ behavior: "immediate" },
+	);
 }
 
 export const worktreeLocationRouter = router({
