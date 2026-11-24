@@ -796,7 +796,8 @@ What shapes the port:
   - a lock path that is a dangling symlink no longer spins: Rust hands back after three tries.
     The original spins there with no sleep and no deadline
     ([fs.ts L318-L327](https://github.com/viko-nexus/organon/blob/14ab33c44c414b79f8bdb90dfc1488f02f45ef9f/app/packages/workspace-fs/src/fs.ts#L318-L327)):
-    a bug of Organon's own, left for a separate fix;
+    a bug of Organon's own, fixed in [#102](https://github.com/viko-nexus/organon/pull/102),
+    where it now waits like for a held lock and times out;
   - a `TMPDIR` that is relative, or that is not UTF-8, makes Rust hand back the calls that need
     the lock: the original's folder cannot be known for sure then.
 

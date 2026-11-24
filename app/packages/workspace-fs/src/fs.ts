@@ -276,9 +276,9 @@ async function assertRealpathWithinRoot(
 	}
 }
 
-function getPathLockDirectory(absolutePath: string): string {
+function getPathLockDirectory(absolutePath: string, lockRoot: string): string {
 	return path.join(
-		os.tmpdir(),
+		lockRoot,
 		"organon-workspace-fs-locks",
 		createHash("sha256")
 			.update(normalizeAbsolutePath(absolutePath))
@@ -290,14 +290,23 @@ async function sleep(delayMs: number): Promise<void> {
 	await new Promise((resolve) => setTimeout(resolve, delayMs));
 }
 
-async function withPathLock<T>(
+/**
+ * @internal Exported for tests. Callers keep the defaults: a different `lockRoot` stops
+ * excluding every other holder, the Rust host included.
+ */
+export async function withPathLock<T>(
 	absolutePath: string,
 	callback: () => Promise<T>,
+	{
+		timeoutMs = PATH_LOCK_TIMEOUT_MS,
+		retryMs = PATH_LOCK_RETRY_MS,
+		lockRoot = os.tmpdir(),
+	}: { timeoutMs?: number; retryMs?: number; lockRoot?: string } = {},
 ): Promise<T> {
-	const lockDirectory = getPathLockDirectory(absolutePath);
+	const lockDirectory = getPathLockDirectory(absolutePath, lockRoot);
 	await fs.mkdir(path.dirname(lockDirectory), { recursive: true });
 
-	const deadline = Date.now() + PATH_LOCK_TIMEOUT_MS;
+	const deadline = Date.now() + timeoutMs;
 	while (true) {
 		try {
 			await fs.mkdir(lockDirectory);
@@ -318,14 +327,9 @@ async function withPathLock<T>(
 					continue;
 				}
 			} catch (statError) {
-				if (
-					statError instanceof Error &&
-					"code" in statError &&
-					statError.code === "ENOENT"
-				) {
-					continue;
-				}
-				throw statError;
+				// Released since mkdir failed, or a dangling symlink in its place: either way
+				// wait like for a held lock, so the deadline still ends the loop.
+				if (!isEnoent(statError)) throw statError;
 			}
 
 			if (Date.now() >= deadline) {
@@ -334,7 +338,7 @@ async function withPathLock<T>(
 				);
 			}
 
-			await sleep(PATH_LOCK_RETRY_MS);
+			await sleep(retryMs);
 		}
 	}
 

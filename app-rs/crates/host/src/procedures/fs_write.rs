@@ -176,7 +176,7 @@ fn revision(meta: &std::fs::Metadata) -> String {
 /// Rust never waits for a lock someone holds: it hands the call back, and the original waits
 /// on its own 5 s clock as it would alone. Waiting here too would let a call time out here,
 /// then succeed in the original's second wait. A lock that keeps vanishing (a dangling
-/// symlink in its place makes the original spin) is handed back after a few tries.
+/// symlink in its place) is handed back after a few tries; the original then times out.
 fn with_path_lock<T>(tmpdir: Option<&str>, target: &str, work: impl FnOnce() -> R<T>) -> R<T> {
     use sha2::Digest;
     const STALE_MS: f64 = 30_000.0;
