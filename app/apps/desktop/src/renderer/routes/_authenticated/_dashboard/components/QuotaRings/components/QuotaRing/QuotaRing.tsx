@@ -1,4 +1,5 @@
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { formatRelativeTime } from "@organon/i18n/format";
 import {
 	HoverCard,
 	HoverCardContent,
@@ -49,7 +50,7 @@ export function QuotaRing({
 }) {
 	const { t } = useLingui();
 	const isDark = useIsDarkTheme();
-	const { account, rings } = entry;
+	const { account, rings, stale } = entry;
 	const label = QUOTA_AGENT_LABELS[account.agent];
 	const icon = getPresetIcon(account.agent, isDark);
 	const geometry = rings.length > 1 ? DOUBLE_RING : SINGLE_RING;
@@ -75,7 +76,10 @@ export function QuotaRing({
 						message: `${label} quota left: ${summary}. Open usage settings`,
 					})}
 					onClick={onOpen}
-					className="group relative flex size-9 items-center justify-center rounded-[10px] text-muted-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring"
+					className={cn(
+						"group relative flex size-9 items-center justify-center rounded-[10px] text-muted-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring",
+						stale && "opacity-50",
+					)}
 				>
 					<svg
 						viewBox={`0 0 ${geometry.size} ${geometry.size}`}
@@ -149,6 +153,20 @@ export function QuotaRing({
 						</span>
 					)}
 				</div>
+				{stale && (
+					<div className="px-3 pt-1.5 text-[11px] text-muted-foreground">
+						{account.agent === "agy" ? (
+							<Trans>Last reading. Refreshes when Antigravity next runs.</Trans>
+						) : account.agent === "opencode" ? (
+							<Trans>Refreshes when OpenCode next runs.</Trans>
+						) : (
+							<Trans>Refreshes when Claude Code next runs.</Trans>
+						)}{" "}
+						<span className="whitespace-nowrap">
+							({formatRelativeTime(new Date(account.fetchedAt))})
+						</span>
+					</div>
+				)}
 				<div className="space-y-2 px-3 py-2.5">
 					{primaryWindows.map((window) => (
 						<QuotaWindowRow

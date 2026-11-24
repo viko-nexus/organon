@@ -8,9 +8,14 @@ describe("visibleQuotaAgents", () => {
 		expect(visibleQuotaAgents([])).toEqual(ALL);
 	});
 
-	it("keeps the same order whatever is signed in", () => {
+	it("lists providers with a login first, then the others, each in the usual order", () => {
 		expect(
-			visibleQuotaAgents([{ agent: "opencode" }, { agent: "agy" }]),
-		).toEqual(ALL);
+			visibleQuotaAgents([
+				{ agent: "opencode" },
+				{ agent: "agy" },
+				{ agent: "claude" },
+				{ agent: "claude" },
+			]),
+		).toEqual(["claude", "agy", "opencode", "codex", "grok"]);
 	});
 });

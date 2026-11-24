@@ -87,6 +87,36 @@ describe("selectQuotaRings", () => {
 		]);
 	});
 
+	it("keeps Antigravity's last reading while its token waits to be renewed, marked stale", () => {
+		const entries = selectQuotaRings([
+			account({}),
+			account({
+				agent: "agy",
+				status: "token_stale",
+				windows: [quotaWindow("gemini-weekly", 40)],
+			}),
+		]);
+		expect(entries.map((entry) => [entry.account.agent, entry.stale])).toEqual([
+			["claude", false],
+			["agy", true],
+		]);
+	});
+
+	it("shows no ring for a stale login with no reading", () => {
+		const entries = selectQuotaRings([
+			account({ agent: "agy", status: "token_stale", windows: [] }),
+		]);
+		expect(entries).toEqual([]);
+	});
+
+	it("prefers a live login of a provider over its stale one", () => {
+		const [entry] = selectQuotaRings([
+			account({ accountKey: "stale", status: "token_stale" }),
+			account({ accountKey: "live", isDefault: false }),
+		]);
+		expect([entry?.account.accountKey, entry?.stale]).toEqual(["live", false]);
+	});
+
 	it("has room for every provider Organon reads quota from", () => {
 		const entries = selectQuotaRings(
 			(["opencode", "agy", "grok", "codex", "claude"] as const).map((agent) =>

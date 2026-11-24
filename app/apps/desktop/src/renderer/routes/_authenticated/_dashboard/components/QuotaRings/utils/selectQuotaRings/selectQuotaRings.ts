@@ -23,6 +23,8 @@ const MAX_RINGS_PER_ACCOUNT = 2;
 export interface QuotaRingEntry {
 	account: UsageAccount;
 	rings: UsageQuotaWindow[];
+	/** The last reading of a login whose token waits to be renewed. */
+	stale: boolean;
 }
 
 function ringWindows(windows: UsageQuotaWindow[]): UsageQuotaWindow[] {
@@ -43,16 +45,19 @@ export function selectQuotaRings(
 	accounts: ReadonlyArray<UsageAccount>,
 ): QuotaRingEntry[] {
 	return QUOTA_RING_AGENT_ORDER.flatMap((agent) => {
-		const readable = accounts.filter(
-			(account) =>
-				account.agent === agent &&
-				account.credentialKind === "subscription" &&
-				account.status === "ok",
-		);
-		const account =
-			readable.find((candidate) => candidate.isDefault) ?? readable[0];
+		const pick = (status: UsageAccount["status"]) => {
+			const readable = accounts.filter(
+				(account) =>
+					account.agent === agent &&
+					account.credentialKind === "subscription" &&
+					account.status === status &&
+					ringWindows(account.windows).length > 0,
+			);
+			return readable.find((candidate) => candidate.isDefault) ?? readable[0];
+		};
+		const live = pick("ok");
+		const account = live ?? pick("token_stale");
 		if (!account) return [];
-		const rings = ringWindows(account.windows);
-		return rings.length > 0 ? [{ account, rings }] : [];
+		return [{ account, rings: ringWindows(account.windows), stale: !live }];
 	}).slice(0, MAX_QUOTA_RING_ACCOUNTS);
 }
