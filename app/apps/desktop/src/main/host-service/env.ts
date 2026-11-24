@@ -14,6 +14,9 @@ export const env = createEnv({
 		RELAY_URL: z.string().url().optional(),
 		BROWSER_BRIDGE_URL: z.string().url().optional(),
 		BROWSER_BRIDGE_SECRET: z.string().min(1).optional(),
+		// Set when the Rust front door owns the public port: clients reach this
+		// host through it, so the manifest names it.
+		HOST_SERVICE_PUBLIC_ENDPOINT: z.string().url().optional(),
 	},
 	runtimeEnv: process.env,
 	emptyStringAsUndefined: true,

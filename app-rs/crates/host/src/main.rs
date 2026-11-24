@@ -88,14 +88,52 @@ async fn serve() -> Result<()> {
         .any(|k| matches!(std::env::var(k), Err(std::env::VarError::NotUnicode(_))));
     let door = front_door::FrontDoor::new(upstream, secret, ctx, origins);
     door.track_original_version();
+    watch_parent(env("HOST_PARENT_PID").as_deref());
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
     println!("[front-door] listening on {}", listener.local_addr()?);
     axum::serve(listener, front_door::router(door))
-        .with_graceful_shutdown(async {
-            let _ = tokio::signal::ctrl_c().await;
-        })
+        .with_graceful_shutdown(stopped())
         .await?;
-    Ok(())
+    // Dropping the runtime would wait for any blocking file work still running, with no limit;
+    // nothing is left to finish once the server has stopped.
+    std::process::exit(0)
+}
+
+/// Ctrl-C, or the SIGTERM the desktop sends when it stops its host.
+async fn stopped() {
+    use tokio::signal::unix::{SignalKind, signal};
+    let term = async {
+        match signal(SignalKind::terminate()) {
+            Ok(mut term) => {
+                term.recv().await;
+            }
+            Err(_) => std::future::pending::<()>().await,
+        }
+    };
+    tokio::select! {
+        _ = tokio::signal::ctrl_c() => {}
+        () = term => {}
+    }
+}
+
+/// `HOST_PARENT_PID`: the desktop that started this front door. Once it is gone and the front
+/// door has a new parent (launchd), it exits, as host-service's watchdog does.
+fn watch_parent(parent: Option<&str>) {
+    let Some(parent) = parent
+        .and_then(|p| p.parse::<u32>().ok())
+        .filter(|p| *p > 1)
+    else {
+        return;
+    };
+    tokio::spawn(async move {
+        loop {
+            tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+            if std::os::unix::process::parent_id() != parent {
+                println!("[front-door] the desktop ({parent}) is gone: exiting");
+                std::process::exit(0);
+            }
+        }
+    });
 }
 
 fn workspaces() -> Result<Vec<db::Workspace>> {

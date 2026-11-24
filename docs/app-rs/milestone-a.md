@@ -11,10 +11,10 @@ goes through the front door too, and a trial of three working days.
 
 | Step | What | Status |
 |---|---|---|
-| A0 | Close the risks the waves listed for going live (below). | in progress |
-| A1 | Ship the binary: `build:organon` builds `organon-next-host` in release mode with no build-machine paths, puts it in `Resources/resources/bin`, and signs it with the app. | open |
-| A2 | Launch: the desktop's host-service coordinator starts host-service on an internal port and the front door on the public port, with the same environment. It restarts both together. It falls back to host-service alone when the binary is missing, the front door fails its health check, or `~/.organon/next-front-door-off` exists. | open |
-| A3 | Route the CLI: host-service writes the front door's address in its manifest, so `organon` goes through it too. | open |
+| A0 | Close the risks the waves listed for going live (below). | done 2026-11-24 ([#103](https://github.com/viko-nexus/organon/pull/103), [#105](https://github.com/viko-nexus/organon/pull/105)) |
+| A1 | Ship the binary: `build:organon` builds `organon-next-host` in release mode with no build-machine paths, puts it in `Resources/resources/bin`, and signs it with the app. | in review |
+| A2 | Launch: the desktop's host-service coordinator starts host-service on an internal port and the front door on the public port, with the same environment. It restarts both together. It falls back to host-service alone when the binary is missing, the front door fails its health check, or `~/.organon/next-front-door-off` exists. | in review |
+| A3 | Route the CLI: host-service writes the front door's address in its manifest, so `organon` goes through it too. | in review |
 | A4 | Measure: front door memory against host-service, time per call, and the fallback rate from `/next/stats`. | open |
 | A5 | Trial: three working days of real work. | open |
 

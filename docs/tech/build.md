@@ -21,6 +21,11 @@ bun run build:organon --install   # also copies it to /Applications/Organon.app
   show one Organon only.
 - `ORGANON_RELEASE_DIR=release-next bun run build:organon` builds into
   `apps/desktop/release-next/` instead, which lets a new build finish while the old one runs.
+- `compile:app` also builds the Rust front door (`organon-next-host`, D-60) from `app-rs/` in
+  release mode, with two jobs, and ships it in `Resources/resources/bin`
+  ([scripts/build-next-host.ts](../../app/apps/desktop/scripts/build-next-host.ts)). Without
+  `cargo` the build goes on and Organon runs host-service alone. To run without the front door
+  on an installed build, create `~/.organon/next-front-door-off` and restart Organon.
 - Your projects, workspaces and settings live in `~/.organon` and survive a rebuild. On first start
   after a build, new local database migrations run by themselves.
 

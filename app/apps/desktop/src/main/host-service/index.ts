@@ -142,7 +142,8 @@ async function main(): Promise<void> {
 			if (env.ORGANIZATION_ID) {
 				const manifest: HostServiceManifest = {
 					pid: process.pid,
-					endpoint: `http://127.0.0.1:${info.port}`,
+					endpoint:
+						env.HOST_SERVICE_PUBLIC_ENDPOINT ?? `http://127.0.0.1:${info.port}`,
 					authToken: env.HOST_SERVICE_SECRET,
 					startedAt,
 					organizationId: env.ORGANIZATION_ID,
@@ -192,7 +193,23 @@ function isParentAlive(parentPid: number): boolean {
 // is momentarily slow (mid-GC, DB migration) must not get its claim taken.
 const MANIFEST_HOLDER_PROBE_TIMEOUT_MS = 2_500;
 
+// The Rust front door starts once this host is healthy and answers within
+// 10 s, or the desktop runs this host alone on another start.
+const FRONT_DOOR_WAIT_MS = 15_000;
+
 async function claimManifest(manifest: HostServiceManifest): Promise<void> {
+	// Behind the front door the manifest names its port: claim it only once
+	// that port answers, so the CLI never reads an address nothing serves.
+	if (
+		env.HOST_SERVICE_PUBLIC_ENDPOINT &&
+		!(await pollHealthCheck(
+			manifest.endpoint,
+			manifest.authToken,
+			FRONT_DOOR_WAIT_MS,
+		))
+	) {
+		return;
+	}
 	const existing = readManifest(manifest.organizationId);
 	const yieldToHolder = await shouldYieldManifest(existing, process.pid, {
 		isAlive: isProcessAlive,
