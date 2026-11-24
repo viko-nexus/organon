@@ -181,13 +181,21 @@ export async function parseClaudeLogFile(
 	cutoffMs: number,
 	out: UsageLogEntry[],
 	sessionLabels?: Map<string, string>,
+	/** Prompts the owner typed per session, inside the range. */
+	promptCounts?: Map<string, number>,
 ): Promise<void> {
 	const sessionId = sessionIdForFile(file.path);
 	await forEachLine(file.path, (line) => {
 		const wantLabel = sessionLabels ? !sessionLabels.has(sessionId) : false;
+		// Tool results are user lines too, and the largest ones: never parsed.
+		const promptLine =
+			promptCounts !== undefined &&
+			line.includes('"type":"user"') &&
+			!line.includes('"tool_result"');
 		if (
 			!line.includes('"assistant"') &&
-			!(wantLabel && line.includes('"user"'))
+			!(wantLabel && line.includes('"user"')) &&
+			!promptLine
 		) {
 			return;
 		}
@@ -205,6 +213,24 @@ export async function parseClaudeLogFile(
 					: content?.find((block) => block.type === "text")?.text;
 			const label = toSessionLabel(text);
 			if (label) sessionLabels?.set(sessionId, label);
+		}
+		if (
+			promptCounts &&
+			parsed.type === "user" &&
+			!parsed.isMeta &&
+			!parsed.isSidechain
+		) {
+			const content = parsed.message?.content;
+			const text =
+				typeof content === "string"
+					? content
+					: content?.find((block) => block.type === "text")?.text;
+			if (
+				toSessionLabel(text) &&
+				entryTimestamp(parsed.timestamp, file.mtimeMs) >= cutoffMs
+			) {
+				promptCounts.set(sessionId, (promptCounts.get(sessionId) ?? 0) + 1);
+			}
 		}
 		if (parsed.type !== "assistant") return;
 		const usage = parsed.message?.usage;

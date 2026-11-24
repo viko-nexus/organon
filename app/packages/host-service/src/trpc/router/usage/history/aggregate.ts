@@ -5,10 +5,12 @@ import { inferModelProvider } from "./model-provider";
 import type { UsageLogEntry } from "./parse";
 import {
 	cacheSavingsUsd,
+	cacheWriteUsd,
 	costUsd,
 	matchModelRate,
 	PRICING_TABLE_UPDATED,
 } from "./pricing";
+import { addStep, emptyStepStats, type StepStats } from "./step-stats";
 
 export interface UsageDailyBucket {
 	/** Local calendar day, `YYYY-MM-DD` in the host's timezone. */
@@ -47,7 +49,7 @@ export interface UsageProjectBreakdown {
 	tokens: number;
 }
 
-export interface UsageSessionBreakdown {
+export interface UsageSessionBreakdown extends StepStats {
 	id: string;
 	/** First user prompt of the session, when one was found. */
 	label: string | null;
@@ -55,12 +57,17 @@ export interface UsageSessionBreakdown {
 	usd: number;
 	tokens: number;
 	lastMs: number;
+	/** Prompts the owner typed in range; null where they are not counted. */
+	prompts: number | null;
 }
 
 export interface UsageDrilldownSlice {
 	day: string;
 	usd: number;
 	tokens: number;
+	/** Workspace cubes only: model calls and context tokens that day. */
+	steps?: number;
+	contextTokens?: number;
 }
 
 export interface UsageDrilldownEntry {
@@ -75,6 +82,8 @@ export interface UsageDrilldownEntry {
 	}>;
 	/** Per-session costs — present on workspace cubes only. */
 	sessions?: UsageSessionBreakdown[];
+	/** Workspace cubes only: how heavily the context is re-read. */
+	stepStats?: StepStats & { prompts: number | null };
 	usd: number;
 	tokens: number;
 }
@@ -169,11 +178,10 @@ export async function computeUsageHistory(
 		return start.getTime();
 	})();
 
-	const { entries, sessionLabels, scannedFiles } = await collectUsageEntries(
-		days,
-		cutoffMs,
-		{ cwdCandidates: cwdLabels.map((label) => label.prefix) },
-	);
+	const { entries, sessionLabels, promptCounts, scannedFiles } =
+		await collectUsageEntries(days, cutoffMs, {
+			cwdCandidates: cwdLabels.map((label) => label.prefix),
+		});
 
 	const bucketsByDay = new Map<string, UsageDailyBucket>();
 	const modelsByKey = new Map<string, UsageModelBreakdown>();
@@ -220,6 +228,18 @@ export async function computeUsageHistory(
 			map.set(key, inner);
 		}
 		return inner;
+	};
+	// Per workspace label: whole range, per day, and per session.
+	const projectSteps = new Map<string, StepStats>();
+	const projectDaySteps = new Map<string, Map<string, StepStats>>();
+	const sessionSteps = new Map<string, Map<string, StepStats>>();
+	const stepsIn = <K>(map: Map<K, StepStats>, key: K): StepStats => {
+		let stats = map.get(key);
+		if (!stats) {
+			stats = emptyStepStats();
+			map.set(key, stats);
+		}
+		return stats;
 	};
 	const totals = {
 		usd: 0,
@@ -316,6 +336,14 @@ export async function computeUsageHistory(
 				sessionSlice.lastMs ?? 0,
 				entry.timestampMs,
 			);
+			const writeUsd = estimated ? cacheWriteUsd(rate, entry) : 0;
+			addStep(stepsIn(projectSteps, label), entry, writeUsd);
+			addStep(stepsIn(nested(projectDaySteps, label), day), entry, writeUsd);
+			addStep(
+				stepsIn(nested(sessionSteps, label), entry.sessionId),
+				entry,
+				writeUsd,
+			);
 		}
 
 		totals.usd += usd;
@@ -387,7 +415,25 @@ export async function computeUsageHistory(
 			projectDays.get(row.project),
 			projectModels.get(row.project),
 		);
-		detail.sessions = [...(projectSessions.get(row.project) ?? new Map())]
+		const daySteps = projectDaySteps.get(row.project);
+		detail.days = detail.days.map((slice) => {
+			const stats = daySteps?.get(slice.day);
+			return stats
+				? { ...slice, steps: stats.steps, contextTokens: stats.contextTokens }
+				: slice;
+		});
+		const stepsBySession = sessionSteps.get(row.project);
+		const allSessions = [...(projectSessions.get(row.project) ?? new Map())];
+		let prompts: number | null = null;
+		for (const [id] of allSessions) {
+			const count = promptCounts.get(id);
+			if (count !== undefined) prompts = (prompts ?? 0) + count;
+		}
+		detail.stepStats = {
+			...(projectSteps.get(row.project) ?? emptyStepStats()),
+			prompts,
+		};
+		detail.sessions = allSessions
 			.map(([id, slice]) => ({
 				id,
 				label: sessionLabels.get(id) ?? null,
@@ -395,6 +441,8 @@ export async function computeUsageHistory(
 				usd: slice.usd,
 				tokens: slice.tokens,
 				lastMs: slice.lastMs,
+				...(stepsBySession?.get(id) ?? emptyStepStats()),
+				prompts: promptCounts.get(id) ?? null,
 			}))
 			.sort((a, b) => b.usd - a.usd)
 			.slice(0, TOP_SESSIONS);

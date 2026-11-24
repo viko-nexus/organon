@@ -496,6 +496,11 @@ msgstr "{0}. Спробуйте меню Organon у системному тре�
 msgid "{0}/{1}. Links are stripped."
 msgstr "{0}/{1}. Посилання видаляються."
 
+#. placeholder {0}: formatTokens( Math.round( session.contextTokens / session.steps, ), )
+#. placeholder {1}: session.steps
+msgid "{0}/step · {1} steps"
+msgstr "{0}/крок · {1} кроків"
+
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -2595,6 +2600,9 @@ msgstr "Аватар"
 msgid "Avatar updated!"
 msgstr "Аватар оновлено!"
 
+msgid "Average context read per model call, by day below"
+msgstr "Середній контекст, що читається за виклик моделі, нижче за днями"
+
 #. placeholder {0}: requestedReviewers.join(", ")
 msgid "Awaiting {0}"
 msgstr "Очікує: {0}"
@@ -2894,6 +2902,9 @@ msgstr "Кеш"
 
 msgid "Cache savings"
 msgstr "Економія завдяки кешу"
+
+msgid "Cache writes, share of cost"
+msgstr "Запис у кеш, частка вартості"
 
 msgid "cached files"
 msgstr "кешовані файли"
@@ -4028,6 +4039,9 @@ msgstr "Контейнери"
 
 msgid "Contains this text..."
 msgstr "Містить цей текст..."
+
+msgid "Context per step"
+msgstr "Контекст на крок"
 
 msgid "Context window"
 msgstr "Контекстне вікно"
@@ -14727,6 +14741,9 @@ msgstr "Крок 1 з 2"
 
 msgid "Step 2 of 2"
 msgstr "Крок 2 з 2"
+
+msgid "Steps per prompt"
+msgstr "Кроків на промпт"
 
 msgid "Still asks in Full access mode"
 msgstr "Запитує навіть у режимі «Повний доступ»"

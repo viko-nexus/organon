@@ -502,6 +502,11 @@ msgstr "{0}. Organon tepsi menüsünde Host hizmeti > Yeniden başlat yolunu den
 msgid "{0}/{1}. Links are stripped."
 msgstr "{0}/{1}. Bağlantılar kaldırılır."
 
+#. placeholder {0}: formatTokens( Math.round( session.contextTokens / session.steps, ), )
+#. placeholder {1}: session.steps
+msgid "{0}/step · {1} steps"
+msgstr "{0}/adım · {1} adım"
+
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -2601,6 +2606,9 @@ msgstr "Avatar"
 msgid "Avatar updated!"
 msgstr "Avatar güncellendi!"
 
+msgid "Average context read per model call, by day below"
+msgstr "Model çağrısı başına okunan ortalama bağlam, aşağıda günlere göre"
+
 #. placeholder {0}: requestedReviewers.join(", ")
 msgid "Awaiting {0}"
 msgstr "{0} bekleniyor"
@@ -2900,6 +2908,9 @@ msgstr "Önbellek"
 
 msgid "Cache savings"
 msgstr "Önbellek tasarrufu"
+
+msgid "Cache writes, share of cost"
+msgstr "Önbelleğe yazma, maliyetteki payı"
 
 msgid "cached files"
 msgstr "önbellek dosyaları"
@@ -4034,6 +4045,9 @@ msgstr "Kapsayıcılar"
 
 msgid "Contains this text..."
 msgstr "Şu metni içerir..."
+
+msgid "Context per step"
+msgstr "Adım başına bağlam"
 
 msgid "Context window"
 msgstr "Bağlam penceresi"
@@ -14733,6 +14747,9 @@ msgstr "Adım 1/2"
 
 msgid "Step 2 of 2"
 msgstr "Adım 2/2"
+
+msgid "Steps per prompt"
+msgstr "Prompt başına adım"
 
 msgid "Still asks in Full access mode"
 msgstr "Tam erişim modunda bile sorar"

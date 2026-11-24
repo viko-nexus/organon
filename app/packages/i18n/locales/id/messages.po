@@ -502,6 +502,11 @@ msgstr "{0}. Coba menu tray Organon > Host Service > Restart."
 msgid "{0}/{1}. Links are stripped."
 msgstr "{0}/{1}. Tautan akan dihapus."
 
+#. placeholder {0}: formatTokens( Math.round( session.contextTokens / session.steps, ), )
+#. placeholder {1}: session.steps
+msgid "{0}/step · {1} steps"
+msgstr "{0}/langkah · {1} langkah"
+
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -2601,6 +2606,9 @@ msgstr "Avatar"
 msgid "Avatar updated!"
 msgstr "Avatar diperbarui!"
 
+msgid "Average context read per model call, by day below"
+msgstr "Rata-rata konteks yang dibaca per panggilan model, per hari di bawah"
+
 #. placeholder {0}: requestedReviewers.join(", ")
 msgid "Awaiting {0}"
 msgstr "Menunggu {0}"
@@ -2900,6 +2908,9 @@ msgstr "Cache"
 
 msgid "Cache savings"
 msgstr "Penghematan cache"
+
+msgid "Cache writes, share of cost"
+msgstr "Penulisan cache, porsi biaya"
 
 msgid "cached files"
 msgstr "file ter-cache"
@@ -4034,6 +4045,9 @@ msgstr "Container"
 
 msgid "Contains this text..."
 msgstr "Mengandung teks ini..."
+
+msgid "Context per step"
+msgstr "Konteks per langkah"
 
 msgid "Context window"
 msgstr "Jendela konteks"
@@ -14733,6 +14747,9 @@ msgstr "Langkah 1 dari 2"
 
 msgid "Step 2 of 2"
 msgstr "Langkah 2 dari 2"
+
+msgid "Steps per prompt"
+msgstr "Langkah per prompt"
 
 msgid "Still asks in Full access mode"
 msgstr "Tetap bertanya dalam mode Akses penuh"

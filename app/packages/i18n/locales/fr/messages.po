@@ -502,6 +502,11 @@ msgstr "{0}. Essayez le menu de la barre d'état Organon > Service hôte > Redé
 msgid "{0}/{1}. Links are stripped."
 msgstr "{0}/{1}. Les liens sont supprimés."
 
+#. placeholder {0}: formatTokens( Math.round( session.contextTokens / session.steps, ), )
+#. placeholder {1}: session.steps
+msgid "{0}/step · {1} steps"
+msgstr "{0}/étape · {1} étapes"
+
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -2601,6 +2606,9 @@ msgstr "Avatar"
 msgid "Avatar updated!"
 msgstr "Avatar mis à jour !"
 
+msgid "Average context read per model call, by day below"
+msgstr "Contexte moyen lu par appel au modèle, par jour ci-dessous"
+
 #. placeholder {0}: requestedReviewers.join(", ")
 msgid "Awaiting {0}"
 msgstr "En attente de {0}"
@@ -2900,6 +2908,9 @@ msgstr "Cache"
 
 msgid "Cache savings"
 msgstr "Économies de cache"
+
+msgid "Cache writes, share of cost"
+msgstr "Écritures en cache, part du coût"
 
 msgid "cached files"
 msgstr "fichiers en cache"
@@ -4034,6 +4045,9 @@ msgstr "Conteneurs"
 
 msgid "Contains this text..."
 msgstr "Contient ce texte..."
+
+msgid "Context per step"
+msgstr "Contexte par étape"
 
 msgid "Context window"
 msgstr "Fenêtre de contexte"
@@ -14733,6 +14747,9 @@ msgstr "Étape 1 sur 2"
 
 msgid "Step 2 of 2"
 msgstr "Étape 2 sur 2"
+
+msgid "Steps per prompt"
+msgstr "Étapes par prompt"
 
 msgid "Still asks in Full access mode"
 msgstr "Demande quand même en mode Accès complet"

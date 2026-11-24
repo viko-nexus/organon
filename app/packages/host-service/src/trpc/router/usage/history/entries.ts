@@ -22,6 +22,9 @@ export interface CollectedUsage {
 
 	sessionLabels: Map<string, string>;
 
+	/** Prompts the owner typed per session; Claude transcripts only. */
+	promptCounts: Map<string, number>;
+
 	scannedFiles: number;
 }
 
@@ -89,6 +92,7 @@ export async function collectUsageEntries(
 	const entries: UsageLogEntry[] = [];
 	const claudeEntriesByMessage = new Map<string, UsageLogEntry>();
 	const sessionLabels = new Map<string, string>();
+	const promptCounts = new Map<string, number>();
 	for (const file of claudeFiles) {
 		await parseClaudeLogFile(
 			file,
@@ -96,6 +100,7 @@ export async function collectUsageEntries(
 			cutoffMs,
 			entries,
 			sessionLabels,
+			promptCounts,
 		);
 	}
 	// Appended one at a time — spreading into push() passes every entry as a
@@ -186,6 +191,7 @@ export async function collectUsageEntries(
 	return {
 		entries,
 		sessionLabels,
+		promptCounts,
 		scannedFiles: claudeFiles.length + codexFiles.length + extraScannedFiles,
 	};
 }

@@ -502,6 +502,11 @@ msgstr "{0}. Zkuste nabídku Organon v liště > Host Service > Restart."
 msgid "{0}/{1}. Links are stripped."
 msgstr "{0}/{1}. Odkazy se odstraňují."
 
+#. placeholder {0}: formatTokens( Math.round( session.contextTokens / session.steps, ), )
+#. placeholder {1}: session.steps
+msgid "{0}/step · {1} steps"
+msgstr "{0}/krok · {1} kroků"
+
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -2601,6 +2606,9 @@ msgstr "Avatar"
 msgid "Avatar updated!"
 msgstr "Avatar aktualizován!"
 
+msgid "Average context read per model call, by day below"
+msgstr "Průměrný kontext načtený na jedno volání modelu, níže po dnech"
+
 #. placeholder {0}: requestedReviewers.join(", ")
 msgid "Awaiting {0}"
 msgstr "Čeká na {0}"
@@ -2900,6 +2908,9 @@ msgstr "Cache"
 
 msgid "Cache savings"
 msgstr "Úspora díky cache"
+
+msgid "Cache writes, share of cost"
+msgstr "Zápisy do mezipaměti, podíl na ceně"
 
 msgid "cached files"
 msgstr "soubory v mezipaměti"
@@ -4034,6 +4045,9 @@ msgstr "Kontejnery"
 
 msgid "Contains this text..."
 msgstr "Obsahuje tento text..."
+
+msgid "Context per step"
+msgstr "Kontext na krok"
 
 msgid "Context window"
 msgstr "Kontextové okno"
@@ -14733,6 +14747,9 @@ msgstr "Krok 1 ze 2"
 
 msgid "Step 2 of 2"
 msgstr "Krok 2 ze 2"
+
+msgid "Steps per prompt"
+msgstr "Kroků na prompt"
 
 msgid "Still asks in Full access mode"
 msgstr "V režimu Plný přístup se stále ptá"

@@ -502,6 +502,11 @@ msgstr "{0}. Prova il menu della barra di stato di Organon > Servizio host > Ria
 msgid "{0}/{1}. Links are stripped."
 msgstr "{0}/{1}. I link vengono rimossi."
 
+#. placeholder {0}: formatTokens( Math.round( session.contextTokens / session.steps, ), )
+#. placeholder {1}: session.steps
+msgid "{0}/step · {1} steps"
+msgstr "{0}/passo · {1} passi"
+
 #. placeholder {0}: Math.round(100 * shareOfTotal)
 #. placeholder {1}: formatTokens(detail.tokens)
 msgid "{0}% of all tokens · {1} tokens"
@@ -2601,6 +2606,9 @@ msgstr "Avatar"
 msgid "Avatar updated!"
 msgstr "Avatar aggiornato!"
 
+msgid "Average context read per model call, by day below"
+msgstr "Contesto medio letto per chiamata al modello, per giorno qui sotto"
+
 #. placeholder {0}: requestedReviewers.join(", ")
 msgid "Awaiting {0}"
 msgstr "In attesa di {0}"
@@ -2900,6 +2908,9 @@ msgstr "Cache"
 
 msgid "Cache savings"
 msgstr "Risparmio dalla cache"
+
+msgid "Cache writes, share of cost"
+msgstr "Scritture nella cache, quota del costo"
 
 msgid "cached files"
 msgstr "file nella cache"
@@ -4034,6 +4045,9 @@ msgstr "Container"
 
 msgid "Contains this text..."
 msgstr "Contiene questo testo..."
+
+msgid "Context per step"
+msgstr "Contesto per passo"
 
 msgid "Context window"
 msgstr "Finestra di contesto"
@@ -14733,6 +14747,9 @@ msgstr "Passo 1 di 2"
 
 msgid "Step 2 of 2"
 msgstr "Passo 2 di 2"
+
+msgid "Steps per prompt"
+msgstr "Passi per prompt"
 
 msgid "Still asks in Full access mode"
 msgstr "Chiede comunque in modalità Accesso completo"
