@@ -363,7 +363,15 @@ export function AcpChatPane({
 						onOpenAgentChat({
 							presetId: agent.id,
 							label: agentLabel ?? agent.id,
-							model: modelId ? { id: modelId, label: modelId } : null,
+							model: modelId
+								? {
+										id: modelId,
+										label:
+											getAgentModelSupport(agent.id)?.models.find(
+												(model) => model.id === modelId,
+											)?.label ?? modelId,
+									}
+								: null,
 							modeId,
 							handoffPrompt: buildChatSessionHandoffPrompt({
 								transcript: handoff,

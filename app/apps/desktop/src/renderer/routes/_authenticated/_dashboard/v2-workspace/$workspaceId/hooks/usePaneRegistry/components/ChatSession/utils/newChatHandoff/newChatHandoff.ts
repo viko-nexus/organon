@@ -1,9 +1,25 @@
-import type { SessionSnapshot } from "@organon/chat/core";
+import type { OutboxEntry, SessionSnapshot } from "@organon/chat/core";
 
 export type NewChatHandoff =
-	| { state: "waiting" }
+	/** `started`: the request reached the agent and has a turn. */
+	| { state: "waiting"; started: boolean }
 	| { state: "failed" }
 	| { state: "ready"; text: string };
+
+const pending = new Map<string, string>();
+
+/** Kept outside the view, so a remount while the agent writes keeps the request. */
+export function rememberNewChatHandoff(sessionId: string, clientId: string) {
+	pending.set(sessionId, clientId);
+}
+
+export function pendingNewChatHandoff(sessionId: string): string | null {
+	return pending.get(sessionId) ?? null;
+}
+
+export function forgetNewChatHandoff(sessionId: string) {
+	pending.delete(sessionId);
+}
 
 /**
  * The handoff a chat wrote for its successor: the last top-level reply of
@@ -12,6 +28,7 @@ export type NewChatHandoff =
 export function newChatHandoff(
 	snapshot: Pick<SessionSnapshot, "items" | "turns">,
 	clientId: string,
+	outbox: readonly OutboxEntry[] = [],
 ): NewChatHandoff {
 	let turnId: string | null = null;
 	for (const { item, turnId: id } of snapshot.items.values()) {
@@ -21,8 +38,13 @@ export function newChatHandoff(
 		}
 	}
 	const turn = turnId ? snapshot.turns.get(turnId) : undefined;
-	if (!turnId || !turn || turn.status === "running")
-		return { state: "waiting" };
+	if (!turnId || !turn) {
+		const unsent = outbox.some(
+			(entry) => entry.clientId === clientId && entry.state === "failed",
+		);
+		return unsent ? { state: "failed" } : { state: "waiting", started: false };
+	}
+	if (turn.status === "running") return { state: "waiting", started: true };
 	if (turn.status !== "completed") return { state: "failed" };
 	let last: { text: string; at: number } | null = null;
 	for (const { item, turnId: id } of snapshot.items.values()) {

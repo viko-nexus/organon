@@ -1,1 +1,7 @@
-export { type NewChatHandoff, newChatHandoff } from "./newChatHandoff";
+export {
+	forgetNewChatHandoff,
+	type NewChatHandoff,
+	newChatHandoff,
+	pendingNewChatHandoff,
+	rememberNewChatHandoff,
+} from "./newChatHandoff";

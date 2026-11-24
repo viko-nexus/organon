@@ -1,7 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import type { SessionSnapshot, StoredItem } from "@organon/chat/core";
 import type { Turn } from "@organon/chat/protocol";
-import { newChatHandoff } from "./newChatHandoff";
+import {
+	forgetNewChatHandoff,
+	newChatHandoff,
+	pendingNewChatHandoff,
+	rememberNewChatHandoff,
+} from "./newChatHandoff";
 
 function snapshot(
 	items: [string, StoredItem][],
@@ -49,10 +54,11 @@ describe("newChatHandoff", () => {
 	test("waits until the request has a turn that finished", () => {
 		expect(newChatHandoff(snapshot([], []), "c1")).toEqual({
 			state: "waiting",
+			started: false,
 		});
 		expect(
 			newChatHandoff(snapshot([request], [["t2", "running"]]), "c1"),
-		).toEqual({ state: "waiting" });
+		).toEqual({ state: "waiting", started: true });
 	});
 
 	test("takes the last top-level reply of that turn", () => {
@@ -78,5 +84,30 @@ describe("newChatHandoff", () => {
 		expect(
 			newChatHandoff(snapshot([request], [["t2", "completed"]]), "c1"),
 		).toEqual({ state: "failed" });
+	});
+
+	test("fails when the request could not be sent", () => {
+		expect(
+			newChatHandoff(snapshot([], []), "c1", [
+				{
+					commandId: "x",
+					clientId: "c1",
+					content: [],
+					state: "failed",
+					attempts: 3,
+					lastError: "offline",
+				},
+			]),
+		).toEqual({ state: "failed" });
+	});
+});
+
+describe("pending new-chat handoffs", () => {
+	test("survive a remount of the chat view, per session", () => {
+		rememberNewChatHandoff("s1", "c1");
+		expect(pendingNewChatHandoff("s1")).toBe("c1");
+		expect(pendingNewChatHandoff("s2")).toBeNull();
+		forgetNewChatHandoff("s1");
+		expect(pendingNewChatHandoff("s1")).toBeNull();
 	});
 });

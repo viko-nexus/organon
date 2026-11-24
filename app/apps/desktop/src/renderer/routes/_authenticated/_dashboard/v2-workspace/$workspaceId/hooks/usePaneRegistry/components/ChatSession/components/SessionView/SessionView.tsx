@@ -47,7 +47,12 @@ import { buildChatHandoffTranscript } from "../../utils/chatHandoffTranscript";
 import { heldOutboxEntries } from "../../utils/heldOutboxEntries";
 import { editableMessageIds, rewindTranscript } from "../../utils/messageEdit";
 import { modelDisplayName } from "../../utils/modelDisplayName";
-import { newChatHandoff } from "../../utils/newChatHandoff";
+import {
+	forgetNewChatHandoff,
+	newChatHandoff,
+	pendingNewChatHandoff,
+	rememberNewChatHandoff,
+} from "../../utils/newChatHandoff";
 import { promptHistory } from "../../utils/promptHistory";
 import { railMessages } from "../../utils/railMessages";
 import { splitOutbox } from "../../utils/splitOutbox";
@@ -92,6 +97,8 @@ import { escapeBack } from "./utils/escapeBack";
 import { settledToolCalls } from "./utils/settledToolCalls";
 import { setupEnvironmentId } from "./utils/setupEnvironmentLink";
 import { subagentsInTurn } from "./utils/subagentsInTurn";
+
+const HANDOFF_SEND_TIMEOUT_MS = 5 * 60_000;
 
 const RESUME_FOLLOW_PX = 24;
 const NO_COMMANDS: AvailableCommand[] = [];
@@ -403,7 +410,13 @@ export function SessionView({
 	} = session;
 	const loaded = session.status === "ready";
 	// The request's clientId while this chat writes the handoff for a new one.
-	const [handoffClientId, setHandoffClientId] = useState<string | null>(null);
+	// Kept per session outside the view too, so a remount does not lose it.
+	const chatSessionId = client.sessionId;
+	const [handoffClientId, setHandoffClientId] = useState<string | null>(() =>
+		pendingNewChatHandoff(chatSessionId),
+	);
+	const [unsentHandoffId, setUnsentHandoffId] = useState<string | null>(null);
+	const handledHandoffId = useRef<string | null>(null);
 	const continueInNewChat = useMemo(
 		() =>
 			onContinueInNewChat
@@ -411,15 +424,36 @@ export function SessionView({
 						const entry = sendPrompt([
 							{ type: "text", text: NEW_CHAT_HANDOFF_REQUEST },
 						]);
+						rememberNewChatHandoff(chatSessionId, entry.clientId);
 						setHandoffClientId(entry.clientId);
 					}
 				: undefined,
-		[onContinueInNewChat, sendPrompt],
+		[onContinueInNewChat, sendPrompt, chatSessionId],
 	);
 	useEffect(() => {
+		if (!handoffClientId) return;
+		// A request that never reaches the agent (offline, discarded) gives up.
+		const timer = setTimeout(
+			() => setUnsentHandoffId(handoffClientId),
+			HANDOFF_SEND_TIMEOUT_MS,
+		);
+		return () => clearTimeout(timer);
+	}, [handoffClientId]);
+	useEffect(() => {
 		if (!handoffClientId || !onContinueInNewChat) return;
-		const handoff = newChatHandoff(session.snapshot, handoffClientId);
-		if (handoff.state === "waiting") return;
+		const handoff = newChatHandoff(
+			session.snapshot,
+			handoffClientId,
+			session.outbox,
+		);
+		const gaveUp =
+			handoff.state === "waiting" &&
+			!handoff.started &&
+			unsentHandoffId === handoffClientId;
+		if (handoff.state === "waiting" && !gaveUp) return;
+		if (handledHandoffId.current === handoffClientId) return;
+		handledHandoffId.current = handoffClientId;
+		forgetNewChatHandoff(chatSessionId);
 		setHandoffClientId(null);
 		if (handoff.state === "ready") onContinueInNewChat(handoff.text);
 		else
@@ -429,7 +463,15 @@ export function SessionView({
 						"The summary for a new chat did not finish. Try again when the agent is idle.",
 				}),
 			);
-	}, [handoffClientId, onContinueInNewChat, session.snapshot, t]);
+	}, [
+		handoffClientId,
+		unsentHandoffId,
+		onContinueInNewChat,
+		session.snapshot,
+		session.outbox,
+		chatSessionId,
+		t,
+	]);
 	const onRespond = useCallback(
 		(approvalId: string, decision: Decision) => {
 			if (loaded) void respondToApproval(approvalId, decision);
