@@ -13,7 +13,7 @@ describe("step stats", () => {
 				cacheWrite5m: 2_000,
 				cacheWrite1h: 0,
 			},
-			0.5,
+			{ cacheWriteUsd: 0.5, estimatedUsd: 2, countsPrompts: true },
 		);
 		addStep(
 			stats,
@@ -23,13 +23,31 @@ describe("step stats", () => {
 				cacheWrite5m: 0,
 				cacheWrite1h: 1_000,
 			},
-			0.25,
+			{ cacheWriteUsd: 0.25, estimatedUsd: 1, countsPrompts: true },
 		);
 		expect(stats).toEqual({
 			steps: 2,
+			promptSteps: 2,
 			contextTokens: 993_010,
 			cacheWriteUsd: 0.75,
+			estimatedUsd: 3,
 		});
+	});
+
+	test("steps of agents whose prompts are not counted stay out of steps per prompt", () => {
+		const stats = emptyStepStats();
+		const entry = {
+			uncachedInput: 1,
+			cachedInput: 1,
+			cacheWrite5m: 0,
+			cacheWrite1h: 0,
+		};
+		addStep(stats, entry, {
+			cacheWriteUsd: 0,
+			estimatedUsd: 0,
+			countsPrompts: false,
+		});
+		expect([stats.steps, stats.promptSteps]).toEqual([1, 0]);
 	});
 
 	test("cache writes cost 1.25x input for 5 minutes and 2x for an hour", () => {

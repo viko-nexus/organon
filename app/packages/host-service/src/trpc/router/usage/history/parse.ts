@@ -63,6 +63,17 @@ export function toSessionLabel(text: unknown): string | null {
 		: line;
 }
 
+/** A prompt the owner typed: not a command wrapper, reminder or caveat line. */
+export function isTypedPrompt(text: unknown): boolean {
+	if (typeof text !== "string") return false;
+	const trimmed = text.trim();
+	return (
+		trimmed.length > 0 &&
+		!trimmed.startsWith("<") &&
+		!trimmed.startsWith("Caveat:")
+	);
+}
+
 /** Longest line handed to a parser. Real transcript lines top out in the
  * single-digit MB (5.8 MB was the largest across 90 days of heavy Claude and
  * Codex use), so anything past this is a corrupt or foreign file, not usage.
@@ -142,6 +153,7 @@ export function entryTimestamp(
 
 interface ClaudeLine {
 	type?: string;
+	uuid?: string;
 	requestId?: string;
 	isSidechain?: boolean;
 	isMeta?: boolean;
@@ -181,17 +193,18 @@ export async function parseClaudeLogFile(
 	cutoffMs: number,
 	out: UsageLogEntry[],
 	sessionLabels?: Map<string, string>,
-	/** Prompts the owner typed per session, inside the range. */
-	promptCounts?: Map<string, number>,
+	/** Prompts the owner typed per session, inside the range. `seen` holds
+	 * line uuids across files: a resumed session copies earlier lines. */
+	prompts?: { counts: Map<string, number>; seen: Set<string> },
 ): Promise<void> {
 	const sessionId = sessionIdForFile(file.path);
 	await forEachLine(file.path, (line) => {
 		const wantLabel = sessionLabels ? !sessionLabels.has(sessionId) : false;
 		// Tool results are user lines too, and the largest ones: never parsed.
 		const promptLine =
-			promptCounts !== undefined &&
+			prompts !== undefined &&
 			line.includes('"type":"user"') &&
-			!line.includes('"tool_result"');
+			!line.includes('"type":"tool_result"');
 		if (
 			!line.includes('"assistant"') &&
 			!(wantLabel && line.includes('"user"')) &&
@@ -215,7 +228,7 @@ export async function parseClaudeLogFile(
 			if (label) sessionLabels?.set(sessionId, label);
 		}
 		if (
-			promptCounts &&
+			prompts &&
 			parsed.type === "user" &&
 			!parsed.isMeta &&
 			!parsed.isSidechain
@@ -225,11 +238,14 @@ export async function parseClaudeLogFile(
 				typeof content === "string"
 					? content
 					: content?.find((block) => block.type === "text")?.text;
+			const key = parsed.uuid ?? null;
 			if (
-				toSessionLabel(text) &&
-				entryTimestamp(parsed.timestamp, file.mtimeMs) >= cutoffMs
+				isTypedPrompt(text) &&
+				entryTimestamp(parsed.timestamp, file.mtimeMs) >= cutoffMs &&
+				!(key && prompts.seen.has(key))
 			) {
-				promptCounts.set(sessionId, (promptCounts.get(sessionId) ?? 0) + 1);
+				if (key) prompts.seen.add(key);
+				prompts.counts.set(sessionId, (prompts.counts.get(sessionId) ?? 0) + 1);
 			}
 		}
 		if (parsed.type !== "assistant") return;

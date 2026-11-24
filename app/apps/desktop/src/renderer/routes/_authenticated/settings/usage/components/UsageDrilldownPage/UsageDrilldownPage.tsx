@@ -47,7 +47,12 @@ export function UsageDrilldownPage({
 
 	const { t } = useLingui();
 	const [days, setDays] = useState<number>(30);
-	const [metric, setMetric] = useState<DrilldownMetric>("usd");
+	const [chosenMetric, setMetric] = useState<DrilldownMetric>("usd");
+	// A model page has no context-per-step series.
+	const metric: DrilldownMetric =
+		kind === "model" && chosenMetric === "contextPerStep"
+			? "usd"
+			: chosenMetric;
 	const [copiedSessionId, setCopiedSessionId] = useState<string | null>(null);
 	const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const copySessionId = (id: string) => {
@@ -107,7 +112,7 @@ export function UsageDrilldownPage({
 	const formatValue = metric === "usd" ? formatUsd : formatTokens;
 	const steps =
 		detail?.stepStats && detail.stepStats.steps > 0 ? detail.stepStats : null;
-	const metrics = steps && detail ? contextMetrics(steps, detail.usd) : null;
+	const metrics = steps ? contextMetrics(steps) : null;
 	const ticks =
 		data.length >= 3
 			? [
@@ -217,7 +222,9 @@ export function UsageDrilldownPage({
 							{metric === "usd"
 								? `${formatUsd(detail.usd)}*`
 								: metric === "contextPerStep"
-									? formatTokens(metrics?.contextPerStep ?? 0)
+									? metrics?.contextPerStep != null
+										? formatTokens(metrics.contextPerStep)
+										: "–"
 									: formatTokens(detail.tokens)}
 						</span>
 						<span className="text-[11px] text-muted-foreground">

@@ -71,8 +71,34 @@ describe("parseClaudeLogFile prompt counts", () => {
 			Date.UTC(2026, 10, 20),
 			out,
 			new Map(),
-			counts,
+			{ counts, seen: new Set() },
 		);
 		expect(counts.get("session-a")).toBe(2);
+	});
+
+	test("a prompt copied into a resumed session's file counts once", async () => {
+		const prompt = line({
+			type: "user",
+			uuid: "u-1",
+			timestamp: at(5),
+			message: { role: "user", content: "# deploy the fix" },
+		});
+		writeFileSync(join(root, "first.jsonl"), prompt);
+		writeFileSync(join(root, "resumed.jsonl"), prompt);
+		const tally = {
+			counts: new Map<string, number>(),
+			seen: new Set<string>(),
+		};
+		for (const name of ["first", "resumed"]) {
+			await parseClaudeLogFile(
+				{ path: join(root, `${name}.jsonl`), mtimeMs: Date.now() },
+				new Map(),
+				Date.UTC(2026, 10, 20),
+				[],
+				new Map(),
+				tally,
+			);
+		}
+		expect([...tally.counts.values()].reduce((a, b) => a + b, 0)).toBe(1);
 	});
 });

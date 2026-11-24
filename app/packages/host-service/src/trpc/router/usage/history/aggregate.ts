@@ -336,13 +336,17 @@ export async function computeUsageHistory(
 				sessionSlice.lastMs ?? 0,
 				entry.timestampMs,
 			);
-			const writeUsd = estimated ? cacheWriteUsd(rate, entry) : 0;
-			addStep(stepsIn(projectSteps, label), entry, writeUsd);
-			addStep(stepsIn(nested(projectDaySteps, label), day), entry, writeUsd);
+			const stepCost = {
+				cacheWriteUsd: estimated ? cacheWriteUsd(rate, entry) : 0,
+				estimatedUsd: estimated ? usd : 0,
+				countsPrompts: entry.agent === "claude",
+			};
+			addStep(stepsIn(projectSteps, label), entry, stepCost);
+			addStep(stepsIn(nested(projectDaySteps, label), day), entry, stepCost);
 			addStep(
 				stepsIn(nested(sessionSteps, label), entry.sessionId),
 				entry,
-				writeUsd,
+				stepCost,
 			);
 		}
 
@@ -408,6 +412,23 @@ export async function computeUsageHistory(
 		};
 	};
 
+	// A session that ran in two workspaces counts its prompts once, in the one
+	// where it took the most steps.
+	const promptLabelBySession = new Map<string, string>();
+	const mostSteps = new Map<string, number>();
+	for (const [label, sessions] of sessionSteps) {
+		for (const [id, stats] of sessions) {
+			if (stats.steps > (mostSteps.get(id) ?? -1)) {
+				mostSteps.set(id, stats.steps);
+				promptLabelBySession.set(id, label);
+			}
+		}
+	}
+	const promptsIn = (label: string, id: string): number | null =>
+		promptLabelBySession.get(id) === label
+			? (promptCounts.get(id) ?? null)
+			: null;
+
 	const TOP_SESSIONS = 20;
 	const projectDetails: Record<string, UsageDrilldownEntry> = {};
 	for (const row of sortedProjects.slice(0, TOP_PROJECT_DETAILS)) {
@@ -426,8 +447,8 @@ export async function computeUsageHistory(
 		const allSessions = [...(projectSessions.get(row.project) ?? new Map())];
 		let prompts: number | null = null;
 		for (const [id] of allSessions) {
-			const count = promptCounts.get(id);
-			if (count !== undefined) prompts = (prompts ?? 0) + count;
+			const count = promptsIn(row.project, id);
+			if (count !== null) prompts = (prompts ?? 0) + count;
 		}
 		detail.stepStats = {
 			...(projectSteps.get(row.project) ?? emptyStepStats()),
@@ -442,7 +463,7 @@ export async function computeUsageHistory(
 				tokens: slice.tokens,
 				lastMs: slice.lastMs,
 				...(stepsBySession?.get(id) ?? emptyStepStats()),
-				prompts: promptCounts.get(id) ?? null,
+				prompts: promptsIn(row.project, id),
 			}))
 			.sort((a, b) => b.usd - a.usd)
 			.slice(0, TOP_SESSIONS);

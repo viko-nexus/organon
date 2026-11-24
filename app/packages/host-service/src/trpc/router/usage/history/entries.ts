@@ -93,6 +93,7 @@ export async function collectUsageEntries(
 	const claudeEntriesByMessage = new Map<string, UsageLogEntry>();
 	const sessionLabels = new Map<string, string>();
 	const promptCounts = new Map<string, number>();
+	const prompts = { counts: promptCounts, seen: new Set<string>() };
 	for (const file of claudeFiles) {
 		await parseClaudeLogFile(
 			file,
@@ -100,7 +101,7 @@ export async function collectUsageEntries(
 			cutoffMs,
 			entries,
 			sessionLabels,
-			promptCounts,
+			prompts,
 		);
 	}
 	// Appended one at a time — spreading into push() passes every entry as a
