@@ -416,6 +416,10 @@ msgstr "{0} 未執行。"
 msgid "{0} is set up on this machine, but not on your account"
 msgstr "{0} 已在本機設定，但未在你的帳戶中設定"
 
+#. placeholder {0}: formatQuotaPercent(left)
+msgid "{0} left"
+msgstr "剩餘 {0}"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "還有{0}個。請細化搜尋"
@@ -871,8 +875,8 @@ msgstr "{label} 已設為手動登入"
 msgid "{label} port"
 msgstr "{label} 連接埠"
 
-msgid "{label} quota used: {summary}. Open usage settings"
-msgstr "{label} 已用配額：{summary}。開啟用量設定"
+msgid "{label} quota left: {summary}. Open usage settings"
+msgstr "{label} 剩餘配額：{summary}。開啟用量設定"
 
 msgid "{label} server"
 msgstr "{label} 伺服器"
@@ -14059,8 +14063,8 @@ msgstr "顯示較少檔案"
 msgid "Show file tree"
 msgstr "顯示檔案樹"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "在側邊欄底部顯示每個模型供應商已用的配額"
+msgid "Show how much quota each model provider has left, at the bottom of the sidebar"
+msgstr "在側邊欄底部顯示每個模型供應商剩餘的配額"
 
 msgid "Show images"
 msgstr "顯示圖片"

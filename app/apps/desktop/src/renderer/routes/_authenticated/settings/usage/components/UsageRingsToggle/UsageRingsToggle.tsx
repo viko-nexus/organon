@@ -17,7 +17,7 @@ export function UsageRingsToggle() {
 			</Label>
 			<span id="usage-rail-rings-description" className="sr-only">
 				<Trans>
-					Show how much quota each model provider has used, at the bottom of the
+					Show how much quota each model provider has left, at the bottom of the
 					sidebar
 				</Trans>
 			</span>

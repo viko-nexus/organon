@@ -416,6 +416,10 @@ msgstr "{0} не запущен."
 msgid "{0} is set up on this machine, but not on your account"
 msgstr "{0} настроен на этом компьютере, но не в вашем аккаунте"
 
+#. placeholder {0}: formatQuotaPercent(left)
+msgid "{0} left"
+msgstr "Осталось {0}"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "ещё {0}. Уточните запрос"
@@ -871,8 +875,8 @@ msgstr "Для {label} включён ручной вход"
 msgid "{label} port"
 msgstr "Порт {label}"
 
-msgid "{label} quota used: {summary}. Open usage settings"
-msgstr "Использовано лимита {label}: {summary}. Открыть настройки использования"
+msgid "{label} quota left: {summary}. Open usage settings"
+msgstr "Осталось лимита {label}: {summary}. Открыть настройки использования"
 
 msgid "{label} server"
 msgstr "Сервер {label}"
@@ -14059,8 +14063,8 @@ msgstr "Показать меньше файлов"
 msgid "Show file tree"
 msgstr "Показать дерево файлов"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Показывать внизу боковой панели, сколько лимита израсходовал каждый провайдер моделей"
+msgid "Show how much quota each model provider has left, at the bottom of the sidebar"
+msgstr "Показывать внизу боковой панели, сколько лимита осталось у каждого провайдера моделей"
 
 msgid "Show images"
 msgstr "Показать изображения"

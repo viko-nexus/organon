@@ -416,6 +416,10 @@ msgstr "{0} は起動していません。"
 msgid "{0} is set up on this machine, but not on your account"
 msgstr "{0} はこのマシンには設定されていますが、アカウントには設定されていません"
 
+#. placeholder {0}: formatQuotaPercent(left)
+msgid "{0} left"
+msgstr "残り {0}"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "他{0}件。検索条件を絞ってください"
@@ -871,8 +875,8 @@ msgstr "{label} を手動サインインに設定しました"
 msgid "{label} port"
 msgstr "{label} ポート"
 
-msgid "{label} quota used: {summary}. Open usage settings"
-msgstr "{label} の使用済みクォータ: {summary}。使用量の設定を開く"
+msgid "{label} quota left: {summary}. Open usage settings"
+msgstr "{label} の残りクォータ: {summary}。使用量の設定を開く"
 
 msgid "{label} server"
 msgstr "{label} サーバー"
@@ -14059,8 +14063,8 @@ msgstr "表示するファイルを減らす"
 msgid "Show file tree"
 msgstr "ファイルツリーを表示"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "各モデルプロバイダーが使用したクォータをサイドバーの下部に表示します"
+msgid "Show how much quota each model provider has left, at the bottom of the sidebar"
+msgstr "各モデルプロバイダーの残りクォータをサイドバーの下部に表示します"
 
 msgid "Show images"
 msgstr "画像を表示"

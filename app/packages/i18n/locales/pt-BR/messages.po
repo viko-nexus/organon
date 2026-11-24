@@ -416,6 +416,10 @@ msgstr "{0} não está em execução."
 msgid "{0} is set up on this machine, but not on your account"
 msgstr "{0} está configurado nesta máquina, mas não na sua conta"
 
+#. placeholder {0}: formatQuotaPercent(left)
+msgid "{0} left"
+msgstr "{0} restante"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "mais {0}. Refine sua busca"
@@ -871,8 +875,8 @@ msgstr "{label} agora usa login manual"
 msgid "{label} port"
 msgstr "Porta {label}"
 
-msgid "{label} quota used: {summary}. Open usage settings"
-msgstr "Cota usada de {label}: {summary}. Abrir configurações de uso"
+msgid "{label} quota left: {summary}. Open usage settings"
+msgstr "Cota restante de {label}: {summary}. Abrir configurações de uso"
 
 msgid "{label} server"
 msgstr "Servidor {label}"
@@ -14059,8 +14063,8 @@ msgstr "Mostrar menos arquivos"
 msgid "Show file tree"
 msgstr "Mostrar a árvore de arquivos"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "Mostrar no rodapé da barra lateral quanto da cota cada provedor de modelos já usou"
+msgid "Show how much quota each model provider has left, at the bottom of the sidebar"
+msgstr "Mostrar no rodapé da barra lateral quanto da cota resta a cada provedor de modelos"
 
 msgid "Show images"
 msgstr "Mostrar imagens"

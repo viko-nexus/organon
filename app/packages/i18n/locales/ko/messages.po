@@ -416,6 +416,10 @@ msgstr "{0}이(가) 실행 중이 아닙니다."
 msgid "{0} is set up on this machine, but not on your account"
 msgstr "{0}이(가) 이 컴퓨터에는 설정되어 있지만 계정에는 없습니다"
 
+#. placeholder {0}: formatQuotaPercent(left)
+msgid "{0} left"
+msgstr "{0} 남음"
+
 #. placeholder {0}: matches.length - VISIBLE_LIMIT
 msgid "{0} more. Refine your search"
 msgstr "{0}개 더 있습니다. 검색어를 좁혀 보세요"
@@ -871,8 +875,8 @@ msgstr "{label}이(가) 수동 로그인으로 설정되었습니다"
 msgid "{label} port"
 msgstr "{label} 포트"
 
-msgid "{label} quota used: {summary}. Open usage settings"
-msgstr "{label} 사용한 할당량: {summary}. 사용량 설정 열기"
+msgid "{label} quota left: {summary}. Open usage settings"
+msgstr "{label} 남은 할당량: {summary}. 사용량 설정 열기"
 
 msgid "{label} server"
 msgstr "{label} 서버"
@@ -14059,8 +14063,8 @@ msgstr "파일 적게 보기"
 msgid "Show file tree"
 msgstr "파일 트리 표시"
 
-msgid "Show how much quota each model provider has used, at the bottom of the sidebar"
-msgstr "각 모델 제공자가 사용한 할당량을 사이드바 하단에 표시합니다"
+msgid "Show how much quota each model provider has left, at the bottom of the sidebar"
+msgstr "각 모델 제공자의 남은 할당량을 사이드바 하단에 표시합니다"
 
 msgid "Show images"
 msgstr "이미지 표시"

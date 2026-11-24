@@ -939,7 +939,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		section: "usage",
 		title: "Show quota rings on sidebar",
 		description:
-			"Show how much quota each model provider has used, at the bottom of the sidebar",
+			"Show how much quota each model provider has left, at the bottom of the sidebar",
 		keywords: [
 			"sidebar",
 			"rail",

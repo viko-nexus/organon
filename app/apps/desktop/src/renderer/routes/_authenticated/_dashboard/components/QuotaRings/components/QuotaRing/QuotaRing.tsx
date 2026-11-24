@@ -5,6 +5,7 @@ import {
 	HoverCardTrigger,
 } from "@organon/ui/hover-card";
 import { cn } from "@organon/ui/utils";
+import { LuGauge } from "react-icons/lu";
 import {
 	getPresetIcon,
 	useIsDarkTheme,
@@ -12,7 +13,9 @@ import {
 import { QuotaWindowRow } from "renderer/components/QuotaWindowRow";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import {
+	formatQuotaPercent,
 	type QuotaMeterTone,
+	quotaLeftPercent,
 	quotaMeterTone,
 } from "renderer/utils/usage/quotaMeterTone";
 import { isModelScopedWindow } from "../../utils/isModelScopedWindow";
@@ -20,16 +23,19 @@ import type { QuotaRingEntry } from "../../utils/selectQuotaRings";
 
 // Sized to fit the 36px button: two tracks get a larger box, thinner
 // strokes and a smaller glyph so the glyph clears the inner track.
-const SINGLE_RING = { size: 28, stroke: 2.5, iconClassName: "size-3.5" };
-const DOUBLE_RING = { size: 34, stroke: 2.25, iconClassName: "size-3" };
+const SINGLE_RING = { size: 30, stroke: 3, iconClassName: "size-3.5" };
+const DOUBLE_RING = { size: 34, stroke: 2.5, iconClassName: "size-3" };
 const RING_SPACING = 4.5;
 
-const WINDOW_ROW_CLASS = "grid-cols-[minmax(0,7rem)_1fr_2.5rem_4.5rem] gap-2.5";
+const WINDOW_ROW_CLASS =
+	"grid-cols-[fit-content(7rem)_minmax(2rem,1fr)_auto_auto] gap-2.5";
 
+// The arc is what is left of the window: full when unused, green while there
+// is room, amber and red as it runs out.
 const RING_STROKE_CLASS: Record<QuotaMeterTone, string> = {
-	normal: "stroke-muted-foreground/60 group-hover:stroke-foreground",
-	warning: "stroke-amber-500/30 group-hover:stroke-amber-500",
-	danger: "stroke-red-500/30 group-hover:stroke-red-500",
+	normal: "stroke-emerald-500",
+	warning: "stroke-amber-500",
+	danger: "stroke-red-500",
 };
 
 export function QuotaRing({
@@ -54,7 +60,10 @@ export function QuotaRing({
 	);
 	const scopedWindows = account.windows.filter(isModelScopedWindow);
 	const summary = rings
-		.map((ring) => `${ring.label} ${ring.usedPercent}%`)
+		.map(
+			(ring) =>
+				`${ring.label} ${formatQuotaPercent(quotaLeftPercent(ring.usedPercent))}`,
+		)
 		.join(", ");
 
 	return (
@@ -63,7 +72,7 @@ export function QuotaRing({
 				<button
 					type="button"
 					aria-label={t({
-						message: `${label} quota used: ${summary}. Open usage settings`,
+						message: `${label} quota left: ${summary}. Open usage settings`,
 					})}
 					onClick={onOpen}
 					className="group relative flex size-9 items-center justify-center rounded-[10px] text-muted-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -78,7 +87,7 @@ export function QuotaRing({
 					>
 						{rings.map((ring, index) => {
 							const radius = outerRadius - index * RING_SPACING;
-							const used = Math.min(100, Math.max(0, ring.usedPercent));
+							const left = quotaLeftPercent(ring.usedPercent);
 							return (
 								<g key={ring.id}>
 									<circle
@@ -86,9 +95,14 @@ export function QuotaRing({
 										cy={center}
 										r={radius}
 										strokeWidth={geometry.stroke}
-										className="stroke-current opacity-15"
+										// Used up: the whole track turns red instead of going blank.
+										className={
+											left === 0
+												? "stroke-red-500 opacity-50"
+												: "stroke-current opacity-15"
+										}
 									/>
-									{used > 0 && (
+									{left > 0 && (
 										<circle
 											cx={center}
 											cy={center}
@@ -96,7 +110,7 @@ export function QuotaRing({
 											strokeWidth={geometry.stroke}
 											strokeLinecap="round"
 											pathLength={100}
-											strokeDasharray={`${used} 100`}
+											strokeDasharray={`${left} 100`}
 											className={cn(
 												"transition-[stroke-dasharray,stroke] duration-500 motion-reduce:transition-none",
 												RING_STROKE_CLASS[quotaMeterTone(ring.usedPercent)],
@@ -122,9 +136,13 @@ export function QuotaRing({
 				sideOffset={10}
 				className="w-80 rounded-lg p-0 duration-100"
 			>
-				<div className="flex items-center gap-2 border-b px-3 py-2.5">
+				<div className="flex items-center gap-2 border-b px-3 py-2 text-[13px] font-semibold">
+					<LuGauge className="size-4 text-muted-foreground" aria-hidden />
+					{t({ message: "Usage" })}
+				</div>
+				<div className="flex items-center gap-2 px-3 pt-2.5">
 					{icon && <img src={icon} alt="" className="size-4 object-contain" />}
-					<span className="truncate text-[13px] font-medium">{label}</span>
+					<span className="truncate text-[13px] font-semibold">{label}</span>
 					{account.plan && (
 						<span className="ml-auto rounded bg-muted px-1.5 py-0.5 text-[9px] font-medium uppercase leading-none tracking-wide text-muted-foreground">
 							{account.plan}
