@@ -94,7 +94,9 @@ async fn serve() -> Result<()> {
     axum::serve(listener, front_door::router(door))
         .with_graceful_shutdown(stopped())
         .await?;
-    Ok(())
+    // Dropping the runtime would wait for any blocking file work still running, with no limit;
+    // nothing is left to finish once the server has stopped.
+    std::process::exit(0)
 }
 
 /// Ctrl-C, or the SIGTERM the desktop sends when it stops its host.
@@ -117,7 +119,10 @@ async fn stopped() {
 /// `HOST_PARENT_PID`: the desktop that started this front door. Once it is gone and the front
 /// door has a new parent (launchd), it exits, as host-service's watchdog does.
 fn watch_parent(parent: Option<&str>) {
-    let Some(parent) = parent.and_then(|p| p.parse::<u32>().ok()).filter(|p| *p > 1) else {
+    let Some(parent) = parent
+        .and_then(|p| p.parse::<u32>().ok())
+        .filter(|p| *p > 1)
+    else {
         return;
     };
     tokio::spawn(async move {

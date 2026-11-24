@@ -122,7 +122,10 @@ const ADOPT_HEALTH_TIMEOUT_MS = 2_500;
  * wedged and steals it. A legitimate spawn holds the lock for the full health
  * poll window, so allow that plus margin.
  */
-const SPAWN_LOCK_STALE_MS = HEALTH_POLL_TIMEOUT_MS + 5_000;
+// A spawn can wait for host-service, then the front door, then host-service
+// again alone when the front door does not answer.
+const SPAWN_LOCK_STALE_MS =
+	2 * HEALTH_POLL_TIMEOUT_MS + FRONT_DOOR_HEALTH_TIMEOUT_MS + 5_000;
 
 /** Overall budget for startOrAdopt to wait out a peer's in-flight spawn. */
 const START_OR_ADOPT_DEADLINE_MS = SPAWN_LOCK_STALE_MS + HEALTH_POLL_TIMEOUT_MS;
@@ -331,6 +334,13 @@ export class HostServiceCoordinator extends EventEmitter {
 	private machineId: string;
 	private devReloadWatcher: fs.FSWatcher | null = null;
 	private respawns = new Map<string, RespawnState>();
+	/**
+	 * Organizations whose front door failed to start or exited while running:
+	 * host-service runs alone for them until the app restarts, so a broken
+	 * front door cannot spend the respawn budget or restart host-service
+	 * forever.
+	 */
+	private frontDoorFailed = new Set<string>();
 	private desiredOrganizationIds = new Set<string>();
 	/**
 	 * SIGKILL escalations pending for SIGTERMed children, by pid. Cancelled by
@@ -943,7 +953,10 @@ export class HostServiceCoordinator extends EventEmitter {
 		const secret = this.getOrCreateSecret(organizationId);
 		// With the front door, `port` is its port and host-service gets one of
 		// its own behind it.
-		const frontDoor = allowFrontDoor ? this.deps.frontDoorBinary() : null;
+		const frontDoor =
+			allowFrontDoor && !this.frontDoorFailed.has(organizationId)
+				? this.deps.frontDoorBinary()
+				: null;
 		const hostPort = frontDoor ? await this.findOtherFreePort(port) : port;
 
 		const instance: HostServiceProcess = {
@@ -971,6 +984,9 @@ export class HostServiceCoordinator extends EventEmitter {
 			secret,
 			config,
 		);
+		// Set only here: a value inherited from the shell must not reach the
+		// manifest of a host-service that runs alone.
+		delete childEnv.HOST_SERVICE_PUBLIC_ENDPOINT;
 		if (frontDoor) {
 			childEnv.HOST_SERVICE_PUBLIC_ENDPOINT = `http://127.0.0.1:${port}`;
 		}
@@ -1098,13 +1114,25 @@ export class HostServiceCoordinator extends EventEmitter {
 				isStartAllowed,
 			});
 			if (!started) {
-				// host-service alone on the public port, as before the front door.
-				if (!childExited) child.kill("SIGTERM");
-				if (this.instances.get(organizationId) === instance) {
-					this.instances.delete(organizationId);
+				// Stopped or replaced meanwhile (a restart, a reset): not the front
+				// door's failure, and host-service was already signalled.
+				const superseded =
+					this.instances.get(organizationId) !== instance ||
+					instance.status === "stopped";
+				if (superseded || !isStartAllowed()) {
+					throw new Error("Host service start cancelled");
 				}
+				if (childExited) {
+					this.instances.delete(organizationId);
+					this.removeManifestIfHeldBy(organizationId, childPid);
+					throw new Error("Host service process exited during startup");
+				}
+				// The front door itself failed: host-service alone on the public
+				// port, as before it, for the rest of this session.
+				this.frontDoorFailed.add(organizationId);
+				child.kill("SIGTERM");
+				this.instances.delete(organizationId);
 				this.removeManifestIfHeldBy(organizationId, childPid);
-				if (!isStartAllowed()) throw new Error("Host service start cancelled");
 				return this.spawn(
 					organizationId,
 					config,
@@ -1195,11 +1223,14 @@ export class HostServiceCoordinator extends EventEmitter {
 			doorExited = true;
 			this.cancelKillEscalation(doorPid);
 			const current = this.instances.get(organizationId);
-			if (current?.frontDoorPid !== doorPid || current.status !== "running") {
-				return;
-			}
+			const wasRunning =
+				current?.frontDoorPid === doorPid && current.status === "running";
+			// Gone: never signal this pid again, it may be reused.
+			if (instance.frontDoorPid === doorPid) instance.frontDoorPid = undefined;
+			if (!current || !wasRunning) return;
+			this.frontDoorFailed.add(organizationId);
 			log.error(
-				`[host-service:${organizationId}] front door pid=${doorPid} exited (code ${code} signal ${signal}); stopping host-service so both restart`,
+				`[host-service:${organizationId}] front door pid=${doorPid} exited (code ${code} signal ${signal}); host-service restarts alone for this session`,
 			);
 			try {
 				this.deps.killProcess(current.pid, "SIGTERM");

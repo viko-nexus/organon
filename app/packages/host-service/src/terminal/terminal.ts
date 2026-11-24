@@ -202,6 +202,10 @@ export function parseThemeType(
  * renderer (web or electron) can play the finish sound.
  */
 function getHostAgentHookUrl(): string {
+	// Behind the Rust front door this host's own port changes on every start;
+	// the public one is the port terminals can keep.
+	const publicEndpoint = process.env.HOST_SERVICE_PUBLIC_ENDPOINT;
+	if (publicEndpoint) return `${publicEndpoint}/trpc/notifications.hook`;
 	const port = process.env.HOST_SERVICE_PORT || process.env.PORT;
 	if (!port) return "";
 	return `http://127.0.0.1:${port}/trpc/notifications.hook`;
