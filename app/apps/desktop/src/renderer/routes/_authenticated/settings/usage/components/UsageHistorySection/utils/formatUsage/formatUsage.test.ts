@@ -1,4 +1,6 @@
-import { describe, expect, it } from "bun:test";
+import { afterEach, describe, expect, it } from "bun:test";
+import { formatCurrency } from "@organon/i18n/format";
+import { useSettings } from "renderer/stores/settings";
 import { formatDayLabel, formatTokens, formatUsd } from "./formatUsage";
 
 describe("formatUsd", () => {
@@ -10,6 +12,26 @@ describe("formatUsd", () => {
 	it("rounds to whole dollars at $100+", () => {
 		expect(formatUsd(19211.2)).toBe("$19,211");
 		expect(formatUsd(100)).toBe("$100");
+	});
+});
+
+describe("formatUsd in rupiah", () => {
+	afterEach(() => {
+		useSettings.setState({ usageCurrency: "USD", usdToIdr: null });
+	});
+
+	it("converts at the owner's rate, in whole rupiah", () => {
+		useSettings.setState({ usageCurrency: "IDR", usdToIdr: 16_000 });
+		expect(formatUsd(46.2)).toBe(
+			formatCurrency(739_200, "IDR", { maximumFractionDigits: 0 }),
+		);
+	});
+
+	it("stays in dollars until a rate is set", () => {
+		useSettings.setState({ usageCurrency: "IDR", usdToIdr: null });
+		expect(formatUsd(46.204)).toBe("$46.20");
+		useSettings.setState({ usageCurrency: "IDR", usdToIdr: 0 });
+		expect(formatUsd(46.204)).toBe("$46.20");
 	});
 });
 

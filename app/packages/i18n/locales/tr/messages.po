@@ -5090,6 +5090,9 @@ msgstr "Ctrl+tık"
 msgid "Ctrl+Shift+click"
 msgstr "Ctrl+Shift+tık"
 
+msgid "Currency"
+msgstr "Para birimi"
+
 msgid "Current"
 msgstr "Geçerli"
 
@@ -13229,6 +13232,9 @@ msgstr "Çevrimiçi ana makine bulamayan çalıştırmalar"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Son 7 günde workspace'ini başlatan çalıştırmalar"
+
+msgid "Rupiah per US dollar"
+msgstr "ABD doları başına rupi"
 
 msgid "Same as Switch Workspace"
 msgstr "“Çalışma alanı değiştir” ile aynı"

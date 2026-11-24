@@ -5090,6 +5090,9 @@ msgstr "Ctrl+nhấp"
 msgid "Ctrl+Shift+click"
 msgstr "Ctrl+Shift+nhấp"
 
+msgid "Currency"
+msgstr "Tiền tệ"
+
 msgid "Current"
 msgstr "Hiện tại"
 
@@ -13229,6 +13232,9 @@ msgstr "Các lượt chạy không tìm được host trực tuyến"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Các lần chạy đã khởi động workspace của chúng trong 7 ngày qua"
+
+msgid "Rupiah per US dollar"
+msgstr "Rupiah trên mỗi đô la Mỹ"
 
 msgid "Same as Switch Workspace"
 msgstr "Giống “Chuyển workspace”"

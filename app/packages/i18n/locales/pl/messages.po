@@ -5090,6 +5090,9 @@ msgstr "Ctrl+klik"
 msgid "Ctrl+Shift+click"
 msgstr "Ctrl+Shift+klik"
 
+msgid "Currency"
+msgstr "Waluta"
+
 msgid "Current"
 msgstr "Bieżąca"
 
@@ -13229,6 +13232,9 @@ msgstr "Uruchomienia, które nie znalazły hosta online"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Uruchomienia, które w ciągu ostatnich 7 dni wystartowały swój workspace"
+
+msgid "Rupiah per US dollar"
+msgstr "Rupie za dolara amerykańskiego"
 
 msgid "Same as Switch Workspace"
 msgstr "To samo co „Przełącz obszar roboczy”"

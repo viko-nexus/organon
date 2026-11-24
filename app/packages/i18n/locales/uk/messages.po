@@ -5084,6 +5084,9 @@ msgstr "Ctrl+клік"
 msgid "Ctrl+Shift+click"
 msgstr "Ctrl+Shift+клік"
 
+msgid "Currency"
+msgstr "Валюта"
+
 msgid "Current"
 msgstr "Поточний"
 
@@ -13223,6 +13226,9 @@ msgstr "Запуски, які не знайшли хоста в мережі"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "Запуски, які запустили свій робочий простір за останні 7 днів"
+
+msgid "Rupiah per US dollar"
+msgstr "Рупій за долар США"
 
 msgid "Same as Switch Workspace"
 msgstr "Те саме, що «Змінити робочий простір»"

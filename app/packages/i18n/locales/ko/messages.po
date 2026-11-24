@@ -5090,6 +5090,9 @@ msgstr "Ctrl+클릭"
 msgid "Ctrl+Shift+click"
 msgstr "Ctrl+Shift+클릭"
 
+msgid "Currency"
+msgstr "통화"
+
 msgid "Current"
 msgstr "현재"
 
@@ -13229,6 +13232,9 @@ msgstr "온라인 호스트를 찾지 못한 실행"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "지난 7일 동안 워크스페이스를 시작한 실행"
+
+msgid "Rupiah per US dollar"
+msgstr "미국 달러당 루피아"
 
 msgid "Same as Switch Workspace"
 msgstr "‘워크스페이스 전환’과(와) 동일"

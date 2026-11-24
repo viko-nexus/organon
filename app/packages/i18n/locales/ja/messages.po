@@ -5090,6 +5090,9 @@ msgstr "Ctrl+クリック"
 msgid "Ctrl+Shift+click"
 msgstr "Ctrl+Shift+クリック"
 
+msgid "Currency"
+msgstr "通貨"
+
 msgid "Current"
 msgstr "現在"
 
@@ -13229,6 +13232,9 @@ msgstr "オンラインのホストが見つからなかった実行"
 
 msgid "Runs that started their workspace in the last 7 days"
 msgstr "過去 7 日間にワークスペースを開始した実行"
+
+msgid "Rupiah per US dollar"
+msgstr "1米ドルあたりのルピア"
 
 msgid "Same as Switch Workspace"
 msgstr "「ワークスペースを切り替え」と同じ"
