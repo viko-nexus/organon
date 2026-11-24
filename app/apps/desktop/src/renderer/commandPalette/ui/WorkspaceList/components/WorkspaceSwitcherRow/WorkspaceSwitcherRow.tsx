@@ -34,8 +34,13 @@ export function WorkspaceSwitcherRow({
 		workspace.agentStatus === "failed" ||
 		workspace.agentStatus === "permission";
 	const isMainFolder = workspace.type === "local";
-	// A main folder's title is its project, so the detail says what it is.
-	const detail = isMainFolder ? t({ message: "Main folder" }) : projectName;
+	const title = workspaceTitle(workspace);
+	// A main folder titled by its project says what it is; one with its own name keeps the project.
+	const detail = !isMainFolder
+		? projectName
+		: title === projectName
+			? t({ message: "Main folder" })
+			: `${projectName} · ${t({ message: "Main folder" })}`;
 	const showsBranch =
 		isMainFolder ||
 		(workspace.type !== "session" &&
@@ -62,7 +67,7 @@ export function WorkspaceSwitcherRow({
 						isUnread && "font-semibold",
 					)}
 				>
-					<MatchedText text={workspaceTitle(workspace)} query={query} />
+					<MatchedText text={title} query={query} />
 				</span>
 				{/* Clips rather than overlapping the right cluster when the name takes the room. */}
 				<span className="flex max-w-[55%] min-w-0 flex-[0_1_auto] items-center gap-1.5 overflow-hidden text-[11.5px] text-muted-foreground">
