@@ -33,6 +33,8 @@ export function DashboardSidebarProjectFolderHeader({
 		<DashboardSidebarGroupHeader
 			title={folderKey}
 			indentation="top-level"
+			// Folder names read at the weight of the project names beside them.
+			className="text-foreground"
 			isCollapsed={isCollapsed}
 			isEditing={isRenaming}
 			onToggleCollapse={() => onToggleCollapse(folderKey, !isCollapsed)}
@@ -46,7 +48,7 @@ export function DashboardSidebarProjectFolderHeader({
 							setIsRenaming(false);
 						}}
 						onCancel={() => setIsRenaming(false)}
-						className="-ml-1 h-5 w-full min-w-0 border-none bg-transparent px-1 py-0 text-[13px] font-medium text-muted-foreground outline-none"
+						className="-ml-1 h-5 w-full min-w-0 border-none bg-transparent px-1 py-0 text-[13px] font-medium text-foreground outline-none"
 					/>
 				) : (
 					<span className="truncate">{label}</span>
