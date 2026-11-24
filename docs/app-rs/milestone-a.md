@@ -12,11 +12,11 @@ goes through the front door too, and a trial of three working days.
 | Step | What | Status |
 |---|---|---|
 | A0 | Close the risks the waves listed for going live (below). | done 2026-11-24 ([#103](https://github.com/viko-nexus/organon/pull/103), [#105](https://github.com/viko-nexus/organon/pull/105)) |
-| A1 | Ship the binary: `build:organon` builds `organon-next-host` in release mode with no build-machine paths, puts it in `Resources/resources/bin`, and signs it with the app. | in review |
-| A2 | Launch: the desktop's host-service coordinator starts host-service on an internal port and the front door on the public port, with the same environment. It restarts both together. It falls back to host-service alone when the binary is missing, the front door fails its health check, or `~/.organon/next-front-door-off` exists. | in review |
-| A3 | Route the CLI: host-service writes the front door's address in its manifest, so `organon` goes through it too. | in review |
-| A4 | Measure: front door memory against host-service, time per call, and the fallback rate from `/next/stats`. | open |
-| A5 | Trial: three working days of real work. | open |
+| A1 | Ship the binary: `build:organon` builds `organon-next-host` in release mode with no build-machine paths, puts it in `Resources/resources/bin`, and signs it with the app. | done 2026-11-24 ([#106](https://github.com/viko-nexus/organon/pull/106)) |
+| A2 | Launch: the desktop's host-service coordinator starts host-service on an internal port and the front door on the public port, with the same environment. It restarts both together. It falls back to host-service alone when the binary is missing, the front door fails its health check, or `~/.organon/next-front-door-off` exists. | done 2026-11-24 ([#106](https://github.com/viko-nexus/organon/pull/106)) |
+| A3 | Route the CLI: host-service writes the front door's address in its manifest, so `organon` goes through it too. | done 2026-11-24 ([#106](https://github.com/viko-nexus/organon/pull/106)) |
+| A4 | Measure: front door memory against host-service, time per call, and the fallback rate from `/next/stats`. | first numbers 2026-11-24 (below); the fallback rate over the trial |
+| A5 | Trial: three working days of real work. | running 2026-11-24 to 2026-11-26 |
 
 ## A0: risks before going live
 
@@ -48,3 +48,38 @@ Three working days with the front door on. Each day:
 
 It passes with no 5xx or panic from the front door, no freeze, the expected fallback rate, and
 memory measured. Turning it off: create `~/.organon/next-front-door-off` and restart Organon.
+
+## First run on the installed build (2026-11-24)
+
+Organon 2.0.9 from `main` at [0dd4725](https://github.com/viko-nexus/organon/commit/0dd4725d7), installed at
+11:32 WITA.
+
+- **Signed and clean.**
+  - `codesign --verify --deep --strict` passes on the app.
+  - `organon-next-host` has the designated requirement `identifier "organon-next-host" and certificate leaf = H"6df5…3e54"`, with the hardened runtime.
+  - `grep -r -a -l "$HOME"` over the app prints nothing.
+- **Running as designed.**
+  - The log reads `listening on port 48179 (front door; host-service on 50004)`.
+  - The front door (`resources/bin/organon-next-host serve`) owns 48179 and host-service owns 50004.
+  - The manifest names `http://127.0.0.1:48179`, with host-service's pid.
+  - `front-door.log` holds only its start line.
+- **Memory** (RSS, a minute after start): the front door 14 MB, host-service 188 MB.
+- **Time per call** (40 POST batches each, through 127.0.0.1, median):
+
+  | Call | host-service direct | through the front door |
+  |---|---|---|
+  | `health.check` (Rust) | 0.37 ms | 0.18 ms |
+  | `settings.branchPrefix.get` (Rust) | 0.40 ms | 0.15 ms |
+  | `settings.agentConfigs.list` (Rust) | 0.75 ms | 0.34 ms |
+  | `ports.getAll` (forwarded) | 0.32 ms | 0.38 ms |
+  | `pageWatch.getAll` (forwarded) | 0.32 ms | 0.34 ms |
+
+- **Fallback rate at start:** 131 of 153 calls went to host-service (86%). Start-up traffic is
+  mostly procedures waves 3 to 6 still have to port. The rate over real work is read during the
+  trial.
+- **Keychain prompt.** After the install, macOS asked once for "Organon Safe Storage". The owner
+  chose Always Allow. The app's designated requirement did not change; the build adds a signed
+  nested binary. Why it asked is not known yet. The next install shows whether it asks again.
+- **CLI.** The bundled `organon` read the manifest. It stopped at "Not logged in" because the CLI
+  has its own sign-in, so no call reached the front door from it.
+
