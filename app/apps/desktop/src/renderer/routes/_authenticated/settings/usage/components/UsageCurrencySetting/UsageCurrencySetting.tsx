@@ -24,6 +24,7 @@ export function UsageCurrencySetting() {
 	const commit = () => {
 		const value = Number(draft);
 		const next = Number.isFinite(value) && value > 0 ? value : null;
+		setDraft(next === null ? "" : String(next));
 		if (next !== rate) updateSetting("usdToIdr", next);
 	};
 

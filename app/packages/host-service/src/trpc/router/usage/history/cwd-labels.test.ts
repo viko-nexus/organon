@@ -108,4 +108,37 @@ describe("buildCwdLabels", () => {
 			{ label: "General Chat", kind: "workspace", group: null },
 		]);
 	});
+
+	test("a workspace named like its own project, or a twin in one project, stays apart", () => {
+		const labels = buildCwdLabels(
+			[
+				{
+					worktreePath: "/w/own",
+					name: "chronicle-labs",
+					type: "worktree",
+					projectId: "p2",
+				},
+				{
+					worktreePath: "/w/dev-1",
+					name: "Dev",
+					type: "worktree",
+					projectId: "p2",
+				},
+				{
+					worktreePath: "/w/dev-2",
+					name: "Dev",
+					type: "worktree",
+					projectId: "p2",
+				},
+			],
+			projects,
+		);
+		const names = labels.map((label) => label.label);
+		expect(labelFor(labels, "/w/own")[0]?.label).not.toBe("chronicle-labs");
+		expect(labelFor(labels, "/w/dev-1")[0]?.label).toBe("Dev · dev-1");
+		expect(labelFor(labels, "/w/dev-2")[0]?.label).toBe("Dev · dev-2");
+		expect(new Set(names.filter((n) => n !== "chronicle-labs")).size).toBe(
+			names.filter((n) => n !== "chronicle-labs").length,
+		);
+	});
 });

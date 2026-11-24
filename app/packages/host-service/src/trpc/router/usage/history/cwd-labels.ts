@@ -18,7 +18,8 @@ export interface LabelProjectRow {
  * Labels that attribute transcript cwds to workspaces and projects. Usage
  * rows are keyed by label, so each label names one place: a project's main
  * folder counts as its project (every one is named "local"), and a workspace
- * whose name another project also uses carries its project's name.
+ * whose name is taken elsewhere carries its project's name, or its folder's
+ * name when the other place is in the same project.
  */
 export function buildCwdLabels(
 	workspaceRows: LabelWorkspaceRow[],
@@ -54,20 +55,21 @@ export function buildCwdLabels(
 			},
 		];
 	});
-	const groupsByLabel = new Map<string, Set<string | null>>();
-	for (const { label, group } of [...projectLabels, ...workspaceLabels]) {
-		const groups = groupsByLabel.get(label) ?? new Set();
-		groups.add(group ?? null);
-		groupsByLabel.set(label, groups);
-	}
+	const all = [...projectLabels, ...workspaceLabels];
 	return [
-		...workspaceLabels.map((entry) =>
-			entry.kind === "workspace" &&
-			entry.group &&
-			(groupsByLabel.get(entry.label)?.size ?? 0) > 1
-				? { ...entry, label: `${entry.label} · ${entry.group}` }
-				: entry,
-		),
+		...workspaceLabels.map((entry) => {
+			if (entry.kind !== "workspace") return entry;
+			const others = all.filter(
+				(other) => other.label === entry.label && other.prefix !== entry.prefix,
+			);
+			if (others.length === 0) return entry;
+			const group = entry.group ?? null;
+			const suffix =
+				group && others.every((other) => (other.group ?? null) !== group)
+					? group
+					: basename(entry.prefix);
+			return { ...entry, label: `${entry.label} · ${suffix}` };
+		}),
 		...projectLabels,
 	];
 }

@@ -126,10 +126,12 @@ export function UsageWorkspacesPage({ hostUrl }: { hostUrl: string | null }) {
 		for (const row of history.projects) {
 			const key = groupKeyFor(row);
 			const name = groupLabel(key);
-			let group = groups.get(name);
+			// By kind too: a project named "Sessions" is not the sessions bucket.
+			const mapKey = `${key.kind}:${name}`;
+			let group = groups.get(mapKey);
 			if (!group) {
 				group = { key, name, usd: 0, tokens: 0, workspaceCount: 0 };
-				groups.set(name, group);
+				groups.set(mapKey, group);
 			}
 			group.usd += row.usd;
 			group.tokens += row.tokens;
