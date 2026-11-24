@@ -19,11 +19,15 @@ export function isManagedAgent(agent: QuotaAgent): agent is ManagedAgent {
 
 /**
  * The quota panel's agent sections, in display order: every provider, signed
- * in or not, so the sections read the same. One with no login shows its empty
+ * in or not, the ones with a login first. One with no login shows its empty
  * state and an Add account that says how it signs in.
  */
 export function visibleQuotaAgents(
-	_accounts: ReadonlyArray<Pick<UsageAccount, "agent">>,
+	accounts: ReadonlyArray<Pick<UsageAccount, "agent">>,
 ): QuotaAgent[] {
-	return [...AGENT_ORDER];
+	const signedIn = new Set(accounts.map((account) => account.agent));
+	return [
+		...AGENT_ORDER.filter((agent) => signedIn.has(agent)),
+		...AGENT_ORDER.filter((agent) => !signedIn.has(agent)),
+	];
 }
