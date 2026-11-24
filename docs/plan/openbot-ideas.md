@@ -222,6 +222,24 @@ is in use. The bundled driver makes the app larger; by how much is not measured 
 
 **Performance:** nothing above runs while idle, except automatic memory when the owner turns it on.
 
+**Note added 2026-11-24: a free agent.** OpenBot offers a free agent: OpenCode with its free
+models, which need no account and no sign-in. OpenBot downloads and pins the OpenCode CLI, lists the
+free models first and labels them "Free"
+([README L200-L206](https://github.com/nightly-labs/openbot/blob/5464e5743b411ab076ad36225adcd72d2e61d4fd/README.md#L200-L206),
+[providers.md L752-L770](https://github.com/nightly-labs/openbot/blob/5464e5743b411ab076ad36225adcd72d2e61d4fd/docs/architecture/providers.md#L752-L770)).
+- Organon already runs OpenCode as a chat agent, from version 1.15.5, but the user installs it
+  ([acpCatalogue.ts L68-L75](https://github.com/viko-nexus/organon/blob/d02cd3c62/app/packages/host-service/src/chat-v3/acpCatalogue.ts#L68-L75)).
+  Whether its free models already work in Organon is not tested.
+- OpenCode's free models are free "for a limited time", and their data terms differ per model:
+  some providers keep no data and do not train on it, while for others the team "is using this time
+  to collect feedback and improve the model"
+  ([OpenCode Zen](https://opencode.ai/docs/zen/)).
+- **Proposed:** Organon offers OpenCode with its free models so that a new user can start without
+  any AI account: it installs OpenCode when asked, lists free models first with a "Free" label, and
+  shows each free model's data terms before its first use. Organon itself records nothing (D-63);
+  the notice is about the model's provider.
+- **Performance:** OpenCode runs only during a chat session, like the other agents.
+
 ## 7. Workflows and layout
 
 **OpenBot:**
