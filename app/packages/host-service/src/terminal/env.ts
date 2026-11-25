@@ -81,8 +81,12 @@ function snapshotStringEnv(
 	return snapshot;
 }
 
-/** Waits between shell snapshot retries; the last one repeats. */
-const BASE_ENV_RETRY_DELAYS_MS = [15_000, 60_000, 300_000];
+/** One shell snapshot retry after each wait, about an hour in all. */
+const BASE_ENV_RETRY_DELAYS_MS = [
+	15_000,
+	60_000,
+	...Array<number>(11).fill(300_000),
+];
 
 let _baseEnvGeneration = 0;
 let _terminalBaseEnvRecovery: Promise<void> | null = null;
@@ -138,20 +142,22 @@ async function recoverShellSnapshot(
 		sleep: (ms: number) => Promise<void>;
 	},
 ): Promise<void> {
-	const delays = options.retryDelaysMs;
-	for (let attempt = 0; ; attempt++) {
-		await options.sleep(delays[Math.min(attempt, delays.length - 1)] ?? 0);
+	for (const delay of options.retryDelaysMs) {
+		await options.sleep(delay);
 		if (generation !== _baseEnvGeneration) return;
 		const snapshot = await trySnapshotShellEnv(options.resolveShellEnv);
 		if (generation !== _baseEnvGeneration) return;
 		if (snapshot) {
-			initTerminalBaseEnv(snapshot);
+			setTerminalBaseEnv(snapshot);
 			console.log(
 				"[host-service] Shell env snapshot recovered; new terminals and chats use it",
 			);
 			return;
 		}
 	}
+	console.warn(
+		"[host-service] Shell env snapshot still failing; keeping process.env until restart",
+	);
 }
 
 /**
@@ -171,7 +177,7 @@ export async function initTerminalBaseEnvFromShell(
 	const resolveShellEnv = options.resolveShellEnv ?? getStrictShellEnvironment;
 	const snapshot = await trySnapshotShellEnv(resolveShellEnv);
 	if (generation !== _baseEnvGeneration) return;
-	initTerminalBaseEnv(snapshot ?? processEnvFallback());
+	setTerminalBaseEnv(snapshot ?? processEnvFallback());
 	if (snapshot) return;
 	_terminalBaseEnvRecovery = recoverShellSnapshot(generation, {
 		resolveShellEnv,
@@ -191,6 +197,11 @@ export function terminalBaseEnvRecoveryForTests(): Promise<void> | null {
  * process.env fallback for tests and local helpers.
  */
 export function initTerminalBaseEnv(baseEnv?: Record<string, string>): void {
+	_baseEnvGeneration++;
+	setTerminalBaseEnv(baseEnv);
+}
+
+function setTerminalBaseEnv(baseEnv?: Record<string, string>): void {
 	_terminalBaseEnv = stripTerminalRuntimeEnv(snapshotStringEnv(baseEnv));
 }
 

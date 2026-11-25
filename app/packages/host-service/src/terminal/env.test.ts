@@ -510,6 +510,53 @@ describe("terminal base env recovery", () => {
 		}
 	});
 
+	test("retries stop after the last delay", async () => {
+		resetTerminalBaseEnvForTests();
+		let attempts = 0;
+		try {
+			await initTerminalBaseEnvFromShell({
+				resolveShellEnv: async () => {
+					attempts++;
+					throw new Error("Shell env resolution timed out after 8000ms");
+				},
+				retryDelaysMs: [10, 20],
+				sleep: async () => {},
+			});
+			await terminalBaseEnvRecoveryForTests();
+
+			expect(attempts).toBe(3);
+		} finally {
+			resetTerminalBaseEnvForTests();
+		}
+	});
+
+	test("an env set directly is not replaced by a pending retry", async () => {
+		resetTerminalBaseEnvForTests();
+		let attempts = 0;
+		let wake = () => {};
+		try {
+			await initTerminalBaseEnvFromShell({
+				resolveShellEnv: async () => {
+					attempts++;
+					if (attempts === 1) throw new Error("timed out");
+					return { PATH: SHELL_PATH };
+				},
+				retryDelaysMs: [10],
+				sleep: () =>
+					new Promise<void>((resolve) => {
+						wake = resolve;
+					}),
+			});
+			initTerminalBaseEnv({ PATH: "/direct" });
+			wake();
+			await terminalBaseEnvRecoveryForTests();
+
+			expect(getTerminalBaseEnv().PATH).toBe("/direct");
+		} finally {
+			resetTerminalBaseEnvForTests();
+		}
+	});
+
 	test("a shell snapshot that succeeds first time is not tried again", async () => {
 		resetTerminalBaseEnvForTests();
 		let attempts = 0;
