@@ -1417,3 +1417,17 @@ edit or delete it (2026-11-25). Changes D-40, where every folder came from a pro
   `:`, no leading dot, at most 100 characters); an existing name is refused, never overwritten.
 - **Storage.** Local SQLite: column `created_in_app` on `project_folder_settings`
   (migration `0065`).
+
+## D-68 · 2026-11-25 · An open workspace says which one it is: in the title bar and in the sidebar
+
+The owner opened a workspace from the Workspaces page and could not tell which one it was: no name
+showed anywhere, and its row in the sidebar sat inside collapsed folders (2026-11-25). Both fixes
+below were the owner's choice.
+
+- **Title bar.** The start of the title bar row above the agent area reads
+  `[project icon] Project › Workspace · branch`. The branch is left out when it only repeats the
+  workspace name; a session shows its name alone. It stays while the Files side is expanded.
+- **Sidebar.** The folders and the project that lead to the open workspace show open, so its row
+  (already highlighted) is on screen and scrolls into view. This is display only: the saved
+  collapse state does not change. A revealed row closed again by hand stays closed until another
+  workspace is opened; opening one (or coming back) reveals afresh.
