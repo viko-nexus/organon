@@ -24,12 +24,42 @@ export function buildSuggestionPrompt({
 	].join("\n");
 }
 
-/** The suggestion in a model's answer, or null when it gave none. */
+/**
+ * Flags that take a CLI's tools away, or make them read-only, for a
+ * suggestion run, checked against each CLI's --help on 2026-11-26. Null for
+ * a preset with no known such flag: it gets no suggestion.
+ */
+export function suggestionSafeArgs(presetId: string): string[] | null {
+	switch (presetId) {
+		case "claude":
+			// `--tools ""` turns off every built-in tool; MCP is already off.
+			return ["--tools", ""];
+		case "codex":
+			return ["--sandbox", "read-only"];
+		case "gemini":
+			return ["--approval-mode", "plan"];
+		case "agy":
+			return ["--mode", "plan"];
+		// Their headless commands are read-only already.
+		case "opencode":
+		case "pi":
+		case "mastracode":
+			return [];
+		default:
+			return null;
+	}
+}
+
+/**
+ * The suggestion in a model's answer, or null when it gave none. The last
+ * line is the answer: a CLI can print a banner or a loading line first.
+ */
 export function parseSuggestion(output: string): string | null {
 	const line = output
 		.split(/\r?\n/)
 		.map((part) => part.trim())
-		.find((part) => part !== "");
+		.filter((part) => part !== "")
+		.at(-1);
 	if (!line) return null;
 	const text = line
 		.replace(/^(suggestion|saran|next message)\s*:\s*/i, "")

@@ -298,6 +298,7 @@ export function SessionView({
 		enabled: preferences.chatPromptSuggestions,
 		agent: presetId,
 		items: session.snapshot.items,
+		turns: session.snapshot.turns,
 		turnRunning: runningTurnId !== null,
 	});
 	const runningGroup = useMemo(

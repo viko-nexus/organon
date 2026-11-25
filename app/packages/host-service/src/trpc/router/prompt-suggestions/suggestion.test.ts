@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { buildSuggestionPrompt, parseSuggestion } from "./suggestion";
+import {
+	buildSuggestionPrompt,
+	parseSuggestion,
+	suggestionSafeArgs,
+} from "./suggestion";
 
 describe("buildSuggestionPrompt", () => {
 	test("gives the last exchange and asks for one short next message", () => {
@@ -22,14 +26,28 @@ describe("buildSuggestionPrompt", () => {
 	});
 });
 
+describe("suggestionSafeArgs", () => {
+	test("turns tools off or read-only for the chat providers", () => {
+		expect(suggestionSafeArgs("claude")).toEqual(["--tools", ""]);
+		expect(suggestionSafeArgs("codex")).toEqual(["--sandbox", "read-only"]);
+		expect(suggestionSafeArgs("gemini")).toEqual(["--approval-mode", "plan"]);
+		expect(suggestionSafeArgs("agy")).toEqual(["--mode", "plan"]);
+		expect(suggestionSafeArgs("pi")).toEqual([]);
+	});
+
+	test("skips a preset with no known way to turn its tools off", () => {
+		expect(suggestionSafeArgs("amp")).toBeNull();
+	});
+});
+
 describe("parseSuggestion", () => {
-	test("takes the first line, without quotes or a label", () => {
+	test("takes the last line, without quotes or a label", () => {
 		expect(parseSuggestion('"ya, update tanggalnya juga"\n')).toBe(
 			"ya, update tanggalnya juga",
 		);
-		expect(parseSuggestion("Suggestion: run the tests\nmore")).toBe(
-			"run the tests",
-		);
+		expect(
+			parseSuggestion("Loading skill caveman…\nSuggestion: run the tests\n"),
+		).toBe("run the tests");
 	});
 
 	test("gives nothing for NONE, an empty answer or a rambling one", () => {

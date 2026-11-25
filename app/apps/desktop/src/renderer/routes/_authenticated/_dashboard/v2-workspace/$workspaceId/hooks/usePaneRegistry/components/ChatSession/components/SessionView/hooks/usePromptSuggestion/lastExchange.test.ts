@@ -34,8 +34,9 @@ test("is the last user message and the agent's last reply after it", () => {
 				agent("a3", "Shall I update the date too?"),
 			]),
 		),
-	).toEqual({
+	).toMatchObject({
 		key: "a3",
+		turnId: "t",
 		userMessage: "rename the file",
 		agentMessage: "Shall I update the date too?",
 	});

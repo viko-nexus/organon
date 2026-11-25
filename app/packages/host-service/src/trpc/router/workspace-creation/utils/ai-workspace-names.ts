@@ -209,9 +209,16 @@ export function canNameWithAgent(db: HostDb, agent: string): boolean {
 export function resolveNonInteractiveCommand(
 	db: HostDb,
 	agent: string,
+	/**
+	 * Flags a caller adds right after the binary, per preset; null refuses a
+	 * preset. Naming passes none.
+	 */
+	extraArgsFor?: (presetId: string) => string[] | null,
 ): string | null {
 	const presetId = resolveHostAgentConfig(db, agent)?.presetId ?? agent;
 	if (!isBuiltinAgentId(presetId)) return null;
+	const extraArgs = extraArgsFor ? extraArgsFor(presetId) : [];
+	if (extraArgs === null) return null;
 	const definition = getBuiltinAgentDefinition(presetId);
 	if (!isTerminalAgentDefinition(definition)) return null;
 	const base = definition.nonInteractiveCommand;
@@ -222,7 +229,12 @@ export function resolveNonInteractiveCommand(
 	// `-p` consume the next token, so appending would swallow the prompt.
 	const modelArgs = buildAgentModelArgs(presetId, smallModel);
 	const [bin, ...flags] = base.split(" ");
-	const command = [bin, ...modelArgs.map(quoteSingleShell), ...flags].join(" ");
+	const command = [
+		bin,
+		...modelArgs.map(quoteSingleShell),
+		...extraArgs.map(quoteSingleShell),
+		...flags,
+	].join(" ");
 	return `${envOverlayPrefix(buildAgentModelEnv(presetId, smallModel))}${command}`;
 }
 
