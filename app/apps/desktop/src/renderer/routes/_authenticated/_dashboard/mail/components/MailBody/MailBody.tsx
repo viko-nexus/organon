@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useMailSettings } from "renderer/hooks/useMailSettings";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { isWebLink } from "shared/link-browser";
+import { MAIL_BODY_FRAME_NAME } from "shared/mail/frame";
 import { prepareMailHtml, textToMailHtml } from "../../utils/prepareMailHtml";
 
 const OPENABLE = /^(https?:|mailto:)/i;
@@ -77,6 +78,7 @@ export function MailBody({
 			<iframe
 				ref={frameRef}
 				title="mail"
+				name={MAIL_BODY_FRAME_NAME}
 				sandbox="allow-same-origin"
 				srcDoc={srcdoc}
 				className="min-h-0 w-full flex-1 bg-white"

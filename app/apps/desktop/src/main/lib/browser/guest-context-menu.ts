@@ -17,6 +17,46 @@ export interface GuestContextMenuOptions {
 }
 
 /**
+ * The items for a right-clicked link, ending in a separator. The tab and split
+ * items are left out where the caller has none to open.
+ */
+export function buildLinkMenuItems(
+	linkURL: string,
+	{
+		openInNewTab,
+		openInSplit,
+	}: Pick<GuestContextMenuOptions, "openInNewTab" | "openInSplit">,
+): Electron.MenuItemConstructorOptions[] {
+	const menuItems: Electron.MenuItemConstructorOptions[] = [];
+	if (openInNewTab) {
+		menuItems.push({
+			label: i18n._(msg({ message: "Open Link in New Tab" })),
+			click: () => openInNewTab(linkURL),
+		});
+	}
+	if (openInSplit) {
+		menuItems.push({
+			label: i18n._(msg({ message: "Open Link as New Split" })),
+			click: () => openInSplit(linkURL),
+		});
+	}
+	menuItems.push(
+		{
+			label: i18n._(msg({ message: "Open Link in Default Browser" })),
+			click: () => {
+				void safeOpenExternal(linkURL);
+			},
+		},
+		{
+			label: i18n._(msg({ message: "Copy Link Address" })),
+			click: () => void clipboard.writeText(linkURL),
+		},
+		{ type: "separator" },
+	);
+	return menuItems;
+}
+
+/**
  * The right-click menu for web content the app hosts, pane or popup window.
  *
  * Electron shows no menu of its own, so a window without this has none at all:
@@ -31,35 +71,9 @@ export function buildGuestContextMenu({
 	openInSplit,
 }: GuestContextMenuOptions): MenuTemplate {
 	const { linkURL, pageURL, selectionText, editFlags } = params;
-	const menuItems: MenuTemplate = [];
-
-	if (linkURL) {
-		if (openInNewTab) {
-			menuItems.push({
-				label: i18n._(msg({ message: "Open Link in New Tab" })),
-				click: () => openInNewTab(linkURL),
-			});
-		}
-		if (openInSplit) {
-			menuItems.push({
-				label: i18n._(msg({ message: "Open Link as New Split" })),
-				click: () => openInSplit(linkURL),
-			});
-		}
-		menuItems.push({
-			label: i18n._(msg({ message: "Open Link in Default Browser" })),
-			click: () => {
-				void safeOpenExternal(linkURL);
-			},
-		});
-		menuItems.push(
-			{
-				label: i18n._(msg({ message: "Copy Link Address" })),
-				click: () => void clipboard.writeText(linkURL),
-			},
-			{ type: "separator" },
-		);
-	}
+	const menuItems: MenuTemplate = linkURL
+		? buildLinkMenuItems(linkURL, { openInNewTab, openInSplit })
+		: [];
 
 	if (selectionText) {
 		menuItems.push({

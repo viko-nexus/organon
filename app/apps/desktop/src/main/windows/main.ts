@@ -23,6 +23,8 @@ import {
 } from "../lib/app-state";
 import { browserManager } from "../lib/browser/browser-manager";
 import { attachEditContextMenu } from "../lib/edit-context-menu";
+import { openLinkFrom } from "../lib/link-browser";
+import { attachMailContextMenu } from "../lib/mail/mail-context-menu";
 import { createApplicationMenu } from "../lib/menu";
 import { menuEmitter } from "../lib/menu-events";
 import { notificationsApp } from "../lib/notifications/server";
@@ -317,6 +319,9 @@ export async function createPlatformWindow({
 	window.on("focus", () => markFocused(window.id));
 
 	attachEditContextMenu(window.webContents);
+	attachMailContextMenu(window.webContents, (url) =>
+		openLinkFrom("mail", url, "tab"),
+	);
 
 	if (wasEmpty) {
 		startSharedServices();
