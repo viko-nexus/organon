@@ -1379,3 +1379,19 @@ dozen project groups, opening them one by one was slow.
   before. Project, host and creator groups still collapse for the session only, now in a small
   in-memory store the list and the button share, so nothing new reaches localStorage
   (`app/apps/desktop/AGENTS.md`). The group holding the open workspace stays open, as before.
+
+## D-66 · 2026-11-25 · A new project workspace opens on its files, with a chat beside them
+
+The owner asked that a new workspace open like a project folder does (D-23): the file tree and
+file on one side, an AI chat on the other, instead of a bare agent area (2026-11-25).
+
+- **Chosen by the owner:** keep the "What should we build next?" composer for the prompt, agent,
+  worktree or local checkout and branch, and change only what opens afterwards. Skipping the
+  composer was offered and declined: each click would make a worktree and branch with defaults.
+- **How.** On submit, the composer asks for the Files tab with the same intent the sidebar's
+  project row uses, then navigates. The workspace page shows Files in the right sidebar and, when
+  no agent was launched from the prompt and the agent area is empty, opens a new chat there. An
+  agent launched from the prompt brings its own chat. With Agent position Right (D-24) this reads
+  `[Tree | File] [Chat]`.
+- **Not changed.** Sessions (no project) and cloud workspaces open as before. If the server gives
+  the workspace another id, the request moves to that id.
