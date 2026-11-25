@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { useState } from "react";
-import { LuPencil, LuTrash2 } from "react-icons/lu";
+import { LuFolderPlus, LuPencil, LuTrash2 } from "react-icons/lu";
 import { RenameInput } from "renderer/screens/main/components/WorkspaceSidebar/RenameInput";
 import { DashboardSidebarGroupHeader } from "../DashboardSidebarGroupHeader";
 
@@ -10,6 +10,8 @@ interface DashboardSidebarProjectFolderHeaderProps {
 	isCollapsed: boolean;
 	onToggleCollapse: (folderKey: string, isCollapsed: boolean) => void;
 	onRename: (folderKey: string, displayName: string | null) => void;
+	/** Opens "New Folder" to make a folder inside this one (D-67). */
+	onNewFolder?: (folderKey: string) => void;
 	/** Only a folder made with "New folder" can be deleted (D-67). */
 	onDelete?: (folderKey: string) => void;
 }
@@ -21,6 +23,7 @@ export function DashboardSidebarProjectFolderHeader({
 	isCollapsed,
 	onToggleCollapse,
 	onRename,
+	onNewFolder,
 	onDelete,
 }: DashboardSidebarProjectFolderHeaderProps) {
 	const { t } = useLingui();
@@ -60,9 +63,24 @@ export function DashboardSidebarProjectFolderHeader({
 			actions={
 				isRenaming ? null : (
 					<>
+						{onNewFolder ? (
+							<button
+								type="button"
+								aria-label={t({ message: "New Folder" })}
+								title={t({ message: "New Folder" })}
+								className="grid size-5 place-items-center rounded opacity-0 transition-opacity hover:bg-fill-hover group-hover:opacity-100"
+								onClick={(event) => {
+									event.stopPropagation();
+									onNewFolder(folderKey);
+								}}
+							>
+								<LuFolderPlus className="size-3" />
+							</button>
+						) : null}
 						<button
 							type="button"
 							aria-label={t({ message: "Rename folder" })}
+							title={t({ message: "Rename folder" })}
 							className="grid size-5 place-items-center rounded opacity-0 transition-opacity hover:bg-fill-hover group-hover:opacity-100"
 							onClick={(event) => {
 								event.stopPropagation();

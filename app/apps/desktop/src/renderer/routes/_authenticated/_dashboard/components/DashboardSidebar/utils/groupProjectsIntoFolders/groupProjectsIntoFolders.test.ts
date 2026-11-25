@@ -230,6 +230,17 @@ describe("folders made with New folder (D-67)", () => {
 		).toBe(false);
 	});
 
+	test("a folder made inside another one nests under it", () => {
+		const { folders } = groupProjectsIntoFolders(disk, {
+			createdFolderKeys: ["/Users/me/Projects/doa-sas/Archive"],
+		});
+		const doaSas = folders.find((folder) => folder.label === "doa-sas");
+		const made = doaSas?.folders.find((folder) => folder.label === "Archive");
+		expect(made?.depth).toBe(1);
+		expect(made?.createdInApp).toBe(true);
+		expect(folders.map((folder) => folder.label)).not.toContain("Archive");
+	});
+
 	test("a project moved into a made folder shows inside it", () => {
 		const { folders } = groupProjectsIntoFolders(disk, {
 			createdFolderKeys: ["/Users/me/Projects/Client X"],

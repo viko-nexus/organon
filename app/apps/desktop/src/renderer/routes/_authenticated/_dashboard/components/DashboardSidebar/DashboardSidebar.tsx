@@ -275,7 +275,9 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		() => projectsRootFolder(orderedGroups),
 		[orderedGroups],
 	);
-	const [isNewFolderOpen, setIsNewFolderOpen] = useState(false);
+	// The folder "New Folder" makes its folder in: the projects root from the
+	// header menu, or a folder's own + button. Null while the dialog is closed.
+	const [newFolderParent, setNewFolderParent] = useState<string | null>(null);
 	const folderedGroups = useMemo(
 		() => [
 			...folderGrouping.folders.flatMap((folder) =>
@@ -586,7 +588,9 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 							filterQuery={projectFilterQuery}
 							onFilterQueryChange={setProjectFilterQuery}
 							onNewFolder={
-								projectsRoot ? () => setIsNewFolderOpen(true) : undefined
+								projectsRoot
+									? () => setNewFolderParent(projectsRoot)
+									: undefined
 							}
 						/>
 					</DashboardSidebarBulkActions>
@@ -610,6 +614,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 										isCollapsed={row.folder.isCollapsed && !isFilterActive}
 										onToggleCollapse={projectFolders.toggleFolderCollapsed}
 										onRename={projectFolders.renameFolder}
+										onNewFolder={setNewFolderParent}
 										// Only an empty folder made here can go (D-67).
 										onDelete={
 											row.folder.createdInApp &&
@@ -646,14 +651,18 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 					</SortableContext>
 				</ProjectFoldersContext.Provider>
 			)}
-			{projectsRoot ? (
-				<NewProjectFolderDialog
-					open={isNewFolderOpen}
-					onOpenChange={setIsNewFolderOpen}
-					parentPath={projectsRoot}
-					onCreate={(name) => projectFolders.createFolder(projectsRoot, name)}
-				/>
-			) : null}
+			<NewProjectFolderDialog
+				open={newFolderParent !== null}
+				onOpenChange={(open) => {
+					if (!open) setNewFolderParent(null);
+				}}
+				parentPath={newFolderParent ?? ""}
+				onCreate={(name) =>
+					newFolderParent
+						? projectFolders.createFolder(newFolderParent, name)
+						: Promise.resolve(false)
+				}
+			/>
 			{!isCollapsed && !workspacesListCollapsed && (
 				<DashboardSidebarHiddenProjects
 					projects={hiddenProjects}

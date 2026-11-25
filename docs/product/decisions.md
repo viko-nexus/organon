@@ -1404,7 +1404,8 @@ edit or delete it (2026-11-25). Changes D-40, where every folder came from a pro
 - **Chosen by the owner:** a real folder on disk, over a grouping that lives only in Organon.
 - **Where.** "New Folder" in the Projects header's add menu makes the folder in the projects root:
   the folder the top-level folders sit in (`~/Projects` on this Mac), worked out from the
-  projects' paths. The sidebar shows it even while it is empty. Projects go in by cloning or
+  projects' paths. Each folder row also has a + button on hover that makes a folder inside it
+  (added 2026-11-25 after the owner looked for one on the Doa SAS row and found only the pencil). The sidebar shows it even while it is empty. Projects go in by cloning or
   creating them there, or with "Move to folder" (sidebar only, as before).
 - **Edit.** The pencil renames a folder made here on disk while it is empty (only Finder's
   `.DS_Store` inside). Once it holds anything, and for every other folder, the pencil sets a display
