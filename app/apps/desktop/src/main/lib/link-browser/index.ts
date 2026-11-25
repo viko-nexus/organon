@@ -3,8 +3,10 @@ import { app, session } from "electron";
 import { appState } from "main/lib/app-state";
 import { downloadManager } from "main/lib/browser/download-manager";
 import { presentAsChrome } from "main/lib/browser/pane-session";
+import { allowInPlaceNavigation } from "main/lib/browser/popup-window";
 import { safeOpenExternal } from "main/lib/safe-url";
 import { isWebLink, LINK_BROWSER_PARTITION } from "shared/link-browser";
+import { linkWindowOpen, SIGN_IN_POPUP } from "./link-window-open";
 
 export type LinkSource = "mail" | "messages";
 
@@ -26,7 +28,7 @@ const ALLOWED_PERMISSIONS = new Set([
 
 let linkSession: Electron.Session | null = null;
 
-/** Readies the link panel's session and keeps its popups in the panel. */
+/** Readies the link panel's session and keeps its new windows in the panel. */
 export function initLinkBrowser(): void {
 	linkSession = session.fromPartition(LINK_BROWSER_PARTITION);
 	presentAsChrome(linkSession);
@@ -39,9 +41,16 @@ export function initLinkBrowser(): void {
 	downloadManager.watchSession(linkSession);
 	app.on("web-contents-created", (_event, contents) => {
 		if (contents.session !== linkSession) return;
-		contents.setWindowOpenHandler(({ url }) => {
-			if (isWebLink(url)) void contents.loadURL(url);
+		contents.setWindowOpenHandler((details) => {
+			const decision = linkWindowOpen(details);
+			if (decision.kind === "popup") return SIGN_IN_POPUP;
+			if (decision.kind === "load") void contents.loadURL(decision.url);
 			return { action: "deny" };
+		});
+		// A sign-in popup navigates in place; the app-wide guard would send it
+		// to the default browser, away from this session's cookies.
+		contents.on("did-create-window", (window) => {
+			allowInPlaceNavigation(window.webContents);
 		});
 	});
 }
