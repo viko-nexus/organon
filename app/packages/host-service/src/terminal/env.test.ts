@@ -8,11 +8,13 @@ import {
 	getShellLaunchArgs,
 	getTerminalBaseEnv,
 	initTerminalBaseEnv,
+	initTerminalBaseEnvFromShell,
 	normalizeUtf8Locale,
 	resetTerminalBaseEnvForTests,
 	resolveLaunchShell,
 	shellLaunchExpectsReadyMarker,
 	stripTerminalRuntimeEnv,
+	terminalBaseEnvRecoveryForTests,
 } from "./env";
 
 // ── resolveLaunchShell ───────────────────────────────────────────────
@@ -469,6 +471,110 @@ describe("terminal base env preservation", () => {
 		resetTerminalBaseEnvForTests();
 		// Without calling initTerminalBaseEnv(), getTerminalBaseEnv throws
 		expect(() => getTerminalBaseEnv()).toThrow();
+	});
+});
+
+describe("terminal base env recovery", () => {
+	const SHELL_PATH = "/Users/test/.nvm/versions/node/v22/bin:/usr/bin";
+
+	test("a failed shell snapshot is tried again until the shell answers", async () => {
+		resetTerminalBaseEnvForTests();
+		const originalPath = process.env.PATH;
+		process.env.PATH = "/usr/bin:/bin";
+		let attempts = 0;
+		const waits: number[] = [];
+		try {
+			await initTerminalBaseEnvFromShell({
+				resolveShellEnv: async () => {
+					attempts++;
+					if (attempts < 3) {
+						throw new Error("Shell env resolution timed out after 8000ms");
+					}
+					return { PATH: SHELL_PATH, HOME: "/Users/test" };
+				},
+				retryDelaysMs: [10, 20],
+				sleep: async (ms) => {
+					waits.push(ms);
+				},
+			});
+			expect(getTerminalBaseEnv().PATH).not.toContain(".nvm");
+
+			await terminalBaseEnvRecoveryForTests();
+
+			expect(attempts).toBe(3);
+			expect(waits).toEqual([10, 20]);
+			expect(getTerminalBaseEnv().PATH).toBe(SHELL_PATH);
+		} finally {
+			process.env.PATH = originalPath;
+			resetTerminalBaseEnvForTests();
+		}
+	});
+
+	test("retries stop after the last delay", async () => {
+		resetTerminalBaseEnvForTests();
+		let attempts = 0;
+		try {
+			await initTerminalBaseEnvFromShell({
+				resolveShellEnv: async () => {
+					attempts++;
+					throw new Error("Shell env resolution timed out after 8000ms");
+				},
+				retryDelaysMs: [10, 20],
+				sleep: async () => {},
+			});
+			await terminalBaseEnvRecoveryForTests();
+
+			expect(attempts).toBe(3);
+		} finally {
+			resetTerminalBaseEnvForTests();
+		}
+	});
+
+	test("an env set directly is not replaced by a pending retry", async () => {
+		resetTerminalBaseEnvForTests();
+		let attempts = 0;
+		let wake = () => {};
+		try {
+			await initTerminalBaseEnvFromShell({
+				resolveShellEnv: async () => {
+					attempts++;
+					if (attempts === 1) throw new Error("timed out");
+					return { PATH: SHELL_PATH };
+				},
+				retryDelaysMs: [10],
+				sleep: () =>
+					new Promise<void>((resolve) => {
+						wake = resolve;
+					}),
+			});
+			initTerminalBaseEnv({ PATH: "/direct" });
+			wake();
+			await terminalBaseEnvRecoveryForTests();
+
+			expect(getTerminalBaseEnv().PATH).toBe("/direct");
+		} finally {
+			resetTerminalBaseEnvForTests();
+		}
+	});
+
+	test("a shell snapshot that succeeds first time is not tried again", async () => {
+		resetTerminalBaseEnvForTests();
+		let attempts = 0;
+		try {
+			await initTerminalBaseEnvFromShell({
+				resolveShellEnv: async () => {
+					attempts++;
+					return { PATH: SHELL_PATH };
+				},
+				sleep: async () => {},
+			});
+			await terminalBaseEnvRecoveryForTests();
+
+			expect(attempts).toBe(1);
+			expect(getTerminalBaseEnv().PATH).toBe(SHELL_PATH);
+		} finally {
+			resetTerminalBaseEnvForTests();
+		}
 	});
 });
 

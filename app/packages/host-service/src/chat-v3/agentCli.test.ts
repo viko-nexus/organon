@@ -1,5 +1,18 @@
-import { describe, expect, it } from "bun:test";
-import { agentCliUnsupported } from "./agentCli";
+import { afterAll, describe, expect, it } from "bun:test";
+import {
+	chmodSync,
+	mkdirSync,
+	mkdtempSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+	agentCliUnsupported,
+	clearAgentCliCache,
+	resolveAgentCli,
+} from "./agentCli";
 
 describe("agentCliUnsupported", () => {
 	it("names the version to install when nothing is found", () => {
@@ -33,5 +46,41 @@ describe("agentCliUnsupported", () => {
 				found: "1.0.0",
 			}),
 		).not.toContain("Upgrade with");
+	});
+});
+
+describe("resolveAgentCli", () => {
+	const root = mkdtempSync(join(tmpdir(), "agent-cli-"));
+	afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+	function executable(dir: string, name: string, body: string): void {
+		mkdirSync(dir, { recursive: true });
+		const path = join(dir, name);
+		writeFileSync(path, `#!/bin/sh\n${body}\n`);
+		chmodSync(path, 0o755);
+	}
+
+	it("probes again when PATH changes, as a wrapper finds its real binary on PATH", async () => {
+		clearAgentCliCache();
+		const wrapperDir = join(root, "wrapper");
+		const realDir = join(root, "real");
+		executable(
+			wrapperDir,
+			"organon-test-agent",
+			"command -v organon-test-agent-real >/dev/null || exit 127\necho 1.2.3",
+		);
+		executable(realDir, "organon-test-agent-real", "exit 0");
+		const resolve = (path: string) =>
+			resolveAgentCli({
+				binary: "organon-test-agent",
+				minVersion: "1.0.0",
+				env: async () => ({ PATH: path }),
+			});
+
+		await expect(resolve(`${wrapperDir}:/usr/bin:/bin`)).rejects.toThrow(
+			"organon-test-agent was not found",
+		);
+		const cli = await resolve(`${wrapperDir}:${realDir}:/usr/bin:/bin`);
+		expect(cli.command).toBe(join(wrapperDir, "organon-test-agent"));
 	});
 });

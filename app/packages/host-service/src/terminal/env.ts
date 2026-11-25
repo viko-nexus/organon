@@ -81,6 +81,38 @@ function snapshotStringEnv(
 	return snapshot;
 }
 
+/** One shell snapshot retry after each wait, about an hour in all. */
+const BASE_ENV_RETRY_DELAYS_MS = [
+	15_000,
+	60_000,
+	...Array<number>(11).fill(300_000),
+];
+
+let _baseEnvGeneration = 0;
+let _terminalBaseEnvRecovery: Promise<void> | null = null;
+
+type ShellEnvResolver = () => Promise<Record<string, string>>;
+
+async function trySnapshotShellEnv(
+	resolveShellEnv: ShellEnvResolver,
+): Promise<Record<string, string> | null> {
+	try {
+		return await resolveShellEnv();
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error);
+		console.warn(
+			`[host-service] Shell env snapshot failed, falling back to process.env: ${message}`,
+		);
+		return null;
+	}
+}
+
+function processEnvFallback(): Record<string, string> {
+	const fallback = snapshotStringEnv(process.env);
+	augmentPathForMacOS(fallback);
+	return fallback;
+}
+
 /**
  * Resolve the shell-derived terminal base env inside the host-service process.
  * Desktop main should not construct or own this snapshot.
@@ -92,17 +124,70 @@ function snapshotStringEnv(
 export async function resolveTerminalBaseEnv(): Promise<
 	Record<string, string>
 > {
-	try {
-		return await getStrictShellEnvironment();
-	} catch (error) {
-		const message = error instanceof Error ? error.message : String(error);
-		console.warn(
-			`[host-service] Shell env snapshot failed, falling back to process.env: ${message}`,
-		);
-		const fallback = snapshotStringEnv(process.env);
-		augmentPathForMacOS(fallback);
-		return fallback;
+	return (
+		(await trySnapshotShellEnv(getStrictShellEnvironment)) ??
+		processEnvFallback()
+	);
+}
+
+function defaultSleep(ms: number): Promise<void> {
+	return new Promise((resolve) => setTimeout(resolve, ms).unref());
+}
+
+async function recoverShellSnapshot(
+	generation: number,
+	options: {
+		resolveShellEnv: ShellEnvResolver;
+		retryDelaysMs: readonly number[];
+		sleep: (ms: number) => Promise<void>;
+	},
+): Promise<void> {
+	for (const delay of options.retryDelaysMs) {
+		await options.sleep(delay);
+		if (generation !== _baseEnvGeneration) return;
+		const snapshot = await trySnapshotShellEnv(options.resolveShellEnv);
+		if (generation !== _baseEnvGeneration) return;
+		if (snapshot) {
+			setTerminalBaseEnv(snapshot);
+			console.log(
+				"[host-service] Shell env snapshot recovered; new terminals and chats use it",
+			);
+			return;
+		}
 	}
+	console.warn(
+		"[host-service] Shell env snapshot still failing; keeping process.env until restart",
+	);
+}
+
+/**
+ * Captures the login shell's env as the terminal base env. A login shell that
+ * is slow at startup (a cold boot under memory pressure) leaves the
+ * process.env fallback, whose PATH lacks the dirs the shell's rc files add
+ * (nvm, asdf), so the shell is asked again in the background until it answers.
+ */
+export async function initTerminalBaseEnvFromShell(
+	options: {
+		resolveShellEnv?: ShellEnvResolver;
+		retryDelaysMs?: readonly number[];
+		sleep?: (ms: number) => Promise<void>;
+	} = {},
+): Promise<void> {
+	const generation = ++_baseEnvGeneration;
+	const resolveShellEnv = options.resolveShellEnv ?? getStrictShellEnvironment;
+	const snapshot = await trySnapshotShellEnv(resolveShellEnv);
+	if (generation !== _baseEnvGeneration) return;
+	setTerminalBaseEnv(snapshot ?? processEnvFallback());
+	if (snapshot) return;
+	_terminalBaseEnvRecovery = recoverShellSnapshot(generation, {
+		resolveShellEnv,
+		retryDelaysMs: options.retryDelaysMs ?? BASE_ENV_RETRY_DELAYS_MS,
+		sleep: options.sleep ?? defaultSleep,
+	});
+}
+
+export function terminalBaseEnvRecoveryForTests(): Promise<void> | null {
+	return _terminalBaseEnvRecovery;
 }
 
 /**
@@ -112,6 +197,11 @@ export async function resolveTerminalBaseEnv(): Promise<
  * process.env fallback for tests and local helpers.
  */
 export function initTerminalBaseEnv(baseEnv?: Record<string, string>): void {
+	_baseEnvGeneration++;
+	setTerminalBaseEnv(baseEnv);
+}
+
+function setTerminalBaseEnv(baseEnv?: Record<string, string>): void {
 	_terminalBaseEnv = stripTerminalRuntimeEnv(snapshotStringEnv(baseEnv));
 }
 
@@ -139,14 +229,10 @@ let _terminalBaseEnvReady: Promise<void> | null = null;
  */
 export function startTerminalBaseEnvResolution(): void {
 	if (_terminalBaseEnvReady) return;
-	const promise = resolveTerminalBaseEnv().then((baseEnv) => {
-		// Ignore a stale resolution whose gate was already reset (tests) so it
-		// can't clobber fresh state.
-		if (_terminalBaseEnvReady === promise) initTerminalBaseEnv(baseEnv);
-	});
+	const promise = initTerminalBaseEnvFromShell();
 	// Fire-and-forget: nothing awaits the gate until the first PTY is created,
 	// so swallow a background failure rather than crash on an unhandled
-	// rejection. resolveTerminalBaseEnv already falls back internally.
+	// rejection. initTerminalBaseEnvFromShell already falls back internally.
 	promise.catch((err) => {
 		console.warn("[host-service] terminal base env resolution failed:", err);
 	});
@@ -165,6 +251,8 @@ export async function waitForTerminalBaseEnv(): Promise<void> {
 export function resetTerminalBaseEnvForTests(): void {
 	_terminalBaseEnv = null;
 	_terminalBaseEnvReady = null;
+	_terminalBaseEnvRecovery = null;
+	_baseEnvGeneration++;
 	cachedMacosSystemCertAvailable = null;
 	clearStrictShellEnvCache();
 }
