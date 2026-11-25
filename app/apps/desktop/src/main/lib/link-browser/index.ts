@@ -7,11 +7,7 @@ import { presentAsChrome } from "main/lib/browser/pane-session";
 import { allowInPlaceNavigation } from "main/lib/browser/popup-window";
 import { safeOpenExternal } from "main/lib/safe-url";
 import { isWebLink, LINK_BROWSER_PARTITION } from "shared/link-browser";
-import {
-	linkWindowOpen,
-	MAX_SIGN_IN_POPUPS,
-	SIGN_IN_POPUP,
-} from "./link-window-open";
+import { linkWindowOpen, SIGN_IN_POPUP } from "./link-window-open";
 
 export type LinkSource = "mail" | "messages";
 
@@ -33,6 +29,18 @@ const ALLOWED_PERMISSIONS = new Set([
 
 let linkSession: Electron.Session | null = null;
 
+/** Sign-in popups open from one tab, shared by the tab and every popup it led to. */
+const popupBudgets = new WeakMap<Electron.WebContents, { open: number }>();
+
+function popupBudgetOf(contents: Electron.WebContents): { open: number } {
+	let budget = popupBudgets.get(contents);
+	if (!budget) {
+		budget = { open: 0 };
+		popupBudgets.set(contents, budget);
+	}
+	return budget;
+}
+
 /** Readies the link panel's session and keeps its new windows in the panel. */
 export function initLinkBrowser(): void {
 	linkSession = session.fromPartition(LINK_BROWSER_PARTITION);
@@ -47,25 +55,27 @@ export function initLinkBrowser(): void {
 	app.on("web-contents-created", (_event, contents) => {
 		if (contents.session !== linkSession) return;
 		attachGuestContextMenu(contents);
-		let openPopups = 0;
 		contents.setWindowOpenHandler((details) => {
-			const decision = linkWindowOpen(details, contents.getURL());
-			if (decision.kind === "popup" && openPopups < MAX_SIGN_IN_POPUPS) {
-				return SIGN_IN_POPUP;
-			}
-			if (decision.kind !== "deny" && isWebLink(details.url)) {
-				void contents.loadURL(details.url);
-			}
+			const decision = linkWindowOpen(
+				details,
+				contents.getURL(),
+				popupBudgetOf(contents).open,
+			);
+			if (decision.kind === "popup") return SIGN_IN_POPUP;
+			if (decision.kind === "load") void contents.loadURL(decision.url);
 			return { action: "deny" };
 		});
 		// Fires only for a window the handler allowed, a sign-in popup. It
-		// navigates in place: the app-wide guard would send it to the default
-		// browser, away from this session's cookies.
+		// shares its opener's budget, so popups opening popups stay under the
+		// cap. It navigates in place: the app-wide guard would send it to the
+		// default browser, away from this session's cookies.
 		contents.on("did-create-window", (window) => {
-			openPopups += 1;
+			const budget = popupBudgetOf(contents);
+			budget.open += 1;
+			popupBudgets.set(window.webContents, budget);
 			allowInPlaceNavigation(window.webContents);
 			window.once("closed", () => {
-				openPopups -= 1;
+				budget.open -= 1;
 			});
 		});
 	});

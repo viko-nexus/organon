@@ -18,11 +18,16 @@ function isAboutUrl(url: string): boolean {
 	}
 }
 
-/** The registrable domain ("notion.com" for app.notion.com), or the host when there is none. */
+/**
+ * The scheme and registrable domain ("https://notion.com" for app.notion.com),
+ * or the origin when there is no domain (localhost, an IP address). Private
+ * suffixes count, so two github.io or vercel.app tenants are different sites.
+ */
 function siteOf(url: string): string | null {
 	if (!isWebLink(url)) return null;
-	const { hostname } = new URL(url);
-	return getDomain(hostname) ?? hostname;
+	const { protocol, hostname, origin } = new URL(url);
+	const domain = getDomain(hostname, { allowPrivateDomains: true });
+	return domain ? `${protocol}//${domain}` : origin;
 }
 
 /** A sized `window.open` to the opening page's own site, as Notion's Google button does. */
@@ -48,20 +53,25 @@ function isSameSitePopup(
 export function linkWindowOpen(
 	details: Pick<Electron.HandlerDetails, "disposition" | "url">,
 	openerUrl: string,
+	openPopups: number,
 ): LinkWindowOpen {
 	if (
 		isOAuthAuthorizationUrl(details.url) ||
 		isAboutUrl(details.url) ||
 		isSameSitePopup(details, openerUrl)
 	) {
-		return { kind: "popup" };
+		// Loading a popup in place of the page breaks it (Notion's closes
+		// itself), so past the cap it is refused.
+		return openPopups < MAX_SIGN_IN_POPUPS
+			? { kind: "popup" }
+			: { kind: "deny" };
 	}
 	return isWebLink(details.url)
 		? { kind: "load", url: details.url }
 		: { kind: "deny" };
 }
 
-/** Sign-in popups a page may have open at once; past this, they load in the page. */
+/** Sign-in popups a tab and its popups may have open at once; past this, they are refused. */
 export const MAX_SIGN_IN_POPUPS = 2;
 
 /** A sign-in popup: no fullscreen, and it closes with the page that opened it. */
