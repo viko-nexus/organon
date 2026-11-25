@@ -25,6 +25,7 @@ import { ChatRetentionSetting } from "./components/ChatRetentionSetting";
 import { ClaudeInstructionsSetting } from "./components/ClaudeInstructionsSetting";
 import { GithubStarRow } from "./components/GithubStarRow";
 import { NineRouterSetting } from "./components/NineRouterSetting";
+import { PromptSuggestionsSetting } from "./components/PromptSuggestionsSetting";
 
 interface BehaviorSettingsProps {
 	visibleItems?: SettingItemId[] | null;
@@ -164,6 +165,11 @@ export function BehaviorSettings({ visibleItems }: BehaviorSettingsProps) {
 				{isItemVisible(SETTING_ITEM_ID.BEHAVIOR_ACP_CHAT, visibleItems) && (
 					<AcpChatSetting />
 				)}
+
+				{isItemVisible(
+					SETTING_ITEM_ID.BEHAVIOR_PROMPT_SUGGESTIONS,
+					visibleItems,
+				) && <PromptSuggestionsSetting />}
 
 				{isItemVisible(
 					SETTING_ITEM_ID.BEHAVIOR_CHAT_RETENTION,

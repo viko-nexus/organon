@@ -122,6 +122,8 @@ export type ComposerProps = {
 	canForkToWorktree?: boolean;
 	onOpenFind?: () => void;
 	history?: string[];
+	/** A likely next prompt, greyed out while the composer is empty (D-71). */
+	promptSuggestion?: string | null;
 	isActive?: boolean;
 	placeholder?: string;
 	disabled?: boolean;
@@ -203,6 +205,7 @@ export const Composer = memo(function Composer({
 	onSend,
 	onOpenHistory,
 	placeholder,
+	promptSuggestion,
 	sessionUsage,
 	target,
 	turnRunning = false,
@@ -664,6 +667,7 @@ export const Composer = memo(function Composer({
 				chipForPaste={linkChips.chipForPaste}
 				renderChip={linkChips.renderChip}
 				history={history}
+				suggestion={target || stop || promptPending ? null : promptSuggestion}
 				key={draftKey}
 				mentionProviders={mentionProviders}
 				onDraftChange={onDraftChange}

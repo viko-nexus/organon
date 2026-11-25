@@ -27,6 +27,7 @@ export interface V2UserPreferencesApi {
 	setRightSidebarWidth: (next: number) => void;
 	setRightPaneAreaWidth: (next: number) => void;
 	setAgentAreaSide: (next: AgentAreaSide) => void;
+	setChatPromptSuggestions: (next: boolean) => void;
 	setChangesFileListWidth: (next: number) => void;
 	setChangesFileListOpen: (next: boolean) => void;
 	setDeleteLocalBranch: (next: boolean) => void;
@@ -189,6 +190,25 @@ export function useV2UserPreferences(): V2UserPreferencesApi {
 			}
 			collections.v2UserPreferences.update(V2_USER_PREFERENCES_ID, (draft) => {
 				draft.rightPaneAreaWidth = next;
+			});
+		},
+		[collections],
+	);
+
+	const setChatPromptSuggestions = useCallback(
+		(next: boolean) => {
+			const existing = collections.v2UserPreferences.get(
+				V2_USER_PREFERENCES_ID,
+			);
+			if (!existing) {
+				collections.v2UserPreferences.insert({
+					...DEFAULT_V2_USER_PREFERENCES,
+					chatPromptSuggestions: next,
+				});
+				return;
+			}
+			collections.v2UserPreferences.update(V2_USER_PREFERENCES_ID, (draft) => {
+				draft.chatPromptSuggestions = next;
 			});
 		},
 		[collections],
@@ -431,6 +451,7 @@ export function useV2UserPreferences(): V2UserPreferencesApi {
 		setRightSidebarWidth,
 		setRightPaneAreaWidth,
 		setAgentAreaSide,
+		setChatPromptSuggestions,
 		setChangesFileListWidth,
 		setChangesFileListOpen,
 		setDeleteLocalBranch,

@@ -1833,6 +1833,9 @@ msgstr "Nachher"
 msgid "After delay (3s)"
 msgstr "Nach Verzögerung (3s)"
 
+msgid "After each reply, a small model suggests your next message. Press Tab to use it."
+msgstr "Nach jeder Antwort schlägt ein kleines Modell deine nächste Nachricht vor. Drücke Tab, um sie zu übernehmen."
+
 msgid "Against base"
 msgstr "Gegen Basis"
 
@@ -14871,6 +14874,9 @@ msgstr "Erfolgreiche Läufe <0>· 7 T.</0>"
 
 msgid "Suggest a new chat above"
 msgstr "Neuen Chat vorschlagen ab"
+
+msgid "Suggest the next prompt"
+msgstr "Nächsten Prompt vorschlagen"
 
 msgid "Suggested"
 msgstr "Vorschläge"

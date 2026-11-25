@@ -44,6 +44,7 @@ export const SETTING_ITEM_ID = {
 	BEHAVIOR_FILE_AUTO_SAVE: "behavior-file-auto-save",
 	BEHAVIOR_AGENT_SESSION_PLACEMENT: "behavior-agent-session-placement",
 	BEHAVIOR_ACP_CHAT: "behavior-acp-chat",
+	BEHAVIOR_PROMPT_SUGGESTIONS: "behavior-prompt-suggestions",
 	BEHAVIOR_CHAT_RETENTION: "behavior-chat-retention",
 	BEHAVIOR_NINE_ROUTER: "behavior-nine-router",
 	BEHAVIOR_CLAUDE_INSTRUCTIONS: "behavior-claude-instructions",
@@ -761,6 +762,24 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"design",
 			"comments",
 			"pages",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_PROMPT_SUGGESTIONS,
+		section: "behavior",
+		title: "Suggest the next prompt",
+		description:
+			"After each reply, a small model suggests your next message. Press Tab to use it.",
+		keywords: [
+			"chat",
+			"suggestion",
+			"suggest",
+			"prompt",
+			"next",
+			"tab",
+			"placeholder",
+			"composer",
+			"toggle",
 		],
 	},
 	{

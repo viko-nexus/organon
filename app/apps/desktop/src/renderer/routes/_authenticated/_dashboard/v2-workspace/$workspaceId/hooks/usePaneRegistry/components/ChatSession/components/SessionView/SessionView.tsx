@@ -32,6 +32,7 @@ import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTermin
 import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions";
 import { useStableList } from "renderer/hooks/useStableList";
+import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import type { OpenFile } from "../../../../../../types";
 import {
@@ -89,6 +90,7 @@ import { useLaunchPromptDelivered } from "./hooks/useLaunchPromptDelivered";
 import { useMainSend } from "./hooks/useMainSend";
 import { useMoveToBackground } from "./hooks/useMoveToBackground";
 import { usePendingPrompts } from "./hooks/usePendingPrompts";
+import { usePromptSuggestion } from "./hooks/usePromptSuggestion";
 import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
 import { useStoredHistory } from "./hooks/useStoredHistory";
 import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
@@ -291,6 +293,13 @@ export function SessionView({
 		() => findRunningTurnId(session.snapshot.turns),
 		[session.snapshot.turns],
 	);
+	const { preferences } = useV2UserPreferences();
+	const promptSuggestion = usePromptSuggestion({
+		enabled: preferences.chatPromptSuggestions,
+		agent: presetId,
+		items: session.snapshot.items,
+		turnRunning: runningTurnId !== null,
+	});
 	const runningGroup = useMemo(
 		() => timeline.find((group) => group.turnId === runningTurnId),
 		[timeline, runningTurnId],
@@ -880,6 +889,7 @@ export function SessionView({
 					draftPersisted={subagent.target === undefined}
 					inputRef={composerRef}
 					history={history}
+					promptSuggestion={subagent.target ? null : promptSuggestion}
 					isActive={isActive}
 					onCancelTurn={onCancelTurn}
 					escapeGoesBack={focusedSubagentId !== null}

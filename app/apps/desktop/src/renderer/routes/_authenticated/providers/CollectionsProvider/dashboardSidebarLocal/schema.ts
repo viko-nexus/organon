@@ -525,6 +525,9 @@ export const v2UserPreferencesSchema = z.object({
 	changesFileListOpen: z.boolean().default(true),
 	deleteLocalBranch: z.boolean().default(false),
 	showPresetsBar: z.boolean().default(true),
+	// A greyed-out next prompt in the chat composer, made by the chat's own
+	// agent with its small model after each reply (D-71).
+	chatPromptSuggestions: z.boolean().default(true),
 	changesViewMode: changesViewModeSchema.default("folders"),
 	// Ordering of the dashboard sidebar's Projects list; manual = drag order.
 	sidebarProjectSortMode: persistedSidebarProjectSortModeSchema,
@@ -570,6 +573,7 @@ export const DEFAULT_V2_USER_PREFERENCES: V2UserPreferencesRow = {
 	changesFileListOpen: true,
 	deleteLocalBranch: false,
 	showPresetsBar: true,
+	chatPromptSuggestions: true,
 	changesViewMode: "folders",
 	sidebarProjectSortMode: "manual",
 	sidebarProjectHostFilter: "all",

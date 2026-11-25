@@ -1833,6 +1833,9 @@ msgstr "Sonra"
 msgid "After delay (3s)"
 msgstr "Gecikmeden sonra (3 sn)"
 
+msgid "After each reply, a small model suggests your next message. Press Tab to use it."
+msgstr "Her yanıttan sonra küçük bir model bir sonraki mesajınızı önerir. Kullanmak için Tab'a basın."
+
 msgid "Against base"
 msgstr "Temele göre"
 
@@ -14871,6 +14874,9 @@ msgstr "Başarılı çalıştırmalar <0>· 7g</0>"
 
 msgid "Suggest a new chat above"
 msgstr "Şunun üzerinde yeni sohbet öner"
+
+msgid "Suggest the next prompt"
+msgstr "Sonraki istemi öner"
 
 msgid "Suggested"
 msgstr "Önerilen"

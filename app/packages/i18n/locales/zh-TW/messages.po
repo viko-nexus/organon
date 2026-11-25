@@ -1833,6 +1833,9 @@ msgstr "變更後"
 msgid "After delay (3s)"
 msgstr "延遲後（3 秒）"
 
+msgid "After each reply, a small model suggests your next message. Press Tab to use it."
+msgstr "每次回覆後，小型模型會建議你的下一則訊息。按 Tab 使用。"
+
 msgid "Against base"
 msgstr "對比基準分支"
 
@@ -14871,6 +14874,9 @@ msgstr "成功執行 <0>· 7天</0>"
 
 msgid "Suggest a new chat above"
 msgstr "超過此值時建議新聊天"
+
+msgid "Suggest the next prompt"
+msgstr "建議下一則提示"
 
 msgid "Suggested"
 msgstr "推薦"

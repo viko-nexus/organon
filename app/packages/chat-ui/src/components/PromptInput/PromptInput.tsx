@@ -63,6 +63,7 @@ export function PromptInput({
 	renderChip,
 	localFiles,
 	history,
+	suggestion,
 	className,
 }: PromptInputProps) {
 	const [initialConfig] = useState<InitialConfigType>(() => ({
@@ -81,6 +82,7 @@ export function PromptInput({
 					<ComposerBody
 						ref={ref}
 						placeholder={placeholder}
+						suggestion={suggestion}
 						layout={layout}
 						mentionProviders={mentionProviders}
 						commands={commands}

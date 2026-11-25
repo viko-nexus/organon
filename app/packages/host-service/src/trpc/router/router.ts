@@ -18,6 +18,7 @@ import { pageWatchRouter } from "./page-watch";
 import { panesRouter } from "./panes";
 import { portsRouter } from "./ports";
 import { projectRouter } from "./project";
+import { promptSuggestionsRouter } from "./prompt-suggestions";
 import { pullRequestsRouter } from "./pull-requests";
 import { sandboxRouter } from "./sandbox";
 import { sessionsRouter } from "./sessions";
@@ -35,6 +36,7 @@ import { workspacesRouter } from "./workspaces";
 
 export const appRouter = router({
 	agents: agentsRouter,
+	promptSuggestions: promptSuggestionsRouter,
 	agentJobs: agentJobsRouter,
 	sessions: sessionsRouter,
 	agentTooling: agentToolingRouter,

@@ -1833,6 +1833,9 @@ msgstr "After"
 msgid "After delay (3s)"
 msgstr "After delay (3s)"
 
+msgid "After each reply, a small model suggests your next message. Press Tab to use it."
+msgstr "After each reply, a small model suggests your next message. Press Tab to use it."
+
 msgid "Against base"
 msgstr "Against base"
 
@@ -14871,6 +14874,9 @@ msgstr "Successful runs <0>· 7d</0>"
 
 msgid "Suggest a new chat above"
 msgstr "Suggest a new chat above"
+
+msgid "Suggest the next prompt"
+msgstr "Suggest the next prompt"
 
 msgid "Suggested"
 msgstr "Suggested"

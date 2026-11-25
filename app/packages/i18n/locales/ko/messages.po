@@ -1833,6 +1833,9 @@ msgstr "변경 후"
 msgid "After delay (3s)"
 msgstr "지연 후(3초)"
 
+msgid "After each reply, a small model suggests your next message. Press Tab to use it."
+msgstr "답변이 끝날 때마다 작은 모델이 다음 메시지를 제안합니다. Tab 키를 눌러 사용하세요."
+
 msgid "Against base"
 msgstr "기준 대비"
 
@@ -14871,6 +14874,9 @@ msgstr "성공한 실행 <0>· 7일</0>"
 
 msgid "Suggest a new chat above"
 msgstr "새 채팅 제안 기준"
+
+msgid "Suggest the next prompt"
+msgstr "다음 프롬프트 제안"
 
 msgid "Suggested"
 msgstr "추천"

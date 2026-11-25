@@ -1833,6 +1833,9 @@ msgstr "Po"
 msgid "After delay (3s)"
 msgstr "Po zpoždění (3s)"
 
+msgid "After each reply, a small model suggests your next message. Press Tab to use it."
+msgstr "Po každé odpovědi malý model navrhne vaši další zprávu. Stiskněte Tab pro její použití."
+
 msgid "Against base"
 msgstr "Proti základní větvi"
 
@@ -14871,6 +14874,9 @@ msgstr "Úspěšná spuštění <0>· 7 d</0>"
 
 msgid "Suggest a new chat above"
 msgstr "Navrhnout nový chat nad"
+
+msgid "Suggest the next prompt"
+msgstr "Navrhovat další prompt"
 
 msgid "Suggested"
 msgstr "Návrhy"

@@ -20,6 +20,7 @@ import { getClipboardFiles } from "@organon/ui/lib/clipboard-files";
 import { cn } from "@organon/ui/utils";
 import {
 	$createNodeSelection,
+	$createParagraphNode,
 	$createTextNode,
 	$getNearestNodeFromDOMNode,
 	$getRoot,
@@ -205,6 +206,7 @@ export type ComposerBodyProps = Required<
 		| "pending"
 		| "autoFocus"
 		| "history"
+		| "suggestion"
 	>;
 
 function withoutTooltip(_chip: ComposerChip, rendered: ReactNode): ReactNode {
@@ -268,9 +270,39 @@ export function ComposerBody({
 	pending,
 	autoFocus,
 	history,
+	suggestion,
 }: ComposerBodyProps) {
 	const { t } = useLingui();
 	const [editor] = useLexicalComposerContext();
+	const suggestionRef = useRef(suggestion);
+	suggestionRef.current = suggestion;
+	// Tab in an empty composer takes the suggested prompt, to send or edit.
+	useEffect(
+		() =>
+			editor.registerCommand<KeyboardEvent | null>(
+				KEY_TAB_COMMAND,
+				(event) => {
+					const text = suggestionRef.current?.trim();
+					if (!text || event?.shiftKey) return false;
+					const isEmpty = editor
+						.getEditorState()
+						.read(() => $getRoot().getTextContent().trim() === "");
+					if (!isEmpty) return false;
+					event?.preventDefault();
+					editor.update(() => {
+						const root = $getRoot();
+						root.clear();
+						const paragraph = $createParagraphNode();
+						paragraph.append($createTextNode(text));
+						root.append(paragraph);
+						paragraph.selectEnd();
+					});
+					return true;
+				},
+				COMMAND_PRIORITY_HIGH,
+			),
+		[editor],
+	);
 	const onDraftChangeRef = useRef(onDraftChange);
 	onDraftChangeRef.current = onDraftChange;
 	const focusAtEnd = useCallback(() => {
@@ -1105,7 +1137,16 @@ export function ComposerBody({
 								: "top-3.5 left-4 text-muted-foreground/70",
 						)}
 					>
-						{placeholder}
+						{suggestion?.trim() ? (
+							<>
+								{suggestion.trim()}
+								<kbd className="ml-2 rounded border border-border px-1 font-sans text-[10px] text-muted-foreground/70">
+									Tab
+								</kbd>
+							</>
+						) : (
+							placeholder
+						)}
 					</span>
 				}
 				ErrorBoundary={LexicalErrorBoundary}

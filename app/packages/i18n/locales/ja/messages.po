@@ -1833,6 +1833,9 @@ msgstr "変更後"
 msgid "After delay (3s)"
 msgstr "遅延後（3秒）"
 
+msgid "After each reply, a small model suggests your next message. Press Tab to use it."
+msgstr "返信のたびに、小さなモデルが次のメッセージを提案します。Tab キーで使用できます。"
+
 msgid "Against base"
 msgstr "ベースとの差分"
 
@@ -14871,6 +14874,9 @@ msgstr "成功した実行 <0>· 7日</0>"
 
 msgid "Suggest a new chat above"
 msgstr "新しいチャットを提案する上限"
+
+msgid "Suggest the next prompt"
+msgstr "次のプロンプトを提案"
 
 msgid "Suggested"
 msgstr "提案"

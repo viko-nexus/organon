@@ -1833,6 +1833,9 @@ msgstr "Na"
 msgid "After delay (3s)"
 msgstr "Na vertraging (3 s)"
 
+msgid "After each reply, a small model suggests your next message. Press Tab to use it."
+msgstr "Na elk antwoord stelt een klein model je volgende bericht voor. Druk op Tab om het te gebruiken."
+
 msgid "Against base"
 msgstr "Ten opzichte van basis"
 
@@ -14871,6 +14874,9 @@ msgstr "Geslaagde uitvoeringen <0>· 7d</0>"
 
 msgid "Suggest a new chat above"
 msgstr "Nieuwe chat voorstellen boven"
+
+msgid "Suggest the next prompt"
+msgstr "Volgende prompt voorstellen"
 
 msgid "Suggested"
 msgstr "Suggesties"
