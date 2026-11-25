@@ -6,7 +6,11 @@ import { presentAsChrome } from "main/lib/browser/pane-session";
 import { allowInPlaceNavigation } from "main/lib/browser/popup-window";
 import { safeOpenExternal } from "main/lib/safe-url";
 import { isWebLink, LINK_BROWSER_PARTITION } from "shared/link-browser";
-import { linkWindowOpen, SIGN_IN_POPUP } from "./link-window-open";
+import {
+	linkWindowOpen,
+	MAX_SIGN_IN_POPUPS,
+	SIGN_IN_POPUP,
+} from "./link-window-open";
 
 export type LinkSource = "mail" | "messages";
 
@@ -41,16 +45,26 @@ export function initLinkBrowser(): void {
 	downloadManager.watchSession(linkSession);
 	app.on("web-contents-created", (_event, contents) => {
 		if (contents.session !== linkSession) return;
+		let openPopups = 0;
 		contents.setWindowOpenHandler((details) => {
 			const decision = linkWindowOpen(details);
-			if (decision.kind === "popup") return SIGN_IN_POPUP;
-			if (decision.kind === "load") void contents.loadURL(decision.url);
+			if (decision.kind === "popup" && openPopups < MAX_SIGN_IN_POPUPS) {
+				return SIGN_IN_POPUP;
+			}
+			if (decision.kind !== "deny" && isWebLink(details.url)) {
+				void contents.loadURL(details.url);
+			}
 			return { action: "deny" };
 		});
-		// A sign-in popup navigates in place; the app-wide guard would send it
-		// to the default browser, away from this session's cookies.
+		// Fires only for a window the handler allowed, a sign-in popup. It
+		// navigates in place: the app-wide guard would send it to the default
+		// browser, away from this session's cookies.
 		contents.on("did-create-window", (window) => {
+			openPopups += 1;
 			allowInPlaceNavigation(window.webContents);
+			window.once("closed", () => {
+				openPopups -= 1;
+			});
 		});
 	});
 }
