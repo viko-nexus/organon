@@ -1,6 +1,7 @@
 import path from "node:path";
 import { app, session } from "electron";
 import { downloadManager } from "main/lib/browser/download-manager";
+import { attachGuestContextMenu } from "main/lib/browser/guest-context-menu";
 import { presentAsChrome } from "main/lib/browser/pane-session";
 import { openLinkFrom } from "main/lib/link-browser";
 import { isMessagesPartition } from "shared/messages/catalog";
@@ -36,10 +37,17 @@ export function prepareMessagesSession(partition: string): void {
 	downloadManager.watchSession(messagesSession);
 }
 
-/** Links a Messages page opens in a new window go to the link panel or the default browser. */
+/**
+ * Links a Messages page opens in a new window go to the link panel or the
+ * default browser. A right-click gets the page menu: a link opens in a new
+ * tab or the default browser, or its address is copied.
+ */
 export function initMessagesSessions(): void {
 	app.on("web-contents-created", (_event, contents) => {
 		if (!preparedSessions.has(contents.session)) return;
+		attachGuestContextMenu(contents, {
+			openInNewTab: (url) => openLinkFrom("messages", url, "tab"),
+		});
 		contents.setWindowOpenHandler(({ url }) => {
 			openLinkFrom("messages", url);
 			return { action: "deny" };
