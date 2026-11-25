@@ -1,6 +1,7 @@
 export * from "./avatar";
 export * from "./compose";
 export * from "./folders";
+export * from "./frame";
 export * from "./providers";
 export * from "./selection";
 export * from "./settings";
