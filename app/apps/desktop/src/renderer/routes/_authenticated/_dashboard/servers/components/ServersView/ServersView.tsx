@@ -34,6 +34,7 @@ import { RingGauge } from "./components/RingGauge";
 import { ServerTerminalPanel } from "./components/ServerTerminalPanel";
 import { Sparkline } from "./components/Sparkline";
 import { WebServerList } from "./components/WebServerList";
+import { formatSpace, watchedDisk } from "./utils/diskSpace";
 import { formatUptime, readingFacts } from "./utils/readingFacts";
 import { readingSummary } from "./utils/readingSummary";
 import { type ServerHealth, serverHealth } from "./utils/serverHealth";
@@ -78,6 +79,15 @@ function useServerReading(alias: string, intervalMs = READING_INTERVAL_MS) {
 		});
 	}, [alias, data, add, setHealth]);
 	return query;
+}
+
+/** The address an alias connects to, from the ssh config (no connection). */
+function useServerHostName(alias: string): string | null {
+	const { data } = electronTrpc.servers.hostName.useQuery(
+		{ alias },
+		{ staleTime: 5 * 60_000 },
+	);
+	return data ?? null;
 }
 
 function useHistory(alias: string) {
@@ -443,13 +453,15 @@ function ContainerSummary({ items }: { items: ServerContainer[] }) {
 }
 
 function ServerCard({ alias, onOpen }: { alias: string; onOpen: () => void }) {
+	const { t } = useLingui();
 	const { data } = useServerReading(alias);
 	const history = useHistory(alias);
 	const health = serverHealth(data);
 	const reading = data?.status === "ok" ? data.reading : null;
-	const disk = reading?.disks.length
-		? reading.disks.reduce((a, b) => (b.percent > a.percent ? b : a))
-		: null;
+	const hostName = useServerHostName(alias);
+	// The card shows the space left on the fullest data disk (D-70).
+	const disk = reading ? watchedDisk(reading.disks) : null;
+	const available = t({ message: "Available" });
 	return (
 		<button
 			type="button"
@@ -459,6 +471,11 @@ function ServerCard({ alias, onOpen }: { alias: string; onOpen: () => void }) {
 			<div className="flex items-center gap-2">
 				<span className={cn("size-2 rounded-full", HEALTH_DOT[health])} />
 				<span className="truncate text-sm font-medium">{alias}</span>
+				{hostName && hostName !== alias && (
+					<span className="truncate font-mono text-[10px] text-muted-foreground">
+						{hostName}
+					</span>
+				)}
 				<span className="ml-auto">
 					<HealthPill health={health} />
 				</span>
@@ -478,8 +495,18 @@ function ServerCard({ alias, onOpen }: { alias: string; onOpen: () => void }) {
 						/>
 						<RingGauge
 							size={58}
-							label={disk?.mount ?? "/"}
+							label={
+								!disk || disk.mount === "/"
+									? available
+									: `${available} ${disk.mount}`
+							}
 							percent={disk?.percent ?? null}
+							text={disk ? formatSpace(disk.availableKb) : undefined}
+							detail={
+								disk
+									? `${disk.mount}: ${formatSpace(disk.availableKb)} / ${formatSpace(disk.sizeKb)}`
+									: undefined
+							}
 						/>
 					</div>
 					<Sparkline label="CPU" values={history.map((point) => point.cpu)} />
@@ -539,6 +566,7 @@ function ServerDetail({
 	const reading = data?.status === "ok" ? data.reading : null;
 	const health = serverHealth(data);
 	const statusTexts = useStatusTexts();
+	const hostName = useServerHostName(alias);
 	const { data: chatFolder } = electronTrpc.servers.chatFolder.useQuery(
 		undefined,
 		{ staleTime: Number.POSITIVE_INFINITY },
@@ -572,6 +600,11 @@ function ServerDetail({
 								className={cn("size-2.5 rounded-full", HEALTH_DOT[health])}
 							/>
 							<h2 className="text-lg font-semibold">{alias}</h2>
+							{hostName && hostName !== alias && (
+								<span className="font-mono text-xs text-muted-foreground">
+									{hostName}
+								</span>
+							)}
 							<HealthPill health={health} />
 							{reading?.hostname && (
 								<span className="text-xs text-muted-foreground">
@@ -715,7 +748,7 @@ function ServerDetail({
 												key={disk.mount}
 												label={disk.mount}
 												percent={disk.percent}
-												detail={`${formatKb(disk.usedKb)} / ${formatKb(disk.sizeKb)} · ${disk.type}`}
+												detail={`${formatKb(disk.usedKb)} / ${formatKb(disk.sizeKb)} · ${formatSpace(disk.availableKb)} ${t({ message: "Available" })} · ${disk.type}`}
 											/>
 										))}
 										<div className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">

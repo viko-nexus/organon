@@ -26,6 +26,15 @@ export function parseSshConfigIncludes(text: string): string[] {
 	return includes;
 }
 
+/**
+ * The address an alias connects to, from `ssh -G <alias>`: ssh resolves the
+ * owner's config there (Include, Match, HostName), without connecting.
+ */
+export function parseSshResolvedHostName(text: string): string | null {
+	const match = /^hostname\s+(\S+)\s*$/im.exec(text);
+	return match?.[1] ?? null;
+}
+
 /** Host aliases only: ssh must never read one as an option or a command. */
 export function isSafeSshAlias(alias: string): boolean {
 	return /^[A-Za-z0-9_][A-Za-z0-9._@-]*$/.test(alias);

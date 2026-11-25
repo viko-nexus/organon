@@ -64,7 +64,13 @@ export function RingGauge({
 				</svg>
 				<span
 					className="absolute inset-0 flex items-center justify-center font-semibold tabular-nums"
-					style={{ fontSize: Math.max(10, Math.round(size / 4.5)) }}
+					// A longer text, such as "4.6 GB", gets a smaller size to fit the ring.
+					style={{
+						fontSize: Math.max(
+							10,
+							Math.round(size / (text && text.length > 4 ? 5.5 : 4.5)),
+						),
+					}}
 				>
 					{percent === null ? "—" : (text ?? `${Math.round(value)}%`)}
 				</span>
