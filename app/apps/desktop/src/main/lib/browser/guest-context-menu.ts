@@ -1,6 +1,6 @@
 import { msg } from "@lingui/core/macro";
 import { i18n } from "@organon/i18n";
-import { clipboard } from "electron";
+import { BrowserWindow, clipboard, Menu } from "electron";
 import { safeOpenExternal } from "main/lib/safe-url";
 
 type MenuTemplate = (Electron.MenuItemConstructorOptions | Electron.MenuItem)[];
@@ -130,4 +130,23 @@ export function buildGuestContextMenu({
 	}
 
 	return menuItems;
+}
+
+/**
+ * Gives a page outside the browser pane, a Messages page or a link tab, the
+ * same right-click menu. Without it Electron shows none: no copying a link's
+ * address and no opening it elsewhere.
+ */
+export function attachGuestContextMenu(
+	wc: Electron.WebContents,
+	actions: Pick<GuestContextMenuOptions, "openInNewTab"> = {},
+): void {
+	wc.on("context-menu", (_event, params) => {
+		const menu = Menu.buildFromTemplate(
+			buildGuestContextMenu({ wc, params, extensionItems: [], ...actions }),
+		);
+		// A webview's menu belongs to the window that hosts it.
+		const window = BrowserWindow.fromWebContents(wc.hostWebContents ?? wc);
+		menu.popup(window ? { window } : undefined);
+	});
 }

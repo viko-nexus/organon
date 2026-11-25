@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events";
 import { app, session } from "electron";
 import { appState } from "main/lib/app-state";
 import { downloadManager } from "main/lib/browser/download-manager";
+import { attachGuestContextMenu } from "main/lib/browser/guest-context-menu";
 import { presentAsChrome } from "main/lib/browser/pane-session";
 import { allowInPlaceNavigation } from "main/lib/browser/popup-window";
 import { safeOpenExternal } from "main/lib/safe-url";
@@ -45,6 +46,7 @@ export function initLinkBrowser(): void {
 	downloadManager.watchSession(linkSession);
 	app.on("web-contents-created", (_event, contents) => {
 		if (contents.session !== linkSession) return;
+		attachGuestContextMenu(contents);
 		let openPopups = 0;
 		contents.setWindowOpenHandler((details) => {
 			const decision = linkWindowOpen(details, contents.getURL());
@@ -72,10 +74,16 @@ export function initLinkBrowser(): void {
 /**
  * Opens a link from Mail or Messages: in Organon's link panel when the owner
  * chose it and a window is there to show it, else in the default browser.
+ * `mode` is the place the owner picked for this one link, such as "Open Link
+ * in New Tab" from the right-click menu; it wins over the setting.
  */
-export function openLinkFrom(source: LinkSource, url: string): void {
+export function openLinkFrom(
+	source: LinkSource,
+	url: string,
+	mode?: LinkBrowserEvent["mode"],
+): void {
 	if (!isWebLink(url)) return;
-	const target = appState.data.linksState.mailAndMessages;
+	const target = mode ?? appState.data.linksState.mailAndMessages;
 	if (target !== "external" && linkBrowserEvents.listenerCount("event") > 0) {
 		linkBrowserEvents.emit("event", {
 			type: "open",
