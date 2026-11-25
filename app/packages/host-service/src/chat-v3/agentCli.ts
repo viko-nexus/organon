@@ -69,7 +69,9 @@ async function probeVersion(
 	command: string,
 	env: NodeJS.ProcessEnv,
 ): Promise<string | null> {
-	const hit = cache.get(command);
+	// A wrapper finds the real binary on PATH, so the answer depends on it.
+	const key = `${command}\0${env.PATH ?? ""}`;
+	const hit = cache.get(key);
 	if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.version;
 	let version: string | null = null;
 	try {
@@ -81,7 +83,7 @@ async function probeVersion(
 	} catch {
 		version = null;
 	}
-	cache.set(command, { at: Date.now(), version });
+	cache.set(key, { at: Date.now(), version });
 	return version;
 }
 

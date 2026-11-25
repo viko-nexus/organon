@@ -19,10 +19,7 @@ import {
 	startTerminalReaper,
 	startVitalsLog,
 } from "@organon/host-service";
-import {
-	initTerminalBaseEnv,
-	resolveTerminalBaseEnv,
-} from "@organon/host-service/terminal-env";
+import { initTerminalBaseEnvFromShell } from "@organon/host-service/terminal-env";
 import { connectRelay } from "@organon/host-service/tunnel";
 import { loadToken } from "lib/trpc/routers/auth/utils/auth-functions";
 import {
@@ -90,8 +87,7 @@ async function main(): Promise<void> {
 		interval.unref();
 	}
 
-	const terminalBaseEnv = await resolveTerminalBaseEnv();
-	initTerminalBaseEnv(terminalBaseEnv);
+	await initTerminalBaseEnvFromShell();
 
 	const authProvider = new JwtApiAuthProvider({
 		// Read fresh from disk every time we need to mint a new JWT, so that
