@@ -1429,5 +1429,5 @@ below were the owner's choice.
   workspace name; a session shows its name alone. It stays while the Files side is expanded.
 - **Sidebar.** The folders and the project that lead to the open workspace show open, so its row
   (already highlighted) is on screen and scrolls into view. This is display only: the saved
-  collapse state does not change. A revealed row closed again by hand stays closed while that
-  workspace is open, and opens again for the next one.
+  collapse state does not change. A revealed row closed again by hand stays closed until another
+  workspace is opened; opening one (or coming back) reveals afresh.

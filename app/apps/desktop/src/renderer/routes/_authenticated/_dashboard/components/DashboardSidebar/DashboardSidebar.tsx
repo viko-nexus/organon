@@ -366,11 +366,16 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		() => projectIdOfWorkspace(sortedGroups, activeV2WorkspaceId),
 		[sortedGroups, activeV2WorkspaceId],
 	);
-	// Rows closed again by hand while this workspace is open stay closed.
+	// Rows closed again by hand stay closed until another workspace opens.
 	const [dismissedReveals, setDismissedReveals] = useState<{
 		workspaceId: string | null;
 		keys: ReadonlySet<string>;
-	}>({ workspaceId: null, keys: new Set() });
+	}>({ workspaceId: activeV2WorkspaceId, keys: new Set() });
+	// Opening another workspace forgets them, so coming back reveals afresh
+	// whatever order the workspaces were visited in.
+	if (dismissedReveals.workspaceId !== activeV2WorkspaceId) {
+		setDismissedReveals({ workspaceId: activeV2WorkspaceId, keys: new Set() });
+	}
 	const dismissed = useMemo(
 		() =>
 			dismissedReveals.workspaceId === activeV2WorkspaceId
