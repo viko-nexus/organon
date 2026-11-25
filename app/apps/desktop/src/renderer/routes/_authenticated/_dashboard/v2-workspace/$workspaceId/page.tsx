@@ -64,6 +64,7 @@ import {
 	type PaneArea,
 	WorkspaceSplitLayout,
 } from "./components/WorkspaceSplitLayout";
+import { WorkspaceTitleLabel } from "./components/WorkspaceTitleLabel";
 import { WorkspaceToolbar } from "./components/WorkspaceToolbar";
 import { useAgentSessionLauncher } from "./hooks/useAgentSessionLauncher";
 import { useAutoAdoptBackgroundSessions } from "./hooks/useAutoAdoptBackgroundSessions";
@@ -703,6 +704,7 @@ function V2WorkspaceContent() {
 
 	return (
 		<FileDocumentStoreProvider stores={fileDocumentStores}>
+			<WorkspaceTitleLabel slot={titleBarMainSlot} />
 			<WorkspaceAgentEffects store={store} rightStore={rightStore} />
 			<RightPaneLinkTargetProvider value={rightPaneLinkTarget}>
 				<WorkspaceGitStatusProvider workspaceId={workspaceId}>

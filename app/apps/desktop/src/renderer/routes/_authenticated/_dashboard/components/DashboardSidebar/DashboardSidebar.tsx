@@ -90,6 +90,12 @@ import {
 	projectsRootFolder,
 } from "./utils/groupProjectsIntoFolders";
 import { getProjectChildrenWorkspaces } from "./utils/projectChildren";
+import {
+	projectIdOfWorkspace,
+	revealKeyOfFolder,
+	revealKeyOfProject,
+	revealsCollapsed,
+} from "./utils/revealActiveWorkspace";
 import { sortDashboardSidebarProjects } from "./utils/sortDashboardSidebarProjects";
 
 const FOLDER_INDENT_PX = 12;
@@ -354,6 +360,53 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	// is still the manual order and stays draggable; only a filter, which
 	// hides projects outright, makes a project drop unsafe to commit.
 	const isProjectDragDisabled = isFilterActive;
+	// The open workspace's folders and project show open, so its row is on
+	// screen (and scrolls into view); the saved collapse state is untouched.
+	const activeProjectId = useMemo(
+		() => projectIdOfWorkspace(sortedGroups, activeV2WorkspaceId),
+		[sortedGroups, activeV2WorkspaceId],
+	);
+	// Rows closed again by hand while this workspace is open stay closed.
+	const [dismissedReveals, setDismissedReveals] = useState<{
+		workspaceId: string | null;
+		keys: ReadonlySet<string>;
+	}>({ workspaceId: null, keys: new Set() });
+	const dismissed = useMemo(
+		() =>
+			dismissedReveals.workspaceId === activeV2WorkspaceId
+				? dismissedReveals.keys
+				: new Set<string>(),
+		[dismissedReveals, activeV2WorkspaceId],
+	);
+	const dismissReveal = useCallback(
+		(key: string) =>
+			setDismissedReveals({
+				workspaceId: activeV2WorkspaceId,
+				keys: new Set([...dismissed, key]),
+			}),
+		[activeV2WorkspaceId, dismissed],
+	);
+	const isProjectRevealed = useCallback(
+		(project: DashboardSidebarProject) =>
+			revealsCollapsed(
+				project.isCollapsed,
+				project.id === activeProjectId,
+				revealKeyOfProject(project.id),
+				dismissed,
+			),
+		[activeProjectId, dismissed],
+	);
+	const toggleProjectCollapsedOrDismiss = useCallback(
+		(projectId: string) => {
+			const project = sortedGroups.find((group) => group.id === projectId);
+			if (project && isProjectRevealed(project)) {
+				dismissReveal(revealKeyOfProject(projectId));
+				return;
+			}
+			toggleProjectCollapsed(projectId);
+		},
+		[sortedGroups, isProjectRevealed, dismissReveal, toggleProjectCollapsed],
+	);
 	// Folder headers with their subfolders and projects; a collapsed folder
 	// hides what it holds unless a filter is showing matches. The icon rail
 	// shows one button per top-level folder instead.
@@ -363,6 +416,8 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 					type: "folder";
 					folder: ProjectFolder<DashboardSidebarProject>;
 					depth: number;
+					/** Collapsed, but shown open because it leads to the open workspace. */
+					isRevealed: boolean;
 			  }
 			| { type: "railFolder"; folder: ProjectFolder<DashboardSidebarProject> }
 			| { type: "project"; project: DashboardSidebarProject; depth: number };
@@ -375,7 +430,9 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 				.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
 		const ungrouped: Row[] = shown(folderGrouping.ungrouped).map((project) => ({
 			type: "project",
-			project,
+			project: isProjectRevealed(project)
+				? { ...project, isCollapsed: false }
+				: project,
 			depth: 0,
 		}));
 		if (isCollapsed) {
@@ -394,22 +451,46 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			// A folder made with "New folder" shows while empty, but not in a search.
 			const keepsEmpty = folder.createdInApp && !isFilterActive;
 			if (inner.length === 0 && own.length === 0 && !keepsEmpty) return [];
-			const header: Row = { type: "folder", folder, depth: folder.depth };
-			if (folder.isCollapsed && !isFilterActive) return [header];
+			const isRevealed = revealsCollapsed(
+				folder.isCollapsed,
+				activeProjectId !== null &&
+					projectsInFolderTree(folder).some(
+						(project) => project.id === activeProjectId,
+					),
+				revealKeyOfFolder(folder.key),
+				dismissed,
+			);
+			const header: Row = {
+				type: "folder",
+				folder,
+				depth: folder.depth,
+				isRevealed,
+			};
+			if (folder.isCollapsed && !isFilterActive && !isRevealed) return [header];
 			return [
 				header,
 				...inner,
 				...own.map(
 					(project): Row => ({
 						type: "project",
-						project,
+						project: isProjectRevealed(project)
+							? { ...project, isCollapsed: false }
+							: project,
 						depth: folder.depth + 1,
 					}),
 				),
 			];
 		};
 		return [...folderGrouping.folders.flatMap(walk), ...ungrouped];
-	}, [displayedGroups, folderGrouping, isCollapsed, isFilterActive]);
+	}, [
+		displayedGroups,
+		folderGrouping,
+		isCollapsed,
+		isFilterActive,
+		activeProjectId,
+		dismissed,
+		isProjectRevealed,
+	]);
 	const renderedProjectIds = useMemo(
 		() =>
 			renderedRows.flatMap((row) =>
@@ -611,8 +692,21 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 									<DashboardSidebarProjectFolderHeader
 										folderKey={row.folder.key}
 										label={row.folder.label}
-										isCollapsed={row.folder.isCollapsed && !isFilterActive}
-										onToggleCollapse={projectFolders.toggleFolderCollapsed}
+										isCollapsed={
+											row.folder.isCollapsed &&
+											!isFilterActive &&
+											!row.isRevealed
+										}
+										onToggleCollapse={(folderKey, nextCollapsed) => {
+											if (row.isRevealed && nextCollapsed) {
+												dismissReveal(revealKeyOfFolder(folderKey));
+												return;
+											}
+											projectFolders.toggleFolderCollapsed(
+												folderKey,
+												nextCollapsed,
+											);
+										}}
 										onRename={projectFolders.renameFolder}
 										onNewFolder={setNewFolderParent}
 										// Only an empty folder made here can go (D-67).
@@ -643,7 +737,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 										isDragDisabled={isProjectDragDisabled}
 										workspaceShortcutLabels={workspaceShortcutLabels}
 										onWorkspaceHover={refreshWorkspacePullRequest}
-										onToggleCollapse={toggleProjectCollapsed}
+										onToggleCollapse={toggleProjectCollapsedOrDismiss}
 									/>
 								</div>
 							),
