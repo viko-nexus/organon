@@ -1,6 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
 import { useState } from "react";
-import { LuFolderPlus, LuPencil, LuTrash2 } from "react-icons/lu";
+import {
+	LuFolderPlus,
+	LuMessageSquare,
+	LuPencil,
+	LuTrash2,
+} from "react-icons/lu";
 import { RenameInput } from "renderer/screens/main/components/WorkspaceSidebar/RenameInput";
 import { DashboardSidebarGroupHeader } from "../DashboardSidebarGroupHeader";
 
@@ -10,6 +15,8 @@ interface DashboardSidebarProjectFolderHeaderProps {
 	isCollapsed: boolean;
 	onToggleCollapse: (folderKey: string, isCollapsed: boolean) => void;
 	onRename: (folderKey: string, displayName: string | null) => void;
+	/** Opens this folder as a project with files and a chat (D-69). */
+	onOpenWithChat?: (folderKey: string) => void;
 	/** Opens "New Folder" to make a folder inside this one (D-67). */
 	onNewFolder?: (folderKey: string) => void;
 	/** Only a folder made with "New folder" can be deleted (D-67). */
@@ -24,6 +31,7 @@ export function DashboardSidebarProjectFolderHeader({
 	onToggleCollapse,
 	onRename,
 	onNewFolder,
+	onOpenWithChat,
 	onDelete,
 }: DashboardSidebarProjectFolderHeaderProps) {
 	const { t } = useLingui();
@@ -63,6 +71,20 @@ export function DashboardSidebarProjectFolderHeader({
 			actions={
 				isRenaming ? null : (
 					<>
+						{onOpenWithChat ? (
+							<button
+								type="button"
+								aria-label={t({ message: "Open Chat" })}
+								title={t({ message: "Open Chat" })}
+								className="grid size-5 place-items-center rounded opacity-0 transition-opacity hover:bg-fill-hover group-hover:opacity-100"
+								onClick={(event) => {
+									event.stopPropagation();
+									onOpenWithChat(folderKey);
+								}}
+							>
+								<LuMessageSquare className="size-3" />
+							</button>
+						) : null}
 						{onNewFolder ? (
 							<button
 								type="button"
