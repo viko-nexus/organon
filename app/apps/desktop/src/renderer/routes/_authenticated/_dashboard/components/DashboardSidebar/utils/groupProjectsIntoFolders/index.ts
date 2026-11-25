@@ -6,4 +6,5 @@ export {
 	type ProjectFolder,
 	type ProjectFolderSetting,
 	projectsInFolderTree,
+	projectsRootFolder,
 } from "./groupProjectsIntoFolders";

@@ -1367,3 +1367,52 @@ measured.
   ([#117](https://github.com/viko-nexus/organon/pull/117)) lets us measure the effect.
 - **Revisit** when the usage pages show a saving we can attribute to a tool, measured before and
   after on comparable work.
+
+## D-65 · 2026-11-25 · The Workspaces page opens or closes every group at once
+
+The owner asked for an expand / collapse all button on the Workspaces page (2026-11-25): with a
+dozen project groups, opening them one by one was slow.
+
+- **How.** One button beside Display in the filter bar reads "Collapse all", or "Expand all" once
+  every group is closed. It hides when the list is flat (no grouping).
+- **State.** Status groups keep their collapse in the existing persisted project-meta store, as
+  before. Project, host and creator groups still collapse for the session only, now in a small
+  in-memory store the list and the button share, so nothing new reaches localStorage
+  (`app/apps/desktop/AGENTS.md`). The group holding the open workspace stays open, as before.
+
+## D-66 · 2026-11-25 · A new project workspace opens on its files, with a chat beside them
+
+The owner asked that a new workspace open like a project folder does (D-23): the file tree and
+file on one side, an AI chat on the other, instead of a bare agent area (2026-11-25).
+
+- **Chosen by the owner:** keep the "What should we build next?" composer for the prompt, agent,
+  worktree or local checkout and branch, and change only what opens afterwards. Skipping the
+  composer was offered and declined: each click would make a worktree and branch with defaults.
+- **How.** On submit, the composer asks for the Files tab with the same intent the sidebar's
+  project row uses, then navigates. The workspace page shows Files in the right sidebar and, when
+  no agent was launched from the prompt and the agent area is empty, opens a new chat there. An
+  agent launched from the prompt brings its own chat. With Agent position Right (D-24) this reads
+  `[Tree | File] [Chat]`.
+- **Not changed.** Sessions (no project) and cloud workspaces open as before. If the server gives
+  the workspace another id, the request moves to that id.
+
+## D-67 · 2026-11-25 · "New folder" makes a real folder in the projects root; only an empty one is renamed on disk or deleted
+
+The owner asked for a way to make a new folder at the root of the sidebar's Projects tree, and to
+edit or delete it (2026-11-25). Changes D-40, where every folder came from a project's path.
+
+- **Chosen by the owner:** a real folder on disk, over a grouping that lives only in Organon.
+- **Where.** "New Folder" in the Projects header's add menu makes the folder in the projects root:
+  the folder the top-level folders sit in (`~/Projects` on this Mac), worked out from the
+  projects' paths. The sidebar shows it even while it is empty. Projects go in by cloning or
+  creating them there, or with "Move to folder" (sidebar only, as before).
+- **Edit.** The pencil renames a folder made here on disk while it is empty (only Finder's
+  `.DS_Store` inside). Once it holds anything, and for every other folder, the pencil sets a display
+  name as before: renaming on disk would move the repositories inside it.
+- **Delete.** Only a folder made here shows a delete button. It moves the folder to the macOS Trash,
+  where it can be put back, and refuses a folder that holds anything on disk or still shows
+  projects moved into it by hand.
+- **Safety.** Every path must be inside the home folder; a name is one plain segment (no `/`, `\`,
+  `:`, no leading dot, at most 100 characters); an existing name is refused, never overwritten.
+- **Storage.** Local SQLite: column `created_in_app` on `project_folder_settings`
+  (migration `0065`).

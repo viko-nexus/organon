@@ -49,6 +49,7 @@ import { DashboardSidebarSectionRenameProvider } from "./components/DashboardSid
 import { DashboardSidebarSessionsSection } from "./components/DashboardSidebarSessionsSection";
 import { DashboardSidebarShellHeader } from "./components/DashboardSidebarShellHeader";
 import { DashboardSidebarWorkspacesHeader } from "./components/DashboardSidebarWorkspacesHeader";
+import { NewProjectFolderDialog } from "./components/NewProjectFolderDialog";
 import { SidebarSystemUsage } from "./components/SidebarSystemUsage";
 import { useV2SetupScriptCard } from "./components/V2SetupScriptCard";
 import {
@@ -86,6 +87,7 @@ import {
 	groupProjectsIntoFolders,
 	type ProjectFolder,
 	projectsInFolderTree,
+	projectsRootFolder,
 } from "./utils/groupProjectsIntoFolders";
 import { getProjectChildrenWorkspaces } from "./utils/projectChildren";
 import { sortDashboardSidebarProjects } from "./utils/sortDashboardSidebarProjects";
@@ -259,9 +261,21 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			groupProjectsIntoFolders(orderedGroups, {
 				assignments: projectFolders.assignments,
 				settings: projectFolders.settings,
+				createdFolderKeys: projectFolders.createdFolderKeys,
 			}),
-		[orderedGroups, projectFolders.assignments, projectFolders.settings],
+		[
+			orderedGroups,
+			projectFolders.assignments,
+			projectFolders.settings,
+			projectFolders.createdFolderKeys,
+		],
 	);
+	// "New folder" makes its folders where the top folders sit (D-67).
+	const projectsRoot = useMemo(
+		() => projectsRootFolder(orderedGroups),
+		[orderedGroups],
+	);
+	const [isNewFolderOpen, setIsNewFolderOpen] = useState(false);
 	const folderedGroups = useMemo(
 		() => [
 			...folderGrouping.folders.flatMap((folder) =>
@@ -375,7 +389,9 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		const walk = (folder: ProjectFolder<DashboardSidebarProject>): Row[] => {
 			const inner = folder.folders.flatMap(walk);
 			const own = shown(folder.projects);
-			if (inner.length === 0 && own.length === 0) return [];
+			// A folder made with "New folder" shows while empty, but not in a search.
+			const keepsEmpty = folder.createdInApp && !isFilterActive;
+			if (inner.length === 0 && own.length === 0 && !keepsEmpty) return [];
 			const header: Row = { type: "folder", folder, depth: folder.depth };
 			if (folder.isCollapsed && !isFilterActive) return [header];
 			return [
@@ -569,6 +585,9 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 							onHostFilterChange={setSidebarProjectHostFilter}
 							filterQuery={projectFilterQuery}
 							onFilterQueryChange={setProjectFilterQuery}
+							onNewFolder={
+								projectsRoot ? () => setIsNewFolderOpen(true) : undefined
+							}
 						/>
 					</DashboardSidebarBulkActions>
 				</div>
@@ -591,6 +610,14 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 										isCollapsed={row.folder.isCollapsed && !isFilterActive}
 										onToggleCollapse={projectFolders.toggleFolderCollapsed}
 										onRename={projectFolders.renameFolder}
+										// Only an empty folder made here can go (D-67).
+										onDelete={
+											row.folder.createdInApp &&
+											row.folder.projects.length === 0 &&
+											row.folder.folders.length === 0
+												? projectFolders.deleteFolder
+												: undefined
+										}
 									/>
 								</div>
 							) : row.type === "railFolder" ? (
@@ -619,6 +646,14 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 					</SortableContext>
 				</ProjectFoldersContext.Provider>
 			)}
+			{projectsRoot ? (
+				<NewProjectFolderDialog
+					open={isNewFolderOpen}
+					onOpenChange={setIsNewFolderOpen}
+					parentPath={projectsRoot}
+					onCreate={(name) => projectFolders.createFolder(projectsRoot, name)}
+				/>
+			) : null}
 			{!isCollapsed && !workspacesListCollapsed && (
 				<DashboardSidebarHiddenProjects
 					projects={hiddenProjects}

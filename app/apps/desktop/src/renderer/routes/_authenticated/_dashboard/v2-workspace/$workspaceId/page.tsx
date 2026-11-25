@@ -526,9 +526,15 @@ function V2WorkspaceContent() {
 		isLayoutReady,
 		openPullRequestPane,
 	});
+	const isAgentAreaEmpty = useCallback(
+		() => store.getState().tabs.length === 0,
+		[store],
+	);
 	useFilesPaneIntentOpener({
 		workspaceId,
 		isLayoutReady: isLayoutReady && isRightLayoutReady,
+		isAgentAreaEmpty,
+		openNewChat,
 	});
 	const hostTarget = useWorkspaceHostTarget(workspaceId);
 	const isSandbox =

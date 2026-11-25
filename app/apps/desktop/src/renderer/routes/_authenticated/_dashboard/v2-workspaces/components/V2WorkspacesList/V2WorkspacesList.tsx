@@ -12,7 +12,7 @@ import {
 } from "@organon/ui/empty";
 import { cn } from "@organon/ui/utils";
 import { type Range, useVirtualizer } from "@tanstack/react-virtual";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import {
 	LuArchive,
 	LuChevronDown,
@@ -27,6 +27,10 @@ import { BoardColumnIcon } from "renderer/routes/_authenticated/_dashboard/v2-wo
 import { V2WorkspaceProjectIcon } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/components/V2WorkspaceProjectIcon";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/hooks/useAccessibleV2Workspaces";
 import { useCurrentViewFilters } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/hooks/useCurrentViewFilters";
+import {
+	isPersistedSectionKey,
+	useV2WorkspacesCollapseStore,
+} from "renderer/routes/_authenticated/_dashboard/v2-workspaces/stores/v2WorkspacesCollapseStore";
 import {
 	BUILT_IN_VIEW_ALL,
 	getViewFilters,
@@ -94,32 +98,32 @@ export function V2WorkspacesList({
 	);
 	const groupBy = useV2WorkspacesFilterStore((state) => state.groupBy);
 	const orderBy = useV2WorkspacesFilterStore((state) => state.orderBy);
-	// Status sections persist their collapse in the project-meta store under a
-	// fixed seven-key set; project, host and creator keys have no deletion
-	// path in that store, so they only collapse for the session.
+	// Status sections persist their collapse in the project-meta store; the
+	// others collapse for the session (see isPersistedSectionKey).
 	const persistedCollapsed = useV2ProjectLocalMetaStore(
 		(state) => state.projects,
 	);
 	const togglePersistedCollapsed = useV2ProjectLocalMetaStore(
 		(state) => state.toggleProjectCollapsed,
 	);
-	const [sessionCollapsed, setSessionCollapsed] = useState<ReadonlySet<string>>(
-		() => new Set(),
+	const sessionCollapsed = useV2WorkspacesCollapseStore(
+		(state) => state.sessionCollapsed,
+	);
+	const toggleSessionCollapsed = useV2WorkspacesCollapseStore(
+		(state) => state.toggle,
+	);
+	const setSectionKeys = useV2WorkspacesCollapseStore(
+		(state) => state.setSectionKeys,
 	);
 	const toggleCollapsed = useCallback(
 		(collapseKey: string) => {
-			if (collapseKey.startsWith("status:")) {
+			if (isPersistedSectionKey(collapseKey)) {
 				togglePersistedCollapsed(collapseKey);
 				return;
 			}
-			setSessionCollapsed((current) => {
-				const next = new Set(current);
-				if (next.has(collapseKey)) next.delete(collapseKey);
-				else next.add(collapseKey);
-				return next;
-			});
+			toggleSessionCollapsed(collapseKey);
 		},
-		[togglePersistedCollapsed],
+		[togglePersistedCollapsed, toggleSessionCollapsed],
 	);
 
 	const sections = useMemo(
@@ -136,10 +140,9 @@ export function V2WorkspacesList({
 			const containsCurrent = section.workspaces.some(
 				(workspace) => workspace.id === currentWorkspaceId,
 			);
-			const wantsCollapsed =
-				section.groupBy === "status"
-					? (persistedCollapsed[collapseKey]?.isCollapsed ?? false)
-					: sessionCollapsed.has(collapseKey);
+			const wantsCollapsed = isPersistedSectionKey(collapseKey)
+				? (persistedCollapsed[collapseKey]?.isCollapsed ?? false)
+				: sessionCollapsed.has(collapseKey);
 			const isCollapsed = wantsCollapsed && !containsCurrent;
 			// Flat list: no band, except the archived tail, which keeps its own.
 			if (section.groupBy === "none" && section.key !== GROUP_KEY_ARCHIVED) {
@@ -163,6 +166,19 @@ export function V2WorkspacesList({
 		}
 		return list;
 	}, [sections, persistedCollapsed, sessionCollapsed, currentWorkspaceId]);
+
+	// The header's "Collapse all" acts on the groups shown here. A flat list's
+	// archived tail keeps a header but is not a group, so the button hides.
+	useEffect(() => {
+		setSectionKeys(
+			items.flatMap((item) =>
+				item.kind === "header" && item.section.groupBy !== "none"
+					? [item.collapseKey]
+					: [],
+			),
+		);
+	}, [items, setSectionKeys]);
+	useEffect(() => () => setSectionKeys([]), [setSectionKeys]);
 
 	const headerIndexes = useMemo(
 		() =>

@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { useState } from "react";
-import { LuPencil } from "react-icons/lu";
+import { LuPencil, LuTrash2 } from "react-icons/lu";
 import { RenameInput } from "renderer/screens/main/components/WorkspaceSidebar/RenameInput";
 import { DashboardSidebarGroupHeader } from "../DashboardSidebarGroupHeader";
 
@@ -10,6 +10,8 @@ interface DashboardSidebarProjectFolderHeaderProps {
 	isCollapsed: boolean;
 	onToggleCollapse: (folderKey: string, isCollapsed: boolean) => void;
 	onRename: (folderKey: string, displayName: string | null) => void;
+	/** Only a folder made with "New folder" can be deleted (D-67). */
+	onDelete?: (folderKey: string) => void;
 }
 
 /** A collapsible folder of projects, named after the folder on disk (D-16). */
@@ -19,6 +21,7 @@ export function DashboardSidebarProjectFolderHeader({
 	isCollapsed,
 	onToggleCollapse,
 	onRename,
+	onDelete,
 }: DashboardSidebarProjectFolderHeaderProps) {
 	const { t } = useLingui();
 	const [isRenaming, setIsRenaming] = useState(false);
@@ -56,17 +59,33 @@ export function DashboardSidebarProjectFolderHeader({
 			}
 			actions={
 				isRenaming ? null : (
-					<button
-						type="button"
-						aria-label={t({ message: "Rename folder" })}
-						className="grid size-5 place-items-center rounded opacity-0 transition-opacity hover:bg-fill-hover group-hover:opacity-100"
-						onClick={(event) => {
-							event.stopPropagation();
-							startRename();
-						}}
-					>
-						<LuPencil className="size-3" />
-					</button>
+					<>
+						<button
+							type="button"
+							aria-label={t({ message: "Rename folder" })}
+							className="grid size-5 place-items-center rounded opacity-0 transition-opacity hover:bg-fill-hover group-hover:opacity-100"
+							onClick={(event) => {
+								event.stopPropagation();
+								startRename();
+							}}
+						>
+							<LuPencil className="size-3" />
+						</button>
+						{onDelete ? (
+							<button
+								type="button"
+								aria-label={t({ message: "Delete" })}
+								title={t({ message: "Delete" })}
+								className="grid size-5 place-items-center rounded opacity-0 transition-opacity hover:bg-fill-hover group-hover:opacity-100"
+								onClick={(event) => {
+									event.stopPropagation();
+									onDelete(folderKey);
+								}}
+							>
+								<LuTrash2 className="size-3" />
+							</button>
+						) : null}
+					</>
 				)
 			}
 		/>

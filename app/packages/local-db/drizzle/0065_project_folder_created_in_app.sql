@@ -1,0 +1,1 @@
+ALTER TABLE `project_folder_settings` ADD `created_in_app` integer DEFAULT false NOT NULL;

@@ -14,6 +14,7 @@ import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import { cloudTrpc, cloudTrpcClient } from "renderer/lib/cloud-trpc";
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
+import { useFilesPaneIntent } from "renderer/stores/files-pane-intent";
 import type { NewWorkspacePromptContextApi } from "renderer/stores/new-workspace-prompt-context";
 import { usePromptHistoryStore } from "renderer/stores/prompt-history";
 import { useWorkspaceCreates } from "renderer/stores/workspace-creates";
@@ -388,6 +389,14 @@ export function useSubmitWorkspace(
 
 			closeAndResetDraft();
 			const { completed } = submit({ hostId, snapshot });
+			// A project workspace opens on its files, with a chat in the agent
+			// area beside them (D-66). An agent launched from the prompt brings
+			// its own chat, so only a workspace without one gets an empty chat.
+			if (!isSession) {
+				useFilesPaneIntent
+					.getState()
+					.request(workspaceId, { openChat: !wantAgent });
+			}
 			void navigate({
 				to: "/v2-workspace/$workspaceId",
 				params: { workspaceId },
@@ -411,6 +420,9 @@ export function useSubmitWorkspace(
 				// canonical id; follow it only if we're still on the optimistic route.
 				if (outcome.workspaceId === workspaceId) return;
 				if (!isViewingOptimisticWorkspace()) return;
+				useFilesPaneIntent
+					.getState()
+					.retarget(workspaceId, outcome.workspaceId);
 				void navigate({
 					to: "/v2-workspace/$workspaceId",
 					params: { workspaceId: outcome.workspaceId },
