@@ -1,5 +1,3 @@
-import { execFile, spawn } from "node:child_process";
-import { tmpdir } from "node:os";
 import {
 	getBuiltinAgentDefinition,
 	isBuiltinAgentId,
@@ -22,6 +20,7 @@ import type { HostDb } from "../../../../db";
 import { resolveHostAgentConfig } from "../../../../terminal-agents/agent-config";
 import type { HostServiceContext } from "../../../../types";
 import { updateLocalWorkspace } from "../../../../workspaces/local-workspace-store";
+import { runHeadlessAgent } from "./headless-agent";
 import { listBranchNames } from "./list-branch-names";
 import { deduplicateBranchName } from "./sanitize-branch";
 
@@ -161,8 +160,6 @@ export interface NamingContext {
 	/** Titles and bodies of issues or pull requests the prompt links. */
 	links?: string;
 }
-const AGENT_CLEANUP_TIMEOUT_MS = 750;
-const TASKKILL_TIMEOUT_MS = 500;
 
 function buildAgentJsonInstructions(
 	namingInstructions?: string | null,
@@ -205,12 +202,23 @@ export function canNameWithAgent(db: HostDb, agent: string): boolean {
 	return resolveNonInteractiveCommand(db, agent) !== null;
 }
 
-function resolveNonInteractiveCommand(
+/**
+ * The agent's headless command with its small model, such as
+ * `claude --model haiku -p`; null when the agent has none.
+ */
+export function resolveNonInteractiveCommand(
 	db: HostDb,
 	agent: string,
+	/**
+	 * Flags a caller adds right after the binary, per preset; null refuses a
+	 * preset. Naming passes none.
+	 */
+	extraArgsFor?: (presetId: string) => string[] | null,
 ): string | null {
 	const presetId = resolveHostAgentConfig(db, agent)?.presetId ?? agent;
 	if (!isBuiltinAgentId(presetId)) return null;
+	const extraArgs = extraArgsFor ? extraArgsFor(presetId) : [];
+	if (extraArgs === null) return null;
 	const definition = getBuiltinAgentDefinition(presetId);
 	if (!isTerminalAgentDefinition(definition)) return null;
 	const base = definition.nonInteractiveCommand;
@@ -221,7 +229,12 @@ function resolveNonInteractiveCommand(
 	// `-p` consume the next token, so appending would swallow the prompt.
 	const modelArgs = buildAgentModelArgs(presetId, smallModel);
 	const [bin, ...flags] = base.split(" ");
-	const command = [bin, ...modelArgs.map(quoteSingleShell), ...flags].join(" ");
+	const command = [
+		bin,
+		...modelArgs.map(quoteSingleShell),
+		...extraArgs.map(quoteSingleShell),
+		...flags,
+	].join(" ");
 	return `${envOverlayPrefix(buildAgentModelEnv(presetId, smallModel))}${command}`;
 }
 
@@ -266,9 +279,6 @@ async function generateNamesViaAgentCli(
 	context?: NamingContext,
 ): Promise<GeneratedWorkspaceNames | null> {
 	if (signal?.aborted) return null;
-	const shell =
-		process.env.SHELL ||
-		(process.platform === "darwin" ? "/bin/zsh" : "/bin/bash");
 	const contextBlocks = [
 		context?.links
 			? `\n\n<linked-issues>\n${context.links}\n</linked-issues>`
@@ -278,101 +288,10 @@ async function generateNamesViaAgentCli(
 			: "",
 	].join("");
 	const namingPrompt = `${buildAgentJsonInstructions(namingInstructions)}\n\n<user-prompt>\n${prompt}\n</user-prompt>${contextBlocks}`;
-	// Login shell so the agent binary resolves like it does in the user's
-	// terminal (nvm/bun-global paths a GUI-launched host-service lacks).
-	// cwd is a scratch dir: naming runs before the worktree exists and the
-	// agent must not pick up repo context or act on files.
-	const shellCommand = `${command} ${quoteSingleShell(namingPrompt)}`;
-
-	// The CLIs prefer provider keys in the environment over their own stored
-	// auth (claude disables its claude.ai login when ANTHROPIC_API_KEY is
-	// set). Strip them so the agent names with the credentials the user
-	// actually signed the CLI in with.
-	const env = { ...process.env };
-	delete env.ANTHROPIC_API_KEY;
-	delete env.OPENAI_API_KEY;
-
-	const output = await new Promise<string | null>((resolve) => {
-		const child = spawn(shell, ["-lc", shellCommand], {
-			cwd: tmpdir(),
-			env,
-			detached: process.platform !== "win32",
-			stdio: ["ignore", "pipe", "pipe"],
-		});
-		let stdout = "";
-		let stderr = "";
-		let settled = false;
-		let stopping = false;
-		let cleanupTimer: ReturnType<typeof setTimeout> | undefined;
-		const settle = (value: string | null) => {
-			if (settled) return;
-			settled = true;
-			clearTimeout(timer);
-			clearTimeout(cleanupTimer);
-			signal?.removeEventListener("abort", stop);
-			resolve(value);
-		};
-		const stop = () => {
-			if (settled || stopping) return;
-			stopping = true;
-			cleanupTimer = setTimeout(() => {
-				child.stdout.destroy();
-				child.stderr.destroy();
-				child.unref();
-				settle(null);
-			}, AGENT_CLEANUP_TIMEOUT_MS);
-			if (!child.pid) {
-				settle(null);
-				return;
-			}
-			if (process.platform === "win32") {
-				execFile(
-					"taskkill",
-					["/pid", String(child.pid), "/T", "/F"],
-					{ timeout: TASKKILL_TIMEOUT_MS },
-					(error) => {
-						if (error) child.kill("SIGKILL");
-					},
-				);
-			} else {
-				try {
-					process.kill(-child.pid, "SIGKILL");
-				} catch (error) {
-					if ((error as NodeJS.ErrnoException).code !== "ESRCH") {
-						console.warn(
-							"[generateNamesViaAgentCli] process group cleanup failed:",
-							error,
-						);
-						child.kill("SIGKILL");
-					}
-				}
-			}
-		};
-		const timer = setTimeout(() => {
-			console.warn(
-				`[generateNamesViaAgentCli] timed out after ${AGENT_GENERATE_TIMEOUT_MS}ms`,
-			);
-			stop();
-		}, AGENT_GENERATE_TIMEOUT_MS);
-		signal?.addEventListener("abort", stop, { once: true });
-		child.stdout.on("data", (chunk: Buffer) => {
-			stdout += chunk.toString();
-		});
-		child.stderr.on("data", (chunk: Buffer) => {
-			stderr += chunk.toString();
-		});
-		child.on("error", (error) => {
-			console.warn("[generateNamesViaAgentCli] spawn failed:", error);
-			settle(null);
-		});
-		child.on("close", (code) => {
-			if (code !== 0 && !stopping) {
-				console.warn(
-					`[generateNamesViaAgentCli] exit ${code}; stderr tail: ${stderr.slice(-500)}; stdout tail: ${stdout.slice(-200)}`,
-				);
-			}
-			settle(code === 0 && !stopping ? stdout : null);
-		});
+	const output = await runHeadlessAgent(command, namingPrompt, {
+		signal,
+		label: "generateNamesViaAgentCli",
+		timeoutMs: AGENT_GENERATE_TIMEOUT_MS,
 	});
 	if (output === null) return null;
 

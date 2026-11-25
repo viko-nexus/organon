@@ -1833,6 +1833,9 @@ msgstr "После"
 msgid "After delay (3s)"
 msgstr "После задержки (3 с)"
 
+msgid "After each reply, a small model suggests your next message. Press Tab to use it."
+msgstr "После каждого ответа небольшая модель предлагает ваше следующее сообщение. Нажмите Tab, чтобы использовать его."
+
 msgid "Against base"
 msgstr "Против базовой ветки"
 
@@ -14871,6 +14874,9 @@ msgstr "Успешные запуски <0>· 7 дн.</0>"
 
 msgid "Suggest a new chat above"
 msgstr "Предлагать новый чат свыше"
+
+msgid "Suggest the next prompt"
+msgstr "Предлагать следующий запрос"
 
 msgid "Suggested"
 msgstr "Предложения"

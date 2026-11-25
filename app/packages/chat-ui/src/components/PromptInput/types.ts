@@ -209,5 +209,10 @@ export type PromptInputProps = {
 	renderChip?: (chip: ComposerChip, rendered: ReactNode) => ReactNode | null;
 	localFiles?: PromptInputLocalFiles;
 	history?: string[];
+	/**
+	 * A likely next prompt, shown greyed out while the composer is empty;
+	 * Tab puts it in the composer to send or edit.
+	 */
+	suggestion?: string | null;
 	className?: string;
 };

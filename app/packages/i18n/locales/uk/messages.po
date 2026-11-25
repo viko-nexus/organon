@@ -1827,6 +1827,9 @@ msgstr "Після"
 msgid "After delay (3s)"
 msgstr "Після затримки (3 с)"
 
+msgid "After each reply, a small model suggests your next message. Press Tab to use it."
+msgstr "Після кожної відповіді невелика модель пропонує ваше наступне повідомлення. Натисніть Tab, щоб використати його."
+
 msgid "Against base"
 msgstr "Порівняно з базовою гілкою"
 
@@ -14865,6 +14868,9 @@ msgstr "Успішні запуски <0>· 7 дн.</0>"
 
 msgid "Suggest a new chat above"
 msgstr "Пропонувати новий чат понад"
+
+msgid "Suggest the next prompt"
+msgstr "Пропонувати наступний запит"
 
 msgid "Suggested"
 msgstr "Рекомендовані"

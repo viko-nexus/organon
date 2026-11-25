@@ -1833,6 +1833,9 @@ msgstr "Sau"
 msgid "After delay (3s)"
 msgstr "Sau khoảng trễ (3 giây)"
 
+msgid "After each reply, a small model suggests your next message. Press Tab to use it."
+msgstr "Sau mỗi phản hồi, một mô hình nhỏ gợi ý tin nhắn tiếp theo của bạn. Nhấn Tab để dùng."
+
 msgid "Against base"
 msgstr "So với nhánh gốc"
 
@@ -14871,6 +14874,9 @@ msgstr "Lần chạy thành công <0>· 7 ngày</0>"
 
 msgid "Suggest a new chat above"
 msgstr "Gợi ý cuộc trò chuyện mới khi vượt"
+
+msgid "Suggest the next prompt"
+msgstr "Gợi ý lời nhắc tiếp theo"
 
 msgid "Suggested"
 msgstr "Gợi ý"

@@ -1465,3 +1465,31 @@ space left, and the server's IP.
   `ssh -G <alias>`. ssh resolves the owner's own config (Include, Match, HostName) without
   connecting, so it also shows for a server that cannot be reached.
 - **Health is unchanged.** Warning at 90% and critical at 98% of any disk, `/boot` included.
+
+## D-71 · 2026-11-26 · The chat suggests the next prompt, with the chat's own agent
+
+The owner asked for Claude Code's greyed-out next-prompt suggestion in Organon's chat, for every
+provider (2026-11-26). The running-agents count it also asked about already existed: the
+"Subagents · N" and "Background · N" chips above the composer.
+
+- **How.** When a reply finishes while the chat is open, host-service runs the chat's own agent CLI
+  once, headless, with its small model where it has one: Claude haiku, Codex gpt-5.6-luna, Gemini
+  flash, and Antigravity's `agy -p`. It gets only the last user message and the end of the reply,
+  and answers one short message or NONE. The composer shows it greyed out while empty; Tab puts it
+  in to send or edit.
+- **Tools off.** The reply can carry text from a fetched page or file, so the run has no tools or
+  read-only ones: Claude `--tools ""` (MCP already off), Codex `--sandbox read-only`, Gemini
+  `--approval-mode plan`, Antigravity `--mode plan` (flags checked with each CLI's `--help`).
+  opencode, pi and mastracode are read-only already; any other preset gets no suggestion.
+- **Checked on this Mac** with the real CLIs and those flags: Claude haiku answered in 3.6 s,
+  Codex in 5.8 s and Antigravity in 11.1 s, each with a fitting next message in the user's
+  language. Gemini was not run.
+- **Limits.** At most two suggestion runs at once; a third is skipped. Only a completed turn
+  counts (a cancelled one leaves a partial reply), and only a reply begun after the chat opened.
+  Tab in an empty composer takes the suggestion, so Tab no longer moves focus out of it then.
+- **Cost.** One small-model call per reply seen in an open chat. Opening an old chat costs nothing.
+  On by default (owner's choice), off in Settings › Behavior › "Suggest the next prompt".
+- **Not in the CLI.** A terminal agent draws its own screen, so Organon cannot put text in it.
+  Claude Code's CLI has its own suggestion.
+- The CLI runner the workspace naming used is now shared (`headless-agent.ts`), unchanged in
+  behaviour.
