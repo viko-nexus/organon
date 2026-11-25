@@ -3,6 +3,7 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@organon/ui/dropdown-menu";
 import { toast } from "@organon/ui/sonner";
@@ -40,6 +41,8 @@ interface DashboardSidebarWorkspacesHeaderProps {
 	onHostFilterChange: (filter: SidebarProjectHostFilter) => void;
 	filterQuery: string;
 	onFilterQueryChange: (query: string) => void;
+	/** Opens "New folder"; left out when no project shows where to make it. */
+	onNewFolder?: () => void;
 }
 
 export function DashboardSidebarWorkspacesHeader({
@@ -49,6 +52,7 @@ export function DashboardSidebarWorkspacesHeader({
 	onHostFilterChange,
 	filterQuery,
 	onFilterQueryChange,
+	onNewFolder,
 }: DashboardSidebarWorkspacesHeaderProps) {
 	const { t } = useLingui();
 	const isSectionCollapsed = useSidebarSectionsCollapseStore(
@@ -191,6 +195,15 @@ export function DashboardSidebarWorkspacesHeader({
 						<VscLayout className="size-4" />
 						<Trans>Start from a template</Trans>
 					</DropdownMenuItem>
+					{onNewFolder ? (
+						<>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem onSelect={() => onNewFolder()}>
+								<VscNewFolder className="size-4" />
+								<Trans>New Folder</Trans>
+							</DropdownMenuItem>
+						</>
+					) : null}
 				</DropdownMenuContent>
 			</DropdownMenu>
 		</DashboardSidebarSectionHeader>

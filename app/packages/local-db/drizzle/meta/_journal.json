@@ -456,6 +456,13 @@
       "when": 1795003641761,
       "tag": "0064_add_remote_access_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "6",
+      "when": 1795616759363,
+      "tag": "0065_project_folder_created_in_app",
+      "breakpoints": true
     }
   ]
 }

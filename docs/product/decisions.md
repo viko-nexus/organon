@@ -1395,3 +1395,24 @@ file on one side, an AI chat on the other, instead of a bare agent area (2026-11
   `[Tree | File] [Chat]`.
 - **Not changed.** Sessions (no project) and cloud workspaces open as before. If the server gives
   the workspace another id, the request moves to that id.
+
+## D-67 · 2026-11-25 · "New folder" makes a real folder in the projects root; only an empty one is renamed on disk or deleted
+
+The owner asked for a way to make a new folder at the root of the sidebar's Projects tree, and to
+edit or delete it (2026-11-25). Changes D-40, where every folder came from a project's path.
+
+- **Chosen by the owner:** a real folder on disk, over a grouping that lives only in Organon.
+- **Where.** "New Folder" in the Projects header's add menu makes the folder in the projects root:
+  the folder the top-level folders sit in (`~/Projects` on this Mac), worked out from the
+  projects' paths. The sidebar shows it even while it is empty. Projects go in by cloning or
+  creating them there, or with "Move to folder" (sidebar only, as before).
+- **Edit.** The pencil renames a folder made here on disk while it is empty (only Finder's
+  `.DS_Store` inside). Once it holds anything, and for every other folder, the pencil sets a display
+  name as before: renaming on disk would move the repositories inside it.
+- **Delete.** Only a folder made here shows a delete button. It moves the folder to the macOS Trash,
+  where it can be put back, and refuses a folder that holds anything. Projects moved into it by
+  hand return to their own folder.
+- **Safety.** Every path must be inside the home folder; a name is one plain segment (no `/`, `\`,
+  `:`, no leading dot, at most 100 characters); an existing name is refused, never overwritten.
+- **Storage.** Local SQLite: column `created_in_app` on `project_folder_settings`
+  (migration `0065`).

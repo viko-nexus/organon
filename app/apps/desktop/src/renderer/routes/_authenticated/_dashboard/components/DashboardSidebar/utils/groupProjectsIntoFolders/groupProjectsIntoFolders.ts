@@ -2,6 +2,8 @@ export interface ProjectFolderSetting {
 	folderKey: string;
 	displayName: string | null;
 	isCollapsed: boolean;
+	/** Made with "New folder" (D-67). */
+	createdInApp?: boolean;
 }
 
 export interface ProjectFolder<P> {
@@ -15,6 +17,8 @@ export interface ProjectFolder<P> {
 	folders: ProjectFolder<P>[];
 	/** 0 for a top-level folder. */
 	depth: number;
+	/** Made with "New folder" (D-67): shown while empty, and can be deleted. */
+	createdInApp: boolean;
 }
 
 /** The directory that holds the repository, with `/` separators. */
@@ -117,10 +121,13 @@ export function groupProjectsIntoFolders<
 	options: {
 		assignments?: Record<string, string>;
 		settings?: Record<string, ProjectFolderSetting>;
+		/** Folders made with "New folder", placed even with no project in them. */
+		createdFolderKeys?: readonly string[];
 	} = {},
 ): { folders: ProjectFolder<P>[]; ungrouped: P[] } {
 	const assignments = options.assignments ?? {};
 	const settings = options.settings ?? {};
+	const createdFolderKeys = options.createdFolderKeys ?? [];
 	const ungrouped: P[] = [];
 	const placed: Array<{ key: string; project: P }> = [];
 	for (const project of projects) {
@@ -131,7 +138,10 @@ export function groupProjectsIntoFolders<
 	}
 
 	const keysByArea = new Map<string, string[]>();
-	for (const key of new Set(placed.map((item) => item.key))) {
+	for (const key of new Set([
+		...placed.map((item) => item.key),
+		...createdFolderKeys,
+	])) {
 		const area = areaOf(key);
 		keysByArea.set(area, [...(keysByArea.get(area) ?? []), key]);
 	}
@@ -151,6 +161,7 @@ export function groupProjectsIntoFolders<
 			projects: [],
 			folders: [],
 			depth: 0,
+			createdInApp: setting?.createdInApp ?? createdFolderKeys.includes(key),
 		};
 		byKey.set(key, folder);
 		const parent = parentKey(key);
@@ -169,6 +180,7 @@ export function groupProjectsIntoFolders<
 		return folder;
 	};
 	for (const { key, project } of placed) folderFor(key).projects.push(project);
+	for (const key of createdFolderKeys) folderFor(key);
 
 	const settle = (folders: ProjectFolder<P>[], depth: number) => {
 		folders.sort(byLabel);
@@ -179,6 +191,28 @@ export function groupProjectsIntoFolders<
 	};
 	settle(top, 0);
 	return { folders: top, ungrouped };
+}
+
+/**
+ * The folder the top-level folders sit in, such as `/Users/me/Projects`: the
+ * base of the area that holds the most projects. "New folder" makes its
+ * folders here. Null when no project has a path.
+ */
+export function projectsRootFolder(
+	projects: readonly { repoPath?: string | null }[],
+): string | null {
+	const keysByArea = new Map<string, string[]>();
+	for (const project of projects) {
+		const key = folderKeyForRepoPath(project.repoPath);
+		if (!key) continue;
+		const area = areaOf(key);
+		keysByArea.set(area, [...(keysByArea.get(area) ?? []), key]);
+	}
+	let largest: string[] = [];
+	for (const keys of keysByArea.values()) {
+		if (keys.length > largest.length) largest = keys;
+	}
+	return treeBase([...new Set(largest)]);
 }
 
 /** Every folder in tree order, with its depth and the labels from the top. */

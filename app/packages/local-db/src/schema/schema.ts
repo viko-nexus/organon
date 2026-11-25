@@ -560,6 +560,13 @@ export const projectFolderSettings = sqliteTable("project_folder_settings", {
 	isCollapsed: integer("is_collapsed", { mode: "boolean" })
 		.notNull()
 		.default(false),
+	/**
+	 * Made with "New folder" in the sidebar (D-67): shown even with no project
+	 * in it, and only such a folder can be renamed on disk or deleted.
+	 */
+	createdInApp: integer("created_in_app", { mode: "boolean" })
+		.notNull()
+		.default(false),
 	updatedAt: integer("updated_at")
 		.notNull()
 		.$defaultFn(() => Date.now()),

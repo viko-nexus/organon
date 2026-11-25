@@ -5,6 +5,7 @@ import {
 	folderLabel,
 	groupProjectsIntoFolders,
 	type ProjectFolder,
+	projectsRootFolder,
 } from "./groupProjectsIntoFolders";
 
 const project = (id: string, repoPath?: string) => ({ id, repoPath });
@@ -192,5 +193,49 @@ describe("groupProjectsIntoFolders as a tree", () => {
 			["/p", 0, "p"],
 			["/p/viko-nexus", 0, "viko-nexus"],
 		]);
+	});
+});
+
+describe("folders made with New folder (D-67)", () => {
+	const disk = [
+		project("bali", "/Users/me/Projects/doa-sas/perizinan-bali"),
+		project("flow", "/Users/me/Projects/doa-sas/flowdealing/app"),
+		project("crm", "/Users/me/Projects/forecastinn/forecast-crm"),
+		project("demo", "/Users/me/.organon/projects/demo"),
+	];
+
+	test("the projects root is the folder the top folders sit in", () => {
+		expect(projectsRootFolder(disk)).toBe("/Users/me/Projects");
+		expect(projectsRootFolder([])).toBeNull();
+	});
+
+	test("an empty folder made in Organon shows at the top, marked as made here", () => {
+		const { folders } = groupProjectsIntoFolders(disk, {
+			createdFolderKeys: ["/Users/me/Projects/Client X"],
+			settings: {
+				"/Users/me/Projects/Client X": {
+					folderKey: "/Users/me/Projects/Client X",
+					displayName: null,
+					isCollapsed: false,
+					createdInApp: true,
+				},
+			},
+		});
+		const made = folders.find((folder) => folder.label === "Client X");
+		expect(made?.depth).toBe(0);
+		expect(made?.createdInApp).toBe(true);
+		expect(made?.projects).toEqual([]);
+		expect(
+			folders.find((folder) => folder.label === "doa-sas")?.createdInApp,
+		).toBe(false);
+	});
+
+	test("a project moved into a made folder shows inside it", () => {
+		const { folders } = groupProjectsIntoFolders(disk, {
+			createdFolderKeys: ["/Users/me/Projects/Client X"],
+			assignments: { crm: "/Users/me/Projects/Client X" },
+		});
+		const made = folders.find((folder) => folder.label === "Client X");
+		expect(made?.projects.map((p) => p.id)).toEqual(["crm"]);
 	});
 });
