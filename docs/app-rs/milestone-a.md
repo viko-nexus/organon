@@ -46,10 +46,45 @@ Three working days with the front door on. Each day, run
 (`app-rs/scripts/front-door-check.sh 2026-11-24T03:32`). It reads, without printing the token:
 - `/next/stats` for the fallback rate;
 - the front door's log for errors and panics;
-- `~/.organon/resources.jsonl` for memory and any freeze.
+- `~/.organon/resources.jsonl` for memory and any freeze;
+- a **Rust against TypeScript** table (added 2026-11-25, at the owner's request):
+  - memory now, with host-service's peak since the trial's start;
+  - CPU time since each process started;
+  - calls answered by each side;
+  - the time for the same read calls sent to each side as the desktop sends them, a POST batch,
+    40 each, median and p95. The calls are `settings.chatRetention.get`, `workspace.list`,
+    `workspace.gitStatus` and `filesystem.listDirectory`. None writes.
+
+  Memory and CPU are not like for like until Rust answers every call: host-service still serves
+  the forwarded ones. The time per call is the fair comparison.
 
 It passes with no 5xx or panic from the front door, no freeze, the expected fallback rate, and
 memory measured. Turning it off: create `~/.organon/next-front-door-off` and restart Organon.
+
+### Rust against TypeScript, first table (2026-11-25 12:2x WITA)
+
+Organon restarted at 09:22 that morning, so CPU and calls count from then.
+
+| | Rust (front door) | TypeScript (host-service) |
+|---|---|---|
+| Memory now | 11 MB | 80 MB (peak 213 MB since 2026-11-24 11:32) |
+| CPU time since start | 0:04.08 | 1:02.70 |
+| Calls answered | 1,002 | 3,040 |
+| `settings.chatRetention.get` | 0.60 / 1.91 ms | 0.25 / 0.32 ms |
+| `workspace.list` | 0.60 / 0.81 ms | 0.53 / 0.63 ms |
+| `workspace.gitStatus` | 42.95 / 64.68 ms | 41.61 / 45.00 ms |
+| `filesystem.listDirectory` | 0.63 / 1.01 ms | 0.52 / 0.65 ms |
+
+- **Memory is the clear gain:** 11 MB against 80–213 MB.
+- **Per call, Rust is not faster yet.** It matches TypeScript or trails it by tenths of a
+  millisecond, and git status is the same, since git itself takes the time. This differs from the
+  first run (above), where the front door answered 2× faster; that run used other calls and a
+  fresh host-service.
+- The gap per call is too small for anyone to notice. Why Rust trails on the small calls is not
+  known yet. The `spawn_blocking` hop and the request parsing are candidates; the database
+  connection is already reused per thread
+  ([mod.rs L636-L660](https://github.com/viko-nexus/organon/blob/70c3ef1f5/app-rs/crates/host/src/procedures/mod.rs#L636-L660)).
+  To look at in wave 3.
 
 ## First run on the installed build (2026-11-24)
 
