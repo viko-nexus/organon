@@ -610,8 +610,11 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 										isCollapsed={row.folder.isCollapsed && !isFilterActive}
 										onToggleCollapse={projectFolders.toggleFolderCollapsed}
 										onRename={projectFolders.renameFolder}
+										// Only an empty folder made here can go (D-67).
 										onDelete={
-											row.folder.createdInApp
+											row.folder.createdInApp &&
+											row.folder.projects.length === 0 &&
+											row.folder.folders.length === 0
 												? projectFolders.deleteFolder
 												: undefined
 										}

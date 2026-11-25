@@ -1,4 +1,4 @@
-import { lstat } from "node:fs/promises";
+import { lstat, rename } from "node:fs/promises";
 import {
 	projectFolderAssignments,
 	projectFolderSettings,
@@ -39,6 +39,18 @@ async function onDisk<T>(change: () => Promise<T>): Promise<T> {
 			message: error instanceof Error ? error.message : String(error),
 		});
 	}
+}
+
+type Tx = Parameters<Parameters<typeof localDb.transaction>[0]>[0];
+
+/** Removes the settings and hand-made moves stored for a folder path. */
+function clearRowsAt(tx: Tx, key: string) {
+	tx.delete(projectFolderSettings)
+		.where(eq(projectFolderSettings.folderKey, key))
+		.run();
+	tx.delete(projectFolderAssignments)
+		.where(eq(projectFolderAssignments.folderKey, key))
+		.run();
 }
 
 function setDisplayName(key: string, displayName: string | null) {
@@ -91,14 +103,18 @@ export const createProjectFoldersRouter = () => {
 					createDiskFolder(input.parentPath, input.name),
 				);
 				const key = keyOfPath(path);
-				localDb
-					.insert(projectFolderSettings)
-					.values({ folderKey: key, createdInApp: true, updatedAt: Date.now() })
-					.onConflictDoUpdate({
-						target: projectFolderSettings.folderKey,
-						set: { createdInApp: true, updatedAt: Date.now() },
-					})
-					.run();
+				localDb.transaction((tx) => {
+					// The path was free on disk, so rows left at it belong to a folder
+					// removed outside Organon; the new folder starts clean.
+					clearRowsAt(tx, key);
+					tx.insert(projectFolderSettings)
+						.values({
+							folderKey: key,
+							createdInApp: true,
+							updatedAt: Date.now(),
+						})
+						.run();
+				});
 				return { folderKey: key };
 			}),
 
@@ -130,29 +146,38 @@ export const createProjectFoldersRouter = () => {
 				);
 				const key = keyOfPath(path);
 				if (key === input.folderKey) return { folderKey: key };
-				localDb.transaction((tx) => {
-					tx.delete(projectFolderSettings)
-						.where(eq(projectFolderSettings.folderKey, input.folderKey))
-						.run();
-					tx.insert(projectFolderSettings)
-						.values({
-							folderKey: key,
-							isCollapsed: setting?.isCollapsed ?? false,
-							createdInApp: true,
-							updatedAt: Date.now(),
-						})
-						.run();
-					tx.update(projectFolderAssignments)
-						.set({ folderKey: key, updatedAt: Date.now() })
-						.where(eq(projectFolderAssignments.folderKey, input.folderKey))
-						.run();
-				});
+				try {
+					localDb.transaction((tx) => {
+						// The new path was free on disk; rows left there are stale.
+						clearRowsAt(tx, key);
+						tx.delete(projectFolderSettings)
+							.where(eq(projectFolderSettings.folderKey, input.folderKey))
+							.run();
+						tx.insert(projectFolderSettings)
+							.values({
+								folderKey: key,
+								isCollapsed: setting?.isCollapsed ?? false,
+								createdInApp: true,
+								updatedAt: Date.now(),
+							})
+							.run();
+						tx.update(projectFolderAssignments)
+							.set({ folderKey: key, updatedAt: Date.now() })
+							.where(eq(projectFolderAssignments.folderKey, input.folderKey))
+							.run();
+					});
+				} catch (error) {
+					// Put the folder back, so disk and sidebar still agree.
+					await rename(path, input.folderKey).catch(() => {});
+					throw error;
+				}
 				return { folderKey: key };
 			}),
 
 		/**
-		 * Moves an empty folder made in Organon to the Trash. Projects moved
-		 * into it by hand go back under their repository's folder.
+		 * Moves an empty folder made in Organon to the Trash. A folder that
+		 * still shows projects moved into it by hand is refused, like one that
+		 * holds files.
 		 */
 		remove: publicProcedure
 			.input(z.object({ folderKey }))
@@ -164,6 +189,18 @@ export const createProjectFoldersRouter = () => {
 						message: "Only a folder made with New folder can be deleted here.",
 					});
 				}
+				const moved = localDb
+					.select()
+					.from(projectFolderAssignments)
+					.where(eq(projectFolderAssignments.folderKey, input.folderKey))
+					.all();
+				if (moved.length > 0) {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message:
+							"The folder still shows projects moved into it. Move them out first.",
+					});
+				}
 				// A folder already removed outside Organon only leaves its rows.
 				if (await lstat(input.folderKey).catch(() => null)) {
 					await onDisk(() =>
@@ -172,14 +209,7 @@ export const createProjectFoldersRouter = () => {
 						}),
 					);
 				}
-				localDb.transaction((tx) => {
-					tx.delete(projectFolderSettings)
-						.where(eq(projectFolderSettings.folderKey, input.folderKey))
-						.run();
-					tx.delete(projectFolderAssignments)
-						.where(eq(projectFolderAssignments.folderKey, input.folderKey))
-						.run();
-				});
+				localDb.transaction((tx) => clearRowsAt(tx, input.folderKey));
 				return { success: true };
 			}),
 

@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -65,6 +71,13 @@ test("renames an empty folder and refuses a name in use", async () => {
 	const renamed = await renameDiskFolder(path, "Client", { home });
 	expect(renamed).toBe(join(projects, "Client"));
 	expect(await isEmptyFolder(renamed)).toBe(true);
+});
+
+test("a change of case only renames the folder itself", async () => {
+	const path = await createDiskFolder(projects, "Notes", { home });
+	const renamed = await renameDiskFolder(path, "notes", { home });
+	expect(renamed).toBe(join(projects, "notes"));
+	expect(readdirSync(projects)).toContain("notes");
 });
 
 test("moves only an empty folder to the Trash", async () => {

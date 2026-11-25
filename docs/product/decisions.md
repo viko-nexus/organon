@@ -1410,8 +1410,8 @@ edit or delete it (2026-11-25). Changes D-40, where every folder came from a pro
   `.DS_Store` inside). Once it holds anything, and for every other folder, the pencil sets a display
   name as before: renaming on disk would move the repositories inside it.
 - **Delete.** Only a folder made here shows a delete button. It moves the folder to the macOS Trash,
-  where it can be put back, and refuses a folder that holds anything. Projects moved into it by
-  hand return to their own folder.
+  where it can be put back, and refuses a folder that holds anything on disk or still shows
+  projects moved into it by hand.
 - **Safety.** Every path must be inside the home folder; a name is one plain segment (no `/`, `\`,
   `:`, no leading dot, at most 100 characters); an existing name is refused, never overwritten.
 - **Storage.** Local SQLite: column `created_in_app` on `project_folder_settings`

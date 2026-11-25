@@ -63,6 +63,19 @@ function checkedName(raw: string): string {
 	return raw.trim();
 }
 
+async function isSameEntry(a: string, b: string): Promise<boolean> {
+	const [first, second] = await Promise.all([
+		lstat(a).catch(() => null),
+		lstat(b).catch(() => null),
+	]);
+	return (
+		first !== null &&
+		second !== null &&
+		first.dev === second.dev &&
+		first.ino === second.ino
+	);
+}
+
 /** True when the folder holds nothing, or only Finder's .DS_Store. */
 export async function isEmptyFolder(path: string): Promise<boolean> {
 	const entries = await readdir(path);
@@ -96,7 +109,9 @@ export async function renameDiskFolder(
 	}
 	const target = join(dirname(path), name);
 	if (target === path) return path;
-	await assertFree(target);
+	// On a case-insensitive disk, "notes" finds "Notes" itself: a change of
+	// case only is a rename of this folder, not a clash with another one.
+	if (!(await isSameEntry(path, target))) await assertFree(target);
 	await rename(path, target);
 	return target;
 }

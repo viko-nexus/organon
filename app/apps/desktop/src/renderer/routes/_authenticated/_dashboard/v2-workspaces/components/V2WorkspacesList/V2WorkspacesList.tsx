@@ -167,11 +167,14 @@ export function V2WorkspacesList({
 		return list;
 	}, [sections, persistedCollapsed, sessionCollapsed, currentWorkspaceId]);
 
-	// The header's "Collapse all" acts on the sections shown here.
+	// The header's "Collapse all" acts on the groups shown here. A flat list's
+	// archived tail keeps a header but is not a group, so the button hides.
 	useEffect(() => {
 		setSectionKeys(
 			items.flatMap((item) =>
-				item.kind === "header" ? [item.collapseKey] : [],
+				item.kind === "header" && item.section.groupBy !== "none"
+					? [item.collapseKey]
+					: [],
 			),
 		);
 	}, [items, setSectionKeys]);
