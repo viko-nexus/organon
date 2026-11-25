@@ -705,16 +705,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 											!row.isRevealed
 										}
 										onToggleCollapse={(folderKey, nextCollapsed) => {
-											// An empty folder made here has nothing to open, so a click
-											// opens it as a project for files and chat (D-69).
-											if (
-												row.folder.createdInApp &&
-												row.folder.projects.length === 0 &&
-												row.folder.folders.length === 0
-											) {
-												openFolderAsProject(folderKey);
-												return;
-											}
 											if (row.isRevealed && nextCollapsed) {
 												dismissReveal(revealKeyOfFolder(folderKey));
 												return;
@@ -726,6 +716,15 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 										}}
 										onRename={projectFolders.renameFolder}
 										onNewFolder={setNewFolderParent}
+										// A folder made here that is not a project yet can open
+										// with files and a chat, by its own button (D-69).
+										onOpenWithChat={
+											row.folder.createdInApp &&
+											row.folder.projects.length === 0 &&
+											row.folder.folders.length === 0
+												? openFolderAsProject
+												: undefined
+										}
 										// Only an empty folder made here can go (D-67).
 										onDelete={
 											row.folder.createdInApp &&
