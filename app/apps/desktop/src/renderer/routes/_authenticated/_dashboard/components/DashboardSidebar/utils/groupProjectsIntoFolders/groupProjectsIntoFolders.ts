@@ -127,7 +127,18 @@ export function groupProjectsIntoFolders<
 ): { folders: ProjectFolder<P>[]; ungrouped: P[] } {
 	const assignments = options.assignments ?? {};
 	const settings = options.settings ?? {};
-	const createdFolderKeys = options.createdFolderKeys ?? [];
+	// A made folder opened as a project (D-69) is that project's repository
+	// now; it shows as the project, not also as an empty folder.
+	const projectPaths = new Set(
+		projects.flatMap((project) =>
+			project.repoPath
+				? [project.repoPath.replaceAll("\\", "/").replace(/\/+$/, "")]
+				: [],
+		),
+	);
+	const createdFolderKeys = (options.createdFolderKeys ?? []).filter(
+		(key) => !projectPaths.has(key),
+	);
 	const ungrouped: P[] = [];
 	const placed: Array<{ key: string; project: P }> = [];
 	for (const project of projects) {
