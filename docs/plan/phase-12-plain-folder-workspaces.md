@@ -22,6 +22,29 @@ step, not a condition (owner, 2026-11-26).
   - workspace naming.
 - So D-69 opens a made folder with files and chat only after `git init`.
 
+## The model: VS Code
+
+The owner set the model on 2026-11-26: Organon works with folders the way VS Code does.
+
+- **Opening a folder never asks for git.** Any folder opens with its file tree and a chat on the
+  right. Git features (Changes, branch, commit, PR) show only when the folder is a repository.
+- **`git init` is an action, not a condition.** Like VS Code's "Initialize Repository" in Source
+  Control, it sits where Changes would be, and the owner chooses it.
+- **Existing repositories are unchanged.** A project that is already a git repository works as
+  today.
+
+## Adjust what exists to that model
+
+Every place that forces git today, checked in the code on 2026-11-26:
+
+| Today | After phase 12 |
+|---|---|
+| "Open project" on a folder that is not a repository asks "Initialize git repository?" (D-17, [project.ts L481](https://github.com/viko-nexus/organon/blob/304e962ed/app/packages/host-service/src/trpc/router/project/project.ts#L481)) | Opens it as a plain folder. The dialog stays only to offer importing the repositories found inside it. |
+| "Create new project" always makes a repository (`empty` mode, [project.ts L617](https://github.com/viko-nexus/organon/blob/304e962ed/app/packages/host-service/src/trpc/router/project/project.ts#L617)) | Makes a plain folder; git is the separate action. |
+| "Open Chat" on a folder made with New Folder asks to `git init` (D-69) | Opens the plain folder with files and chat, no question. |
+| A plain folder's workspace has no Changes | Changes shows "Initialize git" instead of an error. |
+| Sessions get an empty repository in the host's sessions folder | Unchanged: the owner does not see that folder. |
+
 ## Proposed steps (each a PR with tests)
 
 1. **Host: a project without git.** A new `project.create` mode `folder` registers an existing
@@ -29,11 +52,13 @@ step, not a condition (owner, 2026-11-26).
 2. **Host: a local workspace on that folder.** Branch is null. git status, changes, naming and the
    PR sweep skip it, and answer "not a repository" instead of failing. The same rule goes into the
    Rust front door, so a git read there never errors on such a workspace.
-3. **Desktop:** the folder's "Open Chat" button opens it this way with no git question. Files and
-   chat work, while Changes, branch and commit are hidden. An "Initialize git" action turns it into
-   a normal project later.
-4. **Check:** E2E on a plain folder: open it, list files, chat, then initialise git and see
-   Changes appear.
+3. **Desktop, new:** the folder's "Open Chat" button opens it this way with no git question. Files
+   and chat work, while Changes, branch and commit are hidden. An "Initialize git" action turns it
+   into a normal project later.
+4. **Desktop, existing flows:** "Open project" and "Create new project" follow the table above.
+   D-17 and D-69 are updated in decisions.md.
+5. **Check:** E2E on a plain folder: open it, list files, chat, then initialise git and see
+   Changes appear. Also open an existing repository and confirm nothing changed for it.
 
 ## Risks
 
