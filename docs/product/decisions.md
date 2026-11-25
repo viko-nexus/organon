@@ -1431,3 +1431,18 @@ below were the owner's choice.
   (already highlighted) is on screen and scrolls into view. This is display only: the saved
   collapse state does not change. A revealed row closed again by hand stays closed until another
   workspace is opened; opening one (or coming back) reveals afresh.
+
+## D-69 · 2026-11-25 · Clicking an empty folder made with New Folder opens it as a project
+
+The owner made a folder (`doa-sas/skemaplus`) and clicked it to chat with an agent and see its
+files, but no "local" workspace appeared: a folder is only a group, and a chat or file list belongs
+to a project's workspace (2026-11-25). Extends D-67.
+
+- **How.** A click on a folder made with New Folder that still shows nothing inside it runs the
+  existing folder import on that path. It asks the usual "Initialize git repository?" question;
+  on yes, the host runs `git init` with an empty first commit and adds the folder as a project
+  named after it. Its local workspace then opens on its files with a chat beside them (D-23, D-66).
+- **After.** The folder shows as that project (with its "local" workspace), no longer as an empty
+  folder. A folder that already holds projects or folders still opens and closes as before.
+- **Why not without git.** Workspaces, the Files tab and chats are built on a project's git checkout;
+  the import path with its empty first commit is the existing, tested way to give a plain folder one.

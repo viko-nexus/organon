@@ -241,6 +241,18 @@ describe("folders made with New folder (D-67)", () => {
 		expect(folders.map((folder) => folder.label)).not.toContain("Archive");
 	});
 
+	test("a made folder opened as a project shows as that project only", () => {
+		const { folders } = groupProjectsIntoFolders(
+			[...disk, project("skema", "/Users/me/Projects/doa-sas/skemaplus")],
+			{ createdFolderKeys: ["/Users/me/Projects/doa-sas/skemaplus"] },
+		);
+		const doaSas = folders.find((folder) => folder.label === "doa-sas");
+		expect(doaSas?.folders.map((folder) => folder.label)).not.toContain(
+			"skemaplus",
+		);
+		expect(doaSas?.projects.map((p) => p.id)).toContain("skema");
+	});
+
 	test("a project moved into a made folder shows inside it", () => {
 		const { folders } = groupProjectsIntoFolders(disk, {
 			createdFolderKeys: ["/Users/me/Projects/Client X"],

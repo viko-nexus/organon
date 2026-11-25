@@ -59,6 +59,7 @@ import {
 import { useDashboardSidebarData } from "./hooks/useDashboardSidebarData";
 import { useDashboardSidebarShortcuts } from "./hooks/useDashboardSidebarShortcuts";
 import { useMigrateLegacySidebarFolders } from "./hooks/useMigrateLegacySidebarFolders";
+import { useOpenFolderAsProject } from "./hooks/useOpenFolderAsProject";
 import {
 	ProjectFoldersContext,
 	type ProjectFoldersMenu,
@@ -262,6 +263,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	// Projects in a tree of the folders that hold their repositories (D-16,
 	// D-40): folders by name, projects inside a folder in drag order.
 	const projectFolders = useProjectFolders();
+	const openFolderAsProject = useOpenFolderAsProject();
 	const folderGrouping = useMemo(
 		() =>
 			groupProjectsIntoFolders(orderedGroups, {
@@ -703,6 +705,16 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 											!row.isRevealed
 										}
 										onToggleCollapse={(folderKey, nextCollapsed) => {
+											// An empty folder made here has nothing to open, so a click
+											// opens it as a project for files and chat (D-69).
+											if (
+												row.folder.createdInApp &&
+												row.folder.projects.length === 0 &&
+												row.folder.folders.length === 0
+											) {
+												openFolderAsProject(folderKey);
+												return;
+											}
 											if (row.isRevealed && nextCollapsed) {
 												dismissReveal(revealKeyOfFolder(folderKey));
 												return;
