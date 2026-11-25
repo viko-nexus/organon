@@ -58,6 +58,7 @@ import {
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import { SaveViewPopover } from "../SaveViewPopover";
 import { DeviceOptionLabel } from "./components/DeviceOptionLabel";
+import { V2WorkspacesCollapseAllButton } from "./components/V2WorkspacesCollapseAllButton";
 import { V2WorkspacesDisplayMenu } from "./components/V2WorkspacesDisplayMenu";
 
 interface V2WorkspacesFilterBarProps {
@@ -454,6 +455,7 @@ export function V2WorkspacesFilterBar({
 						</Button>
 					</>
 				) : null}
+				<V2WorkspacesCollapseAllButton />
 				<V2WorkspacesDisplayMenu />
 			</span>
 			<span className="ml-0.5 flex h-full shrink-0">

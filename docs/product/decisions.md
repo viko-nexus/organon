@@ -1367,3 +1367,15 @@ measured.
   ([#117](https://github.com/viko-nexus/organon/pull/117)) lets us measure the effect.
 - **Revisit** when the usage pages show a saving we can attribute to a tool, measured before and
   after on comparable work.
+
+## D-65 · 2026-11-25 · The Workspaces page opens or closes every group at once
+
+The owner asked for an expand / collapse all button on the Workspaces page (2026-11-25): with a
+dozen project groups, opening them one by one was slow.
+
+- **How.** One button beside Display in the filter bar reads "Collapse all", or "Expand all" once
+  every group is closed. It hides when the list is flat (no grouping).
+- **State.** Status groups keep their collapse in the existing persisted project-meta store, as
+  before. Project, host and creator groups still collapse for the session only, now in a small
+  in-memory store the list and the button share, so nothing new reaches localStorage
+  (`app/apps/desktop/AGENTS.md`). The group holding the open workspace stays open, as before.

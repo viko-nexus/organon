@@ -11,6 +11,7 @@ interface V2ProjectLocalMetaState {
 
 	getProjectMeta: (id: string) => ProjectMeta;
 	toggleProjectCollapsed: (id: string) => void;
+	setProjectCollapsed: (id: string, isCollapsed: boolean) => void;
 	setProjectTabOrder: (id: string, order: number) => void;
 }
 
@@ -36,6 +37,19 @@ export const useV2ProjectLocalMetaStore = create<V2ProjectLocalMetaState>()(
 							projects: {
 								...state.projects,
 								[id]: { ...current, isCollapsed: !current.isCollapsed },
+							},
+						};
+					});
+				},
+
+				setProjectCollapsed: (id, isCollapsed) => {
+					set((state) => {
+						const current = state.projects[id] ?? DEFAULT_PROJECT_META;
+						if (current.isCollapsed === isCollapsed) return state;
+						return {
+							projects: {
+								...state.projects,
+								[id]: { ...current, isCollapsed },
 							},
 						};
 					});
