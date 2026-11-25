@@ -115,6 +115,11 @@ export const createServersRouter = () =>
 			await openInTextEditor(await sshConfigWriter.ensureConfig());
 		}),
 
+		/** The address an alias connects to, from the ssh config; never connects. */
+		hostName: publicProcedure
+			.input(aliasInput)
+			.query(({ input }) => serversService.hostName(input.alias)),
+
 		/** One reading; nothing runs while the feature is off. */
 		read: publicProcedure.input(aliasInput).query(({ input }) => {
 			if (!appState.data.serversState.enabled) {

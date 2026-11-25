@@ -95,6 +95,7 @@ describe("parseServerReading", () => {
 				type: "ext4",
 				sizeKb: 41152736,
 				usedKb: 16461096,
+				availableKb: 22573576,
 				percent: 42,
 			},
 			{
@@ -102,6 +103,7 @@ describe("parseServerReading", () => {
 				type: "xfs",
 				sizeKb: 104857600,
 				usedKb: 94371840,
+				availableKb: 10485760,
 				percent: 90,
 			},
 		]);

@@ -65,6 +65,8 @@ export interface ServerDisk {
 	type: string;
 	sizeKb: number;
 	usedKb: number;
+	/** Space left for files, as `df` reports it (reserved blocks excluded). */
+	availableKb: number;
 	percent: number;
 }
 
@@ -369,6 +371,7 @@ export function parseServerReading(text: string): ServerReading {
 			type,
 			sizeKb: Number(size),
 			usedKb,
+			availableKb,
 			percent: percentOf(usedKb, usedKb + availableKb),
 		});
 	}

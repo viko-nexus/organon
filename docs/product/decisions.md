@@ -1449,3 +1449,19 @@ to a project's workspace (2026-11-25). Extends D-67.
   checkout; the import path with its empty first commit is the existing, tested way to give a plain
   folder one. Opening a plain folder with no git, as VS Code does, is proposed in
   [phase 12](../plan/phase-12-plain-folder-workspaces.md).
+
+## D-70 · 2026-11-26 · Server cards show the space left and the host's address
+
+On the Servers page the owner read the third ring as total storage used. It was the used share of
+the fullest partition, which could be a small `/boot` (2026-11-26). What the owner needs is the
+space left, and the server's IP.
+
+- **Disk ring.** The middle shows the space left ("67 GB"), as `df` reports it (Available). The
+  ring still fills with the used share and colours as before. The label reads "Available", or
+  "Available /data" for a disk other than `/`. The disk is the fullest one that holds data: `/boot`
+  and `/boot/efi` are left out unless they are all there is. The detail page lists the space left
+  for every disk.
+- **Address.** Each card and the detail header show the address the alias connects to, from
+  `ssh -G <alias>`. ssh resolves the owner's own config (Include, Match, HostName) without
+  connecting, so it also shows for a server that cannot be reached.
+- **Health is unchanged.** Warning at 90% and critical at 98% of any disk, `/boot` included.

@@ -7,6 +7,7 @@ import {
 	isSafeSshAlias,
 	parseServerReading,
 	parseSshConfigHosts,
+	parseSshResolvedHostName,
 	SERVER_READING_SCRIPT,
 	type ServerReadResult,
 } from "shared/servers";
@@ -23,6 +24,7 @@ const GIT_HOSTS = new Set([
 ]);
 
 const READ_TIMEOUT_MS = 30_000;
+const HOST_NAME_TIMEOUT_MS = 5_000;
 const MAX_OUTPUT_BYTES = 256 * 1024;
 
 /**
@@ -111,8 +113,42 @@ export function createServersService(deps: {
 		});
 	}
 
+	/** The address an alias connects to, read from the config; never connects. */
+	function hostName(alias: string): Promise<string | null> {
+		if (!isSafeSshAlias(alias)) return Promise.resolve(null);
+		return new Promise((resolve) => {
+			const child = deps.spawn("ssh", [
+				"-G",
+				"--",
+				alias,
+			]) as ChildProcessWithoutNullStreams;
+			let stdout = "";
+			let settled = false;
+			const finish = (value: string | null) => {
+				if (settled) return;
+				settled = true;
+				clearTimeout(timer);
+				resolve(value);
+			};
+			const timer = setTimeout(() => {
+				child.kill();
+				finish(null);
+			}, HOST_NAME_TIMEOUT_MS);
+			child.stdout.on("data", (chunk) => {
+				if (stdout.length < MAX_OUTPUT_BYTES) stdout += String(chunk);
+			});
+			child.stderr.on("data", () => {});
+			child.on("error", () => finish(null));
+			child.on("close", (code: number | null) =>
+				finish(code === 0 ? parseSshResolvedHostName(stdout) : null),
+			);
+			child.stdin.end();
+		});
+	}
+
 	return {
 		read,
+		hostName,
 		async list(): Promise<string[]> {
 			return parseSshConfigHosts(await deps.readConfig()).filter(
 				(alias) => !GIT_HOSTS.has(alias.toLowerCase()),

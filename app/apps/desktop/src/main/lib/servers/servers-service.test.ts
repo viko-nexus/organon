@@ -55,6 +55,33 @@ describe("isSafeSshAlias", () => {
 	});
 });
 
+describe("host name", () => {
+	test("asks ssh -G for the address an alias resolves to, without connecting", async () => {
+		const ssh = fakeSsh({
+			code: 0,
+			stdout: "user root\nhostname 103.10.20.30\nport 22\n",
+		});
+		const service = createServersService({
+			spawn: ssh.spawn as never,
+			controlDir: () => "/tmp/c",
+			readConfig: async () => "",
+		});
+		expect(await service.hostName("doa-sas")).toBe("103.10.20.30");
+		expect(ssh.calls[0]?.args).toEqual(["-G", "--", "doa-sas"]);
+	});
+
+	test("gives nothing for an unsafe alias or a failed lookup", async () => {
+		const ssh = fakeSsh({ code: 255, stdout: "" });
+		const service = createServersService({
+			spawn: ssh.spawn as never,
+			controlDir: () => "/tmp/c",
+			readConfig: async () => "",
+		});
+		expect(await service.hostName("-oProxyCommand=sh")).toBeNull();
+		expect(await service.hostName("down")).toBeNull();
+	});
+});
+
 describe("servers service", () => {
 	test("reads a server with the script on stdin", async () => {
 		const ssh = fakeSsh({ code: 0, stdout: "@@hostname\nbox\n" });
