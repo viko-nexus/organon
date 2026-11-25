@@ -47,7 +47,7 @@ export function initLinkBrowser(): void {
 		if (contents.session !== linkSession) return;
 		let openPopups = 0;
 		contents.setWindowOpenHandler((details) => {
-			const decision = linkWindowOpen(details);
+			const decision = linkWindowOpen(details, contents.getURL());
 			if (decision.kind === "popup" && openPopups < MAX_SIGN_IN_POPUPS) {
 				return SIGN_IN_POPUP;
 			}
