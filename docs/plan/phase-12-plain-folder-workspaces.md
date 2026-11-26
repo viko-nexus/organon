@@ -60,7 +60,9 @@ Every place that forces git today, checked in the code on 2026-11-26:
    and chat work, while Changes, branch and commit are hidden. An "Initialize git" action turns it
    into a normal project later.
 4. **Desktop, existing flows:** "Open project" and "Create new project" follow the table above.
-   D-17 and D-69 are updated in decisions.md.
+   D-17 and D-69 are updated in decisions.md. `project.findByPath` must look for an existing
+   project at the folder before it answers `needsGitInit`, or it offers `git init` on a plain
+   folder that is already a project (found in the step 1 review).
 5. **Check:** E2E on a plain folder: open it, list files, chat, then initialise git and see
    Changes appear. Also open an existing repository and confirm nothing changed for it.
 
@@ -68,5 +70,7 @@ Every place that forces git today, checked in the code on 2026-11-26:
 
 - host-service and the Rust front door both change. Start after the Milestone A trial's final check
   on 2026-11-26, so the trial result is not mixed with this change.
+- A repository git refuses to read (for example "dubious ownership") reads as a plain folder, as
+  `findByPath` already treats it today. Nothing is changed on disk; its git features stay hidden.
 - Every git caller must tolerate a workspace with no repository. Missing one shows as an error toast
   in that workspace, not as data loss.

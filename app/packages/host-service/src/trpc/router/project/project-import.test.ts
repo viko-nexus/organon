@@ -206,6 +206,18 @@ describe("project.create folder mode", () => {
 		});
 	});
 
+	it("refuses a relative path, a path inside .git and a missing folder", async () => {
+		const ctx = createTestContext(createTestDb(), createRecordingApiStub().api);
+		const root = await createTempGitRepo();
+		const caller = createCallerFactory(projectRouter)(ctx);
+		const open = (path: string) =>
+			caller.create({ name: "x", mode: { kind: "folder", path } });
+
+		await expect(open("relative/folder")).rejects.toThrow("absolute");
+		await expect(open(join(root, ".git"))).rejects.toThrow(".git");
+		await expect(open(join(root, "missing"))).rejects.toThrow();
+	});
+
 	it("adopts a git repository as an import does", async () => {
 		const ctx = createTestContext(createTestDb(), createRecordingApiStub().api);
 		const root = await createTempGitRepo();

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { realpath, rm } from "node:fs/promises";
+import { isAbsolute } from "node:path";
 import { TRPCError } from "@trpc/server";
 import {
 	getLiveProjectAtPath,
@@ -140,12 +141,30 @@ export async function createFromFolder(
 	ctx: HostServiceContext,
 	args: { name: string; path: string },
 ): Promise<CreateResult> {
+	requireProjectFolderPath(args.path);
 	validateDirectoryPath(args.path, "Path");
 	const root = await tryRevParseGitRoot(args.path);
 	const resolved: ResolvedRepo = root
 		? await adoptLocalRepo(root)
 		: { repoPath: await realpath(args.path), remoteName: null, parsed: null };
 	return persistExistingFolder(ctx, args.name, resolved);
+}
+
+// Inside `.git` git reports "not a work tree", which would read as a plain
+// folder and register the repository's internals as a project.
+function requireProjectFolderPath(path: string): void {
+	if (!isAbsolute(path)) {
+		throw new TRPCError({
+			code: "BAD_REQUEST",
+			message: `Path must be absolute: ${path}`,
+		});
+	}
+	if (path.split(/[\\/]/).includes(".git")) {
+		throw new TRPCError({
+			code: "BAD_REQUEST",
+			message: `Choose the project folder, not a path inside .git: ${path}`,
+		});
+	}
 }
 
 /**
