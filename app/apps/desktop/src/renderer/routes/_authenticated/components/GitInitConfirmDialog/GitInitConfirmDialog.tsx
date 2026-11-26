@@ -15,7 +15,8 @@ import { RepoChecklist } from "./components/RepoChecklist";
 
 /**
  * Asks what to do with a folder the user picked to import that isn't a git
- * repo yet: import the repositories inside it, or `git init` it. Driven
+ * repo but holds repositories: add those, or open the folder itself as it is
+ * (phase 12, D-77). Driven
  * imperatively by `useGitInitConfirmStore.request()` from the folder-first
  * import flow; mounted once in the authenticated layout so it covers every
  * route that can start the flow (dashboard, onboarding, File menu) — #6666.
@@ -41,10 +42,9 @@ export function GitInitConfirmDialog() {
 	useEffect(() => registerConsumer(), [registerConsumer]);
 
 	const folderName = view.repoPath ? getBaseName(view.repoPath) : "this folder";
-	const hasChildRepos = view.childRepoPaths.length > 0;
 	const selectedCount = selected.size;
 	const cancel = () => resolve({ kind: "cancel" });
-	const init = () => resolve({ kind: "init" });
+	const openFolder = () => resolve({ kind: "openFolder" });
 	const importSelected = () =>
 		resolve({
 			kind: "importRepos",
@@ -65,7 +65,7 @@ export function GitInitConfirmDialog() {
 			}}
 		>
 			<AlertDialogContent>
-				{hasChildRepos && view.repoPath ? (
+				{view.repoPath ? (
 					<>
 						<AlertDialogHeader>
 							<AlertDialogTitle>
@@ -87,8 +87,8 @@ export function GitInitConfirmDialog() {
 							onChange={setSelected}
 						/>
 						<AlertDialogFooter className="sm:justify-between">
-							<Button variant="ghost" onClick={init}>
-								<Trans>Initialize git here instead</Trans>
+							<Button variant="ghost" onClick={openFolder}>
+								<Trans>Open the folder itself instead</Trans>
 							</Button>
 							<div className="flex gap-2">
 								<Button variant="outline" onClick={cancel}>
@@ -104,25 +104,7 @@ export function GitInitConfirmDialog() {
 							</div>
 						</AlertDialogFooter>
 					</>
-				) : (
-					<>
-						<AlertDialogHeader>
-							<AlertDialogTitle>Initialize git repository?</AlertDialogTitle>
-							<AlertDialogDescription asChild>
-								<p>
-									{folderLabel} isn't a git repository yet. Initialize git here
-									and import it?
-								</p>
-							</AlertDialogDescription>
-						</AlertDialogHeader>
-						<AlertDialogFooter>
-							<Button variant="outline" onClick={cancel}>
-								Cancel
-							</Button>
-							<Button onClick={init}>Initialize &amp; import</Button>
-						</AlertDialogFooter>
-					</>
-				)}
+				) : null}
 			</AlertDialogContent>
 		</AlertDialog>
 	);

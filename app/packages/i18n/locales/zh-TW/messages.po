@@ -7894,9 +7894,6 @@ msgstr "初始提示"
 msgid "Initialize git"
 msgstr "初始化 git"
 
-msgid "Initialize git here instead"
-msgstr "改為在此初始化 git"
-
 msgid "Inline code"
 msgstr "行內程式碼"
 
@@ -10971,6 +10968,9 @@ msgstr "在新分頁中開啟更改面板，或聚焦現有面板"
 
 msgid "Open the file to see all of it or edit it."
 msgstr "開啟檔案以檢視完整內容或進行編輯。"
+
+msgid "Open the folder itself instead"
+msgstr "改為開啟資料夾本身"
 
 msgid "Open the global command palette"
 msgstr "開啟全域性命令面板"

@@ -7894,9 +7894,6 @@ msgstr "İlk istem"
 msgid "Initialize git"
 msgstr "git'i başlat"
 
-msgid "Initialize git here instead"
-msgstr "Bunun yerine burada git başlat"
-
 msgid "Inline code"
 msgstr "Satır içi kod"
 
@@ -10971,6 +10968,9 @@ msgstr "Değişiklikler panelini yeni sekmede açar veya mevcut olana odaklanır
 
 msgid "Open the file to see all of it or edit it."
 msgstr "Tamamını görmek veya düzenlemek için dosyayı aç."
+
+msgid "Open the folder itself instead"
+msgstr "Bunun yerine klasörün kendisini aç"
 
 msgid "Open the global command palette"
 msgstr "Genel komut paletini aç"

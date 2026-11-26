@@ -7894,9 +7894,6 @@ msgstr "Oorspronkelijke prompt"
 msgid "Initialize git"
 msgstr "Git initialiseren"
 
-msgid "Initialize git here instead"
-msgstr "In plaats daarvan hier git initialiseren"
-
 msgid "Inline code"
 msgstr "Inline code"
 
@@ -10971,6 +10968,9 @@ msgstr "Opent het wijzigingenpaneel in een nieuw tabblad, of focust het bestaand
 
 msgid "Open the file to see all of it or edit it."
 msgstr "Open het bestand om het volledig te zien of te bewerken."
+
+msgid "Open the folder itself instead"
+msgstr "In plaats daarvan de map zelf openen"
 
 msgid "Open the global command palette"
 msgstr "Het globale opdrachtenpalet openen"

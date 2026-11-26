@@ -7894,9 +7894,6 @@ msgstr "Initial prompt"
 msgid "Initialize git"
 msgstr "Initialize git"
 
-msgid "Initialize git here instead"
-msgstr "Initialize git here instead"
-
 msgid "Inline code"
 msgstr "Inline code"
 
@@ -10971,6 +10968,9 @@ msgstr "Open the Changes pane in a new tab, or focus the existing one"
 
 msgid "Open the file to see all of it or edit it."
 msgstr "Open the file to see all of it or edit it."
+
+msgid "Open the folder itself instead"
+msgstr "Open the folder itself instead"
 
 msgid "Open the global command palette"
 msgstr "Open the global command palette"

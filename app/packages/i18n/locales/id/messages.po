@@ -7894,9 +7894,6 @@ msgstr "Prompt awal"
 msgid "Initialize git"
 msgstr "Inisialisasi git"
 
-msgid "Initialize git here instead"
-msgstr "Inisialisasi git di sini saja"
-
 msgid "Inline code"
 msgstr "Kode sebaris"
 
@@ -10971,6 +10968,9 @@ msgstr "Buka panel Perubahan di tab baru, atau fokuskan yang sudah ada"
 
 msgid "Open the file to see all of it or edit it."
 msgstr "Buka file untuk melihat seluruhnya atau mengeditnya."
+
+msgid "Open the folder itself instead"
+msgstr "Buka folder itu sendiri saja"
 
 msgid "Open the global command palette"
 msgstr "Buka command palette global"

@@ -113,7 +113,7 @@ export function EmptyProjectModal({
 			const client = getHostServiceClientByUrl(activeHostUrl);
 			const result = await client.project.create.mutate({
 				name: trimmedName,
-				mode: { kind: "empty", parentDir: trimmedParent },
+				mode: { kind: "empty", parentDir: trimmedParent, initGit: false },
 			});
 			finalizeSetup(activeHostUrl, result);
 			onSuccess?.({ projectId: result.projectId });

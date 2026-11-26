@@ -7894,9 +7894,6 @@ msgstr "초기 프롬프트"
 msgid "Initialize git"
 msgstr "git 초기화"
 
-msgid "Initialize git here instead"
-msgstr "대신 여기에서 git 초기화"
-
 msgid "Inline code"
 msgstr "인라인 코드"
 
@@ -10971,6 +10968,9 @@ msgstr "변경 패널을 새 탭에서 열거나 기존 패널에 포커스합�
 
 msgid "Open the file to see all of it or edit it."
 msgstr "파일을 열어 전체를 보거나 편집하세요."
+
+msgid "Open the folder itself instead"
+msgstr "대신 폴더 자체 열기"
 
 msgid "Open the global command palette"
 msgstr "전역 명령 팔레트를 엽니다"

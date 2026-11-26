@@ -26,9 +26,12 @@ const findByPathMock = mock(
 );
 const setupMock = mock(async () => ({ repoPath }));
 const createMock = mock(
-	async (input: { name: string; mode: { repoPath: string } }) => ({
+	async (input: {
+		name: string;
+		mode: { repoPath?: string; path?: string };
+	}) => ({
 		projectId: `created-${input.name}`,
-		repoPath: input.mode.repoPath,
+		repoPath: input.mode.repoPath ?? input.mode.path ?? "",
 	}),
 );
 const finalizeSetupMock = mock(() => undefined);
@@ -106,21 +109,20 @@ describe("importFolderFirst", () => {
 		expect(finalizeSetupMock).not.toHaveBeenCalled();
 	});
 
-	it("imports with init after the user confirms a non-git folder", async () => {
+	it("opens a folder without git as it is, with no question", async () => {
 		findByPathMock.mockResolvedValue({
 			candidates: [],
 			cloudErrors: [],
 			needsGitInit: true,
 		});
-		requestGitInitMock.mockResolvedValue({ kind: "init" });
 		const onError = mock(() => undefined);
 
 		const result = await startImport({ onError });
 
-		expect(requestGitInitMock).toHaveBeenCalledWith(repoPath, []);
+		expect(requestGitInitMock).not.toHaveBeenCalled();
 		expect(createMock).toHaveBeenCalledWith({
 			name: "octocat",
-			mode: { kind: "importLocal", repoPath, initIfNeeded: true },
+			mode: { kind: "folder", path: repoPath },
 		});
 		expect(finalizeSetupMock).toHaveBeenCalledWith(hostUrl, {
 			projectId: "created-octocat",
@@ -133,11 +135,33 @@ describe("importFolderFirst", () => {
 		expect(onError).not.toHaveBeenCalled();
 	});
 
-	it("does nothing when the user cancels the git-init confirmation", async () => {
+	it("opens the folder itself when the user picks it over the repositories inside", async () => {
+		const child = `${repoPath}/app`;
 		findByPathMock.mockResolvedValue({
 			candidates: [],
 			cloudErrors: [],
 			needsGitInit: true,
+			childRepoPaths: [child],
+		});
+		requestGitInitMock.mockResolvedValue({ kind: "openFolder" });
+
+		const result = await startImport();
+
+		expect(requestGitInitMock).toHaveBeenCalledWith(repoPath, [child]);
+		expect(createMock).toHaveBeenCalledWith({
+			name: "octocat",
+			mode: { kind: "folder", path: repoPath },
+		});
+		expect(result).toEqual({ projectId: "created-octocat", repoPath });
+	});
+
+	it("does nothing when the user cancels the choice for a folder with repositories", async () => {
+		const child = `${repoPath}/app`;
+		findByPathMock.mockResolvedValue({
+			candidates: [],
+			cloudErrors: [],
+			needsGitInit: true,
+			childRepoPaths: [child],
 		});
 		requestGitInitMock.mockResolvedValue({ kind: "cancel" });
 		const onError = mock(() => undefined);
@@ -145,7 +169,7 @@ describe("importFolderFirst", () => {
 		const result = await startImport({ onError });
 
 		expect(result).toBeNull();
-		expect(requestGitInitMock).toHaveBeenCalledWith(repoPath, []);
+		expect(requestGitInitMock).toHaveBeenCalledWith(repoPath, [child]);
 		expect(createMock).not.toHaveBeenCalled();
 		expect(finalizeSetupMock).not.toHaveBeenCalled();
 		expect(onError).not.toHaveBeenCalled();

@@ -7888,9 +7888,6 @@ msgstr "Початковий промпт"
 msgid "Initialize git"
 msgstr "Ініціалізувати git"
 
-msgid "Initialize git here instead"
-msgstr "Натомість ініціалізувати git тут"
-
 msgid "Inline code"
 msgstr "Вбудований код"
 
@@ -10965,6 +10962,9 @@ msgstr "Відкрити панель «Зміни» в новій вкладц�
 
 msgid "Open the file to see all of it or edit it."
 msgstr "Відкрийте файл, щоб побачити його повністю або відредагувати."
+
+msgid "Open the folder itself instead"
+msgstr "Відкрити саму папку"
 
 msgid "Open the global command palette"
 msgstr "Відкрити глобальну палітру команд"

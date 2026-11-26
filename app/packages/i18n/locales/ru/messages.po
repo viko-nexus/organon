@@ -7894,9 +7894,6 @@ msgstr "Исходный запрос"
 msgid "Initialize git"
 msgstr "Инициализировать git"
 
-msgid "Initialize git here instead"
-msgstr "Вместо этого инициализировать git здесь"
-
 msgid "Inline code"
 msgstr "Код в строке"
 
@@ -10971,6 +10968,9 @@ msgstr "Открывает панель изменений в новой вкл�
 
 msgid "Open the file to see all of it or edit it."
 msgstr "Откройте файл, чтобы увидеть его целиком или отредактировать."
+
+msgid "Open the folder itself instead"
+msgstr "Открыть саму папку"
 
 msgid "Open the global command palette"
 msgstr "Открыть глобальную палитру команд"
