@@ -56,6 +56,7 @@ import {
 	createFromFolder,
 	createFromImportLocal,
 	createFromTemplate,
+	initializeProjectGit,
 } from "./handlers";
 import { listLiveLocalWorkspaces } from "./utils/create-local-workspace";
 import { findChildRepos } from "./utils/find-child-repos";
@@ -683,6 +684,11 @@ export const projectRouter = router({
 					});
 			}
 		}),
+
+	/** Turns a project opened as a plain folder into a git repository. */
+	initializeGit: machineOnlyProcedure
+		.input(z.object({ projectId: z.string().uuid() }))
+		.mutation(({ ctx, input }) => initializeProjectGit(ctx, input.projectId)),
 
 	setup: machineOnlyProcedure
 		.input(
