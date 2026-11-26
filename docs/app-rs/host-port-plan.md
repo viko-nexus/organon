@@ -1245,6 +1245,8 @@ Merged in [#156](https://github.com/viko-nexus/organon/pull/156).
 
 ### 3c, second part: commit
 
+Merged in [#157](https://github.com/viko-nexus/organon/pull/157).
+
 - **Ported** (`git_write::commit` in
   [git_write.rs](../../app-rs/crates/host/src/procedures/git_write.rs)): `git.commit` runs
   `gitCommitTask`'s steps: `add -A` when `stageAll` (default true), `diff --cached
