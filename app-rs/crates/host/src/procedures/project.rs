@@ -37,9 +37,9 @@ const COLUMNS: [(&str, &str); 19] = [
     ("deleted_by_user_id", "deletedByUserId"),
 ];
 
-type Row = Map<String, Value>;
+pub(super) type Row = Map<String, Value>;
 
-fn read_projects(
+pub(super) fn read_projects(
     conn: &Connection,
     filter: &str,
     params: &[&dyn rusqlite::ToSql],
@@ -63,11 +63,11 @@ fn read_projects(
     rows.collect()
 }
 
-fn text<'a>(row: &'a Row, key: &str) -> &'a str {
+pub(super) fn text<'a>(row: &'a Row, key: &str) -> &'a str {
     row.get(key).and_then(Value::as_str).unwrap_or_default()
 }
 
-fn field(row: &Row, key: &str) -> Value {
+pub(super) fn field(row: &Row, key: &str) -> Value {
     row.get(key).cloned().unwrap_or(Value::Null)
 }
 
@@ -82,7 +82,7 @@ fn display_name(row: &Row) -> String {
 }
 
 /// `a || b` for two numbers stored as integers.
-fn or_number(a: &Value, b: &Value) -> Value {
+pub(super) fn or_number(a: &Value, b: &Value) -> Value {
     match a.as_f64() {
         Some(x) if x != 0.0 && !x.is_nan() => a.clone(),
         _ => b.clone(),
@@ -213,9 +213,14 @@ fn sparse_checkout_paths(raw: Option<&Value>) -> Option<Vec<String>> {
 
 /// `normalizeEntry`'s `ok` case; `None` for an empty or unusable entry.
 fn normalize_entry(input: &str) -> Option<String> {
+    classify_entry(input).ok().flatten()
+}
+
+/// `normalizeEntry`: `Ok(Some)` for `ok`, `Ok(None)` for `empty`, `Err` for `invalid`.
+pub(super) fn classify_entry(input: &str) -> Result<Option<String>, ()> {
     let trimmed = js::trim(input).replace('\\', "/");
     if trimmed.is_empty() {
-        return None;
+        return Ok(None);
     }
     // `^(?:\.?\/)+`, then `\/+$`.
     let mut rest = trimmed.as_str();
@@ -230,13 +235,13 @@ fn normalize_entry(input: &str) -> Option<String> {
     }
     let stripped = rest.trim_end_matches('/');
     if stripped.is_empty() || stripped == "." {
-        return None;
+        return Ok(None);
     }
     let segments: Vec<&str> = stripped.split('/').collect();
     if segments.contains(&"..") || segments.iter().any(|s| s.starts_with('-')) {
-        return None;
+        return Err(());
     }
-    Some(stripped.to_owned())
+    Ok(Some(stripped.to_owned()))
 }
 
 pub async fn find_backfill_conflict(call: Call) -> Answer {

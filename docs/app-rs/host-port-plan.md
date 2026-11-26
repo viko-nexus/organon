@@ -1123,3 +1123,52 @@ Merged in [#154](https://github.com/viko-nexus/organon/pull/154).
     shell's environment (`getStrictShellEnvironment`), and the Rust host runs it with
     host-service's own, which `findByPath`'s `rev-parse` also uses. The porcelain output can
     differ only if the login shell sets `GIT_*` variables or puts another git first on `PATH`.
+
+### 3b: project settings
+
+Merged in [#155](https://github.com/viko-nexus/organon/pull/155).
+
+- **Ported** ([project_settings.rs](../../app-rs/crates/host/src/procedures/project_settings.rs)):
+  - `project.update`, `setIcon` and `setColor` write as `updateLocalProject` does: the column and
+    `updatedAt`, on a live project. They answer the project's snapshot (`toProjectSnapshot`, whose
+    name falls back to the folder name, then the id). Once the write has committed, the bridge
+    sends `project:changed` (`updated`), so the original broadcasts the same event it sends after
+    its own write. If the bridge cannot be reached, the write stands, the answer is the same, and
+    the front door logs the lost event.
+  - `setWorktreeBaseDir`, `setNamingInstructions`, `setSparseCheckoutPaths` and
+    `setBranchPrefix` write their column only. The original sends no event for them and does
+    not bump `updatedAt`, so neither does Rust.
+  - A missing or deleted project answers the original's `NOT_FOUND`, with its message
+    (`setBranchPrefix` names the project id). A relative worktree folder answers its
+    `BAD_REQUEST` before the project is looked up, as the original does.
+- **Goes to the original:**
+  - input zod refuses: an empty name, an icon that is not an image data URI or is over
+    256 KiB, a color that is not `#rrggbb`, naming instructions over 2000 characters, an
+    unknown branch prefix mode, a missing `mode`;
+  - sparse folders the original refuses (`..`, a leading `-`, more than 200);
+  - the three event writes when the front door has no bridge;
+  - calls without the secret.
+- **The harness:** `run-original-host.sh` takes `ORGANON_APP`, another build to record from.
+  The installed Organon predates the bridge (3-0 was merged, not installed), so its
+  `/front-door/bridge` answers 404 and the first replay missed the six `project:changed` events.
+  This wave records from a build in `release-next` that is not installed.
+- **Results:**
+  - [wave3b.calls.jsonl](../../app-rs/cases/wave3b.calls.jsonl) holds 36 calls, with
+    [wave3b.effects.json](../../app-rs/cases/wave3b.effects.json) comparing the `projects` rows and
+    the `/events` messages. Recorded from the `release-next` build: 36 of 36 against both hosts.
+    26 were answered in Rust and 10 forwarded as designed.
+  - This is the first live check of the bridge (3-0): each of the six event writes reached the
+    original, which broadcast the same `project:changed` as after its own write.
+  - Every wave, recorded fresh from the same build: 721 of 721 against the original and 721 of
+    721 against the front door.
+- **From the review** (one round), followed by 36 of 36 again:
+  - Fixed: lengths are counted in code points, as zod 4.6.6 counts them
+    (`$ZodCheckMaxLength` in the installed package's `zod/v4/core/checks.js`, lines 271-273;
+    not in this repository, so no link), not in UTF-16 units. 2000 emoji as naming instructions now write in
+    Rust instead of going to the original; a unit test covers it.
+  - Kept: when the bridge cannot be reached after the write committed (the original
+    restarting, say), the `project:changed` event is lost and the answer is still a success,
+    since the write stands. The desktop refetches `project.list` every 30 seconds as a
+    fallback ([useHostProjects.ts L31](https://github.com/viko-nexus/organon/blob/643bcd840/app/apps/desktop/src/renderer/hooks/host-projects/useHostProjects/useHostProjects.ts#L31),
+    used at L110), so the sidebar catches up without a reload. A queue that resends lost
+    messages can come with wave 4a, when the event bus itself moves.
