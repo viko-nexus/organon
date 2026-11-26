@@ -461,7 +461,8 @@ function ServerCard({ alias, onOpen }: { alias: string; onOpen: () => void }) {
 	const hostName = useServerHostName(alias);
 	// The card shows the space left on the fullest data disk (D-70).
 	const disk = reading ? watchedDisk(reading.disks) : null;
-	const available = t({ message: "Available" });
+	// The space left, in the words a technician reads on a dashboard.
+	const available = t({ message: "Disk free" });
 	return (
 		<button
 			type="button"

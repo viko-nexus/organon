@@ -5688,6 +5688,9 @@ msgstr "Disco {name} em {percent}% ({level})"
 msgid "Disk {name} back to {percent}%"
 msgstr "Disco {name} voltou a {percent}%"
 
+msgid "Disk free"
+msgstr "Disco livre"
+
 msgid "Disk version"
 msgstr "Versão no disco"
 

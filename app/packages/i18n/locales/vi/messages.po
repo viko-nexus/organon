@@ -5688,6 +5688,9 @@ msgstr "Ổ đĩa {name} ở mức {percent}% ({level})"
 msgid "Disk {name} back to {percent}%"
 msgstr "Ổ đĩa {name} đã về {percent}%"
 
+msgid "Disk free"
+msgstr "Ổ đĩa trống"
+
 msgid "Disk version"
 msgstr "Phiên bản trên đĩa"
 

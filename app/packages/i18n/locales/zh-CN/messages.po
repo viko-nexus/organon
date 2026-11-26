@@ -5688,6 +5688,9 @@ msgstr "磁盘 {name} 已达 {percent}%（{level}）"
 msgid "Disk {name} back to {percent}%"
 msgstr "磁盘 {name} 已回落到 {percent}%"
 
+msgid "Disk free"
+msgstr "磁盘可用"
+
 msgid "Disk version"
 msgstr "磁盘版本"
 
