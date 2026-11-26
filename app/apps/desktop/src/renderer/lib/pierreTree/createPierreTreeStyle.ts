@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { FOLDER_ICON_TREE_CSS } from "renderer/lib/fileIcons/folderIconTreeCss";
 
 /**
  * Pierre detects overflow in pure CSS: a hidden `word-break: break-all` copy of
@@ -41,6 +42,7 @@ export const PIERRE_TREE_UNSAFE_CSS = `
 		white-space: nowrap;
 	}
 	${MIDDLE_TRUNCATE_ZOOM_CSS}
+	${FOLDER_ICON_TREE_CSS}
 `;
 
 interface PierreTreeStyleOptions {

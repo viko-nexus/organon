@@ -1,10 +1,37 @@
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { generateManifest } from "material-icon-theme";
+import icons from "@iconify-json/vscode-icons/icons.json" with { type: "json" };
+import { FileExtensions1ToIcon } from "vscode-icons-js/dist/generated/FileExtensions1ToIcon";
+import { FileExtensions2ToIcon } from "vscode-icons-js/dist/generated/FileExtensions2ToIcon";
+import { FileNamesToIcon } from "vscode-icons-js/dist/generated/FileNamesToIcon";
+import { FolderNamesToIcon } from "vscode-icons-js/dist/generated/FolderNamesToIcon";
+import { LanguagesToIcon } from "vscode-icons-js/dist/generated/LanguagesToIcon";
+
+/**
+ * File and folder icons in the style of VS Code's vscode-icons extension
+ * (decision D-72). Mappings come from vscode-icons-js (MIT), the artwork from
+ * Iconify's vscode-icons set (vscode-icons by Roberto Huertas). Writes, under
+ * src/resources/public/file-icons:
+ * - one SVG per icon, for the <img> surfaces (tabs, search, the sidebar);
+ * - sprite.svg with every icon as a <symbol>, for the file tree;
+ * - manifest.json, the lookup tables.
+ */
 
 const ROOT = resolve(import.meta.dirname, "..");
 const OUT_DIR = resolve(ROOT, "src/resources/public/file-icons");
-const ICONS_SRC = resolve(ROOT, "node_modules/material-icon-theme/icons");
+
+interface IconifyIcon {
+	body: string;
+	width?: number;
+	height?: number;
+}
+
+interface IconifySet {
+	icons: Record<string, IconifyIcon>;
+	aliases?: Record<string, { parent: string; width?: number; height?: number }>;
+	width?: number;
+	height?: number;
+}
 
 interface CondensedManifest {
 	fileNames: Record<string, string>;
@@ -14,101 +41,123 @@ interface CondensedManifest {
 	defaultIcon: string;
 	defaultFolderIcon: string;
 	defaultFolderOpenIcon: string;
+	defaultRootFolderIcon: string;
+	defaultRootFolderOpenIcon: string;
+}
+
+const set = icons as unknown as IconifySet;
+
+/** "file_type_js.svg" → "file-type-js", Iconify's name for the same icon. */
+const toIconName = (file: string) =>
+	file.replace(/\.svg$/, "").replaceAll("_", "-");
+
+function resolveIcon(name: string): IconifyIcon | null {
+	const icon = set.icons[name];
+	if (icon) return icon;
+	const alias = set.aliases?.[name];
+	if (!alias) return null;
+	const parent = resolveIcon(alias.parent);
+	return parent ? { ...parent, ...pick(alias) } : null;
+}
+
+const pick = (value: { width?: number; height?: number }) => ({
+	...(value.width ? { width: value.width } : {}),
+	...(value.height ? { height: value.height } : {}),
+});
+
+function viewBoxOf(icon: IconifyIcon): string {
+	return `0 0 ${icon.width ?? set.width ?? 32} ${icon.height ?? set.height ?? 32}`;
+}
+
+/**
+ * The dark-theme icon: vscode-icons swaps in a `-light-` variant only on a
+ * light theme, and some of its tables name the light one.
+ */
+function darkVariant(name: string): string {
+	const dark = name.replace(/^(file|folder)-type-light-/, "$1-type-");
+	return dark !== name && resolveIcon(dark) ? dark : name;
+}
+
+/** Keeps only the entries whose icon exists in the artwork set. */
+function mapTable(table: Record<string, string>, lower: boolean) {
+	const out: Record<string, string> = {};
+	for (const [key, file] of Object.entries(table)) {
+		const name = darkVariant(toIconName(file));
+		if (!resolveIcon(name)) continue;
+		out[lower ? key.toLowerCase() : key] = name;
+	}
+	return out;
 }
 
 function run() {
-	const manifest = generateManifest({
-		activeIconPack: "react",
-		folders: { theme: "specific" },
-	});
-
-	// Collect all referenced icon names from the manifest
-	const referencedIcons = new Set<string>();
-
-	const addIcon = (name: string | undefined) => {
-		if (name) referencedIcons.add(name);
+	// vscode-icons-js falls back from an extension to its language table, which
+	// is keyed by extension too; an explicit extension entry wins.
+	const fileExtensions = {
+		...mapTable(LanguagesToIcon, true),
+		...mapTable(FileExtensions1ToIcon, true),
+		...mapTable(FileExtensions2ToIcon, true),
 	};
-
-	// Default icons
-	addIcon(manifest.file);
-	addIcon(manifest.folder);
-	addIcon(manifest.folderExpanded);
-	addIcon(manifest.rootFolder);
-	addIcon(manifest.rootFolderExpanded);
-
-	// File mappings
-	for (const icon of Object.values(manifest.fileNames ?? {})) addIcon(icon);
-	for (const icon of Object.values(manifest.fileExtensions ?? {}))
-		addIcon(icon);
-
-	// Language ID mappings (VS Code languageId → icon, not covered by extensions)
-	for (const icon of Object.values(manifest.languageIds ?? {})) addIcon(icon);
-
-	// Folder mappings
-	for (const icon of Object.values(manifest.folderNames ?? {})) addIcon(icon);
-	for (const icon of Object.values(manifest.folderNamesExpanded ?? {}))
-		addIcon(icon);
-	for (const icon of Object.values(manifest.rootFolderNames ?? {}))
-		addIcon(icon);
-	for (const icon of Object.values(manifest.rootFolderNamesExpanded ?? {}))
-		addIcon(icon);
-
-	// Build condensed manifest
-	const condensed: CondensedManifest = {
-		fileNames: manifest.fileNames ?? {},
-		fileExtensions: manifest.fileExtensions ?? {},
-		folderNames: manifest.folderNames ?? {},
-		folderNamesExpanded: manifest.folderNamesExpanded ?? {},
-		defaultIcon: manifest.file ?? "file",
-		defaultFolderIcon: manifest.folder ?? "folder",
-		defaultFolderOpenIcon: manifest.folderExpanded ?? "folder-open",
-	};
-
-	// material-icon-theme relies on VS Code's languageIds for base extensions.
-	// Since Electron has no languageId system, fold languageIds where the
-	// language name matches a common file extension so they resolve at runtime.
-	const languageIdExtensionMap: Record<string, string> = {
-		ts: "typescript",
-		js: "javascript",
-		php: "php",
-		tex: "tex",
-		m: "matlab",
-		diff: "diff",
-		patch: "diff",
-	};
-
-	for (const [ext, icon] of Object.entries(languageIdExtensionMap)) {
-		if (!condensed.fileExtensions[ext]) {
-			condensed.fileExtensions[ext] = icon;
-			referencedIcons.add(icon);
-		}
+	const folderNames = mapTable(FolderNamesToIcon, true);
+	const folderNamesExpanded: Record<string, string> = {};
+	for (const [folder, name] of Object.entries(folderNames)) {
+		const opened = `${name}-opened`;
+		if (resolveIcon(opened)) folderNamesExpanded[folder] = opened;
 	}
 
-	// Prepare output directory
-	if (existsSync(OUT_DIR)) {
-		rmSync(OUT_DIR, { recursive: true });
-	}
+	const manifest: CondensedManifest = {
+		fileNames: mapTable(FileNamesToIcon, false),
+		fileExtensions,
+		folderNames,
+		folderNamesExpanded,
+		defaultIcon: "default-file",
+		defaultFolderIcon: "default-folder",
+		defaultFolderOpenIcon: "default-folder-opened",
+		defaultRootFolderIcon: "default-root-folder",
+		defaultRootFolderOpenIcon: "default-root-folder-opened",
+	};
+
+	const referenced = new Set<string>([
+		manifest.defaultIcon,
+		manifest.defaultFolderIcon,
+		manifest.defaultFolderOpenIcon,
+		manifest.defaultRootFolderIcon,
+		manifest.defaultRootFolderOpenIcon,
+		...Object.values(manifest.fileNames),
+		...Object.values(manifest.fileExtensions),
+		...Object.values(manifest.folderNames),
+		...Object.values(manifest.folderNamesExpanded),
+	]);
+
+	if (existsSync(OUT_DIR)) rmSync(OUT_DIR, { recursive: true });
 	mkdirSync(OUT_DIR, { recursive: true });
 
-	// Copy only referenced SVGs
-	let copied = 0;
-	for (const iconName of referencedIcons) {
-		const srcPath = resolve(ICONS_SRC, `${iconName}.svg`);
-		const destPath = resolve(OUT_DIR, `${iconName}.svg`);
-		if (existsSync(srcPath)) {
-			cpSync(srcPath, destPath);
-			copied++;
-		}
+	const symbols: string[] = [];
+	let written = 0;
+	for (const name of [...referenced].sort()) {
+		const icon = resolveIcon(name);
+		if (!icon) continue;
+		const viewBox = viewBoxOf(icon);
+		writeFileSync(
+			resolve(OUT_DIR, `${name}.svg`),
+			`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="16" height="16">${icon.body}</svg>`,
+		);
+		symbols.push(
+			`<symbol id="vsi-${name}" viewBox="${viewBox}">${icon.body}</symbol>`,
+		);
+		written++;
 	}
 
-	// Write manifest JSON
+	writeFileSync(
+		resolve(OUT_DIR, "sprite.svg"),
+		`<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">${symbols.join("")}</svg>`,
+	);
 	writeFileSync(
 		resolve(OUT_DIR, "manifest.json"),
-		JSON.stringify(condensed, null, 2),
+		JSON.stringify(manifest, null, 2),
 	);
 
 	console.log(
-		`Generated file icons: ${copied} SVGs copied, ${Object.keys(condensed.fileNames).length} file names, ${Object.keys(condensed.fileExtensions).length} extensions, ${Object.keys(condensed.folderNames).length} folder names`,
+		`Generated vscode-icons: ${written} SVGs, ${Object.keys(manifest.fileNames).length} file names, ${Object.keys(manifest.fileExtensions).length} extensions, ${Object.keys(manifest.folderNames).length} folder names`,
 	);
 }
 

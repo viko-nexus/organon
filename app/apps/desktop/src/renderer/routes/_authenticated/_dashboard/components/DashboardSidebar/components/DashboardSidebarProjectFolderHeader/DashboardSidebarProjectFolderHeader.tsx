@@ -6,8 +6,12 @@ import {
 	LuPencil,
 	LuTrash2,
 } from "react-icons/lu";
+import { getFileIcon } from "renderer/lib/fileIcons";
 import { RenameInput } from "renderer/screens/main/components/WorkspaceSidebar/RenameInput";
 import { DashboardSidebarGroupHeader } from "../DashboardSidebarGroupHeader";
+
+const folderBaseName = (folderKey: string) =>
+	folderKey.slice(folderKey.lastIndexOf("/") + 1);
 
 interface DashboardSidebarProjectFolderHeaderProps {
 	folderKey: string;
@@ -65,7 +69,17 @@ export function DashboardSidebarProjectFolderHeader({
 						className="-ml-1 h-5 w-full min-w-0 border-none bg-transparent px-1 py-0 text-[13px] font-medium text-foreground outline-none"
 					/>
 				) : (
-					<span className="truncate">{label}</span>
+					<>
+						<img
+							src={
+								getFileIcon(folderBaseName(folderKey), true, !isCollapsed).src
+							}
+							alt=""
+							className="size-4 shrink-0"
+							draggable={false}
+						/>
+						<span className="truncate">{label}</span>
+					</>
 				)
 			}
 			actions={
