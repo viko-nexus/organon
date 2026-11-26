@@ -264,14 +264,14 @@ done
 for r in dirty detached; do
   git -C "$C3/$r" config user.name Fixture; git -C "$C3/$r" config user.email fixture@example.com
 done
-# A repository whose hooks run: pre-commit leaves a file, commit-msg refuses a message that
-# says "reject".
+# A repository whose hooks run: pre-commit leaves a file, commit-msg prints a line and refuses
+# a message that says "reject" (simple-git's error text is stdout, then stderr).
 fixgit init -q -b main "$C3/hooks"
 ( cd "$C3/hooks"
   git config user.name Fixture; git config user.email fixture@example.com
   printf 'base\n' > base.txt; fixgit add -A && fixgit commit -qm base
   printf '#!/bin/sh\necho pre-commit ran > hook-ran.txt\n' > .git/hooks/pre-commit
-  printf '#!/bin/sh\nif grep -q reject "$1"; then echo "commit-msg: refused" >&2; exit 1; fi\n' > .git/hooks/commit-msg
+  printf '#!/bin/sh\necho checking message\nif grep -q reject "$1"; then echo "commit-msg: refused" >&2; exit 1; fi\n' > .git/hooks/commit-msg
   chmod +x .git/hooks/pre-commit .git/hooks/commit-msg
   printf 'change\n' > change.txt )
 sqlite3 "$S/data/host.db" <<SQL

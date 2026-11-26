@@ -1273,3 +1273,23 @@ Merged in [#156](https://github.com/viko-nexus/organon/pull/156).
     whose `pre-commit` hook leaves a file, one whose `commit-msg` hook refuses it, and the
     refusals. 12 of 12 against both hosts, with the same commit hashes. 6 were answered in Rust
     and 6 forwarded as designed.
+- **From the review** (one round), followed by 12 of 12 again:
+  - Fixed: git never sees `HOST_SERVICE_SECRET`, `AUTH_TOKEN` or `BROWSER_BRIDGE_SECRET`.
+    host-service runs git with its login shell's environment (`createGitEnvResolver`), not its
+    own, so a repository's hooks cannot read them there; the Rust host now removes the three
+    from every git it starts (`git_binary::command`), reads included. The rest of the
+    environment still differs: the Rust host passes its own (the desktop's, built from the
+    user's shell), the original a fresh login-shell snapshot plus `GIT_ASKPASS` for a remote
+    with a token. Building git's environment as the original does is the first step of 3d,
+    which needs the credentials for `push` and `fetch` anyway.
+  - Fixed: a message holding a NUL goes to the original before anything runs; no argument can
+    carry it.
+  - Fixed: the fixture's `commit-msg` hook prints a line before refusing, so the error text
+    is checked as stdout, then stderr. That order is simple-git's (`Buffer.concat([...stdOut,
+    ...stdErr])` in its bundled `dist/index.cjs`), and the recording shows it:
+    `"checking message\ncommit-msg: refused\n"`.
+  - Kept, the original's own bug: a `git commit` that fails with nothing on stderr (a hook that
+    exits 1 silently) is a success for simple-git, so both hosts answer success with the
+    previous `HEAD`. Fixing it changes both hosts.
+  - Kept: when the host-worker bundle is missing, the original runs the task inline, adds
+    ` (inline)` to the timeout text and lets git run on. Released builds carry the bundle.

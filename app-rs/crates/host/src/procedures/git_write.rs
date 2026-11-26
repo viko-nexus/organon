@@ -331,7 +331,7 @@ const COMMIT_TIMED_OUT: &str = "[host-worker] Task \"git/commit\" timed out afte
 /// `message: z.string().trim().min(1)`, `stageAll: z.boolean().default(true)`.
 fn commit_input(input: &Map<String, Value>) -> Option<(String, bool)> {
     let message = crate::js::trim(input.get("message")?.as_str()?);
-    if message.is_empty() {
+    if message.is_empty() || message.contains('\0') {
         return None;
     }
     let stage_all = match input.get("stageAll") {
@@ -579,6 +579,8 @@ mod tests {
         assert_eq!(read(json!({ "message": " \t " })), None);
         assert_eq!(read(json!({ "message": "m", "stageAll": null })), None);
         assert_eq!(read(json!({ "stageAll": true })), None);
+        // No argument can carry it: the spawn fails, in its own words, after `add -A`.
+        assert_eq!(read(json!({ "message": "a\u{0}b" })), None);
     }
 
     #[tokio::test]
