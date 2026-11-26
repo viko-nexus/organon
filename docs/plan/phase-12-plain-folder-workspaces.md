@@ -66,7 +66,7 @@ Every place that forces git today, checked in the code on 2026-11-26:
    - writes the branch back after "Initialize git", which also adopts a folder given `git init`
      outside Organon, so the branch shows and AI rename works again.
 
-   Done 2026-11-26, PR link below:
+   Done 2026-11-26 in [#146](https://github.com/viko-nexus/organon/pull/146):
    - "Open Chat" calls `project.create` in `folder` mode;
    - the sidebar shows Files and, in place of Changes, an "Initialize git" panel;
    - Review is hidden, and git status is not read;
