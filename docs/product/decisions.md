@@ -1493,3 +1493,24 @@ provider (2026-11-26). The running-agents count it also asked about already exis
   Claude Code's CLI has its own suggestion.
 - The CLI runner the workspace naming used is now shared (`headless-agent.ts`), unchanged in
   behaviour.
+
+## D-72 · 2026-11-26 · File, folder and project icons follow VS Code's vscode-icons
+
+The owner asked for the icons in the projects sidebar and the file tree to look like VS Code with
+the vscode-icons extension (2026-11-26). Chosen by the owner: both the sidebar and the file tree,
+and a project drawn as a folder.
+
+- **Source.** Mappings from `vscode-icons-js` 11.6.1 (MIT, last published 2023), artwork from
+  Iconify's `@iconify-json/vscode-icons` 1.2.100 (set version 13.0.0, Nov 2026). They replace
+  `material-icon-theme`. `generate-file-icons.ts` writes one SVG per icon, a `sprite.svg` for the
+  tree and the lookup manifest: 803 icons, 666 file names, 788 extensions, 370 folder names. The
+  dark-theme variant is used where the tables name a light one.
+- **Licence.** Iconify lists the set as MIT, pointing at vscode-icons' licence. The vscode-icons
+  README is reported (search summary, not read first-hand) to put the icon artwork under CC BY-SA.
+  Organon is private; if it is ever distributed (phase 11), credit vscode-icons and check this.
+- **File tree.** Every file name and extension the manifest knows now uses vscode-icons over
+  Pierre's own icons. Pierre draws only a chevron for a folder, so CSS adds the folder icon after
+  it (open when expanded, typed by name such as `src`), and moves file icons one column right so
+  names line up as in VS Code.
+- **Sidebar.** Folder rows show a folder icon (open when expanded). A project shows VS Code's
+  workspace-root folder icon instead of the GitHub avatar; a custom project icon still wins.

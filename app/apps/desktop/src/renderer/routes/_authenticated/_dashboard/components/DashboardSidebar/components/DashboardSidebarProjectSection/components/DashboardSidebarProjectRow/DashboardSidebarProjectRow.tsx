@@ -3,8 +3,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { type ComponentPropsWithoutRef, forwardRef } from "react";
 import { HiChevronRight, HiMiniPlus } from "react-icons/hi2";
+import { getProjectFolderIcon } from "renderer/lib/fileIcons";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
 import { RenameInput } from "renderer/screens/main/components/WorkspaceSidebar/RenameInput";
+
+/** The avatar shown when a project has no icon of its own. */
+const isGithubAvatar = (url: string) => url.startsWith("https://github.com/");
 
 interface DashboardSidebarProjectRowProps
 	extends ComponentPropsWithoutRef<"div"> {
@@ -97,12 +101,23 @@ export const DashboardSidebarProjectRow = forwardRef<
 						}
 						className="flex size-4 shrink-0 items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 					>
-						<ProjectThumbnail
-							projectName={projectName}
-							iconUrl={iconUrl}
-							color={projectColor}
-							className="size-4 group-hover:hidden"
-						/>
+						{iconUrl && !isGithubAvatar(iconUrl) ? (
+							<ProjectThumbnail
+								projectName={projectName}
+								iconUrl={iconUrl}
+								color={projectColor}
+								className="size-4 group-hover:hidden"
+							/>
+						) : (
+							// A project is a folder, drawn as VS Code draws a
+							// workspace root (D-72); a custom icon still wins.
+							<img
+								src={getProjectFolderIcon(!isCollapsed).src}
+								alt=""
+								className="size-4 group-hover:hidden"
+								draggable={false}
+							/>
+						)}
 						<HiChevronRight
 							className={cn(
 								"hidden size-4 text-muted-foreground transition-transform group-hover:block",

@@ -1,8 +1,8 @@
 import rawManifest from "resources/public/file-icons/manifest.json";
 
 /**
- * Shape of `resources/public/file-icons/manifest.json` — the Material-icon-theme
- * mapping we ship alongside the renderer. `defaultIcon` / `defaultFolder*` are
+ * Shape of `resources/public/file-icons/manifest.json` — the vscode-icons
+ * mapping we ship alongside the renderer (D-72). `defaultIcon` / `defaultFolder*` are
  * the catch-all icons used whenever a file/folder name or extension isn't
  * recognized, so every entity gets *some* icon.
  */
@@ -14,6 +14,9 @@ interface FileIconManifest {
 	defaultIcon: string;
 	defaultFolderIcon: string;
 	defaultFolderOpenIcon: string;
+	/** A project's own folder, as VS Code draws a workspace root. */
+	defaultRootFolderIcon: string;
+	defaultRootFolderOpenIcon: string;
 }
 
 export const fileIconManifest = rawManifest as FileIconManifest;

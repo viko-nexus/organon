@@ -5,8 +5,19 @@ interface FileIconResult {
 	src: string;
 }
 
+/** A project's own folder, drawn like VS Code's workspace root. */
+export function getProjectFolderIcon(isOpen: boolean): FileIconResult {
+	return {
+		src: resolveFileIconAssetUrl(
+			isOpen
+				? manifest.defaultRootFolderOpenIcon
+				: manifest.defaultRootFolderIcon,
+		),
+	};
+}
+
 /**
- * Resolve the asset URL for a file/folder's icon from the Material-icon
+ * Resolve the asset URL for a file/folder's icon from the vscode-icons
  * manifest. Always returns a result — when nothing matches, falls back to
  * `manifest.defaultIcon` (files) or `manifest.defaultFolder*Icon` (folders).
  */

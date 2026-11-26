@@ -1,3 +1,4 @@
 export { FileIcon } from "./FileIcon";
-export { getFileIcon } from "./getFileIcon";
+export { FOLDER_ICON_TREE_CSS } from "./folderIconTreeCss";
+export { getFileIcon, getProjectFolderIcon } from "./getFileIcon";
 export { useFallthroughIcons } from "./useFallthroughIcons";
