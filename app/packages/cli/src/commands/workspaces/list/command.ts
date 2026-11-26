@@ -105,7 +105,7 @@ export default command({
 				(workspace) =>
 					!search ||
 					workspace.name.toLowerCase().includes(search) ||
-					workspace.branch.toLowerCase().includes(search),
+					(workspace.branch ?? "").toLowerCase().includes(search),
 			)
 			.filter(
 				(workspace) =>

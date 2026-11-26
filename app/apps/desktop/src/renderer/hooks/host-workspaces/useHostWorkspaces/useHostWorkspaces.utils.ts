@@ -14,10 +14,12 @@ import { get as idbGet, set as idbSet } from "idb-keyval";
  */
 export type HostShapedWorkspace = Omit<
 	SelectV2Workspace,
-	"projectId" | "type"
+	"projectId" | "type" | "branch"
 > & {
 	/** Null for project-less "session" workspaces. */
 	projectId: string | null;
+	/** Null for a workspace on a folder without git. */
+	branch: string | null;
 	type: "local" | "worktree" | "session";
 	/**
 	 * Normalized, sorted tag set. Optional because a row served by an older

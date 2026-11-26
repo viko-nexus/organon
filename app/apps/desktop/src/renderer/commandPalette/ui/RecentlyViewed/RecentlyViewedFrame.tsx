@@ -149,7 +149,7 @@ function WorkspaceRow({
 	workspaceData,
 	onSelect,
 }: RowProps & {
-	workspaceData: { id: string; projectName: string; branch: string }[];
+	workspaceData: { id: string; projectName: string; branch: string | null }[];
 }) {
 	const { i18n } = useLingui();
 	const ws = workspaceData.find((w) => w.id === entry.entityId);

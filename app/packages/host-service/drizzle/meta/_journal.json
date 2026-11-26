@@ -302,6 +302,13 @@
       "when": 1795257350702,
       "tag": "0042_add_claude_instructions",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "6",
+      "when": 1795695587206,
+      "tag": "0043_workspace_branch_nullable",
+      "breakpoints": true
     }
   ]
 }

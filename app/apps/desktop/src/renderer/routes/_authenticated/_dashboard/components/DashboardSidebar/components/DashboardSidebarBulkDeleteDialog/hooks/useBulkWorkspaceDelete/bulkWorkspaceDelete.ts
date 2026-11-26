@@ -67,7 +67,7 @@ export async function executeBulkWorkspaceDeleteTargets<
 }
 
 export function buildBulkWorkspaceInspectionSummary(
-	workspaces: readonly { id: string; name: string; branch: string }[],
+	workspaces: readonly { id: string; name: string; branch: string | null }[],
 	inspections: ReadonlyMap<string, BulkWorkspaceInspectionState>,
 ) {
 	let loadingCount = 0;
@@ -81,7 +81,7 @@ export function buildBulkWorkspaceInspectionSummary(
 	let unpushedCount = 0;
 
 	const items = workspaces.map((workspace): BulkWorkspaceInspectionItem => {
-		const workspaceName = workspace.name || workspace.branch;
+		const workspaceName = workspace.name || (workspace.branch ?? "");
 		const inspection = inspections.get(workspace.id);
 		if (!inspection || inspection.status === "loading") {
 			loadingCount += 1;

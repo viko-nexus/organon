@@ -7,7 +7,7 @@ import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-inten
 interface WorkspaceMissingWorktreeStateProps {
 	workspaceId: string;
 	workspaceName: string;
-	branch: string;
+	branch: string | null;
 	worktreePath?: string;
 	/** The folder is there, but the repository it was made from is gone. */
 	repositoryMissing?: boolean;
@@ -24,7 +24,7 @@ export function WorkspaceMissingWorktreeState({
 	onRefresh,
 	isRefreshing = false,
 }: WorkspaceMissingWorktreeStateProps) {
-	const displayName = workspaceName || branch;
+	const displayName = workspaceName || (branch ?? "");
 
 	return (
 		<div className="flex h-full w-full items-center justify-center p-6">

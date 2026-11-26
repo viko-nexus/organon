@@ -40,7 +40,12 @@ export async function runArchivedWorkspaceReconcile(
 			.map((row) => row.worktreePath),
 	);
 
-	const stranded = selectStranded(archived, livePaths, existsSync);
+	// A workspace without git shares its project folder: it has no worktree
+	// whose delete could have been interrupted.
+	const withBranch = archived.filter(
+		(row): row is typeof row & { branch: string } => row.branch !== null,
+	);
+	const stranded = selectStranded(withBranch, livePaths, existsSync);
 
 	let resumed = 0;
 	for (const row of stranded) {

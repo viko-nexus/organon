@@ -59,7 +59,7 @@ export function useForkChat(_workspaceId: string): {
 						// Branches from this workspace, so the conversation's committed
 						// work is already there. Uncommitted work is not, which is what
 						// the handoff prompt tells the agent to check for.
-						baseBranch: workspace.branch,
+						baseBranch: workspace.branch ?? undefined,
 					},
 				});
 				const outcome = await completed;

@@ -156,6 +156,7 @@ export const V2WorkspaceRow = memo(function V2WorkspaceRow({
 				})
 			: null,
 		workspace.type !== "session" &&
+		workspace.branch !== null &&
 		workspace.branch.toLowerCase() !== workspace.name.toLowerCase()
 			? t({
 					message: `Branch: ${workspace.branch}`,
@@ -285,9 +286,10 @@ export const V2WorkspaceRow = memo(function V2WorkspaceRow({
 						{workspace.type === "local" ? (
 							<span className="min-w-0 shrink truncate text-xs text-muted-foreground">
 								<Trans>Main folder</Trans>
-								{` · ${workspace.branch}`}
+								{workspace.branch !== null && ` · ${workspace.branch}`}
 							</span>
 						) : workspace.type === "worktree" &&
+							workspace.branch !== null &&
 							workspace.branch.toLowerCase() !==
 								workspace.name.toLowerCase() ? (
 							<span className="min-w-0 shrink truncate text-xs text-muted-foreground">

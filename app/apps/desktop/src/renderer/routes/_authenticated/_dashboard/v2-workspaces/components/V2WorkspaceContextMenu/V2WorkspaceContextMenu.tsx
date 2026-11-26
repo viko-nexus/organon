@@ -187,6 +187,7 @@ export function V2WorkspaceContextMenu({
 	]);
 
 	const handleCopyBranchName = useCallback(async () => {
+		if (workspace.branch === null) return;
 		try {
 			await copyToClipboard(workspace.branch);
 			toast.success(

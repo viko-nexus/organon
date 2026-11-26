@@ -60,7 +60,10 @@ import {
 	REVIEW_THREADS_QUERY,
 } from "./utils/graphql";
 import { replyToReviewComment } from "./utils/reply-to-review-comment";
-import { resolveWorktreePath } from "./utils/resolve-worktree";
+import {
+	resolveGitWorktreePath,
+	type resolveWorktreePath,
+} from "./utils/resolve-worktree";
 import { attachSpawnFailureDiagnostics } from "./utils/spawn-failure-diagnostics";
 
 // Front-door cap for commit-file diffs. Statuses are admitted by
@@ -177,7 +180,7 @@ function runStatusSnapshot(
 		requestKey,
 		priority: input.priority,
 		run: async () => {
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
 			const workerPool = getHostWorkerPool();
 
@@ -294,7 +297,7 @@ export const gitRouter = router({
 	listBranches: queryProcedure
 		.input(z.object({ workspaceId: z.string() }))
 		.query(async ({ ctx, input }) => {
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
 
 			// `%(HEAD)` emits "*" for the checked-out branch, " " otherwise.
@@ -412,7 +415,7 @@ export const gitRouter = router({
 			}),
 		)
 		.query(async ({ ctx, input }) => {
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
 
 			const base = await resolveBaseComparison(git, input.baseBranch);
@@ -453,7 +456,7 @@ export const gitRouter = router({
 			}),
 		)
 		.query(async ({ ctx, input }) => {
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
 			const dedupeKey = `${input.workspaceId}:commit-files:${input.fromHash ?? ""}:${input.commitHash}`;
 			const files = await runCommitFilesDeduped(dedupeKey, () =>
@@ -479,7 +482,7 @@ export const gitRouter = router({
 	getBaseBranch: queryProcedure
 		.input(z.object({ workspaceId: z.string() }))
 		.query(async ({ ctx, input }) => {
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
 			const currentBranch = (
 				await git.revparse(["--abbrev-ref", "HEAD"]).catch(() => "")
@@ -503,7 +506,7 @@ export const gitRouter = router({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
 			const currentBranch = (
 				await git.revparse(["--abbrev-ref", "HEAD"]).catch(() => "")
@@ -540,7 +543,7 @@ export const gitRouter = router({
 		)
 		.mutation(async ({ ctx, input }) => {
 			await cancelAndWaitWorkspaceTitleCommit(ctx.db, input.workspaceId);
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
 			// Background naming may have renamed the branch after the caller
 			// read it. Only then does the caller's name no longer exist, and
@@ -588,7 +591,7 @@ export const gitRouter = router({
 		.input(z.object({ workspaceId: z.string(), branch: branchName }))
 		.mutation(async ({ ctx, input }) => {
 			await cancelAndWaitWorkspaceTitleCommit(ctx.db, input.workspaceId);
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
 			const result = await getHostWorkerPool()
 				.run(
@@ -625,7 +628,7 @@ export const gitRouter = router({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
 			const result = await getHostWorkerPool()
 				.run(
@@ -655,7 +658,7 @@ export const gitRouter = router({
 		)
 		.mutation(async ({ ctx, input }) => {
 			assertSafeRelativePath(input.filePath);
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
 			const status = await git.status();
 			const isUntracked = status.not_added.includes(input.filePath);
@@ -671,7 +674,7 @@ export const gitRouter = router({
 	discardAllUnstaged: protectedProcedure
 		.input(z.object({ workspaceId: z.string() }))
 		.mutation(async ({ ctx, input }) => {
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
 			await git.raw(["checkout", "--", "."]);
 			await git.raw(["clean", "-fd"]);
@@ -682,7 +685,7 @@ export const gitRouter = router({
 	discardAllStaged: protectedProcedure
 		.input(z.object({ workspaceId: z.string() }))
 		.mutation(async ({ ctx, input }) => {
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
 			const status = await git.status();
 
@@ -736,7 +739,7 @@ export const gitRouter = router({
 		.input(stagingTargetInput)
 		.mutation(async ({ ctx, input }) => {
 			const paths = resolveStagingTargetPaths(input);
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
 			const result = await getHostWorkerPool().run(gitStagePathsTask, {
 				worktreePath,
@@ -752,7 +755,7 @@ export const gitRouter = router({
 		.input(stagingTargetInput)
 		.mutation(async ({ ctx, input }) => {
 			const paths = resolveStagingTargetPaths(input);
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
 			const result = await getHostWorkerPool().run(gitStagePathsTask, {
 				worktreePath,
@@ -767,7 +770,7 @@ export const gitRouter = router({
 	stageAll: protectedProcedure
 		.input(z.object({ workspaceId: z.string() }))
 		.mutation(async ({ ctx, input }) => {
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
 			await git.raw(["add", "-A"]);
 			invalidateStatus(input.workspaceId);
@@ -777,7 +780,7 @@ export const gitRouter = router({
 	unstageAll: protectedProcedure
 		.input(z.object({ workspaceId: z.string() }))
 		.mutation(async ({ ctx, input }) => {
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
 			await git.raw(["reset", "HEAD"]);
 			invalidateStatus(input.workspaceId);
@@ -795,7 +798,7 @@ export const gitRouter = router({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
 			const result = await getHostWorkerPool().run(
 				gitCommitTask,
@@ -821,7 +824,7 @@ export const gitRouter = router({
 		.meta({ timeoutMs: 120_000 })
 		.input(z.object({ workspaceId: z.string() }))
 		.mutation(async ({ ctx, input }) => {
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			// The linked PR lookup stays on-loop (sync db reads); the git work
 			// itself — upstream resolution and the push — runs in the pool.
 			const workspace = ctx.db.query.workspaces
@@ -869,7 +872,7 @@ export const gitRouter = router({
 		.input(getDiffInputShape)
 		.query(async ({ ctx, input }) => {
 			assertSafeRelativePath(input.path);
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
 			const refs = await resolveDiffCategoryRefs(git, input.category, input);
 			return loadFileDiffContent(
@@ -908,7 +911,7 @@ export const gitRouter = router({
 						"The unstaged new side is the working tree, not a git object",
 				});
 			}
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
 			return getHostWorkerPool().run(
 				gitDiffSideBlobTask,
@@ -947,7 +950,7 @@ export const gitRouter = router({
 		)
 		.query(async ({ ctx, input }) => {
 			for (const path of input.paths) assertSafeRelativePath(path);
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
 			// Ref resolution and every file's `git show` pair run inside the
 			// worker task, off the host-service event loop — see
@@ -988,7 +991,7 @@ export const gitRouter = router({
 			for (const path of input.paths ?? []) assertSafeRelativePath(path);
 			for (const path of input.untrackedPaths ?? [])
 				assertSafeRelativePath(path);
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
 			return getHostWorkerPool()
 				.run(
@@ -1022,7 +1025,7 @@ export const gitRouter = router({
 		.meta({ timeoutMs: 30_000 })
 		.input(z.object({ workspaceId: z.string() }))
 		.query(async ({ ctx, input }) => {
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const worktreePath = resolveGitWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
 
 			const currentBranch = (

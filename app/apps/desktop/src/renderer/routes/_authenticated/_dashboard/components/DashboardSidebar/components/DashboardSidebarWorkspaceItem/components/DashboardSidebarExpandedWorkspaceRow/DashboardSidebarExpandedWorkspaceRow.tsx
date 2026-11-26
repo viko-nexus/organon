@@ -307,7 +307,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 						) : (
 							<div className="flex min-w-0 items-center">
 								<WorkspaceNameMarquee
-									name={name || branch}
+									name={name || (branch ?? "")}
 									prefix={
 										pinnedContext
 											? (pinnedContext.projectName ??

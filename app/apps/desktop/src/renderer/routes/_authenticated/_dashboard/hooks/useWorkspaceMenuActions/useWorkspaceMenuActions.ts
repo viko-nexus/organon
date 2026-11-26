@@ -22,7 +22,7 @@ interface UseWorkspaceMenuActionsOptions {
 	/** Listed from the cloud, with no placement row to hide. */
 	isCloudWorkspace: boolean;
 	workspaceName: string;
-	branch: string;
+	branch: string | null;
 	isUnread: boolean;
 	/** Marks every terminal and the workspace report as seen. */
 	markTerminalsSeen: () => void;
@@ -60,7 +60,7 @@ export function useWorkspaceMenuActions({
 	const requestDelete = () => {
 		useDeleteWorkspaceIntent.getState().request({
 			workspaceId,
-			workspaceName: workspaceName || branch,
+			workspaceName: workspaceName || (branch ?? ""),
 		});
 	};
 

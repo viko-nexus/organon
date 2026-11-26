@@ -96,7 +96,8 @@ export interface WorkspaceSnapshot {
 	/** Null for project-less "session" workspaces. */
 	projectId: string | null;
 	name: string;
-	branch: string;
+	/** Null for a workspace on a folder without git. */
+	branch: string | null;
 	type: "local" | "worktree" | "session";
 	worktreePath: string;
 	taskId: string | null;

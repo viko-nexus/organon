@@ -218,6 +218,31 @@ describe("project.create folder mode", () => {
 		await expect(open(join(root, "missing"))).rejects.toThrow();
 	});
 
+	it("gives a plain folder a local workspace with no branch", async () => {
+		const db = createTestDb();
+		const ctx = createTestContext(db, createRecordingApiStub().api);
+		const folder = mkdtempSync(join(tmpdir(), "plain-workspace-test-"));
+		tempRepoDirs.push(folder);
+
+		const caller = createCallerFactory(projectRouter)(ctx);
+		const project = await caller.create({
+			name: "Notes",
+			mode: { kind: "folder", path: folder },
+		});
+		const workspace = await createLocalWorkspace(ctx, {
+			projectId: project.projectId,
+			repoPath: project.repoPath,
+			name: "local",
+		});
+
+		expect(workspace).toMatchObject({
+			type: "local",
+			branch: null,
+			worktreePath: project.repoPath,
+		});
+		expect(existsSync(join(folder, ".git"))).toBe(false);
+	});
+
 	it("adopts a git repository as an import does", async () => {
 		const ctx = createTestContext(createTestDb(), createRecordingApiStub().api);
 		const root = await createTempGitRepo();

@@ -589,6 +589,7 @@ async function recreateArchivedCheckout(
 	const repoPath = requireProjectRepoPath(project);
 	if (
 		row.type === "local" ||
+		row.branch === null ||
 		normalizeWorktreePath(row.worktreePath) === normalizeWorktreePath(repoPath)
 	) {
 		return false;
@@ -784,7 +785,6 @@ export const workspacesRouter = router({
 				} finally {
 					releaseCreateLock();
 				}
-				resolvedBranch = row.branch;
 				worktreePath = repoPath;
 				workspaceRow = toCloudShape(row, ctx.organizationId);
 				if (!alreadyExists)
@@ -793,7 +793,7 @@ export const workspacesRouter = router({
 							workspaceId: row.id,
 							organizationId: ctx.organizationId,
 							projectId: input.projectId,
-							branch: row.branch,
+							branch: row.branch ?? "",
 							// The cloud's activation event predates local workspaces;
 							// "main" is its name for a workspace on the checkout.
 							type: "main",
@@ -1563,31 +1563,34 @@ export const workspacesRouter = router({
 				});
 			}
 			const repoPath = project.repoPath ?? "";
-			const branchPrefix = repoPath
-				? await resolveProjectBranchPrefix({
-						ctx,
-						project,
-						getAuthorName: createOffLoopAuthorNameGetter(repoPath),
-						existingBranches: await listBranchNames(ctx, repoPath),
-					}).catch((err) => {
-						console.warn(
-							"[workspaces.aiRename] branch prefix resolution failed",
-							err,
-						);
-						return undefined;
-					})
-				: undefined;
+			// A workspace on a folder without git has no branch to rename.
+			const hasBranch = local.branch !== null;
+			const branchPrefix =
+				repoPath && hasBranch
+					? await resolveProjectBranchPrefix({
+							ctx,
+							project,
+							getAuthorName: createOffLoopAuthorNameGetter(repoPath),
+							existingBranches: await listBranchNames(ctx, repoPath),
+						}).catch((err) => {
+							console.warn(
+								"[workspaces.aiRename] branch prefix resolution failed",
+								err,
+							);
+							return undefined;
+						})
+					: undefined;
 			void applyAiWorkspaceRename({
 				ctx,
 				workspaceId: input.workspaceId,
 				repoPath,
 				worktreePath: local.worktreePath,
-				oldBranchName: local.branch,
-				oldWorkspaceName: local.name || local.branch,
+				oldBranchName: local.branch ?? "",
+				oldWorkspaceName: local.name || (local.branch ?? ""),
 				prompt: input.prompt,
 				namingInstructions: project.namingInstructions,
 				renameTitle: true,
-				renameBranch: true,
+				renameBranch: hasBranch,
 				branchPrefix,
 			}).catch((err) => {
 				console.warn("[workspaces.aiRename] failed", err);

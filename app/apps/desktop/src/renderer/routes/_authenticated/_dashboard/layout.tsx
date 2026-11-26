@@ -138,7 +138,8 @@ function DashboardLayout() {
 			if (currentWorkspaceId && currentWorkspace) {
 				useDeleteWorkspaceIntent.getState().request({
 					workspaceId: currentWorkspaceId,
-					workspaceName: currentWorkspace.name || currentWorkspace.branch,
+					workspaceName:
+						currentWorkspace.name || (currentWorkspace.branch ?? ""),
 				});
 			}
 		},

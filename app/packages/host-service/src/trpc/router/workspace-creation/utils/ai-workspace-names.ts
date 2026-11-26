@@ -440,7 +440,7 @@ export async function applyAiWorkspaceRename(
  */
 export async function applyGeneratedWorkspaceNames(
 	args: ApplyGeneratedNamesArgs & { names: GeneratedWorkspaceNames },
-): Promise<{ name: string; branch: string } | null> {
+): Promise<{ name: string; branch: string | null } | null> {
 	const {
 		ctx,
 		workspaceId,

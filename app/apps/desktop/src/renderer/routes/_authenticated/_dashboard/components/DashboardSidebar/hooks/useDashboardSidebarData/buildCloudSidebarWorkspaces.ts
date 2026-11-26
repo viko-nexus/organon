@@ -17,7 +17,7 @@ import type {
 export interface CloudSidebarWorkspaceInput {
 	id: string;
 	name: string;
-	branch: string;
+	branch: string | null;
 	createdAt: Date;
 	updatedAt: Date;
 	agentStatusAt: Date | null;
@@ -84,7 +84,7 @@ export interface BuildCloudSidebarWorkspacesParams {
 	/** Primary repo (`owner/name`) per cloud workspace id. */
 	repoFullNameById: ReadonlyMap<string, string>;
 	/** Live branch per cloud workspace id, for the ones whose sandbox is a host. */
-	branchById: ReadonlyMap<string, string>;
+	branchById: ReadonlyMap<string, string | null>;
 	/** Per cloud workspace id, the one to show first. */
 	pullRequestsById: ReadonlyMap<
 		string,

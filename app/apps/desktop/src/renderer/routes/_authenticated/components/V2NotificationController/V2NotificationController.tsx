@@ -24,7 +24,7 @@ interface WorkspaceHostRow {
 	type: "local" | "worktree" | "session";
 	name: string;
 	projectName?: string;
-	branch: string;
+	branch: string | null;
 }
 
 interface HostNotificationSubscriberGroup {

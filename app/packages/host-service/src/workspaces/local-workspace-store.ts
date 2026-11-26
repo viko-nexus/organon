@@ -101,7 +101,8 @@ export interface CloudShapedWorkspace {
 	projectId: string | null;
 	hostId: string;
 	name: string;
-	branch: string;
+	/** Null for a workspace on a folder without git. */
+	branch: string | null;
 	type: "local" | "worktree" | "session";
 	createdByUserId: string | null;
 	taskId: string | null;
@@ -116,7 +117,7 @@ export function toWorkspaceSnapshot(
 	return {
 		id: row.id,
 		projectId: row.projectId,
-		name: row.name || row.branch,
+		name: row.name || (row.branch ?? ""),
 		branch: row.branch,
 		type: row.type,
 		worktreePath: row.worktreePath,
@@ -218,7 +219,7 @@ export function toCloudShape(
 		hostId: getHostId(),
 		// Rows that predate local ownership have an empty name until the
 		// backfill sweep fills it; branch is the honest fallback.
-		name: row.name || row.branch,
+		name: row.name || (row.branch ?? ""),
 		branch: row.branch,
 		type: row.type,
 		createdByUserId: row.createdByUserId,
@@ -240,7 +241,8 @@ export interface InsertLocalWorkspaceValues {
 	/** Null for project-less "session" workspaces. */
 	projectId: string | null;
 	worktreePath: string;
-	branch: string;
+	/** Null for a workspace on a folder without git. */
+	branch: string | null;
 	name: string;
 	type?: "local" | "worktree" | "session";
 	taskId?: string | null;

@@ -388,7 +388,10 @@ async function migrateWorkspaces(
 		v1Workspaces: pendingWorkspaces,
 		v1WorktreesById,
 		v2ProjectIdByV1ProjectId,
-		hostWorkspaces,
+		// v1 had no folders without git, so only a workspace with a branch can match.
+		hostWorkspaces: hostWorkspaces.filter(
+			(w): w is typeof w & { branch: string } => w.branch !== null,
+		),
 		onDiskBranchesByV2ProjectId,
 		mainBranchByV2ProjectId,
 		onDiskWorktreeByRealPath,
@@ -488,7 +491,10 @@ async function migrateWorkspaces(
 			const result = await adoptV1Workspace(deps.hostClient, entry);
 			adoptedByKey.set(key, result.workspace.id);
 			adoptedByKey.set(
-				hostWorkspaceKey(entry.v2ProjectId, result.workspace.branch),
+				hostWorkspaceKey(
+					entry.v2ProjectId,
+					result.workspace.branch ?? entry.branch,
+				),
 				result.workspace.id,
 			);
 			summary.migrated++;
