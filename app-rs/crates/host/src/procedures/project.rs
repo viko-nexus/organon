@@ -395,6 +395,200 @@ fn read_impact(conn: &Connection, project_id: &str) -> rusqlite::Result<Vec<Valu
         .collect())
 }
 
+/// `git rev-parse --show-toplevel` in `path` (`readGitToplevel`): `Ok(None)` when git says
+/// it is not a repository, `Err` when git could not be run.
+async fn git_toplevel(path: &str) -> Result<Option<String>, ()> {
+    let output = crate::git_binary::command()
+        .args(["rev-parse", "--show-toplevel"])
+        .current_dir(path)
+        .env("LC_ALL", "C")
+        .env("GIT_OPTIONAL_LOCKS", "0")
+        .kill_on_drop(true)
+        .output()
+        .await
+        .map_err(|_| ())?;
+    if !output.status.success() {
+        return Ok(None);
+    }
+    let out = String::from_utf8(output.stdout).map_err(|_| ())?;
+    Ok(Some(out.strip_suffix('\n').unwrap_or(&out).to_owned()))
+}
+
+/// Whether `path` or a folder above it has a `.git` entry: git failing there is not the
+/// "not a repository" the original reads as `needsGitInit` (an unreadable repository answers
+/// `FORBIDDEN` there).
+fn git_entry_above(path: &str) -> bool {
+    let mut dir = std::path::PathBuf::from(path);
+    loop {
+        if std::fs::symlink_metadata(dir.join(".git")).is_ok() {
+            return true;
+        }
+        if !dir.pop() {
+            return false;
+        }
+    }
+}
+
+/// `findChildRepos` (project/utils/find-child-repos.ts): repositories below `root`, two levels
+/// down, at most 200, sorted as JavaScript sorts strings. `None` for a name that is not UTF-8.
+fn find_child_repos(root: &str) -> Option<Vec<String>> {
+    fn subdirs(dir: &str) -> Option<Vec<String>> {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            return Some(Vec::new());
+        };
+        let mut out = Vec::new();
+        for entry in entries {
+            let Ok(entry) = entry else { continue };
+            let name = entry.file_name().into_string().ok()?;
+            let is_dir = entry.file_type().is_ok_and(|t| t.is_dir());
+            if is_dir && !name.starts_with('.') && name != "node_modules" {
+                out.push(crate::node_path::join(&[dir, &name]));
+            }
+        }
+        out.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
+        Some(out)
+    }
+    let sorted = |mut v: Vec<String>| {
+        v.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
+        v
+    };
+    let mut found = Vec::new();
+    let mut level = vec![root.to_owned()];
+    for _depth in 1..=2 {
+        if level.is_empty() {
+            break;
+        }
+        let mut next = Vec::new();
+        for dir in &level {
+            for child in subdirs(dir)? {
+                if std::fs::metadata(format!("{child}/.git")).is_ok() {
+                    found.push(child);
+                    if found.len() >= 200 {
+                        return Some(sorted(found));
+                    }
+                } else {
+                    next.push(child);
+                }
+            }
+        }
+        level = next;
+    }
+    Some(sorted(found))
+}
+
+/// `project.findByPath` without the cloud: a folder that is not a repository, or a repository
+/// whose project is on this host, or (without `walkAllRemotes`) one that is not. Walking the
+/// cloud's remotes is the original's.
+pub async fn find_by_path(ctx: Ctx, call: Call) -> Answer {
+    let Ok(Some(input)) = super::input::plain(&call) else {
+        return Answer::Original;
+    };
+    let Some(input) = input.as_object() else {
+        return Answer::Original;
+    };
+    if input
+        .keys()
+        .any(|k| !["repoPath", "walkAllRemotes", "expectedRemoteUrl"].contains(&k.as_str()))
+    {
+        return Answer::Original;
+    }
+    let Some(repo_path) = input
+        .get("repoPath")
+        .and_then(Value::as_str)
+        .filter(|p| !p.is_empty() && p.starts_with('/'))
+        .map(str::to_owned)
+    else {
+        return Answer::Original;
+    };
+    let walk_all = match input.get("walkAllRemotes") {
+        None | Some(Value::Bool(false)) => false,
+        Some(Value::Bool(true)) => true,
+        Some(_) => return Answer::Original,
+    };
+    let expected = match input.get("expectedRemoteUrl") {
+        None => None,
+        Some(Value::String(url)) => Some(url.clone()),
+        Some(_) => return Answer::Original,
+    };
+    // `validateDirectoryPath`: anything but a directory is the original's error to give.
+    if !std::fs::metadata(&repo_path).is_ok_and(|m| m.is_dir())
+        || std::fs::read_dir(&repo_path).is_err()
+    {
+        return Answer::Original;
+    }
+    let Ok(root) = git_toplevel(&repo_path).await else {
+        return Answer::Original;
+    };
+    let Some(git_root) = root else {
+        if git_entry_above(&repo_path) {
+            return Answer::Original;
+        }
+        let path = repo_path.clone();
+        let Ok(Some(children)) = tokio::task::spawn_blocking(move || find_child_repos(&path)).await
+        else {
+            return Answer::Original;
+        };
+        return Answer::Value(Output::json(json!({
+            "candidates": [],
+            "cloudErrors": [],
+            "needsGitInit": true,
+            "childRepoPaths": children,
+        })));
+    };
+    let expected_url = if walk_all {
+        match expected
+            .as_deref()
+            .map(crate::github_remote::parse_github_remote)
+        {
+            Some(Some(parsed)) if parsed.url.is_ascii() => Some(parsed.url.to_lowercase()),
+            Some(Some(_)) => return Answer::Original,
+            _ => None,
+        }
+    } else {
+        None
+    };
+    let root_for_query = git_root.clone();
+    let read = read_db(&ctx, move |conn| {
+        read_projects(
+            conn,
+            "(\"projects\".\"repo_path\" = ?1 and \"projects\".\"deleted_at\" is null) limit 1",
+            &[&root_for_query],
+        )
+    })
+    .await;
+    let Some(rows) = read else {
+        return Answer::Original;
+    };
+    let Some(row) = rows.into_iter().next() else {
+        if walk_all {
+            return Answer::Original;
+        }
+        return Answer::Value(Output::json(json!({ "candidates": [], "cloudErrors": [] })));
+    };
+    let repo_url = row.get("repoUrl").and_then(Value::as_str);
+    if repo_url.is_some_and(|u| !u.is_ascii()) {
+        return Answer::Original;
+    }
+    let matches = match (&expected_url, repo_url) {
+        (Some(expected), Some(url)) => url.to_lowercase() == *expected,
+        _ => false,
+    };
+    let name = [text(&row, "name"), text(&row, "repoName")]
+        .into_iter()
+        .find(|s| !s.is_empty())
+        .map_or_else(|| js::basename(&git_root), str::to_owned);
+    Answer::Value(Output::json(json!({
+        "candidates": [{
+            "id": field(&row, "id"),
+            "name": name,
+            "repoCloneUrl": repo_url,
+            "source": "local-path",
+            "matchesExpected": matches,
+        }],
+        "cloudErrors": [],
+    })))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

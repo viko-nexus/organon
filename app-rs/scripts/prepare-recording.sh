@@ -208,6 +208,19 @@ git -C "$G/main" worktree add -q "$G/wt-feature" -b wt-branch main >/dev/null 2>
 git -C "$G/main" worktree add -q "$G/wt-gone" -b gone-branch main >/dev/null 2>&1
 rm -rf "$G/wt-gone"
 git -C "$G/main" worktree add -q --detach "$G/wt-detached" main >/dev/null 2>&1
+# Wave 3a, third part: worktrees other tools left in the isolated host's home. Found: one in
+# Conductor's and one in T3 Code's folders, and one at Claude Squad's single level. Not found:
+# a detached one, one a workspace tracks, and one whose repository is a tool's own clone.
+H="$S/home"
+mkdir -p "$H/conductor/workspaces/main" "$H/.t3/worktrees/proj" "$H/.claude-squad/worktrees" \
+  "$H/emdash/worktrees" "$H/orca/workspaces/x" "$H/conductor/cloud-workspaces"
+git -C "$G/main" worktree add -q "$H/conductor/workspaces/main/ws-one" -b ext-one main >/dev/null 2>&1
+git -C "$G/main" worktree add -q "$H/.t3/worktrees/proj/ws-two" -b ext-two main >/dev/null 2>&1
+git -C "$G/main" worktree add -q "$H/.claude-squad/worktrees/sq" -b ext-sq main >/dev/null 2>&1
+git -C "$G/main" worktree add -q --detach "$H/emdash/worktrees/det" main >/dev/null 2>&1
+git -C "$G/main" worktree add -q "$H/orca/workspaces/x/ws-tracked" -b ext-tracked main >/dev/null 2>&1
+git clone -q "$G/origin.git" "$H/conductor/cloud-workspaces/clone" >/dev/null 2>&1
+git -C "$H/conductor/cloud-workspaces/clone" worktree add -q "$H/conductor/workspaces/cloned/ws-tool" -b tool-branch >/dev/null 2>&1
 sqlite3 "$S/data/host.db" <<SQL
 insert into projects (id, repo_path, name, created_at, updated_at) values
   ('${P3B}01', '$G/main', 'gitfix main', 1789000000000, 1789000000000),
@@ -217,7 +230,9 @@ insert into workspaces (id, project_id, worktree_path, branch, name, type, creat
   ('${P3B}11', '${P3B}01', '$G/main', 'feature', 'main checkout', 'local', 1789000000000, null),
   ('${P3B}12', '${P3B}01', '$G/wt-feature', 'wt-branch', 'by path', 'worktree', 1789000000001, null),
   ('${P3B}13', '${P3B}01', '/nowhere/else', 'extra-branch', 'by branch', 'worktree', 1789000000002, null),
-  ('${P3B}14', '${P3B}01', '$G/wt-archived-gone', 'archived-one', 'archived', 'worktree', 1789000000003, 1789000000004);
+  ('${P3B}14', '${P3B}01', '$G/wt-archived-gone', 'archived-one', 'archived', 'worktree', 1789000000003, 1789000000004),
+  ('${P3B}15', '${P3B}01', '$H/orca/workspaces/x/ws-tracked', 'ext-tracked', 'tracked elsewhere', 'worktree', 1789000000005, null);
+update projects set repo_url = 'https://github.com/Acme/Demo' where id = '${P3B}03';
 SQL
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.
 # One thread keeps it stable; both hosts read this file, so they still run rg the same way.
@@ -225,7 +240,7 @@ printf -- '--threads=1\n' > "$S/ripgreprc"
 
 cat <<ENV
 $GIT_ENV
-export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID PROJECT_ID=$PROJECT_ID P3A=$P3A P3B=$P3B
+export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID PROJECT_ID=$PROJECT_ID P3A=$P3A P3B=$P3B P3A_DIR=$P
 export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
 export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home CONFIG_FIXTURE=$K

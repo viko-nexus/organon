@@ -8,6 +8,7 @@ mod agent_configs;
 mod attachments;
 mod claude_roles;
 mod config;
+mod external_worktrees;
 mod filesystem;
 mod fs_write;
 mod git;
@@ -661,6 +662,16 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(workspace_creation::search_branches(ctx, call)),
+        }),
+        "project.findByPath" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(project::find_by_path(ctx, call)),
+        }),
+        "project.detectExternalWorktrees" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: Some(5_000),
+            run: |ctx, _, _| Box::pin(external_worktrees::detect(ctx)),
         }),
         "project.deletionImpact" if with_db => Some(Procedure {
             protected: true,
