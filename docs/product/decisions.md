@@ -218,7 +218,7 @@ repositories inside gets the old "Initialize git repository?" dialog.
   repositories inside opens as it is, with no dialog. A folder that holds repositories still lists
   them, and the secondary action now opens the folder itself without git. "Create new project"
   makes a plain folder as well. "Initialize git" in the workspace's Changes tab turns either into
-  a repository later.
+  a repository later. Evidence: [#147](https://github.com/viko-nexus/organon/pull/147).
 - The imported projects fall into the sidebar folders of D-16 by their own parent folder, so
   `doa-sas/siprodev/siprodev-app` shows under `siprodev`, not `doa-sas`. Nested folders are not
   built.

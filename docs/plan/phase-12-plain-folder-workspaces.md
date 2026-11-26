@@ -78,7 +78,7 @@ Every place that forces git today, checked in the code on 2026-11-26:
    D-17 and D-69 are updated in decisions.md. `project.findByPath` must look for an existing
    project at the folder before it answers `needsGitInit`, or it offers `git init` on a plain
    folder that is already a project (found in the step 1 review).
-   Done 2026-11-26, PR link below:
+   Done 2026-11-26 in [#147](https://github.com/viko-nexus/organon/pull/147):
    - "Open project" on a folder without git opens it with `project.create` in `folder` mode, with
      no dialog;
    - a folder that holds repositories still lists them, and the secondary action is now "Open the
