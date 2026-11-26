@@ -1196,18 +1196,24 @@ Merged in [#155](https://github.com/viko-nexus/organon/pull/155).
   `GIT_TERMINAL_PROMPT=0`. A command fails as simple-git fails it: a non-zero exit with
   something on stderr.
 - **Goes to the original:**
-  - a git command that fails. Each of these writes either changes nothing when it fails or
-    can run again from where it stopped, so the original runs the same commands and gives its
-    own error (a stale `oldPath`, a file not in `HEAD`);
+  - a git command that fails, except in `discardAllStaged` once it has started writing. Each
+    of the other writes either changes nothing when it fails or runs the same commands again
+    from where it stopped, so the original gives its own error (a stale `oldPath`, a file not
+    in `HEAD`);
   - unsafe paths, input zod refuses, a workspace that is missing or not a git workspace, the
     writes when the front door has no bridge, calls without the secret.
 - **Fixed on the way:** the git reads ported in wave 1 (`listBranches`, `getBaseBranch`,
   `getDiff` and the rest) did not apply phase 12's check (`resolveGitWorktreePath`, D-77):
   a workspace on a plain folder got a Rust answer where the original answers
   `PRECONDITION_FAILED`. They now go to the original there.
-- **The harness:** a `.git` folder inside a watched folder is compared by what git reads
-  (HEAD, the refs, `ls-files -s`, the local config), not by its bytes. The index holds file
-  times and inode numbers that every restore changes.
+- **The harness:** a `.git` folder inside a watched folder is read by git (HEAD, the refs,
+  `ls-files -s`, the local config), and a git read that fails is an error. Its `index`,
+  `objects` and `logs` are not compared by their bytes: the index holds file times and inode
+  numbers that every restore changes, objects are named by the content the index and refs
+  name, and the reflogs hold times. Everything else in it (`config`, `info/exclude`, a lock
+  left behind) is still compared by its bytes. A `.git` folder git does not take as a
+  repository, such as wave 2b's `git-repo/.git` with only `info/exclude`, is compared by its
+  bytes as before.
 - **Not in this part:** `commit` (it runs the user's hooks) comes next. `checkoutBranch` and
   `renameBranch` first cancel the workspace naming job, which lives in the original's memory,
   and reach the remote (`fetch`, `ls-remote`); they move with 3d.
@@ -1216,3 +1222,19 @@ Merged in [#155](https://github.com/viko-nexus/organon/pull/155).
     repository with every kind of change, a detached clone and a plain folder, recorded from
     the `release-next` build: 33 of 33 against both hosts. 20 were answered in Rust and 13
     forwarded as designed.
+- **From the review** (one round), followed by 33 of 33 again and wave 2b 56 of 56:
+  - Fixed: `discardAllStaged` no longer hands a failure to the original once it has written.
+    Its plan comes from the status, so after a partial write the original would plan less and
+    report success with an added file left on disk. The failure is answered as the original
+    answers it: simple-git's text (stdout, then stderr) as `INTERNAL_SERVER_ERROR`, and
+    `FORBIDDEN` with `inaccessiblePathMessage` where `permissionDeniedMiddleware` turns a
+    refused permission into one. Node words other fs errors its own way; that text is
+    approximated.
+  - Fixed: the harness change above, which first left the rest of `.git` and git's exit codes
+    out of the comparison.
+  - Kept, the original's own behavior: simple-git trims each status record, so a file name
+    ending in a space is read without it, and `rm` follows a symlinked folder in a path. Both
+    are carried over as they are; fixing them is a change to both hosts.
+  - Kept: a status mark that cannot reach the bridge is logged and the write still answers
+    success. The original's `GitWatcher` also marks the status when `.git` or the worktree
+    changes ([app.ts L189-199](https://github.com/viko-nexus/organon/blob/ae966891f/app/packages/host-service/src/app.ts#L189-L199)).

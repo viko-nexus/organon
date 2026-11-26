@@ -17,7 +17,8 @@ use super::{Answer, Ctx};
 use crate::bridge::{Bridge, Message};
 use crate::trpc::{Call, Output, procedure_error};
 
-/// Runs `git <args>` in `cwd` as a write; `Err` with stderr when simple-git would reject.
+/// Runs `git <args>` in `cwd` as a write; `Err` when simple-git would reject, with the text its
+/// error carries: stdout, then stderr.
 async fn run(cwd: &str, args: &[&str]) -> Result<String, String> {
     let output = crate::git_binary::command()
         .args(args)
@@ -29,11 +30,14 @@ async fn run(cwd: &str, args: &[&str]) -> Result<String, String> {
         .output()
         .await
         .map_err(|e| e.to_string())?;
-    let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
-    if !output.status.success() && !stderr.is_empty() {
-        return Err(stderr);
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    if !output.status.success() && !output.stderr.is_empty() {
+        return Err(format!(
+            "{stdout}{}",
+            String::from_utf8_lossy(&output.stderr)
+        ));
     }
-    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+    Ok(stdout)
 }
 
 /// `gitConfigWrite` (git/utils/config-write.ts): up to five tries while another writer holds
@@ -51,6 +55,49 @@ async fn config_write(cwd: &str, args: &[&str]) -> Result<String, String> {
         }
     }
     Err(last)
+}
+
+/// What failed once `discardAllStaged` had started writing.
+enum Failure {
+    Git(String),
+    Io(std::io::Error, String),
+}
+
+/// `PERMISSION_MESSAGE_PATTERN` (runtime/path-state): `/operation not permitted|: permission
+/// denied(?! \()/i`.
+fn says_permission_denied(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    lower.contains("operation not permitted")
+        || lower
+            .match_indices(": permission denied")
+            .any(|(at, m)| !lower[at + m.len()..].starts_with(" ("))
+}
+
+/// `inaccessiblePathMessage`.
+fn inaccessible(path: Option<&str>) -> String {
+    let hint = if cfg!(target_os = "macos") {
+        " Allow Organon to access this location in System Settings > Privacy & Security > Files & Folders, then restart Organon."
+    } else {
+        ""
+    };
+    let subject = path.unwrap_or("a folder this action needs");
+    format!("Organon does not have permission to read {subject}.{hint}")
+}
+
+/// The error the original answers when a step throws: simple-git's text as an
+/// `INTERNAL_SERVER_ERROR`, which `permissionDeniedMiddleware` turns into `FORBIDDEN` for a
+/// refused permission. Node words an fs error its own way; that text is approximated.
+fn failure_answer(failure: Failure, path: &str) -> Answer {
+    let (code, message) = match failure {
+        Failure::Git(text) if says_permission_denied(&text) => ("FORBIDDEN", inaccessible(None)),
+        Failure::Git(text) => ("INTERNAL_SERVER_ERROR", text),
+        Failure::Io(e, at) if e.kind() == std::io::ErrorKind::PermissionDenied => {
+            ("FORBIDDEN", inaccessible(Some(&at)))
+        }
+        Failure::Io(e, at) => ("INTERNAL_SERVER_ERROR", format!("{e}, rm '{at}'")),
+    };
+    let (shape, meta) = procedure_error(code, &message, path);
+    Answer::Error(shape, meta)
 }
 
 fn success() -> Answer {
@@ -251,6 +298,8 @@ pub async fn discard_all_staged(ctx: Ctx, call: Call) -> Answer {
     if !delete.iter().all(|p| safe_relative_path(p)) {
         return Answer::Original;
     }
+    // From here on a failure is answered, not handed on: the plan comes from the status, so
+    // the original running it again after a partial write would plan less and report success.
     for (command, paths) in [
         (["reset", "HEAD"], &reset),
         (["checkout", "HEAD"], &checkout),
@@ -261,13 +310,14 @@ pub async fn discard_all_staged(ctx: Ctx, call: Call) -> Answer {
         let mut args: Vec<&str> = command.to_vec();
         args.push("--");
         args.extend(paths.iter().map(String::as_str));
-        if run(&root, &args).await.is_err() {
-            return Answer::Original;
+        if let Err(text) = run(&root, &args).await {
+            return failure_answer(Failure::Git(text), &call.path);
         }
     }
     for path in &delete {
-        if remove(&root, path).is_err() {
-            return Answer::Original;
+        if let Err(e) = remove(&root, path) {
+            let at = crate::node_path::join(&[&root, path]);
+            return failure_answer(Failure::Io(e, at), &call.path);
         }
     }
     mark(&bridge, id).await;
@@ -397,6 +447,48 @@ mod tests {
         assert!(std::fs::symlink_metadata(dir.path().join("l")).is_err());
         assert!(dir.path().join("t").exists());
         Ok(())
+    }
+
+    #[test]
+    fn a_failure_after_a_write_answers_as_the_original_would() {
+        let message = |answer: Answer| match answer {
+            Answer::Error(shape, _) => (
+                shape["data"]["code"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_owned(),
+                shape["message"].as_str().unwrap_or_default().to_owned(),
+            ),
+            _ => (String::new(), String::new()),
+        };
+        let git = Failure::Git("Unstaged changes\nfatal: bad path\n".into());
+        assert_eq!(
+            message(failure_answer(git, "git.discardAllStaged")),
+            (
+                "INTERNAL_SERVER_ERROR".into(),
+                "Unstaged changes\nfatal: bad path\n".into()
+            )
+        );
+        let denied = Failure::Git("error: unable to unlink old 'a': Permission denied\n".into());
+        let (code, text) = message(failure_answer(denied, "git.discardAllStaged"));
+        assert_eq!(code, "FORBIDDEN");
+        assert!(
+            text.starts_with(
+                "Organon does not have permission to read a folder this action needs."
+            )
+        );
+        let not_this = Failure::Git("fatal: permission denied (publickey)\n".into());
+        assert_eq!(
+            message(failure_answer(not_this, "p")).0,
+            "INTERNAL_SERVER_ERROR"
+        );
+        let io = Failure::Io(
+            std::io::Error::from(std::io::ErrorKind::PermissionDenied),
+            "/r/ro/a.txt".into(),
+        );
+        let (code, text) = message(failure_answer(io, "p"));
+        assert_eq!(code, "FORBIDDEN");
+        assert!(text.starts_with("Organon does not have permission to read /r/ro/a.txt."));
     }
 
     #[tokio::test]
