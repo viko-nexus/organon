@@ -234,6 +234,32 @@ insert into workspaces (id, project_id, worktree_path, branch, name, type, creat
   ('${P3B}15', '${P3B}01', '$H/orca/workspaces/x/ws-tracked', 'ext-tracked', 'tracked elsewhere', 'worktree', 1789000000005, null);
 update projects set repo_url = 'https://github.com/Acme/Demo' where id = '${P3B}03';
 SQL
+# Wave 3c, first part: a repository with every kind of change for the index writes, a
+# detached one, and a plain folder (a workspace with no branch and no .git, D-77). The harness
+# restores the whole folder before each call and compares each .git by what git reads.
+C3="$S/g3c"
+W3C=3c000000-0000-4000-8000-0000000000
+mkdir -p "$C3/plain"
+fixgit() { git -c user.name=Fixture -c user.email=fixture@example.com -c commit.gpgsign=false "$@"; }
+fixgit init -q -b main "$C3/dirty"
+( cd "$C3/dirty"
+  printf 'keep\n' > keep.txt; printf 'mod\n' > mod.txt; printf 'del\n' > del.txt
+  printf 'ren\n' > ren-old.txt; printf 'staged\n' > staged-mod.txt
+  fixgit add -A && fixgit commit -qm base
+  printf 'changed\n' >> mod.txt; rm del.txt
+  printf 'staged change\n' >> staged-mod.txt; fixgit add staged-mod.txt
+  printf 'added\n' > added.txt; fixgit add added.txt
+  fixgit mv ren-old.txt ren-new.txt
+  printf 'loose\n' > untracked.txt; mkdir newdir; printf 'inner\n' > newdir/inner.txt
+  fixgit config branch.main.base develop )
+fixgit clone -q "$C3/dirty" "$C3/detached" >/dev/null 2>&1
+git -C "$C3/detached" checkout -q --detach
+sqlite3 "$S/data/host.db" <<SQL
+insert into workspaces (id, project_id, worktree_path, branch, name, type, created_at, archived_at) values
+  ('${W3C}01', '${P3B}01', '$C3/dirty', 'main', 'dirty', 'worktree', 1789000000010, null),
+  ('${W3C}02', '${P3B}01', '$C3/detached', null, 'detached', 'worktree', 1789000000011, null),
+  ('${W3C}03', '${P3B}01', '$C3/plain', null, 'plain folder', 'worktree', 1789000000012, null);
+SQL
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.
 # One thread keeps it stable; both hosts read this file, so they still run rg the same way.
 printf -- '--threads=1\n' > "$S/ripgreprc"
@@ -241,7 +267,7 @@ printf -- '--threads=1\n' > "$S/ripgreprc"
 cat <<ENV
 $GIT_ENV
 export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID PROJECT_ID=$PROJECT_ID P3A=$P3A P3B=$P3B P3A_DIR=$P
-export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F
+export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F G3C=$C3 W3C=$W3C
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
 export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home CONFIG_FIXTURE=$K
 export WRITE_WORKSPACE_ID=$WRITE_WORKSPACE_ID WRITE_FIXTURE=$W WRITE_OUTSIDE=$O A_REVISION=$A_REVISION

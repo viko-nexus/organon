@@ -31,17 +31,19 @@ pub(super) async fn git(cwd: &str, args: &[&str]) -> Result<String, ()> {
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
-/// `resolveWorktreePath` (git/utils/resolve-worktree.ts) for the case it returns a path: the
-/// workspace exists and its worktree is a readable directory. Anything else is the original's
-/// error to give.
-async fn worktree(ctx: &Ctx, call: &Call, key: &str) -> Option<String> {
+/// `resolveGitWorktreePath` (git/utils/resolve-worktree.ts) for the case it returns a path:
+/// the workspace exists, its worktree is a readable directory, and it is a git workspace (a
+/// branch, or a `.git` entry `existsSync` sees, D-77). Anything else is the original's error.
+pub(super) async fn worktree(ctx: &Ctx, call: &Call, key: &str) -> Option<String> {
     let id = input_string(call, key)?;
     let row = read_db(ctx, move |conn| find_workspace(conn, &id)).await??;
     let path = text(&row, "worktreePath")
         .filter(|p| !p.is_empty())?
         .to_owned();
     let readable = std::fs::metadata(&path).ok()?.is_dir() && std::fs::read_dir(&path).is_ok();
-    readable.then_some(path)
+    let plain_folder = row.get("branch").is_none_or(Value::is_null)
+        && std::fs::metadata(format!("{path}/.git")).is_err();
+    (readable && !plain_folder).then_some(path)
 }
 
 /// An optional string input: `Ok(None)` when absent, `Err` for any other type.
@@ -57,7 +59,27 @@ fn optional_string(call: &Call, key: &str) -> Result<Option<String>, ()> {
 /// `StatusSummary` parser does, keeping what `workspace.gitStatus` returns.
 pub(crate) struct Status {
     pub current: Option<String>,
-    pub files: Vec<(String, String, String)>,
+    pub files: Vec<StatusFile>,
+}
+
+/// simple-git's `FileStatusSummary`; `from` is set for a rename only.
+pub(crate) struct StatusFile {
+    pub path: String,
+    pub index: String,
+    pub working: String,
+    pub from: Option<String>,
+}
+
+/// `/^(.+)\0(.+)$/` on a rename's path: `.` stops at a line terminator, so a name holding
+/// one leaves both sides the whole text, as simple-git's fallback `[null, path, path]` does.
+fn split_rename(path: &str) -> (String, String) {
+    let terminators = ['\n', '\r', '\u{2028}', '\u{2029}'];
+    match path.rsplit_once('\0') {
+        Some((to, from)) if !to.is_empty() && !from.is_empty() && !path.contains(terminators) => {
+            (to.to_owned(), from.to_owned())
+        }
+        _ => (path.to_owned(), path.to_owned()),
+    }
 }
 
 pub(crate) fn parse_status(raw: &str) -> Status {
@@ -109,17 +131,18 @@ pub(crate) fn parse_status(raw: &str) -> Status {
         if code == "!!" {
             continue;
         }
-        let path = if index == 'R' || working == 'R' {
-            match path.split_once('\0') {
-                Some((to, from)) if !to.is_empty() && !from.is_empty() => to.to_owned(),
-                _ => path.clone(),
-            }
+        let (path, from) = if index == 'R' || working == 'R' {
+            let (to, from) = split_rename(&path);
+            (to, Some(from))
         } else {
-            path
+            (path, None)
         };
-        status
-            .files
-            .push((path, index.to_string(), working.to_string()));
+        status.files.push(StatusFile {
+            path,
+            index: index.to_string(),
+            working: working.to_string(),
+            from,
+        });
     }
     status
 }
@@ -136,9 +159,7 @@ pub async fn workspace_git_status(ctx: Ctx, call: Call) -> Answer {
     let files: Vec<Value> = status
         .files
         .into_iter()
-        .map(
-            |(path, index, working)| json!({ "path": path, "index": index, "workingDir": working }),
-        )
+        .map(|f| json!({ "path": f.path, "index": f.index, "workingDir": f.working }))
         .collect();
     Answer::Value(Output::json(json!({
         "workspaceId": input_string(&call, "id"),
@@ -500,7 +521,7 @@ pub async fn get_branch_sync_status(ctx: Ctx, call: Call) -> Answer {
 }
 
 /// `assertSafeRelativePath` (git-helpers.ts): relative, no `..`, not the root.
-fn safe_relative_path(path: &str) -> bool {
+pub(super) fn safe_relative_path(path: &str) -> bool {
     if crate::node_path::is_absolute(path) {
         return false;
     }
@@ -882,8 +903,10 @@ mod tests {
         let files: Vec<(&str, &str, &str)> = status
             .files
             .iter()
-            .map(|(p, i, w)| (p.as_str(), i.as_str(), w.as_str()))
+            .map(|f| (f.path.as_str(), f.index.as_str(), f.working.as_str()))
             .collect();
+        assert_eq!(status.files[2].from.as_deref(), Some("old.rs"));
+        assert_eq!(status.files[0].from, None);
         assert_eq!(
             files,
             [
