@@ -58,6 +58,15 @@ describe("unwrapRedirectLink", () => {
 		).toBe("https://example.com/");
 	});
 
+	test("follows a redirect link wrapped in another one", () => {
+		const inner = `https://www.google.com/url?q=${encodeURIComponent("https://example.com/a?b=1")}&sa=D`;
+		expect(
+			unwrapRedirectLink(
+				`https://www.google.com/url?q=${encodeURIComponent(inner)}&sa=D`,
+			),
+		).toBe("https://example.com/a?b=1");
+	});
+
 	test("keeps every other link as it is", () => {
 		for (const url of [
 			"https://www.google.com/search?q=https://example.com/",
