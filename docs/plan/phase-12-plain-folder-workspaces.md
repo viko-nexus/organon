@@ -1,6 +1,7 @@
 # Phase 12 · Plain folders with files and chat, git optional
 
-Status: **proposed 2026-11-26, waiting for the owner's go-ahead.** Not started.
+Status: **approved 2026-11-26** ("ya lanjut tahap 2 setelah trial"), after the Milestone A trial
+passed. Design choices: [D-77](../product/decisions.md). In progress.
 
 ## Goal
 
@@ -48,8 +49,11 @@ Every place that forces git today, checked in the code on 2026-11-26:
 ## Proposed steps (each a PR with tests)
 
 1. **Host: a project without git.** A new `project.create` mode `folder` registers an existing
-   folder as a project with no repository; it is marked so in host.db.
-2. **Host: a local workspace on that folder.** Branch is null. git status, changes, naming and the
+   folder as it is: a repository is adopted as an import adopts it, any other folder becomes a
+   project with no repository. Nothing marks it in host.db; git is read from the folder (D-77).
+   Done 2026-11-26, PR link below.
+2. **Host: a local workspace on that folder.** Branch is null (`workspaces.branch` becomes nullable,
+   D-77). git status, changes, naming and the
    PR sweep skip it, and answer "not a repository" instead of failing. The same rule goes into the
    Rust front door, so a git read there never errors on such a workspace.
 3. **Desktop, new:** the folder's "Open Chat" button opens it this way with no git question. Files
