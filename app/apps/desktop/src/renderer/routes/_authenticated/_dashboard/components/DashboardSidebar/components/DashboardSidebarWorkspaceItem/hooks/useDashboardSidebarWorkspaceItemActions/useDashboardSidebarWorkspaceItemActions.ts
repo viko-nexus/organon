@@ -22,7 +22,7 @@ interface UseDashboardSidebarWorkspaceItemActionsOptions {
 	/** Listed from the cloud, with no placement row to hide. */
 	isCloudWorkspace?: boolean;
 	workspaceName: string;
-	branch: string;
+	branch: string | null;
 	isPinned?: boolean;
 }
 

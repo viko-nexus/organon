@@ -13,7 +13,7 @@ export function V2WorkspaceOpenInButton({
 
 	return (
 		<V2OpenInMenuButton
-			branch={target.branch}
+			branch={target.branch ?? undefined}
 			path={target.worktreePath}
 			projectId={target.projectId}
 			hotkeys={false}

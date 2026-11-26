@@ -57,7 +57,7 @@ export interface SidebarWorkspaceInput {
 	type: DashboardSidebarWorkspaceType;
 	hostIsOnline: boolean | null;
 	name: string;
-	branch: string;
+	branch: string | null;
 	taskId: string | null;
 	createdAt: Date;
 	updatedAt: Date;

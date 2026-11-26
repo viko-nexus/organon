@@ -68,6 +68,7 @@ function BoardCardBody({
 	// says something the title doesn't.
 	const showBranch =
 		workspace.type !== "session" &&
+		workspace.branch !== null &&
 		workspace.branch.toLowerCase() !== workspace.name.toLowerCase();
 	const hasDiff =
 		workspace.diffStats != null &&

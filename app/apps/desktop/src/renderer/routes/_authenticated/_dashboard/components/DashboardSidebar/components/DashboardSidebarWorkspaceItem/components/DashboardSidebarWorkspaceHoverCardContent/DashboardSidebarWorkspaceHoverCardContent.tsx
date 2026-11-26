@@ -82,7 +82,7 @@ export function DashboardSidebarWorkspaceHoverCardContent({
 						{onEditBranchClick ? (
 							<button
 								type="button"
-								onClick={() => onEditBranchClick(branch)}
+								onClick={() => branch !== null && onEditBranchClick(branch)}
 								className={`group/branch flex min-w-0 flex-1 items-center gap-1 font-mono break-all text-left hover:text-foreground hover:underline ${hasCustomAlias ? "text-xs" : "text-sm"}`}
 								title={t({
 									message: "Rename branch",

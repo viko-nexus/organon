@@ -221,7 +221,7 @@ function V2WorkspaceLayout() {
 			<StateScreenShell>
 				<WorkspaceCreatingState
 					name={workspace.name}
-					branch={workspace.branch}
+					branch={workspace.branch ?? undefined}
 					startedAt={pendingTransaction.createdAt.getTime()}
 					workspaceReady={
 						hostWorkspace ? Boolean(hostWorkspace.worktreePath) : true

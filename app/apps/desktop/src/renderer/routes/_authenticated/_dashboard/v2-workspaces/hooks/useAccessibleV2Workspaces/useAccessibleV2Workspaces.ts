@@ -118,7 +118,7 @@ function workspaceMatchesSearch(
 	return (
 		workspace.name.toLowerCase().includes(query) ||
 		(workspace.projectName ?? "Sessions").toLowerCase().includes(query) ||
-		workspace.branch.toLowerCase().includes(query) ||
+		(workspace.branch ?? "").toLowerCase().includes(query) ||
 		workspace.hostName.toLowerCase().includes(query) ||
 		(workspace.createdByName ?? "").toLowerCase().includes(query) ||
 		(workspace.pr ? `#${workspace.pr.prNumber}`.includes(query) : false) ||
@@ -301,7 +301,7 @@ export function useAccessibleV2Workspaces(
 		type AccessibleRowDraft = {
 			id: string;
 			name: string;
-			branch: string;
+			branch: string | null;
 			type: "local" | "worktree" | "session";
 			createdAt: Date;
 			createdByUserId: string | null;

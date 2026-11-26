@@ -24,4 +24,17 @@ describe("getNotificationWorkspaceName", () => {
 			getNotificationWorkspaceName({ type: "session", name: "", branch: "" }),
 		).toBe("Workspace");
 	});
+
+	it("names a workspace without a branch by its name, then a generic label", () => {
+		expect(
+			getNotificationWorkspaceName({
+				type: "local",
+				name: "notes",
+				branch: null,
+			}),
+		).toBe("notes");
+		expect(
+			getNotificationWorkspaceName({ type: "local", name: "", branch: null }),
+		).toBe("Workspace");
+	});
 });

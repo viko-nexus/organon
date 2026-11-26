@@ -16,7 +16,7 @@ import type { AccessibleV2Workspace, V2WorkspacePrSummary } from "./types";
 export interface CloudAccessibleWorkspaceInput {
 	id: string;
 	name: string;
-	branch: string;
+	branch: string | null;
 	status: CloudWorkspaceStatus;
 	agentStatus: "review" | "working" | "failed" | "permission" | null;
 	agentStatusAt: Date | null;

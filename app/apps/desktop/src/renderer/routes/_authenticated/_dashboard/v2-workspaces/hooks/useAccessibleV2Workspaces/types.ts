@@ -51,7 +51,7 @@ export interface V2WorkspaceSeenMarks {
 export interface AccessibleV2Workspace {
 	id: string;
 	name: string;
-	branch: string;
+	branch: string | null;
 	type: "local" | "worktree" | "session";
 	createdAt: Date;
 	createdByUserId: string | null;

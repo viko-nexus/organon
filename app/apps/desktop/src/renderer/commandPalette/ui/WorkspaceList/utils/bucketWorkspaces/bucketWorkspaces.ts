@@ -84,7 +84,7 @@ function searchable(workspace: BucketInputs) {
 		title,
 		keywords: [
 			title === workspace.name ? "" : workspace.name,
-			workspace.branch,
+			workspace.branch ?? "",
 			workspace.projectName ?? "",
 			workspace.hostName,
 			workspace.pr?.title ?? "",

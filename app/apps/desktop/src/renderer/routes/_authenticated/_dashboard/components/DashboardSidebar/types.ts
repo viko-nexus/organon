@@ -45,7 +45,7 @@ export interface DashboardSidebarWorkspace {
 	hostIsOnline: boolean | null;
 	accentColor: string | null;
 	name: string;
-	branch: string;
+	branch: string | null;
 	pullRequest: DashboardSidebarWorkspacePullRequest | null;
 	repoUrl: string | null;
 	branchExistsOnRemote: boolean;

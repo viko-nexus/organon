@@ -13,4 +13,11 @@ describe("getV2WorkspaceDisplayName", () => {
 			"feat/x",
 		);
 	});
+
+	it("shows the name of a workspace on a folder without git", () => {
+		expect(getV2WorkspaceDisplayName({ name: "notes", branch: null })).toBe(
+			"notes",
+		);
+		expect(getV2WorkspaceDisplayName({ name: "", branch: null })).toBe("");
+	});
 });

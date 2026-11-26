@@ -4,7 +4,7 @@ import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/Host
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 
 interface WorkspaceOpenInTarget {
-	branch: string;
+	branch: string | null;
 	worktreePath: string;
 	projectId: string | null;
 }

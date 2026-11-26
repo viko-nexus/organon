@@ -44,6 +44,7 @@ export function WorkspaceSwitcherRow({
 	const showsBranch =
 		isMainFolder ||
 		(workspace.type !== "session" &&
+			workspace.branch !== null &&
 			workspace.branch.toLowerCase() !== workspace.name.toLowerCase());
 	const isDeviceOffline =
 		workspace.hostType === "remote-device" && !workspace.hostIsOnline;
@@ -82,7 +83,7 @@ export function WorkspaceSwitcherRow({
 						{showsBranch ? (
 							<>
 								{" · "}
-								<MatchedText text={workspace.branch} query={query} />
+								<MatchedText text={workspace.branch ?? ""} query={query} />
 							</>
 						) : null}
 					</span>
