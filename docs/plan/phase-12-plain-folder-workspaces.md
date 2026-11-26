@@ -53,9 +53,11 @@ Every place that forces git today, checked in the code on 2026-11-26:
    project with no repository. Nothing marks it in host.db; git is read from the folder (D-77).
    Done 2026-11-26 in [#144](https://github.com/viko-nexus/organon/pull/144).
 2. **Host: a local workspace on that folder.** Branch is null (`workspaces.branch` becomes nullable,
-   D-77). git status, changes, naming and the
-   PR sweep skip it, and answer "not a repository" instead of failing. The same rule goes into the
-   Rust front door, so a git read there never errors on such a workspace.
+   D-77, migration `0043_workspace_branch_nullable`). Git procedures on such a workspace answer
+   `NOT_A_GIT_REPOSITORY` until the folder has a `.git`; the PR sweep, the interrupted-delete
+   sweep, AI rename and archive restore skip it. The Rust front door hands a failed git read
+   back to host-service, as it already did, and reads a null branch. The desktop and the CLI
+   take `branch: null` without a UI change yet. Done 2026-11-26, PR link below.
 3. **Desktop, new:** the folder's "Open Chat" button opens it this way with no git question. Files
    and chat work, while Changes, branch and commit are hidden. An "Initialize git" action turns it
    into a normal project later.
