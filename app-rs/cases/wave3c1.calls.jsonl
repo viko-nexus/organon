@@ -1,0 +1,33 @@
+{"path": "git.stageFile", "input": {"json": {"workspaceId": "${W3C}01", "filePath": "mod.txt"}}}
+{"path": "git.stageFile", "input": {"json": {"workspaceId": "${W3C}01", "filePath": "untracked.txt"}}}
+{"path": "git.stageFile", "input": {"json": {"workspaceId": "${W3C}01", "filePath": "ren-new.txt", "oldPath": "ren-old.txt"}}}
+{"path": "git.stageFile", "input": {"json": {"workspaceId": "${W3C}01", "filePath": "del.txt"}}}
+{"path": "git.stageFile", "input": {"json": {"workspaceId": "${W3C}01", "filePath": "../escape"}}}
+{"path": "git.stageFile", "input": {"json": {"workspaceId": "${W3C}01", "filePath": "mod.txt", "oldPath": null}}}
+{"path": "git.stageFile", "input": {"json": {"workspaceId": "${W3C}03", "filePath": "a.txt"}}}
+{"path": "git.stageFile", "input": {"json": {"workspaceId": "3c000000-0000-4000-8000-000000000099", "filePath": "a.txt"}}}
+{"path": "git.stageFile", "auth": false, "input": {"json": {"workspaceId": "${W3C}01", "filePath": "mod.txt"}}}
+{"path": "git.unstageFile", "input": {"json": {"workspaceId": "${W3C}01", "filePath": "staged-mod.txt"}}}
+{"path": "git.unstageFile", "input": {"json": {"workspaceId": "${W3C}01", "filePath": "added.txt"}}}
+{"path": "git.unstageFile", "input": {"json": {"workspaceId": "${W3C}01", "filePath": "ren-new.txt", "oldPath": "ren-old.txt"}}}
+{"path": "git.stageAll", "input": {"json": {"workspaceId": "${W3C}01"}}}
+{"path": "git.stageAll", "input": {"json": {"workspaceId": "${W3C}03"}}}
+{"path": "git.unstageAll", "input": {"json": {"workspaceId": "${W3C}01"}}}
+{"path": "git.discardChanges", "input": {"json": {"workspaceId": "${W3C}01", "filePath": "mod.txt"}}}
+{"path": "git.discardChanges", "input": {"json": {"workspaceId": "${W3C}01", "filePath": "untracked.txt"}}}
+{"path": "git.discardChanges", "input": {"json": {"workspaceId": "${W3C}01", "filePath": "newdir/inner.txt"}}}
+{"path": "git.discardChanges", "input": {"json": {"workspaceId": "${W3C}01", "filePath": "del.txt"}}}
+{"path": "git.discardChanges", "input": {"json": {"workspaceId": "${W3C}01", "filePath": "nope.txt"}}}
+{"path": "git.discardChanges", "input": {"json": {"workspaceId": "${W3C}01", "filePath": "/etc/hosts"}}}
+{"path": "git.discardAllUnstaged", "input": {"json": {"workspaceId": "${W3C}01"}}}
+{"path": "git.discardAllStaged", "input": {"json": {"workspaceId": "${W3C}01"}}}
+{"path": "git.discardAllStaged", "input": {"json": {"workspaceId": "${W3C}02"}}}
+{"path": "git.setBaseBranch", "input": {"json": {"workspaceId": "${W3C}01", "baseBranch": "release"}}}
+{"path": "git.setBaseBranch", "input": {"json": {"workspaceId": "${W3C}01", "baseBranch": null}}}
+{"path": "git.setBaseBranch", "input": {"json": {"workspaceId": "${W3C}01", "baseBranch": ""}}}
+{"path": "git.setBaseBranch", "input": {"json": {"workspaceId": "${W3C}02", "baseBranch": "release"}}}
+{"path": "git.setBaseBranch", "input": {"json": {"workspaceId": "${W3C}03", "baseBranch": "release"}}}
+{"path": "git.setBaseBranch", "input": {"json": {"workspaceId": "${W3C}01", "baseBranch": 5}}}
+{"path": "git.getBaseBranch", "input": {"json": {"workspaceId": "${W3C}01"}}}
+{"path": "git.getBaseBranch", "input": {"json": {"workspaceId": "${W3C}03"}}}
+{"path": "git.listBranches", "input": {"json": {"workspaceId": "${W3C}03"}}}

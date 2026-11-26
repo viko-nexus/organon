@@ -108,15 +108,15 @@ impl Bridge {
     }
 }
 
+/// A stand-in for the original's bridge route, which records what it was sent.
 #[cfg(test)]
-mod tests {
-    use super::*;
+pub(crate) mod testing {
     use axum::{Router, extract::State, http::HeaderMap, http::StatusCode, routing::post};
     use std::sync::{Arc, Mutex};
 
-    type Seen = Arc<Mutex<Vec<(Option<String>, serde_json::Value)>>>;
+    pub(crate) type Seen = Arc<Mutex<Vec<(Option<String>, serde_json::Value)>>>;
 
-    async fn server(status: StatusCode) -> (String, Seen) {
+    pub(crate) async fn server(status: StatusCode) -> (String, Seen) {
         let seen: Seen = Arc::default();
         let app = Router::new()
             .route(
@@ -145,6 +145,13 @@ mod tests {
         tokio::spawn(async move { axum::serve(listener, app).await });
         (base, seen)
     }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::testing::server;
+    use super::*;
+    use axum::http::StatusCode;
 
     #[tokio::test]
     async fn sends_the_messages_with_the_host_secret() {

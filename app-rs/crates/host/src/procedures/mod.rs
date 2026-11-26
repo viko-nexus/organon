@@ -12,6 +12,7 @@ mod external_worktrees;
 mod filesystem;
 mod fs_write;
 mod git;
+mod git_write;
 mod input;
 mod project;
 mod project_settings;
@@ -270,6 +271,14 @@ pub fn is_mutation(path: &str) -> bool {
             | "filesystem.removeFileIfUnchanged"
             | "filesystem.deletePath"
             | "filesystem.movePath"
+            | "git.stageFile"
+            | "git.unstageFile"
+            | "git.stageAll"
+            | "git.unstageAll"
+            | "git.discardChanges"
+            | "git.discardAllUnstaged"
+            | "git.discardAllStaged"
+            | "git.setBaseBranch"
             | "project.update"
             | "project.setIcon"
             | "project.setColor"
@@ -353,6 +362,46 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(git::workspace_git_status(ctx, call)),
+        }),
+        "git.stageFile" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(git_write::stage_file(ctx, call)),
+        }),
+        "git.unstageFile" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(git_write::unstage_file(ctx, call)),
+        }),
+        "git.stageAll" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(git_write::stage_all(ctx, call)),
+        }),
+        "git.unstageAll" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(git_write::unstage_all(ctx, call)),
+        }),
+        "git.discardChanges" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(git_write::discard_changes(ctx, call)),
+        }),
+        "git.discardAllUnstaged" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(git_write::discard_all_unstaged(ctx, call)),
+        }),
+        "git.discardAllStaged" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(git_write::discard_all_staged(ctx, call)),
+        }),
+        "git.setBaseBranch" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(git_write::set_base_branch(ctx, call)),
         }),
         "git.listBranches" if with_db => Some(Procedure {
             protected: true,

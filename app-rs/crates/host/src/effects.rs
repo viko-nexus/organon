@@ -296,24 +296,93 @@ fn entry(path: &Path) -> Result<Entry> {
     })
 }
 
+/// What a `.git` folder holds that is not compared by its bytes, read by git instead: the
+/// index (it holds file times and inode numbers, which a restore changes), the objects (named
+/// by their content, which the index entries and refs name) and the reflogs (they hold times).
+const GIT_READ_NOT_BYTES: [&str; 3] = ["index", "objects", "logs"];
+
+/// A `.git` folder as git reads it: HEAD, the refs, the index entries and the local config.
+/// The rest of the folder is compared by its bytes (`scan`). `None` for a folder git does not
+/// take as a repository, which is compared by its bytes as any folder; once git takes it, a
+/// read that fails is an error, so a broken repository is never two equal empty answers.
+fn repository(git_dir: &Path) -> Result<Option<Entry>> {
+    let is_repository = std::process::Command::new("git")
+        .arg("--git-dir")
+        .arg(git_dir)
+        .args(["rev-parse", "--git-dir"])
+        .env("LC_ALL", "C")
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .is_ok_and(|s| s.success());
+    if !is_repository {
+        return Ok(None);
+    }
+    // `symbolic-ref -q` and `rev-parse -q --verify` exit 1 for a detached or unborn HEAD.
+    let read = |args: &[&str]| -> Result<String> {
+        let out = std::process::Command::new("git")
+            .arg("--git-dir")
+            .arg(git_dir)
+            .args(args)
+            .env("LC_ALL", "C")
+            .env("GIT_OPTIONAL_LOCKS", "0")
+            .stdin(std::process::Stdio::null())
+            .output()
+            .with_context(|| format!("git {args:?} in {}", git_dir.display()))?;
+        let quiet_miss = out.status.code() == Some(1) && args.contains(&"-q");
+        if !out.status.success() && !quiet_miss {
+            bail!(
+                "git {args:?} in {}: {}",
+                git_dir.display(),
+                String::from_utf8_lossy(&out.stderr)
+            );
+        }
+        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+    };
+    Ok(Some(Entry {
+        json: json!({
+            "kind": "repository",
+            "head": read(&["symbolic-ref", "-q", "HEAD"])?,
+            "commit": read(&["rev-parse", "-q", "--verify", "HEAD"])?,
+            "refs": read(&["for-each-ref", "--format=%(refname) %(objectname)"])?,
+            "index": read(&["ls-files", "-s"])?,
+            "config": read(&["config", "--local", "--list"])?,
+        }),
+        modified: None,
+    }))
+}
+
 /// Every entry under `root` by its path relative to it, `.` for the root itself. A missing
-/// root has no entries.
+/// root has no entries. A `.git` folder is an entry read by `repository`, and its files but
+/// `GIT_READ_NOT_BYTES` are entries as any other.
 fn scan(root: &Path) -> Result<BTreeMap<String, Entry>> {
-    fn walk(dir: &Path, rel: &str, out: &mut BTreeMap<String, Entry>) -> Result<()> {
+    fn walk(dir: &Path, rel: &str, out: &mut BTreeMap<String, Entry>, git_top: bool) -> Result<()> {
         for child in std::fs::read_dir(dir)? {
             let child = child?;
             let name = child.file_name().to_string_lossy().into_owned();
+            if git_top && GIT_READ_NOT_BYTES.contains(&name.as_str()) {
+                continue;
+            }
             let rel = if rel == "." {
                 name
             } else {
                 format!("{rel}/{name}")
             };
             let path = child.path();
+            if child.file_name() == ".git"
+                && child.file_type()?.is_dir()
+                && let Some(repository) = repository(&path)?
+            {
+                out.insert(rel.clone(), repository);
+                walk(&path, &rel, out, true)?;
+                continue;
+            }
             let found = entry(&path)?;
             let is_dir = found.json["kind"] == "dir";
             out.insert(rel.clone(), found);
             if is_dir {
-                walk(&path, &rel, out)?;
+                walk(&path, &rel, out, false)?;
             }
         }
         Ok(())
@@ -326,7 +395,7 @@ fn scan(root: &Path) -> Result<BTreeMap<String, Entry>> {
     let is_dir = top.json["kind"] == "dir";
     out.insert(".".into(), top);
     if is_dir {
-        walk(root, ".", &mut out)?;
+        walk(root, ".", &mut out, false)?;
     }
     Ok(out)
 }
@@ -1310,6 +1379,61 @@ mod tests {
         assert_eq!(
             harness.capture()?["files"],
             json!({ "changed": [{ "path": "fix/a.txt", "touched": true }] })
+        );
+        harness.finish()
+    }
+
+    #[test]
+    fn a_repository_is_compared_by_what_git_reads_not_by_its_bytes() -> Result<()> {
+        let (dir, config) = setup()?;
+        let repo = dir.path().join("tree");
+        let git = |args: &[&str]| -> Result<()> {
+            let status = std::process::Command::new("git")
+                .arg("-C")
+                .arg(&repo)
+                .args([
+                    "-c",
+                    "user.name=t",
+                    "-c",
+                    "user.email=t@t",
+                    "-c",
+                    "commit.gpgsign=false",
+                ])
+                .args(args)
+                .output()?
+                .status;
+            anyhow::ensure!(status.success(), "git {args:?} failed");
+            Ok(())
+        };
+        git(&["init", "-q", "-b", "main"])?;
+        git(&["add", "a.txt"])?;
+        git(&["commit", "-qm", "init"])?;
+        let harness = Harness::start(config)?;
+        // The index is written again with other file times: the same entries for git.
+        git(&["read-tree", "HEAD"])?;
+        assert_eq!(harness.capture()?["files"], json!({}));
+        std::fs::write(repo.join("b.txt"), "new")?;
+        git(&["add", "b.txt"])?;
+        let files = harness.capture()?["files"].clone();
+        assert_eq!(files["added"][0]["path"], "fix/b.txt");
+        assert_eq!(files["changed"][0]["path"], "fix/.git");
+        let index = files["changed"][0]["after"]["index"]
+            .as_str()
+            .unwrap_or_default();
+        assert!(index.contains("\tb.txt\n"), "{index}");
+        // The rest of .git is still compared by its bytes: a lock left behind shows.
+        std::fs::write(repo.join(".git/index.lock"), "")?;
+        std::fs::write(repo.join(".git/info/exclude"), "*.log\n")?;
+        let files = harness.capture()?["files"].clone();
+        assert!(
+            files["added"].to_string().contains("fix/.git/index.lock"),
+            "{files}"
+        );
+        assert!(
+            files["changed"]
+                .to_string()
+                .contains("fix/.git/info/exclude"),
+            "{files}"
         );
         harness.finish()
     }
