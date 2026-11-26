@@ -283,19 +283,9 @@ pub async fn list_deleted(ctx: Ctx) -> Answer {
         .into_iter()
         .map(|(row, deleted_at, count)| {
             let id = text(&row, "id");
-            let name = text(&row, "name");
-            // `row.name || row.repoPath.split(/[\\/]/).pop() || row.id`
-            let last = text(&row, "repoPath")
-                .rsplit(['/', '\\'])
-                .next()
-                .unwrap_or_default();
-            let shown = [name, last, id]
-                .into_iter()
-                .find(|s| !s.is_empty())
-                .unwrap_or_default();
             json!({
                 "id": id,
-                "name": shown,
+                "name": deleted_name(text(&row, "name"), text(&row, "repoPath"), id),
                 "repoPath": field(&row, "repoPath"),
                 "deletedAt": deleted_at,
                 "deletedByUserId": field(&row, "deletedByUserId"),
@@ -305,6 +295,15 @@ pub async fn list_deleted(ctx: Ctx) -> Answer {
         })
         .collect();
     Answer::Value(Output::json(Value::Array(out)))
+}
+
+/// `row.name || row.repoPath.split(/[\\/]/).pop() || row.id`.
+fn deleted_name<'a>(name: &'a str, repo_path: &'a str, id: &'a str) -> &'a str {
+    let last = repo_path.rsplit(['/', '\\']).next().unwrap_or_default();
+    [name, last, id]
+        .into_iter()
+        .find(|s| !s.is_empty())
+        .unwrap_or_default()
 }
 
 struct Impact {
@@ -318,12 +317,19 @@ pub async fn deletion_impact(ctx: Ctx, call: Call) -> Answer {
     let Some(id) = uuid_input(&call, "projectId") else {
         return Answer::Original;
     };
-    let read = read_db(&ctx, move |conn| {
-        let workspaces: Vec<Impact> = conn
+    let Some(out) = read_db(&ctx, move |conn| read_impact(conn, &id)).await else {
+        return Answer::Original;
+    };
+    Answer::Value(Output::json(Value::Array(out)))
+}
+
+/// `readDeletionImpact` (projects/project-deletion.ts).
+fn read_impact(conn: &Connection, project_id: &str) -> rusqlite::Result<Vec<Value>> {
+    let workspaces: Vec<Impact> = conn
             .prepare(
                 "select \"id\", \"name\", \"created_by_user_id\", \"last_activity_at\" from \"workspaces\" where (\"workspaces\".\"project_id\" = ?1 and \"workspaces\".\"archived_at\" is null)",
             )?
-            .query_map([&id], |r| {
+            .query_map([project_id], |r| {
                 Ok(Impact {
                     id: r.get(0)?,
                     name: json_value(r.get_ref(1)?),
@@ -332,10 +338,10 @@ pub async fn deletion_impact(ctx: Ctx, call: Call) -> Answer {
                 })
             })?
             .collect::<rusqlite::Result<_>>()?;
-        // (terminal id, workspace id, last attached)
-        let mut terminals: Vec<(String, String, i64)> = Vec::new();
-        for workspace in &workspaces {
-            let mut found: Vec<(String, String, i64)> = conn
+    // (terminal id, workspace id, last attached)
+    let mut terminals: Vec<(String, String, i64)> = Vec::new();
+    for workspace in &workspaces {
+        let mut found: Vec<(String, String, i64)> = conn
                 .prepare(
                     "select \"id\", \"origin_workspace_id\", \"last_attached_at\" from \"terminal_sessions\" where (\"terminal_sessions\".\"origin_workspace_id\" = ?1 and \"terminal_sessions\".\"status\" = 'active' and \"terminal_sessions\".\"dispose_requested_at\" is null)",
                 )?
@@ -343,12 +349,12 @@ pub async fn deletion_impact(ctx: Ctx, call: Call) -> Answer {
                     Ok((r.get(0)?, r.get(1)?, r.get::<_, Option<i64>>(2)?.unwrap_or(0)))
                 })?
                 .collect::<rusqlite::Result<_>>()?;
-            terminals.append(&mut found);
-        }
-        // terminal id -> last event
-        let mut agents: Vec<(String, i64)> = Vec::new();
-        for (terminal, _, _) in &terminals {
-            let found: Option<i64> = conn
+        terminals.append(&mut found);
+    }
+    // terminal id -> last event
+    let mut agents: Vec<(String, i64)> = Vec::new();
+    for (terminal, _, _) in &terminals {
+        let found: Option<i64> = conn
                 .query_row(
                     "select \"last_event_at\" from \"terminal_agent_bindings\" where (\"terminal_agent_bindings\".\"terminal_id\" = ?1 and \"terminal_agent_bindings\".\"ended_at\" is null)",
                     [terminal],
@@ -359,17 +365,11 @@ pub async fn deletion_impact(ctx: Ctx, call: Call) -> Answer {
                     rusqlite::Error::QueryReturnedNoRows => Ok(None),
                     other => Err(other),
                 })?;
-            if let Some(at) = found {
-                agents.push((terminal.clone(), at));
-            }
+        if let Some(at) = found {
+            agents.push((terminal.clone(), at));
         }
-        Ok((workspaces, terminals, agents))
-    })
-    .await;
-    let Some((workspaces, terminals, agents)) = read else {
-        return Answer::Original;
-    };
-    let out: Vec<Value> = workspaces
+    }
+    Ok(workspaces
         .into_iter()
         .map(|w| {
             let own: Vec<&(String, String, i64)> =
@@ -392,8 +392,7 @@ pub async fn deletion_impact(ctx: Ctx, call: Call) -> Answer {
                 "lastActiveAt": if last > 0 { json!(last) } else { Value::Null },
             })
         })
-        .collect();
-    Answer::Value(Output::json(Value::Array(out)))
+        .collect())
 }
 
 #[cfg(test)]
@@ -420,6 +419,57 @@ mod tests {
             Some(Vec::new())
         );
         assert_eq!(sparse_checkout_paths(Some(&json!("{oops"))), None);
+    }
+
+    #[test]
+    fn names_fall_back_as_the_original_does() {
+        let row = |name: &str, path: &str| -> Row {
+            let mut r = Row::new();
+            r.insert("name".into(), json!(name));
+            r.insert("repoPath".into(), json!(path));
+            r
+        };
+        assert_eq!(display_name(&row("", "/a/repo/")), "repo");
+        assert_eq!(display_name(&row("Named", "/a/repo")), "Named");
+        assert_eq!(deleted_name("", "/a/repo", "id"), "repo");
+        assert_eq!(deleted_name("", "/a/repo/", "id"), "id");
+        assert_eq!(deleted_name("", "C:\\a\\win", "id"), "win");
+        assert_eq!(deleted_name("Kept", "/a/repo/", "id"), "Kept");
+    }
+
+    #[test]
+    fn deletion_impact_counts_running_terminals_and_agents() -> rusqlite::Result<()> {
+        let conn = Connection::open_in_memory()?;
+        conn.execute_batch(
+            "create table workspaces (id text primary key, project_id text, name text not null,
+                created_by_user_id text, last_activity_at integer, archived_at integer);
+             create table terminal_sessions (id text primary key, origin_workspace_id text,
+                status text not null, last_attached_at integer, dispose_requested_at integer);
+             create table terminal_agent_bindings (terminal_id text primary key,
+                last_event_at integer not null, ended_at integer);
+             insert into workspaces values
+                ('w1', 'p', 'busy', 'u1', 500, null), ('w2', 'p', 'quiet', null, null, null),
+                ('w3', 'p', 'agent', 'u2', 100, null), ('w4', 'p', 'archived', null, 900, 1),
+                ('w5', 'other', 'elsewhere', null, 1, null);
+             insert into terminal_sessions values
+                ('t1', 'w1', 'active', 900, null), ('t2', 'w1', 'active', 9999, 1),
+                ('t3', 'w1', 'exited', 9999, null), ('t4', 'w3', 'active', null, null),
+                ('t5', 'w3', 'active', 50, null);
+             insert into terminal_agent_bindings values
+                ('t1', 1000, null), ('t3', 9999, null), ('t4', 2000, null), ('t5', 9999, 1);",
+        )?;
+        assert_eq!(
+            read_impact(&conn, "p")?,
+            vec![
+                json!({"workspaceId": "w1", "name": "busy", "createdByUserId": "u1",
+                    "runningTerminalCount": 1, "runningAgentCount": 1, "lastActiveAt": 1000}),
+                json!({"workspaceId": "w2", "name": "quiet", "createdByUserId": null,
+                    "runningTerminalCount": 0, "runningAgentCount": 0, "lastActiveAt": null}),
+                json!({"workspaceId": "w3", "name": "agent", "createdByUserId": "u2",
+                    "runningTerminalCount": 2, "runningAgentCount": 1, "lastActiveAt": 2000}),
+            ]
+        );
+        Ok(())
     }
 
     #[test]

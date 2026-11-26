@@ -973,3 +973,55 @@ Without it, wave 3 waits for the event bus to move in wave 4a.
 - **On the way:** `prepare-recording.sh` copies the live database through a read-only connection,
   so it needs Organon running. With Organon stopped, the database has no `-shm` file, and a
   read-only open fails with "unable to open database file".
+
+### 3a, first part: project reads
+
+- **Ported** ([project.rs](../../app-rs/crates/host/src/procedures/project.rs)), every one
+  `protectedProcedure`:
+  - `project.list`: the live projects with their tag folder settings as the caller sees them
+    (the same `getAllTagFolderSettings` rule as `tagFolders.list`, now shared in
+    `tag_folders.rs`). It keeps the name fallback `name || basename(repoPath)` and
+    `updatedAt || createdAt`.
+  - `project.get`: a live project, or `null`. `repoPathExists` is a `stat` that follows links
+    and asks for a directory. `sparseCheckoutPaths` follows `parseSparseCheckoutPaths`. Stored
+    text that is not JSON goes to the original, since `serde_json` and `JSON.parse` may disagree
+    on what is not JSON.
+  - `project.findBackfillConflict`: always `{ conflict: null }` for valid input.
+  - `project.listDeleted`: the name fallback `name || last path segment || id`,
+    `purgeAt = deletedAt + 30 days`, and the count of workspaces deleted with the project.
+  - `project.deletionImpact`: per live workspace, its running terminals (active, no dispose
+    asked) and their running agents (no end), with `lastActiveAt` the latest of the three
+    times, or `null`.
+  - Input zod would refuse (not a UUID, an empty path) goes to the original, which answers
+    with its own error.
+- **Fixtures** ([prepare-recording.sh](../../app-rs/scripts/prepare-recording.sh)), in the
+  scratch database only:
+  - a project deleted a day ago, with two workspaces deleted with it and one archived earlier;
+  - one with a trailing slash, no update time, ten odd sparse entries and three workspaces;
+  - one whose folder is missing, one whose path is a file, and one with sparse text that is not
+    JSON.
+- **Kept out of the fixtures, on review:**
+  - **Empty names.** At start the host fills them and stamps `updatedAt`, which would race the
+    recording.
+  - **Terminal rows.** The host's reaper ends sessions no daemon holds.
+  - **Where they are covered instead:** Rust unit tests cover the name fallbacks and
+    `deletionImpact`'s counting, with terminals and agents in every state, on an in-memory
+    database.
+- **Results:** [wave3a.calls.jsonl](../../app-rs/cases/wave3a.calls.jsonl) holds 23 calls,
+  23 of 23 against the original and 23 of 23 against the front door.
+  - 14 were answered in Rust.
+  - 9 went to the original, as designed: the 3 calls without the secret, the 5 with input zod
+    refuses, and the 1 with sparse text that is not JSON.
+- **Every wave, recorded fresh:**
+  - First run:
+    - original 642 of 645, front door 644 of 645;
+    - all 4 differences are rows in `terminal_sessions` and `terminal_agent_bindings`;
+    - the host's terminal reaper wrote them to the copied data during a call's window, in
+      `settings.agentConfigs.list`, `config.writeConfigFile` and `attachments.read`, procedures
+      that do not touch terminals.
+  - Rerun of those waves with wave 3a: all match on both hosts (172 of 172).
+  - The reaper's timing can still flake a write wave. Wave 4, which ports terminals, will need
+    the harness to account for it.
+- **Moved to 3a, second part:** `project.findByPath`, `project.detectExternalWorktrees`,
+  `workspaceCreation.listProjectWorktrees`, `searchBranches` and `searchRemoteBranches`. They
+  run git, scan the home folder or reach the cloud, and need their own fixtures.

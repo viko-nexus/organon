@@ -38,19 +38,21 @@ insert into tag_folder_settings values
 SQL
 
 # Projects for wave 3a: a deleted one with two workspaces deleted with it and one archived
-# earlier; one with an empty name, a trailing slash, odd sparse paths and running terminals;
+# earlier; one with a trailing slash, no update time, odd sparse paths and three workspaces;
 # one whose folder is missing, one whose path is a file, and one with sparse paths that are not
-# JSON. Deleted recently, so the host's purge at start keeps it.
+# JSON. Deleted recently, so the host's purge at start keeps it. Every name is set: the host
+# fills empty names at start and stamps them, which would race the recording. No terminal rows:
+# the host's reaper ends sessions no daemon holds; the Rust unit tests cover them.
 P="$S/p3a"
 rm -rf "$P"; mkdir -p "$P/odd"; printf 'x' > "$P/a-file"
 P3A=3a000000-0000-4000-8000-0000000000
 DELETED_AT=$(( $(date +%s) * 1000 - 86400000 ))
 sqlite3 "$S/data/host.db" <<SQL
 insert into projects (id, repo_path, name, created_at, updated_at, deleted_at, deleted_by_user_id) values
-  ('${P3A}01', '$P/deleted-repo/', '', 1789000000000, 1789000000000, $DELETED_AT, 'user-1');
+  ('${P3A}01', '$P/deleted-repo/', 'Deleted', 1789000000000, 1789000000000, $DELETED_AT, 'user-1');
 insert into projects (id, repo_path, name, created_at, updated_at, branch_prefix_mode, branch_prefix_custom,
   sparse_checkout_paths, naming_instructions, repo_owner, repo_name, repo_url, worktree_base_dir, icon, color) values
-  ('${P3A}02', '$P/odd/', '', 1789000000000, 0, 'custom', 'feat',
+  ('${P3A}02', '$P/odd/', 'Odd', 1789000000000, 0, 'custom', 'feat',
    '["./web/", "web", " ..\\\\x ", "-flag", "a\\\\b/", 5, "", ".", "x/-y", "deep/one//"]', 'use ids',
    'acme', 'odd', 'https://github.com/acme/odd', '/tmp/wt', 'none', '#00ff00');
 insert into projects (id, repo_path, name, created_at, updated_at) values
@@ -66,14 +68,6 @@ insert into workspaces (id, project_id, worktree_path, branch, name, type, creat
   ('${P3A}21', '${P3A}02', '$P/odd', null, 'busy', 'local', 1789000000000, 'user-1', 1789000000500),
   ('${P3A}22', '${P3A}02', '$P/odd', null, 'quiet', 'local', 1789000000001, null, null),
   ('${P3A}23', '${P3A}02', '$P/odd', null, 'only agent time', 'local', 1789000000002, 'user-2', 1789000000100);
-insert into terminal_sessions (id, origin_workspace_id, status, created_at, last_attached_at, dispose_requested_at) values
-  ('${P3A}31', '${P3A}21', 'active', 1789000000000, 1789000000900, null),
-  ('${P3A}32', '${P3A}21', 'active', 1789000000000, 1789000009999, 1789000000000),
-  ('${P3A}33', '${P3A}21', 'exited', 1789000000000, 1789000009999, null),
-  ('${P3A}34', '${P3A}23', 'active', 1789000000000, null, null);
-insert into terminal_agent_bindings (terminal_id, workspace_id, agent_id, started_at, last_event_at, last_event_type, ended_at) values
-  ('${P3A}31', '${P3A}21', 'claude', 1789000000000, 1789000001000, 'Stop', null),
-  ('${P3A}34', '${P3A}23', 'codex', 1789000000000, 1789000002000, 'Start', null);
 SQL
 
 F="$S/fsfix"
