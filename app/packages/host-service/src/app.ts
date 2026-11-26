@@ -28,6 +28,7 @@ import {
 } from "./chat-v3";
 import { createDb, type HostDb } from "./db";
 import { EventBus, GitWatcher, registerEventBusRoute } from "./events";
+import { registerFrontDoorBridge } from "./front-door-bridge";
 import { agentIsBusy, PageWatchManager } from "./page-watch/index.ts";
 import { registerForwardMuxRoute } from "./ports/forward-mux-route";
 import { portManager } from "./ports/port-manager";
@@ -558,6 +559,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		upgradeWebSocket,
 	});
 	registerChatV3Routes({ app, db, mount: chatV3, upgradeWebSocket });
+	registerFrontDoorBridge({ app, db, eventBus, hostAuth: providers.hostAuth });
 
 	// tRPC answers a streamed batch before it has read the request body, and
 	// a sandbox's ingress treats that early response as the end of the

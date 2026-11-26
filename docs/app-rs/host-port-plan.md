@@ -913,10 +913,11 @@ Without it, wave 3 waits for the event bus to move in wave 4a.
 |---|---|---|
 | 3-0 | The bridge, and the harness recording its messages next to the original's events | none |
 | 3a | `project` reads: `list`, `get`, `findByPath`, `findBackfillConflict`, `listDeleted`, `deletionImpact`, `detectExternalWorktrees`; `workspaceCreation` reads: `listProjectWorktrees`, `searchBranches`, `searchRemoteBranches` | none |
-| 3b | `project` settings: `update`, `setIcon`, `setColor`, `setWorktreeBaseDir`, `setNamingInstructions`, `setSparseCheckoutPaths`, `setBranchPrefix`, `setTagSetting`, `deleteTagSetting` | the bridge (`project:changed`) |
+| 3b | `project` settings: `update`, `setIcon`, `setColor`, `setWorktreeBaseDir`, `setNamingInstructions`, `setSparseCheckoutPaths`, `setBranchPrefix` | the bridge (`project:changed`) |
 | 3c | `git` index and ref writes: `stageFile`, `unstageFile`, `stageAll`, `unstageAll`, `discardChanges`, `discardAllUnstaged`, `discardAllStaged`, `commit`, `checkoutBranch`, `renameBranch`, `setBaseBranch` | the bridge (status mark), scratch repositories |
 | 3d | `git` network writes: `push`, `fetchBranches` | the bridge; credentials resolved as the original does; a local bare remote in replays |
 | 3e | `project` lifecycle: `create` (every mode), `initializeGit`, `setup`, `remove`, `restore`, `purge`; `workspaceCreation.adopt` | the bridge; scratch folders and repositories |
+| wave 4 | `project.setTagSetting`, `project.deleteTagSetting` (deprecated): they write tag folder settings and send those events too, so they move with `tagFolders` writes | the event bus |
 | after waves 4 and 6 | `workspaces`: `create`, `createLocal`, `createEnqueued`, `createLocalEnqueued`, `restore`, `createSession`, `aiRename`, `generateBranchName`; `workspaceCleanup`: `inspect`, `destroy`; `workspace.delete` | terminals (wave 4) and agents (wave 6) |
 
 ### Questions for the owner
@@ -924,3 +925,51 @@ Without it, wave 3 waits for the event bus to move in wave 4a.
 1. The bridge now, so wave 3 goes ahead (recommended), or wave 4a first?
 2. Workspace create, restore and destroy move after waves 4 and 6, since they start and stop
    terminals and agents (recommended)?
+
+### The owner's answers (2026-11-26)
+
+"setuju semua": the bridge now, and workspace create, restore and destroy after waves 4 and 6.
+
+### 3-0: the bridge
+
+- **host-service:** `POST /front-door/bridge` ([front-door-bridge.ts](../../app/packages/host-service/src/front-door-bridge/front-door-bridge.ts)).
+  - It is behind the host secret, as every protected route is.
+  - It takes up to 100 messages:
+    - `project` with `created`, `updated` or `deleted`;
+    - `workspace` with `created` or `updated`;
+    - `gitStatus`.
+  - For each message it runs what the original runs after its own write: `emitProjectChanged`,
+    `emitWorkspaceChanged` or `gitStatusStore.recordChange`. It reads the row after the Rust host
+    has committed, so the event carries what the database holds.
+  - A row it cannot find is reported in `missing` and sends nothing. An unknown message is a 400,
+    a body over 64 KB a 413, and an id is at most 200 characters.
+  - A deleted workspace is not a message. Its event needs only the id, but the original's delete
+    also cancels the naming job and reports telemetry from the removed row
+    (`emitLocalWorkspaceDeleted`). That stays with workspace deletion, after waves 4 and 6.
+  - Project tag settings are not passed: the two procedures that send them move to wave 4.
+  - For 3e: a project restore also brings back its workspaces (`unarchiveLocalWorkspace`), so
+    its port sends a `workspace` `created` message for each one.
+- **Rust:** `Bridge::publish` ([bridge.rs](../../app-rs/crates/host/src/bridge.rs)).
+  - It posts the messages with the host secret after the write has committed, with a 5 second
+    limit per try.
+  - A failed connection or a 5xx is tried once more, because a lost event leaves the UI showing
+    the old state. A 4xx is not retried: it would be refused again.
+  - The front door hands it to every procedure through `Ctx`. No procedure uses it yet.
+- **Tests:**
+  - The bridge's events equal the ones the original sends for the same rows: a project updated
+    and deleted, and a workspace created.
+  - A missing row sends nothing.
+  - A `gitStatus` mark makes the next status read walk the tree again.
+  - The route needs the secret and refuses unknown messages.
+  - Through the real host app (`createTestHost`), the bridge broadcasts on the host's own bus and
+    answers 401 without the secret.
+  - Rust:
+    - the body and the bearer secret are sent as expected;
+    - a 5xx is tried twice and a 400 once;
+    - nothing is sent for no messages;
+    - the debug output holds no secret.
+- **Replay:** every wave recorded fresh and replayed, 622 of 622 against the original and 622 of
+  622 against the front door. Nothing changed for the procedures already ported.
+- **On the way:** `prepare-recording.sh` copies the live database through a read-only connection,
+  so it needs Organon running. With Organon stopped, the database has no `-shm` file, and a
+  read-only open fails with "unable to open database file".

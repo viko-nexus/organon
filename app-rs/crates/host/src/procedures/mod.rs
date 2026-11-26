@@ -56,6 +56,8 @@ pub struct Ctx {
     /// `os.tmpdir()`, where workspace-fs keeps the path locks both hosts share; `None` when it
     /// cannot be the original's (an environment value that is not UTF-8).
     pub tmpdir: Option<String>,
+    /// The way to the original's event bus and git status cache; set by the front door.
+    pub bridge: Option<crate::bridge::Bridge>,
 }
 
 impl Ctx {
@@ -86,6 +88,7 @@ impl Ctx {
                 .filter(|v| !v.is_empty()),
             paths_not_unicode: false,
             tmpdir: Some(tmpdir(&get)),
+            bridge: None,
         }
     }
 
