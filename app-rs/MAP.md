@@ -40,6 +40,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 3a | `project.findByPath` (local cases), `project.detectExternalWorktrees` | `project::find_by_path`, `external_worktrees::detect` | done 2026-11-26 ([#154](https://github.com/viko-nexus/organon/pull/154)), replay 18/18 |
 | 3b | `project.update`, `setIcon`, `setColor`, `setWorktreeBaseDir`, `setNamingInstructions`, `setSparseCheckoutPaths`, `setBranchPrefix` | `project_settings::update`, `set_icon`, `set_color`, `set_worktree_base_dir`, `set_naming_instructions`, `set_sparse_checkout_paths`, `set_branch_prefix` | done 2026-11-27 ([#155](https://github.com/viko-nexus/organon/pull/155)), replay 36/36 |
 | 3c | `git.stageFile`, `unstageFile`, `stageAll`, `unstageAll`, `discardChanges`, `discardAllUnstaged`, `discardAllStaged`, `setBaseBranch` | `git_write::stage_file`, `unstage_file`, `stage_all`, `unstage_all`, `discard_changes`, `discard_all_unstaged`, `discard_all_staged`, `set_base_branch` | done 2026-11-27 ([#156](https://github.com/viko-nexus/organon/pull/156)), replay 33/33 |
+| 3c | `git.commit` | `git_write::commit` | done 2026-11-27 (PR to come), replay 12/12 |
 | 4 | `tagFolders.upsert`, `tagFolders.delete`, `workspace.update` | | move with the event bus: each sends an event from the original |
 | 4 | `panes`, `notifications` | | move with terminals and the desktop bridge |
 | 3 | `workspaces` (writes), `workspace.delete` | | move with the git writes and workspaces |

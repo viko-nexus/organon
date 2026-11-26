@@ -1,6 +1,6 @@
-//! `git` index writes (trpc/router/git/git.ts, wave 3c, first part): `stageFile`,
-//! `unstageFile`, `stageAll`, `unstageAll`, `discardChanges`, `discardAllUnstaged`,
-//! `discardAllStaged` and `setBaseBranch`.
+//! `git` index writes (trpc/router/git/git.ts, wave 3c): `stageFile`, `unstageFile`,
+//! `stageAll`, `unstageAll`, `discardChanges`, `discardAllUnstaged`, `discardAllStaged` and
+//! `setBaseBranch` (first part), and `commit` (second part).
 //!
 //! git runs with this host's environment, which the desktop builds from the user's shell as it
 //! does host-service's, plus what `createGitEnvResolver` pins (`LC_ALL=C`,
@@ -324,6 +324,93 @@ pub async fn discard_all_staged(ctx: Ctx, call: Call) -> Answer {
     success()
 }
 
+/// `gitCommitTask`'s limit in the worker pool, and the error the pool rejects with past it.
+const COMMIT_LIMIT: std::time::Duration = std::time::Duration::from_secs(60);
+const COMMIT_TIMED_OUT: &str = "[host-worker] Task \"git/commit\" timed out after 60000ms";
+
+/// `message: z.string().trim().min(1)`, `stageAll: z.boolean().default(true)`.
+fn commit_input(input: &Map<String, Value>) -> Option<(String, bool)> {
+    let message = crate::js::trim(input.get("message")?.as_str()?);
+    if message.is_empty() {
+        return None;
+    }
+    let stage_all = match input.get("stageAll") {
+        None => true,
+        Some(Value::Bool(b)) => *b,
+        Some(_) => return None,
+    };
+    Some((message.to_owned(), stage_all))
+}
+
+enum Commit {
+    Done(String),
+    NothingStaged,
+    /// `git add` or `git diff` failed: nothing was committed and no hook ran, so the original
+    /// can run the task again.
+    Unstarted,
+    /// `git commit` or the `rev-parse` after it failed, with simple-git's text. The user's hooks
+    /// have run: running them again could give another answer (a hook that fixes files and
+    /// fails once), so this is answered here.
+    Failed(String),
+    TimedOut,
+}
+
+/// `gitCommitTask` within `limit`. Past it the git process is killed, as the pool retires
+/// the worker and reaps its children.
+async fn commit_in(
+    root: &str,
+    message: &str,
+    stage_all: bool,
+    limit: std::time::Duration,
+) -> Commit {
+    let task = async {
+        if stage_all && run(root, &["add", "-A"]).await.is_err() {
+            return Commit::Unstarted;
+        }
+        let Ok(staged) = run(root, &["diff", "--cached", "--name-only"]).await else {
+            return Commit::Unstarted;
+        };
+        if crate::js::trim(&staged).is_empty() {
+            return Commit::NothingStaged;
+        }
+        if let Err(text) = run(root, &["commit", "-m", message]).await {
+            return Commit::Failed(text);
+        }
+        match run(root, &["rev-parse", "HEAD"]).await {
+            Ok(hash) => Commit::Done(crate::js::trim(&hash).to_owned()),
+            Err(text) => Commit::Failed(text),
+        }
+    };
+    tokio::time::timeout(limit, task)
+        .await
+        .unwrap_or(Commit::TimedOut)
+}
+
+pub async fn commit(ctx: Ctx, call: Call) -> Answer {
+    let Some((input, id, bridge)) = input(&ctx, &call) else {
+        return Answer::Original;
+    };
+    let Some((message, stage_all)) = commit_input(&input) else {
+        return Answer::Original;
+    };
+    let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
+        return Answer::Original;
+    };
+    match commit_in(&root, &message, stage_all, COMMIT_LIMIT).await {
+        Commit::Done(hash) => {
+            mark(&bridge, id).await;
+            Answer::Value(Output::json(json!({ "success": true, "hash": hash })))
+        }
+        Commit::NothingStaged => {
+            let (shape, meta) = procedure_error("BAD_REQUEST", "Nothing to commit", &call.path);
+            Answer::Error(shape, meta)
+        }
+        Commit::Unstarted => Answer::Original,
+        Commit::Failed(text) => failure_answer(Failure::Git(text), &call.path),
+        Commit::TimedOut => failure_answer(Failure::Git(COMMIT_TIMED_OUT.into()), &call.path),
+    }
+}
+
 pub async fn set_base_branch(ctx: Ctx, call: Call) -> Answer {
     let Some(input) = super::input::object(&call) else {
         return Answer::Original;
@@ -446,6 +533,82 @@ mod tests {
         assert!(!dir.path().join("d").exists());
         assert!(std::fs::symlink_metadata(dir.path().join("l")).is_err());
         assert!(dir.path().join("t").exists());
+        Ok(())
+    }
+
+    fn repo() -> std::io::Result<(tempfile::TempDir, String)> {
+        let dir = tempfile::tempdir()?;
+        let root = dir.path().to_str().unwrap_or_default().to_owned();
+        let git = |args: &[&str]| {
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&root)
+                .args(args)
+                .env("GIT_CONFIG_GLOBAL", "/dev/null")
+                .output()
+        };
+        git(&["init", "-q", "-b", "main"])?;
+        git(&["config", "user.name", "T"])?;
+        git(&["config", "user.email", "t@t"])?;
+        git(&["config", "commit.gpgsign", "false"])?;
+        git(&["config", "core.hooksPath", &format!("{root}/.git/hooks")])?;
+        std::fs::write(dir.path().join("a.txt"), "a")?;
+        git(&["add", "a.txt"])?;
+        git(&["commit", "-qm", "base"])?;
+        Ok((dir, root))
+    }
+
+    fn hook(root: &str, name: &str, body: &str) -> std::io::Result<()> {
+        use std::os::unix::fs::PermissionsExt;
+        let path = format!("{root}/.git/hooks/{name}");
+        std::fs::write(&path, format!("#!/bin/sh\n{body}\n"))?;
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755))
+    }
+
+    #[test]
+    fn commit_input_follows_the_schema() {
+        let read = |v: Value| commit_input(v.as_object().unwrap_or(&Map::new()));
+        assert_eq!(
+            read(json!({ "message": "  feat: x \n" })),
+            Some(("feat: x".into(), true))
+        );
+        assert_eq!(
+            read(json!({ "message": "m", "stageAll": false })),
+            Some(("m".into(), false))
+        );
+        assert_eq!(read(json!({ "message": " \t " })), None);
+        assert_eq!(read(json!({ "message": "m", "stageAll": null })), None);
+        assert_eq!(read(json!({ "stageAll": true })), None);
+    }
+
+    #[tokio::test]
+    async fn a_commit_runs_as_the_worker_task_does() -> std::io::Result<()> {
+        let (dir, root) = repo()?;
+        let limit = std::time::Duration::from_secs(20);
+        assert!(matches!(
+            commit_in(&root, "nothing", true, limit).await,
+            Commit::NothingStaged
+        ));
+        std::fs::write(dir.path().join("b.txt"), "b")?;
+        assert!(matches!(
+            commit_in(&root, "only staged", false, limit).await,
+            Commit::NothingStaged
+        ));
+        let Commit::Done(hash) = commit_in(&root, "add b", true, limit).await else {
+            panic!("no commit");
+        };
+        assert_eq!(hash.len(), 40);
+        hook(&root, "commit-msg", "echo 'rejected by hook' >&2; exit 1")?;
+        std::fs::write(dir.path().join("c.txt"), "c")?;
+        let Commit::Failed(text) = commit_in(&root, "c", true, limit).await else {
+            panic!("the hook did not refuse");
+        };
+        assert_eq!(text, "rejected by hook\n");
+        hook(&root, "commit-msg", "sleep 5")?;
+        assert!(matches!(
+            commit_in(&root, "slow", true, std::time::Duration::from_millis(200)).await,
+            Commit::TimedOut
+        ));
         Ok(())
     }
 

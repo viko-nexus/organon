@@ -1,0 +1,12 @@
+{"path": "git.commit", "input": {"json": {"workspaceId": "${W3C}01", "message": "  feat: everything \n"}}}
+{"path": "git.commit", "input": {"json": {"workspaceId": "${W3C}01", "message": "only staged", "stageAll": false}}}
+{"path": "git.commit", "input": {"json": {"workspaceId": "${W3C}02", "message": "nothing here"}}}
+{"path": "git.commit", "input": {"json": {"workspaceId": "${W3C}04", "message": "with hooks"}}}
+{"path": "git.commit", "input": {"json": {"workspaceId": "${W3C}04", "message": "please reject this"}}}
+{"path": "git.commit", "input": {"json": {"workspaceId": "${W3C}04", "message": "untracked only", "stageAll": false}}}
+{"path": "git.commit", "input": {"json": {"workspaceId": "${W3C}03", "message": "plain"}}}
+{"path": "git.commit", "input": {"json": {"workspaceId": "3c000000-0000-4000-8000-000000000099", "message": "missing"}}}
+{"path": "git.commit", "input": {"json": {"workspaceId": "${W3C}01", "message": "   "}}}
+{"path": "git.commit", "input": {"json": {"workspaceId": "${W3C}01", "message": "m", "stageAll": null}}}
+{"path": "git.commit", "input": {"json": {"workspaceId": "${W3C}01"}}}
+{"path": "git.commit", "auth": false, "input": {"json": {"workspaceId": "${W3C}01", "message": "x"}}}

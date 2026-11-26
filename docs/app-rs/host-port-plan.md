@@ -1242,3 +1242,34 @@ Merged in [#156](https://github.com/viko-nexus/organon/pull/156).
   - Kept: a status mark that cannot reach the bridge is logged and the write still answers
     success. The original's `GitWatcher` also marks the status when `.git` or the worktree
     changes ([app.ts L189-199](https://github.com/viko-nexus/organon/blob/ae966891f/app/packages/host-service/src/app.ts#L189-L199)).
+
+### 3c, second part: commit
+
+- **Ported** (`git_write::commit` in
+  [git_write.rs](../../app-rs/crates/host/src/procedures/git_write.rs)): `git.commit` runs
+  `gitCommitTask`'s steps: `add -A` when `stageAll` (default true), `diff --cached
+  --name-only` (nothing staged answers the original's `BAD_REQUEST` "Nothing to commit"),
+  `commit -m <message>` with the message trimmed as zod trims it, and `rev-parse HEAD`. The
+  user's hooks run as they do for the original. After a commit, the bridge marks the git
+  status.
+- **Failures:**
+  - `add` or `diff` failing goes to the original: nothing was committed and no hook ran.
+  - `commit` failing, a hook's refusal included, is answered here with simple-git's text as
+    the worker pool passes it on (`INTERNAL_SERVER_ERROR`, or `FORBIDDEN` for a refused
+    permission). It is not handed on: the hooks have run, and running them again could
+    answer differently, as a hook that fixes files and fails once does.
+  - Past 60 seconds the git process is killed and the call answers the pool's
+    `[host-worker] Task "git/commit" timed out after 60000ms`.
+- **Goes to the original:** a message that is blank once trimmed, a `stageAll` that is not a
+  boolean, a workspace that is missing or not a git workspace, no bridge, no secret.
+- **The harness:** both hosts commit with one fixed date, so a commit's hash is the same on
+  both and is compared as it is, not normalized. The original's git takes its environment from
+  a login shell (`getToolEnvironment`), so `prepare-recording.sh` writes the dates into the
+  scratch home's `.zshenv` and `.bash_profile`; `replay-waves.sh` gives the front door the
+  same two variables. The fixture repositories name their author.
+- **Results:**
+  - [wave3c2.calls.jsonl](../../app-rs/cases/wave3c2.calls.jsonl) holds 12 calls: a commit of
+    everything, of the staged changes only, nothing to commit on the detached clone, a commit
+    whose `pre-commit` hook leaves a file, one whose `commit-msg` hook refuses it, and the
+    refusals. 12 of 12 against both hosts, with the same commit hashes. 6 were answered in Rust
+    and 6 forwarded as designed.
