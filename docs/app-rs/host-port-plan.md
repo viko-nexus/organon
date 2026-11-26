@@ -1111,3 +1111,13 @@ Without it, wave 3 waits for the event bus to move in wave 4a.
 - **Results:**
   - [wave3a3.calls.jsonl](../../app-rs/cases/wave3a3.calls.jsonl) holds 18 calls, 18 of 18
     against both hosts. 10 were answered in Rust and 8 forwarded as designed.
+  - Every wave, recorded fresh: 685 of 685 against the original and 685 of 685 against the
+    front door.
+- **From the review** (one round), followed by 18 of 18 again:
+  - a `.git` pointer or `commondir` that is not UTF-8, or a repository path that is not, now
+    sends the scan to the original. Node reads such bytes with U+FFFD, and the first version
+    skipped that worktree where the original may list it.
+  - Kept, as a known gap: the original's worker runs `git worktree list` with the login
+    shell's environment (`getStrictShellEnvironment`), and the Rust host runs it with
+    host-service's own, which `findByPath`'s `rev-parse` also uses. The porcelain output can
+    differ only if the login shell sets `GIT_*` variables or puts another git first on `PATH`.

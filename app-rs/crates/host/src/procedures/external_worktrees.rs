@@ -129,37 +129,53 @@ fn find_worktree_dirs(root: &str, max_depth: usize) -> Option<Vec<String>> {
     Some(found)
 }
 
-/// `readPointer`: the text after `prefix` in a small file, trimmed.
-fn read_pointer(file: &str, prefix: &str) -> Option<String> {
-    let content = std::fs::read_to_string(file).ok()?;
-    let content = js::trim(&content);
-    content
-        .strip_prefix(prefix)
-        .map(|rest| js::trim(rest).to_owned())
+/// A small file's text. `Some(None)` when it cannot be read; `None` when it is not UTF-8,
+/// which Node would read with U+FFFD in it.
+fn read_text(file: &str) -> Option<Option<String>> {
+    match std::fs::read(file) {
+        Ok(bytes) => String::from_utf8(bytes).ok().map(Some),
+        Err(_) => Some(None),
+    }
 }
 
-/// `resolveMainRepo`: the repository a linked worktree belongs to.
-fn resolve_main_repo(worktree: &str) -> Option<String> {
-    let git_dir = read_pointer(&node_path::join(&[worktree, ".git"]), "gitdir:")?;
+/// `readPointer`: the text after `prefix` in a small file, trimmed.
+fn read_pointer(file: &str, prefix: &str) -> Option<Option<String>> {
+    let Some(content) = read_text(file)? else {
+        return Some(None);
+    };
+    Some(
+        js::trim(&content)
+            .strip_prefix(prefix)
+            .map(|rest| js::trim(rest).to_owned()),
+    )
+}
+
+/// `resolveMainRepo`: the repository a linked worktree belongs to. `None` for text or a path
+/// that is not UTF-8.
+fn resolve_main_repo(worktree: &str) -> Option<Option<String>> {
+    let Some(git_dir) = read_pointer(&node_path::join(&[worktree, ".git"]), "gitdir:")? else {
+        return Some(None);
+    };
     if git_dir.is_empty() {
-        return None;
+        return Some(None);
     }
     let absolute = if node_path::is_absolute(&git_dir) {
         git_dir
     } else {
         node_path::resolve(&[worktree, &git_dir])?
     };
-    let common = std::fs::read_to_string(node_path::join(&[&absolute, "commondir"])).ok()?;
+    let Some(common) = read_text(&node_path::join(&[&absolute, "commondir"]))? else {
+        return Some(None);
+    };
     let common_dir = node_path::resolve(&[&absolute, js::trim(&common)])?;
     if js::basename(&common_dir) != ".git" {
-        return None;
+        return Some(None);
     }
     let repo = node_path::dirname(&common_dir);
-    if is_directory(&repo) {
-        normalize(&repo)
-    } else {
-        None
+    if !is_directory(&repo) {
+        return Some(None);
     }
+    normalize(&repo).map(Some)
 }
 
 struct Found {
@@ -184,7 +200,7 @@ fn candidates(home: &str) -> Option<Candidates> {
         for (root, depth) in *roots {
             let root = normalize(&node_path::join(&[home, root]))?;
             for worktree in find_worktree_dirs(&root, *depth)? {
-                let Some(repo) = resolve_main_repo(&worktree) else {
+                let Some(repo) = resolve_main_repo(&worktree)? else {
                     continue;
                 };
                 let prefix = with_trailing_sep(&repo);
@@ -310,12 +326,19 @@ mod tests {
         let wt = base.join("wt");
         std::fs::create_dir_all(&wt)?;
         std::fs::write(wt.join(".git"), format!("gitdir: {}\n", git_dir.display()))?;
+        let wt_path = wt.to_str().unwrap_or_default();
         assert_eq!(
-            resolve_main_repo(wt.to_str().unwrap_or_default()),
-            repo.to_str().map(str::to_owned)
+            resolve_main_repo(wt_path),
+            Some(repo.to_str().map(str::to_owned))
         );
         std::fs::write(wt.join(".git"), "not a pointer")?;
-        assert_eq!(resolve_main_repo(wt.to_str().unwrap_or_default()), None);
+        assert_eq!(resolve_main_repo(wt_path), Some(None));
+        // Node reads these bytes as U+FFFD; the scan is then the original's to answer.
+        std::fs::write(wt.join(".git"), b"gitdir: /x\xff\n")?;
+        assert_eq!(resolve_main_repo(wt_path), None);
+        std::fs::write(wt.join(".git"), format!("gitdir: {}\n", git_dir.display()))?;
+        std::fs::write(git_dir.join("commondir"), b"../..\xff")?;
+        assert_eq!(resolve_main_repo(wt_path), None);
         assert!(std::path::Path::new(&base).exists());
         Ok(())
     }
