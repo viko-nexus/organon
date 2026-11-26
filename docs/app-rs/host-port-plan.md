@@ -1072,3 +1072,42 @@ Without it, wave 3 waits for the event bus to move in wave 4a.
     walks cloud remotes, the second scans the home folder for other tools' worktrees.
   - `workspaceCreation.searchRemoteBranches` calls `gh api` and moves to wave 5, with the other
     GitHub calls.
+
+### 3a, third part: finding a project by path, and other tools' worktrees
+
+- **Ported:**
+  - `project.findByPath` ([project.rs](../../app-rs/crates/host/src/procedures/project.rs)), its
+    local cases:
+    - a folder that is not a repository answers `needsGitInit` with the repositories two levels
+      below it, as `findChildRepos` lists them (at most 200, dot folders and `node_modules`
+      skipped, sorted as JavaScript sorts strings);
+    - a repository whose git root is a live project answers that project as the one
+      `local-path` candidate, with `matchesExpected` when `walkAllRemotes` and
+      `expectedRemoteUrl` name its GitHub remote;
+    - a repository with no project, without `walkAllRemotes`, answers no candidates.
+  - `project.detectExternalWorktrees`
+    ([external_worktrees.rs](../../app-rs/crates/host/src/procedures/external_worktrees.rs)):
+    - the same eight tool folders as `sources.ts` are scanned below the home folder, to the same
+      depth and entry limit;
+    - each worktree's repository comes from its `.git` pointer and `commondir`, and a
+      repository inside a tool's own clone folder is skipped;
+    - `git worktree list --porcelain` keeps the worktrees that have a branch, are not bare or
+      prunable, and that no workspace tracks;
+    - worktrees and repositories are sorted as the original's `localeCompare` sorts them.
+- **Goes to the original:**
+  - `walkAllRemotes` without a local project, which asks the cloud;
+  - a path that is not an absolute, readable folder (the original's `BAD_REQUEST`);
+  - a folder git refuses while a `.git` entry is in it or above it (the original may answer
+    `FORBIDDEN` there);
+  - a remote URL or a file name that is not ASCII or UTF-8;
+  - a scan longer than 4 seconds, which the original runs in its worker;
+  - input keys zod would strip, and calls without the secret.
+- **Fixtures**, in the isolated host's home:
+  - found: worktrees of the main clone in Conductor's and T3 Code's folders and at Claude
+    Squad's single level;
+  - not found: a detached worktree, one a workspace row tracks, and one whose repository is a
+    clone in Conductor's `cloud-workspaces`;
+  - the detached clone's project has a GitHub URL, so `matchesExpected` is tested both ways.
+- **Results:**
+  - [wave3a3.calls.jsonl](../../app-rs/cases/wave3a3.calls.jsonl) holds 18 calls, 18 of 18
+    against both hosts. 10 were answered in Rust and 8 forwarded as designed.

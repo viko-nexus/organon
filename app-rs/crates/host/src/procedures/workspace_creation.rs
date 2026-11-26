@@ -12,14 +12,14 @@ use crate::trpc::{Call, Output};
 
 /// One `git worktree list --porcelain` record (`parseWorktreeList`, shared/worktree-list.ts).
 #[derive(Debug, Default, PartialEq)]
-struct Worktree {
-    path: String,
-    branch: Option<String>,
-    bare: bool,
-    prunable: bool,
+pub(super) struct Worktree {
+    pub(super) path: String,
+    pub(super) branch: Option<String>,
+    pub(super) bare: bool,
+    pub(super) prunable: bool,
 }
 
-fn parse_worktree_list(raw: &str) -> Vec<Worktree> {
+pub(super) fn parse_worktrees(raw: &str) -> Vec<Worktree> {
     let mut records = Vec::new();
     let mut current: Option<Worktree> = None;
     for line in raw.split('\n') {
@@ -58,7 +58,7 @@ fn parse_worktree_list(raw: &str) -> Vec<Worktree> {
 async fn list_worktrees(repo: &str) -> Vec<Worktree> {
     git(repo, &["worktree", "list", "--porcelain"])
         .await
-        .map(|raw| parse_worktree_list(&raw))
+        .map(|raw| parse_worktrees(&raw))
         .unwrap_or_default()
 }
 
@@ -473,7 +473,7 @@ mod tests {
     #[test]
     fn worktree_list_follows_parse_worktree_list() {
         let raw = "worktree /a\nHEAD 1\nbranch refs/heads/main\n\nworktree /b\nHEAD 2\ndetached\n\nworktree /c\nbare\n\nworktree /d\nHEAD 3\nbranch refs/heads/gone\nprunable gitdir file points to non-existent location\n\nworktree /e\r\nbranch odd\n";
-        let records = parse_worktree_list(raw);
+        let records = parse_worktrees(raw);
         assert_eq!(records.len(), 5);
         assert_eq!(records[0].branch.as_deref(), Some("main"));
         assert_eq!(records[1].branch, None);

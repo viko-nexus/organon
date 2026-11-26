@@ -1,0 +1,18 @@
+{"path":"project.findByPath","input":{"json":{"repoPath":"${GITFIX}"}}}
+{"path":"project.findByPath","input":{"json":{"repoPath":"${P3A_DIR}/odd"}}}
+{"path":"project.findByPath","input":{"json":{"repoPath":"${GITFIX}/main"}}}
+{"path":"project.findByPath","input":{"json":{"repoPath":"${GITFIX}/main/new dir"}}}
+{"path":"project.findByPath","input":{"json":{"repoPath":"${GITFIX}/tracking"}}}
+{"path":"project.findByPath","input":{"json":{"repoPath":"${GITFIX}/tracking","walkAllRemotes":true}}}
+{"path":"project.findByPath","input":{"json":{"repoPath":"${GITFIX}/main","walkAllRemotes":true,"expectedRemoteUrl":"https://github.com/acme/demo"}}}
+{"path":"project.findByPath","input":{"json":{"repoPath":"${GITFIX}/main","walkAllRemotes":false,"expectedRemoteUrl":"https://github.com/acme/demo"}}}
+{"path":"project.findByPath","input":{"json":{"repoPath":"${GITFIX}/no-such-folder"}}}
+{"path":"project.findByPath","input":{"json":{"repoPath":"${FIXTURE}/text.txt"}}}
+{"path":"project.findByPath","input":{"json":{"repoPath":"relative/path"}}}
+{"path":"project.findByPath","input":{"json":{"repoPath":""}}}
+{"path":"project.findByPath","input":{"json":{}}}
+{"path":"project.findByPath","auth":false,"input":{"json":{"repoPath":"${GITFIX}/main"}}}
+{"path":"project.detectExternalWorktrees"}
+{"path":"project.detectExternalWorktrees","auth":false}
+{"path":"project.findByPath","input":{"json":{"repoPath":"${GITFIX}/detached","walkAllRemotes":true,"expectedRemoteUrl":"git@github.com:acme/demo.git"}}}
+{"path":"project.findByPath","input":{"json":{"repoPath":"${GITFIX}/detached","expectedRemoteUrl":"git@github.com:acme/demo.git"}}}
