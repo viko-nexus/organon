@@ -46,6 +46,8 @@ import { MarkdownSearch } from "renderer/screens/main/components/WorkspaceView/C
 import { toAbsoluteWorkspacePath } from "shared/absolute-paths";
 import { useStore } from "zustand";
 import type { StoreApi } from "zustand/vanilla";
+import { useWorkspace } from "../../../../../providers/WorkspaceProvider";
+import { InitializeGitPanel } from "../../../../components/WorkspaceSidebar/components/InitializeGitPanel";
 import { useRightPaneLinkTarget } from "../../../../providers/RightPaneLinkTargetProvider";
 import type {
 	ChatPaneData,
@@ -134,7 +136,19 @@ const createDiffEditor: EditorFactory<DiffAnnotationMetadata, undefined> = (
 	editStateKey,
 ) => new Editor(editorType, options, editStateKey);
 
-export function DiffPane({
+export function DiffPane(props: DiffPaneProps) {
+	const { workspace } = useWorkspace();
+	// A folder without git has no changes to show (D-77): no git queries run.
+	return workspace.branch === null ? (
+		<div className="flex h-full min-h-0 w-full flex-col overflow-hidden">
+			<InitializeGitPanel projectId={workspace.projectId} />
+		</div>
+	) : (
+		<GitDiffPane {...props} />
+	);
+}
+
+function GitDiffPane({
 	context,
 	mainStore,
 	workspaceId,
