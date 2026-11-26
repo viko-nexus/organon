@@ -5691,6 +5691,9 @@ msgstr "Datenträger {name} wieder bei {percent} %"
 msgid "Disk free"
 msgstr "Freier Speicher"
 
+msgid "Disk used"
+msgstr "Belegter Speicher"
+
 msgid "Disk version"
 msgstr "Version auf dem Datenträger"
 
@@ -7156,9 +7159,6 @@ msgstr "Vollständiger Festplattenzugriff"
 
 msgid "Full screen"
 msgstr "Vollbild"
-
-msgid "Fullest disk"
-msgstr "Vollste Festplatte"
 
 msgid "GB-hours"
 msgstr "GB-Stunden"

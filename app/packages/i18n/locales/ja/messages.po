@@ -5691,6 +5691,9 @@ msgstr "ディスク {name} は {percent}% に戻りました"
 msgid "Disk free"
 msgstr "ディスク空き容量"
 
+msgid "Disk used"
+msgstr "ディスク使用量"
+
 msgid "Disk version"
 msgstr "ディスク上のバージョン"
 
@@ -7156,9 +7159,6 @@ msgstr "フルディスクアクセス"
 
 msgid "Full screen"
 msgstr "フルスクリーン"
-
-msgid "Fullest disk"
-msgstr "最も使用率の高いディスク"
 
 msgid "GB-hours"
 msgstr "GB 時間"

@@ -5691,6 +5691,9 @@ msgstr "Schijf {name} terug op {percent}%"
 msgid "Disk free"
 msgstr "Vrije schijfruimte"
 
+msgid "Disk used"
+msgstr "Gebruikte schijfruimte"
+
 msgid "Disk version"
 msgstr "Versie op schijf"
 
@@ -7156,9 +7159,6 @@ msgstr "Volledige Schijftoegang"
 
 msgid "Full screen"
 msgstr "Volledig scherm"
-
-msgid "Fullest disk"
-msgstr "Volste schijf"
 
 msgid "GB-hours"
 msgstr "GB-uren"

@@ -5691,6 +5691,9 @@ msgstr "Dysk {name} wrócił do {percent}%"
 msgid "Disk free"
 msgstr "Wolne miejsce"
 
+msgid "Disk used"
+msgstr "Zajęte miejsce"
+
 msgid "Disk version"
 msgstr "Wersja na dysku"
 
@@ -7156,9 +7159,6 @@ msgstr "Pełny dostęp do dysku"
 
 msgid "Full screen"
 msgstr "Pełny ekran"
-
-msgid "Fullest disk"
-msgstr "Najpełniejszy dysk"
 
 msgid "GB-hours"
 msgstr "GB-godziny"

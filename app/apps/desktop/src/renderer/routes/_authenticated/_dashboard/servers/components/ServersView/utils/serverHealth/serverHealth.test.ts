@@ -11,7 +11,16 @@ const reading = {
 	memory: { totalKb: 100, usedKb: 50, percent: 50 },
 	swap: null,
 	load: [0.1, 0.1, 0.1] as [number, number, number],
-	disks: [{ mount: "/", type: "ext4", sizeKb: 100, usedKb: 40, percent: 40 }],
+	disks: [
+		{
+			mount: "/",
+			type: "ext4",
+			sizeKb: 100,
+			usedKb: 40,
+			availableKb: 60,
+			percent: 40,
+		},
+	],
 	containers: null,
 	webServices: null,
 };
@@ -29,6 +38,28 @@ const container: ServerContainer = {
 };
 
 describe("serverHealth", () => {
+	test("warns when the 15-minute load passes twice the cores, critical past four times", () => {
+		const withLoad = (load15: number) =>
+			serverHealth({
+				status: "ok",
+				readAt: 0,
+				reading: { ...reading, load: [load15, load15, load15] },
+			});
+		expect(withLoad(3.9)).toBe("ok");
+		expect(withLoad(4.1)).toBe("warning");
+		expect(withLoad(11.7)).toBe("critical");
+	});
+
+	test("ignores the load when the core count is unknown", () => {
+		expect(
+			serverHealth({
+				status: "ok",
+				readAt: 0,
+				reading: { ...reading, cpuCount: null, load: [50, 50, 50] },
+			}),
+		).toBe("ok");
+	});
+
 	test("is fine when memory and every disk are below the warning line", () => {
 		expect(serverHealth({ status: "ok", reading, readAt: 0 })).toBe("ok");
 	});
@@ -51,7 +82,14 @@ describe("serverHealth", () => {
 				reading: {
 					...reading,
 					disks: [
-						{ mount: "/", type: "ext4", sizeKb: 100, usedKb: 99, percent: 99 },
+						{
+							mount: "/",
+							type: "ext4",
+							sizeKb: 100,
+							usedKb: 99,
+							availableKb: 1,
+							percent: 99,
+						},
 					],
 				},
 			}),

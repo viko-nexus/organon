@@ -5691,6 +5691,9 @@ msgstr "Disco {name} voltou a {percent}%"
 msgid "Disk free"
 msgstr "Disco livre"
 
+msgid "Disk used"
+msgstr "Disco usado"
+
 msgid "Disk version"
 msgstr "Versão no disco"
 
@@ -7156,9 +7159,6 @@ msgstr "Acesso Total ao Disco"
 
 msgid "Full screen"
 msgstr "Tela cheia"
-
-msgid "Fullest disk"
-msgstr "Disco mais cheio"
 
 msgid "GB-hours"
 msgstr "GB-horas"
