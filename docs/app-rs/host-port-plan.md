@@ -1175,6 +1175,8 @@ Merged in [#155](https://github.com/viko-nexus/organon/pull/155).
 
 ### 3c, first part: git index writes
 
+Merged in [#156](https://github.com/viko-nexus/organon/pull/156).
+
 - **Ported** ([git_write.rs](../../app-rs/crates/host/src/procedures/git_write.rs)):
   - `git.stageFile`, `unstageFile`: `git --literal-pathspecs add -A|reset HEAD -- <paths>`,
     with the rename's old path when it differs (`resolveStagingTargetPaths`).
