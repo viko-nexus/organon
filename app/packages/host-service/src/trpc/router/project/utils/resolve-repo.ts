@@ -448,11 +448,16 @@ export async function createEmptyFolder(
 	dirName: string,
 ): Promise<ResolvedRepo> {
 	const targetPath = claimNewProjectDir(parentDir, dirName);
-	return {
-		repoPath: await realpath(targetPath),
-		remoteName: null,
-		parsed: null,
-	};
+	try {
+		return {
+			repoPath: await realpath(targetPath),
+			remoteName: null,
+			parsed: null,
+		};
+	} catch (err) {
+		await rollbackTargetDir(targetPath);
+		throw err;
+	}
 }
 
 /**

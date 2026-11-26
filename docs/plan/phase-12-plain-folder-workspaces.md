@@ -84,8 +84,14 @@ Every place that forces git today, checked in the code on 2026-11-26:
    - a folder that holds repositories still lists them, and the secondary action is now "Open the
      folder itself instead";
    - "Create new project" passes `initGit: false` to `empty` mode, which makes a plain folder;
+   - a new workspace asked for on a folder without git (the new workspace screen defaults to a
+     worktree) is created as its local workspace;
+   - the pull request sweep skips such a workspace until the folder has a `.git`, then picks up
+     its branch, so a `git init` done outside Organon also shows;
    - the `findByPath` point needed no host change: `folder` mode returns the existing project for
-     a folder that already is one, so the desktop no longer offers `git init` anywhere.
+     a folder that already is one, and no flow offers `git init` any more. A plain project that
+     holds repositories still shows the "Add the repositories" choice, whose "Open the folder
+     itself instead" returns that project.
 5. **Check:** E2E on a plain folder: open it, list files, chat, then initialise git and see
    Changes appear. Also open an existing repository and confirm nothing changed for it.
 

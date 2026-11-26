@@ -48,6 +48,7 @@ import {
 	DEFAULT_LOCAL_WORKSPACE_NAME,
 	listLiveLocalWorkspaces,
 } from "../project/utils/create-local-workspace";
+import { tryRevParseGitRoot } from "../project/utils/resolve-repo";
 import { getHostWorktreeBaseDir } from "../settings/worktree-location";
 import { claimWorkspaceRestore } from "../workspace-cleanup";
 import { createSession } from "../workspace-creation/procedures/create-session";
@@ -683,6 +684,21 @@ export const workspacesRouter = router({
 
 			const localProject = requireLocalProject(ctx, input.projectId);
 			const repoPath = requireProjectRepoPath(localProject);
+
+			// A folder without git has no branches or worktrees (D-77): a new
+			// workspace there is a local workspace on the folder.
+			if (
+				input.checkout !== "local" &&
+				input.pr === undefined &&
+				input.worktreePath === undefined &&
+				(await tryRevParseGitRoot(repoPath)) === null
+			) {
+				Object.assign(input, {
+					checkout: "local",
+					branch: undefined,
+					baseBranch: undefined,
+				});
+			}
 
 			if (input.id && input.checkout !== "local") {
 				const existing = getLocalWorkspace(ctx.db, input.id);

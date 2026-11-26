@@ -139,7 +139,7 @@ export function EmptyProjectModal({
 				<DialogHeader>
 					<DialogTitle>Create a new project</DialogTitle>
 					<DialogDescription>
-						Create a blank folder and initialize it as a Git repository.
+						Create a blank folder. Initialize git later from its Changes tab.
 					</DialogDescription>
 				</DialogHeader>
 
