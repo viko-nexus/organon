@@ -94,7 +94,7 @@ Every place that forces git today, checked in the code on 2026-11-26:
      itself instead" returns that project.
 5. **Check:** E2E on a plain folder: open it, list files, chat, then initialise git and see
    Changes appear. Also open an existing repository and confirm nothing changed for it.
-   Done 2026-11-26, PR link below. Driven over CDP in the dev app (its own data in
+   Done 2026-11-26 in [#148](https://github.com/viko-nexus/organon/pull/148). Driven over CDP in the dev app (its own data in
    `organon-dev-data`, port 9333, renderer on :3005), with real clicks and typing:
    - **Passed:** "Create new project" with a scratch parent folder made `e2e-plain-new` with no
      `.git`. The new workspace screen, left on its default "Worktree", created a local workspace
