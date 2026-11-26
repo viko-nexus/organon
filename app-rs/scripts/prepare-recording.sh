@@ -37,6 +37,39 @@ insert into tag_folder_settings values
   ('$PROJECT_ID','a1','user-2',null,null,null,1);
 SQL
 
+# Projects for wave 3a: a deleted one with two workspaces deleted with it and one archived
+# earlier; one with a trailing slash, no update time, odd sparse paths and three workspaces;
+# one whose folder is missing, one whose path is a file, and one with sparse paths that are not
+# JSON. Deleted recently, so the host's purge at start keeps it. Every name is set: the host
+# fills empty names at start and stamps them, which would race the recording. No terminal rows:
+# the host's reaper ends sessions no daemon holds; the Rust unit tests cover them.
+P="$S/p3a"
+rm -rf "$P"; mkdir -p "$P/odd"; printf 'x' > "$P/a-file"
+P3A=3a000000-0000-4000-8000-0000000000
+DELETED_AT=$(( $(date +%s) * 1000 - 86400000 ))
+sqlite3 "$S/data/host.db" <<SQL
+insert into projects (id, repo_path, name, created_at, updated_at, deleted_at, deleted_by_user_id) values
+  ('${P3A}01', '$P/deleted-repo/', 'Deleted', 1789000000000, 1789000000000, $DELETED_AT, 'user-1');
+insert into projects (id, repo_path, name, created_at, updated_at, branch_prefix_mode, branch_prefix_custom,
+  sparse_checkout_paths, naming_instructions, repo_owner, repo_name, repo_url, worktree_base_dir, icon, color) values
+  ('${P3A}02', '$P/odd/', 'Odd', 1789000000000, 0, 'custom', 'feat',
+   '["./web/", "web", " ..\\\\x ", "-flag", "a\\\\b/", 5, "", ".", "x/-y", "deep/one//"]', 'use ids',
+   'acme', 'odd', 'https://github.com/acme/odd', '/tmp/wt', 'none', '#00ff00');
+insert into projects (id, repo_path, name, created_at, updated_at) values
+  ('${P3A}03', '$P/missing', 'Missing', 1789000000001, 1789000000002),
+  ('${P3A}04', '$P/a-file', 'A file', 1789000000001, 1789000000002);
+insert into projects (id, repo_path, name, created_at, updated_at, sparse_checkout_paths) values
+  ('${P3A}05', '$P/odd', 'Bad sparse', 1789000000001, 1789000000002, '{oops');
+insert into workspaces (id, project_id, worktree_path, branch, name, type, created_at, archived_at, archive_reason) values
+  ('${P3A}11', '${P3A}01', '$P/deleted-repo', 'main', 'gone one', 'local', 1789000000000, $DELETED_AT, 'deleted'),
+  ('${P3A}12', '${P3A}01', '$P/deleted-wt', 'feat', 'gone two', 'worktree', 1789000000000, $DELETED_AT, 'deleted'),
+  ('${P3A}13', '${P3A}01', '$P/old-wt', 'old', 'merged earlier', 'worktree', 1789000000000, 1788000000000, 'merged');
+insert into workspaces (id, project_id, worktree_path, branch, name, type, created_at, created_by_user_id, last_activity_at) values
+  ('${P3A}21', '${P3A}02', '$P/odd', null, 'busy', 'local', 1789000000000, 'user-1', 1789000000500),
+  ('${P3A}22', '${P3A}02', '$P/odd', null, 'quiet', 'local', 1789000000001, null, null),
+  ('${P3A}23', '${P3A}02', '$P/odd', null, 'only agent time', 'local', 1789000000002, 'user-2', 1789000000100);
+SQL
+
 F="$S/fsfix"
 rm -rf "$F"
 mkdir -p "$F/dir a" "$F/Zdir" "$F/ädir" "$F/.hidden-dir" "$F/meta"
@@ -169,7 +202,7 @@ printf -- '--threads=1\n' > "$S/ripgreprc"
 
 cat <<ENV
 $GIT_ENV
-export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID
+export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID PROJECT_ID=$PROJECT_ID P3A=$P3A
 export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
 export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home CONFIG_FIXTURE=$K

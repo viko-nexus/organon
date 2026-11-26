@@ -12,6 +12,7 @@ mod filesystem;
 mod fs_write;
 mod git;
 mod input;
+mod project;
 mod roles;
 mod search;
 mod settings;
@@ -629,6 +630,31 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, _, caller| Box::pin(tag_folders::list(ctx, caller)),
+        }),
+        "project.list" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, _, caller| Box::pin(project::list(ctx, caller)),
+        }),
+        "project.get" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(project::get(ctx, call)),
+        }),
+        "project.findBackfillConflict" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |_, call, _| Box::pin(project::find_backfill_conflict(call)),
+        }),
+        "project.listDeleted" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, _, _| Box::pin(project::list_deleted(ctx)),
+        }),
+        "project.deletionImpact" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(project::deletion_impact(ctx, call)),
         }),
         _ => None,
     }
