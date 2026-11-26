@@ -8,6 +8,8 @@ import rawManifest from "resources/public/file-icons/manifest.json";
  */
 interface FileIconManifest {
 	fileNames: Record<string, string>;
+	/** Substring of a file name, checked after exact names, before extensions. */
+	fileNameContains: Record<string, string>;
 	fileExtensions: Record<string, string>;
 	folderNames: Record<string, string>;
 	folderNamesExpanded: Record<string, string>;

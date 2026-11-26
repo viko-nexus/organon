@@ -35,6 +35,8 @@ interface IconifySet {
 
 interface CondensedManifest {
 	fileNames: Record<string, string>;
+	/** Substring of a file name, checked after exact names, before extensions. */
+	fileNameContains: Record<string, string>;
 	fileExtensions: Record<string, string>;
 	folderNames: Record<string, string>;
 	folderNamesExpanded: Record<string, string>;
@@ -89,6 +91,16 @@ function mapTable(table: Record<string, string>, lower: boolean) {
 	return out;
 }
 
+/**
+ * vscode-icons draws VS Code's `dotenv` language with its dotenv icon, but the
+ * vscode-icons-js tables predate it and map `env` to the config icon. The
+ * language covers `.env`, `.flaskenv`, `user-dirs.dirs`, `*.env` and `.env.*`
+ * (microsoft/vscode extensions/dotenv/package.json); a substring rule is the
+ * closest Pierre's trees can express for `.env.*`.
+ */
+const DOTENV = "file-type-dotenv";
+const DOTENV_FILE_NAMES = [".env", ".flaskenv", "user-dirs.dirs"];
+
 function run() {
 	// vscode-icons-js falls back from an extension to its language table, which
 	// is keyed by extension too; an explicit extension entry wins.
@@ -96,7 +108,10 @@ function run() {
 		...mapTable(LanguagesToIcon, true),
 		...mapTable(FileExtensions1ToIcon, true),
 		...mapTable(FileExtensions2ToIcon, true),
+		env: DOTENV,
 	};
+	const fileNames = mapTable(FileNamesToIcon, false);
+	for (const name of DOTENV_FILE_NAMES) fileNames[name] = DOTENV;
 	const folderNames = mapTable(FolderNamesToIcon, true);
 	const folderNamesExpanded: Record<string, string> = {};
 	for (const [folder, name] of Object.entries(folderNames)) {
@@ -105,7 +120,8 @@ function run() {
 	}
 
 	const manifest: CondensedManifest = {
-		fileNames: mapTable(FileNamesToIcon, false),
+		fileNames,
+		fileNameContains: { ".env.": DOTENV },
 		fileExtensions,
 		folderNames,
 		folderNamesExpanded,
@@ -123,6 +139,7 @@ function run() {
 		manifest.defaultRootFolderIcon,
 		manifest.defaultRootFolderOpenIcon,
 		...Object.values(manifest.fileNames),
+		...Object.values(manifest.fileNameContains),
 		...Object.values(manifest.fileExtensions),
 		...Object.values(manifest.folderNames),
 		...Object.values(manifest.folderNamesExpanded),

@@ -55,6 +55,11 @@ export function getFileIcon(
 	if (manifest.fileNames[fileNameLower]) {
 		return { src: resolveFileIconAssetUrl(manifest.fileNames[fileNameLower]) };
 	}
+	for (const [needle, icon] of Object.entries(manifest.fileNameContains)) {
+		if (fileNameLower.includes(needle)) {
+			return { src: resolveFileIconAssetUrl(icon) };
+		}
+	}
 
 	// Check file extensions (try compound extensions first, e.g. "d.ts" before "ts")
 	const dotIndex = fileName.indexOf(".");

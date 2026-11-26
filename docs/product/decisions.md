@@ -1539,3 +1539,23 @@ the "Fullest disk" chart was the used share while the card shows the space left,
 - **Status.** The 15-minute load per core now counts: Warning above 2 times the cores, Critical
   above 4 times. These lines are the owner's choice, not a vendor default. Desktop notifications
   (`shared/servers/alerts.ts`) still cover RAM, disk, containers and web services only.
+
+## D-75 · 2026-11-26 · `.env` files get vscode-icons' dotenv icon
+
+After D-72 the owner's file tree showed `.env.example` with the plain file icon (2026-11-26).
+vscode-icons draws VS Code's `dotenv` language with its dotenv icon
+([supportedExtensions.ts L1394](https://github.com/vscode-icons/vscode-icons/blob/7375713b3a2374208fe6afc65475b32ceaf6dcd9/src/iconsManifest/supportedExtensions.ts#L1394),
+[languages.ts L173](https://github.com/vscode-icons/vscode-icons/blob/7375713b3a2374208fe6afc65475b32ceaf6dcd9/src/iconsManifest/languages.ts#L173)).
+VS Code gives that language to `.env`, `.flaskenv`, `user-dirs.dirs`, `*.env` and `.env.*`
+([dotenv/package.json L18](https://github.com/microsoft/vscode/blob/a0913d44a9bfd44328303300cd8a668e6967de76/extensions/dotenv/package.json#L18)).
+The `vscode-icons-js` 11.6.1 tables predate it: `env` mapped to the config icon and `.env.*` to the
+plain file icon.
+
+- **Rule.** The manifest maps those names and the `env` extension to `file-type-dotenv`, and gains a
+  `fileNameContains` table with `.env.`. Pierre's trees have no prefix rule, so the tree and
+  `getFileIcon` both use the substring, before extensions, as Pierre does. Trade-off: a code file
+  such as `app.env.ts`, `config.env.js` or `foo.env.d.ts` gets the dotenv icon over its language
+  icon (VS Code itself gives `.env.ts` the dotenv language). None of the owner's projects had such a
+  name on 2026-11-26, while `tunnel.env.example`-style names did.
+- **Fix found on the way.** Since D-72 a failed sprite load was an unhandled rejection, which failed
+  four `useChangedFilesTree` tests; the tree now keeps Pierre's icons and retries on the next mount.
