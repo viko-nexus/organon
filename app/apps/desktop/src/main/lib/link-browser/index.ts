@@ -6,7 +6,11 @@ import { attachGuestContextMenu } from "main/lib/browser/guest-context-menu";
 import { presentAsChrome } from "main/lib/browser/pane-session";
 import { allowInPlaceNavigation } from "main/lib/browser/popup-window";
 import { safeOpenExternal } from "main/lib/safe-url";
-import { isWebLink, LINK_BROWSER_PARTITION } from "shared/link-browser";
+import {
+	isWebLink,
+	LINK_BROWSER_PARTITION,
+	unwrapRedirectLink,
+} from "shared/link-browser";
 import { linkWindowOpen, SIGN_IN_POPUP } from "./link-window-open";
 
 export type LinkSource = "mail" | "messages";
@@ -89,10 +93,11 @@ export function initLinkBrowser(): void {
  */
 export function openLinkFrom(
 	source: LinkSource,
-	url: string,
+	link: string,
 	mode?: LinkBrowserEvent["mode"],
 ): void {
-	if (!isWebLink(url)) return;
+	if (!isWebLink(link)) return;
+	const url = unwrapRedirectLink(link);
 	const target = mode ?? appState.data.linksState.mailAndMessages;
 	if (target !== "external" && linkBrowserEvents.listenerCount("event") > 0) {
 		linkBrowserEvents.emit("event", {

@@ -27,3 +27,21 @@ test("Open Link in New Tab opens a tab whatever the owner chose for clicks", () 
 		},
 	]);
 });
+
+test("a Google redirect link opens the page it points to", () => {
+	const events: LinkBrowserEvent[] = [];
+	const listener = (event: LinkBrowserEvent) => events.push(event);
+	linkBrowserEvents.on("event", listener);
+	try {
+		openLinkFrom(
+			"messages",
+			"https://www.google.com/url?q=https://app.notion.com/p/abc&sa=D",
+			"tab",
+		);
+	} finally {
+		linkBrowserEvents.off("event", listener);
+	}
+	expect(events.map((event) => event.url)).toEqual([
+		"https://app.notion.com/p/abc",
+	]);
+});

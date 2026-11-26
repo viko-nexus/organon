@@ -18,6 +18,7 @@ import type {
 } from "shared/messages/catalog";
 import { serviceDisplayName, serviceKey } from "shared/messages/settings";
 import { selectMessagesService } from "../../utils/selectMessagesService";
+import { showMessagesService } from "../../utils/showMessagesService";
 import { MessagesEmptyState } from "../MessagesEmptyState";
 import { MessagesServiceFrame } from "../MessagesServiceFrame";
 import { MessagesServiceStrip } from "../MessagesServiceStrip";
@@ -51,7 +52,10 @@ export function MessagesView({
 	}, [selectedKey]);
 
 	const select = (key: MessagesInstanceKey) =>
-		void navigate({ to: "/messages", search: { service: key } });
+		showMessagesService(
+			key,
+			(service) => void navigate({ to: "/messages", search: { service } }),
+		);
 	const add = (id: MessagesServiceId) => {
 		const key = addAccount(id);
 		if (key) select(key);
