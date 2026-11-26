@@ -104,4 +104,35 @@ describe("openUrlInRightPane", () => {
 			"https://new.example.com",
 		]);
 	});
+
+	it("with newTab, opens a new browser tab instead of replacing one", () => {
+		const store = storeWith(
+			[tab("tab-1", browser("b1", "https://docs.example.com"))],
+			"tab-1",
+		);
+
+		openUrlInRightPane(store, "https://new.example.com", { newTab: true });
+
+		expect(store.getState().tabs).toHaveLength(2);
+		expect(browserUrls(store)).toEqual([
+			"https://docs.example.com",
+			"https://new.example.com",
+		]);
+		expect(store.getState().activeTabId).not.toBe("tab-1");
+	});
+
+	it("with newTab, shows the tab that already has that page", () => {
+		const store = storeWith(
+			[
+				tab("tab-1", browser("b1", "https://new.example.com")),
+				tab("tab-2", browser("b2", "https://docs.example.com")),
+			],
+			"tab-2",
+		);
+
+		openUrlInRightPane(store, "https://new.example.com", { newTab: true });
+
+		expect(store.getState().tabs).toHaveLength(2);
+		expect(store.getState().activeTabId).toBe("tab-1");
+	});
 });

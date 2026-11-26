@@ -98,7 +98,8 @@ export function useOpenChatLink({
 				const action =
 					chosen ?? getUrlAction(event, href) ?? (isPlain ? "pane" : null);
 				if (action === null) showHint(event.clientX, event.clientY);
-				else runUrlLinkAction(depsRef.current, href, action);
+				// A link from chat opens beside what is open, never over it.
+				else runUrlLinkAction(depsRef.current, href, action, { newTab: true });
 				return true;
 			}
 
