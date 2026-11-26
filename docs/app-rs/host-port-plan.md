@@ -1273,6 +1273,8 @@ Merged in [#156](https://github.com/viko-nexus/organon/pull/156).
     whose `pre-commit` hook leaves a file, one whose `commit-msg` hook refuses it, and the
     refusals. 12 of 12 against both hosts, with the same commit hashes. 6 were answered in Rust
     and 6 forwarded as designed.
+  - Every wave, recorded fresh after the review fixes: 766 of 766 against the original and 766
+    of 766 against the front door.
 - **From the review** (one round), followed by 12 of 12 again:
   - Fixed: git never sees `HOST_SERVICE_SECRET`, `AUTH_TOKEN` or `BROWSER_BRIDGE_SECRET`.
     host-service runs git with its login shell's environment (`createGitEnvResolver`), not its
