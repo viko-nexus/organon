@@ -3019,9 +3019,6 @@ msgstr "无法{action}：{device}上{organization}的本地主机服务不可用
 msgid "Cannot demote the last owner. Promote someone else first."
 msgstr "无法降级最后一位所有者。请先提升其他人。"
 
-msgid "Cannot invite users as {roleName}"
-msgstr "无法以{roleName}身份邀请用户"
-
 msgid "Cannot remove the last owner. Transfer ownership first."
 msgstr "无法移除最后一位所有者。请先转移所有权。"
 
@@ -6643,9 +6640,6 @@ msgstr "发送失败"
 msgid "Failed to send feedback"
 msgstr "发送反馈失败"
 
-msgid "Failed to send invitation"
-msgstr "发送邀请失败"
-
 msgid "Failed to send migration report"
 msgstr "发送迁移报告失败"
 
@@ -8008,16 +8002,10 @@ msgstr "邀请已取消"
 msgid "Invitation not found"
 msgstr "未找到邀请"
 
-msgid "Invitation sent to {email}"
-msgstr "邀请已发送至{email}"
-
 msgid "Invite"
 msgstr "邀请"
 
 msgid "Invite member"
-msgstr "邀请成员"
-
-msgid "Invite Member"
 msgstr "邀请成员"
 
 msgid "Invite pending"
@@ -13766,12 +13754,6 @@ msgstr "自托管"
 msgid "Send"
 msgstr "发送"
 
-msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
-msgstr "发送加入{organizationName}的邀请。48小时后过期。"
-
-msgid "Send Invitation"
-msgstr "发送邀请"
-
 msgid "Send keystrokes, manage windows, and control other applications."
 msgstr "发送按键、管理窗口并控制其他应用程序。"
 
@@ -16773,9 +16755,6 @@ msgstr "用户消息"
 
 msgid "User not found"
 msgstr "未找到用户"
-
-msgid "user@example.com"
-msgstr "user@example.com"
 
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@host、ssh://user@host:2222 或 ssh 配置中的别名"

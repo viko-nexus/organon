@@ -3019,9 +3019,6 @@ msgstr "Nie można {action}: lokalna usługa hosta jest niedostępna dla {organi
 msgid "Cannot demote the last owner. Promote someone else first."
 msgstr "Nie można zdegradować ostatniego właściciela. Najpierw awansuj kogoś innego."
 
-msgid "Cannot invite users as {roleName}"
-msgstr "Nie można zapraszać użytkowników jako {roleName}"
-
 msgid "Cannot remove the last owner. Transfer ownership first."
 msgstr "Nie można usunąć ostatniego właściciela. Najpierw przekaż własność."
 
@@ -6643,9 +6640,6 @@ msgstr "Nie udało się wysłać"
 msgid "Failed to send feedback"
 msgstr "Nie udało się wysłać opinii"
 
-msgid "Failed to send invitation"
-msgstr "Nie udało się wysłać zaproszenia"
-
 msgid "Failed to send migration report"
 msgstr "Nie udało się wysłać raportu migracji"
 
@@ -8008,16 +8002,10 @@ msgstr "Zaproszenie anulowane"
 msgid "Invitation not found"
 msgstr "Nie znaleziono zaproszenia"
 
-msgid "Invitation sent to {email}"
-msgstr "Zaproszenie wysłane na {email}"
-
 msgid "Invite"
 msgstr "Zaproś"
 
 msgid "Invite member"
-msgstr "Zaproś członka"
-
-msgid "Invite Member"
 msgstr "Zaproś członka"
 
 msgid "Invite pending"
@@ -13766,12 +13754,6 @@ msgstr "Własny hosting"
 msgid "Send"
 msgstr "Wyślij"
 
-msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
-msgstr "Wyślij zaproszenie do {organizationName}. Wygasa po 48 godzinach."
-
-msgid "Send Invitation"
-msgstr "Wyślij zaproszenie"
-
 msgid "Send keystrokes, manage windows, and control other applications."
 msgstr "Wysyłanie naciśnięć klawiszy, zarządzanie oknami i sterowanie innymi aplikacjami."
 
@@ -16773,9 +16755,6 @@ msgstr "Wiadomości użytkownika"
 
 msgid "User not found"
 msgstr "Nie znaleziono użytkownika"
-
-msgid "user@example.com"
-msgstr "user@example.com"
 
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "użytkownik@host, ssh://użytkownik@host:2222 lub alias z konfiguracji ssh"

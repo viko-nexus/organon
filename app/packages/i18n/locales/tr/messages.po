@@ -3019,9 +3019,6 @@ msgstr "{action} işlemi yapılamıyor: {device} üzerinde {organization} için 
 msgid "Cannot demote the last owner. Promote someone else first."
 msgstr "Son sahibin yetkisi düşürülemez. Önce başka birini yükseltin."
 
-msgid "Cannot invite users as {roleName}"
-msgstr "Kullanıcılar {roleName} rolüyle davet edilemez"
-
 msgid "Cannot remove the last owner. Transfer ownership first."
 msgstr "Son sahip kaldırılamaz. Önce sahipliği devredin."
 
@@ -6643,9 +6640,6 @@ msgstr "Gönderilemedi"
 msgid "Failed to send feedback"
 msgstr "Geri bildirim gönderilemedi"
 
-msgid "Failed to send invitation"
-msgstr "Davet gönderilemedi"
-
 msgid "Failed to send migration report"
 msgstr "Geçiş raporu gönderilemedi"
 
@@ -8008,16 +8002,10 @@ msgstr "Davet iptal edildi"
 msgid "Invitation not found"
 msgstr "Davet bulunamadı"
 
-msgid "Invitation sent to {email}"
-msgstr "{email} adresine davet gönderildi"
-
 msgid "Invite"
 msgstr "Davet et"
 
 msgid "Invite member"
-msgstr "Üye davet et"
-
-msgid "Invite Member"
 msgstr "Üye davet et"
 
 msgid "Invite pending"
@@ -13766,12 +13754,6 @@ msgstr "Kendi sunucunuzda"
 msgid "Send"
 msgstr "Gönder"
 
-msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
-msgstr "{organizationName} kuruluşuna katılmak için davet gönderin. 48 saat içinde sona erer."
-
-msgid "Send Invitation"
-msgstr "Davet gönder"
-
 msgid "Send keystrokes, manage windows, and control other applications."
 msgstr "Tuş vuruşları gönderin, pencereleri yönetin ve diğer uygulamaları denetleyin."
 
@@ -16773,9 +16755,6 @@ msgstr "Kullanıcı mesajları"
 
 msgid "User not found"
 msgstr "Kullanıcı bulunamadı"
-
-msgid "user@example.com"
-msgstr "user@example.com"
 
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "kullanıcı@host, ssh://kullanıcı@host:2222 veya bir ssh yapılandırma takma adı"

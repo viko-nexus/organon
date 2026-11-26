@@ -95,3 +95,18 @@ describe("Create organization", () => {
 		expect(linking).toEqual([]);
 	});
 });
+
+describe("Invite member", () => {
+	test("is not offered: the local API answers invitations with 404, and Organon has one member", () => {
+		const offering = sources
+			.filter(({ path }) => !/\.test\.tsx?$/.test(path))
+			.filter(({ text }) =>
+				/useInviteMemberDialogStore|organization\.inviteMember\b/.test(text),
+			)
+			.map(({ path }) => path);
+		// Share popovers of pages and cloud workspaces, which only the cloud API serves.
+		expect(offering).toEqual([
+			"routes/_authenticated/_dashboard/hooks/useShareDirectory/useShareDirectory.ts",
+		]);
+	});
+});

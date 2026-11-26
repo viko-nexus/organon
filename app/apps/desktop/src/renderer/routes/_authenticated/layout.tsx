@@ -62,7 +62,6 @@ import { FileMenuListener } from "./components/FileMenuListener";
 import { GitInitConfirmDialog } from "./components/GitInitConfirmDialog";
 import { GlobalBrowserLifecycle } from "./components/GlobalBrowserLifecycle";
 import { GlobalPaneLayoutRequests } from "./components/GlobalPaneLayoutRequests";
-import { InviteMemberDialog } from "./components/InviteMemberDialog";
 import { LinkBrowserController } from "./components/LinkBrowserController";
 import { MailController } from "./components/MailController";
 import { MessagesController } from "./components/MessagesController";
@@ -327,7 +326,6 @@ function AuthenticatedLayout() {
 									<V1AutoMigration />
 									<GitInitConfirmDialog />
 									<Paywall />
-									<InviteMemberDialog />
 									<ResizeMachineConfirmDialog />
 								</WorkerPoolContextProvider>
 							</TagFolderWorkspacesProvider>

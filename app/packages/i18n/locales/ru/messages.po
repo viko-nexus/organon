@@ -3019,9 +3019,6 @@ msgstr "Не удалось {action}: локальная служба хоста
 msgid "Cannot demote the last owner. Promote someone else first."
 msgstr "Нельзя понизить последнего владельца. Сначала повысьте кого-то ещё."
 
-msgid "Cannot invite users as {roleName}"
-msgstr "Нельзя приглашать пользователей с ролью {roleName}"
-
 msgid "Cannot remove the last owner. Transfer ownership first."
 msgstr "Нельзя удалить последнего владельца. Сначала передайте владение."
 
@@ -6643,9 +6640,6 @@ msgstr "Не удалось отправить"
 msgid "Failed to send feedback"
 msgstr "Не удалось отправить отзыв"
 
-msgid "Failed to send invitation"
-msgstr "Не удалось отправить приглашение"
-
 msgid "Failed to send migration report"
 msgstr "Не удалось отправить отчёт о миграции"
 
@@ -8008,16 +8002,10 @@ msgstr "Приглашение отменено"
 msgid "Invitation not found"
 msgstr "Приглашение не найдено"
 
-msgid "Invitation sent to {email}"
-msgstr "Приглашение отправлено на {email}"
-
 msgid "Invite"
 msgstr "Пригласить"
 
 msgid "Invite member"
-msgstr "Пригласить участника"
-
-msgid "Invite Member"
 msgstr "Пригласить участника"
 
 msgid "Invite pending"
@@ -13766,12 +13754,6 @@ msgstr "Собственный хостинг"
 msgid "Send"
 msgstr "Отправить"
 
-msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
-msgstr "Отправьте приглашение в {organizationName}. Действует 48 часов."
-
-msgid "Send Invitation"
-msgstr "Отправить приглашение"
-
 msgid "Send keystrokes, manage windows, and control other applications."
 msgstr "Отправлять нажатия клавиш, управлять окнами и другими приложениями."
 
@@ -16773,9 +16755,6 @@ msgstr "Сообщения пользователя"
 
 msgid "User not found"
 msgstr "Пользователь не найден"
-
-msgid "user@example.com"
-msgstr "user@example.com"
 
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@host, ssh://user@host:2222 или псевдоним из конфигурации ssh"
