@@ -1075,6 +1075,8 @@ Without it, wave 3 waits for the event bus to move in wave 4a.
 
 ### 3a, third part: finding a project by path, and other tools' worktrees
 
+Merged in [#154](https://github.com/viko-nexus/organon/pull/154).
+
 - **Ported:**
   - `project.findByPath` ([project.rs](../../app-rs/crates/host/src/procedures/project.rs)), its
     local cases:
