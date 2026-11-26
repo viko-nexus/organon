@@ -16,11 +16,12 @@ use crate::js;
 use crate::trpc::{Call, Output, procedure_error};
 
 const NOT_SET_UP: &str = "Project is not set up on this host";
-/// `MAX_PROJECT_ICON_LENGTH`, in UTF-16 code units as zod counts a string.
+/// `MAX_PROJECT_ICON_LENGTH`. zod 4.6 measures a string in code points, not UTF-16 units
+/// (`$ZodCheckMaxLength`, zod/v4/core/checks.js), as every length here.
 const MAX_ICON_LENGTH: usize = 256 * 1024;
 /// `MAX_NAMING_INSTRUCTIONS_LENGTH`.
 const MAX_NAMING_INSTRUCTIONS_LENGTH: usize = 2000;
-/// The input schema of `setSparseCheckoutPaths`: at most 1000 entries of 1024 code units.
+/// The input schema of `setSparseCheckoutPaths`: at most 1000 entries of 1024 code points.
 const MAX_SPARSE_INPUTS: usize = 1000;
 const MAX_SPARSE_INPUT_LENGTH: usize = 1024;
 /// `MAX_SPARSE_CHECKOUT_PATHS` (sparse-checkout.ts).
@@ -32,8 +33,8 @@ enum Done {
     NotFound(String),
 }
 
-fn utf16_len(s: &str) -> usize {
-    s.encode_utf16().count()
+fn code_points(s: &str) -> usize {
+    s.chars().count()
 }
 
 /// The input object and its `projectId` (`z.string().uuid()`); `None` for the original.
@@ -177,7 +178,8 @@ fn icon_input(value: Option<&Value>) -> Option<Value> {
     match value? {
         Value::Null => Some(Value::Null),
         Value::String(s)
-            if s == "none" || (s.starts_with("data:image/") && utf16_len(s) <= MAX_ICON_LENGTH) =>
+            if s == "none"
+                || (s.starts_with("data:image/") && code_points(s) <= MAX_ICON_LENGTH) =>
         {
             Some(json!(s))
         }
@@ -258,7 +260,7 @@ pub async fn set_naming_instructions(ctx: Ctx, call: Call) -> Answer {
     };
     let instructions = match input.get("instructions") {
         Some(Value::Null) => None,
-        Some(Value::String(s)) if utf16_len(s) <= MAX_NAMING_INSTRUCTIONS_LENGTH => {
+        Some(Value::String(s)) if code_points(s) <= MAX_NAMING_INSTRUCTIONS_LENGTH => {
             Some(js::trim(s).to_owned()).filter(|t| !t.is_empty())
         }
         _ => return Answer::Original,
@@ -289,7 +291,7 @@ fn sparse_input(value: Option<&Value>) -> Option<Vec<String>> {
     for item in items {
         let s = item
             .as_str()
-            .filter(|s| utf16_len(s) <= MAX_SPARSE_INPUT_LENGTH)?;
+            .filter(|s| code_points(s) <= MAX_SPARSE_INPUT_LENGTH)?;
         entries.push(s);
     }
     let mut paths: Vec<String> = Vec::new();
@@ -487,6 +489,10 @@ mod tests {
             json!("ticket id first")
         );
         assert_eq!(column(&ctx, LIVE, "updated_at"), json!(0));
+        // zod 4.6 counts code points: 2000 of them pass, though they are 4000 UTF-16 units.
+        let wide = "\u{1F600}".repeat(MAX_NAMING_INSTRUCTIONS_LENGTH);
+        let long = set_naming_instructions(ctx.clone(), set(LIVE, &wide)).await;
+        assert_eq!(value(long), Some(json!({ "namingInstructions": wide })));
         let blank = set_naming_instructions(ctx.clone(), set(LIVE, "   ")).await;
         assert_eq!(value(blank), Some(json!({ "namingInstructions": null })));
         assert_eq!(column(&ctx, LIVE, "naming_instructions"), Value::Null);

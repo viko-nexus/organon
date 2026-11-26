@@ -1157,3 +1157,14 @@ Merged in [#154](https://github.com/viko-nexus/organon/pull/154).
     26 were answered in Rust and 10 forwarded as designed.
   - This is the first live check of the bridge (3-0): each of the six event writes reached the
     original, which broadcast the same `project:changed` as after its own write.
+- **From the review** (one round):
+  - Fixed: lengths are counted in code points, as zod 4.6.6 counts them
+    (`$ZodCheckMaxLength` in the installed package's `zod/v4/core/checks.js`, lines 271-273;
+    not in this repository, so no link), not in UTF-16 units. 2000 emoji as naming instructions now write in
+    Rust instead of going to the original; a unit test covers it.
+  - Kept: when the bridge cannot be reached after the write committed (the original
+    restarting, say), the `project:changed` event is lost and the answer is still a success,
+    since the write stands. The desktop refetches `project.list` every 30 seconds as a
+    fallback ([useHostProjects.ts L31](https://github.com/viko-nexus/organon/blob/643bcd840/app/apps/desktop/src/renderer/hooks/host-projects/useHostProjects/useHostProjects.ts#L31),
+    used at L110), so the sidebar catches up without a reload. A queue that resends lost
+    messages can come with wave 4a, when the event bus itself moves.
