@@ -23,6 +23,7 @@ import {
 	adoptLocalRepo,
 	cloneRepoInto,
 	cloneTemplateInto,
+	createEmptyFolder,
 	initEmptyRepo,
 	initLocalRepoInPlace,
 	type ResolvedRepo,
@@ -209,16 +210,19 @@ async function persistExistingFolder(
 }
 
 /**
- * Empty mode: mkdir + git init + initial commit, then run the saga.
- * The project lives local-only — no GitHub remote until first push.
+ * Empty mode: mkdir + git init + initial commit, then run the saga; with
+ * `initGit: false`, mkdir only (phase 12). The project lives local-only — no
+ * GitHub remote until first push.
  */
 export async function createFromEmpty(
 	ctx: HostServiceContext,
-	args: { name: string; parentDir: string },
+	args: { name: string; parentDir: string; initGit?: boolean },
 ): Promise<CreateResult> {
-	const resolved = await classifyGitFailure(
-		initEmptyRepo(args.parentDir, dirNameForEmpty(args.name)),
-	);
+	const dirName = dirNameForEmpty(args.name);
+	const resolved =
+		args.initGit === false
+			? await createEmptyFolder(args.parentDir, dirName)
+			: await classifyGitFailure(initEmptyRepo(args.parentDir, dirName));
 	return persistFromResolved(ctx, {
 		name: args.name,
 		resolved,
@@ -261,7 +265,7 @@ export async function initializeProjectGit(
 ): Promise<{ branch: string }> {
 	const repoPath = requireProjectRepoPath(requireLocalProject(ctx, projectId));
 	const root = await tryRevParseGitRoot(repoPath);
-	if (root !== null && root !== repoPath) {
+	if (root !== null && root !== (await realpath(repoPath))) {
 		throw new TRPCError({
 			code: "CONFLICT",
 			message: `This folder is inside the git repository at ${root}.`,

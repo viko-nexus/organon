@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 // Recursive deletes go through async `rm`: a failed clone/init rolls back an
 // entire repo directory, and rmSync would hold the event loop for the whole
 // walk.
-import { rm } from "node:fs/promises";
+import { realpath, rm } from "node:fs/promises";
 import { dirname, join, resolve as resolvePath } from "node:path";
 import { parseGitHubRemote } from "@organon/shared/github-remote";
 import { TRPCError } from "@trpc/server";
@@ -423,6 +423,38 @@ export async function resolveMatchingSlug(
 	return { repoPath: gitRoot, remoteName, parsed };
 }
 
+/** Atomic mkdir of `<parentDir>/<dirName>` for a new project; returns its path. */
+function claimNewProjectDir(parentDir: string, dirName: string): string {
+	if (!dirName.trim() || /[/\\]/.test(dirName)) {
+		throw new TRPCError({
+			code: "BAD_REQUEST",
+			message: `Invalid directory name: "${dirName}"`,
+		});
+	}
+	const resolvedParentDir = resolvePath(parentDir);
+	ensureParentDirectory(resolvedParentDir);
+	const targetPath = join(resolvedParentDir, dirName);
+	claimEmptyTargetDir(targetPath);
+	return targetPath;
+}
+
+/**
+ * A new project as a plain folder at `<parentDir>/<dirName>` (phase 12):
+ * no git, which stays a separate action. Stored by its real path, as git
+ * would report it after `git init`.
+ */
+export async function createEmptyFolder(
+	parentDir: string,
+	dirName: string,
+): Promise<ResolvedRepo> {
+	const targetPath = claimNewProjectDir(parentDir, dirName);
+	return {
+		repoPath: await realpath(targetPath),
+		remoteName: null,
+		parsed: null,
+	};
+}
+
 /**
  * Empty git repo at `<parentDir>/<dirName>`: atomic mkdir (fails on EEXIST,
  * so we never blow away someone else's directory), `git init`, initial
@@ -436,18 +468,7 @@ export async function initEmptyRepo(
 	parentDir: string,
 	dirName: string,
 ): Promise<ResolvedRepo> {
-	if (!dirName.trim() || /[/\\]/.test(dirName)) {
-		throw new TRPCError({
-			code: "BAD_REQUEST",
-			message: `Invalid directory name: "${dirName}"`,
-		});
-	}
-
-	const resolvedParentDir = resolvePath(parentDir);
-	ensureParentDirectory(resolvedParentDir);
-	const targetPath = join(resolvedParentDir, dirName);
-	claimEmptyTargetDir(targetPath);
-
+	const targetPath = claimNewProjectDir(parentDir, dirName);
 	try {
 		await gitInitMainBranch(targetPath);
 		await commitInitialEmpty(targetPath);
