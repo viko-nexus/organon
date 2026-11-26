@@ -1,0 +1,182 @@
+import { Database } from "bun:sqlite";
+import { describe, expect, it } from "bun:test";
+import { resolve } from "node:path";
+import { drizzle } from "drizzle-orm/bun-sqlite";
+import { migrate } from "drizzle-orm/bun-sqlite/migrator";
+import { Hono } from "hono";
+import type { HostDb } from "../db";
+import * as schema from "../db/schema";
+import { projects, workspaces } from "../db/schema";
+import type { EventBus } from "../events";
+import { emitProjectChanged } from "../projects/local-project-store";
+import { gitStatusStore } from "../trpc/router/git/utils/git-status-store";
+import {
+	emitWorkspaceChanged,
+	getLocalWorkspace,
+} from "../workspaces/local-workspace-store";
+import {
+	applyBridgeMessages,
+	registerFrontDoorBridge,
+} from "./front-door-bridge";
+
+const MIGRATIONS_FOLDER = resolve(import.meta.dir, "../../drizzle");
+
+function createTestDb(): HostDb {
+	const db = drizzle(new Database(":memory:"), { schema });
+	migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+	return db as unknown as HostDb;
+}
+
+/** Records every broadcast, with `occurredAt` left out. */
+function recordingBus() {
+	const sent: { method: string; payload: unknown }[] = [];
+	const bus = new Proxy(
+		{},
+		{
+			get:
+				(_target, method: string) =>
+				(payload: Record<string, unknown> | string) =>
+					sent.push({
+						method,
+						payload:
+							typeof payload === "object"
+								? { ...payload, occurredAt: undefined }
+								: payload,
+					}),
+		},
+	) as unknown as EventBus;
+	return { bus, sent };
+}
+
+function seed(db: HostDb) {
+	db.insert(projects)
+		.values({ id: "p1", repoPath: "/repo", name: "Repo", createdAt: 1 })
+		.run();
+	db.insert(workspaces)
+		.values({
+			id: "w1",
+			projectId: "p1",
+			worktreePath: "/repo",
+			branch: null,
+			name: "local",
+			type: "local",
+			createdAt: 1,
+		})
+		.run();
+}
+
+describe("applyBridgeMessages", () => {
+	it("sends the same project and workspace events the original sends after its own write", () => {
+		const db = createTestDb();
+		seed(db);
+		const viaBridge = recordingBus();
+		const original = recordingBus();
+
+		const result = applyBridgeMessages({ db, eventBus: viaBridge.bus }, [
+			{ kind: "project", projectId: "p1", change: "updated" },
+			{ kind: "project", projectId: "gone", change: "deleted" },
+			{ kind: "workspace", workspaceId: "w1", change: "created" },
+		]);
+
+		const project = db.query.projects.findFirst().sync();
+		const workspace = getLocalWorkspace(db, "w1");
+		if (!project || !workspace) throw new Error("seed missing");
+		emitProjectChanged(original.bus, "updated", project);
+		emitProjectChanged(original.bus, "deleted", "gone");
+		emitWorkspaceChanged({ db, eventBus: original.bus }, "created", workspace);
+		expect(result).toEqual({ applied: 3, missing: [] });
+		expect(viaBridge.sent).toEqual(original.sent);
+	});
+
+	it("reports a row it cannot find and sends nothing for it", () => {
+		const db = createTestDb();
+		const { bus, sent } = recordingBus();
+
+		const result = applyBridgeMessages({ db, eventBus: bus }, [
+			{ kind: "project", projectId: "nope", change: "updated" },
+			{ kind: "workspace", workspaceId: "nope-w", change: "updated" },
+		]);
+
+		expect(result).toEqual({ applied: 0, missing: ["nope", "nope-w"] });
+		expect(sent).toEqual([]);
+	});
+
+	it("marks a workspace's git status, so the next read walks the tree again", async () => {
+		const workspaceId = "bridge-git-status";
+		let fullReads = 0;
+		const read = () =>
+			gitStatusStore.read({
+				workspaceId,
+				baseBranch: null,
+				computeFull: async () => {
+					fullReads++;
+					return {} as never;
+				},
+				computePartial: async () => {
+					throw new Error("a mark asks for a full walk");
+				},
+			});
+		gitStatusStore.attach(workspaceId);
+		try {
+			await read();
+			await read();
+			expect(fullReads).toBe(1);
+			applyBridgeMessages(
+				{ db: createTestDb(), eventBus: recordingBus().bus },
+				[{ kind: "gitStatus", workspaceId }],
+			);
+			await read();
+			expect(fullReads).toBe(2);
+		} finally {
+			gitStatusStore.drop(workspaceId);
+		}
+	});
+});
+
+describe("POST /front-door/bridge", () => {
+	const app = new Hono();
+	const { bus, sent } = recordingBus();
+	registerFrontDoorBridge({
+		app,
+		db: createTestDb(),
+		eventBus: bus,
+		hostAuth: {
+			validate: (request) =>
+				request.headers.get("authorization") === "Bearer secret",
+			validateToken: () => false,
+		},
+	});
+	const post = (body: unknown, authorization?: string) =>
+		app.request("/front-door/bridge", {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				...(authorization ? { authorization } : {}),
+			},
+			body: JSON.stringify(body),
+		});
+
+	it("needs the host secret", async () => {
+		const response = await post({ messages: [] });
+		expect(response.status).toBe(401);
+	});
+
+	it("refuses a message it does not know", async () => {
+		const response = await post(
+			{ messages: [{ kind: "terminal", id: "t" }] },
+			"Bearer secret",
+		);
+		expect(response.status).toBe(400);
+		expect(sent).toEqual([]);
+	});
+
+	it("applies the messages and says what it applied", async () => {
+		const response = await post(
+			{ messages: [{ kind: "project", projectId: "p9", change: "deleted" }] },
+			"Bearer secret",
+		);
+		expect(response.status).toBe(200);
+		expect(await response.json()).toEqual({ applied: 1, missing: [] });
+		expect(sent.map((s) => s.method)).toEqual(["broadcastProjectChanged"]);
+	});
+});

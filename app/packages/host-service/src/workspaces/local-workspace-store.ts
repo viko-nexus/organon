@@ -529,7 +529,7 @@ export function touchLocalWorkspaceActivity(
 	return true;
 }
 
-function emitWorkspaceChanged(
+export function emitWorkspaceChanged(
 	ctx: Pick<WorkspaceStoreContext, "db" | "eventBus">,
 	eventType: "created" | "updated",
 	row: HostWorkspaceRow,
