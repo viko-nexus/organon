@@ -30,6 +30,8 @@ Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (M
 - [ ] 11 · [Selling Organon](phase-11-commercial-release.md) (proposed, not decided).
 - [x] 12 · [Plain folders with files and chat](phase-12-plain-folder-workspaces.md) (done
       2026-11-26, [#144](https://github.com/viko-nexus/organon/pull/144)–[#148](https://github.com/viko-nexus/organon/pull/148); design in [D-77](../product/decisions.md)).
+- [ ] 13 · [Rust host: finish the port and retire the Node host-service](phase-13-rust-host-cleanup.md)
+      (proposed 2026-11-26, waiting for the owner's go-ahead).
 
 ## Phase 0 · Repository (done 2026-11-17)
 

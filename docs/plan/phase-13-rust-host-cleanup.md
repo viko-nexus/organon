@@ -1,0 +1,124 @@
+# Phase 13 · Rust host: finish the port and retire the Node host-service
+
+Status: **proposed 2026-11-26, waiting for the owner's go-ahead.** Not started.
+
+## Goal
+
+The owner asked when Organon fully switches to Rust and the old code is cleaned up (2026-11-26,
+after the Milestone A trial passed). This phase finishes moving host-service to the Rust host,
+proves it in a second trial, then removes the Node host-service and its ported code.
+
+## What "fully on Rust" means here
+
+Not every line becomes Rust. The shape was set by D-56 and D-57:
+
+- **Rust:** the host, which covers workspaces, git, files, terminals, the database, process
+  control and the local API.
+- **TypeScript, kept:**
+  - the React + Vite UI;
+  - the thin Electron shell, which holds windows, web views, the browser pane and extensions;
+  - the agent runtime (`chat-runtime`), in its own process that the Rust host drives.
+
+"Retired" means the Node host-service no longer runs. Only the agent runtime stays a Node
+process.
+
+## Where it stands (checked 2026-11-26)
+
+- **Milestone A passed** ([milestone-a.md](../app-rs/milestone-a.md#verdict-passed-2026-11-26)).
+  - The front door answered 685 of 2,947 calls since its last start. The other 76.8% went to
+    host-service.
+  - Memory: the front door uses 12 MB, host-service 85 MB with a peak of 289 MB.
+- **Port map** ([MAP.md](../../app-rs/MAP.md)): 19 of 35 rows done, 16 open.
+  - Waves 0 and 1 are done, and so is wave 2 (2-0 to 2d, 2026-11-23 to 11-24).
+  - Waves 3 to 6 are open.
+- **Size:**
+  - host-service has 85,399 lines of TypeScript in 537 files, tests left out.
+  - `chat-runtime` has 14,535 lines.
+  - The Rust host has 16,488 lines.
+- **Who depends on host-service's TypeScript:** the desktop imports `@organon/host-service` in 64
+  files, mostly for the tRPC router's types. The CLI and `workspace-client` depend on it too.
+
+## Steps
+
+Each wave follows the [host-port-plan](../app-rs/host-port-plan.md) rules:
+- record the original, then replay against Rust;
+- `Answer::Original` on anything not yet proved;
+- a report to the owner and the owner's go-ahead before the next wave (D-58);
+- one heavy build at a time.
+
+1. **Wave 3: git writes and workspaces.** `git` writes, `workspaceCreation`, `workspaceCleanup`,
+   `project`, `workspaces` writes, `workspace.delete`. Phase 12 has just changed these. The port
+   must keep plain folders, null branches and `initializeGit`. Recorded against scratch
+   repositories and plain folders.
+2. **Wave 4: live parts**, the largest wave, split in three:
+   - 4a: the event bus `/events`;
+   - 4b: terminals and the pty daemon, the `ports` subscription, `/fwd` and the browser bridge;
+   - 4c: what waited for events: `git.getStatus`, `git.getDiffStatsByWorkspaces`, `tagFolders`
+     writes, `workspace.update`, `panes`, `notifications`, `system.updateStatus`.
+3. **Wave 5: GitHub and pull requests.**
+   - `pullRequests`, `github` and the PR runtime;
+   - `host.info` and `issues.getContent`;
+   - `attachments.importFromCloud`, `materializeIntoWorkspace` and
+     `settings.branchPrefix.gitInfo`. For these three, first check which server each reaches
+     (hard rule 1).
+4. **Wave 6: agents.**
+   - `chat-runtime` moves out of host-service into its own TypeScript process, started by the
+     desktop and driven by the Rust host.
+   - Then `agents`, `agentJobs`, `terminalAgents`, `agentTooling`, `usage`, `linkPreview`,
+     `sessions` and `/chat-v3`.
+5. **Cloud-only code.** `sandbox`, `teleport`, `mobile` and `/desktop` are checked for whether
+   Organon's UI reaches them. Each is listed with evidence and left out only with the owner's yes
+   (D-58).
+6. **Milestone B: a second trial.** Every call is answered in Rust except the agent runtime's.
+   Three working days, with Milestone A's criteria:
+   - no 5xx or panic;
+   - no freeze;
+   - memory measured;
+   - a fallback rate near 0%.
+7. **Retire host-service.**
+   - The desktop starts the Rust host and the agent runtime only.
+   - The ported TypeScript code is deleted from `app/packages/host-service`.
+   - The tRPC router types stay as the contract the UI, the CLI and `workspace-client` compile
+     against (open point A).
+
+## Rough estimate (not verified)
+
+Waves 0 to 2 took about 3 days (2026-11-22 to 11-24) and closed 19 of the 35 map rows, most of
+them reads. The 16 rows left are heavier: streams, child processes, GitHub calls and agents.
+
+Assumptions behind the estimate:
+- wave 4 takes 3 to 5 working days;
+- waves 3, 5 and 6 take 2 to 3 working days each;
+- the trial takes 3 days;
+- retirement takes 1 to 2 days.
+
+That comes to about **3 to 4 weeks of working days**. The owner's checkpoint after each wave adds
+calendar time. The estimate is redone after wave 3 with its real duration.
+
+## Risks
+
+- **Wave 3 writes to repositories.** A wrong write loses work. Writes are recorded and proved on
+  scratch copies only (D-59).
+- **Wave 4 terminals.** The pty daemon keeps terminals alive across restarts, and a mistake there
+  ends running agents and shells. 4b gets its own E2E with long-running terminals.
+- **Wave 6 process split.** Moving `chat-runtime` out of host-service changes how chats start and
+  stop. It is tested with every agent the owner uses before Milestone B.
+- **The Mac's memory.** The desktop's `tsc` peaks near 5 GB (AGENTS.md), and `cargo` builds are
+  heavy too. One heavy build at a time.
+
+## Open points for the owner
+
+- **A. The UI contract after retirement.** Recommended: keep the tRPC router definitions as a
+  types-only TypeScript package, so the desktop, the CLI and `workspace-client` keep compiling
+  unchanged. The alternative, types generated from Rust, is a larger change.
+- **B. The off switch.** Recommended: keep `~/.organon/next-front-door-off` and the fallback to
+  host-service until Milestone B passes. After step 7 there is nothing to fall back to.
+- **C. Organon Next.**
+  - D-55 and D-57 planned a separate app, "Organon Next". D-58 and D-60 then put the Rust host
+    inside Organon itself.
+  - After step 7, Organon is the shape D-57 describes: an Electron shell, a Rust core, a React UI
+    and a TypeScript agent runtime.
+  - Recommended: stop building a separate Organon Next app, and record this in a decision that
+    updates hard rule 7. The owner decides.
+- **D. Starting point.** Recommended: start with wave 3 now that phase 12 has settled the
+  `project` and workspace behaviour it ports.

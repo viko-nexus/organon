@@ -78,7 +78,7 @@ report to the owner before the next wave starts.
 |---|---|---|
 | 0 | tRPC stream codec, front door, record and replay, `health.check` | The ground every later wave stands on. **Done.** |
 | 1 | Read-only queries with no side effects: `health`, `system`, `host`, `config`, `workspace` and `workspaces` reads, `filesystem` reads, `git` reads, `ports`, `issues`, `tagFolders` and `pageWatch` reads | Recorded and replayed without changing anything. **Done** (1a to 1e); the reads that need the original's state moved to waves 2, 4 and 5 ([MAP.md](../../app-rs/MAP.md)). |
-| 2 | Local writes: `settings`, `config`, `filesystem` writes, `attachments` | Writes to the database and files only; recorded against copies. **In progress** ([below](#wave-2-local-writes)): 2-0 done; the writes that send events or need terminals, agents or the cloud moved to waves 3 to 6. |
+| 2 | Local writes: `settings`, `config`, `filesystem` writes, `attachments` | Writes to the database and files only; recorded against copies. **Done** 2026-11-23 to 11-24 ([below](#wave-2-local-writes)): 2-0 to 2d; the writes that send events or need terminals, agents or the cloud moved to waves 3 to 6. Waves 3 to 6 and retiring host-service: [phase 13](../plan/phase-13-rust-host-cleanup.md). |
 | 3 | Git writes and workspaces: stage, commit, push, checkout, `workspaceCreation`, `workspaceCleanup`, `project` | Writes to repositories; recorded against scratch repositories. |
 | 4 | Live parts: `/events`, terminals and the pty daemon, the `ports` subscription, `/fwd`, the browser bridge | Streams and processes; needs the runtime from waves 1 to 3. |
 | 5 | GitHub and pull requests: `pullRequests`, `github`, the PR runtime | Calls `gh` and GitHub; recorded with care for rate limits. |
