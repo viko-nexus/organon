@@ -60,7 +60,11 @@ Every place that forces git today, checked in the code on 2026-11-26:
    take `branch: null` without a UI change yet. Done 2026-11-26, PR link below.
 3. **Desktop, new:** the folder's "Open Chat" button opens it this way with no git question. Files
    and chat work, while Changes, branch and commit are hidden. An "Initialize git" action turns it
-   into a normal project later.
+   into a normal project later. From the step 2 review, step 3 also:
+   - stops polling `workspace.gitStatus` for a workspace with no branch;
+   - hides "Copy branch name" and the hover card's Branch row when there is no branch;
+   - writes the branch back after "Initialize git", and when a git read succeeds on a folder that
+     was given `git init` outside Organon, so the branch shows and AI rename works again.
 4. **Desktop, existing flows:** "Open project" and "Create new project" follow the table above.
    D-17 and D-69 are updated in decisions.md. `project.findByPath` must look for an existing
    project at the folder before it answers `needsGitInit`, or it offers `git init` on a plain
