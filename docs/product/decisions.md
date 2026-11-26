@@ -1559,3 +1559,17 @@ plain file icon.
   name on 2026-11-26, while `tunnel.env.example`-style names did.
 - **Fix found on the way.** Since D-72 a failed sprite load was an unhandled rejection, which failed
   four `useChangedFilesTree` tests; the tree now keeps Pierre's icons and retries on the next mount.
+
+## D-76 · 2026-11-26 · Google redirect links open their page; an account click shows the account
+
+The owner reported two things in Messages (2026-11-26): a link opened on Google's "Redirect Notice"
+page instead of the page itself, and clicking an account in the left strip left a link tab in front.
+
+- **Redirect links.** Google Chat and Gmail write links as `www.google.com/url?q=<page>`. Opened in a
+  link tab, which has its own session without a Google sign-in, Google answers with the notice page
+  (checked 2026-11-26: HTTP 200 and the notice for a link without a valid signature, no redirect).
+  Links from Mail and Messages to `google.<tld>/url` now open the `http(s)` page they point to; any
+  other target, such as `javascript:`, keeps the link as it was. Trade-off: Google's notice is a
+  guard against links dressed as Google; the page's real address shows in the tab instead.
+- **Account click.** Picking an account in the Messages strip now shows that account's page, in
+  front of any open link tab; the link tabs stay open.
