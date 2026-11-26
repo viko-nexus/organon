@@ -1056,8 +1056,17 @@ Without it, wave 3 waits for the event bus to move in wave 4a.
     row whose branch differs, which made the first recording disagree with itself.
   - No call asks for `refresh`: its `git fetch` moved `origin/main` partway through the
     recording.
-- **Results:** [wave3a2.calls.jsonl](../../app-rs/cases/wave3a2.calls.jsonl) holds 22 calls,
-  22 of 22 against both hosts. 14 were answered in Rust and 8 forwarded as designed.
+- **Results:**
+  - [wave3a2.calls.jsonl](../../app-rs/cases/wave3a2.calls.jsonl) holds 22 calls, 22 of 22
+    against both hosts. 14 were answered in Rust and 8 forwarded as designed.
+  - Every wave, recorded fresh: 667 of 667 against the original and 667 of 667 against the
+    front door.
+- **From the review** (one round), each followed by 22 of 22 again:
+  - the recency rule also stops at U+2028 and U+2029, as JavaScript's `.` does;
+  - the next cursor is computed without overflow;
+  - refs are deduplicated through a map, not a scan per ref;
+  - the archived fixture row points at a folder that does not exist, so the host's start
+    does not finish its delete.
 - **Not ported:**
   - `project.findByPath` and `project.detectExternalWorktrees` move to a third part: the first
     walks cloud remotes, the second scans the home folder for other tools' worktrees.

@@ -255,7 +255,8 @@ fn recent_branch_order(raw: &str, limit: usize) -> Vec<(String, usize)> {
         let Some(rest) = line.strip_prefix("checkout: moving from ") else {
             continue;
         };
-        if rest.contains('\r') {
+        // JavaScript's `.` stops at these line terminators.
+        if rest.contains(['\r', '\u{2028}', '\u{2029}']) {
             continue;
         }
         let Some(at) = rest.rfind(" to ").filter(|at| *at >= 1) else {
@@ -361,6 +362,7 @@ pub async fn search_branches(ctx: Ctx, call: Call) -> Answer {
         .collect();
 
     let mut branches: Vec<Branch> = Vec::new();
+    let mut index: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
     if let Ok(raw) = git(
         &repo,
         &[
@@ -391,15 +393,16 @@ pub async fn search_branches(ctx: Ctx, call: Call) -> Answer {
             if name.is_empty() || name == "HEAD" {
                 continue;
             }
-            if let Some(existing) = branches.iter_mut().find(|b| b.name == name) {
-                existing.local |= local;
-                existing.remote |= !local;
+            if let Some(&at) = index.get(name) {
+                branches[at].local |= local;
+                branches[at].remote |= !local;
                 continue;
             }
             // `Number.parseInt(timestamp, 10)`: anything but plain digits is the original's.
             let Ok(last_commit) = timestamp.parse::<i64>() else {
                 return Answer::Original;
             };
+            index.insert(name.to_owned(), branches.len());
             branches.push(Branch {
                 name: name.to_owned(),
                 last_commit,
@@ -451,8 +454,11 @@ pub async fn search_branches(ctx: Ctx, call: Call) -> Answer {
             })
         })
         .collect();
-    let next =
-        (search.offset + search.limit < total).then(|| encode_cursor(search.offset + search.limit));
+    let next = search
+        .offset
+        .checked_add(search.limit)
+        .filter(|end| *end < total)
+        .map(encode_cursor);
     Answer::Value(Output::json(json!({
         "defaultBranch": default_branch,
         "items": items,

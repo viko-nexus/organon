@@ -199,7 +199,9 @@ GIT_ENV=$("$(dirname "$0")/make-git-fixture.sh" "$S")
 # Wave 3a, second part: projects on the git fixture, with a worktree on a branch, a prunable
 # one (its folder removed), a detached one, and workspaces matched by path, by branch, or not
 # at all. Each row's branch is the one checked out: the host's pull request sweep rewrites a
-# row whose branch differs from its worktree's, which would race the recording.
+# row whose branch differs from its worktree's, which would race the recording. The archived
+# row's folder does not exist: the host finishes an archived row's delete at start when its
+# folder is still there.
 G="$S/gitfix"
 P3B=3a200000-0000-4000-8000-0000000000
 git -C "$G/main" worktree add -q "$G/wt-feature" -b wt-branch main >/dev/null 2>&1
@@ -215,7 +217,7 @@ insert into workspaces (id, project_id, worktree_path, branch, name, type, creat
   ('${P3B}11', '${P3B}01', '$G/main', 'feature', 'main checkout', 'local', 1789000000000, null),
   ('${P3B}12', '${P3B}01', '$G/wt-feature', 'wt-branch', 'by path', 'worktree', 1789000000001, null),
   ('${P3B}13', '${P3B}01', '/nowhere/else', 'extra-branch', 'by branch', 'worktree', 1789000000002, null),
-  ('${P3B}14', '${P3B}01', '$G/wt-detached', 'archived-one', 'archived', 'worktree', 1789000000003, 1789000000004);
+  ('${P3B}14', '${P3B}01', '$G/wt-archived-gone', 'archived-one', 'archived', 'worktree', 1789000000003, 1789000000004);
 SQL
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.
 # One thread keeps it stable; both hosts read this file, so they still run rg the same way.
