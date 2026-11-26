@@ -1,0 +1,501 @@
+//! `workspaceCreation` reads (trpc/router/workspace-creation): `listProjectWorktrees` and
+//! `searchBranches` (wave 3a, second part).
+
+use std::collections::{BTreeMap, HashSet};
+
+use base64::Engine;
+use serde_json::{Value, json};
+
+use super::git::git;
+use super::{Answer, Ctx, read_db};
+use crate::trpc::{Call, Output};
+
+/// One `git worktree list --porcelain` record (`parseWorktreeList`, shared/worktree-list.ts).
+#[derive(Debug, Default, PartialEq)]
+struct Worktree {
+    path: String,
+    branch: Option<String>,
+    bare: bool,
+    prunable: bool,
+}
+
+fn parse_worktree_list(raw: &str) -> Vec<Worktree> {
+    let mut records = Vec::new();
+    let mut current: Option<Worktree> = None;
+    for line in raw.split('\n') {
+        if let Some(path) = line.strip_prefix("worktree ") {
+            records.extend(current.take());
+            current = Some(Worktree {
+                path: path.strip_suffix('\r').unwrap_or(path).to_owned(),
+                ..Worktree::default()
+            });
+            continue;
+        }
+        let Some(record) = current.as_mut() else {
+            continue;
+        };
+        if let Some(reference) = line.strip_prefix("branch ") {
+            let reference = crate::js::trim(reference);
+            record.branch = Some(
+                reference
+                    .strip_prefix("refs/heads/")
+                    .unwrap_or(reference)
+                    .to_owned(),
+            );
+        } else if line == "bare" {
+            record.bare = true;
+        } else if line == "prunable" || line.starts_with("prunable ") {
+            record.prunable = true;
+        } else if line.is_empty() {
+            records.extend(current.take());
+        }
+    }
+    records.extend(current);
+    records
+}
+
+/// `listGitWorktrees`: a failed `git worktree list` reads as no worktrees.
+async fn list_worktrees(repo: &str) -> Vec<Worktree> {
+    git(repo, &["worktree", "list", "--porcelain"])
+        .await
+        .map(|raw| parse_worktree_list(&raw))
+        .unwrap_or_default()
+}
+
+/// `normalizeWorktreePath`: the real path, else `path.resolve`.
+fn normalize(path: &str) -> Option<String> {
+    match std::fs::canonicalize(path) {
+        Ok(real) => real.to_str().map(str::to_owned),
+        Err(_) => crate::node_path::resolve(&[path]),
+    }
+}
+
+/// The live project's folder, when it is a directory (`requireProjectRepoPath`). `Ok(None)`:
+/// no live project.
+async fn project_folder(ctx: &Ctx, project_id: String) -> Option<Option<String>> {
+    let found: Option<String> = read_db(ctx, move |conn| {
+        conn.query_row(
+            "select \"repo_path\" from \"projects\" where (\"projects\".\"id\" = ?1 and \"projects\".\"deleted_at\" is null) limit 1",
+            [&project_id],
+            |r| r.get(0),
+        )
+        .map(Some)
+        .or_else(|e| match e {
+            rusqlite::Error::QueryReturnedNoRows => Ok(None),
+            other => Err(other),
+        })
+    })
+    .await?;
+    Some(found)
+}
+
+fn is_directory(path: &str) -> bool {
+    std::fs::metadata(path).is_ok_and(|m| m.is_dir())
+}
+
+/// Live workspaces of a project, in table order: (id, branch, worktree path).
+async fn live_workspaces(
+    ctx: &Ctx,
+    project_id: String,
+) -> Option<Vec<(String, Option<String>, String)>> {
+    read_db(ctx, move |conn| {
+        conn.prepare(
+            "select \"id\", \"branch\", \"worktree_path\" from \"workspaces\" where (\"workspaces\".\"project_id\" = ?1 and \"workspaces\".\"archived_at\" is null)",
+        )?
+        .query_map([&project_id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+        .collect()
+    })
+    .await
+}
+
+fn input_object(call: &Call) -> Option<serde_json::Map<String, Value>> {
+    super::input::plain(call).ok()??.as_object().cloned()
+}
+
+pub async fn list_project_worktrees(ctx: Ctx, call: Call) -> Answer {
+    let Some(project_id) = input_object(&call).and_then(|i| {
+        i.get("projectId")
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+    }) else {
+        return Answer::Original;
+    };
+    let Some(Some(repo)) = project_folder(&ctx, project_id.clone()).await else {
+        return Answer::Original;
+    };
+    if !is_directory(&repo) {
+        return Answer::Original;
+    }
+    let records = list_worktrees(&repo).await;
+    let Some(rows) = live_workspaces(&ctx, project_id).await else {
+        return Answer::Original;
+    };
+    let mut by_branch: BTreeMap<String, String> = BTreeMap::new();
+    let mut by_path: BTreeMap<String, String> = BTreeMap::new();
+    for (id, branch, path) in rows {
+        if let Some(branch) = branch.filter(|b| !b.is_empty()) {
+            by_branch.insert(branch, id.clone());
+        }
+        if !path.is_empty() {
+            let Some(normalized) = normalize(&path) else {
+                return Answer::Original;
+            };
+            by_path.insert(normalized, id);
+        }
+    }
+    let Some(main) = normalize(&repo) else {
+        return Answer::Original;
+    };
+    let mut worktrees = Vec::new();
+    for record in records {
+        if record.bare || record.prunable {
+            continue;
+        }
+        let Some(branch) = record.branch.filter(|b| !b.is_empty()) else {
+            continue;
+        };
+        let Some(normalized) = normalize(&record.path) else {
+            return Answer::Original;
+        };
+        let workspace_id = by_path
+            .get(&normalized)
+            .or_else(|| by_branch.get(&branch))
+            .cloned();
+        worktrees.push(json!({
+            "branch": branch,
+            "path": record.path,
+            "hasWorkspace": workspace_id.is_some(),
+            "workspaceId": workspace_id,
+            "isMainWorktree": normalized == main,
+        }));
+    }
+    Answer::Value(Output::json(json!({ "worktrees": worktrees })))
+}
+
+/// `searchBranchesInputSchema`, for the inputs the Rust host answers: no `refresh` (its
+/// fetch TTL lives in the original), and a cursor and limit that are whole numbers.
+struct Search {
+    project_id: String,
+    query: Option<String>,
+    offset: usize,
+    limit: usize,
+    worktrees_only: bool,
+}
+
+fn search_input(call: &Call) -> Option<Search> {
+    let input = input_object(call)?;
+    let known = ["projectId", "query", "cursor", "limit", "refresh", "filter"];
+    if input.keys().any(|k| !known.contains(&k.as_str())) {
+        // zod strips unknown keys; the original answers as usual. Kept simple here.
+        return None;
+    }
+    let project_id = input.get("projectId")?.as_str()?.to_owned();
+    let query = match input.get("query") {
+        None => None,
+        Some(Value::String(q)) if q.is_ascii() => Some(q.clone()),
+        Some(_) => return None,
+    };
+    let offset = match input.get("cursor") {
+        None => 0,
+        Some(Value::String(c)) => decode_cursor(c)?,
+        Some(_) => return None,
+    };
+    let limit = match input.get("limit") {
+        None => 50,
+        Some(v) => {
+            let n = v.as_u64()?;
+            if !(1..=200).contains(&n) {
+                return None;
+            }
+            usize::try_from(n).ok()?
+        }
+    };
+    match input.get("refresh") {
+        None | Some(Value::Bool(false)) => {}
+        _ => return None,
+    }
+    let worktrees_only = match input.get("filter") {
+        None => false,
+        Some(Value::String(f)) if f == "all" => false,
+        Some(Value::String(f)) if f == "worktree" => true,
+        Some(_) => return None,
+    };
+    Some(Search {
+        project_id,
+        query,
+        offset,
+        limit,
+        worktrees_only,
+    })
+}
+
+/// `decodeCursor` for a cursor this host would write: base64url of `{"offset":N}` with N a
+/// whole number. Anything else (which the original reads leniently) goes to the original.
+fn decode_cursor(cursor: &str) -> Option<usize> {
+    if cursor.is_empty() {
+        return Some(0);
+    }
+    let bytes = base64::engine::general_purpose::URL_SAFE_NO_PAD
+        .decode(cursor)
+        .ok()?;
+    let parsed: Value = serde_json::from_slice(&bytes).ok()?;
+    let offset = parsed.get("offset")?.as_u64()?;
+    usize::try_from(offset).ok()
+}
+
+fn encode_cursor(offset: usize) -> String {
+    base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(format!("{{\"offset\":{offset}}}"))
+}
+
+/// `getRecentBranchOrder`: branch name -> ordinal, from `checkout:` reflog entries.
+fn recent_branch_order(raw: &str, limit: usize) -> Vec<(String, usize)> {
+    let mut order: Vec<(String, usize)> = Vec::new();
+    for line in raw.split('\n') {
+        // `^checkout: moving from .+ to (.+)$`: the last " to " after at least one character.
+        let Some(rest) = line.strip_prefix("checkout: moving from ") else {
+            continue;
+        };
+        if rest.contains('\r') {
+            continue;
+        }
+        let Some(at) = rest.rfind(" to ").filter(|at| *at >= 1) else {
+            continue;
+        };
+        let target = &rest[at + 4..];
+        if target.is_empty() {
+            continue;
+        }
+        let name = crate::js::trim(target);
+        let hex = name.len() >= 7
+            && name.len() <= 40
+            && name
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
+        if name.is_empty() || hex {
+            continue;
+        }
+        if !order.iter().any(|(n, _)| n == name) {
+            let next = order.len();
+            order.push((name.to_owned(), next));
+            if order.len() >= limit {
+                break;
+            }
+        }
+    }
+    order
+}
+
+struct Branch {
+    name: String,
+    last_commit: i64,
+    local: bool,
+    remote: bool,
+}
+
+pub async fn search_branches(ctx: Ctx, call: Call) -> Answer {
+    let Some(search) = search_input(&call) else {
+        return Answer::Original;
+    };
+    let Some(folder) = project_folder(&ctx, search.project_id.clone()).await else {
+        return Answer::Original;
+    };
+    let Some(repo) = folder else {
+        return Answer::Value(Output::json(
+            json!({ "defaultBranch": null, "items": [], "nextCursor": null }),
+        ));
+    };
+    if !is_directory(&repo) {
+        return Answer::Original;
+    }
+    // `resolveDefaultBranchName`
+    let default_branch = match git(
+        &repo,
+        &["symbolic-ref", "refs/remotes/origin/HEAD", "--short"],
+    )
+    .await
+    {
+        Ok(out) => {
+            let trimmed = crate::js::trim(&out);
+            trimmed
+                .strip_prefix("origin/")
+                .unwrap_or(trimmed)
+                .to_owned()
+        }
+        Err(()) => "main".to_owned(),
+    };
+    // `listWorktreeBranches`: the last path for a branch wins, as in a Map.
+    let mut worktree_map: BTreeMap<String, String> = BTreeMap::new();
+    for record in list_worktrees(&repo).await {
+        let Some(branch) = record.branch.filter(|b| !b.is_empty()) else {
+            continue;
+        };
+        if record.prunable {
+            continue;
+        }
+        worktree_map.insert(branch, record.path);
+    }
+    let recency = match git(
+        &repo,
+        &[
+            "log",
+            "-g",
+            "--pretty=%gs",
+            "--grep-reflog=checkout:",
+            "-n",
+            "500",
+            "HEAD",
+            "--",
+        ],
+    )
+    .await
+    {
+        Ok(raw) => recent_branch_order(&raw, 30),
+        Err(()) => Vec::new(),
+    };
+    let Some(rows) = live_workspaces(&ctx, search.project_id.clone()).await else {
+        return Answer::Original;
+    };
+    let workspace_branches: HashSet<String> = rows
+        .into_iter()
+        .filter_map(|(_, branch, _)| branch.filter(|b| !b.is_empty()))
+        .collect();
+
+    let mut branches: Vec<Branch> = Vec::new();
+    if let Ok(raw) = git(
+        &repo,
+        &[
+            "for-each-ref",
+            "--sort=-committerdate",
+            "--format=%(refname)\t%(refname:short)\t%(committerdate:unix)",
+            "refs/heads/",
+            "refs/remotes/origin/",
+        ],
+    )
+    .await
+    {
+        for line in crate::js::trim(&raw).split('\n').filter(|l| !l.is_empty()) {
+            let mut fields = line.split('\t');
+            let refname = fields.next().unwrap_or_default();
+            let _short = fields.next();
+            let timestamp = fields.next().unwrap_or("0");
+            if refname.is_empty() {
+                continue;
+            }
+            let (name, local) = if let Some(n) = refname.strip_prefix("refs/heads/") {
+                (n, true)
+            } else if let Some(n) = refname.strip_prefix("refs/remotes/origin/") {
+                (n, false)
+            } else {
+                continue;
+            };
+            if name.is_empty() || name == "HEAD" {
+                continue;
+            }
+            if let Some(existing) = branches.iter_mut().find(|b| b.name == name) {
+                existing.local |= local;
+                existing.remote |= !local;
+                continue;
+            }
+            // `Number.parseInt(timestamp, 10)`: anything but plain digits is the original's.
+            let Ok(last_commit) = timestamp.parse::<i64>() else {
+                return Answer::Original;
+            };
+            branches.push(Branch {
+                name: name.to_owned(),
+                last_commit,
+                local,
+                remote: !local,
+            });
+        }
+    }
+
+    if search.worktrees_only {
+        branches.retain(|b| worktree_map.contains_key(&b.name));
+    }
+    if let Some(query) = &search.query {
+        // `toLowerCase` and Rust's agree on ASCII; other names are the original's.
+        if branches.iter().any(|b| !b.name.is_ascii()) {
+            return Answer::Original;
+        }
+        let query = query.to_lowercase();
+        branches.retain(|b| b.name.to_lowercase().contains(&query));
+    }
+    let rank = |name: &str| recency.iter().find(|(n, _)| n == name).map(|(_, i)| *i);
+    branches.sort_by(|a, b| {
+        let a_default = usize::from(a.name != default_branch);
+        let b_default = usize::from(b.name != default_branch);
+        a_default
+            .cmp(&b_default)
+            .then_with(|| match (rank(&a.name), rank(&b.name)) {
+                (Some(x), Some(y)) => x.cmp(&y),
+                (Some(_), None) => std::cmp::Ordering::Less,
+                (None, Some(_)) => std::cmp::Ordering::Greater,
+                (None, None) => b.last_commit.cmp(&a.last_commit),
+            })
+    });
+    let total = branches.len();
+    let items: Vec<Value> = branches
+        .iter()
+        .skip(search.offset)
+        .take(search.limit)
+        .map(|b| {
+            json!({
+                "name": b.name,
+                "lastCommitDate": b.last_commit,
+                "isLocal": b.local,
+                "isRemote": b.remote,
+                "recency": rank(&b.name),
+                "worktreePath": worktree_map.get(&b.name),
+                "hasWorkspace": workspace_branches.contains(&b.name),
+                "isCheckedOut": worktree_map.contains_key(&b.name),
+            })
+        })
+        .collect();
+    let next =
+        (search.offset + search.limit < total).then(|| encode_cursor(search.offset + search.limit));
+    Answer::Value(Output::json(json!({
+        "defaultBranch": default_branch,
+        "items": items,
+        "nextCursor": next,
+    })))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn worktree_list_follows_parse_worktree_list() {
+        let raw = "worktree /a\nHEAD 1\nbranch refs/heads/main\n\nworktree /b\nHEAD 2\ndetached\n\nworktree /c\nbare\n\nworktree /d\nHEAD 3\nbranch refs/heads/gone\nprunable gitdir file points to non-existent location\n\nworktree /e\r\nbranch odd\n";
+        let records = parse_worktree_list(raw);
+        assert_eq!(records.len(), 5);
+        assert_eq!(records[0].branch.as_deref(), Some("main"));
+        assert_eq!(records[1].branch, None);
+        assert!(records[2].bare);
+        assert!(records[3].prunable);
+        assert_eq!(records[4].path, "/e");
+        assert_eq!(records[4].branch.as_deref(), Some("odd"));
+    }
+
+    #[test]
+    fn cursors_round_trip_as_the_original_writes_them() {
+        assert_eq!(encode_cursor(1), "eyJvZmZzZXQiOjF9");
+        assert_eq!(decode_cursor("eyJvZmZzZXQiOjF9"), Some(1));
+        assert_eq!(decode_cursor(""), Some(0));
+        assert_eq!(decode_cursor("!!"), None);
+    }
+
+    #[test]
+    fn recency_reads_checkout_reflog_entries() {
+        let raw = "checkout: moving from main to feature\ncommit: x\ncheckout: moving from feature to main\ncheckout: moving from a to b to c\ncheckout: moving from main to 0123abcd\ncheckout: moving from x to feature\n";
+        assert_eq!(
+            recent_branch_order(raw, 30),
+            vec![
+                ("feature".to_owned(), 0),
+                ("main".to_owned(), 1),
+                ("c".to_owned(), 2)
+            ]
+        );
+        assert_eq!(recent_branch_order(raw, 1), vec![("feature".to_owned(), 0)]);
+    }
+}

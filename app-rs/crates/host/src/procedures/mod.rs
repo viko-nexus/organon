@@ -18,6 +18,7 @@ mod search;
 mod settings;
 mod tag_folders;
 mod workspace;
+mod workspace_creation;
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -650,6 +651,16 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, _, _| Box::pin(project::list_deleted(ctx)),
+        }),
+        "workspaceCreation.listProjectWorktrees" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(workspace_creation::list_project_worktrees(ctx, call)),
+        }),
+        "workspaceCreation.searchBranches" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(workspace_creation::search_branches(ctx, call)),
         }),
         "project.deletionImpact" if with_db => Some(Procedure {
             protected: true,

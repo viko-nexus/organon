@@ -15,7 +15,7 @@ use crate::js;
 use crate::trpc::{Call, Output};
 
 /// Runs `git <args>` in `cwd`; `Err` for a failed spawn or a non-zero exit, as simple-git rejects.
-async fn git(cwd: &str, args: &[&str]) -> Result<String, ()> {
+pub(super) async fn git(cwd: &str, args: &[&str]) -> Result<String, ()> {
     let output = crate::git_binary::command()
         .args(args)
         .current_dir(cwd)
