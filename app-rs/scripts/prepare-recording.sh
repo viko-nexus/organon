@@ -254,11 +254,32 @@ fixgit init -q -b main "$C3/dirty"
   fixgit config branch.main.base develop )
 fixgit clone -q "$C3/dirty" "$C3/detached" >/dev/null 2>&1
 git -C "$C3/detached" checkout -q --detach
+# Wave 3c, second part: commits. The repositories name their author, and both hosts commit
+# with one fixed date, so a commit's hash is the same on both: the original's git reads its
+# environment from a login shell, which reads these files in the scratch home.
+FIXED_GIT_DATE="2026-01-02T03:04:05+00:00"
+for f in .zshenv .bash_profile; do
+  printf 'export GIT_AUTHOR_DATE="%s" GIT_COMMITTER_DATE="%s"\n' "$FIXED_GIT_DATE" "$FIXED_GIT_DATE" > "$S/home/$f"
+done
+for r in dirty detached; do
+  git -C "$C3/$r" config user.name Fixture; git -C "$C3/$r" config user.email fixture@example.com
+done
+# A repository whose hooks run: pre-commit leaves a file, commit-msg prints a line and refuses
+# a message that says "reject" (simple-git's error text is stdout, then stderr).
+fixgit init -q -b main "$C3/hooks"
+( cd "$C3/hooks"
+  git config user.name Fixture; git config user.email fixture@example.com
+  printf 'base\n' > base.txt; fixgit add -A && fixgit commit -qm base
+  printf '#!/bin/sh\necho pre-commit ran > hook-ran.txt\n' > .git/hooks/pre-commit
+  printf '#!/bin/sh\necho checking message\nif grep -q reject "$1"; then echo "commit-msg: refused" >&2; exit 1; fi\n' > .git/hooks/commit-msg
+  chmod +x .git/hooks/pre-commit .git/hooks/commit-msg
+  printf 'change\n' > change.txt )
 sqlite3 "$S/data/host.db" <<SQL
 insert into workspaces (id, project_id, worktree_path, branch, name, type, created_at, archived_at) values
   ('${W3C}01', '${P3B}01', '$C3/dirty', 'main', 'dirty', 'worktree', 1789000000010, null),
   ('${W3C}02', '${P3B}01', '$C3/detached', null, 'detached', 'worktree', 1789000000011, null),
-  ('${W3C}03', '${P3B}01', '$C3/plain', null, 'plain folder', 'worktree', 1789000000012, null);
+  ('${W3C}03', '${P3B}01', '$C3/plain', null, 'plain folder', 'worktree', 1789000000012, null),
+  ('${W3C}04', '${P3B}01', '$C3/hooks', 'main', 'hooks', 'worktree', 1789000000013, null);
 SQL
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.
 # One thread keeps it stable; both hosts read this file, so they still run rg the same way.
@@ -267,7 +288,7 @@ printf -- '--threads=1\n' > "$S/ripgreprc"
 cat <<ENV
 $GIT_ENV
 export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID PROJECT_ID=$PROJECT_ID P3A=$P3A P3B=$P3B P3A_DIR=$P
-export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F G3C=$C3 W3C=$W3C
+export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F G3C=$C3 W3C=$W3C FIXED_GIT_DATE=$FIXED_GIT_DATE
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
 export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home CONFIG_FIXTURE=$K
 export WRITE_WORKSPACE_ID=$WRITE_WORKSPACE_ID WRITE_FIXTURE=$W WRITE_OUTSIDE=$O A_REVISION=$A_REVISION

@@ -248,7 +248,20 @@ fn look_up(current: Option<Arc<DirectGit>>) {
 /// A `git` command for every git call in the host: the direct git with the shim's
 /// environment, or plain `git`.
 /// Until the first lookup finishes it is plain `git`: the same git through the shim, slower.
+/// Values only this host and the desktop share: the host's secret, the cloud token and the
+/// browser bridge's secret. host-service runs git with its login shell's environment
+/// (`createGitEnvResolver`), not its own, so git and the hooks it runs never see them.
+const PRIVATE_ENV: [&str; 3] = ["HOST_SERVICE_SECRET", "AUTH_TOKEN", "BROWSER_BRIDGE_SECRET"];
+
 pub fn command() -> tokio::process::Command {
+    let mut command = unconfigured();
+    for key in PRIVATE_ENV {
+        command.env_remove(key);
+    }
+    command
+}
+
+fn unconfigured() -> tokio::process::Command {
     let slot = STATE
         .direct
         .read()
@@ -284,6 +297,20 @@ mod tests {
     use std::process::ExitStatus;
 
     const CLT_GIT: &str = "/Library/Developer/CommandLineTools/usr/bin/git";
+
+    #[test]
+    fn git_never_sees_the_host_s_private_values() {
+        let command = command();
+        let removed: Vec<String> = command
+            .as_std()
+            .get_envs()
+            .filter(|(_, value)| value.is_none())
+            .map(|(key, _)| key.to_string_lossy().into_owned())
+            .collect();
+        for key in ["HOST_SERVICE_SECRET", "AUTH_TOKEN", "BROWSER_BRIDGE_SECRET"] {
+            assert!(removed.iter().any(|k| k == key), "{key} reaches git");
+        }
+    }
 
     struct FakeMac {
         vars: BTreeMap<&'static str, &'static str>,

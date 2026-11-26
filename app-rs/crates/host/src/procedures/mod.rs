@@ -279,6 +279,7 @@ pub fn is_mutation(path: &str) -> bool {
             | "git.discardAllUnstaged"
             | "git.discardAllStaged"
             | "git.setBaseBranch"
+            | "git.commit"
             | "project.update"
             | "project.setIcon"
             | "project.setColor"
@@ -397,6 +398,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(git_write::discard_all_staged(ctx, call)),
+        }),
+        "git.commit" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(git_write::commit(ctx, call)),
         }),
         "git.setBaseBranch" if with_db => Some(Procedure {
             protected: true,

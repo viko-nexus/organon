@@ -23,8 +23,11 @@ source "$S/recording.env"
 export ORGANIZATION_ID=face9a1a-5559-491f-92bf-21e41cc4a5d5 ORGANON_NEXT_UPSTREAM=http://127.0.0.1:48941
 "$R/scripts/run-original-host.sh" "$S" 48941 > "$S/original.log" 2>&1 &
 ORIGINAL=$!
-# The same home and app folders as the original (run-original-host.sh).
+# The same home and app folders as the original (run-original-host.sh), and the same commit
+# dates: the original's git takes them from its login shell, which reads the scratch home's
+# .zshenv or .bash_profile (prepare-recording.sh).
 HOME=$S/home ORGANON_HOME_DIR=$S/home/.organon HOST_MANIFEST_DIR=$S/home/.organon/host \
+  GIT_AUTHOR_DATE="$FIXED_GIT_DATE" GIT_COMMITTER_DATE="$FIXED_GIT_DATE" \
   ORGANON_NEXT_HOST_PORT=48942 DESKTOP_VITE_PORT=5999 "$BIN" serve > "$S/front-door.log" 2>&1 &
 DOOR=$!
 [ -n "${KEEP:-}" ] || trap 'kill $ORIGINAL $DOOR 2> /dev/null' EXIT
