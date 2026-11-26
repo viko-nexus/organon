@@ -102,7 +102,8 @@ Every place that forces git today, checked in the code on 2026-11-26:
    - **Found and fixed:** the Changes pane (the right pane area is always on) showed "No changes"
      and "Unable to load git status" for that workspace. Step 3 had only changed the older
      sidebar. The Changes pane and the "Files changed" pane now show the "Initialize git" panel
-     for a workspace with no branch, and run no git query for it.
+     for a workspace with no branch. They, and the top bar's activity menu (pull request and
+     branch sync polling, found in review), run no git query for it.
    - **Passed after the fix:** "Initialize git" made `.git` with an initial commit on `main`. The
      workspace row got `branch = main`, and the pane switched to the git view ("Commits 0 vs
      main"). A file written to the folder then showed as an unstaged change, with "+1" in the top
