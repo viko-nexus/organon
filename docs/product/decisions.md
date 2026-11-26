@@ -1553,8 +1553,9 @@ plain file icon.
 
 - **Rule.** The manifest maps those names and the `env` extension to `file-type-dotenv`, and gains a
   `fileNameContains` table with `.env.`. Pierre's trees have no prefix rule, so the tree and
-  `getFileIcon` both use the substring. Trade-off: a name such as `app.env.ts` also gets the dotenv
-  icon; none of the owner's projects had one on 2026-11-26, while `tunnel.env.example`-style names
-  did.
+  `getFileIcon` both use the substring, before extensions, as Pierre does. Trade-off: a code file
+  such as `app.env.ts`, `config.env.js` or `foo.env.d.ts` gets the dotenv icon over its language
+  icon (VS Code itself gives `.env.ts` the dotenv language). None of the owner's projects had such a
+  name on 2026-11-26, while `tunnel.env.example`-style names did.
 - **Fix found on the way.** Since D-72 a failed sprite load was an unhandled rejection, which failed
   four `useChangedFilesTree` tests; the tree now keeps Pierre's icons and retries on the next mount.

@@ -10,13 +10,14 @@ import { loadFallthroughIcons } from "./loadFallthroughIcons";
 export function useFallthroughIcons(model: FileTree): void {
 	useEffect(() => {
 		let cancelled = false;
-		loadFallthroughIcons()
-			.then((config) => {
+		loadFallthroughIcons().then(
+			(config) => {
 				if (cancelled) return;
 				model.setIcons({ set: "complete", colored: true, ...config });
-			})
+			},
 			// Without the sprite the tree keeps Pierre's icons; the next mount retries.
-			.catch(() => {});
+			() => {},
+		);
 		return () => {
 			cancelled = true;
 		};
