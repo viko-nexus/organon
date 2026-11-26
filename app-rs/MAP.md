@@ -38,6 +38,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 3a | `project` reads: `list`, `get`, `findBackfillConflict`, `listDeleted`, `deletionImpact` | `project::list`, `get`, `find_backfill_conflict`, `list_deleted`, `deletion_impact` | done 2026-11-26 ([#152](https://github.com/viko-nexus/organon/pull/152)), replay 23/23 |
 | 3a | `workspaceCreation.listProjectWorktrees`, `searchBranches` | `workspace_creation::list_project_worktrees`, `search_branches` | done 2026-11-26 ([#153](https://github.com/viko-nexus/organon/pull/153)), replay 22/22 |
 | 3a | `project.findByPath` (local cases), `project.detectExternalWorktrees` | `project::find_by_path`, `external_worktrees::detect` | done 2026-11-26 ([#154](https://github.com/viko-nexus/organon/pull/154)), replay 18/18 |
+| 3b | `project.update`, `setIcon`, `setColor`, `setWorktreeBaseDir`, `setNamingInstructions`, `setSparseCheckoutPaths`, `setBranchPrefix` | `project_settings::update`, `set_icon`, `set_color`, `set_worktree_base_dir`, `set_naming_instructions`, `set_sparse_checkout_paths`, `set_branch_prefix` | done 2026-11-26 (PR to come), replay 36/36 |
 | 4 | `tagFolders.upsert`, `tagFolders.delete`, `workspace.update` | | move with the event bus: each sends an event from the original |
 | 4 | `panes`, `notifications` | | move with terminals and the desktop bridge |
 | 3 | `workspaces` (writes), `workspace.delete` | | move with the git writes and workspaces |

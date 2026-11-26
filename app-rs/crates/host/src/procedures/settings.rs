@@ -16,7 +16,7 @@ use crate::node_path;
 use crate::trpc::{Call, Output, procedure_error};
 
 /// `BRANCH_PREFIX_MODES` (shared/workspace-launch/branch.ts).
-const BRANCH_PREFIX_MODES: [&str; 4] = ["none", "github", "author", "custom"];
+pub(super) const BRANCH_PREFIX_MODES: [&str; 4] = ["none", "github", "author", "custom"];
 /// `CHAT_RETENTION_DEFAULT_DAYS` and `CHAT_RETENTION_CHOICES` (chat-retention.ts).
 const CHAT_RETENTION_DEFAULT_DAYS: i64 = 90;
 const CHAT_RETENTION_CHOICES: [i64; 5] = [30, 90, 180, 365, 0];
@@ -254,11 +254,15 @@ pub async fn claude_instructions_reset(ctx: Ctx) -> Answer {
 
 // ── worktreeLocation ─────────────────────────────────────────────────
 
-const WORKTREE_LOCATION_ERROR: &str = "Worktree location must be an absolute path or start with ~";
+pub(super) const WORKTREE_LOCATION_ERROR: &str =
+    "Worktree location must be an absolute path or start with ~";
 
 /// `normalizeWorktreeBaseDir` (workspace-creation/shared/worktree-paths.ts): `Err` is its
 /// `BAD_REQUEST`.
-fn normalize_worktree_base_dir(input: Option<&str>, home: &str) -> Result<Option<String>, ()> {
+pub(super) fn normalize_worktree_base_dir(
+    input: Option<&str>,
+    home: &str,
+) -> Result<Option<String>, ()> {
     let trimmed = js::trim(input.unwrap_or_default());
     if trimmed.is_empty() {
         return Ok(None);

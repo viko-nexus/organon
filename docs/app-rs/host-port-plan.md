@@ -1123,3 +1123,37 @@ Merged in [#154](https://github.com/viko-nexus/organon/pull/154).
     shell's environment (`getStrictShellEnvironment`), and the Rust host runs it with
     host-service's own, which `findByPath`'s `rev-parse` also uses. The porcelain output can
     differ only if the login shell sets `GIT_*` variables or puts another git first on `PATH`.
+
+### 3b: project settings
+
+- **Ported** ([project_settings.rs](../../app-rs/crates/host/src/procedures/project_settings.rs)):
+  - `project.update`, `setIcon` and `setColor` write as `updateLocalProject` does: the column and
+    `updatedAt`, on a live project. They answer the project's snapshot (`toProjectSnapshot`, whose
+    name falls back to the folder name, then the id). Once the write has committed, the bridge
+    sends `project:changed` (`updated`), so the original broadcasts the same event it sends after
+    its own write. If the bridge cannot be reached, the write stands, the answer is the same, and
+    the front door logs the lost event.
+  - `setWorktreeBaseDir`, `setNamingInstructions`, `setSparseCheckoutPaths` and
+    `setBranchPrefix` write their column only. The original sends no event for them and does
+    not bump `updatedAt`, so neither does Rust.
+  - A missing or deleted project answers the original's `NOT_FOUND`, with its message
+    (`setBranchPrefix` names the project id). A relative worktree folder answers its
+    `BAD_REQUEST` before the project is looked up, as the original does.
+- **Goes to the original:**
+  - input zod refuses: an empty name, an icon that is not an image data URI or is over
+    256 KiB, a color that is not `#rrggbb`, naming instructions over 2000 characters, an
+    unknown branch prefix mode, a missing `mode`;
+  - sparse folders the original refuses (`..`, a leading `-`, more than 200);
+  - the three event writes when the front door has no bridge;
+  - calls without the secret.
+- **The harness:** `run-original-host.sh` takes `ORGANON_APP`, another build to record from.
+  The installed Organon predates the bridge (3-0 was merged, not installed), so its
+  `/front-door/bridge` answers 404 and the first replay missed the six `project:changed` events.
+  This wave records from a build in `release-next` that is not installed.
+- **Results:**
+  - [wave3b.calls.jsonl](../../app-rs/cases/wave3b.calls.jsonl) holds 36 calls, with
+    [wave3b.effects.json](../../app-rs/cases/wave3b.effects.json) comparing the `projects` rows and
+    the `/events` messages. Recorded from the `release-next` build: 36 of 36 against both hosts.
+    26 were answered in Rust and 10 forwarded as designed.
+  - This is the first live check of the bridge (3-0): each of the six event writes reached the
+    original, which broadcast the same `project:changed` as after its own write.

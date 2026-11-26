@@ -1,0 +1,36 @@
+{"path": "project.update", "input": {"json": {"projectId": "${P3A}03", "name": "Renamed"}}}
+{"path": "project.update", "input": {"json": {"projectId": "${P3A}01", "name": "Renamed"}}}
+{"path": "project.update", "input": {"json": {"projectId": "3b000000-0000-4000-8000-000000000099", "name": "Renamed"}}}
+{"path": "project.update", "input": {"json": {"projectId": "${P3A}03", "name": ""}}}
+{"path": "project.update", "input": {"json": {"projectId": "not-a-uuid", "name": "x"}}}
+{"path": "project.update", "auth": false, "input": {"json": {"projectId": "${P3A}03", "name": "x"}}}
+{"path": "project.setIcon", "input": {"json": {"projectId": "${P3A}03", "icon": "data:image/png;base64,iVBORw0KGgo="}}}
+{"path": "project.setIcon", "setup": ["update projects set name = '' where id = '${P3A}03'"], "input": {"json": {"projectId": "${P3A}03", "icon": "none"}}}
+{"path": "project.setIcon", "setup": ["update projects set icon = 'none' where id = '${P3A}03'"], "input": {"json": {"projectId": "${P3A}03", "icon": null}}}
+{"path": "project.setIcon", "input": {"json": {"projectId": "${P3A}03", "icon": "https://example.com/icon.png"}}}
+{"path": "project.setColor", "input": {"json": {"projectId": "${P3A}03", "color": "#A1b2C3"}}}
+{"path": "project.setColor", "setup": ["update projects set color = '#000000' where id = '${P3A}03'"], "input": {"json": {"projectId": "${P3A}03", "color": null}}}
+{"path": "project.setColor", "input": {"json": {"projectId": "${P3A}03", "color": "red"}}}
+{"path": "project.setColor", "input": {"json": {"projectId": "${P3A}01", "color": "#ffffff"}}}
+{"path": "project.setWorktreeBaseDir", "input": {"json": {"projectId": "${P3A}03", "path": "~/trees"}}}
+{"path": "project.setWorktreeBaseDir", "input": {"json": {"projectId": "${P3A}03", "path": "  /tmp/x/../y/ "}}}
+{"path": "project.setWorktreeBaseDir", "setup": ["update projects set worktree_base_dir = '/old' where id = '${P3A}03'"], "input": {"json": {"projectId": "${P3A}03", "path": null}}}
+{"path": "project.setWorktreeBaseDir", "input": {"json": {"projectId": "${P3A}03", "path": "relative/dir"}}}
+{"path": "project.setWorktreeBaseDir", "input": {"json": {"projectId": "${P3A}01", "path": "/x"}}}
+{"path": "project.setWorktreeBaseDir", "input": {"json": {"projectId": "${P3A}01", "path": "relative/dir"}}}
+{"path": "project.setNamingInstructions", "input": {"json": {"projectId": "${P3A}03", "instructions": "  include the ticket id  "}}}
+{"path": "project.setNamingInstructions", "setup": ["update projects set naming_instructions = 'old' where id = '${P3A}03'"], "input": {"json": {"projectId": "${P3A}03", "instructions": "   "}}}
+{"path": "project.setNamingInstructions", "input": {"json": {"projectId": "${P3A}03", "instructions": null}}}
+{"path": "project.setNamingInstructions", "input": {"json": {"projectId": "${P3A}01", "instructions": "x"}}}
+{"path": "project.setNamingInstructions", "input": {"json": {"projectId": "${P3A}03", "instructions": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}}
+{"path": "project.setSparseCheckoutPaths", "input": {"json": {"projectId": "${P3A}03", "paths": ["./web/", "web", "api\\v1", ""]}}}
+{"path": "project.setSparseCheckoutPaths", "setup": ["update projects set sparse_checkout_paths = '[\"old\"]' where id = '${P3A}03'"], "input": {"json": {"projectId": "${P3A}03", "paths": []}}}
+{"path": "project.setSparseCheckoutPaths", "input": {"json": {"projectId": "${P3A}03", "paths": ["../x"]}}}
+{"path": "project.setSparseCheckoutPaths", "input": {"json": {"projectId": "${P3A}01", "paths": ["web"]}}}
+{"path": "project.setBranchPrefix", "input": {"json": {"projectId": "${P3A}03", "mode": "custom", "customPrefix": "eks"}}}
+{"path": "project.setBranchPrefix", "setup": ["update projects set branch_prefix_custom = 'old' where id = '${P3A}03'"], "input": {"json": {"projectId": "${P3A}03", "mode": "github"}}}
+{"path": "project.setBranchPrefix", "input": {"json": {"projectId": "${P3A}03", "mode": null}}}
+{"path": "project.setBranchPrefix", "input": {"json": {"projectId": "${P3A}03", "mode": "weird"}}}
+{"path": "project.setBranchPrefix", "input": {"json": {"projectId": "${P3A}03"}}}
+{"path": "project.setBranchPrefix", "input": {"json": {"projectId": "${P3A}01", "mode": "none"}}}
+{"path": "project.setBranchPrefix", "auth": false, "input": {"json": {"projectId": "${P3A}03", "mode": "none"}}}

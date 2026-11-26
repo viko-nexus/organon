@@ -14,6 +14,7 @@ mod fs_write;
 mod git;
 mod input;
 mod project;
+mod project_settings;
 mod roles;
 mod search;
 mod settings;
@@ -269,6 +270,13 @@ pub fn is_mutation(path: &str) -> bool {
             | "filesystem.removeFileIfUnchanged"
             | "filesystem.deletePath"
             | "filesystem.movePath"
+            | "project.update"
+            | "project.setIcon"
+            | "project.setColor"
+            | "project.setWorktreeBaseDir"
+            | "project.setNamingInstructions"
+            | "project.setSparseCheckoutPaths"
+            | "project.setBranchPrefix"
             | "settings.agentConfigs.add"
             | "settings.agentConfigs.update"
             | "settings.agentConfigs.restoreDefault"
@@ -667,6 +675,41 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(project::find_by_path(ctx, call)),
+        }),
+        "project.update" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(project_settings::update(ctx, call)),
+        }),
+        "project.setIcon" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(project_settings::set_icon(ctx, call)),
+        }),
+        "project.setColor" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(project_settings::set_color(ctx, call)),
+        }),
+        "project.setWorktreeBaseDir" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(project_settings::set_worktree_base_dir(ctx, call)),
+        }),
+        "project.setNamingInstructions" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(project_settings::set_naming_instructions(ctx, call)),
+        }),
+        "project.setSparseCheckoutPaths" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(project_settings::set_sparse_checkout_paths(ctx, call)),
+        }),
+        "project.setBranchPrefix" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(project_settings::set_branch_prefix(ctx, call)),
         }),
         "project.detectExternalWorktrees" if with_db => Some(Procedure {
             protected: true,
