@@ -268,7 +268,7 @@ export const workspaces = sqliteTable(
 			onDelete: "cascade",
 		}),
 		worktreePath: text("worktree_path").notNull(),
-		branch: text().notNull(),
+		branch: text(),
 		headSha: text("head_sha"),
 		upstreamOwner: text("upstream_owner"),
 		upstreamRepo: text("upstream_repo"),

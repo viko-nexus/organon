@@ -7,6 +7,7 @@ import {
 	type HostWorkspaceRow,
 	insertLocalWorkspace,
 } from "../../../../workspaces/local-workspace-store";
+import { tryRevParseGitRoot } from "./resolve-repo";
 
 export type LocalWorkspaceContext = Pick<
 	HostServiceContext,
@@ -87,7 +88,8 @@ export interface CreateLocalWorkspaceValues {
 }
 
 /**
- * Register a new local workspace on the project's primary checkout. Never
+ * Register a new local workspace on the project's primary checkout, or on
+ * the project's folder when it has no git. Never
  * clones, adds a worktree, or switches branches: the row is a new identity
  * (terminals, chat, layout) over files the project already has. Nothing
  * creates one implicitly — a project can have zero workspaces.
@@ -97,7 +99,11 @@ export async function createLocalWorkspace(
 	values: CreateLocalWorkspaceValues,
 ): Promise<HostWorkspaceRow> {
 	requireUnchangedProjectCheckout(ctx, values.projectId, values.repoPath);
-	const branch = await requireCheckedOutBranch(ctx, values.repoPath);
+	// A folder without git has no branch (D-77).
+	const branch =
+		(await tryRevParseGitRoot(values.repoPath)) === null
+			? null
+			: await requireCheckedOutBranch(ctx, values.repoPath);
 	requireUnchangedProjectCheckout(ctx, values.projectId, values.repoPath);
 	return insertLocalWorkspace(
 		{

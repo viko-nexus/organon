@@ -72,7 +72,8 @@ pub fn live_workspaces(conn: &Connection) -> Result<Vec<Workspace>> {
           order by created_at",
     )?;
     let rows = statement.query_map([], |row| {
-        let branch: String = row.get(5)?;
+        // Null for a workspace on a folder without git (D-77).
+        let branch: Option<String> = row.get(5)?;
         let owner: Option<String> = row.get(7)?;
         let repo: Option<String> = row.get(8)?;
         let upstream_branch: Option<String> = row.get(9)?;
@@ -91,7 +92,7 @@ pub fn live_workspaces(conn: &Connection) -> Result<Vec<Workspace>> {
             name: row.get(3)?,
             kind: row.get(4)?,
             stored_refs: WorkspaceRefs {
-                branch: (!branch.is_empty()).then_some(branch),
+                branch: branch.filter(|b| !b.is_empty()),
                 head_sha: row.get(6)?,
                 upstream,
             },
@@ -113,22 +114,24 @@ mod tests {
             conn.execute_batch(
                 "create table workspaces (
                     id text primary key, project_id text, worktree_path text not null,
-                    branch text not null, head_sha text, upstream_owner text,
+                    branch text, head_sha text, upstream_owner text,
                     upstream_repo text, upstream_branch text, name text not null default '',
                     type text not null default 'worktree', created_at integer not null,
                     archived_at integer);
                  insert into workspaces values
                     ('a', 'p', '/w/a', 'main', 'abc', 'acme', 'foo', 'main', 'A', 'local', 1, null),
                     ('b', null, '/w/b', 'x', null, null, null, null, 'B', 'session', 2, null),
-                    ('c', 'p', '/w/c', 'y', null, null, null, null, 'C', 'worktree', 3, 99);",
+                    ('c', 'p', '/w/c', 'y', null, null, null, null, 'C', 'worktree', 3, 99),
+                    ('d', 'q', '/w/d', null, null, null, null, null, 'D', 'local', 4, null);",
             )?;
         }
         let workspaces = live_workspaces(&open_read_only(&path)?)?;
         assert_eq!(
             workspaces.iter().map(|w| w.id.as_str()).collect::<Vec<_>>(),
-            ["a", "b"]
+            ["a", "b", "d"]
         );
         assert!(workspaces[1].is_session());
+        assert_eq!(workspaces[2].stored_refs.branch, None);
         assert_eq!(
             workspaces[0].stored_refs.upstream,
             Some(WorkspaceUpstream {

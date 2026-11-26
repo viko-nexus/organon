@@ -91,9 +91,9 @@ const PAST_PULL_REQUEST_REFRESH_STATES: string[] = ["open", "draft", "queued"];
 function upstreamKey(
 	owner: string | null,
 	repo: string | null,
-	branch: string,
+	branch: string | null,
 ): string | null {
-	if (!owner || !repo) return null;
+	if (!owner || !repo || !branch) return null;
 	return `${owner.toLowerCase()}/${repo.toLowerCase()}#${branch}`;
 }
 
@@ -1040,7 +1040,7 @@ export class PullRequestRuntimeManager {
 			const upstreamRepo = workspace.upstreamRepo;
 			const upstreamBranch = workspace.upstreamBranch ?? workspace.branch;
 			const key = this.effectiveUpstreamKey(workspace, repo);
-			if (key && upstreamOwner && upstreamRepo) {
+			if (key && upstreamOwner && upstreamRepo && upstreamBranch) {
 				wantedRefs.set(key, {
 					owner: upstreamOwner,
 					repo: upstreamRepo,

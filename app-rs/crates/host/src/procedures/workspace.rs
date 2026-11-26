@@ -267,7 +267,8 @@ pub async fn list(ctx: Ctx, call: Call, caller: Caller) -> Answer {
         };
         let name = text(row, "name")
             .filter(|n| !n.is_empty())
-            .or(text(row, "branch"));
+            .or(text(row, "branch"))
+            .unwrap_or_default();
         let id = text(row, "id").unwrap_or_default().to_owned();
         out.push(json!({
             "id": id,

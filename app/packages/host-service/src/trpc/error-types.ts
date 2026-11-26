@@ -43,6 +43,12 @@ export function isProjectNotSetupCause(
 	);
 }
 
+/** Thrown by a git procedure on a workspace whose folder has no git (D-77). */
+export interface NotAGitRepositoryCause {
+	kind: "NOT_A_GIT_REPOSITORY";
+	worktreePath: string;
+}
+
 /** Thrown when a project's folder is no longer a directory on this host. */
 export interface ProjectDirMissingCause {
 	kind: "PROJECT_DIR_MISSING";

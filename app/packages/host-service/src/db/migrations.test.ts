@@ -139,6 +139,39 @@ describe("host.db migrations", () => {
 		expect(tables(sqlite)).toContain("tag_folder_settings");
 	});
 
+	test("0043 keeps every workspace and its tags, and lets a workspace have no branch", () => {
+		const sqlite = open();
+		migrate(drizzle(sqlite), {
+			migrationsFolder: folderWithout({
+				omit: [],
+				through: "0042_add_claude_instructions",
+			}),
+		});
+		sqlite.exec(`
+			INSERT INTO projects (id, repo_path, created_at) VALUES ('p', '/repo', 1);
+			INSERT INTO workspaces (id, project_id, worktree_path, branch, created_at)
+				VALUES ('w', 'p', '/repo', 'main', 1);
+			INSERT INTO workspace_tags (workspace_id, tag, created_by_user_id, created_at)
+				VALUES ('w', 'ops', 'u', 1);
+		`);
+
+		runMigrations(drizzle(sqlite), MIGRATIONS_FOLDER);
+
+		expect(sqlite.prepare("SELECT id, branch FROM workspaces").all()).toEqual([
+			{ id: "w", branch: "main" },
+		]);
+		expect(
+			sqlite.prepare("SELECT workspace_id, tag FROM workspace_tags").all(),
+		).toEqual([{ workspace_id: "w", tag: "ops" }]);
+		sqlite.exec(`
+			INSERT INTO workspaces (id, project_id, worktree_path, branch, created_at)
+				VALUES ('plain', 'p', '/notes', NULL, 2);
+		`);
+		expect(
+			sqlite.prepare("SELECT branch FROM workspaces WHERE id = 'plain'").get(),
+		).toEqual({ branch: null });
+	});
+
 	test("every shipped journal entry has a distinct `when`", () => {
 		// The runner identifies applied migrations by `when`. Two entries sharing
 		// one would let a real migration be mistaken for an applied one.

@@ -522,7 +522,7 @@ export const teleportRouter = router({
 					},
 					{
 						workspaceId: input.workspaceId,
-						name: input.name ?? (workspace.name || workspace.branch),
+						name: input.name ?? (workspace.name || (workspace.branch ?? "")),
 						destination,
 					},
 				);

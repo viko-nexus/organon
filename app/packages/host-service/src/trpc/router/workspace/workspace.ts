@@ -17,7 +17,7 @@ import {
 } from "../../../workspaces/local-workspace-store";
 import { cancelAndWaitWorkspaceTitleCommit } from "../../../workspaces/workspace-title-jobs";
 import { protectedProcedure, router } from "../../index";
-import { resolveWorktreePath } from "../git/utils/resolve-worktree";
+import { resolveGitWorktreePath } from "../git/utils/resolve-worktree";
 import { destroyWorkspace } from "../workspace-cleanup";
 
 export const workspaceRouter = router({
@@ -222,7 +222,7 @@ export const workspaceRouter = router({
 	gitStatus: protectedProcedure
 		.input(z.object({ id: z.string() }))
 		.query(async ({ ctx, input }) => {
-			const worktreePath = resolveWorktreePath(ctx, input.id);
+			const worktreePath = resolveGitWorktreePath(ctx, input.id);
 			const git = await ctx.git(worktreePath);
 			const status = await git.status();
 
