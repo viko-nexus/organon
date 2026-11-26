@@ -7894,9 +7894,6 @@ msgstr "Úvodní zadání"
 msgid "Initialize git"
 msgstr "Inicializovat git"
 
-msgid "Initialize git here instead"
-msgstr "Raději zde inicializovat git"
-
 msgid "Inline code"
 msgstr "Kód v textu"
 
@@ -10971,6 +10968,9 @@ msgstr "Otevře panel Změny na nové kartě, nebo zaměří existující"
 
 msgid "Open the file to see all of it or edit it."
 msgstr "Otevřete soubor, abyste ho viděli celý nebo ho upravili."
+
+msgid "Open the folder itself instead"
+msgstr "Místo toho otevřít samotnou složku"
 
 msgid "Open the global command palette"
 msgstr "Otevřít globální paletu příkazů"

@@ -7894,9 +7894,6 @@ msgstr "最初のプロンプト"
 msgid "Initialize git"
 msgstr "Gitを初期化"
 
-msgid "Initialize git here instead"
-msgstr "代わりにここで git を初期化"
-
 msgid "Inline code"
 msgstr "インラインコード"
 
@@ -10971,6 +10968,9 @@ msgstr "変更ペインを新しいタブで開くか、既存のペインにフ
 
 msgid "Open the file to see all of it or edit it."
 msgstr "ファイルを開くと、全体を表示したり編集したりできます。"
+
+msgid "Open the folder itself instead"
+msgstr "代わりにフォルダー自体を開く"
 
 msgid "Open the global command palette"
 msgstr "グローバルコマンドパレットを開く"

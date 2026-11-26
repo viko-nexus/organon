@@ -7894,9 +7894,6 @@ msgstr "Lời nhắc ban đầu"
 msgid "Initialize git"
 msgstr "Khởi tạo git"
 
-msgid "Initialize git here instead"
-msgstr "Thay vào đó, khởi tạo git tại đây"
-
 msgid "Inline code"
 msgstr "Mã nội dòng"
 
@@ -10971,6 +10968,9 @@ msgstr "Mở bảng thay đổi trong tab mới, hoặc chuyển tiêu điểm �
 
 msgid "Open the file to see all of it or edit it."
 msgstr "Mở tệp để xem toàn bộ hoặc chỉnh sửa."
+
+msgid "Open the folder itself instead"
+msgstr "Mở chính thư mục này thay vào đó"
 
 msgid "Open the global command palette"
 msgstr "Mở bảng lệnh toàn cục"

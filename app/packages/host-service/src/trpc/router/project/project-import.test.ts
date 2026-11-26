@@ -274,6 +274,25 @@ describe("project.create folder mode", () => {
 		expect(row?.branch).toBe(branch);
 	});
 
+	it("creates a new project as a plain folder when asked for no git", async () => {
+		const ctx = createTestContext(createTestDb(), createRecordingApiStub().api);
+		const parentDir = mkdtempSync(join(tmpdir(), "empty-plain-test-"));
+		tempRepoDirs.push(parentDir);
+
+		const caller = createCallerFactory(projectRouter)(ctx);
+		const result = await caller.create({
+			name: "Fresh",
+			mode: { kind: "empty", parentDir, initGit: false },
+		});
+
+		expect(result).toMatchObject({
+			created: true,
+			repoPath: join(realpathSync(parentDir), "Fresh"),
+		});
+		expect(existsSync(result.repoPath)).toBe(true);
+		expect(existsSync(join(result.repoPath, ".git"))).toBe(false);
+	});
+
 	it("adopts a git repository as an import does", async () => {
 		const ctx = createTestContext(createTestDb(), createRecordingApiStub().api);
 		const root = await createTempGitRepo();

@@ -146,24 +146,27 @@ export async function importFolderFirst(
 	try {
 		const response = await client.project.findByPath.query({ repoPath });
 
-		// Folder isn't a git repo yet: offer to import the repositories inside
-		// it, or to `git init` it and import it via the create path.
+		// Folder isn't a git repo: it opens as it is, the way VS Code opens a
+		// folder (phase 12, D-77). When it holds repositories, the user may add
+		// those instead.
 		if ("needsGitInit" in response && response.needsGitInit) {
 			const childRepoPaths =
 				"childRepoPaths" in response ? (response.childRepoPaths ?? []) : [];
-			const decision = await requestGitInit(repoPath, childRepoPaths);
-			if (decision.kind === "cancel") return null;
-			if (decision.kind === "importRepos") {
-				return await importRepos(
-					deps,
-					activeHostUrl,
-					client,
-					decision.repoPaths,
-				);
+			if (childRepoPaths.length > 0) {
+				const decision = await requestGitInit(repoPath, childRepoPaths);
+				if (decision.kind === "cancel") return null;
+				if (decision.kind === "importRepos") {
+					return await importRepos(
+						deps,
+						activeHostUrl,
+						client,
+						decision.repoPaths,
+					);
+				}
 			}
 			const result = await client.project.create.mutate({
 				name: getBaseName(repoPath),
-				mode: { kind: "importLocal", repoPath, initIfNeeded: true },
+				mode: { kind: "folder", path: repoPath },
 			});
 			finalizeSetup(activeHostUrl, result);
 			return result;

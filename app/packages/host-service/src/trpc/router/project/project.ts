@@ -618,6 +618,8 @@ export const projectRouter = router({
 					z.object({
 						kind: z.literal("empty"),
 						parentDir: z.string().min(1),
+						// False makes a plain folder; git stays a separate action (phase 12).
+						initGit: z.boolean().optional().default(true),
 					}),
 					z.object({
 						kind: z.literal("clone"),
@@ -657,6 +659,7 @@ export const projectRouter = router({
 					return createFromEmpty(ctx, {
 						name: input.name,
 						parentDir: input.mode.parentDir,
+						initGit: input.mode.initGit,
 					});
 				case "template":
 					return createFromTemplate(ctx, {

@@ -113,7 +113,7 @@ export function EmptyProjectModal({
 			const client = getHostServiceClientByUrl(activeHostUrl);
 			const result = await client.project.create.mutate({
 				name: trimmedName,
-				mode: { kind: "empty", parentDir: trimmedParent },
+				mode: { kind: "empty", parentDir: trimmedParent, initGit: false },
 			});
 			finalizeSetup(activeHostUrl, result);
 			onSuccess?.({ projectId: result.projectId });
@@ -139,7 +139,7 @@ export function EmptyProjectModal({
 				<DialogHeader>
 					<DialogTitle>Create a new project</DialogTitle>
 					<DialogDescription>
-						Create a blank folder and initialize it as a Git repository.
+						Create a blank folder. Initialize git later from its Changes tab.
 					</DialogDescription>
 				</DialogHeader>
 

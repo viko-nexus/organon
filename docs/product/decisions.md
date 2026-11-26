@@ -214,6 +214,11 @@ repositories inside gets the old "Initialize git repository?" dialog.
   into a repository would have made it one project that holds the others.
 - Scan limits: two levels, at most 200 repositories, and it skips hidden folders,
   `node_modules` and the inside of a repository.
+- **Changed 2026-11-26 by phase 12 (D-77).** `git init` is no longer offered here. A folder with no
+  repositories inside opens as it is, with no dialog. A folder that holds repositories still lists
+  them, and the secondary action now opens the folder itself without git. "Create new project"
+  makes a plain folder as well. "Initialize git" in the workspace's Changes tab turns either into
+  a repository later. Evidence: [#147](https://github.com/viko-nexus/organon/pull/147).
 - The imported projects fall into the sidebar folders of D-16 by their own parent folder, so
   `doa-sas/siprodev/siprodev-app` shows under `siprodev`, not `doa-sas`. Nested folders are not
   built.

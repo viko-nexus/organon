@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
+import { join } from "node:path";
 import type { Octokit } from "@octokit/rest";
 import { parseGitHubRemote } from "@organon/shared/github-remote";
 import { computeChecksStatus } from "@organon/shared/pull-request-checks";
@@ -865,6 +866,14 @@ export class PullRequestRuntimeManager {
 			return null;
 		}
 		this.noteWorktreePresent(workspace.id);
+		// A folder without git has no refs to read (D-77). Once it has a `.git`
+		// (git init outside Organon), this read picks the branch up.
+		if (
+			workspace.branch === null &&
+			!existsSync(join(workspace.worktreePath, ".git"))
+		) {
+			return null;
+		}
 		try {
 			const { branch, headSha, upstream } = await this.readWorkspaceRefs(
 				workspace.worktreePath,

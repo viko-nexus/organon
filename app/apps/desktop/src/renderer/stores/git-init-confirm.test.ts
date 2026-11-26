@@ -20,8 +20,8 @@ describe("useGitInitConfirmStore", () => {
 			const pending = useGitInitConfirmStore.getState().request("/tmp/repo");
 			expect(useGitInitConfirmStore.getState().isOpen).toBe(true);
 			expect(useGitInitConfirmStore.getState().repoPath).toBe("/tmp/repo");
-			useGitInitConfirmStore.getState().resolve({ kind: "init" });
-			expect(await pending).toEqual({ kind: "init" });
+			useGitInitConfirmStore.getState().resolve({ kind: "openFolder" });
+			expect(await pending).toEqual({ kind: "openFolder" });
 			expect(useGitInitConfirmStore.getState().isOpen).toBe(false);
 		} finally {
 			unregister();

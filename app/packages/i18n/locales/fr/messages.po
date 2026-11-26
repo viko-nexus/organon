@@ -7894,9 +7894,6 @@ msgstr "Prompt initial"
 msgid "Initialize git"
 msgstr "Initialiser git"
 
-msgid "Initialize git here instead"
-msgstr "Initialiser git ici à la place"
-
 msgid "Inline code"
 msgstr "Code en ligne"
 
@@ -10971,6 +10968,9 @@ msgstr "Ouvre le panneau des modifications dans un nouvel onglet, ou active celu
 
 msgid "Open the file to see all of it or edit it."
 msgstr "Ouvrez le fichier pour le voir en entier ou le modifier."
+
+msgid "Open the folder itself instead"
+msgstr "Ouvrir plutôt le dossier lui-même"
 
 msgid "Open the global command palette"
 msgstr "Ouvrir la palette de commandes globale"

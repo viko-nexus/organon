@@ -3,7 +3,7 @@ import { devtools } from "zustand/middleware";
 
 export type GitInitDecision =
 	| { kind: "cancel" }
-	| { kind: "init" }
+	| { kind: "openFolder" }
 	| { kind: "importRepos"; repoPaths: string[] };
 
 const CANCEL: GitInitDecision = { kind: "cancel" };
