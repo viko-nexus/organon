@@ -51,7 +51,7 @@ Every place that forces git today, checked in the code on 2026-11-26:
 1. **Host: a project without git.** A new `project.create` mode `folder` registers an existing
    folder as it is: a repository is adopted as an import adopts it, any other folder becomes a
    project with no repository. Nothing marks it in host.db; git is read from the folder (D-77).
-   Done 2026-11-26, PR link below.
+   Done 2026-11-26 in [#144](https://github.com/viko-nexus/organon/pull/144).
 2. **Host: a local workspace on that folder.** Branch is null (`workspaces.branch` becomes nullable,
    D-77). git status, changes, naming and the
    PR sweep skip it, and answer "not a repository" instead of failing. The same rule goes into the
