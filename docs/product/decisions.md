@@ -1596,3 +1596,20 @@ choices proposed that day ([phase-12](../plan/phase-12-plain-folder-workspaces.m
   drizzle migration that rebuilds the table (SQLite cannot drop NOT NULL in place). `host.db` is
   backed up before the first install with it. Trade-off: every reader of `branch`, in host-service,
   the desktop and the Rust front door, must handle null; the typecheck lists the TypeScript ones.
+
+## D-78 · 2026-11-26 · Phase 13 approved: finish the Rust host in Organon and retire host-service
+
+The owner agreed to all four open points of [phase 13](../plan/phase-13-rust-host-cleanup.md)
+("setuju semua, lanjut wave 3").
+
+- **A. UI contract.** After host-service retires, its tRPC router definitions stay as a
+  types-only TypeScript package, so the desktop (64 files import `@organon/host-service`), the
+  CLI and `workspace-client` compile unchanged.
+- **B. Off switch.** `~/.organon/next-front-door-off` and the fallback to host-service stay until
+  Milestone B passes.
+- **C. No separate Organon Next app.** D-58 and D-60 already run the Rust host inside Organon;
+  after phase 13 Organon is the shape D-57 described (Electron shell, Rust core, React UI,
+  TypeScript agent runtime). The separate app of D-55 and D-57 is not built. Hard rule 7 in
+  `AGENTS.md` now says so.
+- **D. Start.** Wave 3 comes first, now that phase 12 has settled the project and workspace
+  behaviour it ports. Its survey is in [host-port-plan.md](../app-rs/host-port-plan.md#wave-3-git-writes-projects-and-workspaces).
