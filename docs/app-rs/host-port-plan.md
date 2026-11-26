@@ -1126,6 +1126,8 @@ Merged in [#154](https://github.com/viko-nexus/organon/pull/154).
 
 ### 3b: project settings
 
+Merged in [#155](https://github.com/viko-nexus/organon/pull/155).
+
 - **Ported** ([project_settings.rs](../../app-rs/crates/host/src/procedures/project_settings.rs)):
   - `project.update`, `setIcon` and `setColor` write as `updateLocalProject` does: the column and
     `updatedAt`, on a live project. They answer the project's snapshot (`toProjectSnapshot`, whose
