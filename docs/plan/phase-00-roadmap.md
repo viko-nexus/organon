@@ -19,7 +19,7 @@ Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (M
 - [ ] 05 · [Servers monitor](phase-05-servers-monitor.md) (MVP, containers and alerts built
       2026-11-21 to 11-22; security checks not started).
 - [x] 06 · [QA findings 2026-11-22](phase-06-qa-findings-2026-11-22.md) (fixed in
-      [#74](https://github.com/viko-nexus/organon/pull/74)–[#81](https://github.com/viko-nexus/organon/pull/81); F-14 left open, low).
+      [#74](https://github.com/viko-nexus/organon/pull/74)–[#81](https://github.com/viko-nexus/organon/pull/81); F-14 fixed 2026-11-26).
 - [x] 07 · [Resource guard](phase-07-resource-guard.md) (built 2026-11-22, [#77](https://github.com/viko-nexus/organon/pull/77), D-47).
 - [ ] 08 · [Role prompts, version 2](phase-08-role-prompts-v2.md) (draft, waiting for the owner's
       review).

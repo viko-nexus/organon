@@ -3019,9 +3019,6 @@ msgstr "Tidak bisa {action}: layanan host lokal tidak tersedia untuk {organizati
 msgid "Cannot demote the last owner. Promote someone else first."
 msgstr "Tidak bisa menurunkan pemilik terakhir. Promosikan orang lain dulu."
 
-msgid "Cannot invite users as {roleName}"
-msgstr "Tidak bisa mengundang pengguna sebagai {roleName}"
-
 msgid "Cannot remove the last owner. Transfer ownership first."
 msgstr "Tidak bisa menghapus pemilik terakhir. Alihkan kepemilikan dulu."
 
@@ -6643,9 +6640,6 @@ msgstr "Gagal mengirim"
 msgid "Failed to send feedback"
 msgstr "Gagal mengirim masukan"
 
-msgid "Failed to send invitation"
-msgstr "Gagal mengirim undangan"
-
 msgid "Failed to send migration report"
 msgstr "Gagal mengirim laporan migrasi"
 
@@ -8008,17 +8002,11 @@ msgstr "Undangan dibatalkan"
 msgid "Invitation not found"
 msgstr "Undangan tidak ditemukan"
 
-msgid "Invitation sent to {email}"
-msgstr "Undangan dikirim ke {email}"
-
 msgid "Invite"
 msgstr "Undang"
 
 msgid "Invite member"
 msgstr "Undang anggota"
-
-msgid "Invite Member"
-msgstr "Undang Anggota"
 
 msgid "Invite pending"
 msgstr "Undangan tertunda"
@@ -13766,12 +13754,6 @@ msgstr "Hosting mandiri"
 msgid "Send"
 msgstr "Kirim"
 
-msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
-msgstr "Kirim undangan untuk bergabung ke {organizationName}. Kedaluwarsa dalam 48 jam."
-
-msgid "Send Invitation"
-msgstr "Kirim Undangan"
-
 msgid "Send keystrokes, manage windows, and control other applications."
 msgstr "Mengirim ketukan tombol, mengelola jendela, dan mengendalikan aplikasi lain."
 
@@ -16773,9 +16755,6 @@ msgstr "Pesan pengguna"
 
 msgid "User not found"
 msgstr "Pengguna tidak ditemukan"
-
-msgid "user@example.com"
-msgstr "user@example.com"
 
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@host, ssh://user@host:2222, atau alias dari konfigurasi ssh"

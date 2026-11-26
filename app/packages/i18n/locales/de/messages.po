@@ -3019,9 +3019,6 @@ msgstr "{action} nicht möglich: Der lokale Host-Dienst ist für {organization} 
 msgid "Cannot demote the last owner. Promote someone else first."
 msgstr "Der letzte Inhaber kann nicht herabgestuft werden. Befördere zuerst jemand anderen."
 
-msgid "Cannot invite users as {roleName}"
-msgstr "Nutzer können nicht als {roleName} eingeladen werden"
-
 msgid "Cannot remove the last owner. Transfer ownership first."
 msgstr "Der letzte Inhaber kann nicht entfernt werden. Übertrage zuerst die Inhaberschaft."
 
@@ -6643,9 +6640,6 @@ msgstr "Senden fehlgeschlagen"
 msgid "Failed to send feedback"
 msgstr "Feedback konnte nicht gesendet werden"
 
-msgid "Failed to send invitation"
-msgstr "Einladung konnte nicht gesendet werden"
-
 msgid "Failed to send migration report"
 msgstr "Migrationsbericht konnte nicht gesendet werden"
 
@@ -8008,16 +8002,10 @@ msgstr "Einladung zurückgezogen"
 msgid "Invitation not found"
 msgstr "Einladung nicht gefunden"
 
-msgid "Invitation sent to {email}"
-msgstr "Einladung an {email} gesendet"
-
 msgid "Invite"
 msgstr "Einladen"
 
 msgid "Invite member"
-msgstr "Mitglied einladen"
-
-msgid "Invite Member"
 msgstr "Mitglied einladen"
 
 msgid "Invite pending"
@@ -13766,12 +13754,6 @@ msgstr "Selbst gehostet"
 msgid "Send"
 msgstr "Senden"
 
-msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
-msgstr "Sende eine Einladung zu {organizationName}. Läuft in 48 Stunden ab."
-
-msgid "Send Invitation"
-msgstr "Einladung senden"
-
 msgid "Send keystrokes, manage windows, and control other applications."
 msgstr "Tastatureingaben senden, Fenster verwalten und andere Anwendungen steuern."
 
@@ -16773,9 +16755,6 @@ msgstr "Nutzernachrichten"
 
 msgid "User not found"
 msgstr "Benutzer nicht gefunden"
-
-msgid "user@example.com"
-msgstr "user@example.com"
 
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@host, ssh://user@host:2222 oder ein Alias aus der ssh-Konfiguration"

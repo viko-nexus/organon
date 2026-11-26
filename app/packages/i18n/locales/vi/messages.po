@@ -3019,9 +3019,6 @@ msgstr "Không thể {action}: dịch vụ host cục bộ không khả dụng c
 msgid "Cannot demote the last owner. Promote someone else first."
 msgstr "Không thể hạ quyền chủ sở hữu cuối cùng. Hãy nâng quyền người khác trước."
 
-msgid "Cannot invite users as {roleName}"
-msgstr "Không thể mời người dùng với vai trò {roleName}"
-
 msgid "Cannot remove the last owner. Transfer ownership first."
 msgstr "Không thể gỡ chủ sở hữu cuối cùng. Hãy chuyển quyền sở hữu trước."
 
@@ -6643,9 +6640,6 @@ msgstr "Không thể gửi"
 msgid "Failed to send feedback"
 msgstr "Không thể gửi góp ý"
 
-msgid "Failed to send invitation"
-msgstr "Không thể gửi lời mời"
-
 msgid "Failed to send migration report"
 msgstr "Không thể gửi báo cáo di chuyển"
 
@@ -8008,16 +8002,10 @@ msgstr "Đã hủy lời mời"
 msgid "Invitation not found"
 msgstr "Không tìm thấy lời mời"
 
-msgid "Invitation sent to {email}"
-msgstr "Đã gửi lời mời tới {email}"
-
 msgid "Invite"
 msgstr "Mời"
 
 msgid "Invite member"
-msgstr "Mời thành viên"
-
-msgid "Invite Member"
 msgstr "Mời thành viên"
 
 msgid "Invite pending"
@@ -13766,12 +13754,6 @@ msgstr "Tự lưu trữ"
 msgid "Send"
 msgstr "Gửi"
 
-msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
-msgstr "Gửi lời mời tham gia {organizationName}. Hết hạn sau 48 giờ."
-
-msgid "Send Invitation"
-msgstr "Gửi lời mời"
-
 msgid "Send keystrokes, manage windows, and control other applications."
 msgstr "Gửi thao tác phím, quản lý cửa sổ và điều khiển ứng dụng khác."
 
@@ -16773,9 +16755,6 @@ msgstr "Tin nhắn người dùng"
 
 msgid "User not found"
 msgstr "Không tìm thấy người dùng"
-
-msgid "user@example.com"
-msgstr "user@example.com"
 
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@host, ssh://user@host:2222 hoặc một bí danh trong cấu hình ssh"

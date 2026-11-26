@@ -3013,9 +3013,6 @@ msgstr "Не вдається {action}: локальна служба хоста
 msgid "Cannot demote the last owner. Promote someone else first."
 msgstr "Не можна понизити останнього власника. Спочатку підвищте когось іншого."
 
-msgid "Cannot invite users as {roleName}"
-msgstr "Не можна запрошувати користувачів із роллю {roleName}"
-
 msgid "Cannot remove the last owner. Transfer ownership first."
 msgstr "Не можна видалити останнього власника. Спочатку передайте права власника."
 
@@ -6637,9 +6634,6 @@ msgstr "Не вдалося надіслати"
 msgid "Failed to send feedback"
 msgstr "Не вдалося надіслати відгук"
 
-msgid "Failed to send invitation"
-msgstr "Не вдалося надіслати запрошення"
-
 msgid "Failed to send migration report"
 msgstr "Не вдалося надіслати звіт про міграцію"
 
@@ -8002,16 +7996,10 @@ msgstr "Запрошення скасовано"
 msgid "Invitation not found"
 msgstr "Запрошення не знайдено"
 
-msgid "Invitation sent to {email}"
-msgstr "Запрошення надіслано на {email}"
-
 msgid "Invite"
 msgstr "Запросити"
 
 msgid "Invite member"
-msgstr "Запросити учасника"
-
-msgid "Invite Member"
 msgstr "Запросити учасника"
 
 msgid "Invite pending"
@@ -13760,12 +13748,6 @@ msgstr "Власний хостинг"
 msgid "Send"
 msgstr "Надіслати"
 
-msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
-msgstr "Надішліть запрошення приєднатися до {organizationName}. Діє 48 годин."
-
-msgid "Send Invitation"
-msgstr "Надіслати запрошення"
-
 msgid "Send keystrokes, manage windows, and control other applications."
 msgstr "Надсилати натискання клавіш, керувати вікнами й іншими застосунками."
 
@@ -16767,9 +16749,6 @@ msgstr "Повідомлення користувача"
 
 msgid "User not found"
 msgstr "Користувача не знайдено"
-
-msgid "user@example.com"
-msgstr "user@example.com"
 
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@host, ssh://user@host:2222 або аліас із конфігурації ssh"

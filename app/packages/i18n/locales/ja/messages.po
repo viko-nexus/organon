@@ -3019,9 +3019,6 @@ msgstr "{action}ことができません: {device}の{organization}でローカ�
 msgid "Cannot demote the last owner. Promote someone else first."
 msgstr "最後のオーナーは降格できません。先に他のユーザーを昇格してください。"
 
-msgid "Cannot invite users as {roleName}"
-msgstr "{roleName}としてユーザーを招待することはできません"
-
 msgid "Cannot remove the last owner. Transfer ownership first."
 msgstr "最後のオーナーは削除できません。先にオーナー権限を移譲してください。"
 
@@ -6643,9 +6640,6 @@ msgstr "送信に失敗しました"
 msgid "Failed to send feedback"
 msgstr "フィードバックの送信に失敗しました"
 
-msgid "Failed to send invitation"
-msgstr "招待の送信に失敗しました"
-
 msgid "Failed to send migration report"
 msgstr "移行レポートの送信に失敗しました"
 
@@ -8008,16 +8002,10 @@ msgstr "招待をキャンセルしました"
 msgid "Invitation not found"
 msgstr "招待が見つかりません"
 
-msgid "Invitation sent to {email}"
-msgstr "{email}に招待を送信しました"
-
 msgid "Invite"
 msgstr "招待"
 
 msgid "Invite member"
-msgstr "メンバーを招待"
-
-msgid "Invite Member"
 msgstr "メンバーを招待"
 
 msgid "Invite pending"
@@ -13766,12 +13754,6 @@ msgstr "セルフホスト"
 msgid "Send"
 msgstr "送信"
 
-msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
-msgstr "{organizationName}への招待を送ります。48時間で失効します。"
-
-msgid "Send Invitation"
-msgstr "招待を送信"
-
 msgid "Send keystrokes, manage windows, and control other applications."
 msgstr "キー入力の送信、ウィンドウの管理、他のアプリケーションの制御を行います。"
 
@@ -16773,9 +16755,6 @@ msgstr "ユーザーメッセージ"
 
 msgid "User not found"
 msgstr "ユーザーが見つかりません"
-
-msgid "user@example.com"
-msgstr "user@example.com"
 
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@host、ssh://user@host:2222、または ssh config のエイリアス"

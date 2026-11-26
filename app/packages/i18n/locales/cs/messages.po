@@ -3019,9 +3019,6 @@ msgstr "Nelze {action}: místní host service není dostupná pro {organization}
 msgid "Cannot demote the last owner. Promote someone else first."
 msgstr "Posledního vlastníka nelze degradovat. Nejprve povyšte někoho jiného."
 
-msgid "Cannot invite users as {roleName}"
-msgstr "Uživatele nelze pozvat v roli {roleName}"
-
 msgid "Cannot remove the last owner. Transfer ownership first."
 msgstr "Posledního vlastníka nelze odebrat. Nejprve převeďte vlastnictví."
 
@@ -6643,9 +6640,6 @@ msgstr "Odeslání selhalo"
 msgid "Failed to send feedback"
 msgstr "Nepodařilo se odeslat zpětnou vazbu"
 
-msgid "Failed to send invitation"
-msgstr "Nepodařilo se odeslat pozvánku"
-
 msgid "Failed to send migration report"
 msgstr "Nepodařilo se odeslat zprávu o migraci"
 
@@ -8008,16 +8002,10 @@ msgstr "Pozvánka zrušena"
 msgid "Invitation not found"
 msgstr "Pozvánka nenalezena"
 
-msgid "Invitation sent to {email}"
-msgstr "Pozvánka odeslána na {email}"
-
 msgid "Invite"
 msgstr "Pozvat"
 
 msgid "Invite member"
-msgstr "Pozvat člena"
-
-msgid "Invite Member"
 msgstr "Pozvat člena"
 
 msgid "Invite pending"
@@ -13766,12 +13754,6 @@ msgstr "Vlastní hosting"
 msgid "Send"
 msgstr "Odeslat"
 
-msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
-msgstr "Pošlete pozvánku do {organizationName}. Platnost vyprší za 48 hodin."
-
-msgid "Send Invitation"
-msgstr "Odeslat pozvánku"
-
 msgid "Send keystrokes, manage windows, and control other applications."
 msgstr "Posílat stisky kláves, spravovat okna a ovládat další aplikace."
 
@@ -16773,9 +16755,6 @@ msgstr "Zprávy uživatele"
 
 msgid "User not found"
 msgstr "Uživatel nenalezen"
-
-msgid "user@example.com"
-msgstr "uzivatel@example.com"
 
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "uživatel@host, ssh://uživatel@host:2222 nebo alias z konfigurace ssh"

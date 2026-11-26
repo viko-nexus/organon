@@ -3019,9 +3019,6 @@ msgstr "Action impossible — {action} : le service hôte local est indisponible
 msgid "Cannot demote the last owner. Promote someone else first."
 msgstr "Impossible de rétrograder le dernier propriétaire. Promouvez quelqu'un d'autre d'abord."
 
-msgid "Cannot invite users as {roleName}"
-msgstr "Impossible d'inviter des utilisateurs en tant que {roleName}"
-
 msgid "Cannot remove the last owner. Transfer ownership first."
 msgstr "Impossible de retirer le dernier propriétaire. Transférez d'abord la propriété."
 
@@ -6643,9 +6640,6 @@ msgstr "Échec de l'envoi"
 msgid "Failed to send feedback"
 msgstr "Échec de l'envoi du retour"
 
-msgid "Failed to send invitation"
-msgstr "Échec de l'envoi de l'invitation"
-
 msgid "Failed to send migration report"
 msgstr "Échec de l'envoi du rapport de migration"
 
@@ -8008,16 +8002,10 @@ msgstr "Invitation annulée"
 msgid "Invitation not found"
 msgstr "Invitation introuvable"
 
-msgid "Invitation sent to {email}"
-msgstr "Invitation envoyée à {email}"
-
 msgid "Invite"
 msgstr "Inviter"
 
 msgid "Invite member"
-msgstr "Inviter un membre"
-
-msgid "Invite Member"
 msgstr "Inviter un membre"
 
 msgid "Invite pending"
@@ -13766,12 +13754,6 @@ msgstr "Auto-hébergé"
 msgid "Send"
 msgstr "Envoyer"
 
-msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
-msgstr "Envoyez une invitation à rejoindre {organizationName}. Elle expire dans 48 heures."
-
-msgid "Send Invitation"
-msgstr "Envoyer l'invitation"
-
 msgid "Send keystrokes, manage windows, and control other applications."
 msgstr "Envoyer des frappes clavier, gérer les fenêtres et contrôler d'autres applications."
 
@@ -16773,9 +16755,6 @@ msgstr "Messages utilisateur"
 
 msgid "User not found"
 msgstr "Utilisateur introuvable"
-
-msgid "user@example.com"
-msgstr "utilisateur@exemple.com"
 
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@hôte, ssh://user@hôte:2222 ou un alias de configuration ssh"
