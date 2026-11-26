@@ -13,9 +13,11 @@ const WorkspaceGitStatusContext = createContext<WorkspaceGitStatus | null>(
 interface WorkspaceGitStatusProviderProps {
 	children: React.ReactNode;
 	workspaceId: string;
+	/** False for a folder without git, which has no status to read. */
+	enabled: boolean;
 }
 
-// Always enabled while the workspace route is mounted: the top-bar Changes
+// Enabled while the route of a workspace with git is mounted: the top-bar Changes
 // pill needs status regardless of sidebar/pane state, and the query is
 // event-driven (git:changed subscription + window focus), not an interval
 // poll — it was effectively always-on anyway since the right sidebar
@@ -23,10 +25,11 @@ interface WorkspaceGitStatusProviderProps {
 export function WorkspaceGitStatusProvider({
 	children,
 	workspaceId,
+	enabled,
 }: WorkspaceGitStatusProviderProps) {
 	const { data, isLoading, isFetching, isError, error } = useGitStatus(
 		workspaceId,
-		true,
+		enabled,
 	);
 	// useQuery returns a new object every render; a new context value would
 	// re-render every consumer on each page render.

@@ -4356,6 +4356,9 @@ msgstr "Không thể quên {domain}"
 msgid "Could not import from browser"
 msgstr "Không thể nhập từ trình duyệt"
 
+msgid "Could not initialize git: {reason}"
+msgstr "Không thể khởi tạo git: {reason}"
+
 msgid "Could not list directory"
 msgstr "Không thể liệt kê thư mục"
 
@@ -7887,6 +7890,9 @@ msgstr "Thông tin"
 
 msgid "Initial prompt"
 msgstr "Lời nhắc ban đầu"
+
+msgid "Initialize git"
+msgstr "Khởi tạo git"
 
 msgid "Initialize git here instead"
 msgstr "Thay vào đó, khởi tạo git tại đây"
@@ -15710,6 +15716,9 @@ msgstr "Tệp này đã thay đổi trên đĩa trong lúc bạn chỉnh sửa."
 
 msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
 msgstr "Tệp này đã thay đổi trên đĩa. Khi lưu, các chỉnh sửa chưa lưu sẽ được áp dụng cho phiên bản mới."
+
+msgid "This folder is not a git repository. Initialize git to see changes, branches and commits."
+msgstr "Thư mục này không phải là kho git. Khởi tạo git để xem các thay đổi, nhánh và commit."
 
 msgid "This host has not reported a version yet."
 msgstr "Máy chủ này chưa báo cáo phiên bản."

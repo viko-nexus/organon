@@ -707,7 +707,10 @@ function V2WorkspaceContent() {
 			<WorkspaceTitleLabel slot={titleBarMainSlot} />
 			<WorkspaceAgentEffects store={store} rightStore={rightStore} />
 			<RightPaneLinkTargetProvider value={rightPaneLinkTarget}>
-				<WorkspaceGitStatusProvider workspaceId={workspaceId}>
+				<WorkspaceGitStatusProvider
+					workspaceId={workspaceId}
+					enabled={workspace.branch !== null}
+				>
 					<WorkspaceSplitLayout
 						mode={rightPaneMode}
 						sideEdge={sideEdge}

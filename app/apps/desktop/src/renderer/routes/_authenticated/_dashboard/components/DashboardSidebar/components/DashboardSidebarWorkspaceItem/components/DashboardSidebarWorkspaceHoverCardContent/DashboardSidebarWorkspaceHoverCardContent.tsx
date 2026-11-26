@@ -74,46 +74,48 @@ export function DashboardSidebarWorkspaceHoverCardContent({
 						{name}
 					</div>
 				)}
-				<div className="space-y-0.5">
-					<span className="text-[10px] uppercase tracking-wide text-muted-foreground">
-						<Trans>Branch</Trans>
-					</span>
-					<div className="flex items-center gap-1.5">
-						{onEditBranchClick ? (
-							<button
-								type="button"
-								onClick={() => branch !== null && onEditBranchClick(branch)}
-								className={`group/branch flex min-w-0 flex-1 items-center gap-1 font-mono break-all text-left hover:text-foreground hover:underline ${hasCustomAlias ? "text-xs" : "text-sm"}`}
-								title={t({
-									message: "Rename branch",
-								})}
-							>
-								<span className="break-all">{branch}</span>
-								<LuPencil className="size-3 shrink-0 opacity-0 group-hover/branch:opacity-100 transition-opacity" />
-							</button>
-						) : (
-							<code
-								className={`font-mono break-all block min-w-0 flex-1 ${hasCustomAlias ? "text-xs" : "text-sm"}`}
-							>
-								{branch}
-							</code>
-						)}
-						{repoUrl && branchExistsOnRemote && (
-							<a
-								href={`${repoUrl}/tree/${branch}`}
-								target="_blank"
-								rel="noopener noreferrer"
-								className="shrink-0 text-muted-foreground hover:text-foreground"
-								title={t({
-									message: "Open branch on GitHub",
-								})}
-								onClick={(e) => e.stopPropagation()}
-							>
-								<LuExternalLink className="size-3" />
-							</a>
-						)}
+				{branch !== null && (
+					<div className="space-y-0.5">
+						<span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+							<Trans>Branch</Trans>
+						</span>
+						<div className="flex items-center gap-1.5">
+							{onEditBranchClick ? (
+								<button
+									type="button"
+									onClick={() => onEditBranchClick(branch)}
+									className={`group/branch flex min-w-0 flex-1 items-center gap-1 font-mono break-all text-left hover:text-foreground hover:underline ${hasCustomAlias ? "text-xs" : "text-sm"}`}
+									title={t({
+										message: "Rename branch",
+									})}
+								>
+									<span className="break-all">{branch}</span>
+									<LuPencil className="size-3 shrink-0 opacity-0 group-hover/branch:opacity-100 transition-opacity" />
+								</button>
+							) : (
+								<code
+									className={`font-mono break-all block min-w-0 flex-1 ${hasCustomAlias ? "text-xs" : "text-sm"}`}
+								>
+									{branch}
+								</code>
+							)}
+							{repoUrl && branchExistsOnRemote && (
+								<a
+									href={`${repoUrl}/tree/${branch}`}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="shrink-0 text-muted-foreground hover:text-foreground"
+									title={t({
+										message: "Open branch on GitHub",
+									})}
+									onClick={(e) => e.stopPropagation()}
+								>
+									<LuExternalLink className="size-3" />
+								</a>
+							)}
+						</div>
 					</div>
-				</div>
+				)}
 				<span className="text-xs text-muted-foreground block">
 					{formatDistanceToNow(createdAt, { addSuffix: true })}
 				</span>

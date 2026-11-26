@@ -4356,6 +4356,9 @@ msgstr "無法忘記{domain}"
 msgid "Could not import from browser"
 msgstr "無法從瀏覽器匯入"
 
+msgid "Could not initialize git: {reason}"
+msgstr "無法初始化 git：{reason}"
+
 msgid "Could not list directory"
 msgstr "無法列出目錄"
 
@@ -7887,6 +7890,9 @@ msgstr "資訊"
 
 msgid "Initial prompt"
 msgstr "初始提示"
+
+msgid "Initialize git"
+msgstr "初始化 git"
 
 msgid "Initialize git here instead"
 msgstr "改為在此初始化 git"
@@ -15710,6 +15716,9 @@ msgstr "編輯期間此檔案已在磁碟上變更。"
 
 msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
 msgstr "此檔案已在磁碟上變更。儲存時會將未儲存的編輯套用到新版本。"
+
+msgid "This folder is not a git repository. Initialize git to see changes, branches and commits."
+msgstr "此資料夾不是 git 儲存庫。初始化 git 以查看變更、分支和提交。"
 
 msgid "This host has not reported a version yet."
 msgstr "此主機尚未回報版本。"

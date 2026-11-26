@@ -4356,6 +4356,9 @@ msgstr "{domain} unutulamadı"
 msgid "Could not import from browser"
 msgstr "Tarayıcıdan içe aktarılamadı"
 
+msgid "Could not initialize git: {reason}"
+msgstr "git başlatılamadı: {reason}"
+
 msgid "Could not list directory"
 msgstr "Dizin listelenemedi"
 
@@ -7887,6 +7890,9 @@ msgstr "Bilgi"
 
 msgid "Initial prompt"
 msgstr "İlk istem"
+
+msgid "Initialize git"
+msgstr "git'i başlat"
 
 msgid "Initialize git here instead"
 msgstr "Bunun yerine burada git başlat"
@@ -15710,6 +15716,9 @@ msgstr "Bu dosya siz düzenlerken diskte değişti."
 
 msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
 msgstr "Bu dosya diskte değişti. Kaydetmek, kaydedilmemiş düzenlemelerinizi yeni sürüme uygular."
+
+msgid "This folder is not a git repository. Initialize git to see changes, branches and commits."
+msgstr "Bu klasör bir git deposu değil. Değişiklikleri, dalları ve commit'leri görmek için git'i başlatın."
 
 msgid "This host has not reported a version yet."
 msgstr "Bu ana makine henüz bir sürüm bildirmedi."
