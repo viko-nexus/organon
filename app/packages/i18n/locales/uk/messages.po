@@ -5682,6 +5682,9 @@ msgstr "Диск {name}: {percent}% ({level})"
 msgid "Disk {name} back to {percent}%"
 msgstr "Диск {name} знову {percent}%"
 
+msgid "Disk free"
+msgstr "Вільно на диску"
+
 msgid "Disk version"
 msgstr "Версія на диску"
 

@@ -5688,6 +5688,9 @@ msgstr "Schijf {name} op {percent}% ({level})"
 msgid "Disk {name} back to {percent}%"
 msgstr "Schijf {name} terug op {percent}%"
 
+msgid "Disk free"
+msgstr "Vrije schijfruimte"
+
 msgid "Disk version"
 msgstr "Versie op schijf"
 

@@ -1457,8 +1457,9 @@ the fullest partition, which could be a small `/boot` (2026-11-26). What the own
 space left, and the server's IP.
 
 - **Disk ring.** The middle shows the space left ("67 GB"), as `df` reports it (Available). The
-  ring still fills with the used share and colours as before. The label reads "Available", or
-  "Available /data" for a disk other than `/`. The disk is the fullest one that holds data: `/boot`
+  ring still fills with the used share and colours as before. The label reads "Disk free", or
+  "Disk free /data" for a disk other than `/` (renamed from "Available" on 2026-11-26 at the
+  owner's request, in the words a technician reads on a dashboard). The disk is the fullest one that holds data: `/boot`
   and `/boot/efi` are left out unless they are all there is. The detail page lists the space left
   for every disk.
 - **Address.** Each card and the detail header show the address the alias connects to, from

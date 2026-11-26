@@ -5688,6 +5688,9 @@ msgstr "ディスク {name} が {percent}% ({level})"
 msgid "Disk {name} back to {percent}%"
 msgstr "ディスク {name} は {percent}% に戻りました"
 
+msgid "Disk free"
+msgstr "ディスク空き容量"
+
 msgid "Disk version"
 msgstr "ディスク上のバージョン"
 
