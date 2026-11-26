@@ -1449,6 +1449,9 @@ to a project's workspace (2026-11-25). Extends D-67.
   checkout; the import path with its empty first commit is the existing, tested way to give a plain
   folder one. Opening a plain folder with no git, as VS Code does, is proposed in
   [phase 12](../plan/phase-12-plain-folder-workspaces.md).
+- **Changed 2026-11-26 by phase 12 (D-77).** "Open Chat" now adds the folder as it is, with no git
+  question: its local workspace opens on its files with a chat beside them, and Changes offers
+  "Initialize git" instead.
 
 ## D-70 · 2026-11-26 · Server cards show the space left and the host's address
 
