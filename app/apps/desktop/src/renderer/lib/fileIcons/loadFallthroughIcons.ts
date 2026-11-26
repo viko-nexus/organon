@@ -6,12 +6,16 @@ import { resolveFileIconAssetUrl } from "./resolveFileIconAssetUrl";
 const SYMBOL_PREFIX = "vsi-";
 const SPRITE = "sprite";
 
-interface FallthroughIconConfig {
-	spriteSheet: string;
+interface TreeIconRules {
 	byFileName: NonNullable<FileTreeIconConfig["byFileName"]>;
+	byFileNameContains: NonNullable<FileTreeIconConfig["byFileNameContains"]>;
 	byFileExtension: NonNullable<FileTreeIconConfig["byFileExtension"]>;
 	/** The generic file slot, for a file type no table names. */
 	remap: NonNullable<FileTreeIconConfig["remap"]>;
+}
+
+interface FallthroughIconConfig extends TreeIconRules {
+	spriteSheet: string;
 }
 
 let cached: Promise<FallthroughIconConfig> | null = null;
@@ -45,24 +49,29 @@ async function doLoad(): Promise<FallthroughIconConfig> {
 	) {
 		throw new Error("file icon sprite is not an SVG");
 	}
+	return { spriteSheet, ...treeIconRules(spriteSheet) };
+}
+
+/** The manifest's tables as Pierre rules, for the icons the sprite holds. */
+export function treeIconRules(spriteSheet: string): TreeIconRules {
 	const available = new Set(
 		Array.from(spriteSheet.matchAll(/<symbol id="vsi-([^"]+)"/g), (m) => m[1]),
 	);
-	const symbolOf = (icon: string) =>
-		available.has(icon) ? SYMBOL_PREFIX + icon : null;
-
-	const byFileName: Record<string, string> = {};
-	for (const [name, icon] of Object.entries(manifest.fileNames)) {
-		const symbol = symbolOf(icon);
-		if (symbol) byFileName[name] = symbol;
-	}
-	const byFileExtension: Record<string, string> = {};
-	for (const [extension, icon] of Object.entries(manifest.fileExtensions)) {
-		const symbol = symbolOf(icon);
-		if (symbol) byFileExtension[extension] = symbol;
-	}
+	const toSymbols = (table: Record<string, string>) => {
+		const out: Record<string, string> = {};
+		for (const [key, icon] of Object.entries(table)) {
+			if (available.has(icon)) out[key] = SYMBOL_PREFIX + icon;
+		}
+		return out;
+	};
 	const remap: NonNullable<FileTreeIconConfig["remap"]> = {};
-	const fallback = symbolOf(manifest.defaultIcon);
-	if (fallback) remap.file = fallback;
-	return { spriteSheet, byFileName, byFileExtension, remap };
+	if (available.has(manifest.defaultIcon)) {
+		remap.file = SYMBOL_PREFIX + manifest.defaultIcon;
+	}
+	return {
+		byFileName: toSymbols(manifest.fileNames),
+		byFileNameContains: toSymbols(manifest.fileNameContains),
+		byFileExtension: toSymbols(manifest.fileExtensions),
+		remap,
+	};
 }
