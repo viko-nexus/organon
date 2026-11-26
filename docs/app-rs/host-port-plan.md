@@ -1222,6 +1222,8 @@ Merged in [#155](https://github.com/viko-nexus/organon/pull/155).
     repository with every kind of change, a detached clone and a plain folder, recorded from
     the `release-next` build: 33 of 33 against both hosts. 20 were answered in Rust and 13
     forwarded as designed.
+  - Every wave, recorded fresh from the same build after the review fixes: 754 of 754 against
+    the original and 754 of 754 against the front door.
 - **From the review** (one round), followed by 33 of 33 again and wave 2b 56 of 56:
   - Fixed: `discardAllStaged` no longer hands a failure to the original once it has written.
     Its plan comes from the status, so after a partial write the original would plan less and
