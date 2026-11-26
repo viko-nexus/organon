@@ -1514,3 +1514,14 @@ and a project drawn as a folder.
   names line up as in VS Code.
 - **Sidebar.** Folder rows show a folder icon (open when expanded). A project shows VS Code's
   workspace-root folder icon instead of the GitHub avatar; a custom project icon still wins.
+
+## D-73 · 2026-11-26 · A link clicked in chat opens a new browser tab, never over an open page
+
+The owner asked that a link clicked in a chat open a new browser tab instead of replacing the URL of
+the browser tab already open (2026-11-26). A plain click used to reuse the unpinned browser in the
+active tab of the right pane area.
+
+- A web link from chat now shows the tab that already has that URL, or opens a new browser tab.
+  Without the right pane area it opens a new tab instead of the current one.
+- Terminal links keep the old behaviour (reuse the browser in the active tab); the owner asked
+  about chat only. Pull request links still open the PR pane.

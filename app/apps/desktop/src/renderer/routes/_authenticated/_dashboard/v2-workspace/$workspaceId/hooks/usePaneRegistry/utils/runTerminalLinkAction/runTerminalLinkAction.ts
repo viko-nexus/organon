@@ -106,10 +106,12 @@ function openPullRequestPane(
 	);
 }
 
+/** `newTab`: never replace an open page with this one (chat links). */
 export function runUrlLinkAction(
 	deps: Pick<TerminalLinkActionDeps, "store" | "rightPane">,
 	url: string,
 	action: LinkAction,
+	options: { newTab?: boolean } = {},
 ): void {
 	if (action === "external") {
 		openUrlExternally(url);
@@ -127,7 +129,7 @@ export function runUrlLinkAction(
 			openPagePaneInStore(deps.rightPane.store, { slug: pageSlug }, "tab");
 			return;
 		}
-		openUrlInRightPane(deps.rightPane.store, url);
+		openUrlInRightPane(deps.rightPane.store, url, options);
 		return;
 	}
 	if (pageSlug) {
@@ -140,7 +142,7 @@ export function runUrlLinkAction(
 	}
 	openUrlInV2Workspace({
 		store: deps.store,
-		target: action === "newTab" ? "new-tab" : "current-tab",
+		target: action === "newTab" || options.newTab ? "new-tab" : "current-tab",
 		url,
 	});
 }
