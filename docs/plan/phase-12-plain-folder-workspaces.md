@@ -78,6 +78,14 @@ Every place that forces git today, checked in the code on 2026-11-26:
    D-17 and D-69 are updated in decisions.md. `project.findByPath` must look for an existing
    project at the folder before it answers `needsGitInit`, or it offers `git init` on a plain
    folder that is already a project (found in the step 1 review).
+   Done 2026-11-26, PR link below:
+   - "Open project" on a folder without git opens it with `project.create` in `folder` mode, with
+     no dialog;
+   - a folder that holds repositories still lists them, and the secondary action is now "Open the
+     folder itself instead";
+   - "Create new project" passes `initGit: false` to `empty` mode, which makes a plain folder;
+   - the `findByPath` point needed no host change: `folder` mode returns the existing project for
+     a folder that already is one, so the desktop no longer offers `git init` anywhere.
 5. **Check:** E2E on a plain folder: open it, list files, chat, then initialise git and see
    Changes appear. Also open an existing repository and confirm nothing changed for it.
 
