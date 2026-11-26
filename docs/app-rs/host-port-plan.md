@@ -1025,3 +1025,50 @@ Without it, wave 3 waits for the event bus to move in wave 4a.
 - **Moved to 3a, second part:** `project.findByPath`, `project.detectExternalWorktrees`,
   `workspaceCreation.listProjectWorktrees`, `searchBranches` and `searchRemoteBranches`. They
   run git, scan the home folder or reach the cloud, and need their own fixtures.
+
+### 3a, second part: worktree and branch reads
+
+- **Ported** ([workspace_creation.rs](../../app-rs/crates/host/src/procedures/workspace_creation.rs)):
+  - `workspaceCreation.listProjectWorktrees`:
+    - `git worktree list --porcelain`, parsed as `parseWorktreeList` does;
+    - each worktree that is not bare or prunable and has a branch is matched to a live workspace,
+      by real path first and then by branch;
+    - the main worktree is the one at the project's real path.
+  - `workspaceCreation.searchBranches`:
+    - the branches come from `for-each-ref`, local and `origin/`, merged by name;
+    - they are ranked with the default branch first (`origin/HEAD`, else `main`), then by
+      `checkout:` reflog recency, then by commit date;
+    - the original's paging cursor and `filter: "worktree"` work the same way.
+  - A plain folder (phase 12) answers as the original does: no worktrees, no branches, and
+    `main` as the default branch.
+- **Goes to the original:**
+  - `refresh: true`, whose fetch TTL lives in the original;
+  - a cursor or limit this host would not write;
+  - a query when a branch name is not ASCII;
+  - input keys zod would strip;
+  - a missing folder, a project not set up, and calls without the secret.
+- **Fixtures:**
+  - Projects on the git fixture: the main clone, with a worktree on `wt-branch`, a prunable
+    worktree whose folder was removed, and a detached one. Also the unborn repo and the detached
+    clone.
+  - Workspace rows matched by path, matched by branch, and archived.
+  - Each row's branch is the one checked out there. The host's pull request sweep rewrites a
+    row whose branch differs, which made the first recording disagree with itself.
+  - No call asks for `refresh`: its `git fetch` moved `origin/main` partway through the
+    recording.
+- **Results:**
+  - [wave3a2.calls.jsonl](../../app-rs/cases/wave3a2.calls.jsonl) holds 22 calls, 22 of 22
+    against both hosts. 14 were answered in Rust and 8 forwarded as designed.
+  - Every wave, recorded fresh: 667 of 667 against the original and 667 of 667 against the
+    front door.
+- **From the review** (one round), each followed by 22 of 22 again:
+  - the recency rule also stops at U+2028 and U+2029, as JavaScript's `.` does;
+  - the next cursor is computed without overflow;
+  - refs are deduplicated through a map, not a scan per ref;
+  - the archived fixture row points at a folder that does not exist, so the host's start
+    does not finish its delete.
+- **Not ported:**
+  - `project.findByPath` and `project.detectExternalWorktrees` move to a third part: the first
+    walks cloud remotes, the second scans the home folder for other tools' worktrees.
+  - `workspaceCreation.searchRemoteBranches` calls `gh api` and moves to wave 5, with the other
+    GitHub calls.

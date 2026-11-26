@@ -36,6 +36,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 2d | `attachments.upload`, `read`, `delete` | `upload`, `read`, `delete` | done 2026-11-24, replay 43/43 |
 | 3-0 | the bridge to the original's event bus and git status cache (`POST /front-door/bridge`) | `bridge::Bridge::publish` | done 2026-11-26 ([#151](https://github.com/viko-nexus/organon/pull/151)), every wave replayed 622/622 on both hosts |
 | 3a | `project` reads: `list`, `get`, `findBackfillConflict`, `listDeleted`, `deletionImpact` | `project::list`, `get`, `find_backfill_conflict`, `list_deleted`, `deletion_impact` | done 2026-11-26 ([#152](https://github.com/viko-nexus/organon/pull/152)), replay 23/23 |
+| 3a | `workspaceCreation.listProjectWorktrees`, `searchBranches` | `workspace_creation::list_project_worktrees`, `search_branches` | done 2026-11-26 ([#153](https://github.com/viko-nexus/organon/pull/153)), replay 22/22 |
 | 4 | `tagFolders.upsert`, `tagFolders.delete`, `workspace.update` | | move with the event bus: each sends an event from the original |
 | 4 | `panes`, `notifications` | | move with terminals and the desktop bridge |
 | 3 | `workspaces` (writes), `workspace.delete` | | move with the git writes and workspaces |

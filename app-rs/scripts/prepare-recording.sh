@@ -196,13 +196,36 @@ ln -s "${A}01" "$T/${A}0d"
 printf '"just text"' | meta ${A}0e
 
 GIT_ENV=$("$(dirname "$0")/make-git-fixture.sh" "$S")
+# Wave 3a, second part: projects on the git fixture, with a worktree on a branch, a prunable
+# one (its folder removed), a detached one, and workspaces matched by path, by branch, or not
+# at all. Each row's branch is the one checked out: the host's pull request sweep rewrites a
+# row whose branch differs from its worktree's, which would race the recording. The archived
+# row's folder does not exist: the host finishes an archived row's delete at start when its
+# folder is still there.
+G="$S/gitfix"
+P3B=3a200000-0000-4000-8000-0000000000
+git -C "$G/main" worktree add -q "$G/wt-feature" -b wt-branch main >/dev/null 2>&1
+git -C "$G/main" worktree add -q "$G/wt-gone" -b gone-branch main >/dev/null 2>&1
+rm -rf "$G/wt-gone"
+git -C "$G/main" worktree add -q --detach "$G/wt-detached" main >/dev/null 2>&1
+sqlite3 "$S/data/host.db" <<SQL
+insert into projects (id, repo_path, name, created_at, updated_at) values
+  ('${P3B}01', '$G/main', 'gitfix main', 1789000000000, 1789000000000),
+  ('${P3B}02', '$G/unborn', 'gitfix unborn', 1789000000000, 1789000000000),
+  ('${P3B}03', '$G/detached', 'gitfix detached', 1789000000000, 1789000000000);
+insert into workspaces (id, project_id, worktree_path, branch, name, type, created_at, archived_at) values
+  ('${P3B}11', '${P3B}01', '$G/main', 'feature', 'main checkout', 'local', 1789000000000, null),
+  ('${P3B}12', '${P3B}01', '$G/wt-feature', 'wt-branch', 'by path', 'worktree', 1789000000001, null),
+  ('${P3B}13', '${P3B}01', '/nowhere/else', 'extra-branch', 'by branch', 'worktree', 1789000000002, null),
+  ('${P3B}14', '${P3B}01', '$G/wt-archived-gone', 'archived-one', 'archived', 'worktree', 1789000000003, 1789000000004);
+SQL
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.
 # One thread keeps it stable; both hosts read this file, so they still run rg the same way.
 printf -- '--threads=1\n' > "$S/ripgreprc"
 
 cat <<ENV
 $GIT_ENV
-export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID PROJECT_ID=$PROJECT_ID P3A=$P3A
+export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID PROJECT_ID=$PROJECT_ID P3A=$P3A P3B=$P3B
 export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
 export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home CONFIG_FIXTURE=$K
