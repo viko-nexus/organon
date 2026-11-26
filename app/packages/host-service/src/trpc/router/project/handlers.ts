@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { rm } from "node:fs/promises";
+import { realpath, rm } from "node:fs/promises";
 import { TRPCError } from "@trpc/server";
 import {
 	getLiveProjectAtPath,
@@ -17,6 +17,7 @@ import {
 	initLocalRepoInPlace,
 	type ResolvedRepo,
 	tryRevParseGitRoot,
+	validateDirectoryPath,
 } from "./utils/resolve-repo";
 
 function dirNameForEmpty(name: string): string {
@@ -127,12 +128,38 @@ export async function createFromImportLocal(
 		args.repoPath,
 		args.initIfNeeded ?? false,
 	);
+	return persistExistingFolder(ctx, args.name, resolved);
+}
 
-	// Idempotency guard: importing a repo that is already a project on this
-	// device returns the existing project instead of minting a duplicate
-	// row. Deliberately leaves the row untouched (no rename, no repo-field
-	// refresh) — the user may have customized it in v2. A live row wins over
-	// a deleted one; a deleted one is restored.
+/**
+ * Folder mode (phase 12): open a folder as it is, the way VS Code does. A
+ * git repository is adopted as an import adopts it; any other folder becomes
+ * a project without git, and `git init` stays a separate action.
+ */
+export async function createFromFolder(
+	ctx: HostServiceContext,
+	args: { name: string; path: string },
+): Promise<CreateResult> {
+	validateDirectoryPath(args.path, "Path");
+	const root = await tryRevParseGitRoot(args.path);
+	const resolved: ResolvedRepo = root
+		? await adoptLocalRepo(root)
+		: { repoPath: await realpath(args.path), remoteName: null, parsed: null };
+	return persistExistingFolder(ctx, args.name, resolved);
+}
+
+/**
+ * Importing a folder that is already a project on this device returns the
+ * existing project instead of minting a duplicate row. Deliberately leaves
+ * the row untouched (no rename, no repo-field refresh) — the user may have
+ * customized it in v2. A live row wins over a deleted one; a deleted one is
+ * restored.
+ */
+async function persistExistingFolder(
+	ctx: HostServiceContext,
+	name: string,
+	resolved: ResolvedRepo,
+): Promise<CreateResult> {
 	const existing =
 		getLiveProjectAtPath(ctx.db, resolved.repoPath) ??
 		getProjectAtPathIncludingDeleted(ctx.db, resolved.repoPath);
@@ -146,7 +173,7 @@ export async function createFromImportLocal(
 	}
 
 	return persistFromResolved(ctx, {
-		name: args.name,
+		name,
 		resolved,
 		// User pointed us at an existing folder; never rm it.
 		cleanupRepoPathOnFailure: false,

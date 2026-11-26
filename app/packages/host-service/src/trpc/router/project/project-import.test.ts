@@ -1,7 +1,14 @@
 import { Database } from "bun:sqlite";
 import { afterAll, describe, expect, it } from "bun:test";
 import { randomUUID } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	realpathSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { eq } from "drizzle-orm";
@@ -159,6 +166,57 @@ describe("findByPath on a folder that is not a repository", () => {
 			needsGitInit: true,
 			childRepoPaths: [join(parent, "app")],
 		});
+	});
+});
+
+describe("project.create folder mode", () => {
+	it("registers a plain folder as it is, without git", async () => {
+		const db = createTestDb();
+		const ctx = createTestContext(db, createRecordingApiStub().api);
+		const folder = mkdtempSync(join(tmpdir(), "plain-folder-test-"));
+		tempRepoDirs.push(folder);
+		writeFileSync(join(folder, "notes.md"), "hello");
+
+		const caller = createCallerFactory(projectRouter)(ctx);
+		const result = await caller.create({
+			name: "Notes",
+			mode: { kind: "folder", path: folder },
+		});
+
+		expect(result.created).toBe(true);
+		expect(result.repoPath).toBe(realpathSync(folder));
+		expect(existsSync(join(folder, ".git"))).toBe(false);
+		const row = db
+			.select()
+			.from(projects)
+			.where(eq(projects.id, result.projectId))
+			.get();
+		expect(row).toMatchObject({
+			repoPath: realpathSync(folder),
+			name: "Notes",
+		});
+
+		const again = await caller.create({
+			name: "Notes",
+			mode: { kind: "folder", path: folder },
+		});
+		expect(again).toMatchObject({
+			projectId: result.projectId,
+			created: false,
+		});
+	});
+
+	it("adopts a git repository as an import does", async () => {
+		const ctx = createTestContext(createTestDb(), createRecordingApiStub().api);
+		const root = await createTempGitRepo();
+
+		const caller = createCallerFactory(projectRouter)(ctx);
+		const result = await caller.create({
+			name: "Repo",
+			mode: { kind: "folder", path: root },
+		});
+
+		expect(result).toMatchObject({ repoPath: root, created: true });
 	});
 });
 
