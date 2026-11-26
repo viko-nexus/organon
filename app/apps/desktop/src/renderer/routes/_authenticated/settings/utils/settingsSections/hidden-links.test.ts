@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 // biome-ignore lint/style/noRestrictedImports: test file needs fs/path for source verification
 import { join, relative } from "node:path";
+import { useInviteMember } from "../../../hooks/useInviteMember";
 
 const RENDERER = join(import.meta.dir, "../../../../..");
 const HIDDEN_LINK =
@@ -108,5 +109,7 @@ describe("Invite member", () => {
 		expect(offering).toEqual([
 			"routes/_authenticated/_dashboard/hooks/useShareDirectory/useShareDirectory.ts",
 		]);
+		// Every "Invite member" item shows only when this returns an action.
+		expect(useInviteMember()).toBeUndefined();
 	});
 });
