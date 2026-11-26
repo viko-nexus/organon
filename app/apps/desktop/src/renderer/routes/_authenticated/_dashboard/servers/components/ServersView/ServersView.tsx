@@ -405,14 +405,22 @@ function StatusNote({
 function Meter({
 	label,
 	percent,
+	note,
 	detail,
 }: {
 	label: string;
 	percent: number;
+	/** Shown beside the bar, such as the sizes. */
+	note?: string;
 	detail?: string;
 }) {
 	return (
-		<div className="grid grid-cols-[5rem_1fr_3rem] items-center gap-2 text-xs">
+		<div
+			className={cn(
+				"grid items-center gap-2 text-xs",
+				note ? "grid-cols-[5rem_1fr_auto_3rem]" : "grid-cols-[5rem_1fr_3rem]",
+			)}
+		>
 			<span className="truncate text-muted-foreground">{label}</span>
 			<div className="h-1.5 overflow-hidden rounded-full bg-muted">
 				<div
@@ -427,6 +435,11 @@ function Meter({
 					style={{ width: `${Math.max(1, Math.min(100, percent))}%` }}
 				/>
 			</div>
+			{note && (
+				<span className="whitespace-nowrap text-right tabular-nums text-muted-foreground">
+					{note}
+				</span>
+			)}
 			<span className="text-right tabular-nums" title={detail}>
 				{percent}%
 			</span>
@@ -565,6 +578,7 @@ function ServerDetail({
 				? installKeyCommand
 				: null;
 	const reading = data?.status === "ok" ? data.reading : null;
+	const detailDisk = reading ? watchedDisk(reading.disks) : null;
 	const health = serverHealth(data);
 	const statusTexts = useStatusTexts();
 	const hostName = useServerHostName(alias);
@@ -711,6 +725,19 @@ function ServerDetail({
 													: undefined
 											}
 										/>
+										{detailDisk && (
+											<RingGauge
+												size={96}
+												label={
+													detailDisk.mount === "/"
+														? t({ message: "Disk free" })
+														: `${t({ message: "Disk free" })} ${detailDisk.mount}`
+												}
+												percent={detailDisk.percent}
+												text={formatSpace(detailDisk.availableKb)}
+												detail={`${formatSpace(detailDisk.usedKb)} / ${formatSpace(detailDisk.sizeKb)}`}
+											/>
+										)}
 										{reading.swap && (
 											<RingGauge
 												size={96}
@@ -722,7 +749,7 @@ function ServerDetail({
 										{reading.load && (
 											<RingGauge
 												size={96}
-												label={t({ message: "Load (15 min)" })}
+												label={`${t({ message: "Load (15 min)" })}${reading.cpuCount ? ` · ${reading.cpuCount} CPU` : ""}`}
 												percent={loadPercent(reading.load[2], reading.cpuCount)}
 												text={formatLoad(reading.load[2])}
 												detail={`${reading.load.map((n) => n.toFixed(2)).join(" · ")} / ${reading.cpuCount ?? "?"} CPU`}
@@ -739,7 +766,7 @@ function ServerDetail({
 											values={history.map((point) => point.memory)}
 										/>
 										<Sparkline
-											label={t({ message: "Fullest disk" })}
+											label={t({ message: "Disk used" })}
 											values={history.map((point) => point.disk)}
 										/>
 									</div>
@@ -749,7 +776,8 @@ function ServerDetail({
 												key={disk.mount}
 												label={disk.mount}
 												percent={disk.percent}
-												detail={`${formatKb(disk.usedKb)} / ${formatKb(disk.sizeKb)} · ${formatSpace(disk.availableKb)} ${t({ message: "Available" })} · ${disk.type}`}
+												note={`${formatSpace(disk.usedKb)} / ${formatSpace(disk.sizeKb)} · ${t({ message: "Disk free" })} ${formatSpace(disk.availableKb)}`}
+												detail={disk.type}
 											/>
 										))}
 										<div className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">

@@ -5691,6 +5691,9 @@ msgstr "磁碟 {name} 已回落到 {percent}%"
 msgid "Disk free"
 msgstr "磁碟可用"
 
+msgid "Disk used"
+msgstr "磁碟已用"
+
 msgid "Disk version"
 msgstr "磁碟版本"
 
@@ -7156,9 +7159,6 @@ msgstr "完全磁碟存取權限"
 
 msgid "Full screen"
 msgstr "全螢幕"
-
-msgid "Fullest disk"
-msgstr "最滿的磁碟"
 
 msgid "GB-hours"
 msgstr "GB 小時"

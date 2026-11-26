@@ -5691,6 +5691,9 @@ msgstr "Disk {name} yeniden %{percent}"
 msgid "Disk free"
 msgstr "Boş disk"
 
+msgid "Disk used"
+msgstr "Kullanılan disk"
+
 msgid "Disk version"
 msgstr "Diskteki sürüm"
 
@@ -7156,9 +7159,6 @@ msgstr "Tam Disk Erişimi"
 
 msgid "Full screen"
 msgstr "Tam ekran"
-
-msgid "Fullest disk"
-msgstr "En dolu disk"
 
 msgid "GB-hours"
 msgstr "GB-saat"

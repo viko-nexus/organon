@@ -1526,3 +1526,16 @@ active tab of the right pane area.
   Without the right pane area it opens a new tab instead of the current one.
 - Terminal links keep the old behaviour (reuse the browser in the active tab); the owner asked
   about chat only. Pull request links still open the PR pane.
+
+## D-74 · 2026-11-26 · Server detail matches the card; a high load raises the status
+
+The owner found the server detail page unclear (2026-11-26): the disk sizes showed only on hover,
+the "Fullest disk" chart was the used share while the card shows the space left, and hermes-pm read
+"Healthy" with a red load ring (load 11.7 on 2 CPUs). Both changes below were the owner's choice.
+
+- **Detail page.** Rings: CPU, RAM, "Disk free" (the same disk as the card), Swap when there is
+  some, and "Load (15 min) · N CPU". The chart is labelled "Disk used". Each disk row shows its sizes
+  beside the bar: "26 GB / 49 GB · Disk free 22 GB".
+- **Status.** The 15-minute load per core now counts: Warning above 2 times the cores, Critical
+  above 4 times. These lines are the owner's choice, not a vendor default. Desktop notifications
+  (`shared/servers/alerts.ts`) still cover RAM, disk, containers and web services only.

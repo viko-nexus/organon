@@ -5685,6 +5685,9 @@ msgstr "Диск {name} знову {percent}%"
 msgid "Disk free"
 msgstr "Вільно на диску"
 
+msgid "Disk used"
+msgstr "Зайнято на диску"
+
 msgid "Disk version"
 msgstr "Версія на диску"
 
@@ -7150,9 +7153,6 @@ msgstr "Повний доступ до диска"
 
 msgid "Full screen"
 msgstr "Повноекранний режим"
-
-msgid "Fullest disk"
-msgstr "Найзаповненіший диск"
 
 msgid "GB-hours"
 msgstr "ГБ-години"

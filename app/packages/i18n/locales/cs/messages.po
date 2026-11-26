@@ -5691,6 +5691,9 @@ msgstr "Disk {name} zpět na {percent} %"
 msgid "Disk free"
 msgstr "Volné místo"
 
+msgid "Disk used"
+msgstr "Obsazené místo"
+
 msgid "Disk version"
 msgstr "Verze na disku"
 
@@ -7156,9 +7159,6 @@ msgstr "Plný přístup k disku"
 
 msgid "Full screen"
 msgstr "Celá obrazovka"
-
-msgid "Fullest disk"
-msgstr "Nejplnější disk"
 
 msgid "GB-hours"
 msgstr "GB-hodiny"

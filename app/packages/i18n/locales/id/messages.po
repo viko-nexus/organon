@@ -5691,6 +5691,9 @@ msgstr "Disk {name} kembali ke {percent}%"
 msgid "Disk free"
 msgstr "Sisa disk"
 
+msgid "Disk used"
+msgstr "Disk terpakai"
+
 msgid "Disk version"
 msgstr "Versi di disk"
 
@@ -7156,9 +7159,6 @@ msgstr "Full Disk Access"
 
 msgid "Full screen"
 msgstr "Layar penuh"
-
-msgid "Fullest disk"
-msgstr "Disk terpenuh"
 
 msgid "GB-hours"
 msgstr "GB-jam"

@@ -5691,6 +5691,9 @@ msgstr "Ổ đĩa {name} đã về {percent}%"
 msgid "Disk free"
 msgstr "Ổ đĩa trống"
 
+msgid "Disk used"
+msgstr "Ổ đĩa đã dùng"
+
 msgid "Disk version"
 msgstr "Phiên bản trên đĩa"
 
@@ -7156,9 +7159,6 @@ msgstr "Full Disk Access"
 
 msgid "Full screen"
 msgstr "Toàn màn hình"
-
-msgid "Fullest disk"
-msgstr "Ổ đĩa đầy nhất"
 
 msgid "GB-hours"
 msgstr "GB-giờ"
