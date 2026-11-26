@@ -34,6 +34,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 2b | `config.updateConfig`, `config.writeConfigFile` | `updateConfig`, `writeConfigFile` | done 2026-11-23, replay 56/56 |
 | 2c | `filesystem` (writes) | `writeFile`, `createDirectory`, `createUniqueEntry`, `removeEmptyDirectory`, `removeFileIfUnchanged`, `deletePath`, `movePath` (`copyPath` stays with the original) | done 2026-11-23, replay 81/81 |
 | 2d | `attachments.upload`, `read`, `delete` | `upload`, `read`, `delete` | done 2026-11-24, replay 43/43 |
+| 3-0 | the bridge to the original's event bus and git status cache (`POST /front-door/bridge`) | `bridge::Bridge::publish` | done 2026-11-26, every wave replayed 622/622 on both hosts |
 | 4 | `tagFolders.upsert`, `tagFolders.delete`, `workspace.update` | | move with the event bus: each sends an event from the original |
 | 4 | `panes`, `notifications` | | move with terminals and the desktop bridge |
 | 3 | `workspaces` (writes), `workspace.delete` | | move with the git writes and workspaces |

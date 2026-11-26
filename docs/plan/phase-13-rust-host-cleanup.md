@@ -1,8 +1,9 @@
 # Phase 13 · Rust host: finish the port and retire the Node host-service
 
 Status: **approved 2026-11-26** ("setuju semua, lanjut wave 3"), with the four open points below
-as recommended ([D-78](../product/decisions.md)). Wave 3 survey done; its parts wait for the
-owner's answers ([host-port-plan.md](../app-rs/host-port-plan.md#wave-3-git-writes-projects-and-workspaces)).
+as recommended ([D-78](../product/decisions.md)). Wave 3 survey done, and the owner
+answered its two questions the same day ([host-port-plan.md](../app-rs/host-port-plan.md#wave-3-git-writes-projects-and-workspaces)).
+Progress: 3-0, the bridge, done 2026-11-26 (PR link below).
 
 ## Goal
 

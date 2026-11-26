@@ -924,3 +924,41 @@ Without it, wave 3 waits for the event bus to move in wave 4a.
 1. The bridge now, so wave 3 goes ahead (recommended), or wave 4a first?
 2. Workspace create, restore and destroy move after waves 4 and 6, since they start and stop
    terminals and agents (recommended)?
+
+### The owner's answers (2026-11-26)
+
+"setuju semua": the bridge now, and workspace create, restore and destroy after waves 4 and 6.
+
+### 3-0: the bridge
+
+- **host-service:** `POST /front-door/bridge` ([front-door-bridge.ts](../../app/packages/host-service/src/front-door-bridge/front-door-bridge.ts)).
+  - It is behind the host secret, as every protected route is.
+  - It takes up to 100 messages:
+    - `project` with `created`, `updated` or `deleted`;
+    - `workspace` with `created` or `updated`;
+    - `gitStatus`.
+  - For each message it runs what the original runs after its own write: `emitProjectChanged`,
+    `emitWorkspaceChanged` or `gitStatusStore.recordChange`. It reads the row after the Rust host
+    has committed, so the event carries what the database holds.
+  - A row it cannot find is reported in `missing` and sends nothing. An unknown message is a 400.
+  - A deleted workspace is not a message: its event needs the row the delete removed. That stays
+    with workspace deletion, after waves 4 and 6.
+- **Rust:** `Bridge::publish` ([bridge.rs](../../app-rs/crates/host/src/bridge.rs)).
+  - It posts the messages with the host secret after the write has committed.
+  - It tries twice, because a lost event leaves the UI showing the old state.
+  - The front door hands it to every procedure through `Ctx`. No procedure uses it yet.
+- **Tests:**
+  - The bridge's events equal the ones the original sends for the same rows: a project updated
+    and deleted, and a workspace created.
+  - A missing row sends nothing.
+  - A `gitStatus` mark makes the next status read walk the tree again.
+  - The route needs the secret and refuses unknown messages.
+  - Through the real host app (`createTestHost`), the bridge broadcasts on the host's own bus and
+    answers 401 without the secret.
+  - Rust: the body and the bearer secret as sent, two tries before an error, nothing sent for no
+    messages, and no secret in the debug output.
+- **Replay:** every wave recorded fresh and replayed, 622 of 622 against the original and 622 of
+  622 against the front door. Nothing changed for the procedures already ported.
+- **On the way:** `prepare-recording.sh` copies the live database through a read-only connection,
+  so it needs Organon running. With Organon stopped, the database has no `-shm` file, and a
+  read-only open fails with "unable to open database file".
