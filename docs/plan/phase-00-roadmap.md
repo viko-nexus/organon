@@ -28,8 +28,8 @@ Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (M
 - [ ] 10 · [OpenBot ideas](phase-10-openbot-ideas.md) (agreed 2026-11-24; stages A, B and C not
       started).
 - [ ] 11 · [Selling Organon](phase-11-commercial-release.md) (proposed, not decided).
-- [ ] 12 · [Plain folders with files and chat](phase-12-plain-folder-workspaces.md) (proposed
-      2026-11-26, waiting for the owner's go-ahead).
+- [ ] 12 · [Plain folders with files and chat](phase-12-plain-folder-workspaces.md) (approved
+      2026-11-26, in progress; design in [D-77](../product/decisions.md)).
 
 ## Phase 0 · Repository (done 2026-11-17)
 

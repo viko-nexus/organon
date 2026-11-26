@@ -1,6 +1,7 @@
 # Phase 12 · Plain folders with files and chat, git optional
 
-Status: **proposed 2026-11-26, waiting for the owner's go-ahead.** Not started.
+Status: **approved 2026-11-26** ("ya lanjut tahap 2 setelah trial"), after the Milestone A trial
+passed. Design choices: [D-77](../product/decisions.md). In progress.
 
 ## Goal
 
@@ -48,15 +49,20 @@ Every place that forces git today, checked in the code on 2026-11-26:
 ## Proposed steps (each a PR with tests)
 
 1. **Host: a project without git.** A new `project.create` mode `folder` registers an existing
-   folder as a project with no repository; it is marked so in host.db.
-2. **Host: a local workspace on that folder.** Branch is null. git status, changes, naming and the
+   folder as it is: a repository is adopted as an import adopts it, any other folder becomes a
+   project with no repository. Nothing marks it in host.db; git is read from the folder (D-77).
+   Done 2026-11-26 in [#144](https://github.com/viko-nexus/organon/pull/144).
+2. **Host: a local workspace on that folder.** Branch is null (`workspaces.branch` becomes nullable,
+   D-77). git status, changes, naming and the
    PR sweep skip it, and answer "not a repository" instead of failing. The same rule goes into the
    Rust front door, so a git read there never errors on such a workspace.
 3. **Desktop, new:** the folder's "Open Chat" button opens it this way with no git question. Files
    and chat work, while Changes, branch and commit are hidden. An "Initialize git" action turns it
    into a normal project later.
 4. **Desktop, existing flows:** "Open project" and "Create new project" follow the table above.
-   D-17 and D-69 are updated in decisions.md.
+   D-17 and D-69 are updated in decisions.md. `project.findByPath` must look for an existing
+   project at the folder before it answers `needsGitInit`, or it offers `git init` on a plain
+   folder that is already a project (found in the step 1 review).
 5. **Check:** E2E on a plain folder: open it, list files, chat, then initialise git and see
    Changes appear. Also open an existing repository and confirm nothing changed for it.
 
@@ -64,5 +70,7 @@ Every place that forces git today, checked in the code on 2026-11-26:
 
 - host-service and the Rust front door both change. Start after the Milestone A trial's final check
   on 2026-11-26, so the trial result is not mixed with this change.
+- A repository git refuses to read (for example "dubious ownership") reads as a plain folder, as
+  `findByPath` already treats it today. Nothing is changed on disk; its git features stay hidden.
 - Every git caller must tolerate a workspace with no repository. Missing one shows as an error toast
   in that workspace, not as data loss.

@@ -1573,3 +1573,18 @@ page instead of the page itself, and clicking an account in the left strip left 
   guard against links dressed as Google; the page's real address shows in the tab instead.
 - **Account click.** Picking an account in the Messages strip now shows that account's page, in
   front of any open link tab; the link tabs stay open.
+
+## D-77 · 2026-11-26 · Plain folders: git is read from the folder, and a workspace may have no branch
+
+The owner approved phase 12 on 2026-11-26 after the Milestone A trial passed, with two design
+choices proposed that day ([phase-12](../plan/phase-12-plain-folder-workspaces.md)):
+
+- **No "not a repository" marker in `host.db`.** Whether a project's folder is a git repository is
+  read from the folder when it matters, the way VS Code does. After `git init` the git features
+  appear with nothing to sync. `project.create` gets a `folder` mode that opens a folder as it is: a
+  repository is adopted as an import adopts it (its git root becomes the project's folder, as
+  today); any other folder becomes a project without git.
+- **A workspace on a plain folder has no branch.** `workspaces.branch` becomes nullable, through a
+  drizzle migration that rebuilds the table (SQLite cannot drop NOT NULL in place). `host.db` is
+  backed up before the first install with it. Trade-off: every reader of `branch`, in host-service,
+  the desktop and the Rust front door, must handle null; the typecheck lists the TypeScript ones.

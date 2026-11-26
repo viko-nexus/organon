@@ -53,6 +53,7 @@ import { normalizeWorktreeBaseDir } from "../workspace-creation/shared/worktree-
 import {
 	createFromClone,
 	createFromEmpty,
+	createFromFolder,
 	createFromImportLocal,
 	createFromTemplate,
 } from "./handlers";
@@ -631,6 +632,12 @@ export const projectRouter = router({
 						initIfNeeded: z.boolean().optional().default(false),
 					}),
 					z.object({
+						// Any folder as it is: a repository is adopted, any other
+						// folder becomes a project without git (phase 12).
+						kind: z.literal("folder"),
+						path: z.string().min(1),
+					}),
+					z.object({
 						kind: z.literal("template"),
 						parentDir: z.string().min(1),
 						url: z
@@ -668,6 +675,11 @@ export const projectRouter = router({
 						name: input.name,
 						repoPath: input.mode.repoPath,
 						initIfNeeded: input.mode.initIfNeeded,
+					});
+				case "folder":
+					return createFromFolder(ctx, {
+						name: input.name,
+						path: input.mode.path,
 					});
 			}
 		}),
