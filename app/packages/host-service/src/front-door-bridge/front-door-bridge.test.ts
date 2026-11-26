@@ -170,6 +170,16 @@ describe("POST /front-door/bridge", () => {
 		expect(sent).toEqual([]);
 	});
 
+	it("refuses an oversized body", async () => {
+		const response = await post(
+			{
+				messages: [{ kind: "gitStatus", workspaceId: "x".repeat(70 * 1024) }],
+			},
+			"Bearer secret",
+		);
+		expect(response.status).toBe(413);
+	});
+
 	it("applies the messages and says what it applied", async () => {
 		const response = await post(
 			{ messages: [{ kind: "project", projectId: "p9", change: "deleted" }] },

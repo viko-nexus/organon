@@ -1,4 +1,5 @@
 import type { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import type { HostDb } from "../db";
 import type { EventBus } from "../events";
@@ -13,18 +14,20 @@ import {
 	getLocalWorkspace,
 } from "../workspaces/local-workspace-store";
 
+const id = z.string().min(1).max(200);
+
 const messageSchema = z.discriminatedUnion("kind", [
 	z.object({
 		kind: z.literal("project"),
-		projectId: z.string().min(1),
+		projectId: id,
 		change: z.enum(["created", "updated", "deleted"]),
 	}),
 	z.object({
 		kind: z.literal("workspace"),
-		workspaceId: z.string().min(1),
+		workspaceId: id,
 		change: z.enum(["created", "updated"]),
 	}),
-	z.object({ kind: z.literal("gitStatus"), workspaceId: z.string().min(1) }),
+	z.object({ kind: z.literal("gitStatus"), workspaceId: id }),
 ]);
 
 const bodySchema = z.object({ messages: z.array(messageSchema).max(100) });
@@ -95,12 +98,18 @@ export function registerFrontDoorBridge({
 	eventBus: EventBus;
 	hostAuth: HostAuthProvider;
 }): void {
-	app.post("/front-door/bridge", async (c) => {
-		if (!(await hostAuth.validate(c.req.raw))) {
-			return c.json({ error: "Unauthorized" }, 401);
-		}
-		const parsed = bodySchema.safeParse(await c.req.json().catch(() => null));
-		if (!parsed.success) return c.json({ error: "Invalid body" }, 400);
-		return c.json(applyBridgeMessages({ db, eventBus }, parsed.data.messages));
-	});
+	app.post(
+		"/front-door/bridge",
+		bodyLimit({ maxSize: 64 * 1024 }),
+		async (c) => {
+			if (!(await hostAuth.validate(c.req.raw))) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+			const parsed = bodySchema.safeParse(await c.req.json().catch(() => null));
+			if (!parsed.success) return c.json({ error: "Invalid body" }, 400);
+			return c.json(
+				applyBridgeMessages({ db, eventBus }, parsed.data.messages),
+			);
+		},
+	);
 }

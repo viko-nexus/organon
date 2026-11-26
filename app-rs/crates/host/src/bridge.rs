@@ -16,8 +16,8 @@ pub enum Change {
     Deleted,
 }
 
-/// No `Deleted`: a deleted workspace's event needs the row the delete removed, which the
-/// bridge could not read back.
+/// No `Deleted`: deleting a workspace also cancels its naming job and reports telemetry from
+/// the removed row, which stay with workspace deletion (after waves 4 and 6).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum WorkspaceChange {
@@ -47,6 +47,9 @@ pub enum Message {
     },
 }
 
+/// The original answers a bridge call from memory; a stuck one must not hold the procedure.
+const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
+
 #[derive(Clone)]
 pub struct Bridge {
     url: String,
@@ -70,8 +73,9 @@ impl Bridge {
         }
     }
 
-    /// Sends the messages, trying twice: the write has already committed, and a lost event
-    /// leaves the UI showing what was there before it.
+    /// Sends the messages after the write has committed. A failed connection or a 5xx is tried
+    /// once more, since a lost event leaves the UI showing the old state; a refusal (4xx) is
+    /// not, as it would be refused again.
     pub async fn publish(&self, messages: &[Message]) -> Result<()> {
         if messages.is_empty() {
             return Ok(());
@@ -84,11 +88,18 @@ impl Bridge {
                 .post(&self.url)
                 .bearer_auth(&self.secret)
                 .header(CONTENT_TYPE, "application/json")
+                .timeout(TIMEOUT)
                 .body(body.clone())
                 .send()
                 .await;
             match sent {
                 Ok(response) if response.status().is_success() => return Ok(()),
+                Ok(response) if response.status().is_client_error() => {
+                    return Err(anyhow!(
+                        "the bridge refused the messages: {}",
+                        response.status()
+                    ));
+                }
                 Ok(response) => last = anyhow!("the bridge answered {}", response.status()),
                 Err(e) => last = e.into(),
             }
@@ -178,6 +189,17 @@ mod tests {
         let failed = bridge.publish(&[message]).await;
         assert!(failed.is_err());
         assert_eq!(seen.lock().expect("seen").len(), 2);
+    }
+
+    #[tokio::test]
+    async fn does_not_retry_a_refusal() {
+        let (base, seen) = server(StatusCode::BAD_REQUEST).await;
+        let bridge = Bridge::new(&base, "s".into(), reqwest::Client::new());
+        let message = Message::GitStatus {
+            workspace_id: "w".into(),
+        };
+        assert!(bridge.publish(&[message]).await.is_err());
+        assert_eq!(seen.lock().expect("seen").len(), 1);
     }
 
     #[tokio::test]
