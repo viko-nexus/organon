@@ -1,6 +1,8 @@
 # Phase 13 · Rust host: finish the port and retire the Node host-service
 
-Status: **proposed 2026-11-26, waiting for the owner's go-ahead.** Not started.
+Status: **approved 2026-11-26** ("setuju semua, lanjut wave 3"), with the four open points below
+as recommended ([D-78](../product/decisions.md)). Wave 3 survey done; its parts wait for the
+owner's answers ([host-port-plan.md](../app-rs/host-port-plan.md#wave-3-git-writes-projects-and-workspaces)).
 
 ## Goal
 
@@ -106,7 +108,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
 - **The Mac's memory.** The desktop's `tsc` peaks near 5 GB (AGENTS.md), and `cargo` builds are
   heavy too. One heavy build at a time.
 
-## Open points for the owner
+## Open points, answered 2026-11-26 (all as recommended, D-78)
 
 - **A. The UI contract after retirement.** Recommended: keep the tRPC router definitions as a
   types-only TypeScript package, so the desktop, the CLI and `workspace-client` keep compiling

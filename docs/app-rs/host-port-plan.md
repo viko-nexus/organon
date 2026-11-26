@@ -873,3 +873,54 @@ What shapes the port:
     the original's `TypeError`s) and the cases listed above as the original's.
 
   Every wave recorded fresh: 621 of 621 against both hosts; Rust answered 428 of them.
+
+## Wave 3: git writes, projects and workspaces
+
+### What the survey found (2026-11-26)
+
+Read at [`3487cc3cd`](https://github.com/viko-nexus/organon/tree/3487cc3cd/app/packages/host-service/src/trpc/router), after phase 12.
+
+- **Project writes send events.** Every project row write ends in `project:changed` on the
+  original's event bus
+  ([local-project-store.ts L75](https://github.com/viko-nexus/organon/blob/3487cc3cd/app/packages/host-service/src/projects/local-project-store.ts#L75),
+  called from `updateLocalProject` at L114). Workspace row writes end in `workspace:changed` the
+  same way (`insertLocalWorkspace`, `updateLocalWorkspace`).
+- **Git writes mark the original's status cache.** `stageFile`, `commit`, `checkoutBranch` and
+  the other index and ref writes call `invalidateStatus` (14 calls in
+  [git.ts](https://github.com/viko-nexus/organon/blob/3487cc3cd/app/packages/host-service/src/trpc/router/git/git.ts#L130-L139)).
+  Without that mark, the next `git.getStatus`, still answered by the original until wave 4,
+  can serve the status from before the write.
+- **Workspace creation and deletion drive terminals and agents.** `workspaces.create` starts
+  them (`dispatchSugarAgents`); `workspaceCleanup.destroy` stops them
+  (`disposeSessionsByWorkspaceId`, `closeChats`). Those are waves 4 and 6.
+- **GitHub calls inside these routers** belong to wave 5: `searchGitHubIssues`,
+  `searchPullRequests`, `getPullRequestRowDetails`, `getRepoContributors`,
+  `replyToReviewThread`, `setReviewThreadResolution`, `getCheckJobLogs`,
+  `getPullRequestThreads`.
+
+### Proposed: a bridge to the original's event bus
+
+A private route in host-service, behind the same secret as the front door, where the Rust host:
+- publishes `project:changed`, `workspace:changed` and `git:changed`;
+- marks a workspace's git status as changed.
+
+It is TypeScript inside host-service, so it goes when host-service retires (phase 13 step 7).
+Without it, wave 3 waits for the event bus to move in wave 4a.
+
+### Parts
+
+| Part | Procedures | Needs |
+|---|---|---|
+| 3-0 | The bridge, and the harness recording its messages next to the original's events | none |
+| 3a | `project` reads: `list`, `get`, `findByPath`, `findBackfillConflict`, `listDeleted`, `deletionImpact`, `detectExternalWorktrees`; `workspaceCreation` reads: `listProjectWorktrees`, `searchBranches`, `searchRemoteBranches` | none |
+| 3b | `project` settings: `update`, `setIcon`, `setColor`, `setWorktreeBaseDir`, `setNamingInstructions`, `setSparseCheckoutPaths`, `setBranchPrefix`, `setTagSetting`, `deleteTagSetting` | the bridge (`project:changed`) |
+| 3c | `git` index and ref writes: `stageFile`, `unstageFile`, `stageAll`, `unstageAll`, `discardChanges`, `discardAllUnstaged`, `discardAllStaged`, `commit`, `checkoutBranch`, `renameBranch`, `setBaseBranch` | the bridge (status mark), scratch repositories |
+| 3d | `git` network writes: `push`, `fetchBranches` | the bridge; credentials resolved as the original does; a local bare remote in replays |
+| 3e | `project` lifecycle: `create` (every mode), `initializeGit`, `setup`, `remove`, `restore`, `purge`; `workspaceCreation.adopt` | the bridge; scratch folders and repositories |
+| after waves 4 and 6 | `workspaces`: `create`, `createLocal`, `createEnqueued`, `createLocalEnqueued`, `restore`, `createSession`, `aiRename`, `generateBranchName`; `workspaceCleanup`: `inspect`, `destroy`; `workspace.delete` | terminals (wave 4) and agents (wave 6) |
+
+### Questions for the owner
+
+1. The bridge now, so wave 3 goes ahead (recommended), or wave 4a first?
+2. Workspace create, restore and destroy move after waves 4 and 6, since they start and stop
+   terminals and agents (recommended)?
