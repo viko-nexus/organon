@@ -1,26 +1,32 @@
 import { useLingui } from "@lingui/react/macro";
+import { errorMessage } from "@organon/i18n/errors";
 import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useRef } from "react";
-import { useFolderFirstImport } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useFolderFirstImport";
+import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { getHostServiceUnavailableMessage } from "renderer/lib/host-service-unavailable";
+import { getBaseName } from "renderer/lib/pathBasename";
+import {
+	type ProjectSetupResult,
+	useFinalizeProjectSetup,
+} from "renderer/react-query/projects";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useFilesPaneIntent } from "renderer/stores/files-pane-intent";
 import { useWorkspaceCreates } from "renderer/stores/workspace-creates";
 
 /**
  * Turns an empty folder made with "New Folder" into a project and opens it
- * like a project folder (D-23, D-69): the import asks to initialise git (an
- * empty first commit), then the project's local workspace opens on its files
- * with a chat beside them.
+ * like a project folder (D-23, D-69): the folder is added as it is, without
+ * git (phase 12, D-77), and its local workspace opens on its files with a
+ * chat beside them.
  */
 export function useOpenFolderAsProject(): (folderPath: string) => void {
 	const { t } = useLingui();
 	const navigate = useNavigate();
-	const { machineId } = useLocalHostService();
+	const hostService = useLocalHostService();
+	const { machineId, waitForHostReady } = hostService;
 	const { submit } = useWorkspaceCreates();
-	const folderImport = useFolderFirstImport({
-		onError: (message) => toast.error(message),
-	});
+	const finalizeSetup = useFinalizeProjectSetup();
 	// One folder at a time: a second click while it is being set up is ignored.
 	const busyRef = useRef(false);
 
@@ -30,8 +36,31 @@ export function useOpenFolderAsProject(): (folderPath: string) => void {
 			busyRef.current = true;
 			void (async () => {
 				try {
-					const project = await folderImport.start(folderPath);
-					if (!project) return;
+					const hostUrl = await waitForHostReady();
+					if (!hostUrl) {
+						toast.error(
+							getHostServiceUnavailableMessage(hostService, {
+								action: "importFolder",
+							}),
+						);
+						return;
+					}
+					let project: ProjectSetupResult;
+					try {
+						project = await getHostServiceClientByUrl(
+							hostUrl,
+						).project.create.mutate({
+							name: getBaseName(folderPath),
+							mode: { kind: "folder", path: folderPath },
+						});
+					} catch (err) {
+						const reason = errorMessage(err);
+						toast.error(
+							t({ message: `Could not open the project folder: ${reason}` }),
+						);
+						return;
+					}
+					finalizeSetup(hostUrl, project);
 					const workspaceId = crypto.randomUUID();
 					const { completed } = submit({
 						hostId: machineId,
@@ -73,6 +102,14 @@ export function useOpenFolderAsProject(): (folderPath: string) => void {
 				}
 			})();
 		},
-		[folderImport, machineId, navigate, submit, t],
+		[
+			finalizeSetup,
+			hostService,
+			machineId,
+			navigate,
+			submit,
+			t,
+			waitForHostReady,
+		],
 	);
 }

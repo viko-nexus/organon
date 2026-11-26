@@ -4356,6 +4356,9 @@ msgstr "Kan {domain} niet vergeten"
 msgid "Could not import from browser"
 msgstr "Importeren uit browser mislukt"
 
+msgid "Could not initialize git: {reason}"
+msgstr "Kan git niet initialiseren: {reason}"
+
 msgid "Could not list directory"
 msgstr "Kan map niet uitlezen"
 
@@ -7887,6 +7890,9 @@ msgstr "Informatie"
 
 msgid "Initial prompt"
 msgstr "Oorspronkelijke prompt"
+
+msgid "Initialize git"
+msgstr "Git initialiseren"
 
 msgid "Initialize git here instead"
 msgstr "In plaats daarvan hier git initialiseren"
@@ -15710,6 +15716,9 @@ msgstr "Dit bestand is op schijf gewijzigd terwijl je het bewerkte."
 
 msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
 msgstr "Dit bestand is op schijf gewijzigd. Opslaan past je wijzigingen toe op de nieuwe versie."
+
+msgid "This folder is not a git repository. Initialize git to see changes, branches and commits."
+msgstr "Deze map is geen git-repository. Initialiseer git om wijzigingen, branches en commits te zien."
 
 msgid "This host has not reported a version yet."
 msgstr "Deze host heeft nog geen versie gemeld."

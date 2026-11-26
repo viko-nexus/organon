@@ -243,6 +243,37 @@ describe("project.create folder mode", () => {
 		expect(existsSync(join(folder, ".git"))).toBe(false);
 	});
 
+	it("initializes git on a plain folder and gives its workspace the branch", async () => {
+		const db = createTestDb();
+		const ctx = createTestContext(db, createRecordingApiStub().api);
+		const folder = mkdtempSync(join(tmpdir(), "plain-init-test-"));
+		tempRepoDirs.push(folder);
+
+		const caller = createCallerFactory(projectRouter)(ctx);
+		const project = await caller.create({
+			name: "Notes",
+			mode: { kind: "folder", path: folder },
+		});
+		const workspace = await createLocalWorkspace(ctx, {
+			projectId: project.projectId,
+			repoPath: project.repoPath,
+			name: "local",
+		});
+
+		const { branch } = await caller.initializeGit({
+			projectId: project.projectId,
+		});
+
+		expect(existsSync(join(folder, ".git"))).toBe(true);
+		expect(branch).toBeTruthy();
+		const row = db
+			.select()
+			.from(workspaces)
+			.where(eq(workspaces.id, workspace.id))
+			.get();
+		expect(row?.branch).toBe(branch);
+	});
+
 	it("adopts a git repository as an import does", async () => {
 		const ctx = createTestContext(createTestDb(), createRecordingApiStub().api);
 		const root = await createTempGitRepo();

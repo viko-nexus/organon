@@ -302,10 +302,12 @@ export function V2WorkspaceContextMenu({
 						<Trans>Open</Trans>
 					</ContextMenuItem>
 				)}
-				<ContextMenuItem onSelect={handleCopyBranchName}>
-					<LuGitBranch className="size-4" />
-					<Trans>Copy Branch Name</Trans>
-				</ContextMenuItem>
+				{workspace.branch !== null && (
+					<ContextMenuItem onSelect={handleCopyBranchName}>
+						<LuGitBranch className="size-4" />
+						<Trans>Copy Branch Name</Trans>
+					</ContextMenuItem>
+				)}
 				{isCloud && !isArchived ? (
 					<>
 						<ContextMenuItem onSelect={handleCopyLink}>

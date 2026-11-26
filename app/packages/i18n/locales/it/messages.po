@@ -4356,6 +4356,9 @@ msgstr "Impossibile dimenticare {domain}"
 msgid "Could not import from browser"
 msgstr "Importazione dal browser non riuscita"
 
+msgid "Could not initialize git: {reason}"
+msgstr "Impossibile inizializzare git: {reason}"
+
 msgid "Could not list directory"
 msgstr "Impossibile elencare la directory"
 
@@ -7887,6 +7890,9 @@ msgstr "Informazioni"
 
 msgid "Initial prompt"
 msgstr "Prompt iniziale"
+
+msgid "Initialize git"
+msgstr "Inizializza git"
 
 msgid "Initialize git here instead"
 msgstr "Inizializza git qui invece"
@@ -15710,6 +15716,9 @@ msgstr "Il file è cambiato sul disco mentre lo modificavi."
 
 msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
 msgstr "Il file è cambiato sul disco. Salvando, le tue modifiche verranno applicate alla nuova versione."
+
+msgid "This folder is not a git repository. Initialize git to see changes, branches and commits."
+msgstr "Questa cartella non è un repository git. Inizializza git per vedere modifiche, branch e commit."
 
 msgid "This host has not reported a version yet."
 msgstr "Questo host non ha ancora riportato una versione."

@@ -4350,6 +4350,9 @@ msgstr "Не вдалося забути {domain}"
 msgid "Could not import from browser"
 msgstr "Не вдалося імпортувати з браузера"
 
+msgid "Could not initialize git: {reason}"
+msgstr "Не вдалося ініціалізувати git: {reason}"
+
 msgid "Could not list directory"
 msgstr "Не вдалося отримати вміст папки"
 
@@ -7881,6 +7884,9 @@ msgstr "Інформація"
 
 msgid "Initial prompt"
 msgstr "Початковий промпт"
+
+msgid "Initialize git"
+msgstr "Ініціалізувати git"
 
 msgid "Initialize git here instead"
 msgstr "Натомість ініціалізувати git тут"
@@ -15704,6 +15710,9 @@ msgstr "Файл змінився на диску, поки ви його ред
 
 msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
 msgstr "Файл змінився на диску. Під час збереження ваші зміни буде застосовано до нової версії."
+
+msgid "This folder is not a git repository. Initialize git to see changes, branches and commits."
+msgstr "Ця папка не є репозиторієм git. Ініціалізуйте git, щоб бачити зміни, гілки та коміти."
 
 msgid "This host has not reported a version yet."
 msgstr "Цей хост ще не повідомив свою версію."

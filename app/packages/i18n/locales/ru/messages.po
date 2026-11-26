@@ -4356,6 +4356,9 @@ msgstr "Не удалось забыть {domain}"
 msgid "Could not import from browser"
 msgstr "Не удалось импортировать из браузера"
 
+msgid "Could not initialize git: {reason}"
+msgstr "Не удалось инициализировать git: {reason}"
+
 msgid "Could not list directory"
 msgstr "Не удалось прочитать содержимое папки"
 
@@ -7887,6 +7890,9 @@ msgstr "Информация"
 
 msgid "Initial prompt"
 msgstr "Исходный запрос"
+
+msgid "Initialize git"
+msgstr "Инициализировать git"
 
 msgid "Initialize git here instead"
 msgstr "Вместо этого инициализировать git здесь"
@@ -15710,6 +15716,9 @@ msgstr "Файл изменился на диске, пока вы его ред
 
 msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
 msgstr "Файл изменился на диске. При сохранении ваши изменения будут применены к новой версии."
+
+msgid "This folder is not a git repository. Initialize git to see changes, branches and commits."
+msgstr "Эта папка не является репозиторием git. Инициализируйте git, чтобы видеть изменения, ветки и коммиты."
 
 msgid "This host has not reported a version yet."
 msgstr "Этот хост ещё не сообщил версию."

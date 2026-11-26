@@ -4356,6 +4356,9 @@ msgstr "Could not forget {domain}"
 msgid "Could not import from browser"
 msgstr "Could not import from browser"
 
+msgid "Could not initialize git: {reason}"
+msgstr "Could not initialize git: {reason}"
+
 msgid "Could not list directory"
 msgstr "Could not list directory"
 
@@ -7887,6 +7890,9 @@ msgstr "Information"
 
 msgid "Initial prompt"
 msgstr "Initial prompt"
+
+msgid "Initialize git"
+msgstr "Initialize git"
 
 msgid "Initialize git here instead"
 msgstr "Initialize git here instead"
@@ -15710,6 +15716,9 @@ msgstr "This file changed on disk while you were editing it."
 
 msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
 msgstr "This file changed on disk. Saving applies your unsaved edits to the new version."
+
+msgid "This folder is not a git repository. Initialize git to see changes, branches and commits."
+msgstr "This folder is not a git repository. Initialize git to see changes, branches and commits."
 
 msgid "This host has not reported a version yet."
 msgstr "This host has not reported a version yet."

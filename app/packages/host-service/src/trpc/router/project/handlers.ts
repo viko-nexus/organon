@@ -8,7 +8,16 @@ import {
 } from "../../../projects/local-project-store";
 import { restoreProject } from "../../../projects/project-deletion";
 import type { HostServiceContext } from "../../../types";
+import { updateLocalWorkspace } from "../../../workspaces/local-workspace-store";
 import { rethrowEnvironmentalGitError } from "../git/utils/classify-git-error";
+import {
+	requireLocalProject,
+	requireProjectRepoPath,
+} from "../workspace-creation/shared/local-project";
+import {
+	listLiveLocalWorkspaces,
+	requireCheckedOutBranch,
+} from "./utils/create-local-workspace";
 import { persistLocalProject } from "./utils/persist-project";
 import {
 	adoptLocalRepo,
@@ -239,4 +248,31 @@ export async function createFromTemplate(
 		resolved,
 		cleanupRepoPathOnFailure: true,
 	});
+}
+
+/**
+ * "Initialize git" on a project opened as a plain folder (phase 12): `git
+ * init` with an empty first commit, or adopt a repository made in the folder
+ * outside Organon. Its local workspaces then get the checked-out branch.
+ */
+export async function initializeProjectGit(
+	ctx: HostServiceContext,
+	projectId: string,
+): Promise<{ branch: string }> {
+	const repoPath = requireProjectRepoPath(requireLocalProject(ctx, projectId));
+	const root = await tryRevParseGitRoot(repoPath);
+	if (root !== null && root !== repoPath) {
+		throw new TRPCError({
+			code: "CONFLICT",
+			message: `This folder is inside the git repository at ${root}.`,
+		});
+	}
+	await classifyGitFailure(initLocalRepoInPlace(repoPath));
+	const branch = await requireCheckedOutBranch(ctx, repoPath);
+	for (const workspace of listLiveLocalWorkspaces(ctx, projectId)) {
+		if (workspace.branch === null) {
+			updateLocalWorkspace(ctx, workspace.id, { branch });
+		}
+	}
+	return { branch };
 }

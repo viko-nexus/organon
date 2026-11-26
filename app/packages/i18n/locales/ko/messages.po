@@ -4356,6 +4356,9 @@ msgstr "{domain}을(를) 잊지 못했습니다"
 msgid "Could not import from browser"
 msgstr "브라우저에서 가져오지 못했습니다"
 
+msgid "Could not initialize git: {reason}"
+msgstr "git을 초기화할 수 없습니다: {reason}"
+
 msgid "Could not list directory"
 msgstr "디렉터리를 나열할 수 없습니다"
 
@@ -7887,6 +7890,9 @@ msgstr "정보"
 
 msgid "Initial prompt"
 msgstr "초기 프롬프트"
+
+msgid "Initialize git"
+msgstr "git 초기화"
 
 msgid "Initialize git here instead"
 msgstr "대신 여기에서 git 초기화"
@@ -15710,6 +15716,9 @@ msgstr "편집하는 동안 이 파일이 디스크에서 변경되었습니다.
 
 msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
 msgstr "이 파일이 디스크에서 변경되었습니다. 저장하면 저장되지 않은 편집이 새 버전에 적용됩니다."
+
+msgid "This folder is not a git repository. Initialize git to see changes, branches and commits."
+msgstr "이 폴더는 git 저장소가 아닙니다. 변경 사항, 브랜치, 커밋을 보려면 git을 초기화하세요."
 
 msgid "This host has not reported a version yet."
 msgstr "이 호스트는 아직 버전을 보고하지 않았습니다."

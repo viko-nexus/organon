@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { eq } from "@tanstack/db";
 import { useLiveQuery } from "@tanstack/react-db";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { LuFile } from "react-icons/lu";
+import { LuFile, LuGitBranch } from "react-icons/lu";
 import type { OpenPullRequestPane } from "renderer/lib/github/openPullRequestLink";
 import { useWorkspaceGitStatus } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/providers/WorkspaceGitStatusProvider";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
@@ -10,6 +10,7 @@ import {
 	WORKSPACE_SIDEBAR_TABS,
 	type WorkspaceSidebarTab,
 } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
+import { useWorkspace } from "../../../providers/WorkspaceProvider";
 import { useReviewCommentNavigation } from "../../hooks/useReviewCommentNavigation";
 import { useRowlessSidebarTabStore } from "../../state/rowlessSidebarTabStore";
 import type { CommentPaneData, DiffFocusSide } from "../../types";
@@ -18,6 +19,7 @@ import {
 	setWorkspaceSidebarTab,
 } from "../../utils/setWorkspaceSidebarTab";
 import { FilesTab } from "./components/FilesTab";
+import { InitializeGitPanel } from "./components/InitializeGitPanel";
 import { PRActionHeader } from "./components/PRActionHeader";
 import { SidebarHeader } from "./components/SidebarHeader";
 import { type SelectedDiffTarget, useChangesTab } from "./hooks/useChangesTab";
@@ -60,18 +62,71 @@ interface WorkspaceSidebarProps {
 	runButton: ReactNode;
 }
 
-export function WorkspaceSidebar({
+export function WorkspaceSidebar(props: WorkspaceSidebarProps) {
+	const { workspace } = useWorkspace();
+	// A folder without git has no branch (D-77): no git queries run for it.
+	return workspace.branch === null ? (
+		<WorkspaceSidebarView
+			{...props}
+			gitTabs={null}
+			projectId={workspace.projectId}
+		/>
+	) : (
+		<GitWorkspaceSidebar {...props} />
+	);
+}
+
+function GitWorkspaceSidebar(props: WorkspaceSidebarProps) {
+	const {
+		workspaceId,
+		selectedDiffTarget,
+		onSelectDiffFile,
+		onSelectFile,
+		onOpenComment,
+		onOpenPullRequest,
+	} = props;
+	const changesTab = useChangesTab({
+		workspaceId,
+		selectedDiffTarget,
+		onSelectFile: onSelectDiffFile
+			? (path, openInNewTab, changeKey) =>
+					onSelectDiffFile(path, openInNewTab, undefined, undefined, changeKey)
+			: undefined,
+		onOpenFile: onSelectFile,
+	});
+	const onOpenInDiff = useReviewCommentNavigation(
+		workspaceId,
+		onSelectDiffFile,
+	);
+	const reviewTab = useReviewTab({
+		workspaceId,
+		onOpenComment,
+		onOpenPullRequest,
+		onOpenInDiff,
+	});
+	return (
+		<WorkspaceSidebarView
+			{...props}
+			gitTabs={[changesTab, reviewTab]}
+			projectId={null}
+		/>
+	);
+}
+
+function WorkspaceSidebarView({
 	onSelectFile,
-	onSelectDiffFile,
-	onOpenComment,
-	onOpenPullRequest,
 	onSearch,
 	selectedFilePath,
-	selectedDiffTarget,
 	pendingReveal,
 	workspaceId,
 	runButton,
-}: WorkspaceSidebarProps) {
+	gitTabs,
+	projectId,
+}: WorkspaceSidebarProps & {
+	/** Changes and Review; null for a folder without git. */
+	gitTabs: SidebarTabDefinition[] | null;
+	projectId: string | null;
+}) {
 	const { t } = useLingui();
 	const gitStatus = useWorkspaceGitStatus();
 	const collections = useCollections();
@@ -112,27 +167,6 @@ export function WorkspaceSidebar({
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [compact, setCompact] = useState(false);
 
-	const changesTab = useChangesTab({
-		workspaceId,
-		selectedDiffTarget,
-		onSelectFile: onSelectDiffFile
-			? (path, openInNewTab, changeKey) =>
-					onSelectDiffFile(path, openInNewTab, undefined, undefined, changeKey)
-			: undefined,
-		onOpenFile: onSelectFile,
-	});
-
-	const onOpenInDiff = useReviewCommentNavigation(
-		workspaceId,
-		onSelectDiffFile,
-	);
-	const reviewTab = useReviewTab({
-		workspaceId,
-		onOpenComment,
-		onOpenPullRequest,
-		onOpenInDiff,
-	});
-
 	const filesTab: SidebarTabDefinition = {
 		id: "files",
 		label: t({ message: "Files" }),
@@ -149,7 +183,15 @@ export function WorkspaceSidebar({
 		),
 	};
 
-	const tabs: SidebarTabDefinition[] = [filesTab, changesTab, reviewTab];
+	const initializeGitTab: SidebarTabDefinition = {
+		id: "changes",
+		label: t({ message: "Changes" }),
+		icon: LuGitBranch,
+		content: <InitializeGitPanel projectId={projectId} />,
+	};
+	const tabs: SidebarTabDefinition[] = gitTabs
+		? [filesTab, ...gitTabs]
+		: [filesTab, initializeGitTab];
 	const activeTabDef = tabs.find((t) => t.id === activeTab) ?? tabs[0];
 
 	const tabCount = tabs.length;

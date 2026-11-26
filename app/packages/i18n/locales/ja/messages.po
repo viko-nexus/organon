@@ -4356,6 +4356,9 @@ msgstr "{domain}を削除できませんでした"
 msgid "Could not import from browser"
 msgstr "ブラウザからインポートできませんでした"
 
+msgid "Could not initialize git: {reason}"
+msgstr "Gitを初期化できませんでした: {reason}"
+
 msgid "Could not list directory"
 msgstr "ディレクトリを一覧表示できませんでした"
 
@@ -7887,6 +7890,9 @@ msgstr "情報"
 
 msgid "Initial prompt"
 msgstr "最初のプロンプト"
+
+msgid "Initialize git"
+msgstr "Gitを初期化"
 
 msgid "Initialize git here instead"
 msgstr "代わりにここで git を初期化"
@@ -15710,6 +15716,9 @@ msgstr "編集中にこのファイルがディスク上で変更されました
 
 msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
 msgstr "このファイルはディスク上で変更されました。保存すると、未保存の編集が新しいバージョンに適用されます。"
+
+msgid "This folder is not a git repository. Initialize git to see changes, branches and commits."
+msgstr "このフォルダーはGitリポジトリではありません。変更、ブランチ、コミットを表示するにはGitを初期化してください。"
 
 msgid "This host has not reported a version yet."
 msgstr "このホストはまだバージョンを報告していません。"

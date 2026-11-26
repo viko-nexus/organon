@@ -4356,6 +4356,9 @@ msgstr "Tidak bisa melupakan {domain}"
 msgid "Could not import from browser"
 msgstr "Tidak bisa mengimpor dari browser"
 
+msgid "Could not initialize git: {reason}"
+msgstr "Gagal menginisialisasi git: {reason}"
+
 msgid "Could not list directory"
 msgstr "Tidak bisa menampilkan isi direktori"
 
@@ -7887,6 +7890,9 @@ msgstr "Informasi"
 
 msgid "Initial prompt"
 msgstr "Prompt awal"
+
+msgid "Initialize git"
+msgstr "Inisialisasi git"
 
 msgid "Initialize git here instead"
 msgstr "Inisialisasi git di sini saja"
@@ -15710,6 +15716,9 @@ msgstr "File ini berubah di disk saat Anda mengeditnya."
 
 msgid "This file changed on disk. Saving applies your unsaved edits to the new version."
 msgstr "File ini berubah di disk. Menyimpan akan menerapkan editan Anda ke versi baru."
+
+msgid "This folder is not a git repository. Initialize git to see changes, branches and commits."
+msgstr "Folder ini bukan repository git. Inisialisasi git untuk melihat perubahan, branch, dan commit."
 
 msgid "This host has not reported a version yet."
 msgstr "Host ini belum melaporkan versi."

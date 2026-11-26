@@ -63,8 +63,17 @@ Every place that forces git today, checked in the code on 2026-11-26:
    into a normal project later. From the step 2 review, step 3 also:
    - stops polling `workspace.gitStatus` for a workspace with no branch;
    - hides "Copy branch name" and the hover card's Branch row when there is no branch;
-   - writes the branch back after "Initialize git", and when a git read succeeds on a folder that
-     was given `git init` outside Organon, so the branch shows and AI rename works again.
+   - writes the branch back after "Initialize git", which also adopts a folder given `git init`
+     outside Organon, so the branch shows and AI rename works again.
+
+   Done 2026-11-26 in [#146](https://github.com/viko-nexus/organon/pull/146):
+   - "Open Chat" calls `project.create` in `folder` mode;
+   - the sidebar shows Files and, in place of Changes, an "Initialize git" panel;
+   - Review is hidden, and git status is not read;
+   - "Initialize git" calls the new `project.initializeGit`. It runs `git init` with an empty
+     first commit, or adopts a repository made in the folder outside Organon, and writes the
+     branch to the project's local workspaces, so the git tabs appear;
+   - "Copy Branch Name" and the hover card's Branch row show only with a branch.
 4. **Desktop, existing flows:** "Open project" and "Create new project" follow the table above.
    D-17 and D-69 are updated in decisions.md. `project.findByPath` must look for an existing
    project at the folder before it answers `needsGitInit`, or it offers `git init` on a plain
