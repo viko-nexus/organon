@@ -7,7 +7,7 @@ owner has used the earlier one and still wants the next.
 
 Every plan in this folder is a numbered phase, in the order it was or will be developed. Organon
 Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (Milestone A trial
-2026-11-24 to 2026-11-26).
+2026-11-24 to 2026-11-26: [passed](../app-rs/milestone-a.md#verdict-passed-2026-11-26)).
 
 - [x] 00 · Repository and this roadmap (done 2026-11-17).
 - [x] 01 · [Rename and disconnect](phase-01-rename-and-disconnect.md) (done 2026-11-18, [#1](https://github.com/viko-nexus/organon/pull/1)).
