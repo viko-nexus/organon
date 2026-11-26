@@ -31,3 +31,25 @@ export function isWebLink(url: string): boolean {
 		return false;
 	}
 }
+
+const GOOGLE_HOST =
+	/^(?:www\.)?google\.(?:com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/;
+
+/**
+ * The page a Google redirect link (`google.com/url?q=…`, as Google Chat and
+ * Gmail write links) points to. Opened as is, outside a signed-in Google
+ * session, it stops on Google's "Redirect Notice" page.
+ */
+export function unwrapRedirectLink(url: string): string {
+	try {
+		const parsed = new URL(url);
+		if (!GOOGLE_HOST.test(parsed.hostname) || parsed.pathname !== "/url") {
+			return url;
+		}
+		const target =
+			parsed.searchParams.get("q") ?? parsed.searchParams.get("url");
+		return target && isWebLink(target) ? target : url;
+	} catch {
+		return url;
+	}
+}
