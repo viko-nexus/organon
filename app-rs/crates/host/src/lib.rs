@@ -4,6 +4,7 @@
 //! to the original host-service behind it. `record` checks both answer the same, and `effects`
 //! that both change the same rows, files and events.
 
+pub mod bridge;
 pub mod db;
 pub mod effects;
 pub mod front_door;

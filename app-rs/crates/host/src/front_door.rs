@@ -35,13 +35,18 @@ impl FrontDoor {
     pub fn new(
         upstream: String,
         secret: String,
-        ctx: Ctx,
+        mut ctx: Ctx,
         allowed_origins: Vec<String>,
     ) -> Arc<Self> {
         let client = reqwest::Client::builder()
             .connect_timeout(std::time::Duration::from_secs(5))
             .build()
             .unwrap_or_default();
+        ctx.bridge = Some(crate::bridge::Bridge::new(
+            &upstream,
+            secret.clone(),
+            client.clone(),
+        ));
         Arc::new(Self {
             upstream: upstream.trim_end_matches('/').to_owned(),
             client,
