@@ -57,7 +57,7 @@ Every place that forces git today, checked in the code on 2026-11-26:
    `NOT_A_GIT_REPOSITORY` until the folder has a `.git`; the PR sweep, the interrupted-delete
    sweep, AI rename and archive restore skip it. The Rust front door hands a failed git read
    back to host-service, as it already did, and reads a null branch. The desktop and the CLI
-   take `branch: null` without a UI change yet. Done 2026-11-26, PR link below.
+   take `branch: null` without a UI change yet. Done 2026-11-26 in [#145](https://github.com/viko-nexus/organon/pull/145).
 3. **Desktop, new:** the folder's "Open Chat" button opens it this way with no git question. Files
    and chat work, while Changes, branch and commit are hidden. An "Initialize git" action turns it
    into a normal project later. From the step 2 review, step 3 also:
