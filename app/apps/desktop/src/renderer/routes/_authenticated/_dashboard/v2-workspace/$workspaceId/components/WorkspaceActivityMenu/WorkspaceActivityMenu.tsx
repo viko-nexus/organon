@@ -160,6 +160,8 @@ export function WorkspaceActivityMenu({
 			? changesStats
 			: null;
 	const { workspace: currentWorkspace } = useWorkspace();
+	// A folder without git has no branch, PR or commits to read (D-77).
+	const hasGit = currentWorkspace.branch !== null;
 	const [shipView, setShipView] = useState<ShipView | null>(null);
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const anchorNode = useActivityPanelStore(
@@ -204,7 +206,7 @@ export function WorkspaceActivityMenu({
 		sync: branchSync,
 		onRetry: refreshFlowState,
 	} = usePRFlowState(workspaceId, {
-		enabled: paneAreaStyle,
+		enabled: paneAreaStyle && hasGit,
 	});
 	const currentPr =
 		flowState.kind === "pr-exists" ||
@@ -221,7 +223,7 @@ export function WorkspaceActivityMenu({
 		workspaceId,
 		onRefresh: refreshFlowState,
 		isPrFormOpen: shipView === "pr",
-		enabled: paneAreaStyle && open,
+		enabled: paneAreaStyle && open && hasGit,
 		onCommitted: () => setShipView(null),
 		onPrCreated: () => setShipView(null),
 	});

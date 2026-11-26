@@ -1,7 +1,7 @@
 # Phase 12 · Plain folders with files and chat, git optional
 
-Status: **approved 2026-11-26** ("ya lanjut tahap 2 setelah trial"), after the Milestone A trial
-passed. Design choices: [D-77](../product/decisions.md). In progress.
+Status: **done 2026-11-26** (approved that day, "ya lanjut tahap 2 setelah trial", after the
+Milestone A trial passed). Design choices: [D-77](../product/decisions.md).
 
 ## Goal
 
@@ -94,6 +94,28 @@ Every place that forces git today, checked in the code on 2026-11-26:
      itself instead" returns that project.
 5. **Check:** E2E on a plain folder: open it, list files, chat, then initialise git and see
    Changes appear. Also open an existing repository and confirm nothing changed for it.
+   Done 2026-11-26 in [#148](https://github.com/viko-nexus/organon/pull/148). Driven over CDP in the dev app (its own data in
+   `organon-dev-data`, port 9333, renderer on :3005), with real clicks and typing:
+   - **Passed:** "Create new project" with a scratch parent folder made `e2e-plain-new` with no
+     `.git`. The new workspace screen, left on its default "Worktree", created a local workspace
+     with `branch` null. The workspace opened with a chat pane and the Files pane.
+   - **Found and fixed:** the Changes pane (the right pane area is always on) showed "No changes"
+     and "Unable to load git status" for that workspace. Step 3 had only changed the older
+     sidebar. The Changes pane and the "Files changed" pane now show the "Initialize git" panel
+     for a workspace with no branch. They, and the top bar's activity menu (pull request and
+     branch sync polling, found in review), run no git query for it.
+   - **Passed after the fix:** "Initialize git" made `.git` with an initial commit on `main`. The
+     workspace row got `branch = main`, and the pane switched to the git view ("Commits 0 vs
+     main"). A file written to the folder then showed as an unstaged change, with "+1" in the top
+     bar, once the window had focus.
+   - **Unchanged for a repository:** the existing `organon-demo` workspace shows its git view in
+     Changes and "Branch main" in the hover card. No `console.error` during the run.
+   - **Not driven:** "Open project" (its native folder picker is out of CDP's reach; covered by
+     `importFolderFirst.test.ts`), "Open Chat" on a New Folder (the owner checked it by hand), and
+     sending a chat message (not sent, to keep agents and tokens out of the test).
+   - **Data put back:** the dev app was stopped, `organon-dev-data/host` was restored from its
+     backup (SHA-256 of both `host.db` files identical before and after), and the scratch
+     folder was removed.
 
 ## Risks
 
