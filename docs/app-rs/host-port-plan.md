@@ -1157,7 +1157,9 @@ Merged in [#154](https://github.com/viko-nexus/organon/pull/154).
     26 were answered in Rust and 10 forwarded as designed.
   - This is the first live check of the bridge (3-0): each of the six event writes reached the
     original, which broadcast the same `project:changed` as after its own write.
-- **From the review** (one round):
+  - Every wave, recorded fresh from the same build: 721 of 721 against the original and 721 of
+    721 against the front door.
+- **From the review** (one round), followed by 36 of 36 again:
   - Fixed: lengths are counted in code points, as zod 4.6.6 counts them
     (`$ZodCheckMaxLength` in the installed package's `zod/v4/core/checks.js`, lines 271-273;
     not in this repository, so no link), not in UTF-16 units. 2000 emoji as naming instructions now write in
