@@ -113,6 +113,8 @@ export interface ChatPaneData {
 	agent?: {
 		id: string;
 		sessionId?: string;
+		/** The agent config chosen for the chat, such as 9Router: its address and token. */
+		configId?: string;
 	};
 	pendingPrompt?: string;
 	pendingAttachments?: Array<{

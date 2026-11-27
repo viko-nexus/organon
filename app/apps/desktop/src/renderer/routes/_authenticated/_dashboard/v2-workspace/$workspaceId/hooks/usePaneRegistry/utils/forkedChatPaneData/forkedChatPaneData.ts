@@ -1,4 +1,5 @@
 import type { ChatPaneData } from "../../../../types";
+import { freshChatAgent } from "../../../../utils/freshChatAgent";
 
 export function forkedChatPaneData(
 	source: ChatPaneData,
@@ -8,7 +9,7 @@ export function forkedChatPaneData(
 	return {
 		terminalId: fork.terminalId,
 		sessionId: fork.sessionId,
-		...(agent ? { agent: { id: agent.id } } : {}),
+		...(agent ? { agent: freshChatAgent(agent) } : {}),
 		...(chatModelId ? { chatModelId } : {}),
 		...(chatEffortId ? { chatEffortId } : {}),
 		...(chatModeId ? { chatModeId } : {}),
