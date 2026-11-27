@@ -418,6 +418,54 @@ insert into workspaces (id, project_id, worktree_path, branch, name, type, creat
   ('${P3E}14', '${P3E}01', '$F3/init-plain-wt', null, 'worktree', 'worktree', 1789000000049, null),
   ('${P3E}15', '${P3E}01', '$F3/init-plain', null, 'archived', 'local', 1789000000050, 1789000000051);
 SQL
+# Wave 3e, second part: projects cloned from a remote or made from a template, and projects set
+# up from another host's coordinates. `remotes` holds bare repositories that two URL prefixes
+# reach through `insteadOf` in the scratch home's git config: `git@github.com:organon-fixture/`
+# (a GitHub URL over ssh, so no credential is looked up) and `https://git.example.test/templates/`
+# (a template URL, and its `http:` form; the helper above answers its credential). Nothing
+# reaches the network. `link-new` is a symlink to `new`.
+# `taken` has the folders a clone and a template would make, `noident` has no author name (its
+# first commit fails), and the projects are one set up already, a deleted one, one to move with
+# its local workspaces, and one that has a folder another project asks for.
+G2="$S/g3e2"
+P3F=3e200000-0000-4000-8000-0000000000
+W3F=3e210000-0000-4000-8000-0000000000
+rm -rf "$G2"
+mkdir -p "$G2/remotes/organon-fixture" "$G2/remotes/templates" "$G2/new" "$G2/taken/demo" \
+  "$G2/taken/From-Template" "$G2/noident" "$G2/setup-existing/demo" "$G2/gh-repo/sub"
+printf 'f\n' > "$G2/a-file"
+fixgit init -q -b main "$G2/seed"
+( cd "$G2/seed"
+  printf 'one\n' > one.txt; fixgit add -A && fixgit commit -qm one
+  mkdir src; printf 'two\n' > src/two.txt; fixgit add -A && fixgit commit -qm two )
+git clone -q --bare "$G2/seed" "$G2/remotes/organon-fixture/demo.git"
+git clone -q --bare "$G2/seed" "$G2/remotes/templates/basic.git"
+git init -q --bare -b main "$G2/remotes/organon-fixture/empty.git"
+git init -q --bare -b main "$G2/remotes/templates/empty.git"
+rm -rf "$G2/seed"
+for r in relocate-from relocate-to owned gh-repo import-me; do
+  fixgit init -q -b main "$G2/$r"
+  ( cd "$G2/$r"; printf '%s\n' "$r" > r.txt; fixgit add r.txt && fixgit commit -qm r )
+done
+git -C "$G2/gh-repo" remote add upstream https://github.com/organon-fixture/other.git
+git -C "$G2/gh-repo" remote add origin git@github.com:Organon-Fixture/Demo.git
+git init -q -b main "$G2/import-unborn"
+ln -s "$G2/new" "$G2/link-new"
+printf '[url "file://%s/remotes/organon-fixture/"]\n\tinsteadOf = git@github.com:organon-fixture/\n[url "file://%s/remotes/templates/"]\n\tinsteadOf = https://git.example.test/templates/\n\tinsteadOf = http://git.example.test/templates/\n[includeIf "gitdir:%s/noident/"]\n\tpath = %s/noident.gitconfig\n' \
+  "$G2" "$G2" "$G2" "$S/home" >> "$S/home/.gitconfig"
+sqlite3 "$S/data/host.db" <<SQL
+insert into projects (id, repo_path, name, created_at, updated_at, deleted_at) values
+  ('${P3F}01', '$G2/setup-existing/demo', 'set up already', 1789000000060, 1789000000060, null),
+  ('${P3F}02', '$G2/deleted-demo', 'deleted', 1789000000061, 1789000000061, $DELETED_AT),
+  ('${P3F}03', '$G2/relocate-from', 'to move', 1789000000062, 1789000000062, null),
+  ('${P3F}04', '$G2/owned', 'owner', 1789000000063, 1789000000063, null);
+insert into workspaces (id, project_id, worktree_path, branch, name, type, created_at, archived_at) values
+  ('${W3F}01', '${P3F}03', '$G2/relocate-from', 'main', 'later', 'local', 1789000000065, null),
+  ('${W3F}02', '${P3F}03', '$G2/relocate-from', 'main', 'earlier', 'local', 1789000000064, null),
+  ('${W3F}03', '${P3F}03', '$G2/relocate-to', 'main', 'there already', 'local', 1789000000066, null),
+  ('${W3F}04', '${P3F}03', '$G2/relocate-from', 'main', 'archived', 'local', 1789000000067, 1789000000068),
+  ('${W3F}05', '${P3F}03', '$G2/relocate-from-wt', 'wt', 'worktree', 'worktree', 1789000000069, null);
+SQL
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.
 # One thread keeps it stable; both hosts read this file, so they still run rg the same way.
 printf -- '--threads=1\n' > "$S/ripgreprc"
@@ -426,7 +474,7 @@ cat <<ENV
 $GIT_ENV
 export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID PROJECT_ID=$PROJECT_ID P3A=$P3A P3B=$P3B P3A_DIR=$P
 export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F G3C=$C3 W3C=$W3C FIXED_GIT_DATE=$FIXED_GIT_DATE
-export G3D=$D3 W3D=$W3D G3D2=$E3 W3E=$W3E G3E=$F3 P3E=$P3E
+export G3D=$D3 W3D=$W3D G3D2=$E3 W3E=$W3E G3E=$F3 P3E=$P3E G3E2=$G2 P3F=$P3F W3F=$W3F
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
 export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home CONFIG_FIXTURE=$K
 export WRITE_WORKSPACE_ID=$WRITE_WORKSPACE_ID WRITE_FIXTURE=$W WRITE_OUTSIDE=$O A_REVISION=$A_REVISION

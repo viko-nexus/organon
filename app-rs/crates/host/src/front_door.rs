@@ -352,13 +352,14 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     };
 
     let authenticated = door.authenticated(&parts.headers);
-    let caller = Caller {
+    let mut caller = Caller {
         user_id: parts
             .headers
             .get("x-organon-user-id")
             .and_then(|v| v.to_str().ok())
             .map(|v| crate::js::trim(v).to_owned())
             .filter(|v| !v.is_empty()),
+        gone: procedures::Gone::default(),
     };
     let answered_here: Vec<Option<procedures::Procedure>> = calls
         .iter()
@@ -382,6 +383,9 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     }
 
     let (tx, rx) = mpsc::unbounded_channel::<Bytes>();
+    // Dropped with the answer stream, when the client has gone.
+    let (reader, gone) = tokio::sync::watch::channel(());
+    caller.gone = procedures::Gone::watching(gone);
     let ids = Arc::new(Mutex::new(ChunkIds::after_head(calls.len())));
     let _ = tx.send(Bytes::from(trpc::head_line(calls.len())));
 
@@ -438,15 +442,15 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
         }),
     );
     door.cors_headers(&parts.headers, &mut response_headers);
-    let stream = futures_util::stream::unfold(rx, |mut rx| async move {
+    let stream = futures_util::stream::unfold((rx, reader), |(mut rx, reader)| async move {
         let bytes = rx.recv().await?;
         if bytes.is_empty() {
             let broken = std::io::Error::other("the original host-service broke off its answer");
             // Nothing follows a broken stream.
             rx.close();
-            return Some((Err(broken), rx));
+            return Some((Err(broken), (rx, reader)));
         }
-        Some((Ok(bytes), rx))
+        Some((Ok(bytes), (rx, reader)))
     });
     (response_headers, Body::from_stream(stream)).into_response()
 }

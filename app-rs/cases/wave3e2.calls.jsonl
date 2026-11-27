@@ -1,0 +1,64 @@
+{"path": "project.create", "input": {"json": {"name": "demo", "mode": {"kind": "clone", "parentDir": "${G3E2}/new", "url": "git@github.com:organon-fixture/demo.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "local demo", "mode": {"kind": "clone", "parentDir": "${G3E2}/new", "url": "${G3E2}/remotes/organon-fixture/demo.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "empty", "mode": {"kind": "clone", "parentDir": "${G3E2}/new", "url": "git@github.com:organon-fixture/empty.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "missing", "mode": {"kind": "clone", "parentDir": "${G3E2}/new", "url": "git@github.com:organon-fixture/missing.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "taken", "mode": {"kind": "clone", "parentDir": "${G3E2}/taken", "url": "git@github.com:organon-fixture/demo.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "deep", "mode": {"kind": "clone", "parentDir": "${G3E2}/new/a/b", "url": "git@github.com:organon-fixture/demo.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "under a file", "mode": {"kind": "clone", "parentDir": "${G3E2}/a-file", "url": "git@github.com:organon-fixture/demo.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "relative source", "mode": {"kind": "clone", "parentDir": "${G3E2}/new", "url": "remotes/organon-fixture/demo.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "no name", "mode": {"kind": "clone", "parentDir": "${G3E2}/new", "url": "."}}}}
+{"path": "project.create", "input": {"json": {"name": "no author", "mode": {"kind": "clone", "parentDir": "${G3E2}/noident", "url": "git@github.com:organon-fixture/empty.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "relative parent", "mode": {"kind": "clone", "parentDir": "../g3e2/new", "url": "git@github.com:organon-fixture/demo.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "query", "mode": {"kind": "clone", "parentDir": "${G3E2}/new", "url": "${G3E2}/remotes/organon-fixture/demo.git#frag"}}}}
+{"path": "project.create", "input": {"json": {"name": "no url", "mode": {"kind": "clone", "parentDir": "${G3E2}/new"}}}}
+{"path": "project.create", "input": {"json": {"name": "From Template", "mode": {"kind": "template", "parentDir": "${G3E2}/new", "url": "https://git.example.test/templates/basic.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "not http", "mode": {"kind": "template", "parentDir": "${G3E2}/new", "url": "git@github.com:organon-fixture/demo.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "missing template", "mode": {"kind": "template", "parentDir": "${G3E2}/new", "url": "https://git.example.test/templates/missing.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "no author", "mode": {"kind": "template", "parentDir": "${G3E2}/noident", "url": "https://git.example.test/templates/basic.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "empty template", "mode": {"kind": "template", "parentDir": "${G3E2}/new", "url": "https://git.example.test/templates/empty.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "!!!", "mode": {"kind": "template", "parentDir": "${G3E2}/new", "url": "https://git.example.test/templates/basic.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "From Template", "mode": {"kind": "template", "parentDir": "${G3E2}/taken", "url": "https://git.example.test/templates/basic.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "deep template", "mode": {"kind": "template", "parentDir": "${G3E2}/new/x/y", "url": "https://git.example.test/templates/basic.git"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}10", "origin": {"repoCloneUrl": "git@github.com:organon-fixture/demo.git", "name": "set up"}, "mode": {"kind": "clone", "parentDir": "${G3E2}/setup"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}10", "origin": {"repoCloneUrl": "git@github.com:organon-fixture/demo.git"}, "mode": {"kind": "clone", "parentDir": "${G3E2}/setup"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}01", "mode": {"kind": "clone", "parentDir": "${G3E2}/setup-existing"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}01", "origin": {"repoCloneUrl": "git@github.com:organon-fixture/demo.git"}, "mode": {"kind": "clone", "parentDir": "${G3E2}/setup-existing/"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}01", "mode": {"kind": "clone", "parentDir": "${G3E2}/elsewhere"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}10", "mode": {"kind": "clone", "parentDir": "${G3E2}/setup"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}10", "origin": {"name": "no url"}, "mode": {"kind": "clone", "parentDir": "${G3E2}/setup"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}10", "origin": {"repoCloneUrl": null, "name": "null url"}, "mode": {"kind": "clone", "parentDir": "${G3E2}/setup"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}10", "origin": {"repoCloneUrl": "${G3E2}/remotes/organon-fixture/demo.git"}, "mode": {"kind": "clone", "parentDir": "${G3E2}/setup"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}02", "origin": {"repoCloneUrl": "git@github.com:organon-fixture/demo.git"}, "mode": {"kind": "clone", "parentDir": "${G3E2}/setup"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}10", "origin": {"repoCloneUrl": "git@github.com:organon-fixture/missing.git"}, "mode": {"kind": "clone", "parentDir": "${G3E2}/setup"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}10", "origin": {"repoCloneUrl": "git@github.com:organon-fixture/empty.git"}, "mode": {"kind": "clone", "parentDir": "${G3E2}/noident"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}11", "origin": {"name": "imported"}, "mode": {"kind": "import", "repoPath": "${G3E2}/import-me"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}11", "origin": {}, "mode": {"kind": "import", "repoPath": "${G3E2}/import-me"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}11", "mode": {"kind": "import", "repoPath": "${G3E2}/import-me"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}03", "mode": {"kind": "import", "repoPath": "${G3E2}/relocate-to", "allowRelocate": true}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}03", "origin": {"name": "renamed"}, "mode": {"kind": "import", "repoPath": "${G3E2}/relocate-to"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}03", "mode": {"kind": "import", "repoPath": "${G3E2}/relocate-from"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}03", "origin": {"name": "moved and renamed"}, "mode": {"kind": "import", "repoPath": "${G3E2}/relocate-to", "allowRelocate": true}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}12", "origin": {"name": "wants owned"}, "mode": {"kind": "import", "repoPath": "${G3E2}/owned"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}13", "origin": {"repoCloneUrl": "https://github.com/organon-fixture/demo", "name": "gh"}, "mode": {"kind": "import", "repoPath": "${G3E2}/gh-repo"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}13", "origin": {"repoCloneUrl": "git@github.com:organon-fixture/nope.git", "name": "gh"}, "mode": {"kind": "import", "repoPath": "${G3E2}/gh-repo"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}13", "origin": {"repoCloneUrl": "not a github url", "name": "gh"}, "mode": {"kind": "import", "repoPath": "${G3E2}/gh-repo"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}14", "origin": {"name": "unborn"}, "mode": {"kind": "import", "repoPath": "${G3E2}/import-unborn"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}15", "origin": {"name": "sub"}, "mode": {"kind": "import", "repoPath": "${G3E2}/gh-repo/sub"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}15", "origin": {"name": "relative"}, "mode": {"kind": "import", "repoPath": "g3e2/import-me"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}15", "origin": {"name": "missing"}, "mode": {"kind": "import", "repoPath": "${G3E2}/missing"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}15", "origin": {"name": "a file"}, "mode": {"kind": "import", "repoPath": "${G3E2}/a-file"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}02", "origin": {"name": "deleted"}, "mode": {"kind": "import", "repoPath": "${G3E2}/import-me"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "not-a-uuid", "origin": {"name": "bad id"}, "mode": {"kind": "import", "repoPath": "${G3E2}/import-me"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}15", "origin": {"name": "bad flag"}, "mode": {"kind": "import", "repoPath": "${G3E2}/import-me", "allowRelocate": "yes"}}}}
+{"path": "project.setup", "auth": false, "input": {"json": {"projectId": "${P3F}11", "origin": {"name": "unauth"}, "mode": {"kind": "import", "repoPath": "${G3E2}/import-me"}}}}
+{"path": "project.create", "auth": false, "input": {"json": {"name": "unauth", "mode": {"kind": "clone", "parentDir": "${G3E2}/new", "url": "git@github.com:organon-fixture/demo.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "linked", "mode": {"kind": "clone", "parentDir": "${G3E2}/link-new", "url": "git@github.com:organon-fixture/demo.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "Linked Template", "mode": {"kind": "template", "parentDir": "${G3E2}/link-new", "url": "https://git.example.test/templates/basic.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "plain http", "mode": {"kind": "template", "parentDir": "${G3E2}/new", "url": "http://git.example.test/templates/basic.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "upper scheme", "mode": {"kind": "template", "parentDir": "${G3E2}/new", "url": "HTTP://git.example.test/templates/basic.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "normalized", "mode": {"kind": "clone", "parentDir": "${G3E2}/new/../new/./sub/", "url": "git@github.com:organon-fixture/demo.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "odd url", "mode": {"kind": "clone", "parentDir": "${G3E2}/new", "url": "foo/bar://x"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}10", "origin": {"repoCloneUrl": "git@github.com:organon-fixture/demo.git"}, "mode": {"kind": "clone", "parentDir": "${G3E2}/taken"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}01", "mode": {"kind": "clone", "parentDir": "../g3e2/setup-existing"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}11", "origin": {"repoCloneUrl": "", "name": "empty url"}, "mode": {"kind": "import", "repoPath": "${G3E2}/import-me"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}10", "origin": {"repoCloneUrl": "", "name": "empty url"}, "mode": {"kind": "clone", "parentDir": "${G3E2}/setup"}}}}
