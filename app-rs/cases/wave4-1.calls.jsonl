@@ -1,0 +1,17 @@
+{"path": "tagFolders.upsert", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"scope": "sessions", "tag": "a-b", "displayName": "renamed"}}}
+{"path": "tagFolders.upsert", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"scope": "sessions", "tag": "a b", "color": null, "tabOrder": 7}}}
+{"path": "tagFolders.upsert", "input": {"json": {"scope": "sessions", "tag": "NEW", "displayName": "New one"}}}
+{"path": "tagFolders.upsert", "headers": {"x-organon-user-id": "user-2"}, "input": {"json": {"scope": "${PROJECT_ID}", "tag": "a1", "color": "#00ff00", "tabOrder": null}}}
+{"path": "tagFolders.upsert", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"scope": "${PROJECT_ID}", "tag": "a1", "displayName": "claimed"}}}
+{"path": "tagFolders.upsert", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"scope": "11111111-1111-4111-8111-111111111111", "tag": "x"}}}
+{"path": "tagFolders.upsert", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"scope": "elsewhere", "tag": "x"}}}
+{"path": "tagFolders.upsert", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"scope": "sessions", "tag": "   "}}}
+{"path": "tagFolders.upsert", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"scope": "sessions", "tag": "x", "displayName": ""}}}
+{"path": "tagFolders.upsert", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"scope": "sessions", "tag": "x", "tabOrder": 1.5}}}
+{"path": "tagFolders.upsert", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"scope": "sessions", "tag": "\u00e4"}}}
+{"path": "tagFolders.delete", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"scope": "sessions", "tag": "a-b"}}}
+{"path": "tagFolders.delete", "input": {"json": {"scope": "sessions", "tag": "a-b"}}}
+{"path": "tagFolders.delete", "headers": {"x-organon-user-id": "user-2"}, "input": {"json": {"scope": "sessions", "tag": "nothing-here"}}}
+{"path": "tagFolders.delete", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"scope": "${PROJECT_ID}", "tag": "a1"}}}
+{"path": "tagFolders.delete", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"scope": "elsewhere", "tag": "a1"}}}
+{"path": "tagFolders.upsert", "auth": false, "input": {"json": {"scope": "sessions", "tag": "x"}}}

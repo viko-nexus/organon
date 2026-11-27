@@ -6,9 +6,10 @@ import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import { Hono } from "hono";
 import type { HostDb } from "../db";
 import * as schema from "../db/schema";
-import { projects, workspaces } from "../db/schema";
+import { projects, tagFolderSettings, workspaces } from "../db/schema";
 import type { EventBus } from "../events";
 import { emitProjectChanged } from "../projects/local-project-store";
+import { broadcastTagFolderScope } from "../tag-folders";
 import { gitStatusStore } from "../trpc/router/git/utils/git-status-store";
 import {
 	emitWorkspaceChanged,
@@ -97,6 +98,43 @@ describe("applyBridgeMessages", () => {
 		emitProjectChanged(original.bus, "deleted", "gone");
 		emitWorkspaceChanged({ db, eventBus: original.bus }, "created", workspace);
 		expect(result).toEqual({ applied: 3, missing: [] });
+		expect(viaBridge.sent).toEqual(original.sent);
+	});
+
+	it("sends a tag folder scope as the viewer who wrote it sees it", async () => {
+		const db = createTestDb();
+		db.insert(tagFolderSettings)
+			.values([
+				{
+					scope: "sessions",
+					tag: "a",
+					createdByUserId: "u1",
+					displayName: "Mine",
+					updatedAt: 1,
+				},
+				{
+					scope: "sessions",
+					tag: "b",
+					createdByUserId: "u2",
+					displayName: "Theirs",
+					updatedAt: 1,
+				},
+			])
+			.run();
+		const viaBridge = recordingBus();
+		const original = recordingBus();
+
+		const result = await applyBridgeMessages({ db, eventBus: viaBridge.bus }, [
+			{ kind: "tagFolders", scope: "sessions", userId: "u1" },
+			{ kind: "tagFolders", scope: "sessions", userId: null },
+		]);
+
+		broadcastTagFolderScope(
+			{ db, eventBus: original.bus, userId: "u1" },
+			"sessions",
+		);
+		broadcastTagFolderScope({ db, eventBus: original.bus }, "sessions");
+		expect(result).toEqual({ applied: 2, missing: [] });
 		expect(viaBridge.sent).toEqual(original.sent);
 	});
 

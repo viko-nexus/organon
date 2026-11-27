@@ -1686,3 +1686,63 @@ Merged in [#169](https://github.com/viko-nexus/organon/pull/169).
   archived, as `unarchiveLocalWorkspace` writes it, so a row changed between the read and the
   write is not overwritten.
 
+## Wave 4: live parts
+
+Surveyed 2026-11-27 at [`dd9c25b`](https://github.com/viko-nexus/organon/tree/dd9c25b010abd0b01fa6a0b1b0567166d99a8f62).
+
+- **The event bus moves last, not first.** `/events` is a WebSocket
+  ([event-bus.ts L655-L679](https://github.com/viko-nexus/organon/blob/dd9c25b010abd0b01fa6a0b1b0567166d99a8f62/app/packages/host-service/src/events/event-bus.ts#L655-L679)) whose clients also drive
+  host-service's watchers through it (`git:watch`, `fs:watch`): the git watcher, the file
+  watchers and the git status cache. While host-service still makes most writes, a Rust bus would
+  need every event host-service emits sent to it, and its watchers driven from Rust. The bridge
+  (wave 3-0) already carries Rust's writes to the original bus, and gains a kind when a part
+  needs one. So the bus, the terminal layer, the port scanner and the git watcher move together
+  after wave 6, when their producers have moved; that step gets the E2E with long-running
+  terminals.
+- **Order:**
+  1. `tagFolders.upsert` and `delete`, with a `tagFolders` bridge kind (4-1).
+  2. `workspace.update`; a call with a `taskId` (the cloud `api.task.start`) goes to the
+     original.
+  3. `notifications.show` (a call to the desktop bridge).
+  4. `project.remove` and `project.purge` (teardown and terminal disposal through the original).
+  5. A read-only Rust client of the pty daemon (protocol v2) for `daemon.listSessions`.
+  6. After wave 6: the terminal layer, the port scanner, the git watcher with
+     `git.getStatus`/`getDiffStatsByWorkspaces`, and the bus.
+- **Not ported:**
+  - the pty daemon (`packages/pty-daemon`, Node and node-pty): it is what keeps shells alive,
+    and only host-service's side of it moves;
+  - `ports.subscribe`: nothing calls it;
+  - `system.updateStatus`: it moves with the self-updater.
+  - `pageWatch` (cloud `api.page.*` calls), `/fwd` (remote workspaces) and `/browser/*` go to
+    the cloud-only check (step 5 of phase 13).
+
+### 4-1: tag folder writes
+
+Merged in [#171](https://github.com/viko-nexus/organon/pull/171).
+
+- **Ported** ([tag_folders.rs](../../app-rs/crates/host/src/procedures/tag_folders.rs)):
+  [`tagFolders.upsert` and `delete`](https://github.com/viko-nexus/organon/blob/dd9c25b010abd0b01fa6a0b1b0567166d99a8f62/app/packages/host-service/src/trpc/router/tag-folders/tag-folders.ts):
+  - upsert merges one folder's row for the writer: their own row, else a creator-less one, is
+    claimed, and a field left out keeps its stored value;
+  - delete removes the writer's and the creator-less row (every row for a caller with no
+    identity);
+  - both answer the scope as the writer sees it, read in the order SQLite gives the original's
+    query (which of two rows a caller with no identity sees depends on it).
+- **The bridge** gained `tagFolders`: host-service broadcasts `tag-folders:changed` with what
+  the writer sees (the store's [broadcast](https://github.com/viko-nexus/organon/blob/dd9c25b010abd0b01fa6a0b1b0567166d99a8f62/app/packages/host-service/src/tag-folders/tag-folder-store.ts#L123), now exported as `broadcastTagFolderScope`).
+- **Refusals go to the original**, before any write: a scope that is not the Sessions lane or a
+  live project, a tag outside ASCII (JavaScript's lower case and length are not reproduced), a
+  refused name, colour or order.
+- **Results:** [wave4-1.calls.jsonl](../../app-rs/cases/wave4-1.calls.jsonl) holds 17 calls:
+  upserts by two users and by none (own row, claimed creator-less row, new row, a project
+  scope), deletes with and without a user, an unknown and a refused scope, refused tags and
+  fields, no auth. 17 of 17 against both hosts; 10 answered in Rust. Every wave: 947 of 947
+  against the original and against the front door (27 waves); wave4-1 17 of 17 again after the
+  review fix. Tests: 188 in the crate's library.
+- **From the review** (one round):
+  - Fixed: `tabOrder` took any 64-bit integer; zod's `int()` takes safe integers only, so a
+    larger one goes to the original.
+  - Kept: a bridge call that fails after the write leaves renderers without
+    `tag-folders:changed` until they refetch, as for every Rust write since wave 3-0; a resend
+    queue comes with the event bus.
+

@@ -61,6 +61,13 @@ pub enum Message {
         #[serde(rename = "workspaceId")]
         workspace_id: String,
     },
+    /// A tag folder scope written: `tag-folders:changed` with what `user_id` sees (wave 4).
+    #[serde(rename = "tagFolders")]
+    TagFolders {
+        scope: String,
+        #[serde(rename = "userId")]
+        user_id: Option<String>,
+    },
 }
 
 /// The original answers a bridge call from memory; a stuck one must not hold the procedure.

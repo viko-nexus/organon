@@ -326,6 +326,8 @@ pub fn is_mutation(path: &str) -> bool {
             | "project.initializeGit"
             | "project.setup"
             | "project.restore"
+            | "tagFolders.upsert"
+            | "tagFolders.delete"
             | "settings.agentConfigs.add"
             | "settings.agentConfigs.update"
             | "settings.agentConfigs.restoreDefault"
@@ -844,6 +846,16 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(project_clone::restore(ctx, call)),
+        }),
+        "tagFolders.upsert" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(tag_folders::upsert(ctx, call, caller)),
+        }),
+        "tagFolders.delete" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(tag_folders::delete(ctx, call, caller)),
         }),
         "project.detectExternalWorktrees" if with_db => Some(Procedure {
             protected: true,
