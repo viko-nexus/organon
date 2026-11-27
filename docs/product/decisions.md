@@ -1632,3 +1632,17 @@ juga setuju").
   is treated as incompatible, and attachment parts need
   [2.0.4](https://github.com/viko-nexus/organon/blob/7c44be62e/app/packages/shared/src/attachment-limits.ts#L38).
   Real version numbers and release tags wait for the first release ([phase 10](../plan/phase-10-openbot-ideas.md), item 2).
+
+## D-80 · 2026-11-27 · Telemetry code is removed, in three steps
+
+Organon sends no telemetry since phase 1: the PostHog client is a stub, `track()` does nothing,
+no Sentry address is set in our builds, and host-service's `analytics.captureEvent` reached the
+local API, which answered `null`. The owner asked to remove the code too ("setuju").
+
+1. host-service, the CLI and the local API: done 2026-11-27. host-service's workspace and
+   config-usage events, the CLI's command events (and its `reported-commands.json`), and the
+   two local API procedures that answered them are gone.
+2. The desktop: `track()` calls, the PostHog components and stub, the Sentry env wiring. Next,
+   after wave 3e of phase 13.
+3. Feature flags, which read the same stub and are always off: a list of the flags and the
+   features behind them first, then the owner decides.

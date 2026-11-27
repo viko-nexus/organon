@@ -16,7 +16,6 @@ import { isLocalCheckoutWorkspace } from "../trpc/router/workspace-cleanup/is-lo
 import type { HostServiceContext } from "../types";
 import {
 	archiveLocalWorkspace,
-	trackWorkspaceDeleted,
 	unarchiveLocalWorkspace,
 } from "../workspaces/local-workspace-store";
 import {
@@ -278,9 +277,6 @@ async function purgeProject(
 		settings: [],
 		occurredAt: Date.now(),
 	});
-	for (const row of rows) {
-		if (row.archivedAt === project.deletedAt) trackWorkspaceDeleted(ctx, row);
-	}
 }
 
 /**
