@@ -48,7 +48,7 @@ pub enum Message {
     },
     /// `cancelAndWaitWorkspaceTitleCommit`: the naming job is cancelled, and a branch rename it
     /// is committing has finished, when the bridge answers. Sent before a branch checkout or
-    /// rename (wave 3d), with `CANCEL_NAMING_TIMEOUT`.
+    /// rename (wave 3d), once, with `CANCEL_NAMING_TIMEOUT`.
     #[serde(rename = "cancelNaming")]
     CancelNaming {
         #[serde(rename = "workspaceId")]
@@ -97,21 +97,31 @@ impl Bridge {
     /// once more, since a lost event leaves the UI showing the old state; a refusal (4xx) is
     /// not, as it would be refused again.
     pub async fn publish(&self, messages: &[Message]) -> Result<()> {
-        self.publish_within(messages, TIMEOUT).await
+        self.send(messages, TIMEOUT, 2).await
     }
 
-    /// `publish` with `timeout` per try.
-    pub async fn publish_within(
+    /// One try, with `timeout`: for a message the original may take long to answer, where a
+    /// second try would only wait on the same work again.
+    pub async fn publish_once(
         &self,
         messages: &[Message],
         timeout: std::time::Duration,
+    ) -> Result<()> {
+        self.send(messages, timeout, 1).await
+    }
+
+    async fn send(
+        &self,
+        messages: &[Message],
+        timeout: std::time::Duration,
+        tries: usize,
     ) -> Result<()> {
         if messages.is_empty() {
             return Ok(());
         }
         let body = serde_json::to_vec(&serde_json::json!({ "messages": messages }))?;
         let mut last = anyhow!("the bridge was not reached");
-        for _ in 0..2 {
+        for _ in 0..tries {
             let sent = self
                 .client
                 .post(&self.url)
@@ -221,6 +231,18 @@ mod tests {
                 { "kind": "branchChosen", "workspaceId": "w1" },
             ]})
         );
+    }
+
+    #[tokio::test]
+    async fn a_single_try_is_not_repeated() {
+        let (base, seen) = server(StatusCode::INTERNAL_SERVER_ERROR).await;
+        let bridge = Bridge::new(&base, "s".into(), reqwest::Client::new());
+        let message = Message::CancelNaming {
+            workspace_id: "w".into(),
+        };
+        let failed = bridge.publish_once(&[message], TIMEOUT).await;
+        assert!(failed.is_err());
+        assert_eq!(seen.lock().expect("seen").len(), 1);
     }
 
     #[tokio::test]

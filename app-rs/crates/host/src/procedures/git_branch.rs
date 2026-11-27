@@ -30,10 +30,7 @@ async fn cancel_naming(bridge: &Bridge, workspace_id: &str) -> bool {
     let message = Message::CancelNaming {
         workspace_id: workspace_id.to_owned(),
     };
-    match bridge
-        .publish_within(&[message], CANCEL_NAMING_TIMEOUT)
-        .await
-    {
+    match bridge.publish_once(&[message], CANCEL_NAMING_TIMEOUT).await {
         Ok(()) => true,
         Err(error) => {
             eprintln!(
@@ -185,7 +182,9 @@ pub async fn checkout_branch(ctx: Ctx, call: Call) -> Answer {
         Checkout::TimedOut => return git_failure(timed_out("checkoutBranch"), &call.path),
     }
     // Not recorded: the original runs the task again on the branch it is now on, which
-    // fetches nothing and switches to itself, then writes the row.
+    // fetches nothing and switches to itself, then writes the row. Files written in between
+    // make it refuse the dirty tree instead, with HEAD already moved: the original's own
+    // failed row write after the switch leaves the same state.
     let Some(recorded) = record_branch(&ctx, id.clone(), branch.clone()).await else {
         return Answer::Original;
     };
@@ -278,21 +277,23 @@ mod tests {
     }
 
     /// A repository on `main` with a bare origin that holds `main` and `remote-only`, and a
-    /// local branch `local`.
-    fn with_origin() -> std::io::Result<(tempfile::TempDir, String, String)> {
+    /// local branch `local`. The origin is in a folder of its own, removed with it.
+    fn with_origin() -> std::io::Result<([tempfile::TempDir; 2], String, String)> {
         let (dir, root) = repo()?;
-        let origin = format!("{root}-origin.git");
+        let side = tempfile::tempdir()?;
+        let origin = format!("{}/origin.git", side.path().display());
         git(&root, &["init", "-q", "--bare", &origin])?;
         git(&root, &["remote", "add", "origin", &origin])?;
         git(&root, &["push", "-q", "origin", "main"])?;
         git(&origin, &["branch", "remote-only", "main"])?;
         git(&root, &["branch", "local"])?;
-        Ok((dir, root, origin))
+        Ok(([dir, side], root, origin))
     }
 
     #[tokio::test]
     async fn a_checkout_runs_as_the_worker_task_does() -> std::io::Result<()> {
-        let (dir, root, origin) = with_origin()?;
+        let (_dirs, root, origin) = with_origin()?;
+        let dir = std::path::Path::new(&root);
         let env = test_env();
         let limit = Duration::from_secs(20);
         let checkout = |b: &'static str| checkout_in(&root, &env, b, limit);
@@ -310,11 +311,11 @@ mod tests {
         assert_eq!(checkout("remote-only").await, Checkout::Done);
         assert_eq!(checkout("nope").await, Checkout::Refused(Refusal::NotFound));
 
-        std::fs::write(dir.path().join("untracked.txt"), "u")?;
+        std::fs::write(dir.join("untracked.txt"), "u")?;
         assert_eq!(checkout("main").await, Checkout::Refused(Refusal::Dirty));
-        std::fs::remove_file(dir.path().join("untracked.txt"))?;
+        std::fs::remove_file(dir.join("untracked.txt"))?;
 
-        let other = format!("{root}-other");
+        let other = format!("{origin}-other");
         git(&root, &["worktree", "add", "-q", &other, "local"])?;
         assert_eq!(
             checkout("local").await,
@@ -563,6 +564,24 @@ mod tests {
         assert_eq!(
             kinds[2],
             json!([{ "kind": "gitStatus", "workspaceId": "w1" }])
+        );
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn a_failed_read_after_the_cancel_goes_to_the_original() -> anyhow::Result<()> {
+        // A folder with a branch on its row but no repository: `git status` fails.
+        let folder = tempfile::tempdir()?;
+        let root = folder.path().to_string_lossy().into_owned();
+        let (_db, ctx, seen) = host(&root, StatusCode::OK).await?;
+        let input = json!({ "workspaceId": "w1", "branch": "local" });
+        assert!(matches!(
+            checkout_branch(ctx.clone(), call("git.checkoutBranch", input)).await,
+            Answer::Original
+        ));
+        assert_eq!(
+            sent(&seen),
+            [json!([{ "kind": "cancelNaming", "workspaceId": "w1" }])]
         );
         Ok(())
     }

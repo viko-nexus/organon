@@ -542,21 +542,23 @@ mod tests {
         Ok(String::from_utf8_lossy(&out.stdout).trim().to_owned())
     }
 
-    /// A repository with a bare origin that holds `main` and `remote-only`.
-    fn with_origin() -> std::io::Result<(tempfile::TempDir, String, String)> {
+    /// A repository with a bare origin that holds `main` and `remote-only`. The origin is in
+    /// a folder of its own, removed with it.
+    fn with_origin() -> std::io::Result<([tempfile::TempDir; 2], String, String)> {
         let (dir, root) = repo()?;
-        let origin = format!("{root}-origin.git");
+        let side = tempfile::tempdir()?;
+        let origin = format!("{}/origin.git", side.path().display());
         git(&root, &["init", "-q", "--bare", &origin])?;
         git(&root, &["remote", "add", "origin", &origin])?;
         git(&root, &["push", "-q", "origin", "main"])?;
         git(&origin, &["branch", "remote-only", "main"])?;
         git(&root, &["fetch", "-q", "origin", "main"])?;
-        Ok((dir, root, origin))
+        Ok(([dir, side], root, origin))
     }
 
     #[tokio::test]
     async fn branches_are_fetched_as_the_worker_task_does() -> std::io::Result<()> {
-        let (_dir, root, origin) = with_origin()?;
+        let (_dirs, root, origin) = with_origin()?;
         let env = test_env();
         let limit = Duration::from_secs(20);
         let fetched = |r: Fetched| match r {
@@ -602,7 +604,8 @@ mod tests {
 
     #[tokio::test]
     async fn a_push_picks_its_target_as_the_worker_task_does() -> std::io::Result<()> {
-        let (dir, root, origin) = with_origin()?;
+        let (_dirs, root, origin) = with_origin()?;
+        let dir = std::path::Path::new(&root);
         let env = test_env();
         let limit = Duration::from_secs(20);
         let on_origin = |branch: &str| git(&origin, &["rev-parse", "--verify", "-q", branch]);
@@ -612,7 +615,7 @@ mod tests {
             &root,
             &["checkout", "-q", "-b", "ws", "--track", "origin/main"],
         )?;
-        std::fs::write(dir.path().join("w.txt"), "w")?;
+        std::fs::write(dir.join("w.txt"), "w")?;
         git(&root, &["add", "w.txt"])?;
         git(&root, &["commit", "-qm", "w"])?;
         assert!(matches!(
@@ -626,7 +629,7 @@ mod tests {
             "origin/ws"
         );
         // Now tracking its own name: a plain push.
-        std::fs::write(dir.path().join("w2.txt"), "w")?;
+        std::fs::write(dir.join("w2.txt"), "w")?;
         git(&root, &["add", "w2.txt"])?;
         git(&root, &["commit", "-qm", "w2"])?;
         assert!(matches!(
@@ -646,7 +649,7 @@ mod tests {
                 "origin/remote-only",
             ],
         )?;
-        std::fs::write(dir.path().join("pr.txt"), "p")?;
+        std::fs::write(dir.join("pr.txt"), "p")?;
         git(&root, &["add", "pr.txt"])?;
         git(&root, &["commit", "-qm", "pr"])?;
         assert!(matches!(
