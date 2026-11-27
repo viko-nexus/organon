@@ -1565,3 +1565,91 @@ Merged in [#160](https://github.com/viko-nexus/organon/pull/160).
   - Kept: a forwarded create and a Rust create of the same folder at the same moment can both
     insert a row (the original checks and inserts in two statements, and `repo_path` is not
     unique). Not new.
+
+### 3e, second part: projects from a remote
+
+Merged in PR_LINK.
+
+- **Ported** ([project_clone.rs](../../app-rs/crates/host/src/procedures/project_clone.rs)):
+  - [`project.create`](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project/project.ts#L613) in two more modes:
+    - `clone` ([cloneRepoInto](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project/utils/resolve-repo.ts#L559)): the
+      folder named by the GitHub repository, or by the URL (`deriveCloneDirectoryName`);
+      the parent made when missing and the folder claimed alone; `git clone -- <url>
+      <folder>` with what `getCredentials(url)` gives (`git_env::for_remote`: the login
+      shell's environment, `GIT_TERMINAL_PROMPT=0`, an askpass for an https remote with a
+      token); then the repository checked against the GitHub URL's `owner/name`
+      ([resolveMatchingSlug](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project/utils/resolve-repo.ts#L398), the first
+      commit made on an unborn branch) or adopted; then the row and `project:changed`;
+    - `template` ([cloneTemplateInto](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project/utils/resolve-repo.ts#L493)):
+      a shallow clone, its `.git` removed, `git init`, `git add .` and one commit with no
+      hooks and no signing, so the project has no remote.
+  - [`project.setup`](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project/project.ts#L696):
+    - `clone`: a project this host has answers its folder when the parent names the same
+      one; one it does not have is cloned from `origin.repoCloneUrl` and kept under the id
+      it was given ([persistLocalProject](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project/utils/persist-project.ts#L14));
+    - `import`: the folder checked against `origin.repoCloneUrl` or adopted; refused when
+      another live project has it, or when the project would move without `allowRelocate`;
+      answered as it is when the project has it already; otherwise the row written (`created`
+      or `updated`, the name from `origin`, else the row's, else the folder's) and the live
+      local workspaces moved to the folder, oldest first, each with `workspace:changed`.
+- **What is answered in Rust:**
+  - The way through, and a failed clone. Sending a failed clone on would reach the remote a
+    second time, so after the claimed folder is removed it is answered as the original
+    answers it: `Failed to clone repository: <git's text>` (`BAD_REQUEST`), or git's
+    environmental classes (`rethrowEnvironmentalGitError`); for a template, git's text
+    (`classifyGitFailure`), and a failed commit as `asInitialCommitTrpcError`.
+  - Every other refusal goes to the original, before any write or after the claimed folder is
+    removed: a folder already there, a parent that is a file or relative, a source git reads
+    as a relative path (git's `is_url` rule), a URL with no folder name, a slug that does
+    not match, a first commit that fails, git tools that are missing, a row that is not
+    written. The original then clones again to its own end.
+  - A deleted project goes to the original, which restores it first
+    ([restoreProject](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/projects/project-deletion.ts#L152), third part).
+- **A clone the client leaves:** the desktop aborts `project.create`'s clone when the dialog
+  closes, and the original's `signal` kills git, removes the folder and writes no project.
+  Procedures now get that signal too (`Caller.gone`, done when the answer stream is dropped):
+  the clone is stopped, the folder removed, nothing written. Checked live against a remote
+  that never answers: during the call the folder and `git clone` are there; 0.5 s after the
+  client's abort, neither is, and no project row. Only `create`'s clone takes it, as in the
+  original; `template` and `setup` take no signal there. A call the front door forwards
+  still does not pass an abort on to host-service (since Milestone A).
+- **Kept:**
+  - git runs the clone in this process's working folder, as host-service runs it in its own.
+    A source that is a relative path goes to the original.
+  - A template with no files makes a project with no commit: `git commit` exits 1 with
+    nothing on stderr, which simple-git takes as success. Both hosts do the same.
+  - No https GitHub clone in the harness: Apple's git reads the macOS keychain
+    (`osxkeychain`), so the replay would write the owner's real GitHub token into the scratch
+    folder. The token path is covered by `git_env`'s tests.
+- **The harness:**
+  - `prepare-recording.sh` builds `g3e2`: bare repositories reached through `insteadOf` in
+    the scratch home's git config (`git@github.com:organon-fixture/`, and
+    `https://` and `http://git.example.test/templates/`), so nothing reaches the network; a
+    taken folder, a symlinked parent, a folder with no author name, and projects set up
+    already, deleted, to move with their local workspaces, and one that has a folder another
+    project asks for.
+  - The `workspaces` table stays left out of the comparison: the original writes `head_sha`
+    of other fixture workspaces in the background. The moves show in the
+    `workspace:changed` events, which carry each row as written.
+- **Results:**
+  - [wave3e2.calls.jsonl](../../app-rs/cases/wave3e2.calls.jsonl) holds 64 calls: clones
+    (GitHub and local sources, an empty repository, a missing one, a taken folder, a missing
+    or symlinked or normalized parent, a file as parent, relative sources and parents, no
+    folder name, no author), templates (https, http, `HTTP`, missing, empty, no author, a
+    symlinked parent, a taken folder), and `setup` (clone new, set up already, another
+    parent, no origin, no URL, a non-GitHub URL, a deleted project, a failed clone; import
+    new, moved with and without `allowRelocate`, unchanged, taken by another project, a
+    matching and a non-matching GitHub URL, unborn, a subfolder, relative, missing, a file,
+    bad input, no auth). 64 of 64 against both hosts; 30 answered in Rust, 34 forwarded as
+    designed.
+  - Every wave, before the review fixes: 913 of 913 against the original and 913 of 913
+    against the front door (wave0 to wave3e2). FULL_RESULT
+  - Tests: 186 in the crate's library.
+- **From the review** (one round):
+  - Fixed: a clone the client left ran on and wrote its project (above).
+  - Fixed: `foo/bar://x` was taken as a URL; git reads it as a relative path.
+  - Fixed: an empty `repoCloneUrl` on `import` went to the original; it adopts the folder,
+    as the original's falsy check does.
+  - Added: the symlinked parent, `http` and `HTTP` templates, a normalized parent, a taken
+    folder and a relative parent for `setup`, empty URLs.
+  - Kept: the `workspaces` table and the https GitHub clone (above).
