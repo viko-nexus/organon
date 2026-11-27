@@ -17,6 +17,7 @@ const reading: ServerReading = {
 			type: "ext4",
 			sizeKb: 150 * 1024 * 1024,
 			usedKb: 0,
+			availableKb: 150 * 1024 * 1024,
 			percent: 0,
 		},
 		{
@@ -24,6 +25,7 @@ const reading: ServerReading = {
 			type: "xfs",
 			sizeKb: 50 * 1024 * 1024,
 			usedKb: 0,
+			availableKb: 50 * 1024 * 1024,
 			percent: 0,
 		},
 	],
@@ -47,6 +49,7 @@ describe("serverSpec", () => {
 						type: "ext4",
 						sizeKb: 1.5 * 1024 ** 3,
 						usedKb: 0,
+						availableKb: 1.5 * 1024 ** 3,
 						percent: 0,
 					},
 				],
