@@ -34,6 +34,21 @@ describe("focusChatSession", () => {
 		expect(isChatSessionClosed(session.sessionId)).toBe(false);
 	});
 
+	it("reopens a chat on its agent config, such as 9Router", () => {
+		const store = newStore();
+		focusChatSession({
+			store,
+			session: { ...session, sessionId: "chat-9r", agentConfigId: "c-9router" },
+		});
+		const tab = store.getState().tabs[0];
+		const data = Object.values(tab?.panes ?? {})[0]?.data as ChatPaneData;
+		expect(data.agent).toEqual({
+			id: "claude",
+			sessionId: "native-1",
+			configId: "c-9router",
+		});
+	});
+
 	it("focuses an existing linked pane and clears closed and pending stop flags", () => {
 		const store = newStore();
 		const linked = newStore();

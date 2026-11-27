@@ -103,6 +103,7 @@ export async function buildChatAgentEnv(options: {
 		options.agentConfigId,
 		options.presetId,
 	);
+	const modelConfig = await gatewayModelConfig(overlay);
 	return withOrganonBinFirst({
 		...withoutReplacedKeys(
 			withoutAmbientKeys({
@@ -118,7 +119,50 @@ export async function buildChatAgentEnv(options: {
 			overlay,
 		),
 		...overlay,
+		...(modelConfig ? { CLAUDE_MODEL_CONFIG: modelConfig } : {}),
 	});
+}
+
+const GATEWAY_MODELS_TTL_MS = 10 * 60_000;
+const gatewayModels = new Map<string, { at: number; config: string }>();
+
+/**
+ * The models a gateway such as 9Router serves (`GET /v1/models`), as the
+ * `CLAUDE_MODEL_CONFIG` allowlist claude-agent-acp reads: a chat on it then
+ * offers the gateway's models, ids it does not know shown as they are,
+ * instead of Claude's own. `null` keeps Claude's list: no gateway, a config
+ * that sets the allowlist itself, or a gateway that does not answer.
+ */
+export async function gatewayModelConfig(
+	env: Record<string, string>,
+	fetchModels: typeof fetch = fetch,
+	now: () => number = Date.now,
+): Promise<string | null> {
+	const base = env.ANTHROPIC_BASE_URL?.replace(/\/+$/, "");
+	if (!base || env.CLAUDE_MODEL_CONFIG) return null;
+	const token = env.ANTHROPIC_AUTH_TOKEN || env.ANTHROPIC_API_KEY;
+	const key = `${base}\n${token ?? ""}`;
+	const cached = gatewayModels.get(key);
+	if (cached && now() - cached.at < GATEWAY_MODELS_TTL_MS) return cached.config;
+	try {
+		const response = await fetchModels(`${base}/v1/models`, {
+			headers: token ? { authorization: `Bearer ${token}` } : {},
+			signal: AbortSignal.timeout(3_000),
+		});
+		if (!response.ok) return null;
+		const body = (await response.json()) as { data?: unknown };
+		const ids = Array.isArray(body.data)
+			? body.data.flatMap((model: { id?: unknown }) =>
+					typeof model?.id === "string" && model.id ? [model.id] : [],
+				)
+			: [];
+		if (ids.length === 0) return null;
+		const config = JSON.stringify({ availableModels: ids });
+		gatewayModels.set(key, { at: now(), config });
+		return config;
+	} catch {
+		return null;
+	}
 }
 
 /**

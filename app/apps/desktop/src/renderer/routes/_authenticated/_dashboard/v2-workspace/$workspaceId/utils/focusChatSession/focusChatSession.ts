@@ -8,6 +8,8 @@ export interface ChatSessionTarget {
 	sessionId: string | null;
 	presetId: string;
 	harnessSessionId?: string;
+	/** The agent config the chat ran on, such as 9Router. */
+	agentConfigId?: string;
 	terminalId?: string;
 	title?: string;
 }
@@ -69,6 +71,9 @@ export function addChatTab({
 						id: session.presetId,
 						...(session.harnessSessionId
 							? { sessionId: session.harnessSessionId }
+							: {}),
+						...(session.agentConfigId
+							? { configId: session.agentConfigId }
 							: {}),
 					},
 					...(session.title ? { chatTitle: session.title } : {}),
