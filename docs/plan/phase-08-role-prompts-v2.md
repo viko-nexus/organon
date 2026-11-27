@@ -1,6 +1,6 @@
-# Role prompts, version 2 (draft)
+# Role prompts, version 2
 
-Drafted 2026-11-24 for the owner's review. Item 9 of [phase-10-openbot-ideas.md](phase-10-openbot-ideas.md) chose to
+Drafted 2026-11-24 for the owner's review; approved 2026-11-27 (D-79). Item 9 of [phase-10-openbot-ideas.md](phase-10-openbot-ideas.md) chose to
 write our own role prompts on one structure (D-61), instead of copying OpenBot's.
 
 ## What exists today
@@ -47,9 +47,9 @@ Every role prompt has these parts, in this order:
 - [x] Draft of the five prompts on one structure (2026-11-24,
       [#116](https://github.com/viko-nexus/organon/pull/116)).
 - [x] Saving-tokens rules added to every role (2026-11-25).
-- [ ] The owner reviews the drafts.
-- [ ] Replace each `persona` in `role-defaults.ts`, with a test that every persona has the ten
-      parts. Ship it with the next install, after the Milestone A trial.
+- [x] The owner reviews the drafts: approved 2026-11-27 (D-79).
+- [x] Replace each `persona` in `role-defaults.ts`, with a test that every persona has the ten
+      parts (2026-11-27, [#167](https://github.com/viko-nexus/organon/pull/167)).
 - [ ] Update each installed role: Organon never overwrites a role file the owner changed, so each
       is updated with Settings › Agent commands › Claude › the role › **Reset to default**, one role
       at a time.

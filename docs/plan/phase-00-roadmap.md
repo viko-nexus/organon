@@ -21,8 +21,8 @@ Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (M
 - [x] 06 · [QA findings 2026-11-22](phase-06-qa-findings-2026-11-22.md) (fixed in
       [#74](https://github.com/viko-nexus/organon/pull/74)–[#81](https://github.com/viko-nexus/organon/pull/81); F-14 fixed 2026-11-26).
 - [x] 07 · [Resource guard](phase-07-resource-guard.md) (built 2026-11-22, [#77](https://github.com/viko-nexus/organon/pull/77), D-47).
-- [ ] 08 · [Role prompts, version 2](phase-08-role-prompts-v2.md) (draft, waiting for the owner's
-      review).
+- [ ] 08 · [Role prompts, version 2](phase-08-role-prompts-v2.md) (approved 2026-11-27, D-79; each
+      installed role still to be reset to default).
 - [ ] 09 · [Token methodology](phase-09-token-methodology.md) (measuring and the new-chat hint
       merged; installed after the trial).
 - [ ] 10 · [OpenBot ideas](phase-10-openbot-ideas.md) (agreed 2026-11-24; stages A, B and C not
@@ -31,7 +31,7 @@ Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (M
 - [x] 12 · [Plain folders with files and chat](phase-12-plain-folder-workspaces.md) (done
       2026-11-26, [#144](https://github.com/viko-nexus/organon/pull/144)–[#148](https://github.com/viko-nexus/organon/pull/148); design in [D-77](../product/decisions.md)).
 - [ ] 13 · [Rust host: finish the port and retire the Node host-service](phase-13-rust-host-cleanup.md)
-      (approved 2026-11-26, D-78; wave 3 survey done).
+      (approved 2026-11-26, D-78; wave 3 up to 3e second part merged, #151–#161).
 
 ## Phase 0 · Repository (done 2026-11-17)
 

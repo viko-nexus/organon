@@ -117,6 +117,8 @@ import {
 } from "./windows/main";
 
 console.log("[main] Local database ready:", !!localDb);
+
+const UNRELEASED_VERSION = "0.0.0";
 const IS_DEV = process.env.NODE_ENV === "development";
 
 void applyShellEnvToProcess().catch((error) => {
@@ -529,9 +531,13 @@ if (!gotTheLock) {
 		// (plans/20260826-i18n-strategy.md). Menus are built later in
 		// initAppServices/initTray, so a plain activate is enough here.
 		await initI18nAsync(resolveAppLocale(getLanguageSetting()));
-		if (getAppDisplayName() !== app.name) {
-			app.setAboutPanelOptions({ applicationName: getAppDisplayName() });
-		}
+		// Not released yet (phase 10, item 2): About reads 0.0.0. The packages keep
+		// their version, which the host compatibility checks compare.
+		app.setAboutPanelOptions({
+			applicationName: getAppDisplayName(),
+			applicationVersion: UNRELEASED_VERSION,
+			version: UNRELEASED_VERSION,
+		});
 		registerWithMacOSNotificationCenter();
 		requestAppleEventsAccess();
 		requestLocalNetworkAccess();
