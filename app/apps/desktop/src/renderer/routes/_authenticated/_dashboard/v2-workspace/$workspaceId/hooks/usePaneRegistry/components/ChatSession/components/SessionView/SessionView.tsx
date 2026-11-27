@@ -188,6 +188,7 @@ export function SessionView({
 	/** The transcript goes with the switch: the next agent cannot load this session. */
 	agentSwitch?: {
 		currentPresetId: string;
+		via?: string;
 		agents: AgentChoice[];
 		onSwitch: (
 			presetId: string,
@@ -394,6 +395,7 @@ export function SessionView({
 		() =>
 			agentSwitch && {
 				currentPresetId: agentSwitch.currentPresetId,
+				via: agentSwitch.via,
 				agents: agentSwitch.agents,
 				onSwitch: (presetId, model) =>
 					agentSwitch.onSwitch(
