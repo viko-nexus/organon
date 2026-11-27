@@ -90,7 +90,7 @@ pub(super) fn or_number(a: &Value, b: &Value) -> Value {
 }
 
 /// The one string input zod reads as `z.string().uuid()`; anything else is the original's.
-fn uuid_input(call: &Call, key: &str) -> Option<String> {
+pub(super) fn uuid_input(call: &Call, key: &str) -> Option<String> {
     let input = super::input::plain(call).ok()??;
     let id = input.get(key)?.as_str()?;
     is_uuid(id).then(|| id.to_owned())
@@ -422,7 +422,7 @@ async fn git_toplevel(path: &str) -> Result<Option<String>, ()> {
 /// Whether `path` or a folder above it has a `.git` entry: git failing there is not the
 /// "not a repository" the original reads as `needsGitInit` (an unreadable repository answers
 /// `FORBIDDEN` there).
-fn git_entry_above(path: &str) -> bool {
+pub(super) fn git_entry_above(path: &str) -> bool {
     let mut dir = std::path::PathBuf::from(path);
     loop {
         if std::fs::symlink_metadata(dir.join(".git")).is_ok() {

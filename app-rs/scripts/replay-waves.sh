@@ -9,7 +9,7 @@
 # (default: every cases/*.calls.jsonl), KEEP=1 leaves both hosts running. Nothing outside
 # <scratch-dir> is written except cases/*.cases.jsonl, which git ignores.
 set -uo pipefail
-S=$(mkdir -p "$1" && cd "$1" && pwd)
+S=$(mkdir -p "$1" && cd "$1" && pwd -P)
 R=$(cd "$(dirname "$0")/.." && pwd)
 BIN=${BIN:-$R/target/debug/organon-next-host}
 for port in 48941 48942; do
@@ -23,6 +23,9 @@ source "$S/recording.env"
 export ORGANIZATION_ID=face9a1a-5559-491f-92bf-21e41cc4a5d5 ORGANON_NEXT_UPSTREAM=http://127.0.0.1:48941
 # Both hosts write git's askpass scripts to the temporary folder: keep them in the scratch one.
 mkdir -p "$S/tmp"; export TMPDIR=$S/tmp
+# A project's first commit runs git with each host's own environment, not the login shell's:
+# the same dates make it the same commit on both.
+export GIT_AUTHOR_DATE=$FIXED_GIT_DATE GIT_COMMITTER_DATE=$FIXED_GIT_DATE
 "$R/scripts/run-original-host.sh" "$S" 48941 > "$S/original.log" 2>&1 &
 ORIGINAL=$!
 # The same home and app folders as the original (run-original-host.sh). Both hosts' git takes

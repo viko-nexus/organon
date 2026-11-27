@@ -74,7 +74,7 @@ pub(super) enum Failure {
 
 /// `PERMISSION_MESSAGE_PATTERN` (runtime/path-state): `/operation not permitted|: permission
 /// denied(?! \()/i`.
-fn says_permission_denied(text: &str) -> bool {
+pub(super) fn says_permission_denied(text: &str) -> bool {
     let lower = text.to_ascii_lowercase();
     lower.contains("operation not permitted")
         || lower
