@@ -1483,7 +1483,7 @@ Read at [`da89bac2d`](https://github.com/viko-nexus/organon/tree/da89bac2d4f0722
 
 ### 3e, first part: projects from a folder
 
-Merged in [#PR](https://github.com/viko-nexus/organon/pull/PR).
+Merged in [#160](https://github.com/viko-nexus/organon/pull/160).
 
 - **Ported** ([project_create.rs](../../app-rs/crates/host/src/procedures/project_create.rs)):
   - [`project.create`](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project/project.ts#L613) in three modes:
