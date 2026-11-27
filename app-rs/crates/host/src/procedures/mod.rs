@@ -12,6 +12,7 @@ mod external_worktrees;
 mod filesystem;
 mod fs_write;
 mod git;
+mod git_remote;
 mod git_write;
 mod input;
 mod project;
@@ -153,7 +154,7 @@ impl Ctx {
 
 /// `os.tmpdir()` on POSIX: `TMPDIR`, `TMP` or `TEMP`, the first one set and not empty, else
 /// `/tmp`, with one trailing slash dropped.
-fn tmpdir(get: &impl Fn(&str) -> Option<String>) -> String {
+pub(crate) fn tmpdir(get: &impl Fn(&str) -> Option<String>) -> String {
     let dir = ["TMPDIR", "TMP", "TEMP"]
         .iter()
         .find_map(|key| get(key).filter(|v| !v.is_empty()))
@@ -280,6 +281,8 @@ pub fn is_mutation(path: &str) -> bool {
             | "git.discardAllStaged"
             | "git.setBaseBranch"
             | "git.commit"
+            | "git.fetchBranches"
+            | "git.push"
             | "project.update"
             | "project.setIcon"
             | "project.setColor"
@@ -403,6 +406,16 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(git_write::commit(ctx, call)),
+        }),
+        "git.fetchBranches" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(git_remote::fetch_branches(ctx, call)),
+        }),
+        "git.push" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(git_remote::push(ctx, call)),
         }),
         "git.setBaseBranch" if with_db => Some(Procedure {
             protected: true,

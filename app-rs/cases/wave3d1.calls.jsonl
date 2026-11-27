@@ -1,0 +1,24 @@
+{"path": "git.push", "input": {"json": {"workspaceId": "${W3D}01"}}}
+{"path": "git.push", "input": {"json": {"workspaceId": "${W3D}02"}}}
+{"path": "git.push", "input": {"json": {"workspaceId": "${W3D}03"}}}
+{"path": "git.push", "input": {"json": {"workspaceId": "${W3D}04"}}}
+{"path": "git.push", "input": {"json": {"workspaceId": "${W3D}05"}}}
+{"path": "git.push", "input": {"json": {"workspaceId": "${W3D}06"}}}
+{"path": "git.push", "input": {"json": {"workspaceId": "${W3D}07"}}}
+{"path": "git.push", "input": {"json": {"workspaceId": "${W3C}03"}}}
+{"path": "git.push", "input": {"json": {"workspaceId": "00000000-0000-4000-8000-000000000000"}}}
+{"path": "git.push", "input": {"json": {}}}
+{"path": "git.fetchBranches", "input": {"json": {"workspaceId": "${W3D}08", "branches": ["late"]}}}
+{"path": "git.fetchBranches", "input": {"json": {"workspaceId": "${W3D}08", "branches": ["main", "late"], "missingOnly": true}}}
+{"path": "git.fetchBranches", "input": {"json": {"workspaceId": "${W3D}08", "branches": ["main"], "missingOnly": true}}}
+{"path": "git.fetchBranches", "input": {"json": {"workspaceId": "${W3D}08", "branches": []}}}
+{"path": "git.fetchBranches", "input": {"json": {"workspaceId": "${W3D}08", "branches": ["nope"]}}}
+{"path": "git.fetchBranches", "input": {"json": {"workspaceId": "${W3D}06", "branches": ["main"]}}}
+{"path": "git.fetchBranches", "input": {"json": {"workspaceId": "${W3D}07", "branches": ["main"], "missingOnly": true}}}
+{"path": "git.fetchBranches", "input": {"json": {"workspaceId": "${W3D}08", "branches": ["--upload-pack=x"]}}}
+{"path": "git.fetchBranches", "input": {"json": {"workspaceId": "${W3D}08", "branches": [""]}}}
+{"path": "git.fetchBranches", "input": {"json": {"workspaceId": "${W3D}08", "branches": ["late"], "missingOnly": "yes"}}}
+{"path": "git.fetchBranches", "input": {"json": {"workspaceId": "${W3D}08"}}}
+{"path": "git.fetchBranches", "input": {"json": {"workspaceId": "${W3C}03", "branches": ["main"]}}}
+{"path": "git.push", "auth": false, "input": {"json": {"workspaceId": "${W3D}01"}}}
+{"path": "git.fetchBranches", "auth": false, "input": {"json": {"workspaceId": "${W3D}08", "branches": ["late"]}}}

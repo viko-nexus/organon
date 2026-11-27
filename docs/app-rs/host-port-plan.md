@@ -1297,3 +1297,88 @@ Merged in [#157](https://github.com/viko-nexus/organon/pull/157).
     previous `HEAD`. Fixing it changes both hosts.
   - Kept: when the host-worker bundle is missing, the original runs the task inline, adds
     ` (inline)` to the timeout text and lets git run on. Released builds carry the bundle.
+
+### 3d, first part: git's environment, push and fetch
+
+Merged in [#158](https://github.com/viko-nexus/organon/pull/158).
+
+- **git's environment** ([git_env.rs](../../app-rs/crates/host/src/git_env.rs)): every git
+  write in the Rust host, wave 3c's included, now runs with the environment host-service gives
+  git (`createGitEnvResolver` with `LocalGitCredentialProvider`):
+  - the user's login shell's environment (`getToolEnvironment`): an interactive login shell
+    started from the same minimal environment in `HOME`, read between the same delimiters,
+    kept 60 seconds; this process's environment with the macOS `PATH` repaired when it fails;
+  - `GIT_TERMINAL_PROMPT=0`, `GIT_OPTIONAL_LOCKS=0`, `LC_ALL=C`;
+  - for an https `origin`, `GIT_ASKPASS` with the host's token: this process's `GH_TOKEN`
+    or `GITHUB_TOKEN` for github.com, then `git credential fill`, then `gh auth token` for
+    github.com; a token kept 5 minutes, a failed lookup not kept; the askpass script is the
+    same, created owner-only from the start;
+  - a repository's `origin` URL kept 5 minutes.
+  - Calls that miss the same entry at once share one lookup, as the original's in-flight
+    promises do; a slow lookup for one repository or host never holds up another's.
+  - git itself: `command_with_env` (`gitLaunch(env)`) uses the direct developer-tools git only
+    when the environment holds the same values the shim reads (`PATH`, `DEVELOPER_DIR`,
+    `SDKROOT` and the rest) as the environment the direct git was found for; otherwise plain
+    `git`, and the shim chooses for that environment. The host's three private values are
+    still removed from every git and credential lookup.
+- **Deliberate differences:**
+  - A snapshot past its 60 seconds is answered while a new one is read in the background, and
+    kept when that read fails. host-service's status polls keep its own cache warm; this host's
+    writes alone would pay a login shell (about 0.5 s with the owner's shell files) on the first
+    write after each idle minute.
+  - The login shell is not started when the host has a controlling terminal (Organon started
+    from a terminal). host-service starts it with `setsid`; that needs unsafe code, which the
+    crate forbids, and an interactive shell in the host's session would stop on that terminal
+    or take it over. The host's own environment, which came from that terminal, is used.
+  - The account's shell is read with `id -P` (`os.userInfo().shell`).
+- **Ported** ([git_remote.rs](../../app-rs/crates/host/src/procedures/git_remote.rs)):
+  - `git.fetchBranches`: `gitFetchBranchesTask`, the branches `git switch` already resolves
+    skipped when `missingOnly`, `git fetch origin <branches>`; the status mark when something
+    was fetched.
+  - `git.push`: `gitPushTask`'s choice of target: a plain `git push` when the upstream has the
+    branch's name, the linked pull request's head when the upstream names it, otherwise
+    `push --set-upstream <remote> HEAD:refs/heads/<branch>` to the configured remote, `origin`
+    or the first one; `BAD_REQUEST` for a detached `HEAD` or no remote.
+  - A failed fetch or push is answered here, never handed on: it would reach the remote again,
+    and a push has run the `pre-push` hook and may have moved refs. The answer is the
+    original's: `rethrowEnvironmentalGitError`'s classes (a refused push is
+    `PRECONDITION_FAILED`, an environment failure carries `gitEnvironment` and its reason),
+    else simple-git's text as `INTERNAL_SERVER_ERROR` or `FORBIDDEN`; past 120 seconds the
+    pool's `[host-worker] Task "git/push" timed out after 120000ms`.
+  - Reading the refs for `missingOnly` failing goes to the original: nothing was fetched.
+- **The harness:** `prepare-recording.sh` builds a bare origin in the scratch folder and
+  clones of it. The https clone pushes to the bare origin through `pushInsteadOf`, its token
+  comes from a credential helper the scratch home's git config scopes to that host, and its
+  `pre-push` hook writes what it sees of git's environment into the worktree, so both hosts'
+  are compared: the pinned values, `HOME`, `SHELL`, `PATH`, the commit date from the login
+  shell, the askpass answers, and that the host's private values are absent.
+  `replay-waves.sh` points both hosts' `TMPDIR` into the scratch folder, where the askpass
+  scripts land, and no longer passes the commit dates to the front door: its git reads them
+  from the login shell now, as the original's does.
+- **Results:**
+  - [wave3d1.calls.jsonl](../../app-rs/cases/wave3d1.calls.jsonl) holds 24 calls: a push that
+    publishes a branch, a plain push, one a `pre-push` hook refuses, one the remote rejects,
+    a detached `HEAD`, no remote, the https push, fetches of a missing branch, of known ones,
+    of none, of one origin lacks, with no origin, and the refusals. 24 of 24 against both
+    hosts; 14 answered in Rust, 10 forwarded as designed.
+  - wave3c2 12 of 12 again, its commit hashes equal with the dates now from the front door's
+    login shell.
+  - Every wave, recorded fresh: 790 of 790 against the original and 790 of 790 against the
+    front door (22 waves). After the review fixes, waves 3c1, 3c2 and 3d1 again: 33, 12 and 24
+    of each, against both hosts.
+- **From the review** (one round):
+  - Fixed: without `setsid` an interactive login shell stops when the host has a controlling
+    terminal (above), and each git write then waited the 8 s limit, twice.
+  - Fixed: each cache had one lock held across its slow lookups, so a stalled
+    `git remote get-url` in one repository or an unanswered keychain prompt for one host held
+    up every git write; failed lookups also ran one after another. Each key now has its own
+    lookup, shared by the callers that arrive while it runs.
+  - Fixed: `command_with_env` used the direct git found for the host's environment whatever
+    the login shell set; it now checks the values the shim reads.
+  - Fixed: a repository folder that is gone is not kept as having no remote for 5 minutes;
+    `id -P` has a limit.
+  - Fixed: the first write after an idle minute paid a login shell (the snapshot is now read
+    again in the background, above).
+  - Kept: when a folder vanishes between the workspace check and git, the Rust host answers
+    simple-git's `NOT_FOUND`; the original, on a cold cache, throws while it resolves the
+    environment and answers `INTERNAL_SERVER_ERROR`. A race only.

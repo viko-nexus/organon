@@ -251,17 +251,65 @@ fn look_up(current: Option<Arc<DirectGit>>) {
 /// Values only this host and the desktop share: the host's secret, the cloud token and the
 /// browser bridge's secret. host-service runs git with its login shell's environment
 /// (`createGitEnvResolver`), not its own, so git and the hooks it runs never see them.
-const PRIVATE_ENV: [&str; 3] = ["HOST_SERVICE_SECRET", "AUTH_TOKEN", "BROWSER_BRIDGE_SECRET"];
+pub(crate) const PRIVATE_ENV: [&str; 3] =
+    ["HOST_SERVICE_SECRET", "AUTH_TOKEN", "BROWSER_BRIDGE_SECRET"];
 
 pub fn command() -> tokio::process::Command {
-    let mut command = unconfigured();
+    let mut command = match direct() {
+        Some(direct) => {
+            let mut command = tokio::process::Command::new(&direct.binary);
+            command.envs(&direct.extra_env);
+            command
+        }
+        // Tools removed while the host runs: let the shim report it.
+        None => tokio::process::Command::new("git"),
+    };
     for key in PRIVATE_ENV {
         command.env_remove(key);
     }
     command
 }
 
-fn unconfigured() -> tokio::process::Command {
+/// What the shim's choice of git and its variables depend on (`KEY_VARIABLES`, git-binary.ts).
+const KEY_VARIABLES: [&str; 10] = [
+    "PATH",
+    "DEVELOPER_DIR",
+    "TOOLCHAINS",
+    "SDKROOT",
+    "CPATH",
+    "LIBRARY_PATH",
+    "MANPATH",
+    "xcrun_log",
+    "xcrun_nocache",
+    "xcrun_verbose",
+];
+
+/// git with `env` as its whole environment, as simple-git runs it (`gitLaunch(env)`). The
+/// direct git was found for this process's environment, so it is used only when `env` holds
+/// the same values for everything the shim reads; otherwise plain `git`, found on `env`'s
+/// `PATH`, lets the shim choose for `env` itself.
+pub fn command_with_env(env: &BTreeMap<String, String>) -> tokio::process::Command {
+    let same_tools = KEY_VARIABLES
+        .iter()
+        .all(|key| env.get(*key).map(OsString::from) == std::env::var_os(key));
+    let direct = direct().filter(|_| same_tools);
+    let mut command = match &direct {
+        Some(direct) => tokio::process::Command::new(&direct.binary),
+        None => tokio::process::Command::new("git"),
+    };
+    command.env_clear().envs(env);
+    if let Some(direct) = direct {
+        command.envs(&direct.extra_env);
+    }
+    for key in PRIVATE_ENV {
+        command.env_remove(key);
+    }
+    command
+}
+
+/// The direct git while it is still there; starts a lookup when there is no answer yet or it
+/// is due a recheck.
+fn direct() -> Option<Arc<DirectGit>> {
     let slot = STATE
         .direct
         .read()
@@ -279,15 +327,7 @@ fn unconfigured() -> tokio::process::Command {
             direct
         }
     };
-    match direct.filter(|d| RealSystem.is_executable(&d.binary)) {
-        Some(direct) => {
-            let mut command = tokio::process::Command::new(&direct.binary);
-            command.envs(&direct.extra_env);
-            command
-        }
-        // Tools removed while the host runs: let the shim report it.
-        None => tokio::process::Command::new("git"),
-    }
+    direct.filter(|d| RealSystem.is_executable(&d.binary))
 }
 
 #[cfg(test)]

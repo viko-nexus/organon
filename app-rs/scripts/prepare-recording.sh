@@ -281,6 +281,68 @@ insert into workspaces (id, project_id, worktree_path, branch, name, type, creat
   ('${W3C}03', '${P3B}01', '$C3/plain', null, 'plain folder', 'worktree', 1789000000012, null),
   ('${W3C}04', '${P3B}01', '$C3/hooks', 'main', 'hooks', 'worktree', 1789000000013, null);
 SQL
+# Wave 3d, first part: pushes and fetches against a bare origin in the scratch folder. A push
+# that publishes a branch, a plain push, one a pre-push hook refuses, one the remote rejects
+# (not a fast-forward), a detached HEAD, a repository with no remote, and one whose origin is
+# an https URL: its pushes go to the bare origin (pushInsteadOf), its credential comes from a
+# helper the scratch home's git config scopes to that host, and its pre-push hook writes what
+# it sees of git's environment into the worktree, so both hosts' are compared. A branch made
+# on the origin after the clones is there to fetch.
+D3="$S/g3d"
+W3D=3d000000-0000-4000-8000-0000000000
+DEMO_URL=https://git.example.test/acme/demo.git
+rm -rf "$D3"; mkdir -p "$D3"
+git init -q --bare -b main "$D3/origin.git"
+fixgit init -q -b main "$D3/seed"
+( cd "$D3/seed"
+  printf 'base\n' > base.txt; fixgit add -A && fixgit commit -qm base
+  printf 'second\n' > second.txt; fixgit add -A && fixgit commit -qm second
+  git push -q "$D3/origin.git" main )
+rm -rf "$D3/seed"
+for r in publish tracked refused rejected detached https fetcher; do
+  fixgit clone -q "$D3/origin.git" "$D3/$r" >/dev/null 2>&1
+  git -C "$D3/$r" config user.name Fixture; git -C "$D3/$r" config user.email fixture@example.com
+done
+( cd "$D3/publish"; git checkout -q -b ws-branch origin/main
+  printf 'ws\n' > ws.txt; fixgit add -A && fixgit commit -qm ws )
+( cd "$D3/tracked"; printf 'more\n' > more.txt; fixgit add -A && fixgit commit -qm more )
+( cd "$D3/refused"; printf 'x\n' > x.txt; fixgit add -A && fixgit commit -qm x
+  printf '#!/bin/sh\necho "pre-push: refused" >&2\nexit 1\n' > .git/hooks/pre-push; chmod +x .git/hooks/pre-push )
+( cd "$D3/rejected"; git reset -q --hard HEAD~1
+  printf 'other\n' > other.txt; fixgit add -A && fixgit commit -qm diverge )
+git -C "$D3/detached" checkout -q --detach
+fixgit init -q -b main "$D3/no-remote"
+( cd "$D3/no-remote"; printf 'n\n' > n.txt; fixgit add -A && fixgit commit -qm n )
+( cd "$D3/https"; git remote set-url origin "$DEMO_URL"
+  git config "url.$D3/origin.git.pushInsteadOf" "$DEMO_URL"
+  printf 'h\n' > h.txt; fixgit add -A && fixgit commit -qm h
+  cat > .git/hooks/pre-push <<'HOOK'
+#!/bin/sh
+{
+  for k in GIT_TERMINAL_PROMPT GIT_OPTIONAL_LOCKS LC_ALL HOME SHELL PATH GIT_AUTHOR_DATE; do
+    printf '%s=%s\n' "$k" "$(printenv "$k")"
+  done
+  for k in HOST_SERVICE_SECRET AUTH_TOKEN BROWSER_BRIDGE_SECRET; do
+    if [ -n "$(printenv "$k")" ]; then echo "$k is set"; else echo "$k is not set"; fi
+  done
+  echo "askpass username: $("$GIT_ASKPASS" 'Username for x')"
+  echo "askpass password: $("$GIT_ASKPASS" 'Password for x')"
+} > hook-env.txt
+HOOK
+  chmod +x .git/hooks/pre-push )
+git -C "$D3/origin.git" branch late main
+printf '[credential "https://git.example.test"]\n\thelper = "!f() { echo username=fixture; echo password=fixture-token; }; f"\n' > "$S/home/.gitconfig"
+sqlite3 "$S/data/host.db" <<SQL
+insert into workspaces (id, project_id, worktree_path, branch, name, type, created_at, archived_at) values
+  ('${W3D}01', '${P3B}01', '$D3/publish', 'ws-branch', 'publish', 'worktree', 1789000000020, null),
+  ('${W3D}02', '${P3B}01', '$D3/tracked', 'main', 'tracked', 'worktree', 1789000000021, null),
+  ('${W3D}03', '${P3B}01', '$D3/refused', 'main', 'refused', 'worktree', 1789000000022, null),
+  ('${W3D}04', '${P3B}01', '$D3/rejected', 'main', 'rejected', 'worktree', 1789000000023, null),
+  ('${W3D}05', '${P3B}01', '$D3/detached', null, 'detached', 'worktree', 1789000000024, null),
+  ('${W3D}06', '${P3B}01', '$D3/no-remote', 'main', 'no remote', 'worktree', 1789000000025, null),
+  ('${W3D}07', '${P3B}01', '$D3/https', 'main', 'https', 'worktree', 1789000000026, null),
+  ('${W3D}08', '${P3B}01', '$D3/fetcher', 'main', 'fetcher', 'worktree', 1789000000027, null);
+SQL
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.
 # One thread keeps it stable; both hosts read this file, so they still run rg the same way.
 printf -- '--threads=1\n' > "$S/ripgreprc"
@@ -289,6 +351,7 @@ cat <<ENV
 $GIT_ENV
 export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID PROJECT_ID=$PROJECT_ID P3A=$P3A P3B=$P3B P3A_DIR=$P
 export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F G3C=$C3 W3C=$W3C FIXED_GIT_DATE=$FIXED_GIT_DATE
+export G3D=$D3 W3D=$W3D
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
 export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home CONFIG_FIXTURE=$K
 export WRITE_WORKSPACE_ID=$WRITE_WORKSPACE_ID WRITE_FIXTURE=$W WRITE_OUTSIDE=$O A_REVISION=$A_REVISION
