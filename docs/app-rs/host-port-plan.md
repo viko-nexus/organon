@@ -1469,3 +1469,99 @@ Merged in [#159](https://github.com/viko-nexus/organon/pull/159).
   - Kept: the order "cancel, then git" was already shown: with the cancel refused, `HEAD` and
     the branches are as they were.
   - Kept as the original has them: the `renameBranch` schema and the naming gap (above).
+
+### 3e: the parts
+
+Read at [`da89bac2d`](https://github.com/viko-nexus/organon/tree/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project).
+
+| Part | Procedures | Why apart |
+|---|---|---|
+| 3e, first part | `project.create` (`empty`, `folder`, `importLocal`), `project.initializeGit` | local folders and git only |
+| 3e, second part | `project.create` (`clone`, `template`), `project.setup` | they reach a remote, with git's credentials |
+| 3e, third part | `project.restore`, `project.purge`, `workspaceCreation.adopt` | they bring workspaces back or remove worktrees |
+| after wave 4 | `project.remove` | [softDeleteProject](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/projects/project-deletion.ts#L49) runs each workspace's teardown script and stops its terminals ([stopWorkspace](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/projects/project-deletion.ts#L96)), which wave 4 moves |
+
+### 3e, first part: projects from a folder
+
+Merged in [#PR](https://github.com/viko-nexus/organon/pull/PR).
+
+- **Ported** ([project_create.rs](../../app-rs/crates/host/src/procedures/project_create.rs)):
+  - [`project.create`](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project/project.ts#L613) in three modes:
+    - `empty` ([createFromEmpty](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project/handlers.ts#L217)): the name made a
+      folder name (`dirNameForEmpty`); the parent made when missing and the new folder
+      claimed alone, so a folder already there is never taken; then `git init
+      --initial-branch=main` (plain `git init` when that fails) and the empty first commit
+      with no hooks and no signing ([scaffoldCommitArgs](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project/utils/resolve-repo.ts#L180)),
+      or with `initGit: false` the folder alone, by its real path;
+    - `folder` ([createFromFolder](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project/handlers.ts#L150)): a repository
+      adopted ([adoptLocalRepo](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project/utils/resolve-repo.ts#L348): its top
+      folder, the empty first commit on an unborn branch, the GitHub remote, `origin` first),
+      any other folder kept as it is;
+    - `importLocal`: a repository adopted, or with `initIfNeeded` a folder made one in place
+      ([initLocalRepoInPlace](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project/utils/resolve-repo.ts#L372)).
+    - Then the row `persistLocalProject` inserts and `project:changed` over the bridge. For a
+      folder or an import, a live project that has the folder already is answered as it is,
+      with `created: false` and no event ([persistExistingFolder](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project/handlers.ts#L187)).
+  - [`project.initializeGit`](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project/handlers.ts#L262): `git init` in place
+    or the repository adopted, then the checked-out branch (read with git's resolved
+    environment, `ctx.git`) given to the live local workspaces with no branch, oldest first,
+    with `branchChosen` and `workspace:changed` for each, as `updateLocalWorkspace` sends
+    them.
+  - git runs with this process's environment, as `createUserSimpleGit(path)` without an
+    `env` runs it.
+- **Only the way through is answered in Rust.** Every refusal (a name with no folder name, a
+  relative or missing path, a path inside `.git`, a folder already there, a project not set up
+  or inside another repository, a detached `HEAD`, a failed git step or row write) goes to the
+  original, which gives its own answer. Each comes before any write, or after a write the
+  original's own run repeats to the same end:
+  - a folder claimed for an empty project is removed first;
+  - `git init` in place and the empty first commit are what the original finds done: it adopts
+    the repository, and on an unborn branch commits again, with the same failure if it fails.
+  - `clone` and `template` go to the original (second part).
+- **Kept:** a folder whose project is deleted goes to the original, which restores the project
+  and its workspaces (third part).
+- **The harness:**
+  - `prepare-recording.sh` builds `g3e`: a folder for new projects, a plain folder, a
+    repository with a GitHub `origin` and another remote, an unborn one, a folder inside a
+    repository, folders a live and a deleted project have, and projects for
+    `initializeGit`: a plain folder with local workspaces (two with no branch, one with a
+    branch, an archived one, a worktree), a repository, a folder inside a repository, a folder
+    that is gone, a deleted project.
+  - A project's first commit runs with each host's own environment, not the login shell's, so
+    `replay-waves.sh` now gives both hosts the fixed commit dates, and the scratch home's git
+    config names an author: the commit is the same on both. git writes that use the login
+    shell still read the dates from it.
+  - Repositories under `noident` get an empty author name through an `includeIf`, so their
+    first commit fails: those calls show the original answering, and leaving, what it would
+    have after Rust's own try (no folder for an empty project, an unborn repository after an
+    import or `initializeGit` in place). A symlinked parent shows the joined path a new
+    repository keeps and the real path a plain folder keeps.
+  - The scratch folder is named by its real path (`pwd -P`), as git and the folder mode name
+    it.
+- **Results:**
+  - [wave3e1.calls.jsonl](../../app-rs/cases/wave3e1.calls.jsonl) holds 41 calls: empty projects
+    with and without git, under missing parents, a non-normalized and a symlinked parent; the
+    refusals (no folder name, a folder already there, a parent that is a file, bad input);
+    folders as they are (plain, a repository with remotes, unborn, inside a repository, one a
+    live or a deleted project has, a file, a missing path, a relative one, one inside `.git`);
+    imports (with and without `initIfNeeded`, relative); a clone (forwarded); `initializeGit`
+    on each kind of project; the three with no author; and the refusals. 41 of 41 against both
+    hosts; 17 answered in Rust, 24 forwarded as designed.
+  - Every wave, recorded fresh before the review fixes: 818 of 818 against the original and 818
+    of 818 against the front door (wave0 to wave3d2). After the review fixes: wave3e1 41 of 41,
+    and waves 3c2 and 3d1 (which read the scratch home's git config and the commit dates) 12
+    and 24 of each, against both hosts.
+  - Tests: 177 in the crate's library.
+- **From the review** (one round):
+  - Fixed: `Bridge::publish` sent every message in one request, and the bridge takes at most
+    100; `initializeGit` on a project with more than 50 local workspaces with no branch would
+    have lost their events. It now sends them in batches of 100.
+  - Fixed: an `importLocal` with a relative path was read against this process's working
+    folder; it goes to the original now, as the other modes' relative paths do.
+  - Added: the calls with no author (the paths that write, then forward), the symlinked parent,
+    the relative import; the scratch folder by its real path.
+  - Checked: the `workspace:changed` events carry each workspace's new branch, the older one
+    first, which is what shows the workspace writes while the table is not compared.
+  - Kept: a forwarded create and a Rust create of the same folder at the same moment can both
+    insert a row (the original checks and inserts in two statements, and `repo_path` is not
+    unique). Not new.

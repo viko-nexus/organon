@@ -1,0 +1,41 @@
+{"path": "project.create", "input": {"json": {"name": "My App!", "mode": {"kind": "empty", "parentDir": "${G3E}/new"}}}}
+{"path": "project.create", "input": {"json": {"name": "plain one", "mode": {"kind": "empty", "parentDir": "${G3E}/new", "initGit": false}}}}
+{"path": "project.create", "input": {"json": {"name": "deep", "mode": {"kind": "empty", "parentDir": "${G3E}/new/a/b"}}}}
+{"path": "project.create", "input": {"json": {"name": "!!!", "mode": {"kind": "empty", "parentDir": "${G3E}/new"}}}}
+{"path": "project.create", "input": {"json": {"name": "repo", "mode": {"kind": "empty", "parentDir": "${G3E}"}}}}
+{"path": "project.create", "input": {"json": {"name": "x", "mode": {"kind": "empty", "parentDir": "${G3E}/a-file"}}}}
+{"path": "project.create", "input": {"json": {"name": "normalized", "mode": {"kind": "empty", "parentDir": "${G3E}/new/../new/./sub/"}}}}
+{"path": "project.create", "input": {"json": {"name": "", "mode": {"kind": "empty", "parentDir": "${G3E}/new"}}}}
+{"path": "project.create", "input": {"json": {"name": "x", "mode": {"kind": "empty", "parentDir": "${G3E}/new", "initGit": "yes"}}}}
+{"path": "project.create", "input": {"json": {"name": "folder plain", "mode": {"kind": "folder", "path": "${G3E}/plain"}}}}
+{"path": "project.create", "input": {"json": {"name": "folder repo", "mode": {"kind": "folder", "path": "${G3E}/repo"}}}}
+{"path": "project.create", "input": {"json": {"name": "folder unborn", "mode": {"kind": "folder", "path": "${G3E}/unborn"}}}}
+{"path": "project.create", "input": {"json": {"name": "folder nested/repo/sub", "mode": {"kind": "folder", "path": "${G3E}/nested/repo/sub"}}}}
+{"path": "project.create", "input": {"json": {"name": "folder live", "mode": {"kind": "folder", "path": "${G3E}/live"}}}}
+{"path": "project.create", "input": {"json": {"name": "folder deleted", "mode": {"kind": "folder", "path": "${G3E}/deleted"}}}}
+{"path": "project.create", "input": {"json": {"name": "folder a-file", "mode": {"kind": "folder", "path": "${G3E}/a-file"}}}}
+{"path": "project.create", "input": {"json": {"name": "folder missing", "mode": {"kind": "folder", "path": "${G3E}/missing"}}}}
+{"path": "project.create", "input": {"json": {"name": "folder repo/.git", "mode": {"kind": "folder", "path": "${G3E}/repo/.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "rel", "mode": {"kind": "folder", "path": "g3e/plain"}}}}
+{"path": "project.create", "input": {"json": {"name": "import repo", "mode": {"kind": "importLocal", "repoPath": "${G3E}/repo"}}}}
+{"path": "project.create", "input": {"json": {"name": "import import-plain", "mode": {"kind": "importLocal", "repoPath": "${G3E}/import-plain"}}}}
+{"path": "project.create", "input": {"json": {"name": "import import-plain", "mode": {"kind": "importLocal", "repoPath": "${G3E}/import-plain", "initIfNeeded": true}}}}
+{"path": "project.create", "input": {"json": {"name": "import unborn", "mode": {"kind": "importLocal", "repoPath": "${G3E}/unborn", "initIfNeeded": false}}}}
+{"path": "project.create", "input": {"json": {"name": "import nested/repo/sub", "mode": {"kind": "importLocal", "repoPath": "${G3E}/nested/repo/sub", "initIfNeeded": true}}}}
+{"path": "project.create", "input": {"json": {"name": "import live", "mode": {"kind": "importLocal", "repoPath": "${G3E}/live"}}}}
+{"path": "project.create", "input": {"json": {"name": "cl", "mode": {"kind": "clone", "parentDir": "${G3E}/new", "url": "${G3E}/repo"}}}}
+{"path": "project.initializeGit", "input": {"json": {"projectId": "${P3E}01"}}}
+{"path": "project.initializeGit", "input": {"json": {"projectId": "${P3E}02"}}}
+{"path": "project.initializeGit", "input": {"json": {"projectId": "${P3E}03"}}}
+{"path": "project.initializeGit", "input": {"json": {"projectId": "${P3E}04"}}}
+{"path": "project.initializeGit", "input": {"json": {"projectId": "${P3E}05"}}}
+{"path": "project.initializeGit", "input": {"json": {"projectId": "${P3E}99"}}}
+{"path": "project.initializeGit", "input": {"json": {"projectId": "not-a-uuid"}}}
+{"path": "project.create", "input": {"json": {"name": "no author", "mode": {"kind": "empty", "parentDir": "${G3E}/noident"}}}}
+{"path": "project.create", "input": {"json": {"name": "import in-place", "mode": {"kind": "importLocal", "repoPath": "${G3E}/noident/in-place", "initIfNeeded": true}}}}
+{"path": "project.initializeGit", "input": {"json": {"projectId": "${P3E}07"}}}
+{"path": "project.create", "input": {"json": {"name": "linked", "mode": {"kind": "empty", "parentDir": "${G3E}/link-new"}}}}
+{"path": "project.create", "input": {"json": {"name": "linked plain", "mode": {"kind": "empty", "parentDir": "${G3E}/link-new", "initGit": false}}}}
+{"path": "project.create", "input": {"json": {"name": "relative import", "mode": {"kind": "importLocal", "repoPath": "g3e/repo"}}}}
+{"path": "project.create", "auth": false, "input": {"json": {"name": "unauth", "mode": {"kind": "empty", "parentDir": "${G3E}/new"}}}}
+{"path": "project.initializeGit", "auth": false, "input": {"json": {"projectId": "${P3E}01"}}}

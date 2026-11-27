@@ -12,7 +12,7 @@
 # - writes a random secret, and marks the folder as a scratch folder for the write harness.
 # Nothing outside <scratch-dir> is written. Run run-original-host.sh next.
 set -euo pipefail
-S=$(mkdir -p "$1" && cd "$1" && pwd)
+S=$(mkdir -p "$1" && cd "$1" && pwd -P)
 LIVE=$(ls "$HOME"/.organon/host/*/host.db | head -1)
 mkdir -p "$S/data" "$S/home"
 rm -f "$S/data/host.db" "$S/data/host.db-wal" "$S/data/host.db-shm"
@@ -378,6 +378,46 @@ insert into workspaces (id, project_id, worktree_path, branch, name, type, creat
   ('${W3E}06', '${P3B}01', '$E3/rename', 'draft', 'rename', 'worktree', 1789000000035, null),
   ('${W3E}07', '${P3B}01', '$E3/solo', 'main', 'solo', 'worktree', 1789000000036, null);
 SQL
+# Wave 3e, first part: projects made from nothing, from a folder as it is, and by import, and
+# git started in a project opened as a plain folder. `new` holds what the empty mode makes,
+# `repo` has a GitHub `origin` and another remote, `unborn` has no commit, `nested/repo/sub`
+# is a folder inside a repository, `live` and `deleted` are folders a project has already.
+# The commits both hosts make here carry the fixed dates (replay-waves.sh) and this author.
+F3="$S/g3e"
+P3E=3e000000-0000-4000-8000-0000000000
+rm -rf "$F3"; mkdir -p "$F3/new" "$F3/plain" "$F3/import-plain" "$F3/init-plain" "$F3/live" "$F3/deleted" "$F3/init-inner/x"
+printf 'f\n' > "$F3/a-file"
+for d in plain import-plain init-plain; do printf '%s\n' "$d" > "$F3/$d/$d.txt"; done
+for r in repo nested/repo init-repo init-inner; do
+  fixgit init -q -b main "$F3/$r"
+  ( cd "$F3/$r"; printf 'r\n' > r.txt; fixgit add r.txt && fixgit commit -qm r )
+done
+mkdir -p "$F3/nested/repo/sub"
+git -C "$F3/repo" remote add upstream https://github.com/acme/up.git
+git -C "$F3/repo" remote add origin git@github.com:Acme/Demo.git
+git init -q -b main "$F3/unborn"
+# Repositories under `noident` have no author name, so their first commit fails: the
+# original then answers what it would have after Rust's own try.
+mkdir -p "$F3/noident/in-place" "$F3/noident/init-me"
+ln -s "$F3/new" "$F3/link-new"
+printf '[user]\n\tname = Fixture\n\temail = fixture@example.com\n[includeIf "gitdir:%s/noident/"]\n\tpath = %s/noident.gitconfig\n' "$F3" "$S/home" >> "$S/home/.gitconfig"
+printf '[user]\n\tname =\n' > "$S/home/noident.gitconfig"
+sqlite3 "$S/data/host.db" <<SQL
+insert into projects (id, repo_path, name, created_at, updated_at, deleted_at) values
+  ('${P3E}01', '$F3/init-plain', 'init plain', 1789000000040, 1789000000040, null),
+  ('${P3E}02', '$F3/init-repo', 'init repo', 1789000000041, 1789000000041, null),
+  ('${P3E}03', '$F3/init-inner/x', 'init inner', 1789000000042, 1789000000042, null),
+  ('${P3E}04', '$F3/gone', 'gone', 1789000000043, 1789000000043, null),
+  ('${P3E}05', '$F3/deleted', 'deleted', 1789000000044, 1789000000044, $DELETED_AT),
+  ('${P3E}06', '$F3/live', 'live', 1789000000045, 1789000000045, null),
+  ('${P3E}07', '$F3/noident/init-me', 'no author', 1789000000052, 1789000000052, null);
+insert into workspaces (id, project_id, worktree_path, branch, name, type, created_at, archived_at) values
+  ('${P3E}11', '${P3E}01', '$F3/init-plain', null, 'later', 'local', 1789000000047, null),
+  ('${P3E}12', '${P3E}01', '$F3/init-plain', null, 'earlier', 'local', 1789000000046, null),
+  ('${P3E}13', '${P3E}01', '$F3/init-plain', 'named', 'has a branch', 'local', 1789000000048, null),
+  ('${P3E}14', '${P3E}01', '$F3/init-plain-wt', null, 'worktree', 'worktree', 1789000000049, null),
+  ('${P3E}15', '${P3E}01', '$F3/init-plain', null, 'archived', 'local', 1789000000050, 1789000000051);
+SQL
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.
 # One thread keeps it stable; both hosts read this file, so they still run rg the same way.
 printf -- '--threads=1\n' > "$S/ripgreprc"
@@ -386,7 +426,7 @@ cat <<ENV
 $GIT_ENV
 export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID PROJECT_ID=$PROJECT_ID P3A=$P3A P3B=$P3B P3A_DIR=$P
 export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F G3C=$C3 W3C=$W3C FIXED_GIT_DATE=$FIXED_GIT_DATE
-export G3D=$D3 W3D=$W3D G3D2=$E3 W3E=$W3E
+export G3D=$D3 W3D=$W3D G3D2=$E3 W3E=$W3E G3E=$F3 P3E=$P3E
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
 export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home CONFIG_FIXTURE=$K
 export WRITE_WORKSPACE_ID=$WRITE_WORKSPACE_ID WRITE_FIXTURE=$W WRITE_OUTSIDE=$O A_REVISION=$A_REVISION
