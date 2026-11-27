@@ -66,6 +66,9 @@ pub enum Message {
 /// The original answers a bridge call from memory; a stuck one must not hold the procedure.
 const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
 
+/// The most messages the bridge takes in one request (`bodySchema`, front-door-bridge.ts).
+const MAX_MESSAGES: usize = 100;
+
 /// A naming job's commit renames the branch in the worker pool with a 10 second limit
 /// (`GIT_TASK_TIMEOUT_MS`, workspace-naming-job.ts); the wait for it gets that and more.
 pub const CANCEL_NAMING_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
@@ -97,7 +100,10 @@ impl Bridge {
     /// once more, since a lost event leaves the UI showing the old state; a refusal (4xx) is
     /// not, as it would be refused again.
     pub async fn publish(&self, messages: &[Message]) -> Result<()> {
-        self.send(messages, TIMEOUT, 2).await
+        for batch in messages.chunks(MAX_MESSAGES) {
+            self.send(batch, TIMEOUT, 2).await?;
+        }
+        Ok(())
     }
 
     /// One try, with `timeout`: for a message the original may take long to answer, where a
@@ -231,6 +237,25 @@ mod tests {
                 { "kind": "branchChosen", "workspaceId": "w1" },
             ]})
         );
+    }
+
+    #[tokio::test]
+    async fn many_messages_go_in_requests_the_bridge_takes() {
+        let (base, seen) = server(StatusCode::OK).await;
+        let bridge = Bridge::new(&base, "s".into(), reqwest::Client::new());
+        let messages: Vec<Message> = (0..250)
+            .map(|i| Message::GitStatus {
+                workspace_id: format!("w{i}"),
+            })
+            .collect();
+        bridge.publish(&messages).await.expect("published");
+        let sizes: Vec<usize> = seen
+            .lock()
+            .expect("seen")
+            .iter()
+            .map(|(_, body)| body["messages"].as_array().map_or(0, Vec::len))
+            .collect();
+        assert_eq!(sizes, [100, 100, 50]);
     }
 
     #[tokio::test]

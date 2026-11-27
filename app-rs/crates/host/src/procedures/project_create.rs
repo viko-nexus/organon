@@ -478,6 +478,10 @@ pub async fn create(ctx: Ctx, call: Call) -> Answer {
             path,
             init_if_needed,
         } => {
+            // A relative path is read against host-service's working folder.
+            if !crate::node_path::is_absolute(&path) {
+                return Answer::Original;
+            }
             let resolved = if !init_if_needed {
                 adopt(&path).await
             } else {
