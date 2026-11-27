@@ -1568,7 +1568,7 @@ Merged in [#160](https://github.com/viko-nexus/organon/pull/160).
 
 ### 3e, second part: projects from a remote
 
-Merged in PR_LINK.
+Merged in [#161](https://github.com/viko-nexus/organon/pull/161).
 
 - **Ported** ([project_clone.rs](../../app-rs/crates/host/src/procedures/project_clone.rs)):
   - [`project.create`](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/trpc/router/project/project.ts#L613) in two more modes:
@@ -1643,7 +1643,8 @@ Merged in PR_LINK.
     bad input, no auth). 64 of 64 against both hosts; 30 answered in Rust, 34 forwarded as
     designed.
   - Every wave, before the review fixes: 913 of 913 against the original and 913 of 913
-    against the front door (wave0 to wave3e2). FULL_RESULT
+    against the front door (wave0 to wave3e2). After the review fixes: 923 of 923 on both, 25
+    waves.
   - Tests: 186 in the crate's library.
 - **From the review** (one round):
   - Fixed: a clone the client left ran on and wrote its project (above).
