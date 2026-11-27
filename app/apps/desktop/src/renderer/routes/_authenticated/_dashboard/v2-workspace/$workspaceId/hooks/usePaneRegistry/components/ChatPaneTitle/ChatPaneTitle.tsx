@@ -21,6 +21,7 @@ import type {
 	ChatPaneData,
 	PaneViewerData,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
+import { freshChatAgent } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/utils/freshChatAgent";
 import type { StoreApi } from "zustand/vanilla";
 import type { SurfaceForkSource } from "../../hooks/useSurfaceFork";
 import { useSurfaceForkSource } from "../../hooks/useSurfaceForkSource";
@@ -75,6 +76,7 @@ export function ChatPaneTitle({
 	const forkSource = useSurfaceForkSource(workspaceId, { kind: "chat", data });
 	const forkIntoChat = useForkChatIntoChat(context, workspaceId);
 	const agentId = data.agent?.id;
+	const agentConfigId = data.agent?.configId;
 
 	useEffect(
 		() => onOpenChatHistory(paneId, () => setHistoryOpen(true)),
@@ -90,7 +92,7 @@ export function ChatPaneTitle({
 					data: {
 						terminalId: crypto.randomUUID(),
 						sessionId: null,
-						agent: { id: agentId },
+						agent: freshChatAgent({ id: agentId, configId: agentConfigId }),
 					} satisfies ChatPaneData,
 				},
 			],

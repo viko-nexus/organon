@@ -120,3 +120,20 @@ export async function buildChatAgentEnv(options: {
 		...overlay,
 	});
 }
+
+/**
+ * Where a chat's model, effort and mode picks are remembered. A config with
+ * its own env (9Router's address, another account) gets its own memory: its
+ * models are not the default account's. Other chats share the harness's.
+ */
+export function chatSelectionScope(
+	db: HostDb,
+	harness: string,
+	agentConfigId: string | null,
+): string {
+	const config = agentConfigId
+		? resolveHostAgentConfig(db, agentConfigId)
+		: null;
+	if (!config || Object.keys(config.env).length === 0) return harness;
+	return `${harness}@${config.id}`;
+}

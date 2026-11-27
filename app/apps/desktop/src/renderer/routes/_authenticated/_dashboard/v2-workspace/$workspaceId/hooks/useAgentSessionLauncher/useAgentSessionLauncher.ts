@@ -86,7 +86,12 @@ export function useAgentSessionLauncher({
 				data: {
 					terminalId,
 					sessionId: null,
-					agent: { id: presetId },
+					agent: {
+						id: presetId,
+						...(input.configId && config?.id === input.configId
+							? { configId: config.id }
+							: {}),
+					},
 					...(input.prompt ? { pendingPrompt: input.prompt } : {}),
 					...(input.attachments?.length
 						? { pendingAttachments: input.attachments }

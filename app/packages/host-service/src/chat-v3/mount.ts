@@ -37,7 +37,7 @@ import type { ApiClient } from "../types";
 import { cliFloor } from "./acpCatalogue";
 import { acpHarnessEntries } from "./acpHarnesses";
 import { resolveAgentCli } from "./agentCli";
-import { buildChatAgentEnv } from "./agentEnv";
+import { buildChatAgentEnv, chatSelectionScope } from "./agentEnv";
 import type { ChatAgentBridge } from "./chatAgentBridge";
 import { type ClosedMidTurnChat, createClosedMidTurn } from "./closedMidTurn";
 import { createGitCheckpoints } from "./gitCheckpoints";
@@ -230,6 +230,8 @@ export function createChatV3Mount(options: {
 			),
 			observer,
 			checkpoints: createGitCheckpoints(),
+			selectionScope: (harness, agentConfigId) =>
+				chatSelectionScope(options.db, harness, agentConfigId),
 			onSessionChanged: options.onSessionChanged,
 			onAppend: options.onAppend,
 		});

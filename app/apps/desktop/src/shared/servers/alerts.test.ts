@@ -193,6 +193,7 @@ describe("serverAlerts for RAM and disk", () => {
 					type: "ext4",
 					sizeKb: 100,
 					usedKb: percent,
+					availableKb: 100 - percent,
 					percent,
 				})),
 			},

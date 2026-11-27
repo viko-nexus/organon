@@ -73,6 +73,8 @@ const REPLACEMENT_TIMEOUT_MS = 30_000;
 
 export interface AgentSwitchTarget {
 	presetId: string;
+	/** The agent config the new chat runs under; absent for the agent's default. */
+	configId?: string;
 	label: string;
 	model: { id: string; label: string } | null;
 	modeId: string | undefined;
@@ -116,7 +118,7 @@ export function AcpChatPane({
 	terminalId: string;
 	draftId?: string;
 	/** `sessionId` is absent until the agent has run a turn to report one. */
-	agent: { id: string; sessionId?: string } | undefined;
+	agent: { id: string; sessionId?: string; configId?: string } | undefined;
 	/** The chat is moving here and the host may not have it yet: wait, do not recover. */
 	awaitingMove?: boolean;
 	onMoveArrived?: () => void;
@@ -158,8 +160,12 @@ export function AcpChatPane({
 	const { hostUrl } = useWorkspaceClient();
 	const hostInfo = useHostServiceInfo(hostUrl);
 	const { data: agentConfigs } = useV2AgentConfigs(hostUrl);
-	const agentLabel = agentConfigs?.find(
-		(config) => config.id === agent?.id,
+	// A config edited since to run another agent no longer applies to this chat.
+	const agentLabel = (
+		agentConfigs?.find(
+			(config) =>
+				config.id === agent?.configId && config.presetId === agent?.id,
+		) ?? agentConfigs?.find((config) => config.id === agent?.id)
 	)?.label;
 	const harness = acpHarnessForPreset(agent?.id);
 	const [failure, setFailure] = useState<string | null>(null);
@@ -237,6 +243,10 @@ export function AcpChatPane({
 										...(modelId ? { modelId } : {}),
 										...(effortId ? { effortId } : {}),
 										...(startModeId ? { modeId: startModeId } : {}),
+										// A resumed chat keeps the config it ran under.
+										...(!resume && agent?.configId
+											? { agentConfigId: agent.configId }
+											: {}),
 										...(resume ? {} : { rememberSelections: true }),
 										...(resume
 											? {
@@ -334,7 +344,7 @@ export function AcpChatPane({
 			}
 			if (!agent) return;
 			void forkToWorktree({
-				agentId: agent.id,
+				agentId: agent.configId ?? agent.id,
 				agentLabel: agentLabel ?? agent.id,
 				transcript,
 			});
@@ -362,6 +372,7 @@ export function AcpChatPane({
 				? (handoff: string) =>
 						onOpenAgentChat({
 							presetId: agent.id,
+							...(agent.configId ? { configId: agent.configId } : {}),
 							label: agentLabel ?? agent.id,
 							model: modelId
 								? {
@@ -426,6 +437,7 @@ export function AcpChatPane({
 			agents: presetIds.map((presetId) => ({
 				presetId,
 				label:
+					(presetId === agent.id && agent.configId ? agentLabel : undefined) ??
 					agentConfigs?.find((config) => config.presetId === presetId)?.label ??
 					presetId,
 				models: (getAgentModelSupport(presetId)?.models ?? []).map(
@@ -441,9 +453,7 @@ export function AcpChatPane({
 				const label =
 					agentConfigs?.find((config) => config.presetId === presetId)?.label ??
 					presetId;
-				const currentLabel =
-					agentConfigs?.find((config) => config.presetId === agent.id)?.label ??
-					agent.id;
+				const currentLabel = presetLabel ?? agent.id;
 				const target: AgentSwitchTarget = {
 					presetId,
 					label,
@@ -499,7 +509,9 @@ export function AcpChatPane({
 	}, [
 		agent,
 		agentConfigs,
+		agentLabel,
 		installedPresetIds,
+		presetLabel,
 		onSwitchAgent,
 		onOpenAgentChat,
 		sessionId,

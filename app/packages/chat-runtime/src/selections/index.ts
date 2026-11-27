@@ -1,1 +1,1 @@
-export { SelectionMemory } from "./selections";
+export { SelectionMemory, type SelectionScope } from "./selections";

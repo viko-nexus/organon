@@ -9,6 +9,12 @@ import { eq } from "drizzle-orm";
 import type { ChatDb } from "../db";
 import { chatSelections } from "../db";
 
+/** The memory key for a harness's chat on `agentConfigId` (`null`: the default account). */
+export type SelectionScope = (
+	harness: string,
+	agentConfigId: string | null,
+) => string;
+
 /**
  * What the user last picked per harness. ACP keeps a selection for one
  * session only, so this is what a new chat starts from.

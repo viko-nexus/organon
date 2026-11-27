@@ -8,6 +8,7 @@ import type {
 	OpenFile,
 	PaneViewerData,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
+import { freshChatAgent } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/utils/freshChatAgent";
 import { openFilePathsIn } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/utils/openFilePathsIn";
 import { useLinkClickHint } from "../../hooks/useLinkClickHint";
 import { openChatHistory } from "../../utils/chatHistoryOpen";
@@ -63,6 +64,7 @@ export function ChatPane({
 		[onOpenDiff],
 	);
 	const agentId = data.agent?.id;
+	const agentConfigId = data.agent?.configId;
 	const store = ctx.store;
 	const onNewChat = useCallback(
 		(label: string | undefined) => {
@@ -75,13 +77,13 @@ export function ChatPane({
 						data: {
 							terminalId: crypto.randomUUID(),
 							sessionId: null,
-							agent: { id: agentId },
+							agent: freshChatAgent({ id: agentId, configId: agentConfigId }),
 						} satisfies ChatPaneData,
 					},
 				],
 			});
 		},
-		[agentId, store],
+		[agentId, agentConfigId, store],
 	);
 	const { pendingPrompt, pendingAttachments, queuedPrompts } = data;
 	const pendingPrompts = useMemo(
@@ -180,7 +182,14 @@ export function ChatPane({
 						}),
 					);
 				}}
-				onOpenAgentChat={({ presetId, label, model, modeId, handoffPrompt }) =>
+				onOpenAgentChat={({
+					presetId,
+					configId,
+					label,
+					model,
+					modeId,
+					handoffPrompt,
+				}) =>
 					ctx.store.getState().addTab({
 						panes: [
 							{
@@ -189,7 +198,7 @@ export function ChatPane({
 								data: {
 									terminalId: crypto.randomUUID(),
 									sessionId: null,
-									agent: { id: presetId },
+									agent: { id: presetId, ...(configId ? { configId } : {}) },
 									...(model ? { chatModelId: model.id } : {}),
 									...(modeId ? { chatModeId: modeId } : {}),
 									...(handoffPrompt ? { pendingPrompt: handoffPrompt } : {}),
@@ -216,7 +225,7 @@ export function ChatPane({
 						latest.current;
 					ctx.actions.updateData(
 						restartedChatPaneData(latest.current, {
-							...(agent ? { agent: { id: agent.id } } : {}),
+							...(agent ? { agent: freshChatAgent(agent) } : {}),
 							...(chatModelId ? { chatModelId } : {}),
 							...(chatEffortId ? { chatEffortId } : {}),
 							...(chatModeId ? { chatModeId } : {}),

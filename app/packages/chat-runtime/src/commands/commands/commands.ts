@@ -84,7 +84,7 @@ import type { ChatJournal } from "../../journal";
 import type { ChatSessionStore } from "../../projection";
 import type { ChatResetReason, PageResult } from "../../replay";
 import { latestSeq, readPage, readSince } from "../../replay";
-import type { SelectionMemory } from "../../selections";
+import type { SelectionMemory, SelectionScope } from "../../selections";
 import type {
 	CarriedSession,
 	LiveSessionRegistry,
@@ -352,6 +352,7 @@ export type CommandsOptions = {
 	mintSessionId?: () => string;
 	subagentItems?: SubagentItems;
 	selections?: SelectionMemory;
+	selectionScope?: SelectionScope;
 };
 
 const MAX_CACHED_REPLAY_EVENTS = 20_000;
@@ -370,8 +371,10 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 	let lastPick = 0;
 	const savedPicks = new Map<string, number>();
 	const pickOrder = () => ++lastPick;
+	const scope: SelectionScope =
+		options.selectionScope ?? ((harness) => harness);
 	const rememberTaken = (
-		live: { sessionId: string; harness: string },
+		live: { sessionId: string; harness: string; agentConfigId?: string },
 		category: SelectionCategory,
 		value: string,
 		order: number,
@@ -385,7 +388,11 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		const key = `${live.sessionId}:${category}`;
 		if ((savedPicks.get(key) ?? 0) > order) return;
 		savedPicks.set(key, order);
-		options.selections?.remember(live.harness, category, value);
+		options.selections?.remember(
+			scope(live.harness, live.agentConfigId ?? null),
+			category,
+			value,
+		);
 	};
 	const turnAnchors = (
 		sessionId: string,
@@ -648,8 +655,9 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					replay?.ok && replacedRow?.harness === parsed.harness
 						? sessionSelections(replay.snapshot.session)
 						: null;
+				const agentConfigId = launchedAgentConfigId(parsed, replacedRow);
 				const { modeId: rememberedModeId, ...remembered } =
-					options.selections?.get(parsed.harness) ?? {};
+					options.selections?.get(scope(parsed.harness, agentConfigId)) ?? {};
 				const selections: ChatSelections = {
 					...(parsed.resume ? {} : remembered),
 					...(parsed.interactive && !continued && rememberedModeId
@@ -661,7 +669,6 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				if (!selections.modeId && parsed.fallbackModeId) {
 					selections.modeId = parsed.fallbackModeId;
 				}
-				const agentConfigId = launchedAgentConfigId(parsed, replacedRow);
 				const sessionId = mintSessionId();
 				const opened = options.journal.open({
 					sessionId,

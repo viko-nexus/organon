@@ -16,7 +16,7 @@ import {
 	resetTerminalBaseEnvForTests,
 } from "../terminal/env";
 import { setDefaultAccountSelection } from "../trpc/router/usage/default-account";
-import { buildChatAgentEnv } from "./agentEnv";
+import { buildChatAgentEnv, chatSelectionScope } from "./agentEnv";
 
 const MIGRATIONS_FOLDER = resolve(import.meta.dir, "../../drizzle");
 const PERSONAL = "00000000-0000-0000-0000-0000000000c1";
@@ -127,5 +127,35 @@ describe("buildChatAgentEnv", () => {
 		const env = await build(db, PERSONAL);
 		expect(env.ANTHROPIC_AUTH_TOKEN).toBeUndefined();
 		expect(env.ANTHROPIC_API_KEY).toBe("sk-own");
+	});
+});
+
+describe("chatSelectionScope", () => {
+	const config = (id: string, env: Record<string, string>) => ({
+		id,
+		presetId: "claude",
+		label: id,
+		command: "claude",
+		argsJson: "[]",
+		promptTransport: "argv" as const,
+		promptArgsJson: "[]",
+		envJson: JSON.stringify(env),
+		displayOrder: 1,
+	});
+
+	it("gives a config with its own env its own picks, and shares the rest", () => {
+		const db = createTestDb();
+		db.insert(schema.hostAgentConfigs)
+			.values([
+				config("routed", { ANTHROPIC_BASE_URL: "http://127.0.0.1:20128" }),
+				config("plain", {}),
+			])
+			.run();
+		expect(chatSelectionScope(db, "claude-acp", "routed")).toBe(
+			"claude-acp@routed",
+		);
+		expect(chatSelectionScope(db, "claude-acp", "plain")).toBe("claude-acp");
+		expect(chatSelectionScope(db, "claude-acp", "deleted")).toBe("claude-acp");
+		expect(chatSelectionScope(db, "claude-acp", null)).toBe("claude-acp");
 	});
 });

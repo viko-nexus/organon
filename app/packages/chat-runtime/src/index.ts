@@ -7,7 +7,7 @@ import type { ChatJournalOptions } from "./journal";
 import { ChatJournal } from "./journal";
 import { ChatSessionStore } from "./projection";
 import { type PurgeInactiveOptions, purgeInactiveSessions } from "./retention";
-import { SelectionMemory } from "./selections";
+import { SelectionMemory, type SelectionScope } from "./selections";
 import type { HarnessRegistry, LiveSessionObserver } from "./sessions";
 import { createUnwatchedAgentReaper, LiveSessionRegistry } from "./sessions";
 import type { Schedule, Sink, SubscribeOptions, Subscription } from "./stream";
@@ -39,6 +39,12 @@ export type ChatRuntimeOptions = {
 	onSessionChanged?: ChatJournalOptions["onSessionChanged"];
 	onAppend?: ChatJournalOptions["onAppend"];
 	usageLimitGraceMs?: number;
+	/**
+	 * Where a chat's picks are remembered. A config that sends the agent to
+	 * another endpoint (9Router) offers other models, so the host gives it its
+	 * own; the default is the harness.
+	 */
+	selectionScope?: SelectionScope;
 };
 
 export type ChatRuntime = {
@@ -114,6 +120,7 @@ export function createChatRuntime(options: ChatRuntimeOptions): ChatRuntime {
 		dedupe: new CommandDedupe(options.dedupeCapacity),
 		subagentItems,
 		selections: new SelectionMemory(db),
+		selectionScope: options.selectionScope,
 	});
 
 	return {
