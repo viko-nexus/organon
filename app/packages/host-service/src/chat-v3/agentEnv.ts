@@ -124,7 +124,9 @@ export async function buildChatAgentEnv(options: {
 }
 
 const GATEWAY_MODELS_TTL_MS = 10 * 60_000;
-const gatewayModels = new Map<string, { at: number; config: string }>();
+/** A gateway that did not answer is asked again after this, not on every chat start. */
+const GATEWAY_FAILURE_TTL_MS = 30_000;
+const gatewayModels = new Map<string, { at: number; config: string | null }>();
 
 /**
  * The models a gateway such as 9Router serves (`GET /v1/models`), as the
@@ -143,25 +145,30 @@ export async function gatewayModelConfig(
 	const token = env.ANTHROPIC_AUTH_TOKEN || env.ANTHROPIC_API_KEY;
 	const key = `${base}\n${token ?? ""}`;
 	const cached = gatewayModels.get(key);
-	if (cached && now() - cached.at < GATEWAY_MODELS_TTL_MS) return cached.config;
+	const ttl = cached?.config ? GATEWAY_MODELS_TTL_MS : GATEWAY_FAILURE_TTL_MS;
+	if (cached && now() - cached.at < ttl) return cached.config;
+	const keep = (config: string | null) => {
+		gatewayModels.set(key, { at: now(), config });
+		return config;
+	};
 	try {
 		const response = await fetchModels(`${base}/v1/models`, {
 			headers: token ? { authorization: `Bearer ${token}` } : {},
+			// The token is for this gateway only, never for where it redirects.
+			redirect: "error",
 			signal: AbortSignal.timeout(3_000),
 		});
-		if (!response.ok) return null;
+		if (!response.ok) return keep(null);
 		const body = (await response.json()) as { data?: unknown };
 		const ids = Array.isArray(body.data)
 			? body.data.flatMap((model: { id?: unknown }) =>
 					typeof model?.id === "string" && model.id ? [model.id] : [],
 				)
 			: [];
-		if (ids.length === 0) return null;
-		const config = JSON.stringify({ availableModels: ids });
-		gatewayModels.set(key, { at: now(), config });
-		return config;
+		if (ids.length === 0) return keep(null);
+		return keep(JSON.stringify({ availableModels: ids }));
 	} catch {
-		return null;
+		return keep(null);
 	}
 }
 

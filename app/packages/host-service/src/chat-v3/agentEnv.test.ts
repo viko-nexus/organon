@@ -210,12 +210,19 @@ describe("gatewayModelConfig", () => {
 				fetchModels,
 			),
 		).toBeNull();
+		const refused = { ANTHROPIC_BASE_URL: "http://refused.test" };
+		let clock = 1_000;
 		expect(
-			await gatewayModelConfig(
-				{ ANTHROPIC_BASE_URL: "http://refused.test" },
-				fetchModels,
-			),
+			await gatewayModelConfig(refused, fetchModels, () => clock),
+		).toBeNull();
+		// A refusal is kept for 30 s, so chat starts do not each wait on it.
+		clock += 10_000;
+		expect(
+			await gatewayModelConfig(refused, fetchModels, () => clock),
 		).toBeNull();
 		expect(calls).toHaveLength(1);
+		clock += 30_000;
+		await gatewayModelConfig(refused, fetchModels, () => clock);
+		expect(calls).toHaveLength(2);
 	});
 });
