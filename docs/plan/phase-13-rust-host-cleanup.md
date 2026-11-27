@@ -98,6 +98,39 @@ Assumptions behind the estimate:
 That comes to about **3 to 4 weeks of working days**. The owner's checkpoint after each wave adds
 calendar time. The estimate is redone after wave 3 with its real duration.
 
+## Wave 3 done, estimate redone (2026-11-27)
+
+- **Wave 3 took 2 working days** (2026-11-26 to 11-27), against 2 to 3 estimated: 12 pull
+  requests, [#151](https://github.com/viko-nexus/organon/pull/151) to
+  [#161](https://github.com/viko-nexus/organon/pull/161) and
+  [#169](https://github.com/viko-nexus/organon/pull/169).
+- **Proof:** every wave replayed, 930 of 930 calls against both hosts (26 waves). The installed
+  app (since 22:00) answered 835 of 2,927 calls in Rust, a fallback of 71.5%.
+- **Moved out of wave 3**, with the reason in
+  [host-port-plan.md](../app-rs/host-port-plan.md#3e-the-parts):
+  - workspace create, restore and destroy go after waves 4 and 6 (the owner's choice,
+    2026-11-26);
+  - `project.remove` and `project.purge` go to wave 4: they stop terminals, and broadcast tag
+    folders;
+  - `searchRemoteBranches` goes to wave 5, with the `gh` calls;
+  - `workspaceCreation.adopt` goes with the v1 migration, its only caller.
+- **Estimate for the rest** (not verified; it assumes wave 3's pace holds and counts the moved
+  work in the wave it went to):
+
+  | Step | Working days |
+  |---|---|
+  | Wave 4: `/events`, terminals and the pty daemon, ports, `/fwd`, browser bridge, plus what moved in | 4 to 6 |
+  | Wave 5: GitHub and pull requests | 2 to 3 |
+  | Wave 6: the chat runtime in its own process, then agents | 3 to 5 |
+  | Cloud-only code check | 0.5 |
+  | Milestone B trial | 3 |
+  | Retire host-service | 1 to 2 |
+  | **Total** | **about 13.5 to 19.5, so 3 to 4 weeks**, as before |
+
+- **Wave 4 is next and waits for the owner's go-ahead** (D-58). It is the riskiest: a mistake
+  in the pty daemon ends running terminals and agents, so it gets its own E2E with
+  long-running terminals.
+
 ## Risks
 
 - **Wave 3 writes to repositories.** A wrong write loses work. Writes are recorded and proved on
