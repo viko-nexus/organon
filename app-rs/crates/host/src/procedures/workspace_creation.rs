@@ -63,7 +63,7 @@ async fn list_worktrees(repo: &str) -> Vec<Worktree> {
 }
 
 /// `normalizeWorktreePath`: the real path, else `path.resolve`.
-fn normalize(path: &str) -> Option<String> {
+pub(super) fn normalize(path: &str) -> Option<String> {
     match std::fs::canonicalize(path) {
         Ok(real) => real.to_str().map(str::to_owned),
         Err(_) => crate::node_path::resolve(&[path]),

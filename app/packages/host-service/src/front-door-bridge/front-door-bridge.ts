@@ -13,6 +13,11 @@ import {
 	emitWorkspaceChanged,
 	getLocalWorkspace,
 } from "../workspaces/local-workspace-store";
+import { keepWorkspaceBranch } from "../workspaces/workspace-naming-state";
+import {
+	cancelAndWaitWorkspaceTitleCommit,
+	cancelWorkspaceTitleJob,
+} from "../workspaces/workspace-title-jobs";
 
 const id = z.string().min(1).max(200);
 
@@ -28,6 +33,8 @@ const messageSchema = z.discriminatedUnion("kind", [
 		change: z.enum(["created", "updated"]),
 	}),
 	z.object({ kind: z.literal("gitStatus"), workspaceId: id }),
+	z.object({ kind: z.literal("cancelNaming"), workspaceId: id }),
+	z.object({ kind: z.literal("branchChosen"), workspaceId: id }),
 ]);
 
 const bodySchema = z.object({ messages: z.array(messageSchema).max(100) });
@@ -39,11 +46,19 @@ export type BridgeMessage = z.infer<typeof messageSchema>;
  * the same `project:changed` / `workspace:changed` broadcast, and the git
  * status mark (phase 13, wave 3-0). Rows are read here, after the Rust host
  * has committed, so the events carry what the database now holds.
+ *
+ * The workspace naming job lives in this process too (wave 3d). Before a
+ * branch checkout or rename, `cancelNaming` cancels it and waits for a rename
+ * it is committing, as `cancelAndWaitWorkspaceTitleCommit` does for the
+ * original's own call. After a checkout, `branchChosen` runs what
+ * `updateLocalWorkspace` runs for a branch the user chose: the job is
+ * cancelled and naming may still retitle the workspace, never rename its
+ * branch.
  */
-export function applyBridgeMessages(
+export async function applyBridgeMessages(
 	ctx: { db: HostDb; eventBus: EventBus },
 	messages: BridgeMessage[],
-): { applied: number; missing: string[] } {
+): Promise<{ applied: number; missing: string[] }> {
 	let applied = 0;
 	const missing: string[] = [];
 	for (const message of messages) {
@@ -77,15 +92,24 @@ export function applyBridgeMessages(
 				gitStatusStore.recordChange(message.workspaceId, undefined);
 				applied++;
 				break;
+			case "cancelNaming":
+				await cancelAndWaitWorkspaceTitleCommit(ctx.db, message.workspaceId);
+				applied++;
+				break;
+			case "branchChosen":
+				cancelWorkspaceTitleJob(ctx.db, message.workspaceId);
+				keepWorkspaceBranch(ctx.db, message.workspaceId);
+				applied++;
+				break;
 		}
 	}
 	return { applied, missing };
 }
 
 /**
- * `POST /front-door/bridge`: the Rust host's way to the event bus and the git
- * status cache, which this process owns until the bus moves (wave 4). It goes
- * when host-service retires (phase 13).
+ * `POST /front-door/bridge`: the Rust host's way to the event bus, the git
+ * status cache and the workspace naming jobs, which this process owns until
+ * they move (waves 4 and 6). It goes when host-service retires (phase 13).
  */
 export function registerFrontDoorBridge({
 	app,
@@ -108,7 +132,7 @@ export function registerFrontDoorBridge({
 			const parsed = bodySchema.safeParse(await c.req.json().catch(() => null));
 			if (!parsed.success) return c.json({ error: "Invalid body" }, 400);
 			return c.json(
-				applyBridgeMessages({ db, eventBus }, parsed.data.messages),
+				await applyBridgeMessages({ db, eventBus }, parsed.data.messages),
 			);
 		},
 	);

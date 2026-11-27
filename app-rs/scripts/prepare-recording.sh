@@ -343,6 +343,41 @@ insert into workspaces (id, project_id, worktree_path, branch, name, type, creat
   ('${W3D}07', '${P3B}01', '$D3/https', 'main', 'https', 'worktree', 1789000000026, null),
   ('${W3D}08', '${P3B}01', '$D3/fetcher', 'main', 'fetcher', 'worktree', 1789000000027, null);
 SQL
+# Wave 3d, second part: branch checkouts and renames. `clean` is a clone of a bare origin with
+# a local branch, a tracked one and one origin made after the clone, and a second worktree
+# (`held`) that holds a branch. `dirty` has an untracked file, `lost-origin` an origin that is
+# gone, `broken` names a branch but holds no repository, `rename` sits on a branch that was
+# never pushed, and `solo` has no remote.
+E3="$S/g3d2"
+W3E=3d200000-0000-4000-8000-0000000000
+rm -rf "$E3"; mkdir -p "$E3/broken"
+git init -q --bare -b main "$E3/origin.git"
+fixgit init -q -b main "$E3/seed"
+( cd "$E3/seed"
+  printf 'base\n' > base.txt; fixgit add -A && fixgit commit -qm base
+  git push -q "$E3/origin.git" main main:remote-only )
+rm -rf "$E3/seed"
+for r in clean dirty lost-origin rename; do
+  fixgit clone -q "$E3/origin.git" "$E3/$r" >/dev/null 2>&1
+  git -C "$E3/$r" branch -q local
+done
+git -C "$E3/clean" worktree add -q -b held-branch "$E3/held" >/dev/null 2>&1
+printf 'loose\n' > "$E3/dirty/untracked.txt"
+git -C "$E3/lost-origin" remote set-url origin "$E3/no-such-origin.git"
+git -C "$E3/rename" checkout -q -b draft
+fixgit init -q -b main "$E3/solo"
+( cd "$E3/solo"; printf 's\n' > s.txt; fixgit add -A && fixgit commit -qm s; git branch -q draft )
+git -C "$E3/origin.git" branch late main
+sqlite3 "$S/data/host.db" <<SQL
+insert into workspaces (id, project_id, worktree_path, branch, name, type, created_at, archived_at) values
+  ('${W3E}01', '${P3B}01', '$E3/clean', 'main', 'clean', 'worktree', 1789000000030, null),
+  ('${W3E}02', '${P3B}01', '$E3/dirty', 'main', 'dirty', 'worktree', 1789000000031, null),
+  ('${W3E}03', '${P3B}01', '$E3/lost-origin', 'main', 'lost origin', 'worktree', 1789000000032, null),
+  ('${W3E}04', '${P3B}01', '$E3/broken', 'main', 'broken', 'worktree', 1789000000033, null),
+  ('${W3E}05', '${P3B}01', '$E3/held', 'held-branch', 'held', 'worktree', 1789000000034, null),
+  ('${W3E}06', '${P3B}01', '$E3/rename', 'draft', 'rename', 'worktree', 1789000000035, null),
+  ('${W3E}07', '${P3B}01', '$E3/solo', 'main', 'solo', 'worktree', 1789000000036, null);
+SQL
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.
 # One thread keeps it stable; both hosts read this file, so they still run rg the same way.
 printf -- '--threads=1\n' > "$S/ripgreprc"
@@ -351,7 +386,7 @@ cat <<ENV
 $GIT_ENV
 export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID PROJECT_ID=$PROJECT_ID P3A=$P3A P3B=$P3B P3A_DIR=$P
 export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F G3C=$C3 W3C=$W3C FIXED_GIT_DATE=$FIXED_GIT_DATE
-export G3D=$D3 W3D=$W3D
+export G3D=$D3 W3D=$W3D G3D2=$E3 W3E=$W3E
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
 export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home CONFIG_FIXTURE=$K
 export WRITE_WORKSPACE_ID=$WRITE_WORKSPACE_ID WRITE_FIXTURE=$W WRITE_OUTSIDE=$O A_REVISION=$A_REVISION

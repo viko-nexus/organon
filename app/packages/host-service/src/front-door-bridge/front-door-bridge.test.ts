@@ -13,13 +13,25 @@ import { gitStatusStore } from "../trpc/router/git/utils/git-status-store";
 import {
 	emitWorkspaceChanged,
 	getLocalWorkspace,
+	updateLocalWorkspace,
 } from "../workspaces/local-workspace-store";
+import {
+	getWorkspaceNamingState,
+	setWorkspaceNamingState,
+} from "../workspaces/workspace-naming-state";
+import {
+	commitWorkspaceTitleJob,
+	hasWorkspaceTitleJob,
+	queueWorkspaceTitleJob,
+} from "../workspaces/workspace-title-jobs";
 import {
 	applyBridgeMessages,
 	registerFrontDoorBridge,
 } from "./front-door-bridge";
 
 const MIGRATIONS_FOLDER = resolve(import.meta.dir, "../../drizzle");
+
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function createTestDb(): HostDb {
 	const db = drizzle(new Database(":memory:"), { schema });
@@ -66,13 +78,13 @@ function seed(db: HostDb) {
 }
 
 describe("applyBridgeMessages", () => {
-	it("sends the same project and workspace events the original sends after its own write", () => {
+	it("sends the same project and workspace events the original sends after its own write", async () => {
 		const db = createTestDb();
 		seed(db);
 		const viaBridge = recordingBus();
 		const original = recordingBus();
 
-		const result = applyBridgeMessages({ db, eventBus: viaBridge.bus }, [
+		const result = await applyBridgeMessages({ db, eventBus: viaBridge.bus }, [
 			{ kind: "project", projectId: "p1", change: "updated" },
 			{ kind: "project", projectId: "gone", change: "deleted" },
 			{ kind: "workspace", workspaceId: "w1", change: "created" },
@@ -88,11 +100,11 @@ describe("applyBridgeMessages", () => {
 		expect(viaBridge.sent).toEqual(original.sent);
 	});
 
-	it("reports a row it cannot find and sends nothing for it", () => {
+	it("reports a row it cannot find and sends nothing for it", async () => {
 		const db = createTestDb();
 		const { bus, sent } = recordingBus();
 
-		const result = applyBridgeMessages({ db, eventBus: bus }, [
+		const result = await applyBridgeMessages({ db, eventBus: bus }, [
 			{ kind: "project", projectId: "nope", change: "updated" },
 			{ kind: "workspace", workspaceId: "nope-w", change: "updated" },
 		]);
@@ -121,7 +133,7 @@ describe("applyBridgeMessages", () => {
 			await read();
 			await read();
 			expect(fullReads).toBe(1);
-			applyBridgeMessages(
+			await applyBridgeMessages(
 				{ db: createTestDb(), eventBus: recordingBus().bus },
 				[{ kind: "gitStatus", workspaceId }],
 			);
@@ -130,6 +142,78 @@ describe("applyBridgeMessages", () => {
 		} finally {
 			gitStatusStore.drop(workspaceId);
 		}
+	});
+	it("cancels the naming job and waits for the rename it is committing", async () => {
+		const db = createTestDb();
+		const gate = Promise.withResolvers<void>();
+		const order: string[] = [];
+		let current: (() => boolean) | undefined;
+		queueWorkspaceTitleJob(db, "w1", async (isCurrent) => {
+			current = isCurrent;
+			await commitWorkspaceTitleJob(db, "w1", async () => {
+				await gate.promise;
+				order.push("renamed");
+			});
+		});
+		await tick();
+		expect(hasWorkspaceTitleJob(db, "w1")).toBe(true);
+
+		const applying = applyBridgeMessages({ db, eventBus: recordingBus().bus }, [
+			{ kind: "cancelNaming", workspaceId: "w1" },
+		]).then((result) => {
+			order.push("cancelled");
+			return result;
+		});
+		await tick();
+		expect(order).toEqual([]);
+		expect(current?.()).toBe(false);
+		gate.resolve();
+
+		expect(await applying).toEqual({ applied: 1, missing: [] });
+		expect(order).toEqual(["renamed", "cancelled"]);
+		expect(hasWorkspaceTitleJob(db, "w1")).toBe(false);
+	});
+
+	it("cancels naming with no job, for a workspace it does not know", async () => {
+		const result = await applyBridgeMessages(
+			{ db: createTestDb(), eventBus: recordingBus().bus },
+			[{ kind: "cancelNaming", workspaceId: "nope" }],
+		);
+		expect(result).toEqual({ applied: 1, missing: [] });
+	});
+
+	it("keeps the branch the user chose, as updateLocalWorkspace does", async () => {
+		const db = createTestDb();
+		seed(db);
+		const viaBridge = createTestDb();
+		seed(viaBridge);
+		const state = () => ({
+			prompt: "fix the login",
+			attempts: 1,
+			branch: "fix-login",
+			agent: null,
+		});
+		const never = () => new Promise<void>(() => {});
+		for (const target of [db, viaBridge]) {
+			setWorkspaceNamingState(target, "w1", state());
+			queueWorkspaceTitleJob(target, "w1", never);
+		}
+
+		updateLocalWorkspace({ db, eventBus: recordingBus().bus }, "w1", {
+			branch: "feature",
+		});
+		const result = await applyBridgeMessages(
+			{ db: viaBridge, eventBus: recordingBus().bus },
+			[{ kind: "branchChosen", workspaceId: "w1" }],
+		);
+
+		expect(result).toEqual({ applied: 1, missing: [] });
+		expect(getWorkspaceNamingState(viaBridge, "w1")).toEqual(
+			getWorkspaceNamingState(db, "w1"),
+		);
+		expect(getWorkspaceNamingState(viaBridge, "w1")?.branch).toBeNull();
+		expect(hasWorkspaceTitleJob(viaBridge, "w1")).toBe(false);
+		expect(hasWorkspaceTitleJob(db, "w1")).toBe(false);
 	});
 });
 

@@ -24,6 +24,8 @@ const NO_FOLDER: &str = "Cannot use simple-git on a directory that does not exis
 /// the text its error carries: stdout, then stderr.
 pub(super) async fn run(env: &Env, cwd: &str, args: &[&str]) -> Result<String, String> {
     let output = crate::git_binary::command_with_env(env)
+        // simple-git's `allowEnvironment` plugin adds it to every git it starts.
+        .env("GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS", "false")
         .args(args)
         .current_dir(cwd)
         .stdin(std::process::Stdio::null())

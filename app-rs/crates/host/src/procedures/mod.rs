@@ -12,6 +12,7 @@ mod external_worktrees;
 mod filesystem;
 mod fs_write;
 mod git;
+mod git_branch;
 mod git_remote;
 mod git_write;
 mod input;
@@ -283,6 +284,8 @@ pub fn is_mutation(path: &str) -> bool {
             | "git.commit"
             | "git.fetchBranches"
             | "git.push"
+            | "git.checkoutBranch"
+            | "git.renameBranch"
             | "project.update"
             | "project.setIcon"
             | "project.setColor"
@@ -416,6 +419,16 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(git_remote::push(ctx, call)),
+        }),
+        "git.checkoutBranch" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(git_branch::checkout_branch(ctx, call)),
+        }),
+        "git.renameBranch" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(git_branch::rename_branch(ctx, call)),
         }),
         "git.setBaseBranch" if with_db => Some(Procedure {
             protected: true,
