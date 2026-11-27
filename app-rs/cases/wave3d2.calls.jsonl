@@ -1,0 +1,28 @@
+{"path": "git.checkoutBranch", "input": {"json": {"workspaceId": "${W3E}01", "branch": "local"}}}
+{"path": "git.checkoutBranch", "input": {"json": {"workspaceId": "${W3E}01", "branch": "remote-only"}}}
+{"path": "git.checkoutBranch", "input": {"json": {"workspaceId": "${W3E}01", "branch": "late"}}}
+{"path": "git.checkoutBranch", "input": {"json": {"workspaceId": "${W3E}01", "branch": "main"}}}
+{"path": "git.checkoutBranch", "input": {"json": {"workspaceId": "${W3E}01", "branch": "nope"}}}
+{"path": "git.checkoutBranch", "input": {"json": {"workspaceId": "${W3E}01", "branch": "held-branch"}}}
+{"path": "git.checkoutBranch", "input": {"json": {"workspaceId": "${W3E}02", "branch": "local"}}}
+{"path": "git.checkoutBranch", "input": {"json": {"workspaceId": "${W3E}03", "branch": "gone"}}}
+{"path": "git.checkoutBranch", "input": {"json": {"workspaceId": "${W3E}03", "branch": "local"}}}
+{"path": "git.checkoutBranch", "input": {"json": {"workspaceId": "${W3E}04", "branch": "local"}}}
+{"path": "git.checkoutBranch", "input": {"json": {"workspaceId": "${W3E}05", "branch": "held-branch"}}}
+{"path": "git.checkoutBranch", "input": {"json": {"workspaceId": "${W3E}05", "branch": "local"}}}
+{"path": "git.checkoutBranch", "input": {"json": {"workspaceId": "${W3E}01", "branch": "-x"}}}
+{"path": "git.checkoutBranch", "input": {"json": {"workspaceId": "${W3E}01"}}}
+{"path": "git.checkoutBranch", "input": {"json": {"workspaceId": "${W3E}99", "branch": "local"}}}
+{"path": "git.checkoutBranch", "input": {"json": {"workspaceId": "${W3C}03", "branch": "main"}}}
+{"path": "git.checkoutBranch", "auth": false, "input": {"json": {"workspaceId": "${W3E}01", "branch": "local"}}}
+{"path": "git.renameBranch", "input": {"json": {"workspaceId": "${W3E}06", "oldName": "draft", "newName": "final"}}}
+{"path": "git.renameBranch", "input": {"json": {"workspaceId": "${W3E}06", "oldName": "main", "newName": "x"}}}
+{"path": "git.renameBranch", "input": {"json": {"workspaceId": "${W3E}06", "oldName": "stale", "newName": "fresh"}}}
+{"path": "git.renameBranch", "input": {"json": {"workspaceId": "${W3E}06", "oldName": "draft", "newName": "local"}}}
+{"path": "git.renameBranch", "input": {"json": {"workspaceId": "${W3E}07", "oldName": "draft", "newName": "final"}}}
+{"path": "git.renameBranch", "input": {"json": {"workspaceId": "${W3E}06", "oldName": "", "newName": "x"}}}
+{"path": "git.renameBranch", "input": {"json": {"workspaceId": "${W3E}04", "oldName": "main", "newName": "x"}}}
+{"path": "git.renameBranch", "input": {"json": {"workspaceId": "${W3E}06", "oldName": "draft"}}}
+{"path": "git.renameBranch", "input": {"json": {"workspaceId": "${W3C}03", "oldName": "main", "newName": "x"}}}
+{"path": "git.renameBranch", "input": {"json": {"workspaceId": "${W3E}99", "oldName": "main", "newName": "x"}}}
+{"path": "git.renameBranch", "auth": false, "input": {"json": {"workspaceId": "${W3E}06", "oldName": "draft", "newName": "final"}}}

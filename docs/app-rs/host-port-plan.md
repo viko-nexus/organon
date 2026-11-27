@@ -1382,3 +1382,90 @@ Merged in [#158](https://github.com/viko-nexus/organon/pull/158).
   - Kept: when a folder vanishes between the workspace check and git, the Rust host answers
     simple-git's `NOT_FOUND`; the original, on a cold cache, throws while it resolves the
     environment and answers `INTERNAL_SERVER_ERROR`. A race only.
+
+### 3d, second part: branch checkout and rename
+
+Merged in [#PR](https://github.com/viko-nexus/organon/pull/PR).
+
+- **The naming job:** both procedures first cancel the workspace's naming job and wait for a
+  branch rename it is committing
+  ([cancelAndWaitWorkspaceTitleCommit](https://github.com/viko-nexus/organon/blob/ae79bc1577ff970f2f3a179df783c47e71ea4ac7/app/packages/host-service/src/workspaces/workspace-title-jobs.ts#L73)). The job
+  lives in host-service's memory, so the bridge gains two messages
+  ([front-door-bridge.ts](../../app/packages/host-service/src/front-door-bridge/front-door-bridge.ts)):
+  - `cancelNaming` runs `cancelAndWaitWorkspaceTitleCommit`. The Rust host sends it once,
+    with a 15 second limit (a naming commit renames the branch with a 10 second limit), before
+    any git command. When it is refused, fails or runs out of time, the call goes to the
+    original, which cancels the job itself; cancelling twice changes nothing.
+  - `branchChosen` runs what
+    [updateLocalWorkspace](https://github.com/viko-nexus/organon/blob/ae79bc1577ff970f2f3a179df783c47e71ea4ac7/app/packages/host-service/src/workspaces/local-workspace-store.ts#L325) runs for a branch the
+    user chose: the job is cancelled, and naming may still retitle the workspace but never
+    rename its branch (`keepWorkspaceBranch`).
+  - An installed host-service without them answers 400, so the calls go to the original.
+- **Ported** ([git_branch.rs](../../app-rs/crates/host/src/procedures/git_branch.rs)):
+  - `git.checkoutBranch` ([git.ts L590](https://github.com/viko-nexus/organon/blob/ae79bc1577ff970f2f3a179df783c47e71ea4ac7/app/packages/host-service/src/trpc/router/git/git.ts#L590)):
+    [gitCheckoutBranchTask](https://github.com/viko-nexus/organon/blob/ae79bc1577ff970f2f3a179df783c47e71ea4ac7/app/packages/host-service/src/workers/tasks/git.ts#L493) refuses a dirty tree and a branch
+    another worktree holds, fetches a branch neither local nor tracked from `origin` (a
+    missing remote ref is not a failure), then `git switch`; the refusals answer as
+    [CHECKOUT_REFUSALS](https://github.com/viko-nexus/organon/blob/ae79bc1577ff970f2f3a179df783c47e71ea4ac7/app/packages/host-service/src/trpc/router/git/git.ts#L147) does, and past 120 seconds with the
+    pool's timeout text. Then the row's `branch` and `updatedAt` are written, and
+    `branchChosen`, `workspace:changed` and the git status mark go over the bridge, in the
+    original's order. With no row, only the mark.
+  - A failure while reading the status, the worktrees or the refs goes to the original: nothing
+    was written. Once the fetch or the switch has run, the answer is given here. A failed row
+    write after the switch also goes to the original, which finds the branch checked out and
+    writes the row; if the tree changed in between it refuses it as dirty, with HEAD moved, the
+    state the original's own failed write leaves.
+  - `git.renameBranch` ([git.ts L536](https://github.com/viko-nexus/organon/blob/ae79bc1577ff970f2f3a179df783c47e71ea4ac7/app/packages/host-service/src/trpc/router/git/git.ts#L536)): the caller's old name,
+    or the row's branch when that name is gone (naming renamed it); `PRECONDITION_FAILED` when
+    `ls-remote` finds it on `origin`, a failed `ls-remote` letting the rename go ahead; then
+    `git branch -m` and the mark. A failed `branch --list` goes to the original; a failed
+    `branch -m`, after `ls-remote` has reached the remote, is answered with git's text.
+  - Every Rust git write now sets `GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS=false`, as simple-git's
+    `allowEnvironment` plugin does for every git it starts; a hook sees it.
+- **Kept as the original has them:**
+  - `renameBranch` takes `oldName` and `newName` as any string, not as `branchName`. A new
+    name of `-f` turns `git branch -m <old> -f` into a forced rename of the current branch to
+    `<old>`, and the branch that had that name is lost (checked with git 2.50 on 2026-11-27).
+    Both hosts do the same; changing the schema changes the API (trpc-compat), so it is left
+    for the owner.
+  - A naming job an agent event queues during a checkout can commit between the row write and
+    `branchChosen`. The original has the same gap for the whole worker task; the bridge adds
+    one round trip to it.
+- **The harness:**
+  - `prepare-recording.sh` builds `g3d2`: a clone of a bare origin with a local branch, a
+    tracked one, one origin made after the clone and a second worktree that holds a branch; a
+    dirty clone; one whose origin is gone; a folder whose row names a branch but holds no
+    repository; a clone on a branch never pushed; and a repository with no remote.
+  - The isolated original links Claude's agent memory into every worktree workspace when it
+    starts ([shareClaudeContextForWorktrees](https://github.com/viko-nexus/organon/blob/ae79bc1577ff970f2f3a179df783c47e71ea4ac7/app/packages/host-service/src/trpc/router/workspace-creation/shared/share-claude-context.ts#L134)).
+    A fixture it reached while a wave recorded changed under the recording, so
+    `replay-waves.sh` now waits until it has reached the fixtures in the scratch folder.
+  - The workspaces table is not compared (the original syncs other fixtures' `head_sha` in the
+    background, as in earlier write waves); the `workspace:changed` event, read from the row
+    after the write, carries the branch and `updatedAt`. The held worktree's index under
+    `.git/worktrees/held` holds file times and is compared by its bytes, so the harness marks
+    it as noise in the two calls that switch that worktree.
+- **Results:**
+  - [wave3d2.calls.jsonl](../../app-rs/cases/wave3d2.calls.jsonl) holds 28 calls: checkouts of
+    a local branch, a tracked one, one fetched first, the current one, one on neither side, one
+    another worktree holds, from a dirty tree, from a lost origin (unknown and known branch),
+    from a folder with no repository, of the second worktree onto its own and another branch;
+    renames of a branch never pushed, of one on origin, of a name naming renamed, onto a name
+    that exists, with no remote, from an empty name; and the refusals. Recorded from the
+    `release-next` build made from this branch: 28 of 28 against both hosts; 17 answered in
+    Rust, 11 forwarded as designed.
+  - Every wave, recorded fresh: 818 of 818 against the original and 818 of 818 against the
+    front door (23 waves). After the review fixes, waves 3d2 and 3d1 again: 28 and 24 of each,
+    against both hosts.
+  - Tests: 165 in the crate's library, the bridge's 10 in host-service.
+- **From the review** (one round):
+  - Fixed: a `cancelNaming` that ran out of time was sent a second time and waited on the same
+    commit again, up to 30 s before the original took the call; it is now sent once.
+  - Fixed: the comment on a failed row write after the switch claimed more than the original
+    does (above); the tests' bare origins, this part's and 3d first part's, were left in the
+    temporary folder.
+  - Added: a read that fails after the cancel goes to the original; a single try is not
+    repeated.
+  - Kept: the order "cancel, then git" was already shown: with the cancel refused, `HEAD` and
+    the branches are as they were.
+  - Kept as the original has them: the `renameBranch` schema and the naming gap (above).

@@ -37,6 +37,18 @@ for _ in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:48942/ && break; 
 if ! kill -0 $ORIGINAL 2> /dev/null || ! kill -0 $DOOR 2> /dev/null; then
   echo "a host did not start: see $S/original.log and $S/front-door.log"; exit 1
 fi
+# Once started, the original links Claude's agent memory into every worktree workspace whose
+# project folder exists (shareClaudeContextForWorktrees). A fixture it reaches while a wave
+# records changes under the recording, so wait until it has reached those in the scratch folder.
+unlinked() {
+  sqlite3 -separator ' ' "$HOST_DB_PATH" "select w.worktree_path, p.repo_path from workspaces w
+    join projects p on p.id = w.project_id where w.type = 'worktree' and w.worktree_path like '$S/%'" |
+    while read -r wt repo; do
+      [ -d "$wt" ] && [ -d "$repo" ] && [ "$wt" != "$repo" ] && [ ! -L "$wt/.claude/agent-memory-local" ] && echo "$wt"
+    done
+}
+for _ in $(seq 1 120); do [ -z "$(unlinked)" ] && break; sleep 0.5; done
+[ -z "$(unlinked)" ] || echo "the original has not linked agent memory into: $(unlinked | tr '\n' ' ')"
 cd "$R"
 failed=0
 for w in ${WAVES:-$(ls cases/*.calls.jsonl | sed 's|cases/||; s|\.calls\.jsonl||')}; do
