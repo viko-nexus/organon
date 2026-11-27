@@ -127,7 +127,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
   | Retire host-service | 1 to 2 |
   | **Total** | **about 13.5 to 19.5, so 3 to 4 weeks**, as before |
 
-- **Wave 4 is next and waits for the owner's go-ahead** (D-58). It is the riskiest: a mistake
+- **Wave 4 started 2026-11-27** after the owner's go-ahead (D-58). Its survey moved the event bus to the end (see [host-port-plan.md](../app-rs/host-port-plan.md#wave-4-live-parts)); 4-1, tag folder writes, done in PR_LINK. It is the riskiest: a mistake
   in the pty daemon ends running terminals and agents, so it gets its own E2E with
   long-running terminals.
 
