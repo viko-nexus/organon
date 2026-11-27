@@ -297,8 +297,14 @@ export const createSettingsRouter = () => {
 		setKeepScreenOn: publicProcedure
 			.input(z.object({ enabled: z.boolean() }))
 			.mutation(async ({ input }) => {
+				const previous = appState.data.keepScreenOnState;
 				appState.data.keepScreenOnState = { enabled: input.enabled };
-				await appState.write();
+				try {
+					await appState.write();
+				} catch (error) {
+					appState.data.keepScreenOnState = previous;
+					throw error;
+				}
 				const keepScreenOn = getKeepScreenOn();
 				keepScreenOn.refresh();
 				return keepScreenOn.state();
