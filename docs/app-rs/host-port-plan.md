@@ -1385,7 +1385,7 @@ Merged in [#158](https://github.com/viko-nexus/organon/pull/158).
 
 ### 3d, second part: branch checkout and rename
 
-Merged in [#PR](https://github.com/viko-nexus/organon/pull/PR).
+Merged in [#159](https://github.com/viko-nexus/organon/pull/159).
 
 - **The naming job:** both procedures first cancel the workspace's naming job and wait for a
   branch rename it is committing
