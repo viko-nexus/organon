@@ -1657,7 +1657,7 @@ Merged in [#161](https://github.com/viko-nexus/organon/pull/161).
 
 ### 3e, third part: projects restored
 
-Merged in PR_LINK.
+Merged in [#169](https://github.com/viko-nexus/organon/pull/169).
 
 - **Ported** ([project_clone.rs](../../app-rs/crates/host/src/procedures/project_clone.rs)):
   [`project.restore`](https://github.com/viko-nexus/organon/blob/2130b729c/app/packages/host-service/src/trpc/router/project/project.ts#L863)
