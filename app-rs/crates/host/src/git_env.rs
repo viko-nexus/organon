@@ -3,26 +3,40 @@
 //! (`getToolEnvironment`, terminal/clean-shell-env.ts), `GIT_TERMINAL_PROMPT=0`, `GIT_ASKPASS`
 //! with a token for an https remote, `GIT_OPTIONAL_LOCKS=0` and `LC_ALL=C`. Each cache keeps the
 //! original's lifetime: the shell's snapshot 60 seconds, a repository's remote and a host's
-//! token 5 minutes. A cache miss that several calls hit at once is looked up once.
+//! token 5 minutes. Calls that miss the same entry at once share one lookup, as the original's
+//! in-flight promises do, and a lookup for one key never waits for another key's.
+//!
+//! Two deliberate differences. A snapshot past its 60 seconds is still answered while a new
+//! one is read in the background, and kept when that read fails: host-service's status polls
+//! keep its own cache warm, which this host's writes alone would not. And the login shell is
+//! not started when this host has a controlling terminal (Organon started from a terminal):
+//! without `setsid`, which needs unsafe code, an interactive shell would stop on that terminal
+//! or take it over. This process's environment is used then; it came from that terminal.
 
 use std::collections::{BTreeMap, HashMap};
+use std::future::Future;
 use std::path::PathBuf;
+use std::pin::Pin;
 use std::process::{ExitStatus, Stdio};
-use std::sync::LazyLock;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
 
 use tokio::io::AsyncReadExt;
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, OnceCell};
 
 pub type Env = BTreeMap<String, String>;
 
 const SHELL_ENV_TIMEOUT: Duration = Duration::from_secs(8);
 const SHELL_ENV_TTL: Duration = Duration::from_secs(60);
 const DELIMITER: &str = "__ORGANON_SHELL_ENV__";
+const TERMINAL: &str = "this host has a controlling terminal";
 const REMOTE_URL_TTL: Duration = Duration::from_secs(5 * 60);
 const TOKEN_TTL: Duration = Duration::from_secs(5 * 60);
 /// `git credential fill` and `gh auth token` are each given this long.
 const LOOKUP_TIMEOUT: Duration = Duration::from_secs(10);
+/// `id -P` answers at once; this only stops a stuck directory service from holding a write.
+const ACCOUNT_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// `SHELL_BOOTSTRAP_KEYS`: what the login shell starts from, besides three fixed values.
 const SHELL_BOOTSTRAP_KEYS: [&str; 33] = [
@@ -74,6 +88,54 @@ enum ShellSource {
     Fixed(Option<String>),
 }
 
+/// One lookup per key at a time: callers that arrive while it runs get its answer.
+struct InFlight<T> {
+    running: std::sync::Mutex<HashMap<String, Arc<OnceCell<T>>>>,
+}
+
+impl<T: Clone + Send + Sync> InFlight<T> {
+    fn new() -> Self {
+        Self {
+            running: std::sync::Mutex::default(),
+        }
+    }
+
+    /// Boxed: the lookups nest, and debug builds would otherwise carry each one inline.
+    fn run<'a, F>(&'a self, key: &'a str, lookup: F) -> Pin<Box<dyn Future<Output = T> + Send + 'a>>
+    where
+        F: Future<Output = T> + Send + 'a,
+    {
+        Box::pin(async move {
+            let cell = self
+                .running
+                .lock()
+                .map(|mut running| running.entry(key.to_owned()).or_default().clone())
+                .unwrap_or_default();
+            let value = cell.get_or_init(|| lookup).await.clone();
+            if let Ok(mut running) = self.running.lock()
+                && running.get(key).is_some_and(|c| Arc::ptr_eq(c, &cell))
+            {
+                running.remove(key);
+            }
+            value
+        })
+    }
+}
+
+type Cache<T> = std::sync::Mutex<HashMap<String, (Instant, T)>>;
+
+fn cached<T: Clone>(cache: &Cache<T>, key: &str, ttl: Duration) -> Option<T> {
+    let cache = cache.lock().ok()?;
+    let (at, value) = cache.get(key)?;
+    (at.elapsed() < ttl).then(|| value.clone())
+}
+
+fn keep<T>(cache: &Cache<T>, key: &str, value: T) {
+    if let Ok(mut cache) = cache.lock() {
+        cache.insert(key.to_owned(), (Instant::now(), value));
+    }
+}
+
 pub struct GitEnv {
     /// This process's environment: the bootstrap values and the `GH_TOKEN` read come from it.
     process: Env,
@@ -81,18 +143,33 @@ pub struct GitEnv {
     tmpdir: PathBuf,
     shell: ShellSource,
     shell_timeout: Duration,
-    snapshot: Mutex<Option<(Instant, Env)>>,
-    remotes: Mutex<HashMap<String, (Instant, Option<String>)>>,
-    tokens: Mutex<HashMap<String, (Instant, String)>>,
+    /// Whether this process has a controlling terminal; a test can say it has.
+    has_terminal: fn() -> bool,
+    snapshot: std::sync::Mutex<Option<(Instant, Env)>>,
+    snapshot_reads: InFlight<Env>,
+    refreshing: AtomicBool,
+    told_terminal: AtomicBool,
+    remotes: Cache<Option<String>>,
+    remote_reads: InFlight<Option<String>>,
+    tokens: Cache<String>,
+    token_reads: InFlight<Option<String>>,
     askpass: Mutex<Option<(String, PathBuf)>>,
 }
 
 static SHARED: LazyLock<GitEnv> =
     LazyLock::new(|| GitEnv::new(process_env(), ShellSource::Account));
 
+/// Opening `/dev/tty` works only for a process that has a controlling terminal.
+fn has_controlling_terminal() -> bool {
+    std::fs::OpenOptions::new()
+        .read(true)
+        .open("/dev/tty")
+        .is_ok()
+}
+
 /// The environment git runs with in `repo`.
-pub async fn for_repo(repo: &str) -> Env {
-    SHARED.for_repo(repo).await
+pub fn for_repo(repo: &str) -> Pin<Box<dyn Future<Output = Env> + Send + '_>> {
+    Box::pin(SHARED.for_repo(repo))
 }
 
 fn process_env() -> Env {
@@ -176,12 +253,14 @@ fn shell_path(value: Option<&str>) -> Option<String> {
 
 /// The account's login shell: the last field of `id -P`, the passwd entry `getpwuid` reads.
 async fn account_shell() -> Option<String> {
-    let output = tokio::process::Command::new("/usr/bin/id")
+    let read = tokio::process::Command::new("/usr/bin/id")
         .arg("-P")
         .stdin(Stdio::null())
         .kill_on_drop(true)
-        .output()
+        .output();
+    let output = tokio::time::timeout(ACCOUNT_TIMEOUT, read)
         .await
+        .ok()?
         .ok()
         .filter(|o| o.status.success())?;
     let line = String::from_utf8_lossy(&output.stdout).into_owned();
@@ -266,15 +345,21 @@ impl GitEnv {
             tmpdir,
             shell,
             shell_timeout: SHELL_ENV_TIMEOUT,
-            snapshot: Mutex::default(),
-            remotes: Mutex::default(),
-            tokens: Mutex::default(),
+            has_terminal: has_controlling_terminal,
+            snapshot: std::sync::Mutex::default(),
+            snapshot_reads: InFlight::new(),
+            refreshing: AtomicBool::new(false),
+            told_terminal: AtomicBool::new(false),
+            remotes: Cache::default(),
+            remote_reads: InFlight::new(),
+            tokens: Cache::default(),
+            token_reads: InFlight::new(),
             askpass: Mutex::default(),
         }
     }
 
     /// `createGitEnvResolver(provider)(repo)`.
-    pub async fn for_repo(&self, repo: &str) -> Env {
+    pub async fn for_repo(&'static self, repo: &str) -> Env {
         let mut initial = self.tool_environment().await;
         initial.insert("GIT_TERMINAL_PROMPT".into(), "0".into());
         let remote = self.remote_url(repo, &initial).await;
@@ -300,31 +385,60 @@ impl GitEnv {
     /// `getToolEnvironment`: the login shell's snapshot, else this process's environment with
     /// the macOS `PATH` repaired. A cloud sandbox's managed set is never pushed to a desktop
     /// host, so there is nothing to lay over it.
-    async fn tool_environment(&self) -> Env {
-        let mut cached = self.snapshot.lock().await;
-        if let Some((at, env)) = cached.as_ref()
-            && at.elapsed() < SHELL_ENV_TTL
-        {
-            return env.clone();
-        }
-        match self.login_shell_env().await {
-            Ok(env) => {
-                *cached = Some((Instant::now(), env.clone()));
+    async fn tool_environment(&'static self) -> Env {
+        let snapshot = self.snapshot.lock().ok().and_then(|s| s.clone());
+        match snapshot {
+            Some((at, env)) if at.elapsed() < SHELL_ENV_TTL => env,
+            Some((_, env)) => {
+                if !self.refreshing.swap(true, Ordering::AcqRel) {
+                    tokio::spawn(async move {
+                        self.read_snapshot().await;
+                        self.refreshing.store(false, Ordering::Release);
+                    });
+                }
                 env
             }
-            Err(error) => {
-                eprintln!("[git-env] login shell environment not read: {error}");
-                let mut env = self.process.clone();
-                augment_path(&mut env);
-                env
-            }
+            None => self.read_snapshot().await,
         }
+    }
+
+    /// Reads the login shell once for every caller waiting on it; a failure answers the
+    /// fallback and keeps any earlier snapshot.
+    async fn read_snapshot(&'static self) -> Env {
+        self.snapshot_reads
+            .run("", async {
+                match Box::pin(self.login_shell_env()).await {
+                    Ok(env) => {
+                        if let Ok(mut snapshot) = self.snapshot.lock() {
+                            *snapshot = Some((Instant::now(), env.clone()));
+                        }
+                        env
+                    }
+                    Err(error) => {
+                        if let Some((_, env)) = self.snapshot.lock().ok().and_then(|s| s.clone()) {
+                            return env;
+                        }
+                        if !error.starts_with(TERMINAL)
+                            || !self.told_terminal.swap(true, Ordering::AcqRel)
+                        {
+                            eprintln!("[git-env] login shell environment not read: {error}");
+                        }
+                        let mut env = self.process.clone();
+                        augment_path(&mut env);
+                        env
+                    }
+                }
+            })
+            .await
     }
 
     /// `spawnCleanShellEnv`: `env` as an interactive login shell prints it, started from the
     /// minimal environment in `HOME`. It runs in a process group of its own, as `detached`
-    /// does: the host has no terminal for it to take.
+    /// does; with no controlling terminal there is no session for it to leave.
     async fn login_shell_env(&self) -> Result<Env, String> {
+        if (self.has_terminal)() {
+            return Err(format!("{TERMINAL}; this process's environment is used"));
+        }
         let shell = self.shell().await;
         let mut env = minimal_env(&self.process);
         env.insert("SHELL".into(), shell.clone());
@@ -396,35 +510,37 @@ impl GitEnv {
     }
 
     /// `getRemoteUrlCached`: `git remote get-url origin`, trimmed; `None` when it fails or is
-    /// empty. Both answers are kept for 5 minutes.
+    /// empty. Both answers are kept for 5 minutes. A folder that is gone is not kept: the
+    /// original throws before it keeps anything.
     async fn remote_url(&self, repo: &str, env: &Env) -> Option<String> {
-        let mut cached = self.remotes.lock().await;
-        if let Some((at, url)) = cached.get(repo)
-            && at.elapsed() < REMOTE_URL_TTL
-        {
-            return url.clone();
+        if let Some(url) = cached(&self.remotes, repo, REMOTE_URL_TTL) {
+            return url;
         }
-        let output = crate::git_binary::command_with_env(env)
-            .args(["remote", "get-url", "origin"])
-            .current_dir(repo)
-            .stdin(Stdio::null())
-            .kill_on_drop(true)
-            .output()
-            .await;
-        let url = output.ok().and_then(|o| {
-            // simple-git rejects a non-zero exit only when stderr says something.
-            if !o.status.success() && !o.stderr.is_empty() {
-                return None;
-            }
-            let url = crate::js::trim(&String::from_utf8_lossy(&o.stdout)).to_owned();
-            (!url.is_empty()).then_some(url)
-        });
-        cached.insert(repo.to_owned(), (Instant::now(), url.clone()));
-        url
+        self.remote_reads
+            .run(repo, async {
+                let output = crate::git_binary::command_with_env(env)
+                    .args(["remote", "get-url", "origin"])
+                    .current_dir(repo)
+                    .stdin(Stdio::null())
+                    .kill_on_drop(true)
+                    .output()
+                    .await
+                    .ok()?;
+                // simple-git rejects a non-zero exit only when stderr says something.
+                let url = if !output.status.success() && !output.stderr.is_empty() {
+                    None
+                } else {
+                    let url = crate::js::trim(&String::from_utf8_lossy(&output.stdout)).to_owned();
+                    (!url.is_empty()).then_some(url)
+                };
+                keep(&self.remotes, repo, url.clone());
+                url
+            })
+            .await
     }
 
     /// `LocalGitCredentialProvider.getCredentials`.
-    async fn credentials(&self, remote_url: Option<&str>) -> Env {
+    async fn credentials(&'static self, remote_url: Option<&str>) -> Env {
         let mut env = self.tool_environment().await;
         env.insert("GIT_TERMINAL_PROMPT".into(), "0".into());
         let Some(host) = remote_url.and_then(https_host) else {
@@ -442,21 +558,22 @@ impl GitEnv {
     }
 
     /// `getToken`: a token found is kept for 5 minutes; a failed lookup is not kept.
-    async fn token(&self, host: &str) -> Option<String> {
-        let mut cached = self.tokens.lock().await;
-        if let Some((at, token)) = cached.get(host)
-            && at.elapsed() < TOKEN_TTL
-        {
-            return Some(token.clone());
+    async fn token(&'static self, host: &str) -> Option<String> {
+        if let Some(token) = cached(&self.tokens, host, TOKEN_TTL) {
+            return Some(token);
         }
-        let token = self.lookup_token(host).await?;
-        cached.insert(host.to_owned(), (Instant::now(), token.clone()));
-        Some(token)
+        self.token_reads
+            .run(host, async {
+                let token = self.lookup_token(host).await?;
+                keep(&self.tokens, host, token.clone());
+                Some(token)
+            })
+            .await
     }
 
     /// `lookupToken`: for github.com this process's `GH_TOKEN`, then `GITHUB_TOKEN`; then
     /// `git credential fill`; then, for github.com, `gh auth token`.
-    async fn lookup_token(&self, host: &str) -> Option<String> {
+    async fn lookup_token(&'static self, host: &str) -> Option<String> {
         if host == "github.com" {
             for key in ["GH_TOKEN", "GITHUB_TOKEN"] {
                 if let Some(token) = self.process.get(key).filter(|t| !t.is_empty()) {
@@ -473,7 +590,7 @@ impl GitEnv {
         self.token_from_gh().await
     }
 
-    async fn token_from_git(&self, host: &str) -> Option<String> {
+    async fn token_from_git(&'static self, host: &str) -> Option<String> {
         use tokio::io::AsyncWriteExt;
         let mut env = self.tool_environment().await;
         env.insert("GIT_TERMINAL_PROMPT".into(), "0".into());
@@ -502,7 +619,7 @@ impl GitEnv {
         credential_password(&String::from_utf8_lossy(&output.stdout))
     }
 
-    async fn token_from_gh(&self) -> Option<String> {
+    async fn token_from_gh(&'static self) -> Option<String> {
         let env = self.tool_environment().await;
         let mut command = tokio::process::Command::new("gh");
         command
@@ -649,11 +766,18 @@ mod tests {
         assert_eq!(credential_password("username=u\n"), None);
     }
 
-    fn fixed(process: Env, shell: &str) -> GitEnv {
+    /// Generous: other tests' children can hold a pipe for a moment after a fork.
+    const TEST_SHELL_TIMEOUT: Duration = Duration::from_secs(4);
+
+    fn fixed_with(process: Env, shell: &str, timeout: Duration) -> &'static GitEnv {
         let mut git_env = GitEnv::new(process, ShellSource::Fixed(Some(shell.to_owned())));
-        // Generous: other tests' children can hold a pipe for a moment after a fork.
-        git_env.shell_timeout = Duration::from_secs(4);
-        git_env
+        git_env.shell_timeout = timeout;
+        git_env.has_terminal = || false;
+        Box::leak(Box::new(git_env))
+    }
+
+    fn fixed(process: Env, shell: &str) -> &'static GitEnv {
+        fixed_with(process, shell, TEST_SHELL_TIMEOUT)
     }
 
     fn script(dir: &std::path::Path, name: &str, body: &str) -> std::io::Result<String> {
@@ -722,15 +846,15 @@ mod tests {
             Some("1")
         );
         // A daemon keeps the pipe open and the shell never prints its closing delimiter.
-        let mut hanging = fixed(
+        let hanging = fixed_with(
             process,
             &script(
                 dir.path(),
                 "hangs",
                 "printf '__ORGANON_SHELL_ENV__A=1\\n'; sleep 30",
             )?,
+            Duration::from_millis(300),
         );
-        hanging.shell_timeout = Duration::from_millis(300);
         let started = Instant::now();
         assert_eq!(
             hanging.login_shell_env().await,
@@ -846,6 +970,137 @@ mod tests {
         let got = git_env.for_repo(&home).await;
         assert!(!got.contains_key("GIT_ASKPASS"));
         assert_eq!(got.get("HOME"), Some(&home));
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn a_host_with_a_terminal_never_starts_the_shell() -> std::io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let home = dir.path().to_string_lossy().into_owned();
+        let marker = dir.path().join("started");
+        let shell = script(
+            dir.path(),
+            "shell",
+            &format!("touch '{}'", marker.display()),
+        )?;
+        let mut git_env = GitEnv::new(
+            env(&[
+                ("HOME", &home),
+                ("PATH", "/usr/bin:/bin"),
+                ("ONLY_HERE", "1"),
+            ]),
+            ShellSource::Fixed(Some(shell)),
+        );
+        git_env.has_terminal = || true;
+        let git_env: &'static GitEnv = Box::leak(Box::new(git_env));
+        let got = git_env.tool_environment().await;
+        assert_eq!(got.get("ONLY_HERE").map(String::as_str), Some("1"));
+        assert!(!marker.exists());
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn callers_that_miss_at_once_share_one_shell() -> std::io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let home = dir.path().to_string_lossy().into_owned();
+        let count = dir.path().join("count");
+        let shell = script(
+            dir.path(),
+            "shell",
+            &format!(
+                "echo x >> '{}'; sleep 0.3; printf '__ORGANON_SHELL_ENV__A=1\\n__ORGANON_SHELL_ENV__'",
+                count.display()
+            ),
+        )?;
+        let git_env = fixed(env(&[("HOME", &home), ("PATH", "/usr/bin:/bin")]), &shell);
+        let (a, b, c) = tokio::join!(
+            git_env.tool_environment(),
+            git_env.tool_environment(),
+            git_env.tool_environment()
+        );
+        assert_eq!(
+            (a.get("A"), b.get("A"), c.get("A")),
+            (
+                Some(&"1".to_owned()),
+                Some(&"1".to_owned()),
+                Some(&"1".to_owned())
+            )
+        );
+        assert_eq!(std::fs::read_to_string(&count)?.lines().count(), 1);
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn an_old_snapshot_answers_while_a_new_one_is_read() -> std::io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let home = dir.path().to_string_lossy().into_owned();
+        let shell = script(
+            dir.path(),
+            "shell",
+            "sleep 0.2; printf '__ORGANON_SHELL_ENV__A=new\\n__ORGANON_SHELL_ENV__'",
+        )?;
+        let git_env = fixed(env(&[("HOME", &home), ("PATH", "/usr/bin:/bin")]), &shell);
+        let old = Instant::now()
+            .checked_sub(SHELL_ENV_TTL + Duration::from_secs(1))
+            .unwrap_or_else(Instant::now);
+        if let Ok(mut snapshot) = git_env.snapshot.lock() {
+            *snapshot = Some((old, env(&[("A", "old")])));
+        }
+        let started = Instant::now();
+        assert_eq!(
+            git_env
+                .tool_environment()
+                .await
+                .get("A")
+                .map(String::as_str),
+            Some("old")
+        );
+        assert!(started.elapsed() < Duration::from_millis(150));
+        for _ in 0..100 {
+            if git_env
+                .tool_environment()
+                .await
+                .get("A")
+                .map(String::as_str)
+                == Some("new")
+            {
+                return Ok(());
+            }
+            tokio::time::sleep(Duration::from_millis(30)).await;
+        }
+        panic!("the snapshot was not read again");
+    }
+
+    #[tokio::test]
+    async fn a_missing_folder_is_not_kept_as_having_no_remote() -> std::io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let home = dir.path().to_string_lossy().into_owned();
+        let shell = script(
+            dir.path(),
+            "shell",
+            r#"printf '__ORGANON_SHELL_ENV__'; /usr/bin/env; printf '__ORGANON_SHELL_ENV__'"#,
+        )?;
+        let path = std::env::var("PATH").unwrap_or_default();
+        let git_env = fixed(env(&[("HOME", &home), ("PATH", &path)]), &shell);
+        let repo = dir.path().join("later");
+        let repo_path = repo.to_string_lossy().into_owned();
+        let tool = git_env.tool_environment().await;
+        assert_eq!(git_env.remote_url(&repo_path, &tool).await, None);
+        let made = std::process::Command::new("git")
+            .args(["init", "-q"])
+            .arg(&repo)
+            .status()?
+            .success()
+            && std::process::Command::new("git")
+                .args(["remote", "add", "origin", "https://h.test/x.git"])
+                .current_dir(&repo)
+                .status()?
+                .success();
+        assert!(made);
+        assert_eq!(
+            git_env.remote_url(&repo_path, &tool).await,
+            Some("https://h.test/x.git".into())
+        );
         Ok(())
     }
 }

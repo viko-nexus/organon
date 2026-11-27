@@ -131,11 +131,7 @@ fn developer_dir(system: &dyn System) -> Option<PathBuf> {
 /// Whether running plain `git` reaches the shim, whatever the working directory.
 fn path_leads_to_shim(system: &dyn System) -> bool {
     let path = system.var("PATH").unwrap_or_else(|| DEFAULT_PATH.into());
-    path_in_leads_to_shim(system, &path)
-}
-
-fn path_in_leads_to_shim(system: &dyn System, path: &OsStr) -> bool {
-    for dir in std::env::split_paths(path) {
+    for dir in std::env::split_paths(&path) {
         // execvp resolves empty and relative entries against the child's cwd.
         if dir.as_os_str().is_empty() || dir.is_relative() {
             return false;
@@ -274,14 +270,29 @@ pub fn command() -> tokio::process::Command {
     command
 }
 
-/// git with `env` as its whole environment, as simple-git runs it (`gitLaunch(env)`): the
-/// direct git, with the shim's variables over `env`, only when `env`'s `PATH` leads to the
-/// shim; otherwise plain `git`, found on that `PATH`.
+/// What the shim's choice of git and its variables depend on (`KEY_VARIABLES`, git-binary.ts).
+const KEY_VARIABLES: [&str; 10] = [
+    "PATH",
+    "DEVELOPER_DIR",
+    "TOOLCHAINS",
+    "SDKROOT",
+    "CPATH",
+    "LIBRARY_PATH",
+    "MANPATH",
+    "xcrun_log",
+    "xcrun_nocache",
+    "xcrun_verbose",
+];
+
+/// git with `env` as its whole environment, as simple-git runs it (`gitLaunch(env)`). The
+/// direct git was found for this process's environment, so it is used only when `env` holds
+/// the same values for everything the shim reads; otherwise plain `git`, found on `env`'s
+/// `PATH`, lets the shim choose for `env` itself.
 pub fn command_with_env(env: &BTreeMap<String, String>) -> tokio::process::Command {
-    let path = env
-        .get("PATH")
-        .map_or_else(|| OsString::from(DEFAULT_PATH), OsString::from);
-    let direct = direct().filter(|_| path_in_leads_to_shim(&RealSystem, &path));
+    let same_tools = KEY_VARIABLES
+        .iter()
+        .all(|key| env.get(*key).map(OsString::from) == std::env::var_os(key));
+    let direct = direct().filter(|_| same_tools);
     let mut command = match &direct {
         Some(direct) => tokio::process::Command::new(&direct.binary),
         None => tokio::process::Command::new("git"),
