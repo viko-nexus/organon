@@ -106,11 +106,14 @@ export function ModelPicker({
 	if (!model && settings.length === 0 && !canSwitchAgent) return null;
 	const showsModels = Boolean(model) || canSwitchAgent;
 	const currentAgentLabel = currentAgent?.label;
-	const pillLabel =
+	const shownLabel =
 		currentLabel(model) ??
 		model?.label ??
 		currentAgentLabel ??
 		settings[0]?.label;
+	const pillLabel = agentSwitcher?.via
+		? `${agentSwitcher.via} · ${shownLabel}`
+		: shownLabel;
 	const modelLabelHidden = Boolean(hideModelLabel && agentIcon);
 	const hiddenLabels = [
 		modelLabelHidden ? pillLabel : null,

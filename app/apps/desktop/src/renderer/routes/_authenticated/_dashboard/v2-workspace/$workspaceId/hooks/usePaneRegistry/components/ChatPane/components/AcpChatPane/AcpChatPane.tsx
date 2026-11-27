@@ -422,6 +422,14 @@ export function AcpChatPane({
 		retry: false,
 	});
 
+	// A config with its own env (9Router's address, another account) is named
+	// next to the model, since its icon and models are its agent's.
+	const viaConfig = agentConfigs?.find(
+		(config) =>
+			config.id === agent?.configId &&
+			config.presetId === agent?.id &&
+			Object.keys(config.env).length > 0,
+	)?.label;
 	const agentSwitch = useMemo(() => {
 		if (!agent || !onSwitchAgent) return undefined;
 		const presetIds = switchableChatPresets(
@@ -434,6 +442,7 @@ export function AcpChatPane({
 		if (!presetIds.includes(agent.id)) return undefined;
 		return {
 			currentPresetId: agent.id,
+			...(viaConfig ? { via: viaConfig } : {}),
 			agents: presetIds.map((presetId) => ({
 				presetId,
 				label:
@@ -512,6 +521,7 @@ export function AcpChatPane({
 		agentLabel,
 		installedPresetIds,
 		presetLabel,
+		viaConfig,
 		onSwitchAgent,
 		onOpenAgentChat,
 		sessionId,

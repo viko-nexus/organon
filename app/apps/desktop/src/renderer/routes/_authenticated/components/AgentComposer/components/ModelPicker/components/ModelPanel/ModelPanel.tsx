@@ -254,7 +254,7 @@ export function ModelPanel({
 								aria-label={entry.label}
 								aria-selected={selected}
 								className={cn(
-									"relative flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-md px-1.5 text-[11px] text-muted-foreground/70 transition-colors hover:bg-foreground/[0.07] hover:text-foreground",
+									"relative flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 text-[11px] text-muted-foreground/70 transition-colors hover:bg-foreground/[0.07] hover:text-foreground",
 									selected &&
 										"text-foreground after:absolute after:inset-x-1.5 after:-bottom-1.5 after:h-0.5 after:rounded-full after:bg-foreground",
 								)}
@@ -281,6 +281,9 @@ export function ModelPanel({
 								) : (
 									entry.label.slice(0, 2)
 								)}
+								{entry.presetId === currentPresetId && agentSwitcher?.via ? (
+									<span>{agentSwitcher.via}</span>
+								) : null}
 							</button>
 						);
 					})}
