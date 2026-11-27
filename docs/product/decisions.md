@@ -1613,3 +1613,22 @@ The owner agreed to all four open points of [phase 13](../plan/phase-13-rust-hos
   `AGENTS.md` now says so.
 - **D. Start.** Wave 3 comes first, now that phase 12 has settled the project and workspace
   behaviour it ports. Its survey is in [host-port-plan.md](../app-rs/host-port-plan.md#wave-3-git-writes-projects-and-workspaces).
+
+## D-79 · 2026-11-27 · Role prompts version 2 approved; About shows 0.0.0 until the first release
+
+The owner approved both on 2026-11-27 ("review draft role prompt setuju", "versi 0.0.0 di about
+juga setuju").
+
+- **Role prompts v2.** The five drafts of [phase 8](../plan/phase-08-role-prompts-v2.md) replace
+  each role's `persona` in
+  [role-defaults.ts](https://github.com/viko-nexus/organon/blob/7c44be62e/app/packages/host-service/src/terminal-agents/claude-roles/role-defaults.ts#L24),
+  with a test that every persona has the ten parts in order. The Rust copy
+  (`app-rs/crates/host/src/procedures/claude_roles.json`) is regenerated from it. A role file
+  the owner already has is not overwritten: each is updated with Settings › Agent commands ›
+  Claude › the role › Reset to default.
+- **About shows 0.0.0.** Only the macOS About panel changes (`setAboutPanelOptions`). The
+  packages keep 2.0.9, because the version is compared elsewhere: a host-service below
+  [MIN_HOST_SERVICE_VERSION 1.21.0](https://github.com/viko-nexus/organon/blob/7c44be62e/app/packages/shared/src/host-version.ts#L33)
+  is treated as incompatible, and attachment parts need
+  [2.0.4](https://github.com/viko-nexus/organon/blob/7c44be62e/app/packages/shared/src/attachment-limits.ts#L38).
+  Real version numbers and release tags wait for the first release ([phase 10](../plan/phase-10-openbot-ideas.md), item 2).
