@@ -16,7 +16,11 @@ import {
 	resetTerminalBaseEnvForTests,
 } from "../terminal/env";
 import { setDefaultAccountSelection } from "../trpc/router/usage/default-account";
-import { buildChatAgentEnv, chatSelectionScope } from "./agentEnv";
+import {
+	buildChatAgentEnv,
+	chatSelectionScope,
+	gatewayModelConfig,
+} from "./agentEnv";
 
 const MIGRATIONS_FOLDER = resolve(import.meta.dir, "../../drizzle");
 const PERSONAL = "00000000-0000-0000-0000-0000000000c1";
@@ -157,5 +161,68 @@ describe("chatSelectionScope", () => {
 		expect(chatSelectionScope(db, "claude-acp", "plain")).toBe("claude-acp");
 		expect(chatSelectionScope(db, "claude-acp", "deleted")).toBe("claude-acp");
 		expect(chatSelectionScope(db, "claude-acp", null)).toBe("claude-acp");
+	});
+});
+
+describe("gatewayModelConfig", () => {
+	const answering = (body: unknown, status = 200) => {
+		const calls: { url: string; auth: string | undefined }[] = [];
+		const fetchModels = (async (url: string, init?: RequestInit) => {
+			calls.push({
+				url,
+				auth: (init?.headers as Record<string, string>)?.authorization,
+			});
+			return new Response(JSON.stringify(body), { status });
+		}) as unknown as typeof fetch;
+		return { calls, fetchModels };
+	};
+
+	it("lists a gateway's models as claude-agent-acp's allowlist, once per ten minutes", async () => {
+		const { calls, fetchModels } = answering({
+			data: [{ id: "cc/claude-opus-4-8" }, { id: "codex" }, { id: "" }, {}],
+		});
+		const env = {
+			ANTHROPIC_BASE_URL: "http://gateway.test/",
+			ANTHROPIC_AUTH_TOKEN: "t-1",
+		};
+		let clock = 1_000;
+		const config = await gatewayModelConfig(env, fetchModels, () => clock);
+		expect(JSON.parse(config ?? "null")).toEqual({
+			availableModels: ["cc/claude-opus-4-8", "codex"],
+		});
+		expect(calls).toEqual([
+			{ url: "http://gateway.test/v1/models", auth: "Bearer t-1" },
+		]);
+		clock += 60_000;
+		await gatewayModelConfig(env, fetchModels, () => clock);
+		expect(calls).toHaveLength(1);
+		clock += 10 * 60_000;
+		await gatewayModelConfig(env, fetchModels, () => clock);
+		expect(calls).toHaveLength(2);
+	});
+
+	it("keeps Claude's list without a gateway, with an allowlist set, or on a refusal", async () => {
+		const { calls, fetchModels } = answering({ error: "no" }, 401);
+		expect(await gatewayModelConfig({}, fetchModels)).toBeNull();
+		expect(
+			await gatewayModelConfig(
+				{ ANTHROPIC_BASE_URL: "http://a.test", CLAUDE_MODEL_CONFIG: "{}" },
+				fetchModels,
+			),
+		).toBeNull();
+		const refused = { ANTHROPIC_BASE_URL: "http://refused.test" };
+		let clock = 1_000;
+		expect(
+			await gatewayModelConfig(refused, fetchModels, () => clock),
+		).toBeNull();
+		// A refusal is kept for 30 s, so chat starts do not each wait on it.
+		clock += 10_000;
+		expect(
+			await gatewayModelConfig(refused, fetchModels, () => clock),
+		).toBeNull();
+		expect(calls).toHaveLength(1);
+		clock += 30_000;
+		await gatewayModelConfig(refused, fetchModels, () => clock);
+		expect(calls).toHaveLength(2);
 	});
 });
