@@ -44,7 +44,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 3d | `git.fetchBranches`, `git.push`; git's environment for every git write | `git_remote::fetch_branches`, `push`; `git_env::for_repo` | done 2026-11-27 ([#158](https://github.com/viko-nexus/organon/pull/158)), replay 24/24 |
 | 3d, second part | `git.checkoutBranch`, `git.renameBranch`; the bridge's `cancelNaming` and `branchChosen` | `git_branch::checkout_branch`, `rename_branch` | done 2026-11-27 ([#159](https://github.com/viko-nexus/organon/pull/159)), replay 28/28 |
 | 3e, first part | `project.create` (`empty`, `folder`, `importLocal`), `project.initializeGit` | `project_create::create`, `initialize_git` | done 2026-11-27 ([#160](https://github.com/viko-nexus/organon/pull/160)), replay 41/41 |
-| 3e, second part | `project.create` (`clone`, `template`), `project.setup` | `project_clone::create`, `setup` | done 2026-11-27 (PR_LINK), replay 64/64 |
+| 3e, second part | `project.create` (`clone`, `template`), `project.setup` | `project_clone::create`, `setup` | done 2026-11-27 ([#161](https://github.com/viko-nexus/organon/pull/161)), replay 64/64 |
 | 4 | `tagFolders.upsert`, `tagFolders.delete`, `workspace.update` | | move with the event bus: each sends an event from the original |
 | 4 | `panes`, `notifications` | | move with terminals and the desktop bridge |
 | 3 | `workspaces` (writes), `workspace.delete` | | move with the git writes and workspaces |
