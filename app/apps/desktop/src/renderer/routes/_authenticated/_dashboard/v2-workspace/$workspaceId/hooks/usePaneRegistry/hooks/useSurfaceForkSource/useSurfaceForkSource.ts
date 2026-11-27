@@ -23,9 +23,11 @@ export function useSurfaceForkSource(
 	if (pane.kind === "chat") {
 		const { agent } = pane.data;
 		if (!agent?.sessionId) return null;
-		const config = configs.find(
-			(entry) => entry.presetId === agent.id && entry.forkArgs?.length,
-		);
+		const forks = (entry: (typeof configs)[number]) =>
+			entry.presetId === agent.id && !!entry.forkArgs?.length;
+		const config =
+			configs.find((entry) => entry.id === agent.configId && forks(entry)) ??
+			configs.find(forks);
 		if (!config) return null;
 		return {
 			into: "cli",

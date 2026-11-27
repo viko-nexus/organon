@@ -160,9 +160,12 @@ export function AcpChatPane({
 	const { hostUrl } = useWorkspaceClient();
 	const hostInfo = useHostServiceInfo(hostUrl);
 	const { data: agentConfigs } = useV2AgentConfigs(hostUrl);
+	// A config edited since to run another agent no longer applies to this chat.
 	const agentLabel = (
-		agentConfigs?.find((config) => config.id === agent?.configId) ??
-		agentConfigs?.find((config) => config.id === agent?.id)
+		agentConfigs?.find(
+			(config) =>
+				config.id === agent?.configId && config.presetId === agent?.id,
+		) ?? agentConfigs?.find((config) => config.id === agent?.id)
 	)?.label;
 	const harness = acpHarnessForPreset(agent?.id);
 	const [failure, setFailure] = useState<string | null>(null);
@@ -341,7 +344,7 @@ export function AcpChatPane({
 			}
 			if (!agent) return;
 			void forkToWorktree({
-				agentId: agent.id,
+				agentId: agent.configId ?? agent.id,
 				agentLabel: agentLabel ?? agent.id,
 				transcript,
 			});
@@ -450,9 +453,7 @@ export function AcpChatPane({
 				const label =
 					agentConfigs?.find((config) => config.presetId === presetId)?.label ??
 					presetId;
-				const currentLabel =
-					agentConfigs?.find((config) => config.presetId === agent.id)?.label ??
-					agent.id;
+				const currentLabel = presetLabel ?? agent.id;
 				const target: AgentSwitchTarget = {
 					presetId,
 					label,
@@ -510,6 +511,7 @@ export function AcpChatPane({
 		agentConfigs,
 		agentLabel,
 		installedPresetIds,
+		presetLabel,
 		onSwitchAgent,
 		onOpenAgentChat,
 		sessionId,

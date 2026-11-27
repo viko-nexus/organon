@@ -7,6 +7,7 @@ import {
 } from "@organon/chat/protocol";
 import type { HarnessStartOptions } from "../../harness";
 import { FakeHarness } from "../../harness/fake";
+import type { SelectionScope } from "../../selections";
 import { agentMessage, turn } from "../../testing/fixtures";
 import { createTestRuntime } from "../../testing/testRuntime";
 import { FAKE_HARNESS, waitFor } from "../../testing/testUtils";
@@ -45,7 +46,7 @@ const configOptions: SessionConfigOption[] = [
 	},
 ];
 
-function selectionRuntime() {
+function selectionRuntime(selectionScope?: SelectionScope) {
 	const starts: ChatSelections[] = [];
 	const held: (() => void)[] = [];
 	let holdSettings = false;
@@ -118,6 +119,7 @@ function selectionRuntime() {
 			[FAKE_HARNESS, harness],
 			[OTHER_HARNESS, harness],
 		]),
+		...(selectionScope ? { selectionScope } : {}),
 	});
 	const create = (
 		harness: string,
@@ -129,6 +131,7 @@ function selectionRuntime() {
 			rememberSelections?: boolean;
 			resumes?: boolean;
 			fallbackModeId?: string;
+			agentConfigId?: string;
 		} = {},
 	) =>
 		runtime.commands.createSession({
@@ -141,6 +144,7 @@ function selectionRuntime() {
 			...(extra.modeId ? { modeId: extra.modeId } : {}),
 			...(extra.rememberSelections ? { rememberSelections: true } : {}),
 			...(extra.fallbackModeId ? { fallbackModeId: extra.fallbackModeId } : {}),
+			...(extra.agentConfigId ? { agentConfigId: extra.agentConfigId } : {}),
 			...(extra.resumes ? { resume: { harnessSessionId: "agent-1" } } : {}),
 			...(extra.replacesSessionId
 				? {
@@ -207,6 +211,46 @@ describe("chat selections", () => {
 			},
 			{ modelId: "default", effortId: "high", modeId: "acceptEdits" },
 			{},
+		]);
+		await runtime.dispose();
+	});
+
+	test("a chat on a config with its own endpoint keeps its own picks", async () => {
+		const { runtime, starts, create, idle, pick } = selectionRuntime(
+			(harness, agentConfigId) =>
+				agentConfigId === "c-9router" ? `${harness}@${agentConfigId}` : harness,
+		);
+		await pick(create(FAKE_HARNESS).sessionId);
+
+		// The default account's picks do not reach a 9Router chat.
+		const routed = create(FAKE_HARNESS, { agentConfigId: "c-9router" });
+		await idle(routed.sessionId);
+		await runtime.commands.setConfigOption({
+			commandId: randomUUID(),
+			sessionId: routed.sessionId,
+			configId: "model",
+			value: "default",
+			confirm: true,
+		});
+
+		create(FAKE_HARNESS);
+		create(FAKE_HARNESS, { agentConfigId: "c-9router" });
+		// A config with no endpoint of its own shares the agent's picks.
+		create(FAKE_HARNESS, { agentConfigId: "c-claude" });
+
+		expect(starts.slice(1)).toEqual([
+			{},
+			{
+				modelId: "deepseek-v4.1-flash",
+				effortId: "high",
+				modeId: "acceptEdits",
+			},
+			{ modelId: "default" },
+			{
+				modelId: "deepseek-v4.1-flash",
+				effortId: "high",
+				modeId: "acceptEdits",
+			},
 		]);
 		await runtime.dispose();
 	});
