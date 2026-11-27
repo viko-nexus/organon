@@ -1718,7 +1718,7 @@ Surveyed 2026-11-27 at [`dd9c25b`](https://github.com/viko-nexus/organon/tree/dd
 
 ### 4-1: tag folder writes
 
-Merged in PR_LINK.
+Merged in [#171](https://github.com/viko-nexus/organon/pull/171).
 
 - **Ported** ([tag_folders.rs](../../app-rs/crates/host/src/procedures/tag_folders.rs)):
   [`tagFolders.upsert` and `delete`](https://github.com/viko-nexus/organon/blob/dd9c25b010abd0b01fa6a0b1b0567166d99a8f62/app/packages/host-service/src/trpc/router/tag-folders/tag-folders.ts):

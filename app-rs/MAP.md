@@ -46,7 +46,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 3e, first part | `project.create` (`empty`, `folder`, `importLocal`), `project.initializeGit` | `project_create::create`, `initialize_git` | done 2026-11-27 ([#160](https://github.com/viko-nexus/organon/pull/160)), replay 41/41 |
 | 3e, second part | `project.create` (`clone`, `template`), `project.setup` | `project_clone::create`, `setup` | done 2026-11-27 ([#161](https://github.com/viko-nexus/organon/pull/161)), replay 64/64 |
 | 3e, third part | `project.restore` | `project_clone::restore` | done 2026-11-27 ([#169](https://github.com/viko-nexus/organon/pull/169)), replay 7/7 |
-| 4-1 | `tagFolders.upsert`, `tagFolders.delete`; the bridge's `tagFolders` | `tag_folders::upsert`, `delete` | done 2026-11-27 (PR_LINK), replay 17/17 |
+| 4-1 | `tagFolders.upsert`, `tagFolders.delete`; the bridge's `tagFolders` | `tag_folders::upsert`, `delete` | done 2026-11-27 ([#171](https://github.com/viko-nexus/organon/pull/171)), replay 17/17 |
 | 4 | `workspace.update` | | open (4-2) |
 | 4 | `panes`, `notifications` | | move with terminals and the desktop bridge |
 | 3 | `workspaces` (writes), `workspace.delete` | | move with the git writes and workspaces |
