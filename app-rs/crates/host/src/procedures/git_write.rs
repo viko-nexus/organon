@@ -2,10 +2,9 @@
 //! `stageAll`, `unstageAll`, `discardChanges`, `discardAllUnstaged`, `discardAllStaged` and
 //! `setBaseBranch` (first part), and `commit` (second part).
 //!
-//! git runs with this host's environment, which the desktop builds from the user's shell as it
-//! does host-service's, plus what `createGitEnvResolver` pins (`LC_ALL=C`,
-//! `GIT_OPTIONAL_LOCKS=0`, `GIT_TERMINAL_PROMPT=0`). A git command fails as simple-git fails
-//! it: a non-zero exit with something on stderr. Each write here either changes nothing when
+//! git runs with the environment host-service gives it (`git_env`, wave 3d): the user's login
+//! shell's, with what `createGitEnvResolver` adds. A git command fails as simple-git fails it:
+//! a non-zero exit with something on stderr. Each write here either changes nothing when
 //! it fails, or can be run again from where it stopped, so a failure goes to the original,
 //! which runs the same commands and gives its own error. After the write, the bridge marks the
 //! workspace's git status as changed, as `invalidateStatus` does (`setBaseBranch` does not).
@@ -15,21 +14,29 @@ use serde_json::{Map, Value, json};
 use super::git::{parse_status, safe_relative_path, worktree};
 use super::{Answer, Ctx};
 use crate::bridge::{Bridge, Message};
+use crate::git_env::Env;
 use crate::trpc::{Call, Output, procedure_error};
 
-/// Runs `git <args>` in `cwd` as a write; `Err` when simple-git would reject, with the text its
-/// error carries: stdout, then stderr.
-async fn run(cwd: &str, args: &[&str]) -> Result<String, String> {
-    let output = crate::git_binary::command()
+/// simple-git's own error when the folder is gone before git starts (`GitConstructError`).
+const NO_FOLDER: &str = "Cannot use simple-git on a directory that does not exist";
+
+/// Runs `git <args>` in `cwd` with `env` as a write; `Err` when simple-git would reject, with
+/// the text its error carries: stdout, then stderr.
+pub(super) async fn run(env: &Env, cwd: &str, args: &[&str]) -> Result<String, String> {
+    let output = crate::git_binary::command_with_env(env)
         .args(args)
         .current_dir(cwd)
-        .env("LC_ALL", "C")
-        .env("GIT_OPTIONAL_LOCKS", "0")
-        .env("GIT_TERMINAL_PROMPT", "0")
+        .stdin(std::process::Stdio::null())
         .kill_on_drop(true)
         .output()
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| {
+            if std::path::Path::new(cwd).is_dir() {
+                e.to_string()
+            } else {
+                NO_FOLDER.to_owned()
+            }
+        })?;
     let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
     if !output.status.success() && !output.stderr.is_empty() {
         return Err(format!(
@@ -42,10 +49,10 @@ async fn run(cwd: &str, args: &[&str]) -> Result<String, String> {
 
 /// `gitConfigWrite` (git/utils/config-write.ts): up to five tries while another writer holds
 /// `.git/config.lock`, 30, 60, 120 and 240 ms apart.
-async fn config_write(cwd: &str, args: &[&str]) -> Result<String, String> {
+async fn config_write(env: &Env, cwd: &str, args: &[&str]) -> Result<String, String> {
     let mut last = String::new();
     for attempt in 0..5u32 {
-        match run(cwd, args).await {
+        match run(env, cwd, args).await {
             Ok(out) => return Ok(out),
             Err(e) if e.contains("could not lock config file") => last = e,
             Err(e) => return Err(e),
@@ -58,7 +65,7 @@ async fn config_write(cwd: &str, args: &[&str]) -> Result<String, String> {
 }
 
 /// What failed once `discardAllStaged` had started writing.
-enum Failure {
+pub(super) enum Failure {
     Git(String),
     Io(std::io::Error, String),
 }
@@ -87,7 +94,7 @@ fn inaccessible(path: Option<&str>) -> String {
 /// The error the original answers when a step throws: simple-git's text as an
 /// `INTERNAL_SERVER_ERROR`, which `permissionDeniedMiddleware` turns into `FORBIDDEN` for a
 /// refused permission. Node words an fs error its own way; that text is approximated.
-fn failure_answer(failure: Failure, path: &str) -> Answer {
+pub(super) fn failure_answer(failure: Failure, path: &str) -> Answer {
     let (code, message) = match failure {
         Failure::Git(text) if says_permission_denied(&text) => ("FORBIDDEN", inaccessible(None)),
         Failure::Git(text) => ("INTERNAL_SERVER_ERROR", text),
@@ -105,14 +112,14 @@ fn success() -> Answer {
 }
 
 /// The input object, its `workspaceId` and the bridge; `None` for the original.
-fn input(ctx: &Ctx, call: &Call) -> Option<(Map<String, Value>, String, Bridge)> {
+pub(super) fn input(ctx: &Ctx, call: &Call) -> Option<(Map<String, Value>, String, Bridge)> {
     let input = super::input::object(call)?;
     let id = input.get("workspaceId")?.as_str()?.to_owned();
     Some((input, id, ctx.bridge.clone()?))
 }
 
 /// `invalidateStatus` through the bridge, after the write.
-async fn mark(bridge: &Bridge, workspace_id: String) {
+pub(super) async fn mark(bridge: &Bridge, workspace_id: String) {
     let message = Message::GitStatus {
         workspace_id: workspace_id.clone(),
     };
@@ -155,7 +162,8 @@ async fn stage_paths(ctx: Ctx, call: Call, command: &[&str]) -> Answer {
     args.extend_from_slice(command);
     args.push("--");
     args.extend(paths.iter().map(String::as_str));
-    if run(&root, &args).await.is_err() {
+    let env = crate::git_env::for_repo(&root).await;
+    if run(&env, &root, &args).await.is_err() {
         return Answer::Original;
     }
     mark(&bridge, id).await;
@@ -178,8 +186,9 @@ async fn whole(ctx: Ctx, call: Call, commands: &[&[&str]]) -> Answer {
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
         return Answer::Original;
     };
+    let env = crate::git_env::for_repo(&root).await;
     for command in commands {
-        if run(&root, command).await.is_err() {
+        if run(&env, &root, command).await.is_err() {
             return Answer::Original;
         }
     }
@@ -246,7 +255,10 @@ pub async fn discard_changes(ctx: Ctx, call: Call) -> Answer {
     let done = if untracked {
         remove(&root, &file).is_ok()
     } else {
-        run(&root, &["checkout", "HEAD", "--", &file]).await.is_ok()
+        let env = crate::git_env::for_repo(&root).await;
+        run(&env, &root, &["checkout", "HEAD", "--", &file])
+            .await
+            .is_ok()
     };
     if !done {
         return Answer::Original;
@@ -298,6 +310,7 @@ pub async fn discard_all_staged(ctx: Ctx, call: Call) -> Answer {
     if !delete.iter().all(|p| safe_relative_path(p)) {
         return Answer::Original;
     }
+    let env = crate::git_env::for_repo(&root).await;
     // From here on a failure is answered, not handed on: the plan comes from the status, so
     // the original running it again after a partial write would plan less and report success.
     for (command, paths) in [
@@ -310,7 +323,7 @@ pub async fn discard_all_staged(ctx: Ctx, call: Call) -> Answer {
         let mut args: Vec<&str> = command.to_vec();
         args.push("--");
         args.extend(paths.iter().map(String::as_str));
-        if let Err(text) = run(&root, &args).await {
+        if let Err(text) = run(&env, &root, &args).await {
             return failure_answer(Failure::Git(text), &call.path);
         }
     }
@@ -359,24 +372,25 @@ enum Commit {
 /// the worker and reaps its children.
 async fn commit_in(
     root: &str,
+    env: &Env,
     message: &str,
     stage_all: bool,
     limit: std::time::Duration,
 ) -> Commit {
     let task = async {
-        if stage_all && run(root, &["add", "-A"]).await.is_err() {
+        if stage_all && run(env, root, &["add", "-A"]).await.is_err() {
             return Commit::Unstarted;
         }
-        let Ok(staged) = run(root, &["diff", "--cached", "--name-only"]).await else {
+        let Ok(staged) = run(env, root, &["diff", "--cached", "--name-only"]).await else {
             return Commit::Unstarted;
         };
         if crate::js::trim(&staged).is_empty() {
             return Commit::NothingStaged;
         }
-        if let Err(text) = run(root, &["commit", "-m", message]).await {
+        if let Err(text) = run(env, root, &["commit", "-m", message]).await {
             return Commit::Failed(text);
         }
-        match run(root, &["rev-parse", "HEAD"]).await {
+        match run(env, root, &["rev-parse", "HEAD"]).await {
             Ok(hash) => Commit::Done(crate::js::trim(&hash).to_owned()),
             Err(text) => Commit::Failed(text),
         }
@@ -396,7 +410,8 @@ pub async fn commit(ctx: Ctx, call: Call) -> Answer {
     let Some(root) = worktree(&ctx, &call, "workspaceId").await else {
         return Answer::Original;
     };
-    match commit_in(&root, &message, stage_all, COMMIT_LIMIT).await {
+    let env = crate::git_env::for_repo(&root).await;
+    match commit_in(&root, &env, &message, stage_all, COMMIT_LIMIT).await {
         Commit::Done(hash) => {
             mark(&bridge, id).await;
             Answer::Value(Output::json(json!({ "success": true, "hash": hash })))
@@ -439,9 +454,10 @@ pub async fn set_base_branch(ctx: Ctx, call: Call) -> Answer {
         return Answer::Error(shape, meta);
     }
     let key = format!("branch.{current}.base");
+    let env = crate::git_env::for_repo(&root).await;
     match base.as_deref().filter(|b| !b.is_empty()) {
         Some(branch) => {
-            if config_write(&root, &["config", &key, branch])
+            if config_write(&env, &root, &["config", &key, branch])
                 .await
                 .is_err()
             {
@@ -450,14 +466,14 @@ pub async fn set_base_branch(ctx: Ctx, call: Call) -> Answer {
         }
         // The original swallows a failed unset (no such key, or a lock held throughout).
         None => {
-            let _ = config_write(&root, &["config", "--unset", &key]).await;
+            let _ = config_write(&env, &root, &["config", "--unset", &key]).await;
         }
     }
     Answer::Value(Output::json(json!({ "baseBranch": base })))
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use crate::procedures::git::StatusFile;
 
@@ -536,7 +552,7 @@ mod tests {
         Ok(())
     }
 
-    fn repo() -> std::io::Result<(tempfile::TempDir, String)> {
+    pub(in crate::procedures) fn repo() -> std::io::Result<(tempfile::TempDir, String)> {
         let dir = tempfile::tempdir()?;
         let root = dir.path().to_str().unwrap_or_default().to_owned();
         let git = |args: &[&str]| {
@@ -558,7 +574,7 @@ mod tests {
         Ok((dir, root))
     }
 
-    fn hook(root: &str, name: &str, body: &str) -> std::io::Result<()> {
+    pub(in crate::procedures) fn hook(root: &str, name: &str, body: &str) -> std::io::Result<()> {
         use std::os::unix::fs::PermissionsExt;
         let path = format!("{root}/.git/hooks/{name}");
         std::fs::write(&path, format!("#!/bin/sh\n{body}\n"))?;
@@ -583,32 +599,52 @@ mod tests {
         assert_eq!(read(json!({ "message": "a\u{0}b" })), None);
     }
 
+    /// This process's environment with what the resolver pins, for the git a test runs.
+    pub(in crate::procedures) fn test_env() -> Env {
+        let mut env: Env = std::env::vars().collect();
+        env.extend([
+            ("LC_ALL".to_owned(), "C".to_owned()),
+            ("GIT_OPTIONAL_LOCKS".to_owned(), "0".to_owned()),
+            ("GIT_TERMINAL_PROMPT".to_owned(), "0".to_owned()),
+            ("GIT_CONFIG_GLOBAL".to_owned(), "/dev/null".to_owned()),
+        ]);
+        env
+    }
+
     #[tokio::test]
     async fn a_commit_runs_as_the_worker_task_does() -> std::io::Result<()> {
         let (dir, root) = repo()?;
+        let env = test_env();
         let limit = std::time::Duration::from_secs(20);
         assert!(matches!(
-            commit_in(&root, "nothing", true, limit).await,
+            commit_in(&root, &env, "nothing", true, limit).await,
             Commit::NothingStaged
         ));
         std::fs::write(dir.path().join("b.txt"), "b")?;
         assert!(matches!(
-            commit_in(&root, "only staged", false, limit).await,
+            commit_in(&root, &env, "only staged", false, limit).await,
             Commit::NothingStaged
         ));
-        let Commit::Done(hash) = commit_in(&root, "add b", true, limit).await else {
+        let Commit::Done(hash) = commit_in(&root, &env, "add b", true, limit).await else {
             panic!("no commit");
         };
         assert_eq!(hash.len(), 40);
         hook(&root, "commit-msg", "echo 'rejected by hook' >&2; exit 1")?;
         std::fs::write(dir.path().join("c.txt"), "c")?;
-        let Commit::Failed(text) = commit_in(&root, "c", true, limit).await else {
+        let Commit::Failed(text) = commit_in(&root, &env, "c", true, limit).await else {
             panic!("the hook did not refuse");
         };
         assert_eq!(text, "rejected by hook\n");
         hook(&root, "commit-msg", "sleep 5")?;
         assert!(matches!(
-            commit_in(&root, "slow", true, std::time::Duration::from_millis(200)).await,
+            commit_in(
+                &root,
+                &env,
+                "slow",
+                true,
+                std::time::Duration::from_millis(200)
+            )
+            .await,
             Commit::TimedOut
         ));
         Ok(())

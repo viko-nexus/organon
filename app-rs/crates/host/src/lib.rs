@@ -11,6 +11,7 @@ pub mod front_door;
 pub mod fuzzy;
 pub mod git;
 pub mod git_binary;
+pub mod git_env;
 pub mod github_remote;
 pub mod host;
 pub mod js;
