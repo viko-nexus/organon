@@ -466,6 +466,24 @@ insert into workspaces (id, project_id, worktree_path, branch, name, type, creat
   ('${W3F}04', '${P3F}03', '$G2/relocate-from', 'main', 'archived', 'local', 1789000000067, 1789000000068),
   ('${W3F}05', '${P3F}03', '$G2/relocate-from-wt', 'wt', 'worktree', 'worktree', 1789000000069, null);
 SQL
+# Wave 3e, third part: projects restored. `restore-me` was deleted a day ago with a local
+# workspace, a worktree that is still there, one whose folder is gone, and one archived before;
+# `taken` was deleted and another live project has its folder now; `live` is not deleted.
+G3="$S/g3e3"
+P3G=3e300000-0000-4000-8000-0000000000
+rm -rf "$G3"; mkdir -p "$G3/restore-me" "$G3/restore-me-wt" "$G3/taken" "$G3/live"
+sqlite3 "$S/data/host.db" <<SQL
+insert into projects (id, repo_path, name, created_at, updated_at, deleted_at, deleted_by_user_id) values
+  ('${P3G}01', '$G3/restore-me', 'restore me', 1789000000070, 1789000000070, $DELETED_AT, 'user-1'),
+  ('${P3G}02', '$G3/taken', 'taken', 1789000000071, 1789000000071, $DELETED_AT, null),
+  ('${P3G}03', '$G3/taken', 'has it now', 1789000000072, 1789000000072, null, null),
+  ('${P3G}04', '$G3/live', 'live', 1789000000073, 1789000000073, null, null);
+insert into workspaces (id, project_id, worktree_path, branch, name, type, created_at, archived_at, archive_reason) values
+  ('${P3G}11', '${P3G}01', '$G3/restore-me', 'main', 'local', 'local', 1789000000074, $DELETED_AT, 'deleted'),
+  ('${P3G}12', '${P3G}01', '$G3/restore-me-wt', 'wt', 'there', 'worktree', 1789000000075, $DELETED_AT, 'deleted'),
+  ('${P3G}13', '${P3G}01', '$G3/gone', 'gone', 'gone', 'worktree', 1789000000076, $DELETED_AT, 'deleted'),
+  ('${P3G}14', '${P3G}01', '$G3/restore-me-wt', 'old', 'earlier', 'worktree', 1789000000077, 1789000000000, 'merged');
+SQL
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.
 # One thread keeps it stable; both hosts read this file, so they still run rg the same way.
 printf -- '--threads=1\n' > "$S/ripgreprc"
@@ -474,7 +492,7 @@ cat <<ENV
 $GIT_ENV
 export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID PROJECT_ID=$PROJECT_ID P3A=$P3A P3B=$P3B P3A_DIR=$P
 export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F G3C=$C3 W3C=$W3C FIXED_GIT_DATE=$FIXED_GIT_DATE
-export G3D=$D3 W3D=$W3D G3D2=$E3 W3E=$W3E G3E=$F3 P3E=$P3E G3E2=$G2 P3F=$P3F W3F=$W3F
+export G3D=$D3 W3D=$W3D G3D2=$E3 W3E=$W3E G3E=$F3 P3E=$P3E G3E2=$G2 P3F=$P3F W3F=$W3F G3E3=$G3 P3G=$P3G
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
 export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home CONFIG_FIXTURE=$K
 export WRITE_WORKSPACE_ID=$WRITE_WORKSPACE_ID WRITE_FIXTURE=$W WRITE_OUTSIDE=$O A_REVISION=$A_REVISION

@@ -625,6 +625,101 @@ pub async fn setup(ctx: Ctx, call: Call) -> Answer {
     }
 }
 
+/// `project.restore` (`restoreProject`): a deleted project back, with the workspaces deleted
+/// with it whose folder is still there (a local one always), each announced as created;
+/// `{ restoredWorkspaceCount }`. A project that is not deleted answers 0. One this host does
+/// not have, one whose folder another live project has, or a folder `stat` cannot read goes
+/// to the original, which refuses it before it writes.
+pub async fn restore(ctx: Ctx, call: Call) -> Answer {
+    if ctx.sandbox {
+        return Answer::Original;
+    }
+    let Some(bridge) = ctx.bridge.clone() else {
+        return Answer::Original;
+    };
+    let Some(project_id) = super::project::uuid_input(&call, "projectId") else {
+        return Answer::Original;
+    };
+    let id = project_id.clone();
+    let found = read_db(&ctx, move |conn| {
+        let project: Option<(String, Option<i64>)> = conn
+            .query_row(
+                "select \"repo_path\", \"deleted_at\" from \"projects\" where \"projects\".\"id\" = ?1 limit 1",
+                [&id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        let Some((repo_path, Some(deleted_at))) = project else {
+            return Ok(project.map(|_| None));
+        };
+        // `workspacesDeletedWith`, in the order the original reads them.
+        let mut select = conn.prepare(
+            "select \"id\", \"type\", \"worktree_path\" from \"workspaces\" where (\"workspaces\".\"project_id\" = ?1 and \"workspaces\".\"archived_at\" = ?2)",
+        )?;
+        let rows: Vec<(String, String, String)> = select
+            .query_map(params![id, deleted_at], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(Some(Some((repo_path, rows))))
+    })
+    .await;
+    let (repo_path, rows) = match found {
+        None | Some(None) => return Answer::Original,
+        Some(Some(None)) => {
+            return Answer::Value(Output::json(json!({ "restoredWorkspaceCount": 0 })));
+        }
+        Some(Some(Some(found))) => found,
+    };
+    let mut restorable = Vec::new();
+    for (workspace, kind, worktree) in rows {
+        let keep = kind == "local"
+            || match crate::js::is_missing_path(std::path::Path::new(&worktree)) {
+                Some(missing) => !missing,
+                None => return Answer::Original,
+            };
+        if keep {
+            restorable.push(workspace);
+        }
+    }
+    let now = super::agent_configs::now_ms();
+    let (id, ids) = (project_id.clone(), restorable.clone());
+    let restored = write_db(&ctx, move |tx| {
+        let taken: Option<String> = tx
+            .query_row(
+                "select \"id\" from \"projects\" where (\"projects\".\"repo_path\" = ?1 and \"projects\".\"deleted_at\" is null) limit 1",
+                [&repo_path],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if taken.is_some() {
+            return Ok(false);
+        }
+        tx.execute(
+            "update \"projects\" set \"deleted_at\" = null, \"deleted_by_user_id\" = null, \"updated_at\" = ?1 where \"projects\".\"id\" = ?2",
+            params![now, id],
+        )?;
+        for workspace in &ids {
+            tx.execute(
+                "update \"workspaces\" set \"archived_at\" = null, \"archive_reason\" = null, \"updated_at\" = ?1 where (\"workspaces\".\"id\" = ?2 and \"workspaces\".\"archived_at\" is not null)",
+                params![now, workspace],
+            )?;
+        }
+        Ok(true)
+    })
+    .await;
+    if restored != Some(true) {
+        return Answer::Original;
+    }
+    let mut messages = vec![project_message(&project_id, false)];
+    messages.extend(restorable.iter().map(|workspace_id| Message::Workspace {
+        workspace_id: workspace_id.clone(),
+        change: WorkspaceChange::Created,
+    }));
+    announce(&bridge, &messages, &format!("project {project_id}")).await;
+    Answer::Value(Output::json(
+        json!({ "restoredWorkspaceCount": restorable.len() }),
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -966,6 +1061,76 @@ mod tests {
         )?;
         assert!(matches!(
             setup(ctx.clone(), call("project.setup", import(true))).await,
+            Answer::Original
+        ));
+        drop(db_dir);
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn a_restored_project_brings_back_what_was_deleted_with_it() -> anyhow::Result<()> {
+        use super::super::project_create::tests::{call, host, sent, value};
+        let (db_dir, ctx, seen) = host().await?;
+        let folder = tempfile::tempdir()?;
+        let root = folder.path().canonicalize()?.display().to_string();
+        std::fs::create_dir(format!("{root}/wt"))?;
+        let project = "44444444-4444-4444-8444-444444444444";
+        let conn = rusqlite::Connection::open(ctx.db_path.clone().unwrap_or_default())?;
+        conn.execute(
+            "insert into projects (id, repo_path, name, created_at, deleted_at, deleted_by_user_id) values (?1, ?2, 'p', 1, 50, 'u')",
+            params![project, root],
+        )?;
+        conn.execute_batch(&format!(
+            "insert into workspaces (id, project_id, worktree_path, type, created_at, archived_at, archive_reason) values
+               ('local', '{project}', '{root}', 'local', 1, 50, 'deleted'),
+               ('there', '{project}', '{root}/wt', 'worktree', 2, 50, 'deleted'),
+               ('gone', '{project}', '{root}/gone', 'worktree', 3, 50, 'deleted'),
+               ('earlier', '{project}', '{root}/wt', 'worktree', 4, 40, 'merged');"
+        ))?;
+        let input = json!({ "projectId": project });
+        // Another live project has the folder now: the original refuses.
+        conn.execute(
+            "insert into projects (id, repo_path, name, created_at) values ('other', ?1, 'o', 1)",
+            [&root],
+        )?;
+        assert!(matches!(
+            restore(ctx.clone(), call("project.restore", input.clone())).await,
+            Answer::Original
+        ));
+        conn.execute("delete from projects where id = 'other'", [])?;
+        let answer = value(restore(ctx.clone(), call("project.restore", input.clone())).await);
+        assert_eq!(answer, Some(json!({ "restoredWorkspaceCount": 2 })));
+        let deleted: (Option<i64>, Option<String>) = conn.query_row(
+            "select deleted_at, deleted_by_user_id from projects where id = ?1",
+            [project],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
+        assert_eq!(deleted, (None, None));
+        let archived = |id: &str| -> rusqlite::Result<Option<i64>> {
+            conn.query_row(
+                "select archived_at from workspaces where id = ?1",
+                [id],
+                |r| r.get(0),
+            )
+        };
+        assert_eq!(archived("local")?, None);
+        assert_eq!(archived("there")?, None);
+        assert_eq!(archived("gone")?, Some(50));
+        assert_eq!(archived("earlier")?, Some(40));
+        assert_eq!(
+            sent(&seen),
+            [json!([
+                { "kind": "project", "projectId": project, "change": "created" },
+                { "kind": "workspace", "workspaceId": "local", "change": "created" },
+                { "kind": "workspace", "workspaceId": "there", "change": "created" },
+            ])]
+        );
+        // Not deleted: nothing to restore. Unknown: the original's NOT_FOUND.
+        let again = value(restore(ctx.clone(), call("project.restore", input)).await);
+        assert_eq!(again, Some(json!({ "restoredWorkspaceCount": 0 })));
+        let unknown = json!({ "projectId": "55555555-5555-4555-8555-555555555555" });
+        assert!(matches!(
+            restore(ctx.clone(), call("project.restore", unknown)).await,
             Answer::Original
         ));
         drop(db_dir);

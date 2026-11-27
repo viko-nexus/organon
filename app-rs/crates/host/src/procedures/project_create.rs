@@ -785,7 +785,8 @@ pub(super) mod tests {
              create table workspaces (id text primary key, project_id text,
                 worktree_path text not null, branch text, name text not null default '',
                 type text not null default 'worktree', created_at integer not null,
-                updated_at integer not null default 0, archived_at integer);",
+                updated_at integer not null default 0, archived_at integer,
+                archive_reason text);",
         )?;
         drop(conn);
         let (base, seen) = crate::bridge::testing::server(axum::http::StatusCode::OK).await;

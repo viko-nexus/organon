@@ -45,6 +45,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 3d, second part | `git.checkoutBranch`, `git.renameBranch`; the bridge's `cancelNaming` and `branchChosen` | `git_branch::checkout_branch`, `rename_branch` | done 2026-11-27 ([#159](https://github.com/viko-nexus/organon/pull/159)), replay 28/28 |
 | 3e, first part | `project.create` (`empty`, `folder`, `importLocal`), `project.initializeGit` | `project_create::create`, `initialize_git` | done 2026-11-27 ([#160](https://github.com/viko-nexus/organon/pull/160)), replay 41/41 |
 | 3e, second part | `project.create` (`clone`, `template`), `project.setup` | `project_clone::create`, `setup` | done 2026-11-27 ([#161](https://github.com/viko-nexus/organon/pull/161)), replay 64/64 |
+| 3e, third part | `project.restore` | `project_clone::restore` | done 2026-11-27 ([#169](https://github.com/viko-nexus/organon/pull/169)), replay 7/7 |
 | 4 | `tagFolders.upsert`, `tagFolders.delete`, `workspace.update` | | move with the event bus: each sends an event from the original |
 | 4 | `panes`, `notifications` | | move with terminals and the desktop bridge |
 | 3 | `workspaces` (writes), `workspace.delete` | | move with the git writes and workspaces |

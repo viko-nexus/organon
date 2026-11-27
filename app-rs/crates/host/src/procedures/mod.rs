@@ -325,6 +325,7 @@ pub fn is_mutation(path: &str) -> bool {
             | "project.create"
             | "project.initializeGit"
             | "project.setup"
+            | "project.restore"
             | "settings.agentConfigs.add"
             | "settings.agentConfigs.update"
             | "settings.agentConfigs.restoreDefault"
@@ -838,6 +839,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(project_clone::setup(ctx, call)),
+        }),
+        "project.restore" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(project_clone::restore(ctx, call)),
         }),
         "project.detectExternalWorktrees" if with_db => Some(Procedure {
             protected: true,

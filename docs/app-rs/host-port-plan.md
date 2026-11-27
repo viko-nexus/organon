@@ -1478,7 +1478,7 @@ Read at [`da89bac2d`](https://github.com/viko-nexus/organon/tree/da89bac2d4f0722
 |---|---|---|
 | 3e, first part | `project.create` (`empty`, `folder`, `importLocal`), `project.initializeGit` | local folders and git only |
 | 3e, second part | `project.create` (`clone`, `template`), `project.setup` | they reach a remote, with git's credentials |
-| 3e, third part | `project.restore`, `project.purge`, `workspaceCreation.adopt` | they bring workspaces back or remove worktrees |
+| 3e, third part | `project.restore` | it brings workspaces back; `project.purge` and `workspaceCreation.adopt` moved (below) |
 | after wave 4 | `project.remove` | [softDeleteProject](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/projects/project-deletion.ts#L49) runs each workspace's teardown script and stops its terminals ([stopWorkspace](https://github.com/viko-nexus/organon/blob/da89bac2d4f0722f63cd5fdd325bb0d73b9e9007/app/packages/host-service/src/projects/project-deletion.ts#L96)), which wave 4 moves |
 
 ### 3e, first part: projects from a folder
@@ -1654,3 +1654,35 @@ Merged in [#161](https://github.com/viko-nexus/organon/pull/161).
   - Added: the symlinked parent, `http` and `HTTP` templates, a normalized parent, a taken
     folder and a relative parent for `setup`, empty URLs.
   - Kept: the `workspaces` table and the https GitHub clone (above).
+
+### 3e, third part: projects restored
+
+Merged in [#169](https://github.com/viko-nexus/organon/pull/169).
+
+- **Ported** ([project_clone.rs](../../app-rs/crates/host/src/procedures/project_clone.rs)):
+  [`project.restore`](https://github.com/viko-nexus/organon/blob/2130b729c/app/packages/host-service/src/trpc/router/project/project.ts#L863)
+  ([restoreProject](https://github.com/viko-nexus/organon/blob/2130b729c/app/packages/host-service/src/projects/project-deletion.ts#L152)): the
+  project's `deleted_at` and `deleted_by_user_id` cleared, and the workspaces deleted with it
+  (archived at the project's `deleted_at`, read in the original's order) brought back when they
+  are local or their folder is there (`isMissingPath`), each announced as created after the
+  project. A project that is not deleted answers `{ restoredWorkspaceCount: 0 }`.
+- **Refusals go to the original**, before any write: a project this host does not have
+  (`NOT_FOUND`), a folder another live project has now (`CONFLICT`), a folder `stat` cannot read.
+- **Moved, not ported here** (scoped down 2026-11-27 and reported to the owner):
+  - `workspaceCreation.adopt`: its only caller is the v1 migration
+    ([v1-migration/workspaces.ts L284](https://github.com/viko-nexus/organon/blob/2130b729c/app/apps/desktop/src/renderer/lib/v1-migration/workspaces.ts#L284)),
+    and the owner's machine has no v1 data (0 v1 workspaces in `local.db`). It goes with the v1
+    migration when that is removed, or at retirement.
+  - `project.purge`: it broadcasts the project's tag folders as changed, which the bridge does
+    not carry yet (tag folder events are wave 4), and host-service's purge sweep (every 6 hours)
+    stays in TypeScript until then. Both move to wave 4c together.
+- **Results:** [wave3e3.calls.jsonl](../../app-rs/cases/wave3e3.calls.jsonl) holds 7 calls: a
+  project restored with a local workspace, a worktree still there, one whose folder is gone and
+  one archived earlier; one whose folder another project has; one not deleted; an unknown id;
+  bad input; no auth. 7 of 7 against both hosts; 2 answered in Rust. Every wave: 930 of 930
+  against the original and against the front door (26 waves, wave0 to wave3e3); wave3e3 7 of 7
+  again after the review fix. Tests: 187 in the crate's library.
+- **From the review** (one round): fixed, a workspace is unarchived only while it is still
+  archived, as `unarchiveLocalWorkspace` writes it, so a row changed between the read and the
+  write is not overwritten.
+

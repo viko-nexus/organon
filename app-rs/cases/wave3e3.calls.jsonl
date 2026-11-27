@@ -1,0 +1,7 @@
+{"path": "project.restore", "input": {"json": {"projectId": "${P3G}01"}}}
+{"path": "project.restore", "input": {"json": {"projectId": "${P3G}02"}}}
+{"path": "project.restore", "input": {"json": {"projectId": "${P3G}04"}}}
+{"path": "project.restore", "input": {"json": {"projectId": "${P3G}99"}}}
+{"path": "project.restore", "input": {"json": {"projectId": "not-a-uuid"}}}
+{"path": "project.restore", "input": {"json": {}}}
+{"path": "project.restore", "auth": false, "input": {"json": {"projectId": "${P3G}01"}}}
