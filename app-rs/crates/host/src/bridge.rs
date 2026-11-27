@@ -1,8 +1,9 @@
-//! The Rust host's way into what the original still owns (phase 13, wave 3-0): its event bus
-//! and its git status cache. A Rust write that the original would follow with
-//! `project:changed`, `workspace:changed` or a git status mark sends the same message to
-//! `POST /front-door/bridge` on the original (`front-door-bridge.ts`), after the write has
-//! committed. It goes when host-service retires.
+//! The Rust host's way into what the original still owns (phase 13, wave 3-0): its event bus,
+//! its git status cache and, since wave 3d, its workspace naming jobs. A Rust write that the
+//! original would follow with `project:changed`, `workspace:changed` or a git status mark
+//! sends the same message to `POST /front-door/bridge` on the original
+//! (`front-door-bridge.ts`), after the write has committed. A branch checkout or rename asks it
+//! to cancel the naming job first. It goes when host-service retires.
 
 use anyhow::{Result, anyhow};
 use reqwest::header::CONTENT_TYPE;
@@ -45,10 +46,29 @@ pub enum Message {
         #[serde(rename = "workspaceId")]
         workspace_id: String,
     },
+    /// `cancelAndWaitWorkspaceTitleCommit`: the naming job is cancelled, and a branch rename it
+    /// is committing has finished, when the bridge answers. Sent before a branch checkout or
+    /// rename (wave 3d), with `CANCEL_NAMING_TIMEOUT`.
+    #[serde(rename = "cancelNaming")]
+    CancelNaming {
+        #[serde(rename = "workspaceId")]
+        workspace_id: String,
+    },
+    /// What `updateLocalWorkspace` runs for a branch the user chose: the naming job is
+    /// cancelled, and naming may still retitle the workspace, never rename its branch.
+    #[serde(rename = "branchChosen")]
+    BranchChosen {
+        #[serde(rename = "workspaceId")]
+        workspace_id: String,
+    },
 }
 
 /// The original answers a bridge call from memory; a stuck one must not hold the procedure.
 const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
+
+/// A naming job's commit renames the branch in the worker pool with a 10 second limit
+/// (`GIT_TASK_TIMEOUT_MS`, workspace-naming-job.ts); the wait for it gets that and more.
+pub const CANCEL_NAMING_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
 
 #[derive(Clone)]
 pub struct Bridge {
@@ -77,6 +97,15 @@ impl Bridge {
     /// once more, since a lost event leaves the UI showing the old state; a refusal (4xx) is
     /// not, as it would be refused again.
     pub async fn publish(&self, messages: &[Message]) -> Result<()> {
+        self.publish_within(messages, TIMEOUT).await
+    }
+
+    /// `publish` with `timeout` per try.
+    pub async fn publish_within(
+        &self,
+        messages: &[Message],
+        timeout: std::time::Duration,
+    ) -> Result<()> {
         if messages.is_empty() {
             return Ok(());
         }
@@ -88,7 +117,7 @@ impl Bridge {
                 .post(&self.url)
                 .bearer_auth(&self.secret)
                 .header(CONTENT_TYPE, "application/json")
-                .timeout(TIMEOUT)
+                .timeout(timeout)
                 .body(body.clone())
                 .send()
                 .await;
@@ -170,6 +199,12 @@ mod tests {
                 Message::GitStatus {
                     workspace_id: "w1".into(),
                 },
+                Message::CancelNaming {
+                    workspace_id: "w1".into(),
+                },
+                Message::BranchChosen {
+                    workspace_id: "w1".into(),
+                },
             ])
             .await
             .expect("published");
@@ -182,6 +217,8 @@ mod tests {
                 { "kind": "project", "projectId": "p1", "change": "updated" },
                 { "kind": "workspace", "workspaceId": "w1", "change": "created" },
                 { "kind": "gitStatus", "workspaceId": "w1" },
+                { "kind": "cancelNaming", "workspaceId": "w1" },
+                { "kind": "branchChosen", "workspaceId": "w1" },
             ]})
         );
     }

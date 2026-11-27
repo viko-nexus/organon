@@ -19,10 +19,10 @@ use super::{Answer, Ctx, read_db};
 use crate::git_env::Env;
 use crate::trpc::{Call, Output, procedure_error};
 
-/// Both tasks run in the pool with `{ timeoutMs: 120_000 }`.
-const NETWORK_LIMIT: Duration = Duration::from_secs(120);
+/// These tasks run in the pool with `{ timeoutMs: 120_000 }`, as `gitCheckoutBranchTask` does.
+pub(super) const NETWORK_LIMIT: Duration = Duration::from_secs(120);
 
-fn timed_out(task: &str) -> String {
+pub(super) fn timed_out(task: &str) -> String {
     format!("[host-worker] Task \"git/{task}\" timed out after 120000ms")
 }
 
@@ -127,7 +127,7 @@ fn classify(message: &str) -> Option<Classified> {
 
 /// A failed task as the original answers it: classified, or simple-git's text as an
 /// `INTERNAL_SERVER_ERROR` (`FORBIDDEN` for a refused permission).
-fn git_failure(message: String, path: &str) -> Answer {
+pub(super) fn git_failure(message: String, path: &str) -> Answer {
     let Some(classified) = classify(&message) else {
         return failure_answer(Failure::Git(message), path);
     };
@@ -145,7 +145,7 @@ fn bad_request(message: &str, path: &str) -> Answer {
 }
 
 /// `branchName`: a string of at least one character that does not start with `-`.
-fn branch_name(value: &Value) -> Option<String> {
+pub(super) fn branch_name(value: &Value) -> Option<String> {
     let name = value.as_str()?;
     (!name.is_empty() && !name.starts_with('-')).then(|| name.to_owned())
 }
@@ -169,7 +169,7 @@ fn fetch_input(input: &Map<String, Value>) -> Option<(Vec<String>, bool)> {
 }
 
 /// `knownBranchNames`: local branches and origin's, without their ref prefix.
-async fn known_branches(env: &Env, root: &str) -> Result<Vec<String>, String> {
+pub(super) async fn known_branches(env: &Env, root: &str) -> Result<Vec<String>, String> {
     let refs = run(
         env,
         root,
