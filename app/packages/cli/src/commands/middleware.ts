@@ -1,5 +1,4 @@
 import { middleware } from "@organon/cli-framework";
-import { trackCommandInvoked } from "../lib/analytics";
 import { resolveAuth } from "../lib/resolve-auth";
 
 /** A host this spawns outlives the hour a borrowed host token lasts. */
@@ -17,16 +16,6 @@ export default middleware(async (opts) => {
 			),
 		},
 	);
-
-	if (authSource !== "signed_out") {
-		trackCommandInvoked({
-			api,
-			commandPath: opts.commandPath,
-			flags: Object.keys(opts.options).filter(
-				(k) => opts.options[k] !== undefined,
-			),
-		});
-	}
 
 	return opts.next({
 		ctx: { api, config, bearer, authSource },

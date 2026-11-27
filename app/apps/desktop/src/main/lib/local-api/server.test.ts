@@ -111,7 +111,6 @@ describe("local API tRPC", () => {
 			id: identity.organizationId,
 		});
 		expect(org.name).toBe(identity.organizationName);
-		expect(await trpc.analytics.captureEvent.mutate({ event: "x" })).toBeNull();
 	});
 
 	test("refuses calls without the local token", async () => {

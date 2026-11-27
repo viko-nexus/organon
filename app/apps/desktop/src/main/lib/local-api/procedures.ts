@@ -132,8 +132,6 @@ export function createLocalProcedures(
 		"plugins.list": query(() => []),
 		"leaderboard.me": query(() => null),
 		"v2Project.findByGitHubRemote": query(() => null),
-		"analytics.captureEvent": mutation(() => null),
-		"v2Workspace.trackCreated": mutation(() => null),
 		...extra,
 	};
 }

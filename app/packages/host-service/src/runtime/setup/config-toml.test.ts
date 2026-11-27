@@ -5,10 +5,8 @@ import { join } from "node:path";
 import { getDefaultTerminal } from "@organon/shared/project-config";
 import {
 	chainPhases,
-	describeProjectConfigSources,
 	hasProjectConfig,
 	invalidConfigCommand,
-	type LegacyConfigSource,
 	loadProjectConfig,
 } from "./config";
 
@@ -163,46 +161,13 @@ describe("loadProjectConfig with v1 in the cloud", () => {
 	});
 });
 
-describe("hasProjectConfig and describeProjectConfigSources", () => {
-	it("a config.toml counts as configured and reports no legacy sources", () => {
+describe("hasProjectConfig", () => {
+	it("a config.toml counts as configured", () => {
 		write(repoPath, "config.toml", "");
 		expect(hasProjectConfig({ repoPath, projectId, appHomeDir })).toBe(true);
-		expect(describeProjectConfigSources(args())).toEqual({
-			format: "toml",
-			legacySources: [],
-		});
 	});
 
-	it("reports the v1 features in use", () => {
-		write(
-			repoPath,
-			"config.json",
-			JSON.stringify({ setup: ["a"], start: ["b"] }),
-		);
-		write(
-			repoPath,
-			"config.local.json",
-			JSON.stringify({ setup: { after: ["c"] } }),
-		);
-		write(repoPath, "teardown.sh", "echo");
-		const userDir = join(appHomeDir, "projects", projectId);
-		mkdirSync(userDir, { recursive: true });
-		writeFileSync(join(userDir, "config.json"), "{}");
-		const expected: LegacyConfigSource[] = [
-			"before_after",
-			"cloud_start",
-			"config_json",
-			"config_local_json",
-			"script_fallback",
-			"user_projects_override",
-		];
-		expect(describeProjectConfigSources(args()).legacySources.sort()).toEqual(
-			expected.sort(),
-		);
-	});
-
-	it("nothing configured reports none", () => {
-		expect(describeProjectConfigSources(args()).format).toBe("none");
+	it("nothing configured is not configured", () => {
 		expect(hasProjectConfig({ repoPath, projectId, appHomeDir })).toBe(false);
 	});
 });
