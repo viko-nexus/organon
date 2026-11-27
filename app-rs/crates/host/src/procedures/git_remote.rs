@@ -128,18 +128,26 @@ fn classify(message: &str) -> Option<Classified> {
 /// A failed task as the original answers it: classified, or simple-git's text as an
 /// `INTERNAL_SERVER_ERROR` (`FORBIDDEN` for a refused permission).
 pub(super) fn git_failure(message: String, path: &str) -> Answer {
-    let Some(classified) = classify(&message) else {
-        return failure_answer(Failure::Git(message), path);
-    };
-    let (mut shape, mut meta) = procedure_error(classified.code, &message, path);
+    environmental(&message, path).unwrap_or_else(|| failure_answer(Failure::Git(message), path))
+}
+
+/// What `rethrowEnvironmentalGitError` throws for `message`; `None` when it lets it pass.
+pub(super) fn environmental(message: &str, path: &str) -> Option<Answer> {
+    let classified = classify(message)?;
+    let (mut shape, mut meta) = procedure_error(classified.code, message, path);
     if let Some(reason) = classified.environment {
         shape["data"]["gitEnvironment"] = json!({ "kind": "GIT_ENVIRONMENT", "reason": reason });
         meta.remove("data.gitEnvironment");
     }
-    Answer::Error(shape, meta)
+    Some(Answer::Error(shape, meta))
 }
 
-fn bad_request(message: &str, path: &str) -> Answer {
+/// `isGitToolsMissingError`: the macOS `git` stub refused to run.
+pub(super) fn tools_missing(message: &str) -> bool {
+    PATTERNS.tools_missing.iter().any(|r| r.is_match(message))
+}
+
+pub(super) fn bad_request(message: &str, path: &str) -> Answer {
     let (shape, meta) = procedure_error("BAD_REQUEST", message, path);
     Answer::Error(shape, meta)
 }

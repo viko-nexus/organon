@@ -1,0 +1,13 @@
+{
+  "db": "${HOST_DB_PATH}",
+  "trees": {
+    "g3e2": "${G3E2}"
+  },
+  "settleMs": 300,
+  "ignoreEvents": [
+    "port:changed"
+  ],
+  "ignoreTables": [
+    "workspaces"
+  ]
+}

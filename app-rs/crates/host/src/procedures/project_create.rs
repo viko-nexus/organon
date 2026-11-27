@@ -25,7 +25,7 @@ use crate::trpc::{Call, Output};
 /// Runs `git <args>` in `cwd` as `createUserSimpleGit(cwd)` does: this process's environment,
 /// with what simple-git adds. `Err` when simple-git would reject: a failed start, or a non-zero
 /// exit with something on stderr; the text is stdout, then stderr.
-async fn run(cwd: &str, args: &[&str]) -> Result<String, String> {
+pub(super) async fn run(cwd: &str, args: &[&str]) -> Result<String, String> {
     let output = crate::git_binary::command()
         .env("GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS", "false")
         .args(args)
@@ -46,14 +46,14 @@ async fn run(cwd: &str, args: &[&str]) -> Result<String, String> {
 }
 
 /// `getPathState(path) === "directory"`: a directory this process may open.
-fn readable_directory(path: &str) -> bool {
+pub(super) fn readable_directory(path: &str) -> bool {
     std::fs::metadata(path).is_ok_and(|m| m.is_dir()) && std::fs::File::open(path).is_ok()
 }
 
 /// `tryRevParseGitRoot`: the repository's top folder, `None` for a folder git says is not in
 /// one. `Err` for what the original refuses or reads its own way: git that cannot run, a
 /// refused permission, a `.git` entry above that git skipped, a folder that is gone.
-async fn toplevel(path: &str) -> Result<Option<String>, ()> {
+pub(super) async fn toplevel(path: &str) -> Result<Option<String>, ()> {
     match run(path, &["rev-parse", "--show-toplevel"]).await {
         Ok(out) => {
             let root = out.strip_suffix('\n').unwrap_or(&out);
@@ -78,7 +78,7 @@ async fn toplevel(path: &str) -> Result<Option<String>, ()> {
 }
 
 /// `scaffoldCommitArgs` and the `--allow-empty` first commit (`commitInitialEmpty`).
-async fn commit_initial_empty(repo: &str) -> Result<(), ()> {
+pub(super) async fn commit_initial_empty(repo: &str) -> Result<(), ()> {
     run(
         repo,
         &[
@@ -99,7 +99,7 @@ async fn commit_initial_empty(repo: &str) -> Result<(), ()> {
 }
 
 /// `ensureNotUnborn`: a repository with no commit gets the empty first one.
-async fn ensure_not_unborn(repo: &str) -> Result<(), ()> {
+pub(super) async fn ensure_not_unborn(repo: &str) -> Result<(), ()> {
     if run(repo, &["rev-parse", "--verify", "HEAD"]).await.is_ok() {
         return Ok(());
     }
@@ -110,7 +110,7 @@ async fn ensure_not_unborn(repo: &str) -> Result<(), ()> {
 }
 
 /// `gitInitMainBranch`: `git init --initial-branch=main`, else plain `git init`.
-async fn init_main_branch(path: &str) -> Result<(), ()> {
+pub(super) async fn init_main_branch(path: &str) -> Result<(), ()> {
     if let Err(text) = run(path, &["init", "--initial-branch=main"]).await {
         if text.contains("xcode-select:") {
             return Err(());
@@ -122,15 +122,15 @@ async fn init_main_branch(path: &str) -> Result<(), ()> {
 
 /// `ResolvedRepo`.
 #[derive(Debug, Clone, PartialEq)]
-struct Resolved {
-    repo_path: String,
-    remote_name: Option<String>,
-    parsed: Option<GitHubRemote>,
+pub(super) struct Resolved {
+    pub(super) repo_path: String,
+    pub(super) remote_name: Option<String>,
+    pub(super) parsed: Option<GitHubRemote>,
 }
 
 /// `getAllRemoteUrls`: remote name to URL from `git config`, in the order git lists them; a
 /// name seen again keeps its place and takes the later URL, as a JavaScript `Map` does.
-fn remote_urls(output: &str) -> Vec<(String, String)> {
+pub(super) fn remote_urls(output: &str) -> Vec<(String, String)> {
     let mut remotes: Vec<(String, String)> = Vec::new();
     for line in output.split('\n') {
         let line = line.strip_suffix('\r').unwrap_or(line);
@@ -178,7 +178,7 @@ async fn resolve_remotes(root: &str) -> Resolved {
 }
 
 /// `adoptLocalRepo`.
-async fn adopt(path: &str) -> Result<Resolved, ()> {
+pub(super) async fn adopt(path: &str) -> Result<Resolved, ()> {
     if !readable_directory(path) {
         return Err(());
     }
@@ -207,7 +207,7 @@ async fn init_in_place(path: &str) -> Result<Resolved, ()> {
 
 /// `dirNameForEmpty`: the name with every run of other characters made one `-`, trimmed of
 /// `-`; `None` when nothing is left.
-fn dir_name(name: &str) -> Option<String> {
+pub(super) fn dir_name(name: &str) -> Option<String> {
     let mut slug = String::new();
     let mut in_run = false;
     for c in crate::js::trim(name).chars() {
@@ -225,7 +225,7 @@ fn dir_name(name: &str) -> Option<String> {
 
 /// `claimNewProjectDir`: the parent made when missing, then the new folder made alone, so a
 /// folder that is there already is never taken. `None` for the original.
-fn claim_new_dir(parent: &str, name: &str) -> Option<String> {
+pub(super) fn claim_new_dir(parent: &str, name: &str) -> Option<String> {
     if !crate::node_path::is_absolute(parent) {
         return None;
     }
@@ -248,7 +248,7 @@ fn claim_new_dir(parent: &str, name: &str) -> Option<String> {
 }
 
 /// `rollbackTargetDir`: never fails.
-fn roll_back(target: &str) {
+pub(super) fn roll_back(target: &str) {
     if let Err(error) = std::fs::remove_dir_all(target) {
         eprintln!("[front-door] could not remove {target} after a failed create: {error}");
     }
@@ -344,7 +344,7 @@ async fn persist(ctx: &Ctx, name: String, resolved: &Resolved, reuse: bool) -> O
     .await
 }
 
-fn created(project_id: &str, repo_path: &str, created: bool) -> Answer {
+pub(super) fn created(project_id: &str, repo_path: &str, created: bool) -> Answer {
     Answer::Value(Output::json(json!({
         "projectId": project_id,
         "repoPath": repo_path,
@@ -352,14 +352,14 @@ fn created(project_id: &str, repo_path: &str, created: bool) -> Answer {
     })))
 }
 
-async fn announce(bridge: &Bridge, messages: &[Message], what: &str) {
+pub(super) async fn announce(bridge: &Bridge, messages: &[Message], what: &str) {
     if let Err(error) = bridge.publish(messages).await {
         eprintln!("[front-door] {what} was not reported to the original: {error:#}");
     }
 }
 
 /// A new project, or the live one that has the folder already.
-async fn finish(
+pub(super) async fn finish(
     ctx: &Ctx,
     bridge: &Bridge,
     name: String,
@@ -386,21 +386,21 @@ fn project_folder_path(path: &str) -> bool {
 }
 
 /// `name: z.string().min(1)` and the mode, as `project.create`'s schema reads them; `None`
-/// for the original, which also takes `clone` and `template`.
+/// for the original. `clone` and `template` are read in `project_clone`.
 enum Mode {
     Empty { parent: String, init_git: bool },
     Folder { path: String },
     ImportLocal { path: String, init_if_needed: bool },
 }
 
-fn non_empty(map: &Map<String, Value>, key: &str) -> Option<String> {
+pub(super) fn non_empty(map: &Map<String, Value>, key: &str) -> Option<String> {
     map.get(key)?
         .as_str()
         .filter(|s| !s.is_empty())
         .map(str::to_owned)
 }
 
-fn flag(map: &Map<String, Value>, key: &str, default: bool) -> Option<bool> {
+pub(super) fn flag(map: &Map<String, Value>, key: &str, default: bool) -> Option<bool> {
     match map.get(key) {
         None => Some(default),
         Some(Value::Bool(b)) => Some(*b),
@@ -435,7 +435,21 @@ pub async fn create(ctx: Ctx, call: Call) -> Answer {
     let Some(bridge) = ctx.bridge.clone() else {
         return Answer::Original;
     };
-    let Some((name, mode)) = super::input::object(&call).as_ref().and_then(create_input) else {
+    let Some(input) = super::input::object(&call) else {
+        return Answer::Original;
+    };
+    if let Some(remote) = input.get("mode").and_then(Value::as_object).filter(|m| {
+        matches!(
+            m.get("kind").and_then(Value::as_str),
+            Some("clone" | "template")
+        )
+    }) {
+        let Some(name) = non_empty(&input, "name") else {
+            return Answer::Original;
+        };
+        return super::project_clone::create(&ctx, &bridge, name, remote, &call.path).await;
+    }
+    let Some((name, mode)) = create_input(&input) else {
         return Answer::Original;
     };
     let answered = match mode {
@@ -615,7 +629,7 @@ pub async fn initialize_git(ctx: Ctx, call: Call) -> Answer {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
 
     #[test]
@@ -754,7 +768,8 @@ mod tests {
 
     /// A host database with the two tables these procedures write, and a context with a
     /// bridge that records what it is sent.
-    async fn host() -> anyhow::Result<(tempfile::TempDir, Ctx, crate::bridge::testing::Seen)> {
+    pub(crate) async fn host()
+    -> anyhow::Result<(tempfile::TempDir, Ctx, crate::bridge::testing::Seen)> {
         let dir = tempfile::tempdir()?;
         let path = dir.path().join("host.db");
         let conn = rusqlite::Connection::open(&path)?;
@@ -779,21 +794,21 @@ mod tests {
         Ok((dir, ctx, seen))
     }
 
-    fn call(path: &str, input: Value) -> Call {
+    pub(crate) fn call(path: &str, input: Value) -> Call {
         Call {
             path: path.into(),
             input: Some(json!({ "json": input })),
         }
     }
 
-    fn value(answer: Answer) -> Option<Value> {
+    pub(crate) fn value(answer: Answer) -> Option<Value> {
         match answer {
             Answer::Value(out) => Some(out.json_value()),
             _ => None,
         }
     }
 
-    fn sent(seen: &crate::bridge::testing::Seen) -> Vec<Value> {
+    pub(crate) fn sent(seen: &crate::bridge::testing::Seen) -> Vec<Value> {
         seen.lock()
             .map(|s| s.iter().map(|(_, body)| body["messages"].clone()).collect())
             .unwrap_or_default()

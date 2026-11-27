@@ -172,6 +172,11 @@ pub fn for_repo(repo: &str) -> Pin<Box<dyn Future<Output = Env> + Send + '_>> {
     Box::pin(SHARED.for_repo(repo))
 }
 
+/// `credentials.getCredentials(remoteUrl).env`: what a clone of `remote_url` runs with.
+pub fn for_remote(remote_url: &str) -> Pin<Box<dyn Future<Output = Env> + Send + '_>> {
+    Box::pin(SHARED.credentials(Some(remote_url)))
+}
+
 fn process_env() -> Env {
     std::env::vars_os()
         .map(|(k, v)| {
