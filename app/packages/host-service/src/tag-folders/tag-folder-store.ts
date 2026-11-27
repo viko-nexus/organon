@@ -120,7 +120,7 @@ export function getTagFolderSettings(
  * The payload is the actor's view — it is not per recipient, so nothing
  * should render from it directly.
  */
-function broadcast(
+export function broadcastTagFolderScope(
 	ctx: TagFolderStoreContext,
 	scope: string,
 ): TagSettingSnapshot[] {
@@ -198,7 +198,7 @@ export function upsertTagFolderSetting(
 			})
 			.run();
 	});
-	return broadcast(ctx, scope);
+	return broadcastTagFolderScope(ctx, scope);
 }
 
 /**
@@ -229,5 +229,5 @@ export function deleteTagFolderSetting(
 			),
 		)
 		.run();
-	return broadcast(ctx, scope);
+	return broadcastTagFolderScope(ctx, scope);
 }

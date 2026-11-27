@@ -8,6 +8,7 @@ import {
 	getLocalProject,
 } from "../projects/local-project-store";
 import type { HostAuthProvider } from "../providers/host-auth";
+import { broadcastTagFolderScope } from "../tag-folders";
 import { gitStatusStore } from "../trpc/router/git/utils/git-status-store";
 import {
 	emitWorkspaceChanged,
@@ -35,6 +36,12 @@ const messageSchema = z.discriminatedUnion("kind", [
 	z.object({ kind: z.literal("gitStatus"), workspaceId: id }),
 	z.object({ kind: z.literal("cancelNaming"), workspaceId: id }),
 	z.object({ kind: z.literal("branchChosen"), workspaceId: id }),
+	/** A tag folder scope written: the event carries what `userId` sees, as for the original's own write. */
+	z.object({
+		kind: z.literal("tagFolders"),
+		scope: id,
+		userId: id.nullable(),
+	}),
 ]);
 
 const bodySchema = z.object({ messages: z.array(messageSchema).max(100) });
@@ -99,6 +106,17 @@ export async function applyBridgeMessages(
 			case "branchChosen":
 				cancelWorkspaceTitleJob(ctx.db, message.workspaceId);
 				keepWorkspaceBranch(ctx.db, message.workspaceId);
+				applied++;
+				break;
+			case "tagFolders":
+				broadcastTagFolderScope(
+					{
+						db: ctx.db,
+						eventBus: ctx.eventBus,
+						userId: message.userId ?? undefined,
+					},
+					message.scope,
+				);
 				applied++;
 				break;
 		}

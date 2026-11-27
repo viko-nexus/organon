@@ -1,4 +1,5 @@
 export {
+	broadcastTagFolderScope,
 	deleteTagFolderSetting,
 	getAllTagFolderSettings,
 	getTagFolderSettings,
