@@ -1300,7 +1300,7 @@ Merged in [#157](https://github.com/viko-nexus/organon/pull/157).
 
 ### 3d, first part: git's environment, push and fetch
 
-Merged in [#PRNUM](https://github.com/viko-nexus/organon/pull/PRNUM).
+Merged in [#158](https://github.com/viko-nexus/organon/pull/158).
 
 - **git's environment** ([git_env.rs](../../app-rs/crates/host/src/git_env.rs)): every git
   write in the Rust host, wave 3c's included, now runs with the environment host-service gives
