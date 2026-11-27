@@ -424,6 +424,7 @@ None of the items below is started yet.
 - [ ] 3. Interface size slider and app font (item 5).
 - [ ] 4. Skills tab with GitHub import (item 10).
 - [ ] 5. Release notes and version display (item 2); the first release waits for the trial decision.
+      About shows 0.0.0 since 2026-11-27 ([#167](https://github.com/viko-nexus/organon/pull/167), D-79).
 
 **Stage B — bigger features:**
 - [ ] 1. Workflow canvas, first version (item 7) — the owner's main need.

@@ -48,8 +48,8 @@ Every role prompt has these parts, in this order:
       [#116](https://github.com/viko-nexus/organon/pull/116)).
 - [x] Saving-tokens rules added to every role (2026-11-25).
 - [x] The owner reviews the drafts: approved 2026-11-27 (D-79).
-- [ ] Replace each `persona` in `role-defaults.ts`, with a test that every persona has the ten
-      parts. Ship it with the next install, after the Milestone A trial.
+- [x] Replace each `persona` in `role-defaults.ts`, with a test that every persona has the ten
+      parts (2026-11-27, [#167](https://github.com/viko-nexus/organon/pull/167)).
 - [ ] Update each installed role: Organon never overwrites a role file the owner changed, so each
       is updated with Settings › Agent commands › Claude › the role › **Reset to default**, one role
       at a time.
