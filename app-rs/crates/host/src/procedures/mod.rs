@@ -209,6 +209,33 @@ pub fn host_id_from_machine_id(machine_id: &str) -> String {
 #[derive(Debug, Clone, Default)]
 pub struct Caller {
     pub user_id: Option<String>,
+    pub gone: Gone,
+}
+
+/// The request's `signal` in tRPC: done once the client has gone and the answer stream, which
+/// holds the sending end, is dropped. It holds nothing open itself.
+#[derive(Debug, Clone, Default)]
+pub struct Gone(Option<tokio::sync::watch::Receiver<()>>);
+
+impl Gone {
+    pub fn watching(stream: tokio::sync::watch::Receiver<()>) -> Self {
+        Self(Some(stream))
+    }
+
+    /// Waits until the client has gone; never, for a call with no stream.
+    pub async fn wait(&self) {
+        match &self.0 {
+            Some(stream) => {
+                let mut stream = stream.clone();
+                while stream.changed().await.is_ok() {}
+            }
+            None => std::future::pending().await,
+        }
+    }
+
+    pub fn is_gone(&self) -> bool {
+        self.0.as_ref().is_some_and(|s| s.has_changed().is_err())
+    }
 }
 
 pub enum Answer {
@@ -800,7 +827,7 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
         "project.create" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: None,
-            run: |ctx, call, _| Box::pin(project_create::create(ctx, call)),
+            run: |ctx, call, caller| Box::pin(project_create::create(ctx, call, caller)),
         }),
         "project.initializeGit" if with_db => Some(Procedure {
             protected: true,

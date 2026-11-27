@@ -422,7 +422,8 @@ SQL
 # up from another host's coordinates. `remotes` holds bare repositories that two URL prefixes
 # reach through `insteadOf` in the scratch home's git config: `git@github.com:organon-fixture/`
 # (a GitHub URL over ssh, so no credential is looked up) and `https://git.example.test/templates/`
-# (a template URL; the helper above answers its credential). Nothing reaches the network.
+# (a template URL, and its `http:` form; the helper above answers its credential). Nothing
+# reaches the network. `link-new` is a symlink to `new`.
 # `taken` has the folders a clone and a template would make, `noident` has no author name (its
 # first commit fails), and the projects are one set up already, a deleted one, one to move with
 # its local workspaces, and one that has a folder another project asks for.
@@ -449,7 +450,8 @@ done
 git -C "$G2/gh-repo" remote add upstream https://github.com/organon-fixture/other.git
 git -C "$G2/gh-repo" remote add origin git@github.com:Organon-Fixture/Demo.git
 git init -q -b main "$G2/import-unborn"
-printf '[url "file://%s/remotes/organon-fixture/"]\n\tinsteadOf = git@github.com:organon-fixture/\n[url "file://%s/remotes/templates/"]\n\tinsteadOf = https://git.example.test/templates/\n[includeIf "gitdir:%s/noident/"]\n\tpath = %s/noident.gitconfig\n' \
+ln -s "$G2/new" "$G2/link-new"
+printf '[url "file://%s/remotes/organon-fixture/"]\n\tinsteadOf = git@github.com:organon-fixture/\n[url "file://%s/remotes/templates/"]\n\tinsteadOf = https://git.example.test/templates/\n\tinsteadOf = http://git.example.test/templates/\n[includeIf "gitdir:%s/noident/"]\n\tpath = %s/noident.gitconfig\n' \
   "$G2" "$G2" "$G2" "$S/home" >> "$S/home/.gitconfig"
 sqlite3 "$S/data/host.db" <<SQL
 insert into projects (id, repo_path, name, created_at, updated_at, deleted_at) values

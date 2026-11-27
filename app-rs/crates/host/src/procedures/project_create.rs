@@ -17,7 +17,7 @@ use serde_json::{Map, Value, json};
 
 use super::git_write::says_permission_denied;
 use super::project::git_entry_above;
-use super::{Answer, Ctx, read_db, write_db};
+use super::{Answer, Caller, Ctx, read_db, write_db};
 use crate::bridge::{Bridge, Change, Message, WorkspaceChange};
 use crate::github_remote::{GitHubRemote, parse_github_remote};
 use crate::trpc::{Call, Output};
@@ -428,7 +428,7 @@ fn create_input(input: &Map<String, Value>) -> Option<(String, Mode)> {
     Some((name, mode))
 }
 
-pub async fn create(ctx: Ctx, call: Call) -> Answer {
+pub async fn create(ctx: Ctx, call: Call, caller: Caller) -> Answer {
     if ctx.sandbox {
         return Answer::Original;
     }
@@ -447,7 +447,8 @@ pub async fn create(ctx: Ctx, call: Call) -> Answer {
         let Some(name) = non_empty(&input, "name") else {
             return Answer::Original;
         };
-        return super::project_clone::create(&ctx, &bridge, name, remote, &call.path).await;
+        return super::project_clone::create(&ctx, &bridge, name, remote, &call.path, &caller.gone)
+            .await;
     }
     let Some((name, mode)) = create_input(&input) else {
         return Answer::Original;
@@ -819,8 +820,15 @@ pub(super) mod tests {
         let (db_dir, ctx, seen) = host().await?;
         let parent = db_dir.path().canonicalize()?.display().to_string();
         let empty = json!({ "name": "My App", "mode": { "kind": "empty", "parentDir": parent, "initGit": false } });
-        let made = value(create(ctx.clone(), call("project.create", empty)).await)
-            .ok_or_else(|| anyhow::anyhow!("not created"))?;
+        let made = value(
+            create(
+                ctx.clone(),
+                call("project.create", empty),
+                Caller::default(),
+            )
+            .await,
+        )
+        .ok_or_else(|| anyhow::anyhow!("not created"))?;
         let repo = format!("{parent}/My-App");
         let id = made["projectId"].as_str().unwrap_or_default().to_owned();
         assert_eq!(
@@ -842,7 +850,14 @@ pub(super) mod tests {
         );
         // The same folder again: the live project, unchanged, and no event.
         let folder = json!({ "name": "Other", "mode": { "kind": "folder", "path": repo } });
-        let again = value(create(ctx.clone(), call("project.create", folder.clone())).await);
+        let again = value(
+            create(
+                ctx.clone(),
+                call("project.create", folder.clone()),
+                Caller::default(),
+            )
+            .await,
+        );
         assert_eq!(
             again,
             Some(json!({ "projectId": id, "repoPath": repo, "created": false }))
@@ -851,18 +866,28 @@ pub(super) mod tests {
         // Only a deleted project has it: the original restores it.
         conn.execute("update projects set deleted_at = 5 where id = ?1", [&id])?;
         assert!(matches!(
-            create(ctx.clone(), call("project.create", folder)).await,
+            create(
+                ctx.clone(),
+                call("project.create", folder),
+                Caller::default()
+            )
+            .await,
             Answer::Original
         ));
         // A name with nothing left for a folder, and a folder that is there already.
         let bang = json!({ "name": "!!!", "mode": { "kind": "empty", "parentDir": parent } });
         assert!(matches!(
-            create(ctx.clone(), call("project.create", bang)).await,
+            create(ctx.clone(), call("project.create", bang), Caller::default()).await,
             Answer::Original
         ));
         let taken = json!({ "name": "My App", "mode": { "kind": "empty", "parentDir": parent } });
         assert!(matches!(
-            create(ctx.clone(), call("project.create", taken)).await,
+            create(
+                ctx.clone(),
+                call("project.create", taken),
+                Caller::default()
+            )
+            .await,
             Answer::Original
         ));
         Ok(())
@@ -933,9 +958,15 @@ pub(super) mod tests {
             ),
         };
         let ctx = super::super::tests::ctx(&[]);
-        assert!(matches!(create(ctx, call.clone()).await, Answer::Original));
+        assert!(matches!(
+            create(ctx, call.clone(), Caller::default()).await,
+            Answer::Original
+        ));
         let sandbox = super::super::tests::ctx(&[("ORGANON_HOST_RUN_MODE", "sandbox")]);
-        assert!(matches!(create(sandbox, call).await, Answer::Original));
+        assert!(matches!(
+            create(sandbox, call, Caller::default()).await,
+            Answer::Original
+        ));
     }
 
     #[test]

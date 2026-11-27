@@ -52,3 +52,13 @@
 {"path": "project.setup", "input": {"json": {"projectId": "${P3F}15", "origin": {"name": "bad flag"}, "mode": {"kind": "import", "repoPath": "${G3E2}/import-me", "allowRelocate": "yes"}}}}
 {"path": "project.setup", "auth": false, "input": {"json": {"projectId": "${P3F}11", "origin": {"name": "unauth"}, "mode": {"kind": "import", "repoPath": "${G3E2}/import-me"}}}}
 {"path": "project.create", "auth": false, "input": {"json": {"name": "unauth", "mode": {"kind": "clone", "parentDir": "${G3E2}/new", "url": "git@github.com:organon-fixture/demo.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "linked", "mode": {"kind": "clone", "parentDir": "${G3E2}/link-new", "url": "git@github.com:organon-fixture/demo.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "Linked Template", "mode": {"kind": "template", "parentDir": "${G3E2}/link-new", "url": "https://git.example.test/templates/basic.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "plain http", "mode": {"kind": "template", "parentDir": "${G3E2}/new", "url": "http://git.example.test/templates/basic.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "upper scheme", "mode": {"kind": "template", "parentDir": "${G3E2}/new", "url": "HTTP://git.example.test/templates/basic.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "normalized", "mode": {"kind": "clone", "parentDir": "${G3E2}/new/../new/./sub/", "url": "git@github.com:organon-fixture/demo.git"}}}}
+{"path": "project.create", "input": {"json": {"name": "odd url", "mode": {"kind": "clone", "parentDir": "${G3E2}/new", "url": "foo/bar://x"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}10", "origin": {"repoCloneUrl": "git@github.com:organon-fixture/demo.git"}, "mode": {"kind": "clone", "parentDir": "${G3E2}/taken"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}01", "mode": {"kind": "clone", "parentDir": "../g3e2/setup-existing"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}11", "origin": {"repoCloneUrl": "", "name": "empty url"}, "mode": {"kind": "import", "repoPath": "${G3E2}/import-me"}}}}
+{"path": "project.setup", "input": {"json": {"projectId": "${P3F}10", "origin": {"repoCloneUrl": "", "name": "empty url"}, "mode": {"kind": "clone", "parentDir": "${G3E2}/setup"}}}}

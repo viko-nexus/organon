@@ -18,7 +18,7 @@ use super::project_create::{
     Resolved, adopt, announce, claim_new_dir, dir_name, ensure_not_unborn, finish, flag,
     init_main_branch, non_empty, readable_directory, remote_urls, roll_back, run, toplevel,
 };
-use super::{Answer, Ctx, read_db, write_db};
+use super::{Answer, Ctx, Gone, read_db, write_db};
 use crate::bridge::{Bridge, Change, Message, WorkspaceChange};
 use crate::git_env::Env;
 use crate::github_remote::parse_github_remote;
@@ -44,11 +44,22 @@ fn clone_dir_name(url: &str) -> Option<String> {
     (last != "." && last != "..").then(|| last.to_owned())
 }
 
-/// A source git reads as a path relative to its working folder (`url_is_local_not_ssh`): no
-/// `://`, no `:` before the first `/`, and not absolute. host-service's working folder is not
-/// this process's, so such a clone goes to the original.
+/// git's `is_url`: a letter, then letters, digits, `+`, `-` or `.`, then `://`.
+fn is_url(url: &str) -> bool {
+    let Some(colon) = url.find(':') else {
+        return false;
+    };
+    let mut scheme = url[..colon].chars();
+    scheme.next().is_some_and(|c| c.is_ascii_alphabetic())
+        && scheme.all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'))
+        && url[colon..].starts_with("://")
+}
+
+/// A source git reads as a path relative to its working folder: not a URL, no `:` before the
+/// first `/` (`url_is_local_not_ssh`), and not absolute. Such a clone goes to the original,
+/// which reads it against its own working folder.
 fn relative_source(url: &str) -> bool {
-    if url.contains("://") || url.starts_with('/') {
+    if is_url(url) || url.starts_with('/') {
         return false;
     }
     match (url.find(':'), url.find('/')) {
@@ -63,22 +74,28 @@ enum Cloned {
     /// git did not start: the original's own try says why.
     Unstarted,
     Failed(String),
+    /// The client went away and git was stopped (`signal` aborted).
+    Abandoned,
 }
 
-/// `createUserSimpleGit(undefined, { env }).clone(url, target, extra)`: `git clone <extra> --
-/// <url> <target>` with `env` alone, as simple-git's `.env()` sets it. A failure is what
-/// simple-git rejects: a non-zero exit with something on stderr, its text stdout then stderr.
-async fn git_clone(env: &Env, cwd: &str, url: &str, target: &str, extra: &[&str]) -> Cloned {
+/// `createUserSimpleGit(undefined, { env, abort }).clone(url, target, extra)`: `git clone
+/// <extra> -- <url> <target>` with `env` alone, as simple-git's `.env()` sets it, in this
+/// process's working folder (host-service's runs it in its own). A failure is what simple-git
+/// rejects: a non-zero exit with something on stderr, its text stdout then stderr. git is
+/// stopped when the client goes away.
+async fn git_clone(env: &Env, url: &str, target: &str, extra: &[&str], gone: &Gone) -> Cloned {
     let output = crate::git_binary::command_with_env(env)
         .env("GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS", "false")
         .arg("clone")
         .args(extra)
         .args(["--", url, target])
-        .current_dir(cwd)
         .stdin(std::process::Stdio::null())
         .kill_on_drop(true)
-        .output()
-        .await;
+        .output();
+    let output = tokio::select! {
+        output = output => output,
+        () = gone.wait() => return Cloned::Abandoned,
+    };
     let Ok(output) = output else {
         return Cloned::Unstarted;
     };
@@ -124,10 +141,16 @@ enum Refused {
     Answer(Answer),
 }
 
-/// `cloneRepoInto(url, parentDir, credentials)`: the folder claimed under the parent, the clone,
-/// then the repository adopted or checked against the GitHub URL's `owner/name`. The folder is
-/// removed on every failure; the claimed folder is returned with what was resolved.
-async fn clone_into(url: &str, parent: &str, path: &str) -> Result<(Resolved, String), Refused> {
+/// `cloneRepoInto(url, parentDir, credentials, signal)`: the folder claimed under the parent,
+/// the clone, then the repository adopted or checked against the GitHub URL's `owner/name`. The
+/// folder is removed on every failure, and when the client goes away during the clone or right
+/// after it; the claimed folder is returned with what was resolved.
+async fn clone_into(
+    url: &str,
+    parent: &str,
+    path: &str,
+    gone: &Gone,
+) -> Result<(Resolved, String), Refused> {
     if relative_source(url) {
         return Err(Refused::Original);
     }
@@ -139,9 +162,16 @@ async fn clone_into(url: &str, parent: &str, path: &str) -> Result<(Resolved, St
     };
     let target = claim_new_dir(parent, &name).ok_or(Refused::Original)?;
     let env = crate::git_env::for_remote(url).await;
-    let cwd = crate::node_path::dirname(&target);
-    match git_clone(&env, &cwd, url, &target, &[]).await {
+    match git_clone(&env, url, &target, &[], gone).await {
+        Cloned::Done if gone.is_gone() => {
+            roll_back(&target);
+            return Err(Refused::Answer(abandoned(path)));
+        }
         Cloned::Done => {}
+        Cloned::Abandoned => {
+            roll_back(&target);
+            return Err(Refused::Answer(abandoned(path)));
+        }
         Cloned::Unstarted => {
             roll_back(&target);
             return Err(Refused::Original);
@@ -168,6 +198,15 @@ async fn clone_into(url: &str, parent: &str, path: &str) -> Result<(Resolved, St
             Err(Refused::Original)
         }
     }
+}
+
+/// What a clone the client left is answered with. Nothing reads it; it must not go to the
+/// original, which would clone again.
+fn abandoned(path: &str) -> Answer {
+    bad_request(
+        "Failed to clone repository: This operation was aborted",
+        path,
+    )
 }
 
 /// `asInitialCommitTrpcError`.
@@ -204,10 +243,10 @@ async fn template_into(
         Err(refused)
     };
     let env = crate::git_env::for_remote(url).await;
-    let cwd = crate::node_path::dirname(&target);
-    match git_clone(&env, &cwd, url, &target, &["--depth=1"]).await {
+    // No `signal` reaches a template's clone.
+    match git_clone(&env, url, &target, &["--depth=1"], &Gone::default()).await {
         Cloned::Done => {}
-        Cloned::Unstarted => return refused(Refused::Original),
+        Cloned::Unstarted | Cloned::Abandoned => return refused(Refused::Original),
         Cloned::Failed(message) => return refused(Refused::Answer(git_failure(message, path))),
     }
     let git_dir = crate::node_path::join(&[&target, ".git"]);
@@ -246,6 +285,7 @@ pub(super) async fn create(
     name: String,
     mode: &Map<String, Value>,
     path: &str,
+    gone: &Gone,
 ) -> Answer {
     let (Some(kind), Some(parent), Some(url)) = (
         mode.get("kind").and_then(Value::as_str),
@@ -255,7 +295,7 @@ pub(super) async fn create(
         return Answer::Original;
     };
     let made = match kind {
-        "clone" => clone_into(&url, &parent, path).await,
+        "clone" => clone_into(&url, &parent, path, gone).await,
         "template" => {
             // `z.string().min(1).refine(/^https?:\/\//i)`, then `dirNameForEmpty(name)`.
             let http = url
@@ -525,7 +565,9 @@ pub async fn setup(ctx: Ctx, call: Call) -> Answer {
             let Some(url) = url.filter(|u| parse_github_remote(u).is_some()) else {
                 return Answer::Original;
             };
-            let (resolved, target) = match clone_into(&url, &parent, &call.path).await {
+            // `setup` passes no `signal` to its clone.
+            let cloned = clone_into(&url, &parent, &call.path, &Gone::default()).await;
+            let (resolved, target) = match cloned {
                 Ok(made) => made,
                 Err(Refused::Original) => return Answer::Original,
                 Err(Refused::Answer(answer)) => return answer,
@@ -552,7 +594,8 @@ pub async fn setup(ctx: Ctx, call: Call) -> Answer {
             if !crate::node_path::is_absolute(&path) {
                 return Answer::Original;
             }
-            let resolved = match url {
+            // An empty `repoCloneUrl` is falsy: the folder is adopted.
+            let resolved = match url.filter(|u| !u.is_empty()) {
                 Some(url) => match parse_github_remote(&url) {
                     Some(p) => matching_slug(&path, &format!("{}/{}", p.owner, p.name)).await,
                     None => return Answer::Original,
@@ -605,6 +648,8 @@ mod tests {
         assert!(relative_source("repos/app.git"));
         assert!(relative_source("~/app"));
         assert!(relative_source("a/b:c"));
+        assert!(relative_source("foo/bar://x"));
+        assert!(!relative_source("git+ssh://host/app"));
         assert!(!relative_source("/srv/app.git"));
         assert!(!relative_source("file:///srv/app.git"));
         assert!(!relative_source("git@github.com:acme/app.git"));
@@ -702,7 +747,8 @@ mod tests {
         let root = dir.path().canonicalize()?.display().to_string();
         let source = bare(&root, "plain")?;
         let parent = format!("{root}/new/deep");
-        let (resolved, target) = clone_into(&source, &parent, "project.create")
+        let gone = Gone::default();
+        let (resolved, target) = clone_into(&source, &parent, "project.create", &gone)
             .await
             .map_err(|_| anyhow::anyhow!("refused"))?;
         assert_eq!(target, format!("{parent}/plain"));
@@ -711,12 +757,12 @@ mod tests {
         assert_eq!(git(&target, &["log", "--format=%s"])?, "a");
         // The folder is there now: the original's to refuse.
         assert!(matches!(
-            clone_into(&source, &parent, "project.create").await,
+            clone_into(&source, &parent, "project.create", &gone).await,
             Err(Refused::Original)
         ));
         // A source that is not there: answered, and nothing left behind.
         let missing = format!("{root}/missing.git");
-        match clone_into(&missing, &parent, "project.create").await {
+        match clone_into(&missing, &parent, "project.create", &gone).await {
             Err(Refused::Answer(Answer::Error(shape, _))) => {
                 assert_eq!(shape["data"]["code"], "BAD_REQUEST");
                 let message = shape["message"].as_str().unwrap_or_default();
@@ -729,9 +775,29 @@ mod tests {
         }
         assert!(!std::path::Path::new(&format!("{parent}/missing")).exists());
         assert!(matches!(
-            clone_into("repos/x.git", &parent, "project.create").await,
+            clone_into("repos/x.git", &parent, "project.create", &gone).await,
             Err(Refused::Original)
         ));
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn a_clone_the_client_left_is_stopped_and_removed() -> anyhow::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let root = dir.path().canonicalize()?.display().to_string();
+        let source = bare(&root, "left")?;
+        let (answers, stream) = tokio::sync::watch::channel(());
+        let gone = Gone::watching(stream);
+        assert!(!gone.is_gone());
+        drop(answers);
+        assert!(gone.is_gone());
+        match clone_into(&source, &root, "project.create", &gone).await {
+            Err(Refused::Answer(Answer::Error(shape, _))) => {
+                assert_eq!(shape["data"]["code"], "BAD_REQUEST");
+            }
+            _ => anyhow::bail!("a clone with no client was not stopped"),
+        }
+        assert!(!std::path::Path::new(&format!("{root}/left")).exists());
         Ok(())
     }
 
