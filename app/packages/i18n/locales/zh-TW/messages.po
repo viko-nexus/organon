@@ -8207,6 +8207,9 @@ msgstr "繼續編輯"
 msgid "Keep paused"
 msgstr "保持暫停"
 
+msgid "Keep the screen on"
+msgstr "保持螢幕常亮"
+
 msgid "Keep this Mac awake while plugged in"
 msgstr "接上電源時讓這台 Mac 保持喚醒"
 
@@ -15499,6 +15502,9 @@ msgstr "恢復期已結束。請聯絡owner@organon.localhost。"
 
 msgid "The request failed."
 msgstr "請求失敗。"
+
+msgid "The screen and this computer stay awake while Organon is open, on battery too. Closing a laptop's lid still puts it to sleep."
+msgstr "Organon 開啟期間，螢幕和這台電腦會保持喚醒，使用電池時也一樣。闔上筆電的上蓋仍會讓它進入睡眠。"
 
 msgid "The selected element's context is too large to send"
 msgstr "所選元素的內容脈絡太大，無法傳送"

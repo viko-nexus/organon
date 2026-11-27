@@ -8207,6 +8207,9 @@ msgstr "Seguir editando"
 msgid "Keep paused"
 msgstr "Mantener en pausa"
 
+msgid "Keep the screen on"
+msgstr "Mantener la pantalla encendida"
+
 msgid "Keep this Mac awake while plugged in"
 msgstr "Mantener este Mac activo mientras esté enchufado"
 
@@ -15499,6 +15502,9 @@ msgstr "El periodo de recuperación ha terminado. Escribe a owner@organon.localh
 
 msgid "The request failed."
 msgstr "La solicitud falló."
+
+msgid "The screen and this computer stay awake while Organon is open, on battery too. Closing a laptop's lid still puts it to sleep."
+msgstr "La pantalla y este equipo permanecen activos mientras Organon está abierto, también con batería. Cerrar la tapa del portátil lo suspende igualmente."
 
 msgid "The selected element's context is too large to send"
 msgstr "El contexto del elemento seleccionado es demasiado grande para enviarlo"

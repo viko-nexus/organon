@@ -8207,6 +8207,9 @@ msgstr "계속 편집"
 msgid "Keep paused"
 msgstr "일시 중지 상태로 두기"
 
+msgid "Keep the screen on"
+msgstr "화면 켜 두기"
+
 msgid "Keep this Mac awake while plugged in"
 msgstr "전원 연결 중에는 이 Mac을 깨어 있게 유지"
 
@@ -15499,6 +15502,9 @@ msgstr "복구 기간이 끝났습니다. owner@organon.localhost로 문의하�
 
 msgid "The request failed."
 msgstr "요청이 실패했습니다."
+
+msgid "The screen and this computer stay awake while Organon is open, on battery too. Closing a laptop's lid still puts it to sleep."
+msgstr "Organon이 열려 있는 동안에는 배터리 사용 중에도 화면과 이 컴퓨터가 잠자기 상태로 전환되지 않습니다. 노트북 덮개를 닫으면 여전히 잠자기 상태가 됩니다."
 
 msgid "The selected element's context is too large to send"
 msgstr "선택한 요소의 컨텍스트가 너무 커서 보낼 수 없습니다"

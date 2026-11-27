@@ -76,6 +76,7 @@ import { setWorkspaceDockIcon } from "./lib/dock-icon";
 import { loadWebviewBrowserExtension } from "./lib/extensions";
 import { getHostServiceCoordinator } from "./lib/host-service-coordinator";
 import { htmlPreviewProtocolHandler } from "./lib/html-preview-protocol";
+import { getKeepScreenOn } from "./lib/keep-screen-on";
 import { resolveAppLocale } from "./lib/language";
 import { initLinkBrowser } from "./lib/link-browser";
 import { localDb } from "./lib/local-db";
@@ -753,6 +754,7 @@ if (!gotTheLock) {
 
 		initAppServices();
 		getKeepAwake();
+		getKeepScreenOn();
 		await makeAppSetup(
 			() => createPlatformWindow({ orgId: null }),
 			restoreWindows,

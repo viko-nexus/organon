@@ -8207,6 +8207,9 @@ msgstr "Verder bewerken"
 msgid "Keep paused"
 msgstr "Gepauzeerd laten"
 
+msgid "Keep the screen on"
+msgstr "Scherm aan laten"
+
 msgid "Keep this Mac awake while plugged in"
 msgstr "Deze Mac wakker houden als hij is aangesloten"
 
@@ -15499,6 +15502,9 @@ msgstr "De herstelperiode is voorbij. Neem contact op via owner@organon.localhos
 
 msgid "The request failed."
 msgstr "Het verzoek is mislukt."
+
+msgid "The screen and this computer stay awake while Organon is open, on battery too. Closing a laptop's lid still puts it to sleep."
+msgstr "Het scherm en deze computer blijven wakker zolang Organon open is, ook op de accu. Als je de klep van een laptop sluit, gaat hij nog steeds in slaap."
 
 msgid "The selected element's context is too large to send"
 msgstr "De context van het geselecteerde element is te groot om te verzenden"

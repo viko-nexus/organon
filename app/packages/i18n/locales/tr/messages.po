@@ -8207,6 +8207,9 @@ msgstr "Düzenlemeye devam et"
 msgid "Keep paused"
 msgstr "Duraklatılmış kalsın"
 
+msgid "Keep the screen on"
+msgstr "Ekranı açık tut"
+
 msgid "Keep this Mac awake while plugged in"
 msgstr "Prize takılıyken bu Mac'i uyanık tut"
 
@@ -15499,6 +15502,9 @@ msgstr "Kurtarma süresi sona erdi. owner@organon.localhost adresine yazın."
 
 msgid "The request failed."
 msgstr "İstek başarısız oldu."
+
+msgid "The screen and this computer stay awake while Organon is open, on battery too. Closing a laptop's lid still puts it to sleep."
+msgstr "Organon açıkken ekran ve bu bilgisayar pilde bile uyanık kalır. Dizüstü bilgisayarın kapağını kapatmak onu yine de uyku moduna alır."
 
 msgid "The selected element's context is too large to send"
 msgstr "Seçilen öğenin bağlamı gönderilemeyecek kadar büyük"

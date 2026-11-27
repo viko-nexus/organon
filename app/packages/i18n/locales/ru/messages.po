@@ -8207,6 +8207,9 @@ msgstr "Продолжить редактирование"
 msgid "Keep paused"
 msgstr "Оставить на паузе"
 
+msgid "Keep the screen on"
+msgstr "Не выключать экран"
+
 msgid "Keep this Mac awake while plugged in"
 msgstr "Не давать этому Mac засыпать при подключении к сети"
 
@@ -15499,6 +15502,9 @@ msgstr "Период восстановления истёк. Напишите �
 
 msgid "The request failed."
 msgstr "Запрос завершился ошибкой."
+
+msgid "The screen and this computer stay awake while Organon is open, on battery too. Closing a laptop's lid still puts it to sleep."
+msgstr "Экран и этот компьютер не засыпают, пока открыт Organon, даже от батареи. Если закрыть крышку ноутбука, он всё равно уснёт."
 
 msgid "The selected element's context is too large to send"
 msgstr "Контекст выбранного элемента слишком велик для отправки"

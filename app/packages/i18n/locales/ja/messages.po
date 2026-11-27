@@ -8207,6 +8207,9 @@ msgstr "編集を続ける"
 msgid "Keep paused"
 msgstr "一時停止のままにする"
 
+msgid "Keep the screen on"
+msgstr "画面をオンのままにする"
+
 msgid "Keep this Mac awake while plugged in"
 msgstr "電源接続中はこの Mac をスリープさせない"
 
@@ -15499,6 +15502,9 @@ msgstr "復元期間は終了しました。owner@organon.localhostまでご連�
 
 msgid "The request failed."
 msgstr "リクエストに失敗しました。"
+
+msgid "The screen and this computer stay awake while Organon is open, on battery too. Closing a laptop's lid still puts it to sleep."
+msgstr "Organon を開いている間は、バッテリー駆動中でも画面とこのコンピュータがスリープしません。ノートパソコンの蓋を閉じるとスリープします。"
 
 msgid "The selected element's context is too large to send"
 msgstr "選択した要素のコンテキストが大きすぎるため送信できません"

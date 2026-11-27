@@ -8207,6 +8207,9 @@ msgstr "Tiếp tục chỉnh sửa"
 msgid "Keep paused"
 msgstr "Giữ tạm dừng"
 
+msgid "Keep the screen on"
+msgstr "Giữ màn hình luôn bật"
+
 msgid "Keep this Mac awake while plugged in"
 msgstr "Giữ máy Mac này thức khi đang cắm sạc"
 
@@ -15499,6 +15502,9 @@ msgstr "Thời hạn khôi phục đã kết thúc. Hãy liên hệ owner@organo
 
 msgid "The request failed."
 msgstr "Yêu cầu thất bại."
+
+msgid "The screen and this computer stay awake while Organon is open, on battery too. Closing a laptop's lid still puts it to sleep."
+msgstr "Màn hình và máy tính này luôn hoạt động khi Organon đang mở, kể cả khi dùng pin. Gập nắp máy tính xách tay vẫn sẽ khiến máy ngủ."
 
 msgid "The selected element's context is too large to send"
 msgstr "Ngữ cảnh của phần tử đã chọn quá lớn để gửi"

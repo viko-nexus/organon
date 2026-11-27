@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { JSONFilePreset } from "lowdb/node";
+import { normalizeKeepScreenOnSettings } from "shared/keep-screen-on";
 import { normalizeLinksSettings } from "shared/link-browser";
 import { normalizeMailSettings } from "shared/mail/settings";
 import { normalizeMessagesSettings } from "shared/messages/settings";
@@ -59,6 +60,7 @@ function ensureValidShape(data: Partial<AppState>): AppState {
 		serversState: normalizeServersSettings(data.serversState),
 		linksState: normalizeLinksSettings(data.linksState),
 		resourceGuardState: normalizeResourceGuardSettings(data.resourceGuardState),
+		keepScreenOnState: normalizeKeepScreenOnSettings(data.keepScreenOnState),
 	};
 }
 

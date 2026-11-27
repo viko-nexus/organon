@@ -8207,6 +8207,9 @@ msgstr "继续编辑"
 msgid "Keep paused"
 msgstr "保持暂停"
 
+msgid "Keep the screen on"
+msgstr "保持屏幕常亮"
+
 msgid "Keep this Mac awake while plugged in"
 msgstr "接通电源时保持这台 Mac 不睡眠"
 
@@ -15499,6 +15502,9 @@ msgstr "恢复期已结束。请联系owner@organon.localhost。"
 
 msgid "The request failed."
 msgstr "请求失败。"
+
+msgid "The screen and this computer stay awake while Organon is open, on battery too. Closing a laptop's lid still puts it to sleep."
+msgstr "Organon 打开期间，屏幕和这台电脑保持唤醒，使用电池时也是如此。合上笔记本电脑的盖子仍会使其睡眠。"
 
 msgid "The selected element's context is too large to send"
 msgstr "所选元素的上下文太大，无法发送"

@@ -8207,6 +8207,9 @@ msgstr "Lanjutkan mengedit"
 msgid "Keep paused"
 msgstr "Biarkan dijeda"
 
+msgid "Keep the screen on"
+msgstr "Biarkan layar tetap menyala"
+
 msgid "Keep this Mac awake while plugged in"
 msgstr "Jaga Mac ini tetap menyala saat dicolok"
 
@@ -15499,6 +15502,9 @@ msgstr "Masa pemulihan sudah berakhir. Hubungi owner@organon.localhost."
 
 msgid "The request failed."
 msgstr "Permintaan gagal."
+
+msgid "The screen and this computer stay awake while Organon is open, on battery too. Closing a laptop's lid still puts it to sleep."
+msgstr "Layar dan komputer ini tetap menyala selama Organon terbuka, juga saat memakai baterai. Menutup layar laptop tetap membuatnya tidur."
 
 msgid "The selected element's context is too large to send"
 msgstr "Konteks elemen yang dipilih terlalu besar untuk dikirim"
