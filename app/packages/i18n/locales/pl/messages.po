@@ -8207,6 +8207,9 @@ msgstr "Kontynuuj edycję"
 msgid "Keep paused"
 msgstr "Pozostaw wstrzymane"
 
+msgid "Keep the screen on"
+msgstr "Nie wyłączaj ekranu"
+
 msgid "Keep this Mac awake while plugged in"
 msgstr "Nie usypiaj tego Maca, gdy jest podłączony do zasilania"
 
@@ -15499,6 +15502,9 @@ msgstr "Okres odzyskiwania dobiegł końca. Napisz na owner@organon.localhost."
 
 msgid "The request failed."
 msgstr "Żądanie nie powiodło się."
+
+msgid "The screen and this computer stay awake while Organon is open, on battery too. Closing a laptop's lid still puts it to sleep."
+msgstr "Ekran i ten komputer nie usypiają, dopóki Organon jest otwarty, także na baterii. Zamknięcie pokrywy laptopa nadal go usypia."
 
 msgid "The selected element's context is too large to send"
 msgstr "Kontekst wybranego elementu jest zbyt duży, aby go wysłać"

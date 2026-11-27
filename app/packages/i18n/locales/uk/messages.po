@@ -8201,6 +8201,9 @@ msgstr "Продовжити редагування"
 msgid "Keep paused"
 msgstr "Залишити на паузі"
 
+msgid "Keep the screen on"
+msgstr "Не вимикати екран"
+
 msgid "Keep this Mac awake while plugged in"
 msgstr "Не давати цьому Mac засинати під час заряджання"
 
@@ -15493,6 +15496,9 @@ msgstr "Період відновлення завершився. Зверніт
 
 msgid "The request failed."
 msgstr "Запит не вдався."
+
+msgid "The screen and this computer stay awake while Organon is open, on battery too. Closing a laptop's lid still puts it to sleep."
+msgstr "Екран і цей комп'ютер не переходять у сон, поки Organon відкритий, навіть від батареї. Якщо закрити кришку ноутбука, він усе одно засне."
 
 msgid "The selected element's context is too large to send"
 msgstr "Контекст вибраного елемента завеликий для надсилання"

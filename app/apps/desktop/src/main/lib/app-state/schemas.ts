@@ -1,4 +1,8 @@
 import {
+	DEFAULT_KEEP_SCREEN_ON_SETTINGS,
+	type KeepScreenOnSettings,
+} from "shared/keep-screen-on";
+import {
 	DEFAULT_RESOURCE_GUARD_SETTINGS,
 	type ResourceGuardSettings,
 } from "shared/resource-guard/settings";
@@ -80,6 +84,7 @@ export interface AppState {
 	serversState: ServersSettings;
 	linksState: LinksSettings;
 	resourceGuardState: ResourceGuardSettings;
+	keepScreenOnState: KeepScreenOnSettings;
 }
 
 export const defaultAppState: AppState = {
@@ -106,4 +111,5 @@ export const defaultAppState: AppState = {
 	serversState: DEFAULT_SERVERS_SETTINGS,
 	linksState: DEFAULT_LINKS_SETTINGS,
 	resourceGuardState: DEFAULT_RESOURCE_GUARD_SETTINGS,
+	keepScreenOnState: DEFAULT_KEEP_SCREEN_ON_SETTINGS,
 };

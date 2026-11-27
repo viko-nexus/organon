@@ -39,6 +39,7 @@ export const SETTING_ITEM_ID = {
 
 	KEYBOARD_SHORTCUTS: "keyboard-shortcuts",
 	BEHAVIOR_OPEN_AT_LOGIN: "behavior-open-at-login",
+	BEHAVIOR_KEEP_SCREEN_ON: "behavior-keep-screen-on",
 	BEHAVIOR_RESOURCE_GUARD: "behavior-resource-guard",
 	BEHAVIOR_CONFIRM_QUIT: "behavior-confirm-quit",
 	BEHAVIOR_FILE_AUTO_SAVE: "behavior-file-auto-save",
@@ -683,6 +684,24 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"autostart",
 			"launch",
 			"open at login",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_KEEP_SCREEN_ON,
+		section: "behavior",
+		title: "Keep the screen on",
+		description:
+			"The screen and this computer stay awake while Organon is open, on battery too",
+		keywords: [
+			"screen",
+			"display",
+			"sleep",
+			"awake",
+			"caffeinate",
+			"always on",
+			"live",
+			"battery",
+			"power",
 		],
 	},
 	{

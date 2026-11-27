@@ -8207,6 +8207,9 @@ msgstr "Pokračovat v úpravách"
 msgid "Keep paused"
 msgstr "Ponechat pozastavené"
 
+msgid "Keep the screen on"
+msgstr "Nechat obrazovku zapnutou"
+
 msgid "Keep this Mac awake while plugged in"
 msgstr "Udržovat tento Mac vzhůru při napájení"
 
@@ -15499,6 +15502,9 @@ msgstr "Lhůta pro obnovení skončila. Napište na owner@organon.localhost."
 
 msgid "The request failed."
 msgstr "Požadavek selhal."
+
+msgid "The screen and this computer stay awake while Organon is open, on battery too. Closing a laptop's lid still puts it to sleep."
+msgstr "Obrazovka a tento počítač zůstanou vzhůru, dokud je Organon otevřený, i na baterii. Zavřením víka notebooku se přesto uspí."
 
 msgid "The selected element's context is too large to send"
 msgstr "Kontext vybraného prvku je příliš velký na odeslání"

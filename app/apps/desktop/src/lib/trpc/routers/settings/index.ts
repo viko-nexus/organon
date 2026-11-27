@@ -23,8 +23,10 @@ import { observable } from "@trpc/server/observable";
 import { app } from "electron";
 import { env } from "main/env.main";
 import { exitImmediately } from "main/index";
+import { appState } from "main/lib/app-state";
 import { hasCustomRingtone } from "main/lib/custom-ringtones";
 import { getHostServiceCoordinator } from "main/lib/host-service-coordinator";
+import { getKeepScreenOn } from "main/lib/keep-screen-on";
 import { applyAppLanguage, languageEvents } from "main/lib/language";
 import { localDb } from "main/lib/local-db";
 import {
@@ -288,6 +290,18 @@ export const createSettingsRouter = () => {
 			.mutation(({ input }) => {
 				app.setLoginItemSettings({ openAtLogin: input.enabled });
 				return openAtLoginState(app.getLoginItemSettings());
+			}),
+
+		getKeepScreenOn: publicProcedure.query(() => getKeepScreenOn().state()),
+
+		setKeepScreenOn: publicProcedure
+			.input(z.object({ enabled: z.boolean() }))
+			.mutation(async ({ input }) => {
+				appState.data.keepScreenOnState = { enabled: input.enabled };
+				await appState.write();
+				const keepScreenOn = getKeepScreenOn();
+				keepScreenOn.refresh();
+				return keepScreenOn.state();
 			}),
 
 		getConfirmOnQuit: publicProcedure.query(() => {

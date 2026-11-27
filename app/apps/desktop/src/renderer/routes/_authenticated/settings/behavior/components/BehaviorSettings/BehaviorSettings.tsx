@@ -17,6 +17,7 @@ import {
 	SETTING_ITEM_ID,
 	type SettingItemId,
 } from "../../../utils/settings-search";
+import { KeepScreenOnSetting } from "../KeepScreenOnSetting";
 import { OpenAtLoginSetting } from "../OpenAtLoginSetting";
 import { ResourceGuardSetting } from "../ResourceGuardSetting";
 import { AcpChatSetting } from "./components/AcpChatSetting";
@@ -127,6 +128,11 @@ export function BehaviorSettings({ visibleItems }: BehaviorSettingsProps) {
 					SETTING_ITEM_ID.BEHAVIOR_OPEN_AT_LOGIN,
 					visibleItems,
 				) && <OpenAtLoginSetting searchQuery={searchQuery} />}
+
+				{isItemVisible(
+					SETTING_ITEM_ID.BEHAVIOR_KEEP_SCREEN_ON,
+					visibleItems,
+				) && <KeepScreenOnSetting searchQuery={searchQuery} />}
 
 				{isItemVisible(
 					SETTING_ITEM_ID.BEHAVIOR_RESOURCE_GUARD,
