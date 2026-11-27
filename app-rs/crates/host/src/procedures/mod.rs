@@ -17,6 +17,7 @@ mod git_remote;
 mod git_write;
 mod input;
 mod project;
+mod project_create;
 mod project_settings;
 mod roles;
 mod search;
@@ -293,6 +294,8 @@ pub fn is_mutation(path: &str) -> bool {
             | "project.setNamingInstructions"
             | "project.setSparseCheckoutPaths"
             | "project.setBranchPrefix"
+            | "project.create"
+            | "project.initializeGit"
             | "settings.agentConfigs.add"
             | "settings.agentConfigs.update"
             | "settings.agentConfigs.restoreDefault"
@@ -791,6 +794,16 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(project_settings::set_branch_prefix(ctx, call)),
+        }),
+        "project.create" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(project_create::create(ctx, call)),
+        }),
+        "project.initializeGit" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(project_create::initialize_git(ctx, call)),
         }),
         "project.detectExternalWorktrees" if with_db => Some(Procedure {
             protected: true,
