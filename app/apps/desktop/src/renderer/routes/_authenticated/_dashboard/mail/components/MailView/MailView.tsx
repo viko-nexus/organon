@@ -9,6 +9,7 @@ import { useMailSettings } from "renderer/hooks/useMailSettings";
 import { useMailUnread } from "renderer/hooks/useMailUnread";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
+import { LaptopPanelToggle } from "renderer/routes/_authenticated/components/LaptopPanelToggle";
 import { LinkBrowserPanel } from "renderer/routes/_authenticated/components/LinkBrowserPanel";
 import { LinkTabsBar } from "renderer/routes/_authenticated/components/LinkTabsBar";
 import { LinkTabsView } from "renderer/routes/_authenticated/components/LinkTabsView";
@@ -73,33 +74,36 @@ export function MailView({
 					/>
 				}
 				end={
-					accounts.length > 0 && (
-						<div className="flex items-center gap-1">
-							<Button
-								size="sm"
-								variant="ghost"
-								aria-label={t({ message: "Refresh" })}
-								onClick={() => {
-									void utils.mail.messages.invalidate();
-									void utils.mail.folders.invalidate();
-								}}
-							>
-								<LuRotateCw className="size-3.5" />
-							</Button>
-							<Button
-								size="sm"
-								onClick={() =>
-									compose({
-										...EMPTY_DRAFT,
-										accountId: knownAccount ?? accounts[0]?.id ?? null,
-									})
-								}
-							>
-								<LuPencil className="size-3.5" />
-								<Trans>New email</Trans>
-							</Button>
-						</div>
-					)
+					<div className="flex items-center gap-1">
+						{accounts.length > 0 && (
+							<>
+								<Button
+									size="sm"
+									variant="ghost"
+									aria-label={t({ message: "Refresh" })}
+									onClick={() => {
+										void utils.mail.messages.invalidate();
+										void utils.mail.folders.invalidate();
+									}}
+								>
+									<LuRotateCw className="size-3.5" />
+								</Button>
+								<Button
+									size="sm"
+									onClick={() =>
+										compose({
+											...EMPTY_DRAFT,
+											accountId: knownAccount ?? accounts[0]?.id ?? null,
+										})
+									}
+								>
+									<LuPencil className="size-3.5" />
+									<Trans>New email</Trans>
+								</Button>
+							</>
+						)}
+						<LaptopPanelToggle />
+					</div>
 				}
 			/>
 			<div className="relative flex min-h-0 flex-1 flex-col">

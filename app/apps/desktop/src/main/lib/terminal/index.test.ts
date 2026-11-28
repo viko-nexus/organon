@@ -87,13 +87,17 @@ describe("terminal index", () => {
 		resetCalls = 0;
 	});
 
-	it("on boot stops only sessions of migrated workspaces", async () => {
+	it("on boot stops sessions of migrated workspaces and command terminals", async () => {
 		const killed: string[] = [];
 		await stopMigratedV1SessionsOnBoot(new Set(["w-done"]), {
 			listSessionsIfRunning: async () => ({
 				sessions: [
 					makeSession({ sessionId: "s-done", workspaceId: "w-done" }),
 					makeSession({ sessionId: "s-failed", workspaceId: "w-failed" }),
+					makeSession({
+						sessionId: "s-shell",
+						workspaceId: "command-terminal-1",
+					}),
 				],
 			}),
 			killIfRunning: async ({ sessionId }) => {
@@ -105,7 +109,7 @@ describe("terminal index", () => {
 				return { wasRunning: true };
 			},
 		});
-		expect(killed).toEqual(["s-done"]);
+		expect(killed).toEqual(["s-done", "s-shell"]);
 		expect(shutdownRequests).toEqual([]);
 	});
 

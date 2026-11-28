@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { open, stat } from "node:fs/promises";
 import nodePath from "node:path";
 import { promisify } from "node:util";
 import { TRPCError } from "@trpc/server";
@@ -32,6 +33,9 @@ const converter = new DocumentPdfConverter({
 });
 
 const pathInput = z.object({ path: z.string() });
+
+/** Enough for a PDF or a photo. */
+const READ_FILE_MAX_BYTES = 20 * 1024 * 1024;
 
 async function existingAbsolutePath(path: string): Promise<string> {
 	if (!nodePath.isAbsolute(path)) {
@@ -86,6 +90,37 @@ export const createDocumentPreviewRouter = (
 						message: error instanceof Error ? error.message : String(error),
 						cause: error,
 					});
+				}
+			}),
+
+		/** A file's first bytes, for the laptop panel's viewer: any file the user picks. */
+		readFile: publicProcedure
+			.input(
+				pathInput.extend({
+					maxBytes: z.number().int().positive().max(READ_FILE_MAX_BYTES),
+				}),
+			)
+			.query(async ({ input }) => {
+				const path = await existingAbsolutePath(input.path);
+				// Before the open: opening a FIFO waits for a writer.
+				if (!(await stat(path)).isFile()) {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message: "Only a file can be shown.",
+					});
+				}
+				const handle = await open(path, "r");
+				try {
+					const { size } = await handle.stat();
+					const buffer = Buffer.alloc(Math.min(size, input.maxBytes));
+					const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
+					return {
+						content: buffer.subarray(0, bytesRead).toString("base64"),
+						size,
+						truncated: size > bytesRead,
+					};
+				} finally {
+					await handle.close();
 				}
 			}),
 

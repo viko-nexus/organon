@@ -7,6 +7,7 @@ import { MessagesAccountIcon } from "renderer/components/MessagesAccountIcon";
 import { useMessagesSettings } from "renderer/hooks/useMessagesSettings";
 import { messagesServiceActions } from "renderer/lib/messages";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
+import { LaptopPanelToggle } from "renderer/routes/_authenticated/components/LaptopPanelToggle";
 import { LinkBrowserPanel } from "renderer/routes/_authenticated/components/LinkBrowserPanel";
 import { LinkTabsBar } from "renderer/routes/_authenticated/components/LinkTabsBar";
 import { LinkTabsView } from "renderer/routes/_authenticated/components/LinkTabsView";
@@ -88,26 +89,28 @@ export function MessagesView({
 					/>
 				}
 				end={
-					selected &&
-					isOwner && (
-						<Tooltip delayDuration={300}>
-							<TooltipTrigger asChild>
-								<button
-									type="button"
-									aria-label={t({ message: "Reload" })}
-									onClick={() =>
-										messagesServiceActions.reload(serviceKey(selected))
-									}
-									className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover"
-								>
-									<LuRotateCw className="size-3.5" strokeWidth={1.5} />
-								</button>
-							</TooltipTrigger>
-							<TooltipContent>
-								<Trans>Reload</Trans>
-							</TooltipContent>
-						</Tooltip>
-					)
+					<div className="flex items-center gap-1">
+						{selected && isOwner && (
+							<Tooltip delayDuration={300}>
+								<TooltipTrigger asChild>
+									<button
+										type="button"
+										aria-label={t({ message: "Reload" })}
+										onClick={() =>
+											messagesServiceActions.reload(serviceKey(selected))
+										}
+										className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover"
+									>
+										<LuRotateCw className="size-3.5" strokeWidth={1.5} />
+									</button>
+								</TooltipTrigger>
+								<TooltipContent>
+									<Trans>Reload</Trans>
+								</TooltipContent>
+							</Tooltip>
+						)}
+						<LaptopPanelToggle />
+					</div>
 				}
 			/>
 			{!isLoaded ? null : !isOwner ? (

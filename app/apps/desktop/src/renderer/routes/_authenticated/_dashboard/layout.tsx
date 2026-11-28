@@ -16,6 +16,7 @@ import { useOpenNewWorkspaceInViewedProject } from "renderer/routes/_authenticat
 import { useResumeMovesToThisComputer } from "renderer/routes/_authenticated/_dashboard/hooks/useResumeMovesToThisComputer";
 import { useChatTabsStore } from "renderer/routes/_authenticated/_dashboard/stores/chatTabsStore";
 import { useCloudSidebarStore } from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
+import { LaptopPanel } from "renderer/routes/_authenticated/components/LaptopPanel";
 import { useDevSeedV2Sidebar } from "renderer/routes/_authenticated/hooks/useDevSeedV2Sidebar";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
@@ -159,10 +160,18 @@ function DashboardLayout() {
 		</WorkspaceSidebarPanel>
 	);
 
+	// Mounted here, beside every page, so its shells and pages live on while
+	// another page is shown; only Mail and Messages show it.
+	const showsLaptopPanel =
+		matchRoute({ to: "/mail", fuzzy: true }) !== false ||
+		matchRoute({ to: "/messages", fuzzy: true }) !== false;
 	const content = (
-		<ContentBoundary>
-			<Outlet />
-		</ContentBoundary>
+		<>
+			<ContentBoundary>
+				<Outlet />
+			</ContentBoundary>
+			<LaptopPanel shown={showsLaptopPanel} />
+		</>
 	);
 
 	const mounts = (

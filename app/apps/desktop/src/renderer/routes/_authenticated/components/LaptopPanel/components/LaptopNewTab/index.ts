@@ -1,0 +1,1 @@
+export { LaptopNewTab } from "./LaptopNewTab";
