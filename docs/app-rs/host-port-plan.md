@@ -1784,7 +1784,7 @@ Merged in [#173](https://github.com/viko-nexus/organon/pull/173).
 
 ### 5-1: pull request links
 
-Not merged yet.
+Merged in [#176](https://github.com/viko-nexus/organon/pull/176).
 
 - **Ported** ([pull_requests.rs](../../app-rs/crates/host/src/procedures/pull_requests.rs)), the
   three `pullRequests` calls that need no GitHub call:

@@ -131,7 +131,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
   in the pty daemon ends running terminals and agents, so it gets its own E2E with
   long-running terminals.
 - **Wave 5 started 2026-11-28.** 5-1, the pull request links that need no GitHub call
-  (`historyByWorkspaces`, `getLinkedWorkspace`, `unlinkFromWorkspace`), done (PR not opened yet).
+  (`historyByWorkspaces`, `getLinkedWorkspace`, `unlinkFromWorkspace`), done in [#176](https://github.com/viko-nexus/organon/pull/176).
   Next: 5-2, `issues.getContent` and `settings.branchPrefix.gitInfo` with a fake `gh`.
 
 ## Risks
