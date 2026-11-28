@@ -1,0 +1,24 @@
+{"path": "pullRequests.historyByWorkspaces", "input": {"json": {"workspaceIds": ["${P51}36", "${P51}37", "nope", "${P51}36", "${P51}31"]}}}
+{"path": "pullRequests.historyByWorkspaces", "input": {"json": {"workspaceIds": []}}}
+{"path": "pullRequests.historyByWorkspaces", "input": {"json": {"workspaceIds": [5]}}}
+{"path": "pullRequests.historyByWorkspaces", "setup": ["update workspaces set pull_request_id = null where id = '${P51}36'"], "input": {"json": {"workspaceIds": ["${P51}36"]}}}
+{"path": "pullRequests.historyByWorkspaces", "auth": false, "input": {"json": {"workspaceIds": ["${P51}36"]}}}
+{"path": "pullRequests.getLinkedWorkspace", "input": {"json": {"projectId": "${P51}01", "prNumber": 7}}}
+{"path": "pullRequests.getLinkedWorkspace", "input": {"json": {"projectId": "${P51}02", "prNumber": 7}}}
+{"path": "pullRequests.getLinkedWorkspace", "input": {"json": {"projectId": "${P51}06", "prNumber": 7}}}
+{"path": "pullRequests.getLinkedWorkspace", "input": {"json": {"projectId": "${P51}03", "prNumber": 9}}}
+{"path": "pullRequests.getLinkedWorkspace", "input": {"json": {"projectId": "${P51}03", "prNumber": 7}}}
+{"path": "pullRequests.getLinkedWorkspace", "input": {"json": {"projectId": "${P51}04", "prNumber": 3}}}
+{"path": "pullRequests.getLinkedWorkspace", "input": {"json": {"projectId": "${P51}05", "prNumber": 7}}}
+{"path": "pullRequests.getLinkedWorkspace", "input": {"json": {"projectId": "${P51}01", "prNumber": 99}}}
+{"path": "pullRequests.getLinkedWorkspace", "input": {"json": {"projectId": "${P51}01", "prNumber": 8}}}
+{"path": "pullRequests.getLinkedWorkspace", "input": {"json": {"projectId": "${P51}07", "prNumber": 7}}}
+{"path": "pullRequests.getLinkedWorkspace", "input": {"json": {"projectId": "nope", "prNumber": 7}}}
+{"path": "pullRequests.getLinkedWorkspace", "input": {"json": {"projectId": "${P51}01", "prNumber": 0}}}
+{"path": "pullRequests.getLinkedWorkspace", "input": {"json": {"projectId": "${P51}01", "prNumber": 1.5}}}
+{"path": "pullRequests.getLinkedWorkspace", "input": {"json": {"projectId": "${P51}01"}}}
+{"path": "pullRequests.getLinkedWorkspace", "setup": ["update workspaces set archived_at = 1 where id = '${P51}32'"], "input": {"json": {"projectId": "${P51}01", "prNumber": 7}}}
+{"path": "pullRequests.unlinkFromWorkspace", "input": {"json": {"workspaceId": "${P51}36"}}}
+{"path": "pullRequests.unlinkFromWorkspace", "input": {"json": {"workspaceId": "${P51}37"}}}
+{"path": "pullRequests.unlinkFromWorkspace", "input": {"json": {"workspaceId": "nope"}}}
+{"path": "pullRequests.unlinkFromWorkspace", "input": {"json": {}}}

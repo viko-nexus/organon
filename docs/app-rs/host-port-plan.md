@@ -1779,3 +1779,50 @@ Merged in [#173](https://github.com/viko-nexus/organon/pull/173).
 - **From the review** (one round): fixed, the naming settle moved before the write (above), so a
   failed bridge call cannot leave a typed name under automatic naming.
 
+
+## Wave 5: GitHub and pull requests
+
+### 5-1: pull request links
+
+Merged in [#176](https://github.com/viko-nexus/organon/pull/176).
+
+- **Ported** ([pull_requests.rs](../../app-rs/crates/host/src/procedures/pull_requests.rs)), the
+  three `pullRequests` calls that need no GitHub call:
+  - [`historyByWorkspaces`](https://github.com/viko-nexus/organon/blob/6047805af/app/packages/host-service/src/trpc/router/pull-requests/pull-requests.ts#L42):
+    every pull request each workspace was linked to, as
+    [getPullRequestHistoryByWorkspaces](https://github.com/viko-nexus/organon/blob/6047805af/app/packages/host-service/src/runtime/pull-requests/pull-requests.ts#L459)
+    reads them: the same query, the same state, review and checks fallbacks, the current link
+    first and then the newest, equal ones in SQLite's order.
+  - [`getLinkedWorkspace`](https://github.com/viko-nexus/organon/blob/6047805af/app/packages/host-service/src/trpc/router/pull-requests/procedures/get-linked-workspace.ts#L24):
+    the live workspace linked to a pull request. The repository comes from the project's live
+    remote as
+    [resolveGithubRepo](https://github.com/viko-nexus/organon/blob/6047805af/app/packages/host-service/src/trpc/router/workspace-creation/shared/project-helpers.ts#L39)
+    finds it (the project's remote, then `origin`, then the first GitHub one); when it cannot be
+    read, the project's own rows answer, as the original's `catch` does.
+  - [`unlinkFromWorkspace`](https://github.com/viko-nexus/organon/blob/6047805af/app/packages/host-service/src/runtime/pull-requests/pull-requests.ts#L589)
+    ("Remove PR Link"): the link cleared and kept as suppressed, read and written in one
+    transaction.
+- **Why these can move now:** the pull request runtime keeps no copy of these rows. Its sweep
+  reads `pull_request_id` and `suppressed_pull_request_id` from the database on every pass, so
+  it sees what Rust writes.
+- **Goes to the original:** input zod refuses, a GitHub owner or name outside ASCII
+  (JavaScript lower-cases past ASCII, SQLite's `lower` does not), and a row whose numbers are
+  not integers in the safe range.
+- **The harness:** the effects file takes `onlyRows`, a table and a text: only the rows whose
+  key holds it are compared. The original's sweep writes `workspaces` rows of the real worktrees
+  the copied database names, so earlier waves left that table out; this wave compares the
+  fixture's rows.
+- **Results:** [wave5-1.calls.jsonl](../../app-rs/cases/wave5-1.calls.jsonl) holds 24 calls:
+  histories with duplicates, unknown ids and ties, an unlinked workspace, no auth; links found by
+  repository across projects and case, through a fork remote, a remote that is gone, the
+  project's own rows (no GitHub remote, missing folder), a deleted project, an archived
+  workspace, a tie, an owner outside ASCII, refused input; unlinks that write and that do not.
+  24 of 24 against both hosts; 17 answered in Rust. Every wave: 986 of 986 against the original
+  (29 waves) and 985 of 986 against the front door. The one miss was in wave3d1: the original
+  recorded an empty askpass answer for a push while the machine was busy, and the front door
+  answered with the fixture's token. wave3d1 again: 24 of 24 on both. Tests: 192 in the crate's
+  library.
+- **From the review** (one round): fixed, `onlyRows` now refuses a text that is in no row's key
+  at the start (otherwise the table would compare as empty), and its test checks a changed
+  fixture row. Kept: a call's change to another row of that table is not seen; the wave's calls
+  name fixture rows only.
