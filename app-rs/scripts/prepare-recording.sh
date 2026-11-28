@@ -484,6 +484,57 @@ insert into workspaces (id, project_id, worktree_path, branch, name, type, creat
   ('${P3G}13', '${P3G}01', '$G3/gone', 'gone', 'gone', 'worktree', 1789000000076, $DELETED_AT, 'deleted'),
   ('${P3G}14', '${P3G}01', '$G3/restore-me-wt', 'old', 'earlier', 'worktree', 1789000000077, 1789000000000, 'merged');
 SQL
+# Wave 5-1: pull request links. Repositories whose remotes name GitHub (one also a fork, one
+# not ASCII), one without a GitHub remote and a missing one; pull request rows stamped by
+# several projects, cased differently, on GitLab; workspaces linked to them. The workspaces
+# have no project and no folder, so the original's pull request sweep never touches them, and
+# the projects have no live workspace, so it never refreshes them from GitHub.
+G5="$S/g5a"
+P51=5a100000-0000-4000-8000-0000000000
+rm -rf "$G5"; mkdir -p "$G5"
+for r in origin-repo fork-repo plain-repo odd-repo; do git init -q "$G5/$r"; done
+for r in origin-repo fork-repo; do
+  git -C "$G5/$r" remote add origin git@github.com:Acme-Fix/Widget.git
+  git -C "$G5/$r" remote add fork https://github.com/Someone/Widget-Fork
+done
+git -C "$G5/plain-repo" remote add origin https://example.test/plain.git
+git -C "$G5/odd-repo" remote add origin 'https://github.com/Äcme/Wídget'
+N=$G5/none
+sqlite3 "$S/data/host.db" <<SQL
+insert into projects (id, repo_path, remote_name, name, created_at, updated_at, deleted_at) values
+  ('${P51}01', '$G5/origin-repo', null, 'g5 origin', 1789000000080, 1789000000080, null),
+  ('${P51}02', '$G5/fork-repo', 'fork', 'g5 fork', 1789000000080, 1789000000080, null),
+  ('${P51}03', '$G5/plain-repo', null, 'g5 plain', 1789000000080, 1789000000080, null),
+  ('${P51}04', '$G5/missing', null, 'g5 missing', 1789000000080, 1789000000080, null),
+  ('${P51}05', '$G5/origin-repo', null, 'g5 deleted', 1789000000080, 1789000000080, $DELETED_AT),
+  ('${P51}06', '$G5/fork-repo', 'gone', 'g5 gone remote', 1789000000080, 1789000000080, null),
+  ('${P51}07', '$G5/odd-repo', null, 'g5 odd', 1789000000080, 1789000000080, null);
+insert into pull_requests (id, project_id, repo_provider, repo_owner, repo_name, pr_number, url, title,
+  state, is_draft, head_branch, head_sha, review_decision, checks_status, merged_at, created_at, updated_at) values
+  ('${P51}21', '${P51}03', 'github', 'acme-fix', 'WIDGET', 7, 'https://github.com/acme-fix/WIDGET/pull/7', 'seven', 'open', 0, 'f7', 'a7', null, 'pending', null, 1789000000000, 1789000000001),
+  ('${P51}22', '${P51}01', 'github', 'Acme-Fix', 'Widget', 7, 'https://github.com/Acme-Fix/Widget/pull/7', 'seven too', 'draft', 1, 'f7', 'b7', 'changes_requested', 'success', null, 1789000000000, 1789000000002),
+  ('${P51}23', '${P51}02', 'github', 'Someone', 'Widget-Fork', 7, 'https://github.com/Someone/Widget-Fork/pull/7', 'fork seven', 'open', 0, 'f7', 'c7', null, 'none', null, 1789000000000, 1789000000003),
+  ('${P51}24', '${P51}03', 'github', 'other', 'plain', 9, 'https://github.com/other/plain/pull/9', 'nine', 'closed', 0, 'f9', 'd9', null, 'none', null, 1789000000000, 1789000000004),
+  ('${P51}25', '${P51}04', 'github', 'x', 'y', 3, 'https://github.com/x/y/pull/3', 'three', 'merged', 1, 'f3', 'e3', 'approved', 'failure', 1789000000900, 1789000000000, 1789000000005),
+  ('${P51}26', '${P51}01', 'github', 'Acme-Fix', 'Widget', 8, 'https://github.com/Acme-Fix/Widget/pull/8', 'eight', 'weird', 2, 'f8', 'f8', 'nope', 'odd', null, 1789000000000, 1789000000006),
+  ('${P51}27', '${P51}01', 'gitlab', 'Acme-Fix', 'Widget', 7, 'https://gitlab.example.test/7', 'lab', 'open', 0, 'f7', 'g7', null, 'none', null, 1789000000000, 1789000000007),
+  ('${P51}28', '${P51}07', 'github', 'äcme', 'wídget', 7, 'https://github.com/äcme/wídget/pull/7', 'odd', 'open', 0, 'f7', 'h7', null, 'none', null, 1789000000000, 1789000000008);
+insert into workspaces (id, project_id, worktree_path, branch, name, type, pull_request_id, created_at, updated_at, last_activity_at, archived_at) values
+  ('${P51}31', null, '$N/31', 'f7', 'lower seven', 'worktree', '${P51}21', 1789000000000, 1789000000000, 1789000000500, null),
+  ('${P51}32', null, '$N/32', 'f7', 'seven', 'worktree', '${P51}22', 1789000000001, 1789000000600, null, null),
+  ('${P51}33', null, '$N/33', 'f7', 'archived seven', 'worktree', '${P51}22', 1789000000002, 1789000000000, 1789000000999, 1789000000700),
+  ('${P51}34', null, '$N/34', 'f7', 'fork seven', 'worktree', '${P51}23', 1789000000003, 1789000000100, null, null),
+  ('${P51}35', null, '$N/35', 'f9', 'nine', 'worktree', '${P51}24', 1789000000004, 1789000000100, null, null),
+  ('${P51}36', null, '$N/36', 'f3', 'three', 'worktree', '${P51}25', 1789000000005, 1789000000100, null, null),
+  ('${P51}37', null, '$N/37', 'f0', 'no link', 'worktree', null, 1789000000006, 1789000000100, null, null),
+  ('${P51}38', null, '$N/38', 'f8', 'eight early', 'worktree', '${P51}26', 1789000000010, 1789000000000, 1789000000300, null),
+  ('${P51}39', null, '$N/39', 'f8', 'eight late', 'worktree', '${P51}26', 1789000000020, 1789000000300, null, null),
+  ('${P51}3a', null, '$N/3a', 'f7', 'odd seven', 'worktree', '${P51}28', 1789000000030, 1789000000100, null, null);
+insert into workspace_pull_requests (workspace_id, pull_request_id, linked_at) values
+  ('${P51}36', '${P51}25', 100), ('${P51}36', '${P51}26', 300), ('${P51}36', '${P51}21', 200),
+  ('${P51}37', '${P51}22', 400), ('${P51}37', '${P51}23', 400), ('${P51}37', '${P51}24', 50),
+  ('${P51}31', '${P51}21', 10);
+SQL
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.
 # One thread keeps it stable; both hosts read this file, so they still run rg the same way.
 printf -- '--threads=1\n' > "$S/ripgreprc"
@@ -492,7 +543,7 @@ cat <<ENV
 $GIT_ENV
 export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID PROJECT_ID=$PROJECT_ID P3A=$P3A P3B=$P3B P3A_DIR=$P
 export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F G3C=$C3 W3C=$W3C FIXED_GIT_DATE=$FIXED_GIT_DATE
-export G3D=$D3 W3D=$W3D G3D2=$E3 W3E=$W3E G3E=$F3 P3E=$P3E G3E2=$G2 P3F=$P3F W3F=$W3F G3E3=$G3 P3G=$P3G
+export G3D=$D3 W3D=$W3D G3D2=$E3 W3E=$W3E G3E=$F3 P3E=$P3E G3E2=$G2 P3F=$P3F W3F=$W3F G3E3=$G3 P3G=$P3G P51=$P51
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
 export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home CONFIG_FIXTURE=$K
 export WRITE_WORKSPACE_ID=$WRITE_WORKSPACE_ID WRITE_FIXTURE=$W WRITE_OUTSIDE=$O A_REVISION=$A_REVISION

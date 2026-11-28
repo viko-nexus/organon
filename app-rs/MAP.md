@@ -53,7 +53,8 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 5 | `attachments.importFromCloud`, `attachments.materializeIntoWorkspace`, `settings.branchPrefix.gitInfo` | | move with the cloud and `gh` calls; check the server first (hard rule 1) |
 | 6 | `sessions` | | moves with the chat runtime |
 | 3 | `git` (writes), `workspaceCreation`, `workspaceCleanup`, `project` | the parts above (3-0 to 3e) | wave 3 done 2026-11-27 as scoped; moved on: workspace create, restore and destroy after waves 4 and 6, `project.remove` and `project.purge` to wave 4, `workspaceCreation.adopt` with the v1 migration, `searchRemoteBranches` to wave 5 |
-| 5 | `pullRequests`, `github` | | open |
+| 5-1 | `pullRequests.historyByWorkspaces`, `getLinkedWorkspace`, `unlinkFromWorkspace` | `pull_requests::history_by_workspaces`, `get_linked_workspace`, `unlink_from_workspace` | done 2026-11-28, replay 24/24 |
+| 5 | `pullRequests` (the rest), `github` | | open |
 | 6 | `agents`, `agentJobs`, `terminalAgents`, `agentTooling`, `usage`, `linkPreview` | | open |
 | ? | `sandbox`, `teleport`, `mobile` | | check reachability first |
 

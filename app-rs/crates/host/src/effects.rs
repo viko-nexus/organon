@@ -43,6 +43,11 @@ pub struct Config {
     /// not compared. A wave whose procedures write one of them must not list it.
     #[serde(default)]
     pub ignore_tables: BTreeSet<String>,
+    /// Tables the original also writes on its own, compared only for the rows whose key holds
+    /// the text, such as a fixture's id prefix: `{"workspaces": "5a100000-"}`. A call's change to
+    /// any other row of the table is not seen. The text must be in some row's key at the start.
+    #[serde(default)]
+    pub only_rows: BTreeMap<String, String>,
 }
 
 fn default_settle_ms() -> u64 {
@@ -887,6 +892,7 @@ pub struct Harness {
     pub settle: Duration,
     ignore_events: BTreeSet<String>,
     ignore_tables: BTreeSet<String>,
+    only_rows: BTreeMap<String, String>,
 }
 
 impl Harness {
@@ -922,6 +928,16 @@ impl Harness {
         conn.execute("vacuum into ?1", [copy.to_string_lossy()])?;
         conn.execute("attach database ?1 as baseline", [copy.to_string_lossy()])?;
         let baseline = dump(&conn, "baseline")?;
+        for (name, text) in &config.only_rows {
+            let found = baseline
+                .get(name)
+                .is_some_and(|t| t.rows.keys().any(|k| k.contains(text.as_str())));
+            if !found {
+                bail!(
+                    "onlyRows: no row of {name} has {text} in its key, so nothing would be compared"
+                );
+            }
+        }
         let mut known = HashSet::new();
         for table in baseline.values() {
             for row in table.rows.values() {
@@ -958,6 +974,7 @@ impl Harness {
             settle: Duration::from_millis(config.settle_ms),
             ignore_events: config.ignore_events,
             ignore_tables: config.ignore_tables,
+            only_rows: config.only_rows,
         })
     }
 
@@ -975,7 +992,35 @@ impl Harness {
             }
         }
         let mut db = diff_db(&self.baseline, &now);
-        db.retain(|table, _| !self.ignore_tables.contains(table));
+        db.retain(|table, _| {
+            !self.ignore_tables.contains(table) && !self.only_rows.contains_key(table)
+        });
+        for (name, text) in &self.only_rows {
+            let pick = |dump: &Dump| -> Dump {
+                dump.get(name)
+                    .map(|table| {
+                        let rows = table
+                            .rows
+                            .iter()
+                            .filter(|(key, _)| key.contains(text.as_str()))
+                            .map(|(key, row)| (key.clone(), row.clone()))
+                            .collect();
+                        let columns = table.columns.clone();
+                        let rowid_alias = table.rowid_alias;
+                        (
+                            name.clone(),
+                            Table {
+                                columns,
+                                rowid_alias,
+                                rows,
+                            },
+                        )
+                    })
+                    .into_iter()
+                    .collect()
+            };
+            db.extend(diff_db(&pick(&self.baseline), &pick(&now)));
+        }
         Ok(json!({ "db": db, "files": files }))
     }
 
@@ -1126,6 +1171,7 @@ mod tests {
             settle_ms: 0,
             ignore_events: BTreeSet::from(["port:changed".to_owned()]),
             ignore_tables: BTreeSet::new(),
+            only_rows: BTreeMap::new(),
         };
         Ok((dir, config))
     }
@@ -1227,6 +1273,39 @@ mod tests {
     }
 
     #[test]
+    fn only_rows_keeps_the_other_rows_of_a_table_out() -> Result<()> {
+        let (_dir, mut config) = setup()?;
+        let db = config.db.clone();
+        host(&db)?.execute("insert into things values ('fix-0', 'fixture', 1)", [])?;
+        config.only_rows = BTreeMap::from([("things".to_owned(), "fix-".to_owned())]);
+        let harness = Harness::start(config)?;
+        host(&db)?.execute_batch(
+            "update things set label = 'sweep'; insert into things values ('fix-1', 'call', 2);
+             insert into things values ('other', 'sweep', 3);",
+        )?;
+        let changes = harness.capture()?;
+        assert_eq!(changes["db"]["things"]["added"][0]["id"], json!("fix-1"));
+        assert_eq!(
+            changes["db"]["things"]["added"].as_array().map(Vec::len),
+            Some(1)
+        );
+        assert_eq!(
+            changes["db"]["things"]["changed"][0]["key"],
+            json!(["fix-0"])
+        );
+        assert_eq!(
+            changes["db"]["things"]["changed"].as_array().map(Vec::len),
+            Some(1)
+        );
+        harness.finish()?;
+
+        let (_dir, mut config) = setup()?;
+        config.only_rows = BTreeMap::from([("things".to_owned(), "absent-".to_owned())]);
+        assert!(Harness::start(config).is_err());
+        Ok(())
+    }
+
+    #[test]
     fn setup_sql_runs_and_the_restore_undoes_it() -> Result<()> {
         let (_dir, config) = setup()?;
         let db = config.db.clone();
@@ -1273,6 +1352,7 @@ mod tests {
             settle_ms: 0,
             ignore_events: BTreeSet::new(),
             ignore_tables: BTreeSet::new(),
+            only_rows: BTreeMap::new(),
         };
         let claude = scratch.join("home/.claude");
         assert!(
@@ -1327,6 +1407,7 @@ mod tests {
                 settle_ms: 0,
                 ignore_events: BTreeSet::new(),
                 ignore_tables: BTreeSet::new(),
+                only_rows: BTreeMap::new(),
             };
             assert!(guard(&config).is_err(), "{name}");
         }

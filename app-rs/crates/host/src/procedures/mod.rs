@@ -20,6 +20,7 @@ mod project;
 mod project_clone;
 mod project_create;
 mod project_settings;
+mod pull_requests;
 mod roles;
 mod search;
 mod settings;
@@ -330,6 +331,7 @@ pub fn is_mutation(path: &str) -> bool {
             | "tagFolders.upsert"
             | "tagFolders.delete"
             | "workspace.update"
+            | "pullRequests.unlinkFromWorkspace"
             | "settings.agentConfigs.add"
             | "settings.agentConfigs.update"
             | "settings.agentConfigs.restoreDefault"
@@ -863,6 +865,21 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, caller| Box::pin(workspace_update::update(ctx, call, caller)),
+        }),
+        "pullRequests.historyByWorkspaces" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(pull_requests::history_by_workspaces(ctx, call)),
+        }),
+        "pullRequests.getLinkedWorkspace" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(pull_requests::get_linked_workspace(ctx, call)),
+        }),
+        "pullRequests.unlinkFromWorkspace" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(pull_requests::unlink_from_workspace(ctx, call)),
         }),
         "project.detectExternalWorktrees" if with_db => Some(Procedure {
             protected: true,

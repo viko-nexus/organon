@@ -127,9 +127,12 @@ calendar time. The estimate is redone after wave 3 with its real duration.
   | Retire host-service | 1 to 2 |
   | **Total** | **about 13.5 to 19.5, so 3 to 4 weeks**, as before |
 
-- **Wave 4 started 2026-11-27** after the owner's go-ahead (D-58). Its survey moved the event bus to the end (see [host-port-plan.md](../app-rs/host-port-plan.md#wave-4-live-parts)); 4-1, tag folder writes, done in [#171](https://github.com/viko-nexus/organon/pull/171). 4-2, `workspace.update`, done in [#173](https://github.com/viko-nexus/organon/pull/173). Wave 4 stopped there (2026-11-28, the owner agreed): `notifications.show`, `project.remove`, `project.purge` and the daemon client join the terminal and event bus step after wave 6, as they depend on host-service's terminals, teardown and browser bridge. Wave 5 is next. It is the riskiest: a mistake
+- **Wave 4 started 2026-11-27** after the owner's go-ahead (D-58). Its survey moved the event bus to the end (see [host-port-plan.md](../app-rs/host-port-plan.md#wave-4-live-parts)); 4-1, tag folder writes, done in [#171](https://github.com/viko-nexus/organon/pull/171). 4-2, `workspace.update`, done in [#173](https://github.com/viko-nexus/organon/pull/173). Wave 4 stopped there (2026-11-28, the owner agreed): `notifications.show`, `project.remove`, `project.purge` and the daemon client join the terminal and event bus step after wave 6, as they depend on host-service's terminals, teardown and browser bridge. Wave 5 is next. The terminal step stays the riskiest: a mistake
   in the pty daemon ends running terminals and agents, so it gets its own E2E with
   long-running terminals.
+- **Wave 5 started 2026-11-28.** 5-1, the pull request links that need no GitHub call
+  (`historyByWorkspaces`, `getLinkedWorkspace`, `unlinkFromWorkspace`), done (PR not opened yet).
+  Next: 5-2, `issues.getContent` and `settings.branchPrefix.gitInfo` with a fake `gh`.
 
 ## Risks
 
