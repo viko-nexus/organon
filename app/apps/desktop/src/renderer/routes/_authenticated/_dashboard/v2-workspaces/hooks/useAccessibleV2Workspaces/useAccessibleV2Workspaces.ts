@@ -562,6 +562,8 @@ export function useAccessibleV2Workspaces(
 					lastEventType: binding.lastEventType,
 					lastEventAt: binding.lastEventAt,
 					lastSeenAt: terminalSeenAt[binding.terminalId],
+					backgroundTasks: binding.backgroundTasks,
+					subagents: binding.subagents,
 				});
 				const prev = byWorkspace.get(binding.workspaceId) ?? {
 					status: "idle" as PaneStatus,

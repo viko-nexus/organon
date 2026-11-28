@@ -28,6 +28,8 @@ export function useTerminalAgentStatuses(
 					lastEventType: binding.lastEventType,
 					lastEventAt: binding.lastEventAt,
 					lastSeenAt: terminalSeenAt[binding.terminalId],
+					backgroundTasks: binding.backgroundTasks,
+					subagents: binding.subagents,
 				}),
 			);
 		}
