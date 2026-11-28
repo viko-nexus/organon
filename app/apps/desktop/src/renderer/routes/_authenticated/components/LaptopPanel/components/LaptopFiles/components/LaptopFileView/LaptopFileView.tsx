@@ -12,8 +12,10 @@ import {
 	isSafeToOpenExternally,
 } from "shared/file-types";
 
-/** Text past this is not drawn: a long `<pre>` stalls the page. */
+/** Text past this is not read: a long `<pre>` stalls the page. */
 const TEXT_SHOWN_BYTES = 1024 * 1024;
+/** The most `documentPreview.readFile` sends. */
+const MEDIA_MAX_BYTES = 20 * 1024 * 1024;
 
 function decodeBase64(content: string): Uint8Array {
 	const binary = atob(content);
@@ -32,8 +34,10 @@ export function LaptopFileView({
 }) {
 	const { t } = useLingui();
 	const name = path.split("/").pop() ?? path;
+	const imageType = getImageMimeType(path);
+	const isMedia = imageType !== null || isPdfFile(path);
 	const read = electronTrpc.documentPreview.readFile.useQuery(
-		{ path },
+		{ path, maxBytes: isMedia ? MEDIA_MAX_BYTES : TEXT_SHOWN_BYTES },
 		{ gcTime: 0 },
 	);
 	const onError = (error: unknown) => toast.error(errorMessage(error));
@@ -47,8 +51,6 @@ export function LaptopFileView({
 		() => (read.data ? decodeBase64(read.data.content) : null),
 		[read.data],
 	);
-	const imageType = getImageMimeType(path);
-	const whole = read.data ? !read.data.truncated : false;
 
 	let body: React.ReactNode = null;
 	if (read.error) {
@@ -56,7 +58,13 @@ export function LaptopFileView({
 			<p className="p-3 text-xs text-destructive">{errorMessage(read.error)}</p>
 		);
 	} else if (bytes && read.data) {
-		if (imageType && whole) {
+		if (isMedia && read.data.truncated) {
+			body = (
+				<p className="p-3 text-xs text-muted-foreground">
+					<Trans>File is too large to preview</Trans>
+				</p>
+			);
+		} else if (imageType) {
 			body = (
 				<img
 					src={`data:${imageType};base64,${read.data.content}`}
@@ -64,18 +72,18 @@ export function LaptopFileView({
 					className="m-auto max-h-full max-w-full object-contain p-3"
 				/>
 			);
-		} else if (isPdfFile(path) && whole) {
+		} else if (isPdfFile(path)) {
 			body = <PdfFrame bytes={bytes} sourceKey={path} title={name} />;
 		} else if (!bytes.subarray(0, 8000).includes(0)) {
 			body = (
 				<>
-					{bytes.length > TEXT_SHOWN_BYTES && (
+					{read.data.truncated && (
 						<p className="px-3 pt-2 text-xs text-muted-foreground">
 							<Trans>File is too large to preview</Trans>
 						</p>
 					)}
 					<pre className="whitespace-pre-wrap break-words p-3 font-mono text-xs">
-						{new TextDecoder().decode(bytes.subarray(0, TEXT_SHOWN_BYTES))}
+						{new TextDecoder().decode(bytes)}
 					</pre>
 				</>
 			);

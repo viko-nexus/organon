@@ -25,10 +25,10 @@ function TabContent({ tab }: { tab: LaptopTab }) {
 }
 
 /**
- * A browser, the laptop's files and a terminal beside Mail or Messages. Tabs
- * stay mounted while hidden, so a shell or a page keeps running.
+ * A browser, the laptop's files and a terminal beside Mail or Messages. It and
+ * its tabs stay mounted while hidden, so a shell or a page keeps running.
  */
-export function LaptopPanel() {
+export function LaptopPanel({ shown }: { shown: boolean }) {
 	const isOpen = useLaptopPanelStore((state) => state.isOpen);
 	const width = useLaptopPanelStore((state) => state.width);
 	const setWidth = useLaptopPanelStore((state) => state.setWidth);
@@ -36,7 +36,7 @@ export function LaptopPanel() {
 	const activeId = useLaptopPanelStore((state) => state.activeId);
 	if (tabs.length === 0) return null;
 	return (
-		<div className={isOpen ? "contents" : "hidden"}>
+		<div className={isOpen && shown ? "contents" : "hidden"}>
 			<ResizablePanel
 				width={width}
 				onWidthChange={setWidth}
@@ -44,7 +44,7 @@ export function LaptopPanel() {
 				maxWidth={LAPTOP_PANEL_WIDTH.max}
 				handleSide="left"
 				onDoubleClickHandle={() => setWidth(LAPTOP_PANEL_WIDTH.default)}
-				className="border-t border-l border-border"
+				className="border-l border-border"
 			>
 				<div className="flex h-full min-w-0 flex-col">
 					<LaptopTabStrip />

@@ -7,7 +7,6 @@ import { MessagesAccountIcon } from "renderer/components/MessagesAccountIcon";
 import { useMessagesSettings } from "renderer/hooks/useMessagesSettings";
 import { messagesServiceActions } from "renderer/lib/messages";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
-import { LaptopPanel } from "renderer/routes/_authenticated/components/LaptopPanel";
 import { LaptopPanelToggle } from "renderer/routes/_authenticated/components/LaptopPanelToggle";
 import { LinkBrowserPanel } from "renderer/routes/_authenticated/components/LinkBrowserPanel";
 import { LinkTabsBar } from "renderer/routes/_authenticated/components/LinkTabsBar";
@@ -114,37 +113,32 @@ export function MessagesView({
 					</div>
 				}
 			/>
-			<div className="flex min-h-0 flex-1">
-				<div className="flex min-h-0 min-w-0 flex-1 flex-col">
-					{!isLoaded ? null : !isOwner ? (
-						<div className="flex flex-1 items-center justify-center p-8 text-sm text-muted-foreground">
-							<Trans>Messages is open in another Organon window.</Trans>
-						</div>
-					) : !selected || !selectedKey ? (
-						<MessagesEmptyState onAdd={add} />
-					) : (
-						<div className="flex min-h-0 flex-1 border-t border-border">
-							<MessagesServiceStrip
-								services={settings.services}
-								selectedKey={selectedKey}
-								badgeScope={settings.badgeScope}
-								onSelect={select}
-								onAdd={add}
-							/>
-							<div className="relative flex min-h-0 min-w-0 flex-1">
-								<MessagesServiceFrame
-									key={selectedKey}
-									service={selected}
-									covered={linkTabShown}
-								/>
-								<LinkTabsView source="messages" />
-							</div>
-							<LinkBrowserPanel />
-						</div>
-					)}
+			{!isLoaded ? null : !isOwner ? (
+				<div className="flex flex-1 items-center justify-center p-8 text-sm text-muted-foreground">
+					<Trans>Messages is open in another Organon window.</Trans>
 				</div>
-				<LaptopPanel />
-			</div>
+			) : !selected || !selectedKey ? (
+				<MessagesEmptyState onAdd={add} />
+			) : (
+				<div className="flex min-h-0 flex-1 border-t border-border">
+					<MessagesServiceStrip
+						services={settings.services}
+						selectedKey={selectedKey}
+						badgeScope={settings.badgeScope}
+						onSelect={select}
+						onAdd={add}
+					/>
+					<div className="relative flex min-h-0 min-w-0 flex-1">
+						<MessagesServiceFrame
+							key={selectedKey}
+							service={selected}
+							covered={linkTabShown}
+						/>
+						<LinkTabsView source="messages" />
+					</div>
+					<LinkBrowserPanel />
+				</div>
+			)}
 		</div>
 	);
 }

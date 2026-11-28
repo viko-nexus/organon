@@ -9,7 +9,6 @@ import { useMailSettings } from "renderer/hooks/useMailSettings";
 import { useMailUnread } from "renderer/hooks/useMailUnread";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
-import { LaptopPanel } from "renderer/routes/_authenticated/components/LaptopPanel";
 import { LaptopPanelToggle } from "renderer/routes/_authenticated/components/LaptopPanelToggle";
 import { LinkBrowserPanel } from "renderer/routes/_authenticated/components/LinkBrowserPanel";
 import { LinkTabsBar } from "renderer/routes/_authenticated/components/LinkTabsBar";
@@ -107,64 +106,59 @@ export function MailView({
 					</div>
 				}
 			/>
-			<div className="flex min-h-0 flex-1">
-				<div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-					{!isLoaded ? null : accounts.length === 0 ? (
-						<MailEmptyState onAdd={() => setIsAdding(true)} />
-					) : (
-						<div className="flex min-h-0 flex-1 border-t border-border">
-							<MailAccountStrip
+			<div className="relative flex min-h-0 flex-1 flex-col">
+				{!isLoaded ? null : accounts.length === 0 ? (
+					<MailEmptyState onAdd={() => setIsAdding(true)} />
+				) : (
+					<div className="flex min-h-0 flex-1 border-t border-border">
+						<MailAccountStrip
+							accounts={accounts}
+							avatars={avatars}
+							unread={unread}
+							problems={problems}
+							selectedAccountId={knownAccount}
+							onSelect={(nextAccount) => selectBox(nextAccount, "INBOX")}
+							onAdd={() => setIsAdding(true)}
+							onSettings={() => void navigate({ to: "/settings/mail" })}
+						/>
+						<ResizablePanel
+							width={foldersWidth}
+							onWidthChange={setFoldersWidth}
+							minWidth={MAIL_FOLDERS_WIDTH.min}
+							maxWidth={MAIL_FOLDERS_WIDTH.max}
+							handleSide="right"
+							onDoubleClickHandle={() =>
+								setFoldersWidth(MAIL_FOLDERS_WIDTH.default)
+							}
+							className="border-r border-border"
+						>
+							<MailFolderList
 								accounts={accounts}
-								avatars={avatars}
-								unread={unread}
-								problems={problems}
-								selectedAccountId={knownAccount}
-								onSelect={(nextAccount) => selectBox(nextAccount, "INBOX")}
-								onAdd={() => setIsAdding(true)}
-								onSettings={() => void navigate({ to: "/settings/mail" })}
+								selected={{ accountId: knownAccount, folder }}
+								onSelect={selectBox}
 							/>
-							<ResizablePanel
-								width={foldersWidth}
-								onWidthChange={setFoldersWidth}
-								minWidth={MAIL_FOLDERS_WIDTH.min}
-								maxWidth={MAIL_FOLDERS_WIDTH.max}
-								handleSide="right"
-								onDoubleClickHandle={() =>
-									setFoldersWidth(MAIL_FOLDERS_WIDTH.default)
-								}
-								className="border-r border-border"
-							>
-								<MailFolderList
-									accounts={accounts}
-									selected={{ accountId: knownAccount, folder }}
-									onSelect={selectBox}
-								/>
-							</ResizablePanel>
-							<ResizablePanel
-								width={listWidth}
-								onWidthChange={setListWidth}
-								minWidth={MAIL_LIST_WIDTH.min}
-								maxWidth={MAIL_LIST_WIDTH.max}
-								handleSide="right"
-								onDoubleClickHandle={() =>
-									setListWidth(MAIL_LIST_WIDTH.default)
-								}
-								className="border-r border-border"
-							>
-								<MailMessageList
-									key={`${knownAccount ?? "all"}:${folder}`}
-									accounts={accounts}
-									accountId={knownAccount}
-									folder={knownAccount ? folder : "INBOX"}
-								/>
-							</ResizablePanel>
-							<MailReader accounts={accounts} />
-							<LinkBrowserPanel />
-						</div>
-					)}
-					<LinkTabsView source="mail" />
-				</div>
-				<LaptopPanel />
+						</ResizablePanel>
+						<ResizablePanel
+							width={listWidth}
+							onWidthChange={setListWidth}
+							minWidth={MAIL_LIST_WIDTH.min}
+							maxWidth={MAIL_LIST_WIDTH.max}
+							handleSide="right"
+							onDoubleClickHandle={() => setListWidth(MAIL_LIST_WIDTH.default)}
+							className="border-r border-border"
+						>
+							<MailMessageList
+								key={`${knownAccount ?? "all"}:${folder}`}
+								accounts={accounts}
+								accountId={knownAccount}
+								folder={knownAccount ? folder : "INBOX"}
+							/>
+						</ResizablePanel>
+						<MailReader accounts={accounts} />
+						<LinkBrowserPanel />
+					</div>
+				)}
+				<LinkTabsView source="mail" />
 			</div>
 			<MailComposeDialog accounts={accounts} />
 			<MailAccountDialog open={isAdding} onOpenChange={setIsAdding} />
