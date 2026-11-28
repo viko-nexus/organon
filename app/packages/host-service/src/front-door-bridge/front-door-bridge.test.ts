@@ -253,6 +253,36 @@ describe("applyBridgeMessages", () => {
 		expect(hasWorkspaceTitleJob(viaBridge, "w1")).toBe(false);
 		expect(hasWorkspaceTitleJob(db, "w1")).toBe(false);
 	});
+
+	it("stops naming for a name the user typed, as updateLocalWorkspace does", async () => {
+		const db = createTestDb();
+		seed(db);
+		const viaBridge = createTestDb();
+		seed(viaBridge);
+		const never = () => new Promise<void>(() => {});
+		for (const target of [db, viaBridge]) {
+			setWorkspaceNamingState(target, "w1", {
+				prompt: "fix the login",
+				attempts: 1,
+				branch: "fix-login",
+				agent: null,
+			});
+			queueWorkspaceTitleJob(target, "w1", never);
+		}
+
+		updateLocalWorkspace({ db, eventBus: recordingBus().bus }, "w1", {
+			name: "Mine",
+		});
+		const result = await applyBridgeMessages(
+			{ db: viaBridge, eventBus: recordingBus().bus },
+			[{ kind: "nameChosen", workspaceId: "w1" }],
+		);
+
+		expect(result).toEqual({ applied: 1, missing: [] });
+		expect(getWorkspaceNamingState(viaBridge, "w1")).toBeUndefined();
+		expect(getWorkspaceNamingState(db, "w1")).toBeUndefined();
+		expect(hasWorkspaceTitleJob(viaBridge, "w1")).toBe(false);
+	});
 });
 
 describe("POST /front-door/bridge", () => {
