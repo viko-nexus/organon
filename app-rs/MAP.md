@@ -48,7 +48,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 3e, third part | `project.restore` | `project_clone::restore` | done 2026-11-27 ([#169](https://github.com/viko-nexus/organon/pull/169)), replay 7/7 |
 | 4-1 | `tagFolders.upsert`, `tagFolders.delete`; the bridge's `tagFolders` | `tag_folders::upsert`, `delete` | done 2026-11-27 ([#171](https://github.com/viko-nexus/organon/pull/171)), replay 17/17 |
 | 4-2 | `workspace.update`; the bridge's `nameChosen` | `workspace_update::update` | done 2026-11-28 ([#173](https://github.com/viko-nexus/organon/pull/173)), replay 15/15 |
-| 4 | `panes`, `notifications` | | move with terminals and the desktop bridge |
+| 4-6 | `panes`, `notifications` | | after wave 6, with terminals, the browser bridge and the event bus |
 | 3 | `workspaces` (writes), `workspace.delete` | | move with the git writes and workspaces |
 | 5 | `attachments.importFromCloud`, `attachments.materializeIntoWorkspace`, `settings.branchPrefix.gitInfo` | | move with the cloud and `gh` calls; check the server first (hard rule 1) |
 | 6 | `sessions` | | moves with the chat runtime |
