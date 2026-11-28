@@ -38,7 +38,7 @@ export function LaptopFileView({
 	const isMedia = imageType !== null || isPdfFile(path);
 	const read = electronTrpc.documentPreview.readFile.useQuery(
 		{ path, maxBytes: isMedia ? MEDIA_MAX_BYTES : TEXT_SHOWN_BYTES },
-		{ gcTime: 0 },
+		{ gcTime: 0, retry: false },
 	);
 	const onError = (error: unknown) => toast.error(errorMessage(error));
 	const quickLook = electronTrpc.documentPreview.quickLook.useMutation({

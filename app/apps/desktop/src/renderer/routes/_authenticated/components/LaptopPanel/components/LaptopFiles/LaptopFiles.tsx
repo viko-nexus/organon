@@ -22,6 +22,8 @@ export function LaptopFiles({ tab }: { tab: LaptopTab }) {
 	const { activeHostUrl } = useLocalHostService();
 	const listing = useQuery({
 		enabled: !!activeHostUrl && !tab.file,
+		// A folder that cannot be read now will not be readable on a retry.
+		retry: false,
 		queryKey: ["laptop-files", activeHostUrl, tab.folder ?? null],
 		queryFn: () => {
 			if (!activeHostUrl) throw new Error("Host unavailable");

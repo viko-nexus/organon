@@ -166,7 +166,13 @@ export function LinkPage({
 						className="mx-1 flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-muted/60 px-2 py-1 text-xs"
 						onSubmit={(event) => {
 							event.preventDefault();
-							if (draft?.trim()) void webview()?.loadURL(sanitizeUrl(draft));
+							const view = webviewRef.current;
+							if (draft?.trim() && view) {
+								const target = sanitizeUrl(draft);
+								// Before its first page is ready a webview takes only `src`.
+								if (readyRef.current) void view.loadURL(target);
+								else view.setAttribute("src", target);
+							}
 							(document.activeElement as HTMLElement | null)?.blur();
 						}}
 					>

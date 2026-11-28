@@ -9,6 +9,7 @@ import {
 	disposeRuntime,
 } from "renderer/lib/terminal/terminal-runtime";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
+import { COMMAND_TERMINAL_ID_PREFIX } from "shared/command-terminal";
 import { createCommandSession } from "./utils/createCommandSession";
 import { installCommandTerminalLinks } from "./utils/installCommandTerminalLinks";
 
@@ -53,7 +54,7 @@ export function CommandTerminal({
 		const container = containerRef.current;
 		if (!container) return;
 
-		const paneId = `command-terminal-${crypto.randomUUID()}`;
+		const paneId = `${COMMAND_TERMINAL_ID_PREFIX}${crypto.randomUUID()}`;
 		const runtime = createRuntime(paneId, latest.current.appearance);
 		const disposeLinks = installCommandTerminalLinks(
 			runtime.terminal,

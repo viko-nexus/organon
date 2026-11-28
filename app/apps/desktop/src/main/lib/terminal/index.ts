@@ -3,6 +3,7 @@ import {
 	type TerminalHostClient,
 } from "main/lib/terminal-host/client";
 import type { ListSessionsResponse } from "main/lib/terminal-host/types";
+import { COMMAND_TERMINAL_ID_PREFIX } from "shared/command-terminal";
 import { DaemonTerminalManager, getDaemonTerminalManager } from "./daemon";
 import { stopV1Sessions, type V1DaemonClient } from "./stop-v1-sessions";
 
@@ -25,8 +26,9 @@ const DEBUG_TERMINAL = process.env.ORGANON_TERMINAL_DEBUG === "1";
 
 /**
  * No UI shows v1 terminals, so a session whose workspace is now in v2 would
- * run unseen next to its v2 resume. Sessions of unmigrated workspaces keep
- * running. Never spawns a daemon.
+ * run unseen next to its v2 resume. A command terminal's session (a shell in
+ * the laptop panel, an ssh) belonged to a window that is gone. Sessions of
+ * unmigrated workspaces keep running. Never spawns a daemon.
  */
 export async function stopMigratedV1SessionsOnBoot(
 	migratedV1WorkspaceIds: Set<string>,
@@ -35,12 +37,14 @@ export async function stopMigratedV1SessionsOnBoot(
 	try {
 		const { stoppedPaneIds } = await stopV1Sessions(
 			client,
-			(session) => migratedV1WorkspaceIds.has(session.workspaceId),
+			(session) =>
+				migratedV1WorkspaceIds.has(session.workspaceId) ||
+				session.workspaceId.startsWith(COMMAND_TERMINAL_ID_PREFIX),
 			{ shutdownWhenEmpty: true },
 		);
 		if (stoppedPaneIds.length > 0) {
 			console.log(
-				`[TerminalManager] Stopped ${stoppedPaneIds.length} migrated v1 session(s) on boot`,
+				`[TerminalManager] Stopped ${stoppedPaneIds.length} migrated v1 or command session(s) on boot`,
 			);
 		}
 	} catch (error) {
