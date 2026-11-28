@@ -1746,3 +1746,29 @@ Merged in [#171](https://github.com/viko-nexus/organon/pull/171).
     `tag-folders:changed` until they refetch, as for every Rust write since wave 3-0; a resend
     queue comes with the event bus.
 
+### 4-2: workspace.update
+
+Merged in PR_LINK.
+
+- **Ported** ([workspace_update.rs](../../app-rs/crates/host/src/procedures/workspace_update.rs)):
+  [`workspace.update`](https://github.com/viko-nexus/organon/blob/cc9b815e1/app/packages/host-service/src/trpc/router/workspace/workspace.ts#L154), as
+  [updateLocalWorkspace](https://github.com/viko-nexus/organon/blob/cc9b815e1/app/packages/host-service/src/workspaces/local-workspace-store.ts#L325) writes it: the name and
+  branch, `updated_at`, and the tags (the caller's own and the creator-less ones replaced, every
+  tag for a caller with no identity); then `workspace:changed`. The answer is the row's cloud
+  shape with the tags the caller sees.
+- **Naming:** a name or branch first goes through the bridge in one call: `cancelNaming`
+  (cancel the job and wait for a rename it is committing), then the new `nameChosen` (naming
+  stops for a typed name) or `branchChosen` (naming keeps the chosen branch). Sent before the
+  write, as the review asked: a failed call writes nothing and the original takes the call.
+- **Goes to the original:** a `taskId` (linking a task calls the cloud's `task.start`), a refused
+  field, a workspace this host does not have, and a workspace whose visible tags are outside
+  ASCII (JavaScript's lower case is not reproduced).
+- **Results:** [wave4-2.calls.jsonl](../../app-rs/cases/wave4-2.calls.jsonl) holds 15 calls: a
+  name, a branch, both, tags with a user and without, a workspace another user tagged outside
+  ASCII, tags by another user kept, no change, an archived workspace, a `taskId`, an unknown
+  id, refused fields, no auth. 15 of 15 against both hosts; 7 answered in Rust. Every wave: 962 of
+  962 against the original and against the front door (28 waves), after the review fix; wave3d2
+  (which also cancels naming) 28 of 28. Tests: 189 in the crate's library.
+- **From the review** (one round): fixed, the naming settle moved before the write (above), so a
+  failed bridge call cannot leave a typed name under automatic naming.
+
