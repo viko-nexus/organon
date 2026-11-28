@@ -1708,6 +1708,13 @@ Surveyed 2026-11-27 at [`dd9c25b`](https://github.com/viko-nexus/organon/tree/dd
   5. A read-only Rust client of the pty daemon (protocol v2) for `daemon.listSessions`.
   6. After wave 6: the terminal layer, the port scanner, the git watcher with
      `git.getStatus`/`getDiffStatsByWorkspaces`, and the bus.
+- **Stopped after 4-2 (2026-11-28, the owner agreed).** Steps 3 to 5 depend on what host-service
+  still holds: `notifications.show` only forwards to the desktop's browser bridge, as the
+  `browser` router and `/browser` do; `project.remove` runs each workspace's teardown and stops
+  its terminals; `project.purge` would leave a second purge while the 6-hourly sweep stays in
+  host-service; a read-only daemon client is only useful next to the terminal layer. Porting them
+  now would add bridge calls that 4-6 throws away, so they join step 6, after wave 6. Wave 5
+  (GitHub and pull requests) is next.
 - **Not ported:**
   - the pty daemon (`packages/pty-daemon`, Node and node-pty): it is what keeps shells alive,
     and only host-service's side of it moves;
