@@ -1748,7 +1748,7 @@ Merged in [#171](https://github.com/viko-nexus/organon/pull/171).
 
 ### 4-2: workspace.update
 
-Merged in PR_LINK.
+Merged in [#173](https://github.com/viko-nexus/organon/pull/173).
 
 - **Ported** ([workspace_update.rs](../../app-rs/crates/host/src/procedures/workspace_update.rs)):
   [`workspace.update`](https://github.com/viko-nexus/organon/blob/cc9b815e1/app/packages/host-service/src/trpc/router/workspace/workspace.ts#L154), as
