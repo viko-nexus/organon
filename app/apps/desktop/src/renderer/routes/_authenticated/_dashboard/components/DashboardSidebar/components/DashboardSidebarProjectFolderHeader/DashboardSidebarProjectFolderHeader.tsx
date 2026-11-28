@@ -51,8 +51,17 @@ export function DashboardSidebarProjectFolderHeader({
 		<DashboardSidebarGroupHeader
 			title={folderKey}
 			indentation="top-level"
-			// Folder names read at the weight of the project names beside them.
-			className="text-foreground"
+			// Folder names read at the weight of the project names beside them, and
+			// sit in the project rows' columns (mx-2, pl-2).
+			className="ml-2 text-foreground"
+			glyph={
+				<img
+					src={getFileIcon(folderBaseName(folderKey), true, !isCollapsed).src}
+					alt=""
+					className="size-4 shrink-0"
+					draggable={false}
+				/>
+			}
 			isCollapsed={isCollapsed}
 			isEditing={isRenaming}
 			onToggleCollapse={() => onToggleCollapse(folderKey, !isCollapsed)}
@@ -69,17 +78,7 @@ export function DashboardSidebarProjectFolderHeader({
 						className="-ml-1 h-5 w-full min-w-0 border-none bg-transparent px-1 py-0 text-[13px] font-medium text-foreground outline-none"
 					/>
 				) : (
-					<>
-						<img
-							src={
-								getFileIcon(folderBaseName(folderKey), true, !isCollapsed).src
-							}
-							alt=""
-							className="size-4 shrink-0"
-							draggable={false}
-						/>
-						<span className="truncate">{label}</span>
-					</>
+					<span className="truncate">{label}</span>
 				)
 			}
 			actions={

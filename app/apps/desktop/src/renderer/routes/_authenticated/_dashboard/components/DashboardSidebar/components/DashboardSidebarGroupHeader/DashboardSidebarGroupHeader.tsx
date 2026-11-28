@@ -20,6 +20,12 @@ interface DashboardSidebarGroupHeaderProps
 	 * rows use, so a folder reads as a sibling of the rows around it.
 	 */
 	indentation?: Exclude<DashboardSidebarWorkspaceIndentation, "grouped">;
+	/**
+	 * Drawn in the chevron's column, the chevron showing in its place on
+	 * hover, as a project row draws its icon: a folder and a project then
+	 * line up icon under icon and name under name.
+	 */
+	glyph?: ReactNode;
 }
 
 /** Shared visual and interaction shell for every nested sidebar group. */
@@ -36,6 +42,7 @@ export const DashboardSidebarGroupHeader = forwardRef<
 			isEditing = false,
 			isDraggable = false,
 			indentation = "workspace",
+			glyph,
 			className,
 			...props
 		},
@@ -73,9 +80,15 @@ export const DashboardSidebarGroupHeader = forwardRef<
 					isDraggable && "cursor-grab active:cursor-grabbing",
 				)}
 			>
+				{glyph ? (
+					<span className="grid place-items-center group-hover:hidden">
+						{glyph}
+					</span>
+				) : null}
 				<HiChevronRight
 					className={cn(
 						"size-3 text-muted-foreground transition-transform duration-150",
+						glyph && "hidden group-hover:block",
 						!isCollapsed && "rotate-90",
 					)}
 				/>
