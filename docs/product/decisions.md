@@ -1646,3 +1646,25 @@ local API, which answered `null`. The owner asked to remove the code too ("setuj
    after wave 3e of phase 13.
 3. Feature flags, which read the same stub and are always off: a list of the flags and the
    features behind them first, then the owner decides.
+
+## D-81 · 2026-11-28 · A browser, files and terminal panel beside Mail and Messages
+
+The owner asked for an icon button on the Mail and Messages pages that opens a right panel, so
+a browser, the laptop's files and folders, and a terminal are at hand without leaving the page.
+Asked how, the owner chose a terminal inside the panel (not Terminal.app), a file shown inside
+the panel (not only in its app), and to build it before wave 5-2 ("oke setuju").
+
+- **No workspace behind it.** The plan put the terminal in a "Laptop" session workspace, since
+  host-service terminals need one
+  ([terminal.ts L30](https://github.com/viko-nexus/organon/blob/5d9cf0140/app/packages/host-service/src/trpc/router/terminal/terminal.ts#L30)).
+  The desktop's own
+  [CommandTerminal](https://github.com/viko-nexus/organon/blob/5d9cf0140/app/apps/desktop/src/renderer/routes/_authenticated/components/CommandTerminal/CommandTerminal.tsx#L25),
+  which the Servers page already uses for ssh, runs a shell with no workspace, in the home
+  folder; the panel uses it, so nothing new shows in the sidebar.
+- **Files** list through host-service's `browseHost` and show through a new
+  `documentPreview.readFile` in the main process. It reads any file the user picks, as
+  `quickLook` and `backupFile` beside it already do.
+- **Lifetime.** The panel is mounted once beside every page and shown only on Mail and Messages,
+  so a shell keeps running elsewhere. Its tabs are not kept across restarts.
+
+Built in [#177](https://github.com/viko-nexus/organon/pull/177).
