@@ -8,6 +8,7 @@ import {
 	LuRotateCw,
 } from "react-icons/lu";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { sanitizeUrl } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/sanitizeUrl";
 import { LINK_BROWSER_PARTITION } from "shared/link-browser";
 
 const NAVIGATION_EVENTS = [
@@ -52,6 +53,7 @@ export function LinkPage({
 	requestId,
 	trailing,
 	onTitle,
+	editable = false,
 }: {
 	url: string;
 	/** A new value loads `url` again in the same webview. */
@@ -59,6 +61,8 @@ export function LinkPage({
 	/** Extra buttons at the end of the toolbar, such as Close. */
 	trailing?: React.ReactNode;
 	onTitle?: (title: string) => void;
+	/** The address shows in a field the user can type a URL or search into. */
+	editable?: boolean;
 }) {
 	const { t } = useLingui();
 	const openUrl = electronTrpc.external.openUrl.useMutation();
@@ -68,6 +72,7 @@ export function LinkPage({
 	const firstRequestRef = useRef(requestId);
 	const onTitleRef = useRef(onTitle);
 	onTitleRef.current = onTitle;
+	const [draft, setDraft] = useState<string | null>(null);
 	const [page, setPage] = useState({
 		url,
 		title: "",
@@ -156,18 +161,42 @@ export function LinkPage({
 				>
 					<LuRotateCw className="size-3.5" />
 				</LinkIconButton>
-				<div
-					className="mx-1 flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-muted/60 px-2 py-1 text-xs text-muted-foreground"
-					title={page.url}
-				>
-					{page.loading && <Spinner className="size-3 shrink-0" />}
-					<span className="truncate">{page.title || shownUrl}</span>
-					{page.title && (
-						<span className="hidden shrink truncate opacity-60 sm:inline">
-							{shownUrl}
-						</span>
-					)}
-				</div>
+				{editable ? (
+					<form
+						className="mx-1 flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-muted/60 px-2 py-1 text-xs"
+						onSubmit={(event) => {
+							event.preventDefault();
+							if (draft?.trim()) void webview()?.loadURL(sanitizeUrl(draft));
+							(document.activeElement as HTMLElement | null)?.blur();
+						}}
+					>
+						{page.loading && <Spinner className="size-3 shrink-0" />}
+						<input
+							aria-label={t({ message: "Address" })}
+							value={draft ?? page.url}
+							onChange={(event) => setDraft(event.target.value)}
+							onFocus={(event) => {
+								setDraft(page.url);
+								event.target.select();
+							}}
+							onBlur={() => setDraft(null)}
+							className="min-w-0 flex-1 bg-transparent text-foreground outline-none"
+						/>
+					</form>
+				) : (
+					<div
+						className="mx-1 flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-muted/60 px-2 py-1 text-xs text-muted-foreground"
+						title={page.url}
+					>
+						{page.loading && <Spinner className="size-3 shrink-0" />}
+						<span className="truncate">{page.title || shownUrl}</span>
+						{page.title && (
+							<span className="hidden shrink truncate opacity-60 sm:inline">
+								{shownUrl}
+							</span>
+						)}
+					</div>
+				)}
 				<LinkIconButton
 					label={t({ message: "Open in your browser" })}
 					disabled={!page.url}

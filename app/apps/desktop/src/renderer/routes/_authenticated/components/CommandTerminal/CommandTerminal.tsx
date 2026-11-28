@@ -13,7 +13,8 @@ import { createCommandSession } from "./utils/createCommandSession";
 import { installCommandTerminalLinks } from "./utils/installCommandTerminalLinks";
 
 interface CommandTerminalProps {
-	command: string;
+	/** Runs in the user's shell; without one, the terminal is that shell. */
+	command?: string;
 	/** Folder the command starts in; the home folder when not given. */
 	cwd?: string;
 	onExit: (exitCode: number | null) => void;

@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { open } from "node:fs/promises";
 import nodePath from "node:path";
 import { promisify } from "node:util";
 import { TRPCError } from "@trpc/server";
@@ -32,6 +33,9 @@ const converter = new DocumentPdfConverter({
 });
 
 const pathInput = z.object({ path: z.string() });
+
+/** Enough for a PDF or a photo; a larger file shows its start. */
+const READ_FILE_MAX_BYTES = 20 * 1024 * 1024;
 
 async function existingAbsolutePath(path: string): Promise<string> {
 	if (!nodePath.isAbsolute(path)) {
@@ -88,6 +92,24 @@ export const createDocumentPreviewRouter = (
 					});
 				}
 			}),
+
+		/** A file's first bytes, for the laptop panel's viewer: any file the user picks. */
+		readFile: publicProcedure.input(pathInput).query(async ({ input }) => {
+			const path = await existingAbsolutePath(input.path);
+			const handle = await open(path, "r");
+			try {
+				const { size } = await handle.stat();
+				const buffer = Buffer.alloc(Math.min(size, READ_FILE_MAX_BYTES));
+				const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
+				return {
+					content: buffer.subarray(0, bytesRead).toString("base64"),
+					size,
+					truncated: size > bytesRead,
+				};
+			} finally {
+				await handle.close();
+			}
+		}),
 
 		quickLook: publicProcedure.input(pathInput).mutation(async ({ input }) => {
 			const path = await existingAbsolutePath(input.path);
