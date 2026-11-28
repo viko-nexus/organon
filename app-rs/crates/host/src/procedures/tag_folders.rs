@@ -106,7 +106,7 @@ fn visible(rows: Vec<Folder>, viewer: Option<&str>) -> Vec<Folder> {
 /// `workspaceTagInputSchema`: trimmed and lower case, 1 to 64 long, no control character.
 /// `None` for the original: a refused tag, or one outside ASCII, whose JavaScript lower case
 /// and length are not reproduced here.
-fn tag_input(value: &Value) -> Option<String> {
+pub(super) fn tag_input(value: &Value) -> Option<String> {
     let tag = value.as_str()?;
     if !tag.is_ascii() || tag.chars().any(|c| c.is_ascii_control()) {
         return None;

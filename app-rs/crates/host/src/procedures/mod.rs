@@ -26,6 +26,7 @@ mod settings;
 mod tag_folders;
 mod workspace;
 mod workspace_creation;
+mod workspace_update;
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -328,6 +329,7 @@ pub fn is_mutation(path: &str) -> bool {
             | "project.restore"
             | "tagFolders.upsert"
             | "tagFolders.delete"
+            | "workspace.update"
             | "settings.agentConfigs.add"
             | "settings.agentConfigs.update"
             | "settings.agentConfigs.restoreDefault"
@@ -856,6 +858,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, caller| Box::pin(tag_folders::delete(ctx, call, caller)),
+        }),
+        "workspace.update" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, caller| Box::pin(workspace_update::update(ctx, call, caller)),
         }),
         "project.detectExternalWorktrees" if with_db => Some(Procedure {
             protected: true,

@@ -14,7 +14,10 @@ import {
 	emitWorkspaceChanged,
 	getLocalWorkspace,
 } from "../workspaces/local-workspace-store";
-import { keepWorkspaceBranch } from "../workspaces/workspace-naming-state";
+import {
+	keepWorkspaceBranch,
+	setWorkspaceNamingState,
+} from "../workspaces/workspace-naming-state";
 import {
 	cancelAndWaitWorkspaceTitleCommit,
 	cancelWorkspaceTitleJob,
@@ -36,6 +39,8 @@ const messageSchema = z.discriminatedUnion("kind", [
 	z.object({ kind: z.literal("gitStatus"), workspaceId: id }),
 	z.object({ kind: z.literal("cancelNaming"), workspaceId: id }),
 	z.object({ kind: z.literal("branchChosen"), workspaceId: id }),
+	/** What `updateLocalWorkspace` runs for a name the user typed: naming stops for good. */
+	z.object({ kind: z.literal("nameChosen"), workspaceId: id }),
 	/** A tag folder scope written: the event carries what `userId` sees, as for the original's own write. */
 	z.object({
 		kind: z.literal("tagFolders"),
@@ -106,6 +111,11 @@ export async function applyBridgeMessages(
 			case "branchChosen":
 				cancelWorkspaceTitleJob(ctx.db, message.workspaceId);
 				keepWorkspaceBranch(ctx.db, message.workspaceId);
+				applied++;
+				break;
+			case "nameChosen":
+				cancelWorkspaceTitleJob(ctx.db, message.workspaceId);
+				setWorkspaceNamingState(ctx.db, message.workspaceId, null);
 				applied++;
 				break;
 			case "tagFolders":

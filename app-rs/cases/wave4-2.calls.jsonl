@@ -1,0 +1,15 @@
+{"path": "workspace.update", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"id": "${SECOND_WORKSPACE_ID}", "name": "Renamed"}}}
+{"path": "workspace.update", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"id": "${SECOND_WORKSPACE_ID}", "branch": "feature-x"}}}
+{"path": "workspace.update", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"id": "${SECOND_WORKSPACE_ID}", "name": "Both", "branch": "both-branch"}}}
+{"path": "workspace.update", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"id": "${SECOND_WORKSPACE_ID}", "tags": ["New", "x", " new "]}}}
+{"path": "workspace.update", "input": {"json": {"id": "${SECOND_WORKSPACE_ID}", "tags": []}}}
+{"path": "workspace.update", "headers": {"x-organon-user-id": "user-2"}, "input": {"json": {"id": "${WORKSPACE_ID}", "name": "Seen by user-2"}}}
+{"path": "workspace.update", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"id": "${WORKSPACE_ID}", "tags": ["Z"]}}}
+{"path": "workspace.update", "input": {"json": {"id": "${WORKSPACE_ID}"}}}
+{"path": "workspace.update", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"id": "${ARCHIVED_WORKSPACE_ID}", "name": "Archived one"}}}
+{"path": "workspace.update", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"id": "${SECOND_WORKSPACE_ID}", "taskId": null}}}
+{"path": "workspace.update", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"id": "3f000000-0000-4000-8000-000000000099", "name": "x"}}}
+{"path": "workspace.update", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"id": "${SECOND_WORKSPACE_ID}", "name": ""}}}
+{"path": "workspace.update", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"id": "${SECOND_WORKSPACE_ID}", "tags": ["t0", "t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11", "t12", "t13", "t14", "t15", "t16", "t17", "t18", "t19", "t20", "t21", "t22", "t23", "t24", "t25", "t26", "t27", "t28", "t29", "t30", "t31", "t32"]}}}
+{"path": "workspace.update", "headers": {"x-organon-user-id": "user-1"}, "input": {"json": {"id": "${SECOND_WORKSPACE_ID}", "tags": ["\u00e9"]}}}
+{"path": "workspace.update", "auth": false, "input": {"json": {"id": "${SECOND_WORKSPACE_ID}", "name": "no auth"}}}

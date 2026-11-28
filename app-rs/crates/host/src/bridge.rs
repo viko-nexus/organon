@@ -61,6 +61,13 @@ pub enum Message {
         #[serde(rename = "workspaceId")]
         workspace_id: String,
     },
+    /// What `updateLocalWorkspace` runs for a name the user typed: the naming job is cancelled
+    /// and naming stops for good (wave 4-2).
+    #[serde(rename = "nameChosen")]
+    NameChosen {
+        #[serde(rename = "workspaceId")]
+        workspace_id: String,
+    },
     /// A tag folder scope written: `tag-folders:changed` with what `user_id` sees (wave 4).
     #[serde(rename = "tagFolders")]
     TagFolders {
