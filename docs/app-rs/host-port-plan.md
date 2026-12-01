@@ -1829,6 +1829,8 @@ Merged in [#176](https://github.com/viko-nexus/organon/pull/176).
 
 ### 5-2: the issue and the git identity
 
+Merged in [#178](https://github.com/viko-nexus/organon/pull/178).
+
 - **Ported**, the two calls that only read through `gh`:
   - [`issues.getContent`](https://github.com/viko-nexus/organon/blob/d9ebb37d6/app/packages/host-service/src/trpc/router/issues/procedures/get-content.ts#L26)
     ([issues.rs](../../app-rs/crates/host/src/procedures/issues.rs)): `gh issue view <n> --repo

@@ -133,7 +133,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
 - **Wave 5 started 2026-11-28.** 5-1, the pull request links that need no GitHub call
   (`historyByWorkspaces`, `getLinkedWorkspace`, `unlinkFromWorkspace`), done in [#176](https://github.com/viko-nexus/organon/pull/176).
   5-2, `issues.getContent` and `settings.branchPrefix.gitInfo` through a stand-in `gh`, done
-  2026-12-01 (pull request link added at merge). Next: the rest of wave 5, the `pullRequests`
+  2026-12-01 in [#178](https://github.com/viko-nexus/organon/pull/178). Next: the rest of wave 5, the `pullRequests`
   and `github` calls that ask GitHub, surveyed first.
 
 ## Risks
