@@ -1872,3 +1872,38 @@ Merged in [#178](https://github.com/viko-nexus/organon/pull/178).
   past its 60 seconds still answers while a new one is read (the difference [git_env.rs](../../app-rs/crates/host/src/git_env.rs)
   already records), and the output limits count raw bytes where Node counts decoded text; only
   a `gh` printing megabytes of invalid UTF-8 tells them apart.
+
+### Wave 5 survey (2026-12-01)
+
+Every caller of what wave 5 had left was looked up in the desktop, the CLI and the agent tools
+(by their `.query`/`.mutate` calls).
+
+- **Nothing calls 24 of them** (11 `pullRequests`, 13 `github`; 18 say `@deprecated ... Kept for
+  released clients`): not ported, they go with host-service (D-82). The desktop's pull request
+  actions go through its main process or the API
+  ([pullRequestClient.ts L166](https://github.com/viko-nexus/organon/blob/698c1c782/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/pull-requests/utils/pullRequestClient/pullRequestClient.ts#L166)).
+- **Through `gh` only:** `workspaceCreation.searchRemoteBranches`, only for cloud workspaces (below).
+- **Through Octokit:** `github.getWorkItem`, `workspaceCreation.searchGitHubIssues` (398 lines),
+  `searchPullRequests` (1168), `getRepoContributors` and `getPullRequestRowDetails`. host-service
+  builds Octokit with GitHub's own address and a token from `credentials.getToken("github.com")`
+  ([app.ts L171](https://github.com/viko-nexus/organon/blob/698c1c782/app/packages/host-service/src/app.ts#L171)), so a replay reaches only the
+  no-token refusal until both hosts can be pointed at a fake API. The owner agreed to a test-only
+  `ORGANON_GITHUB_API_URL` in both (2026-12-01).
+- **The pull request runtime:** `pullRequests.getByWorkspaces` answers the runtime's GitHub
+  status from memory, `refreshByWorkspaces` runs its sync queue, and `createForWorkspace` links
+  through it. They move with the runtime, the git watcher and the event bus, after wave 6.
+- **Elsewhere:** `host.info` has one caller, the tray, by a plain GET that the front door hands
+  to the original whole ([tray/index.ts L105](https://github.com/viko-nexus/organon/blob/698c1c782/app/apps/desktop/src/main/lib/tray/index.ts#L105));
+  it is ported when host-service retires. `attachments.importFromCloud` and
+  `materializeIntoWorkspace` serve the CLI's upload to cloud storage, which the local API does not
+  have: part of the cloud-only check.
+
+### 5-3: remote branches, written and not merged
+
+`searchRemoteBranches` was ported (`gh api repos/<owner>/<repo>/branches?per_page=100`, the
+query trimmed and lower-cased, ICU's root collation) and matched the original: wave5-3 25/25 on
+both hosts, every wave 1038/1038 (31 waves), no finding in review. The review then showed its one
+caller runs only for a cloud workspace, behind a flag that is always off in Organon
+([useBranchContext.ts L58](https://github.com/viko-nexus/organon/blob/698c1c782/app/apps/desktop/src/renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/hooks/useBranchContext/useBranchContext.ts#L58)).
+The owner agreed not to merge it; it joins D-82. Lesson for the next surveys: a caller behind a
+feature flag is no caller.
