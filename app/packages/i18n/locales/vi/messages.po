@@ -15739,6 +15739,9 @@ msgstr "Máy chủ của thiết bị này không chạy"
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Thư mục này không tồn tại. Script terminal sẽ quay về thư mục gốc của workspace."
 
+msgid "This earlier chat is no longer available."
+msgstr "Cuộc trò chuyện trước này không còn khả dụng."
+
 msgid "This email is no longer there."
 msgstr "Thư này không còn nữa."
 

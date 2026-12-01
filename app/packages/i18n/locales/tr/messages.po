@@ -15739,6 +15739,9 @@ msgstr "Bu cihazın host hizmeti çalışmıyor"
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Bu dizin mevcut değil. Terminal betiği çalışma alanı köküne geri dönecek."
 
+msgid "This earlier chat is no longer available."
+msgstr "Bu önceki sohbet artık kullanılamıyor."
+
 msgid "This email is no longer there."
 msgstr "Bu e-posta artık yok."
 

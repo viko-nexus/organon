@@ -88,6 +88,8 @@ export interface AgentSwitchTarget {
 	fromLabel?: string;
 	/** Set when the switch was automatic, after the old provider's usage limit. */
 	reason?: "usage_limit";
+	/** Prompts the old chat still had queued; sent after the handoff. */
+	queued?: UserContent[][];
 }
 
 export function AcpChatPane({
@@ -501,7 +503,11 @@ export function AcpChatPane({
 				nextModel: { id: string; label: string } | null,
 				transcript: string,
 				currentModeId: string | undefined,
-				options?: { configId?: string; reason?: "usage_limit" },
+				options?: {
+					configId?: string;
+					reason?: "usage_limit";
+					queued?: UserContent[][];
+				},
 			) => {
 				const label =
 					agentConfigs?.find((config) =>
@@ -514,6 +520,7 @@ export function AcpChatPane({
 					presetId,
 					...(options?.configId ? { configId: options.configId } : {}),
 					...(options?.reason ? { reason: options.reason } : {}),
+					...(options?.queued?.length ? { queued: options.queued } : {}),
 					label,
 					model: nextModel,
 					// Never more access than the chat being left.

@@ -20,6 +20,9 @@ export function earlierChatMessages(
 		.map(({ item }) => item)
 		.sort((left, right) => left.startedAtMs - right.startedAtMs)
 		.flatMap((item): EarlierChatMessage[] => {
+			if (item.kind === "user_message" && (item as UserMessage).queued) {
+				return [];
+			}
 			const text =
 				item.kind === "user_message"
 					? userMessageText(item as UserMessage).trim()

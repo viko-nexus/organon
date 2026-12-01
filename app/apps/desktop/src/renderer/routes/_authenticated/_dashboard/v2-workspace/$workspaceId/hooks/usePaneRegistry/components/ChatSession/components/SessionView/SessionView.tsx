@@ -197,7 +197,12 @@ export function SessionView({
 			model: { id: string; label: string } | null,
 			transcript: string,
 			currentModeId: string | undefined,
-			options?: { configId?: string; reason?: "usage_limit" },
+			options?: {
+				configId?: string;
+				reason?: "usage_limit";
+				/** Prompts waiting in this chat's queue, to send after the handoff. */
+				queued?: UserContent[][];
+			},
 		) => void;
 	};
 	openFile?: OpenFile;
@@ -364,6 +369,8 @@ export function SessionView({
 			[snapshotItems],
 		),
 	);
+	const queuedRef = useRef(queuedPrompts);
+	queuedRef.current = queuedPrompts;
 
 	const focusComposer = useCallback(() => composerRef.current?.focus(), []);
 	const openFind = useCallback(() => transcriptRef.current?.openFind(), []);
@@ -410,6 +417,7 @@ export function SessionView({
 							agentLabel ?? "Agent",
 						),
 						snapshotRef.current.session?.modeId,
+						{ queued: queuedRef.current.map((prompt) => prompt.content) },
 					),
 			},
 		[agentSwitch, agentLabel],
@@ -720,6 +728,7 @@ export function SessionView({
 		? `${limit.window ?? ""}:${limit.resetsAtMs ?? ""}`
 		: null;
 	const seenLimitKey = useRef<string | null | undefined>(undefined);
+	const autoSwitched = useRef(false);
 	useEffect(() => {
 		if (!loaded) return;
 		if (seenLimitKey.current === undefined) {
@@ -730,6 +739,8 @@ export function SessionView({
 		seenLimitKey.current = limitKey;
 		const fallback = agentSwitch?.fallback;
 		if (!limitKey || !fallback || held || limit?.resumeAtReset) return;
+		if (autoSwitched.current) return;
+		autoSwitched.current = true;
 		agentSwitch.onSwitch(
 			fallback.presetId,
 			null,
@@ -742,6 +753,7 @@ export function SessionView({
 			{
 				...(fallback.configId ? { configId: fallback.configId } : {}),
 				reason: "usage_limit",
+				queued: queuedRef.current.map((prompt) => prompt.content),
 			},
 		);
 	}, [loaded, limitKey, limit?.resumeAtReset, agentSwitch, held, agentLabel]);

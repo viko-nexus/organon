@@ -15739,6 +15739,9 @@ msgstr "Hostitel tohoto zařízení neběží"
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Tento adresář neexistuje. Terminálový skript se vrátí ke kořeni pracovního prostoru."
 
+msgid "This earlier chat is no longer available."
+msgstr "Tento starší chat už není k dispozici."
+
 msgid "This email is no longer there."
 msgstr "Tento e-mail už neexistuje."
 

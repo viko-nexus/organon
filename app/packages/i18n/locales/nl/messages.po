@@ -15739,6 +15739,9 @@ msgstr "De host van dit apparaat draait niet"
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Deze map bestaat niet. Het terminalscript valt terug op de root van de werkruimte."
 
+msgid "This earlier chat is no longer available."
+msgstr "Deze eerdere chat is niet meer beschikbaar."
+
 msgid "This email is no longer there."
 msgstr "Deze e-mail bestaat niet meer."
 

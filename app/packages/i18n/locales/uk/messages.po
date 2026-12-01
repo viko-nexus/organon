@@ -15733,6 +15733,9 @@ msgstr "Хост цього пристрою не запущено"
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Цієї папки не існує. Скрипт термінала використає корінь робочого простору."
 
+msgid "This earlier chat is no longer available."
+msgstr "Цей попередній чат більше недоступний."
+
 msgid "This email is no longer there."
 msgstr "Цього листа більше немає."
 

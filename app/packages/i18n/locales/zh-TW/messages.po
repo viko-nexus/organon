@@ -15739,6 +15739,9 @@ msgstr "本裝置的主機服務未執行"
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "此目錄不存在。終端指令碼將回退到工作區根目錄。"
 
+msgid "This earlier chat is no longer available."
+msgstr "這個較早的聊天已無法使用。"
+
 msgid "This email is no longer there."
 msgstr "這封郵件已不存在。"
 

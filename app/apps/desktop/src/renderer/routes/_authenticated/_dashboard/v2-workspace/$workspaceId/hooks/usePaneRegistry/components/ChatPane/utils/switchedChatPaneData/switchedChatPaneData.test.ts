@@ -59,6 +59,22 @@ describe("switchedChatPaneData", () => {
 		expect(next.chatModeId).toBe("default");
 	});
 
+	it("prompts waiting in the old chat's queue follow the handoff", () => {
+		const next = switchedChatPaneData(claudeChat, {
+			presetId: "codex",
+			model: null,
+			modeId: undefined,
+			handoffPrompt: "handoff",
+			fromLabel: "Claude",
+			note: "note",
+			queued: [[{ type: "text", text: "then add tests" }]],
+		});
+		expect(next.queuedPrompts?.map((prompt) => prompt[0])).toEqual([
+			{ type: "text", text: "note" },
+			{ type: "text", text: "then add tests" },
+		]);
+	});
+
 	it("keeps only the most recent earlier chats", () => {
 		const earlierChats = Array.from({ length: MAX_EARLIER_CHATS }, (_, i) => ({
 			sessionId: `old-${i}`,

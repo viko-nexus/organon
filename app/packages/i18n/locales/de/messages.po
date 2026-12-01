@@ -15739,6 +15739,9 @@ msgstr "Der Host dieses Geräts läuft nicht"
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Dieses Verzeichnis existiert nicht. Das Terminal-Skript greift auf die Wurzel des Arbeitsbereichs zurück."
 
+msgid "This earlier chat is no longer available."
+msgstr "Dieser frühere Chat ist nicht mehr verfügbar."
+
 msgid "This email is no longer there."
 msgstr "Diese E-Mail ist nicht mehr vorhanden."
 

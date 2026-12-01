@@ -15739,6 +15739,9 @@ msgstr "Host perangkat ini tidak berjalan"
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Direktori ini tidak ada. Skrip terminal akan memakai root workspace."
 
+msgid "This earlier chat is no longer available."
+msgstr "Chat sebelumnya ini sudah tidak tersedia."
+
 msgid "This email is no longer there."
 msgstr "Email ini sudah tidak ada."
 

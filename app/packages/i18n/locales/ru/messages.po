@@ -15739,6 +15739,9 @@ msgstr "Хост этого устройства не запущен"
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Такой папки не существует. Скрипт терминала запустится в корне рабочей области."
 
+msgid "This earlier chat is no longer available."
+msgstr "Этот ранний чат больше недоступен."
+
 msgid "This email is no longer there."
 msgstr "Этого письма больше нет."
 

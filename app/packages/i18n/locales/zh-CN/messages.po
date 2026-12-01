@@ -15739,6 +15739,9 @@ msgstr "本设备的主机服务未运行"
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "此目录不存在。终端脚本将回退到工作区根目录。"
 
+msgid "This earlier chat is no longer available."
+msgstr "这个较早的聊天已不可用。"
+
 msgid "This email is no longer there."
 msgstr "这封邮件已不存在。"
 

@@ -15739,6 +15739,9 @@ msgstr "このデバイスのホストが実行されていません"
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "このディレクトリは存在しません。ターミナルスクリプトはワークスペースルートにフォールバックします。"
 
+msgid "This earlier chat is no longer available."
+msgstr "この以前のチャットはもう利用できません。"
+
 msgid "This email is no longer there."
 msgstr "このメールはもうありません。"
 

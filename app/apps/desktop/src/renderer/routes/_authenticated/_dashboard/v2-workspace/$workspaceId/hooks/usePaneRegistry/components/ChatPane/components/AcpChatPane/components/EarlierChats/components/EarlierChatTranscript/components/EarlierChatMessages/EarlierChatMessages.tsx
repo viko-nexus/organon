@@ -38,6 +38,10 @@ export function EarlierChatMessages({
 				<p className="text-xs text-muted-foreground">
 					<Trans>Loading earlier messages…</Trans>
 				</p>
+			) : messages.length === 0 ? (
+				<p className="text-xs text-muted-foreground">
+					<Trans>This earlier chat is no longer available.</Trans>
+				</p>
 			) : (
 				messages.map((message) => (
 					<div key={message.id} className="text-sm">

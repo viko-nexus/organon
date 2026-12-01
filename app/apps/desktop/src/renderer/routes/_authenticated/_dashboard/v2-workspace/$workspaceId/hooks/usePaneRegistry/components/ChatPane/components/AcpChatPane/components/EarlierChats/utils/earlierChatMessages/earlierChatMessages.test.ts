@@ -26,6 +26,13 @@ describe("earlierChatMessages", () => {
 				startedAtMs: 4,
 				content: [{ type: "text", text: "   " }],
 			},
+			{
+				id: "u3",
+				kind: "user_message",
+				startedAtMs: 5,
+				queued: true,
+				content: [{ type: "text", text: "never sent here" }],
+			},
 		]);
 		expect(earlierChatMessages(snapshot)).toEqual([
 			{ id: "u1", role: "user", text: "Fix the login" },
