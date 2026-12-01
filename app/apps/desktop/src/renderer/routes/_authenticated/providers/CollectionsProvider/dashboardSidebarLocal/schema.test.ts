@@ -635,3 +635,19 @@ test("the presets bar is hidden by default; a stored choice still wins", () => {
 			.showPresetsBar,
 	).toBe(true);
 });
+
+test("provider fallback defaults on, Claude then Codex, 9Router, Antigravity; junk heals", () => {
+	expect(DEFAULT_V2_USER_PREFERENCES.chatProviderFallback).toEqual({
+		enabled: true,
+		order: ["claude", "codex", "9router", "agy"],
+	});
+	expect(
+		healV2UserPreferences({ chatProviderFallback: "broken" })
+			.chatProviderFallback,
+	).toEqual(DEFAULT_V2_USER_PREFERENCES.chatProviderFallback);
+	const custom = { enabled: false, order: ["codex", "claude"] };
+	expect(
+		healV2UserPreferences({ chatProviderFallback: custom })
+			.chatProviderFallback,
+	).toEqual(custom);
+});

@@ -46,6 +46,7 @@ export const SETTING_ITEM_ID = {
 	BEHAVIOR_AGENT_SESSION_PLACEMENT: "behavior-agent-session-placement",
 	BEHAVIOR_ACP_CHAT: "behavior-acp-chat",
 	BEHAVIOR_PROMPT_SUGGESTIONS: "behavior-prompt-suggestions",
+	BEHAVIOR_PROVIDER_FALLBACK: "behavior-provider-fallback",
 	BEHAVIOR_CHAT_RETENTION: "behavior-chat-retention",
 	BEHAVIOR_NINE_ROUTER: "behavior-nine-router",
 	BEHAVIOR_CLAUDE_INSTRUCTIONS: "behavior-claude-instructions",
@@ -781,6 +782,25 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"design",
 			"comments",
 			"pages",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_PROVIDER_FALLBACK,
+		section: "behavior",
+		title: "Switch provider at a usage limit",
+		description:
+			"A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far.",
+		keywords: [
+			"chat",
+			"provider",
+			"limit",
+			"usage",
+			"quota",
+			"fallback",
+			"claude",
+			"codex",
+			"9router",
+			"antigravity",
 		],
 	},
 	{

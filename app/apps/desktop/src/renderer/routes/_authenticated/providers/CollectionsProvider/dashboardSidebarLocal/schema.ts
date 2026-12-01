@@ -512,6 +512,11 @@ export type SidebarProjectHostFilter = z.infer<
 const persistedSidebarProjectHostFilterSchema =
 	sidebarProjectHostFilterSchema.catch("all");
 
+export const DEFAULT_CHAT_PROVIDER_FALLBACK = {
+	enabled: true,
+	order: ["claude", "codex", "9router", "agy"],
+};
+
 export const v2UserPreferencesSchema = z.object({
 	id: z.literal("preferences"),
 	fileLinks: linkTierMapSchema.default(DEFAULT_LINK_TIER_MAP),
@@ -530,6 +535,10 @@ export const v2UserPreferencesSchema = z.object({
 	changesFileListOpen: z.boolean().default(true),
 	deleteLocalBranch: z.boolean().default(false),
 	showPresetsBar: z.boolean().default(false),
+	// On a usage limit, a chat moves to the next provider in `order`.
+	chatProviderFallback: z
+		.object({ enabled: z.boolean(), order: z.array(z.string()) })
+		.catch(DEFAULT_CHAT_PROVIDER_FALLBACK),
 	// A greyed-out next prompt in the chat composer, made by the chat's own
 	// agent with its small model after each reply (D-71).
 	chatPromptSuggestions: z.boolean().default(true),
@@ -578,6 +587,7 @@ export const DEFAULT_V2_USER_PREFERENCES: V2UserPreferencesRow = {
 	changesFileListOpen: true,
 	deleteLocalBranch: false,
 	showPresetsBar: false,
+	chatProviderFallback: DEFAULT_CHAT_PROVIDER_FALLBACK,
 	chatPromptSuggestions: true,
 	changesViewMode: "folders",
 	sidebarProjectSortMode: "manual",
@@ -679,6 +689,10 @@ export function healV2UserPreferences(raw: unknown): V2UserPreferencesRow {
 			...DEFAULT_V2_USER_PREFERENCES.folderLinks,
 			...r.folderLinks,
 		},
+		chatProviderFallback:
+			v2UserPreferencesSchema.shape.chatProviderFallback.parse(
+				r.chatProviderFallback,
+			),
 		sidebarProjectSortMode: persistedSidebarProjectSortModeSchema.parse(
 			r.sidebarProjectSortMode,
 		),

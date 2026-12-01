@@ -181,7 +181,12 @@ export function ChatPane({
 					switchedChatPaneData(latest.current, {
 						...target,
 						fromLabel,
-						note: t({ message: `Continued from the ${fromLabel} chat.` }),
+						note:
+							target.reason === "usage_limit"
+								? t({
+										message: `${fromLabel} reached its usage limit, so this chat continues here.`,
+									})
+								: t({ message: `Continued from the ${fromLabel} chat.` }),
 					}),
 				);
 			}}

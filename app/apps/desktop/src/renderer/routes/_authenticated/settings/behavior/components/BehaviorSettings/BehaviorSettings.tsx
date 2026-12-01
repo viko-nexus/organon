@@ -27,6 +27,7 @@ import { ClaudeInstructionsSetting } from "./components/ClaudeInstructionsSettin
 import { GithubStarRow } from "./components/GithubStarRow";
 import { NineRouterSetting } from "./components/NineRouterSetting";
 import { PromptSuggestionsSetting } from "./components/PromptSuggestionsSetting";
+import { ProviderFallbackSetting } from "./components/ProviderFallbackSetting";
 
 interface BehaviorSettingsProps {
 	visibleItems?: SettingItemId[] | null;
@@ -176,6 +177,11 @@ export function BehaviorSettings({ visibleItems }: BehaviorSettingsProps) {
 					SETTING_ITEM_ID.BEHAVIOR_PROMPT_SUGGESTIONS,
 					visibleItems,
 				) && <PromptSuggestionsSetting />}
+
+				{isItemVisible(
+					SETTING_ITEM_ID.BEHAVIOR_PROVIDER_FALLBACK,
+					visibleItems,
+				) && <ProviderFallbackSetting />}
 
 				{isItemVisible(
 					SETTING_ITEM_ID.BEHAVIOR_CHAT_RETENTION,

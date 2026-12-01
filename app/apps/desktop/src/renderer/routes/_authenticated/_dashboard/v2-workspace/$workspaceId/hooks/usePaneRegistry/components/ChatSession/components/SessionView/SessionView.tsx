@@ -190,11 +190,14 @@ export function SessionView({
 		currentPresetId: string;
 		via?: string;
 		agents: AgentChoice[];
+		/** Where the chat moves by itself when its provider hits a usage limit. */
+		fallback?: { presetId: string; configId?: string; label: string };
 		onSwitch: (
 			presetId: string,
 			model: { id: string; label: string } | null,
 			transcript: string,
 			currentModeId: string | undefined,
+			options?: { configId?: string; reason?: "usage_limit" },
 		) => void;
 	};
 	openFile?: OpenFile;
@@ -710,6 +713,38 @@ export function SessionView({
 		onSwitchAccount,
 		sessionAccount,
 	]);
+
+	// A limit that arrives while the chat is open moves it to the fallback
+	// provider once; one already there when the chat loads is left to the user.
+	const limitKey = limit
+		? `${limit.window ?? ""}:${limit.resetsAtMs ?? ""}`
+		: null;
+	const seenLimitKey = useRef<string | null | undefined>(undefined);
+	useEffect(() => {
+		if (!loaded) return;
+		if (seenLimitKey.current === undefined) {
+			seenLimitKey.current = limitKey;
+			return;
+		}
+		if (limitKey === seenLimitKey.current) return;
+		seenLimitKey.current = limitKey;
+		const fallback = agentSwitch?.fallback;
+		if (!limitKey || !fallback || held || limit?.resumeAtReset) return;
+		agentSwitch.onSwitch(
+			fallback.presetId,
+			null,
+			buildChatHandoffTranscript(
+				timelineRef.current,
+				snapshotRef.current,
+				agentLabel ?? "Agent",
+			),
+			snapshotRef.current.session?.modeId,
+			{
+				...(fallback.configId ? { configId: fallback.configId } : {}),
+				reason: "usage_limit",
+			},
+		);
+	}, [loaded, limitKey, limit?.resumeAtReset, agentSwitch, held, agentLabel]);
 
 	const heldQueued = held?.queued;
 	const heldLaunched = held?.launched;
