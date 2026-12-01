@@ -14,6 +14,7 @@ import { Label } from "@organon/ui/label";
 import { workspaceTrpc } from "@organon/workspace-client";
 import { useEffect, useState } from "react";
 import { AgentSelect } from "renderer/components/AgentSelect";
+import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import type { CreateNewAgentSession } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useAgentSessionLauncher";
 import { AGENT_STORAGE_KEY } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/PromptGroup/types";
 import { useTerminalAgentConfig } from "../../hooks/useTerminalAgentConfig";
@@ -84,18 +85,23 @@ export function ContinueWithAgentDialog({
 		}
 	}, [defaultTargetConfigId, targetConfigId]);
 
+	const handoffPrompt = transcript
+		? buildTerminalSessionHandoffPrompt({
+				transcript,
+				sourceAgentLabel: sourceConfig?.label ?? binding?.agentId ?? "",
+				sourceTerminalId: terminalId,
+			})
+		: null;
+	const { copyToClipboard, copied } = useCopyToClipboard();
+
 	const start = async () => {
-		if (!selectedConfig || !transcript) return;
+		if (!selectedConfig || !handoffPrompt) return;
 		setIsStarting(true);
 		try {
 			const result = await onCreateNewAgentSession({
 				configId: selectedConfig.id,
 				placement: "new-tab",
-				prompt: buildTerminalSessionHandoffPrompt({
-					transcript,
-					sourceAgentLabel: sourceConfig?.label ?? binding?.agentId ?? "",
-					sourceTerminalId: terminalId,
-				}),
+				prompt: handoffPrompt,
 			});
 			if (result) onClose();
 		} finally {
@@ -169,6 +175,17 @@ export function ContinueWithAgentDialog({
 				<DialogFooter>
 					<Button variant="ghost" onClick={onClose} disabled={isStarting}>
 						<Trans>Cancel</Trans>
+					</Button>
+					<Button
+						variant="outline"
+						onClick={() => handoffPrompt && copyToClipboard(handoffPrompt)}
+						disabled={!handoffPrompt}
+						title={t({
+							message:
+								"Copy this session as a prompt to paste into another agent",
+						})}
+					>
+						{copied ? <Trans>Copied</Trans> : <Trans>Copy summary</Trans>}
 					</Button>
 					<Button
 						onClick={start}
