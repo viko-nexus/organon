@@ -1,7 +1,7 @@
 //! `settings` procedures on the one `host_settings` row (`id = 1`): the branch prefix
 //! (trpc/router/settings/branch-prefix.ts), chat retention (chat-retention.ts), the worktree
 //! location (worktree-location.ts) and the instructions for Claude
-//! (terminal-agents/claude-instructions.ts). `branchPrefix.gitInfo` asks git and `gh`: wave 5.
+//! (terminal-agents/claude-instructions.ts), and `branchPrefix.gitInfo`, which asks git and `gh`.
 //!
 //! Input the original's validation would refuse goes back to the original, so its error is
 //! the answer. Nothing is written before that.
@@ -162,6 +162,82 @@ pub async fn branch_prefix_get(ctx: Ctx) -> Answer {
         .unwrap_or(json!("none"));
     let custom = values.next().unwrap_or(Value::Null);
     answer(json!({ "mode": mode, "customPrefix": custom }))
+}
+
+/// Node's `execFile` default `maxBuffer`, on each of stdout and stderr.
+const EXEC_FILE_MAX_OUTPUT: usize = 1024 * 1024;
+
+/// simple-git's `getConfig(key)` reading of `config --null --show-origin --get-all <key>`:
+/// origin and value pairs, the last value of `key`. A value holding a line break reads as
+/// `name\nvalue` (simple-git's `splitOn`), so it counts only when that name is `key`.
+fn last_config_value<'a>(output: &'a str, key: &str) -> Option<&'a str> {
+    let parts: Vec<&str> = output.split('\0').collect();
+    let mut last = None;
+    for at in (0..parts.len().saturating_sub(1)).step_by(2) {
+        let entry = parts[at + 1];
+        let (name, value) = match entry.find('\n') {
+            None => (key, entry),
+            Some(0) => (entry, ""),
+            Some(nl) => (&entry[..nl], &entry[nl + 1..]),
+        };
+        if name == key {
+            last = Some(value);
+        }
+    }
+    last
+}
+
+fn non_empty(text: &str) -> Option<String> {
+    Some(js::trim(text).to_owned()).filter(|t| !t.is_empty())
+}
+
+/// The worker pool's limit on a task (`DEFAULT_TIMEOUT_MS`, workers/WorkerTaskRunner.ts).
+const WORKER_TASK_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
+
+/// `branchPrefix.gitInfo` (`readGitIdentity`, runtime/git/identity.ts): the login `gh` is
+/// signed in with and git's `user.name`, each `null` when it cannot be read. The config is read
+/// in the home folder with this host's environment, `gh` runs in the login shell's. With no
+/// login shell environment read, or past the worker task's limit, the original answers: it
+/// gives `gh` its own environment then, and its timeout error is its own.
+pub async fn branch_prefix_git_info(ctx: Ctx) -> Answer {
+    // simple-git refuses a base folder that is not there; that error is the original's.
+    let Some(home) = ctx
+        .home
+        .clone()
+        .filter(|h| std::path::Path::new(h).is_dir())
+    else {
+        return Answer::Original;
+    };
+    let Some(env) = crate::git_env::shell_env().await else {
+        return Answer::Original;
+    };
+    let login = async {
+        match super::issues::gh(&["api", "user", "--jq", ".login"], &env).await {
+            super::issues::Gh::Exited(out)
+                if out.status.success()
+                    && out.stdout.len() <= EXEC_FILE_MAX_OUTPUT
+                    && out.stderr.len() <= EXEC_FILE_MAX_OUTPUT =>
+            {
+                non_empty(&String::from_utf8_lossy(&out.stdout))
+            }
+            _ => None,
+        }
+    };
+    let args = [
+        "config",
+        "--null",
+        "--show-origin",
+        "--get-all",
+        "user.name",
+    ];
+    let read = async { tokio::join!(login, super::project_create::run(&home, &args)) };
+    let Ok((login, config)) = tokio::time::timeout(WORKER_TASK_TIMEOUT, read).await else {
+        return Answer::Original;
+    };
+    let author = config
+        .ok()
+        .and_then(|out| last_config_value(&out, "user.name").and_then(non_empty));
+    answer(json!({ "githubUsername": login, "authorName": author }))
 }
 
 pub async fn branch_prefix_set(ctx: Ctx, call: Call) -> Answer {
@@ -325,6 +401,34 @@ pub async fn worktree_location_set(ctx: Ctx, call: Call) -> Answer {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_config_value_is_read_as_simple_git_reads_it() {
+        let key = "user.name";
+        assert_eq!(last_config_value("", key), None);
+        assert_eq!(
+            last_config_value("file:/h/.gitconfig\0Ann\0", key),
+            Some("Ann")
+        );
+        // The last of several, from any file.
+        let several = "file:/etc/gitconfig\0Sys\0file:/h/.gitconfig\0Ann \0";
+        assert_eq!(last_config_value(several, key), Some("Ann "));
+        // A line break splits off a name, which then has to be the key.
+        let broken = "file:a\0Ann\0file:b\0two\nlines\0file:c\0user.name\nBea\0file:d\0\nlead\0";
+        assert_eq!(last_config_value(broken, key), Some("Bea"));
+        assert_eq!(non_empty(" \n"), None);
+        assert_eq!(non_empty(" Ann\n").as_deref(), Some("Ann"));
+    }
+
+    #[tokio::test]
+    async fn git_info_without_a_home_folder_goes_to_the_original() {
+        let mut ctx = super::super::tests::ctx(&[]);
+        ctx.home = Some("/nonexistent/organon-home".into());
+        assert!(matches!(
+            branch_prefix_git_info(ctx).await,
+            Answer::Original
+        ));
+    }
 
     #[test]
     fn worktree_locations_are_normalized_as_the_original_does() {

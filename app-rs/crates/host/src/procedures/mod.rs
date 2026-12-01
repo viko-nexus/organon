@@ -16,6 +16,7 @@ mod git_branch;
 mod git_remote;
 mod git_write;
 mod input;
+mod issues;
 mod project;
 mod project_clone;
 mod project_create;
@@ -716,6 +717,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             timeout_ms: None,
             run: |ctx, _, _| Box::pin(settings::branch_prefix_get(ctx)),
         }),
+        "settings.branchPrefix.gitInfo" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, _, _| Box::pin(settings::branch_prefix_git_info(ctx)),
+        }),
         "settings.branchPrefix.set" if with_db => Some(Procedure {
             protected: true,
             timeout_ms: None,
@@ -865,6 +871,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, caller| Box::pin(workspace_update::update(ctx, call, caller)),
+        }),
+        "issues.getContent" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(issues::get_content(ctx, call)),
         }),
         "pullRequests.historyByWorkspaces" if with_db => Some(Procedure {
             protected: true,

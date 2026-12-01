@@ -173,7 +173,10 @@ pub async fn history_by_workspaces(ctx: Ctx, call: Call) -> Answer {
 /// `resolveGithubRepo` past the project read: the live remote, preferring the project's own
 /// remote, then `origin`, then the first GitHub one. `Ok(None)` where the original throws (no
 /// repository there, no GitHub remote), `Err` for what it would read its own way.
-async fn github_repo(path: &str, remote_name: Option<&str>) -> Result<Option<GitHubRemote>, ()> {
+pub(super) async fn github_repo(
+    path: &str,
+    remote_name: Option<&str>,
+) -> Result<Option<GitHubRemote>, ()> {
     let Ok(root) = run(path, &["rev-parse", "--show-toplevel"]).await else {
         return Ok(None);
     };
@@ -195,6 +198,23 @@ async fn github_repo(path: &str, remote_name: Option<&str>) -> Result<Option<Git
         .or_else(|| named("origin"))
         .or_else(|| remotes.first().map(|(_, p)| p))
         .cloned())
+}
+
+/// `getLocalProject`: a live project's folder and chosen remote, `Some(None)` for none; `None`
+/// when the database cannot be read.
+pub(super) async fn live_project(
+    ctx: &Ctx,
+    project_id: String,
+) -> Option<Option<(String, Option<String>)>> {
+    read_db(ctx, move |conn| {
+        conn.query_row(
+            "select \"repo_path\", \"remote_name\" from \"projects\" where (\"projects\".\"id\" = ?1 and \"projects\".\"deleted_at\" is null) limit 1",
+            [&project_id],
+            |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?)),
+        )
+        .optional()
+    })
+    .await
 }
 
 /// `findLinkedWorkspaceIds(findPullRequestRows(...))`, or the project's own rows when its
@@ -261,17 +281,7 @@ pub async fn get_linked_workspace(ctx: Ctx, call: Call) -> Answer {
     ) else {
         return Answer::Original;
     };
-    let read_id = project_id.clone();
-    let Some(project) = read_db(&ctx, move |conn| {
-        conn.query_row(
-            "select \"repo_path\", \"remote_name\" from \"projects\" where (\"projects\".\"id\" = ?1 and \"projects\".\"deleted_at\" is null) limit 1",
-            [&read_id],
-            |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?)),
-        )
-        .optional()
-    })
-    .await
-    else {
+    let Some(project) = live_project(&ctx, project_id.clone()).await else {
         return Answer::Original;
     };
     let repo = match project {

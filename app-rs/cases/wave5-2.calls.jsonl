@@ -1,0 +1,27 @@
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": 1}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": 2}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": 3}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": 4}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": 5}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": 6}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": 7}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": 8}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": 9}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": 10}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": 11}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}02", "issueNumber": 1}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}06", "issueNumber": 1}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}07", "issueNumber": 1}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}03", "issueNumber": 1}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}04", "issueNumber": 1}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}05", "issueNumber": 1}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "nope", "issueNumber": 1}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": 1}}, "auth": false}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": 0}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": -1}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": 1.5}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": "1"}}}
+{"path": "issues.getContent", "input": {"json": {"issueNumber": 1}}}
+{"path": "issues.getContent", "input": {"json": {"projectId": "${P51}01", "issueNumber": 9007199254740992}}}
+{"path": "settings.branchPrefix.gitInfo"}
+{"path": "settings.branchPrefix.gitInfo", "auth": false}

@@ -535,6 +535,33 @@ insert into workspace_pull_requests (workspace_id, pull_request_id, linked_at) v
   ('${P51}37', '${P51}22', 400), ('${P51}37', '${P51}23', 400), ('${P51}37', '${P51}24', 50),
   ('${P51}31', '${P51}21', 10);
 SQL
+# Wave 5, second part: a stand-in for gh, first on the login shell's PATH (.zshrc and
+# .bash_profile run after macOS's path_helper), so neither host reaches GitHub. It answers
+# `api user` and `issue view <n>`, one shape per issue number, and fails everything else as
+# the real gh does with no account in the scratch home.
+mkdir -p "$S/bin"
+cat > "$S/bin/gh" <<'GH'
+#!/bin/sh
+if [ "$1 $2 $3 $4" = "api user --jq .login" ]; then echo fixture-login; exit 0; fi
+if [ "$1 $2" != "issue view" ]; then echo "gh: not available in the recording" >&2; exit 1; fi
+n=$3 repo=$5
+case "$n" in
+  1) echo "{\"number\":1,\"title\":\"One in $repo\",\"body\":\"Body\",\"url\":\"https://github.com/$repo/issues/1\",\"state\":\"OPEN\",\"author\":{\"login\":\"octo\",\"id\":\"U1\"},\"createdAt\":\"2026-01-01T00:00:00Z\",\"updatedAt\":\"2026-01-02T00:00:00Z\"}" ;;
+  2) echo "{\"number\":2,\"title\":\"Two\",\"body\":null,\"url\":\"https://github.com/$repo/issues/2\",\"state\":\"CLOSED\"}" ;;
+  3) echo "GraphQL: Could not resolve to an issue or pull request with the number of 3. (repository.issue)" >&2; exit 1 ;;
+  4) echo '{"number":4,"url":"u","state":"OPEN"}' ;;
+  5) echo 'not json' ;;
+  6) echo '{"number":6,"title":"Six","url":"u","state":"OPEN","author":null}' ;;
+  7) ;;
+  8) exit 2 ;;
+  9) printf '%s\n' '{"number":9,"title":"Ünïcode ✓ é","body":"line one\nline two 🚀","url":"u","state":"Open","author":{"login":"ghost"},"updatedAt":"2026-01-03T00:00:00Z"}' ;;
+  10) echo "warning: a newer gh is out" >&2; echo '{"number":10,"title":"Ten","url":"u","state":"MERGED"}' ;;
+  *) echo "issue $n not found" >&2; exit 1 ;;
+esac
+GH
+chmod +x "$S/bin/gh"
+printf 'export PATH="%s:$PATH"\n' "$S/bin" > "$S/home/.zshrc"
+printf 'export PATH="%s:$PATH"\n' "$S/bin" >> "$S/home/.bash_profile"
 # ripgrep walks folders on several threads, so the order of its matches varies between runs.
 # One thread keeps it stable; both hosts read this file, so they still run rg the same way.
 printf -- '--threads=1\n' > "$S/ripgreprc"

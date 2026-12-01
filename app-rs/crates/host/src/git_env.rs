@@ -172,6 +172,21 @@ pub fn for_repo(repo: &str) -> Pin<Box<dyn Future<Output = Env> + Send + '_>> {
     Box::pin(SHARED.for_repo(repo))
 }
 
+/// `getToolEnvironment`: the environment the user's own tools, such as `gh`, run with.
+pub fn tool_env() -> Pin<Box<dyn Future<Output = Env> + Send>> {
+    Box::pin(SHARED.tool_environment())
+}
+
+/// `getStrictShellEnvironment`: the login shell's environment, `None` while it has never been
+/// read (the original falls back to its own environment then, which this host does not have).
+pub fn shell_env() -> Pin<Box<dyn Future<Output = Option<Env>> + Send>> {
+    Box::pin(async {
+        SHARED.tool_environment().await;
+        let snapshot = SHARED.snapshot.lock().ok()?;
+        snapshot.as_ref().map(|(_, env)| env.clone())
+    })
+}
+
 /// `credentials.getCredentials(remoteUrl).env`: what a clone of `remote_url` runs with.
 pub fn for_remote(remote_url: &str) -> Pin<Box<dyn Future<Output = Env> + Send + '_>> {
     Box::pin(SHARED.credentials(Some(remote_url)))

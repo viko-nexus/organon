@@ -26,7 +26,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 4 | `git.getStatus`, `git.getDiffStatsByWorkspaces` | | move with the event bus: each status read can start a base-ref fetch that ends in a `git:changed` broadcast from the original |
 | 1a | `tagFolders` (reads) | `list` | done 2026-11-22, replay 4/4 |
 | 4 | `ports.getAll`, `pageWatch.getAll` | | move with the port scanner and page watch: their state lives in the original |
-| 5 | `issues.getContent` | | moves with the GitHub and tracker calls |
+| 5-2 | `issues.getContent` | `issues::get_content` | done 2026-12-01 (wave 5-2), replay 27/27 |
 | 2-0 | the write connection and the write harness (`--effects`) | `db::open_read_write`, `write_db`, `effects` | done 2026-11-23, replay 7/7 (writes still answered by the original) |
 | 2a | `settings` (the `host_settings` row) | `branchPrefix.get`, `branchPrefix.set`, `chatRetention.get`, `chatRetention.set`, `claudeInstructions.get`, `claudeInstructions.set`, `claudeInstructions.reset`, `worktreeLocation.get`, `worktreeLocation.set` | done 2026-11-23, replay 60/60 |
 | 2a | `settings.agentConfigs` | `list`, `add`, `update`, `restoreDefault`, `remove`, `reorder`, `resetToDefaults` | done 2026-11-23, replay 50/50 |
@@ -50,7 +50,8 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 4-2 | `workspace.update`; the bridge's `nameChosen` | `workspace_update::update` | done 2026-11-28 ([#173](https://github.com/viko-nexus/organon/pull/173)), replay 15/15 |
 | 4-6 | `panes`, `notifications` | | after wave 6, with terminals, the browser bridge and the event bus |
 | 3 | `workspaces` (writes), `workspace.delete` | | move with the git writes and workspaces |
-| 5 | `attachments.importFromCloud`, `attachments.materializeIntoWorkspace`, `settings.branchPrefix.gitInfo` | | move with the cloud and `gh` calls; check the server first (hard rule 1) |
+| 5 | `attachments.importFromCloud`, `attachments.materializeIntoWorkspace` | | move with the cloud calls; check the server first (hard rule 1) |
+| 5-2 | `settings.branchPrefix.gitInfo` | `settings::branch_prefix_git_info` | done 2026-12-01 (wave 5-2), replay 27/27 |
 | 6 | `sessions` | | moves with the chat runtime |
 | 3 | `git` (writes), `workspaceCreation`, `workspaceCleanup`, `project` | the parts above (3-0 to 3e) | wave 3 done 2026-11-27 as scoped; moved on: workspace create, restore and destroy after waves 4 and 6, `project.remove` and `project.purge` to wave 4, `workspaceCreation.adopt` with the v1 migration, `searchRemoteBranches` to wave 5 |
 | 5-1 | `pullRequests.historyByWorkspaces`, `getLinkedWorkspace`, `unlinkFromWorkspace` | `pull_requests::history_by_workspaces`, `get_linked_workspace`, `unlink_from_workspace` | done 2026-11-28 ([#176](https://github.com/viko-nexus/organon/pull/176)), replay 24/24 |

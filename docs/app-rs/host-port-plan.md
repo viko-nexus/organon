@@ -1826,3 +1826,47 @@ Merged in [#176](https://github.com/viko-nexus/organon/pull/176).
   at the start (otherwise the table would compare as empty), and its test checks a changed
   fixture row. Kept: a call's change to another row of that table is not seen; the wave's calls
   name fixture rows only.
+
+### 5-2: the issue and the git identity
+
+- **Ported**, the two calls that only read through `gh`:
+  - [`issues.getContent`](https://github.com/viko-nexus/organon/blob/d9ebb37d6/app/packages/host-service/src/trpc/router/issues/procedures/get-content.ts#L26)
+    ([issues.rs](../../app-rs/crates/host/src/procedures/issues.rs)): `gh issue view <n> --repo
+    <owner>/<name> --json ...` in the login shell's environment, 10 seconds, as
+    [execGh](https://github.com/viko-nexus/organon/blob/d9ebb37d6/app/packages/host-service/src/trpc/router/workspace-creation/utils/exec-gh.ts#L27)
+    runs it. The repository comes from 5-1's `resolveGithubRepo` port. Rust answers the issue,
+    a `gh` that exits with an error (Node's `Command failed: <command>\n<stderr>`) and a missing
+    `gh` (`spawn gh ENOENT`).
+  - [`settings.branchPrefix.gitInfo`](https://github.com/viko-nexus/organon/blob/d9ebb37d6/app/packages/host-service/src/trpc/router/settings/branch-prefix.ts#L57)
+    (`settings::branch_prefix_git_info`): `gh api user --jq .login` and git's `user.name` read
+    in the home folder, as
+    [readGitIdentity](https://github.com/viko-nexus/organon/blob/d9ebb37d6/app/packages/host-service/src/runtime/git/identity.ts#L61)
+    does, each `null` when it cannot be read. The config is read as simple-git's `getConfig`
+    reads `config --null --show-origin --get-all`: the last value, and a value with a line
+    break split into a name and a value.
+- **Goes to the original:** input zod refuses; a project that is not set up, not a repository
+  or has no GitHub remote (the original's errors); `gh` past 10 seconds or 10 MB; output the
+  issue schema refuses, numbers that are not safe integers and a state outside ASCII (a
+  `ZodError`'s text and JavaScript's number and case rules are the original's); `gitInfo` with
+  no home folder (simple-git refuses it), with no login shell environment read (the original
+  gives `gh` its own environment then), or past the worker task's 60 seconds.
+- **The harness:** a stand-in `gh` in the scratch folder, first on the login shell's `PATH`
+  (`.zshrc` and `.bash_profile` run after macOS's `path_helper`), so neither host reaches
+  GitHub. It answers `api user` and one shape per issue number, and fails everything else as
+  the real `gh` does with no account in the scratch home.
+- **Results:** [wave5-2.calls.jsonl](../../app-rs/cases/wave5-2.calls.jsonl) holds 27 calls:
+  issues with every field, with `null` and missing ones, non-ASCII text, a warning on stderr, a
+  `gh` error with and without stderr, four outputs the schema refuses; the repository through
+  `origin`, a fork remote, a remote that is gone and an owner outside ASCII; no GitHub remote, a
+  missing folder, a deleted and an unknown project, refused input, no auth; the git identity.
+  27 of 27 against both hosts; 11 answered in Rust. Every wave: 1013 of 1013 against both hosts
+  (30 waves), before the review fixes; wave5-2 again after them, 27 of 27 on both. Tests: 197
+  in the crate's library.
+- **From the review** (one round): fixed, `gitInfo` without a login shell environment goes to
+  the original (it had given `gh` this host's environment with Homebrew's folders on `PATH`),
+  and so does a `gitInfo` past the worker pool's 60 seconds
+  ([WorkerTaskRunner.ts L103](https://github.com/viko-nexus/organon/blob/d9ebb37d6/app/packages/host-service/src/workers/WorkerTaskRunner.ts#L103)),
+  which a git config `include` of a stuck file could otherwise hold forever. Kept: a snapshot
+  past its 60 seconds still answers while a new one is read (the difference [git_env.rs](../../app-rs/crates/host/src/git_env.rs)
+  already records), and the output limits count raw bytes where Node counts decoded text; only
+  a `gh` printing megabytes of invalid UTF-8 tells them apart.
