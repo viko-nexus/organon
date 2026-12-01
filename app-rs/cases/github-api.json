@@ -1,0 +1,257 @@
+{
+ "GET /repos/Acme-Fix/Widget/pulls/1": {
+  "body": {
+   "number": 1,
+   "html_url": "https://github.com/Acme-Fix/Widget/pull/1",
+   "title": "PR 1",
+   "state": "open",
+   "merged": false,
+   "draft": true,
+   "body": "<!-- template -->\r\n## Summary\r\n\r\nFixes [#3](https://x/3) and ![shot](s.png).\r\n```js\nlet a = 1;\n```\n> **Note**: use `__init__` | _carefully_ ~~old~~",
+   "user": {
+    "login": "octo",
+    "avatar_url": "https://avatars.example.test/octo"
+   },
+   "base": {
+    "ref": "main",
+    "sha": "b"
+   },
+   "head": {
+    "ref": "feat-1",
+    "sha": "h"
+   },
+   "labels": [
+    {
+     "name": "bug",
+     "color": "d73a4a",
+     "id": 1
+    },
+    {
+     "name": "wip"
+    }
+   ],
+   "assignees": [
+    null,
+    {
+     "login": "alice",
+     "avatar_url": "https://avatars.example.test/alice"
+    },
+    {
+     "login": "bob"
+    }
+   ],
+   "updated_at": "2026-01-02T00:00:00Z"
+  }
+ },
+ "GET /repos/Acme-Fix/Widget/pulls/2": {
+  "body": {
+   "number": 2,
+   "html_url": "https://github.com/Acme-Fix/Widget/pull/2",
+   "title": "PR 2",
+   "state": "closed",
+   "merged": true,
+   "draft": false,
+   "body": null,
+   "user": {
+    "login": "octo",
+    "avatar_url": "https://avatars.example.test/octo"
+   },
+   "base": {
+    "ref": "main",
+    "sha": "b"
+   },
+   "head": {
+    "ref": "feat-2",
+    "sha": "h"
+   },
+   "labels": [],
+   "assignees": [],
+   "updated_at": "2026-01-03T00:00:00Z"
+  }
+ },
+ "GET /repos/Acme-Fix/Widget/pulls/3": {
+  "body": {
+   "number": 3,
+   "html_url": "https://github.com/Acme-Fix/Widget/pull/3",
+   "title": "PR 3",
+   "state": "closed",
+   "merged": false,
+   "draft": false,
+   "body": null,
+   "user": null,
+   "base": {
+    "ref": "main",
+    "sha": "b"
+   },
+   "head": {
+    "ref": "feat-3",
+    "sha": "h"
+   },
+   "labels": [],
+   "assignees": [],
+   "updated_at": "2026-01-04T00:00:00Z"
+  }
+ },
+ "GET /repos/Acme-Fix/Widget/pulls/6": {
+  "body": {
+   "number": 6,
+   "html_url": "https://github.com/Acme-Fix/Widget/pull/6",
+   "title": "PR 6",
+   "state": "open",
+   "merged": false,
+   "draft": false,
+   "body": "line # heading",
+   "user": {
+    "login": "octo",
+    "avatar_url": "https://avatars.example.test/octo"
+   },
+   "base": {
+    "ref": "main",
+    "sha": "b"
+   },
+   "head": {
+    "ref": "feat-6",
+    "sha": "h"
+   },
+   "labels": [],
+   "assignees": [],
+   "updated_at": "2026-01-07T00:00:00Z"
+  }
+ },
+ "GET /repos/Acme-Fix/Widget/pulls/7": {
+  "status": 500,
+  "body": {
+   "message": "Server Error",
+   "documentation_url": "https://docs.github.com/rest"
+  }
+ },
+ "GET /repos/Acme-Fix/Widget/pulls/8": {
+  "status": 401,
+  "body": {
+   "message": "Bad credentials",
+   "documentation_url": "https://docs.github.com/rest"
+  }
+ },
+ "GET /repos/Acme-Fix/Widget/pulls/9": {
+  "status": 403,
+  "headers": {
+   "x-ratelimit-reset": "1893456000"
+  },
+  "body": {
+   "message": "API rate limit exceeded for user ID 1.",
+   "documentation_url": "https://docs.github.com/rest"
+  }
+ },
+ "GET /repos/Acme-Fix/Widget/pulls/15": {
+  "headers": {
+   "content-type": "text/plain"
+  },
+  "body": "not json"
+ },
+ "GET /repos/Acme-Fix/Widget/issues/10": {
+  "body": {
+   "number": 10,
+   "html_url": "https://github.com/Acme-Fix/Widget/issues/10",
+   "title": "Issue 10",
+   "state": "open",
+   "state_reason": null,
+   "body": "Plain",
+   "user": {
+    "login": "hubot"
+   },
+   "labels": [
+    "plain",
+    {
+     "name": "good first issue",
+     "color": "7057ff"
+    }
+   ],
+   "assignees": null,
+   "updated_at": "2026-02-01T00:00:00Z"
+  }
+ },
+ "GET /repos/Acme-Fix/Widget/issues/11": {
+  "body": {
+   "number": 11,
+   "html_url": "https://github.com/Acme-Fix/Widget/issues/11",
+   "title": "Issue 11",
+   "state": "closed",
+   "state_reason": "not_planned",
+   "body": "Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word Word 😀 tail xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "user": {
+    "login": "hubot"
+   },
+   "labels": [],
+   "assignees": [
+    {
+     "login": "carol",
+     "avatar_url": "https://avatars.example.test/carol"
+    }
+   ],
+   "updated_at": "2026-02-01T00:00:00Z"
+  }
+ },
+ "GET /repos/Acme-Fix/Widget/issues/12": {
+  "body": {
+   "number": 12,
+   "html_url": "https://github.com/Acme-Fix/Widget/issues/12",
+   "title": "Issue 12",
+   "state": "open",
+   "state_reason": null,
+   "body": "Plain",
+   "user": {
+    "login": "hubot"
+   },
+   "labels": [],
+   "assignees": null,
+   "updated_at": "2026-02-01T00:00:00Z",
+   "pull_request": {
+    "url": "https://api.github.com/x"
+   }
+  }
+ },
+ "GET /repos/Acme-Fix/Widget/issues/14": {
+  "body": {
+   "number": 14,
+   "html_url": "https://github.com/Acme-Fix/Widget/issues/14",
+   "title": "Issue 14",
+   "state": "open",
+   "state_reason": null,
+   "body": "Plain",
+   "user": {
+    "login": "hubot"
+   },
+   "labels": [
+    5
+   ],
+   "assignees": null,
+   "updated_at": "2026-02-01T00:00:00Z"
+  }
+ },
+ "GET /repos/Acme%20Fix/Wid%C3%A9get/pulls/1": {
+  "body": {
+   "number": 1,
+   "html_url": "https://github.com/Acme-Fix/Widget/pull/1",
+   "title": "Encoded path",
+   "state": "open",
+   "merged": false,
+   "draft": false,
+   "body": null,
+   "user": {
+    "login": "octo",
+    "avatar_url": "https://avatars.example.test/octo"
+   },
+   "base": {
+    "ref": "main",
+    "sha": "b"
+   },
+   "head": {
+    "ref": "feat-1",
+    "sha": "h"
+   },
+   "labels": [],
+   "assignees": [],
+   "updated_at": "2026-01-02T00:00:00Z"
+  }
+ }
+}

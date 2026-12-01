@@ -1907,3 +1907,47 @@ caller runs only for a cloud workspace, behind a flag that is always off in Orga
 ([useBranchContext.ts L58](https://github.com/viko-nexus/organon/blob/698c1c782/app/apps/desktop/src/renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/hooks/useBranchContext/useBranchContext.ts#L58)).
 The owner agreed not to merge it; it joins D-82. Lesson for the next surveys: a caller behind a
 feature flag is no caller.
+
+### 5-4a: the fake GitHub API and the work item
+
+Merged in [#180](https://github.com/viko-nexus/organon/pull/180).
+
+- **The harness:** host-service builds Octokit with GitHub's address. A test-only
+  `ORGANON_GITHUB_API_URL` (desktop host-service entry, then `createApp`'s
+  `config.githubApiUrl`) points it elsewhere, as it does the Rust host's `Ctx::github_api_url`; unset, both
+  call GitHub. The replay runs [fake-github-api.py](../../app-rs/scripts/fake-github-api.py) on
+  port 48943 with [github-api.json](../../app-rs/cases/github-api.json) and gives both hosts
+  `GH_TOKEN=fixture-token`, which `getToken("github.com")` reads first. The scratch home's git
+  config now starts with an empty `credential.helper`, so no git in a recording reads or erases
+  the macOS keychain, and the replay stops the pty daemon the original leaves behind (it kept the
+  release-next app "running", which blocks a build).
+- **Ported:** [`github.getWorkItem`](https://github.com/viko-nexus/organon/blob/dbf0a5061/app/packages/host-service/src/trpc/router/github/github.ts#L16)
+  ([github.rs](../../app-rs/crates/host/src/procedures/github.rs)): `GET /repos/{owner}/{repo}/pulls/{n}`
+  or `/issues/{n}` as Octokit sends it (path values encoded as `url-template` does), the item
+  built as [loadWorkItem](https://github.com/viko-nexus/organon/blob/dbf0a5061/app/packages/host-service/src/trpc/router/github/work-item.ts#L72)
+  builds it, `summarizeBody` with JavaScript's `\s`, multi-line `^` (CRLF mode) and the
+  lookahead underscore rule written out, cut at 280 UTF-16 units. Items are kept 2 minutes per
+  hashed token, repository, kind and number, 200 at most. Rust answers an item and GitHub's
+  404; reqwest gains `native-tls` (macOS's own TLS, no C build).
+- **Goes to the original:** input zod refuses; no token; any status but 2xx and 404 (a rejected
+  token and a rate limit read the token's source and GitHub's headers); a network failure; a
+  shape the original turns into something else (a label that is a number, a `null` author
+  where an object is expected); a body with U+2028 or U+2029 (JavaScript's `^` follows them);
+  a summary cut through a surrogate pair; a NOT_FOUND message (it holds the names) or a 404 body
+  in which `githubRequestError` reads a rate limit, a rejected token or GitHub out of reach.
+- **Results:** [wave5-4.calls.jsonl](../../app-rs/cases/wave5-4.calls.jsonl) holds 25 calls:
+  pull requests open, draft, merged and closed, with markdown, CRLF, labels and assignees with
+  `null`; issues with string labels, a state reason, a long body with an emoji, one that is a
+  pull request; 404s; 500, 401, 403 rate limit and text answers; the cache; an encoded path;
+  refused input and no auth. 25 of 25 against both hosts; 11 answered in Rust. Every wave: 1038 of
+  1038 against both hosts (31 waves), before the review fixes; wave5-4 again after them, 25 of 25
+  on both. Tests: 203 in the crate's library; desktop typecheck clean. A summary cut
+  through a surrogate pair is not in the replay: the original answers a lone surrogate the
+  recorder's JSON reader refuses; a unit test covers that Rust forwards it.
+- **From the review** (one round), fixed: every phrase `githubRequestError` reclassifies is
+  checked, not only "getaddrinfo", in the message and in a 404's body; JSON is read only for the
+  media types Octokit reads as JSON (`isJSONResponse`, @octokit/request 10.0.16); the token loses
+  a leading `token `/`bearer ` and a JWT is sent as `bearer`, as `createTokenAuth` does; a cache
+  entry is stamped when its request starts and dropped when a refresh fails. Kept: Rust trusts
+  macOS's certificate roots (native-tls), Node its own list, which differ only behind a proxy that
+  inspects TLS; a call Rust forwards fills the original's cache, not Rust's.

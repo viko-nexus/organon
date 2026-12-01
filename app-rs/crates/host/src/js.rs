@@ -80,22 +80,25 @@ pub fn resolve(base: &Path, path: &str) -> PathBuf {
     out
 }
 
-/// `String#trim`: JavaScript's WhiteSpace and LineTerminator characters, which are not quite
-/// Rust's (`char::is_whitespace` also takes U+0085 and leaves U+FEFF).
+/// JavaScript's WhiteSpace and LineTerminator characters, what `trim` and a regex's `\s` take;
+/// not quite Rust's (`char::is_whitespace` also takes U+0085 and leaves U+FEFF).
+pub fn is_space(c: char) -> bool {
+    matches!(
+        c,
+        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
+            ..='\u{200a}'
+                | '\u{2028}'
+                | '\u{2029}'
+                | '\u{202f}'
+                | '\u{205f}'
+                | '\u{3000}'
+                | '\u{feff}'
+    )
+}
+
+/// `String#trim`.
 pub fn trim(value: &str) -> &str {
-    value.trim_matches(|c: char| {
-        matches!(
-            c,
-            '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-                ..='\u{200a}'
-                    | '\u{2028}'
-                    | '\u{2029}'
-                    | '\u{202f}'
-                    | '\u{205f}'
-                    | '\u{3000}'
-                    | '\u{feff}'
-        )
-    })
+    value.trim_matches(is_space)
 }
 
 const ENOTDIR: i32 = 20;

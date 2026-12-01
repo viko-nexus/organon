@@ -331,7 +331,9 @@ fixgit init -q -b main "$D3/no-remote"
 HOOK
   chmod +x .git/hooks/pre-push )
 git -C "$D3/origin.git" branch late main
-printf '[credential "https://git.example.test"]\n\thelper = "!f() { echo username=fixture; echo password=fixture-token; }; f"\n' > "$S/home/.gitconfig"
+# An empty helper first drops the system's (macOS: osxkeychain), so no git in the recording
+# reads or erases the owner's own credentials.
+printf '[credential]\n\thelper =\n[credential "https://git.example.test"]\n\thelper = "!f() { echo username=fixture; echo password=fixture-token; }; f"\n' > "$S/home/.gitconfig"
 sqlite3 "$S/data/host.db" <<SQL
 insert into workspaces (id, project_id, worktree_path, branch, name, type, created_at, archived_at) values
   ('${W3D}01', '${P3B}01', '$D3/publish', 'ws-branch', 'publish', 'worktree', 1789000000020, null),

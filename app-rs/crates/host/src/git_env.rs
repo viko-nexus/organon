@@ -187,6 +187,11 @@ pub fn shell_env() -> Pin<Box<dyn Future<Output = Option<Env>> + Send>> {
     })
 }
 
+/// `credentials.getToken("github.com")`: the token Octokit signs in with.
+pub fn github_token() -> Pin<Box<dyn Future<Output = Option<String>> + Send>> {
+    Box::pin(SHARED.token("github.com"))
+}
+
 /// `credentials.getCredentials(remoteUrl).env`: what a clone of `remote_url` runs with.
 pub fn for_remote(remote_url: &str) -> Pin<Box<dyn Future<Output = Env> + Send + '_>> {
     Box::pin(SHARED.credentials(Some(remote_url)))

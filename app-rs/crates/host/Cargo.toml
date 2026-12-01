@@ -17,7 +17,7 @@ icu_collator = "2.4.0"
 notify = "9.0.0"
 percent-encoding = "2.3.2"
 regex = "1.13.2"
-reqwest = { version = "0.13.5", default-features = false, features = ["stream", "http2"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["stream", "http2", "native-tls"] }
 rusqlite = { version = "0.43.0", features = ["bundled"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["preserve_order", "float_roundtrip"] }

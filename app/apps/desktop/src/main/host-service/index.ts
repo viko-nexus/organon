@@ -107,6 +107,7 @@ async function main(): Promise<void> {
 				organizationId: env.ORGANIZATION_ID,
 				dbPath: env.HOST_DB_PATH,
 				cloudApiUrl: env.ORGANON_API_URL,
+				githubApiUrl: env.ORGANON_GITHUB_API_URL,
 				migrationsFolder: env.HOST_MIGRATIONS_FOLDER,
 				allowedOrigins: [
 					`http://localhost:${env.DESKTOP_VITE_PORT}`,
