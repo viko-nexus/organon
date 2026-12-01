@@ -8,7 +8,11 @@ export function pickerPillLabel({
 	via?: string;
 	modelLabel?: string;
 }): string {
-	return [agentLabel, via, modelLabel === agentLabel ? undefined : modelLabel]
+	return [
+		agentLabel,
+		via === agentLabel ? undefined : via,
+		modelLabel === agentLabel ? undefined : modelLabel,
+	]
 		.filter(Boolean)
 		.join(" · ");
 }

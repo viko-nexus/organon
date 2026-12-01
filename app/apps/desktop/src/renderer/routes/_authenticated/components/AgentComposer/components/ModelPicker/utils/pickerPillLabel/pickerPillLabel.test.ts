@@ -19,4 +19,11 @@ test("the pill names the provider before the model", () => {
 		"Codex",
 	);
 	expect(pickerPillLabel({ modelLabel: "Opus" })).toBe("Opus");
+	expect(
+		pickerPillLabel({
+			agentLabel: "9Router",
+			via: "9Router",
+			modelLabel: "Default (recommended)",
+		}),
+	).toBe("9Router · Default (recommended)");
 });
