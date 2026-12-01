@@ -286,29 +286,40 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		(s) => s.projectId,
 	);
 	const toggleSidebarSection = useSidebarSectionsCollapseStore((s) => s.toggle);
-	const { toggleFolderCollapsed } = projectFolders;
-	useEffect(() => {
-		if (!highlightedProjectId) return;
-		if (workspacesListCollapsed) toggleSidebarSection("workspaces");
-		setProjectFilterQuery("");
-		for (const key of collapsedFoldersLeadingTo(
-			folderGrouping.folders,
-			highlightedProjectId,
-		)) {
-			toggleFolderCollapsed(key, false);
-		}
-		document
-			.querySelector(
-				`[data-sidebar-project-id="${window.CSS.escape(highlightedProjectId)}"]`,
-			)
-			?.scrollIntoView({ block: "nearest" });
-	}, [
-		highlightedProjectId,
-		folderGrouping,
+	const isHighlightedInTree = orderedGroups.some(
+		(group) => group.id === highlightedProjectId,
+	);
+	// Latest values, read once per highlight: the folder toggles change identity
+	// every render, and re-running would undo a collapse made during the flash.
+	const revealLatestRef = useRef({
+		folders: folderGrouping.folders,
 		workspacesListCollapsed,
 		toggleSidebarSection,
-		toggleFolderCollapsed,
-	]);
+		toggleFolderCollapsed: projectFolders.toggleFolderCollapsed,
+	});
+	revealLatestRef.current = {
+		folders: folderGrouping.folders,
+		workspacesListCollapsed,
+		toggleSidebarSection,
+		toggleFolderCollapsed: projectFolders.toggleFolderCollapsed,
+	};
+	useEffect(() => {
+		if (!highlightedProjectId || !isHighlightedInTree) return;
+		const latest = revealLatestRef.current;
+		if (latest.workspacesListCollapsed)
+			latest.toggleSidebarSection("workspaces");
+		setProjectFilterQuery("");
+		for (const key of collapsedFoldersLeadingTo(
+			latest.folders,
+			highlightedProjectId,
+		)) {
+			latest.toggleFolderCollapsed(key, false);
+		}
+	}, [highlightedProjectId, isHighlightedInTree]);
+	const scrollToHighlightedRow = useCallback(
+		(node: HTMLDivElement | null) => node?.scrollIntoView({ block: "nearest" }),
+		[],
+	);
 	// "New folder" makes its folders where the top folders sit (D-67).
 	const projectsRoot = useMemo(
 		() => projectsRootFolder(orderedGroups),
@@ -791,6 +802,11 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 							) : (
 								<div
 									key={row.project.id}
+									ref={
+										row.project.id === highlightedProjectId
+											? scrollToHighlightedRow
+											: undefined
+									}
 									data-sidebar-project-id={row.project.id}
 									style={{ paddingLeft: row.depth * FOLDER_INDENT_PX }}
 									className={cn(

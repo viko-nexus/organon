@@ -148,7 +148,7 @@ export const DashboardSidebarProjectRow = forwardRef<
 				{!isRenaming && (
 					<div className="ml-1 flex size-6 shrink-0 items-center justify-center">
 						{status ? (
-							<span className="flex group-hover:hidden group-has-[:focus]:hidden">
+							<span className="flex group-hover:hidden group-has-[:focus-visible]:hidden">
 								{status}
 							</span>
 						) : null}
@@ -165,7 +165,7 @@ export const DashboardSidebarProjectRow = forwardRef<
 									aria-label={t({
 										message: "New workspace",
 									})}
-									className="hidden size-full items-center justify-center rounded transition-colors hover:bg-fill-hover group-hover:flex group-has-[:focus]:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+									className="hidden size-full items-center justify-center rounded transition-colors hover:bg-fill-hover group-hover:flex group-has-[:focus-visible]:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 								>
 									<HiMiniPlus className="size-4 text-muted-foreground" />
 								</button>

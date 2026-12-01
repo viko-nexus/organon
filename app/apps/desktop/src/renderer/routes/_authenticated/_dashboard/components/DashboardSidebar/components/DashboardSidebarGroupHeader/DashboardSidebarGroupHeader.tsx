@@ -101,14 +101,14 @@ export const DashboardSidebarGroupHeader = forwardRef<
 				// One action keeps the 20px slot; several sit side by side with a gap.
 				<div className="ml-1 flex h-5 min-w-5 shrink-0 items-center justify-center">
 					{status ? (
-						<span className="flex group-hover:hidden group-has-[:focus]:hidden">
+						<span className="flex group-hover:hidden group-has-[:focus-visible]:hidden group-has-[[data-state=open]]:hidden">
 							{status}
 						</span>
 					) : null}
 					{actions ? (
 						// biome-ignore lint/a11y/noStaticElementInteractions: Nested action controls own their semantics; this wrapper isolates them from the header toggle.
 						<div
-							className="hidden h-full items-center justify-center gap-1.5 group-hover:flex group-has-[:focus]:flex has-[[data-state=open]]:flex"
+							className="hidden h-full items-center justify-center gap-1.5 group-hover:flex group-has-[:focus-visible]:flex has-[[data-state=open]]:flex"
 							onClick={(event) => event.stopPropagation()}
 							onKeyDown={(event) => event.stopPropagation()}
 						>
