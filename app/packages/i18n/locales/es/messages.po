@@ -54,6 +54,9 @@ msgstr "«{name}» ocupa {size}: no se pueden adjuntar archivos de más de {limi
 msgid "\"{name}\" is a folder. Attach the files inside it instead."
 msgstr "\"{name}\" es una carpeta. Adjunta los archivos que contiene."
 
+msgid "\"{name}\" is already in Organon. It is selected."
+msgstr "\"{name}\" ya está en Organon. Está seleccionado."
+
 msgid "\"{name}\" paused"
 msgstr "\"{name}\" en pausa"
 
@@ -5913,6 +5916,9 @@ msgstr "Editar"
 
 msgid "Edit {selectedName}"
 msgstr "Editar {selectedName}"
+
+msgid "Edit address"
+msgstr "Editar dirección"
 
 msgid "Edit Channel Name"
 msgstr "Editar nombre del canal"
@@ -12259,6 +12265,9 @@ msgstr "Actualizar los issues de Linear"
 
 msgid "Refresh metrics"
 msgstr "Actualizar métricas"
+
+msgid "Refresh projects"
+msgstr "Actualizar proyectos"
 
 msgid "Refresh pull request"
 msgstr "Actualizar la pull request"

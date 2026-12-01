@@ -54,6 +54,9 @@ msgstr "\"{name}\" is {size}. Bestanden groter dan {limit} kunnen niet aan deze 
 msgid "\"{name}\" is a folder. Attach the files inside it instead."
 msgstr "\"{name}\" is een map. Voeg in plaats daarvan de bestanden in de map toe."
 
+msgid "\"{name}\" is already in Organon. It is selected."
+msgstr "\"{name}\" staat al in Organon. Het is geselecteerd."
+
 msgid "\"{name}\" paused"
 msgstr "\"{name}\" gepauzeerd"
 
@@ -5913,6 +5916,9 @@ msgstr "Bewerken"
 
 msgid "Edit {selectedName}"
 msgstr "{selectedName} bewerken"
+
+msgid "Edit address"
+msgstr "Adres bewerken"
 
 msgid "Edit Channel Name"
 msgstr "Kanaalnaam bewerken"
@@ -12259,6 +12265,9 @@ msgstr "Linear-issues vernieuwen"
 
 msgid "Refresh metrics"
 msgstr "Statistieken vernieuwen"
+
+msgid "Refresh projects"
+msgstr "Projecten vernieuwen"
 
 msgid "Refresh pull request"
 msgstr "Pull request vernieuwen"

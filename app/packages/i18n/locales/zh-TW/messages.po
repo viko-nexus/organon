@@ -54,6 +54,9 @@ msgstr "「{name}」大小為 {size}。無法將超過 {limit} 的檔案附加�
 msgid "\"{name}\" is a folder. Attach the files inside it instead."
 msgstr "「{name}」是資料夾。請改為附加其中的檔案。"
 
+msgid "\"{name}\" is already in Organon. It is selected."
+msgstr "「{name}」已在 Organon 中，已為你選取。"
+
 msgid "\"{name}\" paused"
 msgstr "「{name}」已暫停"
 
@@ -5913,6 +5916,9 @@ msgstr "編輯"
 
 msgid "Edit {selectedName}"
 msgstr "編輯 {selectedName}"
+
+msgid "Edit address"
+msgstr "編輯網址"
 
 msgid "Edit Channel Name"
 msgstr "編輯頻道名稱"
@@ -12259,6 +12265,9 @@ msgstr "重新整理Linear議題"
 
 msgid "Refresh metrics"
 msgstr "重新整理指標"
+
+msgid "Refresh projects"
+msgstr "重新整理專案"
 
 msgid "Refresh pull request"
 msgstr "重新整理拉取請求"

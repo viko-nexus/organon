@@ -54,6 +54,9 @@ msgstr "\"{name}\" có dung lượng {size}. Không thể đính kèm tệp lớ
 msgid "\"{name}\" is a folder. Attach the files inside it instead."
 msgstr "\"{name}\" là một thư mục. Hãy đính kèm các tệp bên trong thay thế."
 
+msgid "\"{name}\" is already in Organon. It is selected."
+msgstr "\"{name}\" đã có trong Organon. Đã được chọn."
+
 msgid "\"{name}\" paused"
 msgstr "Đã tạm dừng \"{name}\""
 
@@ -5913,6 +5916,9 @@ msgstr "Sửa"
 
 msgid "Edit {selectedName}"
 msgstr "Chỉnh sửa {selectedName}"
+
+msgid "Edit address"
+msgstr "Sửa địa chỉ"
 
 msgid "Edit Channel Name"
 msgstr "Sửa tên kênh"
@@ -12259,6 +12265,9 @@ msgstr "Làm mới issue Linear"
 
 msgid "Refresh metrics"
 msgstr "Làm mới số liệu"
+
+msgid "Refresh projects"
+msgstr "Làm mới dự án"
 
 msgid "Refresh pull request"
 msgstr "Làm mới pull request"

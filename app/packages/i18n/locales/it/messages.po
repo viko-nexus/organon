@@ -54,6 +54,9 @@ msgstr "\"{name}\" pesa {size}: non è possibile allegare a questo workspace fil
 msgid "\"{name}\" is a folder. Attach the files inside it instead."
 msgstr "\"{name}\" è una cartella. Allega invece i file al suo interno."
 
+msgid "\"{name}\" is already in Organon. It is selected."
+msgstr "\"{name}\" è già in Organon. È selezionato."
+
 msgid "\"{name}\" paused"
 msgstr "\"{name}\" messa in pausa"
 
@@ -5913,6 +5916,9 @@ msgstr "Modifica"
 
 msgid "Edit {selectedName}"
 msgstr "Modifica {selectedName}"
+
+msgid "Edit address"
+msgstr "Modifica indirizzo"
 
 msgid "Edit Channel Name"
 msgstr "Modifica nome del canale"
@@ -12259,6 +12265,9 @@ msgstr "Aggiorna le issue Linear"
 
 msgid "Refresh metrics"
 msgstr "Aggiorna le metriche"
+
+msgid "Refresh projects"
+msgstr "Aggiorna progetti"
 
 msgid "Refresh pull request"
 msgstr "Aggiorna la pull request"

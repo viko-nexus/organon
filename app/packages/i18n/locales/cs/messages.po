@@ -54,6 +54,9 @@ msgstr "„{name}“ má {size}. Soubory nad {limit} nelze k tomuto pracovnímu 
 msgid "\"{name}\" is a folder. Attach the files inside it instead."
 msgstr "„{name}“ je složka. Připojte místo toho soubory v ní."
 
+msgid "\"{name}\" is already in Organon. It is selected."
+msgstr "„{name}“ už v Organonu je. Je vybraný."
+
 msgid "\"{name}\" paused"
 msgstr "„{name}“ pozastaveno"
 
@@ -5913,6 +5916,9 @@ msgstr "Upravit"
 
 msgid "Edit {selectedName}"
 msgstr "Upravit {selectedName}"
+
+msgid "Edit address"
+msgstr "Upravit adresu"
 
 msgid "Edit Channel Name"
 msgstr "Upravit název kanálu"
@@ -12259,6 +12265,9 @@ msgstr "Obnovit Linear issues"
 
 msgid "Refresh metrics"
 msgstr "Obnovit metriky"
+
+msgid "Refresh projects"
+msgstr "Obnovit projekty"
 
 msgid "Refresh pull request"
 msgstr "Obnovit pull request"

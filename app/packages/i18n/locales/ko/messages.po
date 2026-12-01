@@ -54,6 +54,9 @@ msgstr "\"{name}\"의 크기는 {size}입니다. 이 워크스페이스에는 {l
 msgid "\"{name}\" is a folder. Attach the files inside it instead."
 msgstr "\"{name}\"은(는) 폴더입니다. 대신 폴더 안의 파일을 첨부하세요."
 
+msgid "\"{name}\" is already in Organon. It is selected."
+msgstr "\"{name}\"은(는) 이미 Organon에 있습니다. 선택되었습니다."
+
 msgid "\"{name}\" paused"
 msgstr "\"{name}\"을(를) 일시 중지했습니다"
 
@@ -5913,6 +5916,9 @@ msgstr "편집"
 
 msgid "Edit {selectedName}"
 msgstr "{selectedName} 편집"
+
+msgid "Edit address"
+msgstr "주소 편집"
 
 msgid "Edit Channel Name"
 msgstr "채널 이름 편집"
@@ -12259,6 +12265,9 @@ msgstr "Linear 이슈 새로 고침"
 
 msgid "Refresh metrics"
 msgstr "지표 새로 고침"
+
+msgid "Refresh projects"
+msgstr "프로젝트 새로 고침"
 
 msgid "Refresh pull request"
 msgstr "풀 리퀘스트 새로 고침"

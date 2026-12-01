@@ -54,6 +54,9 @@ msgstr "\"{name}\" is {size}. Files over {limit} can't be attached to this works
 msgid "\"{name}\" is a folder. Attach the files inside it instead."
 msgstr "\"{name}\" is a folder. Attach the files inside it instead."
 
+msgid "\"{name}\" is already in Organon. It is selected."
+msgstr "\"{name}\" is already in Organon. It is selected."
+
 msgid "\"{name}\" paused"
 msgstr "\"{name}\" paused"
 
@@ -5913,6 +5916,9 @@ msgstr "Edit"
 
 msgid "Edit {selectedName}"
 msgstr "Edit {selectedName}"
+
+msgid "Edit address"
+msgstr "Edit address"
 
 msgid "Edit Channel Name"
 msgstr "Edit Channel Name"
@@ -12259,6 +12265,9 @@ msgstr "Refresh Linear issues"
 
 msgid "Refresh metrics"
 msgstr "Refresh metrics"
+
+msgid "Refresh projects"
+msgstr "Refresh projects"
 
 msgid "Refresh pull request"
 msgstr "Refresh pull request"

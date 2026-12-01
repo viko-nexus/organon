@@ -54,6 +54,9 @@ msgstr "\"{name}\" {size} boyutunda. Bu çalışma alanına {limit} üzerindeki 
 msgid "\"{name}\" is a folder. Attach the files inside it instead."
 msgstr "\"{name}\" bir klasör. Bunun yerine içindeki dosyaları ekle."
 
+msgid "\"{name}\" is already in Organon. It is selected."
+msgstr "\"{name}\" zaten Organon'da. Seçildi."
+
 msgid "\"{name}\" paused"
 msgstr "\"{name}\" duraklatıldı"
 
@@ -5913,6 +5916,9 @@ msgstr "Düzenle"
 
 msgid "Edit {selectedName}"
 msgstr "{selectedName} ortamını düzenle"
+
+msgid "Edit address"
+msgstr "Adresi düzenle"
 
 msgid "Edit Channel Name"
 msgstr "Kanal Adını Düzenle"
@@ -12259,6 +12265,9 @@ msgstr "Linear issue'larını yenile"
 
 msgid "Refresh metrics"
 msgstr "Metrikleri yenile"
+
+msgid "Refresh projects"
+msgstr "Projeleri yenile"
 
 msgid "Refresh pull request"
 msgstr "Pull request'i yenile"
