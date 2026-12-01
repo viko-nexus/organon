@@ -8,6 +8,7 @@ import {
 } from "@organon/ui/dropdown-menu";
 import { toast } from "@organon/ui/sonner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
+import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import {
@@ -15,9 +16,11 @@ import {
 	VscGithubAlt,
 	VscLayout,
 	VscNewFolder,
+	VscRefresh,
 } from "react-icons/vsc";
-import { useOpenNewWorkspaceForLocalProject } from "renderer/hooks/useOpenNewWorkspace";
+import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useFolderFirstImport } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useFolderFirstImport";
+import { useShowImportedProject } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useShowImportedProject";
 import type {
 	SidebarProjectHostFilter,
 	SidebarProjectSortMode,
@@ -32,6 +35,9 @@ import { DashboardSidebarSectionHeader } from "../DashboardSidebarSectionHeader"
 import { DashboardSidebarProjectsFilterInput } from "./components/DashboardSidebarProjectsFilterInput";
 import { DashboardSidebarProjectsSortMenu } from "./components/DashboardSidebarProjectsSortMenu";
 import { useProjectFilterExpanded } from "./hooks/useProjectFilterExpanded";
+
+// Every host's project list (getHostProjectsQueryKey); refetched every 30 s otherwise.
+const HOST_PROJECTS_QUERY_PREFIX = ["host-service", "projects", "list"];
 
 interface DashboardSidebarWorkspacesHeaderProps {
 	sortMode: SidebarProjectSortMode;
@@ -84,7 +90,7 @@ export function DashboardSidebarWorkspacesHeader({
 		wasSectionCollapsedRef.current = isSectionCollapsed;
 	}, [isSectionCollapsed, onFilterQueryChange, setIsFilterExpanded]);
 	const openEmptyProject = useOpenEmptyProjectModal();
-	const openNewWorkspace = useOpenNewWorkspaceForLocalProject();
+	const showImportedProject = useShowImportedProject();
 	const openNewProject = useOpenNewProjectModal();
 	const openTemplateGallery = useOpenTemplateGalleryModal();
 	const navigate = useNavigate();
@@ -118,14 +124,15 @@ export function DashboardSidebarWorkspacesHeader({
 
 	const handleImportFolder = async () => {
 		const result = await folderImport.start();
-		if (result) {
-			openNewWorkspace(result.projectId);
-			toast.success(
-				t({
-					message: "Project imported and selected.",
-				}),
-			);
-		}
+		if (result) showImportedProject(result);
+	};
+	const queryClient = useQueryClient();
+	const projectFoldersUtils = electronTrpc.useUtils().projectFolders;
+	const isRefreshing =
+		useIsFetching({ queryKey: HOST_PROJECTS_QUERY_PREFIX }) > 0;
+	const refreshProjects = () => {
+		void queryClient.refetchQueries({ queryKey: HOST_PROJECTS_QUERY_PREFIX });
+		void projectFoldersUtils.list.invalidate();
 	};
 
 	return (
@@ -148,6 +155,27 @@ export function DashboardSidebarWorkspacesHeader({
 				hostFilter={hostFilter}
 				onHostFilterChange={onHostFilterChange}
 			/>
+			<Tooltip delayDuration={700}>
+				<TooltipTrigger asChild>
+					<button
+						type="button"
+						aria-label={t({ message: "Refresh projects" })}
+						onClick={(event) => {
+							event.stopPropagation();
+							refreshProjects();
+						}}
+						onKeyDown={(event) => event.stopPropagation()}
+						className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground"
+					>
+						<VscRefresh
+							className={isRefreshing ? "size-3.5 animate-spin" : "size-3.5"}
+						/>
+					</button>
+				</TooltipTrigger>
+				<TooltipContent side="bottom">
+					<Trans>Refresh projects</Trans>
+				</TooltipContent>
+			</Tooltip>
 			<DropdownMenu>
 				<Tooltip delayDuration={700}>
 					<TooltipTrigger asChild>

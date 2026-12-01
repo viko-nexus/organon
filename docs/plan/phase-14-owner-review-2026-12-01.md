@@ -1,0 +1,80 @@
+# Phase 14 · Owner review findings, 2026-12-01
+
+The owner's review rounds on 2026-12-01 gave eleven items, approved the same day ("setuju",
+"oke"). Items 1 to 5 are UI fixes that ship in one build and install; items 6 to 11 follow in
+this order. Decision for item 1: [D-83](../product/decisions.md).
+
+## Findings
+
+| # | Area | Finding | Status |
+|---|---|---|---|
+| 1 | Workspaces | New workspaces open as a git worktree in `~/.organon/worktrees`; the owner wants the project folder (Local). | Fixed, see below |
+| 2 | Sidebar | Opening a folder that is already a project says "Project imported" and shows nothing (case: perizinan-bekasi). No way to refresh the project list now. | Fixed |
+| 3 | Mail, Messages | The address bar of a link tab is read-only: the URL cannot be copied or edited. | Fixed |
+| 4 | Sidebar | A collapsed project or folder hides whether an agent inside is working, waiting or done. | Fixed |
+| 5 | Files tab | Names are 12px and "modified" is a dark amber, unlike VS Code's explorer. | Fixed |
+| 6 | Chat | A chat that hits its usage limit stops; switch provider (Claude, Codex, 9Router, Antigravity) with a local transcript handoff, and a "copy summary" button for terminal agents. | Planned |
+| 7 | Chat | "Continue in a new chat" uses the same local handoff, then the phase 9 cache guard. | Planned |
+| 8 | Memory | Label each webview in `resources.jsonl`. | Planned |
+| 9 | Memory | Sleep hidden webviews after 10 minutes, with an "Always on" option. | Planned |
+| 10 | Memory | Sleep idle chat agents after 30 minutes, after resume is checked per provider. | Planned |
+| 11 | MCP | MCP servers per project. | Done 2026-12-01 by another session (global: playwright, rea) |
+
+## What changed (items 1 to 5)
+
+1. A new draft always starts on Local; Worktree is a choice for that draft only, and the
+   remembered default (`checkout` in `v2-workspace-create-defaults`) is gone.
+2. `project.create` and the import flow already returned `created: false` for a folder that is a
+   project (both hosts: TypeScript `persistExistingFolder`, Rust `project_create.rs`). The desktop
+   now reads it on every Open project path (PROJECTS header menu, Add project menu, File > Open
+   Project, command palette, project picker): it says "already in Organon", unhides the project,
+   opens the folders that hold it, clears the sidebar filter, scrolls to its row and flashes it
+   for 3 s. The PROJECTS header has a Refresh button that refetches every host's project list at
+   once (it refreshes every 30 s otherwise).
+3. Idle, the bar shows title and address as before. A click turns it into a field with the full
+   URL selected; Enter loads, Esc cancels. The laptop panel keeps its always-editable field.
+4. A collapsed project row, a collapsed project in the icon rail, and a collapsed folder show
+   the most urgent agent status of the workspaces inside (needs input, failed, working,
+   review), drawn as a workspace row draws it. Nothing extra when expanded.
+5. Git tints use VS Code's `gitDecoration.*` defaults from
+   [extensions/git/package.json](https://github.com/microsoft/vscode/blob/402dec23e446728dc448fb49ed93c542a4b4edae/extensions/git/package.json),
+   Dark+ and Light+, switched by the app theme. VS Code's "added" is `#81b88b` on dark, not
+   `#73C991` (that is untracked and renamed); the source value was used. Files tab text is 13px.
+
+Review (one round, independent reviewer) found one real problem: the reveal effect re-ran on
+every render, re-scrolling and undoing collapses during the flash. Fixed; status dots also gave
+way to `:focus` after a mouse click and now only to `:focus-visible` or an open menu.
+
+## Worktree audit (item 1)
+
+The six worktrees under `~/.organon/worktrees` on 2026-12-01, none deleted (the owner decides):
+
+| Worktree | Branch | Uncommitted | Unpushed | Size |
+|---|---|---|---|---|
+| chronicle-labs/kemaren-rilis-prod-sprint-a7ffeb39 | audit-prod-sprints-21-23-a7ffeb39 | 1 (`utilities/access/.gitignore`) | 0, no upstream | 529 MB |
+| chronicle-labs/kirim-link-timeline-epic-64f9d789 | epic-timeline-blockers-64f9d789 | 5 (2 scripts, sprint-21..23) | 0, no upstream | 550 MB |
+| chronicle-labs/kirim-total-data-user-e4512084 | signup-users-nov-2026-e4512084 | 2 (`chronicle/mcp/dist`, `node_modules`) | 0, no upstream | 527 MB |
+| chronicle-labs/kpi-cek-cron-fe1826bd | fix/dev-kpi-on-time-ready-for-release | 0 | 0 | 527 MB |
+| chronicle-labs/release-notes-b9752a78 | dynamic-release-notes-b9752a78 | 7 (README, RUNBOOK, scripts, sprint-21..23) | 0, no upstream | 527 MB |
+| perizinan-bandung/update-2-contoh-design-25898adb | update-sample-designs-25898adb | 1 (`check3.mjs`) | 0, no upstream | 2.5 MB |
+
+"0, no upstream" means no commit that is not already on a remote.
+
+## Scenarios run (E2E on the dev app over CDP, 2026-12-01)
+
+| Item | Scenario | Result |
+|---|---|---|
+| 1 | Open New Workspace with a stored `checkout: "worktree"`; the pill shows Local | Pass |
+| 2 | Import a fixture folder twice through `importFolderFirst` and the dev host: first `created: true`, second `created: false`, same id, 6 → 7 projects (no duplicate) | Pass |
+| 2 | Refresh button shows the new project; collapse its folders, then highlight: folders open, row ringed and on screen, ring gone after 3 s | Pass |
+| 3 | Mail link tab: idle shows "Example Domain \| example.com"; click selects the whole URL (0..20); typed URL + Enter loads example.org; typed text + Esc keeps example.org | Pass |
+| 4 | Workspace marked unread: collapsed project shows `review`; expanded shows none; collapsed folder shows `review` | Pass |
+| 5 | Files tab rows: modified `#e2c08d`, untracked `#73c991`, ignored `#8c8c8c`, 13px; with the light class `#895503`, `#007100`, `#8e8e90` | Pass |
+
+Not run: the native folder dialog (macOS UI scripting is not allowed here), so the toast text of
+item 2 was not seen on screen; the "working" spinner of item 4 (no live agent in the dev app);
+hiding a project before re-adding it (covered by `sidebarMutations.test.ts`).
+
+Data: the fixture project was removed and purged (6 projects, 0 deleted, as before), its folder
+rows deleted from the dev `local.db`, the unread mark cleared and the folders reopened. Three
+dev-profile localStorage keys still name the purged fixture ids.

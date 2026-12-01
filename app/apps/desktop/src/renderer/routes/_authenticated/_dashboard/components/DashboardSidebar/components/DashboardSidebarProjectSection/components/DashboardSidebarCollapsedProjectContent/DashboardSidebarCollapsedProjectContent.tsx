@@ -6,7 +6,12 @@ import { Plural } from "@lingui/react/macro";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { AnimatePresence, motion } from "framer-motion";
-import { type ComponentPropsWithoutRef, forwardRef, useMemo } from "react";
+import {
+	type ComponentPropsWithoutRef,
+	forwardRef,
+	type ReactNode,
+	useMemo,
+} from "react";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
 import {
 	parseId,
@@ -26,6 +31,8 @@ interface DashboardSidebarCollapsedProjectContentProps
 	workspaceShortcutLabels: Map<string, string>;
 	onWorkspaceHover: (workspaceId: string) => void | Promise<void>;
 	onToggleCollapse: () => void;
+	/** Agent status drawn on the project button while its list is closed. */
+	status?: ReactNode;
 }
 
 export const DashboardSidebarCollapsedProjectContent = forwardRef<
@@ -43,6 +50,7 @@ export const DashboardSidebarCollapsedProjectContent = forwardRef<
 			workspaceShortcutLabels,
 			onWorkspaceHover,
 			onToggleCollapse,
+			status,
 			className,
 			...props
 		},
@@ -70,7 +78,7 @@ export const DashboardSidebarCollapsedProjectContent = forwardRef<
 							type="button"
 							onClick={onToggleCollapse}
 							className={cn(
-								"flex items-center justify-center size-8 rounded-md",
+								"relative flex items-center justify-center size-8 rounded-md",
 								"hover:bg-fill-hover transition-colors",
 							)}
 						>
@@ -80,6 +88,9 @@ export const DashboardSidebarCollapsedProjectContent = forwardRef<
 								color={projectColor}
 								className="size-4 text-[10px]"
 							/>
+							{status ? (
+								<span className="absolute top-0.5 right-0.5">{status}</span>
+							) : null}
 						</button>
 					</TooltipTrigger>
 					<TooltipContent side="right" className="flex flex-col gap-0.5">

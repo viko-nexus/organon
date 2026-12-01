@@ -1697,3 +1697,17 @@ API, never the workspace's host
 - The owner agreed on 2026-12-01 ("setuju"; for `searchRemoteBranches`, "oke").
 - Limit: callers were found by their `.query`/`.mutate` calls; a call built from a name held in
   a string would not show.
+
+## D-83 · 2026-12-01 · New workspaces use the project folder, not a worktree
+
+A new workspace now starts on Local, the project's own folder; a git worktree under
+`~/.organon/worktrees` is a choice made for that one workspace and is no longer remembered.
+
+- Why: the owner works in the project folder and found worktrees piling up (five chronicle-labs
+  worktrees of about 530 MB each on 2026-12-01). Worktrees stay available for parallel agents.
+- Before: the default was `checkout: "worktree"`, remembered from the last pick
+  ([v2-workspace-create-defaults.ts L111](https://github.com/viko-nexus/organon/blob/491c61d21/app/apps/desktop/src/renderer/stores/v2-workspace-create-defaults.ts#L111)).
+- The six existing worktrees are listed in
+  [phase 14](../plan/phase-14-owner-review-2026-12-01.md#worktree-audit-item-1); none is deleted
+  without the owner's yes.
+- The owner agreed on 2026-12-01 ("setuju").

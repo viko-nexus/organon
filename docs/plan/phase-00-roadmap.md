@@ -34,6 +34,9 @@ Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (M
       (approved 2026-11-26, D-78; wave 3 done, #151–#161 and #169; wave 4 stopped after 4-2,
       [#173](https://github.com/viko-nexus/organon/pull/173); wave 5 in progress, 5-1
       [#176](https://github.com/viko-nexus/organon/pull/176) and 5-2 [#178](https://github.com/viko-nexus/organon/pull/178)).
+- [ ] 14 · [Owner review findings, 2026-12-01](phase-14-owner-review-2026-12-01.md) (items 1–5,
+      UI fixes, in one build; items 6–10 next: provider switch, local handoff, sleeping webviews
+      and agents).
 
 ## Phase 0 · Repository (done 2026-11-17)
 

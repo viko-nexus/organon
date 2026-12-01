@@ -89,6 +89,20 @@ describe("importFolderFirst", () => {
 		requestGitInitMock.mockResolvedValue({ kind: "cancel" });
 	});
 
+	it("marks a folder that is already a project as not created, so the caller can point at it", async () => {
+		findByPathMock.mockResolvedValue({
+			candidates: [{ id: "existing", name: "octocat" }],
+			cloudErrors: [],
+		});
+		const result = await startImport();
+		expect(result).toEqual({
+			projectId: "existing",
+			repoPath,
+			created: false,
+		});
+		expect(createMock).not.toHaveBeenCalled();
+	});
+
 	it("reports cloud lookup errors instead of creating a duplicate local import when no candidates exist", async () => {
 		findByPathMock.mockResolvedValue({
 			candidates: [],
@@ -217,7 +231,11 @@ describe("importFolderFirst", () => {
 			mode: { kind: "importLocal", repoPath: fresh },
 		});
 		expect(finalizeSetupMock).toHaveBeenCalledTimes(2);
-		expect(result).toEqual({ projectId: "p-existing", repoPath: existing });
+		expect(result).toEqual({
+			projectId: "p-existing",
+			repoPath: existing,
+			created: false,
+		});
 		expect(onError).not.toHaveBeenCalled();
 	});
 

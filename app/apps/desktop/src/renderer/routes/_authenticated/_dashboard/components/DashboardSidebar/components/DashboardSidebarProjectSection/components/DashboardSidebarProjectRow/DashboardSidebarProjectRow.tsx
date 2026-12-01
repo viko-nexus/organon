@@ -1,7 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
-import { type ComponentPropsWithoutRef, forwardRef } from "react";
+import {
+	type ComponentPropsWithoutRef,
+	forwardRef,
+	type ReactNode,
+} from "react";
 import { HiChevronRight, HiMiniPlus } from "react-icons/hi2";
 import { getProjectFolderIcon } from "renderer/lib/fileIcons";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
@@ -28,6 +32,8 @@ interface DashboardSidebarProjectRowProps
 	 * the row then toggles its workspace list instead. */
 	onOpenFolder?: () => boolean;
 	onNewWorkspace: () => void;
+	/** Shown in the + button's place until hover, e.g. agent status. */
+	status?: ReactNode;
 }
 
 export const DashboardSidebarProjectRow = forwardRef<
@@ -49,6 +55,7 @@ export const DashboardSidebarProjectRow = forwardRef<
 			onToggleCollapse,
 			onOpenFolder,
 			onNewWorkspace,
+			status,
 			className,
 			...props
 		},
@@ -140,6 +147,11 @@ export const DashboardSidebarProjectRow = forwardRef<
 
 				{!isRenaming && (
 					<div className="ml-1 flex size-6 shrink-0 items-center justify-center">
+						{status ? (
+							<span className="flex group-hover:hidden group-has-[:focus-visible]:hidden">
+								{status}
+							</span>
+						) : null}
 						<Tooltip delayDuration={500}>
 							<TooltipTrigger asChild>
 								<button
@@ -153,7 +165,7 @@ export const DashboardSidebarProjectRow = forwardRef<
 									aria-label={t({
 										message: "New workspace",
 									})}
-									className="hidden size-full items-center justify-center rounded transition-colors hover:bg-fill-hover group-hover:flex group-has-[:focus]:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+									className="hidden size-full items-center justify-center rounded transition-colors hover:bg-fill-hover group-hover:flex group-has-[:focus-visible]:flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 								>
 									<HiMiniPlus className="size-4 text-muted-foreground" />
 								</button>

@@ -247,3 +247,19 @@ export function projectsInFolderTree<P>(folder: ProjectFolder<P>): P[] {
 		...folder.projects,
 	];
 }
+
+/** Keys of the collapsed folders that hold the project, top first. */
+export function collapsedFoldersLeadingTo<P extends { id: string }>(
+	folders: readonly ProjectFolder<P>[],
+	projectId: string,
+): string[] {
+	return flattenProjectFolders(folders)
+		.filter(
+			({ folder }) =>
+				folder.isCollapsed &&
+				projectsInFolderTree(folder).some(
+					(project) => project.id === projectId,
+				),
+		)
+		.map(({ folder }) => folder.key);
+}

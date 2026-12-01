@@ -54,6 +54,9 @@ msgstr "\"{name}\" berukuran {size}. File di atas {limit} tidak dapat dilampirka
 msgid "\"{name}\" is a folder. Attach the files inside it instead."
 msgstr "\"{name}\" adalah folder. Lampirkan file di dalamnya sebagai gantinya."
 
+msgid "\"{name}\" is already in Organon. It is selected."
+msgstr "\"{name}\" sudah ada di Organon. Sudah dipilih."
+
 msgid "\"{name}\" paused"
 msgstr "\"{name}\" dijeda"
 
@@ -5913,6 +5916,9 @@ msgstr "Edit"
 
 msgid "Edit {selectedName}"
 msgstr "Edit {selectedName}"
+
+msgid "Edit address"
+msgstr "Edit alamat"
 
 msgid "Edit Channel Name"
 msgstr "Edit Nama Saluran"
@@ -12259,6 +12265,9 @@ msgstr "Segarkan issue Linear"
 
 msgid "Refresh metrics"
 msgstr "Segarkan metrik"
+
+msgid "Refresh projects"
+msgstr "Muat ulang proyek"
 
 msgid "Refresh pull request"
 msgstr "Segarkan pull request"

@@ -54,6 +54,9 @@ msgstr "«{name}» занимает {size}. К этой рабочей обла�
 msgid "\"{name}\" is a folder. Attach the files inside it instead."
 msgstr "«{name}» — это папка. Прикрепите файлы из неё."
 
+msgid "\"{name}\" is already in Organon. It is selected."
+msgstr "«{name}» уже есть в Organon. Он выбран."
+
 msgid "\"{name}\" paused"
 msgstr "«{name}» приостановлена"
 
@@ -5913,6 +5916,9 @@ msgstr "Изменить"
 
 msgid "Edit {selectedName}"
 msgstr "Изменить {selectedName}"
+
+msgid "Edit address"
+msgstr "Изменить адрес"
 
 msgid "Edit Channel Name"
 msgstr "Изменить название канала"
@@ -12259,6 +12265,9 @@ msgstr "Обновить задачи Linear"
 
 msgid "Refresh metrics"
 msgstr "Обновить метрики"
+
+msgid "Refresh projects"
+msgstr "Обновить проекты"
 
 msgid "Refresh pull request"
 msgstr "Обновить пул-реквест"

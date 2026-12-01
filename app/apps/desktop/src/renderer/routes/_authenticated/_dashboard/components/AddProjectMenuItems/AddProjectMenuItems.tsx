@@ -8,8 +8,8 @@ import {
 	VscLayout,
 	VscNewFolder,
 } from "react-icons/vsc";
-import { useOpenNewWorkspaceForLocalProject } from "renderer/hooks/useOpenNewWorkspace";
 import { useFolderFirstImport } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useFolderFirstImport";
+import { useShowImportedProject } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useShowImportedProject";
 import {
 	useOpenEmptyProjectModal,
 	useOpenNewProjectModal,
@@ -20,7 +20,7 @@ import {
 export function AddProjectMenuItems() {
 	const { t } = useLingui();
 	const navigate = useNavigate();
-	const openProjectWorkspace = useOpenNewWorkspaceForLocalProject();
+	const showImportedProject = useShowImportedProject();
 	const openEmptyProject = useOpenEmptyProjectModal();
 	const openNewProject = useOpenNewProjectModal();
 	const openTemplateGallery = useOpenTemplateGalleryModal();
@@ -43,10 +43,7 @@ export function AddProjectMenuItems() {
 
 	const handleImportFolder = async () => {
 		const result = await folderImport.start();
-		if (result) {
-			openProjectWorkspace(result.projectId);
-			toast.success(t({ message: "Project imported and selected." }));
-		}
+		if (result) showImportedProject(result);
 	};
 
 	return (

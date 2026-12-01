@@ -54,6 +54,9 @@ msgstr "「{name}」は {size} です。このワークスペースには {limit
 msgid "\"{name}\" is a folder. Attach the files inside it instead."
 msgstr "「{name}」はフォルダです。代わりにフォルダ内のファイルを添付してください。"
 
+msgid "\"{name}\" is already in Organon. It is selected."
+msgstr "「{name}」はすでに Organon にあります。選択しました。"
+
 msgid "\"{name}\" paused"
 msgstr "「{name}」を一時停止しました"
 
@@ -5913,6 +5916,9 @@ msgstr "編集"
 
 msgid "Edit {selectedName}"
 msgstr "{selectedName} を編集"
+
+msgid "Edit address"
+msgstr "アドレスを編集"
 
 msgid "Edit Channel Name"
 msgstr "チャンネル名を編集"
@@ -12259,6 +12265,9 @@ msgstr "Linear issueを更新"
 
 msgid "Refresh metrics"
 msgstr "メトリクスを更新"
+
+msgid "Refresh projects"
+msgstr "プロジェクトを更新"
 
 msgid "Refresh pull request"
 msgstr "プルリクエストを更新"

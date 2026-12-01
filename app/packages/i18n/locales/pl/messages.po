@@ -54,6 +54,9 @@ msgstr "„{name}” ma {size}. Do tego obszaru roboczego nie można załączać
 msgid "\"{name}\" is a folder. Attach the files inside it instead."
 msgstr "„{name}” to folder. Zamiast tego załącz pliki z jego wnętrza."
 
+msgid "\"{name}\" is already in Organon. It is selected."
+msgstr "„{name}” jest już w Organon. Jest zaznaczony."
+
 msgid "\"{name}\" paused"
 msgstr "„{name}” wstrzymana"
 
@@ -5913,6 +5916,9 @@ msgstr "Edytuj"
 
 msgid "Edit {selectedName}"
 msgstr "Edytuj {selectedName}"
+
+msgid "Edit address"
+msgstr "Edytuj adres"
 
 msgid "Edit Channel Name"
 msgstr "Edytuj nazwę kanału"
@@ -12259,6 +12265,9 @@ msgstr "Odśwież zgłoszenia Linear"
 
 msgid "Refresh metrics"
 msgstr "Odśwież metryki"
+
+msgid "Refresh projects"
+msgstr "Odśwież projekty"
 
 msgid "Refresh pull request"
 msgstr "Odśwież pull request"

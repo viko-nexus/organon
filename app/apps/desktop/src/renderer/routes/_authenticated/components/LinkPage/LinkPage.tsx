@@ -61,7 +61,7 @@ export function LinkPage({
 	/** Extra buttons at the end of the toolbar, such as Close. */
 	trailing?: React.ReactNode;
 	onTitle?: (title: string) => void;
-	/** The address shows in a field the user can type a URL or search into. */
+	/** The address is always a field; otherwise it turns into one when clicked. */
 	editable?: boolean;
 }) {
 	const { t } = useLingui();
@@ -161,7 +161,7 @@ export function LinkPage({
 				>
 					<LuRotateCw className="size-3.5" />
 				</LinkIconButton>
-				{editable ? (
+				{editable || draft !== null ? (
 					<form
 						className="mx-1 flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-muted/60 px-2 py-1 text-xs"
 						onSubmit={(event) => {
@@ -180,19 +180,31 @@ export function LinkPage({
 						<input
 							aria-label={t({ message: "Address" })}
 							value={draft ?? page.url}
+							// A read-only bar turns into this field when clicked.
+							ref={(node) => {
+								if (node && !editable && document.activeElement !== node) {
+									node.focus();
+								}
+							}}
 							onChange={(event) => setDraft(event.target.value)}
 							onFocus={(event) => {
 								setDraft(page.url);
 								event.target.select();
+							}}
+							onKeyDown={(event) => {
+								if (event.key === "Escape") event.currentTarget.blur();
 							}}
 							onBlur={() => setDraft(null)}
 							className="min-w-0 flex-1 bg-transparent text-foreground outline-none"
 						/>
 					</form>
 				) : (
-					<div
-						className="mx-1 flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-muted/60 px-2 py-1 text-xs text-muted-foreground"
+					<button
+						type="button"
+						aria-label={t({ message: "Edit address" })}
+						className="mx-1 flex min-w-0 flex-1 cursor-text items-center gap-1.5 rounded-md bg-muted/60 px-2 py-1 text-left text-xs text-muted-foreground"
 						title={page.url}
+						onClick={() => setDraft(page.url)}
 					>
 						{page.loading && <Spinner className="size-3 shrink-0" />}
 						<span className="truncate">{page.title || shownUrl}</span>
@@ -201,7 +213,7 @@ export function LinkPage({
 								{shownUrl}
 							</span>
 						)}
-					</div>
+					</button>
 				)}
 				<LinkIconButton
 					label={t({ message: "Open in your browser" })}

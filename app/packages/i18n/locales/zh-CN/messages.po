@@ -54,6 +54,9 @@ msgstr "“{name}”大小为 {size}。无法向此工作区附加超过 {limit}
 msgid "\"{name}\" is a folder. Attach the files inside it instead."
 msgstr "“{name}”是一个文件夹。请改为附加其中的文件。"
 
+msgid "\"{name}\" is already in Organon. It is selected."
+msgstr "“{name}”已在 Organon 中，已为你选中。"
+
 msgid "\"{name}\" paused"
 msgstr "“{name}”已暂停"
 
@@ -5913,6 +5916,9 @@ msgstr "编辑"
 
 msgid "Edit {selectedName}"
 msgstr "编辑 {selectedName}"
+
+msgid "Edit address"
+msgstr "编辑地址"
 
 msgid "Edit Channel Name"
 msgstr "编辑频道名称"
@@ -12259,6 +12265,9 @@ msgstr "刷新Linear议题"
 
 msgid "Refresh metrics"
 msgstr "刷新指标"
+
+msgid "Refresh projects"
+msgstr "刷新项目"
 
 msgid "Refresh pull request"
 msgstr "刷新拉取请求"

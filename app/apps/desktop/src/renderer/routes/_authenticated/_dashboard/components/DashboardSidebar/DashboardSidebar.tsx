@@ -31,6 +31,7 @@ import { useIsChatSection } from "renderer/routes/_authenticated/_dashboard/hook
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useReleaseNotesCardStore } from "renderer/stores/release-notes-card";
+import { useSidebarProjectHighlightStore } from "renderer/stores/sidebar-project-highlight";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
 import { useV2NotificationStore } from "renderer/stores/v2-notifications";
 import { DashboardSidebarBulkActions } from "./components/DashboardSidebarBulkActions";
@@ -39,6 +40,7 @@ import { DashboardSidebarChannelsSection } from "./components/DashboardSidebarCh
 import { DashboardSidebarCollapsedFolder } from "./components/DashboardSidebarCollapsedFolder";
 import { DashboardSidebarDevsSection } from "./components/DashboardSidebarDevsSection";
 import { DashboardSidebarGithubNotice } from "./components/DashboardSidebarGithubNotice";
+import { DashboardSidebarGroupStatus } from "./components/DashboardSidebarGroupStatus";
 import { DashboardSidebarHeader } from "./components/DashboardSidebarHeader";
 import { DashboardSidebarHiddenProjects } from "./components/DashboardSidebarHiddenProjects";
 import { DashboardSidebarHoverCardOverlay } from "./components/DashboardSidebarHoverCardOverlay";
@@ -84,6 +86,7 @@ import {
 	matchesHostFilter,
 } from "./utils/filterDashboardSidebarProjectsByHost";
 import {
+	collapsedFoldersLeadingTo,
 	flattenProjectFolders,
 	groupProjectsIntoFolders,
 	type ProjectFolder,
@@ -277,6 +280,45 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			projectFolders.settings,
 			projectFolders.createdFolderKeys,
 		],
+	);
+	// A project pointed at (re-added folder): open what hides it, then scroll to it.
+	const highlightedProjectId = useSidebarProjectHighlightStore(
+		(s) => s.projectId,
+	);
+	const toggleSidebarSection = useSidebarSectionsCollapseStore((s) => s.toggle);
+	const isHighlightedInTree = orderedGroups.some(
+		(group) => group.id === highlightedProjectId,
+	);
+	// Latest values, read once per highlight: the folder toggles change identity
+	// every render, and re-running would undo a collapse made during the flash.
+	const revealLatestRef = useRef({
+		folders: folderGrouping.folders,
+		workspacesListCollapsed,
+		toggleSidebarSection,
+		toggleFolderCollapsed: projectFolders.toggleFolderCollapsed,
+	});
+	revealLatestRef.current = {
+		folders: folderGrouping.folders,
+		workspacesListCollapsed,
+		toggleSidebarSection,
+		toggleFolderCollapsed: projectFolders.toggleFolderCollapsed,
+	};
+	useEffect(() => {
+		if (!highlightedProjectId || !isHighlightedInTree) return;
+		const latest = revealLatestRef.current;
+		if (latest.workspacesListCollapsed)
+			latest.toggleSidebarSection("workspaces");
+		setProjectFilterQuery("");
+		for (const key of collapsedFoldersLeadingTo(
+			latest.folders,
+			highlightedProjectId,
+		)) {
+			latest.toggleFolderCollapsed(key, false);
+		}
+	}, [highlightedProjectId, isHighlightedInTree]);
+	const scrollToHighlightedRow = useCallback(
+		(node: HTMLDivElement | null) => node?.scrollIntoView({ block: "nearest" }),
+		[],
 	);
 	// "New folder" makes its folders where the top folders sit (D-67).
 	const projectsRoot = useMemo(
@@ -714,6 +756,21 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 												nextCollapsed,
 											);
 										}}
+										status={
+											row.folder.isCollapsed &&
+											!isFilterActive &&
+											!row.isRevealed ? (
+												<DashboardSidebarGroupStatus
+													workspaceIds={projectsInFolderTree(
+														row.folder,
+													).flatMap((project) =>
+														getProjectChildrenWorkspaces(project.children).map(
+															(workspace) => workspace.id,
+														),
+													)}
+												/>
+											) : undefined
+										}
 										onRename={projectFolders.renameFolder}
 										onNewFolder={setNewFolderParent}
 										// A folder made here that is not a project yet can open
@@ -745,7 +802,18 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 							) : (
 								<div
 									key={row.project.id}
+									ref={
+										row.project.id === highlightedProjectId
+											? scrollToHighlightedRow
+											: undefined
+									}
+									data-sidebar-project-id={row.project.id}
 									style={{ paddingLeft: row.depth * FOLDER_INDENT_PX }}
+									className={cn(
+										"rounded-md transition-shadow",
+										row.project.id === highlightedProjectId &&
+											"ring-2 ring-primary ring-inset",
+									)}
 								>
 									<SortableProjectWrapper
 										project={row.project}
