@@ -6,6 +6,8 @@ import { hostProjectListQueryKey } from "../useHostProjectIds";
 export interface ProjectSetupResult {
 	projectId: string;
 	repoPath: string;
+	/** False when the folder was already a project and that one came back. */
+	created?: boolean;
 }
 
 /**

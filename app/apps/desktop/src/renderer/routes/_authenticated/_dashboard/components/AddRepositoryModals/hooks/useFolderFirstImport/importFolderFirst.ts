@@ -57,7 +57,11 @@ async function registerRepo(
 		});
 		return {
 			kind: "imported",
-			result: { projectId: only.id, repoPath: setupResult.repoPath },
+			result: {
+				projectId: only.id,
+				repoPath: setupResult.repoPath,
+				created: false,
+			},
 		};
 	}
 	const result = await client.project.create.mutate({

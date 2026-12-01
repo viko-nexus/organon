@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+	collapsedFoldersLeadingTo,
 	flattenProjectFolders,
 	folderKeyForRepoPath,
 	folderLabel,
@@ -260,5 +261,41 @@ describe("folders made with New folder (D-67)", () => {
 		});
 		const made = folders.find((folder) => folder.label === "Client X");
 		expect(made?.projects.map((p) => p.id)).toEqual(["crm"]);
+	});
+});
+
+describe("collapsedFoldersLeadingTo", () => {
+	test("lists the collapsed folders above a project, top first", () => {
+		const { folders } = groupProjectsIntoFolders(
+			[
+				project("bekasi", "/p/doa-sas/perizinan/bekasi"),
+				project("bali", "/p/doa-sas/bali"),
+				project("organon", "/p/viko-nexus/organon"),
+			],
+			{
+				settings: {
+					"/p/doa-sas": {
+						folderKey: "/p/doa-sas",
+						displayName: null,
+						isCollapsed: true,
+					},
+					"/p/doa-sas/perizinan": {
+						folderKey: "/p/doa-sas/perizinan",
+						displayName: null,
+						isCollapsed: true,
+					},
+					"/p/viko-nexus": {
+						folderKey: "/p/viko-nexus",
+						displayName: null,
+						isCollapsed: true,
+					},
+				},
+			},
+		);
+		expect(collapsedFoldersLeadingTo(folders, "bekasi")).toEqual([
+			"/p/doa-sas",
+			"/p/doa-sas/perizinan",
+		]);
+		expect(collapsedFoldersLeadingTo(folders, "missing")).toEqual([]);
 	});
 });

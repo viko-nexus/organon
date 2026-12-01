@@ -31,6 +31,7 @@ import { useIsChatSection } from "renderer/routes/_authenticated/_dashboard/hook
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useReleaseNotesCardStore } from "renderer/stores/release-notes-card";
+import { useSidebarProjectHighlightStore } from "renderer/stores/sidebar-project-highlight";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
 import { useV2NotificationStore } from "renderer/stores/v2-notifications";
 import { DashboardSidebarBulkActions } from "./components/DashboardSidebarBulkActions";
@@ -84,6 +85,7 @@ import {
 	matchesHostFilter,
 } from "./utils/filterDashboardSidebarProjectsByHost";
 import {
+	collapsedFoldersLeadingTo,
 	flattenProjectFolders,
 	groupProjectsIntoFolders,
 	type ProjectFolder,
@@ -278,6 +280,34 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			projectFolders.createdFolderKeys,
 		],
 	);
+	// A project pointed at (re-added folder): open what hides it, then scroll to it.
+	const highlightedProjectId = useSidebarProjectHighlightStore(
+		(s) => s.projectId,
+	);
+	const toggleSidebarSection = useSidebarSectionsCollapseStore((s) => s.toggle);
+	const { toggleFolderCollapsed } = projectFolders;
+	useEffect(() => {
+		if (!highlightedProjectId) return;
+		if (workspacesListCollapsed) toggleSidebarSection("workspaces");
+		setProjectFilterQuery("");
+		for (const key of collapsedFoldersLeadingTo(
+			folderGrouping.folders,
+			highlightedProjectId,
+		)) {
+			toggleFolderCollapsed(key, false);
+		}
+		document
+			.querySelector(
+				`[data-sidebar-project-id="${CSS.escape(highlightedProjectId)}"]`,
+			)
+			?.scrollIntoView({ block: "nearest" });
+	}, [
+		highlightedProjectId,
+		folderGrouping,
+		workspacesListCollapsed,
+		toggleSidebarSection,
+		toggleFolderCollapsed,
+	]);
 	// "New folder" makes its folders where the top folders sit (D-67).
 	const projectsRoot = useMemo(
 		() => projectsRootFolder(orderedGroups),
@@ -745,7 +775,13 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 							) : (
 								<div
 									key={row.project.id}
+									data-sidebar-project-id={row.project.id}
 									style={{ paddingLeft: row.depth * FOLDER_INDENT_PX }}
+									className={cn(
+										"rounded-md transition-shadow",
+										row.project.id === highlightedProjectId &&
+											"ring-2 ring-primary ring-inset",
+									)}
 								>
 									<SortableProjectWrapper
 										project={row.project}
