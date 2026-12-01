@@ -57,7 +57,7 @@ export function CacheGuardNotice({
 						onClick={onContinueInNewChat}
 						type="button"
 					>
-						<Trans>Continue in a new chat</Trans>
+						<Trans>Continue without a summary</Trans>
 					</button>
 				)}
 				<button

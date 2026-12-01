@@ -97,7 +97,7 @@ import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
 import { useStoredHistory } from "./hooks/useStoredHistory";
 import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
 import { useSubagentTarget } from "./hooks/useSubagentTarget";
-import { cacheGuard } from "./utils/cacheGuard";
+import { cacheGuard, MIN_CONTEXT_TOKENS } from "./utils/cacheGuard";
 import { escapeBack } from "./utils/escapeBack";
 import { settledToolCalls } from "./utils/settledToolCalls";
 import { setupEnvironmentId } from "./utils/setupEnvironmentLink";
@@ -367,7 +367,10 @@ export function SessionView({
 		return last;
 	}, [session.snapshot.turns]);
 	const guardsCache =
-		presetId === "claude" && !agentSwitch?.via && idleSinceMs !== null;
+		presetId === "claude" &&
+		!agentSwitch?.via &&
+		idleSinceMs !== null &&
+		(sessionUsage?.contextUsed ?? 0) >= MIN_CONTEXT_TOKENS;
 	const cacheNow = useNow(30_000, guardsCache);
 	const [cacheDismissedAt, setCacheDismissedAt] = useState<number | null>(null);
 	const cacheWarning =
@@ -486,14 +489,14 @@ export function SessionView({
 	const continueInNewChatLocally = useMemo(
 		() =>
 			onContinueInNewChat
-				? () =>
-						onContinueInNewChat(
-							buildChatHandoffTranscript(
-								timelineRef.current,
-								snapshotRef.current,
-								agentLabel ?? "Agent",
-							),
-						)
+				? () => {
+						const transcript = buildChatHandoffTranscript(
+							timelineRef.current,
+							snapshotRef.current,
+							agentLabel ?? "Agent",
+						);
+						if (transcript.trim()) onContinueInNewChat(transcript);
+					}
 				: undefined,
 		[onContinueInNewChat, agentLabel],
 	);
@@ -960,7 +963,11 @@ export function SessionView({
 								onSwitchAccount={usageLimit.onSwitchAccount}
 								sessionAccount={usageLimit.sessionAccount}
 							/>
-						) : cacheWarning && sessionUsage ? (
+						) : cacheWarning &&
+							sessionUsage &&
+							!held &&
+							handoffClientId === null &&
+							queuedPrompts.length === 0 ? (
 							<CacheGuardNotice
 								contextUsed={sessionUsage.contextUsed}
 								minutesLeft={cacheWarning.minutesLeft}
@@ -968,10 +975,20 @@ export function SessionView({
 									sessionState?.availableCommands?.some(
 										(command) => command.name === "compact",
 									)
-										? () => sendPrompt([{ type: "text", text: "/compact" }])
+										? () => {
+												setCacheDismissedAt(idleSinceMs);
+												sendPrompt([{ type: "text", text: "/compact" }]);
+											}
 										: undefined
 								}
-								onContinueInNewChat={continueInNewChatLocally}
+								onContinueInNewChat={
+									continueInNewChatLocally
+										? () => {
+												setCacheDismissedAt(idleSinceMs);
+												continueInNewChatLocally();
+											}
+										: undefined
+								}
 								onDismiss={() => setCacheDismissedAt(idleSinceMs)}
 							/>
 						) : undefined

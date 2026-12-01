@@ -2,7 +2,7 @@
 export const CACHE_TTL_MS = 60 * 60_000;
 const WARN_BEFORE_MS = 10 * 60_000;
 /** Below this, rebuilding the cache costs little. */
-const MIN_CONTEXT_TOKENS = 100_000;
+export const MIN_CONTEXT_TOKENS = 100_000;
 
 /**
  * Minutes left on a large idle chat's prompt cache, in its last ten minutes;
