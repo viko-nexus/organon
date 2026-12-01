@@ -138,6 +138,8 @@ export class LiveSession {
 	private steerTarget: string | null = null;
 	private queuePaused = false;
 	private limitedTurnId: string | null = null;
+	/** A turn whose reply states a usage limit, as Codex does before failing it. */
+	private limitTextTurnId: string | null = null;
 	private resumeTimer: ReturnType<typeof setTimeout> | null = null;
 	private sessionState: SessionState;
 	private currentTurn: Turn | null = null;
@@ -594,7 +596,9 @@ export class LiveSession {
 		if (turn.status !== "failed" || !turn.error) return turn;
 		if (turn.error.kind === "usage_limit") return turn;
 		const limited =
-			turn.id === this.limitedTurnId || isUsageLimitMessage(turn.error.message);
+			turn.id === this.limitedTurnId ||
+			turn.id === this.limitTextTurnId ||
+			isUsageLimitMessage(turn.error.message);
 		return limited
 			? { ...turn, error: { ...turn.error, kind: "usage_limit" } }
 			: turn;
@@ -718,6 +722,13 @@ export class LiveSession {
 					this.turnsWithOutput.add(event.turnId);
 				}
 				if (
+					event.item.kind === "agent_message" &&
+					typeof event.item.text === "string" &&
+					isUsageLimitMessage(event.item.text)
+				) {
+					this.limitTextTurnId = event.turnId;
+				}
+				if (
 					event.item.kind === "tool_call" &&
 					this.checkpointedTurns.has(event.turnId) &&
 					!this.turnAnchors.has(event.turnId)
@@ -744,7 +755,8 @@ export class LiveSession {
 					return;
 				const limitText =
 					event.turn.status === "failed" &&
-					isUsageLimitMessage(event.turn.error?.message ?? "");
+					(event.turn.id === this.limitTextTurnId ||
+						isUsageLimitMessage(event.turn.error?.message ?? ""));
 				if (limitText && !this.sessionState.usageLimit) {
 					this.limitReached({ hitAtMs: this.now() });
 				}
