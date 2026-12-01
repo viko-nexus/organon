@@ -5,7 +5,7 @@ import type {
 	SessionStatus,
 	TurnError,
 } from "@organon/chat/protocol";
-import { durableEventSchema } from "@organon/chat/protocol";
+import { durableEventSchema, withoutHiddenText } from "@organon/chat/protocol";
 import { and, eq, inArray } from "drizzle-orm";
 import type { ChatDb } from "../../db";
 import { chatJournal, chatSessionsLocal } from "../../db";
@@ -367,7 +367,10 @@ export class ChatJournal {
 		if (event.type === "session") {
 			return {
 				status: event.session.status,
-				title: event.session.title ?? cache.title,
+				title:
+					event.session.title == null
+						? cache.title
+						: withoutHiddenText(event.session.title) || cache.title,
 				harnessSessionId:
 					event.session.harnessSessionId ?? cache.harnessSessionId,
 				queuedItemIds: cache.queuedItemIds,
