@@ -31,7 +31,9 @@ Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (M
 - [x] 12 · [Plain folders with files and chat](phase-12-plain-folder-workspaces.md) (done
       2026-11-26, [#144](https://github.com/viko-nexus/organon/pull/144)–[#148](https://github.com/viko-nexus/organon/pull/148); design in [D-77](../product/decisions.md)).
 - [ ] 13 · [Rust host: finish the port and retire the Node host-service](phase-13-rust-host-cleanup.md)
-      (approved 2026-11-26, D-78; wave 3 up to 3e second part merged, #151–#161).
+      (approved 2026-11-26, D-78; wave 3 done, #151–#161 and #169; wave 4 stopped after 4-2,
+      [#173](https://github.com/viko-nexus/organon/pull/173); wave 5 in progress, 5-1
+      [#176](https://github.com/viko-nexus/organon/pull/176) and 5-2 [#178](https://github.com/viko-nexus/organon/pull/178)).
 
 ## Phase 0 · Repository (done 2026-11-17)
 
