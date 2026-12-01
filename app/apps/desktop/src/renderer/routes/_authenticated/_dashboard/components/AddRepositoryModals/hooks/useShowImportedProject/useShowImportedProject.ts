@@ -7,17 +7,24 @@ import type { ProjectSetupResult } from "renderer/react-query/projects";
 import { useSidebarProjectHighlightStore } from "renderer/stores/sidebar-project-highlight";
 
 /**
- * After "Open project": selects the project for a new workspace. A folder that
- * was already a project is pointed at in the sidebar instead of reported as new.
+ * After "Open project": selects the project (by default for a new workspace).
+ * A folder that was already a project is pointed at in the sidebar instead of
+ * reported as new.
  */
-export function useShowImportedProject() {
+export function useShowImportedProject({
+	onSelect,
+	importedMessage,
+}: {
+	onSelect?: (projectId: string) => void;
+	importedMessage?: string;
+} = {}) {
 	const { t } = useLingui();
 	const openNewWorkspace = useOpenNewWorkspaceForLocalProject();
 	const highlight = useSidebarProjectHighlightStore((s) => s.highlight);
 
 	return useCallback(
 		(result: ProjectSetupResult) => {
-			openNewWorkspace(result.projectId);
+			(onSelect ?? openNewWorkspace)(result.projectId);
 			if (result.created === false) {
 				highlight(result.projectId);
 				const name = getBaseName(result.repoPath);
@@ -26,8 +33,10 @@ export function useShowImportedProject() {
 				);
 				return;
 			}
-			toast.success(t({ message: "Project imported and selected." }));
+			toast.success(
+				importedMessage ?? t({ message: "Project imported and selected." }),
+			);
 		},
-		[openNewWorkspace, highlight, t],
+		[onSelect, importedMessage, openNewWorkspace, highlight, t],
 	);
 }

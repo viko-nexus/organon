@@ -1,15 +1,13 @@
-import { useLingui } from "@lingui/react/macro";
 import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
-import { useOpenNewWorkspaceForLocalProject } from "renderer/hooks/useOpenNewWorkspace";
 import { useHotkey } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useFolderFirstImport } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useFolderFirstImport";
+import { useShowImportedProject } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useShowImportedProject";
 
 export function FileMenuListener() {
 	const navigate = useNavigate();
-	const { t } = useLingui();
-	const openNewWorkspace = useOpenNewWorkspaceForLocalProject();
+	const showImportedProject = useShowImportedProject();
 	const folderImport = useFolderFirstImport({
 		onError: (message) => {
 			toast.error(`Import failed: ${message}`);
@@ -27,10 +25,7 @@ export function FileMenuListener() {
 
 	const openProject = async () => {
 		const result = await folderImport.start();
-		if (result) {
-			openNewWorkspace(result.projectId);
-			toast.success(t({ message: "Project imported and selected." }));
-		}
+		if (result) showImportedProject(result);
 	};
 
 	electronTrpc.menu.subscribe.useSubscription(undefined, {

@@ -3,6 +3,7 @@ import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useFolderFirstImport } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useFolderFirstImport";
+import { useShowImportedProject } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useShowImportedProject";
 import { useFolderImportIntent } from "renderer/stores/folder-import-intent";
 
 export function FolderImportMount() {
@@ -36,6 +37,12 @@ export function FolderImportMount() {
 			);
 		},
 	});
+	const showImportedProject = useShowImportedProject({
+		onSelect: () => {},
+		importedMessage: t({ message: "Project ready. Open it from the sidebar." }),
+	});
+	const showImportedProjectRef = useRef(showImportedProject);
+	showImportedProjectRef.current = showImportedProject;
 	const folderImportRef = useRef(folderImport);
 	folderImportRef.current = folderImport;
 	// Seed with the mount-time tick so a remount doesn't replay an import
@@ -46,15 +53,9 @@ export function FolderImportMount() {
 		if (tick === lastTickRef.current) return;
 		lastTickRef.current = tick;
 		void folderImportRef.current.start().then((result) => {
-			if (result) {
-				toast.success(
-					t({
-						message: "Project ready. Open it from the sidebar.",
-					}),
-				);
-			}
+			if (result) showImportedProjectRef.current(result);
 		});
-	}, [tick, t]);
+	}, [tick]);
 
 	return null;
 }

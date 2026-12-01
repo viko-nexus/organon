@@ -29,6 +29,7 @@ import {
 } from "renderer/hooks/useProjectOptionGroups";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useFolderFirstImport } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useFolderFirstImport";
+import { useShowImportedProject } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useShowImportedProject";
 import {
 	FORM_PICKER_MENU_CLASS,
 	FormPickerTrigger,
@@ -130,17 +131,13 @@ export function ProjectPickerPill({
 		if (result) onSelectProject(result.projectId);
 	};
 
+	const showImportedProject = useShowImportedProject({
+		onSelect: onSelectProject,
+	});
 	const handleImportProject = async () => {
 		setOpen(false);
 		const result = await folderImport.start();
-		if (result) {
-			toast.success(
-				t({
-					message: "Project imported and selected.",
-				}),
-			);
-			onSelectProject(result.projectId);
-		}
+		if (result) showImportedProject(result);
 	};
 
 	return (
