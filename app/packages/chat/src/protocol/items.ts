@@ -58,6 +58,16 @@ export function isHiddenText(text: string): boolean {
 	);
 }
 
+const HIDDEN_TEXT_BLOCK = new RegExp(
+	`<${HIDDEN_TEXT_TAG}>[\\s\\S]*?</${HIDDEN_TEXT_TAG}>`,
+	"g",
+);
+
+/** Text with every hidden part removed, as when an agent echoes one into a title. */
+export function withoutHiddenText(text: string): string {
+	return text.replace(HIDDEN_TEXT_BLOCK, "").trim();
+}
+
 /** `path` is relative to the worktree. An item never carries image bytes. */
 export const imageAttachmentSchema = z.looseObject({
 	type: z.literal("image"),

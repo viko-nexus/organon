@@ -844,6 +844,9 @@ msgstr "{folderLabel} bukan repositori git, tetapi berisi beberapa repositori. S
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} kini menjadi {productName}!"
 
+msgid "{fromLabel} reached its usage limit, so this chat continues here."
+msgstr "{fromLabel} mencapai batas pemakaian, jadi chat ini berlanjut di sini."
+
 msgid "{hidden, plural, one {Show # more reply} other {Show # more replies}}"
 msgstr "{hidden, plural, other {Tampilkan # balasan lagi}}"
 
@@ -1344,8 +1347,8 @@ msgstr "Kanal memerlukan setidaknya satu admin"
 msgid "A channel with this name already exists"
 msgstr "Kanal dengan nama ini sudah ada"
 
-msgid "A chat can't switch to another provider partway through. Start a fresh {label} chat, or fork this conversation into one. This {currentLabel} chat stays open."
-msgstr "Chat tidak bisa beralih ke penyedia lain di tengah jalan. Mulai chat {label} baru, atau cabangkan percakapan ini ke chat baru. Chat {currentLabel} ini tetap terbuka."
+msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
+msgstr "Chat yang mencapai batas pemakaian penyedianya berlanjut di penyedia berikutnya di bawah, dengan percakapan sejauh ini."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Otomatisasi cloud memerlukan environment atau workspace cloud"
@@ -4096,6 +4099,13 @@ msgstr "Lanjutkan dengan GitHub"
 msgid "Continue with Google"
 msgstr "Lanjutkan dengan Google"
 
+#. placeholder {0}: last.label
+msgid "Continued from the {0} chat"
+msgstr "Lanjutan dari chat {0}"
+
+msgid "Continued from the {fromLabel} chat."
+msgstr "Lanjutan dari chat {fromLabel}."
+
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Melanjutkan sesi agen memerlukan ruang kerja yang disematkan"
 
@@ -4251,6 +4261,9 @@ msgstr "Salin Path Relatif"
 msgid "Copy Screen Sharing address"
 msgstr "Salin alamat Berbagi Layar"
 
+msgid "Copy summary"
+msgstr "Salin ringkasan"
+
 msgid "Copy task ID"
 msgstr "Salin ID tugas"
 
@@ -4259,6 +4272,9 @@ msgstr "Salin ID terminal"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Salin path workspace ke clipboard"
+
+msgid "Copy this session as a prompt to paste into another agent"
+msgstr "Salin sesi ini sebagai prompt untuk ditempel ke agen lain"
 
 msgid "Copy Title"
 msgstr "Salin Judul"
@@ -7078,9 +7094,6 @@ msgstr "Lupakan {domain}"
 msgid "Fork args"
 msgstr "Argumen fork"
 
-msgid "Fork conversation"
-msgstr "Cabangkan percakapan"
-
 msgid "Fork into Chat"
 msgstr "Fork ke Obrolan"
 
@@ -7469,6 +7482,9 @@ msgstr "Sembunyikan detail"
 
 msgid "Hide Details"
 msgstr "Sembunyikan Detail"
+
+msgid "Hide earlier messages"
+msgstr "Sembunyikan pesan sebelumnya"
 
 msgid "Hide emails"
 msgstr "Sembunyikan email"
@@ -8655,6 +8671,9 @@ msgstr "Memuat percakapan..."
 msgid "Loading diff…"
 msgstr "Memuat diff…"
 
+msgid "Loading earlier messages…"
+msgstr "Memuat pesan sebelumnya…"
+
 msgid "Loading environments…"
 msgstr "Memuat lingkungan…"
 
@@ -9313,6 +9332,12 @@ msgstr "Pindahkan {count} ke Grup"
 
 msgid "Move {defaultName}"
 msgstr "Pindahkan {defaultName}"
+
+msgid "Move {label} down"
+msgstr "Pindahkan {label} ke bawah"
+
+msgid "Move {label} up"
+msgstr "Pindahkan {label} ke atas"
 
 msgid "Move {name} to background"
 msgstr "Pindahkan {name} ke latar belakang"
@@ -10655,9 +10680,6 @@ msgstr "Buka folder yang sudah Anda kerjakan. Anda bisa menambahkan yang lain na
 
 msgid "Open a multiline prompt composer for the active terminal"
 msgstr "Buka komposer prompt multibaris untuk terminal aktif"
-
-msgid "Open a new {label} chat?"
-msgstr "Buka chat {label} baru?"
 
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "Buka sebuah pull request untuk melihat status review, check, dan komentar."
@@ -14080,6 +14102,9 @@ msgstr "Tampilkan port yang terdeteksi sebagai dropdown di bilah atas, bukan seb
 msgid "Show device toolbar"
 msgstr "Tampilkan toolbar perangkat"
 
+msgid "Show earlier messages"
+msgstr "Tampilkan pesan sebelumnya"
+
 msgid "Show emails"
 msgstr "Tampilkan email"
 
@@ -14927,6 +14952,9 @@ msgstr "Ganti organisasi atau masuk lagi untuk memulai ulang layanan host."
 msgid "Switch plan"
 msgstr "Ganti paket"
 
+msgid "Switch provider at a usage limit"
+msgstr "Ganti penyedia saat batas pemakaian tercapai"
+
 msgid "Switch sign-in"
 msgstr "Ganti sesi masuk"
 
@@ -15710,6 +15738,9 @@ msgstr "Host perangkat ini tidak berjalan"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Direktori ini tidak ada. Skrip terminal akan memakai root workspace."
+
+msgid "This earlier chat is no longer available."
+msgstr "Chat sebelumnya ini sudah tidak tersedia."
 
 msgid "This email is no longer there."
 msgstr "Email ini sudah tidak ada."

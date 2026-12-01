@@ -104,6 +104,12 @@ export interface PendingCloudChatPaneData {
 	chatModeId?: string;
 }
 
+export interface EarlierChat {
+	sessionId: string;
+	/** The provider it ran on, such as "Claude". */
+	label: string;
+}
+
 export interface ChatPaneData {
 	terminalId: string;
 	/** Set on a pane opened onto a chat that is still moving to this host. */
@@ -128,6 +134,8 @@ export interface ChatPaneData {
 	chatEffortId?: string;
 	chatModeId?: string;
 	chatTitle?: string;
+	/** Chats this pane ran before switching provider, oldest first; shown read-only above. */
+	earlierChats?: EarlierChat[];
 	/** A Organon agent's session: the pane reads it from the agent session store, not the host. */
 	agentSession?: { id: string; agentName: string };
 }

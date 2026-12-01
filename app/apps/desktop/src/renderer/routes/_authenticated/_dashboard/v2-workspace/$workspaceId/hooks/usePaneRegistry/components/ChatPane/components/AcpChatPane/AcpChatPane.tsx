@@ -8,16 +8,17 @@ import {
 	buildChatRewindPrompt,
 	buildChatSessionHandoffPrompt,
 } from "@organon/shared/session-handoff";
-import { alert } from "@organon/ui/atoms/Alert";
 import { toast } from "@organon/ui/sonner";
 import { useWorkspaceClient } from "@organon/workspace-client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useHostServiceInfo } from "renderer/hooks/host-service/useHostServiceInfo";
+import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceEvent } from "renderer/hooks/host-service/useWorkspaceEvent";
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
+import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
@@ -53,6 +54,10 @@ import { useStoredChatSnapshot } from "./hooks/useStoredChatSnapshot";
 import { closeChatForAccountSwitch } from "./utils/closeChatForAccountSwitch";
 import { createWhenReachable } from "./utils/createWhenReachable";
 import {
+	exhaustedProviders,
+	nextFallbackProvider,
+} from "./utils/nextFallbackProvider";
+import {
 	type SessionInfo,
 	sessionInfoFromState,
 } from "./utils/sessionInfoFromState";
@@ -79,6 +84,12 @@ export interface AgentSwitchTarget {
 	model: { id: string; label: string } | null;
 	modeId: string | undefined;
 	handoffPrompt: string | null;
+	/** The provider the pane leaves, named on the new chat's first message. */
+	fromLabel?: string;
+	/** Set when the switch was automatic, after the old provider's usage limit. */
+	reason?: "usage_limit";
+	/** Prompts the old chat still had queued; sent after the handoff. */
+	queued?: UserContent[][];
 }
 
 export function AcpChatPane({
@@ -422,6 +433,9 @@ export function AcpChatPane({
 		retry: false,
 	});
 
+	const providerFallback =
+		useV2UserPreferences().preferences.chatProviderFallback;
+	const { data: usageQuota } = useHostUsageQuota(hostUrl);
 	// A config with its own env (9Router's address, another account) is named
 	// next to the model, since its icon and models are its agent's.
 	const viaConfig = agentConfigs?.find(
@@ -440,8 +454,39 @@ export function AcpChatPane({
 			agent.id,
 		);
 		if (!presetIds.includes(agent.id)) return undefined;
+		const nineRouter = agentConfigs?.find(
+			(config) =>
+				config.presetId === "claude" && /9\s*router/i.test(config.label),
+		);
+		const fallback = providerFallback.enabled
+			? nextFallbackProvider(
+					providerFallback.order,
+					viaConfig && /9\s*router/i.test(viaConfig) ? "9router" : agent.id,
+					[
+						...presetIds.map((presetId) => ({
+							key: presetId,
+							presetId,
+							label:
+								agentConfigs?.find((config) => config.presetId === presetId)
+									?.label ?? presetId,
+						})),
+						...(nineRouter && presetIds.includes("claude")
+							? [
+									{
+										key: "9router",
+										presetId: "claude",
+										configId: nineRouter.id,
+										label: nineRouter.label,
+									},
+								]
+							: []),
+					],
+					exhaustedProviders(usageQuota ?? []),
+				)
+			: null;
 		return {
 			currentPresetId: agent.id,
+			...(fallback ? { fallback } : {}),
 			...(viaConfig ? { via: viaConfig } : {}),
 			agents: presetIds.map((presetId) => ({
 				presetId,
@@ -458,13 +503,24 @@ export function AcpChatPane({
 				nextModel: { id: string; label: string } | null,
 				transcript: string,
 				currentModeId: string | undefined,
+				options?: {
+					configId?: string;
+					reason?: "usage_limit";
+					queued?: UserContent[][];
+				},
 			) => {
 				const label =
-					agentConfigs?.find((config) => config.presetId === presetId)?.label ??
-					presetId;
+					agentConfigs?.find((config) =>
+						options?.configId
+							? config.id === options.configId
+							: config.presetId === presetId,
+					)?.label ?? presetId;
 				const currentLabel = presetLabel ?? agent.id;
 				const target: AgentSwitchTarget = {
 					presetId,
+					...(options?.configId ? { configId: options.configId } : {}),
+					...(options?.reason ? { reason: options.reason } : {}),
+					...(options?.queued?.length ? { queued: options.queued } : {}),
 					label,
 					model: nextModel,
 					// Never more access than the chat being left.
@@ -477,31 +533,8 @@ export function AcpChatPane({
 								sourceAgentLabel: currentLabel,
 							})
 						: null,
+					fromLabel: currentLabel,
 				};
-				const { handoffPrompt } = target;
-				if (handoffPrompt && onOpenAgentChat) {
-					alert({
-						title: t({ message: `Open a new ${label} chat?` }),
-						description: t({
-							message: `A chat can't switch to another provider partway through. Start a fresh ${label} chat, or fork this conversation into one. This ${currentLabel} chat stays open.`,
-						}),
-						actions: [
-							{
-								label: t({ message: "Fork conversation" }),
-								variant: "default",
-								onClick: () => onOpenAgentChat(target),
-							},
-							{
-								label: t({ message: "Start fresh" }),
-								variant: "outline",
-								onClick: () =>
-									onOpenAgentChat({ ...target, handoffPrompt: null }),
-							},
-							{ label: t({ message: "Cancel" }), variant: "ghost" },
-						],
-					});
-					return;
-				}
 				if (sessionId) {
 					try {
 						await wiring.transport.closeSession({ sessionId });
@@ -523,7 +556,8 @@ export function AcpChatPane({
 		presetLabel,
 		viaConfig,
 		onSwitchAgent,
-		onOpenAgentChat,
+		providerFallback,
+		usageQuota,
 		sessionId,
 		t,
 		wiring.transport,

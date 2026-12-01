@@ -258,6 +258,41 @@ describe("LiveSession usage limit", () => {
 		await runtime.dispose();
 	});
 
+	test("a limit the agent states as its reply counts when the turn then fails (Codex)", async () => {
+		const { runtime, sessionId } = startSession({
+			turns: [
+				[
+					{ kind: "turn", turn: turn("t1") },
+					{
+						kind: "item",
+						item: agentMessage(
+							"a1",
+							"You've hit your usage limit. To continue using Codex, try again at Dec 22nd.",
+						),
+						turnId: "t1",
+					},
+					{
+						kind: "turn",
+						turn: turn("t1", {
+							status: "failed",
+							error: { message: "Internal error" },
+							completedAtMs: 2,
+						}),
+					},
+					{ kind: "session", session: { status: "idle" } },
+				],
+			],
+		});
+		sendPrompt(runtime, sessionId, "first");
+		await waitFor(
+			() => snapshot(runtime, sessionId).session?.usageLimit !== undefined,
+		);
+		expect(snapshot(runtime, sessionId).turns.get("t1")?.error?.kind).toBe(
+			"usage_limit",
+		);
+		await runtime.dispose();
+	});
+
 	test("a prompt queued under the limit keeps its hidden parts for a move to another login", async () => {
 		const { runtime, sessionId } = startSession({
 			turns: [REFUSED, COMPLETED],

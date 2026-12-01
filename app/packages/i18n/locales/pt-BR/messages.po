@@ -844,6 +844,9 @@ msgstr "{folderLabel} não é um repositório git, mas contém repositórios. Ca
 msgid "{formerName} is now {productName}!"
 msgstr "O {formerName} agora é {productName}!"
 
+msgid "{fromLabel} reached its usage limit, so this chat continues here."
+msgstr "{fromLabel} atingiu o limite de uso, então este chat continua aqui."
+
 msgid "{hidden, plural, one {Show # more reply} other {Show # more replies}}"
 msgstr "{hidden, plural, one {Mostrar mais # resposta} other {Mostrar mais # respostas}}"
 
@@ -1344,8 +1347,8 @@ msgstr "Um canal precisa de pelo menos um administrador"
 msgid "A channel with this name already exists"
 msgstr "Já existe um canal com este nome"
 
-msgid "A chat can't switch to another provider partway through. Start a fresh {label} chat, or fork this conversation into one. This {currentLabel} chat stays open."
-msgstr "Um chat não pode trocar de provedor no meio do caminho. Comece um novo chat do {label} ou bifurque esta conversa em um. Este chat do {currentLabel} continua aberto."
+msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
+msgstr "Um chat que atinge o limite de uso do provedor continua no próximo provedor abaixo, com a conversa até agora."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Uma automação na nuvem precisa de um ambiente ou de uma área de trabalho na nuvem"
@@ -4096,6 +4099,13 @@ msgstr "Continuar com o GitHub"
 msgid "Continue with Google"
 msgstr "Continuar com o Google"
 
+#. placeholder {0}: last.label
+msgid "Continued from the {0} chat"
+msgstr "Continuação do chat do {0}"
+
+msgid "Continued from the {fromLabel} chat."
+msgstr "Continuação do chat do {fromLabel}."
+
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Continuar uma sessão de agente exige uma área de trabalho fixada"
 
@@ -4251,6 +4261,9 @@ msgstr "Copiar o caminho relativo"
 msgid "Copy Screen Sharing address"
 msgstr "Copiar endereço de Compartilhamento de Tela"
 
+msgid "Copy summary"
+msgstr "Copiar resumo"
+
 msgid "Copy task ID"
 msgstr "Copiar ID da tarefa"
 
@@ -4259,6 +4272,9 @@ msgstr "Copiar o ID do terminal"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Copiar o caminho da área de trabalho para a área de transferência"
+
+msgid "Copy this session as a prompt to paste into another agent"
+msgstr "Copiar esta sessão como prompt para colar em outro agente"
 
 msgid "Copy Title"
 msgstr "Copiar título"
@@ -7078,9 +7094,6 @@ msgstr "Esquecer {domain}"
 msgid "Fork args"
 msgstr "Argumentos de fork"
 
-msgid "Fork conversation"
-msgstr "Bifurcar conversa"
-
 msgid "Fork into Chat"
 msgstr "Bifurcar no chat"
 
@@ -7469,6 +7482,9 @@ msgstr "Ocultar detalhes"
 
 msgid "Hide Details"
 msgstr "Ocultar detalhes"
+
+msgid "Hide earlier messages"
+msgstr "Ocultar mensagens anteriores"
 
 msgid "Hide emails"
 msgstr "Ocultar e-mails"
@@ -8655,6 +8671,9 @@ msgstr "Carregando a conversa..."
 msgid "Loading diff…"
 msgstr "Carregando o diff…"
 
+msgid "Loading earlier messages…"
+msgstr "Carregando mensagens anteriores…"
+
 msgid "Loading environments…"
 msgstr "Carregando ambientes…"
 
@@ -9313,6 +9332,12 @@ msgstr "Mover {count} para um grupo"
 
 msgid "Move {defaultName}"
 msgstr "Mover {defaultName}"
+
+msgid "Move {label} down"
+msgstr "Mover {label} para baixo"
+
+msgid "Move {label} up"
+msgstr "Mover {label} para cima"
 
 msgid "Move {name} to background"
 msgstr "Mover {name} para segundo plano"
@@ -10655,9 +10680,6 @@ msgstr "Abra uma pasta em que você já trabalha. Você pode adicionar mais depo
 
 msgid "Open a multiline prompt composer for the active terminal"
 msgstr "Abrir um editor de prompt multilinha para o terminal ativo"
-
-msgid "Open a new {label} chat?"
-msgstr "Abrir um novo chat do {label}?"
 
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "Abra um pull request para ver o status da revisão, as verificações e os comentários."
@@ -14080,6 +14102,9 @@ msgstr "Mostra as portas detectadas em um menu na barra superior em vez de um ch
 msgid "Show device toolbar"
 msgstr "Mostrar a barra de dispositivos"
 
+msgid "Show earlier messages"
+msgstr "Mostrar mensagens anteriores"
+
 msgid "Show emails"
 msgstr "Mostrar e-mails"
 
@@ -14927,6 +14952,9 @@ msgstr "Troque de organização ou entre de novo para reiniciar o serviço do ho
 msgid "Switch plan"
 msgstr "Mudar de plano"
 
+msgid "Switch provider at a usage limit"
+msgstr "Trocar de provedor no limite de uso"
+
 msgid "Switch sign-in"
 msgstr "Trocar de login"
 
@@ -15710,6 +15738,9 @@ msgstr "O host deste dispositivo não está em execução"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Este diretório não existe. O script de terminal vai usar a raiz da área de trabalho."
+
+msgid "This earlier chat is no longer available."
+msgstr "Este chat anterior não está mais disponível."
 
 msgid "This email is no longer there."
 msgstr "Este e-mail não existe mais."

@@ -844,6 +844,9 @@ msgstr "{folderLabel} は git リポジトリではありませんが、リポ�
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} は {productName} になりました！"
 
+msgid "{fromLabel} reached its usage limit, so this chat continues here."
+msgstr "{fromLabel} が使用上限に達したため、このチャットはここで続きます。"
+
 msgid "{hidden, plural, one {Show # more reply} other {Show # more replies}}"
 msgstr "{hidden, plural, other {さらに # 件の返信を表示}}"
 
@@ -1344,8 +1347,8 @@ msgstr "チャンネルには少なくとも 1 人の管理者が必要です"
 msgid "A channel with this name already exists"
 msgstr "この名前のチャンネルはすでに存在します"
 
-msgid "A chat can't switch to another provider partway through. Start a fresh {label} chat, or fork this conversation into one. This {currentLabel} chat stays open."
-msgstr "チャットの途中で別のプロバイダーに切り替えることはできません。新しい {label} チャットを始めるか、この会話を新しいチャットに分岐してください。この {currentLabel} チャットは開いたままです。"
+msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
+msgstr "プロバイダーの使用上限に達したチャットは、これまでの会話を引き継いで下の次のプロバイダーで続きます。"
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "クラウドオートメーションには環境またはクラウドワークスペースが必要です"
@@ -4096,6 +4099,13 @@ msgstr "GitHubで続行"
 msgid "Continue with Google"
 msgstr "Googleで続行"
 
+#. placeholder {0}: last.label
+msgid "Continued from the {0} chat"
+msgstr "{0} のチャットからの続き"
+
+msgid "Continued from the {fromLabel} chat."
+msgstr "{fromLabel} のチャットからの続きです。"
+
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "エージェントセッションを継続するには、ワークスペースをピン留めする必要があります"
 
@@ -4251,6 +4261,9 @@ msgstr "相対パスをコピー"
 msgid "Copy Screen Sharing address"
 msgstr "画面共有のアドレスをコピー"
 
+msgid "Copy summary"
+msgstr "要約をコピー"
+
 msgid "Copy task ID"
 msgstr "タスク ID をコピー"
 
@@ -4259,6 +4272,9 @@ msgstr "ターミナルIDをコピー"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "ワークスペースのパスをクリップボードにコピーする"
+
+msgid "Copy this session as a prompt to paste into another agent"
+msgstr "このセッションを別のエージェントに貼り付けるプロンプトとしてコピー"
 
 msgid "Copy Title"
 msgstr "タイトルをコピー"
@@ -7078,9 +7094,6 @@ msgstr "{domain}を削除"
 msgid "Fork args"
 msgstr "フォーク引数"
 
-msgid "Fork conversation"
-msgstr "会話を分岐"
-
 msgid "Fork into Chat"
 msgstr "チャットにフォーク"
 
@@ -7469,6 +7482,9 @@ msgstr "詳細を隠す"
 
 msgid "Hide Details"
 msgstr "詳細を隠す"
+
+msgid "Hide earlier messages"
+msgstr "以前のメッセージを隠す"
 
 msgid "Hide emails"
 msgstr "メールを隠す"
@@ -8655,6 +8671,9 @@ msgstr "会話を読み込み中..."
 msgid "Loading diff…"
 msgstr "差分を読み込み中…"
 
+msgid "Loading earlier messages…"
+msgstr "以前のメッセージを読み込み中…"
+
 msgid "Loading environments…"
 msgstr "環境を読み込み中…"
 
@@ -9313,6 +9332,12 @@ msgstr "{count}件をグループへ移動"
 
 msgid "Move {defaultName}"
 msgstr "{defaultName} を移動"
+
+msgid "Move {label} down"
+msgstr "{label} を下へ移動"
+
+msgid "Move {label} up"
+msgstr "{label} を上へ移動"
 
 msgid "Move {name} to background"
 msgstr "{name} をバックグラウンドに移動"
@@ -10655,9 +10680,6 @@ msgstr "作業中のフォルダを開きましょう。プロジェクトは後
 
 msgid "Open a multiline prompt composer for the active terminal"
 msgstr "アクティブなターミナル用の複数行プロンプト入力を開く"
-
-msgid "Open a new {label} chat?"
-msgstr "新しい {label} チャットを開きますか？"
 
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "プルリクエストを開くと、レビュー状態、チェック、コメントを確認できます。"
@@ -14080,6 +14102,9 @@ msgstr "検出したポートを、サイドバーの各ワークスペース下
 msgid "Show device toolbar"
 msgstr "デバイスツールバーを表示"
 
+msgid "Show earlier messages"
+msgstr "以前のメッセージを表示"
+
 msgid "Show emails"
 msgstr "メールを表示"
 
@@ -14927,6 +14952,9 @@ msgstr "組織を切り替えるか、サインインし直してホストサー
 msgid "Switch plan"
 msgstr "プランを切り替え"
 
+msgid "Switch provider at a usage limit"
+msgstr "使用上限でプロバイダーを切り替える"
+
 msgid "Switch sign-in"
 msgstr "サインインを切り替え"
 
@@ -15710,6 +15738,9 @@ msgstr "このデバイスのホストが実行されていません"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "このディレクトリは存在しません。ターミナルスクリプトはワークスペースルートにフォールバックします。"
+
+msgid "This earlier chat is no longer available."
+msgstr "この以前のチャットはもう利用できません。"
 
 msgid "This email is no longer there."
 msgstr "このメールはもうありません。"

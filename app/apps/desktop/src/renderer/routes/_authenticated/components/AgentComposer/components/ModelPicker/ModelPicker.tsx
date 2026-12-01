@@ -29,6 +29,7 @@ import { fastOption } from "../../utils/toggleOption";
 import { EffortSliderCard } from "./components/EffortSliderCard";
 import { ModelPanel } from "./components/ModelPanel";
 import type { AgentSwitcher } from "./types";
+import { pickerPillLabel } from "./utils/pickerPillLabel";
 
 export type ModelPickerProps = {
 	configOptions: SessionConfigOption[];
@@ -111,9 +112,11 @@ export function ModelPicker({
 		model?.label ??
 		currentAgentLabel ??
 		settings[0]?.label;
-	const pillLabel = agentSwitcher?.via
-		? `${agentSwitcher.via} · ${shownLabel}`
-		: shownLabel;
+	const pillLabel = pickerPillLabel({
+		agentLabel: currentAgentLabel,
+		via: agentSwitcher?.via,
+		modelLabel: shownLabel,
+	});
 	const modelLabelHidden = Boolean(hideModelLabel && agentIcon);
 	const hiddenLabels = [
 		modelLabelHidden ? pillLabel : null,

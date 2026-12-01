@@ -844,6 +844,9 @@ msgstr "{folderLabel}은(는) git 저장소가 아니지만 저장소를 포함�
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName}, 이제 {productName}입니다!"
 
+msgid "{fromLabel} reached its usage limit, so this chat continues here."
+msgstr "{fromLabel}이(가) 사용 한도에 도달하여 이 채팅은 여기에서 계속됩니다."
+
 msgid "{hidden, plural, one {Show # more reply} other {Show # more replies}}"
 msgstr "{hidden, plural, other {답글 #개 더 보기}}"
 
@@ -1344,8 +1347,8 @@ msgstr "채널에는 관리자가 한 명 이상 있어야 합니다"
 msgid "A channel with this name already exists"
 msgstr "이 이름의 채널이 이미 있습니다"
 
-msgid "A chat can't switch to another provider partway through. Start a fresh {label} chat, or fork this conversation into one. This {currentLabel} chat stays open."
-msgstr "채팅 도중에는 다른 제공자로 전환할 수 없습니다. 새 {label} 채팅을 시작하거나 이 대화를 새 채팅으로 분기하세요. 이 {currentLabel} 채팅은 계속 열려 있습니다."
+msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
+msgstr "공급자의 사용 한도에 도달한 채팅은 지금까지의 대화를 가지고 아래의 다음 공급자에서 계속됩니다."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "클라우드 자동화에는 환경 또는 클라우드 워크스페이스가 필요합니다"
@@ -4096,6 +4099,13 @@ msgstr "GitHub로 계속하기"
 msgid "Continue with Google"
 msgstr "Google로 계속하기"
 
+#. placeholder {0}: last.label
+msgid "Continued from the {0} chat"
+msgstr "{0} 채팅에서 이어짐"
+
+msgid "Continued from the {fromLabel} chat."
+msgstr "{fromLabel} 채팅에서 이어집니다."
+
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "에이전트 세션을 계속하려면 고정된 워크스페이스가 필요합니다"
 
@@ -4251,6 +4261,9 @@ msgstr "상대 경로 복사"
 msgid "Copy Screen Sharing address"
 msgstr "화면 공유 주소 복사"
 
+msgid "Copy summary"
+msgstr "요약 복사"
+
 msgid "Copy task ID"
 msgstr "작업 ID 복사"
 
@@ -4259,6 +4272,9 @@ msgstr "터미널 ID 복사"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "워크스페이스 경로를 클립보드에 복사합니다"
+
+msgid "Copy this session as a prompt to paste into another agent"
+msgstr "이 세션을 다른 에이전트에 붙여 넣을 프롬프트로 복사"
 
 msgid "Copy Title"
 msgstr "제목 복사"
@@ -7078,9 +7094,6 @@ msgstr "{domain} 잊기"
 msgid "Fork args"
 msgstr "포크 인자"
 
-msgid "Fork conversation"
-msgstr "대화 분기"
-
 msgid "Fork into Chat"
 msgstr "채팅으로 포크"
 
@@ -7469,6 +7482,9 @@ msgstr "상세 정보 숨기기"
 
 msgid "Hide Details"
 msgstr "상세 정보 숨기기"
+
+msgid "Hide earlier messages"
+msgstr "이전 메시지 숨기기"
 
 msgid "Hide emails"
 msgstr "이메일 숨기기"
@@ -8655,6 +8671,9 @@ msgstr "대화를 불러오는 중..."
 msgid "Loading diff…"
 msgstr "차이 불러오는 중…"
 
+msgid "Loading earlier messages…"
+msgstr "이전 메시지 불러오는 중…"
+
 msgid "Loading environments…"
 msgstr "환경 불러오는 중…"
 
@@ -9313,6 +9332,12 @@ msgstr "{count}개를 그룹으로 이동"
 
 msgid "Move {defaultName}"
 msgstr "{defaultName} 이동"
+
+msgid "Move {label} down"
+msgstr "{label} 아래로 이동"
+
+msgid "Move {label} up"
+msgstr "{label} 위로 이동"
 
 msgid "Move {name} to background"
 msgstr "{name}을(를) 백그라운드로 이동"
@@ -10655,9 +10680,6 @@ msgstr "이미 작업 중인 폴더를 여세요. 나중에 더 추가할 수 �
 
 msgid "Open a multiline prompt composer for the active terminal"
 msgstr "활성 터미널의 여러 줄 프롬프트 작성기를 엽니다"
-
-msgid "Open a new {label} chat?"
-msgstr "새 {label} 채팅을 열까요?"
 
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "리뷰 상태, 검사, 코멘트를 보려면 풀 리퀘스트를 여세요."
@@ -14080,6 +14102,9 @@ msgstr "감지된 포트를 사이드바의 워크스페이스마다 칩으로 �
 msgid "Show device toolbar"
 msgstr "기기 툴바 표시"
 
+msgid "Show earlier messages"
+msgstr "이전 메시지 보기"
+
 msgid "Show emails"
 msgstr "이메일 표시"
 
@@ -14927,6 +14952,9 @@ msgstr "호스트 서비스를 다시 시작하려면 조직을 전환하거나 
 msgid "Switch plan"
 msgstr "플랜 전환"
 
+msgid "Switch provider at a usage limit"
+msgstr "사용 한도에서 공급자 전환"
+
 msgid "Switch sign-in"
 msgstr "로그인 전환"
 
@@ -15710,6 +15738,9 @@ msgstr "이 기기의 호스트가 실행되고 있지 않습니다"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "이 디렉터리가 없습니다. 터미널 스크립트는 워크스페이스 루트에서 실행됩니다."
+
+msgid "This earlier chat is no longer available."
+msgstr "이 이전 채팅은 더 이상 사용할 수 없습니다."
 
 msgid "This email is no longer there."
 msgstr "이 이메일은 더 이상 없습니다."

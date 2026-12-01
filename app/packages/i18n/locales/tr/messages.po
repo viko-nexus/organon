@@ -844,6 +844,9 @@ msgstr "{folderLabel} bir git deposu değil, ancak depolar içeriyor. Seçtiğin
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} artık {productName}!"
 
+msgid "{fromLabel} reached its usage limit, so this chat continues here."
+msgstr "{fromLabel} kullanım sınırına ulaştı, bu yüzden bu sohbet burada devam ediyor."
+
 msgid "{hidden, plural, one {Show # more reply} other {Show # more replies}}"
 msgstr "{hidden, plural, other {# yanıt daha göster}}"
 
@@ -1344,8 +1347,8 @@ msgstr "Bir kanalın en az bir yöneticisi olmalıdır"
 msgid "A channel with this name already exists"
 msgstr "Bu adda bir kanal zaten var"
 
-msgid "A chat can't switch to another provider partway through. Start a fresh {label} chat, or fork this conversation into one. This {currentLabel} chat stays open."
-msgstr "Bir sohbet konuşmanın ortasında başka bir sağlayıcıya geçemez. Yeni bir {label} sohbeti başlatın veya bu konuşmayı yeni bir sohbete ayırın. Bu {currentLabel} sohbeti açık kalır."
+msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
+msgstr "Sağlayıcısının kullanım sınırına ulaşan bir sohbet, şimdiye kadarki konuşmayla birlikte aşağıdaki bir sonraki sağlayıcıda devam eder."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Bulut otomasyonu için bir ortam veya bulut çalışma alanı gerekir"
@@ -4096,6 +4099,13 @@ msgstr "GitHub ile devam et"
 msgid "Continue with Google"
 msgstr "Google ile devam et"
 
+#. placeholder {0}: last.label
+msgid "Continued from the {0} chat"
+msgstr "{0} sohbetinin devamı"
+
+msgid "Continued from the {fromLabel} chat."
+msgstr "{fromLabel} sohbetinin devamı."
+
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Bir aracı oturumunu sürdürmek için sabitlenmiş bir çalışma alanı gerekir"
 
@@ -4251,6 +4261,9 @@ msgstr "Göreli yolu kopyala"
 msgid "Copy Screen Sharing address"
 msgstr "Ekran Paylaşma adresini kopyala"
 
+msgid "Copy summary"
+msgstr "Özeti kopyala"
+
 msgid "Copy task ID"
 msgstr "Görev kimliğini kopyala"
 
@@ -4259,6 +4272,9 @@ msgstr "Terminal kimliğini kopyala"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Çalışma alanı yolunu panoya kopyala"
+
+msgid "Copy this session as a prompt to paste into another agent"
+msgstr "Bu oturumu başka bir ajana yapıştırmak için istem olarak kopyala"
 
 msgid "Copy Title"
 msgstr "Başlığı kopyala"
@@ -7078,9 +7094,6 @@ msgstr "{domain} sitesini unut"
 msgid "Fork args"
 msgstr "Fork argümanları"
 
-msgid "Fork conversation"
-msgstr "Konuşmayı ayır"
-
 msgid "Fork into Chat"
 msgstr "Sohbete çatalla"
 
@@ -7469,6 +7482,9 @@ msgstr "Ayrıntıları gizle"
 
 msgid "Hide Details"
 msgstr "Ayrıntıları gizle"
+
+msgid "Hide earlier messages"
+msgstr "Önceki mesajları gizle"
 
 msgid "Hide emails"
 msgstr "E-postaları gizle"
@@ -8655,6 +8671,9 @@ msgstr "Konuşma yükleniyor..."
 msgid "Loading diff…"
 msgstr "Fark yükleniyor…"
 
+msgid "Loading earlier messages…"
+msgstr "Önceki mesajlar yükleniyor…"
+
 msgid "Loading environments…"
 msgstr "Ortamlar yükleniyor…"
 
@@ -9313,6 +9332,12 @@ msgstr "{count} öğeyi gruba taşı"
 
 msgid "Move {defaultName}"
 msgstr "{defaultName} öğesini taşı"
+
+msgid "Move {label} down"
+msgstr "{label} öğesini aşağı taşı"
+
+msgid "Move {label} up"
+msgstr "{label} öğesini yukarı taşı"
 
 msgid "Move {name} to background"
 msgstr "{name} öğesini arka plana taşı"
@@ -10655,9 +10680,6 @@ msgstr "Zaten üzerinde çalıştığın bir klasörü aç. Daha sonra başkalar
 
 msgid "Open a multiline prompt composer for the active terminal"
 msgstr "Etkin terminal için çok satırlı istem düzenleyicisini aç"
-
-msgid "Open a new {label} chat?"
-msgstr "Yeni bir {label} sohbeti açılsın mı?"
 
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "İnceleme durumunu, kontrolleri ve yorumları görmek için bir pull request açın."
@@ -14080,6 +14102,9 @@ msgstr "Algılanan portları, kenar çubuğunda her çalışma alanının altın
 msgid "Show device toolbar"
 msgstr "Cihaz araç çubuğunu göster"
 
+msgid "Show earlier messages"
+msgstr "Önceki mesajları göster"
+
 msgid "Show emails"
 msgstr "E-postaları göster"
 
@@ -14927,6 +14952,9 @@ msgstr "Host hizmetini yeniden başlatmak için kuruluş değiştirin veya yenid
 msgid "Switch plan"
 msgstr "Plan değiştir"
 
+msgid "Switch provider at a usage limit"
+msgstr "Kullanım sınırında sağlayıcıyı değiştir"
+
 msgid "Switch sign-in"
 msgstr "Oturumu değiştir"
 
@@ -15710,6 +15738,9 @@ msgstr "Bu cihazın host hizmeti çalışmıyor"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Bu dizin mevcut değil. Terminal betiği çalışma alanı köküne geri dönecek."
+
+msgid "This earlier chat is no longer available."
+msgstr "Bu önceki sohbet artık kullanılamıyor."
 
 msgid "This email is no longer there."
 msgstr "Bu e-posta artık yok."

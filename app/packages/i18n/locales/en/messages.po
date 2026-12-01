@@ -844,6 +844,9 @@ msgstr "{folderLabel} isn't a git repository, but it holds repositories. Each on
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} is now {productName}!"
 
+msgid "{fromLabel} reached its usage limit, so this chat continues here."
+msgstr "{fromLabel} reached its usage limit, so this chat continues here."
+
 msgid "{hidden, plural, one {Show # more reply} other {Show # more replies}}"
 msgstr "{hidden, plural, one {Show # more reply} other {Show # more replies}}"
 
@@ -1344,8 +1347,8 @@ msgstr "A channel needs at least one admin"
 msgid "A channel with this name already exists"
 msgstr "A channel with this name already exists"
 
-msgid "A chat can't switch to another provider partway through. Start a fresh {label} chat, or fork this conversation into one. This {currentLabel} chat stays open."
-msgstr "A chat can't switch to another provider partway through. Start a fresh {label} chat, or fork this conversation into one. This {currentLabel} chat stays open."
+msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
+msgstr "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "A cloud automation needs an environment or a cloud workspace"
@@ -4096,6 +4099,13 @@ msgstr "Continue with GitHub"
 msgid "Continue with Google"
 msgstr "Continue with Google"
 
+#. placeholder {0}: last.label
+msgid "Continued from the {0} chat"
+msgstr "Continued from the {0} chat"
+
+msgid "Continued from the {fromLabel} chat."
+msgstr "Continued from the {fromLabel} chat."
+
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Continuing an agent session requires a pinned workspace"
 
@@ -4251,6 +4261,9 @@ msgstr "Copy Relative Path"
 msgid "Copy Screen Sharing address"
 msgstr "Copy Screen Sharing address"
 
+msgid "Copy summary"
+msgstr "Copy summary"
+
 msgid "Copy task ID"
 msgstr "Copy task ID"
 
@@ -4259,6 +4272,9 @@ msgstr "Copy terminal ID"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Copy the workspace path to the clipboard"
+
+msgid "Copy this session as a prompt to paste into another agent"
+msgstr "Copy this session as a prompt to paste into another agent"
 
 msgid "Copy Title"
 msgstr "Copy Title"
@@ -7078,9 +7094,6 @@ msgstr "Forget {domain}"
 msgid "Fork args"
 msgstr "Fork args"
 
-msgid "Fork conversation"
-msgstr "Fork conversation"
-
 msgid "Fork into Chat"
 msgstr "Fork into Chat"
 
@@ -7469,6 +7482,9 @@ msgstr "Hide details"
 
 msgid "Hide Details"
 msgstr "Hide Details"
+
+msgid "Hide earlier messages"
+msgstr "Hide earlier messages"
 
 msgid "Hide emails"
 msgstr "Hide emails"
@@ -8655,6 +8671,9 @@ msgstr "Loading conversation..."
 msgid "Loading diff…"
 msgstr "Loading diff…"
 
+msgid "Loading earlier messages…"
+msgstr "Loading earlier messages…"
+
 msgid "Loading environments…"
 msgstr "Loading environments…"
 
@@ -9313,6 +9332,12 @@ msgstr "Move {count} to Group"
 
 msgid "Move {defaultName}"
 msgstr "Move {defaultName}"
+
+msgid "Move {label} down"
+msgstr "Move {label} down"
+
+msgid "Move {label} up"
+msgstr "Move {label} up"
 
 msgid "Move {name} to background"
 msgstr "Move {name} to background"
@@ -10655,9 +10680,6 @@ msgstr "Open a folder you already work in. You can add more later."
 
 msgid "Open a multiline prompt composer for the active terminal"
 msgstr "Open a multiline prompt composer for the active terminal"
-
-msgid "Open a new {label} chat?"
-msgstr "Open a new {label} chat?"
 
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "Open a pull request to view review status, checks, and comments."
@@ -14080,6 +14102,9 @@ msgstr "Show detected ports as a dropdown in the top bar instead of a chip under
 msgid "Show device toolbar"
 msgstr "Show device toolbar"
 
+msgid "Show earlier messages"
+msgstr "Show earlier messages"
+
 msgid "Show emails"
 msgstr "Show emails"
 
@@ -14927,6 +14952,9 @@ msgstr "Switch organization or sign in again to restart the host service."
 msgid "Switch plan"
 msgstr "Switch plan"
 
+msgid "Switch provider at a usage limit"
+msgstr "Switch provider at a usage limit"
+
 msgid "Switch sign-in"
 msgstr "Switch sign-in"
 
@@ -15710,6 +15738,9 @@ msgstr "This device's host is not running"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "This directory does not exist. The terminal script will fall back to the workspace root."
+
+msgid "This earlier chat is no longer available."
+msgstr "This earlier chat is no longer available."
 
 msgid "This email is no longer there."
 msgstr "This email is no longer there."

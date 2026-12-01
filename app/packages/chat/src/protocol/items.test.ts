@@ -10,6 +10,7 @@ import {
 	toolCallStatusSchema,
 	toolContentSchema,
 	toolKindSchema,
+	withoutHiddenText,
 } from "./items";
 
 /**
@@ -158,5 +159,16 @@ describe("subagent fields", () => {
 		expect(
 			message.kind === "user_message" ? message.from : "set",
 		).toBeUndefined();
+	});
+});
+
+describe("withoutHiddenText", () => {
+	test("drops hidden parts an agent echoed into a title", () => {
+		expect(
+			withoutHiddenText(
+				"Continued from the Claude chat. <organon-context>Continue the work...</organon-context>",
+			),
+		).toBe("Continued from the Claude chat.");
+		expect(withoutHiddenText("Fix login")).toBe("Fix login");
 	});
 });

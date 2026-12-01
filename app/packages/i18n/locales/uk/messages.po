@@ -838,6 +838,9 @@ msgstr "{folderLabel} не є git-репозиторієм, але містит�
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} тепер називається {productName}!"
 
+msgid "{fromLabel} reached its usage limit, so this chat continues here."
+msgstr "{fromLabel} досяг ліміту використання, тож цей чат продовжується тут."
+
 msgid "{hidden, plural, one {Show # more reply} other {Show # more replies}}"
 msgstr "{hidden, plural, one {Показати ще # відповідь} few {Показати ще # відповіді} many {Показати ще # відповідей} other {Показати ще # відповіді}}"
 
@@ -1338,8 +1341,8 @@ msgstr "Каналу потрібен принаймні один адмініс
 msgid "A channel with this name already exists"
 msgstr "Канал із такою назвою вже існує"
 
-msgid "A chat can't switch to another provider partway through. Start a fresh {label} chat, or fork this conversation into one. This {currentLabel} chat stays open."
-msgstr "Чат не можна перемкнути на іншого провайдера посеред розмови. Почніть новий чат {label} або створіть його як форк цієї розмови. Цей чат {currentLabel} залишиться відкритим."
+msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
+msgstr "Чат, що досяг ліміту використання свого провайдера, продовжується в наступного провайдера нижче разом із поточною розмовою."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Хмарній автоматизації потрібне середовище або хмарний робочий простір"
@@ -4090,6 +4093,13 @@ msgstr "Продовжити через GitHub"
 msgid "Continue with Google"
 msgstr "Продовжити через Google"
 
+#. placeholder {0}: last.label
+msgid "Continued from the {0} chat"
+msgstr "Продовження чату {0}"
+
+msgid "Continued from the {fromLabel} chat."
+msgstr "Продовження чату {fromLabel}."
+
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Щоб продовжити сеанс агента, потрібен закріплений робочий простір"
 
@@ -4245,6 +4255,9 @@ msgstr "Копіювати відносний шлях"
 msgid "Copy Screen Sharing address"
 msgstr "Скопіювати адресу спільного екрана"
 
+msgid "Copy summary"
+msgstr "Скопіювати підсумок"
+
 msgid "Copy task ID"
 msgstr "Копіювати ID завдання"
 
@@ -4253,6 +4266,9 @@ msgstr "Копіювати ID термінала"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Копіювати шлях до робочого простору в буфер обміну"
+
+msgid "Copy this session as a prompt to paste into another agent"
+msgstr "Скопіювати цей сеанс як промпт для іншого агента"
 
 msgid "Copy Title"
 msgstr "Копіювати заголовок"
@@ -7072,9 +7088,6 @@ msgstr "Забути {domain}"
 msgid "Fork args"
 msgstr "Аргументи форка"
 
-msgid "Fork conversation"
-msgstr "Форкнути розмову"
-
 msgid "Fork into Chat"
 msgstr "Відгалузити в чат"
 
@@ -7463,6 +7476,9 @@ msgstr "Приховати подробиці"
 
 msgid "Hide Details"
 msgstr "Приховати подробиці"
+
+msgid "Hide earlier messages"
+msgstr "Сховати попередні повідомлення"
 
 msgid "Hide emails"
 msgstr "Приховати адреси електронної пошти"
@@ -8649,6 +8665,9 @@ msgstr "Завантаження розмови..."
 msgid "Loading diff…"
 msgstr "Завантаження diff…"
 
+msgid "Loading earlier messages…"
+msgstr "Завантаження попередніх повідомлень…"
+
 msgid "Loading environments…"
 msgstr "Завантаження середовищ…"
 
@@ -9307,6 +9326,12 @@ msgstr "Перемістити {count} до групи"
 
 msgid "Move {defaultName}"
 msgstr "Перемістити {defaultName}"
+
+msgid "Move {label} down"
+msgstr "Перемістити {label} вниз"
+
+msgid "Move {label} up"
+msgstr "Перемістити {label} вгору"
 
 msgid "Move {name} to background"
 msgstr "Перевести {name} у фоновий режим"
@@ -10649,9 +10674,6 @@ msgstr "Відкрийте папку, з якою ви вже працюєте.
 
 msgid "Open a multiline prompt composer for the active terminal"
 msgstr "Відкрити багаторядковий редактор промпту для активного термінала"
-
-msgid "Open a new {label} chat?"
-msgstr "Відкрити новий чат {label}?"
 
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "Відкрийте пул-реквест, щоб побачити статус рев'ю, перевірки й коментарі."
@@ -14074,6 +14096,9 @@ msgstr "Показувати виявлені порти випадним спи
 msgid "Show device toolbar"
 msgstr "Показати панель пристрою"
 
+msgid "Show earlier messages"
+msgstr "Показати попередні повідомлення"
+
 msgid "Show emails"
 msgstr "Показати електронні адреси"
 
@@ -14921,6 +14946,9 @@ msgstr "Змініть організацію або ввійдіть знову
 msgid "Switch plan"
 msgstr "Змінити тариф"
 
+msgid "Switch provider at a usage limit"
+msgstr "Змінювати провайдера при ліміті використання"
+
 msgid "Switch sign-in"
 msgstr "Змінити вхід"
 
@@ -15704,6 +15732,9 @@ msgstr "Хост цього пристрою не запущено"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Цієї папки не існує. Скрипт термінала використає корінь робочого простору."
+
+msgid "This earlier chat is no longer available."
+msgstr "Цей попередній чат більше недоступний."
 
 msgid "This email is no longer there."
 msgstr "Цього листа більше немає."

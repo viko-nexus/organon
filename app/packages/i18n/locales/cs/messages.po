@@ -844,6 +844,9 @@ msgstr "{folderLabel} není repozitář git, ale obsahuje repozitáře. Každý,
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} je nyní {productName}!"
 
+msgid "{fromLabel} reached its usage limit, so this chat continues here."
+msgstr "{fromLabel} dosáhl limitu využití, proto tento chat pokračuje zde."
+
 msgid "{hidden, plural, one {Show # more reply} other {Show # more replies}}"
 msgstr "{hidden, plural, one {Zobrazit # další odpověď} few {Zobrazit # další odpovědi} many {Zobrazit # dalších odpovědí} other {Zobrazit # dalších odpovědí}}"
 
@@ -1344,8 +1347,8 @@ msgstr "Kanál musí mít alespoň jednoho správce"
 msgid "A channel with this name already exists"
 msgstr "Kanál s tímto názvem už existuje"
 
-msgid "A chat can't switch to another provider partway through. Start a fresh {label} chat, or fork this conversation into one. This {currentLabel} chat stays open."
-msgstr "Chat nemůže uprostřed přejít k jinému poskytovateli. Začněte nový chat {label}, nebo tuto konverzaci rozvětvete do nového chatu. Tento chat {currentLabel} zůstane otevřený."
+msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
+msgstr "Chat, který dosáhne limitu využití svého poskytovatele, pokračuje u dalšího poskytovatele níže i s dosavadní konverzací."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Cloudová automatizace potřebuje prostředí nebo cloudový pracovní prostor"
@@ -4096,6 +4099,13 @@ msgstr "Pokračovat přes GitHub"
 msgid "Continue with Google"
 msgstr "Pokračovat přes Google"
 
+#. placeholder {0}: last.label
+msgid "Continued from the {0} chat"
+msgstr "Pokračování chatu {0}"
+
+msgid "Continued from the {fromLabel} chat."
+msgstr "Pokračování chatu {fromLabel}."
+
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Pokračování v relaci agenta vyžaduje připnutý pracovní prostor"
 
@@ -4251,6 +4261,9 @@ msgstr "Kopírovat relativní cestu"
 msgid "Copy Screen Sharing address"
 msgstr "Kopírovat adresu pro sdílení obrazovky"
 
+msgid "Copy summary"
+msgstr "Kopírovat shrnutí"
+
 msgid "Copy task ID"
 msgstr "Kopírovat ID úkolu"
 
@@ -4259,6 +4272,9 @@ msgstr "Kopírovat ID terminálu"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Zkopírovat cestu k pracovnímu prostoru do schránky"
+
+msgid "Copy this session as a prompt to paste into another agent"
+msgstr "Zkopírovat tuto relaci jako prompt pro vložení do jiného agenta"
 
 msgid "Copy Title"
 msgstr "Kopírovat název"
@@ -7078,9 +7094,6 @@ msgstr "Zapomenout {domain}"
 msgid "Fork args"
 msgstr "Argumenty pro fork"
 
-msgid "Fork conversation"
-msgstr "Rozvětvit konverzaci"
-
 msgid "Fork into Chat"
 msgstr "Rozvětvit do chatu"
 
@@ -7469,6 +7482,9 @@ msgstr "Skrýt podrobnosti"
 
 msgid "Hide Details"
 msgstr "Skrýt podrobnosti"
+
+msgid "Hide earlier messages"
+msgstr "Skrýt starší zprávy"
 
 msgid "Hide emails"
 msgstr "Skrýt e-maily"
@@ -8655,6 +8671,9 @@ msgstr "Načítám konverzaci..."
 msgid "Loading diff…"
 msgstr "Načítám rozdíly…"
 
+msgid "Loading earlier messages…"
+msgstr "Načítání starších zpráv…"
+
 msgid "Loading environments…"
 msgstr "Načítání prostředí…"
 
@@ -9313,6 +9332,12 @@ msgstr "Přesunout {count} do skupiny"
 
 msgid "Move {defaultName}"
 msgstr "Přesunout {defaultName}"
+
+msgid "Move {label} down"
+msgstr "Posunout {label} dolů"
+
+msgid "Move {label} up"
+msgstr "Posunout {label} nahoru"
 
 msgid "Move {name} to background"
 msgstr "Přesunout {name} na pozadí"
@@ -10655,9 +10680,6 @@ msgstr "Otevřete složku, ve které už pracujete. Další můžete přidat poz
 
 msgid "Open a multiline prompt composer for the active terminal"
 msgstr "Otevřít víceřádkový editor promptu pro aktivní terminál"
-
-msgid "Open a new {label} chat?"
-msgstr "Otevřít nový chat {label}?"
 
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "Otevřete pull request a uvidíte stav revize, kontroly a komentáře."
@@ -14080,6 +14102,9 @@ msgstr "Zobrazovat rozpoznané porty jako rozbalovací nabídku v horní liště
 msgid "Show device toolbar"
 msgstr "Zobrazit panel zařízení"
 
+msgid "Show earlier messages"
+msgstr "Zobrazit starší zprávy"
+
 msgid "Show emails"
 msgstr "Zobrazit e-maily"
 
@@ -14927,6 +14952,9 @@ msgstr "Přepněte organizaci nebo se znovu přihlaste, aby se host service rest
 msgid "Switch plan"
 msgstr "Přepnout tarif"
 
+msgid "Switch provider at a usage limit"
+msgstr "Při limitu využití přepnout poskytovatele"
+
 msgid "Switch sign-in"
 msgstr "Přepnout přihlášení"
 
@@ -15710,6 +15738,9 @@ msgstr "Hostitel tohoto zařízení neběží"
 
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Tento adresář neexistuje. Terminálový skript se vrátí ke kořeni pracovního prostoru."
+
+msgid "This earlier chat is no longer available."
+msgstr "Tento starší chat už není k dispozici."
 
 msgid "This email is no longer there."
 msgstr "Tento e-mail už neexistuje."

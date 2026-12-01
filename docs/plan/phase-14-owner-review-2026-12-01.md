@@ -14,7 +14,7 @@ this order. Decision for item 1: [D-83](../product/decisions.md).
 | 4 | Sidebar | A collapsed project or folder hides whether an agent inside is working, waiting or done. | Fixed |
 | 5 | Files tab | Names are 12px and "modified" is a dark amber, unlike VS Code's explorer. | Fixed |
 | 5b | Sidebar | PROJECTS "Sort by" has no Name order (added to this build on 2026-12-01). | Fixed |
-| 6 | Chat | A chat that hits its usage limit stops; switch provider (Claude, Codex, 9Router, Antigravity) with a local transcript handoff, and a "copy summary" button for terminal agents. | Planned |
+| 6 | Chat | A chat that hits its usage limit stops; switch provider (Claude, Codex, 9Router, Antigravity) with a local transcript handoff, and a "copy summary" button for terminal agents. Owner decision 2026-12-01: the composer picker becomes the provider + model picker, a switch continues the same chat, the presets bar is hidden by default. | Fixed |
 | 7 | Chat | "Continue in a new chat" uses the same local handoff, then the phase 9 cache guard. | Planned |
 | 8 | Memory | Label each webview in `resources.jsonl`. | Planned |
 | 9 | Memory | Sleep hidden webviews after 10 minutes, with an "Always on" option. | Planned |
@@ -85,3 +85,50 @@ hiding a project before re-adding it (covered by `sidebarMutations.test.ts`).
 Data: the fixture project was removed and purged (6 projects, 0 deleted, as before), its folder
 rows deleted from the dev `local.db`, the unread mark cleared and the folders reopened. Three
 dev-profile localStorage keys still name the purged fixture ids.
+
+## Item 6: provider switch (2026-12-02)
+
+What changed:
+
+- The top presets bar is hidden by default. A profile that already stored the setting keeps it,
+  so the owner's own profile may need View > Toggle Scripts Bar once.
+- Picking another provider in the composer picker no longer asks to fork into a new tab. The
+  same pane moves to the new provider; its first prompt carries the local transcript handoff
+  (user and agent messages, the last 36,000 characters) as a hidden part under a short visible
+  note, and prompts still queued in the old chat follow it. A "Continued from the Claude chat"
+  bar opens the earlier conversation read-only (up to 10 earlier chats per pane).
+- The picker pill names the provider first ("Claude · Default (recommended)").
+- At a usage limit that arrives while a chat is open, the chat moves by itself to the next
+  provider in the order (Claude, Codex, 9Router, Antigravity by default), skipping providers that
+  are not set up or whose every login is at its limit; it never wraps back. Settings > Behavior
+  turns it off and reorders the providers.
+- Codex states its limit as a reply and then fails the turn with "Internal error"; the chat
+  runtime now counts that as a usage limit too. Hidden prompt parts are kept out of chat titles.
+- Continue with agent (terminal agents) gains Copy summary: the same handoff prompt, copied.
+
+Review (one round): queued prompts were lost on a switch, the automatic switch could fire twice,
+and a purged earlier chat showed nothing. All fixed.
+
+Scenarios run (dev app over CDP, real Claude and Codex logins, 2026-12-02):
+
+| Scenario | Result |
+|---|---|
+| Profile without a stored presets bar setting: the bar is hidden | Pass |
+| Picker pill reads "Claude · Default (recommended) · Xhigh" | Pass |
+| Chat with history, switch to Codex in the picker: same pane, no dialog, bar "Continued from the Claude chat", only the note is visible, Codex answers | Pass |
+| Show earlier messages lists the Claude conversation read-only | Pass |
+| Pane data survives a reload (still Codex, bar still there) | Pass |
+| Codex at its real usage limit: the chat moves by itself to 9Router with "Codex reached its usage limit, so this chat continues here." | Pass |
+| Session titles after a switch carry no hidden text | Pass |
+
+Open points:
+
+- From a 9Router chat the picker shows 9Router, not plain Claude: both are the Claude agent, and
+  the picker lists one entry per agent. Switching between them needs a picker per config.
+- In this dev setup 9Router refused the Claude default model (claude-opus-5-5); "Change model"
+  recovers. An automatic switch to 9Router starts on the default model.
+- Codex's quota reads `token_expired` on this host, so Codex is not known to be out of quota in
+  advance; the chain finds out when Codex refuses.
+- After a dev restart a closed Codex chat was once reopened as an extra tab; the cause is not
+  established (chat recovery after restart), not seen in the installed app yet.
+- Copy summary was not run end to end (it needs a terminal agent session).
