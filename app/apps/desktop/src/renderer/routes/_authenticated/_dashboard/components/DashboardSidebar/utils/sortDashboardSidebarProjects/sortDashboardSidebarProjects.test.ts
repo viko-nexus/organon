@@ -8,6 +8,7 @@ import {
 import {
 	sortDashboardSidebarProjectChildren,
 	sortDashboardSidebarProjects,
+	sortProjectsByName,
 } from "./sortDashboardSidebarProjects";
 
 const at = (iso: string) => new Date(iso).getTime();
@@ -58,12 +59,12 @@ describe("sortDashboardSidebarProjects", () => {
 				})),
 			});
 		const sorted = sortDashboardSidebarProjects(
-			[
+			sortProjectsByName([
 				named("p10", "perizinan-10"),
 				named("pb", "Perizinan-bekasi", ["w-b", "W-a"]),
 				named("p2", "perizinan-2"),
 				named("a", "alpha"),
-			],
+			]),
 			"name",
 		);
 		expect(sorted.map((p) => p.id)).toEqual(["a", "p2", "p10", "pb"]);

@@ -100,7 +100,10 @@ import {
 	revealKeyOfProject,
 	revealsCollapsed,
 } from "./utils/revealActiveWorkspace";
-import { sortDashboardSidebarProjects } from "./utils/sortDashboardSidebarProjects";
+import {
+	sortDashboardSidebarProjects,
+	sortProjectsByName,
+} from "./utils/sortDashboardSidebarProjects";
 
 const FOLDER_INDENT_PX = 12;
 
@@ -264,17 +267,22 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	}, [groups, projectOrder]);
 
 	// Projects in a tree of the folders that hold their repositories (D-16,
-	// D-40): folders by name, projects inside a folder in drag order.
+	// D-40): folders by name, projects inside a folder in drag order (or by
+	// name when sorted so).
 	const projectFolders = useProjectFolders();
 	const openFolderAsProject = useOpenFolderAsProject();
 	const folderGrouping = useMemo(
 		() =>
-			groupProjectsIntoFolders(orderedGroups, {
-				assignments: projectFolders.assignments,
-				settings: projectFolders.settings,
-				createdFolderKeys: projectFolders.createdFolderKeys,
-			}),
+			groupProjectsIntoFolders(
+				sortMode === "name" ? sortProjectsByName(orderedGroups) : orderedGroups,
+				{
+					assignments: projectFolders.assignments,
+					settings: projectFolders.settings,
+					createdFolderKeys: projectFolders.createdFolderKeys,
+				},
+			),
 		[
+			sortMode,
 			orderedGroups,
 			projectFolders.assignments,
 			projectFolders.settings,

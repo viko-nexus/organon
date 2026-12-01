@@ -115,9 +115,10 @@ export function sortDashboardSidebarProjectChildren(
 
 /**
  * Sorts each project's children for a sort mode. The project list itself
- * keeps the manual (drag) order, except in `name` mode: projects are the
- * stable landmarks people navigate by, and reshuffling them under the user
- * because an agent touched a workspace loses the map; a name never moves. `manual` returns the input untouched; the other
+ * keeps its order: projects are the stable landmarks people navigate by, and
+ * reshuffling them under the user because an agent touched a workspace loses
+ * the map. `name` mode orders the projects before they are put in folders
+ * (`sortProjectsByName`), so folders, rows and shortcuts share one order. `manual` returns the input untouched; the other
  * modes never mutate it, and a project whose children are already in order
  * keeps its identity.
  */
@@ -127,19 +128,22 @@ export function sortDashboardSidebarProjects(
 ): DashboardSidebarProject[] {
 	if (mode === "manual") return projects;
 
-	const ordered =
-		mode === "name"
-			? [...projects].sort(
-					(left, right) =>
-						byNameCollator.compare(left.name, right.name) ||
-						left.id.localeCompare(right.id),
-				)
-			: projects;
-	return ordered.map((project) => {
+	return projects.map((project) => {
 		const children = sortDashboardSidebarProjectChildren(
 			project.children,
 			mode,
 		);
 		return children === project.children ? project : { ...project, children };
 	});
+}
+
+/** Projects A-Z for the `name` sort mode; ties keep a fixed order by id. */
+export function sortProjectsByName<P extends { id: string; name: string }>(
+	projects: P[],
+): P[] {
+	return [...projects].sort(
+		(left, right) =>
+			byNameCollator.compare(left.name, right.name) ||
+			left.id.localeCompare(right.id),
+	);
 }
