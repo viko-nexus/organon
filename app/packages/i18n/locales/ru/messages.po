@@ -8235,6 +8235,9 @@ msgstr "Держать документацию актуальной"
 msgid "Keep editing"
 msgstr "Продолжить редактирование"
 
+msgid "Keep hidden pages loaded"
+msgstr "Не выгружать скрытые страницы"
+
 msgid "Keep paused"
 msgstr "Оставить на паузе"
 
@@ -10460,6 +10463,9 @@ msgstr "Выкл."
 
 msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
 msgstr "По умолчанию выключено: изображения из интернета могут сообщить отправителю, что вы открыли письмо. Их можно показать в отдельном письме."
+
+msgid "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
+msgstr "Выкл.: вкладки браузера и ссылки, открытые из Почты или Сообщений, выгружаются через 10 минут вне поля зрения и загружаются снова при показе. Сервисы Сообщений следуют своему режиму."
 
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Выключено. Докупает ГБ-часы, когда они заканчиваются."

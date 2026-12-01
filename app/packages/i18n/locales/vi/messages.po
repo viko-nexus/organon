@@ -8235,6 +8235,9 @@ msgstr "Giữ tài liệu luôn mới"
 msgid "Keep editing"
 msgstr "Tiếp tục chỉnh sửa"
 
+msgid "Keep hidden pages loaded"
+msgstr "Giữ các trang ẩn luôn tải"
+
 msgid "Keep paused"
 msgstr "Giữ tạm dừng"
 
@@ -10460,6 +10463,9 @@ msgstr "Tắt"
 
 msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
 msgstr "Mặc định tắt: hình ảnh từ internet có thể cho người gửi biết bạn đã mở thư. Bạn vẫn có thể hiện chúng cho từng thư."
+
+msgid "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
+msgstr "Tắt: các thẻ trình duyệt và liên kết mở từ Mail hoặc Tin nhắn sẽ được giải phóng sau 10 phút không hiển thị và tải lại khi hiện. Các dịch vụ Tin nhắn theo chế độ riêng."
 
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Tắt. Mua thêm GB-giờ khi sắp hết."

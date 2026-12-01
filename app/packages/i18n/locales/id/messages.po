@@ -8235,6 +8235,9 @@ msgstr "Jaga dokumentasi tetap segar"
 msgid "Keep editing"
 msgstr "Lanjutkan mengedit"
 
+msgid "Keep hidden pages loaded"
+msgstr "Biarkan halaman tersembunyi tetap dimuat"
+
 msgid "Keep paused"
 msgstr "Biarkan dijeda"
 
@@ -10460,6 +10463,9 @@ msgstr "Mati"
 
 msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
 msgstr "Mati secara bawaan: gambar dari internet bisa memberi tahu pengirim bahwa Anda membuka emailnya. Anda tetap bisa menampilkannya per email."
+
+msgid "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
+msgstr "Mati: tab browser dan tautan yang dibuka dari Mail atau Messages dilepas setelah 10 menit tidak terlihat, lalu dimuat ulang saat ditampilkan. Layanan Messages mengikuti modenya sendiri."
 
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Nonaktif. Membeli GB-jam lagi saat hampir habis."

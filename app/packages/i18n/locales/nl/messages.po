@@ -8235,6 +8235,9 @@ msgstr "Docs actueel houden"
 msgid "Keep editing"
 msgstr "Verder bewerken"
 
+msgid "Keep hidden pages loaded"
+msgstr "Verborgen pagina's geladen houden"
+
 msgid "Keep paused"
 msgstr "Gepauzeerd laten"
 
@@ -10460,6 +10463,9 @@ msgstr "Uit"
 
 msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
 msgstr "Standaard uit: afbeeldingen van internet kunnen de afzender laten weten dat je de e-mail hebt geopend. Je kunt ze per e-mail alsnog tonen."
+
+msgid "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
+msgstr "Uit: browsertabbladen en links uit Mail of Berichten worden na 10 minuten uit beeld ontladen en opnieuw geladen wanneer ze worden getoond. Berichtendiensten volgen hun eigen modus."
 
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Uit. Koopt meer GB-uren wanneer ze opraken."

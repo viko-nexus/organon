@@ -8235,6 +8235,9 @@ msgstr "Mantieni la documentazione aggiornata"
 msgid "Keep editing"
 msgstr "Continua a modificare"
 
+msgid "Keep hidden pages loaded"
+msgstr "Mantieni caricate le pagine nascoste"
+
 msgid "Keep paused"
 msgstr "Lascia in pausa"
 
@@ -10460,6 +10463,9 @@ msgstr "Off"
 
 msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
 msgstr "Disattivato per impostazione predefinita: le immagini da internet possono dire al mittente che hai aperto la sua email. Puoi comunque mostrarle per ogni email."
+
+msgid "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
+msgstr "Disattivato: le schede del browser e i link aperti da Mail o Messaggi vengono scaricati dopo 10 minuti fuori vista e ricaricati quando mostrati. I servizi di Messaggi seguono la propria modalità."
 
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Disattivata. Acquista altre GB-ore quando stanno per finire."

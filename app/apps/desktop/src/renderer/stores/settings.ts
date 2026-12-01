@@ -19,6 +19,8 @@ interface Settings {
 	usdToIdr: number | null;
 	/** Past this many context tokens a chat suggests a new chat; null is off. */
 	newChatHintTokens: number | null;
+	/** Keep hidden web pages loaded instead of unloading them after 10 minutes. */
+	keepHiddenPagesLoaded: boolean;
 }
 
 interface SettingsStore extends Settings {
@@ -38,6 +40,7 @@ export const useSettings = create<SettingsStore>()(
 			usageCurrency: "USD",
 			usdToIdr: null,
 			newChatHintTokens: 300_000,
+			keepHiddenPagesLoaded: false,
 			update: (key, value) => set({ [key]: value }),
 		}),
 		{ name: "settings" },

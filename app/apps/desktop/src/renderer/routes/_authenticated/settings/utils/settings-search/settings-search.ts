@@ -47,6 +47,7 @@ export const SETTING_ITEM_ID = {
 	BEHAVIOR_ACP_CHAT: "behavior-acp-chat",
 	BEHAVIOR_PROMPT_SUGGESTIONS: "behavior-prompt-suggestions",
 	BEHAVIOR_PROVIDER_FALLBACK: "behavior-provider-fallback",
+	BEHAVIOR_KEEP_PAGES_LOADED: "behavior-keep-pages-loaded",
 	BEHAVIOR_CHAT_RETENTION: "behavior-chat-retention",
 	BEHAVIOR_NINE_ROUTER: "behavior-nine-router",
 	BEHAVIOR_CLAUDE_INSTRUCTIONS: "behavior-claude-instructions",
@@ -782,6 +783,24 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"design",
 			"comments",
 			"pages",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_KEEP_PAGES_LOADED,
+		section: "behavior",
+		title: "Keep hidden pages loaded",
+		description:
+			"Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode.",
+		keywords: [
+			"memory",
+			"browser",
+			"tab",
+			"sleep",
+			"unload",
+			"webview",
+			"always on",
+			"link",
+			"laptop",
 		],
 	},
 	{

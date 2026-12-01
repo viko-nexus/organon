@@ -1,4 +1,5 @@
 import { cn } from "@organon/ui/utils";
+import { useSleepingHiddenPages } from "renderer/hooks/useSleepingHiddenPages";
 import {
 	type LinkSource,
 	useLinkBrowserStore,
@@ -12,6 +13,10 @@ import { LinkPage } from "../LinkPage/LinkPage";
 export function LinkTabsView({ source }: { source: LinkSource }) {
 	const { tabs, active } = useLinkBrowserStore((state) => state.tabs[source]);
 	const setTabTitle = useLinkBrowserStore((state) => state.setTabTitle);
+	const asleep = useSleepingHiddenPages(
+		tabs.map((tab) => tab.id),
+		active,
+	);
 	if (tabs.length === 0) return null;
 	return (
 		<>
@@ -23,10 +28,12 @@ export function LinkTabsView({ source }: { source: LinkSource }) {
 						tab.id !== active && "invisible pointer-events-none",
 					)}
 				>
-					<LinkPage
-						url={tab.url}
-						onTitle={(title) => setTabTitle(source, tab.id, title)}
-					/>
+					{!asleep.has(tab.id) && (
+						<LinkPage
+							url={tab.url}
+							onTitle={(title) => setTabTitle(source, tab.id, title)}
+						/>
+					)}
 				</div>
 			))}
 		</>

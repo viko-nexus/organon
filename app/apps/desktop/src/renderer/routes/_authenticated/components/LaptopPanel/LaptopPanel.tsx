@@ -1,4 +1,5 @@
 import { cn } from "@organon/ui/utils";
+import { useSleepingHiddenPages } from "renderer/hooks/useSleepingHiddenPages";
 import { ResizablePanel } from "renderer/screens/main/components/ResizablePanel";
 import {
 	LAPTOP_PANEL_WIDTH,
@@ -34,6 +35,11 @@ export function LaptopPanel({ shown }: { shown: boolean }) {
 	const setWidth = useLaptopPanelStore((state) => state.setWidth);
 	const tabs = useLaptopPanelStore((state) => state.tabs);
 	const activeId = useLaptopPanelStore((state) => state.activeId);
+	// Only browser tabs sleep: a terminal keeps its shell running.
+	const asleep = useSleepingHiddenPages(
+		tabs.filter((tab) => tab.kind === "browser").map((tab) => tab.id),
+		isOpen && shown ? activeId : null,
+	);
 	if (tabs.length === 0) return null;
 	return (
 		<div className={isOpen && shown ? "contents" : "hidden"}>
@@ -58,7 +64,7 @@ export function LaptopPanel({ shown }: { shown: boolean }) {
 									tab.id !== activeId && "invisible",
 								)}
 							>
-								<TabContent tab={tab} />
+								{!asleep.has(tab.id) && <TabContent tab={tab} />}
 							</div>
 						))}
 					</div>

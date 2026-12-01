@@ -25,6 +25,7 @@ import { AgentSessionPlacementSetting } from "./components/AgentSessionPlacement
 import { ChatRetentionSetting } from "./components/ChatRetentionSetting";
 import { ClaudeInstructionsSetting } from "./components/ClaudeInstructionsSetting";
 import { GithubStarRow } from "./components/GithubStarRow";
+import { KeepPagesLoadedSetting } from "./components/KeepPagesLoadedSetting";
 import { NineRouterSetting } from "./components/NineRouterSetting";
 import { PromptSuggestionsSetting } from "./components/PromptSuggestionsSetting";
 import { ProviderFallbackSetting } from "./components/ProviderFallbackSetting";
@@ -182,6 +183,11 @@ export function BehaviorSettings({ visibleItems }: BehaviorSettingsProps) {
 					SETTING_ITEM_ID.BEHAVIOR_PROVIDER_FALLBACK,
 					visibleItems,
 				) && <ProviderFallbackSetting />}
+
+				{isItemVisible(
+					SETTING_ITEM_ID.BEHAVIOR_KEEP_PAGES_LOADED,
+					visibleItems,
+				) && <KeepPagesLoadedSetting />}
 
 				{isItemVisible(
 					SETTING_ITEM_ID.BEHAVIOR_CHAT_RETENTION,
