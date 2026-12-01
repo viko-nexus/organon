@@ -485,7 +485,12 @@ const agentAreaSideSchema = z.enum(["left", "right"]);
 /** Which side of a workspace holds the agent area (terminals and chats). */
 export type AgentAreaSide = z.infer<typeof agentAreaSideSchema>;
 
-const sidebarProjectSortModeSchema = z.enum(["manual", "active", "created"]);
+const sidebarProjectSortModeSchema = z.enum([
+	"manual",
+	"active",
+	"created",
+	"name",
+]);
 
 export type SidebarProjectSortMode = z.infer<
 	typeof sidebarProjectSortModeSchema

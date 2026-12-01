@@ -100,7 +100,10 @@ import {
 	revealKeyOfProject,
 	revealsCollapsed,
 } from "./utils/revealActiveWorkspace";
-import { sortDashboardSidebarProjects } from "./utils/sortDashboardSidebarProjects";
+import {
+	sortDashboardSidebarProjects,
+	sortProjectsByName,
+} from "./utils/sortDashboardSidebarProjects";
 
 const FOLDER_INDENT_PX = 12;
 
@@ -264,17 +267,22 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	}, [groups, projectOrder]);
 
 	// Projects in a tree of the folders that hold their repositories (D-16,
-	// D-40): folders by name, projects inside a folder in drag order.
+	// D-40): folders by name, projects inside a folder in drag order (or by
+	// name when sorted so).
 	const projectFolders = useProjectFolders();
 	const openFolderAsProject = useOpenFolderAsProject();
 	const folderGrouping = useMemo(
 		() =>
-			groupProjectsIntoFolders(orderedGroups, {
-				assignments: projectFolders.assignments,
-				settings: projectFolders.settings,
-				createdFolderKeys: projectFolders.createdFolderKeys,
-			}),
+			groupProjectsIntoFolders(
+				sortMode === "name" ? sortProjectsByName(orderedGroups) : orderedGroups,
+				{
+					assignments: projectFolders.assignments,
+					settings: projectFolders.settings,
+					createdFolderKeys: projectFolders.createdFolderKeys,
+				},
+			),
 		[
+			sortMode,
 			orderedGroups,
 			projectFolders.assignments,
 			projectFolders.settings,
@@ -403,7 +411,8 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	// The sort modes only reorder rows inside a project, so the project list
 	// is still the manual order and stays draggable; only a filter, which
 	// hides projects outright, makes a project drop unsafe to commit.
-	const isProjectDragDisabled = isFilterActive;
+	// By name, a drag would change an order the list does not show.
+	const isProjectDragDisabled = isFilterActive || sortMode === "name";
 	// The open workspace's folders and project show open, so its row is on
 	// screen (and scrolls into view); the saved collapse state is untouched.
 	const activeProjectId = useMemo(

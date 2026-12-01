@@ -22,6 +22,7 @@ Persisted per user as `sidebarProjectSortMode` in `v2UserPreferences`
 | Manual order | drag order (`tabOrder`), untouched | `tabOrder` |
 | Last active | most recently active workspace, newest first | workspaces and folders by activity, newest first |
 | Date created | `project.createdAt`, newest first | workspace / folder `createdAt`, newest first |
+| Name | A-Z, ignoring case, numbers in natural order (`perizinan-2` before `perizinan-10`), applied before projects are put in folders; project drag is off | workspaces and folders by name, the same way |
 
 Rules shared by the non-manual modes (`utils/sortDashboardSidebarProjects`):
 

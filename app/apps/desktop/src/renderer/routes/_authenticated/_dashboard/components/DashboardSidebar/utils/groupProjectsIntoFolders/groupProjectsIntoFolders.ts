@@ -104,8 +104,10 @@ function areaOf(key: string): string {
 }
 
 const byLabel = <P>(a: ProjectFolder<P>, b: ProjectFolder<P>) =>
-	a.label.localeCompare(b.label, undefined, { sensitivity: "base" }) ||
-	a.key.localeCompare(b.key);
+	a.label.localeCompare(b.label, undefined, {
+		sensitivity: "base",
+		numeric: true,
+	}) || a.key.localeCompare(b.key);
 
 /**
  * Groups projects into a tree of the folders that hold their repositories, as

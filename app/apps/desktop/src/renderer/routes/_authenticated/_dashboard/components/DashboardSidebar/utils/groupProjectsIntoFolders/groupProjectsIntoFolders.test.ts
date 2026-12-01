@@ -299,3 +299,16 @@ describe("collapsedFoldersLeadingTo", () => {
 		expect(collapsedFoldersLeadingTo(folders, "missing")).toEqual([]);
 	});
 });
+
+test("folders sort A-Z with numbers in natural order", () => {
+	const { folders } = groupProjectsIntoFolders([
+		project("a", "/p/sprint-10/a"),
+		project("b", "/p/Sprint-2/b"),
+		project("c", "/p/alpha/c"),
+	]);
+	expect(folders.map((folder) => folder.label)).toEqual([
+		"alpha",
+		"Sprint-2",
+		"sprint-10",
+	]);
+});

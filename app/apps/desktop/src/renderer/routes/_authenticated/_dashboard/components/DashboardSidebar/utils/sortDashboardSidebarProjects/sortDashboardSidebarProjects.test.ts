@@ -8,6 +8,7 @@ import {
 import {
 	sortDashboardSidebarProjectChildren,
 	sortDashboardSidebarProjects,
+	sortProjectsByName,
 } from "./sortDashboardSidebarProjects";
 
 const at = (iso: string) => new Date(iso).getTime();
@@ -45,6 +46,29 @@ describe("sortDashboardSidebarProjects", () => {
 				}),
 			},
 		],
+	});
+
+	it("name mode sorts projects and their workspaces A-Z, ignoring case, numbers in order", () => {
+		const named = (id: string, name: string, children: string[] = []) =>
+			makeProject({
+				id,
+				name,
+				children: children.map((child) => ({
+					type: "workspace" as const,
+					workspace: makeWorkspace({ id: child, name: child }),
+				})),
+			});
+		const sorted = sortDashboardSidebarProjects(
+			sortProjectsByName([
+				named("p10", "perizinan-10"),
+				named("pb", "Perizinan-bekasi", ["w-b", "W-a"]),
+				named("p2", "perizinan-2"),
+				named("a", "alpha"),
+			]),
+			"name",
+		);
+		expect(sorted.map((p) => p.id)).toEqual(["a", "p2", "p10", "pb"]);
+		expect(childIds(sorted[3].children)).toEqual(["W-a", "w-b"]);
 	});
 
 	it("returns the input untouched in manual mode", () => {

@@ -16,7 +16,12 @@ import type {
 	SidebarProjectSortMode,
 } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
 
-const SORT_MODES: SidebarProjectSortMode[] = ["manual", "active", "created"];
+const SORT_MODES: SidebarProjectSortMode[] = [
+	"manual",
+	"name",
+	"active",
+	"created",
+];
 const HOST_FILTERS: SidebarProjectHostFilter[] = ["all", "local", "cloud"];
 
 interface DashboardSidebarProjectsSortMenuProps {
@@ -29,7 +34,7 @@ interface DashboardSidebarProjectsSortMenuProps {
 
 /**
  * Sort-mode picker in the Projects header. Sorts the workspaces inside each
- * project — the project list itself is always the manual drag order. Lives
+ * project; the project list keeps the manual drag order except by Name. Lives
  * inside the header strip, which toggles the section on click, so the trigger
  * and the (portaled, but React-bubbling) menu content both stop propagation.
  */
@@ -43,6 +48,10 @@ export function DashboardSidebarProjectsSortMenu({
 	const labels: Record<SidebarProjectSortMode, string> = {
 		manual: t({
 			message: "Manual order",
+		}),
+		name: t({
+			message: "Name",
+			context: "sort order",
 		}),
 		active: t({
 			message: "Last active",

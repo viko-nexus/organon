@@ -13,6 +13,7 @@ this order. Decision for item 1: [D-83](../product/decisions.md).
 | 3 | Mail, Messages | The address bar of a link tab is read-only: the URL cannot be copied or edited. | Fixed |
 | 4 | Sidebar | A collapsed project or folder hides whether an agent inside is working, waiting or done. | Fixed |
 | 5 | Files tab | Names are 12px and "modified" is a dark amber, unlike VS Code's explorer. | Fixed |
+| 5b | Sidebar | PROJECTS "Sort by" has no Name order (added to this build on 2026-12-01). | Fixed |
 | 6 | Chat | A chat that hits its usage limit stops; switch provider (Claude, Codex, 9Router, Antigravity) with a local transcript handoff, and a "copy summary" button for terminal agents. | Planned |
 | 7 | Chat | "Continue in a new chat" uses the same local handoff, then the phase 9 cache guard. | Planned |
 | 8 | Memory | Label each webview in `resources.jsonl`. | Planned |
@@ -40,6 +41,11 @@ this order. Decision for item 1: [D-83](../product/decisions.md).
    [extensions/git/package.json](https://github.com/microsoft/vscode/blob/402dec23e446728dc448fb49ed93c542a4b4edae/extensions/git/package.json),
    Dark+ and Light+, switched by the app theme. VS Code's "added" is `#81b88b` on dark, not
    `#73C991` (that is untracked and renamed); the source value was used. Files tab text is 13px.
+
+5b. Sort by gains Name: projects A-Z ignoring case with numbers in natural order
+   (`perizinan-2` before `perizinan-10`), workspaces inside them the same way; folders sort A-Z
+   with natural numbers in every mode, sub-folders before projects as before. Dragging a project
+   is off while sorted by name.
 
 Review (one round, independent reviewer) found one real problem: the reveal effect re-ran on
 every render, re-scrolling and undoing collapses during the flash. Fixed; status dots also gave
@@ -69,6 +75,7 @@ The six worktrees under `~/.organon/worktrees` on 2026-12-01, none deleted (the 
 | 2 | Refresh button shows the new project; collapse its folders, then highlight: folders open, row ringed and on screen, ring gone after 3 s | Pass |
 | 3 | Mail link tab: idle shows "Example Domain \| example.com"; click selects the whole URL (0..20); typed URL + Enter loads example.org; typed text + Esc keeps example.org | Pass |
 | 4 | Workspace marked unread: collapsed project shows `review`; expanded shows none; collapsed folder shows `review` | Pass |
+| 5b | Sort by → Name: doa-sas lists perizinan-demo before siprodev-demo; back to Manual order restores the original order | Pass |
 | 5 | Files tab rows: modified `#e2c08d`, untracked `#73c991`, ignored `#8c8c8c`, 13px; with the light class `#895503`, `#007100`, `#8e8e90` | Pass |
 
 Not run: the native folder dialog (macOS UI scripting is not allowed here), so the toast text of
