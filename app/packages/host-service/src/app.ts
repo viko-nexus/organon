@@ -101,6 +101,8 @@ export interface CreateAppOptions {
 		organizationId: string;
 		dbPath: string;
 		cloudApiUrl: string;
+		/** Test-only: where Octokit reaches GitHub's API; GitHub's own when unset. */
+		githubApiUrl?: string;
 		migrationsFolder: string;
 		/**
 		 * Origins the renderer may call from. A sandbox answers `*`: its URL
@@ -182,7 +184,8 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 					cause: { kind: "NO_GITHUB_TOKEN" },
 				});
 			}
-			return new Octokit({ auth: token });
+			const baseUrl = options.config.githubApiUrl;
+			return new Octokit({ auth: token, ...(baseUrl ? { baseUrl } : {}) });
 		});
 	const execGh: ExecGh = options.execGh ?? defaultExecGh;
 

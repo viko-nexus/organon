@@ -12,7 +12,7 @@ set -uo pipefail
 S=$(mkdir -p "$1" && cd "$1" && pwd -P)
 R=$(cd "$(dirname "$0")/.." && pwd)
 BIN=${BIN:-$R/target/debug/organon-next-host}
-for port in 48941 48942; do
+for port in 48941 48942 48943; do
   # A host left from an earlier run would answer for the new one, on a deleted database.
   if lsof -ti tcp:$port -sTCP:LISTEN > /dev/null; then
     echo "port $port is in use: stop the host listening there first"; exit 1
@@ -21,6 +21,11 @@ done
 "$R/scripts/prepare-recording.sh" "$S" > "$S/recording.env" || exit 1
 source "$S/recording.env"
 export ORGANIZATION_ID=face9a1a-5559-491f-92bf-21e41cc4a5d5 ORGANON_NEXT_UPSTREAM=http://127.0.0.1:48941
+# Both hosts call a fake GitHub API (Octokit's address is test-only configurable) with the
+# fixture token, which comes before any stored credential.
+python3 -I "$R/scripts/fake-github-api.py" 48943 "$R/cases/github-api.json" > "$S/fake-github.log" 2>&1 &
+FAKE=$!
+export ORGANON_GITHUB_API_URL=http://127.0.0.1:48943 GH_TOKEN=fixture-token
 # Both hosts write git's askpass scripts to the temporary folder: keep them in the scratch one.
 mkdir -p "$S/tmp"; export TMPDIR=$S/tmp
 # A project's first commit runs git with each host's own environment, not the login shell's:
@@ -34,7 +39,8 @@ ORIGINAL=$!
 HOME=$S/home ORGANON_HOME_DIR=$S/home/.organon HOST_MANIFEST_DIR=$S/home/.organon/host \
   ORGANON_NEXT_HOST_PORT=48942 DESKTOP_VITE_PORT=5999 "$BIN" serve > "$S/front-door.log" 2>&1 &
 DOOR=$!
-[ -n "${KEEP:-}" ] || trap 'kill $ORIGINAL $DOOR 2> /dev/null' EXIT
+# The original starts a pty daemon that outlives it; this one's socket is in the scratch folder.
+[ -n "${KEEP:-}" ] || trap 'kill $ORIGINAL $DOOR $FAKE 2> /dev/null; wait $ORIGINAL 2> /dev/null; pkill -f "pty-daemon.js --socket=$S/tmp/"' EXIT
 for _ in $(seq 1 120); do curl -s -o /dev/null http://127.0.0.1:48941/ && break; sleep 0.5; done
 for _ in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:48942/ && break; sleep 0.5; done
 if ! kill -0 $ORIGINAL 2> /dev/null || ! kill -0 $DOOR 2> /dev/null; then

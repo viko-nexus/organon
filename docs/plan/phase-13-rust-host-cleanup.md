@@ -136,8 +136,10 @@ calendar time. The estimate is redone after wave 3 with its real duration.
   2026-12-01 in [#178](https://github.com/viko-nexus/organon/pull/178). The survey of the rest
   (2026-12-01, [host-port-plan.md](../app-rs/host-port-plan.md#wave-5-survey-2026-12-01)): 24
   procedures nothing calls are not ported (D-82), nor `searchRemoteBranches`, which only cloud
-  workspaces call. Next: the five Octokit reads, tested against a fake GitHub API that both hosts
-  reach through a test-only `ORGANON_GITHUB_API_URL` (the owner agreed on 2026-12-01).
+  workspaces call. 5-4a, the fake GitHub API both hosts reach through a test-only
+  `ORGANON_GITHUB_API_URL` (the owner agreed on 2026-12-01) and `github.getWorkItem`, done
+  2026-12-01 (pull request link added at merge). Next: `getRepoContributors`,
+  `getPullRequestRowDetails`, `searchGitHubIssues`, then `searchPullRequests`.
 
 ## Risks
 

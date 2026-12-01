@@ -15,6 +15,7 @@ mod git;
 mod git_branch;
 mod git_remote;
 mod git_write;
+mod github;
 mod input;
 mod issues;
 mod project;
@@ -70,6 +71,8 @@ pub struct Ctx {
     pub tmpdir: Option<String>,
     /// The way to the original's event bus and git status cache; set by the front door.
     pub bridge: Option<crate::bridge::Bridge>,
+    /// Where Octokit reaches GitHub's API: `ORGANON_GITHUB_API_URL` (test-only), else GitHub's.
+    pub github_api_url: String,
 }
 
 impl Ctx {
@@ -101,6 +104,9 @@ impl Ctx {
             paths_not_unicode: false,
             tmpdir: Some(tmpdir(&get)),
             bridge: None,
+            github_api_url: get("ORGANON_GITHUB_API_URL")
+                .filter(|v| !v.is_empty())
+                .unwrap_or_else(|| "https://api.github.com".into()),
         }
     }
 
@@ -716,6 +722,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, _, _| Box::pin(settings::branch_prefix_get(ctx)),
+        }),
+        "github.getWorkItem" => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(github::get_work_item(ctx, call)),
         }),
         "settings.branchPrefix.gitInfo" => Some(Procedure {
             protected: true,
