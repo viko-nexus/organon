@@ -73,7 +73,6 @@ interface V2WorkspaceCreateDefaultsState {
 	>;
 	baseBranchesByProjectId: Record<string, V2WorkspaceCreateBaseBranchDefault>;
 	lastHostId: string | null;
-	checkout: "worktree" | "local";
 	/** Keyed by project id, `NO_PROJECT_KEY` for none. Capped at `MAX_CLOUD_CHOICES`. */
 	cloudChoices: Record<string, CloudCreateChoice>;
 	/** User closed the sample-prompt suggestions on the create surface. */
@@ -91,7 +90,6 @@ interface V2WorkspaceCreateDefaultsState {
 	) => void;
 	clearBaseBranchDefault: (projectId: string) => void;
 	setLastHostId: (hostId: string | null) => void;
-	setCheckout: (checkout: "worktree" | "local") => void;
 	setCloudChoice: (
 		key: string,
 		patch: Partial<Omit<CloudCreateChoice, "usedAt">>,
@@ -108,7 +106,6 @@ export const useV2WorkspaceCreateDefaultsStore =
 					lastProjectChoice: {},
 					baseBranchesByProjectId: {},
 					lastHostId: null,
-					checkout: "worktree",
 					cloudChoices: {},
 					samplePromptsDismissed: false,
 
@@ -142,8 +139,6 @@ export const useV2WorkspaceCreateDefaultsStore =
 						}),
 
 					setLastHostId: (hostId) => set({ lastHostId: hostId }),
-
-					setCheckout: (checkout) => set({ checkout }),
 
 					setCloudChoice: (key, patch) =>
 						set((state) => ({
@@ -186,7 +181,6 @@ export const useV2WorkspaceCreateDefaultsStore =
 												device: { kind: "project", projectId: lastProjectId },
 											}
 										: {},
-								checkout: "worktree",
 								cloudChoices: {},
 							};
 						}

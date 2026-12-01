@@ -3,7 +3,6 @@ import type {
 	PromptInputAttachment,
 } from "@organon/chat-ui/PromptInput";
 import { create } from "zustand";
-import { useV2WorkspaceCreateDefaultsStore } from "./v2-workspace-create-defaults";
 
 export type LinkedIssue = {
 	slug: string;
@@ -66,7 +65,8 @@ function buildInitialDraft(): NewWorkspaceDraft {
 		selectedProjectId: null,
 		selectedProjectRepository: null,
 		isSession: false,
-		checkout: useV2WorkspaceCreateDefaultsStore.getState().checkout,
+		// Worktree is a per-draft choice; every new draft uses the project folder.
+		checkout: "local",
 		promptDraft: [],
 		baseBranch: null,
 		baseBranchSource: null,
@@ -107,7 +107,6 @@ export const useNewWorkspaceDraftStore = create<NewWorkspaceDraftState>(
 		resetDraft: () =>
 			set((state) => ({
 				...buildInitialDraft(),
-				checkout: state.checkout,
 				resetKey: state.resetKey + 1,
 			})),
 	}),

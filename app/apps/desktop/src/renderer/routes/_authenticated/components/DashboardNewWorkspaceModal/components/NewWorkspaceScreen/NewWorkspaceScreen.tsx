@@ -194,9 +194,6 @@ export function NewWorkspaceScreen({
 	const setLastProjectChoice = useV2WorkspaceCreateDefaultsStore(
 		(state) => state.setLastProjectChoice,
 	);
-	const setCheckoutDefault = useV2WorkspaceCreateDefaultsStore(
-		(state) => state.setCheckout,
-	);
 	const cloudChoices = useV2WorkspaceCreateDefaultsStore(
 		(state) => state.cloudChoices,
 	);
@@ -1140,10 +1137,7 @@ export function NewWorkspaceScreen({
 				<>
 					<CheckoutPickerPill
 						checkout={draft.checkout}
-						onSelectCheckout={(checkout) => {
-							setCheckoutDefault(checkout);
-							updateDraft({ checkout });
-						}}
+						onSelectCheckout={(checkout) => updateDraft({ checkout })}
 					/>
 					{draft.checkout === "worktree" && (
 						<CompareBaseBranchPicker
