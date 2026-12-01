@@ -529,7 +529,7 @@ export const v2UserPreferencesSchema = z.object({
 	changesFileListWidth: z.number().optional(),
 	changesFileListOpen: z.boolean().default(true),
 	deleteLocalBranch: z.boolean().default(false),
-	showPresetsBar: z.boolean().default(true),
+	showPresetsBar: z.boolean().default(false),
 	// A greyed-out next prompt in the chat composer, made by the chat's own
 	// agent with its small model after each reply (D-71).
 	chatPromptSuggestions: z.boolean().default(true),
@@ -577,7 +577,7 @@ export const DEFAULT_V2_USER_PREFERENCES: V2UserPreferencesRow = {
 	agentAreaSide: "left",
 	changesFileListOpen: true,
 	deleteLocalBranch: false,
-	showPresetsBar: true,
+	showPresetsBar: false,
 	chatPromptSuggestions: true,
 	changesViewMode: "folders",
 	sidebarProjectSortMode: "manual",

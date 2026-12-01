@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, test } from "bun:test";
 import type { WorkspaceState } from "@organon/panes";
 import { SESSIONS_TAG_SCOPE } from "@organon/shared/workspace-tags";
 import {
@@ -624,4 +624,14 @@ describe("dashboardSidebarSectionSchema (Sessions scope)", () => {
 			}),
 		).toThrow();
 	});
+});
+
+test("the presets bar is hidden by default; a stored choice still wins", () => {
+	expect(DEFAULT_V2_USER_PREFERENCES.showPresetsBar).toBe(false);
+	const { showPresetsBar: _omit, ...withoutBar } = DEFAULT_V2_USER_PREFERENCES;
+	expect(v2UserPreferencesSchema.parse(withoutBar).showPresetsBar).toBe(false);
+	expect(
+		v2UserPreferencesSchema.parse({ ...withoutBar, showPresetsBar: true })
+			.showPresetsBar,
+	).toBe(true);
 });
