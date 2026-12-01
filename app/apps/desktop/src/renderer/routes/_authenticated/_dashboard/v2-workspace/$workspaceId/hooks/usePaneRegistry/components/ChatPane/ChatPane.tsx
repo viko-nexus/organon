@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import type { RendererContext } from "@organon/panes";
 import { useCallback, useMemo, useRef } from "react";
 import { LinkHoverHint } from "renderer/lib/clickPolicy";
@@ -15,6 +16,7 @@ import { openChatHistory } from "../../utils/chatHistoryOpen";
 import { forkedChatPaneData } from "../../utils/forkedChatPaneData";
 import type { OpenDiff } from "../ChatSession/providers/ChatPaneActionsProvider";
 import { AcpChatPane } from "./components/AcpChatPane";
+import { EarlierChats } from "./components/AcpChatPane/components/EarlierChats";
 import { AgentChatPane } from "./components/AgentChatPane";
 import { useOpenChatLink } from "./hooks/useOpenChatLink";
 import { useOpenChatPage } from "./hooks/useOpenChatPage";
@@ -24,6 +26,7 @@ import {
 } from "./utils/pendingChatPrompts";
 import { restartedChatPaneData } from "./utils/restartedChatPaneData";
 import { sessionInfoPaneData } from "./utils/sessionInfoPaneData";
+import { switchedChatPaneData } from "./utils/switchedChatPaneData";
 
 export function ChatPane({
 	ctx,
@@ -38,6 +41,7 @@ export function ChatPane({
 	onOpenFile: OpenFile;
 	onRevealPath: (path: string, options?: { isDirectory?: boolean }) => void;
 }) {
+	const { t } = useLingui();
 	const data = ctx.pane.data as ChatPaneData;
 	const openPage = useOpenChatPage(ctx.store);
 	const { hint, showHint } = useLinkClickHint();
@@ -134,127 +138,137 @@ export function ChatPane({
 		);
 	}
 
+	const acpPane = (
+		<AcpChatPane
+			key={`${data.draftId ?? data.terminalId}:${data.agent?.id}`}
+			agent={data.agent}
+			awaitingMove={data.awaitingMove}
+			onMoveArrived={() => {
+				const { awaitingMove: _arrived, ...rest } = latest.current;
+				latest.current = rest;
+				ctx.actions.updateData(rest);
+			}}
+			draftId={data.draftId}
+			isActive={ctx.isActive}
+			onPendingPromptsSent={clearPendingPrompts}
+			onLaunchPromptDelivered={clearLaunchPrompt}
+			onQueuePrompt={(content) => {
+				latest.current = {
+					...latest.current,
+					queuedPrompts: [...(latest.current.queuedPrompts ?? []), content],
+				};
+				ctx.actions.updateData(latest.current);
+			}}
+			onRestoreQueuedPrompts={(prompts) => {
+				latest.current = prependChatPrompts(latest.current, prompts);
+				ctx.actions.updateData(latest.current);
+			}}
+			pendingPrompts={pendingPrompts}
+			launchPrompt={data.launchPrompt}
+			modelId={data.chatModelId}
+			effortId={data.chatEffortId}
+			modeId={data.chatModeId}
+			onSessionInfo={(info) => {
+				const next = sessionInfoPaneData(latest.current, info);
+				if (!next) return;
+				latest.current = next;
+				ctx.actions.updateData(next);
+			}}
+			onSwitchAgent={(target) => {
+				const fromLabel = target.fromLabel ?? data.agent?.id ?? "Agent";
+				ctx.actions.setTitle(target.label);
+				ctx.actions.updateData(
+					switchedChatPaneData(latest.current, {
+						...target,
+						fromLabel,
+						note: t({ message: `Continued from the ${fromLabel} chat.` }),
+					}),
+				);
+			}}
+			onOpenAgentChat={({
+				presetId,
+				configId,
+				label,
+				model,
+				modeId,
+				handoffPrompt,
+			}) =>
+				ctx.store.getState().addTab({
+					panes: [
+						{
+							kind: "chat-v3",
+							titleOverride: label,
+							data: {
+								terminalId: crypto.randomUUID(),
+								sessionId: null,
+								agent: { id: presetId, ...(configId ? { configId } : {}) },
+								...(model ? { chatModelId: model.id } : {}),
+								...(modeId ? { chatModeId: modeId } : {}),
+								...(handoffPrompt ? { pendingPrompt: handoffPrompt } : {}),
+							} satisfies ChatPaneData,
+						},
+					],
+				})
+			}
+			onOpenForkedChat={(fork) => {
+				ctx.store.getState().addTab({
+					panes: [
+						{
+							kind: "chat-v3",
+							...(ctx.pane.titleOverride
+								? { titleOverride: ctx.pane.titleOverride }
+								: {}),
+							data: forkedChatPaneData(latest.current, fork),
+						},
+					],
+				});
+			}}
+			onRewound={(prompt) => {
+				const { agent, chatModelId, chatEffortId, chatModeId } = latest.current;
+				ctx.actions.updateData(
+					restartedChatPaneData(latest.current, {
+						...(agent ? { agent: freshChatAgent(agent) } : {}),
+						...(chatModelId ? { chatModelId } : {}),
+						...(chatEffortId ? { chatEffortId } : {}),
+						...(chatModeId ? { chatModeId } : {}),
+						pendingPrompt: prompt,
+					}),
+				);
+			}}
+			onModeChange={(chatModeId) => {
+				latest.current = { ...latest.current, chatModeId };
+				ctx.actions.updateData(latest.current);
+			}}
+			onSessionCreated={(sessionId, pendingPrompt) =>
+				ctx.actions.updateData({
+					...latest.current,
+					sessionId,
+					...(pendingPrompt ? { pendingPrompt } : {}),
+				})
+			}
+			onOpenDiff={openDiff}
+			onOpenFile={onOpenFile}
+			onOpenPage={openPage}
+			onOpenLink={openLink}
+			getOpenFilePaths={getOpenFilePaths}
+			onOpenHistory={onOpenHistory}
+			onNewChat={agentId ? onNewChat : undefined}
+			sessionId={data.sessionId}
+			terminalId={data.terminalId}
+			workspaceId={workspaceId}
+		/>
+	);
+	const earlierChats = data.earlierChats ?? [];
 	return (
 		<>
-			<AcpChatPane
-				key={`${data.draftId ?? data.terminalId}:${data.agent?.id}`}
-				agent={data.agent}
-				awaitingMove={data.awaitingMove}
-				onMoveArrived={() => {
-					const { awaitingMove: _arrived, ...rest } = latest.current;
-					latest.current = rest;
-					ctx.actions.updateData(rest);
-				}}
-				draftId={data.draftId}
-				isActive={ctx.isActive}
-				onPendingPromptsSent={clearPendingPrompts}
-				onLaunchPromptDelivered={clearLaunchPrompt}
-				onQueuePrompt={(content) => {
-					latest.current = {
-						...latest.current,
-						queuedPrompts: [...(latest.current.queuedPrompts ?? []), content],
-					};
-					ctx.actions.updateData(latest.current);
-				}}
-				onRestoreQueuedPrompts={(prompts) => {
-					latest.current = prependChatPrompts(latest.current, prompts);
-					ctx.actions.updateData(latest.current);
-				}}
-				pendingPrompts={pendingPrompts}
-				launchPrompt={data.launchPrompt}
-				modelId={data.chatModelId}
-				effortId={data.chatEffortId}
-				modeId={data.chatModeId}
-				onSessionInfo={(info) => {
-					const next = sessionInfoPaneData(latest.current, info);
-					if (!next) return;
-					latest.current = next;
-					ctx.actions.updateData(next);
-				}}
-				onSwitchAgent={({ presetId, label, model, modeId, handoffPrompt }) => {
-					ctx.actions.setTitle(label);
-					ctx.actions.updateData(
-						restartedChatPaneData(data, {
-							agent: { id: presetId },
-							...(model ? { chatModelId: model.id } : {}),
-							...(modeId ? { chatModeId: modeId } : {}),
-							...(handoffPrompt ? { pendingPrompt: handoffPrompt } : {}),
-						}),
-					);
-				}}
-				onOpenAgentChat={({
-					presetId,
-					configId,
-					label,
-					model,
-					modeId,
-					handoffPrompt,
-				}) =>
-					ctx.store.getState().addTab({
-						panes: [
-							{
-								kind: "chat-v3",
-								titleOverride: label,
-								data: {
-									terminalId: crypto.randomUUID(),
-									sessionId: null,
-									agent: { id: presetId, ...(configId ? { configId } : {}) },
-									...(model ? { chatModelId: model.id } : {}),
-									...(modeId ? { chatModeId: modeId } : {}),
-									...(handoffPrompt ? { pendingPrompt: handoffPrompt } : {}),
-								} satisfies ChatPaneData,
-							},
-						],
-					})
-				}
-				onOpenForkedChat={(fork) => {
-					ctx.store.getState().addTab({
-						panes: [
-							{
-								kind: "chat-v3",
-								...(ctx.pane.titleOverride
-									? { titleOverride: ctx.pane.titleOverride }
-									: {}),
-								data: forkedChatPaneData(latest.current, fork),
-							},
-						],
-					});
-				}}
-				onRewound={(prompt) => {
-					const { agent, chatModelId, chatEffortId, chatModeId } =
-						latest.current;
-					ctx.actions.updateData(
-						restartedChatPaneData(latest.current, {
-							...(agent ? { agent: freshChatAgent(agent) } : {}),
-							...(chatModelId ? { chatModelId } : {}),
-							...(chatEffortId ? { chatEffortId } : {}),
-							...(chatModeId ? { chatModeId } : {}),
-							pendingPrompt: prompt,
-						}),
-					);
-				}}
-				onModeChange={(chatModeId) => {
-					latest.current = { ...latest.current, chatModeId };
-					ctx.actions.updateData(latest.current);
-				}}
-				onSessionCreated={(sessionId, pendingPrompt) =>
-					ctx.actions.updateData({
-						...latest.current,
-						sessionId,
-						...(pendingPrompt ? { pendingPrompt } : {}),
-					})
-				}
-				onOpenDiff={openDiff}
-				onOpenFile={onOpenFile}
-				onOpenPage={openPage}
-				onOpenLink={openLink}
-				getOpenFilePaths={getOpenFilePaths}
-				onOpenHistory={onOpenHistory}
-				onNewChat={agentId ? onNewChat : undefined}
-				sessionId={data.sessionId}
-				terminalId={data.terminalId}
-				workspaceId={workspaceId}
-			/>
+			{earlierChats.length > 0 ? (
+				<div className="flex h-full min-h-0 flex-col">
+					<EarlierChats chats={earlierChats} />
+					<div className="min-h-0 flex-1">{acpPane}</div>
+				</div>
+			) : (
+				acpPane
+			)}
 			<LinkHoverHint hoverLabel={null} hoverPosition={null} clickHint={hint} />
 		</>
 	);

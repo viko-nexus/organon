@@ -8,7 +8,6 @@ import {
 	buildChatRewindPrompt,
 	buildChatSessionHandoffPrompt,
 } from "@organon/shared/session-handoff";
-import { alert } from "@organon/ui/atoms/Alert";
 import { toast } from "@organon/ui/sonner";
 import { useWorkspaceClient } from "@organon/workspace-client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -79,6 +78,8 @@ export interface AgentSwitchTarget {
 	model: { id: string; label: string } | null;
 	modeId: string | undefined;
 	handoffPrompt: string | null;
+	/** The provider the pane leaves, named on the new chat's first message. */
+	fromLabel?: string;
 }
 
 export function AcpChatPane({
@@ -477,31 +478,8 @@ export function AcpChatPane({
 								sourceAgentLabel: currentLabel,
 							})
 						: null,
+					fromLabel: currentLabel,
 				};
-				const { handoffPrompt } = target;
-				if (handoffPrompt && onOpenAgentChat) {
-					alert({
-						title: t({ message: `Open a new ${label} chat?` }),
-						description: t({
-							message: `A chat can't switch to another provider partway through. Start a fresh ${label} chat, or fork this conversation into one. This ${currentLabel} chat stays open.`,
-						}),
-						actions: [
-							{
-								label: t({ message: "Fork conversation" }),
-								variant: "default",
-								onClick: () => onOpenAgentChat(target),
-							},
-							{
-								label: t({ message: "Start fresh" }),
-								variant: "outline",
-								onClick: () =>
-									onOpenAgentChat({ ...target, handoffPrompt: null }),
-							},
-							{ label: t({ message: "Cancel" }), variant: "ghost" },
-						],
-					});
-					return;
-				}
 				if (sessionId) {
 					try {
 						await wiring.transport.closeSession({ sessionId });
@@ -523,7 +501,6 @@ export function AcpChatPane({
 		presetLabel,
 		viaConfig,
 		onSwitchAgent,
-		onOpenAgentChat,
 		sessionId,
 		t,
 		wiring.transport,
