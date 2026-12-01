@@ -844,6 +844,9 @@ msgstr "{folderLabel} is geen git-repository, maar bevat wel repositories. Elke 
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} is nu {productName}!"
 
+msgid "{fromLabel} reached its usage limit, so this chat continues here."
+msgstr "{fromLabel} heeft zijn gebruikslimiet bereikt, dus deze chat gaat hier verder."
+
 msgid "{hidden, plural, one {Show # more reply} other {Show # more replies}}"
 msgstr "{hidden, plural, one {Nog # reactie tonen} other {Nog # reacties tonen}}"
 
@@ -1344,8 +1347,8 @@ msgstr "Een kanaal heeft minstens één beheerder nodig"
 msgid "A channel with this name already exists"
 msgstr "Er bestaat al een kanaal met deze naam"
 
-msgid "A chat can't switch to another provider partway through. Start a fresh {label} chat, or fork this conversation into one. This {currentLabel} chat stays open."
-msgstr "Een chat kan niet halverwege naar een andere provider overstappen. Start een nieuwe {label}-chat of splits dit gesprek af naar een nieuwe chat. Deze {currentLabel}-chat blijft open."
+msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
+msgstr "Een chat die de gebruikslimiet van zijn provider bereikt, gaat met het gesprek tot nu toe verder bij de volgende provider hieronder."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Een cloudautomatisering heeft een omgeving of een cloudwerkruimte nodig"
@@ -4096,6 +4099,13 @@ msgstr "Doorgaan met GitHub"
 msgid "Continue with Google"
 msgstr "Doorgaan met Google"
 
+#. placeholder {0}: last.label
+msgid "Continued from the {0} chat"
+msgstr "Vervolg van de {0}-chat"
+
+msgid "Continued from the {fromLabel} chat."
+msgstr "Vervolg van de {fromLabel}-chat."
+
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Een agentsessie voortzetten vereist een vastgezette workspace"
 
@@ -4251,6 +4261,9 @@ msgstr "Relatief pad kopiëren"
 msgid "Copy Screen Sharing address"
 msgstr "Adres voor scherm delen kopiëren"
 
+msgid "Copy summary"
+msgstr "Samenvatting kopiëren"
+
 msgid "Copy task ID"
 msgstr "Taak-ID kopiëren"
 
@@ -4259,6 +4272,9 @@ msgstr "Terminal-ID kopiëren"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Het pad van de werkruimte naar het klembord kopiëren"
+
+msgid "Copy this session as a prompt to paste into another agent"
+msgstr "Deze sessie kopiëren als prompt om in een andere agent te plakken"
 
 msgid "Copy Title"
 msgstr "Titel kopiëren"
@@ -7078,9 +7094,6 @@ msgstr "{domain} vergeten"
 msgid "Fork args"
 msgstr "Fork-argumenten"
 
-msgid "Fork conversation"
-msgstr "Gesprek afsplitsen"
-
 msgid "Fork into Chat"
 msgstr "Afsplitsen naar chat"
 
@@ -7469,6 +7482,9 @@ msgstr "Details verbergen"
 
 msgid "Hide Details"
 msgstr "Details verbergen"
+
+msgid "Hide earlier messages"
+msgstr "Eerdere berichten verbergen"
 
 msgid "Hide emails"
 msgstr "E-mails verbergen"
@@ -8655,6 +8671,9 @@ msgstr "Gesprek laden..."
 msgid "Loading diff…"
 msgstr "Diff laden…"
 
+msgid "Loading earlier messages…"
+msgstr "Eerdere berichten laden…"
+
 msgid "Loading environments…"
 msgstr "Omgevingen laden…"
 
@@ -9313,6 +9332,12 @@ msgstr "{count} naar groep verplaatsen"
 
 msgid "Move {defaultName}"
 msgstr "{defaultName} verplaatsen"
+
+msgid "Move {label} down"
+msgstr "{label} omlaag"
+
+msgid "Move {label} up"
+msgstr "{label} omhoog"
 
 msgid "Move {name} to background"
 msgstr "{name} naar de achtergrond verplaatsen"
@@ -10655,9 +10680,6 @@ msgstr "Open een map waarin je al werkt. Je kunt er later meer toevoegen."
 
 msgid "Open a multiline prompt composer for the active terminal"
 msgstr "Een prompt-editor met meerdere regels openen voor de actieve terminal"
-
-msgid "Open a new {label} chat?"
-msgstr "Nieuwe {label}-chat openen?"
 
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "Open een pull request om reviewstatus, checks en opmerkingen te zien."
@@ -14080,6 +14102,9 @@ msgstr "Toon gedetecteerde poorten als dropdown in de bovenbalk in plaats van al
 msgid "Show device toolbar"
 msgstr "Apparaatbalk tonen"
 
+msgid "Show earlier messages"
+msgstr "Eerdere berichten tonen"
+
 msgid "Show emails"
 msgstr "E-mails tonen"
 
@@ -14926,6 +14951,9 @@ msgstr "Wissel van organisatie of log opnieuw in om de hostservice te herstarten
 
 msgid "Switch plan"
 msgstr "Abonnement wisselen"
+
+msgid "Switch provider at a usage limit"
+msgstr "Wissel van provider bij een gebruikslimiet"
 
 msgid "Switch sign-in"
 msgstr "Login wisselen"

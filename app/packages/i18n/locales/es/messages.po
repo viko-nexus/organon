@@ -844,6 +844,9 @@ msgstr "{folderLabel} no es un repositorio git, pero contiene repositorios. Cada
 msgid "{formerName} is now {productName}!"
 msgstr "¡{formerName} ahora es {productName}!"
 
+msgid "{fromLabel} reached its usage limit, so this chat continues here."
+msgstr "{fromLabel} alcanzó su límite de uso, así que este chat continúa aquí."
+
 msgid "{hidden, plural, one {Show # more reply} other {Show # more replies}}"
 msgstr "{hidden, plural, one {Mostrar # respuesta más} other {Mostrar # respuestas más}}"
 
@@ -1344,8 +1347,8 @@ msgstr "Un canal necesita al menos un administrador"
 msgid "A channel with this name already exists"
 msgstr "Ya existe un canal con este nombre"
 
-msgid "A chat can't switch to another provider partway through. Start a fresh {label} chat, or fork this conversation into one. This {currentLabel} chat stays open."
-msgstr "Un chat no puede cambiar de proveedor a mitad de camino. Inicia un chat nuevo de {label} o bifurca esta conversación en uno. Este chat de {currentLabel} sigue abierto."
+msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
+msgstr "Un chat que alcanza el límite de uso de su proveedor continúa en el siguiente proveedor de abajo, con la conversación hasta ahora."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Una automatización en la nube necesita un entorno o un espacio de trabajo en la nube"
@@ -4096,6 +4099,13 @@ msgstr "Continuar con GitHub"
 msgid "Continue with Google"
 msgstr "Continuar con Google"
 
+#. placeholder {0}: last.label
+msgid "Continued from the {0} chat"
+msgstr "Continuación del chat de {0}"
+
+msgid "Continued from the {fromLabel} chat."
+msgstr "Continuación del chat de {fromLabel}."
+
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Continuar una sesión de agente requiere un espacio de trabajo fijado"
 
@@ -4251,6 +4261,9 @@ msgstr "Copiar la ruta relativa"
 msgid "Copy Screen Sharing address"
 msgstr "Copiar dirección de Compartir pantalla"
 
+msgid "Copy summary"
+msgstr "Copiar resumen"
+
 msgid "Copy task ID"
 msgstr "Copiar ID de la tarea"
 
@@ -4259,6 +4272,9 @@ msgstr "Copiar el ID de la terminal"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Copiar la ruta del espacio de trabajo al portapapeles"
+
+msgid "Copy this session as a prompt to paste into another agent"
+msgstr "Copiar esta sesión como prompt para pegar en otro agente"
 
 msgid "Copy Title"
 msgstr "Copiar el título"
@@ -7078,9 +7094,6 @@ msgstr "Olvidar {domain}"
 msgid "Fork args"
 msgstr "Argumentos de fork"
 
-msgid "Fork conversation"
-msgstr "Bifurcar conversación"
-
 msgid "Fork into Chat"
 msgstr "Bifurcar en el chat"
 
@@ -7469,6 +7482,9 @@ msgstr "Ocultar detalles"
 
 msgid "Hide Details"
 msgstr "Ocultar los detalles"
+
+msgid "Hide earlier messages"
+msgstr "Ocultar mensajes anteriores"
 
 msgid "Hide emails"
 msgstr "Ocultar los correos"
@@ -8655,6 +8671,9 @@ msgstr "Cargando la conversación..."
 msgid "Loading diff…"
 msgstr "Cargando diff…"
 
+msgid "Loading earlier messages…"
+msgstr "Cargando mensajes anteriores…"
+
 msgid "Loading environments…"
 msgstr "Cargando entornos…"
 
@@ -9313,6 +9332,12 @@ msgstr "Mover {count} a un grupo"
 
 msgid "Move {defaultName}"
 msgstr "Mover {defaultName}"
+
+msgid "Move {label} down"
+msgstr "Bajar {label}"
+
+msgid "Move {label} up"
+msgstr "Subir {label}"
 
 msgid "Move {name} to background"
 msgstr "Mover {name} a segundo plano"
@@ -10655,9 +10680,6 @@ msgstr "Abre una carpeta en la que ya trabajes. Puedes añadir más después."
 
 msgid "Open a multiline prompt composer for the active terminal"
 msgstr "Abrir un editor de prompts multilínea para la terminal activa"
-
-msgid "Open a new {label} chat?"
-msgstr "¿Abrir un nuevo chat de {label}?"
 
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "Abre una pull request para ver el estado de la revisión, las comprobaciones y los comentarios."
@@ -14080,6 +14102,9 @@ msgstr "Muestra los puertos detectados como un menú desplegable en la barra sup
 msgid "Show device toolbar"
 msgstr "Mostrar la barra de dispositivos"
 
+msgid "Show earlier messages"
+msgstr "Mostrar mensajes anteriores"
+
 msgid "Show emails"
 msgstr "Mostrar los correos"
 
@@ -14926,6 +14951,9 @@ msgstr "Cambia de organización o vuelve a iniciar sesión para reiniciar el ser
 
 msgid "Switch plan"
 msgstr "Cambiar de plan"
+
+msgid "Switch provider at a usage limit"
+msgstr "Cambiar de proveedor al llegar al límite de uso"
 
 msgid "Switch sign-in"
 msgstr "Cambiar de sesión"

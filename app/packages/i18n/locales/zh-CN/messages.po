@@ -844,6 +844,9 @@ msgstr "{folderLabel} 不是 git 仓库，但其中包含仓库。你选择的�
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} 现已更名为 {productName}！"
 
+msgid "{fromLabel} reached its usage limit, so this chat continues here."
+msgstr "{fromLabel} 已达到使用上限，此聊天将在这里继续。"
+
 msgid "{hidden, plural, one {Show # more reply} other {Show # more replies}}"
 msgstr "{hidden, plural, other {再显示 # 条回复}}"
 
@@ -1344,8 +1347,8 @@ msgstr "频道至少需要一名管理员"
 msgid "A channel with this name already exists"
 msgstr "已存在同名频道"
 
-msgid "A chat can't switch to another provider partway through. Start a fresh {label} chat, or fork this conversation into one. This {currentLabel} chat stays open."
-msgstr "聊天进行中无法切换到其他提供方。请开始一个新的 {label} 聊天，或将此对话分叉到新聊天中。此 {currentLabel} 聊天会保持打开。"
+msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
+msgstr "达到提供商使用上限的聊天会带着目前的对话，在下面的下一个提供商上继续。"
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "云端自动化需要一个环境或一个云端工作区"
@@ -4096,6 +4099,13 @@ msgstr "使用GitHub继续"
 msgid "Continue with Google"
 msgstr "使用Google继续"
 
+#. placeholder {0}: last.label
+msgid "Continued from the {0} chat"
+msgstr "接续自 {0} 聊天"
+
+msgid "Continued from the {fromLabel} chat."
+msgstr "接续自 {fromLabel} 聊天。"
+
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "继续智能体会话需要固定的工作区"
 
@@ -4251,6 +4261,9 @@ msgstr "复制相对路径"
 msgid "Copy Screen Sharing address"
 msgstr "复制屏幕共享地址"
 
+msgid "Copy summary"
+msgstr "复制摘要"
+
 msgid "Copy task ID"
 msgstr "复制任务 ID"
 
@@ -4259,6 +4272,9 @@ msgstr "复制终端ID"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "将工作区路径复制到剪贴板"
+
+msgid "Copy this session as a prompt to paste into another agent"
+msgstr "将此会话复制为可粘贴给其他智能体的提示"
 
 msgid "Copy Title"
 msgstr "复制标题"
@@ -7078,9 +7094,6 @@ msgstr "忘记{domain}"
 msgid "Fork args"
 msgstr "分叉参数"
 
-msgid "Fork conversation"
-msgstr "分叉对话"
-
 msgid "Fork into Chat"
 msgstr "分叉到聊天"
 
@@ -7469,6 +7482,9 @@ msgstr "隐藏详情"
 
 msgid "Hide Details"
 msgstr "隐藏详情"
+
+msgid "Hide earlier messages"
+msgstr "隐藏较早的消息"
 
 msgid "Hide emails"
 msgstr "隐藏邮箱"
@@ -8655,6 +8671,9 @@ msgstr "正在加载对话..."
 msgid "Loading diff…"
 msgstr "正在加载差异…"
 
+msgid "Loading earlier messages…"
+msgstr "正在加载较早的消息…"
+
 msgid "Loading environments…"
 msgstr "正在加载环境…"
 
@@ -9313,6 +9332,12 @@ msgstr "将{count}个移动到分组"
 
 msgid "Move {defaultName}"
 msgstr "移动 {defaultName}"
+
+msgid "Move {label} down"
+msgstr "将 {label} 下移"
+
+msgid "Move {label} up"
+msgstr "将 {label} 上移"
 
 msgid "Move {name} to background"
 msgstr "将 {name} 移到后台"
@@ -10655,9 +10680,6 @@ msgstr "打开你正在使用的文件夹。之后还可以添加更多项目。
 
 msgid "Open a multiline prompt composer for the active terminal"
 msgstr "为当前终端打开多行提示词编辑器"
-
-msgid "Open a new {label} chat?"
-msgstr "打开新的 {label} 聊天？"
 
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "创建拉取请求后即可查看评审状态、检查和评论。"
@@ -14080,6 +14102,9 @@ msgstr "在顶栏以下拉菜单显示检测到的端口，而不是在侧边栏
 msgid "Show device toolbar"
 msgstr "显示设备工具栏"
 
+msgid "Show earlier messages"
+msgstr "显示较早的消息"
+
 msgid "Show emails"
 msgstr "显示邮箱"
 
@@ -14926,6 +14951,9 @@ msgstr "请切换组织或重新登录以重启主机服务。"
 
 msgid "Switch plan"
 msgstr "切换套餐"
+
+msgid "Switch provider at a usage limit"
+msgstr "达到使用上限时切换提供商"
 
 msgid "Switch sign-in"
 msgstr "切换登录"

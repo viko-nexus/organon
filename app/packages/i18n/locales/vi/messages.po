@@ -844,6 +844,9 @@ msgstr "{folderLabel} không phải là kho git, nhưng chứa các kho. Mỗi k
 msgid "{formerName} is now {productName}!"
 msgstr "{formerName} nay là {productName}!"
 
+msgid "{fromLabel} reached its usage limit, so this chat continues here."
+msgstr "{fromLabel} đã đạt giới hạn sử dụng, nên cuộc trò chuyện này tiếp tục tại đây."
+
 msgid "{hidden, plural, one {Show # more reply} other {Show # more replies}}"
 msgstr "{hidden, plural, other {Hiện thêm # câu trả lời}}"
 
@@ -1344,8 +1347,8 @@ msgstr "Kênh cần có ít nhất một quản trị viên"
 msgid "A channel with this name already exists"
 msgstr "Đã có kênh với tên này"
 
-msgid "A chat can't switch to another provider partway through. Start a fresh {label} chat, or fork this conversation into one. This {currentLabel} chat stays open."
-msgstr "Không thể chuyển chat sang nhà cung cấp khác giữa chừng. Hãy bắt đầu một chat {label} mới, hoặc tách cuộc trò chuyện này sang một chat mới. Chat {currentLabel} này vẫn mở."
+msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
+msgstr "Cuộc trò chuyện chạm giới hạn sử dụng của nhà cung cấp sẽ tiếp tục ở nhà cung cấp kế tiếp bên dưới, kèm cuộc hội thoại đến nay."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Tự động hóa trên cloud cần một environment hoặc một workspace cloud"
@@ -4096,6 +4099,13 @@ msgstr "Tiếp tục với GitHub"
 msgid "Continue with Google"
 msgstr "Tiếp tục với Google"
 
+#. placeholder {0}: last.label
+msgid "Continued from the {0} chat"
+msgstr "Tiếp nối từ cuộc trò chuyện {0}"
+
+msgid "Continued from the {fromLabel} chat."
+msgstr "Tiếp nối từ cuộc trò chuyện {fromLabel}."
+
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Để tiếp tục phiên agent, cần ghim một workspace"
 
@@ -4251,6 +4261,9 @@ msgstr "Sao chép đường dẫn tương đối"
 msgid "Copy Screen Sharing address"
 msgstr "Sao chép địa chỉ Chia sẻ màn hình"
 
+msgid "Copy summary"
+msgstr "Sao chép tóm tắt"
+
 msgid "Copy task ID"
 msgstr "Sao chép ID tác vụ"
 
@@ -4259,6 +4272,9 @@ msgstr "Sao chép ID terminal"
 
 msgid "Copy the workspace path to the clipboard"
 msgstr "Sao chép đường dẫn workspace vào clipboard"
+
+msgid "Copy this session as a prompt to paste into another agent"
+msgstr "Sao chép phiên này thành lời nhắc để dán vào tác tử khác"
 
 msgid "Copy Title"
 msgstr "Sao chép tiêu đề"
@@ -7078,9 +7094,6 @@ msgstr "Quên {domain}"
 msgid "Fork args"
 msgstr "Tham số fork"
 
-msgid "Fork conversation"
-msgstr "Tách cuộc trò chuyện"
-
 msgid "Fork into Chat"
 msgstr "Tách sang Trò chuyện"
 
@@ -7469,6 +7482,9 @@ msgstr "Ẩn chi tiết"
 
 msgid "Hide Details"
 msgstr "Ẩn chi tiết"
+
+msgid "Hide earlier messages"
+msgstr "Ẩn tin nhắn trước"
 
 msgid "Hide emails"
 msgstr "Ẩn email"
@@ -8655,6 +8671,9 @@ msgstr "Đang tải cuộc trò chuyện..."
 msgid "Loading diff…"
 msgstr "Đang tải diff…"
 
+msgid "Loading earlier messages…"
+msgstr "Đang tải tin nhắn trước…"
+
 msgid "Loading environments…"
 msgstr "Đang tải môi trường…"
 
@@ -9313,6 +9332,12 @@ msgstr "Chuyển {count} vào nhóm"
 
 msgid "Move {defaultName}"
 msgstr "Di chuyển {defaultName}"
+
+msgid "Move {label} down"
+msgstr "Chuyển {label} xuống"
+
+msgid "Move {label} up"
+msgstr "Chuyển {label} lên"
 
 msgid "Move {name} to background"
 msgstr "Chuyển {name} sang chạy nền"
@@ -10655,9 +10680,6 @@ msgstr "Mở một thư mục bạn đang làm việc. Bạn có thể thêm cá
 
 msgid "Open a multiline prompt composer for the active terminal"
 msgstr "Mở ô soạn prompt nhiều dòng cho terminal đang mở"
-
-msgid "Open a new {label} chat?"
-msgstr "Mở một chat {label} mới?"
 
 msgid "Open a pull request to view review status, checks, and comments."
 msgstr "Hãy mở một pull request để xem trạng thái review, check và bình luận."
@@ -14080,6 +14102,9 @@ msgstr "Hiện các cổng phát hiện được dưới dạng menu thả xuố
 msgid "Show device toolbar"
 msgstr "Hiện thanh công cụ thiết bị"
 
+msgid "Show earlier messages"
+msgstr "Hiện tin nhắn trước"
+
 msgid "Show emails"
 msgstr "Hiện email"
 
@@ -14926,6 +14951,9 @@ msgstr "Hãy chuyển tổ chức hoặc đăng nhập lại để khởi độn
 
 msgid "Switch plan"
 msgstr "Đổi gói"
+
+msgid "Switch provider at a usage limit"
+msgstr "Đổi nhà cung cấp khi chạm giới hạn sử dụng"
 
 msgid "Switch sign-in"
 msgstr "Đổi đăng nhập"
