@@ -15,9 +15,12 @@ describe("webviewLabel", () => {
 		expect(
 			webviewLabel("/x/Partitions/browser", "https://github.com/viko-nexus"),
 		).toBe("browser · github.com");
-		expect(webviewLabel(null, "about:blank")).toBe("browser · about:blank");
+		expect(webviewLabel(null, "about:blank")).toBe("browser · about");
+		expect(
+			webviewLabel("/x/Partitions/browser", "file:///Users/x/secret.html"),
+		).toBe("browser · file");
 		expect(webviewLabel("/x/Partitions/nine-router-signin", "not a url")).toBe(
-			"nine-router-signin · not a url",
+			"nine-router-signin · page",
 		);
 	});
 });

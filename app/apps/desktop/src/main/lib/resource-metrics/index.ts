@@ -178,6 +178,11 @@ function normalizeSnapshot(
 		other: appOther,
 		cpu: appMain.cpu + appRenderer.cpu + appOther.cpu,
 		memory: appMain.memory + appRenderer.memory + appOther.memory,
+		webviews: (snapshot.app?.webviews ?? []).map((webview) => ({
+			label: webview.label,
+			cpu: normalizeFiniteNumber(webview.cpu),
+			memory: normalizeFiniteNumber(webview.memory),
+		})),
 	};
 
 	return {

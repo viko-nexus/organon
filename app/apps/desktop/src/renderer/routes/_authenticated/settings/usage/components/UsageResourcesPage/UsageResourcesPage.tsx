@@ -243,9 +243,10 @@ function SystemOverview({ snapshot }: { snapshot: ResourceMetricsSnapshot }) {
 					<div className="text-[10px] text-muted-foreground uppercase tracking-wide">
 						{t({ message: "Web pages" })}
 					</div>
-					{snapshot.app.webviews.map((webview) => (
+					{snapshot.app.webviews.map((webview, index) => (
 						<div
-							key={webview.label}
+							// Two processes can show the same site.
+							key={`${webview.label}:${index}`}
 							className="flex items-center justify-between gap-3 text-xs"
 						>
 							<span className="min-w-0 truncate">{webview.label}</span>

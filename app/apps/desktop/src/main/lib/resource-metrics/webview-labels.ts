@@ -15,9 +15,11 @@ export function webviewLabel(storagePath: string | null, url: string): string {
 	const area = partition.startsWith("messages-")
 		? "messages"
 		: (AREA_BY_PARTITION[partition] ?? partition);
-	let site = url;
+	// Only the host goes to the log: never a path, query, local file or data URL.
+	let site = "page";
 	try {
-		site = new URL(url).host || url;
+		const parsed = new URL(url);
+		site = parsed.host || parsed.protocol.replace(/:$/, "");
 	} catch {}
 	return `${area} · ${site}`;
 }
