@@ -1842,6 +1842,9 @@ msgstr "Setelah penundaan (3 dtk)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Setelah setiap balasan, model kecil menyarankan pesan Anda berikutnya. Tekan Tab untuk memakainya."
 
+msgid "After that, the next message re-reads {tokens} tokens at full price."
+msgstr "Setelah itu, pesan berikutnya membaca ulang {tokens} token dengan harga penuh."
+
 msgid "Against base"
 msgstr "Terhadap base"
 
@@ -3192,6 +3195,9 @@ msgstr "Chat"
 msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
 msgstr "Aplikasi chat di dalam Organon. Setiap layanan membuka versi web-nya dalam sesinya sendiri."
 
+msgid "Chat cache expires in {minutesLeft} min"
+msgstr "Cache chat habis dalam {minutesLeft} menit"
+
 msgid "Chat closed"
 msgstr "Chat ditutup"
 
@@ -4098,6 +4104,9 @@ msgstr "Lanjutkan dengan GitHub"
 
 msgid "Continue with Google"
 msgstr "Lanjutkan dengan Google"
+
+msgid "Continue without a summary"
+msgstr "Lanjut tanpa ringkasan"
 
 #. placeholder {0}: last.label
 msgid "Continued from the {0} chat"
@@ -10174,6 +10183,9 @@ msgstr "Tidak ada star di rentang ini."
 
 msgid "No Stripe customer found"
 msgstr "Tidak ada pelanggan Stripe yang ditemukan"
+
+msgid "No summary call: the new chat starts from the last part of this conversation as written."
+msgstr "Tanpa panggilan ringkasan: chat baru mulai dari bagian terakhir percakapan ini apa adanya."
 
 msgid "no tags"
 msgstr "tanpa tag"

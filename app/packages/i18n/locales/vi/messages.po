@@ -1842,6 +1842,9 @@ msgstr "Sau khoảng trễ (3 giây)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Sau mỗi phản hồi, một mô hình nhỏ gợi ý tin nhắn tiếp theo của bạn. Nhấn Tab để dùng."
 
+msgid "After that, the next message re-reads {tokens} tokens at full price."
+msgstr "Sau đó, tin nhắn tiếp theo sẽ đọc lại {tokens} token với giá đầy đủ."
+
 msgid "Against base"
 msgstr "So với nhánh gốc"
 
@@ -3192,6 +3195,9 @@ msgstr "Chat"
 msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
 msgstr "Ứng dụng trò chuyện ngay trong Organon. Mỗi dịch vụ mở phiên bản web trong phiên riêng của nó."
 
+msgid "Chat cache expires in {minutesLeft} min"
+msgstr "Bộ nhớ đệm trò chuyện hết hạn sau {minutesLeft} phút"
+
 msgid "Chat closed"
 msgstr "Đã đóng cuộc trò chuyện"
 
@@ -4098,6 +4104,9 @@ msgstr "Tiếp tục với GitHub"
 
 msgid "Continue with Google"
 msgstr "Tiếp tục với Google"
+
+msgid "Continue without a summary"
+msgstr "Tiếp tục không cần tóm tắt"
 
 #. placeholder {0}: last.label
 msgid "Continued from the {0} chat"
@@ -10174,6 +10183,9 @@ msgstr "Không có star nào trong khoảng này."
 
 msgid "No Stripe customer found"
 msgstr "Không tìm thấy khách hàng Stripe"
+
+msgid "No summary call: the new chat starts from the last part of this conversation as written."
+msgstr "Không gọi tóm tắt: cuộc trò chuyện mới bắt đầu từ phần cuối của cuộc hội thoại này như nguyên văn."
 
 msgid "no tags"
 msgstr "không có thẻ"

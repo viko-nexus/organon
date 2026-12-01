@@ -1842,6 +1842,9 @@ msgstr "После задержки (3 с)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "После каждого ответа небольшая модель предлагает ваше следующее сообщение. Нажмите Tab, чтобы использовать его."
 
+msgid "After that, the next message re-reads {tokens} tokens at full price."
+msgstr "После этого следующее сообщение перечитает {tokens} токенов по полной цене."
+
 msgid "Against base"
 msgstr "Против базовой ветки"
 
@@ -3192,6 +3195,9 @@ msgstr "Чат"
 msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
 msgstr "Чаты прямо в Organon. Каждый сервис открывает свою веб-версию в отдельном сеансе."
 
+msgid "Chat cache expires in {minutesLeft} min"
+msgstr "Кэш чата истекает через {minutesLeft} мин"
+
 msgid "Chat closed"
 msgstr "Чат закрыт"
 
@@ -4098,6 +4104,9 @@ msgstr "Продолжить с GitHub"
 
 msgid "Continue with Google"
 msgstr "Продолжить с Google"
+
+msgid "Continue without a summary"
+msgstr "Продолжить без сводки"
 
 #. placeholder {0}: last.label
 msgid "Continued from the {0} chat"
@@ -10174,6 +10183,9 @@ msgstr "Нет звёзд за этот период."
 
 msgid "No Stripe customer found"
 msgstr "Клиент Stripe не найден"
+
+msgid "No summary call: the new chat starts from the last part of this conversation as written."
+msgstr "Без вызова сводки: новый чат начинается с последней части этого разговора как есть."
 
 msgid "no tags"
 msgstr "нет тегов"

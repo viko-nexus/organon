@@ -1842,6 +1842,9 @@ msgstr "遅延後（3秒）"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "返信のたびに、小さなモデルが次のメッセージを提案します。Tab キーで使用できます。"
 
+msgid "After that, the next message re-reads {tokens} tokens at full price."
+msgstr "その後は、次のメッセージで {tokens} トークンを通常料金で読み直します。"
+
 msgid "Against base"
 msgstr "ベースとの差分"
 
@@ -3192,6 +3195,9 @@ msgstr "チャット"
 msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
 msgstr "Organon の中で使えるチャットアプリです。各サービスはウェブ版を専用のセッションで開きます。"
 
+msgid "Chat cache expires in {minutesLeft} min"
+msgstr "チャットのキャッシュはあと {minutesLeft} 分で期限切れ"
+
 msgid "Chat closed"
 msgstr "チャットを閉じました"
 
@@ -4098,6 +4104,9 @@ msgstr "GitHubで続行"
 
 msgid "Continue with Google"
 msgstr "Googleで続行"
+
+msgid "Continue without a summary"
+msgstr "要約なしで続ける"
 
 #. placeholder {0}: last.label
 msgid "Continued from the {0} chat"
@@ -10174,6 +10183,9 @@ msgstr "この期間にスターはありません。"
 
 msgid "No Stripe customer found"
 msgstr "Stripeの顧客が見つかりません"
+
+msgid "No summary call: the new chat starts from the last part of this conversation as written."
+msgstr "要約の呼び出しなし：新しいチャットはこの会話の最後の部分をそのまま引き継ぎます。"
 
 msgid "no tags"
 msgstr "タグなし"

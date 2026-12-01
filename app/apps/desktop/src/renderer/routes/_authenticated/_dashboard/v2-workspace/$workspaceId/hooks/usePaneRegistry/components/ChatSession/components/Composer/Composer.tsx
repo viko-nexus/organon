@@ -135,6 +135,7 @@ export type ComposerProps = {
 	turnRunning?: boolean;
 	/** Has the agent write a handoff, then opens a new chat from it. */
 	onContinueInNewChat?: () => void;
+	onContinueInNewChatLocally?: () => void;
 	/** A prompt is on its way: Stop shows, disabled until there is a turn to stop. */
 	promptPending?: boolean;
 	awaitingBackground?: boolean;
@@ -210,6 +211,7 @@ export const Composer = memo(function Composer({
 	target,
 	turnRunning = false,
 	onContinueInNewChat,
+	onContinueInNewChatLocally,
 	promptPending = false,
 	awaitingBackground = false,
 	terminalId,
@@ -717,6 +719,7 @@ export const Composer = memo(function Composer({
 									onCompact={canCompact ? compact : undefined}
 									compactDisabled={blocked || turnRunning}
 									onContinueInNewChat={onContinueInNewChat}
+									onContinueInNewChatLocally={onContinueInNewChatLocally}
 								/>
 							)}
 							{configOptions && onSetConfigOption && (

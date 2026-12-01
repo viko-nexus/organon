@@ -34,6 +34,8 @@ export type ContextWindowRingProps = {
 	compactDisabled?: boolean;
 	/** Disabled together with Compact: both wait for the agent to be idle. */
 	onContinueInNewChat?: () => void;
+	/** Starts the new chat from this chat's own messages, with no model call. */
+	onContinueInNewChatLocally?: () => void;
 };
 
 export function ContextWindowRing({
@@ -41,6 +43,7 @@ export function ContextWindowRing({
 	onCompact,
 	compactDisabled = false,
 	onContinueInNewChat,
+	onContinueInNewChatLocally,
 }: ContextWindowRingProps) {
 	const { t } = useLingui();
 	const [open, setOpen] = useState(false);
@@ -150,6 +153,29 @@ export function ContextWindowRing({
 								</Trans>
 							)}
 						</p>
+						{onContinueInNewChatLocally && (
+							<>
+								<Button
+									type="button"
+									variant="outline"
+									size="xs"
+									className="mt-2"
+									disabled={compactDisabled}
+									onClick={() => {
+										setOpen(false);
+										onContinueInNewChatLocally();
+									}}
+								>
+									<Trans>Continue without a summary</Trans>
+								</Button>
+								<p className="mt-1.5 text-[11px] text-muted-foreground leading-snug">
+									<Trans>
+										No summary call: the new chat starts from the last part of
+										this conversation as written.
+									</Trans>
+								</p>
+							</>
+						)}
 					</div>
 				)}
 				{onCompact && (
