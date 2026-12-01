@@ -28,6 +28,10 @@ const appMetricsSchema = usageValuesSchema.extend({
 	main: usageValuesSchema,
 	renderer: usageValuesSchema,
 	other: usageValuesSchema,
+	/** Web page processes (Messages, link tabs, browser panes), heaviest first. */
+	webviews: zod
+		.array(usageValuesSchema.extend({ label: zod.string() }))
+		.optional(),
 });
 
 const hostMetricsSchema = zod.object({

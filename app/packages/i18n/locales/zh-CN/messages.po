@@ -17045,6 +17045,9 @@ msgstr "我们在招聘"
 msgid "Web Fetch"
 msgstr "网页获取"
 
+msgid "Web pages"
+msgstr "网页"
+
 msgid "Web Search"
 msgstr "网页搜索"
 

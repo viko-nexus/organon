@@ -17045,6 +17045,9 @@ msgstr "Kami sedang merekrut"
 msgid "Web Fetch"
 msgstr "Pengambilan web"
 
+msgid "Web pages"
+msgstr "Halaman web"
+
 msgid "Web Search"
 msgstr "Pencarian web"
 

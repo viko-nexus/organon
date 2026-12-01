@@ -17045,6 +17045,9 @@ msgstr "We zoeken mensen"
 msgid "Web Fetch"
 msgstr "Webinhoud ophalen"
 
+msgid "Web pages"
+msgstr "Webpagina's"
+
 msgid "Web Search"
 msgstr "Zoeken op het web"
 

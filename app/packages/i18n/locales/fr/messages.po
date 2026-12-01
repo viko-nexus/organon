@@ -17045,6 +17045,9 @@ msgstr "Nous recrutons"
 msgid "Web Fetch"
 msgstr "Récupération web"
 
+msgid "Web pages"
+msgstr "Pages web"
+
 msgid "Web Search"
 msgstr "Recherche web"
 

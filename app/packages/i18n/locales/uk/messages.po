@@ -17039,6 +17039,9 @@ msgstr "Ми наймаємо"
 msgid "Web Fetch"
 msgstr "Завантаження вебсторінки"
 
+msgid "Web pages"
+msgstr "Вебсторінки"
+
 msgid "Web Search"
 msgstr "Пошук в інтернеті"
 

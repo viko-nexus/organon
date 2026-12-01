@@ -8,6 +8,7 @@ import {
 	getSubtreeResources,
 	type ProcessSnapshot,
 } from "./process-tree";
+import { webviewLabelsByPid } from "./resource-journal";
 import { normalizeOptionalTitle } from "./session-normalization";
 import {
 	collectWorkspaceSessionMap,
@@ -43,6 +44,7 @@ interface AppMetrics extends ProcessMetrics {
 	main: ProcessMetrics;
 	renderer: ProcessMetrics;
 	other: ProcessMetrics;
+	webviews?: (ProcessMetrics & { label: string })[];
 }
 
 interface HostMetrics {
@@ -176,6 +178,11 @@ function normalizeSnapshot(
 		other: appOther,
 		cpu: appMain.cpu + appRenderer.cpu + appOther.cpu,
 		memory: appMain.memory + appRenderer.memory + appOther.memory,
+		webviews: (snapshot.app?.webviews ?? []).map((webview) => ({
+			label: webview.label,
+			cpu: normalizeFiniteNumber(webview.cpu),
+			memory: normalizeFiniteNumber(webview.memory),
+		})),
 	};
 
 	return {
@@ -297,6 +304,8 @@ async function collectResourceMetricsNow({
 		return normalized === "renderer" || normalized === "tab";
 	};
 
+	const webviewLabels = webviewLabelsByPid();
+	const webviews: { label: string; cpu: number; memory: number }[] = [];
 	for (const proc of electronMetrics) {
 		const cpu = normalizeFiniteNumber(proc.cpu?.percentCPUUsage);
 		// Electron returns workingSetSize in KB.
@@ -312,13 +321,17 @@ async function collectResourceMetricsNow({
 		}
 		target.cpu += cpu;
 		target.memory += memory;
+		const label = webviewLabels.get(proc.pid);
+		if (label) webviews.push({ label, cpu, memory });
 	}
+	webviews.sort((a, b) => b.memory - a.memory);
 	const appMetrics: AppMetrics = {
 		cpu: main.cpu + renderer.cpu + other.cpu,
 		memory: main.memory + renderer.memory + other.memory,
 		main,
 		renderer,
 		other,
+		webviews,
 	};
 
 	const sessionAggregated = new Map<string, { cpu: number; memory: number }>();

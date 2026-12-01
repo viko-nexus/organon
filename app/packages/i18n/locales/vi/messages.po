@@ -17045,6 +17045,9 @@ msgstr "Chúng tôi đang tuyển"
 msgid "Web Fetch"
 msgstr "Tải nội dung web"
 
+msgid "Web pages"
+msgstr "Trang web"
+
 msgid "Web Search"
 msgstr "Tìm kiếm web"
 
