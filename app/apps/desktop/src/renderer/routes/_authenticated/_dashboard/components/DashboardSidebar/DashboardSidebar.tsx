@@ -299,7 +299,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		}
 		document
 			.querySelector(
-				`[data-sidebar-project-id="${CSS.escape(highlightedProjectId)}"]`,
+				`[data-sidebar-project-id="${window.CSS.escape(highlightedProjectId)}"]`,
 			)
 			?.scrollIntoView({ block: "nearest" });
 	}, [
