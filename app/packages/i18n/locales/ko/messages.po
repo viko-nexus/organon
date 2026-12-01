@@ -8235,6 +8235,9 @@ msgstr "문서 최신 상태 유지"
 msgid "Keep editing"
 msgstr "계속 편집"
 
+msgid "Keep hidden pages loaded"
+msgstr "숨겨진 페이지를 로드된 상태로 유지"
+
 msgid "Keep paused"
 msgstr "일시 중지 상태로 두기"
 
@@ -10460,6 +10463,9 @@ msgstr "끔"
 
 msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
 msgstr "기본적으로 꺼짐: 인터넷 이미지는 보낸 사람에게 메일을 열었다는 사실을 알릴 수 있습니다. 메일마다 표시할 수도 있습니다."
+
+msgid "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
+msgstr "끄면: 브라우저 탭과 메일이나 메시지에서 연 링크는 10분 동안 보이지 않으면 해제되고, 다시 보일 때 새로 고칩니다. 메시지 서비스는 각자의 모드를 따릅니다."
 
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "꺼짐. 부족해지면 GB 시간을 더 구매합니다."

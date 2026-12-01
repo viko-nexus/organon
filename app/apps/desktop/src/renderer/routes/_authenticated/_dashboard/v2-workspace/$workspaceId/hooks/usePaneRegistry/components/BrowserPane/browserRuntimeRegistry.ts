@@ -1,6 +1,8 @@
+import { HIDDEN_PAGE_SLEEP_MS } from "renderer/hooks/useSleepingHiddenPages";
 import { attachBrowserViewportZoom } from "renderer/lib/browser-viewport-zoom";
 import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
+import { useSettings } from "renderer/stores/settings";
 import {
 	BROWSER_PARTITION,
 	INCOGNITO_BROWSER_PARTITION,
@@ -73,7 +75,6 @@ const HIDDEN_POOL = {
 	budgetShare: 0.06,
 	minLoaded: 3,
 	maxLoaded: 20,
-	idleMs: Number.POSITIVE_INFINITY,
 };
 const UNLOAD_SWEEP_INTERVAL_MS = 60_000;
 const UNLOAD_INFO_TIMEOUT_MS = 5_000;
@@ -752,7 +753,9 @@ export class BrowserRuntimeRegistryImpl {
 					: Number.POSITIVE_INFINITY,
 				minLoaded: HIDDEN_POOL.minLoaded,
 				maxLoaded: HIDDEN_POOL.maxLoaded,
-				idleMs: HIDDEN_POOL.idleMs,
+				idleMs: useSettings.getState().keepHiddenPagesLoaded
+					? Number.POSITIVE_INFINITY
+					: HIDDEN_PAGE_SLEEP_MS,
 			});
 			for (const paneId of unload) {
 				const entry = this.entries.get(paneId);

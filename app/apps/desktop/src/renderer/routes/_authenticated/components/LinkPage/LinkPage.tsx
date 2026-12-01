@@ -60,7 +60,8 @@ export function LinkPage({
 	requestId?: number;
 	/** Extra buttons at the end of the toolbar, such as Close. */
 	trailing?: React.ReactNode;
-	onTitle?: (title: string) => void;
+	/** The page's title and address, whenever either changes. */
+	onTitle?: (title: string, url: string) => void;
 	/** The address is always a field; otherwise it turns into one when clicked. */
 	editable?: boolean;
 }) {
@@ -101,7 +102,7 @@ export function LinkPage({
 				canGoForward: webview.canGoForward(),
 				loading: webview.isLoading(),
 			});
-			onTitleRef.current?.(title);
+			onTitleRef.current?.(title, webview.getURL());
 		};
 		const onReady = () => {
 			readyRef.current = true;

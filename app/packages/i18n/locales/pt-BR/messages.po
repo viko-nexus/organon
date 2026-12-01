@@ -8235,6 +8235,9 @@ msgstr "Manter a documentação em dia"
 msgid "Keep editing"
 msgstr "Continuar editando"
 
+msgid "Keep hidden pages loaded"
+msgstr "Manter páginas ocultas carregadas"
+
 msgid "Keep paused"
 msgstr "Manter pausado"
 
@@ -10460,6 +10463,9 @@ msgstr "Desligado"
 
 msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
 msgstr "Desativado por padrão: imagens da internet podem avisar o remetente que você abriu o e-mail. Você ainda pode mostrá-las em cada e-mail."
+
+msgid "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
+msgstr "Desligado: abas do navegador e links abertos do Mail ou Mensagens são descarregados após 10 minutos fora de vista e recarregados ao serem exibidos. Os serviços de Mensagens seguem o próprio modo."
 
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Desativada. Compra mais GB-horas quando estão acabando."

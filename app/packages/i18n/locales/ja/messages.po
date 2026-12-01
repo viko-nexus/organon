@@ -8235,6 +8235,9 @@ msgstr "ドキュメントを最新に保つ"
 msgid "Keep editing"
 msgstr "編集を続ける"
 
+msgid "Keep hidden pages loaded"
+msgstr "非表示のページを読み込んだままにする"
+
 msgid "Keep paused"
 msgstr "一時停止のままにする"
 
@@ -10460,6 +10463,9 @@ msgstr "オフ"
 
 msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
 msgstr "既定ではオフ: インターネット上の画像は、メールを開いたことを送信者に伝える場合があります。メールごとに表示することもできます。"
+
+msgid "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
+msgstr "オフ：ブラウザーのタブと、メールやメッセージから開いたリンクは、10 分間表示されないと解放され、表示時に再読み込みされます。メッセージのサービスはそれぞれのモードに従います。"
 
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "オフ。少なくなると GB 時間を追加購入します。"

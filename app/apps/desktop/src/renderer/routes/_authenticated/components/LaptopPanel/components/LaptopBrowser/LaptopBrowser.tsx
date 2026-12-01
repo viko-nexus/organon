@@ -11,7 +11,7 @@ export function LaptopBrowser({ tab }: { tab: LaptopTab }) {
 		<LinkPage
 			url={tab.url ?? DEFAULT_BROWSER_URL}
 			editable
-			onTitle={(title) => update(tab.id, { title })}
+			onTitle={(title, url) => update(tab.id, { title, url })}
 		/>
 	);
 }

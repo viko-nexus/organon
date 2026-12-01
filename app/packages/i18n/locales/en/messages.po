@@ -8235,6 +8235,9 @@ msgstr "Keep docs fresh"
 msgid "Keep editing"
 msgstr "Keep editing"
 
+msgid "Keep hidden pages loaded"
+msgstr "Keep hidden pages loaded"
+
 msgid "Keep paused"
 msgstr "Keep paused"
 
@@ -10460,6 +10463,9 @@ msgstr "Off"
 
 msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
 msgstr "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
+
+msgid "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
+msgstr "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
 
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Off. Buys more GB-hours when they run low."

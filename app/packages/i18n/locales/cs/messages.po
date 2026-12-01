@@ -8235,6 +8235,9 @@ msgstr "Udržovat dokumentaci aktuální"
 msgid "Keep editing"
 msgstr "Pokračovat v úpravách"
 
+msgid "Keep hidden pages loaded"
+msgstr "Ponechat skryté stránky načtené"
+
 msgid "Keep paused"
 msgstr "Ponechat pozastavené"
 
@@ -10460,6 +10463,9 @@ msgstr "Vypnuto"
 
 msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
 msgstr "Ve výchozím stavu vypnuto: obrázky z internetu mohou odesílateli prozradit, že jste e-mail otevřeli. U každého e-mailu je můžete zobrazit."
+
+msgid "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
+msgstr "Vypnuto: karty prohlížeče a odkazy otevřené z Pošty nebo Zpráv se po 10 minutách mimo dohled uvolní a při zobrazení znovu načtou. Služby Zpráv se řídí vlastním režimem."
 
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Vypnuto. Koupí další GB-hodiny, když docházejí."

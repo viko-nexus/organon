@@ -8235,6 +8235,9 @@ msgstr "Belgeleri güncel tut"
 msgid "Keep editing"
 msgstr "Düzenlemeye devam et"
 
+msgid "Keep hidden pages loaded"
+msgstr "Gizli sayfaları yüklü tut"
+
 msgid "Keep paused"
 msgstr "Duraklatılmış kalsın"
 
@@ -10460,6 +10463,9 @@ msgstr "Kapalı"
 
 msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
 msgstr "Varsayılan olarak kapalı: internetteki görseller, e-postayı açtığınızı gönderene bildirebilir. Yine de her e-postada gösterebilirsiniz."
+
+msgid "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
+msgstr "Kapalı: tarayıcı sekmeleri ve Posta ya da Mesajlar'dan açılan bağlantılar 10 dakika görünmez kalınca boşaltılır ve gösterildiğinde yeniden yüklenir. Mesajlar hizmetleri kendi modlarını izler."
 
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Kapalı. Azaldığında daha fazla GB-saat satın alır."

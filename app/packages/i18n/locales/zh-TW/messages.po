@@ -8235,6 +8235,9 @@ msgstr "讓文件保持最新"
 msgid "Keep editing"
 msgstr "繼續編輯"
 
+msgid "Keep hidden pages loaded"
+msgstr "讓隱藏的頁面保持載入"
+
 msgid "Keep paused"
 msgstr "保持暫停"
 
@@ -10460,6 +10463,9 @@ msgstr "關閉"
 
 msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
 msgstr "預設關閉：來自網路的圖片可能會讓寄件人知道你已開啟郵件。你仍可在單封郵件中顯示圖片。"
+
+msgid "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
+msgstr "關閉時：瀏覽器分頁以及從郵件或訊息開啟的連結，在看不到 10 分鐘後卸載，再次顯示時重新載入。訊息服務依各自的模式運作。"
 
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "已關閉。不足時購買更多 GB 小時。"

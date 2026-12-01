@@ -17,7 +17,7 @@ this order. Decision for item 1: [D-83](../product/decisions.md).
 | 6 | Chat | A chat that hits its usage limit stops; switch provider (Claude, Codex, 9Router, Antigravity) with a local transcript handoff, and a "copy summary" button for terminal agents. Owner decision 2026-12-01: the composer picker becomes the provider + model picker, a switch continues the same chat, the presets bar is hidden by default. | Fixed |
 | 7 | Chat | "Continue in a new chat" uses the same local handoff, then the phase 9 cache guard. | Fixed (owner chose both buttons, 2026-12-02) |
 | 8 | Memory | Label each webview in `resources.jsonl`. | Fixed |
-| 9 | Memory | Sleep hidden webviews after 10 minutes, with an "Always on" option. | Planned |
+| 9 | Memory | Sleep hidden webviews after 10 minutes, with an "Always on" option. | Fixed |
 | 10 | Memory | Sleep idle chat agents after 30 minutes, after resume is checked per provider. | Planned |
 | 11 | MCP | MCP servers per project. | Done 2026-12-01 by another session (global: playwright, rea) |
 
@@ -165,3 +165,17 @@ lists the web pages with their memory, heaviest first.
 Review (one round): the snapshot normalizer dropped the list (the page would never have shown
 it), a page without a host logged its whole URL, and two rows could share a React key. Fixed.
 Checked live after install: the journal lines carry the labels.
+
+## Item 9: sleep hidden web pages (2026-12-02)
+
+Web pages out of sight for 10 minutes unload and reload when shown: workspace browser panes
+(through the existing hidden-pane eviction, whose idle limit was infinite), link tabs opened from
+Mail and Messages, and browser tabs in the laptop panel. Browser panes that play audio, hold
+unsaved input, are in use by an agent or are incognito stay loaded. Settings > Behavior > Keep
+hidden pages loaded turns it off ("Always on"). Messages services already sleep on their own
+(Saver mode, 5 minutes by default) and keep their own setting; Mail has no web page.
+
+Review (one round): a page could unload as soon as it hid (its clock started from an old tick),
+and a slept link or laptop tab reopened on the first link instead of the page shown. Fixed.
+Known limit: link and laptop tabs have no audio or unsaved-input check (browser panes do); a
+slept tab loses its back and forward history. Not run live (unit test, typecheck).

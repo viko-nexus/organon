@@ -8235,6 +8235,9 @@ msgstr "Doku aktuell halten"
 msgid "Keep editing"
 msgstr "Weiter bearbeiten"
 
+msgid "Keep hidden pages loaded"
+msgstr "Ausgeblendete Seiten geladen lassen"
+
 msgid "Keep paused"
 msgstr "Pausiert lassen"
 
@@ -10460,6 +10463,9 @@ msgstr "Aus"
 
 msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
 msgstr "Standardmäßig aus: Bilder aus dem Internet können dem Absender verraten, dass Sie seine E-Mail geöffnet haben. Sie können sie pro E-Mail trotzdem anzeigen."
+
+msgid "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
+msgstr "Aus: Browser-Tabs und aus Mail oder Nachrichten geöffnete Links werden nach 10 Minuten außer Sicht entladen und beim Anzeigen neu geladen. Nachrichtendienste folgen ihrem eigenen Modus."
 
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Aus. Kauft weitere GB-Stunden, wenn sie knapp werden."

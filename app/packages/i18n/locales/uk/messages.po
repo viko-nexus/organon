@@ -8229,6 +8229,9 @@ msgstr "Підтримувати документацію актуальною"
 msgid "Keep editing"
 msgstr "Продовжити редагування"
 
+msgid "Keep hidden pages loaded"
+msgstr "Не вивантажувати приховані сторінки"
+
 msgid "Keep paused"
 msgstr "Залишити на паузі"
 
@@ -10454,6 +10457,9 @@ msgstr "Вимкнено"
 
 msgid "Off by default: images from the internet can tell the sender that you opened their email. You can still show them per email."
 msgstr "Типово вимкнено: зображення з інтернету можуть повідомити відправнику, що ви відкрили лист. Їх можна показати в окремому листі."
+
+msgid "Off: browser tabs and links opened from Mail or Messages unload after 10 minutes out of sight, and reload when shown. Messages services follow their own mode."
+msgstr "Вимкнено: вкладки браузера й посилання, відкриті з Пошти чи Повідомлень, вивантажуються після 10 хвилин поза увагою і завантажуються знову під час показу. Сервіси Повідомлень працюють за власним режимом."
 
 msgid "Off. Buys more GB-hours when they run low."
 msgstr "Вимкнено. Докуповує ГБ-години, коли вони закінчуються."
