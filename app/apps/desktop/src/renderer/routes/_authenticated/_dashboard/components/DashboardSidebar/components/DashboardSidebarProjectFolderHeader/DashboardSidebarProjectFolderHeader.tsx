@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import {
 	LuFolderPlus,
 	LuMessageSquare,
@@ -25,6 +25,8 @@ interface DashboardSidebarProjectFolderHeaderProps {
 	onNewFolder?: (folderKey: string) => void;
 	/** Only a folder made with "New folder" can be deleted (D-67). */
 	onDelete?: (folderKey: string) => void;
+	/** Agent status of the projects inside, shown while collapsed. */
+	status?: ReactNode;
 }
 
 /** A collapsible folder of projects, named after the folder on disk (D-16). */
@@ -37,6 +39,7 @@ export function DashboardSidebarProjectFolderHeader({
 	onNewFolder,
 	onOpenWithChat,
 	onDelete,
+	status,
 }: DashboardSidebarProjectFolderHeaderProps) {
 	const { t } = useLingui();
 	const [isRenaming, setIsRenaming] = useState(false);
@@ -64,6 +67,7 @@ export function DashboardSidebarProjectFolderHeader({
 			}
 			isCollapsed={isCollapsed}
 			isEditing={isRenaming}
+			status={status}
 			onToggleCollapse={() => onToggleCollapse(folderKey, !isCollapsed)}
 			label={
 				isRenaming ? (

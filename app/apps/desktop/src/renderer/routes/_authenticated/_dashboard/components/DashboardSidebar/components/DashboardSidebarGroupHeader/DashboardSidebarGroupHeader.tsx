@@ -26,6 +26,8 @@ interface DashboardSidebarGroupHeaderProps
 	 * line up icon under icon and name under name.
 	 */
 	glyph?: ReactNode;
+	/** Shown in the actions' place until hover, e.g. agent status. */
+	status?: ReactNode;
 }
 
 /** Shared visual and interaction shell for every nested sidebar group. */
@@ -43,6 +45,7 @@ export const DashboardSidebarGroupHeader = forwardRef<
 			isDraggable = false,
 			indentation = "workspace",
 			glyph,
+			status,
 			className,
 			...props
 		},
@@ -97,6 +100,11 @@ export const DashboardSidebarGroupHeader = forwardRef<
 			{!isEditing && (
 				// One action keeps the 20px slot; several sit side by side with a gap.
 				<div className="ml-1 flex h-5 min-w-5 shrink-0 items-center justify-center">
+					{status ? (
+						<span className="flex group-hover:hidden group-has-[:focus]:hidden">
+							{status}
+						</span>
+					) : null}
 					{actions ? (
 						// biome-ignore lint/a11y/noStaticElementInteractions: Nested action controls own their semantics; this wrapper isolates them from the header toggle.
 						<div

@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import { DeleteProjectDialog } from "renderer/routes/_authenticated/components/DeleteProjectDialog";
 import type { DashboardSidebarProject } from "../../types";
 import { getProjectChildrenWorkspaces } from "../../utils/projectChildren";
+import { DashboardSidebarGroupStatus } from "../DashboardSidebarGroupStatus";
 import { DashboardSidebarCollapsedProjectContent } from "./components/DashboardSidebarCollapsedProjectContent";
 import { DashboardSidebarExpandedProjectContent } from "./components/DashboardSidebarExpandedProjectContent";
 import { DashboardSidebarProjectContextMenu } from "./components/DashboardSidebarProjectContextMenu";
@@ -38,6 +39,10 @@ export function DashboardSidebarProjectSection({
 	const flattenedCollapsedWorkspaces = useMemo(
 		() => getProjectChildrenWorkspaces(project.children),
 		[project.children],
+	);
+	const collapsedWorkspaceIds = useMemo(
+		() => flattenedCollapsedWorkspaces.map((workspace) => workspace.id),
+		[flattenedCollapsedWorkspaces],
 	);
 
 	const {
@@ -123,6 +128,13 @@ export function DashboardSidebarProjectSection({
 						workspaceShortcutLabels={workspaceShortcutLabels}
 						onWorkspaceHover={onWorkspaceHover}
 						onToggleCollapse={() => onToggleCollapse(project.id)}
+						status={
+							project.isCollapsed ? (
+								<DashboardSidebarGroupStatus
+									workspaceIds={collapsedWorkspaceIds}
+								/>
+							) : undefined
+						}
 					/>
 					{importWorktreesDialog}
 					{deleteProjectDialog}
@@ -158,6 +170,13 @@ export function DashboardSidebarProjectSection({
 					onToggleCollapse={() => onToggleCollapse(project.id)}
 					onOpenFolder={handleOpenFolder}
 					onNewWorkspace={handleNewWorkspace}
+					status={
+						project.isCollapsed ? (
+							<DashboardSidebarGroupStatus
+								workspaceIds={collapsedWorkspaceIds}
+							/>
+						) : undefined
+					}
 					{...(dragHandleAttributes ?? {})}
 					{...(dragHandleListeners ?? {})}
 				/>

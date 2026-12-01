@@ -40,6 +40,7 @@ import { DashboardSidebarChannelsSection } from "./components/DashboardSidebarCh
 import { DashboardSidebarCollapsedFolder } from "./components/DashboardSidebarCollapsedFolder";
 import { DashboardSidebarDevsSection } from "./components/DashboardSidebarDevsSection";
 import { DashboardSidebarGithubNotice } from "./components/DashboardSidebarGithubNotice";
+import { DashboardSidebarGroupStatus } from "./components/DashboardSidebarGroupStatus";
 import { DashboardSidebarHeader } from "./components/DashboardSidebarHeader";
 import { DashboardSidebarHiddenProjects } from "./components/DashboardSidebarHiddenProjects";
 import { DashboardSidebarHoverCardOverlay } from "./components/DashboardSidebarHoverCardOverlay";
@@ -744,6 +745,21 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 												nextCollapsed,
 											);
 										}}
+										status={
+											row.folder.isCollapsed &&
+											!isFilterActive &&
+											!row.isRevealed ? (
+												<DashboardSidebarGroupStatus
+													workspaceIds={projectsInFolderTree(
+														row.folder,
+													).flatMap((project) =>
+														getProjectChildrenWorkspaces(project.children).map(
+															(workspace) => workspace.id,
+														),
+													)}
+												/>
+											) : undefined
+										}
 										onRename={projectFolders.renameFolder}
 										onNewFolder={setNewFolderParent}
 										// A folder made here that is not a project yet can open
