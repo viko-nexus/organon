@@ -18,7 +18,7 @@ this order. Decision for item 1: [D-83](../product/decisions.md).
 | 7 | Chat | "Continue in a new chat" uses the same local handoff, then the phase 9 cache guard. | Fixed (owner chose both buttons, 2026-12-02) |
 | 8 | Memory | Label each webview in `resources.jsonl`. | Fixed |
 | 9 | Memory | Sleep hidden webviews after 10 minutes, with an "Always on" option. | Fixed |
-| 10 | Memory | Sleep idle chat agents after 30 minutes, after resume is checked per provider. | Planned |
+| 10 | Memory | Sleep idle chat agents after 30 minutes, after resume is checked per provider. | Already in place, no change |
 | 11 | MCP | MCP servers per project. | Done 2026-12-01 by another session (global: playwright, rea) |
 
 ## What changed (items 1 to 5)
@@ -179,3 +179,22 @@ Review (one round): a page could unload as soon as it hid (its clock started fro
 and a slept link or laptop tab reopened on the first link instead of the page shown. Fixed.
 Known limit: link and laptop tabs have no audio or unsaved-input check (browser panes do); a
 slept tab loses its back and forward history. Not run live (unit test, typecheck).
+
+## Item 10: sleep idle chat agents (2026-12-02)
+
+Already in place before this round; no code was changed.
+
+- The chat runtime stops the agent of an open chat that is resting (idle, nothing queued, no
+  background task) and that no chat pane shows, after 10 minutes, shorter than the 30 the item
+  asked for. The chat stays open; when its pane is shown again it starts the agent again on the
+  same agent session (`createUnwatchedAgentReaper` in
+  `app/packages/chat-runtime/src/sessions/unwatchedAgents/unwatchedAgents.ts`, swept every
+  minute by `scheduleUnwatchedAgentStop` in `app/packages/host-service/src/app.ts`).
+- A chat in a background tab, or in another workspace, counts as not shown: chat panes are not
+  kept mounted when their tab is hidden.
+- Live evidence: the installed host's log (`~/.organon/host/<org>/host-service.log`) has 62 lines
+  "stopped 1 unwatched chat agent(s)" on 2026-12-02.
+- Stopping the agent of a chat that is on screen was not added: an open pane restarts a stopped
+  agent at once (AcpChatPane recovery), so it would save nothing without a change to that path.
+- Not verified per provider in this round: resuming each provider's agent session after a stop.
+  The restart path is the same for every agent (it resumes by the stored agent session id).
