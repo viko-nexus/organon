@@ -13,7 +13,12 @@ export function useSleepingHiddenPages(
 	const keepLoaded = useSettings((s) => s.keepHiddenPagesLoaded);
 	const hiddenSince = useRef(new Map<string, number>());
 	const watching = !keepLoaded && ids.some((id) => id !== shownId);
-	const now = useNow(60_000, watching);
-	if (keepLoaded) return NONE;
-	return hiddenPagesAsleep(hiddenSince.current, ids, shownId, now.getTime());
+	// Only re-renders on a tick; the time itself is read fresh, so a page just
+	// hidden does not inherit a tick from hours ago.
+	useNow(60_000, watching);
+	if (keepLoaded) {
+		hiddenSince.current.clear();
+		return NONE;
+	}
+	return hiddenPagesAsleep(hiddenSince.current, ids, shownId, Date.now());
 }

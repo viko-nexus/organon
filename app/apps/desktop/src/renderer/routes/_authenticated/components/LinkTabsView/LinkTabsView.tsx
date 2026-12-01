@@ -31,7 +31,7 @@ export function LinkTabsView({ source }: { source: LinkSource }) {
 					{!asleep.has(tab.id) && (
 						<LinkPage
 							url={tab.url}
-							onTitle={(title) => setTabTitle(source, tab.id, title)}
+							onTitle={(title, url) => setTabTitle(source, tab.id, title, url)}
 						/>
 					)}
 				</div>

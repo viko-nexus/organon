@@ -24,7 +24,13 @@ export const useLinkBrowserStore = create<{
 	openTab: (source: LinkSource, url: string) => void;
 	closeTab: (source: LinkSource, id: string) => void;
 	showTab: (source: LinkSource, id: string | null) => void;
-	setTabTitle: (source: LinkSource, id: string, title: string) => void;
+	/** The page a tab shows now, so a tab that slept reopens on it. */
+	setTabTitle: (
+		source: LinkSource,
+		id: string,
+		title: string,
+		url: string,
+	) => void;
 }>((set) => ({
 	url: null,
 	requestId: 0,
@@ -52,19 +58,18 @@ export const useLinkBrowserStore = create<{
 		set((state) => ({
 			tabs: { ...state.tabs, [source]: { ...state.tabs[source], active: id } },
 		})),
-	setTabTitle: (source, id, title) =>
+	setTabTitle: (source, id, title, url) =>
 		set((state) => {
 			const current = state.tabs[source];
-			if (current.tabs.find((tab) => tab.id === id)?.title === title) {
-				return state;
-			}
+			const tab = current.tabs.find((entry) => entry.id === id);
+			if (tab?.title === title && tab.url === url) return state;
 			return {
 				tabs: {
 					...state.tabs,
 					[source]: {
 						...current,
 						tabs: current.tabs.map((tab) =>
-							tab.id === id ? { ...tab, title } : tab,
+							tab.id === id ? { ...tab, title, url } : tab,
 						),
 					},
 				},
