@@ -17045,6 +17045,9 @@ msgstr "Stiamo assumendo"
 msgid "Web Fetch"
 msgstr "Recupero web"
 
+msgid "Web pages"
+msgstr "Pagine web"
+
 msgid "Web Search"
 msgstr "Ricerca web"
 

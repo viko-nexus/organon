@@ -15,6 +15,7 @@ import {
 	getSubtreePids,
 	type ProcessSnapshot,
 } from "./process-tree";
+import { webviewLabel } from "./webview-labels";
 
 const JOURNAL_PATH = path.join(ORGANON_HOME_DIR, "resources.jsonl");
 const MAX_JOURNAL_BYTES = 20 * 1024 * 1024;
@@ -146,6 +147,21 @@ function webContentsKindByPid(): Map<number, string> {
 	return kinds;
 }
 
+/** Each web page process's label, such as "messages · web.whatsapp.com". */
+export function webviewLabelsByPid(): Map<number, string> {
+	const labels = new Map<number, Set<string>>();
+	for (const contents of webContents.getAllWebContents()) {
+		if (contents.isDestroyed()) continue;
+		const type = contents.getType();
+		if (type !== "webview" && type !== "browserView") continue;
+		const pid = contents.getOSProcessId();
+		const set = labels.get(pid) ?? new Set<string>();
+		set.add(webviewLabel(contents.session.storagePath, contents.getURL()));
+		labels.set(pid, set);
+	}
+	return new Map([...labels].map(([pid, set]) => [pid, [...set].join(", ")]));
+}
+
 export async function readRoots() {
 	const organizationIds = await readdir(
 		path.join(ORGANON_HOME_DIR, "host"),
@@ -164,13 +180,19 @@ export async function readRoots() {
 function readDesktop(snapshot: ProcessSnapshot) {
 	const heap = process.memoryUsage();
 	const kinds = webContentsKindByPid();
-	const renderers: (ProcessEntry & { kind: string })[] = [];
+	const labels = webviewLabelsByPid();
+	const renderers: (ProcessEntry & { kind: string; label?: string })[] = [];
 	const helpers: (ProcessEntry & { kind: string })[] = [];
 	for (const metric of app.getAppMetrics()) {
 		if (metric.type === "Browser") continue;
 		const entry = describe(snapshot, metric.pid);
 		if (metric.type === "Tab") {
-			renderers.push({ ...entry, kind: kinds.get(metric.pid) ?? "unknown" });
+			const label = labels.get(metric.pid);
+			renderers.push({
+				...entry,
+				kind: kinds.get(metric.pid) ?? "unknown",
+				...(label ? { label } : {}),
+			});
 		} else {
 			helpers.push({
 				...entry,

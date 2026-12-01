@@ -17045,6 +17045,9 @@ msgstr "İşe alıyoruz"
 msgid "Web Fetch"
 msgstr "Web getirme"
 
+msgid "Web pages"
+msgstr "Web sayfaları"
+
 msgid "Web Search"
 msgstr "Web araması"
 

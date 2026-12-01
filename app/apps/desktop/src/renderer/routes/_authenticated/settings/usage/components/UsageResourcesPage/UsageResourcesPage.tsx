@@ -238,6 +238,24 @@ function SystemOverview({ snapshot }: { snapshot: ResourceMetricsSnapshot }) {
 					value={formatMemory(freeMemory)}
 				/>
 			</div>
+			{snapshot.app.webviews && snapshot.app.webviews.length > 0 && (
+				<div className="flex flex-col gap-0.5 pt-1" data-webview-list>
+					<div className="text-[10px] text-muted-foreground uppercase tracking-wide">
+						{t({ message: "Web pages" })}
+					</div>
+					{snapshot.app.webviews.map((webview) => (
+						<div
+							key={webview.label}
+							className="flex items-center justify-between gap-3 text-xs"
+						>
+							<span className="min-w-0 truncate">{webview.label}</span>
+							<span className="shrink-0 text-muted-foreground tabular-nums">
+								{formatMemory(webview.memory)}
+							</span>
+						</div>
+					))}
+				</div>
+			)}
 		</div>
 	);
 }

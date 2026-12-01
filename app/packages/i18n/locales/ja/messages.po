@@ -17045,6 +17045,9 @@ msgstr "採用中"
 msgid "Web Fetch"
 msgstr "ウェブ取得"
 
+msgid "Web pages"
+msgstr "Web ページ"
+
 msgid "Web Search"
 msgstr "ウェブ検索"
 

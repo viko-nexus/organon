@@ -17045,6 +17045,9 @@ msgstr "채용 중"
 msgid "Web Fetch"
 msgstr "웹 가져오기"
 
+msgid "Web pages"
+msgstr "웹 페이지"
+
 msgid "Web Search"
 msgstr "웹 검색"
 

@@ -26,6 +26,8 @@ export interface AppMetrics extends UsageValues {
 	main: UsageValues;
 	renderer: UsageValues;
 	other: UsageValues;
+	/** Web page processes (Messages, link tabs, browser panes), heaviest first. */
+	webviews?: (UsageValues & { label: string })[];
 }
 
 export interface HostMetrics {

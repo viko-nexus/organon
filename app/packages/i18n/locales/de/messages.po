@@ -17045,6 +17045,9 @@ msgstr "Wir stellen ein"
 msgid "Web Fetch"
 msgstr "Web-Abruf"
 
+msgid "Web pages"
+msgstr "Webseiten"
+
 msgid "Web Search"
 msgstr "Websuche"
 

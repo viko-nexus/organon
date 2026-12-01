@@ -17045,6 +17045,9 @@ msgstr "Estamos contratando"
 msgid "Web Fetch"
 msgstr "Obtención web"
 
+msgid "Web pages"
+msgstr "Páginas web"
+
 msgid "Web Search"
 msgstr "Búsqueda web"
 

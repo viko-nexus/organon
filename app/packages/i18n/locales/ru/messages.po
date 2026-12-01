@@ -17045,6 +17045,9 @@ msgstr "Мы нанимаем"
 msgid "Web Fetch"
 msgstr "Загрузка веб-страницы"
 
+msgid "Web pages"
+msgstr "Веб-страницы"
+
 msgid "Web Search"
 msgstr "Поиск в интернете"
 

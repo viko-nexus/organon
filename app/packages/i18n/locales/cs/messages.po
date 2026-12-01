@@ -17045,6 +17045,9 @@ msgstr "Nabíráme"
 msgid "Web Fetch"
 msgstr "Načtení webu"
 
+msgid "Web pages"
+msgstr "Webové stránky"
+
 msgid "Web Search"
 msgstr "Vyhledávání na webu"
 
