@@ -14,6 +14,7 @@
 | [plan/phase-09-token-methodology.md](plan/phase-09-token-methodology.md) | Agreed 2026-11-25: save tokens with Organon's own features (measure, slim the context, guide the agents), measured on the usage data (D-64). |
 | [plan/phase-10-openbot-ideas.md](plan/phase-10-openbot-ideas.md) | Agreed 2026-11-24: which OpenBot features Organon takes as ideas, with its own code, and in what order (D-61, D-62). |
 | [plan/phase-11-commercial-release.md](plan/phase-11-commercial-release.md) | Proposed 2026-11-24, not started: selling Organon to developers worldwide, payments through a Merchant of Record, and what must be done first (D-63). |
+| [plan/phase-14-owner-review-2026-12-01.md](plan/phase-14-owner-review-2026-12-01.md) | The owner's review of 2026-12-01: eleven items, UI fixes 1–5 first, with the worktree audit and E2E results. |
 | [product/decisions.md](product/decisions.md) | Decision log with date, reason and evidence. |
 | [product/naming.md](product/naming.md) | Why "Organon", the names we checked, and the risk that comes with it. |
 | [brand/README.md](brand/README.md) | The lyre logo: SVG sources, macOS icon, stamp, colours and rules. |
