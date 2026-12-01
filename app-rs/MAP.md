@@ -12,7 +12,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 |---|---|---|---|
 | 0 | `health` | `check` | done 2026-11-22, replay 2/2 |
 | 4 | `system.updateStatus` | | moves with the self-updater: its state lives in the original |
-| 5 | `host.info` | | moves with the API client: it asks the API for the organization |
+| retire | `host.info` | | only the tray calls it, by a plain GET the front door hands to the original; ported when host-service retires |
 | 1d | `config` (reads) | `getConfigContent`, `getConfigFiles` | done 2026-11-23, replay 12/12 |
 | 2b | `config.shouldShowSetupCard`, `config.getWorkspaceRunDefinition` | `shouldShowSetupCard`, `getWorkspaceRunDefinition` | done 2026-11-23, replay 56/56 (with the writes below) |
 | 1a | `workspace` (reads) | `get`, `repositories`, `list` | done 2026-11-22, replay 15/15 |
@@ -50,12 +50,14 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 4-2 | `workspace.update`; the bridge's `nameChosen` | `workspace_update::update` | done 2026-11-28 ([#173](https://github.com/viko-nexus/organon/pull/173)), replay 15/15 |
 | 4-6 | `panes`, `notifications` | | after wave 6, with terminals, the browser bridge and the event bus |
 | 3 | `workspaces` (writes), `workspace.delete` | | move with the git writes and workspaces |
-| 5 | `attachments.importFromCloud`, `attachments.materializeIntoWorkspace` | | move with the cloud calls; check the server first (hard rule 1) |
+| cloud | `attachments.importFromCloud`, `attachments.materializeIntoWorkspace` | | the CLI's upload to cloud storage; the local API has none: part of the cloud-only check |
 | 5-2 | `settings.branchPrefix.gitInfo` | `settings::branch_prefix_git_info` | done 2026-12-01 ([#178](https://github.com/viko-nexus/organon/pull/178)), replay 27/27 |
 | 6 | `sessions` | | moves with the chat runtime |
 | 3 | `git` (writes), `workspaceCreation`, `workspaceCleanup`, `project` | the parts above (3-0 to 3e) | wave 3 done 2026-11-27 as scoped; moved on: workspace create, restore and destroy after waves 4 and 6, `project.remove` and `project.purge` to wave 4, `workspaceCreation.adopt` with the v1 migration, `searchRemoteBranches` to wave 5 |
 | 5-1 | `pullRequests.historyByWorkspaces`, `getLinkedWorkspace`, `unlinkFromWorkspace` | `pull_requests::history_by_workspaces`, `get_linked_workspace`, `unlink_from_workspace` | done 2026-11-28 ([#176](https://github.com/viko-nexus/organon/pull/176)), replay 24/24 |
-| 5 | `pullRequests` (the rest), `github` | | open |
+| 5 | `github.getWorkItem`, `workspaceCreation.searchGitHubIssues`, `searchPullRequests`, `getRepoContributors`, `getPullRequestRowDetails` | | open: they call GitHub through Octokit, which the replay cannot fake yet |
+| 4-6 | `pullRequests.getByWorkspaces`, `refreshByWorkspaces`, `createForWorkspace` | | after wave 6, with the pull request runtime, the git watcher and the event bus |
+| — | `pullRequests` (11) and `github` (13) that nothing calls, and `workspaceCreation.searchRemoteBranches` (cloud workspaces only) | | not ported ([D-82](../docs/product/decisions.md)) |
 | 6 | `agents`, `agentJobs`, `terminalAgents`, `agentTooling`, `usage`, `linkPreview` | | open |
 | ? | `sandbox`, `teleport`, `mobile` | | check reachability first |
 

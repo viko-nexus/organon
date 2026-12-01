@@ -1668,3 +1668,32 @@ the panel (not only in its app), and to build it before wave 5-2 ("oke setuju").
   so a shell keeps running elsewhere. Its tabs are not kept across restarts.
 
 Built in [#177](https://github.com/viko-nexus/organon/pull/177).
+
+## D-82 · 2026-12-01 · Unused GitHub procedures are not ported to Rust
+
+The wave 5 survey of phase 13 looked for every caller of host-service's `pullRequests` and
+`github` procedures in the desktop, the CLI and the agent tools. 24 have none: 11 in
+`pullRequests` (`getContent`, `getContentByRepo`, `getDiff`, `getDiffByRepo`, `addComment`,
+`getThreads`, `mergePR`, `replyToThread`, `setDraft`, `setState`, `setThreadResolution`) and
+13 in `github` (`getPRStatus`, `getPR`, `listPRs`, `getRepo`, `listDeployments`,
+`listDeploymentStatuses`, `getUser`, `getPullRequestDetail`, `mergePR`, `markPullRequestReady`,
+`updatePullRequestBranch`, `reopenPullRequest`, `dequeuePullRequest`). 18 of them say
+`@deprecated ... Kept for released clients`
+([pull-requests.ts L77](https://github.com/viko-nexus/organon/blob/698c1c782/app/packages/host-service/src/trpc/router/pull-requests/pull-requests.ts#L77),
+[github.ts L52](https://github.com/viko-nexus/organon/blob/698c1c782/app/packages/host-service/src/trpc/router/github/github.ts#L52)); Organon has
+no released clients. The desktop's pull request actions go through its own main process or the
+API, never the workspace's host
+([pullRequestClient.ts L166](https://github.com/viko-nexus/organon/blob/698c1c782/app/apps/desktop/src/renderer/routes/_authenticated/_dashboard/pull-requests/utils/pullRequestClient/pullRequestClient.ts#L166)).
+
+- `workspaceCreation.searchRemoteBranches` joins them. Its one caller runs only for a cloud
+  workspace ([useBranchContext.ts L58](https://github.com/viko-nexus/organon/blob/698c1c782/app/apps/desktop/src/renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/hooks/useBranchContext/useBranchContext.ts#L58)),
+  behind the `CLOUD_WORKSPACES` flag
+  ([NewWorkspaceScreen.tsx L193](https://github.com/viko-nexus/organon/blob/698c1c782/app/apps/desktop/src/renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/NewWorkspaceScreen/NewWorkspaceScreen.tsx#L193)),
+  and every flag is off in Organon
+  ([feature-flags.ts L5](https://github.com/viko-nexus/organon/blob/698c1c782/app/apps/desktop/src/renderer/lib/feature-flags/feature-flags.ts#L5));
+  cloud workspaces are not planned. Its port was written and matched the original (wave5-3 25/25,
+  every wave 1038/1038) before the review found this, and was not merged.
+- They stay in host-service and go when it retires; the Rust host never answers them.
+- The owner agreed on 2026-12-01 ("setuju"; for `searchRemoteBranches`, "oke").
+- Limit: callers were found by their `.query`/`.mutate` calls; a call built from a name held in
+  a string would not show.
