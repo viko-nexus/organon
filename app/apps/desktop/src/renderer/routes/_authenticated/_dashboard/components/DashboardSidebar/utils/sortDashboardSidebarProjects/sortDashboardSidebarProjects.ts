@@ -21,6 +21,12 @@ function newest(times: number[]): number {
 	return known.length > 0 ? Math.max(...known) : Number.NaN;
 }
 
+// A-Z ignoring case, with numbers in order: "perizinan-2" before "perizinan-10".
+const byNameCollator = new Intl.Collator(undefined, {
+	sensitivity: "base",
+	numeric: true,
+});
+
 function makeStableComparator<Item>(
 	byTimestamp: (item: Item) => number,
 	byName: (item: Item) => string,
@@ -29,7 +35,7 @@ function makeStableComparator<Item>(
 	return (left, right) => {
 		const diff = rankTime(byTimestamp(right)) - rankTime(byTimestamp(left));
 		if (!Number.isNaN(diff) && diff !== 0) return diff;
-		const names = byName(left).localeCompare(byName(right));
+		const names = byNameCollator.compare(byName(left), byName(right));
 		if (names !== 0) return names;
 		return byId(left).localeCompare(byId(right));
 	};
@@ -39,6 +45,7 @@ function getWorkspaceTimestamp(
 	workspace: DashboardSidebarWorkspace,
 	mode: SidebarProjectSortMode,
 ): number {
+	if (mode === "name") return 0;
 	return mode === "created"
 		? toTime(workspace.createdAt)
 		: getWorkspaceActivityTime(workspace);
@@ -51,8 +58,10 @@ function getChildTimestamp(
 	child: DashboardSidebarProjectChild,
 	mode: SidebarProjectSortMode,
 ): number {
-	if (child.type === "workspace") {
-		return getWorkspaceTimestamp(child.workspace, mode);
+	if (child.type === "workspace" || mode === "name") {
+		return child.type === "workspace"
+			? getWorkspaceTimestamp(child.workspace, mode)
+			: 0;
 	}
 	const { section } = child;
 	if (mode === "created") return toTime(section.createdAt);
@@ -105,10 +114,10 @@ export function sortDashboardSidebarProjectChildren(
 }
 
 /**
- * Sorts each project's children for a sort mode. The project list itself is
- * always the manual (drag) order: projects are the stable landmarks people
- * navigate by, and reshuffling them under the user because an agent touched
- * a workspace loses the map. `manual` returns the input untouched; the other
+ * Sorts each project's children for a sort mode. The project list itself
+ * keeps the manual (drag) order, except in `name` mode: projects are the
+ * stable landmarks people navigate by, and reshuffling them under the user
+ * because an agent touched a workspace loses the map; a name never moves. `manual` returns the input untouched; the other
  * modes never mutate it, and a project whose children are already in order
  * keeps its identity.
  */
@@ -118,7 +127,15 @@ export function sortDashboardSidebarProjects(
 ): DashboardSidebarProject[] {
 	if (mode === "manual") return projects;
 
-	return projects.map((project) => {
+	const ordered =
+		mode === "name"
+			? [...projects].sort(
+					(left, right) =>
+						byNameCollator.compare(left.name, right.name) ||
+						left.id.localeCompare(right.id),
+				)
+			: projects;
+	return ordered.map((project) => {
 		const children = sortDashboardSidebarProjectChildren(
 			project.children,
 			mode,
