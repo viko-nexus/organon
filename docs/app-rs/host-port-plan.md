@@ -1910,6 +1910,8 @@ feature flag is no caller.
 
 ### 5-4a: the fake GitHub API and the work item
 
+Merged in [#180](https://github.com/viko-nexus/organon/pull/180).
+
 - **The harness:** host-service builds Octokit with GitHub's address. A test-only
   `ORGANON_GITHUB_API_URL` (desktop host-service entry, then `createApp`'s
   `config.githubApiUrl`) points it elsewhere, as it does the Rust host's `Ctx::github_api_url`; unset, both

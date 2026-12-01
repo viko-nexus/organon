@@ -55,7 +55,7 @@ States: `open`, `claimed <session> <date>`, `done <date>` (with its replay resul
 | 6 | `sessions` | | moves with the chat runtime |
 | 3 | `git` (writes), `workspaceCreation`, `workspaceCleanup`, `project` | the parts above (3-0 to 3e) | wave 3 done 2026-11-27 as scoped; moved on: workspace create, restore and destroy after waves 4 and 6, `project.remove` and `project.purge` to wave 4, `workspaceCreation.adopt` with the v1 migration, `searchRemoteBranches` to wave 5 |
 | 5-1 | `pullRequests.historyByWorkspaces`, `getLinkedWorkspace`, `unlinkFromWorkspace` | `pull_requests::history_by_workspaces`, `get_linked_workspace`, `unlink_from_workspace` | done 2026-11-28 ([#176](https://github.com/viko-nexus/organon/pull/176)), replay 24/24 |
-| 5-4a | `github.getWorkItem` | `github::get_work_item` | done 2026-12-01 (wave 5-4a), replay 25/25 |
+| 5-4a | `github.getWorkItem` | `github::get_work_item` | done 2026-12-01 ([#180](https://github.com/viko-nexus/organon/pull/180)), replay 25/25 |
 | 5 | `workspaceCreation.searchGitHubIssues`, `searchPullRequests`, `getRepoContributors`, `getPullRequestRowDetails` | | open: `gh` first, then Octokit; the replay's fake GitHub API (5-4a) serves both |
 | 4-6 | `pullRequests.getByWorkspaces`, `refreshByWorkspaces`, `createForWorkspace` | | after wave 6, with the pull request runtime, the git watcher and the event bus |
 | — | `pullRequests` (11) and `github` (13) that nothing calls, and `workspaceCreation.searchRemoteBranches` (cloud workspaces only) | | not ported ([D-82](../docs/product/decisions.md)) |

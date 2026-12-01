@@ -138,7 +138,7 @@ calendar time. The estimate is redone after wave 3 with its real duration.
   procedures nothing calls are not ported (D-82), nor `searchRemoteBranches`, which only cloud
   workspaces call. 5-4a, the fake GitHub API both hosts reach through a test-only
   `ORGANON_GITHUB_API_URL` (the owner agreed on 2026-12-01) and `github.getWorkItem`, done
-  2026-12-01 (pull request link added at merge). Next: `getRepoContributors`,
+  2026-12-01 in [#180](https://github.com/viko-nexus/organon/pull/180). Next: `getRepoContributors`,
   `getPullRequestRowDetails`, `searchGitHubIssues`, then `searchPullRequests`.
 
 ## Risks
