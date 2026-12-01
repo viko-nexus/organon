@@ -1836,6 +1836,9 @@ msgstr "Після затримки (3 с)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Після кожної відповіді невелика модель пропонує ваше наступне повідомлення. Натисніть Tab, щоб використати його."
 
+msgid "After that, the next message re-reads {tokens} tokens at full price."
+msgstr "Після цього наступне повідомлення перечитає {tokens} токенів за повною ціною."
+
 msgid "Against base"
 msgstr "Порівняно з базовою гілкою"
 
@@ -3186,6 +3189,9 @@ msgstr "Чат"
 msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
 msgstr "Чати просто в Organon. Кожен сервіс відкриває свою вебверсію в окремому сеансі."
 
+msgid "Chat cache expires in {minutesLeft} min"
+msgstr "Кеш чату спливає через {minutesLeft} хв"
+
 msgid "Chat closed"
 msgstr "Чат закрито"
 
@@ -4092,6 +4098,9 @@ msgstr "Продовжити через GitHub"
 
 msgid "Continue with Google"
 msgstr "Продовжити через Google"
+
+msgid "Continue without a summary"
+msgstr "Продовжити без підсумку"
 
 #. placeholder {0}: last.label
 msgid "Continued from the {0} chat"
@@ -10168,6 +10177,9 @@ msgstr "Немає зірок за цей період."
 
 msgid "No Stripe customer found"
 msgstr "Клієнта Stripe не знайдено"
+
+msgid "No summary call: the new chat starts from the last part of this conversation as written."
+msgstr "Без виклику підсумку: новий чат починається з останньої частини цієї розмови як є."
 
 msgid "no tags"
 msgstr "немає тегів"

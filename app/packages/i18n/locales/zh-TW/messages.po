@@ -1842,6 +1842,9 @@ msgstr "延遲後（3 秒）"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "每次回覆後，小型模型會建議你的下一則訊息。按 Tab 使用。"
 
+msgid "After that, the next message re-reads {tokens} tokens at full price."
+msgstr "之後，下一則訊息會以全價重新讀取 {tokens} 個權杖。"
+
 msgid "Against base"
 msgstr "對比基準分支"
 
@@ -3192,6 +3195,9 @@ msgstr "聊天"
 msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
 msgstr "在 Organon 中使用聊天應用程式。每個服務都在各自的工作階段中開啟其網頁版。"
 
+msgid "Chat cache expires in {minutesLeft} min"
+msgstr "聊天快取將在 {minutesLeft} 分鐘後過期"
+
 msgid "Chat closed"
 msgstr "聊天已關閉"
 
@@ -4098,6 +4104,9 @@ msgstr "使用GitHub繼續"
 
 msgid "Continue with Google"
 msgstr "使用Google繼續"
+
+msgid "Continue without a summary"
+msgstr "不含摘要繼續"
 
 #. placeholder {0}: last.label
 msgid "Continued from the {0} chat"
@@ -10174,6 +10183,9 @@ msgstr "此區間內沒有星標。"
 
 msgid "No Stripe customer found"
 msgstr "未找到Stripe客戶"
+
+msgid "No summary call: the new chat starts from the last part of this conversation as written."
+msgstr "不需摘要呼叫：新聊天直接從此對話的最後一部分開始。"
 
 msgid "no tags"
 msgstr "無標籤"

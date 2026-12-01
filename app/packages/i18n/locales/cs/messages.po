@@ -1842,6 +1842,9 @@ msgstr "Po zpoždění (3s)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Po každé odpovědi malý model navrhne vaši další zprávu. Stiskněte Tab pro její použití."
 
+msgid "After that, the next message re-reads {tokens} tokens at full price."
+msgstr "Poté další zpráva znovu načte {tokens} tokenů za plnou cenu."
+
 msgid "Against base"
 msgstr "Proti základní větvi"
 
@@ -3192,6 +3195,9 @@ msgstr "Chat"
 msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
 msgstr "Chatovací aplikace přímo v Organonu. Každá služba otevře svou webovou verzi ve vlastní relaci."
 
+msgid "Chat cache expires in {minutesLeft} min"
+msgstr "Mezipaměť chatu vyprší za {minutesLeft} min"
+
 msgid "Chat closed"
 msgstr "Chat zavřen"
 
@@ -4098,6 +4104,9 @@ msgstr "Pokračovat přes GitHub"
 
 msgid "Continue with Google"
 msgstr "Pokračovat přes Google"
+
+msgid "Continue without a summary"
+msgstr "Pokračovat bez shrnutí"
 
 #. placeholder {0}: last.label
 msgid "Continued from the {0} chat"
@@ -10174,6 +10183,9 @@ msgstr "V tomto období žádné hvězdy."
 
 msgid "No Stripe customer found"
 msgstr "Nenalezen žádný zákazník ve Stripe"
+
+msgid "No summary call: the new chat starts from the last part of this conversation as written."
+msgstr "Bez volání shrnutí: nový chat začne od poslední části této konverzace tak, jak je."
 
 msgid "no tags"
 msgstr "žádné štítky"

@@ -30,6 +30,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { env } from "renderer/env.renderer";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
+import { useNow } from "renderer/hooks/useNow";
 import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions";
 import { useStableList } from "renderer/hooks/useStableList";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
@@ -78,6 +79,7 @@ import {
 	WorkDrawer,
 	type WorkDrawerHandle,
 } from "../WorkDrawer";
+import { CacheGuardNotice } from "./components/CacheGuardNotice";
 import { ComposerChips } from "./components/ComposerChips";
 import {
 	type SwitchAccount,
@@ -95,6 +97,7 @@ import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
 import { useStoredHistory } from "./hooks/useStoredHistory";
 import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
 import { useSubagentTarget } from "./hooks/useSubagentTarget";
+import { cacheGuard, MIN_CONTEXT_TOKENS } from "./utils/cacheGuard";
 import { escapeBack } from "./utils/escapeBack";
 import { settledToolCalls } from "./utils/settledToolCalls";
 import { setupEnvironmentId } from "./utils/setupEnvironmentLink";
@@ -349,6 +352,35 @@ export function SessionView({
 		() => latestSessionUsage(session.snapshot.turns),
 		[session.snapshot.turns],
 	);
+	// When the last turn ended; null while one runs or before the first.
+	const idleSinceMs = useMemo(() => {
+		let last: number | null = null;
+		for (const turn of session.snapshot.turns.values()) {
+			if (turn.status === "running") return null;
+			if (
+				turn.completedAtMs !== undefined &&
+				(last === null || turn.completedAtMs > last)
+			) {
+				last = turn.completedAtMs;
+			}
+		}
+		return last;
+	}, [session.snapshot.turns]);
+	const guardsCache =
+		presetId === "claude" &&
+		!agentSwitch?.via &&
+		idleSinceMs !== null &&
+		(sessionUsage?.contextUsed ?? 0) >= MIN_CONTEXT_TOKENS;
+	const cacheNow = useNow(30_000, guardsCache);
+	const [cacheDismissedAt, setCacheDismissedAt] = useState<number | null>(null);
+	const cacheWarning =
+		guardsCache && sessionUsage && cacheDismissedAt !== idleSinceMs
+			? cacheGuard({
+					contextUsed: sessionUsage.contextUsed,
+					idleSinceMs,
+					now: cacheNow.getTime(),
+				})
+			: null;
 
 	const snapshotItems = session.snapshot.items;
 	const setupEnvironment = useMemo(() => {
@@ -452,6 +484,21 @@ export function SessionView({
 					}
 				: undefined,
 		[onContinueInNewChat, sendPrompt, chatSessionId],
+	);
+	// The same new chat, seeded with this chat's own messages: no model call.
+	const continueInNewChatLocally = useMemo(
+		() =>
+			onContinueInNewChat
+				? () => {
+						const transcript = buildChatHandoffTranscript(
+							timelineRef.current,
+							snapshotRef.current,
+							agentLabel ?? "Agent",
+						);
+						if (transcript.trim()) onContinueInNewChat(transcript);
+					}
+				: undefined,
+		[onContinueInNewChat, agentLabel],
 	);
 	useEffect(() => {
 		if (!handoffClientId) return;
@@ -906,8 +953,7 @@ export function SessionView({
 				)}
 				<WorkDrawer
 					notice={
-						usageLimit &&
-						!held && (
+						usageLimit && !held ? (
 							<UsageLimitNotice
 								agent={usageLimit.agent}
 								hostUrl={usageLimit.hostUrl}
@@ -917,7 +963,35 @@ export function SessionView({
 								onSwitchAccount={usageLimit.onSwitchAccount}
 								sessionAccount={usageLimit.sessionAccount}
 							/>
-						)
+						) : cacheWarning &&
+							sessionUsage &&
+							!held &&
+							handoffClientId === null &&
+							queuedPrompts.length === 0 ? (
+							<CacheGuardNotice
+								contextUsed={sessionUsage.contextUsed}
+								minutesLeft={cacheWarning.minutesLeft}
+								onCompact={
+									sessionState?.availableCommands?.some(
+										(command) => command.name === "compact",
+									)
+										? () => {
+												setCacheDismissedAt(idleSinceMs);
+												sendPrompt([{ type: "text", text: "/compact" }]);
+											}
+										: undefined
+								}
+								onContinueInNewChat={
+									continueInNewChatLocally
+										? () => {
+												setCacheDismissedAt(idleSinceMs);
+												continueInNewChatLocally();
+											}
+										: undefined
+								}
+								onDismiss={() => setCacheDismissedAt(idleSinceMs)}
+							/>
+						) : undefined
 					}
 					onExit={returnToComposer}
 					paneRef={paneRef}
@@ -956,6 +1030,9 @@ export function SessionView({
 					onNewChat={onNewChat}
 					onContinueInNewChat={
 						handoffClientId === null ? continueInNewChat : undefined
+					}
+					onContinueInNewChatLocally={
+						handoffClientId === null ? continueInNewChatLocally : undefined
 					}
 					onFork={onFork ? forkWithTranscript : undefined}
 					canForkToWorktree={canForkToWorktree}

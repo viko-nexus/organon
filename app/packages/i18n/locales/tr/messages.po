@@ -1842,6 +1842,9 @@ msgstr "Gecikmeden sonra (3 sn)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Her yanıttan sonra küçük bir model bir sonraki mesajınızı önerir. Kullanmak için Tab'a basın."
 
+msgid "After that, the next message re-reads {tokens} tokens at full price."
+msgstr "Bundan sonra sonraki mesaj {tokens} jetonu tam fiyatla yeniden okur."
+
 msgid "Against base"
 msgstr "Temele göre"
 
@@ -3192,6 +3195,9 @@ msgstr "Sohbet"
 msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
 msgstr "Organon içinde sohbet uygulamaları. Her hizmet web sürümünü kendi oturumunda açar."
 
+msgid "Chat cache expires in {minutesLeft} min"
+msgstr "Sohbet önbelleğinin süresi {minutesLeft} dk içinde doluyor"
+
 msgid "Chat closed"
 msgstr "Sohbet kapatıldı"
 
@@ -4098,6 +4104,9 @@ msgstr "GitHub ile devam et"
 
 msgid "Continue with Google"
 msgstr "Google ile devam et"
+
+msgid "Continue without a summary"
+msgstr "Özet olmadan devam et"
 
 #. placeholder {0}: last.label
 msgid "Continued from the {0} chat"
@@ -10174,6 +10183,9 @@ msgstr "Bu aralıkta yıldız yok."
 
 msgid "No Stripe customer found"
 msgstr "Stripe müşterisi bulunamadı"
+
+msgid "No summary call: the new chat starts from the last part of this conversation as written."
+msgstr "Özet çağrısı yok: yeni sohbet bu konuşmanın son bölümünden olduğu gibi başlar."
 
 msgid "no tags"
 msgstr "etiket yok"

@@ -15,7 +15,7 @@ this order. Decision for item 1: [D-83](../product/decisions.md).
 | 5 | Files tab | Names are 12px and "modified" is a dark amber, unlike VS Code's explorer. | Fixed |
 | 5b | Sidebar | PROJECTS "Sort by" has no Name order (added to this build on 2026-12-01). | Fixed |
 | 6 | Chat | A chat that hits its usage limit stops; switch provider (Claude, Codex, 9Router, Antigravity) with a local transcript handoff, and a "copy summary" button for terminal agents. Owner decision 2026-12-01: the composer picker becomes the provider + model picker, a switch continues the same chat, the presets bar is hidden by default. | Fixed |
-| 7 | Chat | "Continue in a new chat" uses the same local handoff, then the phase 9 cache guard. | Planned |
+| 7 | Chat | "Continue in a new chat" uses the same local handoff, then the phase 9 cache guard. | Fixed (owner chose both buttons, 2026-12-02) |
 | 8 | Memory | Label each webview in `resources.jsonl`. | Planned |
 | 9 | Memory | Sleep hidden webviews after 10 minutes, with an "Always on" option. | Planned |
 | 10 | Memory | Sleep idle chat agents after 30 minutes, after resume is checked per provider. | Planned |
@@ -132,3 +132,24 @@ Open points:
 - After a dev restart a closed Codex chat was once reopened as an extra tab; the cause is not
   established (chat recovery after restart), not seen in the installed app yet.
 - Copy summary was not run end to end (it needs a terminal agent session).
+
+## Item 7: local handoff and cache guard (2026-12-02)
+
+The owner chose to keep both (2026-12-02): "Continue in a new chat" still has the agent write a
+summary (one model call), and a second button "Continue without a summary" starts the new chat
+from this chat's own messages (the last 36,000 characters), with no model call. On a large chat
+the start of the conversation can be cut, and the new chat reads more text than a summary.
+
+Cache guard: Claude Code writes its prompt cache with a 1-hour lifetime (owner's transcripts,
+last 2 days to 2026-12-02: 70.7M tokens of 1-hour cache writes, none of 5-minute). A Claude chat
+of 100k tokens or more, idle since its last turn, shows a notice in the last 10 minutes of that
+hour: the next message after expiry re-reads the context at full price. It offers Compact now and
+Continue without a summary, and can be dismissed. Not shown for 9Router or other agents, whose
+cache lifetime is not known.
+
+Review (one round): the notice could send /compact twice or open two chats, the 30-second clock
+ran for every idle Claude chat, and the notice could show while the chat was held. All fixed.
+
+Checks: unit tests (cacheGuard), chat session suites 558/558, `tsc` clean, `check:i18n` clean.
+Not run live: the dev-app E2E of both buttons was stopped (the Mac was under heavy load and
+restarted), and the cache guard needs a 100k-token chat idle for 50 minutes.

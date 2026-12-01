@@ -1842,6 +1842,9 @@ msgstr "Dopo un ritardo (3s)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Dopo ogni risposta, un modello piccolo suggerisce il tuo prossimo messaggio. Premi Tab per usarlo."
 
+msgid "After that, the next message re-reads {tokens} tokens at full price."
+msgstr "Dopo, il prossimo messaggio rilegge {tokens} token a prezzo pieno."
+
 msgid "Against base"
 msgstr "Rispetto alla base"
 
@@ -3192,6 +3195,9 @@ msgstr "Chat"
 msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
 msgstr "App di chat dentro Organon. Ogni servizio apre la sua versione web in una sessione separata."
 
+msgid "Chat cache expires in {minutesLeft} min"
+msgstr "La cache della chat scade tra {minutesLeft} min"
+
 msgid "Chat closed"
 msgstr "Chat chiusa"
 
@@ -4098,6 +4104,9 @@ msgstr "Continua con GitHub"
 
 msgid "Continue with Google"
 msgstr "Continua con Google"
+
+msgid "Continue without a summary"
+msgstr "Continua senza riepilogo"
 
 #. placeholder {0}: last.label
 msgid "Continued from the {0} chat"
@@ -10174,6 +10183,9 @@ msgstr "Nessuna star in questo intervallo."
 
 msgid "No Stripe customer found"
 msgstr "Nessun cliente Stripe trovato"
+
+msgid "No summary call: the new chat starts from the last part of this conversation as written."
+msgstr "Nessuna chiamata di riepilogo: la nuova chat parte dall’ultima parte di questa conversazione così com’è."
 
 msgid "no tags"
 msgstr "nessun tag"

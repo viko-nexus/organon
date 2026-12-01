@@ -1842,6 +1842,9 @@ msgstr "Na vertraging (3 s)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Na elk antwoord stelt een klein model je volgende bericht voor. Druk op Tab om het te gebruiken."
 
+msgid "After that, the next message re-reads {tokens} tokens at full price."
+msgstr "Daarna leest het volgende bericht {tokens} tokens opnieuw tegen de volle prijs."
+
 msgid "Against base"
 msgstr "Ten opzichte van basis"
 
@@ -3192,6 +3195,9 @@ msgstr "Chat"
 msgid "Chat apps inside Organon. Each service opens its web version in a session of its own."
 msgstr "Chat-apps in Organon. Elke dienst opent zijn webversie in een eigen sessie."
 
+msgid "Chat cache expires in {minutesLeft} min"
+msgstr "Chatcache verloopt over {minutesLeft} min"
+
 msgid "Chat closed"
 msgstr "Chat gesloten"
 
@@ -4098,6 +4104,9 @@ msgstr "Doorgaan met GitHub"
 
 msgid "Continue with Google"
 msgstr "Doorgaan met Google"
+
+msgid "Continue without a summary"
+msgstr "Doorgaan zonder samenvatting"
 
 #. placeholder {0}: last.label
 msgid "Continued from the {0} chat"
@@ -10174,6 +10183,9 @@ msgstr "Geen sterren in dit bereik."
 
 msgid "No Stripe customer found"
 msgstr "Geen Stripe-klant gevonden"
+
+msgid "No summary call: the new chat starts from the last part of this conversation as written."
+msgstr "Geen samenvattingsaanroep: de nieuwe chat begint met het laatste deel van dit gesprek zoals het is."
 
 msgid "no tags"
 msgstr "geen tags"
