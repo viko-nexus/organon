@@ -53,6 +53,8 @@ interface PierreTreeStyleOptions {
 	 * explorer shows a search box; the changes-tab section trees don't.
 	 */
 	withSearchChrome?: boolean;
+	/** Row text size; the Files tab uses VS Code's 13px. */
+	fontSize?: string;
 }
 
 /**
@@ -69,6 +71,7 @@ interface PierreTreeStyleOptions {
 export function createPierreTreeStyle({
 	levelIndent,
 	withSearchChrome = false,
+	fontSize = "var(--text-xs)",
 }: PierreTreeStyleOptions): CSSProperties {
 	return {
 		// Layout. Hover/selected backgrounds paint on the row element, which sits
@@ -102,17 +105,15 @@ export function createPierreTreeStyle({
 		"--trees-focus-ring-color-override": "var(--ring)",
 		"--trees-focus-ring-offset-override": "0px",
 
-		// Git status row tint — the green / yellow / red / blue Tailwind palette,
-		// so a 'modified' file in the tree reads the same color as a 'modified'
-		// badge elsewhere in the v2 chrome.
-		"--trees-status-added-override": "oklch(0.627 0.194 149.214)",
-		"--trees-status-untracked-override": "oklch(0.627 0.194 149.214)",
-		"--trees-status-modified-override": "oklch(0.681 0.162 75.834)",
-		"--trees-status-deleted-override": "oklch(0.577 0.245 27.325)",
-		"--trees-status-renamed-override": "oklch(0.6 0.118 244.557)",
-		"--trees-status-ignored-override": "var(--muted-foreground)",
+		// Git status row tint: VS Code's Dark+ / Light+ git decorations (globals.css).
+		"--trees-status-added-override": "var(--git-decoration-added)",
+		"--trees-status-untracked-override": "var(--git-decoration-untracked)",
+		"--trees-status-modified-override": "var(--git-decoration-modified)",
+		"--trees-status-deleted-override": "var(--git-decoration-deleted)",
+		"--trees-status-renamed-override": "var(--git-decoration-renamed)",
+		"--trees-status-ignored-override": "var(--git-decoration-ignored)",
 
-		"--trees-font-size-override": "var(--text-xs)",
+		"--trees-font-size-override": fontSize,
 
 		// Search-bar chrome (Files tab only) — matches our text-input tokens.
 		...(withSearchChrome

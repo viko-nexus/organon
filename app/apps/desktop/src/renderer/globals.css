@@ -442,3 +442,21 @@ html[data-pointer-passthrough] iframe,
 html[data-pointer-passthrough] [data-pointer-passthrough-target] {
 	pointer-events: none;
 }
+
+/* VS Code's git decoration colours, Dark+ and Light+ (extensions/git/package.json). */
+:root {
+	--git-decoration-added: #81b88b;
+	--git-decoration-untracked: #73c991;
+	--git-decoration-modified: #e2c08d;
+	--git-decoration-deleted: #c74e39;
+	--git-decoration-renamed: #73c991;
+	--git-decoration-ignored: #8c8c8c;
+}
+:root.light {
+	--git-decoration-added: #587c0c;
+	--git-decoration-untracked: #007100;
+	--git-decoration-modified: #895503;
+	--git-decoration-deleted: #ad0707;
+	--git-decoration-renamed: #007100;
+	--git-decoration-ignored: #8e8e90;
+}

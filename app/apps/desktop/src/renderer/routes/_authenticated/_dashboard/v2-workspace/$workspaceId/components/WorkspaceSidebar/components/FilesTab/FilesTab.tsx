@@ -58,6 +58,7 @@ import { stripTrailingSlash, toAbs } from "./utils/treePath";
 const TREE_STYLE = createPierreTreeStyle({
 	levelIndent: FILE_EXPLORER_INDENT,
 	withSearchChrome: true,
+	fontSize: "13px",
 });
 
 type GitStatusData = inferRouterOutputs<AppRouter>["git"]["getStatus"];
