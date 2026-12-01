@@ -16,7 +16,7 @@ this order. Decision for item 1: [D-83](../product/decisions.md).
 | 5b | Sidebar | PROJECTS "Sort by" has no Name order (added to this build on 2026-12-01). | Fixed |
 | 6 | Chat | A chat that hits its usage limit stops; switch provider (Claude, Codex, 9Router, Antigravity) with a local transcript handoff, and a "copy summary" button for terminal agents. Owner decision 2026-12-01: the composer picker becomes the provider + model picker, a switch continues the same chat, the presets bar is hidden by default. | Fixed |
 | 7 | Chat | "Continue in a new chat" uses the same local handoff, then the phase 9 cache guard. | Fixed (owner chose both buttons, 2026-12-02) |
-| 8 | Memory | Label each webview in `resources.jsonl`. | Planned |
+| 8 | Memory | Label each webview in `resources.jsonl`. | Fixed |
 | 9 | Memory | Sleep hidden webviews after 10 minutes, with an "Always on" option. | Planned |
 | 10 | Memory | Sleep idle chat agents after 30 minutes, after resume is checked per provider. | Planned |
 | 11 | MCP | MCP servers per project. | Done 2026-12-01 by another session (global: playwright, rea) |
@@ -153,3 +153,15 @@ ran for every idle Claude chat, and the notice could show while the chat was hel
 Checks: unit tests (cacheGuard), chat session suites 558/558, `tsc` clean, `check:i18n` clean.
 Not run live: the dev-app E2E of both buttons was stopped (the Mac was under heavy load and
 restarted), and the cache guard needs a 100k-token chat idle for 50 minutes.
+
+## Item 8: label each web page process (2026-12-02)
+
+Each webview renderer in `~/.organon/resources.jsonl` now carries a `label` such as
+`messages · web.whatsapp.com` or `link · example.com`: the feature comes from its session's
+storage folder (Messages, link tabs and the laptop panel, browser panes), the site from its URL.
+Only the host is logged; a local file or data URL logs its scheme. Settings > Usage > Resources
+lists the web pages with their memory, heaviest first.
+
+Review (one round): the snapshot normalizer dropped the list (the page would never have shown
+it), a page without a host logged its whole URL, and two rows could share a React key. Fixed.
+Checked live after install: the journal lines carry the labels.
