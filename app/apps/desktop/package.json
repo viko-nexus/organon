@@ -56,7 +56,6 @@
 		"detect-libc": "2.0.4",
 		"electron-chrome-extensions": "4.10.0",
 		"electron-chrome-web-store": "0.13.0",
-		"expo-device-hub": "0.18.0",
 		"file-uri-to-path": "1.0.0",
 		"imapflow": "2.11.0",
 		"mailparser": "3.14.2",
