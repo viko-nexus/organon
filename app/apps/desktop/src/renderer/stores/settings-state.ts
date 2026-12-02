@@ -12,6 +12,7 @@ export type SettingsSection =
 	| "mail"
 	| "servers"
 	| "usage"
+	| "providers"
 	| "keyboard"
 	| "behavior"
 	| "browser"

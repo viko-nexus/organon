@@ -8889,6 +8889,9 @@ msgstr "Çalıştır düğmesinin, eşleşen projelerde bu terminal betiğini ba
 msgid "Manage"
 msgstr "Yönet"
 
+msgid "Manage {provider} accounts in Providers"
+msgstr "{provider} hesaplarını Sağlayıcılar'da yönet"
+
 msgid "Manage {title}"
 msgstr "{title} yönet"
 
@@ -8900,6 +8903,9 @@ msgstr "Ortamı yönet"
 
 msgid "Manage environments"
 msgstr "Ortamları yönet"
+
+msgid "Manage in Providers"
+msgstr "Sağlayıcılar'da yönet"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Hizmetleri bağlamak ve yapılandırmak için entegrasyonları web uygulamasından yönetin."
@@ -15317,6 +15323,9 @@ msgstr "Bu eklenti kaynağı yok"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "9Router sağlayıcısı, panelinde oturum açtığınız hesaplarla Claude Code’u 9Router üzerinden çalıştırır."
+
+msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
+msgstr "Her ajan sağlayıcısının oturum açtığı hesaplar ve biri tükendiğinde sohbetin geçtiği sağlayıcı."
 
 msgid "the active organization"
 msgstr "etkin kuruluş"

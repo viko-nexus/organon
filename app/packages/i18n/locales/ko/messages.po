@@ -8889,6 +8889,9 @@ msgstr "해당하는 프로젝트에서 실행 버튼이 이 터미널 스크립
 msgid "Manage"
 msgstr "관리"
 
+msgid "Manage {provider} accounts in Providers"
+msgstr "제공자에서 {provider} 계정 관리"
+
 msgid "Manage {title}"
 msgstr "{title} 관리"
 
@@ -8900,6 +8903,9 @@ msgstr "환경 관리"
 
 msgid "Manage environments"
 msgstr "환경 관리"
+
+msgid "Manage in Providers"
+msgstr "제공자에서 관리"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "웹 앱에서 연동을 관리하며 서비스를 연결하고 설정할 수 있습니다."
@@ -15317,6 +15323,9 @@ msgstr "해당 플러그인 소스가 없습니다"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "9Router 공급자는 9Router 대시보드에서 로그인한 계정으로 9Router를 거쳐 Claude Code를 실행합니다."
+
+msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
+msgstr "각 에이전트 제공자가 로그인에 사용하는 계정과, 한도에 도달했을 때 채팅이 옮겨 가는 제공자입니다."
 
 msgid "the active organization"
 msgstr "활성 조직"

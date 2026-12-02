@@ -8889,6 +8889,9 @@ msgstr "Faz o botão Executar lançar este script de terminal nos projetos corre
 msgid "Manage"
 msgstr "Gerenciar"
 
+msgid "Manage {provider} accounts in Providers"
+msgstr "Gerenciar contas do {provider} em Provedores"
+
 msgid "Manage {title}"
 msgstr "Gerenciar {title}"
 
@@ -8900,6 +8903,9 @@ msgstr "Gerenciar ambiente"
 
 msgid "Manage environments"
 msgstr "Gerenciar ambientes"
+
+msgid "Manage in Providers"
+msgstr "Gerenciar em Provedores"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Gerencie as integrações no app web para conectar e configurar serviços."
@@ -15317,6 +15323,9 @@ msgstr "Essa origem de plugins não existe"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "O provedor 9Router executa o Claude Code pelo 9Router, com as contas em que você entra no painel dele."
+
+msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
+msgstr "As contas com que cada provedor de agentes entra e o provedor para o qual um chat passa quando um se esgota."
 
 msgid "the active organization"
 msgstr "a organização ativa"

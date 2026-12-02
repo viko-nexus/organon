@@ -8883,6 +8883,9 @@ msgstr "Кнопка «Запустити» запускатиме цей скр
 msgid "Manage"
 msgstr "Керувати"
 
+msgid "Manage {provider} accounts in Providers"
+msgstr "Керувати обліковими записами {provider} у розділі «Провайдери»"
+
 msgid "Manage {title}"
 msgstr "Керування: {title}"
 
@@ -8894,6 +8897,9 @@ msgstr "Керувати середовищем"
 
 msgid "Manage environments"
 msgstr "Керувати середовищами"
+
+msgid "Manage in Providers"
+msgstr "Керувати в розділі «Провайдери»"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Керуйте інтеграціями у вебзастосунку, щоб підключати й налаштовувати сервіси."
@@ -15311,6 +15317,9 @@ msgstr "Такого джерела плагінів не існує"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "Провайдер 9Router запускає Claude Code через 9Router з обліковими записами, у які ви входите в його панелі."
+
+msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
+msgstr "Облікові записи, з якими входить кожен провайдер агентів, і провайдер, на який переходить чат, коли ліміт одного вичерпано."
 
 msgid "the active organization"
 msgstr "активна організація"

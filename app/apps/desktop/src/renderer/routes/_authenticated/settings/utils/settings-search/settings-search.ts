@@ -37,6 +37,9 @@ export const SETTING_ITEM_ID = {
 	USAGE_TOKENS: "usage-tokens",
 	USAGE_RESOURCES: "usage-resources",
 
+	PROVIDERS_ACCOUNTS: "providers-accounts",
+	PROVIDERS_FALLBACK: "providers-fallback",
+
 	KEYBOARD_SHORTCUTS: "keyboard-shortcuts",
 	BEHAVIOR_OPEN_AT_LOGIN: "behavior-open-at-login",
 	BEHAVIOR_KEEP_SCREEN_ON: "behavior-keep-screen-on",
@@ -46,7 +49,6 @@ export const SETTING_ITEM_ID = {
 	BEHAVIOR_AGENT_SESSION_PLACEMENT: "behavior-agent-session-placement",
 	BEHAVIOR_ACP_CHAT: "behavior-acp-chat",
 	BEHAVIOR_PROMPT_SUGGESTIONS: "behavior-prompt-suggestions",
-	BEHAVIOR_PROVIDER_FALLBACK: "behavior-provider-fallback",
 	BEHAVIOR_KEEP_PAGES_LOADED: "behavior-keep-pages-loaded",
 	BEHAVIOR_CHAT_RETENTION: "behavior-chat-retention",
 	BEHAVIOR_NINE_ROUTER: "behavior-nine-router",
@@ -637,6 +639,23 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
+		id: SETTING_ITEM_ID.PROVIDERS_ACCOUNTS,
+		section: "providers",
+		title: "Provider accounts",
+		description:
+			"Add, switch and remove the accounts each agent provider signs in with",
+		keywords: [
+			"accounts",
+			"sign-in",
+			"login",
+			"default",
+			"claude",
+			"codex",
+			"antigravity",
+			"9router",
+		],
+	},
+	{
 		id: SETTING_ITEM_ID.USAGE_RESOURCES,
 		section: "usage",
 		title: "Machine resources",
@@ -804,8 +823,8 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
-		id: SETTING_ITEM_ID.BEHAVIOR_PROVIDER_FALLBACK,
-		section: "behavior",
+		id: SETTING_ITEM_ID.PROVIDERS_FALLBACK,
+		section: "providers",
 		title: "Switch provider at a usage limit",
 		description:
 			"A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far.",

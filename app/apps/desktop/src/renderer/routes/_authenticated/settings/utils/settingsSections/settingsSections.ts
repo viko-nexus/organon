@@ -3,6 +3,7 @@ import { msg } from "@lingui/core/macro";
 import type { ElementType } from "react";
 import {
 	HiOutlineAdjustmentsHorizontal,
+	HiOutlineArrowsRightLeft,
 	HiOutlineBeaker,
 	HiOutlineBell,
 	HiOutlineBuildingOffice2,
@@ -44,6 +45,7 @@ export type SettingsRoute =
 	| "/settings/mail"
 	| "/settings/servers"
 	| "/settings/usage"
+	| "/settings/providers"
 	| "/settings/keyboard"
 	| "/settings/behavior"
 	| "/settings/browser"
@@ -156,6 +158,23 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				}),
 				icon: HiOutlineChartBar,
 				keywords: ["tokens", "cost", "quota", "cpu", "memory", "resources"],
+				fullWidth: true,
+			},
+			{
+				id: "/settings/providers",
+				section: "providers",
+				label: msg({
+					message: "Providers",
+				}),
+				icon: HiOutlineArrowsRightLeft,
+				keywords: [
+					"accounts",
+					"sign-in",
+					"fallback",
+					"claude",
+					"codex",
+					"9router",
+				],
 				fullWidth: true,
 			},
 			{

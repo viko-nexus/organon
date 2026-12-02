@@ -11,6 +11,7 @@ import {
 	nineRouterAgentServerUrl,
 	nineRouterDashboardUrl,
 } from "shared/nine-router";
+import { ManageInProviders } from "../ManageInProviders";
 import { NineRouterAccountCard } from "./components/NineRouterAccountCard";
 import { NineRouterLoginCard } from "./components/NineRouterLoginCard";
 import { NineRouterServerDialog } from "./components/NineRouterServerDialog";
@@ -18,11 +19,14 @@ import { showNineRouterUsage } from "./utils/showNineRouterUsage";
 
 const USAGE_REFETCH_INTERVAL_MS = 5 * 60_000;
 
-/** 9Router: a link to its dashboard and the quota of each account in it. */
+/** 9Router: a link to its dashboard and the quota of each account in it; with
+ * `manage` (the Providers page), also its sign-in and server. */
 export function NineRouterUsageSection({
 	hideEmails,
+	manage,
 }: {
 	hideEmails: boolean;
+	manage: boolean;
 }) {
 	const { t } = useLingui();
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -101,16 +105,20 @@ export function NineRouterUsageSection({
 					)}
 				</span>
 				<div className="ml-auto flex items-center gap-0.5">
-					<Button
-						variant="ghost"
-						size="sm"
-						className="h-5 gap-1 px-1.5 text-[10px] text-muted-foreground"
-						disabled={signIn.isPending}
-						onClick={startSignIn}
-					>
-						<LuPlus className="size-3" />
-						<Trans>Add account</Trans>
-					</Button>
+					{manage ? (
+						<Button
+							variant="ghost"
+							size="sm"
+							className="h-5 gap-1 px-1.5 text-[10px] text-muted-foreground"
+							disabled={signIn.isPending}
+							onClick={startSignIn}
+						>
+							<LuPlus className="size-3" />
+							<Trans>Add account</Trans>
+						</Button>
+					) : (
+						<ManageInProviders provider="9Router" />
+					)}
 					<Button
 						variant="ghost"
 						size="sm"
@@ -119,15 +127,17 @@ export function NineRouterUsageSection({
 					>
 						<Trans>Open dashboard</Trans>
 					</Button>
-					<Button
-						variant="ghost"
-						size="icon"
-						className="size-5"
-						aria-label={t({ message: "9Router server" })}
-						onClick={() => setIsDialogOpen(true)}
-					>
-						<LuSettings2 className="size-3" />
-					</Button>
+					{manage && (
+						<Button
+							variant="ghost"
+							size="icon"
+							className="size-5"
+							aria-label={t({ message: "9Router server" })}
+							onClick={() => setIsDialogOpen(true)}
+						>
+							<LuSettings2 className="size-3" />
+						</Button>
+					)}
 					<Button
 						variant="ghost"
 						size="icon"
@@ -145,7 +155,7 @@ export function NineRouterUsageSection({
 					</Button>
 				</div>
 			</div>
-			{loginMethod && (
+			{manage && loginMethod && (
 				<NineRouterLoginCard
 					serverUrl={server.url}
 					method={loginMethod}
@@ -158,6 +168,7 @@ export function NineRouterUsageSection({
 				result={usage.data}
 				serverUrl={server.url}
 				hideEmails={hideEmails}
+				manage={manage}
 				onOpenServer={() => setIsDialogOpen(true)}
 				sso={
 					server.sso
@@ -198,17 +209,20 @@ function NineRouterUsageBody({
 	result,
 	serverUrl,
 	hideEmails,
+	manage,
 	onOpenServer,
 	sso,
 }: {
 	result: NineRouterUsageResult | undefined;
 	serverUrl: string;
 	hideEmails: boolean;
+	/** Without it, a sign-in the quota needs points to the Providers page. */
+	manage: boolean;
 	onOpenServer: () => void;
 	/** The server's SSO (for example Google), when it has one. */
 	sso: { label: string; pending: boolean; start: () => void } | null;
 }) {
-	const ssoButton = sso && (
+	const ssoButton = manage && sso && (
 		<Button
 			size="sm"
 			className="h-6 text-[11px]"
@@ -218,7 +232,9 @@ function NineRouterUsageBody({
 			{sso.pending ? <Trans>Signing in…</Trans> : sso.label}
 		</Button>
 	);
-	const passwordButton = (
+	const passwordButton = !manage ? (
+		<ManageInProviders provider="9Router" />
+	) : (
 		<Button
 			size="sm"
 			variant="outline"
@@ -258,7 +274,7 @@ function NineRouterUsageBody({
 			);
 		case "signed_out":
 			return (
-				<Notice action={ssoButton ?? passwordButton}>
+				<Notice action={ssoButton || passwordButton}>
 					<Trans>
 						The sign-in to {serverUrl} has ended. Sign in again to see its
 						accounts' quota.

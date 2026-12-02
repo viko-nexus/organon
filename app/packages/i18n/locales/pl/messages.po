@@ -8889,6 +8889,9 @@ msgstr "Sprawia, że przycisk Uruchom startuje ten skrypt terminala w pasującyc
 msgid "Manage"
 msgstr "Zarządzaj"
 
+msgid "Manage {provider} accounts in Providers"
+msgstr "Zarządzaj kontami {provider} w Dostawcach"
+
 msgid "Manage {title}"
 msgstr "Zarządzaj {title}"
 
@@ -8900,6 +8903,9 @@ msgstr "Zarządzaj środowiskiem"
 
 msgid "Manage environments"
 msgstr "Zarządzaj środowiskami"
+
+msgid "Manage in Providers"
+msgstr "Zarządzaj w Dostawcach"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Integracjami zarządza się w aplikacji webowej — tam podłączysz i skonfigurujesz usługi."
@@ -15317,6 +15323,9 @@ msgstr "To źródło wtyczek nie istnieje"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "Dostawca 9Router uruchamia Claude Code przez 9Router, z kontami, na które logujesz się w jego panelu."
+
+msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
+msgstr "Konta, którymi logują się poszczególni dostawcy agentów, oraz dostawca, do którego czat przechodzi, gdy jeden się wyczerpie."
 
 msgid "the active organization"
 msgstr "aktywnej organizacji"

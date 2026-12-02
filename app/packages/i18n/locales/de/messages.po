@@ -8889,6 +8889,9 @@ msgstr "Lässt die Schaltfläche „Ausführen“ dieses Terminal-Skript für pa
 msgid "Manage"
 msgstr "Verwalten"
 
+msgid "Manage {provider} accounts in Providers"
+msgstr "{provider}-Konten in Anbieter verwalten"
+
 msgid "Manage {title}"
 msgstr "{title} verwalten"
 
@@ -8900,6 +8903,9 @@ msgstr "Umgebung verwalten"
 
 msgid "Manage environments"
 msgstr "Umgebungen verwalten"
+
+msgid "Manage in Providers"
+msgstr "In Anbieter verwalten"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Verwalte Integrationen in der Web-App, um Dienste zu verbinden und zu konfigurieren."
@@ -15317,6 +15323,9 @@ msgstr "Diese Plugin-Quelle existiert nicht"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "Der Anbieter 9Router führt Claude Code über 9Router aus, mit den Konten, bei denen du dich in dessen Dashboard anmeldest."
+
+msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
+msgstr "Die Konten, mit denen sich jeder Agent-Anbieter anmeldet, und der Anbieter, zu dem ein Chat wechselt, wenn einer ausgeschöpft ist."
 
 msgid "the active organization"
 msgstr "die aktive Organisation"

@@ -8889,6 +8889,9 @@ msgstr "Fa sì che il pulsante Esegui avvii questo script del terminale per i pr
 msgid "Manage"
 msgstr "Gestisci"
 
+msgid "Manage {provider} accounts in Providers"
+msgstr "Gestisci gli account {provider} in Provider"
+
 msgid "Manage {title}"
 msgstr "Gestisci {title}"
 
@@ -8900,6 +8903,9 @@ msgstr "Gestisci ambiente"
 
 msgid "Manage environments"
 msgstr "Gestisci ambienti"
+
+msgid "Manage in Providers"
+msgstr "Gestisci in Provider"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Gestisci le integrazioni nell'app web per collegare e configurare i servizi."
@@ -15317,6 +15323,9 @@ msgstr "Questa sorgente di plugin non esiste"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "Il provider 9Router esegue Claude Code tramite 9Router, con gli account a cui accedi nella sua dashboard."
+
+msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
+msgstr "Gli account con cui accede ogni provider di agenti e il provider a cui passa una chat quando uno si esaurisce."
 
 msgid "the active organization"
 msgstr "l'organizzazione attiva"

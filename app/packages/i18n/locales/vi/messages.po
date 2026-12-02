@@ -8889,6 +8889,9 @@ msgstr "Cho nút Chạy khởi động script terminal này với các dự án 
 msgid "Manage"
 msgstr "Quản lý"
 
+msgid "Manage {provider} accounts in Providers"
+msgstr "Quản lý tài khoản {provider} trong Nhà cung cấp"
+
 msgid "Manage {title}"
 msgstr "Quản lý {title}"
 
@@ -8900,6 +8903,9 @@ msgstr "Quản lý environment"
 
 msgid "Manage environments"
 msgstr "Quản lý environment"
+
+msgid "Manage in Providers"
+msgstr "Quản lý trong Nhà cung cấp"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Quản lý tích hợp trong ứng dụng web để kết nối và cấu hình dịch vụ."
@@ -15317,6 +15323,9 @@ msgstr "Nguồn plugin đó không tồn tại"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "Nhà cung cấp 9Router chạy Claude Code qua 9Router, với các tài khoản bạn đăng nhập trong bảng điều khiển của nó."
+
+msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
+msgstr "Các tài khoản mà mỗi nhà cung cấp tác tử dùng để đăng nhập, và nhà cung cấp mà cuộc trò chuyện chuyển sang khi một bên hết hạn mức."
 
 msgid "the active organization"
 msgstr "tổ chức đang hoạt động"

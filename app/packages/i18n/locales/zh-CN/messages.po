@@ -8889,6 +8889,9 @@ msgstr "让匹配项目的“运行”按钮启动此终端脚本。"
 msgid "Manage"
 msgstr "管理"
 
+msgid "Manage {provider} accounts in Providers"
+msgstr "在提供方中管理 {provider} 账户"
+
 msgid "Manage {title}"
 msgstr "管理 {title}"
 
@@ -8900,6 +8903,9 @@ msgstr "管理环境"
 
 msgid "Manage environments"
 msgstr "管理环境"
+
+msgid "Manage in Providers"
+msgstr "在提供方中管理"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "在网页应用中管理集成，以连接和配置服务。"
@@ -15317,6 +15323,9 @@ msgstr "该插件来源不存在"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "9Router 提供方通过 9Router 运行 Claude Code，使用你在其控制台中登录的账户。"
+
+msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
+msgstr "每个智能体提供方登录所用的账户，以及某个提供方用尽时聊天切换到的提供方。"
 
 msgid "the active organization"
 msgstr "当前组织"
