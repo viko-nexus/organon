@@ -143,7 +143,7 @@ fn iso_millis(text: &str) -> Option<f64> {
 }
 
 /// A check as `parseCheckContexts` keeps it: name, `{ name, status, url }`, recency.
-type Check = (String, Value, f64);
+pub(super) type Check = (String, Value, f64);
 
 /// `nullable().optional().default(null)` on a string: `Some(None)` absent or null.
 fn optional_string(node: &Map<String, Value>, key: &str) -> Option<Option<String>> {
@@ -165,7 +165,7 @@ fn recency_of(time: Option<&str>) -> Option<f64> {
 /// One context through `pullRequestCheckContextSchema` (CheckRun first, then StatusContext) and
 /// `parseCheckContexts`'s mapping: `(name, check, recency)`. `None` where the union refuses or
 /// Rust would read a time its own way.
-fn check(node: &Map<String, Value>) -> Option<Check> {
+pub(super) fn check(node: &Map<String, Value>) -> Option<Check> {
     let typename = node.get("__typename");
     let as_check_run = typename.is_none() || typename.and_then(Value::as_str) == Some("CheckRun");
     if as_check_run
@@ -241,8 +241,41 @@ fn run_status(status: &str, conclusion: Option<&str>) -> &'static str {
     }
 }
 
+/// `normalizePullRequestChecks` past the schema: `parseCheckContexts` keeps the latest check of
+/// each name where the name first appeared, then `computeChecksStatus`.
+pub(super) fn normalized_checks(found: Vec<Check>) -> (Vec<Value>, &'static str) {
+    let mut checks: Vec<Check> = Vec::new();
+    for (name, check, recency) in found {
+        match checks.iter_mut().find(|(n, ..)| *n == name) {
+            Some(entry) if recency > entry.2 => *entry = (name, check, recency),
+            Some(_) => {}
+            None => checks.push((name, check, recency)),
+        }
+    }
+    let statuses: Vec<&str> = checks
+        .iter()
+        .filter_map(|(_, check, _)| check["status"].as_str())
+        .collect();
+    let status = if statuses.is_empty() {
+        "none"
+    } else if statuses
+        .iter()
+        .any(|s| *s == "failure" || *s == "cancelled")
+    {
+        "failure"
+    } else if statuses.contains(&"pending") {
+        "pending"
+    } else {
+        "success"
+    };
+    (
+        checks.into_iter().map(|(_, check, _)| check).collect(),
+        status,
+    )
+}
+
 /// An integer JavaScript writes as Rust does; other numbers go to the original.
-fn safe_int(value: &Value) -> Option<Value> {
+pub(super) fn safe_int(value: &Value) -> Option<Value> {
     let n = value.as_f64()?;
     (n.fract() == 0.0 && n.abs() <= MAX_SAFE).then(|| json!(n as i64))
 }
@@ -317,36 +350,12 @@ fn rows(project_id: &str, numbers: &[i64], stdout: &[u8]) -> Option<Vec<Value>> 
             continue;
         }
         seen.push(number);
-        // `parseCheckContexts`: the latest check of each name, where its name first appeared.
-        let mut checks: Vec<Check> = Vec::new();
-        for (name, check, recency) in contexts
+        let found = contexts
             .iter()
             .find(|(n, _)| *n == number)
             .map(|(_, list)| list.clone())
-            .unwrap_or_default()
-        {
-            match checks.iter_mut().find(|(n, ..)| *n == name) {
-                Some(entry) if recency > entry.2 => *entry = (name, check, recency),
-                Some(_) => {}
-                None => checks.push((name, check, recency)),
-            }
-        }
-        let statuses: Vec<&str> = checks
-            .iter()
-            .filter_map(|(_, check, _)| check["status"].as_str())
-            .collect();
-        let checks_status = if statuses.is_empty() {
-            "none"
-        } else if statuses
-            .iter()
-            .any(|s| *s == "failure" || *s == "cancelled")
-        {
-            "failure"
-        } else if statuses.contains(&"pending") {
-            "pending"
-        } else {
-            "success"
-        };
+            .unwrap_or_default();
+        let (checks, checks_status) = normalized_checks(found);
         let (additions, deletions, head) = details
             .iter()
             .find(|(n, ..)| *n == number)
@@ -355,7 +364,7 @@ fn rows(project_id: &str, numbers: &[i64], stdout: &[u8]) -> Option<Vec<Value>> 
         out.push(json!({
             "projectId": project_id,
             "prNumber": number,
-            "checks": checks.into_iter().map(|(_, check, _)| check).collect::<Vec<_>>(),
+            "checks": checks,
             "checksStatus": checks_status,
             "additions": additions,
             "deletions": deletions,
@@ -427,6 +436,11 @@ mod tests {
     #[test]
     fn iso_times_read_as_javascript_reads_them() {
         assert_eq!(iso_millis("1970-01-01T00:00:00Z"), Some(0.0));
+        // `gh pr view` writes Go's zero time for a check that has not started.
+        assert_eq!(
+            iso_millis("0001-01-01T00:00:00Z"),
+            Some(-62_135_596_800_000.0)
+        );
         assert_eq!(
             iso_millis("2026-01-02T03:04:05Z"),
             Some(1_767_323_045_000.0)

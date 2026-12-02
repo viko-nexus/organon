@@ -1,0 +1,26 @@
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "query": "fixes", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "projectIds": ["${P54}01", "${P54}02"], "query": "fixes", "includeClosed": true, "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "projectIds": ["${P54}01", "no-such-project", "${P54}02"], "author": " @Ann ,bo", "reviewer": "cy", "review": "approved", "includeClosed": true, "page": 2, "limit": 10, "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "viewerRelationship": "reviewed", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "query": "x", "mergedOnly": true, "includeClosed": false, "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "query": "lots", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "query": "lots", "page": 40, "limit": 25, "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "query": "#1", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "query": "1", "limit": 8, "includeClosed": false, "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "query": "2", "author": "BO", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "query": "2", "author": "ann", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "query": "#2", "mergedOnly": true, "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "query": "#1", "mergedOnly": true, "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "query": "https://github.com/fixture/people/pull/3/files", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "projectIds": ["${P54}01", "${P54}02"], "query": "https://github.com/other/x/pull/3", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "query": "https://github.com/Fixture/people/issues/3", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "projectIds": ["${P54}01", "${P54}02"], "query": "#1", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "query": "#1", "review": "approved", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "query": "fixes"}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "query": "#6", "author": "ann", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "query": "#7", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "projectIds": ["${P54}01", "${P54}02", "${P54}03", "${P54}04", "${P54}05", "${P54}06", "${P54}07", "${P54}08", "${P54}09", "${P54}10", "${P54}01", "${P54}02"], "author": "ann", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "viewerRelationship": "authored", "author": "ann", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "reviewer": "ann", "review": "team-review-requested", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "${P54}01", "author": "a--b", "deferChecks": true}}}
+{"path": "workspaceCreation.searchPullRequests", "input": {"json": {"projectId": "no-such-project", "query": "fixes", "deferChecks": true}}}

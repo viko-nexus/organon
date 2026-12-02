@@ -588,11 +588,28 @@ if [ "$1 $2 $3 $4 $5 $7 $9 ${11} ${13}" = "api -X GET search/issues -f -F -F -f 
   # Issue search (searchGitHubIssues): by words in the query; anything else echoes what it got.
   q=${6#q=}
   one='"html_url":"https://github.com/Fixture/people/issues'
+  pr='"pull_request":{"merged_at":null}'
   case "$q" in
+    *is:pr*fixes*) echo '{"total_count":5,"items":[{"number":1,"title":"Merged fix","html_url":"https://github.com/Fixture/people/pull/1","state":"closed","pull_request":{"merged_at":"2026-01-05T00:00:00Z"},"user":{"login":"ann"},"updated_at":"2026-01-05T00:00:00Z","repository_url":"https://api.github.com/repos/Fixture/people"},{"number":4,"title":"Draft fix","html_url":"https://github.com/Fixture/bots/pull/4","state":"open","draft":true,'"$pr"',"user":null,"updated_at":"2026-01-07T00:00:00Z","repository_url":"https://api.github.com/repos/fixture/BOTS"},{"number":5,"title":"Closed fix","html_url":"https://github.com/Fixture/people/pull/5","state":"CLOSED",'"$pr"',"repository_url":"https://api.github.com/repos/Fixture/people/"},{"number":6,"title":"An issue","html_url":"https://github.com/Fixture/people/issues/6","state":"open","repository_url":"https://api.github.com/repos/Fixture/people"},{"number":8,"title":"Elsewhere","html_url":"https://github.com/Other/x/pull/8","state":"open",'"$pr"',"repository_url":"https://api.github.com/repos/Other/x"}]}' ;;
+    *is:pr*lots*) echo '{"total_count":5000,"items":[]}' ;;
+    *is:pr*) printf '{"total_count":1,"items":[{"number":3,"title":"%s | %s | %s | %s","html_url":"https://github.com/Fixture/people/pull/3","state":"open",%s,"repository_url":"https://api.github.com/repos/Fixture/people"}]}\n' "$q" "$8" "${10}" "$(pwd)" "$pr" ;;
     *crash*) echo '{"total_count":4,"items":[{"number":1,"title":"Crash on start",'"$one"'/1","state":"OPEN","user":{"login":"ann"},"updated_at":"2026-01-01T00:00:00Z","repository_url":"https://api.github.com/repos/Fixture/people"},{"number":2,"title":"Fix crash","html_url":"https://github.com/Fixture/people/pull/2","state":"open","pull_request":{"url":"x"},"updated_at":"2026-01-09T00:00:00Z","repository_url":"https://api.github.com/repos/Fixture/people"},{"number":5,"title":"Bot crash","html_url":"https://github.com/Fixture/bots/issues/5","state":"closed","user":null,"pull_request":null,"updated_at":"2026-01-03T00:00:00Z","repository_url":"https://api.github.com/repos/fixture/BOTS/"},{"number":7,"title":"No time","html_url":"https://github.com/Fixture/bots/issues/7","state":"open","repository_url":"https://api.github.com/repos/Fixture/bots"}]}' ;;
     *many*) echo '{"total_count":100,"items":[]}' ;;
     *unicode*) echo '{"total_count":1,"items":[{"number":9,"title":"x","html_url":"u","state":"open","updated_at":"2026-01-0Ü"}]}' ;;
     *) printf '{"total_count":1,"items":[{"number":3,"title":"%s | %s | %s | %s",%s/3","state":"open","repository_url":"https://api.github.com/repos/Fixture/people"}]}\n' "$q" "$8" "${10}" "$(pwd)" "$one" ;;
+  esac
+  exit 0
+fi
+if [ "$1 $2 $4 $6" = "pr view --repo --json" ]; then
+  # Pull request lookups (searchPullRequests): one shape per number.
+  repo=$5
+  case "$3" in
+    1) printf '%s\n' '{"number":1,"title":"One","url":"https://github.com/'"$repo"'/pull/1","state":"OPEN","isDraft":false,"author":{"login":"Ann"},"mergedAt":null,"updatedAt":"2026-01-04T00:00:00Z","statusCheckRollup":[{"__typename":"CheckRun","name":"ci","status":"COMPLETED","conclusion":"FAILURE","detailsUrl":"https://ci.test/1","startedAt":"2026-01-01T00:00:00Z","completedAt":"2026-01-01T00:01:00Z","workflowName":"CI"},{"__typename":"CheckRun","name":"ci","status":"COMPLETED","conclusion":"SUCCESS","detailsUrl":"https://ci.test/2","startedAt":"2026-01-02T00:00:00Z","completedAt":"2026-01-02T00:01:00Z"},{"__typename":"CheckRun","name":"lint","status":"QUEUED","conclusion":"","startedAt":"0001-01-01T00:00:00Z","completedAt":"0001-01-01T00:00:00Z"},{"__typename":"StatusContext","context":"deploy","state":"PENDING","startedAt":"2026-01-01T00:00:00Z","targetUrl":""}],"reviewDecision":"APPROVED","reviewRequests":[{"slug":"core","name":"Core"},{"login":"cy"}],"latestReviews":[{"author":{"login":"bo"},"state":"APPROVED"}],"additions":12,"deletions":3,"headRefName":"feat/one"}' ;;
+    2) printf '%s\n' '{"number":2,"title":"Two","url":"https://github.com/'"$repo"'/pull/2","state":"MERGED","isDraft":false,"author":{"login":"bo"},"mergedAt":"2026-01-03T00:00:00Z","updatedAt":"2026-01-03T00:00:00Z","statusCheckRollup":[],"reviewDecision":"","reviewRequests":[],"latestReviews":[],"additions":0,"deletions":7,"headRefName":"fix/two"}' ;;
+    3) printf '%s\n' '{"number":3,"title":"Three","url":"https://github.com/'"$repo"'/pull/3","state":"CLOSED","author":null,"statusCheckRollup":null}' ;;
+    6) printf '%s\n' '{"number":6,"title":"Six","url":"u6","state":"OPEN","author":{"login":"Ännä"},"updatedAt":"2026-01-06T00:00:00Z"}' ;;
+    7) printf '%s\n' '{"number":7,"title":"Seven","url":"u7","state":"OPEN","statusCheckRollup":[{"__typename":"CheckRun","name":"ci","status":"QUEUED","completedAt":"2026-02-30T00:00:00Z"},{"__typename":"CheckRun","name":"ci","status":"COMPLETED","conclusion":"SUCCESS","completedAt":"2026-03-01T00:00:00Z"}]}' ;;
+    *) echo "GraphQL: Could not resolve to a PullRequest with the number of $3. (repository.pullRequest)" >&2; exit 1 ;;
   esac
   exit 0
 fi

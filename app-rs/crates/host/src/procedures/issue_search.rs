@@ -21,7 +21,7 @@ use crate::git_env::Env;
 use crate::trpc::{Call, Output};
 
 /// `Number.MAX_SAFE_INTEGER`.
-const MAX_SAFE: f64 = 9_007_199_254_740_991.0;
+pub(super) const MAX_SAFE: f64 = 9_007_199_254_740_991.0;
 /// `execGh`'s default output limit.
 const GH_MAX_OUTPUT: usize = 10 * 1024 * 1024;
 /// `GITHUB_SEARCH_QUERY_MAX_LENGTH`, in UTF-16 code units as JavaScript counts.
@@ -36,43 +36,44 @@ static GITHUB_URL: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 
-struct Search {
-    project_ids: Vec<String>,
-    batch: bool,
-    query: String,
-    limit: i64,
-    include_closed: bool,
-    page: i64,
+pub(super) struct Search {
+    pub project_ids: Vec<String>,
+    pub batch: bool,
+    pub query: String,
+    pub limit: i64,
+    pub include_closed: bool,
+    pub page: i64,
 }
 
-struct Target {
-    project_id: String,
-    owner: String,
-    name: String,
-    path: String,
+pub(super) struct Target {
+    pub project_id: String,
+    pub owner: String,
+    pub name: String,
+    /// The repository's top folder, where `execGh` runs `gh`.
+    pub path: String,
 }
 
 #[derive(Debug, PartialEq)]
-enum Normalized {
+pub(super) enum Normalized {
     Text(String),
     Mismatch,
     Direct(String),
 }
 
-struct Issue {
-    value: Value,
-    updated: String,
+/// A row of a search page, and its update time as `mergeByUpdatedAtDesc` orders it.
+pub(super) struct Issue {
+    pub value: Value,
+    pub updated: String,
 }
 
-fn whole(value: &Value) -> Option<i64> {
+pub(super) fn whole(value: &Value) -> Option<i64> {
     let n = value.as_f64()?;
     (n.fract() == 0.0 && n.abs() <= MAX_SAFE).then_some(n as i64)
 }
 
 /// `githubSearchInputSchema` with its defaults. A fractional limit and pages past 10⁹ go to the
 /// original: JavaScript writes and multiplies those its own way.
-fn search(call: &Call) -> Option<Search> {
-    let input = super::input::object(call)?;
+pub(super) fn search(input: &Map<String, Value>) -> Option<Search> {
     let project_id = input.get("projectId")?.as_str()?.to_owned();
     let (project_ids, batch) = match input.get("projectIds") {
         None => (vec![project_id], false),
@@ -116,9 +117,9 @@ fn digits(text: &str) -> bool {
     !text.is_empty() && text.bytes().all(|c| c.is_ascii_digit())
 }
 
-/// `normalizeGitHubQuery(raw, repo, "issue")`; `None` where JavaScript could lower-case the
-/// repository's name its own way.
-fn normalize(raw: &str, owner: &str, name: &str) -> Option<Normalized> {
+/// `normalizeGitHubQuery(raw, repo, pull ? "pull" : "issue")`; `None` where JavaScript could
+/// lower-case the repository's name its own way.
+pub(super) fn normalize(raw: &str, owner: &str, name: &str, pull: bool) -> Option<Normalized> {
     if raw.is_empty() {
         return Some(Normalized::Text(String::new()));
     }
@@ -126,7 +127,7 @@ fn normalize(raw: &str, owner: &str, name: &str) -> Option<Normalized> {
         // JavaScript's `i` flag folds ASCII letters only: `ſ` does not match its `s`.
         && raw[..caps.get(4)?.end()].is_ascii()
     {
-        if caps[3].eq_ignore_ascii_case("pull") {
+        if caps[3].eq_ignore_ascii_case("pull") != pull {
             return Some(Normalized::Text(raw.to_owned()));
         }
         if !owner.is_ascii() || !name.is_ascii() {
@@ -155,7 +156,7 @@ fn utf16_len(text: &str) -> usize {
 }
 
 /// `chunkProjectRepos`: repositories in groups whose search query stays within 256 characters.
-fn chunks<'a>(targets: &'a [Target], qualifiers: &str) -> Vec<Vec<&'a Target>> {
+pub(super) fn chunks<'a>(targets: &'a [Target], qualifiers: &str) -> Vec<Vec<&'a Target>> {
     let suffix = if qualifiers.is_empty() {
         0
     } else {
@@ -206,7 +207,7 @@ fn repository_of(url: &str) -> Option<(&str, &str)> {
 
 /// `projectIdForSearchItem`; `Some(None)` drops the item, `None` where JavaScript could
 /// lower-case the names its own way.
-fn project_of<'a>(chunk: &[&'a Target], url: Option<&str>) -> Option<Option<&'a str>> {
+pub(super) fn project_of<'a>(chunk: &[&'a Target], url: Option<&str>) -> Option<Option<&'a str>> {
     if let [only] = chunk {
         return Some(Some(&only.project_id));
     }
@@ -249,12 +250,12 @@ fn issue(
     })
 }
 
-fn read(stdout: &[u8]) -> Option<Map<String, Value>> {
+pub(super) fn read(stdout: &[u8]) -> Option<Map<String, Value>> {
     serde_json::from_str(crate::js::trim(std::str::from_utf8(stdout).ok()?)).ok()
 }
 
 /// `{ login }` that may be absent or null: its login, or null.
-fn login(value: Option<&Value>) -> Option<Value> {
+pub(super) fn login(value: Option<&Value>) -> Option<Value> {
     match value {
         None | Some(Value::Null) => Some(Value::Null),
         Some(Value::Object(user)) => Some(json!(user.get("login")?.as_str()?)),
@@ -315,13 +316,13 @@ fn viewed(project_id: &str, stdout: &[u8]) -> Option<Option<Issue>> {
 }
 
 /// `mergeByUpdatedAtDesc`: latest first, ties and missing times in their order.
-fn by_update(mut issues: Vec<Issue>) -> Vec<Value> {
+pub(super) fn by_update(mut issues: Vec<Issue>) -> Vec<Value> {
     issues.sort_by(|a, b| b.updated.cmp(&a.updated));
     issues.into_iter().map(|i| i.value).collect()
 }
 
 /// `gh` in `cwd`, as `execGh` runs it: its output when it succeeds within its limits.
-async fn run(args: &[&str], env: &Env, cwd: &str) -> Option<Vec<u8>> {
+pub(super) async fn run(args: &[&str], env: &Env, cwd: &str) -> Option<Vec<u8>> {
     let Gh::Exited(out) = gh_in(args, env, Some(cwd)).await else {
         return None;
     };
@@ -351,24 +352,28 @@ async fn resolve(ctx: &Ctx, project_id: &str) -> Option<Option<Target>> {
     }
 }
 
-async fn answer(ctx: Ctx, call: Call) -> Option<Value> {
-    let search = search(&call)?;
+/// `resolveProjectRepos`: `None` where the original throws (one project alone that does not
+/// resolve, or no project resolving) or Rust cannot tell.
+pub(super) async fn targets(ctx: &Ctx, search: &Search) -> Option<Vec<Target>> {
     let mut targets = Vec::new();
     for project_id in &search.project_ids {
-        match resolve(&ctx, project_id).await? {
+        match resolve(ctx, project_id).await? {
             Some(target) => targets.push(target),
             // A batch leaves out a project that does not resolve; one project alone throws.
             None if search.batch => {}
             None => return None,
         }
     }
-    if targets.is_empty() {
-        return None;
-    }
+    (!targets.is_empty()).then_some(targets)
+}
+
+async fn answer(ctx: Ctx, call: Call) -> Option<Value> {
+    let search = search(&super::input::object(&call)?)?;
+    let targets = targets(&ctx, &search).await?;
     let page = search.page;
     let normalized: Vec<Normalized> = targets
         .iter()
-        .map(|t| normalize(&search.query, &t.owner, &t.name))
+        .map(|t| normalize(&search.query, &t.owner, &t.name, false))
         .collect::<Option<_>>()?;
     let direct: Vec<&Target> = targets
         .iter()
@@ -502,7 +507,7 @@ mod tests {
     #[test]
     fn queries_are_read_as_normalize_github_query_reads_them() {
         use Normalized::*;
-        let n = |raw: &str| normalize(raw, "Acme", "Widget");
+        let n = |raw: &str| normalize(raw, "Acme", "Widget", false);
         assert_eq!(n(""), Some(Text("".into())));
         assert_eq!(n("#12"), Some(Direct("12".into())));
         assert_eq!(n("007"), Some(Direct("007".into())));
@@ -520,7 +525,24 @@ mod tests {
         assert_eq!(n(broken), Some(Text(broken.into())));
         let long_s = "httpſ://github.com/acme/widget/issues/5";
         assert_eq!(n(long_s), Some(Text(long_s.into())));
-        assert_eq!(normalize("https://github.com/a/b/issues/1", "ä", "b"), None);
+        assert_eq!(
+            normalize("https://github.com/a/b/issues/1", "ä", "b", false),
+            None
+        );
+        assert_eq!(
+            normalize(
+                "https://github.com/acme/widget/pull/5",
+                "Acme",
+                "Widget",
+                true
+            ),
+            Some(Direct("5".into()))
+        );
+        let issue = "https://github.com/acme/widget/issues/5";
+        assert_eq!(
+            normalize(issue, "Acme", "Widget", true),
+            Some(Text(issue.into()))
+        );
     }
 
     #[test]
