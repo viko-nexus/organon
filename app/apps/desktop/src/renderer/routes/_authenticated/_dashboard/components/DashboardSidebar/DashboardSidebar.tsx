@@ -101,6 +101,7 @@ import {
 	revealsCollapsed,
 } from "./utils/revealActiveWorkspace";
 import {
+	interleaveByName,
 	sortDashboardSidebarProjects,
 	sortProjectsByName,
 } from "./utils/sortDashboardSidebarProjects";
@@ -336,15 +337,29 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	// The folder "New Folder" makes its folder in: the projects root from the
 	// header menu, or a folder's own + button. Null while the dialog is closed.
 	const [newFolderParent, setNewFolderParent] = useState<string | null>(null);
-	const folderedGroups = useMemo(
-		() => [
-			...folderGrouping.folders.flatMap((folder) =>
-				projectsInFolderTree(folder),
-			),
-			...folderGrouping.ungrouped,
-		],
-		[folderGrouping],
-	);
+	const folderedGroups = useMemo(() => {
+		if (sortMode !== "name") {
+			return [
+				...folderGrouping.folders.flatMap((folder) =>
+					projectsInFolderTree(folder),
+				),
+				...folderGrouping.ungrouped,
+			];
+		}
+		// By name, folders and projects mix A-Z, so shortcuts follow the rows.
+		const inNameOrder = (
+			folders: ProjectFolder<DashboardSidebarProject>[],
+			projects: DashboardSidebarProject[],
+		): DashboardSidebarProject[] =>
+			interleaveByName([
+				...folders.map((folder) => ({
+					name: folder.label,
+					rows: inNameOrder(folder.folders, folder.projects),
+				})),
+				...projects.map((project) => ({ name: project.name, rows: [project] })),
+			]);
+		return inNameOrder(folderGrouping.folders, folderGrouping.ungrouped);
+	}, [folderGrouping, sortMode]);
 	const folderByProjectId = useMemo(() => {
 		const byId = new Map<string, ProjectFolder<DashboardSidebarProject>>();
 		for (const { folder } of flattenProjectFolders(folderGrouping.folders)) {
@@ -503,8 +518,22 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 				...ungrouped,
 			];
 		}
+		const projectRow = (
+			project: DashboardSidebarProject,
+			depth: number,
+		): Row => ({
+			type: "project",
+			project: isProjectRevealed(project)
+				? { ...project, isCollapsed: false }
+				: project,
+			depth,
+		});
 		const walk = (folder: ProjectFolder<DashboardSidebarProject>): Row[] => {
-			const inner = folder.folders.flatMap(walk);
+			const children = folder.folders.map((child) => ({
+				name: child.label,
+				rows: walk(child),
+			}));
+			const inner = children.flatMap((child) => child.rows);
 			const own = shown(folder.projects);
 			// A folder made with "New folder" shows while empty, but not in a search.
 			const keepsEmpty = folder.createdInApp && !isFilterActive;
@@ -525,20 +554,36 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 				isRevealed,
 			};
 			if (folder.isCollapsed && !isFilterActive && !isRevealed) return [header];
+			if (sortMode === "name") {
+				return [
+					header,
+					...interleaveByName([
+						...children,
+						...own.map((project) => ({
+							name: project.name,
+							rows: [projectRow(project, folder.depth + 1)],
+						})),
+					]),
+				];
+			}
 			return [
 				header,
 				...inner,
-				...own.map(
-					(project): Row => ({
-						type: "project",
-						project: isProjectRevealed(project)
-							? { ...project, isCollapsed: false }
-							: project,
-						depth: folder.depth + 1,
-					}),
-				),
+				...own.map((project) => projectRow(project, folder.depth + 1)),
 			];
 		};
+		if (sortMode === "name") {
+			return interleaveByName([
+				...folderGrouping.folders.map((folder) => ({
+					name: folder.label,
+					rows: walk(folder),
+				})),
+				...ungrouped.map((row) => ({
+					name: row.type === "project" ? row.project.name : "",
+					rows: [row],
+				})),
+			]);
+		}
 		return [...folderGrouping.folders.flatMap(walk), ...ungrouped];
 	}, [
 		displayedGroups,
@@ -548,6 +593,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		activeProjectId,
 		dismissed,
 		isProjectRevealed,
+		sortMode,
 	]);
 	const renderedProjectIds = useMemo(
 		() =>

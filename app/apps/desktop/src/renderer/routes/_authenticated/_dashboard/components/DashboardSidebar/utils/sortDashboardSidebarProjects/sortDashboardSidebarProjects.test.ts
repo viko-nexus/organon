@@ -6,6 +6,7 @@ import {
 	makeWorkspace,
 } from "../testProjectFixtures";
 import {
+	interleaveByName,
 	sortDashboardSidebarProjectChildren,
 	sortDashboardSidebarProjects,
 	sortProjectsByName,
@@ -515,5 +516,26 @@ describe("lastActivityAt in active mode", () => {
 			"active",
 		);
 		expect(childIds(sorted)).toEqual(["s1", "w-loose"]);
+	});
+});
+
+describe("interleaveByName", () => {
+	it("mixes folders and projects A-Z, a folder first on a tie", () => {
+		expect(
+			interleaveByName([
+				{ name: "Siprodev", rows: ["folder:Siprodev", "folder:Siprodev/app"] },
+				{ name: "perizinan-semarang", rows: ["folder:perizinan-semarang"] },
+				{ name: "perizinan-surabaya", rows: ["project:perizinan-surabaya"] },
+				{ name: "perizinan-bekasi", rows: ["project:perizinan-bekasi"] },
+				{ name: "infra", rows: ["project:infra"] },
+			]),
+		).toEqual([
+			"project:infra",
+			"project:perizinan-bekasi",
+			"folder:perizinan-semarang",
+			"project:perizinan-surabaya",
+			"folder:Siprodev",
+			"folder:Siprodev/app",
+		]);
 	});
 });
