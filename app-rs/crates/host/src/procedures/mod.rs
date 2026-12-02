@@ -8,6 +8,7 @@ mod agent_configs;
 mod attachments;
 mod claude_roles;
 mod config;
+mod contributors;
 mod external_worktrees;
 mod filesystem;
 mod fs_write;
@@ -802,6 +803,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(workspace_creation::list_project_worktrees(ctx, call)),
+        }),
+        "workspaceCreation.getRepoContributors" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(contributors::get_repo_contributors(ctx, call)),
         }),
         "workspaceCreation.searchBranches" if with_db => Some(Procedure {
             protected: true,

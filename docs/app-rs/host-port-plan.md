@@ -1951,3 +1951,28 @@ Merged in [#180](https://github.com/viko-nexus/organon/pull/180).
   entry is stamped when its request starts and dropped when a refresh fails. Kept: Rust trusts
   macOS's certificate roots (native-tls), Node its own list, which differ only behind a proxy that
   inspects TLS; a call Rust forwards fills the original's cache, not Rust's.
+### 5-4b, first part: the repository's contributors
+
+- **Ported:** [`workspaceCreation.getRepoContributors`](https://github.com/viko-nexus/organon/blob/302039c58/app/packages/host-service/src/trpc/router/workspace-creation/procedures/get-repo-contributors.ts#L34)
+  ([contributors.rs](../../app-rs/crates/host/src/procedures/contributors.rs)): the project's
+  GitHub repository as `resolveGithubRepo` finds it (the 5-1 port), then
+  `gh api repos/{owner}/{name}/contributors -X GET -f per_page=100` in the login shell's tool
+  environment (the 5-2 `gh` runner). The output is read as `execGh` reads it (trimmed, `{}` when
+  empty, JSON when it parses, else text), a list goes through `ghContributorSchema`, bots are
+  left out, anything that is not a list answers `[]`. A list is kept 5 minutes per lower-cased
+  repository, as the original keeps it.
+- **Goes to the original:** input zod refuses, a project not set up here, no GitHub remote,
+  `gh` missing, failing, past its time or its output limit (the original then asks `gh` again
+  and falls back to Octokit), output the schema refuses (a missing or non-string login, a
+  `type` that is not a string), and text starting with `[` or `{` that serde_json cannot read
+  (`JSON.parse` may: deep nesting, a lone surrogate escape).
+- **Results:** [wave5-4b.calls.jsonl](../../app-rs/cases/wave5-4b.calls.jsonl), 13 calls on six
+  `Fixture/*` repositories the `gh` stand-in answers (people, bots, empty, text, an object, a
+  cut list), the cache, a repository that also has a fork remote, no GitHub remote, a missing folder, an unknown project,
+  refused input and no auth: 13 of 13 against both hosts, 7 answered in Rust. Every wave: 1051
+  of 1051 against both hosts (32 waves). Tests: 206 in the crate's library.
+- **Left out of the replay:** calls that reach the original's Octokit fallback. Under load the
+  original's first connections to the fake API failed now and then with `connect ETIMEDOUT`
+  (three runs, different calls each time), so their recorded answers were not stable; the path
+  is the original's own and Rust only forwards to it.
+
