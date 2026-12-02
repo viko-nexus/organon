@@ -1,0 +1,13 @@
+{"path": "workspaceCreation.getRepoContributors", "input": {"json": {"projectId": "${P54}01"}}}
+{"path": "workspaceCreation.getRepoContributors", "input": {"json": {"projectId": "${P54}01"}}}
+{"path": "workspaceCreation.getRepoContributors", "input": {"json": {"projectId": "${P54}02"}}}
+{"path": "workspaceCreation.getRepoContributors", "input": {"json": {"projectId": "${P54}03"}}}
+{"path": "workspaceCreation.getRepoContributors", "input": {"json": {"projectId": "${P54}04"}}}
+{"path": "workspaceCreation.getRepoContributors", "input": {"json": {"projectId": "${P54}05"}}}
+{"path": "workspaceCreation.getRepoContributors", "input": {"json": {"projectId": "${P54}06"}}}
+{"path": "workspaceCreation.getRepoContributors", "input": {"json": {"projectId": "${P51}01"}}}
+{"path": "workspaceCreation.getRepoContributors", "input": {"json": {"projectId": "${P51}03"}}}
+{"path": "workspaceCreation.getRepoContributors", "input": {"json": {"projectId": "${P51}04"}}}
+{"path": "workspaceCreation.getRepoContributors", "input": {"json": {"projectId": "no-such-project"}}}
+{"path": "workspaceCreation.getRepoContributors", "input": {"json": {"projectId": 7}}}
+{"path": "workspaceCreation.getRepoContributors", "input": {"json": {"projectId": "${P54}01"}}, "auth": false}

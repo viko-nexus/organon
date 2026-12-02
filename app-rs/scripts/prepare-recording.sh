@@ -537,6 +537,18 @@ insert into workspace_pull_requests (workspace_id, pull_request_id, linked_at) v
   ('${P51}37', '${P51}22', 400), ('${P51}37', '${P51}23', 400), ('${P51}37', '${P51}24', 50),
   ('${P51}31', '${P51}21', 10);
 SQL
+# Wave 5-4b: repositories whose GitHub names pick what the gh stand-in answers for their
+# contributors (below). No workspaces, so no sweep of the original reaches them.
+G54="$S/g54"
+P54=54b00000-0000-4000-8000-0000000000
+rm -rf "$G54"; mkdir -p "$G54"
+i=0
+for r in people bots empty plain-text object deep; do
+  i=$((i + 1))
+  git init -q "$G54/$r"
+  git -C "$G54/$r" remote add origin "https://github.com/Fixture/$r.git"
+  printf "insert into projects (id, repo_path, name, created_at, updated_at) values ('%s%02d', '%s', 'g54 %s', 1789000000090, 1789000000090);\n" "$P54" "$i" "$G54/$r" "$r"
+done | sqlite3 "$S/data/host.db"
 # Wave 5, second part: a stand-in for gh, first on the login shell's PATH (.zshrc and
 # .bash_profile run after macOS's path_helper), so neither host reaches GitHub. It answers
 # `api user` and `issue view <n>`, one shape per issue number, and fails everything else as
@@ -545,6 +557,20 @@ mkdir -p "$S/bin"
 cat > "$S/bin/gh" <<'GH'
 #!/bin/sh
 if [ "$1 $2 $3 $4" = "api user --jq .login" ]; then echo fixture-login; exit 0; fi
+case "$1 $2 $3 $4 $5 $6" in
+  "api repos/"*"/contributors -X GET -f per_page=100")
+    case "$2" in
+      repos/Fixture/people/*) echo '[{"login":"ann","type":"User","id":1},{"login":"bo","type":"User"},{"login":"cy"}]' ;;
+      repos/Fixture/bots/*) echo '[{"login":"dependabot[bot]","type":"Bot"},{"login":"dee","type":"User"}]' ;;
+      repos/Fixture/empty/*) ;;
+      repos/Fixture/plain-text/*) echo 'not json at all' ;;
+      repos/Fixture/object/*) echo '{"message":"Moved"}' ;;
+      repos/Fixture/deep/*) echo '[1,' ;;
+      repos/Acme-Fix/Widget/*) echo '[{"login":"octo","type":"User"}]' ;;
+      *) echo "gh: HTTP 404: Not Found (https://api.github.com/$2)" >&2; exit 1 ;;
+    esac
+    exit 0 ;;
+esac
 if [ "$1 $2" != "issue view" ]; then echo "gh: not available in the recording" >&2; exit 1; fi
 n=$3 repo=$5
 case "$n" in
@@ -572,7 +598,7 @@ cat <<ENV
 $GIT_ENV
 export WORKSPACE_ID=$WORKSPACE_ID SECOND_WORKSPACE_ID=$SECOND_WORKSPACE_ID PROJECT_ID=$PROJECT_ID P3A=$P3A P3B=$P3B P3A_DIR=$P
 export ARCHIVED_WORKSPACE_ID=$ARCHIVED_WORKSPACE_ID FIXTURE=$F G3C=$C3 W3C=$W3C FIXED_GIT_DATE=$FIXED_GIT_DATE
-export G3D=$D3 W3D=$W3D G3D2=$E3 W3E=$W3E G3E=$F3 P3E=$P3E G3E2=$G2 P3F=$P3F W3F=$W3F G3E3=$G3 P3G=$P3G P51=$P51
+export G3D=$D3 W3D=$W3D G3D2=$E3 W3E=$W3E G3E=$F3 P3E=$P3E G3E2=$G2 P3F=$P3F W3F=$W3F G3E3=$G3 P3G=$P3G P51=$P51 P54=$P54
 export HOST_SERVICE_SECRET=\$(cat $S/secret) HOST_DB_PATH=$S/data/host.db
 export RIPGREP_CONFIG_PATH=$S/ripgreprc RECORD_HOME=$S/home CONFIG_FIXTURE=$K
 export WRITE_WORKSPACE_ID=$WRITE_WORKSPACE_ID WRITE_FIXTURE=$W WRITE_OUTSIDE=$O A_REVISION=$A_REVISION
