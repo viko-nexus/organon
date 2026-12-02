@@ -29,16 +29,11 @@ import {
 } from "renderer/routes/_authenticated/utils/projectCreateError";
 import { GhAuthDialog } from "../components/GhAuthDialog";
 import { OnboardingTile } from "../components/OnboardingTile";
-import { AcquisitionSourceRow } from "./components/AcquisitionSourceRow";
 import { GitMissingNotice } from "./components/GitMissingNotice";
 import {
 	ImportOfferLine,
 	useImportFromOtherTools,
 } from "./components/ImportFromOtherTools";
-import {
-	type AcquisitionSourceAnswer,
-	EMPTY_ACQUISITION_SOURCE_ANSWER,
-} from "./utils/acquisitionSource";
 import { gitDetectionPolling } from "./utils/gitDetectionPolling";
 import { isGitToolsMissingError } from "./utils/isGitToolsMissingError";
 
@@ -96,8 +91,6 @@ function OnboardingProjectPage() {
 	const [emptyProjectOpen, setEmptyProjectOpen] = useState(false);
 	const [templateOpen, setTemplateOpen] = useState(false);
 	const [cloneOpen, setCloneOpen] = useState(false);
-	const [acquisitionSource, setAcquisitionSource] =
-		useState<AcquisitionSourceAnswer>(EMPTY_ACQUISITION_SOURCE_ANSWER);
 
 	// Set when a create or clone fails because git can't run, so the notice
 	// shows even before detection catches up.
@@ -326,16 +319,6 @@ function OnboardingProjectPage() {
 							)}
 						</div>
 					)}
-				</div>
-			)}
-
-			{!restarting && (
-				<div className="mt-6">
-					<AcquisitionSourceRow
-						value={acquisitionSource}
-						onChange={setAcquisitionSource}
-						disabled={busy}
-					/>
 				</div>
 			)}
 
