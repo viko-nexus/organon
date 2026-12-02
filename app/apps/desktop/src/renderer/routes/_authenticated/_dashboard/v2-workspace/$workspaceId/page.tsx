@@ -243,7 +243,7 @@ function V2WorkspaceContent() {
 		setRightPaneAreaWidth,
 		setShowPresetsBar,
 	} = useV2UserPreferences();
-	const showPresetsBar = v2UserPreferences.showPresetsBar;
+	const showPresetsBar = v2UserPreferences.presetsBarShown;
 	const sideEdge =
 		v2UserPreferences.agentAreaSide === "right" ? "left" : "right";
 	const isCenterSquareLeft =

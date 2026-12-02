@@ -626,13 +626,16 @@ describe("dashboardSidebarSectionSchema (Sessions scope)", () => {
 	});
 });
 
-test("the presets bar is hidden by default; a stored choice still wins", () => {
-	expect(DEFAULT_V2_USER_PREFERENCES.showPresetsBar).toBe(false);
-	const { showPresetsBar: _omit, ...withoutBar } = DEFAULT_V2_USER_PREFERENCES;
-	expect(v2UserPreferencesSchema.parse(withoutBar).showPresetsBar).toBe(false);
+test("the presets bar is hidden by default, also where the old key stored it shown", () => {
+	expect(DEFAULT_V2_USER_PREFERENCES.presetsBarShown).toBe(false);
+	const { presetsBarShown: _omit, ...withoutBar } = DEFAULT_V2_USER_PREFERENCES;
 	expect(
 		v2UserPreferencesSchema.parse({ ...withoutBar, showPresetsBar: true })
-			.showPresetsBar,
+			.presetsBarShown,
+	).toBe(false);
+	expect(
+		v2UserPreferencesSchema.parse({ ...withoutBar, presetsBarShown: true })
+			.presetsBarShown,
 	).toBe(true);
 });
 
