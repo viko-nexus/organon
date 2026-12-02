@@ -2026,3 +2026,26 @@ Merged in [#180](https://github.com/viko-nexus/organon/pull/180).
   20 against both hosts, 14 answered in Rust. Every wave: 1080 of 1080 against both hosts
   (34 waves). Tests: 218 in the crate's library.
 
+### 5-4b, fourth part: pull request search
+
+- **Ported:** [`workspaceCreation.searchPullRequests`](https://github.com/viko-nexus/organon/blob/ac3d6febc/app/packages/host-service/src/trpc/router/workspace-creation/procedures/search-pull-requests.ts#L882)
+  ([pr_search.rs](../../app-rs/crates/host/src/procedures/pr_search.rs)), for the calls with
+  `deferChecks`, which both callers send (the pull request list and the composer's mentions).
+  The input as its schema reads it (`githubLoginSchema` for each author and reviewer, the two
+  refinements), then the issue search's resolution, URL reading (here for `pull`) and chunking,
+  shared from issue_search.rs. A search sends every filter as text in the query (author,
+  reviewer, review, "my work", merged only) and reads its items as `ghApiSearchPullRequests`
+  does (pull requests only, merged when `merged_at` is set, more pages while under GitHub's
+  1,000 results). A number runs `gh pr view` per matching repository, reads it through
+  `ghPrViewSchema` and its checks as `getPullRequestRowDetails` does (shared from
+  pull_request_rows.rs), and applies the author and merged-only filters.
+- **Goes to the original:** calls without `deferChecks` (it adds checks to every row), a number
+  with a reviewer, review or "my work" filter (it asks GitHub who the viewer is and which teams
+  they are in), an author filter on a login outside ASCII, and what the issue search sends there.
+- **Results:** [wave5-4b-4.calls.jsonl](../../app-rs/cases/wave5-4b-4.calls.jsonl), 26 calls the
+  `gh` stand-in answers (a search with merged, draft, closed, issue and other-repository items;
+  one echoing the query, page, limit and folder; 5,000 results; six `pr view` shapes with
+  checks, Go's zero time and a rolled-over date): 26 of 26 against both hosts, 18 answered in
+  Rust. Wave 5 again on the final build: 144 of 144 against both hosts (7 waves); every other
+  wave matched on #191's build (1080 of 1080), and this change touches only wave 5's procedures.
+  Tests: 222 in the crate's library.

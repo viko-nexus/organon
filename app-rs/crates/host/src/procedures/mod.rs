@@ -20,6 +20,7 @@ mod github;
 mod input;
 mod issue_search;
 mod issues;
+mod pr_search;
 mod project;
 mod project_clone;
 mod project_create;
@@ -817,6 +818,11 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             run: |ctx, call, _| {
                 Box::pin(pull_request_rows::get_pull_request_row_details(ctx, call))
             },
+        }),
+        "workspaceCreation.searchPullRequests" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| Box::pin(pr_search::search_pull_requests(ctx, call)),
         }),
         "workspaceCreation.searchGitHubIssues" if with_db => Some(Procedure {
             protected: true,
