@@ -1982,7 +1982,7 @@ Merged in [#180](https://github.com/viko-nexus/organon/pull/180).
   ([pull_request_rows.rs](../../app-rs/crates/host/src/procedures/pull_request_rows.rs)): per
   project, the GitHub repository as `resolveGithubRepo` finds it, then the first page of
   [`fetchPullRequestRowDetails`](https://github.com/viko-nexus/organon/blob/68f8f8733/app/packages/host-service/src/trpc/router/workspace-creation/shared/pull-request-row-details.ts#L68)'s
-  `gh api graphql` read, run in the project folder, its query the original's to the byte (a test compares it with the text
+  `gh api graphql` read, run in the repository's top folder as `execGh` runs it, its query the original's to the byte (a test compares it with the text
   the original writes). Checks go through `pullRequestCheckContextSchema`'s union with its
   defaults, `parseCheckContexts` keeps the latest check of each name where the name first
   appeared, then `checkRunStatus`, the status-context mapping and `computeChecksStatus`. Rows
@@ -2001,4 +2001,28 @@ Merged in [#180](https://github.com/viko-nexus/organon/pull/180).
   refused input: 9 of 9 against both hosts, 2 answered in Rust. Every wave: 1060 of
   1060 against both hosts (33 waves, in two runs). Tests: 212 in the crate's library.
 - **Left out of the replay:** the Octokit fallback, as in the first part.
+
+### 5-4b, third part: issue search
+
+- **Ported:** [`workspaceCreation.searchGitHubIssues`](https://github.com/viko-nexus/organon/blob/b4a49efff/app/packages/host-service/src/trpc/router/workspace-creation/procedures/search-github-issues.ts#L220)
+  ([issue_search.rs](../../app-rs/crates/host/src/procedures/issue_search.rs)), the original's gh
+  path, `gh` run in the repository's top folder as `execGh` runs it: projects resolved as `resolveProjectRepos` does (a batch leaves out a project that does
+  not resolve), the query read as `normalizeGitHubQuery` reads it (JavaScript's ASCII `\w`, `\d`
+  and `.`, and an `i` flag that folds ASCII letters only), then one of three answers: another
+  repository's URL (`repoMismatch`, no `gh` call), a number (`gh issue view` per repository that
+  matched, a pull request left out), or a search (`gh api -X GET search/issues`, repositories
+  chunked within 256 UTF-16 characters, items read through `searchIssuesResponseSchema`, pull
+  requests and other repositories left out, merged latest first).
+- **Goes to the original:** input zod refuses, a fractional limit or a page past 10⁹, a project
+  Rust cannot read, no project resolving (its errors), `gh` failing or past its output limit
+  (it falls back to Octokit), output its schemas refuse, numbers that are not safe integers, a
+  number of more than 15 digits (`Number.parseInt` loses digits), and states, update times or
+  repository names outside ASCII (JavaScript lower-cases and orders those its own way).
+- **Results:** [wave5-4b-3.calls.jsonl](../../app-rs/cases/wave5-4b-3.calls.jsonl), 20 calls the
+  `gh` stand-in answers (a search by words, one that echoes the query, page, limit and folder it
+  got, a pull request number): one project and batches, a 12-project batch in two chunks, an
+  unknown project in a batch, numbers, issue URLs of the same and another repository, a pull
+  request URL, a fractional limit, a non-ASCII time, unknown projects and refused input: 20 of
+  20 against both hosts, 14 answered in Rust. Every wave: 1080 of 1080 against both hosts
+  (34 waves). Tests: 218 in the crate's library.
 

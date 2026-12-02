@@ -177,6 +177,16 @@ pub(super) async fn github_repo(
     path: &str,
     remote_name: Option<&str>,
 ) -> Result<Option<GitHubRemote>, ()> {
+    Ok(github_repo_and_root(path, remote_name)
+        .await?
+        .map(|(repo, _)| repo))
+}
+
+/// As `github_repo`, with the repository's top folder (`repoPath`), where `execGh` runs `gh`.
+pub(super) async fn github_repo_and_root(
+    path: &str,
+    remote_name: Option<&str>,
+) -> Result<Option<(GitHubRemote, String)>, ()> {
     let Ok(root) = run(path, &["rev-parse", "--show-toplevel"]).await else {
         return Ok(None);
     };
@@ -197,7 +207,8 @@ pub(super) async fn github_repo(
         .and_then(named)
         .or_else(|| named("origin"))
         .or_else(|| remotes.first().map(|(_, p)| p))
-        .cloned())
+        .cloned()
+        .map(|repo| (repo, root.to_owned())))
 }
 
 /// `getLocalProject`: a live project's folder and chosen remote, `Some(None)` for none; `None`

@@ -140,8 +140,8 @@ calendar time. The estimate is redone after wave 3 with its real duration.
   `ORGANON_GITHUB_API_URL` (the owner agreed on 2026-12-01) and `github.getWorkItem`, done
   2026-12-01 in [#180](https://github.com/viko-nexus/organon/pull/180). 5-4b first part,
   `getRepoContributors`, done 2026-12-02 in [#188](https://github.com/viko-nexus/organon/pull/188).
-  5-4b second part, `getPullRequestRowDetails`, done 2026-12-02 in [#190](https://github.com/viko-nexus/organon/pull/190). Next:
-  `searchGitHubIssues`, then `searchPullRequests`.
+  5-4b second part, `getPullRequestRowDetails`, done 2026-12-02 in [#190](https://github.com/viko-nexus/organon/pull/190). 5-4b third
+  part, `searchGitHubIssues`, done 2026-12-02 (PR_LINK). Next: `searchPullRequests`.
 
 ## Risks
 
