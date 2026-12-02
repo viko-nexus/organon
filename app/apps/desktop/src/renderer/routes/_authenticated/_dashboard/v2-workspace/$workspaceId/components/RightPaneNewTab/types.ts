@@ -5,5 +5,4 @@ export type RightPaneKind =
 	| "browser"
 	| "incognito-browser"
 	| "desktop"
-	| "mobile"
 	| "terminal";

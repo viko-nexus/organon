@@ -1,5 +1,4 @@
 import { Workspace } from "@organon/panes";
-import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { cn } from "@organon/ui/utils";
 import {
 	useMaybeWorkspaceClient,
@@ -14,7 +13,6 @@ import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { useHotkey } from "renderer/hotkeys";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { useBareContentCard } from "renderer/routes/_authenticated/_dashboard/components/ContentCard";
 import { RightSidebarToggle } from "renderer/routes/_authenticated/_dashboard/components/RightSidebarToggle";
@@ -261,8 +259,6 @@ function V2WorkspaceContent() {
 		workspaceId,
 		isPaneAreaEnabled: isRightPaneAreaEnabled,
 	});
-	const isMobilePaneEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.MOBILE_PANE) === true;
 	const { store: rightStore, isLayoutReady: isRightLayoutReady } =
 		useV2WorkspacePaneLayout({ slot: "rightPaneLayout" });
 	useRestoreExpandedPaneArea({
@@ -550,12 +546,11 @@ function V2WorkspaceContent() {
 	const rightPaneOptions = useMemo(
 		() =>
 			isRightPaneAreaEnabled
-				? getRightPaneOptions({
-						sandbox: isSandbox,
-						mobilePane: isMobilePaneEnabled,
-					}).filter((option) => option.kind !== "terminal")
+				? getRightPaneOptions({ sandbox: isSandbox }).filter(
+						(option) => option.kind !== "terminal",
+					)
 				: [],
-		[isRightPaneAreaEnabled, isSandbox, isMobilePaneEnabled],
+		[isRightPaneAreaEnabled, isSandbox],
 	);
 	const openInRightPane = useCallback(
 		(kind: RightPaneKind) => {
@@ -621,7 +616,6 @@ function V2WorkspaceContent() {
 		launcher,
 		getCloseTarget,
 		isSandbox,
-		isMobilePaneEnabled,
 	});
 	useWorkspaceOpenInHotkey(workspaceId);
 	useRightSidebarHotkeys({

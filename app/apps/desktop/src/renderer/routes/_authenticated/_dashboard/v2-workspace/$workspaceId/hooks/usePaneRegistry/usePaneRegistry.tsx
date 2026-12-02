@@ -23,7 +23,6 @@ import {
 	MessageSquare,
 	Monitor,
 	Plus,
-	Smartphone,
 } from "lucide-react";
 import { useCallback, useMemo } from "react";
 import {
@@ -112,7 +111,6 @@ import { FilePane } from "./components/FilePane";
 import { FilePaneHeaderExtras } from "./components/FilePane/components/FilePaneHeaderExtras";
 import { FilesTreePane } from "./components/FilesTreePane";
 import { FileViewLayout } from "./components/FileViewLayout";
-import { MobilePane } from "./components/MobilePane";
 import { PagePane } from "./components/PagePane";
 import { PagePaneHeaderExtras } from "./components/PagePaneHeaderExtras";
 import { PagePaneTitle } from "./components/PagePaneTitle";
@@ -962,14 +960,6 @@ export function usePaneRegistry({
 							}
 						/>
 					),
-				},
-				mobile: {
-					getIcon: () => <Smartphone className="size-3.5" />,
-					getTitle: () =>
-						t({
-							message: "Mobile",
-						}),
-					renderPane: () => <MobilePane workspaceId={workspaceId} />,
 				},
 				[PENDING_CLOUD_CHAT_PANE_KIND]: {
 					getIcon: (ctx) => {

@@ -73,10 +73,6 @@ import {
 } from "./trpc/router/attachments/sweep";
 import { gitStatusStore } from "./trpc/router/git/utils/git-status-store";
 import {
-	disposeLocalMobileDevices,
-	startLocalMobileDeviceCleanup,
-} from "./trpc/router/mobile";
-import {
 	resumeCrashedAgentSessions,
 	resumeSessionDepsFor,
 } from "./trpc/router/terminal-agents/terminal-agents";
@@ -435,9 +431,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 					ATTACHMENT_SWEEP_INTERVAL_MS,
 				);
 	attachmentSweepTimer?.unref?.();
-	if (process.env.ORGANON_HOST_RUN_MODE !== "sandbox") {
-		startLocalMobileDeviceCleanup(db);
-	}
 
 	void (async () => {
 		if (process.env.ORGANON_HOST_RUN_MODE === "sandbox") return;
@@ -635,11 +628,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			pageWatch.stop();
 		} catch (err) {
 			console.warn("[host-service] pageWatch.stop failed:", err);
-		}
-		try {
-			await disposeLocalMobileDevices();
-		} catch (err) {
-			console.warn("[host-service] disposeLocalMobileDevices failed:", err);
 		}
 		try {
 			await chatV3.dispose();

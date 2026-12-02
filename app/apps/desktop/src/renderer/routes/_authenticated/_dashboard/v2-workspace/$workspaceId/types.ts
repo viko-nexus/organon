@@ -144,10 +144,6 @@ export interface DesktopPaneData {
 	kind: "desktop";
 }
 
-export interface MobilePaneData {
-	kind: "mobile";
-}
-
 export interface FilesPaneData {
 	kind: "files";
 }
@@ -221,7 +217,6 @@ export type PaneViewerData =
 	| PullRequestPaneData
 	| PagePaneData
 	| DesktopPaneData
-	| MobilePaneData
 	| FilesPaneData
 	| ChangesListPaneData
 	| ReviewPaneData

@@ -4,12 +4,7 @@ import type { CreatePaneInput } from "@organon/panes";
 import type { IconType } from "react-icons";
 import { BsTerminalPlus } from "react-icons/bs";
 import { LuFileDiff, LuFileText, LuFolderTree } from "react-icons/lu";
-import {
-	TbDeviceDesktop,
-	TbDeviceMobile,
-	TbSpy,
-	TbWorld,
-} from "react-icons/tb";
+import { TbDeviceDesktop, TbSpy, TbWorld } from "react-icons/tb";
 import type { HotkeyId } from "renderer/hotkeys";
 import type {
 	BrowserPaneData,
@@ -21,7 +16,6 @@ import type { RightPaneKind } from "./types";
 
 export interface RightPaneGates {
 	sandbox: boolean;
-	mobilePane: boolean;
 }
 
 export interface RightPaneOption {
@@ -64,12 +58,6 @@ const RIGHT_PANE_OPTIONS: RightPaneOption[] = [
 		Icon: TbDeviceDesktop,
 		gate: "sandbox",
 	},
-	{
-		kind: "mobile",
-		label: msg({ message: "Mobile" }),
-		Icon: TbDeviceMobile,
-		gate: "mobilePane",
-	},
 ];
 
 export function getRightPaneOptions(gates: RightPaneGates): RightPaneOption[] {
@@ -89,7 +77,6 @@ export function createRightPane(
 		case "files":
 		case "pages-list":
 		case "desktop":
-		case "mobile":
 			return { kind, data: { kind } };
 		case "diff":
 			return { kind, data: { ...NEW_DIFF_PANE.data } };

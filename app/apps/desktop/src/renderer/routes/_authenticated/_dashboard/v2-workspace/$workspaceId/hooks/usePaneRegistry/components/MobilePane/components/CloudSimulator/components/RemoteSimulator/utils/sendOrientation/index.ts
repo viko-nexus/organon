@@ -1,1 +1,0 @@
-export { sendOrientation } from "./sendOrientation";
