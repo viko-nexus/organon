@@ -23,6 +23,7 @@ mod project;
 mod project_clone;
 mod project_create;
 mod project_settings;
+mod pull_request_rows;
 mod pull_requests;
 mod roles;
 mod search;
@@ -808,6 +809,13 @@ pub fn lookup(path: &str, ctx: &Ctx) -> Option<Procedure> {
             protected: true,
             timeout_ms: None,
             run: |ctx, call, _| Box::pin(contributors::get_repo_contributors(ctx, call)),
+        }),
+        "workspaceCreation.getPullRequestRowDetails" if with_db => Some(Procedure {
+            protected: true,
+            timeout_ms: None,
+            run: |ctx, call, _| {
+                Box::pin(pull_request_rows::get_pull_request_row_details(ctx, call))
+            },
         }),
         "workspaceCreation.searchBranches" if with_db => Some(Procedure {
             protected: true,

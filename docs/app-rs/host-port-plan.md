@@ -1976,3 +1976,29 @@ Merged in [#180](https://github.com/viko-nexus/organon/pull/180).
   (three runs, different calls each time), so their recorded answers were not stable; the path
   is the original's own and Rust only forwards to it.
 
+### 5-4b, second part: pull request row details
+
+- **Ported:** [`workspaceCreation.getPullRequestRowDetails`](https://github.com/viko-nexus/organon/blob/68f8f8733/app/packages/host-service/src/trpc/router/workspace-creation/procedures/get-pull-request-row-details.ts#L63)
+  ([pull_request_rows.rs](../../app-rs/crates/host/src/procedures/pull_request_rows.rs)): per
+  project, the GitHub repository as `resolveGithubRepo` finds it, then the first page of
+  [`fetchPullRequestRowDetails`](https://github.com/viko-nexus/organon/blob/68f8f8733/app/packages/host-service/src/trpc/router/workspace-creation/shared/pull-request-row-details.ts#L68)'s
+  `gh api graphql` read, run in the project folder, its query the original's to the byte (a test compares it with the text
+  the original writes). Checks go through `pullRequestCheckContextSchema`'s union with its
+  defaults, `parseCheckContexts` keeps the latest check of each name where the name first
+  appeared, then `checkRunStatus`, the status-context mapping and `computeChecksStatus`. Rows
+  follow the input's numbers, a repeated number once.
+- **Goes to the original:** input zod refuses, any project that does not resolve (the original
+  then returns the other projects' rows), `gh` failing or past its output limit (it falls back to
+  Octokit), output its schema refuses or Rust reads differently (a number that is not a safe
+  integer), a check list with a next page (it follows the cursors), and a check time other than
+  the strict ISO form `Date.parse` and Rust read alike (`Date.parse` rolls `2026-02-30` over to
+  March 2). Every project resolves before any `gh` read, so a forwarded call spends no GitHub
+  quota twice.
+- **Results:** [wave5-4b-2.calls.jsonl](../../app-rs/cases/wave5-4b-2.calls.jsonl), 9 calls on
+  four more `Fixture/*` repositories the `gh` stand-in answers for `api graphql` (checks with
+  repeated names, null nodes and empty times; a second page; a rolled-over date; no
+  repository), two projects in one call, an unknown project alone and beside a good one, and
+  refused input: 9 of 9 against both hosts, 2 answered in Rust. Every wave: 1060 of
+  1060 against both hosts (33 waves, in two runs). Tests: 212 in the crate's library.
+- **Left out of the replay:** the Octokit fallback, as in the first part.
+

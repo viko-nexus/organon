@@ -1,0 +1,60 @@
+query($owner: String!, $name: String!) {
+		repository(owner: $owner, name: $name) {
+			pr7:pullRequest(number:7) {
+				number
+				additions
+				deletions
+				headRefName
+				statusCheckRollup {
+					contexts(first: 100) {
+						pageInfo { hasNextPage endCursor }
+						nodes {
+							__typename
+							... on CheckRun {
+								name
+								status
+								conclusion
+								detailsUrl
+								startedAt
+								completedAt
+							}
+							... on StatusContext {
+								context
+								state
+								targetUrl
+								createdAt
+							}
+						}
+					}
+				}
+			}
+pr8:pullRequest(number:8) {
+				number
+				additions
+				deletions
+				headRefName
+				statusCheckRollup {
+					contexts(first: 100) {
+						pageInfo { hasNextPage endCursor }
+						nodes {
+							__typename
+							... on CheckRun {
+								name
+								status
+								conclusion
+								detailsUrl
+								startedAt
+								completedAt
+							}
+							... on StatusContext {
+								context
+								state
+								targetUrl
+								createdAt
+							}
+						}
+					}
+				}
+			}
+		}
+	}

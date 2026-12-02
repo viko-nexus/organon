@@ -34,7 +34,15 @@ pub(super) enum Gh {
 /// `execFile("gh", args, { env, timeout: 10_000 })`. The host's own secrets are left out, as
 /// they are for git.
 pub(super) async fn gh(args: &[&str], env: &Env) -> Gh {
+    gh_in(args, env, None).await
+}
+
+/// As `gh`, run in `cwd` when given (`execGh`'s `cwd` option).
+pub(super) async fn gh_in(args: &[&str], env: &Env, cwd: Option<&str>) -> Gh {
     let mut command = tokio::process::Command::new("gh");
+    if let Some(cwd) = cwd {
+        command.current_dir(cwd);
+    }
     command
         .args(args)
         .env_clear()
