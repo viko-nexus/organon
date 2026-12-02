@@ -595,6 +595,9 @@ if (!gotTheLock) {
 		ensureProjectIconsDir();
 		setWorkspaceDockIcon();
 		await initAppState();
+		// Before any step that can wait on the keychain: the Mac must not sleep meanwhile.
+		getKeepAwake();
+		getKeepScreenOn();
 
 		sweepNetworkLogs();
 		sweepDevAppProfiles();
@@ -759,8 +762,6 @@ if (!gotTheLock) {
 		}
 
 		initAppServices();
-		getKeepAwake();
-		getKeepScreenOn();
 		await makeAppSetup(
 			() => createPlatformWindow({ orgId: null }),
 			restoreWindows,

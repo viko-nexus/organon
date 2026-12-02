@@ -224,3 +224,15 @@ After the 14:34 install the owner found three things.
   5½ minutes later without keychain access, so mail could not decrypt its passwords. The 02:17
   install showed the same gap. Fix in the install routine, not the app: the installer now waits
   until the owner is at the Mac and shows a notification before it restarts Organon.
+
+## Follow-up: the Mac slept while Organon started (2026-12-02)
+
+With "Keep the screen on" on, the owner still saw the Mac sleep. The power log has one idle sleep
+since the morning: the display turned off at 14:39:59 and the Mac slept at 14:40:21, while
+Organon was starting after the 14:34 install. Its startup waited about 5½ minutes (local API at
+14:40:22), and "Keep the screen on" and "Keep awake on power" were only switched on after that
+wait, so nothing held the Mac awake meanwhile. Since then Organon holds its
+`NoDisplaySleepAssertion` and the log shows no idle sleep. Both are now switched on right after
+the app's settings load, before any step that can wait. The installer also keeps the Mac awake
+(`caffeinate`) from the moment it quits Organon until the new app answers.
+
