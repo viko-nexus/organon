@@ -18,7 +18,6 @@ import {
 	LuFolderGit2,
 	LuLoaderCircle,
 } from "react-icons/lu";
-import { track } from "renderer/lib/analytics";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useFolderFirstImport } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useFolderFirstImport";
 import { useWorkspaceCreates } from "renderer/stores/workspace-creates";
@@ -95,7 +94,6 @@ export function ImportFromOtherToolsDialog({
 			),
 		);
 		let projectId: string | null = null;
-		let imported = 0;
 		for (const repo of offer.repos) {
 			const worktrees = repo.worktrees.filter((w) => selected.has(w.path));
 			if (worktrees.length === 0) continue;
@@ -125,7 +123,6 @@ export function ImportFromOtherToolsDialog({
 						},
 					}).completed;
 					if (outcome.ok) {
-						imported += 1;
 						projectId ??= project.projectId;
 						setItem(worktree.path, { state: "done" });
 					} else {
@@ -134,12 +131,6 @@ export function ImportFromOtherToolsDialog({
 				}),
 			);
 		}
-		track("external_worktrees_imported", {
-			sources: offer.sources,
-			repo_count: offer.repos.length,
-			worktree_count: selectedCount,
-			imported_count: imported,
-		});
 		setFirstProjectId(projectId);
 		setPhase("done");
 	};

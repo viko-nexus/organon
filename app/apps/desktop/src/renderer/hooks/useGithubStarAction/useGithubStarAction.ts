@@ -66,34 +66,6 @@ export function useJustStarredWindow(state: GithubStarActionState): boolean {
 	return state === "starred" && (justTransitioned || staysVisible);
 }
 
-/**
- * Fires `onShow` the first time `active` becomes true for a given `key`, and
- * resets so it fires again the next time `active` goes true -> false ->
- * true (or `key` changes while still active) — for once-per-showing "shown"
- * impression tracking. `onShow` doesn't need to be memoized; only its latest
- * value is ever called. `key` must be a primitive — the dedupe guard relies
- * on `===` equality, so a fresh object/array reference every render would
- * never match and defeat the "once" guarantee entirely.
- */
-export function useTrackShownOnce(
-	active: boolean,
-	onShow: () => void,
-	key: string | number | boolean | null | undefined = true,
-) {
-	const trackedKeyRef = useRef<typeof key>(null);
-	const onShowRef = useRef(onShow);
-	onShowRef.current = onShow;
-	useEffect(() => {
-		if (!active) {
-			trackedKeyRef.current = null;
-			return;
-		}
-		if (trackedKeyRef.current === key) return;
-		trackedKeyRef.current = key;
-		onShowRef.current();
-	}, [active, key]);
-}
-
 // GitHub's starred-check API has been observed to flap between 204 and 404 on
 // rapid successive calls (see the "flaky checkStarred" fix) — so a
 // "not_starred" read moments after we mark the repo starred is more likely

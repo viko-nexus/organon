@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from "react";
-import { track } from "renderer/lib/analytics";
 
 export type RichInputToggleSource = "hotkey" | "escape";
 
@@ -22,13 +21,12 @@ function readPersisted(): boolean {
 	}
 }
 
-function set(next: boolean, source: RichInputToggleSource) {
+function set(next: boolean, _source: RichInputToggleSource) {
 	if (isOpen === next) return;
 	isOpen = next;
 	try {
 		localStorage.setItem(STORAGE_KEY, next ? "true" : "false");
 	} catch {}
-	track("terminal_rich_input_toggled", { open: next, source });
 	for (const listener of listeners) listener();
 }
 

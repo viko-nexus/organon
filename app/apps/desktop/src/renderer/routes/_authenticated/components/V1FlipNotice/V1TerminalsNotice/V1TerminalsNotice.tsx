@@ -6,7 +6,6 @@ import {
 	BUILTIN_AGENT_LABELS,
 } from "@organon/shared/agent-catalog";
 import { useEffect, useRef, useState } from "react";
-import { track } from "renderer/lib/analytics";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import {
 	isV1MigrationComplete,
@@ -187,15 +186,11 @@ export function V1TerminalsNotice({
 			return;
 		}
 		trackedRef.current = notice.organizationId;
-		track("v1_terminals_notice_shown", {
-			resumed_agent_count: notice.resumedAgentLabels.length,
-		});
 	}, [visible, notice]);
 
 	if (!visible || !notice) return null;
 
 	const dismiss = () => {
-		track("v1_terminals_notice_dismissed");
 		writeNoticeState(notice.organizationId, "dismissed");
 		setNotice(null);
 	};

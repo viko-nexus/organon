@@ -2,7 +2,6 @@ import { useLingui } from "@lingui/react/macro";
 import { toast } from "@organon/ui/sonner";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
-import { track } from "renderer/lib/analytics";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { type AgentMode, useAgentModeStore } from "../stores/agentModeStore";
 import { ChatSketch } from "./components/ChatSketch";
@@ -26,10 +25,9 @@ function OnboardingModePage() {
 		onSuccess: (next) => utils.userSettings.get.setData(undefined, next),
 	});
 
-	const save = (mode: AgentMode, source: "default" | "user") => {
+	const save = (mode: AgentMode, _source: "default" | "user") => {
 		const previous = useAgentModeStore.getState().picked;
 		setPicked(mode);
-		track("onboarding_agent_mode_selected", { mode, source });
 		updateSettings.mutate(
 			{ experimentalChat: mode === "chat" },
 			{

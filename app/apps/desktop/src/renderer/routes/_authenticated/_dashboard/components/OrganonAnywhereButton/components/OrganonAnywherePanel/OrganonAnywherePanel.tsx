@@ -3,7 +3,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
-import { track } from "renderer/lib/analytics";
 import { CliScene } from "./components/CliScene";
 import { RemoteScene } from "./components/RemoteScene";
 import { SurfaceTile } from "./components/SurfaceTile";
@@ -76,9 +75,6 @@ export function OrganonAnywherePanel({
 						title={surface.title}
 						caption={surface.caption}
 						onClick={() => {
-							track("organon_anywhere_surface_clicked", {
-								surface: surface.id,
-							});
 							onClose();
 							surface.open();
 						}}

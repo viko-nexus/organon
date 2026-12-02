@@ -1,12 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
-import { errorMessage, rawErrorMessage } from "@organon/i18n/errors";
+import { errorMessage } from "@organon/i18n/errors";
 import { hostReadsAttachmentParts } from "@organon/shared/host-version";
 import { toast } from "@organon/ui/sonner";
 import { workspaceTrpc } from "@organon/workspace-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useHostServiceInfo } from "renderer/hooks/host-service/useHostServiceInfo";
-import { track } from "renderer/lib/analytics";
 import { useAttachmentRoute } from "../../../../../../hooks/useAttachmentRoute";
 import { useSendAttachments } from "../../../../../../hooks/useSendAttachments";
 import { createAttachmentDeps } from "../../../../../../utils/createAttachmentDeps";
@@ -89,12 +88,6 @@ export function useUploadAttachments(workspaceId: string) {
 							})
 						: [];
 				const paths = await sendPaths(asPaths);
-				track("attachments_sent", {
-					surface: "chat",
-					route,
-					parts: parts.length,
-					paths: paths.length,
-				});
 				return {
 					ok: true,
 					parts,
@@ -111,11 +104,6 @@ export function useUploadAttachments(workspaceId: string) {
 					!(error instanceof AttachmentLimitError) &&
 					!(error instanceof AttachmentSourceError)
 				) {
-					track("attachments_send_failed", {
-						surface: "chat",
-						route,
-						error: rawErrorMessage(error),
-					});
 				}
 				toast.error(t({ message: "Couldn't attach files" }), {
 					description: describe(error),

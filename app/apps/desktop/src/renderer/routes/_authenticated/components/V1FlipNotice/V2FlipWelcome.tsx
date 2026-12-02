@@ -1,7 +1,6 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui as useTranslation } from "@lingui/react";
 import { useEffect, useRef, useState } from "react";
-import { track } from "renderer/lib/analytics";
 import {
 	consumeV1WelcomePending,
 	isV1WelcomePending,
@@ -35,13 +34,11 @@ export function V2FlipWelcome({ organizationId }: { organizationId: string }) {
 	useEffect(() => {
 		if (!visible || trackedRef.current) return;
 		trackedRef.current = true;
-		track("v2_flip_welcome_shown");
 	}, [visible]);
 
 	if (!visible) return null;
 
 	const dismiss = () => {
-		track("v2_flip_welcome_dismissed");
 		consumeV1WelcomePending(organizationId);
 		setPending(false);
 	};

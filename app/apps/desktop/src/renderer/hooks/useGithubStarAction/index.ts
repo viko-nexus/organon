@@ -7,5 +7,4 @@ export {
 	shouldUnmuteOnUnstarredRead,
 	useGithubStarAction,
 	useJustStarredWindow,
-	useTrackShownOnce,
 } from "./useGithubStarAction";

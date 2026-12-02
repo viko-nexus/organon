@@ -38,7 +38,6 @@ import { LeaderboardAutoPublish } from "renderer/routes/_authenticated/component
 import { OrganizationPluginSync } from "renderer/routes/_authenticated/components/OrganizationPluginSync";
 import { OrganonShellSync } from "renderer/routes/_authenticated/components/OrganonShellSync";
 import { PendingDeletionScreen } from "renderer/routes/_authenticated/components/PendingDeletionScreen";
-import { PostHogPlanFlags } from "renderer/routes/_authenticated/components/PostHogPlanFlags";
 import { RealtimeNudges } from "renderer/routes/_authenticated/components/RealtimeNudges";
 import { StarNagObserver } from "renderer/routes/_authenticated/components/StarNagObserver";
 import {
@@ -283,7 +282,6 @@ function AuthenticatedLayout() {
 		<DndProvider manager={dragDropManager}>
 			<CollectionsProvider>
 				<WindowTitle />
-				<PostHogPlanFlags />
 				<OrganonShellSync />
 				<GlobalBrowserLifecycle />
 				<GlobalPaneLayoutRequests />

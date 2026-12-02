@@ -724,7 +724,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 
 	// Ordered by priority for the single card slot below — blocking first,
 	// then actionable, then nags.
-	const paymentFailedCard = usePaymentFailedCard({ surface: "v2" });
+	const paymentFailedCard = usePaymentFailedCard();
 	const setupScriptCard = useV2SetupScriptCard({
 		hostUrl: activeHostUrl,
 		projectId: activeV2Project?.id ?? null,
@@ -736,7 +736,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	const isPreviewingReleaseNotes = useReleaseNotesCardStore(
 		(s) => s.isPreviewing,
 	);
-	const hiringCard = useHiringCard({ surface: "v2" });
+	const hiringCard = useHiringCard();
 
 	const handleReorderProjects = useCallback(
 		(reordered: string[]) => {

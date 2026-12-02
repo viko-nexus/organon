@@ -23,7 +23,6 @@ import { Fragment, useState } from "react";
 import { HiArrowLeft, HiArrowUpRight, HiCheck } from "react-icons/hi2";
 import { env } from "renderer/env.renderer";
 import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
-import { track } from "renderer/lib/analytics";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { PlanChangeDialog } from "../components/PlanChangeDialog";
@@ -459,7 +458,6 @@ function PlansPage() {
 		}
 
 		if (action === "contact") {
-			track("enterprise_trial_requested", { source: "billing_plans" });
 			openUrl.mutate(COMPANY.MAIL_TO);
 			return;
 		}
@@ -544,9 +542,6 @@ function PlansPage() {
 							<button
 								type="button"
 								onClick={() => {
-									track("billing_support_contacted", {
-										source: "billing_plans_inline",
-									});
 									openUrl.mutate(COMPANY.MAIL_TO);
 								}}
 								className="inline-flex items-center gap-1 text-primary hover:underline"

@@ -1,16 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
 import { COMPANY, FEATURE_FLAGS } from "@organon/shared/constants";
-import { track } from "renderer/lib/analytics";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { useHiringBannerStore } from "renderer/stores/hiring-banner";
 import type { SidebarCardEntry } from "../../types";
 
-export function useHiringCard({
-	surface,
-}: {
-	surface: "v1" | "v2";
-}): SidebarCardEntry | null {
+export function useHiringCard(): SidebarCardEntry | null {
 	const { t } = useLingui();
 	const isEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.HIRING_BANNER);
 	const dismissed = useHiringBannerStore((s) => s.dismissed);
@@ -34,13 +29,10 @@ export function useHiringCard({
 			message: "View open roles",
 		}),
 		onAction: () => {
-			track("hiring_banner_clicked");
 			openUrlMutation.mutate(COMPANY.CAREERS_URL);
 		},
 		onDismiss: () => {
-			track("hiring_banner_dismissed");
 			dismiss();
 		},
-		onShown: () => track("hiring_banner_shown", { surface }),
 	};
 }

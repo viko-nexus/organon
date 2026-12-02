@@ -7,7 +7,6 @@ import {
 	canActivateStarAction,
 	useGithubStarAction,
 } from "renderer/hooks/useGithubStarAction";
-import { track } from "renderer/lib/analytics";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 
 interface GithubStarRowProps {
@@ -24,7 +23,6 @@ export function GithubStarRow({ searchQuery }: GithubStarRowProps) {
 	});
 
 	function handleClick() {
-		track("star_nag_starred", { surface: "settings" });
 		activate();
 	}
 

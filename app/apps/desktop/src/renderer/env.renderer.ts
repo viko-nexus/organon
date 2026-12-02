@@ -20,9 +20,6 @@ const envSchema = z.object({
 	NEXT_PUBLIC_API_URL: z.url().default(CANONICAL_URLS.API),
 	NEXT_PUBLIC_WEB_URL: z.url().default(CANONICAL_URLS.APP),
 	NEXT_PUBLIC_MARKETING_URL: z.url().default(CANONICAL_URLS.MARKETING),
-	NEXT_PUBLIC_POSTHOG_KEY: z.string().optional(),
-	NEXT_PUBLIC_POSTHOG_HOST: z.string().default(""),
-	SENTRY_DSN_DESKTOP: z.string().optional(),
 	RELAY_URL: z.url().default("http://127.0.0.1:4890"),
 	REALTIME_URL: z.url().default("http://127.0.0.1:4890"),
 	DESKTOP_DISPLAY_NAME: z.string().default(BRAND.NAME),
@@ -40,13 +37,6 @@ const rawEnv = {
 	NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
 	NEXT_PUBLIC_WEB_URL: process.env.NEXT_PUBLIC_WEB_URL,
 	NEXT_PUBLIC_MARKETING_URL: process.env.NEXT_PUBLIC_MARKETING_URL,
-	NEXT_PUBLIC_POSTHOG_KEY: import.meta.env.NEXT_PUBLIC_POSTHOG_KEY as
-		| string
-		| undefined,
-	NEXT_PUBLIC_POSTHOG_HOST: import.meta.env.NEXT_PUBLIC_POSTHOG_HOST as
-		| string
-		| undefined,
-	SENTRY_DSN_DESKTOP: import.meta.env.SENTRY_DSN_DESKTOP as string | undefined,
 	RELAY_URL: process.env.RELAY_URL,
 	REALTIME_URL: process.env.REALTIME_URL,
 	DESKTOP_DISPLAY_NAME: process.env.DESKTOP_DISPLAY_NAME,

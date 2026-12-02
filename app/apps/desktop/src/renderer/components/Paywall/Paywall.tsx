@@ -3,8 +3,7 @@ import {
 	ProFeaturesDialog,
 } from "@organon/ui/pro-features-dialog";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { track } from "renderer/lib/analytics";
+import { useEffect, useState } from "react";
 import type { GatedFeature } from "./constants";
 import { FEATURE_ID_MAP } from "./constants";
 
@@ -21,8 +20,6 @@ export const Paywall = () => {
 		null,
 	);
 	const [isOpen, setIsOpen] = useState(false);
-	const openTimeRef = useRef<number | null>(null);
-	const featuresViewedRef = useRef<Set<string>>(new Set());
 
 	showPaywallFn = (options: PaywallOptions) => {
 		setPaywallOptions(options);
@@ -44,21 +41,6 @@ export const Paywall = () => {
 	const [selectedFeatureId, setSelectedFeatureId] =
 		useState<string>(initialFeatureId);
 
-	// Track paywall_opened when modal opens
-	useEffect(() => {
-		if (isOpen && paywallOptions) {
-			openTimeRef.current = Date.now();
-			featuresViewedRef.current = new Set([initialFeatureId]);
-
-			const feature = PRO_FEATURES.find((f) => f.id === initialFeatureId);
-			track("paywall_opened", {
-				trigger_source: paywallOptions.feature,
-				feature_id: initialFeatureId,
-				feature_title: feature?.title.message,
-			});
-		}
-	}, [isOpen, paywallOptions, initialFeatureId]);
-
 	useEffect(() => {
 		if (paywallOptions?.feature && isOpen) {
 			const mappedId =
@@ -70,32 +52,11 @@ export const Paywall = () => {
 	}, [paywallOptions?.feature, isOpen]);
 
 	const handleSelectFeature = (featureId: string) => {
-		if (featureId !== selectedFeatureId) {
-			const feature = PRO_FEATURES.find((f) => f.id === featureId);
-			track("paywall_feature_clicked", {
-				trigger_source: triggerSource,
-				feature_id: featureId,
-				feature_title: feature?.title.message,
-				previous_feature_id: selectedFeatureId,
-			});
-			featuresViewedRef.current.add(featureId);
-		}
 		setSelectedFeatureId(featureId);
 	};
 
 	const handleOpenChange = (open: boolean) => {
-		if (!open) {
-			const timeSpent = openTimeRef.current
-				? Date.now() - openTimeRef.current
-				: 0;
-			track("paywall_cancelled", {
-				trigger_source: triggerSource,
-				feature_id: selectedFeatureId,
-				features_viewed_count: featuresViewedRef.current.size,
-				time_spent_ms: timeSpent,
-			});
-			setIsOpen(false);
-		}
+		if (!open) setIsOpen(false);
 	};
 
 	const selectedFeature =
@@ -106,16 +67,6 @@ export const Paywall = () => {
 	}
 
 	const handleUpgrade = () => {
-		const timeSpent = openTimeRef.current
-			? Date.now() - openTimeRef.current
-			: 0;
-		track("paywall_upgrade_clicked", {
-			trigger_source: triggerSource,
-			feature_id: selectedFeatureId,
-			feature_title: selectedFeature.title.message,
-			features_viewed_count: featuresViewedRef.current.size,
-			time_spent_ms: timeSpent,
-		});
 		setIsOpen(false);
 		navigate({ to: "/settings/billing/plans" });
 	};

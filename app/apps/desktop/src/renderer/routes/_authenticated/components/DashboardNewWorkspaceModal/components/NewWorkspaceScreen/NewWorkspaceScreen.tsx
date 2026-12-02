@@ -38,7 +38,6 @@ import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
 import { useV2AgentChoices } from "renderer/hooks/useV2AgentChoices";
-import { track } from "renderer/lib/analytics";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
@@ -209,7 +208,6 @@ export function NewWorkspaceScreen({
 
 	useEffect(() => {
 		if (!isOpen) return;
-		track("new_workspace_screen_shown");
 	}, [isOpen]);
 
 	// Main-area drop zone. dragover fires continuously while a
@@ -580,7 +578,6 @@ export function NewWorkspaceScreen({
 		);
 
 	const handleDismissSamplePrompts = useCallback(() => {
-		track("new_workspace_sample_prompts_dismissed");
 		setSamplePromptsDismissed(true);
 	}, [setSamplePromptsDismissed]);
 
@@ -1042,7 +1039,6 @@ export function NewWorkspaceScreen({
 			onSelect={applyPrompt}
 			onDismiss={handleDismissSamplePrompts}
 			canDismiss={hasRealWorkspace}
-			tier={samplePromptTier}
 		/>
 	);
 	const setUpEnvironmentButton = setupPlan && (
@@ -1188,11 +1184,7 @@ export function NewWorkspaceScreen({
 					<h1 className="sr-only">
 						<Trans>What should we build next?</Trans>
 					</h1>
-					<GitHubStarPill
-						surface="new_workspace"
-						className="mb-6"
-						reserveSpace
-					/>
+					<GitHubStarPill className="mb-6" reserveSpace />
 					<div className="relative flex w-full max-w-[592px] flex-col gap-2.5">
 						{/* Out of flow, below the block: the composer is centred on
 						the screen and must not move when the suggestions go. */}
@@ -1284,11 +1276,7 @@ export function NewWorkspaceScreen({
 				<h1 className="text-center text-3xl font-medium text-foreground/90">
 					<Trans>What should we build next?</Trans>
 				</h1>
-				<GitHubStarPill
-					surface="new_workspace"
-					className="pointer-events-auto"
-					reserveSpace
-				/>
+				<GitHubStarPill className="pointer-events-auto" reserveSpace />
 			</div>
 			<div className="flex w-full flex-1 flex-col items-center justify-end px-6 pb-8">
 				{/* On short windows the editor stops before the centred heading. */}

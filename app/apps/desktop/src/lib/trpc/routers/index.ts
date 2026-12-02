@@ -1,6 +1,5 @@
 import type { BrowserWindow } from "electron";
 import { router } from "..";
-import { createAnalyticsRouter } from "./analytics";
 import { createAttachmentsRouter } from "./attachments";
 import { createAuthRouter } from "./auth";
 import { createAutoUpdateRouter } from "./auto-update";
@@ -41,7 +40,6 @@ import { createWindowRouter } from "./window";
 
 export const createAppRouter = (getWindow: () => BrowserWindow | null) => {
 	return router({
-		analytics: createAnalyticsRouter(),
 		attachments: createAttachmentsRouter(),
 		browser: createBrowserRouter(),
 		browserHistory: createBrowserHistoryRouter(),

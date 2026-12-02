@@ -1,5 +1,4 @@
 import { EventEmitter } from "node:events";
-import { track } from "main/lib/analytics";
 import { appState } from "main/lib/app-state";
 import { HistoryReader, truncateUtf8ToLastBytes } from "../../terminal-history";
 import {
@@ -187,12 +186,6 @@ export class DaemonTerminalManager extends EventEmitter {
 
 		this.client.on("disconnected", () => {
 			console.warn("[DaemonTerminalManager] Disconnected from daemon");
-			const activeSessionCount = Array.from(this.sessions.values()).filter(
-				(s) => s.isAlive,
-			).length;
-			track("terminal_daemon_disconnected", {
-				active_session_count: activeSessionCount,
-			});
 			this.daemonAliveSessionIds.clear();
 			this.daemonSessionIdsHydrated = false;
 			for (const [paneId, session] of this.sessions.entries()) {

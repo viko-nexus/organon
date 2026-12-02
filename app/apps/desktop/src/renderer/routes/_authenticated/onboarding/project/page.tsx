@@ -13,7 +13,6 @@ import {
 } from "react-icons/lu";
 import { showStarNagOnboardingToast } from "renderer/components/StarNagToast";
 import { useOpenNewWorkspaceForLocalProject } from "renderer/hooks/useOpenNewWorkspace";
-import { track } from "renderer/lib/analytics";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { authClient } from "renderer/lib/auth-client";
 import { electronTrpc } from "renderer/lib/electron-trpc";
@@ -37,9 +36,7 @@ import {
 	useImportFromOtherTools,
 } from "./components/ImportFromOtherTools";
 import {
-	ACQUISITION_SOURCE_EVENT,
 	type AcquisitionSourceAnswer,
-	buildAcquisitionSourceProperties,
 	EMPTY_ACQUISITION_SOURCE_ANSWER,
 } from "./utils/acquisitionSource";
 import { gitDetectionPolling } from "./utils/gitDetectionPolling";
@@ -154,18 +151,9 @@ function OnboardingProjectPage() {
 	// Adding a project finishes onboarding: mark onboarded, then hand off to the
 	// new-workspace screen with the project just added selected.
 	const finish = async (projectId: string) => {
-		track("onboarding_finished", {
-			outcome: "completed",
-			restarted: restarting,
-		});
 		if (restarting) {
 			openNewWorkspace(projectId);
 			return;
-		}
-		const acquisitionProperties =
-			buildAcquisitionSourceProperties(acquisitionSource);
-		if (acquisitionProperties) {
-			track(ACQUISITION_SOURCE_EVENT, acquisitionProperties);
 		}
 		try {
 			await apiTrpcClient.user.completeOnboarding.mutate();

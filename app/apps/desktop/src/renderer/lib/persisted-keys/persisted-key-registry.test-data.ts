@@ -178,7 +178,7 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["mail-layout"],
 	],
 	[
-		"src/renderer/components/PostHogUserIdentifier/PostHogUserIdentifier.tsx",
+		"src/renderer/components/ActiveOrganizationIdSync/ActiveOrganizationIdSync.tsx",
 		["active_organization_id"],
 	],
 	[

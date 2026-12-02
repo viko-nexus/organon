@@ -2,7 +2,6 @@ import { useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { env } from "renderer/env.renderer";
-import { track } from "renderer/lib/analytics";
 import { useAppVersionHistoryStore } from "renderer/stores/app-version-history";
 import { useReleaseNotesCardStore } from "renderer/stores/release-notes-card";
 import type { SidebarCardEntry } from "../../types";
@@ -52,14 +51,11 @@ export function useReleaseNotesCard(): SidebarCardEntry | null {
 			<img src={release.image} alt="" className="block h-auto w-full" />
 		) : undefined,
 		onClick: () => {
-			track("release_notes_card_clicked", { version });
 			setDialogOpen(true);
 		},
 		onDismiss: () => {
-			track("release_notes_card_dismissed", { version });
 			dismiss();
 		},
-		onShown: () => track("release_notes_card_shown", { version }),
 		children: (
 			<ReleaseNotesDialog
 				open={isDialogOpen}
