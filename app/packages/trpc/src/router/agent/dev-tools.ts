@@ -91,7 +91,7 @@ async function devTask(
 }
 
 /**
- * The tools a Dev's main session works with, served to pdev over MCP. They
+ * The tools a Dev's main session works with, served to the agent over MCP. They
  * act as the Dev: posting needs the Dev's own access to the room, since one
  * turn may answer several people.
  */

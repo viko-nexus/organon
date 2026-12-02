@@ -186,7 +186,7 @@ describe("config folder", () => {
 		});
 	});
 
-	it("keeps reading .organon when .organon holds only pdev's files", () => {
+	it("keeps reading .organon when .organon holds only agent settings", () => {
 		writeIn(".organon", "settings.json", "{}");
 		writeIn(".organon", "config.toml", '[setup]\nrun = "echo from-organon"\n');
 

@@ -14,16 +14,6 @@ describe("ACP_HARNESSES", () => {
 		expect(ids).toContain("claude-acp");
 		expect(ids).toContain("codex-acp");
 		expect(ids).toContain("pi-acp");
-		expect(ids).toContain("pdev-acp");
-	});
-
-	it("runs pdev as its own ACP server with no adapter", () => {
-		expect(acpHarnessForPreset("pdev")).toBe("pdev-acp");
-		expect(ACP_HARNESSES["pdev-acp"]).toMatchObject({
-			binary: "pdev",
-			args: ["acp"],
-		});
-		expect(ACP_HARNESSES["pdev-acp"]?.adapter).toBeUndefined();
 	});
 
 	it("runs Antigravity as its own ACP server, starting in accept-edits", () => {

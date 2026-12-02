@@ -139,23 +139,6 @@
 			"env": {}
 		},
 		{
-			"presetId": "pdev",
-			"label": "pdev",
-			"description": "Coding agent built on Pi that routes each task to a model through its router.",
-			"command": "pdev",
-			"args": [],
-			"promptTransport": "argv",
-			"promptArgs": [],
-			"resumeArgs": [
-				"--session"
-			],
-			"forkArgs": [
-				"--fork",
-				"{sessionId}"
-			],
-			"env": {}
-		},
-		{
 			"presetId": "copilot",
 			"label": "Copilot",
 			"description": "GitHub's coding agent for planning, editing, and building in your repo.",

@@ -1005,8 +1005,7 @@ mod tests {
         let seeds = default_seeds().unwrap_or_default();
         assert_eq!(seeds.len(), 22);
         assert_eq!(seeds[0].preset_id, "claude");
-        assert!(preset("pdev").is_some());
-        assert!(!seeds.iter().any(|p| p.preset_id == "pdev"));
+        assert!(preset("pdev").is_none());
     }
 
     #[test]

@@ -6,7 +6,6 @@ import {
 	CODEX_MARKER_END,
 	CODEX_MARKER_START,
 	getDesiredMcpServersByAgent,
-	getPdevMcpConfigPath,
 	hashMcpServerValue,
 	type SyncManagedMcpServersOptions,
 	syncManagedMcpServers,
@@ -15,14 +14,14 @@ import {
 import { resolveAppHomeDir } from "./paths";
 
 export interface McpReconcileReport {
-	agent: "claude" | "codex" | "pdev";
+	agent: "claude" | "codex";
 	/** Entries we own that the config does not carry, or carries with another value. */
 	stale: string[];
 	wrote: boolean;
 }
 
 /** Which agents materialize plugin MCP entries. Skills reach every agent; this does not. */
-const AGENTS = ["claude", "codex", "pdev"] as const;
+const AGENTS = ["claude", "codex"] as const;
 
 function jsonMcpServersStale(
 	desired: Record<string, PluginMcpServerConfig>,
@@ -127,11 +126,6 @@ export function reconcileMcpServers(
 			organonHomeDir,
 		),
 		codex: codexStale(scoped.codex, homeDir),
-		pdev: jsonMcpServersStale(
-			scoped.pdev,
-			getPdevMcpConfigPath(options),
-			organonHomeDir,
-		),
 	};
 	const needsWrite = AGENTS.some((agent) => stale[agent].length > 0);
 

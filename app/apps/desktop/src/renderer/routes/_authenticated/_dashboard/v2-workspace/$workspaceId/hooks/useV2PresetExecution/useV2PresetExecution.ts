@@ -6,7 +6,6 @@ import { workspaceTrpc } from "@organon/workspace-client";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
-import { useIsAgentPresetEnabled } from "renderer/hooks/useIsAgentPresetEnabled";
 import {
 	useV2AgentConfigs,
 	v2AgentConfigsQueryOptions,
@@ -29,7 +28,6 @@ import type { StoreApi } from "zustand/vanilla";
 import type { PaneViewerData, TerminalPaneData } from "../../types";
 import type { OpenAgentChat } from "../useAgentSessionLauncher";
 import type { TerminalLauncher } from "../useV2TerminalLauncher";
-import { isLinkedPresetLaunchable } from "./utils/linkedPresetGating";
 
 function makeTerminalPane(
 	terminalId: string,
@@ -129,7 +127,6 @@ export function useV2PresetExecution({
 		...v2AgentConfigsQueryOptions(activeHostUrl),
 		enabled: !!activeHostUrl,
 	});
-	const isAgentPresetEnabled = useIsAgentPresetEnabled();
 	const allPresets = useMemo(() => {
 		// A role is launched from its provider's preset in the bar; presets
 		// that link a role directly (made before roles existed) are left out.
@@ -139,15 +136,9 @@ export function useV2PresetExecution({
 				.map((agent) => agent.id),
 		);
 		return storedPresets.filter(
-			(preset) =>
-				!(preset.agentId && roleIds.has(preset.agentId)) &&
-				isLinkedPresetLaunchable(
-					preset,
-					unfilteredAgents,
-					isAgentPresetEnabled,
-				),
+			(preset) => !(preset.agentId && roleIds.has(preset.agentId)),
 		);
-	}, [storedPresets, unfilteredAgents, isAgentPresetEnabled]);
+	}, [storedPresets, unfilteredAgents]);
 
 	const matchedPresets = useMemo(
 		() => filterMatchingPresetsForProject(allPresets, projectId),
@@ -175,15 +166,6 @@ export function useV2PresetExecution({
 			preset: V2TerminalPresetRow,
 			options?: { target?: "new-tab" | "active-tab" },
 		) => {
-			if (
-				!isLinkedPresetLaunchable(
-					preset,
-					unfilteredAgents,
-					isAgentPresetEnabled,
-				)
-			) {
-				return;
-			}
 			const state = store.getState();
 			const activeTabId = state.activeTabId;
 			const target = options?.target ?? resolveTarget(preset.executionMode);
@@ -352,8 +334,6 @@ export function useV2PresetExecution({
 			workspaceQuery.data?.worktreePath,
 			sendToTerminal,
 			agents,
-			unfilteredAgents,
-			isAgentPresetEnabled,
 			openAgentChat,
 		],
 	);

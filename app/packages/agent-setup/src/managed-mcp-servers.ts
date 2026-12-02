@@ -17,8 +17,8 @@ import { resolveAppHomeDir } from "./paths";
 
 /**
  * Materializes the MCP servers of installed Organon plugins into agent
- * configs, and reaps them on uninstall. Targets: Claude Code (`~/.claude.json`),
- * Codex (`~/.codex/config.toml`), and pdev (`~/.organon/agent/mcp.json`).
+ * configs, and reaps them on uninstall. Targets: Claude Code (`~/.claude.json`)
+ * and Codex (`~/.codex/config.toml`).
  *
  * Ownership models differ per dialect because an MCP entry has no natural
  * fingerprint (unlike hooks, recognized by their notify-script path):
@@ -42,25 +42,6 @@ export interface SyncManagedMcpServersOptions {
 	homeDir?: string;
 	/** Override for tests; production resolves ~/.organon. */
 	organonHomeDir?: string;
-	pdevAgentDir?: string;
-}
-
-export function getPdevMcpConfigPath(
-	options: SyncManagedMcpServersOptions = {},
-): string {
-	const homeDir = options.homeDir ?? os.homedir();
-	const override =
-		options.pdevAgentDir ||
-		(options.homeDir ? undefined : process.env.PDEV_CODING_AGENT_DIR);
-	const agentDir = override || path.join(homeDir, ".organon", "agent");
-	const expanded =
-		agentDir === "~"
-			? homeDir
-			: agentDir.startsWith("~/") ||
-					(process.platform === "win32" && agentDir.startsWith("~\\"))
-				? path.join(homeDir, agentDir.slice(2))
-				: agentDir;
-	return path.resolve(expanded, "mcp.json");
 }
 
 interface McpLedger {
@@ -121,7 +102,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Claude and pdev accept explicit stdio transport types. */
+/** Claude accepts explicit stdio transport types. */
 export function toJsonMcpServerValue(
 	config: PluginMcpServerConfig,
 ): Record<string, unknown> {
@@ -409,17 +390,6 @@ export function readExternallyConfiguredMcpServers(
 		}
 	}
 
-	const pdevPath = getPdevMcpConfigPath(options);
-	try {
-		const root = JSON.parse(fs.readFileSync(pdevPath, "utf-8"));
-		if (isPlainObject(root) && isPlainObject(root.mcpServers)) {
-			const pdevTracked = ledger.files[pdevPath] ?? {};
-			for (const [name, config] of Object.entries(root.mcpServers)) {
-				if (!(name in pdevTracked)) record(name, config, "pdev");
-			}
-		}
-	} catch {}
-
 	// Cursor's global config; tolerate the JSONC comments Cursor allows.
 	const cursorPath = path.join(homeDir, ".cursor", "mcp.json");
 	if (fs.existsSync(cursorPath)) {
@@ -509,11 +479,6 @@ export function getDesiredMcpServersByAgent(
 	return {
 		claude: desiredForScope((source) => source === "Claude Code"),
 		codex: desiredForScope((source) => source === "Codex"),
-		pdev: Object.fromEntries(
-			Object.entries(desiredForScope((source) => source === "pdev")).filter(
-				([, config]) => !("url" in config && config.type === "sse"),
-			),
-		),
 	};
 }
 
@@ -544,26 +509,12 @@ export function syncManagedMcpServers(
 		}
 	};
 
-	for (const [name, config] of Object.entries(desired)) {
-		if ("url" in config && config.type === "sse") {
-			console.warn(`[agent-setup] pdev does not support SSE server ${name}`);
-		}
-	}
-
 	const ledger = readLedger(organonHomeDir);
 	attempt(() =>
 		syncJsonMcpServers(
 			scoped.claude,
 			path.join(homeDir, ".claude.json"),
 			"Claude",
-			ledger,
-		),
-	);
-	attempt(() =>
-		syncJsonMcpServers(
-			scoped.pdev,
-			getPdevMcpConfigPath(options),
-			"pdev",
 			ledger,
 		),
 	);

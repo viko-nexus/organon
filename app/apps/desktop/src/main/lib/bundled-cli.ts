@@ -24,12 +24,6 @@ interface InstallBundledCliShimOptions {
 	platform?: NodeJS.Platform;
 }
 
-interface InstallBundledPdevShimOptions {
-	binDir?: string;
-	bundledPdevPath?: string | null;
-	platform?: NodeJS.Platform;
-}
-
 type ShimEnv = Array<[string, string]>;
 
 export function getBundledCliBinaryName(
@@ -81,13 +75,6 @@ export function buildBundledCliShim(
 	return buildShim(bundledCliPath, platform, devStackAddresses());
 }
 
-export function buildBundledPdevShim(
-	bundledPdevPath: string,
-	platform: NodeJS.Platform = process.platform,
-): string {
-	return buildShim(bundledPdevPath, platform, []);
-}
-
 function buildShim(
 	binaryPath: string,
 	platform: NodeJS.Platform,
@@ -133,29 +120,6 @@ export function resolveBundledCliPath(
 	);
 }
 
-function getBundledPdevCandidates(): string[] {
-	const relative = path.join("pdev", "pdev");
-	const candidates = [
-		app.isPackaged
-			? path.join(process.resourcesPath, "resources/bin", relative)
-			: null,
-		path.join(__dirname, "../resources/bin", relative),
-		path.join(app.getAppPath(), "dist/resources/bin", relative),
-	];
-
-	return candidates.filter((candidate): candidate is string => !!candidate);
-}
-
-export function resolveBundledPdevPath(
-	platform: NodeJS.Platform = process.platform,
-): string | null {
-	if (platform === "win32") return null;
-	return (
-		getBundledPdevCandidates().find((candidate) => existsSync(candidate)) ??
-		null
-	);
-}
-
 function shouldReplaceShim(shimPath: string): boolean {
 	if (!existsSync(shimPath)) return true;
 
@@ -194,30 +158,6 @@ export function installBundledCliShim(
 		}),
 	);
 	return status ?? "missing";
-}
-
-export function installBundledPdevShim(
-	options: InstallBundledPdevShimOptions = {},
-): BundledCliInstallStatus {
-	const platform = options.platform ?? process.platform;
-	const shimPath = path.join(
-		options.binDir ?? getBinDir(),
-		shimName("pdev", platform),
-	);
-	const bundledPdevPath =
-		options.bundledPdevPath ?? resolveBundledPdevPath(platform);
-	if (!bundledPdevPath || !existsSync(bundledPdevPath)) {
-		console.debug("[bundled-cli] No bundled pdev binary found");
-		if (existsSync(shimPath) && shouldReplaceShim(shimPath)) {
-			unlinkSync(shimPath);
-		}
-		return "missing";
-	}
-	return installShim({
-		shimPath,
-		contents: buildBundledPdevShim(bundledPdevPath, platform),
-		platform,
-	});
 }
 
 function installShim(options: {
