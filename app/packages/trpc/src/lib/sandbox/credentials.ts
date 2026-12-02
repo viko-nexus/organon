@@ -101,8 +101,6 @@ export interface SandboxCredentials {
 	files: SandboxFile[];
 }
 
-const PDEV_ROUTER_HOST = "router.superset.sh";
-
 export const CODEX_AUTH_PATH = `${SANDBOX_PATHS.home}/.codex/auth.json`;
 /** Codex's system config layer: below the person's own `~/.codex/config.toml`. */
 export const CODEX_SYSTEM_CONFIG_PATH = "/etc/codex/config.toml";
@@ -313,11 +311,6 @@ export async function deriveSandboxCredentials(
 			)}`,
 		});
 		allow[api] = boxCredential;
-		// pdev's router checks a caller by passing its headers to the API, so
-		// the box's credential signs pdev in as the workspace's creator. A set
-		// PDEV_TOKEN keeps pdev from asking `organon auth`, which a box refuses.
-		allow[PDEV_ROUTER_HOST] = boxCredential;
-		managedEnv.PDEV_TOKEN = SANDBOX_CREDENTIAL_PLACEHOLDER;
 		// The firewall refuses WebSocket upgrades on a host it rewrites, so a
 		// box reaches hosts over HTTP only.
 		const relay = relayHost();

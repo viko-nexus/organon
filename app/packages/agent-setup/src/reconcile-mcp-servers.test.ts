@@ -25,14 +25,6 @@ function claudeServers(): string[] {
 	);
 }
 
-function pdevServers(): string[] {
-	const file = path.join(home, ".organon", "agent", "mcp.json");
-	if (!fs.existsSync(file)) return [];
-	return Object.keys(
-		JSON.parse(fs.readFileSync(file, "utf-8")).mcpServers ?? {},
-	);
-}
-
 function codexServers(): string[] {
 	const file = path.join(home, ".codex", "config.toml");
 	if (!fs.existsSync(file)) return [];
@@ -61,43 +53,11 @@ describe("reconcileMcpServers", () => {
 		expect(codexServers()).toEqual(["linear"]);
 	});
 
-	test("repairs pdev's config when the other agents are already configured", () => {
-		reconcileMcpServers({ linear: LINEAR }, opts());
-		fs.unlinkSync(path.join(home, ".organon", "agent", "mcp.json"));
-		const reports = reconcileMcpServers({ linear: LINEAR }, opts());
-		expect(reports.find((report) => report.agent === "pdev")).toEqual({
-			agent: "pdev",
-			stale: ["linear"],
-			wrote: true,
-		});
-		expect(pdevServers()).toEqual(["linear"]);
-	});
-
 	test("does nothing when the config already agrees", () => {
 		reconcileMcpServers({ linear: LINEAR }, opts());
 		const reports = reconcileMcpServers({ linear: LINEAR }, opts());
 		expect(reports.every((report) => !report.wrote)).toBe(true);
-		expect(reports.map((report) => report.agent)).toContain("pdev");
-	});
-
-	test("does not report a matching pdev user alias as stale", () => {
-		const file = path.join(home, ".organon", "agent", "mcp.json");
-		fs.mkdirSync(path.dirname(file), { recursive: true });
-		const config = JSON.stringify({ mcpServers: { customLinear: LINEAR } });
-		fs.writeFileSync(file, config);
-
-		const reports = reconcileMcpServers({ linear: LINEAR }, opts());
-		expect(reports.find((report) => report.agent === "pdev")).toEqual({
-			agent: "pdev",
-			stale: [],
-			wrote: false,
-		});
-		expect(
-			reconcileMcpServers({ linear: LINEAR }, opts()).every(
-				(report) => !report.wrote,
-			),
-		).toBe(true);
-		expect(fs.readFileSync(file, "utf-8")).toBe(config);
+		expect(reports.map((report) => report.agent)).toEqual(["claude", "codex"]);
 	});
 
 	test("reaps an entry the desired set no longer names", () => {
@@ -114,7 +74,6 @@ describe("reconcileMcpServers", () => {
 		reconcileMcpServers({}, opts());
 		expect(claudeServers()).toEqual([]);
 		expect(codexServers()).toEqual([]);
-		expect(pdevServers()).toEqual([]);
 	});
 
 	test("compares normalized stdio entries instead of rewriting every session", () => {

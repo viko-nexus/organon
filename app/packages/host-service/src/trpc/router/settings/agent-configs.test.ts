@@ -70,12 +70,6 @@ describe("agentConfigsRouter", () => {
 			expect(result.find((row) => row.presetId === "organon")).toBeUndefined();
 		});
 
-		it("does not seed pdev, which a feature flag gates", async () => {
-			const caller = createCaller();
-			const result = await caller.list();
-			expect(result.find((row) => row.presetId === "pdev")).toBeUndefined();
-		});
-
 		it("seeds Claude with its most permissive flag", async () => {
 			const caller = createCaller();
 			const result = await caller.list();
@@ -641,17 +635,13 @@ describe("agentConfigsRouter", () => {
 });
 
 describe("ensurePresetRow", () => {
-	it("adds a cloud workspace's flag-gated launch agent after the defaults", async () => {
+	it("seeds the defaults once and adds no second row for a seeded agent", async () => {
 		const { caller, db } = createCallerWithDb();
 		const hostDb = db as unknown as HostServiceContext["db"];
-		ensurePresetRow(hostDb, "pdev");
-		ensurePresetRow(hostDb, "pdev");
+		ensurePresetRow(hostDb, "codex");
+		ensurePresetRow(hostDb, "codex");
 		const rows = await caller.list();
-		expect(rows.map((row) => row.presetId)).toEqual([
-			...DEFAULT_PRESET_IDS,
-			"pdev",
-		]);
-		expect(rows.at(-1)?.order).toBe(DEFAULT_PRESET_IDS.length);
+		expect(rows.map((row) => row.presetId)).toEqual(DEFAULT_PRESET_IDS);
 	});
 
 	describe("roles", () => {

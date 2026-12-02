@@ -175,7 +175,7 @@ function subagentStatusOfEnd({
 
 const GATEWAY_MODEL_PREFIX = "vercel-ai-gateway/";
 
-// pdev sends `_meta.piAcp.model` as an id or a { provider, modelId } pair.
+// pi-acp sends `_meta.piAcp.model` as an id or a { provider, modelId } pair.
 function resolvedModelOf(raw: unknown): string | undefined {
 	const meta = (raw as { _meta?: unknown })._meta;
 	const piAcp =
@@ -497,7 +497,6 @@ export class AcpAdapter implements HarnessAdapter {
 	);
 	private configOptions: SessionConfigOption[] = [];
 	private replaying = false;
-	private agentName: string | null = null;
 	private quietReplay = false;
 	private unkeyedImageSequence = 0;
 	private queuedPrompts: UserContent[][] = [];
@@ -528,9 +527,7 @@ export class AcpAdapter implements HarnessAdapter {
 				this.attachmentOf(block, referenceId),
 			reportedModel: resolvedModelOf,
 			defaultModel: () =>
-				this.replaying || this.isPdevAgent()
-					? undefined
-					: this.currentModelLabel(),
+				this.replaying ? undefined : this.currentModelLabel(),
 			onNotify: (level, text) => {
 				if (level === "error" && text) this.emitNotice("error", text);
 			},
@@ -1052,8 +1049,6 @@ export class AcpAdapter implements HarnessAdapter {
 		if (!negotiated.success) return;
 		this.negotiatedVersion =
 			negotiated.data.protocolVersion ?? this.negotiatedVersion;
-		this.agentName =
-			negotiated.data.agentInfo?.name ?? negotiated.data.info?.name ?? null;
 		this.agentCapabilities =
 			negotiated.data.capabilities ?? negotiated.data.agentCapabilities ?? {};
 		this.supportsSteering = negotiated.data._meta?.steering?.supported === true;
@@ -1523,14 +1518,6 @@ export class AcpAdapter implements HarnessAdapter {
 		);
 		return option?.options.find((entry) => entry.id === option.currentValue)
 			?.label;
-	}
-
-	private optionLabel(name: string): string {
-		return this.isPdevAgent() ? name.replace(/^pdev\//, "") : name;
-	}
-
-	private isPdevAgent(): boolean {
-		return this.agentName === "organon" || this.agentName === "pdev";
 	}
 
 	private handleToolCall(raw: unknown, turnId: string): void {
@@ -2124,14 +2111,12 @@ export class AcpAdapter implements HarnessAdapter {
 			return [
 				{
 					id,
-					label: this.optionLabel(option.name),
+					label: option.name,
 					...(option.category ? { category: option.category } : {}),
 					...(typeof option.currentValue === "string"
 						? { currentValue: option.currentValue }
 						: {}),
-					options: flattenSelectOptions(option.options ?? [], (name) =>
-						this.optionLabel(name),
-					),
+					options: flattenSelectOptions(option.options ?? []),
 				},
 			];
 		});
@@ -3007,14 +2992,13 @@ function listedSessions(response: unknown): DiscoverSessionsResult {
 
 function flattenSelectOptions(
 	entries: AcpConfigSelectOption[],
-	labelOf: (name: string) => string,
 ): SessionConfigOption["options"] {
 	return entries.flatMap((entry) => {
 		const leaves =
 			entry.options ?? (entry.value ? [{ ...entry, value: entry.value }] : []);
 		return leaves.map((leaf) => ({
 			id: leaf.value,
-			label: labelOf(leaf.name),
+			label: leaf.name,
 			...(leaf.description ? { description: leaf.description } : {}),
 		}));
 	});

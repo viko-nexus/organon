@@ -31,9 +31,9 @@ class FakeAcpAgent {
 	silent = false;
 	/** What the agent answers `initialize` with; older agents answer 1. */
 	protocolVersion = 2;
-	/** agentInfo.name reported at initialize, as pdev reports "organon". */
+	/** agentInfo.name reported at initialize. */
 	agentName: string | null = null;
-	/** v2 pdev names itself under `info`, not `agentInfo`. */
+	/** A v2 agent may name itself under `info`, not `agentInfo`. */
 	agentInfoField: "agentInfo" | "info" = "agentInfo";
 	/** _meta attached to the first scripted agent message chunk. */
 	chunkMeta: Record<string, unknown> | null = null;
@@ -72,14 +72,14 @@ class FakeAcpAgent {
 	/** Hold inserted prompts, echo and all, until `releaseInsertions`. */
 	holdInsertions = false;
 	private insertedPrompts = 0;
-	/** Reject a subagent's session/prompt, as pdev does once it has finished. */
+	/** Reject a subagent's session/prompt, as an agent does once it has finished. */
 	finishedSubagents = new Set<string>();
 	/** Echo a subagent steer, send these parent updates, then reject the steer. */
 	updatesBeforeSteerError: Record<string, unknown>[] | null = null;
 	/** Leave subagent steers unanswered until the test answers them. */
 	holdChildPrompts = false;
 	readonly heldChildPrompts: number[] = [];
-	/** Refuse `_sh.organon/subagent/background`, as pdev does once the call returned. */
+	/** Refuse `_sh.organon/subagent/background`, as an agent does once the call returned. */
 	refuseBackground = false;
 	private heldInsertions: Array<{ id: number; prompt: unknown }> = [];
 	private handlers!: AcpTransportHandlers;
@@ -186,7 +186,7 @@ class FakeAcpAgent {
 		});
 	}
 
-	requestPdevPermission(toolCallId: string, id: number): void {
+	requestAgentPermission(toolCallId: string, id: number): void {
 		this.deliver({
 			jsonrpc: "2.0",
 			id,
@@ -1442,20 +1442,6 @@ describe("AcpAdapter", () => {
 			cwd: "/work",
 			mcpServers: [],
 		});
-
-		await adapter.dispose();
-	});
-
-	it("reads a v2 agent's name from info", async () => {
-		const agent = new FakeAcpAgent();
-		agent.agentName = "organon";
-		agent.agentInfoField = "info";
-		const { adapter } = startAdapter(agent);
-		await flush();
-
-		expect((adapter as unknown as { agentName: string | null }).agentName).toBe(
-			"organon",
-		);
 
 		await adapter.dispose();
 	});
@@ -2880,7 +2866,7 @@ describe("AcpAdapter on protocol v2", () => {
 		adapter.prompt([{ type: "text", text: "run" }]);
 		await flush();
 
-		agent.requestPdevPermission("tc-1", 9101);
+		agent.requestAgentPermission("tc-1", 9101);
 		await flush();
 		expect(agent.sent.find((f) => f.id === 9101)?.result).toEqual({
 			outcome: { outcome: "selected", optionId: "choice-0" },
@@ -2920,7 +2906,7 @@ describe("AcpAdapter on protocol v2", () => {
 		});
 
 		adapter.setMode("default");
-		agent.requestPdevPermission("tc-2", 9102);
+		agent.requestAgentPermission("tc-2", 9102);
 		await flush();
 		expect(
 			itemsOf(events)
@@ -3094,8 +3080,8 @@ describe("AcpAdapter on protocol v2", () => {
 				name: "Model",
 				type: "select",
 				category: "model",
-				currentValue: "pdev/auto",
-				options: [{ value: "pdev/auto", name: "pdev/Auto" }],
+				currentValue: "router/auto",
+				options: [{ value: "router/auto", name: "router/Auto" }],
 			},
 		];
 		const { adapter, events } = startAdapter(agent);
@@ -3107,12 +3093,12 @@ describe("AcpAdapter on protocol v2", () => {
 			itemsOf(events)
 				.filter((item) => item.kind === "agent_message")
 				.at(-1),
-		).toMatchObject({ model: "pdev/Auto" });
+		).toMatchObject({ model: "router/Auto" });
 
 		await adapter.dispose();
 	});
 
-	it("shows the model pdev resolved, not the alias, on a live message", async () => {
+	it("shows the model the agent resolved, not the alias, on a live message", async () => {
 		const agent = new FakeAcpAgent();
 		agent.agentName = "organon";
 		agent.chunkMeta = {
@@ -3126,8 +3112,8 @@ describe("AcpAdapter on protocol v2", () => {
 				name: "Model",
 				type: "select",
 				category: "model",
-				currentValue: "pdev/auto",
-				options: [{ value: "pdev/auto", name: "pdev/Auto" }],
+				currentValue: "router/auto",
+				options: [{ value: "router/auto", name: "router/Auto" }],
 			},
 		];
 		const { adapter, events } = startAdapter(agent);
@@ -3144,7 +3130,7 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
-	it("strips the gateway prefix from the model id pdev reports", async () => {
+	it("strips the gateway prefix from the model id the agent reports", async () => {
 		const agent = new FakeAcpAgent();
 		agent.chunkMeta = {
 			piAcp: { model: "vercel-ai-gateway/zai/glm-5.3-flash" },
@@ -3163,41 +3149,7 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
-	it("drops the pdev/ prefix from pdev's labels and never names a message after the Auto alias", async () => {
-		const agent = new FakeAcpAgent();
-		agent.agentName = "organon";
-		agent.newSessionConfigOptions = [
-			{
-				configId: "model",
-				name: "Model",
-				type: "select",
-				category: "model",
-				currentValue: "pdev/auto",
-				options: [{ value: "pdev/auto", name: "pdev/Auto" }],
-			},
-		];
-		const { adapter, events } = startAdapter(agent);
-		await flush();
-
-		const session = sessionsOf(events)
-			.filter((s) => s.configOptions)
-			.at(-1);
-		const model = session?.configOptions?.find(
-			(option) => option.category === "model",
-		);
-		expect(model?.options[0]).toMatchObject({ label: "Auto" });
-
-		adapter.prompt([{ type: "text", text: "hi" }]);
-		await flush();
-		const message = itemsOf(events)
-			.filter((item) => item.kind === "agent_message")
-			.at(-1);
-		expect(message?.kind === "agent_message" && message.model).toBeFalsy();
-
-		await adapter.dispose();
-	});
-
-	it("keeps pdev notifications out of the transcript, except errors", async () => {
+	it("keeps agent notifications out of the transcript, except errors", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent);
 		await flush();

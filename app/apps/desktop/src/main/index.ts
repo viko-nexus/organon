@@ -66,10 +66,7 @@ import {
 	movePaneSitesOnce,
 } from "./lib/browser/move-pane-sites";
 import { preparePaneSessions } from "./lib/browser/pane-session";
-import {
-	installBundledCliShim,
-	installBundledPdevShim,
-} from "./lib/bundled-cli";
+import { installBundledCliShim } from "./lib/bundled-cli";
 import { installDevRunnerExit } from "./lib/dev-runner-exit";
 import { resolveDevWorkspaceName } from "./lib/dev-workspace-name";
 import { setWorkspaceDockIcon } from "./lib/dock-icon";
@@ -746,11 +743,6 @@ if (!gotTheLock) {
 			installBundledCliShim();
 		} catch (error) {
 			console.error("[main] Failed to install bundled CLI shim:", error);
-		}
-		try {
-			installBundledPdevShim();
-		} catch (error) {
-			console.error("[main] Failed to install bundled pdev shim:", error);
 		}
 
 		if (IS_DEV) {

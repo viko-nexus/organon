@@ -1,9 +1,7 @@
 import { resolveAgentLaunchPresetId } from "@organon/shared/agent-models";
 import { isCloudAgentId } from "@organon/shared/cloud-agent-launch";
 import { HOST_AGENT_PRESETS } from "@organon/shared/host-agent-presets";
-import { useMemo } from "react";
 import type { AgentSelectAgent } from "renderer/components/AgentSelect";
-import { useIsAgentPresetEnabled } from "renderer/hooks/useIsAgentPresetEnabled";
 
 const CLOUD_AGENT_CHOICES: AgentSelectAgent[] = HOST_AGENT_PRESETS.filter(
 	(preset) => isCloudAgentId(preset.presetId),
@@ -21,9 +19,5 @@ const CLOUD_AGENT_CHOICES: AgentSelectAgent[] = HOST_AGENT_PRESETS.filter(
  * custom agents follow once they live in the cloud (SUPER-2127).
  */
 export function useCloudAgentChoices(): AgentSelectAgent[] {
-	const isAgentPresetEnabled = useIsAgentPresetEnabled();
-	return useMemo(
-		() => CLOUD_AGENT_CHOICES.filter((agent) => isAgentPresetEnabled(agent.id)),
-		[isAgentPresetEnabled],
-	);
+	return CLOUD_AGENT_CHOICES;
 }

@@ -12,7 +12,6 @@ const ACP_HARNESS_BY_PRESET: Record<string, string> = {
 	codex: "codex-acp",
 	opencode: "opencode-acp",
 	pi: "pi-acp",
-	pdev: "pdev-acp",
 	agy: "agy-acp",
 };
 
@@ -40,14 +39,6 @@ const ACP_START_MODES: Record<
 			{ id: "agent-full-access", label: "Full access" },
 		],
 		defaultModeId: "agent-full-access",
-	},
-	"pdev-acp": {
-		modes: [
-			{ id: "default", label: "Ask for approval" },
-			{ id: "auto", label: "Approve for me" },
-			{ id: "bypassPermissions", label: "Full access" },
-		],
-		defaultModeId: "bypassPermissions",
 	},
 	"agy-acp": {
 		modes: [

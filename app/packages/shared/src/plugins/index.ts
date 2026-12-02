@@ -105,7 +105,7 @@ export type PluginMcpServerConfig =
 			headers?: Record<string, string>;
 			/**
 			 * A command printing a JSON object of headers on stdout, run per
-			 * connection without persisting credentials. Claude and pdev call it
+			 * connection without persisting credentials. Claude calls it
 			 * `headersHelper`; Codex calls it `http_headers_helper`.
 			 */
 			headersHelper?: string;

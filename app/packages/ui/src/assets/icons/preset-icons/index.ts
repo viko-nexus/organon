@@ -27,8 +27,6 @@ import museWhiteIcon from "./muse-white.svg";
 import opencodeIcon from "./opencode.svg";
 import opencodeWhiteIcon from "./opencode-white.svg";
 import organonIcon from "./organon.svg";
-import pdevIcon from "./pdev.svg";
-import pdevWhiteIcon from "./pdev-white.svg";
 import piIcon from "./pi.svg";
 import piWhiteIcon from "./pi-white.svg";
 import polygraphIcon from "./polygraph.svg";
@@ -57,7 +55,6 @@ export const PRESET_ICONS: Record<string, PresetIconSet> = {
 	kimi: { light: kimiIcon, dark: kimiWhiteIcon },
 	kiro: { light: kiroIcon, dark: kiroIcon },
 	omp: { light: piIcon, dark: piWhiteIcon },
-	pdev: { light: pdevIcon, dark: pdevWhiteIcon },
 	pi: { light: piIcon, dark: piWhiteIcon },
 	polygraph: { light: polygraphIcon, dark: polygraphWhiteIcon },
 	organon: { light: organonIcon, dark: organonIcon },

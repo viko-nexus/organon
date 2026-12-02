@@ -64,7 +64,7 @@ export async function organizationChanges(
 
 export default command({
 	description:
-		"Reconcile installed plugins with the skill directories agents read and the MCP entries Claude, Codex, and pdev read, adding, refreshing, and reaping both",
+		"Reconcile installed plugins with the skill directories agents read and the MCP entries Claude and Codex read, adding, refreshing, and reaping both",
 	skipMiddleware: true,
 	options: {
 		forgetOrganizations: boolean().desc(
@@ -88,7 +88,7 @@ export default command({
 			: "";
 		const mcp = result.mcpError
 			? ` Agent MCP config was NOT written: ${result.mcpError}`
-			: ` ${result.mcpServers} MCP ${result.mcpServers === 1 ? "entry" : "entries"} in place for Claude, Codex, and pdev.`;
+			: ` ${result.mcpServers} MCP ${result.mcpServers === 1 ? "entry" : "entries"} in place for Claude and Codex.`;
 
 		const message = `Synced ${result.skills} skill${result.skills === 1 ? "" : "s"} from ${result.plugins} plugin${result.plugins === 1 ? "" : "s"} into ${skillsRoot()}.${reaped}${mcp}${organization.text}`;
 		if (organization.error) {

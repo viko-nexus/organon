@@ -1,7 +1,7 @@
 export type AcpUpdate = { sessionUpdate: string } & Record<string, unknown>;
 export type AcpStopReason = "end_turn" | "cancelled" | "error";
 
-/** The few updates the worker writes itself; pdev writes the rest. */
+/** The few updates the worker writes itself; the agent writes the rest. */
 export const acp = {
 	running(): AcpUpdate {
 		return { sessionUpdate: "state_update", state: "running" };

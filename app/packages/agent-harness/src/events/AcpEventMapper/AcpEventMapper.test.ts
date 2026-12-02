@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import type { DurableEvent, Item } from "@organon/chat/protocol";
 import { type AcpUpdate, acp } from "../../acp/updates";
 import { AcpEventMapper } from "./AcpEventMapper";
-import pdevRun from "./fixtures/pdevRun.json";
+import acpRun from "./fixtures/acpRun.json";
 
 function itemsOf(events: DurableEvent[]): Item[] {
 	const items = new Map<string, Item>();
@@ -12,7 +12,7 @@ function itemsOf(events: DurableEvent[]): Item[] {
 	return [...items.values()];
 }
 
-describe("pdev's ACP updates into chat-v3 events", () => {
+describe("an agent's ACP updates into chat-v3 events", () => {
 	it("produces the user message, reply, a finished bash card and an edit diff", () => {
 		const mapper = new AcpEventMapper({
 			harness: "agent-harness",
@@ -29,7 +29,7 @@ describe("pdev's ACP updates into chat-v3 events", () => {
 
 		run(mapper.startTurn(turnId, 1_000));
 		run(mapper.apply(acp.userMessage("u-1", "run the tests", "p-1"), turnId));
-		for (const update of pdevRun as AcpUpdate[])
+		for (const update of acpRun as AcpUpdate[])
 			run(mapper.apply(update, turnId));
 		run(
 			mapper.endTurn({

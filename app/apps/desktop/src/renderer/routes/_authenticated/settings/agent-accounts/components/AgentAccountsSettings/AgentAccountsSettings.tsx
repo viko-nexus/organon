@@ -1,16 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { Button } from "@organon/ui/button";
 import { Check, Plus } from "lucide-react";
 import { useState } from "react";
 import { AgentIcon } from "renderer/components/AgentIcon";
-import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import {
 	isConfigured,
 	useAgentCredential,
 } from "../../hooks/useAgentCredential";
 import { CloudAuthDialog } from "./components/CloudAuthDialog";
-import { OrganonAccountRow } from "./components/OrganonAccountRow";
 
 /** Agents the sandbox image carries; a row per agent, like a provider list. */
 const CLOUD_AGENTS: Array<{ presetId: string; label: string }> = [
@@ -19,7 +16,6 @@ const CLOUD_AGENTS: Array<{ presetId: string; label: string }> = [
 ];
 
 export function AgentAccountsSettings() {
-	const pdevAgent = useFeatureFlagEnabled(FEATURE_FLAGS.PDEV_AGENT) === true;
 	return (
 		<div className="w-full max-w-4xl p-6">
 			<div className="mb-8">
@@ -38,7 +34,6 @@ export function AgentAccountsSettings() {
 				{CLOUD_AGENTS.map((agent) => (
 					<AgentAccountRow key={agent.presetId} {...agent} />
 				))}
-				{pdevAgent && <OrganonAccountRow label="pdev" presetId="pdev" />}
 			</div>
 		</div>
 	);

@@ -205,13 +205,6 @@ export const FEATURE_FLAGS = {
 	 */
 	PLUGINS: "plugins",
 	MOBILE_PANE: "mobile-pane",
-	/**
-	 * Shows the `pdev` agent: in the agent catalog, agent pickers
-	 * and, with the Chat setting on, as a chat harness (`pdev acp`). Off, unloaded or
-	 * offline all hide it. Hosts never seed it, so a user only gets it by
-	 * adding it while the flag is on.
-	 */
-	PDEV_AGENT: "pdev-agent",
 } as const;
 
 /**

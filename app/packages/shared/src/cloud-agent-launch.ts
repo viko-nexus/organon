@@ -6,14 +6,13 @@ import { HOST_AGENT_PRESETS } from "./host-agent-presets";
  * The presets a cloud sandbox can actually run: the CLIs its bundle installs.
  * The bundle (upstream's `packages/sandbox`) is not part of Organon.
  */
-const INSTALLED_IN_SANDBOX = new Set(["claude", "codex", "pdev"]);
+const INSTALLED_IN_SANDBOX = new Set(["claude", "codex"]);
 
 /**
  * The installed presets that can run as a chat in the sandbox: claude and codex
- * through the ACP adapters the bundle ships, pdev through `pdev acp`, its own
- * ACP server.
+ * through the ACP adapters the bundle ships.
  */
-const CHAT_IN_SANDBOX = new Set(["claude", "codex", "pdev"]);
+const CHAT_IN_SANDBOX = new Set(["claude", "codex"]);
 
 export const CLOUD_AGENT_IDS: readonly string[] = HOST_AGENT_PRESETS.filter(
 	(preset) => INSTALLED_IN_SANDBOX.has(preset.presetId),
