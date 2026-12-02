@@ -5,7 +5,7 @@ import {
 	BUILTIN_AGENT_IDS,
 	BUILTIN_AGENT_LABELS,
 } from "@organon/shared/agent-catalog";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import {
 	isV1MigrationComplete,
@@ -125,7 +125,6 @@ export function V1TerminalsNotice({
 		isStatusCardVisible(state, organizationId),
 	);
 	const [notice, setNotice] = useState<Notice | null>(null);
-	const trackedRef = useRef<string | null>(null);
 
 	const boot = readBootSnapshot(organizationId);
 	const statusForOrg = statusOrganizationId === organizationId ? status : null;
@@ -180,13 +179,6 @@ export function V1TerminalsNotice({
 		notice.organizationId === organizationId &&
 		!statusCardShowing &&
 		!boot.welcomePendingAtBoot;
-
-	useEffect(() => {
-		if (!visible || !notice || trackedRef.current === notice.organizationId) {
-			return;
-		}
-		trackedRef.current = notice.organizationId;
-	}, [visible, notice]);
 
 	if (!visible || !notice) return null;
 

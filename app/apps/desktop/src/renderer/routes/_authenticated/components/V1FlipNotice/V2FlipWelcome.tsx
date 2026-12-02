@@ -1,6 +1,6 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui as useTranslation } from "@lingui/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
 	consumeV1WelcomePending,
 	isV1WelcomePending,
@@ -24,17 +24,10 @@ export function V2FlipWelcome({ organizationId }: { organizationId: string }) {
 		isStatusCardVisible(state, organizationId),
 	);
 	const visible = pending && !statusCardShowing;
-	const trackedRef = useRef(false);
 
 	useEffect(() => {
-		trackedRef.current = false;
 		setPending(isV1WelcomePending(organizationId));
 	}, [organizationId]);
-
-	useEffect(() => {
-		if (!visible || trackedRef.current) return;
-		trackedRef.current = true;
-	}, [visible]);
 
 	if (!visible) return null;
 

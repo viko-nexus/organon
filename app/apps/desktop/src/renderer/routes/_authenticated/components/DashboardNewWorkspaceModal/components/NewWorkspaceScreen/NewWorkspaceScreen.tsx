@@ -206,10 +206,6 @@ export function NewWorkspaceScreen({
 		(state) => state.setSamplePromptsDismissed,
 	);
 
-	useEffect(() => {
-		if (!isOpen) return;
-	}, [isOpen]);
-
 	// Main-area drop zone. dragover fires continuously while a
 	// drag is over it, so a short timeout self-heals every missed-event
 	// case (Esc-cancelled drags, drops outside the window) that an enter/leave

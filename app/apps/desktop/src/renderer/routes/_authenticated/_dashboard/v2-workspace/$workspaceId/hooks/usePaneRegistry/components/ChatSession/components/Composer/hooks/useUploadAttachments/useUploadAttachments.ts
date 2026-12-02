@@ -100,11 +100,6 @@ export function useUploadAttachments(workspaceId: string) {
 					),
 				};
 			} catch (error) {
-				if (
-					!(error instanceof AttachmentLimitError) &&
-					!(error instanceof AttachmentSourceError)
-				) {
-				}
 				toast.error(t({ message: "Couldn't attach files" }), {
 					description: describe(error),
 				});
