@@ -94,7 +94,8 @@ export function ConfigFileEditor({
 		() => findProblems({ format, content: text, notAnObjectMessage }),
 		[format, text, notAnObjectMessage],
 	);
-	const isDirty = text !== (savedContent ?? "");
+	// An untouched template is not a change: saving it would write an empty config.
+	const isDirty = text !== (savedContent ?? initialContent);
 	const canSave = isDirty && problems.length === 0 && !isSaving;
 	const submit = () => {
 		submittedText.current = text;

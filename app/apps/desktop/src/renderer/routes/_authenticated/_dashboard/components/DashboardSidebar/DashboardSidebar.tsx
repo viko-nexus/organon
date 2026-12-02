@@ -14,7 +14,6 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HiOutlineCog6Tooth } from "react-icons/hi2";
 import {
 	SidebarCardSlot,
-	useHiringCard,
 	usePaymentFailedCard,
 	useReleaseNotesCard,
 } from "renderer/components/SidebarCardSlot";
@@ -736,7 +735,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	const isPreviewingReleaseNotes = useReleaseNotesCardStore(
 		(s) => s.isPreviewing,
 	);
-	const hiringCard = useHiringCard();
 
 	const handleReorderProjects = useCallback(
 		(reordered: string[]) => {
@@ -924,7 +922,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 				setupScriptCard,
 				gettingStartedCard,
 				releaseNotesCard,
-				hiringCard,
 			]}
 		/>
 	);

@@ -149,12 +149,6 @@ export const V2_NEW_USER_V1_EXPERIMENT_START = "2026-06-08T06:59:00.000Z";
 export const V2_NEW_USER_V2_DEFAULT_START = "2026-07-09T17:00:00.000Z";
 
 export const FEATURE_FLAGS = {
-	/**
-	 * Shows the `.organon/config.toml` editor in project settings in place of
-	 * the config.json form. host-service reads a config.toml wherever one
-	 * exists; this gates only where people are led to write one.
-	 */
-	WORKSPACE_CONFIG_TOML: "workspace-config-toml",
 	/** In-app channels in the desktop sidebar. */
 	CHANNELS: "channels",
 	/**
@@ -163,25 +157,8 @@ export const FEATURE_FLAGS = {
 	 * a change in PostHog applies on the next start.
 	 */
 	ORGANON_SHELL: "organon-shell",
-	/**
-	 * Kill switch for stacked pull requests on the desktop: the stack read and
-	 * chip, stack merge, merge queue actions, and switching a workspace between
-	 * layers. On for everyone. Unloaded or offline means on, and so does a
-	 * disabled or deleted flag: to turn it off, keep the flag enabled and set
-	 * its rollout to 0%. Plain Merge works either way.
-	 */
-	STACKED_PULL_REQUESTS: "stacked-pull-requests",
 	/** Allowlist for mobile voice mode: shows the entry and authorizes `voice.createSession`. */
 	MOBILE_VOICE_MODE: "mobile-voice-mode",
-	/**
-	 * Shows the "We're Hiring" card in the dashboard sidebar. Targets a static
-	 * PostHog cohort of users who have created 10+ workspaces all-time, which is
-	 * the only place that history exists — workspace rows are hard-deleted, so a
-	 * lifetime count can't be derived from the DB. The cohort is a frozen
-	 * snapshot because PostHog rejects behavioral cohorts in flags; re-populate
-	 * it to reach users who cross the threshold later.
-	 */
-	HIRING_BANNER: "hiring-banner",
 	/**
 	 * Which trigger providers the Add Trigger menu offers. Payload is a JSON
 	 * array of provider kinds, e.g. `["github", "slack"]`; Scheduled is always
@@ -220,12 +197,6 @@ export const FEATURE_FLAGS = {
 	 */
 	WORKSPACE_MOVES: "workspace-moves",
 	/**
-	 * Lets the Slack agent answer replies in a thread it has already replied
-	 * in without an @-mention. Evaluated per Slack team; off, unloaded or
-	 * offline all mean mention-only.
-	 */
-	SLACK_THREAD_FOLLOW_UPS: "slack-thread-follow-ups",
-	/**
 	 * Shows the Plugins page in the v2 dashboard sidebar. Audience is a
 	 * release condition on the flag (staff email domain, plus an
 	 * override for the local dev account, which is not on that domain) so
@@ -233,18 +204,6 @@ export const FEATURE_FLAGS = {
 	 * desktop-local; the flag controls visibility, not capability.
 	 */
 	PLUGINS: "plugins",
-	/**
-	 * Lock Screen / Dynamic Island agent card on iOS. Off by default while the
-	 * card is still being worked on; the flag's release conditions decide who
-	 * sees it, so a new build ships with it dark and no release widens it.
-	 */
-	MOBILE_LIVE_ACTIVITY: "mobile-live-activity",
-	/**
-	 * Legacy gate for the CLI mode / Chat mode fork menus, replaced by the account's
-	 * Chat experimental setting. Read only by released desktop builds 2.0.2 and 2.0.3;
-	 * remove it once no live build reads it.
-	 */
-	AGENT_SURFACE_FORK: "agent-surface-fork",
 	MOBILE_PANE: "mobile-pane",
 	/**
 	 * Shows the `pdev` agent: in the agent catalog, agent pickers
