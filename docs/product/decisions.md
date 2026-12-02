@@ -1649,8 +1649,24 @@ local API, which answered `null`. The owner asked to remove the code too ("setuj
    `ActiveOrganizationIdSync`, which keeps its one real job: the active organization id in
    localStorage. The onboarding "where did you hear about us" question, whose answer then went
    nowhere, was removed too at the owner's word ("iya di hapus juga", 2026-12-02).
-3. Feature flags, which read the same stub and are always off: a list of the flags and the
-   features behind them first, then the owner decides.
+3. Feature flags, which read the same stub and are always off. The list of 16 flags went to the
+   owner on 2026-12-02, who agreed to every recommendation ("setuju"):
+   - On, as fixed code: `stacked-pull-requests` (upstream meant it on for everyone; Organon's
+     always-off stub had turned it off; the stack reads GitHub through this machine's `gh` login)
+     and `workspace-config-toml` (the config.toml editor replaces the config.json form; it still
+     reads and converts a config.json).
+   - Removed with the code behind them, since they need upstream's cloud, which the local API
+     does not serve: `channels`, `cloud-workspaces`, `workspace-moves`, `mobile-pane`,
+     `automation-event-triggers`, `pdev-agent` and `hiring-banner`.
+   - Off, as fixed code, for a later look: `organon-shell` (a large UI change, untested here) and
+     `plugins` (part local, part cloud).
+   - Removed as unused: `slack-thread-follow-ups`, `mobile-live-activity`,
+     `agent-surface-fork`. `mobile-voice-mode` and `sandbox-agent-tools-drive` stay while
+     upstream's cloud server code in `packages/trpc` still names them.
+
+   Done in parts: stacked pull requests, config.toml, the hiring banner and the unused flags
+   first; then `pdev`, the mobile pane, event triggers, workspace moves with cloud workspaces,
+   channels, and last the flag hook itself.
 
 ## D-81 · 2026-11-28 · A browser, files and terminal panel beside Mail and Messages
 
