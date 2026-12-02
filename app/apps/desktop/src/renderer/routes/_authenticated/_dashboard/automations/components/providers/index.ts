@@ -1,14 +1,6 @@
 import type { TriggerConfigInput } from "@organon/shared/automation-triggers";
-import { githubProvider } from "./github/github";
-import { gmailProvider } from "./google/gmail";
-import { linearProvider } from "./linear/linear";
-import { microsoftTeamsProvider } from "./microsoftTeams/microsoftTeams";
-import { notionProvider } from "./notion/notion";
 import { scheduleProvider } from "./schedule/schedule";
-import { sentryProvider } from "./sentry/sentry";
-import { slackProvider } from "./slack/slack";
 import type { TriggerProvider } from "./types";
-import { webhookProvider } from "./webhook/webhook";
 
 export type {
 	ProviderOptions,
@@ -17,22 +9,11 @@ export type {
 } from "./types";
 
 /**
- * Every provider the editor knows, in Add Trigger menu order — most used to
- * least, not alphabetical.
- *
- * To add one: write a `TriggerProvider` under `providers/<name>/` and slot it
- * here by importance. Nothing else in the editor should need to change.
+ * Every provider the editor knows. Organon offers Scheduled only: the event
+ * providers needed upstream's cloud credentials and were removed (D-80).
  */
 export const TRIGGER_PROVIDERS: TriggerProvider[] = [
 	scheduleProvider as TriggerProvider,
-	githubProvider as TriggerProvider,
-	slackProvider as TriggerProvider,
-	microsoftTeamsProvider as TriggerProvider,
-	sentryProvider as TriggerProvider,
-	linearProvider as TriggerProvider,
-	webhookProvider as TriggerProvider,
-	notionProvider as TriggerProvider,
-	gmailProvider as TriggerProvider,
 ];
 
 const byKind = new Map(TRIGGER_PROVIDERS.map((p) => [p.kind, p]));

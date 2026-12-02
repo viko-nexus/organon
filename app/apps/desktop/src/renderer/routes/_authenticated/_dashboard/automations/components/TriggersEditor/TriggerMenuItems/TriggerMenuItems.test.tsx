@@ -13,15 +13,8 @@ const { TRIGGER_PROVIDERS } = await import("../../providers");
 
 afterEach(cleanup);
 /**
- * The Add Trigger menu, for a plan that cannot add everything:
- *
- *   ⏰ Scheduled            ▸
- *   ⌥ GitHub               ▸
- *   ⌗ Slack                ▸
- *   ⧉ Microsoft Teams  [Enterprise]   ← disabled, badged with the tier
- *
- * A badge rather than a sentence: the row is a choice being refused, and the
- * tier is the reason, so it belongs on the row rather than under the menu.
+ * The Add Trigger menu, for a plan that cannot add a provider: the row is
+ * badged with the tier and disabled, rather than hidden.
  */
 async function menu(
 	lockedLabel?: (provider: { kind: string }) => string | null,
@@ -45,47 +38,26 @@ async function menu(
 }
 
 describe("a provider the plan cannot add", () => {
-	const lockTeams = (provider: { kind: string }) =>
-		provider.kind === "microsoft_teams" ? "Enterprise" : null;
+	const lockSchedule = (provider: { kind: string }) =>
+		provider.kind === "schedule" ? "Pro" : null;
 
 	test("is badged with the tier it needs", async () => {
-		const { ui } = await menu(lockTeams);
-		expect(ui.getByText("Enterprise")).toBeDefined();
+		const { ui } = await menu(lockSchedule);
+		expect(ui.getByText("Pro")).toBeDefined();
 	});
 
 	// Badged, not hidden: a provider that vanished would read as unsupported
 	// rather than as something a plan unlocks.
-	test("is still listed", async () => {
-		const { ui } = await menu(lockTeams);
-		expect(ui.getByText("Microsoft Teams")).toBeDefined();
-	});
-
-	test("cannot be chosen", async () => {
-		const { ui } = await menu(lockTeams);
-		const item = ui.getByText("Microsoft Teams").closest("[role=menuitem]");
+	test("is still listed and cannot be chosen", async () => {
+		const { ui } = await menu(lockSchedule);
+		const item = ui.getByText("Scheduled").closest("[role=menuitem]");
 		expect(item?.getAttribute("data-disabled")).not.toBeNull();
-	});
-
-	test("leaves the providers the plan allows alone", async () => {
-		const { ui } = await menu(lockTeams);
-		expect(ui.getByText("Slack")).toBeDefined();
-		expect(ui.queryByText("Pro")).toBeNull();
 	});
 });
 
 describe("a menu with nothing locked", () => {
 	test("badges nothing", async () => {
 		const { ui } = await menu(() => null);
-		expect(ui.queryByText("Enterprise")).toBeNull();
 		expect(ui.queryByText("Pro")).toBeNull();
-	});
-
-	// A provider with one trigger is the trigger — no submenu to open first.
-	test("puts a single-trigger provider straight on the row", async () => {
-		const { ui } = await menu(() => null);
-		const webhook = ui
-			.getByText("Webhook triggered")
-			.closest("[role=menuitem]");
-		expect(webhook).not.toBeNull();
 	});
 });

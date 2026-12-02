@@ -1,8 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import {
-	enabledTriggerKinds,
-	type TriggerConfigInput,
-} from "./automation-triggers";
+import type { TriggerConfigInput } from "./automation-triggers";
 import { i18n } from "./i18n";
 
 /**
@@ -27,10 +24,9 @@ export interface Integration {
 	triggerKinds: readonly TriggerConfigInput["kind"][];
 	/**
 	 * Powers something besides automations — repositories and pull requests,
-	 * the Slack app, tasks — so it is offered whether or not its trigger kinds
-	 * are. Everything else is offered only where at least one of its kinds is
-	 * in the AUTOMATION_EVENT_TRIGGERS payload: a connection nothing can use
-	 * is not worth a Connect button.
+	 * the Slack app, tasks. Only these are offered: Organon's automations take
+	 * no event triggers, so a connection that only feeds them is not worth a
+	 * Connect button.
 	 */
 	standalone?: boolean;
 }
@@ -169,25 +165,9 @@ export const INTEGRATIONS = [
 
 export type IntegrationProvider = (typeof INTEGRATIONS)[number]["provider"];
 
-/**
- * The integrations to offer, given the AUTOMATION_EVENT_TRIGGERS payload — the
- * same value that decides the Add Trigger menu, so a provider never shows a
- * Connect button its triggers can't follow, or a trigger nothing can connect.
- */
-export function offeredIntegrations(triggerFlagPayload: unknown) {
-	const kinds = enabledTriggerKinds(triggerFlagPayload);
+/** The integrations to offer: the ones that power something besides automations. */
+export function offeredIntegrations() {
 	return INTEGRATIONS.filter(
-		(integration: Integration) =>
-			integration.standalone === true ||
-			integration.triggerKinds.some((kind) => kinds.has(kind)),
-	);
-}
-
-export function isIntegrationOffered(
-	provider: IntegrationProvider,
-	triggerFlagPayload: unknown,
-): boolean {
-	return offeredIntegrations(triggerFlagPayload).some(
-		(integration) => integration.provider === provider,
+		(integration: Integration) => integration.standalone === true,
 	);
 }

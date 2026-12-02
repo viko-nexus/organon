@@ -1,1 +1,0 @@
-export { GithubSentenceSlot } from "./GithubSentenceSlot";

@@ -160,20 +160,6 @@ export const FEATURE_FLAGS = {
 	/** Allowlist for mobile voice mode: shows the entry and authorizes `voice.createSession`. */
 	MOBILE_VOICE_MODE: "mobile-voice-mode",
 	/**
-	 * Which trigger providers the Add Trigger menu offers. Payload is a JSON
-	 * array of provider kinds, e.g. `["github", "slack"]`; Scheduled is always
-	 * offered. Off, unloaded, offline, or a payload that isn't an array all
-	 * mean Scheduled only — the event providers exist on main ahead of their
-	 * credentials being provisioned, and each is exposed by adding its kind.
-	 *
-	 * The same payload decides which integrations the settings and web
-	 * integrations pages offer: one that only feeds automations is shown when
-	 * one of its kinds is enabled (`offeredIntegrations` in
-	 * `@organon/shared/integrations`), so a provider is connectable exactly
-	 * when its triggers are.
-	 */
-	AUTOMATION_EVENT_TRIGGERS: "automation-event-triggers",
-	/**
 	 * Replaces the v2 workspace's right sidebar with a second pane area that
 	 * holds Files, Changes, Review, Browser and Chat panes.
 	 */
@@ -208,9 +194,8 @@ export const FEATURE_FLAGS = {
 } as const;
 
 /**
- * The trigger kinds the server accepts on save. The AUTOMATION_EVENT_TRIGGERS
- * flag payload gates which of these each user's Add Trigger menu offers;
- * flipping a provider off for everyone is deleting its line here.
+ * The trigger kinds the server accepts on save. Organon's Add Trigger menu
+ * offers Scheduled only (D-80).
  */
 export const LAUNCHED_TRIGGER_KINDS = [
 	"schedule",
