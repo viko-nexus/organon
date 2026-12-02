@@ -1642,7 +1642,7 @@ local API, which answered `null`. The owner asked to remove the code too ("setuj
 1. host-service, the CLI and the local API: done 2026-11-27. host-service's workspace and
    config-usage events, the CLI's command events (and its `reported-commands.json`), and the
    two local API procedures that answered them are gone.
-2. The desktop: done 2026-12-02. Every `track()` and `posthog.*` call, the PostHog stub and
+2. The desktop: done 2026-12-02 in [#195](https://github.com/viko-nexus/organon/pull/195). Every `track()` and `posthog.*` call, the PostHog stub and
    components, `TelemetrySync`, the desktop `analytics` router, the unused telemetry settings
    procedures, the impression plumbing that only fed events (`onShown`, `useTrackShownOnce`) and
    the PostHog and Sentry env wiring are gone. `PostHogUserIdentifier` became
