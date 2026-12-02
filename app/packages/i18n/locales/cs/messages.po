@@ -8889,6 +8889,9 @@ msgstr "Tlačítko Spustit bude u odpovídajících projektů spouštět tento t
 msgid "Manage"
 msgstr "Spravovat"
 
+msgid "Manage {provider} accounts in Providers"
+msgstr "Spravovat účty {provider} v Poskytovatelích"
+
 msgid "Manage {title}"
 msgstr "Spravovat {title}"
 
@@ -8900,6 +8903,9 @@ msgstr "Spravovat prostředí"
 
 msgid "Manage environments"
 msgstr "Spravovat prostředí"
+
+msgid "Manage in Providers"
+msgstr "Spravovat v Poskytovatelích"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Integrace spravujte ve webové aplikaci, kde služby připojíte a nastavíte."
@@ -15317,6 +15323,9 @@ msgstr "Tento zdroj pluginů neexistuje"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "Poskytovatel 9Router spouští Claude Code přes 9Router s účty, ke kterým se přihlásíte v jeho přehledu."
+
+msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
+msgstr "Účty, kterými se jednotliví poskytovatelé agentů přihlašují, a poskytovatel, na kterého chat přejde, když jeden dojde."
 
 msgid "the active organization"
 msgstr "aktivní organizaci"

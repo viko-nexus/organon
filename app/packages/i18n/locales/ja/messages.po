@@ -8889,6 +8889,9 @@ msgstr "対象プロジェクトで実行ボタンがこのターミナルスク
 msgid "Manage"
 msgstr "管理"
 
+msgid "Manage {provider} accounts in Providers"
+msgstr "{provider} のアカウントをプロバイダーで管理"
+
 msgid "Manage {title}"
 msgstr "{title} を管理"
 
@@ -8900,6 +8903,9 @@ msgstr "環境を管理"
 
 msgid "Manage environments"
 msgstr "環境を管理"
+
+msgid "Manage in Providers"
+msgstr "プロバイダーで管理"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Webアプリで連携を管理し、サービスを接続・設定します。"
@@ -15317,6 +15323,9 @@ msgstr "そのプラグインソースは存在しません"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "9Routerプロバイダは、9Routerのダッシュボードでログインしたアカウントを使って、9Router経由でClaude Codeを実行します。"
+
+msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
+msgstr "各エージェントプロバイダーがサインインに使うアカウントと、上限に達したときにチャットが移るプロバイダー。"
 
 msgid "the active organization"
 msgstr "アクティブな組織"

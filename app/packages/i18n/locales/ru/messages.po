@@ -8889,6 +8889,9 @@ msgstr "Кнопка «Запустить» будет запускать это
 msgid "Manage"
 msgstr "Управлять"
 
+msgid "Manage {provider} accounts in Providers"
+msgstr "Управлять аккаунтами {provider} в разделе «Провайдеры»"
+
 msgid "Manage {title}"
 msgstr "Управление {title}"
 
@@ -8900,6 +8903,9 @@ msgstr "Управлять окружением"
 
 msgid "Manage environments"
 msgstr "Управлять окружениями"
+
+msgid "Manage in Providers"
+msgstr "Управлять в разделе «Провайдеры»"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Управляйте интеграциями в веб-приложении, чтобы подключать и настраивать сервисы."
@@ -15317,6 +15323,9 @@ msgstr "Такого источника плагинов не существуе
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "Провайдер 9Router запускает Claude Code через 9Router с аккаунтами, в которые вы входите в его панели."
+
+msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
+msgstr "Аккаунты, с которыми входит каждый провайдер агентов, и провайдер, на который переходит чат, когда лимит одного исчерпан."
 
 msgid "the active organization"
 msgstr "активная организация"

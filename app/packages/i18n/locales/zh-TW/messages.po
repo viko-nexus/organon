@@ -8889,6 +8889,9 @@ msgstr "讓匹配專案的「執行」按鈕啟動此終端指令碼。"
 msgid "Manage"
 msgstr "管理"
 
+msgid "Manage {provider} accounts in Providers"
+msgstr "在提供者中管理 {provider} 帳戶"
+
 msgid "Manage {title}"
 msgstr "管理 {title}"
 
@@ -8900,6 +8903,9 @@ msgstr "管理環境"
 
 msgid "Manage environments"
 msgstr "管理環境"
+
+msgid "Manage in Providers"
+msgstr "在提供者中管理"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "在網頁應用中管理整合，以連線和配置服務。"
@@ -15317,6 +15323,9 @@ msgstr "該外掛來源不存在"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "9Router 提供者透過 9Router 執行 Claude Code，使用你在其控制台中登入的帳號。"
+
+msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
+msgstr "每個代理提供者登入所用的帳戶，以及某個提供者用盡時聊天切換到的提供者。"
 
 msgid "the active organization"
 msgstr "目前組織"

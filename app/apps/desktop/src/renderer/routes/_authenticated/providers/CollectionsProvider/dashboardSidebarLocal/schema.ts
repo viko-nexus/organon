@@ -534,7 +534,8 @@ export const v2UserPreferencesSchema = z.object({
 	changesFileListWidth: z.number().optional(),
 	changesFileListOpen: z.boolean().default(true),
 	deleteLocalBranch: z.boolean().default(false),
-	showPresetsBar: z.boolean().default(false),
+	// Was `showPresetsBar`: a new key, so profiles that stored the bar shown get the hidden default.
+	presetsBarShown: z.boolean().default(false),
 	// On a usage limit, a chat moves to the next provider in `order`.
 	chatProviderFallback: z
 		.object({ enabled: z.boolean(), order: z.array(z.string()) })
@@ -586,7 +587,7 @@ export const DEFAULT_V2_USER_PREFERENCES: V2UserPreferencesRow = {
 	agentAreaSide: "left",
 	changesFileListOpen: true,
 	deleteLocalBranch: false,
-	showPresetsBar: false,
+	presetsBarShown: false,
 	chatProviderFallback: DEFAULT_CHAT_PROVIDER_FALLBACK,
 	chatPromptSuggestions: true,
 	changesViewMode: "folders",

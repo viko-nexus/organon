@@ -8889,6 +8889,9 @@ msgstr "Makes the Run button launch this terminal script for matching projects."
 msgid "Manage"
 msgstr "Manage"
 
+msgid "Manage {provider} accounts in Providers"
+msgstr "Manage {provider} accounts in Providers"
+
 msgid "Manage {title}"
 msgstr "Manage {title}"
 
@@ -8900,6 +8903,9 @@ msgstr "Manage environment"
 
 msgid "Manage environments"
 msgstr "Manage environments"
+
+msgid "Manage in Providers"
+msgstr "Manage in Providers"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Manage integrations in the web app to connect and configure services."
@@ -15317,6 +15323,9 @@ msgstr "That plugin source does not exist"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
+
+msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
+msgstr "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
 
 msgid "the active organization"
 msgstr "the active organization"

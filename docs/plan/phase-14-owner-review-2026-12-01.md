@@ -205,3 +205,22 @@ After the install the owner found a folder made with New Folder (`perizinan-sema
 the folders, above the `perizinan-*` projects. That matched the agreed VS Code order (folders
 first), but the owner chose one mixed A-Z order instead. By Name, folders and projects now sort
 together at each level (a folder first on a tie), and the ⌘1-9 shortcuts follow the same order.
+
+## Follow-up: presets bar, Providers page, mail sign-in (2026-12-02)
+
+After the 14:34 install the owner found three things.
+
+- **The presets bar still showed.** Item 6 made it hidden by default, but a profile that had stored
+  `showPresetsBar: true` kept it. The stored field is now `presetsBarShown` (default false), so the
+  old value is ignored once; the bar can still be turned on from its menu.
+- **Where the provider switch lives.** The owner chose a new Settings page, Providers (D-84): the
+  "Switch provider at a usage limit" setting moved there from General, with the account controls of
+  each provider (add, switch sign-in, remove, make default, 9Router sign-in and server). The Usage
+  page now only shows usage and links each provider to Providers.
+- **Mail showed "No saved password".** Not a lost password: the keychain item "Organon Safe
+  Storage" is unchanged since 2026-11-21. macOS asks again for the keychain after an install (the
+  build is signed with our own certificate, which has no Apple team id; why the permission does
+  not carry over is not verified), and the 14:35 prompt was not answered: the app started about
+  5½ minutes later without keychain access, so mail could not decrypt its passwords. The 02:17
+  install showed the same gap. Fix in the install routine, not the app: the installer now waits
+  until the owner is at the Mac and shows a notification before it restarts Organon.

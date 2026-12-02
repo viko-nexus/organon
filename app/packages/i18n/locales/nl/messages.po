@@ -8889,6 +8889,9 @@ msgstr "Laat de knop Uitvoeren dit terminalscript starten voor overeenkomende pr
 msgid "Manage"
 msgstr "Beheren"
 
+msgid "Manage {provider} accounts in Providers"
+msgstr "{provider}-accounts beheren in Providers"
+
 msgid "Manage {title}"
 msgstr "{title} beheren"
 
@@ -8900,6 +8903,9 @@ msgstr "Omgeving beheren"
 
 msgid "Manage environments"
 msgstr "Omgevingen beheren"
+
+msgid "Manage in Providers"
+msgstr "Beheren in Providers"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Beheer integraties in de webapp om diensten te verbinden en te configureren."
@@ -15317,6 +15323,9 @@ msgstr "Die pluginbron bestaat niet"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "De provider 9Router voert Claude Code uit via 9Router, met de accounts waarmee je in het dashboard bent ingelogd."
+
+msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
+msgstr "De accounts waarmee elke agentprovider inlogt, en de provider waar een chat naartoe gaat als er een op is."
 
 msgid "the active organization"
 msgstr "de actieve organisatie"

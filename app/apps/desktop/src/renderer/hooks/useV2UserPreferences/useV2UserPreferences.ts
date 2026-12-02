@@ -318,17 +318,18 @@ export function useV2UserPreferences(): V2UserPreferencesApi {
 				V2_USER_PREFERENCES_ID,
 			);
 			const prev =
-				existing?.showPresetsBar ?? DEFAULT_V2_USER_PREFERENCES.showPresetsBar;
+				existing?.presetsBarShown ??
+				DEFAULT_V2_USER_PREFERENCES.presetsBarShown;
 			const value = typeof next === "function" ? next(prev) : next;
 			if (!existing) {
 				collections.v2UserPreferences.insert({
 					...DEFAULT_V2_USER_PREFERENCES,
-					showPresetsBar: value,
+					presetsBarShown: value,
 				});
 				return;
 			}
 			collections.v2UserPreferences.update(V2_USER_PREFERENCES_ID, (draft) => {
-				draft.showPresetsBar = value;
+				draft.presetsBarShown = value;
 			});
 		},
 		[collections],

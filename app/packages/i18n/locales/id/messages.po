@@ -8889,6 +8889,9 @@ msgstr "Membuat tombol Run menjalankan skrip terminal ini untuk proyek yang coco
 msgid "Manage"
 msgstr "Kelola"
 
+msgid "Manage {provider} accounts in Providers"
+msgstr "Kelola akun {provider} di Provider"
+
 msgid "Manage {title}"
 msgstr "Kelola {title}"
 
@@ -8900,6 +8903,9 @@ msgstr "Kelola environment"
 
 msgid "Manage environments"
 msgstr "Kelola environment"
+
+msgid "Manage in Providers"
+msgstr "Kelola di Provider"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Kelola integrasi di aplikasi web untuk menghubungkan dan mengatur layanan."
@@ -15317,6 +15323,9 @@ msgstr "Sumber plugin itu tidak ada"
 
 msgid "The 9Router provider runs Claude Code through 9Router, with the accounts you log in to in its dashboard."
 msgstr "Provider 9Router menjalankan Claude Code lewat 9Router, dengan akun yang Anda login-kan di dashboard-nya."
+
+msgid "The accounts each agent provider signs in with, and the provider a chat moves to when one runs out."
+msgstr "Akun yang dipakai tiap provider agen untuk masuk, dan provider tujuan chat saat satu provider habis."
 
 msgid "the active organization"
 msgstr "organisasi aktif"
