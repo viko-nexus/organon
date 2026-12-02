@@ -147,3 +147,16 @@ export function sortProjectsByName<P extends { id: string; name: string }>(
 			left.id.localeCompare(right.id),
 	);
 }
+
+/**
+ * Blocks of rows (a folder with what it holds, or one project) in `name` order:
+ * folders and projects A-Z together. On a tie the earlier block, a folder as
+ * callers pass them, comes first.
+ */
+export function interleaveByName<T>(
+	blocks: { name: string; rows: T[] }[],
+): T[] {
+	return [...blocks]
+		.sort((left, right) => byNameCollator.compare(left.name, right.name))
+		.flatMap((block) => block.rows);
+}

@@ -1,4 +1,5 @@
 export {
+	interleaveByName,
 	sortDashboardSidebarProjectChildren,
 	sortDashboardSidebarProjects,
 	sortProjectsByName,

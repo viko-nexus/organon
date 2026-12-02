@@ -198,3 +198,10 @@ Already in place before this round; no code was changed.
   agent at once (AcpChatPane recovery), so it would save nothing without a change to that path.
 - Not verified per provider in this round: resuming each provider's agent session after a stop.
   The restart path is the same for every agent (it resumes by the stored agent session id).
+
+## Follow-up: Sort by Name mixes folders and projects (2026-12-02)
+
+After the install the owner found a folder made with New Folder (`perizinan-semarang`) listed with
+the folders, above the `perizinan-*` projects. That matched the agreed VS Code order (folders
+first), but the owner chose one mixed A-Z order instead. By Name, folders and projects now sort
+together at each level (a folder first on a tie), and the ⌘1-9 shortcuts follow the same order.
