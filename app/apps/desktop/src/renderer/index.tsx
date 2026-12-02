@@ -15,7 +15,6 @@ import { trackOpenOverlays } from "./lib/overlayOpenClass";
 import { parseDeepLinkPath } from "./lib/parseDeepLinkPath";
 import { sweepDeadPersistedKeys } from "./lib/persisted-keys";
 import { persistentHistory } from "./lib/persistent-hash-history";
-import { posthog } from "./lib/posthog";
 import { pruneExpiredTerminalState } from "./lib/terminal/terminal-buffer-gc";
 import { electronQueryClient } from "./providers/ElectronTRPCProvider";
 import { NotFound } from "./routes/not-found";
@@ -41,13 +40,6 @@ const router = createRouter({
 	},
 });
 
-const unsubscribe = router.subscribe("onResolved", (event) => {
-	posthog.capture("$pageview", {
-		$current_url: event.toLocation.pathname,
-		$pathname: event.toLocation.pathname,
-	});
-});
-
 const handleDeepLink = (path: string) => {
 	console.log("[deep-link] Navigating to:", path);
 	const { to, search } = parseDeepLinkPath(path);
@@ -64,7 +56,6 @@ if (ipcRenderer) {
 
 if (import.meta.hot) {
 	import.meta.hot.dispose(() => {
-		unsubscribe();
 		if (ipcRenderer) {
 			ipcRenderer.off("deep-link-navigate", handleDeepLink);
 		}

@@ -1,8 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui as useTranslation } from "@lingui/react";
 import { errorMessage } from "@organon/i18n/errors";
-import { useEffect, useState } from "react";
-import { track } from "renderer/lib/analytics";
+import { useState } from "react";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import {
 	attentionSignature,
@@ -46,26 +45,15 @@ export function V1MigrationStatusCard({
 	const [importing, setImporting] = useState<ReadonlySet<string>>(new Set());
 	const [errors, setErrors] = useState<ReadonlyMap<string, string>>(new Map());
 
-	useEffect(() => {
-		if (visible) {
-			track("v1_migration_status_shown", {
-				status,
-				item_count: attentionItems.length,
-			});
-		}
-	}, [visible, status, attentionItems.length]);
-
 	if (!visible) return null;
 
 	const dismiss = () => {
-		track("v1_migration_status_dismissed", { status });
 		if (status === "attention") {
 			dismissV1Attention(organizationId, attentionSignature(attentionItems));
 		}
 		dismissCard(organizationId);
 	};
 	const openImporter = () => {
-		track("v1_migration_status_importer_opened", { status });
 		dismissCard(organizationId);
 		openV1ImportModal();
 	};
@@ -91,7 +79,6 @@ export function V1MigrationStatusCard({
 		}
 	};
 	const importItem = async (item: V1AttentionItem) => {
-		track("v1_migration_attention_import_clicked", { kind: item.kind });
 		if (item.kind === "project") {
 			openImporter();
 			return;
@@ -103,9 +90,6 @@ export function V1MigrationStatusCard({
 	);
 	const importAll = async () => {
 		if (importing.size > 0) return;
-		track("v1_migration_attention_import_all_clicked", {
-			item_count: worktreeItems.length,
-		});
 		let imported = 0;
 		for (const item of worktreeItems) {
 			if (await branchOne(item)) imported++;

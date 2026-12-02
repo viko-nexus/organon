@@ -1642,8 +1642,13 @@ local API, which answered `null`. The owner asked to remove the code too ("setuj
 1. host-service, the CLI and the local API: done 2026-11-27. host-service's workspace and
    config-usage events, the CLI's command events (and its `reported-commands.json`), and the
    two local API procedures that answered them are gone.
-2. The desktop: `track()` calls, the PostHog components and stub, the Sentry env wiring. Next,
-   after wave 3e of phase 13.
+2. The desktop: done 2026-12-02. Every `track()` and `posthog.*` call, the PostHog stub and
+   components, `TelemetrySync`, the desktop `analytics` router, the unused telemetry settings
+   procedures, the impression plumbing that only fed events (`onShown`, `useTrackShownOnce`) and
+   the PostHog and Sentry env wiring are gone. `PostHogUserIdentifier` became
+   `ActiveOrganizationIdSync`, which keeps its one real job: the active organization id in
+   localStorage. Kept for the owner: the onboarding "where did you hear about us" question,
+   whose answer now goes nowhere (removing it changes the UI).
 3. Feature flags, which read the same stub and are always off: a list of the flags and the
    features behind them first, then the owner decides.
 

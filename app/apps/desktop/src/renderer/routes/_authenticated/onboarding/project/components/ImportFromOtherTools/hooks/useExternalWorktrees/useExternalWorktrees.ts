@@ -1,14 +1,12 @@
 import { formatList } from "@organon/i18n/format";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef } from "react";
-import { track } from "renderer/lib/analytics";
+import { useMemo } from "react";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { type ExternalWorktreeSource, SOURCE_NAMES } from "../../constants";
 
 export function useExternalWorktrees({ enabled }: { enabled: boolean }) {
 	const { activeHostUrl, machineId } = useLocalHostService();
-	const offeredRef = useRef(false);
 	const { data } = useQuery({
 		queryKey: ["external-worktrees", activeHostUrl],
 		enabled: enabled && !!activeHostUrl,
@@ -40,16 +38,6 @@ export function useExternalWorktrees({ enabled }: { enabled: boolean }) {
 	}, [data]);
 
 	const visible = enabled && offer.repos.length > 0 && !!machineId;
-
-	useEffect(() => {
-		if (!visible || offeredRef.current) return;
-		offeredRef.current = true;
-		track("external_worktrees_offered", {
-			sources: offer.sources,
-			repo_count: offer.repos.length,
-			worktree_count: offer.worktreeCount,
-		});
-	}, [visible, offer]);
 
 	return { offer, visible, machineId };
 }

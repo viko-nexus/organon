@@ -5,8 +5,7 @@ import type {
 	PromptInputProps,
 } from "@organon/chat-ui/PromptInput";
 import { PromptInput } from "@organon/chat-ui/PromptInput";
-import { useCallback, useMemo } from "react";
-import { track } from "renderer/lib/analytics";
+import { useMemo } from "react";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { useAttachmentPreview } from "./hooks/useAttachmentPreview";
 import { useComposerDictation } from "./hooks/useComposerDictation";
@@ -58,24 +57,11 @@ export function AgentComposer({
 		],
 		[pluginProvider, pageProvider, trackerProvider, mentionProviders],
 	);
-	const submit = useCallback<NonNullable<PromptInputProps["onSubmit"]>>(
-		(payload) => {
-			const result = onSubmit?.(payload);
-			if (result !== false)
-				track("composer_submitted", {
-					used_dictation: payload.draft.usedDictation === true,
-					attachments: payload.files.length,
-					mentions: payload.mentions.length,
-				});
-			return result;
-		},
-		[onSubmit],
-	);
 	return (
 		<>
 			<PromptInput
 				{...props}
-				onSubmit={submit}
+				onSubmit={onSubmit}
 				commands={commands}
 				dictation={dictation ?? composerDictation}
 				mentionProviders={providers}

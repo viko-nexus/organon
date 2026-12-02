@@ -9,7 +9,6 @@ import { toast } from "@organon/ui/sonner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
 import { cn } from "@organon/ui/utils";
 import { type ComponentProps, type RefObject, useState } from "react";
-import { track } from "renderer/lib/analytics";
 import {
 	RAIL_ICON_CLASS,
 	RAIL_ICON_STROKE_WIDTH,
@@ -41,12 +40,10 @@ export function OrganonAnywhereButton({
 	const label = t({ message: "Use Organon anywhere" });
 
 	const handleOpenChange = (open: boolean) => {
-		if (open) track("organon_anywhere_opened", { variant });
 		setIsOpen(open);
 	};
 
 	const hide = () => {
-		track("organon_anywhere_hidden", { variant });
 		setIsOpen(false);
 		updateSetting("showOrganonAnywhereButton", false);
 		toast(t({ message: "Hidden from the sidebar" }), {

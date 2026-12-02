@@ -67,21 +67,8 @@ export default defineConfig({
 				process.env.NEXT_PUBLIC_ROOT_DOMAIN,
 				rootDomain,
 			),
-			"process.env.SENTRY_DSN_DESKTOP": defineEnv(
-				process.env.SENTRY_DSN_DESKTOP,
-			),
-			"process.env.SENTRY_DSN_HOST_SERVICE": defineEnv(
-				process.env.SENTRY_DSN_HOST_SERVICE,
-			),
 			"process.env.RELAY_URL": defineEnv(process.env.RELAY_URL),
 			"process.env.REALTIME_URL": defineEnv(process.env.REALTIME_URL),
-			// Must match renderer for analytics in main process
-			"process.env.NEXT_PUBLIC_POSTHOG_KEY": defineEnv(
-				process.env.NEXT_PUBLIC_POSTHOG_KEY,
-			),
-			"process.env.NEXT_PUBLIC_POSTHOG_HOST": defineEnv(
-				process.env.NEXT_PUBLIC_POSTHOG_HOST,
-			),
 			"process.env.STREAMS_URL": defineEnv(
 				process.env.STREAMS_URL,
 				"http://127.0.0.1:4890",
@@ -190,15 +177,6 @@ export default defineConfig({
 				rootDomain,
 			),
 			"import.meta.env.DEV_SERVER_PORT": defineEnv(String(DEV_SERVER_PORT)),
-			"import.meta.env.NEXT_PUBLIC_POSTHOG_KEY": defineEnv(
-				process.env.NEXT_PUBLIC_POSTHOG_KEY,
-			),
-			"import.meta.env.NEXT_PUBLIC_POSTHOG_HOST": defineEnv(
-				process.env.NEXT_PUBLIC_POSTHOG_HOST,
-			),
-			"import.meta.env.SENTRY_DSN_DESKTOP": defineEnv(
-				process.env.SENTRY_DSN_DESKTOP,
-			),
 			"process.env.RELAY_URL": defineEnv(process.env.RELAY_URL),
 			"process.env.REALTIME_URL": defineEnv(process.env.REALTIME_URL),
 			"process.env.STREAMS_URL": defineEnv(

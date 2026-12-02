@@ -12,7 +12,6 @@ import {
 	SelectValue,
 } from "@organon/ui/select";
 import { HiOutlineLanguage } from "react-icons/hi2";
-import { track } from "renderer/lib/analytics";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 
@@ -38,11 +37,6 @@ export function OnboardingLanguagePicker() {
 		<Select
 			value={language ?? AUTO}
 			onValueChange={(value) => {
-				track("language_changed", {
-					from: language ?? AUTO,
-					to: value,
-					surface: "onboarding",
-				});
 				setLanguage.mutate({
 					language: value === AUTO || !isSupportedLocale(value) ? null : value,
 				});

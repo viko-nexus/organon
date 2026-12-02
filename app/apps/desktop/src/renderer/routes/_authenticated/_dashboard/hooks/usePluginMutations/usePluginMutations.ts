@@ -9,7 +9,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { INCLUDE_ORGANIZATION } from "renderer/hooks/usePluginCatalog";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-import { posthog } from "renderer/lib/posthog";
 
 const displayName = (name: string) =>
 	getPluginByName(name)?.interface.displayName ?? name;
@@ -92,7 +91,6 @@ export function usePluginMutations() {
 
 	const installMutation = electronTrpc.plugins.install.useMutation({
 		onSuccess: (data, variables) => {
-			posthog.capture("plugin_installed", { plugin: variables.name });
 			warnUnreachableTools(variables.name, data.mcpError);
 			toast.success(
 				t({
@@ -145,7 +143,6 @@ export function usePluginMutations() {
 			} finally {
 				await invalidate();
 			}
-			posthog.capture("plugin_uninstalled", { plugin: variables.name });
 			toast.warning(
 				t({
 					message: `${displayName(variables.name)} uninstalled`,
@@ -170,7 +167,6 @@ export function usePluginMutations() {
 
 	const updateMutation = electronTrpc.plugins.install.useMutation({
 		onSuccess: (data, variables) => {
-			posthog.capture("plugin_updated", { plugin: variables.name });
 			warnUnreachableTools(variables.name, data.mcpError);
 			toast.success(
 				t({
@@ -226,7 +222,6 @@ export function usePluginMutations() {
 				marketplace,
 				enabled: false,
 			});
-			posthog.capture("plugin_disabled", { plugin: name });
 			toast.success(t({ message: `${displayName(name)} disabled` }), {
 				description: t({ message: "Takes effect in new agent sessions." }),
 			});

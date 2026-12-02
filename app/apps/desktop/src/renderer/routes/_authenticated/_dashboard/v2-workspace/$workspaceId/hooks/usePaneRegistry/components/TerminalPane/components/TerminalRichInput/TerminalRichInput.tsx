@@ -18,7 +18,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSendToTerminalAgent } from "renderer/hooks/host-service/useSendToTerminalAgent";
 import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions";
 import { useHotkeyDisplay } from "renderer/hotkeys";
-import { track } from "renderer/lib/analytics";
 import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-registry";
 import { useSendAttachments } from "../../../../hooks/useSendAttachments";
 import { AttachmentLimitError } from "../../../../utils/sendAttachmentsToWorkspace";
@@ -164,12 +163,6 @@ function TerminalRichInputInner({
 			});
 			terminalRuntimeRegistry.scrollToBottom(terminalId, terminalInstanceId);
 			controller.textInput.clear();
-			track("terminal_rich_input_submitted", {
-				workspace_id: workspaceId,
-				message_length: text.length,
-				line_count: text.split("\n").length,
-				attachment_count: attachmentPaths.length,
-			});
 		},
 		[
 			terminalId,

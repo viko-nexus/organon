@@ -1,4 +1,3 @@
-import { track } from "renderer/lib/analytics";
 import { create } from "zustand";
 import type { Command } from "./types";
 
@@ -43,18 +42,14 @@ const CLOSED = {
 export const useFrameStackStore = create<FrameStackState>((set) => ({
 	...CLOSED,
 	setOpen: (open) =>
-		set((state) => {
+		set((_state) => {
 			if (open) {
-				if (!state.open) track("command_palette_opened");
 				return { open: true, root: "commands", switcherHold: false };
 			}
 			return CLOSED;
 		}),
-	openSwitcher: ({ via, holdsModifier }) =>
-		set((state) => {
-			if (!state.open || state.root !== "switcher") {
-				track("workspace_switcher_opened", { via, holdsModifier });
-			}
+	openSwitcher: () =>
+		set(() => {
 			return {
 				open: true,
 				root: "switcher",

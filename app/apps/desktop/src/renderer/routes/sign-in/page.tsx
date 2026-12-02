@@ -16,7 +16,6 @@ import { OrganonLogo } from "renderer/components/OrganonLogo";
 import { Redirect } from "renderer/components/Redirect";
 import { env } from "renderer/env.renderer";
 import { useDelayElapsed } from "renderer/hooks/useDelayElapsed";
-import { track } from "renderer/lib/analytics";
 import { setAuthToken } from "renderer/lib/auth-client";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useSessionRecovery } from "./hooks/useSessionRecovery";
@@ -83,7 +82,6 @@ function SignInPage() {
 	};
 
 	const signIn = (provider: AuthProvider) => {
-		track("auth_started", { provider });
 		rememberLastUsedMethod(provider);
 		setBrowserProvider(provider);
 		signInMutation.mutate({ provider });

@@ -7,7 +7,6 @@ import {
 	canActivateStarAction,
 	useGithubStarAction,
 } from "renderer/hooks/useGithubStarAction";
-import { track } from "renderer/lib/analytics";
 import { useStarNagStore } from "renderer/stores/star-nag";
 
 function StarNagToastContent({ toastId }: { toastId: string | number }) {
@@ -22,17 +21,10 @@ function StarNagToastContent({ toastId }: { toastId: string | number }) {
 	}, [state, toastId]);
 
 	function handleAction() {
-		// A click during the post-star celebration window (state === "starred")
-		// reaches this handler but activate() no-ops for it — don't record a
-		// "starred" event for a click that didn't actually do anything.
-		if (canActivateStarAction(state)) {
-			track("star_nag_starred", { surface: "toast" });
-		}
 		activate();
 	}
 
 	function handleClose() {
-		track("star_nag_dismissed", { surface: "toast" });
 		snooze();
 		toast.dismiss(toastId);
 	}
@@ -98,14 +90,12 @@ export function showStarNagOnboardingToast() {
 	if (shownThisSession) return;
 	if (!useStarNagStore.getState().isEligible()) return;
 	shownThisSession = true;
-	track("star_nag_shown", { surface: "toast" });
 	toast.custom((id) => <StarNagToastContent toastId={id} />, {
 		duration: TOAST_DURATION_MS,
 		// Only fires when the toast's own duration elapses naturally — a
 		// manual toast.dismiss() from starring or clicking the X does not
 		// trigger this, so it can't double-count a dismissal.
 		onAutoClose: () => {
-			track("star_nag_dismissed", { surface: "toast" });
 			useStarNagStore.getState().snooze();
 		},
 	});

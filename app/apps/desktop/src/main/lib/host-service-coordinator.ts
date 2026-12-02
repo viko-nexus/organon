@@ -1323,16 +1323,6 @@ export class HostServiceCoordinator extends EventEmitter {
 			AUTH_TOKEN: config.authToken,
 			ORGANON_AUTH_CONFIG_PATH: path.join(ORGANON_HOME_DIR, "config.json"),
 			ORGANON_API_URL: config.cloudApiUrl,
-			// Namespaced so terminals/agents spawned by the host service don't
-			// inherit a generic SENTRY_DSN — third-party tools with a Sentry SDK
-			// auto-pick it up and report into our project.
-			...(app.isPackaged && mainEnv.SENTRY_DSN_HOST_SERVICE
-				? {
-						HOST_SERVICE_SENTRY_DSN: mainEnv.SENTRY_DSN_HOST_SERVICE,
-						HOST_SERVICE_SENTRY_RELEASE: app.getVersion(),
-						HOST_SERVICE_SENTRY_ENVIRONMENT: "production",
-					}
-				: {}),
 			// Read by the child's parent watchdog so it can self-exit if
 			// Electron crashes without sending SIGTERM (orphan reparenting).
 			HOST_PARENT_PID: String(process.pid),

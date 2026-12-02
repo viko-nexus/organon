@@ -8,7 +8,6 @@ import {
 	SelectValue,
 } from "@organon/ui/select";
 import { toast } from "@organon/ui/sonner";
-import { track } from "renderer/lib/analytics";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
@@ -76,11 +75,6 @@ export function LanguageSection() {
 			<Select
 				value={language ?? AUTO}
 				onValueChange={(value) => {
-					track("language_changed", {
-						from: language ?? AUTO,
-						to: value,
-						surface: "settings",
-					});
 					setLanguage.mutate({ language: value === AUTO ? null : value });
 				}}
 			>

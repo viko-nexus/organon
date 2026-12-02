@@ -28,7 +28,6 @@ import {
 	findLinkedAgent,
 	getAgentCommandText,
 } from "renderer/lib/agent-launch-command";
-import { posthog } from "renderer/lib/posthog";
 import { resolveV2PresetIcon } from "renderer/lib/preset-icon";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import type { V2TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
@@ -244,17 +243,12 @@ export function V2PresetsBar({
 	const handleToggleBuiltinVisibility = useCallback(
 		(presetId: string, nextVisible: boolean) => {
 			setBuiltinPresetHidden(presetId, !nextVisible);
-			posthog.capture(
-				nextVisible ? "builtin_preset_unhidden" : "builtin_preset_hidden",
-				{ presetId },
-			);
 		},
 		[setBuiltinPresetHidden],
 	);
 
 	const handleExecuteBuiltinPreset = useCallback(
 		(preset: V2TerminalPresetRow) => {
-			posthog.capture("builtin_preset_launched", { presetId: preset.id });
 			void executePreset(preset);
 		},
 		[executePreset],
