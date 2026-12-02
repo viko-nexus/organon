@@ -1,1 +1,0 @@
-export { ScreenshotThumb } from "./ScreenshotThumb";

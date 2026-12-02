@@ -12,7 +12,6 @@ import { healthRouter } from "./health";
 import { hostRouter } from "./host";
 import { issuesRouter } from "./issues";
 import { linkPreviewRouter } from "./link-preview";
-import { mobileRouter } from "./mobile";
 import { notificationsRouter } from "./notifications";
 import { pageWatchRouter } from "./page-watch";
 import { panesRouter } from "./panes";
@@ -50,7 +49,6 @@ export const appRouter = router({
 	github: githubRouter,
 	issues: issuesRouter,
 	linkPreview: linkPreviewRouter,
-	mobile: mobileRouter,
 	notifications: notificationsRouter,
 	pullRequests: pullRequestsRouter,
 	project: projectRouter,

@@ -2,11 +2,11 @@ import { describe, expect, test } from "bun:test";
 import { createRightPane, getRightPaneOptions } from "./paneOptions";
 
 describe("getRightPaneOptions", () => {
-	test("offers desktop only on a sandbox and mobile only with its flag", () => {
-		const kinds = (sandbox: boolean, mobilePane: boolean) =>
-			getRightPaneOptions({ sandbox, mobilePane }).map((option) => option.kind);
+	test("offers desktop only on a sandbox", () => {
+		const kinds = (sandbox: boolean) =>
+			getRightPaneOptions({ sandbox }).map((option) => option.kind);
 
-		expect(kinds(true, true)).toEqual([
+		expect(kinds(true)).toEqual([
 			"terminal",
 			"browser",
 			"incognito-browser",
@@ -14,10 +14,8 @@ describe("getRightPaneOptions", () => {
 			"files",
 			"pages-list",
 			"desktop",
-			"mobile",
 		]);
-		expect(kinds(false, true)).not.toContain("desktop");
-		expect(kinds(true, false)).not.toContain("mobile");
+		expect(kinds(false)).not.toContain("desktop");
 	});
 });
 
@@ -27,8 +25,8 @@ describe("createRightPane", () => {
 			mintTerminalId: () => "terminal-1",
 			browserUrl: "https://example.com",
 		};
-		const panes = getRightPaneOptions({ sandbox: true, mobilePane: true }).map(
-			(option) => createRightPane(option.kind, deps),
+		const panes = getRightPaneOptions({ sandbox: true }).map((option) =>
+			createRightPane(option.kind, deps),
 		);
 
 		expect(panes.map((pane) => pane.kind)).toEqual([
@@ -39,7 +37,6 @@ describe("createRightPane", () => {
 			"files",
 			"pages-list",
 			"desktop",
-			"mobile",
 		]);
 		expect(panes.find((pane) => pane.kind === "browser")?.data).toEqual({
 			url: "https://example.com",

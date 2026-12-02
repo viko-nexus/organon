@@ -18,7 +18,6 @@ import {
 import {
 	type BrowserPaneData,
 	type DesktopPaneData,
-	type MobilePaneData,
 	NEW_TAB_PANE_KIND,
 	type PaneTarget,
 	type PaneViewerData,
@@ -40,7 +39,6 @@ export function useWorkspaceHotkeys({
 	launcher,
 	getCloseTarget,
 	isSandbox,
-	isMobilePaneEnabled,
 }: {
 	store: StoreApi<WorkspaceStore<PaneViewerData>>;
 	viewer: PaneTarget;
@@ -51,7 +49,6 @@ export function useWorkspaceHotkeys({
 	paneRegistry: PaneRegistry<PaneViewerData>;
 	launcher: TerminalLauncher;
 	isSandbox: boolean;
-	isMobilePaneEnabled: boolean;
 	getCloseTarget: () => {
 		store: StoreApi<WorkspaceStore<PaneViewerData>>;
 		onBeforeCloseTab?: WorkspaceProps<PaneViewerData>["onBeforeCloseTab"];
@@ -278,16 +275,6 @@ export function useWorkspaceHotkeys({
 				data: { kind: "desktop" } as DesktopPaneData,
 			}),
 		{ enabled: isSandbox },
-	);
-
-	useHotkey(
-		"SPLIT_WITH_MOBILE",
-		() =>
-			splitWithViewerPane({
-				kind: "mobile",
-				data: { kind: "mobile" } as MobilePaneData,
-			}),
-		{ enabled: isMobilePaneEnabled },
 	);
 
 	useHotkey("SPLIT_WITH_BROWSER", () =>

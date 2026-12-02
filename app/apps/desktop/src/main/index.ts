@@ -81,7 +81,6 @@ import { requestLocalNetworkAccess } from "./lib/local-network-permission";
 import { initMail } from "./lib/mail";
 import { menuEmitter } from "./lib/menu-events";
 import { initMessagesSessions, watchMessagesReturns } from "./lib/messages";
-import { allowRendererToReachDeviceHub } from "./lib/mobile-hub-origin";
 import { initNineRouter } from "./lib/nine-router";
 import {
 	adoptDesktopInstalls,
@@ -656,7 +655,6 @@ if (!gotTheLock) {
 			console.error("[main] Failed to copy browser pane cookies:", error);
 		}
 		downloadManager.start();
-		allowRendererToReachDeviceHub(APP_PARTITION);
 
 		await startLocalApi({
 			homeDir: ORGANON_HOME_DIR,
