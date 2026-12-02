@@ -313,13 +313,7 @@ works for the cloud from CLI builds that include #9638. A box gets it only
 from the next sandbox release, which builds the box's CLI from the checkout
 it runs on; boxes released before that still refuse `--tag`.
 
-**pdev signs in to its router with the box's credential.** On a laptop pdev
-gets a token from `organon auth mcp-headers`, which a box refuses because it
-holds no token. The firewall adds the same `x-organon-sandbox-credential` to
-requests for `router.superset.sh`, and the router passes it to `user.me` and
-`user.myOrganization`, so pdev runs as the workspace's creator in the box's
-organization. The box sets `PDEV_TOKEN` to the placeholder only so pdev skips
-the CLI; the router ignores a key without the `pdev_` prefix.
+**pdev** (upstream's own agent) was removed from Organon in #199, with its router credential.
 
 The same credential also names the box itself, which is what host-service's
 own calls about its workspace need: an automation's workspace has no creator,
@@ -392,15 +386,8 @@ delay.
 
 **Cloud agent registration cannot depend on the first launch.** The creation picker knows which
 CLIs the image installs, but the chat picker reads the sandbox's persisted agent configurations.
-Flag-gated pdev was excluded from default configurations and only added when it was the initial
-launch agent, so Claude-created and idle boxes hid it. The cloud launch gate also allowed only
-Claude to chat, sending pdev to a terminal even when ACP chat was enabled. **Fixed:** every boot
-ensures configurations for all installed cloud agents and seeds pdev folder trust, including on
-existing boxes. Both new-workspace and pinned-automation dispatch allow pdev chat through the
-existing `acp-chat` flag; clients still apply `pdev-agent` visibility. Registration and trust repair
-require a published host-service/sandbox bundle, an updated environment bundle pin, and a box
-restart. Trust repair is best-effort: a failed pdev trust write must not prevent host-service from
-starting. This does not remove unrelated
+Every boot ensures configurations for all installed cloud agents (pdev, once among them, was
+removed in #199). This does not remove unrelated
 default agent configurations or make their CLIs available in the image.
 
 **Agent CLIs are pre-configured in the image.** A first run otherwise opens a
