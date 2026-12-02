@@ -1711,3 +1711,14 @@ A new workspace now starts on Local, the project's own folder; a git worktree un
   [phase 14](../plan/phase-14-owner-review-2026-12-01.md#worktree-audit-item-1); none is deleted
   without the owner's yes.
 - The owner agreed on 2026-12-01 ("setuju").
+
+## D-84 · 2026-12-02 · A Providers page for accounts and the provider switch
+
+Settings gets a Providers page: the provider switch at a usage limit (item 6) and the account
+controls of each provider. The Usage page keeps the usage only and links to Providers.
+
+- Why: the owner looked for the switch with the providers, not in General, and chose a page of its
+  own over a card on the Usage page (asked 2026-12-02), so the Usage page reads as usage only.
+- Both pages show the same provider sections; Usage without the controls.
+- Details: [phase 14](../plan/phase-14-owner-review-2026-12-01.md#follow-up-presets-bar-providers-page-mail-sign-in-2026-12-02).
+- The owner agreed on 2026-12-02 ("setuju").
