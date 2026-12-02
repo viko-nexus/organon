@@ -1,0 +1,9 @@
+{"path": "workspaceCreation.getPullRequestRowDetails", "input": {"json": {"projects": [{"projectId": "${P54}07", "prNumbers": [7, 8, 9, 5, 7, 4]}]}}}
+{"path": "workspaceCreation.getPullRequestRowDetails", "input": {"json": {"projects": [{"projectId": "${P54}10", "prNumbers": [1]}, {"projectId": "${P54}07", "prNumbers": [5]}]}}}
+{"path": "workspaceCreation.getPullRequestRowDetails", "input": {"json": {"projects": [{"projectId": "${P54}08", "prNumbers": [1]}]}}}
+{"path": "workspaceCreation.getPullRequestRowDetails", "input": {"json": {"projects": [{"projectId": "${P54}09", "prNumbers": [1]}]}}}
+{"path": "workspaceCreation.getPullRequestRowDetails", "input": {"json": {"projects": [{"projectId": "no-such-project", "prNumbers": [1]}]}}}
+{"path": "workspaceCreation.getPullRequestRowDetails", "input": {"json": {"projects": [{"projectId": "no-such-project", "prNumbers": [1]}, {"projectId": "${P54}07", "prNumbers": [9]}]}}}
+{"path": "workspaceCreation.getPullRequestRowDetails", "input": {"json": {"projects": [{"projectId": "${P54}07", "prNumbers": []}]}}}
+{"path": "workspaceCreation.getPullRequestRowDetails", "input": {"json": {"projects": [{"projectId": "${P54}07", "prNumbers": [1.5]}]}}}
+{"path": "workspaceCreation.getPullRequestRowDetails", "input": {"json": {"projects": []}}}

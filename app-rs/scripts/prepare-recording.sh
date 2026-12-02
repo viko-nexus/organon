@@ -538,12 +538,12 @@ insert into workspace_pull_requests (workspace_id, pull_request_id, linked_at) v
   ('${P51}31', '${P51}21', 10);
 SQL
 # Wave 5-4b: repositories whose GitHub names pick what the gh stand-in answers for their
-# contributors (below). No workspaces, so no sweep of the original reaches them.
+# contributors and pull request rows (below). No workspaces, so no sweep of the original reaches them.
 G54="$S/g54"
 P54=54b00000-0000-4000-8000-0000000000
 rm -rf "$G54"; mkdir -p "$G54"
 i=0
-for r in people bots empty plain-text object deep; do
+for r in people bots empty plain-text object deep rows rows-paged rows-oddtime rows-none; do
   i=$((i + 1))
   git init -q "$G54/$r"
   git -C "$G54/$r" remote add origin "https://github.com/Fixture/$r.git"
@@ -571,6 +571,19 @@ case "$1 $2 $3 $4 $5 $6" in
     esac
     exit 0 ;;
 esac
+if [ "$1 $2 $3 $5 $7" = "api graphql -f -f -f" ]; then
+  # Pull request rows (getPullRequestRowDetails): one answer per repository, whatever numbers.
+  run='{"__typename":"CheckRun","name":"ci","status":"COMPLETED","conclusion":"FAILURE","detailsUrl":"https://ci.test/1","startedAt":"2026-01-01T00:00:00Z","completedAt":"2026-01-01T00:01:00Z"}'
+  case "$8 ${10:-}" in
+    "name=rows ") echo '{"data":{"repository":{"pr7":{"number":7,"additions":12,"deletions":3,"headRefName":"feat/seven","statusCheckRollup":{"contexts":{"pageInfo":{"hasNextPage":false,"endCursor":"c9"},"nodes":['"$run"',{"__typename":"StatusContext","context":"deploy","state":"PENDING","targetUrl":null,"createdAt":"2026-01-01T00:00:00Z"},null,{"__typename":"CheckRun","name":"ci","status":"COMPLETED","conclusion":"SUCCESS","detailsUrl":"https://ci.test/2","startedAt":"2026-01-02T00:00:00.5Z","completedAt":null},{"__typename":"CheckRun","name":"lint","status":"COMPLETED","conclusion":"CANCELLED"},{"__typename":"StatusContext","context":"old","state":"ERROR","createdAt":""}]}}},"pr8":null,"pr9":{"number":9,"statusCheckRollup":null},"pr5":{"number":5,"additions":0,"deletions":0,"headRefName":"main","statusCheckRollup":{"contexts":{"pageInfo":{"hasNextPage":false,"endCursor":null},"nodes":[{"__typename":"CheckRun","name":"skip","status":"COMPLETED","conclusion":"NEUTRAL"}]}}}}}}' ;;
+    "name=rows-paged ") echo '{"data":{"repository":{"pr1":{"number":1,"additions":1,"deletions":1,"headRefName":"p","statusCheckRollup":{"contexts":{"pageInfo":{"hasNextPage":true,"endCursor":"c1"},"nodes":['"$run"']}}}}}}' ;;
+    "name=rows-paged cursor1=c1") echo '{"data":{"repository":{"pr1":{"number":1,"additions":1,"deletions":1,"headRefName":"p","statusCheckRollup":{"contexts":{"pageInfo":{"hasNextPage":false,"endCursor":"c2"},"nodes":[{"__typename":"CheckRun","name":"ci","status":"IN_PROGRESS","startedAt":"2026-01-03T00:00:00Z"}]}}}}}}' ;;
+    "name=rows-oddtime ") echo '{"data":{"repository":{"pr1":{"number":1,"statusCheckRollup":{"contexts":{"pageInfo":{"hasNextPage":false,"endCursor":null},"nodes":[{"__typename":"CheckRun","name":"ci","status":"QUEUED","completedAt":"2026-02-30T00:00:00Z"},{"__typename":"CheckRun","name":"ci","status":"COMPLETED","conclusion":"SUCCESS","completedAt":"2026-03-01T00:00:00Z"}]}}}}}}' ;;
+    "name=rows-none ") echo '{"data":{"repository":null}}' ;;
+    *) echo "gh: not available in the recording" >&2; exit 1 ;;
+  esac
+  exit 0
+fi
 if [ "$1 $2" != "issue view" ]; then echo "gh: not available in the recording" >&2; exit 1; fi
 n=$3 repo=$5
 case "$n" in
