@@ -1,0 +1,20 @@
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}01", "query": "crash"}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}01", "projectIds": ["${P54}01", "${P54}02"], "query": "  crash  "}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "x", "projectIds": ["${P54}01", "no-such-project", "${P54}02"], "includeClosed": true, "page": 2, "limit": 10}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}02", "query": "many"}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}02", "query": "many", "page": 4, "limit": 25}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}01", "query": "#1"}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}01", "query": "12"}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}01", "query": "https://github.com/fixture/PEOPLE/issues/2#top"}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}01", "projectIds": ["${P54}01", "${P54}02"], "query": "https://github.com/other/repo/issues/2"}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}01", "projectIds": ["${P54}01", "${P54}02"], "query": "https://github.com/Fixture/bots/issues/6"}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}01", "projectIds": ["${P54}01", "${P54}02"], "query": "#6"}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}01", "query": "https://github.com/Fixture/people/pull/3"}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}01", "projectIds": ["${P54}01", "${P54}02", "${P54}03", "${P54}04", "${P54}05", "${P54}06", "${P54}07", "${P54}08", "${P54}09", "${P54}10", "${P54}01", "${P54}02"], "query": "label:bug"}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}01", "query": "café ü"}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}01", "limit": 2.5}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}01", "query": "unicode"}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "no-such-project", "query": "crash"}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "x", "projectIds": ["no-such-project"], "query": "crash"}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}01", "limit": 0}}}
+{"path": "workspaceCreation.searchGitHubIssues", "input": {"json": {"projectId": "${P54}01", "projectIds": []}}}

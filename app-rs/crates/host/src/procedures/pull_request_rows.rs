@@ -381,15 +381,16 @@ pub async fn get_pull_request_row_details(ctx: Ctx, call: Call) -> Answer {
         if path.is_empty() {
             return Answer::Original;
         }
-        let Ok(Some(repo)) = super::pull_requests::github_repo(&path, remote.as_deref()).await
+        let Ok(Some((repo, root))) =
+            super::pull_requests::github_repo_and_root(&path, remote.as_deref()).await
         else {
             return Answer::Original;
         };
-        resolved.push((project_id, numbers, repo, path));
+        resolved.push((project_id, numbers, repo, root));
     }
     let env = crate::git_env::tool_env().await;
     let mut all = Vec::new();
-    for (project_id, numbers, repo, path) in resolved {
+    for (project_id, numbers, repo, root) in resolved {
         let mut distinct: Vec<i64> = Vec::new();
         for n in &numbers {
             if !distinct.contains(n) {
@@ -402,9 +403,7 @@ pub async fn get_pull_request_row_details(ctx: Ctx, call: Call) -> Answer {
             format!("name={}", repo.name),
         );
         let args = ["api", "graphql", "-f", &query, "-f", &owner, "-f", &name];
-        // The original runs it in the repository's top folder; the project folder is in the
-        // same repository.
-        let Gh::Exited(out) = gh_in(&args, &env, Some(&path)).await else {
+        let Gh::Exited(out) = gh_in(&args, &env, Some(&root)).await else {
             return Answer::Original;
         };
         if !out.status.success()

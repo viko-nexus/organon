@@ -584,6 +584,18 @@ if [ "$1 $2 $3 $5 $7" = "api graphql -f -f -f" ]; then
   esac
   exit 0
 fi
+if [ "$1 $2 $3 $4 $5 $7 $9 ${11} ${13}" = "api -X GET search/issues -f -F -F -f -f" ]; then
+  # Issue search (searchGitHubIssues): by words in the query; anything else echoes what it got.
+  q=${6#q=}
+  one='"html_url":"https://github.com/Fixture/people/issues'
+  case "$q" in
+    *crash*) echo '{"total_count":4,"items":[{"number":1,"title":"Crash on start",'"$one"'/1","state":"OPEN","user":{"login":"ann"},"updated_at":"2026-01-01T00:00:00Z","repository_url":"https://api.github.com/repos/Fixture/people"},{"number":2,"title":"Fix crash","html_url":"https://github.com/Fixture/people/pull/2","state":"open","pull_request":{"url":"x"},"updated_at":"2026-01-09T00:00:00Z","repository_url":"https://api.github.com/repos/Fixture/people"},{"number":5,"title":"Bot crash","html_url":"https://github.com/Fixture/bots/issues/5","state":"closed","user":null,"pull_request":null,"updated_at":"2026-01-03T00:00:00Z","repository_url":"https://api.github.com/repos/fixture/BOTS/"},{"number":7,"title":"No time","html_url":"https://github.com/Fixture/bots/issues/7","state":"open","repository_url":"https://api.github.com/repos/Fixture/bots"}]}' ;;
+    *many*) echo '{"total_count":100,"items":[]}' ;;
+    *unicode*) echo '{"total_count":1,"items":[{"number":9,"title":"x","html_url":"u","state":"open","updated_at":"2026-01-0Ü"}]}' ;;
+    *) printf '{"total_count":1,"items":[{"number":3,"title":"%s | %s | %s | %s",%s/3","state":"open","repository_url":"https://api.github.com/repos/Fixture/people"}]}\n' "$q" "$8" "${10}" "$(pwd)" "$one" ;;
+  esac
+  exit 0
+fi
 if [ "$1 $2" != "issue view" ]; then echo "gh: not available in the recording" >&2; exit 1; fi
 n=$3 repo=$5
 case "$n" in
@@ -596,6 +608,7 @@ case "$n" in
   7) ;;
   8) exit 2 ;;
   9) printf '%s\n' '{"number":9,"title":"Ünïcode ✓ é","body":"line one\nline two 🚀","url":"u","state":"Open","author":{"login":"ghost"},"updatedAt":"2026-01-03T00:00:00Z"}' ;;
+  12) echo "{\"number\":12,\"title\":\"A pull request\",\"url\":\"https://github.com/$repo/pull/12\",\"state\":\"OPEN\"}" ;;
   10) echo "warning: a newer gh is out" >&2; echo '{"number":10,"title":"Ten","url":"u","state":"MERGED"}' ;;
   *) echo "issue $n not found" >&2; exit 1 ;;
 esac
