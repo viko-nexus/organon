@@ -1,11 +1,9 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui as useTranslation } from "@lingui/react";
-import {
-	type DraftTrigger,
-	enabledTriggerKinds,
-	type TriggerProblem,
+import type {
+	DraftTrigger,
+	TriggerProblem,
 } from "@organon/shared/automation-triggers";
-import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { Button } from "@organon/ui/button";
 import {
 	DropdownMenu,
@@ -21,7 +19,6 @@ import { LuPlus } from "react-icons/lu";
 import { ConnectConnectorDialog } from "renderer/components/ConnectorSection";
 import { useCurrentPlan } from "renderer/hooks/useCurrentPlan";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
-import { useFeatureFlagPayload } from "renderer/lib/feature-flags";
 import { connectorFor, providerFor, TRIGGER_PROVIDERS } from "../providers";
 import type { OptionGroupState, ProviderOptions } from "../providers/types";
 import { useProviderConnections } from "../providers/useProviderConnections";
@@ -108,24 +105,14 @@ export function TriggersEditor({
 		[drafts, options, plan],
 	);
 
-	const enabledKinds = useFeatureFlagPayload(
-		FEATURE_FLAGS.AUTOMATION_EVENT_TRIGGERS,
-	);
-	const providers = useMemo(() => {
-		const kinds = enabledTriggerKinds(enabledKinds);
-		return TRIGGER_PROVIDERS.filter(
-			(provider) => provider.kind === "schedule" || kinds.has(provider.kind),
-		);
-	}, [enabledKinds]);
-
 	const [query, setQuery] = useState("");
 	// Locked providers stay in the menu but can't be added, so aren't indexed.
 	const leaves = useMemo(
 		() =>
 			flattenTriggerMenu(
-				providers.filter((provider) => !lockedTierFor(provider, plan)),
+				TRIGGER_PROVIDERS.filter((provider) => !lockedTierFor(provider, plan)),
 			),
-		[providers, plan],
+		[plan],
 	);
 	const results = query
 		? leaves.filter((leaf) => matchesQuery(leaf, query))
@@ -229,7 +216,7 @@ export function TriggersEditor({
 							</>
 						) : (
 							<TriggerMenuItems
-								providers={providers}
+								providers={TRIGGER_PROVIDERS}
 								onPick={add}
 								lockedLabel={(provider) => lockedTierFor(provider, plan)}
 							/>

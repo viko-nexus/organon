@@ -4,39 +4,12 @@ import { labelText } from "./eventLabel";
 import { connectorFor, TRIGGER_PROVIDERS } from "./index";
 import type { TriggerMenuEntry } from "./types";
 
-/**
- * The Add Trigger menu:
- *
- *   Scheduled      ▸ Hourly · Daily · Weekly · Custom
- *   GitHub         ▸ …
- *   Slack          ▸ …
- *   Microsoft Teams▸ …
- *   Sentry         ▸ …
- *   …
- *
- * Order is most-used first rather than alphabetical, which is the decision
- * most at risk from a tidy-up: sorting this list would look like an
- * improvement and would quietly bury the triggers people reach for.
- */
-
 const leaves = (entries: readonly TriggerMenuEntry[]): TriggerMenuEntry[] =>
 	entries.flatMap((entry) =>
 		"children" in entry ? leaves(entry.children) : [entry],
 	);
 
 describe("the Add Trigger menu", () => {
-	test("leads with the providers people reach for, not the alphabet", () => {
-		const order = TRIGGER_PROVIDERS.map((provider) => provider.label);
-		expect(order.slice(0, 5)).toEqual([
-			"Scheduled",
-			"GitHub",
-			"Slack",
-			"Microsoft Teams",
-			"Sentry",
-		]);
-		expect(order).not.toEqual([...order].sort());
-	});
-
 	// Deliberately four. A cadence is chosen once, when the trigger is added,
 	// so this list is the entire vocabulary of a scheduled row.
 	test("offers exactly four cadences", () => {

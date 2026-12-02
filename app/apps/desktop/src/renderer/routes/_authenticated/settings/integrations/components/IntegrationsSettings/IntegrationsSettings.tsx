@@ -1,5 +1,4 @@
 import { Trans } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@organon/shared/constants";
 import {
 	type IntegrationProvider,
 	offeredIntegrations,
@@ -7,7 +6,7 @@ import {
 import { Badge } from "@organon/ui/badge";
 import { Button } from "@organon/ui/button";
 import { Skeleton } from "@organon/ui/skeleton";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BsMicrosoftTeams } from "react-icons/bs";
 import { FaGithub, FaGoogle, FaSlack } from "react-icons/fa";
 import { HiOutlineArrowTopRightOnSquare } from "react-icons/hi2";
@@ -21,7 +20,6 @@ import { env } from "renderer/env.renderer";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
-import { useFeatureFlagPayload } from "renderer/lib/feature-flags";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
 import {
@@ -74,13 +72,7 @@ export function IntegrationsSettings({
 	const searchQuery = useSettingsSearchQuery();
 	const { gateFeature, hasAccess, isReady: planReady } = usePaywall();
 
-	const enabledTriggerKinds = useFeatureFlagPayload(
-		FEATURE_FLAGS.AUTOMATION_EVENT_TRIGGERS,
-	);
-	const offered = useMemo(
-		() => offeredIntegrations(enabledTriggerKinds),
-		[enabledTriggerKinds],
-	);
+	const offered = offeredIntegrations();
 
 	const { data: integrations, isPending: isIntegrationsPending } =
 		cloudTrpc.integration.list.useQuery(
