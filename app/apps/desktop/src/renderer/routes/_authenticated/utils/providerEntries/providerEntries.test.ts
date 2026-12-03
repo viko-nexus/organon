@@ -116,6 +116,18 @@ describe("providerEntries", () => {
 		expect(entries[2]?.launch?.model).toBe("mimo");
 	});
 
+	it("selects the remaining valid login rather than a signed-out default", () => {
+		const [entry] = providerEntries({
+			order: ["claude"],
+			accounts: [
+				{ ...login(null, "old@x.test"), status: "signed_out" },
+				login("/team", "team@x.test"),
+			],
+			configs: CONFIGS,
+		});
+		expect(entry?.launch?.account).toBe("claude:/team");
+	});
+
 	it("passes the upstream model even when only one 9Router upstream is readable", () => {
 		const [entry] = providerEntries({
 			order: ["9router"],
