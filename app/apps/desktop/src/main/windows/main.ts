@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { msg } from "@lingui/core/macro";
 import { i18n } from "@organon/i18n";
+import { appendFeatureEvent } from "@organon/shared/feature-events";
 import type { BrowserWindow } from "electron";
 import { app, dialog, nativeTheme } from "electron";
 import log from "electron-log/main";
@@ -9,6 +10,7 @@ import { createWindow } from "lib/electron-app/factories/windows/create";
 import { createTrpcContext } from "lib/trpc/context";
 import { createAppRouter } from "lib/trpc/routers";
 import { getProductDisplayName } from "main/lib/app-display-name";
+import { ORGANON_HOME_DIR } from "main/lib/app-environment";
 import { resolveDevWorkspaceName } from "main/lib/dev-workspace-name";
 import { getIconPath } from "main/lib/dock-icon";
 import { isExpectedRendererExit } from "main/lib/renderer-exit";
@@ -377,6 +379,9 @@ export async function createPlatformWindow({
 			log.warn("[main-window] Renderer stopped answering messages from main", {
 				url: window.webContents.getURL(),
 			});
+			appendFeatureEvent(ORGANON_HOME_DIR, "window_ipc_dead", {
+				route: window.webContents.getURL().split("#")[1] ?? null,
+			});
 			void dialog
 				.showMessageBox(window, {
 					type: "warning",
@@ -394,6 +399,9 @@ export async function createPlatformWindow({
 					cancelId: 1,
 				})
 				.then(({ response }) => {
+					appendFeatureEvent(ORGANON_HOME_DIR, "window_ipc_dead_action", {
+						action: response === 0 ? "reload" : "not_now",
+					});
 					if (response === 0 && !window.isDestroyed()) window.reload();
 				});
 		},

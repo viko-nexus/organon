@@ -1,3 +1,5 @@
+import { appendFeatureEvent } from "@organon/shared/feature-events";
+
 const MINUTE_MS = 60 * 1000;
 
 /**
@@ -14,6 +16,11 @@ export function scheduleUnwatchedAgentStop(
 				if (stopped.length > 0) {
 					console.log(
 						`[chat-v3] stopped ${stopped.length} unwatched chat agent(s)`,
+					);
+					appendFeatureEvent(
+						process.env.ORGANON_HOME_DIR,
+						"chat_agents_stopped_idle",
+						{ count: stopped.length },
 					);
 				}
 			})
