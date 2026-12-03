@@ -97,8 +97,8 @@ export async function resolveHostTarget(
 
 	if (targetHostId.toLowerCase() === CLOUD_HOST_ID) {
 		throw new CLIError(
-			"`--host cloud` is not one host: each cloud workspace runs its own",
-			"Name the workspace: `organon snapshot --host cloud --workspace <id>`, or a workspace command such as `organon sessions list --workspace <id>`",
+			"Organon has no cloud workspaces",
+			"Pass --local, or --host <id> for another machine",
 		);
 	}
 

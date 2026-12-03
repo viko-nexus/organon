@@ -50,10 +50,8 @@ pub struct Ctx {
     /// The original host-service's version, read from it; `None` until known.
     original_version: Arc<RwLock<Option<String>>>,
     pub install_source: String,
-    /// A relay or sandbox host registers with the cloud; the original keeps that state.
+    /// A relay host registers with the cloud; the original keeps that state.
     pub registers_with_cloud: bool,
-    /// `ORGANON_HOST_RUN_MODE=sandbox`: the project config resolves for the cloud there.
-    pub sandbox: bool,
     pub organization_id: Option<String>,
     /// The host database, read-only here: the original still writes it.
     pub db_path: Option<PathBuf>,
@@ -88,9 +86,7 @@ impl Ctx {
         Self {
             original_version: Arc::default(),
             install_source,
-            sandbox: get("ORGANON_HOST_RUN_MODE").as_deref() == Some("sandbox"),
-            registers_with_cloud: get("RELAY_URL").is_some()
-                || get("ORGANON_HOST_RUN_MODE").as_deref() == Some("sandbox"),
+            registers_with_cloud: get("RELAY_URL").is_some(),
             organization_id: get("ORGANIZATION_ID"),
             db_path: get("HOST_DB_PATH").map(PathBuf::from),
             host_client_id: get("HOST_CLIENT_ID"),
@@ -1022,7 +1018,7 @@ pub(crate) async fn write_db<T: Send + 'static>(
     .flatten()
 }
 
-/// `health.check` (health.ts): on a laptop host there is no cloud registration and no sandbox boot.
+/// `health.check` (health.ts): on a laptop host there is no cloud registration.
 /// The version is the original's, which the desktop compares with the one it installed.
 fn health_check(ctx: &Ctx) -> Output {
     Output::json(json!({
@@ -1032,9 +1028,7 @@ fn health_check(ctx: &Ctx) -> Output {
         "installSource": ctx.install_source,
         "cloudRegistered": false,
         "registrationError": null,
-        "sandboxBoot": null,
     }))
-    .with_undefined("sandboxBoot")
 }
 
 #[cfg(test)]
@@ -1075,14 +1069,9 @@ mod tests {
 
     #[test]
     fn health_check_stays_with_the_original_when_it_registers_with_the_cloud() {
-        for pairs in [
-            &[("RELAY_URL", "https://relay")][..],
-            &[("ORGANON_HOST_RUN_MODE", "sandbox")],
-        ] {
-            let ctx = ctx(pairs);
-            ctx.set_original_version("2.0.9".into());
-            assert!(lookup("health.check", &ctx).is_none());
-        }
+        let ctx = ctx(&[("RELAY_URL", "https://relay")]);
+        ctx.set_original_version("2.0.9".into());
+        assert!(lookup("health.check", &ctx).is_none());
     }
 
     #[test]

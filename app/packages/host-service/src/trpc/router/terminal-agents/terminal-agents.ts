@@ -7,7 +7,6 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import type { HostDb } from "../../../db";
 import type { EventBus } from "../../../events";
-import { reconcileMissingTerminalSessions } from "../../../terminal/reaper/reaper";
 import {
 	createTerminalSessionInternal,
 	disposeSessionAndWait,
@@ -26,7 +25,6 @@ import {
 	findResumeCandidateBinding,
 	findResumedSuccessorTerminalId,
 	getTerminalAgentBinding,
-	listResumeCandidateBindings,
 	markResumeCandidateResumedInto,
 	seedEndedTerminalAgentBinding,
 	unclaimResumeCandidateBinding,
@@ -75,13 +73,6 @@ export interface ResumeSessionDeps {
 }
 
 const resumeInflight = new Map<string, Promise<ResumeResult>>();
-/** A box holds a handful of agents; a runaway list is a bug, not a workload. */
-const MAX_BOOT_RESUMES = 8;
-/**
- * An agent the person let die last week must not come back because its box
- * was reopened; one that died with the box was ended by the sweep moments ago.
- */
-const RESUMABLE_WINDOW_MS = 5 * 60_000;
 
 /**
  * Whether the harness behind `binding` still holds its conversation, read
@@ -243,42 +234,6 @@ export function resumeSessionDepsFor(
 		hasSession: (binding) => bindingHasHarnessSession(ctx.db, binding),
 		eventBus: ctx.eventBus,
 	};
-}
-
-/**
- * Resume every agent whose terminal died without its own SessionEnd. Called
- * from startup, so it must run after `sweepDefunct` has marked those bindings
- * ended. Sandbox-only and capped: on a laptop the same sweep spans every
- * worktree that machine has ever had.
- */
-export async function resumeCrashedAgentSessions(
-	deps: ResumeSessionDeps,
-	limit = MAX_BOOT_RESUMES,
-): Promise<{ resumedTerminalIds: string[] }> {
-	// This runs only after a sandbox machine resumes: its previous PTYs are
-	// gone, so bindings can be reconciled without a daemon observation.
-	reconcileMissingTerminalSessions(deps.db, [], new Map());
-
-	const resumedTerminalIds: string[] = [];
-	const since = Date.now() - RESUMABLE_WINDOW_MS;
-	const candidates = listResumeCandidateBindings(deps.db)
-		.filter((binding) => (binding.endedAt ?? 0) >= since)
-		.slice(0, limit);
-	for (const binding of candidates) {
-		try {
-			const result = await resumeTerminalAgentSession(deps, {
-				workspaceId: binding.workspaceId,
-				terminalId: binding.terminalId,
-			});
-			if (result.resumed) resumedTerminalIds.push(result.terminalId);
-		} catch (error) {
-			console.warn("[terminal-agents] boot resume failed", {
-				terminalId: binding.terminalId,
-				error,
-			});
-		}
-	}
-	return { resumedTerminalIds };
 }
 
 /**

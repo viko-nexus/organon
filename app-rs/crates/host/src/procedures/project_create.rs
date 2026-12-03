@@ -429,9 +429,6 @@ fn create_input(input: &Map<String, Value>) -> Option<(String, Mode)> {
 }
 
 pub async fn create(ctx: Ctx, call: Call, caller: Caller) -> Answer {
-    if ctx.sandbox {
-        return Answer::Original;
-    }
     let Some(bridge) = ctx.bridge.clone() else {
         return Answer::Original;
     };
@@ -589,9 +586,6 @@ fn branch_messages(ids: &[String]) -> Vec<Message> {
 }
 
 pub async fn initialize_git(ctx: Ctx, call: Call) -> Answer {
-    if ctx.sandbox {
-        return Answer::Original;
-    }
     let Some(bridge) = ctx.bridge.clone() else {
         return Answer::Original;
     };
@@ -951,7 +945,7 @@ pub(super) mod tests {
     }
 
     #[tokio::test]
-    async fn without_the_bridge_or_in_a_sandbox_the_original_creates() {
+    async fn without_the_bridge_the_original_creates() {
         let call = Call {
             path: "project.create".into(),
             input: Some(
@@ -960,12 +954,7 @@ pub(super) mod tests {
         };
         let ctx = super::super::tests::ctx(&[]);
         assert!(matches!(
-            create(ctx, call.clone(), Caller::default()).await,
-            Answer::Original
-        ));
-        let sandbox = super::super::tests::ctx(&[("ORGANON_HOST_RUN_MODE", "sandbox")]);
-        assert!(matches!(
-            create(sandbox, call, Caller::default()).await,
+            create(ctx, call, Caller::default()).await,
             Answer::Original
         ));
     }

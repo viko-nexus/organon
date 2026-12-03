@@ -19,7 +19,6 @@ import { portsRouter } from "./ports";
 import { projectRouter } from "./project";
 import { promptSuggestionsRouter } from "./prompt-suggestions";
 import { pullRequestsRouter } from "./pull-requests";
-import { sandboxRouter } from "./sandbox";
 import { sessionsRouter } from "./sessions";
 import { settingsRouter } from "./settings";
 import { systemRouter } from "./system";
@@ -55,7 +54,6 @@ export const appRouter = router({
 	pageWatch: pageWatchRouter,
 	panes: panesRouter,
 	ports: portsRouter,
-	sandbox: sandboxRouter,
 	settings: settingsRouter,
 	system: systemRouter,
 	terminal: terminalRouter,

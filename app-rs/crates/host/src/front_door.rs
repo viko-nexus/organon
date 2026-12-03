@@ -69,20 +69,8 @@ impl FrontDoor {
         })
     }
 
-    /// `["*"]` is host-service's sandbox setting: every origin.
-    fn any_origin(&self) -> bool {
-        self.allowed_origins.iter().any(|o| o == "*")
-    }
-
-    /// Hono's `cors()` as host-service configures it: a list of origins, or `*` in a sandbox.
+    /// Hono's `cors()` as host-service configures it: a list of origins.
     fn cors_headers(&self, request: &HeaderMap, response: &mut HeaderMap) {
-        if self.any_origin() {
-            response.insert(
-                header::ACCESS_CONTROL_ALLOW_ORIGIN,
-                HeaderValue::from_static("*"),
-            );
-            return;
-        }
         let origin = request
             .get(header::ORIGIN)
             .and_then(|v| v.to_str().ok())
@@ -435,11 +423,7 @@ async fn trpc_route(State(door): State<Arc<FrontDoor>>, request: Request) -> Res
     );
     response_headers.insert(
         header::VARY,
-        HeaderValue::from_static(if door.any_origin() {
-            "trpc-accept, accept"
-        } else {
-            "trpc-accept, accept, Origin"
-        }),
+        HeaderValue::from_static("trpc-accept, accept, Origin"),
     );
     door.cors_headers(&parts.headers, &mut response_headers);
     let stream = futures_util::stream::unfold((rx, reader), |(mut rx, reader)| async move {

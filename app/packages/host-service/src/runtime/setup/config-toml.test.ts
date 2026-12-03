@@ -29,13 +29,11 @@ beforeEach(() => {
 	for (const dir of [repoPath, worktreePath, appHomeDir]) {
 		mkdirSync(dir, { recursive: true });
 	}
-	delete process.env.ORGANON_HOST_RUN_MODE;
 	delete process.env.IS_SANDBOX;
 });
 
 afterEach(() => {
 	rmSync(root, { recursive: true, force: true });
-	delete process.env.ORGANON_HOST_RUN_MODE;
 	delete process.env.IS_SANDBOX;
 });
 
@@ -110,19 +108,6 @@ describe("loadProjectConfig with config.toml", () => {
 		});
 	});
 
-	it("the cloud reads the cloud tables, without the personal file", () => {
-		process.env.ORGANON_HOST_RUN_MODE = "sandbox";
-		write(
-			repoPath,
-			"config.toml",
-			'[setup]\nrun = "local-setup"\n[setup.cloud]\nrun = "cloud-setup"\n',
-		);
-		write(repoPath, "config.local.toml", '[setup]\nrun = "personal"\n');
-		expect(resolved({ repoPath, projectId }).setup.commands).toEqual([
-			"cloud-setup",
-		]);
-	});
-
 	it("a local app launched from a sandbox terminal still resolves as local", () => {
 		process.env.IS_SANDBOX = "1";
 		write(
@@ -143,21 +128,6 @@ describe("loadProjectConfig with config.toml", () => {
 		const command = invalidConfigCommand(config);
 		expect(command).toContain("defualt");
 		expect(command.endsWith("&& false")).toBe(true);
-	});
-});
-
-describe("loadProjectConfig with v1 in the cloud", () => {
-	it("keeps v1's cloud behavior: only start runs, and no teardown", () => {
-		process.env.ORGANON_HOST_RUN_MODE = "sandbox";
-		write(
-			repoPath,
-			"config.json",
-			JSON.stringify({ setup: ["local"], teardown: ["down"], run: ["dev"] }),
-		);
-		const config = resolved({ repoPath, projectId });
-		expect(config.setup.commands).toEqual([]);
-		expect(config.archive.commands).toEqual([]);
-		expect(getDefaultTerminal(config)).toBeNull();
 	});
 });
 

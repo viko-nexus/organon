@@ -7,18 +7,12 @@ import {
 	ORGANON_RELAYED_HEADER,
 	ORGANON_USER_ID_HEADER,
 } from "@organon/shared/host-routing";
-import { SANDBOX_PORTS } from "@organon/shared/sandbox/contract";
-
-/** One frame of a 1920x1200 display is ~9 MB; this is a stalled reader, not a burst. */
-const MAX_DISPLAY_BUFFER_BYTES = 32 * 1024 * 1024;
-const MAX_DISPLAY_PENDING = 64;
-
 import { TRPCError } from "@trpc/server";
 import type { MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { createApiClient } from "./api";
-import { createChatSync, syncWhenEnabled } from "./chat-sync";
+import { createChatSync } from "./chat-sync";
 import {
 	createChatAgentBridge,
 	createChatV3Mount,
@@ -46,13 +40,6 @@ import type { GitCredentialProvider } from "./runtime/git";
 import { createGitEnvResolver, createGitFactory } from "./runtime/git";
 import { runProjectBackfill } from "./runtime/project-backfill";
 import { PullRequestRuntimeManager } from "./runtime/pull-requests";
-import { waitForSandboxManagedEnv } from "./runtime/sandbox-managed-env";
-import {
-	launchSandboxAgentOnce,
-	readSandboxIdentity,
-	resumeSandboxStartHookRun,
-	runSandboxSelfSeed,
-} from "./runtime/sandbox-self-seed";
 import {
 	isAgentTerminalAlive,
 	registerWorkspaceTerminalRoute,
@@ -72,10 +59,6 @@ import {
 	sweepAttachmentStore,
 } from "./trpc/router/attachments/sweep";
 import { gitStatusStore } from "./trpc/router/git/utils/git-status-store";
-import {
-	resumeCrashedAgentSessions,
-	resumeSessionDepsFor,
-} from "./trpc/router/terminal-agents/terminal-agents";
 import { provisionSelectedAccounts } from "./trpc/router/usage/account-provisioning";
 import { shareClaudeContextForWorktrees } from "./trpc/router/workspace-creation/shared/share-claude-context";
 import {
@@ -100,12 +83,7 @@ export interface CreateAppOptions {
 		/** Test-only: where Octokit reaches GitHub's API; GitHub's own when unset. */
 		githubApiUrl?: string;
 		migrationsFolder: string;
-		/**
-		 * Origins the renderer may call from. A sandbox answers `*`: its URL
-		 * is reached directly from the desktop, whose origin differs per
-		 * install, and the bearer token — never a cookie — is what gates it,
-		 * so a wildcard grants no ambient authority.
-		 */
+		/** Origins the renderer may call from. */
 		allowedOrigins: string | string[];
 		/** Loopback surface for driving desktop browser panes; desktop-only. */
 		browserBridge?: BrowserBridgeConfig;
@@ -134,18 +112,7 @@ export interface CreateAppResult {
 	api: ApiClient;
 	db: HostDb;
 	eventBus: EventBus;
-	/**
-	 * In a sandbox, runs the agent the workspace was created with. Call once
-	 * the server is listening; a no-op everywhere else and on every boot after
-	 * the first.
-	 */
-	launchSandboxAgent: () => Promise<void>;
-	resumeCrashedAgents: () => Promise<void>;
 	recordUnfinishedChats: () => void;
-	readLinkedPullRequests: () => Promise<
-		{ repository: string; number: number; linkedAt: number }[]
-	>;
-	onPullRequestLinked: (listener: () => void) => () => void;
 	terminalAgentStore: TerminalAgentStore;
 	dispose: () => Promise<void>;
 }
@@ -157,11 +124,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		options.api ??
 		createApiClient(config.cloudApiUrl, providers.auth, config.organizationId);
 	const db = options.db ?? createDb(config.dbPath, config.migrationsFolder);
-	// A sandbox is provisioned for exactly one workspace, and the env says
-	// which. Seeding it here rather than from the API keeps the schema in one
-	// place and leaves provisioning with nothing to orchestrate.
-	const sandboxIdentity = readSandboxIdentity();
-	if (sandboxIdentity) runSandboxSelfSeed(db, sandboxIdentity);
 	const git = createGitFactory(providers.credentials);
 	const github =
 		options.github ??
@@ -372,12 +334,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			}),
 		onAppend: (envelope) => chatSync.noteAppend(envelope),
 	});
-	// A box whose owner has it keeps its chats in the cloud as they happen; a
-	// machine someone owns pushes a chat only when it moves.
-	const stopChatSync =
-		process.env.ORGANON_HOST_RUN_MODE === "sandbox"
-			? syncWhenEnabled({ chatSync, api })
-			: null;
 	try {
 		chatV3.resumeAfterUpdate();
 	} catch (error) {
@@ -396,12 +352,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 
 	// Startup sweeps run in the background so they don't block server
 	// startup.
-	//
-	// None of them run in a sandbox. Every one repairs state a long-lived
-	// machine accumulates — rows that predate a column, a delete a previous
-	// process crashed out of — and a sandbox is provisioned fresh with exactly
-	// one project and one workspace, seeded by us, that no earlier build ever
-	// touched. There is nothing to recover, so the sweeps can only invent.
 	const purgeContext = {
 		credentials: providers.credentials,
 		api,
@@ -414,26 +364,22 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			console.warn("[host-service] project purge failed:", err);
 			return 0;
 		});
-	const projectPurgeTimer =
-		process.env.ORGANON_HOST_RUN_MODE === "sandbox"
-			? null
-			: setInterval(() => void runProjectPurge(), PROJECT_PURGE_INTERVAL_MS);
-	projectPurgeTimer?.unref?.();
+	const projectPurgeTimer = setInterval(
+		() => void runProjectPurge(),
+		PROJECT_PURGE_INTERVAL_MS,
+	);
+	projectPurgeTimer.unref?.();
 	const runAttachmentSweep = () =>
 		sweepAttachmentStore().catch((err) => {
 			console.warn("[host-service] attachment sweep failed:", err);
 		});
-	const attachmentSweepTimer =
-		process.env.ORGANON_HOST_RUN_MODE === "sandbox"
-			? null
-			: setInterval(
-					() => void runAttachmentSweep(),
-					ATTACHMENT_SWEEP_INTERVAL_MS,
-				);
-	attachmentSweepTimer?.unref?.();
+	const attachmentSweepTimer = setInterval(
+		() => void runAttachmentSweep(),
+		ATTACHMENT_SWEEP_INTERVAL_MS,
+	);
+	attachmentSweepTimer.unref?.();
 
 	void (async () => {
-		if (process.env.ORGANON_HOST_RUN_MODE === "sandbox") return;
 		await seedClaudeRoles(claudeConfigDir()).catch((err) => {
 			console.warn("[host-service] role agent seed failed:", err);
 		});
@@ -485,56 +431,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	app.use("/events", wsAuth);
 	app.use("/chat-v3/*", wsAuth);
 	app.use("/browser/*", wsAuth);
-	app.use("/desktop/*", wsAuth);
 	app.use("/fwd", wsAuth);
-
-	// websockify listens on loopback with no credential of its own, so the
-	// check that admits a pane is this route's. Sandboxes only: on a laptop
-	// this would forward a caller's bytes to whatever holds port 6080.
-	app.get(
-		"/desktop/websockify",
-		async (c, next) => {
-			if (process.env.ORGANON_HOST_RUN_MODE !== "sandbox") {
-				return c.json({ error: "Not found" }, 404);
-			}
-			return next();
-		},
-		upgradeWebSocket(() => {
-			let upstream: WebSocket | null = null;
-			const pending: (string | ArrayBuffer)[] = [];
-			return {
-				onOpen: (_event, ws) => {
-					upstream = new WebSocket(
-						`ws://127.0.0.1:${SANDBOX_PORTS.desktop}/websockify`,
-						["binary"],
-					);
-					upstream.binaryType = "arraybuffer";
-					upstream.onopen = () => {
-						for (const message of pending.splice(0)) upstream?.send(message);
-					};
-					upstream.onmessage = (event) => {
-						// A pane that stopped reading (a laptop asleep, a stalled
-						// renderer) would otherwise grow this buffer without limit.
-						const raw = ws.raw as { bufferedAmount?: number } | undefined;
-						if ((raw?.bufferedAmount ?? 0) > MAX_DISPLAY_BUFFER_BYTES) {
-							ws.close(1013, "display backlog");
-							return;
-						}
-						ws.send(event.data as string | ArrayBuffer);
-					};
-					upstream.onclose = () => ws.close();
-					upstream.onerror = () => ws.close(1011, "display unreachable");
-				},
-				onMessage: (event) => {
-					const data = event.data as string | ArrayBuffer;
-					if (upstream?.readyState === WebSocket.OPEN) upstream.send(data);
-					else if (pending.length < MAX_DISPLAY_PENDING) pending.push(data);
-				},
-				onClose: () => upstream?.close(),
-				onError: () => upstream?.close(),
-			};
-		}),
-	);
 
 	registerEventBusRoute({ app, eventBus, upgradeWebSocket });
 	registerBrowserCdpRoute({
@@ -609,12 +506,11 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 
 	const ownsDb = options.db === undefined;
 	const dispose = async (): Promise<void> => {
-		stopChatSync?.();
 		stopChatRetention();
 		stopUnwatchedAgents();
 		agentJobs.stopAll();
-		if (projectPurgeTimer) clearInterval(projectPurgeTimer);
-		if (attachmentSweepTimer) clearInterval(attachmentSweepTimer);
+		clearInterval(projectPurgeTimer);
+		clearInterval(attachmentSweepTimer);
 		await disposeWorkspaceTitleJobs(db);
 		// Each step is best-effort and isolated: a throw in one cleanup must
 		// not skip the others, otherwise a flaky `.stop()` could leak the
@@ -668,60 +564,12 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		}
 	};
 
-	const launchSandboxAgent = async () => {
-		if (!sandboxIdentity?.launch) return;
-		await launchSandboxAgentOnce(
-			{
-				git,
-				credentials: providers.credentials,
-				github,
-				execGh,
-				api,
-				db,
-				runtime,
-				eventBus,
-				terminalAgentStore,
-				organizationId: config.organizationId,
-				isAuthenticated: true,
-				browserBridge: config.browserBridge,
-			} as HostServiceContext,
-			sandboxIdentity,
-		);
-	};
-
-	/** Same context the launcher above builds: a resume runs an agent. */
-	const resumeCrashedAgents = async () => {
-		await waitForSandboxManagedEnv();
-		const ctx = {
-			git,
-			credentials: providers.credentials,
-			github,
-			execGh,
-			api,
-			db,
-			runtime,
-			eventBus,
-			terminalAgentStore,
-			organizationId: config.organizationId,
-			isAuthenticated: true,
-			browserBridge: config.browserBridge,
-		} as HostServiceContext;
-		try {
-			await resumeCrashedAgentSessions(resumeSessionDepsFor(ctx));
-		} finally {
-			if (sandboxIdentity)
-				await resumeSandboxStartHookRun(ctx, sandboxIdentity);
-		}
-	};
-
 	return {
 		app,
 		injectWebSocket,
 		api,
 		db,
 		eventBus,
-		launchSandboxAgent,
-		resumeCrashedAgents,
 		recordUnfinishedChats: () => {
 			try {
 				chatV3.recordUnfinished();
@@ -732,9 +580,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 				);
 			}
 		},
-		readLinkedPullRequests: () => pullRequestRuntime.listLinkedPullRequests(),
-		onPullRequestLinked: (listener) =>
-			pullRequestRuntime.onPullRequestLinked(listener),
 		terminalAgentStore,
 		dispose,
 	};

@@ -387,14 +387,6 @@ fn load_project_config(
     Ok(Some(pc::resolve(&pc::from_v1_json(&v1.json()), None, env)))
 }
 
-fn environment(ctx: &Ctx) -> Environment {
-    if ctx.sandbox {
-        Environment::Cloud
-    } else {
-        Environment::Local
-    }
-}
-
 fn answer(v: Value) -> Answer {
     Answer::Value(Output::json(v))
 }
@@ -434,7 +426,7 @@ pub async fn get_workspace_run_definition(ctx: Ctx, call: Call) -> Answer {
         return Answer::Original;
     };
     let id = project_id(&call);
-    let env = environment(&ctx);
+    let env = Environment::Local;
     let found = tokio::task::spawn_blocking(move || {
         let resolved = load_project_config(&repo, &id, &app_home, env)?;
         let Some(terminal) = resolved.as_ref().and_then(pc::default_terminal) else {

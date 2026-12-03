@@ -1,22 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { closeSync, openSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import {
 	MAX_ATTACHMENTS,
 	MAX_INLINE_ATTACHMENT_BYTES,
 } from "@organon/shared/attachment-limits";
-import {
-	assignAttachmentFileName,
-	attachmentNameWithSuffix,
-	WORKSPACE_ATTACHMENTS_DIR,
-} from "@organon/shared/workspace-attachments";
-import { ensureWorkspaceAttachmentsDir } from "@organon/shared/workspace-attachments-dir";
 import { TRPCError } from "@trpc/server";
 import mimeTypes from "mime-types";
 import { z } from "zod";
 import { protectedProcedure, router } from "../../index";
-import { resolveWorktreePath } from "../git/utils/resolve-worktree";
 import { type CloudAttachment, downloadAttachment } from "./download";
 import {
 	type AttachmentMetadata,
@@ -47,49 +38,6 @@ const FALLBACK_MEDIA_TYPE = "application/octet-stream";
  */
 function mediaTypeOf(declared: string): string {
 	return mimeTypes.extension(declared) ? declared : FALLBACK_MEDIA_TYPE;
-}
-
-/**
- * Takes a free filename in the worktree's attachment directory, creating it
- * so nobody else can take the same one.
- *
- * `assignAttachmentFileName` only deduplicates within one batch — it cannot
- * see what earlier sends already wrote. The directory is long-lived and a
- * second photo named IMG_0006.jpg is ordinary, so the batch-local name is
- * only a starting point and the real directory decides.
- *
- * The claim is the exclusive create rather than a existence check: two sends
- * materializing at once would both find the same name free and the second
- * download would truncate the first's file. `wx` makes the loser see EEXIST
- * and move to the next suffix.
- */
-export function claimFileName({
-	attachment,
-	index,
-	used,
-	directory,
-}: {
-	attachment: CloudAttachment;
-	index: number;
-	used: Set<string>;
-	directory: string;
-}): string {
-	const base = assignAttachmentFileName({
-		rawName: attachment.name,
-		index,
-		used,
-	});
-	for (let attempt = 0; ; attempt++) {
-		const candidate = attachmentNameWithSuffix(base, attempt);
-		try {
-			closeSync(openSync(join(directory, candidate), "wx", 0o600));
-		} catch (error) {
-			if ((error as NodeJS.ErrnoException).code === "EEXIST") continue;
-			throw error;
-		}
-		used.add(candidate.toLowerCase());
-		return candidate;
-	}
 }
 
 /**
@@ -170,41 +118,6 @@ export const attachmentsRouter = router({
 		.mutation(({ ctx, input }) => importCloudAttachments(ctx, input.fileIds)),
 
 	/**
-	 * Writes cloud uploads into a workspace's worktree and returns the
-	 * worktree-relative paths an agent is handed. A live PTY only takes
-	 * bytes, so paths are how an attachment reaches the agent there.
-	 */
-	materializeIntoWorkspace: protectedProcedure
-		.input(
-			z.object({
-				workspaceId: z.string(),
-				fileIds: z.array(z.string().uuid()).min(1).max(MAX_ATTACHMENTS),
-			}),
-		)
-		.mutation(async ({ ctx, input }) => {
-			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
-			const directory = ensureWorkspaceAttachmentsDir(worktreePath);
-
-			const resolved = await ctx.api.attachment.resolve.mutate({
-				fileIds: input.fileIds,
-			});
-
-			const used = new Set<string>();
-			const paths: string[] = [];
-			for (const [index, attachment] of resolved.entries()) {
-				const fileName = claimFileName({
-					attachment,
-					index,
-					used,
-					directory,
-				});
-				await downloadAttachment(attachment, join(directory, fileName));
-				paths.push(`${WORKSPACE_ATTACHMENTS_DIR}/${fileName}`);
-			}
-			return { paths };
-		}),
-
-	/**
 	 * An attachment's bytes, so a client can show what was sent. Capped like
 	 * an upload: the bytes cross the relay as base64.
 	 */
@@ -255,8 +168,7 @@ export type AttachmentUploadResult = {
 
 /**
  * Pulls cloud uploads into this host's attachment store. Shared by the
- * procedure above and a sandbox's own first-boot launch, which has the file
- * ids in its environment and no client to call it.
+ * procedure above and chat-v3.
  */
 export async function importCloudAttachments(
 	ctx: {

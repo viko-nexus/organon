@@ -408,8 +408,7 @@ impl GitEnv {
     }
 
     /// `getToolEnvironment`: the login shell's snapshot, else this process's environment with
-    /// the macOS `PATH` repaired. A cloud sandbox's managed set is never pushed to a desktop
-    /// host, so there is nothing to lay over it.
+    /// the macOS `PATH` repaired.
     async fn tool_environment(&'static self) -> Env {
         let snapshot = self.snapshot.lock().ok().and_then(|s| s.clone());
         match snapshot {

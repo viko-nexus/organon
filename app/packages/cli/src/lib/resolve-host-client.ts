@@ -1,18 +1,9 @@
 import { CLIError } from "@organon/cli-framework";
 import { getHostId } from "@organon/shared/host-info";
-import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import type { CliContext } from "./command";
-import {
-	type HostServiceClient,
-	resolveCloudWorkspaceTarget,
-	resolveHostTarget,
-} from "./host-target";
+import { type HostServiceClient, resolveHostTarget } from "./host-target";
 
-/**
- * A client for `--host`, or for this machine's host when it is not given.
- * `--host cloud` takes the workspace's own host, since each cloud workspace
- * runs one.
- */
+/** A client for `--host`, or for this machine's host when it is not given. */
 export async function resolveHostClient(
 	ctx: CliContext,
 	options: { host?: string | null; workspace?: string | null },
@@ -20,14 +11,6 @@ export async function resolveHostClient(
 	const organizationId = ctx.config.organizationId;
 	if (!organizationId) {
 		throw new CLIError("No active organization", "Run: organon auth login");
-	}
-	if (options.host?.toLowerCase() === CLOUD_HOST_ID && options.workspace) {
-		const { target } = await resolveCloudWorkspaceTarget({
-			api: ctx.api,
-			organizationId,
-			workspaceId: options.workspace,
-		});
-		return target.client;
 	}
 	const target = await resolveHostTarget({
 		requestedHostId: options.host ?? getHostId(),

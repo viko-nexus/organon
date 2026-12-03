@@ -271,9 +271,8 @@ export function listOrdered(db: HostDbOrTx): HostAgentConfigRow[] {
 }
 
 /**
- * Exported for the sandbox boot: a freshly forked cloud workspace launches
- * an agent before any client has listed its agents, which is what normally
- * seeds the defaults.
+ * Exported for sessions: one can launch an agent before any client has
+ * listed its agents, which is what normally seeds the defaults.
  */
 export function seedDefaultsIfEmpty(db: HostDbOrTx): HostAgentConfigRow[] {
 	const existing = listOrdered(db);

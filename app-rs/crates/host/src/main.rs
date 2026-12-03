@@ -62,18 +62,14 @@ async fn serve() -> Result<()> {
     let upstream = env("ORGANON_NEXT_UPSTREAM").context("ORGANON_NEXT_UPSTREAM is required")?;
     let secret = env("HOST_SERVICE_SECRET").context("HOST_SERVICE_SECRET is required")?;
     let port: u16 = env("ORGANON_NEXT_HOST_PORT").map_or(Ok(0), |p| p.parse())?;
-    let origins = if env("ORGANON_HOST_RUN_MODE").as_deref() == Some("sandbox") {
-        vec!["*".to_owned()]
-    } else {
-        env("DESKTOP_VITE_PORT")
-            .map(|p| {
-                vec![
-                    format!("http://localhost:{p}"),
-                    format!("http://127.0.0.1:{p}"),
-                ]
-            })
-            .unwrap_or_default()
-    };
+    let origins = env("DESKTOP_VITE_PORT")
+        .map(|p| {
+            vec![
+                format!("http://localhost:{p}"),
+                format!("http://127.0.0.1:{p}"),
+            ]
+        })
+        .unwrap_or_default();
     let mut ctx = procedures::Ctx::from_env(env);
     // Node reads these as bytes; Rust's `env` skips one that is not UTF-8 and would pick
     // another folder for the path locks than the original.

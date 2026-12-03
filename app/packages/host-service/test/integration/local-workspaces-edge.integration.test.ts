@@ -12,14 +12,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
-import { projects, terminalSessions, workspaces } from "../../src/db/schema";
-import {
-	runSandboxSelfSeed,
-	sandboxRepositoryWorkspaceId,
-} from "../../src/runtime/sandbox-self-seed/sandbox-self-seed";
+import { terminalSessions, workspaces } from "../../src/db/schema";
 import { cloudFlows } from "../helpers/cloud-fakes";
 import { createTestHost } from "../helpers/createTestHost";
 import { createGitFixture } from "../helpers/git-fixture";
@@ -674,89 +669,5 @@ describe("local workspaces: migration 0035", () => {
 				.all() as Array<{ name: string }>
 		).map((r) => r.name);
 		expect(indexes).not.toContain("workspaces_one_main_per_project");
-	});
-});
-
-describe("local workspaces: sessions and sandbox seed", () => {
-	let dispose: (() => Promise<void>) | null = null;
-	afterEach(async () => {
-		await dispose?.();
-		dispose = null;
-	});
-
-	test("18. sandbox self-seed writes a local workspace on the checkout and is idempotent", async () => {
-		const host = await createTestHost(hostOptions);
-		dispose = () => host.dispose();
-		const identity = {
-			workspaceId: randomUUID(),
-			workspaceRoot: "/workspace",
-			worktreePath: "/workspace/repo",
-			workspaceName: "sandbox ws",
-			projectName: "sandbox project",
-			branch: "main",
-			repositories: [
-				{
-					url: "https://github.com/acme/repo.git",
-					branch: "main",
-					path: "repo",
-				},
-				{
-					url: "https://github.com/acme/docs.git",
-					branch: "main",
-					path: "docs",
-				},
-			],
-		} as Parameters<typeof runSandboxSelfSeed>[1];
-		runSandboxSelfSeed(host.db, identity);
-		runSandboxSelfSeed(host.db, identity);
-		const rows = host.db.select().from(workspaces).all();
-		// One local workspace per checkout: the primary under the cloud
-		// workspace's id, the sibling under an id derived from it.
-		expect(rows).toHaveLength(2);
-		expect(rows.find((row) => row.id === identity.workspaceId)).toMatchObject({
-			type: "local",
-			worktreePath: "/workspace/repo",
-			name: "sandbox ws",
-		});
-		expect(
-			rows.find(
-				(row) =>
-					row.id === sandboxRepositoryWorkspaceId(identity.workspaceId, "docs"),
-			),
-		).toMatchObject({ type: "local", worktreePath: "/workspace/docs" });
-		const primaryProjectId =
-			rows.find((row) => row.id === identity.workspaceId)?.projectId ?? "";
-		const readPrimaryProject = () =>
-			host.db
-				.select()
-				.from(projects)
-				.where(eq(projects.id, primaryProjectId))
-				.get();
-		const repoIdentity = {
-			repoProvider: "github",
-			repoOwner: "acme",
-			repoName: "repo",
-			repoUrl: "https://github.com/acme/repo",
-			remoteName: "origin",
-		};
-		expect(readPrimaryProject()).toMatchObject(repoIdentity);
-		host.db
-			.update(projects)
-			.set({
-				repoProvider: null,
-				repoOwner: null,
-				repoName: null,
-				repoUrl: null,
-				remoteName: null,
-			})
-			.where(eq(projects.id, primaryProjectId))
-			.run();
-		runSandboxSelfSeed(host.db, identity);
-		expect(readPrimaryProject()).toMatchObject(repoIdentity);
-		// A sandbox's only workspace can still be retired record-only.
-		const preview = await host.trpc.workspaceCleanup.inspect.query({
-			workspaceId: identity.workspaceId,
-		});
-		expect(preview.sharesProjectCheckout).toBe(true);
 	});
 });
