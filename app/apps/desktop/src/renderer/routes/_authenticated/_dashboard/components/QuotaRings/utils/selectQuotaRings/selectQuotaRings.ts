@@ -2,8 +2,12 @@ import type {
 	UsageAccount,
 	UsageQuotaWindow,
 } from "renderer/hooks/host-service/useHostUsageQuota";
+import { dedupeUsageAccounts } from "renderer/routes/_authenticated/settings/usage/components/UsageView/utils/dedupeUsageAccounts";
+import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
+import type { NineRouterUsageResult } from "shared/nine-router";
 import { isModelScopedWindow } from "../isModelScopedWindow";
 
+/** The order of Settings › Providers. */
 const QUOTA_RING_AGENT_ORDER: UsageAccount["agent"][] = [
 	"claude",
 	"codex",
@@ -11,20 +15,31 @@ const QUOTA_RING_AGENT_ORDER: UsageAccount["agent"][] = [
 	"agy",
 	"opencode",
 ];
-
-/**
- * One ring group per provider: there are at most five, and both the sidebar
- * row (wraps) and the collapsed rail (a column) have room for them. Two hid
- * the third provider as soon as a Codex login joined Claude and Antigravity.
- */
-export const MAX_QUOTA_RING_ACCOUNTS = QUOTA_RING_AGENT_ORDER.length;
 const MAX_RINGS_PER_ACCOUNT = 2;
 
+/** 9Router provider ids whose preset icon has another name. */
+const NINE_ROUTER_ICON_IDS: Record<string, string> = {
+	antigravity: "agy",
+	"gemini-cli": "gemini",
+	github: "copilot",
+	cursor: "cursor-agent",
+};
+
 export interface QuotaRingEntry {
-	account: UsageAccount;
+	key: string;
+	/** The preset whose icon the ring shows. */
+	iconId: string;
+	label: string;
+	/** The login: its email, else where it was found. */
+	accountLabel: string;
+	plan: string | null;
+	windows: UsageQuotaWindow[];
 	rings: UsageQuotaWindow[];
 	/** The last reading of a login whose token waits to be renewed. */
 	stale: boolean;
+	fetchedAt: Date;
+	/** The host login's agent, to open it in Settings › Providers; absent for 9Router. */
+	agent?: UsageAccount["agent"];
 }
 
 function ringWindows(windows: UsageQuotaWindow[]): UsageQuotaWindow[] {
@@ -41,23 +56,62 @@ function ringWindows(windows: UsageQuotaWindow[]): UsageQuotaWindow[] {
 	return accountWide.filter((window) => tightest.has(window));
 }
 
+/**
+ * One ring group per login with a quota reading, as Settings › Providers
+ * lists them: the host's logins by provider, the default first, then the
+ * accounts of 9Router.
+ */
 export function selectQuotaRings(
 	accounts: ReadonlyArray<UsageAccount>,
+	nineRouter?: NineRouterUsageResult,
 ): QuotaRingEntry[] {
-	return QUOTA_RING_AGENT_ORDER.flatMap((agent) => {
-		const pick = (status: UsageAccount["status"]) => {
-			const readable = accounts.filter(
-				(account) =>
-					account.agent === agent &&
-					account.credentialKind === "subscription" &&
-					account.status === status &&
-					ringWindows(account.windows).length > 0,
-			);
-			return readable.find((candidate) => candidate.isDefault) ?? readable[0];
-		};
-		const live = pick("ok");
-		const account = live ?? pick("token_stale");
-		if (!account) return [];
-		return [{ account, rings: ringWindows(account.windows), stale: !live }];
-	}).slice(0, MAX_QUOTA_RING_ACCOUNTS);
+	const readable = dedupeUsageAccounts([...accounts]).filter(
+		(account) =>
+			account.credentialKind === "subscription" &&
+			(account.status === "ok" || account.status === "token_stale") &&
+			ringWindows(account.windows).length > 0,
+	);
+	const hostEntries = QUOTA_RING_AGENT_ORDER.flatMap((agent) =>
+		readable
+			.filter((account) => account.agent === agent)
+			.sort((a, b) => Number(b.isDefault) - Number(a.isDefault))
+			.map((account) => ({
+				key: account.accountKey,
+				iconId: agent,
+				label: QUOTA_AGENT_LABELS[agent],
+				accountLabel: account.email ?? account.sourceLabel,
+				plan: account.plan,
+				windows: account.windows,
+				rings: ringWindows(account.windows),
+				stale: account.status !== "ok",
+				fetchedAt: new Date(account.fetchedAt),
+				agent,
+			})),
+	);
+	const nineRouterEntries =
+		nineRouter?.state === "ok"
+			? nineRouter.accounts.flatMap((account) => {
+					const windows = account.windows.map((window) => ({
+						...window,
+						resetsAt: window.resetsAt ? new Date(window.resetsAt) : null,
+					}));
+					const rings = ringWindows(windows);
+					if (rings.length === 0) return [];
+					return [
+						{
+							key: `9router:${account.id}`,
+							iconId:
+								NINE_ROUTER_ICON_IDS[account.provider] ?? account.provider,
+							label: `9Router · ${account.providerLabel}`,
+							accountLabel: account.label,
+							plan: account.plan,
+							windows,
+							rings,
+							stale: false,
+							fetchedAt: new Date(nineRouter.readAt),
+						},
+					];
+				})
+			: [];
+	return [...hostEntries, ...nineRouterEntries];
 }

@@ -1,36 +1,130 @@
+import { useLingui } from "@lingui/react/macro";
+import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
+import { useLayoutEffect, useRef, useState } from "react";
+import {
+	LuChevronDown,
+	LuChevronLeft,
+	LuChevronRight,
+	LuChevronUp,
+} from "react-icons/lu";
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
+import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
+import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
 import { useSettings } from "renderer/stores/settings";
+import { nineRouterAgentServerUrl } from "shared/nine-router";
 import { QuotaRing } from "./components/QuotaRing";
+import { ringPage, ringsThatFitInRow } from "./utils/ringPage";
 import { selectQuotaRings } from "./utils/selectQuotaRings";
+
+const NINE_ROUTER_REFETCH_INTERVAL_MS = 5 * 60_000;
+/** The ring groups the icon rail had room for before it paged them. */
+const COLUMN_RINGS = 5;
+const CHEVRON_CLASS =
+	"flex shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-fill-hover hover:text-foreground";
 
 export function QuotaRings({
 	hoverCardSide,
 }: {
 	hoverCardSide: "right" | "top";
 }) {
+	const { t } = useLingui();
 	const navigate = useNavigate();
+	// Cards open to the right where the rings stand in a column: the icon rail.
+	const vertical = hoverCardSide === "right";
+	const rowRef = useRef<HTMLDivElement>(null);
+	const [rowWidth, setRowWidth] = useState(0);
+	const [start, setStart] = useState(0);
 	const { activeHostUrl } = useLocalHostService();
 	const isShown = useSettings((s) => s.showQuotaRings);
 	const quota = useHostUsageQuota(isShown ? activeHostUrl : null);
-	if (!isShown) return null;
-	const entries = selectQuotaRings(quota.data ?? []);
+	const { data: agentConfigs } = useV2AgentConfigs(
+		isShown ? activeHostUrl : null,
+	);
+	const hasNineRouter = (agentConfigs ?? []).some((config) =>
+		/9\s*router/i.test(config.label),
+	);
+	// Same input as Settings › Providers, so both read one cached result.
+	const nineRouter = electronTrpc.nineRouter.usage.useQuery(
+		{ agentUrl: nineRouterAgentServerUrl(agentConfigs ?? []) },
+		{
+			enabled: isShown && hasNineRouter,
+			refetchInterval: NINE_ROUTER_REFETCH_INTERVAL_MS,
+		},
+	);
+	const entries = isShown
+		? selectQuotaRings(
+				quota.data ?? [],
+				hasNineRouter ? nineRouter.data : undefined,
+			)
+		: [];
+	const hasRings = entries.length > 0;
+	useLayoutEffect(() => {
+		const row = rowRef.current;
+		if (vertical || !row || !hasRings) return;
+		setRowWidth(row.clientWidth);
+		const observer = new ResizeObserver(() => setRowWidth(row.clientWidth));
+		observer.observe(row);
+		return () => observer.disconnect();
+	}, [vertical, hasRings]);
+	if (!hasRings) return null;
+	const page = ringPage(
+		entries.length,
+		vertical ? COLUMN_RINGS : ringsThatFitInRow(rowWidth, entries.length),
+		start,
+	);
+	const paged = page.end - page.start < entries.length;
+	const chevronClass = cn(CHEVRON_CLASS, vertical ? "h-4 w-9" : "h-9 w-4");
+	const BackIcon = vertical ? LuChevronUp : LuChevronLeft;
+	const ForwardIcon = vertical ? LuChevronDown : LuChevronRight;
 
-	return entries.map((entry) => (
-		<QuotaRing
-			key={entry.account.accountKey}
-			entry={entry}
-			hoverCardSide={hoverCardSide}
-			onOpen={() =>
-				navigate({
-					to: "/settings/providers",
-					search: {
-						agent: entry.account.agent,
-						accountKey: entry.account.accountKey,
-					},
-				})
-			}
-		/>
-	));
+	return (
+		<div
+			ref={rowRef}
+			className={cn(
+				"flex items-center",
+				vertical ? "flex-col gap-1.5" : "w-full min-w-0 gap-0.5",
+			)}
+		>
+			{paged && (
+				<button
+					type="button"
+					aria-label={t({ message: "Previous" })}
+					className={cn(chevronClass, page.start === 0 && "invisible")}
+					onClick={() => setStart(page.start - 1)}
+				>
+					<BackIcon className="size-3" />
+				</button>
+			)}
+			{entries.slice(page.start, page.end).map((entry) => (
+				<QuotaRing
+					key={entry.key}
+					entry={entry}
+					hoverCardSide={hoverCardSide}
+					onOpen={() =>
+						navigate({
+							to: "/settings/providers",
+							search: entry.agent
+								? { agent: entry.agent, accountKey: entry.key }
+								: {},
+						})
+					}
+				/>
+			))}
+			{paged && (
+				<button
+					type="button"
+					aria-label={t({ message: "Next" })}
+					className={cn(
+						chevronClass,
+						page.end === entries.length && "invisible",
+					)}
+					onClick={() => setStart(page.start + 1)}
+				>
+					<ForwardIcon className="size-3" />
+				</button>
+			)}
+		</div>
+	);
 }

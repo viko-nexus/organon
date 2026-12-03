@@ -29,6 +29,7 @@ import { fastOption } from "../../utils/toggleOption";
 import { EffortSliderCard } from "./components/EffortSliderCard";
 import { ModelPanel } from "./components/ModelPanel";
 import type { AgentSwitcher } from "./types";
+import { agentChoiceKey } from "./utils/agentChoiceKey";
 import { pickerPillLabel } from "./utils/pickerPillLabel";
 
 export type ModelPickerProps = {
@@ -79,7 +80,12 @@ export function ModelPicker({
 	const choose = (configId: string, value: string) =>
 		select(configId, value, () => onSelect(configId, value));
 	const currentAgent = agentSwitcher?.agents.find(
-		(agent) => agent.presetId === agentSwitcher.currentPresetId,
+		(agent) =>
+			agentChoiceKey(agent) ===
+			agentChoiceKey({
+				presetId: agentSwitcher.currentPresetId,
+				configId: agentSwitcher.currentConfigId,
+			}),
 	);
 	const agentIcon = agentSwitcher
 		? getPresetIcon(
@@ -210,9 +216,9 @@ export function ModelPicker({
 						agentSwitcher={
 							agentSwitcher && {
 								...agentSwitcher,
-								onSwitch: (presetId, picked) => {
+								onSwitch: (presetId, picked, configId) => {
 									onOpenChange(false);
-									agentSwitcher.onSwitch(presetId, picked);
+									agentSwitcher.onSwitch(presetId, picked, configId);
 								},
 							}
 						}

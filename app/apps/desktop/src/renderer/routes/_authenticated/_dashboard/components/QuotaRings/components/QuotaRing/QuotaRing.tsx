@@ -12,7 +12,6 @@ import {
 	useIsDarkTheme,
 } from "renderer/assets/app-icons/preset-icons";
 import { QuotaWindowRow } from "renderer/components/QuotaWindowRow";
-import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import {
 	formatQuotaPercent,
 	type QuotaMeterTone,
@@ -50,16 +49,15 @@ export function QuotaRing({
 }) {
 	const { t } = useLingui();
 	const isDark = useIsDarkTheme();
-	const { account, rings, stale } = entry;
-	const label = QUOTA_AGENT_LABELS[account.agent];
-	const icon = getPresetIcon(account.agent, isDark);
+	const { agent, label, plan, rings, stale, windows } = entry;
+	const icon = getPresetIcon(entry.iconId, isDark);
 	const geometry = rings.length > 1 ? DOUBLE_RING : SINGLE_RING;
 	const center = geometry.size / 2;
 	const outerRadius = (geometry.size - geometry.stroke) / 2;
-	const primaryWindows = account.windows.filter(
+	const primaryWindows = windows.filter(
 		(window) => !isModelScopedWindow(window),
 	);
-	const scopedWindows = account.windows.filter(isModelScopedWindow);
+	const scopedWindows = windows.filter(isModelScopedWindow);
 	const summary = rings
 		.map(
 			(ring) =>
@@ -147,23 +145,26 @@ export function QuotaRing({
 				<div className="flex items-center gap-2 px-3 pt-2.5">
 					{icon && <img src={icon} alt="" className="size-4 object-contain" />}
 					<span className="truncate text-[13px] font-semibold">{label}</span>
-					{account.plan && (
+					{plan && (
 						<span className="ml-auto rounded bg-muted px-1.5 py-0.5 text-[9px] font-medium uppercase leading-none tracking-wide text-muted-foreground">
-							{account.plan}
+							{plan}
 						</span>
 					)}
 				</div>
+				<div className="truncate px-3 pt-0.5 text-[11px] text-muted-foreground">
+					{entry.accountLabel}
+				</div>
 				{stale && (
 					<div className="px-3 pt-1.5 text-[11px] text-muted-foreground">
-						{account.agent === "agy" ? (
+						{agent === "agy" ? (
 							<Trans>Last reading. Refreshes when Antigravity next runs.</Trans>
-						) : account.agent === "opencode" ? (
+						) : agent === "opencode" ? (
 							<Trans>Refreshes when OpenCode next runs.</Trans>
 						) : (
 							<Trans>Refreshes when Claude Code next runs.</Trans>
 						)}{" "}
 						<span className="whitespace-nowrap">
-							({formatRelativeTime(new Date(account.fetchedAt))})
+							({formatRelativeTime(entry.fetchedAt)})
 						</span>
 					</div>
 				)}

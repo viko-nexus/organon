@@ -21,3 +21,14 @@ test("toggling adds, removes per agent, and keeps only the newest 24", () => {
 	expect(next[0]).toEqual(model("m1"));
 	expect(next.at(-1)).toEqual(model("new"));
 });
+
+test("a favorite of an agent config is apart from the same model of its preset", () => {
+	const nineRouter = { ...model("a"), configId: "cfg-9" };
+	expect(toggleFavorite([model("a")], nineRouter)).toEqual([
+		model("a"),
+		nineRouter,
+	]);
+	expect(toggleFavorite([model("a"), nineRouter], model("a"))).toEqual([
+		nineRouter,
+	]);
+});

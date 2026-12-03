@@ -972,7 +972,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 
 										<OverflowFadeContainer
 											fadeEdges={["top", "bottom"]}
-											className="flex-1 overflow-y-auto hide-scrollbar"
+											className="min-h-0 flex-1 overflow-y-auto hide-scrollbar"
 										>
 											<DashboardSidebarGithubNotice
 												status={githubStatus}
@@ -987,60 +987,63 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 											{workspaceList}
 										</OverflowFadeContainer>
 										{cardSlot}
-										{!isCollapsed && (
-											<div className="flex flex-wrap items-center gap-0.5 px-2">
-												<QuotaRings hoverCardSide="top" />
-											</div>
-										)}
-										{!isCollapsed && <SidebarSystemUsage />}
 										<div
-											ref={footerRef}
 											className={cn(
-												isCollapsed
-													? "flex flex-col items-center gap-2 py-2"
-													: "flex items-center gap-1 p-2",
+												"flex shrink-0 flex-col gap-2 border-t border-border bg-muted/30 py-2",
+												isCollapsed ? "items-center" : "px-3",
 											)}
 										>
-											{isCollapsed && <QuotaRings hoverCardSide="right" />}
-											{isCollapsed ? (
-												<OrganizationDropdown variant="collapsed" />
-											) : (
-												<div className="min-w-0 flex-1">
-													<OrganizationDropdown variant="expanded" />
-												</div>
-											)}
+											{!isCollapsed && <QuotaRings hoverCardSide="top" />}
+											{!isCollapsed && <SidebarSystemUsage />}
+											<div
+												ref={footerRef}
+												className={cn(
+													isCollapsed
+														? "flex flex-col items-center gap-2"
+														: "flex items-center gap-1",
+												)}
+											>
+												{isCollapsed && <QuotaRings hoverCardSide="right" />}
+												{isCollapsed ? (
+													<OrganizationDropdown variant="collapsed" />
+												) : (
+													<div className="min-w-0 flex-1">
+														<OrganizationDropdown variant="expanded" />
+													</div>
+												)}
 
-											<UpdatesPill isCollapsed={isCollapsed} />
-											<Tooltip delayDuration={300}>
-												<TooltipTrigger asChild>
-													<button
-														type="button"
-														aria-label={t({
-															message: "Settings",
-														})}
-														onClick={() =>
-															navigate({ to: "/settings/account" })
-														}
-														className={cn(
-															"flex size-8 shrink-0 items-center justify-center rounded-md transition-colors",
-															isSettingsOpen
-																? "bg-fill-selected text-muted-foreground"
-																: "text-muted-foreground hover:bg-fill-hover",
-														)}
-													>
-														<HiOutlineCog6Tooth className="size-3.5" />
-													</button>
-												</TooltipTrigger>
-												<TooltipContent side={isCollapsed ? "right" : "top"}>
-													{settingsHotkey !== "Unassigned"
-														? t({
-																message: `Settings (${settingsHotkey})`,
-															})
-														: t({
+												<UpdatesPill isCollapsed={isCollapsed} />
+												<Tooltip delayDuration={300}>
+													<TooltipTrigger asChild>
+														<button
+															type="button"
+															aria-label={t({
 																message: "Settings",
 															})}
-												</TooltipContent>
-											</Tooltip>
+															onClick={() =>
+																navigate({ to: "/settings/account" })
+															}
+															className={cn(
+																"flex size-8 shrink-0 items-center justify-center rounded-md transition-colors",
+																isSettingsOpen
+																	? "bg-fill-selected text-muted-foreground"
+																	: "text-muted-foreground hover:bg-fill-hover",
+															)}
+														>
+															<HiOutlineCog6Tooth className="size-3.5" />
+														</button>
+													</TooltipTrigger>
+													<TooltipContent side={isCollapsed ? "right" : "top"}>
+														{settingsHotkey !== "Unassigned"
+															? t({
+																	message: `Settings (${settingsHotkey})`,
+																})
+															: t({
+																	message: "Settings",
+																})}
+													</TooltipContent>
+												</Tooltip>
+											</div>
 										</div>
 									</div>
 								)}

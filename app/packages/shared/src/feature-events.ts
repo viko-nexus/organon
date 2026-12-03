@@ -5,6 +5,7 @@ import { rotateLogIfOversized } from "./rotating-log";
 /** Events kept in `$ORGANON_HOME_DIR/events.jsonl` for tracking and analysis. */
 export const FEATURE_EVENT_NAMES = [
 	"agent_switch",
+	"account_switch",
 	"usage_limit_shown",
 	"usage_limit_action",
 	"cache_guard_shown",

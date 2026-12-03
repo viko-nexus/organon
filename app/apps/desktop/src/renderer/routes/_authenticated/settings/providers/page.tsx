@@ -46,7 +46,7 @@ function ProvidersPage() {
 			</div>
 			{isItemVisible(SETTING_ITEM_ID.PROVIDERS_FALLBACK, visibleItems) && (
 				<div className="mx-auto w-full max-w-5xl px-6 pt-6">
-					<ProviderFallbackSetting />
+					<ProviderFallbackSetting hostUrl={activeHostUrl} />
 				</div>
 			)}
 			{isItemVisible(SETTING_ITEM_ID.PROVIDERS_ACCOUNTS, visibleItems) && (

@@ -62,6 +62,7 @@ import { railMessages } from "../../utils/railMessages";
 import { splitOutbox } from "../../utils/splitOutbox";
 import { unrunPrompt } from "../../utils/unrunPrompt";
 import {
+	type AccountChoice,
 	type AgentChoice,
 	type AgentSwitcher,
 	Composer,
@@ -191,10 +192,20 @@ export function SessionView({
 	/** The transcript goes with the switch: the next agent cannot load this session. */
 	agentSwitch?: {
 		currentPresetId: string;
+		currentConfigId?: string;
 		via?: string;
 		agents: AgentChoice[];
+		/** The logins of the chat's own provider, when it has more than one. */
+		accounts?: AccountChoice[];
+		onSwitchAccount?: (key: string, reason?: "usage_limit") => void;
 		/** Where the chat moves by itself when its provider hits a usage limit. */
-		fallback?: { presetId: string; configId?: string; label: string };
+		fallback?: {
+			presetId: string;
+			configId?: string;
+			/** Set when the entry is one login of the provider. */
+			account?: string;
+			label: string;
+		};
 		onSwitch: (
 			presetId: string,
 			model: { id: string; label: string } | null,
@@ -202,6 +213,8 @@ export function SessionView({
 			currentModeId: string | undefined,
 			options?: {
 				configId?: string;
+				/** The login to make the provider's default before the switch. */
+				account?: string;
 				reason?: "usage_limit";
 				/** Prompts waiting in this chat's queue, to send after the handoff. */
 				queued?: UserContent[][];
@@ -426,9 +439,12 @@ export function SessionView({
 		() =>
 			agentSwitch && {
 				currentPresetId: agentSwitch.currentPresetId,
+				currentConfigId: agentSwitch.currentConfigId,
 				via: agentSwitch.via,
 				agents: agentSwitch.agents,
-				onSwitch: (presetId, model) =>
+				accounts: agentSwitch.accounts,
+				onSwitchAccount: agentSwitch.onSwitchAccount,
+				onSwitch: (presetId, model, configId) =>
 					agentSwitch.onSwitch(
 						presetId,
 						model,
@@ -438,7 +454,10 @@ export function SessionView({
 							agentLabel ?? "Agent",
 						),
 						snapshotRef.current.session?.modeId,
-						{ queued: queuedRef.current.map((prompt) => prompt.content) },
+						{
+							...(configId ? { configId } : {}),
+							queued: queuedRef.current.map((prompt) => prompt.content),
+						},
 					),
 			},
 		[agentSwitch, agentLabel],
@@ -764,7 +783,8 @@ export function SessionView({
 		? `${limit.window ?? ""}:${limit.resetsAtMs ?? ""}`
 		: null;
 	const seenLimitKey = useRef<string | null | undefined>(undefined);
-	const autoSwitched = useRef(false);
+	// One automatic move per limit; a later limit on the new login moves again.
+	const movedForLimit = useRef<string | null>(null);
 	useEffect(() => {
 		if (!loaded) return;
 		if (seenLimitKey.current === undefined) {
@@ -775,8 +795,15 @@ export function SessionView({
 		seenLimitKey.current = limitKey;
 		const fallback = agentSwitch?.fallback;
 		if (!limitKey || !fallback || held || limit?.resumeAtReset) return;
-		if (autoSwitched.current) return;
-		autoSwitched.current = true;
+		if (movedForLimit.current === limitKey) return;
+		movedForLimit.current = limitKey;
+		if (
+			fallback.account &&
+			agentSwitch.accounts?.some((account) => account.key === fallback.account)
+		) {
+			agentSwitch.onSwitchAccount?.(fallback.account, "usage_limit");
+			return;
+		}
 		agentSwitch.onSwitch(
 			fallback.presetId,
 			null,
@@ -788,6 +815,7 @@ export function SessionView({
 			snapshotRef.current.session?.modeId,
 			{
 				...(fallback.configId ? { configId: fallback.configId } : {}),
+				...(fallback.account ? { account: fallback.account } : {}),
 				reason: "usage_limit",
 				queued: queuedRef.current.map((prompt) => prompt.content),
 			},
