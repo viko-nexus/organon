@@ -62,7 +62,8 @@ export function chatSessionsToAdopt({
 			if (conversation) claimedConversations.add(conversation);
 		}
 	}
-	const targets: Array<ChatSessionTarget & { updatedAt: number }> = [];
+	const targets: Array<ChatSessionTarget & { updatedAt: number; key: string }> =
+		[];
 	for (const session of sessions) {
 		const terminalId = session.terminalId ?? session.sessionId;
 		const open =
@@ -80,6 +81,7 @@ export function chatSessionsToAdopt({
 		);
 		if (conversation && claimedConversations.has(conversation)) continue;
 		targets.push({
+			key: conversation ?? session.sessionId,
 			sessionId: session.sessionId,
 			presetId,
 			terminalId,
@@ -96,13 +98,9 @@ export function chatSessionsToAdopt({
 	// One tab per conversation: the newest of its sessions.
 	const newest = new Map<string, (typeof targets)[number]>();
 	for (const target of targets.sort((a, b) => a.updatedAt - b.updatedAt)) {
-		newest.set(
-			chatConversationKey(target.presetId, target.harnessSessionId) ??
-				target.sessionId,
-			target,
-		);
+		newest.set(target.key, target);
 	}
 	return [...newest.values()]
 		.sort((a, b) => a.updatedAt - b.updatedAt)
-		.map(({ updatedAt: _updatedAt, ...target }) => target);
+		.map(({ updatedAt: _updatedAt, key: _key, ...target }) => target);
 }
