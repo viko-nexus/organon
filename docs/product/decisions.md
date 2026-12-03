@@ -1806,3 +1806,12 @@ were out of quota. The owner chose:
    default model; keyboard tab cycling still only views.
 
 Evidence: the event log lines above and the owner's answers in chat, 2026-12-04.
+
+## D-88 · 2026-12-04 · The fallback list is the one provider list
+
+The owner's concept: the provider fallback list (one entry per login and per 9Router upstream)
+decides the provider a new chat starts on (the first entry with quota), the order of the sidebar
+quota rings and of the chat picker's tabs, and where a chat moves at a limit; each move is shown in
+the chat as a short line. 9Router upstreams are picked by model name (the server's family aliases
+`codex`, `claude`, `glm`, `mimo`, checked 2026-12-04 with the owner's permission). Plan:
+[phase 16](../plan/phase-16-one-provider-list.md).
