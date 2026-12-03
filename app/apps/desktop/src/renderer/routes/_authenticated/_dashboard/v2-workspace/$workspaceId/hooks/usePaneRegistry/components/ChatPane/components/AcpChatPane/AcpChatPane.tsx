@@ -527,14 +527,6 @@ export function AcpChatPane({
 						: null,
 					fromLabel: currentLabel,
 				};
-				recordFeatureEvent("agent_switch", {
-					from: agent.id,
-					to: presetId,
-					toConfig: options?.configId ?? null,
-					reason: options?.reason ?? "manual",
-					sessionId: sessionId ?? null,
-					handoffChars: transcript.trim().length,
-				});
 				if (sessionId) {
 					try {
 						await wiring.transport.closeSession({ sessionId });
@@ -545,6 +537,14 @@ export function AcpChatPane({
 					}
 				}
 				if (!mounted.current) return;
+				recordFeatureEvent("agent_switch", {
+					from: agent.id,
+					to: presetId,
+					toConfig: options?.configId ?? null,
+					reason: options?.reason ?? "manual",
+					sessionId: sessionId ?? null,
+					handoffChars: transcript.trim().length,
+				});
 				onSwitchAgent(target);
 			},
 		};
