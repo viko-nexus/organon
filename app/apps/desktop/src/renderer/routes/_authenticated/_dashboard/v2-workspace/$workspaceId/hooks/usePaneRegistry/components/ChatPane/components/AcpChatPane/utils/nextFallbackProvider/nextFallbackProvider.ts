@@ -1,3 +1,12 @@
+export function currentChatAccountKey(
+	agent: string,
+	account?: { agent: string; selection: string | null } | null,
+	providerEntryKey?: string,
+): string | undefined {
+	if (account?.agent === agent) return `${agent}:${account.selection ?? ""}`;
+	return providerEntryKey?.startsWith(`${agent}:`) ? providerEntryKey : undefined;
+}
+
 /**
  * Where a chat stands in the order: its login, else its provider's plain key,
  * else the provider's first login there, for a login that is not known yet.

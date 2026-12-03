@@ -65,6 +65,7 @@ import { closeChatForAccountSwitch } from "./utils/closeChatForAccountSwitch";
 import { createWhenReachable } from "./utils/createWhenReachable";
 import { leftFallbackKeys, markFallbackLeft } from "./utils/leftFallbackKeys";
 import {
+	currentChatAccountKey,
 	currentFallbackKey,
 	nextFallbackProvider,
 } from "./utils/nextFallbackProvider";
@@ -559,17 +560,14 @@ export function AcpChatPane({
 		const ownAccounts = viaConfig
 			? []
 			: accounts.filter((account) => account.agent === agent.id);
-		const currentAccount =
-			ownAccounts.find(
-				(account) =>
-					sessionAccount?.agent === agent.id &&
-					account.selection === sessionAccount.selection,
-			) ?? ownAccounts.find((account) => account.isDefault);
+		const currentAccountKey = viaConfig
+			? undefined
+			: currentChatAccountKey(agent.id, sessionAccount, providerEntryKey);
+		const currentAccount = ownAccounts.find(
+			(account) => fallbackAccountKey(account) === currentAccountKey,
+		);
 		const accountName = (account: (typeof accounts)[number]) =>
 			account.email ?? account.sourceLabel;
-		const currentAccountKey = currentAccount
-			? fallbackAccountKey(currentAccount)
-			: undefined;
 		// An entry this chat cannot run keeps its place, so the chat still knows where it stands.
 		const entries = providerList.map((entry) =>
 			entry.launch &&

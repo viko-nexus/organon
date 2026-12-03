@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import {
+	currentChatAccountKey,
 	currentFallbackKey,
 	nextFallbackProvider,
 } from "./nextFallbackProvider";
@@ -101,6 +102,15 @@ describe("nextFallbackProvider", () => {
 				),
 			),
 		).toBe("agy");
+	});
+});
+
+describe("currentChatAccountKey", () => {
+	it("keeps a chat's recorded login when the host default changes", () => {
+		expect(currentChatAccountKey("claude", undefined, "claude:/old")).toBe("claude:/old");
+		expect(currentChatAccountKey("claude", { agent: "claude", selection: null }, "claude:/old")).toBe("claude:");
+		expect(currentChatAccountKey("claude", undefined, "9router:codex")).toBeUndefined();
+		expect(currentChatAccountKey("claude")).toBeUndefined();
 	});
 });
 
