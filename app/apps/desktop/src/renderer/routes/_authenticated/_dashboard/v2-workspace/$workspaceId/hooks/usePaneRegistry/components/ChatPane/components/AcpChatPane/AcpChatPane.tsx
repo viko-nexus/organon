@@ -88,6 +88,7 @@ const MAX_RECOVERIES = 3;
 const REPLACEMENT_TIMEOUT_MS = 30_000;
 
 export interface AgentSwitchTarget {
+	providerEntryKey?: string;
 	presetId: string;
 	/** The agent config the new chat runs under; absent for the agent's default. */
 	configId?: string;
@@ -105,6 +106,8 @@ export interface AgentSwitchTarget {
 
 export function AcpChatPane({
 	agent,
+	providerEntryKey,
+	onProviderEntryChange,
 	draftId,
 	isActive,
 	onSessionInfo,
@@ -138,6 +141,8 @@ export function AcpChatPane({
 	workspaceId: string;
 	terminalId: string;
 	draftId?: string;
+	providerEntryKey?: string;
+	onProviderEntryChange?: (key: string) => void;
 	/** `sessionId` is absent until the agent has run a turn to report one. */
 	agent: { id: string; sessionId?: string; configId?: string } | undefined;
 	isActive: boolean;
@@ -383,7 +388,7 @@ export function AcpChatPane({
 				? () =>
 						void newChatEntry().then((entry) =>
 							entry?.launch
-								? onNewChat(entry.label, entry.launch)
+								? onNewChat(entry.label, { ...entry.launch, providerEntryKey: entry.key })
 								: onNewChat(presetLabel),
 						)
 				: undefined,
@@ -403,6 +408,7 @@ export function AcpChatPane({
 						onOpenAgentChat({
 							presetId: agent.id,
 							...(agent.configId ? { configId: agent.configId } : {}),
+							...(providerEntryKey ? { providerEntryKey } : {}),
 							label: agentLabel ?? agent.id,
 							model: modelId
 								? {
@@ -420,7 +426,7 @@ export function AcpChatPane({
 							}),
 						})
 				: undefined,
-		[agent, onOpenAgentChat, agentLabel, modelId, modeId],
+		[agent, onOpenAgentChat, agentLabel, modelId, modeId, providerEntryKey],
 	);
 
 	const startNewChat = useCallback(async () => {
@@ -573,13 +579,14 @@ export function AcpChatPane({
 				: { ...entry, launch: null },
 		);
 		const keys = entries.map((entry) => entry.key);
-		const currentKey = onNineRouter
-			? currentFallbackKey(
-					keys,
-					NINE_ROUTER_KEY,
-					modelId ? `${NINE_ROUTER_KEY}:${modelId}` : undefined,
-				)
-			: currentFallbackKey(keys, agent.id, currentAccountKey);
+		const currentKey = currentFallbackKey(
+			keys,
+			onNineRouter ? NINE_ROUTER_KEY : agent.id,
+			onNineRouter
+				? (modelId ? `${NINE_ROUTER_KEY}:${modelId}` : undefined)
+				: currentAccountKey,
+			providerEntryKey,
+		);
 		const fromLabel =
 			entries.find((entry) => entry.key === currentKey)?.label ??
 			presetLabel ??
@@ -659,6 +666,7 @@ export function AcpChatPane({
 						markFallbackLeft(terminalId, currentKey);
 						setLeftVersion((version) => version + 1);
 					}
+					onProviderEntryChange?.(fallbackAccountKey(account));
 					onMoved?.({ to, from: fromLabel, ...(reason ? { reason } : {}) });
 				},
 				reason,
@@ -741,6 +749,7 @@ export function AcpChatPane({
 					const currentLabel = presetLabel ?? agent.id;
 					const target: AgentSwitchTarget = {
 						presetId,
+						...(options?.key ? { providerEntryKey: options.key } : {}),
 						...(configId ? { configId } : {}),
 						...(options?.reason ? { reason: options.reason } : {}),
 						...(options?.queued?.length ? { queued: options.queued } : {}),
@@ -824,6 +833,8 @@ export function AcpChatPane({
 		onMoved,
 		presetLabel,
 		providerList,
+		providerEntryKey,
+		onProviderEntryChange,
 		viaConfig,
 		onSwitchAgent,
 		usageQuota,

@@ -43,6 +43,7 @@ export type OpenAgentChat = (
 	input: Omit<CreateNewAgentSessionInput, "forkSessionId" | "prompt"> & {
 		prompt?: string;
 		presetId?: string;
+		providerEntryKey?: string;
 	},
 ) => Promise<{ terminalId: string } | null>;
 
@@ -98,6 +99,7 @@ export function useAgentSessionLauncher({
 					...(input.attachments?.length
 						? { pendingAttachments: input.attachments }
 						: {}),
+					...(input.providerEntryKey ? { providerEntryKey: input.providerEntryKey } : {}),
 					...(input.modelId ? { chatModelId: input.modelId } : {}),
 					...(input.modeId ? { chatModeId: input.modeId } : {}),
 				} satisfies ChatPaneData,
@@ -119,11 +121,13 @@ export function useAgentSessionLauncher({
 	);
 
 	const openNewChat = useCallback<OpenNewChat>(async () => {
-		const launch = (await newChatEntry())?.launch;
+		const entry = await newChatEntry();
+		const launch = entry?.launch;
 		if (launch) {
 			return openChatPane({
 				configId: launch.configId ?? "",
 				presetId: launch.presetId,
+				providerEntryKey: entry.key,
 				...(launch.model ? { modelId: launch.model } : {}),
 				placement: "new-tab",
 			});

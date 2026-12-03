@@ -88,6 +88,7 @@ export function ChatPane({
 										...(launch.configId ? { configId: launch.configId } : {}),
 									}
 								: freshChatAgent({ id: agentId, configId: agentConfigId }),
+							...(launch?.providerEntryKey ? { providerEntryKey: launch.providerEntryKey } : {}),
 							...(launch?.model ? { chatModelId: launch.model } : {}),
 						} satisfies ChatPaneData,
 					},
@@ -149,6 +150,11 @@ export function ChatPane({
 		<AcpChatPane
 			key={`${data.draftId ?? data.terminalId}:${data.agent?.id}`}
 			agent={data.agent}
+			providerEntryKey={data.providerEntryKey}
+			onProviderEntryChange={(providerEntryKey) => {
+				latest.current = { ...latest.current, providerEntryKey };
+				ctx.actions.updateData(latest.current);
+			}}
 			draftId={data.draftId}
 			isActive={ctx.isActive}
 			onPendingPromptsSent={clearPendingPrompts}
@@ -197,6 +203,7 @@ export function ChatPane({
 			onOpenAgentChat={({
 				presetId,
 				configId,
+				providerEntryKey,
 				label,
 				model,
 				modeId,
@@ -211,6 +218,7 @@ export function ChatPane({
 								terminalId: crypto.randomUUID(),
 								sessionId: null,
 								agent: { id: presetId, ...(configId ? { configId } : {}) },
+								...(providerEntryKey ? { providerEntryKey } : {}),
 								...(model ? { chatModelId: model.id } : {}),
 								...(modeId ? { chatModeId: modeId } : {}),
 								...(handoffPrompt ? { pendingPrompt: handoffPrompt } : {}),
@@ -237,6 +245,7 @@ export function ChatPane({
 				ctx.actions.updateData(
 					restartedChatPaneData(latest.current, {
 						...(agent ? { agent: freshChatAgent(agent) } : {}),
+						...(latest.current.providerEntryKey ? { providerEntryKey: latest.current.providerEntryKey } : {}),
 						...(chatModelId ? { chatModelId } : {}),
 						...(chatEffortId ? { chatEffortId } : {}),
 						...(chatModeId ? { chatModeId } : {}),

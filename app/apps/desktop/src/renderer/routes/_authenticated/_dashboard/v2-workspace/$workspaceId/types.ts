@@ -121,6 +121,8 @@ export interface ChatPaneData {
 	}>;
 	queuedPrompts?: UserContent[][];
 	launchPrompt?: string;
+	/** The selected provider-list entry, independent of model changes. */
+	providerEntryKey?: string;
 	chatModelId?: string;
 	chatEffortId?: string;
 	chatModeId?: string;

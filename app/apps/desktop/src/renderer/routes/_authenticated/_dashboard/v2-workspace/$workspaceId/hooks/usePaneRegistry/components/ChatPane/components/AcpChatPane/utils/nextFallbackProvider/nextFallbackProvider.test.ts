@@ -107,6 +107,12 @@ describe("nextFallbackProvider", () => {
 describe("currentFallbackKey", () => {
 	const order = ["9router", "claude:", "claude:/team", "codex"];
 
+	it("uses the saved entry instead of guessing from the selected model", () => {
+		expect(currentFallbackKey(
+			["9router:codex", "9router:claude"], "9router", "9router:cx/gpt-5", "9router:claude",
+		)).toBe("9router:claude");
+	});
+
 	it("is the chat's login when the order names it", () => {
 		expect(currentFallbackKey(order, "claude", "claude:/team")).toBe(
 			"claude:/team",

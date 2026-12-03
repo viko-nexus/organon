@@ -36,6 +36,7 @@ export function isNineRouterConfig(config: {
 
 /** How a chat starts on an entry. */
 export interface ProviderLaunch {
+	providerEntryKey?: string;
 	presetId: string;
 	/** The agent config, set for 9Router. */
 	configId?: string;

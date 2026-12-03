@@ -25,6 +25,7 @@ export function useNewChatEntry(
 				!candidate.exhausted &&
 				acpHarnessForPreset(candidate.launch.presetId),
 		);
+		// shortcut: when every entry is exhausted, keep the prior default until a no-quota screen exists.
 		if (!entry?.launch) return null;
 		const login = accounts?.find(
 			(account) => fallbackAccountKey(account) === entry.launch?.account,

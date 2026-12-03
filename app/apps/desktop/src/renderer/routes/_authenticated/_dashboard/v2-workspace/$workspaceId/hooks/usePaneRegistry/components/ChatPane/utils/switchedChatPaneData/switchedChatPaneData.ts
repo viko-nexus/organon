@@ -16,6 +16,7 @@ export function switchedChatPaneData(
 	target: {
 		presetId: string;
 		configId?: string;
+		providerEntryKey?: string;
 		model: { id: string } | null;
 		modeId: string | undefined;
 		handoffPrompt: string | null;
@@ -37,6 +38,7 @@ export function switchedChatPaneData(
 			id: target.presetId,
 			...(target.configId ? { configId: target.configId } : {}),
 		},
+		...(target.providerEntryKey ? { providerEntryKey: target.providerEntryKey } : {}),
 		...(target.model ? { chatModelId: target.model.id } : {}),
 		...(target.modeId ? { chatModeId: target.modeId } : {}),
 		...(earlierChats ? { earlierChats } : {}),

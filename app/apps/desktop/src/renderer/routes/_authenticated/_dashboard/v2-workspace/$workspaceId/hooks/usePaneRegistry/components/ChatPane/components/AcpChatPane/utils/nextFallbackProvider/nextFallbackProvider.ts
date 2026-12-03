@@ -6,7 +6,9 @@ export function currentFallbackKey(
 	order: readonly string[],
 	agent: string,
 	account?: string,
+	providerEntryKey?: string,
 ): string {
+	if (providerEntryKey && order.includes(providerEntryKey)) return providerEntryKey;
 	if (account && order.includes(account)) return account;
 	if (order.includes(agent)) return agent;
 	return order.find((key) => key.startsWith(`${agent}:`)) ?? agent;
