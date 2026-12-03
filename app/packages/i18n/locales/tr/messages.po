@@ -3576,9 +3576,6 @@ msgstr "Bu sunucuda GitHub bağlantısı yapılandırılmamış"
 msgid "Connecting lets your agents read and act in {name} on your behalf. Review what you are granting before you continue."
 msgstr "Bağlanmak, aracılarınızın {name} içinde sizin adınıza okuma ve işlem yapmasına izin verir. Devam etmeden önce neyi verdiğinizi gözden geçirin."
 
-msgid "Connecting to the desktop…"
-msgstr "Masaüstüne bağlanılıyor…"
-
 msgid "Connecting…"
 msgstr "Bağlanılıyor…"
 
@@ -3977,9 +3974,6 @@ msgstr "Proje klasörü açılamadı: {reason}"
 #. placeholder {2}: params?.remote
 msgid "Could not reach {0} to look for branch \"{1}\". Check your connection and access to {2}, then try again."
 msgstr "\"{1}\" dalını aramak için {0} adresine ulaşılamadı. Bağlantınızı ve {2} erişiminizi kontrol edip tekrar deneyin."
-
-msgid "Could not reach the desktop."
-msgstr "Masaüstüne ulaşılamadı."
 
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Güncellemeyi başlatmak için ana makineye ulaşılamadı. Çevrimiçi olduğundan emin olup tekrar deneyin."
@@ -4557,9 +4551,6 @@ msgstr "Oturum oluşturuluyor"
 msgid "Creating session: {name}"
 msgstr "Oturum oluşturuluyor: {name}"
 
-msgid "Creating the sandbox"
-msgstr "Sandbox oluşturuluyor"
-
 msgid "Creating workspace"
 msgstr "Çalışma alanı oluşturuluyor"
 
@@ -4994,9 +4985,6 @@ msgstr "Tasarım modu: ajana göndermek için sayfadaki herhangi bir öğeye tı
 
 msgid "Design mode: click any element in the page to send it to an agent."
 msgstr "Tasarım modu: ajana göndermek için sayfadaki herhangi bir öğeye tıklayın."
-
-msgid "Desktop"
-msgstr "Masaüstü"
 
 msgid "Desktop app"
 msgstr "Masaüstü uygulaması"
@@ -8089,17 +8077,11 @@ msgstr "Çalıştır düğmesinin, eşleşen projelerde bu terminal betiğini ba
 msgid "Manage"
 msgstr "Yönet"
 
-msgid "Manage {provider} accounts in Providers"
-msgstr "{provider} hesaplarını Sağlayıcılar'da yönet"
-
 msgid "Manage {title}"
 msgstr "{title} yönet"
 
 msgid "Manage accounts…"
 msgstr "Hesapları yönet…"
-
-msgid "Manage in Providers"
-msgstr "Sağlayıcılar'da yönet"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Hizmetleri bağlamak ve yapılandırmak için entegrasyonları web uygulamasından yönetin."
@@ -8981,9 +8963,6 @@ msgstr "Katkıda bulunan bulunamadı."
 
 msgid "No description provided."
 msgstr "Açıklama verilmedi."
-
-msgid "No desktop session is running in this sandbox."
-msgstr "Bu sanal alanda çalışan bir masaüstü oturumu yok."
 
 msgid "No downloads yet"
 msgstr "Henüz indirme yok"
@@ -11317,9 +11296,6 @@ msgstr "Göreli yol kopyalandı"
 msgid "Relaunch running agents to switch them."
 msgstr "Değiştirmek için çalışan ajanları yeniden başlatın."
 
-msgid "Release control"
-msgstr "Kontrolü bırak"
-
 msgid "Reload"
 msgstr "Yeniden yükle"
 
@@ -12246,9 +12222,6 @@ msgstr "Bu uygulamayla aynı sürüm."
 
 msgid "Same workspace"
 msgstr "Aynı çalışma alanı"
-
-msgid "Sandbox stopped responding"
-msgstr "Sandbox yanıt vermiyor"
 
 msgid "Save"
 msgstr "Kaydet"
@@ -13380,9 +13353,6 @@ msgstr "Geçerli bölmeyi uzun kenarı boyunca böl"
 msgid "Split the current pane and open a new browser pane"
 msgstr "Geçerli bölmeyi böl ve yeni bir tarayıcı bölmesi aç"
 
-msgid "Split the current pane and open the sandbox desktop"
-msgstr "Geçerli bölmeyi böl ve sanal alan masaüstünü aç"
-
 msgid "Split the current pane downward"
 msgstr "Geçerli bölmeyi aşağı doğru böl"
 
@@ -13395,14 +13365,8 @@ msgstr "Dikey böl"
 msgid "Split view"
 msgstr "Bölünmüş görünüm"
 
-msgid "Split with Desktop"
-msgstr "Masaüstüyle böl"
-
 msgid "Split with New Browser"
 msgstr "Yeni tarayıcıyla böl"
-
-msgid "Split with Sandbox Desktop"
-msgstr "Sanal alan masaüstüyle böl"
 
 msgid "Squash and merge"
 msgstr "Squash ve birleştir"
@@ -13854,9 +13818,6 @@ msgstr "tablolar"
 
 msgid "Take a screenshot"
 msgstr "Ekran görüntüsü al"
-
-msgid "Take control"
-msgstr "Kontrolü al"
 
 msgid "Taken"
 msgstr "Alınmış"

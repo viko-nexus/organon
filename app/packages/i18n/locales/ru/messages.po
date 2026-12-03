@@ -3576,9 +3576,6 @@ msgstr "Подключение GitHub не настроено на этом се
 msgid "Connecting lets your agents read and act in {name} on your behalf. Review what you are granting before you continue."
 msgstr "Подключение позволит вашим агентам читать и действовать в {name} от вашего имени. Проверьте, что вы предоставляете, прежде чем продолжить."
 
-msgid "Connecting to the desktop…"
-msgstr "Подключение к рабочему столу…"
-
 msgid "Connecting…"
 msgstr "Подключение…"
 
@@ -3977,9 +3974,6 @@ msgstr "Не удалось открыть папку проекта: {reason}"
 #. placeholder {2}: params?.remote
 msgid "Could not reach {0} to look for branch \"{1}\". Check your connection and access to {2}, then try again."
 msgstr "Не удалось подключиться к {0}, чтобы найти ветку «{1}». Проверьте подключение и доступ к {2}, затем повторите попытку."
-
-msgid "Could not reach the desktop."
-msgstr "Не удалось подключиться к рабочему столу."
 
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Не удалось связаться с хостом, чтобы начать обновление. Убедитесь, что он в сети, и попробуйте снова."
@@ -4557,9 +4551,6 @@ msgstr "Создание сессии"
 msgid "Creating session: {name}"
 msgstr "Создание сессии: {name}"
 
-msgid "Creating the sandbox"
-msgstr "Создаётся песочница"
-
 msgid "Creating workspace"
 msgstr "Создание рабочей области"
 
@@ -4994,9 +4985,6 @@ msgstr "Режим дизайна: кликните по любому элеме
 
 msgid "Design mode: click any element in the page to send it to an agent."
 msgstr "Режим дизайна: кликните по любому элементу страницы, чтобы отправить его агенту."
-
-msgid "Desktop"
-msgstr "Десктоп"
 
 msgid "Desktop app"
 msgstr "Десктопное приложение"
@@ -8089,17 +8077,11 @@ msgstr "Кнопка «Запустить» будет запускать это
 msgid "Manage"
 msgstr "Управлять"
 
-msgid "Manage {provider} accounts in Providers"
-msgstr "Управлять аккаунтами {provider} в разделе «Провайдеры»"
-
 msgid "Manage {title}"
 msgstr "Управление {title}"
 
 msgid "Manage accounts…"
 msgstr "Управление аккаунтами…"
-
-msgid "Manage in Providers"
-msgstr "Управлять в разделе «Провайдеры»"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Управляйте интеграциями в веб-приложении, чтобы подключать и настраивать сервисы."
@@ -8981,9 +8963,6 @@ msgstr "Контрибьюторы не найдены."
 
 msgid "No description provided."
 msgstr "Описание не указано."
-
-msgid "No desktop session is running in this sandbox."
-msgstr "В этой песочнице нет запущенного сеанса рабочего стола."
 
 msgid "No downloads yet"
 msgstr "Загрузок пока нет"
@@ -11317,9 +11296,6 @@ msgstr "Относительный путь скопирован"
 msgid "Relaunch running agents to switch them."
 msgstr "Перезапустите работающих агентов, чтобы переключить их."
 
-msgid "Release control"
-msgstr "Отпустить управление"
-
 msgid "Reload"
 msgstr "Перезагрузить"
 
@@ -12246,9 +12222,6 @@ msgstr "Та же версия, что и у этого приложения."
 
 msgid "Same workspace"
 msgstr "Та же рабочая область"
-
-msgid "Sandbox stopped responding"
-msgstr "Песочница перестала отвечать"
 
 msgid "Save"
 msgstr "Сохранить"
@@ -13380,9 +13353,6 @@ msgstr "Разделить текущую панель по длинной ст�
 msgid "Split the current pane and open a new browser pane"
 msgstr "Разделить текущую панель и открыть новую панель браузера"
 
-msgid "Split the current pane and open the sandbox desktop"
-msgstr "Разделить текущую панель и открыть рабочий стол песочницы"
-
 msgid "Split the current pane downward"
 msgstr "Разделить текущую панель вниз"
 
@@ -13395,14 +13365,8 @@ msgstr "Разделить по вертикали"
 msgid "Split view"
 msgstr "Раздельный вид"
 
-msgid "Split with Desktop"
-msgstr "Разделить с рабочим столом"
-
 msgid "Split with New Browser"
 msgstr "Разделить с новым браузером"
-
-msgid "Split with Sandbox Desktop"
-msgstr "Разделить с рабочим столом песочницы"
 
 msgid "Squash and merge"
 msgstr "Сжать и объединить"
@@ -13854,9 +13818,6 @@ msgstr "таблицы"
 
 msgid "Take a screenshot"
 msgstr "Сделать скриншот"
-
-msgid "Take control"
-msgstr "Взять управление"
 
 msgid "Taken"
 msgstr "Занят"

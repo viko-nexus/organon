@@ -3576,9 +3576,6 @@ msgstr "Máy chủ này chưa cấu hình kết nối GitHub"
 msgid "Connecting lets your agents read and act in {name} on your behalf. Review what you are granting before you continue."
 msgstr "Kết nối cho phép các tác nhân của bạn đọc và thao tác trong {name} thay mặt bạn. Hãy xem lại những gì bạn đang cấp trước khi tiếp tục."
 
-msgid "Connecting to the desktop…"
-msgstr "Đang kết nối tới màn hình nền…"
-
 msgid "Connecting…"
 msgstr "Đang kết nối…"
 
@@ -3977,9 +3974,6 @@ msgstr "Không mở được thư mục dự án: {reason}"
 #. placeholder {2}: params?.remote
 msgid "Could not reach {0} to look for branch \"{1}\". Check your connection and access to {2}, then try again."
 msgstr "Không thể kết nối tới {0} để tìm nhánh \"{1}\". Hãy kiểm tra kết nối và quyền truy cập {2}, rồi thử lại."
-
-msgid "Could not reach the desktop."
-msgstr "Không thể kết nối tới màn hình nền."
 
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Không thể kết nối tới máy chủ để bắt đầu cập nhật. Hãy kiểm tra máy chủ đang trực tuyến rồi thử lại."
@@ -4557,9 +4551,6 @@ msgstr "Đang tạo phiên"
 msgid "Creating session: {name}"
 msgstr "Đang tạo phiên: {name}"
 
-msgid "Creating the sandbox"
-msgstr "Đang tạo sandbox"
-
 msgid "Creating workspace"
 msgstr "Đang tạo workspace"
 
@@ -4994,9 +4985,6 @@ msgstr "Chế độ thiết kế: nhấp vào phần tử bất kỳ trong trang
 
 msgid "Design mode: click any element in the page to send it to an agent."
 msgstr "Chế độ thiết kế: nhấp vào phần tử bất kỳ trong trang để gửi cho agent."
-
-msgid "Desktop"
-msgstr "Màn hình nền"
 
 msgid "Desktop app"
 msgstr "Ứng dụng máy tính"
@@ -8089,17 +8077,11 @@ msgstr "Cho nút Chạy khởi động script terminal này với các dự án 
 msgid "Manage"
 msgstr "Quản lý"
 
-msgid "Manage {provider} accounts in Providers"
-msgstr "Quản lý tài khoản {provider} trong Nhà cung cấp"
-
 msgid "Manage {title}"
 msgstr "Quản lý {title}"
 
 msgid "Manage accounts…"
 msgstr "Quản lý tài khoản…"
-
-msgid "Manage in Providers"
-msgstr "Quản lý trong Nhà cung cấp"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Quản lý tích hợp trong ứng dụng web để kết nối và cấu hình dịch vụ."
@@ -8981,9 +8963,6 @@ msgstr "Không tìm thấy người đóng góp nào."
 
 msgid "No description provided."
 msgstr "Không có mô tả."
-
-msgid "No desktop session is running in this sandbox."
-msgstr "Không có phiên màn hình nền nào đang chạy trong sandbox này."
 
 msgid "No downloads yet"
 msgstr "Chưa có lượt tải xuống nào"
@@ -11317,9 +11296,6 @@ msgstr "Đã sao chép đường dẫn tương đối"
 msgid "Relaunch running agents to switch them."
 msgstr "Hãy khởi chạy lại các agent đang chạy để đổi sang tài khoản này."
 
-msgid "Release control"
-msgstr "Ngừng điều khiển"
-
 msgid "Reload"
 msgstr "Tải lại"
 
@@ -12246,9 +12222,6 @@ msgstr "Cùng phiên bản với ứng dụng này."
 
 msgid "Same workspace"
 msgstr "Cùng workspace"
-
-msgid "Sandbox stopped responding"
-msgstr "Sandbox đã ngừng phản hồi"
 
 msgid "Save"
 msgstr "Lưu"
@@ -13380,9 +13353,6 @@ msgstr "Chia khung hiện tại theo cạnh dài hơn"
 msgid "Split the current pane and open a new browser pane"
 msgstr "Chia khung hiện tại và mở một khung trình duyệt mới"
 
-msgid "Split the current pane and open the sandbox desktop"
-msgstr "Chia ngăn hiện tại và mở màn hình nền của sandbox"
-
 msgid "Split the current pane downward"
 msgstr "Chia khung hiện tại xuống dưới"
 
@@ -13395,14 +13365,8 @@ msgstr "Chia theo chiều dọc"
 msgid "Split view"
 msgstr "Xem chia đôi"
 
-msgid "Split with Desktop"
-msgstr "Chia với Màn hình nền"
-
 msgid "Split with New Browser"
 msgstr "Chia kèm trình duyệt mới"
-
-msgid "Split with Sandbox Desktop"
-msgstr "Chia với Màn hình nền sandbox"
 
 msgid "Squash and merge"
 msgstr "Squash và merge"
@@ -13854,9 +13818,6 @@ msgstr "bảng"
 
 msgid "Take a screenshot"
 msgstr "Chụp màn hình"
-
-msgid "Take control"
-msgstr "Điều khiển"
 
 msgid "Taken"
 msgstr "Đã dùng"

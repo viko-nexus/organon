@@ -3576,9 +3576,6 @@ msgstr "GitHub koppelen is niet ingesteld op deze server"
 msgid "Connecting lets your agents read and act in {name} on your behalf. Review what you are granting before you continue."
 msgstr "Verbinden laat je agents in {name} lezen en handelen namens jou. Controleer wat je verleent voordat je doorgaat."
 
-msgid "Connecting to the desktop…"
-msgstr "Verbinden met het bureaublad…"
-
 msgid "Connecting…"
 msgstr "Verbinden…"
 
@@ -3977,9 +3974,6 @@ msgstr "Kan de projectmap niet openen: {reason}"
 #. placeholder {2}: params?.remote
 msgid "Could not reach {0} to look for branch \"{1}\". Check your connection and access to {2}, then try again."
 msgstr "Kon {0} niet bereiken om branch \"{1}\" te zoeken. Controleer je verbinding en je toegang tot {2} en probeer het opnieuw."
-
-msgid "Could not reach the desktop."
-msgstr "Kan het bureaublad niet bereiken."
 
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Kon de host niet bereiken om de update te starten. Controleer of hij online is en probeer het opnieuw."
@@ -4557,9 +4551,6 @@ msgstr "Sessie aanmaken"
 msgid "Creating session: {name}"
 msgstr "Sessie aanmaken: {name}"
 
-msgid "Creating the sandbox"
-msgstr "Sandbox wordt aangemaakt"
-
 msgid "Creating workspace"
 msgstr "Werkruimte aanmaken"
 
@@ -4994,9 +4985,6 @@ msgstr "Designmodus: klik op een element op de pagina om het naar een agent te s
 
 msgid "Design mode: click any element in the page to send it to an agent."
 msgstr "Designmodus: klik op een element op de pagina om het naar een agent te sturen."
-
-msgid "Desktop"
-msgstr "Bureaublad"
 
 msgid "Desktop app"
 msgstr "Desktop-app"
@@ -8089,17 +8077,11 @@ msgstr "Laat de knop Uitvoeren dit terminalscript starten voor overeenkomende pr
 msgid "Manage"
 msgstr "Beheren"
 
-msgid "Manage {provider} accounts in Providers"
-msgstr "{provider}-accounts beheren in Providers"
-
 msgid "Manage {title}"
 msgstr "{title} beheren"
 
 msgid "Manage accounts…"
 msgstr "Accounts beheren…"
-
-msgid "Manage in Providers"
-msgstr "Beheren in Providers"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Beheer integraties in de webapp om diensten te verbinden en te configureren."
@@ -8981,9 +8963,6 @@ msgstr "Geen contributors gevonden."
 
 msgid "No description provided."
 msgstr "Geen beschrijving opgegeven."
-
-msgid "No desktop session is running in this sandbox."
-msgstr "Er draait geen bureaubladsessie in deze sandbox."
 
 msgid "No downloads yet"
 msgstr "Nog geen downloads"
@@ -11317,9 +11296,6 @@ msgstr "Relatief pad gekopieerd"
 msgid "Relaunch running agents to switch them."
 msgstr "Herstart draaiende agents om ze te wisselen."
 
-msgid "Release control"
-msgstr "Besturing loslaten"
-
 msgid "Reload"
 msgstr "Herladen"
 
@@ -12246,9 +12222,6 @@ msgstr "Dezelfde versie als deze app."
 
 msgid "Same workspace"
 msgstr "Dezelfde werkruimte"
-
-msgid "Sandbox stopped responding"
-msgstr "Sandbox reageert niet meer"
 
 msgid "Save"
 msgstr "Opslaan"
@@ -13380,9 +13353,6 @@ msgstr "Het huidige paneel langs de langste zijde splitsen"
 msgid "Split the current pane and open a new browser pane"
 msgstr "Het huidige paneel splitsen en een nieuw browserpaneel openen"
 
-msgid "Split the current pane and open the sandbox desktop"
-msgstr "Splits het huidige deelvenster en open het sandbox-bureaublad"
-
 msgid "Split the current pane downward"
 msgstr "Het huidige paneel naar beneden splitsen"
 
@@ -13395,14 +13365,8 @@ msgstr "Verticaal splitsen"
 msgid "Split view"
 msgstr "Gesplitste weergave"
 
-msgid "Split with Desktop"
-msgstr "Splitsen met bureaublad"
-
 msgid "Split with New Browser"
 msgstr "Splitsen met nieuwe browser"
-
-msgid "Split with Sandbox Desktop"
-msgstr "Splitsen met sandbox-bureaublad"
 
 msgid "Squash and merge"
 msgstr "Squashen en mergen"
@@ -13854,9 +13818,6 @@ msgstr "tabellen"
 
 msgid "Take a screenshot"
 msgstr "Screenshot maken"
-
-msgid "Take control"
-msgstr "Besturing overnemen"
 
 msgid "Taken"
 msgstr "Bezet"

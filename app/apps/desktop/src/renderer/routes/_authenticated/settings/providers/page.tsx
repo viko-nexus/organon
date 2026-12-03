@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
+import { z } from "zod";
 import { UsageView } from "../usage/components/UsageView";
 import {
 	getMatchingItemsForSection,
@@ -12,11 +13,16 @@ import {
 import { ProviderFallbackSetting } from "./components/ProviderFallbackSetting";
 
 export const Route = createFileRoute("/_authenticated/settings/providers/")({
+	validateSearch: z.object({
+		accountKey: z.string().optional(),
+		agent: z.string().optional(),
+	}),
 	component: ProvidersPage,
 });
 
 function ProvidersPage() {
 	const { activeHostUrl } = useLocalHostService();
+	const { accountKey, agent } = Route.useSearch();
 	const searchQuery = useSettingsSearchQuery();
 	const visibleItems = useMemo(() => {
 		if (!searchQuery) return null;
@@ -44,7 +50,11 @@ function ProvidersPage() {
 				</div>
 			)}
 			{isItemVisible(SETTING_ITEM_ID.PROVIDERS_ACCOUNTS, visibleItems) && (
-				<UsageView hostUrl={activeHostUrl} manage />
+				<UsageView
+					hostUrl={activeHostUrl}
+					focusedAccountKey={accountKey}
+					focusedAgent={agent}
+				/>
 			)}
 		</div>
 	);
