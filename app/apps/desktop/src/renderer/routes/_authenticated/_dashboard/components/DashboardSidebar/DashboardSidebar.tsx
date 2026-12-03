@@ -451,24 +451,35 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 				: next;
 		});
 	}, [folderByProjectId]);
-	// Once the projects load, a folder with one open project starts focused on it.
-	const seededFocus = useRef(false);
-	useEffect(() => {
-		if (seededFocus.current || folderByProjectId.size === 0) return;
-		seededFocus.current = true;
-		setFocusedProjects(
-			focusFromOpenProjects(
-				flattenProjectFolders(folderGrouping.folders).map(({ folder }) => ({
-					key: folder.key,
-					openProjectIds: folder.projects
-						.filter(
-							(project) => !project.isCollapsed || isProjectRevealed(project),
-						)
-						.map((project) => project.id),
-				})),
+	// Folders closed and reopened by hand show all their projects until one opens.
+	const [unfocusedFolders, setUnfocusedFolders] = useState<ReadonlySet<string>>(
+		() => new Set(),
+	);
+	// A folder with exactly one open project focuses it by default, so the focus
+	// also holds after a restart; a choice made by hand wins.
+	const effectiveFocus = useMemo<FolderFocus>(
+		() => ({
+			...focusFromOpenProjects(
+				flattenProjectFolders(folderGrouping.folders)
+					.filter(
+						({ folder }) =>
+							![...unfocusedFolders].some(
+								(key) => folder.key === key || folder.key.startsWith(`${key}/`),
+							),
+					)
+					.map(({ folder }) => ({
+						key: folder.key,
+						openProjectIds: folder.projects
+							.filter(
+								(project) => !project.isCollapsed || isProjectRevealed(project),
+							)
+							.map((project) => project.id),
+					})),
 			),
-		);
-	}, [folderByProjectId, folderGrouping, isProjectRevealed]);
+			...focusedProjects,
+		}),
+		[folderGrouping, unfocusedFolders, isProjectRevealed, focusedProjects],
+	);
 	const toggleProjectCollapsedOrDismiss = useCallback(
 		(projectId: string) => {
 			const project = sortedGroups.find((group) => group.id === projectId);
@@ -478,6 +489,14 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 				setFocusedProjects((current) =>
 					toggleFolderFocus(current, folderKey, projectId, opens),
 				);
+				if (opens) {
+					setUnfocusedFolders((current) => {
+						if (!current.has(folderKey)) return current;
+						const next = new Set(current);
+						next.delete(folderKey);
+						return next;
+					});
+				}
 			}
 			if (project && isProjectRevealed(project)) {
 				dismissReveal(revealKeyOfProject(projectId));
@@ -569,7 +588,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 				isRevealed,
 			};
 			if (folder.isCollapsed && !isFilterActive && !isRevealed) return [header];
-			const focusId = focusedProjects[folder.key];
+			const focusId = effectiveFocus[folder.key];
 			// The open workspace's project always shows, even if a sibling has focus.
 			const opensElsewhere =
 				activeProjectId !== null &&
@@ -622,7 +641,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		dismissed,
 		isProjectRevealed,
 		sortMode,
-		focusedProjects,
+		effectiveFocus,
 	]);
 	const renderedProjectIds = useMemo(
 		() =>
@@ -807,6 +826,9 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 											if (nextCollapsed) {
 												setFocusedProjects((current) =>
 													clearFolderFocus(current, folderKey),
+												);
+												setUnfocusedFolders(
+													(current) => new Set([...current, folderKey]),
 												);
 											}
 											if (row.isRevealed && nextCollapsed) {
