@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { COMPANY, FEATURE_FLAGS } from "@organon/shared/constants";
+import { COMPANY } from "@organon/shared/constants";
 import { Link } from "@tanstack/react-router";
 import {
 	HiArrowLeft,
@@ -9,7 +9,6 @@ import {
 } from "react-icons/hi2";
 import { usePluginsSettingsVisible } from "renderer/hooks/usePluginsSettingsVisible";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { AppMenuButton } from "renderer/routes/_authenticated/_dashboard/components/AppMenuButton";
 import { NavigationControls } from "renderer/routes/_authenticated/_dashboard/components/NavigationControls";
 import {
@@ -32,16 +31,10 @@ export function SettingsSidebar() {
 	const originRoute = useSettingsOriginRoute();
 	const { data: platform } = electronTrpc.window.getPlatform.useQuery();
 	const isMac = platform === undefined || platform === "darwin";
-	const cloudWorkspacesEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
 	const pluginsVisible = usePluginsSettingsVisible();
 	const normalizedSearchQuery = searchQuery.trim();
 	const matchCounts = normalizedSearchQuery
-		? getVisibleMatchCountBySection(
-				normalizedSearchQuery,
-				cloudWorkspacesEnabled,
-				pluginsVisible,
-			)
+		? getVisibleMatchCountBySection(normalizedSearchQuery, pluginsVisible)
 		: null;
 
 	return (

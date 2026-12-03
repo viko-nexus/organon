@@ -120,7 +120,6 @@ export function TriggersCard({
 					<DevicePicker
 						className={SCOPE_CHIP}
 						hostId={hostId}
-						offersCloud={false}
 						disabled={readOnly}
 						onSelectHostId={(nextHostId) =>
 							onScopeChange(

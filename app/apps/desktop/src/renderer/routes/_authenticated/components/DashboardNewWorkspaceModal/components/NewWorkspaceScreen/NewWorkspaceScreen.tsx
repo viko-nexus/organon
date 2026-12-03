@@ -11,7 +11,6 @@ import {
 } from "@organon/shared/agent-models";
 import { isCloudUsageRefusal } from "@organon/shared/billing";
 import { startableCloudEnvironments } from "@organon/shared/cloud-environments";
-import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import { Button } from "@organon/ui/button";
 import { isEnterSubmit } from "@organon/ui/lib/keyboard";
@@ -39,7 +38,6 @@ import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
 import { useV2AgentChoices } from "renderer/hooks/useV2AgentChoices";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
-import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
@@ -189,7 +187,6 @@ export function NewWorkspaceScreen({
 		clearIntent: clearHostIntent,
 	});
 	const isCloudHost = hostId === CLOUD_HOST_ID;
-	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
 	const setLastProjectChoice = useV2WorkspaceCreateDefaultsStore(
 		(state) => state.setLastProjectChoice,
 	);
@@ -388,7 +385,6 @@ export function NewWorkspaceScreen({
 		useState<PendingEnvironmentSetup | null>(null);
 	const needsEnvironment =
 		isCloudHost &&
-		cloudEnabled !== false &&
 		environmentsQuery.isSuccess &&
 		!isCloudTargetLoading &&
 		!resolvedEnvironment;
@@ -783,11 +779,6 @@ export function NewWorkspaceScreen({
 		// A cloud workspace is provisioned by the API from its environment: no
 		// host readiness to wait on, and the project only narrows the list.
 		if (isCloudHost) {
-			if (cloudEnabled === false)
-				return t({
-					message:
-						"Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one.",
-				});
 			if (isCloudTargetLoading) return t({ message: "Loading environments…" });
 			if (environmentsQuery.isError)
 				return t({ message: "Could not load environments" });
@@ -814,7 +805,6 @@ export function NewWorkspaceScreen({
 		return null;
 	}, [
 		isCloudHost,
-		cloudEnabled,
 		isProjectPending,
 		selectedProject,
 		isSession,

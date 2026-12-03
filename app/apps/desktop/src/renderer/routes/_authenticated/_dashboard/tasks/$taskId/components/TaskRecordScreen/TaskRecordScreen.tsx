@@ -319,11 +319,14 @@ export function TaskRecordScreen({
 				onCreateProject={setNewProjectName}
 				onOpenPerson={onOpenAssignee}
 				onOpenProject={(projectId) =>
-					void navigate({ to: "/projects/$projectId", params: { projectId } })
+					void navigate({
+						to: "/settings/projects/$projectId",
+						params: { projectId },
+					})
 				}
 				onOpenWorkspace={(workspaceId) =>
 					void navigate({
-						to: "/cloud-workspaces/$workspaceId",
+						to: "/v2-workspace/$workspaceId",
 						params: { workspaceId },
 					})
 				}

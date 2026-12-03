@@ -1,1 +1,0 @@
-export { CloudWorkspaceRecordSharing } from "./CloudWorkspaceRecordSharing";

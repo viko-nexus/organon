@@ -1,5 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import {
 	DropdownMenu,
@@ -18,7 +17,6 @@ import {
 	HiOutlineServer,
 } from "react-icons/hi2";
 import { useOrganonShell } from "renderer/hooks/useOrganonShell";
-import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import {
 	FORM_PICKER_MENU_CLASS,
@@ -44,8 +42,6 @@ interface DevicePickerProps {
 	 * the event that opens a DropdownMenu.
 	 */
 	disabled?: boolean;
-	/** False on surfaces that can only launch on a host. */
-	offersCloud?: boolean;
 }
 
 function getSelectedIcon(
@@ -68,11 +64,9 @@ export function DevicePicker({
 	className,
 	showLocalOnlineState = false,
 	disabled,
-	offersCloud = true,
 }: DevicePickerProps) {
 	const { t } = useLingui();
 	const { machineId } = useLocalHostService();
-	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
 	const isOrganonShell = useOrganonShell();
 	const { currentDeviceName, localHostIsOnline, otherHosts } =
 		useWorkspaceHostOptions();
@@ -134,15 +128,6 @@ export function DevicePicker({
 					{localOnline !== null && <OnlineDot online={localOnline} />}
 					{isLocal && <HiCheck className="size-4" />}
 				</DropdownMenuItem>
-				{offersCloud && (cloudEnabled || isCloud) && (
-					<DropdownMenuItem onSelect={() => onSelectHostId(CLOUD_HOST_ID)}>
-						<CloudGlyph className="size-4" />
-						<span className="flex-1">
-							<Trans>Cloud</Trans>
-						</span>
-						{isCloud && <HiCheck className="size-4" />}
-					</DropdownMenuItem>
-				)}
 				{otherHosts.length > 0 && (
 					<>
 						<DropdownMenuSeparator />

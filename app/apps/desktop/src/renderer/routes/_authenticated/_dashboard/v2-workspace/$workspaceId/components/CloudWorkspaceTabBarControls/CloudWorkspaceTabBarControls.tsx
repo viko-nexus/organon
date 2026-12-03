@@ -1,6 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
 import { PresenceStack } from "@organon/ui/presence";
-import { useNavigate } from "@tanstack/react-router";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { useNow } from "renderer/hooks/useNow";
 import { authClient } from "renderer/lib/auth-client";
@@ -17,7 +16,6 @@ export function CloudWorkspaceTabBarControls({
 	workspaceId: string;
 }) {
 	const { t } = useLingui();
-	const navigate = useNavigate();
 	const now = useNow(NOW_TICK_MS);
 	const { data: session } = authClient.useSession();
 	const { workspaces } = useCloudWorkspaces();
@@ -51,9 +49,6 @@ export function CloudWorkspaceTabBarControls({
 				overflowLabel={t({
 					message: "Show everyone who opened this workspace",
 				})}
-				onOpenPerson={(userId) =>
-					navigate({ to: "/cloud-workspaces", search: { people: [userId] } })
-				}
 			/>
 		</div>
 	);

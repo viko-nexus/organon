@@ -149,10 +149,13 @@ describe("settings search - cloud account sections", () => {
 		"integrations",
 		"billing",
 		"apikeys",
+		"environments",
+		"agentAccounts",
+		"connections",
 	] as const;
 
 	it("never offers sections that need the upstream cloud account", () => {
-		const offered = getOfferedSections(true);
+		const offered = getOfferedSections();
 		for (const section of cloudAccountSections) {
 			expect(offered.has(section)).toBe(false);
 		}
@@ -161,11 +164,9 @@ describe("settings search - cloud account sections", () => {
 	});
 
 	it("does not count their matches", () => {
+		expect(getVisibleMatchCountBySection("iPhone").mobile).toBeUndefined();
 		expect(
-			getVisibleMatchCountBySection("iPhone", true).mobile,
-		).toBeUndefined();
-		expect(
-			getVisibleMatchCountBySection("subscription", true).billing,
+			getVisibleMatchCountBySection("subscription").billing,
 		).toBeUndefined();
 	});
 });
@@ -173,10 +174,10 @@ describe("settings search - cloud account sections", () => {
 describe("settings search - plugins visibility", () => {
 	it("excludes plugin matches unless the plugins section is visible", () => {
 		expect(
-			getVisibleMatchCountBySection("marketplace", false, false).plugins,
+			getVisibleMatchCountBySection("marketplace", false).plugins,
 		).toBeUndefined();
 		expect(
-			getVisibleMatchCountBySection("marketplace", false, true).plugins,
+			getVisibleMatchCountBySection("marketplace", true).plugins,
 		).toBeGreaterThan(0);
 	});
 });

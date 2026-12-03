@@ -81,10 +81,6 @@ import type {
 } from "./types";
 import { filterDashboardSidebarProjects } from "./utils/filterDashboardSidebarProjects";
 import {
-	filterDashboardSidebarProjectsByHost,
-	matchesHostFilter,
-} from "./utils/filterDashboardSidebarProjectsByHost";
-import {
 	collapsedFoldersLeadingTo,
 	flattenProjectFolders,
 	groupProjectsIntoFolders,
@@ -186,8 +182,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	isCollapsed = false,
 }: DashboardSidebarProps) {
 	const { t } = useLingui();
-	const isCloudEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
 	const isChannelsEnabled =
 		useFeatureFlagEnabled(FEATURE_FLAGS.CHANNELS) === true;
 	const {
@@ -233,11 +227,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		setSidebarProjectHostFilter,
 	} = useV2UserPreferences();
 	const sortMode = preferences.sidebarProjectSortMode;
-	// The icon rail has no control for the filter, so it rests there.
-	const hostFilter =
-		isCloudEnabled && !isCollapsed
-			? preferences.sidebarProjectHostFilter
-			: "all";
 	const [projectFilterQuery, setProjectFilterQuery] = useState("");
 	// The icon rail hides the Projects header (and its filter input); a
 	// filter left active there would invisibly hide projects.
@@ -393,35 +382,12 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 				: sortDashboardSidebarProjects(folderedGroups, sortMode),
 		[sortMode, folderedGroups],
 	);
-	const hostFilteredGroups = useMemo(
-		() => filterDashboardSidebarProjectsByHost(sortedGroups, hostFilter),
-		[sortedGroups, hostFilter],
-	);
-	const displayedPinnedWorkspaces = useMemo(
-		() =>
-			hostFilter === "all"
-				? pinnedWorkspaces
-				: pinnedWorkspaces.filter((workspace) =>
-						matchesHostFilter(workspace, hostFilter),
-					),
-		[pinnedWorkspaces, hostFilter],
-	);
-	const displayedSessionWorkspaces = useMemo(
-		() =>
-			hostFilter === "all"
-				? sessionWorkspaces
-				: sessionWorkspaces.filter((workspace) =>
-						matchesHostFilter(workspace, hostFilter),
-					),
-		[sessionWorkspaces, hostFilter],
-	);
 	const displayedGroups = useMemo(
-		() =>
-			filterDashboardSidebarProjects(hostFilteredGroups, projectFilterQuery),
-		[hostFilteredGroups, projectFilterQuery],
+		() => filterDashboardSidebarProjects(sortedGroups, projectFilterQuery),
+		[sortedGroups, projectFilterQuery],
 	);
 	const trimmedFilterQuery = projectFilterQuery.trim();
-	const isFilterActive = trimmedFilterQuery !== "" || hostFilter !== "all";
+	const isFilterActive = trimmedFilterQuery !== "";
 	// The sort modes only reorder rows inside a project, so the project list
 	// is still the manual order and stays draggable; only a filter, which
 	// hides projects outright, makes a project drop unsafe to commit.
@@ -607,7 +573,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		onSwitchToManualOrder: () => setSidebarProjectSortMode("manual"),
 		onClearFilter: () => {
 			setProjectFilterQuery("");
-			setSidebarProjectHostFilter("all");
 		},
 	});
 
@@ -747,12 +712,12 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	const workspaceList = (
 		<>
 			<DashboardSidebarPinnedSection
-				pinnedWorkspaces={displayedPinnedWorkspaces}
+				pinnedWorkspaces={pinnedWorkspaces}
 				isCollapsed={isCollapsed}
 				onWorkspaceHover={refreshWorkspacePullRequest}
 			/>
 			<DashboardSidebarSessionsSection
-				sessionWorkspaces={displayedSessionWorkspaces}
+				sessionWorkspaces={sessionWorkspaces}
 				isCollapsed={isCollapsed}
 				workspaceShortcutLabels={workspaceShortcutLabels}
 				onWorkspaceHover={refreshWorkspacePullRequest}
@@ -766,7 +731,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 						<DashboardSidebarWorkspacesHeader
 							sortMode={sortMode}
 							onSortModeChange={setSidebarProjectSortMode}
-							hostFilter={isCloudEnabled ? hostFilter : null}
+							hostFilter={null}
 							onHostFilterChange={setSidebarProjectHostFilter}
 							filterQuery={projectFilterQuery}
 							onFilterQueryChange={setProjectFilterQuery}
@@ -906,9 +871,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 						? t({
 								message: `No projects match "${trimmedFilterQuery}"`,
 							})
-						: hostFilter === "cloud"
-							? t({ message: "No cloud workspaces" })
-							: t({ message: "No local workspaces" })}
+						: t({ message: "No local workspaces" })}
 				</div>
 			)}
 		</>

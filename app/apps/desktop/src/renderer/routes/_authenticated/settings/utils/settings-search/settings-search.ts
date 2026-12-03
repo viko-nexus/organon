@@ -2281,13 +2281,6 @@ export function getVisibleItemsForSection(params: {
 	return matched.map((item) => item.id);
 }
 
-/** Sections offered only with the cloud workspaces flag. */
-const CLOUD_WORKSPACE_SECTIONS: ReadonlySet<SettingsSection> = new Set([
-	"environments",
-	"agentAccounts",
-	"connections",
-]);
-
 /** Sections that need the upstream cloud account, which Organon has no use for. */
 export const CLOUD_ACCOUNT_SECTIONS: ReadonlySet<SettingsSection> = new Set([
 	"mobile",
@@ -2296,26 +2289,23 @@ export const CLOUD_ACCOUNT_SECTIONS: ReadonlySet<SettingsSection> = new Set([
 	"integrations",
 	"billing",
 	"apikeys",
+	"environments",
+	"agentAccounts",
+	"connections",
 ]);
 
-function isItemOffered(
-	item: { section: SettingsSection },
-	cloudWorkspaces: boolean,
-): boolean {
-	if (CLOUD_ACCOUNT_SECTIONS.has(item.section)) return false;
-	return cloudWorkspaces || !CLOUD_WORKSPACE_SECTIONS.has(item.section);
+function isItemOffered(item: { section: SettingsSection }): boolean {
+	return !CLOUD_ACCOUNT_SECTIONS.has(item.section);
 }
 
 /** Like `getMatchCountBySection`, but excludes items that are not offered. */
 export function getVisibleMatchCountBySection(
 	query: string,
-	cloudWorkspaces: boolean,
 	pluginsVisible = false,
 ): Partial<Record<SettingsSection, number>> {
 	const matches = searchSettings(query).filter(
 		(item) =>
-			isItemOffered(item, cloudWorkspaces) &&
-			(item.section !== "plugins" || pluginsVisible),
+			isItemOffered(item) && (item.section !== "plugins" || pluginsVisible),
 	);
 	const counts: Partial<Record<SettingsSection, number>> = {};
 	for (const item of matches) {
@@ -2325,12 +2315,10 @@ export function getVisibleMatchCountBySection(
 }
 
 /** Sections that contain at least one offered item. */
-export function getOfferedSections(
-	cloudWorkspaces: boolean,
-): Set<SettingsSection> {
+export function getOfferedSections(): Set<SettingsSection> {
 	const sections = new Set<SettingsSection>();
 	for (const item of SETTINGS_ITEMS) {
-		if (isItemOffered(item, cloudWorkspaces)) sections.add(item.section);
+		if (isItemOffered(item)) sections.add(item.section);
 	}
 	return sections;
 }
