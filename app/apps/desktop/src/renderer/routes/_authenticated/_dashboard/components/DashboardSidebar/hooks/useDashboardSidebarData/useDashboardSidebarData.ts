@@ -33,6 +33,7 @@ import type {
 	DashboardSidebarProject,
 	DashboardSidebarWorkspace,
 } from "../../types";
+import { openChatProjectIds } from "../../utils/folderFocus/openChatProjects";
 import {
 	buildDashboardSidebarPinnedWorkspaces,
 	buildDashboardSidebarProjects,
@@ -285,6 +286,21 @@ export function useDashboardSidebarData() {
 					pinnedAt: sidebarWorkspaces.sidebarState.pinnedAt,
 				})),
 		[collections],
+	);
+	const { data: chatWorkspaceRows = [] } = useLiveQuery(
+		(q) =>
+			q
+				.from({ workspace: collections.v2WorkspaceLocalState })
+				.select(({ workspace }) => ({
+					sidebarState: workspace.sidebarState,
+					paneLayout: workspace.paneLayout,
+					rightPaneLayout: workspace.rightPaneLayout,
+				})),
+		[collections],
+	);
+	const chatProjectIds = useMemo(
+		() => openChatProjectIds(chatWorkspaceRows),
+		[chatWorkspaceRows],
 	);
 	// One tag source for folders and rows alike (TagFolderWorkspacesProvider).
 	const { workspaces: tagFolderWorkspaces } = useTagFolderWorkspaces();
@@ -583,6 +599,7 @@ export function useDashboardSidebarData() {
 
 	return {
 		groups,
+		chatProjectIds,
 		hiddenProjects,
 		pinnedWorkspaces,
 		sessionWorkspaces,
