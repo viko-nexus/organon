@@ -5,8 +5,7 @@ import type {
 } from "@organon/chat-ui/PromptInput";
 import { useMemo } from "react";
 import { HiOutlineComputerDesktop, HiOutlineServer } from "react-icons/hi2";
-import { LuBox, LuContainer } from "react-icons/lu";
-import type { EnvironmentOption } from "renderer/routes/_authenticated/components/EnvironmentPickerPill";
+import { LuBox } from "react-icons/lu";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useWorkspaceHostOptions } from "../../../DashboardNewWorkspaceForm/components/DevicePicker/hooks/useWorkspaceHostOptions";
@@ -18,17 +17,12 @@ interface UseWorkspaceSettingMentionProvidersOptions {
 	projects: ProjectOption[];
 	onSelectProject: (projectId: string | null) => void;
 	onSelectHostId: (hostId: string | null) => void;
-	cloud: {
-		environments: EnvironmentOption[];
-		onSelectEnvironment: (environmentId: string) => void;
-	} | null;
 }
 
 export function useWorkspaceSettingMentionProviders({
 	projects,
 	onSelectProject,
 	onSelectHostId,
-	cloud,
 }: UseWorkspaceSettingMentionProvidersOptions): ComposerMentionProvider[] {
 	const { t } = useLingui();
 	const { machineId } = useLocalHostService();
@@ -46,7 +40,7 @@ export function useWorkspaceSettingMentionProviders({
 
 		const projectKeywords = [t({ message: "project" }), "project"];
 		const hostKeywords = [t({ message: "host" }), "host"];
-		const providers = [
+		return [
 			staticProvider(
 				{
 					id: "workspace-projects",
@@ -97,32 +91,11 @@ export function useWorkspaceSettingMentionProviders({
 				],
 			),
 		];
-		if (!cloud) return providers;
-
-		const environmentKeywords = [t({ message: "environment" }), "environment"];
-		return [
-			...providers,
-			staticProvider(
-				{
-					id: "workspace-environments",
-					title: t({ message: "Environment" }),
-					priority: 3,
-				},
-				cloud.environments.map((environment) => ({
-					id: `environment:${environment.id}`,
-					label: environment.name,
-					keywords: environmentKeywords,
-					icon: <LuContainer className="size-4" />,
-					select: () => cloud.onSelectEnvironment(environment.id),
-				})),
-			),
-		];
 	}, [
 		t,
 		projects,
 		onSelectProject,
 		onSelectHostId,
-		cloud,
 		machineId,
 		currentDeviceName,
 		otherHosts,

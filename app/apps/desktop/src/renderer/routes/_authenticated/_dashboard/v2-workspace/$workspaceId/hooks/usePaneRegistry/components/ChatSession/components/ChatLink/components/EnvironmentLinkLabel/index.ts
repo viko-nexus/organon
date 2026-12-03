@@ -1,1 +1,0 @@
-export { EnvironmentLinkLabel } from "./EnvironmentLinkLabel";

@@ -10,7 +10,6 @@ import { V2WorkspacesList } from "./components/V2WorkspacesList";
 import { useAccessibleV2Workspaces } from "./hooks/useAccessibleV2Workspaces";
 import {
 	BUILT_IN_VIEW_ALL,
-	BUILT_IN_VIEW_CLOUD,
 	useV2WorkspacesFilterStore,
 	type V2WorkspacesGroupBy,
 	type V2WorkspacesOrderBy,
@@ -181,7 +180,6 @@ function V2WorkspacesPage() {
 		creatorOptions,
 		hostsById,
 		projectsById,
-		cloudEnabled,
 	} = useAccessibleV2Workspaces({
 		searchQuery: deferredSearchQuery,
 		whereFilter,
@@ -189,18 +187,6 @@ function V2WorkspacesPage() {
 		creatorFilters,
 		includeArchived: showArchived,
 	});
-
-	// No cloud in this org: the Cloud tab is hidden, so land on All but keep
-	// whatever filters the link carried (the host source already reads an
-	// unavailable cloud place as Anywhere).
-	const setActiveViewId = useV2WorkspacesFilterStore(
-		(state) => state.setActiveViewId,
-	);
-	useEffect(() => {
-		if (activeViewId === BUILT_IN_VIEW_CLOUD && isReady && !cloudEnabled) {
-			setActiveViewId(BUILT_IN_VIEW_ALL);
-		}
-	}, [activeViewId, isReady, cloudEnabled, setActiveViewId]);
 
 	// Status buckets are derived per row, so they filter here rather than in
 	// the hook, which only knows about sources and identities.
@@ -231,7 +217,6 @@ function V2WorkspacesPage() {
 				creatorOptions={creatorOptions}
 				hostsById={hostsById}
 				projectsById={projectsById}
-				cloudEnabled={cloudEnabled}
 			/>
 			<div
 				role="tabpanel"

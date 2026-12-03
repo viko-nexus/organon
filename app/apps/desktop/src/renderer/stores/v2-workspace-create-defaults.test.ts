@@ -1,33 +1,28 @@
 import { describe, expect, test } from "bun:test";
-import {
-	type CloudCreateChoice,
-	MAX_CLOUD_CHOICES,
-	rememberCloudChoice,
-} from "./v2-workspace-create-defaults";
+import { dropCloudDefaults } from "./v2-workspace-create-defaults";
 
-describe("rememberCloudChoice", () => {
-	test("merges into the project's entry and bumps it", () => {
-		const choices = rememberCloudChoice(
-			{ a: { environmentId: "env-1", usedAt: 1 } },
-			"a",
-			{ environmentId: "env-2" },
-			5,
-		);
-		expect(choices.a).toEqual({ environmentId: "env-2", usedAt: 5 });
+describe("dropCloudDefaults", () => {
+	test("drops the cloud choices and keeps the device's project", () => {
+		expect(
+			dropCloudDefaults({
+				lastProjectId: "p1",
+				lastHostId: "host-1",
+				lastProjectChoice: {
+					device: { kind: "project", projectId: "p1" },
+					cloud: { kind: "project", projectId: "repo-stand-in" },
+				},
+				cloudChoices: { p1: { environmentId: "env-1", usedAt: 1 } },
+			}),
+		).toEqual({
+			lastProjectId: "p1",
+			lastHostId: "host-1",
+			lastProjectChoice: { device: { kind: "project", projectId: "p1" } },
+		});
 	});
 
-	test("evicts the least recently used past the cap", () => {
-		let choices: Record<string, CloudCreateChoice> = {};
-		for (let i = 0; i <= MAX_CLOUD_CHOICES; i++) {
-			choices = rememberCloudChoice(
-				choices,
-				`p${i}`,
-				{ environmentId: "e" },
-				i,
-			);
-		}
-		expect(Object.keys(choices)).toHaveLength(MAX_CLOUD_CHOICES);
-		expect(choices.p0).toBeUndefined();
-		expect(choices[`p${MAX_CLOUD_CHOICES}`]).toBeDefined();
+	test("a profile with only a cloud choice keeps none", () => {
+		expect(
+			dropCloudDefaults({ lastProjectChoice: { cloud: { kind: "none" } } }),
+		).toEqual({ lastProjectChoice: {} });
 	});
 });

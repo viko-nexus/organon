@@ -44,7 +44,7 @@ export function WorkspaceMoreMenu({
 	const label = t({ message: "More actions" });
 	const { workspace } = useWorkspace();
 	const { v2Workspaces: workspaceActions } = useOptimisticActions();
-	const [rename, setRename] = useState<{ cloud: boolean } | null>(null);
+	const [rename, setRename] = useState(false);
 	const { runAfterClose, onCloseAutoFocus } = useRunAfterMenuClose();
 	const actionPendingRef = useRef(false);
 	const openAfterClose = (action: () => void) => {
@@ -132,7 +132,7 @@ export function WorkspaceMoreMenu({
 					<WorkspaceMoreMenuItems
 						workspace={workspace}
 						runItems={runItems}
-						onRename={(target) => openAfterClose(() => setRename(target))}
+						onRename={() => openAfterClose(() => setRename(true))}
 					/>
 				</DropdownMenuContent>
 			</DropdownMenu>
@@ -142,7 +142,7 @@ export function WorkspaceMoreMenu({
 					title={t({ message: "Rename workspace" })}
 					description={t({ message: "The name shows in the sidebar." })}
 					inputLabel={t({ message: "Workspace name" })}
-					onClose={() => setRename(null)}
+					onClose={() => setRename(false)}
 					onSubmit={(name) => {
 						const trimmed = name.trim();
 						if (!trimmed) return;

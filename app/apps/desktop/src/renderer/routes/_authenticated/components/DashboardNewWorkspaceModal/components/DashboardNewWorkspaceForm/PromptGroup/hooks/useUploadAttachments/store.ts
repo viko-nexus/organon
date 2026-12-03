@@ -1,4 +1,3 @@
-import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { fileToBase64 } from "renderer/lib/file-to-base64";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { create } from "zustand";
@@ -21,33 +20,6 @@ const useAttachmentUploadsStore = create<UploadStoreState>(() => ({
 // Promises live outside the store — they aren't serializable and aren't
 // observed by React. Keyed identically to entries: outer fileId, inner hostUrl.
 const promiseMap = new Map<string, Map<string, Promise<UploadState>>>();
-
-/**
- * The target of an upload when there is no host to send it to: a cloud
- * workspace's sandbox does not exist until after the create. Bytes go to
- * cloud storage instead, and the id a `ready` entry carries is a `files.id`
- * the API resolves, not a host attachment id.
- */
-export const CLOUD_UPLOAD_TARGET = "cloud";
-
-async function uploadToCloud(file: File): Promise<string> {
-	const { fileId, upload } = await apiTrpcClient.attachment.createUpload.mutate(
-		{
-			name: file.name || "attachment",
-			contentType: file.type,
-			sizeBytes: file.size,
-		},
-	);
-	const response = await fetch(upload.url, {
-		method: "PUT",
-		headers: upload.headers,
-		body: file,
-	});
-	if (!response.ok) {
-		throw new Error(`Upload failed (${response.status})`);
-	}
-	return fileId;
-}
 
 function setEntry(fileId: string, hostUrl: string, state: UploadState): void {
 	useAttachmentUploadsStore.setState((s) => ({
@@ -80,18 +52,13 @@ export function startUpload(hostUrl: string, file: StartUploadInput): void {
 
 	const promise = (async (): Promise<UploadState> => {
 		try {
-			const attachmentId =
-				hostUrl === CLOUD_UPLOAD_TARGET
-					? await uploadToCloud(file.file)
-					: (
-							await getHostServiceClientByUrl(
-								hostUrl,
-							).attachments.upload.mutate({
-								data: { kind: "base64", data: await fileToBase64(file.file) },
-								mediaType: file.file.type,
-								originalFilename: file.file.name || undefined,
-							})
-						).attachmentId;
+			const { attachmentId } = await getHostServiceClientByUrl(
+				hostUrl,
+			).attachments.upload.mutate({
+				data: { kind: "base64", data: await fileToBase64(file.file) },
+				mediaType: file.file.type,
+				originalFilename: file.file.name || undefined,
+			});
 			const next: UploadState = {
 				kind: "ready",
 				attachmentId,

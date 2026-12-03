@@ -18,10 +18,7 @@ export function formatPortRowLabel({
 		return { text: `localhost:${port.port}` };
 	}
 	if (!forward) {
-		const where =
-			port.hostType === "cloud"
-				? i18n._(msg({ message: "cloud", context: "port location" }))
-				: i18n._(msg({ message: "remote", context: "port location" }));
+		const where = i18n._(msg({ message: "remote", context: "port location" }));
 		return { text: `${port.port} · ${where}` };
 	}
 	switch (forward.status.state) {

@@ -27,7 +27,6 @@ export const LIST_STATUS_ORDER: BoardColumnKey[] = [
 
 export const GROUP_KEY_SESSIONS = "__sessions__";
 export const GROUP_KEY_UNKNOWN_CREATOR = "__unknown__";
-export const GROUP_KEY_CLOUD = "__cloud__";
 /** Archived tombstones under any non-status grouping; status has its own buckets. */
 export const GROUP_KEY_ARCHIVED = "__archived__";
 
@@ -60,9 +59,7 @@ function groupKey(
 		case "project":
 			return workspace.projectId ?? GROUP_KEY_SESSIONS;
 		case "where":
-			return workspace.hostType === "cloud"
-				? GROUP_KEY_CLOUD
-				: workspace.hostId;
+			return workspace.hostId;
 		case "creator":
 			return workspace.createdByUserId ?? GROUP_KEY_UNKNOWN_CREATOR;
 		default:

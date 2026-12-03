@@ -6,7 +6,6 @@ import { cn } from "@organon/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { memo, type ReactNode, useEffect, useState } from "react";
 import {
-	LuArchive,
 	LuArchiveRestore,
 	LuMonitor,
 	LuMonitorOff,
@@ -30,7 +29,6 @@ import { WorkspaceStateGlyph } from "renderer/routes/_authenticated/_dashboard/v
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/hooks/useAccessibleV2Workspaces";
 import { hasLiveWorkspaceState } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/utils/hasLiveWorkspaceState";
 import { workspaceActivityAt } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/utils/sortWorkspaces";
-import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import { PRIcon } from "renderer/screens/main/components/PRIcon/PRIcon";
 import { usePullRequestPaneIntent } from "renderer/stores/pull-request-pane-intent";
 import { workspaceTitle } from "renderer/utils/workspaceTitle";
@@ -99,7 +97,6 @@ export const V2WorkspaceRow = memo(function V2WorkspaceRow({
 
 	const { t } = useLingui();
 	const navigate = useNavigate();
-	const isCloud = workspace.hostType === "cloud";
 	const isArchived = workspace.archivedAt != null;
 	// The local device is the one running this app — it can't be offline from
 	// its own point of view, whatever presence says.
@@ -166,11 +163,9 @@ export const V2WorkspaceRow = memo(function V2WorkspaceRow({
 		.filter(Boolean)
 		.join("\n");
 
-	const whereLabel = isCloud
-		? t({ message: "Cloud workspace" })
-		: isDeviceOffline
-			? t({ message: `${workspace.hostName}: device offline` })
-			: workspace.hostName;
+	const whereLabel = isDeviceOffline
+		? t({ message: `${workspace.hostName}: device offline` })
+		: workspace.hostName;
 
 	const renderHoverActions = (actions: V2WorkspaceActions) =>
 		isArchived ? (
@@ -190,7 +185,7 @@ export const V2WorkspaceRow = memo(function V2WorkspaceRow({
 		) : (
 			<>
 				{workspace.isInSidebar ? (
-					actions.canRemoveFromSidebar && !isCurrentRoute ? (
+					!isCurrentRoute ? (
 						<RowHoverAction
 							label={t({ message: "Hide from Sidebar" })}
 							onClick={actions.removeFromSidebar}
@@ -207,18 +202,10 @@ export const V2WorkspaceRow = memo(function V2WorkspaceRow({
 					</RowHoverAction>
 				)}
 				<RowHoverAction
-					label={
-						isCloud
-							? t({ message: "Archive workspace" })
-							: t({ message: "Delete workspace" })
-					}
+					label={t({ message: "Delete workspace" })}
 					onClick={actions.openDeleteDialog}
 				>
-					{isCloud ? (
-						<LuArchive className="size-3.5" />
-					) : (
-						<LuTrash2 className="size-3.5" />
-					)}
+					<LuTrash2 className="size-3.5" />
 				</RowHoverAction>
 			</>
 		);
@@ -297,8 +284,8 @@ export const V2WorkspaceRow = memo(function V2WorkspaceRow({
 							</span>
 						) : null}
 						<WorkspaceOwnerAvatar workspace={workspace} />
-						{/* Place mark, as the old row had it: cloud, or another device
-						    (crossed out while it is offline). This device shows nothing. */}
+						{/* Place mark: another device (crossed out while it is offline).
+						    This device shows nothing. */}
 						{workspace.hostType !== "local-device" ? (
 							<span
 								title={whereLabel}
@@ -307,9 +294,7 @@ export const V2WorkspaceRow = memo(function V2WorkspaceRow({
 									isDeviceOffline && "text-muted-foreground/50",
 								)}
 							>
-								{isCloud ? (
-									<CloudGlyph className="size-3.5" />
-								) : isDeviceOffline ? (
+								{isDeviceOffline ? (
 									<LuMonitorOff className="size-3.5" strokeWidth={2} />
 								) : (
 									<LuMonitor className="size-3.5" strokeWidth={2} />

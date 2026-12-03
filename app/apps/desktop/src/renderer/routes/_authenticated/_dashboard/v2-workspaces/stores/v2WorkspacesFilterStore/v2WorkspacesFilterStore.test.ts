@@ -1,8 +1,8 @@
 import { afterAll, beforeEach, expect, test } from "bun:test";
 import {
 	BUILT_IN_VIEW_ALL,
-	BUILT_IN_VIEW_CLOUD,
 	BUILT_IN_VIEW_NEEDS_ME,
+	BUILT_IN_VIEW_WORKING,
 	getViewFilters,
 	MAX_SAVED_VIEWS,
 	migrateWorkspacesView,
@@ -10,7 +10,8 @@ import {
 	sanitizeViewFilters,
 	useV2WorkspacesFilterStore,
 	type V2WorkspacesViewFilters,
-	WHERE_FILTER_CLOUD,
+	WHERE_FILTER_ANYWHERE,
+	WHERE_FILTER_THIS_DEVICE,
 } from "./v2WorkspacesFilterStore";
 
 const currentFilters = (): V2WorkspacesViewFilters => {
@@ -65,11 +66,11 @@ test("reset keeps the layout, lands on All and hides archived workspaces", () =>
 test("applying a built-in view replaces the filters with its preset", () => {
 	useV2WorkspacesFilterStore.setState({ projectFilters: ["project-a"] });
 
-	useV2WorkspacesFilterStore.getState().applyView(BUILT_IN_VIEW_CLOUD);
+	useV2WorkspacesFilterStore.getState().applyView(BUILT_IN_VIEW_WORKING);
 
 	const state = useV2WorkspacesFilterStore.getState();
-	expect(state.activeViewId).toBe(BUILT_IN_VIEW_CLOUD);
-	expect(state.whereFilter).toBe(WHERE_FILTER_CLOUD);
+	expect(state.activeViewId).toBe(BUILT_IN_VIEW_WORKING);
+	expect(state.statusFilters).toEqual(["working"]);
 	expect(state.projectFilters).toEqual([]);
 });
 
@@ -119,8 +120,8 @@ test("saving a view does not alias the live filter arrays", () => {
 
 test("deleting the active view falls back to All", () => {
 	const store = useV2WorkspacesFilterStore;
-	store.getState().setWhereFilter(WHERE_FILTER_CLOUD);
-	store.getState().saveAsNewView("Cloud only");
+	store.getState().setWhereFilter(WHERE_FILTER_THIS_DEVICE);
+	store.getState().saveAsNewView("This device only");
 	const id = store.getState().activeViewId;
 
 	store.getState().deleteView(id);
@@ -128,7 +129,7 @@ test("deleting the active view falls back to All", () => {
 	const state = store.getState();
 	expect(state.savedViews).toEqual([]);
 	expect(state.activeViewId).toBe(BUILT_IN_VIEW_ALL);
-	expect(state.whereFilter).not.toBe(WHERE_FILTER_CLOUD);
+	expect(state.whereFilter).toBe(WHERE_FILTER_ANYWHERE);
 });
 
 test("saved views get unique ids and the cap refuses further saves", () => {
@@ -187,6 +188,10 @@ test("sanitizeViewFilters drops unknown buckets and malformed shapes", () => {
 		statusFilters: ["working"],
 		showArchived: false,
 	});
+	// The Cloud place is gone (D-80); a saved view that still names it reads as Anywhere.
+	expect(sanitizeViewFilters({ whereFilter: "cloud" }).whereFilter).toBe(
+		WHERE_FILTER_ANYWHERE,
+	);
 });
 
 test("a layout saved before project grouping became the default moves to it once", () => {

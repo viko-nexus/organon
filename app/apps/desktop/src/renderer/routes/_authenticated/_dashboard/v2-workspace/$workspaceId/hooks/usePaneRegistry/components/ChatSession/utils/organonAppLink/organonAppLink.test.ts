@@ -16,10 +16,6 @@ describe("parseOrganonAppLink", () => {
 			{ kind: "plugin", pluginName: "linear" },
 		],
 		[
-			"http://127.0.0.1:4890/environments/e1",
-			{ kind: "environment", environmentId: "e1" },
-		],
-		[
 			"http://127.0.0.1:4890/workspaces/w1?tab=chat",
 			{ kind: "workspace", workspaceId: "w1" },
 		],

@@ -26,7 +26,6 @@ import {
 	PROJECT_FILTER_SESSIONS,
 	type V2WorkspacesWhereFilter,
 	WHERE_FILTER_ANYWHERE,
-	WHERE_FILTER_CLOUD,
 	WHERE_FILTER_THIS_DEVICE,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/stores/v2WorkspacesFilterStore";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
@@ -71,13 +70,11 @@ interface UseAccessibleV2WorkspacesResult {
 		{ hostName: string; isOnline: boolean; isLocal: boolean }
 	>;
 	projectsById: Map<string, { projectName: string; iconUrl: string | null }>;
-	/** The org can have cloud workspaces, so "Cloud" is a place to filter by. */
-	cloudEnabled: boolean;
 }
 
 interface UseAccessibleV2WorkspacesOptions {
 	searchQuery?: string;
-	/** Omitted = every host plus the cloud (programmatic callers like the palette). */
+	/** Omitted = every host (programmatic callers like the palette). */
 	whereFilter?: V2WorkspacesWhereFilter;
 	/** Empty/omitted = all projects. May contain PROJECT_FILTER_SESSIONS. */
 	projectFilters?: string[];
@@ -176,15 +173,7 @@ export function useAccessibleV2Workspaces(
 	const activeOrganizationId = useActiveOrganizationId();
 	const currentUserId = session?.user?.id ?? null;
 
-	// shortcut: Organon has no cloud workspaces (D-80); the cloud view and filter go in the next part.
-	const cloudEnabled = false;
-	// "Cloud" reads as Anywhere (the header labels it the same way) rather
-	// than an empty list with no option to leave.
-	const whereFilter =
-		options.whereFilter === WHERE_FILTER_CLOUD
-			? WHERE_FILTER_ANYWHERE
-			: options.whereFilter;
-	const includesHosts = whereFilter !== WHERE_FILTER_CLOUD;
+	const { whereFilter } = options;
 
 	// With a specific device filter (the page), rows come from a single
 	// `workspace.list` against that host — no fan-out, so ten idle hosts can't
@@ -192,11 +181,11 @@ export function useAccessibleV2Workspaces(
 	// into that fan-out: the scoped source runs unscoped (undefined), sharing
 	// query keys with the provider so nothing fetches twice, and archived
 	// tombstones still ride along. Without a filter (palette, dev seeding),
-	// rows come from the provider's already-running fan-out; "Cloud" needs no
-	// host at all. Both hooks always run per the rules of hooks; the unused
-	// one is passed null / left unread and does no work of its own.
+	// rows come from the provider's already-running fan-out. Both hooks always
+	// run per the rules of hooks; the unused one is passed null / left unread
+	// and does no work of its own.
 	const scopedHostId =
-		whereFilter === undefined || whereFilter === WHERE_FILTER_CLOUD
+		whereFilter === undefined
 			? null
 			: whereFilter === WHERE_FILTER_ANYWHERE
 				? undefined
@@ -208,10 +197,7 @@ export function useAccessibleV2Workspaces(
 	});
 	const fanoutSource = useHostWorkspaces();
 	const hostSource = whereFilter === undefined ? fanoutSource : scopedSource;
-	const hostWorkspaces = useMemo(
-		() => (includesHosts ? hostSource.workspaces : []),
-		[includesHosts, hostSource.workspaces],
-	);
+	const hostWorkspaces = hostSource.workspaces;
 
 	const { hosts: hostRows } = useKnownHosts();
 
@@ -625,7 +611,7 @@ export function useAccessibleV2Workspaces(
 		);
 	}, [hostEnriched]);
 
-	const isReady = !includesHosts || hostSource.isReady;
+	const isReady = hostSource.isReady;
 
 	const searchFiltered = useMemo(
 		() =>
@@ -774,6 +760,5 @@ export function useAccessibleV2Workspaces(
 		creatorOptions,
 		hostsById,
 		projectsById,
-		cloudEnabled,
 	};
 }

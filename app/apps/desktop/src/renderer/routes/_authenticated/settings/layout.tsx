@@ -54,7 +54,6 @@ const SECTION_ORDER: SettingsSection[] = [
 	"terminal",
 	"files",
 	"browser",
-	"environments",
 	"agentAccounts",
 	"organization",
 	"teams",

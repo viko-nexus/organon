@@ -17,12 +17,11 @@ const WORKSPACE_ID = "b502bf30-8693-4815-be65-795035e0ce5f";
 const noop = () => {};
 
 const KINDS = [
-	{ kind: "local", isLocalWorkspace: true, isCloudWorkspace: false },
-	{ kind: "remote", isLocalWorkspace: false, isCloudWorkspace: false },
-	{ kind: "cloud", isLocalWorkspace: false, isCloudWorkspace: true },
+	{ kind: "local", isLocalWorkspace: true },
+	{ kind: "remote", isLocalWorkspace: false },
 ];
 
-for (const { kind, isLocalWorkspace, isCloudWorkspace } of KINDS) {
+for (const { kind, isLocalWorkspace } of KINDS) {
 	test(`Copy link on a ${kind} workspace copies its web share link`, async () => {
 		const writes: string[] = [];
 		const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
@@ -38,7 +37,6 @@ for (const { kind, isLocalWorkspace, isCloudWorkspace } of KINDS) {
 							workspaceId={WORKSPACE_ID}
 							projectId="project-1"
 							isLocalWorkspace={isLocalWorkspace}
-							isCloudWorkspace={isCloudWorkspace}
 							isPinned={false}
 							isUnread={false}
 							hasStatus={false}

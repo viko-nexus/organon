@@ -2,8 +2,7 @@ import type { WorkspaceTransactionSnapshot } from "renderer/stores/workspace-cre
 
 export type DashboardSidebarWorkspaceHostType =
 	| "local-device"
-	| "remote-device"
-	| "cloud";
+	| "remote-device";
 
 export type DashboardSidebarWorkspaceType = "local" | "worktree" | "session";
 

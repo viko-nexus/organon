@@ -15,7 +15,6 @@ import type {
 	SessionConfigOption,
 	SessionState,
 	UserContent,
-	UserMessage,
 } from "@organon/chat/protocol";
 import { useApprovals, useChatSession, useTimeline } from "@organon/chat/react";
 import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
@@ -27,7 +26,6 @@ import { toast } from "@organon/ui/sonner";
 import { workspaceTrpc } from "@organon/workspace-client";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { env } from "renderer/env.renderer";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useNow } from "renderer/hooks/useNow";
@@ -67,7 +65,6 @@ import {
 	prependToDraft,
 } from "../Composer";
 import { SessionHeader } from "../SessionHeader";
-import { SetupSessionHeader } from "../SetupSessionHeader";
 import { SubagentView } from "../SubagentView";
 import { Transcript, type TranscriptHandle } from "../Transcript";
 import { useChildrenByParent } from "../Transcript/hooks/useChildrenByParent";
@@ -100,7 +97,6 @@ import { useSubagentTarget } from "./hooks/useSubagentTarget";
 import { cacheGuard, MIN_CONTEXT_TOKENS } from "./utils/cacheGuard";
 import { escapeBack } from "./utils/escapeBack";
 import { settledToolCalls } from "./utils/settledToolCalls";
-import { setupEnvironmentId } from "./utils/setupEnvironmentLink";
 import { subagentsInTurn } from "./utils/subagentsInTurn";
 
 const HANDOFF_SEND_TIMEOUT_MS = 5 * 60_000;
@@ -383,17 +379,6 @@ export function SessionView({
 			: null;
 
 	const snapshotItems = session.snapshot.items;
-	const setupEnvironment = useMemo(() => {
-		for (const { item } of snapshotItems.values()) {
-			if (item.kind === "user_message") {
-				return setupEnvironmentId(
-					userMessageText(item as UserMessage),
-					env.NEXT_PUBLIC_WEB_URL,
-				);
-			}
-		}
-		return null;
-	}, [snapshotItems]);
 	useLaunchPromptDelivered(snapshotItems, onLaunchPromptDelivered);
 	const queuedPrompts = useStableList(
 		useMemo(
@@ -881,9 +866,6 @@ export function SessionView({
 						left={headerLeft}
 						session={session.snapshot.session}
 					/>
-				)}
-				{setupEnvironment && (
-					<SetupSessionHeader environmentId={setupEnvironment} />
 				)}
 				<MessageScroller.Provider
 					autoScroll

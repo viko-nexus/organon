@@ -3,10 +3,7 @@ import { parseOrganonAppLink } from "../organonAppLink";
 import { stripLocation } from "../pathText";
 
 export type LinkUnfurl = {
-	icon:
-		| { kind: "plugin"; name: string }
-		| { kind: "file"; fileName: string }
-		| { kind: "environment" };
+	icon: { kind: "plugin"; name: string } | { kind: "file"; fileName: string };
 	label?: string;
 };
 
@@ -74,8 +71,6 @@ const organonApp: LinkUnfurler = ({ href }, webUrl) => {
 			return { icon, label: link.taskId };
 		case "plugin":
 			return { icon: { kind: "plugin", name: link.pluginName } };
-		case "environment":
-			return { icon: { kind: "environment" } };
 		default:
 			return { icon };
 	}

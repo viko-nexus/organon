@@ -21,10 +21,7 @@ import {
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useFolderFirstImport } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useFolderFirstImport";
 import { useShowImportedProject } from "renderer/routes/_authenticated/_dashboard/components/AddRepositoryModals/hooks/useShowImportedProject";
-import type {
-	SidebarProjectHostFilter,
-	SidebarProjectSortMode,
-} from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
+import type { SidebarProjectSortMode } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
 import {
 	useOpenEmptyProjectModal,
 	useOpenNewProjectModal,
@@ -42,9 +39,6 @@ const HOST_PROJECTS_QUERY_PREFIX = ["host-service", "projects", "list"];
 interface DashboardSidebarWorkspacesHeaderProps {
 	sortMode: SidebarProjectSortMode;
 	onSortModeChange: (mode: SidebarProjectSortMode) => void;
-	/** Null hides the host filter (cloud rows are not inline). */
-	hostFilter: SidebarProjectHostFilter | null;
-	onHostFilterChange: (filter: SidebarProjectHostFilter) => void;
 	filterQuery: string;
 	onFilterQueryChange: (query: string) => void;
 	/** Opens "New folder"; left out when no project shows where to make it. */
@@ -54,8 +48,6 @@ interface DashboardSidebarWorkspacesHeaderProps {
 export function DashboardSidebarWorkspacesHeader({
 	sortMode,
 	onSortModeChange,
-	hostFilter,
-	onHostFilterChange,
 	filterQuery,
 	onFilterQueryChange,
 	onNewFolder,
@@ -152,8 +144,6 @@ export function DashboardSidebarWorkspacesHeader({
 			<DashboardSidebarProjectsSortMenu
 				sortMode={sortMode}
 				onSortModeChange={onSortModeChange}
-				hostFilter={hostFilter}
-				onHostFilterChange={onHostFilterChange}
 			/>
 			<Tooltip delayDuration={700}>
 				<TooltipTrigger asChild>

@@ -21,15 +21,13 @@ import { useDashboardSidebarHoverActions } from "../../../../providers/Dashboard
 import { MoveToGroupItems } from "./components/MoveToGroupItems";
 
 interface DashboardSidebarWorkspaceContextMenuProps
-	extends Omit<WorkspaceMenuState, "isCloudWorkspace">,
+	extends WorkspaceMenuState,
 		WorkspaceMenuActions {
 	/** Null for project-less session workspaces. */
 	projectId: string | null;
 	/** Only sessions and project workspaces can join a group. */
 	isSessionWorkspace?: boolean;
 	isInSection?: boolean;
-	/** Its folder membership is a tag the API keeps, so it groups like any other row. */
-	isCloudWorkspace?: boolean;
 	showDeleteHotkey?: boolean;
 	onCreateSection: () => void;
 	onMoveToSection: (sectionId: string | null) => void;
@@ -40,7 +38,6 @@ export function DashboardSidebarWorkspaceContextMenu({
 	projectId,
 	isSessionWorkspace = false,
 	isInSection,
-	isCloudWorkspace = false,
 	showDeleteHotkey = false,
 	onCreateSection,
 	onMoveToSection,
@@ -70,7 +67,6 @@ export function DashboardSidebarWorkspaceContextMenu({
 					state={{
 						workspaceId,
 						isLocalWorkspace,
-						isCloudWorkspace,
 						isPinned,
 						isUnread,
 						hasStatus,

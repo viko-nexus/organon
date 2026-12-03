@@ -47,7 +47,6 @@ import {
 	sameViewFilters,
 	useV2WorkspacesFilterStore,
 	WHERE_FILTER_ANYWHERE,
-	WHERE_FILTER_CLOUD,
 	WHERE_FILTER_THIS_DEVICE,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/stores/v2WorkspacesFilterStore";
 import {
@@ -55,7 +54,6 @@ import {
 	BOARD_COLUMN_ORDER,
 	type BoardColumnKey,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/utils/deriveBoardColumn";
-import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import { SaveViewPopover } from "../SaveViewPopover";
 import { DeviceOptionLabel } from "./components/DeviceOptionLabel";
 import { V2WorkspacesCollapseAllButton } from "./components/V2WorkspacesCollapseAllButton";
@@ -70,8 +68,6 @@ interface V2WorkspacesFilterBarProps {
 		{ hostName: string; isOnline: boolean; isLocal: boolean }
 	>;
 	projectsById: Map<string, { projectName: string; iconUrl: string | null }>;
-	/** Offers "Cloud" as a place; off when the org has no cloud workspaces. */
-	cloudEnabled: boolean;
 }
 
 function toggleIn(values: string[], value: string): string[] {
@@ -86,12 +82,9 @@ export function V2WorkspacesFilterBar({
 	creatorOptions,
 	hostsById,
 	projectsById,
-	cloudEnabled,
 }: V2WorkspacesFilterBarProps) {
 	const { t } = useLingui();
-	const storedWhereFilter = useV2WorkspacesFilterStore(
-		(state) => state.whereFilter,
-	);
+	const whereFilter = useV2WorkspacesFilterStore((state) => state.whereFilter);
 	const setWhereFilter = useV2WorkspacesFilterStore(
 		(state) => state.setWhereFilter,
 	);
@@ -133,20 +126,12 @@ export function V2WorkspacesFilterBar({
 
 	const remoteHosts = hostOptions.filter((host) => !host.isLocal);
 	const localHostName = hostOptions.find((host) => host.isLocal)?.hostName;
-	// A "Cloud" deep link in an org without cloud reads as Anywhere, which is
-	// what the rows show (useAccessibleV2Workspaces falls back the same way).
-	const whereFilter =
-		storedWhereFilter === WHERE_FILTER_CLOUD && !cloudEnabled
-			? WHERE_FILTER_ANYWHERE
-			: storedWhereFilter;
 	const whereLabel =
 		whereFilter === WHERE_FILTER_THIS_DEVICE
 			? (localHostName ?? t({ message: "This device" }))
-			: whereFilter === WHERE_FILTER_CLOUD
-				? t({ message: "Cloud" })
-				: (remoteHosts.find((host) => host.hostId === whereFilter)?.hostName ??
-					hostsById.get(whereFilter)?.hostName ??
-					t({ message: "Unknown device" }));
+			: (remoteHosts.find((host) => host.hostId === whereFilter)?.hostName ??
+				hostsById.get(whereFilter)?.hostName ??
+				t({ message: "Unknown device" }));
 
 	// A selected project can be absent from projectOptions (options derive from
 	// currently visible rows); fall back to the full project map for its name.
@@ -256,14 +241,6 @@ export function V2WorkspacesFilterBar({
 										}
 									/>
 								</DropdownMenuRadioItem>
-								{cloudEnabled ? (
-									<DropdownMenuRadioItem value={WHERE_FILTER_CLOUD}>
-										<DeviceOptionLabel
-											icon={<CloudGlyph className="size-3.5" />}
-											label={t({ message: "Cloud" })}
-										/>
-									</DropdownMenuRadioItem>
-								) : null}
 								{remoteHosts.length > 0 ? (
 									<>
 										<DropdownMenuSeparator />

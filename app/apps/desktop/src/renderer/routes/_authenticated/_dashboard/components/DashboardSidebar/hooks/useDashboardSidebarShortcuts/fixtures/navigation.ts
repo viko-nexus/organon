@@ -135,7 +135,6 @@ beforeEach(() => {
 	useSidebarSectionsCollapseStore.setState({
 		collapsed: {
 			channels: false,
-			cloud: false,
 			devs: false,
 			pinned: false,
 			sessions: false,
@@ -222,7 +221,6 @@ test("leaves a collapsed Projects section collapsed for a pinned target", async 
 	useSidebarSectionsCollapseStore.setState({
 		collapsed: {
 			channels: false,
-			cloud: false,
 			devs: false,
 			pinned: false,
 			sessions: false,

@@ -5,10 +5,9 @@ import {
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-/** Every host this client can reach, plus the cloud. */
+/** Every host this client can reach. */
 export const WHERE_FILTER_ANYWHERE = "anywhere";
 export const WHERE_FILTER_THIS_DEVICE = "this-device";
-export const WHERE_FILTER_CLOUD = "cloud";
 /** Sentinel for project-less "session" workspaces in the project filter. */
 export const PROJECT_FILTER_SESSIONS = "__sessions__";
 
@@ -59,7 +58,6 @@ export interface V2WorkspacesSavedView {
 export const BUILT_IN_VIEW_ALL = "all";
 export const BUILT_IN_VIEW_NEEDS_ME = "needs-me";
 export const BUILT_IN_VIEW_WORKING = "working";
-export const BUILT_IN_VIEW_CLOUD = "cloud";
 
 export const EMPTY_VIEW_FILTERS: V2WorkspacesViewFilters = {
 	whereFilter: WHERE_FILTER_ANYWHERE,
@@ -79,10 +77,6 @@ export const BUILT_IN_VIEW_FILTERS: Record<string, V2WorkspacesViewFilters> = {
 	[BUILT_IN_VIEW_WORKING]: {
 		...EMPTY_VIEW_FILTERS,
 		statusFilters: ["working"],
-	},
-	[BUILT_IN_VIEW_CLOUD]: {
-		...EMPTY_VIEW_FILTERS,
-		whereFilter: WHERE_FILTER_CLOUD,
 	},
 };
 
@@ -117,16 +111,21 @@ const stringList = (value: unknown): string[] =>
 		? value.filter((entry): entry is string => typeof entry === "string")
 		: [];
 
+/** A where filter from a saved view or a link; the removed Cloud place
+ * ("cloud", before D-80) reads as Anywhere. */
+export function sanitizeWhereFilter(value: unknown): V2WorkspacesWhereFilter {
+	return typeof value === "string" && value && value !== "cloud"
+		? value
+		: WHERE_FILTER_ANYWHERE;
+}
+
 /** Rehydrated or deep-linked filters may name buckets or shapes this build no
  * longer knows; drop what it cannot render instead of throwing in the header. */
 export function sanitizeViewFilters(
 	filters: Partial<V2WorkspacesViewFilters> | null | undefined,
 ): V2WorkspacesViewFilters {
 	return {
-		whereFilter:
-			typeof filters?.whereFilter === "string" && filters.whereFilter
-				? filters.whereFilter
-				: WHERE_FILTER_ANYWHERE,
+		whereFilter: sanitizeWhereFilter(filters?.whereFilter),
 		projectFilters: stringList(filters?.projectFilters),
 		creatorFilters: stringList(filters?.creatorFilters),
 		statusFilters: stringList(filters?.statusFilters).filter(

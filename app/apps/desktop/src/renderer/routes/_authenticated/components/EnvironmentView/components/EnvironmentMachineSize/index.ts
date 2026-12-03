@@ -1,1 +1,0 @@
-export { EnvironmentMachineSize } from "./EnvironmentMachineSize";

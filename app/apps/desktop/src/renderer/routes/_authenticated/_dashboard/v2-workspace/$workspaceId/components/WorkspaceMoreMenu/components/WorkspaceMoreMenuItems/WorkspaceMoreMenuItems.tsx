@@ -9,7 +9,7 @@ import { useWorkspaceMoreMenuState } from "./hooks/useWorkspaceMoreMenuState";
 interface WorkspaceMoreMenuItemsProps {
 	workspace: HostShapedWorkspace;
 	runItems: ReactNode;
-	onRename: (target: { cloud: boolean }) => void;
+	onRename: () => void;
 }
 
 /** Mounted only while the menu is open, so its queries run only then. */
@@ -18,7 +18,7 @@ export function WorkspaceMoreMenuItems({
 	runItems,
 	onRename,
 }: WorkspaceMoreMenuItemsProps) {
-	const { state, isMine, togglePin, markTerminalsSeen } =
+	const { state, togglePin, markTerminalsSeen } =
 		useWorkspaceMoreMenuState(workspace);
 	const actions = useWorkspaceMenuActions({
 		workspaceId: workspace.id,
@@ -36,17 +36,14 @@ export function WorkspaceMoreMenuItems({
 			state={state}
 			actions={{
 				onTogglePin: togglePin,
-				onRename: () => onRename({ cloud: state.isCloudWorkspace }),
+				onRename,
 				onCopyPath: actions.handleCopyPath,
 				onCopyBranchName: actions.handleCopyBranchName,
 				onCopyWorkspaceId: actions.handleCopyWorkspaceId,
 				onToggleUnread: actions.handleToggleUnread,
 				onClearStatus: actions.handleClearStatus,
 				onRemovePullRequest: actions.handleRemovePullRequest,
-				onRemoveFromSidebar:
-					state.isCloudWorkspace && isMine
-						? undefined
-						: actions.handleRemoveFromSidebar,
+				onRemoveFromSidebar: actions.handleRemoveFromSidebar,
 				onDelete: actions.requestDelete,
 			}}
 			leadingItems={

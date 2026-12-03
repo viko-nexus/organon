@@ -2,7 +2,6 @@ import { Trans } from "@lingui/react/macro";
 import { cn } from "@organon/ui/utils";
 import type { ReactNode } from "react";
 import {
-	LuArchive,
 	LuBellOff,
 	LuClipboard,
 	LuCopy,
@@ -29,8 +28,6 @@ export interface WorkspaceMenuState {
 	workspaceId: string;
 	/** Has a path on this computer to open or copy. */
 	isLocalWorkspace: boolean;
-	/** No host bindings to clear, and archived rather than deleted. */
-	isCloudWorkspace: boolean;
 	isPinned: boolean;
 	isUnread: boolean;
 	hasStatus: boolean;
@@ -47,7 +44,7 @@ export interface WorkspaceMenuActions {
 	onToggleUnread: () => void;
 	onClearStatus: () => void;
 	onRemovePullRequest: () => void;
-	/** Absent when the workspace cannot leave the sidebar (your own cloud workspace). */
+	/** Absent when the workspace cannot leave the sidebar here. */
 	onRemoveFromSidebar?: () => void;
 	onDelete?: () => void;
 }
@@ -160,13 +157,13 @@ export function WorkspaceMenuItems({
 					</>
 				)}
 			</Item>
-			{state.hasStatus && !state.isCloudWorkspace && (
+			{state.hasStatus && (
 				<Item onSelect={actions.onClearStatus}>
 					<LuBellOff className={icon} />
 					<Trans>Clear Status</Trans>
 				</Item>
 			)}
-			{state.hasPullRequest && !state.isCloudWorkspace && (
+			{state.hasPullRequest && (
 				<Item onSelect={actions.onRemovePullRequest}>
 					<LuUnlink className={icon} />
 					<Trans>Remove PR Link</Trans>
@@ -200,17 +197,8 @@ export function WorkspaceMenuItems({
 					onSelect={actions.onDelete}
 					className="text-destructive focus:text-destructive"
 				>
-					{state.isCloudWorkspace ? (
-						<>
-							<LuArchive className={cn(icon, "text-destructive")} />
-							<Trans>Archive</Trans>
-						</>
-					) : (
-						<>
-							<LuTrash2 className={cn(icon, "text-destructive")} />
-							<Trans>Delete</Trans>
-						</>
-					)}
+					<LuTrash2 className={cn(icon, "text-destructive")} />
+					<Trans>Delete</Trans>
 					{showDeleteShortcut && <Shortcut>{deleteHotkeyText}</Shortcut>}
 				</Item>
 			)}

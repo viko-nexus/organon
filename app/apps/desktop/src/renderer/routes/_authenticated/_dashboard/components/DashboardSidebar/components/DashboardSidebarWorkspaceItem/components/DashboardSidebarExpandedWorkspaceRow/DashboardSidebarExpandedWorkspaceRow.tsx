@@ -12,7 +12,6 @@ import {
 	useRef,
 } from "react";
 import { HiCheck, HiMiniXMark } from "react-icons/hi2";
-import { LuArchive } from "react-icons/lu";
 import { WorkspaceNameMarquee } from "renderer/components/WorkspaceNameMarquee";
 import { useFocusVisible } from "renderer/hooks/useFocusVisible";
 import { HotkeyLabel } from "renderer/hotkeys";
@@ -23,7 +22,6 @@ import { navigateToV2Workspace } from "renderer/routes/_authenticated/_dashboard
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
 import { getStatusTooltip } from "renderer/screens/main/components/StatusIndicator";
 import { RenameInput } from "renderer/screens/main/components/WorkspaceSidebar/RenameInput";
-import { useBoxPressure } from "renderer/stores/box-pressure";
 import { useInlineWorkspacePortsEnabled } from "renderer/stores/inline-workspace-ports";
 import { usePullRequestPaneIntent } from "renderer/stores/pull-request-pane-intent";
 import type { ActivePaneStatus } from "shared/tabs-types";
@@ -132,11 +130,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 		}, [isActive]);
 
 		const creationStatusText = isPending ? t({ message: "Creating…" }) : null;
-		const isCloudWorkspace = hostType === "cloud";
-		const boxPressure = useBoxPressure(isCloudWorkspace ? workspace.id : null);
-		const closeLabel = isCloudWorkspace
-			? t({ message: "Archive workspace" })
-			: t({ message: "Delete workspace" });
+		const closeLabel = t({ message: "Delete workspace" });
 		// The slot stays the PR's button whatever glyph precedence puts in it,
 		// so a working row's PR is one click away, as before.
 		const showsPullRequest = !isPending && pullRequest !== null;
@@ -355,7 +349,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 								/>
 							)}
 							<div className="grid items-center justify-items-end [&>*]:col-start-1 [&>*]:row-start-1">
-								{/* Not plain focus-within: a clicked row keeps focus, and the open cloud row's glyph must stay in view while it connects. */}
+								{/* Not plain focus-within: a clicked row keeps focus. */}
 								<span
 									className={cn(
 										"flex",
@@ -367,10 +361,6 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 									<DashboardSidebarWorkspaceHostGlyph
 										hostType={hostType}
 										hostIsOnline={hostIsOnline}
-										pressure={boxPressure?.level ?? null}
-										cloudState={
-											workspace.sandboxStatus === "asleep" ? "asleep" : "on"
-										}
 									/>
 								</span>
 								{!isPending && !isSelected && (
@@ -400,11 +390,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 													className="flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
 													aria-label={closeLabel}
 												>
-													{isCloudWorkspace ? (
-														<LuArchive className="size-3.5" />
-													) : (
-														<HiMiniXMark className="size-3.5" />
-													)}
+													<HiMiniXMark className="size-3.5" />
 												</button>
 											</TooltipTrigger>
 											<TooltipContent side="top">

@@ -42,10 +42,6 @@ describe("unfurlLink", () => {
 				label: "plugin-page-xy56xt",
 			},
 		],
-		[
-			"http://127.0.0.1:4890/environments/e1",
-			{ icon: { kind: "environment" } },
-		],
 	])("%s", (href, expected) => {
 		expect(unfurlLink(href, false, WEB)).toEqual(expected as never);
 	});

@@ -13,7 +13,6 @@ import {
 	HiOutlineComputerDesktop,
 	HiOutlineCpuChip,
 	HiOutlineCreditCard,
-	HiOutlineCube,
 	HiOutlineDevicePhoneMobile,
 	HiOutlineDocumentText,
 	HiOutlineEnvelope,
@@ -62,8 +61,7 @@ export type SettingsRoute =
 	| "/settings/security"
 	| "/settings/permissions"
 	| "/settings/projects"
-	| "/settings/hosts"
-	| "/settings/environments";
+	| "/settings/hosts";
 
 export interface SettingsSectionItem {
 	id: SettingsRoute;
@@ -258,14 +256,6 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 			message: "Cloud",
 		}),
 		items: [
-			{
-				id: "/settings/environments",
-				section: "environments",
-				label: msg({
-					message: "Environments",
-				}),
-				icon: HiOutlineCube,
-			},
 			{
 				id: "/settings/agent-accounts",
 				section: "agentAccounts",

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
 	BUILT_IN_VIEW_ALL,
-	BUILT_IN_VIEW_CLOUD,
+	BUILT_IN_VIEW_WORKING,
 	EMPTY_VIEW_FILTERS,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/stores/v2WorkspacesFilterStore";
 import {
@@ -36,7 +36,9 @@ describe("parseWorkspacesSearch", () => {
 
 	test("resolveViewId accepts built-ins and this profile's saved views", () => {
 		const saved = [{ id: "v1", name: "Mine", filters: EMPTY_VIEW_FILTERS }];
-		expect(resolveViewId(BUILT_IN_VIEW_CLOUD, saved)).toBe(BUILT_IN_VIEW_CLOUD);
+		expect(resolveViewId(BUILT_IN_VIEW_WORKING, saved)).toBe(
+			BUILT_IN_VIEW_WORKING,
+		);
 		expect(resolveViewId("v1", saved)).toBe("v1");
 	});
 

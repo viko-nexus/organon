@@ -38,12 +38,6 @@ export const useBoxPressureStore = create<BoxPressureState>()((set) => ({
 	clear: () => set({ workspaces: {} }),
 }));
 
-export function useBoxPressure(workspaceId: string | null): BoxPressure | null {
-	return useBoxPressureStore((state) =>
-		workspaceId ? (state.workspaces[workspaceId] ?? null) : null,
-	);
-}
-
 export function boxPressureEpisode(pressure: BoxPressure): string {
 	return pressure.reap ? `reap:${pressure.reap.at}` : "stall";
 }
