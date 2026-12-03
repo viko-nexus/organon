@@ -8537,6 +8537,12 @@ msgstr "Mover a una pestaña"
 msgid "Moved \"{name}\" to {group}"
 msgstr "«{name}» movida a {group}"
 
+msgid "Moved to {to}"
+msgstr "Movido a {to}"
+
+msgid "Moved to {to} — {from} reached its limit"
+msgstr "Movido a {to}: {from} alcanzó su límite"
+
 msgid "Multi-select"
 msgstr "Selección múltiple"
 

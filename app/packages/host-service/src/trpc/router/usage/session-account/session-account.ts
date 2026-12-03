@@ -77,6 +77,19 @@ export async function readAccountIdentity(
 	}
 }
 
+export function usesApiCredentials(
+	agent: string,
+	env: Record<string, string | undefined>,
+): boolean {
+	return Boolean(
+		agent === "codex"
+			? env.OPENAI_API_KEY
+			: agent === "claude"
+				? env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN
+				: false,
+	);
+}
+
 export async function captureSessionAccount(
 	agent: string | undefined,
 	profile: string,

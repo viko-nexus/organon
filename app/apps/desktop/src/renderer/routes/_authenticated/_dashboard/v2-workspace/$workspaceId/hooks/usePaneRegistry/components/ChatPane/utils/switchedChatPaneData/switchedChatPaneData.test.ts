@@ -14,6 +14,20 @@ const claudeChat: ChatPaneData = {
 };
 
 describe("switchedChatPaneData", () => {
+	it("keeps the selected entry independently of its model name", () => {
+		const next = switchedChatPaneData(claudeChat, {
+			presetId: "claude",
+			configId: "router",
+			providerEntryKey: "9router:codex",
+			model: { id: "cx/gpt-5" },
+			modeId: undefined,
+			handoffPrompt: null,
+			fromLabel: "Claude",
+			note: "unused",
+		});
+		expect(next.providerEntryKey).toBe("9router:codex");
+	});
+
 	it("moves the pane to the new provider and keeps the old chat as earlier history", () => {
 		const next = switchedChatPaneData(claudeChat, {
 			presetId: "codex",

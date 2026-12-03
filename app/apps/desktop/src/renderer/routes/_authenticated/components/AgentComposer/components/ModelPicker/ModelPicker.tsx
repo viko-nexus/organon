@@ -79,13 +79,14 @@ export function ModelPicker({
 	);
 	const choose = (configId: string, value: string) =>
 		select(configId, value, () => onSelect(configId, value));
-	const currentAgent = agentSwitcher?.agents.find(
-		(agent) =>
-			agentChoiceKey(agent) ===
-			agentChoiceKey({
-				presetId: agentSwitcher.currentPresetId,
-				configId: agentSwitcher.currentConfigId,
-			}),
+	const currentAgent = agentSwitcher?.agents.find((agent) =>
+		agentSwitcher.currentKey
+			? agent.key === agentSwitcher.currentKey
+			: agentChoiceKey(agent) ===
+				agentChoiceKey({
+					presetId: agentSwitcher.currentPresetId,
+					configId: agentSwitcher.currentConfigId,
+				}),
 	);
 	const agentIcon = agentSwitcher
 		? getPresetIcon(
@@ -216,9 +217,9 @@ export function ModelPicker({
 						agentSwitcher={
 							agentSwitcher && {
 								...agentSwitcher,
-								onSwitch: (presetId, picked, configId) => {
+								onSwitch: (presetId, picked, configId, key) => {
 									onOpenChange(false);
-									agentSwitcher.onSwitch(presetId, picked, configId);
+									agentSwitcher.onSwitch(presetId, picked, configId, key);
 								},
 							}
 						}

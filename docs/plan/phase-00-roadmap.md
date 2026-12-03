@@ -39,6 +39,8 @@ Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (M
       and agents).
 - [ ] 15 · [Self-learning memory, after Hermes Agent](phase-15-self-learning-memory.md) (approved
       2026-12-03, D-86: stage 1 first, cheaper review model by quota, global + per-project memory).
+- [ ] 16 · [One provider list: chat default, picker, rings and fallback](phase-16-one-provider-list.md)
+      (approved 2026-12-04, D-88).
 
 ## Phase 0 · Repository (done 2026-11-17)
 

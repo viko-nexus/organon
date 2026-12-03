@@ -96,6 +96,13 @@ export interface EarlierChat {
 	label: string;
 }
 
+/** A chat's move to another provider or login, shown as one line above it. */
+export interface ChatMove {
+	to: string;
+	from: string;
+	reason?: "usage_limit";
+}
+
 export interface ChatPaneData {
 	terminalId: string;
 	draftId?: string;
@@ -114,12 +121,16 @@ export interface ChatPaneData {
 	}>;
 	queuedPrompts?: UserContent[][];
 	launchPrompt?: string;
+	/** The selected provider-list entry, independent of model changes. */
+	providerEntryKey?: string;
 	chatModelId?: string;
 	chatEffortId?: string;
 	chatModeId?: string;
 	chatTitle?: string;
 	/** Chats this pane ran before switching provider, oldest first; shown read-only above. */
 	earlierChats?: EarlierChat[];
+	/** The chat's last move to another provider or login. */
+	lastMove?: ChatMove;
 	/** A Organon agent's session: the pane reads it from the agent session store, not the host. */
 	agentSession?: { id: string; agentName: string };
 }

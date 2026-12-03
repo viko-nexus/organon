@@ -8537,6 +8537,12 @@ msgstr "Přesunout na kartu"
 msgid "Moved \"{name}\" to {group}"
 msgstr "„{name}“ přesunuto do skupiny {group}"
 
+msgid "Moved to {to}"
+msgstr "Přesunuto na {to}"
+
+msgid "Moved to {to} — {from} reached its limit"
+msgstr "Přesunuto na {to} — {from} dosáhl limitu"
+
 msgid "Multi-select"
 msgstr "Výběr více možností"
 

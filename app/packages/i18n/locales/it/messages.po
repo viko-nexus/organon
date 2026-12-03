@@ -8537,6 +8537,12 @@ msgstr "Sposta in una scheda"
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\" spostata in {group}"
 
+msgid "Moved to {to}"
+msgstr "Spostata su {to}"
+
+msgid "Moved to {to} — {from} reached its limit"
+msgstr "Spostata su {to}: {from} ha raggiunto il limite"
+
 msgid "Multi-select"
 msgstr "Selezione multipla"
 

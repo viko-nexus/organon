@@ -21,6 +21,7 @@ import type {
 } from "../../types";
 import { focusOrAddTerminalPane } from "../../utils/focusTerminalPane";
 import { readLastChatAgent } from "../../utils/lastChatAgent";
+import { useNewChatEntry } from "../useNewChatEntry";
 
 export interface CreateNewAgentSessionInput {
 	configId: string;
@@ -42,6 +43,7 @@ export type OpenAgentChat = (
 	input: Omit<CreateNewAgentSessionInput, "forkSessionId" | "prompt"> & {
 		prompt?: string;
 		presetId?: string;
+		providerEntryKey?: string;
 	},
 ) => Promise<{ terminalId: string } | null>;
 
@@ -66,6 +68,7 @@ export function useAgentSessionLauncher({
 	const { hostUrl } = useWorkspaceClient();
 	const { data: agentConfigs } = useV2AgentConfigs(hostUrl);
 	const queryClient = useQueryClient();
+	const newChatEntry = useNewChatEntry(hostUrl);
 
 	const openChatPane = useCallback<OpenAgentChat>(
 		async (input) => {
@@ -96,6 +99,9 @@ export function useAgentSessionLauncher({
 					...(input.attachments?.length
 						? { pendingAttachments: input.attachments }
 						: {}),
+					...(input.providerEntryKey
+						? { providerEntryKey: input.providerEntryKey }
+						: {}),
 					...(input.modelId ? { chatModelId: input.modelId } : {}),
 					...(input.modeId ? { chatModeId: input.modeId } : {}),
 				} satisfies ChatPaneData,
@@ -117,6 +123,24 @@ export function useAgentSessionLauncher({
 	);
 
 	const openNewChat = useCallback<OpenNewChat>(async () => {
+		let entry: Awaited<ReturnType<typeof newChatEntry>>;
+		try {
+			entry = await newChatEntry();
+		} catch (error) {
+			console.warn("[new-chat] could not set the login", error);
+			toast.error(errorMessage(error, t({ message: "Unknown error" })));
+			return null;
+		}
+		const launch = entry?.launch;
+		if (entry && launch) {
+			return openChatPane({
+				configId: launch.configId ?? "",
+				presetId: launch.presetId,
+				providerEntryKey: entry.key,
+				...(launch.model ? { modelId: launch.model } : {}),
+				placement: "new-tab",
+			});
+		}
 		const configs = await queryClient
 			.ensureQueryData(v2AgentConfigsQueryOptions(hostUrl))
 			.catch(() => agentConfigs ?? []);
@@ -131,7 +155,7 @@ export function useAgentSessionLauncher({
 			return null;
 		}
 		return openChatPane({ configId: "", presetId, placement: "new-tab" });
-	}, [queryClient, hostUrl, agentConfigs, openChatPane, t]);
+	}, [queryClient, hostUrl, agentConfigs, openChatPane, newChatEntry, t]);
 
 	const createNewAgentSession = useCallback<CreateNewAgentSession>(
 		async (input) => {

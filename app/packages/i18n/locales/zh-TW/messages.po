@@ -8537,6 +8537,12 @@ msgstr "移動到分頁"
 msgid "Moved \"{name}\" to {group}"
 msgstr "已將「{name}」移動到 {group}"
 
+msgid "Moved to {to}"
+msgstr "已移至 {to}"
+
+msgid "Moved to {to} — {from} reached its limit"
+msgstr "已移至 {to} — {from} 已達上限"
+
 msgid "Multi-select"
 msgstr "多選"
 

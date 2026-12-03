@@ -20,6 +20,8 @@ import type { AgentSwitcher } from "../../types";
 import { agentChoiceKey } from "../../utils/agentChoiceKey";
 
 type Row = {
+	/** The tab the row belongs to. */
+	key?: string;
 	presetId: string;
 	configId?: string;
 	id: string | null;
@@ -29,6 +31,9 @@ type Row = {
 };
 
 const FAVORITES_TAB = "favorites";
+
+const tabKey = (agent: { key?: string; presetId: string; configId?: string }) =>
+	agent.key ?? agentChoiceKey(agent);
 const SHORTCUT_ROW_LIMIT = 9;
 const SHORTCUT_MODIFIER =
 	typeof navigator !== "undefined" &&
@@ -52,14 +57,16 @@ export function ModelPanel({
 }) {
 	const { t } = useLingui();
 	const isDark = useIsDarkTheme();
-	const currentKey = agentSwitcher
-		? agentChoiceKey({
+	// The tab the chat runs on; its rows are the session's own models.
+	const inUseKey = agentSwitcher
+		? (agentSwitcher.currentKey ??
+			agentChoiceKey({
 				presetId: agentSwitcher.currentPresetId,
 				configId: agentSwitcher.currentConfigId,
-			})
+			}))
 		: "";
 	const [query, setQuery] = useState("");
-	const [tab, setTab] = useState(currentKey);
+	const [tab, setTab] = useState(inUseKey);
 	const { favorites, toggle } = useFavoriteModels();
 	const listRef = useRef<HTMLDivElement>(null);
 
@@ -68,7 +75,7 @@ export function ModelPanel({
 		return () => cancelAnimationFrame(frame);
 	}, [searchRef]);
 
-	const rowKey = (row: Row) => `${agentChoiceKey(row)}:${row.id ?? ""}`;
+	const rowKey = (row: Row) => `${tabKey(row)}:${row.id ?? ""}`;
 	const isFavorite = (row: Row) =>
 		favorites.some(
 			(favorite) =>
@@ -76,17 +83,16 @@ export function ModelPanel({
 				favorite.id === row.id,
 		);
 	const rowsFor = (key: string): Row[] => {
-		const agent = agentSwitcher?.agents.find(
-			(entry) => agentChoiceKey(entry) === key,
-		);
+		const agent = agentSwitcher?.agents.find((entry) => tabKey(entry) === key);
 		const owner = {
+			key,
 			presetId: agent?.presetId ?? key,
 			...(agent?.configId ? { configId: agent.configId } : {}),
 		};
-		if (key === currentKey && model) {
+		if (key === inUseKey && model) {
 			return model.options.map((option) => ({ ...option, ...owner }));
 		}
-		const models = key === currentKey ? [] : (agent?.models ?? []);
+		const models = key === inUseKey ? [] : (agent?.models ?? []);
 		return models.length > 0
 			? models.map((entry) => ({ ...entry, ...owner }))
 			: [{ ...owner, id: null, label: t({ message: "Default" }) }];
@@ -94,18 +100,23 @@ export function ModelPanel({
 	const onFavoritesTab = tab === FAVORITES_TAB;
 	const rows: Row[] = onFavoritesTab
 		? favorites.flatMap((favorite) => {
-				const agent = agentSwitcher?.agents.find(
+				const agents = (agentSwitcher?.agents ?? []).filter(
 					(entry) => agentChoiceKey(entry) === agentChoiceKey(favorite),
 				);
-				return agent ? [{ ...favorite, agentLabel: agent.label }] : [];
+				// The tab in use when it runs the favorite's agent, so its login stays.
+				const agent =
+					agents.find((entry) => tabKey(entry) === inUseKey) ?? agents[0];
+				return agent
+					? [{ ...favorite, key: tabKey(agent), agentLabel: agent.label }]
+					: [];
 			})
 		: rowsFor(tab);
 	const accounts =
-		tab === currentKey && agentSwitcher?.onSwitchAccount
+		tab === inUseKey && agentSwitcher?.onSwitchAccount
 			? (agentSwitcher.accounts ?? [])
 			: [];
 	const pickRow = (row: Row) => {
-		if (agentChoiceKey(row) === currentKey) {
+		if (tabKey(row) === inUseKey) {
 			if (row.id) onPick(row.id);
 			return;
 		}
@@ -113,6 +124,7 @@ export function ModelPanel({
 			row.presetId,
 			row.id ? { id: row.id, label: row.label } : null,
 			row.configId,
+			tabKey(row),
 		);
 	};
 
@@ -141,10 +153,11 @@ export function ModelPanel({
 					configId: undefined,
 					iconId: undefined,
 					label: t({ message: "Favorites" }),
+					tabLabel: undefined,
 				},
 				...agentSwitcher.agents.map((agent) => ({
 					...agent,
-					key: agentChoiceKey(agent),
+					key: tabKey(agent),
 				})),
 			]
 		: [];
@@ -197,8 +210,7 @@ export function ModelPanel({
 	const renderRow = (row: Row, index: number) => {
 		const favorited = isFavorite(row);
 		const selected =
-			agentChoiceKey(row) === currentKey &&
-			row.id === (model?.currentValue ?? null);
+			tabKey(row) === inUseKey && row.id === (model?.currentValue ?? null);
 		return (
 			<DropdownMenuItem
 				aria-current={selected ? "true" : undefined}
@@ -262,13 +274,13 @@ export function ModelPanel({
 		<div className="flex min-h-0 flex-col" onKeyDownCapture={onPanelKeyDown}>
 			{tabs.length > 0 ? (
 				<div
-					className="flex shrink-0 items-center gap-0.5 border-b px-1.5 py-1.5"
+					className="flex shrink-0 items-center gap-0.5 overflow-x-auto border-b px-1.5 py-1.5"
 					role="tablist"
 				>
 					{tabs.map((entry) => {
 						const selected = entry.key === tab;
 						// The provider the chat runs on now, so a fallback move shows.
-						const inUse = entry.key === currentKey;
+						const inUse = entry.key === inUseKey;
 						const title = inUse
 							? `${entry.label} · ${t({ message: "In use" })}`
 							: entry.label;
@@ -276,6 +288,19 @@ export function ModelPanel({
 							entry.key === FAVORITES_TAB
 								? null
 								: getPresetIcon(entry.iconId ?? entry.presetId, isDark);
+						const duplicateLabel =
+							entry.tabLabel &&
+							tabs.some(
+								(other) =>
+									other.key !== entry.key && other.tabLabel === entry.tabLabel,
+							);
+						const text =
+							(duplicateLabel ? entry.label : entry.tabLabel) ??
+							(entry.configId
+								? entry.label
+								: inUse
+									? agentSwitcher?.via
+									: undefined);
 						return (
 							<button
 								aria-label={title}
@@ -320,11 +345,7 @@ export function ModelPanel({
 								) : (
 									entry.label.slice(0, 2)
 								)}
-								{entry.configId ? (
-									<span>{entry.label}</span>
-								) : entry.key === currentKey && agentSwitcher?.via ? (
-									<span>{agentSwitcher.via}</span>
-								) : null}
+								{text ? <span>{text}</span> : null}
 							</button>
 						);
 					})}

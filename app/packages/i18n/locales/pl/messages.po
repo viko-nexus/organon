@@ -8537,6 +8537,12 @@ msgstr "Przenieś do karty"
 msgid "Moved \"{name}\" to {group}"
 msgstr "Przeniesiono „{name}” do grupy {group}"
 
+msgid "Moved to {to}"
+msgstr "Przeniesiono do {to}"
+
+msgid "Moved to {to} — {from} reached its limit"
+msgstr "Przeniesiono do {to} — {from} osiągnął limit"
+
 msgid "Multi-select"
 msgstr "Wielokrotny wybór"
 

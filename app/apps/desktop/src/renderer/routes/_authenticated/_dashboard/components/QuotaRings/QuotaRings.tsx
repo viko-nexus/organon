@@ -13,10 +13,7 @@ import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
-import {
-	expandFallbackOrder,
-	switchableAccounts,
-} from "renderer/routes/_authenticated/utils/fallbackOrder";
+import { providerEntries } from "renderer/routes/_authenticated/utils/providerEntries";
 import { useSettings } from "renderer/stores/settings";
 import { nineRouterAgentServerUrl } from "shared/nine-router";
 import { QuotaRing } from "./components/QuotaRing";
@@ -60,10 +57,15 @@ export function QuotaRings({
 			refetchInterval: NINE_ROUTER_REFETCH_INTERVAL_MS,
 		},
 	);
-	const fallbackOrder = expandFallbackOrder(
-		preferences.chatProviderFallback.order,
-		switchableAccounts(quota.data ?? []),
-	);
+	const fallbackOrder = providerEntries({
+		order: preferences.chatProviderFallback.order,
+		accounts: quota.data ?? [],
+		nineRouter:
+			hasNineRouter && nineRouter.data?.state === "ok"
+				? nineRouter.data.accounts
+				: [],
+		configs: agentConfigs ?? [],
+	}).map((entry) => entry.key);
 	const entries = isShown
 		? selectQuotaRings(
 				quota.data ?? [],

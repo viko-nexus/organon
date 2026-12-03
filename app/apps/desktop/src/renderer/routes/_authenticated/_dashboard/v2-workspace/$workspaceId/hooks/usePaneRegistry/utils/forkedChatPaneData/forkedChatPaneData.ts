@@ -10,6 +10,9 @@ export function forkedChatPaneData(
 		terminalId: fork.terminalId,
 		sessionId: fork.sessionId,
 		...(agent ? { agent: freshChatAgent(agent) } : {}),
+		...(source.providerEntryKey
+			? { providerEntryKey: source.providerEntryKey }
+			: {}),
 		...(chatModelId ? { chatModelId } : {}),
 		...(chatEffortId ? { chatEffortId } : {}),
 		...(chatModeId ? { chatModeId } : {}),

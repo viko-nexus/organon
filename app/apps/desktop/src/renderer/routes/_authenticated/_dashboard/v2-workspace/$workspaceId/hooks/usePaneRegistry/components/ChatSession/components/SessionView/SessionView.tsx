@@ -99,6 +99,7 @@ import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
 import { useStoredHistory } from "./hooks/useStoredHistory";
 import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
 import { useSubagentTarget } from "./hooks/useSubagentTarget";
+import { attemptFallbackSwitch } from "./utils/attemptFallbackSwitch";
 import { cacheGuard, MIN_CONTEXT_TOKENS } from "./utils/cacheGuard";
 import { escapeBack } from "./utils/escapeBack";
 import { settledToolCalls } from "./utils/settledToolCalls";
@@ -193,17 +194,17 @@ export function SessionView({
 	agentSwitch?: {
 		currentPresetId: string;
 		currentConfigId?: string;
+		/** The provider list entry the chat runs on. */
+		currentKey?: string;
 		via?: string;
 		agents: AgentChoice[];
-		/** The logins of the chat's own provider, when it has more than one. */
+		/** The logins of the chat's own provider, when they are not tabs. */
 		accounts?: AccountChoice[];
-		onSwitchAccount?: (key: string, reason?: "usage_limit") => void;
-		/** Where the chat moves by itself when its provider hits a usage limit. */
+		onSwitchAccount?: (key: string) => void;
+		/** The provider list entry the chat moves to by itself at a usage limit. */
 		fallback?: {
+			key: string;
 			presetId: string;
-			configId?: string;
-			/** Set when the entry is one login of the provider. */
-			account?: string;
 			label: string;
 		};
 		onSwitch: (
@@ -213,13 +214,13 @@ export function SessionView({
 			currentModeId: string | undefined,
 			options?: {
 				configId?: string;
-				/** The login to make the provider's default before the switch. */
-				account?: string;
+				/** The provider list entry to move to. */
+				key?: string;
 				reason?: "usage_limit";
 				/** Prompts waiting in this chat's queue, to send after the handoff. */
 				queued?: UserContent[][];
 			},
-		) => void;
+		) => Promise<boolean | undefined> | boolean | undefined;
 	};
 	openFile?: OpenFile;
 	openDiff?: OpenDiff;
@@ -440,11 +441,12 @@ export function SessionView({
 			agentSwitch && {
 				currentPresetId: agentSwitch.currentPresetId,
 				currentConfigId: agentSwitch.currentConfigId,
+				currentKey: agentSwitch.currentKey,
 				via: agentSwitch.via,
 				agents: agentSwitch.agents,
 				accounts: agentSwitch.accounts,
 				onSwitchAccount: agentSwitch.onSwitchAccount,
-				onSwitch: (presetId, model, configId) =>
+				onSwitch: (presetId, model, configId, key) =>
 					agentSwitch.onSwitch(
 						presetId,
 						model,
@@ -456,6 +458,7 @@ export function SessionView({
 						snapshotRef.current.session?.modeId,
 						{
 							...(configId ? { configId } : {}),
+							...(key ? { key } : {}),
 							queued: queuedRef.current.map((prompt) => prompt.content),
 						},
 					),
@@ -777,50 +780,72 @@ export function SessionView({
 		sessionAccount,
 	]);
 
-	// A limit that arrives while the chat is open moves it to the fallback
-	// provider once; one already there when the chat loads is left to the user.
+	// A limit present on load stays manual; a new limit retries until its move is accepted.
 	const limitKey = limit
 		? `${limit.window ?? ""}:${limit.resetsAtMs ?? ""}`
 		: null;
 	const seenLimitKey = useRef<string | null | undefined>(undefined);
-	// One automatic move per limit; a later limit on the new login moves again.
+	const pendingLimitKey = useRef<string | null>(null);
 	const movedForLimit = useRef<string | null>(null);
+	const movingForLimit = useRef(false);
+	const [fallbackRetry, setFallbackRetry] = useState(0);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: retry ticks rerun a pending move after the recovery lock releases
 	useEffect(() => {
 		if (!loaded) return;
 		if (seenLimitKey.current === undefined) {
 			seenLimitKey.current = limitKey;
 			return;
 		}
-		if (limitKey === seenLimitKey.current) return;
-		seenLimitKey.current = limitKey;
-		const fallback = agentSwitch?.fallback;
-		if (!limitKey || !fallback || held || limit?.resumeAtReset) return;
-		if (movedForLimit.current === limitKey) return;
-		movedForLimit.current = limitKey;
-		if (
-			fallback.account &&
-			agentSwitch.accounts?.some((account) => account.key === fallback.account)
-		) {
-			agentSwitch.onSwitchAccount?.(fallback.account, "usage_limit");
-			return;
+		if (limitKey !== seenLimitKey.current) {
+			seenLimitKey.current = limitKey;
+			pendingLimitKey.current = limitKey;
 		}
-		agentSwitch.onSwitch(
-			fallback.presetId,
-			null,
-			buildChatHandoffTranscript(
-				timelineRef.current,
-				snapshotRef.current,
-				agentLabel ?? "Agent",
-			),
-			snapshotRef.current.session?.modeId,
-			{
-				...(fallback.configId ? { configId: fallback.configId } : {}),
-				...(fallback.account ? { account: fallback.account } : {}),
-				reason: "usage_limit",
-				queued: queuedRef.current.map((prompt) => prompt.content),
-			},
+		const fallback = agentSwitch?.fallback;
+		if (
+			!limitKey ||
+			pendingLimitKey.current !== limitKey ||
+			!fallback ||
+			held ||
+			limit?.resumeAtReset
+		)
+			return;
+		if (movedForLimit.current === limitKey) return;
+		const timer = setTimeout(
+			() => setFallbackRetry((value) => value + 1),
+			1_000,
 		);
-	}, [loaded, limitKey, limit?.resumeAtReset, agentSwitch, held, agentLabel]);
+		if (!movingForLimit.current) {
+			movingForLimit.current = true;
+			void attemptFallbackSwitch(movedForLimit, limitKey, () =>
+				agentSwitch.onSwitch(
+					fallback.presetId,
+					null,
+					buildChatHandoffTranscript(
+						timelineRef.current,
+						snapshotRef.current,
+						agentLabel ?? "Agent",
+					),
+					snapshotRef.current.session?.modeId,
+					{
+						key: fallback.key,
+						reason: "usage_limit",
+						queued: queuedRef.current.map((prompt) => prompt.content),
+					},
+				),
+			).finally(() => {
+				movingForLimit.current = false;
+			});
+		}
+		return () => clearTimeout(timer);
+	}, [
+		loaded,
+		limitKey,
+		limit?.resumeAtReset,
+		agentSwitch,
+		held,
+		agentLabel,
+		fallbackRetry,
+	]);
 
 	const showsUsageLimit = Boolean(usageLimit) && !held;
 	useRecordFeatureEventOnce(

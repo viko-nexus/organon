@@ -18,27 +18,32 @@ import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota
 import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceEvent } from "renderer/hooks/host-service/useWorkspaceEvent";
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
-import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { recordFeatureEvent } from "renderer/lib/feature-events";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProviderEntries";
 import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/settings/usage/hooks/useSetDefaultUsageAccount";
 import {
-	expandFallbackOrder,
 	fallbackAccountKey,
-	fallbackRank,
 	switchableAccounts,
 } from "renderer/routes/_authenticated/utils/fallbackOrder";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
+import {
+	isNineRouterConfig,
+	NINE_ROUTER_KEY,
+	type ProviderLaunch,
+} from "renderer/routes/_authenticated/utils/providerEntries";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
-import type { OpenFile } from "../../../../../../types";
+import type { ChatMove, OpenFile } from "../../../../../../types";
 import { isChatSessionReopened } from "../../../../../../utils/closedChatSessions";
 import { saveLastChatAgent } from "../../../../../../utils/lastChatAgent";
+import { useNewChatEntry } from "../../../../../useNewChatEntry";
 import { useForkChatSession } from "../../../../hooks/useForkChatSession";
 import {
 	forgetSavedChatMode,
 	freshStartMode,
 	readSavedChatMode,
 } from "../../../../utils/savedChatMode";
+import type { AgentChoice } from "../../../ChatSession/components/Composer";
 import { SessionView } from "../../../ChatSession/components/SessionView";
 import { useSessionClient } from "../../../ChatSession/hooks/useSessionClient";
 import type {
@@ -56,12 +61,15 @@ import { AcpRecovery } from "./components/AcpRecovery";
 import { DraftChat } from "./components/DraftChat";
 import { useChatSessionLiveness } from "./hooks/useChatSessionLiveness";
 import { useReplacementSession } from "./hooks/useReplacementSession";
-import { closeChatForAccountSwitch } from "./utils/closeChatForAccountSwitch";
+import {
+	closeChatForAccountSwitch,
+	closeChatForProviderSwitch,
+} from "./utils/closeChatForAccountSwitch";
 import { createWhenReachable } from "./utils/createWhenReachable";
 import { leftFallbackKeys, markFallbackLeft } from "./utils/leftFallbackKeys";
 import {
+	currentChatAccountKey,
 	currentFallbackKey,
-	exhaustedProviders,
 	nextFallbackProvider,
 } from "./utils/nextFallbackProvider";
 import {
@@ -84,6 +92,7 @@ const MAX_RECOVERIES = 3;
 const REPLACEMENT_TIMEOUT_MS = 30_000;
 
 export interface AgentSwitchTarget {
+	providerEntryKey?: string;
 	presetId: string;
 	/** The agent config the new chat runs under; absent for the agent's default. */
 	configId?: string;
@@ -101,6 +110,8 @@ export interface AgentSwitchTarget {
 
 export function AcpChatPane({
 	agent,
+	providerEntryKey,
+	onProviderEntryChange,
 	draftId,
 	isActive,
 	onSessionInfo,
@@ -118,6 +129,7 @@ export function AcpChatPane({
 	onModeChange,
 	onSessionCreated,
 	onSwitchAgent,
+	onMoved,
 	onOpenAgentChat,
 	onOpenForkedChat,
 	onRewound,
@@ -133,6 +145,8 @@ export function AcpChatPane({
 	workspaceId: string;
 	terminalId: string;
 	draftId?: string;
+	providerEntryKey?: string;
+	onProviderEntryChange?: (key: string) => void;
 	/** `sessionId` is absent until the agent has run a turn to report one. */
 	agent: { id: string; sessionId?: string; configId?: string } | undefined;
 	isActive: boolean;
@@ -154,9 +168,11 @@ export function AcpChatPane({
 	getOpenFilePaths?: () => ReadonlySet<string>;
 	/** Opens the pane header's chat history picker, as `/resume` does. */
 	onOpenHistory?: () => void;
-	/** Opens a fresh chat with this pane's agent, titled with its label. */
-	onNewChat?: (label: string | undefined) => void;
+	/** Opens a fresh chat, titled with its label: on `launch` when given, else this pane's agent. */
+	onNewChat?: (label: string | undefined, launch?: ProviderLaunch) => void;
 	onSwitchAgent?: (target: AgentSwitchTarget) => void;
+	/** Called after each move to another provider or login, to show it in the chat. */
+	onMoved?: (move: ChatMove) => void;
 	onOpenAgentChat?: (target: AgentSwitchTarget) => void;
 	onOpenForkedChat?: (fork: { sessionId: string; terminalId: string }) => void;
 	onRewound?: (prompt: string) => void;
@@ -217,6 +233,10 @@ export function AcpChatPane({
 	useEffect(() => watchChatCreate(createKey), [createKey]);
 	const attaching = useRef(false);
 	const recoveryInFlight = useRef(false);
+	const closedSwitch = useRef<{
+		sessionId: string;
+		queued: UserContent[][];
+	} | null>(null);
 	// A switch to another agent remounts this pane; its pending calls must not
 	// write the old agent back over the new one.
 	const mounted = useRef(true);
@@ -231,6 +251,7 @@ export function AcpChatPane({
 			resumeHarness: string,
 			resume?: string,
 			replacing = false,
+			model?: string,
 		): Promise<boolean> => {
 			attaching.current = true;
 			setFailure(null);
@@ -241,6 +262,7 @@ export function AcpChatPane({
 					? modeId
 					: freshStartMode(modeId, savedModeId);
 				const commandId = crypto.randomUUID();
+				const startModelId = model ?? modelId;
 				const createdId = await sharedChatCreate(
 					createKey,
 					() =>
@@ -252,7 +274,7 @@ export function AcpChatPane({
 										workspaceId,
 										harness: resumeHarness,
 										terminalId,
-										...(modelId ? { modelId } : {}),
+										...(startModelId ? { modelId: startModelId } : {}),
 										...(effortId ? { effortId } : {}),
 										...(startModeId ? { modeId: startModeId } : {}),
 										// A resumed chat keeps the config it ran under.
@@ -367,9 +389,28 @@ export function AcpChatPane({
 	const presetLabel =
 		agentLabel ??
 		agentConfigs?.find((config) => config.presetId === agent?.id)?.label;
+	const newChatEntry = useNewChatEntry(hostUrl);
 	const newChat = useMemo(
-		() => (onNewChat ? () => onNewChat(presetLabel) : undefined),
-		[onNewChat, presetLabel],
+		() =>
+			onNewChat
+				? () =>
+						void newChatEntry()
+							.then((entry) =>
+								entry?.launch
+									? onNewChat(entry.label, {
+											...entry.launch,
+											providerEntryKey: entry.key,
+										})
+									: onNewChat(presetLabel),
+							)
+							.catch((error: unknown) => {
+								console.warn("[new-chat] could not set the login", error);
+								toast.error(
+									errorMessage(error, t({ message: "Unknown error" })),
+								);
+							})
+				: undefined,
+		[onNewChat, presetLabel, newChatEntry, t],
 	);
 
 	const startFresh = useCallback(() => {
@@ -385,6 +426,7 @@ export function AcpChatPane({
 						onOpenAgentChat({
 							presetId: agent.id,
 							...(agent.configId ? { configId: agent.configId } : {}),
+							...(providerEntryKey ? { providerEntryKey } : {}),
 							label: agentLabel ?? agent.id,
 							model: modelId
 								? {
@@ -402,7 +444,7 @@ export function AcpChatPane({
 							}),
 						})
 				: undefined,
-		[agent, onOpenAgentChat, agentLabel, modelId, modeId],
+		[agent, onOpenAgentChat, agentLabel, modelId, modeId, providerEntryKey],
 	);
 
 	const startNewChat = useCallback(async () => {
@@ -434,8 +476,8 @@ export function AcpChatPane({
 		retry: false,
 	});
 
-	const providerFallback =
-		useV2UserPreferences().preferences.chatProviderFallback;
+	const { enabled: fallbackEnabled, entries: providerList } =
+		useProviderEntries(hostUrl);
 	const { data: usageQuota } = useHostUsageQuota(hostUrl);
 	const setDefaultAccount = useSetDefaultUsageAccount(hostUrl).mutateAsync;
 	const bindings = useTerminalAgentBindings(workspaceId);
@@ -444,8 +486,12 @@ export function AcpChatPane({
 		binding?.chatSessionId === sessionId ? binding.account : undefined;
 	const continueAfterRestart = useRef<string | null>(null);
 	const switchAccount = useCallback(
-		async (setAccount: () => Promise<unknown>, reason?: "usage_limit") => {
-			if (!harness || !sessionId || recoveryInFlight.current) return;
+		async (
+			setAccount: () => Promise<unknown>,
+			reason?: "usage_limit",
+			model?: string,
+		) => {
+			if (!harness || !sessionId || recoveryInFlight.current) return false;
 			recoveryInFlight.current = true;
 			setSwitchingAccount(true);
 			try {
@@ -453,26 +499,29 @@ export function AcpChatPane({
 					transport: wiring.transport,
 					sessionId,
 					setAccount,
+					onClosed: onRestoreQueuedPrompts,
+					closed: closedSwitch,
 				});
 				recordFeatureEvent("account_switch", {
 					agent: agent?.id ?? null,
 					reason: reason ?? "manual",
 					sessionId,
 				});
-				if (!mounted.current) return;
+				if (!mounted.current) return false;
 				// As the runtime resumes after a limit: the queue first, else a plain continue.
 				if (reason === "usage_limit" && queued.length === 0) {
 					continueAfterRestart.current = CONTINUE_PROMPT;
 				}
 				setTransferredFrom(sessionId);
-				onRestoreQueuedPrompts(queued);
-				const restarted = await start(harness, agentSessionId, true);
+				const restarted = await start(harness, agentSessionId, true, model);
 				if (!restarted) continueAfterRestart.current = null;
 				if (!restarted && mounted.current) setTransferredFrom(null);
+				return restarted;
 			} catch (error) {
 				recoveryInFlight.current = false;
 				console.error("[acp-chat] account switch failed", error);
 				toast.error(t({ message: "Couldn't stop the chat" }));
+				return false;
 			} finally {
 				if (mounted.current) setSwitchingAccount(false);
 			}
@@ -510,10 +559,7 @@ export function AcpChatPane({
 		);
 		if (!presetIds.includes(agent.id)) return undefined;
 		const nineRouter = presetIds.includes("claude")
-			? agentConfigs?.find(
-					(config) =>
-						config.presetId === "claude" && /9\s*router/i.test(config.label),
-				)
+			? agentConfigs?.find(isNineRouterConfig)
 			: undefined;
 		const onNineRouter =
 			nineRouter !== undefined && agent.configId === nineRouter.id;
@@ -522,6 +568,11 @@ export function AcpChatPane({
 				(config) =>
 					config.presetId === presetId && config.id !== nineRouter?.id,
 			)?.label ?? presetId;
+		const modelsOf = (presetId: string) =>
+			(getAgentModelSupport(presetId)?.models ?? []).map(({ id, label }) => ({
+				id,
+				label,
+			}));
 		const accounts = switchableAccounts(usageQuota ?? []).filter((account) =>
 			presetIds.includes(account.agent),
 		);
@@ -529,125 +580,151 @@ export function AcpChatPane({
 		const ownAccounts = viaConfig
 			? []
 			: accounts.filter((account) => account.agent === agent.id);
-		const currentAccount =
-			ownAccounts.find(
-				(account) =>
-					sessionAccount?.agent === agent.id &&
-					account.selection === sessionAccount.selection,
-			) ?? ownAccounts.find((account) => account.isDefault);
+		const currentAccountKey = viaConfig
+			? undefined
+			: currentChatAccountKey(agent.id, sessionAccount, providerEntryKey);
+		const currentAccount = ownAccounts.find(
+			(account) => fallbackAccountKey(account) === currentAccountKey,
+		);
 		const accountName = (account: (typeof accounts)[number]) =>
 			account.email ?? account.sourceLabel;
-		const order = expandFallbackOrder(providerFallback.order, accounts);
-		const currentAccountKey = currentAccount
-			? fallbackAccountKey(currentAccount)
-			: undefined;
-		const currentKey =
-			viaConfig && /9\s*router/i.test(viaConfig)
-				? "9router"
-				: currentFallbackKey(order, agent.id, currentAccountKey);
-		const fallback = providerFallback.enabled
+		// An entry this chat cannot run keeps its place, so the chat still knows where it stands.
+		const entries = providerList.map((entry) =>
+			entry.launch &&
+			presetIds.includes(entry.launch.presetId) &&
+			(!entry.launch.configId || entry.launch.configId === nineRouter?.id)
+				? entry
+				: { ...entry, launch: null },
+		);
+		const keys = entries.map((entry) => entry.key);
+		const currentKey = currentFallbackKey(
+			keys,
+			onNineRouter ? NINE_ROUTER_KEY : agent.id,
+			onNineRouter
+				? modelId
+					? `${NINE_ROUTER_KEY}:${modelId}`
+					: undefined
+				: currentAccountKey,
+			providerEntryKey,
+		);
+		const fromLabel =
+			entries.find((entry) => entry.key === currentKey)?.label ??
+			presetLabel ??
+			agent.id;
+		const fallback = fallbackEnabled
 			? nextFallbackProvider(
-					order,
+					entries,
 					currentKey,
-					[
-						...presetIds.map((presetId) => ({
-							key: presetId,
-							presetId,
-							label:
-								agentConfigs?.find((config) => config.presetId === presetId)
-									?.label ?? presetId,
-						})),
-						...(nineRouter
-							? [
-									{
-										key: "9router",
-										presetId: "claude",
-										configId: nineRouter.id,
-										label: nineRouter.label,
-									},
-								]
-							: []),
-						...accounts.map((account) => ({
-							key: fallbackAccountKey(account),
-							presetId: account.agent,
-							account: fallbackAccountKey(account),
-							label: `${labelOf(account.agent)} · ${accountName(account)}`,
-						})),
-					],
-					exhaustedProviders(usageQuota ?? []),
 					currentAccountKey,
 					leftFallbackKeys(terminalId),
 				)
 			: null;
-		const claudeModels = (getAgentModelSupport("claude")?.models ?? []).map(
-			({ id, label }) => ({ id, label }),
+		// The tabs are the provider list's entries, in its order.
+		const tabs: (AgentChoice & { key: string })[] = entries.flatMap(
+			({ key, label, iconId, launch }) => {
+				if (!launch) return [];
+				const login = accounts.find(
+					(account) => fallbackAccountKey(account) === launch.account,
+				);
+				const tabLabel = launch.configId
+					? nineRouter?.label
+					: login
+						? (login.email?.split("@")[0] ?? login.sourceLabel)
+						: undefined;
+				return [
+					{
+						key,
+						presetId: launch.presetId,
+						...(launch.configId ? { configId: launch.configId } : {}),
+						iconId,
+						label,
+						...(tabLabel ? { tabLabel } : {}),
+						models: launch.model
+							? [{ id: launch.model, label: launch.model }]
+							: modelsOf(launch.presetId),
+					},
+				];
+			},
+		);
+		// Agents the list does not name keep a tab, after it.
+		for (const presetId of presetIds) {
+			if (!tabs.some((tab) => tab.presetId === presetId && !tab.configId)) {
+				tabs.push({
+					key: presetId,
+					presetId,
+					label: labelOf(presetId),
+					models: modelsOf(presetId),
+				});
+			}
+		}
+		if (nineRouter && !tabs.some((tab) => tab.configId === nineRouter.id)) {
+			tabs.push({
+				key: NINE_ROUTER_KEY,
+				presetId: "claude",
+				configId: nineRouter.id,
+				label: nineRouter.label,
+				models: modelsOf("claude"),
+			});
+		}
+		const moveToLogin = (
+			account: (typeof accounts)[number],
+			reason?: "usage_limit",
+			model?: string,
+		) => {
+			const provider = account.agent;
+			if (provider !== "claude" && provider !== "codex") return false;
+			const to =
+				entries.find((entry) => entry.key === fallbackAccountKey(account))
+					?.label ?? `${labelOf(provider)} · ${accountName(account)}`;
+			return switchAccount(
+				async () => {
+					await setDefaultAccount({
+						agent: provider,
+						selection: account.selection,
+					});
+					if (reason === "usage_limit") {
+						markFallbackLeft(terminalId, currentKey);
+						setLeftVersion((version) => version + 1);
+					}
+					onProviderEntryChange?.(fallbackAccountKey(account));
+					onMoved?.({ to, from: fromLabel, ...(reason ? { reason } : {}) });
+				},
+				reason,
+				model,
+			);
+		};
+		const loginTabs = tabs.some(
+			(tab) => !tab.configId && tab.key.startsWith(`${agent.id}:`),
 		);
 		return {
 			currentPresetId: agent.id,
 			...(onNineRouter ? { currentConfigId: nineRouter.id } : {}),
-			...(fallback ? { fallback } : {}),
-			...(viaConfig ? { via: viaConfig } : {}),
-			agents: presetIds
-				.flatMap((presetId) => [
-					{
-						presetId,
-						label:
-							(presetId === agent.id && agent.configId && !onNineRouter
-								? agentLabel
-								: undefined) ?? labelOf(presetId),
-						models: (getAgentModelSupport(presetId)?.models ?? []).map(
-							({ id, label }) => ({ id, label }),
-						),
-					},
-					...(presetId === "claude" && nineRouter
-						? [
-								{
-									presetId,
-									configId: nineRouter.id,
-									label: nineRouter.label,
-									models: claudeModels,
-								},
-							]
-						: []),
-				])
-				// The tabs follow the provider fallback order.
-				.sort(
-					(a, b) =>
-						fallbackRank(order, a.configId ? "9router" : a.presetId) -
-						fallbackRank(order, b.configId ? "9router" : b.presetId),
-				),
-			...(ownAccounts.length > 1
+			currentKey,
+			...(fallback?.launch
 				? {
-						accounts: [...ownAccounts]
-							.sort(
-								(a, b) =>
-									fallbackRank(order, a.agent, fallbackAccountKey(a)) -
-									fallbackRank(order, b.agent, fallbackAccountKey(b)),
-							)
-							.map((account) => ({
-								key: fallbackAccountKey(account),
-								label: accountName(account),
-								plan: account.plan,
-								current: account === currentAccount,
-							})),
-						onSwitchAccount: (key: string, reason?: "usage_limit") => {
+						fallback: {
+							key: fallback.key,
+							presetId: fallback.launch.presetId,
+							label: fallback.label,
+						},
+					}
+				: {}),
+			...(viaConfig ? { via: viaConfig } : {}),
+			agents: tabs,
+			// The logins are tabs when the list names them; else they are listed here.
+			...(ownAccounts.length > 1 && !loginTabs
+				? {
+						accounts: ownAccounts.map((account) => ({
+							key: fallbackAccountKey(account),
+							label: accountName(account),
+							plan: account.plan,
+							current: account === currentAccount,
+						})),
+						onSwitchAccount: (key: string) => {
 							const account = ownAccounts.find(
 								(entry) => fallbackAccountKey(entry) === key,
 							);
-							if (account?.agent !== "claude" && account?.agent !== "codex") {
-								return;
-							}
-							const provider = account.agent;
-							void switchAccount(async () => {
-								await setDefaultAccount({
-									agent: provider,
-									selection: account.selection,
-								});
-								if (reason === "usage_limit") {
-									markFallbackLeft(terminalId, currentKey);
-									setLeftVersion((version) => version + 1);
-								}
-							}, reason);
+							if (account) moveToLogin(account);
 						},
 					}
 				: {}),
@@ -658,27 +735,45 @@ export function AcpChatPane({
 				currentModeId: string | undefined,
 				options?: {
 					configId?: string;
-					account?: string;
+					key?: string;
 					reason?: "usage_limit";
 					queued?: UserContent[][];
 				},
 			) => {
+				const entry = entries.find(
+					(candidate) => candidate.key === options?.key,
+				);
+				const launch = entry?.launch ?? undefined;
+				const configId = options?.configId ?? launch?.configId;
+				const model =
+					nextModel ??
+					(launch?.model ? { id: launch.model, label: launch.model } : null);
+				// Another login of the chat's own provider resumes the same chat on it.
+				const ownLogin = configId
+					? undefined
+					: ownAccounts.find(
+							(account) => fallbackAccountKey(account) === launch?.account,
+						);
+				if (ownLogin) {
+					return moveToLogin(ownLogin, options?.reason, model?.id);
+				}
 				// One switch at a time: an automatic move and a click must not both run.
-				if (recoveryInFlight.current) return;
+				if (recoveryInFlight.current) return false;
 				recoveryInFlight.current = true;
 				try {
-					const label = options?.configId
-						? (agentConfigs?.find((config) => config.id === options.configId)
-								?.label ?? presetId)
+					const label = configId
+						? (agentConfigs?.find((config) => config.id === configId)?.label ??
+							presetId)
 						: labelOf(presetId);
 					const currentLabel = presetLabel ?? agent.id;
 					const target: AgentSwitchTarget = {
 						presetId,
-						...(options?.configId ? { configId: options.configId } : {}),
+						...(options?.key ? { providerEntryKey: options.key } : {}),
+						...(configId ? { configId } : {}),
 						...(options?.reason ? { reason: options.reason } : {}),
 						...(options?.queued?.length ? { queued: options.queued } : {}),
 						label,
-						model: nextModel,
+						model,
 						// Never more access than the chat being left.
 						modeId: isUnrestrictedMode(currentModeId)
 							? undefined
@@ -692,38 +787,40 @@ export function AcpChatPane({
 						fromLabel: currentLabel,
 					};
 					const nextAccount = accounts.find(
-						(account) => fallbackAccountKey(account) === options?.account,
+						(account) => fallbackAccountKey(account) === launch?.account,
 					);
-					if (
-						nextAccount &&
-						(nextAccount.agent === "claude" || nextAccount.agent === "codex")
-					) {
-						// The new chat starts on the provider's default login.
-						try {
-							await setDefaultAccount({
-								agent: nextAccount.agent,
-								selection: nextAccount.selection,
-							});
-						} catch (error) {
-							console.warn("[acp-chat] could not set the login", error);
-							toast.error(errorMessage(error, t({ message: "Unknown error" })));
-							return;
-						}
+					try {
+						target.queued = await closeChatForProviderSwitch({
+							transport: wiring.transport,
+							sessionId,
+							queued: options?.queued,
+							closed: closedSwitch,
+							onClosed: onRestoreQueuedPrompts,
+							setAccount: async () => {
+								if (
+									nextAccount &&
+									(nextAccount.agent === "claude" ||
+										nextAccount.agent === "codex")
+								) {
+									await setDefaultAccount({
+										agent: nextAccount.agent,
+										selection: nextAccount.selection,
+									});
+								}
+							},
+						});
+					} catch (error) {
+						console.warn("[acp-chat] provider switch failed", error);
+						toast.error(errorMessage(error, t({ message: "Unknown error" })));
+						return false;
 					}
-					if (sessionId) {
-						try {
-							await wiring.transport.closeSession({ sessionId });
-						} catch (error) {
-							console.warn("[acp-chat] could not stop the chat session", error);
-							toast.error(t({ message: "Couldn't stop the chat" }));
-							return;
-						}
-					}
-					if (!mounted.current) return;
+					if (!mounted.current) return false;
 					recordFeatureEvent("agent_switch", {
 						from: agent.id,
 						to: presetId,
-						toConfig: options?.configId ?? null,
+						toConfig: configId ?? null,
+						fromKey: currentKey,
+						toKey: options?.key ?? null,
 						reason: options?.reason ?? "manual",
 						sessionId: sessionId ?? null,
 						handoffChars: transcript.trim().length,
@@ -732,7 +829,15 @@ export function AcpChatPane({
 						markFallbackLeft(terminalId, currentKey);
 						setLeftVersion((version) => version + 1);
 					}
+					// A move within one agent does not remount the pane, so it starts the next chat here.
+					attaching.current = false;
 					onSwitchAgent(target);
+					onMoved?.({
+						to: entry?.label ?? label,
+						from: fromLabel,
+						...(options?.reason ? { reason: options.reason } : {}),
+					});
+					return true;
 				} finally {
 					recoveryInFlight.current = false;
 				}
@@ -741,13 +846,18 @@ export function AcpChatPane({
 	}, [
 		agent,
 		agentConfigs,
-		agentLabel,
+		fallbackEnabled,
 		installedPresetIds,
 		leftVersion,
+		modelId,
+		onMoved,
 		presetLabel,
+		providerList,
+		providerEntryKey,
+		onProviderEntryChange,
+		onRestoreQueuedPrompts,
 		viaConfig,
 		onSwitchAgent,
-		providerFallback,
 		usageQuota,
 		sessionAccount,
 		sessionId,
@@ -1059,7 +1169,9 @@ export function AcpChatPane({
 			onRestartAndContinue={harness ? restartAndContinue : undefined}
 			onStartNewChat={harness ? startNewChat : undefined}
 			onUserPrompt={agent ? () => saveLastChatAgent(agent.id) : undefined}
-			onSwitchAccount={switchAccount}
+			onSwitchAccount={async (setAccount) => {
+				await switchAccount(setAccount);
+			}}
 			sessionAccount={sessionAccount}
 			openDiff={onOpenDiff}
 			openFile={onOpenFile}

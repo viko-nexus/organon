@@ -26,4 +26,11 @@ test("the pill names the provider before the model", () => {
 			modelLabel: "Default (recommended)",
 		}),
 	).toBe("9Router · Default (recommended)");
+	expect(
+		pickerPillLabel({
+			agentLabel: "9Router · OpenAI Codex",
+			via: "9Router",
+			modelLabel: "codex",
+		}),
+	).toBe("9Router · OpenAI Codex · codex");
 });

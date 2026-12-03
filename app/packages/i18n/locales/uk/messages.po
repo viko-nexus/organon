@@ -8531,6 +8531,12 @@ msgstr "Перемістити у вкладку"
 msgid "Moved \"{name}\" to {group}"
 msgstr "«{name}» переміщено до {group}"
 
+msgid "Moved to {to}"
+msgstr "Перенесено до {to}"
+
+msgid "Moved to {to} — {from} reached its limit"
+msgstr "Перенесено до {to} — {from} досяг ліміту"
+
 msgid "Multi-select"
 msgstr "Множинний вибір"
 
