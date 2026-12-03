@@ -1776,3 +1776,18 @@ Evidence: [#210](https://github.com/viko-nexus/organon/pull/210),
 [#212](https://github.com/viko-nexus/organon/pull/212),
 [#213](https://github.com/viko-nexus/organon/pull/213); installed 2026-12-03 22:19 (install-213,
 E2E passed).
+
+## D-86 · 2026-12-03 · Self-learning memory: stage 1 first, review model by quota, two memory layers
+
+After the Hermes Agent research ([phase 15](../plan/phase-15-self-learning-memory.md)), the owner
+approved:
+
+1. Stage 1 first: a manual "Review this chat" whose proposals wait for the owner's approval; the
+   automatic trigger and the skill review come later.
+2. The review runs on a cheaper model, chosen from the providers that still have quota.
+3. Memory has two layers, chosen automatically by the reviewer: global
+   (`~/.organon/memory/global.md`) and per project (`~/.organon/memory/projects/<project-id>.md`),
+   both size-capped and kept outside the repositories.
+
+Evidence: the plan and its links to Hermes' code at commit 82d59654; owner's replies in chat,
+2026-12-03.
