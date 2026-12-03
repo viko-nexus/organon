@@ -11,27 +11,48 @@ export interface FallbackCandidate {
 }
 
 /**
+ * Where a chat stands in the order: its login, else its provider's plain key,
+ * else the provider's first login there, for a login that is not known yet.
+ */
+export function currentFallbackKey(
+	order: readonly string[],
+	agent: string,
+	account?: string,
+): string {
+	if (account && order.includes(account)) return account;
+	if (order.includes(agent)) return agent;
+	return order.find((key) => key.startsWith(`${agent}:`)) ?? agent;
+}
+
+/**
  * Where a chat goes when its provider hits a usage limit: the next provider
- * after it in the order that is set up and not out of quota. Never wraps back
- * to the start, so a chain of limits ends instead of looping.
+ * after it in the order that is set up and not out of quota, never the login
+ * the chat is on. Never wraps back to the start, so a chain of limits ends
+ * instead of looping.
  */
 export function nextFallbackProvider(
 	order: readonly string[],
 	currentKey: string,
 	candidates: readonly FallbackCandidate[],
 	exhausted: ReadonlySet<string>,
+	currentAccount?: string,
 ): FallbackCandidate | null {
 	const at = order.indexOf(currentKey);
 	if (at < 0) return null;
 	for (const key of order.slice(at + 1)) {
 		if (exhausted.has(key)) continue;
 		const candidate = candidates.find((entry) => entry.key === key);
-		if (candidate) return candidate;
+		if (candidate && !(currentAccount && candidate.account === currentAccount))
+			return candidate;
 	}
 	return null;
 }
 
-/** Fallback keys out of quota: each login at a limit, and each provider whose every working login is. */
+/**
+ * Fallback keys out of quota: each login whose last reading is at a limit,
+ * whatever its status, and each provider whose every such login and working
+ * login is at a limit.
+ */
 export function exhaustedProviders(
 	accounts: ReadonlyArray<{
 		agent: string;
@@ -40,13 +61,15 @@ export function exhaustedProviders(
 		windows: ReadonlyArray<{ usedPercent: number }>;
 	}>,
 ): Set<string> {
-	const working = accounts.filter((account) => account.status === "ok");
-	const atLimit = (account: (typeof working)[number]) =>
+	const atLimit = (account: (typeof accounts)[number]) =>
 		account.windows.some((window) => window.usedPercent >= 100);
+	const counted = accounts.filter(
+		(account) => account.status === "ok" || atLimit(account),
+	);
 	return new Set([
-		...[...new Set(working.map((account) => account.agent))].filter((agent) =>
-			working.filter((account) => account.agent === agent).every(atLimit),
+		...[...new Set(counted.map((account) => account.agent))].filter((agent) =>
+			counted.filter((account) => account.agent === agent).every(atLimit),
 		),
-		...working.filter(atLimit).map(fallbackAccountKey),
+		...accounts.filter(atLimit).map(fallbackAccountKey),
 	]);
 }

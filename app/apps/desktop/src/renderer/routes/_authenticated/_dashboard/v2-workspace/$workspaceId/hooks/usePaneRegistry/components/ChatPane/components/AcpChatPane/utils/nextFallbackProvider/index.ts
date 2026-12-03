@@ -1,4 +1,5 @@
 export {
+	currentFallbackKey,
 	exhaustedProviders,
 	type FallbackCandidate,
 	nextFallbackProvider,

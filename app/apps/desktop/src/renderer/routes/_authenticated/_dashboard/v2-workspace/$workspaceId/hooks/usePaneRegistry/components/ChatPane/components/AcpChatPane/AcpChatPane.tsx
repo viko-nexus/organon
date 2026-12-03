@@ -58,6 +58,7 @@ import { useReplacementSession } from "./hooks/useReplacementSession";
 import { closeChatForAccountSwitch } from "./utils/closeChatForAccountSwitch";
 import { createWhenReachable } from "./utils/createWhenReachable";
 import {
+	currentFallbackKey,
 	exhaustedProviders,
 	nextFallbackProvider,
 } from "./utils/nextFallbackProvider";
@@ -540,9 +541,7 @@ export function AcpChatPane({
 					order,
 					viaConfig && /9\s*router/i.test(viaConfig)
 						? "9router"
-						: currentAccountKey && order.includes(currentAccountKey)
-							? currentAccountKey
-							: agent.id,
+						: currentFallbackKey(order, agent.id, currentAccountKey),
 					[
 						...presetIds.map((presetId) => ({
 							key: presetId,
@@ -569,6 +568,7 @@ export function AcpChatPane({
 						})),
 					],
 					exhaustedProviders(usageQuota ?? []),
+					currentAccountKey,
 				)
 			: null;
 		const claudeModels = (getAgentModelSupport("claude")?.models ?? []).map(
@@ -664,15 +664,6 @@ export function AcpChatPane({
 						: null,
 					fromLabel: currentLabel,
 				};
-				if (sessionId) {
-					try {
-						await wiring.transport.closeSession({ sessionId });
-					} catch (error) {
-						console.warn("[acp-chat] could not stop the chat session", error);
-						toast.error(t({ message: "Couldn't stop the chat" }));
-						return;
-					}
-				}
 				const nextAccount = accounts.find(
 					(account) => fallbackAccountKey(account) === options?.account,
 				);
@@ -681,12 +672,25 @@ export function AcpChatPane({
 					(nextAccount.agent === "claude" || nextAccount.agent === "codex")
 				) {
 					// The new chat starts on the provider's default login.
-					await setDefaultAccount({
-						agent: nextAccount.agent,
-						selection: nextAccount.selection,
-					}).catch((error: unknown) =>
-						console.warn("[acp-chat] could not set the login", error),
-					);
+					try {
+						await setDefaultAccount({
+							agent: nextAccount.agent,
+							selection: nextAccount.selection,
+						});
+					} catch (error) {
+						console.warn("[acp-chat] could not set the login", error);
+						toast.error(errorMessage(error, t({ message: "Unknown error" })));
+						return;
+					}
+				}
+				if (sessionId) {
+					try {
+						await wiring.transport.closeSession({ sessionId });
+					} catch (error) {
+						console.warn("[acp-chat] could not stop the chat session", error);
+						toast.error(t({ message: "Couldn't stop the chat" }));
+						return;
+					}
 				}
 				if (!mounted.current) return;
 				recordFeatureEvent("agent_switch", {

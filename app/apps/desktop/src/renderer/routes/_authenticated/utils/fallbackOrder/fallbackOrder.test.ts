@@ -17,12 +17,13 @@ describe("fallbackAccountKey", () => {
 });
 
 describe("switchableAccounts", () => {
-	it("keeps Claude and Codex logins that are signed in, one per folder, the system login first", () => {
+	it("keeps Claude and Codex logins that can run, one per folder, the system login first", () => {
 		const accounts = switchableAccounts([
 			{ ...TEAM, status: "ok" },
 			{ ...MAX, status: "ok" },
 			{ ...MAX, status: "token_stale" },
 			{ agent: "claude", selection: "/gone", status: "signed_out" },
+			{ agent: "claude", selection: "/lapsed", status: "token_expired" },
 			{ agent: "agy", selection: null, status: "ok" },
 			{ ...CODEX, status: "ok" },
 		]);
@@ -71,6 +72,20 @@ describe("expandFallbackOrder", () => {
 			"claude:/old",
 			"claude:/Users/me/.claude-team",
 			"agy",
+		]);
+	});
+
+	it("leaves out a plain key whose logins the order all names; the logins keep their places", () => {
+		const saved = [
+			"claude:/Users/me/.claude-team",
+			"claude",
+			"codex",
+			"claude:",
+		];
+		expect(expandFallbackOrder(saved, [MAX, TEAM])).toEqual([
+			"claude:/Users/me/.claude-team",
+			"codex",
+			"claude:",
 		]);
 	});
 

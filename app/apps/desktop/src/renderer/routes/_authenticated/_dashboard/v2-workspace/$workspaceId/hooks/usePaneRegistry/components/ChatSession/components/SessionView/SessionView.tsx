@@ -783,7 +783,8 @@ export function SessionView({
 		? `${limit.window ?? ""}:${limit.resetsAtMs ?? ""}`
 		: null;
 	const seenLimitKey = useRef<string | null | undefined>(undefined);
-	const autoSwitched = useRef(false);
+	// One automatic move per limit; a later limit on the new login moves again.
+	const movedForLimit = useRef<string | null>(null);
 	useEffect(() => {
 		if (!loaded) return;
 		if (seenLimitKey.current === undefined) {
@@ -794,8 +795,8 @@ export function SessionView({
 		seenLimitKey.current = limitKey;
 		const fallback = agentSwitch?.fallback;
 		if (!limitKey || !fallback || held || limit?.resumeAtReset) return;
-		if (autoSwitched.current) return;
-		autoSwitched.current = true;
+		if (movedForLimit.current === limitKey) return;
+		movedForLimit.current = limitKey;
 		if (
 			fallback.account &&
 			agentSwitch.accounts?.some((account) => account.key === fallback.account)

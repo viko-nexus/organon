@@ -9,8 +9,8 @@ export function fallbackAccountKey(account: FallbackAccount): string {
 }
 
 /**
- * The logins a chat can move between (Claude and Codex), one per profile
- * folder, the system login first. The order stays the same when the default
+ * The logins a chat can move between (Claude and Codex) and that can run, one
+ * per profile folder, the system login first. The order stays the same when the default
  * login changes, so a chain of limits cannot go back and forth.
  */
 export function switchableAccounts<
@@ -21,7 +21,8 @@ export function switchableAccounts<
 		.filter(
 			(account) =>
 				(account.agent === "claude" || account.agent === "codex") &&
-				account.status !== "signed_out",
+				account.status !== "signed_out" &&
+				account.status !== "token_expired",
 		)
 		.sort((a, b) => Number(a.selection !== null) - Number(b.selection !== null))
 		.filter((account) => {
@@ -35,9 +36,10 @@ export function switchableAccounts<
 /**
  * The saved fallback order with each provider that has more than one login
  * shown as its logins. A plain provider key, as older orders hold, stands for
- * its logins that the order does not name, in the order given. A login that
+ * its logins that the order does not name, in the order given; when the order
+ * names all of them, the plain key adds nothing and is left out. A login that
  * the order does not name at all goes after its provider's last entry. No
- * saved key is dropped.
+ * saved login key or other key is dropped.
  */
 export function expandFallbackOrder(
 	order: readonly string[],

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import {
+	currentFallbackKey,
 	exhaustedProviders,
 	nextFallbackProvider,
 } from "./nextFallbackProvider";
@@ -57,6 +58,28 @@ describe("nextFallbackProvider", () => {
 		).toBe("codex");
 	});
 
+	it("never moves a chat onto the login it is on", () => {
+		const logins = [
+			{ key: "claude:", presetId: "claude", account: "claude:", label: "A" },
+			{
+				key: "claude:/team",
+				presetId: "claude",
+				account: "claude:/team",
+				label: "B",
+			},
+			...candidates,
+		];
+		expect(
+			nextFallbackProvider(
+				["claude:", "claude:/team", "codex"],
+				"claude:",
+				logins,
+				new Set(),
+				"claude:/team",
+			)?.key,
+		).toBe("codex");
+	});
+
 	it("never wraps back to the start, and leaves chats outside the order alone", () => {
 		expect(
 			nextFallbackProvider(ORDER, "agy", candidates, new Set()),
@@ -64,6 +87,41 @@ describe("nextFallbackProvider", () => {
 		expect(
 			nextFallbackProvider(ORDER, "opencode", candidates, new Set()),
 		).toBeNull();
+	});
+});
+
+describe("currentFallbackKey", () => {
+	const order = ["9router", "claude:", "claude:/team", "codex"];
+
+	it("is the chat's login when the order names it", () => {
+		expect(currentFallbackKey(order, "claude", "claude:/team")).toBe(
+			"claude:/team",
+		);
+	});
+
+	it("is the provider's first login when the chat's login is not known", () => {
+		expect(currentFallbackKey(order, "claude")).toBe("claude:");
+		expect(
+			nextFallbackProvider(
+				order,
+				currentFallbackKey(order, "claude"),
+				[
+					{
+						key: "claude:/team",
+						presetId: "claude",
+						account: "claude:/team",
+						label: "B",
+					},
+				],
+				new Set(),
+			)?.key,
+		).toBe("claude:/team");
+	});
+
+	it("is the provider's plain key when the order has one", () => {
+		expect(currentFallbackKey(["claude", "codex"], "claude", "claude:")).toBe(
+			"claude",
+		);
 	});
 });
 
@@ -87,5 +145,25 @@ describe("exhaustedProviders", () => {
 			{ agent: "agy", selection: null, status: "token_expired", windows: [] },
 		]);
 		expect([...out]).toEqual(["codex", "codex:", "claude:"]);
+	});
+});
+
+describe("exhaustedProviders, logins with an old reading", () => {
+	it("counts a login at its limit whatever its status", () => {
+		const out = exhaustedProviders([
+			{
+				agent: "claude",
+				selection: null,
+				status: "token_stale",
+				windows: [{ usedPercent: 100 }],
+			},
+			{
+				agent: "claude",
+				selection: "/team",
+				status: "token_expired",
+				windows: [{ usedPercent: 100 }],
+			},
+		]);
+		expect([...out]).toEqual(["claude", "claude:", "claude:/team"]);
 	});
 });
