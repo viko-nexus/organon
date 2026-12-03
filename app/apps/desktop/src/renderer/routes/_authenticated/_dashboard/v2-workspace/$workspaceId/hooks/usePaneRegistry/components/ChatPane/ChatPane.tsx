@@ -283,7 +283,7 @@ export function ChatPane({
 	return (
 		<>
 			{/* One tree with or without the line above, so a move does not remount the chat. */}
-			<div className="flex h-full min-h-0 flex-col">
+			<div className="flex h-full min-h-0 w-full min-w-0 flex-col">
 				<EarlierChats chats={data.earlierChats ?? []} move={data.lastMove} />
 				<div className="min-h-0 flex-1">{acpPane}</div>
 			</div>
