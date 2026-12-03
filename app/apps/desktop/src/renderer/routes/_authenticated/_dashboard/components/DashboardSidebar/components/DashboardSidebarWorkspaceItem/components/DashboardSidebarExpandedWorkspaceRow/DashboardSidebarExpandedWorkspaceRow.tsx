@@ -138,18 +138,10 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 		const portGroup = useDashboardSidebarWorkspacePorts(workspace.id);
 		const ports =
 			inlinePortsEnabled && !isPending ? (portGroup?.ports ?? []) : [];
-		const sandboxStatus = workspace.sandboxStatus;
-		const sandboxLabel =
-			sandboxStatus === "failed"
-				? t({ message: "Sandbox stopped responding" })
-				: sandboxStatus === "provisioning"
-					? t({ message: "Creating the sandbox" })
-					: null;
 		const leadIndicator = (
 			<DashboardSidebarWorkspaceLeadIndicator
 				workspaceStatus={workspaceStatus}
 				isCreatePending={isPending}
-				sandboxStatus={sandboxStatus}
 				pullRequestState={pullRequest?.state ?? null}
 			/>
 		);
@@ -239,7 +231,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 						>
 							{leadIndicator}
 						</button>
-					) : sandboxLabel || (workspaceStatus && !isPending) ? (
+					) : workspaceStatus && !isPending ? (
 						<Tooltip delayDuration={500}>
 							<TooltipTrigger asChild>
 								<span className="mr-2 flex size-4 shrink-0 items-center justify-center">
@@ -248,10 +240,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 							</TooltipTrigger>
 							<TooltipContent side="right" sideOffset={8}>
 								<p className="text-xs font-medium">
-									{sandboxLabel ??
-										(workspaceStatus
-											? getStatusTooltip(workspaceStatus)
-											: null)}
+									{getStatusTooltip(workspaceStatus)}
 								</p>
 							</TooltipContent>
 						</Tooltip>

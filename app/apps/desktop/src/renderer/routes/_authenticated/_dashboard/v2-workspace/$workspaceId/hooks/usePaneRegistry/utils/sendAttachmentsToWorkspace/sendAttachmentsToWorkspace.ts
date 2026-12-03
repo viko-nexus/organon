@@ -20,10 +20,9 @@ export type AttachmentPart = Extract<UserContent, { type: "attachment" }>;
 /**
  * Where a workspace's files go. `same-machine`: this desktop writes them
  * itself. `remote`: a machine someone owns, reached through the relay; the
- * bytes go to it and nowhere else. `cloud`: a box, so the bytes go through
- * our storage and outlive it.
+ * bytes go to it and nowhere else.
  */
-export type AttachmentRoute = "same-machine" | "remote" | "cloud";
+export type AttachmentRoute = "same-machine" | "remote";
 
 /** Thrown for limits the user can act on; the message is toast-ready. */
 export class AttachmentLimitError extends Error {}
@@ -45,11 +44,6 @@ function formatMb(bytes: number): string {
 	return `${Math.round(bytes / 1024 / 1024)}MB`;
 }
 
-export interface AttachmentUploadTarget {
-	url: string;
-	headers: Record<string, string>;
-}
-
 export type LocalAttachmentItem =
 	| { kind: "path"; sourcePath: string }
 	| { kind: "base64"; name: string; data: string };
@@ -64,18 +58,6 @@ interface FsWriteOutcome {
 }
 
 export interface SendAttachmentsDeps {
-	createUpload(input: {
-		name: string;
-		contentType: string;
-		sizeBytes: number;
-	}): Promise<{ fileId: string; upload: AttachmentUploadTarget }>;
-	putObject(target: AttachmentUploadTarget, file: File): Promise<Response>;
-	/** A box can fetch only the files attached to it. */
-	attachFiles(input: { id: string; fileIds: string[] }): Promise<unknown>;
-	materialize(input: {
-		workspaceId: string;
-		fileIds: string[];
-	}): Promise<{ paths: string[] }>;
 	hostUpload(input: {
 		data: { kind: "base64"; data: string };
 		mediaType: string;
@@ -174,30 +156,6 @@ export function assertWithinLimits(
 					),
 		);
 	}
-}
-
-async function uploadToStorage(
-	deps: SendAttachmentsDeps,
-	workspaceId: string,
-	files: File[],
-): Promise<string[]> {
-	const fileIds = await Promise.all(
-		files.map(async (file, index) => {
-			const name = nameOf(file, index);
-			const { fileId, upload } = await deps.createUpload({
-				name,
-				contentType: typeOf(file),
-				sizeBytes: file.size,
-			});
-			const response = await deps.putObject(upload, file);
-			if (!response.ok) {
-				throw new Error(`Upload failed for ${name} (${response.status})`);
-			}
-			return fileId;
-		}),
-	);
-	await deps.attachFiles({ id: workspaceId, fileIds });
-	return fileIds;
 }
 
 function expectOnePathEach(files: File[], paths: string[]): string[] {
@@ -306,55 +264,34 @@ async function writeIntoRemoteWorktree(
 }
 
 /**
- * The parts a chat message carries for `files`, one identity each, chosen by
- * where the workspace lives: a cloud part is a `fileId` in storage, which
- * renders without the box; a host part is an `attachmentId` in that host's
- * store, and its bytes never leave the host.
+ * The parts a chat message carries for `files`: each is an `attachmentId` in
+ * the workspace host's store, and its bytes never leave the host.
  */
 export async function sendAttachments(options: {
 	deps: SendAttachmentsDeps;
-	route: AttachmentRoute;
-	workspaceId: string;
 	files: File[];
 	onSent?: (part: AttachmentPart, file: File) => void;
 }): Promise<AttachmentPart[]> {
-	const { deps, route, workspaceId, files } = options;
+	const { deps, files } = options;
 	if (files.length === 0) return [];
-	assertWithinLimits(
-		files,
-		route === "cloud" ? MAX_ATTACHMENT_BYTES : MAX_INLINE_ATTACHMENT_BYTES,
-	);
+	assertWithinLimits(files, MAX_INLINE_ATTACHMENT_BYTES);
 
-	const parts: AttachmentPart[] =
-		route === "cloud"
-			? (await uploadToStorage(deps, workspaceId, files)).map(
-					(fileId, index) => {
-						const file = files[index] as File;
-						return {
-							type: "attachment",
-							fileId,
-							name: nameOf(file, index),
-							mimeType: typeOf(file),
-							sizeBytes: file.size,
-						};
-					},
-				)
-			: await Promise.all(
-					files.map(async (file, index) => {
-						const record = await deps.hostUpload({
-							data: { kind: "base64", data: await fileToBase64(file) },
-							mediaType: typeOf(file),
-							originalFilename: nameOf(file, index),
-						});
-						return {
-							type: "attachment" as const,
-							attachmentId: record.attachmentId,
-							name: nameOf(file, index),
-							mimeType: record.mediaType,
-							sizeBytes: record.sizeBytes,
-						};
-					}),
-				);
+	const parts: AttachmentPart[] = await Promise.all(
+		files.map(async (file, index) => {
+			const record = await deps.hostUpload({
+				data: { kind: "base64", data: await fileToBase64(file) },
+				mediaType: typeOf(file),
+				originalFilename: nameOf(file, index),
+			});
+			return {
+				type: "attachment" as const,
+				attachmentId: record.attachmentId,
+				name: nameOf(file, index),
+				mimeType: record.mediaType,
+				sizeBytes: record.sizeBytes,
+			};
+		}),
+	);
 	for (const [index, part] of parts.entries()) {
 		options.onSent?.(part, files[index] as File);
 	}
@@ -366,8 +303,7 @@ export async function sendAttachments(options: {
  * for a part on this machine, or a chat message to a host too old to read
  * parts. This machine copies the files itself, with no cap. A relay-reached
  * host gets the bytes in the request, since storage would put them on our
- * servers. A box gets them through storage, because its ingress can cut a
- * request body the host answers early.
+ * servers.
  */
 export async function sendAttachmentsToWorkspace(options: {
 	deps: SendAttachmentsDeps;
@@ -381,12 +317,6 @@ export async function sendAttachmentsToWorkspace(options: {
 		if (!deps.sameMachine) throw new Error("Workspace is not ready");
 		return writeOnSameMachine(deps.sameMachine, files);
 	}
-	if (route === "remote") {
-		assertWithinLimits(files, MAX_INLINE_ATTACHMENT_BYTES);
-		return writeIntoRemoteWorktree(deps, workspaceId, files);
-	}
-	assertWithinLimits(files, MAX_ATTACHMENT_BYTES);
-	const fileIds = await uploadToStorage(deps, workspaceId, files);
-	const { paths } = await deps.materialize({ workspaceId, fileIds });
-	return expectOnePathEach(files, paths);
+	assertWithinLimits(files, MAX_INLINE_ATTACHMENT_BYTES);
+	return writeIntoRemoteWorktree(deps, workspaceId, files);
 }

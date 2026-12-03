@@ -6,7 +6,7 @@ import type { UsageQuotaWindow } from "renderer/hooks/host-service/useHostUsageQ
 import { formatResetLabel } from "renderer/utils/usage/formatResetIn";
 import { contextWindow } from "../../../../utils/contextWindow";
 
-export type WorkspaceKind = "local" | "worktree" | "cloud";
+export type WorkspaceKind = "local" | "worktree";
 
 export type SessionStatusContentProps = {
 	agent?: string;
@@ -42,13 +42,11 @@ export function SessionStatusContent({
 }: SessionStatusContentProps) {
 	const { t } = useLingui();
 	const workspaceLabel =
-		workspace === "cloud"
-			? t({ message: "Cloud" })
-			: workspace === "worktree"
-				? t({ message: "Worktree" })
-				: workspace === "local"
-					? t({ message: "Local" })
-					: undefined;
+		workspace === "worktree"
+			? t({ message: "Worktree" })
+			: workspace === "local"
+				? t({ message: "Local" })
+				: undefined;
 	const settings: Array<[string, ReactNode]> = [
 		[t({ message: "Agent" }), agent],
 		[t({ message: "Model" }), model],

@@ -44,8 +44,6 @@ export interface V2WorkspaceDiffStats {
 export interface V2WorkspaceSeenMarks {
 	/** Host terminals with an agent binding, by their last event (host clock). */
 	terminals: Array<{ terminalId: string; lastEventAt: number }>;
-	/** When the cloud reported the status (its clock); null for host rows. */
-	reportedAt: number | null;
 }
 
 export interface AccessibleV2Workspace {
@@ -80,8 +78,6 @@ export interface AccessibleV2Workspace {
 	lastAgentEventAt: number | null;
 	/** Working-tree + against-base churn; null until the host answers. */
 	diffStats: V2WorkspaceDiffStats | null;
-	/** A cloud sandbox still being made, or one that failed; null otherwise. */
-	sandboxStatus: "provisioning" | "failed" | null;
 	seenMarks: V2WorkspaceSeenMarks;
 	/** Non-null = archived tombstone (soft-deleted workspace). */
 	archivedAt: number | null;

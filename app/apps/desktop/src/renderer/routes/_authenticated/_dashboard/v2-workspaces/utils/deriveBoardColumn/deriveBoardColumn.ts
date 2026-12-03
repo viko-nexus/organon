@@ -52,7 +52,6 @@ type BoardColumnInputs = Pick<
 	"archivedAt" | "archiveReason" | "agentStatus" | "type"
 > & {
 	pr: { state: V2WorkspacePrState } | null;
-	sandboxStatus?: AccessibleV2Workspace["sandboxStatus"];
 };
 
 /**
@@ -60,13 +59,11 @@ type BoardColumnInputs = Pick<
  *   1. archived "deleted"                → Deleted
  *   2. archived "merged"                 → Merged
  *   3. live PR merged                    → Merged
- *   4. sandbox failed                    → Needs attention
- *   5. agent permission/failed           → Needs attention
- *   6. sandbox provisioning              → Working
- *   7. agent working                     → Working
- *   8. agent review on a main/worktree   → Finished · unread
- *   9. PR open/draft/queued              → In review
- *  10. otherwise                         → Idle
+ *   4. agent permission/failed           → Needs attention
+ *   5. agent working                     → Working
+ *   6. agent review on a main/worktree   → Finished · unread
+ *   7. PR open/draft/queued              → In review
+ *   8. otherwise                         → Idle
  *
  * A finished agent is unread until the row is opened, which is what makes
  * "Finished" clearable; the PR then files the row under "In review", which
@@ -82,18 +79,12 @@ export function deriveBoardColumn(
 	}
 	if (workspace.pr?.state === "merged") return "merged";
 	if (
-		workspace.sandboxStatus === "failed" ||
 		workspace.agentStatus === "permission" ||
 		workspace.agentStatus === "failed"
 	) {
 		return "attention";
 	}
-	if (
-		workspace.sandboxStatus === "provisioning" ||
-		workspace.agentStatus === "working"
-	) {
-		return "working";
-	}
+	if (workspace.agentStatus === "working") return "working";
 	if (workspace.agentStatus === "review" && workspace.type !== "session") {
 		return "finished";
 	}

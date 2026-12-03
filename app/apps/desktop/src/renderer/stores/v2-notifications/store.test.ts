@@ -81,16 +81,19 @@ describe("v2 notification store", () => {
 		expect(migrated.terminalSeenAt).toEqual({});
 	});
 
-	it("keeps version-2 persisted state intact", () => {
+	it("keeps version-2 marks and drops the cloud's workspace marks", () => {
 		const migrated = migrateV2NotificationState(
 			{
 				manualUnread: { "workspace-1": true },
 				terminalSeenAt: { "terminal-1": 100 },
+				workspaceSeenAt: { "workspace-1": 50 },
 			},
 			2,
 		);
-		expect(migrated.manualUnread).toEqual({ "workspace-1": true });
-		expect(migrated.terminalSeenAt).toEqual({ "terminal-1": 100 });
+		expect(migrated).toEqual({
+			manualUnread: { "workspace-1": true },
+			terminalSeenAt: { "terminal-1": 100 },
+		});
 	});
 
 	it("maps panes and tabs to typed notification sources", () => {

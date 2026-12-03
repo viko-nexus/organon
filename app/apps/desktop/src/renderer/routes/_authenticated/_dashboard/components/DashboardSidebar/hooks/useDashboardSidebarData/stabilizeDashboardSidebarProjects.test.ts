@@ -34,7 +34,6 @@ function makeWorkspace(
 		pendingTransaction: null,
 		isMine: true,
 		creator: null,
-		sandboxStatus: null,
 		...overrides,
 	};
 }

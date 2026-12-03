@@ -6,7 +6,7 @@ import { deriveBoardColumn } from "renderer/routes/_authenticated/_dashboard/v2-
 
 type LiveStateInputs = Pick<
 	AccessibleV2Workspace,
-	"agentStatus" | "sandboxStatus" | "archivedAt" | "archiveReason" | "type"
+	"agentStatus" | "archivedAt" | "archiveReason" | "type"
 > & { pr: { state: V2WorkspacePrState } | null };
 
 /** True while something is happening or waiting; the list row then shows
@@ -14,7 +14,6 @@ type LiveStateInputs = Pick<
 export function hasLiveWorkspaceState(workspace: LiveStateInputs): boolean {
 	if (workspace.archivedAt != null) return false;
 	return (
-		workspace.sandboxStatus !== null ||
 		workspace.agentStatus === "working" ||
 		workspace.agentStatus === "permission" ||
 		workspace.agentStatus === "failed" ||

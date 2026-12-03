@@ -4,13 +4,11 @@ import { hasLiveWorkspaceState } from "./hasLiveWorkspaceState";
 
 function make(overrides: {
 	agentStatus?: PaneStatus;
-	sandboxStatus?: "provisioning" | "failed" | null;
 	type?: "local" | "worktree" | "session";
 	prState?: "open" | "merged" | null;
 }) {
 	return {
 		agentStatus: overrides.agentStatus ?? ("idle" as const),
-		sandboxStatus: overrides.sandboxStatus ?? null,
 		type: overrides.type ?? ("worktree" as const),
 		pr: overrides.prState ? { state: overrides.prState } : null,
 		archivedAt: null,
@@ -25,13 +23,6 @@ describe("hasLiveWorkspaceState", () => {
 			true,
 		);
 		expect(hasLiveWorkspaceState(make({ agentStatus: "failed" }))).toBe(true);
-	});
-
-	test("sandbox states are live", () => {
-		expect(hasLiveWorkspaceState(make({ sandboxStatus: "provisioning" }))).toBe(
-			true,
-		);
-		expect(hasLiveWorkspaceState(make({ sandboxStatus: "failed" }))).toBe(true);
 	});
 
 	test("finished-unread is live only on project workspaces", () => {
