@@ -56,7 +56,6 @@ import {
 import { WorkspaceAgentEffects } from "./components/WorkspaceAgentEffects";
 import { WorkspaceEmptyState } from "./components/WorkspaceEmptyState";
 import { WorkspaceMissingWorktreeState } from "./components/WorkspaceMissingWorktreeState";
-import { WorkspaceMoveBanner } from "./components/WorkspaceMoveBanner";
 import { WorkspaceSidebar } from "./components/WorkspaceSidebar";
 import {
 	type PaneArea,
@@ -773,7 +772,6 @@ function V2WorkspaceContent() {
 								className="flex-col"
 							>
 								{rightPaneMode !== "expanded" && <HostConnectionPill />}
-								<WorkspaceMoveBanner workspaceId={workspaceId} />
 								{
 									<Workspace<PaneViewerData>
 										key={workspaceId}

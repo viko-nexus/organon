@@ -23,10 +23,6 @@ import {
 	WorkspaceMenuItems,
 	type WorkspaceMenuState,
 } from "renderer/routes/_authenticated/_dashboard/components/WorkspaceMenuItems";
-import type {
-	MovableWorkspace,
-	WorkspaceMoveDirection,
-} from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceMoveDirections";
 import { useDashboardSidebarHoverActions } from "../../../../providers/DashboardSidebarHoverProvider";
 import { MoveToGroupItems } from "./components/MoveToGroupItems";
 
@@ -35,8 +31,6 @@ interface DashboardSidebarWorkspaceContextMenuProps
 		WorkspaceMenuActions {
 	/** Null for project-less session workspaces. */
 	projectId: string | null;
-	/** Absent when the workspace can move nowhere. */
-	move?: { directions: WorkspaceMoveDirection[]; workspace: MovableWorkspace };
 	/** Only sessions and project workspaces can join a group. */
 	isSessionWorkspace?: boolean;
 	isInSection?: boolean;
@@ -51,7 +45,6 @@ interface DashboardSidebarWorkspaceContextMenuProps
 
 export function DashboardSidebarWorkspaceContextMenu({
 	projectId,
-	move,
 	isSessionWorkspace = false,
 	isInSection,
 	isCloudWorkspace = false,
@@ -95,7 +88,6 @@ export function DashboardSidebarWorkspaceContextMenu({
 						...actions,
 						onRename: onRename && (() => runAfterClose(onRename)),
 					}}
-					move={move}
 					showDeleteHotkey={showDeleteHotkey}
 					groupItems={
 						// Group actions change placement (sectionId/tabOrder), which a

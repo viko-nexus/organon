@@ -3,14 +3,12 @@ import type { HostShapedWorkspace } from "renderer/hooks/host-workspaces/useHost
 import { DROPDOWN_MENU_PARTS } from "renderer/lib/menuParts";
 import { WorkspaceMenuItems } from "renderer/routes/_authenticated/_dashboard/components/WorkspaceMenuItems";
 import { useWorkspaceMenuActions } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceMenuActions";
-import type { WorkspaceMoveDirection } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceMoveDirections";
 import { WorkspaceOpenInSub } from "./components/WorkspaceOpenInSub";
 import { useWorkspaceMoreMenuState } from "./hooks/useWorkspaceMoreMenuState";
 
 interface WorkspaceMoreMenuItemsProps {
 	workspace: HostShapedWorkspace;
 	runItems: ReactNode;
-	moveDirections: WorkspaceMoveDirection[];
 	onRename: (target: { cloud: boolean }) => void;
 }
 
@@ -18,7 +16,6 @@ interface WorkspaceMoreMenuItemsProps {
 export function WorkspaceMoreMenuItems({
 	workspace,
 	runItems,
-	moveDirections,
 	onRename,
 }: WorkspaceMoreMenuItemsProps) {
 	const { state, isMine, togglePin, markTerminalsSeen } =
@@ -53,19 +50,6 @@ export function WorkspaceMoreMenuItems({
 						: actions.handleRemoveFromSidebar,
 				onDelete: actions.requestDelete,
 			}}
-			move={
-				moveDirections.length > 0
-					? {
-							directions: moveDirections,
-							workspace: {
-								id: workspace.id,
-								hostId: workspace.hostId,
-								projectId: workspace.projectId,
-								name: workspace.name,
-							},
-						}
-					: undefined
-			}
 			leadingItems={
 				<>
 					{runItems}

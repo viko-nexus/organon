@@ -99,8 +99,8 @@ export type InsertChatTurn = typeof chatTurns.$inferInsert;
 export type SelectChatTurn = typeof chatTurns.$inferSelect;
 
 /**
- * An agent's own session files for a chat, packed by its teleport provider
- * when the chat moves. The newest row per session is the one a resume uses.
+ * An agent's own session files for a chat, packed when the chat moved
+ * (upstream's cloud; Organon no longer moves chats). The newest row per session is the one a resume uses.
  */
 export const chatTranscripts = pgTable(
 	"chat_transcripts",

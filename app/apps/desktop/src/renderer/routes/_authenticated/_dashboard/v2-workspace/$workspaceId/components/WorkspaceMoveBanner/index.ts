@@ -1,1 +1,0 @@
-export { WorkspaceMoveBanner } from "./WorkspaceMoveBanner";
