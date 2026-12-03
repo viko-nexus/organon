@@ -7160,6 +7160,9 @@ msgstr "In de mergewachtrij"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "In de mergewachtrij. GitHub merget hem als hij aan de beurt is."
 
+msgid "In use"
+msgstr "In gebruik"
+
 msgid "In your next chat"
 msgstr "In je volgende chat"
 

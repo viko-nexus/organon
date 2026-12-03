@@ -7160,6 +7160,9 @@ msgstr "머지 대기열에 있음"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "머지 대기열에 있습니다. 차례가 되면 GitHub가 머지합니다."
 
+msgid "In use"
+msgstr "사용 중"
+
 msgid "In your next chat"
 msgstr "다음 채팅부터"
 

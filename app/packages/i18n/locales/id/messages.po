@@ -7160,6 +7160,9 @@ msgstr "Di antrean merge"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "Di antrean merge. GitHub me-merge-nya saat gilirannya tiba."
 
+msgid "In use"
+msgstr "Sedang dipakai"
+
 msgid "In your next chat"
 msgstr "Di chat berikutnya"
 

@@ -7160,6 +7160,9 @@ msgstr "Nella coda di unione"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "Nella coda di unione. GitHub la unisce quando arriva il suo turno."
 
+msgid "In use"
+msgstr "In uso"
+
 msgid "In your next chat"
 msgstr "Nella tua prossima chat"
 

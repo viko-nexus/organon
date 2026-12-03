@@ -267,13 +267,18 @@ export function ModelPanel({
 				>
 					{tabs.map((entry) => {
 						const selected = entry.key === tab;
+						// The provider the chat runs on now, so a fallback move shows.
+						const inUse = entry.key === currentKey;
+						const title = inUse
+							? `${entry.label} · ${t({ message: "In use" })}`
+							: entry.label;
 						const icon =
 							entry.key === FAVORITES_TAB
 								? null
 								: getPresetIcon(entry.iconId ?? entry.presetId, isDark);
 						return (
 							<button
-								aria-label={entry.label}
+								aria-label={title}
 								aria-selected={selected}
 								className={cn(
 									"relative flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 text-[11px] text-muted-foreground/70 transition-colors hover:bg-foreground/[0.07] hover:text-foreground",
@@ -284,9 +289,15 @@ export function ModelPanel({
 								onClick={() => selectTab(entry.key)}
 								role="tab"
 								tabIndex={-1}
-								title={entry.label}
+								title={title}
 								type="button"
 							>
+								{inUse ? (
+									<span
+										aria-hidden
+										className="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-emerald-500"
+									/>
+								) : null}
 								{entry.key === FAVORITES_TAB ? (
 									<LuStar
 										className={cn("size-3.5", selected && "fill-current")}

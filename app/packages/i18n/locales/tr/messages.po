@@ -7160,6 +7160,9 @@ msgstr "Birleştirme kuyruğunda"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "Birleştirme kuyruğunda. Sırası geldiğinde GitHub onu birleştirir."
 
+msgid "In use"
+msgstr "Kullanımda"
+
 msgid "In your next chat"
 msgstr "Sonraki sohbetinizde"
 

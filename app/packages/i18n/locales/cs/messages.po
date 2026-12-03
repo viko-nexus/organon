@@ -7160,6 +7160,9 @@ msgstr "Ve frontě slučování"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "Ve frontě slučování. GitHub ho sloučí, až přijde na řadu."
 
+msgid "In use"
+msgstr "Používá se"
+
 msgid "In your next chat"
 msgstr "V příštím chatu"
 

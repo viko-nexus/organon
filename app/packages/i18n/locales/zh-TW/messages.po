@@ -7160,6 +7160,9 @@ msgstr "在合併佇列中"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "在合併佇列中。輪到它時 GitHub 會合併它。"
 
+msgid "In use"
+msgstr "使用中"
+
 msgid "In your next chat"
 msgstr "下一次聊天中"
 

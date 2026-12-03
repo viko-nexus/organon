@@ -7154,6 +7154,9 @@ msgstr "У черзі злиття"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "У черзі злиття. GitHub зіллє його, коли настане його черга."
 
+msgid "In use"
+msgstr "Використовується"
+
 msgid "In your next chat"
 msgstr "У наступному чаті"
 

@@ -7160,6 +7160,9 @@ msgstr "Trong hàng đợi merge"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "Trong hàng đợi merge. GitHub sẽ merge khi đến lượt."
 
+msgid "In use"
+msgstr "Đang dùng"
+
 msgid "In your next chat"
 msgstr "Trong cuộc trò chuyện sau"
 
