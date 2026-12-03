@@ -102,7 +102,31 @@ Sonnet E2E could not start: both attempts failed before testing with
 `OAuth access token has expired` (HTTP 503 wrapping an authentication error). The development app
 was stopped after the first attempt; the second attempt did not start it. The installed app was
 not replaced. The owner approved using the current working session model instead of Sonnet on
-2026-12-04. That E2E attempt is in progress; no application scenario is recorded as passed.
+2026-12-04. The development-app run then verified these UI journeys on
+[e5db69067](https://github.com/viko-nexus/organon/commit/e5db69067c040f7d24e431c2baa18edc49867566):
+
+- A new chat skipped exhausted native accounts and selected `9router:codex`, model `codex`.
+- Clicking the 9Router Claude tab created a different session, stored `9router:claude`, moved the
+  active-entry indicator and displayed the move notice.
+- Moving back to 9Router Codex created another session and produced a live response containing
+  the requested fixed word `phase16-ok`.
+
+The Claude response remains blocked by an expired upstream OAuth token. The dashboard SSO login
+worked, but does not renew the upstream provider's credentials. Its model-selection command also
+reported `session/set_config_option: Internal error`; that cause remains unverified.
+
+The run found **E2E-16-01**: a gateway using `ANTHROPIC_AUTH_TOKEN` was recorded as the local Claude
+subscription because ACP launch only checked `ANTHROPIC_API_KEY`. The fix recognizes either
+credential as API billing; its assertion failed before the change, then **24 focused host tests**
+and **host-service typecheck** passed. Live verification of this fix remains pending.
+
+Local screenshots and numeric evidence are under `~/.organon/phase16-evidence/`; they contain
+private sidebar/account labels and were not published. Preference/workspace state was restored:
+before and after SHA-256 both
+`e6ca05ca3ed58a7ec91c3fdae6e6e29fa14652d68590891e147473dac8f28833`.
+The copied dev provider environment/settings were also restored, with 23 agent configurations
+before and after. The dev app was stopped; the installed app was not replaced. Scratch session
+history and the owner's dev SSO login remain; consumed provider quota cannot be restored.
 
 **Still pending:** installed-app E2E with evidence for new 9Router · Codex chat, move to
 9Router · Claude, correct active-entry dot and move notice, and restoration of any test data.

@@ -5,7 +5,10 @@ import type { HarnessFactory, ResolveAttachment } from "@organon/chat-runtime";
 import { createAcpAdapter } from "@organon/chat-runtime";
 import type { HostDb } from "../db";
 import { claudeInstructionsMeta } from "../terminal-agents/claude-instructions";
-import { captureSessionAccount } from "../trpc/router/usage/session-account/session-account";
+import {
+	captureSessionAccount,
+	usesApiCredentials,
+} from "../trpc/router/usage/session-account/session-account";
 import { ACP_HARNESSES } from "./acpCatalogue";
 import { resolveAgentCli } from "./agentCli";
 import { buildChatAgentEnv } from "./agentEnv";
@@ -76,11 +79,7 @@ export function acpHarnessFactory(
 					entry.binary,
 					(entry.binary === "codex" ? env.CODEX_HOME : env.CLAUDE_CONFIG_DIR) ??
 						"",
-					Boolean(
-						entry.binary === "codex"
-							? env.OPENAI_API_KEY
-							: env.ANTHROPIC_API_KEY,
-					),
+					usesApiCredentials(entry.binary, env),
 				)
 					.then((account) => {
 						if (account) agents?.accountCaptured(options.sessionId, account);

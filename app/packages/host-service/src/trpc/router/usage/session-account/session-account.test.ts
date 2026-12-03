@@ -2,7 +2,11 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readAccountIdentity, validateSessionAccount } from "./session-account";
+import {
+	readAccountIdentity,
+	usesApiCredentials,
+	validateSessionAccount,
+} from "./session-account";
 
 const dirs: string[] = [];
 async function directory() {
@@ -19,6 +23,25 @@ const token = (sub: string, email: string) =>
 	`header.${Buffer.from(JSON.stringify({ sub, email })).toString("base64url")}.signature`;
 
 describe("session account identity", () => {
+	test("a gateway bearer token does not borrow the local Claude subscription quota", () => {
+		expect(
+			usesApiCredentials("claude", {
+				ANTHROPIC_AUTH_TOKEN: "test-gateway-token",
+			}),
+		).toBe(true);
+		expect(
+			usesApiCredentials("claude", { ANTHROPIC_API_KEY: "test-key" }),
+		).toBe(true);
+		expect(usesApiCredentials("claude", {})).toBe(false);
+		expect(
+			usesApiCredentials("codex", {
+				ANTHROPIC_AUTH_TOKEN: "test-gateway-token",
+			}),
+		).toBe(false);
+		expect(usesApiCredentials("codex", { OPENAI_API_KEY: "test-key" })).toBe(
+			true,
+		);
+	});
 	test("Codex token rotation preserves identity; another member of the same account invalidates it", async () => {
 		const dir = await directory();
 		const auth = (sub: string, access: string) =>
