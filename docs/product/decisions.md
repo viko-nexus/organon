@@ -1754,3 +1754,25 @@ controls of each provider. The Usage page keeps the usage only and links to Prov
 - Both pages show the same provider sections; Usage without the controls.
 - Details: [phase 14](../plan/phase-14-owner-review-2026-12-01.md#follow-up-presets-bar-providers-page-mail-sign-in-2026-12-02).
 - The owner agreed on 2026-12-02 ("setuju").
+
+## D-85 · 2026-12-03 · Providers per login: chat account choice, fallback order, rings and a local event log
+
+The owner asked that the chat's provider dropdown, the provider fallback and the sidebar quota
+rings follow Settings › Providers, with each Anthropic login (Keychain and `~/.claude-chronicle`)
+as its own choice, and that the fallback and token-saving features leave a log for analysis.
+
+- Picking a login in a chat uses the existing account switch: the chat continues on that login,
+  and the login becomes the default for new agents. The owner chose this over a per-chat login,
+  which would need host changes.
+- The fallback order lists one entry per login (keys `<agent>:<selection>`); a login of the chat's
+  own provider is an account switch, another provider is a handoff. Saved orders with plain
+  provider keys keep working.
+- Quota rings show one group per login with readable quota, 9Router accounts included, with
+  previous/next buttons when they do not fit. The Usage page shows token usage only.
+- `~/.organon/events.jsonl` records provider switches, account switches, usage limits, cache-guard
+  choices, idle agent stops and the window watchdog. It stays on this Mac (hard rule 1).
+
+Evidence: [#210](https://github.com/viko-nexus/organon/pull/210),
+[#212](https://github.com/viko-nexus/organon/pull/212),
+[#213](https://github.com/viko-nexus/organon/pull/213); installed 2026-12-03 22:19 (install-213,
+E2E passed).
