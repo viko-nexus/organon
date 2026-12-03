@@ -161,11 +161,17 @@ export function providerEntries({
 		const label = config?.label ?? PROVIDER_LABELS[provider] ?? provider;
 		const login = logins.find((account) => fallbackAccountKey(account) === key);
 		const loginName = login?.email ?? login?.sourceLabel ?? detail;
+		const unavailable =
+			detail !== undefined
+				? !login
+				: (provider === "claude" || provider === "codex") &&
+					accounts.some((account) => account.agent === provider) &&
+					!logins.some((account) => account.agent === provider);
 		return {
 			key,
 			label: loginName ? `${label} · ${loginName}` : label,
 			iconId: provider,
-			launch: config
+			launch: config && !unavailable
 				? {
 						presetId: provider,
 						...(detail === undefined ? {} : { account: key }),

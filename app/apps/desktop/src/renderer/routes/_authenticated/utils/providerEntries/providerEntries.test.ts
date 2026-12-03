@@ -28,6 +28,26 @@ const ROUTER = [
 ];
 
 describe("providerEntries", () => {
+	it("keeps unavailable saved logins but never launches them or their plain provider", () => {
+		for (const status of ["signed_out", "token_expired"]) {
+			const entries = providerEntries({
+				order: ["claude", "claude:/team", "codex", "agy"],
+				accounts: [
+					{ ...login(null, "a@x.test"), status },
+					{ ...login("/team", "b@x.test"), status },
+					{ ...login(null, "c@x.test", 10, "codex"), status },
+				],
+				configs: [...CONFIGS, { id: "agy", presetId: "agy", label: "Antigravity" }],
+			});
+			expect(entries.map((entry) => entry.key)).toEqual([
+				"claude", "claude:/team", "codex", "agy",
+			]);
+			expect(entries.map((entry) => entry.launch)).toEqual([
+				null, null, null, { presetId: "agy" },
+			]);
+		}
+	});
+
 	it("expands 9Router into its upstreams with a reading, and a provider into its logins", () => {
 		const entries = providerEntries({
 			order: ["9router", "claude", "agy", "codex"],
