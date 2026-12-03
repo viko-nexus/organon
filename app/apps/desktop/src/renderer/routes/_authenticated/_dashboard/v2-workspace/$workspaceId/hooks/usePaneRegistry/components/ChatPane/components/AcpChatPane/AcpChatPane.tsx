@@ -482,6 +482,7 @@ export function AcpChatPane({
 					transport: wiring.transport,
 					sessionId,
 					setAccount,
+					onClosed: onRestoreQueuedPrompts,
 				});
 				recordFeatureEvent("account_switch", {
 					agent: agent?.id ?? null,
@@ -494,7 +495,6 @@ export function AcpChatPane({
 					continueAfterRestart.current = CONTINUE_PROMPT;
 				}
 				setTransferredFrom(sessionId);
-				onRestoreQueuedPrompts(queued);
 				const restarted = await start(harness, agentSessionId, true, model);
 				if (!restarted) continueAfterRestart.current = null;
 				if (!restarted && mounted.current) setTransferredFrom(null);

@@ -27,10 +27,12 @@ export async function closeChatForAccountSwitch({
 	transport,
 	sessionId,
 	setAccount,
+	onClosed,
 }: {
 	transport: Transport;
 	sessionId: string;
 	setAccount: () => Promise<unknown>;
+	onClosed?: (queued: UserContent[][]) => void;
 }): Promise<UserContent[][]> {
 	await transport.respondToUsageLimit({
 		sessionId,
@@ -38,8 +40,15 @@ export async function closeChatForAccountSwitch({
 		action: "cancel_resume_at_reset",
 	});
 	const { prompts } = await transport.getQueue({ sessionId });
-	await setAccount();
-	await transport.closeSession({ sessionId });
 	// Older hosts send no fullContent, only the visible parts.
-	return prompts.map((prompt) => prompt.fullContent ?? prompt.content);
+	const queued = prompts.map((prompt) => prompt.fullContent ?? prompt.content);
+	await closeChatForProviderSwitch({
+		transport,
+		sessionId,
+		setAccount: async () => {
+			onClosed?.(queued);
+			await setAccount();
+		},
+	});
+	return queued;
 }

@@ -55,7 +55,7 @@ test("an account switch preserves the full queue before disposing the old sessio
 			});
 		}
 		const setAccount = mock(async () => {
-			expect(runtime.live.require(sessionId).queuedCount).toBe(2);
+			expect(runtime.live.get(sessionId)).toBeNull();
 		});
 		const saved = await closeChatForAccountSwitch({
 			transport,
@@ -93,7 +93,7 @@ test("an account switch preserves the full queue before disposing the old sessio
 test.each([
 	"queue",
 	"account",
-] as const)("a failed %s read or change leaves the original session open", async (failure) => {
+] as const)("a failed %s read or change stops the switch", async (failure) => {
 	const closeSession = mock(async () => undefined);
 	const setAccount = mock(async () => {
 		throw new Error("account failed");
@@ -118,6 +118,10 @@ test.each([
 		sessionId: "old",
 		action: "cancel_resume_at_reset",
 	});
-	expect(closeSession).not.toHaveBeenCalled();
-	if (failure === "queue") expect(setAccount).not.toHaveBeenCalled();
+	if (failure === "queue") {
+		expect(closeSession).not.toHaveBeenCalled();
+		expect(setAccount).not.toHaveBeenCalled();
+	} else {
+		expect(closeSession).toHaveBeenCalledTimes(1);
+	}
 });
