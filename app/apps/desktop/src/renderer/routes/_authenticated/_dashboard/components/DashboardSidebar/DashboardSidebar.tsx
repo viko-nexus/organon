@@ -470,8 +470,11 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 					.map(({ folder }) => ({
 						key: folder.key,
 						openProjectIds: folder.projects
+							// An expanded project with no workspaces looks closed; it does not count.
 							.filter(
-								(project) => !project.isCollapsed || isProjectRevealed(project),
+								(project) =>
+									(!project.isCollapsed || isProjectRevealed(project)) &&
+									getProjectChildrenWorkspaces(project.children).length > 0,
 							)
 							.map((project) => project.id),
 					})),
