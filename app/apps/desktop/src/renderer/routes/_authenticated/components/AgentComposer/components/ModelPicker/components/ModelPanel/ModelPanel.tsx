@@ -274,7 +274,7 @@ export function ModelPanel({
 		<div className="flex min-h-0 flex-col" onKeyDownCapture={onPanelKeyDown}>
 			{tabs.length > 0 ? (
 				<div
-					className="flex shrink-0 items-center gap-0.5 border-b px-1.5 py-1.5"
+					className="flex shrink-0 items-center gap-0.5 overflow-x-auto border-b px-1.5 py-1.5"
 					role="tablist"
 				>
 					{tabs.map((entry) => {
@@ -288,8 +288,14 @@ export function ModelPanel({
 							entry.key === FAVORITES_TAB
 								? null
 								: getPresetIcon(entry.iconId ?? entry.presetId, isDark);
+						const duplicateLabel =
+							entry.tabLabel &&
+							tabs.some(
+								(other) =>
+									other.key !== entry.key && other.tabLabel === entry.tabLabel,
+							);
 						const text =
-							entry.tabLabel ??
+							(duplicateLabel ? entry.label : entry.tabLabel) ??
 							(entry.configId
 								? entry.label
 								: inUse

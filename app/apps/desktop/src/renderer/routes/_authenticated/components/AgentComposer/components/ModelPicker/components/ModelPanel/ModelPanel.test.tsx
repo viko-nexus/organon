@@ -115,6 +115,38 @@ describe("ModelPanel provider tabs", () => {
 		);
 	});
 
+	test("duplicate provider tab names display their distinct upstream labels", async () => {
+		const { ui } = await panel({
+			currentPresetId: "claude",
+			currentKey: "9router:codex",
+			agents: [
+				{
+					key: "9router:codex",
+					presetId: "claude",
+					configId: "cfg-9",
+					label: "9Router · OpenAI Codex",
+					tabLabel: "9Router",
+					models: [],
+				},
+				{
+					key: "9router:claude",
+					presetId: "claude",
+					configId: "cfg-9",
+					label: "9Router · Claude Code",
+					tabLabel: "9Router",
+					models: [],
+				},
+			],
+		});
+		expect(
+			ui.getByRole("tab", { name: "9Router · OpenAI Codex · In use" })
+				.textContent,
+		).toContain("OpenAI Codex");
+		expect(
+			ui.getByRole("tab", { name: "9Router · Claude Code" }).textContent,
+		).toContain("Claude Code");
+	});
+
 	test("a click on the current or favorites tab and Tab cycling only view", async () => {
 		const { ui, onSwitch } = await panel();
 		fireEvent.click(ui.getByRole("tab", { name: "Favorites" }));
