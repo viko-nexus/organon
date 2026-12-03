@@ -10,8 +10,13 @@ import {
 } from "react-icons/lu";
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
+import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
+import {
+	expandFallbackOrder,
+	switchableAccounts,
+} from "renderer/routes/_authenticated/utils/fallbackOrder";
 import { useSettings } from "renderer/stores/settings";
 import { nineRouterAgentServerUrl } from "shared/nine-router";
 import { QuotaRing } from "./components/QuotaRing";
@@ -35,9 +40,11 @@ export function QuotaRings({
 	const vertical = hoverCardSide === "right";
 	const rowRef = useRef<HTMLDivElement>(null);
 	const [rowWidth, setRowWidth] = useState(0);
-	const [start, setStart] = useState(0);
+	// The first ring shown, by key, so a new order keeps the same ring in view.
+	const [startKey, setStartKey] = useState<string | null>(null);
 	const { activeHostUrl } = useLocalHostService();
 	const isShown = useSettings((s) => s.showQuotaRings);
+	const { preferences } = useV2UserPreferences();
 	const quota = useHostUsageQuota(isShown ? activeHostUrl : null);
 	const { data: agentConfigs } = useV2AgentConfigs(
 		isShown ? activeHostUrl : null,
@@ -53,10 +60,15 @@ export function QuotaRings({
 			refetchInterval: NINE_ROUTER_REFETCH_INTERVAL_MS,
 		},
 	);
+	const fallbackOrder = expandFallbackOrder(
+		preferences.chatProviderFallback.order,
+		switchableAccounts(quota.data ?? []),
+	);
 	const entries = isShown
 		? selectQuotaRings(
 				quota.data ?? [],
 				hasNineRouter ? nineRouter.data : undefined,
+				fallbackOrder,
 			)
 		: [];
 	const hasRings = entries.length > 0;
@@ -72,7 +84,10 @@ export function QuotaRings({
 	const page = ringPage(
 		entries.length,
 		vertical ? COLUMN_RINGS : ringsThatFitInRow(rowWidth, entries.length),
-		start,
+		Math.max(
+			0,
+			entries.findIndex((entry) => entry.key === startKey),
+		),
 	);
 	const paged = page.end - page.start < entries.length;
 	const chevronClass = cn(CHEVRON_CLASS, vertical ? "h-4 w-9" : "h-9 w-4");
@@ -92,7 +107,7 @@ export function QuotaRings({
 					type="button"
 					aria-label={t({ message: "Previous" })}
 					className={cn(chevronClass, page.start === 0 && "invisible")}
-					onClick={() => setStart(page.start - 1)}
+					onClick={() => setStartKey(entries[page.start - 1]?.key ?? null)}
 				>
 					<BackIcon className="size-3" />
 				</button>
@@ -120,7 +135,7 @@ export function QuotaRings({
 						chevronClass,
 						page.end === entries.length && "invisible",
 					)}
-					onClick={() => setStart(page.start + 1)}
+					onClick={() => setStartKey(entries[page.start + 1]?.key ?? null)}
 				>
 					<ForwardIcon className="size-3" />
 				</button>

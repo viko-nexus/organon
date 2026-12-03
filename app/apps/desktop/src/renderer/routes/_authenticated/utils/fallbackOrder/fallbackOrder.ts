@@ -76,3 +76,20 @@ export function expandFallbackOrder(
 	}
 	return result;
 }
+
+/**
+ * Where a provider, or one of its logins, stands in the expanded fallback
+ * order, so lists elsewhere show the same order. Unlisted ones go last.
+ */
+export function fallbackRank(
+	order: readonly string[],
+	provider: string,
+	loginKey?: string,
+): number {
+	const exact = loginKey ? order.indexOf(loginKey) : -1;
+	if (exact >= 0) return exact;
+	const plain = order.indexOf(provider);
+	if (plain >= 0) return plain;
+	const first = order.findIndex((entry) => entry.startsWith(`${provider}:`));
+	return first >= 0 ? first : order.length;
+}

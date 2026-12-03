@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
 	expandFallbackOrder,
 	fallbackAccountKey,
+	fallbackRank,
 	switchableAccounts,
 } from "./fallbackOrder";
 
@@ -94,5 +95,15 @@ describe("expandFallbackOrder", () => {
 			"codex",
 			"agy",
 		]);
+	});
+});
+
+describe("fallbackRank", () => {
+	const order = ["9router", "claude:/team", "claude:", "agy", "codex"];
+	it("ranks a login exactly, a provider by its plain key or first login", () => {
+		expect(fallbackRank(order, "claude", "claude:")).toBe(2);
+		expect(fallbackRank(order, "claude")).toBe(1);
+		expect(fallbackRank(order, "agy")).toBe(3);
+		expect(fallbackRank(order, "grok")).toBe(order.length);
 	});
 });

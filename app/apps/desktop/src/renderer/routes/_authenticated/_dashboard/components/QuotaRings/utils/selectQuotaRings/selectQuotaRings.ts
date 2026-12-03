@@ -3,6 +3,10 @@ import type {
 	UsageQuotaWindow,
 } from "renderer/hooks/host-service/useHostUsageQuota";
 import { dedupeUsageAccounts } from "renderer/routes/_authenticated/settings/usage/components/UsageView/utils/dedupeUsageAccounts";
+import {
+	fallbackAccountKey,
+	fallbackRank,
+} from "renderer/routes/_authenticated/utils/fallbackOrder";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import type { NineRouterUsageResult } from "shared/nine-router";
 import { isModelScopedWindow } from "../isModelScopedWindow";
@@ -40,6 +44,8 @@ export interface QuotaRingEntry {
 	fetchedAt: Date;
 	/** The host login's agent, to open it in Settings › Providers; absent for 9Router. */
 	agent?: UsageAccount["agent"];
+	/** Its name in the provider fallback order. */
+	fallbackKey: string;
 }
 
 function ringWindows(windows: UsageQuotaWindow[]): UsageQuotaWindow[] {
@@ -64,6 +70,8 @@ function ringWindows(windows: UsageQuotaWindow[]): UsageQuotaWindow[] {
 export function selectQuotaRings(
 	accounts: ReadonlyArray<UsageAccount>,
 	nineRouter?: NineRouterUsageResult,
+	/** The expanded provider fallback order; the rings follow it when given. */
+	fallbackOrder: readonly string[] = [],
 ): QuotaRingEntry[] {
 	const readable = dedupeUsageAccounts([...accounts]).filter(
 		(account) =>
@@ -86,6 +94,7 @@ export function selectQuotaRings(
 				stale: account.status !== "ok",
 				fetchedAt: new Date(account.fetchedAt),
 				agent,
+				fallbackKey: fallbackAccountKey(account),
 			})),
 	);
 	const nineRouterEntries =
@@ -109,9 +118,14 @@ export function selectQuotaRings(
 							rings,
 							stale: false,
 							fetchedAt: new Date(nineRouter.readAt),
+							fallbackKey: "9router",
 						},
 					];
 				})
 			: [];
-	return [...hostEntries, ...nineRouterEntries];
+	const rank = (entry: QuotaRingEntry) =>
+		fallbackRank(fallbackOrder, entry.agent ?? "9router", entry.fallbackKey);
+	return [...hostEntries, ...nineRouterEntries].sort(
+		(a, b) => rank(a) - rank(b),
+	);
 }
