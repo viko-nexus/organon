@@ -1212,8 +1212,8 @@ msgstr "Bir kanalın en az bir yöneticisi olmalıdır"
 msgid "A channel with this name already exists"
 msgstr "Bu adda bir kanal zaten var"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
-msgstr "Sağlayıcısının kullanım sınırına ulaşan bir sohbet, şimdiye kadarki konuşmayla birlikte aşağıdaki bir sonraki sağlayıcıda devam eder."
+msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
+msgstr "Sağlayıcısının kullanım sınırına ulaşan bir sohbet, şimdiye kadarki konuşmayla birlikte bu listede hâlâ kotası olan bir sonraki sağlayıcıda devam eder."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Bulut otomasyonu için bir ortam veya bulut çalışma alanı gerekir"

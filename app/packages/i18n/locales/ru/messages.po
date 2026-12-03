@@ -1212,8 +1212,8 @@ msgstr "У канала должен быть хотя бы один админ�
 msgid "A channel with this name already exists"
 msgstr "Канал с таким названием уже существует"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
-msgstr "Чат, достигший лимита использования своего провайдера, продолжается у следующего провайдера ниже вместе с текущей беседой."
+msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
+msgstr "Чат, достигший лимита использования своего провайдера, продолжается у следующего провайдера в этом списке, у которого ещё осталась квота, вместе с текущей беседой."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Облачной автоматизации нужно окружение или облачная рабочая область"

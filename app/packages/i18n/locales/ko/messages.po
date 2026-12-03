@@ -1212,8 +1212,8 @@ msgstr "채널에는 관리자가 한 명 이상 있어야 합니다"
 msgid "A channel with this name already exists"
 msgstr "이 이름의 채널이 이미 있습니다"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
-msgstr "공급자의 사용 한도에 도달한 채팅은 지금까지의 대화를 가지고 아래의 다음 공급자에서 계속됩니다."
+msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
+msgstr "공급자의 사용 한도에 도달한 채팅은 지금까지의 대화를 가지고 이 목록에서 아직 할당량이 남은 다음 공급자에서 계속됩니다."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "클라우드 자동화에는 환경 또는 클라우드 워크스페이스가 필요합니다"

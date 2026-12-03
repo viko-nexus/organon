@@ -58,6 +58,7 @@ import { useChatSessionLiveness } from "./hooks/useChatSessionLiveness";
 import { useReplacementSession } from "./hooks/useReplacementSession";
 import { closeChatForAccountSwitch } from "./utils/closeChatForAccountSwitch";
 import { createWhenReachable } from "./utils/createWhenReachable";
+import { leftFallbackKeys, markFallbackLeft } from "./utils/leftFallbackKeys";
 import {
 	currentFallbackKey,
 	exhaustedProviders,
@@ -537,12 +538,14 @@ export function AcpChatPane({
 		const currentAccountKey = currentAccount
 			? fallbackAccountKey(currentAccount)
 			: undefined;
+		const currentKey =
+			viaConfig && /9\s*router/i.test(viaConfig)
+				? "9router"
+				: currentFallbackKey(order, agent.id, currentAccountKey);
 		const fallback = providerFallback.enabled
 			? nextFallbackProvider(
 					order,
-					viaConfig && /9\s*router/i.test(viaConfig)
-						? "9router"
-						: currentFallbackKey(order, agent.id, currentAccountKey),
+					currentKey,
 					[
 						...presetIds.map((presetId) => ({
 							key: presetId,
@@ -570,6 +573,7 @@ export function AcpChatPane({
 					],
 					exhaustedProviders(usageQuota ?? []),
 					currentAccountKey,
+					leftFallbackKeys(terminalId),
 				)
 			: null;
 		const claudeModels = (getAgentModelSupport("claude")?.models ?? []).map(
@@ -631,14 +635,15 @@ export function AcpChatPane({
 								return;
 							}
 							const provider = account.agent;
-							void switchAccount(
-								() =>
-									setDefaultAccount({
-										agent: provider,
-										selection: account.selection,
-									}),
-								reason,
-							);
+							void switchAccount(async () => {
+								await setDefaultAccount({
+									agent: provider,
+									selection: account.selection,
+								});
+								if (reason === "usage_limit") {
+									markFallbackLeft(terminalId, currentKey);
+								}
+							}, reason);
 						},
 					}
 				: {}),
@@ -715,6 +720,9 @@ export function AcpChatPane({
 					sessionId: sessionId ?? null,
 					handoffChars: transcript.trim().length,
 				});
+				if (options?.reason === "usage_limit") {
+					markFallbackLeft(terminalId, currentKey);
+				}
 				onSwitchAgent(target);
 			},
 		};
@@ -733,6 +741,7 @@ export function AcpChatPane({
 		setDefaultAccount,
 		switchAccount,
 		t,
+		terminalId,
 		wiring.transport,
 	]);
 

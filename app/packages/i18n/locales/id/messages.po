@@ -1212,8 +1212,8 @@ msgstr "Kanal memerlukan setidaknya satu admin"
 msgid "A channel with this name already exists"
 msgstr "Kanal dengan nama ini sudah ada"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
-msgstr "Chat yang mencapai batas pemakaian penyedianya berlanjut di penyedia berikutnya di bawah, dengan percakapan sejauh ini."
+msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
+msgstr "Chat yang mencapai batas pemakaian penyedianya berlanjut di penyedia berikutnya dalam daftar ini yang masih punya kuota, dengan percakapan sejauh ini."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Otomatisasi cloud memerlukan environment atau workspace cloud"

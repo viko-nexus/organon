@@ -80,12 +80,84 @@ describe("nextFallbackProvider", () => {
 		).toBe("codex");
 	});
 
-	it("never wraps back to the start, and leaves chats outside the order alone", () => {
-		expect(
-			nextFallbackProvider(ORDER, "agy", candidates, new Set()),
-		).toBeNull();
+	it("continues from the top of the order, and leaves chats outside the order alone", () => {
+		expect(nextFallbackProvider(ORDER, "agy", candidates, new Set())?.key).toBe(
+			"claude",
+		);
 		expect(
 			nextFallbackProvider(ORDER, "opencode", candidates, new Set()),
+		).toBeNull();
+	});
+
+	const ownerOrder = [
+		"9router",
+		"claude:/Users/eksa/.claude-chronicle",
+		"claude:",
+		"agy",
+		"codex",
+	];
+	const ownerCandidates = [
+		...candidates,
+		{
+			key: "claude:/Users/eksa/.claude-chronicle",
+			presetId: "claude",
+			account: "claude:/Users/eksa/.claude-chronicle",
+			label: "Chronicle",
+		},
+		{ key: "claude:", presetId: "claude", account: "claude:", label: "A" },
+	];
+	const outOfQuota = new Set([
+		"claude:/Users/eksa/.claude-chronicle",
+		"claude:",
+		"agy",
+		"codex",
+	]);
+
+	it("finds a provider above the chat when every one below is out of quota", () => {
+		expect(
+			nextFallbackProvider(
+				ownerOrder,
+				"claude:",
+				ownerCandidates,
+				outOfQuota,
+				"claude:",
+			),
+		).toMatchObject({ key: "9router", configId: "cfg-9" });
+	});
+
+	it("skips a provider the chat already moved away from", () => {
+		expect(
+			nextFallbackProvider(
+				ownerOrder,
+				"9router",
+				ownerCandidates,
+				new Set(["agy", "codex"]),
+				undefined,
+				new Set(["claude:"]),
+			)?.key,
+		).toBe("claude:/Users/eksa/.claude-chronicle");
+		expect(
+			nextFallbackProvider(
+				ownerOrder,
+				"claude:/Users/eksa/.claude-chronicle",
+				ownerCandidates,
+				new Set(["agy", "codex"]),
+				undefined,
+				new Set(["claude:", "9router"]),
+			),
+		).toBeNull();
+	});
+
+	it("has no target when every other provider is out of quota or left", () => {
+		expect(
+			nextFallbackProvider(
+				ownerOrder,
+				"9router",
+				ownerCandidates,
+				outOfQuota,
+				undefined,
+				new Set(["claude:"]),
+			),
 		).toBeNull();
 	});
 });

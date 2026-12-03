@@ -286,7 +286,13 @@ export function ModelPanel({
 										"text-foreground after:absolute after:inset-x-1.5 after:-bottom-1.5 after:h-0.5 after:rounded-full after:bg-foreground",
 								)}
 								key={entry.key}
-								onClick={() => selectTab(entry.key)}
+								// A click moves the chat to the provider's default model; Tab
+								// cycling only views, so a specific model stays one switch away.
+								onClick={() =>
+									inUse || entry.key === FAVORITES_TAB
+										? selectTab(entry.key)
+										: pickRow({ ...entry, id: null })
+								}
 								role="tab"
 								tabIndex={-1}
 								title={title}

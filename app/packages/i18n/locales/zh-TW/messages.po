@@ -1212,8 +1212,8 @@ msgstr "頻道至少需要一位管理員"
 msgid "A channel with this name already exists"
 msgstr "已有同名頻道"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
-msgstr "達到供應商使用上限的聊天會帶著目前的對話，在下方的下一個供應商上繼續。"
+msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
+msgstr "達到供應商使用上限的聊天會帶著目前的對話，在此清單中下一個仍有額度的供應商上繼續。"
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "雲端自動化需要一個環境或一個雲端工作區"

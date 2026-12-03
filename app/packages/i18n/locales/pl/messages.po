@@ -1212,8 +1212,8 @@ msgstr "Kanał musi mieć co najmniej jednego administratora"
 msgid "A channel with this name already exists"
 msgstr "Kanał o tej nazwie już istnieje"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
-msgstr "Czat, który osiągnie limit użycia dostawcy, jest kontynuowany u następnego dostawcy poniżej, z dotychczasową rozmową."
+msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
+msgstr "Czat, który osiągnie limit użycia dostawcy, jest kontynuowany u następnego dostawcy z tej listy, który ma jeszcze limit, z dotychczasową rozmową."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Automatyzacja w chmurze wymaga środowiska lub obszaru roboczego w chmurze"
