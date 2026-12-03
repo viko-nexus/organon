@@ -1,5 +1,4 @@
 import { useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useQueries } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -13,24 +12,16 @@ import { deriveTerminalAgentStatus } from "renderer/hooks/host-service/useTermin
 import { useHostWorkspacesSource } from "renderer/hooks/host-workspaces/useHostWorkspaces";
 import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
-import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { useQueryCacheData } from "renderer/hooks/useQueryCacheData";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
-import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { hostQueryFn } from "renderer/lib/hostQueryFn";
 import {
 	DASHBOARD_SIDEBAR_PULL_REQUEST_QUERY_KEY_PREFIX,
 	derivePullRequestQueryTargets,
 } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useDashboardSidebarData/derivePullRequestQueryTargets";
-import { useCloudPullRequests } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudPullRequests";
-import { useCloudWorkspaceRepositories } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudWorkspaceRepositories";
-import {
-	EMPTY_CLOUD_SIDEBAR,
-	useCloudSidebarStore,
-} from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
 import {
 	PROJECT_FILTER_SESSIONS,
 	type V2WorkspacesWhereFilter,
@@ -44,7 +35,6 @@ import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/Host
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useV2NotificationStore } from "renderer/stores/v2-notifications";
 import { type PaneStatus, pickHigherStatus } from "shared/tabs-types";
-import { buildCloudAccessibleWorkspaces } from "./buildCloudAccessibleWorkspaces";
 import type {
 	AccessibleV2Workspace,
 	V2WorkspaceCreatorOption,
@@ -186,22 +176,14 @@ export function useAccessibleV2Workspaces(
 	const activeOrganizationId = useActiveOrganizationId();
 	const currentUserId = session?.user?.id ?? null;
 
-	// A flag still resolving counts as on: the cloud list waits for it itself,
-	// so nothing fetches early, and a "Cloud" deep link doesn't flash every
-	// host's rows first.
-	const cloudFlag = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
-	const cloudEnabled = cloudFlag !== false && activeOrganizationId !== null;
-	// "Cloud" in an org without cloud reads as Anywhere (the header labels it
-	// the same way) rather than an empty list with no option to leave.
+	// shortcut: Organon has no cloud workspaces (D-80); the cloud view and filter go in the next part.
+	const cloudEnabled = false;
+	// "Cloud" reads as Anywhere (the header labels it the same way) rather
+	// than an empty list with no option to leave.
 	const whereFilter =
-		options.whereFilter === WHERE_FILTER_CLOUD && !cloudEnabled
+		options.whereFilter === WHERE_FILTER_CLOUD
 			? WHERE_FILTER_ANYWHERE
 			: options.whereFilter;
-	const includesCloud =
-		cloudEnabled &&
-		(whereFilter === undefined ||
-			whereFilter === WHERE_FILTER_ANYWHERE ||
-			whereFilter === WHERE_FILTER_CLOUD);
 	const includesHosts = whereFilter !== WHERE_FILTER_CLOUD;
 
 	// With a specific device filter (the page), rows come from a single
@@ -641,102 +623,17 @@ export function useAccessibleV2Workspaces(
 		],
 	);
 
-	// Cloud rows come from the cloud list, shared with the sidebar; archived
-	// boxes are a separate, opt-in fetch like host tombstones.
-	const { workspaces: activeCloudRows, isLoading: cloudLoading } =
-		useCloudWorkspaces();
-	const { data: archivedCloudRows = [] } =
-		cloudTrpc.cloudWorkspace.list.useQuery(
-			{ organizationId: activeOrganizationId ?? "", archived: true },
-			{ enabled: includesCloud && includeArchived },
-		);
-	const cloudRows = useMemo(
-		() =>
-			includesCloud
-				? [
-						...(activeCloudRows ?? []),
-						...(includeArchived ? archivedCloudRows : []),
-					]
-				: [],
-		[includesCloud, activeCloudRows, includeArchived, archivedCloudRows],
-	);
-	const { primaryRepositoryById: cloudRepoFullNameById } =
-		useCloudWorkspaceRepositories({
-			organizationId: activeOrganizationId,
-			enabled: cloudRows.length > 0,
-		});
-	// The sidebar holds the same query, so a `cached` caller adds no fetch.
-	const { byWorkspace: cloudPullRequestsById } = useCloudPullRequests({
-		active:
-			liveState !== null && includesCloud && (activeCloudRows?.length ?? 0) > 0,
-		archived:
-			whereFilter !== undefined &&
-			includesCloud &&
-			includeArchived &&
-			archivedCloudRows.length > 0,
-	});
-	const cloudSidebarEntries = useCloudSidebarStore((state) =>
-		activeOrganizationId
-			? (state.byOrganization[activeOrganizationId] ?? EMPTY_CLOUD_SIDEBAR)
-					.entries
-			: EMPTY_CLOUD_SIDEBAR.entries,
-	);
-	const workspaceSeenAt = useV2NotificationStore(
-		(state) => state.workspaceSeenAt,
-	);
-	const cloudProjects = useMemo(
-		() =>
-			hostProjects.map((project) => ({
-				id: project.projectKey,
-				name: project.name,
-				iconUrl: resolveProjectIconUrl(project),
-				githubOwner: project.repoOwner,
-				githubRepoName: project.repoName,
-			})),
-		[hostProjects],
-	);
-	const cloudEnriched = useMemo(
-		() =>
-			buildCloudAccessibleWorkspaces({
-				cloudWorkspaces: cloudRows,
-				userId: currentUserId,
-				projects: cloudProjects,
-				repoFullNameById: cloudRepoFullNameById,
-				pullRequestsById: cloudPullRequestsById,
-				sidebarEntries: cloudSidebarEntries,
-				workspaceSeenAt,
-				manualUnread,
-				unknownRepoProjectName: t({ message: "Cloud" }),
-				cloudHostName: t({ message: "Cloud" }),
-			}),
-		[
-			cloudRows,
-			currentUserId,
-			cloudProjects,
-			cloudRepoFullNameById,
-			cloudPullRequestsById,
-			cloudSidebarEntries,
-			workspaceSeenAt,
-			manualUnread,
-			t,
-		],
-	);
-
 	const enriched = useMemo<AccessibleV2Workspace[]>(() => {
 		const deduped = new Map<string, AccessibleV2Workspace>();
-		for (const row of [...hostEnriched, ...cloudEnriched]) {
+		for (const row of hostEnriched) {
 			if (!deduped.has(row.id)) deduped.set(row.id, row);
 		}
 		return Array.from(deduped.values()).sort(
 			(a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
 		);
-	}, [hostEnriched, cloudEnriched]);
+	}, [hostEnriched]);
 
-	// An unresolved flag holds the cloud list's query disabled, which reads as
-	// not loading; it must not let an empty cloud view settle.
-	const isReady =
-		(!includesHosts || hostSource.isReady) &&
-		(!includesCloud || (cloudFlag !== undefined && !cloudLoading));
+	const isReady = !includesHosts || hostSource.isReady;
 
 	const searchFiltered = useMemo(
 		() =>

@@ -13,12 +13,7 @@ export function useSettingsSectionVisibility(): SettingsSectionVisibility {
 	const isAdmin = useIsOrganizationAdmin() === true;
 	const { data: platform } = electronTrpc.window.getPlatform.useQuery();
 	const isMac = platform === "darwin";
-	const cloudWorkspacesEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
-	const allowedSections = useMemo(
-		() => getOfferedSections(cloudWorkspacesEnabled),
-		[cloudWorkspacesEnabled],
-	);
+	const allowedSections = useMemo(() => getOfferedSections(), []);
 	return useMemo(
 		() => ({ isMac, isAdmin, pluginsEnabled, allowedSections }),
 		[isMac, isAdmin, pluginsEnabled, allowedSections],

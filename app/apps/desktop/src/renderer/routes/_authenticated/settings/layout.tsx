@@ -1,4 +1,3 @@
-import { FEATURE_FLAGS } from "@organon/shared/constants";
 import {
 	createFileRoute,
 	Outlet,
@@ -10,7 +9,6 @@ import { useEffect, useMemo } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 import { CheckResourcesHotkeyMount } from "renderer/commandPalette";
 import { usePluginsSettingsVisible } from "renderer/hooks/usePluginsSettingsVisible";
-import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { useHistoryNavigationShortcuts } from "renderer/routes/_authenticated/_dashboard/hooks/useHistoryNavigationShortcuts";
 import {
 	type SettingsSection,
@@ -129,8 +127,6 @@ const NON_ROUTABLE_ESCAPE_PARENTS = new Set([
 ]);
 
 function SettingsLayout() {
-	const cloudWorkspacesEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
 	const pluginsVisible = usePluginsSettingsVisible();
 	const searchQuery = useSettingsSearchQuery();
 	const setSearchQuery = useSetSettingsSearchQuery();
@@ -147,18 +143,9 @@ function SettingsLayout() {
 	const matchCounts = useMemo(
 		() =>
 			isSearchActive
-				? getVisibleMatchCountBySection(
-						normalizedSearchQuery,
-						cloudWorkspacesEnabled,
-						pluginsVisible,
-					)
+				? getVisibleMatchCountBySection(normalizedSearchQuery, pluginsVisible)
 				: {},
-		[
-			isSearchActive,
-			normalizedSearchQuery,
-			cloudWorkspacesEnabled,
-			pluginsVisible,
-		],
+		[isSearchActive, normalizedSearchQuery, pluginsVisible],
 	);
 	const totalMatches = Object.values(matchCounts).reduce(
 		(sum, count) => sum + count,

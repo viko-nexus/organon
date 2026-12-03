@@ -321,7 +321,6 @@ export function RunIssuesInWorkspacePopover({
 							setLastHostId(next);
 						}}
 						className="w-full max-w-none"
-						offersCloud={false}
 					/>
 
 					<Popover open={projectPickerOpen} onOpenChange={setProjectPickerOpen}>

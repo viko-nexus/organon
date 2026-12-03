@@ -2,7 +2,6 @@ import { plural } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@organon/i18n/errors";
 import { startableCloudEnvironments } from "@organon/shared/cloud-environments";
-import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import { Button } from "@organon/ui/button";
 import {
@@ -31,7 +30,6 @@ import {
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
 import { useV2AgentChoices } from "renderer/hooks/useV2AgentChoices";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
-import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { DevicePicker } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker";
 import { useWorkspaceHostOptions } from "renderer/routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/components/DevicePicker/hooks/useWorkspaceHostOptions";
@@ -101,7 +99,6 @@ export function RunInWorkspacePopoverV2({
 	);
 
 	const isCloud = hostId === CLOUD_HOST_ID;
-	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
 	const organizationId = useActiveOrganizationId();
 	const utils = cloudTrpc.useUtils();
 	const environmentsQuery = cloudTrpc.environment.list.useQuery(
@@ -189,11 +186,6 @@ export function RunInWorkspacePopoverV2({
 
 	const submitBlocker = useMemo<string | null>(() => {
 		if (isCloud) {
-			if (cloudEnabled === false)
-				return t({
-					message:
-						"Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one.",
-				});
 			if (!selectedEnvironment)
 				return environmentsQuery.isFetched
 					? t({
@@ -249,7 +241,6 @@ export function RunInWorkspacePopoverV2({
 		return null;
 	}, [
 		isCloud,
-		cloudEnabled,
 		selectedEnvironment,
 		environmentsQuery.isFetched,
 		selectedProjectId,
