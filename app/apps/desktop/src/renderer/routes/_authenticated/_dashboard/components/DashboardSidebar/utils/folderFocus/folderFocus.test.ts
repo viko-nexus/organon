@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { clearFolderFocus, toggleFolderFocus } from "./folderFocus";
+import {
+	clearFolderFocus,
+	focusFromOpenProjects,
+	toggleFolderFocus,
+} from "./folderFocus";
 
 describe("folder focus", () => {
 	test("opening a project focuses its folder; closing it unfocuses", () => {
@@ -11,5 +15,15 @@ describe("folder focus", () => {
 	test("closing a folder clears it and its subfolders only", () => {
 		const focus = { "/doa": "a", "/doa/x": "b", "/doa-two": "c" };
 		expect(clearFolderFocus(focus, "/doa")).toEqual({ "/doa-two": "c" });
+	});
+
+	test("a folder with one open project focuses it after a restart", () => {
+		expect(
+			focusFromOpenProjects([
+				{ key: "/viko", openProjectIds: ["organon"] },
+				{ key: "/doa", openProjectIds: [] },
+				{ key: "/two", openProjectIds: ["a", "b"] },
+			]),
+		).toEqual({ "/viko": "organon" });
 	});
 });

@@ -23,3 +23,14 @@ export function clearFolderFocus(
 		),
 	);
 }
+
+/** A folder with exactly one open project focuses it, so focus survives a restart. */
+export function focusFromOpenProjects(
+	folders: ReadonlyArray<{ key: string; openProjectIds: readonly string[] }>,
+): FolderFocus {
+	return Object.fromEntries(
+		folders.flatMap(({ key, openProjectIds }) =>
+			openProjectIds.length === 1 ? [[key, openProjectIds[0]]] : [],
+		),
+	);
+}
