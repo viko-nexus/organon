@@ -1427,9 +1427,6 @@ msgstr "Dodaj agenta"
 msgid "Add agents…"
 msgstr "Dodaj agentów…"
 
-msgid "Add an account in Usage settings"
-msgstr "Dodaj konto w ustawieniach użycia"
-
 msgid "add an agent"
 msgstr "dodać agenta"
 
@@ -3576,9 +3573,6 @@ msgstr "Połączenie z GitHubem nie jest skonfigurowane na tym serwerze"
 msgid "Connecting lets your agents read and act in {name} on your behalf. Review what you are granting before you continue."
 msgstr "Połączenie pozwoli Twoim agentom czytać i działać w {name} w Twoim imieniu. Sprawdź, co przyznajesz, zanim przejdziesz dalej."
 
-msgid "Connecting to the desktop…"
-msgstr "Łączenie z pulpitem…"
-
 msgid "Connecting…"
 msgstr "Łączenie…"
 
@@ -3977,9 +3971,6 @@ msgstr "Nie udało się otworzyć folderu projektu: {reason}"
 #. placeholder {2}: params?.remote
 msgid "Could not reach {0} to look for branch \"{1}\". Check your connection and access to {2}, then try again."
 msgstr "Nie udało się połączyć z {0}, aby wyszukać gałąź „{1}”. Sprawdź połączenie i dostęp do {2}, a następnie spróbuj ponownie."
-
-msgid "Could not reach the desktop."
-msgstr "Nie można połączyć się z pulpitem."
 
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Nie udało się połączyć z hostem, aby rozpocząć aktualizację. Sprawdź, czy jest online, i spróbuj ponownie."
@@ -4557,9 +4548,6 @@ msgstr "Tworzenie sesji"
 msgid "Creating session: {name}"
 msgstr "Tworzenie sesji: {name}"
 
-msgid "Creating the sandbox"
-msgstr "Tworzenie piaskownicy"
-
 msgid "Creating workspace"
 msgstr "Tworzenie obszaru roboczego"
 
@@ -4994,9 +4982,6 @@ msgstr "Tryb Design: kliknij dowolny element na stronie, aby wysłać go do agen
 
 msgid "Design mode: click any element in the page to send it to an agent."
 msgstr "Tryb Design: kliknij dowolny element na stronie, aby wysłać go do agenta."
-
-msgid "Desktop"
-msgstr "Pulpit"
 
 msgid "Desktop app"
 msgstr "Aplikacja desktopowa"
@@ -8089,17 +8074,11 @@ msgstr "Sprawia, że przycisk Uruchom startuje ten skrypt terminala w pasującyc
 msgid "Manage"
 msgstr "Zarządzaj"
 
-msgid "Manage {provider} accounts in Providers"
-msgstr "Zarządzaj kontami {provider} w Dostawcach"
-
 msgid "Manage {title}"
 msgstr "Zarządzaj {title}"
 
 msgid "Manage accounts…"
 msgstr "Zarządzaj kontami…"
-
-msgid "Manage in Providers"
-msgstr "Zarządzaj w Dostawcach"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Integracjami zarządza się w aplikacji webowej — tam podłączysz i skonfigurujesz usługi."
@@ -8981,9 +8960,6 @@ msgstr "Nie znaleziono współtwórców."
 
 msgid "No description provided."
 msgstr "Brak opisu."
-
-msgid "No desktop session is running in this sandbox."
-msgstr "W tej piaskownicy nie działa żadna sesja pulpitu."
 
 msgid "No downloads yet"
 msgstr "Brak pobranych plików"
@@ -11317,9 +11293,6 @@ msgstr "Skopiowano ścieżkę względną"
 msgid "Relaunch running agents to switch them."
 msgstr "Uruchom ponownie działających agentów, aby ich przełączyć."
 
-msgid "Release control"
-msgstr "Zwolnij kontrolę"
-
 msgid "Reload"
 msgstr "Odśwież"
 
@@ -12246,9 +12219,6 @@ msgstr "Ta sama wersja co ta aplikacja."
 
 msgid "Same workspace"
 msgstr "Ten sam obszar roboczy"
-
-msgid "Sandbox stopped responding"
-msgstr "Piaskownica przestała odpowiadać"
 
 msgid "Save"
 msgstr "Zapisz"
@@ -13380,9 +13350,6 @@ msgstr "Podziel bieżący panel wzdłuż dłuższego boku"
 msgid "Split the current pane and open a new browser pane"
 msgstr "Podziel bieżący panel i otwórz nowy panel przeglądarki"
 
-msgid "Split the current pane and open the sandbox desktop"
-msgstr "Podziel bieżący panel i otwórz pulpit piaskownicy"
-
 msgid "Split the current pane downward"
 msgstr "Podziel bieżący panel w dół"
 
@@ -13395,14 +13362,8 @@ msgstr "Podziel pionowo"
 msgid "Split view"
 msgstr "Widok dzielony"
 
-msgid "Split with Desktop"
-msgstr "Podziel z pulpitem"
-
 msgid "Split with New Browser"
 msgstr "Podziel z nową przeglądarką"
-
-msgid "Split with Sandbox Desktop"
-msgstr "Podziel z pulpitem piaskownicy"
 
 msgid "Squash and merge"
 msgstr "Squash i scal"
@@ -13854,9 +13815,6 @@ msgstr "tabele"
 
 msgid "Take a screenshot"
 msgstr "Zrób zrzut ekranu"
-
-msgid "Take control"
-msgstr "Przejmij kontrolę"
 
 msgid "Taken"
 msgstr "Zajęty"
@@ -15351,9 +15309,6 @@ msgstr "Osiągnięto limit użycia"
 
 msgid "Usage sections"
 msgstr "Sekcje zużycia"
-
-msgid "Usage settings"
-msgstr "Ustawienia użycia"
 
 msgid "Usage unavailable."
 msgstr "Zużycie niedostępne."

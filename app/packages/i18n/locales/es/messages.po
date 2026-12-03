@@ -1427,9 +1427,6 @@ msgstr "Añadir agente"
 msgid "Add agents…"
 msgstr "Añadir agentes…"
 
-msgid "Add an account in Usage settings"
-msgstr "Añadir una cuenta en los ajustes de uso"
-
 msgid "add an agent"
 msgstr "añadir un agente"
 
@@ -3576,9 +3573,6 @@ msgstr "La conexión con GitHub no está configurada en este servidor"
 msgid "Connecting lets your agents read and act in {name} on your behalf. Review what you are granting before you continue."
 msgstr "Conectar permite que tus agentes lean y actúen en {name} en tu nombre. Revisa lo que estás concediendo antes de continuar."
 
-msgid "Connecting to the desktop…"
-msgstr "Conectando con el escritorio…"
-
 msgid "Connecting…"
 msgstr "Conectando…"
 
@@ -3977,9 +3971,6 @@ msgstr "No se pudo abrir la carpeta del proyecto: {reason}"
 #. placeholder {2}: params?.remote
 msgid "Could not reach {0} to look for branch \"{1}\". Check your connection and access to {2}, then try again."
 msgstr "No se pudo acceder a {0} para buscar la rama \"{1}\". Revisa tu conexión y tu acceso a {2} e inténtalo de nuevo."
-
-msgid "Could not reach the desktop."
-msgstr "No se pudo acceder al escritorio."
 
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "No se pudo contactar con el host para iniciar la actualización. Comprueba que está en línea y vuelve a intentarlo."
@@ -4557,9 +4548,6 @@ msgstr "Creando la sesión"
 msgid "Creating session: {name}"
 msgstr "Creando la sesión: {name}"
 
-msgid "Creating the sandbox"
-msgstr "Creando el sandbox"
-
 msgid "Creating workspace"
 msgstr "Creando el espacio de trabajo"
 
@@ -4994,9 +4982,6 @@ msgstr "Modo diseño: haz clic en cualquier elemento de la página para enviarlo
 
 msgid "Design mode: click any element in the page to send it to an agent."
 msgstr "Modo diseño: haz clic en cualquier elemento de la página para enviarlo a un agente."
-
-msgid "Desktop"
-msgstr "Escritorio"
 
 msgid "Desktop app"
 msgstr "App de escritorio"
@@ -8089,17 +8074,11 @@ msgstr "Hace que el botón Ejecutar lance este script de terminal en los proyect
 msgid "Manage"
 msgstr "Gestionar"
 
-msgid "Manage {provider} accounts in Providers"
-msgstr "Gestionar las cuentas de {provider} en Proveedores"
-
 msgid "Manage {title}"
 msgstr "Gestionar {title}"
 
 msgid "Manage accounts…"
 msgstr "Gestionar cuentas…"
-
-msgid "Manage in Providers"
-msgstr "Gestionar en Proveedores"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Gestiona las integraciones en la app web para conectar y configurar servicios."
@@ -8981,9 +8960,6 @@ msgstr "No se encontraron colaboradores."
 
 msgid "No description provided."
 msgstr "No se ha proporcionado ninguna descripción."
-
-msgid "No desktop session is running in this sandbox."
-msgstr "No hay ninguna sesión de escritorio en este entorno aislado."
 
 msgid "No downloads yet"
 msgstr "Aún no hay descargas"
@@ -11317,9 +11293,6 @@ msgstr "Ruta relativa copiada"
 msgid "Relaunch running agents to switch them."
 msgstr "Vuelve a lanzar los agentes en marcha para cambiarlos."
 
-msgid "Release control"
-msgstr "Liberar el control"
-
 msgid "Reload"
 msgstr "Recargar"
 
@@ -12246,9 +12219,6 @@ msgstr "Misma versión que esta app."
 
 msgid "Same workspace"
 msgstr "Mismo espacio de trabajo"
-
-msgid "Sandbox stopped responding"
-msgstr "El sandbox dejó de responder"
 
 msgid "Save"
 msgstr "Guardar"
@@ -13380,9 +13350,6 @@ msgstr "Dividir el panel actual por su lado más largo"
 msgid "Split the current pane and open a new browser pane"
 msgstr "Dividir el panel actual y abrir un panel de navegador nuevo"
 
-msgid "Split the current pane and open the sandbox desktop"
-msgstr "Dividir el panel actual y abrir el escritorio del entorno aislado"
-
 msgid "Split the current pane downward"
 msgstr "Dividir el panel actual hacia abajo"
 
@@ -13395,14 +13362,8 @@ msgstr "Dividir verticalmente"
 msgid "Split view"
 msgstr "Vista dividida"
 
-msgid "Split with Desktop"
-msgstr "Dividir con escritorio"
-
 msgid "Split with New Browser"
 msgstr "Dividir con un navegador nuevo"
-
-msgid "Split with Sandbox Desktop"
-msgstr "Dividir con escritorio del entorno aislado"
 
 msgid "Squash and merge"
 msgstr "Squash y fusión"
@@ -13854,9 +13815,6 @@ msgstr "tablas"
 
 msgid "Take a screenshot"
 msgstr "Hacer una captura"
-
-msgid "Take control"
-msgstr "Tomar el control"
 
 msgid "Taken"
 msgstr "No disponible"
@@ -15351,9 +15309,6 @@ msgstr "Límite de uso alcanzado"
 
 msgid "Usage sections"
 msgstr "Secciones de uso"
-
-msgid "Usage settings"
-msgstr "Ajustes de uso"
 
 msgid "Usage unavailable."
 msgstr "Uso no disponible."

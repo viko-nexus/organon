@@ -1421,9 +1421,6 @@ msgstr "Додати агента"
 msgid "Add agents…"
 msgstr "Додати агентів…"
 
-msgid "Add an account in Usage settings"
-msgstr "Додайте обліковий запис у налаштуваннях використання"
-
 msgid "add an agent"
 msgstr "додати агента"
 
@@ -3570,9 +3567,6 @@ msgstr "Підключення GitHub не налаштовано на цьом�
 msgid "Connecting lets your agents read and act in {name} on your behalf. Review what you are granting before you continue."
 msgstr "Після підключення ваші агенти зможуть читати дані й діяти в {name} від вашого імені. Перш ніж продовжити, перегляньте, які дозволи ви надаєте."
 
-msgid "Connecting to the desktop…"
-msgstr "Підключення до десктопного застосунку…"
-
 msgid "Connecting…"
 msgstr "Підключення…"
 
@@ -3971,9 +3965,6 @@ msgstr "Не вдалося відкрити теку проєкту: {reason}"
 #. placeholder {2}: params?.remote
 msgid "Could not reach {0} to look for branch \"{1}\". Check your connection and access to {2}, then try again."
 msgstr "Не вдалося зв'язатися з {0}, щоб знайти гілку «{1}». Перевірте з'єднання та доступ до {2}, а потім спробуйте ще раз."
-
-msgid "Could not reach the desktop."
-msgstr "Не вдалося зв'язатися з десктопним застосунком."
 
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Не вдалося зв'язатися з хостом, щоб почати оновлення. Перевірте, чи він у мережі, і спробуйте ще раз."
@@ -4551,9 +4542,6 @@ msgstr "Створення сеансу"
 msgid "Creating session: {name}"
 msgstr "Створення сеансу: {name}"
 
-msgid "Creating the sandbox"
-msgstr "Створення пісочниці"
-
 msgid "Creating workspace"
 msgstr "Створення робочого простору"
 
@@ -4988,9 +4976,6 @@ msgstr "Режим дизайну: клацніть будь-який елеме
 
 msgid "Design mode: click any element in the page to send it to an agent."
 msgstr "Режим дизайну: клацніть будь-який елемент сторінки, щоб надіслати його агенту."
-
-msgid "Desktop"
-msgstr "Десктоп"
 
 msgid "Desktop app"
 msgstr "Десктопний застосунок"
@@ -8083,17 +8068,11 @@ msgstr "Кнопка «Запустити» запускатиме цей скр
 msgid "Manage"
 msgstr "Керувати"
 
-msgid "Manage {provider} accounts in Providers"
-msgstr "Керувати обліковими записами {provider} у розділі «Провайдери»"
-
 msgid "Manage {title}"
 msgstr "Керування: {title}"
 
 msgid "Manage accounts…"
 msgstr "Керувати обліковими записами…"
-
-msgid "Manage in Providers"
-msgstr "Керувати в розділі «Провайдери»"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Керуйте інтеграціями у вебзастосунку, щоб підключати й налаштовувати сервіси."
@@ -8975,9 +8954,6 @@ msgstr "Учасників не знайдено."
 
 msgid "No description provided."
 msgstr "Опис не надано."
-
-msgid "No desktop session is running in this sandbox."
-msgstr "У цій пісочниці не запущено жодного десктопного сеансу."
 
 msgid "No downloads yet"
 msgstr "Завантажень ще немає"
@@ -11311,9 +11287,6 @@ msgstr "Відносний шлях скопійовано"
 msgid "Relaunch running agents to switch them."
 msgstr "Перезапустіть запущених агентів, щоб переключити їх."
 
-msgid "Release control"
-msgstr "Віддати керування"
-
 msgid "Reload"
 msgstr "Перезавантажити"
 
@@ -12240,9 +12213,6 @@ msgstr "Та сама версія, що й у цього застосунку."
 
 msgid "Same workspace"
 msgstr "Той самий робочий простір"
-
-msgid "Sandbox stopped responding"
-msgstr "Пісочниця перестала відповідати"
 
 msgid "Save"
 msgstr "Зберегти"
@@ -13374,9 +13344,6 @@ msgstr "Розділити поточну панель уздовж довшої
 msgid "Split the current pane and open a new browser pane"
 msgstr "Розділити поточну панель і відкрити нову панель браузера"
 
-msgid "Split the current pane and open the sandbox desktop"
-msgstr "Розділити поточну панель і відкрити робочий стіл пісочниці"
-
 msgid "Split the current pane downward"
 msgstr "Розділити поточну панель донизу"
 
@@ -13389,14 +13356,8 @@ msgstr "Розділити вертикально"
 msgid "Split view"
 msgstr "Розділений вигляд"
 
-msgid "Split with Desktop"
-msgstr "Розділити з робочим столом"
-
 msgid "Split with New Browser"
 msgstr "Розділити з новим браузером"
-
-msgid "Split with Sandbox Desktop"
-msgstr "Розділити з робочим столом пісочниці"
 
 msgid "Squash and merge"
 msgstr "Squash і злити"
@@ -13848,9 +13809,6 @@ msgstr "таблиці"
 
 msgid "Take a screenshot"
 msgstr "Зробити знімок екрана"
-
-msgid "Take control"
-msgstr "Взяти керування"
 
 msgid "Taken"
 msgstr "Зайнято"
@@ -15345,9 +15303,6 @@ msgstr "Досягнуто ліміту використання"
 
 msgid "Usage sections"
 msgstr "Розділи використання"
-
-msgid "Usage settings"
-msgstr "Налаштування використання"
 
 msgid "Usage unavailable."
 msgstr "Дані про використання недоступні."

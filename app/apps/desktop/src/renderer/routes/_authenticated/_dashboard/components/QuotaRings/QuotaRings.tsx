@@ -24,7 +24,7 @@ export function QuotaRings({
 			hoverCardSide={hoverCardSide}
 			onOpen={() =>
 				navigate({
-					to: "/settings/usage",
+					to: "/settings/providers",
 					search: {
 						agent: entry.account.agent,
 						accountKey: entry.account.accountKey,

@@ -1427,9 +1427,6 @@ msgstr "エージェントを追加"
 msgid "Add agents…"
 msgstr "エージェントを追加…"
 
-msgid "Add an account in Usage settings"
-msgstr "使用量の設定でアカウントを追加"
-
 msgid "add an agent"
 msgstr "エージェントを追加する"
 
@@ -3576,9 +3573,6 @@ msgstr "このサーバーでは GitHub の接続が設定されていません"
 msgid "Connecting lets your agents read and act in {name} on your behalf. Review what you are granting before you continue."
 msgstr "接続すると、エージェントがあなたに代わって {name} で読み取りと操作を行えるようになります。続行する前に許可する内容を確認してください。"
 
-msgid "Connecting to the desktop…"
-msgstr "デスクトップに接続しています…"
-
 msgid "Connecting…"
 msgstr "接続中…"
 
@@ -3977,9 +3971,6 @@ msgstr "プロジェクトフォルダーを開けませんでした: {reason}"
 #. placeholder {2}: params?.remote
 msgid "Could not reach {0} to look for branch \"{1}\". Check your connection and access to {2}, then try again."
 msgstr "ブランチ「{1}」を探すために {0} に接続できませんでした。接続と {2} へのアクセス権を確認してから、もう一度お試しください。"
-
-msgid "Could not reach the desktop."
-msgstr "デスクトップに接続できませんでした。"
 
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "更新を開始するためにホストに接続できませんでした。オンラインであることを確認して、もう一度お試しください。"
@@ -4557,9 +4548,6 @@ msgstr "セッションを作成中"
 msgid "Creating session: {name}"
 msgstr "セッションを作成中: {name}"
 
-msgid "Creating the sandbox"
-msgstr "サンドボックスを作成中"
-
 msgid "Creating workspace"
 msgstr "ワークスペースを作成中"
 
@@ -4994,9 +4982,6 @@ msgstr "デザインモード：ページ内の要素をクリックしてエー
 
 msgid "Design mode: click any element in the page to send it to an agent."
 msgstr "デザインモード：ページ内の要素をクリックしてエージェントに送信します。"
-
-msgid "Desktop"
-msgstr "デスクトップ"
 
 msgid "Desktop app"
 msgstr "デスクトップアプリ"
@@ -8089,17 +8074,11 @@ msgstr "対象プロジェクトで実行ボタンがこのターミナルスク
 msgid "Manage"
 msgstr "管理"
 
-msgid "Manage {provider} accounts in Providers"
-msgstr "{provider} のアカウントをプロバイダーで管理"
-
 msgid "Manage {title}"
 msgstr "{title} を管理"
 
 msgid "Manage accounts…"
 msgstr "アカウントを管理…"
-
-msgid "Manage in Providers"
-msgstr "プロバイダーで管理"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Webアプリで連携を管理し、サービスを接続・設定します。"
@@ -8981,9 +8960,6 @@ msgstr "コントリビューターが見つかりません。"
 
 msgid "No description provided."
 msgstr "説明はありません。"
-
-msgid "No desktop session is running in this sandbox."
-msgstr "このサンドボックスではデスクトップセッションが実行されていません。"
 
 msgid "No downloads yet"
 msgstr "ダウンロードはまだありません"
@@ -11317,9 +11293,6 @@ msgstr "相対パスをコピーしました"
 msgid "Relaunch running agents to switch them."
 msgstr "実行中のエージェントを切り替えるには再起動してください。"
 
-msgid "Release control"
-msgstr "操作を終了"
-
 msgid "Reload"
 msgstr "再読み込み"
 
@@ -12246,9 +12219,6 @@ msgstr "このアプリと同じバージョンです。"
 
 msgid "Same workspace"
 msgstr "同じワークスペース"
-
-msgid "Sandbox stopped responding"
-msgstr "サンドボックスが応答しなくなりました"
 
 msgid "Save"
 msgstr "保存"
@@ -13380,9 +13350,6 @@ msgstr "現在のペインを長い辺に沿って分割する"
 msgid "Split the current pane and open a new browser pane"
 msgstr "現在のペインを分割して新しいブラウザペインを開く"
 
-msgid "Split the current pane and open the sandbox desktop"
-msgstr "現在のペインを分割してサンドボックスのデスクトップを開きます"
-
 msgid "Split the current pane downward"
 msgstr "現在のペインを下方向に分割する"
 
@@ -13395,14 +13362,8 @@ msgstr "垂直に分割"
 msgid "Split view"
 msgstr "分割表示"
 
-msgid "Split with Desktop"
-msgstr "デスクトップで分割"
-
 msgid "Split with New Browser"
 msgstr "新規ブラウザで分割"
-
-msgid "Split with Sandbox Desktop"
-msgstr "サンドボックスのデスクトップで分割"
 
 msgid "Squash and merge"
 msgstr "スカッシュしてマージ"
@@ -13854,9 +13815,6 @@ msgstr "テーブル"
 
 msgid "Take a screenshot"
 msgstr "スクリーンショットを撮る"
-
-msgid "Take control"
-msgstr "操作を開始"
 
 msgid "Taken"
 msgstr "使用済み"
@@ -15351,9 +15309,6 @@ msgstr "使用量の上限に達しました"
 
 msgid "Usage sections"
 msgstr "使用量セクション"
-
-msgid "Usage settings"
-msgstr "使用量の設定"
 
 msgid "Usage unavailable."
 msgstr "使用量を取得できません。"

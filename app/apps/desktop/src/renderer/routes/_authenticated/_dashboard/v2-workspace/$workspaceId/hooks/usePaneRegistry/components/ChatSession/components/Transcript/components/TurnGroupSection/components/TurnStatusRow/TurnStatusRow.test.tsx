@@ -165,7 +165,7 @@ test("a spend limit the host did not classify is a limit notice, not a red failu
 	expect(card?.getAttribute("role")).toBe("status");
 	expect(card?.textContent).toContain("Usage limit reached");
 	expect(card?.className).not.toContain("destructive");
-	for (const action of ["Usage settings", "Change model", "Continue"]) {
+	for (const action of ["Providers", "Change model", "Continue"]) {
 		expect(view.getByText(action)).toBeTruthy();
 	}
 	expect(card?.textContent).not.toContain("workspace API usage limits");

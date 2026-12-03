@@ -1427,9 +1427,6 @@ msgstr "에이전트 추가"
 msgid "Add agents…"
 msgstr "에이전트 추가…"
 
-msgid "Add an account in Usage settings"
-msgstr "사용량 설정에서 계정 추가"
-
 msgid "add an agent"
 msgstr "에이전트를 추가할"
 
@@ -3576,9 +3573,6 @@ msgstr "이 서버에는 GitHub 연결이 구성되어 있지 않습니다"
 msgid "Connecting lets your agents read and act in {name} on your behalf. Review what you are granting before you continue."
 msgstr "연결하면 에이전트가 사용자를 대신해 {name}에서 읽고 작업할 수 있습니다. 계속하기 전에 부여하는 권한을 확인하세요."
 
-msgid "Connecting to the desktop…"
-msgstr "데스크톱에 연결하는 중…"
-
 msgid "Connecting…"
 msgstr "연결 중…"
 
@@ -3977,9 +3971,6 @@ msgstr "프로젝트 폴더를 열 수 없습니다: {reason}"
 #. placeholder {2}: params?.remote
 msgid "Could not reach {0} to look for branch \"{1}\". Check your connection and access to {2}, then try again."
 msgstr "브랜치 \"{1}\"을(를) 찾기 위해 {0}에 연결할 수 없습니다. 연결 상태와 {2} 접근 권한을 확인한 뒤 다시 시도하세요."
-
-msgid "Could not reach the desktop."
-msgstr "데스크톱에 연결할 수 없습니다."
 
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "업데이트를 시작하기 위해 호스트에 연결할 수 없습니다. 온라인 상태인지 확인한 후 다시 시도하세요."
@@ -4557,9 +4548,6 @@ msgstr "세션 만드는 중"
 msgid "Creating session: {name}"
 msgstr "세션 만드는 중: {name}"
 
-msgid "Creating the sandbox"
-msgstr "샌드박스 생성 중"
-
 msgid "Creating workspace"
 msgstr "워크스페이스 만드는 중"
 
@@ -4994,9 +4982,6 @@ msgstr "디자인 모드: 페이지의 요소를 클릭하면 에이전트로 �
 
 msgid "Design mode: click any element in the page to send it to an agent."
 msgstr "디자인 모드: 페이지의 요소를 클릭하면 에이전트로 보냅니다."
-
-msgid "Desktop"
-msgstr "데스크톱"
 
 msgid "Desktop app"
 msgstr "데스크톱 앱"
@@ -8089,17 +8074,11 @@ msgstr "해당하는 프로젝트에서 실행 버튼이 이 터미널 스크립
 msgid "Manage"
 msgstr "관리"
 
-msgid "Manage {provider} accounts in Providers"
-msgstr "제공자에서 {provider} 계정 관리"
-
 msgid "Manage {title}"
 msgstr "{title} 관리"
 
 msgid "Manage accounts…"
 msgstr "계정 관리…"
-
-msgid "Manage in Providers"
-msgstr "제공자에서 관리"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "웹 앱에서 연동을 관리하며 서비스를 연결하고 설정할 수 있습니다."
@@ -8981,9 +8960,6 @@ msgstr "기여자를 찾을 수 없습니다."
 
 msgid "No description provided."
 msgstr "설명이 없습니다."
-
-msgid "No desktop session is running in this sandbox."
-msgstr "이 샌드박스에서 실행 중인 데스크톱 세션이 없습니다."
 
 msgid "No downloads yet"
 msgstr "아직 다운로드가 없습니다"
@@ -11317,9 +11293,6 @@ msgstr "상대 경로 복사됨"
 msgid "Relaunch running agents to switch them."
 msgstr "실행 중인 에이전트는 다시 실행해야 바뀝니다."
 
-msgid "Release control"
-msgstr "제어 해제"
-
 msgid "Reload"
 msgstr "다시 로드"
 
@@ -12246,9 +12219,6 @@ msgstr "이 앱과 같은 버전입니다."
 
 msgid "Same workspace"
 msgstr "같은 워크스페이스"
-
-msgid "Sandbox stopped responding"
-msgstr "샌드박스가 응답하지 않습니다"
 
 msgid "Save"
 msgstr "저장"
@@ -13380,9 +13350,6 @@ msgstr "현재 패널을 긴 쪽을 따라 분할합니다"
 msgid "Split the current pane and open a new browser pane"
 msgstr "현재 패널을 분할하고 새 브라우저 패널을 엽니다"
 
-msgid "Split the current pane and open the sandbox desktop"
-msgstr "현재 창을 분할하고 샌드박스 데스크톱을 엽니다"
-
 msgid "Split the current pane downward"
 msgstr "현재 패널을 아래로 분할합니다"
 
@@ -13395,14 +13362,8 @@ msgstr "세로로 분할"
 msgid "Split view"
 msgstr "분할 보기"
 
-msgid "Split with Desktop"
-msgstr "데스크톱으로 분할"
-
 msgid "Split with New Browser"
 msgstr "새 브라우저로 분할"
-
-msgid "Split with Sandbox Desktop"
-msgstr "샌드박스 데스크톱으로 분할"
 
 msgid "Squash and merge"
 msgstr "스쿼시 후 머지"
@@ -13854,9 +13815,6 @@ msgstr "표"
 
 msgid "Take a screenshot"
 msgstr "스크린샷 찍기"
-
-msgid "Take control"
-msgstr "제어 시작"
 
 msgid "Taken"
 msgstr "사용 중"
@@ -15351,9 +15309,6 @@ msgstr "사용량 한도에 도달했습니다"
 
 msgid "Usage sections"
 msgstr "사용량 섹션"
-
-msgid "Usage settings"
-msgstr "사용량 설정"
 
 msgid "Usage unavailable."
 msgstr "사용량을 볼 수 없습니다."

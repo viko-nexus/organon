@@ -1427,9 +1427,6 @@ msgstr "Tambah agen"
 msgid "Add agents…"
 msgstr "Tambah agen…"
 
-msgid "Add an account in Usage settings"
-msgstr "Tambahkan akun di pengaturan penggunaan"
-
 msgid "add an agent"
 msgstr "menambah agen"
 
@@ -3576,9 +3573,6 @@ msgstr "Koneksi GitHub belum dikonfigurasi di server ini"
 msgid "Connecting lets your agents read and act in {name} on your behalf. Review what you are granting before you continue."
 msgstr "Menghubungkan memungkinkan agen Anda membaca dan bertindak di {name} atas nama Anda. Tinjau apa yang Anda berikan sebelum melanjutkan."
 
-msgid "Connecting to the desktop…"
-msgstr "Menghubungkan ke desktop…"
-
 msgid "Connecting…"
 msgstr "Menghubungkan…"
 
@@ -3977,9 +3971,6 @@ msgstr "Gagal membuka folder project: {reason}"
 #. placeholder {2}: params?.remote
 msgid "Could not reach {0} to look for branch \"{1}\". Check your connection and access to {2}, then try again."
 msgstr "Tidak dapat menjangkau {0} untuk mencari branch \"{1}\". Periksa koneksi dan akses Anda ke {2}, lalu coba lagi."
-
-msgid "Could not reach the desktop."
-msgstr "Tidak dapat menjangkau desktop."
 
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Tidak dapat menjangkau host untuk memulai pembaruan. Pastikan host online lalu coba lagi."
@@ -4557,9 +4548,6 @@ msgstr "Membuat sesi"
 msgid "Creating session: {name}"
 msgstr "Membuat sesi: {name}"
 
-msgid "Creating the sandbox"
-msgstr "Membuat sandbox"
-
 msgid "Creating workspace"
 msgstr "Membuat workspace"
 
@@ -4994,9 +4982,6 @@ msgstr "Mode desain: klik elemen mana pun di halaman untuk mengirimkannya ke age
 
 msgid "Design mode: click any element in the page to send it to an agent."
 msgstr "Mode desain: klik elemen mana pun di halaman untuk mengirimkannya ke agen."
-
-msgid "Desktop"
-msgstr "Desktop"
 
 msgid "Desktop app"
 msgstr "Aplikasi desktop"
@@ -8089,17 +8074,11 @@ msgstr "Membuat tombol Run menjalankan skrip terminal ini untuk proyek yang coco
 msgid "Manage"
 msgstr "Kelola"
 
-msgid "Manage {provider} accounts in Providers"
-msgstr "Kelola akun {provider} di Provider"
-
 msgid "Manage {title}"
 msgstr "Kelola {title}"
 
 msgid "Manage accounts…"
 msgstr "Kelola akun…"
-
-msgid "Manage in Providers"
-msgstr "Kelola di Provider"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Kelola integrasi di aplikasi web untuk menghubungkan dan mengatur layanan."
@@ -8981,9 +8960,6 @@ msgstr "Tidak ada kontributor ditemukan."
 
 msgid "No description provided."
 msgstr "Tidak ada deskripsi."
-
-msgid "No desktop session is running in this sandbox."
-msgstr "Tidak ada sesi desktop yang berjalan di sandbox ini."
 
 msgid "No downloads yet"
 msgstr "Belum ada unduhan"
@@ -11317,9 +11293,6 @@ msgstr "Path relatif disalin"
 msgid "Relaunch running agents to switch them."
 msgstr "Jalankan ulang agen yang sedang berjalan untuk menggantinya."
 
-msgid "Release control"
-msgstr "Lepaskan kendali"
-
 msgid "Reload"
 msgstr "Muat ulang"
 
@@ -12246,9 +12219,6 @@ msgstr "Versi yang sama dengan aplikasi ini."
 
 msgid "Same workspace"
 msgstr "Workspace yang sama"
-
-msgid "Sandbox stopped responding"
-msgstr "Sandbox berhenti merespons"
 
 msgid "Save"
 msgstr "Simpan"
@@ -13380,9 +13350,6 @@ msgstr "Bagi panel saat ini di sisi yang lebih panjang"
 msgid "Split the current pane and open a new browser pane"
 msgstr "Bagi panel saat ini dan buka panel browser baru"
 
-msgid "Split the current pane and open the sandbox desktop"
-msgstr "Bagi panel saat ini dan buka desktop sandbox"
-
 msgid "Split the current pane downward"
 msgstr "Bagi panel saat ini ke bawah"
 
@@ -13395,14 +13362,8 @@ msgstr "Bagi Vertikal"
 msgid "Split view"
 msgstr "Tampilan terpisah"
 
-msgid "Split with Desktop"
-msgstr "Bagi dengan Desktop"
-
 msgid "Split with New Browser"
 msgstr "Bagi dengan Browser Baru"
-
-msgid "Split with Sandbox Desktop"
-msgstr "Bagi dengan Desktop Sandbox"
 
 msgid "Squash and merge"
 msgstr "Squash dan merge"
@@ -13854,9 +13815,6 @@ msgstr "tabel"
 
 msgid "Take a screenshot"
 msgstr "Ambil tangkapan layar"
-
-msgid "Take control"
-msgstr "Ambil kendali"
 
 msgid "Taken"
 msgstr "Sudah dipakai"
@@ -15351,9 +15309,6 @@ msgstr "Batas penggunaan tercapai"
 
 msgid "Usage sections"
 msgstr "Bagian penggunaan"
-
-msgid "Usage settings"
-msgstr "Pengaturan penggunaan"
 
 msgid "Usage unavailable."
 msgstr "Penggunaan tidak tersedia."

@@ -79,6 +79,11 @@ import type {
 } from "./types";
 import { filterDashboardSidebarProjects } from "./utils/filterDashboardSidebarProjects";
 import {
+	clearFolderFocus,
+	type FolderFocus,
+	toggleFolderFocus,
+} from "./utils/folderFocus";
+import {
 	collapsedFoldersLeadingTo,
 	flattenProjectFolders,
 	groupProjectsIntoFolders,
@@ -428,17 +433,49 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			),
 		[activeProjectId, dismissed],
 	);
+	// Folder key -> the project opened in it; its siblings hide until the
+	// project or the folder closes again. Not saved.
+	const [focusedProjects, setFocusedProjects] = useState<FolderFocus>({});
+	// A project moved out of its folder, or removed, no longer focuses it.
+	useEffect(() => {
+		setFocusedProjects((current) => {
+			const next = Object.fromEntries(
+				Object.entries(current).filter(
+					([folderKey, projectId]) =>
+						folderByProjectId.get(projectId)?.key === folderKey,
+				),
+			);
+			return Object.keys(next).length === Object.keys(current).length
+				? current
+				: next;
+		});
+	}, [folderByProjectId]);
 	const toggleProjectCollapsedOrDismiss = useCallback(
 		(projectId: string) => {
 			const project = sortedGroups.find((group) => group.id === projectId);
+			const folderKey = folderByProjectId.get(projectId)?.key;
+			if (folderKey && project && !isFilterActive) {
+				const opens = project.isCollapsed && !isProjectRevealed(project);
+				setFocusedProjects((current) =>
+					toggleFolderFocus(current, folderKey, projectId, opens),
+				);
+			}
 			if (project && isProjectRevealed(project)) {
 				dismissReveal(revealKeyOfProject(projectId));
 				return;
 			}
 			toggleProjectCollapsed(projectId);
 		},
-		[sortedGroups, isProjectRevealed, dismissReveal, toggleProjectCollapsed],
+		[
+			sortedGroups,
+			folderByProjectId,
+			isFilterActive,
+			isProjectRevealed,
+			dismissReveal,
+			toggleProjectCollapsed,
+		],
 	);
+
 	// Folder headers with their subfolders and projects; a collapsed folder
 	// hides what it holds unless a filter is showing matches. The icon rail
 	// shows one button per top-level folder instead.
@@ -513,6 +550,19 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 				isRevealed,
 			};
 			if (folder.isCollapsed && !isFilterActive && !isRevealed) return [header];
+			const focusId = focusedProjects[folder.key];
+			// The open workspace's project always shows, even if a sibling has focus.
+			const opensElsewhere =
+				activeProjectId !== null &&
+				activeProjectId !== focusId &&
+				projectsInFolderTree(folder).some(
+					(project) => project.id === activeProjectId,
+				);
+			const focused =
+				isFilterActive || opensElsewhere
+					? undefined
+					: own.find((project) => project.id === focusId);
+			if (focused) return [header, projectRow(focused, folder.depth + 1)];
 			if (sortMode === "name") {
 				return [
 					header,
@@ -553,6 +603,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		dismissed,
 		isProjectRevealed,
 		sortMode,
+		focusedProjects,
 	]);
 	const renderedProjectIds = useMemo(
 		() =>
@@ -734,6 +785,11 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 											!row.isRevealed
 										}
 										onToggleCollapse={(folderKey, nextCollapsed) => {
+											if (nextCollapsed) {
+												setFocusedProjects((current) =>
+													clearFolderFocus(current, folderKey),
+												);
+											}
 											if (row.isRevealed && nextCollapsed) {
 												dismissReveal(revealKeyOfFolder(folderKey));
 												return;

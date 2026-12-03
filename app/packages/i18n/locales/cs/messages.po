@@ -1427,9 +1427,6 @@ msgstr "Přidat agenta"
 msgid "Add agents…"
 msgstr "Přidat agenty…"
 
-msgid "Add an account in Usage settings"
-msgstr "Přidat účet v nastavení využití"
-
 msgid "add an agent"
 msgstr "přidat agenta"
 
@@ -3576,9 +3573,6 @@ msgstr "Připojení ke GitHubu není na tomto serveru nastaveno"
 msgid "Connecting lets your agents read and act in {name} on your behalf. Review what you are granting before you continue."
 msgstr "Připojením umožníte svým agentům číst a jednat v {name} vaším jménem. Než budete pokračovat, zkontrolujte, co udělujete."
 
-msgid "Connecting to the desktop…"
-msgstr "Připojování k ploše…"
-
 msgid "Connecting…"
 msgstr "Připojuji…"
 
@@ -3977,9 +3971,6 @@ msgstr "Složku projektu nelze otevřít: {reason}"
 #. placeholder {2}: params?.remote
 msgid "Could not reach {0} to look for branch \"{1}\". Check your connection and access to {2}, then try again."
 msgstr "Nepodařilo se spojit s {0} a vyhledat větev „{1}“. Zkontrolujte připojení a přístup k {2} a zkuste to znovu."
-
-msgid "Could not reach the desktop."
-msgstr "K ploše se nepodařilo připojit."
 
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Nepodařilo se spojit s hostitelem a zahájit aktualizaci. Zkontrolujte, že je online, a zkuste to znovu."
@@ -4557,9 +4548,6 @@ msgstr "Vytvářím relaci"
 msgid "Creating session: {name}"
 msgstr "Vytvářím relaci: {name}"
 
-msgid "Creating the sandbox"
-msgstr "Vytváří se sandbox"
-
 msgid "Creating workspace"
 msgstr "Vytvářím pracovní prostor"
 
@@ -4994,9 +4982,6 @@ msgstr "Režim designu: klikněte na libovolný prvek stránky a pošlete ho age
 
 msgid "Design mode: click any element in the page to send it to an agent."
 msgstr "Režim designu: klikněte na libovolný prvek stránky a pošlete ho agentovi."
-
-msgid "Desktop"
-msgstr "Plocha"
 
 msgid "Desktop app"
 msgstr "Desktopová aplikace"
@@ -8089,17 +8074,11 @@ msgstr "Tlačítko Spustit bude u odpovídajících projektů spouštět tento t
 msgid "Manage"
 msgstr "Spravovat"
 
-msgid "Manage {provider} accounts in Providers"
-msgstr "Spravovat účty {provider} v Poskytovatelích"
-
 msgid "Manage {title}"
 msgstr "Spravovat {title}"
 
 msgid "Manage accounts…"
 msgstr "Správa účtů…"
-
-msgid "Manage in Providers"
-msgstr "Spravovat v Poskytovatelích"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Integrace spravujte ve webové aplikaci, kde služby připojíte a nastavíte."
@@ -8981,9 +8960,6 @@ msgstr "Nenalezeni žádní přispěvatelé."
 
 msgid "No description provided."
 msgstr "Popis není vyplněn."
-
-msgid "No desktop session is running in this sandbox."
-msgstr "V tomto sandboxu neběží žádná relace plochy."
 
 msgid "No downloads yet"
 msgstr "Zatím žádná stahování"
@@ -11317,9 +11293,6 @@ msgstr "Relativní cesta zkopírována"
 msgid "Relaunch running agents to switch them."
 msgstr "Běžící agenty přepnete jejich novým spuštěním."
 
-msgid "Release control"
-msgstr "Uvolnit ovládání"
-
 msgid "Reload"
 msgstr "Načíst znovu"
 
@@ -12246,9 +12219,6 @@ msgstr "Stejná verze jako tato aplikace."
 
 msgid "Same workspace"
 msgstr "Stejný pracovní prostor"
-
-msgid "Sandbox stopped responding"
-msgstr "Sandbox přestal odpovídat"
 
 msgid "Save"
 msgstr "Uložit"
@@ -13380,9 +13350,6 @@ msgstr "Rozdělit aktuální panel podél delší strany"
 msgid "Split the current pane and open a new browser pane"
 msgstr "Rozdělit aktuální panel a otevřít nový panel prohlížeče"
 
-msgid "Split the current pane and open the sandbox desktop"
-msgstr "Rozdělit aktuální panel a otevřít plochu sandboxu"
-
 msgid "Split the current pane downward"
 msgstr "Rozdělit aktuální panel dolů"
 
@@ -13395,14 +13362,8 @@ msgstr "Rozdělit svisle"
 msgid "Split view"
 msgstr "Rozdělené zobrazení"
 
-msgid "Split with Desktop"
-msgstr "Rozdělit s plochou"
-
 msgid "Split with New Browser"
 msgstr "Rozdělit s novým prohlížečem"
-
-msgid "Split with Sandbox Desktop"
-msgstr "Rozdělit s plochou sandboxu"
 
 msgid "Squash and merge"
 msgstr "Squash a sloučit"
@@ -13854,9 +13815,6 @@ msgstr "tabulky"
 
 msgid "Take a screenshot"
 msgstr "Pořídit snímek obrazovky"
-
-msgid "Take control"
-msgstr "Převzít ovládání"
 
 msgid "Taken"
 msgstr "Obsazeno"
@@ -15351,9 +15309,6 @@ msgstr "Dosažen limit využití"
 
 msgid "Usage sections"
 msgstr "Sekce využití"
-
-msgid "Usage settings"
-msgstr "Nastavení využití"
 
 msgid "Usage unavailable."
 msgstr "Využití není dostupné."

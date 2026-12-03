@@ -37,9 +37,7 @@ import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { useRemoveUsageAccount } from "../../hooks/useRemoveUsageAccount";
 import { useRestartAgentSessions } from "../../hooks/useRestartAgentSessions";
 import { useSetDefaultUsageAccount } from "../../hooks/useSetDefaultUsageAccount";
-import { ManageInProviders } from "../ManageInProviders";
 import { NineRouterUsageSection } from "../NineRouterUsageSection";
-import { UsageHistorySection } from "../UsageHistorySection";
 import type { SwitchSignInTarget } from "./components/AddAccountDialog";
 import { AddAccountDialog } from "./components/AddAccountDialog";
 import { RemoveAccountDialog } from "./components/RemoveAccountDialog";
@@ -186,7 +184,6 @@ function AccountCard({
 	isSwitching,
 	selectable,
 	hideEmails,
-	manage,
 }: {
 	account: UsageAccount;
 	onMakeDefault: (() => void) | null;
@@ -199,8 +196,6 @@ function AccountCard({
 	selectable: boolean;
 	/** Replaces account emails so screenshots do not retain identifying pixels. */
 	hideEmails: boolean;
-	/** Account actions show on the Providers page only. */
-	manage: boolean;
 }) {
 	const { t } = useLingui();
 	const actions = accountActions(account);
@@ -284,37 +279,35 @@ function AccountCard({
 				</span>
 				{/* The same menu on every card; an action that cannot run here is
 				    shown disabled with why, instead of disappearing. */}
-				{manage && (
-					<DropdownMenu modal={false}>
-						<DropdownMenuTrigger asChild>
-							<Button
-								variant="ghost"
-								size="icon"
-								className="size-4 shrink-0 self-center text-muted-foreground"
-								aria-label={t({ message: "Account actions" })}
-							>
-								<LuEllipsis className="size-3" />
-							</Button>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end" className="max-w-64">
-							<AccountMenuItem
-								action={actions.switchSignIn}
-								agent={account.agent}
-								onSelect={onSwitchSignIn}
-							>
-								<Trans>Switch sign-in…</Trans>
-							</AccountMenuItem>
-							<AccountMenuItem
-								action={actions.remove}
-								agent={account.agent}
-								onSelect={onRemove}
-								destructive
-							>
-								<Trans>Remove…</Trans>
-							</AccountMenuItem>
-						</DropdownMenuContent>
-					</DropdownMenu>
-				)}
+				<DropdownMenu modal={false}>
+					<DropdownMenuTrigger asChild>
+						<Button
+							variant="ghost"
+							size="icon"
+							className="size-4 shrink-0 self-center text-muted-foreground"
+							aria-label={t({ message: "Account actions" })}
+						>
+							<LuEllipsis className="size-3" />
+						</Button>
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="end" className="max-w-64">
+						<AccountMenuItem
+							action={actions.switchSignIn}
+							agent={account.agent}
+							onSelect={onSwitchSignIn}
+						>
+							<Trans>Switch sign-in…</Trans>
+						</AccountMenuItem>
+						<AccountMenuItem
+							action={actions.remove}
+							agent={account.agent}
+							onSelect={onRemove}
+							destructive
+						>
+							<Trans>Remove…</Trans>
+						</AccountMenuItem>
+					</DropdownMenuContent>
+				</DropdownMenu>
 			</div>
 			{account.credentialKind === "api_key" ? (
 				// Pay-per-token billing has no quota windows; point at the
@@ -437,18 +430,15 @@ function AccountCard({
 	);
 }
 
-/** Quota per provider account. With `manage` (the Providers page), also adds,
- * switches and removes accounts; without it (the Usage page), only reads. */
+/** Quota per provider account, with add, switch and remove (the Providers page). */
 export function UsageView({
 	hostUrl,
 	focusedAccountKey,
 	focusedAgent,
-	manage = false,
 }: {
 	hostUrl: string | null;
 	focusedAccountKey?: string;
 	focusedAgent?: string;
-	manage?: boolean;
 }) {
 	const focusRef = useRef<HTMLDivElement>(null);
 	const focusedOnce = useRef<string | null>(null);
@@ -648,17 +638,13 @@ export function UsageView({
 							<span className="text-xs font-medium">
 								{QUOTA_AGENT_LABELS[agent]}
 							</span>
-							{manage ? (
-								<AddAccountButton
-									agent={agent}
-									disabled={!hostUrl}
-									onAdd={() => {
-										if (isManagedAgent(agent)) openAddAgentAccount(agent);
-									}}
-								/>
-							) : (
-								<ManageInProviders provider={QUOTA_AGENT_LABELS[agent]} />
-							)}
+							<AddAccountButton
+								agent={agent}
+								disabled={!hostUrl}
+								onAdd={() => {
+									if (isManagedAgent(agent)) openAddAgentAccount(agent);
+								}}
+							/>
 						</div>
 						{quotaQuery.isPending ? (
 							<div className="flex items-center gap-1.5 rounded-lg border border-dashed px-3 py-2 text-[11px] text-muted-foreground">
@@ -694,7 +680,7 @@ export function UsageView({
 										<AccountCard
 											account={account}
 											onMakeDefault={
-												manage && isManagedAgent(account.agent)
+												isManagedAgent(account.agent)
 													? () => makeDefaultAccount(account)
 													: null
 											}
@@ -702,12 +688,9 @@ export function UsageView({
 											onRemove={() => setRemoveTarget(account)}
 											isSwitching={setDefault.isPending}
 											selectable={
-												manage &&
-												isManagedAgent(agent) &&
-												agentAccounts.length > 1
+												isManagedAgent(agent) && agentAccounts.length > 1
 											}
 											hideEmails={hideEmails}
-											manage={manage}
 										/>
 									</div>
 								))}
@@ -717,7 +700,7 @@ export function UsageView({
 				);
 			})}
 
-			<NineRouterUsageSection hideEmails={hideEmails} manage={manage} />
+			<NineRouterUsageSection hideEmails={hideEmails} />
 
 			<RemoveAccountDialog
 				account={removeTarget}
@@ -781,8 +764,6 @@ export function UsageView({
 						.finally(() => setIsRefreshing(false));
 				}}
 			/>
-
-			{!manage && <UsageHistorySection hostUrl={hostUrl} />}
 		</div>
 	);
 }

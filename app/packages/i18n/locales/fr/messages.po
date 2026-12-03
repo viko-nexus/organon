@@ -1427,9 +1427,6 @@ msgstr "Ajouter l'agent"
 msgid "Add agents…"
 msgstr "Ajouter des agents…"
 
-msgid "Add an account in Usage settings"
-msgstr "Ajouter un compte dans les paramètres d'utilisation"
-
 msgid "add an agent"
 msgstr "ajouter un agent"
 
@@ -3576,9 +3573,6 @@ msgstr "La connexion GitHub n'est pas configurée sur ce serveur"
 msgid "Connecting lets your agents read and act in {name} on your behalf. Review what you are granting before you continue."
 msgstr "La connexion permet à vos agents de lire et d'agir dans {name} en votre nom. Vérifiez ce que vous accordez avant de continuer."
 
-msgid "Connecting to the desktop…"
-msgstr "Connexion au bureau…"
-
 msgid "Connecting…"
 msgstr "Connexion…"
 
@@ -3977,9 +3971,6 @@ msgstr "Impossible d'ouvrir le dossier du projet : {reason}"
 #. placeholder {2}: params?.remote
 msgid "Could not reach {0} to look for branch \"{1}\". Check your connection and access to {2}, then try again."
 msgstr "Impossible de joindre {0} pour chercher la branche « {1} ». Vérifiez votre connexion et votre accès à {2}, puis réessayez."
-
-msgid "Could not reach the desktop."
-msgstr "Impossible de joindre le bureau."
 
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Impossible de joindre l'hôte pour lancer la mise à jour. Vérifiez qu'il est en ligne et réessayez."
@@ -4557,9 +4548,6 @@ msgstr "Création de la session"
 msgid "Creating session: {name}"
 msgstr "Création de la session : {name}"
 
-msgid "Creating the sandbox"
-msgstr "Création du bac à sable"
-
 msgid "Creating workspace"
 msgstr "Création de l'espace de travail"
 
@@ -4994,9 +4982,6 @@ msgstr "Mode design : cliquez sur n'importe quel élément de la page pour l'env
 
 msgid "Design mode: click any element in the page to send it to an agent."
 msgstr "Mode design : cliquez sur n'importe quel élément de la page pour l'envoyer à un agent."
-
-msgid "Desktop"
-msgstr "Bureau"
 
 msgid "Desktop app"
 msgstr "Application de bureau"
@@ -8089,17 +8074,11 @@ msgstr "Fait en sorte que le bouton Exécuter lance ce script de terminal pour l
 msgid "Manage"
 msgstr "Gérer"
 
-msgid "Manage {provider} accounts in Providers"
-msgstr "Gérer les comptes {provider} dans Fournisseurs"
-
 msgid "Manage {title}"
 msgstr "Gérer {title}"
 
 msgid "Manage accounts…"
 msgstr "Gérer les comptes…"
-
-msgid "Manage in Providers"
-msgstr "Gérer dans Fournisseurs"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Gérez les intégrations dans l'application web pour connecter et configurer des services."
@@ -8981,9 +8960,6 @@ msgstr "Aucun contributeur trouvé."
 
 msgid "No description provided."
 msgstr "Aucune description fournie."
-
-msgid "No desktop session is running in this sandbox."
-msgstr "Aucune session de bureau n'est en cours dans ce bac à sable."
 
 msgid "No downloads yet"
 msgstr "Aucun téléchargement pour l'instant"
@@ -11317,9 +11293,6 @@ msgstr "Chemin relatif copié"
 msgid "Relaunch running agents to switch them."
 msgstr "Relancez les agents en cours pour les basculer."
 
-msgid "Release control"
-msgstr "Rendre le contrôle"
-
 msgid "Reload"
 msgstr "Recharger"
 
@@ -12246,9 +12219,6 @@ msgstr "Même version que cette application."
 
 msgid "Same workspace"
 msgstr "Même espace de travail"
-
-msgid "Sandbox stopped responding"
-msgstr "Le bac à sable ne répond plus"
 
 msgid "Save"
 msgstr "Enregistrer"
@@ -13380,9 +13350,6 @@ msgstr "Fractionner le volet actuel dans le sens de sa plus grande longueur"
 msgid "Split the current pane and open a new browser pane"
 msgstr "Fractionner le volet actuel et ouvrir un nouveau volet navigateur"
 
-msgid "Split the current pane and open the sandbox desktop"
-msgstr "Diviser le volet actuel et ouvrir le bureau du bac à sable"
-
 msgid "Split the current pane downward"
 msgstr "Fractionner le volet actuel vers le bas"
 
@@ -13395,14 +13362,8 @@ msgstr "Fractionner verticalement"
 msgid "Split view"
 msgstr "Vue côte à côte"
 
-msgid "Split with Desktop"
-msgstr "Diviser avec le bureau"
-
 msgid "Split with New Browser"
 msgstr "Fractionner avec un navigateur"
-
-msgid "Split with Sandbox Desktop"
-msgstr "Diviser avec le bureau du bac à sable"
 
 msgid "Squash and merge"
 msgstr "Squasher et fusionner"
@@ -13854,9 +13815,6 @@ msgstr "tableaux"
 
 msgid "Take a screenshot"
 msgstr "Prendre une capture d'écran"
-
-msgid "Take control"
-msgstr "Prendre le contrôle"
 
 msgid "Taken"
 msgstr "Déjà pris"
@@ -15351,9 +15309,6 @@ msgstr "Limite d'utilisation atteinte"
 
 msgid "Usage sections"
 msgstr "Sections d'utilisation"
-
-msgid "Usage settings"
-msgstr "Paramètres d'utilisation"
 
 msgid "Usage unavailable."
 msgstr "Utilisation indisponible."

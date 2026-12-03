@@ -168,9 +168,9 @@ export function TurnFailureCard({
 							onClick: () => setSigningIn((open) => !open),
 						},
 				usage_settings: {
-					label: <Trans>Usage settings</Trans>,
+					label: <Trans>Providers</Trans>,
 					disabled: false,
-					onClick: () => void router?.navigate({ to: "/settings/usage" }),
+					onClick: () => void router?.navigate({ to: "/settings/providers" }),
 				},
 				agent_settings: recovery.openAgentSettings
 					? {

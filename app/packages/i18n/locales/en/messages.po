@@ -1427,9 +1427,6 @@ msgstr "Add agent"
 msgid "Add agents…"
 msgstr "Add agents…"
 
-msgid "Add an account in Usage settings"
-msgstr "Add an account in Usage settings"
-
 msgid "add an agent"
 msgstr "add an agent"
 
@@ -3576,9 +3573,6 @@ msgstr "Connecting GitHub is not configured on this server"
 msgid "Connecting lets your agents read and act in {name} on your behalf. Review what you are granting before you continue."
 msgstr "Connecting lets your agents read and act in {name} on your behalf. Review what you are granting before you continue."
 
-msgid "Connecting to the desktop…"
-msgstr "Connecting to the desktop…"
-
 msgid "Connecting…"
 msgstr "Connecting…"
 
@@ -3977,9 +3971,6 @@ msgstr "Could not open the project folder: {reason}"
 #. placeholder {2}: params?.remote
 msgid "Could not reach {0} to look for branch \"{1}\". Check your connection and access to {2}, then try again."
 msgstr "Could not reach {0} to look for branch \"{1}\". Check your connection and access to {2}, then try again."
-
-msgid "Could not reach the desktop."
-msgstr "Could not reach the desktop."
 
 msgid "Could not reach the host to start the update. Check that it is online and try again."
 msgstr "Could not reach the host to start the update. Check that it is online and try again."
@@ -4557,9 +4548,6 @@ msgstr "Creating session"
 msgid "Creating session: {name}"
 msgstr "Creating session: {name}"
 
-msgid "Creating the sandbox"
-msgstr "Creating the sandbox"
-
 msgid "Creating workspace"
 msgstr "Creating workspace"
 
@@ -4994,9 +4982,6 @@ msgstr "Design mode: click any element in the page to send it to an agent"
 
 msgid "Design mode: click any element in the page to send it to an agent."
 msgstr "Design mode: click any element in the page to send it to an agent."
-
-msgid "Desktop"
-msgstr "Desktop"
 
 msgid "Desktop app"
 msgstr "Desktop app"
@@ -8089,17 +8074,11 @@ msgstr "Makes the Run button launch this terminal script for matching projects."
 msgid "Manage"
 msgstr "Manage"
 
-msgid "Manage {provider} accounts in Providers"
-msgstr "Manage {provider} accounts in Providers"
-
 msgid "Manage {title}"
 msgstr "Manage {title}"
 
 msgid "Manage accounts…"
 msgstr "Manage accounts…"
-
-msgid "Manage in Providers"
-msgstr "Manage in Providers"
 
 msgid "Manage integrations in the web app to connect and configure services."
 msgstr "Manage integrations in the web app to connect and configure services."
@@ -8981,9 +8960,6 @@ msgstr "No contributors found."
 
 msgid "No description provided."
 msgstr "No description provided."
-
-msgid "No desktop session is running in this sandbox."
-msgstr "No desktop session is running in this sandbox."
 
 msgid "No downloads yet"
 msgstr "No downloads yet"
@@ -11317,9 +11293,6 @@ msgstr "Relative path copied"
 msgid "Relaunch running agents to switch them."
 msgstr "Relaunch running agents to switch them."
 
-msgid "Release control"
-msgstr "Release control"
-
 msgid "Reload"
 msgstr "Reload"
 
@@ -12246,9 +12219,6 @@ msgstr "Same version as this app."
 
 msgid "Same workspace"
 msgstr "Same workspace"
-
-msgid "Sandbox stopped responding"
-msgstr "Sandbox stopped responding"
 
 msgid "Save"
 msgstr "Save"
@@ -13380,9 +13350,6 @@ msgstr "Split the current pane along its longer side"
 msgid "Split the current pane and open a new browser pane"
 msgstr "Split the current pane and open a new browser pane"
 
-msgid "Split the current pane and open the sandbox desktop"
-msgstr "Split the current pane and open the sandbox desktop"
-
 msgid "Split the current pane downward"
 msgstr "Split the current pane downward"
 
@@ -13395,14 +13362,8 @@ msgstr "Split Vertically"
 msgid "Split view"
 msgstr "Split view"
 
-msgid "Split with Desktop"
-msgstr "Split with Desktop"
-
 msgid "Split with New Browser"
 msgstr "Split with New Browser"
-
-msgid "Split with Sandbox Desktop"
-msgstr "Split with Sandbox Desktop"
 
 msgid "Squash and merge"
 msgstr "Squash and merge"
@@ -13854,9 +13815,6 @@ msgstr "tables"
 
 msgid "Take a screenshot"
 msgstr "Take a screenshot"
-
-msgid "Take control"
-msgstr "Take control"
 
 msgid "Taken"
 msgstr "Taken"
@@ -15351,9 +15309,6 @@ msgstr "Usage limit reached"
 
 msgid "Usage sections"
 msgstr "Usage sections"
-
-msgid "Usage settings"
-msgstr "Usage settings"
 
 msgid "Usage unavailable."
 msgstr "Usage unavailable."
