@@ -7160,6 +7160,9 @@ msgstr "В очереди объединения"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "В очереди объединения. GitHub объединит его, когда подойдёт его очередь."
 
+msgid "In use"
+msgstr "Используется"
+
 msgid "In your next chat"
 msgstr "В следующем чате"
 

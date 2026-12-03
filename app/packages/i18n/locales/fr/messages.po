@@ -7160,6 +7160,9 @@ msgstr "Dans la file de fusion"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "Dans la file de fusion. GitHub la fusionne quand son tour vient."
 
+msgid "In use"
+msgstr "En cours d’utilisation"
+
 msgid "In your next chat"
 msgstr "Dans votre prochain chat"
 

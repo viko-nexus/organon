@@ -7160,6 +7160,9 @@ msgstr "Na fila de merge"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "Na fila de merge. O GitHub faz o merge quando chegar a vez dele."
 
+msgid "In use"
+msgstr "Em uso"
+
 msgid "In your next chat"
 msgstr "No seu próximo chat"
 

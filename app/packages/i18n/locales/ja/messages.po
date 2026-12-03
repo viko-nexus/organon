@@ -7160,6 +7160,9 @@ msgstr "マージキュー内"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "マージキュー内です。順番が来ると GitHub がマージします。"
 
+msgid "In use"
+msgstr "使用中"
+
 msgid "In your next chat"
 msgstr "次のチャットから"
 

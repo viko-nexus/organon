@@ -7160,6 +7160,9 @@ msgstr "W kolejce scalania"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "W kolejce scalania. GitHub scali go, gdy nadejdzie jego kolej."
 
+msgid "In use"
+msgstr "W użyciu"
+
 msgid "In your next chat"
 msgstr "W następnym czacie"
 
