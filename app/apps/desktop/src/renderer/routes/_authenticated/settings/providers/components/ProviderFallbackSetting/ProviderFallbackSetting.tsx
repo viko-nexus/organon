@@ -2,8 +2,14 @@ import { useLingui } from "@lingui/react/macro";
 import { Label } from "@organon/ui/label";
 import { Switch } from "@organon/ui/switch";
 import { LuArrowDown, LuArrowUp } from "react-icons/lu";
+import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { HighlightText } from "renderer/routes/_authenticated/settings/components/HighlightText";
+import {
+	expandFallbackOrder,
+	fallbackAccountKey,
+	switchableAccounts,
+} from "renderer/routes/_authenticated/utils/fallbackOrder";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
 
 const PROVIDER_LABELS: Record<string, string> = {
@@ -14,13 +20,30 @@ const PROVIDER_LABELS: Record<string, string> = {
 };
 
 /** When a chat's provider hits its usage limit, it continues on the next one here. */
-export function ProviderFallbackSetting() {
+export function ProviderFallbackSetting({
+	hostUrl,
+}: {
+	hostUrl: string | null;
+}) {
 	const { t } = useLingui();
 	const searchQuery = useSettingsSearchQuery();
 	const { preferences, setChatProviderFallback } = useV2UserPreferences();
 	const fallback = preferences.chatProviderFallback;
+	const accounts = switchableAccounts(useHostUsageQuota(hostUrl).data ?? []);
+	const shownOrder = expandFallbackOrder(fallback.order, accounts);
+	const labelOf = (key: string) => {
+		const at = key.indexOf(":");
+		if (at < 0) return PROVIDER_LABELS[key] ?? key;
+		const agent = key.slice(0, at);
+		const account = accounts.find((entry) => fallbackAccountKey(entry) === key);
+		const name =
+			account?.email ??
+			account?.sourceLabel ??
+			(key.slice(at + 1) || t({ message: "Default" }));
+		return `${PROVIDER_LABELS[agent] ?? agent} · ${name}`;
+	};
 	const move = (index: number, by: -1 | 1) => {
-		const order = [...fallback.order];
+		const order = [...shownOrder];
 		const [key] = order.splice(index, 1);
 		if (!key) return;
 		order.splice(index + by, 0, key);
@@ -57,8 +80,8 @@ export function ProviderFallbackSetting() {
 			</div>
 			{fallback.enabled && (
 				<ol className="space-y-1">
-					{fallback.order.map((key, index) => {
-						const label = PROVIDER_LABELS[key] ?? key;
+					{shownOrder.map((key, index) => {
+						const label = labelOf(key);
 						return (
 							<li
 								key={key}
@@ -80,7 +103,7 @@ export function ProviderFallbackSetting() {
 								<button
 									type="button"
 									aria-label={t({ message: `Move ${label} down` })}
-									disabled={index === fallback.order.length - 1}
+									disabled={index === shownOrder.length - 1}
 									onClick={() => move(index, 1)}
 									className="flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-fill-hover disabled:opacity-40"
 								>

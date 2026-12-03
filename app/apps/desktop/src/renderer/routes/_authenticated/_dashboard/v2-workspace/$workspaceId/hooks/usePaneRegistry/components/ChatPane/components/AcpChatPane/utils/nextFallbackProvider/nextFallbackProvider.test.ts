@@ -36,6 +36,27 @@ describe("nextFallbackProvider", () => {
 		).toBe("agy");
 	});
 
+	it("moves between logins of one provider like between providers", () => {
+		const logins = [
+			{ key: "claude:", presetId: "claude", account: "claude:", label: "A" },
+			{
+				key: "claude:/team",
+				presetId: "claude",
+				account: "claude:/team",
+				label: "B",
+			},
+			...candidates,
+		];
+		const order = ["claude:", "claude:/team", "codex"];
+		expect(
+			nextFallbackProvider(order, "claude:", logins, new Set())?.account,
+		).toBe("claude:/team");
+		expect(
+			nextFallbackProvider(order, "claude:", logins, new Set(["claude:/team"]))
+				?.key,
+		).toBe("codex");
+	});
+
 	it("never wraps back to the start, and leaves chats outside the order alone", () => {
 		expect(
 			nextFallbackProvider(ORDER, "agy", candidates, new Set()),
@@ -47,14 +68,24 @@ describe("nextFallbackProvider", () => {
 });
 
 describe("exhaustedProviders", () => {
-	it("is out of quota when every working login of the provider is at its limit", () => {
+	it("is out of quota when every working login of the provider is at its limit, and names each login at a limit", () => {
 		const window = (usedPercent: number) => ({ id: "five_hour", usedPercent });
 		const out = exhaustedProviders([
-			{ agent: "codex", status: "ok", windows: [window(100)] },
-			{ agent: "claude", status: "ok", windows: [window(100)] },
-			{ agent: "claude", status: "ok", windows: [window(40)] },
-			{ agent: "agy", status: "token_expired", windows: [] },
+			{ agent: "codex", selection: null, status: "ok", windows: [window(100)] },
+			{
+				agent: "claude",
+				selection: null,
+				status: "ok",
+				windows: [window(100)],
+			},
+			{
+				agent: "claude",
+				selection: "/team",
+				status: "ok",
+				windows: [window(40)],
+			},
+			{ agent: "agy", selection: null, status: "token_expired", windows: [] },
 		]);
-		expect([...out]).toEqual(["codex"]);
+		expect([...out]).toEqual(["codex", "codex:", "claude:"]);
 	});
 });

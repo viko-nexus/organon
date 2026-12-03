@@ -1,8 +1,12 @@
+import { fallbackAccountKey } from "renderer/routes/_authenticated/utils/fallbackOrder";
+
 export interface FallbackCandidate {
-	/** Its name in the fallback order: a preset id, or "9router" for that config. */
+	/** Its name in the fallback order: a preset id, "9router" for that config, or a login's key. */
 	key: string;
 	presetId: string;
 	configId?: string;
+	/** Set when the entry is one login of the provider. */
+	account?: string;
 	label: string;
 }
 
@@ -27,22 +31,22 @@ export function nextFallbackProvider(
 	return null;
 }
 
-/** Providers whose every working login is at a limit, from the host's quota. */
+/** Fallback keys out of quota: each login at a limit, and each provider whose every working login is. */
 export function exhaustedProviders(
 	accounts: ReadonlyArray<{
 		agent: string;
+		selection: string | null;
 		status: string;
 		windows: ReadonlyArray<{ usedPercent: number }>;
 	}>,
 ): Set<string> {
 	const working = accounts.filter((account) => account.status === "ok");
-	return new Set(
-		[...new Set(working.map((account) => account.agent))].filter((agent) =>
-			working
-				.filter((account) => account.agent === agent)
-				.every((account) =>
-					account.windows.some((window) => window.usedPercent >= 100),
-				),
+	const atLimit = (account: (typeof working)[number]) =>
+		account.windows.some((window) => window.usedPercent >= 100);
+	return new Set([
+		...[...new Set(working.map((account) => account.agent))].filter((agent) =>
+			working.filter((account) => account.agent === agent).every(atLimit),
 		),
-	);
+		...working.filter(atLimit).map(fallbackAccountKey),
+	]);
 }

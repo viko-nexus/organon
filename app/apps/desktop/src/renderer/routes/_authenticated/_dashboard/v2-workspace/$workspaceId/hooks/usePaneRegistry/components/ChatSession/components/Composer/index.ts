@@ -1,4 +1,5 @@
 export type {
+	AccountChoice,
 	AgentChoice,
 	AgentSwitcher,
 } from "renderer/routes/_authenticated/components/AgentComposer/components/ModelPicker";

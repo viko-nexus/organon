@@ -30,7 +30,7 @@ function account(overrides: Partial<UsageAccount>): UsageAccount {
 }
 
 describe("selectQuotaRings", () => {
-	it("picks the default readable subscription login per provider", () => {
+	it("shows every readable subscription login, the default first", () => {
 		const entries = selectQuotaRings([
 			account({ accountKey: "other", isDefault: false }),
 			account({ accountKey: "main" }),
@@ -40,8 +40,9 @@ describe("selectQuotaRings", () => {
 				accountKey: "expired",
 				status: "token_expired",
 			}),
+			account({ accountKey: "empty", isDefault: false, windows: [] }),
 		]);
-		expect(entries.map((entry) => entry.account.accountKey)).toEqual(["main"]);
+		expect(entries.map((entry) => entry.key)).toEqual(["main", "other"]);
 	});
 
 	it("drops model-scoped windows and keeps the two tightest of the rest in host order", () => {
@@ -56,6 +57,7 @@ describe("selectQuotaRings", () => {
 			}),
 			account({
 				agent: "agy",
+				accountKey: "agy",
 				windows: [
 					quotaWindow("gemini-5h", 5),
 					quotaWindow("gemini-weekly", 60),
@@ -74,29 +76,17 @@ describe("selectQuotaRings", () => {
 		]);
 	});
 
-	it("shows one ring group per provider with a readable login, in a fixed order", () => {
-		const entries = selectQuotaRings([
-			account({ agent: "agy", windows: [quotaWindow("weekly", 0)] }),
-			account({ agent: "codex", windows: [quotaWindow("primary", 5)] }),
-			account({}),
-		]);
-		expect(entries.map((entry) => entry.account.agent)).toEqual([
-			"claude",
-			"codex",
-			"agy",
-		]);
-	});
-
 	it("keeps Antigravity's last reading while its token waits to be renewed, marked stale", () => {
 		const entries = selectQuotaRings([
 			account({}),
 			account({
 				agent: "agy",
+				accountKey: "agy",
 				status: "token_stale",
 				windows: [quotaWindow("gemini-weekly", 40)],
 			}),
 		]);
-		expect(entries.map((entry) => [entry.account.agent, entry.stale])).toEqual([
+		expect(entries.map((entry) => [entry.agent, entry.stale])).toEqual([
 			["claude", false],
 			["agy", true],
 		]);
@@ -109,26 +99,79 @@ describe("selectQuotaRings", () => {
 		expect(entries).toEqual([]);
 	});
 
-	it("prefers a live login of a provider over its stale one", () => {
-		const [entry] = selectQuotaRings([
-			account({ accountKey: "stale", status: "token_stale" }),
-			account({ accountKey: "live", isDefault: false }),
+	it("shows one login once when the host lists it twice", () => {
+		const entries = selectQuotaRings([
+			account({ accountKey: "keychain", quotaIdentity: "me" }),
+			account({ accountKey: "file", quotaIdentity: "me", isDefault: false }),
 		]);
-		expect([entry?.account.accountKey, entry?.stale]).toEqual(["live", false]);
+		expect(entries.map((entry) => entry.key)).toEqual(["keychain"]);
 	});
 
-	it("has room for every provider Organon reads quota from", () => {
+	it("lists every login in the order of Settings › Providers, then 9Router's accounts", () => {
 		const entries = selectQuotaRings(
-			(["opencode", "agy", "grok", "codex", "claude"] as const).map((agent) =>
-				account({ agent, windows: [quotaWindow("weekly", 1)] }),
-			),
+			[
+				...(["opencode", "agy", "grok", "codex"] as const).map((agent) =>
+					account({
+						agent,
+						accountKey: agent,
+						windows: [quotaWindow("weekly", 1)],
+					}),
+				),
+				account({ accountKey: "team", isDefault: false }),
+				account({ accountKey: "max" }),
+			],
+			{
+				state: "ok",
+				readAt: 0,
+				accounts: [
+					{
+						id: "c1",
+						provider: "claude",
+						providerLabel: "Claude Code",
+						label: "router@example.com",
+						plan: null,
+						message: null,
+						windows: [
+							{
+								id: "session",
+								label: "Session",
+								usedPercent: 30,
+								resetsAt: "2026-12-03T10:00:00.000Z",
+							},
+						],
+					},
+					{
+						id: "g1",
+						provider: "glm",
+						providerLabel: "Zai GLM",
+						label: "glm",
+						plan: null,
+						message: "No quota",
+						windows: [],
+					},
+				],
+			},
 		);
-		expect(entries.map((entry) => entry.account.agent)).toEqual([
-			"claude",
+		expect(entries.map((entry) => entry.key)).toEqual([
+			"max",
+			"team",
 			"codex",
 			"grok",
 			"agy",
 			"opencode",
+			"9router:c1",
 		]);
+		const nineRouter = entries.at(-1);
+		expect(nineRouter?.agent).toBeUndefined();
+		expect(nineRouter?.label).toBe("9Router · Claude Code");
+		expect(nineRouter?.rings[0]?.resetsAt).toEqual(
+			new Date("2026-12-03T10:00:00.000Z"),
+		);
+	});
+
+	it("shows no 9Router ring when its usage could not be read", () => {
+		expect(
+			selectQuotaRings([], { state: "unreachable", message: "down" }),
+		).toEqual([]);
 	});
 });

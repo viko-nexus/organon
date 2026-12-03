@@ -28,7 +28,7 @@ export function NavigationRail() {
 	return (
 		<nav
 			aria-label={t({ message: "Sections" })}
-			className="flex shrink-0 flex-col items-center gap-1.5 pt-1 pb-2"
+			className="flex shrink-0 flex-col items-center gap-1.5 pt-1"
 			style={{ width: NAVIGATION_RAIL_WIDTH }}
 		>
 			<RailButton
@@ -97,7 +97,7 @@ export function NavigationRail() {
 				onClick={navigation.openPullRequests}
 			/>
 			<RailMoreMenu />
-			<div className="mt-auto flex flex-col items-center gap-1.5">
+			<div className="mt-auto flex w-full shrink-0 flex-col items-center gap-1.5 border-t border-border bg-muted/30 py-2">
 				<QuotaRings hoverCardSide="right" />
 				<OrganonAnywhereButton variant="rail" />
 				<UpdatesPill isCollapsed />

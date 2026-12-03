@@ -3,13 +3,20 @@ import { useCallback, useState } from "react";
 const STORAGE_KEY = "chatFavoriteModels";
 const MAX_FAVORITES = 24;
 
-export type FavoriteModel = { presetId: string; id: string; label: string };
+export type FavoriteModel = {
+	presetId: string;
+	/** Absent in favorites saved before agent configs had tabs of their own. */
+	configId?: string;
+	id: string;
+	label: string;
+};
 
 function isFavoriteModel(value: unknown): value is FavoriteModel {
 	if (typeof value !== "object" || value === null) return false;
-	const { presetId, id, label } = value as Record<string, unknown>;
+	const { presetId, configId, id, label } = value as Record<string, unknown>;
 	return (
 		typeof presetId === "string" &&
+		(configId === undefined || typeof configId === "string") &&
 		typeof id === "string" &&
 		typeof label === "string"
 	);
@@ -29,7 +36,7 @@ function readFavorites(): FavoriteModel[] {
 }
 
 const same = (a: FavoriteModel, b: FavoriteModel) =>
-	a.presetId === b.presetId && a.id === b.id;
+	a.presetId === b.presetId && a.configId === b.configId && a.id === b.id;
 
 export function toggleFavorite(
 	favorites: FavoriteModel[],

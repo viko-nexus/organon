@@ -17,9 +17,11 @@ import {
 import { MENU_ROW_CLASS } from "../../../../constants";
 import { useFavoriteModels } from "../../hooks/useFavoriteModels";
 import type { AgentSwitcher } from "../../types";
+import { agentChoiceKey } from "../../utils/agentChoiceKey";
 
 type Row = {
 	presetId: string;
+	configId?: string;
 	id: string | null;
 	label: string;
 	description?: string;
@@ -50,9 +52,14 @@ export function ModelPanel({
 }) {
 	const { t } = useLingui();
 	const isDark = useIsDarkTheme();
-	const currentPresetId = agentSwitcher?.currentPresetId ?? "";
+	const currentKey = agentSwitcher
+		? agentChoiceKey({
+				presetId: agentSwitcher.currentPresetId,
+				configId: agentSwitcher.currentConfigId,
+			})
+		: "";
 	const [query, setQuery] = useState("");
-	const [tab, setTab] = useState(currentPresetId);
+	const [tab, setTab] = useState(currentKey);
 	const { favorites, toggle } = useFavoriteModels();
 	const listRef = useRef<HTMLDivElement>(null);
 
@@ -61,42 +68,51 @@ export function ModelPanel({
 		return () => cancelAnimationFrame(frame);
 	}, [searchRef]);
 
-	const rowKey = (row: Row) => `${row.presetId}:${row.id ?? ""}`;
+	const rowKey = (row: Row) => `${agentChoiceKey(row)}:${row.id ?? ""}`;
 	const isFavorite = (row: Row) =>
 		favorites.some(
 			(favorite) =>
-				favorite.presetId === row.presetId && favorite.id === row.id,
+				agentChoiceKey(favorite) === agentChoiceKey(row) &&
+				favorite.id === row.id,
 		);
-	const rowsFor = (presetId: string): Row[] => {
-		if (presetId === currentPresetId && model) {
-			return model.options.map((option) => ({ ...option, presetId }));
+	const rowsFor = (key: string): Row[] => {
+		const agent = agentSwitcher?.agents.find(
+			(entry) => agentChoiceKey(entry) === key,
+		);
+		const owner = {
+			presetId: agent?.presetId ?? key,
+			...(agent?.configId ? { configId: agent.configId } : {}),
+		};
+		if (key === currentKey && model) {
+			return model.options.map((option) => ({ ...option, ...owner }));
 		}
-		const models =
-			presetId === currentPresetId
-				? []
-				: (agentSwitcher?.agents.find((agent) => agent.presetId === presetId)
-						?.models ?? []);
+		const models = key === currentKey ? [] : (agent?.models ?? []);
 		return models.length > 0
-			? models.map((entry) => ({ ...entry, presetId }))
-			: [{ presetId, id: null, label: t({ message: "Default" }) }];
+			? models.map((entry) => ({ ...entry, ...owner }))
+			: [{ ...owner, id: null, label: t({ message: "Default" }) }];
 	};
 	const onFavoritesTab = tab === FAVORITES_TAB;
 	const rows: Row[] = onFavoritesTab
 		? favorites.flatMap((favorite) => {
 				const agent = agentSwitcher?.agents.find(
-					(entry) => entry.presetId === favorite.presetId,
+					(entry) => agentChoiceKey(entry) === agentChoiceKey(favorite),
 				);
 				return agent ? [{ ...favorite, agentLabel: agent.label }] : [];
 			})
 		: rowsFor(tab);
+	const accounts =
+		tab === currentKey && agentSwitcher?.onSwitchAccount
+			? (agentSwitcher.accounts ?? [])
+			: [];
 	const pickRow = (row: Row) => {
-		if (row.presetId === currentPresetId) {
+		if (agentChoiceKey(row) === currentKey) {
 			if (row.id) onPick(row.id);
 			return;
 		}
 		agentSwitcher?.onSwitch(
 			row.presetId,
 			row.id ? { id: row.id, label: row.label } : null,
+			row.configId,
 		);
 	};
 
@@ -120,11 +136,16 @@ export function ModelPanel({
 	const tabs = agentSwitcher
 		? [
 				{
+					key: FAVORITES_TAB,
 					presetId: FAVORITES_TAB,
+					configId: undefined,
 					iconId: undefined,
 					label: t({ message: "Favorites" }),
 				},
-				...agentSwitcher.agents,
+				...agentSwitcher.agents.map((agent) => ({
+					...agent,
+					key: agentChoiceKey(agent),
+				})),
 			]
 		: [];
 	const selectTab = (next: string) => {
@@ -133,14 +154,14 @@ export function ModelPanel({
 		setQuery("");
 	};
 	const cycleTab = (direction: 1 | -1) => {
-		const index = tabs.findIndex((entry) => entry.presetId === tab);
+		const index = tabs.findIndex((entry) => entry.key === tab);
 		const target = index + direction;
 		if (onLeave && (target < 0 || target >= tabs.length)) {
 			onLeave(direction);
 			return;
 		}
 		const next = tabs[(target + tabs.length) % tabs.length];
-		if (next) selectTab(next.presetId);
+		if (next) selectTab(next.key);
 	};
 	// Tab walks the agent tabs instead of leaving the menu; mod+digit picks a
 	// row; a letter typed while a hovered row holds focus still reaches search.
@@ -176,7 +197,7 @@ export function ModelPanel({
 	const renderRow = (row: Row, index: number) => {
 		const favorited = isFavorite(row);
 		const selected =
-			row.presetId === currentPresetId &&
+			agentChoiceKey(row) === currentKey &&
 			row.id === (model?.currentValue ?? null);
 		return (
 			<DropdownMenuItem
@@ -218,6 +239,7 @@ export function ModelPanel({
 						if (row.id) {
 							toggle({
 								presetId: row.presetId,
+								...(row.configId ? { configId: row.configId } : {}),
 								id: row.id,
 								label: row.label,
 							});
@@ -244,9 +266,9 @@ export function ModelPanel({
 					role="tablist"
 				>
 					{tabs.map((entry) => {
-						const selected = entry.presetId === tab;
+						const selected = entry.key === tab;
 						const icon =
-							entry.presetId === FAVORITES_TAB
+							entry.key === FAVORITES_TAB
 								? null
 								: getPresetIcon(entry.iconId ?? entry.presetId, isDark);
 						return (
@@ -258,14 +280,14 @@ export function ModelPanel({
 									selected &&
 										"text-foreground after:absolute after:inset-x-1.5 after:-bottom-1.5 after:h-0.5 after:rounded-full after:bg-foreground",
 								)}
-								key={entry.presetId}
-								onClick={() => selectTab(entry.presetId)}
+								key={entry.key}
+								onClick={() => selectTab(entry.key)}
 								role="tab"
 								tabIndex={-1}
 								title={entry.label}
 								type="button"
 							>
-								{entry.presetId === FAVORITES_TAB ? (
+								{entry.key === FAVORITES_TAB ? (
 									<LuStar
 										className={cn("size-3.5", selected && "fill-current")}
 									/>
@@ -281,12 +303,44 @@ export function ModelPanel({
 								) : (
 									entry.label.slice(0, 2)
 								)}
-								{entry.presetId === currentPresetId && agentSwitcher?.via ? (
+								{entry.configId ? (
+									<span>{entry.label}</span>
+								) : entry.key === currentKey && agentSwitcher?.via ? (
 									<span>{agentSwitcher.via}</span>
 								) : null}
 							</button>
 						);
 					})}
+				</div>
+			) : null}
+			{accounts.length > 1 ? (
+				<div className="flex shrink-0 flex-col gap-px border-b p-1">
+					<div className="px-2 pt-0.5 pb-1 text-[11px] text-muted-foreground/60">
+						{t({ message: "Account" })}
+					</div>
+					{accounts.map((account) => (
+						<DropdownMenuItem
+							aria-current={account.current ? "true" : undefined}
+							className={cn(MENU_ROW_CLASS, "pr-1")}
+							key={account.key}
+							onSelect={() => {
+								if (!account.current) {
+									agentSwitcher?.onSwitchAccount?.(account.key);
+								}
+							}}
+							title={account.label}
+						>
+							<span className="min-w-0 flex-1 truncate">{account.label}</span>
+							{account.plan ? (
+								<span className="shrink-0 rounded-sm bg-foreground/[0.06] px-1 text-[10px] text-muted-foreground">
+									{account.plan}
+								</span>
+							) : null}
+							<span className="grid size-5 shrink-0 place-items-center">
+								{account.current ? <LuCheck className="size-3.5" /> : null}
+							</span>
+						</DropdownMenuItem>
+					))}
 				</div>
 			) : null}
 			<label className="flex shrink-0 items-center gap-2 border-b px-2.5 text-muted-foreground">
