@@ -25,11 +25,10 @@ export async function resolveWorkspaceTarget(
 	},
 	workspaceId: string,
 ): Promise<ResolvedWorkspaceTarget> {
-	const hostId = await resolveWorkspaceHost(
-		{ host: options.host, local: options.local },
-		options.api,
-		options.organizationId,
-	);
+	const hostId = await resolveWorkspaceHost({
+		host: options.host,
+		local: options.local,
+	});
 	if (!hostId) {
 		throw new CLIError(
 			"Organon has no cloud workspaces",

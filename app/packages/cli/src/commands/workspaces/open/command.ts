@@ -26,11 +26,10 @@ export default command({
 
 		// Opening only needs the id and name: a cloud workspace's come from the
 		// API, so the desktop, not this command, wakes its sandbox.
-		const hostId = await resolveWorkspaceHost(
-			{ host: options.host, local: options.local },
-			ctx.api,
-			organizationId,
-		);
+		const hostId = await resolveWorkspaceHost({
+			host: options.host,
+			local: options.local,
+		});
 		const workspace = hostId
 			? (
 					await resolveWorkspaceTarget(

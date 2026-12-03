@@ -103,11 +103,10 @@ export default command({
 			);
 		}
 
-		const hostId = await resolveWorkspaceHost(
-			{ host: options.host, local: options.local },
-			ctx.api,
-			organizationId,
-		);
+		const hostId = await resolveWorkspaceHost({
+			host: options.host,
+			local: options.local,
+		});
 		if (!hostId) {
 			const data = await updateCloudWorkspace(ctx.api, id, {
 				name: options.name ?? undefined,
