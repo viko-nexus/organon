@@ -1212,8 +1212,8 @@ msgstr "Kanál musí mít alespoň jednoho správce"
 msgid "A channel with this name already exists"
 msgstr "Kanál s tímto názvem už existuje"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
-msgstr "Chat, který dosáhne limitu využití svého poskytovatele, pokračuje u dalšího poskytovatele níže i s dosavadní konverzací."
+msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
+msgstr "Chat, který dosáhne limitu využití svého poskytovatele, pokračuje u dalšího poskytovatele v tomto seznamu, který má ještě kvótu, i s dosavadní konverzací."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Cloudová automatizace potřebuje prostředí nebo cloudový pracovní prostor"

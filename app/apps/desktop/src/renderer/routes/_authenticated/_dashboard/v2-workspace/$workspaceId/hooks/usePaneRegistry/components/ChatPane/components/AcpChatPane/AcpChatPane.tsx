@@ -58,6 +58,7 @@ import { useChatSessionLiveness } from "./hooks/useChatSessionLiveness";
 import { useReplacementSession } from "./hooks/useReplacementSession";
 import { closeChatForAccountSwitch } from "./utils/closeChatForAccountSwitch";
 import { createWhenReachable } from "./utils/createWhenReachable";
+import { leftFallbackKeys, markFallbackLeft } from "./utils/leftFallbackKeys";
 import {
 	currentFallbackKey,
 	exhaustedProviders,
@@ -495,6 +496,8 @@ export function AcpChatPane({
 			config.presetId === agent?.id &&
 			Object.keys(config.env).length > 0,
 	)?.label;
+	// Bumped when a chat leaves a fallback key, so the memo below offers the next one.
+	const [leftVersion, setLeftVersion] = useState(0);
 	const agentSwitch = useMemo(() => {
 		if (!agent || !onSwitchAgent) return undefined;
 		const presetIds = switchableChatPresets(
@@ -537,12 +540,14 @@ export function AcpChatPane({
 		const currentAccountKey = currentAccount
 			? fallbackAccountKey(currentAccount)
 			: undefined;
+		const currentKey =
+			viaConfig && /9\s*router/i.test(viaConfig)
+				? "9router"
+				: currentFallbackKey(order, agent.id, currentAccountKey);
 		const fallback = providerFallback.enabled
 			? nextFallbackProvider(
 					order,
-					viaConfig && /9\s*router/i.test(viaConfig)
-						? "9router"
-						: currentFallbackKey(order, agent.id, currentAccountKey),
+					currentKey,
 					[
 						...presetIds.map((presetId) => ({
 							key: presetId,
@@ -570,6 +575,7 @@ export function AcpChatPane({
 					],
 					exhaustedProviders(usageQuota ?? []),
 					currentAccountKey,
+					leftFallbackKeys(terminalId),
 				)
 			: null;
 		const claudeModels = (getAgentModelSupport("claude")?.models ?? []).map(
@@ -631,14 +637,16 @@ export function AcpChatPane({
 								return;
 							}
 							const provider = account.agent;
-							void switchAccount(
-								() =>
-									setDefaultAccount({
-										agent: provider,
-										selection: account.selection,
-									}),
-								reason,
-							);
+							void switchAccount(async () => {
+								await setDefaultAccount({
+									agent: provider,
+									selection: account.selection,
+								});
+								if (reason === "usage_limit") {
+									markFallbackLeft(terminalId, currentKey);
+									setLeftVersion((version) => version + 1);
+								}
+							}, reason);
 						},
 					}
 				: {}),
@@ -654,68 +662,79 @@ export function AcpChatPane({
 					queued?: UserContent[][];
 				},
 			) => {
-				const label = options?.configId
-					? (agentConfigs?.find((config) => config.id === options.configId)
-							?.label ?? presetId)
-					: labelOf(presetId);
-				const currentLabel = presetLabel ?? agent.id;
-				const target: AgentSwitchTarget = {
-					presetId,
-					...(options?.configId ? { configId: options.configId } : {}),
-					...(options?.reason ? { reason: options.reason } : {}),
-					...(options?.queued?.length ? { queued: options.queued } : {}),
-					label,
-					model: nextModel,
-					// Never more access than the chat being left.
-					modeId: isUnrestrictedMode(currentModeId)
-						? undefined
-						: AGENT_DEFAULT_MODE,
-					handoffPrompt: transcript.trim()
-						? buildChatSessionHandoffPrompt({
-								transcript,
-								sourceAgentLabel: currentLabel,
-							})
-						: null,
-					fromLabel: currentLabel,
-				};
-				const nextAccount = accounts.find(
-					(account) => fallbackAccountKey(account) === options?.account,
-				);
-				if (
-					nextAccount &&
-					(nextAccount.agent === "claude" || nextAccount.agent === "codex")
-				) {
-					// The new chat starts on the provider's default login.
-					try {
-						await setDefaultAccount({
-							agent: nextAccount.agent,
-							selection: nextAccount.selection,
-						});
-					} catch (error) {
-						console.warn("[acp-chat] could not set the login", error);
-						toast.error(errorMessage(error, t({ message: "Unknown error" })));
-						return;
+				// One switch at a time: an automatic move and a click must not both run.
+				if (recoveryInFlight.current) return;
+				recoveryInFlight.current = true;
+				try {
+					const label = options?.configId
+						? (agentConfigs?.find((config) => config.id === options.configId)
+								?.label ?? presetId)
+						: labelOf(presetId);
+					const currentLabel = presetLabel ?? agent.id;
+					const target: AgentSwitchTarget = {
+						presetId,
+						...(options?.configId ? { configId: options.configId } : {}),
+						...(options?.reason ? { reason: options.reason } : {}),
+						...(options?.queued?.length ? { queued: options.queued } : {}),
+						label,
+						model: nextModel,
+						// Never more access than the chat being left.
+						modeId: isUnrestrictedMode(currentModeId)
+							? undefined
+							: AGENT_DEFAULT_MODE,
+						handoffPrompt: transcript.trim()
+							? buildChatSessionHandoffPrompt({
+									transcript,
+									sourceAgentLabel: currentLabel,
+								})
+							: null,
+						fromLabel: currentLabel,
+					};
+					const nextAccount = accounts.find(
+						(account) => fallbackAccountKey(account) === options?.account,
+					);
+					if (
+						nextAccount &&
+						(nextAccount.agent === "claude" || nextAccount.agent === "codex")
+					) {
+						// The new chat starts on the provider's default login.
+						try {
+							await setDefaultAccount({
+								agent: nextAccount.agent,
+								selection: nextAccount.selection,
+							});
+						} catch (error) {
+							console.warn("[acp-chat] could not set the login", error);
+							toast.error(errorMessage(error, t({ message: "Unknown error" })));
+							return;
+						}
 					}
-				}
-				if (sessionId) {
-					try {
-						await wiring.transport.closeSession({ sessionId });
-					} catch (error) {
-						console.warn("[acp-chat] could not stop the chat session", error);
-						toast.error(t({ message: "Couldn't stop the chat" }));
-						return;
+					if (sessionId) {
+						try {
+							await wiring.transport.closeSession({ sessionId });
+						} catch (error) {
+							console.warn("[acp-chat] could not stop the chat session", error);
+							toast.error(t({ message: "Couldn't stop the chat" }));
+							return;
+						}
 					}
+					if (!mounted.current) return;
+					recordFeatureEvent("agent_switch", {
+						from: agent.id,
+						to: presetId,
+						toConfig: options?.configId ?? null,
+						reason: options?.reason ?? "manual",
+						sessionId: sessionId ?? null,
+						handoffChars: transcript.trim().length,
+					});
+					if (options?.reason === "usage_limit") {
+						markFallbackLeft(terminalId, currentKey);
+						setLeftVersion((version) => version + 1);
+					}
+					onSwitchAgent(target);
+				} finally {
+					recoveryInFlight.current = false;
 				}
-				if (!mounted.current) return;
-				recordFeatureEvent("agent_switch", {
-					from: agent.id,
-					to: presetId,
-					toConfig: options?.configId ?? null,
-					reason: options?.reason ?? "manual",
-					sessionId: sessionId ?? null,
-					handoffChars: transcript.trim().length,
-				});
-				onSwitchAgent(target);
 			},
 		};
 	}, [
@@ -723,6 +742,7 @@ export function AcpChatPane({
 		agentConfigs,
 		agentLabel,
 		installedPresetIds,
+		leftVersion,
 		presetLabel,
 		viaConfig,
 		onSwitchAgent,
@@ -733,6 +753,7 @@ export function AcpChatPane({
 		setDefaultAccount,
 		switchAccount,
 		t,
+		terminalId,
 		wiring.transport,
 	]);
 

@@ -26,9 +26,9 @@ export function currentFallbackKey(
 
 /**
  * Where a chat goes when its provider hits a usage limit: the next provider
- * after it in the order that is set up and not out of quota, never the login
- * the chat is on. Never wraps back to the start, so a chain of limits ends
- * instead of looping.
+ * after it in the order, then from the top, that is set up and not out of
+ * quota. Never the login the chat is on, and never a key in `left`, the ones
+ * this chat already moved away from, so stale quota readings cannot loop it.
  */
 export function nextFallbackProvider(
 	order: readonly string[],
@@ -36,11 +36,12 @@ export function nextFallbackProvider(
 	candidates: readonly FallbackCandidate[],
 	exhausted: ReadonlySet<string>,
 	currentAccount?: string,
+	left: ReadonlySet<string> = new Set(),
 ): FallbackCandidate | null {
 	const at = order.indexOf(currentKey);
 	if (at < 0) return null;
-	for (const key of order.slice(at + 1)) {
-		if (exhausted.has(key)) continue;
+	for (const key of [...order.slice(at + 1), ...order.slice(0, at)]) {
+		if (exhausted.has(key) || left.has(key)) continue;
 		const candidate = candidates.find((entry) => entry.key === key);
 		if (candidate && !(currentAccount && candidate.account === currentAccount))
 			return candidate;

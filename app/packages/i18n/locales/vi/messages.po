@@ -1212,8 +1212,8 @@ msgstr "Kênh cần có ít nhất một quản trị viên"
 msgid "A channel with this name already exists"
 msgstr "Đã có kênh với tên này"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
-msgstr "Cuộc trò chuyện chạm giới hạn sử dụng của nhà cung cấp sẽ tiếp tục ở nhà cung cấp kế tiếp bên dưới, kèm cuộc hội thoại đến nay."
+msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
+msgstr "Cuộc trò chuyện chạm giới hạn sử dụng của nhà cung cấp sẽ tiếp tục ở nhà cung cấp kế tiếp trong danh sách này còn hạn mức, kèm cuộc hội thoại đến nay."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Tự động hóa trên cloud cần một environment hoặc một workspace cloud"

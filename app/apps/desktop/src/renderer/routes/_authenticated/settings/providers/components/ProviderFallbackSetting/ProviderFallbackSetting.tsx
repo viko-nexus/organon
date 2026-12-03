@@ -64,7 +64,7 @@ export function ProviderFallbackSetting({
 						<HighlightText
 							text={t({
 								message:
-									"A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far.",
+									"A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far.",
 							})}
 							query={searchQuery}
 						/>

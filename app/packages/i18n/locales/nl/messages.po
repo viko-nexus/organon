@@ -1212,8 +1212,8 @@ msgstr "Een kanaal heeft minstens één beheerder nodig"
 msgid "A channel with this name already exists"
 msgstr "Er bestaat al een kanaal met deze naam"
 
-msgid "A chat that hits its provider's usage limit continues on the next provider below, with the conversation so far."
-msgstr "Een chat die de gebruikslimiet van zijn provider bereikt, gaat met het gesprek tot nu toe verder bij de volgende provider hieronder."
+msgid "A chat that hits its provider's usage limit continues on the next provider in this list that still has quota, with the conversation so far."
+msgstr "Een chat die de gebruikslimiet van zijn provider bereikt, gaat met het gesprek tot nu toe verder bij de volgende provider in deze lijst die nog quotum heeft."
 
 msgid "A cloud automation needs an environment or a cloud workspace"
 msgstr "Een cloudautomatisering heeft een omgeving of een cloudwerkruimte nodig"

@@ -1791,3 +1791,18 @@ approved:
 
 Evidence: the plan and its links to Hermes' code at commit 82d59654; owner's replies in chat,
 2026-12-03.
+
+## D-87 · 2026-12-04 · Fallback continues from the top; a provider tab click moves the chat
+
+The owner's Claude chat hit its 5-hour limit twice with no fallback (`hasFallback:false` in
+`~/.organon/events.jsonl`, 2026-12-03 15:58Z and 16:00Z): with the order 9Router, Claude eko,
+Claude eksant, Antigravity, Codex, the search went only down the list and Antigravity and Codex
+were out of quota. The owner chose:
+
+1. After the entries below, the fallback search continues from the top of the list. Entries the
+   chat already left because of a limit are skipped for the app's lifetime, so it cannot bounce
+   between two providers on stale quota readings.
+2. Clicking a provider tab in the chat's model picker moves the chat to that provider with its
+   default model; keyboard tab cycling still only views.
+
+Evidence: the event log lines above and the owner's answers in chat, 2026-12-04.
