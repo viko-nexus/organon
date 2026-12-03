@@ -4,7 +4,9 @@ export function currentChatAccountKey(
 	providerEntryKey?: string,
 ): string | undefined {
 	if (account?.agent === agent) return `${agent}:${account.selection ?? ""}`;
-	return providerEntryKey?.startsWith(`${agent}:`) ? providerEntryKey : undefined;
+	return providerEntryKey?.startsWith(`${agent}:`)
+		? providerEntryKey
+		: undefined;
 }
 
 /**
@@ -17,7 +19,8 @@ export function currentFallbackKey(
 	account?: string,
 	providerEntryKey?: string,
 ): string {
-	if (providerEntryKey && order.includes(providerEntryKey)) return providerEntryKey;
+	if (providerEntryKey && order.includes(providerEntryKey))
+		return providerEntryKey;
 	if (account && order.includes(account)) return account;
 	if (order.includes(agent)) return agent;
 	return order.find((key) => key.startsWith(`${agent}:`)) ?? agent;

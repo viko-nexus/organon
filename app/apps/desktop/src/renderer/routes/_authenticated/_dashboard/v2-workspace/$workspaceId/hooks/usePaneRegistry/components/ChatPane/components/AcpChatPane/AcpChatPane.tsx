@@ -61,7 +61,10 @@ import { AcpRecovery } from "./components/AcpRecovery";
 import { DraftChat } from "./components/DraftChat";
 import { useChatSessionLiveness } from "./hooks/useChatSessionLiveness";
 import { useReplacementSession } from "./hooks/useReplacementSession";
-import { closeChatForAccountSwitch, closeChatForProviderSwitch } from "./utils/closeChatForAccountSwitch";
+import {
+	closeChatForAccountSwitch,
+	closeChatForProviderSwitch,
+} from "./utils/closeChatForAccountSwitch";
 import { createWhenReachable } from "./utils/createWhenReachable";
 import { leftFallbackKeys, markFallbackLeft } from "./utils/leftFallbackKeys";
 import {
@@ -389,7 +392,10 @@ export function AcpChatPane({
 				? () =>
 						void newChatEntry().then((entry) =>
 							entry?.launch
-								? onNewChat(entry.label, { ...entry.launch, providerEntryKey: entry.key })
+								? onNewChat(entry.label, {
+										...entry.launch,
+										providerEntryKey: entry.key,
+									})
 								: onNewChat(presetLabel),
 						)
 				: undefined,
@@ -583,7 +589,9 @@ export function AcpChatPane({
 			keys,
 			onNineRouter ? NINE_ROUTER_KEY : agent.id,
 			onNineRouter
-				? (modelId ? `${NINE_ROUTER_KEY}:${modelId}` : undefined)
+				? modelId
+					? `${NINE_ROUTER_KEY}:${modelId}`
+					: undefined
 				: currentAccountKey,
 			providerEntryKey,
 		);
@@ -774,8 +782,15 @@ export function AcpChatPane({
 							transport: wiring.transport,
 							sessionId,
 							setAccount: async () => {
-								if (nextAccount && (nextAccount.agent === "claude" || nextAccount.agent === "codex")) {
-									await setDefaultAccount({ agent: nextAccount.agent, selection: nextAccount.selection });
+								if (
+									nextAccount &&
+									(nextAccount.agent === "claude" ||
+										nextAccount.agent === "codex")
+								) {
+									await setDefaultAccount({
+										agent: nextAccount.agent,
+										selection: nextAccount.selection,
+									});
 								}
 							},
 						});
@@ -1138,7 +1153,9 @@ export function AcpChatPane({
 			onRestartAndContinue={harness ? restartAndContinue : undefined}
 			onStartNewChat={harness ? startNewChat : undefined}
 			onUserPrompt={agent ? () => saveLastChatAgent(agent.id) : undefined}
-			onSwitchAccount={async (setAccount) => { await switchAccount(setAccount); }}
+			onSwitchAccount={async (setAccount) => {
+				await switchAccount(setAccount);
+			}}
 			sessionAccount={sessionAccount}
 			openDiff={onOpenDiff}
 			openFile={onOpenFile}

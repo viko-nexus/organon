@@ -1,1 +1,4 @@
-export { closeChatForAccountSwitch, closeChatForProviderSwitch } from "./closeChatForAccountSwitch";
+export {
+	closeChatForAccountSwitch,
+	closeChatForProviderSwitch,
+} from "./closeChatForAccountSwitch";

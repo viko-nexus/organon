@@ -88,7 +88,9 @@ export function ChatPane({
 										...(launch.configId ? { configId: launch.configId } : {}),
 									}
 								: freshChatAgent({ id: agentId, configId: agentConfigId }),
-							...(launch?.providerEntryKey ? { providerEntryKey: launch.providerEntryKey } : {}),
+							...(launch?.providerEntryKey
+								? { providerEntryKey: launch.providerEntryKey }
+								: {}),
 							...(launch?.model ? { chatModelId: launch.model } : {}),
 						} satisfies ChatPaneData,
 					},
@@ -245,7 +247,9 @@ export function ChatPane({
 				ctx.actions.updateData(
 					restartedChatPaneData(latest.current, {
 						...(agent ? { agent: freshChatAgent(agent) } : {}),
-						...(latest.current.providerEntryKey ? { providerEntryKey: latest.current.providerEntryKey } : {}),
+						...(latest.current.providerEntryKey
+							? { providerEntryKey: latest.current.providerEntryKey }
+							: {}),
 						...(chatModelId ? { chatModelId } : {}),
 						...(chatEffortId ? { chatEffortId } : {}),
 						...(chatModeId ? { chatModeId } : {}),

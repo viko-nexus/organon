@@ -99,7 +99,9 @@ export function useAgentSessionLauncher({
 					...(input.attachments?.length
 						? { pendingAttachments: input.attachments }
 						: {}),
-					...(input.providerEntryKey ? { providerEntryKey: input.providerEntryKey } : {}),
+					...(input.providerEntryKey
+						? { providerEntryKey: input.providerEntryKey }
+						: {}),
 					...(input.modelId ? { chatModelId: input.modelId } : {}),
 					...(input.modeId ? { chatModeId: input.modeId } : {}),
 				} satisfies ChatPaneData,

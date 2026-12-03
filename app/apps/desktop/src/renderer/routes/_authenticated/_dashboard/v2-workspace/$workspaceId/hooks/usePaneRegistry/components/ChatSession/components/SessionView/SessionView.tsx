@@ -1,4 +1,3 @@
-import { attemptFallbackSwitch } from "./utils/attemptFallbackSwitch";
 import { useLingui } from "@lingui/react/macro";
 import type { SessionClient } from "@organon/chat/client";
 import {
@@ -100,6 +99,7 @@ import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
 import { useStoredHistory } from "./hooks/useStoredHistory";
 import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
 import { useSubagentTarget } from "./hooks/useSubagentTarget";
+import { attemptFallbackSwitch } from "./utils/attemptFallbackSwitch";
 import { cacheGuard, MIN_CONTEXT_TOKENS } from "./utils/cacheGuard";
 import { escapeBack } from "./utils/escapeBack";
 import { settledToolCalls } from "./utils/settledToolCalls";
@@ -801,23 +801,51 @@ export function SessionView({
 			pendingLimitKey.current = limitKey;
 		}
 		const fallback = agentSwitch?.fallback;
-		if (!limitKey || pendingLimitKey.current !== limitKey || !fallback || held || limit?.resumeAtReset) return;
+		if (
+			!limitKey ||
+			pendingLimitKey.current !== limitKey ||
+			!fallback ||
+			held ||
+			limit?.resumeAtReset
+		)
+			return;
 		if (movedForLimit.current === limitKey) return;
-		const timer = setTimeout(() => setFallbackRetry((value) => value + 1), 1_000);
+		const timer = setTimeout(
+			() => setFallbackRetry((value) => value + 1),
+			1_000,
+		);
 		if (!movingForLimit.current) {
 			movingForLimit.current = true;
-			void attemptFallbackSwitch(movedForLimit, limitKey, () => agentSwitch.onSwitch(
-				fallback.presetId,
-				null,
-				buildChatHandoffTranscript(timelineRef.current, snapshotRef.current, agentLabel ?? "Agent"),
-				snapshotRef.current.session?.modeId,
-				{ key: fallback.key, reason: "usage_limit", queued: queuedRef.current.map((prompt) => prompt.content) },
-			)).finally(() => {
+			void attemptFallbackSwitch(movedForLimit, limitKey, () =>
+				agentSwitch.onSwitch(
+					fallback.presetId,
+					null,
+					buildChatHandoffTranscript(
+						timelineRef.current,
+						snapshotRef.current,
+						agentLabel ?? "Agent",
+					),
+					snapshotRef.current.session?.modeId,
+					{
+						key: fallback.key,
+						reason: "usage_limit",
+						queued: queuedRef.current.map((prompt) => prompt.content),
+					},
+				),
+			).finally(() => {
 				movingForLimit.current = false;
 			});
 		}
 		return () => clearTimeout(timer);
-	}, [loaded, limitKey, limit?.resumeAtReset, agentSwitch, held, agentLabel, fallbackRetry]);
+	}, [
+		loaded,
+		limitKey,
+		limit?.resumeAtReset,
+		agentSwitch,
+		held,
+		agentLabel,
+		fallbackRetry,
+	]);
 
 	const showsUsageLimit = Boolean(usageLimit) && !held;
 	useRecordFeatureEventOnce(

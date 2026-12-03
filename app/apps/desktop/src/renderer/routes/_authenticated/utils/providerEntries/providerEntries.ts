@@ -163,7 +163,11 @@ export function providerEntries({
 		const label = config?.label ?? PROVIDER_LABELS[provider] ?? provider;
 		const login = logins.find((account) => fallbackAccountKey(account) === key);
 		const loginName = login?.email ?? login?.sourceLabel ?? detail;
-		const launchLogin = login ?? (detail === undefined ? logins.find((account) => account.agent === provider) : undefined);
+		const launchLogin =
+			login ??
+			(detail === undefined
+				? logins.find((account) => account.agent === provider)
+				: undefined);
 		const unavailable =
 			detail !== undefined
 				? !login
@@ -174,12 +178,15 @@ export function providerEntries({
 			key,
 			label: loginName ? `${label} · ${loginName}` : label,
 			iconId: provider,
-			launch: config && !unavailable
-				? {
-						presetId: provider,
-						...(launchLogin ? { account: fallbackAccountKey(launchLogin) } : {}),
-					}
-				: null,
+			launch:
+				config && !unavailable
+					? {
+							presetId: provider,
+							...(launchLogin
+								? { account: fallbackAccountKey(launchLogin) }
+								: {}),
+						}
+					: null,
 			exhausted: exhausted.has(key),
 		};
 	});

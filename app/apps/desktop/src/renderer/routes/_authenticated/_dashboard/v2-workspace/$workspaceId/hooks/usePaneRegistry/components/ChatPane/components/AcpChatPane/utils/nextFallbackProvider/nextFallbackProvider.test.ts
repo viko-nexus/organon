@@ -107,9 +107,19 @@ describe("nextFallbackProvider", () => {
 
 describe("currentChatAccountKey", () => {
 	it("keeps a chat's recorded login when the host default changes", () => {
-		expect(currentChatAccountKey("claude", undefined, "claude:/old")).toBe("claude:/old");
-		expect(currentChatAccountKey("claude", { agent: "claude", selection: null }, "claude:/old")).toBe("claude:");
-		expect(currentChatAccountKey("claude", undefined, "9router:codex")).toBeUndefined();
+		expect(currentChatAccountKey("claude", undefined, "claude:/old")).toBe(
+			"claude:/old",
+		);
+		expect(
+			currentChatAccountKey(
+				"claude",
+				{ agent: "claude", selection: null },
+				"claude:/old",
+			),
+		).toBe("claude:");
+		expect(
+			currentChatAccountKey("claude", undefined, "9router:codex"),
+		).toBeUndefined();
 		expect(currentChatAccountKey("claude")).toBeUndefined();
 	});
 });
@@ -118,9 +128,14 @@ describe("currentFallbackKey", () => {
 	const order = ["9router", "claude:", "claude:/team", "codex"];
 
 	it("uses the saved entry instead of guessing from the selected model", () => {
-		expect(currentFallbackKey(
-			["9router:codex", "9router:claude"], "9router", "9router:cx/gpt-5", "9router:claude",
-		)).toBe("9router:claude");
+		expect(
+			currentFallbackKey(
+				["9router:codex", "9router:claude"],
+				"9router",
+				"9router:cx/gpt-5",
+				"9router:claude",
+			),
+		).toBe("9router:claude");
 	});
 
 	it("is the chat's login when the order names it", () => {

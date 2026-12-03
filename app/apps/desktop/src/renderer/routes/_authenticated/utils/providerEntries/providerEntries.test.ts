@@ -37,13 +37,22 @@ describe("providerEntries", () => {
 					{ ...login("/team", "b@x.test"), status },
 					{ ...login(null, "c@x.test", 10, "codex"), status },
 				],
-				configs: [...CONFIGS, { id: "agy", presetId: "agy", label: "Antigravity" }],
+				configs: [
+					...CONFIGS,
+					{ id: "agy", presetId: "agy", label: "Antigravity" },
+				],
 			});
 			expect(entries.map((entry) => entry.key)).toEqual([
-				"claude", "claude:/team", "codex", "agy",
+				"claude",
+				"claude:/team",
+				"codex",
+				"agy",
 			]);
 			expect(entries.map((entry) => entry.launch)).toEqual([
-				null, null, null, { presetId: "agy" },
+				null,
+				null,
+				null,
+				{ presetId: "agy" },
 			]);
 		}
 	});
@@ -133,7 +142,11 @@ describe("providerEntries", () => {
 			order: ["9router"],
 			accounts: [],
 			nineRouter: [
-				{ provider: "codex", providerLabel: "OpenAI Codex", windows: [window(100)] },
+				{
+					provider: "codex",
+					providerLabel: "OpenAI Codex",
+					windows: [window(100)],
+				},
 			],
 			configs: CONFIGS,
 		});
