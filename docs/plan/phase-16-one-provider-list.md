@@ -91,9 +91,18 @@ rejected retry on a dead session, and a resolved new-chat entry after failed sel
 latest focused run passed **6/0 across two files**. The new runtime-backed retry scenario requires
 installed workspace dependencies and remains for the parent checkout to run.
 
-Before these three followups, the parent checkout reported **48/0 focused tests**, desktop
-**typecheck PASS**, **Biome PASS**, and **i18n PASS**. Those checks do not certify these later
-commits; the parent must rerun the affected checks. No second independent review is requested.
+Parent-checkout verification after all three followups passed on 2026-12-04:
+**52 tests, 0 failures across 11 focused files**, including the runtime-backed closed-session retry
+and fork identity tests; **desktop typecheck PASS**; **Biome PASS across 38 changed files**.
+The strict i18n check also passed with no missing translations in the 17 translated locales.
+Verified code: [e5db69067](https://github.com/viko-nexus/organon/commit/e5db69067c040f7d24e431c2baa18edc49867566).
+No second independent review was run.
+
+Sonnet E2E could not start: both attempts failed before testing with
+`OAuth access token has expired` (HTTP 503 wrapping an authentication error). The development app
+was stopped after the first attempt; the second attempt did not start it. The installed app was
+not replaced. The owner approved using the current working session model instead of Sonnet on
+2026-12-04. That E2E attempt is in progress; no application scenario is recorded as passed.
 
 **Still pending:** installed-app E2E with evidence for new 9Router · Codex chat, move to
 9Router · Claude, correct active-entry dot and move notice, and restoration of any test data.
