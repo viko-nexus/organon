@@ -1,3 +1,6 @@
+import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
+
+/** The host a new workspace starts on. Organon has no cloud, so a cloud pick falls through. */
 export function resolveLaunchHost({
 	intentHostId,
 	savedHostId,
@@ -7,5 +10,6 @@ export function resolveLaunchHost({
 	savedHostId: string | null;
 	machineId: string | null;
 }): string | null {
-	return intentHostId ?? savedHostId ?? machineId;
+	const usable = (id: string | null) => (id === CLOUD_HOST_ID ? null : id);
+	return usable(intentHostId) ?? usable(savedHostId) ?? machineId;
 }

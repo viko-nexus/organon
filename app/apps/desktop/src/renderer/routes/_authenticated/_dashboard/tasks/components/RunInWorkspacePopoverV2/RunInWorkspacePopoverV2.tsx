@@ -95,7 +95,7 @@ export function RunInWorkspacePopoverV2({
 	);
 
 	const [hostId, setHostId] = useState<string | null>(
-		lastHostId ?? machineId ?? null,
+		(lastHostId === CLOUD_HOST_ID ? null : lastHostId) ?? machineId ?? null,
 	);
 
 	const isCloud = hostId === CLOUD_HOST_ID;
