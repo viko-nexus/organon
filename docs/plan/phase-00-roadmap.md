@@ -37,6 +37,8 @@ Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (M
 - [ ] 14 · [Owner review findings, 2026-12-01](phase-14-owner-review-2026-12-01.md) (items 1–5,
       UI fixes, in one build; items 6–10 next: provider switch, local handoff, sleeping webviews
       and agents).
+- [ ] 15 · [Self-learning memory, after Hermes Agent](phase-15-self-learning-memory.md) (proposed
+      2026-12-03, not decided; research done, three stages, owner to choose).
 
 ## Phase 0 · Repository (done 2026-11-17)
 
