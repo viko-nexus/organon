@@ -87,10 +87,6 @@ msgstr "(vous)"
 msgid "[prompt]"
 msgstr "[prompt]"
 
-#. placeholder {0}: chats.total
-msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
-msgstr "{0, plural, one {{done} discussion sur # déplacée} other {{done} discussions sur # déplacées}}"
-
 #. placeholder {0}: ports.length
 msgid "{0, plural, one {# active port: hide details} other {# active ports: hide details}}"
 msgstr "{0, plural, one {# port actif : masquer les détails} other {# ports actifs : masquer les détails}}"
@@ -123,10 +119,6 @@ msgstr "{0, plural, one {# fichier modifié} other {# fichiers modifiés}}"
 msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, one {# chat fermé} other {# chats fermés}}"
 
-#. placeholder {0}: chats?.failed ?? 0
-msgid "{0, plural, one {# chat could not move. Open it to try again.} other {# chats could not move. Open them to try again.}}"
-msgstr "{0, plural, one {# discussion n’a pas pu être déplacée. Ouvrez-la pour réessayer.} other {# discussions n’ont pas pu être déplacées. Ouvrez-les pour réessayer.}}"
-
 #. placeholder {0}: comments.length
 msgid "{0, plural, one {# comment} other {# comments}}"
 msgstr "{0, plural, one {# commentaire} other {# commentaires}}"
@@ -147,10 +139,6 @@ msgstr "{0, plural, one {# projet masqué} other {# projets masqués}}"
 msgid "{0, plural, one {# history item} other {# history items}}"
 msgstr "{0, plural, one {# élément d'historique} other {# éléments d'historique}}"
 
-#. placeholder {0}: chosenLabels.length
-msgid "{0, plural, one {# label} other {# labels}}"
-msgstr "{0, plural, one {# libellé} other {# libellés}}"
-
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# identifiant} other {# identifiants}}"
@@ -167,19 +155,14 @@ msgstr "{0, plural, one {# autre personne} other {# autres personnes}}"
 msgid "{0, plural, one {# pending} other {# pending}}"
 msgstr "{0, plural, one {# en attente} other {# en attente}}"
 
-#. placeholder {0}: chosenLeads.length
-#. placeholder {0}: chosenPeople.length
 #. placeholder {0}: grantee.memberCount
+#. placeholder {0}: item.team.memberIds.length
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# personne} other {# personnes}}"
 
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {# projet sélectionné.} other {# projets sélectionnés.}}"
-
-#. placeholder {0}: chosenProjects.length
-msgid "{0, plural, one {# project} other {# projects}}"
-msgstr "{0, plural, one {# projet} other {# projets}}"
 
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
@@ -297,10 +280,6 @@ msgstr "{0, plural, one {issue Linear} other {issues Linear}}"
 msgid "{0, plural, one {Move # selected workspace to a group} other {Move # selected workspaces to a group}}"
 msgstr "{0, plural, one {Déplacer # espace de travail sélectionné vers un groupe} other {Déplacer # espaces de travail sélectionnés vers un groupe}}"
 
-#. placeholder {0}: chats.total
-msgid "{0, plural, one {Moving its chat…} other {Moving its chats…}}"
-msgstr "{0, plural, one {Déplacement de sa discussion…} other {Déplacement de ses discussions…}}"
-
 #. placeholder {0}: cleanup.automations
 msgid "{0, plural, one {Paused # automation.} other {Paused # automations.}}"
 msgstr "{0, plural, one {# automatisation mise en pause.} other {# automatisations mises en pause.}}"
@@ -321,10 +300,6 @@ msgstr "{0, plural, one {# automatisation restaurée} other {# automatisations r
 #. placeholder {0}: tasks.length
 msgid "{0, plural, one {Run # Workspace} other {Run # Workspaces}}"
 msgstr "{0, plural, one {Exécuter # espace de travail} other {Exécuter # espaces de travail}}"
-
-#. placeholder {0}: move.chats.total - move.chats.ready
-msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
-msgstr "{0, plural, one {Cet espace de travail a été déplacé. Sa # discussion est restée ici.} other {Cet espace de travail a été déplacé. Ses # discussions sont restées ici.}}"
 
 #. placeholder {0}: mine.length
 msgid "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
@@ -410,10 +385,6 @@ msgstr "{0} est déjà utilisé pour des tâches dans cette organisation."
 msgid "{0} is not a repository the GitHub App is installed on"
 msgstr "{0} n’est pas un dépôt sur lequel la GitHub App est installée"
 
-#. placeholder {0}: selected.name
-msgid "{0} is not running."
-msgstr "{0} n’est pas démarré."
-
 #. placeholder {0}: displayName(name)
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} is set up on this machine, but not on your account"
@@ -443,11 +414,6 @@ msgstr "{0} vérifications sur {1} ont échoué"
 msgid "{0} of {1} checks running"
 msgstr "{0} vérifications sur {1} en cours"
 
-#. placeholder {0}: gb(resources.memoryUsedMb)
-#. placeholder {1}: gb(resources.memoryLimitMb)
-msgid "{0} of {1} GB"
-msgstr "{0} sur {1} Go"
-
 #. placeholder {0}: issues.length
 msgid "{0} of {totalCount}"
 msgstr "{0} sur {totalCount}"
@@ -468,14 +434,6 @@ msgstr "{0} par Go-heure"
 msgid "{0} projects"
 msgstr "{0} projets"
 
-#. placeholder {0}: selected.length
-msgid "{0} selected"
-msgstr "{0} sélectionnés"
-
-#. placeholder {0}: move.name
-msgid "{0} stays where it was. If an agent was working, it may have been stopped."
-msgstr "{0} reste là où il était. Si un agent travaillait, il a peut-être été arrêté."
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} uninstalled"
 msgstr "{0} désinstallé"
@@ -487,10 +445,6 @@ msgstr "{0} mis à jour"
 #. placeholder {0}: file.path
 msgid "{0} was deleted in this change."
 msgstr "{0} a été supprimé dans cette modification."
-
-#. placeholder {0}: port.port
-msgid "{0} was in use on this computer, so it moved to {localPort}."
-msgstr "{0} était déjà utilisé sur cet ordinateur, il a donc été déplacé vers {localPort}."
 
 #. placeholder {0}: workspace.hostName
 msgid "{0}: device offline"
@@ -526,12 +480,6 @@ msgstr "{actor} a ajouté le libellé {label}"
 msgid "{actor} added the task to {to}"
 msgstr "{actor} a ajouté la tâche à {to}"
 
-msgid "{actor} added the workspace to {project}"
-msgstr "{actor} a ajouté l’espace de travail à {project}"
-
-msgid "{actor} archived the workspace"
-msgstr "{actor} a archivé l’espace de travail"
-
 msgid "{actor} assigned the task to {to}"
 msgstr "{actor} a attribué la tâche à {to}"
 
@@ -547,38 +495,14 @@ msgstr "{actor} a retiré le statut"
 msgid "{actor} created the task"
 msgstr "{actor} a créé la tâche"
 
-msgid "{actor} created the workspace from environment {environment}"
-msgstr "{actor} a créé l’espace de travail à partir de l’environnement {environment}"
-
 msgid "{actor} edited the description"
 msgstr "{actor} a modifié la description"
-
-msgid "{actor} joined"
-msgstr "{actor} a rejoint"
-
-msgid "{actor} limited the workspace to people invited"
-msgstr "{actor} a limité l’espace de travail aux personnes invitées"
-
-msgid "{actor} linked {chip}"
-msgstr "{actor} a lié {chip}"
-
-msgid "{actor} linked {chip} · suggested by {suggestedBy}"
-msgstr "{actor} a lié {chip} · suggéré par {suggestedBy}"
 
 msgid "{actor} linked the workspace {workspace}"
 msgstr "{actor} a lié l’espace de travail {workspace}"
 
 msgid "{actor} moved the task from {from} to {to}"
 msgstr "{actor} a déplacé la tâche de {from} à {to}"
-
-msgid "{actor} opened {badge}"
-msgstr "{actor} a ouvert {badge}"
-
-msgid "{actor} published {chip}"
-msgstr "{actor} a publié {chip}"
-
-msgid "{actor} removed access for {target}"
-msgstr "{actor} a retiré l’accès de {target}"
 
 msgid "{actor} removed the assignee"
 msgstr "{actor} a retiré la personne assignée"
@@ -601,30 +525,14 @@ msgstr "{actor} a retiré la tâche de {from}"
 msgid "{actor} renamed the task to {title}"
 msgstr "{actor} a renommé la tâche en {title}"
 
-#. placeholder {0}: entry.to
-msgid "{actor} renamed the workspace to <0>{0}</0>"
-msgstr "{actor} a renommé l’espace de travail en <0>{0}</0>"
-
 msgid "{actor} set the priority to {to}"
 msgstr "{actor} a défini la priorité sur {to}"
 
 msgid "{actor} set the status to {to}"
 msgstr "{actor} a défini le statut sur {to}"
 
-msgid "{actor} shared the workspace with {target}"
-msgstr "{actor} a partagé l’espace de travail avec {target}"
-
-msgid "{actor} shared the workspace with the organization"
-msgstr "{actor} a partagé l’espace de travail avec l’organisation"
-
-msgid "{actor} unarchived the workspace"
-msgstr "{actor} a désarchivé l’espace de travail"
-
 msgid "{actor} unassigned {from}"
 msgstr "{actor} a retiré l’attribution de {from}"
-
-msgid "{actor} unlinked {chip}"
-msgstr "{actor} a délié {chip}"
 
 msgid "{actor} unlinked the workspace {workspace}"
 msgstr "{actor} a délié l’espace de travail {workspace}"
@@ -675,9 +583,6 @@ msgstr "{cookieCount} cookies · oublier ce site"
 msgid "{count, plural, one {# automation} other {# automations}}"
 msgstr "{count, plural, one {# automatisation} other {# automatisations}}"
 
-msgid "{count, plural, one {# chat stayed in the old workspace.} other {# chats stayed in the old workspace.}}"
-msgstr "{count, plural, one {# discussion est restée dans l'ancien espace de travail.} other {# discussions sont restées dans l'ancien espace de travail.}}"
-
 msgid "{count, plural, one {# comment, new replies} other {# comments, new replies}}"
 msgstr "{count, plural, one {# commentaire, nouvelles réponses} other {# commentaires, nouvelles réponses}}"
 
@@ -692,12 +597,6 @@ msgstr "{count, plural, one {# nouveau message} other {# nouveaux messages}}"
 
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# recherche} other {# recherches}}"
-
-msgid "{count, plural, one {# terminal stayed in the old workspace.} other {# terminals stayed in the old workspace.}}"
-msgstr "{count, plural, one {# terminal est resté dans l'ancien espace de travail.} other {# terminaux sont restés dans l'ancien espace de travail.}}"
-
-msgid "{count, plural, one {# terminal stopped and could not start again.} other {# terminals stopped and could not start again.}}"
-msgstr "{count, plural, one {# terminal s'est arrêté et n'a pas pu redémarrer.} other {# terminaux se sont arrêtés et n'ont pas pu redémarrer.}}"
 
 msgid "{count, plural, one {# worktree in this repository has no workspace. It will be imported as a workspace.} other {# worktrees in this repository have no workspace. They will be imported as workspaces.}}"
 msgstr "{count, plural, one {# worktree de ce dépôt n'a pas d'espace de travail. Il sera importé en tant qu'espace de travail.} other {# worktrees de ce dépôt n'ont pas d'espace de travail. Ils seront importés en tant qu'espaces de travail.}}"
@@ -779,9 +678,6 @@ msgstr "{count} hôtes exécutent un service d'hôte plus ancien que cette appli
 
 msgid "{count} selected"
 msgstr "{count} sélectionnée(s)"
-
-msgid "{count} variables can't be saved. See the highlighted rows"
-msgstr "{count} variables ne peuvent pas être enregistrées. Voir les lignes en surbrillance"
 
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} de crédit sera déduit de vos prochaines factures."
@@ -904,16 +800,10 @@ msgstr "{lines, plural, one {# ligne} other {# lignes}}"
 msgid "{localHostName} (this device)"
 msgstr "{localHostName} (cet appareil)"
 
-msgid "{machineSize} (not on your plan)"
-msgstr "{machineSize} (hors de votre forfait)"
-
 #. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
 #. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
 msgid "{matchCount, plural, one {{0}} other {{1}}}"
 msgstr "{matchCount, plural, one {{0}} other {{1}}}"
-
-msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
-msgstr "{messageCount, plural, one {Copie de la conversation (# message)} many {Copie de la conversation (# messages)} other {Copie de la conversation (# messages)}}"
 
 msgid "{minimumContrast}:1 contrast"
 msgstr "contraste {minimumContrast}:1"
@@ -975,12 +865,6 @@ msgstr "{name} n'est pas ajouté"
 
 msgid "{name} is running again"
 msgstr "{name} fonctionne de nouveau"
-
-msgid "{name} is unchanged. If an agent was working, it may have been stopped."
-msgstr "{name} n'a pas changé. Si un agent travaillait, il a peut-être été arrêté."
-
-msgid "{name} is unchanged. If an agent was working, it was stopped."
-msgstr "{name} n'a pas changé. Si un agent travaillait, il a été arrêté."
 
 msgid "{name} plugin"
 msgstr "Plugin {name}"
@@ -1159,9 +1043,6 @@ msgstr "{updatedLabel} restauré aux valeurs par défaut"
 msgid "{uploading, plural, one {Uploading # file…} other {Uploading # files…}}"
 msgstr "{uploading, plural, one {Envoi de # fichier…} other {Envoi de # fichiers…}}"
 
-msgid "{used} of {limit} environments"
-msgstr "{used} environnements sur {limit}"
-
 msgid "{used} of {size} tokens"
 msgstr "{used} sur {size} tokens"
 
@@ -1192,9 +1073,6 @@ msgstr "{user} a quitté le canal."
 msgid "{user} rejoined."
 msgstr "{user} a de nouveau rejoint le canal."
 
-msgid "{vcpuCount} vCPU · {memory} GB"
-msgstr "{vcpuCount} vCPU · {memory} Go"
-
 msgid "{windowLabel} limit {percent} used"
 msgstr "Limite {windowLabel} : {percent} utilisés"
 
@@ -1207,9 +1085,6 @@ msgstr "{workspaceName} : échec du nettoyage"
 #. placeholder {0}: connection.login
 msgid "@{0} · cloud workspaces commit, push and open pull requests as you"
 msgstr "@{0} · les espaces de travail cloud commitent, poussent et ouvrent des pull requests en votre nom"
-
-msgid "@{accountLogin}"
-msgstr "@{accountLogin}"
 
 msgid "* if billed at full API rate"
 msgstr "* si facturé au tarif API plein"
@@ -1256,9 +1131,6 @@ msgstr "↻ réessayer"
 msgid "⇧ click"
 msgstr "⇧ clic"
 
-msgid "+{hiddenCount}"
-msgstr "+{hiddenCount}"
-
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "<0>{primaryFont}</0> n'est pas installée sur ce système. Repli sur la police disponible suivante."
 
@@ -1273,9 +1145,6 @@ msgstr "Les <0>Nerd Fonts</0> sont recommandées."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} s"
 
 msgid "~/agent $"
 msgstr "~/agent $"
@@ -1309,10 +1178,6 @@ msgstr "1 mois"
 
 msgid "1 year"
 msgstr "1 an"
-
-msgctxt "machine size"
-msgid "2X-Large"
-msgstr "2X-Grande"
 
 msgid "3 months"
 msgstr "3 mois"
@@ -1366,9 +1231,6 @@ msgstr "Une suppression est déjà en cours pour {workspaceName}."
 msgid "A file named '{firstName}' already exists in {where}. Do you want to replace it?"
 msgstr "Un fichier nommé « {firstName} » existe déjà dans {where}. Voulez-vous le remplacer ?"
 
-msgid "A friend or colleague"
-msgstr "Un ami ou un collègue"
-
 msgid "A gateway is signed in with an API key."
 msgstr "Une passerelle est connectée avec une clé API."
 
@@ -1383,9 +1245,6 @@ msgstr "Une nouvelle version de Organon est requise pour continuer. Veuillez met
 
 msgid "A new workspace off this branch, with the conversation handed to a fresh agent"
 msgstr "Un nouvel espace de travail issu de cette branche, la conversation étant transmise à un nouvel agent"
-
-msgid "A newsletter or blog"
-msgstr "Une newsletter ou un blog"
 
 msgid "A port is a number from 1 to 65535."
 msgstr "Un port est un nombre de 1 à 65535."
@@ -1410,9 +1269,6 @@ msgstr "Une routine a besoin d'une planification ou de quelque chose à surveill
 
 msgid "A run for this automation is already in progress."
 msgstr "Une exécution de cette automatisation est déjà en cours."
-
-msgid "A running box restarts. Files and uncommitted changes are kept. The project's start services and agent sessions start again; anything else running in a terminal stops."
-msgstr "Une machine en cours d’exécution redémarre. Les fichiers et les modifications non validées sont conservés. Les services de démarrage du projet et les sessions d’agent repartent ; tout le reste en cours dans un terminal s’arrête."
 
 #. placeholder {0}: AGENT_LABELS[agent]
 msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
@@ -1535,12 +1391,6 @@ msgstr "Ajouter {localizedName} ?"
 msgid "Add {name}"
 msgstr "Ajouter {name}"
 
-msgid "Add {repositoryName} as a project on {computer} first"
-msgstr "Ajoutez d’abord {repositoryName} comme projet sur {computer}"
-
-msgid "Add {repositoryName} as a project on this device first"
-msgstr "Ajoutez d'abord {repositoryName} comme projet sur cet appareil"
-
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "Ajouter #{prNumber} à la file de fusion ?"
 
@@ -1571,9 +1421,6 @@ msgstr "Ajoutez un bref résumé…"
 msgid "Add account"
 msgstr "Ajouter un compte"
 
-msgid "Add address or domain…"
-msgstr "Ajouter une adresse ou un domaine…"
-
 msgid "Add agent"
 msgstr "Ajouter l'agent"
 
@@ -1591,9 +1438,6 @@ msgstr "Ajouter un compte e-mail"
 
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "Ajoutez un environnement dans les Paramètres avant de créer un espace de travail cloud"
-
-msgid "Add Another"
-msgstr "Ajouter une autre"
 
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "Connectez un autre compte, ou déconnectez-en un que vous n'utilisez plus."
@@ -1615,9 +1459,6 @@ msgstr "Ajouter une description"
 
 msgid "Add description..."
 msgstr "Ajouter une description..."
-
-msgid "Add Environment Variable"
-msgstr "Ajouter une variable d’environnement"
 
 msgid "Add extension"
 msgstr "Ajouter l'extension"
@@ -1652,9 +1493,6 @@ msgstr "Ajouter d’autres personnes…"
 
 msgid "Add one from the menu in the sidebar to get started."
 msgstr "Ajoutez-en un depuis le menu de la barre latérale pour commencer."
-
-msgid "Add one or more environment variables. You can also drag and drop a .env file."
-msgstr "Ajoutez une ou plusieurs variables d’environnement. Vous pouvez aussi glisser-déposer un fichier .env."
 
 msgid "Add people"
 msgstr "Ajouter des personnes"
@@ -1725,9 +1563,6 @@ msgstr "Ajouter les dépôts de {folderName} ?"
 msgid "Add them"
 msgstr "Les ajouter"
 
-msgid "Add this label"
-msgstr "Ajouter ce libellé"
-
 msgid "Add to channel"
 msgstr "Ajouter à un canal"
 
@@ -1745,9 +1580,6 @@ msgstr "Ajouter à un projet"
 
 msgid "Add to queue"
 msgstr "Mettre en file"
-
-msgid "Add to sidebar"
-msgstr "Ajouter à la barre latérale"
 
 msgid "Add to workspace"
 msgstr "Ajouter à un espace de travail"
@@ -1770,17 +1602,8 @@ msgstr "{added} ajouté"
 msgid "Added {added} files to {where}"
 msgstr "{added} fichiers ajoutés à {where}"
 
-msgid "Added {addedOn}"
-msgstr "Ajoutée le {addedOn}"
-
 msgid "Added {bought} GB-hours."
 msgstr "{bought} Go-heures ajoutées."
-
-msgid "Added {count} environment variables"
-msgstr "{count} variables d’environnement ajoutées"
-
-msgid "Added {key}"
-msgstr "{key} ajoutée"
 
 msgid "Added 1 file to {where}"
 msgstr "1 fichier ajouté à {where}"
@@ -1854,23 +1677,11 @@ msgstr "Agent"
 msgid "Agent commands"
 msgstr "Commandes des agents"
 
-msgid "Agent credentials changed"
-msgstr "Les identifiants de l'agent ont changé"
-
-msgid "Agent finished"
-msgstr "Agent terminé"
-
-msgid "Agent is working"
-msgstr "L’agent travaille"
-
 msgid "Agent not found"
 msgstr "Agent introuvable"
 
 msgid "Agent position"
 msgstr "Position de l'agent"
-
-msgid "Agent run failed"
-msgstr "L’exécution de l’agent a échoué"
 
 msgid "agent settings"
 msgstr "paramètres de l'agent"
@@ -1885,14 +1696,8 @@ msgstr "Agents"
 msgid "Agents cannot reach {0}'s tools"
 msgstr "Les agents ne peuvent pas accéder aux outils de {0}"
 
-msgid "Agents in your cloud workspaces can then use <0>--host</0> to run commands on this host. The host must be reachable through the relay."
-msgstr "Les agents de vos espaces de travail cloud pourront alors utiliser <0>--host</0> pour lancer des commandes sur cet hôte. L'hôte doit être joignable via le relais."
-
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "Agents exécutés sur {providerLabel}, choisis avec la flèche à côté de {providerLabel} dans la barre de l'espace de travail. Choisissez où un agent s'exécute sur sa propre page."
-
-msgid "AI assistants"
-msgstr "Assistants IA"
 
 #. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
 msgid "aliases: {0}"
@@ -1903,10 +1708,6 @@ msgstr "Active"
 
 msgid "All"
 msgstr "Toutes"
-
-msgctxt "log scope"
-msgid "All"
-msgstr "Tous"
 
 #. placeholder {0}: history.projects.length
 msgid "All {0} →"
@@ -2043,9 +1844,6 @@ msgstr "Autoriser pour la session"
 msgid "Allow microphone access to use dictation"
 msgstr "Autorisez l'accès au microphone pour utiliser la dictée"
 
-msgid "Allow my cloud workspaces to reach this host"
-msgstr "Autoriser mes espaces de travail cloud à accéder à cet hôte"
-
 msgid "Allow remote access to this device via relay"
 msgstr "Autoriser l'accès distant à cet appareil via le relais"
 
@@ -2109,12 +1907,6 @@ msgstr "Toujours actif"
 msgid "Always show images"
 msgstr "Toujours afficher les images"
 
-msgid "An agent here is still working. Try again to stop it and move."
-msgstr "Un agent travaille encore ici. Réessayez pour l'arrêter et déplacer."
-
-msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
-msgstr "Un agent configure cet environnement dans un espace de travail cloud (environ 20 minutes ou plus) : il installe les dépendances, écrit la configuration et demande les secrets nécessaires. Vous pouvez l’interrompre à tout moment ou reprendre la main dans l’espace de travail pour terminer vous-même."
-
 msgid "An agent, run by the providers you pick below"
 msgstr "Un agent, exécuté par les fournisseurs choisis ci-dessous"
 
@@ -2154,9 +1946,6 @@ msgstr "Annuelle le {date} à {time}"
 msgid "Another {name} account"
 msgstr "Un autre compte {name}"
 
-msgid "Another AI assistant"
-msgstr "Un autre assistant IA"
-
 msgid "another device"
 msgstr "un autre appareil"
 
@@ -2181,63 +1970,14 @@ msgstr "Anthropic a rejeté ce jeton."
 msgid "any account"
 msgstr "n'importe quel compte"
 
-msgid "Any channel"
-msgstr "Tout canal"
-
-msgid "Any conclusion"
-msgstr "Toute conclusion"
-
-msgid "Any data source"
-msgstr "Toute source de données"
-
-msgid "Any issue event"
-msgstr "Tout événement d'issue"
-
-msgid "any label"
-msgstr "tout libellé"
-
-msgid "Any label"
-msgstr "Tout libellé"
-
-msgid "Any message"
-msgstr "Tout message"
-
-msgid "Any name"
-msgstr "Tout nom"
-
-msgid "Any page"
-msgstr "Toute page"
-
-msgid "Any project"
-msgstr "Tout projet"
-
-msgid "any recipient"
-msgstr "tout destinataire"
-
-msgid "Any review"
-msgstr "Toute revue"
-
 msgid "Any reviewer"
 msgstr "N'importe quel relecteur"
 
 msgid "any sender"
 msgstr "tout expéditeur"
 
-msgid "Any status"
-msgstr "Tout statut"
-
-msgid "Any team"
-msgstr "Toute équipe"
-
-msgid "Any thread event"
-msgstr "Tout événement de fil"
-
 msgid "Anyone"
 msgstr "N'importe qui"
-
-#. placeholder {0}: share.organizationName
-msgid "Anyone in {0} who isn't listed here loses access, including anyone who has it open now."
-msgstr "Toute personne de {0} qui ne figure pas ici perd l’accès, y compris celles qui l’ont ouvert en ce moment."
 
 msgid "Anyone in {organizationName}"
 msgstr "Toute personne de {organizationName}"
@@ -2250,12 +1990,6 @@ msgstr "Toute personne disposant du lien"
 
 msgid "Anyone with the link can view it, including people outside {organizationName} and people who aren't signed in."
 msgstr "Toute personne disposant du lien peut la consulter, y compris les personnes extérieures à {organizationName} et celles qui ne sont pas connectées."
-
-msgid "anything"
-msgstr "n'importe quoi"
-
-msgid "Anything running in a cloud workspace you created can then create workspaces, start agents, and run commands on this host, including an agent following instructions it found in a web page or a repository. Turn this on only if you need it."
-msgstr "Tout ce qui s'exécute dans un espace de travail cloud que vous avez créé pourra alors créer des espaces de travail, démarrer des agents et lancer des commandes sur cet hôte, y compris un agent qui suit des instructions trouvées dans une page web ou un dépôt. N'activez cette option que si vous en avez besoin."
 
 msgid "Anywhere"
 msgstr "Partout"
@@ -2281,10 +2015,6 @@ msgstr "Clés API"
 msgid "API Keys"
 msgstr "Clés API"
 
-msgctxt "log scope"
-msgid "App"
-msgstr "App"
-
 msgid "app {appVersion}"
 msgstr "app {appVersion}"
 
@@ -2296,9 +2026,6 @@ msgstr "Langue d'affichage de l'application. Auto suit la langue de votre systè
 
 msgid "App password"
 msgstr "Mot de passe d'application"
-
-msgid "App path"
-msgstr "Chemin de l’app"
 
 msgid "Appearance"
 msgstr "Apparence"
@@ -2380,23 +2107,12 @@ msgstr "Archiver l'environnement"
 msgid "Archive this automation before you delete it."
 msgstr "Archivez cette automatisation avant de la supprimer."
 
-msgid "Archive workspace"
-msgstr "Archiver l'espace de travail"
-
 msgid "Archived"
 msgstr "Archivés"
-
-#. placeholder {0}: formatCompactRelativeTime(archivedAt, now)
-msgid "Archived · {0}"
-msgstr "Archivé · {0}"
 
 #. placeholder {0}: only.name
 msgid "Archived \"{0}\""
 msgstr "« {0} » archivée"
-
-#. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
-msgid "Archived {0}"
-msgstr "Archivé {0}"
 
 msgid "Archived shown"
 msgstr "Archivés affichés"
@@ -2467,9 +2183,6 @@ msgstr "Demande seulement si c'est risqué"
 msgid "Assign to…"
 msgstr "Assigner à…"
 
-msgid "Assigned"
-msgstr "Assignée"
-
 msgid "Assigned to me"
 msgstr "Assignées à moi"
 
@@ -2487,9 +2200,6 @@ msgstr "Joindre des fichiers"
 
 msgid "Attach image"
 msgstr "Joindre une image"
-
-msgid "Attach to chat"
-msgstr "Joindre au chat"
 
 msgid "Attached"
 msgstr "Attachée"
@@ -2637,10 +2347,6 @@ msgstr "Absent"
 msgid "Back"
 msgstr "Retour"
 
-msgctxt "Android back button"
-msgid "Back"
-msgstr "Retour"
-
 msgid "Back to automations"
 msgstr "Retour aux automatisations"
 
@@ -2682,9 +2388,6 @@ msgstr "Répertoire de base des nouveaux espaces de travail worktree sur cet hô
 
 msgid "Base directory for new worktrees on {selectedHostName}."
 msgstr "Répertoire de base des nouveaux worktrees sur {selectedHostName}."
-
-msgid "Base image · no checkpoint yet"
-msgstr "Image de base · aucun point de contrôle"
 
 msgid "Base URL"
 msgstr "URL de base"
@@ -2756,9 +2459,6 @@ msgstr "Citation"
 msgid "Blue"
 msgstr "Bleu"
 
-msgid "Blue/Yellow (Tritanopia)"
-msgstr "Bleu/jaune (tritanopie)"
-
 msgid "Board"
 msgstr "Kanban"
 
@@ -2767,16 +2467,6 @@ msgstr "Vue kanban"
 
 msgid "Bold"
 msgstr "Gras"
-
-msgid "Bold Text"
-msgstr "Texte en gras"
-
-msgid "Boot"
-msgstr "Démarrer"
-
-#. placeholder {0}: selected.name
-msgid "Booting {0}…"
-msgstr "Démarrage de {0}…"
 
 msgid "Bought GB-hours left: {prepaid}"
 msgstr "Go-heures achetées restantes : {prepaid}"
@@ -2987,9 +2677,6 @@ msgstr "Annuler les modifications"
 msgid "Cancel invite"
 msgstr "Annuler l’invitation"
 
-msgid "Cancel move"
-msgstr "Annuler le déplacement"
-
 msgid "Cancel plan"
 msgstr "Annuler le forfait"
 
@@ -3067,14 +2754,8 @@ msgstr "Changer l'assigné"
 msgid "Change avatar"
 msgstr "Changer d'avatar"
 
-msgid "Change icon"
-msgstr "Changer l’icône"
-
 msgid "Change location"
 msgstr "Changer l'emplacement"
-
-msgid "Change machine size"
-msgstr "Changer la taille de la machine"
 
 msgid "Change model"
 msgstr "Changer de modèle"
@@ -3120,9 +2801,6 @@ msgstr "Changer le statut (actuel : {0})"
 msgid "Change to {0}"
 msgstr "Changer en {0}"
 
-msgid "Change to {pendingName}"
-msgstr "Passer à {pendingName}"
-
 msgid "Change to Annual"
 msgstr "Passer à l'annuel"
 
@@ -3138,9 +2816,6 @@ msgstr "Modifier vos paramètres de confidentialité"
 msgid "Changes"
 msgstr "Modifications"
 
-msgid "Changes load when the workspace wakes up"
-msgstr "Les modifications se chargent au réveil de l’espace de travail"
-
 msgid "Changes open target"
 msgstr "Cible d'ouverture des changements"
 
@@ -3150,17 +2825,11 @@ msgstr "Modifications demandées"
 msgid "Changes saved"
 msgstr "Modifications enregistrées"
 
-msgid "Changing to {label}…"
-msgstr "Passage à {label}…"
-
 msgid "Changing..."
 msgstr "Changement..."
 
 msgid "Channel"
 msgstr "Canal"
-
-msgid "Channel created"
-msgstr "Canal créé"
 
 msgid "Channel details"
 msgstr "Détails du canal"
@@ -3280,18 +2949,8 @@ msgstr "Liste de cases à cocher"
 msgid "Checkout: {label}"
 msgstr "Checkout : {label}"
 
-#. placeholder {0}: formatRelativeTime(new Date(row.updatedAt), now)
-msgid "Checkpoint saved {0}"
-msgstr "Point de contrôle enregistré {0}"
-
-msgid "Checkpoint saved to {name}"
-msgstr "Point de contrôle enregistré dans {name}"
-
 msgid "Checks"
 msgstr "Vérifications"
-
-msgid "Checks completed"
-msgstr "Vérifications terminées"
 
 msgid "Checks failed"
 msgstr "Vérifications en échec"
@@ -3307,9 +2966,6 @@ msgstr "Vérifications indisponibles"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "Choisir un compte {pluginLabel}"
-
-msgid "Choose a device"
-msgstr "Choisir un appareil"
 
 msgid "Choose a folder"
 msgstr "Choisir un dossier"
@@ -3344,17 +3000,11 @@ msgstr "Choisissez comment la vue des changements s'ouvre depuis la barre supér
 msgid "Choose MCP servers for this message"
 msgstr "Choisir des serveurs MCP pour ce message"
 
-msgid "Choose one"
-msgstr "Choisir"
-
 msgid "Choose photo"
 msgstr "Choisir une photo"
 
 msgid "Choose the model"
 msgstr "Choisir le modèle"
-
-msgid "Choose the primary repository"
-msgstr "Choisir le dépôt principal"
 
 msgid "Choose what to clear from the in-app browser."
 msgstr "Choisissez ce qu'il faut effacer du navigateur intégré."
@@ -3389,15 +3039,8 @@ msgstr "Vidage…"
 msgid "Clear"
 msgstr "Transparent"
 
-msgctxt "Liquid Glass style"
-msgid "Clear"
-msgstr "Transparent"
-
 msgid "Clear all"
 msgstr "Tout effacer"
-
-msgid "Clear answer"
-msgstr "Effacer la réponse"
 
 msgid "Clear browsing data"
 msgstr "Effacer les données de navigation"
@@ -3470,9 +3113,6 @@ msgstr "clic"
 
 msgid "Click the “↑ update” pill to see the pre-update confirm"
 msgstr "Cliquez sur le bouton « ↑ update » pour afficher la confirmation avant mise à jour"
-
-msgid "Click to copy"
-msgstr "Cliquer pour copier"
 
 msgid "Click to copy the session ID (resume with `claude --resume <id>`)."
 msgstr "Cliquez pour copier l'ID de session (reprenez avec `claude --resume <id>`)."
@@ -3567,9 +3207,6 @@ msgstr "Fermer le fichier"
 msgid "Close find bar"
 msgstr "Fermer la barre de recherche"
 
-msgid "Close logs"
-msgstr "Fermer les journaux"
-
 msgid "Close or delete the current workspace"
 msgstr "Fermer ou supprimer l'espace de travail actuel"
 
@@ -3659,18 +3296,8 @@ msgstr "Fermer cet onglet mettra fin au processus en cours."
 msgid "Closing this terminal will end the running process."
 msgstr "Fermer ce terminal mettra fin au processus en cours."
 
-msgctxt "port location"
-msgid "cloud"
-msgstr "cloud"
-
 msgid "Cloud"
 msgstr "Cloud"
-
-msgid "Cloud environment setup"
-msgstr "Configuration de l'environnement cloud"
-
-msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
-msgstr "Les environnements cloud récupèrent vos dépôts depuis GitHub. Connectez d'abord ces éléments ; vous ne le faites qu'une fois."
 
 msgid "Cloud GB-hours per seat each month"
 msgstr "GB-heures cloud par siège et par mois"
@@ -3678,39 +3305,12 @@ msgstr "GB-heures cloud par siège et par mois"
 msgid "Cloud usage"
 msgstr "Utilisation du cloud"
 
-msgid "Cloud workspace"
-msgstr "Espace de travail cloud"
-
-msgid "Cloud workspace: asleep"
-msgstr "Espace de travail cloud : en veille"
-
-msgid "Cloud workspace: connecting"
-msgstr "Espace de travail cloud : connexion en cours"
-
-msgid "Cloud workspace: out of memory"
-msgstr "Espace de travail cloud : mémoire saturée"
-
-msgid "Cloud workspace: under heavy load"
-msgstr "Espace de travail cloud : forte charge"
-
-msgid "Cloud workspaces"
-msgstr "Espaces de travail cloud"
-
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
 msgstr "Les espaces de travail cloud ne sont pas activés pour {account}. Ils sont inclus dans les forfaits Team et Ultra : passez à un forfait supérieur dans Paramètres, Facturation."
 
-msgid "Cloud workspaces commit, push and open pull requests as you"
-msgstr "Les espaces de travail cloud commitent, poussent et ouvrent des pull requests en votre nom"
-
-msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
-msgstr "Les espaces de travail cloud ignorent cette variable. Les agents se connectent plutôt dans Paramètres › Agents."
-
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "Les espaces de travail cloud nécessitent le forfait Team ou Ultra. Passez à un forfait supérieur dans Paramètres, Facturation pour en démarrer un."
-
-msgid "Cloud workspaces open on it, and its Organon config runs setup. The others are checked out beside it."
-msgstr "Les espaces de travail cloud s'ouvrent sur ce dépôt, et sa configuration Organon lance la mise en place. Les autres sont récupérés à côté."
 
 msgid "Cloud workspaces will stop running {agentLabel} with it."
 msgstr "Les espaces de travail cloud cesseront d'exécuter {agentLabel} avec."
@@ -3761,9 +3361,6 @@ msgstr "Collecte…"
 msgid "Color"
 msgstr "Couleur"
 
-msgid "Color Filter"
-msgstr "Filtre de couleur"
-
 msgid "Combine all commits"
 msgstr "Combiner tous les commits"
 
@@ -3791,29 +3388,17 @@ msgstr "Commandes"
 msgid "Commands only"
 msgstr "Commandes seulement"
 
-msgid "Commands run for workspace setup, teardown, and the Run button."
-msgstr "Commandes exécutées pour la configuration et le nettoyage de l'espace de travail, ainsi que pour le bouton Exécuter."
-
 msgid "Comment"
 msgstr "Commenter"
 
 msgid "Comment actions"
 msgstr "Actions du commentaire"
 
-msgid "Comment added"
-msgstr "Commentaire ajouté"
-
-msgid "Comment mentions user"
-msgstr "Un commentaire mentionne un utilisateur"
-
 msgid "Comment not found"
 msgstr "Commentaire introuvable"
 
 msgid "Comment on this page"
 msgstr "Commenter cette page"
-
-msgid "Commented"
-msgstr "Commentée"
 
 msgid "Commenting as your GitHub account"
 msgstr "Vous commentez avec votre compte GitHub"
@@ -3868,9 +3453,6 @@ msgstr "config.json doit être un objet JSON"
 msgid "Configure"
 msgstr "Configurer"
 
-msgid "Configure access"
-msgstr "Configurer l'accès"
-
 msgid "Configure agents…"
 msgstr "Configurer les agents…"
 
@@ -3879,9 +3461,6 @@ msgstr "Configurez les commandes, la disponibilité et le comportement de lancem
 
 msgid "Configure general app preferences"
 msgstr "Configurez les préférences générales de l'application"
-
-msgid "Configure GitHub App…"
-msgstr "Configurer la GitHub App…"
 
 msgid "Configure terminal behavior and reusable terminal scripts"
 msgstr "Configurez le comportement du terminal et les scripts de terminal réutilisables"
@@ -3942,9 +3521,6 @@ msgstr "Connectez GitHub dans les Paramètres pour agir sur les pull requests en
 msgid "Connect GitHub to see review comments as yourself."
 msgstr "Connectez GitHub pour voir les commentaires de revue en votre nom."
 
-msgid "Connect GitHub…"
-msgstr "Connecter GitHub…"
-
 msgid "Connect Linear"
 msgstr "Connecter Linear"
 
@@ -3982,9 +3558,6 @@ msgstr "Comptes connectés"
 msgid "Connected to {connectedOrgName}"
 msgstr "Connecté à {connectedOrgName}"
 
-msgid "Connected to GitHub as {accountLogin}"
-msgstr "Connecté à GitHub en tant que {accountLogin}"
-
 msgid "Connected via subscription"
 msgstr "Connecté via un abonnement"
 
@@ -4002,9 +3575,6 @@ msgstr "La connexion GitHub n'est pas configurée sur ce serveur"
 
 msgid "Connecting lets your agents read and act in {name} on your behalf. Review what you are granting before you continue."
 msgstr "La connexion permet à vos agents de lire et d'agir dans {name} en votre nom. Vérifiez ce que vous accordez avant de continuer."
-
-msgid "Connecting to {deviceName}…"
-msgstr "Connexion à {deviceName}…"
 
 msgid "Connecting to the desktop…"
 msgstr "Connexion au bureau…"
@@ -4054,9 +3624,6 @@ msgstr "Le conteneur {name} s’est arrêté (code {detail})"
 
 msgid "Containers"
 msgstr "Conteneurs"
-
-msgid "Contains this text..."
-msgstr "Contient ce texte..."
 
 msgid "Context per step"
 msgstr "Contexte par étape"
@@ -4237,9 +3804,6 @@ msgstr "Copier localhost:{0}"
 msgid "Copy log"
 msgstr "Copier le journal"
 
-msgid "Copy logs"
-msgstr "Copier les journaux"
-
 msgid "Copy Markdown"
 msgstr "Copier le Markdown"
 
@@ -4303,9 +3867,6 @@ msgstr "Copiez votre historique de navigation et vos identifiants depuis un autr
 msgid "Copy your key now. You won't be able to see it again."
 msgstr "Copiez votre clé maintenant. Vous ne pourrez plus la voir ensuite."
 
-msgid "Copying the conversation"
-msgstr "Copie de la conversation"
-
 msgid "Cost"
 msgstr "Coût"
 
@@ -4344,12 +3905,6 @@ msgstr "Impossible de connecter {plugin}. Réessayez."
 
 msgid "Could not copy the link"
 msgstr "Impossible de copier le lien"
-
-msgid "Could not create cloud workspace"
-msgstr "Impossible de créer l'espace de travail cloud"
-
-msgid "Could not create environment"
-msgstr "Impossible de créer l’environnement"
 
 msgid "Could not create project"
 msgstr "Impossible de créer le projet"
@@ -4393,12 +3948,6 @@ msgstr "Impossible de lister le répertoire"
 msgid "Could not load"
 msgstr "Chargement impossible"
 
-msgid "Could not load environments"
-msgstr "Impossible de charger les environnements"
-
-msgid "Could not load environments."
-msgstr "Impossible de charger les environnements."
-
 msgid "Could not load image"
 msgstr "Impossible de charger l'image"
 
@@ -4428,12 +3977,6 @@ msgstr "Impossible d'ouvrir le dossier du projet : {reason}"
 #. placeholder {2}: params?.remote
 msgid "Could not reach {0} to look for branch \"{1}\". Check your connection and access to {2}, then try again."
 msgstr "Impossible de joindre {0} pour chercher la branche « {1} ». Vérifiez votre connexion et votre accès à {2}, puis réessayez."
-
-msgid "Could not reach {deviceName}."
-msgstr "Impossible de joindre {deviceName}."
-
-msgid "Could not reach a mobile simulator."
-msgstr "Impossible de joindre un simulateur mobile."
 
 msgid "Could not reach the desktop."
 msgstr "Impossible de joindre le bureau."
@@ -4553,14 +4096,8 @@ msgstr "Impossible de les ajouter au canal"
 msgid "Couldn't add this repo"
 msgstr "Impossible d'ajouter ce dépôt"
 
-msgid "Couldn't ask the workspace for a description"
-msgstr "Impossible de demander une description à l’espace de travail"
-
 msgid "Couldn't attach files"
 msgstr "Impossible de joindre les fichiers"
-
-msgid "Couldn't attach the screenshot"
-msgstr "Impossible de joindre la capture d'écran"
 
 msgid "Couldn't branch into a new worktree"
 msgstr "Impossible de dupliquer dans un nouveau worktree"
@@ -4568,18 +4105,8 @@ msgstr "Impossible de dupliquer dans un nouveau worktree"
 msgid "Couldn't branch the conversation"
 msgstr "Impossible de dupliquer la conversation"
 
-msgid "Couldn't cancel the move"
-msgstr "Impossible d’annuler le déplacement"
-
-#. placeholder {0}: errorMessage(error)
-msgid "Couldn't change the machine size: {0}"
-msgstr "Impossible de changer la taille de la machine : {0}"
-
 msgid "Couldn't change the routine"
 msgstr "Impossible de modifier la routine"
-
-msgid "Couldn't check the move"
-msgstr "Impossible de vérifier le déplacement"
 
 msgid "Couldn't check what removing this member affects"
 msgstr "Impossible de vérifier ce que le retrait de ce membre affecte"
@@ -4605,9 +4132,6 @@ msgstr "Impossible de copier le chemin"
 msgid "Couldn't copy the image"
 msgstr "Impossible de copier l’image"
 
-msgid "Couldn't copy the screenshot"
-msgstr "Impossible de copier la capture d’écran"
-
 msgid "Couldn't create stack"
 msgstr "Impossible de créer la pile"
 
@@ -4629,17 +4153,8 @@ msgstr "Impossible d'abandonner les modifications non indexées"
 msgid "Couldn't edit the message"
 msgstr "Impossible de modifier le message"
 
-msgid "Couldn't end the move"
-msgstr "Impossible de terminer le déplacement"
-
-msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
-msgstr "Impossible de savoir où en est le déplacement de cette discussion. Si elle n’a pas été déplacée, elle est toujours dans l’espace de travail d’origine."
-
 msgid "Couldn’t finish deleting workspaces"
 msgstr "Impossible de terminer la suppression des espaces de travail"
-
-msgid "Couldn't forward port {portNumber}"
-msgstr "Impossible de rediriger le port {portNumber}"
 
 msgid "Couldn't hand this to an agent"
 msgstr "Impossible de confier ceci à un agent"
@@ -4670,9 +4185,6 @@ msgstr "Impossible de charger les contributeurs. Saisissez plutôt un nom d'util
 msgid "Couldn't load earlier messages. Retry"
 msgstr "Impossible de charger les messages précédents. Réessayer"
 
-msgid "Couldn’t load environments. Try again"
-msgstr "Impossible de charger les environnements. Réessayer"
-
 msgid "Couldn't load its activity"
 msgstr "Impossible de charger son activité"
 
@@ -4700,9 +4212,6 @@ msgstr "Impossible de fusionner la pull request"
 msgid "Couldn't merge stack"
 msgstr "Impossible de fusionner la pile"
 
-msgid "Couldn't move {name}"
-msgstr "Impossible de déplacer {name}"
-
 msgid "Couldn't move the subagent to the background"
 msgstr "Impossible de passer le sous-agent en arrière-plan"
 
@@ -4711,9 +4220,6 @@ msgstr "Impossible de nommer « {name} » automatiquement"
 
 msgid "Couldn't open in Chat Interface"
 msgstr "Impossible d’ouvrir dans l’interface de chat"
-
-msgid "Couldn't open the screenshot"
-msgstr "Impossible d'ouvrir la capture d'écran"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "Impossible d'ouvrir votre navigateur. Réessayez."
@@ -4738,9 +4244,6 @@ msgstr "Impossible de joindre le cloud pour {0} : {1}"
 msgid "Couldn't reach the model provider"
 msgstr "Impossible de joindre le fournisseur du modèle"
 
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "Impossible de joindre cet espace de travail cloud. Il est peut-être encore en train de se réveiller. Réessayez."
-
 msgid "Couldn't read this terminal's context."
 msgstr "Impossible de lire le contexte de ce terminal."
 
@@ -4758,10 +4261,6 @@ msgstr "Impossible de redémarrer les terminaux"
 
 msgid "Couldn't restart the host service"
 msgstr "Impossible de redémarrer le service hôte"
-
-#. placeholder {0}: errorMessage(error)
-msgid "Couldn't restart the workspace: {0}"
-msgstr "Impossible de redémarrer l'espace de travail : {0}"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "Impossible de restaurer « {projectName} »"
@@ -4795,9 +4294,6 @@ msgstr "Échec de l'enregistrement. Modifiez ou cliquez ailleurs pour réessayer
 
 msgid "Couldn't save. Retrying…"
 msgstr "Échec de l'enregistrement. Nouvelle tentative…"
-
-msgid "Couldn't search your chats"
-msgstr "Impossible de rechercher dans vos discussions"
 
 msgid "Couldn't send comment"
 msgstr "Impossible d'envoyer le commentaire"
@@ -4838,14 +4334,8 @@ msgstr "Impossible de démarrer une nouvelle discussion."
 msgid "Couldn't start agent session"
 msgstr "Impossible de démarrer la session d'agent"
 
-msgid "Couldn't start cloud workspace"
-msgstr "Impossible de démarrer l'espace de travail cloud"
-
 msgid "Couldn't start design mode on this page"
 msgstr "Impossible de démarrer le mode design sur cette page"
-
-msgid "Couldn't stop forwarding port {portNumber}"
-msgstr "Impossible d’arrêter la redirection du port {portNumber}"
 
 msgid "Couldn't stop the background task"
 msgstr "Impossible d'arrêter la tâche en arrière-plan"
@@ -4855,12 +4345,6 @@ msgstr "Impossible d'arrêter la discussion"
 
 msgid "Couldn't switch to #{number}"
 msgstr "Impossible de passer à #{number}"
-
-msgid "Couldn't take a screenshot"
-msgstr "Impossible de faire la capture d’écran"
-
-msgid "Couldn't try the move again"
-msgstr "Impossible de relancer le déplacement"
 
 msgid "Couldn't undo the file changes."
 msgstr "Impossible d'annuler les modifications de fichiers."
@@ -4898,16 +4382,8 @@ msgstr "Compté à partir des modifications de fichiers de l'agent. Les changeme
 msgid "CPU"
 msgstr "CPU"
 
-#. placeholder {0}: formatNumber(resources.vcpus)
-msgid "CPU · {0} vCPU"
-msgstr "CPU · {0} vCPU"
-
 msgid "CPU cores"
 msgstr "Cœurs CPU"
-
-msgctxt "machine pressure"
-msgid "CPU-bound"
-msgstr "Limité par le CPU"
 
 msgid "CPU: {cpu} in use"
 msgstr "CPU : {cpu} utilisé"
@@ -4920,9 +4396,6 @@ msgstr "Créer « {newLabel} »"
 
 msgid "Create a channel"
 msgstr "Créer un canal"
-
-msgid "Create a cloud environment"
-msgstr "Créer un environnement cloud"
 
 msgid "Create a Dev"
 msgstr "Créer un Dev"
@@ -4951,9 +4424,6 @@ msgstr "Créer l'agent"
 msgid "Create an automation from this prompt"
 msgstr "Créer une automatisation à partir de ce prompt"
 
-msgid "Create environment"
-msgstr "Créer un environnement"
-
 msgid "Create failed: {message}"
 msgstr "Échec de la création : {message}"
 
@@ -4971,9 +4441,6 @@ msgstr "Créer un nouveau groupe"
 
 msgid "Create new project"
 msgstr "Créer un projet"
-
-msgid "Create one to start a cloud workspace from it."
-msgstr "Créez-en un pour démarrer un espace de travail cloud à partir de celui-ci."
 
 msgid "Create Organization"
 msgstr "Créer l'organisation"
@@ -5031,11 +4498,6 @@ msgctxt "file change"
 msgid "Created"
 msgstr "Créé"
 
-msgctxt "github release action"
-msgid "Created"
-msgstr "Créée"
-
-#. placeholder {0}: formatRelativeTime(new Date(row.createdAt), now)
 #. placeholder {0}: issue.identifier
 #. placeholder {0}: result.task.slug
 msgid "Created {0}"
@@ -5045,9 +4507,6 @@ msgstr "{0} créée"
 #. placeholder {1}: formatDate(key.lastRequest)
 msgid "Created {0} · Last used {1}"
 msgstr "Créée le {0} · Dernière utilisation {1}"
-
-msgid "Created {ago}"
-msgstr "Créé {ago}"
 
 msgid "Created {created}"
 msgstr "Créé le {created}"
@@ -5208,9 +4667,6 @@ msgstr "Personnalisé"
 msgid "Cyan"
 msgstr "Cyan"
 
-msgid "Cycle ended"
-msgstr "Cycle terminé"
-
 msgid "Daemon restarted"
 msgstr "Démon redémarré"
 
@@ -5261,9 +4717,6 @@ msgstr "Désactivé"
 
 msgid "Dead"
 msgstr "Arrêtée"
-
-msgid "Debug"
-msgstr "Debug"
 
 msgid "default"
 msgstr "par défaut"
@@ -5316,7 +4769,6 @@ msgstr "Supprimer « {title} » ?"
 
 #. placeholder {0}: organization.name
 #. placeholder {0}: routine.title
-#. placeholder {0}: secret.key
 msgid "Delete {0}?"
 msgstr "Supprimer {0} ?"
 
@@ -5432,10 +4884,6 @@ msgstr "Supprimés"
 msgctxt "file change"
 msgid "Deleted"
 msgstr "Supprimé"
-
-msgctxt "github release action"
-msgid "Deleted"
-msgstr "Supprimée"
 
 #. placeholder {0}: only.name
 msgid "Deleted \"{0}\""
@@ -5556,9 +5004,6 @@ msgstr "Application de bureau"
 msgid "Detached"
 msgstr "Détachée"
 
-msgid "Details"
-msgstr "Détails"
-
 msgid "Details are not available here, but the link still opens."
 msgstr "Les détails ne sont pas disponibles ici, mais le lien s'ouvre quand même."
 
@@ -5618,9 +5063,6 @@ msgstr "diff"
 
 msgid "diff in new tab"
 msgstr "diff dans un nouvel onglet"
-
-msgid "Diff opens when the workspace wakes up"
-msgstr "Le diff s’ouvre au réveil de l’espace de travail"
 
 msgid "Direct chats and groups"
 msgstr "Discussions privées et groupes"
@@ -5686,9 +5128,6 @@ msgstr "Abandonner mes modifications"
 msgid "Discard recording"
 msgstr "Supprimer l'enregistrement"
 
-msgid "Discard unsaved changes?"
-msgstr "Abandonner les modifications non enregistrées ?"
-
 msgid "Disconnect"
 msgstr "Déconnecter"
 
@@ -5734,9 +5173,6 @@ msgstr "Masquer l’erreur"
 msgid "Dismiss resume prompt"
 msgstr "Ignorer la proposition de reprise"
 
-msgid "Dismiss suggestion"
-msgstr "Ignorer la suggestion"
-
 msgid "Dismiss suggestions"
 msgstr "Ignorer les suggestions"
 
@@ -5754,9 +5190,6 @@ msgstr "Afficher des notifications"
 
 msgid "Display options"
 msgstr "Options d’affichage"
-
-msgid "Display Size"
-msgstr "Taille d’affichage"
 
 msgid "Displays the mobile sidebar."
 msgstr "Affiche la barre latérale mobile."
@@ -5821,9 +5254,6 @@ msgstr "Échec du téléchargement"
 msgid "Download image"
 msgstr "Télécharger l'image"
 
-msgid "Download logs"
-msgstr "Télécharger les journaux"
-
 msgid "Download Manually"
 msgstr "Télécharger manuellement"
 
@@ -5849,9 +5279,6 @@ msgctxt "pull request state"
 msgid "Draft"
 msgstr "Brouillon"
 
-msgid "Draft opened"
-msgstr "Brouillon ouvert"
-
 msgid "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
 msgstr "Faites glisser un service pour changer sa place dans la liste. Chaque service peut avoir jusqu'à {maxAccounts} comptes."
 
@@ -5869,9 +5296,6 @@ msgstr "Déposer dans {label}"
 
 msgid "Drop to attach"
 msgstr "Déposer pour joindre"
-
-msgid "Drop to import"
-msgstr "Déposer pour importer"
 
 msgid "Drop to pin"
 msgstr "Déposer pour épingler"
@@ -5939,9 +5363,6 @@ msgstr "{name} ×{tier} obtenu"
 msgid "Edit"
 msgstr "Modifier"
 
-msgid "Edit {selectedName}"
-msgstr "Modifier {selectedName}"
-
 msgid "Edit address"
 msgstr "Modifier l’adresse"
 
@@ -5956,9 +5377,6 @@ msgstr "Modifier la description"
 
 msgid "Edit Description"
 msgstr "Modifier la description"
-
-msgid "Edit Environment Variable"
-msgstr "Modifier la variable d’environnement"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "Modifier les fichiers sans demander ; demander avant les commandes"
@@ -5990,10 +5408,6 @@ msgstr "Modifié"
 msgctxt "file change"
 msgid "Edited"
 msgstr "Modifié"
-
-msgctxt "github release action"
-msgid "Edited"
-msgstr "Modifiée"
 
 msgctxt "shell intent"
 msgid "Edited"
@@ -6061,9 +5475,6 @@ msgstr "E-mail masqué"
 msgid "Email over IMAP and SMTP. Gmail and Yahoo need an app password; email on your own domain uses its usual password."
 msgstr "E-mail via IMAP et SMTP. Gmail et Yahoo demandent un mot de passe d'application ; l'e-mail de votre propre domaine utilise son mot de passe habituel."
 
-msgid "Email received in Gmail"
-msgstr "E-mail reçu dans Gmail"
-
 msgid "Email Support"
 msgstr "Support par e-mail"
 
@@ -6075,9 +5486,6 @@ msgstr "Commande vide"
 
 msgid "Empty project"
 msgstr "Projet vide"
-
-msgid "Emulator"
-msgstr "Émulateur"
 
 msgid "Enable remote access"
 msgstr "Activer l’accès à distance"
@@ -6124,9 +5532,6 @@ msgstr "Saisissez un nombre entier de {minHours} à {maxHours} Go-heures."
 msgid "Enter an IP address or a domain name."
 msgstr "Saisissez une adresse IP ou un nom de domaine."
 
-msgid "Enter new value"
-msgstr "Saisir une nouvelle valeur"
-
 msgid "Enter password"
 msgstr "Saisir le mot de passe"
 
@@ -6151,21 +5556,6 @@ msgstr "Saisissez une URL..."
 msgid "Enterprise"
 msgstr "Enterprise"
 
-msgid "environment"
-msgstr "Environnement"
-
-msgid "Environment"
-msgstr "Environnement"
-
-msgid "Environment archived"
-msgstr "Environnement archivé"
-
-msgid "Environment not found"
-msgstr "Environnement introuvable"
-
-msgid "Environments"
-msgstr "Environnements"
-
 msgid "Equalize Pane Splits"
 msgstr "Égaliser les volets"
 
@@ -6180,9 +5570,6 @@ msgstr "esc pour quitter"
 
 msgid "Event"
 msgstr "Événement"
-
-msgid "Event log"
-msgstr "Journal des événements"
 
 msgid "Event triggered"
 msgstr "Événement déclenché"
@@ -6238,14 +5625,8 @@ msgstr "Toutes les personnes ayant accès à cette organisation."
 msgid "Everything carries over."
 msgstr "Tout est conservé."
 
-msgid "Everything moved."
-msgstr "Tout a été déplacé."
-
 msgid "Everything you've published is deleted, not hidden. You can rejoin later and it will rebuild from the transcripts still on this machine."
 msgstr "Tout ce que vous avez publié est supprimé, pas masqué. Vous pourrez revenir plus tard et tout sera reconstruit à partir des transcriptions encore présentes sur cette machine."
-
-msgid "Executable"
-msgstr "Exécutable"
 
 msgid "Existing repo path"
 msgstr "Chemin du dépôt existant"
@@ -6268,9 +5649,6 @@ msgstr "Quitter le mode design (esc)"
 
 msgid "Exit device toolbar"
 msgstr "Quitter la barre d'appareils"
-
-msgid "Exit full screen"
-msgstr "Quitter le plein écran"
 
 msgid "Exited"
 msgstr "Terminée"
@@ -6477,9 +5855,6 @@ msgstr "Échec de la suppression du compte"
 msgid "Failed to delete automation"
 msgstr "Impossible de supprimer l'automatisation"
 
-msgid "Failed to delete environment variable"
-msgstr "Impossible de supprimer la variable d’environnement"
-
 msgid "Failed to delete host"
 msgstr "Impossible de supprimer l’hôte"
 
@@ -6562,9 +5937,6 @@ msgstr "Échec de l'ouverture : {0}"
 
 msgid "Failed to post reply"
 msgstr "Échec de la publication de la réponse"
-
-msgid "Failed to read file."
-msgstr "Impossible de lire le fichier."
 
 msgid "Failed to read the agent file"
 msgstr "Impossible de lire le fichier de l'agent"
@@ -6659,9 +6031,6 @@ msgstr "Échec de l'exécution de la commande de l'espace de travail"
 msgid "Failed to save"
 msgstr "Échec de l'enregistrement"
 
-msgid "Failed to save environment variables"
-msgstr "Impossible d’enregistrer les variables d’environnement"
-
 msgid "Failed to save prompt"
 msgstr "Échec de l'enregistrement du prompt"
 
@@ -6707,9 +6076,6 @@ msgstr "Échec de la mise à jour de l'avatar"
 msgid "Failed to update branch prefix"
 msgstr "Échec de la mise à jour du préfixe de branche"
 
-msgid "Failed to update environment variable"
-msgstr "Impossible de mettre à jour la variable d’environnement"
-
 msgid "Failed to update hooks"
 msgstr "Échec de la mise à jour des hooks"
 
@@ -6749,17 +6115,11 @@ msgstr "Impossible de mettre à jour le suivi des tâches"
 msgid "Failed to update URL"
 msgstr "Échec de la mise à jour de l'URL"
 
-msgid "Failed to update workspace"
-msgstr "Impossible de mettre à jour l’espace de travail"
-
 msgid "Failed to upload avatar"
 msgstr "Échec de l'envoi de l'avatar"
 
 msgid "Failed to upload logo"
 msgstr "Échec de l'envoi du logo"
-
-msgid "Failure"
-msgstr "Échec"
 
 msgid "Fast"
 msgstr "Rapide"
@@ -6769,9 +6129,6 @@ msgstr "Mode rapide désactivé"
 
 msgid "Fast mode on"
 msgstr "Mode rapide activé"
-
-msgid "Fault"
-msgstr "Défaillance"
 
 msgid "Favorites"
 msgstr "Favoris"
@@ -6806,12 +6163,6 @@ msgstr "Le fichier n'existe plus"
 msgid "File not found"
 msgstr "Fichier introuvable"
 
-msgid "File opens when the workspace wakes up"
-msgstr "Le fichier s’ouvre au réveil de l’espace de travail"
-
-msgid "File too large. Maximum size is 256 KB."
-msgstr "Fichier trop volumineux. Taille maximale : 256 Ko."
-
 msgid "File was deleted on disk."
 msgstr "Le fichier a été supprimé sur le disque."
 
@@ -6826,9 +6177,6 @@ msgstr "Fichiers et éditeur"
 
 msgid "Files changed"
 msgstr "Fichiers modifiés"
-
-msgid "Files load when the workspace wakes up"
-msgstr "Les fichiers se chargent au réveil de l’espace de travail"
 
 msgid "Filter"
 msgstr "Filtrer"
@@ -6859,9 +6207,6 @@ msgstr "Filtrer les hôtes"
 
 msgid "Filter hosts..."
 msgstr "Filtrer les hôtes..."
-
-msgid "Filter logs"
-msgstr "Filtrer les journaux"
 
 msgid "Filter or name a group"
 msgstr "Filtrer ou nommer un groupe"
@@ -6943,9 +6288,6 @@ msgstr "Terminé"
 
 msgid "Finished · unread"
 msgstr "Terminé · non lu"
-
-msgid "Finishing the move…"
-msgstr "Finalisation du déplacement…"
 
 msgid "First time? Turn on device code sign-in in <0>ChatGPT settings</0>."
 msgstr "Première fois ? Activez la connexion par code d'appareil dans les <0>paramètres de ChatGPT</0>."
@@ -7112,10 +6454,6 @@ msgstr "Dupliquer dans la CLI"
 msgid "Forward"
 msgstr "Suivant"
 
-msgctxt "port forwarding"
-msgid "Forward"
-msgstr "Rediriger"
-
 msgid "Forwarded email, added below your message"
 msgstr "E-mail transféré, ajouté sous votre message"
 
@@ -7145,9 +6483,6 @@ msgstr "de {parentName}"
 
 msgid "From a template"
 msgstr "À partir d'un modèle"
-
-msgid "From GitHub"
-msgstr "Depuis GitHub"
 
 msgid "from main agent"
 msgstr "de l'agent principal"
@@ -7182,9 +6517,6 @@ msgstr "L’accès complet ignore la plupart des approbations, mais l’agent de
 msgid "Full Disk Access"
 msgstr "Accès complet au disque"
 
-msgid "Full screen"
-msgstr "Plein écran"
-
 msgid "GB-hours"
 msgstr "Go-heures"
 
@@ -7203,9 +6535,6 @@ msgstr "Général"
 msgid "General access"
 msgstr "Accès général"
 
-msgid "Generate"
-msgstr "Générer"
-
 msgid "Generate a key to use with MCP servers."
 msgstr "Générez une clé à utiliser avec les serveurs MCP."
 
@@ -7223,9 +6552,6 @@ msgstr "Image générée"
 
 msgid "Generating..."
 msgstr "Génération..."
-
-msgid "Generating…"
-msgstr "Génération…"
 
 msgid "Get an API key"
 msgstr "Obtenir une clé API"
@@ -7256,9 +6582,6 @@ msgstr "Profitez pleinement de Pro"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "Recevra une invitation à rejoindre {organizationName}"
-
-msgid "Getting the device ready"
-msgstr "Préparation de l’appareil"
 
 msgid "Getting Work Done"
 msgstr "Pour le travail"
@@ -7329,9 +6652,6 @@ msgstr "GitHub inaccessible"
 msgid "GitHub username"
 msgstr "Nom d'utilisateur GitHub"
 
-msgid "GitHub username..."
-msgstr "Nom d’utilisateur GitHub..."
-
 msgid "GitHub username…"
 msgstr "Nom d'utilisateur GitHub…"
 
@@ -7374,12 +6694,6 @@ msgstr "Aller à la page suivante"
 msgid "Go to previous page"
 msgstr "Aller à la page précédente"
 
-msgid "Go to workspace"
-msgstr "Aller à l’espace de travail"
-
-msgid "Google or another search engine"
-msgstr "Google ou un autre moteur de recherche"
-
 msgid "Got it"
 msgstr "Compris"
 
@@ -7389,20 +6703,11 @@ msgstr "Accordez à Organon les autorisations système dont il a besoin."
 msgid "Granted"
 msgstr "Accordée"
 
-msgid "Grayscale"
-msgstr "Nuances de gris"
-
 msgid "Green"
 msgstr "Vert"
 
-msgid "Green/Red (Deuteranopia)"
-msgstr "Vert/rouge (deutéranopie)"
-
 msgid "Group actions"
 msgstr "Actions de groupe"
-
-msgid "Group by"
-msgstr "Regrouper par"
 
 msgid "Group new branches under a folder."
 msgstr "Regroupez les nouvelles branches dans un dossier."
@@ -7427,9 +6732,6 @@ msgstr "Pseudo"
 
 msgid "Hard reload"
 msgstr "Rechargement forcé"
-
-msgid "Hardware Keyboard"
-msgstr "Clavier physique"
 
 msgid "Has access"
 msgstr "A accès"
@@ -7564,10 +6866,6 @@ msgstr "Ce Mac est maintenu éveillé."
 msgid "Home"
 msgstr "Accueil"
 
-msgctxt "device home button"
-msgid "Home"
-msgstr "Accueil"
-
 msgctxt "directory"
 msgid "Home"
 msgstr "Accueil"
@@ -7653,9 +6951,6 @@ msgstr "Comment {label} s’authentifie dans les espaces de travail cloud."
 
 msgid "How branches and workspace names are created for this project."
 msgstr "Comment les branches et les noms d'espaces de travail sont créés pour ce projet."
-
-msgid "How did you hear about Organon?"
-msgstr "Comment avez-vous découvert Organon ?"
 
 msgid "How do you want to work?"
 msgstr "Comment voulez-vous travailler ?"
@@ -7752,9 +7047,6 @@ msgstr "Les images provenant d'internet sont masquées, afin que l'expéditeur n
 msgid "Import"
 msgstr "Importer"
 
-msgid "Import .env"
-msgstr "Importer un .env"
-
 msgid "import a folder"
 msgstr "importer un dossier"
 
@@ -7797,9 +7089,6 @@ msgstr "Échec de l'import : {message}"
 #. placeholder {0}: offer.toolNames
 msgid "Import from {0}"
 msgstr "Importer depuis {0}"
-
-msgid "Import from file"
-msgstr "Importer depuis un fichier"
 
 msgid "Import from v1"
 msgstr "Importer depuis la v1"
@@ -7907,20 +7196,11 @@ msgstr "Navigation privée"
 msgid "Incognito browser"
 msgstr "Navigateur privé"
 
-msgid "Increase Contrast"
-msgstr "Augmenter le contraste"
-
 msgid "Indigo"
 msgstr "Indigo"
 
-msgid "Info"
-msgstr "Infos"
-
 msgid "Information"
 msgstr "Informations"
-
-msgid "Initial prompt"
-msgstr "Prompt initial"
 
 msgid "Initialize git"
 msgstr "Initialiser git"
@@ -7990,9 +7270,6 @@ msgstr "Installé"
 msgid "Installed by your organization"
 msgstr "Installé par votre organisation"
 
-msgid "Installed on {appAccountLogin}"
-msgstr "Installée sur {appAccountLogin}"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceHasInstalls"
 msgstr "Des plugins installés proviennent de {name} : {plugins}. Retirez-les d'abord."
@@ -8057,9 +7334,6 @@ msgstr "Invité"
 msgid "Invited By"
 msgstr "Invité par"
 
-msgid "iOS Simulator"
-msgstr "Simulateur iOS"
-
 msgid "IP address or domain"
 msgstr "Adresse IP ou domaine"
 
@@ -8075,35 +7349,14 @@ msgstr "est connecté."
 msgid "Issue"
 msgstr "Issue"
 
-msgid "Issue archived"
-msgstr "Issue archivée"
-
-msgid "Issue assigned"
-msgstr "Issue assignée"
-
-msgid "Issue comment"
-msgstr "Commentaire d'issue"
-
-msgid "Issue created"
-msgstr "Issue créée"
-
 msgid "Issue not found."
 msgstr "Issue introuvable."
-
-msgid "Issue resolved"
-msgstr "Issue résolue"
 
 msgid "Issue title"
 msgstr "Titre de l'issue"
 
-msgid "Issue unresolved"
-msgstr "Issue non résolue"
-
 msgid "Issue URL must match {repoMismatch}."
 msgstr "L'URL de l'issue doit correspondre à {repoMismatch}."
-
-msgid "Issue…"
-msgstr "Issue…"
 
 msgid "It can:"
 msgstr "Elle peut :"
@@ -8131,9 +7384,6 @@ msgstr "Il est privé : vous aurez besoin d’une invitation pour le rejoindre �
 
 msgid "Italic"
 msgstr "Italique"
-
-msgid "Its chats didn't move and are still in the original workspace. Open the new workspace to see why and try again."
-msgstr "Ses discussions n'ont pas été déplacées et se trouvent toujours dans l'espace de travail d'origine. Ouvrez le nouvel espace de travail pour en voir la raison, puis réessayez."
 
 msgid "Its comments and history go with it."
 msgstr "Ses commentaires et son historique seront aussi supprimés."
@@ -8290,12 +7540,6 @@ msgctxt "task label filter"
 msgid "Label"
 msgstr "Étiquette"
 
-msgid "Label change"
-msgstr "Changement de label"
-
-msgid "Label name..."
-msgstr "Nom de l’étiquette..."
-
 msgid "Labels"
 msgstr "Labels"
 
@@ -8304,10 +7548,6 @@ msgstr "Langue"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Langue enregistrée sur cet appareil, mais sa synchronisation avec votre compte a échoué."
-
-msgctxt "machine size"
-msgid "Large"
-msgstr "Grande"
 
 msgid "Last 3 months"
 msgstr "3 derniers mois"
@@ -8319,9 +7559,6 @@ msgid "Last 6 months"
 msgstr "6 derniers mois"
 
 msgid "Last active"
-msgstr "Dernière activité"
-
-msgid "Last activity"
 msgstr "Dernière activité"
 
 #. placeholder {0}: formatDateTime(new Date(workspace.lastAgentEventAt), undefined)
@@ -8361,9 +7598,6 @@ msgstr "Vu pour la dernière fois"
 
 msgid "Last seen {lastSeen}"
 msgstr "Vu pour la dernière fois : {lastSeen}"
-
-msgid "Last Updated"
-msgstr "Dernière mise à jour"
 
 msgid "Last used"
 msgstr "Dernière utilisation"
@@ -8484,12 +7718,6 @@ msgstr "il y a moins d'une minute"
 msgid "Let an agent use your {browserName} logins?"
 msgstr "Autoriser un agent à utiliser vos connexions {browserName} ?"
 
-msgid "Let your cloud workspaces reach this host?"
-msgstr "Autoriser vos espaces de travail cloud à accéder à cet hôte ?"
-
-msgid "Lets your organization list and clone repositories"
-msgstr "Permet à votre organisation de lister et cloner des dépôts"
-
 msgid "Letter spacing (px)"
 msgstr "Interlettrage (px)"
 
@@ -8516,9 +7744,6 @@ msgstr "Clair"
 
 msgid "Light theme"
 msgstr "Thème clair"
-
-msgid "Like building with Organon?"
-msgstr "Vous aimez développer avec Organon ?"
 
 msgid "Lime"
 msgstr "Vert lime"
@@ -8588,9 +7813,6 @@ msgstr "Lien copié"
 msgid "Link task"
 msgstr "Lier une tâche"
 
-msgid "Link this task"
-msgstr "Lier cette tâche"
-
 msgid "Linked {slug} to workspace"
 msgstr "{slug} lié à l'espace de travail"
 
@@ -8599,9 +7821,6 @@ msgstr "Liens dans Mail et Messages"
 
 msgid "links to other workbooks"
 msgstr "liens vers d’autres classeurs"
-
-msgid "Liquid Glass"
-msgstr "Liquid Glass"
 
 msgid "List"
 msgstr "Liste"
@@ -8685,9 +7904,6 @@ msgstr "Chargement du diff…"
 
 msgid "Loading earlier messages…"
 msgstr "Chargement des messages précédents…"
-
-msgid "Loading environments…"
-msgstr "Chargement des environnements…"
 
 msgid "Loading files..."
 msgstr "Chargement des fichiers..."
@@ -8774,18 +7990,11 @@ msgstr "Espace de travail local"
 msgid "Local workspaces"
 msgstr "Espaces de travail locaux"
 
-#. placeholder {0}: status.localPort
-msgid "localhost:{0} is in use on this computer."
-msgstr "localhost:{0} est déjà utilisé sur cet ordinateur."
-
 msgid "Location"
 msgstr "Emplacement"
 
 msgid "Location & checkout"
 msgstr "Emplacement et checkout"
-
-msgid "Log levels"
-msgstr "Niveaux de journal"
 
 msgid "Log out"
 msgstr "Se déconnecter"
@@ -8811,14 +8020,8 @@ msgstr "Logo"
 msgid "Logo updated"
 msgstr "Logo mis à jour"
 
-msgid "Logs"
-msgstr "Journaux"
-
 msgid "Look at the server {alias} over SSH (ssh {alias}). Organon's last reading: {facts}. Find the cause of any problem with read-only commands first, and ask me before you change anything on the server."
 msgstr "Examine le serveur {alias} via SSH (ssh {alias}). Dernière mesure d’Organon : {facts}. Trouve la cause d’un éventuel problème d’abord avec des commandes en lecture seule, et demande-moi avant de modifier quoi que ce soit sur le serveur."
-
-msgid "Looking for a mobile simulator…"
-msgstr "Recherche d’un simulateur mobile…"
 
 msgid "Looking for installed browsers…"
 msgstr "Recherche des navigateurs installés…"
@@ -8834,9 +8037,6 @@ msgstr "Gravité faible"
 
 msgid "Machine resources"
 msgstr "Ressources de la machine"
-
-msgid "Machine size"
-msgstr "Taille de la machine"
 
 msgid "macOS is waiting for your approval in System Settings › General › Login Items."
 msgstr "macOS attend votre accord dans Réglages Système › Général › Ouverture."
@@ -8897,12 +8097,6 @@ msgstr "Gérer {title}"
 
 msgid "Manage accounts…"
 msgstr "Gérer les comptes…"
-
-msgid "Manage environment"
-msgstr "Gérer l’environnement"
-
-msgid "Manage environments"
-msgstr "Gérer les environnements"
 
 msgid "Manage in Providers"
 msgstr "Gérer dans Fournisseurs"
@@ -9049,10 +8243,6 @@ msgstr "Mesure du contexte à envoyer à {0}…"
 msgid "Medium"
 msgstr "Moyenne"
 
-msgctxt "machine size"
-msgid "Medium"
-msgstr "Moyenne"
-
 msgid "Medium severity"
 msgstr "Gravité moyenne"
 
@@ -9107,10 +8297,6 @@ msgstr "Économiseur de mémoire"
 
 msgid "Memory share"
 msgstr "Part de mémoire"
-
-msgctxt "machine pressure"
-msgid "Memory-bound"
-msgstr "Limité par la mémoire"
 
 msgid "Memory: {memoryUsed} of {memoryTotal} in use"
 msgstr "Mémoire : {memoryUsed} sur {memoryTotal} utilisés"
@@ -9185,9 +8371,6 @@ msgstr "Message à {name}…"
 msgid "Message #{0}"
 msgstr "Message dans #{0}"
 
-msgid "Message in channel"
-msgstr "Message dans un canal"
-
 msgid "Message not found"
 msgstr "Message introuvable"
 
@@ -9221,12 +8404,6 @@ msgstr "Messages, nouveaux messages de groupe"
 msgid "Microphone"
 msgstr "Microphone"
 
-msgid "Min iOS"
-msgstr "iOS min."
-
-msgid "Min SDK"
-msgstr "SDK min."
-
 msgid "Mine"
 msgstr "Les miennes"
 
@@ -9250,9 +8427,6 @@ msgstr "Manquées"
 
 msgid "Missed <0>· 7d</0>"
 msgstr "Manquées <0>· 7 j</0>"
-
-msgid "Missing a repository?"
-msgstr "Un dépôt manque ?"
 
 msgid "Missing overview"
 msgstr "Vue d'ensemble manquante"
@@ -9293,9 +8467,6 @@ msgstr "Surveillez vos espaces de travail et gérez vos tâches en déplacement.
 
 msgid "Monitoring"
 msgstr "Supervision"
-
-msgid "monorepo"
-msgstr "monorepo"
 
 msgid "Monospace"
 msgstr "Monospace"
@@ -9363,9 +8534,6 @@ msgstr "Passer {name} en arrière-plan"
 msgid "Move focus between the main tabs and the right sidebar, and open the sidebar if it is closed"
 msgstr "Déplacer le focus entre les onglets principaux et la barre latérale droite, et ouvrir la barre latérale si elle est fermée"
 
-msgid "Move to"
-msgstr "Déplacer vers"
-
 msgid "Move to background"
 msgstr "Passer en arrière-plan"
 
@@ -9386,21 +8554,6 @@ msgstr "Déplacer vers un onglet"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "« {name} » déplacée vers {group}"
-
-msgid "Moved {name} to {destination}"
-msgstr "{name} a été déplacé vers {destination}"
-
-msgid "Moving {name} to {destination}"
-msgstr "Déplacement de {name} vers {destination}"
-
-msgid "Moving its terminals…"
-msgstr "Déplacement de ses terminaux…"
-
-msgid "Moving this chat here"
-msgstr "Déplacement de cette discussion ici"
-
-msgid "Moving this workspace…"
-msgstr "Déplacement de cet espace de travail…"
 
 msgid "Multi-select"
 msgstr "Sélection multiple"
@@ -9437,9 +8590,6 @@ msgstr "Nom"
 
 msgid "Name and a URL-friendly slug. Both can be changed later."
 msgstr "Un nom et un slug compatible avec les URL. Les deux peuvent être modifiés plus tard."
-
-msgid "Name contains..."
-msgstr "Le nom contient..."
 
 msgid "Name for {defaultName}"
 msgstr "Nom pour {defaultName}"
@@ -9504,9 +8654,6 @@ msgstr "Requiert votre attention"
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
-msgid "Network"
-msgstr "Réseau"
-
 msgid "Network Changed"
 msgstr "Réseau modifié"
 
@@ -9560,9 +8707,6 @@ msgstr "Nouveau chat"
 msgid "New email"
 msgstr "Nouvel e-mail"
 
-msgid "New environment"
-msgstr "Nouvel environnement"
-
 msgid "New File"
 msgstr "Nouveau fichier"
 
@@ -9610,9 +8754,6 @@ msgstr "Les nouvelles personnes reçoivent une invitation par e-mail à rejoindr
 
 msgid "New project"
 msgstr "Nouveau projet"
-
-msgid "New push to branch"
-msgstr "Nouveau push sur une branche"
 
 msgid "New session"
 msgstr "Nouvelle session"
@@ -9751,9 +8892,6 @@ msgstr "Aucune session de terminal active"
 msgid "No agent"
 msgstr "Aucun agent"
 
-msgid "No agent is available to set up the environment"
-msgstr "Aucun agent n’est disponible pour configurer l’environnement"
-
 msgid "No agent is configured on this host"
 msgstr "Aucun agent n'est configuré sur cet hôte"
 
@@ -9817,9 +8955,6 @@ msgstr "Aucun navigateur Chrome, Brave, Arc ou autre navigateur Chromium n'a ét
 msgid "No Claude or Codex usage found on this machine yet. Join now and you'll appear once you've used an agent."
 msgstr "Aucune utilisation de Claude ou Codex trouvée sur cette machine pour l'instant. Rejoignez maintenant et vous apparaîtrez dès que vous aurez utilisé un agent."
 
-msgid "No cloud workspaces"
-msgstr "Aucun espace de travail cloud"
-
 msgid "No color"
 msgstr "Aucune couleur"
 
@@ -9850,29 +8985,14 @@ msgstr "Aucune description fournie."
 msgid "No desktop session is running in this sandbox."
 msgstr "Aucune session de bureau n'est en cours dans ce bac à sable."
 
-msgid "No device is running."
-msgstr "Aucun appareil n’est en cours d’exécution."
-
 msgid "No downloads yet"
 msgstr "Aucun téléchargement pour l'instant"
 
 msgid "No emoji found"
 msgstr "Aucun emoji trouvé"
 
-msgid "No environment variables yet"
-msgstr "Aucune variable d’environnement pour l’instant"
-
 msgid "No environments found."
 msgstr "Aucun environnement trouvé."
-
-msgid "No environments linked to this project."
-msgstr "Aucun environnement n'est lié à ce projet."
-
-msgid "No environments yet."
-msgstr "Aucun environnement pour l'instant. Créez-en un pour démarrer un espace de travail cloud à partir de celui-ci."
-
-msgid "No events yet"
-msgstr "Aucun événement pour l’instant"
 
 msgid "No extended thinking"
 msgstr "Pas de réflexion étendue"
@@ -9961,9 +9081,6 @@ msgstr "Aucune session active"
 msgid "No local workspaces"
 msgstr "Aucun espace de travail local"
 
-msgid "No log lines yet"
-msgstr "Aucune ligne de journal pour l’instant"
-
 msgid "no logins"
 msgstr "aucun identifiant"
 
@@ -10006,9 +9123,6 @@ msgstr "Aucune pull request correspondante"
 msgid "No matching tasks"
 msgstr "Aucune tâche correspondante"
 
-msgid "No matching variables"
-msgstr "Aucune variable correspondante"
-
 msgid "No MCP servers found"
 msgstr "Aucun serveur MCP trouvé"
 
@@ -10023,9 +9137,6 @@ msgstr "Aucune pull request fusionnée."
 
 msgid "No messages yet"
 msgstr "Aucun message pour l'instant"
-
-msgid "No mobile simulator available here. This needs either an EAS simulator on a cloud sandbox or a local iOS/Android toolchain."
-msgstr "Aucun simulateur mobile disponible ici. Il faut un simulateur EAS dans un bac à sable cloud ou une chaîne d’outils iOS/Android locale."
 
 msgid "No name on file"
 msgstr "Aucun nom enregistré"
@@ -10056,9 +9167,6 @@ msgstr "Aucune organisation sélectionnée"
 
 msgid "No other chats here"
 msgstr "Aucune autre discussion ici"
-
-msgid "No other device is set up for this account."
-msgstr "Aucun autre appareil n’est configuré pour ce compte."
 
 msgid "No pages match"
 msgstr "Aucune page correspondante"
@@ -10121,9 +9229,6 @@ msgstr "Aucun projet ne correspond à « {trimmedFilterQuery} »"
 msgid "No projects match."
 msgstr "Aucun projet ne correspond."
 
-msgid "No projects to link."
-msgstr "Aucun projet à lier."
-
 msgid "No projects were deleted in the last 30 days."
 msgstr "Aucun projet supprimé au cours des 30 derniers jours."
 
@@ -10138,9 +9243,6 @@ msgstr "Aucune pull request trouvée."
 
 msgid "No release notes at {url}"
 msgstr "Aucune note de version sur {url}"
-
-msgid "No repositories found."
-msgstr "Aucun dépôt trouvé."
 
 msgid "No repositories yet."
 msgstr "Aucun dépôt pour l'instant."
@@ -10175,9 +9277,6 @@ msgstr "Aucune session en cours"
 msgid "No shortcuts found matching \"{searchQuery}\""
 msgstr "Aucun raccourci ne correspond à « {searchQuery} »"
 
-msgid "No simulator is running."
-msgstr "Aucun simulateur n’est en cours d’exécution."
-
 msgid "No sites are signed in"
 msgstr "Aucun site connecté"
 
@@ -10207,9 +9306,6 @@ msgstr "Aucune tâche trouvée."
 
 msgid "No tasks in this channel yet."
 msgstr "Aucune tâche dans ce canal pour l’instant."
-
-msgid "No tasks in this project yet."
-msgstr "Ce projet n’a pas encore de tâche."
 
 msgid "No tax identifier on file"
 msgstr "Aucun identifiant fiscal enregistré"
@@ -10259,9 +9355,6 @@ msgstr "Aucun projet v1 trouvé sur cet appareil."
 msgid "No v1 terminal scripts found."
 msgstr "Aucun script de terminal v1 trouvé."
 
-msgid "No valid environment variables found in file"
-msgstr "Aucune variable d’environnement valide trouvée dans le fichier"
-
 msgid "No versions yet"
 msgstr "Aucune version pour l'instant"
 
@@ -10273,9 +9366,6 @@ msgstr "Aucune commande d'exécution configurée pour l'espace de travail"
 
 msgid "No workspaces found."
 msgstr "Aucun espace de travail trouvé."
-
-msgid "No workspaces in this project yet."
-msgstr "Ce projet n’a pas encore d’espace de travail."
 
 msgid "No workspaces match your filters"
 msgstr "Aucun espace de travail ne correspond à vos filtres"
@@ -10289,14 +9379,8 @@ msgstr "Aucun espace de travail pour le moment"
 msgid "Nobody on your team has shared automations yet."
 msgstr "Personne dans votre équipe n'a encore partagé d'automatisations."
 
-msgid "None"
-msgstr "Aucun"
-
 msgid "None of this turn's files have changes here"
 msgstr "Aucun fichier de ce tour n'a de modifications ici"
-
-msgid "None selected"
-msgstr "Aucune sélection"
 
 msgid "Not a member of this organization"
 msgstr "Vous n'êtes pas membre de cette organisation"
@@ -10330,9 +9414,6 @@ msgstr "Non connecté : ce Mac n'a pas d'adresse dans <0>{range}</0>. Ouvrez {ap
 
 msgid "Not created yet"
 msgstr "Pas encore créé"
-
-msgid "Not detected in the workspace right now"
-msgstr "Non détecté dans l’espace de travail pour le moment"
 
 msgid "Not found"
 msgstr "Introuvable"
@@ -10515,9 +9596,6 @@ msgstr "Lors du changement de focus"
 msgid "On window change"
 msgstr "Lors du changement de fenêtre"
 
-msgid "On-screen Keyboard"
-msgstr "Clavier virtuel"
-
 msgid "On. Another computer on the private network can connect."
 msgstr "Activé. Un autre ordinateur du réseau privé peut se connecter."
 
@@ -10532,9 +9610,6 @@ msgstr "Une ligne sur votre façon de travailler"
 
 msgid "one of the selected repositories"
 msgstr "l'un des dépôts sélectionnés"
-
-msgid "One variable can't be saved. See the highlighted row"
-msgstr "Une variable ne peut pas être enregistrée. Voir la ligne en surbrillance"
 
 msgid "online"
 msgstr "en ligne"
@@ -10647,9 +9722,6 @@ msgstr "Visible par vous seul"
 msgid "Only want it out of your sidebar? Hide it instead. Nobody else is affected."
 msgstr "Vous voulez seulement le retirer de votre barre latérale ? Masquez-le plutôt. Personne d’autre n’est concerné."
 
-msgid "Only you"
-msgstr "Vous seul"
-
 msgid "Only you can see this page"
 msgstr "Vous seul pouvez voir cette page"
 
@@ -10658,9 +9730,6 @@ msgstr "Vous seul pouvez utiliser ces comptes. Vos coéquipiers connectent les l
 
 msgid "Only you can use this connection. Teammates connect their own {name} accounts."
 msgstr "Vous seul pouvez utiliser cette connexion. Vos coéquipiers connectent leurs propres comptes {name}."
-
-msgid "Only you. Teammates forward their own."
-msgstr "Vous seul. Chaque coéquipier redirige les siens."
 
 msgid "open"
 msgstr "ouvrir"
@@ -10722,9 +9791,6 @@ msgstr "Ouvrir l’App Store"
 
 msgid "Open as comment pane"
 msgstr "Ouvrir comme panneau de commentaires"
-
-msgid "Open billing"
-msgstr "Ouvrir la facturation"
 
 msgid "Open branch on GitHub"
 msgstr "Ouvrir la branche sur GitHub"
@@ -10921,9 +9987,6 @@ msgstr "Ouvrir le lien dans un nouvel onglet"
 msgid "Open localhost:{0} in external browser"
 msgstr "Ouvrir localhost:{0} dans un navigateur externe"
 
-msgid "Open localhost:{localPort}"
-msgstr "Ouvrir localhost:{localPort}"
-
 msgid "Open on GitHub"
 msgstr "Ouvrir sur GitHub"
 
@@ -11015,9 +10078,6 @@ msgstr "Ouvrir le script de terminal 8"
 msgid "Open Terminal Script 9"
 msgstr "Ouvrir le script de terminal 9"
 
-msgid "Open terminals and prompt agents"
-msgstr "Ouvrir des terminaux et donner des instructions aux agents"
-
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "Ouvre le panneau des modifications dans un nouvel onglet, ou active celui existant"
 
@@ -11032,12 +10092,6 @@ msgstr "Ouvrir la palette de commandes globale"
 
 msgid "Open the new workspace modal"
 msgstr "Ouvrir la fenêtre de création d'espace de travail"
-
-msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
-msgstr "Ouvrez le nouvel espace de travail pour voir chaque discussion. Une discussion qui n'a pas été déplacée se trouve toujours dans l'espace de travail d'origine."
-
-msgid "Open the original workspace"
-msgstr "Ouvrir l’espace de travail d’origine"
 
 msgid "Open the resource usage view in the command palette"
 msgstr "Ouvrir la vue d'utilisation des ressources dans la palette de commandes"
@@ -11063,9 +10117,6 @@ msgstr "OpenAI n'a pas terminé la connexion. Recommencez."
 msgid "OpenAI rejected this API key."
 msgstr "OpenAI a rejeté cette clé API."
 
-msgid "Opened"
-msgstr "Ouverte"
-
 msgid "Opening {name}…"
 msgstr "Ouverture de {name}…"
 
@@ -11090,14 +10141,8 @@ msgstr "Facultatif"
 msgid "Optional context shown in the terminal scripts list."
 msgstr "Contexte facultatif affiché dans la liste des scripts de terminal."
 
-msgid "Optional. Helps us learn what works."
-msgstr "Facultatif. Nous aide à savoir ce qui fonctionne."
-
 msgid "Options"
 msgstr "Options"
-
-msgid "or paste .env contents in Key input"
-msgstr "ou collez le contenu d’un .env dans le champ Clé"
 
 msgid "Orange"
 msgstr "Orange"
@@ -11119,9 +10164,6 @@ msgstr "L'organisation existe déjà"
 
 msgid "Organization created successfully!"
 msgstr "Organisation créée avec succès !"
-
-msgid "Organization default ({defaultName})"
-msgstr "Par défaut de l’organisation ({defaultName})"
 
 msgid "Organization deleted"
 msgstr "Organisation supprimée"
@@ -11195,9 +10237,6 @@ msgstr "Organon oublie sa connexion et le mot de passe enregistré pour ce 9Rout
 msgid "Organon forgets this account and its saved password. Your email stays on the server."
 msgstr "Organon oublie ce compte et son mot de passe enregistré. Vos e-mails restent sur le serveur."
 
-msgid "Organon GitHub App"
-msgstr "Organon GitHub App"
-
 msgid "Organon hit an unexpected error. Reload to try again."
 msgstr "Organon a rencontré une erreur inattendue. Rechargez pour réessayer."
 
@@ -11249,9 +10288,6 @@ msgstr "Autres applications"
 msgid "Other devices"
 msgstr "Autres appareils"
 
-msgid "Other environments"
-msgstr "Autres environnements"
-
 msgid "Other Hosts"
 msgstr "Autres hôtes"
 
@@ -11260,18 +10296,6 @@ msgstr "D’autres personnes utilisent ce projet. Saisissez <0>{projectName}</0>
 
 msgid "Other ways to get Git"
 msgstr "Autres façons d'obtenir Git"
-
-msgctxt "machine pressure"
-msgid "Out of memory"
-msgstr "Mémoire saturée"
-
-msgid "Out of memory: the box is close to not responding. {sizeName} has {memoryGb} GB."
-msgstr "Mémoire saturée : la machine est sur le point de ne plus répondre. {sizeName} dispose de {memoryGb} Go."
-
-#. placeholder {0}: reap.processName
-#. placeholder {1}: formatNumber(reap.rssMb / MB_PER_GB, { maximumFractionDigits: 1 })
-msgid "Out of memory: the box stopped {0} ({1} GB) to keep running. {sizeName} has {memoryGb} GB."
-msgstr "Mémoire saturée : la machine a arrêté {0} ({1} Go) pour continuer à fonctionner. {sizeName} dispose de {memoryGb} Go."
 
 msgid "Out of scope"
 msgstr "Hors périmètre"
@@ -11290,9 +10314,6 @@ msgstr "En dehors de ces horaires, les canaux ne vous notifient pas."
 
 msgid "Over {limit}"
 msgstr "Au-delà de {limit}"
-
-msgid "Overview"
-msgstr "Vue d'ensemble"
 
 msgid "Overwrite"
 msgstr "Écraser"
@@ -11493,9 +10514,6 @@ msgstr "Permissions"
 msgid "Persistent access to Documents, Downloads, Desktop, and iCloud."
 msgstr "Accès permanent à Documents, Téléchargements, Bureau et iCloud."
 
-msgid "Person"
-msgstr "Personne"
-
 msgid "Persona"
 msgstr "Persona"
 
@@ -11546,9 +10564,6 @@ msgstr "Choisissez le nouveau dossier du projet sur {hostName}."
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "Choisissez le dossier des worktrees du projet sur {hostName}."
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "Choisissez les dépôts qu’il récupère. Un agent dans un espace de travail cloud détermine ce qu’il faut installer et le fait fonctionner."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "Choisissez le dossier des worktrees sur {hostName}."
@@ -11622,9 +10637,6 @@ msgstr "Veuillez sélectionner un emplacement de projet"
 msgid "Please try again, or restart Organon on that device."
 msgstr "Réessayez ou redémarrez Organon sur cet appareil."
 
-msgid "Please upload a valid .env file."
-msgstr "Veuillez importer un fichier .env valide."
-
 msgid "Plugin"
 msgstr "Plugin"
 
@@ -11647,9 +10659,6 @@ msgstr "Ports"
 
 msgid "Ports in top bar dropdown"
 msgstr "Ports dans le menu de la barre supérieure"
-
-msgid "Ports on this computer"
-msgstr "Ports sur cet ordinateur"
 
 msgid "Ports: {totalPortCount} live"
 msgstr "Ports : {totalPortCount} actifs"
@@ -11677,12 +10686,6 @@ msgstr "Pull request fusionnée"
 
 msgid "PR ready for review"
 msgstr "La PR est prête pour la revue"
-
-msgid "PR review comment"
-msgstr "Commentaire de revue de PR"
-
-msgid "PR review submitted…"
-msgstr "Revue de PR soumise…"
 
 msgid "PR URL"
 msgstr "URL de la PR"
@@ -11768,9 +10771,6 @@ msgstr "Onglet précédent (second raccourci)"
 msgid "Previous Workspace"
 msgstr "Espace de travail précédent"
 
-msgid "primary"
-msgstr "principal"
-
 msgid "Print"
 msgstr "Imprimer"
 
@@ -11810,9 +10810,6 @@ msgstr "Productivité"
 msgid "Profile name"
 msgstr "Nom du profil"
 
-msgid "Progress"
-msgstr "Progression"
-
 msgid "project"
 msgstr "Projet"
 
@@ -11839,9 +10836,6 @@ msgstr "Projet : {0}"
 msgid "Project is already at that location"
 msgstr "Le projet se trouve déjà à cet emplacement"
 
-msgid "Project lifecycle scripts"
-msgstr "Scripts de cycle de vie du projet"
-
 msgid "Project name"
 msgstr "Nom du projet"
 
@@ -11859,9 +10853,6 @@ msgstr "Projet non configuré sur cet hôte"
 
 msgid "Project not trusted in Codex"
 msgstr "Projet non approuvé dans Codex"
-
-msgid "Project on another device"
-msgstr "Projet sur un autre appareil"
 
 msgid "Project ready. Open it from the sidebar."
 msgstr "Projet prêt. Ouvrez-le depuis la barre latérale."
@@ -11938,9 +10929,6 @@ msgstr "Fournissez soit un id, soit un slug"
 msgid "Providers"
 msgstr "Fournisseurs"
 
-msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
-msgstr "Le provisionnement a échoué et le bac à sable a été démantelé. Rien ne tourne, et cet espace de travail ne peut pas être ouvert. Créez-en un nouveau pour réessayer."
-
 msgid "Public"
 msgstr "Public"
 
@@ -11952,10 +10940,6 @@ msgstr "Public : tout le monde dans <0>{organizationName}</0>"
 
 msgid "Publish new versions, rename and share"
 msgstr "Publier de nouvelles versions, renommer et partager"
-
-msgctxt "github release action"
-msgid "Published"
-msgstr "Publiée"
 
 msgid "Publishes your token counts and model names, never repo names, file paths or prompts. You can leave at any time, which deletes everything you've published."
 msgstr "Publie vos nombres de tokens et les noms de modèles, jamais les noms de dépôts, les chemins de fichiers ni les prompts. Vous pouvez partir à tout moment, ce qui supprime tout ce que vous avez publié."
@@ -11986,9 +10970,6 @@ msgstr "Pull request introuvable"
 
 msgid "Pull request title"
 msgstr "Titre de la pull request"
-
-msgid "Pull request…"
-msgstr "Pull request…"
 
 msgid "Pull requests"
 msgstr "Pull requests"
@@ -12134,14 +11115,8 @@ msgstr "Accédez à ce Mac depuis n'importe où via le relais Organon, ou lancez
 msgid "Reachable again"
 msgstr "De nouveau joignable"
 
-msgid "React Native"
-msgstr "React Native"
-
 msgid "React with {name}"
 msgstr "Réagir avec {name}"
-
-msgid "Reaction added"
-msgstr "Réaction ajoutée"
 
 msgid "Read"
 msgstr "Lecture"
@@ -12237,9 +11212,6 @@ msgstr "Récents"
 msgid "Recent Activity"
 msgstr "Activité récente"
 
-msgid "Recent apps"
-msgstr "Apps récentes"
-
 msgid "Recent chats"
 msgstr "Discussions récentes"
 
@@ -12282,17 +11254,8 @@ msgstr "Enregistrement en cours"
 msgid "Red"
 msgstr "Rouge"
 
-msgid "Red/Green (Protanopia)"
-msgstr "Rouge/vert (protanopie)"
-
 msgid "Redirecting..."
 msgstr "Redirection..."
-
-msgid "Reduce Motion"
-msgstr "Réduire les animations"
-
-msgid "Reduce Transparency"
-msgstr "Réduire la transparence"
 
 msgid "Ref {ref} · Path {path}"
 msgstr "Réf. {ref} · Chemin {path}"
@@ -12330,12 +11293,6 @@ msgstr "Actualisé au prochain lancement de Claude Code."
 msgid "Refreshes when OpenCode next runs."
 msgstr "Actualisé au prochain lancement de OpenCode."
 
-msgid "Regenerate"
-msgstr "Régénérer"
-
-msgid "Region"
-msgstr "Région"
-
 msgid "Registers lifecycle hooks in this agent's global config so Organon can show status and send notifications. Turning this off removes Organon's entries everywhere. Status and notifications stop for this agent, including inside Organon."
 msgstr "Enregistre des hooks de cycle de vie dans la configuration globale de cet agent afin que Organon puisse afficher son statut et envoyer des notifications. Désactiver cette option supprime partout les entrées de Organon. Le statut et les notifications s'arrêtent pour cet agent, y compris dans Organon."
 
@@ -12362,9 +11319,6 @@ msgstr "Relancez les agents en cours pour les basculer."
 
 msgid "Release control"
 msgstr "Rendre le contrôle"
-
-msgid "Release…"
-msgstr "Version…"
 
 msgid "Reload"
 msgstr "Recharger"
@@ -12547,9 +11501,6 @@ msgstr "retirer le lien de la PR"
 msgid "Remove trigger"
 msgstr "Supprimer le déclencheur"
 
-msgid "Remove workspace"
-msgstr "Supprimer l'espace de travail"
-
 msgid "Remove…"
 msgstr "Retirer…"
 
@@ -12726,9 +11677,6 @@ msgstr "Dépôts"
 msgid "Repositories"
 msgstr "Dépôts"
 
-msgid "Repositories refreshed"
-msgstr "Dépôts actualisés"
-
 msgid "Repositories: {label}"
 msgstr "Dépôts : {label}"
 
@@ -12825,9 +11773,6 @@ msgstr "Réinitialisation maintenant"
 msgid "Resize panel"
 msgstr "Redimensionner le panneau"
 
-msgid "Resize to {suggestedName}"
-msgstr "Passer à {suggestedName}"
-
 msgid "Resolve all"
 msgstr "Tout résoudre"
 
@@ -12898,9 +11843,6 @@ msgstr "Redémarrer le démon de terminal ?"
 msgid "Restart terminals"
 msgstr "Redémarrer les terminaux"
 
-msgid "Restart workspace"
-msgstr "Redémarrer l'espace de travail"
-
 msgid "Restart workspaces to pick up new agent credentials."
 msgstr "Redémarrez les espaces de travail pour prendre en compte les nouveaux identifiants de l'agent."
 
@@ -12909,9 +11851,6 @@ msgstr "{restartedOrgCount} services d'hôte redémarrés"
 
 msgid "Restarted 1 host service"
 msgstr "1 service d'hôte redémarré"
-
-msgid "Restarted at {label}"
-msgstr "Redémarrée en {label}"
 
 msgid "Restarting"
 msgstr "Redémarrage"
@@ -12987,9 +11926,6 @@ msgstr "« {workspaceName} » restauré"
 
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "Restauration de « {workspaceName} »…"
-
-msgid "Restoring Claude's session"
-msgstr "Restauration de la session de Claude"
 
 msgid "Restoring your session"
 msgstr "Restauration de votre session"
@@ -13070,23 +12006,14 @@ msgstr "Revue"
 msgid "Review each failure before deciding whether to continue."
 msgstr "Examinez chaque échec avant de décider de continuer."
 
-msgid "Review loads when the workspace wakes up"
-msgstr "La revue se charge au réveil de l’espace de travail"
-
 msgid "Review pending"
 msgstr "Revue en attente"
-
-msgid "Review requested"
-msgstr "Revue demandée"
 
 msgid "Review required"
 msgstr "Revue requise"
 
 msgid "Review these runs in All runs"
 msgstr "Examiner ces exécutions dans Toutes les exécutions"
-
-msgid "Review thread…"
-msgstr "Fil de revue…"
 
 msgid "Review what this turn has changed so far"
 msgstr "Examiner ce que ce tour a modifié jusqu'ici"
@@ -13153,9 +12080,6 @@ msgstr "Rôles"
 msgid "Roles of {presetName}"
 msgstr "Rôles de {presetName}"
 
-msgid "Rotate"
-msgstr "Faire pivoter"
-
 msgid "Rotate device"
 msgstr "Pivoter l'appareil"
 
@@ -13173,9 +12097,6 @@ msgstr "Routines"
 
 msgid "Row actions"
 msgstr "Actions de la ligne"
-
-msgid "Rows changed"
-msgstr "Lignes modifiées"
 
 msgid "Rule"
 msgstr "Règle"
@@ -13332,17 +12253,11 @@ msgstr "Le bac à sable ne répond plus"
 msgid "Save"
 msgstr "Enregistrer"
 
-msgid "Save a checkpoint to {name}?"
-msgstr "Enregistrer un point de contrôle dans {name} ?"
-
 msgid "Save All"
 msgstr "Tout enregistrer"
 
 msgid "Save and continue"
 msgstr "Enregistrer et continuer"
-
-msgid "Save as environment"
-msgstr "Enregistrer comme environnement"
 
 msgid "Save as view"
 msgstr "Enregistrer comme vue"
@@ -13350,17 +12265,11 @@ msgstr "Enregistrer comme vue"
 msgid "Save Changes"
 msgstr "Enregistrer les modifications"
 
-msgid "Save checkpoint"
-msgstr "Enregistrer un point de contrôle"
-
 msgid "Save edits"
 msgstr "Enregistrer les modifications"
 
 msgid "Save edits (⌘S)"
 msgstr "Enregistrer les modifications (⌘S)"
-
-msgid "Save environment"
-msgstr "Enregistrer l’environnement"
 
 msgid "Save failed: {message}"
 msgstr "Échec de l'enregistrement : {message}"
@@ -13383,16 +12292,6 @@ msgstr "Enregistrer la vue"
 msgid "Saved"
 msgstr "Enregistré"
 
-#. placeholder {0}: created?.name ?? name.trim()
-msgid "Saved \"{0}\" as an environment"
-msgstr "« {0} » enregistré comme environnement"
-
-msgid "Saved {name}"
-msgstr "{name} enregistré"
-
-msgid "Saved {name}, but its setup workspace could not start: {reason}"
-msgstr "{name} enregistré, mais son espace de travail de configuration n’a pas pu démarrer : {reason}"
-
 msgid "Saved for new Claude sessions"
 msgstr "Enregistré pour les nouvelles sessions Claude"
 
@@ -13404,18 +12303,6 @@ msgstr "Enregistré, laissez vide pour le conserver"
 
 msgid "Saver"
 msgstr "Économie"
-
-msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
-msgstr "Enregistre cet espace de travail tel qu’il est, avec tout ce qui y est installé. Les nouveaux espaces de travail de {name} partiront de ce point de contrôle. L’espace de travail s’arrête un instant pendant l’enregistrement."
-
-msgid "Saving a checkpoint to {name}..."
-msgstr "Enregistrement d’un point de contrôle dans {name}..."
-
-msgid "Saving as an environment..."
-msgstr "Enregistrement comme environnement..."
-
-msgid "Saving its work and its chats…"
-msgstr "Enregistrement de son travail et de ses discussions…"
 
 msgid "Saving..."
 msgstr "Enregistrement..."
@@ -13444,9 +12331,6 @@ msgstr "Provisionnement SCIM"
 msgid "Screen Sharing"
 msgstr "Partage d'écran"
 
-msgid "Screenshot copied"
-msgstr "Capture d’écran copiée"
-
 msgid "Screenshot copied to clipboard"
 msgstr "Capture d'écran copiée dans le presse-papiers"
 
@@ -13455,9 +12339,6 @@ msgstr "Aperçu de la capture d'écran"
 
 msgid "Screenshots"
 msgstr "Captures d'écran"
-
-msgid "Script editor with file drop support"
-msgstr "Éditeur de script avec prise en charge du dépôt de fichiers"
 
 msgid "Scroll the active terminal to the bottom"
 msgstr "Faire défiler le terminal actif jusqu'en bas"
@@ -13495,9 +12376,6 @@ msgstr "Rechercher des automatisations"
 
 msgid "Search branches..."
 msgstr "Rechercher des branches..."
-
-msgid "Search by key name..."
-msgstr "Rechercher par nom de clé..."
 
 msgid "Search changed files"
 msgstr "Rechercher les fichiers modifiés"
@@ -13577,14 +12455,8 @@ msgstr "Rechercher des plugins ou des fichiers..."
 msgid "Search previous prompts..."
 msgstr "Rechercher dans les prompts précédents..."
 
-msgid "Search projects"
-msgstr "Rechercher des projets"
-
 msgid "Search projects..."
 msgstr "Rechercher des projets..."
-
-msgid "Search projects…"
-msgstr "Rechercher des projets…"
 
 msgid "Search pull requests"
 msgstr "Rechercher des pull requests"
@@ -13719,14 +12591,8 @@ msgstr "Sélectionner une image"
 msgid "Select base branch…"
 msgstr "Sélectionner la branche de base…"
 
-msgid "Select channels"
-msgstr "Sélectionner des canaux"
-
 msgid "Select commit range"
 msgstr "Sélectionner une plage de commits"
-
-msgid "Select data sources"
-msgstr "Sélectionner des sources de données"
 
 msgid "Select default worktree location"
 msgstr "Sélectionner l'emplacement par défaut des worktrees"
@@ -13758,9 +12624,6 @@ msgstr "Sélectionner un son de notification"
 msgid "Select parent directory to clone into"
 msgstr "Sélectionner le répertoire parent dans lequel cloner"
 
-msgid "Select people"
-msgstr "Sélectionner des personnes"
-
 msgid "Select project"
 msgstr "Sélectionner un projet"
 
@@ -13779,14 +12642,8 @@ msgstr "Sélectionner des dépôts"
 msgid "Select run"
 msgstr "Sélectionner l'exécution"
 
-msgid "Select senders"
-msgstr "Sélectionner des expéditeurs"
-
 msgid "Select task"
 msgstr "Sélectionner la tâche"
-
-msgid "Select teams"
-msgstr "Sélectionner des équipes"
 
 msgid "Select terminal script directory"
 msgstr "Sélectionner le répertoire du script de terminal"
@@ -13850,12 +12707,6 @@ msgstr "Envoi…"
 #. placeholder {2}: selectedConfig.label
 msgid "Sends {0} characters of terminal context (about {1} tokens) to {2}."
 msgstr "Envoie {0} caractères de contexte du terminal (environ {1} tokens) à {2}."
-
-msgid "Sensitive"
-msgstr "Sensible"
-
-msgid "Sensitive values are encrypted and cannot be revealed in the UI after saving."
-msgstr "Les valeurs sensibles sont chiffrées et ne peuvent plus être affichées après l’enregistrement."
 
 msgid "Sent"
 msgstr "Envoyée"
@@ -13936,9 +12787,6 @@ msgstr "Choisir un canal…"
 msgid "Set color to {0}"
 msgstr "Définir la couleur sur {0}"
 
-msgid "Set date"
-msgstr "Définir une date"
-
 msgid "Set group color"
 msgstr "Définir la couleur du groupe"
 
@@ -13952,24 +12800,14 @@ msgstr "Définir le projet…"
 msgid "Set Run"
 msgstr "Définir l'exécution"
 
-msgid "Set this project"
-msgstr "Définir ce projet"
-
 msgid "Set up"
 msgstr "Configurer"
-
-#. placeholder {0}: environment.name
-msgid "Set up {0}"
-msgstr "Configurer {0}"
 
 msgid "Set up a host over SSH"
 msgstr "Configurer un hôte via SSH"
 
 msgid "Set up an automation"
 msgstr "Configurer une automatisation"
-
-msgid "Set up Environment"
-msgstr "Configurer l’environnement"
 
 msgid "Set up project on {hostName}"
 msgstr "Configurer le projet sur {hostName}"
@@ -13989,17 +12827,11 @@ msgstr "Repasser un plugin installé en Disponible laisse sa copie à chacun ; i
 msgid "Setting saved"
 msgstr "Paramètre enregistré"
 
-msgid "Setting up the new workspace…"
-msgstr "Configuration du nouvel espace de travail…"
-
 msgid "Settings"
 msgstr "Paramètres"
 
 msgid "Settings ({settingsHotkey})"
 msgstr "Paramètres ({settingsHotkey})"
-
-msgid "Settings are not available for this device"
-msgstr "Les réglages ne sont pas disponibles pour cet appareil"
 
 msgid "Settings..."
 msgstr "Paramètres..."
@@ -14033,9 +12865,6 @@ msgstr "Partager la page"
 
 msgid "Share page (public)"
 msgstr "Partager la page (publique)"
-
-msgid "Share workspace"
-msgstr "Partager l’espace de travail"
 
 msgid "Shared"
 msgstr "Partagé"
@@ -14102,9 +12931,6 @@ msgstr "Afficher le programme d'installation d'Apple"
 msgid "Show archived"
 msgstr "Afficher les archivés"
 
-msgid "Show Borders"
-msgstr "Afficher les bordures"
-
 msgid "Show checks"
 msgstr "Afficher les vérifications"
 
@@ -14134,9 +12960,6 @@ msgstr "Afficher les e-mails"
 
 msgid "Show everyone who opened this page"
 msgstr "Afficher toutes les personnes ayant ouvert cette page"
-
-msgid "Show everyone who opened this workspace"
-msgstr "Afficher toutes les personnes ayant ouvert cet espace de travail"
 
 msgid "Show fewer"
 msgstr "Afficher moins"
@@ -14270,10 +13093,6 @@ msgstr "Affiché publiquement à côté de votre nom."
 msgid "Shows the Messages entry with its unread count."
 msgstr "Affiche l'entrée Messages avec le nombre de messages non lus."
 
-#. placeholder {0}: selected.name
-msgid "Shut down {0}"
-msgstr "Éteindre {0}"
-
 msgid "Sidebar"
 msgstr "Barre latérale"
 
@@ -14378,12 +13197,6 @@ msgstr "Simuler une mise à jour : erreur"
 msgid "Simulate update: ready"
 msgstr "Simuler une mise à jour : prête"
 
-msgid "Simulator"
-msgstr "Simulateur"
-
-msgid "Simulator starts when the workspace wakes up"
-msgstr "Le simulateur démarre au réveil de l’espace de travail"
-
 msgid "Single tab + panes"
 msgstr "Onglet unique + volets"
 
@@ -14407,9 +13220,6 @@ msgstr "Teinte de peau"
 
 msgid "Skip"
 msgstr "Passer"
-
-msgid "Skip & save"
-msgstr "Passer et enregistrer"
 
 msgid "Skip All"
 msgstr "Tout ignorer"
@@ -14447,21 +13257,11 @@ msgstr "segments"
 msgid "Slug"
 msgstr "Slug"
 
-msgctxt "machine size"
-msgid "Small"
-msgstr "Petite"
-
 msgid "Smileys & People"
 msgstr "Smileys et personnes"
 
-msgid "Snapshot"
-msgstr "Instantané"
-
 msgid "Snapshot the worktree before and after each chat turn, so its card lists every changed file, shell edits included, and can undo them. Each prompt waits for its snapshot first."
 msgstr "Prend un instantané du worktree avant et après chaque tour du chat, pour que sa carte liste chaque fichier modifié, y compris les modifications faites dans le shell, et puisse les annuler. Chaque prompt attend d'abord son instantané."
-
-msgid "Snapshots this workspace as it is now, with everything installed in it. New workspaces from the environment start from that snapshot."
-msgstr "Prend un instantané de cet espace de travail tel qu’il est maintenant, avec tout ce qui y est installé. Les nouveaux espaces de travail de cet environnement partent de cet instantané."
 
 msgid "Some chat history could not be loaded."
 msgstr "Une partie de l’historique des discussions n’a pas pu être chargée."
@@ -14502,9 +13302,6 @@ msgstr "Quelqu'un"
 msgid "serverError.page.entryPathHeldByColleague"
 msgstr "Quelqu'un d'autre a déjà publié {entryPath} depuis cet espace de travail. Publiez avec un id de page explicite pour ajouter une version à sa page, ou déplacez le fichier."
 
-msgid "Someone is moving this workspace…"
-msgstr "Quelqu'un déplace cet espace de travail…"
-
 msgid "Something else? Add it here"
 msgstr "Autre chose ? Ajoutez-le ici"
 
@@ -14513,9 +13310,6 @@ msgstr "Autre chose ? Saisissez votre propre réponse"
 
 msgid "Something went wrong"
 msgstr "Une erreur est survenue"
-
-msgid "Something went wrong during the move."
-msgstr "Une erreur s’est produite pendant le déplacement."
 
 msgid "Something went wrong."
 msgstr "Une erreur est survenue."
@@ -14537,9 +13331,6 @@ msgstr "Trier les espaces de travail"
 
 msgid "Sort workspaces ({currentLabel})"
 msgstr "Trier les espaces de travail ({currentLabel})"
-
-msgid "Sort workspaces ({currentLabel}) · {hostLabel}"
-msgstr "Trier les espaces de travail ({currentLabel}) · {hostLabel}"
 
 msgid "Sounds and ringtone for completed tasks"
 msgstr "Sons et sonnerie pour les tâches terminées"
@@ -14586,9 +13377,6 @@ msgstr "Fractionner vers la droite"
 msgid "Split the current pane along its longer side"
 msgstr "Fractionner le volet actuel dans le sens de sa plus grande longueur"
 
-msgid "Split the current pane and open a mobile simulator"
-msgstr "Fractionner le volet actuel et ouvrir un simulateur mobile"
-
 msgid "Split the current pane and open a new browser pane"
 msgstr "Fractionner le volet actuel et ouvrir un nouveau volet navigateur"
 
@@ -14609,9 +13397,6 @@ msgstr "Vue côte à côte"
 
 msgid "Split with Desktop"
 msgstr "Diviser avec le bureau"
-
-msgid "Split with Mobile Simulator"
-msgstr "Diviser avec le simulateur mobile"
 
 msgid "Split with New Browser"
 msgstr "Fractionner avec un navigateur"
@@ -14711,14 +13496,8 @@ msgstr "Démarre une nouvelle session d'agent avec le contexte récent de ce ter
 msgid "Start a new chat"
 msgstr "Démarrer une nouvelle discussion"
 
-msgid "Start agent"
-msgstr "Démarrer l’agent"
-
 msgid "Start browsing"
 msgstr "Commencer à naviguer"
-
-msgid "Start date"
-msgstr "Date de début"
 
 msgid "Start fresh"
 msgstr "Recommencer à zéro"
@@ -14750,20 +13529,8 @@ msgstr "Démarrage d'une nouvelle discussion…"
 msgid "Starting a workspace on this pull request"
 msgstr "Démarrage d'un espace de travail sur cette pull request"
 
-msgid "Starting cloud workspace"
-msgstr "Démarrage de l'espace de travail cloud"
-
 msgid "Starting the agent…"
 msgstr "Démarrage de l'agent…"
-
-msgid "Starting the cloud workspace…"
-msgstr "Démarrage de l'espace de travail cloud…"
-
-msgid "Starting the simulator…"
-msgstr "Démarrage du simulateur…"
-
-msgid "Starting the workspace"
-msgstr "Démarrage de l'espace de travail"
 
 msgid "Starting up. This should only take a moment."
 msgstr "Démarrage en cours. Cela ne devrait prendre qu’un instant."
@@ -14775,17 +13542,11 @@ msgstr "Démarrage…"
 msgid "Starts {0}"
 msgstr "Commence le {0}"
 
-msgid "Starts at {label} when it next wakes"
-msgstr "Démarrera en {label} à son prochain réveil"
-
 msgid "State"
 msgstr "État"
 
 msgid "Status"
 msgstr "Statut"
-
-msgid "Status changed"
-msgstr "Statut modifié"
 
 #. placeholder {0}: i18n._(BOARD_COLUMN_LABELS[column])
 msgid "Status is {0}"
@@ -14808,9 +13569,6 @@ msgstr "Étapes par prompt"
 
 msgid "Still asks in Full access mode"
 msgstr "Demande quand même en mode Accès complet"
-
-msgid "Still waking up…"
-msgstr "Réveil toujours en cours…"
 
 msgid "Stop"
 msgstr "Arrêter"
@@ -14850,25 +13608,14 @@ msgstr "Arrêter la surveillance"
 msgid "Stop workspace run command"
 msgstr "Arrêter la commande d'exécution de l'espace de travail"
 
-msgid "Stop your cloud workspaces from reaching this host?"
-msgstr "Empêcher vos espaces de travail cloud d'accéder à cet hôte ?"
-
 msgid "stopped"
 msgstr "arrêté"
 
 msgid "Stopped"
 msgstr "Arrêté"
 
-#. placeholder {0}: pressure.reap.processName
-#. placeholder {1}: gb(pressure.reap.rssMb)
-msgid "Stopped {0} ({1} GB) to free memory"
-msgstr "{0} ({1} Go) arrêté pour libérer de la mémoire"
-
 msgid "Stopped by the usage limit"
 msgstr "Arrêté par la limite d'utilisation"
-
-msgid "Stopped moving {name}"
-msgstr "Déplacement de {name} arrêté"
 
 msgid "Storage"
 msgstr "Stockage"
@@ -14890,9 +13637,6 @@ msgstr "Sous-agents · {count}"
 
 msgid "Subject"
 msgstr "Objet"
-
-msgid "Subject contains..."
-msgstr "L'objet contient..."
 
 msgid "Subject: {subject}"
 msgstr "Objet : {subject}"
@@ -14918,9 +13662,6 @@ msgstr "abonnement"
 msgid "Subscription"
 msgstr "Abonnement"
 
-msgid "Success"
-msgstr "Succès"
-
 msgid "Successful runs <0>· 7d</0>"
 msgstr "Exécutions réussies <0>· 7 j</0>"
 
@@ -14931,13 +13672,6 @@ msgid "Suggest the next prompt"
 msgstr "Suggérer la prochaine invite"
 
 msgid "Suggested"
-msgstr "Suggestions"
-
-msgctxt "machine size"
-msgid "Suggested"
-msgstr "Suggérée"
-
-msgid "Suggestions"
 msgstr "Suggestions"
 
 msgid "Summarize the changes in this workspace"
@@ -15124,9 +13858,6 @@ msgstr "Prendre une capture d'écran"
 msgid "Take control"
 msgstr "Prendre le contrôle"
 
-msgid "Take screenshot"
-msgstr "Faire une capture d'écran"
-
 msgid "Taken"
 msgstr "Déjà pris"
 
@@ -15145,9 +13876,6 @@ msgstr "Échéance"
 
 msgid "Target agent"
 msgstr "Agent cible"
-
-msgid "Target date"
-msgstr "Date cible"
 
 msgid "targetHostId does not match the workspace's host"
 msgstr "targetHostId ne correspond pas à l'hôte de l'espace de travail"
@@ -15218,9 +13946,6 @@ msgstr "Paramètres de l'équipe"
 msgid "Teams"
 msgstr "Équipes"
 
-msgid "Teardown"
-msgstr "Nettoyage"
-
 msgid "Teardown exited with code {exitCode}"
 msgstr "Le nettoyage s'est terminé avec le code {exitCode}"
 
@@ -15263,9 +13988,6 @@ msgstr "Session de terminal arrêtée"
 msgid "Terminal sessions"
 msgstr "Sessions de terminal"
 
-msgid "Terminal starts when the workspace wakes up"
-msgstr "Le terminal démarre au réveil de l’espace de travail"
-
 msgid "Terminal typography"
 msgstr "Typographie du terminal"
 
@@ -15281,9 +14003,6 @@ msgstr "Texte"
 msgid "Text color"
 msgstr "Couleur du texte"
 
-msgid "Text Size"
-msgstr "Taille du texte"
-
 msgid "Text style"
 msgstr "Style de texte"
 
@@ -15295,9 +14014,6 @@ msgstr "Ce compte n'est plus connecté — choisissez-en un autre."
 
 msgid "That agent session has no conversation to open yet. It was started but never prompted."
 msgstr "Cette session d'agent n'a pas encore de conversation à ouvrir : elle a démarré mais n'a jamais reçu de requête."
-
-msgid "That device can't be reached"
-msgstr "Cet appareil est injoignable"
 
 msgid "That endpoint could not be resolved."
 msgstr "Ce point de terminaison n'a pas pu être résolu."
@@ -15369,20 +14085,11 @@ msgstr "L'automatisation et son historique d'exécutions sont supprimés. Cette 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Le propriétaire de l'automatisation ne peut plus utiliser d'espaces de travail cloud dans cette organisation. Demandez-lui de vérifier son accès, ou exécutez l'automatisation sur un appareil."
 
-msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
-msgstr "La machine a redémarré avec {actual} vCPU au lieu de {wanted}. Redémarrez-la pour réessayer."
-
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "Le changement s'applique tout de suite. Vous payez seulement la différence pour le reste de la période."
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "Le chat reste tel quel. Les fichiers modifiés depuis ce tour, par qui que ce soit, ne sont pas touchés et sont listés."
-
-msgid "the cloud"
-msgstr "le cloud"
-
-msgid "The cloud workspace is not running. Start it, then try again."
-msgstr "L'espace de travail cloud n'est pas en cours d'exécution. Démarrez-le, puis réessayez."
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "L'espace de travail cloud aurait dû démarrer, mais n'a pas répondu à temps. La prochaine exécution réessaiera."
@@ -15398,9 +14105,6 @@ msgstr "Le délai de connexion a été dépassé"
 
 msgid "The connection was closed"
 msgstr "La connexion a été fermée"
-
-msgid "The connection was lost."
-msgstr "La connexion a été perdue."
 
 msgid "The current prompt will be replaced with the selected version. A new \"Restored\" entry will be added to history so you can undo this."
 msgstr "Le prompt actuel sera remplacé par la version sélectionnée. Une nouvelle entrée « Restauré » sera ajoutée à l'historique pour vous permettre d'annuler."
@@ -15490,18 +14194,6 @@ msgstr "Le serveur de messagerie a refusé le mot de passe enregistré. Modifiez
 msgid "The model declined to continue"
 msgstr "Le modèle a refusé de continuer"
 
-msgid "The move service couldn't be reached."
-msgstr "Le service de déplacement est injoignable."
-
-msgid "The move stopped responding, so it was ended."
-msgstr "Le déplacement ne répondait plus, il a donc été arrêté."
-
-msgid "The move timed out."
-msgstr "Le déplacement a expiré."
-
-msgid "The move was cancelled."
-msgstr "Le déplacement a été annulé."
-
 msgid "The name of your organization or team"
 msgstr "Le nom de votre organisation ou équipe"
 
@@ -15519,9 +14211,6 @@ msgstr "Le service hôte Organon pour {organization} s'est arrêté de façon in
 
 msgid "The Organon host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Le service hôte Organon s'est arrêté de façon inattendue ({cause}) et n'a pas pu être redémarré automatiquement."
-
-msgid "The other side of the move runs an older version. Restart a cloud workspace or update the device's host, then try again."
-msgstr "L'autre côté du déplacement utilise une version plus ancienne. Redémarrez un espace de travail cloud ou mettez à jour l'hôte de l'appareil, puis réessayez."
 
 msgid "The owner's account no longer exists."
 msgstr "Le compte du propriétaire n'existe plus."
@@ -15606,9 +14295,6 @@ msgstr "La pile a changé entre-temps. Vérifiez-la et réessayez."
 msgid "The stacked pull requests above it leave the queue too. Each must join again and pass its checks."
 msgstr "Les pull requests empilées au-dessus quittent aussi la file. Chacune doit la rejoindre à nouveau et réussir ses vérifications."
 
-msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
-msgstr "Le point de départ à partir duquel démarre un espace de travail cloud — une image de base, ou un sandbox que vous avez configuré et souhaitez forker."
-
 msgid "The summary for a new chat did not finish. Try again when the agent is idle."
 msgstr "Le résumé pour un nouveau chat n'a pas abouti. Réessayez quand l'agent est inactif."
 
@@ -15621,17 +14307,11 @@ msgstr "La mise à jour peut aussi :"
 msgid "The very beginning"
 msgstr "Tout au début"
 
-msgid "The workspace couldn't be reached. Check that it is running, then try again."
-msgstr "Impossible de joindre l'espace de travail. Vérifiez qu'il est en cours d'exécution, puis réessayez."
-
 msgid "The workspace is not ready yet. Try again."
 msgstr "L'espace de travail n'est pas encore prêt. Réessayez."
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "L'espace de travail auquel cette automatisation est épinglée n'existe plus sur son hôte. Épinglez-en un autre dans les paramètres de l'automatisation."
-
-msgid "The workspace's repositories, as they are checked out now. Boxes run in its region."
-msgstr "Les dépôts de l'espace de travail, tels qu'ils sont récupérés maintenant. Les boîtes s'exécutent dans sa région."
 
 msgid "Theme"
 msgstr "Thème"
@@ -15709,9 +14389,6 @@ msgstr "Cette action est irréversible."
 msgid "This channel is archived"
 msgstr "Ce canal est archivé"
 
-msgid "This chat couldn't move here. It is still in the workspace it came from."
-msgstr "Cette discussion n'a pas pu être déplacée ici. Elle est toujours dans l'espace de travail d'où elle vient."
-
 msgid "This chat is empty."
 msgstr "Cette discussion est vide."
 
@@ -15739,9 +14416,6 @@ msgstr "Cela ferme les espaces de travail sélectionnés et leurs terminaux. Les
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Cela ferme l'espace de travail et ses terminaux. Les fichiers, les branches et les autres espaces de travail du projet restent tels quels."
 
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Cet espace de travail cloud est en train de se réveiller, ce qui peut prendre jusqu’à 30 secondes après une période d’inactivité."
-
 msgid "This conversation is too long for the model"
 msgstr "Cette conversation est trop longue pour le modèle"
 
@@ -15760,9 +14434,6 @@ msgstr "Cet appareil"
 msgid "this device ({id})"
 msgstr "cet appareil ({id})"
 
-msgid "This device's host is not running"
-msgstr "L'hôte de cet appareil ne fonctionne pas"
-
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "Ce répertoire n'existe pas. Le script de terminal se rabattra sur la racine de l'espace de travail."
 
@@ -15774,9 +14445,6 @@ msgstr "Cet e-mail n'existe plus."
 
 msgid "This environment has no repositories. Create an environment with repositories in Settings, then start the workspace from it"
 msgstr "Cet environnement n'a aucun dépôt. Créez un environnement avec des dépôts dans les Paramètres, puis lancez l'espace de travail à partir de celui-ci"
-
-msgid "This environment opens {environmentRepository}, not {repository}"
-msgstr "Cet environnement ouvre {environmentRepository}, et non {repository}"
 
 msgid "This environment's repositories are fixed; promote a workspace again to change them"
 msgstr "Les dépôts de cet environnement sont figés ; promouvez à nouveau un espace de travail pour les modifier"
@@ -15801,9 +14469,6 @@ msgstr "Cet hôte est en retard sur l'application que vous utilisez. Les espaces
 
 msgid "This is {label}'s own sign-in, which it also uses outside Organon. Sign out in {label} itself."
 msgstr "Il s'agit de la connexion propre à {label}, utilisée aussi hors d'Organon. Déconnectez-vous dans {label} lui-même."
-
-msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
-msgstr "Cela prend plus de temps que d'habitude. Le bac à sable est peut-être encore en train de télécharger son image. Cela continue que cette fenêtre soit ouverte ou non."
 
 msgid "This is taking longer than usual. The session may already be ready. Reloading can pick it up."
 msgstr "Cela prend plus de temps que d'habitude. La session est peut-être déjà prête. Recharger peut la récupérer."
@@ -16025,6 +14690,9 @@ msgstr "Cette action annulera toutes les modifications non indexées et supprime
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Cette action désindexera et annulera toutes les modifications indexées. Les nouveaux fichiers indexés seront supprimés. Cette action est irréversible."
 
+msgid "This window stopped getting updates from Organon. Reload it now?"
+msgstr "Cette fenêtre ne reçoit plus les mises à jour d’Organon. La recharger maintenant ?"
+
 msgid "This workbook could not be read."
 msgstr "Impossible de lire ce classeur."
 
@@ -16039,9 +14707,6 @@ msgstr "Cet espace de travail n'a aucun projet depuis lequel dupliquer"
 
 msgid "This workspace may have been removed, or you no longer have access to it."
 msgstr "Cet espace de travail a peut-être été supprimé, ou vous n'y avez plus accès."
-
-msgid "This workspace moved"
-msgstr "Cet espace de travail a été déplacé"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "L'enregistrement de cet espace de travail existe toujours, mais son dossier worktree n'est plus sur cet hôte. Les terminaux et les actions sur les fichiers sont indisponibles."
@@ -16084,9 +14749,6 @@ msgstr "Date"
 
 msgid "Time zone"
 msgstr "Fuseau horaire"
-
-msgid "Tinted"
-msgstr "Teinté"
 
 msgid "Tip"
 msgstr "Astuce"
@@ -16289,9 +14951,6 @@ msgstr "Activer ou désactiver le mode rapide"
 msgid "Turn it back on in Settings → General."
 msgstr "Vous pouvez le réactiver dans Paramètres → Général."
 
-msgid "Turn off"
-msgstr "Désactiver"
-
 msgid "Turn off manual mode"
 msgstr "Désactiver le mode manuel"
 
@@ -16312,10 +14971,6 @@ msgstr "Désactivée car ses fichiers ont changé"
 
 msgid "Two Hands"
 msgstr "Deux mains"
-
-msgctxt "sort order"
-msgid "Type"
-msgstr "Type"
 
 msgid "Type <0>{hostName}</0> to confirm"
 msgstr "Saisissez <0>{hostName}</0> pour confirmer"
@@ -16373,12 +15028,6 @@ msgstr "Impossible de transcrire l'audio"
 
 msgid "Unable to transcribe this recording"
 msgstr "Impossible de transcrire cet enregistrement"
-
-msgid "Unarchive"
-msgstr "Désarchiver"
-
-msgid "Unarchive workspace"
-msgstr "Désarchiver l'espace de travail"
 
 msgid "Unassigned"
 msgstr "Non assignée"
@@ -16497,9 +15146,6 @@ msgstr "Espace de travail inconnu"
 msgid "Unlimited"
 msgstr "Illimité"
 
-msgid "Unlink project"
-msgstr "Délier le projet"
-
 msgid "Unlink task"
 msgstr "Dissocier la tâche"
 
@@ -16518,10 +15164,6 @@ msgstr "Impayée"
 msgid "Unpin"
 msgstr "Désépingler"
 
-msgctxt "github release action"
-msgid "Unpublished"
-msgstr "Dépubliée"
-
 msgid "Unpushed"
 msgstr "Non poussé"
 
@@ -16539,9 +15181,6 @@ msgstr "Non lus d'abord"
 
 msgid "Unresolve"
 msgstr "Rouvrir"
-
-msgid "Unresolved"
-msgstr "Non résolu"
 
 msgid "Unsaved changes"
 msgstr "Modifications non enregistrées"
@@ -16635,15 +15274,6 @@ msgstr "Mise à jour requise"
 msgid "update the branch prefix"
 msgstr "mettre à jour le préfixe de branche"
 
-msgid "Update the host service on both computers and try again."
-msgstr "Mettez à jour le service hôte sur les deux ordinateurs, puis réessayez."
-
-msgid "Update the host service on this device and try again."
-msgstr "Mettez à jour le service hôte sur cet appareil, puis réessayez."
-
-msgid "Update the value for <0>{key}</0>"
-msgstr "Modifiez la valeur de <0>{key}</0>"
-
 msgid "Update this host to message subagents"
 msgstr "Mettez à jour cet hôte pour envoyer des messages aux sous-agents"
 
@@ -16656,9 +15286,6 @@ msgstr "Mis à jour"
 #. placeholder {0}: formatRelativeTime(new Date(item.updatedAt), now)
 msgid "Updated {0}"
 msgstr "Mis à jour {0}"
-
-msgid "Updated {key}"
-msgstr "{key} mise à jour"
 
 msgid "Updated {updatedRelative}"
 msgstr "Mis à jour {updatedRelative}"
@@ -16844,12 +15471,6 @@ msgstr "user@hôte, ssh://user@hôte:2222 ou un alias de configuration ssh"
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId ne correspond pas au projet de l'espace de travail"
 
-msgid "Value"
-msgstr "Valeur"
-
-msgid "Variables"
-msgstr "Variables"
-
 msgid "Vercel AI Gateway"
 msgstr "Vercel AI Gateway"
 
@@ -16938,9 +15559,6 @@ msgstr "Nom de la vue"
 msgid "View on GitHub"
 msgstr "Voir sur GitHub"
 
-msgid "View open roles"
-msgstr "Voir les postes ouverts"
-
 msgid "View profile"
 msgstr "Voir le profil"
 
@@ -16960,12 +15578,6 @@ msgstr "Affichée"
 msgid "Visibility"
 msgstr "Visibilité"
 
-msgid "Visible to"
-msgstr "Visible par"
-
-msgid "VoiceOver"
-msgstr "VoiceOver"
-
 msgid "Volume"
 msgstr "Volume"
 
@@ -16974,13 +15586,6 @@ msgstr "VS Code"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "Attendre la configuration de l'espace de travail avant de démarrer les agents"
-
-#. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
-msgid "Waiting {0}% of the last minute"
-msgstr "En attente du CPU {0} % de la dernière minute"
-
-msgid "Waiting for activity data"
-msgstr "En attente des données d’activité"
 
 msgid "Waiting for approval. Keep this dialog open."
 msgstr "En attente d'approbation. Laissez cette fenêtre ouverte."
@@ -16994,9 +15599,6 @@ msgstr "En attente de la connexion…"
 msgid "Waiting for the subagent's first message…"
 msgstr "En attente du premier message du sous-agent…"
 
-msgid "Waiting for your input"
-msgstr "En attente de votre réponse"
-
 msgid "Waiting on background work"
 msgstr "En attente du travail en arrière-plan"
 
@@ -17005,9 +15607,6 @@ msgstr "Réveiller toutes les"
 
 msgid "Wake up"
 msgstr "Réveiller"
-
-msgid "Waking up workspace"
-msgstr "Réveil de l’espace de travail"
 
 msgid "Warn before closing a running terminal"
 msgstr "Avertir avant de fermer un terminal en cours d'exécution"
@@ -17054,9 +15653,6 @@ msgstr "Nous avons levé {amount} en seed pour vous aider à lancer une armée d
 msgid "We'll bring you back as soon as we reconnect."
 msgstr "Vous retrouverez votre espace dès la connexion rétablie."
 
-msgid "We're hiring"
-msgstr "Nous recrutons"
-
 msgid "Web Fetch"
 msgstr "Récupération web"
 
@@ -17071,9 +15667,6 @@ msgstr "Serveurs web"
 
 msgid "Webhook trigger not found"
 msgstr "Déclencheur webhook introuvable"
-
-msgid "Webhook triggered"
-msgstr "Webhook déclenché"
 
 msgid "Website"
 msgstr "Site web"
@@ -17174,17 +15767,11 @@ msgstr "Où un espace de travail affiche ses terminaux et ses chats. Les fichier
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "Ce qu'ouvrent les badges de ports détectés de la barre latérale lorsqu'on clique dessus."
 
-msgid "Where did you hear about Organon?"
-msgstr "Où avez-vous découvert Organon ?"
-
 msgid "Where the repository and new worktrees live on this host."
 msgstr "Où se trouvent le dépôt et les nouveaux worktrees sur cet hôte."
 
 msgid "Where this terminal script is available."
 msgstr "Où ce script de terminal est disponible."
-
-msgid "Where? (optional)"
-msgstr "Où ? (facultatif)"
 
 msgid "Who can open it"
 msgstr "Qui peut l’ouvrir"
@@ -17199,12 +15786,6 @@ msgctxt "context window size"
 msgid "Window"
 msgstr "Taille"
 
-msgid "with an attachment"
-msgstr "avec une pièce jointe"
-
-msgid "with or without attachments"
-msgstr "avec ou sans pièce jointe"
-
 msgid "Work with your agents across your favorite tools"
 msgstr "Travaillez avec vos agents dans vos outils préférés"
 
@@ -17218,9 +15799,6 @@ msgstr "A travaillé {0} min {1} s"
 
 msgid "Worked for {seconds}s"
 msgstr "A travaillé {seconds} s"
-
-msgid "Workflow run completed…"
-msgstr "Exécution de workflow terminée…"
 
 msgid "Working"
 msgstr "En cours"
@@ -17251,9 +15829,6 @@ msgstr "Activité de l'espace de travail"
 msgid "Workspace agents"
 msgstr "Agents des espaces de travail"
 
-msgid "Workspace archived"
-msgstr "Espace de travail archivé"
-
 msgid "Workspace config"
 msgstr "Configuration de l'espace de travail"
 
@@ -17271,9 +15846,6 @@ msgstr "Espace de travail introuvable"
 
 msgid "Workspace path is not available"
 msgstr "Le chemin de l'espace de travail n'est pas disponible"
-
-msgid "Workspace restored"
-msgstr "Espace de travail restauré"
 
 msgid "workspace root"
 msgstr "racine de l'espace de travail"
@@ -17295,9 +15867,6 @@ msgstr "Worktree de l'espace de travail indisponible"
 
 msgid "Workspaces"
 msgstr "Espaces de travail"
-
-msgid "Workspaces started from this environment will stop receiving it."
-msgstr "Les espaces de travail démarrés depuis cet environnement ne le recevront plus."
 
 msgid "Workspaces you can open will show up here."
 msgstr "Les espaces de travail que vous pouvez ouvrir apparaîtront ici."
@@ -17366,10 +15935,6 @@ msgstr "Écrit"
 
 msgid "X handle"
 msgstr "Identifiant X"
-
-msgctxt "machine size"
-msgid "X-Large"
-msgstr "X-Grande"
 
 msgid "Yellow"
 msgstr "Jaune"
@@ -17450,9 +16015,6 @@ msgstr "Vous n'avez pas accès à cet hôte"
 msgid "You don't have permission to remove this member"
 msgstr "Vous n'avez pas la permission de retirer ce membre"
 
-msgid "You have unsaved environment variables. Are you sure you want to close?"
-msgstr "Vous avez des variables d’environnement non enregistrées. Voulez-vous vraiment fermer ?"
-
 msgid "You mentioned {names}, but they're not in #{channelName}. Add them to the channel?"
 msgstr "Vous avez mentionné {names}, mais ces personnes ne sont pas dans #{channelName}. Les ajouter au canal ?"
 
@@ -17496,9 +16058,6 @@ msgstr "Vous êtes sur le point de changer votre rôle de {currentRoleName} à {
 msgid "You're all set!"
 msgstr "Tout est prêt !"
 
-msgid "You're one of our most active users. Come help us build it."
-msgstr "Vous êtes l'un de nos utilisateurs les plus actifs. Venez nous aider à le construire."
-
 msgid "You're signed in"
 msgstr "Vous êtes connecté"
 
@@ -17507,9 +16066,6 @@ msgstr "Vous êtes à jour !"
 
 msgid "You're viewing #{channelName}"
 msgstr "Vous consultez #{channelName}"
-
-msgid "Your account can be connected later in Settings → Connections"
-msgstr "Vous pourrez connecter votre compte plus tard dans Réglages → Connexions"
 
 msgid "Your account is managed by your organization. Contact your admin to create a new organization."
 msgstr "Votre compte est géré par votre organisation. Contactez votre administrateur pour créer une nouvelle organisation."
@@ -17526,14 +16082,8 @@ msgstr "L'historique de votre chat est conservé. Seul l'agent redémarre."
 msgid "Your chats, next to your work"
 msgstr "Vos discussions, à côté de votre travail"
 
-msgid "Your cloud workspaces will no longer be able to reach this host."
-msgstr "Vos espaces de travail cloud ne pourront plus accéder à cet hôte."
-
 msgid "Your email, next to your work"
 msgstr "Vos e-mails, à côté de votre travail"
-
-msgid "Your GitHub account"
-msgstr "Votre compte GitHub"
 
 msgid "Your GitHub account cannot reach a repository in this environment"
 msgstr "Votre compte GitHub ne peut pas accéder à un dépôt de cet environnement"
@@ -17567,9 +16117,6 @@ msgstr "Votre organisation a atteint sa limite d'utilisation du cloud. Relevez l
 msgid "Your organization has reached its environment limit ({0}). Archive an environment, or upgrade in Settings, Billing to add more."
 msgstr "Votre organisation a atteint sa limite d'environnements ({0}). Archivez un environnement ou passez à un forfait supérieur dans Paramètres, Facturation pour en ajouter."
 
-msgid "Your organization has reached its limit of {reachedLimit} environments. Archive one to make room."
-msgstr "Votre organisation a atteint sa limite de {reachedLimit} environnements. Archivez-en un pour libérer de la place."
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.managedByOrganization"
 msgstr "Votre organisation installe {plugin} pour vous, il ne peut donc pas être désinstallé. Vous pouvez le désactiver."
@@ -17577,14 +16124,8 @@ msgstr "Votre organisation installe {plugin} pour vous, il ne peut donc pas êtr
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "Votre organisation installe ce plugin pour vous. Vous pouvez le désactiver, mais pas le supprimer."
 
-msgid "Your organization reached its cloud usage limit. This workspace stops in a few minutes unless the limit is raised."
-msgstr "Votre organisation a atteint sa limite d'utilisation du cloud. Cet espace de travail s'arrêtera dans quelques minutes si la limite n'est pas relevée."
-
 msgid "Your own accounts. Your organization's integrations let Organon reach its tools; connecting yours makes the work Organon does for you show up as you."
 msgstr "Vos propres comptes. Les intégrations de votre organisation permettent à Organon d'accéder à ses outils ; connecter les vôtres fait apparaître à votre nom le travail que Organon fait pour vous."
-
-msgid "Your plan does not include cloud environments."
-msgstr "Votre forfait n'inclut pas d'environnements cloud."
 
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "Votre forfait n'inclut pas d'environnements cloud. Passez à un forfait supérieur dans Paramètres, Facturation pour en créer un."
@@ -17615,9 +16156,6 @@ msgstr "Votre version : {currentVersion}"
 
 msgid "Your workspace admin turns on device code sign-in for Codex."
 msgstr "L’administrateur de votre espace de travail active la connexion par code d’appareil pour Codex."
-
-msgid "Your workspace is unchanged. You can move it again in a few minutes."
-msgstr "Votre espace de travail n’a pas changé. Vous pourrez le déplacer de nouveau dans quelques minutes."
 
 msgid "Zap"
 msgstr "Éclair"
