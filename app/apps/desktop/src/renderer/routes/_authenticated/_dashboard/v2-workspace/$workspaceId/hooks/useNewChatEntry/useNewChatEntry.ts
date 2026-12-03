@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProviderEntries";
 import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/settings/usage/hooks/useSetDefaultUsageAccount";
-import { fallbackAccountKey } from "renderer/routes/_authenticated/utils/fallbackOrder";
+import { selectNewChatEntry } from "./selectNewChatEntry";
 import type { ProviderEntry } from "renderer/routes/_authenticated/utils/providerEntries";
 
 /**
@@ -27,23 +27,6 @@ export function useNewChatEntry(
 		);
 		// shortcut: when every entry is exhausted, keep the prior default until a no-quota screen exists.
 		if (!entry?.launch) return null;
-		const login = accounts?.find(
-			(account) => fallbackAccountKey(account) === entry.launch?.account,
-		);
-		if (
-			login &&
-			!login.isDefault &&
-			(login.agent === "claude" || login.agent === "codex")
-		) {
-			try {
-				await setDefaultAccount({
-					agent: login.agent,
-					selection: login.selection,
-				});
-			} catch (error) {
-				console.warn("[new-chat] could not set the login", error);
-			}
-		}
-		return entry;
+		return selectNewChatEntry(entry, accounts ?? [], setDefaultAccount);
 	}, [enabled, entries, accounts, setDefaultAccount]);
 }

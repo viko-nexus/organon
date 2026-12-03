@@ -123,7 +123,14 @@ export function useAgentSessionLauncher({
 	);
 
 	const openNewChat = useCallback<OpenNewChat>(async () => {
-		const entry = await newChatEntry();
+		let entry: Awaited<ReturnType<typeof newChatEntry>>;
+		try {
+			entry = await newChatEntry();
+		} catch (error) {
+			console.warn("[new-chat] could not set the login", error);
+			toast.error(errorMessage(error, t({ message: "Unknown error" })));
+			return null;
+		}
 		const launch = entry?.launch;
 		if (launch) {
 			return openChatPane({

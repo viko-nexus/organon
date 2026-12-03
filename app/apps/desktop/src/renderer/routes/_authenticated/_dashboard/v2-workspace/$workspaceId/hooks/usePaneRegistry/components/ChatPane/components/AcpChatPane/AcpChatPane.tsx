@@ -398,9 +398,12 @@ export function AcpChatPane({
 										providerEntryKey: entry.key,
 									})
 								: onNewChat(presetLabel),
-						)
+						).catch((error: unknown) => {
+							console.warn("[new-chat] could not set the login", error);
+							toast.error(errorMessage(error, t({ message: "Unknown error" })));
+						})
 				: undefined,
-		[onNewChat, presetLabel, newChatEntry],
+		[onNewChat, presetLabel, newChatEntry, t],
 	);
 
 	const startFresh = useCallback(() => {
