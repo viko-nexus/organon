@@ -1,6 +1,6 @@
 # Phase 15 · Self-learning memory, after Hermes Agent
 
-**Status: proposed 2026-12-03, not decided.** The owner asked to study how
+**Status: approved 2026-12-03 (stage 1 first, D-86).** The owner asked to study how
 [Hermes Agent](https://github.com/nousresearch/hermes-agent) updates its own memory when something
 should be improved, so Organon's agents get smarter over time, and to record it as a plan first.
 Nothing is built yet.
@@ -48,13 +48,24 @@ the **trigger, the review prompts and the safety gate**, not Hermes' storage or 
   write and on load, require approval, never let a review write `CLAUDE.md` or `AGENTS.md`.
 - **Parallel writers:** several worktrees can write at once; lock, reread, write.
 
-## Open decisions for the owner
+## Owner decisions (2026-12-03, [D-86](../product/decisions.md))
 
-1. Start with stage 1 only (manual review with approval)?
-2. Which model runs the review (the chat's own, or a cheaper one such as Haiku)?
-3. Where approved memory lives: one global file, or one per project?
+1. **Stage 1 first.** The manual "Review this chat" with approval is built before the automatic
+   trigger and the skill review.
+2. **Review model:** a cheaper model, chosen from the providers that still have quota (the same
+   quota readings and fallback order the chat uses).
+3. **Where memory lives:** two layers, chosen automatically by the reviewer as Hermes splits agent
+   memory from the user profile:
+   - **global** (`~/.organon/memory/global.md`) for facts that hold in every project, such as the
+     owner's language and reply style;
+   - **per project** (`~/.organon/memory/projects/<project-id>.md`) for facts about one project.
+   Both are size-capped and kept outside the repositories. Organon gives them to the agent when a
+   chat starts; how each provider takes them (system-prompt append, first message, or an import
+   line) is checked in the stage 1 design.
 
 ## Not verified
 
+- How each provider (Claude Code over ACP, Codex, Antigravity) can take extra memory at chat start
+  without editing files in the repository.
 - Whether Codex and Antigravity read an import line in their instruction files.
 - Hermes' behaviour is read from code only; nothing was run.
