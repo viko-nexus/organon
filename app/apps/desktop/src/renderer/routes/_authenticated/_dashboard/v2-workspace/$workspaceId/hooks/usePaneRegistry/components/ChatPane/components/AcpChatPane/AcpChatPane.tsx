@@ -61,7 +61,7 @@ import { AcpRecovery } from "./components/AcpRecovery";
 import { DraftChat } from "./components/DraftChat";
 import { useChatSessionLiveness } from "./hooks/useChatSessionLiveness";
 import { useReplacementSession } from "./hooks/useReplacementSession";
-import { closeChatForAccountSwitch } from "./utils/closeChatForAccountSwitch";
+import { closeChatForAccountSwitch, closeChatForProviderSwitch } from "./utils/closeChatForAccountSwitch";
 import { createWhenReachable } from "./utils/createWhenReachable";
 import { leftFallbackKeys, markFallbackLeft } from "./utils/leftFallbackKeys";
 import {
@@ -768,30 +768,20 @@ export function AcpChatPane({
 					const nextAccount = accounts.find(
 						(account) => fallbackAccountKey(account) === launch?.account,
 					);
-					if (
-						nextAccount &&
-						(nextAccount.agent === "claude" || nextAccount.agent === "codex")
-					) {
-						// The new chat starts on the provider's default login.
-						try {
-							await setDefaultAccount({
-								agent: nextAccount.agent,
-								selection: nextAccount.selection,
-							});
-						} catch (error) {
-							console.warn("[acp-chat] could not set the login", error);
-							toast.error(errorMessage(error, t({ message: "Unknown error" })));
-							return;
-						}
-					}
-					if (sessionId) {
-						try {
-							await wiring.transport.closeSession({ sessionId });
-						} catch (error) {
-							console.warn("[acp-chat] could not stop the chat session", error);
-							toast.error(t({ message: "Couldn't stop the chat" }));
-							return;
-						}
+					try {
+						await closeChatForProviderSwitch({
+							transport: wiring.transport,
+							sessionId,
+							setAccount: async () => {
+								if (nextAccount && (nextAccount.agent === "claude" || nextAccount.agent === "codex")) {
+									await setDefaultAccount({ agent: nextAccount.agent, selection: nextAccount.selection });
+								}
+							},
+						});
+					} catch (error) {
+						console.warn("[acp-chat] provider switch failed", error);
+						toast.error(errorMessage(error, t({ message: "Unknown error" })));
+						return false;
 					}
 					if (!mounted.current) return;
 					recordFeatureEvent("agent_switch", {

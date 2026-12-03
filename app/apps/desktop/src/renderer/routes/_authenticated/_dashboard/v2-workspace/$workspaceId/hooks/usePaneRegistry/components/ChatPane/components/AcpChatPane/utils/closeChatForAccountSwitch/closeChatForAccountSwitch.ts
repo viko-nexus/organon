@@ -10,6 +10,19 @@ type Transport = Pick<ChatTransport, "getQueue"> & {
 	): Promise<unknown>;
 };
 
+export async function closeChatForProviderSwitch({
+	transport,
+	sessionId,
+	setAccount,
+}: {
+	transport: Pick<Transport, "closeSession">;
+	sessionId: string | null;
+	setAccount: () => Promise<unknown>;
+}): Promise<void> {
+	if (sessionId) await transport.closeSession({ sessionId });
+	await setAccount();
+}
+
 export async function closeChatForAccountSwitch({
 	transport,
 	sessionId,
