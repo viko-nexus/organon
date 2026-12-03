@@ -23,12 +23,7 @@ import { useHotkeyDisplay } from "renderer/hotkeys";
 import type { MenuParts } from "renderer/lib/menuParts";
 import { useDashboardSidebarPortKill } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useDashboardSidebarPortKill";
 import { useDashboardSidebarWorkspacePorts } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/providers/DashboardSidebarPortsProvider";
-import { WorkspaceMoveMenu } from "renderer/routes/_authenticated/_dashboard/components/WorkspaceMoveMenu";
 import { useCopyShareLink } from "renderer/routes/_authenticated/_dashboard/hooks/useCopyShareLink";
-import type {
-	MovableWorkspace,
-	WorkspaceMoveDirection,
-} from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceMoveDirections";
 
 export interface WorkspaceMenuState {
 	workspaceId: string;
@@ -61,11 +56,6 @@ interface WorkspaceMenuItemsProps {
 	parts: MenuParts;
 	state: WorkspaceMenuState;
 	actions: WorkspaceMenuActions;
-	/** Absent when the workspace can move nowhere. */
-	move?: {
-		directions: WorkspaceMoveDirection[];
-		workspace: MovableWorkspace;
-	};
 	/** Placed first, above the leading items. */
 	openInItem?: ReactNode;
 	/** Items above the shared ones, with their own separator. */
@@ -82,7 +72,6 @@ export function WorkspaceMenuItems({
 	parts,
 	state,
 	actions,
-	move,
 	leadingItems,
 	openInItem,
 	groupItems,
@@ -184,16 +173,6 @@ export function WorkspaceMenuItems({
 				</Item>
 			)}
 			{groupItems}
-			{move && (
-				<>
-					<Separator />
-					<WorkspaceMoveMenu
-						parts={parts}
-						workspace={move.workspace}
-						directions={move.directions}
-					/>
-				</>
-			)}
 			{afterMoveItems}
 			{(actions.onRemoveFromSidebar ||
 				ports.length > 0 ||

@@ -8,7 +8,6 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { useWorkspaceMoveDirections } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceMoveDirections";
 import { useOptimisticActions } from "renderer/routes/_authenticated/hooks/useOptimisticActions";
 import { RenameBranchDialog } from "renderer/screens/main/components/WorkspaceSidebar/WorkspaceListItem/components";
 import {
@@ -77,14 +76,6 @@ export function DashboardSidebarWorkspaceItem({
 	const environmentItem = isCloudWorkspace ? (
 		<ManageEnvironmentItem workspaceId={id} />
 	) : undefined;
-	const moveDirections = useWorkspaceMoveDirections(workspace.hostId);
-	const move =
-		moveDirections.length > 0
-			? {
-					directions: moveDirections,
-					workspace: { id, hostId: workspace.hostId, projectId, name },
-				}
-			: undefined;
 	const { status: workspaceStatus } = useSidebarWorkspaceStatus(id);
 	const {
 		cancelRename,
@@ -278,7 +269,6 @@ export function DashboardSidebarWorkspaceItem({
 						<DashboardSidebarWorkspaceContextMenu
 							workspaceId={id}
 							projectId={projectId}
-							move={move}
 							isSessionWorkspace={isSessionWorkspace}
 							isInSection={isInSection}
 							isUnread={isUnread}
@@ -369,7 +359,6 @@ export function DashboardSidebarWorkspaceItem({
 					<DashboardSidebarWorkspaceContextMenu
 						workspaceId={id}
 						projectId={projectId}
-						move={move}
 						isSessionWorkspace={isSessionWorkspace}
 						isInSection={isInSection}
 						isUnread={isUnread}

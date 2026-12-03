@@ -1,15 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { CommandEmpty, CommandGroup, CommandList } from "@organon/ui/command";
 import { type ReactNode, useMemo } from "react";
-import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/hooks/useAccessibleV2Workspaces";
 import { useCommandContext } from "../../core/ContextProvider";
 import { rankSections, scoreCommand } from "../../core/rankCommands";
 import type { Command } from "../../core/types";
 import { useActiveCommands } from "../../core/useActiveCommands";
 import { WORKSPACES_COMMAND_ID } from "../../modules/navigation/commands";
-import { ChatSearchResults } from "../ChatSearchResults";
 import { CommandItemRow } from "../CommandItemRow/CommandItemRow";
 import { useSwitcherGroups } from "../WorkspaceList/hooks/useSwitcherGroups";
 import {
@@ -73,8 +70,6 @@ export function CommandListView({ query, onSelect }: CommandListViewProps) {
 	const { i18n } = useLingui();
 	const context = useCommandContext();
 	const sections = useActiveCommands(context);
-	const chatSearchEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.WORKSPACE_MOVES) === true;
 	const parsed = parseRootQuery(query);
 	const trimmed = parsed.query.trim();
 	const ranked = useMemo(
@@ -143,9 +138,6 @@ export function CommandListView({ query, onSelect }: CommandListViewProps) {
 				<Trans>No results</Trans>
 			</CommandEmpty>
 			{blocks.map((block) => block.node)}
-			{chatSearchEnabled && showsCommands && !parsed.commandsOnly && (
-				<ChatSearchResults query={parsed.query} />
-			)}
 		</CommandList>
 	);
 }

@@ -26,7 +26,6 @@ import { useIsOrganizationAdmin } from "renderer/hooks/useIsOrganizationAdmin";
 import { useHotkeyDisplay } from "renderer/hotkeys";
 import { authClient } from "renderer/lib/auth-client";
 import { useWorkspaceEnvironment } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceEnvironment";
-import { useWorkspaceMoveDirections } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceMoveDirections";
 import { RenameDialog } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/components/RenameDialog";
 import { useOptimisticActions } from "renderer/routes/_authenticated/hooks/useOptimisticActions";
 import type { WorkspaceRunDefinition } from "shared/workspace-run-definition";
@@ -61,7 +60,6 @@ export function WorkspaceMoreMenu({
 	const label = t({ message: "More actions" });
 	const { workspace } = useWorkspace();
 	const { v2Workspaces: workspaceActions } = useOptimisticActions();
-	const moveDirections = useWorkspaceMoveDirections(workspace.hostId);
 	const [rename, setRename] = useState<{ cloud: boolean } | null>(null);
 	const { runAfterClose, onCloseAutoFocus } = useRunAfterMenuClose();
 	const actionPendingRef = useRef(false);
@@ -192,7 +190,6 @@ export function WorkspaceMoreMenu({
 					<WorkspaceMoreMenuItems
 						workspace={workspace}
 						runItems={runItems}
-						moveDirections={moveDirections}
 						onRename={(target) => openAfterClose(() => setRename(target))}
 					/>
 				</DropdownMenuContent>

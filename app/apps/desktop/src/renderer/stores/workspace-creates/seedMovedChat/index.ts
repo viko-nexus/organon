@@ -1,1 +1,0 @@
-export { seedMovedChat } from "./seedMovedChat";
