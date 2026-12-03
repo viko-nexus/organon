@@ -232,7 +232,11 @@ export class AcpRpcClient {
 			method?: string;
 			params?: unknown;
 			result?: unknown;
-			error?: { code: number; message: string };
+			error?: {
+				code: number;
+				message: string;
+				data?: { details?: unknown } | null;
+			};
 		};
 		try {
 			frame = JSON.parse(line);
@@ -265,8 +269,15 @@ export class AcpRpcClient {
 		if (!request) return;
 		this.pending.delete(id);
 		if (error !== undefined) {
+			const details = error.data?.details;
 			request.reject(
-				new AcpRpcError(request.method, error.code, error.message),
+				new AcpRpcError(
+					request.method,
+					error.code,
+					typeof details === "string" && details.trim()
+						? `${error.message}: ${details}`
+						: error.message,
+				),
 			);
 			return;
 		}

@@ -1,5 +1,40 @@
 import { describe, expect, it } from "bun:test";
-import { spawnAcpTransport } from "./rpcClient";
+import { AcpRpcClient, spawnAcpTransport } from "./rpcClient";
+
+it("keeps an agent's actionable error details instead of only Internal error", async () => {
+	const client = new AcpRpcClient({
+		createTransport: (handlers) => ({
+			send: (line) => {
+				const request = JSON.parse(line);
+				queueMicrotask(() =>
+					handlers.onLine(
+						JSON.stringify({
+							jsonrpc: "2.0",
+							id: request.id,
+							error: {
+								code: -32603,
+								message: "Internal error",
+								data: {
+									details: "OAuth access token has expired; model not changed",
+								},
+							},
+						}),
+					),
+				);
+			},
+			close: async () => undefined,
+		}),
+		onNotification: () => undefined,
+		onServerRequest: () => undefined,
+	});
+	try {
+		await expect(
+			client.request("session/set_config_option", {}),
+		).rejects.toThrow("OAuth access token has expired; model not changed");
+	} finally {
+		await client.close();
+	}
+});
 
 const AGENT_WITH_CHILD = `
 const { spawn } = require("node:child_process");
