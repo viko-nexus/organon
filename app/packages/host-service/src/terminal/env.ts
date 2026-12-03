@@ -22,7 +22,6 @@ import fs from "node:fs";
 import os from "node:os";
 import { resolveAppHomeDir } from "@organon/agent-setup";
 import { TERMINAL_IDENTITY_ENV_KEYS } from "@organon/shared/constants";
-import { getManagedEnv } from "../runtime/sandbox-managed-env/sandbox-managed-env.ts";
 import {
 	augmentPathForMacOS,
 	clearStrictShellEnvCache,
@@ -33,29 +32,6 @@ import { getShellBootstrapEnv, resolveLaunchShell } from "./shell-launch.ts";
 
 const MACOS_SYSTEM_CERT_FILE = "/etc/ssl/cert.pem";
 let cachedMacosSystemCertAvailable: boolean | null = null;
-
-/**
- * The sandbox firewall terminates TLS for the domains it injects credentials
- * into, presenting a per-sandbox CA that the platform trusts through these
- * variables. Node ignores the system store without them, so an agent in a
- * terminal that lost them fails every model call with a certificate error.
- */
-/** `client_ip client_port server_ip server_port`, as sshd sets it. */
-const SANDBOX_SSH_CONNECTION = "127.0.0.1 0 127.0.0.1 0";
-
-const SANDBOX_FIREWALL_CA_KEYS = [
-	"NODE_EXTRA_CA_CERTS",
-	"NODE_USE_SYSTEM_CA",
-	"SSL_CERT_FILE",
-	"CURL_CA_BUNDLE",
-	"REQUESTS_CA_BUNDLE",
-	"AWS_CA_BUNDLE",
-	"GIT_SSL_CAINFO",
-	"NPM_CONFIG_CAFILE",
-	"PIP_CERT",
-	"CARGO_HTTP_CAINFO",
-	"GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
-];
 
 function hasMacosSystemCertBundle(): boolean {
 	if (cachedMacosSystemCertAvailable !== null) {
@@ -375,15 +351,6 @@ export function buildV2TerminalEnv(
 		env.ORGANON_ORGANIZATION_ID = organizationId;
 	}
 	env.ORGANON_WORKSPACE_ID = workspaceId;
-	// In a cloud workspace, say so and say which: `organon` here authenticates
-	// as the workspace rather than a person, and an agent asked to reach its
-	// own box needs the id it was provisioned for.
-	if (process.env.ORGANON_HOST_RUN_MODE === "sandbox") {
-		const sandboxWorkspaceId = process.env.ORGANON_SANDBOX_WORKSPACE_ID;
-		if (sandboxWorkspaceId) {
-			env.ORGANON_SANDBOX_WORKSPACE_ID = sandboxWorkspaceId;
-		}
-	}
 	env.ORGANON_WORKSPACE_PATH = workspacePath;
 	env.ORGANON_ROOT_PATH = rootPath;
 	env.ORGANON_ENV = organonEnv;
@@ -396,23 +363,6 @@ export function buildV2TerminalEnv(
 
 	if (organonHomeDir) {
 		env.ORGANON_HOME_DIR = organonHomeDir;
-	}
-
-	if (process.env.ORGANON_HOST_RUN_MODE === "sandbox") {
-		// The environment's variables and the credential placeholders arrive
-		// from the control plane after boot and live only in memory; a terminal
-		// opened before the first push gets none, and the next one gets them.
-		Object.assign(env, getManagedEnv());
-		for (const key of SANDBOX_FIREWALL_CA_KEYS) {
-			const value = process.env[key];
-			if (value) env[key] = value;
-		}
-		// Claude refuses `--dangerously-skip-permissions` unless told it is
-		// inside a sandbox, which is exactly what this is.
-		env.IS_SANDBOX = "1";
-		// The box's X display is real but nobody sees it. TUIs (Codex, Claude
-		// Code) send a copy to the user's terminal over OSC 52 only under SSH.
-		env.SSH_CONNECTION ??= SANDBOX_SSH_CONNECTION;
 	}
 
 	// Electron child processes can't access macOS Keychain for TLS cert verification,

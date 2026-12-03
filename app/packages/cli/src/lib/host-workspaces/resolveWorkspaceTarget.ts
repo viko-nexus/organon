@@ -1,10 +1,6 @@
 import { CLIError } from "@organon/cli-framework";
 import { resolveWorkspaceHost } from "../cloud-workspaces";
-import {
-	type ResolvedHostTarget,
-	resolveCloudWorkspaceTarget,
-	resolveHostTarget,
-} from "../host-target";
+import { type ResolvedHostTarget, resolveHostTarget } from "../host-target";
 import {
 	type HostWorkspaceRow,
 	type HostWorkspacesOptions,
@@ -29,14 +25,17 @@ export async function resolveWorkspaceTarget(
 	},
 	workspaceId: string,
 ): Promise<ResolvedWorkspaceTarget> {
-	const hostId = await resolveWorkspaceHost(
-		{ host: options.host, local: options.local },
-		options.api,
-		options.organizationId,
-	);
-	return hostId
-		? onHost(options, hostId, workspaceId)
-		: inCloud(options, workspaceId);
+	const hostId = await resolveWorkspaceHost({
+		host: options.host,
+		local: options.local,
+	});
+	if (!hostId) {
+		throw new CLIError(
+			"Organon has no cloud workspaces",
+			"Pass --local, or --host <id> for another machine",
+		);
+	}
+	return onHost(options, hostId, workspaceId);
 }
 
 async function onHost(
@@ -59,29 +58,4 @@ async function onHost(
 		api: options.api,
 	});
 	return { hostId, workspace, target };
-}
-
-async function inCloud(
-	options: Omit<HostWorkspacesOptions, "hostId">,
-	workspaceId: string,
-): Promise<ResolvedWorkspaceTarget> {
-	const { target, workspaces } = await resolveCloudWorkspaceTarget({
-		api: options.api,
-		organizationId: options.organizationId,
-		workspaceId,
-	});
-	const workspace = workspaces.find(
-		(candidate) => candidate.id === workspaceId,
-	);
-	if (!workspace) {
-		throw new CLIError(
-			`Cloud workspace ${workspaceId} has not finished setting up`,
-			"Its checkout is still arriving; try again shortly",
-		);
-	}
-	return {
-		hostId: workspace.hostId,
-		workspace,
-		target: { ...target, hostId: workspace.hostId },
-	};
 }

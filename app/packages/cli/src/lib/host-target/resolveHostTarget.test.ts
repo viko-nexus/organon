@@ -64,7 +64,7 @@ describe("resolveHostTarget", () => {
 		expect(target.ws.token).toBe("minted.jwt.token");
 	});
 
-	test("explains that the cloud is not one host", async () => {
+	test("rejects the cloud host", async () => {
 		await expect(
 			resolveHostTarget({
 				requestedHostId: "cloud",
@@ -72,6 +72,6 @@ describe("resolveHostTarget", () => {
 				userJwt: "a.b.c",
 				api,
 			}),
-		).rejects.toThrow("`--host cloud` is not one host");
+		).rejects.toThrow("Organon has no cloud workspaces");
 	});
 });

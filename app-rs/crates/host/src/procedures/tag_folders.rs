@@ -281,9 +281,6 @@ async fn write(
 }
 
 async fn answer_write(ctx: Ctx, call: Call, caller: Caller, upsert: bool) -> Answer {
-    if ctx.sandbox {
-        return Answer::Original;
-    }
     let Some(bridge) = ctx.bridge.clone() else {
         return Answer::Original;
     };

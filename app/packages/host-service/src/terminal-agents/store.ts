@@ -244,7 +244,7 @@ export class TerminalAgentStore extends EventEmitter {
 		this.noteActivity(workspaceId);
 	}
 
-	/** An agent did something; the sandbox keepalive listens for this. */
+	/** An agent did something. */
 	noteActivity(workspaceId: string): void {
 		this.emit("activity", workspaceId);
 	}

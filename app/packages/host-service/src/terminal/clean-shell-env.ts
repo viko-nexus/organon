@@ -1,7 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import * as os from "node:os";
 import { signalProcessTreeAndGroups } from "@organon/pty-daemon/process-tree";
-import { getManagedEnv } from "../runtime/sandbox-managed-env/sandbox-managed-env.ts";
 import { resolveConfiguredShell } from "./user-shell.ts";
 
 const SHELL_ENV_TIMEOUT_MS = 8_000;
@@ -305,9 +304,7 @@ export async function getToolEnvironment(): Promise<Record<string, string>> {
 		augmentPathForMacOS(env);
 		return env;
 	});
-	// The login-shell snapshot is cached and predates the control plane's
-	// push on a sandbox; the managed set wins over it, as it does in terminals.
-	return { ...env, ...getManagedEnv() };
+	return { ...env };
 }
 
 export function clearStrictShellEnvCache(): void {

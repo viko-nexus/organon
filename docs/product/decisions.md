@@ -1672,9 +1672,12 @@ local API, which answered `null`. The owner asked to remove the code too ("setuj
    [#203](https://github.com/viko-nexus/organon/pull/203); cloud workspace entry points in
    [#204](https://github.com/viko-nexus/organon/pull/204); cloud rows with sandbox access (C2a) in
    [#205](https://github.com/viko-nexus/organon/pull/205); the cloud display chain, the Cloud filter
-   and the environments UI (C2b) in [#206](https://github.com/viko-nexus/organon/pull/206).
-   Still to do: host-service's sandbox mode and the sandbox host kind (C3), channels with tasks and
-   automations' cloud target, and last the flag hook itself.
+   and the environments UI (C2b) in [#206](https://github.com/viko-nexus/organon/pull/206); the
+   sandbox host kind, the Desktop (VNC) pane and cloud attachments (C3a) in
+   [#208](https://github.com/viko-nexus/organon/pull/208); host-service's sandbox run mode with its
+   CLI and Rust host mirrors (C3b) in [#209](https://github.com/viko-nexus/organon/pull/209).
+   Still to do: channels with tasks, automations' cloud target and the CLI's cloud workspace
+   commands, and last the flag hook itself.
 
 ## D-81 · 2026-11-28 · A browser, files and terminal panel beside Mail and Messages
 

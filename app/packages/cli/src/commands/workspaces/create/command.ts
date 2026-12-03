@@ -76,11 +76,10 @@ export default command({
 			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 
-		const defaultHostId = await resolveWorkspaceHost(
-			{ host: options.host, local: options.local },
-			ctx.api,
-			organizationId,
-		);
+		const defaultHostId = await resolveWorkspaceHost({
+			host: options.host,
+			local: options.local,
+		});
 		if (!defaultHostId) {
 			return await createCloudWorkspace({
 				api: ctx.api,

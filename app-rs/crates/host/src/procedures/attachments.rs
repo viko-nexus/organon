@@ -3,8 +3,8 @@
 //! attachment with its bytes and a `metadata.json`.
 //!
 //! Every error goes to the original, so its messages reach the client; each check it makes
-//! before writing is made here first. `importFromCloud` and `materializeIntoWorkspace` call the
-//! cloud and stay with the original, as does the daily sweep.
+//! before writing is made here first. `importFromCloud` calls the cloud and stays
+//! with the original, as does the daily sweep.
 
 use std::collections::HashMap;
 use std::io::{Read, Write};

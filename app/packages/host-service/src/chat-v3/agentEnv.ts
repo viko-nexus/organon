@@ -4,7 +4,6 @@ import { eq } from "drizzle-orm";
 import type { HostDb } from "../db";
 import { workspaces } from "../db/schema";
 import { getProjectIncludingDeleted } from "../projects/local-project-store";
-import { waitForSandboxManagedEnv } from "../runtime/sandbox-managed-env";
 import { buildHostLaunchEnv, waitForTerminalBaseEnv } from "../terminal/env";
 import {
 	agentLaunchEnv,
@@ -44,8 +43,6 @@ function withOrganonBinFirst(
 function withoutAmbientKeys(
 	env: Record<string, string>,
 ): Record<string, string> {
-	// In a sandbox these are the creator's sign-in, filled in by the firewall.
-	if (process.env.ORGANON_HOST_RUN_MODE === "sandbox") return env;
 	const { ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ...rest } = env;
 	return rest;
 }
@@ -68,16 +65,6 @@ function configEnv(
 	return agentLaunchEnv(db, config);
 }
 
-/** A key the config brings replaces both base keys, so a sandbox token cannot win over it. */
-function withoutReplacedKeys(
-	env: Record<string, string>,
-	overlay: Record<string, string>,
-): Record<string, string> {
-	if (!overlay.ANTHROPIC_API_KEY && !overlay.ANTHROPIC_AUTH_TOKEN) return env;
-	const { ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ...rest } = env;
-	return rest;
-}
-
 /**
  * A chat agent is launched with the env a terminal would launch it with, so
  * the same CLI resolves the same tools and auth either way. `~/.organon/bin`
@@ -96,7 +83,7 @@ export async function buildChatAgentEnv(options: {
 	/** The CLI the chat runs (`claude`, `codex`, …); a config applies only to its own. */
 	presetId?: string;
 }): Promise<Record<string, string>> {
-	await Promise.all([waitForTerminalBaseEnv(), waitForSandboxManagedEnv()]);
+	await waitForTerminalBaseEnv();
 	const paths = workspacePaths(options.db, options.workspaceId);
 	const overlay = configEnv(
 		options.db,
@@ -105,19 +92,16 @@ export async function buildChatAgentEnv(options: {
 	);
 	const modelConfig = await gatewayModelConfig(overlay);
 	return withOrganonBinFirst({
-		...withoutReplacedKeys(
-			withoutAmbientKeys({
-				...buildHostLaunchEnv({
-					cwd: options.cwd,
-					workspaceId: options.workspaceId,
-					terminalId: options.terminalId,
-					workspacePath: paths.workspacePath || options.cwd,
-					rootPath: paths.rootPath,
-				}),
-				...resolveDefaultAccountTerminalEnv(options.db),
+		...withoutAmbientKeys({
+			...buildHostLaunchEnv({
+				cwd: options.cwd,
+				workspaceId: options.workspaceId,
+				terminalId: options.terminalId,
+				workspacePath: paths.workspacePath || options.cwd,
+				rootPath: paths.rootPath,
 			}),
-			overlay,
-		),
+			...resolveDefaultAccountTerminalEnv(options.db),
+		}),
 		...overlay,
 		...(modelConfig ? { CLAUDE_MODEL_CONFIG: modelConfig } : {}),
 	});

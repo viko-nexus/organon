@@ -524,9 +524,6 @@ async fn import_rows(
 }
 
 pub async fn setup(ctx: Ctx, call: Call) -> Answer {
-    if ctx.sandbox {
-        return Answer::Original;
-    }
     let Some(bridge) = ctx.bridge.clone() else {
         return Answer::Original;
     };
@@ -631,9 +628,6 @@ pub async fn setup(ctx: Ctx, call: Call) -> Answer {
 /// not have, one whose folder another live project has, or a folder `stat` cannot read goes
 /// to the original, which refuses it before it writes.
 pub async fn restore(ctx: Ctx, call: Call) -> Answer {
-    if ctx.sandbox {
-        return Answer::Original;
-    }
     let Some(bridge) = ctx.bridge.clone() else {
         return Answer::Original;
     };

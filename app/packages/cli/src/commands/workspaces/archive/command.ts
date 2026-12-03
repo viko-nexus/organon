@@ -25,11 +25,10 @@ export default command({
 			throw new CLIError("No active organization", "Run: organon auth login");
 		}
 
-		const hostId = await resolveWorkspaceHost(
-			{ host: options.host, local: options.local },
-			ctx.api,
-			organizationId,
-		);
+		const hostId = await resolveWorkspaceHost({
+			host: options.host,
+			local: options.local,
+		});
 		if (!hostId) {
 			const archived: string[] = [];
 			const missing: string[] = [];

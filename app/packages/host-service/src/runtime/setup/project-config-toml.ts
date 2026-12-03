@@ -17,13 +17,8 @@ export type TomlConfigLoad =
 	| { kind: "ok"; path: string; resolved: ResolvedProjectConfig }
 	| { kind: "invalid"; path: string; errors: ConfigError[] };
 
-/**
- * Only the sandbox's own host-service runs with ORGANON_HOST_RUN_MODE.
- * IS_SANDBOX is not checked: a local app launched from a sandbox terminal
- * inherits it.
- */
 export function configEnvironment(): ConfigEnvironment {
-	return process.env.ORGANON_HOST_RUN_MODE === "sandbox" ? "cloud" : "local";
+	return "local";
 }
 
 export function getTomlConfigPath(root: string): string {
