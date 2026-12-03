@@ -192,6 +192,30 @@ on every pass. Private before/after screenshots and numeric evidence live at
 open; a separate right-side chat and an expanded earlier-history drawer remain unverified.
 No provider/default-account changes or test prompts were made for the layout check.
 
+### Independent folder focus for open chats · 2026-12-04
+
+The owner clarified that chat panes are open in both a Doa SAS project and Organon under Viko
+Nexus, but only the latter folder hides its siblings. Host metadata confirmed both workspaces
+have open chats. The existing focus derived from expanded project rows, not open chat panes.
+
+The fix gives a folder's projects with an open chat pane priority over unrelated expanded rows.
+Both main and right-side pane layouts count; hidden workspace placements do not. A folder with
+two chat projects keeps all projects visible rather than choosing arbitrarily. Existing manual
+folder focus remains authoritative. The one independent review found that manually closing a
+chat project would immediately restore automatic focus; the followup suppresses automatic focus
+until a project is reopened.
+
+Nine focused folder-focus/reveal tests and desktop typecheck passed. The two priority regressions
+and the manual-close regression failed before their fixes. A controlled development-only pane
+fixture verified the rendered Doa SAS sidebar hides its sibling project independently, a real
+collapse click restores the sibling, and reopening restores focus. This is fixture-backed UI
+verification, not a live agent test: no agent or provider request was started.
+
+The fixture was deleted and sidebar/workspace data restored. Before/after SHA-256 both equal
+`eb257f9ead71551c5283a10245db09e8fb5f3cd04ba255f07607a9556833a3db`.
+Private screenshots and restore proof remain in `~/.organon/sidebar-focus-evidence/`. The dev app
+was stopped. Installed-app verification and a restart with the owner's two projects remain pending.
+
 ## Not verified yet
 
 - How each new-chat entry point picks its agent today (composer, New Workspace, CLI).

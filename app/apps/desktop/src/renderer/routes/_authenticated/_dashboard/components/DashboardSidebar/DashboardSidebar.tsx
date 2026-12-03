@@ -190,6 +190,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		useFeatureFlagEnabled(FEATURE_FLAGS.CHANNELS) === true;
 	const {
 		groups,
+		chatProjectIds,
 		hiddenProjects,
 		pinnedWorkspaces,
 		sessionWorkspaces,
@@ -469,6 +470,9 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 					)
 					.map(({ folder }) => ({
 						key: folder.key,
+						chatProjectIds: folder.projects
+							.filter((project) => chatProjectIds.has(project.id))
+							.map((project) => project.id),
 						openProjectIds: folder.projects
 							// An expanded project with no workspaces looks closed; it does not count.
 							.filter(
@@ -481,7 +485,13 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			),
 			...focusedProjects,
 		}),
-		[folderGrouping, unfocusedFolders, isProjectRevealed, focusedProjects],
+		[
+			folderGrouping,
+			unfocusedFolders,
+			isProjectRevealed,
+			focusedProjects,
+			chatProjectIds,
+		],
 	);
 	const toggleProjectCollapsedOrDismiss = useCallback(
 		(projectId: string) => {
@@ -492,14 +502,12 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 				setFocusedProjects((current) =>
 					toggleFolderFocus(current, folderKey, projectId, opens),
 				);
-				if (opens) {
-					setUnfocusedFolders((current) => {
-						if (!current.has(folderKey)) return current;
-						const next = new Set(current);
-						next.delete(folderKey);
-						return next;
-					});
-				}
+				setUnfocusedFolders((current) => {
+					const next = new Set(current);
+					if (opens) next.delete(folderKey);
+					else next.add(folderKey);
+					return next;
+				});
 			}
 			if (project && isProjectRevealed(project)) {
 				dismissReveal(revealKeyOfProject(projectId));

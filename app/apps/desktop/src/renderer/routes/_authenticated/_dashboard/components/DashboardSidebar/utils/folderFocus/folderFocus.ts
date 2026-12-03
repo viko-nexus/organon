@@ -24,13 +24,20 @@ export function clearFolderFocus(
 	);
 }
 
-/** A folder with exactly one open project focuses it, so focus survives a restart. */
+/** Open chats take priority over expanded rows; ambiguous folders keep every project visible. */
 export function focusFromOpenProjects(
-	folders: ReadonlyArray<{ key: string; openProjectIds: readonly string[] }>,
+	folders: ReadonlyArray<{
+		key: string;
+		openProjectIds: readonly string[];
+		chatProjectIds?: readonly string[];
+	}>,
 ): FolderFocus {
 	return Object.fromEntries(
-		folders.flatMap(({ key, openProjectIds }) =>
-			openProjectIds.length === 1 ? [[key, openProjectIds[0]]] : [],
-		),
+		folders.flatMap(({ key, openProjectIds, chatProjectIds }) => {
+			const candidates = chatProjectIds?.length
+				? chatProjectIds
+				: openProjectIds;
+			return candidates.length === 1 ? [[key, candidates[0]]] : [];
+		}),
 	);
 }
