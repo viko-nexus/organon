@@ -20,6 +20,22 @@ test("same-provider account switching also closes before changing defaults", asy
 	expect(steps).toEqual(["close", "close", "account"]);
 });
 
+test("queued prompts are retained before a post-close account failure", async () => {
+	const queued = [[{ type: "text" as const, text: "keep this", hidden: true }]];
+	let saved: unknown;
+	await expect(closeChatForAccountSwitch({
+		transport: {
+			async respondToUsageLimit() {},
+			async getQueue() { return { live: true, paused: true, prompts: [{ content: queued[0]!, fullContent: queued[0]! }] }; },
+			async closeSession() {},
+		},
+		sessionId: "old",
+		onClosed: (prompts) => { saved = prompts; },
+		setAccount: async () => { throw new Error("account failed"); },
+	})).rejects.toThrow("account failed");
+	expect(saved).toEqual(queued);
+});
+
 test("a failed close cannot change the default and a later switch can retry", async () => {
 	let failed = true;
 	const steps: string[] = [];
