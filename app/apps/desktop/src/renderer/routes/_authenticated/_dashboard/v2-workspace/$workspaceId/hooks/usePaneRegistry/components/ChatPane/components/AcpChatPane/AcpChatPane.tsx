@@ -498,6 +498,7 @@ export function AcpChatPane({
 	)?.label;
 	// Bumped when a chat leaves a fallback key, so the memo below offers the next one.
 	const [leftVersion, setLeftVersion] = useState(0);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: leftVersion reruns the memo when the left-key map changes
 	const agentSwitch = useMemo(() => {
 		if (!agent || !onSwitchAgent) return undefined;
 		const presetIds = switchableChatPresets(
