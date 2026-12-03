@@ -71,6 +71,30 @@ No quota rows is not proof of sign-out; configured providers without Claude/Code
 remain launchable. When every list entry is exhausted, new chat deliberately keeps its former
 default; the shortcut is marked in code.
 
+### Independent-review followups
+
+The single independent review found three additional failure paths. Each has a regression test:
+
+- **Queue retained across provider-switch failure:** capture the runtime queue for manual moves as
+  well as automatic ones. After close succeeds, save it in pane state before account selection.
+  Reuse the retained queue when retrying; a failed close does not mark the session closed.
+- **Retry after a completed close:** retain the closed session ID and queue in one pane-local ref.
+  Retry account selection without issuing live-session-only commands against that closed ID.
+  The runtime-backed account-switch test now covers one failed selection followed by a successful
+  retry on the same session ID and verifies that its queue remains intact.
+- **New-chat identity:** account-selection failures reject instead of returning an entry whose
+  account was never selected. Both new-chat callers display the failure and create no pane, rather
+  than silently launching the previous default under the new entry's identity.
+
+The isolated followup tests failed first for the reported reasons: missing retained queue,
+rejected retry on a dead session, and a resolved new-chat entry after failed selection. Their
+latest focused run passed **6/0 across two files**. The new runtime-backed retry scenario requires
+installed workspace dependencies and remains for the parent checkout to run.
+
+Before these three followups, the parent checkout reported **48/0 focused tests**, desktop
+**typecheck PASS**, **Biome PASS**, and **i18n PASS**. Those checks do not certify these later
+commits; the parent must rerun the affected checks. No second independent review is requested.
+
 **Still pending:** installed-app E2E with evidence for new 9Router · Codex chat, move to
 9Router · Claude, correct active-entry dot and move notice, and restoration of any test data.
 Install must wait for the owner to be at the Mac. No live data or credentials were touched by
