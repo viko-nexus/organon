@@ -81,6 +81,7 @@ import { filterDashboardSidebarProjects } from "./utils/filterDashboardSidebarPr
 import {
 	clearFolderFocus,
 	type FolderFocus,
+	focusFromOpenProjects,
 	toggleFolderFocus,
 } from "./utils/folderFocus";
 import {
@@ -450,6 +451,24 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 				: next;
 		});
 	}, [folderByProjectId]);
+	// Once the projects load, a folder with one open project starts focused on it.
+	const seededFocus = useRef(false);
+	useEffect(() => {
+		if (seededFocus.current || folderByProjectId.size === 0) return;
+		seededFocus.current = true;
+		setFocusedProjects(
+			focusFromOpenProjects(
+				flattenProjectFolders(folderGrouping.folders).map(({ folder }) => ({
+					key: folder.key,
+					openProjectIds: folder.projects
+						.filter(
+							(project) => !project.isCollapsed || isProjectRevealed(project),
+						)
+						.map((project) => project.id),
+				})),
+			),
+		);
+	}, [folderByProjectId, folderGrouping, isProjectRevealed]);
 	const toggleProjectCollapsedOrDismiss = useCallback(
 		(projectId: string) => {
 			const project = sortedGroups.find((group) => group.id === projectId);
