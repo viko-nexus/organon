@@ -1,1 +1,1 @@
-export { chatConversationKey, isSameChat } from "./sameChat";
+export { chatConversationKey } from "./sameChat";

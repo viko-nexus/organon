@@ -47,7 +47,8 @@ export function chatSessionsToAdopt({
 	const claimedTerminalIds = new Set<string>(
 		readPendingChatStopTerminalIds(workspaceId),
 	);
-	const claimedConversations = new Set<string>();
+	// Conversation key -> session ids of the panes that show it.
+	const claimedConversations = new Map<string, string[]>();
 	for (const tab of tabs) {
 		for (const pane of Object.values(tab.panes)) {
 			const data = pane.data as Partial<ChatPaneData>;
@@ -59,9 +60,18 @@ export function chatSessionsToAdopt({
 				pane.kind === "chat-v3"
 					? chatConversationKey(data.agent?.id, data.agent?.sessionId)
 					: null;
-			if (conversation) claimedConversations.add(conversation);
+			if (conversation)
+				claimedConversations.set(conversation, [
+					...(claimedConversations.get(conversation) ?? []),
+					...(data.sessionId ? [data.sessionId] : []),
+				]);
 		}
 	}
+	const liveSessionIds = new Set(
+		sessions
+			.filter((session) => session.live)
+			.map((session) => session.sessionId),
+	);
 	const targets: Array<ChatSessionTarget & { updatedAt: number; key: string }> =
 		[];
 	for (const session of sessions) {
@@ -79,7 +89,15 @@ export function chatSessionsToAdopt({
 			presetId,
 			session.harnessSessionId,
 		);
-		if (conversation && claimedConversations.has(conversation)) continue;
+		const claimedBy = conversation
+			? claimedConversations.get(conversation)
+			: undefined;
+		// A live run of a shown conversation still opens, unless a pane shows it live.
+		if (
+			claimedBy &&
+			(!session.live || claimedBy.some((id) => liveSessionIds.has(id)))
+		)
+			continue;
 		targets.push({
 			key: conversation ?? session.sessionId,
 			sessionId: session.sessionId,

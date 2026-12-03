@@ -202,4 +202,32 @@ describe("chatSessionsToAdopt", () => {
 			]),
 		).toEqual(["newer"]);
 	});
+
+	it("still opens a live run of a conversation a stopped pane shows", () => {
+		const store = createWorkspaceStore<PaneViewerData>();
+		store.getState().addTab({
+			panes: [
+				{
+					kind: "chat-v3",
+					data: {
+						terminalId: "terminal-main",
+						sessionId: "stopped",
+						agent: { id: "claude", sessionId: "native-conversation" },
+					},
+				},
+			],
+		});
+		expect(
+			adoptedIds(
+				[
+					listed("stopped", {
+						harnessSessionId: "native-conversation",
+						live: false,
+					}),
+					listed("running", { harnessSessionId: "native-conversation" }),
+				],
+				store.getState().tabs,
+			),
+		).toEqual(["running"]);
+	});
 });

@@ -15,7 +15,6 @@ import {
 	readPendingChatStops,
 	removePendingChatStop,
 } from "../../../../utils/pendingChatStops";
-import { isSameChat } from "../../../../utils/sameChat";
 import { useChatWiring } from "../../components/ChatSession/hooks/useSessionClient";
 import { useChatSubagentStore } from "../../stores/chatSubagentStore";
 import { ChatClosedToast } from "./components/ChatClosedToast";
@@ -175,7 +174,7 @@ export function useUndoableChatClose({
 		(pane) => {
 			const data = pane.data as ChatPaneData;
 			const { sessionId, terminalId } = data;
-			// Another tab still shows this chat: closing one view keeps it running.
+			// Another tab shows this same session: closing one view keeps it running.
 			const shownElsewhere = [store, ...(linkedStores ?? [])].some(
 				(paneStore) =>
 					paneStore
@@ -185,7 +184,8 @@ export function useUndoableChatClose({
 								(other) =>
 									other.id !== pane.id &&
 									other.kind === "chat-v3" &&
-									isSameChat(other.data as ChatPaneData, data),
+									sessionId !== null &&
+									(other.data as ChatPaneData).sessionId === sessionId,
 							),
 						),
 			);
