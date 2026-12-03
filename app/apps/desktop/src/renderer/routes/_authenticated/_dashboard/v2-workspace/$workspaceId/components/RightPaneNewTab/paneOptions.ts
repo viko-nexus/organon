@@ -4,7 +4,7 @@ import type { CreatePaneInput } from "@organon/panes";
 import type { IconType } from "react-icons";
 import { BsTerminalPlus } from "react-icons/bs";
 import { LuFileDiff, LuFileText, LuFolderTree } from "react-icons/lu";
-import { TbDeviceDesktop, TbSpy, TbWorld } from "react-icons/tb";
+import { TbSpy, TbWorld } from "react-icons/tb";
 import type { HotkeyId } from "renderer/hotkeys";
 import type {
 	BrowserPaneData,
@@ -14,16 +14,11 @@ import type {
 import { NEW_DIFF_PANE } from "../../utils/openChangesPaneInStore";
 import type { RightPaneKind } from "./types";
 
-export interface RightPaneGates {
-	sandbox: boolean;
-}
-
 export interface RightPaneOption {
 	kind: RightPaneKind;
 	label: MessageDescriptor;
 	Icon: IconType;
 	hotkeyId?: HotkeyId;
-	gate?: keyof RightPaneGates;
 }
 
 const RIGHT_PANE_OPTIONS: RightPaneOption[] = [
@@ -52,18 +47,10 @@ const RIGHT_PANE_OPTIONS: RightPaneOption[] = [
 	},
 	{ kind: "files", label: msg({ message: "Files" }), Icon: LuFolderTree },
 	{ kind: "pages-list", label: msg({ message: "Pages" }), Icon: LuFileText },
-	{
-		kind: "desktop",
-		label: msg({ message: "Desktop" }),
-		Icon: TbDeviceDesktop,
-		gate: "sandbox",
-	},
 ];
 
-export function getRightPaneOptions(gates: RightPaneGates): RightPaneOption[] {
-	return RIGHT_PANE_OPTIONS.filter(
-		(option) => !option.gate || gates[option.gate],
-	);
+export function getRightPaneOptions(): RightPaneOption[] {
+	return RIGHT_PANE_OPTIONS;
 }
 
 export function createRightPane(
@@ -76,7 +63,6 @@ export function createRightPane(
 	switch (kind) {
 		case "files":
 		case "pages-list":
-		case "desktop":
 			return { kind, data: { kind } };
 		case "diff":
 			return { kind, data: { ...NEW_DIFF_PANE.data } };

@@ -1,4 +1,3 @@
-import { useLingui } from "@lingui/react/macro";
 import { i18n } from "@organon/i18n";
 import { WaveSpinner } from "@organon/ui/atoms/WaveSpinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
@@ -19,18 +18,11 @@ interface WorkspaceStateGlyphProps {
 }
 
 export function WorkspaceStateGlyph({ workspace }: WorkspaceStateGlyphProps) {
-	const { t } = useLingui();
-	const { agentStatus, sandboxStatus } = workspace;
+	const { agentStatus } = workspace;
 
 	let glyph: React.ReactNode;
 	let label: string;
-	if (sandboxStatus === "failed") {
-		glyph = <LuInfo className="size-3.5 text-red-400" />;
-		label = t({ message: "Sandbox stopped responding" });
-	} else if (sandboxStatus === "provisioning") {
-		glyph = <WaveSpinner className="text-muted-foreground/60" />;
-		label = t({ message: "Creating the sandbox" });
-	} else if (agentStatus === "working") {
+	if (agentStatus === "working") {
 		glyph = <WaveSpinner className="text-amber-500" />;
 		label = getStatusTooltip(agentStatus);
 	} else if (agentStatus === "failed") {

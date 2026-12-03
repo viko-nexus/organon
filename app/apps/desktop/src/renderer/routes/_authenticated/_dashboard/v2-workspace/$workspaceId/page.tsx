@@ -8,7 +8,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { openQuickOpen } from "renderer/commandPalette";
 import { useQuickOpenStore } from "renderer/commandPalette/ui/QuickOpen";
-import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { useHotkey } from "renderer/hotkeys";
@@ -528,24 +527,13 @@ function V2WorkspaceContent() {
 		isAgentAreaEmpty,
 		openNewChat,
 	});
-	const hostTarget = useWorkspaceHostTarget(workspaceId);
-	const isSandbox =
-		hostTarget.status === "ready" && hostTarget.kind === "sandbox";
-	const addDesktopTab = useCallback(() => {
-		viewerTarget.reveal();
-		viewerTarget.store.getState().addTab({
-			panes: [{ kind: "desktop", data: { kind: "desktop" } }],
-		});
-	}, [viewerTarget]);
 	const browserUrl = useDefaultBrowserUrl();
 	const rightPaneOptions = useMemo(
 		() =>
 			isRightPaneAreaEnabled
-				? getRightPaneOptions({ sandbox: isSandbox }).filter(
-						(option) => option.kind !== "terminal",
-					)
+				? getRightPaneOptions().filter((option) => option.kind !== "terminal")
 				: [],
-		[isRightPaneAreaEnabled, isSandbox],
+		[isRightPaneAreaEnabled],
 	);
 	const openInRightPane = useCallback(
 		(kind: RightPaneKind) => {
@@ -610,7 +598,6 @@ function V2WorkspaceContent() {
 		paneRegistry,
 		launcher,
 		getCloseTarget,
-		isSandbox,
 	});
 	useWorkspaceOpenInHotkey(workspaceId);
 	useRightSidebarHotkeys({
@@ -808,11 +795,6 @@ function V2WorkspaceContent() {
 												}
 												onAddChanges={
 													isRightPaneAreaEnabled ? undefined : openChanges
-												}
-												onAddDesktop={
-													isSandbox && !isRightPaneAreaEnabled
-														? addDesktopTab
-														: undefined
 												}
 												rightPaneOptions={rightPaneOptions}
 												onOpenInRightPane={openInRightPane}

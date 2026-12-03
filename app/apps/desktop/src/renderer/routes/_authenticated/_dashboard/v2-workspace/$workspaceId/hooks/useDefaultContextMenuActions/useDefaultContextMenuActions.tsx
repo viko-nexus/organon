@@ -10,18 +10,14 @@ import {
 	LuColumns2,
 	LuEqual,
 	LuGlobe,
-	LuMonitor,
 	LuMoveRight,
 	LuPlus,
 	LuRows2,
 	LuX,
 } from "react-icons/lu";
-import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useHotkeyDisplay } from "renderer/hotkeys";
-import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider";
 import type {
 	BrowserPaneData,
-	DesktopPaneData,
 	PaneTarget,
 	PaneViewerData,
 	TerminalPaneData,
@@ -48,9 +44,6 @@ export function useDefaultContextMenuActions({
 	).text;
 	const closePaneShortcut = useHotkeyDisplay("CLOSE_PANE").text;
 	const defaultBrowserUrl = useDefaultBrowserUrl();
-	const { workspace } = useWorkspace();
-	const host = useWorkspaceHostTarget(workspace.id);
-	const isSandbox = host.status === "ready" && host.kind === "sandbox";
 
 	return useMemo<ContextMenuActionConfig<PaneViewerData>[]>(
 		() => [
@@ -109,23 +102,6 @@ export function useDefaultContextMenuActions({
 					});
 				},
 			},
-			...(isSandbox
-				? [
-						{
-							key: "split-with-desktop",
-							label: t({
-								message: "Split with Desktop",
-							}),
-							icon: <LuMonitor />,
-							onSelect: (ctx) => {
-								splitWithViewer(ctx, viewer, {
-									kind: "desktop",
-									data: { kind: "desktop" } as DesktopPaneData,
-								});
-							},
-						} satisfies ContextMenuActionConfig<PaneViewerData>,
-					]
-				: []),
 			{
 				key: "equalize-splits",
 				label: t({
@@ -199,7 +175,6 @@ export function useDefaultContextMenuActions({
 			launcher,
 			defaultBrowserUrl,
 			t,
-			isSandbox,
 			viewer,
 		],
 	);

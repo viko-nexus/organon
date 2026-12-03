@@ -46,9 +46,6 @@ export function usePageWatchersForPage({
 	const queryClient = useQueryClient();
 	const cloudUtils = cloudTrpc.useUtils();
 
-	// A sandbox counts every request as activity, so polling one in the
-	// background would hold a cloud workspace's VM awake for as long as the app
-	// is open. Only the sandbox already on screen is asked.
 	const targets = useMemo<HostTarget[]>(() => {
 		const seen = new Map<string, HostTarget>();
 		for (const workspace of workspaces) {

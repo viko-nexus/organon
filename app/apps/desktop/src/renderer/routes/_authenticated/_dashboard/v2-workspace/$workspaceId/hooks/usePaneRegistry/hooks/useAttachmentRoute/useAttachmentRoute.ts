@@ -22,12 +22,7 @@ export function useAttachmentRoute(workspaceId: string): {
 	if (target.status !== "ready")
 		return { route: null, hostUrl: null, worktreePath };
 	return {
-		route:
-			target.kind === "local"
-				? "same-machine"
-				: target.kind === "sandbox"
-					? "cloud"
-					: "remote",
+		route: target.kind === "local" ? "same-machine" : "remote",
 		hostUrl: target.url,
 		worktreePath,
 	};

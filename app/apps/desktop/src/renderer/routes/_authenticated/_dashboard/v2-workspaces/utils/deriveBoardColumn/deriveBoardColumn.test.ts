@@ -8,7 +8,6 @@ function make(overrides: {
 	agentStatus?: PaneStatus;
 	prState?: "open" | "draft" | "merged" | "closed" | "queued" | null;
 	type?: "local" | "worktree" | "session";
-	sandboxStatus?: "provisioning" | "failed" | null;
 }) {
 	return {
 		archivedAt: overrides.archivedAt ?? null,
@@ -16,7 +15,6 @@ function make(overrides: {
 		agentStatus: overrides.agentStatus ?? ("idle" as const),
 		pr: overrides.prState ? { state: overrides.prState } : null,
 		type: overrides.type ?? ("worktree" as const),
-		sandboxStatus: overrides.sandboxStatus ?? null,
 	};
 }
 
@@ -56,17 +54,6 @@ describe("deriveBoardColumn", () => {
 		expect(
 			deriveBoardColumn(make({ agentStatus: "failed", prState: "open" })),
 		).toBe("attention");
-	});
-
-	test("a failed sandbox needs attention; one being made is working", () => {
-		expect(
-			deriveBoardColumn(
-				make({ sandboxStatus: "failed", agentStatus: "working" }),
-			),
-		).toBe("attention");
-		expect(deriveBoardColumn(make({ sandboxStatus: "provisioning" }))).toBe(
-			"working",
-		);
 	});
 
 	test("working outranks finished and review signals", () => {

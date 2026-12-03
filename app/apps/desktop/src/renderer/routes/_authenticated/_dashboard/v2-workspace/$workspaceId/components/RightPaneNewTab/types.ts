@@ -4,5 +4,4 @@ export type RightPaneKind =
 	| "pages-list"
 	| "browser"
 	| "incognito-browser"
-	| "desktop"
 	| "terminal";

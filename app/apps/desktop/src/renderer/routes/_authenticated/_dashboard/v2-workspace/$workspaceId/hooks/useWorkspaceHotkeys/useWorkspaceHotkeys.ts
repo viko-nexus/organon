@@ -17,7 +17,6 @@ import {
 } from "../../components/RightPaneNewTab";
 import {
 	type BrowserPaneData,
-	type DesktopPaneData,
 	NEW_TAB_PANE_KIND,
 	type PaneTarget,
 	type PaneViewerData,
@@ -38,7 +37,6 @@ export function useWorkspaceHotkeys({
 	paneRegistry,
 	launcher,
 	getCloseTarget,
-	isSandbox,
 }: {
 	store: StoreApi<WorkspaceStore<PaneViewerData>>;
 	viewer: PaneTarget;
@@ -48,7 +46,6 @@ export function useWorkspaceHotkeys({
 	openChangesPane: () => void;
 	paneRegistry: PaneRegistry<PaneViewerData>;
 	launcher: TerminalLauncher;
-	isSandbox: boolean;
 	getCloseTarget: () => {
 		store: StoreApi<WorkspaceStore<PaneViewerData>>;
 		onBeforeCloseTab?: WorkspaceProps<PaneViewerData>["onBeforeCloseTab"];
@@ -265,16 +262,6 @@ export function useWorkspaceHotkeys({
 			});
 		},
 		[store, viewer],
-	);
-
-	useHotkey(
-		"SPLIT_WITH_DESKTOP",
-		() =>
-			splitWithViewerPane({
-				kind: "desktop",
-				data: { kind: "desktop" } as DesktopPaneData,
-			}),
-		{ enabled: isSandbox },
 	);
 
 	useHotkey("SPLIT_WITH_BROWSER", () =>

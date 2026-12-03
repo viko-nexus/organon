@@ -13,14 +13,6 @@ export type WorkspaceHostTarget =
 			kind: "local" | "remote";
 			hostId: string;
 			url: string;
-	  }
-	// shortcut: nothing resolves to a sandbox since cloud workspaces left (D-80); the sandbox features reading this go in the host sandbox part.
-	| {
-			status: "ready";
-			kind: "sandbox";
-			hostId: string;
-			url: string;
-			desktopUrl: string;
 	  };
 
 /**

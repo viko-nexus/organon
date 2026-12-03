@@ -19,53 +19,20 @@ import {
 } from "./sendAttachmentsToWorkspace";
 
 interface Recorded {
-	uploads: Array<{ name: string; contentType: string; sizeBytes: number }>;
-	puts: Array<{ url: string; file: File }>;
-	attached: Array<{ id: string; fileIds: string[] }>;
-	materialized: Array<{ workspaceId: string; fileIds: string[] }>;
 	hostUploads: Array<{ mediaType: string; originalFilename: string }>;
 	writes: Array<{ absolutePath: string; content: unknown }>;
 }
 
 const DIR = `/repo/${WORKSPACE_ATTACHMENTS_DIR}`;
 
-function makeDeps(
-	options: { putStatus?: number; existing?: Set<string> } = {},
-) {
+function makeDeps(options: { existing?: Set<string> } = {}) {
 	const recorded: Recorded = {
-		uploads: [],
-		puts: [],
-		attached: [],
-		materialized: [],
 		hostUploads: [],
 		writes: [],
 	};
 	let nextId = 0;
 	const existing = options.existing ?? new Set<string>();
 	const deps: SendAttachmentsDeps = {
-		async createUpload(input) {
-			recorded.uploads.push(input);
-			nextId += 1;
-			return {
-				fileId: `file-${nextId}`,
-				upload: { url: `https://r2.test/${nextId}`, headers: {} },
-			};
-		},
-		async putObject(target, file) {
-			recorded.puts.push({ url: target.url, file });
-			return new Response(null, { status: options.putStatus ?? 200 });
-		},
-		async attachFiles(input) {
-			recorded.attached.push(input);
-		},
-		async materialize(input) {
-			recorded.materialized.push(input);
-			return {
-				paths: input.fileIds.map(
-					(id) => `${WORKSPACE_ATTACHMENTS_DIR}/${id}.png`,
-				),
-			};
-		},
 		async hostUpload(input) {
 			recorded.hostUploads.push({
 				mediaType: input.mediaType,
@@ -103,46 +70,9 @@ const sized = (name: string, size: number) =>
 	({ name, type: "image/png", size }) as File;
 
 describe("sendAttachments", () => {
-	it("a cloud workspace's parts are storage objects, anchored to it, named by fileId alone", async () => {
-		const { deps, recorded } = makeDeps();
-		const parts = await sendAttachments({
-			deps,
-			route: "cloud",
-			workspaceId: "cloud-ws",
-			files: [png("a.png"), png("b.png", 9)],
-		});
-
-		expect(parts).toEqual([
-			{
-				type: "attachment",
-				fileId: "file-1",
-				name: "a.png",
-				mimeType: "image/png",
-				sizeBytes: 4,
-			},
-			{
-				type: "attachment",
-				fileId: "file-2",
-				name: "b.png",
-				mimeType: "image/png",
-				sizeBytes: 9,
-			},
-		]);
-		expect(recorded.attached).toEqual([
-			{ id: "cloud-ws", fileIds: ["file-1", "file-2"] },
-		]);
-		expect(recorded.hostUploads).toEqual([]);
-		expect(recorded.materialized).toEqual([]);
-	});
-
 	it("a host workspace's parts go to the host store and never to storage", async () => {
 		const { deps, recorded } = makeDeps();
-		const parts = await sendAttachments({
-			deps,
-			route: "remote",
-			workspaceId: "ws-1",
-			files: [png("a.png")],
-		});
+		const parts = await sendAttachments({ deps, files: [png("a.png")] });
 
 		expect(parts).toEqual([
 			{
@@ -156,8 +86,6 @@ describe("sendAttachments", () => {
 		expect(recorded.hostUploads).toEqual([
 			{ mediaType: "image/png", originalFilename: "a.png" },
 		]);
-		expect(recorded.uploads).toEqual([]);
-		expect(recorded.attached).toEqual([]);
 	});
 
 	it("refuses a host workspace a file over the inline cap, before sending anything", async () => {
@@ -165,8 +93,6 @@ describe("sendAttachments", () => {
 		await expect(
 			sendAttachments({
 				deps,
-				route: "same-machine",
-				workspaceId: "ws-1",
 				files: [
 					png("ok.png"),
 					sized("big.png", MAX_INLINE_ATTACHMENT_BYTES + 1),
@@ -182,13 +108,11 @@ describe("sendAttachments", () => {
 		const sent: Array<[AttachmentPart, File]> = [];
 		await sendAttachments({
 			deps,
-			route: "cloud",
-			workspaceId: "cloud-ws",
 			files: [file],
 			onSent: (part, from) => sent.push([part, from]),
 		});
-		expect(sent.map(([part, from]) => [part.fileId, from])).toEqual([
-			["file-1", file],
+		expect(sent.map(([part, from]) => [part.attachmentId, from])).toEqual([
+			["host-1", file],
 		]);
 	});
 
@@ -196,19 +120,16 @@ describe("sendAttachments", () => {
 		const { deps, recorded } = makeDeps();
 		await sendAttachments({
 			deps,
-			route: "cloud",
-			workspaceId: "cloud-ws",
 			files: [
 				new File([new Uint8Array(2)], "", { type: "image/jpeg" }),
 				new File([new Uint8Array(2)], "", { type: "" }),
 			],
 		});
-		expect(recorded.uploads).toEqual([
-			{ name: "attachment_1.jpg", contentType: "image/jpeg", sizeBytes: 2 },
+		expect(recorded.hostUploads).toEqual([
+			{ mediaType: "image/jpeg", originalFilename: "attachment_1.jpg" },
 			{
-				name: "attachment_2",
-				contentType: "application/octet-stream",
-				sizeBytes: 2,
+				mediaType: "application/octet-stream",
+				originalFilename: "attachment_2",
 			},
 		]);
 	});
@@ -218,45 +139,14 @@ describe("sendAttachments", () => {
 		const files = Array.from({ length: MAX_ATTACHMENTS + 1 }, (_, i) =>
 			png(`${i}.png`),
 		);
-		await expect(
-			sendAttachments({ deps, route: "cloud", workspaceId: "ws", files }),
-		).rejects.toBeInstanceOf(AttachmentLimitError);
-		expect(recorded.uploads).toEqual([]);
-	});
-
-	it("surfaces a rejected PUT and never anchors the files", async () => {
-		const { deps, recorded } = makeDeps({ putStatus: 403 });
-		await expect(
-			sendAttachments({
-				deps,
-				route: "cloud",
-				workspaceId: "ws",
-				files: [png("a.png")],
-			}),
-		).rejects.toThrow("Upload failed for a.png (403)");
-		expect(recorded.attached).toEqual([]);
+		await expect(sendAttachments({ deps, files })).rejects.toBeInstanceOf(
+			AttachmentLimitError,
+		);
+		expect(recorded.hostUploads).toEqual([]);
 	});
 });
 
 describe("sendAttachmentsToWorkspace", () => {
-	it("a box gets paths through storage: upload, anchor, then materialize", async () => {
-		const { deps, recorded } = makeDeps();
-		const paths = await sendAttachmentsToWorkspace({
-			deps,
-			route: "cloud",
-			workspaceId: "cloud-ws",
-			files: [png("shot.png")],
-		});
-		expect(recorded.attached).toEqual([
-			{ id: "cloud-ws", fileIds: ["file-1"] },
-		]);
-		expect(recorded.materialized).toEqual([
-			{ workspaceId: "cloud-ws", fileIds: ["file-1"] },
-		]);
-		expect(recorded.writes).toEqual([]);
-		expect(paths).toEqual([`${WORKSPACE_ATTACHMENTS_DIR}/file-1.png`]);
-	});
-
 	it("a relay-reached host gets the bytes written into its worktree, and storage is never called", async () => {
 		const { deps, recorded } = makeDeps();
 		const paths = await sendAttachmentsToWorkspace({
@@ -265,7 +155,6 @@ describe("sendAttachmentsToWorkspace", () => {
 			workspaceId: "ws-1",
 			files: [png("shot.png")],
 		});
-		expect(recorded.uploads).toEqual([]);
 		expect(recorded.writes).toEqual([
 			{
 				absolutePath: `${DIR}/.gitignore`,
@@ -304,7 +193,7 @@ describe("sendAttachmentsToWorkspace", () => {
 		expect(recorded.writes).toEqual([]);
 	});
 
-	it("keeps a same-machine send off storage: paths are copied, blobs written, order kept", async () => {
+	it("a same-machine send copies paths and writes blobs, in order", async () => {
 		const { deps, recorded } = makeDeps();
 		const dmg = new File([new Uint8Array(1)], "build.dmg");
 		Object.defineProperty(dmg, "size", { value: MAX_ATTACHMENT_BYTES * 2 });
@@ -347,8 +236,7 @@ describe("sendAttachmentsToWorkspace", () => {
 			`${WORKSPACE_ATTACHMENTS_DIR}/1`,
 			`${WORKSPACE_ATTACHMENTS_DIR}/2`,
 		]);
-		expect(recorded.uploads).toEqual([]);
-		expect(recorded.materialized).toEqual([]);
+		expect(recorded.writes).toEqual([]);
 	});
 
 	it("caps same-machine blobs, since their bytes cross IPC", async () => {
@@ -378,8 +266,15 @@ describe("sendAttachmentsToWorkspace", () => {
 
 		await expect(
 			sendAttachmentsToWorkspace({
-				deps: { ...deps, materialize: async () => ({ paths: [] }) },
-				route: "cloud",
+				deps: {
+					...deps,
+					sameMachine: {
+						pathOf: () => "",
+						readBase64: async () => "",
+						write: async () => ({ ok: true, paths: [] }),
+					},
+				},
+				route: "same-machine",
 				workspaceId: "ws-1",
 				files: [png("a.png")],
 			}),
@@ -416,11 +311,11 @@ describe("sendAttachmentsToWorkspace", () => {
 		expect(
 			await sendAttachmentsToWorkspace({
 				deps,
-				route: "cloud",
+				route: "remote",
 				workspaceId: "ws-1",
 				files: [],
 			}),
 		).toEqual([]);
-		expect(recorded.uploads).toEqual([]);
+		expect(recorded.writes).toEqual([]);
 	});
 });

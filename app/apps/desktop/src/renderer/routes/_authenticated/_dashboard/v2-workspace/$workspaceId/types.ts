@@ -124,10 +124,6 @@ export interface ChatPaneData {
 	agentSession?: { id: string; agentName: string };
 }
 
-export interface DesktopPaneData {
-	kind: "desktop";
-}
-
 export interface FilesPaneData {
 	kind: "files";
 }
@@ -199,7 +195,6 @@ export type PaneViewerData =
 	| CommentPaneData
 	| PullRequestPaneData
 	| PagePaneData
-	| DesktopPaneData
 	| FilesPaneData
 	| ChangesListPaneData
 	| ReviewPaneData

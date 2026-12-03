@@ -21,7 +21,6 @@ import {
 	GitPullRequestArrow,
 	Globe,
 	MessageSquare,
-	Monitor,
 	Plus,
 } from "lucide-react";
 import { useCallback, useMemo } from "react";
@@ -41,7 +40,6 @@ import {
 	getTerminalAgentBindingsQueryKey,
 	type TerminalAgentBinding,
 } from "renderer/hooks/host-service/useTerminalAgentBindings";
-import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useHotkeyDisplay } from "renderer/hotkeys";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { getBaseName } from "renderer/lib/pathBasename";
@@ -97,7 +95,6 @@ import { ChatPaneTitle } from "./components/ChatPaneTitle";
 import { CommentPane } from "./components/CommentPane";
 import { CommentPaneHeaderExtras } from "./components/CommentPane/components/CommentPaneHeaderExtras";
 import { CommentPaneTitle } from "./components/CommentPane/components/CommentPaneTitle";
-import { DesktopPane } from "./components/DesktopPane";
 import { DiffPane } from "./components/DiffPane";
 import { DiffPaneHeaderSlot } from "./components/DiffPane/components/DiffPaneHeaderSlot";
 import {
@@ -205,9 +202,6 @@ export function usePaneRegistry({
 		store,
 		linkedStores,
 	});
-	const host = useWorkspaceHostTarget(workspaceId);
-	const desktopUrl =
-		host.status === "ready" && host.kind === "sandbox" ? host.desktopUrl : null;
 	const collections = useCollections();
 	const clearShortcut = useHotkeyDisplay("CLEAR_TERMINAL").text;
 	const scrollToBottomShortcut = useHotkeyDisplay("SCROLL_TO_BOTTOM").text;
@@ -848,18 +842,6 @@ export function usePaneRegistry({
 							: d,
 					),
 			},
-			...(desktopUrl
-				? {
-						desktop: {
-							getIcon: () => <Monitor className="size-3.5" />,
-							getTitle: () =>
-								t({
-									message: "Desktop",
-								}),
-							renderPane: () => <DesktopPane desktopUrl={desktopUrl} />,
-						},
-					}
-				: {}),
 			files: {
 				getIcon: () => <FolderTree className="size-3.5" />,
 				getTitle: () => t({ message: "Files" }),
@@ -1166,7 +1148,6 @@ export function usePaneRegistry({
 			workspaceTrpcUtils,
 			queryClient,
 			t,
-			desktopUrl,
 			chatPaneIcon,
 			onOpenSubagent,
 			rightStore,

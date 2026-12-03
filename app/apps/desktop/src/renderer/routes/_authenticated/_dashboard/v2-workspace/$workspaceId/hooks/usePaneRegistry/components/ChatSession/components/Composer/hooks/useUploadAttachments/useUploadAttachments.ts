@@ -80,8 +80,6 @@ export function useUploadAttachments(workspaceId: string) {
 					route && asParts.length > 0
 						? await sendAttachments({
 								deps: createAttachmentDeps({ host, route, worktreePath }),
-								route,
-								workspaceId,
 								files: asParts,
 								onSent: (part, file) =>
 									void primeAttachmentSource(queryClient, part, file),
@@ -113,15 +111,6 @@ export function useUploadAttachments(workspaceId: string) {
 				};
 			}
 		},
-		[
-			host,
-			queryClient,
-			readsParts,
-			route,
-			sendPaths,
-			t,
-			workspaceId,
-			worktreePath,
-		],
+		[host, queryClient, readsParts, route, sendPaths, t, worktreePath],
 	);
 }

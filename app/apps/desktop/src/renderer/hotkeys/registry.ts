@@ -443,18 +443,6 @@ export const HOTKEYS_REGISTRY = {
 			message: "Split the current pane and open a new browser pane",
 		}),
 	},
-	SPLIT_WITH_DESKTOP: {
-		key: {
-			mac: L("meta+shift+y"),
-			windows: L("ctrl+shift+alt+y"),
-			linux: L("ctrl+shift+alt+y"),
-		},
-		label: msg({ message: "Split with Sandbox Desktop" }),
-		category: "Layout",
-		description: msg({
-			message: "Split the current pane and open the sandbox desktop",
-		}),
-	},
 	EQUALIZE_PANE_SPLITS: {
 		key: {
 			mac: L("meta+shift+0"),

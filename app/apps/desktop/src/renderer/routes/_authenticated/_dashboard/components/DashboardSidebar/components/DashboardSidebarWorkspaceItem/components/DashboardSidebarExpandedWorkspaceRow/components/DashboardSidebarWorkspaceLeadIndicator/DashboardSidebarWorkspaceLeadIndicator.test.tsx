@@ -50,25 +50,3 @@ test("an idle row shows its pull request state, else a quiet dot", () => {
 		"bg-muted-foreground/50",
 	);
 });
-
-test("a dead or unborn sandbox outranks the agent and the PR", () => {
-	const failed = renderLead({
-		sandboxStatus: "failed",
-		workspaceStatus: "working",
-		pullRequestState: "open",
-	});
-	expect(failed.querySelector(".bg-red-500")).not.toBeNull();
-	expect(failed.querySelector("[data-lead]")?.getAttribute("data-lead")).toBe(
-		"failed",
-	);
-	cleanup();
-
-	const provisioning = renderLead({
-		sandboxStatus: "provisioning",
-		pullRequestState: "open",
-	});
-	expect(
-		provisioning.querySelector("[data-lead]")?.getAttribute("data-lead"),
-	).toBe("creating");
-	expect(provisioning.querySelector(".text-emerald-500")).toBeNull();
-});

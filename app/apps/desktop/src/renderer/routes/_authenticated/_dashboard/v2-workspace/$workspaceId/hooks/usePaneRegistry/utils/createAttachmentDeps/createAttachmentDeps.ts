@@ -1,5 +1,4 @@
 import type { workspaceTrpc } from "@organon/workspace-client";
-import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { fileToBase64 } from "renderer/lib/file-to-base64";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import type {
@@ -19,14 +18,6 @@ export function createAttachmentDeps({
 	worktreePath: string | undefined;
 }): SendAttachmentsDeps {
 	return {
-		createUpload: (input) =>
-			apiTrpcClient.attachment.createUpload.mutate(input),
-		putObject: (target, file) =>
-			fetch(target.url, { method: "PUT", headers: target.headers, body: file }),
-		attachFiles: (input) =>
-			apiTrpcClient.cloudWorkspace.attachFiles.mutate(input),
-		materialize: (input) =>
-			host.attachments.materializeIntoWorkspace.mutate(input),
 		hostUpload: (input) => host.attachments.upload.mutate(input),
 		worktreePath: async (workspaceId) => {
 			const workspace = await host.workspace.get.query({ id: workspaceId });

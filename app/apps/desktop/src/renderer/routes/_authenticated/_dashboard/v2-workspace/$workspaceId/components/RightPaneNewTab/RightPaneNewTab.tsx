@@ -1,6 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { CreatePaneInput } from "@organon/panes";
-import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { type HotkeyId, useHotkeyDisplay } from "renderer/hotkeys";
 import { CloudSection } from "renderer/routes/_authenticated/_dashboard/components/CloudSection";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider";
@@ -20,7 +19,6 @@ interface RightPaneNewTabProps {
 export function RightPaneNewTab({ onOpen }: RightPaneNewTabProps) {
 	const { i18n } = useLingui();
 	const { workspace } = useWorkspace();
-	const host = useWorkspaceHostTarget(workspace.id);
 	const launcher = useV2TerminalLauncher();
 	const browserUrl = useDefaultBrowserUrl();
 	const { pages, pullRequests } = useNewTabLists(workspace.id);
@@ -29,9 +27,7 @@ export function RightPaneNewTab({ onOpen }: RightPaneNewTabProps) {
 		NEW_BROWSER: useHotkeyDisplay("NEW_BROWSER").keys,
 		OPEN_DIFF_VIEWER: useHotkeyDisplay("OPEN_DIFF_VIEWER").keys,
 	};
-	const options = getRightPaneOptions({
-		sandbox: host.status === "ready" && host.kind === "sandbox",
-	});
+	const options = getRightPaneOptions();
 
 	return (
 		<div className="flex h-full w-full overflow-y-auto">

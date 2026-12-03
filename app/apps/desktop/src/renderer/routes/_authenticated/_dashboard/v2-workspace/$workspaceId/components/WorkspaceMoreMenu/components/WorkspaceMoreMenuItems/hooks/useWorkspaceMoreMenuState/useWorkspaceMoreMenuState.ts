@@ -26,9 +26,6 @@ export function useWorkspaceMoreMenuState(workspace: HostShapedWorkspace) {
 	const markTerminalSeen = useV2NotificationStore(
 		(state) => state.markTerminalSeen,
 	);
-	const seenAt = useV2NotificationStore(
-		(state) => state.workspaceSeenAt[workspaceId],
-	);
 	const { data: localStates = [] } = useLiveQuery(
 		(query) =>
 			query
@@ -45,7 +42,6 @@ export function useWorkspaceMoreMenuState(workspace: HostShapedWorkspace) {
 	const { status, isUnread } = deriveWorkspaceStatus({
 		terminalStatuses: statuses.values(),
 		hasManualUnread,
-		seenAt,
 	});
 	const state: WorkspaceMenuState = {
 		workspaceId,

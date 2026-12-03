@@ -263,9 +263,7 @@ export const V2WorkspaceRow = memo(function V2WorkspaceRow({
 							className={cn(
 								"min-w-0 font-medium",
 								// Done and dead states recede so live work owns the contrast.
-								isArchived ||
-									workspace.pr?.state === "merged" ||
-									workspace.sandboxStatus === "failed"
+								isArchived || workspace.pr?.state === "merged"
 									? "text-muted-foreground"
 									: "text-foreground",
 							)}

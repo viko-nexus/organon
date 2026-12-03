@@ -32,18 +32,10 @@ interface V2NotificationState {
 	 * and, with the monotonic guard, poison the comparison.
 	 */
 	terminalSeenAt: Record<string, number>;
-	/**
-	 * workspaceId → the reported status timestamp the user has seen, for
-	 * hosts that report a status instead of exposing bindings. Same clock
-	 * rule as terminalSeenAt: the reporting host's, never the renderer's.
-	 */
-	workspaceSeenAt: Record<string, number>;
 	setManualUnread: (workspaceId: string) => void;
 	clearManualUnread: (workspaceId: string) => void;
 	markTerminalSeen: (terminalId: string, at: number) => void;
 	pruneTerminalSeen: (terminalId: string) => void;
-	markWorkspaceSeen: (workspaceId: string, at: number) => void;
-	pruneWorkspaceSeen: (workspaceId: string) => void;
 }
 
 export const useV2NotificationStore = create<V2NotificationState>()(
@@ -52,7 +44,6 @@ export const useV2NotificationStore = create<V2NotificationState>()(
 			(set) => ({
 				manualUnread: {},
 				terminalSeenAt: {},
-				workspaceSeenAt: {},
 				setManualUnread: (workspaceId) => {
 					set((state) => ({
 						manualUnread: { ...state.manualUnread, [workspaceId]: true },
@@ -84,31 +75,14 @@ export const useV2NotificationStore = create<V2NotificationState>()(
 						return { terminalSeenAt };
 					});
 				},
-				markWorkspaceSeen: (workspaceId, at) => {
-					set((state) => {
-						const prev = state.workspaceSeenAt[workspaceId];
-						if (prev !== undefined && prev >= at) return state;
-						return {
-							workspaceSeenAt: { ...state.workspaceSeenAt, [workspaceId]: at },
-						};
-					});
-				},
-				pruneWorkspaceSeen: (workspaceId) => {
-					set((state) => {
-						if (!(workspaceId in state.workspaceSeenAt)) return state;
-						const { [workspaceId]: _removed, ...workspaceSeenAt } =
-							state.workspaceSeenAt;
-						return { workspaceSeenAt };
-					});
-				},
 			}),
 			{
 				name: "v2-notifications-v1",
-				version: 2,
+				// Version 3 drops the cloud's workspaceSeenAt marks.
+				version: 3,
 				partialize: (state) => ({
 					manualUnread: state.manualUnread,
 					terminalSeenAt: state.terminalSeenAt,
-					workspaceSeenAt: state.workspaceSeenAt,
 				}),
 				migrate: migrateV2NotificationState,
 			},
@@ -119,7 +93,7 @@ export const useV2NotificationStore = create<V2NotificationState>()(
 
 type PersistedV2NotificationState = Pick<
 	V2NotificationState,
-	"manualUnread" | "terminalSeenAt" | "workspaceSeenAt"
+	"manualUnread" | "terminalSeenAt"
 >;
 
 /**
@@ -138,7 +112,6 @@ export function migrateV2NotificationState(
 		return {
 			manualUnread: state?.manualUnread ?? {},
 			terminalSeenAt: state?.terminalSeenAt ?? {},
-			workspaceSeenAt: state?.workspaceSeenAt ?? {},
 		};
 	}
 	const legacy = persisted as
@@ -156,7 +129,7 @@ export function migrateV2NotificationState(
 			manualUnread[entry.workspaceId] = true;
 		}
 	}
-	return { manualUnread, terminalSeenAt: {}, workspaceSeenAt: {} };
+	return { manualUnread, terminalSeenAt: {} };
 }
 
 export function getV2NotificationSourceKey(

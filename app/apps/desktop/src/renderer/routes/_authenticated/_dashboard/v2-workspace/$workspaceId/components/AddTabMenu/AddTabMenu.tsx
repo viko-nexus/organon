@@ -7,7 +7,7 @@ import {
 } from "@organon/ui/dropdown-menu";
 import { BsTerminalPlus } from "react-icons/bs";
 import { LuGitCompareArrows, LuMessageSquare } from "react-icons/lu";
-import { TbDeviceDesktop, TbWorld } from "react-icons/tb";
+import { TbWorld } from "react-icons/tb";
 import { HotkeyMenuShortcut } from "renderer/components/HotkeyMenuShortcut";
 import type { RightPaneKind, RightPaneOption } from "../RightPaneNewTab";
 
@@ -17,7 +17,6 @@ interface AddTabMenuProps {
 	onAddChat?: (() => void) | undefined;
 	onAddBrowser?: (() => void) | undefined;
 	onAddChanges?: (() => void) | undefined;
-	onAddDesktop?: (() => void) | undefined;
 	rightPaneOptions?: RightPaneOption[];
 	onOpenInRightPane?: (kind: RightPaneKind) => void;
 	showPresetsBar: boolean;
@@ -30,7 +29,6 @@ export function AddTabMenu({
 	onAddChat,
 	onAddBrowser,
 	onAddChanges,
-	onAddDesktop,
 	rightPaneOptions = [],
 	onOpenInRightPane,
 	showPresetsBar,
@@ -74,15 +72,6 @@ export function AddTabMenu({
 						<Trans>Changes</Trans>
 					</span>
 					<HotkeyMenuShortcut hotkeyId="OPEN_DIFF_VIEWER" />
-				</DropdownMenuItem>
-			)}
-			{onAddDesktop && (
-				<DropdownMenuItem className="gap-2" onClick={onAddDesktop}>
-					<TbDeviceDesktop className="size-4" />
-					<span>
-						<Trans>Desktop</Trans>
-					</span>
-					<HotkeyMenuShortcut hotkeyId="SPLIT_WITH_DESKTOP" />
 				</DropdownMenuItem>
 			)}
 			{onOpenInRightPane && rightPaneOptions.length > 0 && (

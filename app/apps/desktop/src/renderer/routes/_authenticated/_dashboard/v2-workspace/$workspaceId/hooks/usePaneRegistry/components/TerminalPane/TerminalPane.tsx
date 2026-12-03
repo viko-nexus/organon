@@ -437,7 +437,7 @@ export function TerminalPane({
 	// --- Remote image paste ---
 	// The default paste path forwards Ctrl+V and lets the TUI read the OS
 	// clipboard — which only exists on the machine the PTY runs on. When the
-	// workspace lives on another host (relay-reached machine, cloud sandbox),
+	// workspace lives on another host (a relay-reached machine),
 	// send the clipboard files to the workspace and paste the resulting paths
 	// instead. Local workspaces keep the Ctrl+V forward, which lets TUIs
 	// attach the image natively.
@@ -446,9 +446,9 @@ export function TerminalPane({
 	const workspaceHostId = hostWorkspaces.workspaces.find(
 		(w) => w.id === workspaceId,
 	)?.hostId;
-	// A cloud sandbox workspace has no host row, so "known list is ready and
-	// the workspace isn't in it" also means remote. Until the list is ready
-	// the override stays unset and paste falls back to the local behavior.
+	// "Known list is ready and the workspace isn't in it" also means remote.
+	// Until the list is ready the override stays unset and paste falls back
+	// to the local behavior.
 	const isRemoteHost =
 		hostWorkspaces.isReady &&
 		Boolean(machineId) &&

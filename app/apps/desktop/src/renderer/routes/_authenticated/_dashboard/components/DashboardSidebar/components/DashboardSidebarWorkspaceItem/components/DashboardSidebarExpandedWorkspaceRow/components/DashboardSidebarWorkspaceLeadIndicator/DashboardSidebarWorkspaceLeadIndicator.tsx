@@ -3,10 +3,7 @@ import { cn } from "@organon/ui/utils";
 import type { ReactNode } from "react";
 import { StatusIndicator } from "renderer/screens/main/components/StatusIndicator";
 import type { ActivePaneStatus } from "shared/tabs-types";
-import type {
-	DashboardSidebarWorkspace,
-	DashboardSidebarWorkspacePullRequest,
-} from "../../../../../../types";
+import type { DashboardSidebarWorkspacePullRequest } from "../../../../../../types";
 import {
 	PR_COLOR_BY_STATE,
 	PR_ICON_BY_STATE,
@@ -15,35 +12,21 @@ import {
 interface DashboardSidebarWorkspaceLeadIndicatorProps {
 	workspaceStatus: ActivePaneStatus | null;
 	isCreatePending: boolean;
-	sandboxStatus?: DashboardSidebarWorkspace["sandboxStatus"];
 	pullRequestState: DashboardSidebarWorkspacePullRequest["state"] | null;
 }
 
-/**
- * One glyph by precedence: the sandbox's own state (nothing runs in a dead
- * or unborn box), then live agent state, then PR state, then idle.
- */
-type LeadKind =
-	| "failed"
-	| "creating"
-	| "working"
-	| "status"
-	| "pull-request"
-	| "idle";
+/** One glyph by precedence: creating, live agent state, PR state, then idle. */
+type LeadKind = "creating" | "working" | "status" | "pull-request" | "idle";
 
 function pickLead({
 	workspaceStatus,
 	isCreatePending,
-	sandboxStatus,
 	pullRequestState,
-}: Required<DashboardSidebarWorkspaceLeadIndicatorProps>): {
+}: DashboardSidebarWorkspaceLeadIndicatorProps): {
 	leadKind: LeadKind;
 	lead: ReactNode;
 } {
-	if (sandboxStatus === "failed") {
-		return { leadKind: "failed", lead: <StatusIndicator status="failed" /> };
-	}
-	if (isCreatePending || sandboxStatus === "provisioning") {
+	if (isCreatePending) {
 		return {
 			leadKind: "creating",
 			lead: <WaveSpinner className="text-muted-foreground/60" />,
@@ -82,13 +65,11 @@ function pickLead({
 export function DashboardSidebarWorkspaceLeadIndicator({
 	workspaceStatus,
 	isCreatePending,
-	sandboxStatus = null,
 	pullRequestState,
 }: DashboardSidebarWorkspaceLeadIndicatorProps) {
 	const { leadKind, lead } = pickLead({
 		workspaceStatus,
 		isCreatePending,
-		sandboxStatus,
 		pullRequestState,
 	});
 	return (

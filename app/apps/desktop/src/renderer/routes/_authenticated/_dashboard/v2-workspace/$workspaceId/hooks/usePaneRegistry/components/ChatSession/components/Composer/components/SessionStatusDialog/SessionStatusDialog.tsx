@@ -7,7 +7,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@organon/ui/dialog";
-import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import type { SessionMode } from "renderer/routes/_authenticated/components/AgentComposer/components/ModePicker";
 import { configOptionLabels } from "renderer/routes/_authenticated/components/AgentComposer/utils/configOptionLabels";
 import { KNOWN_MODES } from "renderer/routes/_authenticated/components/AgentComposer/utils/modeCopy";
@@ -37,7 +36,6 @@ export function SessionStatusDialog({
 }) {
 	const { i18n } = useLingui();
 	const { workspaceId, terminalId } = details;
-	const host = useWorkspaceHostTarget(workspaceId);
 	const { workspaces } = useHostWorkspaces();
 	const row = workspaces.find((workspace) => workspace.id === workspaceId);
 	const { account, binding, now, state, status } = useAccountUsage(
@@ -45,13 +43,11 @@ export function SessionStatusDialog({
 		terminalId,
 	);
 	const workspace: WorkspaceKind | undefined =
-		host.status === "ready" && host.kind === "sandbox"
-			? "cloud"
-			: row?.type === "worktree"
-				? "worktree"
-				: row?.type === "local"
-					? "local"
-					: undefined;
+		row?.type === "worktree"
+			? "worktree"
+			: row?.type === "local"
+				? "local"
+				: undefined;
 	const { model, effort, fast } = configOptionLabels(details.configOptions);
 	const mode = details.modes?.find(({ id }) => id === details.currentModeId);
 	const knownMode = mode && KNOWN_MODES[mode.id];

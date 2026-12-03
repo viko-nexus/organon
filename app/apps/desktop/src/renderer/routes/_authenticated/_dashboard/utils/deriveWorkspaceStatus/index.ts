@@ -1,4 +1,1 @@
-export {
-	deriveWorkspaceStatus,
-	type WorkspaceStatusReport,
-} from "./deriveWorkspaceStatus";
+export { deriveWorkspaceStatus } from "./deriveWorkspaceStatus";
