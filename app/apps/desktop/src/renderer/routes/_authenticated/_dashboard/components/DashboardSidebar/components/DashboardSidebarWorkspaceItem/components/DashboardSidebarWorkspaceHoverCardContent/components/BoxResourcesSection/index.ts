@@ -1,1 +1,0 @@
-export { BoxResourcesSection } from "./BoxResourcesSection";

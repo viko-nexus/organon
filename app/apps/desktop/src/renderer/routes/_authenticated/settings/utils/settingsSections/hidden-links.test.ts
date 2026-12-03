@@ -29,15 +29,9 @@ const CLOUD_ONLY: Record<string, string> = {
 		"shows only when a payment lapsed; the local plan never lapses",
 	"routes/_authenticated/settings/environments/components/EnvironmentsSettings/EnvironmentsSettings.tsx":
 		"Environments is hidden while cloud workspaces are off",
-	"routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider/components/WorkspaceHostGate/components/CloudUsageStoppingBanner/CloudUsageStoppingBanner.tsx":
-		"cloud workspaces only",
-	"routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider/components/WorkspaceHostGate/components/CloudUsageRefusedBanner/CloudUsageRefusedBanner.tsx":
-		"cloud workspaces only",
 	"routes/_authenticated/components/CreateEnvironmentFlow/CreateEnvironmentFlow.tsx":
 		"cloud environments only",
 	"routes/_authenticated/components/DashboardNewWorkspaceModal/components/NewWorkspaceScreen/NewWorkspaceScreen.tsx":
-		"the cloud workspace refusal toast",
-	"routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/PromptGroup/hooks/useSubmitWorkspace/useSubmitWorkspace.ts":
 		"the cloud workspace refusal toast",
 	"routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/PromptGroup/components/ProjectPickerPill/ProjectPickerPill.tsx":
 		"Connect GitHub is offered for the cloud host only",

@@ -10,14 +10,8 @@ import {
 	ContextMenuTrigger,
 } from "@organon/ui/context-menu";
 import { useRunAfterMenuClose } from "@organon/ui/hooks/use-run-after-menu-close";
-import {
-	LuArrowUp,
-	LuCpu,
-	LuFolderPlus,
-	LuFolderSymlink,
-} from "react-icons/lu";
+import { LuArrowUp, LuFolderPlus, LuFolderSymlink } from "react-icons/lu";
 import { CONTEXT_MENU_PARTS } from "renderer/lib/menuParts";
-import { MachineSizeMenuItems } from "renderer/routes/_authenticated/_dashboard/components/MachineSizeMenuItems";
 import {
 	type WorkspaceMenuActions,
 	WorkspaceMenuItems,
@@ -37,7 +31,6 @@ interface DashboardSidebarWorkspaceContextMenuProps
 	/** Its folder membership is a tag the API keeps, so it groups like any other row. */
 	isCloudWorkspace?: boolean;
 	showDeleteHotkey?: boolean;
-	environmentItem?: React.ReactNode;
 	onCreateSection: () => void;
 	onMoveToSection: (sectionId: string | null) => void;
 	children: React.ReactNode;
@@ -49,7 +42,6 @@ export function DashboardSidebarWorkspaceContextMenu({
 	isInSection,
 	isCloudWorkspace = false,
 	showDeleteHotkey = false,
-	environmentItem,
 	onCreateSection,
 	onMoveToSection,
 	onRename,
@@ -92,58 +84,36 @@ export function DashboardSidebarWorkspaceContextMenu({
 					groupItems={
 						// Group actions change placement (sectionId/tabOrder), which a
 						// pinned row doesn't show; the change would only appear on unpin.
-						<>
-							{!isPinned && canJoinGroup && (
-								<>
-									<ContextMenuSeparator />
-									<ContextMenuItem onSelect={onCreateSection}>
-										<LuFolderPlus className="size-4 mr-2" />
-										<Trans>New group from workspace</Trans>
-									</ContextMenuItem>
-									<ContextMenuSub>
-										<ContextMenuSubTrigger>
-											<LuFolderSymlink className="size-4 mr-2" />
-											<Trans>Move to group</Trans>
-										</ContextMenuSubTrigger>
-										<ContextMenuSubContent>
-											<MoveToGroupItems
-												projectId={projectId}
-												onMoveToSection={onMoveToSection}
-											/>
-											<ContextMenuItem onSelect={onCreateSection}>
-												<LuFolderPlus className="size-4 mr-2" />
-												<Trans>Create new group</Trans>
-											</ContextMenuItem>
-										</ContextMenuSubContent>
-									</ContextMenuSub>
-									{isInSection && (
-										<ContextMenuItem onSelect={() => onMoveToSection(null)}>
-											<LuArrowUp className="size-4 mr-2" />
-											<Trans>Ungroup</Trans>
-										</ContextMenuItem>
-									)}
-								</>
-							)}
-							{environmentItem}
-						</>
-					}
-					afterMoveItems={
-						isCloudWorkspace && (
+						!isPinned &&
+						canJoinGroup && (
 							<>
 								<ContextMenuSeparator />
+								<ContextMenuItem onSelect={onCreateSection}>
+									<LuFolderPlus className="size-4 mr-2" />
+									<Trans>New group from workspace</Trans>
+								</ContextMenuItem>
 								<ContextMenuSub>
 									<ContextMenuSubTrigger>
-										<LuCpu className="size-4 mr-2" />
-										<Trans>Machine size</Trans>
+										<LuFolderSymlink className="size-4 mr-2" />
+										<Trans>Move to group</Trans>
 									</ContextMenuSubTrigger>
-									<ContextMenuSubContent className="min-w-64">
-										<MachineSizeMenuItems
-											workspaceId={workspaceId}
-											menu="context"
-											runAfterClose={runAfterClose}
+									<ContextMenuSubContent>
+										<MoveToGroupItems
+											projectId={projectId}
+											onMoveToSection={onMoveToSection}
 										/>
+										<ContextMenuItem onSelect={onCreateSection}>
+											<LuFolderPlus className="size-4 mr-2" />
+											<Trans>Create new group</Trans>
+										</ContextMenuItem>
 									</ContextMenuSubContent>
 								</ContextMenuSub>
+								{isInSection && (
+									<ContextMenuItem onSelect={() => onMoveToSection(null)}>
+										<LuArrowUp className="size-4 mr-2" />
+										<Trans>Ungroup</Trans>
+									</ContextMenuItem>
+								)}
 							</>
 						)
 					}

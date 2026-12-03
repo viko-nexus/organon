@@ -3,7 +3,6 @@ import {
 	useQueries,
 	useQueryClient,
 } from "@tanstack/react-query";
-import { useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
@@ -12,7 +11,6 @@ import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { hostQueryFn } from "renderer/lib/hostQueryFn";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import {
 	applyWorkspaceChangedEvent,
 	deriveHostWorkspacesQueryTargets,
@@ -34,13 +32,6 @@ const WORKSPACES_FALLBACK_REFETCH_INTERVAL_MS = 30_000;
 export interface HostWorkspacesCacheOps {
 	/** Resolve the URL to reach the host owning `hostId` (null = unreachable). */
 	resolveHostUrl: (hostId: string) => string | null;
-	/**
-	 * Whether `hostId` is a cloud sandbox. Callers that hold a socket per host
-	 * ask this before subscribing: the provider counts a held connection as
-	 * activity, so a background subscription keeps a sandbox's VM awake for as
-	 * long as the app is open. Connect to a sandbox only while it is in view.
-	 */
-	isSandboxHost: (hostId: string) => boolean;
 	/**
 	 * Optimistically upsert a row into a host's cached list. The host's
 	 * `workspace:changed` broadcast (or the next refetch) converges the
@@ -125,18 +116,6 @@ export function useHostWorkspacesSource(
 		organizationId: knownHostsOrgId,
 		settled: knownHostsSettled,
 	} = useKnownHosts();
-	const { targets: sandboxes, isReady: sandboxesReady } = useSandboxAccess();
-
-	// Only the open workspace's sandbox is a host here: the sidebar renders
-	// cloud rows from the cloud row, so nothing else needs a sandbox's served
-	// rows, and asking would keep every sidebar sandbox awake.
-	const { workspaceId: openWorkspaceId } = useParams({ strict: false });
-	const openSandbox = useMemo(
-		() =>
-			sandboxes.find((sandbox) => sandbox.workspaceId === openWorkspaceId) ??
-			null,
-		[sandboxes, openWorkspaceId],
-	);
 
 	const targets = useMemo(() => {
 		const all = deriveHostWorkspacesQueryTargets({
@@ -145,7 +124,6 @@ export function useHostWorkspacesSource(
 			machineId,
 			relayUrl,
 			fallbackOrganizationId: knownHostsOrgId,
-			openSandbox,
 		});
 		return scopedHostId === undefined
 			? all
@@ -156,7 +134,6 @@ export function useHostWorkspacesSource(
 		knownHostsOrgId,
 		machineId,
 		relayUrl,
-		openSandbox,
 		scopedHostId,
 	]);
 
@@ -208,13 +185,7 @@ export function useHostWorkspacesSource(
 				const served = (
 					(await client.workspace.list.query()) as HostWorkspaceRow[]
 				).map(normalizeServedWorkspaceRow);
-				// A sandbox reports the machine id of the container it happens to
-				// be running in, which addresses nothing from here. Restate it as
-				// the cloud workspace's id so every host-keyed lookup downstream
-				// (pull requests, agent status, diff stats) resolves.
-				const rows = target.isSandbox
-					? served.map((row) => ({ ...row, hostId: target.machineId }))
-					: served;
+				const rows = served;
 				saveHostWorkspacesSnapshot(
 					target.organizationId,
 					target.machineId,
@@ -273,13 +244,10 @@ export function useHostWorkspacesSource(
 
 	// Live updates: each reachable host's workspace:changed patches its own
 	// cached list without a refetch.
-	//
-	// Not for the sandbox: while its workspace is open, the workspace's own
-	// subscribers already hold a socket to it, and the poll covers its one row.
 	useEffect(() => {
 		const cleanups: Array<() => void> = [];
 		for (const target of targets) {
-			if (!target.hostUrl || target.isSandbox) continue;
+			if (!target.hostUrl) continue;
 			const hostUrl = target.hostUrl;
 			const bus = getHostEventBus(hostUrl);
 			const removeListener = bus.on(
@@ -401,9 +369,6 @@ export function useHostWorkspacesSource(
 	// snapshot settles the host without a live answer).
 	const isReady =
 		knownHostsSettled &&
-		// A cloud workspace is only addressable once its sandbox is brokered, so
-		// answering ready before that flashes not-found on every cloud open.
-		sandboxesReady &&
 		(scopedHostId === undefined || targets.length > 0) &&
 		queries.every(
 			(query, index) =>
@@ -425,7 +390,6 @@ export function useHostWorkspacesSource(
 			targets.find((target) => target.machineId === hostId);
 		return {
 			resolveHostUrl: (hostId) => targetFor(hostId)?.hostUrl ?? null,
-			isSandboxHost: (hostId) => targetFor(hostId)?.isSandbox === true,
 			upsertWorkspace: (row) => {
 				const target = targetFor(row.hostId);
 				if (!target) return;

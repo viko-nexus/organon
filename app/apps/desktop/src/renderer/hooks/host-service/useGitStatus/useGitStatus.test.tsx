@@ -8,7 +8,6 @@ import { observable } from "@trpc/server/observable";
 import type { ContextType, ReactNode } from "react";
 import { HostWorkspacesContext } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { LocalHostServiceContext } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import { SandboxAccessContext } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import { nativeWebGlobals } from "~/test-setup";
 import { useGitStatus } from "./useGitStatus";
 
@@ -106,17 +105,7 @@ function renderGitStatus(hostUrl: string) {
 							} as NonNullable<ContextType<typeof HostWorkspacesContext>>
 						}
 					>
-						<SandboxAccessContext.Provider
-							value={{
-								targets: [],
-								isReady: true,
-								agentCredentialsChangedWorkspaceId: null,
-								usageRefusal: null,
-								wakeOpenWorkspace: async () => {},
-							}}
-						>
-							{children}
-						</SandboxAccessContext.Provider>
+						{children}
 					</HostWorkspacesContext.Provider>
 				</LocalHostServiceContext.Provider>
 			</QueryClientProvider>

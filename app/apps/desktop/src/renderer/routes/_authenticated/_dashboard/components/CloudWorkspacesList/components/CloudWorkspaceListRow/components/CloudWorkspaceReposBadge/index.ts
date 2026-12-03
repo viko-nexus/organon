@@ -1,1 +1,0 @@
-export { CloudWorkspaceReposBadge } from "./CloudWorkspaceReposBadge";

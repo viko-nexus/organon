@@ -2,9 +2,7 @@ import { afterEach, expect, mock, test } from "bun:test";
 import { deriveTimeline, emptySnapshot, reduceMany } from "@organon/chat/core";
 import type { DurableEnvelope, DurableEvent } from "@organon/chat/protocol";
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { SandboxAccessContext } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import { pageLinkFinder } from "../../../../../../../../utils/pageLinks";
-import { ChatPaneActionsProvider } from "../../../../../../providers/ChatPaneActionsProvider";
 import {
 	type TurnFailureActions,
 	TurnFailureActionsProvider,
@@ -261,35 +259,4 @@ test("an older paused turn offers no Resume", () => {
 		/>,
 	);
 	expect(view.container.textContent).toBe("Paused when Organon closed");
-});
-
-test("a cloud workspace shows no paused row", () => {
-	const view = render(
-		<SandboxAccessContext.Provider
-			value={{
-				targets: [
-					{
-						workspaceId: "w1",
-						organizationId: "o1",
-						url: "https://box",
-						desktopUrl: "https://box/desktop",
-					},
-				],
-				isReady: true,
-				agentCredentialsChangedWorkspaceId: null,
-				usageRefusal: null,
-				wakeOpenWorkspace: async () => {},
-			}}
-		>
-			<ChatPaneActionsProvider workspaceId="w1">
-				<TurnStatusRow
-					error={{ message: "Organon closed", kind: "host_stopped" }}
-					latest
-					status="interrupted"
-					turnId="t1"
-				/>
-			</ChatPaneActionsProvider>
-		</SandboxAccessContext.Provider>,
-	);
-	expect(view.container.textContent).toBe("");
 });

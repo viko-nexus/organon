@@ -1,37 +1,21 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { isLiveCloudWorkspaceStatus } from "@organon/shared/cloud-workspace-status";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
-	DropdownMenuSeparator,
 	DropdownMenuShortcut,
 	DropdownMenuTrigger,
 } from "@organon/ui/dropdown-menu";
 import { useRunAfterMenuClose } from "@organon/ui/hooks/use-run-after-menu-close";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
-import { useNavigate } from "@tanstack/react-router";
-import {
-	Container,
-	DatabaseBackup,
-	Ellipsis,
-	Play,
-	Settings,
-	Square,
-	X,
-} from "lucide-react";
+import { Ellipsis, Play, Settings, Square, X } from "lucide-react";
 import { useRef, useState } from "react";
-import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
-import { useIsOrganizationAdmin } from "renderer/hooks/useIsOrganizationAdmin";
 import { useHotkeyDisplay } from "renderer/hotkeys";
-import { authClient } from "renderer/lib/auth-client";
-import { useWorkspaceEnvironment } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceEnvironment";
 import { RenameDialog } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/components/RenameDialog";
 import { useOptimisticActions } from "renderer/routes/_authenticated/hooks/useOptimisticActions";
 import type { WorkspaceRunDefinition } from "shared/workspace-run-definition";
 import { useWorkspace } from "../../../providers/WorkspaceProvider";
 import { useConfigureWorkspaceRun } from "../../hooks/useConfigureWorkspaceRun";
-import { SaveCheckpointDialog } from "./components/SaveCheckpointDialog";
 import { WorkspaceMoreMenuItems } from "./components/WorkspaceMoreMenuItems";
 
 interface WorkspaceMoreMenuProps {
@@ -67,23 +51,6 @@ export function WorkspaceMoreMenu({
 		actionPendingRef.current = true;
 		runAfterClose(action);
 	};
-	const environment = useWorkspaceEnvironment(workspace.id);
-	const { workspaces: cloudWorkspaces } = useCloudWorkspaces();
-	const cloudStatus = cloudWorkspaces?.find(
-		(row) => row.id === workspace.id,
-	)?.status;
-	const isWorkspaceReady =
-		cloudStatus !== undefined && isLiveCloudWorkspaceStatus(cloudStatus);
-	const { data: session } = authClient.useSession();
-	const isAdmin = useIsOrganizationAdmin() === true;
-	const canSaveCheckpoint =
-		!!environment &&
-		(environment.scope !== "organization" ||
-			environment.createdByUserId === session?.user?.id ||
-			isAdmin);
-	const [checkpointOpen, setCheckpointOpen] = useState(false);
-	const navigate = useNavigate();
-
 	const runItems = (
 		<>
 			<DropdownMenuItem
@@ -133,31 +100,6 @@ export function WorkspaceMoreMenu({
 					)}
 				</DropdownMenuItem>
 			)}
-			{environment && (
-				<>
-					<DropdownMenuSeparator />
-					<DropdownMenuItem
-						onClick={() =>
-							void navigate({
-								to: "/settings/environments/$environmentId",
-								params: { environmentId: environment.id },
-							})
-						}
-					>
-						<Container className="size-4" />
-						<Trans>Manage environment</Trans>
-					</DropdownMenuItem>
-					{canSaveCheckpoint && (
-						<DropdownMenuItem
-							disabled={!isWorkspaceReady}
-							onSelect={() => openAfterClose(() => setCheckpointOpen(true))}
-						>
-							<DatabaseBackup className="size-4" />
-							<Trans>Save checkpoint</Trans>
-						</DropdownMenuItem>
-					)}
-				</>
-			)}
 		</>
 	);
 
@@ -204,16 +146,8 @@ export function WorkspaceMoreMenu({
 					onSubmit={(name) => {
 						const trimmed = name.trim();
 						if (!trimmed) return;
-						workspaceActions.renameWorkspace(workspace.id, trimmed, rename);
+						workspaceActions.renameWorkspace(workspace.id, trimmed);
 					}}
-				/>
-			)}
-			{environment && canSaveCheckpoint && (
-				<SaveCheckpointDialog
-					cloudWorkspaceId={workspace.id}
-					environment={environment}
-					open={checkpointOpen}
-					onOpenChange={setCheckpointOpen}
 				/>
 			)}
 		</>

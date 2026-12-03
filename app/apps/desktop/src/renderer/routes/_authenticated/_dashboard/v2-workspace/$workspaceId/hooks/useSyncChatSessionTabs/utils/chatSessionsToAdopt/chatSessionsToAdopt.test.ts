@@ -1,9 +1,6 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import { createWorkspaceStore } from "@organon/panes";
-import {
-	type PaneViewerData,
-	PENDING_CLOUD_CHAT_PANE_KIND,
-} from "../../../../types";
+import type { PaneViewerData } from "../../../../types";
 import {
 	ignoreChatTerminal,
 	markChatSessionClosed,
@@ -107,18 +104,6 @@ describe("chatSessionsToAdopt", () => {
 				},
 			],
 		});
-		store.getState().addTab({
-			panes: [
-				{
-					kind: PENDING_CLOUD_CHAT_PANE_KIND,
-					data: {
-						draftId: "draft-1",
-						agentId: "claude",
-						terminalId: "terminal-pending",
-					},
-				},
-			],
-		});
 		cleanups.push(markChatSessionClosed("closed"));
 		expect(
 			adoptedIds(
@@ -129,7 +114,6 @@ describe("chatSessionsToAdopt", () => {
 					listed("closed"),
 					listed("shown"),
 					listed("creating"),
-					listed("pending"),
 				],
 				store.getState().tabs,
 			),

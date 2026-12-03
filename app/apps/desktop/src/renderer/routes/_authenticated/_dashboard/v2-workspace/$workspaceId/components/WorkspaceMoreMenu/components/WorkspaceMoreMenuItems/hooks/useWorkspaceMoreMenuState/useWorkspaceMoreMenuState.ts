@@ -3,8 +3,6 @@ import { useLiveQuery } from "@tanstack/react-db";
 import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useTerminalAgentStatuses } from "renderer/hooks/host-service/useTerminalAgentStatuses";
 import type { HostShapedWorkspace } from "renderer/hooks/host-workspaces/useHostWorkspaces";
-import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
-import { authClient } from "renderer/lib/auth-client";
 import type { WorkspaceMenuState } from "renderer/routes/_authenticated/_dashboard/components/WorkspaceMenuItems";
 import { deriveWorkspaceStatus } from "renderer/routes/_authenticated/_dashboard/utils/deriveWorkspaceStatus";
 import { useLinkedPullRequest } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/hooks/useLinkedPullRequest";
@@ -19,8 +17,6 @@ export function useWorkspaceMoreMenuState(workspace: HostShapedWorkspace) {
 	const collections = useCollections();
 	const { setWorkspacePinned } = useDashboardSidebarState();
 	const { machineId } = useLocalHostService();
-	const { data: session } = authClient.useSession();
-	const { workspaces: cloudWorkspaces } = useCloudWorkspaces();
 	const { query: pullRequest } = useLinkedPullRequest(workspaceId);
 	const bindings = useTerminalAgentBindings(workspaceId);
 	const statuses = useTerminalAgentStatuses(workspaceId);
@@ -43,23 +39,19 @@ export function useWorkspaceMoreMenuState(workspace: HostShapedWorkspace) {
 		[collections, workspaceId],
 	);
 
-	const cloudWorkspace = cloudWorkspaces?.find((row) => row.id === workspaceId);
 	const isPinned =
 		localStates.find((row) => row.workspaceId === workspaceId)?.sidebarState
 			.pinnedAt != null;
 	const { status, isUnread } = deriveWorkspaceStatus({
 		terminalStatuses: statuses.values(),
 		hasManualUnread,
-		report: cloudWorkspace && {
-			status: cloudWorkspace.agentStatus ?? null,
-			at: cloudWorkspace.agentStatusAt?.getTime() ?? null,
-		},
 		seenAt,
 	});
 	const state: WorkspaceMenuState = {
 		workspaceId,
 		isLocalWorkspace: workspace.hostId === machineId,
-		isCloudWorkspace: cloudWorkspace !== undefined,
+		// shortcut: no cloud workspaces since D-80; the isCloudWorkspace menu chain goes in the next cloud part.
+		isCloudWorkspace: false,
 		isPinned,
 		isUnread,
 		hasStatus: status !== null,
@@ -68,10 +60,7 @@ export function useWorkspaceMoreMenuState(workspace: HostShapedWorkspace) {
 
 	return {
 		state,
-		isMine:
-			cloudWorkspace !== undefined &&
-			session?.user?.id !== undefined &&
-			cloudWorkspace.createdBy?.userId === session.user.id,
+		isMine: false,
 		togglePin: () =>
 			setWorkspacePinned(workspaceId, workspace.projectId, !isPinned),
 		markTerminalsSeen: () => {

@@ -66,12 +66,6 @@ interface HostWorkspacesQueryTarget {
 	/** Null when the host is known but unreachable (offline remote). */
 	hostUrl: string | null;
 	isLocal: boolean;
-	/**
-	 * A cloud workspace's sandbox, addressed by a brokered URL rather than by
-	 * machine identity. Its `machineId` is the cloud workspace's own id — the
-	 * sandbox reports an internal one that means nothing to this client.
-	 */
-	isSandbox?: boolean;
 }
 
 interface HostRowForTargets {
@@ -98,7 +92,6 @@ export function getHostWorkspacesQueryKey(
 /**
  * One target per known host: the local host always (direct URL), remote
  * hosts via relay when online, and a null-URL placeholder when offline.
- * Plus, at most, the one sandbox behind the workspace that is open.
  */
 export function deriveHostWorkspacesQueryTargets({
 	activeHostUrl,
@@ -106,7 +99,6 @@ export function deriveHostWorkspacesQueryTargets({
 	machineId,
 	relayUrl,
 	fallbackOrganizationId,
-	openSandbox = null,
 }: {
 	activeHostUrl: string | null;
 	hosts: HostRowForTargets[];
@@ -114,12 +106,6 @@ export function deriveHostWorkspacesQueryTargets({
 	relayUrl: string;
 	/** Org for the synthesized local target — see derivePullRequestQueryTargets. */
 	fallbackOrganizationId?: string | null;
-	/** The open cloud workspace's sandbox — never the whole cloud list, see useHostWorkspacesSource. */
-	openSandbox?: {
-		workspaceId: string;
-		organizationId: string;
-		url: string;
-	} | null;
 }): HostWorkspacesQueryTarget[] {
 	const targets: HostWorkspacesQueryTarget[] = hosts.map((host) => {
 		const isLocal = host.machineId === machineId;
@@ -148,16 +134,6 @@ export function deriveHostWorkspacesQueryTargets({
 			organizationId: hosts[0]?.organizationId ?? fallbackOrganizationId ?? "",
 			hostUrl: activeHostUrl,
 			isLocal: true,
-		});
-	}
-
-	if (openSandbox) {
-		targets.push({
-			machineId: openSandbox.workspaceId,
-			organizationId: openSandbox.organizationId,
-			hostUrl: openSandbox.url,
-			isLocal: false,
-			isSandbox: true,
 		});
 	}
 

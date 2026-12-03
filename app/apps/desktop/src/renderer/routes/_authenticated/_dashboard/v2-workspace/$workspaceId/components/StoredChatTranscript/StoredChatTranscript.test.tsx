@@ -10,7 +10,6 @@ import { cleanup, render } from "@testing-library/react";
 import type { ContextType } from "react";
 import { HostWorkspacesContext } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { LocalHostServiceContext } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import { SandboxAccessContext } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import { StoredChatTranscript } from "./StoredChatTranscript";
 
 // File icons resolve against the page URL, and the test DOM starts on about:blank.
@@ -111,21 +110,7 @@ test("a cloud workspace's stored chat renders while its box wakes, with no works
 						>
 					}
 				>
-					<SandboxAccessContext.Provider
-						value={{
-							targets: [],
-							isReady: true,
-							agentCredentialsChangedWorkspaceId: null,
-							usageRefusal: null,
-							wakeOpenWorkspace: async () => {},
-						}}
-					>
-						<StoredChatTranscript
-							chatId="s1"
-							pending={[]}
-							snapshot={snapshot}
-						/>
-					</SandboxAccessContext.Provider>
+					<StoredChatTranscript chatId="s1" pending={[]} snapshot={snapshot} />
 				</HostWorkspacesContext.Provider>
 			</LocalHostServiceContext.Provider>
 		</QueryClientProvider>,

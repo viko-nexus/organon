@@ -1,9 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { FEATURE_FLAGS } from "@organon/shared/constants";
 import { SiLinear } from "react-icons/si";
-import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
 import { useFeatureFlagEnabled } from "renderer/lib/feature-flags";
-import { CloudPullRequestRow } from "renderer/routes/_authenticated/_dashboard/components/CloudPullRequestRow";
 import { CloudSection } from "renderer/routes/_authenticated/_dashboard/components/CloudSection";
 import { ProjectPicker } from "renderer/routes/_authenticated/_dashboard/components/ProjectPicker";
 import { PropertyRow } from "renderer/routes/_authenticated/_dashboard/components/PropertyRow";
@@ -11,48 +9,36 @@ import {
 	type RecordLabel,
 	RecordLabels,
 } from "renderer/routes/_authenticated/_dashboard/components/RecordLabels";
-import type { CloudPullRequest } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudPullRequests";
 import type { TaskProjectValue, TaskRecord } from "../../../../types";
 import { AssigneeProperty } from "./components/AssigneeProperty";
 import { ChannelProperty } from "./components/ChannelProperty";
 import { PriorityProperty } from "./components/PriorityProperty";
 import { StatusProperty } from "./components/StatusProperty";
-import { TaskWorkspaceRow } from "./components/TaskWorkspaceRow";
 
 interface TaskRecordSideProps {
 	task: TaskRecord;
 	importSource: { externalUrl: string } | null;
-	now: Date;
 	project: TaskProjectValue | null;
 	projects: TaskProjectValue[];
-	workspaces: CloudWorkspaceRow[];
-	pullRequests: CloudPullRequest[];
 	labels: RecordLabel[];
 	knownLabels: RecordLabel[];
 	onAddLabel: (name: string) => void;
 	onRemoveLabel: (labelId: string) => void;
 	onSetProject: (projectId: string | null) => void;
 	onCreateProject: (name: string) => void;
-	onOpenWorkspace: (workspaceId: string) => void;
-	onOpenPullRequest: (url: string) => void;
 }
 
 export function TaskRecordSide({
 	task,
 	importSource,
-	now,
 	project,
 	projects,
-	workspaces,
-	pullRequests,
 	labels,
 	knownLabels,
 	onAddLabel,
 	onRemoveLabel,
 	onSetProject,
 	onCreateProject,
-	onOpenWorkspace,
-	onOpenPullRequest,
 }: TaskRecordSideProps) {
 	const channelsEnabled =
 		useFeatureFlagEnabled(FEATURE_FLAGS.CHANNELS) === true;
@@ -103,29 +89,6 @@ export function TaskRecordSide({
 					/>
 				</div>
 			</CloudSection>
-			{workspaces.length > 0 && (
-				<CloudSection title={<Trans>Workspaces</Trans>}>
-					{workspaces.map((workspace) => (
-						<TaskWorkspaceRow
-							key={workspace.id}
-							workspace={workspace}
-							now={now}
-							onOpen={() => onOpenWorkspace(workspace.id)}
-						/>
-					))}
-				</CloudSection>
-			)}
-			{pullRequests.length > 0 && (
-				<CloudSection title={<Trans>Pull requests</Trans>}>
-					{pullRequests.map((pullRequest) => (
-						<CloudPullRequestRow
-							key={pullRequest.url}
-							pullRequest={pullRequest}
-							onOpen={() => onOpenPullRequest(pullRequest.url)}
-						/>
-					))}
-				</CloudSection>
-			)}
 		</aside>
 	);
 }

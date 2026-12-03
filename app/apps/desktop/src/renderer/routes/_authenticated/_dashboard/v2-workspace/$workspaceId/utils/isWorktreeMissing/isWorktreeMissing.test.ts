@@ -8,31 +8,31 @@ const missing = {
 };
 
 test("a missing worktree stays on its error screen while a refresh runs", () => {
-	expect(isWorktreeMissing(missing, false)).toBe(true);
-	expect(isWorktreeMissing({ ...missing, isFetching: true }, false)).toBe(true);
+	expect(isWorktreeMissing(missing)).toBe(true);
+	expect(isWorktreeMissing({ ...missing, isFetching: true })).toBe(true);
 });
 
 test("a stale cached answer from before this mount does not show the error screen", () => {
 	expect(
-		isWorktreeMissing(
-			{ ...missing, isFetching: true, isFetchedAfterMount: false },
-			false,
-		),
+		isWorktreeMissing({
+			...missing,
+			isFetching: true,
+			isFetchedAfterMount: false,
+		}),
 	).toBe(false);
-	expect(isWorktreeMissing(missing, true)).toBe(false);
 });
 
 test("a worktree whose repository is gone shows the error screen too", () => {
 	expect(
-		isWorktreeMissing(
-			{ ...missing, data: { worktreeExists: true, repositoryMissing: true } },
-			false,
-		),
+		isWorktreeMissing({
+			...missing,
+			data: { worktreeExists: true, repositoryMissing: true },
+		}),
 	).toBe(true);
 	expect(
-		isWorktreeMissing(
-			{ ...missing, data: { worktreeExists: true, repositoryMissing: false } },
-			false,
-		),
+		isWorktreeMissing({
+			...missing,
+			data: { worktreeExists: true, repositoryMissing: false },
+		}),
 	).toBe(false);
 });

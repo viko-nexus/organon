@@ -4,12 +4,10 @@ import { toast } from "@organon/ui/sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { getTerminalAgentBindingsQueryKey } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
-import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { DASHBOARD_SIDEBAR_PULL_REQUEST_QUERY_KEY_PREFIX } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useDashboardSidebarData/derivePullRequestQueryTargets";
-import { useCloudSidebarStore } from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-intent";
 import { useRemoveFromSidebarIntent } from "renderer/stores/remove-workspace-from-sidebar-intent";
@@ -19,8 +17,6 @@ interface UseWorkspaceMenuActionsOptions {
 	workspaceId: string;
 	/** Null for project-less "session" workspaces. */
 	projectId: string | null;
-	/** Listed from the cloud, with no placement row to hide. */
-	isCloudWorkspace: boolean;
 	workspaceName: string;
 	branch: string | null;
 	isUnread: boolean;
@@ -32,15 +28,12 @@ interface UseWorkspaceMenuActionsOptions {
 export function useWorkspaceMenuActions({
 	workspaceId,
 	projectId,
-	isCloudWorkspace,
 	workspaceName,
 	branch,
 	isUnread,
 	markTerminalsSeen,
 }: UseWorkspaceMenuActionsOptions) {
 	const { t } = useLingui();
-	const organizationId = useActiveOrganizationId();
-	const setCloudInSidebar = useCloudSidebarStore((s) => s.setInSidebar);
 	const hostService = useLocalHostService();
 	const { activeHostUrl } = hostService;
 	const { copyToClipboard } = useCopyToClipboard();
@@ -65,10 +58,6 @@ export function useWorkspaceMenuActions({
 	};
 
 	const handleRemoveFromSidebar = () => {
-		if (isCloudWorkspace) {
-			if (organizationId) setCloudInSidebar(organizationId, workspaceId, false);
-			return;
-		}
 		useRemoveFromSidebarIntent.getState().request({
 			workspaceId,
 			workspaceName,

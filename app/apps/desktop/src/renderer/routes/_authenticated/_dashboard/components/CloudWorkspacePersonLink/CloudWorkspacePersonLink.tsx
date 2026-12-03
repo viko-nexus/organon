@@ -1,9 +1,11 @@
+import type { RouterOutputs } from "@organon/trpc";
 import { AvatarStack } from "@organon/ui/atoms/AvatarStack";
 import { cn } from "@organon/ui/utils";
-import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
 
 interface CloudWorkspacePersonLinkProps {
-	person: NonNullable<CloudWorkspaceRow["createdBy"]>;
+	person: NonNullable<
+		RouterOutputs["cloudWorkspace"]["list"][number]["createdBy"]
+	>;
 	avatarSize?: number;
 	showAvatar?: boolean;
 	className?: string;

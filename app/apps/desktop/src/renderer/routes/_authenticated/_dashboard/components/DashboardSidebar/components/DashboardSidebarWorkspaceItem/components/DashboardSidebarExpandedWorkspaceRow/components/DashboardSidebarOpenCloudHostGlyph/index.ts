@@ -1,1 +1,0 @@
-export { DashboardSidebarOpenCloudHostGlyph } from "./DashboardSidebarOpenCloudHostGlyph";

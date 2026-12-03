@@ -46,11 +46,6 @@ export function usePageWatchersForPage({
 	const queryClient = useQueryClient();
 	const cloudUtils = cloudTrpc.useUtils();
 
-	const currentHostId = useMemo(
-		() => workspaces.find((workspace) => workspace.id === workspaceId)?.hostId,
-		[workspaces, workspaceId],
-	);
-
 	// A sandbox counts every request as activity, so polling one in the
 	// background would hold a cloud workspace's VM awake for as long as the app
 	// is open. Only the sandbox already on screen is asked.
@@ -59,13 +54,12 @@ export function usePageWatchersForPage({
 		for (const workspace of workspaces) {
 			const hostId = workspace.hostId;
 			if (seen.has(hostId)) continue;
-			if (cache.isSandboxHost(hostId) && hostId !== currentHostId) continue;
 			const hostUrl = cache.resolveHostUrl(hostId);
 			if (!hostUrl) continue;
 			seen.set(hostId, { hostId, hostUrl });
 		}
 		return [...seen.values()];
-	}, [workspaces, cache, currentHostId]);
+	}, [workspaces, cache]);
 
 	const results = useQueries({
 		queries: targets.map((target) => ({

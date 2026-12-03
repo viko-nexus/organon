@@ -294,8 +294,7 @@ export function useDashboardSidebarState() {
 	const { workspaces: hostWorkspaces, cache: hostWorkspacesCache } =
 		useHostWorkspaces();
 	// Host rows plus placed cloud rows: the list every membership pass reads.
-	const { workspaces: tagWorkspaces, cloudWorkspaceIds } =
-		useTagFolderWorkspaces();
+	const { workspaces: tagWorkspaces } = useTagFolderWorkspaces();
 	const { activeHostUrl } = useLocalHostService();
 	const { v2Workspaces } = useOptimisticActions();
 	const tagFolderContext = useTagFolderContext();
@@ -305,37 +304,22 @@ export function useDashboardSidebarState() {
 	// (cache patch → mutation → invalidate + toast on failure).
 	const writeWorkspaceTags = useCallback(
 		(workspaceId: string, tags: string[]) => {
-			const transaction = cloudWorkspaceIds.has(workspaceId)
-				? v2Workspaces.setCloudWorkspaceTags(workspaceId, tags)
-				: v2Workspaces.updateWorkspace(workspaceId, { tags });
+			const transaction = v2Workspaces.updateWorkspace(workspaceId, { tags });
 			// Resolves once the write was accepted (rejection already rolled
 			// back the cache and toasted); rename gates its rekey on it.
 			return transaction?.isPersisted.promise ?? Promise.reject();
 		},
-		[cloudWorkspaceIds, v2Workspaces],
+		[v2Workspaces],
 	);
-	// The open cloud workspace's sandbox answers as a host and serves a row
-	// under the same id; its tags are the sandbox's, never the folder
-	// membership, so a cloud id always writes to the API and a host id only
-	// to a real host.
 	const writeFolderTags = useCallback(
 		(workspaceId: string, tags: string[]) => {
-			const served =
-				cloudWorkspaceIds.has(workspaceId) ||
-				hostWorkspaces.some(
-					(workspace) =>
-						workspace.id === workspaceId &&
-						!hostWorkspacesCache.isSandboxHost(workspace.hostId),
-				);
+			const served = hostWorkspaces.some(
+				(workspace) => workspace.id === workspaceId,
+			);
 			if (!served) return;
 			void writeWorkspaceTags(workspaceId, tags);
 		},
-		[
-			cloudWorkspaceIds,
-			hostWorkspaces,
-			hostWorkspacesCache,
-			writeWorkspaceTags,
-		],
+		[hostWorkspaces, writeWorkspaceTags],
 	);
 
 	// Folder presentation (label, color) is host-owned beside its workspaces.

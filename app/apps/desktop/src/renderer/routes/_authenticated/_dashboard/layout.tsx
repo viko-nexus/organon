@@ -14,7 +14,6 @@ import { WorkspaceSidebarPanel } from "renderer/routes/_authenticated/_dashboard
 import { useHistoryNavigationShortcuts } from "renderer/routes/_authenticated/_dashboard/hooks/useHistoryNavigationShortcuts";
 import { useOpenNewWorkspaceInViewedProject } from "renderer/routes/_authenticated/_dashboard/hooks/useOpenNewWorkspaceInViewedProject";
 import { useChatTabsStore } from "renderer/routes/_authenticated/_dashboard/stores/chatTabsStore";
-import { useCloudSidebarStore } from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
 import { LaptopPanel } from "renderer/routes/_authenticated/components/LaptopPanel";
 import { useDevSeedV2Sidebar } from "renderer/routes/_authenticated/hooks/useDevSeedV2Sidebar";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
@@ -33,8 +32,6 @@ import { ContentCard } from "./components/ContentCard";
 import { NavigationRail } from "./components/NavigationRail";
 import { RemotePortForwarder } from "./components/RemotePortForwarder";
 import { ResourceGuardNotice } from "./components/ResourceGuardNotice";
-import { RestoreCloudWorkspaceMount } from "./components/RestoreCloudWorkspaceMount";
-import { SaveAsEnvironmentMount } from "./components/SaveAsEnvironmentMount";
 import { TitleBar } from "./components/TitleBar";
 import { TitleBarSlotsProvider } from "./providers/TitleBarSlotsProvider";
 import { browserRuntimeRegistry } from "./v2-workspace/$workspaceId/hooks/usePaneRegistry/components/BrowserPane/browserRuntimeRegistry";
@@ -66,8 +63,6 @@ function DashboardLayout() {
 		const stopAgentStateSync = syncPersistedStoreAcrossWindows(
 			useV2NotificationStore,
 		);
-		const stopCloudSidebarSync =
-			syncPersistedStoreAcrossWindows(useCloudSidebarStore);
 		const stopAutomationFailuresSync = syncPersistedStoreAcrossWindows(
 			useAutomationFailuresStore,
 		);
@@ -77,7 +72,6 @@ function DashboardLayout() {
 			stopWorkspaceSidebarSync();
 			stopSectionCollapseSync();
 			stopAgentStateSync();
-			stopCloudSidebarSync();
 			stopAutomationFailuresSync();
 			stopChatTabsSync();
 		};
@@ -175,8 +169,6 @@ function DashboardLayout() {
 	const mounts = (
 		<>
 			<AddRepositoryModals />
-			<SaveAsEnvironmentMount />
-			<RestoreCloudWorkspaceMount />
 			<ResourceGuardNotice />
 		</>
 	);

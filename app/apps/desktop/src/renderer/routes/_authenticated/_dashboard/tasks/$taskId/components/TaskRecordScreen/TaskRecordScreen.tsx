@@ -4,7 +4,6 @@ import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
-import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import { useNow } from "renderer/hooks/useNow";
 import { authClient } from "renderer/lib/auth-client";
@@ -13,7 +12,6 @@ import { electronTrpc } from "renderer/lib/electron-trpc";
 import { DiscardConfirmDialog } from "renderer/routes/_authenticated/_dashboard/components/DiscardConfirmDialog";
 import { NewProjectDialog } from "renderer/routes/_authenticated/_dashboard/components/NewProjectDialog";
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
-import { useCloudWorkspaceListItems } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudWorkspaceListItems";
 import { useCopyShareLink } from "renderer/routes/_authenticated/_dashboard/hooks/useCopyShareLink";
 import { useOrganizationPeople } from "renderer/routes/_authenticated/_dashboard/hooks/useOrganizationPeople";
 import { useInviteMember } from "renderer/routes/_authenticated/hooks/useInviteMember";
@@ -121,28 +119,6 @@ export function TaskRecordScreen({
 		{ organizationId: organizationId ?? "" },
 		{ enabled: organizationId !== null },
 	);
-
-	const { workspaces: allWorkspaces = [] } = useCloudWorkspaces();
-	const { data: taskLinks } = cloudTrpc.cloudWorkspace.tasks.useQuery(
-		{ organizationId: organizationId ?? "" },
-		{ enabled: organizationId !== null },
-	);
-	const workspaces = useMemo(() => {
-		const linkedIds = new Set(
-			(taskLinks ?? [])
-				.filter((link) => link.task.id === task?.id)
-				.map((link) => link.cloudWorkspaceId),
-		);
-		return allWorkspaces.filter((workspace) => linkedIds.has(workspace.id));
-	}, [taskLinks, allWorkspaces, task?.id]);
-	const listItems = useCloudWorkspaceListItems(workspaces);
-	const pullRequests = [
-		...new Map(
-			workspaces
-				.flatMap((workspace) => listItems.toItem(workspace).pullRequests)
-				.map((pullRequest) => [pullRequest.url, pullRequest] as const),
-		).values(),
-	];
 
 	const fail = (error: unknown) =>
 		toast.error(
@@ -291,8 +267,6 @@ export function TaskRecordScreen({
 				}
 				project={project}
 				projects={projects}
-				workspaces={workspaces}
-				pullRequests={pullRequests}
 				labels={labels}
 				knownLabels={knownLabels}
 				onAddLabel={(name) => addLabel.mutate({ taskId: task.id, name })}
@@ -330,7 +304,6 @@ export function TaskRecordScreen({
 						params: { workspaceId },
 					})
 				}
-				onOpenPullRequest={listItems.onOpenPullRequest}
 				onAddComment={addComment}
 				onEditComment={async (commentId, body) => {
 					const previous = await patchComment(commentId, {

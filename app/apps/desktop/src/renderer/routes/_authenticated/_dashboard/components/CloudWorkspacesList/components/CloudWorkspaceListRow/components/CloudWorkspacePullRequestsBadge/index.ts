@@ -1,1 +1,0 @@
-export { CloudWorkspacePullRequestsBadge } from "./CloudWorkspacePullRequestsBadge";

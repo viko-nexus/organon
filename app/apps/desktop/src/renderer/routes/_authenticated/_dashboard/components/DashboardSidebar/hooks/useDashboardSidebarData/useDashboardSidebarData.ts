@@ -1,4 +1,3 @@
-import { useLingui } from "@lingui/react/macro";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import {
@@ -12,19 +11,9 @@ import {
 import { resolveProjectIconUrl } from "renderer/hooks/host-projects/resolveProjectIconUrl";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
 import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
-import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
-import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
-import { authClient } from "renderer/lib/auth-client";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { hostQueryFn } from "renderer/lib/hostQueryFn";
-import { useCloudPullRequests } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudPullRequests";
-import { useCloudWorkspaceRepositories } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudWorkspaceRepositories";
-import {
-	EMPTY_CLOUD_SIDEBAR,
-	useCloudSidebarStore,
-} from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
-import { isInCloudSidebar } from "renderer/routes/_authenticated/_dashboard/utils/buildCloudSidebar";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { getVisibleSidebarWorkspaces } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
@@ -44,11 +33,6 @@ import type {
 	DashboardSidebarProject,
 	DashboardSidebarWorkspace,
 } from "../../types";
-import {
-	applyCloudSidebarPinnedRows,
-	applyCloudSidebarRows,
-} from "./applyCloudSidebarRows";
-import { buildCloudSidebarWorkspaces } from "./buildCloudSidebarWorkspaces";
 import {
 	buildDashboardSidebarPinnedWorkspaces,
 	buildDashboardSidebarProjects,
@@ -151,15 +135,10 @@ function useStableDashboardSidebarProjects(
 }
 
 export function useDashboardSidebarData() {
-	const { t } = useLingui();
 	const collections = useCollections();
 	const { machineId, activeHostUrl } = useLocalHostService();
 	const relayUrl = useRelayUrl();
-	const {
-		ensureProjectInSidebar,
-		ensureWorkspaceInSidebar,
-		toggleProjectCollapsed,
-	} = useDashboardSidebarState();
+	const { toggleProjectCollapsed } = useDashboardSidebarState();
 	const queryClient = useQueryClient();
 	// Rows only show create progress. Selecting updates too rebuilt the whole
 	// sidebar each time a tag write settled, once per member on group delete.
@@ -176,19 +155,18 @@ export function useDashboardSidebarData() {
 	// Placement (order/collapse) is local; project identity comes from the
 	// host fan-out (useHostProjects) — projects are fully local, so the
 	// sidebar joins the two in JS on the project id.
-	const { data: sidebarProjectRows = [], isReady: sidebarProjectRowsReady } =
-		useLiveQuery(
-			(q) =>
-				q
-					.from({ sidebarProjects: collections.v2SidebarProjects })
-					.select(({ sidebarProjects }) => ({
-						projectId: sidebarProjects.projectId,
-						isCollapsed: sidebarProjects.isCollapsed,
-						isHidden: sidebarProjects.isHidden,
-						tabOrder: sidebarProjects.tabOrder,
-					})),
-			[collections],
-		);
+	const { data: sidebarProjectRows = [] } = useLiveQuery(
+		(q) =>
+			q
+				.from({ sidebarProjects: collections.v2SidebarProjects })
+				.select(({ sidebarProjects }) => ({
+					projectId: sidebarProjects.projectId,
+					isCollapsed: sidebarProjects.isCollapsed,
+					isHidden: sidebarProjects.isHidden,
+					tabOrder: sidebarProjects.tabOrder,
+				})),
+		[collections],
+	);
 	// Sorted in JS, not via the query's orderBy: the incremental orderBy
 	// does not reliably re-sort on row inserts/renumbers (a newly added
 	// project stayed appended at the bottom until reload), and tabOrders
@@ -205,8 +183,7 @@ export function useDashboardSidebarData() {
 		[sidebarProjectRows],
 	);
 
-	const { projects: hostProjects, isReady: hostProjectsReady } =
-		useHostProjects();
+	const { projects: hostProjects } = useHostProjects();
 
 	const hostProjectsByKey = useMemo(
 		() => new Map(hostProjects.map((project) => [project.projectKey, project])),
@@ -239,22 +216,6 @@ export function useDashboardSidebarData() {
 			}),
 		[orderedSidebarProjectRows, hostProjectsByKey],
 	);
-	// Cloud rows match against every project a host serves, visible first so
-	// sidebar order still breaks ties: a hidden project keeps its cloud rows
-	// (hidden with it) instead of losing them to a stand-in.
-	const cloudProjectTargets = useMemo(() => {
-		const visible = new Set(sidebarProjects.map((project) => project.id));
-		return [
-			...sidebarProjects,
-			...hostProjects
-				.filter((project) => !visible.has(project.projectKey))
-				.map((project) => ({
-					id: project.projectKey,
-					githubOwner: project.repoOwner,
-					githubRepoName: project.repoName,
-				})),
-		];
-	}, [sidebarProjects, hostProjects]);
 	const hiddenProjects = useMemo<DashboardSidebarHiddenProject[]>(
 		() =>
 			orderedSidebarProjectRows.flatMap((row) => {
@@ -293,17 +254,8 @@ export function useDashboardSidebarData() {
 		[collections],
 	);
 
-	const { workspaces: allHostWorkspaces, cache: hostWorkspacesCache } =
-		useHostWorkspaces();
-	// A cloud workspace's rows come from the cloud list, never from its
-	// sandbox's host rows, whatever placement their local-state row carries.
-	const hostWorkspaces = useMemo(
-		() =>
-			allHostWorkspaces.filter(
-				(workspace) => !hostWorkspacesCache.isSandboxHost(workspace.hostId),
-			),
-		[allHostWorkspaces, hostWorkspacesCache],
-	);
+	const { workspaces: allHostWorkspaces } = useHostWorkspaces();
+	const hostWorkspaces = allHostWorkspaces;
 	const hostWorkspacesById = useMemo(
 		() => new Map(hostWorkspaces.map((workspace) => [workspace.id, workspace])),
 		[hostWorkspaces],
@@ -311,41 +263,30 @@ export function useDashboardSidebarData() {
 
 	const tagFolderContext = useTagFolderContext();
 
-	const { data: sidebarLocalStateRows = [], isReady: sidebarLocalStateReady } =
-		useLiveQuery(
-			(q) =>
-				q
-					.from({ sidebarWorkspaces: collections.v2WorkspaceLocalState })
-					// Same tie-breaking rationale as the projects query above.
-					.orderBy(
-						({ sidebarWorkspaces }) => sidebarWorkspaces.sidebarState.tabOrder,
-						"asc",
-					)
-					.orderBy(
-						({ sidebarWorkspaces }) => sidebarWorkspaces.workspaceId,
-						"asc",
-					)
-					.select(({ sidebarWorkspaces }) => ({
-						workspaceId: sidebarWorkspaces.workspaceId,
-						projectId: sidebarWorkspaces.sidebarState.projectId,
-						tabOrder: sidebarWorkspaces.sidebarState.tabOrder,
-						sectionId: sidebarWorkspaces.sidebarState.sectionId,
-						isHidden: sidebarWorkspaces.sidebarState.isHidden,
-						pinnedAt: sidebarWorkspaces.sidebarState.pinnedAt,
-					})),
-			[collections],
-		);
-	const sidebarProjectRowsById = useMemo(
-		() => new Map(orderedSidebarProjectRows.map((row) => [row.projectId, row])),
-		[orderedSidebarProjectRows],
+	const { data: sidebarLocalStateRows = [] } = useLiveQuery(
+		(q) =>
+			q
+				.from({ sidebarWorkspaces: collections.v2WorkspaceLocalState })
+				// Same tie-breaking rationale as the projects query above.
+				.orderBy(
+					({ sidebarWorkspaces }) => sidebarWorkspaces.sidebarState.tabOrder,
+					"asc",
+				)
+				.orderBy(
+					({ sidebarWorkspaces }) => sidebarWorkspaces.workspaceId,
+					"asc",
+				)
+				.select(({ sidebarWorkspaces }) => ({
+					workspaceId: sidebarWorkspaces.workspaceId,
+					projectId: sidebarWorkspaces.sidebarState.projectId,
+					tabOrder: sidebarWorkspaces.sidebarState.tabOrder,
+					sectionId: sidebarWorkspaces.sidebarState.sectionId,
+					isHidden: sidebarWorkspaces.sidebarState.isHidden,
+					pinnedAt: sidebarWorkspaces.sidebarState.pinnedAt,
+				})),
+		[collections],
 	);
-	const organizationId = useActiveOrganizationId();
-	const { data: session } = authClient.useSession();
-	const userId = session?.user?.id ?? null;
-	const { workspaces: cloudRows, isFresh: isCloudListFresh } =
-		useCloudWorkspaces();
-	// One tag source for folders and rows alike: host tags, or the API's for
-	// a cloud row (TagFolderWorkspacesProvider).
+	// One tag source for folders and rows alike (TagFolderWorkspacesProvider).
 	const { workspaces: tagFolderWorkspaces } = useTagFolderWorkspaces();
 	const tagsById = useMemo(
 		() =>
@@ -376,187 +317,11 @@ export function useDashboardSidebarData() {
 			})),
 		[storedSidebarSections, tagFolderContext, tagFolderWorkspaces],
 	);
-	const cloudSidebarEntries = useCloudSidebarStore((state) =>
-		organizationId
-			? (state.byOrganization[organizationId] ?? EMPTY_CLOUD_SIDEBAR).entries
-			: EMPTY_CLOUD_SIDEBAR.entries,
-	);
-	const pruneCloudSidebarEntries = useCloudSidebarStore(
-		(state) => state.pruneEntries,
-	);
-	useEffect(() => {
-		if (!organizationId || !cloudRows || !isCloudListFresh) return;
-		pruneCloudSidebarEntries(
-			organizationId,
-			new Set(cloudRows.map((row) => row.id)),
-		);
-	}, [organizationId, cloudRows, isCloudListFresh, pruneCloudSidebarEntries]);
-	const shownCloudRows = useMemo(
-		() =>
-			(cloudRows ?? []).filter((row) =>
-				isInCloudSidebar(row, cloudSidebarEntries[row.id], userId),
-			),
-		[cloudRows, cloudSidebarEntries, userId],
-	);
-	const {
-		primaryRepositoryById: cloudRepoFullNameById,
-		isReady: cloudRepositoriesReady,
-		refetch: refetchCloudRepositories,
-	} = useCloudWorkspaceRepositories({
-		organizationId,
-		enabled: shownCloudRows.length > 0,
-	});
-	// The repo list is cached for minutes; a workspace created since then
-	// has no repo here and would file under the unknown-repo stand-in until
-	// the next fetch. Fetch once per unknown id, so a workspace that truly
-	// has no repo can't loop it.
-	const repoRefetchedForRef = useRef(new Set<string>());
-	useEffect(() => {
-		if (!cloudRepositoriesReady) return;
-		const unknown = shownCloudRows.filter(
-			(row) =>
-				!cloudRepoFullNameById.has(row.id) &&
-				!repoRefetchedForRef.current.has(row.id),
-		);
-		if (unknown.length === 0) return;
-		for (const row of unknown) repoRefetchedForRef.current.add(row.id);
-		void refetchCloudRepositories();
-	}, [
-		cloudRepositoriesReady,
-		shownCloudRows,
-		cloudRepoFullNameById,
-		refetchCloudRepositories,
-	]);
-	// Only the open workspace's sandbox is a host, and it alone knows the
-	// branch the agent has moved to; every other row shows its created branch.
-	const cloudBranchById = useMemo(
-		() =>
-			new Map(
-				allHostWorkspaces.map((workspace) => [workspace.id, workspace.branch]),
-			),
-		[allHostWorkspaces],
-	);
-	const { byWorkspace: cloudPullRequestsById } = useCloudPullRequests({
-		active: shownCloudRows.length > 0,
-		archived: false,
-	});
-	const cloudLayout = useMemo(
-		() =>
-			buildCloudSidebarWorkspaces({
-				cloudWorkspaces: shownCloudRows,
-				userId,
-				projects: cloudProjectTargets,
-				repoFullNameById: cloudRepoFullNameById,
-				branchById: cloudBranchById,
-				pullRequestsById: cloudPullRequestsById,
-				unknownRepoProjectName: t({ message: "Cloud" }),
-			}),
-		[
-			shownCloudRows,
-			userId,
-			cloudProjectTargets,
-			cloudRepoFullNameById,
-			cloudBranchById,
-			cloudPullRequestsById,
-			t,
-		],
-	);
-	const cloudRowById = useMemo(() => {
-		const byId = new Map<string, DashboardSidebarWorkspace>();
-		for (const rows of cloudLayout.byProjectId.values()) {
-			for (const row of rows) byId.set(row.id, row);
-		}
-		for (const repoProject of cloudLayout.repoProjects) {
-			for (const row of repoProject.cloudWorkspaces) byId.set(row.id, row);
-		}
-		return byId;
-	}, [cloudLayout]);
-	const standInProjectIds = useMemo(
-		() =>
-			new Set(cloudLayout.repoProjects.map((repoProject) => repoProject.id)),
-		[cloudLayout],
-	);
-	// Cloud rows are placed like worktrees: a row-less workspace gets a
-	// placement row once, and a hidden one stays hidden. The project is the
-	// one fact the cloud list owns, so it follows a repo that resolves later
-	// (stand-in to real project) without touching order or pin.
-	useEffect(() => {
-		if (
-			!sidebarLocalStateReady ||
-			!cloudRepositoriesReady ||
-			!hostProjectsReady
-		) {
-			return;
-		}
-		const placedById = new Map(
-			sidebarLocalStateRows.map((row) => [row.workspaceId, row]),
-		);
-		// Each new row prepends, so walk oldest first and the latest ends on top.
-		for (const row of [...cloudRowById.values()].reverse()) {
-			const placed = placedById.get(row.id);
-			if (!placed) {
-				ensureWorkspaceInSidebar(row.id, row.projectId, {
-					revealProject: false,
-				});
-				continue;
-			}
-			if (placed.projectId !== row.projectId) {
-				collections.v2WorkspaceLocalState.update(row.id, (draft) => {
-					draft.sidebarState.projectId = row.projectId;
-				});
-			}
-		}
-	}, [
-		sidebarLocalStateReady,
-		cloudRepositoriesReady,
-		hostProjectsReady,
-		sidebarLocalStateRows,
-		cloudRowById,
-		ensureWorkspaceInSidebar,
-		collections,
-	]);
-	// The builder files rows by project, so a stand-in repo project joins
-	// the real ones here, in placement order; one seen for the first time
-	// trails until its row lands.
-	const builderProjects = useMemo(() => {
-		const standIns = cloudLayout.repoProjects.flatMap((repoProject) => {
-			const row = sidebarProjectRowsById.get(repoProject.id);
-			if (row?.isHidden) return [];
-			return [
-				{
-					id: repoProject.id,
-					name: repoProject.name,
-					githubOwner: repoProject.githubOwner,
-					githubRepoName: repoProject.githubRepoName,
-					iconUrl: repoProject.iconUrl,
-					color: null,
-					createdAt: repoProject.createdAt,
-					updatedAt: repoProject.updatedAt,
-					isCollapsed: row?.isCollapsed ?? false,
-				},
-			];
-		});
-		if (standIns.length === 0) return sidebarProjects;
-		const orderIndexById = new Map(
-			orderedSidebarProjectRows.map((row, index) => [row.projectId, index]),
-		);
-		const orderOf = (project: { id: string }) =>
-			orderIndexById.get(project.id) ?? Number.MAX_SAFE_INTEGER;
-		return [...sidebarProjects, ...standIns].sort(
-			(left, right) => orderOf(left) - orderOf(right),
-		);
-	}, [
-		cloudLayout,
-		sidebarProjects,
-		sidebarProjectRowsById,
-		orderedSidebarProjectRows,
-	]);
+	const builderProjects = sidebarProjects;
 	const rawSidebarWorkspaces = useMemo(
 		() =>
 			sidebarLocalStateRows.flatMap((localState) => {
-				const source =
-					hostWorkspacesById.get(localState.workspaceId) ??
-					cloudRowById.get(localState.workspaceId);
+				const source = hostWorkspacesById.get(localState.workspaceId);
 				if (!source) return [];
 				return [
 					{
@@ -578,7 +343,7 @@ export function useDashboardSidebarData() {
 					},
 				];
 			}),
-		[cloudRowById, hostWorkspacesById, sidebarLocalStateRows, tagsById],
+		[hostWorkspacesById, sidebarLocalStateRows, tagsById],
 	);
 	const rawSidebarWorkspacesWithHostStatus = useMemo(
 		() =>
@@ -789,53 +554,7 @@ export function useDashboardSidebarData() {
 		],
 	);
 
-	// A stand-in repo project keeps its collapse, order and hidden state in
-	// the same placement rows as a real project; the row is written on first
-	// sight so the chevron works from the start.
-	useEffect(() => {
-		if (!sidebarProjectRowsReady) return;
-		for (const repoProject of cloudLayout.repoProjects) {
-			if (!sidebarProjectRowsById.has(repoProject.id)) {
-				ensureProjectInSidebar(repoProject.id);
-			}
-		}
-	}, [
-		cloudLayout,
-		sidebarProjectRowsReady,
-		sidebarProjectRowsById,
-		ensureProjectInSidebar,
-	]);
-
-	const decoratedGroups = useMemo(
-		() =>
-			applyCloudSidebarRows(computedGroups, cloudRowById, standInProjectIds),
-		[computedGroups, cloudRowById, standInProjectIds],
-	);
-	const groups = useStableDashboardSidebarProjects(decoratedGroups);
-
-	const hiddenRepoProjects = useMemo<DashboardSidebarHiddenProject[]>(
-		() =>
-			cloudLayout.repoProjects.flatMap((repoProject) =>
-				sidebarProjectRowsById.get(repoProject.id)?.isHidden
-					? [
-							{
-								id: repoProject.id,
-								name: repoProject.name,
-								iconUrl: repoProject.iconUrl,
-								color: null,
-							},
-						]
-					: [],
-			),
-		[cloudLayout, sidebarProjectRowsById],
-	);
-	const allHiddenProjects = useMemo(
-		() =>
-			hiddenRepoProjects.length === 0
-				? hiddenProjects
-				: [...hiddenProjects, ...hiddenRepoProjects],
-		[hiddenProjects, hiddenRepoProjects],
-	);
+	const groups = useStableDashboardSidebarProjects(computedGroups);
 
 	const computedSessions = useMemo(
 		() =>
@@ -860,15 +579,11 @@ export function useDashboardSidebarData() {
 			}),
 		[machineId, pinnedRows, pullRequestsByWorkspaceId, builderProjects],
 	);
-	const decoratedPinnedWorkspaces = useMemo(
-		() => applyCloudSidebarPinnedRows(computedPinnedWorkspaces, cloudRowById),
-		[computedPinnedWorkspaces, cloudRowById],
-	);
-	const pinnedWorkspaces = useJsonStable(decoratedPinnedWorkspaces);
+	const pinnedWorkspaces = useJsonStable(computedPinnedWorkspaces);
 
 	return {
 		groups,
-		hiddenProjects: allHiddenProjects,
+		hiddenProjects,
 		pinnedWorkspaces,
 		sessionWorkspaces,
 		sessionChildren: sessions.children,
