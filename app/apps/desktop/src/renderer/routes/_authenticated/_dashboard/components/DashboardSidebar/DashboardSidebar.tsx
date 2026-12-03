@@ -436,11 +436,25 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	// Folder key -> the project opened in it; its siblings hide until the
 	// project or the folder closes again. Not saved.
 	const [focusedProjects, setFocusedProjects] = useState<FolderFocus>({});
+	// A project moved out of its folder, or removed, no longer focuses it.
+	useEffect(() => {
+		setFocusedProjects((current) => {
+			const next = Object.fromEntries(
+				Object.entries(current).filter(
+					([folderKey, projectId]) =>
+						folderByProjectId.get(projectId)?.key === folderKey,
+				),
+			);
+			return Object.keys(next).length === Object.keys(current).length
+				? current
+				: next;
+		});
+	}, [folderByProjectId]);
 	const toggleProjectCollapsedOrDismiss = useCallback(
 		(projectId: string) => {
 			const project = sortedGroups.find((group) => group.id === projectId);
 			const folderKey = folderByProjectId.get(projectId)?.key;
-			if (folderKey && project) {
+			if (folderKey && project && !isFilterActive) {
 				const opens = project.isCollapsed && !isProjectRevealed(project);
 				setFocusedProjects((current) =>
 					toggleFolderFocus(current, folderKey, projectId, opens),
@@ -455,6 +469,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		[
 			sortedGroups,
 			folderByProjectId,
+			isFilterActive,
 			isProjectRevealed,
 			dismissReveal,
 			toggleProjectCollapsed,
@@ -535,9 +550,18 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 				isRevealed,
 			};
 			if (folder.isCollapsed && !isFilterActive && !isRevealed) return [header];
-			const focused = isFilterActive
-				? undefined
-				: own.find((project) => project.id === focusedProjects[folder.key]);
+			const focusId = focusedProjects[folder.key];
+			// The open workspace's project always shows, even if a sibling has focus.
+			const opensElsewhere =
+				activeProjectId !== null &&
+				activeProjectId !== focusId &&
+				projectsInFolderTree(folder).some(
+					(project) => project.id === activeProjectId,
+				);
+			const focused =
+				isFilterActive || opensElsewhere
+					? undefined
+					: own.find((project) => project.id === focusId);
 			if (focused) return [header, projectRow(focused, folder.depth + 1)];
 			if (sortMode === "name") {
 				return [

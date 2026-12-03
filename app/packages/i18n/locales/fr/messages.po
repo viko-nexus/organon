@@ -1427,9 +1427,6 @@ msgstr "Ajouter l'agent"
 msgid "Add agents…"
 msgstr "Ajouter des agents…"
 
-msgid "Add an account in Usage settings"
-msgstr "Ajouter un compte dans les paramètres d'utilisation"
-
 msgid "add an agent"
 msgstr "ajouter un agent"
 
@@ -15312,9 +15309,6 @@ msgstr "Limite d'utilisation atteinte"
 
 msgid "Usage sections"
 msgstr "Sections d'utilisation"
-
-msgid "Usage settings"
-msgstr "Paramètres d'utilisation"
 
 msgid "Usage unavailable."
 msgstr "Utilisation indisponible."

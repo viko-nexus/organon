@@ -1427,9 +1427,6 @@ msgstr "Ajan ekle"
 msgid "Add agents…"
 msgstr "Ajan ekle…"
 
-msgid "Add an account in Usage settings"
-msgstr "Kullanım ayarlarından hesap ekle"
-
 msgid "add an agent"
 msgstr "ajan ekleme"
 
@@ -15312,9 +15309,6 @@ msgstr "Kullanım sınırına ulaşıldı"
 
 msgid "Usage sections"
 msgstr "Kullanım bölümleri"
-
-msgid "Usage settings"
-msgstr "Kullanım ayarları"
 
 msgid "Usage unavailable."
 msgstr "Kullanım bilgisi yok."

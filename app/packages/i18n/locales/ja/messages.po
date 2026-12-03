@@ -1427,9 +1427,6 @@ msgstr "エージェントを追加"
 msgid "Add agents…"
 msgstr "エージェントを追加…"
 
-msgid "Add an account in Usage settings"
-msgstr "使用量の設定でアカウントを追加"
-
 msgid "add an agent"
 msgstr "エージェントを追加する"
 
@@ -15312,9 +15309,6 @@ msgstr "使用量の上限に達しました"
 
 msgid "Usage sections"
 msgstr "使用量セクション"
-
-msgid "Usage settings"
-msgstr "使用量の設定"
 
 msgid "Usage unavailable."
 msgstr "使用量を取得できません。"

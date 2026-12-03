@@ -1427,9 +1427,6 @@ msgstr "添加智能体"
 msgid "Add agents…"
 msgstr "添加智能体…"
 
-msgid "Add an account in Usage settings"
-msgstr "在用量设置中添加账号"
-
 msgid "add an agent"
 msgstr "添加智能体"
 
@@ -15312,9 +15309,6 @@ msgstr "已达到使用上限"
 
 msgid "Usage sections"
 msgstr "用量分区"
-
-msgid "Usage settings"
-msgstr "用量设置"
 
 msgid "Usage unavailable."
 msgstr "无法获取用量。"

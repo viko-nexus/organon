@@ -239,7 +239,8 @@ function AccountMenu({
 	const { t } = useLingui();
 	const router = useRouter({ warn: false });
 	const setDefault = useSetDefaultUsageAccount(hostUrl);
-	const openUsage = () => void router?.navigate({ to: "/settings/usage" });
+	const openProviders = () =>
+		void router?.navigate({ to: "/settings/providers" });
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
@@ -309,12 +310,12 @@ function AccountMenu({
 					);
 				})}
 				{accounts.length > 0 && <DropdownMenuSeparator />}
-				<DropdownMenuItem className={MENU_ROW_CLASS} onSelect={openUsage}>
+				<DropdownMenuItem className={MENU_ROW_CLASS} onSelect={openProviders}>
 					<ArrowUpRight className="size-3.5" />
 					{accounts.length > 1 ? (
-						<Trans>Usage settings</Trans>
+						<Trans>Providers</Trans>
 					) : (
-						<Trans>Add an account in Usage settings</Trans>
+						<Trans>Add account</Trans>
 					)}
 				</DropdownMenuItem>
 			</DropdownMenuContent>

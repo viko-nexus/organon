@@ -1427,9 +1427,6 @@ msgstr "에이전트 추가"
 msgid "Add agents…"
 msgstr "에이전트 추가…"
 
-msgid "Add an account in Usage settings"
-msgstr "사용량 설정에서 계정 추가"
-
 msgid "add an agent"
 msgstr "에이전트를 추가할"
 
@@ -15312,9 +15309,6 @@ msgstr "사용량 한도에 도달했습니다"
 
 msgid "Usage sections"
 msgstr "사용량 섹션"
-
-msgid "Usage settings"
-msgstr "사용량 설정"
 
 msgid "Usage unavailable."
 msgstr "사용량을 볼 수 없습니다."

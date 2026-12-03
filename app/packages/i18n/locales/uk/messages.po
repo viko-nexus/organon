@@ -1421,9 +1421,6 @@ msgstr "Додати агента"
 msgid "Add agents…"
 msgstr "Додати агентів…"
 
-msgid "Add an account in Usage settings"
-msgstr "Додайте обліковий запис у налаштуваннях використання"
-
 msgid "add an agent"
 msgstr "додати агента"
 
@@ -15306,9 +15303,6 @@ msgstr "Досягнуто ліміту використання"
 
 msgid "Usage sections"
 msgstr "Розділи використання"
-
-msgid "Usage settings"
-msgstr "Налаштування використання"
 
 msgid "Usage unavailable."
 msgstr "Дані про використання недоступні."
