@@ -160,4 +160,74 @@ describe("chatSessionsToAdopt", () => {
 			adoptedIds([listed("stopping"), listed("leaked"), listed("elsewhere")]),
 		).toEqual(["elsewhere"]);
 	});
+
+	it("opens no second tab for a conversation a pane already shows", () => {
+		const store = createWorkspaceStore<PaneViewerData>();
+		store.getState().addTab({
+			panes: [
+				{
+					kind: "chat-v3",
+					data: {
+						terminalId: "terminal-main",
+						sessionId: "current",
+						agent: { id: "claude", sessionId: "native-conversation" },
+					},
+				},
+			],
+		});
+		expect(
+			adoptedIds(
+				[
+					listed("resumed", {
+						harnessSessionId: "native-conversation",
+						live: false,
+					}),
+				],
+				store.getState().tabs,
+			),
+		).toEqual([]);
+	});
+
+	it("adopts one tab per conversation, its newest session", () => {
+		expect(
+			adoptedIds([
+				listed("older", {
+					harnessSessionId: "native-shared",
+					updatedAt: NOW - 2,
+				}),
+				listed("newer", {
+					harnessSessionId: "native-shared",
+					updatedAt: NOW - 1,
+				}),
+			]),
+		).toEqual(["newer"]);
+	});
+
+	it("still opens a live run of a conversation a stopped pane shows", () => {
+		const store = createWorkspaceStore<PaneViewerData>();
+		store.getState().addTab({
+			panes: [
+				{
+					kind: "chat-v3",
+					data: {
+						terminalId: "terminal-main",
+						sessionId: "stopped",
+						agent: { id: "claude", sessionId: "native-conversation" },
+					},
+				},
+			],
+		});
+		expect(
+			adoptedIds(
+				[
+					listed("stopped", {
+						harnessSessionId: "native-conversation",
+						live: false,
+					}),
+					listed("running", { harnessSessionId: "native-conversation" }),
+				],
+				store.getState().tabs,
+			),
+		).toEqual(["running"]);
+	});
 });
