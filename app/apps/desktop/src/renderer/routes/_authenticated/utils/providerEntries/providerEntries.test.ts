@@ -116,6 +116,17 @@ describe("providerEntries", () => {
 		expect(entries[2]?.launch?.model).toBe("mimo");
 	});
 
+	it("passes the upstream model even when only one 9Router upstream is readable", () => {
+		const [entry] = providerEntries({
+			order: ["9router"],
+			accounts: [],
+			nineRouter: [ROUTER[0]!],
+			configs: CONFIGS,
+		});
+		expect(entry?.key).toBe("9router");
+		expect(entry?.launch?.model).toBe("codex");
+	});
+
 	it("has no launch for 9Router without its agent config", () => {
 		expect(
 			providerEntries({

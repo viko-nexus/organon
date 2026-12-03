@@ -136,6 +136,7 @@ export function providerEntries({
 				detail === undefined
 					? upstreams
 					: upstreams.filter((account) => account.provider === detail);
+			const model = detail ?? mine[0]?.provider;
 			return {
 				key,
 				label: detail
@@ -148,7 +149,7 @@ export function providerEntries({
 					? {
 							presetId: "claude",
 							configId: nineRouterConfig.id,
-							...(detail ? { model: detail } : {}),
+							...(model ? { model } : {}),
 						}
 					: null,
 				exhausted:
