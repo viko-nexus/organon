@@ -4,6 +4,7 @@ import {
 	getViewFilters,
 	isKnownView,
 	ORDER_BY_VALUES,
+	sanitizeWhereFilter,
 	type V2WorkspacesGroupBy,
 	type V2WorkspacesOrderBy,
 	type V2WorkspacesSavedView,
@@ -80,7 +81,9 @@ export function hydrateFiltersFromSearch(
 	return {
 		...(search.tab !== undefined && { activeViewId }),
 		...base,
-		...(search.where !== undefined && { whereFilter: search.where }),
+		...(search.where !== undefined && {
+			whereFilter: sanitizeWhereFilter(search.where),
+		}),
 		...(search.projects !== undefined && {
 			projectFilters: parseList(search.projects),
 		}),

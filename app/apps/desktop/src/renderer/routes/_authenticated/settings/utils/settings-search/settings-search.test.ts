@@ -149,7 +149,6 @@ describe("settings search - cloud account sections", () => {
 		"integrations",
 		"billing",
 		"apikeys",
-		"environments",
 		"agentAccounts",
 		"connections",
 	] as const;

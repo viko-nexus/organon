@@ -19,7 +19,6 @@ import { FileLinkMenu } from "../FileLinkMenu";
 import { GithubWorkItemHoverCard } from "../GithubWorkItemHoverCard";
 import { LinkMenu } from "../LinkMenu";
 import { WebsiteHoverCard } from "../WebsiteHoverCard";
-import { EnvironmentLinkLabel } from "./components/EnvironmentLinkLabel";
 import { LinkUnfurlIcon } from "./components/LinkUnfurlIcon";
 
 const MarkdownLink = chatMarkdownComponents.a;
@@ -44,12 +43,6 @@ function openInApp(
 			void navigate({
 				to: "/plugins/$pluginName",
 				params: { pluginName: link.pluginName },
-			});
-			return;
-		case "environment":
-			void navigate({
-				to: "/settings/environments/$environmentId",
-				params: { environmentId: link.environmentId },
 			});
 			return;
 		case "workspace":
@@ -101,13 +94,7 @@ export function ChatLink(props: ComponentProps<typeof MarkdownLink>) {
 		typeof props.children === "string" &&
 		(props.children === props.href || props.children === href);
 	const bareLabel: ReactNode =
-		appLink?.kind === "chat" ? (
-			t({ message: "Chat" })
-		) : appLink?.kind === "environment" ? (
-			<EnvironmentLinkLabel environmentId={appLink.environmentId} />
-		) : (
-			unfurl?.label
-		);
+		appLink?.kind === "chat" ? t({ message: "Chat" }) : unfurl?.label;
 	const children = unfurl ? (
 		<>
 			<LinkUnfurlIcon icon={unfurl.icon} />

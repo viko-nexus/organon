@@ -27,9 +27,6 @@ export interface UseUploadAttachmentsApi {
  * send to it. The store keys uploads by `(fileId, target)` and starts each
  * pair once, so a file never uploads twice to the same target and an earlier
  * target's upload stays cached for a return visit.
- *
- * A target is a host URL, or `CLOUD_UPLOAD_TARGET` when the workspace will be
- * a cloud one and has no host yet.
  */
 export function useUploadAttachments({
 	files,

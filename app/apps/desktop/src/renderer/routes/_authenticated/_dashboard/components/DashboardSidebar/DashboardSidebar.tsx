@@ -219,11 +219,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	const workspacesListCollapsed = useSidebarSectionsCollapseStore(
 		(s) => s.collapsed.workspaces,
 	);
-	const {
-		preferences,
-		setSidebarProjectSortMode,
-		setSidebarProjectHostFilter,
-	} = useV2UserPreferences();
+	const { preferences, setSidebarProjectSortMode } = useV2UserPreferences();
 	const sortMode = preferences.sidebarProjectSortMode;
 	const [projectFilterQuery, setProjectFilterQuery] = useState("");
 	// The icon rail hides the Projects header (and its filter input); a
@@ -706,8 +702,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 						<DashboardSidebarWorkspacesHeader
 							sortMode={sortMode}
 							onSortModeChange={setSidebarProjectSortMode}
-							hostFilter={null}
-							onHostFilterChange={setSidebarProjectHostFilter}
 							filterQuery={projectFilterQuery}
 							onFilterQueryChange={setProjectFilterQuery}
 							onNewFolder={

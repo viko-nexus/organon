@@ -3,7 +3,6 @@ import { devtools, persist } from "zustand/middleware";
 
 export type SidebarSectionKey =
 	| "channels"
-	| "cloud"
 	| "devs"
 	| "pinned"
 	| "sessions"
@@ -23,7 +22,6 @@ export const useSidebarSectionsCollapseStore =
 				(set) => ({
 					collapsed: {
 						channels: false,
-						cloud: false,
 						devs: false,
 						pinned: false,
 						sessions: false,
@@ -48,7 +46,6 @@ export const useSidebarSectionsCollapseStore =
 							return {
 								collapsed: {
 									channels: false,
-									cloud: false,
 									devs: false,
 									pinned: false,
 									sessions: false,
@@ -56,8 +53,8 @@ export const useSidebarSectionsCollapseStore =
 								},
 							};
 						}
-						// v1 predates the cloud section; an absent key reads as
-						// expanded, which is the default we want anyway.
+						// A key added after v1 is absent and reads as expanded; a stale
+						// "cloud" key from before D-80 is never read.
 						return persisted as SidebarSectionsCollapseState;
 					},
 				},

@@ -7,7 +7,6 @@ import { V2WorkspaceProjectIcon } from "renderer/routes/_authenticated/_dashboar
 import { WorkspaceChecksDot } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/components/WorkspaceChecksDot";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/hooks/useAccessibleV2Workspaces";
 import { workspaceActivityAt } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/utils/sortWorkspaces";
-import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import { PRIcon } from "renderer/screens/main/components/PRIcon/PRIcon";
 import { workspaceTitle } from "renderer/utils/workspaceTitle";
 import { MatchedText } from "../../../MatchedText";
@@ -103,9 +102,7 @@ export function WorkspaceSwitcherRow({
 						/>
 					</span>
 				) : null}
-				{workspace.hostType === "cloud" ? (
-					<CloudGlyph className="size-3.5 text-muted-foreground/70" />
-				) : workspace.hostType === "remote-device" ? (
+				{workspace.hostType === "remote-device" ? (
 					isDeviceOffline ? (
 						<MonitorOff className="size-3.5 text-muted-foreground/50" />
 					) : (

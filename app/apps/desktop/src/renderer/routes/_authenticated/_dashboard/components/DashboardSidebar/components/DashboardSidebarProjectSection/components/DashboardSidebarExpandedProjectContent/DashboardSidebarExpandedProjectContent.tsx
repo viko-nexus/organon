@@ -21,10 +21,8 @@ import { SidebarDropZone } from "../../../SidebarDropZone";
 import { SortableSectionHeader } from "../../../SortableSectionHeader";
 import { SortableWorkspaceItem } from "../../../SortableWorkspaceItem";
 
-// Bulk actions are host-backed; a cloud row stays out of the selection.
 const isBulkSelectable = (workspace: DashboardSidebarWorkspace) =>
-	workspace.pendingTransaction?.type !== "insert" &&
-	workspace.hostType !== "cloud";
+	workspace.pendingTransaction?.type !== "insert";
 
 interface DashboardSidebarExpandedProjectContentProps {
 	/** DnD container: a project id, or SESSIONS_CONTAINER for the Sessions lane. */
@@ -42,10 +40,6 @@ interface DashboardSidebarExpandedProjectContentProps {
 		"grouped"
 	>;
 	groupedIndentation?: DashboardSidebarWorkspaceIndentation;
-	/**
-	 * Rows listed after the sortable ones, outside the DnD container: they
-	 * have no placement row to reorder or group (cloud workspaces).
-	 */
 	workspaceShortcutLabels: Map<string, string>;
 	onWorkspaceHover: (workspaceId: string) => void | Promise<void>;
 	onDeleteSection: (sectionId: string) => void;

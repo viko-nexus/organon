@@ -14,6 +14,8 @@ export const DEAD_KEYS: DeadKey[] = [
 	{ key: "__ph_opt_in_out_", match: "prefix" },
 	// Hiring banner dismissal; the banner was removed (D-80 step 3)
 	{ key: "hiring-banner-v1", match: "exact" },
+	// Cloud rows' sidebar placement; cloud workspaces were removed (D-80 step 3)
+	{ key: "cloud-sidebar", match: "exact" },
 	// New workspace composer width; the resize handles were removed
 	{ key: "new-workspace-width", match: "exact" },
 	// The Usage page's leaderboard card; Organon has no public leaderboard

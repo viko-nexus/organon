@@ -40,7 +40,6 @@ import {
 import { BOARD_COLUMN_LABELS } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/utils/deriveBoardColumn";
 import {
 	GROUP_KEY_ARCHIVED,
-	GROUP_KEY_CLOUD,
 	groupWorkspaces,
 	type WorkspaceSection,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/utils/groupWorkspaces";
@@ -48,7 +47,6 @@ import {
 	activeHeaderIndex,
 	pinnedHeaderRange,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/utils/pinnedHeaderRange";
-import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import { useV2ProjectLocalMetaStore } from "renderer/stores/v2-project-local-meta";
 import { V2WorkspaceRow } from "./components/V2WorkspaceRow";
 
@@ -370,11 +368,7 @@ function SectionLabel({ section }: { section: WorkspaceSection }) {
 		case "project":
 			return sample.projectName ?? <Trans>Sessions</Trans>;
 		case "where":
-			return section.key === GROUP_KEY_CLOUD ? (
-				<Trans>Cloud</Trans>
-			) : (
-				sample.hostName
-			);
+			return sample.hostName;
 		case "creator":
 			return sample.createdByName ?? <Trans>Unknown creator</Trans>;
 		default:
@@ -404,11 +398,7 @@ function SectionGlyph({ section }: { section: WorkspaceSection }) {
 				<LuTerminal className="size-3.5 text-muted-foreground" />
 			);
 		case "where":
-			return section.key === GROUP_KEY_CLOUD ? (
-				<CloudGlyph className="size-3.5 text-muted-foreground" />
-			) : (
-				<LuMonitor className="size-3.5 text-muted-foreground" />
-			);
+			return <LuMonitor className="size-3.5 text-muted-foreground" />;
 		case "creator":
 			return (
 				<Avatar className="size-4">

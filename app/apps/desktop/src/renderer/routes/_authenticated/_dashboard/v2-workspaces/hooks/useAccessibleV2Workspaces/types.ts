@@ -1,7 +1,7 @@
 import type { CheckItem } from "@organon/local-db";
 import type { PaneStatus } from "shared/tabs-types";
 
-export type V2WorkspaceHostType = "local-device" | "remote-device" | "cloud";
+export type V2WorkspaceHostType = "local-device" | "remote-device";
 
 /** Host vocabulary — includes merge-queue, unlike the old cloud join. */
 export type V2WorkspacePrState =

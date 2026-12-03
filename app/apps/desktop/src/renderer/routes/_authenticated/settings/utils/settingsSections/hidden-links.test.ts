@@ -27,14 +27,6 @@ const CLOUD_ONLY: Record<string, string> = {
 		"the paywall shows below a paid plan; the local plan is Pro",
 	"components/SidebarCardSlot/cards/usePaymentFailedCard/usePaymentFailedCard.ts":
 		"shows only when a payment lapsed; the local plan never lapses",
-	"routes/_authenticated/settings/environments/components/EnvironmentsSettings/EnvironmentsSettings.tsx":
-		"Environments is hidden while cloud workspaces are off",
-	"routes/_authenticated/components/CreateEnvironmentFlow/CreateEnvironmentFlow.tsx":
-		"cloud environments only",
-	"routes/_authenticated/components/DashboardNewWorkspaceModal/components/NewWorkspaceScreen/NewWorkspaceScreen.tsx":
-		"the cloud workspace refusal toast",
-	"routes/_authenticated/components/DashboardNewWorkspaceModal/components/DashboardNewWorkspaceForm/PromptGroup/components/ProjectPickerPill/ProjectPickerPill.tsx":
-		"Connect GitHub is offered for the cloud host only",
 	"routes/_authenticated/_dashboard/tasks/components/TasksView/components/LinearCTA/LinearCTA.tsx":
 		"Linear shows when the task tracker is Linear (Organon's is its own) or a channel has a Linear project, which only the cloud API answers",
 };

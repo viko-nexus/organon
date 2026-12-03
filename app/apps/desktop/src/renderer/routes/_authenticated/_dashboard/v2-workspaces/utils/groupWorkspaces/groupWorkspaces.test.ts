@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/hooks/useAccessibleV2Workspaces";
 import {
 	GROUP_KEY_ARCHIVED,
-	GROUP_KEY_CLOUD,
 	GROUP_KEY_SESSIONS,
 	GROUP_KEY_UNKNOWN_CREATOR,
 	groupWorkspaces,
@@ -102,23 +101,6 @@ describe("groupWorkspaces", () => {
 		]);
 		expect(sections[0].column).toBeNull();
 		expect(sections[0].sample.projectName).toBe("Alpha");
-	});
-
-	test("where grouping folds every cloud row into one section", () => {
-		const sections = groupWorkspaces(
-			[
-				make({ hostType: "cloud", hostId: "cloud-1" }),
-				make({ hostType: "cloud", hostId: "cloud-2" }),
-				make({ hostId: "host-1" }),
-			],
-			{ ...options, groupBy: "where" },
-		);
-		expect(
-			sections.map((section) => [section.key, section.workspaces.length]),
-		).toEqual([
-			["host-1", 1],
-			[GROUP_KEY_CLOUD, 2],
-		]);
 	});
 
 	test("creator grouping puts unknown creators last", () => {

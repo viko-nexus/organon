@@ -8,7 +8,6 @@ import type { BaseBranchSource } from "../../../../../DashboardNewWorkspaceDraft
 import type { RemoteHostPresence } from "../../../../../utils/resolveRemoteHostPresence";
 import {
 	type BranchFilter,
-	type CloudRepository,
 	useBranchContext,
 } from "../../../hooks/useBranchContext";
 import type {
@@ -22,8 +21,6 @@ interface UseBranchPickerControllerArgs {
 	projectId: string | null;
 	hostId: string | null;
 	remoteHostPresence: RemoteHostPresence | null;
-	/** Cloud only: the primary repository whose branches are offered. */
-	cloudRepository?: CloudRepository | null;
 	baseBranch: string | null;
 	/** When set, used as the workspace name for picker actions; falls back to the branch name. */
 	typedWorkspaceName: string;
@@ -40,7 +37,6 @@ export function useBranchPickerController(args: UseBranchPickerControllerArgs) {
 		projectId,
 		hostId,
 		remoteHostPresence,
-		cloudRepository = null,
 		baseBranch,
 		typedWorkspaceName,
 		onBaseBranchChange,
@@ -75,7 +71,6 @@ export function useBranchPickerController(args: UseBranchPickerControllerArgs) {
 		hostId,
 		branchSearch,
 		branchFilter,
-		cloudRepository,
 		remoteHostPresence !== "offline" && remoteHostPresence !== "connecting",
 	);
 

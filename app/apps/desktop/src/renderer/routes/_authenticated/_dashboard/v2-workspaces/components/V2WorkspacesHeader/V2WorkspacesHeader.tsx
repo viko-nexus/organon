@@ -22,8 +22,6 @@ interface V2WorkspacesHeaderProps {
 		{ hostName: string; isOnline: boolean; isLocal: boolean }
 	>;
 	projectsById: Map<string, { projectName: string; iconUrl: string | null }>;
-	/** Offers "Cloud" as a place; off when the org has no cloud workspaces. */
-	cloudEnabled: boolean;
 }
 
 /** Title row, then the views, then the active view's filters as chips. */
@@ -33,7 +31,6 @@ export function V2WorkspacesHeader({
 	creatorOptions,
 	hostsById,
 	projectsById,
-	cloudEnabled,
 }: V2WorkspacesHeaderProps) {
 	const { t } = useLingui();
 	const searchQuery = useV2WorkspacesFilterStore((state) => state.searchQuery);
@@ -74,14 +71,13 @@ export function V2WorkspacesHeader({
 					</div>
 				}
 			/>
-			<V2WorkspacesViewsBar cloudEnabled={cloudEnabled} />
+			<V2WorkspacesViewsBar />
 			<V2WorkspacesFilterBar
 				hostOptions={hostOptions}
 				projectOptions={projectOptions}
 				creatorOptions={creatorOptions}
 				hostsById={hostsById}
 				projectsById={projectsById}
-				cloudEnabled={cloudEnabled}
 			/>
 		</div>
 	);

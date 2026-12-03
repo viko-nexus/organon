@@ -15,7 +15,6 @@ import { LuBookmark, LuPlus, LuX } from "react-icons/lu";
 import { WindowControlsInset } from "renderer/routes/_authenticated/_dashboard/components/WindowControlsInset";
 import {
 	BUILT_IN_VIEW_ALL,
-	BUILT_IN_VIEW_CLOUD,
 	BUILT_IN_VIEW_NEEDS_ME,
 	BUILT_IN_VIEW_WORKING,
 	MAX_SAVED_VIEWS,
@@ -23,20 +22,13 @@ import {
 } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/stores/v2WorkspacesFilterStore";
 import { SaveViewPopover } from "../SaveViewPopover";
 
-interface V2WorkspacesViewsBarProps {
-	/** Offers the "Cloud" view; off when the org has no cloud workspaces. */
-	cloudEnabled: boolean;
-}
-
 export const VIEWS_PANEL_ID = "v2-workspaces-view-panel";
 export const viewTabId = (viewId: string) => `v2-workspaces-view-tab-${viewId}`;
 
 const VIEW_BUTTON_CLASS =
 	"flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-sm transition-colors";
 
-export function V2WorkspacesViewsBar({
-	cloudEnabled,
-}: V2WorkspacesViewsBarProps) {
+export function V2WorkspacesViewsBar() {
 	const { t } = useLingui();
 	const activeViewId = useV2WorkspacesFilterStore(
 		(state) => state.activeViewId,
@@ -67,9 +59,6 @@ export function V2WorkspacesViewsBar({
 		{ id: BUILT_IN_VIEW_ALL, label: t({ message: "All" }) },
 		{ id: BUILT_IN_VIEW_NEEDS_ME, label: t({ message: "Needs me" }) },
 		{ id: BUILT_IN_VIEW_WORKING, label: t({ message: "Working" }) },
-		...(cloudEnabled
-			? [{ id: BUILT_IN_VIEW_CLOUD, label: t({ message: "Cloud" }) }]
-			: []),
 	];
 
 	const activeSavedView = savedViews.find((view) => view.id === activeViewId);

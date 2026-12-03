@@ -50,8 +50,6 @@ export function useWorkspaceMoreMenuState(workspace: HostShapedWorkspace) {
 	const state: WorkspaceMenuState = {
 		workspaceId,
 		isLocalWorkspace: workspace.hostId === machineId,
-		// shortcut: no cloud workspaces since D-80; the isCloudWorkspace menu chain goes in the next cloud part.
-		isCloudWorkspace: false,
 		isPinned,
 		isUnread,
 		hasStatus: status !== null,
@@ -60,7 +58,6 @@ export function useWorkspaceMoreMenuState(workspace: HostShapedWorkspace) {
 
 	return {
 		state,
-		isMine: false,
 		togglePin: () =>
 			setWorkspacePinned(workspaceId, workspace.projectId, !isPinned),
 		markTerminalsSeen: () => {

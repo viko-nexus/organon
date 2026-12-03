@@ -2,16 +2,12 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { acpStartModes } from "@organon/chat/core";
 import { ComposerDropZone } from "@organon/chat-ui/ComposerDropZone";
 import { draftText } from "@organon/chat-ui/PromptInput";
-import { errorMessage } from "@organon/i18n/errors";
 import {
 	getAgentEffortSupport,
 	getAgentEfforts,
 	getAgentModelSupport,
 	getAgentModeSupport,
 } from "@organon/shared/agent-models";
-import { isCloudUsageRefusal } from "@organon/shared/billing";
-import { startableCloudEnvironments } from "@organon/shared/cloud-environments";
-import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import { Button } from "@organon/ui/button";
 import { isEnterSubmit } from "@organon/ui/lib/keyboard";
 import { toast } from "@organon/ui/sonner";
@@ -23,7 +19,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LuGitPullRequest } from "react-icons/lu";
 import type { AgentSelectAgent } from "renderer/components/AgentSelect";
 import { GitHubStarPill } from "renderer/components/GitHubStarPill";
-import { env } from "renderer/env.renderer";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
 import { resolveHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useAcpChatEnabled } from "renderer/hooks/useAcpChatEnabled";
@@ -32,12 +27,10 @@ import { useAgentEffortPreference } from "renderer/hooks/useAgentEffortPreferenc
 import { useAgentLaunchPreferences } from "renderer/hooks/useAgentLaunchPreferences";
 import { useAgentModelPreference } from "renderer/hooks/useAgentModelPreference";
 import { useAgentModePreference } from "renderer/hooks/useAgentModePreference";
-import { useCloudAgentChoices } from "renderer/hooks/useCloudAgentChoices";
 import { useOrganonShell } from "renderer/hooks/useOrganonShell";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
 import { useV2AgentChoices } from "renderer/hooks/useV2AgentChoices";
-import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
@@ -48,24 +41,10 @@ import {
 import { ModePicker } from "renderer/routes/_authenticated/components/AgentComposer/components/ModePicker";
 import { useGitHubMentionProviders } from "renderer/routes/_authenticated/components/AgentComposer/hooks/useGitHubMentionProviders";
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
-import { CreateEnvironmentFlow } from "renderer/routes/_authenticated/components/CreateEnvironmentFlow";
-import { EnvironmentPickerPill } from "renderer/routes/_authenticated/components/EnvironmentPickerPill";
-import { SetUpEnvironmentButton } from "renderer/routes/_authenticated/components/SetUpEnvironmentButton";
-import { useDefaultCloudAgent } from "renderer/routes/_authenticated/hooks/useDefaultCloudAgent";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import {
-	ENVIRONMENT_SETUP_PROMPT,
-	environmentSetupAgentPrompt,
-	withEnvironmentSetupSkill,
-} from "renderer/routes/_authenticated/utils/environmentSetupPrompt";
-import { resolveCloudChoices } from "renderer/routes/_authenticated/utils/resolveCloudChoices";
 import { useNewWorkspacePromptContext } from "renderer/stores/new-workspace-prompt-context";
-import {
-	environmentBranchKey,
-	NO_PROJECT_KEY,
-	useV2WorkspaceCreateDefaultsStore,
-} from "renderer/stores/v2-workspace-create-defaults";
+import { useV2WorkspaceCreateDefaultsStore } from "renderer/stores/v2-workspace-create-defaults";
 import { useDashboardNewWorkspaceDraft } from "../../DashboardNewWorkspaceDraftContext";
 import { resolveRemoteHostPresence } from "../../utils/resolveRemoteHostPresence";
 import { DevicePicker } from "../DashboardNewWorkspaceForm/components/DevicePicker";
@@ -76,10 +55,7 @@ import { ProjectPickerPill } from "../DashboardNewWorkspaceForm/PromptGroup/comp
 import { PromptHistoryCommand } from "../DashboardNewWorkspaceForm/PromptGroup/components/PromptHistoryCommand";
 import { useBranchPickerController } from "../DashboardNewWorkspaceForm/PromptGroup/hooks/useBranchPickerController";
 import { useSubmitWorkspace } from "../DashboardNewWorkspaceForm/PromptGroup/hooks/useSubmitWorkspace";
-import {
-	CLOUD_UPLOAD_TARGET,
-	useUploadAttachments,
-} from "../DashboardNewWorkspaceForm/PromptGroup/hooks/useUploadAttachments";
+import { useUploadAttachments } from "../DashboardNewWorkspaceForm/PromptGroup/hooks/useUploadAttachments";
 import {
 	AGENT_STORAGE_KEY,
 	EFFORT_STORAGE_KEY,
@@ -91,8 +67,6 @@ import { OrganonIcon } from "./components/OrganonIcon";
 import { SamplePrompts } from "./components/SamplePrompts";
 import { PROMPT_PLACEHOLDERS } from "./components/SamplePrompts/constants";
 import { useConsumeHostIntent } from "./hooks/useConsumeHostIntent";
-import { useCreateProjectEnvironment } from "./hooks/useCreateProjectEnvironment";
-import { useGitHubRepositoryProjects } from "./hooks/useGitHubRepositoryProjects";
 import { useLinkedIssueNaming } from "./hooks/useLinkedIssueNaming";
 import { useSamplePromptSelection } from "./hooks/useSamplePromptSelection";
 import { useWorkspaceSettingMentionProviders } from "./hooks/useWorkspaceSettingMentionProviders";
@@ -103,10 +77,6 @@ import {
 	launchConfigOptions,
 	launchOptionValue,
 } from "./utils/launchConfigOptions";
-import {
-	type PendingEnvironmentSetup,
-	planEnvironmentSetup,
-} from "./utils/planEnvironmentSetup";
 import { resolveLaunchHost } from "./utils/resolveLaunchHost";
 import {
 	type LaunchProjectPick,
@@ -147,7 +117,6 @@ export function NewWorkspaceScreen({
 	const [promptSeed, setPromptSeed] = useState(0);
 	const {
 		closeModal,
-		closeAndResetDraft,
 		draft,
 		updateDraft,
 		selectProject,
@@ -186,15 +155,8 @@ export function NewWorkspaceScreen({
 		saveHost: setLastHostId,
 		clearIntent: clearHostIntent,
 	});
-	const isCloudHost = hostId === CLOUD_HOST_ID;
 	const setLastProjectChoice = useV2WorkspaceCreateDefaultsStore(
 		(state) => state.setLastProjectChoice,
-	);
-	const cloudChoices = useV2WorkspaceCreateDefaultsStore(
-		(state) => state.cloudChoices,
-	);
-	const setCloudChoice = useV2WorkspaceCreateDefaultsStore(
-		(state) => state.setCloudChoice,
 	);
 	const samplePromptsDismissed = useV2WorkspaceCreateDefaultsStore(
 		(state) => state.samplePromptsDismissed,
@@ -232,31 +194,8 @@ export function NewWorkspaceScreen({
 		[hostProjects, setUpProjectIds],
 	);
 
-	// On the cloud the GitHub App's repositories join the picker as stand-in
-	// projects; a device's projects are its checkouts.
-	const github = useGitHubRepositoryProjects({
-		organizationId: activeOrganizationId,
-		enabled: isCloudHost && !!activeOrganizationId,
-		projects,
-	});
-	// The cloud starts from a GitHub repository, so a project without one
-	// can't be picked there.
-	const cloudHostProjects = useMemo(
-		() =>
-			projects
-				.filter((project) => project.githubOwner && project.githubRepoName)
-				.map((project) => ({ ...project, needsSetup: null })),
-		[projects],
-	);
-	const cloudProjects = useMemo(
-		() => [...cloudHostProjects, ...github.repositories],
-		[cloudHostProjects, github.repositories],
-	);
-	const selectableProjects = isCloudHost ? cloudProjects : projects;
-
 	const lastProjectChoice = useV2WorkspaceCreateDefaultsStore(
-		(state) =>
-			state.lastProjectChoice[isCloudHost ? "cloud" : "device"] ?? null,
+		(state) => state.lastProjectChoice.device ?? null,
 	);
 
 	const appliedIntentRef = useRef<string | null>(null);
@@ -298,23 +237,20 @@ export function NewWorkspaceScreen({
 						repository: draft.selectedProjectRepository,
 					}
 				: { kind: "none" };
+		const launchProjects = projects.map(toLaunchProject);
 		return resolveLaunchProject({
 			pick,
-			projects: selectableProjects.map(toLaunchProject),
-			knownProjects: [...projects, ...github.repositories].map(toLaunchProject),
-			isReady: areProjectsReady && (!isCloudHost || !github.isLoading),
+			projects: launchProjects,
+			knownProjects: launchProjects,
+			isReady: areProjectsReady,
 			lastChoice: lastProjectChoice,
 		});
 	}, [
 		draft.isSession,
 		draft.selectedProjectId,
 		draft.selectedProjectRepository,
-		selectableProjects,
 		projects,
-		github.repositories,
 		areProjectsReady,
-		isCloudHost,
-		github.isLoading,
 		lastProjectChoice,
 	]);
 	const isSession = resolvedProject.isSession;
@@ -345,75 +281,9 @@ export function NewWorkspaceScreen({
 	}, [resetKey, placeholderRoll, t]);
 
 	const projectId = resolvedProject.projectId;
-	const selectedProject = selectableProjects.find(
-		(project) => project.id === projectId,
-	);
-	const needsSetup = !isCloudHost && selectedProject?.needsSetup === true;
+	const selectedProject = projects.find((project) => project.id === projectId);
+	const needsSetup = selectedProject?.needsSetup === true;
 
-	// ── Cloud environment ────────────────────────────────────────────
-	const environmentsQuery = cloudTrpc.environment.list.useQuery(
-		{ organizationId: activeOrganizationId ?? "" },
-		{ enabled: isCloudHost && !!activeOrganizationId },
-	);
-	const projectRepositoryFullName =
-		selectedProject?.githubOwner && selectedProject.githubRepoName
-			? `${selectedProject.githubOwner}/${selectedProject.githubRepoName}`
-			: null;
-	const cloudProjectId = isSession ? null : projectId;
-	const cloudChoiceKey = cloudProjectId ?? NO_PROJECT_KEY;
-	const cloudSelection = useMemo(
-		() =>
-			resolveCloudChoices({
-				environments: startableCloudEnvironments(environmentsQuery.data ?? []),
-				projectId: cloudProjectId,
-				repositoryFullName: projectRepositoryFullName,
-				choices: cloudChoices,
-			}),
-		[
-			environmentsQuery.data,
-			cloudProjectId,
-			projectRepositoryFullName,
-			cloudChoices,
-		],
-	);
-	const resolvedEnvironment = cloudSelection.environment ?? undefined;
-	const isCloudTargetLoading =
-		environmentsQuery.isLoading || github.isLoading || !areProjectsReady;
-	const [isCreatingEnvironment, setIsCreatingEnvironment] = useState(false);
-	const [dialogSendsDraft, setDialogSendsDraft] = useState(false);
-	const [pendingSetup, setPendingSetup] =
-		useState<PendingEnvironmentSetup | null>(null);
-	const needsEnvironment =
-		isCloudHost &&
-		environmentsQuery.isSuccess &&
-		!isCloudTargetLoading &&
-		!resolvedEnvironment;
-	const projectRepository = projectRepositoryFullName
-		? github.repositoriesByFullName.get(projectRepositoryFullName.toLowerCase())
-		: undefined;
-	const { createEnvironment, isCreating: isCreatingProjectEnvironment } =
-		useCreateProjectEnvironment(activeOrganizationId);
-	const setupPlan = isCloudHost
-		? planEnvironmentSetup({
-				pending: pendingSetup,
-				choiceKey: cloudChoiceKey,
-				selectedEnvironmentId: resolvedEnvironment?.id ?? null,
-				needsEnvironment,
-				repository: projectRepository,
-			})
-		: null;
-	const defaultCloudAgent = useDefaultCloudAgent();
-	const cloudRepository = useMemo(() => {
-		if (!isCloudHost) return null;
-		const primary = resolvedEnvironment?.repositories?.[0];
-		return primary
-			? {
-					owner: primary.owner,
-					name: primary.name,
-					defaultBranch: primary.defaultBranch,
-				}
-			: null;
-	}, [isCloudHost, resolvedEnvironment]);
 	const isPromptEmpty = !draftText(draft.promptDraft).trim();
 	// The markdown editor is uncontrolled after mount, so programmatic prompt
 	// insertion bumps promptSeed to remount it with the new content.
@@ -432,13 +302,8 @@ export function NewWorkspaceScreen({
 
 	// Reset baseBranch when what it branches from changes, defaulting to the
 	// user's last branch there — the draft store is global, so a stale branch
-	// from another repository would otherwise ride into the create. On the
-	// cloud that is the environment's repository, not the project's.
-	const branchDefaultKey = isCloudHost
-		? resolvedEnvironment
-			? environmentBranchKey(resolvedEnvironment.id)
-			: null
-		: projectId;
+	// from another repository would otherwise ride into the create.
+	const branchDefaultKey = projectId;
 	const persistedBaseBranchDefault = useV2WorkspaceCreateDefaultsStore(
 		(state) =>
 			branchDefaultKey
@@ -496,21 +361,17 @@ export function NewWorkspaceScreen({
 	);
 	const handleSelectProject = useCallback(
 		(selectedProjectId: string | null) => {
-			const target = isCloudHost ? "cloud" : "device";
 			if (selectedProjectId === null) {
-				setLastProjectChoice(target, { kind: "none" });
+				setLastProjectChoice("device", { kind: "none" });
 				selectSession();
 				return;
 			}
-			setLastProjectChoice(target, {
+			setLastProjectChoice("device", {
 				kind: "project",
 				projectId: selectedProjectId,
 			});
-			// A stand-in id means nothing to a device; keep the
-			// device's last project for next time.
-			if (projects.some((project) => project.id === selectedProjectId))
-				setLastProjectId(selectedProjectId);
-			const picked = selectableProjects.find(
+			setLastProjectId(selectedProjectId);
+			const picked = projects.find(
 				(project) => project.id === selectedProjectId,
 			);
 			selectProject(
@@ -519,8 +380,6 @@ export function NewWorkspaceScreen({
 			);
 		},
 		[
-			isCloudHost,
-			selectableProjects,
 			setLastProjectChoice,
 			selectSession,
 			projects,
@@ -528,26 +387,10 @@ export function NewWorkspaceScreen({
 			selectProject,
 		],
 	);
-	const handleSelectEnvironment = useCallback(
-		(environmentId: string) =>
-			setCloudChoice(cloudChoiceKey, { environmentId }),
-		[setCloudChoice, cloudChoiceKey],
-	);
-	const cloudSettings = useMemo(
-		() =>
-			isCloudHost
-				? {
-						environments: [...cloudSelection.linked, ...cloudSelection.other],
-						onSelectEnvironment: handleSelectEnvironment,
-					}
-				: null,
-		[isCloudHost, cloudSelection, handleSelectEnvironment],
-	);
 	const settingProviders = useWorkspaceSettingMentionProviders({
-		projects: selectableProjects,
+		projects,
 		onSelectProject: handleSelectProject,
 		onSelectHostId: handleSelectHostId,
-		cloud: cloudSettings,
 	});
 	const mentionProviders = useMemo(
 		() => [...githubProviders, ...settingProviders],
@@ -573,12 +416,8 @@ export function NewWorkspaceScreen({
 		setSamplePromptsDismissed(true);
 	}, [setSamplePromptsDismissed]);
 
-	const { agents: hostAgents, isFetched: hostAgentsFetched } =
+	const { agents: v2Agents, isFetched: v2AgentsFetched } =
 		useV2AgentChoices(launchHostUrl);
-	const cloudAgents = useCloudAgentChoices();
-	// Under Cloud the built-in presets stand in for a host's agent list.
-	const v2Agents = isCloudHost ? cloudAgents : hostAgents;
-	const v2AgentsFetched = isCloudHost || hostAgentsFetched;
 	const selectableAgentIds = useMemo(
 		() => v2Agents.map((agent) => agent.id),
 		[v2Agents],
@@ -731,7 +570,6 @@ export function NewWorkspaceScreen({
 		projectId,
 		hostId,
 		remoteHostPresence: selectedRemoteHostPresence,
-		cloudRepository,
 		baseBranch: draft.baseBranch,
 		typedWorkspaceName: draft.workspaceName,
 		onBaseBranchChange: (branch, source) => {
@@ -748,12 +586,9 @@ export function NewWorkspaceScreen({
 	});
 
 	// ── Submit ───────────────────────────────────────────────────────
-	// A cloud workspace has no host to upload to, so its attachments go to
-	// cloud storage and the sandbox pulls them once it is up.
-	const uploadTarget = isCloudHost ? CLOUD_UPLOAD_TARGET : launchHostUrl;
 	const uploadAttachments = useUploadAttachments({
 		files: draft.promptAttachments,
-		hostUrl: uploadTarget,
+		hostUrl: launchHostUrl,
 	});
 	const promptContext = useNewWorkspacePromptContext({
 		projectId,
@@ -770,20 +605,11 @@ export function NewWorkspaceScreen({
 		modeForLaunch,
 		uploadAttachments,
 		promptContext,
-		resolvedEnvironment?.id ?? null,
 		hostId,
 		isSession,
 	);
 
 	const submitBlocker = useMemo<string | null>(() => {
-		// A cloud workspace is provisioned by the API from its environment: no
-		// host readiness to wait on, and the project only narrows the list.
-		if (isCloudHost) {
-			if (isCloudTargetLoading) return t({ message: "Loading environments…" });
-			if (environmentsQuery.isError)
-				return t({ message: "Could not load environments" });
-			return null;
-		}
 		if (isProjectPending || (!selectedProject && !isSession))
 			return t({
 				message: "Select a project",
@@ -804,15 +630,12 @@ export function NewWorkspaceScreen({
 		}
 		return null;
 	}, [
-		isCloudHost,
 		isProjectPending,
 		selectedProject,
 		isSession,
 		hostId,
 		activeHostUrl,
 		selectedRemoteHostPresence,
-		isCloudTargetLoading,
-		environmentsQuery.isError,
 		t,
 	]);
 
@@ -843,89 +666,7 @@ export function NewWorkspaceScreen({
 		});
 	}, [closeModal, hostId, navigate, selectedProject?.id]);
 
-	const setupInFlightRef = useRef(false);
-	const runEnvironmentSetup = useCallback(
-		async ({
-			cloudPrompt,
-			ignoreDraft,
-		}: {
-			cloudPrompt: (typed: string, environmentUrl: string) => string;
-			ignoreDraft: boolean;
-		}) => {
-			if (!setupPlan || setupInFlightRef.current) return;
-			if (setupPlan.kind === "dialog") {
-				setDialogSendsDraft(!ignoreDraft);
-				setIsCreatingEnvironment(true);
-				return;
-			}
-			const agent =
-				selectedAgent !== "none" ? selectedAgent : defaultCloudAgent;
-			if (!agent) {
-				toast.error(
-					t({ message: "No agent is available to set up the environment" }),
-				);
-				return;
-			}
-			setupInFlightRef.current = true;
-			try {
-				let environmentId: string | null =
-					setupPlan.kind === "reuse" ? setupPlan.environmentId : null;
-				if (setupPlan.kind === "create") {
-					environmentId = await createEnvironment({
-						repository: setupPlan.repository,
-						projectId: cloudProjectId,
-					});
-					if (!environmentId) return;
-					setCloudChoice(cloudChoiceKey, { environmentId });
-					setPendingSetup({ choiceKey: cloudChoiceKey, environmentId });
-				}
-				if (!environmentId) return;
-				const environmentUrl = new URL(
-					`/environments/${environmentId}`,
-					env.NEXT_PUBLIC_WEB_URL,
-				).toString();
-				const started = await createWorkspace({
-					cloudEnvironmentId: environmentId,
-					cloudPrompt: (typed) => cloudPrompt(typed, environmentUrl),
-					cloudAgent: agent,
-					ignoreDraft,
-				});
-				if (started) setPendingSetup(null);
-			} catch (error) {
-				toast.error(
-					errorMessage(error, t({ message: "Could not create environment" })),
-					isCloudUsageRefusal(error)
-						? {
-								action: {
-									label: t({ message: "Open billing" }),
-									onClick: () => {
-										closeModal();
-										void navigate({ to: "/settings/billing" });
-									},
-								},
-							}
-						: undefined,
-				);
-			} finally {
-				setupInFlightRef.current = false;
-			}
-		},
-		[
-			setupPlan,
-			selectedAgent,
-			defaultCloudAgent,
-			createEnvironment,
-			cloudProjectId,
-			setCloudChoice,
-			cloudChoiceKey,
-			createWorkspace,
-			closeModal,
-			navigate,
-			t,
-		],
-	);
-
-	const isStarting = isCreating || isCreatingProjectEnvironment;
+	const isStarting = isCreating;
 	const handleSubmit = useCallback(() => {
 		if (isStarting) return;
 		if (needsSetup) {
@@ -942,20 +683,11 @@ export function NewWorkspaceScreen({
 			}
 			return;
 		}
-		if (setupPlan) {
-			void runEnvironmentSetup({
-				cloudPrompt: withEnvironmentSetupSkill,
-				ignoreDraft: false,
-			});
-			return;
-		}
 		void createWorkspace();
 	}, [
 		activeHostUrl,
 		createWorkspace,
 		isStarting,
-		setupPlan,
-		runEnvironmentSetup,
 		hostId,
 		handleGoToSetup,
 		hostService,
@@ -1027,18 +759,6 @@ export function NewWorkspaceScreen({
 			canDismiss={hasRealWorkspace}
 		/>
 	);
-	const setUpEnvironmentButton = setupPlan && (
-		<SetUpEnvironmentButton
-			onClick={() =>
-				void runEnvironmentSetup({
-					cloudPrompt: (_typed, environmentUrl) =>
-						withEnvironmentSetupSkill(ENVIRONMENT_SETUP_PROMPT, environmentUrl),
-					ignoreDraft: true,
-				})
-			}
-			pending={isStarting}
-		/>
-	);
 	const devicePicker = (
 		<DevicePicker hostId={hostId} onSelectHostId={handleSelectHostId} />
 	);
@@ -1046,61 +766,11 @@ export function NewWorkspaceScreen({
 		<>
 			<ProjectPickerPill
 				selectedProject={selectedProject}
-				projects={isCloudHost ? cloudHostProjects : projects}
+				projects={projects}
 				isSessionSelected={isSession}
-				githubRepositories={isCloudHost ? github.repositories : []}
-				githubConnection={isCloudHost ? github.connection : null}
-				isLoading={!areProjectsReady || (isCloudHost && github.isLoading)}
+				isLoading={!areProjectsReady}
 				onSelectProject={handleSelectProject}
 			/>
-			{isCloudHost && (
-				<EnvironmentPickerPill
-					selectedEnvironment={resolvedEnvironment}
-					linked={cloudSelection.linked}
-					other={cloudSelection.other}
-					projectName={isSession ? undefined : selectedProject?.name}
-					onSelectEnvironment={handleSelectEnvironment}
-					onCreateEnvironment={() => setIsCreatingEnvironment(true)}
-					onManageEnvironments={() => {
-						closeModal();
-						void navigate({ to: "/settings/environments" });
-					}}
-					onEditEnvironment={(environmentId) => {
-						closeModal();
-						void navigate({
-							to: "/settings/environments/$environmentId",
-							params: { environmentId },
-						});
-					}}
-					isLoading={environmentsQuery.isLoading}
-				/>
-			)}
-			{activeOrganizationId && (
-				<CreateEnvironmentFlow
-					onOpenChange={(open) => {
-						setIsCreatingEnvironment(open);
-						if (!open) setDialogSendsDraft(false);
-					}}
-					agent={selectedAgent !== "none" ? selectedAgent : undefined}
-					onStarted={dialogSendsDraft ? closeAndResetDraft : closeModal}
-					setupPrompt={
-						dialogSendsDraft && !isPromptEmpty
-							? (environmentUrl) =>
-									withEnvironmentSetupSkill(
-										draftText(draft.promptDraft),
-										environmentUrl,
-									)
-							: environmentSetupAgentPrompt
-					}
-					open={isCreatingEnvironment}
-					organizationId={activeOrganizationId}
-					project={
-						isSession || !projectId
-							? null
-							: { id: projectId, repositoryFullName: projectRepositoryFullName }
-					}
-				/>
-			)}
 			{linkedPR ? (
 				<>
 					<CheckoutPickerPill
@@ -1113,8 +783,6 @@ export function NewWorkspaceScreen({
 						<Trans>based off PR #{linkedPR.prNumber}</Trans>
 					</span>
 				</>
-			) : isCloudHost ? (
-				<CompareBaseBranchPicker {...pickerProps} />
 			) : isSession ? null : (
 				<>
 					<CheckoutPickerPill
@@ -1175,7 +843,6 @@ export function NewWorkspaceScreen({
 						{/* Out of flow, below the block: the composer is centred on
 						the screen and must not move when the suggestions go. */}
 						<div className="absolute inset-x-0 top-full mt-3 flex flex-col items-start gap-2">
-							{setUpEnvironmentButton}
 							<AnimatePresence initial={false}>
 								{isPromptEmpty &&
 									!samplePromptsPending &&
@@ -1291,9 +958,6 @@ export function NewWorkspaceScreen({
 								</motion.div>
 							)}
 					</AnimatePresence>
-					{setUpEnvironmentButton && (
-						<div className="mb-2 flex">{setUpEnvironmentButton}</div>
-					)}
 					<AgentComposer
 						allowEmptySubmit
 						autoFocus

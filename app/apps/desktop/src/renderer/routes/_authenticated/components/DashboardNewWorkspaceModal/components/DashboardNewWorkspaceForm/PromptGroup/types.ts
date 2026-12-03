@@ -26,14 +26,3 @@ export interface ProjectOption {
 	/** The repository on disk, which places the project in a sidebar folder. */
 	repoPath?: string | null;
 }
-
-/** A repository the organization's GitHub App can see that no project checks out yet. */
-export interface GitHubRepositoryOption extends ProjectOption {
-	fullName: string;
-}
-
-/** How the project picker reaches the GitHub connection: the App's settings, or connecting one. */
-export type GitHubConnectionAction =
-	| { kind: "configure"; url: string }
-	| { kind: "connect" }
-	| null;

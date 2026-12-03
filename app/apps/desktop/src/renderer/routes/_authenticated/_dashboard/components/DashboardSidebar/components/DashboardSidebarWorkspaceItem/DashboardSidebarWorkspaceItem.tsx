@@ -68,10 +68,8 @@ export function DashboardSidebarWorkspaceItem({
 		branch,
 		pendingTransaction,
 		pullRequest,
-		isMine,
 	} = workspace;
 	const isSessionWorkspace = workspace.type === "session";
-	const isCloudWorkspace = hostType === "cloud";
 	const { status: workspaceStatus } = useSidebarWorkspaceStatus(id);
 	const {
 		cancelRename,
@@ -103,10 +101,6 @@ export function DashboardSidebarWorkspaceItem({
 		branch,
 		isPinned: workspace.isPinned,
 	});
-	// A cloud workspace you created is in the sidebar by definition; only an
-	// opted-in teammate's can be taken back out.
-	const removeFromSidebarIfAllowed =
-		isCloudWorkspace && isMine ? undefined : handleRemoveFromSidebar;
 
 	// Renders the submitted name until the store reports it, so the row never
 	// falls back to the pre-rename value for a frame.
@@ -135,9 +129,9 @@ export function DashboardSidebarWorkspaceItem({
 	const hoverPayload = useMemo(
 		() => ({
 			workspace,
-			onEditBranchClick: isCloudWorkspace ? undefined : setRenameBranchTarget,
+			onEditBranchClick: setRenameBranchTarget,
 		}),
-		[workspace, isCloudWorkspace],
+		[workspace],
 	);
 
 	const handleMouseEnter = useCallback(
@@ -270,7 +264,6 @@ export function DashboardSidebarWorkspaceItem({
 							hasStatus={!!workspaceStatus}
 							hasPullRequest={!!pullRequest}
 							isLocalWorkspace={hostType === "local-device"}
-							isCloudWorkspace={isCloudWorkspace}
 							isPinned={workspace.isPinned}
 							onTogglePin={handleTogglePin}
 							onCreateSection={handleCreateSection}
@@ -279,7 +272,7 @@ export function DashboardSidebarWorkspaceItem({
 							onCopyPath={handleCopyPath}
 							onCopyBranchName={handleCopyBranchName}
 							onCopyWorkspaceId={handleCopyWorkspaceId}
-							onRemoveFromSidebar={removeFromSidebarIfAllowed}
+							onRemoveFromSidebar={handleRemoveFromSidebar}
 							onRemovePullRequest={handleRemovePullRequest}
 							onRename={startRename}
 							onDelete={requestDelete}
@@ -361,14 +354,13 @@ export function DashboardSidebarWorkspaceItem({
 						onCreateSection={handleCreateSection}
 						onMoveToSection={handleMoveToSection}
 						isLocalWorkspace={hostType === "local-device"}
-						isCloudWorkspace={isCloudWorkspace}
 						isPinned={workspace.isPinned}
 						onTogglePin={handleTogglePin}
 						showDeleteHotkey={isActive}
 						onCopyPath={handleCopyPath}
 						onCopyBranchName={handleCopyBranchName}
 						onCopyWorkspaceId={handleCopyWorkspaceId}
-						onRemoveFromSidebar={removeFromSidebarIfAllowed}
+						onRemoveFromSidebar={handleRemoveFromSidebar}
 						onRemovePullRequest={handleRemovePullRequest}
 						onRename={startRename}
 						onDelete={requestDelete}

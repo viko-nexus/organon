@@ -29,7 +29,6 @@ export type SettingsSection =
 	| "security"
 	| "project"
 	| "hosts"
-	| "environments"
 	| "agentAccounts"
 	| "connections";
 
