@@ -128,6 +128,38 @@ The copied dev provider environment/settings were also restored, with 23 agent c
 before and after. The dev app was stopped; the installed app was not replaced. Scratch session
 history and the owner's dev SSO login remain; consumed provider quota cannot be restored.
 
+### Developer-journey followups · 2026-12-04
+
+The owner delegated hands-on developer-journey testing and evidence-backed improvements while
+resting. Scope stayed within the existing provider/chat workflow; no speculative feature was added.
+
+- **E2E-16-01 verified live:** gateway bearer credentials now produce API billing identity instead
+  of the local Claude subscription. The account-limit notice count on the test gateway chat was
+  **0** after restart. Fix: [31c9b3719](https://github.com/viko-nexus/organon/commit/31c9b3719).
+- **E2E-16-02 verified live:** duplicate short provider names now show their full distinct labels;
+  the tab strip scrolls horizontally instead of clipping longer labels. The two upstream tabs
+  visibly read `9Router · OpenAI Codex` and `9Router · Claude Code`.
+  Fix: [b7ca972f4](https://github.com/viko-nexus/organon/commit/b7ca972f4).
+- **E2E-16-03 verified live:** ACP error details are retained. A no-prompt probe of the real adapter
+  proved its model-selection error contains `data.details` with the upstream OAuth failure and
+  `model not changed`; Organon had discarded this field. The final UI now displays that cause.
+  Fix: [6a29b5920](https://github.com/viko-nexus/organon/commit/6a29b5920).
+
+All three regression assertions failed before the fixes and passed afterwards. Final focused
+checks passed **53 desktop tests across 11 files** and **27 host/runtime tests across three files**;
+desktop, host-service and chat-runtime typechecks passed sequentially. Biome checked **43 files**
+with no fixes needed. The additional label/error changes introduce no new translatable text.
+
+Final local UI evidence: `final-codex-tabs-quota.png` and `final-actionable-auth-error.png` in the
+private evidence directory above. The owned scratch runtime session was explicitly closed
+(HTTP 200), preference/workspace hash restored to the baseline above, copied dev configuration
+restored, and the dev app stopped. Agent configuration count remains 23. Existing scratch history
+and the owner's SSO login remain for evidence; these are not represented as a full database reset.
+
+**Release gate:** Claude upstream OAuth renewal and a real automatic-limit fallback journey remain
+blocked. A candidate build may be prepared, but no merge or unattended install is claimed. The
+owner's absence does not count as approval to answer authentication prompts.
+
 **Still pending:** installed-app E2E with evidence for new 9Router · Codex chat, move to
 9Router · Claude, correct active-entry dot and move notice, and restoration of any test data.
 Install must wait for the owner to be at the Mac. No live data or credentials were touched by
