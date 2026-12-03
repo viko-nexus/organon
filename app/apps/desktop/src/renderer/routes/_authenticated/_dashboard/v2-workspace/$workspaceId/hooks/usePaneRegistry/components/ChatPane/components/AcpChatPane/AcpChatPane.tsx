@@ -233,7 +233,10 @@ export function AcpChatPane({
 	useEffect(() => watchChatCreate(createKey), [createKey]);
 	const attaching = useRef(false);
 	const recoveryInFlight = useRef(false);
-	const closedSwitch = useRef<{ sessionId: string; queued: UserContent[][] } | null>(null);
+	const closedSwitch = useRef<{
+		sessionId: string;
+		queued: UserContent[][];
+	} | null>(null);
 	// A switch to another agent remounts this pane; its pending calls must not
 	// write the old agent back over the new one.
 	const mounted = useRef(true);
@@ -391,17 +394,21 @@ export function AcpChatPane({
 		() =>
 			onNewChat
 				? () =>
-						void newChatEntry().then((entry) =>
-							entry?.launch
-								? onNewChat(entry.label, {
-										...entry.launch,
-										providerEntryKey: entry.key,
-									})
-								: onNewChat(presetLabel),
-						).catch((error: unknown) => {
-							console.warn("[new-chat] could not set the login", error);
-							toast.error(errorMessage(error, t({ message: "Unknown error" })));
-						})
+						void newChatEntry()
+							.then((entry) =>
+								entry?.launch
+									? onNewChat(entry.label, {
+											...entry.launch,
+											providerEntryKey: entry.key,
+										})
+									: onNewChat(presetLabel),
+							)
+							.catch((error: unknown) => {
+								console.warn("[new-chat] could not set the login", error);
+								toast.error(
+									errorMessage(error, t({ message: "Unknown error" })),
+								);
+							})
 				: undefined,
 		[onNewChat, presetLabel, newChatEntry, t],
 	);

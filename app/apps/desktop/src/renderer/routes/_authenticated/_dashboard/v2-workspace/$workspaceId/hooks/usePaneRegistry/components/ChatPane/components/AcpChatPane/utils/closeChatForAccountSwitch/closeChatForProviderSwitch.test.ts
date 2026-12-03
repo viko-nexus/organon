@@ -65,30 +65,71 @@ test("queued prompts are retained before a post-close account failure", async ()
 test("a retry after close skips commands requiring the dead live session", async () => {
 	let live = true;
 	let attempts = 0;
-	const closed = { current: null as { sessionId: string; queued: import("@organon/chat/protocol").UserContent[][] } | null };
-	const transport = {
-		async respondToUsageLimit() { if (!live) throw new Error("not live"); },
-		async getQueue() { return { live, paused: true, prompts: [] }; },
-		async closeSession() { live = false; },
+	const closed = {
+		current: null as {
+			sessionId: string;
+			queued: import("@organon/chat/protocol").UserContent[][];
+		} | null,
 	};
-	const setAccount = async () => { if (++attempts === 1) throw new Error("account failed"); };
-	await expect(closeChatForAccountSwitch({ transport, sessionId: "old", setAccount, closed })).rejects.toThrow("account failed");
-	await expect(closeChatForAccountSwitch({ transport, sessionId: "old", setAccount, closed })).resolves.toEqual([]);
+	const transport = {
+		async respondToUsageLimit() {
+			if (!live) throw new Error("not live");
+		},
+		async getQueue() {
+			return { live, paused: true, prompts: [] };
+		},
+		async closeSession() {
+			live = false;
+		},
+	};
+	const setAccount = async () => {
+		if (++attempts === 1) throw new Error("account failed");
+	};
+	await expect(
+		closeChatForAccountSwitch({
+			transport,
+			sessionId: "old",
+			setAccount,
+			closed,
+		}),
+	).rejects.toThrow("account failed");
+	await expect(
+		closeChatForAccountSwitch({
+			transport,
+			sessionId: "old",
+			setAccount,
+			closed,
+		}),
+	).resolves.toEqual([]);
 	expect(attempts).toBe(2);
 });
 
 test("provider switch captures manual queue before close and retains it on account failure", async () => {
 	const content = [{ type: "text" as const, text: "manual queued task" }];
 	let retained: unknown;
-	await expect(closeChatForProviderSwitch({
-		transport: {
-			async getQueue() { return { live: true, paused: true, prompts: [{ itemId: "q", queuedAtMs: 0, content, fullContent: content }] }; },
-			async closeSession() {},
-		},
-		sessionId: "old",
-		onClosed: (queued) => { retained = queued; },
-		setAccount: async () => { throw new Error("account failed"); },
-	})).rejects.toThrow("account failed");
+	await expect(
+		closeChatForProviderSwitch({
+			transport: {
+				async getQueue() {
+					return {
+						live: true,
+						paused: true,
+						prompts: [
+							{ itemId: "q", queuedAtMs: 0, content, fullContent: content },
+						],
+					};
+				},
+				async closeSession() {},
+			},
+			sessionId: "old",
+			onClosed: (queued) => {
+				retained = queued;
+			},
+			setAccount: async () => {
+				throw new Error("account failed");
+			},
+		}),
+	).rejects.toThrow("account failed");
 	expect(retained).toEqual([content]);
 });
 

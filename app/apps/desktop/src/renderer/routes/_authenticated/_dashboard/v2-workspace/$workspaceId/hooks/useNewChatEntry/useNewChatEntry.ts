@@ -3,8 +3,8 @@ import { useCallback } from "react";
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProviderEntries";
 import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/settings/usage/hooks/useSetDefaultUsageAccount";
-import { selectNewChatEntry } from "./selectNewChatEntry";
 import type { ProviderEntry } from "renderer/routes/_authenticated/utils/providerEntries";
+import { selectNewChatEntry } from "./selectNewChatEntry";
 
 /**
  * Where a new chat starts while the provider list is on (D-88): the first

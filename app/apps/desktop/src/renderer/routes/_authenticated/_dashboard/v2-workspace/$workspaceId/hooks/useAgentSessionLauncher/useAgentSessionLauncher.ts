@@ -132,7 +132,7 @@ export function useAgentSessionLauncher({
 			return null;
 		}
 		const launch = entry?.launch;
-		if (launch) {
+		if (entry && launch) {
 			return openChatPane({
 				configId: launch.configId ?? "",
 				presetId: launch.presetId,

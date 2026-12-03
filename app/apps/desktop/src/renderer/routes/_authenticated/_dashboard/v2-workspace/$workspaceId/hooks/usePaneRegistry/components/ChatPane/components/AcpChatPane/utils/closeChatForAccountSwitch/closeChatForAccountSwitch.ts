@@ -10,7 +10,9 @@ type Transport = Pick<ChatTransport, "getQueue"> & {
 	): Promise<unknown>;
 };
 
-export type ClosedSwitch = { current: { sessionId: string; queued: UserContent[][] } | null };
+export type ClosedSwitch = {
+	current: { sessionId: string; queued: UserContent[][] } | null;
+};
 
 export async function closeChatForProviderSwitch({
 	transport,
@@ -20,17 +22,27 @@ export async function closeChatForProviderSwitch({
 	onClosed,
 	closed,
 }: {
-	transport: Pick<Transport, "closeSession"> & Partial<Pick<Transport, "getQueue">>;
+	transport: Pick<Transport, "closeSession"> &
+		Partial<Pick<Transport, "getQueue">>;
 	sessionId: string | null;
 	setAccount: () => Promise<unknown>;
 	queued?: UserContent[][];
 	onClosed?: (queued: UserContent[][]) => void;
 	closed?: ClosedSwitch;
 }): Promise<UserContent[][]> {
-	let saved = closed?.current?.sessionId === sessionId ? closed.current.queued : undefined;
+	let saved =
+		closed?.current?.sessionId === sessionId
+			? closed.current.queued
+			: undefined;
 	if (!saved) {
-		const snapshot = sessionId && transport.getQueue ? await transport.getQueue({ sessionId }) : null;
-		saved = snapshot?.prompts.map((prompt) => prompt.fullContent ?? prompt.content) ?? queued ?? [];
+		const snapshot =
+			sessionId && transport.getQueue
+				? await transport.getQueue({ sessionId })
+				: null;
+		saved =
+			snapshot?.prompts.map((prompt) => prompt.fullContent ?? prompt.content) ??
+			queued ??
+			[];
 		if (sessionId) {
 			await transport.closeSession({ sessionId });
 			if (closed) closed.current = { sessionId, queued: saved };
