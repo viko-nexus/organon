@@ -8537,6 +8537,12 @@ msgstr "In Tab verschieben"
 msgid "Moved \"{name}\" to {group}"
 msgstr "„{name}“ nach {group} verschoben"
 
+msgid "Moved to {to}"
+msgstr "Zu {to} gewechselt"
+
+msgid "Moved to {to} — {from} reached its limit"
+msgstr "Zu {to} gewechselt – {from} hat sein Limit erreicht"
+
 msgid "Multi-select"
 msgstr "Mehrfachauswahl"
 

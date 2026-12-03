@@ -8537,6 +8537,12 @@ msgstr "移动到标签页"
 msgid "Moved \"{name}\" to {group}"
 msgstr "已将“{name}”移动到 {group}"
 
+msgid "Moved to {to}"
+msgstr "已移至 {to}"
+
+msgid "Moved to {to} — {from} reached its limit"
+msgstr "已移至 {to} — {from} 已达到上限"
+
 msgid "Multi-select"
 msgstr "多选"
 

@@ -8537,6 +8537,12 @@ msgstr "タブに移動"
 msgid "Moved \"{name}\" to {group}"
 msgstr "「{name}」を {group} へ移動しました"
 
+msgid "Moved to {to}"
+msgstr "{to} に移動しました"
+
+msgid "Moved to {to} — {from} reached its limit"
+msgstr "{to} に移動しました — {from} が上限に達しました"
+
 msgid "Multi-select"
 msgstr "複数選択"
 

@@ -8537,6 +8537,12 @@ msgstr "Chuyển sang tab"
 msgid "Moved \"{name}\" to {group}"
 msgstr "Đã chuyển \"{name}\" vào {group}"
 
+msgid "Moved to {to}"
+msgstr "Đã chuyển sang {to}"
+
+msgid "Moved to {to} — {from} reached its limit"
+msgstr "Đã chuyển sang {to} — {from} đã đạt giới hạn"
+
 msgid "Multi-select"
 msgstr "Chọn nhiều"
 

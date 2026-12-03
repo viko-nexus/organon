@@ -8537,6 +8537,12 @@ msgstr "Déplacer vers un onglet"
 msgid "Moved \"{name}\" to {group}"
 msgstr "« {name} » déplacée vers {group}"
 
+msgid "Moved to {to}"
+msgstr "Déplacé vers {to}"
+
+msgid "Moved to {to} — {from} reached its limit"
+msgstr "Déplacé vers {to} — {from} a atteint sa limite"
+
 msgid "Multi-select"
 msgstr "Sélection multiple"
 

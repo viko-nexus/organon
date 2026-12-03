@@ -193,17 +193,17 @@ export function SessionView({
 	agentSwitch?: {
 		currentPresetId: string;
 		currentConfigId?: string;
+		/** The provider list entry the chat runs on. */
+		currentKey?: string;
 		via?: string;
 		agents: AgentChoice[];
-		/** The logins of the chat's own provider, when it has more than one. */
+		/** The logins of the chat's own provider, when they are not tabs. */
 		accounts?: AccountChoice[];
-		onSwitchAccount?: (key: string, reason?: "usage_limit") => void;
-		/** Where the chat moves by itself when its provider hits a usage limit. */
+		onSwitchAccount?: (key: string) => void;
+		/** The provider list entry the chat moves to by itself at a usage limit. */
 		fallback?: {
+			key: string;
 			presetId: string;
-			configId?: string;
-			/** Set when the entry is one login of the provider. */
-			account?: string;
 			label: string;
 		};
 		onSwitch: (
@@ -213,8 +213,8 @@ export function SessionView({
 			currentModeId: string | undefined,
 			options?: {
 				configId?: string;
-				/** The login to make the provider's default before the switch. */
-				account?: string;
+				/** The provider list entry to move to. */
+				key?: string;
 				reason?: "usage_limit";
 				/** Prompts waiting in this chat's queue, to send after the handoff. */
 				queued?: UserContent[][];
@@ -440,11 +440,12 @@ export function SessionView({
 			agentSwitch && {
 				currentPresetId: agentSwitch.currentPresetId,
 				currentConfigId: agentSwitch.currentConfigId,
+				currentKey: agentSwitch.currentKey,
 				via: agentSwitch.via,
 				agents: agentSwitch.agents,
 				accounts: agentSwitch.accounts,
 				onSwitchAccount: agentSwitch.onSwitchAccount,
-				onSwitch: (presetId, model, configId) =>
+				onSwitch: (presetId, model, configId, key) =>
 					agentSwitch.onSwitch(
 						presetId,
 						model,
@@ -456,6 +457,7 @@ export function SessionView({
 						snapshotRef.current.session?.modeId,
 						{
 							...(configId ? { configId } : {}),
+							...(key ? { key } : {}),
 							queued: queuedRef.current.map((prompt) => prompt.content),
 						},
 					),
@@ -797,13 +799,6 @@ export function SessionView({
 		if (!limitKey || !fallback || held || limit?.resumeAtReset) return;
 		if (movedForLimit.current === limitKey) return;
 		movedForLimit.current = limitKey;
-		if (
-			fallback.account &&
-			agentSwitch.accounts?.some((account) => account.key === fallback.account)
-		) {
-			agentSwitch.onSwitchAccount?.(fallback.account, "usage_limit");
-			return;
-		}
 		agentSwitch.onSwitch(
 			fallback.presetId,
 			null,
@@ -814,8 +809,7 @@ export function SessionView({
 			),
 			snapshotRef.current.session?.modeId,
 			{
-				...(fallback.configId ? { configId: fallback.configId } : {}),
-				...(fallback.account ? { account: fallback.account } : {}),
+				key: fallback.key,
 				reason: "usage_limit",
 				queued: queuedRef.current.map((prompt) => prompt.content),
 			},

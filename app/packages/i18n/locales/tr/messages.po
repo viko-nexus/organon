@@ -8537,6 +8537,12 @@ msgstr "Sekmeye taşı"
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\", {group} grubuna taşındı"
 
+msgid "Moved to {to}"
+msgstr "{to} sağlayıcısına geçildi"
+
+msgid "Moved to {to} — {from} reached its limit"
+msgstr "{to} sağlayıcısına geçildi — {from} sınırına ulaştı"
+
 msgid "Multi-select"
 msgstr "Çoklu seçim"
 

@@ -8537,6 +8537,12 @@ msgstr "Pindahkan ke Tab"
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\" dipindahkan ke {group}"
 
+msgid "Moved to {to}"
+msgstr "Dipindahkan ke {to}"
+
+msgid "Moved to {to} — {from} reached its limit"
+msgstr "Dipindahkan ke {to} — {from} mencapai batasnya"
+
 msgid "Multi-select"
 msgstr "Pilih banyak"
 

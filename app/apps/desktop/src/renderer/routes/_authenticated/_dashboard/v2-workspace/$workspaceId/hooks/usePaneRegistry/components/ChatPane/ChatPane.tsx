@@ -11,6 +11,7 @@ import type {
 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 import { freshChatAgent } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/utils/freshChatAgent";
 import { openFilePathsIn } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/utils/openFilePathsIn";
+import type { ProviderLaunch } from "renderer/routes/_authenticated/utils/providerEntries";
 import { useLinkClickHint } from "../../hooks/useLinkClickHint";
 import { openChatHistory } from "../../utils/chatHistoryOpen";
 import { forkedChatPaneData } from "../../utils/forkedChatPaneData";
@@ -71,7 +72,7 @@ export function ChatPane({
 	const agentConfigId = data.agent?.configId;
 	const store = ctx.store;
 	const onNewChat = useCallback(
-		(label: string | undefined) => {
+		(label: string | undefined, launch?: ProviderLaunch) => {
 			if (!agentId) return;
 			store.getState().addTab({
 				panes: [
@@ -81,7 +82,13 @@ export function ChatPane({
 						data: {
 							terminalId: crypto.randomUUID(),
 							sessionId: null,
-							agent: freshChatAgent({ id: agentId, configId: agentConfigId }),
+							agent: launch
+								? {
+										id: launch.presetId,
+										...(launch.configId ? { configId: launch.configId } : {}),
+									}
+								: freshChatAgent({ id: agentId, configId: agentConfigId }),
+							...(launch?.model ? { chatModelId: launch.model } : {}),
 						} satisfies ChatPaneData,
 					},
 				],
@@ -171,18 +178,21 @@ export function ChatPane({
 			onSwitchAgent={(target) => {
 				const fromLabel = target.fromLabel ?? data.agent?.id ?? "Agent";
 				ctx.actions.setTitle(target.label);
-				ctx.actions.updateData(
-					switchedChatPaneData(latest.current, {
-						...target,
-						fromLabel,
-						note:
-							target.reason === "usage_limit"
-								? t({
-										message: `${fromLabel} reached its usage limit, so this chat continues here.`,
-									})
-								: t({ message: `Continued from the ${fromLabel} chat.` }),
-					}),
-				);
+				latest.current = switchedChatPaneData(latest.current, {
+					...target,
+					fromLabel,
+					note:
+						target.reason === "usage_limit"
+							? t({
+									message: `${fromLabel} reached its usage limit, so this chat continues here.`,
+								})
+							: t({ message: `Continued from the ${fromLabel} chat.` }),
+				});
+				ctx.actions.updateData(latest.current);
+			}}
+			onMoved={(lastMove) => {
+				latest.current = { ...latest.current, lastMove };
+				ctx.actions.updateData(latest.current);
 			}}
 			onOpenAgentChat={({
 				presetId,
@@ -257,17 +267,13 @@ export function ChatPane({
 			workspaceId={workspaceId}
 		/>
 	);
-	const earlierChats = data.earlierChats ?? [];
 	return (
 		<>
-			{earlierChats.length > 0 ? (
-				<div className="flex h-full min-h-0 flex-col">
-					<EarlierChats chats={earlierChats} />
-					<div className="min-h-0 flex-1">{acpPane}</div>
-				</div>
-			) : (
-				acpPane
-			)}
+			{/* One tree with or without the line above, so a move does not remount the chat. */}
+			<div className="flex h-full min-h-0 flex-col">
+				<EarlierChats chats={data.earlierChats ?? []} move={data.lastMove} />
+				<div className="min-h-0 flex-1">{acpPane}</div>
+			</div>
 			<LinkHoverHint hoverLabel={null} hoverPosition={null} clickHint={hint} />
 		</>
 	);

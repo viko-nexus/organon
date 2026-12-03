@@ -8537,6 +8537,12 @@ msgstr "탭으로 이동"
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\"을(를) {group}(으)로 이동했습니다"
 
+msgid "Moved to {to}"
+msgstr "{to}(으)로 이동했습니다"
+
+msgid "Moved to {to} — {from} reached its limit"
+msgstr "{to}(으)로 이동했습니다 — {from}이(가) 한도에 도달했습니다"
+
 msgid "Multi-select"
 msgstr "다중 선택"
 

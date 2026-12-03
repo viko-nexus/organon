@@ -164,6 +164,7 @@ describe("selectQuotaRings", () => {
 		const nineRouter = entries.at(-1);
 		expect(nineRouter?.agent).toBeUndefined();
 		expect(nineRouter?.label).toBe("9Router · Claude Code");
+		expect(nineRouter?.fallbackKey).toBe("9router:claude");
 		expect(nineRouter?.rings[0]?.resetsAt).toEqual(
 			new Date("2026-12-03T10:00:00.000Z"),
 		);
@@ -195,6 +196,40 @@ describe("selectQuotaRings", () => {
 			"max",
 			"agy",
 			"codex",
+		]);
+	});
+
+	it("places each 9Router upstream at its own entry, else at 9Router's", () => {
+		const router = (id: string, provider: string) => ({
+			id,
+			provider,
+			providerLabel: provider,
+			label: id,
+			plan: null,
+			message: null,
+			windows: [
+				{ id: "session", label: "Session", usedPercent: 5, resetsAt: null },
+			],
+		});
+		const rings = (order: string[]) =>
+			selectQuotaRings(
+				[account({ accountKey: "max" })],
+				{
+					state: "ok",
+					readAt: 0,
+					accounts: [router("c1", "claude"), router("x1", "codex")],
+				},
+				order,
+			).map((entry) => entry.key);
+		expect(rings(["9router:codex", "claude", "9router:claude"])).toEqual([
+			"9router:x1",
+			"max",
+			"9router:c1",
+		]);
+		expect(rings(["claude", "9router"])).toEqual([
+			"max",
+			"9router:c1",
+			"9router:x1",
 		]);
 	});
 });

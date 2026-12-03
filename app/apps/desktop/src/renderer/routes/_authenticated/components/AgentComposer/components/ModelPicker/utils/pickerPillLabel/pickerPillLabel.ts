@@ -10,7 +10,7 @@ export function pickerPillLabel({
 }): string {
 	return [
 		agentLabel,
-		via === agentLabel ? undefined : via,
+		via && agentLabel?.startsWith(via) ? undefined : via,
 		modelLabel === agentLabel ? undefined : modelLabel,
 	]
 		.filter(Boolean)

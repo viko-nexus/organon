@@ -7,6 +7,10 @@ import {
 	fallbackAccountKey,
 	fallbackRank,
 } from "renderer/routes/_authenticated/utils/fallbackOrder";
+import {
+	NINE_ROUTER_KEY,
+	nineRouterIconId,
+} from "renderer/routes/_authenticated/utils/providerEntries";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import type { NineRouterUsageResult } from "shared/nine-router";
 import { isModelScopedWindow } from "../isModelScopedWindow";
@@ -20,14 +24,6 @@ const QUOTA_RING_AGENT_ORDER: UsageAccount["agent"][] = [
 	"opencode",
 ];
 const MAX_RINGS_PER_ACCOUNT = 2;
-
-/** 9Router provider ids whose preset icon has another name. */
-const NINE_ROUTER_ICON_IDS: Record<string, string> = {
-	antigravity: "agy",
-	"gemini-cli": "gemini",
-	github: "copilot",
-	cursor: "cursor-agent",
-};
 
 export interface QuotaRingEntry {
 	key: string;
@@ -44,7 +40,7 @@ export interface QuotaRingEntry {
 	fetchedAt: Date;
 	/** The host login's agent, to open it in Settings › Providers; absent for 9Router. */
 	agent?: UsageAccount["agent"];
-	/** Its name in the provider fallback order. */
+	/** Its entry in the provider list: a login's key, or `9router:<provider>`. */
 	fallbackKey: string;
 }
 
@@ -70,7 +66,7 @@ function ringWindows(windows: UsageQuotaWindow[]): UsageQuotaWindow[] {
 export function selectQuotaRings(
 	accounts: ReadonlyArray<UsageAccount>,
 	nineRouter?: NineRouterUsageResult,
-	/** The expanded provider fallback order; the rings follow it when given. */
+	/** The provider list's keys; the rings follow it when given. */
 	fallbackOrder: readonly string[] = [],
 ): QuotaRingEntry[] {
 	const readable = dedupeUsageAccounts([...accounts]).filter(
@@ -109,8 +105,7 @@ export function selectQuotaRings(
 					return [
 						{
 							key: `9router:${account.id}`,
-							iconId:
-								NINE_ROUTER_ICON_IDS[account.provider] ?? account.provider,
+							iconId: nineRouterIconId(account.provider),
 							label: `9Router · ${account.providerLabel}`,
 							accountLabel: account.label,
 							plan: account.plan,
@@ -118,13 +113,17 @@ export function selectQuotaRings(
 							rings,
 							stale: false,
 							fetchedAt: new Date(nineRouter.readAt),
-							fallbackKey: "9router",
+							fallbackKey: `${NINE_ROUTER_KEY}:${account.provider}`,
 						},
 					];
 				})
 			: [];
 	const rank = (entry: QuotaRingEntry) =>
-		fallbackRank(fallbackOrder, entry.agent ?? "9router", entry.fallbackKey);
+		fallbackRank(
+			fallbackOrder,
+			entry.agent ?? NINE_ROUTER_KEY,
+			entry.fallbackKey,
+		);
 	return [...hostEntries, ...nineRouterEntries].sort(
 		(a, b) => rank(a) - rank(b),
 	);

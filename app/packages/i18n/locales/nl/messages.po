@@ -8537,6 +8537,12 @@ msgstr "Verplaatsen naar tabblad"
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\" verplaatst naar {group}"
 
+msgid "Moved to {to}"
+msgstr "Verplaatst naar {to}"
+
+msgid "Moved to {to} — {from} reached its limit"
+msgstr "Verplaatst naar {to} — {from} heeft zijn limiet bereikt"
+
 msgid "Multi-select"
 msgstr "Meerdere keuzes"
 

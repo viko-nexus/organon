@@ -8537,6 +8537,12 @@ msgstr "Mover para a aba"
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\" movida para {group}"
 
+msgid "Moved to {to}"
+msgstr "Movido para {to}"
+
+msgid "Moved to {to} — {from} reached its limit"
+msgstr "Movido para {to} — {from} atingiu o limite"
+
 msgid "Multi-select"
 msgstr "Múltipla escolha"
 
