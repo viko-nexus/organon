@@ -173,6 +173,25 @@ to answer authentication prompts.
 Install must wait for the owner to be at the Mac. No live data or credentials were touched by
 these isolated-worktree tests.
 
+### Responsive chat regression · 2026-12-04
+
+The owner reported that narrowing the chat/right pane clipped the transcript and composer.
+A real development-app measurement reproduced a **428 px pane with a 583 px chat wrapper**.
+The wrapper introduced for the move notice was a flex child without `w-full min-w-0`;
+its minimum content width prevented the existing footer's responsive behavior from activating.
+
+The fix adds only those two classes to the shared chat wrapper. A structural regression assertion
+failed before the change and passed afterwards; actual CSS layout was verified over CDP rather
+than claimed from the DOM test environment. Six focused layout/provider-switch tests passed,
+desktop typecheck passed, and the one independent review found no verified regression.
+
+Repeated viewport changes exercised actual panel widths **428, 445, 728 and 980 px**. Chat and
+footer `scrollWidth` equalled their available width, and the send button stayed inside the pane
+on every pass. Private before/after screenshots and numeric evidence live at
+`~/.organon/responsive-chat-evidence/`. This run exercised the main chat with the right file pane
+open; a separate right-side chat and an expanded earlier-history drawer remain unverified.
+No provider/default-account changes or test prompts were made for the layout check.
+
 ## Not verified yet
 
 - How each new-chat entry point picks its agent today (composer, New Workspace, CLI).
