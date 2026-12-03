@@ -87,10 +87,6 @@ msgstr "（自分）"
 msgid "[prompt]"
 msgstr "[プロンプト]"
 
-#. placeholder {0}: chats.total
-msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
-msgstr "{0, plural, one {{done}/#件のチャットを移動しました} other {{done}/#件のチャットを移動しました}}"
-
 #. placeholder {0}: ports.length
 msgid "{0, plural, one {# active port: hide details} other {# active ports: hide details}}"
 msgstr "{0, plural, one {#個のアクティブなポート：詳細を隠す} other {#個のアクティブなポート：詳細を隠す}}"
@@ -123,10 +119,6 @@ msgstr "{0, plural, one {#件の変更ファイル} other {#件の変更ファ�
 msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, other {# 件のチャットを閉じました}}"
 
-#. placeholder {0}: chats?.failed ?? 0
-msgid "{0, plural, one {# chat could not move. Open it to try again.} other {# chats could not move. Open them to try again.}}"
-msgstr "{0, plural, other {#件のチャットを移動できませんでした。開いてもう一度お試しください。}}"
-
 #. placeholder {0}: comments.length
 msgid "{0, plural, one {# comment} other {# comments}}"
 msgstr "{0, plural, one {#件のコメント} other {#件のコメント}}"
@@ -147,10 +139,6 @@ msgstr "{0, plural, one {非表示のプロジェクト #件} other {非表示�
 msgid "{0, plural, one {# history item} other {# history items}}"
 msgstr "{0, plural, one {#件の履歴} other {#件の履歴}}"
 
-#. placeholder {0}: chosenLabels.length
-msgid "{0, plural, one {# label} other {# labels}}"
-msgstr "{0, plural, other {# 個のラベル}}"
-
 #. placeholder {0}: result.imported
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {#件のログイン情報} other {#件のログイン情報}}"
@@ -167,19 +155,14 @@ msgstr "{0, plural, other {他 # 人}}"
 msgid "{0, plural, one {# pending} other {# pending}}"
 msgstr "{0, plural, one {#件保留中} other {#件保留中}}"
 
-#. placeholder {0}: chosenLeads.length
-#. placeholder {0}: chosenPeople.length
 #. placeholder {0}: grantee.memberCount
+#. placeholder {0}: item.team.memberIds.length
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, other {# 人}}"
 
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {#件のプロジェクトを選択中。} other {#件のプロジェクトを選択中。}}"
-
-#. placeholder {0}: chosenProjects.length
-msgid "{0, plural, one {# project} other {# projects}}"
-msgstr "{0, plural, one {# 件のプロジェクト} other {# 件のプロジェクト}}"
 
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
@@ -297,10 +280,6 @@ msgstr "{0, plural, one {Linear issue} other {Linear issue}}"
 msgid "{0, plural, one {Move # selected workspace to a group} other {Move # selected workspaces to a group}}"
 msgstr "{0, plural, one {選択した#件のワークスペースをグループに移動} other {選択した#件のワークスペースをグループに移動}}"
 
-#. placeholder {0}: chats.total
-msgid "{0, plural, one {Moving its chat…} other {Moving its chats…}}"
-msgstr "{0, plural, one {チャットを移動しています…} other {チャットを移動しています…}}"
-
 #. placeholder {0}: cleanup.automations
 msgid "{0, plural, one {Paused # automation.} other {Paused # automations.}}"
 msgstr "{0, plural, other {オートメーション # 件を一時停止しました。}}"
@@ -321,10 +300,6 @@ msgstr "{0, plural, one {#件のオートメーションを復元しました} o
 #. placeholder {0}: tasks.length
 msgid "{0, plural, one {Run # Workspace} other {Run # Workspaces}}"
 msgstr "{0, plural, one {#件のワークスペースで実行} other {#件のワークスペースで実行}}"
-
-#. placeholder {0}: move.chats.total - move.chats.ready
-msgid "{0, plural, one {This workspace moved. Its # chat stayed here.} other {This workspace moved. Its # chats stayed here.}}"
-msgstr "{0, plural, one {このワークスペースは移動しました。#件のチャットはここに残りました。} other {このワークスペースは移動しました。#件のチャットはここに残りました。}}"
 
 #. placeholder {0}: mine.length
 msgid "{0, plural, one {Watching # page for comments} other {Watching # pages for comments}}"
@@ -410,10 +385,6 @@ msgstr "{0} はこの組織のタスクですでに使われています。"
 msgid "{0} is not a repository the GitHub App is installed on"
 msgstr "{0} は GitHub App がインストールされているリポジトリではありません"
 
-#. placeholder {0}: selected.name
-msgid "{0} is not running."
-msgstr "{0} は起動していません。"
-
 #. placeholder {0}: displayName(name)
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} is set up on this machine, but not on your account"
@@ -443,11 +414,6 @@ msgstr "{1}件中{0}件のチェックが失敗しました"
 msgid "{0} of {1} checks running"
 msgstr "{1}件中{0}件のチェックが実行中です"
 
-#. placeholder {0}: gb(resources.memoryUsedMb)
-#. placeholder {1}: gb(resources.memoryLimitMb)
-msgid "{0} of {1} GB"
-msgstr "{0} / {1} GB"
-
 #. placeholder {0}: issues.length
 msgid "{0} of {totalCount}"
 msgstr "{totalCount}件中{0}件目"
@@ -468,14 +434,6 @@ msgstr "GB 時間あたり {0}"
 msgid "{0} projects"
 msgstr "{0}件のプロジェクト"
 
-#. placeholder {0}: selected.length
-msgid "{0} selected"
-msgstr "{0} 件選択"
-
-#. placeholder {0}: move.name
-msgid "{0} stays where it was. If an agent was working, it may have been stopped."
-msgstr "{0} は元の場所に残っています。エージェントが作業中だった場合は、停止された可能性があります。"
-
 #. placeholder {0}: displayName(variables.name)
 msgid "{0} uninstalled"
 msgstr "{0}をアンインストールしました"
@@ -487,10 +445,6 @@ msgstr "{0} を更新しました"
 #. placeholder {0}: file.path
 msgid "{0} was deleted in this change."
 msgstr "{0}はこの変更で削除されました。"
-
-#. placeholder {0}: port.port
-msgid "{0} was in use on this computer, so it moved to {localPort}."
-msgstr "{0} はこのコンピューターで使用中だったため、{localPort} に移動しました。"
 
 #. placeholder {0}: workspace.hostName
 msgid "{0}: device offline"
@@ -526,12 +480,6 @@ msgstr "{actor}がラベル {label} を追加しました"
 msgid "{actor} added the task to {to}"
 msgstr "{actor}がタスクを {to} に追加しました"
 
-msgid "{actor} added the workspace to {project}"
-msgstr "{actor}がワークスペースを {project} に追加しました"
-
-msgid "{actor} archived the workspace"
-msgstr "{actor}がワークスペースをアーカイブしました"
-
 msgid "{actor} assigned the task to {to}"
 msgstr "{actor}がタスクを {to} に割り当てました"
 
@@ -547,38 +495,14 @@ msgstr "{actor}がステータスをクリアしました"
 msgid "{actor} created the task"
 msgstr "{actor}がタスクを作成しました"
 
-msgid "{actor} created the workspace from environment {environment}"
-msgstr "{actor}が環境 {environment} からワークスペースを作成しました"
-
 msgid "{actor} edited the description"
 msgstr "{actor}が説明を編集しました"
-
-msgid "{actor} joined"
-msgstr "{actor}が参加しました"
-
-msgid "{actor} limited the workspace to people invited"
-msgstr "{actor}がワークスペースを招待したユーザーのみに制限しました"
-
-msgid "{actor} linked {chip}"
-msgstr "{actor}が{chip}をリンクしました"
-
-msgid "{actor} linked {chip} · suggested by {suggestedBy}"
-msgstr "{actor}が{chip}をリンクしました · {suggestedBy}の提案"
 
 msgid "{actor} linked the workspace {workspace}"
 msgstr "{actor}がワークスペース {workspace} をリンクしました"
 
 msgid "{actor} moved the task from {from} to {to}"
 msgstr "{actor}がタスクを {from} から {to} に移動しました"
-
-msgid "{actor} opened {badge}"
-msgstr "{actor}が{badge}を作成しました"
-
-msgid "{actor} published {chip}"
-msgstr "{actor}が{chip}を公開しました"
-
-msgid "{actor} removed access for {target}"
-msgstr "{actor}が{target}のアクセスを削除しました"
 
 msgid "{actor} removed the assignee"
 msgstr "{actor}が担当者を外しました"
@@ -601,30 +525,14 @@ msgstr "{actor}がタスクを {from} から外しました"
 msgid "{actor} renamed the task to {title}"
 msgstr "{actor}がタスク名を {title} に変更しました"
 
-#. placeholder {0}: entry.to
-msgid "{actor} renamed the workspace to <0>{0}</0>"
-msgstr "{actor}がワークスペース名を<0>{0}</0>に変更しました"
-
 msgid "{actor} set the priority to {to}"
 msgstr "{actor}が優先度を {to} に設定しました"
 
 msgid "{actor} set the status to {to}"
 msgstr "{actor}がステータスを {to} に設定しました"
 
-msgid "{actor} shared the workspace with {target}"
-msgstr "{actor}がワークスペースを{target}と共有しました"
-
-msgid "{actor} shared the workspace with the organization"
-msgstr "{actor}がワークスペースを組織と共有しました"
-
-msgid "{actor} unarchived the workspace"
-msgstr "{actor}がワークスペースのアーカイブを解除しました"
-
 msgid "{actor} unassigned {from}"
 msgstr "{actor}が {from} の割り当てを外しました"
-
-msgid "{actor} unlinked {chip}"
-msgstr "{actor}が{chip}のリンクを解除しました"
 
 msgid "{actor} unlinked the workspace {workspace}"
 msgstr "{actor}がワークスペース {workspace} のリンクを解除しました"
@@ -675,9 +583,6 @@ msgstr "{cookieCount}件のCookie · このサイトを削除"
 msgid "{count, plural, one {# automation} other {# automations}}"
 msgstr "{count, plural, one {#件のオートメーション} other {#件のオートメーション}}"
 
-msgid "{count, plural, one {# chat stayed in the old workspace.} other {# chats stayed in the old workspace.}}"
-msgstr "{count, plural, one {#件のチャットが元のワークスペースに残りました。} other {#件のチャットが元のワークスペースに残りました。}}"
-
 msgid "{count, plural, one {# comment, new replies} other {# comments, new replies}}"
 msgstr "{count, plural, one {#件のコメント、新しい返信あり} other {#件のコメント、新しい返信あり}}"
 
@@ -692,12 +597,6 @@ msgstr "{count, plural, other {# 件の新着メッセージ}}"
 
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {#件の検索} other {#件の検索}}"
-
-msgid "{count, plural, one {# terminal stayed in the old workspace.} other {# terminals stayed in the old workspace.}}"
-msgstr "{count, plural, one {#件のターミナルが元のワークスペースに残りました。} other {#件のターミナルが元のワークスペースに残りました。}}"
-
-msgid "{count, plural, one {# terminal stopped and could not start again.} other {# terminals stopped and could not start again.}}"
-msgstr "{count, plural, one {#件のターミナルが停止し、再起動できませんでした。} other {#件のターミナルが停止し、再起動できませんでした。}}"
 
 msgid "{count, plural, one {# worktree in this repository has no workspace. It will be imported as a workspace.} other {# worktrees in this repository have no workspace. They will be imported as workspaces.}}"
 msgstr "{count, plural, one {このリポジトリの#件のワークツリーにワークスペースがありません。ワークスペースとしてインポートされます。} other {このリポジトリの#件のワークツリーにワークスペースがありません。ワークスペースとしてインポートされます。}}"
@@ -779,9 +678,6 @@ msgstr "{count}台のホストがこのアプリより古いホストサービ�
 
 msgid "{count} selected"
 msgstr "{count}件を選択中"
-
-msgid "{count} variables can't be saved. See the highlighted rows"
-msgstr "{count} 個の変数を保存できません。強調表示された行を確認してください"
 
 msgid "{credit} of credit goes toward your next invoices."
 msgstr "{credit} のクレジットは次回以降の請求に充当されます。"
@@ -904,16 +800,10 @@ msgstr "{lines, plural, other {# 行}}"
 msgid "{localHostName} (this device)"
 msgstr "{localHostName}（このデバイス）"
 
-msgid "{machineSize} (not on your plan)"
-msgstr "{machineSize}（ご利用のプランにはありません）"
-
 #. placeholder {0}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} result for &ldquo;{query}&rdquo; </>
 #. placeholder {1}: <> <span className="tabular-nums font-medium text-foreground"> # </span>{" "} results for &ldquo;{query}&rdquo; </>
 msgid "{matchCount, plural, one {{0}} other {{1}}}"
 msgstr "{matchCount, plural, one {{0}} other {{1}}}"
-
-msgid "{messageCount, plural, one {Copying the conversation (# message)} other {Copying the conversation (# messages)}}"
-msgstr "{messageCount, plural, one {会話をコピーしています（#件のメッセージ）} other {会話をコピーしています（#件のメッセージ）}}"
 
 msgid "{minimumContrast}:1 contrast"
 msgstr "コントラスト {minimumContrast}:1"
@@ -975,12 +865,6 @@ msgstr "{name} は追加されていません"
 
 msgid "{name} is running again"
 msgstr "{name} が再び稼働しています"
-
-msgid "{name} is unchanged. If an agent was working, it may have been stopped."
-msgstr "{name} は変更されていません。エージェントが作業中だった場合は、停止された可能性があります。"
-
-msgid "{name} is unchanged. If an agent was working, it was stopped."
-msgstr "{name} は変更されていません。エージェントが作業中だった場合は、停止されました。"
 
 msgid "{name} plugin"
 msgstr "{name} プラグイン"
@@ -1159,9 +1043,6 @@ msgstr "{updatedLabel}をデフォルトに復元しました"
 msgid "{uploading, plural, one {Uploading # file…} other {Uploading # files…}}"
 msgstr "{uploading, plural, other {# 件のファイルをアップロード中…}}"
 
-msgid "{used} of {limit} environments"
-msgstr "{limit} 件中 {used} 件の環境"
-
 msgid "{used} of {size} tokens"
 msgstr "{size} トークン中 {used}"
 
@@ -1192,9 +1073,6 @@ msgstr "{user} が退出しました。"
 msgid "{user} rejoined."
 msgstr "{user} が再参加しました。"
 
-msgid "{vcpuCount} vCPU · {memory} GB"
-msgstr "{vcpuCount} vCPU · {memory} GB"
-
 msgid "{windowLabel} limit {percent} used"
 msgstr "{windowLabel} の上限: {percent} 使用済み"
 
@@ -1207,9 +1085,6 @@ msgstr "{workspaceName}: ティアダウンに失敗しました"
 #. placeholder {0}: connection.login
 msgid "@{0} · cloud workspaces commit, push and open pull requests as you"
 msgstr "@{0} · クラウドワークスペースはあなたとしてコミット、プッシュ、プルリクエストの作成を行います"
-
-msgid "@{accountLogin}"
-msgstr "@{accountLogin}"
 
 msgid "* if billed at full API rate"
 msgstr "* API定価で課金された場合"
@@ -1256,9 +1131,6 @@ msgstr "↻ 再試行"
 msgid "⇧ click"
 msgstr "⇧クリック"
 
-msgid "+{hiddenCount}"
-msgstr "+{hiddenCount}"
-
 msgid "<0>{primaryFont}</0> is not installed on this system. Falling back to the next available font."
 msgstr "<0>{primaryFont}</0>はこのシステムにインストールされていません。次に利用可能なフォントにフォールバックします。"
 
@@ -1273,9 +1145,6 @@ msgstr "<0>Nerd Fonts</0>を推奨します。"
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "約{secondsLeft}秒"
 
 msgid "~/agent $"
 msgstr "~/agent $"
@@ -1309,10 +1178,6 @@ msgstr "1か月"
 
 msgid "1 year"
 msgstr "1年"
-
-msgctxt "machine size"
-msgid "2X-Large"
-msgstr "2X-大"
 
 msgid "3 months"
 msgstr "3か月"
@@ -1366,9 +1231,6 @@ msgstr "{workspaceName}の削除はすでに進行中です。"
 msgid "A file named '{firstName}' already exists in {where}. Do you want to replace it?"
 msgstr "{where}には「{firstName}」という名前のファイルがすでに存在します。置き換えますか?"
 
-msgid "A friend or colleague"
-msgstr "友人・同僚"
-
 msgid "A gateway is signed in with an API key."
 msgstr "ゲートウェイは API キーでサインインします。"
 
@@ -1383,9 +1245,6 @@ msgstr "続行するには新しいバージョンのOrganonが必要です。�
 
 msgid "A new workspace off this branch, with the conversation handed to a fresh agent"
 msgstr "このブランチから新しいワークスペースを作り、会話を新しいエージェントに引き継ぎます"
-
-msgid "A newsletter or blog"
-msgstr "ニュースレター・ブログ"
 
 msgid "A port is a number from 1 to 65535."
 msgstr "ポートは 1〜65535 の数値です。"
@@ -1410,9 +1269,6 @@ msgstr "ルーティンにはスケジュールか監視対象が必要です。
 
 msgid "A run for this automation is already in progress."
 msgstr "このオートメーションの実行はすでに進行中です。"
-
-msgid "A running box restarts. Files and uncommitted changes are kept. The project's start services and agent sessions start again; anything else running in a terminal stops."
-msgstr "実行中のマシンは再起動します。ファイルと未コミットの変更は保持されます。プロジェクトの起動サービスとエージェントセッションは再開しますが、それ以外にターミナルで実行中のものは停止します。"
 
 #. placeholder {0}: AGENT_LABELS[agent]
 msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
@@ -1535,12 +1391,6 @@ msgstr "{localizedName} を追加しますか？"
 msgid "Add {name}"
 msgstr "{name} を追加"
 
-msgid "Add {repositoryName} as a project on {computer} first"
-msgstr "先に {computer} で {repositoryName} をプロジェクトとして追加してください"
-
-msgid "Add {repositoryName} as a project on this device first"
-msgstr "まず {repositoryName} をこのデバイスのプロジェクトとして追加してください"
-
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "#{prNumber} をマージキューに追加しますか?"
 
@@ -1571,9 +1421,6 @@ msgstr "短い概要を追加…"
 msgid "Add account"
 msgstr "アカウントを追加"
 
-msgid "Add address or domain…"
-msgstr "アドレスまたはドメインを追加…"
-
 msgid "Add agent"
 msgstr "エージェントを追加"
 
@@ -1591,9 +1438,6 @@ msgstr "メール アカウントを追加"
 
 msgid "Add an environment in Settings before creating a cloud workspace"
 msgstr "クラウドワークスペースを作成する前に、設定で環境を追加してください"
-
-msgid "Add Another"
-msgstr "さらに追加"
 
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "別のアカウントを接続するか、使わなくなったものを解除します。"
@@ -1615,9 +1459,6 @@ msgstr "説明を追加"
 
 msgid "Add description..."
 msgstr "説明を追加..."
-
-msgid "Add Environment Variable"
-msgstr "環境変数を追加"
 
 msgid "Add extension"
 msgstr "拡張機能を追加"
@@ -1652,9 +1493,6 @@ msgstr "さらに追加…"
 
 msgid "Add one from the menu in the sidebar to get started."
 msgstr "サイドバーのメニューから追加して始めましょう。"
-
-msgid "Add one or more environment variables. You can also drag and drop a .env file."
-msgstr "1 つ以上の環境変数を追加します。.env ファイルをドラッグ＆ドロップすることもできます。"
 
 msgid "Add people"
 msgstr "ユーザーを追加"
@@ -1725,9 +1563,6 @@ msgstr "{folderName} 内のリポジトリを追加しますか？"
 msgid "Add them"
 msgstr "追加する"
 
-msgid "Add this label"
-msgstr "このラベルを追加"
-
 msgid "Add to channel"
 msgstr "チャンネルに追加"
 
@@ -1745,9 +1580,6 @@ msgstr "プロジェクトに追加"
 
 msgid "Add to queue"
 msgstr "キューに追加"
-
-msgid "Add to sidebar"
-msgstr "サイドバーに追加"
 
 msgid "Add to workspace"
 msgstr "ワークスペースに追加"
@@ -1770,17 +1602,8 @@ msgstr "{added} を追加しました"
 msgid "Added {added} files to {where}"
 msgstr "{added}件のファイルを{where}に追加しました"
 
-msgid "Added {addedOn}"
-msgstr "{addedOn} に追加"
-
 msgid "Added {bought} GB-hours."
 msgstr "{bought} GB 時間を追加しました。"
-
-msgid "Added {count} environment variables"
-msgstr "{count} 個の環境変数を追加しました"
-
-msgid "Added {key}"
-msgstr "{key} を追加しました"
 
 msgid "Added 1 file to {where}"
 msgstr "1件のファイルを{where}に追加しました"
@@ -1854,23 +1677,11 @@ msgstr "エージェント"
 msgid "Agent commands"
 msgstr "エージェントコマンド"
 
-msgid "Agent credentials changed"
-msgstr "エージェントの認証情報が変更されました"
-
-msgid "Agent finished"
-msgstr "エージェントが完了しました"
-
-msgid "Agent is working"
-msgstr "エージェントが作業中です"
-
 msgid "Agent not found"
 msgstr "エージェントが見つかりません"
 
 msgid "Agent position"
 msgstr "エージェントの位置"
-
-msgid "Agent run failed"
-msgstr "エージェントの実行に失敗しました"
 
 msgid "agent settings"
 msgstr "エージェント設定"
@@ -1885,14 +1696,8 @@ msgstr "エージェント"
 msgid "Agents cannot reach {0}'s tools"
 msgstr "エージェントは {0} のツールにアクセスできません"
 
-msgid "Agents in your cloud workspaces can then use <0>--host</0> to run commands on this host. The host must be reachable through the relay."
-msgstr "クラウドワークスペースのエージェントが <0>--host</0> を使って、このホストでコマンドを実行できるようになります。ホストにリレー経由で接続できる必要があります。"
-
 msgid "Agents that run on {providerLabel}, picked from the arrow next to {providerLabel} in the workspace bar. Choose where an agent runs on its own page."
 msgstr "{providerLabel} で動くエージェントです。ワークスペースバーの {providerLabel} の横の矢印から選びます。エージェントをどこで動かすかは、そのエージェントのページで選びます。"
-
-msgid "AI assistants"
-msgstr "AI アシスタント"
 
 #. placeholder {0}: cmd.aliases.map((alias) => `/${alias}`).join(", ")
 msgid "aliases: {0}"
@@ -1901,10 +1706,6 @@ msgstr "エイリアス: {0}"
 msgid "Alive"
 msgstr "稼働中"
 
-msgid "All"
-msgstr "すべて"
-
-msgctxt "log scope"
 msgid "All"
 msgstr "すべて"
 
@@ -2043,9 +1844,6 @@ msgstr "セッション中は許可"
 msgid "Allow microphone access to use dictation"
 msgstr "音声入力を使うにはマイクへのアクセスを許可してください"
 
-msgid "Allow my cloud workspaces to reach this host"
-msgstr "クラウドワークスペースからこのホストへのアクセスを許可"
-
 msgid "Allow remote access to this device via relay"
 msgstr "リレー経由でこのデバイスへのリモートアクセスを許可"
 
@@ -2109,12 +1907,6 @@ msgstr "常にオン"
 msgid "Always show images"
 msgstr "常に画像を表示"
 
-msgid "An agent here is still working. Try again to stop it and move."
-msgstr "ここではエージェントがまだ作業中です。もう一度試すと、停止して移動します。"
-
-msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
-msgstr "エージェントがクラウドワークスペースでこの環境をセットアップします（20 分以上かかります）。依存関係のインストールやセットアップ設定の作成を行い、必要なシークレットを尋ねます。いつでも中断したり、ワークスペースで引き継いで自分でセットアップを完了したりできます。"
-
 msgid "An agent, run by the providers you pick below"
 msgstr "下で選んだプロバイダーが実行するエージェント"
 
@@ -2154,9 +1946,6 @@ msgstr "毎年{date} {time}"
 msgid "Another {name} account"
 msgstr "別の {name} アカウント"
 
-msgid "Another AI assistant"
-msgstr "その他の AI アシスタント"
-
 msgid "another device"
 msgstr "別のデバイス"
 
@@ -2181,63 +1970,14 @@ msgstr "Anthropicがこのトークンを拒否しました。"
 msgid "any account"
 msgstr "すべてのアカウント"
 
-msgid "Any channel"
-msgstr "すべてのチャンネル"
-
-msgid "Any conclusion"
-msgstr "すべての結果"
-
-msgid "Any data source"
-msgstr "すべてのデータソース"
-
-msgid "Any issue event"
-msgstr "すべてのIssueイベント"
-
-msgid "any label"
-msgstr "すべてのラベル"
-
-msgid "Any label"
-msgstr "すべてのラベル"
-
-msgid "Any message"
-msgstr "すべてのメッセージ"
-
-msgid "Any name"
-msgstr "すべての名前"
-
-msgid "Any page"
-msgstr "すべてのページ"
-
-msgid "Any project"
-msgstr "すべてのプロジェクト"
-
-msgid "any recipient"
-msgstr "すべての宛先"
-
-msgid "Any review"
-msgstr "すべてのレビュー"
-
 msgid "Any reviewer"
 msgstr "すべてのレビュアー"
 
 msgid "any sender"
 msgstr "すべての送信者"
 
-msgid "Any status"
-msgstr "すべてのステータス"
-
-msgid "Any team"
-msgstr "すべてのチーム"
-
-msgid "Any thread event"
-msgstr "すべてのスレッドイベント"
-
 msgid "Anyone"
 msgstr "全員"
-
-#. placeholder {0}: share.organizationName
-msgid "Anyone in {0} who isn't listed here loses access, including anyone who has it open now."
-msgstr "ここに表示されていない{0}のメンバーは、現在開いている人も含めてアクセスできなくなります。"
 
 msgid "Anyone in {organizationName}"
 msgstr "{organizationName}の全員"
@@ -2250,12 +1990,6 @@ msgstr "リンクを知っている全員"
 
 msgid "Anyone with the link can view it, including people outside {organizationName} and people who aren't signed in."
 msgstr "リンクを知っている全員が閲覧できます。{organizationName}外のユーザーやサインインしていないユーザーも含まれます。"
-
-msgid "anything"
-msgstr "何でも"
-
-msgid "Anything running in a cloud workspace you created can then create workspaces, start agents, and run commands on this host, including an agent following instructions it found in a web page or a repository. Turn this on only if you need it."
-msgstr "あなたが作成したクラウドワークスペースで動くものはすべて、このホストでワークスペースの作成、エージェントの起動、コマンドの実行ができるようになります。Web ページやリポジトリで見つけた指示に従うエージェントも含まれます。必要な場合にのみオンにしてください。"
 
 msgid "Anywhere"
 msgstr "すべての場所"
@@ -2281,10 +2015,6 @@ msgstr "APIキー"
 msgid "API Keys"
 msgstr "APIキー"
 
-msgctxt "log scope"
-msgid "App"
-msgstr "アプリ"
-
 msgid "app {appVersion}"
 msgstr "アプリ {appVersion}"
 
@@ -2296,9 +2026,6 @@ msgstr "アプリの表示言語。自動ではシステムの言語に従いま
 
 msgid "App password"
 msgstr "アプリ パスワード"
-
-msgid "App path"
-msgstr "アプリのパス"
 
 msgid "Appearance"
 msgstr "外観"
@@ -2380,23 +2107,12 @@ msgstr "環境をアーカイブ"
 msgid "Archive this automation before you delete it."
 msgstr "削除する前に、このオートメーションをアーカイブしてください。"
 
-msgid "Archive workspace"
-msgstr "ワークスペースをアーカイブ"
-
 msgid "Archived"
 msgstr "アーカイブ済み"
-
-#. placeholder {0}: formatCompactRelativeTime(archivedAt, now)
-msgid "Archived · {0}"
-msgstr "アーカイブ済み · {0}"
 
 #. placeholder {0}: only.name
 msgid "Archived \"{0}\""
 msgstr "「{0}」をアーカイブしました"
-
-#. placeholder {0}: formatCompactRelativeTime(workspace.deletedAt, now)
-msgid "Archived {0}"
-msgstr "アーカイブ済み {0}"
 
 msgid "Archived shown"
 msgstr "アーカイブ済みを表示中"
@@ -2467,9 +2183,6 @@ msgstr "リスクのある操作のみ確認"
 msgid "Assign to…"
 msgstr "担当者を割り当て…"
 
-msgid "Assigned"
-msgstr "割り当て"
-
 msgid "Assigned to me"
 msgstr "自分に割り当て"
 
@@ -2487,9 +2200,6 @@ msgstr "ファイルを添付"
 
 msgid "Attach image"
 msgstr "画像を添付"
-
-msgid "Attach to chat"
-msgstr "チャットに添付"
 
 msgid "Attached"
 msgstr "接続中"
@@ -2637,10 +2347,6 @@ msgstr "離席中"
 msgid "Back"
 msgstr "戻る"
 
-msgctxt "Android back button"
-msgid "Back"
-msgstr "戻る"
-
 msgid "Back to automations"
 msgstr "オートメーションに戻る"
 
@@ -2682,9 +2388,6 @@ msgstr "このホストの新規ワークツリーワークスペースのベー
 
 msgid "Base directory for new worktrees on {selectedHostName}."
 msgstr "{selectedHostName}の新規ワークツリーのベースディレクトリ。"
-
-msgid "Base image · no checkpoint yet"
-msgstr "ベースイメージ · チェックポイントはまだありません"
 
 msgid "Base URL"
 msgstr "ベースURL"
@@ -2756,9 +2459,6 @@ msgstr "引用"
 msgid "Blue"
 msgstr "青"
 
-msgid "Blue/Yellow (Tritanopia)"
-msgstr "青/黄（3型2色覚）"
-
 msgid "Board"
 msgstr "ボード"
 
@@ -2767,16 +2467,6 @@ msgstr "ボード表示"
 
 msgid "Bold"
 msgstr "太字"
-
-msgid "Bold Text"
-msgstr "文字を太くする"
-
-msgid "Boot"
-msgstr "起動"
-
-#. placeholder {0}: selected.name
-msgid "Booting {0}…"
-msgstr "{0} を起動中…"
 
 msgid "Bought GB-hours left: {prepaid}"
 msgstr "購入済み GB 時間の残り: {prepaid}"
@@ -2987,9 +2677,6 @@ msgstr "編集をキャンセル"
 msgid "Cancel invite"
 msgstr "招待を取り消す"
 
-msgid "Cancel move"
-msgstr "移動をキャンセル"
-
 msgid "Cancel plan"
 msgstr "プランをキャンセル"
 
@@ -3067,14 +2754,8 @@ msgstr "担当者を変更"
 msgid "Change avatar"
 msgstr "アバターを変更"
 
-msgid "Change icon"
-msgstr "アイコンを変更"
-
 msgid "Change location"
 msgstr "場所を変更"
-
-msgid "Change machine size"
-msgstr "マシンサイズを変更"
 
 msgid "Change model"
 msgstr "モデルを変更"
@@ -3120,9 +2801,6 @@ msgstr "ステータスを変更（現在: {0}）"
 msgid "Change to {0}"
 msgstr "{0}に変更"
 
-msgid "Change to {pendingName}"
-msgstr "{pendingName} に変更"
-
 msgid "Change to Annual"
 msgstr "年払いに変更"
 
@@ -3138,9 +2816,6 @@ msgstr "プライバシー関連の設定の変更"
 msgid "Changes"
 msgstr "変更"
 
-msgid "Changes load when the workspace wakes up"
-msgstr "ワークスペースが起動すると変更が読み込まれます"
-
 msgid "Changes open target"
 msgstr "変更ビューの開き先"
 
@@ -3150,17 +2825,11 @@ msgstr "変更リクエスト"
 msgid "Changes saved"
 msgstr "変更を保存しました"
 
-msgid "Changing to {label}…"
-msgstr "{label} に変更中…"
-
 msgid "Changing..."
 msgstr "変更中..."
 
 msgid "Channel"
 msgstr "チャンネル"
-
-msgid "Channel created"
-msgstr "チャンネル作成"
 
 msgid "Channel details"
 msgstr "チャンネルの詳細"
@@ -3280,18 +2949,8 @@ msgstr "チェックリスト"
 msgid "Checkout: {label}"
 msgstr "チェックアウト: {label}"
 
-#. placeholder {0}: formatRelativeTime(new Date(row.updatedAt), now)
-msgid "Checkpoint saved {0}"
-msgstr "チェックポイント保存 {0}"
-
-msgid "Checkpoint saved to {name}"
-msgstr "{name} にチェックポイントを保存しました"
-
 msgid "Checks"
 msgstr "チェック"
-
-msgid "Checks completed"
-msgstr "チェック完了"
 
 msgid "Checks failed"
 msgstr "チェックが失敗しました"
@@ -3307,9 +2966,6 @@ msgstr "チェックを取得できません"
 
 msgid "Choose a {pluginLabel} account"
 msgstr "{pluginLabel} アカウントを選択"
-
-msgid "Choose a device"
-msgstr "デバイスを選択"
 
 msgid "Choose a folder"
 msgstr "フォルダを選択"
@@ -3344,17 +3000,11 @@ msgstr "トップバーから変更ビューをどのように開くかを選択
 msgid "Choose MCP servers for this message"
 msgstr "このメッセージで使うMCPサーバーを選択"
 
-msgid "Choose one"
-msgstr "選択してください"
-
 msgid "Choose photo"
 msgstr "写真を選択"
 
 msgid "Choose the model"
 msgstr "モデルを選択"
-
-msgid "Choose the primary repository"
-msgstr "メインのリポジトリを選択"
 
 msgid "Choose what to clear from the in-app browser."
 msgstr "アプリ内ブラウザから消去する項目を選択してください。"
@@ -3389,15 +3039,8 @@ msgstr "消去中…"
 msgid "Clear"
 msgstr "クリア"
 
-msgctxt "Liquid Glass style"
-msgid "Clear"
-msgstr "クリア"
-
 msgid "Clear all"
 msgstr "すべてクリア"
-
-msgid "Clear answer"
-msgstr "回答をクリア"
 
 msgid "Clear browsing data"
 msgstr "閲覧データを消去"
@@ -3470,9 +3113,6 @@ msgstr "クリック"
 
 msgid "Click the “↑ update” pill to see the pre-update confirm"
 msgstr "「↑ update」ボタンをクリックすると更新前の確認が表示されます"
-
-msgid "Click to copy"
-msgstr "クリックしてコピー"
 
 msgid "Click to copy the session ID (resume with `claude --resume <id>`)."
 msgstr "クリックでセッションIDをコピーします(`claude --resume <id>`で再開)。"
@@ -3567,9 +3207,6 @@ msgstr "ファイルを閉じる"
 msgid "Close find bar"
 msgstr "検索バーを閉じる"
 
-msgid "Close logs"
-msgstr "ログを閉じる"
-
 msgid "Close or delete the current workspace"
 msgstr "現在のワークスペースを閉じるか削除する"
 
@@ -3659,18 +3296,8 @@ msgstr "このタブを閉じると実行中のプロセスが終了します。
 msgid "Closing this terminal will end the running process."
 msgstr "このターミナルを閉じると実行中のプロセスが終了します。"
 
-msgctxt "port location"
-msgid "cloud"
-msgstr "クラウド"
-
 msgid "Cloud"
 msgstr "クラウド"
-
-msgid "Cloud environment setup"
-msgstr "クラウド環境のセットアップ"
-
-msgid "Cloud environments check out your repositories from GitHub. Connect these first; you only do this once."
-msgstr "クラウド環境は GitHub からリポジトリをチェックアウトします。まずこれらを接続してください。一度だけで済みます。"
 
 msgid "Cloud GB-hours per seat each month"
 msgstr "1席あたりの毎月のクラウド GB 時間"
@@ -3678,39 +3305,12 @@ msgstr "1席あたりの毎月のクラウド GB 時間"
 msgid "Cloud usage"
 msgstr "クラウド使用量"
 
-msgid "Cloud workspace"
-msgstr "クラウドワークスペース"
-
-msgid "Cloud workspace: asleep"
-msgstr "クラウドワークスペース：スリープ中"
-
-msgid "Cloud workspace: connecting"
-msgstr "クラウドワークスペース：接続中"
-
-msgid "Cloud workspace: out of memory"
-msgstr "クラウドワークスペース: メモリ不足"
-
-msgid "Cloud workspace: under heavy load"
-msgstr "クラウドワークスペース: 高負荷"
-
-msgid "Cloud workspaces"
-msgstr "クラウドワークスペース"
-
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
 msgstr "{account} ではクラウドワークスペースが有効になっていません。Team と Ultra プランで利用できます。設定の請求からアップグレードしてください。"
 
-msgid "Cloud workspaces commit, push and open pull requests as you"
-msgstr "クラウドワークスペースがあなたとしてコミット、プッシュし、プルリクエストを作成します"
-
-msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
-msgstr "クラウドワークスペースはこの変数を無視します。エージェントは代わりに「設定 › エージェント」でサインインします。"
-
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "クラウドワークスペースには Team または Ultra プランが必要です。起動するには設定の請求からアップグレードしてください。"
-
-msgid "Cloud workspaces open on it, and its Organon config runs setup. The others are checked out beside it."
-msgstr "クラウドワークスペースはこのリポジトリで開き、その Organon 設定がセットアップを実行します。ほかのリポジトリは横にチェックアウトされます。"
 
 msgid "Cloud workspaces will stop running {agentLabel} with it."
 msgstr "クラウドワークスペースはこれを使って{agentLabel}を実行しなくなります。"
@@ -3761,9 +3361,6 @@ msgstr "収集中…"
 msgid "Color"
 msgstr "色"
 
-msgid "Color Filter"
-msgstr "カラーフィルタ"
-
 msgid "Combine all commits"
 msgstr "すべてのコミットを1つに統合"
 
@@ -3791,29 +3388,17 @@ msgstr "コマンド"
 msgid "Commands only"
 msgstr "コマンドのみ"
 
-msgid "Commands run for workspace setup, teardown, and the Run button."
-msgstr "ワークスペースのセットアップ、ティアダウン、実行ボタンで実行されるコマンド。"
-
 msgid "Comment"
 msgstr "コメント"
 
 msgid "Comment actions"
 msgstr "コメントの操作"
 
-msgid "Comment added"
-msgstr "コメント追加"
-
-msgid "Comment mentions user"
-msgstr "コメントでユーザーをメンション"
-
 msgid "Comment not found"
 msgstr "コメントが見つかりません"
 
 msgid "Comment on this page"
 msgstr "このページにコメント"
-
-msgid "Commented"
-msgstr "コメント"
 
 msgid "Commenting as your GitHub account"
 msgstr "GitHubアカウントでコメントします"
@@ -3868,9 +3453,6 @@ msgstr "config.json は JSON オブジェクトである必要があります"
 msgid "Configure"
 msgstr "設定"
 
-msgid "Configure access"
-msgstr "アクセスを設定"
-
 msgid "Configure agents…"
 msgstr "エージェントを設定…"
 
@@ -3879,9 +3461,6 @@ msgstr "このターミナルスクリプトのコマンド、利用範囲、起
 
 msgid "Configure general app preferences"
 msgstr "アプリの全般設定"
-
-msgid "Configure GitHub App…"
-msgstr "GitHub App を設定…"
 
 msgid "Configure terminal behavior and reusable terminal scripts"
 msgstr "ターミナルの動作と再利用可能なターミナルスクリプトを設定"
@@ -3942,9 +3521,6 @@ msgstr "自分としてプルリクエストを操作するには、設定で Gi
 msgid "Connect GitHub to see review comments as yourself."
 msgstr "自分としてレビューコメントを表示するには、GitHub を接続してください。"
 
-msgid "Connect GitHub…"
-msgstr "GitHub を接続…"
-
 msgid "Connect Linear"
 msgstr "Linearを接続"
 
@@ -3982,9 +3558,6 @@ msgstr "接続済みアカウント"
 msgid "Connected to {connectedOrgName}"
 msgstr "{connectedOrgName}に接続済み"
 
-msgid "Connected to GitHub as {accountLogin}"
-msgstr "{accountLogin} として GitHub に接続済み"
-
 msgid "Connected via subscription"
 msgstr "サブスクリプションで接続済み"
 
@@ -4002,9 +3575,6 @@ msgstr "このサーバーでは GitHub の接続が設定されていません"
 
 msgid "Connecting lets your agents read and act in {name} on your behalf. Review what you are granting before you continue."
 msgstr "接続すると、エージェントがあなたに代わって {name} で読み取りと操作を行えるようになります。続行する前に許可する内容を確認してください。"
-
-msgid "Connecting to {deviceName}…"
-msgstr "{deviceName} に接続中…"
 
 msgid "Connecting to the desktop…"
 msgstr "デスクトップに接続しています…"
@@ -4054,9 +3624,6 @@ msgstr "コンテナ {name} が停止しました (終了コード {detail})"
 
 msgid "Containers"
 msgstr "コンテナ"
-
-msgid "Contains this text..."
-msgstr "このテキストを含む..."
 
 msgid "Context per step"
 msgstr "ステップあたりのコンテキスト"
@@ -4237,9 +3804,6 @@ msgstr "localhost:{0}をコピー"
 msgid "Copy log"
 msgstr "ログをコピー"
 
-msgid "Copy logs"
-msgstr "ログをコピー"
-
 msgid "Copy Markdown"
 msgstr "Markdownをコピー"
 
@@ -4303,9 +3867,6 @@ msgstr "別のブラウザから閲覧履歴とログイン情報をOrganonに�
 msgid "Copy your key now. You won't be able to see it again."
 msgstr "キーを今すぐコピーしてください。後で再表示することはできません。"
 
-msgid "Copying the conversation"
-msgstr "会話をコピーしています"
-
 msgid "Cost"
 msgstr "コスト"
 
@@ -4344,12 +3905,6 @@ msgstr "{plugin} に接続できませんでした。もう一度お試しくだ
 
 msgid "Could not copy the link"
 msgstr "リンクをコピーできませんでした"
-
-msgid "Could not create cloud workspace"
-msgstr "クラウドワークスペースを作成できませんでした"
-
-msgid "Could not create environment"
-msgstr "環境を作成できませんでした"
 
 msgid "Could not create project"
 msgstr "プロジェクトを作成できませんでした"
@@ -4393,12 +3948,6 @@ msgstr "ディレクトリを一覧表示できませんでした"
 msgid "Could not load"
 msgstr "読み込めませんでした"
 
-msgid "Could not load environments"
-msgstr "環境を読み込めませんでした"
-
-msgid "Could not load environments."
-msgstr "環境を読み込めませんでした。"
-
 msgid "Could not load image"
 msgstr "画像を読み込めませんでした"
 
@@ -4428,12 +3977,6 @@ msgstr "プロジェクトフォルダーを開けませんでした: {reason}"
 #. placeholder {2}: params?.remote
 msgid "Could not reach {0} to look for branch \"{1}\". Check your connection and access to {2}, then try again."
 msgstr "ブランチ「{1}」を探すために {0} に接続できませんでした。接続と {2} へのアクセス権を確認してから、もう一度お試しください。"
-
-msgid "Could not reach {deviceName}."
-msgstr "{deviceName} に接続できませんでした。"
-
-msgid "Could not reach a mobile simulator."
-msgstr "モバイルシミュレーターに接続できませんでした。"
 
 msgid "Could not reach the desktop."
 msgstr "デスクトップに接続できませんでした。"
@@ -4553,14 +4096,8 @@ msgstr "チャンネルに追加できませんでした"
 msgid "Couldn't add this repo"
 msgstr "このリポジトリを追加できませんでした"
 
-msgid "Couldn't ask the workspace for a description"
-msgstr "ワークスペースに説明を依頼できませんでした"
-
 msgid "Couldn't attach files"
 msgstr "ファイルを添付できませんでした"
-
-msgid "Couldn't attach the screenshot"
-msgstr "スクリーンショットを添付できませんでした"
 
 msgid "Couldn't branch into a new worktree"
 msgstr "新しい worktree へ分岐できませんでした"
@@ -4568,18 +4105,8 @@ msgstr "新しい worktree へ分岐できませんでした"
 msgid "Couldn't branch the conversation"
 msgstr "会話を分岐できませんでした"
 
-msgid "Couldn't cancel the move"
-msgstr "移動をキャンセルできませんでした"
-
-#. placeholder {0}: errorMessage(error)
-msgid "Couldn't change the machine size: {0}"
-msgstr "マシンサイズを変更できませんでした: {0}"
-
 msgid "Couldn't change the routine"
 msgstr "ルーティンを変更できませんでした"
-
-msgid "Couldn't check the move"
-msgstr "移動を確認できませんでした"
 
 msgid "Couldn't check what removing this member affects"
 msgstr "このメンバーの削除による影響を確認できませんでした"
@@ -4605,9 +4132,6 @@ msgstr "パスをコピーできませんでした"
 msgid "Couldn't copy the image"
 msgstr "画像をコピーできませんでした"
 
-msgid "Couldn't copy the screenshot"
-msgstr "スクリーンショットをコピーできませんでした"
-
 msgid "Couldn't create stack"
 msgstr "スタックを作成できませんでした"
 
@@ -4629,17 +4153,8 @@ msgstr "未ステージの変更を破棄できませんでした"
 msgid "Couldn't edit the message"
 msgstr "メッセージを編集できませんでした"
 
-msgid "Couldn't end the move"
-msgstr "移動を終了できませんでした"
-
-msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
-msgstr "このチャットの移動の状況がわかりません。移動していない場合は、元のワークスペースにあります。"
-
 msgid "Couldn’t finish deleting workspaces"
 msgstr "ワークスペースの削除を完了できませんでした"
-
-msgid "Couldn't forward port {portNumber}"
-msgstr "ポート {portNumber} を転送できませんでした"
 
 msgid "Couldn't hand this to an agent"
 msgstr "エージェントに引き渡せませんでした"
@@ -4670,9 +4185,6 @@ msgstr "コントリビューターを読み込めませんでした。ユーザ
 msgid "Couldn't load earlier messages. Retry"
 msgstr "以前のメッセージを読み込めませんでした。再試行"
 
-msgid "Couldn’t load environments. Try again"
-msgstr "環境を読み込めませんでした。再試行"
-
 msgid "Couldn't load its activity"
 msgstr "アクティビティを読み込めませんでした"
 
@@ -4700,9 +4212,6 @@ msgstr "プルリクエストをマージできませんでした"
 msgid "Couldn't merge stack"
 msgstr "スタックをマージできませんでした"
 
-msgid "Couldn't move {name}"
-msgstr "{name} を移動できませんでした"
-
 msgid "Couldn't move the subagent to the background"
 msgstr "サブエージェントをバックグラウンドに移動できませんでした"
 
@@ -4711,9 +4220,6 @@ msgstr "「{name}」に自動で名前を付けられませんでした"
 
 msgid "Couldn't open in Chat Interface"
 msgstr "チャット画面で開けませんでした"
-
-msgid "Couldn't open the screenshot"
-msgstr "スクリーンショットを開けませんでした"
 
 msgid "Couldn't open your browser. Try again."
 msgstr "ブラウザを開けませんでした。もう一度お試しください。"
@@ -4738,9 +4244,6 @@ msgstr "{0}のクラウドに接続できませんでした: {1}"
 msgid "Couldn't reach the model provider"
 msgstr "モデルのプロバイダーに接続できませんでした"
 
-msgid "Couldn't reach this cloud workspace. It may still be waking up. Try again."
-msgstr "このクラウドワークスペースに接続できませんでした。まだ起動中の可能性があります。もう一度お試しください。"
-
 msgid "Couldn't read this terminal's context."
 msgstr "このターミナルのコンテキストを読み取れませんでした。"
 
@@ -4758,10 +4261,6 @@ msgstr "ターミナルを再起動できませんでした"
 
 msgid "Couldn't restart the host service"
 msgstr "ホストサービスを再起動できませんでした"
-
-#. placeholder {0}: errorMessage(error)
-msgid "Couldn't restart the workspace: {0}"
-msgstr "ワークスペースを再起動できませんでした: {0}"
 
 msgid "Couldn't restore \"{projectName}\""
 msgstr "「{projectName}」を復元できませんでした"
@@ -4795,9 +4294,6 @@ msgstr "保存できませんでした。編集するかフォーカスを外し
 
 msgid "Couldn't save. Retrying…"
 msgstr "保存できませんでした。再試行中…"
-
-msgid "Couldn't search your chats"
-msgstr "チャットを検索できませんでした"
 
 msgid "Couldn't send comment"
 msgstr "コメントを送信できませんでした"
@@ -4838,14 +4334,8 @@ msgstr "新しいチャットを開始できませんでした。"
 msgid "Couldn't start agent session"
 msgstr "エージェントセッションを開始できませんでした"
 
-msgid "Couldn't start cloud workspace"
-msgstr "クラウドワークスペースを開始できませんでした"
-
 msgid "Couldn't start design mode on this page"
 msgstr "このページでデザインモードを開始できませんでした"
-
-msgid "Couldn't stop forwarding port {portNumber}"
-msgstr "ポート {portNumber} の転送を停止できませんでした"
 
 msgid "Couldn't stop the background task"
 msgstr "バックグラウンドタスクを停止できませんでした"
@@ -4855,12 +4345,6 @@ msgstr "チャットを停止できませんでした"
 
 msgid "Couldn't switch to #{number}"
 msgstr "#{number} に切り替えられませんでした"
-
-msgid "Couldn't take a screenshot"
-msgstr "スクリーンショットを撮れませんでした"
-
-msgid "Couldn't try the move again"
-msgstr "移動を再試行できませんでした"
 
 msgid "Couldn't undo the file changes."
 msgstr "ファイルの変更を取り消せませんでした。"
@@ -4898,16 +4382,8 @@ msgstr "エージェントのファイル編集から集計しています。シ
 msgid "CPU"
 msgstr "CPU"
 
-#. placeholder {0}: formatNumber(resources.vcpus)
-msgid "CPU · {0} vCPU"
-msgstr "CPU · {0} vCPU"
-
 msgid "CPU cores"
 msgstr "CPUコア数"
-
-msgctxt "machine pressure"
-msgid "CPU-bound"
-msgstr "CPU 不足"
 
 msgid "CPU: {cpu} in use"
 msgstr "CPU: {cpu} 使用中"
@@ -4920,9 +4396,6 @@ msgstr "「{newLabel}」を作成"
 
 msgid "Create a channel"
 msgstr "チャンネルを作成"
-
-msgid "Create a cloud environment"
-msgstr "クラウド環境を作成"
 
 msgid "Create a Dev"
 msgstr "Devを作成"
@@ -4951,9 +4424,6 @@ msgstr "エージェントを作成"
 msgid "Create an automation from this prompt"
 msgstr "このプロンプトからオートメーションを作成"
 
-msgid "Create environment"
-msgstr "環境を作成"
-
 msgid "Create failed: {message}"
 msgstr "作成に失敗しました: {message}"
 
@@ -4971,9 +4441,6 @@ msgstr "新しいグループを作成"
 
 msgid "Create new project"
 msgstr "新規プロジェクトを作成"
-
-msgid "Create one to start a cloud workspace from it."
-msgstr "クラウドワークスペースを開始するには、環境を作成してください。"
 
 msgid "Create Organization"
 msgstr "組織を作成"
@@ -5031,11 +4498,6 @@ msgctxt "file change"
 msgid "Created"
 msgstr "作成済み"
 
-msgctxt "github release action"
-msgid "Created"
-msgstr "作成"
-
-#. placeholder {0}: formatRelativeTime(new Date(row.createdAt), now)
 #. placeholder {0}: issue.identifier
 #. placeholder {0}: result.task.slug
 msgid "Created {0}"
@@ -5045,9 +4507,6 @@ msgstr "{0}を作成しました"
 #. placeholder {1}: formatDate(key.lastRequest)
 msgid "Created {0} · Last used {1}"
 msgstr "作成 {0} · 最終使用 {1}"
-
-msgid "Created {ago}"
-msgstr "{ago}に作成"
 
 msgid "Created {created}"
 msgstr "{created} に作成"
@@ -5208,9 +4667,6 @@ msgstr "カスタマイズ済み"
 msgid "Cyan"
 msgstr "シアン"
 
-msgid "Cycle ended"
-msgstr "サイクル終了"
-
 msgid "Daemon restarted"
 msgstr "デーモンを再起動しました"
 
@@ -5261,9 +4717,6 @@ msgstr "無効化済み"
 
 msgid "Dead"
 msgstr "停止"
-
-msgid "Debug"
-msgstr "デバッグ"
 
 msgid "default"
 msgstr "デフォルト"
@@ -5316,7 +4769,6 @@ msgstr "「{title}」を削除しますか?"
 
 #. placeholder {0}: organization.name
 #. placeholder {0}: routine.title
-#. placeholder {0}: secret.key
 msgid "Delete {0}?"
 msgstr "{0}を削除しますか?"
 
@@ -5432,10 +4884,6 @@ msgstr "削除済み"
 msgctxt "file change"
 msgid "Deleted"
 msgstr "削除済み"
-
-msgctxt "github release action"
-msgid "Deleted"
-msgstr "削除"
 
 #. placeholder {0}: only.name
 msgid "Deleted \"{0}\""
@@ -5556,9 +5004,6 @@ msgstr "デスクトップアプリ"
 msgid "Detached"
 msgstr "切断中"
 
-msgid "Details"
-msgstr "詳細"
-
 msgid "Details are not available here, but the link still opens."
 msgstr "ここでは詳細を表示できませんが、リンクは開けます。"
 
@@ -5618,9 +5063,6 @@ msgstr "差分"
 
 msgid "diff in new tab"
 msgstr "新しいタブで差分"
-
-msgid "Diff opens when the workspace wakes up"
-msgstr "ワークスペースが起動すると差分が開きます"
 
 msgid "Direct chats and groups"
 msgstr "個別チャットとグループ"
@@ -5686,9 +5128,6 @@ msgstr "編集を破棄"
 msgid "Discard recording"
 msgstr "録音を破棄"
 
-msgid "Discard unsaved changes?"
-msgstr "保存していない変更を破棄しますか？"
-
 msgid "Disconnect"
 msgstr "切断"
 
@@ -5734,9 +5173,6 @@ msgstr "エラーを閉じる"
 msgid "Dismiss resume prompt"
 msgstr "再開プロンプトを閉じる"
 
-msgid "Dismiss suggestion"
-msgstr "提案を却下"
-
 msgid "Dismiss suggestions"
 msgstr "提案を閉じる"
 
@@ -5754,9 +5190,6 @@ msgstr "通知の表示"
 
 msgid "Display options"
 msgstr "表示オプション"
-
-msgid "Display Size"
-msgstr "表示サイズ"
 
 msgid "Displays the mobile sidebar."
 msgstr "モバイルのサイドバーを表示します。"
@@ -5821,9 +5254,6 @@ msgstr "ダウンロードに失敗しました"
 msgid "Download image"
 msgstr "画像をダウンロード"
 
-msgid "Download logs"
-msgstr "ログをダウンロード"
-
 msgid "Download Manually"
 msgstr "手動でダウンロード"
 
@@ -5849,9 +5279,6 @@ msgctxt "pull request state"
 msgid "Draft"
 msgstr "ドラフト"
 
-msgid "Draft opened"
-msgstr "ドラフト作成"
-
 msgid "Drag a service to change its place in the list. Each service can have up to {maxAccounts} accounts."
 msgstr "サービスをドラッグすると、リスト内の順番を変更できます。各サービスには最大 {maxAccounts} 個のアカウントを追加できます。"
 
@@ -5869,9 +5296,6 @@ msgstr "{label}にドロップ"
 
 msgid "Drop to attach"
 msgstr "ドロップして添付"
-
-msgid "Drop to import"
-msgstr "ドロップしてインポート"
 
 msgid "Drop to pin"
 msgstr "ドロップしてピン留め"
@@ -5939,9 +5363,6 @@ msgstr "「{name}」×{tier} を獲得"
 msgid "Edit"
 msgstr "編集"
 
-msgid "Edit {selectedName}"
-msgstr "{selectedName} を編集"
-
 msgid "Edit address"
 msgstr "アドレスを編集"
 
@@ -5956,9 +5377,6 @@ msgstr "説明を編集"
 
 msgid "Edit Description"
 msgstr "説明を編集"
-
-msgid "Edit Environment Variable"
-msgstr "環境変数を編集"
 
 msgid "Edit files without asking; ask before commands"
 msgstr "ファイルは確認なしで編集し、コマンドは事前に確認"
@@ -5990,10 +5408,6 @@ msgstr "編集"
 msgctxt "file change"
 msgid "Edited"
 msgstr "編集済み"
-
-msgctxt "github release action"
-msgid "Edited"
-msgstr "編集"
 
 msgctxt "shell intent"
 msgid "Edited"
@@ -6061,9 +5475,6 @@ msgstr "メール非表示"
 msgid "Email over IMAP and SMTP. Gmail and Yahoo need an app password; email on your own domain uses its usual password."
 msgstr "IMAP と SMTP でメールを使います。Gmail と Yahoo にはアプリ パスワードが必要で、独自ドメインのメールは通常のパスワードを使います。"
 
-msgid "Email received in Gmail"
-msgstr "Gmailでメール受信"
-
 msgid "Email Support"
 msgstr "メールサポート"
 
@@ -6075,9 +5486,6 @@ msgstr "空のコマンド"
 
 msgid "Empty project"
 msgstr "空のプロジェクト"
-
-msgid "Emulator"
-msgstr "エミュレータ"
 
 msgid "Enable remote access"
 msgstr "リモートアクセスを有効にする"
@@ -6124,9 +5532,6 @@ msgstr "{minHours} から {maxHours} GB 時間までの整数を入力してく�
 msgid "Enter an IP address or a domain name."
 msgstr "IP アドレスまたはドメイン名を入力してください。"
 
-msgid "Enter new value"
-msgstr "新しい値を入力"
-
 msgid "Enter password"
 msgstr "パスワードを入力"
 
@@ -6151,21 +5556,6 @@ msgstr "URLを入力..."
 msgid "Enterprise"
 msgstr "エンタープライズ"
 
-msgid "environment"
-msgstr "環境"
-
-msgid "Environment"
-msgstr "環境"
-
-msgid "Environment archived"
-msgstr "環境をアーカイブしました"
-
-msgid "Environment not found"
-msgstr "環境が見つかりません"
-
-msgid "Environments"
-msgstr "環境"
-
 msgid "Equalize Pane Splits"
 msgstr "ペインの分割を均等化"
 
@@ -6180,9 +5570,6 @@ msgstr "escで終了"
 
 msgid "Event"
 msgstr "イベント"
-
-msgid "Event log"
-msgstr "イベントログ"
 
 msgid "Event triggered"
 msgstr "イベントトリガー"
@@ -6238,14 +5625,8 @@ msgstr "この組織にアクセスできる全員。"
 msgid "Everything carries over."
 msgstr "すべてそのまま引き継がれます。"
 
-msgid "Everything moved."
-msgstr "すべて移動しました。"
-
 msgid "Everything you've published is deleted, not hidden. You can rejoin later and it will rebuild from the transcripts still on this machine."
 msgstr "公開したものはすべて削除され、非表示になるわけではありません。後で再参加すれば、このマシンに残っているトランスクリプトから再構築されます。"
-
-msgid "Executable"
-msgstr "実行ファイル"
 
 msgid "Existing repo path"
 msgstr "既存リポジトリのパス"
@@ -6268,9 +5649,6 @@ msgstr "デザインモードを終了 (esc)"
 
 msgid "Exit device toolbar"
 msgstr "デバイスツールバーを終了"
-
-msgid "Exit full screen"
-msgstr "フルスクリーンを終了"
 
 msgid "Exited"
 msgstr "終了済み"
@@ -6477,9 +5855,6 @@ msgstr "アカウントの削除に失敗しました"
 msgid "Failed to delete automation"
 msgstr "オートメーションを削除できませんでした"
 
-msgid "Failed to delete environment variable"
-msgstr "環境変数を削除できませんでした"
-
 msgid "Failed to delete host"
 msgstr "ホストを削除できませんでした"
 
@@ -6562,9 +5937,6 @@ msgstr "開けませんでした: {0}"
 
 msgid "Failed to post reply"
 msgstr "返信の投稿に失敗しました"
-
-msgid "Failed to read file."
-msgstr "ファイルを読み込めませんでした。"
 
 msgid "Failed to read the agent file"
 msgstr "エージェントファイルを読み込めませんでした"
@@ -6659,9 +6031,6 @@ msgstr "ワークスペースコマンドの実行に失敗しました"
 msgid "Failed to save"
 msgstr "保存に失敗しました"
 
-msgid "Failed to save environment variables"
-msgstr "環境変数を保存できませんでした"
-
 msgid "Failed to save prompt"
 msgstr "プロンプトの保存に失敗しました"
 
@@ -6707,9 +6076,6 @@ msgstr "アバターの更新に失敗しました"
 msgid "Failed to update branch prefix"
 msgstr "ブランチプレフィックスの更新に失敗しました"
 
-msgid "Failed to update environment variable"
-msgstr "環境変数を更新できませんでした"
-
 msgid "Failed to update hooks"
 msgstr "フックの更新に失敗しました"
 
@@ -6749,17 +6115,11 @@ msgstr "タスクの管理先を更新できませんでした"
 msgid "Failed to update URL"
 msgstr "URLの更新に失敗しました"
 
-msgid "Failed to update workspace"
-msgstr "ワークスペースを更新できませんでした"
-
 msgid "Failed to upload avatar"
 msgstr "アバターのアップロードに失敗しました"
 
 msgid "Failed to upload logo"
 msgstr "ロゴのアップロードに失敗しました"
-
-msgid "Failure"
-msgstr "失敗"
 
 msgid "Fast"
 msgstr "高速"
@@ -6769,9 +6129,6 @@ msgstr "高速モード: オフ"
 
 msgid "Fast mode on"
 msgstr "高速モード: オン"
-
-msgid "Fault"
-msgstr "フォールト"
 
 msgid "Favorites"
 msgstr "お気に入り"
@@ -6806,12 +6163,6 @@ msgstr "ファイルは存在しません"
 msgid "File not found"
 msgstr "ファイルが見つかりません"
 
-msgid "File opens when the workspace wakes up"
-msgstr "ワークスペースが起動するとファイルが開きます"
-
-msgid "File too large. Maximum size is 256 KB."
-msgstr "ファイルが大きすぎます。最大 256 KB です。"
-
 msgid "File was deleted on disk."
 msgstr "ファイルはディスク上で削除されました。"
 
@@ -6826,9 +6177,6 @@ msgstr "ファイルとエディター"
 
 msgid "Files changed"
 msgstr "変更されたファイル"
-
-msgid "Files load when the workspace wakes up"
-msgstr "ワークスペースが起動するとファイルが読み込まれます"
 
 msgid "Filter"
 msgstr "フィルター"
@@ -6859,9 +6207,6 @@ msgstr "ホストを絞り込み"
 
 msgid "Filter hosts..."
 msgstr "ホストを絞り込み..."
-
-msgid "Filter logs"
-msgstr "ログを絞り込む"
 
 msgid "Filter or name a group"
 msgstr "グループを絞り込むか名前を入力"
@@ -6943,9 +6288,6 @@ msgstr "完了"
 
 msgid "Finished · unread"
 msgstr "完了 · 未読"
-
-msgid "Finishing the move…"
-msgstr "移動を完了しています…"
 
 msgid "First time? Turn on device code sign-in in <0>ChatGPT settings</0>."
 msgstr "初めてですか？<0>ChatGPTの設定</0>でデバイスコードによるサインインを有効にしてください。"
@@ -7112,10 +6454,6 @@ msgstr "CLI にフォーク"
 msgid "Forward"
 msgstr "進む"
 
-msgctxt "port forwarding"
-msgid "Forward"
-msgstr "転送"
-
 msgid "Forwarded email, added below your message"
 msgstr "転送するメール（本文の下に追加されます）"
 
@@ -7145,9 +6483,6 @@ msgstr "{parentName} から"
 
 msgid "From a template"
 msgstr "テンプレートから"
-
-msgid "From GitHub"
-msgstr "GitHub から"
 
 msgid "from main agent"
 msgstr "メインエージェントから"
@@ -7182,9 +6517,6 @@ msgstr "フルアクセスではほとんどの承認が省略されますが、
 msgid "Full Disk Access"
 msgstr "フルディスクアクセス"
 
-msgid "Full screen"
-msgstr "フルスクリーン"
-
 msgid "GB-hours"
 msgstr "GB 時間"
 
@@ -7203,9 +6535,6 @@ msgstr "全般"
 msgid "General access"
 msgstr "一般的なアクセス"
 
-msgid "Generate"
-msgstr "生成"
-
 msgid "Generate a key to use with MCP servers."
 msgstr "MCPサーバーで使用するキーを生成します。"
 
@@ -7223,9 +6552,6 @@ msgstr "生成された画像"
 
 msgid "Generating..."
 msgstr "生成中..."
-
-msgid "Generating…"
-msgstr "生成中…"
 
 msgid "Get an API key"
 msgstr "APIキーを取得"
@@ -7256,9 +6582,6 @@ msgstr "Proを最大限に活用する"
 
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName}への招待が届きます"
-
-msgid "Getting the device ready"
-msgstr "デバイスを準備しています"
 
 msgid "Getting Work Done"
 msgstr "仕事に役立つ"
@@ -7329,9 +6652,6 @@ msgstr "GitHub に接続できません"
 msgid "GitHub username"
 msgstr "GitHubのユーザー名"
 
-msgid "GitHub username..."
-msgstr "GitHubユーザー名..."
-
 msgid "GitHub username…"
 msgstr "GitHubユーザー名…"
 
@@ -7374,12 +6694,6 @@ msgstr "次のページへ"
 msgid "Go to previous page"
 msgstr "前のページへ"
 
-msgid "Go to workspace"
-msgstr "ワークスペースへ移動"
-
-msgid "Google or another search engine"
-msgstr "Google などの検索エンジン"
-
 msgid "Got it"
 msgstr "了解"
 
@@ -7389,20 +6703,11 @@ msgstr "Organonに必要なOS権限を許可します。"
 msgid "Granted"
 msgstr "許可済み"
 
-msgid "Grayscale"
-msgstr "グレイスケール"
-
 msgid "Green"
 msgstr "緑"
 
-msgid "Green/Red (Deuteranopia)"
-msgstr "緑/赤（2型2色覚）"
-
 msgid "Group actions"
 msgstr "グループの操作"
-
-msgid "Group by"
-msgstr "グループ化"
 
 msgid "Group new branches under a folder."
 msgstr "新しいブランチをフォルダにまとめます。"
@@ -7427,9 +6732,6 @@ msgstr "ハンドル"
 
 msgid "Hard reload"
 msgstr "ハードリロード"
-
-msgid "Hardware Keyboard"
-msgstr "ハードウェアキーボード"
 
 msgid "Has access"
 msgstr "アクセス権あり"
@@ -7564,10 +6866,6 @@ msgstr "現在この Mac をスリープさせないようにしています。"
 msgid "Home"
 msgstr "ホーム"
 
-msgctxt "device home button"
-msgid "Home"
-msgstr "ホーム"
-
 msgctxt "directory"
 msgid "Home"
 msgstr "ホーム"
@@ -7653,9 +6951,6 @@ msgstr "クラウドワークスペースでの {label} の認証方法。"
 
 msgid "How branches and workspace names are created for this project."
 msgstr "このプロジェクトのブランチ名とワークスペース名の作成方法。"
-
-msgid "How did you hear about Organon?"
-msgstr "Organon をどこで知りましたか？"
 
 msgid "How do you want to work?"
 msgstr "どのように作業しますか？"
@@ -7752,9 +7047,6 @@ msgstr "インターネット上の画像は非表示です。送信者にメー
 msgid "Import"
 msgstr "インポート"
 
-msgid "Import .env"
-msgstr ".env をインポート"
-
 msgid "import a folder"
 msgstr "フォルダをインポートする"
 
@@ -7797,9 +7089,6 @@ msgstr "インポートに失敗しました: {message}"
 #. placeholder {0}: offer.toolNames
 msgid "Import from {0}"
 msgstr "{0}からインポート"
-
-msgid "Import from file"
-msgstr "ファイルからインポート"
 
 msgid "Import from v1"
 msgstr "v1からインポート"
@@ -7907,20 +7196,11 @@ msgstr "シークレット"
 msgid "Incognito browser"
 msgstr "シークレット ブラウザ"
 
-msgid "Increase Contrast"
-msgstr "コントラストを上げる"
-
 msgid "Indigo"
 msgstr "インディゴ"
 
-msgid "Info"
-msgstr "情報"
-
 msgid "Information"
 msgstr "情報"
-
-msgid "Initial prompt"
-msgstr "最初のプロンプト"
 
 msgid "Initialize git"
 msgstr "Gitを初期化"
@@ -7990,9 +7270,6 @@ msgstr "インストール済み"
 msgid "Installed by your organization"
 msgstr "組織がインストール済み"
 
-msgid "Installed on {appAccountLogin}"
-msgstr "{appAccountLogin} にインストール済み"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceHasInstalls"
 msgstr "インストール済みのプラグインが {name} 由来です: {plugins}。先に削除してください。"
@@ -8057,9 +7334,6 @@ msgstr "招待済み"
 msgid "Invited By"
 msgstr "招待者"
 
-msgid "iOS Simulator"
-msgstr "iOSシミュレータ"
-
 msgid "IP address or domain"
 msgstr "IP アドレスまたはドメイン"
 
@@ -8075,35 +7349,14 @@ msgstr "がサインインしました。"
 msgid "Issue"
 msgstr "Issue"
 
-msgid "Issue archived"
-msgstr "Issueをアーカイブ"
-
-msgid "Issue assigned"
-msgstr "Issueを割り当て"
-
-msgid "Issue comment"
-msgstr "Issueコメント"
-
-msgid "Issue created"
-msgstr "Issueを作成"
-
 msgid "Issue not found."
 msgstr "Issueが見つかりません。"
-
-msgid "Issue resolved"
-msgstr "Issueを解決"
 
 msgid "Issue title"
 msgstr "Issueのタイトル"
 
-msgid "Issue unresolved"
-msgstr "Issueを未解決に"
-
 msgid "Issue URL must match {repoMismatch}."
 msgstr "IssueのURLは{repoMismatch}と一致する必要があります。"
-
-msgid "Issue…"
-msgstr "Issue…"
 
 msgid "It can:"
 msgstr "次の操作を行えます:"
@@ -8131,9 +7384,6 @@ msgstr "非公開のため、再参加するには招待が必要です。"
 
 msgid "Italic"
 msgstr "斜体"
-
-msgid "Its chats didn't move and are still in the original workspace. Open the new workspace to see why and try again."
-msgstr "チャットは移動されず、元のワークスペースに残っています。新しいワークスペースを開いて理由を確認し、もう一度お試しください。"
 
 msgid "Its comments and history go with it."
 msgstr "コメントと履歴も削除されます。"
@@ -8290,12 +7540,6 @@ msgctxt "task label filter"
 msgid "Label"
 msgstr "ラベル"
 
-msgid "Label change"
-msgstr "ラベル変更"
-
-msgid "Label name..."
-msgstr "ラベル名..."
-
 msgid "Labels"
 msgstr "ラベル"
 
@@ -8304,10 +7548,6 @@ msgstr "言語"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "言語はこのデバイスに保存しましたが、アカウントへの同期に失敗しました。"
-
-msgctxt "machine size"
-msgid "Large"
-msgstr "大"
 
 msgid "Last 3 months"
 msgstr "直近3か月"
@@ -8320,9 +7560,6 @@ msgstr "直近6か月"
 
 msgid "Last active"
 msgstr "最終アクティブ"
-
-msgid "Last activity"
-msgstr "最終アクティビティ"
 
 #. placeholder {0}: formatDateTime(new Date(workspace.lastAgentEventAt), undefined)
 msgid "Last agent activity {0}"
@@ -8361,9 +7598,6 @@ msgstr "最終確認"
 
 msgid "Last seen {lastSeen}"
 msgstr "最終確認: {lastSeen}"
-
-msgid "Last Updated"
-msgstr "最終更新"
 
 msgid "Last used"
 msgstr "前回使用"
@@ -8484,12 +7718,6 @@ msgstr "1分未満前"
 msgid "Let an agent use your {browserName} logins?"
 msgstr "エージェントに {browserName} のログインを使わせますか？"
 
-msgid "Let your cloud workspaces reach this host?"
-msgstr "クラウドワークスペースからこのホストへのアクセスを許可しますか？"
-
-msgid "Lets your organization list and clone repositories"
-msgstr "組織がリポジトリを一覧表示してクローンできるようにします"
-
 msgid "Letter spacing (px)"
 msgstr "字間 (px)"
 
@@ -8516,9 +7744,6 @@ msgstr "ライト"
 
 msgid "Light theme"
 msgstr "ライトテーマ"
-
-msgid "Like building with Organon?"
-msgstr "Organonでの開発は気に入りましたか?"
 
 msgid "Lime"
 msgstr "ライム"
@@ -8588,9 +7813,6 @@ msgstr "リンクをコピーしました"
 msgid "Link task"
 msgstr "タスクをリンク"
 
-msgid "Link this task"
-msgstr "このタスクをリンク"
-
 msgid "Linked {slug} to workspace"
 msgstr "{slug}をワークスペースにリンクしました"
 
@@ -8599,9 +7821,6 @@ msgstr "メールとメッセージのリンク"
 
 msgid "links to other workbooks"
 msgstr "他のブックへのリンク"
-
-msgid "Liquid Glass"
-msgstr "Liquid Glass"
 
 msgid "List"
 msgstr "リスト"
@@ -8685,9 +7904,6 @@ msgstr "差分を読み込み中…"
 
 msgid "Loading earlier messages…"
 msgstr "以前のメッセージを読み込み中…"
-
-msgid "Loading environments…"
-msgstr "環境を読み込み中…"
 
 msgid "Loading files..."
 msgstr "ファイルを読み込み中..."
@@ -8774,18 +7990,11 @@ msgstr "ローカルワークスペース"
 msgid "Local workspaces"
 msgstr "ローカルワークスペース"
 
-#. placeholder {0}: status.localPort
-msgid "localhost:{0} is in use on this computer."
-msgstr "localhost:{0} はこのコンピューターで使用中です。"
-
 msgid "Location"
 msgstr "場所"
 
 msgid "Location & checkout"
 msgstr "場所とチェックアウト"
-
-msgid "Log levels"
-msgstr "ログレベル"
 
 msgid "Log out"
 msgstr "ログアウト"
@@ -8811,14 +8020,8 @@ msgstr "ロゴ"
 msgid "Logo updated"
 msgstr "ロゴを更新しました"
 
-msgid "Logs"
-msgstr "ログ"
-
 msgid "Look at the server {alias} over SSH (ssh {alias}). Organon's last reading: {facts}. Find the cause of any problem with read-only commands first, and ask me before you change anything on the server."
 msgstr "SSH でサーバー {alias} を確認してください (ssh {alias})。Organon の最新の測定値: {facts}。問題があれば、まず読み取り専用のコマンドで原因を調べ、サーバー上で何かを変更する前に私に確認してください。"
-
-msgid "Looking for a mobile simulator…"
-msgstr "モバイルシミュレーターを検索中…"
 
 msgid "Looking for installed browsers…"
 msgstr "インストール済みブラウザを検索中…"
@@ -8834,9 +8037,6 @@ msgstr "重要度: 低"
 
 msgid "Machine resources"
 msgstr "マシンリソース"
-
-msgid "Machine size"
-msgstr "マシンサイズ"
 
 msgid "macOS is waiting for your approval in System Settings › General › Login Items."
 msgstr "macOS は「システム設定」›「一般」›「ログイン項目」で承認を待っています。"
@@ -8897,12 +8097,6 @@ msgstr "{title} を管理"
 
 msgid "Manage accounts…"
 msgstr "アカウントを管理…"
-
-msgid "Manage environment"
-msgstr "環境を管理"
-
-msgid "Manage environments"
-msgstr "環境を管理"
 
 msgid "Manage in Providers"
 msgstr "プロバイダーで管理"
@@ -9049,10 +8243,6 @@ msgstr "{0} に送るコンテキストを計測しています…"
 msgid "Medium"
 msgstr "中"
 
-msgctxt "machine size"
-msgid "Medium"
-msgstr "中"
-
 msgid "Medium severity"
 msgstr "重要度: 中"
 
@@ -9107,10 +8297,6 @@ msgstr "メモリ節約"
 
 msgid "Memory share"
 msgstr "メモリシェア"
-
-msgctxt "machine pressure"
-msgid "Memory-bound"
-msgstr "メモリ不足気味"
 
 msgid "Memory: {memoryUsed} of {memoryTotal} in use"
 msgstr "メモリ: {memoryTotal} 中 {memoryUsed} 使用中"
@@ -9185,9 +8371,6 @@ msgstr "{name} へのメッセージ…"
 msgid "Message #{0}"
 msgstr "#{0} へのメッセージ"
 
-msgid "Message in channel"
-msgstr "チャンネルのメッセージ"
-
 msgid "Message not found"
 msgstr "メッセージが見つかりません"
 
@@ -9221,12 +8404,6 @@ msgstr "メッセージ、グループに新着メッセージ"
 msgid "Microphone"
 msgstr "マイク"
 
-msgid "Min iOS"
-msgstr "最小 iOS"
-
-msgid "Min SDK"
-msgstr "最小 SDK"
-
 msgid "Mine"
 msgstr "自分"
 
@@ -9250,9 +8427,6 @@ msgstr "未実行"
 
 msgid "Missed <0>· 7d</0>"
 msgstr "未実行 <0>· 7日</0>"
-
-msgid "Missing a repository?"
-msgstr "リポジトリが見つからない場合"
 
 msgid "Missing overview"
 msgstr "概要が不足"
@@ -9293,9 +8467,6 @@ msgstr "外出先でもワークスペースを確認し、タスクを管理で
 
 msgid "Monitoring"
 msgstr "モニタリング"
-
-msgid "monorepo"
-msgstr "monorepo"
 
 msgid "Monospace"
 msgstr "等幅"
@@ -9363,9 +8534,6 @@ msgstr "{name} をバックグラウンドに移動"
 msgid "Move focus between the main tabs and the right sidebar, and open the sidebar if it is closed"
 msgstr "メインのタブと右サイドバーの間でフォーカスを移動し、サイドバーが閉じている場合は開きます"
 
-msgid "Move to"
-msgstr "移動先"
-
 msgid "Move to background"
 msgstr "バックグラウンドに移動"
 
@@ -9386,21 +8554,6 @@ msgstr "タブに移動"
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "「{name}」を {group} へ移動しました"
-
-msgid "Moved {name} to {destination}"
-msgstr "{name} を {destination} に移動しました"
-
-msgid "Moving {name} to {destination}"
-msgstr "{name} を {destination} に移動しています"
-
-msgid "Moving its terminals…"
-msgstr "ターミナルを移動しています…"
-
-msgid "Moving this chat here"
-msgstr "このチャットをここに移動しています"
-
-msgid "Moving this workspace…"
-msgstr "このワークスペースを移動しています…"
 
 msgid "Multi-select"
 msgstr "複数選択"
@@ -9437,9 +8590,6 @@ msgstr "名前"
 
 msgid "Name and a URL-friendly slug. Both can be changed later."
 msgstr "名前とURLフレンドリーなスラッグ。どちらも後で変更できます。"
-
-msgid "Name contains..."
-msgstr "名前に含む..."
 
 msgid "Name for {defaultName}"
 msgstr "{defaultName} の名前"
@@ -9504,9 +8654,6 @@ msgstr "対応が必要"
 msgid "Nerd Fonts"
 msgstr "Nerd Fonts"
 
-msgid "Network"
-msgstr "ネットワーク"
-
 msgid "Network Changed"
 msgstr "ネットワークが変更されました"
 
@@ -9560,9 +8707,6 @@ msgstr "新規チャット"
 msgid "New email"
 msgstr "新規メール"
 
-msgid "New environment"
-msgstr "新しい環境"
-
 msgid "New File"
 msgstr "新規ファイル"
 
@@ -9610,9 +8754,6 @@ msgstr "新しいユーザーには{organizationName}への招待メールが届
 
 msgid "New project"
 msgstr "新規プロジェクト"
-
-msgid "New push to branch"
-msgstr "ブランチへの新規プッシュ"
 
 msgid "New session"
 msgstr "新規セッション"
@@ -9751,9 +8892,6 @@ msgstr "アクティブなターミナルセッションはありません"
 msgid "No agent"
 msgstr "エージェントなし"
 
-msgid "No agent is available to set up the environment"
-msgstr "環境をセットアップできるエージェントがありません"
-
 msgid "No agent is configured on this host"
 msgstr "このホストにはエージェントが設定されていません"
 
@@ -9817,9 +8955,6 @@ msgstr "Chrome、Brave、ArcなどのChromiumブラウザが見つかりませ�
 msgid "No Claude or Codex usage found on this machine yet. Join now and you'll appear once you've used an agent."
 msgstr "このマシンでClaudeやCodexの使用がまだ見つかりません。今参加すれば、エージェントを使い始めた時点で表示されます。"
 
-msgid "No cloud workspaces"
-msgstr "クラウドワークスペースはありません"
-
 msgid "No color"
 msgstr "色なし"
 
@@ -9850,29 +8985,14 @@ msgstr "説明はありません。"
 msgid "No desktop session is running in this sandbox."
 msgstr "このサンドボックスではデスクトップセッションが実行されていません。"
 
-msgid "No device is running."
-msgstr "実行中のデバイスはありません。"
-
 msgid "No downloads yet"
 msgstr "ダウンロードはまだありません"
 
 msgid "No emoji found"
 msgstr "絵文字が見つかりません"
 
-msgid "No environment variables yet"
-msgstr "環境変数はまだありません"
-
 msgid "No environments found."
 msgstr "環境が見つかりません。"
-
-msgid "No environments linked to this project."
-msgstr "このプロジェクトにリンクされた環境はありません。"
-
-msgid "No environments yet."
-msgstr "環境はまだありません。作成すると、そこからクラウドワークスペースを起動できます。"
-
-msgid "No events yet"
-msgstr "イベントはまだありません"
 
 msgid "No extended thinking"
 msgstr "拡張思考なし"
@@ -9961,9 +9081,6 @@ msgstr "ライブセッションはありません"
 msgid "No local workspaces"
 msgstr "ローカルワークスペースはありません"
 
-msgid "No log lines yet"
-msgstr "ログ行はまだありません"
-
 msgid "no logins"
 msgstr "ログイン情報なし"
 
@@ -10006,9 +9123,6 @@ msgstr "一致するプルリクエストはありません"
 msgid "No matching tasks"
 msgstr "一致するタスクはありません"
 
-msgid "No matching variables"
-msgstr "一致する変数はありません"
-
 msgid "No MCP servers found"
 msgstr "MCPサーバーが見つかりません"
 
@@ -10023,9 +9137,6 @@ msgstr "マージ済みのプルリクエストはありません。"
 
 msgid "No messages yet"
 msgstr "メッセージはまだありません"
-
-msgid "No mobile simulator available here. This needs either an EAS simulator on a cloud sandbox or a local iOS/Android toolchain."
-msgstr "ここで利用できるモバイルシミュレーターがありません。クラウドサンドボックス上のEASシミュレーターか、ローカルのiOS/Androidツールチェーンのいずれかが必要です。"
 
 msgid "No name on file"
 msgstr "登録された名前はありません"
@@ -10056,9 +9167,6 @@ msgstr "組織が選択されていません"
 
 msgid "No other chats here"
 msgstr "ほかのチャットはありません"
-
-msgid "No other device is set up for this account."
-msgstr "このアカウントには他のデバイスが設定されていません。"
 
 msgid "No pages match"
 msgstr "一致するページがありません"
@@ -10121,9 +9229,6 @@ msgstr "\"{trimmedFilterQuery}\" に一致するプロジェクトはありま�
 msgid "No projects match."
 msgstr "一致するプロジェクトがありません。"
 
-msgid "No projects to link."
-msgstr "リンクできるプロジェクトはありません。"
-
 msgid "No projects were deleted in the last 30 days."
 msgstr "過去 30 日間に削除されたプロジェクトはありません。"
 
@@ -10138,9 +9243,6 @@ msgstr "プルリクエストが見つかりません。"
 
 msgid "No release notes at {url}"
 msgstr "{url} にリリースノートがありません"
-
-msgid "No repositories found."
-msgstr "リポジトリが見つかりません。"
 
 msgid "No repositories yet."
 msgstr "リポジトリはまだありません。"
@@ -10175,9 +9277,6 @@ msgstr "実行中のセッションはありません"
 msgid "No shortcuts found matching \"{searchQuery}\""
 msgstr "「{searchQuery}」に一致するショートカットがありません"
 
-msgid "No simulator is running."
-msgstr "実行中のシミュレータはありません。"
-
 msgid "No sites are signed in"
 msgstr "サインイン中のサイトはありません"
 
@@ -10207,9 +9306,6 @@ msgstr "タスクが見つかりません。"
 
 msgid "No tasks in this channel yet."
 msgstr "このチャンネルにはまだタスクがありません。"
-
-msgid "No tasks in this project yet."
-msgstr "このプロジェクトにはまだタスクがありません。"
 
 msgid "No tax identifier on file"
 msgstr "登録された税IDはありません"
@@ -10259,9 +9355,6 @@ msgstr "このデバイスにv1プロジェクトが見つかりません。"
 msgid "No v1 terminal scripts found."
 msgstr "v1ターミナルスクリプトが見つかりません。"
 
-msgid "No valid environment variables found in file"
-msgstr "ファイルに有効な環境変数が見つかりませんでした"
-
 msgid "No versions yet"
 msgstr "バージョンはまだありません"
 
@@ -10273,9 +9366,6 @@ msgstr "ワークスペース実行コマンドが設定されていません"
 
 msgid "No workspaces found."
 msgstr "ワークスペースが見つかりません。"
-
-msgid "No workspaces in this project yet."
-msgstr "このプロジェクトにはまだワークスペースがありません。"
 
 msgid "No workspaces match your filters"
 msgstr "フィルターに一致するワークスペースがありません"
@@ -10289,14 +9379,8 @@ msgstr "ワークスペースはまだありません"
 msgid "Nobody on your team has shared automations yet."
 msgstr "チームで共有されたオートメーションはまだありません。"
 
-msgid "None"
-msgstr "なし"
-
 msgid "None of this turn's files have changes here"
 msgstr "このターンのファイルにはここで変更がありません"
-
-msgid "None selected"
-msgstr "未選択"
 
 msgid "Not a member of this organization"
 msgstr "この組織のメンバーではありません"
@@ -10330,9 +9414,6 @@ msgstr "未接続: この Mac には <0>{range}</0> のアドレスがありま�
 
 msgid "Not created yet"
 msgstr "未作成"
-
-msgid "Not detected in the workspace right now"
-msgstr "現在ワークスペースで検出されていません"
 
 msgid "Not found"
 msgstr "見つかりません"
@@ -10515,9 +9596,6 @@ msgstr "フォーカス変更時"
 msgid "On window change"
 msgstr "ウィンドウ変更時"
 
-msgid "On-screen Keyboard"
-msgstr "オンスクリーンキーボード"
-
 msgid "On. Another computer on the private network can connect."
 msgstr "オンです。プライベートネットワーク上の別のコンピュータから接続できます。"
 
@@ -10532,9 +9610,6 @@ msgstr "働き方について一行で"
 
 msgid "one of the selected repositories"
 msgstr "選択したリポジトリのいずれか"
-
-msgid "One variable can't be saved. See the highlighted row"
-msgstr "1 つの変数を保存できません。強調表示された行を確認してください"
 
 msgid "online"
 msgstr "オンライン"
@@ -10647,9 +9722,6 @@ msgstr "あなただけに表示されています"
 msgid "Only want it out of your sidebar? Hide it instead. Nobody else is affected."
 msgstr "サイドバーから外したいだけですか？代わりに非表示にしてください。他のユーザーには影響しません。"
 
-msgid "Only you"
-msgstr "自分のみ"
-
 msgid "Only you can see this page"
 msgstr "このページはあなただけが閲覧できます"
 
@@ -10658,9 +9730,6 @@ msgstr "これらのアカウントを使えるのはあなただけです。チ
 
 msgid "Only you can use this connection. Teammates connect their own {name} accounts."
 msgstr "この接続を使えるのはあなただけです。チームメンバーは各自の {name} アカウントを接続します。"
-
-msgid "Only you. Teammates forward their own."
-msgstr "あなただけです。チームメイトはそれぞれ自分で転送します。"
 
 msgid "open"
 msgstr "開く"
@@ -10722,9 +9791,6 @@ msgstr "App Store を開く"
 
 msgid "Open as comment pane"
 msgstr "コメントペインとして開く"
-
-msgid "Open billing"
-msgstr "請求を開く"
 
 msgid "Open branch on GitHub"
 msgstr "GitHubでブランチを開く"
@@ -10921,9 +9987,6 @@ msgstr "リンクを新しいタブで開く"
 msgid "Open localhost:{0} in external browser"
 msgstr "localhost:{0}を外部ブラウザで開く"
 
-msgid "Open localhost:{localPort}"
-msgstr "localhost:{localPort} を開く"
-
 msgid "Open on GitHub"
 msgstr "GitHubで開く"
 
@@ -11015,9 +10078,6 @@ msgstr "ターミナルスクリプト8を開く"
 msgid "Open Terminal Script 9"
 msgstr "ターミナルスクリプト9を開く"
 
-msgid "Open terminals and prompt agents"
-msgstr "ターミナルを開いてエージェントに指示"
-
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "変更ペインを新しいタブで開くか、既存のペインにフォーカスします"
 
@@ -11032,12 +10092,6 @@ msgstr "グローバルコマンドパレットを開く"
 
 msgid "Open the new workspace modal"
 msgstr "新規ワークスペースのモーダルを開く"
-
-msgid "Open the new workspace to see each chat. A chat that didn't move is still in the original workspace."
-msgstr "新しいワークスペースを開くと、各チャットを確認できます。移動されなかったチャットは元のワークスペースに残っています。"
-
-msgid "Open the original workspace"
-msgstr "元のワークスペースを開く"
 
 msgid "Open the resource usage view in the command palette"
 msgstr "コマンドパレットでリソース使用状況ビューを開く"
@@ -11063,9 +10117,6 @@ msgstr "OpenAI がサインインを完了しませんでした。やり直し�
 msgid "OpenAI rejected this API key."
 msgstr "OpenAIがこのAPIキーを拒否しました。"
 
-msgid "Opened"
-msgstr "オープン"
-
 msgid "Opening {name}…"
 msgstr "{name} を開いています…"
 
@@ -11090,14 +10141,8 @@ msgstr "任意"
 msgid "Optional context shown in the terminal scripts list."
 msgstr "ターミナルスクリプト一覧に表示される任意の説明。"
 
-msgid "Optional. Helps us learn what works."
-msgstr "任意。効果的な施策を知るのに役立ちます。"
-
 msgid "Options"
 msgstr "オプション"
-
-msgid "or paste .env contents in Key input"
-msgstr "または .env の内容をキー欄に貼り付け"
 
 msgid "Orange"
 msgstr "オレンジ"
@@ -11119,9 +10164,6 @@ msgstr "組織はすでに存在します"
 
 msgid "Organization created successfully!"
 msgstr "組織を作成しました!"
-
-msgid "Organization default ({defaultName})"
-msgstr "組織のデフォルト（{defaultName}）"
 
 msgid "Organization deleted"
 msgstr "組織を削除しました"
@@ -11195,9 +10237,6 @@ msgstr "Organon はこの 9Router へのサインインと保存したパスワ�
 msgid "Organon forgets this account and its saved password. Your email stays on the server."
 msgstr "Organon はこのアカウントと保存したパスワードを削除します。メールはサーバーに残ります。"
 
-msgid "Organon GitHub App"
-msgstr "Organon GitHub App"
-
 msgid "Organon hit an unexpected error. Reload to try again."
 msgstr "Organonで予期しないエラーが発生しました。再読み込みしてお試しください。"
 
@@ -11249,9 +10288,6 @@ msgstr "他のアプリ"
 msgid "Other devices"
 msgstr "その他のデバイス"
 
-msgid "Other environments"
-msgstr "その他の環境"
-
 msgid "Other Hosts"
 msgstr "その他のホスト"
 
@@ -11260,18 +10296,6 @@ msgstr "他のユーザーがこのプロジェクトを使用しています。
 
 msgid "Other ways to get Git"
 msgstr "Git を入手するほかの方法"
-
-msgctxt "machine pressure"
-msgid "Out of memory"
-msgstr "メモリ不足"
-
-msgid "Out of memory: the box is close to not responding. {sizeName} has {memoryGb} GB."
-msgstr "メモリ不足: マシンが応答しなくなりかけています。{sizeName} のメモリは {memoryGb} GB です。"
-
-#. placeholder {0}: reap.processName
-#. placeholder {1}: formatNumber(reap.rssMb / MB_PER_GB, { maximumFractionDigits: 1 })
-msgid "Out of memory: the box stopped {0} ({1} GB) to keep running. {sizeName} has {memoryGb} GB."
-msgstr "メモリ不足: マシンは動作を続けるため {0} ({1} GB) を停止しました。{sizeName} のメモリは {memoryGb} GB です。"
 
 msgid "Out of scope"
 msgstr "スコープ外"
@@ -11290,9 +10314,6 @@ msgstr "この時間外はチャンネルから通知されません。"
 
 msgid "Over {limit}"
 msgstr "{limit} 超"
-
-msgid "Overview"
-msgstr "概要"
 
 msgid "Overwrite"
 msgstr "上書き"
@@ -11493,9 +10514,6 @@ msgstr "権限"
 msgid "Persistent access to Documents, Downloads, Desktop, and iCloud."
 msgstr "書類、ダウンロード、デスクトップ、iCloudへの継続的なアクセス。"
 
-msgid "Person"
-msgstr "人"
-
 msgid "Persona"
 msgstr "ペルソナ"
 
@@ -11546,9 +10564,6 @@ msgstr "{hostName}の新しいプロジェクトフォルダを選択してく�
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "{hostName}のプロジェクトのワークツリーフォルダを選択してください。"
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "チェックアウトするリポジトリを選択します。クラウドワークスペースのエージェントが、インストールが必要なものを判断して動作させます。"
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "{hostName}のワークツリーフォルダを選択してください。"
@@ -11622,9 +10637,6 @@ msgstr "プロジェクトの場所を選択してください"
 msgid "Please try again, or restart Organon on that device."
 msgstr "もう一度試すか、そのデバイスで Organon を再起動してください。"
 
-msgid "Please upload a valid .env file."
-msgstr "有効な .env ファイルをアップロードしてください。"
-
 msgid "Plugin"
 msgstr "プラグイン"
 
@@ -11647,9 +10659,6 @@ msgstr "ポート"
 
 msgid "Ports in top bar dropdown"
 msgstr "トップバーのドロップダウンにポートを表示"
-
-msgid "Ports on this computer"
-msgstr "このコンピューターのポート"
 
 msgid "Ports: {totalPortCount} live"
 msgstr "ポート：{totalPortCount}個がライブ"
@@ -11677,12 +10686,6 @@ msgstr "PRをマージしました"
 
 msgid "PR ready for review"
 msgstr "PRがレビュー準備完了になりました"
-
-msgid "PR review comment"
-msgstr "PRレビューコメント"
-
-msgid "PR review submitted…"
-msgstr "PRレビュー送信…"
 
 msgid "PR URL"
 msgstr "PRのURL"
@@ -11768,9 +10771,6 @@ msgstr "前のタブ (2つ目のショートカット)"
 msgid "Previous Workspace"
 msgstr "前のワークスペース"
 
-msgid "primary"
-msgstr "メイン"
-
 msgid "Print"
 msgstr "印刷"
 
@@ -11810,9 +10810,6 @@ msgstr "生産性"
 msgid "Profile name"
 msgstr "プロファイル名"
 
-msgid "Progress"
-msgstr "進捗"
-
 msgid "project"
 msgstr "プロジェクト"
 
@@ -11839,9 +10836,6 @@ msgstr "プロジェクト: {0}"
 msgid "Project is already at that location"
 msgstr "プロジェクトはすでにその場所にあります"
 
-msgid "Project lifecycle scripts"
-msgstr "プロジェクトのライフサイクルスクリプト"
-
 msgid "Project name"
 msgstr "プロジェクト名"
 
@@ -11859,9 +10853,6 @@ msgstr "このホストにプロジェクトがセットアップされていま
 
 msgid "Project not trusted in Codex"
 msgstr "Codexで信頼されていないプロジェクト"
-
-msgid "Project on another device"
-msgstr "別のデバイスのプロジェクト"
 
 msgid "Project ready. Open it from the sidebar."
 msgstr "プロジェクトの準備ができました。サイドバーから開いてください。"
@@ -11938,9 +10929,6 @@ msgstr "idまたはslugのいずれかを指定してください"
 msgid "Providers"
 msgstr "プロバイダー"
 
-msgid "Provisioning failed and the sandbox was torn down. Nothing is running, and this workspace can't be opened. Create a new one to try again."
-msgstr "プロビジョニングに失敗し、サンドボックスは破棄されました。何も実行されておらず、このワークスペースは開けません。新しく作成してやり直してください。"
-
 msgid "Public"
 msgstr "パブリック"
 
@@ -11952,10 +10940,6 @@ msgstr "公開：<0>{organizationName}</0> の全員"
 
 msgid "Publish new versions, rename and share"
 msgstr "新しいバージョンの公開、名前の変更、共有"
-
-msgctxt "github release action"
-msgid "Published"
-msgstr "公開"
 
 msgid "Publishes your token counts and model names, never repo names, file paths or prompts. You can leave at any time, which deletes everything you've published."
 msgstr "トークン数とモデル名のみを公開し、リポジトリ名、ファイルパス、プロンプトは公開しません。いつでも退出でき、退出すると公開したものはすべて削除されます。"
@@ -11986,9 +10970,6 @@ msgstr "プルリクエストが見つかりません"
 
 msgid "Pull request title"
 msgstr "プルリクエストのタイトル"
-
-msgid "Pull request…"
-msgstr "プルリクエスト…"
 
 msgid "Pull requests"
 msgstr "プルリクエスト"
@@ -12134,14 +11115,8 @@ msgstr "Organonリレー経由でどこからでもこのMacに接続でき、�
 msgid "Reachable again"
 msgstr "再び接続できます"
 
-msgid "React Native"
-msgstr "React Native"
-
 msgid "React with {name}"
 msgstr "{name} でリアクション"
-
-msgid "Reaction added"
-msgstr "リアクション追加"
 
 msgid "Read"
 msgstr "読み取り"
@@ -12237,9 +11212,6 @@ msgstr "最近"
 msgid "Recent Activity"
 msgstr "最近のアクティビティ"
 
-msgid "Recent apps"
-msgstr "最近使ったアプリ"
-
 msgid "Recent chats"
 msgstr "最近のチャット"
 
@@ -12282,17 +11254,8 @@ msgstr "録音中"
 msgid "Red"
 msgstr "赤"
 
-msgid "Red/Green (Protanopia)"
-msgstr "赤/緑（1型2色覚）"
-
 msgid "Redirecting..."
 msgstr "リダイレクト中..."
-
-msgid "Reduce Motion"
-msgstr "視差効果を減らす"
-
-msgid "Reduce Transparency"
-msgstr "透明度を下げる"
 
 msgid "Ref {ref} · Path {path}"
 msgstr "参照 {ref} · パス {path}"
@@ -12330,12 +11293,6 @@ msgstr "次に Claude Code を実行すると更新されます。"
 msgid "Refreshes when OpenCode next runs."
 msgstr "次に OpenCode を実行すると更新されます。"
 
-msgid "Regenerate"
-msgstr "再生成"
-
-msgid "Region"
-msgstr "リージョン"
-
 msgid "Registers lifecycle hooks in this agent's global config so Organon can show status and send notifications. Turning this off removes Organon's entries everywhere. Status and notifications stop for this agent, including inside Organon."
 msgstr "このエージェントのグローバル設定にライフサイクルフックを登録し、Organonがステータス表示と通知を行えるようにします。オフにするとOrganonのエントリがすべて削除され、Organon内も含めてこのエージェントのステータスと通知が停止します。"
 
@@ -12362,9 +11319,6 @@ msgstr "実行中のエージェントを切り替えるには再起動してく
 
 msgid "Release control"
 msgstr "操作を終了"
-
-msgid "Release…"
-msgstr "リリース…"
 
 msgid "Reload"
 msgstr "再読み込み"
@@ -12547,9 +11501,6 @@ msgstr "PRリンクを削除する"
 msgid "Remove trigger"
 msgstr "トリガーを削除"
 
-msgid "Remove workspace"
-msgstr "ワークスペースを削除"
-
 msgid "Remove…"
 msgstr "削除…"
 
@@ -12726,9 +11677,6 @@ msgstr "リポジトリ"
 msgid "Repositories"
 msgstr "リポジトリ"
 
-msgid "Repositories refreshed"
-msgstr "リポジトリを更新しました"
-
 msgid "Repositories: {label}"
 msgstr "リポジトリ: {label}"
 
@@ -12825,9 +11773,6 @@ msgstr "今すぐリセット"
 msgid "Resize panel"
 msgstr "パネルのサイズを変更"
 
-msgid "Resize to {suggestedName}"
-msgstr "{suggestedName} に変更"
-
 msgid "Resolve all"
 msgstr "すべて解決"
 
@@ -12898,9 +11843,6 @@ msgstr "ターミナルデーモンを再起動しますか?"
 msgid "Restart terminals"
 msgstr "ターミナルを再起動"
 
-msgid "Restart workspace"
-msgstr "ワークスペースを再起動"
-
 msgid "Restart workspaces to pick up new agent credentials."
 msgstr "新しいエージェント認証情報を反映するにはワークスペースを再起動してください。"
 
@@ -12909,9 +11851,6 @@ msgstr "{restartedOrgCount}件のホストサービスを再起動しました"
 
 msgid "Restarted 1 host service"
 msgstr "1件のホストサービスを再起動しました"
-
-msgid "Restarted at {label}"
-msgstr "{label} で再起動しました"
 
 msgid "Restarting"
 msgstr "再起動中"
@@ -12987,9 +11926,6 @@ msgstr "「{workspaceName}」を復元しました"
 
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "「{workspaceName}」を復元中…"
-
-msgid "Restoring Claude's session"
-msgstr "Claude のセッションを復元しています"
 
 msgid "Restoring your session"
 msgstr "セッションを復元中"
@@ -13070,23 +12006,14 @@ msgstr "レビュー"
 msgid "Review each failure before deciding whether to continue."
 msgstr "続行するか判断する前に、各失敗を確認してください。"
 
-msgid "Review loads when the workspace wakes up"
-msgstr "ワークスペースが起動するとレビューが読み込まれます"
-
 msgid "Review pending"
 msgstr "レビュー待ち"
-
-msgid "Review requested"
-msgstr "レビューリクエスト"
 
 msgid "Review required"
 msgstr "レビュー必須"
 
 msgid "Review these runs in All runs"
 msgstr "「すべての実行」でこれらの実行を確認"
-
-msgid "Review thread…"
-msgstr "レビュースレッド…"
 
 msgid "Review what this turn has changed so far"
 msgstr "このターンでこれまでに変更された内容を確認"
@@ -13153,9 +12080,6 @@ msgstr "ロール"
 msgid "Roles of {presetName}"
 msgstr "{presetName} のロール"
 
-msgid "Rotate"
-msgstr "回転"
-
 msgid "Rotate device"
 msgstr "デバイスを回転"
 
@@ -13173,9 +12097,6 @@ msgstr "ルーチン"
 
 msgid "Row actions"
 msgstr "行の操作"
-
-msgid "Rows changed"
-msgstr "行の変更"
 
 msgid "Rule"
 msgstr "ルール"
@@ -13332,17 +12253,11 @@ msgstr "サンドボックスが応答しなくなりました"
 msgid "Save"
 msgstr "保存"
 
-msgid "Save a checkpoint to {name}?"
-msgstr "{name} にチェックポイントを保存しますか？"
-
 msgid "Save All"
 msgstr "すべて保存"
 
 msgid "Save and continue"
 msgstr "保存して続行"
-
-msgid "Save as environment"
-msgstr "環境として保存"
 
 msgid "Save as view"
 msgstr "ビューとして保存"
@@ -13350,17 +12265,11 @@ msgstr "ビューとして保存"
 msgid "Save Changes"
 msgstr "変更を保存"
 
-msgid "Save checkpoint"
-msgstr "チェックポイントを保存"
-
 msgid "Save edits"
 msgstr "編集を保存"
 
 msgid "Save edits (⌘S)"
 msgstr "編集を保存 (⌘S)"
-
-msgid "Save environment"
-msgstr "環境を保存"
 
 msgid "Save failed: {message}"
 msgstr "保存に失敗しました: {message}"
@@ -13383,16 +12292,6 @@ msgstr "ビューを保存"
 msgid "Saved"
 msgstr "保存済み"
 
-#. placeholder {0}: created?.name ?? name.trim()
-msgid "Saved \"{0}\" as an environment"
-msgstr "「{0}」を環境として保存しました"
-
-msgid "Saved {name}"
-msgstr "{name} を保存しました"
-
-msgid "Saved {name}, but its setup workspace could not start: {reason}"
-msgstr "{name} を保存しましたが、セットアップ用ワークスペースを開始できませんでした: {reason}"
-
 msgid "Saved for new Claude sessions"
 msgstr "新しいClaudeセッション用に保存しました"
 
@@ -13404,18 +12303,6 @@ msgstr "保存済み。変更しない場合は空欄のまま"
 
 msgid "Saver"
 msgstr "節約"
-
-msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
-msgstr "このワークスペースを、インストール済みのものも含めて現在の状態で保存します。{name} から作成する新しいワークスペースはこのチェックポイントから始まります。保存中、ワークスペースは少しの間停止します。"
-
-msgid "Saving a checkpoint to {name}..."
-msgstr "{name} にチェックポイントを保存中..."
-
-msgid "Saving as an environment..."
-msgstr "環境として保存しています..."
-
-msgid "Saving its work and its chats…"
-msgstr "作業内容とチャットを保存しています…"
 
 msgid "Saving..."
 msgstr "保存中..."
@@ -13444,9 +12331,6 @@ msgstr "SCIMプロビジョニング"
 msgid "Screen Sharing"
 msgstr "画面共有"
 
-msgid "Screenshot copied"
-msgstr "スクリーンショットをコピーしました"
-
 msgid "Screenshot copied to clipboard"
 msgstr "スクリーンショットをクリップボードにコピーしました"
 
@@ -13455,9 +12339,6 @@ msgstr "スクリーンショットのプレビュー"
 
 msgid "Screenshots"
 msgstr "スクリーンショット"
-
-msgid "Script editor with file drop support"
-msgstr "ファイルドロップ対応のスクリプトエディタ"
 
 msgid "Scroll the active terminal to the bottom"
 msgstr "アクティブなターミナルを一番下までスクロールする"
@@ -13495,9 +12376,6 @@ msgstr "オートメーションを検索"
 
 msgid "Search branches..."
 msgstr "ブランチを検索..."
-
-msgid "Search by key name..."
-msgstr "キー名で検索..."
 
 msgid "Search changed files"
 msgstr "変更されたファイルを検索"
@@ -13577,14 +12455,8 @@ msgstr "プラグインまたはファイルを検索..."
 msgid "Search previous prompts..."
 msgstr "以前のプロンプトを検索..."
 
-msgid "Search projects"
-msgstr "プロジェクトを検索"
-
 msgid "Search projects..."
 msgstr "プロジェクトを検索..."
-
-msgid "Search projects…"
-msgstr "プロジェクトを検索…"
 
 msgid "Search pull requests"
 msgstr "プルリクエストを検索"
@@ -13719,14 +12591,8 @@ msgstr "画像を選択"
 msgid "Select base branch…"
 msgstr "ベースブランチを選択…"
 
-msgid "Select channels"
-msgstr "チャンネルを選択"
-
 msgid "Select commit range"
 msgstr "コミット範囲を選択"
-
-msgid "Select data sources"
-msgstr "データソースを選択"
 
 msgid "Select default worktree location"
 msgstr "既定のワークツリーの場所を選択"
@@ -13758,9 +12624,6 @@ msgstr "通知音を選択"
 msgid "Select parent directory to clone into"
 msgstr "クローン先の親ディレクトリを選択"
 
-msgid "Select people"
-msgstr "ユーザーを選択"
-
 msgid "Select project"
 msgstr "プロジェクトを選択"
 
@@ -13779,14 +12642,8 @@ msgstr "リポジトリを選択"
 msgid "Select run"
 msgstr "実行を選択"
 
-msgid "Select senders"
-msgstr "送信者を選択"
-
 msgid "Select task"
 msgstr "タスクを選択"
-
-msgid "Select teams"
-msgstr "チームを選択"
 
 msgid "Select terminal script directory"
 msgstr "ターミナルスクリプトのディレクトリを選択"
@@ -13850,12 +12707,6 @@ msgstr "送信中…"
 #. placeholder {2}: selectedConfig.label
 msgid "Sends {0} characters of terminal context (about {1} tokens) to {2}."
 msgstr "ターミナルのコンテキスト {0} 文字（約 {1} トークン）を {2} に送信します。"
-
-msgid "Sensitive"
-msgstr "機密"
-
-msgid "Sensitive values are encrypted and cannot be revealed in the UI after saving."
-msgstr "機密値は暗号化され、保存後は表示できません。"
 
 msgid "Sent"
 msgstr "送信日"
@@ -13936,9 +12787,6 @@ msgstr "チャンネルを設定…"
 msgid "Set color to {0}"
 msgstr "色を{0}に設定"
 
-msgid "Set date"
-msgstr "日付を設定"
-
 msgid "Set group color"
 msgstr "グループの色を設定"
 
@@ -13952,24 +12800,14 @@ msgstr "プロジェクトを設定…"
 msgid "Set Run"
 msgstr "実行を設定"
 
-msgid "Set this project"
-msgstr "このプロジェクトに設定"
-
 msgid "Set up"
 msgstr "設定する"
-
-#. placeholder {0}: environment.name
-msgid "Set up {0}"
-msgstr "{0} をセットアップ"
 
 msgid "Set up a host over SSH"
 msgstr "SSH でホストを設定"
 
 msgid "Set up an automation"
 msgstr "自動化を設定する"
-
-msgid "Set up Environment"
-msgstr "環境をセットアップ"
 
 msgid "Set up project on {hostName}"
 msgstr "{hostName}でプロジェクトをセットアップ"
@@ -13989,17 +12827,11 @@ msgstr "インストール済みのプラグインを「利用可能」に戻し
 msgid "Setting saved"
 msgstr "設定を保存しました"
 
-msgid "Setting up the new workspace…"
-msgstr "新しいワークスペースを準備しています…"
-
 msgid "Settings"
 msgstr "設定"
 
 msgid "Settings ({settingsHotkey})"
 msgstr "設定 ({settingsHotkey})"
-
-msgid "Settings are not available for this device"
-msgstr "このデバイスでは設定を利用できません"
 
 msgid "Settings..."
 msgstr "設定..."
@@ -14033,9 +12865,6 @@ msgstr "ページを共有"
 
 msgid "Share page (public)"
 msgstr "ページを共有（公開）"
-
-msgid "Share workspace"
-msgstr "ワークスペースを共有"
 
 msgid "Shared"
 msgstr "共有"
@@ -14102,9 +12931,6 @@ msgstr "Apple のインストーラを表示"
 msgid "Show archived"
 msgstr "アーカイブ済みを表示"
 
-msgid "Show Borders"
-msgstr "境界線を表示"
-
 msgid "Show checks"
 msgstr "チェックを表示"
 
@@ -14134,9 +12960,6 @@ msgstr "メールを表示"
 
 msgid "Show everyone who opened this page"
 msgstr "このページを開いた全員を表示"
-
-msgid "Show everyone who opened this workspace"
-msgstr "このワークスペースを開いた全員を表示"
 
 msgid "Show fewer"
 msgstr "表示を減らす"
@@ -14270,10 +13093,6 @@ msgstr "名前と一緒に公開されます。"
 msgid "Shows the Messages entry with its unread count."
 msgstr "メッセージの項目を未読数とともに表示します。"
 
-#. placeholder {0}: selected.name
-msgid "Shut down {0}"
-msgstr "{0} をシャットダウン"
-
 msgid "Sidebar"
 msgstr "サイドバー"
 
@@ -14378,12 +13197,6 @@ msgstr "アップデートをシミュレート: エラー"
 msgid "Simulate update: ready"
 msgstr "アップデートをシミュレート: 準備完了"
 
-msgid "Simulator"
-msgstr "シミュレータ"
-
-msgid "Simulator starts when the workspace wakes up"
-msgstr "ワークスペースが起動するとシミュレータを開始します"
-
 msgid "Single tab + panes"
 msgstr "単一タブ + ペイン"
 
@@ -14407,9 +13220,6 @@ msgstr "肌の色"
 
 msgid "Skip"
 msgstr "スキップ"
-
-msgid "Skip & save"
-msgstr "スキップして保存"
 
 msgid "Skip All"
 msgstr "すべてスキップ"
@@ -14447,21 +13257,11 @@ msgstr "スライサー"
 msgid "Slug"
 msgstr "スラッグ"
 
-msgctxt "machine size"
-msgid "Small"
-msgstr "小"
-
 msgid "Smileys & People"
 msgstr "スマイリーと人"
 
-msgid "Snapshot"
-msgstr "スナップショット"
-
 msgid "Snapshot the worktree before and after each chat turn, so its card lists every changed file, shell edits included, and can undo them. Each prompt waits for its snapshot first."
 msgstr "チャットの各ターンの前後でワークツリーのスナップショットを作成し、カードに変更されたすべてのファイル（シェルによる編集を含む）を表示して元に戻せるようにします。各プロンプトは先にスナップショットの完了を待ちます。"
-
-msgid "Snapshots this workspace as it is now, with everything installed in it. New workspaces from the environment start from that snapshot."
-msgstr "このワークスペースを、インストール済みのものも含めて現在の状態でスナップショットします。この環境から作る新しいワークスペースは、そのスナップショットから始まります。"
 
 msgid "Some chat history could not be loaded."
 msgstr "一部のチャット履歴を読み込めませんでした。"
@@ -14502,9 +13302,6 @@ msgstr "誰か"
 msgid "serverError.page.entryPathHeldByColleague"
 msgstr "このワークスペースの {entryPath} は、他の人がすでに公開しています。ページ ID を明示して相手のページにバージョンを追加するか、ファイルを移動してください。"
 
-msgid "Someone is moving this workspace…"
-msgstr "誰かがこのワークスペースを移動しています…"
-
 msgid "Something else? Add it here"
 msgstr "ほかにありますか？ここに追加"
 
@@ -14513,9 +13310,6 @@ msgstr "ほかの回答がありますか？自由に入力"
 
 msgid "Something went wrong"
 msgstr "問題が発生しました"
-
-msgid "Something went wrong during the move."
-msgstr "移動中に問題が発生しました。"
 
 msgid "Something went wrong."
 msgstr "問題が発生しました。"
@@ -14537,9 +13331,6 @@ msgstr "ワークスペースを並べ替え"
 
 msgid "Sort workspaces ({currentLabel})"
 msgstr "ワークスペースを並べ替え（{currentLabel}）"
-
-msgid "Sort workspaces ({currentLabel}) · {hostLabel}"
-msgstr "ワークスペースを並べ替え（{currentLabel}） · {hostLabel}"
 
 msgid "Sounds and ringtone for completed tasks"
 msgstr "タスク完了時のサウンドと着信音"
@@ -14586,9 +13377,6 @@ msgstr "右に分割"
 msgid "Split the current pane along its longer side"
 msgstr "現在のペインを長い辺に沿って分割する"
 
-msgid "Split the current pane and open a mobile simulator"
-msgstr "現在のペインを分割してモバイルシミュレーターを開く"
-
 msgid "Split the current pane and open a new browser pane"
 msgstr "現在のペインを分割して新しいブラウザペインを開く"
 
@@ -14609,9 +13397,6 @@ msgstr "分割表示"
 
 msgid "Split with Desktop"
 msgstr "デスクトップで分割"
-
-msgid "Split with Mobile Simulator"
-msgstr "モバイルシミュレーターで分割"
 
 msgid "Split with New Browser"
 msgstr "新規ブラウザで分割"
@@ -14711,14 +13496,8 @@ msgstr "このターミナルの直近のコンテキストを引き継いで、
 msgid "Start a new chat"
 msgstr "新しいチャットを開始"
 
-msgid "Start agent"
-msgstr "エージェントを開始"
-
 msgid "Start browsing"
 msgstr "ブラウジングを開始"
-
-msgid "Start date"
-msgstr "開始日"
 
 msgid "Start fresh"
 msgstr "新しく始める"
@@ -14750,20 +13529,8 @@ msgstr "新しいチャットを開始しています…"
 msgid "Starting a workspace on this pull request"
 msgstr "このプルリクエストでワークスペースを開始しています"
 
-msgid "Starting cloud workspace"
-msgstr "クラウドワークスペースを開始中"
-
 msgid "Starting the agent…"
 msgstr "エージェントを起動しています…"
-
-msgid "Starting the cloud workspace…"
-msgstr "クラウドワークスペースを起動しています…"
-
-msgid "Starting the simulator…"
-msgstr "シミュレーターを起動しています…"
-
-msgid "Starting the workspace"
-msgstr "ワークスペースを起動しています"
 
 msgid "Starting up. This should only take a moment."
 msgstr "起動中です。まもなく準備が整います。"
@@ -14775,17 +13542,11 @@ msgstr "起動中…"
 msgid "Starts {0}"
 msgstr "{0}開始"
 
-msgid "Starts at {label} when it next wakes"
-msgstr "次回の起動時に {label} で起動します"
-
 msgid "State"
 msgstr "状態"
 
 msgid "Status"
 msgstr "ステータス"
-
-msgid "Status changed"
-msgstr "ステータス変更"
 
 #. placeholder {0}: i18n._(BOARD_COLUMN_LABELS[column])
 msgid "Status is {0}"
@@ -14808,9 +13569,6 @@ msgstr "プロンプトあたりのステップ"
 
 msgid "Still asks in Full access mode"
 msgstr "フルアクセスでも確認が必要です"
-
-msgid "Still waking up…"
-msgstr "まだ起動中…"
 
 msgid "Stop"
 msgstr "停止"
@@ -14850,25 +13608,14 @@ msgstr "監視を停止"
 msgid "Stop workspace run command"
 msgstr "ワークスペースの実行コマンドを停止"
 
-msgid "Stop your cloud workspaces from reaching this host?"
-msgstr "クラウドワークスペースからこのホストへのアクセスを停止しますか？"
-
 msgid "stopped"
 msgstr "停止"
 
 msgid "Stopped"
 msgstr "停止しました"
 
-#. placeholder {0}: pressure.reap.processName
-#. placeholder {1}: gb(pressure.reap.rssMb)
-msgid "Stopped {0} ({1} GB) to free memory"
-msgstr "メモリを確保するため {0} ({1} GB) を停止しました"
-
 msgid "Stopped by the usage limit"
 msgstr "使用量の上限により停止"
-
-msgid "Stopped moving {name}"
-msgstr "{name} の移動を停止しました"
 
 msgid "Storage"
 msgstr "ストレージ"
@@ -14890,9 +13637,6 @@ msgstr "サブエージェント · {count}"
 
 msgid "Subject"
 msgstr "件名"
-
-msgid "Subject contains..."
-msgstr "件名に含む..."
 
 msgid "Subject: {subject}"
 msgstr "件名: {subject}"
@@ -14918,9 +13662,6 @@ msgstr "サブスクリプション"
 msgid "Subscription"
 msgstr "サブスクリプション"
 
-msgid "Success"
-msgstr "成功"
-
 msgid "Successful runs <0>· 7d</0>"
 msgstr "成功した実行 <0>· 7日</0>"
 
@@ -14932,13 +13673,6 @@ msgstr "次のプロンプトを提案"
 
 msgid "Suggested"
 msgstr "提案"
-
-msgctxt "machine size"
-msgid "Suggested"
-msgstr "おすすめ"
-
-msgid "Suggestions"
-msgstr "Suggestions"
 
 msgid "Summarize the changes in this workspace"
 msgstr "このワークスペースの変更を要約して"
@@ -15124,9 +13858,6 @@ msgstr "スクリーンショットを撮る"
 msgid "Take control"
 msgstr "操作を開始"
 
-msgid "Take screenshot"
-msgstr "スクリーンショットを撮る"
-
 msgid "Taken"
 msgstr "使用済み"
 
@@ -15145,9 +13876,6 @@ msgstr "目標日"
 
 msgid "Target agent"
 msgstr "対象のエージェント"
-
-msgid "Target date"
-msgstr "目標日"
 
 msgid "targetHostId does not match the workspace's host"
 msgstr "targetHostIdがワークスペースのホストと一致しません"
@@ -15218,9 +13946,6 @@ msgstr "チーム設定"
 msgid "Teams"
 msgstr "チーム"
 
-msgid "Teardown"
-msgstr "ティアダウン"
-
 msgid "Teardown exited with code {exitCode}"
 msgstr "ティアダウンがコード{exitCode}で終了しました"
 
@@ -15263,9 +13988,6 @@ msgstr "ターミナルセッションを終了しました"
 msgid "Terminal sessions"
 msgstr "ターミナルセッション"
 
-msgid "Terminal starts when the workspace wakes up"
-msgstr "ワークスペースが起動するとターミナルを開始します"
-
 msgid "Terminal typography"
 msgstr "ターミナルのタイポグラフィ"
 
@@ -15281,9 +14003,6 @@ msgstr "テキスト"
 msgid "Text color"
 msgstr "文字の色"
 
-msgid "Text Size"
-msgstr "文字サイズ"
-
 msgid "Text style"
 msgstr "テキストスタイル"
 
@@ -15295,9 +14014,6 @@ msgstr "このアカウントは接続されていません。別のアカウン
 
 msgid "That agent session has no conversation to open yet. It was started but never prompted."
 msgstr "このエージェントセッションにはまだ開ける会話がありません。開始されましたが、一度も指示を受けていません。"
-
-msgid "That device can't be reached"
-msgstr "そのデバイスに接続できません"
 
 msgid "That endpoint could not be resolved."
 msgstr "そのエンドポイントを解決できませんでした。"
@@ -15369,20 +14085,11 @@ msgstr "オートメーションとその実行履歴が削除されます。こ
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "このオートメーションの所有者は、この組織でクラウドワークスペースを使用できなくなりました。所有者にアクセス権の確認を依頼するか、デバイス上でオートメーションを実行してください。"
 
-msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
-msgstr "マシンは {wanted} vCPU ではなく {actual} vCPU で起動しました。もう一度再起動してください。"
-
 msgid "The change starts now. You pay only the difference for the rest of this period."
 msgstr "変更はすぐに適用されます。期間の残りについて差額のみをお支払いいただきます。"
 
 msgid "The chat stays as it is. Files edited since this turn, by anyone, are left alone and listed."
 msgstr "チャットはそのまま残ります。このターンの後に誰かが編集したファイルはそのままにし、一覧に表示します。"
-
-msgid "the cloud"
-msgstr "クラウド"
-
-msgid "The cloud workspace is not running. Start it, then try again."
-msgstr "クラウドワークスペースが起動していません。起動してから、もう一度お試しください。"
 
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "クラウドワークスペースは起動しているはずですが、時間内に応答がありませんでした。次回の実行で再試行します。"
@@ -15398,9 +14105,6 @@ msgstr "接続がタイムアウトしました"
 
 msgid "The connection was closed"
 msgstr "接続が閉じられました"
-
-msgid "The connection was lost."
-msgstr "接続が切れました。"
 
 msgid "The current prompt will be replaced with the selected version. A new \"Restored\" entry will be added to history so you can undo this."
 msgstr "現在のプロンプトが選択したバージョンで置き換えられます。履歴に新しい「復元済み」エントリが追加されるので、元に戻せます。"
@@ -15490,18 +14194,6 @@ msgstr "メール サーバーが保存済みのパスワードを拒否しま�
 msgid "The model declined to continue"
 msgstr "モデルが続行を拒否しました"
 
-msgid "The move service couldn't be reached."
-msgstr "移動サービスに接続できませんでした。"
-
-msgid "The move stopped responding, so it was ended."
-msgstr "移動が応答しなくなったため終了しました。"
-
-msgid "The move timed out."
-msgstr "移動がタイムアウトしました。"
-
-msgid "The move was cancelled."
-msgstr "移動はキャンセルされました。"
-
 msgid "The name of your organization or team"
 msgstr "組織またはチームの名前"
 
@@ -15519,9 +14211,6 @@ msgstr "{organization}のOrganonホストサービスが予期せず停止し ({
 
 msgid "The Organon host service stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Organonのホストサービスが予期せず停止し ({cause})、自動的に再起動できませんでした。"
-
-msgid "The other side of the move runs an older version. Restart a cloud workspace or update the device's host, then try again."
-msgstr "移動先または移動元で古いバージョンが動作しています。クラウドワークスペースを再起動するか、デバイスのホストを更新してから、もう一度お試しください。"
 
 msgid "The owner's account no longer exists."
 msgstr "オーナーのアカウントは存在しません。"
@@ -15606,9 +14295,6 @@ msgstr "開いている間にスタックが変わりました。確認してか
 msgid "The stacked pull requests above it leave the queue too. Each must join again and pass its checks."
 msgstr "その上に積まれたプルリクエストもキューから外れます。それぞれもう一度キューに入れて、チェックに合格する必要があります。"
 
-msgid "The starting point a cloud workspace boots from. Variables set here reach every sandbox started from it."
-msgstr "クラウドワークスペースの起動元となる出発点 — ベースイメージ、または設定済みでフォークしたいサンドボックス。"
-
 msgid "The summary for a new chat did not finish. Try again when the agent is idle."
 msgstr "新しいチャット用の要約が完了しませんでした。エージェントが待機中のときに再試行してください。"
 
@@ -15621,17 +14307,11 @@ msgstr "この更新では次の操作も可能になります:"
 msgid "The very beginning"
 msgstr "最初"
 
-msgid "The workspace couldn't be reached. Check that it is running, then try again."
-msgstr "ワークスペースに接続できませんでした。起動していることを確認してから、もう一度お試しください。"
-
 msgid "The workspace is not ready yet. Try again."
 msgstr "ワークスペースの準備がまだできていません。もう一度お試しください。"
 
 msgid "The workspace this automation is pinned to no longer exists on its host. Pin a different one in the automation's settings."
 msgstr "このオートメーションがピン留めされているワークスペースは、ホスト上に存在しなくなりました。オートメーションの設定で別のワークスペースをピン留めしてください。"
-
-msgid "The workspace's repositories, as they are checked out now. Boxes run in its region."
-msgstr "ワークスペースのリポジトリ（現在チェックアウトされている状態）。ボックスはそのリージョンで実行されます。"
 
 msgid "Theme"
 msgstr "テーマ"
@@ -15709,9 +14389,6 @@ msgstr "この操作は元に戻せません。"
 msgid "This channel is archived"
 msgstr "このチャンネルはアーカイブされています"
 
-msgid "This chat couldn't move here. It is still in the workspace it came from."
-msgstr "このチャットをここに移動できませんでした。チャットは移動元のワークスペースに残っています。"
-
 msgid "This chat is empty."
 msgstr "このチャットは空です。"
 
@@ -15739,9 +14416,6 @@ msgstr "選択したワークスペースとそのターミナルを閉じます
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "ワークスペースとそのターミナルを閉じます。プロジェクトのファイル、ブランチ、他のワークスペースはそのまま残ります。"
 
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "このクラウドワークスペースを起動しています。しばらく使われていなかった場合は、最大30秒かかることがあります。"
-
 msgid "This conversation is too long for the model"
 msgstr "この会話はモデルには長すぎます"
 
@@ -15760,9 +14434,6 @@ msgstr "このデバイス"
 msgid "this device ({id})"
 msgstr "このデバイス ({id})"
 
-msgid "This device's host is not running"
-msgstr "このデバイスのホストが実行されていません"
-
 msgid "This directory does not exist. The terminal script will fall back to the workspace root."
 msgstr "このディレクトリは存在しません。ターミナルスクリプトはワークスペースルートにフォールバックします。"
 
@@ -15774,9 +14445,6 @@ msgstr "このメールはもうありません。"
 
 msgid "This environment has no repositories. Create an environment with repositories in Settings, then start the workspace from it"
 msgstr "この環境にはリポジトリがありません。設定でリポジトリを含む環境を作成し、その環境からワークスペースを開始してください"
-
-msgid "This environment opens {environmentRepository}, not {repository}"
-msgstr "この環境は {repository} ではなく {environmentRepository} を開きます"
 
 msgid "This environment's repositories are fixed; promote a workspace again to change them"
 msgstr "この環境のリポジトリは固定されています。変更するにはワークスペースを再度昇格してください"
@@ -15801,9 +14469,6 @@ msgstr "このホストは使用中のアプリより古いバージョンです
 
 msgid "This is {label}'s own sign-in, which it also uses outside Organon. Sign out in {label} itself."
 msgstr "これは {label} 自身のサインインで、Organon の外でも使われます。サインアウトは {label} 側で行ってください。"
-
-msgid "This is taking longer than usual. The sandbox may still be pulling its image. It keeps going whether this window is open or not."
-msgstr "通常より時間がかかっています。サンドボックスはまだイメージを取得中かもしれません。このウィンドウを閉じても処理は続きます。"
 
 msgid "This is taking longer than usual. The session may already be ready. Reloading can pick it up."
 msgstr "通常より時間がかかっています。セッションはすでに準備できているかもしれません。再読み込みで表示される場合があります。"
@@ -16025,6 +14690,9 @@ msgstr "未ステージの変更をすべて元に戻し、追跡されていな
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "ステージ済みの変更をすべてステージ解除して元に戻します。ステージ済みの新規ファイルは削除されます。元に戻せません。"
 
+msgid "This window stopped getting updates from Organon. Reload it now?"
+msgstr "このウィンドウは Organon から更新を受け取れなくなりました。今すぐ再読み込みしますか？"
+
 msgid "This workbook could not be read."
 msgstr "このブックを読み込めませんでした。"
 
@@ -16039,9 +14707,6 @@ msgstr "このワークスペースには分岐元のプロジェクトがあり
 
 msgid "This workspace may have been removed, or you no longer have access to it."
 msgstr "このワークスペースは削除されたか、アクセス権がなくなった可能性があります。"
-
-msgid "This workspace moved"
-msgstr "このワークスペースは移動しました"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "このワークスペースの記録は残っていますが、ワークツリーフォルダはこのホスト上にありません。ターミナルとファイル操作は利用できません。"
@@ -16084,9 +14749,6 @@ msgstr "時間"
 
 msgid "Time zone"
 msgstr "タイムゾーン"
-
-msgid "Tinted"
-msgstr "色合い調整"
 
 msgid "Tip"
 msgstr "ヒント"
@@ -16289,9 +14951,6 @@ msgstr "高速モードのオン/オフを切り替え"
 msgid "Turn it back on in Settings → General."
 msgstr "「設定 → 全般」から再び表示できます。"
 
-msgid "Turn off"
-msgstr "オフにする"
-
 msgid "Turn off manual mode"
 msgstr "手動モードをオフにする"
 
@@ -16312,10 +14971,6 @@ msgstr "ファイルが変更されたためオフになっています"
 
 msgid "Two Hands"
 msgstr "両手"
-
-msgctxt "sort order"
-msgid "Type"
-msgstr "種類"
 
 msgid "Type <0>{hostName}</0> to confirm"
 msgstr "確認のため<0>{hostName}</0>と入力してください"
@@ -16373,12 +15028,6 @@ msgstr "音声を文字起こしできません"
 
 msgid "Unable to transcribe this recording"
 msgstr "この録音を文字起こしできません"
-
-msgid "Unarchive"
-msgstr "アーカイブ解除"
-
-msgid "Unarchive workspace"
-msgstr "ワークスペースのアーカイブを解除"
 
 msgid "Unassigned"
 msgstr "未割り当て"
@@ -16497,9 +15146,6 @@ msgstr "不明なワークスペース"
 msgid "Unlimited"
 msgstr "無制限"
 
-msgid "Unlink project"
-msgstr "プロジェクトのリンクを解除"
-
 msgid "Unlink task"
 msgstr "タスクのリンクを解除"
 
@@ -16518,10 +15164,6 @@ msgstr "未払い"
 msgid "Unpin"
 msgstr "ピン留めを解除"
 
-msgctxt "github release action"
-msgid "Unpublished"
-msgstr "非公開化"
-
 msgid "Unpushed"
 msgstr "未プッシュ"
 
@@ -16539,9 +15181,6 @@ msgstr "未読を先頭に"
 
 msgid "Unresolve"
 msgstr "解決を取り消す"
-
-msgid "Unresolved"
-msgstr "未解決"
 
 msgid "Unsaved changes"
 msgstr "未保存の変更"
@@ -16635,15 +15274,6 @@ msgstr "アップデートが必要です"
 msgid "update the branch prefix"
 msgstr "ブランチのプレフィックスを更新する"
 
-msgid "Update the host service on both computers and try again."
-msgstr "両方のコンピューターでホストサービスを更新してから、もう一度お試しください。"
-
-msgid "Update the host service on this device and try again."
-msgstr "このデバイスのホストサービスを更新してから、もう一度お試しください。"
-
-msgid "Update the value for <0>{key}</0>"
-msgstr "<0>{key}</0> の値を更新"
-
 msgid "Update this host to message subagents"
 msgstr "サブエージェントにメッセージを送るには、このホストを更新してください"
 
@@ -16656,9 +15286,6 @@ msgstr "更新済み"
 #. placeholder {0}: formatRelativeTime(new Date(item.updatedAt), now)
 msgid "Updated {0}"
 msgstr "更新: {0}"
-
-msgid "Updated {key}"
-msgstr "{key} を更新しました"
 
 msgid "Updated {updatedRelative}"
 msgstr "{updatedRelative}に更新"
@@ -16844,12 +15471,6 @@ msgstr "user@host、ssh://user@host:2222、または ssh config のエイリア�
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectIdがワークスペースのプロジェクトと一致しません"
 
-msgid "Value"
-msgstr "値"
-
-msgid "Variables"
-msgstr "変数"
-
 msgid "Vercel AI Gateway"
 msgstr "Vercel AI Gateway"
 
@@ -16938,9 +15559,6 @@ msgstr "ビュー名"
 msgid "View on GitHub"
 msgstr "GitHubで表示"
 
-msgid "View open roles"
-msgstr "募集中の職種を見る"
-
 msgid "View profile"
 msgstr "プロフィールを表示"
 
@@ -16960,12 +15578,6 @@ msgstr "表示中"
 msgid "Visibility"
 msgstr "公開範囲"
 
-msgid "Visible to"
-msgstr "公開範囲"
-
-msgid "VoiceOver"
-msgstr "VoiceOver"
-
 msgid "Volume"
 msgstr "音量"
 
@@ -16974,13 +15586,6 @@ msgstr "VS Code"
 
 msgid "Wait for workspace setup before starting agents"
 msgstr "エージェント起動前にワークスペースのセットアップを待つ"
-
-#. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
-msgid "Waiting {0}% of the last minute"
-msgstr "直近 1 分間の {0}% は CPU 待ち"
-
-msgid "Waiting for activity data"
-msgstr "アクティビティデータを待機中"
 
 msgid "Waiting for approval. Keep this dialog open."
 msgstr "承認を待っています。このダイアログは開いたままにしてください。"
@@ -16994,9 +15599,6 @@ msgstr "サインインを待機中…"
 msgid "Waiting for the subagent's first message…"
 msgstr "サブエージェントの最初のメッセージを待っています…"
 
-msgid "Waiting for your input"
-msgstr "入力を待っています"
-
 msgid "Waiting on background work"
 msgstr "バックグラウンド処理を待っています"
 
@@ -17005,9 +15607,6 @@ msgstr "起動間隔"
 
 msgid "Wake up"
 msgstr "起動する"
-
-msgid "Waking up workspace"
-msgstr "ワークスペースを起動中"
 
 msgid "Warn before closing a running terminal"
 msgstr "実行中のターミナルを閉じる前に警告"
@@ -17054,9 +15653,6 @@ msgstr "コーディングエージェント軍団を動かせるよう、シー
 msgid "We'll bring you back as soon as we reconnect."
 msgstr "再接続でき次第、元の画面に戻ります。"
 
-msgid "We're hiring"
-msgstr "採用中"
-
 msgid "Web Fetch"
 msgstr "ウェブ取得"
 
@@ -17071,9 +15667,6 @@ msgstr "Web サーバー"
 
 msgid "Webhook trigger not found"
 msgstr "Webhookトリガーが見つかりません"
-
-msgid "Webhook triggered"
-msgstr "Webhookトリガー"
 
 msgid "Website"
 msgstr "ウェブサイト"
@@ -17174,17 +15767,11 @@ msgstr "ワークスペースでターミナルとチャットを表示する側
 msgid "Where detected-port badges in the sidebar open when clicked."
 msgstr "サイドバーの検出ポートバッジをクリックしたときの開き方。"
 
-msgid "Where did you hear about Organon?"
-msgstr "Organon をどこで知りましたか？（詳細）"
-
 msgid "Where the repository and new worktrees live on this host."
 msgstr "このホスト上でリポジトリと新規ワークツリーを置く場所。"
 
 msgid "Where this terminal script is available."
 msgstr "このターミナルスクリプトを利用できる範囲。"
-
-msgid "Where? (optional)"
-msgstr "どこで？（任意）"
 
 msgid "Who can open it"
 msgstr "開ける人"
@@ -17199,12 +15786,6 @@ msgctxt "context window size"
 msgid "Window"
 msgstr "サイズ"
 
-msgid "with an attachment"
-msgstr "添付ファイルあり"
-
-msgid "with or without attachments"
-msgstr "添付の有無を問わず"
-
 msgid "Work with your agents across your favorite tools"
 msgstr "お気に入りのツールでエージェントと連携"
 
@@ -17218,9 +15799,6 @@ msgstr "作業時間 {0}分{1}秒"
 
 msgid "Worked for {seconds}s"
 msgstr "作業時間 {seconds}秒"
-
-msgid "Workflow run completed…"
-msgstr "ワークフロー実行完了…"
 
 msgid "Working"
 msgstr "作業中"
@@ -17251,9 +15829,6 @@ msgstr "ワークスペースのアクティビティ"
 msgid "Workspace agents"
 msgstr "ワークスペースのエージェント"
 
-msgid "Workspace archived"
-msgstr "ワークスペースをアーカイブしました"
-
 msgid "Workspace config"
 msgstr "ワークスペースの設定"
 
@@ -17271,9 +15846,6 @@ msgstr "ワークスペースが見つかりません"
 
 msgid "Workspace path is not available"
 msgstr "ワークスペースのパスを利用できません"
-
-msgid "Workspace restored"
-msgstr "ワークスペースを復元しました"
 
 msgid "workspace root"
 msgstr "ワークスペースルート"
@@ -17295,9 +15867,6 @@ msgstr "ワークスペースのworktreeを利用できません"
 
 msgid "Workspaces"
 msgstr "ワークスペース"
-
-msgid "Workspaces started from this environment will stop receiving it."
-msgstr "この環境から起動したワークスペースはこれを受け取らなくなります。"
 
 msgid "Workspaces you can open will show up here."
 msgstr "開けるワークスペースがここに表示されます。"
@@ -17366,10 +15935,6 @@ msgstr "書き込み済み"
 
 msgid "X handle"
 msgstr "X ハンドル"
-
-msgctxt "machine size"
-msgid "X-Large"
-msgstr "X-大"
 
 msgid "Yellow"
 msgstr "黄"
@@ -17450,9 +16015,6 @@ msgstr "このホストへのアクセス権がありません"
 msgid "You don't have permission to remove this member"
 msgstr "このメンバーを削除する権限がありません"
 
-msgid "You have unsaved environment variables. Are you sure you want to close?"
-msgstr "保存していない環境変数があります。閉じてもよろしいですか？"
-
 msgid "You mentioned {names}, but they're not in #{channelName}. Add them to the channel?"
 msgstr "{names}をメンションしましたが、#{channelName} のメンバーではありません。チャンネルに追加しますか？"
 
@@ -17496,9 +16058,6 @@ msgstr "自分のロールを{currentRoleName}から{newRoleName}に変更しよ
 msgid "You're all set!"
 msgstr "準備完了です!"
 
-msgid "You're one of our most active users. Come help us build it."
-msgstr "最もアクティブなユーザーのお一人です。一緒に作りませんか。"
-
 msgid "You're signed in"
 msgstr "サインインしました"
 
@@ -17507,9 +16066,6 @@ msgstr "最新の状態です!"
 
 msgid "You're viewing #{channelName}"
 msgstr "#{channelName} を表示しています"
-
-msgid "Your account can be connected later in Settings → Connections"
-msgstr "アカウントは後で 設定 → 接続 から接続できます"
 
 msgid "Your account is managed by your organization. Contact your admin to create a new organization."
 msgstr "アカウントは組織によって管理されています。新しい組織を作成するには管理者に連絡してください。"
@@ -17526,14 +16082,8 @@ msgstr "チャット履歴は残ります。再起動するのはエージェン
 msgid "Your chats, next to your work"
 msgstr "チャットを作業のすぐそばに"
 
-msgid "Your cloud workspaces will no longer be able to reach this host."
-msgstr "クラウドワークスペースからこのホストにアクセスできなくなります。"
-
 msgid "Your email, next to your work"
 msgstr "メールを作業のすぐそばに"
-
-msgid "Your GitHub account"
-msgstr "あなたの GitHub アカウント"
 
 msgid "Your GitHub account cannot reach a repository in this environment"
 msgstr "あなたの GitHub アカウントはこの環境のリポジトリにアクセスできません"
@@ -17567,9 +16117,6 @@ msgstr "組織がクラウドの利用上限に達しました。このワーク
 msgid "Your organization has reached its environment limit ({0}). Archive an environment, or upgrade in Settings, Billing to add more."
 msgstr "組織が環境数の上限（{0}）に達しました。環境をアーカイブするか、「設定」の「請求」でアップグレードして追加してください。"
 
-msgid "Your organization has reached its limit of {reachedLimit} environments. Archive one to make room."
-msgstr "組織の環境数が上限の {reachedLimit} に達しました。空きを作るには 1 つアーカイブしてください。"
-
 #. js-lingui-explicit-id
 msgid "serverError.plugins.managedByOrganization"
 msgstr "{plugin} は組織によってインストールされているため、アンインストールできません。無効にすることはできます。"
@@ -17577,14 +16124,8 @@ msgstr "{plugin} は組織によってインストールされているため、
 msgid "Your organization installs this plugin for you. You can disable it, but not remove it."
 msgstr "このプラグインは組織によってインストールされています。無効にはできますが、削除はできません。"
 
-msgid "Your organization reached its cloud usage limit. This workspace stops in a few minutes unless the limit is raised."
-msgstr "組織がクラウドの利用上限に達しました。上限を引き上げない限り、このワークスペースは数分後に停止します。"
-
 msgid "Your own accounts. Your organization's integrations let Organon reach its tools; connecting yours makes the work Organon does for you show up as you."
 msgstr "あなた自身のアカウントです。組織の連携は Organon がそのツールにアクセスするためのもので、あなたのアカウントを接続すると、Organon があなたのために行った作業があなたの名前で表示されます。"
-
-msgid "Your plan does not include cloud environments."
-msgstr "ご利用のプランにはクラウド環境が含まれていません。"
 
 msgid "Your plan does not include cloud environments. Upgrade in Settings, Billing to create one."
 msgstr "ご利用のプランにはクラウド環境が含まれていません。作成するには、設定の請求からアップグレードしてください。"
@@ -17615,9 +16156,6 @@ msgstr "現在のバージョン: {currentVersion}"
 
 msgid "Your workspace admin turns on device code sign-in for Codex."
 msgstr "Codex のデバイスコードによるサインインは、ワークスペースの管理者が有効にします。"
-
-msgid "Your workspace is unchanged. You can move it again in a few minutes."
-msgstr "ワークスペースは変更されていません。数分後にもう一度移動できます。"
 
 msgid "Zap"
 msgstr "稲妻"

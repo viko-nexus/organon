@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
+import { msg } from "@lingui/core/macro";
+import { i18n } from "@organon/i18n";
 import type { BrowserWindow } from "electron";
-import { app, nativeTheme } from "electron";
+import { app, dialog, nativeTheme } from "electron";
 import log from "electron-log/main";
 import { createWindow } from "lib/electron-app/factories/windows/create";
 import { createTrpcContext } from "lib/trpc/context";
@@ -10,6 +12,7 @@ import { getProductDisplayName } from "main/lib/app-display-name";
 import { resolveDevWorkspaceName } from "main/lib/dev-workspace-name";
 import { getIconPath } from "main/lib/dock-icon";
 import { isExpectedRendererExit } from "main/lib/renderer-exit";
+import { watchRendererIpc } from "main/lib/renderer-ipc-watchdog";
 import {
 	APP_PARTITION,
 	PLATFORM,
@@ -369,6 +372,32 @@ export async function createPlatformWindow({
 
 	ipcHandler?.attachWindow(window);
 	browserManager.registerHostWindow(window.webContents);
+	const stopIpcWatchdog = watchRendererIpc(window.webContents, {
+		onDead: () => {
+			log.warn("[main-window] Renderer stopped answering messages from main", {
+				url: window.webContents.getURL(),
+			});
+			void dialog
+				.showMessageBox(window, {
+					type: "warning",
+					message: i18n._(
+						msg({
+							message:
+								"This window stopped getting updates from Organon. Reload it now?",
+						}),
+					),
+					buttons: [
+						i18n._(msg({ message: "Reload" })),
+						i18n._(msg({ message: "Not now" })),
+					],
+					defaultId: 0,
+					cancelId: 1,
+				})
+				.then(({ response }) => {
+					if (response === 0 && !window.isDestroyed()) window.reload();
+				});
+		},
+	});
 
 	// A pane leaving HTML fullscreen can leave its <webview> as this document's
 	// fullscreen element. Exiting before the macOS animation ends never settles.
@@ -507,6 +536,7 @@ export async function createPlatformWindow({
 		});
 		persistedZoomLevel = zoomLevel;
 
+		stopIpcWatchdog();
 		ipcHandler?.detachWindow(window);
 		unregisterWindow(window.id);
 
