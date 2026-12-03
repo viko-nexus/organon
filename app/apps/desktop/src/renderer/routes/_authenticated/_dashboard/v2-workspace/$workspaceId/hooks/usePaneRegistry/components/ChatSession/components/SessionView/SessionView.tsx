@@ -32,6 +32,10 @@ import { useNow } from "renderer/hooks/useNow";
 import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions";
 import { useStableList } from "renderer/hooks/useStableList";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
+import {
+	recordFeatureEvent,
+	useRecordFeatureEventOnce,
+} from "renderer/lib/feature-events";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import type { OpenFile } from "../../../../../../types";
 import {
@@ -790,6 +794,41 @@ export function SessionView({
 		);
 	}, [loaded, limitKey, limit?.resumeAtReset, agentSwitch, held, agentLabel]);
 
+	const showsUsageLimit = Boolean(usageLimit) && !held;
+	useRecordFeatureEventOnce(
+		showsUsageLimit ? `${client.sessionId}:${limitKey}` : null,
+		"usage_limit_shown",
+		{
+			harness: harness ?? null,
+			window: limit?.window ?? null,
+			model: limit?.model ?? null,
+			resetsAtMs: limit?.resetsAtMs ?? null,
+			hasFallback: Boolean(agentSwitch?.fallback),
+			sessionId: client.sessionId ?? null,
+		},
+	);
+	const showsCacheGuard =
+		!showsUsageLimit &&
+		Boolean(cacheWarning && sessionUsage) &&
+		!held &&
+		handoffClientId === null &&
+		queuedPrompts.length === 0;
+	useRecordFeatureEventOnce(
+		showsCacheGuard ? `${client.sessionId}:${idleSinceMs}` : null,
+		"cache_guard_shown",
+		{
+			contextUsed: sessionUsage?.contextUsed ?? null,
+			minutesLeft: cacheWarning?.minutesLeft ?? null,
+			sessionId: client.sessionId ?? null,
+		},
+	);
+	const recordCacheGuardAction = (action: string) =>
+		recordFeatureEvent("cache_guard_action", {
+			action,
+			contextUsed: sessionUsage?.contextUsed ?? null,
+			sessionId: client.sessionId ?? null,
+		});
+
 	const heldQueued = held?.queued;
 	const heldLaunched = held?.launched;
 	const heldOutbox = useMemo(
@@ -941,7 +980,13 @@ export function SessionView({
 								hostUrl={usageLimit.hostUrl}
 								limit={usageLimit.limit}
 								modelLabel={usageLimit.modelLabel}
-								onRespond={usageLimit.respond}
+								onRespond={(action) => {
+									recordFeatureEvent("usage_limit_action", {
+										action,
+										sessionId: client.sessionId ?? null,
+									});
+									usageLimit.respond(action);
+								}}
 								onSwitchAccount={usageLimit.onSwitchAccount}
 								sessionAccount={usageLimit.sessionAccount}
 							/>
@@ -958,6 +1003,7 @@ export function SessionView({
 										(command) => command.name === "compact",
 									)
 										? () => {
+												recordCacheGuardAction("compact");
 												setCacheDismissedAt(idleSinceMs);
 												sendPrompt([{ type: "text", text: "/compact" }]);
 											}
@@ -966,12 +1012,16 @@ export function SessionView({
 								onContinueInNewChat={
 									continueInNewChatLocally
 										? () => {
+												recordCacheGuardAction("continue_without_summary");
 												setCacheDismissedAt(idleSinceMs);
 												continueInNewChatLocally();
 											}
 										: undefined
 								}
-								onDismiss={() => setCacheDismissedAt(idleSinceMs)}
+								onDismiss={() => {
+									recordCacheGuardAction("dismiss");
+									setCacheDismissedAt(idleSinceMs);
+								}}
 							/>
 						) : undefined
 					}

@@ -19,6 +19,7 @@ import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTermina
 import { useWorkspaceEvent } from "renderer/hooks/host-service/useWorkspaceEvent";
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
+import { recordFeatureEvent } from "renderer/lib/feature-events";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
@@ -536,6 +537,14 @@ export function AcpChatPane({
 					}
 				}
 				if (!mounted.current) return;
+				recordFeatureEvent("agent_switch", {
+					from: agent.id,
+					to: presetId,
+					toConfig: options?.configId ?? null,
+					reason: options?.reason ?? "manual",
+					sessionId: sessionId ?? null,
+					handoffChars: transcript.trim().length,
+				});
 				onSwitchAgent(target);
 			},
 		};

@@ -459,6 +459,10 @@
 			"types": "./src/auth-token-crypto.ts",
 			"default": "./src/auth-token-crypto.ts"
 		},
+		"./feature-events": {
+			"types": "./src/feature-events.ts",
+			"default": "./src/feature-events.ts"
+		},
 		"./rotating-log": {
 			"types": "./src/rotating-log.ts",
 			"default": "./src/rotating-log.ts"

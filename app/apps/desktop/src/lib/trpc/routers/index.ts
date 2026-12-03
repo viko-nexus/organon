@@ -10,6 +10,7 @@ import { createDictationRouter } from "./dictation";
 import { createDocumentPreviewRouter } from "./document-preview";
 import { createDownloadsRouter } from "./downloads";
 import { createExternalRouter } from "./external";
+import { createFeatureEventsRouter } from "./feature-events";
 import { createGithubStarRouter } from "./github-star";
 import { createHostServiceCoordinatorRouter } from "./host-service-coordinator";
 import { createKeyboardLayoutRouter } from "./keyboardLayout";
@@ -76,6 +77,7 @@ export const createAppRouter = (getWindow: () => BrowserWindow | null) => {
 		ringtone: createRingtoneRouter(getWindow),
 		hostServiceCoordinator: createHostServiceCoordinatorRouter(),
 		keyboardLayout: createKeyboardLayoutRouter(),
+		featureEvents: createFeatureEventsRouter(),
 		migration: createMigrationRouter(),
 	});
 };
