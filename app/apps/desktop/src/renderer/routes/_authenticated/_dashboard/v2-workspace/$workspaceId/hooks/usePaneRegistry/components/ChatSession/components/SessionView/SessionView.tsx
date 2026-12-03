@@ -1,3 +1,4 @@
+import { attemptFallbackSwitch } from "./utils/attemptFallbackSwitch";
 import { useLingui } from "@lingui/react/macro";
 import type { SessionClient } from "@organon/chat/client";
 import {
@@ -219,7 +220,7 @@ export function SessionView({
 				/** Prompts waiting in this chat's queue, to send after the handoff. */
 				queued?: UserContent[][];
 			},
-		) => void;
+		) => Promise<boolean | void> | boolean | void;
 	};
 	openFile?: OpenFile;
 	openDiff?: OpenDiff;
@@ -779,42 +780,43 @@ export function SessionView({
 		sessionAccount,
 	]);
 
-	// A limit that arrives while the chat is open moves it to the fallback
-	// provider once; one already there when the chat loads is left to the user.
+	// A limit present on load stays manual; a new limit retries until its move is accepted.
 	const limitKey = limit
 		? `${limit.window ?? ""}:${limit.resetsAtMs ?? ""}`
 		: null;
 	const seenLimitKey = useRef<string | null | undefined>(undefined);
-	// One automatic move per limit; a later limit on the new login moves again.
+	const pendingLimitKey = useRef<string | null>(null);
 	const movedForLimit = useRef<string | null>(null);
+	const movingForLimit = useRef(false);
+	const [fallbackRetry, setFallbackRetry] = useState(0);
 	useEffect(() => {
 		if (!loaded) return;
 		if (seenLimitKey.current === undefined) {
 			seenLimitKey.current = limitKey;
 			return;
 		}
-		if (limitKey === seenLimitKey.current) return;
-		seenLimitKey.current = limitKey;
+		if (limitKey !== seenLimitKey.current) {
+			seenLimitKey.current = limitKey;
+			pendingLimitKey.current = limitKey;
+		}
 		const fallback = agentSwitch?.fallback;
-		if (!limitKey || !fallback || held || limit?.resumeAtReset) return;
+		if (!limitKey || pendingLimitKey.current !== limitKey || !fallback || held || limit?.resumeAtReset) return;
 		if (movedForLimit.current === limitKey) return;
-		movedForLimit.current = limitKey;
-		agentSwitch.onSwitch(
-			fallback.presetId,
-			null,
-			buildChatHandoffTranscript(
-				timelineRef.current,
-				snapshotRef.current,
-				agentLabel ?? "Agent",
-			),
-			snapshotRef.current.session?.modeId,
-			{
-				key: fallback.key,
-				reason: "usage_limit",
-				queued: queuedRef.current.map((prompt) => prompt.content),
-			},
-		);
-	}, [loaded, limitKey, limit?.resumeAtReset, agentSwitch, held, agentLabel]);
+		const timer = setTimeout(() => setFallbackRetry((value) => value + 1), 1_000);
+		if (!movingForLimit.current) {
+			movingForLimit.current = true;
+			void attemptFallbackSwitch(movedForLimit, limitKey, () => agentSwitch.onSwitch(
+				fallback.presetId,
+				null,
+				buildChatHandoffTranscript(timelineRef.current, snapshotRef.current, agentLabel ?? "Agent"),
+				snapshotRef.current.session?.modeId,
+				{ key: fallback.key, reason: "usage_limit", queued: queuedRef.current.map((prompt) => prompt.content) },
+			)).finally(() => {
+				movingForLimit.current = false;
+			});
+		}
+		return () => clearTimeout(timer);
+	}, [loaded, limitKey, limit?.resumeAtReset, agentSwitch, held, agentLabel, fallbackRetry]);
 
 	const showsUsageLimit = Boolean(usageLimit) && !held;
 	useRecordFeatureEventOnce(

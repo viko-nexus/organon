@@ -474,7 +474,7 @@ export function AcpChatPane({
 			reason?: "usage_limit",
 			model?: string,
 		) => {
-			if (!harness || !sessionId || recoveryInFlight.current) return;
+			if (!harness || !sessionId || recoveryInFlight.current) return false;
 			recoveryInFlight.current = true;
 			setSwitchingAccount(true);
 			try {
@@ -488,7 +488,7 @@ export function AcpChatPane({
 					reason: reason ?? "manual",
 					sessionId,
 				});
-				if (!mounted.current) return;
+				if (!mounted.current) return false;
 				// As the runtime resumes after a limit: the queue first, else a plain continue.
 				if (reason === "usage_limit" && queued.length === 0) {
 					continueAfterRestart.current = CONTINUE_PROMPT;
@@ -498,10 +498,12 @@ export function AcpChatPane({
 				const restarted = await start(harness, agentSessionId, true, model);
 				if (!restarted) continueAfterRestart.current = null;
 				if (!restarted && mounted.current) setTransferredFrom(null);
+				return restarted;
 			} catch (error) {
 				recoveryInFlight.current = false;
 				console.error("[acp-chat] account switch failed", error);
 				toast.error(t({ message: "Couldn't stop the chat" }));
+				return false;
 			} finally {
 				if (mounted.current) setSwitchingAccount(false);
 			}
@@ -650,11 +652,11 @@ export function AcpChatPane({
 			model?: string,
 		) => {
 			const provider = account.agent;
-			if (provider !== "claude" && provider !== "codex") return;
+			if (provider !== "claude" && provider !== "codex") return false;
 			const to =
 				entries.find((entry) => entry.key === fallbackAccountKey(account))
 					?.label ?? `${labelOf(provider)} · ${accountName(account)}`;
-			void switchAccount(
+			return switchAccount(
 				async () => {
 					await setDefaultAccount({
 						agent: provider,
@@ -733,11 +735,10 @@ export function AcpChatPane({
 							(account) => fallbackAccountKey(account) === launch?.account,
 						);
 				if (ownLogin) {
-					moveToLogin(ownLogin, options?.reason, model?.id);
-					return;
+					return moveToLogin(ownLogin, options?.reason, model?.id);
 				}
 				// One switch at a time: an automatic move and a click must not both run.
-				if (recoveryInFlight.current) return;
+				if (recoveryInFlight.current) return false;
 				recoveryInFlight.current = true;
 				try {
 					const label = configId
@@ -783,7 +784,7 @@ export function AcpChatPane({
 						toast.error(errorMessage(error, t({ message: "Unknown error" })));
 						return false;
 					}
-					if (!mounted.current) return;
+					if (!mounted.current) return false;
 					recordFeatureEvent("agent_switch", {
 						from: agent.id,
 						to: presetId,
@@ -806,6 +807,7 @@ export function AcpChatPane({
 						from: fromLabel,
 						...(options?.reason ? { reason: options.reason } : {}),
 					});
+					return true;
 				} finally {
 					recoveryInFlight.current = false;
 				}
