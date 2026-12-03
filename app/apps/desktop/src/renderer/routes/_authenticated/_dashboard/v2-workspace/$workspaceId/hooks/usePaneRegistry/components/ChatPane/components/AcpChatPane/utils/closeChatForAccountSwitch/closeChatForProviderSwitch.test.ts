@@ -26,7 +26,7 @@ test("queued prompts are retained before a post-close account failure", async ()
 	await expect(closeChatForAccountSwitch({
 		transport: {
 			async respondToUsageLimit() {},
-			async getQueue() { return { live: true, paused: true, prompts: [{ content: queued[0]!, fullContent: queued[0]! }] }; },
+			async getQueue() { return { live: true, paused: true, prompts: queued.map((content, index) => ({ itemId: `queued-${index}`, queuedAtMs: 0, content, fullContent: content })) }; },
 			async closeSession() {},
 		},
 		sessionId: "old",
