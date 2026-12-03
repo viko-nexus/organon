@@ -46,12 +46,18 @@ export async function closeChatForAccountSwitch({
 	sessionId,
 	setAccount,
 	onClosed,
+	closed,
 }: {
 	transport: Transport;
 	sessionId: string;
 	setAccount: () => Promise<unknown>;
 	onClosed?: (queued: UserContent[][]) => void;
+	closed?: ClosedSwitch;
 }): Promise<UserContent[][]> {
+	if (closed?.current?.sessionId === sessionId) {
+		await setAccount();
+		return closed.current.queued;
+	}
 	await transport.respondToUsageLimit({
 		sessionId,
 		commandId: crypto.randomUUID(),
@@ -63,6 +69,8 @@ export async function closeChatForAccountSwitch({
 	await closeChatForProviderSwitch({
 		transport,
 		sessionId,
+		queued,
+		closed,
 		setAccount: async () => {
 			onClosed?.(queued);
 			await setAccount();

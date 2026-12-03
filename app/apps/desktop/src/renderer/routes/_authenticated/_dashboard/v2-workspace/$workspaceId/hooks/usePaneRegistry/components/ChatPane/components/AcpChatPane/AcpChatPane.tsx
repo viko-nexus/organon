@@ -490,6 +490,7 @@ export function AcpChatPane({
 					sessionId,
 					setAccount,
 					onClosed: onRestoreQueuedPrompts,
+					closed: closedSwitch,
 				});
 				recordFeatureEvent("account_switch", {
 					agent: agent?.id ?? null,

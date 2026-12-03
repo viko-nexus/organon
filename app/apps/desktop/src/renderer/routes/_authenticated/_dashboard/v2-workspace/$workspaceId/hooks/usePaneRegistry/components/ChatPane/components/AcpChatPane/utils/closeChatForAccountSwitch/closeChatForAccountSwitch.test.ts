@@ -90,6 +90,30 @@ test("an account switch preserves the full queue before disposing the old sessio
 	}
 });
 
+test("runtime account switch retries after account selection fails on a closed session", async () => {
+	const { harnesses } = fakeHarnessRegistry({
+		start: [{ kind: "session", session: { status: "idle", usageLimit: { hitAtMs: 1 } } }],
+		turns: [],
+	});
+	const runtime = createTestRuntime({ harnesses });
+	const transport = createChatRouter(runtime, { resolveCwd: () => "/tmp" }).createCaller({});
+	try {
+		const { sessionId } = await transport.createSession({ commandId: crypto.randomUUID(), workspaceId: "workspace-1", harness: "fake" });
+		await flush();
+		await transport.prompt({ commandId: crypto.randomUUID(), sessionId, clientId: crypto.randomUUID(), content: prompts[0] ?? [] });
+		const closed = { current: null as { sessionId: string; queued: UserContent[][] } | null };
+		let attempts = 0;
+		const setAccount = async () => { if (++attempts === 1) throw new Error("account failed"); };
+		await expect(closeChatForAccountSwitch({ transport, sessionId, setAccount, closed })).rejects.toThrow("account failed");
+		expect(runtime.live.get(sessionId)).toBeNull();
+		const saved = await closeChatForAccountSwitch({ transport, sessionId, setAccount, closed });
+		expect(saved).toEqual([prompts[0]]);
+		expect(attempts).toBe(2);
+	} finally {
+		await runtime.dispose();
+	}
+});
+
 test.each([
 	"queue",
 	"account",
