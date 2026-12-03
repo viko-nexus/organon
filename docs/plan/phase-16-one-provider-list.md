@@ -156,9 +156,17 @@ private evidence directory above. The owned scratch runtime session was explicit
 restored, and the dev app stopped. Agent configuration count remains 23. Existing scratch history
 and the owner's SSO login remain for evidence; these are not represented as a full database reset.
 
+**Candidate build:** completed on 2026-12-04 from
+[12cf65215](https://github.com/viko-nexus/organon/commit/12cf65215), without installing, at
+`app/apps/desktop/release-phase16/mac-arm64/Organon.app` (version 2.0.9).
+`codesign --verify --deep --strict` passed; the designated requirement uses the local signing
+certificate and identifier `com.vikonexus.organon`. A recursive binary scan found **0 home-path
+matches**. The bundle contains the provider identity, queued-switch, gateway-token, move-notice
+and actionable-error markers. These are packaging checks, not installed-app E2E.
+
 **Release gate:** Claude upstream OAuth renewal and a real automatic-limit fallback journey remain
-blocked. A candidate build may be prepared, but no merge or unattended install is claimed. The
-owner's absence does not count as approval to answer authentication prompts.
+blocked. No merge or unattended install is claimed. The owner's absence does not count as approval
+to answer authentication prompts.
 
 **Still pending:** installed-app E2E with evidence for new 9Router · Codex chat, move to
 9Router · Claude, correct active-entry dot and move notice, and restoration of any test data.
