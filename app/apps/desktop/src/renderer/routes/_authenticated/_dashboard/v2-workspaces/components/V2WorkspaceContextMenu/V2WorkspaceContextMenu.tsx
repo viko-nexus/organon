@@ -23,11 +23,9 @@ import {
 } from "react-icons/lu";
 import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
-import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useCopyShareLink } from "renderer/routes/_authenticated/_dashboard/hooks/useCopyShareLink";
-import { useCloudSidebarStore } from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
 import { navigateToV2Workspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dashboard/v2-workspaces/hooks/useAccessibleV2Workspaces";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
@@ -78,7 +76,6 @@ export function V2WorkspaceContextMenu({
 		useDashboardSidebarState();
 	const { copyToClipboard } = useCopyToClipboard();
 	const copyShareLink = useCopyShareLink();
-	const organizationId = useActiveOrganizationId();
 	const hostUrl = useHostUrl(workspace.hostId);
 	const isCloud = workspace.hostType === "cloud";
 	const isArchived = workspace.archivedAt != null;
@@ -128,17 +125,7 @@ export function V2WorkspaceContextMenu({
 		workspace.id,
 	]);
 
-	// The cloud sidebar store is read at call time: a subscription per row
-	// would re-render the whole list on every pin.
 	const addToSidebar = useCallback(() => {
-		if (isCloud) {
-			if (organizationId) {
-				useCloudSidebarStore
-					.getState()
-					.setInSidebar(organizationId, workspace.id, true);
-			}
-			return;
-		}
 		const add = () =>
 			ensureWorkspaceInSidebar(workspace.id, workspace.projectId);
 		if (workspace.hostType === "local-device") {
@@ -149,8 +136,6 @@ export function V2WorkspaceContextMenu({
 	}, [
 		ensureWorkspaceInSidebar,
 		gateFeature,
-		isCloud,
-		organizationId,
 		workspace.hostType,
 		workspace.id,
 		workspace.projectId,
@@ -158,14 +143,6 @@ export function V2WorkspaceContextMenu({
 
 	const removeFromSidebar = useCallback(() => {
 		if (isCurrentRoute || !canRemoveFromSidebar) return;
-		if (isCloud) {
-			if (organizationId) {
-				useCloudSidebarStore
-					.getState()
-					.setInSidebar(organizationId, workspace.id, false);
-			}
-			return;
-		}
 		// Hide directly (synchronous optimistic write) rather than routing
 		// through the intent store + RemoveFromSidebarMount effect, which adds
 		// an extra render cycle of latency. The list view is never a workspace
@@ -178,10 +155,8 @@ export function V2WorkspaceContextMenu({
 		hideWorkspaceInSidebar(workspace.id, workspace.projectId);
 	}, [
 		canRemoveFromSidebar,
-		isCloud,
 		isCurrentRoute,
 		hideWorkspaceInSidebar,
-		organizationId,
 		workspace.id,
 		workspace.projectId,
 	]);

@@ -22,7 +22,6 @@ import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
-import { StoredChatTranscript } from "../../../../../../components/StoredChatTranscript";
 import type { OpenFile } from "../../../../../../types";
 import { isChatSessionReopened } from "../../../../../../utils/closedChatSessions";
 import { saveLastChatAgent } from "../../../../../../utils/lastChatAgent";
@@ -49,7 +48,6 @@ import { AcpRecovery } from "./components/AcpRecovery";
 import { DraftChat } from "./components/DraftChat";
 import { useChatSessionLiveness } from "./hooks/useChatSessionLiveness";
 import { useReplacementSession } from "./hooks/useReplacementSession";
-import { useStoredChatSnapshot } from "./hooks/useStoredChatSnapshot";
 import { closeChatForAccountSwitch } from "./utils/closeChatForAccountSwitch";
 import { createWhenReachable } from "./utils/createWhenReachable";
 import {
@@ -160,7 +158,6 @@ export function AcpChatPane({
 	const snapshotWorktree = useChatTurnSnapshotsEnabled();
 	const { client, wiring } = useSessionClient(sessionId);
 	const forkChatSession = useForkChatSession(workspaceId);
-	const storedSnapshot = useStoredChatSnapshot(sessionId);
 	const { forkToWorktree, canForkToWorktree } = useForkChat(workspaceId);
 	const { hostUrl } = useWorkspaceClient();
 	const hostInfo = useHostServiceInfo(hostUrl);
@@ -864,26 +861,6 @@ export function AcpChatPane({
 				</div>
 			);
 		}
-		if (storedSnapshot && sessionId) {
-			return (
-				<DraftChat
-					draftKey={draftKey}
-					getOpenFilePaths={getOpenFilePaths}
-					isActive={isActive}
-					onOpenHistory={onOpenHistory}
-					onQueue={onQueuePrompt}
-					queued={pendingPrompts}
-					transcript={
-						<StoredChatTranscript
-							chatId={sessionId}
-							pending={pendingPrompts}
-							snapshot={storedSnapshot}
-						/>
-					}
-					workspaceId={workspaceId}
-				/>
-			);
-		}
 		return draft();
 	}
 
@@ -903,7 +880,6 @@ export function AcpChatPane({
 					}
 				: {})}
 			key={sessionId}
-			storedSnapshot={storedSnapshot}
 			onPendingPromptsSent={onPendingPromptsSent}
 			onLaunchPromptDelivered={
 				launchPrompt ? onLaunchPromptDelivered : undefined

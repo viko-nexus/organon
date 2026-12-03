@@ -1,34 +1,21 @@
-import { isLiveCloudWorkspaceStatus } from "@organon/shared/cloud-workspace-status";
 import { eq } from "@tanstack/db";
 import { useLiveQuery } from "@tanstack/react-db";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef } from "react";
-import type { HostShapedWorkspace } from "renderer/hooks/host-workspaces/useHostWorkspaces";
-import {
-	type CloudWorkspaceRow,
-	useCloudWorkspaces,
-} from "renderer/hooks/useCloudWorkspaces";
 import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/components/StateScreenShell";
 import { WorkspaceNotFoundState } from "renderer/routes/_authenticated/_dashboard/components/WorkspaceNotFoundState";
-import { useUnarchiveCloudWorkspace } from "renderer/routes/_authenticated/_dashboard/hooks/useUnarchiveCloudWorkspace";
-import { useCloudSidebarStore } from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
-import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import { useWorkspaceTransactionsStore } from "renderer/stores/workspace-creates";
-import { CloudWorkspaceArchivedState } from "../components/CloudWorkspaceArchivedState";
-import { CloudWorkspaceProvisioningState } from "../components/CloudWorkspaceProvisioningState";
 import { WorkspaceCreateErrorState } from "../components/WorkspaceCreateErrorState";
 import { WorkspaceCreatingState } from "../components/WorkspaceCreatingState";
 import { WorkspaceHostIncompatibleState } from "../components/WorkspaceHostIncompatibleState";
-import { useArchivedCloudWorkspace } from "../hooks/useArchivedCloudWorkspace";
 import { useRemoteHostStatus } from "../hooks/useRemoteHostStatus";
 import { useWorkspaceMissVerdict } from "../hooks/useWorkspaceMissVerdict";
 import { WorkspaceProvider } from "../providers/WorkspaceProvider";
-import { StoredCloudChat } from "./components/StoredCloudChat";
 
 export const Route = createFileRoute(
 	"/_authenticated/_dashboard/v2-workspace/$workspaceId",
@@ -76,39 +63,7 @@ function V2WorkspaceLayout() {
 				: null,
 		[hostWorkspaces, workspaceId],
 	);
-	// The open workspace's sandbox joins the fan-out as its own host, so a
-	// cloud workspace is found the same way as any other — but it has no
-	// v2_hosts row for the remote version gate to check.
-	const { targets: sandboxes } = useSandboxAccess();
-	const sandbox =
-		sandboxes.find((candidate) => candidate.workspaceId === workspaceId) ??
-		null;
-	const isCloud = sandbox !== null;
-	// The cloud row exists from the moment the workspace is created, which is
-	// well before there is a sandbox to serve it.
-	const { workspaces: cloudWorkspaces = [] } = useCloudWorkspaces();
-	const cloudWorkspace =
-		cloudWorkspaces.find((row) => row.id === workspaceId) ?? null;
-	// A ready cloud workspace opens on its own row; the box's row, when the
-	// fan-out has it, is the same workspace with live fields. The box seeds its
-	// row with a placeholder name: the cloud row owns the real one.
-	const workspace = useMemo(() => {
-		if (hostWorkspace) {
-			return cloudWorkspace
-				? { ...hostWorkspace, name: cloudWorkspace.name }
-				: hostWorkspace;
-		}
-		return isCloud &&
-			cloudWorkspace &&
-			isLiveCloudWorkspaceStatus(cloudWorkspace.status)
-			? hostShapedCloudWorkspace(cloudWorkspace)
-			: null;
-	}, [hostWorkspace, isCloud, cloudWorkspace]);
-	const archivedCloudWorkspace = useArchivedCloudWorkspace(
-		workspaceId,
-		!workspace && !cloudWorkspace,
-	);
-	const unarchive = useUnarchiveCloudWorkspace();
+	const workspace = hostWorkspace;
 	const { data: failedEntries } = useLiveQuery(
 		(q) =>
 			q
@@ -118,7 +73,6 @@ function V2WorkspaceLayout() {
 	);
 	const failedEntry = failedEntries?.[0] ?? null;
 
-	const setCloudInSidebar = useCloudSidebarStore((state) => state.setInSidebar);
 	const lastEnsuredWorkspaceIdRef = useRef<string | null>(null);
 	useEffect(() => {
 		if (!workspace || lastEnsuredWorkspaceIdRef.current === workspace.id)
@@ -127,21 +81,7 @@ function V2WorkspaceLayout() {
 		ensureWorkspaceInSidebar(workspace.id, workspace.projectId);
 	}, [ensureWorkspaceInSidebar, workspace]);
 
-	const lastShownCloudWorkspaceIdRef = useRef<string | null>(null);
-	useEffect(() => {
-		if (
-			!workspace ||
-			!cloudWorkspace ||
-			lastShownCloudWorkspaceIdRef.current === cloudWorkspace.id
-		)
-			return;
-		lastShownCloudWorkspaceIdRef.current = cloudWorkspace.id;
-		setCloudInSidebar(cloudWorkspace.organizationId, cloudWorkspace.id, true);
-	}, [setCloudInSidebar, workspace, cloudWorkspace]);
-
-	// Sandboxes ship with the app's own host-service build, so the remote
-	// version gate has nothing to check and no host row to check it against.
-	const hostStatus = useRemoteHostStatus(isCloud ? null : workspace);
+	const hostStatus = useRemoteHostStatus(workspace);
 
 	// "Not found" is a verdict, not a cache read: a CLI-created workspace can
 	// trail its own deep link (missed broadcast, second host-service instance,
@@ -158,42 +98,6 @@ function V2WorkspaceLayout() {
 		},
 		cache.refetchAll,
 	);
-
-	// An `awake` row only means the box has started booting. Its address request
-	// is batched with the wake, which waits for host-service to answer.
-	if (!workspace && cloudWorkspace) {
-		const provisioning = (
-			<CloudWorkspaceProvisioningState
-				workspaceId={cloudWorkspace.id}
-				name={cloudWorkspace.name}
-				status={cloudWorkspace.status}
-			/>
-		);
-		return (
-			<StateScreenShell>
-				{isLiveCloudWorkspaceStatus(cloudWorkspace.status) ? (
-					<StoredCloudChat
-						fallback={provisioning}
-						workspaceId={cloudWorkspace.id}
-					/>
-				) : (
-					provisioning
-				)}
-			</StateScreenShell>
-		);
-	}
-
-	if (!workspace && archivedCloudWorkspace?.deletedAt) {
-		return (
-			<StateScreenShell>
-				<CloudWorkspaceArchivedState
-					name={archivedCloudWorkspace.name}
-					archivedAt={archivedCloudWorkspace.deletedAt}
-					onUnarchive={() => unarchive(archivedCloudWorkspace.id)}
-				/>
-			</StateScreenShell>
-		);
-	}
 
 	if (!workspace) {
 		if (failedEntry) {
@@ -232,24 +136,22 @@ function V2WorkspaceLayout() {
 		);
 	}
 
-	if (!isCloud) {
-		if (hostStatus.status === "incompatible") {
-			return (
-				<StateScreenShell>
-					<WorkspaceHostIncompatibleState
-						hostId={hostStatus.hostId}
-						hostUrl={hostStatus.hostUrl}
-						hostName={hostStatus.hostName}
-						hostVersion={hostStatus.hostVersion}
-						minVersion={hostStatus.minVersion}
-						installSource={hostStatus.installSource}
-					/>
-				</StateScreenShell>
-			);
-		}
-		if (hostStatus.status === "loading") {
-			return <StateScreenShell>{null}</StateScreenShell>;
-		}
+	if (hostStatus.status === "incompatible") {
+		return (
+			<StateScreenShell>
+				<WorkspaceHostIncompatibleState
+					hostId={hostStatus.hostId}
+					hostUrl={hostStatus.hostUrl}
+					hostName={hostStatus.hostName}
+					hostVersion={hostStatus.hostVersion}
+					minVersion={hostStatus.minVersion}
+					installSource={hostStatus.installSource}
+				/>
+			</StateScreenShell>
+		);
+	}
+	if (hostStatus.status === "loading") {
+		return <StateScreenShell>{null}</StateScreenShell>;
 	}
 
 	return (
@@ -257,20 +159,4 @@ function V2WorkspaceLayout() {
 			<Outlet />
 		</WorkspaceProvider>
 	);
-}
-
-function hostShapedCloudWorkspace(row: CloudWorkspaceRow): HostShapedWorkspace {
-	return {
-		id: row.id,
-		organizationId: row.organizationId,
-		hostId: row.id,
-		name: row.name,
-		branch: row.branch,
-		projectId: null,
-		type: "local",
-		createdByUserId: row.createdByUserId,
-		taskId: null,
-		createdAt: row.createdAt,
-		updatedAt: row.updatedAt,
-	};
 }

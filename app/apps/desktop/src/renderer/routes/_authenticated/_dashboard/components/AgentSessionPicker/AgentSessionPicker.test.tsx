@@ -7,7 +7,6 @@ import type { ContextType } from "react";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { HostWorkspacesContext } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { LocalHostServiceContext } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import { SandboxAccessContext } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import superjson from "superjson";
 import { AgentSessionPicker } from "./AgentSessionPicker";
 import { EXISTING_PREFIX } from "./hooks/useAgentSessionTarget";
@@ -91,23 +90,13 @@ test("names an existing session by the title its host reports", async () => {
 						} as NonNullable<ContextType<typeof HostWorkspacesContext>>
 					}
 				>
-					<SandboxAccessContext.Provider
-						value={{
-							targets: [],
-							isReady: true,
-							agentCredentialsChangedWorkspaceId: null,
-							usageRefusal: null,
-							wakeOpenWorkspace: async () => {},
-						}}
-					>
-						<AgentSessionPicker
-							workspaceId={WORKSPACE_ID}
-							value={`${EXISTING_PREFIX}${TERMINAL_ID}`}
-							onValueChange={() => {}}
-							sessions={[session]}
-							configs={[]}
-						/>
-					</SandboxAccessContext.Provider>
+					<AgentSessionPicker
+						workspaceId={WORKSPACE_ID}
+						value={`${EXISTING_PREFIX}${TERMINAL_ID}`}
+						onValueChange={() => {}}
+						sessions={[session]}
+						configs={[]}
+					/>
 				</HostWorkspacesContext.Provider>
 			</LocalHostServiceContext.Provider>
 		</QueryClientProvider>,

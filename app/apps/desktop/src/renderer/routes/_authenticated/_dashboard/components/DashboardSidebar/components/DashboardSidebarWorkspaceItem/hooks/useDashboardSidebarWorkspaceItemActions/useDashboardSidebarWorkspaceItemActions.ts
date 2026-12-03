@@ -19,8 +19,6 @@ interface UseDashboardSidebarWorkspaceItemActionsOptions {
 	projectId: string | null;
 	/** Only sessions may be grouped by tag. */
 	isSessionWorkspace?: boolean;
-	/** Listed from the cloud, with no placement row to hide. */
-	isCloudWorkspace?: boolean;
 	workspaceName: string;
 	branch: string | null;
 	isPinned?: boolean;
@@ -30,7 +28,6 @@ export function useDashboardSidebarWorkspaceItemActions({
 	workspaceId,
 	projectId,
 	isSessionWorkspace = false,
-	isCloudWorkspace = false,
 	workspaceName,
 	branch,
 	isPinned = false,
@@ -55,7 +52,6 @@ export function useDashboardSidebarWorkspaceItemActions({
 	} = useWorkspaceMenuActions({
 		workspaceId,
 		projectId,
-		isCloudWorkspace,
 		workspaceName,
 		branch,
 		isUnread,
@@ -121,9 +117,7 @@ export function useDashboardSidebarWorkspaceItemActions({
 		const trimmed = renameValue.trim();
 		if (!trimmed || trimmed === workspaceName) return;
 		setPendingName(trimmed);
-		workspaceActions.renameWorkspace(workspaceId, trimmed, {
-			cloud: isCloudWorkspace,
-		});
+		workspaceActions.renameWorkspace(workspaceId, trimmed);
 	};
 
 	const handleCreateSection = () => {

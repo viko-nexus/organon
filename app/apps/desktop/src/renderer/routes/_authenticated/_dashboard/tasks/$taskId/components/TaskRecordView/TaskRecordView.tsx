@@ -1,10 +1,8 @@
 import { Trans } from "@lingui/react/macro";
-import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
 import { DescriptionEditor } from "renderer/routes/_authenticated/_dashboard/components/DescriptionEditor";
 import type { RecordLabel } from "renderer/routes/_authenticated/_dashboard/components/RecordLabels";
 import { RecordLayout } from "renderer/routes/_authenticated/_dashboard/components/RecordLayout";
 import { RecordSection } from "renderer/routes/_authenticated/_dashboard/components/RecordSection";
-import type { CloudPullRequest } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudPullRequests";
 import type {
 	NewTaskComment,
 	TaskPerson,
@@ -26,8 +24,6 @@ interface TaskRecordViewProps {
 	currentUser: TaskPerson | null;
 	project: TaskProjectValue | null;
 	projects: TaskProjectValue[];
-	workspaces: CloudWorkspaceRow[];
-	pullRequests: CloudPullRequest[];
 	labels: RecordLabel[];
 	knownLabels: RecordLabel[];
 	onAddLabel: (name: string) => void;
@@ -44,7 +40,6 @@ interface TaskRecordViewProps {
 	onOpenPerson: (userId: string) => void;
 	onOpenProject: (projectId: string) => void;
 	onOpenWorkspace: (workspaceId: string) => void;
-	onOpenPullRequest: (url: string) => void;
 	onAddComment: (comment: NewTaskComment) => Promise<void>;
 	onEditComment: (commentId: string, body: string) => Promise<void>;
 	onDeleteComment: (commentId: string) => void;
@@ -58,8 +53,6 @@ export function TaskRecordView({
 	currentUser,
 	project,
 	projects,
-	workspaces,
-	pullRequests,
 	labels,
 	knownLabels,
 	onAddLabel,
@@ -76,7 +69,6 @@ export function TaskRecordView({
 	onOpenPerson,
 	onOpenProject,
 	onOpenWorkspace,
-	onOpenPullRequest,
 	onAddComment,
 	onEditComment,
 	onDeleteComment,
@@ -97,19 +89,14 @@ export function TaskRecordView({
 				<TaskRecordSide
 					task={task}
 					importSource={importSource}
-					now={now}
 					project={project}
 					projects={projects}
-					workspaces={workspaces}
-					pullRequests={pullRequests}
 					labels={labels}
 					knownLabels={knownLabels}
 					onAddLabel={onAddLabel}
 					onRemoveLabel={onRemoveLabel}
 					onSetProject={onSetProject}
 					onCreateProject={onCreateProject}
-					onOpenWorkspace={onOpenWorkspace}
-					onOpenPullRequest={onOpenPullRequest}
 				/>
 			}
 		>

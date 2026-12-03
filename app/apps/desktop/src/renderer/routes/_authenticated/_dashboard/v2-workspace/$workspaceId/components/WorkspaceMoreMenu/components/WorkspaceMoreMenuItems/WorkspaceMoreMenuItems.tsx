@@ -23,7 +23,6 @@ export function WorkspaceMoreMenuItems({
 	const actions = useWorkspaceMenuActions({
 		workspaceId: workspace.id,
 		projectId: workspace.projectId,
-		isCloudWorkspace: state.isCloudWorkspace,
 		workspaceName: workspace.name,
 		branch: workspace.branch,
 		isUnread: state.isUnread,

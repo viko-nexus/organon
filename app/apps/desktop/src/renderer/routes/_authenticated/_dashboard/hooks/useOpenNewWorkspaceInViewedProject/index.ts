@@ -1,4 +1,1 @@
-export {
-	resolveViewedWorkspaceHandoff,
-	useOpenNewWorkspaceInViewedProject,
-} from "./useOpenNewWorkspaceInViewedProject";
+export { useOpenNewWorkspaceInViewedProject } from "./useOpenNewWorkspaceInViewedProject";

@@ -1,30 +1,24 @@
 import { useLingui } from "@lingui/react/macro";
 import { acpHarnessForPreset } from "@organon/chat/core";
 import { draftText } from "@organon/chat-ui/PromptInput";
-import { errorMessage } from "@organon/i18n/errors";
-import { isCloudUsageRefusal } from "@organon/shared/billing";
-import { startableCloudEnvironments } from "@organon/shared/cloud-environments";
-import { CLOUD_HOST_ID } from "@organon/shared/host-routing";
 import { toast } from "@organon/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useResolveAcpChatEnabled } from "renderer/hooks/useAcpChatEnabled";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
-import { cloudTrpc, cloudTrpcClient } from "renderer/lib/cloud-trpc";
 import { draftLinkedContext } from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
-import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { useFilesPaneIntent } from "renderer/stores/files-pane-intent";
 import type { NewWorkspacePromptContextApi } from "renderer/stores/new-workspace-prompt-context";
 import { usePromptHistoryStore } from "renderer/stores/prompt-history";
 import { useWorkspaceCreates } from "renderer/stores/workspace-creates";
-import { seedPendingCloudChat } from "renderer/stores/workspace-creates/pendingCloudChat";
 import { useDashboardNewWorkspaceDraft } from "../../../../../DashboardNewWorkspaceDraftContext";
 import type { WorkspaceCreateAgent } from "../../types";
 import type { UseUploadAttachmentsApi } from "../useUploadAttachments";
 import { resolveNames } from "./resolveNames";
 
 interface Overrides {
+	// shortcut: the cloud fields are no longer read (no cloud workspaces, D-80); they go with NewWorkspaceScreen's cloud flows in the next cloud part.
 	cloudEnvironmentId?: string;
 	cloudPrompt?: (typed: string) => string;
 	ignoreDraft?: boolean;
@@ -46,31 +40,27 @@ export function useSubmitWorkspace(
 	selectedMode: string | null,
 	uploadAttachments: UseUploadAttachmentsApi,
 	promptContext: NewWorkspacePromptContextApi,
-	cloudEnvironmentId: string | null = null,
+	// shortcut: unread since cloud workspaces left (D-80); the positional slot goes with NewWorkspaceScreen's cloud flows in the next cloud part.
+	_cloudEnvironmentId: string | null = null,
 	hostId: string | null = null,
 	isSession = false,
 ) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
 	const matchRoute = useMatchRoute();
-	const { closeAndResetDraft, closeModal, draft } =
-		useDashboardNewWorkspaceDraft();
+	const { closeAndResetDraft, draft } = useDashboardNewWorkspaceDraft();
 	const prompt = draftText(draft.promptDraft);
 	const { issues: linkedIssues, pr: linkedPR } = useMemo(
 		() => draftLinkedContext(draft.promptDraft),
 		[draft.promptDraft],
 	);
 	const { submit } = useWorkspaceCreates();
-	const collections = useCollections();
 	const activeOrganizationId = useActiveOrganizationId();
 	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
-	const createCloudWorkspace = cloudTrpc.cloudWorkspace.create.useMutation();
-	const utils = cloudTrpc.useUtils();
 
 	// Submit is reachable from Cmd+Enter, the editor's Enter handler, and the
-	// create button, and it awaits uploads / environment lookup / prompt
-	// context before anything observable changes — `createCloudWorkspace.isPending`
-	// is still false in that window, so without this latch a quick second
+	// create button, and it awaits uploads and prompt context before anything
+	// observable changes, so without this latch a quick second
 	// Cmd+Enter created a second workspace. Released in `finally` so a submit
 	// that failed validation or errored can be retried.
 	const inFlightRef = useRef(false);
@@ -78,11 +68,7 @@ export function useSubmitWorkspace(
 
 	const submitWorkspaceInner = useCallback(
 		async (overrides?: Overrides): Promise<boolean> => {
-			const isCloud = hostId === CLOUD_HOST_ID;
-			// A cloud workspace clones the one cloud repo, so it has no use for a
-			// project — and the create surface hides the project picker when cloud
-			// is the target, which would make this an unanswerable error.
-			if (!projectId && !isSession && !isCloud) {
+			if (!projectId && !isSession) {
 				toast.error(
 					t({
 						message: "Select a project first",
@@ -137,152 +123,6 @@ export function useSubmitWorkspace(
 			const { branchName, workspaceName } = ignoreDraft
 				? { branchName: null, workspaceName: null }
 				: resolveNames(draft);
-
-			// Cloud workspaces are provisioned by the API, not the local host, so
-			// they bypass the host `workspaces.create` path entirely.
-			if (isCloud) {
-				try {
-					// Checked against the live list so a stale draft can't start a
-					// vanished environment.
-					const requestedEnvironmentId =
-						overrides?.cloudEnvironmentId ?? cloudEnvironmentId;
-					const environmentId = requestedEnvironmentId
-						? startableCloudEnvironments(
-								await cloudTrpcClient.environment.list.query({
-									organizationId: activeOrganizationId,
-								}),
-							).find((row) => row.id === requestedEnvironmentId)?.id
-						: undefined;
-					if (!environmentId) {
-						toast.error(
-							t({
-								message:
-									"Add an environment in Settings before creating a cloud workspace",
-							}),
-						);
-						return false;
-					}
-					// A typed name wins; otherwise the API names it from the prompt,
-					// since nothing about a cloud workspace runs on this device.
-					// Returns as soon as the row exists — the sandbox is still being
-					// provisioned behind it, which the workspace screen renders.
-					// Same rule as a local create: an agent launches only when there
-					// is something to say to it. Attachments were uploaded to cloud
-					// storage rather than a host, so the ids here are `files.id`s the
-					// sandbox resolves and pulls once it is up.
-					const userPrompt = overrides?.cloudPrompt?.(prompt) ?? prompt;
-					const cloudLinkedPR = ignoreDraft ? null : linkedPR;
-					const cloudLinkedIssues = ignoreDraft ? [] : linkedIssues;
-					const cloudAgent = overrides?.cloudAgent ?? selectedAgent;
-					const isSelectedAgent = cloudAgent === selectedAgent;
-					const wantCloudAgent =
-						cloudAgent !== "none" &&
-						(!!userPrompt.trim() ||
-							cloudLinkedPR !== null ||
-							cloudLinkedIssues.length > 0);
-					const cloudPrompt = wantCloudAgent
-						? await promptContext.build({
-								userPrompt,
-								linkedPR: cloudLinkedPR,
-								linkedIssues: cloudLinkedIssues,
-								timeoutMs: 2000,
-							})
-						: null;
-					const createdResult = await createCloudWorkspace.mutateAsync({
-						organizationId: activeOrganizationId,
-						environmentId,
-						name: workspaceName ?? undefined,
-						// Linked PR and issue bodies can push this past the create input's
-						// 20,000-character cap.
-						prompt:
-							(cloudPrompt ?? userPrompt).trim().slice(0, 20_000) || undefined,
-						typedPrompt: userPrompt.trim().slice(0, 20_000) || undefined,
-						taskIds: cloudLinkedIssues
-							.flatMap((issue) =>
-								issue.source === "internal" && issue.taskId
-									? [issue.taskId]
-									: [],
-							)
-							.slice(0, 10),
-						branch: draft.baseBranch ?? branchName ?? undefined,
-						...(attachmentIds.length > 0
-							? { attachmentFileIds: attachmentIds }
-							: {}),
-						...(wantCloudAgent
-							? {
-									agent: cloudAgent,
-									...(isSelectedAgent
-										? {
-												model: selectedModel ?? undefined,
-												effort: selectedEffort ?? undefined,
-												mode: selectedMode ?? undefined,
-											}
-										: {}),
-									agentTerminalId: crypto.randomUUID(),
-								}
-							: {}),
-					});
-					const { initialLaunch, ...created } = createdResult;
-					if (initialLaunch?.surface === "chat") {
-						seedPendingCloudChat({
-							collections,
-							workspaceId: created.id,
-							launch: initialLaunch,
-							prompt: userPrompt.trim(),
-							modelId: isSelectedAgent ? selectedModel : null,
-							modeId: isSelectedAgent ? selectedMode : null,
-						});
-					}
-					if (ignoreDraft) closeModal();
-					else closeAndResetDraft();
-					// The cloud list is what both the sidebar and the workspace route
-					// read, and nothing used to tell it a workspace had been created —
-					// the row appeared whenever the poll next came round, which is why
-					// creating one felt like nothing had happened. Seeded rather than
-					// only invalidated because the route we're about to open decides
-					// between "provisioning" and "doesn't exist" off this list, and
-					// even one refetch round trip is long enough to flash the wrong
-					// one. Cancelled first so an in-flight fetch from before the
-					// create can't land on top of the patch.
-					const listInput = { organizationId: activeOrganizationId };
-					await utils.cloudWorkspace.list.cancel(listInput);
-					utils.cloudWorkspace.list.setData(listInput, (rows) =>
-						rows ? [created, ...rows] : [created],
-					);
-					void navigate({
-						to: "/v2-workspace/$workspaceId",
-						params: { workspaceId: created.id },
-					}).catch((error) => {
-						console.error(
-							"[useSubmitWorkspace] failed to open cloud workspace",
-							error,
-						);
-					});
-					// Server truth on top of the patch — the generated name lands here.
-					void utils.cloudWorkspace.list.invalidate();
-					return true;
-				} catch (error) {
-					toast.error(
-						errorMessage(
-							error,
-							t({
-								message: "Could not create cloud workspace",
-							}),
-						),
-						isCloudUsageRefusal(error)
-							? {
-									action: {
-										label: t({ message: "Open billing" }),
-										onClick: () => {
-											void navigate({ to: "/settings/billing" });
-										},
-									},
-								}
-							: undefined,
-					);
-				}
-				return false;
-			}
 
 			const isPrCheckout = linkedPR !== null;
 			// A PR always needs its own worktree; otherwise the picker decides.
@@ -441,9 +281,6 @@ export function useSubmitWorkspace(
 			resolveAcpChatEnabled,
 			selectedPresetId,
 			closeAndResetDraft,
-			closeModal,
-			collections,
-			createCloudWorkspace,
 			draft,
 			prompt,
 			linkedIssues,
@@ -461,8 +298,6 @@ export function useSubmitWorkspace(
 			submit,
 			t,
 			uploadAttachments,
-			utils,
-			cloudEnvironmentId,
 		],
 	);
 

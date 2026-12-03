@@ -32,7 +32,6 @@ import type {
 	DashboardSidebarWorkspaceIndentation,
 } from "../../../../types";
 import { DashboardSidebarWorkspaceQueuedBadge } from "../DashboardSidebarWorkspaceQueuedBadge";
-import { DashboardSidebarOpenCloudHostGlyph } from "./components/DashboardSidebarOpenCloudHostGlyph";
 import { DashboardSidebarPortsChip } from "./components/DashboardSidebarPortsChip";
 import { DashboardSidebarRowEventBoundary } from "./components/DashboardSidebarRowEventBoundary";
 import { DashboardSidebarWorkspaceChips } from "./components/DashboardSidebarWorkspaceChips";
@@ -365,20 +364,14 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 											"group-hover:invisible group-[:focus-within:not(:focus:not(:focus-visible))]:invisible",
 									)}
 								>
-									{isCloudWorkspace && isActive ? (
-										<DashboardSidebarOpenCloudHostGlyph
-											workspaceId={workspace.id}
-										/>
-									) : (
-										<DashboardSidebarWorkspaceHostGlyph
-											hostType={hostType}
-											hostIsOnline={hostIsOnline}
-											pressure={boxPressure?.level ?? null}
-											cloudState={
-												workspace.sandboxStatus === "asleep" ? "asleep" : "on"
-											}
-										/>
-									)}
+									<DashboardSidebarWorkspaceHostGlyph
+										hostType={hostType}
+										hostIsOnline={hostIsOnline}
+										pressure={boxPressure?.level ?? null}
+										cloudState={
+											workspace.sandboxStatus === "asleep" ? "asleep" : "on"
+										}
+									/>
 								</span>
 								{!isPending && !isSelected && (
 									<div className="hidden items-center justify-end gap-1.5 group-hover:flex group-[:focus-within:not(:focus:not(:focus-visible))]:flex">

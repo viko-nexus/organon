@@ -1,1 +1,0 @@
-export { ResizeMachineConfirmContent } from "./ResizeMachineConfirmContent";

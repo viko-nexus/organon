@@ -1668,8 +1668,11 @@ local API, which answered `null`. The owner asked to remove the code too ("setuj
    [#198](https://github.com/viko-nexus/organon/pull/198); `pdev` in
    [#199](https://github.com/viko-nexus/organon/pull/199); the mobile pane in
    [#200](https://github.com/viko-nexus/organon/pull/200); event triggers in
-   [#201](https://github.com/viko-nexus/organon/pull/201). Still to do: workspace moves with cloud
-   workspaces, channels, and last the flag hook itself.
+   [#201](https://github.com/viko-nexus/organon/pull/201); workspace moves in
+   [#203](https://github.com/viko-nexus/organon/pull/203); cloud workspace entry points in
+   [#204](https://github.com/viko-nexus/organon/pull/204) and cloud rows with sandbox access (C2a).
+   Still to do: the cloud display chain and environments (C2b), host-service's sandbox mode (C3),
+   channels, and last the flag hook itself.
 
 ## D-81 · 2026-11-28 · A browser, files and terminal panel beside Mail and Messages
 

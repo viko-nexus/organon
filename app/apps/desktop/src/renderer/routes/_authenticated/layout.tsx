@@ -65,7 +65,6 @@ import { LinkBrowserController } from "./components/LinkBrowserController";
 import { MailController } from "./components/MailController";
 import { MessagesController } from "./components/MessagesController";
 import { NineRouterController } from "./components/NineRouterController";
-import { ResizeMachineConfirmDialog } from "./components/ResizeMachineConfirmDialog";
 import { ServersController } from "./components/ServersController";
 import { V2NotificationController } from "./components/V2NotificationController";
 import { WindowTitle } from "./components/WindowTitle";
@@ -73,7 +72,6 @@ import { createPierreWorker } from "./lib/pierreWorker";
 import { CollectionsProvider } from "./providers/CollectionsProvider";
 import { HostWorkspacesProvider } from "./providers/HostWorkspacesProvider";
 import { LocalHostServiceProvider } from "./providers/LocalHostServiceProvider";
-import { SandboxAccessProvider } from "./providers/SandboxAccessProvider";
 import { TagFolderWorkspacesProvider } from "./providers/TagFolderWorkspacesProvider";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -287,48 +285,41 @@ function AuthenticatedLayout() {
 				<GlobalPaneLayoutRequests />
 				<FileAutoSave />
 				<LocalHostServiceProvider>
-					{/* Above the workspace fan-out: it needs sandbox addresses to
-					    include them as hosts. */}
-					<SandboxAccessProvider>
-						<HostWorkspacesProvider>
-							<TagFolderWorkspacesProvider>
-								<WorkerPoolContextProvider
-									poolOptions={PIERRE_POOL_OPTIONS}
-									highlighterOptions={PIERRE_HIGHLIGHTER_OPTIONS}
-								>
-									<DiffThemeSync />
-									<AgentHooks />
-									<FileMenuListener />
-									<V2NotificationController />
-									<DockBadgeController />
-									<MessagesController />
-									<MailController />
-									<ServersController />
-									<LinkBrowserController />
-									<NineRouterController />
-									<StarNagObserver />
-									<LeaderboardAutoPublish />
-									<OrganizationPluginSync />
-									<RealtimeNudges />
-									<ChannelsRealtime />
-									<DaemonAutoUpdateFailureDialog />
-									<InterruptedChatsDialog />
-									<Outlet />
-									<V1ImportModal />
-									<V1MigrationContinuity />
-									<V2FlipWelcome organizationId={activeOrganizationId} />
-									<V1MigrationStatusCard
-										organizationId={activeOrganizationId}
-									/>
-									<V1TerminalsNotice organizationId={activeOrganizationId} />
-									<V1AutoMigration />
-									<GitInitConfirmDialog />
-									<Paywall />
-									<ResizeMachineConfirmDialog />
-								</WorkerPoolContextProvider>
-							</TagFolderWorkspacesProvider>
-						</HostWorkspacesProvider>
-					</SandboxAccessProvider>
+					<HostWorkspacesProvider>
+						<TagFolderWorkspacesProvider>
+							<WorkerPoolContextProvider
+								poolOptions={PIERRE_POOL_OPTIONS}
+								highlighterOptions={PIERRE_HIGHLIGHTER_OPTIONS}
+							>
+								<DiffThemeSync />
+								<AgentHooks />
+								<FileMenuListener />
+								<V2NotificationController />
+								<DockBadgeController />
+								<MessagesController />
+								<MailController />
+								<ServersController />
+								<LinkBrowserController />
+								<NineRouterController />
+								<StarNagObserver />
+								<LeaderboardAutoPublish />
+								<OrganizationPluginSync />
+								<RealtimeNudges />
+								<ChannelsRealtime />
+								<DaemonAutoUpdateFailureDialog />
+								<InterruptedChatsDialog />
+								<Outlet />
+								<V1ImportModal />
+								<V1MigrationContinuity />
+								<V2FlipWelcome organizationId={activeOrganizationId} />
+								<V1MigrationStatusCard organizationId={activeOrganizationId} />
+								<V1TerminalsNotice organizationId={activeOrganizationId} />
+								<V1AutoMigration />
+								<GitInitConfirmDialog />
+								<Paywall />
+							</WorkerPoolContextProvider>
+						</TagFolderWorkspacesProvider>
+					</HostWorkspacesProvider>
 				</LocalHostServiceProvider>
 			</CollectionsProvider>
 		</DndProvider>
