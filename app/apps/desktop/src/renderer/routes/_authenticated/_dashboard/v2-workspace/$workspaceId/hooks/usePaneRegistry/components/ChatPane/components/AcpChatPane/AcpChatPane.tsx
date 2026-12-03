@@ -233,6 +233,7 @@ export function AcpChatPane({
 	useEffect(() => watchChatCreate(createKey), [createKey]);
 	const attaching = useRef(false);
 	const recoveryInFlight = useRef(false);
+	const closedSwitch = useRef<{ sessionId: string; queued: UserContent[][] } | null>(null);
 	// A switch to another agent remounts this pane; its pending calls must not
 	// write the old agent back over the new one.
 	const mounted = useRef(true);
@@ -778,9 +779,12 @@ export function AcpChatPane({
 						(account) => fallbackAccountKey(account) === launch?.account,
 					);
 					try {
-						await closeChatForProviderSwitch({
+						target.queued = await closeChatForProviderSwitch({
 							transport: wiring.transport,
 							sessionId,
+							queued: options?.queued,
+							closed: closedSwitch,
+							onClosed: onRestoreQueuedPrompts,
 							setAccount: async () => {
 								if (
 									nextAccount &&
@@ -840,6 +844,7 @@ export function AcpChatPane({
 		providerList,
 		providerEntryKey,
 		onProviderEntryChange,
+		onRestoreQueuedPrompts,
 		viaConfig,
 		onSwitchAgent,
 		usageQuota,

@@ -62,6 +62,21 @@ test("queued prompts are retained before a post-close account failure", async ()
 	expect(saved).toEqual(queued);
 });
 
+test("provider switch captures manual queue before close and retains it on account failure", async () => {
+	const content = [{ type: "text" as const, text: "manual queued task" }];
+	let retained: unknown;
+	await expect(closeChatForProviderSwitch({
+		transport: {
+			async getQueue() { return { live: true, paused: true, prompts: [{ itemId: "q", queuedAtMs: 0, content, fullContent: content }] }; },
+			async closeSession() {},
+		},
+		sessionId: "old",
+		onClosed: (queued) => { retained = queued; },
+		setAccount: async () => { throw new Error("account failed"); },
+	})).rejects.toThrow("account failed");
+	expect(retained).toEqual([content]);
+});
+
 test("a failed close cannot change the default and a later switch can retry", async () => {
 	let failed = true;
 	const steps: string[] = [];
