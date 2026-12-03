@@ -1138,7 +1138,7 @@ export function AcpChatPane({
 			onRestartAndContinue={harness ? restartAndContinue : undefined}
 			onStartNewChat={harness ? startNewChat : undefined}
 			onUserPrompt={agent ? () => saveLastChatAgent(agent.id) : undefined}
-			onSwitchAccount={switchAccount}
+			onSwitchAccount={async (setAccount) => { await switchAccount(setAccount); }}
 			sessionAccount={sessionAccount}
 			openDiff={onOpenDiff}
 			openFile={onOpenFile}

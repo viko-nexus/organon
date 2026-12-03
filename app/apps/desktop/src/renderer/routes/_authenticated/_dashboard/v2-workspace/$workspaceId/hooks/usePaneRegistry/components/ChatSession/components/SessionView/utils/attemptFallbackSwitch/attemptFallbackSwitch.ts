@@ -1,7 +1,7 @@
 export async function attemptFallbackSwitch(
 	moved: { current: string | null },
 	limitKey: string,
-	switchProvider: () => Promise<boolean | void> | boolean | void,
+	switchProvider: () => Promise<boolean | undefined> | boolean | undefined,
 ): Promise<boolean> {
 	try {
 		if ((await switchProvider()) === false) return false;

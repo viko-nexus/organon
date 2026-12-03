@@ -132,7 +132,9 @@ describe("providerEntries", () => {
 		const [entry] = providerEntries({
 			order: ["9router"],
 			accounts: [],
-			nineRouter: [ROUTER[0]!],
+			nineRouter: [
+				{ provider: "codex", providerLabel: "OpenAI Codex", windows: [window(100)] },
+			],
 			configs: CONFIGS,
 		});
 		expect(entry?.key).toBe("9router");

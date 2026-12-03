@@ -220,7 +220,7 @@ export function SessionView({
 				/** Prompts waiting in this chat's queue, to send after the handoff. */
 				queued?: UserContent[][];
 			},
-		) => Promise<boolean | void> | boolean | void;
+		) => Promise<boolean | undefined> | boolean | undefined;
 	};
 	openFile?: OpenFile;
 	openDiff?: OpenDiff;
@@ -789,6 +789,7 @@ export function SessionView({
 	const movedForLimit = useRef<string | null>(null);
 	const movingForLimit = useRef(false);
 	const [fallbackRetry, setFallbackRetry] = useState(0);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: retry ticks rerun a pending move after the recovery lock releases
 	useEffect(() => {
 		if (!loaded) return;
 		if (seenLimitKey.current === undefined) {
