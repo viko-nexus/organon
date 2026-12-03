@@ -15,6 +15,7 @@ import {
 	readPendingChatStops,
 	removePendingChatStop,
 } from "../../../../utils/pendingChatStops";
+import { isSameChat } from "../../../../utils/sameChat";
 import { useChatWiring } from "../../components/ChatSession/hooks/useSessionClient";
 import { useChatSubagentStore } from "../../stores/chatSubagentStore";
 import { ChatClosedToast } from "./components/ChatClosedToast";
@@ -174,8 +175,23 @@ export function useUndoableChatClose({
 		(pane) => {
 			const data = pane.data as ChatPaneData;
 			const { sessionId, terminalId } = data;
+			// Another tab still shows this chat: closing one view keeps it running.
+			const shownElsewhere = [store, ...(linkedStores ?? [])].some(
+				(paneStore) =>
+					paneStore
+						.getState()
+						.tabs.some((tab) =>
+							Object.values(tab.panes).some(
+								(other) =>
+									other.id !== pane.id &&
+									other.kind === "chat-v3" &&
+									isSameChat(other.data as ChatPaneData, data),
+							),
+						),
+			);
 			const reopenTerminal = ignoreChatTerminal(terminalId);
 			void stopStrayChats(terminalId, sessionId);
+			if (shownElsewhere) return;
 			if (!sessionId || isChatSessionClosed(sessionId)) return;
 			const index = previousTabs.current.findIndex(
 				(tab) => tab.panes[pane.id] !== undefined,
@@ -196,6 +212,6 @@ export function useUndoableChatClose({
 				showAgain: reopenTerminal,
 			});
 		},
-		[batches, workspaceId, t, stopStrayChats],
+		[batches, workspaceId, t, stopStrayChats, store, linkedStores],
 	);
 }

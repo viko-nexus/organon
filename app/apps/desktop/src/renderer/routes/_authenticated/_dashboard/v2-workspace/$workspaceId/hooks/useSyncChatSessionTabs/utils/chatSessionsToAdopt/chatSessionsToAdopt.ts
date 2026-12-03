@@ -10,6 +10,7 @@ import {
 	readPendingChatStops,
 	readPendingChatStopTerminalIds,
 } from "../../../../utils/pendingChatStops";
+import { chatConversationKey } from "../../../../utils/sameChat";
 
 export interface ListedChatSession {
 	sessionId: string;
@@ -30,7 +31,8 @@ export interface ListedChatSession {
  * running. A pane claims a chat by its session id or by its terminal id, so a
  * chat the desktop is still creating (or a pending cloud launch) is never
  * adopted twice. A chat with no terminal uses its session id, as the host's
- * `panes.newTab` does.
+ * `panes.newTab` does. A pane also claims its agent conversation: resuming
+ * it makes a new session, which must not open a second tab of the same chat.
  */
 export function chatSessionsToAdopt({
 	sessions,
@@ -45,6 +47,7 @@ export function chatSessionsToAdopt({
 	const claimedTerminalIds = new Set<string>(
 		readPendingChatStopTerminalIds(workspaceId),
 	);
+	const claimedConversations = new Set<string>();
 	for (const tab of tabs) {
 		for (const pane of Object.values(tab.panes)) {
 			const data = pane.data as Partial<ChatPaneData>;
@@ -52,6 +55,11 @@ export function chatSessionsToAdopt({
 				claimedTerminalIds.add(data.terminalId);
 			if (pane.kind === "chat-v3" && data.sessionId)
 				claimedSessionIds.add(data.sessionId);
+			const conversation =
+				pane.kind === "chat-v3"
+					? chatConversationKey(data.agent?.id, data.agent?.sessionId)
+					: null;
+			if (conversation) claimedConversations.add(conversation);
 		}
 	}
 	const targets: Array<ChatSessionTarget & { updatedAt: number }> = [];
@@ -66,6 +74,11 @@ export function chatSessionsToAdopt({
 		if (claimedTerminalIds.has(terminalId)) continue;
 		const presetId = presetForAcpHarness(session.harness);
 		if (!presetId) continue;
+		const conversation = chatConversationKey(
+			presetId,
+			session.harnessSessionId,
+		);
+		if (conversation && claimedConversations.has(conversation)) continue;
 		targets.push({
 			sessionId: session.sessionId,
 			presetId,
@@ -80,7 +93,16 @@ export function chatSessionsToAdopt({
 			...(session.title ? { title: session.title } : {}),
 		});
 	}
-	return targets
+	// One tab per conversation: the newest of its sessions.
+	const newest = new Map<string, (typeof targets)[number]>();
+	for (const target of targets.sort((a, b) => a.updatedAt - b.updatedAt)) {
+		newest.set(
+			chatConversationKey(target.presetId, target.harnessSessionId) ??
+				target.sessionId,
+			target,
+		);
+	}
+	return [...newest.values()]
 		.sort((a, b) => a.updatedAt - b.updatedAt)
 		.map(({ updatedAt: _updatedAt, ...target }) => target);
 }
