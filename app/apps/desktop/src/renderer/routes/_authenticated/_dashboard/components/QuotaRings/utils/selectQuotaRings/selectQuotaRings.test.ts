@@ -174,4 +174,27 @@ describe("selectQuotaRings", () => {
 			selectQuotaRings([], { state: "unreachable", message: "down" }),
 		).toEqual([]);
 	});
+
+	it("follows the provider fallback order when given", () => {
+		const entries = selectQuotaRings(
+			[
+				account({ accountKey: "max", isDefault: true }),
+				account({
+					accountKey: "team",
+					selection: "/team",
+					isDefault: false,
+				}),
+				account({ agent: "codex", accountKey: "codex" }),
+				account({ agent: "agy", accountKey: "agy" }),
+			],
+			undefined,
+			["claude:/team", "claude:", "agy", "codex"],
+		);
+		expect(entries.map((entry) => entry.key)).toEqual([
+			"team",
+			"max",
+			"agy",
+			"codex",
+		]);
+	});
 });

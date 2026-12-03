@@ -10,8 +10,13 @@ import {
 } from "react-icons/lu";
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
+import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
+import {
+	expandFallbackOrder,
+	switchableAccounts,
+} from "renderer/routes/_authenticated/utils/fallbackOrder";
 import { useSettings } from "renderer/stores/settings";
 import { nineRouterAgentServerUrl } from "shared/nine-router";
 import { QuotaRing } from "./components/QuotaRing";
@@ -38,6 +43,7 @@ export function QuotaRings({
 	const [start, setStart] = useState(0);
 	const { activeHostUrl } = useLocalHostService();
 	const isShown = useSettings((s) => s.showQuotaRings);
+	const { preferences } = useV2UserPreferences();
 	const quota = useHostUsageQuota(isShown ? activeHostUrl : null);
 	const { data: agentConfigs } = useV2AgentConfigs(
 		isShown ? activeHostUrl : null,
@@ -53,10 +59,15 @@ export function QuotaRings({
 			refetchInterval: NINE_ROUTER_REFETCH_INTERVAL_MS,
 		},
 	);
+	const fallbackOrder = expandFallbackOrder(
+		preferences.chatProviderFallback.order,
+		switchableAccounts(quota.data ?? []),
+	);
 	const entries = isShown
 		? selectQuotaRings(
 				quota.data ?? [],
 				hasNineRouter ? nineRouter.data : undefined,
+				fallbackOrder,
 			)
 		: [];
 	const hasRings = entries.length > 0;

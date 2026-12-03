@@ -25,6 +25,7 @@ import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/settin
 import {
 	expandFallbackOrder,
 	fallbackAccountKey,
+	fallbackRank,
 	switchableAccounts,
 } from "renderer/routes/_authenticated/utils/fallbackOrder";
 import { isUnrestrictedMode } from "renderer/routes/_authenticated/utils/isUnrestrictedMode";
@@ -579,36 +580,49 @@ export function AcpChatPane({
 			...(onNineRouter ? { currentConfigId: nineRouter.id } : {}),
 			...(fallback ? { fallback } : {}),
 			...(viaConfig ? { via: viaConfig } : {}),
-			agents: presetIds.flatMap((presetId) => [
-				{
-					presetId,
-					label:
-						(presetId === agent.id && agent.configId && !onNineRouter
-							? agentLabel
-							: undefined) ?? labelOf(presetId),
-					models: (getAgentModelSupport(presetId)?.models ?? []).map(
-						({ id, label }) => ({ id, label }),
-					),
-				},
-				...(presetId === "claude" && nineRouter
-					? [
-							{
-								presetId,
-								configId: nineRouter.id,
-								label: nineRouter.label,
-								models: claudeModels,
-							},
-						]
-					: []),
-			]),
+			agents: presetIds
+				.flatMap((presetId) => [
+					{
+						presetId,
+						label:
+							(presetId === agent.id && agent.configId && !onNineRouter
+								? agentLabel
+								: undefined) ?? labelOf(presetId),
+						models: (getAgentModelSupport(presetId)?.models ?? []).map(
+							({ id, label }) => ({ id, label }),
+						),
+					},
+					...(presetId === "claude" && nineRouter
+						? [
+								{
+									presetId,
+									configId: nineRouter.id,
+									label: nineRouter.label,
+									models: claudeModels,
+								},
+							]
+						: []),
+				])
+				// The tabs follow the provider fallback order.
+				.sort(
+					(a, b) =>
+						fallbackRank(order, a.configId ? "9router" : a.presetId) -
+						fallbackRank(order, b.configId ? "9router" : b.presetId),
+				),
 			...(ownAccounts.length > 1
 				? {
-						accounts: ownAccounts.map((account) => ({
-							key: fallbackAccountKey(account),
-							label: accountName(account),
-							plan: account.plan,
-							current: account === currentAccount,
-						})),
+						accounts: [...ownAccounts]
+							.sort(
+								(a, b) =>
+									fallbackRank(order, a.agent, fallbackAccountKey(a)) -
+									fallbackRank(order, b.agent, fallbackAccountKey(b)),
+							)
+							.map((account) => ({
+								key: fallbackAccountKey(account),
+								label: accountName(account),
+								plan: account.plan,
+								current: account === currentAccount,
+							})),
 						onSwitchAccount: (key: string, reason?: "usage_limit") => {
 							const account = ownAccounts.find(
 								(entry) => fallbackAccountKey(entry) === key,
