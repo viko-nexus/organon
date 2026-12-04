@@ -61,6 +61,7 @@ import { AcpRecovery } from "./components/AcpRecovery";
 import { DraftChat } from "./components/DraftChat";
 import { useChatSessionLiveness } from "./hooks/useChatSessionLiveness";
 import { useReplacementSession } from "./hooks/useReplacementSession";
+import { acceptedProviderMove } from "./utils/acceptedProviderMove/acceptedProviderMove";
 import {
 	closeChatForAccountSwitch,
 	closeChatForProviderSwitch,
@@ -82,6 +83,7 @@ import {
 	watchChatCreate,
 } from "./utils/sharedChatCreate";
 import { switchableChatPresets } from "./utils/switchableChatPresets";
+import { preflightProviderSwitch } from "./utils/switchableChatPresets/preflightProviderSwitch";
 import { warmTranscript } from "./utils/warmTranscript";
 
 /**
@@ -490,6 +492,7 @@ export function AcpChatPane({
 			setAccount: () => Promise<unknown>,
 			reason?: "usage_limit",
 			model?: string,
+			onAccepted?: () => void,
 		) => {
 			if (!harness || !sessionId || recoveryInFlight.current) return false;
 			recoveryInFlight.current = true;
@@ -516,7 +519,7 @@ export function AcpChatPane({
 				const restarted = await start(harness, agentSessionId, true, model);
 				if (!restarted) continueAfterRestart.current = null;
 				if (!restarted && mounted.current) setTransferredFrom(null);
-				return restarted;
+				return acceptedProviderMove(restarted, () => onAccepted?.());
 			} catch (error) {
 				recoveryInFlight.current = false;
 				console.error("[acp-chat] account switch failed", error);
@@ -682,6 +685,10 @@ export function AcpChatPane({
 						agent: provider,
 						selection: account.selection,
 					});
+				},
+				reason,
+				model,
+				() => {
 					if (reason === "usage_limit") {
 						markFallbackLeft(terminalId, currentKey);
 						setLeftVersion((version) => version + 1);
@@ -689,8 +696,6 @@ export function AcpChatPane({
 					onProviderEntryChange?.(fallbackAccountKey(account));
 					onMoved?.({ to, from: fromLabel, ...(reason ? { reason } : {}) });
 				},
-				reason,
-				model,
 			);
 		};
 		const loginTabs = tabs.some(
@@ -790,6 +795,13 @@ export function AcpChatPane({
 						(account) => fallbackAccountKey(account) === launch?.account,
 					);
 					try {
+						await preflightProviderSwitch(presetId, agent.id, async () => {
+							if (!hostUrl) throw new Error("Host unavailable");
+							return getHostServiceClientByUrl(
+								hostUrl,
+							).sessions.installedAgents.query();
+						});
+						if (!mounted.current) return false;
 						target.queued = await closeChatForProviderSwitch({
 							transport: wiring.transport,
 							sessionId,
@@ -847,6 +859,7 @@ export function AcpChatPane({
 		agent,
 		agentConfigs,
 		fallbackEnabled,
+		hostUrl,
 		installedPresetIds,
 		leftVersion,
 		modelId,

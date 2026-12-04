@@ -7160,9 +7160,6 @@ msgstr "Birleştirme kuyruğunda"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "Birleştirme kuyruğunda. Sırası geldiğinde GitHub onu birleştirir."
 
-msgid "In use"
-msgstr "Kullanımda"
-
 msgid "In your next chat"
 msgstr "Sonraki sohbetinizde"
 
@@ -8092,11 +8089,11 @@ msgstr "MCP sunucusu erişimi ve Claude Desktop veya Claude Code gibi harici ent
 msgid "Manage plugins…"
 msgstr "Eklentileri yönet…"
 
+msgid "Manage Shortcuts"
+msgstr "Kısayolları yönet"
+
 msgid "Manage tasks from Slack conversations."
 msgstr "Görevleri Slack konuşmalarından yönetin."
-
-msgid "Manage Terminal Scripts"
-msgstr "Terminal betiklerini yönet"
 
 msgid "Manage usage"
 msgstr "Kullanımı yönet"
@@ -10911,6 +10908,9 @@ msgstr "Özellikler"
 msgid "Provide either id or slug"
 msgstr "id veya slug değerlerinden birini sağlayın"
 
+msgid "Provider"
+msgstr "Sağlayıcı"
+
 msgid "Providers"
 msgstr "Sağlayıcılar"
 
@@ -13021,9 +13021,6 @@ msgstr "İnceleme yorumlarını göster"
 msgid "Show running agents under each workspace in the sidebar, with their live status."
 msgstr "Kenar çubuğunda her çalışma alanının altında çalışan ajanları canlı durumlarıyla göster."
 
-msgid "Show Scripts Bar"
-msgstr "Betikler çubuğunu göster"
-
 msgid "Show sender and message text"
 msgstr "Göndereni ve mesaj metnini göster"
 
@@ -13032,6 +13029,9 @@ msgstr "Göndereni ve konuyu göster"
 
 msgid "Show Servers in the sidebar"
 msgstr "Sunucuları kenar çubuğunda göster"
+
+msgid "Show Shortcuts Bar"
+msgstr "Kısayol çubuğunu göster"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Bu ajan için durum göster ve bildirim gönder."

@@ -28,8 +28,12 @@ export function resolveTabTitle<TData>(
 	tabs: Tab<TData>[],
 	registry: PaneRegistry<TData>,
 ): string {
+	const titlePane = pickTabTitlePane(tab);
+	const displayTitle =
+		titlePane && registry[titlePane.kind]?.getDisplayTitle?.(titlePane);
+	if (displayTitle) return displayTitle;
 	if (tab.titleOverride) return tab.titleOverride;
-	const fromPane = paneTitle(pickTabTitlePane(tab), registry);
+	const fromPane = paneTitle(titlePane, registry);
 	if (fromPane) return fromPane;
 	return `Tab ${tabs.indexOf(tab) + 1}`;
 }

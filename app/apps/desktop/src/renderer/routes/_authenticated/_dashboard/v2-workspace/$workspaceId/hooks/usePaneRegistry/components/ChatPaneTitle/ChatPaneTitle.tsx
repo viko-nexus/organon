@@ -4,6 +4,7 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@organon/ui/dropdown-menu";
@@ -50,12 +51,14 @@ export function ChatPaneTitle({
 	context,
 	workspaceId,
 	linkedStores,
+	providerLabel,
 	icon,
 	onForkIntoOtherSurface,
 }: {
 	context: RendererContext<PaneViewerData>;
 	workspaceId: string;
 	linkedStores?: StoreApi<WorkspaceStore<PaneViewerData>>[];
+	providerLabel?: string;
 	icon: ReactNode;
 	onForkIntoOtherSurface: (source: SurfaceForkSource) => void;
 }) {
@@ -64,7 +67,7 @@ export function ChatPaneTitle({
 	const chatKey = data.terminalId;
 	const paneId = context.pane.id;
 	const chatName = context.pane.titleOverride ?? data.chatTitle;
-	const title = chatName ?? t({ message: "Chat" });
+	const title = providerLabel ?? chatName ?? t({ message: "Chat" });
 	const path = useChatSubagentStore((state) => state.paths[chatKey] ?? NO_PATH);
 	const openSubagent = useChatSubagentStore((state) => state.open);
 	const [menuOpen, setMenuOpen] = useState(false);
@@ -167,6 +170,14 @@ export function ChatPaneTitle({
 								else setRenaming(true);
 							}}
 						>
+							{chatName && (
+								<DropdownMenuLabel
+									className="max-w-full truncate font-normal text-xs text-muted-foreground"
+									title={chatName}
+								>
+									{chatName}
+								</DropdownMenuLabel>
+							)}
 							{path.length > 0 && (
 								<>
 									<DropdownMenuItem

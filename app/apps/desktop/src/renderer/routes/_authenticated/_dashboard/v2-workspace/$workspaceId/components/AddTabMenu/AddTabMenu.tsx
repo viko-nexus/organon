@@ -101,7 +101,7 @@ export function AddTabMenu({
 				onCheckedChange={(checked) => onToggleShowPresetsBar(checked === true)}
 				onSelect={(event) => event.preventDefault()}
 			>
-				<Trans>Show Scripts Bar</Trans>
+				<Trans>Show Shortcuts Bar</Trans>
 			</DropdownMenuCheckboxItem>
 		</>
 	);

@@ -9,7 +9,7 @@ import type {
 import { alert } from "@organon/ui/atoms/Alert";
 import { toast } from "@organon/ui/sonner";
 import { cn } from "@organon/ui/utils";
-import { workspaceTrpc } from "@organon/workspace-client";
+import { useWorkspaceClient, workspaceTrpc } from "@organon/workspace-client";
 import { useQueryClient } from "@tanstack/react-query";
 import {
 	Circle,
@@ -40,6 +40,7 @@ import {
 	getTerminalAgentBindingsQueryKey,
 	type TerminalAgentBinding,
 } from "renderer/hooks/host-service/useTerminalAgentBindings";
+import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
 import { useHotkeyDisplay } from "renderer/hotkeys";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { getBaseName } from "renderer/lib/pathBasename";
@@ -52,6 +53,7 @@ import { writeTerminalClipboard } from "renderer/lib/terminal/terminal-clipboard
 import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-registry";
 import type { OpenFile } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/v2-workspace/providers/WorkspaceProvider";
+import { useProviderEntries } from "renderer/routes/_authenticated/hooks/useProviderEntries";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { getV2NotificationSourcesForPane } from "renderer/stores/v2-notifications";
 import type { StoreApi } from "zustand/vanilla";
@@ -76,6 +78,7 @@ import {
 	type SubagentPaneData,
 	type TerminalPaneData,
 } from "../../types";
+import { chatProviderLabel } from "../../utils/chatProviderLabel/chatProviderLabel";
 import {
 	findTerminalPaneLocation,
 	focusOrAddTerminalPane,
@@ -197,6 +200,9 @@ export function usePaneRegistry({
 	const { t } = useLingui();
 	const { workspace } = useWorkspace();
 	const workspaceId = workspace.id;
+	const { hostUrl } = useWorkspaceClient();
+	const { data: providerConfigs } = useV2AgentConfigs(hostUrl);
+	const { entries: providerEntries } = useProviderEntries(hostUrl);
 	const closeChatWithUndo = useUndoableChatClose({
 		workspaceId,
 		store,
@@ -925,6 +931,12 @@ export function usePaneRegistry({
 				),
 			},
 			"chat-v3": {
+				getDisplayTitle: (pane) =>
+					chatProviderLabel(
+						pane.data as ChatPaneData,
+						providerEntries,
+						providerConfigs ?? [],
+					),
 				getIcon: (ctx) => chatPaneIcon(ctx.pane.data as ChatPaneData),
 				getTitle: () =>
 					t({
@@ -944,6 +956,11 @@ export function usePaneRegistry({
 						context={ctx}
 						workspaceId={workspaceId}
 						linkedStores={linkedStores}
+						providerLabel={chatProviderLabel(
+							ctx.pane.data as ChatPaneData,
+							providerEntries,
+							providerConfigs ?? [],
+						)}
 						icon={chatPaneIcon(ctx.pane.data as ChatPaneData)}
 						onForkIntoOtherSurface={(source) =>
 							void forkIntoOtherSurface(ctx, source)
@@ -1149,6 +1166,8 @@ export function usePaneRegistry({
 			queryClient,
 			t,
 			chatPaneIcon,
+			providerEntries,
+			providerConfigs,
 			onOpenSubagent,
 			rightStore,
 		],

@@ -7160,9 +7160,6 @@ msgstr "Na fila de merge"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "Na fila de merge. O GitHub faz o merge quando chegar a vez dele."
 
-msgid "In use"
-msgstr "Em uso"
-
 msgid "In your next chat"
 msgstr "No seu próximo chat"
 
@@ -8092,11 +8089,11 @@ msgstr "Gerencie as chaves de acesso ao servidor MCP e a integrações externas 
 msgid "Manage plugins…"
 msgstr "Gerenciar plugins…"
 
+msgid "Manage Shortcuts"
+msgstr "Gerenciar atalhos"
+
 msgid "Manage tasks from Slack conversations."
 msgstr "Gerencie tarefas a partir de conversas do Slack."
-
-msgid "Manage Terminal Scripts"
-msgstr "Gerenciar scripts de terminal"
 
 msgid "Manage usage"
 msgstr "Gerenciar uso"
@@ -10911,6 +10908,9 @@ msgstr "Propriedades"
 msgid "Provide either id or slug"
 msgstr "Forneça id ou slug"
 
+msgid "Provider"
+msgstr "Provedor"
+
 msgid "Providers"
 msgstr "Provedores"
 
@@ -13021,9 +13021,6 @@ msgstr "Mostrar os comentários de revisão"
 msgid "Show running agents under each workspace in the sidebar, with their live status."
 msgstr "Mostra os agentes em execução sob cada área de trabalho na barra lateral, com o status ao vivo."
 
-msgid "Show Scripts Bar"
-msgstr "Mostrar a barra de scripts"
-
 msgid "Show sender and message text"
 msgstr "Mostrar remetente e texto da mensagem"
 
@@ -13032,6 +13029,9 @@ msgstr "Mostrar remetente e assunto"
 
 msgid "Show Servers in the sidebar"
 msgstr "Mostrar Servidores na barra lateral"
+
+msgid "Show Shortcuts Bar"
+msgstr "Mostrar barra de atalhos"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Mostra o status e envia notificações para este agente."

@@ -44,6 +44,25 @@ describe("installedChatPresets", () => {
 		expect(presets).not.toContain("pi");
 	});
 
+	it("does not count wrappers inherited from another Organon home", () => {
+		const personalWrappers = join(root, ".organon", "bin");
+		const otherWrappers = join(root, ".organon-dev", "bin");
+		mkdirSync(personalWrappers, { recursive: true });
+		mkdirSync(otherWrappers, { recursive: true });
+		executable(personalWrappers, "opencode");
+		executable(otherWrappers, "pi");
+		const presets = installedChatPresets(
+			{
+				HOME: root,
+				PATH: [wrappers, personalWrappers, otherWrappers, bin].join(delimiter),
+			},
+			wrappers,
+		);
+		expect(presets).not.toContain("opencode");
+		expect(presets).not.toContain("pi");
+		expect(presets).toContain("claude");
+	});
+
 	it("does not count Organon's own wrapper as an installed CLI", () => {
 		const presets = installedChatPresets(
 			{ PATH: [wrappers, bin].join(delimiter) },

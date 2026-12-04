@@ -7160,9 +7160,6 @@ msgstr "在合併佇列中"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "在合併佇列中。輪到它時 GitHub 會合併它。"
 
-msgid "In use"
-msgstr "使用中"
-
 msgid "In your next chat"
 msgstr "下一次聊天中"
 
@@ -8092,11 +8089,11 @@ msgstr "管理用於MCP伺服器存取以及Claude Desktop、Claude Code等外�
 msgid "Manage plugins…"
 msgstr "管理外掛程式…"
 
+msgid "Manage Shortcuts"
+msgstr "管理捷徑"
+
 msgid "Manage tasks from Slack conversations."
 msgstr "在Slack對話中管理任務。"
-
-msgid "Manage Terminal Scripts"
-msgstr "管理終端指令碼"
 
 msgid "Manage usage"
 msgstr "管理用量"
@@ -10911,6 +10908,9 @@ msgstr "屬性"
 msgid "Provide either id or slug"
 msgstr "請提供id或slug"
 
+msgid "Provider"
+msgstr "供應商"
+
 msgid "Providers"
 msgstr "提供者"
 
@@ -13021,9 +13021,6 @@ msgstr "顯示評審評論"
 msgid "Show running agents under each workspace in the sidebar, with their live status."
 msgstr "在側邊欄每個工作區下顯示正在執行的代理程式及其即時狀態。"
 
-msgid "Show Scripts Bar"
-msgstr "顯示指令碼欄"
-
 msgid "Show sender and message text"
 msgstr "顯示傳送者和訊息內容"
 
@@ -13032,6 +13029,9 @@ msgstr "顯示寄件人和主旨"
 
 msgid "Show Servers in the sidebar"
 msgstr "在側邊欄顯示伺服器"
+
+msgid "Show Shortcuts Bar"
+msgstr "顯示捷徑列"
 
 msgid "Show status and send notifications for this agent."
 msgstr "為此代理程式顯示狀態併發送通知。"

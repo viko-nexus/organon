@@ -308,6 +308,7 @@ function V2WorkspaceContent() {
 	}, [openNewChat]);
 	const {
 		matchedPresets,
+		barPresets,
 		newTabPresets,
 		executePreset,
 		resolvePresetCommands,
@@ -591,7 +592,7 @@ function V2WorkspaceContent() {
 	useWorkspaceHotkeys({
 		store,
 		viewer: viewerTarget,
-		matchedPresets,
+		matchedPresets: barPresets,
 		executePreset,
 		addTerminalTab,
 		openChangesPane: openChanges,
