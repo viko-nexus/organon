@@ -78,9 +78,6 @@ import {
 	type TerminalPaneData,
 } from "../../types";
 import { chatProviderLabel } from "../../utils/chatProviderLabel/chatProviderLabel";
-import { closePersistentFilesView } from "../../utils/persistentFilesView/closePersistentFilesView";
-import { confirmFileViewChange } from "../../utils/persistentFilesView/confirmFileViewChange";
-import { isPersistentFilesPane } from "../../utils/persistentFilesView/persistentFilesView";
 import {
 	findTerminalPaneLocation,
 	focusOrAddTerminalPane,
@@ -88,6 +85,9 @@ import {
 } from "../../utils/focusTerminalPane";
 import { openPagePaneInStore } from "../../utils/openPagePaneInStore";
 import { openPullRequestPaneInStore } from "../../utils/openPullRequestPaneInStore";
+import { closePersistentFilesView } from "../../utils/persistentFilesView/closePersistentFilesView";
+import { confirmFileViewChange } from "../../utils/persistentFilesView/confirmFileViewChange";
+import { isPersistentFilesPane } from "../../utils/persistentFilesView/persistentFilesView";
 import { replaceNewTabPane } from "../../utils/replaceNewTabPane";
 import { useAgentSessionLauncher } from "../useAgentSessionLauncher";
 import type { OpenReviewDiff } from "../useReviewCommentNavigation";
@@ -321,7 +321,8 @@ export function usePaneRegistry({
 					return <FileIcon fileName={name} className="size-4" />;
 				},
 				getTitle: (pane) => getFileName((pane.data as FilePaneData).filePath),
-				getDisplayTitle: (pane) => isPersistentFilesPane(pane) ? t({ message: "Files" }) : undefined,
+				getDisplayTitle: (pane) =>
+					isPersistentFilesPane(pane) ? t({ message: "Files" }) : undefined,
 				renderTitle: (ctx: RendererContext<PaneViewerData>) => {
 					const data = ctx.pane.data as FilePaneData;
 					return (
@@ -361,9 +362,15 @@ export function usePaneRegistry({
 				onHeaderClick: (ctx: RendererContext<PaneViewerData>) =>
 					ctx.actions.pin(),
 				onBeforeClose: (pane) => {
-					const owner = [store, ...(linkedStores ?? [])].find((candidate) => candidate.getState().getPane(pane.id));
-					if (isPersistentFilesPane(pane) && owner) return closePersistentFilesView(owner, pane.id, workspaceId);
-					return confirmFileViewChange(workspaceId, (pane.data as FilePaneData).filePath);
+					const owner = [store, ...(linkedStores ?? [])].find((candidate) =>
+						candidate.getState().getPane(pane.id),
+					);
+					if (isPersistentFilesPane(pane) && owner)
+						return closePersistentFilesView(owner, pane.id, workspaceId);
+					return confirmFileViewChange(
+						workspaceId,
+						(pane.data as FilePaneData).filePath,
+					);
 				},
 				contextMenuActions: (_ctx, defaults) =>
 					defaults.map((d) =>

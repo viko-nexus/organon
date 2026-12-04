@@ -90,14 +90,32 @@ function expectError(run: () => unknown, code: PaneLayoutOpError["code"]) {
 
 describe("applyPaneLayoutOp", () => {
 	test("file opens and content close retain one Files pane and tab", () => {
-		const first = applyPaneLayoutOp(fixture(), { type: "open", tool: "files" }, () => "files");
-		const a = applyPaneLayoutOp(first.areas, { type: "open", tool: "file", path: "/a.ts", line: 12 }, () => "unexpected-a");
-		const b = applyPaneLayoutOp(a.areas, { type: "open", tool: "file", path: "/b.ts" }, () => "unexpected-b");
+		const first = applyPaneLayoutOp(
+			fixture(),
+			{ type: "open", tool: "files" },
+			() => "files",
+		);
+		const a = applyPaneLayoutOp(
+			first.areas,
+			{ type: "open", tool: "file", path: "/a.ts", line: 12 },
+			() => "unexpected-a",
+		);
+		const b = applyPaneLayoutOp(
+			a.areas,
+			{ type: "open", tool: "file", path: "/b.ts" },
+			() => "unexpected-b",
+		);
 		expect(a.paneId).toBe("files");
 		expect(b.paneId).toBe("files");
 		expect(b.areas.sidebar.tabs).toHaveLength(first.areas.sidebar.tabs.length);
-		const closed = applyPaneLayoutOp(b.areas, { type: "close", paneId: "files" });
-		expect(closed.areas.sidebar.tabs.find((tab) => tab.id === first.tabId)?.panes.files?.kind).toBe("files");
+		const closed = applyPaneLayoutOp(b.areas, {
+			type: "close",
+			paneId: "files",
+		});
+		expect(
+			closed.areas.sidebar.tabs.find((tab) => tab.id === first.tabId)?.panes
+				.files?.kind,
+		).toBe("files");
 	});
 
 	test("newTab adds a terminal tab without taking focus from an open tab", () => {

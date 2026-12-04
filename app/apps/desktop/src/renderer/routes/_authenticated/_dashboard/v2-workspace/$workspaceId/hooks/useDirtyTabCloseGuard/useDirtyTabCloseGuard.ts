@@ -23,7 +23,8 @@ export function useDirtyTabCloseGuard(
 	return useCallback<OnBeforeCloseTab>(
 		(tab) => {
 			const persistent = Object.values(tab.panes).find(isPersistentFilesPane);
-			if (persistent) return closePersistentFilesView(store, persistent.id, workspaceId);
+			if (persistent)
+				return closePersistentFilesView(store, persistent.id, workspaceId);
 			const dirtyPanes = Object.values(tab.panes).filter((pane) => {
 				if (pane.kind !== "file") return false;
 				const filePath = (pane.data as FilePaneData).filePath;

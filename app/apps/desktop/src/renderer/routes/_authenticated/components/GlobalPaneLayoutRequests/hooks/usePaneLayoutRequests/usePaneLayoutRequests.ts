@@ -8,11 +8,11 @@ import { browserRuntimeRegistry } from "renderer/routes/_authenticated/_dashboar
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import type { AppCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider/collections";
 import { persistBrowserPaneState } from "renderer/routes/_authenticated/utils/persistBrowserPaneState";
-import { runGuardedPaneLayoutOp } from "renderer/routes/_authenticated/utils/runPaneLayoutOp/runGuardedPaneLayoutOp";
 import {
 	PaneLayoutOpError,
 	runPaneLayoutOp,
 } from "renderer/routes/_authenticated/utils/runPaneLayoutOp";
+import { runGuardedPaneLayoutOp } from "renderer/routes/_authenticated/utils/runPaneLayoutOp/runGuardedPaneLayoutOp";
 
 function wakeBrowser(
 	collections: Pick<AppCollections, "v2WorkspaceLocalState">,

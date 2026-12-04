@@ -3,7 +3,10 @@ type Document = {
 	reload: () => Promise<void>;
 };
 
-export async function fileViewDecision(document: Document | null, choice: "save" | "discard" | "cancel"): Promise<boolean> {
+export async function fileViewDecision(
+	document: Document | null,
+	choice: "save" | "discard" | "cancel",
+): Promise<boolean> {
 	if (choice === "cancel") return false;
 	if (!document) return true;
 	try {
