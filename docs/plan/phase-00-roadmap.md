@@ -44,7 +44,9 @@ Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (M
 - [ ] 17 · [Chat provider dropdown and active provider identity](phase-17-chat-provider-dropdown.md)
       (installed 2026-12-04, [#228](https://github.com/viko-nexus/organon/pull/228); full installed UI verification pending).
 - [ ] 18 · [One persistent Files view per local workspace](phase-18-single-files-view.md)
-      (approved 2026-12-04; implementation and verification pending).
+      (installed 2026-12-04, [#229](https://github.com/viko-nexus/organon/pull/229);
+      core owner-assisted installed checks passed; independent review blocked by OAuth,
+      exact narrow-breakpoint verification remains open).
 
 ## Phase 0 · Repository (done 2026-11-17)
 
