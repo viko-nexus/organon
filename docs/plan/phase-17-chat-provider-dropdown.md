@@ -112,6 +112,26 @@ multi-catalog write, including a split Python-only attempt. No catalog changes o
 claimed. The parent owns final translation/extraction, formatting, typecheck, independent review,
 E2E, build and install. No UI/runtime verification or second review was run by this worker.
 
+### Single independent-review corrections
+
+The parent's one independent review found three issues, addressed without a second review round:
+
+1. Native legacy chats with no entry/config ID could inherit the first Claude-based gateway label.
+   The regression failed with `9Router` instead of `Claude`; the fallback now uses the native
+   preset label and the focused label file passes **3/0**.
+2. The removed provider tabs still had an invisible Tab-cycling handler, so the dropdown could name
+   Claude while rows belonged to 9Router. The parent confirmed the new assertion fails before the
+   change. Provider cycling is removed; Tab uses control navigation or the existing settings-panel
+   exit callback. React verification remains with the parent checkout.
+3. Same-provider account selection published the target identity, move notice and consumed fallback
+   origin before replacement startup succeeded. These writes now run through an accepted callback
+   only after `start` returns true. The pure failed/retry assertion failed with target B instead of
+   source A before the gate, then passed **1/0**. Queue restoration, closed-session retry state and
+   replacement-session commit timing were left intact; parent integration verification is pending.
+
+The parent has separately completed translations with the owner's explicit approval. No additional
+catalog write or permission workaround was attempted by the worker.
+
 ## Acceptance
 
 The user sees one provider selector in chat, no duplicate provider launch row, and a tab/header
