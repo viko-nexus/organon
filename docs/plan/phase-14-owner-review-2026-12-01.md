@@ -236,3 +236,36 @@ wait, so nothing held the Mac awake meanwhile. Since then Organon holds its
 the app's settings load, before any step that can wait. The installer also keeps the Mac awake
 (`caffeinate`) from the moment it quits Organon until the new app answers.
 
+## Follow-up: unreadable HTML mail body (2026-12-04)
+
+**MAIL-1 · P2 · Source fix verified; original message and installed build pending.** The owner
+reported almost-white text on a white email body. The processor retained descendant HTML and
+sender stylesheets but reconstructed a bare body, dropping the sender's body class, inline colors
+and legacy attributes. A synthetic dark-body message reproduced the same contrast failure.
+
+The [source fix](https://github.com/viko-nexus/organon/commit/2540fc7f4) preserves the already-sanitized
+body element. Light default colors use zero-specificity selectors and do not override native
+`bgcolor`/`text` attributes. Sender stylesheet priority stays intact. CSP, disabled scripts, remote
+image consent and the sandbox are unchanged. Mail reader and quoted-message preview both consume
+the same helper.
+
+- Two initial regression assertions failed before the body-preservation fix.
+- One independent review found that promoting legacy colors to inline CSS would override sender
+  stylesheets. A third regression failed on that case; the conversion was removed before commit.
+  No second review round is claimed.
+- Seven focused tests passed with 25 assertions; desktop typecheck and Biome passed. The sanitizer
+  test's external iframe URL was replaced with `about:blank` to prevent a synthetic network load
+  and Happy DOM teardown error; the final test log is clean.
+- An Organon browser fixture rendered the exact old processor beside the new helper in sandboxed
+  iframes. For inline-dark and legacy-background examples, light text `rgb(229, 231, 235)` changed
+  from a white background `rgb(255, 255, 255)` to the sender's `rgb(23, 23, 23)`. Body-class CSS also
+  retained the dark theme. A light email remained dark text `rgb(34, 34, 34)` on white. Eight frames
+  loaded; measured colors and the visual before/after were captured in private local screenshots.
+- No mailbox, message-read state, credentials or real message content was accessed. The fixture
+  pane was closed, its server stopped, and exact original pane-layout restoration proved.
+
+Private evidence remains local; no public screenshot URL exists. The reported real email's exact
+HTML has not been inspected, so this does not prove every cause of its low contrast is resolved.
+No email-fix build or installation is claimed. The earlier Files installer remains a separate
+idle/owner-gated operation, not silently replaced by this task.
+
