@@ -33,11 +33,11 @@ switch is accepted. Keep the Electron shell, React renderer and existing runtime
 **Files:** `app/apps/desktop/src/renderer/routes/_authenticated/components/AgentComposer/components/ModelPicker/components/ModelPanel/ModelPanel.tsx`
 and its colocated test; extract a component in a colocated folder only if the dropdown requires it.
 
-- [ ] Add regression tests using the real dropdown: current entry is selected; another entry calls
+- [x] Add regression tests using the real dropdown: current entry is selected; another entry calls
   the existing `onSwitch(presetId, model, configId, key)` exactly once; native logins/9Router
   upstreams remain distinct; current/favorites selection does not switch providers.
-- [ ] Run that specific test file from `app/apps/desktop`; observe the new assertions fail.
-- [ ] Replace provider tab rendering with one labelled dropdown. Keep favorites available and model
+- [x] Run that specific test file from `app/apps/desktop`; observe the new assertions fail.
+- [x] Replace provider tab rendering with one labelled dropdown. Keep favorites available and model
   rows/search/keyboard shortcuts working. A change uses the existing switch callback, not a new
   runtime operation. The confirmed active entry remains the source of truth while a switch waits.
 - [ ] Run targeted model panel/pill tests and Biome; commit this deliverable.
@@ -83,6 +83,34 @@ Use `renderer/lib/agent-launch-command.ts`'s existing `findLinkedAgent` rather t
 - [ ] Update this phase and roadmap with evidence and fixed-commit/PR links; open an assigned,
   labelled PR; merge when verified; build/sign/privacy-check; install only after idle chats and
   owner presence. Recheck the installed bundle/API/host and actual UI when available.
+
+## Implementation verification record · 2026-12-04
+
+The isolated implementation worktree lacked React/workspace dependencies. It did not install or
+link dependencies. The parent checkout verified the test-only dropdown assertions fail **0/3**
+for missing provider/Favorites controls, then the implementation passes **3/0**. Expanded dropdown
+coverage passes **5/0** in the parent, including current-provider no-op, distinct entry keys,
+favorites, search and keyboard model selection.
+
+The conversation-title assertion failed (`undefined` instead of `Fix login`) before preserving it
+through provider moves, then passed **5/0**. A generic display-identity precedence assertion failed
+(`Saved tab name` instead of provider identity), then passed **10/0** while retaining all existing
+pane title precedence tests. The shared provider-label resolver passes **2/0**, including quota
+entries unavailable with the persisted upstream key. The latest combined isolated pure run is
+**12/0** across title precedence and provider labels.
+
+Provider buttons are filtered using the existing linked-agent resolver; the same filtered presets
+feed bar hotkeys. Providers and their roles remain launchable in the bar's management submenu.
+Stored presets/configurations are not deleted. Parent integration still needs the actual menu and
+hotkey E2E; the pure shortcut test could not execute in the isolated worktree because workspace
+imports were unavailable. Parent reported its integrated focused tests pass **13/0** before the
+last fixture/provider-label followup.
+
+Translations are **not complete** in this implementation worktree. The parent extracted exactly
+`Manage Shortcuts`, `Provider` and `Show Shortcuts Bar`; the worktree safety hook refused the
+multi-catalog write, including a split Python-only attempt. No catalog changes or i18n pass are
+claimed. The parent owns final translation/extraction, formatting, typecheck, independent review,
+E2E, build and install. No UI/runtime verification or second review was run by this worker.
 
 ## Acceptance
 
