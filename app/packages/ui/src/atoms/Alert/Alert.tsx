@@ -85,6 +85,7 @@ const Alerter = () => {
 	};
 
 	const handleClose = () => {
+		if (loadingIndex !== null) return;
 		setIsOpen(false);
 		if (!actionTaken) alertOptions?.onDismiss?.();
 	};
