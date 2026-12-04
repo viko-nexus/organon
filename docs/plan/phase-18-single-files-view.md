@@ -1,6 +1,8 @@
 # Phase 18 · One persistent Files view per local workspace
 
-**Status: approved 2026-12-04.** The owner requested one Files tab under each local workspace:
+**Status: installed 2026-12-04 in [#229](https://github.com/viko-nexus/organon/pull/229).**
+Core installed journeys passed owner-assisted checks; independent safety review remains blocked.
+The owner requested one Files tab under each local workspace:
 file-tree clicks, chat path links and CLI path opens reuse it. Closing a file clears the content
 view, not the Files tab or tree. The owner asked to continue after phase 17 installation.
 
@@ -97,6 +99,50 @@ After being informed of these review/E2E limits, the owner explicitly requested 
 install on 2026-12-04. This is an owner-directed release exception, not a passing review or E2E
 result. Build/sign/privacy and idle/owner-presence install checks still apply, with rollback kept.
 The separate reported missing-image path remains undiagnosed.
+
+## Installed verification follow-up · 2026-12-04
+
+[Implementation #229](https://github.com/viko-nexus/organon/pull/229) was merged at
+[202d92a](https://github.com/viko-nexus/organon/commit/202d92a5bd2b743421da65cf640af6ad8ce04071).
+Read-only recovery verification found the installed app's bundle hash equal to the signed
+candidate, `codesign --verify --deep --strict` passing, app identity `com.vikonexus.organon`,
+version `2.0.9`, and HTTP 200 from both the local desktop API and authenticated host project list.
+The prior bundle remains available for rollback. The installer task ended without a completion
+record: its exact copy/restart time and idle/presence gates cannot be proven from the truncated
+log. No second installation was performed.
+
+- [x] Core installed journeys checked with the owner, 2026-12-04,
+  [#229](https://github.com/viko-nexus/organon/pull/229): tree A/B navigation in one Files view;
+  header close keeps Files/tree; Cancel retains edits; Save preserves edits; Don't Save drops only
+  the new unsaved change. Saved scratch content was also verified directly on disk.
+- [x] Chat link ordinary click and Cmd+click, and terminal path Cmd+click, confirmed by the owner
+  with screenshots. CLI `--line 2` opened Alpha with line 2 highlighted. Evidence is private and local;
+  screenshots were not published.
+- [x] Installed CLI repeated opens reused the same pane/tab in both sidebar and main-area tests.
+  Main/sidebar test swaps did not close chat; exact layout restoration and unchanged scratch bytes
+  were proved. A nonexistent scratch text file was rejected without changing the layout. This does
+  not diagnose the separate missing-image report.
+- [x] Development editor checks exercised actual input: replacement Save/Discard/Cancel, tab close,
+  dirty close Cancel, Cmd+W, disk conflict, and directory-permission save failure. Conflicts/errors
+  retained the current editor and edits. Six affected test files rerun from the desktop package:
+  **44 pass, 0 fail**. An earlier root invocation failed because it omitted the desktop preload;
+  it is not counted as a pass.
+- [x] Scratch cleanup completed after the owner-assisted checks. The owner's saved scratch content
+  was archived privately, the two original fixture contents restored and hash-verified, then only
+  the generated fixture folder was removed. The selected scratch view was cleared through the
+  normal close guard first; Files/tree and chat remained. Development pane/preferences baseline
+  restoration had already been proved before stopping the development app.
+- [ ] Independent safety review: still blocked before a report by expired reviewer OAuth. No clean
+  review is claimed; unchanged failed authentication was not repeatedly retried.
+- [ ] Exact narrow-breakpoint measurements and complete resize lifecycle: owner reported normal
+  behavior and screenshots show tree/content at the tested size, but no measured below-420px pass
+  is claimed. Real-UI async race coverage remains narrower than the helper tests.
+
+Private evidence is kept under the local Organon data directory as `phase18-evidence` and
+`install-229`; no public evidence URL exists. Product feedback that Files and Terminal tabs are
+hard to distinguish was recorded as a separate proposal, not implemented in this verification task.
+The separate reported missing-image path remains undiagnosed. The phase is not marked fully complete
+while the review and coverage limits above remain.
 
 ## Acceptance
 
