@@ -26,6 +26,7 @@ import { getPresetsForTriggerField } from "shared/preset-trigger-selection";
 import { quote } from "shell-quote";
 import type { StoreApi } from "zustand/vanilla";
 import type { PaneViewerData, TerminalPaneData } from "../../types";
+import { shortcutPresets } from "../../utils/shortcutPresets/shortcutPresets";
 import type { OpenAgentChat } from "../useAgentSessionLauncher";
 import type { TerminalLauncher } from "../useV2TerminalLauncher";
 
@@ -144,6 +145,7 @@ export function useV2PresetExecution({
 		() => filterMatchingPresetsForProject(allPresets, projectId),
 		[allPresets, projectId],
 	);
+	const barPresets = useMemo(() => shortcutPresets(matchedPresets, agents), [matchedPresets, agents]);
 	const newTabPresets = useMemo(
 		() => getPresetsForTriggerField(allPresets, "applyOnNewTab", projectId),
 		[allPresets, projectId],
@@ -340,6 +342,7 @@ export function useV2PresetExecution({
 
 	return {
 		matchedPresets,
+		barPresets,
 		newTabPresets,
 		executePreset,
 		resolvePresetCommands,

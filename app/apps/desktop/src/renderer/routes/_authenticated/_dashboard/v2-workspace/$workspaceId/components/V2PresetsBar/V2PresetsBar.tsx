@@ -6,6 +6,9 @@ import {
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuSeparator,
+	DropdownMenuSub,
+	DropdownMenuSubContent,
+	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@organon/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@organon/ui/tooltip";
@@ -33,6 +36,7 @@ import { useCollections } from "renderer/routes/_authenticated/providers/Collect
 import type { V2TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { BuiltinPresetBarItem } from "./components/BuiltinPresetBarItem";
+import { shortcutPresets } from "../../utils/shortcutPresets/shortcutPresets";
 import { V2PresetBarItem } from "./components/V2PresetBarItem";
 
 interface V2PresetsBarProps {
@@ -89,24 +93,25 @@ export function V2PresetsBar({
 	const { activeHostUrl } = useLocalHostService();
 	const { data: agents } = useV2AgentConfigs(activeHostUrl);
 	const builtinPresets = useBuiltinPresets();
+	const barPresets = useMemo(() => shortcutPresets(matchedPresets, agents), [matchedPresets, agents]);
 	const { setBuiltinPresetHidden } = useV2UserPreferences();
 
 	const [localVisiblePresetIds, setLocalVisiblePresetIds] = useState<string[]>(
-		() => getVisiblePresetOrder(matchedPresets),
+		() => getVisiblePresetOrder(barPresets),
 	);
 
 	useEffect(() => {
-		const serverVisiblePresetIds = getVisiblePresetOrder(matchedPresets);
+		const serverVisiblePresetIds = getVisiblePresetOrder(barPresets);
 		setLocalVisiblePresetIds((current) =>
 			areStringArraysEqual(current, serverVisiblePresetIds)
 				? current
 				: serverVisiblePresetIds,
 		);
-	}, [matchedPresets]);
+	}, [barPresets]);
 
 	const visiblePresets = useMemo(() => {
 		const presetById = new Map(
-			matchedPresets.map((preset, index) => [preset.id, { preset, index }]),
+			barPresets.map((preset, index) => [preset.id, { preset, index }]),
 		);
 		const orderedVisiblePresets: Array<{
 			preset: V2TerminalPresetRow;
@@ -122,14 +127,14 @@ export function V2PresetsBar({
 			seenIds.add(presetId);
 		}
 
-		for (const [index, preset] of matchedPresets.entries()) {
+		for (const [index, preset] of barPresets.entries()) {
 			if (!isPresetVisibleInBar(preset.pinnedToBar)) continue;
 			if (seenIds.has(preset.id)) continue;
 			orderedVisiblePresets.push({ preset, index });
 		}
 
 		return orderedVisiblePresets;
-	}, [matchedPresets, localVisiblePresetIds]);
+	}, [barPresets, localVisiblePresetIds]);
 
 	// Roles are launched from their provider's preset, never as presets of
 	// their own: same preset, with the role's name and launch command.
@@ -276,11 +281,21 @@ export function V2PresetsBar({
 						</DropdownMenuTrigger>
 					</TooltipTrigger>
 					<TooltipContent side="bottom">
-						<Trans>Manage Terminal Scripts</Trans>
+						<Trans>Manage Shortcuts</Trans>
 					</TooltipContent>
 				</Tooltip>
 				<DropdownMenuContent align="end" className="w-56">
 					{matchedPresets.map((preset) => {
+						const provider = findLinkedAgent(agents, preset.agentId);
+						if (provider) return (
+							<DropdownMenuSub key={preset.id}>
+								<DropdownMenuSubTrigger>{provider.label ?? preset.name}</DropdownMenuSubTrigger>
+								<DropdownMenuSubContent>
+									<DropdownMenuItem onSelect={() => void executePreset(preset)}>{preset.name}</DropdownMenuItem>
+									{rolesOf(preset).map((role) => <DropdownMenuItem key={role.id} onSelect={() => runRole(preset, role)}>{role.label}</DropdownMenuItem>)}
+								</DropdownMenuSubContent>
+							</DropdownMenuSub>
+						);
 						const icon = resolveV2PresetIcon(preset, agents, isDark);
 						const isVisible = isPresetVisibleInBar(preset.pinnedToBar);
 						const visibleIndex = visiblePresetIndexById.get(preset.id);
@@ -357,7 +372,7 @@ export function V2PresetsBar({
 						}
 						onSelect={(event) => event.preventDefault()}
 					>
-						<Trans>Show Scripts Bar</Trans>
+						<Trans>Show Shortcuts Bar</Trans>
 					</DropdownMenuCheckboxItem>
 					<DropdownMenuSeparator />
 					<DropdownMenuItem
@@ -366,7 +381,7 @@ export function V2PresetsBar({
 					>
 						<Settings className="size-4" />
 						<span>
-							<Trans>Manage Terminal Scripts</Trans>
+							<Trans>Manage Shortcuts</Trans>
 						</span>
 					</DropdownMenuItem>
 				</DropdownMenuContent>
