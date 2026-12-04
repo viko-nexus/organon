@@ -4,7 +4,9 @@ const REMOTE_URL = /url\(\s*['"]?\s*(https?:)?\/\//i;
 
 const STYLE = `
 html { color-scheme: light; }
-body { margin: 16px; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1f1f1f; background: #ffffff; overflow-wrap: anywhere; }
+body { margin: 16px; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; overflow-wrap: anywhere; }
+:where(body:not([text])) { color: #1f1f1f; }
+:where(body:not([bgcolor])) { background: #ffffff; }
 img { max-width: 100%; height: auto; }
 pre.mail-text { white-space: pre-wrap; font: inherit; margin: 0; }
 blockquote { margin: 0 0 0 8px; padding-left: 8px; border-left: 2px solid #ccc; }
@@ -69,6 +71,7 @@ export function prepareMailHtml(
 		.map((style) => style.outerHTML)
 		.join("");
 	for (const style of doc.querySelectorAll("style")) style.remove();
-	const srcdoc = `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><style>${STYLE}</style>${styles}</head><body>${doc.body.innerHTML}</body></html>`;
+	const body = doc.body;
+	const srcdoc = `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><style>${STYLE}</style>${styles}</head>${body.outerHTML}</html>`;
 	return { srcdoc, hasRemoteImages };
 }
