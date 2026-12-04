@@ -132,6 +132,28 @@ The parent's one independent review found three issues, addressed without a seco
 The parent has separately completed translations with the owner's explicit approval. No additional
 catalog write or permission workaround was attempted by the worker.
 
+### E2E unavailable-CLI followup
+
+The parent's real dev E2E selected OpenCode and found its CLI unavailable only after the old chat
+had closed and the target name was shown. The installed host's `sessions.installedAgents` returned
+`claude`, `codex`, `agy`, while the dev host also returned `opencode`. Source investigation showed
+that the installed-agent detector skipped only the current Organon wrapper directory; the shell's
+real-binary resolver also skips `$HOME/.organon/bin` and `$HOME/.organon-*/bin`. A dev process that
+inherits the installed app's wrapper PATH therefore advertised a forwarding wrapper as a real CLI.
+
+A host regression with current, default and alternate managed wrapper directories failed in the
+parent checkout (unexpected OpenCode/Pi). The detector now excludes the same managed directories
+as the launch wrapper, while retaining a real binary later on PATH. Parent verification of the
+host fix remains required because the isolated worktree lacks workspace dependencies.
+
+The chat picker now advertises only the current agent while availability is unknown. A fresh
+installed-agent check runs before any cross-provider close or account mutation; a missing CLI or
+failed capability query aborts through the existing toast/error path without changing the session,
+entry, notice or fallback origin. Same-agent account/upstream moves retain their existing CLI.
+Six focused availability/preflight helper tests pass after their red assertions. The parent owns
+live endpoint/dropdown replay, final typechecks, formatting and runtime checks. No new review or
+heavy process was started by this worker.
+
 ## Acceptance
 
 The user sees one provider selector in chat, no duplicate provider launch row, and a tab/header
