@@ -18,7 +18,7 @@ describe("switchableChatPresets", () => {
 		]);
 	});
 
-	it("shows every agent while the host has not answered", () => {
-		expect(switchableChatPresets(all, undefined, "claude")).toEqual(all);
+	it("does not advertise unverified destination agents before the host answers", () => {
+		expect(switchableChatPresets(all, undefined, "claude")).toEqual(["claude"]);
 	});
 });

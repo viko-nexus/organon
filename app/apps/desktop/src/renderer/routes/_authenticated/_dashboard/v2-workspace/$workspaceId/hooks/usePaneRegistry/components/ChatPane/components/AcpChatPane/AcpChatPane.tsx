@@ -83,6 +83,7 @@ import {
 	watchChatCreate,
 } from "./utils/sharedChatCreate";
 import { switchableChatPresets } from "./utils/switchableChatPresets";
+import { preflightProviderSwitch } from "./utils/switchableChatPresets/preflightProviderSwitch";
 import { warmTranscript } from "./utils/warmTranscript";
 
 /**
@@ -794,6 +795,11 @@ export function AcpChatPane({
 						(account) => fallbackAccountKey(account) === launch?.account,
 					);
 					try {
+						await preflightProviderSwitch(presetId, agent.id, async () => {
+							if (!hostUrl) throw new Error("Host unavailable");
+							return getHostServiceClientByUrl(hostUrl).sessions.installedAgents.query();
+						});
+						if (!mounted.current) return false;
 						target.queued = await closeChatForProviderSwitch({
 							transport: wiring.transport,
 							sessionId,
@@ -851,6 +857,7 @@ export function AcpChatPane({
 		agent,
 		agentConfigs,
 		fallbackEnabled,
+		hostUrl,
 		installedPresetIds,
 		leftVersion,
 		modelId,
