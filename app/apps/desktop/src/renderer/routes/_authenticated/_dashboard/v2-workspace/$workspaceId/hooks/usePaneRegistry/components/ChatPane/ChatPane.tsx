@@ -185,7 +185,6 @@ export function ChatPane({
 			}}
 			onSwitchAgent={(target) => {
 				const fromLabel = target.fromLabel ?? data.agent?.id ?? "Agent";
-				ctx.actions.setTitle(target.label);
 				latest.current = switchedChatPaneData(latest.current, {
 					...target,
 					fromLabel,

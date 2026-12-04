@@ -41,6 +41,15 @@ function tab(args: {
 }
 
 describe("resolveTabTitle", () => {
+	it("an identity display title wins without deleting saved conversation overrides", () => {
+		const p = { ...pane("p1", "titled", "Provider · account"), titleOverride: "Saved conversation" };
+		const t = tab({ id: "t1", titleOverride: "Saved tab name", activePaneId: "p1", panes: [p] });
+		const identityRegistry = { ...registry, titled: { ...registry.titled!, getDisplayTitle: (item: Pane<TestData>) => item.data.label } };
+		expect(resolveTabTitle(t, [t], identityRegistry)).toBe("Provider · account");
+		expect(p.titleOverride).toBe("Saved conversation");
+		expect(t.titleOverride).toBe("Saved tab name");
+	});
+
 	it("uses tab.titleOverride when set", () => {
 		const t = tab({
 			id: "t1",

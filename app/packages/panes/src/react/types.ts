@@ -68,6 +68,8 @@ export interface PaneTitleSource {
 export interface PaneDefinition<TData> {
 	renderPane(context: RendererContext<TData>): ReactNode;
 	getTitle?(pane: Pane<TData>): string | undefined;
+	/** An identity label shown instead of saved conversation/tab names, without overwriting them. */
+	getDisplayTitle?(pane: Pane<TData>): string | undefined;
 	/**
 	 * Optional reactive title source. When defined, the tab title (and other
 	 * title-aware UI) subscribes to it and re-renders when the runtime title

@@ -48,6 +48,8 @@ export function useTabTitle<TData>(
 	const titlePane = pickTabTitlePane(tab);
 	const reactiveTitle = useReactivePaneTitle(titlePane, registry)?.trim();
 
+	const displayTitle = titlePane && registry[titlePane.kind]?.getDisplayTitle?.(titlePane);
+	if (displayTitle) return displayTitle;
 	if (tab.titleOverride) return tab.titleOverride;
 	if (titlePane?.titleOverride) return titlePane.titleOverride;
 	if (reactiveTitle) return reactiveTitle;
