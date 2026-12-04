@@ -56,6 +56,7 @@ import type {
 	ChatForkTarget,
 } from "../../../ChatSession/types";
 import { carryReaderPosition } from "../../../ChatSession/utils/carriedReaderPosition";
+import { acceptedProviderMove } from "./utils/acceptedProviderMove/acceptedProviderMove";
 import { useForkChat } from "../../hooks/useForkChat";
 import { AcpRecovery } from "./components/AcpRecovery";
 import { DraftChat } from "./components/DraftChat";
@@ -490,6 +491,7 @@ export function AcpChatPane({
 			setAccount: () => Promise<unknown>,
 			reason?: "usage_limit",
 			model?: string,
+			onAccepted?: () => void,
 		) => {
 			if (!harness || !sessionId || recoveryInFlight.current) return false;
 			recoveryInFlight.current = true;
@@ -516,7 +518,7 @@ export function AcpChatPane({
 				const restarted = await start(harness, agentSessionId, true, model);
 				if (!restarted) continueAfterRestart.current = null;
 				if (!restarted && mounted.current) setTransferredFrom(null);
-				return restarted;
+				return acceptedProviderMove(restarted, () => onAccepted?.());
 			} catch (error) {
 				recoveryInFlight.current = false;
 				console.error("[acp-chat] account switch failed", error);
@@ -682,6 +684,10 @@ export function AcpChatPane({
 						agent: provider,
 						selection: account.selection,
 					});
+				},
+				reason,
+				model,
+				() => {
 					if (reason === "usage_limit") {
 						markFallbackLeft(terminalId, currentKey);
 						setLeftVersion((version) => version + 1);
@@ -689,8 +695,6 @@ export function AcpChatPane({
 					onProviderEntryChange?.(fallbackAccountKey(account));
 					onMoved?.({ to, from: fromLabel, ...(reason ? { reason } : {}) });
 				},
-				reason,
-				model,
 			);
 		};
 		const loginTabs = tabs.some(
