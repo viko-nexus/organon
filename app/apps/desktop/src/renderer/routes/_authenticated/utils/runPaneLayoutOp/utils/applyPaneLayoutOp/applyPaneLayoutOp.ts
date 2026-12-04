@@ -532,9 +532,20 @@ export function applyPaneLayoutOp(
 
 		case "open": {
 			if (op.tool === "file" || op.tool === "files") {
-				const existing = findPersistentFilesPane(areas.sidebar);
+				const sidebarFiles = findPersistentFilesPane(areas.sidebar);
+				const area: PaneArea = sidebarFiles
+					? "sidebar"
+					: findPersistentFilesPane(areas.main)
+						? "main"
+						: "sidebar";
+				const existing = sidebarFiles ?? findPersistentFilesPane(areas.main);
 				if (op.tool === "files" && existing)
-					return done(areas, existing.pane.id, existing.tabId, !op.background);
+					return done(
+						areas,
+						existing.pane.id,
+						existing.tabId,
+						area === "sidebar" && !op.background,
+					);
 				const data =
 					op.tool === "file"
 						? persistentFileData(
@@ -545,7 +556,7 @@ export function applyPaneLayoutOp(
 				if (op.tool === "file" && !op.path)
 					throw new PaneLayoutOpError("BAD_REQUEST", "Say which file to open");
 				const paneId = existing?.pane.id ?? createPaneId();
-				const next = inArea("sidebar", (store) => {
+				const next = inArea(area, (store) => {
 					if (existing) setPersistentFilesView({ getState: () => store }, data);
 					else
 						store.addTab({
@@ -564,7 +575,7 @@ export function applyPaneLayoutOp(
 					selected,
 					paneId,
 					tabIdOf(selected, paneId),
-					!op.background,
+					area === "sidebar" && !op.background,
 				);
 			}
 			const { existing, refresh, pane } = toolPane(areas, op);

@@ -58,10 +58,7 @@ import { getV2NotificationSourcesForPane } from "renderer/stores/v2-notification
 import type { StoreApi } from "zustand/vanilla";
 import { RightPaneNewTab } from "../../components/RightPaneNewTab";
 import { V2NotificationStatusIndicator } from "../../components/V2NotificationStatusIndicator";
-import {
-	getDocument,
-	useSharedFileDocument,
-} from "../../state/fileDocumentStore";
+import { useSharedFileDocument } from "../../state/fileDocumentStore";
 import {
 	type BrowserPaneData,
 	type ChatPaneData,
@@ -341,7 +338,7 @@ export function usePaneRegistry({
 						<FileViewLayout
 							context={ctx}
 							workspaceId={workspaceId}
-							showTree={inRightPane || data.persistentFilesView === true}
+							showTree={inRightPane || isPersistentFilesPane(ctx.pane)}
 							onSearch={onSearch}
 						>
 							<FilePane
