@@ -10,7 +10,12 @@ import {
 } from "react";
 import { resolveProjectIconUrl } from "renderer/hooks/host-projects/resolveProjectIconUrl";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
+import {
+	TERMINAL_AGENT_BINDINGS_QUERY_KEY_PREFIX,
+	type TerminalAgentBinding,
+} from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
+import { useQueryCacheData } from "renderer/hooks/useQueryCacheData";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { hostQueryFn } from "renderer/lib/hostQueryFn";
@@ -298,9 +303,12 @@ export function useDashboardSidebarData() {
 				})),
 		[collections],
 	);
+	const bindingGroups = useQueryCacheData<TerminalAgentBinding[]>(
+		TERMINAL_AGENT_BINDINGS_QUERY_KEY_PREFIX,
+	);
 	const chatProjectIds = useMemo(
-		() => openChatProjectIds(chatWorkspaceRows),
-		[chatWorkspaceRows],
+		() => openChatProjectIds(chatWorkspaceRows, bindingGroups),
+		[chatWorkspaceRows, bindingGroups],
 	);
 	// One tag source for folders and rows alike (TagFolderWorkspacesProvider).
 	const { workspaces: tagFolderWorkspaces } = useTagFolderWorkspaces();
