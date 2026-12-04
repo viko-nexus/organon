@@ -145,7 +145,10 @@ export function useV2PresetExecution({
 		() => filterMatchingPresetsForProject(allPresets, projectId),
 		[allPresets, projectId],
 	);
-	const barPresets = useMemo(() => shortcutPresets(matchedPresets, agents), [matchedPresets, agents]);
+	const barPresets = useMemo(
+		() => shortcutPresets(matchedPresets, agents),
+		[matchedPresets, agents],
+	);
 	const newTabPresets = useMemo(
 		() => getPresetsForTriggerField(allPresets, "applyOnNewTab", projectId),
 		[allPresets, projectId],

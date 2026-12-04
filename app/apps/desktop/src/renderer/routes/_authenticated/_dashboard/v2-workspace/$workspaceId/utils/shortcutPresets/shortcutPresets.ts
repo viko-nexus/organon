@@ -1,4 +1,7 @@
-import { findLinkedAgent, type AgentLaunchConfig } from "renderer/lib/agent-launch-command";
+import {
+	type AgentLaunchConfig,
+	findLinkedAgent,
+} from "renderer/lib/agent-launch-command";
 
 export function shortcutPresets<T extends { agentId?: string }>(
 	presets: readonly T[],

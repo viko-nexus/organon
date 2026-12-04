@@ -170,7 +170,14 @@ export function ChatPaneTitle({
 								else setRenaming(true);
 							}}
 						>
-							{chatName && <DropdownMenuLabel className="max-w-full truncate font-normal text-xs text-muted-foreground" title={chatName}>{chatName}</DropdownMenuLabel>}
+							{chatName && (
+								<DropdownMenuLabel
+									className="max-w-full truncate font-normal text-xs text-muted-foreground"
+									title={chatName}
+								>
+									{chatName}
+								</DropdownMenuLabel>
+							)}
 							{path.length > 0 && (
 								<>
 									<DropdownMenuItem

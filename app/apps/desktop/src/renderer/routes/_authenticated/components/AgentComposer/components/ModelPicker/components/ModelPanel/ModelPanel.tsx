@@ -1,7 +1,13 @@
 import { useLingui } from "@lingui/react/macro";
 import type { SessionConfigOption } from "@organon/chat/protocol";
 import { DropdownMenuItem } from "@organon/ui/dropdown-menu";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@organon/ui/select";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@organon/ui/select";
 import { cn } from "@organon/ui/utils";
 import {
 	type KeyboardEvent,
@@ -69,7 +75,7 @@ export function ModelPanel({
 	const [query, setQuery] = useState("");
 	const [tab, setTab] = useState(inUseKey);
 	useEffect(() => {
-		setTab((current) => current === FAVORITES_TAB ? current : inUseKey);
+		setTab((current) => (current === FAVORITES_TAB ? current : inUseKey));
 	}, [inUseKey]);
 	const { favorites, toggle } = useFavoriteModels();
 	const listRef = useRef<HTMLDivElement>(null);
@@ -190,7 +196,12 @@ export function ModelPanel({
 			cycleTab(event.shiftKey ? -1 : 1);
 			return;
 		}
-		if ((event.target as HTMLElement).closest('[role="combobox"], [role="listbox"]')) return;
+		if (
+			(event.target as HTMLElement).closest(
+				'[role="combobox"], [role="listbox"]',
+			)
+		)
+			return;
 		const typed =
 			event.key.length === 1 &&
 			event.key !== " " &&
@@ -279,30 +290,65 @@ export function ModelPanel({
 		<div className="flex min-h-0 flex-col" onKeyDownCapture={onPanelKeyDown}>
 			{agentSwitcher && agentSwitcher.agents.length > 0 ? (
 				<div className="flex min-w-0 shrink-0 items-center gap-1.5 border-b p-1.5">
-					<Select value={inUseKey} onValueChange={(key) => {
-						const entry = agentSwitcher.agents.find((agent) => tabKey(agent) === key);
-						if (entry && key !== inUseKey) pickRow({ ...entry, id: null });
-					}}>
-						<SelectTrigger aria-label={t({ message: "Provider" })} size="sm" className="min-w-0 flex-1 text-xs">
+					<Select
+						value={inUseKey}
+						onValueChange={(key) => {
+							const entry = agentSwitcher.agents.find(
+								(agent) => tabKey(agent) === key,
+							);
+							if (entry && key !== inUseKey) pickRow({ ...entry, id: null });
+						}}
+					>
+						<SelectTrigger
+							aria-label={t({ message: "Provider" })}
+							size="sm"
+							className="min-w-0 flex-1 text-xs"
+						>
 							<SelectValue placeholder={t({ message: "Provider" })} />
 						</SelectTrigger>
-						<SelectContent align="start" className="max-w-[min(28rem,calc(100vw-2rem))]" onCloseAutoFocus={(event) => {
-							event.preventDefault();
-							searchRef.current?.focus();
-						}}>
+						<SelectContent
+							align="start"
+							className="max-w-[min(28rem,calc(100vw-2rem))]"
+							onCloseAutoFocus={(event) => {
+								event.preventDefault();
+								searchRef.current?.focus();
+							}}
+						>
 							{agentSwitcher.agents.map((entry) => {
-								const icon = getPresetIcon(entry.iconId ?? entry.presetId, isDark);
-								return <SelectItem key={tabKey(entry)} value={tabKey(entry)}>
-									<span className="flex min-w-0 items-center gap-2">
-										{icon && <img alt="" className="size-4 shrink-0 object-contain" src={icon} />}
-										<span className="truncate">{entry.label}</span>
-									</span>
-								</SelectItem>;
+								const icon = getPresetIcon(
+									entry.iconId ?? entry.presetId,
+									isDark,
+								);
+								return (
+									<SelectItem key={tabKey(entry)} value={tabKey(entry)}>
+										<span className="flex min-w-0 items-center gap-2">
+											{icon && (
+												<img
+													alt=""
+													className="size-4 shrink-0 object-contain"
+													src={icon}
+												/>
+											)}
+											<span className="truncate">{entry.label}</span>
+										</span>
+									</SelectItem>
+								);
 							})}
 						</SelectContent>
 					</Select>
-					<button type="button" aria-label={t({ message: "Favorites" })} aria-pressed={onFavoritesTab} className={cn("grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-accent", onFavoritesTab && "text-amber-400")} onClick={() => selectTab(onFavoritesTab ? inUseKey : FAVORITES_TAB)}>
-						<LuStar className={cn("size-3.5", onFavoritesTab && "fill-current")} />
+					<button
+						type="button"
+						aria-label={t({ message: "Favorites" })}
+						aria-pressed={onFavoritesTab}
+						className={cn(
+							"grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-accent",
+							onFavoritesTab && "text-amber-400",
+						)}
+						onClick={() => selectTab(onFavoritesTab ? inUseKey : FAVORITES_TAB)}
+					>
+						<LuStar
+							className={cn("size-3.5", onFavoritesTab && "fill-current")}
+						/>
 					</button>
 				</div>
 			) : null}

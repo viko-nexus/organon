@@ -35,8 +35,8 @@ import { resolveV2PresetIcon } from "renderer/lib/preset-icon";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import type { V2TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import { BuiltinPresetBarItem } from "./components/BuiltinPresetBarItem";
 import { shortcutPresets } from "../../utils/shortcutPresets/shortcutPresets";
+import { BuiltinPresetBarItem } from "./components/BuiltinPresetBarItem";
 import { V2PresetBarItem } from "./components/V2PresetBarItem";
 
 interface V2PresetsBarProps {
@@ -93,7 +93,10 @@ export function V2PresetsBar({
 	const { activeHostUrl } = useLocalHostService();
 	const { data: agents } = useV2AgentConfigs(activeHostUrl);
 	const builtinPresets = useBuiltinPresets();
-	const barPresets = useMemo(() => shortcutPresets(matchedPresets, agents), [matchedPresets, agents]);
+	const barPresets = useMemo(
+		() => shortcutPresets(matchedPresets, agents),
+		[matchedPresets, agents],
+	);
 	const { setBuiltinPresetHidden } = useV2UserPreferences();
 
 	const [localVisiblePresetIds, setLocalVisiblePresetIds] = useState<string[]>(
@@ -287,15 +290,29 @@ export function V2PresetsBar({
 				<DropdownMenuContent align="end" className="w-56">
 					{matchedPresets.map((preset) => {
 						const provider = findLinkedAgent(agents, preset.agentId);
-						if (provider) return (
-							<DropdownMenuSub key={preset.id}>
-								<DropdownMenuSubTrigger>{provider.label ?? preset.name}</DropdownMenuSubTrigger>
-								<DropdownMenuSubContent>
-									<DropdownMenuItem onSelect={() => void executePreset(preset)}>{preset.name}</DropdownMenuItem>
-									{rolesOf(preset).map((role) => <DropdownMenuItem key={role.id} onSelect={() => runRole(preset, role)}>{role.label}</DropdownMenuItem>)}
-								</DropdownMenuSubContent>
-							</DropdownMenuSub>
-						);
+						if (provider)
+							return (
+								<DropdownMenuSub key={preset.id}>
+									<DropdownMenuSubTrigger>
+										{provider.label ?? preset.name}
+									</DropdownMenuSubTrigger>
+									<DropdownMenuSubContent>
+										<DropdownMenuItem
+											onSelect={() => void executePreset(preset)}
+										>
+											{preset.name}
+										</DropdownMenuItem>
+										{rolesOf(preset).map((role) => (
+											<DropdownMenuItem
+												key={role.id}
+												onSelect={() => runRole(preset, role)}
+											>
+												{role.label}
+											</DropdownMenuItem>
+										))}
+									</DropdownMenuSubContent>
+								</DropdownMenuSub>
+							);
 						const icon = resolveV2PresetIcon(preset, agents, isDark);
 						const isVisible = isPresetVisibleInBar(preset.pinnedToBar);
 						const visibleIndex = visiblePresetIndexById.get(preset.id);
