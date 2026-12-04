@@ -14,6 +14,8 @@ export type OpenFile = (
 ) => void;
 
 export interface FilePaneData {
+	/** A stable Files surface whose content can be replaced or cleared. */
+	persistentFilesView?: boolean;
 	pendingPosition?: FilePosition;
 	filePath: string;
 	mode: "editor" | "diff" | "preview";
