@@ -13,6 +13,11 @@ const registry: PaneRegistry<null> = {
 		renderPane: () => null,
 		getTitle: () => "Chat",
 	},
+	files: {
+		renderPane: () => null,
+		getTitle: () => "a.txt",
+		getDisplayTitle: () => "Files",
+	},
 };
 
 function tab(kind: string, overrides: Partial<Pane<null>> = {}): Tab<null> {
@@ -48,6 +53,21 @@ describe("resolveLiveTabTitle", () => {
 			title: "Fix login",
 			tooltip: "Fix login",
 		});
+	});
+
+	it("puts a display title before renames and live titles", () => {
+		const t = tab("files", { titleOverride: "notes" });
+		expect(resolveLiveTabTitle(t, [t], registry, "live")).toEqual({
+			title: "Files",
+			tooltip: "Files",
+		});
+	});
+
+	it("puts a pane rename before another kind's live title", () => {
+		const t = tab("chat", { titleOverride: "Renamed" });
+		expect(resolveLiveTabTitle(t, [t], registry, "Fix login").title).toBe(
+			"Renamed",
+		);
 	});
 
 	it("uses the label as tooltip when there is no live title", () => {
