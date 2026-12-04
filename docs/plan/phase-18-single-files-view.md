@@ -168,14 +168,25 @@ One independent review round of the fixes completed on a functioning fork route 
 reviewer failed OAuth before reading code. It reported no verified defects in the three fixes and
 checked direct callers; it did not execute UI or tests. No second review round is claimed.
 
-**Release gate remains open:** controlled browser fixture serving the actual shared Alert loaded
-inside an Organon pane, but page evaluation was rejected by the worktree-isolation hook. No alternate
-execution path was used to bypass that restriction. The initial screenshot is not an interaction
-pass and the fixture is not full-editor E2E. The test browser pane was closed, exact original pane
-layout restoration was proved, and the fixture server was stopped. No real document was modified.
-The fixed asynchronous scenarios still need approved UI execution with controlled slow Save and
-newer requests. Merge, build and installation remain blocked; the installed build is unchanged.
-Private evidence remains local; no public screenshot URL exists.
+**Owner-assisted fixture checks passed, 2026-12-04:** automated page evaluation was rejected by
+worktree isolation, so no alternate automation path was used. The owner then operated the actual
+fixed Alert in a controlled Organon browser fixture. During an eight-second Save, Escape/outside
+click left the loading dialog open; completion closed it. A second request opened Beta while Alpha
+was saving: Beta remained open after Alpha completed and could then be cancelled. The displaced
+Alpha confirmation emitted dismissal as expected. Screenshots and the owner's confirmations support
+these fixture-specific results, not a full-editor or installed-fix E2E pass.
+
+The first temporary browser run's exact original pane layout restoration was proved. After the
+owner closed the manual-test pane, the browser list was empty; its server was stopped and no
+fixture process or listener remained. No real document was modified. Private evidence remains
+local; no public screenshot URL exists.
+
+On 2026-12-04 the owner explicitly requested PR completion, merge and installation of
+[#231](https://github.com/viko-nexus/organon/pull/231). Release proceeds with the full-editor
+asynchronous/CLI-close UI scenarios still unverified, not silently counted as passing. Signature,
+privacy scan, idle chats, owner presence, rollback and installed hash/API/host checks remain required.
+No additional code-review round is planned; the completed independent fix review remains the source
+review evidence.
 
 ## Acceptance
 
