@@ -26,6 +26,7 @@ describe("switchedChatPaneData", () => {
 			note: "unused",
 		});
 		expect(next.providerEntryKey).toBe("9router:codex");
+		expect(next.chatTitle).toBe("Fix login");
 	});
 
 	it("moves the pane to the new provider and keeps the old chat as earlier history", () => {

@@ -34,6 +34,7 @@ export function switchedChatPaneData(
 				].slice(-MAX_EARLIER_CHATS)
 			: current.earlierChats;
 	return restartedChatPaneData(current, {
+		...(current.chatTitle ? { chatTitle: current.chatTitle } : {}),
 		agent: {
 			id: target.presetId,
 			...(target.configId ? { configId: target.configId } : {}),
