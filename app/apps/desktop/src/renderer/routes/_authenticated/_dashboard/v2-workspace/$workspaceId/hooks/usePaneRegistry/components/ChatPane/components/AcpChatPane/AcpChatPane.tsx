@@ -797,7 +797,9 @@ export function AcpChatPane({
 					try {
 						await preflightProviderSwitch(presetId, agent.id, async () => {
 							if (!hostUrl) throw new Error("Host unavailable");
-							return getHostServiceClientByUrl(hostUrl).sessions.installedAgents.query();
+							return getHostServiceClientByUrl(
+								hostUrl,
+							).sessions.installedAgents.query();
 						});
 						if (!mounted.current) return false;
 						target.queued = await closeChatForProviderSwitch({

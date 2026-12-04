@@ -7,7 +7,8 @@ export function switchableChatPresets(
 	installed: readonly string[] | undefined,
 	currentPresetId: string,
 ): string[] {
-	if (!installed) return presetIds.filter((presetId) => presetId === currentPresetId);
+	if (!installed)
+		return presetIds.filter((presetId) => presetId === currentPresetId);
 	return presetIds.filter(
 		(presetId) => presetId === currentPresetId || installed.includes(presetId),
 	);

@@ -1,5 +1,5 @@
 import { homedir } from "node:os";
-import { basename, delimiter, dirname, join, normalize } from "node:path";
+import { basename, delimiter, dirname, normalize } from "node:path";
 import { getBinDir } from "@organon/agent-setup";
 import { chatPresetBinaries } from "./acpCatalogue";
 import { findOnPath } from "./agentCli";
@@ -22,7 +22,11 @@ export function installedChatPresets(
 			const directory = normalize(entry.replace(/[\\/]+$/, ""));
 			if (directory === normalize(wrapperDir)) return false;
 			const parent = dirname(directory);
-			return !(basename(directory) === "bin" && dirname(parent) === home && /^\.organon(?:-.*)?$/.test(basename(parent)));
+			return !(
+				basename(directory) === "bin" &&
+				dirname(parent) === home &&
+				/^\.organon(?:-.*)?$/.test(basename(parent))
+			);
 		})
 		.join(delimiter);
 	return chatPresetBinaries()

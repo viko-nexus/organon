@@ -51,7 +51,13 @@ describe("installedChatPresets", () => {
 		mkdirSync(otherWrappers, { recursive: true });
 		executable(personalWrappers, "opencode");
 		executable(otherWrappers, "pi");
-		const presets = installedChatPresets({ HOME: root, PATH: [wrappers, personalWrappers, otherWrappers, bin].join(delimiter) }, wrappers);
+		const presets = installedChatPresets(
+			{
+				HOME: root,
+				PATH: [wrappers, personalWrappers, otherWrappers, bin].join(delimiter),
+			},
+			wrappers,
+		);
 		expect(presets).not.toContain("opencode");
 		expect(presets).not.toContain("pi");
 		expect(presets).toContain("claude");
