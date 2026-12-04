@@ -216,6 +216,31 @@ The fixture was deleted and sidebar/workspace data restored. Before/after SHA-25
 Private screenshots and restore proof remain in `~/.organon/sidebar-focus-evidence/`. The dev app
 was stopped. Installed-app verification and a restart with the owner's two projects remain pending.
 
+### Live chat focus followup · 2026-12-04
+
+The owner's screenshot after installing [#226](https://github.com/viko-nexus/organon/pull/226)
+showed the Doa SAS focus still missing. The prior fixture had omitted the owner's many historical
+chat panes. Read-only host metadata showed 17 Doa SAS projects with open historical session rows;
+School and Organon had active runtime bindings, while the sampled historical project had none.
+The previous implementation counted every persisted chat pane, making the folder ambiguous.
+
+The followup matches pane session IDs to the existing terminal-agent binding cache and only uses
+non-idle lifecycle states from the shared `agentRunState` helper. No new requests or polling were
+added. The one independent review caught restart-paused bindings carrying `Stop`; their regression
+failed before the lifecycle filter and then passed. Working, starting and permission-waiting chats
+count; historical, paused, completed and failed turns do not compete for automatic focus.
+
+Ten focused helper/cache tests passed. A metadata-only replay of the owner's actual open sessions
+and current bindings selected `sekolah-perizinan` under Doa SAS and `organon` under Viko Nexus.
+A real dev sidebar with a working fixture plus historical/paused sibling panes showed only the
+working project; ending its binding restored siblings. These are metadata replay and controlled
+UI checks, not proof of the installed sidebar.
+
+All fixtures/cache entries were removed. Before/after sidebar/workspace SHA-256 both equal
+`a5fa7d70b2b979dba604f72831fcf865237dec9a3ec0c2be1e19ee8dd56cfc96`.
+No real chats were closed, moved, or read; only identity/lifecycle metadata was inspected. The dev
+app was stopped. Installed-app verification must use the owner's existing two-project layout.
+
 ## Not verified yet
 
 - How each new-chat entry point picks its agent today (composer, New Workspace, CLI).
