@@ -56,12 +56,12 @@ import type {
 	ChatForkTarget,
 } from "../../../ChatSession/types";
 import { carryReaderPosition } from "../../../ChatSession/utils/carriedReaderPosition";
-import { acceptedProviderMove } from "./utils/acceptedProviderMove/acceptedProviderMove";
 import { useForkChat } from "../../hooks/useForkChat";
 import { AcpRecovery } from "./components/AcpRecovery";
 import { DraftChat } from "./components/DraftChat";
 import { useChatSessionLiveness } from "./hooks/useChatSessionLiveness";
 import { useReplacementSession } from "./hooks/useReplacementSession";
+import { acceptedProviderMove } from "./utils/acceptedProviderMove/acceptedProviderMove";
 import {
 	closeChatForAccountSwitch,
 	closeChatForProviderSwitch,

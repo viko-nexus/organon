@@ -5,7 +5,11 @@ test("a failed account restart leaves identity, notice and fallback origin uncha
 	let identity = "claude:a";
 	let notices = 0;
 	const left = new Set<string>();
-	const commit = () => { identity = "claude:b"; notices++; left.add("claude:a"); };
+	const commit = () => {
+		identity = "claude:b";
+		notices++;
+		left.add("claude:a");
+	};
 	expect(acceptedProviderMove(false, commit)).toBe(false);
 	expect(identity).toBe("claude:a");
 	expect(notices).toBe(0);
