@@ -118,6 +118,15 @@ describe("applyPaneLayoutOp", () => {
 		).toBe("files");
 	});
 
+	test("CLI file open reuses a Files surface moved to the main area", () => {
+		const first = applyPaneLayoutOp(fixture(), { type: "open", tool: "files" }, () => "files");
+		const moved = applyPaneLayoutOp(first.areas, { type: "moveToNewTab", paneId: "files", area: "main" });
+		const opened = applyPaneLayoutOp(moved.areas, { type: "open", tool: "file", path: "/main.ts" }, () => "duplicate");
+		expect(opened.paneId).toBe("files");
+		expect(opened.areas.main.tabs.some((tab) => tab.panes.files?.kind === "file")).toBe(true);
+		expect(opened.areas.sidebar.tabs.some((tab) => tab.panes.duplicate)).toBe(false);
+	});
+
 	test("newTab adds a terminal tab without taking focus from an open tab", () => {
 		const {
 			areas: { main: state },
