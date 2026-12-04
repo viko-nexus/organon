@@ -238,7 +238,7 @@ the app's settings load, before any step that can wait. The installer also keeps
 
 ## Follow-up: unreadable HTML mail body (2026-12-04)
 
-**MAIL-1 · P2 · Source fix verified; original message and installed build pending.** The owner
+**MAIL-1 · P2 · Fixed and installed; owner accepted, 2026-12-04.** The owner
 reported almost-white text on a white email body. The processor retained descendant HTML and
 sender stylesheets but reconstructed a bare body, dropping the sender's body class, inline colors
 and legacy attributes. A synthetic dark-body message reproduced the same contrast failure.
@@ -268,4 +268,15 @@ Private evidence remains local; no public screenshot URL exists. The reported re
 HTML has not been inspected, so this does not prove every cause of its low contrast is resolved.
 No email-fix build or installation is claimed. The earlier Files installer remains a separate
 idle/owner-gated operation, not silently replaced by this task.
+
+**Installed, 2026-12-04:** [#232](https://github.com/viko-nexus/organon/pull/232) merged as
+[d5aac97e8](https://github.com/viko-nexus/organon/commit/d5aac97e864a5280c15587ee949b368fe15400da)
+and was built, signed, privacy-scanned (404 files, no home paths) and installed as 2.0.9 after
+the Files installer finished. The installer ended before writing its result; a read-only check then
+found the installed bundle hash equal to the candidate, a valid signature, and HTTP 200 from the
+local API and host. No reinstall; the previous bundle is kept for rollback.
+
+- [x] Owner confirmed with a screenshot of the installed app that a real email now reads clearly:
+  text, table and links visible, 2026-12-04. It was a different message than the original
+  invitation, so the exact original message and every sender format remain unverified.
 

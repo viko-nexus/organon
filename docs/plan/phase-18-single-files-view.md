@@ -188,6 +188,15 @@ privacy scan, idle chats, owner presence, rollback and installed hash/API/host c
 No additional code-review round is planned; the completed independent fix review remains the source
 review evidence.
 
+- [x] Installed, 2026-12-04: [#231](https://github.com/viko-nexus/organon/pull/231) merged as
+  [2f8018264](https://github.com/viko-nexus/organon/commit/2f8018264d86a44d1c3f275ada525a36ebee9c8b),
+  built, signed and privacy-scanned (404 files, no home paths; native build metadata with home paths
+  was removed from the package inputs first), native modules smoke-tested, then installed as 2.0.9.
+  The installer ended after copying; a read-only check found the installed bundle hash equal to the
+  candidate, a valid signature, and HTTP 200 from the local API and host. No reinstall; the previous
+  bundle is kept for rollback. The installed full-editor async Save and CLI-close paths remain
+  unverified in the UI, as the owner accepted.
+
 ## Acceptance
 
 One persistent Files tab displays at most one selected file in normal local-workspace navigation.
