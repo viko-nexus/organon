@@ -74,6 +74,30 @@ Relevant callers: `hooks/usePaneRegistry/usePaneRegistry.tsx`, `hooks/useDirtyTa
   merge after verified gates; build/sign/home-path scan; idle and owner-presence gated install with
   rollback. Verify installed bundle/API/host; do not call dev-only checks installed UI E2E.
 
+## Verification and owner-directed release · 2026-12-04
+
+Implementation is committed through `c245df2` on the feature branch. The existing file pane carries
+`persistentFilesView`; resetting changes it back to `files` without changing its pane/tab identity.
+Tree/chat opens share the same operation; CLI open/close uses a guarded async wrapper before the
+pure layout operation. Existing extra file tabs are not automatically removed.
+
+Fresh verification passed **44 tests across six affected files**, desktop typecheck, Biome across
+23 changed source files, and strict i18n. Assertion-red was observed before stable tree-pane reuse,
+CLI reuse, main-area reuse and line-position compatibility fixes. Helper tests cover cancel,
+save success/conflict/error, discard completion and stale confirmation ordering. These are helper
+and store tests, not real editor UI evidence.
+
+The implementation worker and first reviewer exhausted their context. Fresh reviewer attempts
+failed before completing a report because upstream OAuth credentials were expired. **No successful
+independent safety review is claimed.** Real UI Save / Don't Save / Cancel, keyboard/header/tab
+close and all navigation journeys remain unverified. Scratch files were baselined, proven unchanged
+and removed; no real project files were edited for these checks. The development app was stopped.
+
+After being informed of these review/E2E limits, the owner explicitly requested merge, build and
+install on 2026-12-04. This is an owner-directed release exception, not a passing review or E2E
+result. Build/sign/privacy and idle/owner-presence install checks still apply, with rollback kept.
+The separate reported missing-image path remains undiagnosed.
+
 ## Acceptance
 
 One persistent Files tab displays at most one selected file in normal local-workspace navigation.
