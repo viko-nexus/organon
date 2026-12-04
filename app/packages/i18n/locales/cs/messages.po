@@ -7160,9 +7160,6 @@ msgstr "Ve frontě slučování"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "Ve frontě slučování. GitHub ho sloučí, až přijde na řadu."
 
-msgid "In use"
-msgstr "Používá se"
-
 msgid "In your next chat"
 msgstr "V příštím chatu"
 
@@ -8092,11 +8089,11 @@ msgstr "Spravujte klíče pro přístup k MCP serveru a externí integrace, jako
 msgid "Manage plugins…"
 msgstr "Spravovat pluginy…"
 
+msgid "Manage Shortcuts"
+msgstr "Spravovat zkratky"
+
 msgid "Manage tasks from Slack conversations."
 msgstr "Spravujte úkoly z konverzací ve Slacku."
-
-msgid "Manage Terminal Scripts"
-msgstr "Spravovat terminálové skripty"
 
 msgid "Manage usage"
 msgstr "Spravovat využití"
@@ -10911,6 +10908,9 @@ msgstr "Vlastnosti"
 msgid "Provide either id or slug"
 msgstr "Zadejte buď id, nebo slug"
 
+msgid "Provider"
+msgstr "Poskytovatel"
+
 msgid "Providers"
 msgstr "Poskytovatelé"
 
@@ -13021,9 +13021,6 @@ msgstr "Zobrazit komentáře z revize"
 msgid "Show running agents under each workspace in the sidebar, with their live status."
 msgstr "Zobrazovat běžící agenty pod každým pracovním prostorem v postranním panelu, včetně jejich aktuálního stavu."
 
-msgid "Show Scripts Bar"
-msgstr "Zobrazit lištu skriptů"
-
 msgid "Show sender and message text"
 msgstr "Zobrazit odesílatele a text zprávy"
 
@@ -13032,6 +13029,9 @@ msgstr "Zobrazit odesílatele a předmět"
 
 msgid "Show Servers in the sidebar"
 msgstr "Zobrazit servery v postranním panelu"
+
+msgid "Show Shortcuts Bar"
+msgstr "Zobrazit panel zkratek"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Zobrazovat stav a posílat oznámení pro tohoto agenta."

@@ -7154,9 +7154,6 @@ msgstr "У черзі злиття"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "У черзі злиття. GitHub зіллє його, коли настане його черга."
 
-msgid "In use"
-msgstr "Використовується"
-
 msgid "In your next chat"
 msgstr "У наступному чаті"
 
@@ -8086,11 +8083,11 @@ msgstr "Керуйте ключами для доступу до MCP-серве�
 msgid "Manage plugins…"
 msgstr "Керувати плагінами…"
 
+msgid "Manage Shortcuts"
+msgstr "Керування ярликами"
+
 msgid "Manage tasks from Slack conversations."
 msgstr "Керуйте завданнями з розмов у Slack."
-
-msgid "Manage Terminal Scripts"
-msgstr "Керувати скриптами термінала"
 
 msgid "Manage usage"
 msgstr "Керувати використанням"
@@ -10905,6 +10902,9 @@ msgstr "Властивості"
 msgid "Provide either id or slug"
 msgstr "Укажіть id або slug"
 
+msgid "Provider"
+msgstr "Провайдер"
+
 msgid "Providers"
 msgstr "Провайдери"
 
@@ -13015,9 +13015,6 @@ msgstr "Показати коментарі рев'ю"
 msgid "Show running agents under each workspace in the sidebar, with their live status."
 msgstr "Показувати запущених агентів під кожним робочим простором на бічній панелі з їхнім поточним станом."
 
-msgid "Show Scripts Bar"
-msgstr "Показати панель скриптів"
-
 msgid "Show sender and message text"
 msgstr "Показувати відправника й текст повідомлення"
 
@@ -13026,6 +13023,9 @@ msgstr "Показувати відправника й тему"
 
 msgid "Show Servers in the sidebar"
 msgstr "Показувати Сервери на бічній панелі"
+
+msgid "Show Shortcuts Bar"
+msgstr "Показати панель ярликів"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Показувати стан і надсилати сповіщення для цього агента."

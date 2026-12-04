@@ -7160,9 +7160,6 @@ msgstr "Trong hàng đợi merge"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "Trong hàng đợi merge. GitHub sẽ merge khi đến lượt."
 
-msgid "In use"
-msgstr "Đang dùng"
-
 msgid "In your next chat"
 msgstr "Trong cuộc trò chuyện sau"
 
@@ -8092,11 +8089,11 @@ msgstr "Quản lý khóa để truy cập server MCP và các tích hợp bên n
 msgid "Manage plugins…"
 msgstr "Quản lý plugin…"
 
+msgid "Manage Shortcuts"
+msgstr "Quản lý lối tắt"
+
 msgid "Manage tasks from Slack conversations."
 msgstr "Quản lý tác vụ từ hội thoại Slack."
-
-msgid "Manage Terminal Scripts"
-msgstr "Quản lý script terminal"
 
 msgid "Manage usage"
 msgstr "Quản lý mức sử dụng"
@@ -10911,6 +10908,9 @@ msgstr "Thuộc tính"
 msgid "Provide either id or slug"
 msgstr "Hãy cung cấp id hoặc slug"
 
+msgid "Provider"
+msgstr "Nhà cung cấp"
+
 msgid "Providers"
 msgstr "Nhà cung cấp"
 
@@ -13021,9 +13021,6 @@ msgstr "Hiện bình luận review"
 msgid "Show running agents under each workspace in the sidebar, with their live status."
 msgstr "Hiện các agent đang chạy dưới mỗi workspace ở thanh bên, kèm trạng thái trực tiếp."
 
-msgid "Show Scripts Bar"
-msgstr "Hiện thanh script"
-
 msgid "Show sender and message text"
 msgstr "Hiện người gửi và nội dung tin nhắn"
 
@@ -13032,6 +13029,9 @@ msgstr "Hiện người gửi và tiêu đề"
 
 msgid "Show Servers in the sidebar"
 msgstr "Hiện Máy chủ trên thanh bên"
+
+msgid "Show Shortcuts Bar"
+msgstr "Hiện thanh lối tắt"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Hiển thị trạng thái và gửi thông báo cho agent này."

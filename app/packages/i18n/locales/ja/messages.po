@@ -7160,9 +7160,6 @@ msgstr "マージキュー内"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "マージキュー内です。順番が来ると GitHub がマージします。"
 
-msgid "In use"
-msgstr "使用中"
-
 msgid "In your next chat"
 msgstr "次のチャットから"
 
@@ -8092,11 +8089,11 @@ msgstr "MCPサーバーアクセスやClaude Desktop・Claude Codeなどの外�
 msgid "Manage plugins…"
 msgstr "プラグインを管理…"
 
+msgid "Manage Shortcuts"
+msgstr "ショートカットを管理"
+
 msgid "Manage tasks from Slack conversations."
 msgstr "Slackの会話からタスクを管理します。"
-
-msgid "Manage Terminal Scripts"
-msgstr "ターミナルスクリプトを管理"
 
 msgid "Manage usage"
 msgstr "使用量を管理"
@@ -10911,6 +10908,9 @@ msgstr "プロパティ"
 msgid "Provide either id or slug"
 msgstr "idまたはslugのいずれかを指定してください"
 
+msgid "Provider"
+msgstr "プロバイダー"
+
 msgid "Providers"
 msgstr "プロバイダー"
 
@@ -13021,9 +13021,6 @@ msgstr "レビューコメントを表示"
 msgid "Show running agents under each workspace in the sidebar, with their live status."
 msgstr "サイドバーの各ワークスペースの下に、実行中のエージェントとそのライブステータスを表示します。"
 
-msgid "Show Scripts Bar"
-msgstr "スクリプトバーを表示"
-
 msgid "Show sender and message text"
 msgstr "送信者とメッセージ本文を表示"
 
@@ -13032,6 +13029,9 @@ msgstr "送信者と件名を表示"
 
 msgid "Show Servers in the sidebar"
 msgstr "サイドバーにサーバーを表示"
+
+msgid "Show Shortcuts Bar"
+msgstr "ショートカットバーを表示"
 
 msgid "Show status and send notifications for this agent."
 msgstr "このエージェントのステータス表示と通知を有効にします。"

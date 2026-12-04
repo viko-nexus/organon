@@ -7160,9 +7160,6 @@ msgstr "In de mergewachtrij"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "In de mergewachtrij. GitHub merget hem als hij aan de beurt is."
 
-msgid "In use"
-msgstr "In gebruik"
-
 msgid "In your next chat"
 msgstr "In je volgende chat"
 
@@ -8092,11 +8089,11 @@ msgstr "Beheer sleutels voor toegang tot MCP-servers en externe integraties zoal
 msgid "Manage plugins…"
 msgstr "Plug-ins beheren…"
 
+msgid "Manage Shortcuts"
+msgstr "Snelkoppelingen beheren"
+
 msgid "Manage tasks from Slack conversations."
 msgstr "Beheer taken vanuit Slack-gesprekken."
-
-msgid "Manage Terminal Scripts"
-msgstr "Terminalscripts beheren"
 
 msgid "Manage usage"
 msgstr "Gebruik beheren"
@@ -10911,6 +10908,9 @@ msgstr "Eigenschappen"
 msgid "Provide either id or slug"
 msgstr "Geef een id of een slug op"
 
+msgid "Provider"
+msgstr "Provider"
+
 msgid "Providers"
 msgstr "Providers"
 
@@ -13021,9 +13021,6 @@ msgstr "Reviewopmerkingen tonen"
 msgid "Show running agents under each workspace in the sidebar, with their live status."
 msgstr "Toon draaiende agents onder elke werkruimte in de zijbalk, met hun actuele status."
 
-msgid "Show Scripts Bar"
-msgstr "Scriptsbalk tonen"
-
 msgid "Show sender and message text"
 msgstr "Afzender en berichttekst tonen"
 
@@ -13032,6 +13029,9 @@ msgstr "Afzender en onderwerp tonen"
 
 msgid "Show Servers in the sidebar"
 msgstr "Servers in de zijbalk tonen"
+
+msgid "Show Shortcuts Bar"
+msgstr "Snelkoppelingenbalk tonen"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Status tonen en meldingen sturen voor deze agent."

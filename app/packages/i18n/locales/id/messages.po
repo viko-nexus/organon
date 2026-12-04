@@ -7160,9 +7160,6 @@ msgstr "Di antrean merge"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "Di antrean merge. GitHub me-merge-nya saat gilirannya tiba."
 
-msgid "In use"
-msgstr "Sedang dipakai"
-
 msgid "In your next chat"
 msgstr "Di chat berikutnya"
 
@@ -8092,11 +8089,11 @@ msgstr "Kelola kunci untuk akses server MCP dan integrasi eksternal seperti Clau
 msgid "Manage plugins…"
 msgstr "Kelola plugin…"
 
+msgid "Manage Shortcuts"
+msgstr "Kelola Pintasan"
+
 msgid "Manage tasks from Slack conversations."
 msgstr "Kelola tugas dari percakapan Slack."
-
-msgid "Manage Terminal Scripts"
-msgstr "Kelola Skrip Terminal"
 
 msgid "Manage usage"
 msgstr "Kelola penggunaan"
@@ -10911,6 +10908,9 @@ msgstr "Properti"
 msgid "Provide either id or slug"
 msgstr "Berikan id atau slug"
 
+msgid "Provider"
+msgstr "Penyedia"
+
 msgid "Providers"
 msgstr "Provider"
 
@@ -13021,9 +13021,6 @@ msgstr "Tampilkan komentar review"
 msgid "Show running agents under each workspace in the sidebar, with their live status."
 msgstr "Tampilkan agen yang berjalan di bawah tiap workspace di sidebar, lengkap dengan status langsungnya."
 
-msgid "Show Scripts Bar"
-msgstr "Tampilkan Bilah Skrip"
-
 msgid "Show sender and message text"
 msgstr "Tampilkan pengirim dan isi pesan"
 
@@ -13032,6 +13029,9 @@ msgstr "Tampilkan pengirim dan subjek"
 
 msgid "Show Servers in the sidebar"
 msgstr "Tampilkan Server di sidebar"
+
+msgid "Show Shortcuts Bar"
+msgstr "Tampilkan Bar Pintasan"
 
 msgid "Show status and send notifications for this agent."
 msgstr "Tampilkan status dan kirim notifikasi untuk agen ini."

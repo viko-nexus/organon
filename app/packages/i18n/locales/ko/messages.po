@@ -7160,9 +7160,6 @@ msgstr "머지 대기열에 있음"
 msgid "In the merge queue. GitHub merges it when its turn comes."
 msgstr "머지 대기열에 있습니다. 차례가 되면 GitHub가 머지합니다."
 
-msgid "In use"
-msgstr "사용 중"
-
 msgid "In your next chat"
 msgstr "다음 채팅부터"
 
@@ -8092,11 +8089,11 @@ msgstr "MCP 서버 접근과 Claude Desktop, Claude Code 같은 외부 연동에
 msgid "Manage plugins…"
 msgstr "플러그인 관리…"
 
+msgid "Manage Shortcuts"
+msgstr "바로가기 관리"
+
 msgid "Manage tasks from Slack conversations."
 msgstr "Slack 대화에서 작업을 관리합니다."
-
-msgid "Manage Terminal Scripts"
-msgstr "터미널 스크립트 관리"
 
 msgid "Manage usage"
 msgstr "사용량 관리"
@@ -10911,6 +10908,9 @@ msgstr "속성"
 msgid "Provide either id or slug"
 msgstr "id 또는 슬러그 중 하나를 제공하세요"
 
+msgid "Provider"
+msgstr "제공업체"
+
 msgid "Providers"
 msgstr "제공자"
 
@@ -13021,9 +13021,6 @@ msgstr "리뷰 코멘트 표시"
 msgid "Show running agents under each workspace in the sidebar, with their live status."
 msgstr "사이드바의 워크스페이스마다 실행 중인 에이전트와 실시간 상태를 표시합니다."
 
-msgid "Show Scripts Bar"
-msgstr "스크립트 바 표시"
-
 msgid "Show sender and message text"
 msgstr "보낸 사람과 메시지 내용 표시"
 
@@ -13032,6 +13029,9 @@ msgstr "보낸 사람과 제목 표시"
 
 msgid "Show Servers in the sidebar"
 msgstr "사이드바에 서버 표시"
+
+msgid "Show Shortcuts Bar"
+msgstr "바로가기 모음 표시"
 
 msgid "Show status and send notifications for this agent."
 msgstr "이 에이전트의 상태를 표시하고 알림을 보냅니다."
