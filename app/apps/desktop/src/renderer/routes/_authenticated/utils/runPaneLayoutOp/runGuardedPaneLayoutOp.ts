@@ -31,9 +31,20 @@ export async function runGuardedPaneLayoutOp(
 			(collections.v2WorkspaceLocalState.get(workspaceId)?.[slot] as
 				| WorkspaceState<PaneViewerData>
 				| undefined);
+		const targetTab =
+			op.type === "close"
+				? layout?.tabs.find((tab) => tab.panes[op.paneId])
+				: undefined;
 		return {
 			store,
-			current: layout ? findPersistentFilesPane(layout) : null,
+			current:
+				op.type === "close"
+					? targetTab
+						? { tabId: targetTab.id, pane: targetTab.panes[op.paneId] }
+						: null
+					: layout
+						? findPersistentFilesPane(layout)
+						: null,
 			slot,
 		};
 	};

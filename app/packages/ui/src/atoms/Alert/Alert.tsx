@@ -13,7 +13,7 @@ import {
 } from "@organon/ui/dialog";
 import { Label } from "@organon/ui/label";
 import type { VariantProps } from "class-variance-authority";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 type AlertActionVariant = NonNullable<
 	VariantProps<typeof buttonVariants>["variant"]
@@ -61,8 +61,12 @@ const Alerter = () => {
 	// Tracks whether the current open cycle was resolved by an action, so the
 	// close handler knows whether to treat the close as a dismissal.
 	const [actionTaken, setActionTaken] = useState(false);
+	const currentAlert = useRef<{ options: AlertOptions } | null>(null);
 
 	showAlertFn = (options) => {
+		const previous = currentAlert.current;
+		currentAlert.current = { options };
+		previous?.options.onDismiss?.();
 		setAlertOptions(options);
 		setLoadingIndex(null);
 		setCheckboxChecked(options.checkbox?.defaultChecked ?? false);
@@ -71,20 +75,27 @@ const Alerter = () => {
 	};
 
 	const handleAction = async (action: AlertAction, index: number) => {
+		const owner = currentAlert.current;
 		setLoadingIndex(index);
 		try {
 			setActionTaken(true);
 			await action.onClick?.({ checkboxChecked });
-			setIsOpen(false);
+			if (currentAlert.current === owner) {
+				currentAlert.current = null;
+				setIsOpen(false);
+				setLoadingIndex(null);
+			}
 		} catch (error) {
-			setActionTaken(false);
+			if (currentAlert.current === owner) setActionTaken(false);
 			console.error("[alert] Action failed:", error);
 		} finally {
-			setLoadingIndex(null);
+			if (currentAlert.current === owner) setLoadingIndex(null);
 		}
 	};
 
 	const handleClose = () => {
+		if (loadingIndex !== null) return;
+		currentAlert.current = null;
 		setIsOpen(false);
 		if (!actionTaken) alertOptions?.onDismiss?.();
 	};
