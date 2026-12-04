@@ -155,45 +155,18 @@ export function ModelPanel({
 		},
 	].filter((group) => group.rows.length > 0);
 	const orderedRows = groups.flatMap((group) => group.rows);
-	const tabs = agentSwitcher
-		? [
-				{
-					key: FAVORITES_TAB,
-					presetId: FAVORITES_TAB,
-					configId: undefined,
-					iconId: undefined,
-					label: t({ message: "Favorites" }),
-					tabLabel: undefined,
-				},
-				...agentSwitcher.agents.map((agent) => ({
-					...agent,
-					key: tabKey(agent),
-				})),
-			]
-		: [];
 	const selectTab = (next: string) => {
 		if (next === tab) return;
 		setTab(next);
 		setQuery("");
 	};
-	const cycleTab = (direction: 1 | -1) => {
-		const index = tabs.findIndex((entry) => entry.key === tab);
-		const target = index + direction;
-		if (onLeave && (target < 0 || target >= tabs.length)) {
-			onLeave(direction);
-			return;
-		}
-		const next = tabs[(target + tabs.length) % tabs.length];
-		if (next) selectTab(next.key);
-	};
-	// Tab walks the agent tabs instead of leaving the menu; mod+digit picks a
-	// row; a letter typed while a hovered row holds focus still reaches search.
 	const onPanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
 		if (event.key === "Tab") {
-			if (tabs.length === 0 && !onLeave) return;
-			event.preventDefault();
-			event.stopPropagation();
-			cycleTab(event.shiftKey ? -1 : 1);
+			if (onLeave && event.target === searchRef.current) {
+				event.preventDefault();
+				event.stopPropagation();
+				onLeave(event.shiftKey ? -1 : 1);
+			}
 			return;
 		}
 		if (
