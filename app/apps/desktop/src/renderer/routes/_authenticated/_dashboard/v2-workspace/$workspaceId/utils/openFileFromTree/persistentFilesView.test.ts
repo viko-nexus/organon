@@ -8,6 +8,7 @@ test("ordinary and modified file opens reuse the same persistent Files pane and 
 	store.getState().addTab({ panes: [{ id: "chat", kind: "chat-v3", data: { terminalId: "chat", sessionId: null } }] });
 	store.getState().addTab({ panes: [{ id: "files", kind: "files", data: { kind: "files" } }] });
 	const tabId = store.getState().activeTabId;
+	if (!tabId) throw new Error("Expected the Files tab");
 	openFileFromTree({ store, filePath: "/a.ts", sourcePaneId: "files" });
 	expect(store.getState().getPane("files")?.tabId).toBe(tabId);
 	openFileFromTree({ store, filePath: "/b.ts", pin: true });

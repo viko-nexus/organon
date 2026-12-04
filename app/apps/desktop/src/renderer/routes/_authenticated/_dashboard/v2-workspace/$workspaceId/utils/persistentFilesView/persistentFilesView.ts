@@ -18,13 +18,13 @@ export function persistentFileData(filePath: string, position?: FilePosition): F
 	const pendingPosition = position && Number.isFinite(position.line)
 		? { line: Math.max(1, Math.trunc(position.line)), ...(position.column !== undefined && Number.isFinite(position.column) ? { column: Math.max(1, Math.trunc(position.column)) } : {}) }
 		: undefined;
-	return { filePath, mode: "editor", persistentFilesView: true, ...(pendingPosition ? { pendingPosition, viewId: "code" } : {}) };
+	return { filePath, mode: "editor", persistentFilesView: true, ...(pendingPosition ? { pendingPosition, viewId: "code", forceViewId: undefined } : {}) };
 }
 
 /** Retains the pane and tab identity when changing between tree-only and file views. */
-export function setPersistentFilesView(store: StoreApi<WorkspaceStore<PaneViewerData>>, data?: FilePaneData): string {
+export function setPersistentFilesView(store: Pick<StoreApi<WorkspaceStore<PaneViewerData>>, "getState">, data?: FilePaneData, paneId?: string): string {
 	const state = store.getState();
-	const current = findPersistentFilesPane(state);
+	const current = paneId ? state.getPane(paneId) : findPersistentFilesPane(state);
 	if (!current) {
 		const id = crypto.randomUUID();
 		state.addTab({ panes: [{ id, kind: data ? "file" : "files", data: data ?? { kind: "files" } }] });

@@ -16,7 +16,7 @@ export function closePersistentFilesView(
 	const path = (current.data as FilePaneData).filePath;
 	const result = guardFileViewChange(store, () => confirmFileViewChange(workspaceId, path), () => {
 		if (store.getState().getPane(paneId)?.pane.data !== current.data) return;
-		setPersistentFilesView(store);
+		setPersistentFilesView(store, undefined, paneId);
 	});
 	return result instanceof Promise ? result.then(() => false) : false;
 }

@@ -7,6 +7,8 @@ import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/v2-works
 import type { StoreApi } from "zustand";
 import { getDocument } from "../../state/fileDocumentStore";
 import type { FilePaneData, PaneViewerData } from "../../types";
+import { closePersistentFilesView } from "../../utils/persistentFilesView/closePersistentFilesView";
+import { isPersistentFilesPane } from "../../utils/persistentFilesView/persistentFilesView";
 
 type OnBeforeCloseTab = NonNullable<
 	WorkspaceProps<PaneViewerData>["onBeforeCloseTab"]
@@ -20,6 +22,8 @@ export function useDirtyTabCloseGuard(
 	const workspaceId = workspace.id;
 	return useCallback<OnBeforeCloseTab>(
 		(tab) => {
+			const persistent = Object.values(tab.panes).find(isPersistentFilesPane);
+			if (persistent) return closePersistentFilesView(store, persistent.id, workspaceId);
 			const dirtyPanes = Object.values(tab.panes).filter((pane) => {
 				if (pane.kind !== "file") return false;
 				const filePath = (pane.data as FilePaneData).filePath;
