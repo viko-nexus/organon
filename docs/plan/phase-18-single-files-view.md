@@ -144,6 +144,39 @@ hard to distinguish was recorded as a separate proposal, not implemented in this
 The separate reported missing-image path remains undiagnosed. The phase is not marked fully complete
 while the review and coverage limits above remain.
 
+## Safety review fixes · 2026-12-04
+
+The owner's independent source review of
+[#229](https://github.com/viko-nexus/organon/pull/229) completed after bypassing a stalled skill
+invocation with a direct-source review request. It found three P2 defects. The earlier OAuth-blocked
+review status above is historical, not the final outcome of that review.
+
+| Finding | Reproduction and expected behavior | Fix and verification |
+| --- | --- | --- |
+| FS-1 · CLI close guards the wrong Files pane | Dirty Files in main plus empty Files in sidebar: close the main pane by ID. Before the fix the main file view resets without a dialog; expected confirmation for the actual target. | The close guard resolves `op.paneId` in both areas instead of choosing the canonical sidebar Files. A real mounted-store/document/dialog regression failed with expected `file`, received `files`, then passed. Cancel keeps the main edit/view. |
+| FS-2 · Pending Save can be dismissed | Start asynchronous Save then press Escape or click outside. Expected: do not dismiss the modal and expose an editable view before Save completes. | Shared Alert blocks dismissal while an action is pending. Real Radix/DOM regression failed before the change and passed afterward. |
+| FS-3 · Old Save closes a newer dialog | Replace a pending confirmation with a newer request, then resolve/reject the old action. Expected: old completion cannot close or unlock the new dialog; displaced confirmation settles as cancelled. | Each Alert opening has an owning identity. Stale action completion cannot mutate the new dialog; replacing an alert invokes the displaced `onDismiss`. Three regression assertions failed before the fix and passed afterward. |
+
+Each finding has a separate fix/test commit. No new dependencies or user-facing strings were added.
+The integrated targeted run passed **54 tests across eight Files/Alert test files**. Desktop
+`tsc --noEmit`, Biome on all four changed source/test files, strict compilation of existing locale
+catalogs, and `git diff --check` passed. Initial typechecks were blocked by isolated-worktree setup:
+missing generated routes/icons/catalogs and dependency links resolving original-checkout private
+classes. Worktree-local package links and ignored generated artifacts resolved those failures.
+
+One independent review round of the fixes completed on a functioning fork route after the fresh
+reviewer failed OAuth before reading code. It reported no verified defects in the three fixes and
+checked direct callers; it did not execute UI or tests. No second review round is claimed.
+
+**Release gate remains open:** controlled browser fixture serving the actual shared Alert loaded
+inside an Organon pane, but page evaluation was rejected by the worktree-isolation hook. No alternate
+execution path was used to bypass that restriction. The initial screenshot is not an interaction
+pass and the fixture is not full-editor E2E. The test browser pane was closed, exact original pane
+layout restoration was proved, and the fixture server was stopped. No real document was modified.
+The fixed asynchronous scenarios still need approved UI execution with controlled slow Save and
+newer requests. Merge, build and installation remain blocked; the installed build is unchanged.
+Private evidence remains local; no public screenshot URL exists.
+
 ## Acceptance
 
 One persistent Files tab displays at most one selected file in normal local-workspace navigation.
