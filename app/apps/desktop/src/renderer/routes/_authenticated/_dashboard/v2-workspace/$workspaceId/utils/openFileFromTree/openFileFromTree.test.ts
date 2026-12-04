@@ -3,106 +3,26 @@ import { createWorkspaceStore } from "@organon/panes";
 import type { FilePaneData, PaneViewerData } from "../../types";
 import { openFileFromTree } from "./openFileFromTree";
 
-function setup() {
-	const store = createWorkspaceStore<PaneViewerData>();
-	const open = (filePath: string, options?: { pin?: boolean; from?: string }) =>
-		openFileFromTree({
-			store,
-			filePath,
-			pin: options?.pin,
-			sourcePaneId: options?.from,
-		});
-	const tabs = () =>
-		store.getState().tabs.map((tab) => {
-			const [pane] = Object.values(tab.panes);
-			const path = (pane?.data as FilePaneData).filePath ?? pane?.kind;
-			const active = store.getState().activeTabId === tab.id ? "*" : "";
-			return `${active}${path}${pane?.pinned ? "" : " (preview)"}`;
-		});
-	return { store, open, tabs };
-}
-
 describe("openFileFromTree", () => {
-	it("opens a file as the preview", () => {
-		const { open, tabs } = setup();
-
-		open("/a.ts");
-
-		expect(tabs()).toEqual(["*/a.ts (preview)"]);
+	it.each([
+		false,
+		true,
+	])("replaces the selected file without creating another tab (modifier: %s)", (pin) => {
+		const store = createWorkspaceStore<PaneViewerData>();
+		openFileFromTree({ store, filePath: "/a.ts" });
+		const first = store.getState().getActivePane();
+		openFileFromTree({ store, filePath: "/b.ts", pin });
+		const next = store.getState().getActivePane();
+		expect(store.getState().tabs).toHaveLength(1);
+		expect(next?.pane.id).toBe(first?.pane.id);
+		expect(next?.tabId).toBe(first?.tabId);
+		expect((next?.pane.data as FilePaneData).filePath).toBe("/b.ts");
 	});
 
-	it("replaces the preview with the next plain open", () => {
-		const { open, tabs } = setup();
-		open("/a.ts");
-
-		open("/b.ts");
-
-		expect(tabs()).toEqual(["*/b.ts (preview)"]);
-	});
-
-	it("pins the preview when its file is opened again", () => {
-		const { open, tabs } = setup();
-		open("/a.ts");
-
-		open("/a.ts");
-
-		expect(tabs()).toEqual(["*/a.ts"]);
-	});
-
-	it("switches to an open file without opening it again", () => {
-		const { open, tabs } = setup();
-		open("/a.ts", { pin: true });
-		open("/b.ts");
-
-		open("/a.ts");
-
-		expect(tabs()).toEqual(["*/a.ts", "/b.ts (preview)"]);
-	});
-
-	it("pins an open preview", () => {
-		const { open, tabs } = setup();
-		open("/a.ts");
-
-		open("/a.ts", { pin: true });
-
-		expect(tabs()).toEqual(["*/a.ts"]);
-	});
-
-	it("opens a pinned file in a new tab and keeps the preview", () => {
-		const { open, tabs } = setup();
-		open("/a.ts");
-
-		open("/b.ts", { pin: true });
-
-		expect(tabs()).toEqual(["/a.ts (preview)", "*/b.ts"]);
-	});
-
-	it("keeps pinned files and replaces only the preview", () => {
-		const { open, tabs } = setup();
-		open("/a.ts", { pin: true });
-		open("/b.ts");
-
-		open("/c.ts");
-
-		expect(tabs()).toEqual(["/a.ts", "*/c.ts (preview)"]);
-	});
-
-	it("turns the empty Files view into the file", () => {
-		const { store, open, tabs } = setup();
-		store.getState().addTab({
-			panes: [{ id: "files", kind: "files", data: { kind: "files" } }],
-		});
-
-		open("/a.ts", { from: "files" });
-
-		expect(tabs()).toEqual(["*/a.ts (preview)"]);
-	});
-
-	it("keeps a Files pane that shares its tab and opens the file as a tab", () => {
-		const { store, open, tabs } = setup();
+	it("keeps the existing Files pane ID and leaves legacy pinned files untouched", () => {
+		const store = createWorkspaceStore<PaneViewerData>();
 		store.getState().addTab({
 			panes: [
-				{ id: "files", kind: "files", data: { kind: "files" } },
 				{
 					id: "old",
 					kind: "file",
@@ -111,10 +31,14 @@ describe("openFileFromTree", () => {
 				},
 			],
 		});
-
-		open("/a.ts", { from: "files" });
-
-		expect(tabs()).toHaveLength(2);
-		expect(tabs()[1]).toBe("*/a.ts (preview)");
+		store.getState().addTab({
+			panes: [{ id: "files", kind: "files", data: { kind: "files" } }],
+		});
+		openFileFromTree({ store, filePath: "/a.ts", sourcePaneId: "files" });
+		expect(store.getState().getPane("files")?.pane.kind).toBe("file");
+		expect(
+			(store.getState().getPane("old")?.pane.data as FilePaneData).filePath,
+		).toBe("/old.ts");
+		expect(store.getState().tabs).toHaveLength(2);
 	});
 });

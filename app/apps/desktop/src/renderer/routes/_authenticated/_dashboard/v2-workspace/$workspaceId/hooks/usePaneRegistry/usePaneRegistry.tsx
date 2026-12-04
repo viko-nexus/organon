@@ -6,7 +6,6 @@ import type {
 	RendererContext,
 	WorkspaceStore,
 } from "@organon/panes";
-import { alert } from "@organon/ui/atoms/Alert";
 import { toast } from "@organon/ui/sonner";
 import { cn } from "@organon/ui/utils";
 import { useWorkspaceClient, workspaceTrpc } from "@organon/workspace-client";
@@ -59,10 +58,7 @@ import { getV2NotificationSourcesForPane } from "renderer/stores/v2-notification
 import type { StoreApi } from "zustand/vanilla";
 import { RightPaneNewTab } from "../../components/RightPaneNewTab";
 import { V2NotificationStatusIndicator } from "../../components/V2NotificationStatusIndicator";
-import {
-	getDocument,
-	useSharedFileDocument,
-} from "../../state/fileDocumentStore";
+import { useSharedFileDocument } from "../../state/fileDocumentStore";
 import {
 	type BrowserPaneData,
 	type ChatPaneData,
@@ -86,6 +82,9 @@ import {
 } from "../../utils/focusTerminalPane";
 import { openPagePaneInStore } from "../../utils/openPagePaneInStore";
 import { openPullRequestPaneInStore } from "../../utils/openPullRequestPaneInStore";
+import { closePersistentFilesView } from "../../utils/persistentFilesView/closePersistentFilesView";
+import { confirmFileViewChange } from "../../utils/persistentFilesView/confirmFileViewChange";
+import { isPersistentFilesPane } from "../../utils/persistentFilesView/persistentFilesView";
 import { replaceNewTabPane } from "../../utils/replaceNewTabPane";
 import { useAgentSessionLauncher } from "../useAgentSessionLauncher";
 import type { OpenReviewDiff } from "../useReviewCommentNavigation";
@@ -319,6 +318,8 @@ export function usePaneRegistry({
 					return <FileIcon fileName={name} className="size-4" />;
 				},
 				getTitle: (pane) => getFileName((pane.data as FilePaneData).filePath),
+				getDisplayTitle: (pane) =>
+					isPersistentFilesPane(pane) ? t({ message: "Files" }) : undefined,
 				renderTitle: (ctx: RendererContext<PaneViewerData>) => {
 					const data = ctx.pane.data as FilePaneData;
 					return (
@@ -337,7 +338,7 @@ export function usePaneRegistry({
 						<FileViewLayout
 							context={ctx}
 							workspaceId={workspaceId}
-							showTree={inRightPane}
+							showTree={inRightPane || isPersistentFilesPane(ctx.pane)}
 							onSearch={onSearch}
 						>
 							<FilePane
@@ -358,66 +359,15 @@ export function usePaneRegistry({
 				onHeaderClick: (ctx: RendererContext<PaneViewerData>) =>
 					ctx.actions.pin(),
 				onBeforeClose: (pane) => {
-					const data = pane.data as FilePaneData;
-					const doc = getDocument(workspaceId, data.filePath);
-					if (!doc?.dirty) return true;
-					const name = getFileName(data.filePath);
-					return new Promise<boolean>((resolve) => {
-						alert({
-							onDismiss: () => resolve(false),
-							title: t({
-								message: `Do you want to save the changes you made to ${name}?`,
-							}),
-							description: t({
-								message: "Your changes will be lost if you don't save them.",
-							}),
-							actions: [
-								{
-									label: t({
-										message: "Save",
-									}),
-									onClick: async () => {
-										const doc = getDocument(workspaceId, data.filePath);
-										if (!doc) {
-											resolve(true);
-											return;
-										}
-										const result = await doc.save();
-										if (result.status !== "saved") {
-											const target = store.getState().getPane(pane.id);
-											if (target)
-												store.getState().setActivePane({
-													tabId: target.tabId,
-													paneId: pane.id,
-												});
-										}
-										// Only proceed to close if the save succeeded; otherwise
-										// leave the pane open so the user can see the conflict /
-										// error state and retry.
-										resolve(result.status === "saved");
-									},
-								},
-								{
-									label: t({
-										message: "Don't Save",
-									}),
-									variant: "secondary",
-									onClick: async () => {
-										const doc = getDocument(workspaceId, data.filePath);
-										if (doc) await doc.reload();
-										resolve(true);
-									},
-								},
-								{
-									label: t({
-										message: "Cancel",
-									}),
-									variant: "ghost",
-									onClick: () => resolve(false),
-								},
-							],
-						});
-					});
+					const owner = [store, ...(linkedStores ?? [])].find((candidate) =>
+						candidate.getState().getPane(pane.id),
+					);
+					if (isPersistentFilesPane(pane) && owner)
+						return closePersistentFilesView(owner, pane.id, workspaceId);
+					return confirmFileViewChange(
+						workspaceId,
+						(pane.data as FilePaneData).filePath,
+					);
 				},
 				contextMenuActions: (_ctx, defaults) =>
 					defaults.map((d) =>
@@ -849,6 +799,7 @@ export function usePaneRegistry({
 					),
 			},
 			files: {
+				onBeforeClose: () => false,
 				getIcon: () => <FolderTree className="size-3.5" />,
 				getTitle: () => t({ message: "Files" }),
 				renderPane: (ctx: RendererContext<PaneViewerData>) => (

@@ -110,9 +110,10 @@ export function useWorkspaceFileNavigation({
 				absoluteFilePath,
 				openInNewTab,
 				position,
+				workspace.id,
 			);
 		},
-		[viewer, worktreePath, recordView],
+		[viewer, worktreePath, recordView, workspace.id],
 	);
 
 	// User-facing file opens from the workspace sidebar layer the VS-Code-style

@@ -30,10 +30,11 @@ export function FileViewTree({
 			openFileFromTree({
 				store,
 				filePath,
+				workspaceId,
 				sourcePaneId: paneId,
 				pin: openInNewTab,
 			}),
-		[store, paneId],
+		[store, paneId, workspaceId],
 	);
 
 	return (

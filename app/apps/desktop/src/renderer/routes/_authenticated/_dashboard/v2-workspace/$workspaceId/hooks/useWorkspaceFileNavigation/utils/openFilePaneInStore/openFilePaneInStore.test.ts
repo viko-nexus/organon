@@ -25,7 +25,7 @@ describe("openFilePaneInStore", () => {
 			viewId: "code",
 			pendingPosition: { line: 42, column: 7 },
 		});
-		expect(store.getState().tabs).toHaveLength(newTab ? 2 : 1);
+		expect(store.getState().tabs).toHaveLength(2);
 	});
 	it("navigates an existing preview in another tab without duplicating or pinning it", () => {
 		const store = makeStore();

@@ -26,6 +26,12 @@ import type {
 	PaneViewerData,
 } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/types";
 import { NEW_DIFF_PANE } from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/utils/openChangesPaneInStore";
+import {
+	findPersistentFilesPane,
+	isPersistentFilesPane,
+	persistentFileData,
+	setPersistentFilesView,
+} from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/utils/persistentFilesView/persistentFilesView";
 
 type LayoutState = WorkspaceState<PaneViewerData>;
 
@@ -424,10 +430,12 @@ export function applyPaneLayoutOp(
 		}
 
 		case "close": {
-			const { area, tab } = locatePane(areas, op.paneId);
-			const next = inArea(area, (store) =>
-				store.closePane({ tabId: tab.id, paneId: op.paneId }),
-			);
+			const { area, tab, pane } = locatePane(areas, op.paneId);
+			const next = inArea(area, (store) => {
+				if (isPersistentFilesPane(pane)) {
+					setPersistentFilesView({ getState: () => store }, undefined, pane.id);
+				} else store.closePane({ tabId: tab.id, paneId: op.paneId });
+			});
 			return done(keepSelection(areas, next), op.paneId, tab.id);
 		}
 
@@ -523,6 +531,53 @@ export function applyPaneLayoutOp(
 		}
 
 		case "open": {
+			if (op.tool === "file" || op.tool === "files") {
+				const sidebarFiles = findPersistentFilesPane(areas.sidebar);
+				const area: PaneArea = sidebarFiles
+					? "sidebar"
+					: findPersistentFilesPane(areas.main)
+						? "main"
+						: "sidebar";
+				const existing = sidebarFiles ?? findPersistentFilesPane(areas.main);
+				if (op.tool === "files" && existing)
+					return done(
+						areas,
+						existing.pane.id,
+						existing.tabId,
+						area === "sidebar" && !op.background,
+					);
+				const data =
+					op.tool === "file"
+						? persistentFileData(
+								op.path ?? "",
+								op.line ? { line: op.line } : undefined,
+							)
+						: undefined;
+				if (op.tool === "file" && !op.path)
+					throw new PaneLayoutOpError("BAD_REQUEST", "Say which file to open");
+				const paneId = existing?.pane.id ?? createPaneId();
+				const next = inArea(area, (store) => {
+					if (existing) setPersistentFilesView({ getState: () => store }, data);
+					else
+						store.addTab({
+							panes: [
+								{
+									id: paneId,
+									kind: data ? "file" : "files",
+									data: data ?? { kind: "files" },
+								},
+							],
+							focus: !op.background,
+						});
+				});
+				const selected = op.background ? keepSelection(areas, next) : next;
+				return done(
+					selected,
+					paneId,
+					tabIdOf(selected, paneId),
+					area === "sidebar" && !op.background,
+				);
+			}
 			const { existing, refresh, pane } = toolPane(areas, op);
 			let next = areas;
 			let placed: { tabId: string; paneId: string } | null = existing;

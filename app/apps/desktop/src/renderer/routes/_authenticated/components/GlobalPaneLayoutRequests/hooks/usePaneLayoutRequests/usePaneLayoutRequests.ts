@@ -12,6 +12,7 @@ import {
 	PaneLayoutOpError,
 	runPaneLayoutOp,
 } from "renderer/routes/_authenticated/utils/runPaneLayoutOp";
+import { runGuardedPaneLayoutOp } from "renderer/routes/_authenticated/utils/runPaneLayoutOp/runGuardedPaneLayoutOp";
 
 function wakeBrowser(
 	collections: Pick<AppCollections, "v2WorkspaceLocalState">,
@@ -46,7 +47,7 @@ export function usePaneLayoutRequests() {
 		const subscription = electronTrpcClient.paneLayout.onRequest.subscribe(
 			undefined,
 			{
-				onData: ({ requestId, workspaceId, op }) => {
+				onData: async ({ requestId, workspaceId, op }) => {
 					let reply: Parameters<
 						typeof electronTrpcClient.paneLayout.respond.mutate
 					>[0];
@@ -54,7 +55,7 @@ export function usePaneLayoutRequests() {
 						const { paneId, tabId, layout } =
 							op.type === "wakeBrowser"
 								? wakeBrowser(collections, workspaceId, op.paneId)
-								: runPaneLayoutOp(collections, workspaceId, op);
+								: await runGuardedPaneLayoutOp(collections, workspaceId, op);
 						reply = { requestId, result: { paneId, tabId, layout } };
 					} catch (error) {
 						reply = {

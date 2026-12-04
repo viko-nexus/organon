@@ -212,6 +212,7 @@ export function FileViewLayout({
 									openFileFromTree({
 										store: context.store,
 										filePath: path,
+										workspaceId,
 										sourcePaneId: context.pane.id,
 									})
 								}
