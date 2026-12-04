@@ -27,6 +27,17 @@ describe("ModelPanel provider dropdown",()=>{
   expect(onSwitch).toHaveBeenCalledTimes(1);expect(onSwitch).toHaveBeenCalledWith("claude",null,"cfg-9","9router:codex");
   expect(trigger.textContent).toContain("Claude · b");
  });
+ test("choosing the current provider is a no-op and preserves entry distinctions",async()=>{
+  const {ui,onSwitch}=await panel();fireEvent.keyDown(ui.getByRole("combobox",{name:"Provider"}),{key:"ArrowDown"});
+  expect(ui.getAllByRole("option").map(e=>e.textContent)).toEqual(["Claude · a","Claude · b","9Router · OpenAI Codex","9Router · Claude Code"]);
+  fireEvent.click(ui.getByRole("option",{name:"Claude · b"}));expect(onSwitch).not.toHaveBeenCalled();
+ });
+ test("model search and keyboard selection keep the viewed provider key",async()=>{
+  const {ui,onSwitch}=await panel();const search=ui.getByLabelText("Search models");
+  fireEvent.keyDown(search,{key:"Tab"});
+  fireEvent.change(search,{target:{value:"codex"}});fireEvent.keyDown(search,{key:"Enter"});
+  expect(onSwitch).toHaveBeenCalledWith("claude",{id:"codex",label:"codex"},"cfg-9","9router:codex");
+ });
  test("favorites keep the chat on its current login",async()=>{
   window.localStorage.setItem("chatFavoriteModels",JSON.stringify([{presetId:"claude",id:"opus",label:"Opus"}]));
   try{const {ui,onSwitch,onPick}=await panel();fireEvent.click(ui.getByRole("button",{name:"Favorites"}));fireEvent.click(ui.getByText("Opus"));expect(onPick).toHaveBeenCalledWith("opus");expect(onSwitch).not.toHaveBeenCalled();}finally{window.localStorage.removeItem("chatFavoriteModels")}
