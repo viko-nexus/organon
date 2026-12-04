@@ -76,6 +76,8 @@ export interface PaneDefinition<TData> {
 	 * changes — without mirroring runtime state into the pane store.
 	 */
 	titleSource?(pane: Pane<TData>): PaneTitleSource | undefined;
+	/** Show the live title only in the tab tooltip; the tab label stays `getTitle`. */
+	liveTitleInTooltip?: boolean;
 	getIcon?(context: RendererContext<TData>): ReactNode;
 	renderTitle?(context: RendererContext<TData>): ReactNode;
 	/** Skip the pane's header row; its actions stay in the context menu. */
