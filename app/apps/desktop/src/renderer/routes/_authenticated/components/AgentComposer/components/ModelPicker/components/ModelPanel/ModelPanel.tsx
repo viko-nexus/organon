@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import type { SessionConfigOption } from "@organon/chat/protocol";
 import { DropdownMenuItem } from "@organon/ui/dropdown-menu";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@organon/ui/select";
 import { cn } from "@organon/ui/utils";
 import {
 	type KeyboardEvent,
@@ -67,6 +68,9 @@ export function ModelPanel({
 		: "";
 	const [query, setQuery] = useState("");
 	const [tab, setTab] = useState(inUseKey);
+	useEffect(() => {
+		setTab((current) => current === FAVORITES_TAB ? current : inUseKey);
+	}, [inUseKey]);
 	const { favorites, toggle } = useFavoriteModels();
 	const listRef = useRef<HTMLDivElement>(null);
 
@@ -186,6 +190,7 @@ export function ModelPanel({
 			cycleTab(event.shiftKey ? -1 : 1);
 			return;
 		}
+		if ((event.target as HTMLElement).closest('[role="combobox"], [role="listbox"]')) return;
 		const typed =
 			event.key.length === 1 &&
 			event.key !== " " &&
@@ -272,83 +277,33 @@ export function ModelPanel({
 	let rowIndex = 0;
 	return (
 		<div className="flex min-h-0 flex-col" onKeyDownCapture={onPanelKeyDown}>
-			{tabs.length > 0 ? (
-				<div
-					className="flex shrink-0 items-center gap-0.5 overflow-x-auto border-b px-1.5 py-1.5"
-					role="tablist"
-				>
-					{tabs.map((entry) => {
-						const selected = entry.key === tab;
-						// The provider the chat runs on now, so a fallback move shows.
-						const inUse = entry.key === inUseKey;
-						const title = inUse
-							? `${entry.label} · ${t({ message: "In use" })}`
-							: entry.label;
-						const icon =
-							entry.key === FAVORITES_TAB
-								? null
-								: getPresetIcon(entry.iconId ?? entry.presetId, isDark);
-						const duplicateLabel =
-							entry.tabLabel &&
-							tabs.some(
-								(other) =>
-									other.key !== entry.key && other.tabLabel === entry.tabLabel,
-							);
-						const text =
-							(duplicateLabel ? entry.label : entry.tabLabel) ??
-							(entry.configId
-								? entry.label
-								: inUse
-									? agentSwitcher?.via
-									: undefined);
-						return (
-							<button
-								aria-label={title}
-								aria-selected={selected}
-								className={cn(
-									"relative flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 text-[11px] text-muted-foreground/70 transition-colors hover:bg-foreground/[0.07] hover:text-foreground",
-									selected &&
-										"text-foreground after:absolute after:inset-x-1.5 after:-bottom-1.5 after:h-0.5 after:rounded-full after:bg-foreground",
-								)}
-								key={entry.key}
-								// A click moves the chat to the provider's default model; Tab
-								// cycling only views, so a specific model stays one switch away.
-								onClick={() =>
-									inUse || entry.key === FAVORITES_TAB
-										? selectTab(entry.key)
-										: pickRow({ ...entry, id: null })
-								}
-								role="tab"
-								tabIndex={-1}
-								title={title}
-								type="button"
-							>
-								{inUse ? (
-									<span
-										aria-hidden
-										className="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-emerald-500"
-									/>
-								) : null}
-								{entry.key === FAVORITES_TAB ? (
-									<LuStar
-										className={cn("size-3.5", selected && "fill-current")}
-									/>
-								) : icon ? (
-									<img
-										alt=""
-										className={cn(
-											"size-4 object-contain",
-											!selected && "opacity-70",
-										)}
-										src={icon}
-									/>
-								) : (
-									entry.label.slice(0, 2)
-								)}
-								{text ? <span>{text}</span> : null}
-							</button>
-						);
-					})}
+			{agentSwitcher && agentSwitcher.agents.length > 0 ? (
+				<div className="flex min-w-0 shrink-0 items-center gap-1.5 border-b p-1.5">
+					<Select value={inUseKey} onValueChange={(key) => {
+						const entry = agentSwitcher.agents.find((agent) => tabKey(agent) === key);
+						if (entry && key !== inUseKey) pickRow({ ...entry, id: null });
+					}}>
+						<SelectTrigger aria-label={t({ message: "Provider" })} size="sm" className="min-w-0 flex-1 text-xs">
+							<SelectValue placeholder={t({ message: "Provider" })} />
+						</SelectTrigger>
+						<SelectContent align="start" className="max-w-[min(28rem,calc(100vw-2rem))]" onCloseAutoFocus={(event) => {
+							event.preventDefault();
+							searchRef.current?.focus();
+						}}>
+							{agentSwitcher.agents.map((entry) => {
+								const icon = getPresetIcon(entry.iconId ?? entry.presetId, isDark);
+								return <SelectItem key={tabKey(entry)} value={tabKey(entry)}>
+									<span className="flex min-w-0 items-center gap-2">
+										{icon && <img alt="" className="size-4 shrink-0 object-contain" src={icon} />}
+										<span className="truncate">{entry.label}</span>
+									</span>
+								</SelectItem>;
+							})}
+						</SelectContent>
+					</Select>
+					<button type="button" aria-label={t({ message: "Favorites" })} aria-pressed={onFavoritesTab} className={cn("grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-accent", onFavoritesTab && "text-amber-400")} onClick={() => selectTab(onFavoritesTab ? inUseKey : FAVORITES_TAB)}>
+						<LuStar className={cn("size-3.5", onFavoritesTab && "fill-current")} />
+					</button>
 				</div>
 			) : null}
 			{accounts.length > 1 ? (
