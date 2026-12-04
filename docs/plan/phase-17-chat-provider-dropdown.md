@@ -154,6 +154,35 @@ Six focused availability/preflight helper tests pass after their red assertions.
 live endpoint/dropdown replay, final typechecks, formatting and runtime checks. No new review or
 heavy process was started by this worker.
 
+## Parent integration verification · 2026-12-04
+
+All initial tasks and the three independent-review corrections are integrated in the feature
+branch. The parent also reproduced and fixed the unavailable-CLI E2E finding. Fresh checks:
+
+- 21 focused desktop tests across seven changed files passed; 21 queue/fallback compatibility
+  tests and ten shared pane title tests passed in their targeted runs.
+- Three host installed-agent tests passed after the wrapper regression failed before its fix.
+- Desktop, shared panes and host-service typechecks passed sequentially; Biome checked 28 changed
+  source files clean after formatting and removing one unused import.
+- The owner explicitly approved parent-session completion of the three new labels after the
+  isolated worker's catalog write was blocked. All 17 translated locales are filled and strict
+  `check:i18n` passed. No hook or permission setting was changed.
+
+Real development-app E2E verified the provider combobox, absence of horizontal provider tabs,
+Favorites availability, current-provider no-op, shortcuts strip retaining Organon CLI without
+provider buttons, and reachable provider launcher submenu. After the capability fix the live dev
+endpoint reports `claude`, `codex`, `agy`; the actual dropdown no longer offers OpenCode.
+
+A launcher-menu test accidentally opened an owned Claude terminal. It was stopped through the
+host API and removed; new scratch provider sessions, including re-adopted failed OpenCode chats,
+were explicitly closed. Preferences, pane layout and presets were restored with identical before
+and after SHA-256 `ac6b8ac658563809b1f4e820f93cbd8f25727fcb68379461e4426b833a00b210`.
+Private screenshots and evidence are in `~/.organon/phase17-evidence/`, not published.
+
+Still pending: successful real switch to an available different provider after the final patch,
+full-UI automatic fallback/role launch/manual rename checks, narrow right-side chat, and installed
+application verification. The remaining E2E run must not mark these as passed from helper tests.
+
 ## Acceptance
 
 The user sees one provider selector in chat, no duplicate provider launch row, and a tab/header
