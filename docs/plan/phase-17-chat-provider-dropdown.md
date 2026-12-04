@@ -1,0 +1,92 @@
+# Phase 17 · Chat provider dropdown and active provider identity
+
+**Status: approved 2026-12-04.** The owner approved the design after reviewing the existing
+provider bar and model picker. Implementation has not yet been verified.
+
+**Goal:** Choose the provider inside each chat without a duplicate provider launcher bar, and
+show the provider that actually runs the chat in its tab and panel header.
+
+**Architecture:** Reuse the ordered provider entries and `providerEntryKey` introduced in
+[phase 16](phase-16-one-provider-list.md), including its existing manual/fallback switch path.
+Replace the model panel's horizontal provider tabs with the project's dropdown/select UI.
+Keep conversation titles separate from provider identity; provider labels change only when a
+switch is accepted. Keep the Electron shell, React renderer and existing runtime boundaries.
+
+## Constraints
+
+- No new dependencies, upstream services, credential changes or destructive data migration.
+- Keep native account and 9Router upstream entries distinct and in fallback order.
+- Manual provider selection does not disable fallback; a limit continues after the selected entry.
+- Preserve model selection, favorites, search, effort controls, keyboard access and queued prompts.
+- Remove only provider-linked launch buttons from the top shortcuts bar. Keep user scripts and
+  the built-in Organon CLI. Do not delete provider configurations, presets or role definitions.
+- Retain access to provider/role launching through the bar management/menu surface even when
+  provider buttons are not rendered in the bar.
+- Existing conversation names and explicit rename values remain stored and accessible in chat
+  history/menu. Tab and panel header show the current provider entry; do not confuse a requested
+  target with a successfully accepted provider switch.
+- Use Lingui for new UI copy and translate every enabled locale.
+- One typecheck/build at a time; one independent review round maximum.
+
+## Task 1 · One provider dropdown in the model panel
+
+**Files:** `app/apps/desktop/src/renderer/routes/_authenticated/components/AgentComposer/components/ModelPicker/components/ModelPanel/ModelPanel.tsx`
+and its colocated test; extract a component in a colocated folder only if the dropdown requires it.
+
+- [ ] Add regression tests using the real dropdown: current entry is selected; another entry calls
+  the existing `onSwitch(presetId, model, configId, key)` exactly once; native logins/9Router
+  upstreams remain distinct; current/favorites selection does not switch providers.
+- [ ] Run that specific test file from `app/apps/desktop`; observe the new assertions fail.
+- [ ] Replace provider tab rendering with one labelled dropdown. Keep favorites available and model
+  rows/search/keyboard shortcuts working. A change uses the existing switch callback, not a new
+  runtime operation. The confirmed active entry remains the source of truth while a switch waits.
+- [ ] Run targeted model panel/pill tests and Biome; commit this deliverable.
+
+## Task 2 · Remove duplicate provider buttons without losing script/role access
+
+**Files:** `.../v2-workspace/$workspaceId/components/V2PresetsBar/V2PresetsBar.tsx`, its preset
+item/menu components, and `.../components/AddTabMenu/AddTabMenu.tsx` only where copy needs updating.
+Use `renderer/lib/agent-launch-command.ts`'s existing `findLinkedAgent` rather than guessing names.
+
+- [ ] Test a linked provider preset, a user script and the built-in Organon CLI. Provider buttons
+  are absent from the bar; scripts/CLI remain; provider/role launch remains reachable in a menu.
+- [ ] Observe failure, then filter rendering only. Keep stored presets, visibility and ordering
+  intact. Do not rewrite launch behavior for existing scripts or roles.
+- [ ] Rename the bar/menu wording to shortcuts where it still refers to mixed script/CLI content;
+  update translations through the normal extraction flow, not manual message IDs.
+- [ ] Run specific tests; commit this deliverable.
+
+## Task 3 · Active provider identity in tab and chat header
+
+**Files:** `.../hooks/usePaneRegistry/components/ChatPaneTitle/ChatPaneTitle.tsx`,
+`.../hooks/usePaneRegistry/usePaneRegistry.tsx`, chat pane data/title utilities and tests as needed;
+`.../components/ChatPane/ChatPane.tsx` only for accepted-switch identity/title propagation.
+
+- [ ] Test labels for native login, 9Router Codex and 9Router Claude, automatic/manual accepted
+  moves, rejected moves and legacy panes without an entry key. Keep saved conversation title.
+- [ ] Observe failing assertions. Reuse one provider-label resolver for both title surfaces; use
+  entry identity and configured label, not model-name guessing. Preserve subagent breadcrumbs.
+- [ ] Ensure title overrides do not mask active provider identity while the saved chat name stays
+  recoverable through history/menu. Do not alter generic pane title behavior for terminal/files.
+- [ ] Run targeted title/switch/fallback/fork tests; commit this deliverable.
+
+## Task 4 · Verification and shipping
+
+- [ ] Run affected tests only, strict i18n, Biome and one desktop typecheck.
+- [ ] One independent read-only review of connected flows; verify and fix real findings inline.
+- [ ] Real dev-app E2E: provider buttons absent; scripts/CLI present; dropdown keyboard/mouse
+  selection; provider label changes on manual move and fallback; failed move preserves identity;
+  native login and 9Router upstream distinctions; preserved title/history; narrow main/right chat.
+  Baseline state, record screenshots/numeric evidence, restore and prove hashes/counts.
+- [ ] Keep upstream OAuth blockers explicit. A synthetic usage-limit fixture is not a live
+  provider-limit test. Do not claim every provider works from a passing UI switch.
+- [ ] Update this phase and roadmap with evidence and fixed-commit/PR links; open an assigned,
+  labelled PR; merge when verified; build/sign/privacy-check; install only after idle chats and
+  owner presence. Recheck the installed bundle/API/host and actual UI when available.
+
+## Acceptance
+
+The user sees one provider selector in chat, no duplicate provider launch row, and a tab/header
+label matching the actual selected/fallback provider entry. Scripts, Organon CLI, role access,
+conversation names, favorites and fallback remain available. Failures remain visible and do not
+mislabel the running chat. No item is marked done without a test or runtime evidence.
