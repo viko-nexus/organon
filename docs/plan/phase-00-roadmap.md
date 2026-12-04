@@ -42,6 +42,8 @@ Next, the Rust rebuild, runs alongside in [docs/app-rs/](../app-rs/README.md) (M
 - [ ] 16 · [One provider list: chat default, picker, rings and fallback](phase-16-one-provider-list.md)
       (approved 2026-12-04, D-88).
 - [ ] 17 · [Chat provider dropdown and active provider identity](phase-17-chat-provider-dropdown.md)
+      (installed 2026-12-04, [#228](https://github.com/viko-nexus/organon/pull/228); full installed UI verification pending).
+- [ ] 18 · [One persistent Files view per local workspace](phase-18-single-files-view.md)
       (approved 2026-12-04; implementation and verification pending).
 
 ## Phase 0 · Repository (done 2026-11-17)
