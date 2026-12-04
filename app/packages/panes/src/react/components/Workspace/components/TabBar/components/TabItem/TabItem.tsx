@@ -68,7 +68,7 @@ export function TabItem<TData>({
 	const isAreaFocused = usePaneAreaFocused();
 	const [isEditing, setIsEditing] = useState(false);
 	const [editValue, setEditValue] = useState("");
-	const title = useTabTitle(tab, tabs, registry);
+	const { title, tooltip } = useTabTitle(tab, tabs, registry);
 	const { runAfterClose, onCloseAutoFocus } = useRunAfterMenuClose();
 
 	const startEditing = () => {
@@ -194,7 +194,7 @@ export function TabItem<TData>({
 										</OverflowFadeText>
 									</div>
 								</TooltipTrigger>
-								<TooltipContent side="bottom">{title}</TooltipContent>
+								<TooltipContent side="bottom">{tooltip}</TooltipContent>
 							</Tooltip>
 							<div
 								className={cn(

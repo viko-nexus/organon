@@ -434,6 +434,7 @@ export function usePaneRegistry({
 					t({
 						message: "Terminal",
 					}),
+				liveTitleInTooltip: true,
 				titleSource: (pane) => {
 					const { terminalId } = pane.data as TerminalPaneData;
 					const instanceId = pane.id;
