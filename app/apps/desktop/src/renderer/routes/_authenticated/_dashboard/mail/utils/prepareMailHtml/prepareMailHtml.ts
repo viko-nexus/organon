@@ -3,7 +3,7 @@ const REMOVED =
 const REMOTE_URL = /url\(\s*['"]?\s*(https?:)?\/\//i;
 
 const STYLE = `
-html { color-scheme: light; }
+html { color-scheme: light !important; }
 body { margin: 16px; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; overflow-wrap: anywhere; }
 :where(body:not([text])) { color: #1f1f1f; }
 :where(body:not([bgcolor])) { background: #ffffff; }

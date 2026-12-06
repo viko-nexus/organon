@@ -81,9 +81,9 @@ export function MailBody({
 				name={MAIL_BODY_FRAME_NAME}
 				sandbox="allow-same-origin"
 				srcDoc={srcdoc}
-				// The frame's own scheme decides prefers-color-scheme inside it; a mail's
-				// dark-mode CSS must not apply on this white page.
-				className="min-h-0 w-full flex-1 bg-white [color-scheme:light]"
+				// prefers-color-scheme inside the frame follows this element's scheme, not the
+				// mail's own; light keeps a mail's dark-mode CSS off this white page.
+				className="min-h-0 w-full flex-1 bg-white scheme-light"
 			/>
 		</div>
 	);
