@@ -12,6 +12,7 @@ import {
 	type MessagesStorage,
 	measureMessagesStorage,
 } from "./messages-storage";
+import { followHostZoom } from "./messages-zoom";
 
 const preparedSessions = new Set<Electron.Session>();
 
@@ -45,6 +46,7 @@ export function prepareMessagesSession(partition: string): void {
 export function initMessagesSessions(): void {
 	app.on("web-contents-created", (_event, contents) => {
 		if (!preparedSessions.has(contents.session)) return;
+		followHostZoom(contents);
 		attachGuestContextMenu(contents, {
 			openInNewTab: (url) => openLinkFrom("messages", url, "tab"),
 		});

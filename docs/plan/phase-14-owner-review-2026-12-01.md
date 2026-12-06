@@ -280,3 +280,14 @@ local API and host. No reinstall; the previous bundle is kept for rollback.
   text, table and links visible, 2026-12-04. It was a different message than the original
   invitation, so the exact original message and every sender format remain unverified.
 
+## Follow-up: small text in one Messages account (2026-12-06)
+
+**MSG-1 · P3 · Fixed in source; install pending.** The owner reported that one WhatsApp account in
+Messages showed smaller text than the other accounts. That account's partition had saved
+`web.whatsapp.com` at zoom level −2 (about 69%) in its Chromium preferences, while the app window and
+the other Messages partitions were at 0. A Messages partition keeps a zoom per site, so a page that
+missed an app zoom change keeps loading at the old zoom. How the −2 was set is not proven.
+
+[#235](https://github.com/viko-nexus/organon/pull/235) makes every Messages page take its host window's
+zoom when it navigates, so the stale value is replaced on the next load. No user data was edited by
+hand. Two new tests failed before the change; the Messages main tests pass.
