@@ -282,7 +282,7 @@ local API and host. No reinstall; the previous bundle is kept for rollback.
 
 ## Follow-up: small text in one Messages account (2026-12-06)
 
-**MSG-1 · P3 · Fixed in source; install pending.** The owner reported that one WhatsApp account in
+**MSG-1 · P3 · Fixed and installed, 2026-12-06; owner check pending.** The owner reported that one WhatsApp account in
 Messages showed smaller text than the other accounts. That account's partition had saved
 `web.whatsapp.com` at zoom level −2 (about 69%) in its Chromium preferences, while the app window and
 the other Messages partitions were at 0. A Messages partition keeps a zoom per site, so a page that
@@ -291,3 +291,10 @@ missed an app zoom change keeps loading at the old zoom. How the −2 was set is
 [#235](https://github.com/viko-nexus/organon/pull/235) makes every Messages page take its host window's
 zoom when it navigates, so the stale value is replaced on the next load. No user data was edited by
 hand. Two new tests failed before the change; the Messages main tests pass.
+
+**Installed, 2026-12-06:** #235 merged as
+[8f59353e8](https://github.com/viko-nexus/organon/commit/8f59353e87ec5ee4b4d46d169387f4d6da84c887), then built,
+signed, privacy-scanned (404 files, no home paths) and installed as 2.0.9. The installed bundle hash
+matched the candidate, the signature was valid, and the local API and host answered HTTP 200. After the
+restart, the account's saved `web.whatsapp.com` zoom was gone (default zoom), the same as the other
+WhatsApp accounts. The owner has not yet confirmed the text size by eye.
