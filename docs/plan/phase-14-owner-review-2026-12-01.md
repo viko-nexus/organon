@@ -280,6 +280,18 @@ local API and host. No reinstall; the previous bundle is kept for rollback.
   text, table and links visible, 2026-12-04. It was a different message than the original
   invitation, so the exact original message and every sender format remain unverified.
 
+## Follow-up: MAIL-1 reopened, dark-mode CSS in the mail frame (2026-12-06)
+
+**MAIL-1b · P2 · Fixed in source; install pending.** After #232 the owner opened the original Google
+Calendar invitation in the installed app: guest names and the reply buttons were still near-white on
+the white page. Inside an iframe, `prefers-color-scheme` follows the `color-scheme` of the `<iframe>`
+element in the parent page, not the mail document's own `html { color-scheme: light }`. The app is
+dark, so the mail's `@media (prefers-color-scheme: dark)` rules applied. A fixture in Organon's own
+browser pane measured text `rgb(232, 234, 237)` in a frame without the fix and `rgb(0, 0, 0)` with
+`color-scheme: light` on the frame; the fixture pane was closed, its server stopped and the original
+layout restored exactly. [#240](https://github.com/viko-nexus/organon/pull/240) sets
+`color-scheme: light` on the mail frame. CSP, sandbox and sanitizing are unchanged.
+
 ## Follow-up: small text in one Messages account (2026-12-06)
 
 **MSG-1 · P3 · Fixed, installed and owner-confirmed, 2026-12-06.** The owner reported that one WhatsApp account in
