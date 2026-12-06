@@ -147,7 +147,7 @@ hard to distinguish was recorded as a separate proposal, not implemented in this
   Terminal tabs read "Terminal" (or the user's rename); the shell or agent title moved to the tab
   tooltip. Chat and other tabs keep their labels. 26 panes tests passed; one independent review found
   no defects. Installed as 2.0.9: bundle hash equal to the signed candidate, valid signature, HTTP 200
-  from the local API and host. The installed tab bar has not been checked by eye yet.
+  from the local API and host. The owner confirmed the installed tab bar, 2026-12-06.
 The separate reported missing-image path remains undiagnosed. The phase is not marked fully complete
 while the review and coverage limits above remain.
 

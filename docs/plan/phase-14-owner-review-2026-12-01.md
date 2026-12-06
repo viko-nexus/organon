@@ -282,7 +282,7 @@ local API and host. No reinstall; the previous bundle is kept for rollback.
 
 ## Follow-up: small text in one Messages account (2026-12-06)
 
-**MSG-1 · P3 · Fixed and installed, 2026-12-06; owner check pending.** The owner reported that one WhatsApp account in
+**MSG-1 · P3 · Fixed, installed and owner-confirmed, 2026-12-06.** The owner reported that one WhatsApp account in
 Messages showed smaller text than the other accounts. That account's partition had saved
 `web.whatsapp.com` at zoom level −2 (about 69%) in its Chromium preferences, while the app window and
 the other Messages partitions were at 0. A Messages partition keeps a zoom per site, so a page that
@@ -297,4 +297,4 @@ hand. Two new tests failed before the change; the Messages main tests pass.
 signed, privacy-scanned (404 files, no home paths) and installed as 2.0.9. The installed bundle hash
 matched the candidate, the signature was valid, and the local API and host answered HTTP 200. After the
 restart, the account's saved `web.whatsapp.com` zoom was gone (default zoom), the same as the other
-WhatsApp accounts. The owner has not yet confirmed the text size by eye.
+WhatsApp accounts. The owner then confirmed the account shows normal-size text, 2026-12-06.
