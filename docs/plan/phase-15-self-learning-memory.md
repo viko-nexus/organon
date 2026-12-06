@@ -64,6 +64,52 @@ the **trigger, the review prompts and the safety gate**, not Hermes' storage or 
    chat starts; how each provider takes them (system-prompt append, first message, or an import
    line) is checked in the stage 1 design.
 
+## Stage 1 design (2026-12-06)
+
+Code read at `42dc4861`; nothing was run. Below, `R` = `https://github.com/viko-nexus/organon/blob/42dc486117fb2e9ea0223c4d25b413a702799aeb/app`.
+
+**How memory reaches each agent at chat start (no repository file is edited):**
+
+| Agent | Method | Evidence |
+|---|---|---|
+| Claude, Claude on 9Router (`claude-acp`, every new Claude chat) | Join memory into the `append` string Organon already sends as `_meta.systemPrompt` | [acpHarnesses.ts L53-L56](https://github.com/viko-nexus/organon/blob/42dc486117fb2e9ea0223c4d25b413a702799aeb/app/packages/host-service/src/chat-v3/acpHarnesses.ts#L53-L56), [claude-instructions.ts L21-L29](https://github.com/viko-nexus/organon/blob/42dc486117fb2e9ea0223c4d25b413a702799aeb/app/packages/host-service/src/terminal-agents/claude-instructions.ts#L21-L29) |
+| Codex (`codex-acp`) | `CODEX_CONFIG={"developer_instructions": …}` in the adapter's launch env; codex-acp 2.1.0 reads `CODEX_CONFIG` and sends it on `thread/start` | [acpHarnesses.ts L98-L107](https://github.com/viko-nexus/organon/blob/42dc486117fb2e9ea0223c4d25b413a702799aeb/app/packages/host-service/src/chat-v3/acpHarnesses.ts#L98-L107) |
+| Antigravity (`agy-acp`) | `sessionMeta` `{antigravity: {systemPrompt: {append}}}`; the `agy` binary holds error strings for exactly this key | [acpCatalogue.ts L85-L93](https://github.com/viko-nexus/organon/blob/42dc486117fb2e9ea0223c4d25b413a702799aeb/app/packages/host-service/src/chat-v3/acpCatalogue.ts#L85-L93) |
+| Any other harness | A hidden first-prompt part (`hidden: true` parts are kept out of the journal) | [liveSession.ts L121-L127](https://github.com/viko-nexus/organon/blob/42dc486117fb2e9ea0223c4d25b413a702799aeb/app/packages/chat-runtime/src/sessions/liveSession/liveSession.ts#L121-L127) |
+
+**Trigger:** count a chat's `user_message` items (not queued, not discarded, not from a parent) through
+the runtime's `onAppend` hook ([journal.ts L141-L160](https://github.com/viko-nexus/organon/blob/42dc486117fb2e9ea0223c4d25b413a702799aeb/app/packages/chat-runtime/src/journal/journal/journal.ts#L141-L160),
+[app.ts L335](https://github.com/viko-nexus/organon/blob/42dc486117fb2e9ea0223c4d25b413a702799aeb/app/packages/host-service/src/app.ts#L335)); every 10th starts one review.
+
+**Review input:** the chat's items through `runtime.commands.getItems`
+([commands.ts L1156-L1185](https://github.com/viko-nexus/organon/blob/42dc486117fb2e9ea0223c4d25b413a702799aeb/app/packages/chat-runtime/src/commands/commands/commands.ts#L1156-L1185)), as
+"User:/Agent:" text, a digest of older turns plus the last 24 messages, bounded with
+`boundTranscriptText` ([session-handoff.ts L67](https://github.com/viko-nexus/organon/blob/42dc486117fb2e9ea0223c4d25b413a702799aeb/app/packages/shared/src/session-handoff.ts#L67)).
+
+**Review call:** reuse `runHeadlessAgent` + `resolveNonInteractiveCommand`, which already run a small
+model per provider with tools off for prompt suggestions
+([ai-workspace-names.ts L193-L239](https://github.com/viko-nexus/organon/blob/42dc486117fb2e9ea0223c4d25b413a702799aeb/app/packages/host-service/src/trpc/router/workspace-creation/utils/ai-workspace-names.ts#L193-L239),
+[suggestion.ts L28-L50](https://github.com/viko-nexus/organon/blob/42dc486117fb2e9ea0223c4d25b413a702799aeb/app/packages/host-service/src/trpc/router/prompt-suggestions/suggestion.ts#L28-L50)).
+Skip the review when the provider's quota reading says it is at its limit
+([usage.ts L165-L182](https://github.com/viko-nexus/organon/blob/42dc486117fb2e9ea0223c4d25b413a702799aeb/app/packages/host-service/src/trpc/router/usage/usage.ts#L165-L182)).
+
+**Store:** `~/.organon/memory/global.md` and `projects/<project-id>.md` (a chat's `scopeId` is its
+workspace; workspaces without a project get global memory only,
+[agentEnv.ts L15-L29](https://github.com/viko-nexus/organon/blob/42dc486117fb2e9ea0223c4d25b413a702799aeb/app/packages/host-service/src/chat-v3/agentEnv.ts#L15-L29)); `§`-separated
+entries, size caps, lock-reread-write; port of Hermes' `MemoryStore` and `threat_patterns` with the
+MIT notice in `app/LICENSE.md`.
+
+**Telling the owner:** an OS notification through the desktop bridge
+([show-desktop-notification.ts L9-L40](https://github.com/viko-nexus/organon/blob/42dc486117fb2e9ea0223c4d25b413a702799aeb/app/packages/host-service/src/trpc/router/notifications/show-desktop-notification.ts#L9-L40))
+for "memory added" and "approval needed", a Memory list in Settings to remove entries and approve or
+reject changes, and audit lines in `~/.organon/events.jsonl`.
+
+**Known limits:** a resumed Claude chat keeps the system prompt recorded when it began (the SDK's
+`snapshot` default), so new memory reaches it after compaction or in a new chat. The host cannot read
+the renderer's fallback order, so stage 1 reviews on the chat's own provider with its small model.
+Headless runs ignore a 9Router config's env. Whether `agy` reads `_meta` on `session/load`, and
+whether replayed history inflates the turn count, are unverified.
+
 ## Not verified
 
 - How each provider (Claude Code over ACP, Codex, Antigravity) can take extra memory at chat start
