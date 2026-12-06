@@ -141,6 +141,13 @@ log. No second installation was performed.
 Private evidence is kept under the local Organon data directory as `phase18-evidence` and
 `install-229`; no public evidence URL exists. Product feedback that Files and Terminal tabs are
 hard to distinguish was recorded as a separate proposal, not implemented in this verification task.
+
+- [x] Terminal tab label, 2026-12-04: [#234](https://github.com/viko-nexus/organon/pull/234), merged as
+  [99dc0d1d6](https://github.com/viko-nexus/organon/commit/99dc0d1d6d572fb79c66996138786438c8bbf527).
+  Terminal tabs read "Terminal" (or the user's rename); the shell or agent title moved to the tab
+  tooltip. Chat and other tabs keep their labels. 26 panes tests passed; one independent review found
+  no defects. Installed as 2.0.9: bundle hash equal to the signed candidate, valid signature, HTTP 200
+  from the local API and host. The installed tab bar has not been checked by eye yet.
 The separate reported missing-image path remains undiagnosed. The phase is not marked fully complete
 while the review and coverage limits above remain.
 
