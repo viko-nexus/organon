@@ -1815,3 +1815,23 @@ quota rings and of the chat picker's tabs, and where a chat moves at a limit; ea
 the chat as a short line. 9Router upstreams are picked by model name (the server's family aliases
 `codex`, `claude`, `glm`, `mimo`, checked 2026-12-04 with the owner's permission). Plan:
 [phase 16](../plan/phase-16-one-provider-list.md).
+
+## D-89 · 2026-12-06 · Self-learning memory runs on its own, as Hermes does
+
+The owner replaced item 1 of [D-86](#d-86--2026-12-03--self-learning-memory-stage-1-first-review-model-by-quota-two-memory-layers):
+no "Review this chat" button. The memory review runs on its own, the way Hermes Agent does it, and
+tells the owner when memory changed or needs a change:
+
+1. After every 10 user turns in a chat, a background review reads a digest of older turns plus the
+   last 24 messages and proposes memory changes.
+2. An addition that passes the safety gate (duplicates, size cap, prompt-injection, secrets and
+   invisible-Unicode scan) is saved at once, and the owner is told what was added and can remove it.
+3. A change or removal of an existing entry waits for the owner's approval.
+4. The review never edits `CLAUDE.md`, `AGENTS.md` or any file in a repository.
+
+Items 2 and 3 of D-86 (cheaper review model by quota; global and per-project memory) stay. The skill
+review (Hermes' second trigger) stays a later stage.
+
+Evidence: Hermes' trigger and safety rules as read in
+[phase 15](../plan/phase-15-self-learning-memory.md#what-hermes-does); owner's reply in chat,
+2026-12-06.

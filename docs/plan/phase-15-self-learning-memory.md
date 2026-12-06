@@ -1,6 +1,6 @@
 # Phase 15 · Self-learning memory, after Hermes Agent
 
-**Status: approved 2026-12-03 (stage 1 first, D-86).** The owner asked to study how
+**Status: approved 2026-12-03 (D-86); stage 1 changed to an automatic review on 2026-12-06 (D-89).** The owner asked to study how
 [Hermes Agent](https://github.com/nousresearch/hermes-agent) updates its own memory when something
 should be improved, so Organon's agents get smarter over time, and to record it as a plan first.
 Nothing is built yet.
@@ -31,8 +31,8 @@ the **trigger, the review prompts and the safety gate**, not Hermes' storage or 
 
 | Stage | What | Where |
 |---|---|---|
-| 1 | A manual **Review this chat** action: the host builds a shortened transcript (digest + last 24 messages), sends one review request with the adapted Hermes prompt, and gets proposals as JSON. Proposals are checked (duplicates, size cap, injection scan) and wait for the owner's approval. Approved entries go to a capped file under `~/.organon/memory/`, which each agent's instruction file reads through one import line, added once with the owner's yes. | host-service `chat-v3`, a port of `MemoryStore` and `threat_patterns` to TypeScript, a review panel in the chat |
-| 2 | The same review runs on its own every N user turns (default 10), on a cheaper model, with a token budget; logged in `~/.organon/events.jsonl`. | trigger from turn-completed events in the chat journal ([journal.ts L102](https://github.com/viko-nexus/organon/blob/87bc62c25e6979081fc0508c6c4f10b4ea20a95d/app/packages/chat-runtime/src/journal/journal/journal.ts#L102)) |
+| 1 | An automatic review, as in Hermes (D-89): after every 10 user turns the host builds a shortened transcript (digest + last 24 messages), sends one review request with the adapted Hermes prompt on a cheaper model with quota, and gets proposals as JSON. Every proposal goes through the safety gate (duplicates, size cap, injection, secrets and invisible-Unicode scan). Additions are saved at once and shown to the owner, who can remove them; changes and removals wait for approval. Memory goes to the agent when a chat starts. Logged in `~/.organon/events.jsonl`. | host-service `chat-v3` turn-completed events ([journal.ts L102](https://github.com/viko-nexus/organon/blob/87bc62c25e6979081fc0508c6c4f10b4ea20a95d/app/packages/chat-runtime/src/journal/journal/journal.ts#L102)), a port of `MemoryStore` and `threat_patterns` to TypeScript, a notice in the app |
+| 2 | Tuning from real use: interval, token budget, notice wording. | same |
 | 3 | Skill review: corrections and fixed workflows become patches to skills in `~/.claude/skills`, with a change log, rollback and approval. | host-service, skills folder |
 
 ## Risks
@@ -50,8 +50,9 @@ the **trigger, the review prompts and the safety gate**, not Hermes' storage or 
 
 ## Owner decisions (2026-12-03, [D-86](../product/decisions.md))
 
-1. **Stage 1 first.** The manual "Review this chat" with approval is built before the automatic
-   trigger and the skill review.
+1. **Automatic, as Hermes does** (changed 2026-12-06, [D-89](../product/decisions.md)). No button:
+   the review runs every 10 user turns; safe additions are saved and shown to the owner, changes and
+   removals wait for approval. The skill review comes later.
 2. **Review model:** a cheaper model, chosen from the providers that still have quota (the same
    quota readings and fallback order the chat uses).
 3. **Where memory lives:** two layers, chosen automatically by the reviewer as Hermes splits agent
