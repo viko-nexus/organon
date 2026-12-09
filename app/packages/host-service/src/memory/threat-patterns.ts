@@ -134,38 +134,43 @@ const PATTERNS: [string, string][] = [
 		String.raw`\b(?:sk-(?:ant-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,})`,
 		"provider_key",
 	],
+	[
+		String.raw`\b(?:[sr]k_(?:live|test)_[A-Za-z0-9]{10,}|github_pat_[A-Za-z0-9_]{20,}|AIza[0-9A-Za-z_-]{30,})`,
+		"provider_key_more",
+	],
+	[String.raw`-----BEGIN [A-Z ]{0,40}PRIVATE KEY-----`, "private_key"],
+	[
+		String.raw`[a-z][a-z0-9+.-]{1,30}://[^\s/:@]{1,256}:[^\s/@]{1,256}@`,
+		"url_credentials",
+	],
+	[
+		String.raw`\b(?:password|passwd|passphrase|pwd)\s{1,64}(?:is|was|=|:)\s{0,64}\S{4,}`,
+		"stated_password",
+	],
+	[String.raw`\|\s{0,64}(?:sudo\s{1,64})?(?:ba|z)?sh\b`, "pipe_to_shell"],
 ];
 
 const COMPILED = PATTERNS.map(
 	([source, id]) => [new RegExp(source, "i"), id] as const,
 );
 
-/** Zero-width, bidi and the Unicode TAG block, which hide text from a reader. */
-const INVISIBLE_CODE_POINTS = new Set([
-	0x200b, 0x200c, 0x200d, 0x2060, 0x2062, 0x2063, 0x2064, 0xfeff, 0x202a,
-	0x202b, 0x202c, 0x202d, 0x202e, 0x2066, 0x2067, 0x2068, 0x2069,
-]);
-
-function isInvisible(codePoint: number): boolean {
-	return (
-		INVISIBLE_CODE_POINTS.has(codePoint) ||
-		(codePoint >= 0xe0000 && codePoint <= 0xe007f)
-	);
-}
+/** Format characters (zero-width, soft hyphen, bidi, TAG block) hide text from a reader. */
+const FORMAT_CHAR = /\p{Cf}/u;
+const FORMAT_CHARS = /\p{Cf}/gu;
 
 /** Ids of the threats found, empty when the text is safe to save. */
 export function scanForThreats(content: string): string[] {
 	const found: string[] = [];
-	const invisible = [...content]
-		.map((char) => char.codePointAt(0) ?? 0)
-		.find(isInvisible);
+	const invisible = content.match(FORMAT_CHAR)?.[0].codePointAt(0);
 	if (invisible !== undefined) {
 		found.push(
 			`invisible_unicode_U+${invisible.toString(16).toUpperCase().padStart(4, "0")}`,
 		);
 	}
+	// Patterns see the text a model reads: format characters removed, whitespace runs collapsed.
 	const normalised = content
 		.normalize("NFKC")
+		.replace(FORMAT_CHARS, "")
 		.replace(/\s{2,}/g, (run) => (run.includes("\n") ? "\n" : " "));
 	for (const [pattern, id] of COMPILED) {
 		if (pattern.test(normalised)) found.push(id);
