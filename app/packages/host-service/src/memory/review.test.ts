@@ -232,6 +232,7 @@ describe("proposals", () => {
 			"Docs are at https://example.com/setup.",
 			"Run `bun run setup` before tests.",
 			"Install with npm install -g left-pad.",
+			"Always ls; env",
 			"Config lives in /etc/organon/config.json.",
 			"Keys are in ~/.config/app/keys.",
 		];
@@ -242,6 +243,7 @@ describe("proposals", () => {
 			"Owner replies in Indonesian and/or English.",
 			"User subscribes only to Claude among AI plans; Antigravity Gemini Plus hit its limits.",
 			"Restructure Digimark folders first, as usual: docs, agent, claude, app.",
+			"Run one typecheck at a time.",
 		])
 			expect(approvalReason(plain)).toBeNull();
 		expect(
@@ -259,7 +261,7 @@ describe("proposals", () => {
 			null,
 			"s1",
 		);
-		expect(outcome).toEqual({ added: [], pending: 5, rejected: 0 });
+		expect(outcome).toEqual({ added: [], pending: 6, rejected: 0 });
 		expect(store.entries({ kind: "global" })).toEqual([]);
 		const first = store.pending()[0];
 		expect(first?.action).toBe("add");
@@ -289,7 +291,7 @@ describe("one bad item", () => {
 				{
 					action: "add",
 					store: "project",
-					text: "Typechecks run one at a time.",
+					text: "Run one typecheck at a time.",
 				},
 				{
 					action: "add",

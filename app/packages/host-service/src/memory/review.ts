@@ -232,7 +232,7 @@ const MAX_PROPOSALS = 10;
 const STANDING =
 	/\b(?:always|never|usually|as usual|prefers?|from now on|by default|every time|each time|whenever)\b/i;
 const TASK_START =
-	/^(?:please\s+)?(?:create|make|add|build|fix|restructure|rename|move|delete|remove|update|write|set up|install|deploy|run|change|implement|refactor|migrate|merge|push|send)\b/i;
+	/^(?:please\s+)?(?:create|make|add|build|fix|restructure|rename|move|delete|remove|update|write|set up|install|deploy|change|implement|refactor|migrate|merge|push|send)\b/i;
 
 /**
  * Why an addition waits for the owner, or null when it can be saved at once:
@@ -246,7 +246,7 @@ export function approvalReason(text: string): string | null {
 		/(?:^|\s|`)(?:~|\/[A-Za-z0-9._-]+)\/[A-Za-z0-9._/-]/.test(text) ||
 		/\b[A-Za-z]:\\/.test(text) ||
 		/`[^`]+`/.test(text) ||
-		/\$\(|&&|\|\||(?:^|\s)\|\s*\w/.test(text) ||
+		/\$\(|&&|\|\||;\s*[a-z0-9_./~$-]|(?:^|\s)\|\s*\w/.test(text) ||
 		/\b(?:sudo|curl|wget|bash|sh|zsh|rm|chmod|chown|npm|npx|bun|bunx|pip|brew|git|ssh|scp|eval|exec)\s+-{0,2}\w/i.test(
 			text,
 		)
