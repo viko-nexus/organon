@@ -21,6 +21,18 @@ export function isCountedUserTurn(envelope: DurableEnvelope): boolean {
 	return !item.queued && !item.discarded && !item.from && !item.parentItemId;
 }
 
+/**
+ * A prompt sent in this app now. A resumed chat's history is appended again
+ * on load without a `clientId`, and must not start a review.
+ */
+function isNewPrompt(envelope: DurableEnvelope): boolean {
+	const { event } = envelope;
+	return (
+		event.type === "item" &&
+		Boolean((event.item as { clientId?: string }).clientId)
+	);
+}
+
 /** Each review is a CLI process; more at once would weigh on a laptop. */
 const MAX_RUNNING_REVIEWS = 1;
 
@@ -40,7 +52,11 @@ export function createTurnCounter(
 	const counts = new Map<string, { turns: number; recentIds: string[] }>();
 	return {
 		note(envelope: DurableEnvelope): void {
-			if (!isCountedUserTurn(envelope) || envelope.event.type !== "item")
+			if (
+				!isCountedUserTurn(envelope) ||
+				!isNewPrompt(envelope) ||
+				envelope.event.type !== "item"
+			)
 				return;
 			const { sessionId } = envelope;
 			const state = counts.get(sessionId) ?? { turns: 0, recentIds: [] };
@@ -233,6 +249,45 @@ const STANDING =
 	/\b(?:always|never|usually|as usual|prefers?|from now on|by default|every time|each time|whenever)\b/i;
 const TASK_START =
 	/^(?:please\s+)?(?:create|make|add|build|fix|restructure|rename|move|delete|remove|update|write|set up|install|deploy|change|implement|refactor|migrate|merge|push|send)\b/i;
+
+const COMMON_WORDS = new Set([
+	"the",
+	"and",
+	"for",
+	"with",
+	"not",
+	"are",
+	"has",
+	"its",
+	"this",
+	"that",
+	"from",
+	"into",
+	"user",
+	"owner",
+	"uses",
+	"use",
+]);
+
+function words(text: string): Set<string> {
+	return new Set(
+		(text.toLowerCase().match(/[a-z0-9][a-z0-9.+-]*/g) ?? [])
+			.map((word) => word.replace(/[.+-]+$/, ""))
+			.filter((word) => word.length > 2 && !COMMON_WORDS.has(word)),
+	);
+}
+
+/** The saved entry an addition mostly repeats: three or more shared words, half or more of the shorter one's. */
+export function nearDuplicate(text: string, entries: string[]): string | null {
+	const mine = words(text);
+	for (const entry of entries) {
+		const theirs = words(entry);
+		const shared = [...mine].filter((word) => theirs.has(word)).length;
+		const smaller = Math.min(mine.size, theirs.size);
+		if (shared >= 3 && shared / smaller >= 0.5) return entry;
+	}
+	return null;
+}
 
 /**
  * Why an addition waits for the owner, or null when it can be saved at once:
