@@ -30,6 +30,7 @@ export type PendingChange = {
 	id: string;
 	scope: MemoryScope;
 	action: "replace" | "remove";
+	/** The whole entry the change applies to, as it was when proposed. */
 	oldText: string;
 	newText?: string;
 	reason?: string;
@@ -161,18 +162,14 @@ export function createMemoryStore(dir: string = memoryDir()) {
 			if (reason) return { ok: false, error: reason };
 		}
 		return mutate(scope, (entries, limit) => {
-			const matches = entries.filter((entry) => entry.includes(oldText));
-			if (matches.length !== 1) {
+			if (!entries.includes(oldText)) {
 				return {
 					ok: false,
-					error:
-						matches.length === 0
-							? "no matching entry"
-							: "more than one matching entry",
+					error: "the entry changed or was removed since this was proposed",
 				};
 			}
 			const next = entries.flatMap((entry) =>
-				entry === matches[0]
+				entry === oldText
 					? newText === undefined
 						? []
 						: [newText.trim()]
@@ -221,18 +218,24 @@ export function createMemoryStore(dir: string = memoryDir()) {
 				const reason = rejectReason(change.newText);
 				if (reason) return { ok: false, error: reason };
 			}
-			if (
-				!this.entries(change.scope).some((entry) =>
-					entry.includes(change.oldText),
-				)
-			) {
-				return { ok: false, error: "no matching entry" };
+			const matches = this.entries(change.scope).filter((entry) =>
+				entry.includes(change.oldText),
+			);
+			if (matches.length !== 1) {
+				return {
+					ok: false,
+					error:
+						matches.length === 0
+							? "no matching entry"
+							: "more than one matching entry",
+				};
 			}
+			const entry = matches[0] as string;
 			const pending = readPending();
 			if (
 				pending.some(
 					(item) =>
-						item.oldText === change.oldText &&
+						item.oldText === entry &&
 						item.action === change.action &&
 						JSON.stringify(item.scope) === JSON.stringify(change.scope),
 				)
@@ -241,7 +244,7 @@ export function createMemoryStore(dir: string = memoryDir()) {
 			}
 			writePending([
 				...pending,
-				{ ...change, id: randomUUID(), createdAt: Date.now() },
+				{ ...change, oldText: entry, id: randomUUID(), createdAt: Date.now() },
 			]);
 			return { ok: true, message: "pending" };
 		},

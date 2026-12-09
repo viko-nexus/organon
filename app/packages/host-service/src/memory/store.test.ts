@@ -111,6 +111,29 @@ describe("memory store", () => {
 		expect(store.pending()).toEqual([]);
 	});
 
+	it("applies an approval only to the exact entry it was proposed for", () => {
+		const { dir, store } = setup();
+		store.add(global, "Owner uses zsh.");
+		store.add(global, "Owner uses vim.");
+		expect(
+			store.propose({ scope: global, action: "remove", oldText: "Owner uses" }),
+		).toEqual({ ok: false, error: "more than one matching entry" });
+		expect(
+			store.propose({ scope: global, action: "remove", oldText: "zsh" }).ok,
+		).toBe(true);
+		expect(store.pending()[0]?.oldText).toBe("Owner uses zsh.");
+		writeFileSync(
+			join(dir, "global.md"),
+			["Owner uses zsh and fish.", "Owner uses vim."].join(ENTRY_DELIMITER),
+		);
+		const result = store.approve(store.pending()[0]?.id ?? "");
+		expect(result.ok).toBe(false);
+		expect(store.entries(global)).toEqual([
+			"Owner uses zsh and fish.",
+			"Owner uses vim.",
+		]);
+	});
+
 	it("rejects a project id that could leave the memory folder", () => {
 		const { store } = setup();
 		expect(() =>
