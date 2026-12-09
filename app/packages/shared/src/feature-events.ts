@@ -14,6 +14,7 @@ export const FEATURE_EVENT_NAMES = [
 	"window_ipc_dead",
 	"window_ipc_dead_action",
 	"memory_reviewed",
+	"memory_review_skipped",
 ] as const;
 
 export type FeatureEventName = (typeof FEATURE_EVENT_NAMES)[number];

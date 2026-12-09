@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { MAX_BACKFILL_DAYS } from "@organon/trpc/leaderboard-periods";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import type { HostDb } from "../../../db";
 import { projects, workspaces } from "../../../db/schema";
 import { WorkerPoolUnavailableError } from "../../../workers/host-worker-pool";
 import {
@@ -126,6 +127,29 @@ function usageOffLoop<TInput, TTaskInput, TResult>(
 			throw error;
 		}
 	};
+}
+
+/**
+ * Whether the account a headless run of this provider uses has a quota window
+ * at 100%. Reads the cached quota; false when the provider has no reading.
+ */
+export async function defaultAccountAtLimit(
+	db: HostDb,
+	presetId: string,
+): Promise<boolean> {
+	const defaults = getDefaultAccountSelections(db);
+	const selection =
+		presetId === "claude"
+			? defaults.claudeConfigDir
+			: presetId === "codex"
+				? defaults.codexHome
+				: undefined;
+	const account = (await getQuota(false)).find(
+		(candidate) =>
+			candidate.agent === presetId &&
+			(selection === undefined || candidate.selection === selection),
+	);
+	return account?.windows.some((window) => window.usedPercent >= 100) ?? false;
 }
 
 export const leaderboardPayloadInput = z.object({
