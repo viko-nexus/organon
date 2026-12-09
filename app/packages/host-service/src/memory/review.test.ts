@@ -8,6 +8,7 @@ import {
 	approvalReason,
 	buildTranscript,
 	createTurnCounter,
+	nearDuplicate,
 	parseProposals,
 	transcriptLines,
 } from "./review";
@@ -32,6 +33,7 @@ function user(
 			item: {
 				id,
 				kind: "user_message",
+				clientId: `c-${id}`,
 				startedAtMs: 0,
 				content: [{ type: "text", text }],
 				...extra,
@@ -100,6 +102,73 @@ describe("turn counter", () => {
 		await Promise.resolve();
 		counter.note(user("b", "b2"));
 		expect(reviewed).toEqual(["a", "b"]);
+	});
+});
+
+describe("resumed chat", () => {
+	it("does not count history a resumed chat replays on load", () => {
+		const reviewed: string[] = [];
+		const counter = createTurnCounter(async (sessionId) => {
+			reviewed.push(sessionId);
+		}, 2);
+		counter.note(user("r", "user_message:t1:a", { clientId: undefined }));
+		counter.note(user("r", "user_message:t2:b", { clientId: undefined }));
+		counter.note(user("r", "user_message:t3:c", { clientId: undefined }));
+		expect(reviewed).toEqual([]);
+		counter.note(user("r", "n1"));
+		counter.note(user("r", "n2"));
+		expect(reviewed).toEqual(["r"]);
+	});
+});
+
+describe("near duplicates", () => {
+	it("finds a saved entry an addition mostly repeats, and leaves different facts alone", () => {
+		const saved = [
+			"User subscribes only to Claude among AI plans; Antigravity Gemini Plus hit its limits.",
+			"Restructure Digimark folders first, as usual: docs, agent, claude, app, env.",
+		];
+		expect(
+			nearDuplicate(
+				"User subscribes only to Claude, not GPT or Gemini; Antigravity hit limits on the Gemini Plus plan.",
+				saved,
+			),
+		).toBe(saved[0] ?? "");
+		expect(
+			nearDuplicate(
+				"Create a new 9Router combo for Digimark routed to a Claude provider.",
+				saved,
+			),
+		).toBeNull();
+		expect(
+			nearDuplicate("Owner uses zsh.", ["Owner replies in Indonesian."]),
+		).toBeNull();
+	});
+
+	it("holds an addition close to a saved entry for approval instead of saving it", () => {
+		const dir = mkdtempSync(join(tmpdir(), "memory-"));
+		try {
+			const store = createMemoryStore(dir);
+			store.add(
+				{ kind: "global" },
+				"Owner replies in Indonesian, short and plain.",
+			);
+			const outcome = applyProposals(
+				store,
+				[
+					{
+						action: "add",
+						store: "project",
+						text: "Owner replies short and plain in Indonesian.",
+					},
+				],
+				"p1",
+				"s1",
+			);
+			expect(outcome).toEqual({ added: [], pending: 1, rejected: 0 });
+			expect(store.pending()[0]?.reason).toStartWith("Close to a saved entry");
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 });
 

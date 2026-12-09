@@ -111,8 +111,10 @@ reject changes, and audit lines in `~/.organon/events.jsonl`.
 **Known limits:** a resumed Claude chat keeps the system prompt recorded when it began (the SDK's
 `snapshot` default), so new memory reaches it after compaction or in a new chat. The host cannot read
 the renderer's fallback order, so stage 1 reviews on the chat's own provider with its small model.
-Headless runs ignore a 9Router config's env. Whether `agy` reads `_meta` on `session/load`, and
-whether replayed history inflates the turn count, are unverified.
+Headless runs ignore a 9Router config's env. Whether `agy` reads `_meta` on `session/load` is
+unverified. Replayed history did inflate the turn count: after the 2026-12-09 restart, a resumed
+Digimark chat appended its 29 old prompts again within two seconds (`chat.db`, 20:08:14 to 20:08:16)
+and a review ran with no new message; fixed in stage 1 tasks below.
 
 ## Stage 1 tasks
 
@@ -152,6 +154,11 @@ whether replayed history inflates the turn count, are unverified.
   capitalised word no longer holds prose; a semicolon before a lowercase word, path or variable still
   holds it as a command. An addition that starts with a task verb and has no standing-rule word waits
   for approval as "Reads like a one-time task, not a standing fact".
+- [x] Replayed history and near duplicates: a resumed chat's history is appended again on load
+  without a `clientId` (live prompts always carry one: 361 of 361 in `chat.db` since 2026-12-08), so
+  only prompts with a `clientId` count toward a review. An addition that shares half or more of the
+  shorter text's words with a saved entry waits for approval as "Close to a saved entry: …"; the
+  first reviews had saved three restated facts this way. PR link added on merge.
 - [ ] E2E on the installed app: a pending change approved, memory seen by a new Claude, Codex and
   Antigravity chat. First real review seen 2026-12-09 20:08 (`memory_reviewed` in
   `~/.organon/events.jsonl`: 2 added to a project, 2 held for approval).

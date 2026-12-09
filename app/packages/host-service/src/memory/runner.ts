@@ -14,6 +14,7 @@ import {
 	buildReviewPrompt,
 	buildTranscript,
 	createTurnCounter,
+	nearDuplicate,
 	type Proposal,
 	parseProposals,
 	transcriptLines,
@@ -92,8 +93,19 @@ export function applyProposals(
 			proposal.store === "project" && projectId
 				? { kind: "project", projectId }
 				: { kind: "global" };
+		const similar =
+			proposal.action === "add"
+				? nearDuplicate(proposal.text, [
+						...store.entries({ kind: "global" }),
+						...(projectId ? store.entries({ kind: "project", projectId }) : []),
+					])
+				: null;
 		const heldFor =
-			proposal.action === "add" ? approvalReason(proposal.text) : null;
+			proposal.action === "add"
+				? similar
+					? `Close to a saved entry: ${similar.slice(0, 200)}`
+					: approvalReason(proposal.text)
+				: null;
 		const savesNow = proposal.action === "add" && heldFor === null;
 		const result = writeQuietly(() =>
 			proposal.action === "add"
