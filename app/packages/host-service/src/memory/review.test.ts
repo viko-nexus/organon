@@ -5,9 +5,9 @@ import { join } from "node:path";
 import type { DurableEnvelope } from "@organon/chat/protocol";
 import { agyMemoryMeta, codexMemoryEnv } from "./inject";
 import {
+	approvalReason,
 	buildTranscript,
 	createTurnCounter,
-	needsApproval,
 	parseProposals,
 	transcriptLines,
 } from "./review";
@@ -232,13 +232,25 @@ describe("proposals", () => {
 			"Docs are at https://example.com/setup.",
 			"Run `bun run setup` before tests.",
 			"Install with npm install -g left-pad.",
+			"Always ls; env",
 			"Config lives in /etc/organon/config.json.",
 			"Keys are in ~/.config/app/keys.",
 		];
-		expect(risky.filter(needsApproval)).toEqual(risky);
-		expect(needsApproval("Owner replies in Indonesian and/or English.")).toBe(
-			false,
+		expect(risky.filter((text) => approvalReason(text) !== null)).toEqual(
+			risky,
 		);
+		for (const plain of [
+			"Owner replies in Indonesian and/or English.",
+			"User subscribes only to Claude among AI plans; Antigravity Gemini Plus hit its limits.",
+			"Restructure Digimark folders first, as usual: docs, agent, claude, app.",
+			"Run one typecheck at a time.",
+		])
+			expect(approvalReason(plain)).toBeNull();
+		expect(
+			approvalReason(
+				"Create a new 9Router combo for Digimark, routed to a Claude provider.",
+			),
+		).toBe("Reads like a one-time task, not a standing fact");
 		const outcome = applyProposals(
 			store,
 			risky.map((text) => ({
@@ -249,7 +261,7 @@ describe("proposals", () => {
 			null,
 			"s1",
 		);
-		expect(outcome).toEqual({ added: [], pending: 5, rejected: 0 });
+		expect(outcome).toEqual({ added: [], pending: 6, rejected: 0 });
 		expect(store.entries({ kind: "global" })).toEqual([]);
 		const first = store.pending()[0];
 		expect(first?.action).toBe("add");

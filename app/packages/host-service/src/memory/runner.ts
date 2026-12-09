@@ -10,10 +10,10 @@ import { suggestionSafeArgs } from "../trpc/router/prompt-suggestions/suggestion
 import { resolveNonInteractiveCommand } from "../trpc/router/workspace-creation/utils/ai-workspace-names";
 import { runHeadlessAgent } from "../trpc/router/workspace-creation/utils/headless-agent";
 import {
+	approvalReason,
 	buildReviewPrompt,
 	buildTranscript,
 	createTurnCounter,
-	needsApproval,
 	type Proposal,
 	parseProposals,
 	transcriptLines,
@@ -92,7 +92,9 @@ export function applyProposals(
 			proposal.store === "project" && projectId
 				? { kind: "project", projectId }
 				: { kind: "global" };
-		const savesNow = proposal.action === "add" && !needsApproval(proposal.text);
+		const heldFor =
+			proposal.action === "add" ? approvalReason(proposal.text) : null;
+		const savesNow = proposal.action === "add" && heldFor === null;
 		const result = writeQuietly(() =>
 			proposal.action === "add"
 				? savesNow
@@ -102,7 +104,7 @@ export function applyProposals(
 							action: "add",
 							oldText: "",
 							newText: proposal.text,
-							reason: "Holds a link, a command or a path",
+							reason: heldFor ?? undefined,
 							sessionId,
 						})
 				: store.propose({
