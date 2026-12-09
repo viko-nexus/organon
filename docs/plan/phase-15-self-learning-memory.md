@@ -162,6 +162,8 @@ and a review ran with no new message; fixed in stage 1 tasks below.
   out and a hold needs three shared words. [#246](https://github.com/viko-nexus/organon/pull/246)
   merged as [`88641d6e`](https://github.com/viko-nexus/organon/commit/88641d6ed) and installed
   2026-12-09 20:50 (asar `4f881814…` matches the candidate; signature, local API and host PASS).
+- [x] Desktop `tsc` on main after the Memory page changes: clean, exit 0, at
+  [`21ea7d8e`](https://github.com/viko-nexus/organon/commit/21ea7d8e8) on 2026-12-10 (peak 3.2 GB).
 - [ ] E2E on the installed app: a pending change approved, memory seen by a new Claude, Codex and
   Antigravity chat. First real review seen 2026-12-09 20:08 (`memory_reviewed` in
   `~/.organon/events.jsonl`: 2 added to a project, 2 held for approval).
