@@ -1662,6 +1662,9 @@ msgstr "Após um atraso (3s)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Após cada resposta, um modelo pequeno sugere sua próxima mensagem. Pressione Tab para usá-la."
 
+msgid "After every 10 messages you send in a chat, Organon asks that chat's agent, on its small model, what is worth remembering. New facts are saved at once and given to agents when a chat starts. Changes and removals of saved facts wait here for your approval."
+msgstr "A cada 10 mensagens que você envia em um chat, o Organon pergunta ao agente desse chat, com seu modelo pequeno, o que vale a pena lembrar. Fatos novos são salvos na hora e passados aos agentes quando um chat começa. Alterações e remoções de fatos salvos aguardam aqui a sua aprovação."
+
 msgid "After that, the next message re-reads {tokens} tokens at full price."
 msgstr "Depois disso, a próxima mensagem relê {tokens} tokens pelo preço cheio."
 
@@ -2060,6 +2063,9 @@ msgstr "Vale para URLs em terminais, mensagens de chat e navegadores de tarefas.
 
 msgid "Apply"
 msgstr "Aplicar"
+
+msgid "Approve"
+msgstr "Aprovar"
 
 msgid "Approve edits"
 msgstr "Aprovar edições"
@@ -2744,6 +2750,9 @@ msgstr "Erro de certificado"
 
 msgid "Chain of Thought"
 msgstr "Cadeia de raciocínio"
+
+msgid "Change"
+msgstr "Alteração"
 
 msgid "Change assignee"
 msgstr "Alterar responsável"
@@ -4095,6 +4104,9 @@ msgstr "Não foi possível ramificar para um novo worktree"
 
 msgid "Couldn't branch the conversation"
 msgstr "Não foi possível ramificar a conversa"
+
+msgid "Couldn't change the memory"
+msgstr "Não foi possível alterar a memória"
 
 msgid "Couldn't change the routine"
 msgstr "Não foi possível alterar a rotina"
@@ -6648,6 +6660,9 @@ msgstr "Dê um nome descritivo à chave para lembrar onde ela é usada."
 
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "Dê à sua organização plugins próprios a partir de um repositório do GitHub. Você escolhe quem recebe cada um."
+
+msgid "Global"
+msgstr "Global"
 
 msgid "Globe"
 msgstr "Globo"
@@ -9472,6 +9487,9 @@ msgstr "Nada aqui."
 msgid "Nothing needs a retry"
 msgstr "Nada precisa de nova tentativa"
 
+msgid "Nothing saved yet."
+msgstr "Nada salvo ainda."
+
 msgid "Nothing to open yet. Send a message first."
 msgstr "Ainda não há nada para abrir. Envie uma mensagem primeiro."
 
@@ -11283,6 +11301,9 @@ msgstr "Registra hooks de ciclo de vida na configuração global deste agente pa
 
 msgid "Reinstall {name}"
 msgstr "Reinstalar {name}"
+
+msgid "Reject"
+msgstr "Rejeitar"
 
 msgid "rejoined {channel} by invitation from {inviter}, along with {others}."
 msgstr "voltou a entrar em {channel} a convite de {inviter}, junto com {others}."
@@ -15562,6 +15583,9 @@ msgstr "Aguardando o login…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "Aguardando a primeira mensagem do subagente…"
+
+msgid "Waiting for your approval"
+msgstr "Aguardando sua aprovação"
 
 msgid "Waiting on background work"
 msgstr "Aguardando trabalho em segundo plano"

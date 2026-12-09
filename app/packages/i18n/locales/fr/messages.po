@@ -1662,6 +1662,9 @@ msgstr "Après un délai (3s)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Après chaque réponse, un petit modèle suggère votre prochain message. Appuyez sur Tab pour l'utiliser."
 
+msgid "After every 10 messages you send in a chat, Organon asks that chat's agent, on its small model, what is worth remembering. New facts are saved at once and given to agents when a chat starts. Changes and removals of saved facts wait here for your approval."
+msgstr "Tous les 10 messages que vous envoyez dans une discussion, Organon demande à l'agent de cette discussion, avec son petit modèle, ce qui mérite d'être retenu. Les nouveaux faits sont enregistrés aussitôt et donnés aux agents au début d'une discussion. Les modifications et suppressions de faits enregistrés attendent ici votre approbation."
+
 msgid "After that, the next message re-reads {tokens} tokens at full price."
 msgstr "Ensuite, le prochain message relira {tokens} jetons au plein tarif."
 
@@ -2060,6 +2063,9 @@ msgstr "S'applique aux URL dans les terminaux, les messages du chat et les navig
 
 msgid "Apply"
 msgstr "Appliquer"
+
+msgid "Approve"
+msgstr "Approuver"
 
 msgid "Approve edits"
 msgstr "Approuver les modifications"
@@ -2744,6 +2750,9 @@ msgstr "Erreur de certificat"
 
 msgid "Chain of Thought"
 msgstr "Chaîne de raisonnement"
+
+msgid "Change"
+msgstr "Modifier"
 
 msgid "Change assignee"
 msgstr "Changer l'assigné"
@@ -4095,6 +4104,9 @@ msgstr "Impossible de dupliquer dans un nouveau worktree"
 
 msgid "Couldn't branch the conversation"
 msgstr "Impossible de dupliquer la conversation"
+
+msgid "Couldn't change the memory"
+msgstr "Impossible de modifier la mémoire"
 
 msgid "Couldn't change the routine"
 msgstr "Impossible de modifier la routine"
@@ -6648,6 +6660,9 @@ msgstr "Donnez à votre clé un nom explicite pour vous rappeler où elle est ut
 
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "Donnez à votre organisation ses propres plugins depuis un dépôt GitHub. Vous choisissez qui reçoit chacun."
+
+msgid "Global"
+msgstr "Global"
 
 msgid "Globe"
 msgstr "Globe"
@@ -9472,6 +9487,9 @@ msgstr "Rien ici."
 msgid "Nothing needs a retry"
 msgstr "Rien à relancer"
 
+msgid "Nothing saved yet."
+msgstr "Rien d'enregistré pour l'instant."
+
 msgid "Nothing to open yet. Send a message first."
 msgstr "Rien à ouvrir pour l’instant. Envoyez d’abord un message."
 
@@ -11283,6 +11301,9 @@ msgstr "Enregistre des hooks de cycle de vie dans la configuration globale de ce
 
 msgid "Reinstall {name}"
 msgstr "Réinstaller {name}"
+
+msgid "Reject"
+msgstr "Refuser"
 
 msgid "rejoined {channel} by invitation from {inviter}, along with {others}."
 msgstr "a de nouveau rejoint {channel} sur invitation de {inviter}, avec {others}."
@@ -15562,6 +15583,9 @@ msgstr "En attente de la connexion…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "En attente du premier message du sous-agent…"
+
+msgid "Waiting for your approval"
+msgstr "En attente de votre approbation"
 
 msgid "Waiting on background work"
 msgstr "En attente du travail en arrière-plan"

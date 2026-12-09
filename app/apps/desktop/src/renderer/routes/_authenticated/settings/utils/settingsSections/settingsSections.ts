@@ -19,6 +19,7 @@ import {
 	HiOutlineFolder,
 	HiOutlineGlobeAlt,
 	HiOutlineKey,
+	HiOutlineLightBulb,
 	HiOutlineLockClosed,
 	HiOutlinePaintBrush,
 	HiOutlinePuzzlePiece,
@@ -42,6 +43,7 @@ export type SettingsRoute =
 	| "/settings/ringtones"
 	| "/settings/messages"
 	| "/settings/mail"
+	| "/settings/memory"
 	| "/settings/servers"
 	| "/settings/usage"
 	| "/settings/providers"
@@ -138,6 +140,15 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				}),
 				icon: HiOutlineEnvelope,
 				keywords: ["email", "gmail", "yahoo", "imap", "smtp"],
+			},
+			{
+				id: "/settings/memory",
+				section: "memory",
+				label: msg({
+					message: "Memory",
+				}),
+				icon: HiOutlineLightBulb,
+				keywords: ["memory", "remember", "learning", "hermes", "approve"],
 			},
 			{
 				id: "/settings/servers",
