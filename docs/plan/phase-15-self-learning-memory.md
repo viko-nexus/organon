@@ -66,6 +66,9 @@ the **trigger, the review prompts and the safety gate**, not Hermes' storage or 
 
 ## Stage 1 design (2026-12-06)
 
+Owner approved the review model (the chat's own provider, small model) and the Settings Memory page
+on 2026-12-09 ([D-90](../product/decisions.md)).
+
 Code read at `42dc4861`; nothing was run. Below, `R` = `https://github.com/viko-nexus/organon/blob/42dc486117fb2e9ea0223c4d25b413a702799aeb/app`.
 
 **How memory reaches each agent at chat start (no repository file is edited):**

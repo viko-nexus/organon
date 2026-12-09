@@ -1835,3 +1835,16 @@ review (Hermes' second trigger) stays a later stage.
 Evidence: Hermes' trigger and safety rules as read in
 [phase 15](../plan/phase-15-self-learning-memory.md#what-hermes-does); owner's reply in chat,
 2026-12-06.
+
+## D-90 · 2026-12-09 · Memory review model and approval page
+
+The owner answered the two open questions of the
+[phase 15 stage 1 design](../plan/phase-15-self-learning-memory.md#stage-1-design-2026-12-06):
+
+1. The memory review runs on the chat's own provider with that provider's small model, the one
+   prompt suggestions already use. It is skipped when the provider's quota reading says it is at its
+   limit. Choosing a provider from the fallback order stays a later step, because the host cannot read
+   the renderer's order.
+2. Memory entries are listed, removed, approved and rejected on a Memory page in Settings.
+
+Evidence: owner's reply in chat, 2026-12-09.
