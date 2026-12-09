@@ -2,7 +2,13 @@ import { afterEach, describe, expect, it } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createMemoryStore, ENTRY_DELIMITER, GLOBAL_CHAR_LIMIT } from "./store";
+import { buildReviewPrompt } from "./review";
+import {
+	createMemoryStore,
+	DISMISSED_CAP,
+	ENTRY_DELIMITER,
+	GLOBAL_CHAR_LIMIT,
+} from "./store";
 import { scanForThreats } from "./threat-patterns";
 
 const dirs: string[] = [];
@@ -163,6 +169,43 @@ describe("memory store", () => {
 			"Owner uses zsh and fish.",
 			"Owner uses vim.",
 		]);
+	});
+
+	it("does not bring back what the owner removed or rejected, and caps that list", () => {
+		const { store } = setup();
+		store.add(global, "Owner uses zsh.");
+		store.add(global, "Owner uses vim.");
+		expect(store.remove(global, "Owner uses zsh.").ok).toBe(true);
+		expect(store.add(global, "Owner uses zsh.")).toEqual({
+			ok: false,
+			error: "dismissed",
+		});
+		expect(
+			store.propose({
+				scope: global,
+				action: "add",
+				oldText: "",
+				newText: "Owner uses zsh.",
+			}).ok,
+		).toBe(false);
+		store.propose({ scope: global, action: "remove", oldText: "vim" });
+		expect(store.reject(store.pending()[0]?.id ?? "").ok).toBe(true);
+		expect(
+			store.propose({ scope: global, action: "remove", oldText: "vim" }),
+		).toEqual({ ok: false, error: "dismissed" });
+		expect(
+			buildReviewPrompt({
+				transcript: "",
+				globalEntries: [],
+				projectEntries: null,
+				dismissed: store.dismissed(),
+			}),
+		).toContain("Do not propose adding them");
+		for (let index = 0; index < DISMISSED_CAP + 5; index += 1) {
+			store.add(global, `Fact ${index}.`);
+			store.remove(global, `Fact ${index}.`);
+		}
+		expect(store.dismissed()).toHaveLength(DISMISSED_CAP);
 	});
 
 	it("rejects a project id that could leave the memory folder", () => {

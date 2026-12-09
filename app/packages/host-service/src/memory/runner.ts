@@ -144,6 +144,7 @@ export function createMemoryReviewer(options: {
 				projectEntries: projectId
 					? store.entries({ kind: "project", projectId })
 					: null,
+				dismissed: store.dismissed(),
 			}),
 			{ label: "memoryReview", timeoutMs: REVIEW_TIMEOUT_MS },
 		);

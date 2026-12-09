@@ -118,7 +118,15 @@ export function buildReviewPrompt(input: {
 	transcript: string;
 	globalEntries: string[];
 	projectEntries: string[] | null;
+	/** Texts the owner removed or rejected. */
+	dismissed?: { action: "add" | "remove"; text: string }[];
 }): string {
+	const dismissedAdds = (input.dismissed ?? [])
+		.filter((item) => item.action === "add")
+		.map((item) => item.text);
+	const dismissedRemovals = (input.dismissed ?? [])
+		.filter((item) => item.action === "remove")
+		.map((item) => item.text);
 	const list = (entries: string[]) =>
 		entries.length > 0
 			? entries.map((entry) => `- ${entry}`).join("\n")
@@ -139,6 +147,20 @@ export function buildReviewPrompt(input: {
 		list(input.globalEntries),
 		...(input.projectEntries
 			? ["", "Current project memory:", list(input.projectEntries)]
+			: []),
+		...(dismissedAdds.length > 0
+			? [
+					"",
+					"The user turned these down. Do not propose adding them, or anything with the same meaning:",
+					list(dismissedAdds),
+				]
+			: []),
+		...(dismissedRemovals.length > 0
+			? [
+					"",
+					"The user kept these entries. Do not propose removing them:",
+					list(dismissedRemovals),
+				]
 			: []),
 		"",
 		"<chat>",

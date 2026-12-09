@@ -21,6 +21,11 @@ export const ENTRY_DELIMITER = "\n§\n";
 export const GLOBAL_CHAR_LIMIT = 1_375;
 export const PROJECT_CHAR_LIMIT = 2_200;
 const LOCK_STALE_MS = 10_000;
+/** How many texts the owner removed or rejected are kept, newest first. */
+export const DISMISSED_CAP = 200;
+
+/** A text the owner turned down: not to be added again, or an entry not to be removed again. */
+export type Dismissed = { action: "add" | "remove"; text: string };
 
 export type MemoryScope =
 	| { kind: "global" }
@@ -123,6 +128,32 @@ export function rejectReason(content: string): string | null {
 
 export function createMemoryStore(dir: string = memoryDir()) {
 	const pendingPath = join(dir, "pending.json");
+	const dismissedPath = join(dir, "dismissed.json");
+
+	function readDismissed(): Dismissed[] {
+		try {
+			return JSON.parse(readRaw(dismissedPath) || "[]") as Dismissed[];
+		} catch {
+			return [];
+		}
+	}
+
+	function dismiss(item: Dismissed): void {
+		const rest = readDismissed().filter(
+			(old) => old.action !== item.action || old.text !== item.text,
+		);
+		mkdirSync(dir, { recursive: true, mode: 0o700 });
+		writeAtomic(
+			dismissedPath,
+			JSON.stringify([item, ...rest].slice(0, DISMISSED_CAP), null, 2),
+		);
+	}
+
+	function isDismissed(action: Dismissed["action"], text: string): boolean {
+		return readDismissed().some(
+			(item) => item.action === action && item.text === text.trim(),
+		);
+	}
 
 	function mutate(
 		scope: MemoryScope,
@@ -192,6 +223,7 @@ export function createMemoryStore(dir: string = memoryDir()) {
 			const text = content.trim();
 			const reason = rejectReason(text);
 			if (reason) return { ok: false, error: reason };
+			if (isDismissed("add", text)) return { ok: false, error: "dismissed" };
 			return mutate(scope, (entries, limit) => {
 				if (entries.includes(text)) return { ok: false, error: "duplicate" };
 				if ([...entries, text].join(ENTRY_DELIMITER).length > limit) {
@@ -201,16 +233,19 @@ export function createMemoryStore(dir: string = memoryDir()) {
 			});
 		},
 
-		/** Removes one entry the owner picked; no approval step. */
+		/** Removes one entry the owner picked; no approval step. The review will not add it again. */
 		remove(scope: MemoryScope, entry: string): WriteResult {
-			return mutate(scope, (entries) =>
+			const result = mutate(scope, (entries) =>
 				entries.includes(entry)
 					? entries.filter((candidate) => candidate !== entry)
 					: { ok: false, error: "no matching entry" },
 			);
+			if (result.ok) dismiss({ action: "add", text: entry });
+			return result;
 		},
 
 		pending: readPending,
+		dismissed: readDismissed,
 
 		/**
 		 * A change or removal proposed by the review, or an addition the owner
@@ -220,6 +255,9 @@ export function createMemoryStore(dir: string = memoryDir()) {
 			if (change.newText !== undefined) {
 				const reason = rejectReason(change.newText);
 				if (reason) return { ok: false, error: reason };
+			}
+			if (change.newText !== undefined && isDismissed("add", change.newText)) {
+				return { ok: false, error: "dismissed" };
 			}
 			let entry = "";
 			if (change.action === "add") {
@@ -241,6 +279,9 @@ export function createMemoryStore(dir: string = memoryDir()) {
 					};
 				}
 				entry = matches[0] as string;
+				if (change.action === "remove" && isDismissed("remove", entry)) {
+					return { ok: false, error: "dismissed" };
+				}
 			}
 			const pending = readPending();
 			if (
@@ -277,10 +318,16 @@ export function createMemoryStore(dir: string = memoryDir()) {
 			return result;
 		},
 
+		/** Drops a pending change; the review will not propose it again. */
 		reject(id: string): WriteResult {
 			const pending = readPending();
-			if (!pending.some((item) => item.id === id))
-				return { ok: false, error: "not found" };
+			const change = pending.find((item) => item.id === id);
+			if (!change) return { ok: false, error: "not found" };
+			dismiss(
+				change.action === "remove"
+					? { action: "remove", text: change.oldText }
+					: { action: "add", text: (change.newText ?? "").trim() },
+			);
 			writePending(pending.filter((item) => item.id !== id));
 			return { ok: true, message: "rejected" };
 		},
