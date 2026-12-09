@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { DurableEnvelope } from "@organon/chat/protocol";
@@ -255,6 +255,44 @@ describe("proposals", () => {
 		expect(first?.action).toBe("add");
 		expect(store.approve(first?.id ?? "").ok).toBe(true);
 		expect(store.entries({ kind: "global" })).toEqual([risky[0]]);
+	});
+});
+
+describe("one bad item", () => {
+	const dirs: string[] = [];
+	afterEach(() => {
+		for (const dir of dirs.splice(0))
+			rmSync(dir, { recursive: true, force: true });
+	});
+
+	it("skips a proposal whose file is busy and applies the rest", () => {
+		const dir = mkdtempSync(join(tmpdir(), "memory-"));
+		dirs.push(dir);
+		const store = createMemoryStore(dir);
+		store.add({ kind: "project", projectId: "p1" }, "Use bun.");
+		writeFileSync(join(dir, "projects", "p1.md.lock"), "");
+		const outcome = applyProposals(
+			store,
+			[
+				{
+					action: "add",
+					store: "project",
+					text: "Run one typecheck at a time.",
+				},
+				{
+					action: "add",
+					store: "global",
+					text: "Owner replies in Indonesian.",
+				},
+			],
+			"p1",
+			"s1",
+		);
+		expect(outcome).toEqual({
+			added: ["Owner replies in Indonesian."],
+			pending: 0,
+			rejected: 1,
+		});
 	});
 });
 

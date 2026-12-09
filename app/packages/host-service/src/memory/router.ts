@@ -12,7 +12,26 @@ const scopeSchema = z.discriminatedUnion("kind", [
 	}),
 ]);
 
-function orThrow(result: WriteResult) {
+/** One unreadable file or an id that is not a safe file name hides that list only. */
+function entriesOrNone(read: () => string[]): string[] {
+	try {
+		return read();
+	} catch (error) {
+		console.warn("[memory] could not read a memory file", error);
+		return [];
+	}
+}
+
+function orThrow(write: () => WriteResult) {
+	let result: WriteResult;
+	try {
+		result = write();
+	} catch (error) {
+		throw new TRPCError({
+			code: "CONFLICT",
+			message: error instanceof Error ? error.message : String(error),
+		});
+	}
 	if (!result.ok)
 		throw new TRPCError({ code: "BAD_REQUEST", message: result.error });
 	return { success: true as const };
@@ -30,12 +49,14 @@ export const memoryRouter = router({
 				.map((row) => [row.id, row.name]),
 		);
 		return {
-			global: store.entries({ kind: "global" }),
+			global: entriesOrNone(() => store.entries({ kind: "global" })),
 			projects: [...names.entries()]
 				.map(([projectId, name]) => ({
 					projectId,
 					name,
-					entries: store.entries({ kind: "project", projectId }),
+					entries: entriesOrNone(() =>
+						store.entries({ kind: "project", projectId }),
+					),
 				}))
 				.filter((project) => project.entries.length > 0),
 			pending: store.pending().map((change) => ({
@@ -52,12 +73,16 @@ export const memoryRouter = router({
 			z.object({ scope: scopeSchema, entry: z.string().min(1).max(10_000) }),
 		)
 		.mutation(({ input }) =>
-			orThrow(createMemoryStore().remove(input.scope, input.entry)),
+			orThrow(() => createMemoryStore().remove(input.scope, input.entry)),
 		),
 	approve: protectedProcedure
 		.input(z.object({ id: z.string().min(1) }))
-		.mutation(({ input }) => orThrow(createMemoryStore().approve(input.id))),
+		.mutation(({ input }) =>
+			orThrow(() => createMemoryStore().approve(input.id)),
+		),
 	reject: protectedProcedure
 		.input(z.object({ id: z.string().min(1) }))
-		.mutation(({ input }) => orThrow(createMemoryStore().reject(input.id))),
+		.mutation(({ input }) =>
+			orThrow(() => createMemoryStore().reject(input.id)),
+		),
 });

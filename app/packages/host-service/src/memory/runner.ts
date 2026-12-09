@@ -18,7 +18,12 @@ import {
 	parseProposals,
 	transcriptLines,
 } from "./review";
-import { createMemoryStore, type MemoryScope, type MemoryStore } from "./store";
+import {
+	createMemoryStore,
+	type MemoryScope,
+	type MemoryStore,
+	type WriteResult,
+} from "./store";
 
 const REVIEW_TIMEOUT_MS = 90_000;
 const PAGE_LIMIT = 500;
@@ -60,6 +65,16 @@ export type ReviewOutcome = {
 	rejected: number;
 };
 
+/** A busy lock or a bad file fails one write, not the rest of the review. */
+function writeQuietly(write: () => WriteResult): WriteResult {
+	try {
+		return write();
+	} catch (error) {
+		console.warn("[memory] could not apply a proposal", error);
+		return { ok: false, error: String(error) };
+	}
+}
+
 /** Applies proposals: additions are saved at once, changes and removals wait. */
 export function applyProposals(
 	store: MemoryStore,
@@ -78,7 +93,7 @@ export function applyProposals(
 				? { kind: "project", projectId }
 				: { kind: "global" };
 		const savesNow = proposal.action === "add" && !needsApproval(proposal.text);
-		const result =
+		const result = writeQuietly(() =>
 			proposal.action === "add"
 				? savesNow
 					? store.add(scope, proposal.text)
@@ -97,7 +112,8 @@ export function applyProposals(
 						newText: proposal.action === "replace" ? proposal.text : undefined,
 						reason: proposal.reason,
 						sessionId,
-					});
+					}),
+		);
 		if (!result.ok) outcome.rejected += 1;
 		else if (savesNow) outcome.added.push(proposal.text);
 		else outcome.pending += 1;
