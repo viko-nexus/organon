@@ -3,8 +3,8 @@
 **Status: approved 2026-12-03 (D-86); stage 1 changed to an automatic review on 2026-12-06 (D-89).** The owner asked to study how
 [Hermes Agent](https://github.com/nousresearch/hermes-agent) updates its own memory when something
 should be improved, so Organon's agents get smarter over time, and to record it as a plan first.
-Stage 1 is built in source on branch `feat/memory-review` (see [Stage 1 tasks](#stage-1-tasks));
-not yet merged, built or installed.
+Stage 1 is merged in [#242](https://github.com/viko-nexus/organon/pull/242) and installed on
+2026-12-09 (see [Stage 1 tasks](#stage-1-tasks)); the owner's check in the app is still open.
 
 Source read: hermes-agent at
 [`82d59654`](https://github.com/nousresearch/hermes-agent/tree/82d59654ddc805afa47f9a05fdb413fd0e07e186)
@@ -139,8 +139,15 @@ whether replayed history inflates the turn count, are unverified.
 - [x] Settings › Memory: global and project entries with Remove, pending changes with Approve and
   Reject; 17 locales translated. 2026-12-09,
   [`25d7f387`](https://github.com/viko-nexus/organon/commit/25d7f3878).
-- [ ] E2E on the installed app: 10 turns in a real chat, a saved entry, a pending change approved,
-  memory seen by a new Claude, Codex and Antigravity chat.
+- [x] Merged and installed: [#242](https://github.com/viko-nexus/organon/pull/242) merged as
+  [`1a0e9b68`](https://github.com/viko-nexus/organon/commit/1a0e9b6876317aba9dbfda157d8a9609b0f0925a),
+  force-installed at the owner's request 2026-12-09. The installed `app.asar` hash `38555c17…` matches
+  the signed candidate; the local API and host `project.list` answered 200 at a recheck after 20:08.
+  The installer's own check timed out: host-service started 22 minutes after the app (19:45 to 20:07),
+  cause not proven. Desktop `tsc` was not run after the last `MemorySettings.tsx` change (low swap).
+- [ ] E2E on the installed app: a pending change approved, memory seen by a new Claude, Codex and
+  Antigravity chat. First real review seen 2026-12-09 20:08 (`memory_reviewed` in
+  `~/.organon/events.jsonl`: 2 added to a project, 2 held for approval).
 - [ ] Quota check before a review (shortcut in `memory/runner.ts`: a CLI at its limit fails and the
   review is skipped).
 
