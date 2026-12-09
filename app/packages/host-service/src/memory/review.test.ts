@@ -254,7 +254,9 @@ describe("proposals", () => {
 		const first = store.pending()[0];
 		expect(first?.action).toBe("add");
 		expect(store.approve(first?.id ?? "").ok).toBe(true);
-		expect(store.entries({ kind: "global" })).toEqual([risky[0]]);
+		expect(store.entries({ kind: "global" })).toEqual([
+			"Docs are at https://example.com/setup.",
+		]);
 	});
 });
 
