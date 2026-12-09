@@ -145,6 +145,13 @@ whether replayed history inflates the turn count, are unverified.
   the signed candidate; the local API and host `project.list` answered 200 at a recheck after 20:08.
   The installer's own check timed out: host-service started 22 minutes after the app (19:45 to 20:07),
   cause not proven. Desktop `tsc` was not run after the last `MemorySettings.tsx` change (low swap).
+- [x] Hold rules fixed after the owner's first look at Settings › Memory:
+  [#244](https://github.com/viko-nexus/organon/pull/244) merged as
+  [`c18340fa`](https://github.com/viko-nexus/organon/commit/c18340fae) and installed 2026-12-09 20:25
+  (asar `b65c870e…` matches the candidate; signature, local API and host PASS). A semicolon before a
+  capitalised word no longer holds prose; a semicolon before a lowercase word, path or variable still
+  holds it as a command. An addition that starts with a task verb and has no standing-rule word waits
+  for approval as "Reads like a one-time task, not a standing fact".
 - [ ] E2E on the installed app: a pending change approved, memory seen by a new Claude, Codex and
   Antigravity chat. First real review seen 2026-12-09 20:08 (`memory_reviewed` in
   `~/.organon/events.jsonl`: 2 added to a project, 2 held for approval).
