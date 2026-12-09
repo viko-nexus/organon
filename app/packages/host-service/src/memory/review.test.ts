@@ -5,9 +5,9 @@ import { join } from "node:path";
 import type { DurableEnvelope } from "@organon/chat/protocol";
 import { agyMemoryMeta, codexMemoryEnv } from "./inject";
 import {
+	approvalReason,
 	buildTranscript,
 	createTurnCounter,
-	needsApproval,
 	parseProposals,
 	transcriptLines,
 } from "./review";
@@ -235,10 +235,20 @@ describe("proposals", () => {
 			"Config lives in /etc/organon/config.json.",
 			"Keys are in ~/.config/app/keys.",
 		];
-		expect(risky.filter(needsApproval)).toEqual(risky);
-		expect(needsApproval("Owner replies in Indonesian and/or English.")).toBe(
-			false,
+		expect(risky.filter((text) => approvalReason(text) !== null)).toEqual(
+			risky,
 		);
+		for (const plain of [
+			"Owner replies in Indonesian and/or English.",
+			"User subscribes only to Claude among AI plans; Antigravity Gemini Plus hit its limits.",
+			"Restructure Digimark folders first, as usual: docs, agent, claude, app.",
+		])
+			expect(approvalReason(plain)).toBeNull();
+		expect(
+			approvalReason(
+				"Create a new 9Router combo for Digimark, routed to a Claude provider.",
+			),
+		).toBe("Reads like a one-time task, not a standing fact");
 		const outcome = applyProposals(
 			store,
 			risky.map((text) => ({
@@ -279,7 +289,7 @@ describe("one bad item", () => {
 				{
 					action: "add",
 					store: "project",
-					text: "Run one typecheck at a time.",
+					text: "Typechecks run one at a time.",
 				},
 				{
 					action: "add",
