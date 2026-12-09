@@ -32,6 +32,7 @@ import {
 } from "./claude";
 import { fetchCodexAccounts } from "./codex";
 import {
+	type DefaultAccountSelections,
 	getDefaultAccountSelections,
 	setDefaultAccountSelection,
 } from "./default-account";
@@ -130,26 +131,41 @@ function usageOffLoop<TInput, TTaskInput, TResult>(
 }
 
 /**
- * Whether the account a headless run of this provider uses has a quota window
- * at 100%. Reads the cached quota; false when the provider has no reading.
+ * Whether the account a headless run of this provider uses has a window at
+ * 100%: Claude and Codex use their default login, other providers have one.
  */
-export async function defaultAccountAtLimit(
-	db: HostDb,
+export function accountAtLimit(
+	accounts: UsageAccount[],
 	presetId: string,
-): Promise<boolean> {
-	const defaults = getDefaultAccountSelections(db);
+	defaults: DefaultAccountSelections,
+): boolean {
 	const selection =
 		presetId === "claude"
 			? defaults.claudeConfigDir
 			: presetId === "codex"
 				? defaults.codexHome
 				: undefined;
-	const account = (await getQuota(false)).find(
+	const account = accounts.find(
 		(candidate) =>
 			candidate.agent === presetId &&
 			(selection === undefined || candidate.selection === selection),
 	);
 	return account?.windows.some((window) => window.usedPercent >= 100) ?? false;
+}
+
+/**
+ * `accountAtLimit` on the usage quota. The quota is cached for 5 minutes and
+ * shared with the Usage page; a stale cache costs one round of provider calls.
+ */
+export async function defaultAccountAtLimit(
+	db: HostDb,
+	presetId: string,
+): Promise<boolean> {
+	return accountAtLimit(
+		await getQuota(false),
+		presetId,
+		getDefaultAccountSelections(db),
+	);
 }
 
 export const leaderboardPayloadInput = z.object({

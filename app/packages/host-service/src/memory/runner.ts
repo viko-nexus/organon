@@ -168,6 +168,7 @@ export function createMemoryReviewer(options: {
 		const agent = row.agentConfigId ?? presetForAnyHarness(row.harness);
 		if (!agent) return;
 		// A quota that cannot be read does not stop the review; the CLI then fails on its own.
+		// shortcut: a cold quota read (up to ~10 s) holds the one review slot; check before taking the slot if reviews get skipped.
 		if (await atLimit(agent).catch(() => false)) {
 			appendFeatureEvent(
 				process.env.ORGANON_HOME_DIR,
