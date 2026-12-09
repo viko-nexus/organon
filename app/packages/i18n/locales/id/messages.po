@@ -1662,6 +1662,9 @@ msgstr "Setelah penundaan (3 dtk)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Setelah setiap balasan, model kecil menyarankan pesan Anda berikutnya. Tekan Tab untuk memakainya."
 
+msgid "After every 10 messages you send in a chat, Organon asks that chat's agent, on its small model, what is worth remembering. New facts are saved at once and given to agents when a chat starts. Changes and removals of saved facts wait here for your approval."
+msgstr "Setiap 10 pesan yang Anda kirim dalam chat, Organon menanyakan kepada agen chat itu, dengan model kecilnya, apa yang layak diingat. Fakta baru langsung disimpan dan diberikan ke agen saat chat dimulai. Perubahan dan penghapusan fakta yang tersimpan menunggu persetujuan Anda di sini."
+
 msgid "After that, the next message re-reads {tokens} tokens at full price."
 msgstr "Setelah itu, pesan berikutnya membaca ulang {tokens} token dengan harga penuh."
 
@@ -2060,6 +2063,9 @@ msgstr "Berlaku untuk URL di terminal, pesan chat, dan browser tugas."
 
 msgid "Apply"
 msgstr "Terapkan"
+
+msgid "Approve"
+msgstr "Setujui"
 
 msgid "Approve edits"
 msgstr "Setujui suntingan"
@@ -2744,6 +2750,9 @@ msgstr "Kesalahan Sertifikat"
 
 msgid "Chain of Thought"
 msgstr "Rantai Pemikiran"
+
+msgid "Change"
+msgstr "Ubah"
 
 msgid "Change assignee"
 msgstr "Ubah penerima tugas"
@@ -4095,6 +4104,9 @@ msgstr "Tidak dapat mencabangkan ke worktree baru"
 
 msgid "Couldn't branch the conversation"
 msgstr "Tidak dapat mencabangkan percakapan"
+
+msgid "Couldn't change the memory"
+msgstr "Tidak dapat mengubah memori"
 
 msgid "Couldn't change the routine"
 msgstr "Tidak dapat mengubah rutinitas"
@@ -6648,6 +6660,9 @@ msgstr "Beri nama deskriptif agar Anda ingat kunci ini dipakai di mana."
 
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "Berikan organisasi Anda plugin sendiri dari repositori GitHub. Anda memilih siapa yang mendapatkan masing-masing."
+
+msgid "Global"
+msgstr "Global"
 
 msgid "Globe"
 msgstr "Globe"
@@ -9472,6 +9487,9 @@ msgstr "Tidak ada apa-apa di sini."
 msgid "Nothing needs a retry"
 msgstr "Tidak ada yang perlu dicoba ulang"
 
+msgid "Nothing saved yet."
+msgstr "Belum ada yang disimpan."
+
 msgid "Nothing to open yet. Send a message first."
 msgstr "Belum ada yang bisa dibuka. Kirim pesan dulu."
 
@@ -11283,6 +11301,9 @@ msgstr "Mendaftarkan hook lifecycle di konfigurasi global agen ini agar Organon 
 
 msgid "Reinstall {name}"
 msgstr "Pasang ulang {name}"
+
+msgid "Reject"
+msgstr "Tolak"
 
 msgid "rejoined {channel} by invitation from {inviter}, along with {others}."
 msgstr "bergabung kembali dengan {channel} atas undangan {inviter}, bersama {others}."
@@ -15562,6 +15583,9 @@ msgstr "Menunggu proses masuk…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "Menunggu pesan pertama dari subagen…"
+
+msgid "Waiting for your approval"
+msgstr "Menunggu persetujuan Anda"
 
 msgid "Waiting on background work"
 msgstr "Menunggu pekerjaan latar belakang"

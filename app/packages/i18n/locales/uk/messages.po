@@ -1656,6 +1656,9 @@ msgstr "Після затримки (3 с)"
 msgid "After each reply, a small model suggests your next message. Press Tab to use it."
 msgstr "Після кожної відповіді невелика модель пропонує ваше наступне повідомлення. Натисніть Tab, щоб використати його."
 
+msgid "After every 10 messages you send in a chat, Organon asks that chat's agent, on its small model, what is worth remembering. New facts are saved at once and given to agents when a chat starts. Changes and removals of saved facts wait here for your approval."
+msgstr "Після кожних 10 повідомлень, які ви надсилаєте в чаті, Organon запитує агента цього чату, на його малій моделі, що варто запам'ятати. Нові факти зберігаються одразу й передаються агентам на початку чату. Зміни та видалення збережених фактів чекають тут на ваше схвалення."
+
 msgid "After that, the next message re-reads {tokens} tokens at full price."
 msgstr "Після цього наступне повідомлення перечитає {tokens} токенів за повною ціною."
 
@@ -2054,6 +2057,9 @@ msgstr "Застосовується до URL у терміналах, пові�
 
 msgid "Apply"
 msgstr "Застосувати"
+
+msgid "Approve"
+msgstr "Схвалити"
 
 msgid "Approve edits"
 msgstr "Схвалювати редагування"
@@ -2738,6 +2744,9 @@ msgstr "Помилка сертифіката"
 
 msgid "Chain of Thought"
 msgstr "Хід міркувань"
+
+msgid "Change"
+msgstr "Зміна"
 
 msgid "Change assignee"
 msgstr "Змінити виконавця"
@@ -4089,6 +4098,9 @@ msgstr "Не вдалося створити гілку в новому worktree
 
 msgid "Couldn't branch the conversation"
 msgstr "Не вдалося створити гілку розмови"
+
+msgid "Couldn't change the memory"
+msgstr "Не вдалося змінити пам'ять"
 
 msgid "Couldn't change the routine"
 msgstr "Не вдалося змінити рутину"
@@ -6642,6 +6654,9 @@ msgstr "Дайте ключу зрозумілу назву, щоб пам'ят�
 
 msgid "Give your organization its own plugins from a GitHub repository. You choose who gets each one."
 msgstr "Додайте своїй організації власні плагіни з репозиторію GitHub. Ви вибираєте, хто отримає кожен із них."
+
+msgid "Global"
+msgstr "Глобально"
 
 msgid "Globe"
 msgstr "Глобус"
@@ -9466,6 +9481,9 @@ msgstr "Тут нічого немає."
 msgid "Nothing needs a retry"
 msgstr "Нічого не потребує повторної спроби"
 
+msgid "Nothing saved yet."
+msgstr "Поки нічого не збережено."
+
 msgid "Nothing to open yet. Send a message first."
 msgstr "Поки що нічого відкривати. Спершу надішліть повідомлення."
 
@@ -11277,6 +11295,9 @@ msgstr "Реєструє хуки життєвого циклу в глобал�
 
 msgid "Reinstall {name}"
 msgstr "Перевстановити {name}"
+
+msgid "Reject"
+msgstr "Відхилити"
 
 msgid "rejoined {channel} by invitation from {inviter}, along with {others}."
 msgstr "знову приєднався(-лася) до {channel} на запрошення {inviter}, як і {others}."
@@ -15556,6 +15577,9 @@ msgstr "Очікування входу…"
 
 msgid "Waiting for the subagent's first message…"
 msgstr "Очікування першого повідомлення субагента…"
+
+msgid "Waiting for your approval"
+msgstr "Чекає на ваше схвалення"
 
 msgid "Waiting on background work"
 msgstr "Очікування фонових завдань"

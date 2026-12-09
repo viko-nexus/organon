@@ -2,6 +2,7 @@ MIT License
 
 Copyright (c) 2025-2026 Superset Inc.
 Copyright (c) 2026 viko-nexus (Organon changes)
+Copyright (c) 2025 Nous Research (Hermes Agent: the memory store and threat patterns ported in packages/host-service/src/memory)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

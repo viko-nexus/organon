@@ -3,7 +3,8 @@
 **Status: approved 2026-12-03 (D-86); stage 1 changed to an automatic review on 2026-12-06 (D-89).** The owner asked to study how
 [Hermes Agent](https://github.com/nousresearch/hermes-agent) updates its own memory when something
 should be improved, so Organon's agents get smarter over time, and to record it as a plan first.
-Nothing is built yet.
+Stage 1 is built in source on branch `feat/memory-review` (see [Stage 1 tasks](#stage-1-tasks));
+not yet merged, built or installed.
 
 Source read: hermes-agent at
 [`82d59654`](https://github.com/nousresearch/hermes-agent/tree/82d59654ddc805afa47f9a05fdb413fd0e07e186)
@@ -113,9 +114,56 @@ the renderer's fallback order, so stage 1 reviews on the chat's own provider wit
 Headless runs ignore a 9Router config's env. Whether `agy` reads `_meta` on `session/load`, and
 whether replayed history inflates the turn count, are unverified.
 
+## Stage 1 tasks
+
+`C` = `https://github.com/viko-nexus/organon/commit`.
+
+- [x] Store `~/.organon/memory/global.md` and `projects/<project-id>.md`, `§` entries, size caps
+  (global 1,375, project 2,200 chars, Hermes' defaults), lock and re-read before each write; changes
+  and removals kept in `pending.json` until approved. 2026-12-09,
+  [`99a65fe6`](https://github.com/viko-nexus/organon/commit/99a65fe69).
+- [x] Safety gate ported from Hermes `threat_patterns.py` (memory scope), plus provider key shapes
+  and invisible Unicode; MIT notice added to `app/LICENSE.md`. 2026-12-09,
+  [`99a65fe6`](https://github.com/viko-nexus/organon/commit/99a65fe69).
+- [x] Trigger: every 10th user turn per chat (each prompt counted once; queued, discarded and
+  parent prompts skipped), one review at a time per chat. 2026-12-09,
+  [`99a65fe6`](https://github.com/viko-nexus/organon/commit/99a65fe69).
+- [x] Review on the chat's own agent CLI, small model, tools off (`suggestionSafeArgs`), digest +
+  last 24 messages, JSON proposals checked with zod; audit line `memory_reviewed` in
+  `~/.organon/events.jsonl`; desktop notification "Memory updated" / "Memory needs your approval".
+  2026-12-09, [`99a65fe6`](https://github.com/viko-nexus/organon/commit/99a65fe69).
+- [x] Memory at chat start: Claude through the `systemPrompt.append` Organon already sends; Antigravity
+  through `_meta.antigravity.systemPrompt.append` (the `agy` binary holds the error strings for this
+  key); Codex through `CODEX_CONFIG={"developer_instructions": …}`, which codex-acp 2.1.0 passes to
+  `thread/start`. 2026-12-09, [`99a65fe6`](https://github.com/viko-nexus/organon/commit/99a65fe69).
+- [x] Settings › Memory: global and project entries with Remove, pending changes with Approve and
+  Reject; 17 locales translated. 2026-12-09,
+  [`25d7f387`](https://github.com/viko-nexus/organon/commit/25d7f3878).
+- [ ] E2E on the installed app: 10 turns in a real chat, a saved entry, a pending change approved,
+  memory seen by a new Claude, Codex and Antigravity chat.
+- [ ] Quota check before a review (shortcut in `memory/runner.ts`: a CLI at its limit fails and the
+  review is skipped).
+
+### Known limits after the review fixes (2026-12-09)
+
+- **Codex `developer_instructions`:** codex-acp 2.1.0 sends `CODEX_CONFIG` as the `config` of
+  `thread/start`, merged only with its own gateway and project-trust keys (`mergeGatewayConfig` in
+  its `dist/index.js`). That config is a per-thread override of a single string key, so it most
+  likely replaces a `developer_instructions` set in the owner's `~/.codex/config.toml` for chats
+  that have memory. Codex itself ships as a compiled binary, so the merge rule could not be read
+  from source and is unverified. The owner's `config.toml` has no `developer_instructions` today
+  (checked 2026-12-09), so nothing is lost now. If one is added, join it into the memory text before
+  launch.
+- **Memory in the adapter's argv and environment:** the Codex memory travels in the adapter's
+  environment and Claude's in the ACP message, not on disk. On this single-user Mac only the
+  owner's own processes can read another process's environment, so this was not changed.
+- **Turn counts** live in memory and start from 0 each time host-service restarts.
+- **One review at a time** on the host. A 10th turn that comes while another review runs is
+  skipped; that chat is reviewed again at its next 10th turn.
+
 ## Not verified
 
-- How each provider (Claude Code over ACP, Codex, Antigravity) can take extra memory at chat start
-  without editing files in the repository.
-- Whether Codex and Antigravity read an import line in their instruction files.
 - Hermes' behaviour is read from code only; nothing was run.
+- Codex and Antigravity reading the memory in a live chat (only the config keys were checked in
+  their binaries and in codex-acp's source).
+- Gemini, OpenCode and Pi chats get no memory in stage 1.

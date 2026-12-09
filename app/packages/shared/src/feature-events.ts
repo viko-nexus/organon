@@ -13,6 +13,7 @@ export const FEATURE_EVENT_NAMES = [
 	"chat_agents_stopped_idle",
 	"window_ipc_dead",
 	"window_ipc_dead_action",
+	"memory_reviewed",
 ] as const;
 
 export type FeatureEventName = (typeof FEATURE_EVENT_NAMES)[number];

@@ -4,6 +4,11 @@ import { presetForAcpHarness } from "@organon/chat/core";
 import type { HarnessFactory, ResolveAttachment } from "@organon/chat-runtime";
 import { createAcpAdapter } from "@organon/chat-runtime";
 import type { HostDb } from "../db";
+import {
+	agyMemoryMeta,
+	codexMemoryEnv,
+	memoryPromptFor,
+} from "../memory/inject";
 import { claudeInstructionsMeta } from "../terminal-agents/claude-instructions";
 import {
 	captureSessionAccount,
@@ -50,9 +55,18 @@ export function acpHarnessFactory(
 				? { defaultModeId: entry.fullAccessModeId ?? entry.startModeId }
 				: {}),
 			...(entry.clientApprovalModes ? { clientApprovalModes: true } : {}),
-			// The owner's instructions for Claude, read when each chat starts.
+			// The owner's instructions for Claude and the memory (D-89), read when each chat starts.
 			...(presetForAcpHarness(options.harness) === "claude"
-				? { sessionMeta: () => claudeInstructionsMeta(db) }
+				? {
+						sessionMeta: () =>
+							claudeInstructionsMeta(db, memoryPromptFor(db, options.scopeId)),
+					}
+				: {}),
+			...(presetForAcpHarness(options.harness) === "agy"
+				? {
+						sessionMeta: () =>
+							agyMemoryMeta(memoryPromptFor(db, options.scopeId)),
+					}
 				: {}),
 			...(entry.forkAtMessage ? { forkAtMessage: true } : {}),
 			...(entry.protocolVersion
@@ -101,6 +115,9 @@ export function acpHarnessFactory(
 					env: {
 						...env,
 						...entry.adapterEnv,
+						...(entry.binary === "codex"
+							? codexMemoryEnv(memoryPromptFor(db, options.scopeId))
+							: {}),
 						ELECTRON_RUN_AS_NODE: "1",
 						[entry.executableEnv]: cli.command,
 					},
