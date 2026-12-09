@@ -104,15 +104,19 @@ export function MemorySettings() {
 								<p className="text-xs text-muted-foreground">
 									{change.action === "remove"
 										? t({ message: "Remove" })
-										: t({ message: "Change" })}{" "}
+										: change.action === "add"
+											? t({ message: "Add" })
+											: t({ message: "Change" })}{" "}
 									·{" "}
 									{change.scope.kind === "global"
 										? t({ message: "Global" })
 										: (change.projectName ?? t({ message: "Project" }))}
 								</p>
-								<p className="text-sm line-through text-muted-foreground whitespace-pre-wrap">
-									{change.oldText}
-								</p>
+								{change.oldText && (
+									<p className="text-sm line-through text-muted-foreground whitespace-pre-wrap">
+										{change.oldText}
+									</p>
+								)}
 								{change.newText && (
 									<p className="text-sm whitespace-pre-wrap">
 										{change.newText}

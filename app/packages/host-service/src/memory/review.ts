@@ -83,14 +83,24 @@ export function transcriptLines(envelopes: DurableEnvelope[]): Line[] {
 	return [...byId.values()].filter((line): line is Line => line !== null);
 }
 
+/** Chat text cannot close the `<chat>` block and pose as the review instructions. */
+function withoutChatTags(text: string): string {
+	return text.replace(/<\s*\/?\s*chat\s*>/gi, (tag) =>
+		tag.replace("<", "‹").replace(">", "›"),
+	);
+}
+
 /** A digest of older turns plus the last 24 messages, bounded in size. */
 export function buildTranscript(lines: Line[]): string {
-	const format = (line: Line) => `${line.role}: ${line.text}`;
+	const format = (line: Line) => `${line.role}: ${withoutChatTags(line.text)}`;
 	const older = lines.slice(0, -RECENT_MESSAGES);
 	const recent = lines.slice(-RECENT_MESSAGES);
 	const digest = older
 		.filter((line) => line.role === "User")
-		.map((line) => `- ${line.text.split("\n")[0]?.slice(0, 200)}`)
+		.map(
+			(line) =>
+				`- ${withoutChatTags(line.text.split("\n")[0]?.slice(0, 200) ?? "")}`,
+		)
 		.join("\n");
 	return [
 		digest
@@ -173,6 +183,24 @@ const proposalSchema = z.discriminatedUnion("action", [
 export type Proposal = z.infer<typeof proposalSchema>;
 
 const MAX_PROPOSALS = 10;
+
+/**
+ * An addition the owner should see before agents act on it: one with a URL,
+ * a shell command or an absolute path. Agent text in the chat can carry these.
+ */
+export function needsApproval(text: string): boolean {
+	return (
+		/\b[a-z][a-z0-9+.-]{1,30}:\/\/\S/i.test(text) ||
+		/\bwww\.\S/i.test(text) ||
+		/(?:^|\s|`)(?:~|\/[A-Za-z0-9._-]+)\/[A-Za-z0-9._/-]/.test(text) ||
+		/\b[A-Za-z]:\\/.test(text) ||
+		/`[^`]+`/.test(text) ||
+		/\$\(|&&|\|\||;\s*\w|(?:^|\s)\|\s*\w/.test(text) ||
+		/\b(?:sudo|curl|wget|bash|sh|zsh|rm|chmod|chown|npm|npx|bun|bunx|pip|brew|git|ssh|scp|eval|exec)\s+-{0,2}\w/i.test(
+			text,
+		)
+	);
+}
 
 /** The valid proposals in a model's answer; invalid ones are dropped. */
 export function parseProposals(output: string): Proposal[] {

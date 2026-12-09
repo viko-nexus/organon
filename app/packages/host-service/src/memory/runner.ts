@@ -13,6 +13,7 @@ import {
 	buildReviewPrompt,
 	buildTranscript,
 	createTurnCounter,
+	needsApproval,
 	type Proposal,
 	parseProposals,
 	transcriptLines,
@@ -76,9 +77,19 @@ export function applyProposals(
 			proposal.store === "project" && projectId
 				? { kind: "project", projectId }
 				: { kind: "global" };
+		const savesNow = proposal.action === "add" && !needsApproval(proposal.text);
 		const result =
 			proposal.action === "add"
-				? store.add(scope, proposal.text)
+				? savesNow
+					? store.add(scope, proposal.text)
+					: store.propose({
+							scope,
+							action: "add",
+							oldText: "",
+							newText: proposal.text,
+							reason: "Holds a link, a command or a path",
+							sessionId,
+						})
 				: store.propose({
 						scope,
 						action: proposal.action,
@@ -88,7 +99,7 @@ export function applyProposals(
 						sessionId,
 					});
 		if (!result.ok) outcome.rejected += 1;
-		else if (proposal.action === "add") outcome.added.push(proposal.text);
+		else if (savesNow) outcome.added.push(proposal.text);
 		else outcome.pending += 1;
 	}
 	return outcome;

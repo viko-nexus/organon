@@ -29,8 +29,8 @@ export type MemoryScope =
 export type PendingChange = {
 	id: string;
 	scope: MemoryScope;
-	action: "replace" | "remove";
-	/** The whole entry the change applies to, as it was when proposed. */
+	action: "add" | "replace" | "remove";
+	/** The whole entry the change applies to, as it was when proposed; "" for an addition. */
 	oldText: string;
 	newText?: string;
 	reason?: string;
@@ -212,30 +212,42 @@ export function createMemoryStore(dir: string = memoryDir()) {
 
 		pending: readPending,
 
-		/** A change or removal proposed by the review waits for the owner (D-89 item 3). */
+		/**
+		 * A change or removal proposed by the review, or an addition the owner
+		 * should see first, waits for the owner (D-89 item 3).
+		 */
 		propose(change: Omit<PendingChange, "id" | "createdAt">): WriteResult {
 			if (change.newText !== undefined) {
 				const reason = rejectReason(change.newText);
 				if (reason) return { ok: false, error: reason };
 			}
-			const matches = this.entries(change.scope).filter((entry) =>
-				entry.includes(change.oldText),
-			);
-			if (matches.length !== 1) {
-				return {
-					ok: false,
-					error:
-						matches.length === 0
-							? "no matching entry"
-							: "more than one matching entry",
-				};
+			let entry = "";
+			if (change.action === "add") {
+				if (!change.newText?.trim()) return { ok: false, error: "empty" };
+				if (this.entries(change.scope).includes(change.newText.trim())) {
+					return { ok: false, error: "duplicate" };
+				}
+			} else {
+				const matches = this.entries(change.scope).filter((candidate) =>
+					candidate.includes(change.oldText),
+				);
+				if (matches.length !== 1) {
+					return {
+						ok: false,
+						error:
+							matches.length === 0
+								? "no matching entry"
+								: "more than one matching entry",
+					};
+				}
+				entry = matches[0] as string;
 			}
-			const entry = matches[0] as string;
 			const pending = readPending();
 			if (
 				pending.some(
 					(item) =>
 						item.oldText === entry &&
+						item.newText === change.newText &&
 						item.action === change.action &&
 						JSON.stringify(item.scope) === JSON.stringify(change.scope),
 				)
@@ -253,11 +265,14 @@ export function createMemoryStore(dir: string = memoryDir()) {
 			const pending = readPending();
 			const change = pending.find((item) => item.id === id);
 			if (!change) return { ok: false, error: "not found" };
-			const result = replaceEntry(
-				change.scope,
-				change.oldText,
-				change.action === "replace" ? change.newText : undefined,
-			);
+			const result =
+				change.action === "add"
+					? this.add(change.scope, change.newText ?? "")
+					: replaceEntry(
+							change.scope,
+							change.oldText,
+							change.action === "replace" ? change.newText : undefined,
+						);
 			if (result.ok) writePending(pending.filter((item) => item.id !== id));
 			return result;
 		},
