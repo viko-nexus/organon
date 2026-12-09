@@ -21,19 +21,23 @@ export function isCountedUserTurn(envelope: DurableEnvelope): boolean {
 	return !item.queued && !item.discarded && !item.from && !item.parentItemId;
 }
 
+/** Each review is a CLI process; more at once would weigh on a laptop. */
+const MAX_RUNNING_REVIEWS = 1;
+
 /**
- * Counts user turns per chat and calls `review` on every 10th, never twice
- * at once for one chat. A turn that lands while a review runs still counts.
+ * Counts user turns per chat and calls `review` on every 10th. At most one
+ * review runs on the host; a 10th turn that lands while one runs is skipped,
+ * and that chat is reviewed again at its next 10th turn.
  */
 export function createTurnCounter(
 	review: (sessionId: string) => Promise<void>,
 	every = REVIEW_EVERY_TURNS,
 ) {
+	let running = 0;
 	// shortcut: counts live in memory, restart at 0 with the host, and are dropped when a chat
 	// closes or is discarded (a chat closed while its agent was stopped keeps one small entry
 	// until restart); derive them from chat.db off the main loop if reviews must survive restarts.
 	const counts = new Map<string, { turns: number; recentIds: string[] }>();
-	const running = new Set<string>();
 	return {
 		note(envelope: DurableEnvelope): void {
 			if (!isCountedUserTurn(envelope) || envelope.event.type !== "item")
@@ -46,13 +50,21 @@ export function createTurnCounter(
 			if (state.recentIds.includes(itemId)) return;
 			state.recentIds = [...state.recentIds, itemId].slice(-RECENT_IDS);
 			state.turns += 1;
-			if (state.turns % every !== 0 || running.has(sessionId)) return;
-			running.add(sessionId);
-			void review(sessionId)
+			if (state.turns % every !== 0 || running >= MAX_RUNNING_REVIEWS) return;
+			running += 1;
+			let started: Promise<void>;
+			try {
+				started = review(sessionId);
+			} catch (error) {
+				started = Promise.reject(error);
+			}
+			void started
 				.catch((error: unknown) =>
 					console.warn("[memory] review failed", { sessionId }, error),
 				)
-				.finally(() => running.delete(sessionId));
+				.finally(() => {
+					running -= 1;
+				});
 		},
 		/** Drops a closed chat's count. */
 		forget(sessionId: string): void {

@@ -82,6 +82,25 @@ describe("turn counter", () => {
 		counter.note(user("a", "6"));
 		expect(reviewed).toEqual(["a", "a"]);
 	});
+
+	it("runs at most one review on the host and skips another chat's while busy", async () => {
+		const reviewed: string[] = [];
+		let finish = () => {};
+		const counter = createTurnCounter((sessionId) => {
+			reviewed.push(sessionId);
+			return new Promise<void>((resolve) => {
+				finish = resolve;
+			});
+		}, 1);
+		counter.note(user("a", "a1"));
+		counter.note(user("b", "b1"));
+		expect(reviewed).toEqual(["a"]);
+		finish();
+		await Promise.resolve();
+		await Promise.resolve();
+		counter.note(user("b", "b2"));
+		expect(reviewed).toEqual(["a", "b"]);
+	});
 });
 
 describe("turn counter memory", () => {
