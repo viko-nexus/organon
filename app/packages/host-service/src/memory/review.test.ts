@@ -84,6 +84,25 @@ describe("turn counter", () => {
 	});
 });
 
+describe("turn counter memory", () => {
+	it("keeps a bounded id list per chat and drops a chat on forget", async () => {
+		const reviewed: string[] = [];
+		const counter = createTurnCounter(async (sessionId) => {
+			reviewed.push(sessionId);
+		}, 50);
+		for (let index = 0; index < 49; index += 1) {
+			counter.note(user("b", `u${index}`));
+		}
+		counter.note(user("b", "u48"));
+		expect(reviewed).toEqual([]);
+		counter.note(user("b", "u49"));
+		expect(reviewed).toEqual(["b"]);
+		expect(counter.size).toBe(1);
+		counter.forget("b");
+		expect(counter.size).toBe(0);
+	});
+});
+
 describe("transcript", () => {
 	it("keeps the last version of each message, drops hidden parts, and digests older turns", () => {
 		const envelopes = [

@@ -3,6 +3,7 @@ import { boundTranscriptText } from "@organon/shared/session-handoff";
 import { z } from "zod";
 
 export const REVIEW_EVERY_TURNS = 10;
+const RECENT_IDS = 32;
 const RECENT_MESSAGES = 24;
 const DIGEST_CHARS = 4_000;
 const TRANSCRIPT_CHARS = 24_000;
@@ -28,19 +29,24 @@ export function createTurnCounter(
 	review: (sessionId: string) => Promise<void>,
 	every = REVIEW_EVERY_TURNS,
 ) {
-	// Item ids per chat: a prompt is appended again when it leaves the queue.
-	const seen = new Map<string, Set<string>>();
+	// shortcut: counts live in memory, restart at 0 with the host, and are dropped when a chat
+	// closes or is discarded (a chat closed while its agent was stopped keeps one small entry
+	// until restart); derive them from chat.db off the main loop if reviews must survive restarts.
+	const counts = new Map<string, { turns: number; recentIds: string[] }>();
 	const running = new Set<string>();
 	return {
 		note(envelope: DurableEnvelope): void {
 			if (!isCountedUserTurn(envelope) || envelope.event.type !== "item")
 				return;
 			const { sessionId } = envelope;
-			const ids = seen.get(sessionId) ?? new Set<string>();
-			seen.set(sessionId, ids);
-			if (ids.has(envelope.event.item.id)) return;
-			ids.add(envelope.event.item.id);
-			if (ids.size % every !== 0 || running.has(sessionId)) return;
+			const state = counts.get(sessionId) ?? { turns: 0, recentIds: [] };
+			counts.set(sessionId, state);
+			// A prompt is appended again when it leaves the queue, soon after it was sent.
+			const itemId = envelope.event.item.id;
+			if (state.recentIds.includes(itemId)) return;
+			state.recentIds = [...state.recentIds, itemId].slice(-RECENT_IDS);
+			state.turns += 1;
+			if (state.turns % every !== 0 || running.has(sessionId)) return;
 			running.add(sessionId);
 			void review(sessionId)
 				.catch((error: unknown) =>
@@ -48,8 +54,12 @@ export function createTurnCounter(
 				)
 				.finally(() => running.delete(sessionId));
 		},
+		/** Drops a closed chat's count. */
 		forget(sessionId: string): void {
-			seen.delete(sessionId);
+			counts.delete(sessionId);
+		},
+		get size(): number {
+			return counts.size;
 		},
 	};
 }

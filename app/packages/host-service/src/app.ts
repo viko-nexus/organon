@@ -335,11 +335,14 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		api,
 		dbPath: config.dbPath,
 		agents: createChatAgentBridge(chatAgentContext),
-		onSessionChanged: ({ scopeId, occurredAt }) =>
+		onSessionChanged: ({ sessionId, scopeId, occurredAt }) => {
+			const row = chatV3.existingRuntime()?.sessions.get(sessionId);
+			if (row === null || row?.closedAt) memoryReviewer.forget(sessionId);
 			eventBus.broadcastChatSessionsChanged({
 				workspaceId: scopeId,
 				occurredAt,
-			}),
+			});
+		},
 		onAppend: (envelope) => {
 			chatSync.noteAppend(envelope);
 			memoryReviewer.note(envelope);
