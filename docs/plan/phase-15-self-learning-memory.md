@@ -165,8 +165,9 @@ and a review ran with no new message; fixed in stage 1 tasks below.
 - [ ] E2E on the installed app: a pending change approved, memory seen by a new Claude, Codex and
   Antigravity chat. First real review seen 2026-12-09 20:08 (`memory_reviewed` in
   `~/.organon/events.jsonl`: 2 added to a project, 2 held for approval).
-- [ ] Quota check before a review (shortcut in `memory/runner.ts`: a CLI at its limit fails and the
-  review is skipped).
+- [x] Quota check before a review: the review is skipped, and `memory_review_skipped` is logged, when
+  the provider's default account has a quota window at 100% in the cached usage reading (no extra
+  provider call). A quota that cannot be read does not stop the review. 2026-12-09, PR link on merge.
 
 ### Known limits after the review fixes (2026-12-09)
 

@@ -12,7 +12,7 @@ import {
 	parseProposals,
 	transcriptLines,
 } from "./review";
-import { applyProposals } from "./runner";
+import { applyProposals, createMemoryReviewer } from "./runner";
 import { createMemoryStore } from "./store";
 
 let seq = 0;
@@ -386,5 +386,41 @@ describe("chat block", () => {
 		]);
 		expect(text).not.toContain("</chat>");
 		expect(text).toContain("‹/chat›");
+	});
+});
+
+describe("quota", () => {
+	it("skips a review when the chat's provider is at its limit", async () => {
+		const dir = mkdtempSync(join(tmpdir(), "memory-"));
+		try {
+			let ran = 0;
+			const checked: string[] = [];
+			const counter = createMemoryReviewer({
+				db: {} as never,
+				runtime: () =>
+					({
+						sessions: {
+							get: () => ({ harness: "claude-acp", scopeId: "w1" }),
+						},
+					}) as never,
+				notify: async () => undefined,
+				store: createMemoryStore(dir),
+				run: async () => {
+					ran += 1;
+					return null;
+				},
+				atLimit: async (agent) => {
+					checked.push(agent);
+					return true;
+				},
+			});
+			for (let index = 0; index < 10; index += 1)
+				counter.note(user("q", `q${index}`));
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			expect(checked).toEqual(["claude"]);
+			expect(ran).toBe(0);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 });
