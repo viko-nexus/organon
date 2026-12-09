@@ -144,6 +144,23 @@ whether replayed history inflates the turn count, are unverified.
 - [ ] Quota check before a review (shortcut in `memory/runner.ts`: a CLI at its limit fails and the
   review is skipped).
 
+### Known limits after the review fixes (2026-12-09)
+
+- **Codex `developer_instructions`:** codex-acp 2.1.0 sends `CODEX_CONFIG` as the `config` of
+  `thread/start`, merged only with its own gateway and project-trust keys (`mergeGatewayConfig` in
+  its `dist/index.js`). That config is a per-thread override of a single string key, so it most
+  likely replaces a `developer_instructions` set in the owner's `~/.codex/config.toml` for chats
+  that have memory. Codex itself ships as a compiled binary, so the merge rule could not be read
+  from source and is unverified. The owner's `config.toml` has no `developer_instructions` today
+  (checked 2026-12-09), so nothing is lost now. If one is added, join it into the memory text before
+  launch.
+- **Memory in the adapter's argv and environment:** the Codex memory travels in the adapter's
+  environment and Claude's in the ACP message, not on disk. On this single-user Mac only the
+  owner's own processes can read another process's environment, so this was not changed.
+- **Turn counts** live in memory and start from 0 each time host-service restarts.
+- **One review at a time** on the host. A 10th turn that comes while another review runs is
+  skipped; that chat is reviewed again at its next 10th turn.
+
 ## Not verified
 
 - Hermes' behaviour is read from code only; nothing was run.
