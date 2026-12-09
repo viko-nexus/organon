@@ -54,11 +54,12 @@ export function claudeInstructionArgs(
 	return ["--append-system-prompt-file", file];
 }
 
-/** `session/new` `_meta` that appends the instructions in a Claude chat. */
+/** `session/new` `_meta` that appends the instructions, and any memory, in a Claude chat. */
 export function claudeInstructionsMeta(
 	db: HostDb,
+	memory = "",
 ): { systemPrompt: { append: string } } | undefined {
-	const text = getClaudeInstructions(db);
+	const text = [getClaudeInstructions(db), memory].filter(Boolean).join("\n\n");
 	return text ? { systemPrompt: { append: text } } : undefined;
 }
 

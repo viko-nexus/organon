@@ -1,3 +1,4 @@
+import { memoryRouter } from "../../memory/router";
 import { router } from "../index";
 import { agentJobsRouter } from "./agent-jobs";
 import { agentToolingRouter } from "./agent-tooling";
@@ -47,6 +48,7 @@ export const appRouter = router({
 	github: githubRouter,
 	issues: issuesRouter,
 	linkPreview: linkPreviewRouter,
+	memory: memoryRouter,
 	notifications: notificationsRouter,
 	pullRequests: pullRequestsRouter,
 	project: projectRouter,

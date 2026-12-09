@@ -83,4 +83,15 @@ describe("Claude instructions", () => {
 			systemPrompt: { append: DEFAULT_CLAUDE_INSTRUCTIONS },
 		});
 	});
+
+	it("adds the memory after the instructions, and alone when the instructions are cleared", async () => {
+		const { db, caller } = setup();
+		expect(claudeInstructionsMeta(db, "MEMORY")).toEqual({
+			systemPrompt: { append: `${DEFAULT_CLAUDE_INSTRUCTIONS}\n\nMEMORY` },
+		});
+		await caller.set({ text: "" });
+		expect(claudeInstructionsMeta(db, "MEMORY")).toEqual({
+			systemPrompt: { append: "MEMORY" },
+		});
+	});
 });

@@ -23,6 +23,7 @@ import {
 import { createDb, type HostDb } from "./db";
 import { EventBus, GitWatcher, registerEventBusRoute } from "./events";
 import { registerFrontDoorBridge } from "./front-door-bridge";
+import { createMemoryReviewer } from "./memory/runner";
 import { agentIsBusy, PageWatchManager } from "./page-watch/index.ts";
 import { registerForwardMuxRoute } from "./ports/forward-mux-route";
 import { portManager } from "./ports/port-manager";
@@ -59,6 +60,7 @@ import {
 	sweepAttachmentStore,
 } from "./trpc/router/attachments/sweep";
 import { gitStatusStore } from "./trpc/router/git/utils/git-status-store";
+import { showDesktopNotification } from "./trpc/router/notifications/show-desktop-notification";
 import { provisionSelectedAccounts } from "./trpc/router/usage/account-provisioning";
 import { shareClaudeContextForWorktrees } from "./trpc/router/workspace-creation/shared/share-claude-context";
 import {
@@ -322,6 +324,12 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		isAuthenticated: true,
 		browserBridge: config.browserBridge,
 	};
+	const memoryReviewer = createMemoryReviewer({
+		db,
+		runtime: () => chatV3.runtime(),
+		notify: (notification) =>
+			showDesktopNotification(chatAgentContext, notification),
+	});
 	const chatV3 = createChatV3Mount({
 		db,
 		api,
@@ -332,7 +340,10 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 				workspaceId: scopeId,
 				occurredAt,
 			}),
-		onAppend: (envelope) => chatSync.noteAppend(envelope),
+		onAppend: (envelope) => {
+			chatSync.noteAppend(envelope);
+			memoryReviewer.note(envelope);
+		},
 	});
 	try {
 		chatV3.resumeAfterUpdate();
