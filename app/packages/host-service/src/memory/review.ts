@@ -250,22 +250,41 @@ const STANDING =
 const TASK_START =
 	/^(?:please\s+)?(?:create|make|add|build|fix|restructure|rename|move|delete|remove|update|write|set up|install|deploy|change|implement|refactor|migrate|merge|push|send)\b/i;
 
+const COMMON_WORDS = new Set([
+	"the",
+	"and",
+	"for",
+	"with",
+	"not",
+	"are",
+	"has",
+	"its",
+	"this",
+	"that",
+	"from",
+	"into",
+	"user",
+	"owner",
+	"uses",
+	"use",
+]);
+
 function words(text: string): Set<string> {
 	return new Set(
-		(text.toLowerCase().match(/[a-z0-9][a-z0-9.+-]*/g) ?? []).filter(
-			(word) => word.length > 2,
-		),
+		(text.toLowerCase().match(/[a-z0-9][a-z0-9.+-]*/g) ?? [])
+			.map((word) => word.replace(/[.+-]+$/, ""))
+			.filter((word) => word.length > 2 && !COMMON_WORDS.has(word)),
 	);
 }
 
-/** The saved entry an addition mostly repeats: half or more of the shorter one's words. */
+/** The saved entry an addition mostly repeats: three or more shared words, half or more of the shorter one's. */
 export function nearDuplicate(text: string, entries: string[]): string | null {
 	const mine = words(text);
 	for (const entry of entries) {
 		const theirs = words(entry);
 		const shared = [...mine].filter((word) => theirs.has(word)).length;
 		const smaller = Math.min(mine.size, theirs.size);
-		if (smaller > 0 && shared / smaller >= 0.5) return entry;
+		if (shared >= 3 && shared / smaller >= 0.5) return entry;
 	}
 	return null;
 }

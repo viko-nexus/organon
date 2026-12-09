@@ -140,7 +140,7 @@ describe("near duplicates", () => {
 			),
 		).toBeNull();
 		expect(
-			nearDuplicate("Owner uses zsh.", ["Owner replies in Indonesian."]),
+			nearDuplicate("Owner uses zsh.", ["Owner uses bun for tests."]),
 		).toBeNull();
 	});
 
