@@ -86,7 +86,18 @@ fn violations(conn: &Connection) -> Result<BTreeMap<String, usize>> {
 fn back_up(conn: &Connection, dir: &Path, now_ms: i64) -> Result<PathBuf> {
     std::fs::create_dir_all(dir)?;
     let target = dir.join(format!("host-{now_ms}.db"));
-    conn.execute("VACUUM INTO ?1", [target.to_string_lossy()])?;
+    // Written under another name first: a copy cut short (disk full, the process stopped) is
+    // never taken for the newest backup.
+    let partial = dir.join(format!("host-{now_ms}.db.partial"));
+    let _ = std::fs::remove_file(&partial);
+    let copied = conn
+        .execute("VACUUM INTO ?1", [partial.to_string_lossy()])
+        .map_err(anyhow::Error::from)
+        .and_then(|_| std::fs::rename(&partial, &target).map_err(anyhow::Error::from));
+    if let Err(error) = copied {
+        let _ = std::fs::remove_file(&partial);
+        return Err(error);
+    }
     let mut copies: Vec<PathBuf> = std::fs::read_dir(dir)?
         .flatten()
         .map(|e| e.path())
@@ -139,9 +150,10 @@ pub fn migrate(
     if let Some(dir) = backups {
         back_up(&conn, dir, now_ms).context("could not back up the database")?;
     }
-    let before = violations(&conn)?;
     conn.execute_batch("BEGIN IMMEDIATE")?;
     let applied_now = (|| -> Result<usize> {
+        // Under the lock, so a write committed meanwhile is not counted as a new violation.
+        let before = violations(&conn)?;
         let done = applied(&conn)?;
         let mut count = 0;
         for migration in migrations.iter().filter(|m| !done.contains(&m.when)) {

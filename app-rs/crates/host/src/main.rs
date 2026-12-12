@@ -82,7 +82,8 @@ async fn serve() -> Result<()> {
     ctx.paths_not_unicode = ["HOST_MANIFEST_DIR", "ORGANON_HOME_DIR", "HOME"]
         .iter()
         .any(|k| matches!(std::env::var(k), Err(std::env::VarError::NotUnicode(_))));
-    migrate_host_db(&ctx).await;
+    // In the background: the desktop waits only 10 s for the front door to answer.
+    tokio::spawn(migrate_host_db());
     let door = front_door::FrontDoor::new(upstream, secret, ctx, origins);
     door.track_original_version();
     watch_parent(env("HOST_PARENT_PID").as_deref());
@@ -96,16 +97,16 @@ async fn serve() -> Result<()> {
     std::process::exit(0)
 }
 
-/// The host database's migrations, before any call (phase 13). A failure is logged and the
-/// front door serves anyway: host-service runs the same migrations and reports its own failure,
-/// so this adds no new way for the host not to start.
-async fn migrate_host_db(ctx: &procedures::Ctx) {
+/// The host database's migrations (phase 13). A failure is logged and the front door keeps
+/// serving: host-service runs the same migrations at the same start and stops on its own
+/// failure, so this adds no new way for the host not to start.
+async fn migrate_host_db() {
     let (Some(db), Some(folder)) = (env("HOST_DB_PATH"), env("HOST_MIGRATIONS_FOLDER")) else {
+        eprintln!("[front-door] HOST_DB_PATH or HOST_MIGRATIONS_FOLDER is unset; not migrating");
         return;
     };
-    let backups = ctx
-        .app_home()
-        .map(|home| PathBuf::from(home).join("backups"));
+    // Beside the database: each organization has its own.
+    let backups = Path::new(&db).parent().map(|dir| dir.join("backups"));
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(0));

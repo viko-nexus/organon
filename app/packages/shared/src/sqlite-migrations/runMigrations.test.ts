@@ -173,8 +173,26 @@ describe("runMigrations", () => {
 			},
 		};
 		runMigrations(traced, migrationsFolder);
-		expect(order).toEqual(["lock", "read"]);
+		// A cheap read first, then the read that decides, under the lock.
+		expect(order).toEqual(["read", "lock", "read"]);
 		expect(columns(sqlite, "worktrees")).toEqual(["id", "path"]);
+	});
+
+	test("a throwing beforeCommit rolls the batch back", () => {
+		const migrationsFolder = writeMigrations([CREATE_WORKTREES]);
+		const sqlite = open();
+		const db = drizzle(sqlite);
+		const locked: string[] = [];
+		expect(() =>
+			runMigrations(db, migrationsFolder, {
+				onLocked: () => locked.push("locked"),
+				beforeCommit: () => {
+					throw new Error("new violation");
+				},
+			}),
+		).toThrow("new violation");
+		expect(locked).toEqual(["locked"]);
+		expect(columns(sqlite, "worktrees")).toEqual([]);
 	});
 
 	test("rolls the whole batch back when one migration fails", () => {
