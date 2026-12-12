@@ -180,7 +180,7 @@ of [phase 20](phase-20-rust-agent-runtime.md), its step 5)
 6. [ ] (icons and the Agents group done 2026-12-12, [#264](https://github.com/viko-nexus/organon/pull/264); the row components come with the pages that use them, steps 7 and 8) Greek icon set and settings shell: the style, the nav icons (Providers, Agents, Memory,
    Skills), an **Agents** nav group, React versions of OpenBot's link group, link row, nav row,
    detail header and breadcrumb.
-7. [ ] (first part 2026-12-12, [#265](https://github.com/viko-nexus/organon/pull/265): the list with Connected / Other and search, a page per provider with its accounts; still to come: diagnostics, models, use, delete, custom providers, the default provider row once agents carry the provider in phase 20) Providers page: list (default provider, Connected / Other, search, status) and detail
+7. [ ] (first part 2026-12-12, [#265](https://github.com/viko-nexus/organon/pull/265): the list with Connected / Other and search, a page per provider with its accounts; second part 2026-12-12, PR link below: Runtime (CLI path, version, floor, fix command, answered by the Rust host as `providers.diagnostics`) and Models cards; removing an account already sits on the page, so delete comes with custom providers; still to come: custom providers and their delete, the default provider row once agents carry the provider in phase 20) Providers page: list (default provider, Connected / Other, search, status) and detail
    (accounts, diagnostics, models, use, delete), reusing today's usage data; custom providers and
    where 9Router goes.
 8. [ ] Agents page and side panel (both, D-93), one shared component: list, avatar, Name/Title/Description, **Brain** picker, **Backup
